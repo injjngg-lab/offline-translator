@@ -202,7 +202,7 @@ fun FileTranslateScreen(
                 Choice(tr("快速"), !accurate, !running) { accurate = false }
             }
             Text(
-                if (accurate) tr("用更准的识别模型，每句结合前面的对话翻译，慢一些")
+                if (accurate) tr("用更准的识别和翻译模型，慢一些")
                 else tr("用快模型，几分钟出结果，准确度差一些"),
                 fontSize = AppType.caption, color = AppColors.TextDim,
             )

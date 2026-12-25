@@ -32,7 +32,11 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** 上下文：最近几轮对话，给大模型参考 */
-data class Turn(val from: Lang, val source: String, val translation: String)
+data class Turn(
+    val from: Lang, val source: String, val translation: String,
+    /** 刚说过不久（对话里两分钟内）：快模型只带这样的前文，隔久了多半换了话题，硬带会把句子带偏（D-002N） */
+    val fresh: Boolean = false,
+)
 
 /**
  * 拍照翻译（D-001P）给某一块额外加的东西：菜单页命中的菜名词表 [terms]（并进混元术语干预），
@@ -530,7 +534,7 @@ class OfflineTranslator(
     }
 
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
-    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, onText: (String) -> Boolean): String? {
+    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText: (String) -> Boolean): String? {
         if (!vnxEligible(piece, from, to, adult)) return null
         val v = vnxModel(adult)
         if (v == 0L) return null
@@ -542,12 +546,13 @@ class OfflineTranslator(
             NewWords.MIX_FOR_VNX -> NewWords.mixPhFor(piece, from, to)
             else -> piece to emptyList()
         }
-        var out = vnxRun(v, words, nw, from, to, adult, onText)
+        if (ctx != null) VnxContext.used++
+        var out = vnxRun(v, words, nw, from, to, adult, ctx, onText)
         if (nw.isNotEmpty()) {
             NewWords.phUsed++
             if (out == null && !cancelRequested) {
                 NewWords.phLost++   // 重翻多花一句的时间，次数进诊断记录
-                out = vnxRun(v, NewWords.mixFor(piece, from, to), emptyList(), from, to, adult, onText)
+                out = vnxRun(v, NewWords.mixFor(piece, from, to), emptyList(), from, to, adult, ctx, onText)
             }
         }
         if (out == null || unusable(out, piece)) return null
@@ -555,8 +560,17 @@ class OfflineTranslator(
         return plainVnx(out, from, to, adult)
     }
 
+    /** 快模型翻一次；有 [ctx] 就把前文和它的译文一起给它，只取本句的译文（D-002N）。带前文没翻出来（太长等）就单独翻 */
+    private fun vnxCall(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? {
+        if (ctx != null) {
+            val o = VnxBridge.nativeTranslate(v, ctx.source + input, from.code, to.code, ctx.target) { onText(VnxContext.own(it)) }?.let { VnxContext.own(it) }
+            if (!o.isNullOrBlank() || cancelRequested) return o
+        }
+        return VnxBridge.nativeTranslate(v, input, from.code, to.code, null) { onText(it) }
+    }
+
     /** [vnxTranslate] 的一次翻译：专名、生词换占位符 → 快模型 → 换回。[nw] = 新词已经换进 [words] 的占位符；有占位符丢了返回 null */
-    private fun vnxRun(v: Long, words: String, nw: List<Pair<String, String>>, from: Lang, to: Lang, adult: Boolean, onText: (String) -> Boolean): String? {
+    private fun vnxRun(v: Long, words: String, nw: List<Pair<String, String>>, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext?, onText: (String) -> Boolean): String? {
         if (from == Lang.EN || to == Lang.EN) {
             // D-006E：英↔中专名先换标准译法（中→英换英文、英→中换占位符 Z1），译完再修补/换回（与 prompts.vnx_names_in/out 一致）
             val (named, inserted) = ProperNames.mixFor(words, from, to, nw.size)
@@ -570,10 +584,10 @@ class OfflineTranslator(
                 val n = if (ph) inserted.fold(t) { r, i -> r.replace(Regex(i.ph + "(?![0-9])"), Regex.escapeReplacement(i.tr)) } else t
                 if (ph || nw.isNotEmpty()) ProperNamesAsia.fixPartial(n, nw) else n
             }
-            var raw = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(names(EnSound.oovRestore(it, pairs))) }?.trim()
+            var raw = vnxCall(v, masked, from, to, ctx) { onText(names(EnSound.oovRestore(it, pairs))) }?.trim()
             if (raw != null && pairs.isNotEmpty()) {
                 raw = if (pairs.all { raw!!.contains(it.first) }) EnSound.oovRestore(raw, pairs)
-                    else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(names(it)) }?.trim()
+                    else vnxCall(v, input, from, to, ctx) { onText(names(it)) }?.trim()
             }
             if (raw != null && nw.isNotEmpty()) raw = ProperNamesAsia.fixOutput(raw, nw, to.code)
             return raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
@@ -583,11 +597,11 @@ class OfflineTranslator(
         val (phText, names) = if (ProperNamesAsia.MIX_FOR_VNX) ProperNamesAsia.mixPhFor(words, from, to, nw.size) else words to emptyList()
         val ins = nw + names
         val input = SpokenNumbers.normalize(phText, from)
-        val o = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ins.isEmpty()) it else ProperNamesAsia.fixPartial(it, ins)) }?.trim()
+        val o = vnxCall(v, input, from, to, ctx) { onText(if (ins.isEmpty()) it else ProperNamesAsia.fixPartial(it, ins)) }?.trim()
         if (o == null || ins.isEmpty()) return o
         ProperNamesAsia.fixOutput(o, ins, to.code)?.let { return it }
         if (nw.isNotEmpty()) return null   // 有新词占位符：由 vnxTranslate 换成直接换译法的原文重来（专名那一步照样走）
-        return VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(ProperNamesAsia.mixFor(words, from, to), from), from.code, to.code) { onText(it) }?.trim()
+        return vnxCall(v, SpokenNumbers.normalize(ProperNamesAsia.mixFor(words, from, to), from), from, to, ctx) { onText(it) }?.trim()
     }
 
     /**
@@ -630,7 +644,7 @@ class OfflineTranslator(
             val adultDirs = AdultContext.mode && dirs.any { (a, b) -> "${a.code}-${b.code}".let { it in ModelCatalog.VNX_ADULT_DIRECTIONS || (settings.preferFastMt && it in ModelCatalog.VNX_OPT_IN_DIRECTIONS) } }
             for (adultModel in if (adultDirs) listOf(false, true) else listOf(false)) {
                 val v = vnxModel(adultModel)
-                if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN, a.code, b.code, null)
+                if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN, a.code, b.code, null, null)
             }
         }
         // 看上下文的打分小模型（D-014 和翻译第一段并行，结果出来前译文扣住不显示）也先跑一次：
@@ -880,7 +894,10 @@ class OfflineTranslator(
                     if (cur != lastSent) { lastSent = cur; onPartial(cur) }
                 }
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
-                val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult) { part0 ->
+                // D-002N：对话里新起的一句带上前两句一起翻（长段后面几段有 lead / seam，走各自的办法）
+                val vctx = if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
+                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from) else null
+                val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult, vctx) { part0 ->
                     val part = part0.trimStart()
                     if (part.isNotEmpty()) {
                         val cur = head + if (tidyOut) SpeechSegmenter.capitalize(part, to.code) else part

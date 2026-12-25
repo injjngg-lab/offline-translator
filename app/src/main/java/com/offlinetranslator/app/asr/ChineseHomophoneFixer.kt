@@ -71,6 +71,7 @@ class ChineseHomophoneFixer(
                 if (k + m > toks.size) continue
                 val w = toks.subList(k, k + m).joinToString("")
                 if (w.length !in 2..4 || !isCjk(w) || w in forms || w in PROTECT || dict.freq(w) >= MIN_FREQ || w.any { it in FUNC }) continue
+                if (PROTECT_NEXT[w]?.contains(text.getOrNull(starts[k] + w.length) ?: ' ') == true) continue
                 val key = ys.subList(starts[k], starts[k] + w.length)
                 val cand = index[key] ?: continue
                 plan += Fix(k, m, w, cand[0])
@@ -121,7 +122,10 @@ class ChineseHomophoneFixer(
      */
     fun correctAdult(text: String): String {
         var t = text
-        for ((re, to) in CTX_RE) t = re.replace(t, to)
+        for ((re, to) in CTX_RE) {
+            if (to == "自慰" && SELF_DEFENCE.containsMatchIn(t)) continue
+            t = re.replace(t, to)
+        }
         return t
     }
 
@@ -181,7 +185,13 @@ class ChineseHomophoneFixer(
          */
         val PROTECT: Set<String> = setOf("取票", "他要", "她要", "它要", "人要", "一进", "新伙伴", "时候要", "好物", "千玺", "叫叫", "幺六",
             // D-001O（12-24 热词误听复查）：我操 本身就是对的写法（把我操爽了→把卧槽爽了）；新玩具→性玩具 只差 in/ing
-            "我操", "新玩具")
+            "我操", "新玩具",
+            // D-009W（12-25“词表不能影响这个要求”）：4.2 万句普通中文按亲密模式过一遍被改坏的（快跑→快炮、件事→捡尸、蜜雪冰城→蜜穴冰城、安全起见→安全期见）
+            "进虫", "安全起", "掉你", "快跑", "操腻", "吊人", "跑友", "车真", "二比", "搭飞机", "跳弹", "蜜雪", "见人", "拉兹", "手或", "基劳", "口鼻", "哎哎", "多太", "件事", "请扶", "报进", "赢我", "还洗", "越湿", "越近", "雨停", "神后", "事深", "营时", "还希", "要留", "因我", "门已")
+        /** 后面跟着这些字就是普通说法，不改（别听他的 ≠ 别停他的）；与 zh_correct.py 的 PROTECT_NEXT 一致 */
+        val PROTECT_NEXT: Map<String, String> = mapOf("别听" to "他她它你我那这人谁")
+        /** 真的在说自卫（律师声称自卫、用暴力自卫）：不改成自慰；与 zh_correct.py 的 SELF_DEFENCE 一致 */
+        private val SELF_DEFENCE = Regex("正当|律师|暴力|声称|法庭|法律|警|枪|刀|攻击|防身|歹徒|坏人")
 
         const val MIN_FREQ = 3
         private const val FUNC = "是由的了其为在和与及而被把将对从向也都就才又这那之所以于着过吗呢吧啊"
@@ -212,6 +222,7 @@ class ChineseHomophoneFixer(
 
         fun create(dictGz: InputStream, pinyinTsv: InputStream, zhForms: List<String>): ChineseHomophoneFixer {
             val dict = GZIPInputStream(dictGz).use { JiebaLite.read(it) }
+            com.offlinetranslator.app.mt.ZhWords.dict = dict   // D-009W：各词表查中文词边界共用这份词典
             return ChineseHomophoneFixer(dict, readPinyin(pinyinTsv), zhForms)
         }
 
@@ -279,6 +290,9 @@ class JiebaLite private constructor(
         }
         return lo
     }
+
+    /** 只含汉字的一段切成词（给 [com.offlinetranslator.app.mt.ZhWords] 查词边界用） */
+    internal fun cutHan(s: String): List<String> = ArrayList<String>().also { cutDag(s, it) }
 
     fun cut(text: String): List<String> {
         val out = ArrayList<String>()

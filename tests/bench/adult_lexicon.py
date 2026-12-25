@@ -25,6 +25,9 @@ import os
 import re
 from pathlib import Path
 
+import long_words
+import zh_words
+
 if os.environ.get("LEX") == "v1":
     from adult_lexicon_v1 import LANGS, glossary, hotwords  # noqa: F401
 else:
@@ -87,6 +90,8 @@ else:
     _PAIR_TERMS = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("pair_terms", {}).items()}
     # D-001K：亲密模式里日常常用的撞车词（weak 表里 Tatoeba 日常句常出现的），本句另有成人/话题说法才给成人译法（见 glossary）
     _GATE = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("intimate_gate", {}).items()}
+    # D-009W：交叉评审后只在这个方向去掉的译法：方向 → {(小写说法, 译法)}（与 TermGlossary.pairDrop 一致）
+    _PAIR_DROP = {d: {(f.lower(), t) for f, t in ps} for d, ps in _D.get("pair_drop", {}).items()}
     # 日语片假名短撞车词（≤3 字、只在成人语境触发的，如 イク、バック、ゴム）：前一个字是片假名、或后一个字是片假名大字（不是 ッ/ァィゥェォ/ャュョ/ー、
     # 也不是同一个说法重复）就算长词中间（マイク、フィードバック、イクラ），不算命中。明确/话题词（ゲイ、レイプ、ポルノ、フェチ）不限：
     # セカンドレイプ、ゲイカップル、メガネフェチ 本来就该认
@@ -190,7 +195,7 @@ else:
     def is_adult(text, src):
         """这句话本身算不算成人话：有明确的床上话；或者一句里凑齐两处证据（见 evidence）。话题词、撞车词单独一处不算。"""
         t = _prep(text, src)
-        if any(_hit(t, f, src) for f, c, lv, _ in _INDEX.get(src, []) if lv == 0):
+        if any(_hit(t, f, src, text) for f, c, lv, _ in _INDEX.get(src, []) if lv == 0):
             return True
         return evidence(text, src) >= 2
 
@@ -219,7 +224,7 @@ else:
                 t = t[:m.start()] + " " * len(f) + t[m.end():]
             else:
                 key = f" {f} " if src in WORD_LANGS else f
-                if key not in t:
+                if not _in(key, t, src, text):
                     continue
                 t = t.replace(key, " " * len(key) if src not in WORD_LANGS else "  ")
             used.add(c["id"])
@@ -229,12 +234,26 @@ else:
                     break
         return n
 
-    def _hit(t, f, src):
+    def _in(key, t, src, text):
+        """说法 key 在不在 t 里。中文没有空格（D-009W，用户 12-25“词表不能影响这个要求”）：只是常见长词里的一截、或两个词中间凑出来的
+        （诵【经期】间、结【伴游】泳、我的手【指交】叉）不算，泰老日韩同理（long_words）；text = 原句（t 是抹掉屏蔽词、已命中说法后的，位置不变）。App 里 TermGlossary.inText"""
+        i = t.find(key)
+        if src in WORD_LANGS or src in AFFIX_LANGS:
+            return i >= 0
+        low = text.lower()
+        low = low if len(low) == len(t) else t
+        while i >= 0:
+            if not (zh_words.accident(low, i, i + len(key)) if src == "zh" else long_words.inside(low, i, i + len(key), src)):
+                return True
+            i = t.find(key, i + 1)
+        return False
+
+    def _hit(t, f, src, text=None):
         if src in AFFIX_LANGS:
             return _affix_rx(f).search(t) is not None
         if _bound(f, src):
             return _bound(f, src).search(t) is not None
-        return (f" {f} " if src in WORD_LANGS else f) in t
+        return _in(f" {f} " if src in WORD_LANGS else f, t, src, t if text is None else text)
 
     def context_hits(text, src, max_hits=2):
         """这句话里有几处只在成人语境才算数的说法（@ / ~ / 撞车词 / 话题词，按意思去重，数到 max_hits 为止）。App 里 TermGlossary.contextHits。"""
@@ -255,7 +274,7 @@ else:
                 t = t[:m.start()] + " " * len(f) + t[m.end():]
             else:
                 key = f" {f} " if src in WORD_LANGS else f
-                if key not in t:
+                if not _in(key, t, src, text):
                     continue
                 t = t.replace(key, " " * len(key) if src not in WORD_LANGS else "  ")
             used.add(c["id"])
@@ -281,6 +300,8 @@ else:
                     continue
             if c["id"] in used or tgt not in c["target"]:
                 continue
+            if (disp, c["target"][tgt]) in _PAIR_DROP.get(f"{src}-{tgt}", ()):
+                continue
             key = f" {f} " if src in WORD_LANGS else f
             if src in WORD_LANGS and _dual_skip(t, f, c, src):
                 continue
@@ -305,7 +326,7 @@ else:
                 if len(found) >= limit:
                     break
                 continue
-            if key in t:
+            if _in(key, t, src, text):
                 found.append((disp, c["target"][tgt]))
                 used.add(c["id"])
                 t = t.replace(key, " " * len(key) if src not in WORD_LANGS else "  ")

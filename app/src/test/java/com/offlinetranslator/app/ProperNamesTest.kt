@@ -18,6 +18,8 @@ import java.io.File
  * proper_names_expected.json 由 tests/bench/proper_names/gen_expected.py 生成（名字测试句 1502 句、普通字幕句 800 句、边界例句）。
  */
 class ProperNamesTest {
+    init { ZhDict.install() }
+
     private val pn by lazy { ProperNames.parse(File("src/main/assets/lexicon/proper_names.json").readText()) }
     private val exp by lazy { JSONObject(javaClass.classLoader!!.getResource("proper_names_expected.json")!!.readText()) }
 
@@ -69,8 +71,10 @@ class ProperNamesTest {
     @Test
     fun examples() {
         ProperNames.install(pn)
-        assertEquals("我们明天去the Forbidden City玩吧。", pn.mix("我们明天去故宫玩吧。", Lang.ZH, Lang.EN).first)
-        assertEquals("我最喜欢Jay Chou的歌。", pn.mix("我最喜欢周杰伦的歌。", Lang.ZH, Lang.EN).first)
+        assertEquals("我们明天去the Terracotta Army玩吧。", pn.mix("我们明天去兵马俑玩吧。", Lang.ZH, Lang.EN).first)
+        // D-009W：快模型本来就译得对的名字（故宫、周杰伦，云端逐个实测）不再换，免得混写坏了整句
+        assertEquals("我们明天去故宫玩吧。", pn.mix("我们明天去故宫玩吧。", Lang.ZH, Lang.EN).first)
+        assertEquals("我最喜欢周杰伦的歌。", pn.mix("我最喜欢周杰伦的歌。", Lang.ZH, Lang.EN).first)
         assertEquals("这个花园很漂亮。", pn.mix("这个花园很漂亮。", Lang.ZH, Lang.EN).first)
         assertEquals("Let's visit Z1 tomorrow." to listOf(ProperNames.Inserted("Z1", "颐和园")), pn.mix("Let's visit the Summer Palace tomorrow.", Lang.EN, Lang.ZH))
         assertFalse(OfflineTranslator.hasUnlistedEnName("Let's visit the Temple of Heaven tomorrow.", Lang.ZH))

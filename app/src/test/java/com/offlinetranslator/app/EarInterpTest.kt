@@ -4,6 +4,7 @@ import com.offlinetranslator.app.core.EarClock
 import com.offlinetranslator.app.core.EarFollow
 import com.offlinetranslator.app.core.EarFollow.Item
 import com.offlinetranslator.app.core.EarPace
+import com.offlinetranslator.app.core.EarWait
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.Para
 import org.junit.Assert.assertEquals
@@ -189,16 +190,23 @@ class EarInterpTest {
 
     @Test
     fun paceCurve() {
+        // D-005J 新曲线：排队 ≤1 秒不加速，3 秒 1.2 倍，8 秒起 1.5 倍封顶
         assertEquals(1.0f, EarPace.factor(0.0), 1e-6f)
-        assertEquals(1.0f, EarPace.factor(2.0), 1e-6f)
-        assertEquals(1.25f, EarPace.factor(6.0), 1e-4f)
-        assertEquals(1.5f, EarPace.factor(10.0), 1e-4f)
+        assertEquals(1.0f, EarPace.factor(1.0), 1e-6f)
+        assertEquals(1.1f, EarPace.factor(2.0), 1e-4f)
+        assertEquals(1.2f, EarPace.factor(3.0), 1e-4f)
+        assertEquals(1.35f, EarPace.factor(5.5), 1e-4f)
+        assertEquals(1.5f, EarPace.factor(8.0), 1e-4f)
         assertEquals(1.5f, EarPace.factor(60.0), 1e-4f)
-        // 用户把语速调到 1.2 也不超过 1.5；调到 1.8 就照用户的，不再加
+        // 耳机语速选“快”（1.4）或“稍快”（1.2）落后时也不超过 1.5；旧的朗读语速比 1.5 还快时照用户的，不再加
+        assertEquals(1.5f, EarPace.rate(30.0, 1.4f), 1e-4f)
         assertEquals(1.5f, EarPace.rate(30.0, 1.2f), 1e-4f)
         assertEquals(1.8f, EarPace.rate(30.0, 1.8f), 1e-4f)
         // 不会比用户设的慢
         assertEquals(0.8f, EarPace.rate(0.5, 0.8f), 1e-4f)
+        // “落后时自动加快”关掉：一直按选的语速
+        assertEquals(1.2f, EarPace.rate(30.0, 1.2f, auto = false), 1e-4f)
+        assertEquals(0.8f, EarPace.rate(30.0, 0.8f, auto = false), 1e-4f)
     }
 
     @Test
@@ -223,5 +231,100 @@ class EarInterpTest {
         val first = f.update(listOf(Item(1, "首领把男孩叫到面前，问他想要什么。然后他说，")))
         assertEquals("首领把男孩叫到面前，问他想要什么。然后他说，", first.joinToString(""))
         assertEquals(emptyList<String>(), f.update(listOf(Item(1, "首领把男孩叫到面前，问他想要什么。", final = true))))
+    }
+
+    // ---------- D-005J：草稿小半句什么时候念、新语速、去空白、两处 bug ----------
+
+    private fun en(vararg p: Pair<String, String>) = p.map { (a, b) -> Para(a, b) }
+
+    /** 看两次（第二次才算稳） */
+    private fun EarFollow.twice(item: Item, now: Long, backlog: Double = 0.0, idle: Double = 0.5): List<String> {
+        update(listOf(item), now, backlog, idle)
+        return update(listOf(item), now + 150, backlog, idle)
+    }
+
+    @Test
+    fun englishDraftWaitsForWholeSentenceAfterFirstVoice() {
+        val f = EarFollow(tight = true, wait = EarWait(null, tight = false))
+        // 开口第一声：有逗号隔开、够 4 个词的小半句就念
+        val a = Item(1, "", paras = en("So yesterday I went to the market," to "所以昨天我去了市场，", "and I bought" to ""), draftFrom = 0)
+        assertEquals(listOf("所以昨天我去了市场，"), f.twice(a, 0))
+        // 后面没说完（没有句号、也没逗号）：耳机空着也先等着
+        val b = Item(1, "", paras = en("So yesterday I went to the market," to "所以昨天我去了市场，",
+            "and I bought some apples because" to "我买了一些苹果，因为", "they were" to ""), draftFrom = 0)
+        assertEquals(emptyList<String>(), f.twice(b, 1_000))
+        // 等满 3 秒也只在小句边界断：这里停在 because 上，不断
+        assertEquals(emptyList<String>(), f.twice(b, 4_500))
+        // 一句说完：马上念
+        val c = Item(1, "", paras = en("So yesterday I went to the market," to "所以昨天我去了市场，",
+            "and I bought some apples." to "我买了一些苹果。", "They were cheap" to ""), draftFrom = 0)
+        assertEquals(listOf("我买了一些苹果。"), f.twice(c, 5_000))
+    }
+
+    @Test
+    fun busyEarWaitsLongerBeforeCuttingAtClause() {
+        val f = EarFollow(tight = true, wait = EarWait(null, tight = false))
+        val a = Item(1, "", paras = en("Well, first of all," to "嗯，首先，", "we walked around the old park together," to "我们一起在老公园里走了走，",
+            "and then" to ""), draftFrom = 0)
+        // 不是第一声（前面刚念过、耳机里还排着 5 秒）：小半句先等着
+        f.update(listOf(Item(0, "前面的话。", final = true)), 0)
+        assertEquals(emptyList<String>(), f.update(listOf(Item(0, "前面的话。", final = true), a), 100, 5.0, 0.0))
+        assertEquals(emptyList<String>(), f.update(listOf(Item(0, "前面的话。", final = true), a), 250, 5.0, 0.0))
+        // 正在念：等 5 秒还不断
+        assertEquals(emptyList<String>(), f.update(listOf(Item(0, "前面的话。", final = true), a), 5_000, 5.0, 0.0))
+        // 满 12 秒：在逗号处断开，前两段一起念
+        assertEquals(listOf("嗯，首先，", "我们一起在老公园里走了走，"), f.update(listOf(Item(0, "前面的话。", final = true), a), 12_500, 5.0, 0.0))
+    }
+
+    @Test
+    fun noWaitForOtherLanguages() {
+        assertTrue(EarWait.usedFor(Lang.EN))
+        assertTrue(EarWait.usedFor(Lang.JA))
+        assertTrue(!EarWait.usedFor(Lang.VI) && !EarWait.usedFor(Lang.TH) && !EarWait.usedFor(Lang.LO) && !EarWait.usedFor(Lang.KO))
+        // 不给等法：草稿小半句定下来就念（越泰老挝韩照旧）
+        val f = EarFollow(tight = true)
+        val a = Item(1, "", paras = en("toi di cho mua tao" to "我去市场买苹果", "roi" to ""), draftFrom = 0)
+        assertEquals(listOf("我去市场买苹果"), f.twice(a, 0))
+    }
+
+    @Test
+    fun openParaEndingAtPeriodDoesNotMarkUntranslatedSourceAsSaid() {
+        // 审查线 12-25：开着的消息最后一段译文停在句号上念完了，原文已经多说了 “I”（还没翻进来）——
+        // 原来把整段原文记成念过，译文换了说法时只单独翻 “went home.”，“I” 丢了
+        val asked = ArrayList<String>()
+        val f = EarFollow(tight = true, rest = { raw -> asked += raw; "我回家了。" })
+        val a = Item(1, "", paras = en("Hello there, nice to meet you. I" to "你好，很高兴见到你。"))
+        f.update(listOf(a))
+        assertEquals(listOf("你好，很高兴见到你。"), f.update(listOf(a)))
+        val b = Item(1, "", paras = en("Hello there, nice to meet you. I went home." to "嗨，见到你很高兴。我回家了。"))
+        f.update(listOf(b))
+        f.update(listOf(b.copy(final = true)))
+        assertTrue(asked.none { it == "went home." })
+        // 只单独翻没念过的那截（从 “I” 起），念过的问候不再念一遍
+        assertEquals(listOf("I went home."), asked.distinct())
+        assertEquals("你好，很高兴见到你。我回家了。", f.spokenOf(1))
+    }
+
+    @Test
+    fun clockKnowsWhenEarWentIdle() {
+        val c = EarClock()
+        assertEquals(Double.MAX_VALUE, c.idle(0), 0.0)
+        c.push(1_000, "好的谢谢你", Lang.ZH, 1.0f)
+        assertEquals(0.0, c.idle(1_200), 1e-9)
+        // 播放器比估的早念完
+        c.drained(1_500)
+        assertEquals(0.0, c.backlog(1_500), 1e-9)
+        assertEquals(5.0, c.idle(6_500), 1e-6)
+    }
+
+    @Test
+    fun trimsHeadAndTailSilenceButKeepsInnerPauses() {
+        val t = com.offlinetranslator.app.tts.SilenceTrim(1000)   // 1000 采样/秒：留 40 个采样
+        val head = t.feed(FloatArray(100) + FloatArray(10) { 0.5f } + FloatArray(100))
+        assertEquals(50, head.size)   // 开头 100 个静音只留 40，末尾 100 个先扣着
+        assertEquals(0, t.feed(FloatArray(50)).size)
+        assertEquals(155, t.feed(FloatArray(5) { 0.5f }).size)   // 中间的停顿（150）原样放出去
+        assertEquals(0, t.feed(FloatArray(100)).size)
+        assertEquals(40, t.finish().size)   // 结尾 100 个静音只留 40
     }
 }

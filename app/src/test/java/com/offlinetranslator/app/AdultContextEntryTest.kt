@@ -22,6 +22,8 @@ import kotlin.math.abs
  * 打分模型的特征数和校准分、测试集每段对话逐句的结论、真机出过问题的几个场景（成人对话后念机场广播等）。
  */
 class AdultContextEntryTest {
+    init { ZhDict.install() }
+
     private val expected by lazy {
         JSONObject(javaClass.classLoader!!.getResource("dialogue_entry_expected.json")!!.readText())
     }

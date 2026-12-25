@@ -162,6 +162,7 @@ object DiagPackage {
         com.offlinetranslator.app.mt.NewWords.let { if (it.phUsed > 0) sb.append("，占位符 ${it.phUsed} 句、丢了重翻 ${it.phLost} 句") }
         com.offlinetranslator.app.mt.NewWords.loadError?.let { sb.append("（加载出错：").append(it.javaClass.simpleName).append(' ').append(it.message?.take(120)).append('）') }
         sb.append('\n')
+        sb.append("快模型带前文：").append(com.offlinetranslator.app.mt.VnxContext.used).append(" 句\n")
         sb.append("英语词频表：").append(if (com.offlinetranslator.app.mt.EnSound.loaded) "已加载" else "没加载").append('\n')
         ctx.getExternalFilesDir("models")?.listFiles()?.sortedBy { it.name }?.let { list ->
             sb.append("已下载模型：\n")
