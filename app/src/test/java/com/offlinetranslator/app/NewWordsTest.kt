@@ -135,8 +135,8 @@ class NewWordsTest {
         assertEquals("The XQZ livestream had big tips.", m)
         assertEquals("pornogium 直播", EnSound.oovRestore("XQZ 直播", pairs))
         assertEquals(emptyList<Pair<String, String>>(), EnSound.oovMask("she is such a cumslut and cocktease").second)
-        // 混元：生词补“X 翻译成 X”
-        assertTrue(NewWords.merge(emptyList(), "The pornogium livestream had big tips.", Lang.EN, Lang.ZH, intimate = false).contains("pornogium" to "pornogium"))
+        // 混元：生词补“X 翻译成 X”已关（D-009W 交叉评审：英→中 46 句整句意思变差、1 句变好）
+        assertTrue(!NewWords.merge(emptyList(), "The pornogium livestream had big tips.", Lang.EN, Lang.ZH, intimate = false).contains("pornogium" to "pornogium"))
     }
 
     /** 英语前文和人名：草稿再定稿不重复记；停 5 分钟算新的一段 */
