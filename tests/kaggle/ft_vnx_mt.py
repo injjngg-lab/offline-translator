@@ -187,6 +187,12 @@ def enc_src(r, ctx=None):
     return [2, tag("src", r["s"]), tag("tgt", r["t"]), *encode(pre + r["src"])[:400], 1]
 
 
+def bare(t):
+    """越南语识别结果的写法：没标点、全小写"""
+    import re
+    return " ".join(re.sub(r"[^\w\s%]|_", " ", t.lower()).split())
+
+
 def enc_prefix(ctx):
     """前文的译文，直接当译文开头喂给解码器（不算损失）"""
     return encode(" ".join(f"{line(b)} {MARK}" for _, b in ctx)) if ctx else []
@@ -316,7 +322,8 @@ def chrf_report(name, grid, beams=1, natural=False):
             NAT[name] = natural_ctx()
     rep = {}
     asr = lambda r: str(r.get("cat", "")).startswith("asr")   # D-011E：识别错的原文（tests/kaggle/vnx_asr）单列，三栏互不重叠
-    for key, sel in (("成人", lambda r: r.get("cat") == "intimate"), ("普通", lambda r: r.get("cat") != "intimate" and not asr(r) and not r.get("ctx")),
+    for key, sel in (("成人", lambda r: r.get("cat") == "intimate"), ("普通", lambda r: r.get("cat") != "intimate" and not asr(r) and not r.get("ctx") and r.get("cat") != "bare-val"),
+                     ("没标点", lambda r: r.get("cat") == "bare-val"),
                      ("带前文", lambda r: r.get("cat") == "ctx-val"), ("前文不相干", lambda r: r.get("cat") == "xctx-val"),
                      ("识别错", asr)):
         for d in sorted({(r["s"], r["t"]) for r in val}):
@@ -342,12 +349,17 @@ if SELF:
     # 反过来当“外语→中文”的料：外语是模型自己翻的，中文是人写的自然话；翻回中文和原句差太远的（多半翻错了）不要。
     # 门槛抽 300 句看过：35 分只剩一字不差的直译、口语全被筛掉；低于 10 分的错译最多
     import sacrebleu
-    bt = [dict(src=r["tgt"], tgt=r["src"], s=r["t"], t=r["s"], cat="bt") for r in SELF if r.get("bt") and r["tgt"]]
+    bt = [dict(src=r["tgt"], tgt=r["src"], s=r["t"], t=r["s"], cat="bt", bare=bool(r.get("bare"))) for r in SELF if r.get("bt") and r["tgt"]]
     keep = [r for r, h in zip(bt, translate(bt)) if sacrebleu.sentence_chrf(h, [r["tgt"]], word_order=0).score >= 12] if bt else []
     log("反向料", len(keep), "/", len(bt), "句，例：", [(r["s"], r["src"][:30], r["tgt"][:30]) for r in keep[:3]])
     report["bt"] = [len(keep), len(bt)]
     train = [r for r in train if r["tgt"]] + keep
     log("自己翻的标签", len(SELF), "句，例：", [(r["src"][:30], r["tgt"][:40]) for r in SELF[:3]])
+for r_ in train + val:
+    if r_.get("bare") and r_["s"] == "vi":   # 标签、回翻筛选都用带标点的原文做完了，这里才改
+        r_["src"] = bare(r_["src"])
+        r_["ctx"] = [[bare(a), b] for a, b in r_["ctx"]] if r_.get("ctx") else None
+log("越南语去标点的训练句", sum(bool(r.get("bare")) and r["s"] == "vi" for r in train), "例：", [r["src"][:50] for r in train if r.get("bare") and r["s"] == "vi"][:2])
 # 配两句不相干的前文（同方向随机抽的别的句子），译文不变：学会前文没用时别被带偏
 _by = {}
 for r_ in train:

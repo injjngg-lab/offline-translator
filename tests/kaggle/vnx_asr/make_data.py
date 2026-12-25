@@ -26,6 +26,7 @@
   - xctx=true：从已有句子里抽一部分，训练脚本随机配两句不相干的前文，译文不变（现在前文不相干时会被带偏约 6 点）。
   - 原版小模型在 App 里管 12 个方向，微调只喂英/越/泰会把别的方向练坏：中→泰/越/日/韩/阿各抽一批写空译文 cat=self，
     bt=true 的再由训练脚本反过来当“外语→中文”的料（中文一侧是人写的自然话）。
+  - bare=…：越→中一半原文去标点、全小写，译文照样带标点（训练脚本填好标签后再改原文）；验证集另配一份（cat=bare-val）。
   重做语料前要把 PR 173 的 tests/natural/context_cases.jsonl 放在原位，考题才会被排除（合并后自然就在）。
 
 用法：python3 tests/kaggle/vnx_asr/make_data.py <detail-mt.jsonl> [--variant base|adult|both]
@@ -55,7 +56,9 @@ REAL_VAL_PCT = 12        # 真识别结果按原文哈希留 12% 做验证（这
 
 
 SELF_N = 600             # 中→外 每个方向多少句只保原样（其中一半反过来当外→中的料）
-SELF_VI_ZH = 1000
+SELF_VI_ZH = 600
+VI_N = 1000              # 中→越多抽些，全部反过来当越→中的料
+VI_BARE = 0.5            # 越→中多少比例的原文写成没标点、全小写（App 的越南语识别结果就是这样；同一批题去掉标点后意思对 65%→44%）
 XCTX_FRAC = 0.2          # 多少比例的句子另配一份不相干的前文
 CTX_VAL_DLG = 5
 
@@ -312,8 +315,8 @@ def build(variant, detail, rng):
         drop = {id(r) for r in vi[SELF_VI_ZH:]}
         clean = [r for r in clean if id(r) not in drop]
         for t in ("th", "vi", "ja", "ko", "ar"):
-            for n, z in enumerate(rng.sample(zh_src, min(SELF_N, len(zh_src)))):
-                clean.append(dict(src=z, tgt="", s="zh", t=t, cat="self", dlg="natural", from_="self", split="train", **({"bt": True} if n % 2 else {})))
+            for n, z in enumerate(rng.sample(zh_src, min(VI_N if t == "vi" else SELF_N, len(zh_src)))):
+                clean.append(dict(src=z, tgt="", s="zh", t=t, cat="self", dlg="natural", from_="self", split="train", **({"bt": True} if n % 2 or t == "vi" else {})))
     base["train"] = clean
     en_teacher = {sp: {norm(r["src"]): r for r in base[sp] if r["s"] == "en" and r["t"] == "zh"} for sp in base}
 
@@ -368,6 +371,12 @@ def build(variant, detail, rng):
                     c = rng.choice([p["ctx"] for p in pool if p.get("ctx") and (p["s"], p["t"]) == (r["s"], r["t"])])
                     extra.append(dict(r, cat="xctx-val", ctx=c))
             extra += context_rows(ev, random.Random(3))[sp]
+        if variant == "base":
+            for r in rows + extra:
+                if sp == "train" and (r["s"], r["t"]) in (("vi", "zh"), ("zh", "vi")) and rng.random() < VI_BARE and (r["s"] == "vi" or r.get("bt")):
+                    r["bare"] = True
+            if sp == "val":
+                extra += [dict(r, cat="bare-val", bare=True) for r in rows if r["s"] == "vi"]
         allr = [r for r in rows + extra if norm(r["src"]) not in ev and norm(r.get("clean_src", r["src"])) not in ev]
         rng.shuffle(allr)
         if sp == "val":   # 带前文的日常对话，没有参考译文：训练脚本照翻、存进 val_hyp.json 给盲评用，不算 chrF
