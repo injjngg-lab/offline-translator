@@ -7,7 +7,7 @@ on:
     inputs:
       ref: { description: '要测的分支/提交', default: '' }
   push:
-    branches: [ '**' ]
+    branches: [ '**', '!claude/project-thread-v3ymza', '!main' ]   # 合并进主开发分支时不自动开机器，只在各线自己的分支触发
     paths: [ 'tests/gcp/run-e2e.txt' ]
 permissions: { contents: write, id-token: write }
 jobs:
@@ -22,17 +22,21 @@ jobs:
       max_hours: '4'
       disk_gb: '150'
       ref: ${{ inputs.ref || github.ref }}
+      trigger_file: tests/gcp/run-e2e.txt
   upload:
     needs: bench
-    if: always()
+    if: always() && needs.bench.outputs.go == 'true'
     runs-on: ubuntu-latest
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref || github.ref }}' }
       - uses: actions/download-artifact@v4
         with: { name: e2e-gcp, path: r }
       - name: 报告上传到 release speech-e2e
         run: |
           ls r; cat r/timing.txt 2>/dev/null || true
+          if grep -q '^smoke_only=1' tests/gcp/run-e2e.txt && grep -q 快测过了 r/timing.txt; then echo "只跑了快测，已通过" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
           f=$(ls r/bench-*-report.md 2>/dev/null | head -1); [ -n "$f" ] || { echo "没有报告"; exit 1; }
           cat "$f" >> "$GITHUB_STEP_SUMMARY"
           for i in 1 2 3; do gh release upload speech-e2e r/bench-*-gcp-* -R ${{ github.repository }} --clobber && break; sleep 10; done

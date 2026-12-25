@@ -118,5 +118,17 @@ class AsrPostMirrorTest {
         }
     }
 
+    @Test fun quietEnough() {
+        val arr = root.getJSONArray("quiet_enough")
+        assertTrue(arr.length() > 0)
+        for (k in 0 until arr.length()) {
+            val o = arr.getJSONObject(k)
+            val raw = if (o.isNull("raw")) null else o.getDouble("raw")
+            val snr = if (o.isNull("snr")) null else o.getDouble("snr")
+            assertEquals("第 $k 条", o.getBoolean("out"),
+                com.offlinetranslator.app.model.ModelCatalog.quietEnough(raw, o.getDouble("gain"), snr, o.getDouble("min")))
+        }
+    }
+
     @Test fun arabicScript() = check("arabic") { it.getBoolean("out") to SpeechRecognizer.hasArabicScript(it.getString("text")) }
 }
