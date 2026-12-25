@@ -1,0 +1,30 @@
+name: 取越南语补标点小模型（只留测试用文件）
+# D-004N：越南语识别结果没标点，整句意思对的比例掉约 20 点。CunCAPU（约 6 MB，权重 CC-BY-SA-4.0、代码 Apache-2.0）
+# 是现成的补标点+大小写小模型。云端取下模型和说明，存成构建产物，拿回去量翻译能拉回多少。
+# 推送 tests/punct/fetch-vi.txt 触发。
+on:
+  push:
+    branches: [ claude/project-thread-wt2w5q ]
+    paths: [ 'tests/punct/fetch-vi.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: pip install -q huggingface_hub
+      - name: 取文件
+        run: |
+          python3 - <<'PY'
+          from huggingface_hub import snapshot_download, HfApi
+          info = HfApi().model_info("cun-research/CunCAPU", files_metadata=True)
+          print("版本", info.sha)
+          for s in info.siblings:
+              print(s.rfilename, s.size, s.lfs.sha256 if s.lfs else "")
+          snapshot_download("cun-research/CunCAPU", revision=info.sha, local_dir="out",
+                            ignore_patterns=["*fp32*", "*.pt", "*.bin", "*.safetensors"])
+          PY
+          rm -rf out/.cache; du -sh out; find out -type f | head -60
+      - uses: actions/upload-artifact@v4
+        with: { name: cuncapu, path: out/, retention-days: 14 }
