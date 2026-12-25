@@ -30,6 +30,8 @@ import com.offlinetranslator.app.model.ModelManager
 import com.offlinetranslator.app.model.ModelPack
 import android.util.Log
 import java.io.File
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import java.io.IOException
 
 /**
@@ -186,13 +188,13 @@ class SpeechRecognizer(
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
-                val r = synchronized(draftLock) { if (!alive()) return ""; if (cutting) heard(pack, lang, samples) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples)) }
+                val r = draftLock.withLock { if (!alive()) return ""; if (cutting) heard(pack, lang, samples) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples)) }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
                 return fixZh(cleanup(r.text, lang), lang, pack)
             }
         }
         // 不用单独那份了就放掉，别两份一起占内存
-        if (!separateDraft) synchronized(draftLock) { draftPacks.toList().forEach { dropDraft(it) } }
+        if (!separateDraft) draftLock.withLock { draftPacks.toList().forEach { dropDraft(it) } }
         return recognizeDraftShared(lang, samples)
     }
 
@@ -211,7 +213,7 @@ class SpeechRecognizer(
     /** 切段用的快识别（D-001D）：草稿那份识别器，返回没加工过的文字、词元和时刻 */
     fun hearWords(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): RawHeard? {
         val pack = wordPackFor(lang) ?: return null
-        val r = synchronized(draftLock) { if (!alive()) return null; heard(pack, lang, samples) }
+        val r = draftLock.withLock { if (!alive()) return null; heard(pack, lang, samples) }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return RawHeard("", emptyArray(), FloatArray(0))
         return RawHeard(r.text, r.tokens, r.timestamps)
     }
@@ -258,7 +260,11 @@ class SpeechRecognizer(
     @Volatile var lastDraftModel: String? = null
         private set
 
-    private val draftLock = Any()
+    /**
+     * 草稿和切段共用这一份快识别器，锁按先来后到（公平锁）：普通锁不排队，切段在后台一连串地认（停顿打分、看草稿、下刀前复核），
+     * 每次放开锁马上又抢回去，屏幕草稿可能一直等不到，慢机器上中文原文 7～10 秒不动（D-001D 模拟器逐拍记录）。
+     */
+    private val draftLock = ReentrantLock(true)
     private val NOISY_DRAFT_THREADS = 2
     /** 吵的时候出草稿的 Nano 单独一把锁：它一次 0.4～0.9 秒、半秒一拍，和切段共用一把锁时切段的识别排不上，只能拖到 16 秒硬切（D-001D） */
     private val noisyDraftLock = Any()
@@ -380,7 +386,7 @@ class SpeechRecognizer(
         val sv = ModelCatalog.ASR_SENSEVOICE
         if (pack.id != ModelCatalog.ASR_ZH_XM.id || !ZhRescue.doubtful(text) || !models.isInstalled(sv)) return false
         return runCatching {
-            val r = if (separateDraft) synchronized(draftLock) { decodeOnce(draftRecognizer(sv, Lang.ZH), x) }
+            val r = if (separateDraft) draftLock.withLock { decodeOnce(draftRecognizer(sv, Lang.ZH), x) }
             else decodeOnce(recognizerFor(sv, Lang.ZH), x)
             isNoSpeechTag(r.lang) || ZhRescue.letters(cleanup(r.text, Lang.ZH)) == 0
         }.getOrDefault(false)
@@ -545,7 +551,7 @@ class SpeechRecognizer(
         warmedAt.clear()
         cache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { cache.remove(it)?.release() }
         // R96：草稿那份和语种判断模型原来不管，换了语言还占着内存（Nano 约 500 MB、Whisper 约 200 MB）
-        synchronized(draftLock) { draftPacks.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { dropDraft(it) } }
+        draftLock.withLock { draftPacks.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { dropDraft(it) } }
         synchronized(noisyDraftLock) { noisyDraftCache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { noisyDraftCache.remove(it)?.release() } }
         enRoute.reset()   // 上一对语言时“吵不吵”的判断不带过来
         if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
@@ -591,7 +597,7 @@ class SpeechRecognizer(
         if (separateDraft) runCatching {
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE && !warmRecently("draft|${pack.id}|${lang.code}")) {
-                synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+                draftLock.withLock { decodeOnce(draftRecognizer(pack, lang), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
                 markWarm("draft|${pack.id}|${lang.code}")
             }
         }
@@ -1137,7 +1143,7 @@ class SpeechRecognizer(
         warmedAt.clear()
         cache.values.forEach { it.release() }
         cache.clear()
-        synchronized(draftLock) { draftCache.values.forEach { it.release() }; draftCache.clear(); draftPacks.clear() }
+        draftLock.withLock { draftCache.values.forEach { it.release() }; draftCache.clear(); draftPacks.clear() }
         synchronized(noisyDraftLock) { noisyDraftCache.values.forEach { it.release() }; noisyDraftCache.clear() }
         lid?.release()
         lid = null
