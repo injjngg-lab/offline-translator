@@ -9,17 +9,20 @@ slug=ot-vnx-asr
 tag=vnxasr-base-smoke
 mode=run
 wait=60
-args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/75bd54de800c34543a205b80d8d033a83ebb0f3e/tests/kaggle/vnx_asr/base", "smoke": true, "beam_probe": true}
-#    正式（1.29 万行，约 vnxadult-r2 的 0.9 倍 → 4 轮、上限 2.5 小时；每轮末评验证集留最好的一轮）
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/24cdef59efeb170b548f6024ae4d9d722153caf7/tests/kaggle/vnx_asr/base", "smoke": true, "beam_probe": true}
+#    正式（0.99 万行 → 4 轮、上限 2.5 小时；每轮末评验证集留最好的一轮）
 tag=vnxasr-base-r1
 wait=200
-args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/75bd54de800c34543a205b80d8d033a83ebb0f3e/tests/kaggle/vnx_asr/base", "epochs": 4, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 2.5, "beam_probe": true}
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/24cdef59efeb170b548f6024ae4d9d722153caf7/tests/kaggle/vnx_asr/base", "epochs": 4, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 2.5, "beam_probe": true}
+#    12-25 语料换过：字幕和机器翻的译文全部不用，改成逐句重写的地道口语（用户“翻译要地道，自然，符合语境”，R100★）
+#    先看盲评（主要条件）：kout/val_hyp.json 里 cat=natural 的 96 句（带前文），用 tests/natural/blind.py 和原版混在一起打分，
+#    地道的比例英→中、中→英都要比原版高（原版 17% / 35%），“错”不能变多；chrF 只当参考
 #    通过条件（再接 App 前）：mt-big 普通句英↔中 COMET 不低于原版、外溢字幕不升；整链路从录音 COMET 外放/嘈杂 +≥0.5；专名词表句（d006e-names）不降
 #
-# ② VoxNexus-MT 识别容错（成人口语版）：起点现用 adult-r1 Q4_0，语料 vnx_asr/adult（含真识别结果 1169 行）
+# ② VoxNexus-MT 识别容错（成人口语版）：起点改用原版（现用的 adult-r1 是拿那批机器翻的台词训出来的），语料 vnx_asr/adult。中→泰亲密句没有好译文，这个方向先留用 adult-r1
 tag=vnxasr-adult-r1
 wait=230
-args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/75bd54de800c34543a205b80d8d033a83ebb0f3e/tests/kaggle/vnx_asr/adult", "epochs": 4, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 3.0}
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/24cdef59efeb170b548f6024ae4d9d722153caf7/tests/kaggle/vnx_asr/adult", "epochs": 4, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 3.0}
 #
 # ③ Cohere Nano 英语：以母语者远讲、嘈杂日常对话为主（用户 12-25“还是以英语母语为主”，D-014E）。大号 2B 当老师，只训编码器 + L2-SP。
 #    料：CHiME-6 训练集（母语家庭聚餐，近讲 + 真远讲）为主，AMI、People's Speech 补，亚洲口音几小时只当补充；VoxPopuli（议会、多为非母语）不用了
