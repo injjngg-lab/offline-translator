@@ -178,7 +178,7 @@ def run_(argv):
     import os
     k = os.environ.get("ANTHROPIC_API_KEY", "")
     # 只报密钥的“样子”（长度、是不是 API 密钥开头、有没有多余空白），不打印内容
-    print(f"密钥：长度 {len(k)}，API 密钥开头 {k.strip().startswith('sk-ant-api')}，管理员密钥 {k.strip().startswith('sk-ant-admin')}，首尾空白 {k != k.strip()}", flush=True)
+    print(f"密钥：长度 {len(k)}，API 密钥开头 {k.strip().startswith('sk-ant-api')}，管理员密钥 {k.strip().startswith('sk-ant-admin')}，sk-ant- 开头 {k.strip().startswith('sk-ant-')}，登录令牌 {k.strip().startswith('sk-ant-oat')}，引号包着 {k.strip()[:1] in chr(34)+chr(39)}，首尾空白 {k != k.strip()}", flush=True)
     client = anthropic.Anthropic(api_key=k.strip())
     ledger = []
     try:
