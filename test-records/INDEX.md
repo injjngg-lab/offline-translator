@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-25 04:33 | natural-context（本机） | [2026-12-25-prefix-report.md](natural-context/2026-12-25-prefix-report.md) | 报告 | 1 KB |
+| 2026-12-25 04:33 | natural-context（本机） | [2026-12-25-prefix.jsonl.gz](natural-context/2026-12-25-prefix.jsonl.gz) | 记录 | 49 KB |
 | 2026-12-25 04:17 | natural-context（本机） | [2026-12-25-report.md](natural-context/2026-12-25-report.md) | 报告 | 6 KB |
 | 2026-12-25 04:17 | natural-context（本机） | [2026-12-25-context.jsonl.gz](natural-context/2026-12-25-context.jsonl.gz) | 记录 | 31 KB |
 | 2026-12-25 04:17 | natural-context（本机） | [2026-12-25-single.jsonl.gz](natural-context/2026-12-25-single.jsonl.gz) | 记录 | 4 KB |

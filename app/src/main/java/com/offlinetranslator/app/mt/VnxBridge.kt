@@ -31,8 +31,11 @@ object VnxBridge {
     external fun nativeVersion(): String
     /** 返回句柄，失败为 0 */
     external fun nativeLoad(path: String, nThreads: Int, nThreadsBatch: Int): Long
-    /** 返回译文；失败或被取消为 null。语言用两字母代码（zh/en/th/vi …） */
-    external fun nativeTranslate(handle: Long, text: String, source: String, target: String, callback: TextCallback?): String?
+    /**
+     * 返回译文；失败或被取消为 null。语言用两字母代码（zh/en/th/vi …）。
+     * [prefix]：译文已知的开头（[text] 里前文那部分的译文，D-002N），直接给模型、不重新译，返回和回调的译文里都不含它；没有传 null。
+     */
+    external fun nativeTranslate(handle: Long, text: String, source: String, target: String, prefix: String?, callback: TextCallback?): String?
     external fun nativeCancel(handle: Long)
     external fun nativeFree(handle: Long)
 }

@@ -86,6 +86,8 @@ data class Message(
     val tailParas: List<Para> = emptyList(),
     /** 旁听“区分说话人”（D-016S）：第几个人说的（从 0 起，界面显示“说话人 编号+1”）；null = 没分（没开、模型没下载、太短） */
     val speaker: Int? = null,
+    /** 什么时候说的（毫秒，加进对话时记下）；0 = 不知道 */
+    val at: Long = 0L,
 ) {
     /** 界面显示的一小段一小段：正文 + 还在说的草稿 */
     fun shownParas(): List<Para> = Paragraphs.group(rawParas(), fromLang, toLang)
@@ -148,6 +150,9 @@ data class UiState(
  */
 class ConversationController(context: Context, val settings: Settings, val models: ModelManager) {
     companion object {
+        /** 多久以内说的话算“刚说过”，快模型翻下一句时带上（D-002N） */
+        private const val CONTEXT_FRESH_MS = 120_000L
+
         /** 声音太小的提示：信噪比低于多少、连着几段 */
         private const val QUIET_SEGS = 2
         /** 放大到这么多倍以上算“声音太小”（D-032L 放大上限提到 32 倍后单独定，仍是原来的 16 倍那一档） */
@@ -1915,7 +1920,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val from = m.fromLang
         val to = m.toLang
         val before = _state.value.messages.takeWhile { it.id != id }
-            .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }.takeLast(6).map { Turn(it.fromLang, it.source, it.translation) }
+            .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }.takeLast(6).map { asTurn(it, m.at) }
         updateMessage(id) { it.copy(source = text, status = MsgStatus.TRANSLATING, error = null, timing = null, paras = emptyList()) }
         val since = historyStore.epoch
         typing.incrementAndGet()
@@ -2886,9 +2891,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun history(from: Lang, to: Lang): List<Turn> = _state.value.messages
         .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }
         .takeLast(6)
-        .map { Turn(it.fromLang, it.source, it.translation) }
+        .map { asTurn(it, System.currentTimeMillis()) }
 
-    private fun addMessage(m: Message) = _state.update { it.copy(messages = (it.messages + m).takeLast(200)) }
+    /** 当前文用；[now] = 要翻的那句是什么时候说的 */
+    private fun asTurn(m: Message, now: Long) = Turn(m.fromLang, m.source, m.translation, fresh = m.at > 0 && now - m.at in 0..CONTEXT_FRESH_MS)
+
+    private fun addMessage(m0: Message) {
+        val m = if (m0.at > 0) m0 else m0.copy(at = System.currentTimeMillis())
+        _state.update { it.copy(messages = (it.messages + m).takeLast(200)) }
+    }
     private fun removeMessage(id: Long) = _state.update { s -> s.copy(messages = s.messages.filterNot { it.id == id }) }
     private fun updateMessage(id: Long, f: (Message) -> Message) =
         _state.update { s -> s.copy(messages = s.messages.map { if (it.id == id) f(it) else it }) }

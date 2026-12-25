@@ -370,6 +370,20 @@ class OnDeviceTest {
             if (VnxBridge.available && vnx) assertFalse("$from->$to 普通句应由原版快模型翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
         }
 
+        // D-002N：快模型带前两句对话。单看“I'm a medium.”会翻成“我是通灵者”，接着问尺码的话要翻成中号；译文里不能混进前文
+        if (VnxBridge.available) {
+            val h = listOf(
+                com.offlinetranslator.app.mt.Turn(Lang.EN, "Can I try this on?", "我可以试穿一下吗?", fresh = true),
+                com.offlinetranslator.app.mt.Turn(Lang.ZH, "可以，你穿什么尺码？", "Sure, what size are you?", fresh = true),
+            )
+            val used = com.offlinetranslator.app.mt.VnxContext.used
+            val out = mt.translateStreaming("I'm a medium.", Lang.EN, Lang.ZH, h) { }
+            log("MT 带前两句：$out")
+            assertTrue("没带上前文", com.offlinetranslator.app.mt.VnxContext.used > used)
+            assertTrue("带前文后应翻成中号：$out", "中号" in out)
+            assertFalse("前文混进了译文：$out", "◆" in out || "试穿" in out)
+        }
+
         // CI 放的文件名是 model-mirror 原名（VoxNexus-MT-…），App 下载的是 mt-vnx-…，两种都认
         fun isVnx(m: String?) = m != null && (m.contains("vnx", true) || m.contains("voxnexus", true))
         // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；中→英成人句走混元（D-022 起中→英整个方向都走混元）
