@@ -56,6 +56,17 @@ ZH_RAW = ["你明天有没有空我们一起去看电影吧", "这个多少钱�
           "对对对，是的。没错！", "...", "", "HELLO", "你说你不来那你倒是早点告诉我呀害我白等了一个小时下次再这样我就不理你了", "看看有没有人在", "𠮷野家好吃吗"]
 
 
+def zh_rescue_cases():
+    """ZhRescue：小声段的放大倍数、要不要复核（D-035L）"""
+    import numpy as np
+    gain = []
+    for i, amp in enumerate((0, 2, 100, 1600, 6500, 16000, 17000, 30000)):
+        x = np.array([snr_sample(k, i, [amp]) for k in range(4000)], dtype=np.float32)
+        gain.append({"n": 4000, "seed": i, "amp": amp, "out": round(float(ac.xm_gain(x)), 4)})
+    return {"gain": gain, "doubtful": [{"text": t, "out": ac.xm_doubtful(t)}
+                                       for t in ("", " ", "。", "好", "OK", "是的呀", "打快跑", "我不知道", "三点 ", "OK 的呀")]}
+
+
 def zh_punct_cases(model=None):
     """加标点：概率取自真模型（--punct 模型路径 重新取），没给模型就沿用期望文件里存着的；断句规则按存下的概率重算"""
     import numpy as np
@@ -169,6 +180,7 @@ def main():
            "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_whisper_checked": checked, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
            "en_fast_route": en_route_cases(),
            "quiet_enough": quiet_enough_cases(),
+           "zh_rescue": zh_rescue_cases(),
            "zh_punct": zh_punct_cases(args.punct),
            "zh_case": [{"text": t, "out": zh_punct.fix_case(t)} for t in ZH_RAW],
            "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}

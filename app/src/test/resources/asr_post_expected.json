@@ -81156,6 +81156,100 @@ false
 "out": false
 }
 ],
+"zh_rescue": {
+"gain": [
+{
+"n": 4000,
+"seed": 0,
+"amp": 0,
+"out": 1.0
+},
+{
+"n": 4000,
+"seed": 1,
+"amp": 2,
+"out": 1.0
+},
+{
+"n": 4000,
+"seed": 2,
+"amp": 100,
+"out": 8.0
+},
+{
+"n": 4000,
+"seed": 3,
+"amp": 1600,
+"out": 8.0
+},
+{
+"n": 4000,
+"seed": 4,
+"amp": 6500,
+"out": 2.5206
+},
+{
+"n": 4000,
+"seed": 5,
+"amp": 16000,
+"out": 1.024
+},
+{
+"n": 4000,
+"seed": 6,
+"amp": 17000,
+"out": 1.0
+},
+{
+"n": 4000,
+"seed": 7,
+"amp": 30000,
+"out": 1.0
+}
+],
+"doubtful": [
+{
+"text": "",
+"out": false
+},
+{
+"text": " ",
+"out": false
+},
+{
+"text": "。",
+"out": false
+},
+{
+"text": "好",
+"out": true
+},
+{
+"text": "OK",
+"out": true
+},
+{
+"text": "是的呀",
+"out": true
+},
+{
+"text": "打快跑",
+"out": true
+},
+{
+"text": "我不知道",
+"out": false
+},
+{
+"text": "三点 ",
+"out": true
+},
+{
+"text": "OK 的呀",
+"out": false
+}
+]
+},
 "zh_punct": [
 {
 "text": "你明天有没有空我们一起去看电影吧",

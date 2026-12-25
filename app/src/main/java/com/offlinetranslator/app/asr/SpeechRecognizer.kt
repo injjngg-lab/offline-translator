@@ -278,7 +278,22 @@ class SpeechRecognizer(
         val r = decode(pack, x, lang)
         AsrStatus.set(lang.label, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) tr("{0} 还没下载", packFor(lang).title) else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
+        if (ghostZh(pack, r.text, x)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
+    }
+
+    /**
+     * 小米普通话模型只听出一两个字时让 SenseVoice 复核（见 [ZhRescue]）：它也没听到字就当没人说话。
+     * 用草稿那份识别器（中文草稿本来就是它，已经加载好）；没下载或出错时不复核、保留原结果。
+     */
+    private fun ghostZh(pack: ModelPack, text: String, x: FloatArray): Boolean {
+        val sv = ModelCatalog.ASR_SENSEVOICE
+        if (pack.id != ModelCatalog.ASR_ZH_XM.id || !ZhRescue.doubtful(text) || !models.isInstalled(sv)) return false
+        return runCatching {
+            val r = if (separateDraft) synchronized(draftLock) { decodeOnce(draftRecognizer(sv, Lang.ZH), x) }
+            else decodeOnce(recognizerFor(sv, Lang.ZH), x)
+            isNoSpeechTag(r.lang) || ZhRescue.letters(cleanup(r.text, Lang.ZH)) == 0
+        }.getOrDefault(false)
     }
 
     /**
@@ -351,7 +366,8 @@ class SpeechRecognizer(
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
         // 专用模型的结果同样要过后处理（英语的口语钟点、常见听错）：以前这条路漏了，高质量档自动模式下英语后处理不生效
         val text = try {
-            fixZh(cleanup(decode(pack, x, picked).text, picked), picked, pack).also { AsrStatus.set(picked.label, pack.title) }
+            val t = decode(pack, x, picked).text
+            (if (ghostZh(pack, t, x)) "" else fixZh(cleanup(t, picked), picked, pack)).also { AsrStatus.set(picked.label, pack.title) }
         } catch (e: Exception) {
             android.util.Log.w("SpeechRecognizer", "专用识别模型出错，退回 SenseVoice", e)
             AsrStatus.set(picked.label, ModelCatalog.ASR_SENSEVOICE.title, tr("{0} 加载或识别出错（{1}）", pack.title, e.message ?: e.javaClass.simpleName))
@@ -384,7 +400,8 @@ class SpeechRecognizer(
         if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
             return CohereCap.decode(samples, { it.tokens.size }) { decodeOnce(rec, it) }
         }
-        return decodeOnce(rec, samples)
+        // 小米普通话模型对音量敏感：偏小声的段先调足音量（ZhRescue）
+        return decodeOnce(rec, if (ModelCatalog.asrKind(pack) == AsrKind.ZIPFORMER_CTC) ZhRescue.boost(samples) else samples)
     }
 
     /** 只在亲密模式开时才用的识别热词（目前只有越南语成人词，D-001O），按识别器存 */

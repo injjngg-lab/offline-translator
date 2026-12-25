@@ -5,6 +5,7 @@ import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.EnglishAsrFixer
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.asr.ZhPunct
+import com.offlinetranslator.app.asr.ZhRescue
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.SpeechHold
 import org.json.JSONObject
@@ -125,6 +126,22 @@ class AsrPostMirrorTest {
         val probs = List(p.length()) { i -> p.getJSONArray(i).let { r -> FloatArray(r.length()) { r.getDouble(it).toFloat() } } }
         val want = c.getJSONArray("tokens").let { t -> List(t.length()) { t.getString(it) } }
         c.getString("out") to ZhPunct.segment(c.getString("text")) { got -> assertEquals(c.getString("text"), want, got); probs }
+    }
+
+    /** 小米普通话模型：小声段的放大倍数、只听出一两个字时要不要复核（D-035L） */
+    @Test fun zhRescue() {
+        val o = root.getJSONObject("zh_rescue")
+        val g = o.getJSONArray("gain")
+        for (k in 0 until g.length()) {
+            val c = g.getJSONObject(k)
+            val x = FloatArray(c.getInt("n")) { snrSample(it, c.getInt("seed"), listOf(c.getInt("amp"))) }
+            assertEquals("第 $k 条", c.getDouble("out"), ZhRescue.gain(x).toDouble(), 0.001)
+            val y = ZhRescue.boost(x)
+            if (c.getDouble("out") == 1.0) assertTrue("不用放大时原样返回", y === x)
+            else assertEquals(x[5] * c.getDouble("out"), y[5].toDouble(), 1e-4)
+        }
+        val d = o.getJSONArray("doubtful")
+        for (k in 0 until d.length()) d.getJSONObject(k).let { assertEquals(it.getString("text"), it.getBoolean("out"), ZhRescue.doubtful(it.getString("text"))) }
     }
 
     @Test fun zhCase() = check("zh_case") { it.getString("out") to ZhPunct.fixCase(it.getString("text")) }

@@ -259,6 +259,8 @@ def models_needed(lang, tiers=("standard", "high"), auto=True):
     for (l, t), (alt, judge, _) in ENSEMBLE.items():
         if l == lang and t in tiers:
             s.update((alt, judge))
+    if M_XM_ZH in s:
+        s.add(M_SENSEVOICE)   # 只听出一两个字时复核用（ZhRescue）
     if auto:
         partner = "en" if lang == "zh" else "zh"
         if lang in WHISPER_LID_LANGS:
@@ -313,7 +315,10 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
         global _punct
         import zh_punct
         _punct = zh_punct.ZhPunct(_f(d, "punct*.onnx"), 1)
-        return so.OfflineRecognizer.from_zipformer_ctc(model=_f(d, "ctc*.onnx"), tokens=tok, num_threads=threads)
+        rec = so.OfflineRecognizer.from_zipformer_ctc(model=_f(d, "ctc*.onnx"), tokens=tok, num_threads=threads)
+        sv = d.parent / M_SENSEVOICE   # 只听出一两个字时复核用（ZhRescue），没有就不复核
+        _xm_check[id(rec)] = (rec, build_recognizer(sv, "zh", 1) if _f(sv, "tokens.txt", required=False) else None)
+        return rec
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
@@ -358,7 +363,39 @@ def build_lid(d: Path, threads=4):
     return so.SpokenLanguageIdentification(cfg)
 
 
+XM_PEAK, XM_MAX, XM_SHORT = 0.5, 8.0, 3
+_xm_check = {}   # 小米识别器 → (它自己, 复核用的 SenseVoice)
+
+
+def xm_gain(x):
+    """ZhRescue.gain（D-035L）：小米普通话模型对音量敏感，偏小声的段放大到峰值 0.5（平常录音的中位水平）；够响的不动"""
+    import numpy as np
+    peak = float(np.abs(x).max()) if len(x) else 0.0
+    return 1.0 if peak <= 1e-4 or peak >= XM_PEAK else min(XM_MAX, XM_PEAK / peak)
+
+
+def xm_letters(text):
+    return sum(c.isalnum() for c in text)
+
+
+def xm_doubtful(text):
+    """ZhRescue.doubtful：只听出一两个字，让 SenseVoice 复核；它也没听到字就当没人说话"""
+    return 1 <= xm_letters(text) <= XM_SHORT
+
+
 def decode(rec, wav):
+    xm = _xm_check.get(id(rec))
+    if xm:
+        text, code = _decode(rec, wav * xm_gain(wav))
+        if xm[1] is not None and xm_doubtful(text):
+            t, c = _decode(xm[1], wav)
+            if is_no_speech(c) or xm_letters(cleanup(t, "zh")) == 0:
+                return "", code
+        return text, code
+    return _decode(rec, wav)
+
+
+def _decode(rec, wav):
     s = rec.create_stream()
     s.accept_waveform(SR, wav)
     rec.decode_stream(s)
