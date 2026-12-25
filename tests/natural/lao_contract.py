@@ -48,8 +48,8 @@ def main():
         g = got.setdefault(c["id"], ["", 0.0])
         g[0] += y
         g[1] += ms
-    res = [{"image": r["image"], "src": r["gt"], "ref": r["ref"], "hy18": r["mt_gt"], "raw": got[f"{i}-raw"],
-            "term": got.get(f"{i}-term")} for i, r in enumerate(R)]
+    res = [{"image": r["image"], "src": r["gt"], "ref": r["ref"], "hy18": r["mt_gt"], "raw": got[f"{i}-raw"][0], "ms": round(got[f"{i}-raw"][1]),
+            "term": (got.get(f"{i}-term") or [None])[0]} for i, r in enumerate(R)]
     with open(dst, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
     print(len(res), "段，其中有合同称谓", sum(1 for r in res if r["term"]))

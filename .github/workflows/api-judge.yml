@@ -1,0 +1,31 @@
+name: 译文盲评（Claude API 批量打分）
+# D-004N：按 tests/natural/README.md 的 0～3 分给盲评卷打分，两位评分员。卷子在 tests/natural/papers/，
+# 在 tests/natural/papers/run.txt 每行写一份卷子的文件名，推送就跑。密钥用仓库密钥 ANTHROPIC_API_KEY（每月赠送额度，和字幕项目共用），
+# 脚本先打印预计花费，跑完把实际花费写进摘要；额度不足就停，不重试。
+on:
+  push:
+    branches: [ 'claude/**' ]
+    paths: [ 'tests/natural/papers/run.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: api-judge-${{ github.ref }}, cancel-in-progress: false }
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q anthropic
+      - name: 打分
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: |
+          mkdir -p out
+          grep -v '^#' tests/natural/papers/run.txt | while read -r p; do
+            [ -z "$p" ] && continue
+            python3 tests/natural/api_judge.py "tests/natural/papers/$p" "out/${p%.txt}.scores.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: api-judge, path: out/, retention-days: 30 }
