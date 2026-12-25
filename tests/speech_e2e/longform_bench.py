@@ -42,6 +42,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 import app_chain as ac  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "adult_dialogue"))   # app_chain 会把 tests/bench 插到最前面，那边也有个 prompts.py，要再排到它前面
 import segment as seg_py  # noqa: E402
 import prompts  # noqa: E402
 
