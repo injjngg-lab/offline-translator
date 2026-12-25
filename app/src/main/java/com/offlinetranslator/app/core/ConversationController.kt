@@ -1112,7 +1112,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 longCutSeconds = AudioCapture.longTurnCutSeconds(
                     if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)),
                 smart = if (smart) ({ cutKit(spoken!!) }) else null,
-                hear = { x -> spoken?.let { recognizer.hearWords(it, x) } },
+                hear = { x, alive -> spoken?.let { recognizer.hearWords(it, x, alive) } },
                 onSpeechEnd = {
                     if (session == listenSession) {
                         settleUntilMs = System.nanoTime() / 1_000_000 +
@@ -1516,7 +1516,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private suspend fun runDraft(side: Side?, samples: FloatArray, epoch: Int, halt: Int) {
         val tD = System.nanoTime()
-        val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples) }
+        val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples) { draftAlive(epoch, halt) } }
         else if (settings.qualityTier == QualityTier.HIGH) return   // 自动判断语种要用正式模型，高质量档太慢，不出草稿
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint())
         // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
