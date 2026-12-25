@@ -33,6 +33,19 @@ class GenBudgetTest {
         for (to in listOf(Lang.EN, Lang.VI, Lang.TH, Lang.JA, Lang.KO)) assertEquals(listOf(long), GenBudget.pieces(long, Lang.ZH, to, false))
     }
 
+    /** 12-25 复查：韩语按 3 个字母算 1，以前切到“50”实际是 150 个字母，照样顶到上限、后半句丢掉 */
+    @Test
+    fun longKoreanAndJapaneseToLaoAreCutToo() {
+        val ko = "내일 아침 여덟 시에 호텔 로비에서 만나서 같이 버스를 타고 공항으로 가요. 한 시간쯤 걸리니까 여권을 미리 준비해 주시고 짐은 이십 킬로를 넘으면 안 돼요, 도착하면 먼저 카운터에서 수속을 하고 그다음에 커피를 마시러 갑시다."
+        val ja = "明日の朝八時にホテルのロビーで集合して、それから一緒にバスで空港へ行きます。一時間ぐらいかかるので、パスポートを準備しておいてください。荷物は二十キロを超えないようにお願いします。"
+        for ((text, from) in listOf(ko to Lang.KO, ja to Lang.JA)) for (to in listOf(Lang.LO, Lang.HI)) {
+            val cut = GenBudget.pieces(text, from, to, viaMilmmt = false)
+            assertTrue("$from→$to ${cut.map { it.length }}", cut.size > 1 && cut.all { it.length * 8 <= 400 })
+            assertEquals(text.filterNot { it == ' ' }, cut.joinToString("").filterNot { it == ' ' })
+        }
+        assertEquals(listOf("내일 아침 여덟 시에 만나요."), GenBudget.pieces("내일 아침 여덟 시에 만나요.", Lang.KO, Lang.LO, false))
+    }
+
     @Test
     fun otherDirectionsUnchanged() {
         assertEquals((zh30.length * 3).coerceIn(64, 400), GenBudget.maxTokens(zh30, Lang.ZH, Lang.EN))
