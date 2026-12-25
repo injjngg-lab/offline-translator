@@ -24,6 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * 拍照/文件/选中文字翻译（不管开关都按“关”）。逐句和对照实现一致在 AdultContextEntryTest.intimateModeOffMatchesPythonReference。
  */
 class IntimateModeTest {
+    init { ZhDict.install() }
+
     private val ctx = AdultContext
     private val glossary by lazy { TermGlossary.parse(File("src/main/assets/lexicon/adult_lexicon.json").readText()) }
     private val literal by lazy {

@@ -21,14 +21,17 @@ def _load():
     global _D
     if _D is None:
         words, total, pre = {}, 0, set()
-        for i, l in enumerate(gzip.open(DICT, "rt", encoding="utf-8")):
+        for l in gzip.open(DICT, "rt", encoding="utf-8"):
             w, _, f = l.rstrip("\n").partition("\t")
             if not f:
+                continue
+            if w == "#total":
+                total = int(f)
                 continue
             words[w] = int(f)
             for k in range(1, len(w)):
                 pre.add(w[:k])
-        _D = words, log(sum(words.values()) or 1), pre
+        _D = words, log(total), pre
     return _D
 
 

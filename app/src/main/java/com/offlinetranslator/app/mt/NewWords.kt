@@ -83,6 +83,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 val a = m.range.first
                 val b = m.range.last + 1
                 if (taken.any { a < it.end && it.start < b }) continue
+                if (lang == Lang.ZH && ZhWords.accident(low, a, b)) continue   // D-009W：只是常见长词里的一截、两个词中间凑出来的不算
                 taken += Hit(a, b, e)
                 used += e.id
                 break

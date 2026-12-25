@@ -18,6 +18,8 @@ import java.io.File
  * proper_names_expected.json 由 tests/bench/proper_names/gen_expected.py 生成（名字测试句 1502 句、普通字幕句 800 句、边界例句）。
  */
 class ProperNamesTest {
+    init { ZhDict.install() }
+
     private val pn by lazy { ProperNames.parse(File("src/main/assets/lexicon/proper_names.json").readText()) }
     private val exp by lazy { JSONObject(javaClass.classLoader!!.getResource("proper_names_expected.json")!!.readText()) }
 

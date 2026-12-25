@@ -1042,5 +1042,6 @@
  "原文和译文都显示、只显示一种，或者选哪个用大字突出；面对面时大字总是各自看得懂的语言": "Hiện cả bản gốc và bản dịch, chỉ một trong hai, hoặc chọn cái nào được làm nổi bằng chữ lớn; ở chế độ “Đối diện”, chữ lớn luôn là ngôn ngữ của từng người",
  "说完一句才显示；上面两项“边说边出”也跟着不起作用": "Nói xong một câu mới hiện; hai mục “Khi đang nói” ở trên cũng không có tác dụng",
  "话还没说完就先显示已经听到的原文和译文，说完再换成准确版": "Hiện trước phần đã nghe được và bản dịch khi chưa nói xong, nói xong thì thay bằng bản chính xác",
- "边说边出字": "Hiện chữ ngay khi đang nói"
+ "边说边出字": "Hiện chữ ngay khi đang nói",
+ "这个词平时也常用，加了以后每次出现都会这样翻，可能弄错别的句子。写长一点更稳。": "Từ này cũng hay dùng hằng ngày. Khi đã thêm, lần nào gặp cũng sẽ dịch như vậy và có thể làm sai câu khác. Nên viết cụm dài hơn."
 }

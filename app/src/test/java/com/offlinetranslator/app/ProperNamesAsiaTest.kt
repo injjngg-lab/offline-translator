@@ -14,6 +14,8 @@ import java.io.File
  * proper_names_asia_expected.json 由 tests/bench/proper_names_asia/gen_expected.py 生成（边界例句 + 每方向字幕/台词各 200 句）。
  */
 class ProperNamesAsiaTest {
+    init { ZhDict.install() }
+
     private val pn by lazy { ProperNamesAsia.parse(File("src/main/assets/lexicon/proper_names_asia.json").readText()) }
     private val exp by lazy { JSONObject(javaClass.classLoader!!.getResource("proper_names_asia_expected.json")!!.readText()) }
 

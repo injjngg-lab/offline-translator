@@ -22,6 +22,8 @@ import java.io.File
  * 识别听错的新词——写好的错写、读音声调都一样的别的字——和不该被改的干净句子）。
  */
 class NewWordsTest {
+    init { ZhDict.install() }
+
     private val assets = File("src/main/assets")
     private val nw by lazy { NewWords.parse(File(assets, "lexicon/new_words.json").readText()) }
     private val glossary by lazy { TermGlossary.parse(File(assets, "lexicon/adult_lexicon.json").readText()) }

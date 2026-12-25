@@ -11,7 +11,7 @@ import org.json.JSONObject
  *
  * 词表 assets/lexicon/proper_names_asia.json（tests/bench/proper_names_asia/build.py 生成，约 2.4 万条：维基数据/ParaNames + CLDR 国名 + 手写）。
  * 对照实现 tests/bench/proper_names_asia.py，逐句结果必须与 app/src/test/resources/proper_names_asia_expected.json 一致（ProperNamesAsiaTest）。
- * 匹配规则（详见对照实现开头）：从左往右每个位置取最长写法；中文不看词边界但音译字夹着的不算；越南语按整词；韩语后面只许跟助词；
+ * 匹配规则（详见对照实现开头）：从左往右每个位置取最长写法；中文要和整句分词对得上、也不能是音译名里的一截（[ZhWords.ok]，D-009W）；越南语按整词；韩语后面只许跟助词；
  * 日语片假名/汉字写法前后不能紧挨同类字；泰语、老挝语字之间允许空格。
  * 边界直接查字符，不给每个写法编正则（2 万多条编正则加载要 20 多秒、多占 100 多 MB，12-23 实测）。
  */
@@ -39,7 +39,7 @@ class ProperNamesAsia private constructor(
                 var found = false
                 while (len >= 2) {
                     val j = zhMap[text.substring(i, i + len)]
-                    if (j != null && !zhInsideName(text, i, i + len)) {
+                    if (j != null && ZhWords.ok(text, i, i + len)) {
                         out += Hit(i, i + len, j); i += len; found = true; break
                     }
                     len--
@@ -187,15 +187,6 @@ class ProperNamesAsia private constructor(
                 else -> true
             }
         }
-
-        // 中文没有词边界：音译名里的片段（加西亚里的“西亚”、索尼娅里的“索尼”）不算。与对照实现 _ZH_TRANS/_ZH_NEAR 一致
-        private const val ZH_TRANS = "阿埃艾安奥巴贝比波布查达德迪蒂杜多厄恩法菲费弗福伽盖戈格哈汉赫亨胡霍基吉加贾卡凯坎科克库奎拉莱兰朗劳勒雷里利莉丽列林琳隆卢鲁路伦罗洛马麦曼梅门米敏莫默姆穆纳奈南内尼妮娜诺欧帕佩彭皮普奇齐乔切丘萨塞桑瑟森沙莎尚舍什斯索苏塔泰坦汤特提图托瓦万威韦维温沃乌伍西希锡夏谢辛休雅亚扬耶伊因尤约泽扎詹兹佐娅"
-        private const val ZH_COMMON = "达多南西万塔巴比法安马米林路沙特门因约休谢夏汤提图托普内利列隆默恩杜查布温雅扬朗福汉胡基吉科库乌伍"
-        private val zhTrans = ZH_TRANS.toHashSet()
-        private val zhNear = ZH_TRANS.filter { it !in ZH_COMMON }.toHashSet()
-
-        private fun zhInsideName(text: String, a: Int, b: Int) =
-            (a > 0 && text[a] in zhTrans && text[a - 1] in zhNear) || (b < text.length && text[b - 1] in zhTrans && text[b] in zhNear)
 
         // 韩语：和普通说法撞车的几个写法看前后文（세 대만=只打三下；홍콩 가다/보내다=爽上天；'…'이란=叫做…的）。与对照实现 _KO_NEG 一致
         private val KO_NUM = listOf("한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "몇", "스무", "백")

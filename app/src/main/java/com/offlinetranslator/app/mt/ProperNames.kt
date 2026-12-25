@@ -39,7 +39,7 @@ class ProperNames private constructor(val version: Int) {
             var len = minOf(zhMax, n - i)
             while (len >= 2) {
                 val v = zh[text.substring(i, i + len)]
-                if (v != null) {
+                if (v != null && ZhWords.ok(text, i, i + len)) {
                     out += Hit(i, i + len, v)
                     i += len
                     found = true

@@ -94,6 +94,11 @@ fun MyWordsDialog(context: android.content.Context, myLang: Lang, partnerLang: L
                             }) { Text(tr("不再使用")) }
                         }
                     }
+                    // D-009W：平时也常用的词加进来，每次出现都会照这个译法换，提醒一句，建议改成更长的说法
+                    if (typed != null && have == null && UserWords.risky(typed, src)) {
+                        Text(tr("这个词平时也常用，加了以后每次出现都会这样翻，可能弄错别的句子。写长一点更稳。"),
+                            Modifier.fillMaxWidth(), color = AppColors.TextDim, fontSize = AppType.caption)
+                    }
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = trText, onValueChange = { trText = it.take(UserWords.MAX_LEN) }, singleLine = true,
