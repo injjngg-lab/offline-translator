@@ -264,7 +264,7 @@ def chrf_report(name, grid, beams=1):
     for key, sel in (("成人", lambda r: r.get("cat") == "intimate"), ("普通", lambda r: r.get("cat") != "intimate" and not asr(r)),
                      ("识别错", asr)):
         for d in sorted({(r["s"], r["t"]) for r in val}):
-            pr = [(h, r["tgt"]) for h, r in zip(hyp, val) if sel(r) and (r["s"], r["t"]) == d]
+            pr = [(h, r["tgt"]) for h, r in zip(hyp, val) if r["tgt"] and sel(r) and (r["s"], r["t"]) == d]
             if pr:
                 sc = sacrebleu.corpus_chrf([h for h, _ in pr], [[t for _, t in pr]], char_order=6, word_order=0).score
                 rep[f"{key} {d[0]}-{d[1]}"] = [round(sc, 2), len(pr)]
@@ -276,7 +276,15 @@ def chrf_report(name, grid, beams=1):
 
 
 report = {"args": A}
-report["base"], _ = chrf_report("原版（App 现用的 Q4_0）", False)
+SELF = [r for r in train if r.get("cat") == "self"]   # 越→中、中→泰没有靠得住的地道译文：用起点模型自己的译文当标签，只保住原样
+if SELF:
+    if A.get("smoke") or A.get("train_n"):
+        SELF = SELF[:40]
+    for r_, h_ in zip(SELF, translate(SELF)):
+        r_["tgt"] = h_.strip()
+    train = [r for r in train if r["tgt"]]
+    log("自己翻的标签", len(SELF), "句，例：", [(r["src"][:30], r["tgt"][:40]) for r in SELF[:3]])
+report["base"], HYP_BASE = chrf_report("原版（App 现用的 Q4_0）", False)
 if A.get("beam_probe"):   # D-011E：App 的 voxnexus-mt 只有贪心；先在这里量束宽 4 值不值得去 C++ 里实现
     report["base_beam4"], _ = chrf_report("原版 束宽 4", False, beams=4)
 
@@ -446,7 +454,9 @@ if best[2] is not None and best[1] != ep:
                 p.copy_(best[2][n])
 report["best_epoch"] = best[1]
 
-report["ft_q4grid"], _ = chrf_report("微调后投 Q4_0 格点（≈手机）", True)
+report["ft_q4grid"], HYP_FT = chrf_report("微调后投 Q4_0 格点（≈手机）", True)
+# 逐句留底，给“地道自然”盲评用（tests/natural/blind.py，带前文看，chrF 只当参考）
+(W / "val_hyp.json").write_text(json.dumps({"val": [dict(r, base=b, ft=f) for r, b, f in zip(val, HYP_BASE, HYP_FT)]}, ensure_ascii=False))
 
 
 export(W / "vnx-ft-q4_0.gguf", qat, Q4)

@@ -10,47 +10,47 @@
    "sub_types": 1106
   },
   "train": {
-   "rows": 12896,
-   "en-zh asr-syn-en": 708,
-   "en-zh 普通": 3305,
+   "rows": 9904,
+   "en-zh asr-syn-en": 542,
+   "en-zh 普通": 2429,
    "vi-zh 普通": 2654,
-   "zh-en asr-syn-zh": 457,
-   "zh-en 普通": 3146,
-   "zh-th 普通": 2626
+   "zh-en asr-syn-zh": 284,
+   "zh-en 普通": 2252,
+   "zh-th 普通": 1743
   },
   "val": {
-   "rows": 267,
-   "en-zh asr-syn-en": 49,
-   "en-zh 普通": 97,
+   "rows": 357,
+   "en-zh asr-syn-en": 40,
+   "en-zh 普通": 145,
    "vi-zh 普通": 21,
-   "zh-en asr-syn-zh": 11,
-   "zh-en 普通": 41,
+   "zh-en asr-syn-zh": 14,
+   "zh-en 普通": 89,
    "zh-th 普通": 48
   },
   "examples": [
    [
-    "往右直走到头，B区安检口。现在排队大概要25分钟，您抓紧点。",
-    "往右直走到头，B区安检口。现在排队大要25奋钟，抓紧点。"
+    "Hi, Daddy! It's me. Did you get the birthday card I mailed you?",
+    "Hi, Daddy! Is me. Did you've get the birthday card I mailed you?"
    ],
    [
-    "Yes. I'm terrified. How bad does it hurt?",
-    "Yes. I'm terrified. Job bad does it hurt?"
+    "就那个谁嘛，去年年会上跟她一块儿唱歌的那个，搞设计的，戴个眼镜儿，我当时就觉得这俩有戏，你还说不可能，你看，这不就成了嘛。",
+    "就那个谁嘛，去年年会上跟她一块儿唱歌的那个，搞设计的，戴个眼镜儿，我当时就觉得着俩有戏，你还说不可能，你看，这不就成了嘛。"
    ],
    [
-    "Okay, on your back. Feet flat on the floor, knees bent.",
-    "Okay, on your back. Feet flat on the floor. Need bent."
+    "How do I know when it's ready?",
+    "How do I'll thou when it's ready?"
    ],
    [
-    "It's checked all the way to San Francisco. Your layover in Denver is only 50 minutes, so head straight to gate B14.",
-    "check all the way to San Francisco. Your layover in Denver is only 50 minute, say and straight to gate B14."
+    "Did you see the health report? Chlamydia cases are up thirty percent.",
+    "Since you see the health report? Chlamydia cases are out thirty percent."
    ],
    [
-    "I nearly did. Anyway, don't forget to gimme that back, I'm heading out at six.",
-    "nearly did. Anyway. Don't forget to gimme that back, I heading out at six."
+    "The ground's rock hard. I can barely get the shovel in.",
+    "This ground's rock hard. I'll can barely go the shovel in."
    ],
    [
-    "Like this? How wide should my legs be?",
-    "Like this? How wide should milo legs be?"
+    "Does it itch more at night? Any new soap or detergent?",
+    "Does itch more at night? Any you soap or detergent?"
    ]
   ]
  },
@@ -65,57 +65,57 @@
    "sub_types": 1106
   },
   "train": {
-   "rows": 17008,
+   "rows": 13786,
    "en-zh asr-real": 899,
-   "en-zh asr-syn-en": 996,
-   "en-zh 成人": 1169,
-   "en-zh 普通": 3305,
+   "en-zh asr-syn-en": 827,
+   "en-zh 成人": 1168,
+   "en-zh 普通": 2429,
    "vi-zh 成人": 264,
    "vi-zh 普通": 2654,
-   "zh-en asr-syn-zh": 511,
-   "zh-en 成人": 292,
-   "zh-en 普通": 3146,
-   "zh-th 成人": 1146,
-   "zh-th 普通": 2626
+   "zh-en asr-syn-zh": 415,
+   "zh-en 成人": 854,
+   "zh-en 普通": 2252,
+   "zh-th 成人": 281,
+   "zh-th 普通": 1743
   },
   "val": {
-   "rows": 657,
+   "rows": 751,
    "en-zh asr-real": 101,
-   "en-zh asr-syn-en": 99,
+   "en-zh asr-syn-en": 96,
    "en-zh 成人": 112,
-   "en-zh 普通": 97,
+   "en-zh 普通": 145,
    "vi-zh 成人": 43,
    "vi-zh 普通": 21,
-   "zh-en asr-syn-zh": 29,
+   "zh-en asr-syn-zh": 30,
    "zh-en 成人": 38,
-   "zh-en 普通": 41,
+   "zh-en 普通": 89,
    "zh-th 成人": 28,
    "zh-th 普通": 48
   },
   "examples": [
    [
-    "Lie back, baby. I wanna go down on you.",
-    "Lie. Baby. I wanna go down mon you."
+    "God, yes. Call me names, it gets me so fucking wet.",
+    "Could. Yes. Caller me names, it gets me so fucking wet."
    ],
    [
-    "Oh god, yes. Use your tongue, right on my clit.",
-    "Oh could, yes. Use your. My cliff."
+    "看你那副贱样，鸡巴都流水了，还装正经？",
+    "看你那副贱样，机巴都流水了，还撞正经？"
    ],
    [
-    "Two fingers. Slowly.",
-    "Two fingers slowly."
+    "Tell me how much you love this cock. Louder. I want the neighbors to know whose pussy this is.",
+    "Tell me how much you love this cop. Louder our own neighbors to know what's busy this is."
    ],
    [
-    "Grab his gear and get on top of the roof. I'll go in the back door.",
-    "Grab his gear in get mon top a roof. I'll come the back door."
+    "You don't. But I shouldn't have yelled. I'm sorry I yelled.",
+    "He don't. Pay I shouldn't have yelled. I'm sorry I yelled."
    ],
    [
-    "I'm not on the pill right now, so we really need to be careful tonight, okay?",
-    "I'm not on the pill right now, so we really need to be careful tonight. Okay."
+    "我刚看的那部剧也是，女主出轨，跟男二上床那段拍得特别长。",
+    "我刚看的那部剧也是，女主出轨，跟男二上床哪段拍得特别长。"
    ],
    [
-    "I'm going to tie your hands now. Okay?",
-    "I'm going to tie your hands now, okay?"
+    "Put on the strap-on and fuck me.",
+    "Put all the strap on and fuck me."
    ]
   ]
  }

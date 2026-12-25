@@ -17,6 +17,10 @@
   adult  给“成人口语微调版”做容错：tests/kaggle/vnx 全部语料 + 三种带错原文。
 其他方向（vi-zh、zh-th）原样保留做回放，防遗忘。验证集同样做带错版（cat 以 asr- 开头），训练脚本单列“识别错”一栏。
 
+12-25 用户“翻译要地道，自然，符合语境。每个词都只是生硬对应并不是准确”：抽查发现英↔中 5000 句字幕回放很多漏译、错译，
+  1.8B 老师翻的亲密台词大量直译（stroke me→中风了）。这两类整批不用，换成 tests/kaggle/vnx/natural.jsonl（逐句重写的口语译文 + 俗语客套话，
+  中英两个方向都用）。越→中、中→泰的字幕译文同样不用，只留原文、译文写空、cat=self：训练脚本开头用起点模型自己翻一遍当标签（只保住原样，不教坏）。
+
 用法：python3 tests/kaggle/vnx_asr/make_data.py <detail-mt.jsonl> [--variant base|adult|both]
 输出：tests/kaggle/vnx_asr/<variant>/{train,val}.jsonl.gz
 """
@@ -60,6 +64,7 @@ def eval_sources():
     for sub in ("heldout", "heldout2", "heldout3", "safety", "normal3"):
         files += list((d / sub).glob("*.jsonl"))
     files += list((ROOT / "tests" / "mt_big").glob("**/*.jsonl"))
+    files += list((ROOT / "tests" / "natural").glob("*.jsonl"))   # 地道自然盲评的对话
     for f in files:
         for l in f.read_text(encoding="utf-8").splitlines():
             if l.strip():
@@ -232,6 +237,27 @@ class ZhNoise:
 def build(variant, detail, rng):
     ev = eval_sources()
     base = {sp: load(VNX / f"{sp}.jsonl.gz") for sp in ("train", "val")}
+    ev_nat = [json.loads(l) for l in (VNX / "natural.jsonl").read_text(encoding="utf-8").splitlines()]
+    clean = []
+    for x in base["train"]:
+        if str(x.get("from_", "")).startswith("teacher"):
+            continue
+        if x.get("from_") == "subs-replay":
+            if (x["s"], x["t"]) == ("vi", "zh"):
+                clean.append(dict(x, tgt="", cat="self", from_="self"))
+            continue
+        clean.append(x)
+    seen = {(norm(x["src"]), x["s"], x["t"]) for x in clean}
+    for x in ev_nat:
+        cat = "intimate" if x["cat"] == "intimate" else "normal"
+        for s_, t_ in (("en", "zh"), ("zh", "en")):
+            if (norm(x[s_]), s_, t_) in seen or (x["dir"] != "both" and x["dir"] != f"{s_}-{t_}"):
+                continue
+            seen.add((norm(x[s_]), s_, t_))
+            clean.append(dict(src=x[s_], tgt=x[t_], s=s_, t=t_, cat=cat, dlg=x.get("dlg", "natural"), from_="natural", split="train"))
+        if cat == "normal":
+            clean.append(dict(src=x["zh"], tgt="", s="zh", t="th", cat="self", dlg="natural", from_="self", split="train"))
+    base["train"] = clean
     en_teacher = {sp: {norm(r["src"]): r for r in base[sp] if r["s"] == "en" and r["t"] == "zh"} for sp in base}
 
     import hashlib
@@ -265,7 +291,7 @@ def build(variant, detail, rng):
                     seen.add(k)
                     extra.append(r)
         for r in rows:
-            if (r["s"], r["t"]) not in NOISE_DIRS or rng.random() >= (SYN_FRAC if sp == "train" else 0.6):
+            if (r["s"], r["t"]) not in NOISE_DIRS or not r["tgt"] or rng.random() >= (SYN_FRAC if sp == "train" else 0.6):
                 continue
             if r["s"] == "en":
                 s = en.apply(r["src"], rng)
@@ -277,6 +303,9 @@ def build(variant, detail, rng):
                 extra.append(dict(r, src=s, cat=cat, from_=r.get("from_", "") + "+" + cat, clean_src=r["src"], orig_cat=r.get("cat")))
         allr = [r for r in rows + extra if norm(r["src"]) not in ev and norm(r.get("clean_src", r["src"])) not in ev]
         rng.shuffle(allr)
+        if sp == "val":   # 带前文的日常对话，没有参考译文：训练脚本照翻、存进 val_hyp.json 给盲评用，不算 chrF
+            nat = [json.loads(l) for l in (ROOT / "tests/natural/dialogues.jsonl").read_text(encoding="utf-8").splitlines()]
+            allr += [dict(src=x["src"], tgt="", s=x["s"], t=x["t"], cat="natural", dlg=x["dlg"], id=x["id"]) for x in nat]
         out[sp] = allr
     return out, en.stats()
 
