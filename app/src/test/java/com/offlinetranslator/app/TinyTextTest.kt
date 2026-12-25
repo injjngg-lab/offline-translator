@@ -1,5 +1,6 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.asr.AsrSplit
 import com.offlinetranslator.app.asr.TinyText
 import com.offlinetranslator.app.asr.TinyText.Piece
 import org.junit.Assert.assertEquals
@@ -26,6 +27,19 @@ class TinyTextTest {
         assertEquals("最多 8 倍，几乎没声音的不放成噪声", 0.08f, TinyText.louder(floatArrayOf(0.01f))[0], 1e-6f)
         val silent = FloatArray(4)
         assertTrue(TinyText.louder(silent) === silent)
+    }
+
+    @Test
+    fun longVietnameseIsCutAtAQuietSpot() {
+        val s = 16000
+        val short = FloatArray(16 * s) { 0.3f }
+        assertEquals("16 秒以内不切", listOf(0 to 16 * s), AsrSplit.pieces(short))
+        val x = FloatArray(25 * s) { if (it in 13 * s until 13 * s + 1600) 0.001f else 0.3f }
+        assertEquals("切在 13 秒的停顿正中", listOf(0 to 13 * s + 800, 13 * s + 800 to 25 * s), AsrSplit.pieces(x))
+        val long = AsrSplit.pieces(FloatArray(40 * s) { 0.3f })
+        assertTrue(long.all { (a, b) -> b - a in 1..16 * s })
+        assertEquals("首尾相接，不丢录音", 0 to 40 * s, long.first().first to long.last().second)
+        assertTrue(long.zipWithNext().all { (p, q) -> p.second == q.first })
     }
 
     @Test

@@ -295,6 +295,13 @@ def sensevoice_lang(lang):
 
 
 def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
+    rec = _build_recognizer(d, lang, threads, assets, lid)
+    if d.name == M_ZIP_VI:
+        _split.add(id(rec))
+    return rec
+
+
+def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     """按 App 的方式加载（SpeechRecognizer.recognizerFor）：越南语带成人词热词（modified_beam_search）。
     lid=True：拿 SenseVoice 判断语种用（自动模式），不固定语种"""
     import sherpa_onnx as so
@@ -369,9 +376,33 @@ def build_lid(d: Path, threads=4):
     return so.SpokenLanguageIdentification(cfg)
 
 
+_split = set()   # 太长要切开认的识别器（build_recognizer 里登记，App: SherpaEngine.split）
+
+
+def split_pieces(x, step=SR // 10, max_len=16 * SR, min_cut=10 * SR):
+    """AsrSplit.pieces：越南语一次听 18 秒以上偶尔漏掉前半段 → 切成每片不超过 16 秒，切口选 10～16 秒之间最安静的 0.1 秒正中"""
+    import numpy as np
+    out, a = [], 0
+    while len(x) - a > max_len:
+        e = [float((np.asarray(x[f:f + step], dtype=np.float64) ** 2).sum()) for f in range(a + min_cut, a + max_len - step + 1, step)]
+        cut = a + min_cut + int(np.argmin(e)) * step + step // 2
+        out.append((a, cut))
+        a = cut
+    return out + [(a, len(x))]
+
+
 def decode(rec, wav):
     if not hasattr(rec, "create_stream"):   # TinyASR（hims_asr_tiny.Tiny），不是 sherpa
         return rec.decode(wav), ""
+    if len(wav) < SR // 10:   # App: AsrSplit.MIN_LEN（越南语 Zipformer 收到不到 0.1 秒的录音会报错）
+        return "", ""
+    if id(rec) in _split and len(wav) > 16 * SR:
+        rs = [_decode(rec, wav[a:b]) for a, b in split_pieces(wav)]
+        return " ".join(t.strip() for t, _ in rs if t.strip()), rs[0][1]
+    return _decode(rec, wav)
+
+
+def _decode(rec, wav):
     s = rec.create_stream()
     s.accept_waveform(SR, wav)
     rec.decode_stream(s)

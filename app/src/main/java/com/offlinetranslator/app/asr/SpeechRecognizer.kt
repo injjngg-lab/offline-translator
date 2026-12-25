@@ -664,7 +664,7 @@ class SpeechRecognizer(
         val is2b = pack.id == ModelCatalog.ASR_EN_COHERE.id
         if (is2b) runCatching { loading2b.writeText(System.currentTimeMillis().toString()) }
         val t0 = System.nanoTime()
-        val rec = SherpaEngine(OfflineRecognizer(assetManager = null, config = config))
+        val rec = SherpaEngine(OfflineRecognizer(assetManager = null, config = config), split = pack.id == ModelCatalog.ASR_VI.id)
         if (is2b) loading2b.delete()
         com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 $key", "ms" to (System.nanoTime() - t0) / 1_000_000))
         into[key] = rec

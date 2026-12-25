@@ -12,8 +12,22 @@ interface AsrEngine {
     fun release()
 }
 
-class SherpaEngine(private val rec: OfflineRecognizer) : AsrEngine {
+/** [split] = 太长的录音先在安静处切开分别认（见 [AsrSplit]） */
+class SherpaEngine(private val rec: OfflineRecognizer, private val split: Boolean = false) : AsrEngine {
     override fun decode(samples: FloatArray, hotwords: String?): OfflineRecognizerResult {
+        if (samples.size < AsrSplit.MIN_LEN) return OfflineRecognizerResult("", emptyArray(), FloatArray(0), "", "", "", FloatArray(0))
+        val cuts = if (split) AsrSplit.pieces(samples) else emptyList()
+        if (cuts.size < 2) return once(samples, hotwords)
+        val parts = cuts.map { (a, b) -> once(samples.copyOfRange(a, b), hotwords) }
+        return OfflineRecognizerResult(
+            parts.map { it.text.trim() }.filter { it.isNotEmpty() }.joinToString(" "),
+            parts.flatMap { it.tokens.asList() }.toTypedArray(),
+            parts.zip(cuts).flatMap { (r, c) -> r.timestamps.map { it + c.first.toFloat() / AudioCapture.SAMPLE_RATE } }.toFloatArray(),
+            parts.first().lang, "", "", parts.flatMap { it.durations.asList() }.toFloatArray(),
+        )
+    }
+
+    private fun once(samples: FloatArray, hotwords: String?): OfflineRecognizerResult {
         val stream = if (hotwords != null) rec.createStream(hotwords) else rec.createStream()
         try {
             stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
@@ -51,6 +65,39 @@ class TinyEngine private constructor(private var handle: Long, private val lang:
             val h = TinyBridge.nativeLoad(model, vad, threads)
             return if (h == 0L) null else TinyEngine(h, lang)
         }
+    }
+}
+
+/**
+ * 越南语 Zipformer 一次听太长（18 秒起）时，偶尔整段前半句不出字（真人录音拼的 18～25 秒，个别组漏掉约 70 个词）；
+ * 12～16 秒一片切开再认就没有。切口选 10～16 秒之间最安静的 0.1 秒的正中。韩语、老挝语、泰语、日语模型不用切。
+ * 和 tests/speech_e2e/app_chain.split_pieces 一致。
+ */
+object AsrSplit {
+    private const val STEP = AudioCapture.SAMPLE_RATE / 10
+    /** 一片最长 */
+    const val MAX_LEN = 16 * AudioCapture.SAMPLE_RATE
+    private const val MIN_CUT = 10 * AudioCapture.SAMPLE_RATE
+    /** 不到 0.1 秒的录音不可能有字，越南语 Zipformer 收到它还会报错（原生库报错会让 App 退出）：不送进模型 */
+    const val MIN_LEN = STEP
+
+    /** 切成的 [起, 止) */
+    fun pieces(x: FloatArray): List<Pair<Int, Int>> {
+        val out = ArrayList<Pair<Int, Int>>()
+        var a = 0
+        while (x.size - a > MAX_LEN) {
+            var best = Double.MAX_VALUE
+            var cut = a + MAX_LEN
+            for (f in a + MIN_CUT..a + MAX_LEN - STEP step STEP) {
+                var e = 0.0
+                for (i in f until f + STEP) e += x[i].toDouble() * x[i]
+                if (e < best) { best = e; cut = f + STEP / 2 }
+            }
+            out.add(a to cut)
+            a = cut
+        }
+        out.add(a to x.size)
+        return out
     }
 }
 
