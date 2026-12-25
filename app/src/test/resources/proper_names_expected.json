@@ -105,13 +105,8 @@
 {
 "src": "en",
 "text": "I met Taylor Swift's mom in Sydney.",
-"mixed": "I met Z1's mom in Sydney.",
-"inserted": [
-[
-"Z1",
-"泰勒·斯威夫特"
-]
-],
+"mixed": "I met Taylor Swift's mom in Sydney.",
+"inserted": [],
 "covered": "I met  x 's mom in  x .",
 "unlisted": false
 },
@@ -192,17 +187,8 @@
 {
 "src": "en",
 "text": "I love New York-style pizza in New York.",
-"mixed": "I love Z1-style pizza in Z2.",
-"inserted": [
-[
-"Z1",
-"纽约"
-],
-[
-"Z2",
-"纽约"
-]
-],
+"mixed": "I love New York-style pizza in New York.",
+"inserted": [],
 "covered": "I love  x -style pizza in  x .",
 "unlisted": false
 },
@@ -463,13 +449,8 @@
 {
 "src": "zh",
 "text": "我昨天看了一个关于小布什的视频。",
-"mixed": "我昨天看了一个关于George W. Bush的视频。",
-"inserted": [
-[
-"",
-"George W. Bush"
-]
-]
+"mixed": "我昨天看了一个关于小布什的视频。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -521,13 +502,8 @@
 {
 "src": "zh",
 "text": "我更喜欢锐步。",
-"mixed": "我更喜欢Reebok。",
-"inserted": [
-[
-"",
-"Reebok"
-]
-]
+"mixed": "我更喜欢锐步。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -654,13 +630,8 @@
 {
 "src": "zh",
 "text": "从酒店到婺源打车要多久？",
-"mixed": "从酒店到Wuyuan打车要多久？",
-"inserted": [
-[
-"",
-"Wuyuan"
-]
-]
+"mixed": "从酒店到婺源打车要多久？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -729,13 +700,8 @@
 {
 "src": "zh",
 "text": "周末去塞纳河的人多不多？",
-"mixed": "周末去the Seine的人多不多？",
-"inserted": [
-[
-"",
-"the Seine"
-]
-]
+"mixed": "周末去塞纳河的人多不多？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -1138,13 +1104,8 @@
 {
 "src": "zh",
 "text": "我朋友上个月刚从池袋回来。",
-"mixed": "我朋友上个月刚从Ikebukuro回来。",
-"inserted": [
-[
-"",
-"Ikebukuro"
-]
-]
+"mixed": "我朋友上个月刚从池袋回来。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -1224,13 +1185,8 @@
 {
 "src": "zh",
 "text": "你知道米老鼠吗？",
-"mixed": "你知道Mickey Mouse吗？",
-"inserted": [
-[
-"",
-"Mickey Mouse"
-]
-]
+"mixed": "你知道米老鼠吗？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -1380,13 +1336,8 @@
 {
 "src": "zh",
 "text": "我朋友上个月刚从道顿堀回来。",
-"mixed": "我朋友上个月刚从Dotonbori回来。",
-"inserted": [
-[
-"",
-"Dotonbori"
-]
-]
+"mixed": "我朋友上个月刚从道顿堀回来。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -1456,13 +1407,8 @@
 {
 "src": "zh",
 "text": "听说马尔代夫最近人很多。",
-"mixed": "听说the Maldives最近人很多。",
-"inserted": [
-[
-"",
-"the Maldives"
-]
-]
+"mixed": "听说马尔代夫最近人很多。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -1520,13 +1466,8 @@
 {
 "src": "zh",
 "text": "我在兰州市住了三年。",
-"mixed": "我在Lanzhou住了三年。",
-"inserted": [
-[
-"",
-"Lanzhou"
-]
-]
+"mixed": "我在兰州市住了三年。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -1602,13 +1543,8 @@
 {
 "src": "zh",
 "text": "听说尼亚加拉瀑布最近人很多。",
-"mixed": "听说Niagara Falls最近人很多。",
-"inserted": [
-[
-"",
-"Niagara Falls"
-]
-]
+"mixed": "听说尼亚加拉瀑布最近人很多。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -1619,13 +1555,8 @@
 {
 "src": "zh",
 "text": "你喜欢王楚钦吗？",
-"mixed": "你喜欢Wang Chuqin吗？",
-"inserted": [
-[
-"",
-"Wang Chuqin"
-]
-]
+"mixed": "你喜欢王楚钦吗？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -1725,13 +1656,8 @@
 {
 "src": "zh",
 "text": "我小时候特别崇拜泰勒·斯威夫特。",
-"mixed": "我小时候特别崇拜Taylor Swift。",
-"inserted": [
-[
-"",
-"Taylor Swift"
-]
-]
+"mixed": "我小时候特别崇拜泰勒·斯威夫特。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -1765,13 +1691,8 @@
 {
 "src": "zh",
 "text": "金边的门票多少钱？",
-"mixed": "Phnom Penh的门票多少钱？",
-"inserted": [
-[
-"",
-"Phnom Penh"
-]
-]
+"mixed": "金边的门票多少钱？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -2385,13 +2306,8 @@
 {
 "src": "zh",
 "text": "菲亚特的东西贵不贵？",
-"mixed": "Fiat的东西贵不贵？",
-"inserted": [
-[
-"",
-"Fiat"
-]
-]
+"mixed": "菲亚特的东西贵不贵？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -2414,13 +2330,8 @@
 {
 "src": "zh",
 "text": "听说北戴河最近人很多。",
-"mixed": "听说Beidaihe最近人很多。",
-"inserted": [
-[
-"",
-"Beidaihe"
-]
-]
+"mixed": "听说北戴河最近人很多。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -2437,13 +2348,8 @@
 {
 "src": "zh",
 "text": "这附近有普林斯顿吗？",
-"mixed": "这附近有Princeton吗？",
-"inserted": [
-[
-"",
-"Princeton"
-]
-]
+"mixed": "这附近有普林斯顿吗？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -2488,13 +2394,8 @@
 {
 "src": "zh",
 "text": "他在微软上班。",
-"mixed": "他在Microsoft上班。",
-"inserted": [
-[
-"",
-"Microsoft"
-]
-]
+"mixed": "他在微软上班。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -2546,13 +2447,8 @@
 {
 "src": "zh",
 "text": "我们明天去故宫博物院玩吧。",
-"mixed": "我们明天去the Palace Museum玩吧。",
-"inserted": [
-[
-"",
-"the Palace Museum"
-]
-]
+"mixed": "我们明天去故宫博物院玩吧。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -2748,13 +2644,8 @@
 {
 "src": "zh",
 "text": "我昨天看了一个关于松下幸之助的视频。",
-"mixed": "我昨天看了一个关于Konosuke Matsushita的视频。",
-"inserted": [
-[
-"",
-"Konosuke Matsushita"
-]
-]
+"mixed": "我昨天看了一个关于松下幸之助的视频。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -2900,13 +2791,8 @@
 {
 "src": "zh",
 "text": "周末去红场的人多不多？",
-"mixed": "周末去Red Square的人多不多？",
-"inserted": [
-[
-"",
-"Red Square"
-]
-]
+"mixed": "周末去红场的人多不多？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -2980,13 +2866,8 @@
 {
 "src": "zh",
 "text": "从酒店到五角大楼打车要多久？",
-"mixed": "从酒店到the Pentagon打车要多久？",
-"inserted": [
-[
-"",
-"the Pentagon"
-]
-]
+"mixed": "从酒店到五角大楼打车要多久？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -3039,13 +2920,8 @@
 {
 "src": "zh",
 "text": "白居易真的很厉害。",
-"mixed": "Bai Juyi真的很厉害。",
-"inserted": [
-[
-"",
-"Bai Juyi"
-]
-]
+"mixed": "白居易真的很厉害。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -3193,13 +3069,8 @@
 {
 "src": "zh",
 "text": "你知道村上春树吗？",
-"mixed": "你知道Haruki Murakami吗？",
-"inserted": [
-[
-"",
-"Haruki Murakami"
-]
-]
+"mixed": "你知道村上春树吗？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -3366,13 +3237,8 @@
 {
 "src": "zh",
 "text": "我们明天去前门大街玩吧。",
-"mixed": "我们明天去Qianmen Street玩吧。",
-"inserted": [
-[
-"",
-"Qianmen Street"
-]
-]
+"mixed": "我们明天去前门大街玩吧。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -3765,13 +3631,8 @@
 {
 "src": "zh",
 "text": "下次带你去垦丁。",
-"mixed": "下次带你去Kenting。",
-"inserted": [
-[
-"",
-"Kenting"
-]
-]
+"mixed": "下次带你去垦丁。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -3902,13 +3763,8 @@
 {
 "src": "zh",
 "text": "他下周要出差去九江市。",
-"mixed": "他下周要出差去Jiujiang。",
-"inserted": [
-[
-"",
-"Jiujiang"
-]
-]
+"mixed": "他下周要出差去九江市。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -3971,13 +3827,8 @@
 {
 "src": "zh",
 "text": "去宝鸡市的高铁几点开？",
-"mixed": "去Baoji的高铁几点开？",
-"inserted": [
-[
-"",
-"Baoji"
-]
-]
+"mixed": "去宝鸡市的高铁几点开？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4079,13 +3930,8 @@
 {
 "src": "zh",
 "text": "我昨天看了一个关于李娜的视频。",
-"mixed": "我昨天看了一个关于Li Na的视频。",
-"inserted": [
-[
-"",
-"Li Na"
-]
-]
+"mixed": "我昨天看了一个关于李娜的视频。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4251,13 +4097,8 @@
 {
 "src": "zh",
 "text": "听说泸沽湖最近人很多。",
-"mixed": "听说Lugu Lake最近人很多。",
-"inserted": [
-[
-"",
-"Lugu Lake"
-]
-]
+"mixed": "听说泸沽湖最近人很多。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4337,13 +4178,8 @@
 {
 "src": "zh",
 "text": "去徐州市的高铁几点开？",
-"mixed": "去Xuzhou的高铁几点开？",
-"inserted": [
-[
-"",
-"Xuzhou"
-]
-]
+"mixed": "去徐州市的高铁几点开？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4388,13 +4224,8 @@
 {
 "src": "zh",
 "text": "下次带你去普吉岛。",
-"mixed": "下次带你去Phuket。",
-"inserted": [
-[
-"",
-"Phuket"
-]
-]
+"mixed": "下次带你去普吉岛。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4423,24 +4254,14 @@
 {
 "src": "zh",
 "text": "你们是从淮南市来的吗？",
-"mixed": "你们是从Huainan来的吗？",
-"inserted": [
-[
-"",
-"Huainan"
-]
-]
+"mixed": "你们是从淮南市来的吗？",
+"inserted": []
 },
 {
 "src": "zh",
 "text": "马特·达蒙真的很厉害。",
-"mixed": "Matt Damon真的很厉害。",
-"inserted": [
-[
-"",
-"Matt Damon"
-]
-]
+"mixed": "马特·达蒙真的很厉害。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4504,13 +4325,8 @@
 {
 "src": "zh",
 "text": "曹雪芹真的很厉害。",
-"mixed": "Cao Xueqin真的很厉害。",
-"inserted": [
-[
-"",
-"Cao Xueqin"
-]
-]
+"mixed": "曹雪芹真的很厉害。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4652,13 +4468,8 @@
 {
 "src": "zh",
 "text": "你知道蔡徐坤吗？",
-"mixed": "你知道Cai Xukun吗？",
-"inserted": [
-[
-"",
-"Cai Xukun"
-]
-]
+"mixed": "你知道蔡徐坤吗？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4716,13 +4527,8 @@
 {
 "src": "zh",
 "text": "这附近有腾讯吗？",
-"mixed": "这附近有Tencent吗？",
-"inserted": [
-[
-"",
-"Tencent"
-]
-]
+"mixed": "这附近有腾讯吗？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4739,13 +4545,8 @@
 {
 "src": "zh",
 "text": "我更喜欢巴宝莉。",
-"mixed": "我更喜欢Burberry。",
-"inserted": [
-[
-"",
-"Burberry"
-]
-]
+"mixed": "我更喜欢巴宝莉。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4874,13 +4675,8 @@
 {
 "src": "zh",
 "text": "周末去北极的人多不多？",
-"mixed": "周末去the Arctic的人多不多？",
-"inserted": [
-[
-"",
-"the Arctic"
-]
-]
+"mixed": "周末去北极的人多不多？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -5192,13 +4988,8 @@
 {
 "src": "zh",
 "text": "他在摩根大通上班。",
-"mixed": "他在JPMorgan上班。",
-"inserted": [
-[
-"",
-"JPMorgan"
-]
-]
+"mixed": "他在摩根大通上班。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -5397,13 +5188,8 @@
 {
 "src": "zh",
 "text": "我们明天去纽约玩吧。",
-"mixed": "我们明天去New York玩吧。",
-"inserted": [
-[
-"",
-"New York"
-]
-]
+"mixed": "我们明天去纽约玩吧。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -5461,12 +5247,7 @@
 "src": "zh",
 "text": "我更喜欢LG。",
 "mixed": "我更喜欢LG。",
-"inserted": [
-[
-"",
-"LG"
-]
-]
+"inserted": []
 },
 {
 "src": "zh",
@@ -5605,12 +5386,7 @@
 "src": "zh",
 "text": "NBA的东西贵不贵？",
 "mixed": "NBA的东西贵不贵？",
-"inserted": [
-[
-"",
-"NBA"
-]
-]
+"inserted": []
 },
 {
 "src": "zh",
@@ -7511,13 +7287,8 @@
 {
 "src": "zh",
 "text": "原来是一个伦敦的哥特人.",
-"mixed": "原来是一个London的哥特人.",
-"inserted": [
-[
-"",
-"London"
-]
-]
+"mixed": "原来是一个伦敦的哥特人.",
+"inserted": []
 },
 {
 "src": "zh",
@@ -8458,13 +8229,8 @@
 {
 "src": "en",
 "text": "Have you heard of Mickey Mouse?",
-"mixed": "Have you heard of Z1?",
-"inserted": [
-[
-"Z1",
-"米老鼠"
-]
-],
+"mixed": "Have you heard of Mickey Mouse?",
+"inserted": [],
 "covered": "Have you heard of  x ?",
 "unlisted": false
 },
@@ -8479,13 +8245,8 @@
 {
 "src": "en",
 "text": "Let's visit Shanghai Hongqiao Railway Station tomorrow.",
-"mixed": "Let's visit Z1 tomorrow.",
-"inserted": [
-[
-"Z1",
-"虹桥火车站"
-]
-],
+"mixed": "Let's visit Shanghai Hongqiao Railway Station tomorrow.",
+"inserted": [],
 "covered": "Let's visit  x  tomorrow.",
 "unlisted": false
 },
@@ -8792,13 +8553,8 @@
 {
 "src": "en",
 "text": "How much is a ticket for the Seine?",
-"mixed": "How much is a ticket for Z1?",
-"inserted": [
-[
-"Z1",
-"塞纳河"
-]
-],
+"mixed": "How much is a ticket for the Seine?",
+"inserted": [],
 "covered": "How much is a ticket for  x ?",
 "unlisted": false
 },
@@ -9089,13 +8845,8 @@
 {
 "src": "en",
 "text": "Have you ever been to Phnom Penh?",
-"mixed": "Have you ever been to Z1?",
-"inserted": [
-[
-"Z1",
-"金边"
-]
-],
+"mixed": "Have you ever been to Phnom Penh?",
+"inserted": [],
 "covered": "Have you ever been to  x ?",
 "unlisted": false
 },
@@ -9200,13 +8951,8 @@
 {
 "src": "en",
 "text": "I used to look up to Hun Sen when I was a kid.",
-"mixed": "I used to look up to Z1 when I was a kid.",
-"inserted": [
-[
-"Z1",
-"洪森"
-]
-],
+"mixed": "I used to look up to Hun Sen when I was a kid.",
+"inserted": [],
 "covered": "I used to look up to  x  when I was a kid.",
 "unlisted": false
 },
@@ -9331,13 +9077,8 @@
 {
 "src": "en",
 "text": "How much is a ticket for the Maldives?",
-"mixed": "How much is a ticket for Z1?",
-"inserted": [
-[
-"Z1",
-"马尔代夫"
-]
-],
+"mixed": "How much is a ticket for the Maldives?",
+"inserted": [],
 "covered": "How much is a ticket for  x ?",
 "unlisted": false
 },
@@ -9425,13 +9166,8 @@
 {
 "src": "en",
 "text": "Do you like Haruki Murakami?",
-"mixed": "Do you like Z1?",
-"inserted": [
-[
-"Z1",
-"村上春树"
-]
-],
+"mixed": "Do you like Haruki Murakami?",
+"inserted": [],
 "covered": "Do you like  x ?",
 "unlisted": false
 },
@@ -9572,13 +9308,8 @@
 {
 "src": "en",
 "text": "He works at ZTE.",
-"mixed": "He works at Z1.",
-"inserted": [
-[
-"Z1",
-"中兴"
-]
-],
+"mixed": "He works at ZTE.",
+"inserted": [],
 "covered": "He works at  x .",
 "unlisted": false
 },
@@ -9619,13 +9350,8 @@
 {
 "src": "en",
 "text": "Have you heard of Li Na?",
-"mixed": "Have you heard of Z1?",
-"inserted": [
-[
-"Z1",
-"李娜"
-]
-],
+"mixed": "Have you heard of Li Na?",
+"inserted": [],
 "covered": "Have you heard of  x ?",
 "unlisted": false
 },
@@ -10021,13 +9747,8 @@
 {
 "src": "en",
 "text": "My friend just got back from the Arctic.",
-"mixed": "My friend just got back from Z1.",
-"inserted": [
-[
-"Z1",
-"北极"
-]
-],
+"mixed": "My friend just got back from the Arctic.",
+"inserted": [],
 "covered": "My friend just got back from  x .",
 "unlisted": false
 },
@@ -10287,13 +10008,8 @@
 {
 "src": "en",
 "text": "We should go to Ikebukuro next time.",
-"mixed": "We should go to Z1 next time.",
-"inserted": [
-[
-"Z1",
-"池袋"
-]
-],
+"mixed": "We should go to Ikebukuro next time.",
+"inserted": [],
 "covered": "We should go to  x  next time.",
 "unlisted": false
 },
@@ -10413,13 +10129,8 @@
 {
 "src": "en",
 "text": "I prefer Kia.",
-"mixed": "I prefer Z1.",
-"inserted": [
-[
-"Z1",
-"起亚"
-]
-],
+"mixed": "I prefer Kia.",
+"inserted": [],
 "covered": "I prefer  x .",
 "unlisted": false
 },
@@ -10504,13 +10215,8 @@
 {
 "src": "en",
 "text": "He works at Microsoft.",
-"mixed": "He works at Z1.",
-"inserted": [
-[
-"Z1",
-"微软"
-]
-],
+"mixed": "He works at Microsoft.",
+"inserted": [],
 "covered": "He works at  x .",
 "unlisted": false
 },
@@ -11109,13 +10815,8 @@
 {
 "src": "en",
 "text": "He works at JPMorgan.",
-"mixed": "He works at Z1.",
-"inserted": [
-[
-"Z1",
-"摩根大通"
-]
-],
+"mixed": "He works at JPMorgan.",
+"inserted": [],
 "covered": "He works at  x .",
 "unlisted": false
 },
@@ -11605,13 +11306,8 @@
 {
 "src": "en",
 "text": "I think Freud is really amazing.",
-"mixed": "I think Z1 is really amazing.",
-"inserted": [
-[
-"Z1",
-"弗洛伊德"
-]
-],
+"mixed": "I think Freud is really amazing.",
+"inserted": [],
 "covered": "I think  x  is really amazing.",
 "unlisted": false
 },
@@ -11760,13 +11456,8 @@
 {
 "src": "en",
 "text": "My friend just got back from Hoi An Ancient Town.",
-"mixed": "My friend just got back from Z1.",
-"inserted": [
-[
-"Z1",
-"会安古镇"
-]
-],
+"mixed": "My friend just got back from Hoi An Ancient Town.",
+"inserted": [],
 "covered": "My friend just got back from  x .",
 "unlisted": false
 },
@@ -11972,13 +11663,8 @@
 {
 "src": "en",
 "text": "I think Charlie Chaplin is really amazing.",
-"mixed": "I think Z1 is really amazing.",
-"inserted": [
-[
-"Z1",
-"卓别林"
-]
-],
+"mixed": "I think Charlie Chaplin is really amazing.",
+"inserted": [],
 "covered": "I think  x  is really amazing.",
 "unlisted": false
 },
@@ -12275,13 +11961,8 @@
 {
 "src": "en",
 "text": "Is there a Hisense near here?",
-"mixed": "Is there a Z1 near here?",
-"inserted": [
-[
-"Z1",
-"海信"
-]
-],
+"mixed": "Is there a Hisense near here?",
+"inserted": [],
 "covered": "Is there a  x  near here?",
 "unlisted": false
 },
@@ -12601,13 +12282,8 @@
 {
 "src": "en",
 "text": "I prefer NBA.",
-"mixed": "I prefer Z1.",
-"inserted": [
-[
-"Z1",
-"NBA"
-]
-],
+"mixed": "I prefer NBA.",
+"inserted": [],
 "covered": "I prefer  x .",
 "unlisted": false
 },
@@ -12638,13 +12314,8 @@
 {
 "src": "en",
 "text": "How much is a ticket for Phuket?",
-"mixed": "How much is a ticket for Z1?",
-"inserted": [
-[
-"Z1",
-"普吉岛"
-]
-],
+"mixed": "How much is a ticket for Phuket?",
+"inserted": [],
 "covered": "How much is a ticket for  x ?",
 "unlisted": false
 },
@@ -13025,13 +12696,8 @@
 {
 "src": "en",
 "text": "Let's visit Red Square tomorrow.",
-"mixed": "Let's visit Z1 tomorrow.",
-"inserted": [
-[
-"Z1",
-"红场"
-]
-],
+"mixed": "Let's visit Red Square tomorrow.",
+"inserted": [],
 "covered": "Let's visit  x  tomorrow.",
 "unlisted": false
 },
@@ -13721,13 +13387,8 @@
 {
 "src": "en",
 "text": "How long does it take to get to the Three Gorges Dam by taxi?",
-"mixed": "How long does it take to get to Z1 by taxi?",
-"inserted": [
-[
-"Z1",
-"三峡大坝"
-]
-],
+"mixed": "How long does it take to get to the Three Gorges Dam by taxi?",
+"inserted": [],
 "covered": "How long does it take to get to  x  by taxi?",
 "unlisted": false
 },
@@ -13821,13 +13482,8 @@
 {
 "src": "en",
 "text": "Do you like Peppa Pig?",
-"mixed": "Do you like Z1?",
-"inserted": [
-[
-"Z1",
-"小猪佩奇"
-]
-],
+"mixed": "Do you like Peppa Pig?",
+"inserted": [],
 "covered": "Do you like  x ?",
 "unlisted": false
 },
@@ -14068,13 +13724,8 @@
 {
 "src": "en",
 "text": "Is there a Fiat near here?",
-"mixed": "Is there a Z1 near here?",
-"inserted": [
-[
-"Z1",
-"菲亚特"
-]
-],
+"mixed": "Is there a Fiat near here?",
+"inserted": [],
 "covered": "Is there a  x  near here?",
 "unlisted": false
 },
@@ -14168,13 +13819,8 @@
 {
 "src": "en",
 "text": "Is Marvel expensive?",
-"mixed": "Is Z1 expensive?",
-"inserted": [
-[
-"Z1",
-"漫威"
-]
-],
+"mixed": "Is Marvel expensive?",
+"inserted": [],
 "covered": "Is  x  expensive?",
 "unlisted": false
 },
@@ -14239,13 +13885,8 @@
 {
 "src": "en",
 "text": "Is there a Reebok near here?",
-"mixed": "Is there a Z1 near here?",
-"inserted": [
-[
-"Z1",
-"锐步"
-]
-],
+"mixed": "Is there a Reebok near here?",
+"inserted": [],
 "covered": "Is there a  x  near here?",
 "unlisted": false
 },
@@ -14493,26 +14134,16 @@
 {
 "src": "en",
 "text": "Let's visit the Leaning Tower of Pisa tomorrow.",
-"mixed": "Let's visit Z1 tomorrow.",
-"inserted": [
-[
-"Z1",
-"比萨斜塔"
-]
-],
+"mixed": "Let's visit the Leaning Tower of Pisa tomorrow.",
+"inserted": [],
 "covered": "Let's visit  x  tomorrow.",
 "unlisted": false
 },
 {
 "src": "en",
 "text": "I watched a video about Taylor Swift yesterday.",
-"mixed": "I watched a video about Z1 yesterday.",
-"inserted": [
-[
-"Z1",
-"泰勒·斯威夫特"
-]
-],
+"mixed": "I watched a video about Taylor Swift yesterday.",
+"inserted": [],
 "covered": "I watched a video about  x  yesterday.",
 "unlisted": false
 },
@@ -14783,13 +14414,8 @@
 {
 "src": "en",
 "text": "He works at Nanjing University.",
-"mixed": "He works at Z1.",
-"inserted": [
-[
-"Z1",
-"南京大学"
-]
-],
+"mixed": "He works at Nanjing University.",
+"inserted": [],
 "covered": "He works at  x .",
 "unlisted": false
 },
@@ -17073,13 +16699,8 @@
 {
 "src": "en",
 "text": "I knew it, so I left. I met Grutter in Morocco.",
-"mixed": "I knew it, so I left. I met Grutter in Z1.",
-"inserted": [
-[
-"Z1",
-"摩洛哥"
-]
-],
+"mixed": "I knew it, so I left. I met Grutter in Morocco.",
+"inserted": [],
 "covered": "I knew it, so I left. I met Grutter in  x .",
 "unlisted": true
 },
@@ -19043,13 +18664,8 @@
 {
 "src": "en",
 "text": "I myself never doubted the Moscow and Rajk trials.",
-"mixed": "I myself never doubted Z1 and Rajk trials.",
-"inserted": [
-[
-"Z1",
-"莫斯科"
-]
-],
+"mixed": "I myself never doubted the Moscow and Rajk trials.",
+"inserted": [],
 "covered": "I myself never doubted  x  and Rajk trials.",
 "unlisted": true
 },
