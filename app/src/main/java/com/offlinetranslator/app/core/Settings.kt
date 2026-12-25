@@ -340,6 +340,19 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("earInterp", true)
         set(v) = prefs.edit().putBoolean("earInterp", v).apply()
 
+    /**
+     * 耳机同传的语速（D-005J，用户 12-25 同意“慢 0.8 / 正常 1.0 / 稍快 1.2 / 快 1.4，默认正常”，“尽量还是快点”）：
+     * 只管耳机里念的快慢，屏幕照旧；和“朗读语速”分开。
+     */
+    var earSpeed: Float
+        get() = prefs.getFloat("earSpeed", 1.0f)
+        set(v) = prefs.edit().putFloat("earSpeed", v).apply()
+
+    /** 耳机同传落后时自动加快（默认开，最快 1.5 倍、不删内容；关掉就一直按 [earSpeed] 念） */
+    var earAuto: Boolean
+        get() = prefs.getBoolean("earAuto", true)
+        set(v) = prefs.edit().putBoolean("earAuto", v).apply()
+
     /** 耳机同传时用耳机的麦克风收音（默认关 = 手机麦克风收对方，蓝牙耳机只放声音，用户 12-24 确认） */
     var earMic: Boolean
         get() = prefs.getBoolean("earMic", false)

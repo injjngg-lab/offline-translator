@@ -150,6 +150,9 @@ fun SettingsScreen(
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
     var earInterp by remember { mutableStateOf(s.earInterp) }
     var earMic by remember { mutableStateOf(s.earMic) }
+    var earSpeed by remember { mutableFloatStateOf(s.earSpeed) }
+    var earAuto by remember { mutableStateOf(s.earAuto) }
+    var earSpeedMenu by remember { mutableStateOf(false) }
     var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
     var intimateMode by remember { mutableStateOf(s.intimateMode) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
@@ -234,6 +237,8 @@ fun SettingsScreen(
         w.put(listenWhileSpeaking, s.listenWhileSpeaking) { s.listenWhileSpeaking = it }
         w.put(earInterp, s.earInterp) { s.earInterp = it }
         w.put(earMic, s.earMic) { s.earMic = it }
+        w.put(earSpeed, s.earSpeed) { s.earSpeed = it }
+        w.put(earAuto, s.earAuto) { s.earAuto = it }
         w.put(backgroundListen, s.backgroundListen) { s.backgroundListen = it }
         w.put(intimateMode, s.intimateMode) { s.intimateMode = it }
         w.put(manualStop, s.manualStop) { s.manualStop = it }
@@ -553,7 +558,7 @@ fun SettingsScreen(
                             RowDivider()
                             SliderRow(
                                 title = tr("朗读语速"),
-                                subtitle = tr("1.0 倍为正常语速；重播、常用句、旁听和耳机同传也按这个速度念"),
+                                subtitle = tr("1.0 倍为正常语速；重播、常用句、旁听也按这个速度念（耳机同传在下面单独调）"),
                                 icon = Icons.Outlined.Speed,
                                 value = speed,
                                 onValueChange = { speed = it },
@@ -578,6 +583,24 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.Mic,
                                 checked = earMic,
                                 onCheckedChange = { earMic = it },
+                            )
+                            RowDivider()
+                            SettingRow(
+                                title = tr("耳机语速"),
+                                subtitle = tr("只管耳机里念的快慢，屏幕照旧；旁听页上也能换"),
+                                icon = Icons.Outlined.Speed,
+                                onClick = { earSpeedMenu = true },
+                            ) {
+                                Text(earSpeedName(earSpeed), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("落后时自动加快"),
+                                subtitle = if (earAuto) tr("跟不上时自动念快一点，最快 1.5 倍，不删内容")
+                                    else tr("一直按选的耳机语速念，跟不上时会越落越多"),
+                                icon = Icons.Outlined.Speed,
+                                checked = earAuto,
+                                onCheckedChange = { earAuto = it },
                             )
                         }
                     }
@@ -1215,6 +1238,32 @@ fun SettingsScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { enAsrMenu = false }) { Text(tr("关闭")) } },
+        )
+    }
+
+    if (earSpeedMenu) {
+        AlertDialog(
+            onDismissRequest = { earSpeedMenu = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(tr("耳机语速")) },
+            text = {
+                Column {
+                    com.offlinetranslator.app.core.EarPace.SPEEDS.forEach { v ->
+                        val sel = kotlin.math.abs(v - earSpeed) < 0.01f
+                        Row(
+                            Modifier.fillMaxWidth().clickable { earSpeed = v; earSpeedMenu = false }
+                                .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("${earSpeedName(v)}（%.1f×）".format(v), Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text)
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { earSpeedMenu = false }) { Text(tr("关闭")) } },
         )
     }
 
