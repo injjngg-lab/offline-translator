@@ -991,8 +991,26 @@ object ModelCatalog {
      * 不能加进 [packsFor]：老用户更新后会变成“还差 1 个模型”，一打开就被带去模型页。
      * 高质量档英语边说边出用的小模型（[draftExtrasFor]，22 MB）同样处理。
      */
-    fun defaultExtrasFor(diarize: Boolean, langs: Collection<Lang>, tier: QualityTier): List<ModelPack> =
-        (if (diarize) listOf(SPEAKER) else emptyList()) + draftExtrasFor(langs, tier)
+    fun defaultExtrasFor(diarize: Boolean, langs: Collection<Lang>, tier: QualityTier, installed: (ModelPack) -> Boolean): List<ModelPack> =
+        (if (diarize) listOf(SPEAKER) else emptyList()) + draftExtrasFor(langs, tier) + upgradesFor(langs, tier, installed)
+
+    /**
+     * 必需清单里还没装、但手机上有旧模型顶着的包（D-001Y）：韩语、老挝语换成 TinyASR 后，老用户更新完先用旧模型照常说话，
+     * 新模型在后台自动补下（[defaultExtrasFor]），不挡对话、不带去模型页。一个旧模型都没有的新用户照样算必需。
+     */
+    fun upgradesFor(langs: Collection<Lang>, tier: QualityTier, installed: (ModelPack) -> Boolean): List<ModelPack> =
+        langs.distinct().mapNotNull { l ->
+            asrPackFor(l, tier).takeIf { asrKind(it) == AsrKind.TINY && !installed(it) && installed(usableAsrPackFor(l, tier, installed)) }
+        }
+
+    /** 缺了就没法对话的包：[packsFor] 里没装的，去掉有旧模型顶着的（[upgradesFor]） */
+    fun missingFor(langs: Collection<Lang>, mtUrl: String, tier: QualityTier, installed: (ModelPack) -> Boolean): List<ModelPack> {
+        val later = upgradesFor(langs, tier, installed).map { it.id }.toSet()
+        return packsFor(langs, mtUrl, tier).filterNot { installed(it) || it.id in later }
+    }
+
+    /** 已被 TinyASR 代替、平时不再下载的老挝语旧模型：手机里还有就列在模型页，用户能自己删（不自动删：TinyASR 用不了时还要靠它们） */
+    val REPLACED_PACKS: List<ModelPack> get() = listOf(ASR_LO, ASR_LO_QUIET, ASR_LO_FC)
 
     /** 后台自动补下时该下哪些：装好的、用户自己删掉的、这次点了暂停的都不碰 */
     fun autoPicks(packs: List<ModelPack>, installed: (ModelPack) -> Boolean, removed: Set<String>, paused: Set<String>): List<ModelPack> =
