@@ -16,7 +16,8 @@ report  汇总成表。
   whole       只念定稿的整句
   A/B[/Z]     稍等：耳机空着时最多等 A 秒，正在念时最多等 B 秒；到点就在小句边界断开（边界的把握不低于 Z，默认 0.6）；
               A 写 c = 耳机空着时有逗号就念，不看意思完不完整；cN = 另外空等满 N 秒时把握放宽到 0.3；
-              c+N = 有逗号就念只用在开口第一声（或耳机空了 4 秒以上），中途空着时最多等 N 秒
+              c+N = 有逗号就念只用在开口第一声（或耳机空了 4 秒以上），中途空着时最多等 N 秒；
+              c 换成 w = 识别没标点的语言再按连接词、句尾词找小半句（CUES）
 """
 import argparse
 import difflib
@@ -39,6 +40,13 @@ GOLD_EN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"   # 人工稿的标点很
 UNSPACED = ("ja", "th", "lo")
 END, BR = ".?!。？！", ",.?!;:，。？！；：、"
 POLICIES = ["now", "clause", "whole", "c/8", "2/8", "3/8", "4/8", "5/8", "6/8", "8/8", "3/6", "3/12", "3/8/0.8", "c+3/12/0.8"]
+# 识别结果没标点的语言（韩语是每段末尾都打句号，也不可信），小半句的边界看连接词：(断在它前面, 断在它后面, 最短几个词或字)
+CUES = {
+    "vi": (r"(?:nhưng|nên|cho nên|vì|bởi vì|bởi|tại vì|tuy|nếu|thế nhưng|thế nên|rồi|còn|mà|để|tức là|và|thì)(?= )", None, 6),
+    "th": (r"แล้วก็|แต่ว่า|แต่|เพราะว่า|เพราะ|ก็เลย|ซึ่ง|ถ้า|เพื่อ|ดังนั้น|หลังจาก|โดย", r"นะครับ|นะคะ|ครับ|ค่ะ|คะ|เนี่ย", 14),
+    "lo": (r"ແຕ່|ເພາະ|ເຊິ່ງ|ຊຶ່ງ|ຖ້າ|ເພື່ອ|ດັ່ງນັ້ນ|ຫຼັງຈາກ|ໂດຍ|ແລ້ວກໍ", r"ເດີ້|ຄັບ|ເຈົ້າ", 14),
+    "ko": (None, r"(?:는데|은데|인데|니까|면서|지만|어서|아서|해서|려고|거든요|어요|아요|습니다|고)(?= )", 3),
+}
 PACE = {"old": ([2, 10], [1.0, 1.5]), "new": ([1, 3, 8], [1.0, 1.2, 1.5])}
 CPS, TTS = 4.85, 0.3
 SPEAKING = 1.5   # 排队还剩这么多秒以上，算“正在念”
@@ -151,6 +159,28 @@ class Judge:
         self.few = 8 if lang in UNSPACED else 4
         self.hold = 6.0 if rule else 0.0
 
+    def marks(self, c, cue):
+        """c 里每个词后面能不能算小半句的边界"""
+        m = [w[-1] in BR for w in c]
+        if not cue or self.lang not in CUES:
+            return m
+        if self.lang == "ko":
+            m = [False] * len(c)
+        before, after, least = CUES[self.lang]
+        at, n = {}, 0
+        for i, w in enumerate(c):
+            n += len(w)
+            at[n] = i
+            n += len(self.join)
+        t, last = self.join.join(c).lower(), 0
+        cut = sorted([x.start() - len(self.join) for x in re.finditer(before, t)] if before else [])
+        cut = sorted(cut + ([x.end() for x in re.finditer(after, t)] if after else []))
+        for x in cut:
+            i = at.get(x)
+            if i is not None and i + 1 - last >= least:
+                m[i], last = True, i + 1
+        return m
+
     def mt_time(self, n):
         if self.lang in UNSPACED:
             n /= 2
@@ -181,13 +211,13 @@ class Judge:
                         return k + 1
         return 0
 
-    def clause(self, c, cur, z):
-        best = (0., 0)
+    def clause(self, c, cur, z, cue=False):
+        best, mark = (0., 0), self.marks(c, cue)
         for k in range(self.few + 1, len(c)):
             if len(cur) - k - 1 < 2:
                 break
             if self.rule is None:
-                if c[k][-1] in BR:
+                if mark[k]:
                     best = (1., k + 1)
                 continue
             left = self.join.join(c[:k + 1])
@@ -225,6 +255,7 @@ class Judge:
     def run(self, S, W, pol, stop=None):
         """按 pol 念一遍：[(开始念, 念完, 第几个词起, 到第几个词, 译文, 语速)]。stop=1 时念出第一段就停（量第一声）"""
         whole, old, eager = pol == "whole", pol == "now", pol in ("now", "clause")
+        cue, pol = pol[0] == "w" and "/" in pol, pol.replace("w+", "c+")
         comma = pol[0] == "c" and "/" in pol
         first = pol[2:].split("/")[0] if pol[:2] == "c+" else None
         rush = float(pol[1:].split("/")[0] or 1e9) if comma and not first else 1e9
@@ -265,11 +296,11 @@ class Judge:
                     o = pend[0] if pend else s["i0"] + done
                     busy = state[0] - t > SPEAKING
                     if not cut and comma and not busy and (not first or not out or t - state[0] > 4):
-                        cut = max([i + 1 for i, w in enumerate(c) if w[-1] in BR and i + 1 >= self.few], default=0)
+                        cut = max([i + 1 for i, y in enumerate(self.marks(c, cue)) if y and i + 1 >= self.few], default=0)
                     if not cut and o < len(W) and t - W[o][1] >= lim[busy]:
-                        cut = self.clause(c, cur, lim[2] if len(lim) > 2 else .6)
+                        cut = self.clause(c, cur, lim[2] if len(lim) > 2 else .6, cue)
                         if not cut and not busy and t - W[o][1] >= rush:
-                            cut = self.clause(c, cur, .3)
+                            cut = self.clause(c, cur, .3, cue)
                 if not cut:
                     continue
                 words, i0 = c[:cut], s["i0"] + done
