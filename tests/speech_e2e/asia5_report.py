@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """五语识别选型的并排表（D-001Y）：吃 hims_asr.py bench 的逐条结果，分“日常 / 口音 / 朗读”三栏 × 条件，
 只算所有候选都有的句子；差值给 95% 区间（按句成对重抽样 1000 次）。越南语按词，日/韩/泰/老挝按字（韩语不计空格）。
-用法：python3 tests/speech_e2e/asia5_report.py --lang vi --base vi30 结果*.jsonl [--corpora]
-口音 = 语料名 acc_ 开头；daily 的划分同 hims_asr.is_daily。"""
+用法：python3 tests/speech_e2e/asia5_report.py --lang vi --base vi30 结果*.jsonl [--corpora] [--data 快测目录]
+口音 = 语料名 acc_ 开头；给了 --data 时，自报是外国人、外国口音或非母语的另列“外国人（参考）”，不影响选型（R98，用户 12-25“口音主要是对应语言的母语者为主要”）；
+daily 的划分同 hims_asr.is_daily。"""
 import argparse
 import collections
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,9 +20,13 @@ COND_ZH = {"clean": "安静", "phone": "外放", "noisy": "嘈杂", "close": "�
 # 风格没标或标成朗读、但内容是平时说话的
 DAILY = {"lao_stt", "bud500", "gigaspeech2", "ksponspeech_clean", "ksponspeech_other", "lotusdis"}
 
+# 自报的外国口音 / 非母语（Common Voice 的 accents 列；Hmong 是老挝境内另一种母语，也算非母语）
+FOREIGN = re.compile(r"foreign|non-native|ukrain|hmong|外国|英語の訛り|^mỹ$|nguoi my", re.I)
+FOREIGN_IDS = set()
+
 
 def group(r):
-    return "口音" if r["corpus"].startswith("acc_") else "日常" if r["corpus"] in DAILY or h.is_daily(r) else "朗读"
+    return "外国人（参考）" if r["id"] in FOREIGN_IDS else "口音" if r["corpus"].startswith("acc_") else "日常" if r["corpus"] in DAILY or h.is_daily(r) else "朗读"
 
 
 def main():
@@ -29,7 +35,13 @@ def main():
     ap.add_argument("--lang", required=True)
     ap.add_argument("--base", required=True)
     ap.add_argument("--corpora", action="store_true", help="再列分语料")
+    ap.add_argument("--data", help="快测目录（读 real/<语言>/manifest.jsonl 里自报的口音）")
     a = ap.parse_args()
+    if a.data:
+        for line in open(Path(a.data) / "real" / a.lang / "manifest.jsonl", encoding="utf-8"):
+            r = json.loads(line)
+            if r["corpus"].startswith("acc_") and FOREIGN.search(r.get("accent") or ""):
+                FOREIGN_IDS.add(r["id"])
     from rapidfuzz.distance import Levenshtein
     err, info, cost, size = collections.defaultdict(dict), {}, collections.defaultdict(lambda: [0.0, 0.0]), {}
     for f in a.files:

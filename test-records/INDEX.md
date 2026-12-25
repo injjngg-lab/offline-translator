@@ -4,7 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-24 21:35 | hims-asr（本机） | [d001y-report.md](hims-asr/d001y-report.md) | 报告 | 22 KB |
+| 2026-12-25 02:03 | hims-asr（本机） | [d001y-report.md](hims-asr/d001y-report.md) | 报告 | 25 KB |
+| 2026-12-24 21:35 | hims-asr（本机） | [d001y-report.md@20261224T2135](hims-asr/d001y-report.md@20261224T2135)（旧版本） | 报告 | 22 KB |
 | 2026-12-24 21:26 | speech-e2e（本机） | [bench-d001y-tiny2-report.md](speech-e2e/bench-d001y-tiny2-report.md) | 报告 | 39 KB |
 | 2026-12-24 21:26 | speech-e2e（本机） | [bench-d001y-tiny2-summary.json](speech-e2e/bench-d001y-tiny2-summary.json) | 汇总 | 43 KB |
 | 2026-12-24 21:26 | speech-e2e（本机） | [bench-d001y-tiny4-report.md](speech-e2e/bench-d001y-tiny4-report.md) | 报告 | 18 KB |
