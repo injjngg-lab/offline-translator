@@ -43,3 +43,18 @@ jobs:
       - run: python3 tests/natural/lao_contract.py build-host/mt_cli model.gguf lao-contract.json
       - uses: actions/upload-artifact@v4
         with: { name: lao-contract, path: lao-contract.json, retention-days: 14 }
+  sat:
+    # 断句模型 SaT（MIT，85 种语言，有越、泰，没写老挝）：和耳机同传共用，草稿只有前半截时会不会乱断
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { model: [ sat-1l-sm, sat-3l-sm ] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q "wtpsplit[onnx-cpu]"
+      - run: python3 tests/punct/sat_prefix.py ${{ matrix.model }} sat-${{ matrix.model }}.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'punct-${{ matrix.model }}', path: 'sat-*.md', retention-days: 14 }
