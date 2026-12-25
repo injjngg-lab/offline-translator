@@ -39,6 +39,8 @@ class TermGlossary private constructor(
     private val dualInsult: Map<String, Triple<Set<String>, Set<String>, Set<String>>> = emptyMap(),
     /** D-001K：亲密模式里本句另有成人说法才给成人译法的日常常用撞车词（everyday.json intimate_gate） */
     private val intimateGate: Map<String, Set<String>> = emptyMap(),
+    /** D-009W：交叉评审后只在这个方向去掉的译法：方向（zh-th）→ 说法（小写）+ "\t" + 译法；与 adult_lexicon.py _PAIR_DROP 一致 */
+    private val pairDrop: Map<String, Set<String>> = emptyMap(),
 ) {
     /** 可触发的说法（不带 ~），按词表顺序、忽略大小写去重；与 adult_lexicon.py 的 hotwords(lang) 一致（不含 ~ 和 @ 说法） */
     fun hotwords(lang: Lang): List<String> = hotwordsByLang[lang.code].orEmpty()
@@ -215,6 +217,7 @@ class TermGlossary private constructor(
             val c = e.concept
             if (c.id in used) continue
             val translation = c.target[tgt] ?: continue
+            if (pairDrop["$src-$tgt"]?.contains(e.display + "\t" + translation) == true) continue
             val f = e.key
             if (wordLang && dualSkip(t, f, c, src)) continue
             val ax = e.affix
@@ -442,7 +445,14 @@ class TermGlossary private constructor(
                     dual[lang] = Triple(cats.filterValues { it.size == 2 }.keys.toHashSet(), arr("insult_before"), arr("body_before"))
                 }
             }
-            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"), dual, formSet(root, "intimate_gate"))
+            val pairDrop = HashMap<String, Set<String>>()
+            root.optJSONObject("pair_drop")?.let { pd ->
+                for (d in pd.keys()) {
+                    val a = pd.getJSONArray(d)
+                    pairDrop[d] = (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0).lowercase() + "\t" + p.getString(1) } }.toHashSet()
+                }
+            }
+            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"), dual, formSet(root, "intimate_gate"), pairDrop)
         }
 
         /** 词表里按语言列出的说法表（term_only / ctx_only / weak / pair_terms），规范化成匹配用的写法；旧词表没有这些表时为空 */

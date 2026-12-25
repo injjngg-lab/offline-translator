@@ -1,5 +1,5 @@
 {
-"version": 2,
+"version": 3,
 "cases": [
 {
 "src": "zh",
@@ -166,15 +166,10 @@
 {
 "src": "en",
 "text": "He works at Apple. Apple pie is nice.",
-"mixed": "He works at Z1. Apple pie is nice.",
-"inserted": [
-[
-"Z1",
-"苹果公司"
-]
-],
-"covered": "He works at  x . Apple pie is nice.",
-"unlisted": false
+"mixed": "He works at Apple. Apple pie is nice.",
+"inserted": [],
+"covered": "He works at Apple. Apple pie is nice.",
+"unlisted": true
 },
 {
 "src": "en",
@@ -966,13 +961,8 @@
 {
 "src": "zh",
 "text": "我昨天看了一个关于马龙的视频。",
-"mixed": "我昨天看了一个关于Ma Long的视频。",
-"inserted": [
-[
-"",
-"Ma Long"
-]
-]
+"mixed": "我昨天看了一个关于马龙的视频。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -3052,13 +3042,8 @@
 {
 "src": "zh",
 "text": "下次带你去新天地。",
-"mixed": "下次带你去Xintiandi。",
-"inserted": [
-[
-"",
-"Xintiandi"
-]
-]
+"mixed": "下次带你去新天地。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -3429,13 +3414,8 @@
 {
 "src": "zh",
 "text": "我小时候特别崇拜赫本。",
-"mixed": "我小时候特别崇拜Audrey Hepburn。",
-"inserted": [
-[
-"",
-"Audrey Hepburn"
-]
-]
+"mixed": "我小时候特别崇拜赫本。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -3683,13 +3663,8 @@
 {
 "src": "zh",
 "text": "我更喜欢开放人工智能。",
-"mixed": "我更喜欢OpenAI。",
-"inserted": [
-[
-"",
-"OpenAI"
-]
-]
+"mixed": "我更喜欢开放人工智能。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4440,13 +4415,8 @@
 {
 "src": "zh",
 "text": "青岛啤酒的东西贵不贵？",
-"mixed": "Tsingtao的东西贵不贵？",
-"inserted": [
-[
-"",
-"Tsingtao"
-]
-]
+"mixed": "青岛啤酒的东西贵不贵？",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4681,13 +4651,8 @@
 {
 "src": "zh",
 "text": "我更喜欢小鹏。",
-"mixed": "我更喜欢XPeng。",
-"inserted": [
-[
-"",
-"XPeng"
-]
-]
+"mixed": "我更喜欢小鹏。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4722,13 +4687,8 @@
 {
 "src": "zh",
 "text": "我小时候特别崇拜方济各。",
-"mixed": "我小时候特别崇拜Pope Francis。",
-"inserted": [
-[
-"",
-"Pope Francis"
-]
-]
+"mixed": "我小时候特别崇拜方济各。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -6504,17 +6464,8 @@
 {
 "src": "zh",
 "text": "七月底 他的部队进入罗斯托夫, 高加索地区的钥匙",
-"mixed": "七月底 他的部队进入Rostov Oblast, Caucasus Mountains地区的钥匙",
-"inserted": [
-[
-"",
-"Rostov Oblast"
-],
-[
-"",
-"Caucasus Mountains"
-]
-]
+"mixed": "七月底 他的部队进入罗斯托夫, 高加索地区的钥匙",
+"inserted": []
 },
 {
 "src": "zh",
@@ -8371,15 +8322,10 @@
 {
 "src": "en",
 "text": "Have you ever been to Hong Kong International Airport?",
-"mixed": "Have you ever been to Z1?",
-"inserted": [
-[
-"Z1",
-"赤鱲角机场"
-]
-],
-"covered": "Have you ever been to  x ?",
-"unlisted": false
+"mixed": "Have you ever been to Hong Kong International Airport?",
+"inserted": [],
+"covered": "Have you ever been to  x  International Airport?",
+"unlisted": true
 },
 {
 "src": "en",
@@ -8727,15 +8673,10 @@
 {
 "src": "en",
 "text": "Is Midea expensive?",
-"mixed": "Is Z1 expensive?",
-"inserted": [
-[
-"Z1",
-"美的集团"
-]
-],
-"covered": "Is  x  expensive?",
-"unlisted": false
+"mixed": "Is Midea expensive?",
+"inserted": [],
+"covered": "Is Midea expensive?",
+"unlisted": true
 },
 {
 "src": "en",
@@ -11553,15 +11494,10 @@
 {
 "src": "en",
 "text": "How much is a ticket for Crescent Lake?",
-"mixed": "How much is a ticket for Z1?",
-"inserted": [
-[
-"Z1",
-"月牙泉"
-]
-],
-"covered": "How much is a ticket for  x ?",
-"unlisted": false
+"mixed": "How much is a ticket for Crescent Lake?",
+"inserted": [],
+"covered": "How much is a ticket for Crescent Lake?",
+"unlisted": true
 },
 {
 "src": "en",
@@ -13821,8 +13757,8 @@
 "text": "Is Marvel expensive?",
 "mixed": "Is Marvel expensive?",
 "inserted": [],
-"covered": "Is  x  expensive?",
-"unlisted": false
+"covered": "Is Marvel expensive?",
+"unlisted": true
 },
 {
 "src": "en",
@@ -15191,15 +15127,10 @@
 {
 "src": "en",
 "text": "He works at Apple.",
-"mixed": "He works at Z1.",
-"inserted": [
-[
-"Z1",
-"苹果公司"
-]
-],
-"covered": "He works at  x .",
-"unlisted": false
+"mixed": "He works at Apple.",
+"inserted": [],
+"covered": "He works at Apple.",
+"unlisted": true
 },
 {
 "src": "en",

@@ -403,9 +403,12 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             return out
         }
 
+        /** D-009W 交叉评审：生词原样保留让英→中整句意思变差 46 句、变好 1 句，关掉（与 new_words.KEEP_OOV 一致） */
+        const val KEEP_OOV = false
+
         /** 英语生词原样保留的术语（X 翻译成 X） */
         fun keepTerms(text: String, from: Lang, to: Lang, intimate: Boolean): List<Pair<String, String>> {
-            if (from != Lang.EN || to == Lang.EN || intimate || !EnSound.loaded) return emptyList()
+            if (!KEEP_OOV || from != Lang.EN || to == Lang.EN || intimate || !EnSound.loaded) return emptyList()
             return runCatching { EnSound.oovMask(text, enKeep()).second.map { it.second to it.second } }.getOrDefault(emptyList())
         }
 

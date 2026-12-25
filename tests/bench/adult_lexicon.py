@@ -90,6 +90,8 @@ else:
     _PAIR_TERMS = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("pair_terms", {}).items()}
     # D-001K：亲密模式里日常常用的撞车词（weak 表里 Tatoeba 日常句常出现的），本句另有成人/话题说法才给成人译法（见 glossary）
     _GATE = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("intimate_gate", {}).items()}
+    # D-009W：交叉评审后只在这个方向去掉的译法：方向 → {(小写说法, 译法)}（与 TermGlossary.pairDrop 一致）
+    _PAIR_DROP = {d: {(f.lower(), t) for f, t in ps} for d, ps in _D.get("pair_drop", {}).items()}
     # 日语片假名短撞车词（≤3 字、只在成人语境触发的，如 イク、バック、ゴム）：前一个字是片假名、或后一个字是片假名大字（不是 ッ/ァィゥェォ/ャュョ/ー、
     # 也不是同一个说法重复）就算长词中间（マイク、フィードバック、イクラ），不算命中。明确/话题词（ゲイ、レイプ、ポルノ、フェチ）不限：
     # セカンドレイプ、ゲイカップル、メガネフェチ 本来就该认
@@ -297,6 +299,8 @@ else:
                 if not ev:
                     continue
             if c["id"] in used or tgt not in c["target"]:
+                continue
+            if (disp, c["target"][tgt]) in _PAIR_DROP.get(f"{src}-{tgt}", ()):
                 continue
             key = f" {f} " if src in WORD_LANGS else f
             if src in WORD_LANGS and _dual_skip(t, f, c, src):

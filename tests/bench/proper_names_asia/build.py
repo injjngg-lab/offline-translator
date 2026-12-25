@@ -260,6 +260,9 @@ def main():
     stats = defaultdict(int)
     drop = []
     used = set()
+    sys.path.insert(0, str(HERE.parent))
+    import lexicon_removed
+    removed = {(l, re.sub(r"\s+", "", f) if l in ("th", "lo") else f) for l, f in lexicon_removed.forms("proper_names_asia")}   # D-009W 交叉评审删掉的写法
     out = []
     for i, e in enumerate(entries):
         rec = {}
@@ -270,6 +273,10 @@ def main():
                 if (l, k) in used:
                     continue
                 used.add((l, k))
+                if (l, k) in removed:
+                    stats[f"{l}-交叉评审删"] += 1
+                    drop.append((l, f, "交叉评审删"))
+                    continue
                 # 歧义：同一写法别的条目给的译法不同，且对方知名度不比这条低 5 倍以上 → 不查
                 other = "zh" if l != "zh" else None
                 rivals = [j for j in form_owner[(l, k)] if j != i]
