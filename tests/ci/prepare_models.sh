@@ -13,8 +13,11 @@ grep -v '^#' tests/model_urls.txt | while IFS=$'\t' read -r id url fallback; do
   [ -f "$marker" ] && continue
   echo "下载 $id: $name"
   if [[ "$name" == *.tar.bz2 ]]; then
-    curl -fsSL "$url" | tar xj -C "$OUT/$id"
-  elif ! curl -fsSL -o "$OUT/$id/$name" "$url"; then
+    # 先存成文件再解压：大文件下到一半断线能重试（边下边解压断了就只能整个失败）
+    curl -fsSL --retry 4 --retry-all-errors -o "$OUT/.part.tar.bz2" "$url"
+    tar xjf "$OUT/.part.tar.bz2" -C "$OUT/$id"
+    rm -f "$OUT/.part.tar.bz2"
+  elif ! curl -fsSL --retry 4 --retry-all-errors -o "$OUT/$id/$name" "$url"; then
     # 第三列：正式文件还没传上去时用的测试替身（同结构的模型），存成正式文件名，留标记方便看出来
     [ -n "${fallback:-}" ] || { echo "下载失败：$url"; exit 1; }
     echo "$id 的正式文件还下载不到，先用测试替身：$fallback"

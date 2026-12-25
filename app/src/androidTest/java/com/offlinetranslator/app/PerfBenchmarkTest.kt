@@ -309,6 +309,14 @@ class PerfBenchmarkTest {
         }
         record("load_asr_zh_ms", "ms", zh, "普通话识别模型加载耗时（小米 Zipformer + 草稿用的 SenseVoice）")
 
+        // 只加载 SenseVoice（草稿、判断语种都用它）：拿一秒静音出一次草稿
+        val sv = (1..REPEATS).map {
+            val rec = newRecognizer()
+            val (_, ms) = timed { rec.recognizeDraft(Lang.ZH, FloatArray(16000)) }
+            rec.release(); ms
+        }
+        record("load_asr_sensevoice_ms", "ms", sv, "SenseVoice 识别模型加载耗时")
+
         // 识别：越南语（CI 有就测）
         if (app.models.isInstalled(ModelCatalog.ASR_VI)) {
             val vi = (1..REPEATS).map { i ->
