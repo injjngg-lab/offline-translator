@@ -188,7 +188,7 @@ class SpeechRecognizer(
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
-                val r = draftLock.withLock { if (!alive()) return ""; if (cutting) heard(pack, lang, samples) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples)) }
+                val r = screenFirst { draftLock.withLock { if (!alive()) return ""; if (cutting) heard(pack, lang, samples) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples)) } }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
                 return fixZh(cleanup(r.text, lang), lang, pack)
             }
@@ -213,6 +213,9 @@ class SpeechRecognizer(
     /** 切段用的快识别（D-001D）：草稿那份识别器，返回没加工过的文字、词元和时刻 */
     fun hearWords(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): RawHeard? {
         val pack = wordPackFor(lang) ?: return null
+        // 屏幕草稿在等这份识别器时，切段先让一让（最多 1.5 秒）：切段的识别晚一点只是晚一点下刀，屏幕上的字停住用户马上看得见
+        var waited = 0
+        while (screenWaiting.get() > 0 && waited < 1500) { Thread.sleep(20); waited += 20 }
         val r = draftLock.withLock { if (!alive()) return null; heard(pack, lang, samples) }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return RawHeard("", emptyArray(), FloatArray(0))
         return RawHeard(r.text, r.tokens, r.timestamps)
@@ -265,6 +268,16 @@ class SpeechRecognizer(
      * 每次放开锁马上又抢回去，屏幕草稿可能一直等不到，慢机器上中文原文 7～10 秒不动（D-001D 模拟器逐拍记录）。
      */
     private val draftLock = ReentrantLock(true)
+    /**
+     * 正在等 [draftLock] 的屏幕草稿有几个：切段（[hearWords]）看到有就先让。只靠公平锁不够：切段在后台一个接一个地认，
+     * 屏幕草稿每次只排到一回，混元同时在翻时每次识别要一秒多，模拟器上中文原文仍 6.5～8.6 秒不动（合批三，D-001D）。
+     */
+    private val screenWaiting = java.util.concurrent.atomic.AtomicInteger(0)
+
+    private inline fun <T> screenFirst(block: () -> T): T {
+        screenWaiting.incrementAndGet()
+        try { return block() } finally { screenWaiting.decrementAndGet() }
+    }
     private val NOISY_DRAFT_THREADS = 2
     /** 吵的时候出草稿的 Nano 单独一把锁：它一次 0.4～0.9 秒、半秒一拍，和切段共用一把锁时切段的识别排不上，只能拖到 16 秒硬切（D-001D） */
     private val noisyDraftLock = Any()
