@@ -63,9 +63,9 @@ class ProperNamesAsiaTest {
         ProperNamesAsia.install(pn)
         assertEquals("我想去กรุงเทพฯ和เชียงใหม่玩。", ProperNamesAsia.mixFor("我想去曼谷和清迈玩。", Lang.ZH, Lang.TH))
         assertEquals("我想去ຫຼວງພະບາງ和ວຽງຈັນ。", ProperNamesAsia.mixFor("我想去琅勃拉邦和万象。", Lang.ZH, Lang.LO))
-        // 占位符做法：快模型本来认识的大名（伦敦）不换，冷门名字换成 Z1，译完换回标准译法
-        val (ph, ins) = ProperNamesAsia.mixPhFor("我想去伦敦，我昨天看了一个关于丹尼斯·加博尔的视频。", Lang.ZH, Lang.VI)
-        assertEquals("我想去伦敦，我昨天看了一个关于Z1的视频。", ph)
+        // 占位符做法：快模型本来就译得对的名字（新德里，D-009W 逐个实测）不换，冷门名字换成 Z1，译完换回标准译法
+        val (ph, ins) = ProperNamesAsia.mixPhFor("我想去新德里，我昨天看了一个关于丹尼斯·加博尔的视频。", Lang.ZH, Lang.VI)
+        assertEquals("我想去新德里，我昨天看了一个关于Z1的视频。", ph)
         assertEquals(listOf("Z1" to "Dennis Gabor"), ins)
         assertEquals("Hôm qua tôi xem video về Dennis Gabor.", ProperNamesAsia.fixOutput("Hôm qua tôi xem video về Z1.", ins, "vi"))
         assertEquals(null, ProperNamesAsia.fixOutput("Hôm qua tôi xem video.", ins, "vi"))

@@ -32,7 +32,8 @@ class LongWordsTest {
 
     @Test
     fun examples() {
-        assertTrue(LongWords.inside("스포츠 좋아해", 0, 2, "ko"))   // 스포츠（体育）不是“剧透”
+        assertTrue(LongWords.inside("스포트라이트 받았어", 0, 2, "ko"))   // 스포트라이트（聚光灯）里的 스포 不是“剧透”
+        assertTrue(LongWords.inside("도망가야해요", 1, 3, "ko"))   // 도망가（逃跑）里的 망가 不是“黄漫”
         assertTrue(!LongWords.inside("스포 하지 마", 0, 2, "ko"))
     }
 }
