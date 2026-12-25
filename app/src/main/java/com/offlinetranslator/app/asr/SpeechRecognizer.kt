@@ -170,7 +170,7 @@ class SpeechRecognizer(
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
-                val r = synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
+                val r = synchronized(draftLock) { decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples)) }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
                 return fixZh(cleanup(r.text, lang), lang, pack)
             }
@@ -309,10 +309,11 @@ class SpeechRecognizer(
      *
      * @param lastSpeakerLang 上一句（已完成的）说话方的语言；语种标签和文字都判断不了时，
      *   按“对话通常轮流说”推断这一句是另一方说的。不知道就传 null。
+     * @param draft 边说边出的草稿：普通话直接用判断语种那次 SenseVoice 的文字，不再用小米多认一遍（和按键说话的草稿一致）
      * @return 判断出的语言和识别文字；SenseVoice 判断为没有人声时文字为空字符串。
      */
     @Synchronized
-    fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray, lastSpeakerLang: Lang? = null): Pair<Lang, String> {
+    fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray, lastSpeakerLang: Lang? = null, draft: Boolean = false): Pair<Lang, String> {
         if (!canAutoDetect(a, b)) throw IOException(tr("自动识别需要其中一种语言是中文、英语、日语或韩语（泰语和老挝语之间分不出来）"))
         val x = AudioGate.trim(samples)   // 切掉段首段尾旁人说话；语种判断和识别都用它，老挝安静判断用原段
         // 有老挝/印地/马来语：SenseVoice 不认识它们（印地、马来一律标成英语），改用 Whisper 判断语种，再用该语言的模型识别。
@@ -358,6 +359,8 @@ class SpeechRecognizer(
         if (!isSenseVoice(picked)) return picked to recognizeGated(picked, samples, x)
         // R96：大号没下完时先用已装好的 Nano（和按键说话同一套兜底），原来自动模式直接退到 SenseVoice
         val pack = effectivePackFor(picked).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
+        if (draft && pack.id == ModelCatalog.ASR_ZH_XM.id)
+            return picked to fixZh(cleanup(senseVoiceText(r, picked, x), picked), picked, ModelCatalog.ASR_SENSEVOICE)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
             AsrStatus.set(
                 picked.label, ModelCatalog.ASR_SENSEVOICE.title,
@@ -398,6 +401,11 @@ class SpeechRecognizer(
         val rec = recognizerFor(pack, lang)
         lastModel = pack.id
         com.offlinetranslator.app.diag.LastUsed.step("识别 ${pack.id}${lang?.let { "@" + it.name } ?: ""}")
+        return decodeWith(pack, rec, samples)
+    }
+
+    /** 按模型的脾气解一段：正式识别和草稿都走这里，免得草稿那条路漏掉切段（小米超过 20 秒会让 App 退出） */
+    private fun decodeWith(pack: ModelPack, rec: OfflineRecognizer, samples: FloatArray): OfflineRecognizerResult {
         // Cohere 类模型 sherpa 每秒最多出 6 个词元，阿拉伯语说得密会被截掉后半句：被截就补底噪重解（CohereCap）
         if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
             return CohereCap.decode(samples, { it.tokens.size }) { decodeOnce(rec, it) }
