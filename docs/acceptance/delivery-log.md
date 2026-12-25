@@ -3450,4 +3450,8 @@
 - **删词（用户 12-25“最后影响的词就删了”）**：212 条（专名 141、成人词表 43 个方向译法、新词 28），清单 tests/bench/lexicon_removed.json（词、原译法、为什么、出错句子），各构建脚本照它跳过，加不回来；成人词表只去掉那个方向的译法（pair_drop），不影响认成人语境。新词条整条删掉的例句用例照留（R27）。
 - 关掉“英语生词原样保留”（new_words.KEEP_OOV / NewWords.KEEP_OOV）：只因它改动的英→中 80 句，变差 46、变好 1。
 - 记录：test-records/lexicon-judge-d009w/（汇总、逐句判定、归因、记账）。
+- **完整测试（12-25 晚，提交 578aecb8）**：编译和单元测试、模拟器、真实模型、门禁、逐页截图全部通过；PR 174 已转正，**等用户确认再合并**（不自动合并）。
+- **用户 12-25 22:32（布里斯班）“马上没额度了，把 github 任务排好，没额度也能运行完，自动记录”**：已触发第 2 轮整句对比（tests/lexicon_ab/run.txt round=2，换一批没用过的句子 half=b）；同一工作流跑完后自动接“judge”任务：两判官 + 裁定 + 词条归因（API，上限 20 + 3 美元，超了就停），结果自动提交到 test-records/lexicon-judge-d009w-r2/（report、blame、ledger 记账）。只评不删，不改词表。
+  - 回来看：GitHub Actions 里“词表整句对比（D-009W）”最新一次运行的 judge 任务；或分支上的 test-records/lexicon-judge-d009w-r2/。
+  - 下一步：按第 2 轮 blame 里 action=delete 的再删（照 lexicon_removed.json 格式追加，重建四张词表 + long_words + lexicon_guard write + 各对照文件）；约 110 条“用法不对但有用”的加条件。
 - 未完成：用法/边界不对但有用的新词、成人词表词条（约 110 条）下一轮加条件；删词后换一批没用过的句子重查；字幕项目 4aabcfd 的排除名单待对照（私有，不进本仓库）。

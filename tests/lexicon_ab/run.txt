@@ -1,2 +1,3 @@
-round=1 # 改这一行触发（D-009W：带词表/不带词表整句对比，half=a）
-half=a
+round=2 # 改这一行触发（D-009W 第 2 轮：换一批没用过的句子 half=b，跑完自动交叉评审并记录）
+half=b
+judge_budget=20

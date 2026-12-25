@@ -5,7 +5,7 @@ on:
     branches: [ claude/project-thread-vk30v2 ]
     paths: [ 'tests/lexicon_ab/run.txt' ]
   workflow_dispatch:
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 concurrency: { group: lexicon-ab, cancel-in-progress: true }
 jobs:
   run:
@@ -83,3 +83,42 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "ab-${{ matrix.job }}-${{ strategy.job-index }}", path: "ab-*.jsonl" }
+  # D-009W：整句对比跑完自动交叉评审（两判官 + 裁定 + 词条归因，走 API、先估价、超上限就停），结果自动记进 test-records 并推回本分支。
+  # 没人看着也能跑完；不改词表、不合并，删不删词由下一次会话看 report / blame 再定。
+  judge:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions: { contents: write, actions: read }
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q anthropic
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'ab-*', path: ab, merge-multiple: true }
+      - name: 挑句子、两判官 + 裁定、词条归因
+        run: |
+          R=$(sed -n 's/^round=\([0-9]*\).*/\1/p' tests/lexicon_ab/run.txt)
+          B=$(sed -n 's/^judge_budget=//p' tests/lexicon_ab/run.txt)
+          python3 tests/lexicon_ab/judge.py pick items.jsonl $(ls ab/*.jsonl | grep -v known)
+          python3 tests/lexicon_ab/judge.py run items.jsonl judge-out --budget ${B:-20} || true
+          [ -f judge-out/verdicts.jsonl ] && python3 tests/lexicon_ab/judge.py blame judge-out --budget 3 || true
+          echo "R=$R" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lexicon-judge, path: "judge-out/" }
+      - name: 结果记进 test-records 并推回本分支
+        if: always()
+        run: |
+          [ -d judge-out ] || exit 0
+          mkdir -p rec && for f in judge-out/*; do cp "$f" "rec/lexicon-judge-r${R}-$(basename $f)"; done
+          python3 tests/acceptance/sync_records.py --local "lexicon-judge-d009w-r${R}" rec/* || true
+          python3 tests/acceptance/redact.py --fix || true
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-records && git commit -qm "测试记录：词表整句交叉评审第 ${R} 轮（云端运行 ${GITHUB_RUN_ID}，自动提交）" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
