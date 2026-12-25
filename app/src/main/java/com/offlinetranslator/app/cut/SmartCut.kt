@@ -10,8 +10,10 @@ data class HeardWord(val text: String, val start: Double, val last: Double)
 /** 对一截录音的一次识别。[lastSound] = 最后一个有声音的词元（不算标点）的开始时刻，没有就是 null */
 class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?) {
     companion object {
-        /** 只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字。[byChar] = 中文按字 */
-        fun within(tokens: Array<String>, times: FloatArray, lo: Double, hi: Double, byChar: Boolean): String {
+        /**
+         * 只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字。[byChar] = 中文按字；
+         * [prev] = 紧挨着的前一段已经认出来的文字：切口上的词两边各认一次，时刻差一点就会两边都留或两边都剪，拿它对一下 */
+        fun within(tokens: Array<String>, times: FloatArray, lo: Double, hi: Double, byChar: Boolean, prev: String = ""): String {
             val words = ArrayList<Pair<StringBuilder, Double>>()
             for (i in 0 until min(tokens.size, times.size)) {
                 val raw = tokens[i].replace('▁', ' ')
@@ -19,8 +21,31 @@ class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?
                 val glue = if (byChar) t.isEmpty() || t.all { it in PUNCT } else !raw.startsWith(" ")
                 if (glue && words.isNotEmpty()) words.last().first.append(raw) else words.add(StringBuilder(raw) to times[i].toDouble())
             }
-            return words.filter { it.second >= lo && it.second < hi }.joinToString("") { it.first }.replace(SPACES, " ").trim()
+            var from = words.indexOfFirst { it.second >= lo }.let { if (it < 0) words.size else it }
+            val to = words.indexOfFirst { it.second >= hi }.let { if (it < 0) words.size else it }
+            if (from in 1 until to && prev.isNotBlank()) from = seam(words.map { it.first.toString() }, from, to, byChar, prev)
+            return words.subList(minOf(from, to), to).joinToString("") { it.first }.replace(SPACES, " ").trim()
         }
+
+        /**
+         * 这段从第几个词开始：开头的词前一段末尾已经有了、而录音里只说了一遍 → 去掉；前一段到不了这里、中间漏了一个词 → 补上。
+         * 12-25 真人对话 英语 487、中文 171 个紧挨着的切口：两边重 22、9 处，两边都没有 5、3 处。
+         */
+        private fun seam(words: List<String>, from: Int, to: Int, byChar: Boolean, prev: String): Int {
+            val u = words.map { CutRule.split(it, byChar).joinToString("") }
+            val p = CutRule.split(prev, byChar).takeLast(2)
+            for (n in minOf(2, p.size) downTo 1) {
+                val end = p.takeLast(n)
+                if (from + n >= to || u.subList(from, from + n) != end || u.subList(maxOf(0, from - n), from) == end) continue
+                // 前一段在这个词后面已经打了句号，这边没有（“…is behind you.｜You can…”）：词归这一段，去掉反而缺字
+                if (prev.trim().last() in END && words[from + n - 1].trim().last() !in PUNCT) return from
+                return from + n
+            }
+            if (from >= 3 && p.size == 2 && u[from - 1].isNotEmpty() && u[from - 1] != p[1] && u.subList(from - 3, from - 1) == p) return from - 1
+            return from
+        }
+
+        private const val END = "。？！?!."
 
         private val SPACES = Regex("\\s+")
         private const val PUNCT = "。？！?!，,、；：;.…"

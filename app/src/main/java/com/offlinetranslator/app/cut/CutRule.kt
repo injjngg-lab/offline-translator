@@ -14,8 +14,7 @@ class CutRule(
     /** 识别给的词时刻比真实晚多少（秒） */
     val lag: Double,
 ) {
-    fun units(text: String): List<String> = if (lang == "zh") ZH.findAll(text.lowercase()).map { it.value }.toList()
-    else text.split(SPACE).map { w -> w.lowercase().filter { it in 'a'..'z' || it in '0'..'9' || it == '\'' } }.filter { it.isNotEmpty() }
+    fun units(text: String): List<String> = split(text, lang == "zh")
 
     /** 单独识别左半截得到的 [text] 像不像一句说完的话 */
     fun finished(text: String): Boolean {
@@ -30,6 +29,10 @@ class CutRule(
     }
 
     companion object {
+        /** 比对用的词：英语按空格分、去标点变小写；[byChar] = 中文按字（连着的字母数字算一个） */
+        fun split(text: String, byChar: Boolean): List<String> = if (byChar) ZH.findAll(text.lowercase()).map { it.value }.toList()
+        else text.split(SPACE).map { w -> w.lowercase().filter { it in 'a'..'z' || it in '0'..'9' || it == '\'' } }.filter { it.isNotEmpty() }
+
         private val SPACE = Regex("\\s+")
         private val ZH = Regex("[a-z0-9']+|[\\u4e00-\\u9fff]")
 

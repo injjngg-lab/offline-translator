@@ -813,7 +813,7 @@ def decode_piece(rec, pack, lang, p, prev=""):
     if "nospeech" in tag:
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
-    return sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh")
+    return sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev)
 
 
 def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None, overlaps=None):

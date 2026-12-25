@@ -208,7 +208,7 @@ class SpeechRecognizer(
 
     /**
      * 按意思切出来的一段的正式识别（D-001D）：模型照平时的规则选。模型给得出词的时刻时，连同两侧多带的声音 [before]、[after] 一起听，
-     * 再按时刻只留这一段的字——切口两边的词不会丢半个，也不会重复；给不出时刻的（Cohere 等）：按空格分词的语言带上切口前 2 秒，
+     * 再按时刻只留这一段的字，切口上的词拿前面的文字 [prev] 对一下——不丢半个，也不重复；给不出时刻的（Cohere 等）：按空格分词的语言带上切口前 2 秒，
      * 和前面的文字 [prev] 比着去掉重复的词；其余只听这一段。
      */
     @Synchronized
@@ -229,7 +229,7 @@ class SpeechRecognizer(
         val lag = if (lang == Lang.EN) 0.27 else 0.0
         val from = before.size / 16000.0
         val text = Heard.within(r.tokens, r.timestamps, if (before.isEmpty()) -1.0 else from + lag,
-            if (after.isEmpty()) Double.MAX_VALUE else from + core.size / 16000.0 + lag, lang == Lang.ZH)
+            if (after.isEmpty()) Double.MAX_VALUE else from + core.size / 16000.0 + lag, lang == Lang.ZH, prev)
         return fixZh(cleanup(text, lang), lang, pack)
     }
 

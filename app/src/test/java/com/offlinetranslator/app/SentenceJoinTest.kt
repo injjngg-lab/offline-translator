@@ -111,6 +111,22 @@ class SentenceJoinTest {
     }
 
     @Test
+    fun seamWordsAreNeitherDoubledNorLost() {
+        fun cut(text: String, lo: Double, prev: String, zh: Boolean = false): String {
+            val t = if (zh) text.map { it.toString() } else text.split(" ").map { "▁$it" }
+            return Heard.within(t.toTypedArray(), FloatArray(t.size) { it.toFloat() }, lo, 99.0, zh, prev)
+        }
+        assertEquals("have two tickets left", cut("on the bright side, we have two tickets left", 4.0, "On the bright side, we"))
+        assertEquals("The bus is late.", cut("we walked to the station. The bus is late.", 4.0, "so we walked to the station."))
+        assertEquals("自己去买票", cut("车站到了？我自己去买票", 5.0, "车站到了？我", zh = true))
+        assertEquals("真说了两遍的不去", "not the small one", cut("I want the big one, not not the small one", 6.0, "I want the big one, not"))
+        assertEquals("前一段已经打了句号，词归这边", "You can park here", cut("the shop is behind You can park here", 4.0, "the shop is behind you."))
+        assertEquals("剩不下字就不去", "Yes.", cut("tea? Mmm. Yes.", 2.0, "Yes."))
+        assertEquals("两边都没有的补上", "trains are never late", cut("here, as I said, trains are never late", 4.0, "and here, as I said,"))
+        assertEquals("没有前文照旧", "we have two", cut("on the bright side, we have two", 4.0, ""))
+    }
+
+    @Test
     fun missingPauseScoreStillCuts() {
         val why = ArrayList<String>()
         val rule = CutRule.of("en", SentenceEnd.read(listOf("src/main/assets/cut/end-en.bin", "app/src/main/assets/cut/end-en.bin").map { File(it) }.first { it.exists() }.readBytes()))!!
