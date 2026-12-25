@@ -1,0 +1,40 @@
+name: 词表整句交叉评审（D-009W）
+# 用户 12-25“反复检查，多智能体检查，交叉验证”“最后影响的词就删了”：
+# 拿词表整句对比的结果，两个互不知情的判官（不同模型）+ 第三个裁定，只评带/不带词表译文不一样的句子。
+# 参数在 tests/lexicon_ab/judge.txt（run=整句对比的云端运行编号，可多个用逗号；limit=最多评几句；budget=美元上限）。
+on:
+  push:
+    branches: [ claude/project-thread-vk30v2 ]
+    paths: [ 'tests/lexicon_ab/judge.txt' ]
+permissions: { contents: read, actions: read }
+concurrency: { group: lexicon-judge, cancel-in-progress: false }
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q anthropic
+      - name: 取整句对比结果
+        run: |
+          mkdir -p ab
+          for r in $(sed -n 's/^run=//p' tests/lexicon_ab/judge.txt | tr , ' '); do
+            for id in $(gh api "repos/${{ github.repository }}/actions/runs/$r/artifacts?per_page=100" --jq '.artifacts[]|select(.name|startswith("ab-")and(startswith("ab-known")|not))|.id'); do
+              gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > a.zip && unzip -qo a.zip -d ab && rm a.zip
+            done
+          done
+          ls ab
+      - name: 挑句子、评审
+        run: |
+          L=$(sed -n 's/^limit=//p' tests/lexicon_ab/judge.txt); B=$(sed -n 's/^budget=//p' tests/lexicon_ab/judge.txt)
+          python3 tests/lexicon_ab/judge.py pick items.jsonl ab/*.jsonl
+          python3 tests/lexicon_ab/judge.py run items.jsonl judge-out --limit ${L:-1000000000} --budget ${B:-20}
+          cat judge-out/ledger.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lexicon-judge, path: "judge-out/" }
