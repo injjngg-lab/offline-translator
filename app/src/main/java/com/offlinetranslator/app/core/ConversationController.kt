@@ -86,6 +86,8 @@ data class Message(
     val tailParas: List<Para> = emptyList(),
     /** 旁听“区分说话人”（D-016S）：第几个人说的（从 0 起，界面显示“说话人 编号+1”）；null = 没分（没开、模型没下载、太短） */
     val speaker: Int? = null,
+    /** 什么时候说的（毫秒，加进对话时记下）；0 = 不知道 */
+    val at: Long = 0L,
 ) {
     /** 界面显示的一小段一小段：正文 + 还在说的草稿 */
     fun shownParas(): List<Para> = Paragraphs.group(rawParas(), fromLang, toLang)
@@ -150,6 +152,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     companion object {
         /** 按意思切段的总开关（D-001D；整机测试对比用） */
         @Volatile var SMART_CUT = true
+        /** 多久以内说的话算“刚说过”，快模型翻下一句时带上（D-002N） */
+        private const val CONTEXT_FRESH_MS = 120_000L
+
         /** 声音太小的提示：信噪比低于多少、连着几段 */
         private const val QUIET_SEGS = 2
         /** 放大到这么多倍以上算“声音太小”（D-032L 放大上限提到 32 倍后单独定，仍是原来的 16 倍那一档） */
@@ -1967,6 +1972,22 @@ class ConversationController(context: Context, val settings: Settings, val model
         val text = newText.trim()
         if (m.status != MsgStatus.DONE || text.isEmpty() || text == m.source.trim()) return
         names.learn(m.source, text, m.fromLang)
+        redoTranslation(m, text, another = false)
+    }
+
+    /**
+     * 换个译法（D-003N）：原文没听错、但译文意思不对或看不懂时，不用快速小模型，换大一号的模型带着前两句重翻。
+     * 译文原地换掉，不自动朗读；换了模型译出来还是一样就提示一句。
+     */
+    fun retranslate(id: Long) {
+        val m = _state.value.messages.firstOrNull { it.id == id } ?: return
+        if (m.status != MsgStatus.DONE || m.source.isBlank()) return
+        redoTranslation(m, m.source.trim(), another = true)
+    }
+
+    /** 气泡 [m] 按原文 [text] 重翻；[another] = 换大一号的模型（换个译法），否则照平常的走 */
+    private fun redoTranslation(m: Message, text: String, another: Boolean) {
+        val id = m.id
         synchronized(holdLock) {
             turns.remove(id)
             if (hold?.msgId == id) hold = null
@@ -1974,7 +1995,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val from = m.fromLang
         val to = m.toLang
         val before = _state.value.messages.takeWhile { it.id != id }
-            .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }.takeLast(6).map { Turn(it.fromLang, it.source, it.translation) }
+            .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }.takeLast(6).map { asTurn(it, m.at) }
         updateMessage(id) { it.copy(source = text, status = MsgStatus.TRANSLATING, error = null, timing = null, paras = emptyList()) }
         val since = historyStore.epoch
         typing.incrementAndGet()
@@ -1983,15 +2004,19 @@ class ConversationController(context: Context, val settings: Settings, val model
             try {
                 var lastUi = 0L
                 val out = mtLock.withLock {
-                    offline.translateStreaming(text, from, to, before) { p ->
-                        val now = System.nanoTime() / 1_000_000
-                        // 新译文不比旧的短时再换上（不先缩短再变长）
-                        if (p.length >= old.length && now - lastUi >= PARTIAL_UI_MS) {
-                            lastUi = now
-                            updateMessage(id) { it.copy(translation = p) }
+                    offline.preferQuality = another
+                    try {
+                        offline.translateStreaming(text, from, to, before) { p ->
+                            val now = System.nanoTime() / 1_000_000
+                            // 新译文不比旧的短时再换上（不先缩短再变长）
+                            if (p.length >= old.length && now - lastUi >= PARTIAL_UI_MS) {
+                                lastUi = now
+                                updateMessage(id) { it.copy(translation = p) }
+                            }
                         }
-                    }
+                    } finally { offline.preferQuality = false }
                 }
+                if (another && out.trim() == old.trim()) notice(tr("换了模型，译法还是一样"))
                 // 改原文后的重翻走离线：原来的“联网翻译”标记去掉
                 if (out.isNotBlank()) updateMessage(id) { it.copy(online = false) }
                 if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
@@ -2963,9 +2988,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun history(from: Lang, to: Lang): List<Turn> = _state.value.messages
         .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }
         .takeLast(6)
-        .map { Turn(it.fromLang, it.source, it.translation) }
+        .map { asTurn(it, System.currentTimeMillis()) }
 
-    private fun addMessage(m: Message) = _state.update { it.copy(messages = (it.messages + m).takeLast(200)) }
+    /** 当前文用；[now] = 要翻的那句是什么时候说的 */
+    private fun asTurn(m: Message, now: Long) = Turn(m.fromLang, m.source, m.translation, fresh = m.at > 0 && now - m.at in 0..CONTEXT_FRESH_MS)
+
+    private fun addMessage(m0: Message) {
+        val m = if (m0.at > 0) m0 else m0.copy(at = System.currentTimeMillis())
+        _state.update { it.copy(messages = (it.messages + m).takeLast(200)) }
+    }
     private fun removeMessage(id: Long) = _state.update { s -> s.copy(messages = s.messages.filterNot { it.id == id }) }
     private fun updateMessage(id: Long, f: (Message) -> Message) =
         _state.update { s -> s.copy(messages = s.messages.map { if (it.id == id) f(it) else it }) }

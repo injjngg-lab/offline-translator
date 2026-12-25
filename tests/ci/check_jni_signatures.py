@@ -24,7 +24,7 @@ REQUIRED = {
     "Lcom/offlinetranslator/app/mt/TextCallback;": [("onText", "(Ljava/lang/String;)Z")],
     "Lcom/offlinetranslator/app/mt/VnxBridge;": [
         ("nativeLoad", "(Ljava/lang/String;II)J"),
-        ("nativeTranslate", "(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/offlinetranslator/app/mt/TextCallback;)Ljava/lang/String;"),
+        ("nativeTranslate", "(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/offlinetranslator/app/mt/TextCallback;)Ljava/lang/String;"),
         ("nativeCancel", "(J)V"),
         ("nativeFree", "(J)V"),
     ],

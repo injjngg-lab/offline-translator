@@ -1,0 +1,140 @@
+diff --git a/tools/voxnexus-mt/voxnexus-mt-cli.cpp b/tools/voxnexus-mt/voxnexus-mt-cli.cpp
+index 97d566b..9f3dfa5 100644
+--- a/tools/voxnexus-mt/voxnexus-mt-cli.cpp
++++ b/tools/voxnexus-mt/voxnexus-mt-cli.cpp
+@@ -66,7 +66,11 @@ static void write_translation(const char * text, bool output_nul) {
+ 
+ static int translate_one(voxnexus_mt_context * ctx, const std::string & text, const std::string & src, const std::string & tgt, bool stats, bool output_nul) {
+     voxnexus_mt_result res;
+-    const voxnexus_mt_status st = voxnexus_mt_translate(ctx, text.c_str(), src.c_str(), tgt.c_str(), &res);
++    // an input record can be "TARGET_PREFIX\x1fTEXT"
++    const size_t sep = text.find('\x1f');
++    const std::string prefix = sep == std::string::npos ? "" : text.substr(0, sep);
++    const std::string body   = sep == std::string::npos ? text : text.substr(sep + 1);
++    const voxnexus_mt_status st = voxnexus_mt_translate_prefix(ctx, body.c_str(), src.c_str(), tgt.c_str(), prefix.c_str(), nullptr, nullptr, &res);
+     if (st != VOXNEXUS_MT_OK) {
+         fprintf(stderr, "error: %s: %s\n", voxnexus_mt_status_str(st), voxnexus_mt_last_error());
+         return 1;
+diff --git a/tools/voxnexus-mt/voxnexus-mt.cpp b/tools/voxnexus-mt/voxnexus-mt.cpp
+index 6d2c986..e80cc00 100644
+--- a/tools/voxnexus-mt/voxnexus-mt.cpp
++++ b/tools/voxnexus-mt/voxnexus-mt.cpp
+@@ -813,6 +813,7 @@ static enum voxnexus_mt_status translate_impl(
+         const char                    * text,
+         const char                    * source,
+         const char                    * target,
++        const char                    * target_prefix,
+         voxnexus_mt_progress_callback   callback,
+         void                          * user_data,
+         struct voxnexus_mt_result     * out) {
+@@ -877,6 +878,22 @@ static enum voxnexus_mt_status translate_impl(
+         return VOXNEXUS_MT_ERROR_INPUT_TOO_LONG;
+     }
+ 
++    // decoder tokens that are given instead of generated
++    std::vector<llama_token> forced;
++    if (target_prefix && target_prefix[0]) {
++        const size_t n_prefix = strlen(target_prefix);
++        if (utf8_valid_prefix(target_prefix, n_prefix) != n_prefix) {
++            set_error("the target prefix is not valid UTF-8");
++            return VOXNEXUS_MT_ERROR_INVALID_ARGUMENT;
++        }
++        forced = ctx->tokenize(std::string(target_prefix, n_prefix));
++        if ((int32_t) forced.size() + 1 > p.max_input_tokens || (int32_t) forced.size() >= p.max_output_tokens) {
++            set_error("the target prefix is too long (%d tokens)", (int32_t) forced.size());
++            return VOXNEXUS_MT_ERROR_INPUT_TOO_LONG;
++        }
++    }
++    const int32_t n_forced = (int32_t) forced.size();
++
+     llama_memory_clear(llama_get_memory(ctx->lctx), true);
+ 
+     llama_batch_ext * batch = ctx->batch;
+@@ -917,12 +934,12 @@ static enum voxnexus_mt_status translate_impl(
+ 
+     bool eog = false;
+     std::string partial;
+-    for (int32_t step = 0; step < p.max_output_tokens; ++step) {
++    for (int32_t step = 0; step + n_forced < p.max_output_tokens; ++step) {
+         if (ctx->cancel.load()) {
+             set_error("cancelled");
+             return VOXNEXUS_MT_ERROR_CANCELLED;
+         }
+-        const llama_pos pos = step;
++        const llama_pos pos = step == 0 ? 0 : step + n_forced;
+         llama_batch_ext_clear(batch);
+         const int32_t idx = llama_batch_ext_add_token(batch, 0, step == 0 ? ctx->dec_start : generated.back());
+         if (idx < 0) {
+@@ -930,7 +947,17 @@ static enum voxnexus_mt_status translate_impl(
+             return VOXNEXUS_MT_ERROR_INFERENCE;
+         }
+         llama_batch_ext_set_pos(batch, idx, &pos);
+-        llama_batch_ext_set_output_logits(batch, idx, true);
++        llama_batch_ext_set_output_logits(batch, idx, step > 0 || n_forced == 0);
++        for (int32_t i = 0; step == 0 && i < n_forced; ++i) {
++            const llama_pos fpos = i + 1;
++            const int32_t fidx = llama_batch_ext_add_token(batch, 0, forced[i]);
++            if (fidx < 0) {
++                set_error("cannot add the target prefix (error %d)", fidx);
++                return VOXNEXUS_MT_ERROR_INFERENCE;
++            }
++            llama_batch_ext_set_pos(batch, fidx, &fpos);
++            llama_batch_ext_set_output_logits(batch, fidx, i == n_forced - 1);
++        }
+ 
+         if (llama_process(ctx->lctx, LLAMA_PROCESS_TYPE_DECODE, batch) != 0) {
+             if (ctx->cancel.load()) {
+@@ -1025,7 +1052,7 @@ enum voxnexus_mt_status voxnexus_mt_translate(
+         const char                * source,
+         const char                * target,
+         struct voxnexus_mt_result * out) {
+-    return translate_impl(ctx, text, source, target, nullptr, nullptr, out);
++    return translate_impl(ctx, text, source, target, nullptr, nullptr, nullptr, out);
+ }
+ 
+ enum voxnexus_mt_status voxnexus_mt_translate_stream(
+@@ -1036,7 +1063,19 @@ enum voxnexus_mt_status voxnexus_mt_translate_stream(
+         voxnexus_mt_progress_callback   callback,
+         void                              * user_data,
+         struct voxnexus_mt_result     * out) {
+-    return translate_impl(ctx, text, source, target, callback, user_data, out);
++    return translate_impl(ctx, text, source, target, nullptr, callback, user_data, out);
++}
++
++enum voxnexus_mt_status voxnexus_mt_translate_prefix(
++        voxnexus_mt_context           * ctx,
++        const char                    * text,
++        const char                    * source,
++        const char                    * target,
++        const char                    * target_prefix,
++        voxnexus_mt_progress_callback   callback,
++        void                          * user_data,
++        struct voxnexus_mt_result     * out) {
++    return translate_impl(ctx, text, source, target, target_prefix, callback, user_data, out);
+ }
+ 
+ void voxnexus_mt_cancel(voxnexus_mt_context * ctx) {
+diff --git a/tools/voxnexus-mt/voxnexus-mt.h b/tools/voxnexus-mt/voxnexus-mt.h
+index e6d202f..91605e2 100644
+--- a/tools/voxnexus-mt/voxnexus-mt.h
++++ b/tools/voxnexus-mt/voxnexus-mt.h
+@@ -112,6 +112,19 @@ VOXNEXUS_MT_API enum voxnexus_mt_status voxnexus_mt_translate_stream(
+         void                          * user_data,
+         struct voxnexus_mt_result     * out);
+ 
++// like voxnexus_mt_translate_stream, but the translation is known to start with target_prefix (e.g. the translation of
++// earlier sentences that text starts with): it is fed to the decoder in one batch and is not part of the result
++// target_prefix can be NULL or empty, callback can be NULL
++VOXNEXUS_MT_API enum voxnexus_mt_status voxnexus_mt_translate_prefix(
++        voxnexus_mt_context           * ctx,
++        const char                    * text,
++        const char                    * source,
++        const char                    * target,
++        const char                    * target_prefix,
++        voxnexus_mt_progress_callback   callback,
++        void                          * user_data,
++        struct voxnexus_mt_result     * out);
++
+ // makes the call running on ctx return VOXNEXUS_MT_ERROR_CANCELLED soon, can be called from any thread
+ // it has no effect on calls that start later
+ VOXNEXUS_MT_API void voxnexus_mt_cancel(voxnexus_mt_context * ctx);

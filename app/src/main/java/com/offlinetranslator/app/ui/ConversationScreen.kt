@@ -62,6 +62,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
@@ -409,7 +410,7 @@ fun ConversationScreen(
 
     val quickTools = remember { QuickTools(onType = { typeWith = "" }, onPhrases = { phrasesOpen = true }) }
     CompositionLocalProvider(
-        LocalEditSource provides { m: Message -> editFor = m }, LocalQuickTools provides quickTools,
+        LocalEditSource provides { m: Message -> editFor = m }, LocalRetranslate provides { m: Message -> controller.retranslate(m.id) }, LocalQuickTools provides quickTools,
         LocalMicLevel provides controller.level, LocalUiFlow provides controller.state,
     ) {
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
@@ -608,6 +609,9 @@ internal fun rememberMicAmp(active: Boolean): State<Float> {
 
 /** 气泡长按菜单里“改原文”用（J6）：由对话页顶层提供，打开改字对话框 */
 private val LocalEditSource = compositionLocalOf<((Message) -> Unit)?> { null }
+
+/** 气泡长按菜单里“换个译法”用（D-003N）：由对话页顶层提供 */
+private val LocalRetranslate = compositionLocalOf<((Message) -> Unit)?> { null }
 
 /** 旁听“区分说话人”（D-016S）：长按改说话人（消息, 新编号）和可选的人数上限；只在旁听页提供 */
 private class SpeakerEdit(val maxSpeakers: Int, val onSet: (Message, Int) -> Unit)
@@ -1975,7 +1979,7 @@ private fun Bubble(
                 .combinedClickable(
                     enabled = !provisional && !problem && (canReplay || m.source.isNotBlank()),
                     onClickLabel = tr("重播"),
-                    onLongClickLabel = if (m.speaker != null) tr("复制、重播、全屏显示、改原文、改说话人") else tr("复制、重播、全屏显示、改原文"),
+                    onLongClickLabel = if (m.speaker != null) tr("复制、重播、全屏显示、换个译法、改原文、改说话人") else tr("复制、重播、全屏显示、换个译法、改原文"),
                     onLongClick = { haptics.listenStart(); menu = true },
                     onClick = { if (canReplay) onReplay(m) },
                 )
@@ -2085,6 +2089,11 @@ private fun Bubble(
             if (canShow) DropdownMenuItem(
                 text = { Text(tr("全屏给对方看")) }, leadingIcon = { Icon(Icons.Filled.Fullscreen, null) },
                 onClick = { menu = false; onShowCard(m) },
+            )
+            val onRetranslate = LocalRetranslate.current
+            if (onRetranslate != null && status == "DONE" && m.source.isNotBlank() && m.translation.isNotBlank()) DropdownMenuItem(
+                text = { Text(tr("换个译法")) }, leadingIcon = { Icon(Icons.Filled.Refresh, null) },
+                onClick = { menu = false; onRetranslate(m) },
             )
             val onEdit = LocalEditSource.current
             if (onEdit != null && status == "DONE" && m.source.isNotBlank()) DropdownMenuItem(

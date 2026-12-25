@@ -617,7 +617,7 @@ fun SettingsScreen(
                             RowDivider()
                             SwitchRow(
                                 title = tr("翻译时参考前两句"),
-                                subtitle = if (useContext) tr("人名、省略的主语和语气更连贯，每句多花约零点几秒")
+                                subtitle = if (useContext) tr("结合刚说过的两句来翻，整句意思更准，每句只多花一点点时间")
                                 else tr("每句单独翻译，最快"),
                                 icon = Icons.Outlined.Speed,
                                 checked = useContext,
