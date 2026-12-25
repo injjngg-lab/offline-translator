@@ -9,11 +9,11 @@ slug=ot-vnx-asr
 tag=vnxasr-base-smoke
 mode=run
 wait=60
-args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/505f459f7abd801cd852f812fd19c75f33bbed35/tests/kaggle/vnx_asr/base", "smoke": true, "beam_probe": true}
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/base", "smoke": true, "beam_probe": true}
 #    正式（约 1.36 万行 → 3 轮、上限 2.7 小时；每轮末评验证集留最好的一轮）
 tag=vnxasr-base-r1
 wait=220
-args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/505f459f7abd801cd852f812fd19c75f33bbed35/tests/kaggle/vnx_asr/base", "epochs": 3, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 2.7, "beam_probe": true}
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/base", "epochs": 3, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 2.7, "beam_probe": true}
 #    12-25 语料换过：字幕和机器翻的译文全部不用，改成逐句重写的地道口语（用户“翻译要地道，自然，流畅，符合语境”，R100★）
 #    先看盲评（主要条件）：kout/val_hyp.json 里 cat=natural 的 96 句（带前文），用 tests/natural/blind.py 和原版混在一起打分，
 #    先看整句意思对的比例，英→中、中→英都不能低于原版（62% / 67%）；再看又对又地道的比例，要比原版高（17% / 35%）；chrF 只当参考
@@ -24,7 +24,7 @@ args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/downlo
 # ② VoxNexus-MT 识别容错（成人口语版）：起点改用原版（现用的 adult-r1 是拿那批机器翻的台词训出来的），语料 vnx_asr/adult。中→泰亲密句没有好译文，这个方向先留用 adult-r1
 tag=vnxasr-adult-r1
 wait=230
-args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/505f459f7abd801cd852f812fd19c75f33bbed35/tests/kaggle/vnx_asr/adult", "epochs": 4, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 3.0}
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/adult", "epochs": 4, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 3.0}
 #
 # ③ Cohere Nano 英语：以母语者远讲、嘈杂日常对话为主（用户 12-25“还是以英语母语为主”，D-014E）。大号 2B 当老师，只训编码器 + L2-SP。
 #    料：CHiME-6 训练集（母语家庭聚餐，近讲 + 真远讲）为主，AMI、People's Speech 补，亚洲口音几小时只当补充；VoxPopuli（议会、多为非母语）不用了
