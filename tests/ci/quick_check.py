@@ -21,7 +21,7 @@ os.chdir(ROOT)
 LANGS = {"zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar"}
 CONDS = {"clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far"}
 TIERS = {"standard", "high"}
-BENCH_KEYS = {"langs", "label", "shards", "limit_real", "comet", "asr_run", "asr_override", "ft_tag", "quiet", "ensemble", "zh_num",
+BENCH_KEYS = {"langs", "asr_tiers", "label", "shards", "limit_real", "comet", "asr_run", "asr_override", "ft_tag", "quiet", "ensemble", "zh_num",
               "quiet_sweep", "synth_pkg", "conds", "mt_groups", "mt_rates", "mt_tiers", "molo", "smoke_only"}
 MTBIG_KEYS = {"models", "subset", "shards", "shards7", "shards_vnx", "dirs", "pick", "comet", "tag", "smoke_only"}
 MTBIG_MODELS = {"hy18", "hy7bh", "milmmt", "vnxft", "vnxbase", "vnxlex"}
