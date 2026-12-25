@@ -228,8 +228,11 @@ class MainActivity : ComponentActivity() {
                             onOpenFile = { app.controller.stopListening(); fileUri = null; screen = Screen.FILE },
                             onOpenCaption = { app.controller.stopListening(); openCaption() },
                             onPairReady = { a, b ->
-                                // 自动下载不走移动数据（等连上 Wi‑Fi 再进对话页时下；拍照页里也能手动点下载）
-                                if (!com.offlinetranslator.app.model.DownloadErrors.isMetered(this@MainActivity)) com.offlinetranslator.app.model.ModelCatalog.photoPacksFor(listOf(a, b)).filterNot { app.models.isInstalled(it) }.forEach { app.downloads.start(it) }
+                                // 自动下载不走移动数据（等连上 Wi‑Fi 再进对话页时下；拍照页、旁听页里也能手动点下载）
+                                app.downloads.autoStart(
+                                    app.controller.defaultExtras() +
+                                        com.offlinetranslator.app.model.ModelCatalog.photoPacksFor(listOf(a, b)),
+                                )
                             },
                         )
                         Screen.MODELS -> Box(pageInsets) {
