@@ -88,7 +88,11 @@ class SpeechRecognizer(
      * 越南语 Zipformer 30M 编码器小，重扫仍是 2 线程最快（3/4 线程 58→75/83 ms），不变。
      */
     private fun threadsFor(kind: AsrKind?): Int {
-        val cap = threads().coerceAtLeast(1)
+        // 边说边出时草稿和切段另有一份 1 线程的识别器一直在跑，正式识别要给它留一个核（D-001D）：
+        // 4 核模拟器上正式 4 + 草稿 1 + 混元至少 2 个线程挤在 4 个核上，计算库的线程空转互等，草稿一次从 0.5 秒拖到 1 秒多，
+        // 中文原文 6.5～9 秒不动（合批三，普通速度的机器基本每次都超）。8 核手机上 8 → 7，几乎没影响。
+        val all = threads().coerceAtLeast(1)
+        val cap = if (separateDraft && all >= 3) all - 1 else all
         return when (kind) {
             AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.NEMO_TRANSDUCER, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR,
             AsrKind.COHERE_TRANSCRIBE, AsrKind.ZIPFORMER_CTC, AsrKind.TINY -> cap   // TinyASR：arm64 实测 1→4 线程韩语 0.069→0.030、老挝 0.068→0.029，结果逐位相同
