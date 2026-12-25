@@ -167,7 +167,8 @@ emb = model.get_input_embeddings().weight
 log("参数量", sum(p.numel() for p in model.parameters()), "词嵌入/解码器词嵌入/输出层共用：",
     emb.data_ptr() == model.model.decoder.embed_tokens.weight.data_ptr() == model.get_output_embeddings().weight.data_ptr(), "设备", dev)
 
-CODE = {"zh": "zho_Hans", "en": "eng_Latn", "th": "tha_Thai", "vi": "vie_Latn", "ja": "jpn_Jpan", "ko": "kor_Hang"}
+CODE = {"zh": "zho_Hans", "en": "eng_Latn", "th": "tha_Thai", "vi": "vie_Latn", "ja": "jpn_Jpan", "ko": "kor_Hang", "ar": "arb_Arab"}
+MARK = "\u25c6"   # ◆：App 带前文时的分隔（VnxContext，D-002N）
 
 
 def tag(role, lang):
@@ -176,8 +177,19 @@ def tag(role, lang):
     return i
 
 
-def enc_src(r):
-    return [2, tag("src", r["s"]), tag("tgt", r["t"]), *encode(r["src"])[:400], 1]
+def line(t):
+    return " ".join(t.split())
+
+
+def enc_src(r, ctx=None):
+    """ctx = [[本句语言的原文, 译文], …]：和 App 的 VnxContext 一样，用 ◆ 连在本句前面"""
+    pre = "".join(f"{line(a)} {MARK} " for a, _ in ctx or [])
+    return [2, tag("src", r["s"]), tag("tgt", r["t"]), *encode(pre + r["src"])[:400], 1]
+
+
+def enc_prefix(ctx):
+    """前文的译文，直接当译文开头喂给解码器（不算损失）"""
+    return encode(" ".join(f"{line(b)} {MARK}" for _, b in ctx)) if ctx else []
 
 
 def fetch(name):
@@ -255,13 +267,57 @@ def translate(rows, bs=32, beams=1):
     return out
 
 
-def chrf_report(name, grid, beams=1):
+@torch.no_grad()
+def translate_ctx(rows, ctxs):
+    """带前文翻：译文开头长短不一，一句一句来"""
+    model.eval()
+    out = []
+    for r, c in zip(rows, ctxs):
+        if not c:
+            out.append(translate([r])[0])
+            continue
+        x = torch.tensor([enc_src(r, c)], device=dev)
+        d = torch.tensor([[2] + enc_prefix(c)], device=dev)
+        g = model.generate(input_ids=x, attention_mask=torch.ones_like(x), decoder_input_ids=d, do_sample=False, max_new_tokens=160,
+                           bos_token_id=2, eos_token_id=1, pad_token_id=0, decoder_start_token_id=2, use_cache=True)
+        out.append(decode(g[0].tolist()[d.shape[1]:]).split(MARK)[0].strip())
+    return out
+
+
+def natural_ctx():
+    """盲评对话带前文再翻一遍：前文的译文用这个模型自己刚翻的，和 App 一样。返回 {题号: 译文}"""
+    dl = {}
+    for r in val:
+        if r.get("cat") == "natural":
+            dl.setdefault(r["dlg"], []).append(r)
+    done = {}
+    for rs in dl.values():
+        prev = []
+        for r in sorted(rs, key=lambda r: r["n"]):
+            c = [[a, b] if s == r["s"] else [b, a] for a, b, s in prev[-2:]]
+            h = translate_ctx([r], [c])[0]
+            done[r["id"]] = h
+            if h:
+                prev.append((r["src"], h, r["s"]))
+    return done
+
+
+def chrf_report(name, grid, beams=1, natural=False):
     import sacrebleu
     with OnGrid(grid):
-        hyp = translate(val, bs=32 // beams, beams=beams)
+        plain = [i for i, r in enumerate(val) if not r.get("ctx")]
+        withc = [i for i, r in enumerate(val) if r.get("ctx")]
+        hyp = [""] * len(val)
+        for i, h in zip(plain, translate([val[i] for i in plain], bs=32 // beams, beams=beams)):
+            hyp[i] = h
+        for i, h in zip(withc, translate_ctx([val[i] for i in withc], [val[i]["ctx"] for i in withc])):
+            hyp[i] = h
+        if natural:
+            NAT[name] = natural_ctx()
     rep = {}
     asr = lambda r: str(r.get("cat", "")).startswith("asr")   # D-011E：识别错的原文（tests/kaggle/vnx_asr）单列，三栏互不重叠
-    for key, sel in (("成人", lambda r: r.get("cat") == "intimate"), ("普通", lambda r: r.get("cat") != "intimate" and not asr(r)),
+    for key, sel in (("成人", lambda r: r.get("cat") == "intimate"), ("普通", lambda r: r.get("cat") != "intimate" and not asr(r) and not r.get("ctx")),
+                     ("带前文", lambda r: r.get("cat") == "ctx-val"), ("前文不相干", lambda r: r.get("cat") == "xctx-val"),
                      ("识别错", asr)):
         for d in sorted({(r["s"], r["t"]) for r in val}):
             pr = [(h, r["tgt"]) for h, r in zip(hyp, val) if r["tgt"] and sel(r) and (r["s"], r["t"]) == d]
@@ -276,15 +332,33 @@ def chrf_report(name, grid, beams=1):
 
 
 report = {"args": A}
+NAT = {}
 SELF = [r for r in train if r.get("cat") == "self"]   # 越→中、中→泰没有靠得住的地道译文：用起点模型自己的译文当标签，只保住原样
 if SELF:
     if A.get("smoke") or A.get("train_n"):
         SELF = SELF[:40]
     for r_, h_ in zip(SELF, translate(SELF)):
         r_["tgt"] = h_.strip()
-    train = [r for r in train if r["tgt"]]
+    # 反过来当“外语→中文”的料：外语是模型自己翻的，中文是人写的自然话；翻回中文和原句差太远的（多半翻错了）不要。
+    # 门槛抽 300 句看过：35 分只剩一字不差的直译、口语全被筛掉；低于 10 分的错译最多
+    import sacrebleu
+    bt = [dict(src=r["tgt"], tgt=r["src"], s=r["t"], t=r["s"], cat="bt") for r in SELF if r.get("bt") and r["tgt"]]
+    keep = [r for r, h in zip(bt, translate(bt)) if sacrebleu.sentence_chrf(h, [r["tgt"]], word_order=0).score >= 12] if bt else []
+    log("反向料", len(keep), "/", len(bt), "句，例：", [(r["s"], r["src"][:30], r["tgt"][:30]) for r in keep[:3]])
+    report["bt"] = [len(keep), len(bt)]
+    train = [r for r in train if r["tgt"]] + keep
     log("自己翻的标签", len(SELF), "句，例：", [(r["src"][:30], r["tgt"][:40]) for r in SELF[:3]])
-report["base"], HYP_BASE = chrf_report("原版（App 现用的 Q4_0）", False)
+# 配两句不相干的前文（同方向随机抽的别的句子），译文不变：学会前文没用时别被带偏
+_by = {}
+for r_ in train:
+    if len(r_["src"]) <= 60 and not r_.get("ctx") and not r_.get("xctx") and not str(r_.get("cat", "")).startswith("asr"):
+        _by.setdefault((r_["s"], r_["t"]), []).append(r_)
+_rx = random.Random(5)
+for r_ in train:
+    if r_.get("xctx") and len(_by.get((r_["s"], r_["t"]), [])) > 20:
+        r_["ctx"] = [[c["src"], c["tgt"]] for c in _rx.sample(_by[(r_["s"], r_["t"])], _rx.choice((1, 2, 2))) if c["src"] != r_["src"]]
+log("带前文的训练句", sum(r.get("cat") == "ctx" for r in train), "前文不相干的", sum(bool(r.get("ctx")) and r.get("cat") != "ctx" for r in train))
+report["base"], HYP_BASE = chrf_report("原版（App 现用的 Q4_0）", False, natural=True)
 if A.get("beam_probe"):   # D-011E：App 的 voxnexus-mt 只有贪心；先在这里量束宽 4 值不值得去 C++ 里实现
     report["base_beam4"], _ = chrf_report("原版 束宽 4", False, beams=4)
 
@@ -347,9 +421,10 @@ if dev == "cuda":
     model.config.use_cache = False
 data = []
 for r in train:
-    src = enc_src(r)
-    tgt = encode(r["tgt"])[:300] + [1]
-    data.append((src, tgt))
+    c = r.get("ctx")
+    pre = enc_prefix(c)
+    own = encode((" " if pre else "") + r["tgt"])[:300] + [1]
+    data.append((enc_src(r, c), pre + own, len(pre)))
 
 
 def batches(seed):
@@ -399,7 +474,7 @@ while step < total:
         if step >= total:
             break
         # 一步的样本按目标长度切成几小份分别反向（梯度累加）：词表 12.8 万，输出层的 logits 最占显存
-        ntok = sum(len(data[i][1]) for i in b)
+        ntok = sum(len(data[i][1]) - data[i][2] for i in b)   # 前文译文那截是给定的，不算
         parts, cur, mx = [], [], 0
         for i in sorted(b, key=lambda i: len(data[i][1])):
             L = max(len(data[i][0]), len(data[i][1]))
@@ -419,7 +494,7 @@ while step < total:
                 m = torch.tensor([[1] * len(s) + [0] * (ws - len(s)) for s in src], device=dev)
                 din = torch.tensor([[2] + t[:-1] + [0] * (wt - len(t)) for t in tgt], device=dev)
                 dm = torch.tensor([[1] * len(t) + [0] * (wt - len(t)) for t in tgt], device=dev)
-                lab = torch.tensor([t + [-100] * (wt - len(t)) for t in tgt], device=dev)
+                lab = torch.tensor([[-100] * data[i][2] + t[data[i][2]:] + [-100] * (wt - len(t)) for i, t in zip(pb, tgt)], device=dev)
                 logits = model(input_ids=x, attention_mask=m, decoder_input_ids=din, decoder_attention_mask=dm).logits
                 ls = torch.nn.functional.cross_entropy(logits.float().view(-1, logits.size(-1)), lab.view(-1), ignore_index=-100, reduction="sum")
                 (ls / ntok).backward()
@@ -454,9 +529,10 @@ if best[2] is not None and best[1] != ep:
                 p.copy_(best[2][n])
 report["best_epoch"] = best[1]
 
-report["ft_q4grid"], HYP_FT = chrf_report("微调后投 Q4_0 格点（≈手机）", True)
+report["ft_q4grid"], HYP_FT = chrf_report("微调后投 Q4_0 格点（≈手机）", True, natural=True)
 # 逐句留底，给“地道自然”盲评用（tests/natural/blind.py，带前文看，chrF 只当参考）
-(W / "val_hyp.json").write_text(json.dumps({"val": [dict(r, base=b, ft=f) for r, b, f in zip(val, HYP_BASE, HYP_FT)]}, ensure_ascii=False))
+nb, nf = NAT["原版（App 现用的 Q4_0）"], NAT["微调后投 Q4_0 格点（≈手机）"]
+(W / "val_hyp.json").write_text(json.dumps({"val": [dict(r, base=b, ft=f, **({"base_ctx": nb.get(r["id"], ""), "ft_ctx": nf.get(r["id"], "")} if r.get("cat") == "natural" else {})) for r, b, f in zip(val, HYP_BASE, HYP_FT)]}, ensure_ascii=False))
 
 
 export(W / "vnx-ft-q4_0.gguf", qat, Q4)

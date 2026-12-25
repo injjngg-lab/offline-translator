@@ -10,47 +10,87 @@
    "sub_types": 1106
   },
   "train": {
-   "rows": 9877,
-   "en-zh asr-syn-en": 543,
-   "en-zh 普通": 2423,
-   "vi-zh 普通": 2654,
-   "zh-en asr-syn-zh": 280,
-   "zh-en 普通": 2240,
-   "zh-th 普通": 1737
+   "rows": 12619,
+   "en-zh asr-syn-en": 525,
+   "en-zh ctx": 143,
+   "en-zh 普通": 2455,
+   "en-zh 普通 不相干前文": 469,
+   "ja-zh ctx": 145,
+   "ja-zh 普通": 37,
+   "ko-zh ctx": 145,
+   "ko-zh 普通": 37,
+   "vi-zh self": 1000,
+   "vi-zh self 不相干前文": 205,
+   "vi-zh 普通": 154,
+   "vi-zh 普通 不相干前文": 22,
+   "zh-ar self": 597,
+   "zh-ar self 不相干前文": 139,
+   "zh-en asr-syn-zh": 290,
+   "zh-en ctx": 143,
+   "zh-en 普通": 2275,
+   "zh-en 普通 不相干前文": 415,
+   "zh-ja ctx": 145,
+   "zh-ja self": 597,
+   "zh-ja self 不相干前文": 135,
+   "zh-ja 普通": 37,
+   "zh-ko ctx": 145,
+   "zh-ko self": 596,
+   "zh-ko self 不相干前文": 120,
+   "zh-ko 普通": 37,
+   "zh-th self": 595,
+   "zh-th self 不相干前文": 128,
+   "zh-th 普通": 126,
+   "zh-th 普通 不相干前文": 33,
+   "zh-vi self": 597,
+   "zh-vi self 不相干前文": 132
   },
   "val": {
-   "rows": 352,
-   "en-zh asr-syn-en": 34,
-   "en-zh 普通": 145,
+   "rows": 585,
+   "en-zh asr-syn-en": 39,
+   "en-zh ctx-val": 19,
+   "en-zh natural": 48,
+   "en-zh xctx-val": 55,
+   "en-zh 普通": 102,
+   "ja-zh ctx-val": 19,
+   "ja-zh 普通": 5,
+   "ko-zh ctx-val": 19,
+   "ko-zh 普通": 5,
    "vi-zh 普通": 21,
-   "zh-en asr-syn-zh": 15,
-   "zh-en 普通": 89,
+   "zh-en asr-syn-zh": 19,
+   "zh-en ctx-val": 19,
+   "zh-en natural": 48,
+   "zh-en xctx-val": 25,
+   "zh-en 普通": 46,
+   "zh-ja ctx-val": 19,
+   "zh-ja 普通": 5,
+   "zh-ko ctx-val": 19,
+   "zh-ko 普通": 5,
    "zh-th 普通": 48
   },
   "examples": [
    [
-    "Ha! Sounds like he's training you. Does he still lick everybody's face?",
-    "Ha! Sounds like he's training you. Does he still lick everybody's thanks?"
+    "A month? Nope. I'd lose it.",
+    "A? Nope. Lose it."
    ],
    [
-    "别说了别说了，明天开始，真的。",
-    "别说了别说了，明天开始，疹的。"
+    "二十三点五公斤，超了3公斤半，要补180块钱的超重费。",
+    "二十三点五公斤，抄了3斤半，要补180块钱的超重费。"
    ],
    [
-    "It's burning already. How long do I hold?",
-    "It's squirting already. How long do I hold?"
+    "You can take it off. The white shirt looks better against the backdrop anyway.",
+    "You can take it off. The white shirt look better against the backdrop anyway."
    ],
    [
-    "可以了，刚好20公斤。充电宝不能托运，您箱子里有没有？",
-    "可以了，刚好20公斤。充电宝不能托运，您香子里有没有？"
+    "Hi, Daddy! It's me. Did you get the birthday card I mailed you?",
+    "Hi, Daddy! Its me. Did get a birthday card I'll mailed you?"
    ],
    [
-    "Dude, you gotta get that looked at. Gimme twenty minutes, I'll swing by.",
-    "Dude. You gotta get i'm starting the look at. Gimme twenty minutes, I'll swing by."
+    "Yes. I'm terrified. How bad does it hurt?",
+    "Yes. I'm terrified. Job bad does it hurt?"
    ],
    [
-    "I'll believe it when I see it. Pass me the sports section?",
-    "I'll believe it when I see it. Pass me this sports section?"
+    "I'll take both. Oh, and where are the pregnancy tests?",
+    "I'll take both. Oh, in who are pregnancy test?"
    ]
   ]
  },
@@ -65,30 +105,34 @@
    "sub_types": 1106
   },
   "train": {
-   "rows": 13746,
+   "rows": 13740,
    "en-zh asr-real": 899,
    "en-zh asr-syn-en": 818,
    "en-zh 成人": 1168,
-   "en-zh 普通": 2423,
+   "en-zh 普通": 2419,
+   "vi-zh self": 2500,
    "vi-zh 成人": 264,
-   "vi-zh 普通": 2654,
+   "vi-zh 普通": 154,
    "zh-en asr-syn-zh": 411,
    "zh-en 成人": 851,
-   "zh-en 普通": 2240,
+   "zh-en 普通": 2239,
+   "zh-th self": 1610,
    "zh-th 成人": 281,
-   "zh-th 普通": 1737
+   "zh-th 普通": 126
   },
   "val": {
    "rows": 745,
    "en-zh asr-real": 101,
    "en-zh asr-syn-en": 96,
+   "en-zh natural": 48,
    "en-zh 成人": 112,
-   "en-zh 普通": 145,
+   "en-zh 普通": 97,
    "vi-zh 成人": 43,
    "vi-zh 普通": 21,
    "zh-en asr-syn-zh": 24,
+   "zh-en natural": 48,
    "zh-en 成人": 38,
-   "zh-en 普通": 89,
+   "zh-en 普通": 41,
    "zh-th 成人": 28,
    "zh-th 普通": 48
   },
