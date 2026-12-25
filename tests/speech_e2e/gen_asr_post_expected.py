@@ -63,7 +63,13 @@ def zh_rescue_cases():
     for i, amp in enumerate((0, 2, 100, 1600, 6500, 16000, 17000, 30000)):
         x = np.array([snr_sample(k, i, [amp]) for k in range(4000)], dtype=np.float32)
         gain.append({"n": 4000, "seed": i, "amp": amp, "out": round(float(ac.xm_gain(x)), 4)})
-    return {"gain": gain, "doubtful": [{"text": t, "out": ac.xm_doubtful(t)}
+    pieces = []
+    for i, n in enumerate((800, 19 * 16000, 19 * 16000 + 1, 25 * 16000, 60 * 16000 + 7)):
+        amps = [9000, 300 + 7 * i, 12000, 5000, 80 + i, 15000, 700]
+        x = np.array([snr_sample(k, i, amps, 3700) for k in range(n)], dtype=np.float32)
+        pieces.append({"n": n, "seed": i, "amps": amps, "frame": 3700, "out": [list(p) for p in ac.xm_pieces(x)]})
+    parts = (["你好", "世界"], ["OK", "GO ON"], ["我说OK", "好的"], ["", " 你 ", ""], ["买了3", "5个"])
+    return {"pieces": pieces, "join": [{"parts": p, "out": ac.xm_join(p)} for p in parts], "gain": gain, "doubtful": [{"text": t, "out": ac.xm_doubtful(t)}
                                        for t in ("", " ", "。", "好", "OK", "是的呀", "打快跑", "我不知道", "三点 ", "OK 的呀")]}
 
 

@@ -374,6 +374,40 @@ def xm_gain(x):
     return 1.0 if peak <= 1e-4 or peak >= XM_PEAK else min(XM_MAX, XM_PEAK / peak)
 
 
+XM_MAX_LEN, XM_MIN_CUT, XM_STEP, XM_MIN_LEN = 19 * 16000, 12 * 16000, 1600, 4800
+
+
+def xm_pieces(x):
+    """ZhRescue.pieces：小米一次最多听 20 秒（超了直接报错），长的在 12～19 秒之间最轻的 0.1 秒正中切开"""
+    import numpy as np
+    out, a = [], 0
+    while len(x) - a > XM_MAX_LEN:
+        w = np.asarray(x[a + XM_MIN_CUT:a + XM_MAX_LEN], dtype=np.float64).reshape(-1, XM_STEP)
+        cut = a + XM_MIN_CUT + int(np.argmin((w ** 2).sum(axis=1))) * XM_STEP + XM_STEP // 2
+        out.append((a, cut))
+        a = cut
+    return out + [(a, len(x))]
+
+
+def xm_join(parts):
+    """ZhRescue.join：两边都是英文、数字时隔一个空格"""
+    out = ""
+    for b in (p.strip() for p in parts):
+        if b:
+            out = f"{out} {b}" if out and ord(out[-1]) < 128 and ord(b[0]) < 128 else out + b
+    return out
+
+
+def xm_decode(rec, wav):
+    import numpy as np
+    x = np.asarray(wav, dtype=np.float32) * np.float32(xm_gain(wav))
+    rs = []
+    for a, b in xm_pieces(x):
+        p = x[a:b]
+        rs.append(_decode(rec, p if len(p) >= XM_MIN_LEN else np.pad(p, (0, XM_MIN_LEN - len(p)))))
+    return (rs[0] if len(rs) == 1 else (xm_join([r[0] for r in rs]), rs[0][1]))
+
+
 def xm_letters(text):
     return sum(c.isalnum() for c in text)
 
@@ -386,7 +420,7 @@ def xm_doubtful(text):
 def decode(rec, wav):
     xm = _xm_check.get(id(rec))
     if xm:
-        text, code = _decode(rec, wav * xm_gain(wav))
+        text, code = xm_decode(rec, wav)
         if xm[1] is not None and xm_doubtful(text):
             t, c = _decode(xm[1], wav)
             if is_no_speech(c) or xm_letters(cleanup(t, "zh")) == 0:

@@ -185,6 +185,14 @@ class OnDeviceTest {
                 val draft = rec.recognizeDraft(lang, readWav16k(wav))
                 log("草稿 $name [${rec.lastDraftModel}]: $draft")
                 assertEquals("普通话草稿该用 SenseVoice", ModelCatalog.ASR_SENSEVOICE.id, rec.lastDraftModel)
+                // 小米一次最多听 20 秒，超了原生库会让 App 退出：一口气 25 秒、零点零几秒都不许崩，25 秒那句每一遍都要在
+                val one = readWav16k(wav)
+                val n = 25 * 16000 / one.size + 1
+                val long = FloatArray(one.size * n) { one[it % one.size] }
+                val many = rec.recognize(lang, long)
+                log("ASR $name × $n（%.1f 秒）: $many".format(long.size / 16000.0))
+                assertTrue("长录音丢字：$many", many.count { it.isLetterOrDigit() } >= text.count { it.isLetterOrDigit() } * n * 0.85)
+                for (s in intArrayOf(1, 400, 800, 1600)) rec.recognize(lang, one.copyOf(s))
             }
             if (lang == Lang.EN) assertTrue("英语识别结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
         }

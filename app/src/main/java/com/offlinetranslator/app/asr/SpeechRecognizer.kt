@@ -175,6 +175,8 @@ class SpeechRecognizer(
                 return fixZh(cleanup(r.text, lang), lang, pack)
             }
         }
+        // 不用单独那份了就放掉，别两份一起占内存
+        if (!separateDraft) synchronized(draftLock) { draftPacks.toList().forEach { dropDraft(it) } }
         return recognizeDraftShared(lang, samples)
     }
 
@@ -400,8 +402,21 @@ class SpeechRecognizer(
         if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
             return CohereCap.decode(samples, { it.tokens.size }) { decodeOnce(rec, it) }
         }
-        // 小米普通话模型对音量敏感：偏小声的段先调足音量（ZhRescue）
-        return decodeOnce(rec, if (ModelCatalog.asrKind(pack) == AsrKind.ZIPFORMER_CTC) ZhRescue.boost(samples) else samples)
+        if (ModelCatalog.asrKind(pack) == AsrKind.ZIPFORMER_CTC) return decodeZhXm(rec, samples)
+        return decodeOnce(rec, samples)
+    }
+
+    /** 小米普通话模型（[ZhRescue]）：偏小声的段先调足音量；一次最多听 20 秒，更长的切开分别认再接起来 */
+    private fun decodeZhXm(rec: OfflineRecognizer, samples: FloatArray): OfflineRecognizerResult {
+        val x = ZhRescue.boost(samples)
+        val cuts = ZhRescue.pieces(x)
+        if (cuts.size == 1) return decodeOnce(rec, ZhRescue.padded(x))
+        val rs = cuts.map { (a, b) -> decodeOnce(rec, ZhRescue.padded(x.copyOfRange(a, b))) }
+        return rs[0].copy(
+            text = ZhRescue.join(rs.map { it.text }),
+            tokens = rs.flatMap { it.tokens.toList() }.toTypedArray(),
+            timestamps = rs.flatMapIndexed { i, r -> r.timestamps.map { it + cuts[i][0] / AudioCapture.SAMPLE_RATE.toFloat() } }.toFloatArray(),
+        )
     }
 
     /** 只在亲密模式开时才用的识别热词（目前只有越南语成人词，D-001O），按识别器存 */
