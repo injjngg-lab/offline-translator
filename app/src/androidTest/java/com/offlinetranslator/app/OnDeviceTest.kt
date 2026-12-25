@@ -171,7 +171,6 @@ class OnDeviceTest {
 
     @Test
     fun c_recognizeRealSpeech() {
-        // 标准档：中文/英语/日语都走 SenseVoice
         val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 4 }
         for ((name, lang) in listOf("en.wav" to Lang.EN, "zh.wav" to Lang.ZH, "ja.wav" to Lang.JA)) {
             val wav = File(src, name)
@@ -180,6 +179,13 @@ class OnDeviceTest {
             val text = rec.recognize(lang, readWav16k(wav))
             log("ASR $name [${ModelCatalog.asrPackFor(lang, QualityTier.STANDARD).id}] (${System.currentTimeMillis() - t} ms): $text")
             assertTrue("识别结果为空：$name", text.isNotBlank())
+            if (lang == Lang.ZH) {   // D-035L：小米模型要真的被用上，而且标点是另一个模型加的
+                assertEquals("普通话没用上小米模型", ModelCatalog.ASR_ZH_XM.id, rec.lastModel)
+                assertTrue("普通话识别结果没有标点：$text", text.last() in "。？")
+                val draft = rec.recognizeDraft(lang, readWav16k(wav))
+                log("草稿 $name [${rec.lastDraftModel}]: $draft")
+                assertEquals("普通话草稿该用 SenseVoice", ModelCatalog.ASR_SENSEVOICE.id, rec.lastDraftModel)
+            }
             if (lang == Lang.EN) assertTrue("英语识别结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
         }
         // 设置里的英语识别开关（D-010L）：一律快速模型 / 一律抗噪模型都要能用

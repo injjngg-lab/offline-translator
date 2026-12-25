@@ -2,7 +2,8 @@ package com.offlinetranslator.app.ocr
 
 /**
  * 拍照翻译（D-001P）跑 ONNX 文字检测/识别模型的 JNI 接口（app/src/main/cpp/ocr_jni.cpp）。
- * 用 sherpa-onnx 自带的 libonnxruntime.so，不另带一份。只支持单输入单输出的 float 模型（PP-OCR 检测/识别、老挝识别都是）。
+ * 用 sherpa-onnx 自带的 libonnxruntime.so，不另带一份。
+ * 单输入单输出的 float 模型（PP-OCR 检测/识别、老挝识别）用 [nativeRun]；中文标点模型（asr/ZhPunct）吃词元编号，用 [nativeRunTokens]。
  */
 object OrtBridge {
     val available: Boolean by lazy { runCatching { System.loadLibrary("ocr_jni") }.isSuccess }
@@ -12,6 +13,9 @@ object OrtBridge {
 
     /** 跑一次：输入数据 + 形状；输出形状写进 outShape（长度 4，不足补 0）；失败返回 null */
     external fun nativeRun(handle: Long, input: FloatArray, shape: LongArray, outShape: LongArray): FloatArray?
+
+    /** 词元类模型：输入 int32 的 [1, n] 词元编号和 [1] 长度，输出 float；其余同 [nativeRun] */
+    external fun nativeRunTokens(handle: Long, ids: IntArray, outShape: LongArray): FloatArray?
 
     external fun nativeRelease(handle: Long)
 }
@@ -28,6 +32,15 @@ class OrtModel(path: String, threads: Int) : AutoCloseable {
         if (h == 0L) return null
         val os = LongArray(4)
         val out = OrtBridge.nativeRun(h, input, shape, os) ?: return null
+        return out to os
+    }
+
+    /** 词元编号进、每个词元的分数出，返回 (数据, 形状) */
+    @Synchronized
+    fun runTokens(ids: IntArray): Pair<FloatArray, LongArray>? {
+        if (h == 0L || ids.isEmpty()) return null
+        val os = LongArray(4)
+        val out = OrtBridge.nativeRunTokens(h, ids, os) ?: return null
         return out to os
     }
 

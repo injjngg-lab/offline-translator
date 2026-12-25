@@ -31,7 +31,7 @@ M_PARAKEET_EN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
 M_HAAS_JA = "sherpa-onnx-nemo-haas-ja-v1.0-int8"
 M_MOONSHINE_KO = "sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27"
 M_XASR_ZH = "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"   # D-035L 候选：普通话快速档（X-ASR 中英离线版）
-M_XM_ZH = "xm-zip-xlarge-b1"   # D-035L 候选：小米 Zipformer 特大 CTC，按通道 int8 + “不出字”减 1（ctc_pack.py），标点另用 zh_punct.py
+M_XM_ZH = "xm-zip-xlarge-b1"   # 普通话标准档（D-035L，App: ModelCatalog.ASR_ZH_XM）：小米 Zipformer 特大 CTC，按通道 int8 + “不出字”减 1（ctc_pack.py），标点另用 zh_punct.py
 PUNCT_ZH = "sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8"
 K2_PUNCT = "https://github.com/k2-fsa/sherpa-onnx/releases/download/punctuation-models"
 M_ZIP_VI = "sherpa-onnx-zipformer-vi-30M-int8-2026-02-09"
@@ -72,7 +72,7 @@ M_COHERE2NANO_EN = "cohere2nano-en"   # D-004E：2B 加载崩过时的兜底（A
 # D-004E：App 识别库改配 onnxruntime 1.32 后 2B 在 arm64 不崩，两档英语抗噪 / 高质量档回到 2B（App: ModelCatalog.ASR_EN_COHERE，EN_USE_COHERE=true）
 M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
+    "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao"},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao"},
@@ -134,6 +134,8 @@ def finish_pack(name, d):
     raw = urllib.request.urlopen(f"{K2_PUNCT}/{PUNCT_ZH}.tar.bz2", timeout=600).read()
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:bz2") as t:
         (d / "punct.int8.onnx").write_bytes(t.extractfile(f"{PUNCT_ZH}/model.int8.onnx").read())
+    import zh_punct
+    zh_punct.write_vocab(d / "punct.int8.onnx", d / "punct-vocab.txt")
 
 
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）

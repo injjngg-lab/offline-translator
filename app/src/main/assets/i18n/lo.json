@@ -162,6 +162,8 @@
  "语音识别：日语（HAAS 日语 v1.5）": "ຮັບຮູ້ສຽງ: ພາສາຍີ່ປຸ່ນ (HAAS ພາສາຍີ່ປຸ່ນ v1.5)",
  "语音识别：韩语（Cohere Transcribe 2.0 Nano）": "ຮັບຮູ້ສຽງ: ພາສາເກົາຫຼີ (Cohere Transcribe 2.0 Nano)",
  "模型许可 Apache-2.0": "ໃບອະນຸຍາດໂມເດວ Apache-2.0",
+ "语音识别：普通话（小米 Zipformer）": "ຮັບຮູ້ສຽງ: ພາສາຈີນກາງ (Xiaomi Zipformer)",
+ "小米 Zipformer 普通话": "Xiaomi Zipformer ພາສາຈີນກາງ",
  "语音识别：普通话 · 高质量（Qwen3-ASR 0.6B）": "ຮັບຮູ້ສຽງ: ພາສາຈີນກາງ · ຄຸນນະພາບສູງ (Qwen3-ASR 0.6B)",
  "语音识别：韩语（Moonshine tiny 韩语）": "ຮັບຮູ້ສຽງ: ພາສາເກົາຫຼີ (Moonshine tiny ພາສາເກົາຫຼີ)",
  "模型许可 Moonshine Community License（非英语模型，商用需另行授权）": "ໃບອະນຸຍາດໂມເດວ Moonshine Community License (ໂມເດວທີ່ບໍ່ແມ່ນພາສາອັງກິດ ການໃຊ້ເພື່ອການຄ້າຕ້ອງຂໍອະນຸຍາດຕ່າງຫາກ)",

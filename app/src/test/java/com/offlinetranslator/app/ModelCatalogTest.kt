@@ -37,8 +37,9 @@ class ModelCatalogTest {
 
     @Test
     fun everyLanguageHasRecognizer() {
-        // 单参数版本 = 标准档：中文用 SenseVoice，英语用 VoxNexus 24M（D-010L 整链路更准更快），日语用 HAAS（日语专项实测最准）
-        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.ZH))
+        // 单参数版本 = 标准档：中文用小米 Zipformer（D-035L），英语用 VoxNexus 24M（D-010L 整链路更准更快），日语用 HAAS（日语专项实测最准）
+        assertEquals(ModelCatalog.ASR_ZH_XM, ModelCatalog.asrPackFor(Lang.ZH))
+        assertEquals(ModelCatalog.AsrKind.ZIPFORMER_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_ZH_XM))
         assertEquals(ModelCatalog.ASR_EN_VNX, ModelCatalog.asrPackFor(Lang.EN))
         assertEquals(ModelCatalog.ASR_JA_HAAS15, ModelCatalog.asrPackFor(Lang.JA))
         assertEquals(ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI))
@@ -460,7 +461,7 @@ class ModelCatalogTest {
             if (my != Lang.TH) assertTrue("$my 没有离线朗读模型", ModelCatalog.ttsPackFor(my) != null)
             assertFalse("声纹模型不能进必需清单（老用户会被带去模型页）", required.any { it.id == ModelCatalog.SPEAKER.id })
         }
-        assertTrue("关了区分说话人就不用下", ModelCatalog.defaultExtrasFor(diarize = false, listOf(Lang.ZH, Lang.EN), QualityTier.STANDARD).isEmpty())
+        assertFalse("关了区分说话人就不用下", ModelCatalog.SPEAKER in ModelCatalog.defaultExtrasFor(diarize = false, listOf(Lang.ZH, Lang.EN), QualityTier.STANDARD))
     }
 
     /** 高质量档英语边说边出的小模型（22 MB）也默认补下，但不进必需清单；模型页列得出来，“全部下载”才会带上它 */
@@ -493,7 +494,8 @@ class ModelCatalogTest {
     @Test fun laoDraftUsesLaoModel() {
         assertEquals(ModelCatalog.ASR_LO_FC, ModelCatalog.draftAsrPackFor(Lang.LO) { true })
         assertEquals(ModelCatalog.ASR_LO, ModelCatalog.draftAsrPackFor(Lang.LO) { it.id != ModelCatalog.ASR_LO_FC.id })
-        Lang.entries.filter { it != Lang.LO }.forEach { l ->
+        assertEquals("普通话草稿用 SenseVoice（D-035L）", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.draftAsrPackFor(Lang.ZH) { true })
+        Lang.entries.filter { it != Lang.LO && it != Lang.ZH }.forEach { l ->
             assertEquals(ModelCatalog.asrPackFor(l, QualityTier.STANDARD), ModelCatalog.draftAsrPackFor(l) { true })
         }
     }

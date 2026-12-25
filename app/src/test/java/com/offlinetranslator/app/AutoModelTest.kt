@@ -23,7 +23,7 @@ class AutoModelTest {
 
     /** 这一对这一档“该下的都下了”的手机 */
     private fun phone(other: Lang, tier: QualityTier): (ModelPack) -> Boolean {
-        val ids = (ModelCatalog.packsFor(listOf(Lang.ZH, other), "u", tier) + ModelCatalog.draftExtrasFor(listOf(Lang.ZH, other), tier)).map { it.id }.toSet()
+        val ids = (ModelCatalog.packsFor(listOf(Lang.ZH, other), "u", tier) + ModelCatalog.asrExtrasFor(listOf(Lang.ZH, other), tier)).map { it.id }.toSet()
         return { it.id in ids }
     }
 
@@ -34,7 +34,7 @@ class AutoModelTest {
         val vi = "asr-vi-30m"; val th = "asr-th-chaophraya"; val ja = "asr-ja-haas15"; val q = "asr-ko-qwen3"
         val loT = "asr-th"; val loQ = "asr-lo-omni300"; val loF = "asr-lo-fastconf"
         val table = mapOf(
-            (Lang.ZH to std) to listOf(sv, null, null, sv),
+            (Lang.ZH to std) to listOf("asr-zh-xiaomi", null, null, sv),
             (Lang.ZH to high) to listOf(q, null, null, sv),
             (Lang.EN to std) to listOf(vnx, null, null, vnx),   // 吵时换大号走 noisyEnPack，见 ModelCatalogTest
             (Lang.EN to high) to listOf(big, null, null, vnx),
@@ -74,11 +74,14 @@ class AutoModelTest {
     }
 
     @Test
-    fun draftExtraIsNotRequired() {
+    fun extrasAreNotRequired() {
         // 放进必需清单的话，高质量档老用户更新后一打开就被带去模型页
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", high).any { it.id == "asr-en-voxnexus" })
-        assertEquals(listOf("asr-en-voxnexus"), ModelCatalog.draftExtrasFor(listOf(Lang.ZH, Lang.EN), high).map { it.id })
-        assertTrue(ModelCatalog.draftExtrasFor(listOf(Lang.ZH, Lang.EN), std).isEmpty())
+        assertEquals(listOf("asr-en-voxnexus"), ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.EN), high).map { it.id })
+        // 普通话标准档的小米模型同理：没下完之前 SenseVoice 顶上，不挡对话
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", std).any { it.id == "asr-zh-xiaomi" })
+        assertTrue(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", std).any { it.id == "asr-sensevoice" })
+        assertEquals(listOf("asr-zh-xiaomi"), ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.EN), std).map { it.id })
     }
 
     @Test

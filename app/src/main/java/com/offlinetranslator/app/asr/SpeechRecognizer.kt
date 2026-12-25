@@ -16,6 +16,7 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizerResult
 import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
+import com.k2fsa.sherpa.onnx.OfflineZipformerCtcModelConfig
 import com.offlinetranslator.app.audio.AudioCapture
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.mt.AdultContext
@@ -83,7 +84,7 @@ class SpeechRecognizer(
         val cap = threads().coerceAtLeast(1)
         return when (kind) {
             AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.NEMO_TRANSDUCER, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR,
-            AsrKind.COHERE_TRANSCRIBE -> cap
+            AsrKind.COHERE_TRANSCRIBE, AsrKind.ZIPFORMER_CTC -> cap
             else -> minOf(2, cap)
         }
     }
@@ -407,13 +408,14 @@ class SpeechRecognizer(
     /** 只保留当前两种语言（当前档位）需要的模型，其余释放掉省内存 */
     @Synchronized
     fun retainOnly(langs: Collection<Lang>) {
-        val keep = (ModelCatalog.asrPacksFor(langs, tier()) + ModelCatalog.draftExtrasFor(langs, tier())).map { it.id }.toSet()
+        val keep = (ModelCatalog.asrPacksFor(langs, tier()) + ModelCatalog.asrExtrasFor(langs, tier())).map { it.id }.toSet()
         warmedAt.clear()
         cache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { cache.remove(it)?.release() }
         // R96：草稿那份和语种判断模型原来不管，换了语言还占着内存（Nano 约 500 MB、Whisper 约 200 MB）
         synchronized(draftLock) { draftPacks.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { dropDraft(it) } }
         enRoute.reset()   // 上一对语言时“吵不吵”的判断不带过来
         if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
+        if (cache.keys.none { it == ModelCatalog.ASR_ZH_XM.id }) { zhPunct?.close(); zhPunct = null }
     }
 
     /** Whisper base 判断这段话是什么语言，返回 Whisper 的语言代码（如 "hi"、"ms"、"id"、"th"） */
@@ -495,7 +497,7 @@ class SpeechRecognizer(
     }
 
     /**
-     * SenseVoice、Qwen3-ASR 的中文结果做同音纠错（刚交→肛交 等，见 ChineseHomophoneFixer）；纠错表未加载时原样返回。
+     * SenseVoice、Qwen3-ASR、小米 Zipformer 的中文结果做同音纠错（刚交→肛交 等，见 ChineseHomophoneFixer）；纠错表未加载时原样返回。
      * 普通对话里（不在成人语境）只在证据足够时才改成成人词。
      * 对话处在成人语境时再做一轮只在这种场合才成立的纠错（玩低了→玩滴蜡、那射→内射）。
      */
@@ -504,11 +506,16 @@ class SpeechRecognizer(
         // R87（用户 12-24）：中文里的数字最后统一显示成阿拉伯数字（三百块 → 300块），各模型、两档都做
         ZhNumbers.out(lang, com.offlinetranslator.app.mt.NewWords.fixAsrText(fixBase(text, lang, pack), lang))
 
-    private fun fixBase(text: String, lang: Lang, pack: ModelPack): String {
+    /** 小米普通话模型配的标点模型，和识别模型一起加载、一起放掉；打不开时只是没有标点 */
+    private var zhPunct: ZhPunct? = null
+
+    private fun fixBase(raw: String, lang: Lang, pack: ModelPack): String {
+        // D-035L：小米的结果不带标点、英文全大写
+        val text = if (pack.id == ModelCatalog.ASR_ZH_XM.id && raw.isNotEmpty()) ZhPunct.fixCase(raw).let { zhPunct?.punctuate(it) ?: it } else raw
         // 英语：口语钟点（640 → 6:40）、被拆开的常见专名（Chicago or Hare → Chicago O'Hare）
         if (lang == Lang.EN) return runCatching { EnglishAsrFixer.fix(text) }.getOrDefault(text)
         // D-015L：Qwen3-ASR 的中文结果也纠（同批 9297 句高质量档结果：改 58 句全部改对，真人普通录音 5100 句 0 改动）
-        if (lang != Lang.ZH || (pack.id != ModelCatalog.ASR_SENSEVOICE.id && pack.id != ModelCatalog.ASR_KO_QWEN3.id) || text.isEmpty()) return text
+        if (lang != Lang.ZH || pack.id !in HOMOPHONE_FIXED || text.isEmpty()) return text
         val fixer = ChineseHomophoneFixer.current ?: return text
         return runCatching {
             // 对话不在成人语境、这句自己也没有明确成人说法：按 cold 规则纠错，免得把普通话改成成人词（取票→去嫖）
@@ -596,6 +603,10 @@ class SpeechRecognizer(
                 omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = onnx("model")),
                 tokens = tokens, numThreads = nThreads,
             )
+            AsrKind.ZIPFORMER_CTC -> OfflineModelConfig(
+                zipformerCtc = OfflineZipformerCtcModelConfig(model = onnx("ctc")),
+                tokens = tokens, numThreads = nThreads,
+            )
             AsrKind.ZIPFORMER_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
                 tokens = tokens, numThreads = nThreads, modelType = "transducer",
@@ -640,12 +651,19 @@ class SpeechRecognizer(
         if (is2b) loading2b.delete()
         com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 $key", "ms" to (System.nanoTime() - t0) / 1_000_000))
         into[key] = rec
+        if (pack.id == ModelCatalog.ASR_ZH_XM.id && zhPunct == null) {
+            zhPunct = models.findFile(pack) { it.name == "punct-vocab.txt" }?.let { ZhPunct.load(File(onnx("punct")), it) }
+            if (zhPunct == null) Log.w("SpeechRecognizer", "中文标点模型打不开，普通话识别结果不带标点")
+        }
         recThreads[rec] = nThreads
         viHot?.let { intimateHotwords[rec] = it }
         return rec
     }
 
     companion object {
+        /** 中文结果要做同音纠错的识别模型 */
+        private val HOMOPHONE_FIXED = setOf(ModelCatalog.ASR_SENSEVOICE.id, ModelCatalog.ASR_KO_QWEN3.id, ModelCatalog.ASR_ZH_XM.id)
+
         /** SenseVoice 自己判断语种 */
         const val AUTO_LANG = "auto"
 
@@ -946,5 +964,7 @@ class SpeechRecognizer(
         synchronized(draftLock) { draftCache.values.forEach { it.release() }; draftCache.clear(); draftPacks.clear() }
         lid?.release()
         lid = null
+        zhPunct?.close()
+        zhPunct = null
     }
 }

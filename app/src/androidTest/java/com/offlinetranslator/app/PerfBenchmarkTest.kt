@@ -285,7 +285,7 @@ class PerfBenchmarkTest {
     // ---------- 测试 ----------
 
     /** 各模型加载时间：每次新建再释放，取中位数 */
-    /** 固定用标准档（CI 只有标准档模型）：中文/英语/日语都走 SenseVoice */
+    /** 固定用标准档（CI 只有标准档模型） */
     private fun newRecognizer() = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { asrThreads }
 
     @Test
@@ -298,8 +298,8 @@ class PerfBenchmarkTest {
         }
         record("load_vad_ms", "ms", vad, "Silero VAD 新建耗时")
 
-        // 识别：SenseVoice（标准档中文/英语/日语，以及自动模式的语种判断）
-        val sv = (1..REPEATS).map { i ->
+        // 识别：普通话标准档（正式识别的小米 Zipformer + 草稿用的 SenseVoice，按下说话前都要加载）
+        val zh = (1..REPEATS).map { i ->
             val rec = newRecognizer()
             val (_, ms) = timed { rec.preload(Lang.ZH) }
             pss?.sample()
@@ -307,7 +307,7 @@ class PerfBenchmarkTest {
             if (i == REPEATS) rec.recognize(Lang.ZH, FloatArray(16000))
             rec.release(); ms
         }
-        record("load_asr_sensevoice_ms", "ms", sv, "SenseVoice 识别模型加载耗时")
+        record("load_asr_zh_ms", "ms", zh, "普通话识别模型加载耗时（小米 Zipformer + 草稿用的 SenseVoice）")
 
         // 识别：越南语（CI 有就测）
         if (app.models.isInstalled(ModelCatalog.ASR_VI)) {

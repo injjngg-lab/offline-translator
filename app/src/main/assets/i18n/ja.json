@@ -162,6 +162,8 @@
  "语音识别：日语（HAAS 日语 v1.5）": "音声認識：日本語（HAAS 日本語 v1.5）",
  "语音识别：韩语（Cohere Transcribe 2.0 Nano）": "音声認識：韓国語（Cohere Transcribe 2.0 Nano）",
  "模型许可 Apache-2.0": "モデルライセンス Apache-2.0",
+ "语音识别：普通话（小米 Zipformer）": "音声認識：中国語（標準語）（Xiaomi Zipformer）",
+ "小米 Zipformer 普通话": "Xiaomi Zipformer 中国語（標準語）",
  "语音识别：普通话 · 高质量（Qwen3-ASR 0.6B）": "音声認識：中国語（標準語）・高品質（Qwen3-ASR 0.6B）",
  "语音识别：韩语（Moonshine tiny 韩语）": "音声認識：韓国語（Moonshine tiny 韓国語）",
  "模型许可 Moonshine Community License（非英语模型，商用需另行授权）": "モデルライセンス Moonshine Community License（英語以外のモデル、商用利用には別途許諾が必要）",

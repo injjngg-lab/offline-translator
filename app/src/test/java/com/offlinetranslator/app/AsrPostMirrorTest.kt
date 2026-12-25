@@ -4,6 +4,7 @@ import com.offlinetranslator.app.asr.AudioGate
 import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.EnglishAsrFixer
 import com.offlinetranslator.app.asr.SpeechRecognizer
+import com.offlinetranslator.app.asr.ZhPunct
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.SpeechHold
 import org.json.JSONObject
@@ -117,6 +118,16 @@ class AsrPostMirrorTest {
             }
         }
     }
+
+    /** 小米普通话模型的结果加标点（D-035L）：用存下来的模型概率核对切词和断句规则 */
+    @Test fun zhPunct() = check("zh_punct") { c ->
+        val p = c.getJSONArray("probs")
+        val probs = List(p.length()) { i -> p.getJSONArray(i).let { r -> FloatArray(r.length()) { r.getDouble(it).toFloat() } } }
+        val want = c.getJSONArray("tokens").let { t -> List(t.length()) { t.getString(it) } }
+        c.getString("out") to ZhPunct.segment(c.getString("text")) { got -> assertEquals(c.getString("text"), want, got); probs }
+    }
+
+    @Test fun zhCase() = check("zh_case") { it.getString("out") to ZhPunct.fixCase(it.getString("text")) }
 
     @Test fun quietEnough() {
         val arr = root.getJSONArray("quiet_enough")
