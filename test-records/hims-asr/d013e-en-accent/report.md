@@ -1,7 +1,7 @@
 # 英语识别按口音分栏（D-013E，12-25）
 
 EdAcc 测试集 350 句＋验证集 900 句（真人视频闲聊），Svarah 印度口音 200 句，尼日利亚口音 120 句；安静和嘈杂各一遍，切段按 App 的说话检测。
-voxnexus-en＝安静时用的小模型；cohere2nano-en-cap＝吵时“更快”选项。默认的大号 Cohere 2B 还没测。
+voxnexus-en＝安静时用的小模型；cohere2nano-en-cap＝吵时“更快”选项。默认的大号 Cohere 2B 见文末。
 
 ## 按口音大类（只算 EdAcc）
 ```
@@ -176,3 +176,95 @@ voxnexus-en noisy 4欧洲拉美 584 错55.0 漏38.6
 | en | voxnexus-en | Indonesian | 24 | 40.8 | 39.1 | 句数少 |
 | en | voxnexus-en | German | 37 | 35.9 | 42.1 | 句数少 |
 | en | voxnexus-en | Ghanain English | 18 | 32.6 | 43.3 | 句数少 |
+
+# 吵的时候：默认大号（cohere2-en-cap）对“更快”（cohere2nano-en-cap），云端运行 51690620133，同一批 1570 句嘈杂
+
+```
+cohere2-en-cap noisy   Chinese 64 错45.5 漏15.0
+cohere2-en-cap noisy   Indonesian 24 错35.5 漏10.0
+cohere2-en-cap noisy   Indonesian English 38 错67.2 漏22.6
+cohere2-en-cap noisy   Japanese 35 错46.8 漏18.9
+cohere2-en-cap noisy   Mainstream US English 59 错36.2 漏14.5
+cohere2-en-cap noisy   Vietnamese 58 错56.9 漏23.5
+cohere2-en-cap noisy 1母语 254 错38.1 漏13.8
+cohere2-en-cap noisy 2东亚东南亚 219 错50.8 漏18.5
+cohere2-en-cap noisy 3印非牙买加 193 错42.1 漏18.3
+cohere2-en-cap noisy 4欧洲拉美 584 错41.4 漏17.3
+cohere2nano-en-cap noisy   Chinese 64 错55.6 漏15.9
+cohere2nano-en-cap noisy   Indonesian 24 错38.1 漏10.0
+cohere2nano-en-cap noisy   Indonesian English 38 错74.0 漏18.2
+cohere2nano-en-cap noisy   Japanese 35 错57.0 漏15.2
+cohere2nano-en-cap noisy   Mainstream US English 59 错42.0 漏14.5
+cohere2nano-en-cap noisy   Vietnamese 58 错63.5 漏19.4
+cohere2nano-en-cap noisy 1母语 254 错44.8 漏11.6
+cohere2nano-en-cap noisy 2东亚东南亚 219 错58.3 漏16.3
+cohere2nano-en-cap noisy 3印非牙买加 193 错47.6 漏16.2
+cohere2nano-en-cap noisy 4欧洲拉美 584 错46.7 漏16.2
+```
+
+| 语言 | 模型 | 口音 | 句数 | 错误率 % | 中位 % | 备注 |
+|---|---|---|---|---|---|---|
+| en | cohere2-en-cap | Indonesian English | 38 | 67.8 | 63.6 | 句数少 |
+| en | cohere2-en-cap | Bulgarian | 33 | 61.4 | 88.9 | 句数少 |
+| en | cohere2-en-cap | Romanian | 24 | 59.7 | 47.4 | 句数少 |
+| en | cohere2-en-cap | Vietnamese | 58 | 57.2 | 46.1 | 句数少 |
+| en | cohere2-en-cap | Catalan | 36 | 55.7 | 78.9 | 句数少 |
+| en | cohere2-en-cap | Eastern European | 40 | 53.0 | 46.2 | 句数少 |
+| en | cohere2-en-cap | European | 38 | 49.4 | 43.3 | 句数少 |
+| en | cohere2-en-cap | Jamaican English | 63 | 49.1 | 57.1 | 句数少 |
+| en | cohere2-en-cap | Japanese | 35 | 47.1 | 48.1 | 句数少 |
+| en | cohere2-en-cap | Italian | 29 | 46.1 | 33.3 | 句数少 |
+| en | cohere2-en-cap | Chinese | 64 | 45.1 | 41.9 | 句数少 |
+| en | cohere2-en-cap | Southern British English | 59 | 43.8 | 36.6 | 句数少 |
+| en | cohere2-en-cap | Brazilian | 30 | 42.4 | 22.2 | 句数少 |
+| en | cohere2-en-cap | Don't know | 39 | 42.2 | 33.3 | 句数少 |
+| en | cohere2-en-cap | Spanish | 60 | 41.6 | 38.1 | 句数少 |
+| en | cohere2-en-cap | Nigerian English | 144 | 41.5 | 27.0 |  |
+| en | cohere2-en-cap | French | 50 | 41.3 | 30.7 | 句数少 |
+| en | cohere2-en-cap | Kenyan English | 24 | 40.7 | 46.2 | 句数少 |
+| en | cohere2-en-cap | Scottish English | 36 | 39.8 | 34.4 | 句数少 |
+| en | cohere2-en-cap | South African English | 38 | 37.0 | 38.6 | 句数少 |
+| en | cohere2-en-cap | Mainstream US English | 59 | 36.1 | 33.3 | 句数少 |
+| en | cohere2-en-cap | Indonesian | 24 | 35.6 | 26.2 | 句数少 |
+| en | cohere2-en-cap | Latin American | 61 | 35.3 | 30.0 | 句数少 |
+| en | cohere2-en-cap | Dutch | 38 | 34.0 | 30.5 | 句数少 |
+| en | cohere2-en-cap | Irish English | 62 | 34.0 | 38.8 | 句数少 |
+| en | cohere2-en-cap | Ghanain English | 18 | 32.9 | 38.1 | 句数少 |
+| en | cohere2-en-cap | Latin | 32 | 32.0 | 26.8 | 句数少 |
+| en | cohere2-en-cap | Indian English | 264 | 30.4 | 16.7 |  |
+| en | cohere2-en-cap | German | 37 | 30.2 | 33.3 | 句数少 |
+| en | cohere2-en-cap | Egyptian | 37 | 26.7 | 31.8 | 句数少 |
+
+| 语言 | 模型 | 口音 | 句数 | 错误率 % | 中位 % | 备注 |
+|---|---|---|---|---|---|---|
+| en | cohere2nano-en-cap | Indonesian English | 38 | 74.5 | 73.2 | 句数少 |
+| en | cohere2nano-en-cap | Romanian | 24 | 68.8 | 49.9 | 句数少 |
+| en | cohere2nano-en-cap | Vietnamese | 58 | 63.8 | 59.5 | 句数少 |
+| en | cohere2nano-en-cap | Bulgarian | 33 | 63.1 | 80.0 | 句数少 |
+| en | cohere2nano-en-cap | Catalan | 36 | 60.0 | 71.4 | 句数少 |
+| en | cohere2nano-en-cap | European | 38 | 58.9 | 50.0 | 句数少 |
+| en | cohere2nano-en-cap | Japanese | 35 | 57.1 | 50.0 | 句数少 |
+| en | cohere2nano-en-cap | Chinese | 64 | 55.2 | 56.2 | 句数少 |
+| en | cohere2nano-en-cap | Eastern European | 40 | 52.6 | 50.0 | 句数少 |
+| en | cohere2nano-en-cap | Southern British English | 59 | 52.3 | 50.0 | 句数少 |
+| en | cohere2nano-en-cap | Jamaican English | 63 | 50.9 | 56.2 | 句数少 |
+| en | cohere2nano-en-cap | Kenyan English | 24 | 50.4 | 53.1 | 句数少 |
+| en | cohere2nano-en-cap | Italian | 29 | 49.8 | 34.0 | 句数少 |
+| en | cohere2nano-en-cap | Brazilian | 30 | 49.4 | 28.5 | 句数少 |
+| en | cohere2nano-en-cap | French | 50 | 49.1 | 33.3 | 句数少 |
+| en | cohere2nano-en-cap | Scottish English | 36 | 49.0 | 46.2 | 句数少 |
+| en | cohere2nano-en-cap | Nigerian English | 144 | 47.9 | 36.9 |  |
+| en | cohere2nano-en-cap | Don't know | 39 | 47.8 | 41.7 | 句数少 |
+| en | cohere2nano-en-cap | Spanish | 60 | 46.5 | 52.0 | 句数少 |
+| en | cohere2nano-en-cap | Dutch | 38 | 42.8 | 38.6 | 句数少 |
+| en | cohere2nano-en-cap | South African English | 38 | 42.8 | 43.7 | 句数少 |
+| en | cohere2nano-en-cap | Mainstream US English | 59 | 41.8 | 42.9 | 句数少 |
+| en | cohere2nano-en-cap | Latin American | 61 | 41.3 | 37.5 | 句数少 |
+| en | cohere2nano-en-cap | Irish English | 62 | 39.2 | 34.3 | 句数少 |
+| en | cohere2nano-en-cap | Indonesian | 24 | 38.3 | 25.0 | 句数少 |
+| en | cohere2nano-en-cap | Latin | 32 | 35.8 | 28.4 | 句数少 |
+| en | cohere2nano-en-cap | Indian English | 264 | 35.7 | 25.0 |  |
+| en | cohere2nano-en-cap | Ghanain English | 18 | 33.2 | 38.1 | 句数少 |
+| en | cohere2nano-en-cap | Egyptian | 37 | 30.9 | 33.3 | 句数少 |
+| en | cohere2nano-en-cap | German | 37 | 30.9 | 34.3 | 句数少 |
+
