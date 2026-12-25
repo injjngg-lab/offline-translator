@@ -57,4 +57,14 @@ for f in onnxruntime_c_api.h onnxruntime_error_code.h onnxruntime_ep_c_api.h; do
   [ -f "$ORT_INC/$f" ] || curl -fsSL -o "$ORT_INC/$f" \
     "https://raw.githubusercontent.com/microsoft/onnxruntime/v${ORT_VER}/include/onnxruntime/core/session/$f"
 done
+# D-001Y 韩语、老挝语识别 TinyASR 的静态库（.github/workflows/mirror-tinyasr.yml 从固定提交编好）
+TINY_SHA="${TINY_SHA:-39021c5}"
+TINY_DIR=app/src/main/cpp/tinyasr
+if [ -n "$ABIS" ] && [ ! -f "$TINY_DIR/tinyasr.h" ]; then
+  tmp=$(mktemp -d)
+  curl -fSL -o "$tmp/t.tar.bz2" "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/tinyasr-${TINY_SHA}-android.tar.bz2"
+  tar xjf "$tmp/t.tar.bz2" -C "$tmp"
+  mkdir -p "$TINY_DIR" && cp -r "$tmp"/tinyasr-android/* "$TINY_DIR/"
+  rm -rf "$tmp"
+fi
 echo "依赖准备完成"

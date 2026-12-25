@@ -4,6 +4,7 @@ import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.model.ModelCatalog
+import com.offlinetranslator.app.model.ModelPack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -28,6 +29,8 @@ class ModelCatalogTest {
             .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id && it.id != ModelCatalog.ASR_AR_COHERE.id } +   // D-004E：英语/韩语抗噪 Cohere Nano 进 CI（模拟器测英语吵时第一句；盘已加到 16G）
             // 拍照翻译的文字识别包（D-001P）不在对话用的 allPacks 里，但也进 CI 清单；
             // 英语 Parakeet Unified（D-002E 换 Cohere 后只作没下载 Cohere 时的兜底，模拟器测速仍用它）也留在清单
+            // D-001Y：老挝语原来的三个模型现在只作 TinyASR 用不了时的兜底，也留在清单
+            listOf(ModelCatalog.ASR_LO, ModelCatalog.ASR_LO_QUIET, ModelCatalog.ASR_LO_FC) +
             listOf(ModelCatalog.OCR_DET, ModelCatalog.ASR_EN_UNIFIED) + ModelCatalog.OCR_REC_PACKS
         assertEquals(tested.keys, packs.map { it.id }.toSet())
         for (p in packs) {
@@ -156,12 +159,13 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lo-fastconf", "asr-lid-whisper-base").toSet(),
+        // D-001Y：韩语、老挝语用 TinyASR；老挝语原来的三个包（asr-th、asr-lo-omni300、asr-lo-fastconf）只作兜底，不再默认下载
+        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
         assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lo-fastconf", "asr-lid-whisper-base", "asr-ko-qwen3").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base", "asr-ko-qwen3").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {
@@ -358,22 +362,35 @@ class ModelCatalogTest {
 
     @Test
     fun koreanAsrAndTts() {
-        // 韩语标准档主模型 SenseVoice，吵时 Cohere Nano（D-014L）；Moonshine 包在清理名单里
+        // D-001Y：韩语两档主模型 TinyASR，标准档不再按噪声换，高质量档吵时仍换大号 Cohere
         val S = com.offlinetranslator.app.core.QualityTier.STANDARD
         val H = com.offlinetranslator.app.core.QualityTier.HIGH
-        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, S))
-        // D-016L（用户 12-23“吵的时候才用大号”）：高质量档平时 Nano，吵时大号 Cohere；大号加载崩过就不换
-        assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.KO, H))
-        assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
+        assertEquals(ModelCatalog.ASR_KO_TINY, ModelCatalog.asrPackFor(Lang.KO, S))
+        assertEquals(ModelCatalog.AsrKind.TINY, ModelCatalog.asrKind(ModelCatalog.ASR_KO_TINY))
+        assertNull(ModelCatalog.noisyAsrPackFor(Lang.KO, S, ModelCatalog.ASR_KO_TINY))
+        // D-016L（用户 12-23“吵的时候才用大号”）：高质量档吵时大号 Cohere；大号加载崩过就不换
+        assertEquals(ModelCatalog.ASR_KO_TINY, ModelCatalog.asrPackFor(Lang.KO, H))
+        assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_TINY))
         assertEquals("asr-ar-cohere2", ModelCatalog.ASR_KO_COHERE.id)
-        assertTrue(ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), H).containsAll(listOf(ModelCatalog.ASR_KO_COHERE, ModelCatalog.ASR_KO_COHERE_NANO)))
+        assertTrue(ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), H).containsAll(listOf(ModelCatalog.ASR_KO_COHERE, ModelCatalog.ASR_KO_TINY)))
         try {
             ModelCatalog.cohere2bBroken = true
-            assertNull(ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
+            assertNull(ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_TINY))
         } finally { ModelCatalog.cohere2bBroken = false }
+        // TinyASR 用不了时退回原来的：标准档 SenseVoice / Nano，高质量档 Nano / 大号
+        try {
+            ModelCatalog.tinyBroken = true
+            assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, S))
+            assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.KO, H))
+            assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
+            assertTrue(ModelCatalog.ASR_KO_COHERE_NANO in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), S))
+        } finally { ModelCatalog.tinyBroken = false }
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.beforeTiny(Lang.KO, S))
+        assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.beforeTiny(Lang.KO, H))
+        assertNull(ModelCatalog.beforeTiny(Lang.JA, S))
         assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.noisyAsrPackFor(Lang.KO, S, ModelCatalog.ASR_SENSEVOICE))
         assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_KO_COHERE_NANO))
-        assertTrue(ModelCatalog.ASR_KO_COHERE_NANO in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), S))
+        assertFalse("韩语不用再下 Nano（520 MB）", ModelCatalog.ASR_KO_COHERE_NANO in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), S))
         // 越南语：标准档不换；高质量档吵时大号 Cohere（D-016L），大号崩过就不换
         assertNull(ModelCatalog.noisyAsrPackFor(Lang.VI, S, ModelCatalog.ASR_VI))
         assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.noisyAsrPackFor(Lang.VI, H, ModelCatalog.ASR_VI))
@@ -394,10 +411,13 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_OMNI_300M, ModelCatalog.asrPackFor(Lang.MS, s))
         assertEquals(ModelCatalog.ASR_HI, ModelCatalog.asrPackFor(Lang.HI, h))
         assertEquals(ModelCatalog.ASR_OMNI_1B, ModelCatalog.asrPackFor(Lang.MS, h))
-        assertEquals(ModelCatalog.ASR_LO, ModelCatalog.asrPackFor(Lang.LO, s))
-        assertEquals(ModelCatalog.ASR_LO, ModelCatalog.asrPackFor(Lang.LO, h))
+        // D-001Y：老挝语两档、安静吵闹都用 TinyASR
+        listOf(s, h).forEach { t ->
+            assertEquals(ModelCatalog.ASR_LO_TINY, ModelCatalog.asrPackFor(Lang.LO, t))
+            assertNull(ModelCatalog.noisyAsrPackFor(Lang.LO, t, ModelCatalog.ASR_LO_TINY))
+        }
+        assertNull(ModelCatalog.quietAsrPackFor(Lang.LO))
         assertEquals(ModelCatalog.AsrKind.OMNILINGUAL_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_OMNI_300M))
-        assertEquals("老挝语用泰语 Zipformer（按翻译 COMET 实测最好）", ModelCatalog.ASR_TH_ZIP, ModelCatalog.asrPackFor(Lang.LO, s))
         assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.HI))
         assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.MS))
         assertEquals(ModelCatalog.TTS_LO_MMS, ModelCatalog.ttsPackFor(Lang.LO))
@@ -412,18 +432,39 @@ class ModelCatalogTest {
         assertFalse(ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", s).any { it.id == "asr-lid-whisper-base" })
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u", h).any { it.id == "asr-lid-whisper-base" })
         val zhLo = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.LO), "u", h).map { it.id }
-        assertTrue(zhLo.containsAll(listOf("asr-th", "asr-lo-omni300", "asr-lo-fastconf", "asr-lid-whisper-base", "tts-lo-mms")))
-        // D-007L：老挝语安静时用老挝文新模型（Omnilingual CTC 格式），其他语言没有“安静时用”的模型
-        assertEquals(ModelCatalog.ASR_LO_QUIET, ModelCatalog.quietAsrPackFor(Lang.LO))
+        assertTrue(zhLo.containsAll(listOf("asr-lo-tiny", "asr-lid-whisper-base", "tts-lo-mms")))
+        assertFalse("老挝语不用再下原来的三个识别模型", zhLo.any { it in listOf("asr-lo-omni300", "asr-lo-fastconf", ModelCatalog.ASR_TH_ZIP.id) })
+        // TinyASR 用不了时退回原来的三个（D-007L 安静时老挝文 Omni、D-016L 其余老挝 FastConformer、都没有时泰语 Zipformer）
+        try {
+            ModelCatalog.tinyBroken = true
+            listOf(s, h).forEach { t ->
+                assertEquals(ModelCatalog.ASR_LO, ModelCatalog.asrPackFor(Lang.LO, t))
+                assertEquals(ModelCatalog.ASR_LO_FC, ModelCatalog.noisyAsrPackFor(Lang.LO, t, ModelCatalog.ASR_LO))
+            }
+            assertEquals(ModelCatalog.ASR_LO_QUIET, ModelCatalog.quietAsrPackFor(Lang.LO))
+            val old = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.LO), "u", h).map { it.id }
+            assertTrue(old.containsAll(listOf(ModelCatalog.ASR_TH_ZIP.id, "asr-lo-omni300", "asr-lo-fastconf")))
+        } finally { ModelCatalog.tinyBroken = false }
+        // 更新 App 后 TinyASR 还没下载、或用不了：有老挝 FastConformer 就用它，不退到出泰文的泰语 Zipformer；安静时照样换
+        fun usable(vararg have: ModelPack) = ModelCatalog.usableAsrPackFor(Lang.LO, s) { p -> have.any { it.id == p.id } }
+        assertEquals(ModelCatalog.ASR_LO_TINY, usable(ModelCatalog.ASR_LO_TINY, ModelCatalog.ASR_LO_FC, ModelCatalog.ASR_LO))
+        assertEquals(ModelCatalog.ASR_LO_FC, usable(ModelCatalog.ASR_LO_FC, ModelCatalog.ASR_LO))
+        assertEquals(ModelCatalog.ASR_LO, usable(ModelCatalog.ASR_LO))
+        assertEquals("都没有时返回该下载的", ModelCatalog.ASR_LO_TINY, usable())
+        try {
+            ModelCatalog.tinyBroken = true
+            assertEquals(ModelCatalog.ASR_LO_FC, usable(ModelCatalog.ASR_LO_TINY, ModelCatalog.ASR_LO_FC, ModelCatalog.ASR_LO))
+        } finally { ModelCatalog.tinyBroken = false }
+        assertEquals(ModelCatalog.ASR_LO_QUIET, ModelCatalog.quietAsrPackFor(Lang.LO, ModelCatalog.ASR_LO_FC))
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.usableAsrPackFor(Lang.KO, s) { it.id == ModelCatalog.ASR_SENSEVOICE.id })
+        assertEquals(ModelCatalog.ASR_JA_HAAS15, ModelCatalog.usableAsrPackFor(Lang.JA, s) { false })
+        assertEquals(ModelCatalog.ASR_LO_QUIET, ModelCatalog.quietAsrPackFor(Lang.LO, ModelCatalog.ASR_LO))
         Lang.entries.filter { it != Lang.LO }.forEach { assertEquals(null, ModelCatalog.quietAsrPackFor(it)) }
         assertEquals(ModelCatalog.AsrKind.OMNILINGUAL_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_LO_QUIET))
-        // D-016L：老挝语不够安静的那一路用老挝 FastConformer（两档），门槛正无穷 = 没被“安静时用”的模型接走的都给它
-        listOf(s, h).forEach { t -> assertEquals(ModelCatalog.ASR_LO_FC, ModelCatalog.noisyAsrPackFor(Lang.LO, t, ModelCatalog.asrPackFor(Lang.LO, t))) }
         assertNull(ModelCatalog.noisyAsrPackFor(Lang.TH, s, ModelCatalog.asrPackFor(Lang.TH, s)))
         assertEquals(Double.POSITIVE_INFINITY, ModelCatalog.fastMinSnrDb(Lang.LO), 0.0)
         assertEquals(ModelCatalog.KO_FAST_MIN_SNR_DB, ModelCatalog.fastMinSnrDb(Lang.KO), 0.0)
         assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_LO_FC))
-        assertTrue(zhLo.contains("asr-lo-fastconf"))
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u", s).any { it.id == "asr-lo-fastconf" })
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", s).any { it.id == "asr-lo-omni300" })
         listOf(ModelCatalog.ASR_OMNI_300M, ModelCatalog.ASR_OMNI_1B, ModelCatalog.LID_WHISPER, ModelCatalog.ASR_TH, ModelCatalog.ASR_HI, ModelCatalog.ASR_LO_QUIET).forEach {
@@ -491,8 +532,10 @@ class ModelCatalogTest {
 
     /** R94 同类问题：说老挝语时草稿也要出老挝文，泰语模型只在老挝文模型没下载时顶上；其他语言草稿照旧用标准档模型 */
     @Test fun laoDraftUsesLaoModel() {
-        assertEquals(ModelCatalog.ASR_LO_FC, ModelCatalog.draftAsrPackFor(Lang.LO) { true })
-        assertEquals(ModelCatalog.ASR_LO, ModelCatalog.draftAsrPackFor(Lang.LO) { it.id != ModelCatalog.ASR_LO_FC.id })
+        assertEquals(ModelCatalog.ASR_LO_TINY, ModelCatalog.draftAsrPackFor(Lang.LO) { true })
+        val noTiny = { p: ModelPack -> p.id != ModelCatalog.ASR_LO_TINY.id }
+        assertEquals("TinyASR 没下载", ModelCatalog.ASR_LO_FC, ModelCatalog.draftAsrPackFor(Lang.LO, noTiny))
+        assertEquals(ModelCatalog.ASR_LO, ModelCatalog.draftAsrPackFor(Lang.LO) { noTiny(it) && it.id != ModelCatalog.ASR_LO_FC.id })
         Lang.entries.filter { it != Lang.LO }.forEach { l ->
             assertEquals(ModelCatalog.asrPackFor(l, QualityTier.STANDARD), ModelCatalog.draftAsrPackFor(l) { true })
         }

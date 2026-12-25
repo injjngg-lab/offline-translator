@@ -32,7 +32,7 @@ class AutoModelTest {
         // 语言 to（快速档, 高质量档），每档：主模型 / 安静换 / 吵时换 / 边说边出草稿
         val sv = "asr-sensevoice"; val vnx = "asr-en-voxnexus"; val nano = "asr-cohere2-nano"; val big = "asr-ar-cohere2"
         val vi = "asr-vi-30m"; val th = "asr-th-chaophraya"; val ja = "asr-ja-haas15"; val q = "asr-ko-qwen3"
-        val loT = "asr-th"; val loQ = "asr-lo-omni300"; val loF = "asr-lo-fastconf"
+        val koT = "asr-ko-tiny"; val loT = "asr-lo-tiny"
         val table = mapOf(
             (Lang.ZH to std) to listOf(sv, null, null, sv),
             (Lang.ZH to high) to listOf(q, null, null, sv),
@@ -42,13 +42,33 @@ class AutoModelTest {
             (Lang.VI to high) to listOf(vi, null, big, vi),
             (Lang.TH to std) to listOf(th, null, null, th),
             (Lang.TH to high) to listOf(th, null, null, th),
-            (Lang.LO to std) to listOf(loT, loQ, loF, loF),
-            (Lang.LO to high) to listOf(loT, loQ, loF, loF),
+            (Lang.LO to std) to listOf(loT, null, null, loT),   // D-001Y
+            (Lang.LO to high) to listOf(loT, null, null, loT),
             (Lang.JA to std) to listOf(ja, null, null, ja),
             (Lang.JA to high) to listOf(ja, null, null, ja),
-            (Lang.KO to std) to listOf(sv, null, nano, sv),
-            (Lang.KO to high) to listOf(nano, null, big, sv),
+            (Lang.KO to std) to listOf(koT, null, null, koT),   // D-001Y
+            (Lang.KO to high) to listOf(koT, null, big, koT),
         )
+        checkTable(table)
+    }
+
+    /** D-001Y：TinyASR 在这台手机上用不了时，韩语、老挝语回到换之前的整套选法 */
+    @Test
+    fun recognizerWhenTinyAsrIsBroken() {
+        val sv = "asr-sensevoice"; val nano = "asr-cohere2-nano"; val big = "asr-ar-cohere2"
+        val loT = "asr-th"; val loQ = "asr-lo-omni300"; val loF = "asr-lo-fastconf"
+        try {
+            ModelCatalog.tinyBroken = true
+            checkTable(mapOf(
+                (Lang.LO to std) to listOf(loT, loQ, loF, loF),
+                (Lang.LO to high) to listOf(loT, loQ, loF, loF),
+                (Lang.KO to std) to listOf(sv, null, nano, sv),
+                (Lang.KO to high) to listOf(nano, null, big, sv),
+            ))
+        } finally { ModelCatalog.tinyBroken = false }
+    }
+
+    private fun checkTable(table: Map<Pair<Lang, QualityTier>, List<String?>>) {
         for ((k, want) in table) {
             val (lang, tier) = k
             val has = phone(if (lang == Lang.ZH) Lang.EN else lang, tier)
@@ -115,6 +135,19 @@ class AutoModelTest {
         assertFalse(ModelCatalog.keepRecognizer("asr-sensevoice@ja", zhKo, pair))
         assertFalse(ModelCatalog.keepRecognizer("asr-en-voxnexus", zhKo, pair))
         assertFalse("老挝语翻译模型只有中↔老挝留", ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).any { it.id == "mt-lo" })
+    }
+
+    /** 更新后 TinyASR 还没下载的人：换语言时正在顶着用的旧模型不能放掉，也不留别的语言的 */
+    @Test
+    fun switchingPairKeepsTheOldModelsStillInUse() {
+        val old = setOf("asr-sensevoice", "asr-th", "asr-lo-omni300", "asr-lo-fastconf", "asr-cohere2-nano", "asr-ar-cohere2")
+        val keep = { l: Lang, t: QualityTier -> ModelCatalog.keepPacksFor(listOf(Lang.ZH, l), t) { it.id in old }.map { it.id } }
+        assertTrue(keep(Lang.LO, std).containsAll(listOf("asr-lo-fastconf", "asr-lo-omni300")))
+        assertTrue(keep(Lang.KO, std).containsAll(listOf("asr-sensevoice", "asr-cohere2-nano")))
+        assertTrue(keep(Lang.KO, high).containsAll(listOf("asr-cohere2-nano", "asr-ar-cohere2")))
+        assertFalse("asr-lo-fastconf" in keep(Lang.KO, std))
+        val all = ModelCatalog.keepPacksFor(listOf(Lang.ZH, Lang.LO), std) { true }.map { it.id }
+        assertFalse("TinyASR 装好了就不再占旧模型的内存", "asr-lo-fastconf" in all || "asr-th" in all)
     }
 
     @Test
