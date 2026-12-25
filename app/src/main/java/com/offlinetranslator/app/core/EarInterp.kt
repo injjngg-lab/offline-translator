@@ -146,13 +146,18 @@ class EarFollow(
             p.at = a
             p.paraSrc = proj(q.source)
             p.tr = tr.substring(0, reached)
-            if (reached >= tr.length && (it.final || i < parts.lastIndex)) {
-                // 这一小段念完：原文记到它的结尾
-                p.src = S.substring(0, maxOf(b, donePos))
-                continue
+            if (reached >= tr.length) {
+                if (it.final || i < parts.lastIndex) {
+                    // 这一小段念完：原文记到它的结尾
+                    p.src = S.substring(0, maxOf(b, donePos))
+                    continue
+                }
+                // 开着的消息里最后一段、译文停在句号上念完了：原文可能已经比译文多说了几个词（还没翻进来），
+                // 原文只记到它最后一个句末标点（原来记到原文结尾，译文换了说法时会把那几个词当成念过，漏掉；
+                // 只记到这段开头又会在准确版换说法时把整句再念一遍，模拟器念出字数到 150%）
+                p.src = S.substring(0, maxOf(a + saidUpTo(q.source), donePos).coerceAtMost(S.length))
+                return false
             }
-            // 开着的消息里最后一段、译文停在句号上念完了：原文可能已经比译文多说了几个词（还没翻进来），
-            // 原文进度只记到这段开头，下次按译文位置接着念（原来记到原文结尾，译文换了说法时会把那几个词当成念过，漏掉）
             // 没念完：原文进度不往回退（后面可能有草稿时已经念过的小段，别再念一遍）
             p.src = S.substring(0, maxOf(a, donePos))
             return false
@@ -183,6 +188,13 @@ class EarFollow(
         }
         if (n == 0) return 0
         return w.decide(parts.subList(i, parts.size).map { q -> q.source }, n, (now - since) / 1000.0, busy, fresh)
+    }
+
+    /** 译文念到句末时，原文 [src] 算念到哪（投影后的字数）：最后一个句末标点为止；后面没有字或没有句末标点就算全念了 */
+    private fun saidUpTo(src: String): Int {
+        val k = src.indexOfLast { c -> c in SENTENCE_ENDS }
+        if (k < 0) return proj(src).length
+        return proj(src.substring(0, k + 1)).length
     }
 
     private fun speak(id: Long, piece: String, out: MutableList<String>) {
@@ -296,6 +308,7 @@ class EarFollow(
         /** 没有句读时，攒到这么多字（词）也念 */
         const val LONG_UNITS = 16
         private const val SEP = "\u0000"
+        private val SENTENCE_ENDS = setOf('.', '?', '!', '。', '？', '！')
         val BREAKS = setOf('。', '！', '？', '；', '，', '、', '：', '…', '.', '!', '?', ';', ',', ':', '\n', '」', '”')
 
         /** [s] 里前 [skip] 个字母数字之后的原文；落在单词中间就从这个词开头算起，开头的标点空格去掉 */

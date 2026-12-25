@@ -300,7 +300,9 @@ class EarInterpTest {
         f.update(listOf(b))
         f.update(listOf(b.copy(final = true)))
         assertTrue(asked.none { it == "went home." })
-        assertTrue(f.spokenOf(1).contains("回家"))
+        // 只单独翻没念过的那截（从 “I” 起），念过的问候不再念一遍
+        assertEquals(listOf("I went home."), asked.distinct())
+        assertEquals("你好，很高兴见到你。我回家了。", f.spokenOf(1))
     }
 
     @Test
