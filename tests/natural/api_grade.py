@@ -27,7 +27,11 @@ NAME = {"base": "原版 单句", "ft": "微调 单句", "base_ctx": "原版 带�
 # 每百万词元美元，粗估用（偏高估）：入 / 出
 PRICE = {"claude-sonnet-5-6": (3.0, 15.0), "claude-opus-5-5": (15.0, 75.0), "claude-haiku-5-5": (1.0, 5.0)}
 
-RULES = (HERE / "README.md").read_text(encoding="utf-8").split("`context_cases.jsonl`")[0]
+RULES = """先看整句意思对不对、人看不看得懂，过了才比自然、通畅、地道。每个词都对、连起来意思不对，算翻错。
+3 分：整句意思对，像母语者当面会说的话。
+2 分：整句意思对、看得懂，但生硬、书面或别扭；细节有小偏差但听的人不会误解。
+1 分：逐词都有来历，连起来整句意思错或看不懂（直译造成的错）。
+0 分：其他翻错：漏要紧内容、编造、数字/否定/人称弄反、没翻。"""   # 同 tests/natural/README.md（PR 173）
 
 
 def ask(key, model, prompt):
