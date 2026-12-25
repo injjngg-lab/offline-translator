@@ -34,6 +34,9 @@ gcloud pubsub topics describe gh-budget >/dev/null 2>&1 || gcloud pubsub topics 
 KS=gh-killswitch@$P.iam.gserviceaccount.com
 gcloud iam service-accounts describe "$KS" >/dev/null 2>&1 || gcloud iam service-accounts create gh-killswitch --display-name="花费断路器"
 gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$KS" --role=roles/compute.instanceAdmin.v1 --condition=None >/dev/null
+# 写项目元数据还要求能“使用”项目默认计算服务账号，缺了会 403（12-25 查出）；只授这一个账号，不授整个项目
+gcloud iam service-accounts add-iam-policy-binding "$N-compute@developer.gserviceaccount.com" \
+  --member="serviceAccount:$KS" --role=roles/iam.serviceAccountUser >/dev/null
 # gen2 函数的构建用默认计算服务账号，新项目要给它构建权限
 gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$N-compute@developer.gserviceaccount.com" --role=roles/cloudbuild.builds.builder --condition=None >/dev/null || true
 D=$(dirname "$0")/killswitch
