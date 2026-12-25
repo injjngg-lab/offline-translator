@@ -31,8 +31,18 @@ class PauseScorer(private val rule: CutRule, private val trees: Trees?) {
         val f = floatArrayOf(
             p[2], p[1], p[0], p2[2], bit(tail == '.' || tail == '!'), bit(tail == '?'), bit(tail == ','), bit(w.lastOrNull() in FUNCTION_WORDS),
             w.size.toFloat(), since.toFloat(), min(gap, 3.0).toFloat(), min(speechEnd - openFrom, 20.0).toFloat(),
-        ) + prosody(sound())
+        ) + (heard.prosody ?: prosody(sound()))
         return trees?.probability(f) ?: (q(p))
+    }
+
+    /** 费时的先在识别线程算好（云端 4 秒录音的音调要 0.14 秒，手机更久），收音线程打分时不用再等 */
+    fun prepare(heard: Heard, sound: () -> FloatArray) {
+        if (heard.text.isBlank()) return
+        val w = rule.units(heard.text)
+        rule.model.probs(w, emptyList())
+        if (rule.lang == "zh") return
+        rule.model.probs(w.dropLast(1), emptyList())
+        if (trees != null) heard.prosody = prosody(sound())
     }
 
     private fun q(p: FloatArray) = p[2] + 0.5 * p[1]

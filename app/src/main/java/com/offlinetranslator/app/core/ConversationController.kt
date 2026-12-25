@@ -2528,7 +2528,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     turn.admit(samples, ov, cut = openEnded(seg, from, heard), next = heard, gapMs = seg.smart?.let { it.startMs - turn.endMs } ?: 0L)
                         .also { seg.smart?.let { p -> turn.endMs = p.endMs } }
                 }
-                keepChunks = if (committedNow) merged.committed + merged.openChunks else merged.committed
+                keepChunks = if (committedNow) merged.committed + DraftRules.dropCarried(merged.openChunks, turn.carryOut) else merged.committed
             } else {
                 turn = TurnWindow(from, to, ends = if (seg.smart != null) joiner(from) else null)
                 seg.smart?.let { p -> turn.endMs = p.endMs }

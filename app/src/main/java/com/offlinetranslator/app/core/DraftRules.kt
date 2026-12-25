@@ -57,6 +57,26 @@ object DraftRules {
         return out
     }
 
+    /**
+     * 上一段最后的半句留给这一段接着翻时（[TurnWindow.carryOut]），它原来的译文不用再念：整句翻好会连它一起念，不去掉就念两遍。
+     * [chunks] = 上一段压着没念的分句；半句和前一句凑在同一个分句里时只去掉后半截。对不上（译文后来换过）就原样。
+     */
+    fun dropCarried(chunks: List<String>, carryOut: String): List<String> {
+        val half = EarFollow.proj(carryOut)
+        val all = chunks.joinToString("") { EarFollow.proj(it) }
+        if (half.isEmpty() || !all.endsWith(half)) return chunks
+        var keep = all.length - half.length
+        val out = ArrayList<String>()
+        for (c in chunks) {
+            val n = EarFollow.proj(c).length
+            if (keep <= 0) break
+            if (n <= keep) { out += c; keep -= n; continue }
+            c.trimEnd().removeSuffix(EarFollow.rawFrom(c, keep)).trim().takeIf { s -> s.any { it.isLetterOrDigit() } }?.let { out += it }
+            break
+        }
+        return out
+    }
+
     /** 两次识别差这么几个字母（汉字：一个字）不算多出来 */
     private const val SAID_SLACK = 3
     private const val SAID_SLACK_HAN = 1

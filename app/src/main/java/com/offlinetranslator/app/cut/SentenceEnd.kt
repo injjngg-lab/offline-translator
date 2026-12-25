@@ -16,8 +16,22 @@ class SentenceEnd private constructor(
     private val wih: FloatArray, private val whh: FloatArray, private val bih: FloatArray, private val bhh: FloatArray,
     private val w0: FloatArray, private val b0: FloatArray, private val w1: FloatArray, private val b1: FloatArray,
 ) {
-    /** [句中, 逗号处, 句末]，三个加起来是 1 */
+    /** 算过的先留着：每半秒看一次的草稿，前面的词和上一次大多一样；识别线程先算好（[SmartCut.prepare]），收音线程直接拿 */
+    private val seen = object : LinkedHashMap<List<String?>, FloatArray>(256, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<List<String?>, FloatArray>) = size > KEEP
+    }
+
+    /** [句中, 逗号处, 句末]，三个加起来是 1。返回的数组别改 */
     fun probs(before: List<String>, after: List<String>): FloatArray {
+        val key = ArrayList<String?>(left + right + 1)
+        key.addAll(before.takeLast(left))
+        key.add(null)
+        key.addAll(after.take(right))
+        synchronized(seen) { seen[key] }?.let { return it }
+        return compute(before, after).also { synchronized(seen) { seen[key] = it } }
+    }
+
+    private fun compute(before: List<String>, after: List<String>): FloatArray {
         val h = FloatArray(hidden)
         val x = FloatArray(dim)
         val g = FloatArray(hidden * 3)
@@ -74,6 +88,8 @@ class SentenceEnd private constructor(
     }
 
     companion object {
+        private const val KEEP = 512
+
         /** 文件：词数、左、右、向量维、隐藏维、中间层（各 4 字节整数），词表（UTF-8，换行分隔，前面带字节数），词向量（每行一个比例 + 8 位整数），其余权重 32 位浮点 */
         fun read(bytes: ByteArray): SentenceEnd {
             val d = DataInputStream(ByteArrayInputStream(bytes))

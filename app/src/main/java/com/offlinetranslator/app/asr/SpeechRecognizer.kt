@@ -166,7 +166,7 @@ class SpeechRecognizer(
             // 英语放大超过 4 倍或正式识别正走抗噪模型时，草稿改用 Cohere Nano（2 线程；云端 4 秒录音 0.4 秒、8 秒 0.9 秒，2B 太慢不用）
             noisyEnDraftPack(lang, samples)?.let { nano ->
                 lastDraftModel = nano.id
-                val r = synchronized(draftLock) { decodeOnce(draftRecognizer(nano, lang, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
+                val r = synchronized(noisyDraftLock) { decodeOnce(recognizerFor(nano, lang, noisyDraftCache, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
                 return cleanup(r.text, lang)
             }
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
@@ -220,7 +220,9 @@ class SpeechRecognizer(
             if (lang != Lang.EN || lead == 0 || prev.isBlank()) return recognize(lang, core)
             val r = decode(pack, before.copyOfRange(before.size - lead, before.size) + core, lang)
             AsrStatus.set(lang.label, pack.title, null)
-            return SeamMerge.trimHead(prev, fixZh(cleanup(r.text, lang), lang, pack), lead.toFloat() / AudioCapture.SAMPLE_RATE).first
+            val (text, how) = SeamMerge.trimHead(prev, fixZh(cleanup(r.text, lang), lang, pack), lead.toFloat() / AudioCapture.SAMPLE_RATE)
+            // 对不上：不知道多带的 2 秒里是哪几个词，留着会重复一截，只听这一段再认一次（真机切口约五分之一对不上）
+            return if (how == "plain") recognize(lang, core) else text
         }
         val r = decode(pack, before + core + after, lang)
         AsrStatus.set(lang.label, pack.title, null)
@@ -241,6 +243,9 @@ class SpeechRecognizer(
 
     private val draftLock = Any()
     private val NOISY_DRAFT_THREADS = 2
+    /** 吵的时候出草稿的 Nano 单独一把锁：它一次 0.4～0.9 秒、半秒一拍，和切段共用一把锁时切段的识别排不上，只能拖到 16 秒硬切（D-001D） */
+    private val noisyDraftLock = Any()
+    private val noisyDraftCache = HashMap<String, OfflineRecognizer>()
     private val draftCache = HashMap<String, OfflineRecognizer>()
     private val draftPacks = ArrayList<String>()
 
@@ -262,12 +267,12 @@ class SpeechRecognizer(
         return if (noisy) nano else null
     }
 
-    private fun draftRecognizer(pack: ModelPack, lang: Lang, threads: Int = 1): OfflineRecognizer {
+    private fun draftRecognizer(pack: ModelPack, lang: Lang): OfflineRecognizer {
         // 按识别器算（不是按模型包）：SenseVoice 固定中文、固定韩语是两份（R94）
         val key = recognizerKey(pack, lang)
         if (!draftPacks.remove(key)) while (draftPacks.size >= 2) dropDraft(draftPacks.first())
         draftPacks.add(key)   // 最近用的放最后
-        return recognizerFor(pack, lang, draftCache, threads)
+        return recognizerFor(pack, lang, draftCache, 1)
     }
 
     /** 放掉草稿用的一份识别器。调用方拿着 draftLock */
@@ -468,6 +473,7 @@ class SpeechRecognizer(
         cache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { cache.remove(it)?.release() }
         // R96：草稿那份和语种判断模型原来不管，换了语言还占着内存（Nano 约 500 MB、Whisper 约 200 MB）
         synchronized(draftLock) { draftPacks.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { dropDraft(it) } }
+        synchronized(noisyDraftLock) { noisyDraftCache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { noisyDraftCache.remove(it)?.release() } }
         enRoute.reset()   // 上一对语言时“吵不吵”的判断不带过来
         if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
     }
@@ -1003,6 +1009,7 @@ class SpeechRecognizer(
         cache.values.forEach { it.release() }
         cache.clear()
         synchronized(draftLock) { draftCache.values.forEach { it.release() }; draftCache.clear(); draftPacks.clear() }
+        synchronized(noisyDraftLock) { noisyDraftCache.values.forEach { it.release() }; noisyDraftCache.clear() }
         lid?.release()
         lid = null
     }

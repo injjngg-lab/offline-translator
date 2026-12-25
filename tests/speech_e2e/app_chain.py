@@ -808,7 +808,10 @@ def decode_piece(rec, pack, lang, p, prev=""):
         if lang != "en" or not lead or not prev.strip():
             return decode(rec, loudness_gate([core])[0] if GATE_ON else core)[0]
         import seam_merge
-        return seam_merge.trim_head(prev, decode(rec, np.concatenate([before[-lead:], core]))[0].strip(), lead / SR)[0]
+        text, how = seam_merge.trim_head(prev, decode(rec, np.concatenate([before[-lead:], core]))[0].strip(), lead / SR)[:2]
+        if how == "plain":   # 对不上：只听这一段再认一次，免得重复一截
+            return decode(rec, loudness_gate([core])[0] if GATE_ON else core)[0]
+        return text
     text, tokens, times, tag = _words(rec, full)
     if "nospeech" in tag:
         return ""

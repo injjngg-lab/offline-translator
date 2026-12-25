@@ -9,6 +9,9 @@ data class HeardWord(val text: String, val start: Double, val last: Double)
 
 /** 对一截录音的一次识别。[lastSound] = 最后一个有声音的词元（不算标点）的开始时刻，没有就是 null */
 class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?) {
+    /** 停顿前的音调走势（[PauseScorer.prepare] 先算好的）；没算就是 null */
+    @Volatile var prosody: FloatArray? = null
+
     companion object {
         /**
          * 只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字。[byChar] = 中文按字；
@@ -98,7 +101,9 @@ class SmartCut(
     enum class Kind { PAUSE, DRAFT, LONG, CHECK }
 
     /** 一次识别请求。[epoch] 对不上（这段已经切掉了）的结果不用 */
-    class Ask internal constructor(val kind: Kind, val from: Double, val to: Double, internal val epoch: Int, internal val at: Double = 0.0)
+    class Ask internal constructor(val kind: Kind, val from: Double, val to: Double, internal val epoch: Int, internal val at: Double = 0.0,
+        /** 停顿打分时：话停在哪一秒 */
+        val end: Double = to)
 
     /** 打分还没回来、人又接着说了的那次停顿：停在 [end]，停了 [gap] 秒，[began] 又开口，那时这段说了 [said] 秒 */
     private class Missed(val end: Double, val gap: Double, val began: Double, val said: Double)
@@ -175,7 +180,7 @@ class SmartCut(
                 if (speech < MIN_SPEECH) wait = WAIT_MID
                 else {
                     pauseEpoch = ++pauseCount
-                    ask(Ask(Kind.PAUSE, max(openFrom, now - SCORE_SPAN), now, epoch, pauseEpoch.toDouble()))
+                    ask(Ask(Kind.PAUSE, max(openFrom, now - SCORE_SPAN), now, epoch, pauseEpoch.toDouble(), speechEnd))
                 }
             }
             if (cutAtPause()) return
@@ -305,6 +310,19 @@ class SmartCut(
         said = ""
     }
 
+    /** 识别线程认完就调：把 [spots] 要用的句末概率先算好存着，[reply] 在收音线程里就很快（云端一次 0.07～0.16 秒，手机更久） */
+    fun prepare(a: Ask, heard: Heard) {
+        if (a.kind != Kind.DRAFT && a.kind != Kind.LONG) return
+        val units = heard.words.map { rule.units(it.text) }
+        for (k in 1 until heard.words.size - (if (a.kind == Kind.LONG) 1 else rule.wordsAfter)) if (inReach(heard.words[k + 1].start, a.from, a.to)) ends(units, k)
+    }
+
+    private fun inReach(next: Double, from: Double, to: Double) = next - from >= rule.minSeconds && to - next >= 0.4
+
+    private fun ends(units: List<List<String>>, k: Int): FloatArray =
+        rule.model.probs(units.subList(max(0, k - rule.leftWords), k + 1).flatten(),
+            units.subList(k + 1, min(units.size, k + 2 + rule.rightWords)).flatten().take(rule.rightWords))
+
     /** 草稿里可以下刀的词间位置。[any] = 说得太久了，必须切：不设门槛 */
     private fun spots(words: List<HeardWord>, heardTo: Double, any: Boolean): List<Spot> {
         val after = if (any) 1 else rule.wordsAfter
@@ -314,10 +332,8 @@ class SmartCut(
         val out = ArrayList<Spot>()
         for (k in 1 until words.size - after) {
             val next = words[k + 1].start
-            if (next - openFrom < rule.minSeconds || heardTo - next < 0.4) continue
-            val l = units.subList(max(0, k - rule.leftWords), k + 1).flatten()
-            val r = units.subList(k + 1, min(words.size, k + 2 + rule.rightWords)).flatten().take(rule.rightWords)
-            val q = rule.model.probs(l, r)
+            if (!inReach(next, openFrom, heardTo)) continue
+            val q = ends(units, k)
             var s = q[2] + rule.comma * q[1] + (if (words[k].text.last() in ".?!。？！") 0.1 else 0.0)
             if (s < need) continue
             val at = if (rule.lag == 0.0) min(max(next - 0.1, words[k].last + 0.12), next - 0.02)
