@@ -1,4 +1,3 @@
-run=51725383477
-budget=16
-reuse=A=msgbatch_01DyAWbc2w5Jh377DkomUtLP
-# 全量第 3 次：估价按判官 A 实测校准
+blame=51739427325
+budget=4
+# 词条归因：全量评审判出带偏整句的 502 条，再逐条问是不是词条本身的错

@@ -10,6 +10,7 @@
   judge.py run   <items.jsonl> <out目录> [--budget 美元] [--limit 句数]
                                                      两判官 + 裁定（批量接口，半价），写 verdicts.jsonl、report.json、ledger.json
   judge.py report <out目录>                          只重算汇总
+  judge.py blame <out目录> [--budget 美元]            对“带偏整句”的词条再问一次：是词条本身的错（删）、只是这句用法不对（加条件）、还是模型自己译乱（留）
 
 密钥只从环境变量 ANTHROPIC_API_KEY 读；每次提交前先估花费，超过 --budget 不提交；实际花费按返回的用量记账。
 """
@@ -247,5 +248,78 @@ def report(argv):
     print("句子", dict(tot), "词条", len(per), "带偏整句的", len(drop))
 
 
+BLAME_SYS = (
+    "You audit entries of a translation lexicon used by a phone translator (an entry forces source form -> target term). "
+    "Reviewers found sentences where using the entry made the whole-sentence meaning wrong, and sometimes sentences where it helped. "
+    "Decide whether the entry itself is at fault. 'delete': the entry is wrong or misleading in ordinary use (wrong sense, wrong rendering, "
+    "a common word mistaken for a name/brand/place, an untranslated word left for the reader, a form that is usually part of other words). "
+    "'context': the entry is right for its intended sense but fires on other senses or inside longer words; it needs a boundary or context rule. "
+    "'keep': the errors come from the translation model itself (word order, pronouns, tense, misspelling), not from the entry. "
+    "Everyday conversation matters most. Return JSON only; reason in one Chinese sentence."
+)
+BLAME_SCHEMA = {
+    "type": "object",
+    "properties": {"action": {"type": "string", "enum": ["delete", "context", "keep"]}, "reason": {"type": "string"}},
+    "required": ["action", "reason"], "additionalProperties": False,
+}
+
+
+def blame(argv):
+    import anthropic
+    from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+    from anthropic.types.messages.batch_create_params import Request
+    outd = Path(argv[0])
+    budget = float(argv[argv.index("--budget") + 1]) if "--budget" in argv else 6.0
+    rep = json.loads((outd / "report.json").read_text())
+    harm = rep["harmful_entries"]
+    ex = collections.defaultdict(lambda: {"worse": [], "better": []})
+    for line in open(outd / "verdicts.jsonl", encoding="utf-8"):
+        x = json.loads(line)
+        o = final(x)
+        if o not in ("worse", "better"):
+            continue
+        for form, to in {tuple(h) for h in x["hits"]}:
+            k = f"{x['d']}\t{form}\t{to}"
+            if k in harm and len(ex[k][o]) < (4 if o == "worse" else 2):
+                j = x["C"] if x.get("C") else x["A"]
+                ex[k][o].append(f"source: {x['src']}\nwithout entry: {x['raw']}\nwith entry: {x['list']}\nreviewer: {j['reason']}")
+    keys = sorted(harm)
+    msgs = {}
+    for i, k in enumerate(keys):
+        d, form, to = k.split("\t")
+        s, t = d.split("-")
+        v = harm[k]
+        txt = (f"Entry ({LANG[s]} -> {LANG[t]}): {form} -> {to}\nSentences judged worse with the entry: {v['worse']}, better: {v['better']}, no change in meaning: {v['same']}\n\n"
+               "Worse examples:\n" + "\n\n".join(ex[k]["worse"]) + ("\n\nBetter examples:\n" + "\n\n".join(ex[k]["better"]) if ex[k]["better"] else ""))
+        msgs[f"e{i}"] = txt
+    est = (sum(len((BLAME_SYS + m).encode()) // 3 for m in msgs.values()) * PRICE[ARBITER][0] + len(msgs) * 300 * PRICE[ARBITER][1]) / 1e6
+    print(f"[blame] {len(msgs)} 条，估计 ${est:.2f}，上限 ${budget:.2f}", flush=True)
+    if est > budget:
+        sys.exit("估计会超过上限，不提交")
+    client = anthropic.Anthropic(api_key=__import__("os").environ["ANTHROPIC_API_KEY"].strip())
+    b = client.messages.batches.create(requests=[Request(custom_id=c, params=MessageCreateParamsNonStreaming(
+        model=ARBITER, max_tokens=3000, system=BLAME_SYS,
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": BLAME_SCHEMA}},
+        messages=[{"role": "user", "content": m}])) for c, m in msgs.items()])
+    print(f"[blame] 批次 {b.id}", flush=True)
+    while client.messages.batches.retrieve(b.id).processing_status != "ended":
+        time.sleep(60)
+    use, out = collections.Counter(), {}
+    for res in client.messages.batches.results(b.id):
+        if res.result.type != "succeeded":
+            continue
+        m = res.result.message
+        use["in"] += m.usage.input_tokens or 0
+        use["out"] += m.usage.output_tokens or 0
+        txt = next((c.text for c in m.content if c.type == "text"), "")
+        try:
+            out[keys[int(res.custom_id[1:])]] = json.loads(txt)
+        except ValueError:
+            pass
+    usd = (use["in"] * PRICE[ARBITER][0] + use["out"] * PRICE[ARBITER][1]) / 1e6
+    (outd / "blame.json").write_text(json.dumps({"batch": b.id, "usd": round(usd, 3), "entries": out}, ensure_ascii=False, indent=1))
+    print("[blame] 完成", len(out), collections.Counter(v["action"] for v in out.values()), f"实花 ${usd:.2f}")
+
+
 if __name__ == "__main__":
-    {"pick": pick, "run": run_, "report": report}[sys.argv[1]](sys.argv[2:])
+    {"pick": pick, "run": run_, "report": report, "blame": blame}[sys.argv[1]](sys.argv[2:])
