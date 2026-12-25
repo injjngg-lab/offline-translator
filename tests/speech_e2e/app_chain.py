@@ -452,17 +452,33 @@ def xm_doubtful(text):
     return 1 <= xm_letters(text) <= XM_SHORT
 
 
+def xm_words(rec, wav):
+    """SpeechRecognizer.decodeZhXm 带词的时刻：调足音量、超过 19 秒切开分别认，后面几块的时刻加上块的起点"""
+    x = np.asarray(wav, dtype=np.float32) * np.float32(xm_gain(wav))
+    parts = []
+    for a, b in xm_pieces(x):
+        p = x[a:b]
+        t, toks, ts, tag = _words(rec, p if len(p) >= XM_MIN_LEN else np.pad(p, (0, XM_MIN_LEN - len(p))))
+        parts.append((t, toks, [v + a / SR for v in ts], tag))
+    return xm_join([q[0] for q in parts]), [t for q in parts for t in q[1]], [v for q in parts for v in q[2]], parts[0][3]
+
+
+def xm_ghost(rec, text, wav):
+    """SpeechRecognizer.ghostZh：小米只听出 1～3 个字时 SenseVoice 复核，它也没听到字就当没人说话"""
+    xm = _xm_check.get(id(rec))
+    if not xm or xm[1] is None or not xm_doubtful(text):
+        return False
+    t, c = _decode(xm[1], wav)
+    return is_no_speech(c) or xm_letters(cleanup(t, "zh")) == 0
+
+
 def decode(rec, wav):
     if not hasattr(rec, "create_stream"):   # TinyASR（hims_asr_tiny.Tiny），不是 sherpa
         return rec.decode(wav), ""
     xm = _xm_check.get(id(rec))
     if xm:
         text, code = xm_decode(rec, wav)
-        if xm[1] is not None and xm_doubtful(text):
-            t, c = _decode(xm[1], wav)
-            if is_no_speech(c) or xm_letters(cleanup(t, "zh")) == 0:
-                return "", code
-        return text, code
+        return ("" if xm_ghost(rec, text, wav) else text), code
     if len(wav) < SR // 10:   # App: AsrSplit.MIN_LEN（越南语 Zipformer 收到不到 0.1 秒的录音会报错）
         return "", ""
     if id(rec) in _split and len(wav) > 16 * SR:
@@ -946,11 +962,12 @@ def decode_piece(rec, pack, lang, p, prev=""):
         if how == "plain":   # 对不上：只听这一段再认一次，免得重复一截
             return decode(rec, loudness_gate([core])[0] if GATE_ON else core)[0]
         return text
-    text, tokens, times, tag = _words(rec, full)
+    text, tokens, times, tag = (xm_words if id(rec) in _xm_check else _words)(rec, full)
     if "nospeech" in tag:
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
-    return sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev)
+    t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev)
+    return "" if xm_ghost(rec, t, core) else t
 
 
 def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None, overlaps=None):

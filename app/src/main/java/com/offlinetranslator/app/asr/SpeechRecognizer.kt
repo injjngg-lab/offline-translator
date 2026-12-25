@@ -248,6 +248,7 @@ class SpeechRecognizer(
         val from = before.size / 16000.0
         val text = Heard.within(r.tokens, r.timestamps, if (before.isEmpty()) -1.0 else from + lag,
             if (after.isEmpty()) Double.MAX_VALUE else from + core.size / 16000.0 + lag, lang == Lang.ZH, prev)
+        if (ghostZh(pack, text, core)) return ""
         return fixZh(cleanup(text, lang), lang, pack)
     }
 
@@ -883,7 +884,8 @@ class SpeechRecognizer(
             lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.joinToString("/")
 
         /** 给得出每个词时刻的识别模型（切段要用，D-001D） */
-        private val WORD_TIME_KINDS = setOf(AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.NEMO_TRANSDUCER, AsrKind.ZIPFORMER_TRANSDUCER)
+        // 小米普通话（ZIPFORMER_CTC）也给每个字的时刻：比 SenseVoice 中位早约 0.04 秒，可以不补；超过 19 秒切块认时，后面几块已加上块的起点（[decodeZhXm]），尾巴补的静音不挪时刻
+        private val WORD_TIME_KINDS = setOf(AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.NEMO_TRANSDUCER, AsrKind.ZIPFORMER_TRANSDUCER, AsrKind.ZIPFORMER_CTC)
 
         /** 草稿识别用单独一份识别器（见 [recognizeDraft]）；D-025L 起默认开，时间线测试关掉它做对照 */
         @Volatile var separateDraft = true
