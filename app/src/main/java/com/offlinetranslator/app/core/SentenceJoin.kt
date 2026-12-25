@@ -12,6 +12,8 @@ class SentenceJoin(private val rule: CutRule) {
         val l = rule.units(tail)
         val r = rule.units(next)
         if (l.isEmpty() || r.isEmpty()) return false
+        // 同一句话又说一遍（识别可能差一两个字）：是两句。并着翻时翻译模型会把重复的吞掉
+        if (l.size >= REPEAT && l.size == r.size && l.indices.count { l[it] != r[it] } * 6 <= l.size) return false
         if (rule.lang == "en") {
             // 定稿识别听得到切口两边的声音，它打的标点和大小写最可信：前面没有句号，或后面小写开头，就是同一句
             if (tail.trim().last() !in ".?!" || next.trim().first().isLowerCase()) return true
@@ -30,6 +32,7 @@ class SentenceJoin(private val rule: CutRule) {
     }
 
     companion object {
+        private const val REPEAT = 4
         private const val OPEN = 0.4f
         /** 英语 435 个切口对照人工标点：只看模型 0.4 时，切在句中的并上 38%、误并 49 处；加上标点大小写、模型收到 0.25，并上 84%、误并 39 处 */
         private const val OPEN_EN = 0.25f

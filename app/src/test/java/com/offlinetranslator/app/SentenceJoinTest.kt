@@ -44,6 +44,7 @@ class SentenceJoinTest {
         assertTrue("中文里逗号就能连着说的小句也一起翻", zh.joins("我昨天去医院了。", "医生说没事。"))
         assertFalse(zh.joins("你什么时候到的？", "我刚到"))
         assertFalse(en.joins("", "Hello."))
+        assertFalse("同一句又说一遍", zh.joins("开饭时间早上9点至下午5点。", "开饭时间早上9点至下午5点。"))
         assertTrue(en.open("I was thinking about the"))
         assertTrue(en.open("I don't know what he"))
         assertFalse(en.open("I met my sister at the station."))
@@ -124,5 +125,14 @@ class SentenceJoinTest {
         assertEquals("按住说话：第一句从录音开头补起", 0.0, run(true), 1e-6)
         assertEquals(1.0 - SmartCut.PRE_ROLL, run(false), 0.05)
         assertEquals(listOf("pause-late", "pause-late"), why)
+    }
+
+    /** 模拟器整机测试 12-25：同一句连说几遍被并成一长串，翻译模型只翻出一遍 */
+    @Test
+    fun repeatedSentenceIsNotJoined() {
+        val t = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
+        listOf("开饭时间早上9点至下午5点。", "开放时间早上9点至下午5点。", "开放时间早上9点至下午5点。").forEach {
+            assertEquals(listOf(it), t.say(it, 700) { "Open from 9 to 5." })
+        }
     }
 }

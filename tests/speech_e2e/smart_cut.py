@@ -139,6 +139,8 @@ def joins(rule, tail, after):
     l, r = rule.units(tail), rule.units(after)
     if not l or not r:
         return False
+    if len(l) >= 4 and len(l) == len(r) and sum(x != y for x, y in zip(l, r)) * 6 <= len(l):   # 同一句话又说一遍：是两句
+        return False
     if rule.lang == "en":
         if tail.strip()[-1] not in ".?!" or after.strip()[0].islower():
             return True

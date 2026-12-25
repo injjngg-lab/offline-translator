@@ -747,7 +747,8 @@ _smart = {}
 
 def draft_pack(lang):
     """ModelCatalog.draftAsrPackFor（切段要的快识别用它）"""
-    return "voxnexus-en" if lang == "en" else pack_for(lang, "standard")   # 英语标准档这里登记的是吵时用的大号，草稿一直是小的
+    # 英语标准档这里登记的是吵时用的大号，草稿一直是小的；中文草稿固定用 SenseVoice，不跟着正式识别换（PR 166 要换小米模型）
+    return {"en": "voxnexus-en", "zh": M_SENSEVOICE}.get(lang) or pack_for(lang, "standard")
 
 
 def _words(rec, wav):
