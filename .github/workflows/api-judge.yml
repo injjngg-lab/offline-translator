@@ -8,7 +8,9 @@ on:
     paths: [ 'tests/natural/papers/run.txt' ]
   workflow_dispatch:
 permissions: { contents: read }
-concurrency: { group: api-judge-${{ github.ref }}, cancel-in-progress: false }
+concurrency:
+  group: api-judge-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   judge:
     runs-on: ubuntu-latest
@@ -19,7 +21,8 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q anthropic
       - name: 打分
-        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           mkdir -p out
           grep -v '^#' tests/natural/papers/run.txt | while read -r p; do
