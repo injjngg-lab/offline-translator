@@ -372,11 +372,11 @@
 | 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | ami_ihm | chime6 | covost_en_zh | earnings22 | edacc | nigerian_en | peoples_speech | sbcsae | svarah | 实时率 | 大小 MB | 句数 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | cohere2 | 14.3 | 13.9（8.8） | 13.6 | 3.4（1.6） | 15.6（9.0） | 15.8（12.1） | 7.2（4.7） | 14.9（9.3） | 20.9（16.1） | 18.6（11.5） | 15.7（10.6） | 13.6（8.9） | 10.4（5.6） | 0.128 | 2148.2 | 1000 |
-| cohere2-en-cap | 14.3 | 14.1（8.9） | 13.7 | 3.7（1.8） | 16.2（9.0） | 15.5（11.7） | 6.0（3.6） | 15.4（9.8） | 22.1（16.5） | 18.8（11.7） | 15.2（10.1） | 12.4（8.0） | 11.4（6.6） | 0.244 | 2148.2 | 1000 |
-| cohere2-en | 14.6 | 14.3（9.0） | 13.9 | 3.8（1.8） | 16.6（9.7） | 16.1（12.2） | 6.4（4.1） | 15.6（9.9） | 22.5（16.9） | 18.9（11.8） | 15.2（10.1） | 12.1（7.4） | 11.4（6.6） | 0.231 | 2148.2 | 1000 |
+| cohere2-en-cap | 14.1 | 14.2（8.9） | 13.8 | 3.8（1.7） | 16.5（9.3） | 15.5（11.6） | 6.0（3.6） | 15.3（9.9） | 21.5（16.2） | 18.8（11.5） | 15.7（10.6） | 12.6（8.2） | 12.0（6.9） | 0.142 | 2148.2 | 1000 |
+| cohere2-en | 14.6 | 14.4（9.1） | 13.9 | 3.9（1.8） | 16.4（9.6） | 15.9（11.9） | 6.2（3.9） | 15.5（10.0） | 22.5（17.0） | 18.9（11.6） | 15.6（10.5） | 12.3（7.5） | 12.0（6.9） | 0.215 | 2148.2 | 1000 |
 | cohere2-nano | 16.4 | 14.9（9.5） | 14.8 | 4.7（2.6） | 16.6（9.1） | 18.0（13.5） | 7.7（5.0） | 15.2（9.7） | 21.9（17.0） | 20.4（12.7） | 15.6（10.6） | 16.8（11.0） | 10.6（5.7） | 0.125 | 518.0 | 1000 |
-| cohere2nano-en-cap | 16.6 | 15.3（9.7） | 15.1 | 5.2（2.7） | 16.9（9.6） | 16.9（12.4） | 7.0（4.3） | 15.8（10.0） | 22.9（17.1） | 21.2（13.1） | 15.3（10.5） | 17.1（11.3） | 12.8（7.4） | 0.092 | 518.0 | 1000 |
-| cohere2nano-en | 16.8 | 15.4（9.7） | 15.2 | 5.3（2.8） | 17.3（10.3） | 17.3（12.7） | 7.0（4.3） | 15.7（9.9） | 22.9（17.2） | 21.4（13.2） | 14.9（10.2） | 17.4（11.3） | 12.8（7.4） | 0.087 | 518.0 | 1000 |
+| cohere2nano-en-cap | 16.7 | 15.5（9.8） | 15.2 | 5.3（2.8） | 16.9（9.6） | 17.5（13.0） | 7.0（4.3） | 15.9（10.0） | 22.9（17.0） | 21.4（13.3） | 15.2（10.5） | 17.1（12.0） | 13.1（7.9） | 0.044 | 518.0 | 1000 |
+| cohere2nano-en | 17.0 | 15.5（9.9） | 15.3 | 5.4（2.8） | 17.3（10.2） | 17.8（13.1） | 7.0（4.3） | 15.9（9.9） | 23.1（17.1） | 21.6（13.4） | 14.9（10.3） | 17.2（11.8） | 13.1（7.9） | 0.062 | 518.0 | 1000 |
 | pk-unified-hw2-en | 18.5 | 15.6（10.6） | 15.5 | 5.8（3.1） | 12.3（7.8） | 18.9（14.6） | 9.0（6.0） | 19.3（14.7） | 22.4（17.5） | 21.1（13.4） | 13.7（9.2） | 21.0（15.9） | 12.1（6.5） | 0.377 | 663.0 | 1000 |
 | pk-unified-en | 17.9 | 15.8（10.6） | 15.6 | 5.7（2.9） | 13.0（8.2） | 18.5（14.6） | 9.5（5.6） | 19.3（14.8） | 22.5（17.5） | 21.5（13.7） | 14.3（9.8） | 19.9（14.8） | 11.9（6.4） | 0.108 | 663.0 | 1000 |
 | pk-unified-hw1-en | 18.9 | 15.9（10.9） | 15.8 | 6.0（3.0） | 12.9（8.4） | 19.2（15.0） | 8.6（5.6） | 19.3（14.8） | 23.5（18.8） | 21.2（13.6） | 13.6（9.2） | 20.8（16.6） | 12.6（6.9） | 0.412 | 663.0 | 1000 |
@@ -433,11 +433,11 @@
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
 | cohere2 | 13.9（1000） | 20.6（1000） | 32.7（1000） | 15.6 | 28.2 | 33.5 | 54.9 | 0.124 |
-| cohere2-en-cap | 14.1（1000） | 25.0（1000） | 35.5（1000） | 18.3 | 30.2 | 37.6 | 57.2 | 0.245 |
-| cohere2-en | 14.3（1000） | 25.9（1000） | 36.6（1000） | 19.7 | 30.8 | 38.6 | 58.8 | 0.231 |
+| cohere2-en-cap | 14.2（1000） | 25.3（1000） | 35.7（1000） | 18.1 | 30.5 | 38.1 | 57.6 | 0.142 |
+| cohere2-en | 14.4（1000） | 26.1（1000） | 36.7（1000） | 19.4 | 30.9 | 38.5 | 59.6 | 0.210 |
 | cohere2-nano | 14.9（1000） | 25.6（1000） | 38.3（1000） | 19.1 | 31.9 | 40.9 | 62.9 | 0.121 |
-| cohere2nano-en-cap | 15.3（1000） | 30.5（1000） | 41.0（1000） | 22.4 | 35.3 | 43.5 | 64.4 | 0.094 |
-| cohere2nano-en | 15.4（1000） | 31.0（1000） | 42.1（1000） | 22.8 | 36.0 | 44.6 | 66.5 | 0.087 |
+| cohere2nano-en-cap | 15.5（1000） | 30.5（1000） | 41.2（1000） | 22.6 | 35.1 | 43.4 | 65.1 | 0.045 |
+| cohere2nano-en | 15.5（1000） | 31.1（1000） | 42.3（1000） | 23.0 | 36.2 | 44.6 | 66.9 | 0.062 |
 | pk-unified-hw2-en | 15.6（1000） | 27.9（1000） | 41.7（1000） | 21.1 | 35.0 | 45.5 | 66.9 | 0.373 |
 | pk-unified-en | 15.8（1000） | 27.5（1000） | 41.2（1000） | 20.4 | 35.5 | 45.4 | 65.2 | 0.105 |
 | pk-unified-hw1-en | 15.9（1000） | 28.4（1000） | 41.9（1000） | 20.3 | 35.7 | 45.9 | 67.6 | 0.410 |
@@ -484,11 +484,11 @@
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
 | cohere2 | 5.8% | 2.9% | 2 | 0 | 10.82 | Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0） |
-| cohere2-en-cap | 5.8% | 3.0% | 1 | 0 | 10.05 | Cohere Transcribe 2.0 int8 + App 的补长重解 |
-| cohere2-en | 5.8% | 3.1% | 1 | 0 | 10.46 | Cohere Transcribe 2.0 int8（2B，高质量档参照） |
+| cohere2-en-cap | 5.8% | 3.0% | 1 | 0 | 10.61 | Cohere Transcribe 2.0 int8 + App 的补长重解 |
+| cohere2-en | 5.8% | 3.2% | 1 | 0 | 8.57 | Cohere Transcribe 2.0 int8（2B，高质量档参照） |
 | cohere2-nano | 6.0% | 3.0% | 2 | 0 | 1.68 | Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包） |
-| cohere2nano-en-cap | 5.8% | 3.1% | 1 | 0 | 2.13 | Cohere Transcribe 2.0 Nano int8 + App 的补长重解 |
-| cohere2nano-en | 5.8% | 3.2% | 1 | 0 | 2.15 | Cohere Transcribe 2.0 Nano int8（不补长） |
+| cohere2nano-en-cap | 5.8% | 3.1% | 1 | 0 | 1.29 | Cohere Transcribe 2.0 Nano int8 + App 的补长重解 |
+| cohere2nano-en | 5.8% | 3.2% | 1 | 0 | 1.56 | Cohere Transcribe 2.0 Nano int8（不补长） |
 | pk-unified-hw2-en | 6.7% | 2.7% | 13 | 0 | 3.04 | Parakeet Unified 0.6B 束宽 4 + 英语成人词热词（每个意思前两个说法，hotwords_score 2.0） |
 | pk-unified-en | 6.9% | 2.7% | 14 | 0 | 2.56 | NVIDIA Parakeet Unified 英语 0.6B（非流式用法，int8；参照） |
 | pk-unified-hw1-en | 7.2% | 2.7% | 18 | 0 | 2.76 | Parakeet Unified 0.6B 束宽 4 + 英语成人词热词（每个意思前两个说法，hotwords_score 1.0） |
@@ -557,7 +557,7 @@
   - sv2024-en（17%）：So, so the remote control have to lay in your hands.
 - **chime6** 参考：I have a bag going.
   - cohere2（80%）：How's everybody going?
-  - cohere2-en-cap（80%）：How's everybody going?
+  - cohere2-en-cap（80%）：How's the bird going?
   - app-en（80%）：How's your bike going?
   - sv2024-en（80%）：How about going.
   - app2-en（80%）：How about going.
@@ -589,12 +589,12 @@
   - sv2024-en（28%）：I think pot is more like my thing, working with soil, earth, And the spinning, let's say, it looks very me too.
 - **nigerian_en** 参考：Calls to emergency services are not available.
   - cohere2（29%）：Coast emergency services are not available.
-  - cohere2-en-cap（29%）：Cost emergency services are not available.
+  - cohere2-en-cap（0%）：Calls to emergency services are not available.
   - app-en（29%）：Cost emergency services are not available.
   - sv2024-en（29%）：Cost emergency services are not available.
 - **nigerian_en** 参考：Ndidi Dike first became interested in art as a very young child taking art classes in primary school.
   - cohere2（11%）：Indidike first became interested in art as a very young child, taking art classes in primary school.
-  - cohere2-en-cap（11%）：Indidike first became interested in art as a very young child, taking art classes in primary school.
+  - cohere2-en-cap（11%）：Indididike first became interested in art as a very young child, taking art classes in primary school.
   - app-en（11%）：Indiddy Cave first became interested in art as a very young child taking art classes in primary school.
   - sv2024-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
   - app2-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
@@ -1061,4 +1061,4 @@
 </details>
 
 
-工作流运行：云端运行 51532556895（提交 b5197a6）
+工作流运行：云端运行 51582306548（提交 fa91847）
