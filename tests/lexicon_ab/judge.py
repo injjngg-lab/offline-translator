@@ -175,7 +175,11 @@ def run_(argv):
     limit = int(argv[argv.index("--limit") + 1]) if "--limit" in argv else 10 ** 9
     outd.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(x) for x in open(items, encoding="utf-8")][:limit]
-    client = anthropic.Anthropic()
+    import os
+    k = os.environ.get("ANTHROPIC_API_KEY", "")
+    # 只报密钥的“样子”（长度、是不是 API 密钥开头、有没有多余空白），不打印内容
+    print(f"密钥：长度 {len(k)}，API 密钥开头 {k.strip().startswith('sk-ant-api')}，管理员密钥 {k.strip().startswith('sk-ant-admin')}，首尾空白 {k != k.strip()}", flush=True)
+    client = anthropic.Anthropic(api_key=k.strip())
     ledger = []
     try:
         v = {who: batch(client, rows, m, who, SYS[who], ledger, budget) for who, m in JUDGES}
