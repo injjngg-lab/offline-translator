@@ -5,6 +5,7 @@ package com.offlinetranslator.app.core
  * （见 TranslatorEngine::share_threads，每出一个词元调一次，识别一结束马上恢复）。
  * 计算库的线程每一步都空转着互相等，总线程超过核数时少一个没排上就全体干等：
  * 云端 4 核、识别占 3 核时，混元一句 19.7 秒 → 1.0 秒；没有识别时线程数不变，译文逐字不变。
+ * 识别在跑时再多空出一个核给收音、界面和草稿（D-001D）。
  */
 object CpuShare {
     private var busy = 0
