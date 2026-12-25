@@ -91,7 +91,9 @@ class SpeechRecognizer(
         val cap = threads().coerceAtLeast(1)
         return when (kind) {
             AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.NEMO_TRANSDUCER, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR,
-            AsrKind.COHERE_TRANSCRIBE, AsrKind.ZIPFORMER_CTC, AsrKind.TINY -> cap   // TinyASR：arm64 实测 1→4 线程韩语 0.069→0.030、老挝 0.068→0.029，结果逐位相同
+            AsrKind.COHERE_TRANSCRIBE, AsrKind.TINY -> cap   // TinyASR：arm64 实测 1→4 线程韩语 0.069→0.030、老挝 0.068→0.029，结果逐位相同
+            // 小米普通话（D-035L）：本机 2→4 线程只快约两成，切段后每刀连两侧一起认，开满线程时边说边出的草稿和翻译抢不到处理器
+            // （合批三云端模拟器 4 核：说中文时原文 8.5 秒没动，草稿跳过 48 次）→ 最多 2 个
             else -> minOf(2, cap)
         }
     }
