@@ -431,6 +431,7 @@ class CaptionEngine(
             val fastAt = System.currentTimeMillis()
             val fast = _view.value.lines.lastOrNull { it.seg == segNo }?.translation.orEmpty()
             val (pMs, pHow) = polish(segNo, text, from, to)
+            if (pHow != "skipped") polishMissed()
             val finalTr = _view.value.lines.lastOrNull { it.seg == segNo }?.translation.orEmpty()
             // 一键上传诊断数据（R71）：每句字幕的原文、译文和各段耗时（毫秒）。字幕的声音只在内存里，不存
             val openAt = times[0]
@@ -496,12 +497,16 @@ class CaptionEngine(
      * （用户 12-22：“快速模式先出然后快速修正”）。后面已经有新句子在等就不修这句，先顾新的。
      */
     /** 返回（用了多少毫秒，-1 = 没修；结果：none/skipped/same/changed/empty） */
-    private suspend fun polish(seg: Int, text: String, from: Lang, to: Lang): Pair<Long, String> {
+    private suspend fun polish(seg: Int, text: String, from: Lang, to: Lang, late: Boolean = false): Pair<Long, String> {
         if (from == to || !translateOn || closed) return -1L to "none"
         return trLock.withLock {
             val ls = _view.value.lines
-            if (pendingFinals > 0 || ls.lastOrNull()?.seg != seg) { polishSkipped++; return@withLock -1L to "skipped" }
-            val hist = ls.dropLast(1).takeLast(2)
+            if (pendingFinals > 0 || (!late && ls.lastOrNull()?.seg != seg)) {
+                if (!late) polishSkipped++
+                missed = Missed(seg, text, from, to)
+                return@withLock -1L to "skipped"
+            }
+            val hist = ls.takeWhile { it.seg != seg }.takeLast(2)
                 .filter { it.original.isNotBlank() && it.translation.isNotBlank() && !it.translation.startsWith("（") }
                 .map { Turn(from, it.original, it.translation) }
             val t0 = System.currentTimeMillis()
@@ -516,10 +521,24 @@ class CaptionEngine(
                 polished++
                 _view.value = v.copy(lines = v.lines.toMutableList().also { it[i] = it[i].copy(translation = out, done = true) })
             }
-            lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句，识别跟不上放下 $droppedFinals 段，无内容声音滤掉 $noiseDropped 段，出错跳过 $segErrors 段"
+            lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句（后来补上 $polishLate 句），识别跟不上放下 $droppedFinals 段，无内容声音滤掉 $noiseDropped 段，出错跳过 $segErrors 段"
             polishMs to (if (changed) "changed" else "same")
         }
     }
+    /** 来不及修的那句（只记最近一句） */
+    private class Missed(val seg: Int, val text: String, val from: Lang, val to: Lang)
+    @Volatile private var missed: Missed? = null
+
+    /** 刚才为了让路没修的那句，现在没有新句子在等、它还在屏幕上，就补修（D-003N）；又来新句子就再让路 */
+    private suspend fun polishMissed() {
+        val m = missed ?: return
+        missed = null
+        val ls = _view.value.lines
+        val i = ls.indexOfLast { it.seg == m.seg && it.original == m.text }
+        if (i < 0 || i < ls.size - 2 || pendingFinals > 0) return
+        if (polish(m.seg, m.text, m.from, m.to, late = true).second == "changed") polishLate++
+    }
+    @Volatile private var polishLate = 0
     @Volatile private var droppedFinals = 0
     @Volatile private var segErrors = 0
     @Volatile private var noiseDropped = 0
@@ -539,7 +558,7 @@ class CaptionEngine(
     fun close() {
         if (!closed) com.offlinetranslator.app.diag.DiagJournal.record("caption_end", mapOf(
             "from" to spoken.code, "to" to target.code, "droppedFinals" to droppedFinals, "noiseDropped" to noiseDropped,
-            "segErrors" to segErrors, "skipped" to skipped, "keptAll" to keptAll, "polished" to polished, "polishSkipped" to polishSkipped,
+            "segErrors" to segErrors, "skipped" to skipped, "keptAll" to keptAll, "polished" to polished, "polishSkipped" to polishSkipped, "polishLate" to polishLate,
         ))
         closed = true
         finals.close()

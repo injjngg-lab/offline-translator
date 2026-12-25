@@ -1913,6 +1913,22 @@ class ConversationController(context: Context, val settings: Settings, val model
         val text = newText.trim()
         if (m.status != MsgStatus.DONE || text.isEmpty() || text == m.source.trim()) return
         names.learn(m.source, text, m.fromLang)
+        redoTranslation(m, text, another = false)
+    }
+
+    /**
+     * 换个译法（D-003N）：原文没听错、但译文意思不对或看不懂时，不用快速小模型，换大一号的模型带着前两句重翻。
+     * 译文原地换掉，不自动朗读；换了模型译出来还是一样就提示一句。
+     */
+    fun retranslate(id: Long) {
+        val m = _state.value.messages.firstOrNull { it.id == id } ?: return
+        if (m.status != MsgStatus.DONE || m.source.isBlank()) return
+        redoTranslation(m, m.source.trim(), another = true)
+    }
+
+    /** 气泡 [m] 按原文 [text] 重翻；[another] = 换大一号的模型（换个译法），否则照平常的走 */
+    private fun redoTranslation(m: Message, text: String, another: Boolean) {
+        val id = m.id
         synchronized(holdLock) {
             turns.remove(id)
             if (hold?.msgId == id) hold = null
@@ -1929,15 +1945,19 @@ class ConversationController(context: Context, val settings: Settings, val model
             try {
                 var lastUi = 0L
                 val out = mtLock.withLock {
-                    offline.translateStreaming(text, from, to, before) { p ->
-                        val now = System.nanoTime() / 1_000_000
-                        // 新译文不比旧的短时再换上（不先缩短再变长）
-                        if (p.length >= old.length && now - lastUi >= PARTIAL_UI_MS) {
-                            lastUi = now
-                            updateMessage(id) { it.copy(translation = p) }
+                    offline.preferQuality = another
+                    try {
+                        offline.translateStreaming(text, from, to, before) { p ->
+                            val now = System.nanoTime() / 1_000_000
+                            // 新译文不比旧的短时再换上（不先缩短再变长）
+                            if (p.length >= old.length && now - lastUi >= PARTIAL_UI_MS) {
+                                lastUi = now
+                                updateMessage(id) { it.copy(translation = p) }
+                            }
                         }
-                    }
+                    } finally { offline.preferQuality = false }
                 }
+                if (another && out.trim() == old.trim()) notice(tr("换了模型，译法还是一样"))
                 // 改原文后的重翻走离线：原来的“联网翻译”标记去掉
                 if (out.isNotBlank()) updateMessage(id) { it.copy(online = false) }
                 if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
