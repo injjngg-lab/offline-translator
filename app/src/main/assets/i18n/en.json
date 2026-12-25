@@ -1047,5 +1047,14 @@
  "原文和译文都显示、只显示一种，或者选哪个用大字突出；面对面时大字总是各自看得懂的语言": "Show both original and translation, only one of them, or choose which one is emphasized in large text; in face-to-face mode the large text is always each person's own language",
  "说完一句才显示；上面两项“边说边出”也跟着不起作用": "Shows text only after a sentence is finished; the two \"While speaking\" options above also stop working",
  "话还没说完就先显示已经听到的原文和译文，说完再换成准确版": "Shows what has been heard so far and its translation before you finish, then replaces it with the accurate version",
- "边说边出字": "Show text while speaking"
+ "边说边出字": "Show text while speaking",
+ "边说边出：译文什么时候上屏": "Live mode: when translations appear",
+ "尽快": "As soon as possible",
+ "只出准确版": "Final version only",
+ "稍晚，更稳": "A bit later, steadier",
+ "再晚一点，最稳": "Later, steadiest",
+ "译文翻好就显示，出得最早，换成准确版时可能会改一次": "Shown as soon as it's translated; earliest, but may change once when the final version arrives",
+ "说话时只出原文，译文等这段话准确版出来才显示，不跳但最慢": "Only the original shows while speaking; the translation appears with the final version. No changes, but slowest",
+ "译文晚约 1 秒显示，换成准确版时改动更少": "Translation shows about 1 s later, with fewer changes when the final version arrives",
+ "译文晚约 2 秒显示，改动最少": "Translation shows about 2 s later, with the fewest changes"
 }

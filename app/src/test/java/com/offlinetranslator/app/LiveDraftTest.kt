@@ -20,6 +20,28 @@ class LiveDraftTest {
     }
 
     @Test
+    fun translationWaitsBeforeShowing() {
+        // 用户 12-25：译文晚一点上屏、少跳。说完的小半句翻好后到点才显示，前一句没到时间后一句也不出；原文不受影响
+        var now = 0L
+        val d = LiveDraft(Lang.ZH, Lang.EN, steady = true, holdMs = 1000, clock = { now })
+        d.putFixed("我们今天下午去公园散步，", "We're going for a walk in the park this afternoon,")
+        assertEquals("", d.translation().first)
+        assertTrue(d.holding())
+        now = 600
+        d.putFixed("然后一起吃个饭。", "and then have dinner together.")
+        now = 1000
+        assertEquals("We're going for a walk in the park this afternoon,", d.translation().first)
+        assertEquals("", d.paras("我们今天下午去公园散步，然后一起吃个饭。")[1].translation)
+        now = 1600
+        assertTrue(!d.holding())
+        assertTrue(d.translation().first.endsWith("dinner together."))
+        // 只出准确版：草稿译文一律不显示
+        val f = LiveDraft(Lang.ZH, Lang.EN, steady = true, holdMs = LiveDraft.ONLY_FINAL, clock = { now })
+        f.putFixed("我们今天下午去公园散步，", "We're going for a walk.")
+        assertEquals("", f.translation().first)
+    }
+
+    @Test
     fun nothingUntilTwoResultsAgree() {
         val d = LiveDraft(Lang.ZH, Lang.EN)
         val a = d.feed("我们今天下午")

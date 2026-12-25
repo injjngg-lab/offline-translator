@@ -19,10 +19,19 @@ class LiveDraft(
     private val eager: Boolean = false,
     /** 只出定下来的（R72）：没说完的尾巴不翻也不显示，译文只有说完的小半句，出来了就不再改 */
     private val steady: Boolean = false,
+    /**
+     * 译文晚一点上屏（用户 12-25：“译文的变动跳动还是太多了，原文保持现在的速度，译文慢一点点会不会体验好很多”“改成用户可选”）：
+     * 说完的小半句翻好后再等这么多毫秒才显示，这期间这段切出去、换成准确版的就不先出草稿再改一次。0 = 翻好就显示；
+     * [ONLY_FINAL] = 译文草稿一律不显示，只出准确版。原文不受影响。
+     */
+    private val holdMs: Long = 0,
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) {
     private val agree = LiveCaption.GrayAgreement(from.code)
     private val fixedSource = ArrayList<String>()
     private val fixedTranslation = ArrayList<String>()
+    /** 每个小半句的译文什么时候翻好的（[clock]），译文晚一点上屏时按它算 */
+    private val fixedAt = ArrayList<Long>()
     private var tailTranslation = ""
     /** 尾巴上一次的译文、这次要不要只显示两次一致的开头（见 [putTail]） */
     private var tailBefore = ""
@@ -161,6 +170,7 @@ class LiveDraft(
         takenUnits = (takenUnits - units(clause)).coerceAtLeast(0)
         fixedSource.add(clause)
         fixedTranslation.add(translation.trim())
+        fixedAt.add(clock())
         tailTranslation = ""
         tailBefore = ""
     }
@@ -200,8 +210,9 @@ class LiveDraft(
 
     /** 目前的译文：（全文，末尾多少个字符是还会变的尾巴） */
     fun translation(): Pair<String, Int> {
-        val head = fixedTranslation.fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
-        val tail = if (steady) "" else shownTail()
+        val n = visible()
+        val head = fixedTranslation.take(n).fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
+        val tail = if (steady || holdMs != 0L || n < fixedTranslation.size) "" else shownTail()
         val all = TurnWindow.joinTranslation(head, tail, to)
         return all to minOf(all.length, tail.length)
     }
@@ -212,14 +223,28 @@ class LiveDraft(
      */
     fun paras(shown: String): List<Para> {
         val out = ArrayList<Para>()
-        for (i in fixedSource.indices) out.add(Para(fixedSource[i], fixedTranslation[i]))
+        val n = visible()
+        for (i in fixedSource.indices) out.add(Para(fixedSource[i], if (i < n) fixedTranslation[i] else ""))
         val rest = restAfter(shown, fixedSource.flatMap { bare(it) })
-        val tail = if (steady) "" else shownTail()
+        val tail = if (steady || holdMs != 0L || n < fixedTranslation.size) "" else shownTail()
         if (rest.isNotEmpty() || tail.isNotEmpty()) out.add(Para(rest, tail))
         return out
     }
 
     private fun units(t: String) = LiveCaption.tokens(t, from.code).count { LiveCaption.key(it).isNotEmpty() }
+
+    /** 译文能显示前几个小半句（按顺序，前面一句没到时间后面的也不出） */
+    private fun visible(): Int {
+        if (holdMs == 0L) return fixedTranslation.size
+        if (holdMs < 0) return 0
+        val now = clock()
+        var n = 0
+        while (n < fixedAt.size && now - fixedAt[n] >= holdMs) n++
+        return n
+    }
+
+    /** 还有没到时间、等着上屏的译文（调用方到点后再刷新一次） */
+    fun holding(): Boolean = holdMs > 0 && visible() < fixedTranslation.size
 
     companion object {
         /** 小半句至少多少字（按字算的语言）/词 */
@@ -227,6 +252,9 @@ class LiveDraft(
 
         /** 最近一次识别比已显示的短时，已显示的最多留几拍 */
         const val HOLD = 2
+
+        /** [holdMs] 取这个值：只出准确版 */
+        const val ONLY_FINAL = -1L
 
         /** 对位用：认已固定部分的最后几个词，在数到的位置前后几个词里找 */
         const val ANCHOR = 3

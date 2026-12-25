@@ -1527,7 +1527,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val to = langOf(other(who))
         if (from != lang) return
         val d = draft?.takeIf { it.epoch == epoch && it.who == who && it.live.from == from && it.live.to == to }
-            ?: Draft(epoch, who, LiveDraft(from, to, eager = true, steady = !settings.showDraftGray)).also { draft = it }
+            ?: Draft(epoch, who, LiveDraft(from, to, eager = true, steady = !settings.showDraftGray, holdMs = settings.draftTrHoldMs.toLong())).also { draft = it }
         // 只有小模型能翻的方向才出译文草稿（老挝语等只出原文）：慢模型翻草稿会占着翻译器、拖慢准确版
         val dir = "${from.code}-${to.code}"
         val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
@@ -1575,6 +1575,16 @@ class ConversationController(context: Context, val settings: Settings, val model
                 else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t)
             }
             diagDraft("mt", d.epoch, text.length, d, tD)
+            // 译文晚一点上屏：到点再刷新一次（这段已经切走就按挂着的重排）
+            val hold = settings.draftTrHoldMs.toLong()
+            if (hold > 0 && synchronized(d) { d.live.holding() }) scope.launch {
+                kotlinx.coroutines.delay(hold + 30)
+                try {
+                    if (draftAlive(d.epoch, halt)) showDraft(d, side, halt) else settlePending()
+                } catch (e: Throwable) {
+                    rethrowIfStopped(e)
+                }
+            }
             if (draftAlive(d.epoch, halt)) showDraft(d, side, halt)
             else {
                 val still = synchronized(specLock) {
