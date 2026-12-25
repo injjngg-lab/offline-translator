@@ -1048,5 +1048,19 @@
  "说完一句才显示；上面两项“边说边出”也跟着不起作用": "Nói xong một câu mới hiện; hai mục “Khi đang nói” ở trên cũng không có tác dụng",
  "话还没说完就先显示已经听到的原文和译文，说完再换成准确版": "Hiện trước phần đã nghe được và bản dịch khi chưa nói xong, nói xong thì thay bằng bản chính xác",
  "边说边出字": "Hiện chữ ngay khi đang nói",
- "这个词平时也常用，加了以后每次出现都会这样翻，可能弄错别的句子。写长一点更稳。": "Từ này cũng hay dùng hằng ngày. Khi đã thêm, lần nào gặp cũng sẽ dịch như vậy và có thể làm sai câu khác. Nên viết cụm dài hơn."
+ "这个词平时也常用，加了以后每次出现都会这样翻，可能弄错别的句子。写长一点更稳。": "Từ này cũng hay dùng hằng ngày. Khi đã thêm, lần nào gặp cũng sẽ dịch như vậy và có thể làm sai câu khác. Nên viết cụm dài hơn.",
+ "慢": "Chậm",
+ "正常": "Bình thường",
+ "稍快": "Hơi nhanh",
+ "快": "Nhanh",
+ "耳机语速：{0}，点按换一档（慢、正常、稍快、快）": "Tốc độ đọc trong tai nghe: {0}. Chạm để đổi (chậm, bình thường, hơi nhanh, nhanh)",
+ "自动加快": "Tự tăng tốc",
+ "落后时自动念快一点（最快 1.5 倍，不删内容），点按关闭": "Khi bị chậm sẽ đọc nhanh hơn một chút (tối đa 1,5×, không bỏ nội dung). Chạm để tắt",
+ "一直按选的语速念，点按打开落后时自动加快": "Luôn đọc theo tốc độ đã chọn. Chạm để bật tự tăng tốc khi bị chậm",
+ "1.0 倍为正常语速；重播、常用句、旁听也按这个速度念（耳机同传在下面单独调）": "1,0× là tốc độ bình thường; phát lại, câu thường dùng và chế độ nghe cũng dùng tốc độ này (phiên dịch qua tai nghe chỉnh riêng ở dưới)",
+ "耳机语速": "Tốc độ đọc trong tai nghe",
+ "只管耳机里念的快慢，屏幕照旧；旁听页上也能换": "Chỉ đổi tốc độ đọc trong tai nghe, màn hình giữ nguyên; cũng đổi được ở trang Nghe",
+ "落后时自动加快": "Tự tăng tốc khi bị chậm",
+ "跟不上时自动念快一点，最快 1.5 倍，不删内容": "Khi không theo kịp sẽ đọc nhanh hơn một chút, tối đa 1,5×, không bỏ nội dung",
+ "一直按选的耳机语速念，跟不上时会越落越多": "Luôn đọc theo tốc độ đã chọn; không theo kịp thì sẽ càng chậm hơn"
 }

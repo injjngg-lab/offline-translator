@@ -574,7 +574,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     // 耳机同传：声音只在耳机里，麦克风录不到，念的时候照常听、不消回声、不显示“正在朗读”（不打断对方的话）
                     capture?.cancelEcho = false
                     capture?.paused = false
-                    if (!speaking) earClock.reset()
+                    if (!speaking) earClock.drained(System.nanoTime() / 1_000_000)
                     _state.update { it.copy(speaking = false) }
                     return@collectLatest
                 }
@@ -824,16 +824,18 @@ class ConversationController(context: Context, val settings: Settings, val model
     // ============================== 耳机同传（R89，D-001J） ==============================
 
     /** 看看耳机同传该不该生效（进出旁听、改开关、插拔耳机、开始听时调用） */
-    fun refreshEar() {
+    fun refreshEar(rebuild: Boolean = false) {
         val want = listenMode && settings.earInterp && earRoute.headphonesOn()
-        if (want == earOn) return
+        if (want == earOn) {
+            // 换了语言（审查线 12-25）：开着的耳机同传要按新语言重来——念的进度、单独翻好的半截都是旧语言的，
+            // 等法也按新的对方语言选；只念换语言以后的新话
+            if (want && rebuild) synchronized(earLock) { startEar() }
+            return
+        }
         earOn = want
         if (want) {
-            ear = EarFollow(TurnWindow.isTight(settings.myLang), ::translateEarRest)
-            earRest.clear(); earRestSince.clear()
+            synchronized(earLock) { startEar() }
             earMuted = _state.value.activeSide == null
-            earStartId = _state.value.messages.maxOfOrNull { it.id } ?: 0L
-            earClock.reset()
             // 正在念的（按“朗读开”念的）念完不再暂停收音
             capture?.paused = false
             capture?.cancelEcho = false
@@ -848,6 +850,20 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         _state.update { it.copy(earInterp = want, speaking = if (want) false else it.speaking) }
     }
+
+    /** 耳机同传从头来：新的跟念、清掉单独翻好的半截、只念现在以后的新话 */
+    private fun startEar() {
+        val from = settings.partnerLang
+        val wait = if (EarWait.usedFor(from)) EarWait(cutKit(from)?.rule, TurnWindow.isTight(from)) else null
+        ear = EarFollow(TurnWindow.isTight(settings.myLang), ::translateEarRest, wait)
+        earRest.clear(); earRestSince.clear()
+        earStartId = _state.value.messages.maxOfOrNull { it.id } ?: 0L
+        earClock.reset()
+    }
+
+    /** 耳机同传换语速、开关自动加快（旁听页和设置里）：排着还没念的也马上按新的念 */
+    fun setEarSpeed(speed: Float) { settings.earSpeed = speed }
+    fun setEarAuto(on: Boolean) { settings.earAuto = on }
 
     /** 每 150 毫秒看一次屏幕上的译文，把定下来的新部分按顺序交去念 */
     private fun earTick() = synchronized(earLock) {
@@ -866,18 +882,22 @@ class ConversationController(context: Context, val settings: Settings, val model
                 // 正文 + 边说边出草稿的小段：草稿里固定下来的小半句先念（第一声不等停顿切段）；灰字（draft）的正文本身就是草稿拼的
                 val body = m.paras.ifEmpty { if (m.source.isBlank() && m.translation.isBlank()) emptyList() else listOf(Para(m.source, m.translation)) }
                 val tail = if (m.tailSource.isEmpty() && m.tailTranslation.isEmpty()) emptyList() else m.tailParas.ifEmpty { listOf(Para(m.tailSource, m.tailTranslation)) }
-                EarFollow.Item(m.id, m.translation, m.faint, final, body + tail)
+                // 灰字那条（还没切出第一段）整条都是草稿；其他的正文是准确版，草稿小段接在后面
+                EarFollow.Item(m.id, m.translation, m.faint, final, body + tail, draftFrom = if (m === pv || m.draft) 0 else body.size)
             }.toList()
-        val out = f.update(items)
+        val tick = System.nanoTime() / 1_000_000
+        val out = f.update(items, tick, earClock.backlog(tick), earClock.idle(tick))
         if (out.isEmpty() || earMuted) return@synchronized
         val to = settings.myLang
         for (t in out) {
             val now = System.nanoTime() / 1_000_000
-            val rate = earClock.push(now, t, to, settings.ttsSpeed)
+            val back = earClock.backlog(now)
+            val rate = earClock.push(now, t, to, settings.earSpeed, settings.earAuto)
             earLog.add(Triple(now, t, rate))
             while (earLog.size > 400) earLog.removeAt(0)
-            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("ear", mapOf("chars" to t.length, "rate" to rate, "backlog" to earClock.backlog(now), "rewrites" to f.rewrites)) }
-            speaker.enqueue(t, to, rate)
+            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("ear", mapOf("chars" to t.length, "rate" to rate, "backlog" to back, "rewrites" to f.rewrites)) }
+            // 加快多少按交出去时排了多少算；底数（用户选的耳机语速）轮到念时再取，中途换档排着的也马上变
+            speaker.enqueueEar(t, to) { EarPace.rate(back, settings.earSpeed, settings.earAuto) }
         }
     }
 
@@ -2231,6 +2251,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 先记“语言换过了”再停收音：收尾时交出的最后半句和还排着队的话都是按旧语言说的，处理到时作废（审查 A3）
         langGen
         stopListening()
+        // 耳机同传开着时换语言（自己的语言、对方语言、对调都算）：跟念从头来（念的进度、等法、单独翻好的半截都按新语言）
+        if (!tierChanged) refreshEar(rebuild = true)
         // 换了语言（包括对调）多半是换了场合：不把前面的亲密语境带过来
         resetAdultContext()
         // 桌面小组件上写着语言对，跟着换（F4）

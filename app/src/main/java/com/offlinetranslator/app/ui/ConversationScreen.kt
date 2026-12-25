@@ -85,6 +85,8 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
@@ -119,6 +121,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
@@ -900,6 +903,14 @@ private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> 
     }
 }
 
+/** 耳机语速四档的名字 */
+internal fun earSpeedName(v: Float): String = when {
+    v < 0.9f -> tr("慢")
+    v < 1.1f -> tr("正常")
+    v < 1.3f -> tr("稍快")
+    else -> tr("快")
+}
+
 @Composable
 private fun ModeToggle(
     text: String,
@@ -999,6 +1010,9 @@ private fun ListenLayout(
     var speak by remember { mutableStateOf(settings.listenSpeak) }
     // 耳机同传（R89）：开关开着、戴着耳机才生效（state.earInterp）
     var earSet by remember { mutableStateOf(settings.earInterp) }
+    // 耳机语速（D-005J）：慢/正常/稍快/快，点一下换一档，马上生效（排着没念的也按新的念）
+    var earSpeed by remember { mutableFloatStateOf(settings.earSpeed) }
+    var earAuto by remember { mutableStateOf(settings.earAuto) }
     var diarize by remember { mutableStateOf(settings.listenDiarize) }
     var maxSpk by remember { mutableIntStateOf(settings.listenSpeakers) }
     val finished = center.finished.intValue
@@ -1090,6 +1104,27 @@ private fun ListenLayout(
                         if (!earSet && wasOn) controller.stopSpeaking()
                     },
                 )
+                // 耳机同传生效时：耳机语速、落后时自动加快（只管耳机里的声音，屏幕照旧）
+                if (state.earInterp) {
+                    val speedName = earSpeedName(earSpeed)
+                    ModeToggle(
+                        text = speedName, icon = Icons.Filled.Speed,
+                        highlighted = earSpeed != 1.0f, compact = false,
+                        description = tr("耳机语速：{0}，点按换一档（慢、正常、稍快、快）", speedName),
+                        onClick = {
+                            val all = com.offlinetranslator.app.core.EarPace.SPEEDS
+                            val i = all.indexOfFirst { kotlin.math.abs(it - earSpeed) < 0.01f }
+                            earSpeed = all[(i + 1) % all.size]
+                            controller.setEarSpeed(earSpeed)
+                        },
+                    )
+                    ModeToggle(
+                        text = tr("自动加快"), icon = Icons.Filled.FastForward,
+                        highlighted = earAuto, compact = false,
+                        description = if (earAuto) tr("落后时自动念快一点（最快 1.5 倍，不删内容），点按关闭") else tr("一直按选的语速念，点按打开落后时自动加快"),
+                        onClick = { earAuto = !earAuto; controller.setEarAuto(earAuto) },
+                    )
+                }
                 // 耳机同传生效时一直念，用不着“朗读开/不朗读”
                 if (!state.earInterp) ModeToggle(
                     text = if (speak) tr("朗读开") else tr("不朗读"), icon = Icons.AutoMirrored.Filled.VolumeUp,

@@ -1048,5 +1048,19 @@
  "说完一句才显示；上面两项“边说边出”也跟着不起作用": "Shows text only after a sentence is finished; the two \"While speaking\" options above also stop working",
  "话还没说完就先显示已经听到的原文和译文，说完再换成准确版": "Shows what has been heard so far and its translation before you finish, then replaces it with the accurate version",
  "边说边出字": "Show text while speaking",
- "这个词平时也常用，加了以后每次出现都会这样翻，可能弄错别的句子。写长一点更稳。": "This word is also common in everyday speech. Once added, it will always be translated this way and may break other sentences. A longer phrase is safer."
+ "这个词平时也常用，加了以后每次出现都会这样翻，可能弄错别的句子。写长一点更稳。": "This word is also common in everyday speech. Once added, it will always be translated this way and may break other sentences. A longer phrase is safer.",
+ "慢": "Slow",
+ "正常": "Normal",
+ "稍快": "A bit faster",
+ "快": "Fast",
+ "耳机语速：{0}，点按换一档（慢、正常、稍快、快）": "Earphone speed: {0}. Tap to change (slow, normal, a bit faster, fast)",
+ "自动加快": "Auto speed-up",
+ "落后时自动念快一点（最快 1.5 倍，不删内容），点按关闭": "Reads a little faster when falling behind (up to 1.5×, nothing skipped). Tap to turn off",
+ "一直按选的语速念，点按打开落后时自动加快": "Always reads at the chosen speed. Tap to speed up automatically when falling behind",
+ "1.0 倍为正常语速；重播、常用句、旁听也按这个速度念（耳机同传在下面单独调）": "1.0× is normal speed; replays, saved phrases and Listen mode use it too (earphone interpreting is set separately below)",
+ "耳机语速": "Earphone speed",
+ "只管耳机里念的快慢，屏幕照旧；旁听页上也能换": "Only changes how fast the earphones read; the screen is unchanged. You can also change it on the Listen page",
+ "落后时自动加快": "Speed up when falling behind",
+ "跟不上时自动念快一点，最快 1.5 倍，不删内容": "Reads a little faster when it can't keep up, up to 1.5×, nothing skipped",
+ "一直按选的耳机语速念，跟不上时会越落越多": "Always reads at the chosen earphone speed; it may fall further behind"
 }
