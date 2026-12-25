@@ -56,10 +56,15 @@ def main():
     print(f"{len(its)} 题 × {a.raters} 位 = {len(reqs)} 次，预计约 ${est:.2f}（模型 {MODEL}，批量半价）")
     if a.dry:
         return
-    client = anthropic.Anthropic()
+    import os
+    k = os.environ.get("ANTHROPIC_API_KEY", "")
+    # 只报密钥的类型，不打印内容：控制台 API 密钥以 sk-ant-api 开头；sk-ant-oat 是订阅登录令牌，不能当 API 密钥用
+    kind = "api" if k.strip().startswith("sk-ant-api") else "oat" if k.strip().startswith("sk-ant-oat") else "其他"
+    print(f"密钥类型 {kind}，长度 {len(k)}，首尾有空白 {k != k.strip()}")
+    client = anthropic.Anthropic(api_key=k.strip())
     try:
         batch = client.messages.batches.create(requests=reqs)
-    except anthropic.BadRequestError as e:
+    except (anthropic.BadRequestError, anthropic.AuthenticationError, anthropic.PermissionDeniedError) as e:
         sys.exit(f"提交被拒，不重试：{e.message}")
     while True:
         b = client.messages.batches.retrieve(batch.id)
