@@ -17,6 +17,16 @@
 - 下一轮规划：已更新 roadmap.md（收尾时写；R24）
 ```
 
+## D-019E 2026-12-25 · 周六英语训练自动排队（专项提升英语识别与翻译 / claude/project-thread-cqnfm0）
+
+- 来源：用户 12-25“马上没额度了，把github任务排好，没额度也能运行完，自动记录，api可以调用，不受影响，直到200金额用完”。
+- 排了什么：工作流 `kaggle-saturday.yml`（改 `tests/kaggle/run-saturday.txt` 触发）。先等到 12-26 00:10 UTC（布里斯班 10:10，Kaggle 额度重置后），再按 `tests/kaggle/saturday-d011e.jsonl` 依次跑：翻译小模型冒烟 → 普通句正式 → 亲密版正式；Nano 英语冒烟 → 正式。冒烟不过，同组的正式就不跑。
+- 自动记录：产物传 release kaggle-ft（文件名前缀是 tag）；报告、训练日志末尾、API 盲评分数提交到本分支 `test-records/kaggle-d011e/<tag>/`。
+- API 盲评：翻译两版训完，用仓库密钥 ANTHROPIC_API_KEY 给 96 道带前文对话打分（`tests/natural/api_grade.py`，claude-sonnet-5-6；原版、微调各有单句和带前两句两种译文，打乱不写来源）。每版估算上限 5 美元，逐次记在 spend.jsonl，接口报错就停、不重试。亲密台词不送。
+- 不会自动做的：不把新模型换进 App；Nano 的真人识别测试（hims、整链路）和翻译的 mt-big 12 个方向大测要回来再跑。
+- 回来看哪里：Actions 里“周六英语训练”的运行；`test-records/kaggle-d011e/*/score.md`（先看整句意思对，原版英→中 62%、中→英 67% 是底线）和 `report.json`（带前文、前文不相干、没标点几栏 chrF）。工作流等超时而 Kaggle 还在跑的，用 kaggle-train.yml 的 mode=fetch 补取。
+- Kaggle 和其他线共用每周约 30 小时，这一串约 11 小时。
+
 ## D-018E 2026-12-25 · 快速翻译小模型的训练料加“带前两句”的对话（专项提升英语识别与翻译 / claude/project-thread-cqnfm0）
 
 - 来源：检查译文那条线（PR 173，D-002N）量出，小模型带前两句后整句意思对 +10.6 点，但前文不相干时 −6.3 点。对应 R100★、R29（小模型不换大的，速度不变）。
