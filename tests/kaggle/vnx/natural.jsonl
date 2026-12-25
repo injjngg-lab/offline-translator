@@ -23,7 +23,7 @@
 {"en": "Don't worry. We're not going anywhere.", "zh": "别担心，我们哪儿也不去。", "cat": "normal", "dir": "both"}
 {"en": "Is it your first time seeing me like this? You must be worried, right?", "zh": "头一回见我这样吧？肯定担心了，是不是？", "cat": "normal", "dir": "both"}
 {"en": "Then you understand me.", "zh": "那你懂我的意思了。", "cat": "normal", "dir": "both"}
-{"en": "Aw- I can barely see it.", "zh": "哎呀，我都快看不见了。", "cat": "normal", "dir": "both"}
+{"en": "Aw- I can barely see it.", "zh": "哎呀，几乎看不见。", "cat": "normal", "dir": "both"}
 {"en": "Love does not make you weak.", "zh": "爱一个人不会让你变软弱。", "cat": "normal", "dir": "both"}
 {"en": "I was afraid he was going to come after me.", "zh": "我怕他会来找我算账。", "cat": "normal", "dir": "both"}
 {"en": "No, I will not stand down. You will stand down.", "zh": "不，我不会退让，该退的是你。", "cat": "normal", "dir": "both"}
@@ -35,7 +35,7 @@
 {"en": "I've got a message for you. A secret one.", "zh": "有人让我给你带个话，得保密。", "cat": "normal", "dir": "both"}
 {"en": "One word from her and his tour would be canceled.", "zh": "她一句话，他的巡演就得取消。", "cat": "normal", "dir": "both"}
 {"en": "I'm not cheap, I want everybody to get something out of it.", "zh": "我不是小气，我是希望大家都能得点好处。", "cat": "normal", "dir": "both"}
-{"en": "It's a zero-sum game. Somebody wins, somebody loses.", "zh": "这就是你死我活的事，有人赢就有人输。", "cat": "normal", "dir": "both"}
+{"en": "It's a zero-sum game. Somebody wins, somebody loses.", "zh": "这事没有双赢，有人赢就有人输。", "cat": "normal", "dir": "both"}
 {"en": "Hey, you turned the light off!", "zh": "喂，你怎么把灯关了！", "cat": "normal", "dir": "both"}
 {"en": "Calm down. Everything's going to be okay.", "zh": "冷静点，会没事的。", "cat": "normal", "dir": "both"}
 {"en": "Okay, look, no offense, but this is really between me and my family.", "zh": "好了，听着，我没别的意思，但这真是我们家的私事。", "cat": "normal", "dir": "both"}
@@ -60,7 +60,7 @@
 {"en": "You two were close? Yeah. Real close for the past year.", "zh": "你们俩关系很好？嗯，这一年走得特别近。", "cat": "normal", "dir": "both"}
 {"en": "We did it, dude. We did it.", "zh": "成了，哥们儿，咱们成了。", "cat": "normal", "dir": "both"}
 {"en": "Tell me you love me, that I'm yours, that you need me.", "zh": "说你爱我，说我是你的人，说你离不开我。", "cat": "normal", "dir": "both"}
-{"en": "Your wife's on three. I will call herback.", "zh": "你太太在三号线。跟她说我一会儿打回去。", "cat": "normal", "dir": "both"}
+{"en": "Your wife's on three. I will call her back.", "zh": "你太太在三号线。我回头给她打过去。", "cat": "normal", "dir": "both"}
 {"en": "One day last winter, he went out by himself for a run down the mountain.", "zh": "去年冬天有一天，他自己一个人出去，顺着山往下跑步。", "cat": "normal", "dir": "both"}
 {"en": "I'm not gonna eat your son!", "zh": "我又不会吃了你儿子！", "cat": "normal", "dir": "both"}
 {"en": "I confide in you.", "zh": "我跟你说的都是心里话。", "cat": "normal", "dir": "both"}
@@ -100,7 +100,7 @@
 {"en": "And we don't much like you.", "zh": "而且我们也不怎么喜欢你。", "cat": "normal", "dir": "both"}
 {"en": "Mommy, say hello to him.", "zh": "妈妈，跟他打个招呼嘛。", "cat": "normal", "dir": "both"}
 {"en": "They didn't tell me that.", "zh": "他们没跟我说这个。", "cat": "normal", "dir": "both"}
-{"en": "They didn't help anybody escape the fire.", "zh": "他们一个人都没帮着逃出来。", "cat": "normal", "dir": "both"}
+{"en": "They didn't help anybody escape the fire.", "zh": "着火的时候，他们一个人都没帮着逃出去。", "cat": "normal", "dir": "both"}
 {"en": "Give it to my son this instant because it's his!", "zh": "马上还给我儿子，那是他的！", "cat": "normal", "dir": "both"}
 {"en": "Did you count it out?", "zh": "你点过数了吗？", "cat": "normal", "dir": "both"}
 {"en": "I came through here.", "zh": "我是从这儿过来的。", "cat": "normal", "dir": "both"}
@@ -111,7 +111,7 @@
 {"en": "That's why they let him go.", "zh": "所以他们才放了他。", "cat": "normal", "dir": "both"}
 {"en": "You can't always be on the run.", "zh": "你不能躲一辈子。", "cat": "normal", "dir": "both"}
 {"en": "Does this look like me?", "zh": "这看着像我吗？", "cat": "normal", "dir": "both"}
-{"en": "We've all lost our children.", "zh": "我们都失去过孩子。", "cat": "normal", "dir": "both"}
+{"en": "We've all lost our children.", "zh": "我们的孩子都没了。", "cat": "normal", "dir": "both"}
 {"en": "The two of them started jabbering like old friends.", "zh": "他俩一见面就聊得热火朝天，跟老朋友似的。", "cat": "normal", "dir": "both"}
 {"en": "This is where it happened, supposedly.", "zh": "据说事情就是在这儿发生的。", "cat": "normal", "dir": "both"}
 {"en": "This game is weird.", "zh": "这游戏真怪。", "cat": "normal", "dir": "both"}
@@ -121,7 +121,7 @@
 {"en": "Won't I ever see you again?", "zh": "我以后再也见不到你了吗？", "cat": "normal", "dir": "both"}
 {"en": "Oh, no, come on, man. We're not the good guys anymore.", "zh": "别啊，哥们儿，咱们早就不是什么好人了。", "cat": "normal", "dir": "both"}
 {"en": "If I ever sell it.", "zh": "要是哪天我真卖的话。", "cat": "normal", "dir": "en-zh"}
-{"en": "He sold it to another government.", "zh": "他卖给别的国家了。", "cat": "normal", "dir": "both"}
+{"en": "He sold it to another government.", "zh": "他把它卖给别国政府了。", "cat": "normal", "dir": "both"}
 {"en": "It's fine. Just don't be all day about it.", "zh": "行，不过别磨蹭一整天。", "cat": "normal", "dir": "both"}
 {"en": "What about the winter clothes I sent you?", "zh": "我寄给你的冬天衣服呢，收到没？", "cat": "normal", "dir": "both"}
 {"en": "Right. I mean, I just want to focus on my game, you know?", "zh": "对，我就是想专心打球，你懂吧？", "cat": "normal", "dir": "both"}
@@ -163,7 +163,6 @@
 {"en": "A moment ago you kissed me.", "zh": "你刚才还亲我来着。", "cat": "normal", "dir": "both"}
 {"en": "What will you get for your $50?", "zh": "你那五十块钱能买到什么？", "cat": "normal", "dir": "both"}
 {"en": "I'm taking this off and I'm going. Stepping out.", "zh": "我把这个脱了就走，出去转转。", "cat": "normal", "dir": "both"}
-{"en": "My father before I was born, and my mother when I was four.", "zh": "我爸在我出生前就没了，我妈是我四岁那年走的。", "cat": "normal", "dir": "both"}
 {"en": "They survived the crash with me.", "zh": "他们跟我一起从坠机里活下来的。", "cat": "normal", "dir": "both"}
 {"en": "It gets very easy.", "zh": "慢慢就容易了。", "cat": "normal", "dir": "both"}
 {"en": "You lie to yourself! You wanna know why?", "zh": "你这是自己骗自己！想知道为什么吗？", "cat": "normal", "dir": "both"}
@@ -200,7 +199,7 @@
 {"en": "I need you to do one thing.", "zh": "我要你帮我办一件事。", "cat": "normal", "dir": "both"}
 {"en": "I'd like to thank her.", "zh": "我想谢谢她。", "cat": "normal", "dir": "both"}
 {"en": "I love you so much darling, more than you seem able to understand.", "zh": "亲爱的，我爱你，比你想的要深得多。", "cat": "normal", "dir": "both"}
-{"en": "Right now I ain't calling' my brother. I'm callin' the sheriff.", "zh": "我现在不找我哥，我找警长。", "cat": "normal", "dir": "en-zh"}
+{"en": "Right now I ain't callin' my brother. I'm callin' the sheriff.", "zh": "我现在不找我哥，我找警长。", "cat": "normal", "dir": "en-zh"}
 {"en": "You like changing by yourself?", "zh": "你喜欢一个人换衣服？", "cat": "normal", "dir": "both"}
 {"en": "Watch your step here, it's a little uneven.", "zh": "小心脚下，这儿有点不平。", "cat": "normal", "dir": "both"}
 {"en": "Finally. I told him.", "zh": "总算说了，我告诉他了。", "cat": "normal", "dir": "both"}
@@ -208,7 +207,7 @@
 {"en": "Enough of this.Let's go watch 'em ride.", "zh": "行了，走，咱们看他们骑马去。", "cat": "normal", "dir": "en-zh"}
 {"en": "Don't stall him. Give him the list.", "zh": "别拖着他了，把单子给他。", "cat": "normal", "dir": "both"}
 {"en": "I knew I bought that.", "zh": "我就记得我买过那个。", "cat": "normal", "dir": "both"}
-{"en": "He died last night.", "zh": "他昨晚走了。", "cat": "normal", "dir": "both"}
+{"en": "He died last night.", "zh": "他昨晚走了。", "cat": "normal", "dir": "en-zh"}
 {"en": "All right, I'll talk to you about it later.", "zh": "行吧，这事回头再跟你说。", "cat": "normal", "dir": "both"}
 {"en": "Where're you going, son?", "zh": "儿子，你去哪儿？", "cat": "normal", "dir": "both"}
 {"en": "Spare some change? What?", "zh": "行行好，给点零钱吧？啊？", "cat": "normal", "dir": "both"}
@@ -231,7 +230,7 @@
 {"en": "Well, you know you're supposed to call in. Yeah.", "zh": "你知道该打个电话说一声的吧。嗯。", "cat": "normal", "dir": "both"}
 {"en": "Never had friends, or a lover.", "zh": "从来没有过朋友，也没谈过恋爱。", "cat": "normal", "dir": "both"}
 {"en": "Maybe he wanted to look his best.", "zh": "他可能就是想打扮得精神点。", "cat": "normal", "dir": "both"}
-{"en": "I won't speak with you.", "zh": "我不想跟你说话。", "cat": "normal", "dir": "both"}
+{"en": "I won't speak with you.", "zh": "我不会跟你说话的。", "cat": "normal", "dir": "both"}
 {"en": "Now, I am in a very secure place.", "zh": "现在我待的地方很安全。", "cat": "normal", "dir": "both"}
 {"en": "But your search is over.", "zh": "不过你不用再找了。", "cat": "normal", "dir": "both"}
 {"en": "Just gotta get right.", "zh": "得好好调整一下。", "cat": "normal", "dir": "both"}
@@ -266,7 +265,7 @@
 {"en": "Shit, they didn't even pay!", "zh": "靠，他们连钱都没付！", "cat": "normal", "dir": "both"}
 {"en": "Hey, guys, look. Guys, look!", "zh": "嘿，大家快看，快看！", "cat": "normal", "dir": "both"}
 {"en": "I called the wrong name, didn't I?", "zh": "我叫错名字了，是吧？", "cat": "normal", "dir": "both"}
-{"en": "Wasn't sure you'd come.", "zh": "还以为你不来了呢。", "cat": "normal", "dir": "both"}
+{"en": "Wasn't sure you'd come.", "zh": "我还不确定你会不会来呢。", "cat": "normal", "dir": "both"}
 {"en": "Go and clean your room out.", "zh": "去把你房间收拾干净。", "cat": "normal", "dir": "both"}
 {"en": "Besides, I can tell you, it was crazy enough in the daytime.", "zh": "再说了，我跟你讲，大白天的就够乱的了。", "cat": "normal", "dir": "both"}
 {"en": "He kissed my hands.", "zh": "他亲了我的手。", "cat": "normal", "dir": "both"}
@@ -333,7 +332,7 @@
 {"en": "No exception to that rule, ever!", "zh": "这条规矩没有例外，永远没有！", "cat": "normal", "dir": "both"}
 {"en": "Well. Well, I-I'll give him a real talking-to.", "zh": "行，行，我、我去好好说说他。", "cat": "normal", "dir": "both"}
 {"en": "I'll need 30 seconds. And we'll need a truck.", "zh": "给我三十秒。还得弄辆卡车。", "cat": "normal", "dir": "both"}
-{"en": "Children need religion. They can always give it up later.", "zh": "孩子需要信点什么，反正长大了随时可以不信。", "cat": "normal", "dir": "both"}
+{"en": "Children need religion. They can always give it up later.", "zh": "孩子需要有信仰，反正以后随时可以不信。", "cat": "normal", "dir": "both"}
 {"en": "But they stay, that much is certain.", "zh": "不过他们不走，这一点可以肯定。", "cat": "normal", "dir": "both"}
 {"en": "Okay, we're almost done.", "zh": "好，马上就完事了。", "cat": "normal", "dir": "both"}
 {"en": "And I'll help you. That way we can be on TV.", "zh": "我来帮你，这样咱们就能上电视了。", "cat": "normal", "dir": "both"}
@@ -346,7 +345,7 @@
 {"en": "Listen, I'm due in court in a few minutes.", "zh": "我跟你说，再过几分钟我得出庭了。", "cat": "normal", "dir": "both"}
 {"en": "I say we tack on 25%.", "zh": "我看再加个百分之二十五。", "cat": "normal", "dir": "both"}
 {"en": "No. He stole your thing, not your dream.", "zh": "不对，他偷的是你的东西，又不是你的梦想。", "cat": "normal", "dir": "both"}
-{"en": "Your dad taught me but he wasn't perfect.", "zh": "你爸教过我，不过他也不是样样都行。", "cat": "normal", "dir": "both"}
+{"en": "Your dad taught me but he wasn't perfect.", "zh": "你爸教过我，不过他也不是十全十美。", "cat": "normal", "dir": "both"}
 {"en": "Let the music play!", "zh": "音乐放起来！", "cat": "normal", "dir": "both"}
 {"en": "Doesn't matter if she does or if she doesn't. That's not the point.", "zh": "她是不是都无所谓，这不是重点。", "cat": "normal", "dir": "both"}
 {"en": "Yeah, no, no. I wanna see you, too. Yeah.", "zh": "嗯，没有没有，我也想见你。嗯。", "cat": "normal", "dir": "both"}
@@ -634,8 +633,6 @@
 {"en": "I'm looking forward to this production.", "zh": "我特别期待这部戏。", "cat": "normal", "dir": "both"}
 {"en": "We're done in 11 days.", "zh": "再过十一天就完工了。", "cat": "normal", "dir": "both"}
 {"en": "Put on your hat.", "zh": "把帽子戴上。", "cat": "normal", "dir": "both"}
-{"en": "The morning this better be good.", "zh": "大早上的，最好是有正经事。", "cat": "normal", "dir": "both"}
-{"en": "That's a first. Me.", "zh": "真是头一回，居然是我。", "cat": "normal", "dir": "both"}
 {"en": "Six months since our first date.", "zh": "从第一次约会到现在，半年了。", "cat": "normal", "dir": "both"}
 {"en": "No, he hasn't spoken as yet.", "zh": "没有，他到现在一句话都没说。", "cat": "normal", "dir": "both"}
 {"en": "I saw you better when I was blind.", "zh": "我瞎着的时候，反倒更看得清你。", "cat": "normal", "dir": "both"}
@@ -710,7 +707,7 @@
 {"en": "He left via the security fence and ran through the woods.", "zh": "他翻过防护栏，从树林里跑了。", "cat": "normal", "dir": "both"}
 {"en": "The balance was broken.", "zh": "平衡被打破了。", "cat": "normal", "dir": "both"}
 {"en": "We don't know where they come from.", "zh": "我们不知道他们是哪儿来的。", "cat": "normal", "dir": "both"}
-{"en": "And I hated church too.", "zh": "我也不喜欢去教堂。", "cat": "normal", "dir": "both"}
+{"en": "And I hated church too.", "zh": "我以前也特别讨厌去教堂。", "cat": "normal", "dir": "both"}
 {"en": "Yeah, things really picked up the last few days, didn't they.", "zh": "是啊，这几天一下子就热闹起来了，是吧。", "cat": "normal", "dir": "both"}
 {"en": "I think it's a scam.", "zh": "我看就是骗人的。", "cat": "normal", "dir": "both"}
 {"en": "I think I'll take a cigarette break.", "zh": "我去抽根烟歇会儿。", "cat": "normal", "dir": "both"}
@@ -741,7 +738,7 @@
 {"en": "Yes, it was a nice day.", "zh": "是啊，今天天气不错。", "cat": "normal", "dir": "both"}
 {"en": "I don't, and I apologized to the court.", "zh": "我没有，我也跟法庭道过歉了。", "cat": "normal", "dir": "both"}
 {"en": "Take off and don't turn around.", "zh": "快走，别回头。", "cat": "normal", "dir": "both"}
-{"en": "When did you lose your daughter?", "zh": "你女儿是什么时候走的？", "cat": "normal", "dir": "both"}
+{"en": "When did you lose your daughter?", "zh": "你女儿是什么时候走的？", "cat": "normal", "dir": "en-zh"}
 {"en": "Exactly like that. Yeah.", "zh": "对，就是这样。", "cat": "normal", "dir": "both"}
 {"en": "The flowers were lovely.", "zh": "那些花真漂亮。", "cat": "normal", "dir": "both"}
 {"en": "Do not ever point a gun at me, you hear me?", "zh": "永远别拿枪指着我，听见没有？", "cat": "normal", "dir": "both"}
@@ -955,7 +952,7 @@
 {"en": "This one goes there, that one goes there.", "zh": "这个放那边，那个放那边。", "cat": "normal", "dir": "both"}
 {"en": "You can move your chair, too, you know.", "zh": "你也可以挪挪你的椅子啊。", "cat": "normal", "dir": "both"}
 {"en": "It isn't right, your being all cooped up in here.", "zh": "你老这么闷在屋里可不行。", "cat": "normal", "dir": "both"}
-{"en": "Your mother died here. She did.", "zh": "你妈妈就是在这儿走的，真的。", "cat": "normal", "dir": "both"}
+{"en": "Your mother died here. She did.", "zh": "你妈妈就是在这儿走的，真的。", "cat": "normal", "dir": "en-zh"}
 {"en": "She is even more impossible to predict than war.", "zh": "她比打仗还难捉摸。", "cat": "normal", "dir": "both"}
 {"en": "Second of all, he had me in an arm bar, okay?", "zh": "第二，是他锁住了我的胳膊，好吗？", "cat": "normal", "dir": "both"}
 {"en": "I'm supposed to be learning total self-sufficiency.", "zh": "我应该学着什么都靠自己。", "cat": "normal", "dir": "both"}
@@ -1074,7 +1071,6 @@
 {"en": "Can't take a joke.", "zh": "开不起玩笑。", "cat": "normal", "dir": "both"}
 {"en": "My god, why would she do that?", "zh": "天哪，她干嘛要这样？", "cat": "normal", "dir": "both"}
 {"en": "There's nothing that could get back to you.", "zh": "查不到你头上的。", "cat": "normal", "dir": "both"}
-{"en": "They're in the tank!", "zh": "他们在水箱里！", "cat": "normal", "dir": "both"}
 {"en": "Wanna play some soccer?", "zh": "踢会儿足球吗？", "cat": "normal", "dir": "both"}
 {"en": "Right. I want you to stay on him. You understand?", "zh": "好，你给我盯紧他，明白吗？", "cat": "normal", "dir": "both"}
 {"en": "She's great. So blunt.", "zh": "她太棒了，说话特别直。", "cat": "normal", "dir": "both"}
@@ -1142,7 +1138,6 @@
 {"en": "Did you know them?", "zh": "你认识他们吗？", "cat": "normal", "dir": "both"}
 {"en": "I'll be good to you and love you truly, always.", "zh": "我会对你好的，真心爱你，一辈子。", "cat": "normal", "dir": "both"}
 {"en": "What if I drop cookery?", "zh": "我要是不上烹饪课了呢？", "cat": "normal", "dir": "both"}
-{"en": "I've got his voice.", "zh": "我听到他的声音了。", "cat": "normal", "dir": "both"}
 {"en": "It could not be otherwise.", "zh": "也只能这样了。", "cat": "normal", "dir": "both"}
 {"en": "You kept calling him?", "zh": "你一直给他打电话？", "cat": "normal", "dir": "both"}
 {"en": "Perhaps he just forgot about us.", "zh": "他可能就是把咱们给忘了。", "cat": "normal", "dir": "both"}
@@ -1191,7 +1186,6 @@
 {"en": "And I like them warm.", "zh": "我喜欢热乎的。", "cat": "normal", "dir": "both"}
 {"en": "There is no second place.", "zh": "没有第二名这一说。", "cat": "normal", "dir": "both"}
 {"en": "Fifty bucks. Fifty bucks?", "zh": "五十块。五十块？", "cat": "normal", "dir": "both"}
-{"en": "Can't we get him out of the tank?", "zh": "不能把他从水箱里弄出来吗？", "cat": "normal", "dir": "both"}
 {"en": "It proves we're not doing the job.", "zh": "这说明我们没把活干好。", "cat": "normal", "dir": "both"}
 {"en": "I cannot move my arms, my legs.", "zh": "我胳膊腿都动不了。", "cat": "normal", "dir": "both"}
 {"en": "I can't believe this. We got a family now. This is what you wanted.", "zh": "真不敢相信，咱们现在有家了，这不就是你想要的吗。", "cat": "normal", "dir": "both"}
@@ -1299,7 +1293,7 @@
 {"en": "I couldn't agree more.", "zh": "我完全同意。", "cat": "idiom", "dir": "both"}
 {"en": "What's eating you?", "zh": "你怎么了，有心事？", "cat": "idiom", "dir": "both"}
 {"en": "Who died and made you boss?", "zh": "谁让你来管事了？", "cat": "idiom", "dir": "both"}
-{"en": "Don't jinx it.", "zh": "别乌鸦嘴。", "cat": "idiom", "dir": "both"}
+{"en": "Don't jinx it.", "zh": "别乌鸦嘴。", "cat": "idiom", "dir": "en-zh"}
 {"en": "Fingers crossed.", "zh": "但愿一切顺利。", "cat": "idiom", "dir": "both"}
 {"en": "Long story short, we broke up.", "zh": "长话短说，我们分手了。", "cat": "idiom", "dir": "both"}
 {"en": "I ran into my ex yesterday.", "zh": "我昨天碰见前任了。", "cat": "idiom", "dir": "both"}
@@ -1323,7 +1317,7 @@
 {"en": "I missed my connection.", "zh": "我没赶上转机。", "cat": "idiom", "dir": "both"}
 {"en": "Take your time, no rush.", "zh": "慢慢来，不着急。", "cat": "idiom", "dir": "both"}
 {"en": "After you.", "zh": "您先请。", "cat": "idiom", "dir": "both"}
-{"en": "I'm good, thanks.", "zh": "我不用了，谢谢。", "cat": "idiom", "dir": "both"}
+{"en": "I'm good, thanks.", "zh": "我不用了，谢谢。", "cat": "idiom", "dir": "en-zh"}
 {"en": "You look like you've seen a ghost.", "zh": "你脸色怎么这么难看，跟见了鬼似的。", "cat": "idiom", "dir": "both"}
 {"en": "Don't sweat it.", "zh": "别放在心上。", "cat": "idiom", "dir": "both"}
 {"en": "Now you're talking.", "zh": "这还差不多。", "cat": "idiom", "dir": "both"}
@@ -1385,7 +1379,7 @@
 {"en": "It's my treat. Don't fight me on it.", "zh": "我请客，你别跟我抢。", "cat": "idiom", "dir": "both"}
 {"en": "Let me buy you dinner sometime.", "zh": "改天请你吃饭。", "cat": "idiom", "dir": "both"}
 {"en": "Come by anytime.", "zh": "有空常来玩。", "cat": "idiom", "dir": "both"}
-{"en": "Don't be a stranger, you're one of us.", "zh": "别见外，都是自己人。", "cat": "idiom", "dir": "both"}
+{"en": "No need to be so polite, you're one of us.", "zh": "别见外，都是自己人。", "cat": "idiom", "dir": "both"}
 {"en": "She talks tough, but she's all heart.", "zh": "她刀子嘴豆腐心。", "cat": "idiom", "dir": "both"}
 {"en": "You sure know what to say.", "zh": "你真会说话。", "cat": "idiom", "dir": "both"}
 {"en": "That's not what I meant.", "zh": "我不是那个意思。", "cat": "idiom", "dir": "both"}
@@ -1481,7 +1475,7 @@
 {"en": "Stop, stop, I'm too sensitive.", "zh": "停停停，太敏感了。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-climax-001"}
 {"en": "I wanna get there at the same time as you, so tell me when you're nearly done, okay?", "zh": "我想跟你一起到，你快了就跟我说，好吗？", "cat": "intimate", "dir": "both", "dlg": "en-trnp-climax-002"}
 {"en": "Come all over my stomach, I wanna see it.", "zh": "射我肚子上，我想看。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-climax-002"}
-{"en": "Say when.", "zh": "要停就说。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-climax-002"}
+{"en": "Say when.", "zh": "要停就说。", "cat": "intimate", "dir": "en-zh", "dlg": "en-trnp-climax-002"}
 {"en": "I reckon I'm about ten seconds from finishing, slow down.", "zh": "我感觉再有十秒就要射了，慢点。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-climax-002"}
 {"en": "Cum on my face.", "zh": "射我脸上。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-climax-003"}
 {"en": "I can't hold on much longer.", "zh": "我快忍不住了。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-climax-003"}
@@ -1612,20 +1606,20 @@
 {"en": "Just so you know, I'm wearing the thing you like and absolutely nothing else under this coat.", "zh": "跟你说一声，我穿着你喜欢的那件，外套里面别的什么都没有。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-000"}
 {"en": "Describe it. Slowly.", "zh": "说说是什么样的，慢慢说。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-001"}
 {"en": "Tell me what you'd do if I was there.", "zh": "跟我说说，我要是在你身边，你会干什么。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-001"}
-{"en": "Gonna make you cum so hard on Friday.", "zh": "周五我要让你爽到不行。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-001"}
+{"en": "Gonna make you cum so hard on Friday.", "zh": "周五我要让你爽到不行。", "cat": "intimate", "dir": "en-zh", "dlg": "en-trnp-flirt-001"}
 {"en": "I want to kiss every inch of you.", "zh": "我想把你全身上下亲个遍。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-001"}
 {"en": "Okay, real talk, that picture you sent has been living in my head rent free all day.", "zh": "说真的，你发的那张照片在我脑子里转了一整天。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-002"}
 {"en": "Whatcha wearing, handsome?", "zh": "穿什么呢，帅哥？", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-002"}
 {"en": "Keen for a cheeky one tonight?", "zh": "今晚想不想来一发？", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-002"}
 {"en": "I'm so horny right now.", "zh": "我现在好想要。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-002"}
-{"en": "haha ur so bad", "zh": "哈哈你好坏", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-003"}
+{"en": "haha ur so bad", "zh": "哈哈你好坏", "cat": "intimate", "dir": "en-zh", "dlg": "en-trnp-flirt-003"}
 {"en": "I bite, just so you know.", "zh": "先说好，我可是会咬人的。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-003"}
 {"en": "I love it when you talk like that.", "zh": "我就喜欢你这么说话。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-003"}
 {"en": "Want you. Now.", "zh": "想要你，现在就要。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-003"}
 {"en": "I wanna fuck you so bad.", "zh": "我太想操你了。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-004"}
 {"en": "Nudes or it didn't happen.", "zh": "没裸照我可不信。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-004"}
 {"en": "Saw the pic. Had to sit down.", "zh": "照片看到了，看得我腿都软了，得坐下缓缓。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-004"}
-{"en": "dtf tonight?", "zh": "今晚约吗？", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-004"}
+{"en": "dtf tonight?", "zh": "今晚约吗？", "cat": "intimate", "dir": "en-zh", "dlg": "en-trnp-flirt-004"}
 {"en": "Just so you know, I'm wearing the thing you bought me under my work clothes right now.", "zh": "跟你说一声，我现在上班衣服里面穿的就是你给我买的那件。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-005"}
 {"en": "I've got that perfume on, the one that made you lose your mind in the elevator last time.", "zh": "我喷了那款香水，就是上次在电梯里让你把持不住的那款。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-005"}
 {"en": "I've still got your shirt, and I may or may not be wearing it in bed right now.", "zh": "你那件衬衫还在我这儿呢，我现在说不定正穿着它躺在床上哦。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-flirt-005"}
@@ -1690,7 +1684,7 @@
 {"en": "Slide your hand into my boxers.", "zh": "手伸进我内裤里。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-foreplay-008"}
 {"en": "Let me see you. All of you.", "zh": "让我看看你，全都让我看看。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-foreplay-009"}
 {"en": "I can feel your boner against my leg.", "zh": "我感觉到你硬了，顶着我的腿呢。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-foreplay-009"}
-{"en": "Give me your mouth.", "zh": "亲我。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-foreplay-009"}
+{"en": "Give me your mouth.", "zh": "亲我。", "cat": "intimate", "dir": "en-zh", "dlg": "en-trnp-foreplay-009"}
 {"en": "Take your bra off, I wanna see those tits.", "zh": "把胸罩脱了，我想看你的奶子。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-foreplay-009"}
 {"en": "Tease me a little longer, I dare you.", "zh": "有本事你再撩我一会儿试试。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-foreplay-010"}
 {"en": "Kiss me.", "zh": "吻我。", "cat": "intimate", "dir": "both", "dlg": "en-trnp-foreplay-010"}
@@ -2185,7 +2179,7 @@
 {"en": "It'll be ready to pick up Thursday.", "zh": "周四就可以来取。", "cat": "daily", "dir": "both"}
 {"en": "The landlord's putting the rent up.", "zh": "房东要涨房租。", "cat": "daily", "dir": "both"}
 {"en": "Utilities are separate.", "zh": "水电另算。", "cat": "daily", "dir": "both"}
-{"en": "It's month to month.", "zh": "按月租，随时可以退。", "cat": "daily", "dir": "both"}
+{"en": "It's month to month.", "zh": "按月租的。", "cat": "daily", "dir": "both"}
 {"en": "You'll get your deposit back when you move out.", "zh": "搬走的时候押金退给你。", "cat": "daily", "dir": "both"}
 {"en": "The place is a dump.", "zh": "那地方又脏又破。", "cat": "daily", "dir": "both"}
 {"en": "We're splitting it three ways.", "zh": "我们三个人平摊。", "cat": "daily", "dir": "both"}
@@ -2194,11 +2188,11 @@
 {"en": "It's boiling in here.", "zh": "这里热死了。", "cat": "daily", "dir": "both"}
 {"en": "I'm freezing my butt off.", "zh": "我快冻死了。", "cat": "daily", "dir": "both"}
 {"en": "What are you in the mood for?", "zh": "你想吃点什么？", "cat": "daily", "dir": "both"}
-{"en": "I'm easy.", "zh": "我都行。", "cat": "daily", "dir": "both"}
+{"en": "I'm easy.", "zh": "我都行。", "cat": "daily", "dir": "en-zh"}
 {"en": "I could go for some noodles.", "zh": "我还挺想吃面的。", "cat": "daily", "dir": "both"}
 {"en": "Want to come with?", "zh": "要不要一起来？", "cat": "daily", "dir": "both"}
-{"en": "I'll pass.", "zh": "我就不了。", "cat": "daily", "dir": "both"}
-{"en": "I'm in!", "zh": "我来！", "cat": "daily", "dir": "both"}
+{"en": "I'll pass.", "zh": "我就不了。", "cat": "daily", "dir": "en-zh"}
+{"en": "I'm in!", "zh": "我来！", "cat": "daily", "dir": "en-zh"}
 {"en": "Can I get in on this?", "zh": "能带我一个吗？", "cat": "daily", "dir": "both"}
 {"en": "Who's up for a game?", "zh": "谁想来一局？", "cat": "daily", "dir": "both"}
 {"en": "We got crushed.", "zh": "我们输惨了。", "cat": "daily", "dir": "both"}

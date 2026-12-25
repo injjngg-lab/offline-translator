@@ -4,7 +4,10 @@
       → sheet.md：按对话排，带场景和前文，每句几个译文打乱成 A/B/…；key.json：谁是谁，打完分才看
   python3 tests/natural/blind.py score 输出目录                    读 grades.json：{"句子 id": {"A": 分, …}}
 
-分：2 = 意思对、放在这段对话里像母语者说的；1 = 意思对但生硬、逐词对应或不合语境（算没过）；0 = 意思错或漏了要紧的内容。
+打分先后（用户 12-25“整句意思没错是最重要的，软件是给人用的，人要看的懂理解，然后是自然，通畅，地道”）：
+  0 = 连起来整句意思不对、漏了要紧内容，或看不懂（每个词都对得上也算 0）；1 = 整句意思对、看得懂，但生硬或不合语境；
+  2 = 意思对，放在这段对话里像母语者说的。
+比模型先看“整句意思对”（1+2）的比例，不能比现用的低；再看“又对又地道”（2）的比例。
 """
 import json
 import random
@@ -40,9 +43,11 @@ def score(out):
         for letter, names in m.items():
             for n in names:
                 c[n, dirs[i]][g[i][letter]] += 1
-    print("| 模型 | 方向 | 地道（过） | 意思对但生硬 | 错 | 过的比例 |\n|---|---|---|---|---|---|")
+    print("| 模型 | 方向 | 整句意思对 | 又对又地道 | 句数 |\n|---|---|---|---|---|")
     for (n, d), (bad, stiff, ok) in sorted(c.items()):
-        print(f"| {n} | {d} | {ok} | {stiff} | {bad} | {ok / (bad + stiff + ok):.0%} |")
+        t = bad + stiff + ok
+        print(f"| {n} | {d} | {(stiff + ok) / t:.0%} | {ok / t:.0%} | {t} |")
+
 
 
 if __name__ == "__main__":

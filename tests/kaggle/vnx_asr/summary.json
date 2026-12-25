@@ -10,47 +10,47 @@
    "sub_types": 1106
   },
   "train": {
-   "rows": 9904,
-   "en-zh asr-syn-en": 542,
-   "en-zh 普通": 2429,
+   "rows": 9877,
+   "en-zh asr-syn-en": 543,
+   "en-zh 普通": 2423,
    "vi-zh 普通": 2654,
-   "zh-en asr-syn-zh": 284,
-   "zh-en 普通": 2252,
-   "zh-th 普通": 1743
+   "zh-en asr-syn-zh": 280,
+   "zh-en 普通": 2240,
+   "zh-th 普通": 1737
   },
   "val": {
-   "rows": 357,
-   "en-zh asr-syn-en": 40,
+   "rows": 352,
+   "en-zh asr-syn-en": 34,
    "en-zh 普通": 145,
    "vi-zh 普通": 21,
-   "zh-en asr-syn-zh": 14,
+   "zh-en asr-syn-zh": 15,
    "zh-en 普通": 89,
    "zh-th 普通": 48
   },
   "examples": [
    [
-    "Hi, Daddy! It's me. Did you get the birthday card I mailed you?",
-    "Hi, Daddy! Is me. Did you've get the birthday card I mailed you?"
+    "Ha! Sounds like he's training you. Does he still lick everybody's face?",
+    "Ha! Sounds like he's training you. Does he still lick everybody's thanks?"
    ],
    [
-    "就那个谁嘛，去年年会上跟她一块儿唱歌的那个，搞设计的，戴个眼镜儿，我当时就觉得这俩有戏，你还说不可能，你看，这不就成了嘛。",
-    "就那个谁嘛，去年年会上跟她一块儿唱歌的那个，搞设计的，戴个眼镜儿，我当时就觉得着俩有戏，你还说不可能，你看，这不就成了嘛。"
+    "别说了别说了，明天开始，真的。",
+    "别说了别说了，明天开始，疹的。"
    ],
    [
-    "How do I know when it's ready?",
-    "How do I'll thou when it's ready?"
+    "It's burning already. How long do I hold?",
+    "It's squirting already. How long do I hold?"
    ],
    [
-    "Did you see the health report? Chlamydia cases are up thirty percent.",
-    "Since you see the health report? Chlamydia cases are out thirty percent."
+    "可以了，刚好20公斤。充电宝不能托运，您箱子里有没有？",
+    "可以了，刚好20公斤。充电宝不能托运，您香子里有没有？"
    ],
    [
-    "The ground's rock hard. I can barely get the shovel in.",
-    "This ground's rock hard. I'll can barely go the shovel in."
+    "Dude, you gotta get that looked at. Gimme twenty minutes, I'll swing by.",
+    "Dude. You gotta get i'm starting the look at. Gimme twenty minutes, I'll swing by."
    ],
    [
-    "Does it itch more at night? Any new soap or detergent?",
-    "Does itch more at night? Any you soap or detergent?"
+    "I'll believe it when I see it. Pass me the sports section?",
+    "I'll believe it when I see it. Pass me this sports section?"
    ]
   ]
  },
@@ -65,28 +65,28 @@
    "sub_types": 1106
   },
   "train": {
-   "rows": 13786,
+   "rows": 13746,
    "en-zh asr-real": 899,
-   "en-zh asr-syn-en": 827,
+   "en-zh asr-syn-en": 818,
    "en-zh 成人": 1168,
-   "en-zh 普通": 2429,
+   "en-zh 普通": 2423,
    "vi-zh 成人": 264,
    "vi-zh 普通": 2654,
-   "zh-en asr-syn-zh": 415,
-   "zh-en 成人": 854,
-   "zh-en 普通": 2252,
+   "zh-en asr-syn-zh": 411,
+   "zh-en 成人": 851,
+   "zh-en 普通": 2240,
    "zh-th 成人": 281,
-   "zh-th 普通": 1743
+   "zh-th 普通": 1737
   },
   "val": {
-   "rows": 751,
+   "rows": 745,
    "en-zh asr-real": 101,
    "en-zh asr-syn-en": 96,
    "en-zh 成人": 112,
    "en-zh 普通": 145,
    "vi-zh 成人": 43,
    "vi-zh 普通": 21,
-   "zh-en asr-syn-zh": 30,
+   "zh-en asr-syn-zh": 24,
    "zh-en 成人": 38,
    "zh-en 普通": 89,
    "zh-th 成人": 28,
@@ -94,28 +94,28 @@
   },
   "examples": [
    [
-    "God, yes. Call me names, it gets me so fucking wet.",
-    "Could. Yes. Caller me names, it gets me so fucking wet."
+    "Oh god, yes. Use your tongue, right on my clit.",
+    "O god. Yes. Use your tongue, right on a clit."
    ],
    [
-    "看你那副贱样，鸡巴都流水了，还装正经？",
-    "看你那副贱样，机巴都流水了，还撞正经？"
+    "Ms. Carter, could you step into my office and close the door?",
+    "Ms. Carter, can you step in my office and of door?"
    ],
    [
-    "Tell me how much you love this cock. Louder. I want the neighbors to know whose pussy this is.",
-    "Tell me how much you love this cop. Louder our own neighbors to know what's busy this is."
+    "Then let's go. I'm gonna go down on you before your coat's even off.",
+    "Then let's go. I'm gonna go down on you before you coat's off."
    ],
    [
-    "You don't. But I shouldn't have yelled. I'm sorry I yelled.",
-    "He don't. Pay I shouldn't have yelled. I'm sorry I yelled."
+    "Anything? Then come around this desk and get on your knees.",
+    "Anything? Then come around this desk and meet on your knees."
    ],
    [
-    "我刚看的那部剧也是，女主出轨，跟男二上床那段拍得特别长。",
-    "我刚看的那部剧也是，女主出轨，跟男二上床哪段拍得特别长。"
+    "Okay, on your back. Feet flat on the floor, knees bent.",
+    "Okay. On you back. Beat fat on the floor. Knees bent."
    ],
    [
-    "Put on the strap-on and fuck me.",
-    "Put all the strap on and fuck me."
+    "Get down there and lick my pussy till I come.",
+    "Own there and lick my pussy till I come."
    ]
   ]
  }
