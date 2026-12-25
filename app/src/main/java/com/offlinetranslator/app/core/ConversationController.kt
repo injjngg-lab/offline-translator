@@ -86,6 +86,8 @@ data class Message(
     val tailParas: List<Para> = emptyList(),
     /** 旁听“区分说话人”（D-016S）：第几个人说的（从 0 起，界面显示“说话人 编号+1”）；null = 没分（没开、模型没下载、太短） */
     val speaker: Int? = null,
+    /** 什么时候说的（毫秒，加进对话时记下）；0 = 不知道 */
+    val at: Long = 0L,
 ) {
     /** 界面显示的一小段一小段：正文 + 还在说的草稿 */
     fun shownParas(): List<Para> = Paragraphs.group(rawParas(), fromLang, toLang)
@@ -150,6 +152,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     companion object {
         /** 按意思切段的总开关（D-001D；整机测试对比用） */
         @Volatile var SMART_CUT = true
+        /** 多久以内说的话算“刚说过”，快模型翻下一句时带上（D-002N） */
+        private const val CONTEXT_FRESH_MS = 120_000L
+
         /** 声音太小的提示：信噪比低于多少、连着几段 */
         private const val QUIET_SEGS = 2
         /** 放大到这么多倍以上算“声音太小”（D-032L 放大上限提到 32 倍后单独定，仍是原来的 16 倍那一档） */
@@ -574,7 +579,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     // 耳机同传：声音只在耳机里，麦克风录不到，念的时候照常听、不消回声、不显示“正在朗读”（不打断对方的话）
                     capture?.cancelEcho = false
                     capture?.paused = false
-                    if (!speaking) earClock.reset()
+                    if (!speaking) earClock.drained(System.nanoTime() / 1_000_000)
                     _state.update { it.copy(speaking = false) }
                     return@collectLatest
                 }
@@ -824,16 +829,18 @@ class ConversationController(context: Context, val settings: Settings, val model
     // ============================== 耳机同传（R89，D-001J） ==============================
 
     /** 看看耳机同传该不该生效（进出旁听、改开关、插拔耳机、开始听时调用） */
-    fun refreshEar() {
+    fun refreshEar(rebuild: Boolean = false) {
         val want = listenMode && settings.earInterp && earRoute.headphonesOn()
-        if (want == earOn) return
+        if (want == earOn) {
+            // 换了语言（审查线 12-25）：开着的耳机同传要按新语言重来——念的进度、单独翻好的半截都是旧语言的，
+            // 等法也按新的对方语言选；只念换语言以后的新话
+            if (want && rebuild) synchronized(earLock) { startEar() }
+            return
+        }
         earOn = want
         if (want) {
-            ear = EarFollow(TurnWindow.isTight(settings.myLang), ::translateEarRest)
-            earRest.clear(); earRestSince.clear()
+            synchronized(earLock) { startEar() }
             earMuted = _state.value.activeSide == null
-            earStartId = _state.value.messages.maxOfOrNull { it.id } ?: 0L
-            earClock.reset()
             // 正在念的（按“朗读开”念的）念完不再暂停收音
             capture?.paused = false
             capture?.cancelEcho = false
@@ -848,6 +855,20 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         _state.update { it.copy(earInterp = want, speaking = if (want) false else it.speaking) }
     }
+
+    /** 耳机同传从头来：新的跟念、清掉单独翻好的半截、只念现在以后的新话 */
+    private fun startEar() {
+        val from = settings.partnerLang
+        val wait = if (EarWait.usedFor(from)) EarWait(cutKit(from)?.rule, TurnWindow.isTight(from)) else null
+        ear = EarFollow(TurnWindow.isTight(settings.myLang), ::translateEarRest, wait)
+        earRest.clear(); earRestSince.clear()
+        earStartId = _state.value.messages.maxOfOrNull { it.id } ?: 0L
+        earClock.reset()
+    }
+
+    /** 耳机同传换语速、开关自动加快（旁听页和设置里）：排着还没念的也马上按新的念 */
+    fun setEarSpeed(speed: Float) { settings.earSpeed = speed }
+    fun setEarAuto(on: Boolean) { settings.earAuto = on }
 
     /** 每 150 毫秒看一次屏幕上的译文，把定下来的新部分按顺序交去念 */
     private fun earTick() = synchronized(earLock) {
@@ -866,18 +887,22 @@ class ConversationController(context: Context, val settings: Settings, val model
                 // 正文 + 边说边出草稿的小段：草稿里固定下来的小半句先念（第一声不等停顿切段）；灰字（draft）的正文本身就是草稿拼的
                 val body = m.paras.ifEmpty { if (m.source.isBlank() && m.translation.isBlank()) emptyList() else listOf(Para(m.source, m.translation)) }
                 val tail = if (m.tailSource.isEmpty() && m.tailTranslation.isEmpty()) emptyList() else m.tailParas.ifEmpty { listOf(Para(m.tailSource, m.tailTranslation)) }
-                EarFollow.Item(m.id, m.translation, m.faint, final, body + tail)
+                // 灰字那条（还没切出第一段）整条都是草稿；其他的正文是准确版，草稿小段接在后面
+                EarFollow.Item(m.id, m.translation, m.faint, final, body + tail, draftFrom = if (m === pv || m.draft) 0 else body.size)
             }.toList()
-        val out = f.update(items)
+        val tick = System.nanoTime() / 1_000_000
+        val out = f.update(items, tick, earClock.backlog(tick), earClock.idle(tick))
         if (out.isEmpty() || earMuted) return@synchronized
         val to = settings.myLang
         for (t in out) {
             val now = System.nanoTime() / 1_000_000
-            val rate = earClock.push(now, t, to, settings.ttsSpeed)
+            val back = earClock.backlog(now)
+            val rate = earClock.push(now, t, to, settings.earSpeed, settings.earAuto)
             earLog.add(Triple(now, t, rate))
             while (earLog.size > 400) earLog.removeAt(0)
-            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("ear", mapOf("chars" to t.length, "rate" to rate, "backlog" to earClock.backlog(now), "rewrites" to f.rewrites)) }
-            speaker.enqueue(t, to, rate)
+            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("ear", mapOf("chars" to t.length, "rate" to rate, "backlog" to back, "rewrites" to f.rewrites)) }
+            // 加快多少按交出去时排了多少算；底数（用户选的耳机语速）轮到念时再取，中途换档排着的也马上变
+            speaker.enqueueEar(t, to) { EarPace.rate(back, settings.earSpeed, settings.earAuto) }
         }
     }
 
@@ -1947,6 +1972,22 @@ class ConversationController(context: Context, val settings: Settings, val model
         val text = newText.trim()
         if (m.status != MsgStatus.DONE || text.isEmpty() || text == m.source.trim()) return
         names.learn(m.source, text, m.fromLang)
+        redoTranslation(m, text, another = false)
+    }
+
+    /**
+     * 换个译法（D-003N）：原文没听错、但译文意思不对或看不懂时，不用快速小模型，换大一号的模型带着前两句重翻。
+     * 译文原地换掉，不自动朗读；换了模型译出来还是一样就提示一句。
+     */
+    fun retranslate(id: Long) {
+        val m = _state.value.messages.firstOrNull { it.id == id } ?: return
+        if (m.status != MsgStatus.DONE || m.source.isBlank()) return
+        redoTranslation(m, m.source.trim(), another = true)
+    }
+
+    /** 气泡 [m] 按原文 [text] 重翻；[another] = 换大一号的模型（换个译法），否则照平常的走 */
+    private fun redoTranslation(m: Message, text: String, another: Boolean) {
+        val id = m.id
         synchronized(holdLock) {
             turns.remove(id)
             if (hold?.msgId == id) hold = null
@@ -1954,7 +1995,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val from = m.fromLang
         val to = m.toLang
         val before = _state.value.messages.takeWhile { it.id != id }
-            .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }.takeLast(6).map { Turn(it.fromLang, it.source, it.translation) }
+            .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }.takeLast(6).map { asTurn(it, m.at) }
         updateMessage(id) { it.copy(source = text, status = MsgStatus.TRANSLATING, error = null, timing = null, paras = emptyList()) }
         val since = historyStore.epoch
         typing.incrementAndGet()
@@ -1963,15 +2004,19 @@ class ConversationController(context: Context, val settings: Settings, val model
             try {
                 var lastUi = 0L
                 val out = mtLock.withLock {
-                    offline.translateStreaming(text, from, to, before) { p ->
-                        val now = System.nanoTime() / 1_000_000
-                        // 新译文不比旧的短时再换上（不先缩短再变长）
-                        if (p.length >= old.length && now - lastUi >= PARTIAL_UI_MS) {
-                            lastUi = now
-                            updateMessage(id) { it.copy(translation = p) }
+                    offline.preferQuality = another
+                    try {
+                        offline.translateStreaming(text, from, to, before) { p ->
+                            val now = System.nanoTime() / 1_000_000
+                            // 新译文不比旧的短时再换上（不先缩短再变长）
+                            if (p.length >= old.length && now - lastUi >= PARTIAL_UI_MS) {
+                                lastUi = now
+                                updateMessage(id) { it.copy(translation = p) }
+                            }
                         }
-                    }
+                    } finally { offline.preferQuality = false }
                 }
+                if (another && out.trim() == old.trim()) notice(tr("换了模型，译法还是一样"))
                 // 改原文后的重翻走离线：原来的“联网翻译”标记去掉
                 if (out.isNotBlank()) updateMessage(id) { it.copy(online = false) }
                 if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
@@ -2231,6 +2276,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 先记“语言换过了”再停收音：收尾时交出的最后半句和还排着队的话都是按旧语言说的，处理到时作废（审查 A3）
         langGen
         stopListening()
+        // 耳机同传开着时换语言（自己的语言、对方语言、对调都算）：跟念从头来（念的进度、等法、单独翻好的半截都按新语言）
+        if (!tierChanged) refreshEar(rebuild = true)
         // 换了语言（包括对调）多半是换了场合：不把前面的亲密语境带过来
         resetAdultContext()
         // 桌面小组件上写着语言对，跟着换（F4）
@@ -2941,9 +2988,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun history(from: Lang, to: Lang): List<Turn> = _state.value.messages
         .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }
         .takeLast(6)
-        .map { Turn(it.fromLang, it.source, it.translation) }
+        .map { asTurn(it, System.currentTimeMillis()) }
 
-    private fun addMessage(m: Message) = _state.update { it.copy(messages = (it.messages + m).takeLast(200)) }
+    /** 当前文用；[now] = 要翻的那句是什么时候说的 */
+    private fun asTurn(m: Message, now: Long) = Turn(m.fromLang, m.source, m.translation, fresh = m.at > 0 && now - m.at in 0..CONTEXT_FRESH_MS)
+
+    private fun addMessage(m0: Message) {
+        val m = if (m0.at > 0) m0 else m0.copy(at = System.currentTimeMillis())
+        _state.update { it.copy(messages = (it.messages + m).takeLast(200)) }
+    }
     private fun removeMessage(id: Long) = _state.update { s -> s.copy(messages = s.messages.filterNot { it.id == id }) }
     private fun updateMessage(id: Long, f: (Message) -> Message) =
         _state.update { s -> s.copy(messages = s.messages.map { if (it.id == id) f(it) else it }) }

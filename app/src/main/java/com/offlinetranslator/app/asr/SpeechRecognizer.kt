@@ -192,7 +192,7 @@ class SpeechRecognizer(
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
-                val r = screenFirst { draftLock.withLock { if (!alive()) return ""; if (cutting) heard(pack, lang, samples) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples)) } }
+                val r = screenFirst { draftLock.withLock { if (!alive()) return ""; if (cutting) (sameCut(samples) ?: heard(pack, lang, samples)) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples)) } }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
                 return fixZh(cleanup(r.text, lang), lang, pack)
             }
@@ -223,6 +223,21 @@ class SpeechRecognizer(
         val r = draftLock.withLock { if (!alive()) return null; heard(pack, lang, samples) }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return RawHeard("", emptyArray(), FloatArray(0))
         return RawHeard(r.text, r.tokens, r.timestamps)
+    }
+
+    /**
+     * 屏幕草稿直接用切段刚认过的结果（调用方拿着 [draftLock]）：一直说话时切段每 0.5 秒从段首认一遍，屏幕草稿也从段首认一遍，
+     * 同一截录音在同一份识别器上认两次，一段越长越慢（7 秒的段一次 3 秒），模拟器中文原文贴着 6 秒门槛停住（D-001D）。
+     * 两边从同一处开始、切段那次最多短 0.4 秒时就拿来用，草稿晚 0.4 秒以内。开头不同（中文段首多带了录音等）就自己认。
+     */
+    private fun sameCut(samples: FloatArray): OfflineRecognizerResult? {
+        val a = heardAudio ?: return null
+        val r = heardResult ?: return null
+        if (a.size < samples.size - SHARE_SHORT || a.size > samples.size + AudioCapture.SAMPLE_RATE) return null
+        val n = minOf(SHARE_CHECK, a.size, samples.size)
+        if (n == 0) return null
+        for (i in 0 until n) if (a[i] != samples[i]) return null
+        return r
     }
 
     /** 调用方拿着 [draftLock] */
@@ -276,6 +291,8 @@ class SpeechRecognizer(
      * 正在等 [draftLock] 的屏幕草稿有几个：切段（[hearWords]）看到有就先让。只靠公平锁不够：切段在后台一个接一个地认，
      * 屏幕草稿每次只排到一回，混元同时在翻时每次识别要一秒多，模拟器上中文原文仍 6.5～8.6 秒不动（合批三，D-001D）。
      */
+    private val SHARE_SHORT = AudioCapture.SAMPLE_RATE * 2 / 5
+    private val SHARE_CHECK = 1600
     private val screenWaiting = java.util.concurrent.atomic.AtomicInteger(0)
 
     private inline fun <T> screenFirst(block: () -> T): T {

@@ -23,6 +23,9 @@ def main():
     ph = json.loads((HERE / "ph.json").read_text(encoding="utf-8")) if (HERE / "ph.json").exists() else {}
     # 删掉过的写法不许再加回同一条（用户 12-23“以前删掉的词也不会再被收回来”）；要换个意思收，另开一条带对的译文
     removed = {(r["src"], r["form"].lower(), r["id"]) for r in json.loads((HERE / "removed.json").read_text(encoding="utf-8"))}
+    sys.path.insert(0, str(HERE.parent))
+    import lexicon_removed
+    xremoved = lexicon_removed.forms("new_words")   # D-009W 交叉评审删掉的写法：不认，但例句用例照留（R27）
     for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-", "adult3-", "adult4-", "adult5-", "adult6-", "vst2-") for l in LANGS]:
         if not p.exists():
             continue
@@ -34,6 +37,7 @@ def main():
                     re.compile(e[k])
             ent = {k: e[k] for k in KEEP if e.get(k)}
             ent["forms"] = list(dict.fromkeys(f.lower() for f in e["forms"]))   # 同一条里大小写不同的写法并成一个
+            ent["forms"] = [f for f in ent["forms"] if (lang, f) not in xremoved]
             if ent.get("asr"):   # 错写和本条写法一样的去掉（不然识别结果里写对的也会被“纠”成小写：FOMO→fomo、Swifties→swiftie）
                 ent["asr"] = [a for a in ent["asr"] if a.lower() not in ent["forms"]]
                 if not ent["asr"]:
@@ -45,7 +49,8 @@ def main():
                 seen_forms[k] = e["id"]
             if ph.get(e["id"]):   # D-008W：译成这些语言时快模型用占位符（pick_ph.py 按实测定）
                 ent["ph"] = ph[e["id"]]
-            entries.append(ent)
+            if ent["forms"]:
+                entries.append(ent)
             tgts = [t for t in LANGS if t != lang and t in e["tr"]] if lang == "zh" else ["zh"]
             for i, x in enumerate(e["ex"]):   # cid：例句挪到拆出的新词条或换了位置时保留原用例编号（R27 用例不减）
                 for t in tgts:
@@ -64,11 +69,11 @@ def main():
             if last.isascii() and last.isalpha() and len(last) > 3 and not last.endswith(("s", "x", "z", "ch", "sh", "y", "ed", "ing")):
                 add += [f + "s"] + ([f.replace(" ", "-") + "s"] if " " in f and "'" not in f else [])
             for v in add:
-                if ("en", v) not in seen_forms and ("en", v, ent["id"]) not in removed:
+                if ("en", v) not in seen_forms and ("en", v, ent["id"]) not in removed and ("en", v) not in xremoved:
                     seen_forms[("en", v)] = ent["id"]
                     ent["forms"].append(v)
     out = {"_comment": "新词表（R70，D-001W）：tests/bench/new_words/build.py 生成，别手改；改 src/<语言>.json。App: mt/NewWords.kt；对照 tests/bench/new_words.py。",
-           "format": 1, "version": ver, "entries": entries}
+           "format": 1, "version": ver, "entries": entries}   # checked 由 tests/bench/lexicon_guard.py write 查过再写（D-009W）
     (ROOT / "app/src/main/assets/lexicon/new_words.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     d = ROOT / "tests/new_words"
     d.mkdir(exist_ok=True)

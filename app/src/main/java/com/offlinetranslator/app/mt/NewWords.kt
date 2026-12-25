@@ -83,6 +83,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 val a = m.range.first
                 val b = m.range.last + 1
                 if (taken.any { a < it.end && it.start < b }) continue
+                // D-009W：只是常见长词里的一截、两个词中间凑出来的不算
+                if (if (lang == Lang.ZH) ZhWords.accident(low, a, b) else LongWords.inside(low, a, b, lang.code)) continue
                 taken += Hit(a, b, e)
                 used += e.id
                 break
@@ -215,6 +217,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             val sb = StringBuilder()
             var last = 0
             for (m in re.findAll(low)) {
+                if (LongWords.inside(low, m.range.first, m.range.last + 1, lang.code)) continue
                 sb.append(t, last, m.range.first).append(e.forms[0])
                 last = m.range.last + 1
             }
@@ -400,9 +403,12 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             return out
         }
 
+        /** D-009W 交叉评审：生词原样保留让英→中整句意思变差 46 句、变好 1 句，关掉（与 new_words.KEEP_OOV 一致） */
+        const val KEEP_OOV = false
+
         /** 英语生词原样保留的术语（X 翻译成 X） */
         fun keepTerms(text: String, from: Lang, to: Lang, intimate: Boolean): List<Pair<String, String>> {
-            if (from != Lang.EN || to == Lang.EN || intimate || !EnSound.loaded) return emptyList()
+            if (!KEEP_OOV || from != Lang.EN || to == Lang.EN || intimate || !EnSound.loaded) return emptyList()
             return runCatching { EnSound.oovMask(text, enKeep()).second.map { it.second to it.second } }.getOrDefault(emptyList())
         }
 
