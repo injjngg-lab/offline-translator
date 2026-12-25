@@ -67,7 +67,7 @@ class AutoModelTest {
                 val main = ModelCatalog.asrPackFor(x, t)
                 val used = listOfNotNull(main, ModelCatalog.quietAsrPackFor(x), ModelCatalog.noisyAsrPackFor(x, t, main),
                     // 普通话高质量档草稿用 SenseVoice；英语高质量档草稿用 VoxNexus，以前不在高质量档清单里 → 整段没有草稿
-                    ModelCatalog.asrPackFor(x, std))
+                    ModelCatalog.draftAsrPackFor(x) { true })
                 for (p in used) assertTrue("$x（中↔$l $t）用到 ${p.id} 但不会下载", has(p))
             }
         }
