@@ -43,6 +43,27 @@ class TinyTextTest {
     }
 
     @Test
+    fun guardGivesNewVersionOneMoreTry() {
+        val dir = java.nio.file.Files.createTempDirectory("tiny").toFile()
+        try {
+            fun start(v: String) = com.offlinetranslator.app.asr.TinyGuard(dir, v)
+            assertFalse(start("1").onStart())
+            start("1").beforeLoad()                       // 断在加载里
+            assertFalse("断一次还用", start("1").onStart())
+            start("1").beforeLoad()
+            assertTrue("连着两次就不用了", start("1").onStart())
+            assertTrue("同一版一直不用", start("1").onStart())
+            assertFalse("换版本再试一次", start("2").onStart())
+            start("2").beforeLoad()
+            assertTrue("新版又断，直接算用不了", start("2").onStart())
+            assertFalse(start("3").onStart())
+            start("3").run { beforeLoad(); afterLoad(); worked() }
+            start("3").beforeLoad()
+            assertFalse("加载成功过，从头数", start("3").onStart())
+        } finally { dir.deleteRecursively() }
+    }
+
+    @Test
     fun koreanWhisperRescue() {
         assertTrue("整段没出字、不是纯噪声：补听", TinyText.koNeedsRescue("", 3.0, 16.0))
         assertTrue("5 秒只出 3 个字也补", TinyText.koNeedsRescue("그래서.", 5.0, 16.0))

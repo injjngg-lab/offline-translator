@@ -66,23 +66,13 @@ class SpeechRecognizer(
     private val loading2b = File(models.root, ".loading-${ModelCatalog.ASR_EN_COHERE.id}")
     private val broken2b = File(models.root, ".broken-${ModelCatalog.ASR_EN_COHERE.id}")
     // D-001Y：TinyASR 同样的保险，见 [ModelCatalog.tinyBroken]
-    private val loadingTiny = File(models.root, ".loading-asr-tiny")
-    private val crashedTiny = File(models.root, ".crashed-asr-tiny")
-    private val brokenTiny = File(models.root, ".broken-asr-tiny")
+    private val tinyGuard = TinyGuard(models.root, models.appVersion)
     init {
         runCatching {
             if (loading2b.exists()) { loading2b.renameTo(broken2b); Log.w("SpeechRecognizer", "上次加载大 Cohere 时崩溃，改用 Nano") }
             if (broken2b.exists()) ModelCatalog.cohere2bBroken = true
         }
-        runCatching {
-            if (loadingTiny.exists()) {
-                // 连着两次断在加载里才算用不了：只断一次可能是正好被系统关掉
-                val again = crashedTiny.exists()
-                loadingTiny.renameTo(if (again) brokenTiny else crashedTiny)
-                Log.w("SpeechRecognizer", "上次断在加载 TinyASR 里" + if (again) "，第二次了，韩语、老挝语退回原来的模型" else "")
-            }
-            if (brokenTiny.exists()) ModelCatalog.tinyBroken = true
-        }
+        if (runCatching { tinyGuard.onStart() }.getOrDefault(false)) ModelCatalog.tinyBroken = true
     }
     private var lid: SpokenLanguageIdentification? = null
 
@@ -598,6 +588,8 @@ class SpeechRecognizer(
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
         // D-004E：英语标准档吵时换 Cohere Nano（没下载就 Unified / SenseVoice），也提前加载
         if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
+        // D-001Y：韩语耳语时补听用的（[TinyText.koNeedsRescue]）；换成 TinyASR 前它本来就是主模型，内存不比原来多
+        if (p.id == ModelCatalog.ASR_KO_TINY.id) out += ModelCatalog.ASR_SENSEVOICE
         ModelCatalog.noisyAsrPackFor(lang, tier(), p)?.let { out += it }   // D-014L 韩/越吵时用的 Cohere
         return out.filter { models.isInstalled(it) }
     }
@@ -790,19 +782,19 @@ class SpeechRecognizer(
         val model = file { it.name.endsWith(".tzf") }
         val vad = file { it.name == "silero_vad.onnx" }
         com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 ${pack.id}", sync = true)
-        runCatching { loadingTiny.writeText(System.currentTimeMillis().toString()) }
+        tinyGuard.beforeLoad()
         val t0 = System.nanoTime()
         val e = try {
             TinyEngine.load(model, vad, (lang ?: if (pack.id == ModelCatalog.ASR_LO_TINY.id) Lang.LO else Lang.KO).code, threads)
         } finally {
-            loadingTiny.delete()
+            tinyGuard.afterLoad()
         }
         if (e == null) {
             ModelCatalog.tinyBroken = true
             Log.w("SpeechRecognizer", "TinyASR 加载失败，退回原来的模型")
             throw IOException(tr("模型文件不完整：{0}", pack.title))
         }
-        crashedTiny.delete()
+        tinyGuard.worked()
         recThreads[e] = threads
         com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 ${pack.id}", "ms" to (System.nanoTime() - t0) / 1_000_000))
         return e

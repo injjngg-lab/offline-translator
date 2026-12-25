@@ -785,15 +785,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun langOf(side: Side) = if (side == Side.ME) settings.myLang else settings.partnerLang
 
     /** 当前语言对需要、但还没装好的模型包 */
-    fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
-        .filterNot { models.isInstalled(it) }
+    fun missingPacks() =
+        ModelCatalog.missingFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier, models::isInstalled)
 
     /** 默认一起下载、缺了不挡对话的包里还没装的 */
     fun missingExtras() = defaultExtras().filterNot { models.isInstalled(it) }
 
     /** 当前语言对、档位默认一起下载、缺了不挡对话的包（声纹模型、草稿小模型） */
     fun defaultExtras() =
-        ModelCatalog.defaultExtrasFor(settings.listenDiarize, listOf(settings.myLang, settings.partnerLang), settings.qualityTier)
+        ModelCatalog.defaultExtrasFor(settings.listenDiarize, listOf(settings.myLang, settings.partnerLang), settings.qualityTier, models::isInstalled)
 
     /** 当前语言组合能否用自动模式 */
     fun canAutoDetect() = SpeechRecognizer.canAutoDetect(settings.myLang, settings.partnerLang)
