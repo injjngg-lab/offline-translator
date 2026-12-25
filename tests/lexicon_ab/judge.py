@@ -26,7 +26,7 @@ LANG = {"zh": "Chinese", "en": "English", "ja": "Japanese", "ko": "Korean", "th"
 PRICE = {"claude-sonnet-5-6": (1.0, 5.0), "claude-opus-5-6": (2.0, 10.0), "claude-opus-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.05, 0.25)}
 JUDGES = [("A", "claude-sonnet-5-6"), ("B", "claude-opus-5-6")]
 ARBITER = "claude-opus-5-6"
-OUT_EST = 400
+OUT_EST = 250   # 按全量判官 A 实测校准（估 9.28 实 6.46 美元）
 REUSE = {}   # 判官 -> 上次已跑完的批次编号（--reuse A=msgbatch_…）   # 每次评审估计输出词元（含思考），用于事前估价
 
 SYS = {

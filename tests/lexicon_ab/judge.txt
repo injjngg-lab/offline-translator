@@ -1,4 +1,4 @@
 run=51725383477
 budget=16
 reuse=A=msgbatch_01DyAWbc2w5Jh377DkomUtLP
-# 全量第 2 次：判官 A 复用上次结果（已花 6.46 美元），这次只付判官 B 和裁定，上限 16 美元
+# 全量第 3 次：估价按判官 A 实测校准
