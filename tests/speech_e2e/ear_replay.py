@@ -15,10 +15,12 @@ report  汇总成表。
   clause      同上，新的语速曲线 + 去空白
   whole       只念定稿的整句
   A/B[/Z]     稍等：耳机空着时最多等 A 秒，正在念时最多等 B 秒；到点就在小句边界断开（边界的把握不低于 Z，默认 0.6）；
-              A 写 c = 耳机空着时有逗号就念，不看意思完不完整
+              A 写 c = 耳机空着时有逗号就念，不看意思完不完整；cN = 另外空等满 N 秒时把握放宽到 0.3；
+              c+N = 有逗号就念只用在开口第一声（或耳机空了 4 秒以上），中途空着时最多等 N 秒
 """
 import argparse
 import difflib
+import importlib.util
 import json
 import os
 import re
@@ -44,6 +46,12 @@ SPEAKING = 1.5   # 排队还剩这么多秒以上，算“正在念”
 
 def use_app(root):
     sys.path[:0] = [str(Path(root) / p) for p in ("tests/speech_e2e",)]
+    # tests/bench 里也有一个 prompts.py，app_chain 会把那个目录插到最前面，longform_bench 就拿错；先按路径把对的那个装好
+    f = Path(root) / "tests/adult_dialogue/prompts.py"
+    spec = importlib.util.spec_from_file_location("prompts", f)
+    sys.path.insert(1, str(f.parent))
+    sys.modules["prompts"] = m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
 
 
 def split_of(sid):
@@ -217,8 +225,10 @@ class Judge:
     def run(self, S, W, pol, stop=None):
         """按 pol 念一遍：[(开始念, 念完, 第几个词起, 到第几个词, 译文, 语速)]。stop=1 时念出第一段就停（量第一声）"""
         whole, old, eager = pol == "whole", pol == "now", pol in ("now", "clause")
-        comma = pol.startswith("c/")
-        lim = [float(v) for v in pol.replace("c", "0", 1).split("/")] if "/" in pol else None
+        comma = pol[0] == "c" and "/" in pol
+        first = pol[2:].split("/")[0] if pol[:2] == "c+" else None
+        rush = float(pol[1:].split("/")[0] or 1e9) if comma and not first else 1e9
+        lim = [float(v) for v in [first or "0", *pol.split("/")[1:]]] if comma else [float(v) for v in pol.split("/")] if "/" in pol else None
         pace, blank = PACE["old" if old else "new"], .25 if old else .05
         out, state = [], [0., 0.]   # 播完的时刻、翻译空出来的时刻
 
@@ -254,10 +264,12 @@ class Judge:
                     cut = self.sentence(c, cur)
                     o = pend[0] if pend else s["i0"] + done
                     busy = state[0] - t > SPEAKING
-                    if not cut and comma and not busy:
+                    if not cut and comma and not busy and (not first or not out or t - state[0] > 4):
                         cut = max([i + 1 for i, w in enumerate(c) if w[-1] in BR and i + 1 >= self.few], default=0)
                     if not cut and o < len(W) and t - W[o][1] >= lim[busy]:
                         cut = self.clause(c, cur, lim[2] if len(lim) > 2 else .6)
+                        if not cut and not busy and t - W[o][1] >= rush:
+                            cut = self.clause(c, cur, .3)
                 if not cut:
                     continue
                 words, i0 = c[:cut], s["i0"] + done
