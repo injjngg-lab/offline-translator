@@ -268,14 +268,14 @@ class TermGlossary private constructor(
 
     /**
      * 说法 [key] 在不在 [t] 里。中文没有空格（D-009W，用户 12-25“词表不能影响这个要求”）：只是常见长词里的一截、或两个词中间凑出来的
-     * （诵【经期】间、结【伴游】泳、我的手【指交】叉）不算；[text] = 原句（[t] 是抹掉屏蔽词、已命中说法后的，位置不变）。与 adult_lexicon._in 一致。
+     * （诵【经期】间、结【伴游】泳、我的手【指交】叉）不算，泰老日韩同理（[LongWords]）；[text] = 原句（[t] 是抹掉屏蔽词、已命中说法后的，位置不变）。与 adult_lexicon._in 一致。
      */
     private fun inText(key: String, t: String, src: String, text: String): Boolean {
         var i = t.indexOf(key)
-        if (src != "zh") return i >= 0
-        val low = text.lowercase()
+        if (src in WORD_LANGS || src in AFFIX_LANGS) return i >= 0
+        val low = text.lowercase().let { if (it.length == t.length) it else t }
         while (i >= 0) {
-            if (low.length != t.length || !ZhWords.accident(low, i, i + key.length)) return true
+            if (!(if (src == "zh") ZhWords.accident(low, i, i + key.length) else LongWords.inside(low, i, i + key.length, src))) return true
             i = t.indexOf(key, i + 1)
         }
         return false

@@ -14,6 +14,7 @@ import json
 import re
 from pathlib import Path
 
+import long_words
 from zh_words import ok as _zh_ok
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,7 +97,8 @@ class ProperNamesAsia:
         # 语言 -> [(长度, 写法键, 正则, 只认大写, 条目号)]，长写法在前
         self.forms = {l: [] for l in ["zh"] + LANGS}
         self.entries = cfg["entries"]
-        self.known = set(cfg.get("known", []))   # 名气大的条目：占位符做法不换（快模型本来就认识）
+        # 快模型不用词表也译得对的条目，按方向（D-009W 逐个实测，known.tsv）：占位符做法不换
+        self.known = {d: set(v) for d, v in cfg.get("known", {}).items()}
         for i, e in enumerate(self.entries):
             for l, (out, fs) in e.items():
                 for f in fs:
@@ -148,6 +150,8 @@ class ProperNamesAsia:
                 b = (pos[i + len(key) - 1] + 1) if pos else i + len(key)
                 if pos is None and not _bound_ok(low, a, b, rx):
                     continue
+                if long_words.inside(low, a, b, lang):   # 更长的词里的一截（D-009W）
+                    continue
                 if lang in ("th", "lo") and _LANG_NAME.search(text[:a]):   # ภาษาอังกฤษ = 英语，不是“英国”
                     continue
                 if lang == "ko" and key in _KO_NEG:
@@ -190,16 +194,10 @@ class ProperNamesAsia:
         if not ENABLED or "zh" not in (src, tgt) or src == tgt or (src if src != "zh" else tgt) not in LANGS:
             return text, []
         out, last, ins = [], 0, []
+        known = self.known.get(f"{src}-{tgt}", ())
         for a, b, j in self.hits(text, src):
             t = self.entries[j].get(tgt)
-            if not t:
-                continue
-            if j in self.known and KNOWN_MODE == "skip":
-                continue
-            if j in self.known and KNOWN_MODE == "direct":
-                out.append(text[last:a])
-                out.append(t[0])
-                last = b
+            if not t or j in known:
                 continue
             ph = f"Z{start + len(ins) + 1}"
             sep_l = " " if src in ("vi", "ko") and a > 0 and text[a - 1].isalnum() else ""
@@ -227,7 +225,6 @@ def shared():
 
 
 _NOSPACE = ("zh", "ja", "th", "lo")
-KNOWN_MODE = "skip"   # 名气大的条目在占位符做法里：ph=也换占位符，skip=不换（本机字幕句整句分数不掉、冷门名字仍 97～100% 对），direct=直接换译法
 
 
 def _batchim(c):

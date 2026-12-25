@@ -53,8 +53,13 @@ class ProperNames:
         self.en = {}
         self.zh_max = 1
         self.en_max = 1
-        for zo, eo, zf, ef in cfg["entries"]:
+        kn = cfg.get("known", {})
+        kz, ke = set(kn.get("zh-en", [])), set(kn.get("en-zh", []))
+        self.known_zh, self.known_en = set(), set()
+        for i, (zo, eo, zf, ef) in enumerate(cfg["entries"]):
             for z in zf:
+                if z not in self.zh and i in kz:
+                    self.known_zh.add(z)
                 self.zh.setdefault(z, (zo, eo))
                 self.zh_max = max(self.zh_max, len(z))
             for e in ef:
@@ -64,6 +69,8 @@ class ProperNames:
                 if not k:
                     continue
                 caps = [w[:1].isupper() for w in re.findall(r"[A-Za-z0-9À-ɏ]+", strip_the(e))]
+                if k not in self.en and i in ke:
+                    self.known_en.add(k)
                 self.en.setdefault(k, (zo, eo, cap, caps))
                 self.en_max = max(self.en_max, k.count(" ") + 1)
 
@@ -118,6 +125,11 @@ class ProperNames:
                 i += 1
         return out
 
+    def skip(self, text, hit, src):
+        """小模型不用词表也译得对的名字不换（D-009W，逐个实测，见 build.py 的 known.tsv）：换了整句反而容易变生硬、变错"""
+        f = text[hit[0]:hit[1]]
+        return f in self.known_zh if src == "zh" else en_key(f) in self.known_en
+
     def mix(self, text, src, tgt, start=0):
         """专名换成目标语言的标准译法（只做中↔英）；返回 (换后的文字, 换进去的东西)。
         中→英：直接换成英文（我们明天去the Forbidden City玩吧）；换进去的东西 = [英文译法]。
@@ -128,7 +140,7 @@ class ProperNames:
             return text, []
         if src == "en" and start == 0 and _PH.search(text):
             return text, []
-        hs = self.hits_zh(text) if src == "zh" else self.hits_en(text)
+        hs = [h for h in (self.hits_zh(text) if src == "zh" else self.hits_en(text)) if not self.skip(text, h, src)]
         if not hs:
             return text, []
         sb, last, ins = [], 0, []

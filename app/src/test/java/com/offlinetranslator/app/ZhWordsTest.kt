@@ -11,7 +11,9 @@ import java.util.zip.GZIPInputStream
 /** 单元测试里装上 App 自带的分词词典（真机由 ChineseHomophoneFixer.load 装）；查中文词边界的测试都要先装 */
 object ZhDict {
     private val dict by lazy { GZIPInputStream(File("src/main/assets/zh_fix/jieba_words.gz.dat").inputStream()).use { JiebaLite.read(it) } }
-    fun install() { ZhWords.dict = dict }
+    private val long by lazy { com.offlinetranslator.app.mt.LongWords.install(File("src/main/assets/lexicon/long_words.json").readText()) }
+    /** 同时装上泰老日韩越的长词清单（D-009W，真机由 LongWords.load 装） */
+    fun install() { ZhWords.dict = dict; long }
 }
 
 /** 中文词边界判断（D-009W）必须与对照实现 tests/bench/zh_words.py 逐条一致（zh_words_expected.json 由 tests/bench/gen_zh_words_expected.py 生成） */

@@ -92,7 +92,10 @@ def too_short(lang, f):
 KANJI = re.compile(r"[\u4e00-\u9fff]")
 
 
-KNOWN_SCORE = 300   # 名气大：快模型本来就翻得对（字幕句里常见名字原本 93～100% 对）
+# 译法末尾的行政级别字 → 中文以这些字结尾就算带了级别（苏州 的“州”不是级别，蘇州市 照样去掉“市”）
+ADMIN = {("ja", "市"): "市", ("ja", "県"): "县省府州", ("ja", "府"): "府省", ("ja", "都"): "都", ("ko", "시"): "市", ("ko", "도"): "道省府州岛", ("ko", "군"): "郡县"}
+
+KNOWN = HERE.parent / "lexicon_known.json"   # 快模型不用词表也译得对的名字（tests/lexicon_ab/run.py known 逐个实测，known 子命令 merge 汇总）
 
 
 def popular(kind, score, names):
@@ -236,7 +239,15 @@ def main():
         for l in LS:
             if names.get(l, "").strip():
                 e["out"][l] = out_name(l, names[l], kind)
+                v = variants(l, names[l], kind)
+                # D-009W：中文没带行政级别，译法也不带（苏州→蘇州市、万象→ແຂວງວຽງຈັນ 万象省、普吉→จังหวัดภูเก็ต 普吉府 都会让整句意思走样）
+                if kind == "地" and len(v) > 1 and "|" not in names[l] and e["out"][l] == names[l].strip() \
+                        and e["out"]["zh"][-1] not in ADMIN.get((l, names[l].strip()[-1:]), "市省县州府道郡区") \
+                        and not (l == "ko" and names.get("ja", " ")[-1:] not in tuple("市県府都省郡道州区")):   # 보르도（波尔多）、올랜도（奥兰多）的 도 不是“道”
+                    e["out"][l] = v[1]
                 e["forms"][l] = variants(l, names[l], kind)
+                if l == "ko" and kind == "地" and names.get("ja", " ")[-1:] not in tuple("市県府都省郡道州区"):
+                    e["forms"][l] = e["forms"][l][:1] if "/" not in names[l] and "|" not in names[l] else e["forms"][l]
         if len(e["out"]) < 2:
             continue
         i = len(entries)
@@ -249,7 +260,7 @@ def main():
     stats = defaultdict(int)
     drop = []
     used = set()
-    out, known = [], []
+    out = []
     for i, e in enumerate(entries):
         rec = {}
         for l, fs in e["forms"].items():
@@ -307,13 +318,18 @@ def main():
                 rec[l] = [e["out"][l], []]   # 这一侧不查，但仍可作为译法（中文写法被认出后换成它）
         if sum(1 for v in rec.values() if v[1]) and len(rec) >= 2 and rec.get("zh"):
             out.append(rec)
-            if e["src"] == "cldr" or e["score"] >= KNOWN_SCORE:
-                known.append(len(out) - 1)
+    kn = json.loads(KNOWN.read_text(encoding="utf-8"))
+    known = {}
+    for l in LS:
+        for s, t in (("zh", l), (l, "zh")):
+            ks = set(kn.get(f"{s}-{t}", []))
+            known[f"{s}-{t}"] = [i for i, r in enumerate(out) if t in r and r.get(s, [0, []])[1] and r[s][1][0].lstrip("^") in ks]
+    known = {d: v for d, v in known.items() if v}
     data = {"_comment": "越/泰/老挝/日/韩↔中 专名词表（D-007N）：tests/bench/proper_names_asia/build.py 生成，别手改。"
                         "每条 {语言: [译法, [写法…]]}，写法前有 ^ = 只在原文大写且不在句首时算。名字来自维基数据（Wikidata，CC0）/ ParaNames；"
                         "撞车词来自维基词典（kaikki.org）和结巴词典。对照 tests/bench/proper_names_asia.py。",
             "format": 1, "version": ver, "langs": ["zh"] + LS, "entries": out,
-            "_known": "known = 名气大的条目号（CLDR 国家地区或维基链接 ≥%d）：快模型本来就认识，占位符做法不换它们（换了反而丢语境）" % KNOWN_SCORE,
+            "_known": "known = 各方向快模型不用词表也译得对的条目号（D-009W 逐个实测）：占位符做法不换它们（换了反而丢语境）",
             "known": known}
     (ROOT / "app/src/main/assets/lexicon/proper_names_asia.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (HERE / "dropped.txt").write_text("\n".join("\t".join(map(str, d)) for d in drop) + "\n", encoding="utf-8")

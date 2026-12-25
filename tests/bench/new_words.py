@@ -20,6 +20,7 @@ import re
 import sys
 from pathlib import Path
 
+import long_words
 import zh_words
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -110,7 +111,8 @@ class NewWords:
             for m in rx.finditer(low):
                 if any(m.start() < b and a < m.end() for a, b, _ in taken):
                     continue
-                if lang == "zh" and zh_words.accident(low, m.start(), m.end()):   # D-009W：只是常见长词里的一截、两个词中间凑出来的不算
+                # D-009W：只是常见长词里的一截、两个词中间凑出来的不算
+                if zh_words.accident(low, m.start(), m.end()) if lang == "zh" else long_words.inside(low, m.start(), m.end(), lang):
                     continue
                 taken.append((m.start(), m.end(), e))
                 used.add(e["id"])
@@ -202,7 +204,7 @@ class NewWords:
                     continue
                 if rx.search(low) and (ctx is None or ctx.search(text)) and (exc is None or not exc.search(text)) \
                         and (scn is None or scn.search(prev + " " + text)):
-                    text = _sub_ci(rx, text, e["forms"][0])
+                    text = _sub_ci(rx, text, e["forms"][0], lang)
         if lang == "zh" and zh_fix is not None:
             text = zh_fix(text)
         if self.sound.get(lang):
@@ -212,11 +214,13 @@ class NewWords:
         return text
 
 
-def _sub_ci(rx, text, to):
+def _sub_ci(rx, text, to, lang):
     """在原文上替换（匹配用小写；小写不改长度的字符才这样做——新词表里的字都满足）"""
     low = text.lower()
     out, last = [], 0
     for m in rx.finditer(low):
+        if long_words.inside(low, m.start(), m.end(), lang):
+            continue
         out.append(text[last:m.start()])
         out.append(to)
         last = m.end()

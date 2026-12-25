@@ -235,6 +235,9 @@ def main():
                         "英文写法前有 ^ = 只在句中且大写时算（和普通词撞车）。App: mt/ProperNames.kt；对照 tests/bench/proper_names.py。"
                         "地名部分来自 GeoNames（CC BY 4.0）、国家名来自 CLDR。",
             "format": 1, "version": ver, "entries": out}
+    # 快模型不用词表也译得对的名字，按方向（D-009W 逐个实测，tests/lexicon_ab/run.py known）：认得但不换
+    kn = json.loads((HERE.parent / "lexicon_known.json").read_text(encoding="utf-8"))
+    data["known"] = {d: [i for i, e in enumerate(out) if e[k] and e[k][0].lstrip("^") in set_] for d, k, set_ in (("zh-en", 2, set(kn.get("zh-en", []))), ("en-zh", 3, set(kn.get("en-zh", []))))}
     (ROOT / "app/src/main/assets/lexicon/proper_names.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (HERE / "dropped.txt").write_text("\n".join("\t".join(map(str, d)) for d in drop_log) + "\n", encoding="utf-8")
     nz = sum(len(e[2]) for e in out)

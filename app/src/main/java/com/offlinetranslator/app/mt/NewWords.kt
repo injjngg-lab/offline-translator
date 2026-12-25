@@ -83,7 +83,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 val a = m.range.first
                 val b = m.range.last + 1
                 if (taken.any { a < it.end && it.start < b }) continue
-                if (lang == Lang.ZH && ZhWords.accident(low, a, b)) continue   // D-009W：只是常见长词里的一截、两个词中间凑出来的不算
+                // D-009W：只是常见长词里的一截、两个词中间凑出来的不算
+                if (if (lang == Lang.ZH) ZhWords.accident(low, a, b) else LongWords.inside(low, a, b, lang.code)) continue
                 taken += Hit(a, b, e)
                 used += e.id
                 break
@@ -216,6 +217,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             val sb = StringBuilder()
             var last = 0
             for (m in re.findAll(low)) {
+                if (LongWords.inside(low, m.range.first, m.range.last + 1, lang.code)) continue
                 sb.append(t, last, m.range.first).append(e.forms[0])
                 last = m.range.last + 1
             }

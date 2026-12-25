@@ -18,8 +18,8 @@ import org.json.JSONObject
 class ProperNamesAsia private constructor(
     val version: Int,
     private val entries: List<Map<String, Pair<String, Boolean>>>,
-    /** 名气大的条目（快模型本来就认识）：占位符做法里按 [KNOWN_MODE] 处理 */
-    private val known: Set<Int> = emptySet(),
+    /** 快模型不用词表也译得对的条目，按方向（"ja-zh"…，D-009W 逐个实测）：占位符做法不换 */
+    private val known: Map<String, Set<Int>> = emptyMap(),
 ) {
     private class Form(val key: String, val kind: Int, val cap: Boolean, val entry: Int)
 
@@ -69,6 +69,7 @@ class ProperNamesAsia private constructor(
                 val a = pos?.get(i) ?: i
                 val b = if (pos != null) pos[i + f.key.length - 1] + 1 else i + f.key.length
                 if (pos == null && !boundOk(low, a, b, f.kind)) continue
+                if (LongWords.inside(low, a, b, lang)) continue   // 更长的词里的一截（D-009W）
                 if (gappy && langNameBefore(text, a)) continue   // ภาษาอังกฤษ = 英语，不是“英国”
                 if (lang == "ko" && koNeg(f.key, text, a, b)) continue
                 if (f.cap && !capsOk(text, a, b)) continue
@@ -111,14 +112,10 @@ class ProperNamesAsia private constructor(
         val ins = ArrayList<Pair<String, String>>()
         var last = 0
         val spaced = src == "vi" || src == "ko"
+        val skip = known["$src-$tgt"].orEmpty()
         for (h in hits(text, src)) {
             val t = entries[h.entry][tgt] ?: continue
-            if (h.entry in known && KNOWN_MODE == "skip") continue
-            if (h.entry in known && KNOWN_MODE == "direct") {
-                sb.append(text, last, h.start).append(t.first)
-                last = h.end
-                continue
-            }
+            if (h.entry in skip) continue
             val ph = "Z${start + ins.size + 1}"   // start = 前面新词已经用掉几个编号
             sb.append(text, last, h.start)
             if (spaced && h.start > 0 && text[h.start - 1].isLetterOrDigit()) sb.append(' ')
@@ -246,8 +243,8 @@ class ProperNamesAsia private constructor(
                 }
                 entries += m
             }
-            val kn = o.optJSONArray("known")
-            val known = HashSet<Int>().apply { if (kn != null) for (i in 0 until kn.length()) add(kn.getInt(i)) }
+            val kn = o.optJSONObject("known")
+            val known = HashMap<String, Set<Int>>().apply { if (kn != null) for (d in kn.keys()) put(d, ProperNames.ints(kn.getJSONArray(d))) }
             val p = ProperNamesAsia(o.getInt("version"), entries, known)
             for ((l, list) in raw) {
                 // 长的在前，同样长按词表顺序（与对照实现的稳定排序一致）
@@ -264,9 +261,6 @@ class ProperNamesAsia private constructor(
         }
 
         private val NOSPACE = setOf("zh", "ja", "th", "lo")
-
-        /** 名气大的条目在占位符做法里：ph=也换占位符，skip=不换，direct=直接换译法（与 proper_names_asia.KNOWN_MODE 一致） */
-        const val KNOWN_MODE = "skip"
 
         private fun phRegex(ph: String, tgt: String): Regex {
             val gap = if (tgt in NOSPACE) "[ \\t]*" else ""

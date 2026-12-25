@@ -68,7 +68,7 @@ def main():
                     seen_forms[("en", v)] = ent["id"]
                     ent["forms"].append(v)
     out = {"_comment": "新词表（R70，D-001W）：tests/bench/new_words/build.py 生成，别手改；改 src/<语言>.json。App: mt/NewWords.kt；对照 tests/bench/new_words.py。",
-           "format": 1, "version": ver, "entries": entries}
+           "format": 1, "version": ver, "entries": entries}   # checked 由 tests/bench/lexicon_guard.py write 查过再写（D-009W）
     (ROOT / "app/src/main/assets/lexicon/new_words.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     d = ROOT / "tests/new_words"
     d.mkdir(exist_ok=True)

@@ -95,12 +95,11 @@ def touched(engine, x, s, t):
     out = [(x[a:b], e["tr"][t]) for a, b, e in N.shared().hits(x, s) if e["tr"].get(t)]
     if "en" in (s, t):
         hs = PN.shared().hits_zh(x) if s == "zh" else PN.shared().hits_en(x)
-        if hasattr(PN.shared(), "skip"):
-            hs = [h for h in hs if not PN.shared().skip(x, h, s)]
+        hs = [h for h in hs if not PN.shared().skip(x, h, s)]
         out += [(x[a:b], z) for a, b, z, *_ in hs]
     else:
         pa = PA.shared()
-        out += [(x[a:b], pa.entries[j][t][0]) for a, b, j in pa.hits(x, s) if pa.entries[j].get(t) and (engine == "mil" or j not in pa.known)]
+        out += [(x[a:b], pa.entries[j][t][0]) for a, b, j in pa.hits(x, s) if pa.entries[j].get(t) and (engine == "mil" or j not in pa.known.get(f"{s}-{t}", ()))]
     return out
 
 
@@ -258,5 +257,23 @@ def known(argv):
                 print(d, tm, len(src), "对", len(keep), flush=True)
 
 
+def merge(argv):
+    """known 的逐条结果 → tests/bench/lexicon_known.json（两句都译对的才算本来就会）；键 = 原文一侧的第一个写法。只更新这次量过的名字"""
+    p = ROOT / "tests/bench/lexicon_known.json"
+    old = {d: set(v) for d, v in json.loads(p.read_text(encoding="utf-8")).items()} if p.exists() else {}
+    res = collections.defaultdict(dict)
+    for f in argv:
+        for line in open(f, encoding="utf-8"):
+            r = json.loads(line)
+            a, b = KNOWN_TPL[r["d"]][r["q"]].split("{}")
+            res[(r["d"], r["src"][len(a):len(r["src"]) - len(b)])][r["q"]] = r["ok"]
+    for (d, w), q in res.items():
+        (old.setdefault(d, set()).add if q.get(0) and q.get(1) else old.setdefault(d, set()).discard)(w)
+    p.write_text(json.dumps({d: sorted(v) for d, v in sorted(old.items())}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    for d in sorted(old):
+        n = sum(1 for x in res if x[0] == d)
+        print(d, "量过", n, "本来就会", len(old[d]))
+
+
 if __name__ == "__main__":
-    {"ab": ab, "known": known}[sys.argv[1]](sys.argv[2:])
+    {"ab": ab, "known": known, "merge": merge}[sys.argv[1]](sys.argv[2:])

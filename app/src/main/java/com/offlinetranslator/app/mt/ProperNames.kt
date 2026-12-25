@@ -22,6 +22,9 @@ class ProperNames private constructor(val version: Int) {
 
     private val zh = HashMap<String, String>()
     private val en = HashMap<String, EnForm>()
+    /** 小模型不用词表也译得对的写法（D-009W 逐个实测）：认得、但不换；[coveredCaps] 照样算认得 */
+    private val knownZh = HashSet<String>()
+    private val knownEn = HashSet<String>()
     private var zhMax = 1
     private var enMax = 1
 
@@ -94,12 +97,18 @@ class ProperNames private constructor(val version: Int) {
     /** 换进去的东西：中→英是英文译法（[ph] 为空），英→中是占位符和中文译法 */
     data class Inserted(val ph: String, val tr: String)
 
+    /** 小模型不用词表也译得对的名字不换：换了整句反而容易变生硬、变错。与 proper_names.skip 一致 */
+    private fun skip(text: String, h: Hit, from: Lang): Boolean {
+        val f = text.substring(h.start, h.end)
+        return if (from == Lang.ZH) f in knownZh else enKey(f) in knownEn
+    }
+
     /** 专名换成目标语言的标准译法（只做中↔英）；没有专名原样返回、列表为空。[start] = 前面新词（[NewWords.mixPh]）已经用掉几个编号，接着往下编。与 proper_names.mix 一致 */
     fun mix(text: String, from: Lang, to: Lang, start: Int = 0): Pair<String, List<Inserted>> {
         val pair = setOf(from, to)
         if (pair != setOf(Lang.ZH, Lang.EN)) return text to emptyList()
         if (from == Lang.EN && start == 0 && PH.containsMatchIn(text)) return text to emptyList()
-        val hs = if (from == Lang.ZH) hitsZh(text) else hitsEn(text)
+        val hs = (if (from == Lang.ZH) hitsZh(text) else hitsEn(text)).filterNot { skip(text, it, from) }
         if (hs.isEmpty()) return text to emptyList()
         val sb = StringBuilder()
         val ins = ArrayList<Inserted>()
@@ -177,11 +186,15 @@ class ProperNames private constructor(val version: Int) {
             return j < 0 || text[j] in ZH_STARTS
         }
 
+        internal fun ints(a: org.json.JSONArray?): Set<Int> = if (a == null) emptySet() else HashSet<Int>(a.length() * 2).apply { for (i in 0 until a.length()) add(a.getInt(i)) }
+
         fun parse(json: String): ProperNames {
             val root = JSONObject(json)
             require(root.optInt("format", 1) <= FORMAT) { "专名词表格式太新" }
             val p = ProperNames(root.getInt("version"))
             val arr = root.getJSONArray("entries")
+            val kz = ints(root.optJSONObject("known")?.optJSONArray("zh-en"))
+            val ke = ints(root.optJSONObject("known")?.optJSONArray("en-zh"))
             for (i in 0 until arr.length()) {
                 val e = arr.getJSONArray(i)
                 val zo = e.getString(0)
@@ -189,7 +202,7 @@ class ProperNames private constructor(val version: Int) {
                 val zf = e.getJSONArray(2)
                 for (k in 0 until zf.length()) {
                     val z = zf.getString(k)
-                    if (z !in p.zh) p.zh[z] = eo
+                    if (z !in p.zh) { p.zh[z] = eo; if (i in kz) p.knownZh += z }
                     p.zhMax = maxOf(p.zhMax, z.length)
                 }
                 val ef = e.getJSONArray(3)
@@ -200,7 +213,7 @@ class ProperNames private constructor(val version: Int) {
                     val key = enKey(f)
                     if (key.isEmpty()) continue
                     val caps = CAPS_WORD.findAll(stripThe(f)).map { it.value[0].isUpperCase() }.toList()
-                    if (key !in p.en) p.en[key] = EnForm(zo, eo, cap, caps)
+                    if (key !in p.en) { p.en[key] = EnForm(zo, eo, cap, caps); if (i in ke) p.knownEn += key }
                     p.enMax = maxOf(p.enMax, key.count { it == ' ' } + 1)
                 }
             }
