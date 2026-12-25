@@ -17,6 +17,18 @@ class TinyTextTest {
     }
 
     @Test
+    fun quietSpeechIsMadeLouder() {
+        val quiet = floatArrayOf(0.1f, -0.2f, 0.05f)
+        assertEquals(0.5f, -TinyText.louder(quiet)[1], 1e-6f)
+        assertEquals(0.25f, TinyText.louder(quiet)[0], 1e-6f)
+        val ok = floatArrayOf(0.5f, -0.1f)
+        assertTrue("够响的一个采样都不改", TinyText.louder(ok) === ok)
+        assertEquals("最多 8 倍，几乎没声音的不放成噪声", 0.08f, TinyText.louder(floatArrayOf(0.01f))[0], 1e-6f)
+        val silent = FloatArray(4)
+        assertTrue(TinyText.louder(silent) === silent)
+    }
+
+    @Test
     fun koreanWhisperRescue() {
         assertTrue("整段没出字、不是纯噪声：补听", TinyText.koNeedsRescue("", 3.0, 16.0))
         assertTrue("5 秒只出 3 个字也补", TinyText.koNeedsRescue("그래서.", 5.0, 16.0))

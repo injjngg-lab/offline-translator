@@ -29,7 +29,7 @@ class SherpaEngine(private val rec: OfflineRecognizer) : AsrEngine {
 
 class TinyEngine private constructor(private var handle: Long, private val lang: String) : AsrEngine {
     override fun decode(samples: FloatArray, hotwords: String?): OfflineRecognizerResult {
-        val raw = if (handle == 0L) null else TinyBridge.nativeDecode(handle, samples, lang)
+        val raw = if (handle == 0L) null else TinyBridge.nativeDecode(handle, TinyText.louder(samples), lang)
         val text = raw?.let { TinyText.join(pieces(it.decodeToString())) }.orEmpty()
         return OfflineRecognizerResult(text, emptyArray(), FloatArray(0), lang, "", "", FloatArray(0))
     }
@@ -71,6 +71,24 @@ object TinyText {
     fun koRescueBetter(tiny: String, sense: String): Boolean {
         val n = sense.count { it.isLetterOrDigit() }
         return n >= 2 && n > tiny.count { it.isLetterOrDigit() } && sense.count { it in '\uac00'..'\ud7a3' } * 2 >= n
+    }
+
+    /** 偏小声的段放大到的峰值（平常录音的中位水平）、最多放大几倍 */
+    const val LOUD_PEAK = 0.5f
+    const val LOUD_MAX = 8f
+
+    /**
+     * 太小声的段先补到峰值 [LOUD_PEAK] 再识别，够响的原样返回。TinyASR 自带的说话检测对音量敏感：隔空录音经自动放大后
+     * 峰值仍常只有 0.2 左右，外放条件下韩语 221 句漏字多 1.3 点、老挝语 48 句多 3.9 点，多出来的几乎都是整句不出字；
+     * 补回来就好了，纯噪声出字没变多。越南语、泰语、日语模型同样试过，不受影响，不用补。
+     * 和 tests/speech_e2e/hims_asr_tiny.louder 一致。
+     */
+    fun louder(x: FloatArray): FloatArray {
+        var peak = 0f
+        for (v in x) peak = maxOf(peak, kotlin.math.abs(v))
+        if (peak <= 1e-4f || peak >= LOUD_PEAK) return x
+        val g = minOf(LOUD_MAX, LOUD_PEAK / peak)
+        return FloatArray(x.size) { x[it] * g }
     }
 
     /** [join] = 和前一片连着写（不看它韩语会变成逐字空格） */

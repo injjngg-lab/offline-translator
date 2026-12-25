@@ -13,6 +13,15 @@ import numpy as np
 FILES = {"th": "th-lo", "lo": "th-lo"}
 
 
+LOUD_PEAK, LOUD_MAX = 0.5, 8.0
+
+
+def louder(x):
+    """App: TinyText.louder——太小声的段补到峰值 0.5 再识别（自带的说话检测对音量敏感，小声时会整句不出字），够响的不动"""
+    peak = float(np.abs(x).max()) if len(x) else 0.0
+    return x if peak <= 1e-4 or peak >= LOUD_PEAK else np.asarray(x, dtype=np.float32) * np.float32(min(LOUD_MAX, LOUD_PEAK / peak))
+
+
 class Tiny:
     def __init__(self, d: Path, lang, threads=1):
         self.L = L = C.CDLL(os.environ["TINYASR_LIB"])
@@ -33,7 +42,7 @@ class Tiny:
             L.tinyasr_set_threads(self.m, threads)
 
     def decode(self, wav):
-        x = np.ascontiguousarray(wav, dtype=np.float32)
+        x = np.ascontiguousarray(louder(wav), dtype=np.float32)
         f = self.L.tinyasr_file_new(self.m, self.lang, 0, self.err, 512)
         if not f:
             raise RuntimeError(self.err.value.decode())
