@@ -63,14 +63,13 @@ class SpeechRecognizer(
     private val cache = HashMap<String, AsrEngine>()
 
     // D-004E：大 Cohere（2B）加载保险，见 [ModelCatalog.cohere2bBroken]
-    private val loading2b = File(models.root, ".loading-${ModelCatalog.ASR_EN_COHERE.id}")
-    private val broken2b = File(models.root, ".broken-${ModelCatalog.ASR_EN_COHERE.id}")
+    private val guard2b = TinyGuard(models.root, models.appVersion, ModelCatalog.ASR_EN_COHERE.id)
     // D-001Y：TinyASR 同样的保险，见 [ModelCatalog.tinyBroken]
     private val tinyGuard = TinyGuard(models.root, models.appVersion)
     init {
-        runCatching {
-            if (loading2b.exists()) { loading2b.renameTo(broken2b); Log.w("SpeechRecognizer", "上次加载大 Cohere 时崩溃，改用 Nano") }
-            if (broken2b.exists()) ModelCatalog.cohere2bBroken = true
+        if (runCatching { guard2b.onStart() }.getOrDefault(false)) {
+            ModelCatalog.cohere2bBroken = true
+            Log.w("SpeechRecognizer", "大 Cohere 连着断在加载里，这一版改用 Nano")
         }
         if (runCatching { tinyGuard.onStart() }.getOrDefault(false)) ModelCatalog.tinyBroken = true
     }
@@ -148,12 +147,19 @@ class SpeechRecognizer(
      * 以前这里直接用主模型，老挝语文件和字幕一律走了泰语模型、出的是泰文。
      */
     @Synchronized
-    fun recognizeAccurate(lang: Lang, samples: FloatArray): String {
+    fun recognizeAccurate(lang: Lang, samples: FloatArray): String = recognizeAccurate(lang, samples, retry = true)
+
+    private fun recognizeAccurate(lang: Lang, samples: FloatArray, retry: Boolean): String {
         val hi = usablePack(lang, QualityTier.HIGH)
         if (!models.isInstalled(hi)) return recognize(lang, samples)
         val pack = if (lang == Lang.ZH || lang == Lang.EN) hi
         else quietPackFor(lang, samples) ?: routed(lang, samples, hi, QualityTier.HIGH)
-        val r = decode(pack, AudioGate.trim(samples), lang)
+        val r = try {
+            decode(pack, AudioGate.trim(samples), lang)
+        } catch (e: IOException) {
+            if (!retry || !gaveUp(pack)) throw e
+            return recognizeAccurate(lang, samples, retry = false)
+        }
         AsrStatus.set(lang.chineseName, pack.title, null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
@@ -336,14 +342,21 @@ class SpeechRecognizer(
         return if (fast) pack else noisy
     }
 
-    private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {
+    /** 这个模型刚才加载不了、已经记下不用（TinyASR / 大 Cohere）：再选一次就会选到替补 */
+    private fun gaveUp(pack: ModelPack): Boolean = when {
+        ModelCatalog.asrKind(pack) == AsrKind.TINY -> ModelCatalog.tinyBroken
+        pack.id == ModelCatalog.ASR_EN_COHERE.id -> ModelCatalog.cohere2bBroken
+        else -> false
+    }
+
+    private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray, retry: Boolean = true): String {
         val pack = quietPackFor(lang, orig) ?: routed(lang, orig, effectivePackFor(lang))
         val r = try {
             decode(pack, x, lang)
         } catch (e: IOException) {
-            // TinyASR 加载不了时 recognizerFor 已记下 tinyBroken：这句马上改用原来的模型重来，不让这句话丢掉
-            if (ModelCatalog.asrKind(pack) != AsrKind.TINY || !ModelCatalog.tinyBroken) throw e
-            return recognizeGated(lang, orig, x)
+            // 加载不了时 recognizerFor 已记下不用它：这句马上改用替补模型重来，不让这句话丢掉
+            if (!retry || !gaveUp(pack)) throw e
+            return recognizeGated(lang, orig, x, retry = false)
         }
         AsrStatus.set(lang.label, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) tr("{0} 还没下载", packFor(lang).title) else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
@@ -761,10 +774,20 @@ class SpeechRecognizer(
         }
         com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
         val is2b = pack.id == ModelCatalog.ASR_EN_COHERE.id
-        if (is2b) runCatching { loading2b.writeText(System.currentTimeMillis().toString()) }
+        if (is2b) guard2b.beforeLoad()
         val t0 = System.nanoTime()
-        val rec = SherpaEngine(OfflineRecognizer(assetManager = null, config = config), split = pack.id == ModelCatalog.ASR_VI.id)
-        if (is2b) loading2b.delete()
+        val rec = try {
+            SherpaEngine(OfflineRecognizer(assetManager = null, config = config), split = pack.id == ModelCatalog.ASR_VI.id)
+        } catch (e: Throwable) {
+            if (!is2b) throw e
+            // 报错但没崩（内存不够、文件坏）：只在这次打开 App 期间不用，下次再试。以前这里不删标记，下次启动会被当成崩过、从此不用
+            ModelCatalog.cohere2bBroken = true
+            Log.w("SpeechRecognizer", "大 Cohere 加载失败，这次先用 Nano", e)
+            throw IOException(tr("模型文件不完整：{0}", pack.title), e)
+        } finally {
+            if (is2b) guard2b.afterLoad()
+        }
+        if (is2b) guard2b.worked()
         com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 $key", "ms" to (System.nanoTime() - t0) / 1_000_000))
         into[key] = rec
         if (pack.id == ModelCatalog.ASR_ZH_XM.id && zhPunct == null) {

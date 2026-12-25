@@ -528,8 +528,9 @@ object ModelCatalog {
     const val EN_USE_COHERE = true
 
     /**
-     * D-004E 保险：SpeechRecognizer 加载 2B 前留标记、加载完删掉；下次启动标记还在 = 上次崩（或被杀）在加载里，
-     * 这台手机以后不再用 2B，英语吵时/高质量档退回 Nano（不让用户反复闪退）。
+     * D-004E 保险：SpeechRecognizer 加载 2B 前留标记、加载完删掉；下次启动标记还在 = 上次崩（或被杀）在加载里。
+     * 连着两次才停用，英语吵时/高质量档退回 Nano（不让用户反复闪退）；换 App 版本再试一次，再断就这一版不用（TinyGuard，D-017E）。
+     * 只是报错没崩的，只在这次打开 App 期间不用。
      */
     @Volatile var cohere2bBroken = false
 

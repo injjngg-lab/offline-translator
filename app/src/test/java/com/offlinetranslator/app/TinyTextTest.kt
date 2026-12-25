@@ -63,6 +63,27 @@ class TinyTextTest {
         } finally { dir.deleteRecursively() }
     }
 
+    /** D-017E：大号 Cohere 用同一个保险；以前的版本断一次就永久停用，留下的标记更新后要能重新试 */
+    @Test
+    fun oldPermanentCohereMarkIsRetried() {
+        val dir = java.nio.file.Files.createTempDirectory("guard").toFile()
+        try {
+            val id = com.offlinetranslator.app.model.ModelCatalog.ASR_EN_COHERE.id
+            fun start(v: String) = com.offlinetranslator.app.asr.TinyGuard(dir, v, id)
+            java.io.File(dir, ".broken-$id").writeText("1766600000000")   // 旧版写的是时间
+            assertFalse("更新后重新试大号", start("2").onStart())
+            start("2").run { beforeLoad(); afterLoad(); worked() }
+            assertFalse("能加载就一直用", start("2").onStart())
+            start("2").run { beforeLoad(); afterLoad() }                    // 报错没崩
+            assertFalse("只是报错，下次再试", start("2").onStart())
+            java.io.File(dir, ".broken-$id").writeText("1766600000000")
+            assertFalse(start("3").onStart())
+            start("3").beforeLoad()
+            assertTrue("重试又断：这一版不用，不反复闪退", start("3").onStart())
+            assertFalse("和 TinyASR 的标记互不影响", com.offlinetranslator.app.asr.TinyGuard(dir, "3").onStart())
+        } finally { dir.deleteRecursively() }
+    }
+
     @Test
     fun koreanWhisperRescue() {
         assertTrue("整段没出字、不是纯噪声：补听", TinyText.koNeedsRescue("", 3.0, 16.0))
