@@ -43,6 +43,46 @@ class LiveSpeechTimelineDeviceTest {
 
     private class Shot(val t: Double, val src: Int, val tr: Int)
 
+    /**
+     * 屏幕上跳了多少（用户 12-25：“每句话边说边出跳动，说完一段段落跳动都太影响用户使用了”）：每次屏幕变了，
+     * 已经显示的字有多少被改掉（新的不是旧的接着往后写，旧的末尾被换掉的字数），按出处分开记：
+     * 草稿气泡（还在说的这段）的原文/译文、已定稿气泡的原文/译文（整段重识别重翻、并段拆段），以及气泡个数变少（并段）。
+     */
+    private class Churn {
+        var draftSrc = 0; var draftTr = 0; var doneSrc = 0; var doneTr = 0; var merges = 0; var events = 0
+        var srcTotal = 0; var trTotal = 0
+        private var prevDone: List<Pair<String, String>> = emptyList()
+        private var prevDraft: Pair<String, String> = "" to ""
+        private fun cut(a: String, b: String): Int {
+            var i = 0
+            while (i < a.length && i < b.length && a[i] == b[i]) i++
+            return a.length - i
+        }
+        fun see(done: List<Pair<String, String>>, draft: Pair<String, String>) {
+            var changed = false
+            if (done.size < prevDone.size) { merges++; changed = true }
+            for (i in 0 until minOf(done.size, prevDone.size)) {
+                val s = cut(prevDone[i].first, done[i].first); val t = cut(prevDone[i].second, done[i].second)
+                if (s + t > 0) { doneSrc += s; doneTr += t; changed = true }
+            }
+            // 草稿气泡：上一拍的草稿成了定稿气泡时不算（换成准确版的那一下算在定稿里，下面比）
+            if (done.size == prevDone.size) {
+                val s = cut(prevDraft.first, draft.first); val t = cut(prevDraft.second, draft.second)
+                if (s + t > 0) { draftSrc += s; draftTr += t; changed = true }
+            } else if (done.size > prevDone.size && prevDraft.second.isNotEmpty()) {
+                // 草稿换成准确版：新出现的定稿气泡和上一拍草稿比
+                val nd = done.subList(prevDone.size, done.size)
+                val s = cut(prevDraft.first, nd.joinToString("") { it.first }); val t = cut(prevDraft.second, nd.joinToString("") { it.second })
+                if (s + t > 0) { doneSrc += s; doneTr += t; changed = true }
+            }
+            if (changed) events++
+            prevDone = done; prevDraft = draft
+            srcTotal = done.sumOf { it.first.length } + draft.first.length
+            trTotal = done.sumOf { it.second.length } + draft.second.length
+        }
+        override fun toString() = "改动次数=$events 草稿原文改掉=$draftSrc 草稿译文改掉=$draftTr 定稿原文改掉=$doneSrc 定稿译文改掉=$doneTr 并段=$merges 最终原文=$srcTotal 译文=$trTotal"
+    }
+
     private fun speak(name: String, side: Side, hold: Boolean, separateDraft: Boolean = true) {
         com.offlinetranslator.app.asr.SpeechRecognizer.separateDraft = separateDraft
         val f = wav(name)
@@ -75,6 +115,7 @@ class LiveSpeechTimelineDeviceTest {
             n
         }
         val shots = ArrayList<Shot>()
+        val churn = Churn()
         try {
             ActivityScenario.launch(MainActivity::class.java).use { sc ->
                 Thread.sleep(1500)
@@ -106,6 +147,9 @@ class LiveSpeechTimelineDeviceTest {
                     val tr = shown.sumOf { it.fullTranslation.length }
                     val last = shots.lastOrNull()
                     if (last == null || last.src != src || last.tr != tr) shots.add(Shot((System.nanoTime() - t0) / 1e9, src, tr))
+                    val st = c.state.value
+                    churn.see(st.messages.map { it.fullSource to it.fullTranslation },
+                        (st.preview?.source.orEmpty()) to (st.preview?.translation.orEmpty()))
                 }
                 while (pos < pcm.size) { look(); Thread.sleep(100) }
                 val spokeFor = (System.nanoTime() - t0) / 1e9
@@ -121,6 +165,7 @@ class LiveSpeechTimelineDeviceTest {
                 }
                 Thread.sleep(2000)
                 look()
+                log("$name 屏幕跳动 $churn")
                 log("$name 内存 PSS=${android.os.Debug.getPss() / 1024} MB")
                 val doneAt = shots.last().t
                 val way = (if (hold) "按住说话" else "点一下说话") + (if (separateDraft) "" else "+对照：草稿共用识别器")
