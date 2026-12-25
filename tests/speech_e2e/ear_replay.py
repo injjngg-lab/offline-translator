@@ -14,7 +14,8 @@ report  汇总成表。
   now         现在的做法：草稿里定下来的小半句就念，旧的语速曲线
   clause      同上，新的语速曲线 + 去空白
   whole       只念定稿的整句
-  A/B[/Z]     稍等：耳机空着时最多等 A 秒，正在念时最多等 B 秒；到点就在小句边界断开（边界的把握不低于 Z，默认 0.6）
+  A/B[/Z]     稍等：耳机空着时最多等 A 秒，正在念时最多等 B 秒；到点就在小句边界断开（边界的把握不低于 Z，默认 0.6）；
+              A 写 c = 耳机空着时有逗号就念，不看意思完不完整
 """
 import argparse
 import difflib
@@ -32,17 +33,17 @@ SR = 16000
 CONDS = {"clean": "clean", "phone": "phone_noecho", "noisy": "noisy"}   # 耳机里的声音录不到，外放条件不叠自己的回声
 PACKS = {"en": "voxnexus-en", "ja": "haas15-ja", "ko": "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17",
          "vi": "sherpa-onnx-zipformer-vi-30M-int8-2026-02-09", "th": "chaophraya-th", "lo": "fastconf-lao"}
-GOLD_EN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"   # 人工稿没标点时，用另一家模型听干净录音得到的标点当“句末在哪”
+GOLD_EN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"   # 人工稿的标点很不全（GigaSpeech 约 25 词才一个），统一用另一家模型听干净录音得到的标点当“句末在哪”
 UNSPACED = ("ja", "th", "lo")
 END, BR = ".?!。？！", ",.?!;:，。？！；：、"
-POLICIES = ["now", "clause", "whole", "2/8", "3/8", "4/8", "5/8", "6/8", "8/8", "3/12", "4/12", "3/8/0.8", "4/8/0.8"]
+POLICIES = ["now", "clause", "whole", "c/8", "2/8", "3/8", "4/8", "5/8", "6/8", "8/8", "3/6", "3/12", "3/8/0.8"]
 PACE = {"old": ([2, 10], [1.0, 1.5]), "new": ([1, 3, 8], [1.0, 1.2, 1.5])}
 CPS, TTS = 4.85, 0.3
 SPEAKING = 1.5   # 排队还剩这么多秒以上，算“正在念”
 
 
 def use_app(root):
-    sys.path[:0] = [str(Path(root) / p) for p in ("tests/speech_e2e", "tests/bench", "tests/adult_dialogue")]
+    sys.path[:0] = [str(Path(root) / p) for p in ("tests/speech_e2e",)]
 
 
 def split_of(sid):
@@ -111,7 +112,7 @@ def cmd_replay(a):
             x = np.asarray(x, np.float32)
             x *= .05 / max(float(np.sqrt((x ** 2).mean())), 1e-6)
             gold = " ".join(s["ref"])
-            if a.lang == "en" and sum(c in END for c in gold) * 40 < len(gold.split()):
+            if a.lang == "en":
                 if judge is None:
                     judge = ac.build_recognizer(a.models / GOLD_EN, "en", threads=os.cpu_count())
                 gold = " ".join(ac._words(judge, x[i:i + 60 * SR])[0] for i in range(0, len(x), 60 * SR))
@@ -216,7 +217,8 @@ class Judge:
     def run(self, S, W, pol, stop=None):
         """按 pol 念一遍：[(开始念, 念完, 第几个词起, 到第几个词, 译文, 语速)]。stop=1 时念出第一段就停（量第一声）"""
         whole, old, eager = pol == "whole", pol == "now", pol in ("now", "clause")
-        lim = [float(v) for v in pol.split("/")] if "/" in pol else None
+        comma = pol.startswith("c/")
+        lim = [float(v) for v in pol.replace("c", "0", 1).split("/")] if "/" in pol else None
         pace, blank = PACE["old" if old else "new"], .25 if old else .05
         out, state = [], [0., 0.]   # 播完的时刻、翻译空出来的时刻
 
@@ -251,7 +253,10 @@ class Judge:
                 else:
                     cut = self.sentence(c, cur)
                     o = pend[0] if pend else s["i0"] + done
-                    if not cut and o < len(W) and t - W[o][1] >= lim[state[0] - t > SPEAKING]:
+                    busy = state[0] - t > SPEAKING
+                    if not cut and comma and not busy:
+                        cut = max([i + 1 for i, w in enumerate(c) if w[-1] in BR and i + 1 >= self.few], default=0)
+                    if not cut and o < len(W) and t - W[o][1] >= lim[busy]:
                         cut = self.clause(c, cur, lim[2] if len(lim) > 2 else .6)
                 if not cut:
                     continue
