@@ -1379,6 +1379,7 @@ private val LICENSES = listOf(
     "Silero VAD" to trKey("说话检测 · MIT"),
     trKey("腾讯混元 Hy-MT3") to trKey("离线翻译模型 · Apache-2.0"),
     "SenseVoice Small" to trKey("中英日语音识别 · FunASR 模型许可"),
+    trKey("小米 Zipformer 普通话") to trKey("语音识别 · Apache-2.0"),
     trKey("Zipformer 越南语 / 泰语") to trKey("语音识别 · Apache-2.0"),
     "Supertonic" to trKey("英日越朗读 · 代码 MIT，权重 OpenRAIL-M"),
     "OkHttp" to trKey("网络下载 · Apache-2.0"),

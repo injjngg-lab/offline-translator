@@ -162,6 +162,8 @@
  "语音识别：日语（HAAS 日语 v1.5）": "음성 인식: 일본어(HAAS 일본어 v1.5)",
  "语音识别：韩语（Cohere Transcribe 2.0 Nano）": "음성 인식: 한국어(Cohere Transcribe 2.0 Nano)",
  "模型许可 Apache-2.0": "모델 라이선스 Apache-2.0",
+ "语音识别：普通话（小米 Zipformer）": "음성 인식: 중국어(표준어)(Xiaomi Zipformer)",
+ "小米 Zipformer 普通话": "Xiaomi Zipformer 중국어(표준어)",
  "语音识别：普通话 · 高质量（Qwen3-ASR 0.6B）": "음성 인식: 중국어(표준어) · 고품질(Qwen3-ASR 0.6B)",
  "语音识别：韩语（Moonshine tiny 韩语）": "음성 인식: 한국어(Moonshine tiny 한국어)",
  "语音识别：韩语（TinyASR）": "음성 인식: 한국어(TinyASR)",

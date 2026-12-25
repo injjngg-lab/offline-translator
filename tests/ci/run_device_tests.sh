@@ -50,6 +50,13 @@ adb shell run-as $PKG ls -la files/ci/models
 adb logcat -c
 : > device-test.txt
 # 每个测试类只跑一次（先跑过的后面跳过）
+# 进程崩溃（Process crashed）却没有原生崩溃栈时，多半是内存不够被系统杀掉：把崩溃缓冲区和杀进程记录也留下来
+kill_records() {
+  echo "----- 崩溃缓冲区 / 被系统杀进程记录 -----"
+  adb logcat -d -b crash 2>/dev/null | tail -80
+  adb logcat -d -b main,system,events 2>/dev/null | grep -iE "lowmemorykiller|lmkd|am_kill|am_proc_died|has died|Out of memory|oom" | tail -60
+  adb shell cat /proc/meminfo 2>/dev/null | head -5
+}
 RAN=" "
 run_class() {
   [[ "$RAN" == *" $1 "* ]] && return 0
@@ -68,6 +75,7 @@ for c in $QUICK; do run_class "$c"; done
 if grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt; then
   echo "快测没过，后面的不跑了"
   adb logcat -d -s OnDeviceTest:I AndroidRuntime:E DEBUG:F libc:F | tee device-log.txt
+  kill_records | tee -a device-log.txt
   exit 1
 fi
 run_class OnDeviceTest
@@ -100,13 +108,7 @@ for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
 done
 ls -la shots
 adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
-# 进程崩溃（Process crashed）却没有原生崩溃栈时，多半是内存不够被系统杀掉：把崩溃缓冲区和杀进程记录也留下来
-{
-  echo "----- 崩溃缓冲区 / 被系统杀进程记录 -----"
-  adb logcat -d -b crash 2>/dev/null | tail -80
-  adb logcat -d -b main,system,events 2>/dev/null | grep -iE "lowmemorykiller|lmkd|am_kill|am_proc_died|has died|Out of memory|oom" | tail -60
-  adb shell cat /proc/meminfo 2>/dev/null | head -5
-} >> device-log.txt
+kill_records >> device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
 [ "$(grep -c "OK (" device-test.txt)" -ge 11 ]

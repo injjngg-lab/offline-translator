@@ -43,6 +43,7 @@
 |-----------|------|------|----------|-----------|
 | `vad` | 说话检测（Silero VAD） | `silero_vad.onnx` | `.../asr-models/silero_vad.onnx` | 2 MB |
 | `asr-sensevoice` | 中文/英语/日语识别 | `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | `.../asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | 230 MB |
+| `asr-zh-xiaomi` | 普通话识别（标准档，2026-12-25 起，草稿仍用 SenseVoice） | `ctc.int8.onnx`、`tokens.txt`、`punct.int8.onnx`、`punct-vocab.txt` | 本仓库 release `asr-zh-xiaomi-b1`（由 pkufool/zipformer-xlarge 压缩） | 382 MB |
 | `asr-th` | 泰语识别 | `sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | 160 MB |
 | `asr-en-parakeet-0.6b` | 英语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | 631 MB |
 | `asr-ja-haas` | 日语识别（两档，2026-12-14 起） | `sherpa-onnx-nemo-haas-ja-v1.0-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-haas-ja-v1.0-int8.tar.bz2` | 541 MB |
@@ -69,6 +70,7 @@
 | 模型包 id | 上游模型 | 许可 |
 |-----------|----------|------|
 | `asr-en-parakeet-0.6b` | nvidia/parakeet-tdt-0.6b-v2 | CC-BY-4.0（压缩包 README 注明） |
+| `asr-zh-xiaomi` | pkufool/zipformer-xlarge；标点模型 ct-transformer（达摩院，sherpa-onnx 转换版） | Apache-2.0（模型页注明） |
 | `asr-ja-haas` | NeMo HAAS 日语 v1.0（sherpa-onnx 转换版） | Apache-2.0（压缩包 README 注明，上线前复核原始模型页） |
 | `asr-ko-moonshine` | Moonshine tiny 韩语 | Moonshine Community License（非英语模型商用需另行授权） |
 | `asr-vi-30m` | hynt/Zipformer-30M-RNNT-6000h | **CC-BY-NC-ND，禁止商用**；App 内 `ModelPack.note` 已注明，应用内许可页 `assets/licenses/zipformer-vi.txt` 已改为此模型（许可版本号待对照上游模型页复核） |

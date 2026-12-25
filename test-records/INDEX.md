@@ -12,6 +12,10 @@
 | 2026-12-24 21:26 | speech-e2e（本机） | [bench-d001y-tiny4-summary.json](speech-e2e/bench-d001y-tiny4-summary.json) | 汇总 | 28 KB |
 | 2026-12-24 19:34 | hims-asr（本机） | [d001y-report.md@20261224T1934](hims-asr/d001y-report.md@20261224T1934)（旧版本） | 报告 | 22 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d017l-quiet-raw-resweep.md](hims-asr/d017l-quiet-raw-resweep.md) | 记录 | 14 KB |
+| 2026-12-24 23:53 | speech-e2e（云端运行 51656421293） | [d035l-xm-big.md](speech-e2e/d035l-xm-big.md) | 报告 | 5 KB |
+| 2026-12-24 17:50 | hims-asr（本机） | [d035l-mt.jsonl.gz](hims-asr/d035l-mt.jsonl.gz) | 记录 | 77 KB |
+| 2026-12-24 17:27 | hims-asr（本机） | [d035l-xm-blank1.jsonl.gz](hims-asr/d035l-xm-blank1.jsonl.gz) | 记录 | 105 KB |
+| 2026-12-24 16:41 | hims-asr（本机） | [d035l-report.md](hims-asr/d035l-report.md) | 报告 | 5 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-acc.jsonl.gz](hims-asr/d035l-acc.jsonl.gz) | 记录 | 516 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-asc.jsonl.gz](hims-asr/d035l-asc.jsonl.gz) | 记录 | 956 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-q.jsonl.gz](hims-asr/d035l-q.jsonl.gz) | 记录 | 1674 KB |

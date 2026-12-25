@@ -50,7 +50,7 @@ for L in $LANGS; do
     u=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
     echo "下载 $m"
     case "$u" in
-      hf:*) python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'))" || { echo "$m 下载失败"; exit 3; } ;;
+      hf:*) python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'));a.finish_pack('$m','models/$m')" || { echo "$m 下载失败"; exit 3; } ;;
       *) (cd models && curl -fsSL --retry 5 "$u" | tar xj) || { echo "$m 下载失败"; exit 3; } ;;
     esac
   done

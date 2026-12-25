@@ -117,6 +117,7 @@ class LiveSpeechTimelineDeviceTest {
                 }
                 Thread.sleep(2000)
                 look()
+                log("$name 内存 PSS=${android.os.Debug.getPss() / 1024} MB")
                 val doneAt = shots.last().t
                 val way = (if (hold) "按住说话" else "点一下说话") + (if (separateDraft) "" else "+对照：草稿共用识别器")
                 for (x in shots) log("$name $way t=%.1f 原文=%d 译文=%d".format(x.t, x.src, x.tr))

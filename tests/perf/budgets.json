@@ -6,6 +6,7 @@
     "app_launch_first_frame_ms":    {"label": "打开对话页到首帧（ActivityScenario）", "unit": "ms", "device": 1200, "emulator": 8000,  "baseline": {"device": null, "emulator": null}},
     "load_vad_ms":                  {"label": "加载 说话检测模型",            "unit": "ms", "device": 150,  "emulator": 1500,  "baseline": {"device": null, "emulator": null}},
     "load_asr_sensevoice_ms":       {"label": "加载 识别模型（SenseVoice）",  "unit": "ms", "device": 800,  "emulator": 6000,  "baseline": {"device": null, "emulator": null}},
+    "load_asr_zh_ms":               {"label": "加载 识别模型（普通话：小米 + 草稿 SenseVoice）", "unit": "ms", "device": 1500, "emulator": 12000, "baseline": {"device": null, "emulator": null}},
     "load_asr_vi_ms":               {"label": "加载 识别模型（越南语）",       "unit": "ms", "device": 800,  "emulator": 6000,  "baseline": {"device": null, "emulator": null}},
     "load_tts_en_ms":               {"label": "加载 朗读模型（英日越）",       "unit": "ms", "device": 800,  "emulator": 6000,  "baseline": {"device": null, "emulator": null}},
     "load_mt_ms":                   {"label": "加载 翻译模型",                "unit": "ms", "device": 2000, "emulator": 15000, "baseline": {"device": null, "emulator": null}},

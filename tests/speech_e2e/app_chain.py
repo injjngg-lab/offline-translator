@@ -31,7 +31,7 @@ M_PARAKEET_EN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
 M_HAAS_JA = "sherpa-onnx-nemo-haas-ja-v1.0-int8"
 M_MOONSHINE_KO = "sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27"
 M_XASR_ZH = "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"   # D-035L 候选：普通话快速档（X-ASR 中英离线版）
-M_XM_ZH = "xm-zip-xlarge-b1"   # D-035L 候选：小米 Zipformer 特大 CTC，按通道 int8 + “不出字”减 1（ctc_pack.py），标点另用 zh_punct.py
+M_XM_ZH = "xm-zip-xlarge-b1"   # 普通话标准档（D-035L，App: ModelCatalog.ASR_ZH_XM）：小米 Zipformer 特大 CTC，按通道 int8 + “不出字”减 1（ctc_pack.py），标点另用 zh_punct.py
 PUNCT_ZH = "sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8"
 K2_PUNCT = "https://github.com/k2-fsa/sherpa-onnx/releases/download/punctuation-models"
 M_ZIP_VI = "sherpa-onnx-zipformer-vi-30M-int8-2026-02-09"
@@ -78,7 +78,7 @@ M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR
 M_TINY_KO, M_TINY_LO = "asr-tiny-ko", "asr-tiny-thlo"
 TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
+    "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao"},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao"},
@@ -143,6 +143,8 @@ def finish_pack(name, d):
     raw = urllib.request.urlopen(f"{K2_PUNCT}/{PUNCT_ZH}.tar.bz2", timeout=600).read()
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:bz2") as t:
         (d / "punct.int8.onnx").write_bytes(t.extractfile(f"{PUNCT_ZH}/model.int8.onnx").read())
+    import zh_punct
+    zh_punct.write_vocab(d / "punct.int8.onnx", d / "punct-vocab.txt")
 
 
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
@@ -267,6 +269,8 @@ def models_needed(lang, tiers=("standard", "high"), auto=True):
     for (l, t), (alt, judge, _) in ENSEMBLE.items():
         if l == lang and t in tiers:
             s.update((alt, judge))
+    if M_XM_ZH in s:
+        s.add(M_SENSEVOICE)   # 只听出一两个字时复核用（ZhRescue）
     if auto:
         partner = "en" if lang == "zh" else "zh"
         if lang in WHISPER_LID_LANGS:
@@ -331,7 +335,10 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
         global _punct
         import zh_punct
         _punct = zh_punct.ZhPunct(_f(d, "punct*.onnx"), 1)
-        return so.OfflineRecognizer.from_zipformer_ctc(model=_f(d, "ctc*.onnx"), tokens=tok, num_threads=threads)
+        rec = so.OfflineRecognizer.from_zipformer_ctc(model=_f(d, "ctc*.onnx"), tokens=tok, num_threads=threads)
+        sv = d.parent / M_SENSEVOICE   # 只听出一两个字时复核用（ZhRescue），没有就不复核
+        _xm_check[id(rec)] = (rec, build_recognizer(sv, "zh", 1) if _f(sv, "tokens.txt", required=False) else None)
+        return rec
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
@@ -391,9 +398,71 @@ def split_pieces(x, step=SR // 10, max_len=16 * SR, min_cut=10 * SR):
     return out + [(a, len(x))]
 
 
+XM_PEAK, XM_MAX, XM_SHORT = 0.5, 8.0, 3
+_xm_check = {}   # 小米识别器 → (它自己, 复核用的 SenseVoice)
+
+
+def xm_gain(x):
+    """ZhRescue.gain（D-035L）：小米普通话模型对音量敏感，偏小声的段放大到峰值 0.5（平常录音的中位水平）；够响的不动"""
+    import numpy as np
+    peak = float(np.abs(x).max()) if len(x) else 0.0
+    return 1.0 if peak <= 1e-4 or peak >= XM_PEAK else min(XM_MAX, XM_PEAK / peak)
+
+
+XM_MAX_LEN, XM_MIN_CUT, XM_STEP, XM_MIN_LEN = 19 * 16000, 12 * 16000, 1600, 4800
+
+
+def xm_pieces(x):
+    """ZhRescue.pieces：小米一次最多听 20 秒（超了直接报错），长的在 12～19 秒之间最轻的 0.1 秒正中切开"""
+    import numpy as np
+    out, a = [], 0
+    while len(x) - a > XM_MAX_LEN:
+        w = np.asarray(x[a + XM_MIN_CUT:a + XM_MAX_LEN], dtype=np.float64).reshape(-1, XM_STEP)
+        cut = a + XM_MIN_CUT + int(np.argmin((w ** 2).sum(axis=1))) * XM_STEP + XM_STEP // 2
+        out.append((a, cut))
+        a = cut
+    return out + [(a, len(x))]
+
+
+def xm_join(parts):
+    """ZhRescue.join：两边都是英文、数字时隔一个空格"""
+    out = ""
+    for b in (p.strip() for p in parts):
+        if b:
+            out = f"{out} {b}" if out and ord(out[-1]) < 128 and ord(b[0]) < 128 else out + b
+    return out
+
+
+def xm_decode(rec, wav):
+    import numpy as np
+    x = np.asarray(wav, dtype=np.float32) * np.float32(xm_gain(wav))
+    rs = []
+    for a, b in xm_pieces(x):
+        p = x[a:b]
+        rs.append(_decode(rec, p if len(p) >= XM_MIN_LEN else np.pad(p, (0, XM_MIN_LEN - len(p)))))
+    return (rs[0] if len(rs) == 1 else (xm_join([r[0] for r in rs]), rs[0][1]))
+
+
+def xm_letters(text):
+    return sum(c.isalnum() for c in text)
+
+
+def xm_doubtful(text):
+    """ZhRescue.doubtful：只听出一两个字，让 SenseVoice 复核；它也没听到字就当没人说话"""
+    return 1 <= xm_letters(text) <= XM_SHORT
+
+
 def decode(rec, wav):
     if not hasattr(rec, "create_stream"):   # TinyASR（hims_asr_tiny.Tiny），不是 sherpa
         return rec.decode(wav), ""
+    xm = _xm_check.get(id(rec))
+    if xm:
+        text, code = xm_decode(rec, wav)
+        if xm[1] is not None and xm_doubtful(text):
+            t, c = _decode(xm[1], wav)
+            if is_no_speech(c) or xm_letters(cleanup(t, "zh")) == 0:
+                return "", code
+        return text, code
     if len(wav) < SR // 10:   # App: AsrSplit.MIN_LEN（越南语 Zipformer 收到不到 0.1 秒的录音会报错）
         return "", ""
     if id(rec) in _split and len(wav) > 16 * SR:
