@@ -1064,9 +1064,5 @@
  "只管耳机里念的快慢，屏幕照旧；旁听页上也能换": "Only changes how fast the earphones read; the screen is unchanged. You can also change it on the Listen page",
  "落后时自动加快": "Speed up when falling behind",
  "跟不上时自动念快一点，最快 1.5 倍，不删内容": "Reads a little faster when it can't keep up, up to 1.5×, nothing skipped",
- "一直按选的耳机语速念，跟不上时会越落越多": "Always reads at the chosen earphone speed; it may fall further behind",
- "复制、重播、全屏显示、改原文": "Copy, replay, full screen, edit original",
- "人名、省略的主语和语气更连贯，每句多花约零点几秒": "Names, omitted subjects, and tone stay more consistent; adds a fraction of a second per sentence",
- "用更准的识别模型，每句结合前面的对话翻译，慢一些": "Uses a more accurate speech model and translates each line with the conversation before it. Slower.",
- "复制、重播、全屏显示、改原文、改说话人": "Copy, replay, full screen, edit source, change speaker"
+ "一直按选的耳机语速念，跟不上时会越落越多": "Always reads at the chosen earphone speed; it may fall further behind"
 }
