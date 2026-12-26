@@ -168,6 +168,15 @@ D-008 之后（老挝/泰从录音的识别容错）：亲密台词从录音进�
 
 按用户要求暂停、不主动做：印地语/马来语（候选 indicconf-hi、scicom-tdt 已测好，恢复时直接换）；完整版（R19）；在线大模型实测（R21）。
 
+## 三之〇R、俄语（D-001R，12-26 排；等用户确认推荐后开工）先后
+
+1. 接入识别：快速档 GigaAM v4 CTC（已能转成 sherpa 格式），配“单个字母/拉丁字母串”纯噪声过滤，先量过滤对真话的影响；高质量档 GigaAM 多语 v2 RNN-T 要先转 sherpa 格式（解码器包一层）。
+2. 翻译：快速档两个方向用 VoxNexus 0.6B（VNX_DIRECTIONS 加 zh-ru/ru-zh），高质量档 7B 去审查版带上文；按 R53 把俄语字幕对扩到每方向成人/普通各 ≥5000 句再定稿；VNX 俄→中旅行词错（Посадка→试穿仪式）放进回归集。
+3. 朗读 Supertonic 3（ru）+ 俄语数字转读法（RussianSpoken，参照 ArabicSpoken）。
+4. 语种判断：RU 进 WHISPER_LID_LANGS；识别出西里尔字母也算俄语证据。
+5. 词表：俄语成人词表、专名词表、新词（亲密模式才用）。
+6. 待复测：GigaChat 3.1 按官方模板重测；Seed-X 7B 补跑结果。
+
 ## 三之〇D、按意思切段（D-001D，12-25）之后的先后
 
 1. **真机反馈**：出字快不快、切口丢不丢字、耗电；用户报的插到最前。
@@ -1062,6 +1071,8 @@ D-005 做完后的缺口分三块，排序按它们来：
 | 按住说话松手后按音量判断说完没有（底噪和说话音量的几何中间当门限） | 真实录音底噪逐窗起伏 1–9 倍，安静处也要等 170–240 ms，吵处 330–360 ms，都不如说话概率 | 12-21 D-003H，ptt-tail-d003h.md；改用说话检测模型逐窗概率 |
 
 ## 六、资料与取舍（R26：先搜资料再动手；每轮开工前、分析结果时、增减测试集前都补）
+
+**D-001R 俄语选型（12-26）资料与取舍**：识别看了 Sber GigaAM v3/v4（官方报告 v4 平均错误率约 6%，对比 Whisper large-v3 约 16%）、GigaAM 多语 v2、Vosk 0.54/小模型、T-one（电话场景）、NVIDIA FastConformer/Parakeet v3/Canary v2、Whisper turbo 俄语微调、Omnilingual 300M、Vikhr 俄语识别排行榜；Cohere Transcribe 2 不支持俄语。实测 GigaAM v4 CTC 又准又快，T-one 在外放/嘈杂掉得最多（53/70%），Whisper turbo 俄语微调一直重复不收尾（没进主测）。翻译看了 Hy-MT3（1.8B/7B 去审查）、VoxNexus 0.6B、MiLMMT-46-4B、TranslateGemma 4B、Seed-X 7B、GigaChat 3.1；只有 Hy-MT3-7B 有去审查版。朗读 Piper 俄语音色在 sherpa 2.x 出空音频（缺 eSpeak 前端），MMS 回听错 20% 以上，选 Supertonic 3。
 
 **D-004J 耳机同传模型默认下好（12-25）资料与取舍**：安卓和 Chrome 都有官方的端侧模型分发/管理说明（developer.android.com 的 Play for On-device AI、按需下载界面指南，developer.chrome.com 的内置模型管理），这次只搜到条目、没细读；做法沿用 App 已有的拍照认字模型规则（非计费网络才在后台自动下）。没用的：把声纹模型放进必需清单（老用户更新后会被带去模型页）；几百 MB 以上的识别、翻译模型自动下（占空间，仍由用户点）。
 

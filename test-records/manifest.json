@@ -1167,6 +1167,12 @@
   "size": 1744895,
   "updated_at": "2026-12-14T05:07:07Z"
  },
+ "ear-replay/d005j-ear-replay.md": {
+  "file": "d005j-ear-replay.md",
+  "local": true,
+  "size": 12735,
+  "updated_at": "2026-12-25T04:36:21Z"
+ },
  "hims-asr/d001y-report.md": {
   "file": "d001y-report.md",
   "local": true,
@@ -1186,12 +1192,6 @@
   "size": 22812,
   "superseded": true,
   "updated_at": "2026-12-24T21:35:33Z"
- },
- "ear-replay/d005j-ear-replay.md": {
-  "file": "d005j-ear-replay.md",
-  "local": true,
-  "size": 12735,
-  "updated_at": "2026-12-25T04:36:21Z"
  },
  "hims-asr/d017l-quiet-raw-resweep.md": {
   "file": "d017l-quiet-raw-resweep.md",
@@ -4596,6 +4596,24 @@
   "size": 8941,
   "updated_at": "2026-12-15T20:47:07Z"
  },
+ "speech-e2e/mt-fleurs-ru1-items.jsonl.gz": {
+  "file": "mt-fleurs-ru1-items.jsonl.gz",
+  "local": true,
+  "size": 513734,
+  "updated_at": "2026-12-26T20:59:06Z"
+ },
+ "speech-e2e/mt-fleurs-ru1-report.md": {
+  "file": "mt-fleurs-ru1-report.md",
+  "local": true,
+  "size": 23524,
+  "updated_at": "2026-12-26T20:59:06Z"
+ },
+ "speech-e2e/mt-fleurs-ru1-summary.json": {
+  "file": "mt-fleurs-ru1-summary.json",
+  "local": true,
+  "size": 10138,
+  "updated_at": "2026-12-26T20:59:06Z"
+ },
  "speech-e2e/noise-matrix-m2-items.jsonl": {
   "file": "noise-matrix-m2-items.jsonl.gz",
   "size": 11225552,
@@ -4803,6 +4821,12 @@
   "size": 12610,
   "superseded": true,
   "updated_at": "2026-12-18T12:31:06Z"
+ },
+ "speech-e2e/russian-tts-d001r.md": {
+  "file": "russian-tts-d001r.md",
+  "local": true,
+  "size": 2978,
+  "updated_at": "2026-12-26T20:59:06Z"
  },
  "speech-e2e/stats.md": {
   "file": "stats.md",
