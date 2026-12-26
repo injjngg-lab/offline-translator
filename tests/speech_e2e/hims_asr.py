@@ -202,6 +202,8 @@ cand("voxnexus-zh", ["zh"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-zh-28M-v1/off
      {"zh": "zh"}, "VoxNexus-ASR-zh-28M v1 离线 int8（极快）", inc=[r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"])
 cand("voxnexus-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
      {"en": "en"}, "VoxNexus-ASR-en-24M v1 离线 int8（极快）", inc=[r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"])
+cand("voxnexus-en-b4", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "App 现用英语快速档：VoxNexus 24M 束宽 4（同 App EN_VNX_BEAM）", ctrl=True, dir="voxnexus-en", beam=4)
 cand("qwen3-asr-x", ["en", "vi", "th", "ja", "hi"], "qwen3", "k2:sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
      {"en": "en", "vi": "vi", "th": "th", "ja": "ja", "hi": "hi1"}, "Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言）", dir="qwen3-asr")
 cand("whisper-turbo-en", ["en"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"en": "en"},
@@ -230,6 +232,18 @@ cand("xm-zip-xlarge-b1", ["zh"], "zip_ctc", "hf:pkufool/zipformer-xlarge", {"zh"
      inc=[r"^ctc\.onnx$", r"^data/tokens\.txt$"], ctc_pack=1.0)
 # D-001Y（12-25，用户“每种语言……也都要用带口音的真人录音测，方言不算”）：越/泰/老挝/日/韩重新选型，录音用 asia5_quick.py 的固定子集
 _T5 = [r"int8\.onnx$", r"tokens\.txt$"]
+# D-002Y：各语言/口音微调的小号 Whisper（只测快速档用得上的 tiny/base），faster-whisper int8，模型目录放 --models 下 fw/<名>
+cand("fw-pho-tiny", ["vi"], "fw", "ct2:vinai/PhoWhisper-tiny", {"vi": "vi"}, "小号 Whisper 微调版：vinai/PhoWhisper-tiny（ct2 转存 diepho）", dir="fw/pho-tiny")
+cand("fw-pho-base", ["vi"], "fw", "ct2:vinai/PhoWhisper-base", {"vi": "vi"}, "小号 Whisper 微调版：vinai/PhoWhisper-base（ct2 转存 diepho）", dir="fw/pho-base")
+cand("fw-th-tiny-j", ["th"], "fw", "ct2:juierror/whisper-tiny-thai", {"th": "th"}, "小号 Whisper 微调版：juierror/whisper-tiny-thai", dir="fw/juierror__whisper-tiny-thai")
+cand("fw-th-base-j", ["th"], "fw", "ct2:juierror/whisper-base-thai", {"th": "th"}, "小号 Whisper 微调版：juierror/whisper-base-thai", dir="fw/juierror__whisper-base-thai")
+cand("fw-ja-base-ivy", ["ja"], "fw", "ct2:Ivydata/whisper-base-japanese", {"ja": "ja"}, "小号 Whisper 微调版：Ivydata/whisper-base-japanese", dir="fw/Ivydata__whisper-base-japanese")
+cand("fw-ja-base-efwkjn", ["ja"], "fw", "ct2:efwkjn/whisper-base-ja", {"ja": "ja"}, "小号 Whisper 微调版：efwkjn/whisper-base-ja", dir="fw/efwkjn__whisper-base-ja")
+cand("fw-ko-base-komix", ["ko"], "fw", "ct2:seastar105/whisper-base-komixv2", {"ko": "ko"}, "小号 Whisper 微调版：seastar105/whisper-base-komixv2", dir="fw/seastar105__whisper-base-komixv2")
+cand("fw-lo-base-alpha", ["lo"], "fw", "ct2:alphaedge-ai/whisper-base-lao-32768", {"lo": "lo"}, "小号 Whisper 微调版：alphaedge-ai/whisper-base-lao-32768（只裁词表）", dir="fw/alphaedge-ai__whisper-base-lao-32768")
+cand("fw-en-tiny-indian", ["en"], "fw", "ct2:dk2325/whisper-tiny.en-indian-english", {"en": "en"}, "小号 Whisper 微调版：dk2325/whisper-tiny.en-indian-english（印度口音）", dir="fw/dk2325__whisper-tiny.en-indian-english")
+cand("fw-en-tiny", ["en"], "fw", "ct2:openai/whisper-tiny.en", {"en": "en"}, "小号 Whisper 微调版：openai/whisper-tiny.en", dir="fw/openai__whisper-tiny.en")
+cand("fw-en-base", ["en"], "fw", "ct2:openai/whisper-base.en", {"en": "en"}, "小号 Whisper 微调版：openai/whisper-base.en", dir="fw/openai__whisper-base.en")
 cand("vi30", ["vi"], "app", "k2:" + ac.M_ZIP_VI, {"vi": "vi"}, "App 现用越南语：Zipformer 30M int8（束宽 4，同 App）", ctrl=True, dir=ac.M_ZIP_VI)
 cand("gip15-vi", ["vi"], "zip_tdt", "hf:g-group-ai-lab/gipformer1.5-68M-rnnt", {"vi": "vi"},
      "GipFormer 1.5（Zipformer 68M 转写器 int8，电话口音三地区自报明显好于 30M），CC BY-NC", inc=_T5)
@@ -683,6 +697,12 @@ class Rec:
         elif k == "chanpaai":
             import hims_asr_lao
             self.r = hims_asr_lao.Chanpaai(d, lm=o.get("lm", False), threads=threads)
+        elif k == "fw":   # D-002Y：faster-whisper（CTranslate2 int8）跑 HF 上的 Whisper 微调版；FW_SITE 指向装了 faster-whisper 的目录
+            site = os.environ.get("FW_SITE")
+            if site and site not in sys.path:
+                sys.path.append(site)
+            from faster_whisper import WhisperModel
+            self.r = WhisperModel(str(d), device="cpu", compute_type="int8", cpu_threads=threads)
         elif k in ("online_tdt", "online_zip"):
             self.online = True
             self.r = so.OnlineRecognizer.from_transducer(
@@ -695,6 +715,24 @@ class Rec:
     def decode(self, wav):
         if self.c["kind"] in ("chanpaai", "openthai_ort", "tinyasr"):
             return self.r.decode(wav)
+        if self.c["kind"] == "fw" and not self.r.model.is_multilingual and self.lang != "en":
+            # 裁过词表的多语模型（如 alphaedge 老挝 32768）会被 faster-whisper 当成纯英语、强行用英语提示；这里直接拼本语言的提示词元
+            from faster_whisper.audio import pad_or_trim
+            import ctranslate2
+            tk = self.r.hf_tokenizer
+            ids = [tk.token_to_id(t) for t in ("<|startoftranscript|>", f"<|{self.lang}|>", "<|transcribe|>", "<|notimestamps|>")]
+            f = pad_or_trim(self.r.feature_extractor(np.asarray(wav[:30 * SR], dtype=np.float32)))
+            enc = self.r.model.encode(ctranslate2.StorageView.from_array(f[None].astype(np.float32)), to_cpu=False)
+            r = self.r.model.generate(enc, [ids], beam_size=1, max_length=min(440, int(len(wav) / SR * 25) + 20), suppress_blank=True)
+            eot = tk.token_to_id("<|endoftext|>")
+            self.last_lp = (0.0, 0)
+            return tk.decode([i for i in r[0].sequences_ids[0] if i < eot]).strip()
+        if self.c["kind"] == "fw":   # 贪心、不加时间戳、不接上句（同 App 一句一认）；出字上限每秒 25 个词元，防死循环
+            segs, _ = self.r.transcribe(np.asarray(wav, dtype=np.float32), language=self.c["opts"].get("wlang", self.lang), beam_size=1,
+                                        temperature=0.0, without_timestamps=True, vad_filter=False, condition_on_previous_text=False,
+                                        max_new_tokens=min(440, int(len(wav) / SR * 25) + 20))
+            self.last_lp = (0.0, 0)
+            return "".join(x.text for x in segs).strip()
         if self.c["kind"] == "moonshine_voice":
             tr = self.r.transcribe_without_streaming(np.asarray(wav, dtype=np.float32).tolist(), SR)
             self.last_lp = (0.0, 0)

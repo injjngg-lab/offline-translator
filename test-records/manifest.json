@@ -1167,6 +1167,12 @@
   "size": 1744895,
   "updated_at": "2026-12-14T05:07:07Z"
  },
+ "ear-replay/d005j-ear-replay.md": {
+  "file": "d005j-ear-replay.md",
+  "local": true,
+  "size": 12735,
+  "updated_at": "2026-12-25T04:36:21Z"
+ },
  "hims-asr/d001y-report.md": {
   "file": "d001y-report.md",
   "local": true,
@@ -1187,11 +1193,83 @@
   "superseded": true,
   "updated_at": "2026-12-24T21:35:33Z"
  },
- "ear-replay/d005j-ear-replay.md": {
-  "file": "d005j-ear-replay.md",
+ "hims-asr/d002y-en-acc2.jsonl": {
+  "file": "d002y-en-acc2.jsonl.gz",
   "local": true,
-  "size": 12735,
-  "updated_at": "2026-12-25T04:36:21Z"
+  "size": 5402074,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-en-qt.jsonl": {
+  "file": "d002y-en-qt.jsonl.gz",
+  "local": true,
+  "size": 2863075,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-ja-qt.jsonl": {
+  "file": "d002y-ja-qt.jsonl.gz",
+  "local": true,
+  "size": 1898060,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-ko-acc2.jsonl": {
+  "file": "d002y-ko-acc2.jsonl.gz",
+  "local": true,
+  "size": 196572,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-ko-fullset.jsonl": {
+  "file": "d002y-ko-fullset.jsonl.gz",
+  "local": true,
+  "size": 2465471,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-ko-qt.jsonl": {
+  "file": "d002y-ko-qt.jsonl.gz",
+  "local": true,
+  "size": 1269442,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-lo-acc2.jsonl": {
+  "file": "d002y-lo-acc2.jsonl.gz",
+  "local": true,
+  "size": 1708119,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-lo-fullset.jsonl": {
+  "file": "d002y-lo-fullset.jsonl.gz",
+  "local": true,
+  "size": 3395665,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-lo-qt.jsonl": {
+  "file": "d002y-lo-qt.jsonl.gz",
+  "local": true,
+  "size": 1252041,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-th-qt.jsonl": {
+  "file": "d002y-th-qt.jsonl.gz",
+  "local": true,
+  "size": 1795752,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-vi-acc2.jsonl": {
+  "file": "d002y-vi-acc2.jsonl.gz",
+  "local": true,
+  "size": 1676729,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-vi-qt.jsonl": {
+  "file": "d002y-vi-qt.jsonl.gz",
+  "local": true,
+  "size": 2078929,
+  "updated_at": "2026-12-26T21:56:05Z"
+ },
+ "hims-asr/d002y-whisper-small-report.md": {
+  "file": "d002y-whisper-small-report.md",
+  "local": true,
+  "size": 28445,
+  "updated_at": "2026-12-26T21:56:05Z"
  },
  "hims-asr/d017l-quiet-raw-resweep.md": {
   "file": "d017l-quiet-raw-resweep.md",
