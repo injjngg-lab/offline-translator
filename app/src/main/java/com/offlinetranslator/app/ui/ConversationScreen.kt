@@ -584,6 +584,8 @@ private fun LiveShowCard(controller: ConversationController, m: Message, flip: B
 /** 重组计数（只给测试看；一次自增，没有额外开销） */
 internal object RecomposeProbe {
     @Volatile var conversationRoot = 0
+    /** 气泡重组次数（D-004S：长对话里一条气泡逐字更新，别的气泡不该跟着重组） */
+    @Volatile var bubbles = 0
 }
 
 /** 音量（RMS，约 0~0.3）映射到 0~1，开根号让小声也有反馈 */
@@ -1903,6 +1905,7 @@ private fun Bubble(
     modifier: Modifier = Modifier,
     faceToFace: Boolean = false,
 ) {
+    SideEffect { RecomposeProbe.bubbles++ }
     // 观看者看到“用自己语言写的那一版”：自己说的看原文，对方说的看大字译文
     val mine = m.side == viewer
     val view = bubbleViewState.intValue

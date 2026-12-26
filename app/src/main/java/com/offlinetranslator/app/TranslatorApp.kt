@@ -38,15 +38,18 @@ class TranslatorApp : Application() {
         controller = ConversationController(this, settings, models)
         // 切到其他应用、锁屏时继续听和翻译（R48）：开始听时启动前台服务
         controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
+        // 加密库界面线程也可能用到（懒加载带锁），保持普通优先级，免得界面线程反过来等低优先级线程
         Thread({ runCatching { settings.warmSecure() } }, "warm-secure").start()
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
-        Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
+        Thread({ lowPriority(); runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
         // 拍照翻译留下的照片、已装上的更新安装包（用完就没用，不删会越积越多）
         Thread({
+            lowPriority()
             com.offlinetranslator.app.diag.StorageJanitor.runAtStartup(this, com.offlinetranslator.app.update.AppUpdater.installedCode(this))
         }, "cleanup-cache").start()
         // 翻译术语表（约 300KB JSON），后台加载
         Thread({
+            lowPriority()
             com.offlinetranslator.app.mt.LongWords.load(this)   // 各词表查词边界要用，最先读（D-009W）
             com.offlinetranslator.app.mt.TermGlossary.load(this)
             com.offlinetranslator.app.mt.SceneTerms.load(this)
@@ -69,7 +72,15 @@ class TranslatorApp : Application() {
         // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）。
         // D-022：亲密模式两档都不用它，默认不加载（省内存和启动时间）；只有自动档开着时才在启动时加载。手动下载完仍由 DownloadCenter 触发加载。
         if (com.offlinetranslator.app.model.ModelCatalog.AUTO_INTIMACY_TIER) {
-            Thread({ com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(this, models) }, "load-context-scorer").start()
+            Thread({ lowPriority(); com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(this, models) }, "load-context-scorer").start()
         }
+    }
+
+    /**
+     * R66（D-004S）：启动时的后台活（读词表、清理、预读密钥等）降到后台优先级，
+     * 不和打开 App、画第一帧的界面线程抢处理器
+     */
+    private fun lowPriority() {
+        runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
     }
 }

@@ -337,7 +337,7 @@
  "重播": "Replay",
  "复制、重播、全屏显示、换个译法、改原文": "Copy, replay, full screen, translate another way, edit original",
  "换个译法": "Translate another way",
- "换了模型，译法还是一样": "A different model gave the same translation",
+ "再翻了一次，译法还是一样": "Translated again, but it came out the same",
  "联网翻译": "Online translation",
  "复制译文": "Copy translation",
  "复制原文": "Copy original",
@@ -1064,5 +1064,12 @@
  "只管耳机里念的快慢，屏幕照旧；旁听页上也能换": "Only changes how fast the earphones read; the screen is unchanged. You can also change it on the Listen page",
  "落后时自动加快": "Speed up when falling behind",
  "跟不上时自动念快一点，最快 1.5 倍，不删内容": "Reads a little faster when it can't keep up, up to 1.5×, nothing skipped",
- "一直按选的耳机语速念，跟不上时会越落越多": "Always reads at the chosen earphone speed; it may fall further behind"
+ "一直按选的耳机语速念，跟不上时会越落越多": "Always reads at the chosen earphone speed; it may fall further behind",
+ "正在用移动数据": "Using mobile data",
+ "这次要下载约 {0}，会用掉手机流量。连上 Wi‑Fi 再下更省钱。": "This download is about {0} and will use your mobile data. Waiting for Wi‑Fi saves money.",
+ "用流量下载": "Use mobile data",
+ "等连上 Wi‑Fi": "Wait for Wi‑Fi",
+ "朗读落后时自动加快": "Speed up reading when falling behind",
+ "前面还有没念完的就念快一点，最快 1.5 倍，不删内容；重播、常用句不加速": "Reads a little faster while earlier lines are still waiting, up to 1.5×, nothing skipped; replays and saved phrases stay at normal speed",
+ "一直按上面的朗读语速念，话多时会越落越多": "Always reads at the speed above; with a lot of speech it may fall further behind"
 }

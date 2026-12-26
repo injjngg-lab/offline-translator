@@ -241,6 +241,15 @@ class Settings(context: Context) {
         get() = prefs.getFloat("ttsSpeed", 1.0f)
         set(v) = prefs.edit().putFloat("ttsSpeed", v).apply()
 
+    /**
+     * 朗读落后时自动加快（D-006J，用户 12-26：“除了同声传译，其他模型的朗读也有调整语速的功能，避免…朗读太慢，导致落后”）：
+     * 对话、连续对话、旁听朗读时，前面排着没念完的越多念得越快（和耳机同传同一条曲线，最快 1.5 倍），不跳不漏；
+     * 默认开，关掉一直按 [ttsSpeed] 念。用户自己点的重播、常用句不加速。
+     */
+    var readAuto: Boolean
+        get() = prefs.getBoolean("readAuto", true)
+        set(v) = prefs.edit().putBoolean("readAuto", v).apply()
+
     var speakEnabled: Boolean
         get() = prefs.getBoolean("speakEnabled", false)   // 用户 12-22：默认不朗读，需要时在对话页打开
         set(v) = prefs.edit().putBoolean("speakEnabled", v).apply()
