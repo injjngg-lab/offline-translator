@@ -312,7 +312,7 @@
     "goofy"
    ]
   },
-  "exclude": "vô tri vô giác|vật vô tri|đồ vật vô tri",
+  "exclude": "vô tri vô giác|vật vô tri|đồ vật vô tri|vô tri giác",
   "neg": [
    "Đá là vật vô tri vô giác."
   ]

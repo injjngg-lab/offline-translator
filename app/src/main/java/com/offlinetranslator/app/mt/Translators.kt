@@ -555,7 +555,7 @@ class OfflineTranslator(
             NewWords.phUsed++
             if (out == null && !cancelRequested) {
                 NewWords.phLost++   // 重翻多花一句的时间，次数进诊断记录
-                out = vnxRun(v, NewWords.mixFor(piece, from, to), emptyList(), from, to, adult, ctx, onText)
+                out = vnxRun(v, NewWords.mixPlFor(piece, from, to), emptyList(), from, to, adult, ctx, onText)
             }
         }
         if (out == null || unusable(out, piece)) return null
