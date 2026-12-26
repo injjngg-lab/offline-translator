@@ -186,8 +186,9 @@ def run_(argv):
         if x == "--judge-b":   # 第二位判官换模型（省钱时用 Haiku 5.5，不一致的仍交 Opus 裁定）
             JUDGES[1] = ("B", argv[i + 1])
         if x == "--reuse":
-            w, bid = argv[i + 1].split("=", 1)
-            REUSE[w] = bid
+            for kv in argv[i + 1].split(","):   # 可写多个：A=msgbatch_…,B=msgbatch_…
+                w, bid = kv.split("=", 1)
+                REUSE[w] = bid
     outd.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(x) for x in open(items, encoding="utf-8")][:limit]
     import os

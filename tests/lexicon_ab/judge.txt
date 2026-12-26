@@ -1,6 +1,6 @@
 run=51785812658
-reuse=A=msgbatch_01GLgFjRuAzwU5SNGR5EjxVC
+reuse=A=msgbatch_01GLgFjRuAzwU5SNGR5EjxVC,B=msgbatch_01Jo1GPGCDcPFBSLFtSyK4ig
 judge_b=claude-haiku-5-5
-budget=6
+budget=9
 tag=lexicon-judge-d009w-r2
-# 第 2 轮补完：判官 A 复用上次（已花 15.36 美元），判官 B 换 Haiku 5.5 省钱，不一致的仍交 Opus 裁定，再逐条归因
+# 第 2 轮补完：A、B 都复用（已花 15.36+1.30 美元），只差 2408 句不一致交 Opus 裁定（估 8.2）再归因
