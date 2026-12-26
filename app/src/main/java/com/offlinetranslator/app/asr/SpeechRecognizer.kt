@@ -361,14 +361,15 @@ class SpeechRecognizer(
      */
     /**
      * 按这段录音的噪声在专用模型和 SenseVoice 之间二选一：英语标准档按设置选 VoxNexus / SenseVoice（D-010L）；
-     * 普通话高质量档吵用 Qwen3-ASR、安静用 SenseVoice（D-011L）。其他情况、或 SenseVoice 没下载时原样返回 [pack]。
+     * 普通话高质量档吵用 Qwen3-ASR、安静用小米 Zipformer（D-035L 收尾；没下载用 SenseVoice，D-011L）。其他情况、或快模型都没下载时原样返回 [pack]。
      */
     private fun routed(lang: Lang, orig: FloatArray, pack: ModelPack, level: QualityTier = tier()): ModelPack {
-        // 普通话高质量档（D-011L）：Qwen3-ASR 处处更准但慢，录音安静时用 SenseVoice（D-014L 试过一直用 Qwen3，安静时成人词/数字更差，没改）
+        // 普通话高质量档（D-011L）：Qwen3-ASR 吵时更准但慢，录音安静时换快模型（D-014L 试过一直用 Qwen3，安静时成人词/数字更差，没改）。
+        // D-035L 收尾：安静时小米 Zipformer 比 Qwen3 还准（真人干净 8.08 vs 8.78），比 SenseVoice 更准；没下载才用 SenseVoice。
         if (lang == Lang.ZH && level == QualityTier.HIGH && pack.id == ModelCatalog.ASR_KO_QWEN3.id) {
-            if (!models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) return pack
+            val quiet = listOf(ModelCatalog.ASR_ZH_XM, ModelCatalog.ASR_SENSEVOICE).firstOrNull { models.isInstalled(it) } ?: return pack
             val snr = AudioSnr.estimate(orig) ?: return pack
-            return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) ModelCatalog.ASR_SENSEVOICE else pack
+            return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) quiet else pack
         }
         // D-014L：韩语标准档 / 越南语两档，吵时（估不出也算）换 Cohere（Nano / 2.0），安静时用快模型；没下载就照旧。
         // D-016L：老挝语没被 quietPackFor 接走的段（不够安静）都换老挝 FastConformer（门槛正无穷），没下载仍用泰语 Zipformer

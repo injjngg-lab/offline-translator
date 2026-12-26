@@ -182,7 +182,7 @@ object ModelCatalog {
     /**
      * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
      * 整链路 d011l-zh-noisy（真人日常录音，干净/外放/嘈杂）按字错误率 8.3/22.8/36.3%（SenseVoice 9.8/24.8/38.0%），
-     * 每种条件都更准但慢约 6.5 倍 → 录音安静（≥ [ZH_HIGH_QUIET_SNR_DB]）时仍用 SenseVoice，见 SpeechRecognizer.routed。
+     * 每种条件都更准但慢约 6.5 倍 → 录音安静（≥ [ZH_HIGH_QUIET_SNR_DB]）时换快模型：小米 [ASR_ZH_XM]，没下载用 SenseVoice，见 SpeechRecognizer.routed。
      * id 沿用旧名，已下载的不用重下。不加热词（加了普通句子错误率暴涨）。
      */
     val ASR_KO_QWEN3 = ModelPack(
@@ -431,6 +431,9 @@ object ModelCatalog {
      * D-014L 试过关掉安静切换（一直用 Qwen3）：整链路 d014l-zh-high 真人干净识别 10.2→8.7%、外放/嘈杂 COMET +2.2/+1.5，
      * 但干净录音关键信息 85→81%、COMET 持平：Qwen3 把成人词听成同音普通词（阴蒂→阴地、肛交→刚胶、射→事）、数字写汉字（六点半）。
      * 成人语境是项目重点 → 保留 25 dB 切换，等 Qwen3 的成人同音纠错和数字写法统一做好再试。
+     * D-035L 收尾（12-26，整链路 d035l-zh-high-quiet，7797 句）：安静时用的模型从 SenseVoice 换成小米 Zipformer，门槛仍 25 dB。
+     * 真人 干净/外放/嘈杂 按字错误率：全用 Qwen3 8.78/27.72/39.99 → 25 dB 换小米 8.08/27.54/39.60（干净录音除 fleurs +0.3 外各语料都降）；
+     * 合成 6.05/16.14/30.89 → 4.75/17.04/30.40（合成外放 +0.9）。门槛往下放到 8～15 dB 合成外放会坏 2～3 点，不放。
      */
     const val ZH_HIGH_QUIET_SNR_DB = 25.0
 
@@ -925,12 +928,13 @@ object ModelCatalog {
 
     /**
      * 默认一起下、缺了有 SenseVoice 顶上的识别模型：高质量档英语正式识别用大号，草稿要快的 [ASR_EN_VNX]（22 MB，R96）；
-     * 标准档普通话的 [ASR_ZH_XM]（D-035L）。
+     * 普通话的 [ASR_ZH_XM]（D-035L：标准档正式识别；高质量档录音安静时用它）。
      * 不放进 [packsFor]：那是必需清单，多一个包，老用户更新后一打开就变成“还差 1 个”、被带去模型页。
      */
     fun asrExtrasFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> = buildList {
         if (Lang.EN in langs && tier == QualityTier.HIGH) add(ASR_EN_VNX)
-        if (Lang.ZH in langs && tier == QualityTier.STANDARD) add(ASR_ZH_XM)
+        // D-035L 收尾：高质量档普通话录音安静时也用小米（SpeechRecognizer.routed），两档都默认一起下
+        if (Lang.ZH in langs) add(ASR_ZH_XM)
     }
 
     /**

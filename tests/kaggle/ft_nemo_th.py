@@ -348,7 +348,7 @@ WER0 = dev_wer("训练前")
 
 # ---------------------------------------------------------------- 4. 微调
 import lightning.pytorch as pl  # noqa: E402
-from omegaconf import open_dict  # noqa: E402
+from omegaconf import OmegaConf, open_dict  # noqa: E402
 
 model.unfreeze()   # 12-20 第 3 次冒烟：transcribe 会把编码器/解码器冻住，不解冻训练时报 “No inf checks were recorded”
 for prm in model.parameters():
@@ -357,6 +357,8 @@ model.train()
 log("可训练参数", sum(p_.numel() for p_ in model.parameters() if p_.requires_grad))
 with open_dict(model.cfg):
     for k, mf, sh_ in (("train_ds", W / "train.json", True), ("validation_ds", W / "dev.json", False)):
+        if model.cfg.get(k) is None:   # 12-26 冒烟：这个泰语底子发布时去掉了 train_ds/validation_ds（是 None），自己补一份
+            model.cfg[k] = OmegaConf.create({"sample_rate": int(model.cfg.get("sample_rate", 16000)), "trim_silence": False})
         c = model.cfg[k]
         c.manifest_filepath = str(mf)
         c.batch_size = BATCH
