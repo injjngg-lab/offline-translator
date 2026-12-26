@@ -1800,7 +1800,8 @@
   "plain": "—",
   "adult": true,
   "ex": [],
-  "nofix": true
+  "nofix": true,
+  "exclude": "最变态|变态(刺激|难度|级)|心理变态"
  },
  {
   "id": "vst-zh-00945",

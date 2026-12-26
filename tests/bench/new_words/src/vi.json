@@ -2360,7 +2360,7 @@
   "asr": [
    "gốt"
   ],
-  "context": "",
+  "context": "bị ghost|ghost(ed|ing)? (tôi|anh|em|mình|nó|người ta|cô|chị|luôn|rồi)",
   "ex": [
    {
     "src": "Đang nói chuyện vui vẻ tự nhiên bị ghost.",

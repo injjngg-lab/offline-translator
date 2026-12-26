@@ -34,9 +34,11 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         val ph: Set<String> = emptySet(),
         /** D-008W：快模型常把这个词翻错成的说法（主播→主持人），见 [fixCopied] */
         val mis: Map<String, List<String>> = emptyMap(),
+        /** D-010W：译成这些语言时，不用占位符的话先换成中文普通说法 [plain] 再交快模型（混写目标语言译法会被连起来译乱），见 [mixPh] */
+        val pl: Set<String> = emptySet(),
     ) {
         /** 换一组写法（去重、停用时用），其他照旧 */
-        fun withForms(fs: List<String>) = Entry(id, src, fs, tr, plain, asr, context, exclude, nofix, adult, sound, scene, acr, soundMax, asrScene, ph, mis)
+        fun withForms(fs: List<String>) = Entry(id, src, fs, tr, plain, asr, context, exclude, nofix, adult, sound, scene, acr, soundMax, asrScene, ph, mis, pl)
     }
 
     /** [key]：先用普通子串查一下（泰/老挝去掉空白后查），没有就不跑正则——词表 5000 多条时每句查词从几十毫秒降到 1 毫秒以内（R29） */
@@ -165,13 +167,14 @@ class NewWords private constructor(val version: Int, private val entries: List<E
 
     /**
      * D-008W（真机 b62bc61：团播→群组直播、打赏榜→奖励榜）：快模型会把换进去的译法再改写一遍，占位符它才原样抄。
-     * 词条 [Entry.ph] 标了这个目标语言的换成 Z1、Z2…，译完用 [ProperNamesAsia.fixOutput] 换回；其余照 [mix] 直接换译法。
+     * 词条 [Entry.ph] 标了这个目标语言的换成 Z1、Z2…，译完用 [ProperNamesAsia.fixOutput] 换回；[Entry.pl] 标了的换成中文普通说法（D-010W：
+     * 吃瓜→看热闹，混写“别光野次馬了”小模型会连起来译乱，按 API 盲评逐词条定）；其余照 [mix] 直接换译法。
      * 返回 (换后的文字, [(占位符, 译法)])；原文本来就有 Z+数字的不用占位符。与 new_words.mix_ph 一致。
      */
     fun mixPh(text: String, from: Lang, to: Lang, intimate: Boolean = false): Pair<String, List<Pair<String, String>>> {
         val hs = hits(text, from, intimate)
         if (hs.isEmpty()) return text to emptyList()
-        if (PH.containsMatchIn(text)) return mix(text, from, to, intimate) to emptyList()
+        if (PH.containsMatchIn(text)) return mixPl(text, from, to, intimate) to emptyList()
         val sb = StringBuilder()
         val ins = ArrayList<Pair<String, String>>()
         var last = 0
@@ -185,10 +188,23 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 sb.append(ph)
                 if (latin(h.end)) sb.append(' ')
                 ins += ph to t
-            } else sb.append(t ?: text.substring(h.start, h.end))
+            } else sb.append(plOr(h, to, t ?: text.substring(h.start, h.end)))
             last = h.end
         }
         return sb.append(text, last, text.length).toString() to ins
+    }
+
+    private fun plOr(h: Hit, to: Lang, other: String) = if (to.code in h.entry.pl && h.entry.plain.isNotEmpty()) h.entry.plain else other
+
+    /** 不用占位符时（原文本来有 Z+数字、占位符丢了重翻）：[Entry.pl] 标了的换普通说法，其余照 [mix] */
+    fun mixPl(text: String, from: Lang, to: Lang, intimate: Boolean): String {
+        val sb = StringBuilder()
+        var last = 0
+        for (h in hits(text, from, intimate)) {
+            sb.append(text, last, h.start).append(plOr(h, to, h.entry.tr[to.code] ?: text.substring(h.start, h.end)))
+            last = h.end
+        }
+        return sb.append(text, last, text.length).toString()
     }
 
     /** 中文新词（同音纠错的目标词）：纯汉字 2–4 字；nofix、带 context 的不算 */
@@ -298,6 +314,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                     o.optBoolean("asr_scene", false),
                     strs("ph").toSet(),
                     o.optJSONObject("mis")?.let { m -> m.keys().asSequence().associateWith { k -> m.getJSONArray(k).let { a -> (0 until a.length()).map(a::getString) } } }.orEmpty(),
+                    strs("pl").toSet(),
                 )
             }
             return NewWords(root.getInt("version"), dedupe(list))
@@ -423,6 +440,9 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         /** D-008W：占位符用了几句、丢了要重翻几句（诊断数据里看重翻多不多） */
         @Volatile var phUsed = 0
         @Volatile var phLost = 0
+
+        /** 占位符丢了重翻用：[Entry.pl] 标了的换普通说法，其余混写（D-010W） */
+        fun mixPlFor(text: String, from: Lang, to: Lang): String = current?.mixPl(text, from, to, AdultContext.forced) ?: text
 
         fun mixPhFor(text: String, from: Lang, to: Lang): Pair<String, List<Pair<String, String>>> =
             current?.mixPh(text, from, to, AdultContext.forced) ?: (text to emptyList())
