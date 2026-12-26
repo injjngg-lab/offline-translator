@@ -337,7 +337,7 @@
  "重播": "Replay",
  "复制、重播、全屏显示、换个译法、改原文": "Copy, replay, full screen, translate another way, edit original",
  "换个译法": "Translate another way",
- "换了模型，译法还是一样": "A different model gave the same translation",
+ "再翻了一次，译法还是一样": "Translated again, but it came out the same",
  "联网翻译": "Online translation",
  "复制译文": "Copy translation",
  "复制原文": "Copy original",

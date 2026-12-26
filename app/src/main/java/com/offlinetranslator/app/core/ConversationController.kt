@@ -2025,6 +2025,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 var lastUi = 0L
                 val out = mtLock.withLock {
                     offline.preferQuality = another
+                    offline.preferBig = another
                     try {
                         offline.translateStreaming(text, from, to, before) { p ->
                             val now = System.nanoTime() / 1_000_000
@@ -2034,9 +2035,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                                 updateMessage(id) { it.copy(translation = p) }
                             }
                         }
-                    } finally { offline.preferQuality = false }
+                    } finally { offline.preferQuality = false; offline.preferBig = false }
                 }
-                if (another && out.trim() == old.trim()) notice(tr("换了模型，译法还是一样"))
+                if (another && out.trim() == old.trim()) notice(tr("再翻了一次，译法还是一样"))
                 // 改原文后的重翻走离线：原来的“联网翻译”标记去掉
                 if (out.isNotBlank()) updateMessage(id) { it.copy(online = false) }
                 if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
