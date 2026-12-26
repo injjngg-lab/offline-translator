@@ -61,7 +61,7 @@ class ModelCatalogTest {
     @Test
     fun highTierRecognizers() {
         val h = QualityTier.HIGH
-        // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换 SenseVoice，门槛 25 dB）
+        // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换小米 Zipformer、没下载用 SenseVoice，门槛 25 dB，D-035L 收尾）
         assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
         assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
         assertEquals(25.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-017L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
