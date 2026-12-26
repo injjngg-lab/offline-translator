@@ -1,3 +1,5 @@
-round=5 # 改这一行触发评测（D-008W：最终方案 vnx_app，普通词条全量例句）
-ex0=0
+round=6 # 改这一行触发评测（D-010W：中译日泰韩越新词，现做法混写 vs 不用占位符的换普通说法，每词条一句，API 盲评整句意思）
+ex0=1
 plain=1
+dirs=zh-ja,zh-ko,zh-th,zh-vi
+judge_budget=14

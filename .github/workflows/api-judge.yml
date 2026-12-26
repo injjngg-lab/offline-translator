@@ -4,15 +4,30 @@ name: 译文盲评（Claude API 批量打分）
 # 脚本先打印预计花费，跑完把实际花费写进摘要；额度不足就停，不重试。
 on:
   push:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     branches: [ 'claude/**' ]
     paths: [ 'tests/natural/papers/run.txt' ]
   workflow_dispatch:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
 permissions: { contents: write }
 concurrency:
   group: api-judge-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  gate:   # 只有本分支自己改了触发文件才花 API 额度（合并主开发分支带过来的不跑）
+    runs-on: ubuntu-latest
+    outputs: { run: '${{ steps.g.outputs.run }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - id: g
+        env: { EVENT: '${{ github.event_name }}', BEFORE: '${{ github.event.before }}' }
+        run: bash tests/acceptance/api_trigger_guard.sh tests/natural/papers/run.txt >> "$GITHUB_OUTPUT"
   judge:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:

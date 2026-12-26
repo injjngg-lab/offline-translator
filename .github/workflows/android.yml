@@ -287,3 +287,18 @@ jobs:
             perf-test.txt
             perf-log.txt
           if-no-files-found: ignore
+
+  # 失败自动重跑（用户 12-25 同意）：只在失败时调起 auto-retry.yml，被取消的不重跑；最多一共跑 3 次
+  retry:
+    needs: [build, model-tests, device-tests]
+    if: failure() && github.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - name: 调起失败自动重跑
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/auto-retry.yml/dispatches" \
+            -f ref="${{ github.head_ref || github.ref_name }}" -f "inputs[run_id]=${{ github.run_id }}" -f "inputs[max_attempts]=3" \
+            || echo "这个分支还没有 auto-retry.yml（同步主开发分支后才有），这次不自动重跑"
