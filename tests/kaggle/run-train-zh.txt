@@ -34,3 +34,11 @@ args={"smoke": true, "name": "th-far-smoke1"}
 # 12-26 Kaggle 周额度重置后重新触发泰语远讲冒烟
 mode=fetch
 # 英语训练完再取
+# 12-26 泰语冒烟 1 在 Kaggle 上跑到微调前报错（底子没带 train_ds 配置），脚本已补，重跑冒烟
+script=tests/kaggle/ft_nemo_th.py
+slug=ot-ft-th
+tag=th-far-smoke2
+datasets=
+mode=run
+wait=60
+args={"smoke": true, "name": "th-far-smoke2"}
