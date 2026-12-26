@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.RecordVoiceOver
@@ -127,16 +128,19 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             ModelCatalog.upgradesFor(pair, settings.qualityTier, models::isInstalled).map { it.id }.toSet()
     }
     /** 默认一起下的（旁听/耳机同传用）：算进“全部下载”，但没有它也能对话；用户自己删过就不再算 */
+    val photoPacks = remember(refresh) { ModelCatalog.photoPacksFor(listOf(settings.myLang, settings.partnerLang)) }
     val extras = remember(refresh) {
-        controller.defaultExtras().map { it.id }.toSet() - center.removed
+        // 拍照认字的包也是自动下的（MainActivity onPairReady），以前模型页没列出来，看不到也删不了（审查遗留）
+        (controller.defaultExtras() + photoPacks).map { it.id }.toSet() - center.removed
     }
     // 当前档位的全部模型，加上另一档位已下载、或下了一半的模型（方便删除腾空间）
     val all = remember(refresh) {
         val tier = settings.qualityTier
-        val current = ModelCatalog.allPacks(settings.mtModelUrl, tier)
+        val current = ModelCatalog.allPacks(settings.mtModelUrl, tier) + photoPacks
         val others = QualityTier.entries.filter { it != tier }
             .flatMap { ModelCatalog.allAsrPacks(it) + ModelCatalog.asrExtrasFor(com.offlinetranslator.app.core.Lang.entries, it) + ModelCatalog.mtPackFor(it, settings.mtModelUrlFor(it)) }
             .plus(ModelCatalog.REPLACED_PACKS)
+            .plus(ModelCatalog.OCR_REC_PACKS)   // 换过语言后，别的语言的认字包下过的也列出来，方便删
             .filter { p -> current.none { it.id == p.id } && (models.isInstalled(p) || models.unfinishedMb(p) > 0) }
         (current + others).distinctBy { it.id }
     }
@@ -148,6 +152,13 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     fun start(pack: ModelPack) {
         askNotificationOnce()
         center.start(pack)
+    }
+    // 用移动数据手动下大文件前先问一句（审查遗留；自动补下本来就不走移动数据）
+    var askMetered by remember { mutableStateOf<List<ModelPack>?>(null) }
+    fun startChecked(packs: List<ModelPack>) {
+        val mb = packs.sumOf { (it.approxMb - models.unfinishedMb(it)).coerceAtLeast(0L) }
+        if (mb >= METERED_ASK_MB && com.offlinetranslator.app.model.DownloadErrors.isMetered(context)) askMetered = packs
+        else packs.forEach { start(it) }
     }
     fun pause(id: String) {
         importJobs[id]?.takeIf { it.isActive }?.cancel() ?: center.pause(id)
@@ -193,7 +204,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     remainingMb = missingNeeded.sumOf { it.approxMb.toLong() },
                     inFlight = downloadingNeeded.sumOf { (progress[it.id] ?: 0f).toDouble() }.toFloat(),
                     downloading = downloadingNeeded.isNotEmpty(),
-                    onDownloadAll = { missingNeeded.forEach { start(it) } },
+                    onDownloadAll = { startChecked(missingNeeded) },
                     onPauseAll = { downloadingNeeded.forEach { pause(it.id) } },
                     onDone = onBack,
                 )
@@ -229,7 +240,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     statusText = statusText[pack.id],
                     importing = importing && pack.id == mtPack.id,
                     unfinishedMb = remember(refresh) { models.unfinishedMb(pack) },
-                    onDownload = { start(pack) },
+                    onDownload = { startChecked(listOf(pack)) },
                     onPause = { pause(pack.id) },
                     onDelete = { confirmDelete = pack },
                     onImport = { importer.launch(arrayOf("*/*")) },
@@ -250,7 +261,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     statusText = statusText[pack.id],
                         importing = importing && pack.id == mtPack.id,
                     unfinishedMb = remember(refresh) { models.unfinishedMb(pack) },
-                        onDownload = { start(pack) },
+                        onDownload = { startChecked(listOf(pack)) },
                         onPause = { pause(pack.id) },
                         onDelete = { confirmDelete = pack },
                         onImport = { importer.launch(arrayOf("*/*")) },
@@ -264,6 +275,23 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                 )
             }
         }
+    }
+
+    askMetered?.let { packs ->
+        val mb = packs.sumOf { (it.approxMb - models.unfinishedMb(it)).coerceAtLeast(0L) }
+        AlertDialog(
+            onDismissRequest = { askMetered = null },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.TextDim,
+            icon = { Icon(Icons.Outlined.CloudDownload, null, tint = AppColors.Primary) },
+            title = { Text(tr("正在用移动数据")) },
+            text = { Text(tr("这次要下载约 {0}，会用掉手机流量。连上 Wi‑Fi 再下更省钱。", formatMb(mb)), fontSize = AppType.body) },
+            confirmButton = {
+                TextButton(onClick = { askMetered = null; packs.forEach { start(it) } }) { Text(tr("用流量下载"), fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = { TextButton(onClick = { askMetered = null }) { Text(tr("等连上 Wi‑Fi")) } },
+        )
     }
 
     confirmDelete?.let { pack ->
@@ -439,11 +467,15 @@ private fun ListHeader(text: String) {
     )
 }
 
+/** 移动数据下手动点的下载超过这么多 MB 才问（小文件不打扰） */
+private const val METERED_ASK_MB = 200L
+
 private fun iconFor(pack: ModelPack): ImageVector = when {
     pack.id == "vad" -> Icons.Outlined.GraphicEq
     pack.id.startsWith("asr") -> Icons.Outlined.Mic
     ModelCatalog.isMtPack(pack) -> Icons.Outlined.Translate
     pack.id.startsWith("tts") -> Icons.Outlined.RecordVoiceOver
+    pack.id.startsWith("ocr") -> Icons.Outlined.PhotoCamera
     ModelCatalog.INTIMACY_PACKS.any { it.id == pack.id } -> Icons.Outlined.Forum
     else -> Icons.Outlined.Download
 }

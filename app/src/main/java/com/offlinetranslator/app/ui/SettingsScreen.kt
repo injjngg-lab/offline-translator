@@ -145,6 +145,7 @@ fun SettingsScreen(
     var silence by remember { mutableFloatStateOf(s.silenceFor(listOf(s.myLang, s.partnerLang))) }
     var pttTail by remember { mutableFloatStateOf(s.pttTailSeconds) }
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
+    var readAuto by remember { mutableStateOf(s.readAuto) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
@@ -231,6 +232,7 @@ fun SettingsScreen(
         w.put(if (silenceAuto) null else silence, s.silenceCustom) { s.silenceCustom = it }
         w.put(pttTail, s.pttTailSeconds) { s.pttTailSeconds = it }
         w.put(speed, s.ttsSpeed) { s.ttsSpeed = it }
+        w.put(readAuto, s.readAuto) { s.readAuto = it }
         // 和对话页的“朗读”一样：打开时先把朗读模型加载好，关掉时停掉正在念的
         w.put(speak, s.speakEnabled) { controller.setSpeakEnabled(it) }
         w.put(autoSwitch, s.autoSwitch) { s.autoSwitch = it }
@@ -564,6 +566,15 @@ fun SettingsScreen(
                                 onValueChange = { speed = it },
                                 valueRange = 0.6f..1.6f,
                                 valueText = "%.1f×".format(speed),
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("朗读落后时自动加快"),
+                                subtitle = if (readAuto) tr("前面还有没念完的就念快一点，最快 1.5 倍，不删内容；重播、常用句不加速")
+                                    else tr("一直按上面的朗读语速念，话多时会越落越多"),
+                                icon = Icons.Outlined.Speed,
+                                checked = readAuto,
+                                onCheckedChange = { readAuto = it },
                             )
                         }
                         // 耳机同传（R89）：旁听时戴耳机，对方一边说、耳机里一边念

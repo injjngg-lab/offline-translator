@@ -139,6 +139,9 @@ class OfflineTranslator(
     /** R60 文件翻译“准确优先”：这期间不交给 VoxNexus 快速小模型，一律混元（带上文）。调用方在 mtLock 里设、用完复位 */
     @Volatile var preferQuality = false
 
+    /** 对话气泡“换个译法”：高质量档的短句平常交给 1.8B，这时也换成 7B（不然换来换去还是同一个模型）。调用方在 mtLock 里设、用完复位 */
+    @Volatile var preferBig = false
+
     /** 实时字幕“速度优先”（用户 12-22 真机“太慢了”）：高质量档也交给留着的 1.8B（加载了的话），不等 7B。调用方在 mtLock 里设、用完复位 */
     @Volatile var preferFast = false
 
@@ -338,7 +341,7 @@ class OfflineTranslator(
      */
     private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean, menu: Boolean = false, photo: Boolean = false): Long {
         val fast = fastHandle
-        val useFast = fast != 0L && (preferFast || !adult && (photo && PHOTO_FAST || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS))
+        val useFast = fast != 0L && !preferBig && (preferFast || !adult && (photo && PHOTO_FAST || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS))
         // 老挝语专用模型（D-009L 第 2 批实测，口语对话 COMET，裸跑）：
         // 老挝→中 MiLMMT-4B 87.2 / 1.8B 77.0 / 7B 82.9（亲密台词 77.0 / 67.3 / 72.1）→ 不分档位、不分语境都用它；
         // 中→老挝 MiLMMT-4B 83.4 / 1.8B 69.5 / 7B 84.4（亲密 75.2 / 64.0 / 77.6）→ 本来由 1.8B 翻时（标准档、高质量档的短句）用它，7B 照旧
@@ -373,7 +376,7 @@ class OfflineTranslator(
     /** 不按老挝语专用模型时本来该用的混元模型（高质量档短句给 1.8B，其余给主模型） */
     private fun mainFor(piece: String, from: Lang, adult: Boolean): Long {
         val fast = fastHandle
-        val useFast = fast != 0L && (preferFast || !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
+        val useFast = fast != 0L && !preferBig && (preferFast || !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         lastModel = (if (useFast) fastPath else loadedPath)?.let { File(it).name.removeSuffix(".gguf") }
         return if (useFast) fast else handle
     }

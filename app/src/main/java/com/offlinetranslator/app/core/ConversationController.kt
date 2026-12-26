@@ -205,6 +205,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     )
     private val ids = AtomicLong(1)
 
+    /**
+     * 对话记录的写入一条接一条按发起的先后做（审查 A9 遗留）：原来各自 scope.launch，清空对话时“压着没念的那句存进旧记录”
+     * 和“另起一段新记录”谁先谁后不定，旧的一句可能被写进清空后的新记录段。写入里面会挂起（读盘、等锁），
+     * 只限并发数保证不了先后，所以排进一个队列由一个协程依次做。
+     */
+    private val historyQueue = Channel<suspend () -> Unit>(Channel.UNLIMITED)
+    init { scope.launch { for (job in historyQueue) runCatching { job() } } }
+    private fun saveHistory(job: suspend () -> Unit) { historyQueue.trySend(job) }
+
     // 识别可能和翻译同时跑：大编码器最多 4 线程，小转写器最多 2 线程（按模型分，见 SpeechRecognizer.threadsFor）
     private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { SpeechRecognizer.threadCap(settings.threads) }
         .apply { enAsrMode = { settings.enAsrMode }; enNoisyFast = { settings.enNoisyFast }; inputGain = { capture?.takeIf { it.isRunning }?.inputBoost ?: 1f }; inputSnrRaw = { capture?.takeIf { it.isRunning }?.segmentSnrRaw ?: Float.NaN } }
@@ -487,6 +496,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         private set
     @Volatile private var ear: EarFollow? = null
     private val earClock = EarClock()
+    /** 自动朗读排着还没念完的估多少秒（落后时自动加快用，念完归零）。init 里的协程会用到，要放在 init 之前 */
+    private val readClock = EarClock()
     /** 点了结束以后不再念（跟念照样往前走，只是不出声；再开始听时从新的话念起） */
     @Volatile private var earMuted = true
     /** 跟念交出一段和点结束清空，两边不能交错（否则清空以后又塞进去一段） */
@@ -591,6 +602,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     if (!keep) clearPreview()
                     _state.update { it.copy(speaking = true) }
                 } else {
+                    readClock.drained(System.nanoTime() / 1_000_000)
                     val gen = speakGeneration
                     delay(300)
                     _state.update { it.copy(speaking = false) }
@@ -651,7 +663,12 @@ class ConversationController(context: Context, val settings: Settings, val model
             spokenRecent.addLast(now to text)
             while (spokenRecent.isNotEmpty() && now - spokenRecent.first().first > SPOKEN_KEEP_NS) spokenRecent.removeFirst()
         }
-        speaker.enqueue(text, lang, settings.ttsSpeed)
+        if (force) { speaker.enqueue(text, lang, settings.ttsSpeed); return }
+        // 落后时自动加快（D-006J）：按交出去时前面还排着多少算加快多少；底数（朗读语速）轮到念时再取，中途改了马上生效
+        val now = System.nanoTime() / 1_000_000
+        val back = readClock.backlog(now)
+        readClock.push(now, text, lang, settings.ttsSpeed, settings.readAuto)
+        speaker.enqueuePaced(text, lang) { EarPace.rate(back, settings.ttsSpeed, settings.readAuto) }
     }
 
     /** 最近念过的译文分句（J1：朗读期间收进来的话和它们几乎一样就当回声扔掉，见 [EchoText]） */
@@ -729,7 +746,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val p = h.pending ?: return
         h.pending = null
         val since = historyStore.epoch
-        scope.launch { runCatching { historyStore.append(h.side, h.from, h.to, p.first, p.second, since = since) } }
+        saveHistory { historyStore.append(h.side, h.from, h.to, p.first, p.second, since = since) }
     }
 
     /** 并句后整轮翻译失败：并进来之前上一句的译文照存进对话记录 */
@@ -737,7 +754,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val p = m?.pending ?: return
         val t = m.turn
         val since = processEpoch
-        scope.launch { runCatching { historyStore.append(_state.value.messages.firstOrNull { it.id == m.id }?.side ?: Side.ME, t.from, t.to, p.first, p.second, since = since) } }
+        saveHistory { historyStore.append(_state.value.messages.firstOrNull { it.id == m.id }?.side ?: Side.ME, t.from, t.to, p.first, p.second, since = since) }
     }
 
     /** 这条消息不再压着（翻译失败等情况）：压着的分句作废 */
@@ -1940,7 +1957,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         resetAdultContext()
         _state.update { it.copy(messages = emptyList()) }
         // 清空屏幕后另起一段对话记录
-        scope.launch { runCatching { historyStore.startSession(settings.myLang, settings.partnerLang) } }
+        saveHistory { historyStore.startSession(settings.myLang, settings.partnerLang) }
     }
 
     /**
@@ -1955,7 +1972,10 @@ class ConversationController(context: Context, val settings: Settings, val model
         withTimeoutOrNull(WIPE_WAIT_MS) {
             while (queued.get() > 0 || processingId != null || drafting.get() || typing.get() > 0) delay(50)
         }
-        historyStore.wipe()
+        // 排在前面还没写完的记录先写完再清，清完不会再冒出来
+        val wiped = CompletableDeferred<Unit>()
+        historyQueue.trySend { runCatching { historyStore.wipe() }.fold({ wiped.complete(Unit) }, { wiped.completeExceptionally(it) }) }
+        wiped.await()
         lastSource = null
         draftStats.clear()
         // 等的时候可能又冒出来的（翻译出错的气泡等）一并收掉
@@ -2005,6 +2025,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 var lastUi = 0L
                 val out = mtLock.withLock {
                     offline.preferQuality = another
+                    offline.preferBig = another
                     try {
                         offline.translateStreaming(text, from, to, before) { p ->
                             val now = System.nanoTime() / 1_000_000
@@ -2014,9 +2035,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                                 updateMessage(id) { it.copy(translation = p) }
                             }
                         }
-                    } finally { offline.preferQuality = false }
+                    } finally { offline.preferQuality = false; offline.preferBig = false }
                 }
-                if (another && out.trim() == old.trim()) notice(tr("换了模型，译法还是一样"))
+                if (another && out.trim() == old.trim()) notice(tr("再翻了一次，译法还是一样"))
                 // 改原文后的重翻走离线：原来的“联网翻译”标记去掉
                 if (out.isNotBlank()) updateMessage(id) { it.copy(online = false) }
                 if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
@@ -2124,7 +2145,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         interruptSpeaking()
         // 点常用句就是要念给对方听：朗读开关关着也念；从选中文字小窗“放进对话”的不念（小窗一关就会被掐断，只念出半句）
         if (speakNow) speak(target, to, side, force = true)
-        scope.launch { runCatching { historyStore.append(side, from, to, source, target) } }
+        saveHistory { historyStore.append(side, from, to, source, target) }
     }
 
     /**
