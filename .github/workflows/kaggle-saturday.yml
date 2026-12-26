@@ -1,6 +1,6 @@
 name: 周六英语训练（自动排队，D-011E/D-018E）
 
-# 改 tests/kaggle/run-saturday.txt 触发（只在英语线分支）。先等到 Kaggle 额度重置后（START，UTC），再按 tests/kaggle/saturday-d011e.jsonl 依次跑：
+# 改 tests/kaggle/run-saturday.txt 触发（只在英语线分支；提交说明带 [nano-only] 只跑 Nano）。先等到 Kaggle 额度重置后（START，UTC），再按 tests/kaggle/saturday-d011e.jsonl 依次跑：
 # 翻译小模型 冒烟 → 普通句正式 → 亲密版正式；Nano 英语 冒烟 → 正式。冒烟不过，同一组的正式不跑。
 # 每步产物传 release kaggle-ft（<tag>-文件名）；翻译两版训完用 API 盲评（tests/natural/api_grade.py，仓库密钥 ANTHROPIC_API_KEY，
 # 每版估算花费上限 5 美元，报错即停），报告和打分提交到本分支 test-records/kaggle-d011e/<tag>/。不会把新模型换进 App。
@@ -9,6 +9,8 @@ on:
     paths: [ 'tests/kaggle/run-saturday.txt' ]
     branches: [ 'claude/project-thread-cqnfm0' ]
   workflow_dispatch:
+    inputs:
+      nano_only: { description: '只跑 Nano 英语（冒烟 + 正式）', type: boolean, default: false }
 
 permissions: { contents: write }
 concurrency: { group: kaggle-saturday-en, cancel-in-progress: false }
@@ -34,7 +36,7 @@ jobs:
           echo "等 $left 秒"; [ $left -gt 0 ] && sleep $left || true
   s1:
     needs: wait2
-    if: always() && needs.wait2.result == 'success'
+    if: always() && needs.wait2.result == 'success' && !inputs.nano_only && !contains(github.event.head_commit.message, '[nano-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 358
     env: { TAG: 'vnxasr-base-smoke' }
