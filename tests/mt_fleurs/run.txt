@@ -185,5 +185,5 @@
 label=ru1s
 data=all
 langs=ru
-cfgs=q4g:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,vnx-0.6bg:120:base,hf-MiLMMT-46-4Bg:120:milmmt,hf-translategemma-4b-itg:120:tg,hf-Seed-X-PPO-7Bg:120:seedx,hf-GigaChat3.1-10B-A1.8Bg:120:tg
+cfgs=hf-Seed-X-PPO-7Bg:120:seedx
 
