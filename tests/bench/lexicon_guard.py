@@ -38,12 +38,12 @@ def base_entries(base):
 
 
 def narrowed(old, new):
-    """只是收窄了认词范围（D-010W 给误触发的词条加条件）：exclude 在原来后面追加“|…”、原来没有 context 的加上 context，其余一样。
+    """只是收窄了认词范围（D-010W 给误触发的词条加条件）：exclude 在原来后面追加“|…”、原来没有 context 的加上 context、写法只删不加，其余一样。
     只会少命中、不会多命中，不用再看普通句子"""
     if not old:
         return False
-    rest = lambda e: {k: v for k, v in e.items() if k not in ("pl", "exclude", "context")}
-    if rest(old) != rest(new):
+    rest = lambda e: {k: v for k, v in e.items() if k not in ("pl", "exclude", "context", "forms")}
+    if rest(old) != rest(new) or not set(new["forms"]) <= set(old["forms"]):   # 写法只删不加（交叉评审删掉的写法）也算收窄
         return False
     oe, ne = old.get("exclude") or "", new.get("exclude") or ""
     oc, nc = old.get("context") or "", new.get("context") or ""
