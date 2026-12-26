@@ -38,7 +38,7 @@ def names_asia_fix(out, ins, tgt):
 LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),
          "lo": ("老挝语", "Lao"), "hi": ("印地语", "Hindi"), "ms": ("马来语", "Malay"),
-         "ar": ("阿拉伯语", "Arabic")}
+         "ar": ("阿拉伯语", "Arabic"), "ru": ("俄语", "Russian")}
 
 
 def base(text, s, t):

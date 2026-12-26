@@ -40,7 +40,7 @@ MIN_DUR = 1.0      # 太短的（"嗯""yeah"）对翻译测试没意义
 STYLES = {"read", "conversational", "spontaneous", "accented", "noisy", "phone", "adult"}
 
 FLEURS_CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn",
-              "th": "th_th", "hi": "hi_in", "ko": "ko_kr", "ms": "ms_my", "lo": "lo_la"}
+              "th": "th_th", "hi": "hi_in", "ko": "ko_kr", "ms": "ms_my", "lo": "lo_la", "ru": "ru_ru"}
 # 中文源句要译成的外语（FLEURS 跨语言平行，各语人工译文都能当参考；12-14 用户：产品重心是各语言↔中文）
 ZH_TARGETS = ("en", "ja", "ko", "vi", "th", "lo")
 # FLEURS 用哪些切分：老挝语真人语料少，测试集外把验证集、训练集也用上（App 的老挝语识别不是用 FLEURS 训练的）
@@ -397,6 +397,16 @@ SOURCES = {
           note="SiangLao 老挝语 ASR 数据集 dev 集"),
         S("lao_stt", "KitTzk/lao_stt_training_data", "default", "validation", 200, "spontaneous", "sentence",
           note="KitTzk 老挝语 STT 数据（口语句子，来源未说明，弱参考）"),
+    ],
+    # 俄语（12-26 新增第十一种语言，先选型）：日常说话为主（电话、对智能音箱说话、远讲），朗读只留 Common Voice 当口音参照
+    "ru": [
+        S("opencalls", "Joarnixon/open-stt-calls", "default", "train", 350, "phone", "sentence", max_shards=2, env="telephone",
+          note="Open STT 电话录音（真实通话口语，含口头语、脏话）"),
+        S("golos_crowd", "bond005/sberdevices_golos_10h_crowd", "default", "test", 300, "spontaneous", "transcription",
+          max_shards=2, note="Golos 众包：普通人用手机对语音助手说话（人工转写）"),
+        S("golos_far", "bond005/sberdevices_golos_100h_farfield", "default", "test", 300, "noisy", "transcription",
+          env="farfield", note="Golos 远讲：离智能音箱几米说话（真实房间混响）"),
+        cv("ru", "commonvoice", 300),
     ],
     "ms": [
         S("malay_conv", "malaysia-ai/malay-conversational-speech-corpus", "default", "train", 800,

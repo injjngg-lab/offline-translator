@@ -172,7 +172,17 @@
 
 # lo-fast1（12-22 D-015L，用户“快速模式下太难了，再想办法优化速度”）：老挝两个方向找快模型，小子集先筛。
 # 现用 MiLMMT-46-4B 当对照；候选：MiLMMT-46-1B 单用（以前六语平均低 2–3 分、快约 3 倍，老挝单看没拆过）、Gemma 4 E2B（通用指令提示词）
-label=lo-fast1
-data=dlgadult
-langs=lo
-cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt,hf-gemma-4-E2B-it-GGUFg:120:tg,q4g:120:ctx
+# label=lo-fast1
+# data=dlgadult
+# langs=lo
+# cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt,hf-gemma-4-E2B-it-GGUFg:120:tg,q4g:120:ctx
+
+# ru1（12-26 新增俄语选型，第一轮快筛）：俄↔中两个方向。数据 all = FLEURS 新闻句 + 俄语日常/旅行/播报对话（人写，带中文参考）
+# + 亲密台词（成年人自愿）+ OpenSubtitles 字幕对照（普通 400、成人 200，参考是字幕译文、偏松）。各集每方向最多 120 句。
+# 候选：现用混元 1.8B（带上文）/ 7B 去审查、VoxNexus 小模型、小米 MiLMMT-4B、TranslateGemma-4B、字节 Seed-X-PPO-7B、
+# Sber GigaChat3.1-10B-A1.8B（俄语本土，MoE 每词只算 1.8B）。只有混元 7B 有去审查版。贪心。
+label=ru1
+data=all
+langs=ru
+cfgs=q4g:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,vnx-0.6bg:120:base,hf-MiLMMT-46-4Bg:120:milmmt,hf-translategemma-4b-itg:120:tg,hf-Seed-X-PPO-7Bg:120:seedx,hf-GigaChat3.1-10B-A1.8Bg:120:tg
+

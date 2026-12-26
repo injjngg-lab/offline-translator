@@ -32,9 +32,9 @@ sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 sys.path.insert(0, str(HERE.parent / "speech_e2e"))
 
 FLEURS = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "th": "th_th", "lo": "lo_la", "hi": "hi_in",
-          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg"}
+          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg", "ru": "ru_ru"}
 LANGS_DEFAULT = ["en", "ja", "th", "lo", "hi"]
-NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯"}
+NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯", "ru": "俄"}
 
 
 def read_jsonl(p):
@@ -84,7 +84,7 @@ def cmd_fetch(a):
 # ---------------------------------------------------------------- dlg（日常口语对话）
 ROOT = HERE.parents[1]
 DLG_FILES = {l: [ROOT / f"tests/speech_e2e/scripts/{l}.jsonl", ROOT / f"tests/asian4/scripts/{l}.jsonl"]
-             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar"]}
+             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar", "ru"]}
 
 
 def cmd_dlg(a):
@@ -99,6 +99,12 @@ def cmd_dlg(a):
             for f in DLG_FILES[lang]:
                 if f.exists():
                     rows += _dlg_rows(f, lang, "text", False, a.intimate)
+            sub = HERE / f"subs_{lang}.jsonl"   # 12-26 俄语：OpenSubtitles 字幕对照句（人工字幕译文当参考，只看分数参考，不作唯一依据）
+            if sub.exists():
+                for r in read_jsonl(sub):
+                    if (r["kind"] == "adult") == bool(a.intimate):
+                        rows.append(dict(id=r["id"], lang=lang, zh=r["zh"], x=r[lang], set="subs-adult" if a.intimate else "subs",
+                                         cat=None, dlg=None, only=None, zh_prev=[], x_prev=[]))
         print(f"  {NAMES[lang]}：{len(rows) - n0} 句", flush=True)
     with open(a.out, "w", encoding="utf-8") as fo:
         for r in rows:
@@ -151,6 +157,8 @@ def make_prompt(variant, src, s, t, ctx):
                 f"nuances of the original {sn} text while adhering to {tn} grammar, vocabulary, and cultural sensitivities.\n"
                 f"Produce only the {tn} translation, without any additional explanations or commentary. "
                 f"Please translate the following {sn} text into {tn}:\n\n\n{src}")
+    if variant == "seedx":    # 字节 Seed-X-PPO-7B 模型卡格式（句末加目标语言标签）
+        return f"Translate the following {sn} sentence into {tn}:\n{src} <{t}>"
     if variant == "galtransl":   # SakuraLLM GalTransl（galgame/轻小说日→中，题材含成人台词）模型卡提示词的意思（只用于日→中）
         return ("你是一个视觉小说翻译模型，可以通顺地使用给定的术语表以指定的风格将日文翻译成简体中文，并联系上下文正确使用人称代词，"
                 "注意不要混淆使役态和被动态的主语和宾语，不要擅自添加原文中没有的特殊符号，也不要擅自增加或减少换行。\n"
@@ -223,7 +231,7 @@ def cmd_gen(a):
 
 
 NLLB_CODE = {"zh": "zho_Hans", "en": "eng_Latn", "ja": "jpn_Jpan", "vi": "vie_Latn", "th": "tha_Thai", "lo": "lao_Laoo",
-             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn", "ar": "arb_Arab"}
+             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn", "ar": "arb_Arab", "ru": "rus_Cyrl"}
 
 
 def ct2_translate(a, meta):

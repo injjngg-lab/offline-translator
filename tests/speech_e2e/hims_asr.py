@@ -33,7 +33,7 @@ import app_chain as ac  # noqa: E402
 SR = 16000
 K2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
 LANG_ZH = {"hi": "印地语", "ms": "马来语", "lo": "老挝语", "zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语",
-           "vi": "越南语", "th": "泰语"}
+           "vi": "越南语", "th": "泰语", "ru": "俄语"}
 CHAR_LANGS = ("zh", "ja", "ko", "th", "lo")   # 按字算错误率（同 e2e_bench）
 DENOISE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models"
 # 降噪前端（sherpa-onnx OfflineSpeechDenoiser，16k）：名字 → 模型文件
@@ -414,6 +414,38 @@ for _s in ("1.0", "2.0"):
          dir="pk-unified-en", inc=ZIP_INC, beam=4, hotwords="adult-core", hw_score=float(_s))
 
 
+
+# ---- 俄语（12-26 新增第十一种语言，选型）。快速档要快：本机 4 线程实时率和 App 现用模型同级才算；高质量档另列 ----
+_RU = {"ru": "ru"}
+cand("ru-gigaam3-ctc", ["ru"], "nemo_ctc", "hf:csukuangfj/sherpa-onnx-nemo-ctc-punct-giga-am-v3-russian-2025-12-16", _RU,
+     "Sber GigaAM v3 CTC 带标点 int8（220M，sherpa 官方转换），MIT", dir="gigaam3-ctc")
+cand("ru-gigaam3-rnnt", ["ru"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-transducer-punct-giga-am-v3-russian-2025-12-16", _RU,
+     "Sber GigaAM v3 RNN-T 带标点 int8（222M，sherpa 官方转换），MIT", dir="gigaam3-rnnt", feat=64)
+cand("ru-gigaam4-ctc", ["ru"], "onnx_asr", "hf:istupakov/gigaam-v4-onnx", _RU,
+     "Sber GigaAM v4 CTC 带标点 int8（234M，2026-11，onnx-asr 转换），MIT", dir="gigaam4", model="gigaam-v4-e2e-ctc")
+cand("ru-gigaam4-rnnt", ["ru"], "onnx_asr", "hf:istupakov/gigaam-v4-onnx", _RU,
+     "Sber GigaAM v4 RNN-T 带标点 int8（238M，2026-11，onnx-asr 转换），MIT", dir="gigaam4", model="gigaam-v4-e2e-rnnt")
+cand("ru-gigaml-ctc", ["ru"], "nemo_ctc", "hf:fussraider/GigaAM-Multilingual-sherpa-onnx-ctc", _RU,
+     "GigaAM 多语 CTC int8（俄英等 20 语，第三方 sherpa 转换），MIT", dir="gigaml-ctc")
+cand("ru-gigaml2-rnnt", ["ru"], "onnx_asr", "hf:istupakov/gigaam-multilingual-v2-onnx", _RU,
+     "GigaAM 多语 v2 RNN-T 带标点 int8（776M，2026-11，21 语，高质量档候选），MIT", dir="gigaml2", model="gigaam-multilingual-v2-e2e-rnnt")
+cand("ru-fastconf", ["ru"], "onnx_asr", "hf:istupakov/stt_ru_fastconformer_hybrid_large_pc_onnx", _RU,
+     "NVIDIA FastConformer 俄语 RNN-T 带标点（115M），CC-BY-4.0", dir="fastconf-ru", model="nemo-fastconformer-ru-rnnt")
+cand("ru-tone", ["ru"], "tone", "hf:csukuangfj/sherpa-onnx-streaming-t-one-russian-2025-09-08", _RU,
+     "T-Bank T-one 流式 CTC（70M，电话场景训练，sherpa 官方转换），Apache-2.0", dir="tone")
+cand("ru-vosk", ["ru"], "zip_tdt", "hf:csukuangfj/sherpa-onnx-zipformer-ru-int8-2025-04-20", _RU,
+     "Vosk 俄语 Zipformer2（0.54，int8 71MB），Apache-2.0", dir="vosk-ru")
+cand("ru-vosk-small", ["ru"], "online_zip", "hf:csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16", _RU,
+     "Vosk 俄语小号流式 Zipformer（int8 26MB），Apache-2.0", dir="vosk-small")
+cand("ru-parakeet3", ["ru"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", _RU,
+     "NVIDIA Parakeet TDT 0.6B v3（欧洲 25 语含俄语，int8），CC-BY-4.0", dir="parakeet3")
+cand("ru-canary2", ["ru"], "canary", "hf:fussraider/canary-1b-v2-sherpa-onnx-int8", _RU,
+     "NVIDIA Canary 1B v2（25 语含俄语，int8，高质量档候选），CC-BY-4.0", dir="canary2")
+cand("ru-wturbo", ["ru"], "whisper", "hf:btolfa/sherpa-onnx-whisper-large-v3-turbo-russian-codeswitch-int8", _RU,
+     "Whisper large-v3-turbo 俄语（俄英夹杂微调，int8，高质量档候选），Apache-2.0", dir="wturbo-ru")
+cand("ru-omni300", ["ru"], "omni", "k2:" + ac.M_OMNI_300M, _RU,
+     "Meta Omnilingual 300M（App 现有通用模型，对照）", dir="omni300")
+
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
 PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=60)
 
@@ -438,6 +470,14 @@ def norm_text(s, lang):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
         from th2lo import th2lo
         s = th2lo(s)
+    if lang == "ru":   # 俄语：ё 一律当 е；数字写成俄语词再比（参考有的写数字有的写词，带标点模型出数字）
+        s = s.replace("ё", "е").replace("Ё", "Е")
+        s = re.sub(r"(\d+)[.,](\d+)", r"\1 \2", s)
+        try:
+            from num2words import num2words
+            s = re.sub(r"\d+", lambda m: " " + num2words(int(m.group()), lang="ru") + " ", s)
+        except ImportError:
+            pass
     if lang == "hi":
         s = s.replace("़", "").replace("ँ", "ं").replace("‌", "").replace("‍", "")
     s = s.lower()
@@ -677,6 +717,16 @@ class Rec:
         elif k == "canary":
             self.r = so.OfflineRecognizer.from_nemo_canary(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                            tokens=tok, src_lang=lang, tgt_lang=lang, num_threads=threads)
+        elif k == "tone":   # T-one 流式 CTC
+            self.online = True
+            self.r = so.OnlineRecognizer.from_t_one_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
+        elif k == "onnx_asr":   # istupakov/onnx-asr 库（GigaAM v4 等 sherpa 还没收的导出）
+            import onnx_asr
+            import onnxruntime as _ort
+            so_ = _ort.SessionOptions()
+            so_.intra_op_num_threads = threads   # 线程数和别的候选一致
+            self.r = onnx_asr.load_model(o["model"], str(d), quantization=o.get("quant", "int8"),
+                                         sess_options=so_, providers=["CPUExecutionProvider"])
         elif k == "tinyasr":
             import hims_asr_tiny
             self.r = hims_asr_tiny.Tiny(d, lang, threads)
@@ -695,6 +745,9 @@ class Rec:
     def decode(self, wav):
         if self.c["kind"] in ("chanpaai", "openthai_ort", "tinyasr"):
             return self.r.decode(wav)
+        if self.c["kind"] == "onnx_asr":
+            self.last_lp = (0.0, 0)
+            return self.r.recognize(np.asarray(wav, dtype=np.float32), sample_rate=SR)
         if self.c["kind"] == "moonshine_voice":
             tr = self.r.transcribe_without_streaming(np.asarray(wav, dtype=np.float32).tolist(), SR)
             self.last_lp = (0.0, 0)
