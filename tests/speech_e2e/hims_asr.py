@@ -417,33 +417,33 @@ for _s in ("1.0", "2.0"):
 
 # ---- 俄语（12-26 新增第十一种语言，选型）。快速档要快：本机 4 线程实时率和 App 现用模型同级才算；高质量档另列 ----
 _RU = {"ru": "ru"}
-cand("ru-gigaam3-ctc", ["ru"], "nemo_ctc", "hf:csukuangfj/sherpa-onnx-nemo-ctc-punct-giga-am-v3-russian-2025-12-16", _RU,
-     "Sber GigaAM v3 CTC 带标点 int8（220M，sherpa 官方转换），MIT", dir="gigaam3-ctc")
-cand("ru-gigaam3-rnnt", ["ru"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-transducer-punct-giga-am-v3-russian-2025-12-16", _RU,
-     "Sber GigaAM v3 RNN-T 带标点 int8（222M，sherpa 官方转换），MIT", dir="gigaam3-rnnt", feat=64)
-cand("ru-gigaam4-ctc", ["ru"], "onnx_asr", "hf:istupakov/gigaam-v4-onnx", _RU,
-     "Sber GigaAM v4 CTC 带标点 int8（234M，2026-11，onnx-asr 转换），MIT", dir="gigaam4", model="gigaam-v4-e2e-ctc")
-cand("ru-gigaam4-rnnt", ["ru"], "onnx_asr", "hf:istupakov/gigaam-v4-onnx", _RU,
-     "Sber GigaAM v4 RNN-T 带标点 int8（238M，2026-11，onnx-asr 转换），MIT", dir="gigaam4", model="gigaam-v4-e2e-rnnt")
-cand("ru-gigaml-ctc", ["ru"], "nemo_ctc", "hf:fussraider/GigaAM-Multilingual-sherpa-onnx-ctc", _RU,
-     "GigaAM 多语 CTC int8（俄英等 20 语，第三方 sherpa 转换），MIT", dir="gigaml-ctc")
-cand("ru-gigaml2-rnnt", ["ru"], "onnx_asr", "hf:istupakov/gigaam-multilingual-v2-onnx", _RU,
-     "GigaAM 多语 v2 RNN-T 带标点 int8（776M，2026-11，21 语，高质量档候选），MIT", dir="gigaml2", model="gigaam-multilingual-v2-e2e-rnnt")
-cand("ru-fastconf", ["ru"], "onnx_asr", "hf:istupakov/stt_ru_fastconformer_hybrid_large_pc_onnx", _RU,
-     "NVIDIA FastConformer 俄语 RNN-T 带标点（115M），CC-BY-4.0", dir="fastconf-ru", model="nemo-fastconformer-ru-rnnt")
-cand("ru-tone", ["ru"], "tone", "hf:csukuangfj/sherpa-onnx-streaming-t-one-russian-2025-09-08", _RU,
-     "T-Bank T-one 流式 CTC（70M，电话场景训练，sherpa 官方转换），Apache-2.0", dir="tone")
-cand("ru-vosk", ["ru"], "zip_tdt", "hf:csukuangfj/sherpa-onnx-zipformer-ru-int8-2025-04-20", _RU,
-     "Vosk 俄语 Zipformer2（0.54，int8 71MB），Apache-2.0", dir="vosk-ru")
-cand("ru-vosk-small", ["ru"], "online_zip", "hf:csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16", _RU,
-     "Vosk 俄语小号流式 Zipformer（int8 26MB），Apache-2.0", dir="vosk-small")
-cand("ru-parakeet3", ["ru"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", _RU,
-     "NVIDIA Parakeet TDT 0.6B v3（欧洲 25 语含俄语，int8），CC-BY-4.0", dir="parakeet3")
-cand("ru-canary2", ["ru"], "canary", "hf:fussraider/canary-1b-v2-sherpa-onnx-int8", _RU,
-     "NVIDIA Canary 1B v2（25 语含俄语，int8，高质量档候选），CC-BY-4.0", dir="canary2")
-cand("ru-wturbo", ["ru"], "whisper", "hf:btolfa/sherpa-onnx-whisper-large-v3-turbo-russian-codeswitch-int8", _RU,
-     "Whisper large-v3-turbo 俄语（俄英夹杂微调，int8，高质量档候选），Apache-2.0", dir="wturbo-ru")
-cand("ru-omni300", ["ru"], "omni", "k2:" + ac.M_OMNI_300M, _RU,
+cand("ru-gigaam3-ctc", ["ru"], "nemo_ctc", "hf:csukuangfj/sherpa-onnx-nemo-ctc-punct-giga-am-v3-russian-2025-12-16", {"ru": "ru-gigaam3-ctc"},
+     "Sber GigaAM v3 CTC 带标点 int8（220M，sherpa 官方转换），MIT", dir="gigaam3-ctc", inc=[r"model\.int8\.onnx$", r"tokens\.txt$"])
+cand("ru-gigaam3-rnnt", ["ru"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-transducer-punct-giga-am-v3-russian-2025-12-16", {"ru": "ru-gigaam3-rnnt"},
+     "Sber GigaAM v3 RNN-T 带标点 int8（222M，sherpa 官方转换），MIT", dir="gigaam3-rnnt", feat=64, inc=[r"encoder\.int8\.onnx$", r"decoder\.onnx$", r"joiner\.onnx$", r"tokens\.txt$"])
+cand("ru-gigaam4-ctc", ["ru"], "onnx_asr", "hf:istupakov/gigaam-v4-onnx", {"ru": "ru-gigaam4-ctc"},
+     "Sber GigaAM v4 CTC 带标点 int8（234M，2026-11，onnx-asr 转换），MIT", dir="gigaam4", model="gigaam-v4-e2e-ctc", inc=[r"^v4_ctc\.int8\.onnx$", r"^v4_ctc_e2e_vocab\.txt$", r"^v4_ctc_vocab\.txt$", r"^v4_rnnt_encoder\.int8\.onnx$", r"^v4_rnnt_e2e_decoder\.int8\.onnx$", r"^v4_rnnt_e2e_joint\.int8\.onnx$", r"^v4_rnnt_e2e_vocab\.txt$", r"^config\.json$"])
+cand("ru-gigaam4-rnnt", ["ru"], "onnx_asr", "hf:istupakov/gigaam-v4-onnx", {"ru": "ru-gigaam4-rnnt"},
+     "Sber GigaAM v4 RNN-T 带标点 int8（238M，2026-11，onnx-asr 转换），MIT", dir="gigaam4", model="gigaam-v4-e2e-rnnt", inc=[r"^v4_ctc\.int8\.onnx$", r"^v4_ctc_e2e_vocab\.txt$", r"^v4_ctc_vocab\.txt$", r"^v4_rnnt_encoder\.int8\.onnx$", r"^v4_rnnt_e2e_decoder\.int8\.onnx$", r"^v4_rnnt_e2e_joint\.int8\.onnx$", r"^v4_rnnt_e2e_vocab\.txt$", r"^config\.json$"])
+cand("ru-gigaml-ctc", ["ru"], "nemo_ctc", "hf:fussraider/GigaAM-Multilingual-sherpa-onnx-ctc", {"ru": "ru-gigaml-ctc"},
+     "GigaAM 多语 CTC int8（俄英等 20 语，第三方 sherpa 转换），MIT", dir="gigaml-ctc", inc=[r"^model\.int8\.onnx$", r"^tokens\.txt$"])
+cand("ru-gigaml2-rnnt", ["ru"], "onnx_asr", "hf:istupakov/gigaam-multilingual-v2-onnx", {"ru": "ru-gigaml2-rnnt"},
+     "GigaAM 多语 v2 RNN-T 带标点 int8（776M，2026-11，21 语，高质量档候选），MIT", dir="gigaml2", model="gigaam-multilingual-v2-e2e-rnnt", inc=[r"rnnt_encoder\.int8\.onnx$", r"rnnt_e2e_decoder\.int8\.onnx$", r"rnnt_e2e_joint\.int8\.onnx$", r"rnnt_e2e_vocab\.txt$", r"^config\.json$"])
+cand("ru-fastconf", ["ru"], "onnx_asr", "hf:istupakov/stt_ru_fastconformer_hybrid_large_pc_onnx", {"ru": "ru-fastconf"},
+     "NVIDIA FastConformer 俄语 RNN-T 带标点（115M），CC-BY-4.0", dir="fastconf-ru", model="nemo-fastconformer-ru-rnnt", inc=[r"\.int8\.onnx$", r"^vocab\.txt$", r"^config\.json$"])
+cand("ru-tone", ["ru"], "tone", "hf:csukuangfj/sherpa-onnx-streaming-t-one-russian-2025-09-08", {"ru": "ru-tone"},
+     "T-Bank T-one 流式 CTC（70M，电话场景训练，sherpa 官方转换），Apache-2.0", dir="tone", inc=[r"model\.onnx$", r"tokens\.txt$"])
+cand("ru-vosk", ["ru"], "zip_tdt", "hf:csukuangfj/sherpa-onnx-zipformer-ru-int8-2025-04-20", {"ru": "ru-vosk"},
+     "Vosk 俄语 Zipformer2（0.54，int8 71MB），Apache-2.0", dir="vosk-ru", inc=[r"encoder\.int8\.onnx$", r"decoder\.onnx$", r"joiner\.int8\.onnx$", r"tokens\.txt$"])
+cand("ru-vosk-small", ["ru"], "online_zip", "hf:csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16", {"ru": "ru-vosk-small"},
+     "Vosk 俄语小号流式 Zipformer（int8 26MB），Apache-2.0", dir="vosk-small", inc=[r"encoder\.int8\.onnx$", r"decoder\.onnx$", r"joiner\.int8\.onnx$", r"tokens\.txt$"])
+cand("ru-parakeet3", ["ru"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", {"ru": "ru-parakeet3"},
+     "NVIDIA Parakeet TDT 0.6B v3（欧洲 25 语含俄语，int8），CC-BY-4.0", dir="parakeet3", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+cand("ru-canary2", ["ru"], "canary", "hf:fussraider/canary-1b-v2-sherpa-onnx-int8", {"ru": "ru-canary2"},
+     "NVIDIA Canary 1B v2（25 语含俄语，int8，高质量档候选），CC-BY-4.0", dir="canary2", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+cand("ru-wturbo", ["ru"], "whisper", "hf:btolfa/sherpa-onnx-whisper-large-v3-turbo-russian-codeswitch-int8", {"ru": "ru-wturbo"},
+     "Whisper large-v3-turbo 俄语（俄英夹杂微调，int8，高质量档候选），Apache-2.0", dir="wturbo-ru", inc=[r"\.tar\.bz2$"])
+cand("ru-omni300", ["ru"], "omni", "k2:" + ac.M_OMNI_300M, {"ru": "ru-omni300"},
      "Meta Omnilingual 300M（App 现有通用模型，对照）", dir="omni300")
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
