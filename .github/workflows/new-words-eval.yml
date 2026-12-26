@@ -30,14 +30,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { cfg: vnx_app, shard: 1/4 }
-          - { cfg: vnx_app, shard: 2/4 }
-          - { cfg: vnx_app, shard: 3/4 }
-          - { cfg: vnx_app, shard: 4/4 }
-          - { cfg: vnx_hyb, shard: 1/4 }
-          - { cfg: vnx_hyb, shard: 2/4 }
-          - { cfg: vnx_hyb, shard: 3/4 }
-          - { cfg: vnx_hyb, shard: 4/4 }
+          - { slot: a, shard: 1/4 }
+          - { slot: a, shard: 2/4 }
+          - { slot: a, shard: 3/4 }
+          - { slot: a, shard: 4/4 }
+          - { slot: b, shard: 1/4 }
+          - { slot: b, shard: 2/4 }
+          - { slot: b, shard: 3/4 }
+          - { slot: b, shard: 4/4 }
     env:
       GH_TOKEN: ${{ github.token }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -45,10 +45,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: 这一格跑哪种做法（run.txt 的 cfg_a / cfg_b，默认 vnx_app / vnx_hyb）
+        run: |
+          C=$(sed -n 's/^cfg_${{ matrix.slot }}=//p' tests/new_words/run.txt)
+          [ -n "$C" ] || C=$([ "${{ matrix.slot }}" = a ] && echo vnx_app || echo vnx_hyb)
+          echo "CFG=$C" >> "$GITHUB_ENV"
       - name: 编译（与 App 相同的推理代码）
         run: |
           ABIS="" ./scripts/fetch-deps.sh
-          case "${{ matrix.cfg }}" in
+          case "$CFG" in
             hy*|mil*) cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
                       cmake --build build-host -j$(nproc) --target mt_cli > /dev/null ;;
             vnx*) cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -56,7 +61,7 @@ jobs:
           esac
       - name: 下载模型
         run: |
-          case "${{ matrix.cfg }}" in
+          case "$CFG" in
             hy*) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
             mil*) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf ;;
             vnx*) curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
@@ -66,13 +71,13 @@ jobs:
       - name: 翻译
         run: |
           s=$(echo "${{ matrix.shard }}" | tr / _)
-          case "${{ matrix.cfg }}" in
+          case "$CFG" in
             vnx*) CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1) ;;
             *) CLI=build-host/mt_cli ;;
           esac
-          python3 tests/new_words/run_eval.py run ${{ matrix.cfg }} "$CLI" model.gguf "nw-${{ matrix.cfg }}-$s.jsonl" --shard ${{ matrix.shard }} --threads $(nproc) $(grep -q "^ex0=1" tests/new_words/run.txt && echo --ex0) $(grep -q "^plain=1" tests/new_words/run.txt && echo --plain-only) $(sed -n 's/^dirs=/--dirs /p' tests/new_words/run.txt)
+          python3 tests/new_words/run_eval.py run "$CFG" "$CLI" model.gguf "nw-$CFG-$s.jsonl" --shard ${{ matrix.shard }} --threads $(nproc) $(grep -q "^ex0=1" tests/new_words/run.txt && echo --ex0) $(sed -n 's/^ex=/--ex /p' tests/new_words/run.txt) $(grep -q "^plain=1" tests/new_words/run.txt && echo --plain-only) $(sed -n 's/^dirs=/--dirs /p' tests/new_words/run.txt)
       - uses: actions/upload-artifact@v4
-        with: { name: "nw-${{ matrix.cfg }}-${{ strategy.job-index }}", path: "nw-*.jsonl" }
+        with: { name: "nw-${{ matrix.slot }}-${{ strategy.job-index }}", path: "nw-*.jsonl" }
   report:
     needs: [gate, run]
     if: always() && needs.gate.outputs.run == 'true'
@@ -81,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { pattern: "nw-*", merge-multiple: true, path: res }
+        with: { pattern: "nw-[ab]-*", merge-multiple: true, path: res }
       - name: 报告
         run: |
           python3 tests/new_words/run_eval.py report report-new-words.md res/*.jsonl
@@ -109,12 +114,13 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q anthropic
       - uses: actions/download-artifact@v4
-        with: { pattern: "nw-vnx*", merge-multiple: true, path: res }
+        with: { pattern: "nw-[ab]-*", merge-multiple: true, path: res }
       - name: 配对、盲评、算比例
         run: |
           R=$(sed -n 's/^round=\([0-9]*\).*/\1/p' tests/new_words/run.txt); echo "R=$R" >> $GITHUB_ENV
           B=$(sed -n 's/^judge_budget=//p' tests/new_words/run.txt)
-          python3 tests/new_words/pair_judge.py rows items.jsonl vnx_app vnx_hyb res/*.jsonl
+          A=$(sed -n 's/^cfg_a=//p' tests/new_words/run.txt); Bc=$(sed -n 's/^cfg_b=//p' tests/new_words/run.txt)
+          python3 tests/new_words/pair_judge.py rows items.jsonl ${A:-vnx_app} ${Bc:-vnx_hyb} res/*.jsonl
           python3 tests/lexicon_ab/judge.py run items.jsonl judge-out --budget ${B:-12} || true
           [ -f judge-out/verdicts.jsonl ] && python3 tests/new_words/pair_judge.py rates judge-out judge-out/rates.md && cat judge-out/rates.md >> "$GITHUB_STEP_SUMMARY" || true
           cp res/*.jsonl judge-out/ 2>/dev/null || true
@@ -126,8 +132,4 @@ jobs:
         run: |
           [ -d judge-out ] || exit 0
           mkdir -p rec && for f in judge-out/*; do cp "$f" "rec/nw-judge-r${R}-$(basename $f)"; done
-          python3 tests/acceptance/sync_records.py --local "new-words-judge-d010w-r${R}" rec/* || true
-          python3 tests/acceptance/redact.py --fix || true
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add test-records && git commit -qm "测试记录：新词整句盲评第 ${R} 轮（云端运行 ${GITHUB_RUN_ID}，自动提交）" || exit 0
-          for i in 1 2 3 4; do git pull -q --rebase --autostash origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
+          bash tests/acceptance/push_records.sh "new-words-judge-d010w-r${R}" "测试记录：新词整句盲评第 ${R} 轮（云端运行 ${GITHUB_RUN_ID}，自动提交）" rec/*
