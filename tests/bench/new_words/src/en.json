@@ -299,7 +299,8 @@
   "neg": [
    "In the game you have to slay the dragon to finish the level.",
    "I will draw my sword and slay them all."
-  ]
+  ],
+  "exclude": "\\b(lord|treason|kill|yet again)\\b"
  },
  {
   "id": "en-no-cap",
@@ -4726,7 +4727,7 @@
    "If my dad finds out, I'm dead.",
    "I'll sleep when I'm dead."
   ],
-  "exclude": "\\b(if|when|once|until|unless|otherwise)\\b.*\\bi'?m dead\\b|\\bi'?m dead (meat|man|serious|tired|on|if)\\b|\\b(finds? out|catches? (me|us)|kill)\\b|\\bi'?m screaming (at|for|because|and)\\b|\\b(alive|ghost|heaven)\\b"
+  "exclude": "\\b(if|when|once|until|unless|otherwise)\\b.*\\bi'?m dead\\b|\\bi'?m dead (meat|man|serious|tired|on|if)\\b|\\b(finds? out|catches? (me|us)|kill)\\b|\\bi'?m screaming (at|for|because|and)\\b|\\b(alive|ghost|heaven)\\b|\\bknow i'?m dead"
  },
  {
   "id": "en-bruh",

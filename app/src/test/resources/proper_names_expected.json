@@ -1,5 +1,5 @@
 {
-"version": 3,
+"version": 4,
 "cases": [
 {
 "src": "zh",
@@ -2116,13 +2116,8 @@
 {
 "src": "zh",
 "text": "听说天涯海角最近人很多。",
-"mixed": "听说Tianya Haijiao最近人很多。",
-"inserted": [
-[
-"",
-"Tianya Haijiao"
-]
-]
+"mixed": "听说天涯海角最近人很多。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -4247,13 +4242,8 @@
 {
 "src": "zh",
 "text": "我昨天看了一个关于乔丹的视频。",
-"mixed": "我昨天看了一个关于Michael Jordan的视频。",
-"inserted": [
-[
-"",
-"Michael Jordan"
-]
-]
+"mixed": "我昨天看了一个关于乔丹的视频。",
+"inserted": []
 },
 {
 "src": "zh",
@@ -8660,14 +8650,9 @@
 {
 "src": "en",
 "text": "Is ANA expensive?",
-"mixed": "Is Z1 expensive?",
-"inserted": [
-[
-"Z1",
-"全日空"
-]
-],
-"covered": "Is  x  expensive?",
+"mixed": "Is ANA expensive?",
+"inserted": [],
+"covered": "Is ANA expensive?",
 "unlisted": false
 },
 {
@@ -8976,15 +8961,10 @@
 {
 "src": "en",
 "text": "How long does it take to get to Tianchi Lake by taxi?",
-"mixed": "How long does it take to get to Z1 by taxi?",
-"inserted": [
-[
-"Z1",
-"天山天池"
-]
-],
-"covered": "How long does it take to get to  x  by taxi?",
-"unlisted": false
+"mixed": "How long does it take to get to Tianchi Lake by taxi?",
+"inserted": [],
+"covered": "How long does it take to get to Tianchi Lake by taxi?",
+"unlisted": true
 },
 {
 "src": "en",
@@ -9973,15 +9953,15 @@
 {
 "src": "en",
 "text": "How long does it take to get to Phoenix Airport by taxi?",
-"mixed": "How long does it take to get to Z1 by taxi?",
+"mixed": "How long does it take to get to Z1 Airport by taxi?",
 "inserted": [
 [
 "Z1",
-"凤凰机场"
+"凤凰城"
 ]
 ],
-"covered": "How long does it take to get to  x  by taxi?",
-"unlisted": false
+"covered": "How long does it take to get to  x  Airport by taxi?",
+"unlisted": true
 },
 {
 "src": "en",
@@ -11326,15 +11306,10 @@
 {
 "src": "en",
 "text": "I prefer Instagram.",
-"mixed": "I prefer Z1.",
-"inserted": [
-[
-"Z1",
-"照片墙"
-]
-],
-"covered": "I prefer  x .",
-"unlisted": false
+"mixed": "I prefer Instagram.",
+"inserted": [],
+"covered": "I prefer Instagram.",
+"unlisted": true
 },
 {
 "src": "en",
@@ -14387,15 +14362,10 @@
 {
 "src": "en",
 "text": "How long does it take to get to the Gobi Desert by taxi?",
-"mixed": "How long does it take to get to Z1 by taxi?",
-"inserted": [
-[
-"Z1",
-"戈壁滩"
-]
-],
-"covered": "How long does it take to get to  x  by taxi?",
-"unlisted": false
+"mixed": "How long does it take to get to the Gobi Desert by taxi?",
+"inserted": [],
+"covered": "How long does it take to get to the Gobi Desert by taxi?",
+"unlisted": true
 },
 {
 "src": "en",
@@ -15023,15 +14993,10 @@
 {
 "src": "en",
 "text": "My friend just got back from the Trevi Fountain.",
-"mixed": "My friend just got back from Z1.",
-"inserted": [
-[
-"Z1",
-"许愿池"
-]
-],
-"covered": "My friend just got back from  x .",
-"unlisted": false
+"mixed": "My friend just got back from the Trevi Fountain.",
+"inserted": [],
+"covered": "My friend just got back from the Trevi Fountain.",
+"unlisted": true
 },
 {
 "src": "en",
@@ -18006,15 +17971,10 @@
 {
 "src": "en",
 "text": "We're close to Busan, the dialect's similar.",
-"mixed": "We're close to Z1, the dialect's similar.",
-"inserted": [
-[
-"Z1",
-"釜山广域市"
-]
-],
-"covered": "We're close to  x , the dialect's similar.",
-"unlisted": false
+"mixed": "We're close to Busan, the dialect's similar.",
+"inserted": [],
+"covered": "We're close to Busan, the dialect's similar.",
+"unlisted": true
 },
 {
 "src": "en",

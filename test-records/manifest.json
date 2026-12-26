@@ -1253,6 +1253,30 @@
   "size": 9800271,
   "updated_at": "2026-12-26T17:54:09Z"
  },
+ "lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-blame.json": {
+  "file": "lexicon-judge-d009w-r2-intimate-blame.json",
+  "local": true,
+  "size": 140040,
+  "updated_at": "2026-12-26T20:15:09Z"
+ },
+ "lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-ledger.json": {
+  "file": "lexicon-judge-d009w-r2-intimate-ledger.json",
+  "local": true,
+  "size": 663,
+  "updated_at": "2026-12-26T20:15:09Z"
+ },
+ "lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-report.json": {
+  "file": "lexicon-judge-d009w-r2-intimate-report.json",
+  "local": true,
+  "size": 914319,
+  "updated_at": "2026-12-26T20:15:09Z"
+ },
+ "lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-verdicts.jsonl": {
+  "file": "lexicon-judge-d009w-r2-intimate-verdicts.jsonl.gz",
+  "local": true,
+  "size": 9800271,
+  "updated_at": "2026-12-26T20:15:09Z"
+ },
  "lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-ledger.json": {
   "file": "lexicon-judge-d009w-r2-ledger.json",
   "local": true,
@@ -1768,6 +1792,78 @@
   "local": true,
   "size": 2273114,
   "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-ledger.json": {
+  "file": "nw-judge-r7-ledger.json",
+  "local": true,
+  "size": 663,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-1_4.jsonl": {
+  "file": "nw-judge-r7-nw-vnx_app-1_4.jsonl.gz",
+  "local": true,
+  "size": 175421,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-2_4.jsonl": {
+  "file": "nw-judge-r7-nw-vnx_app-2_4.jsonl.gz",
+  "local": true,
+  "size": 207232,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-3_4.jsonl": {
+  "file": "nw-judge-r7-nw-vnx_app-3_4.jsonl.gz",
+  "local": true,
+  "size": 164065,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-4_4.jsonl": {
+  "file": "nw-judge-r7-nw-vnx_app-4_4.jsonl.gz",
+  "local": true,
+  "size": 168076,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_old-1_4.jsonl": {
+  "file": "nw-judge-r7-nw-vnx_old-1_4.jsonl.gz",
+  "local": true,
+  "size": 165055,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_old-2_4.jsonl": {
+  "file": "nw-judge-r7-nw-vnx_old-2_4.jsonl.gz",
+  "local": true,
+  "size": 203563,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_old-3_4.jsonl": {
+  "file": "nw-judge-r7-nw-vnx_old-3_4.jsonl.gz",
+  "local": true,
+  "size": 161228,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_old-4_4.jsonl": {
+  "file": "nw-judge-r7-nw-vnx_old-4_4.jsonl.gz",
+  "local": true,
+  "size": 158331,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-rates.md": {
+  "file": "nw-judge-r7-rates.md",
+  "local": true,
+  "size": 396,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-report.json": {
+  "file": "nw-judge-r7-report.json",
+  "local": true,
+  "size": 75378,
+  "updated_at": "2026-12-26T20:38:57Z"
+ },
+ "new-words-judge-d010w-r7/nw-judge-r7-verdicts.jsonl": {
+  "file": "nw-judge-r7-verdicts.jsonl.gz",
+  "local": true,
+  "size": 2145591,
+  "updated_at": "2026-12-26T20:38:57Z"
  },
  "newlang-bench/all.txt": {
   "file": "all.txt.gz",
