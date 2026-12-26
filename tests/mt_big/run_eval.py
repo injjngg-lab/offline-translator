@@ -145,9 +145,11 @@ def run_hy(cli, gguf, cases, threads, milmmt=False, plamo=False):
 NAMES = False   # D-006E：--names = 快模型前先按专名词表换标准译法（App 的英↔中快模型路子）
 
 
-def vnx_context(turns):
-    """App 的 VnxContext（D-002N）：turns = [(本句语言的原文, 译文), …] 最近两句 → (拼在本句前面的原文, 直接喂给解码器的译文开头)"""
-    ps = [(" ".join(a.split()), " ".join(b.split())) for a, b in turns[-2:]]
+def vnx_context(turns, n=2):
+    """App 的 VnxContext（D-002N）：turns = [(本句语言的原文, 译文), …] 最近 n 句（设置“翻译时参考前文”，默认 2）→ (拼在本句前面的原文, 直接喂给解码器的译文开头)"""
+    if n <= 0:
+        return "", ""
+    ps = [(" ".join(a.split()), " ".join(b.split())) for a, b in turns[-n:]]
     return "".join(a + " ◆ " for a, _ in ps), " ".join(b + " ◆" for _, b in ps)
 
 

@@ -302,9 +302,20 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("preferFastMt", false)
         set(v) = prefs.edit().putBoolean("preferFastMt", v).apply()
 
+    /**
+     * 翻译时带前面几句一起理解（用户 12-26：“设置里可选前文几句结合”，选项 [CONTEXT_CHOICES]）。
+     * 0 = 每句单独翻（最快）。快速小模型和混元都按这个数带；老挝语专用模型 MiLMMT 只按模型卡格式测过，仍不带。
+     * 旧版本只有开关（translateWithContext）：关过的升级后是 0，其余用默认。
+     */
+    var contextTurns: Int
+        get() = if (prefs.contains("contextTurns")) prefs.getInt("contextTurns", CONTEXT_DEFAULT).coerceIn(0, CONTEXT_CHOICES.last())
+            else if (!prefs.getBoolean("translateWithContext", true)) 0 else CONTEXT_DEFAULT
+        set(v) = prefs.edit().putInt("contextTurns", v.coerceIn(0, CONTEXT_CHOICES.last())).apply()
+
+    /** 带不带前文（[contextTurns] > 0） */
     var translateWithContext: Boolean
-        get() = prefs.getBoolean("translateWithContext", true)
-        set(v) = prefs.edit().putBoolean("translateWithContext", v).apply()
+        get() = contextTurns > 0
+        set(v) { contextTurns = if (v) CONTEXT_DEFAULT else 0 }
 
     /**
      * 停顿时提前识别和翻译（R29 提速，D-005/D-006）：停顿到一半就先在后台识别，说完时音频没变就直接用，结果和原来一模一样；
@@ -516,6 +527,11 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     companion object {
+        /** 翻译带前文几句的可选档（设置 → 翻译） */
+        val CONTEXT_CHOICES = listOf(0, 1, 2, 3, 5)
+        /** 默认档：316 句带前文盲评，两句比不带整句意思对 +10.6 点（D-002N）；各档复测见 D-021E */
+        const val CONTEXT_DEFAULT = 2
+
         // 文件名以 Hugging Face 页面为准（腾讯官方仓库，2026-12 核对）；
         // 国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入。
         const val DEFAULT_ONLINE_TIMEOUT_MS = 1500L

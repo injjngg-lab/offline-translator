@@ -64,4 +64,12 @@ class JapaneseCleanupTest {
         assertEquals("Wi-Fi の password", f("Wi-Fi の password").let { it })
         assertEquals("good night", f("good night"))
     }
+
+    @Test
+    fun contextTurnsFollowSetting() {
+        val h = (1..6).map { Turn(Lang.ZH, "第${it}句", "line $it") }
+        assertEquals(emptyList<String>(), OfflineTranslator.contextLines(h, Lang.ZH, adult = false, turns = 0))
+        assertEquals(listOf("第6句"), OfflineTranslator.contextLines(h, Lang.ZH, adult = false, turns = 1))
+        assertEquals((2..6).map { "第${it}句" }, OfflineTranslator.contextLines(h, Lang.ZH, adult = false, turns = 5))
+    }
 }

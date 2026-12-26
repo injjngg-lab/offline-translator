@@ -1064,5 +1064,10 @@
  "只管耳机里念的快慢，屏幕照旧；旁听页上也能换": "Only changes how fast the earphones read; the screen is unchanged. You can also change it on the Listen page",
  "落后时自动加快": "Speed up when falling behind",
  "跟不上时自动念快一点，最快 1.5 倍，不删内容": "Reads a little faster when it can't keep up, up to 1.5×, nothing skipped",
- "一直按选的耳机语速念，跟不上时会越落越多": "Always reads at the chosen earphone speed; it may fall further behind"
+ "一直按选的耳机语速念，跟不上时会越落越多": "Always reads at the chosen earphone speed; it may fall further behind",
+ "翻译时参考前文": "Use earlier lines when translating",
+ "结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点": "Looks at what was just said so pronouns and short replies come out right; more lines is a little slower",
+ "（推荐）": " (recommended)",
+ "不参考": "Off",
+ "前 {0} 句": "Last {0}"
 }
