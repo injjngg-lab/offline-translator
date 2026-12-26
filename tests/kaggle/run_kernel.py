@@ -81,8 +81,15 @@ if not o.fetch_only:
         "id": kid, "title": o.slug, "code_file": "main.py", "language": "python", "kernel_type": "script",
         "is_private": True, "enable_gpu": True, "enable_internet": True,
         "dataset_sources": [x if "/" in x else f"{user}/{x}" for x in o.datasets.split(",") if x.strip()], "competition_sources": [], "kernel_sources": []}))
-    r = run("kaggle", "kernels", "push", "-p", str(kd))
-    out = (r.stdout + r.stderr).lower()
+    # Kaggle 同时最多 2 个显卡会话（各线共用）：满了就每 10 分钟再试，最多等约 3 小时，不算失败
+    for tries in range(19):
+        r = run("kaggle", "kernels", "push", "-p", str(kd))
+        out = (r.stdout + r.stderr).lower()
+        if "session count" in out and "reached" in out:
+            print(f"Kaggle 显卡会话已满（别的线在用），10 分钟后再试（第 {tries + 1} 次）", flush=True)
+            time.sleep(600)
+            continue
+        break
     if r.returncode != 0 or "error" in out:
         sys.exit("推笔记本失败")
     print("已推送", o.slug, "参数", args, flush=True)
