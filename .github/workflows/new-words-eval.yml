@@ -19,6 +19,10 @@ jobs:
           - { cfg: vnx_app, shard: 2/4 }
           - { cfg: vnx_app, shard: 3/4 }
           - { cfg: vnx_app, shard: 4/4 }
+          - { cfg: vnx_hyb, shard: 1/4 }
+          - { cfg: vnx_hyb, shard: 2/4 }
+          - { cfg: vnx_hyb, shard: 3/4 }
+          - { cfg: vnx_hyb, shard: 4/4 }
     env:
       GH_TOKEN: ${{ github.token }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -51,7 +55,7 @@ jobs:
             vnx*) CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1) ;;
             *) CLI=build-host/mt_cli ;;
           esac
-          python3 tests/new_words/run_eval.py run ${{ matrix.cfg }} "$CLI" model.gguf "nw-${{ matrix.cfg }}-$s.jsonl" --shard ${{ matrix.shard }} --threads $(nproc) $(grep -q "^ex0=1" tests/new_words/run.txt && echo --ex0) $(grep -q "^plain=1" tests/new_words/run.txt && echo --plain-only)
+          python3 tests/new_words/run_eval.py run ${{ matrix.cfg }} "$CLI" model.gguf "nw-${{ matrix.cfg }}-$s.jsonl" --shard ${{ matrix.shard }} --threads $(nproc) $(grep -q "^ex0=1" tests/new_words/run.txt && echo --ex0) $(grep -q "^plain=1" tests/new_words/run.txt && echo --plain-only) $(sed -n 's/^dirs=/--dirs /p' tests/new_words/run.txt)
       - uses: actions/upload-artifact@v4
         with: { name: "nw-${{ matrix.cfg }}-${{ strategy.job-index }}", path: "nw-*.jsonl" }
   report:
@@ -75,3 +79,40 @@ jobs:
           REL=new-words-eval
           gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || gh release create $REL -R ${{ github.repository }} --prerelease --title "新词翻译评测报告" --notes "tests/new_words 新词翻译评测（R70 D-001W）报告与逐条结果" || true
           for i in 1 2 3; do gh release upload $REL report-new-words.md results-new-words.jsonl -R ${{ github.repository }} --clobber && break; sleep 10; done
+  # D-010W：两种做法配对，两判官 + 裁定盲评整句意思（API，上限见 run.txt judge_budget），结果自动提交进 test-records
+  judge:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q anthropic
+      - uses: actions/download-artifact@v4
+        with: { pattern: "nw-vnx*", merge-multiple: true, path: res }
+      - name: 配对、盲评、算比例
+        run: |
+          R=$(sed -n 's/^round=\([0-9]*\).*/\1/p' tests/new_words/run.txt); echo "R=$R" >> $GITHUB_ENV
+          B=$(sed -n 's/^judge_budget=//p' tests/new_words/run.txt)
+          python3 tests/new_words/pair_judge.py rows items.jsonl vnx_app vnx_hyb res/*.jsonl
+          python3 tests/lexicon_ab/judge.py run items.jsonl judge-out --budget ${B:-12} || true
+          [ -f judge-out/verdicts.jsonl ] && python3 tests/new_words/pair_judge.py rates judge-out judge-out/rates.md && cat judge-out/rates.md >> "$GITHUB_STEP_SUMMARY" || true
+          cp res/*.jsonl judge-out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nw-judge, path: "judge-out/" }
+      - name: 结果记进 test-records 并推回本分支
+        if: always()
+        run: |
+          [ -d judge-out ] || exit 0
+          mkdir -p rec && for f in judge-out/*; do cp "$f" "rec/nw-judge-r${R}-$(basename $f)"; done
+          python3 tests/acceptance/sync_records.py --local "new-words-judge-d010w-r${R}" rec/* || true
+          python3 tests/acceptance/redact.py --fix || true
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-records && git commit -qm "测试记录：新词整句盲评第 ${R} 轮（云端运行 ${GITHUB_RUN_ID}，自动提交）" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
