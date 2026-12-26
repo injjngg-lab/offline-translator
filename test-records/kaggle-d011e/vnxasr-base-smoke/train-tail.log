@@ -1,0 +1,33 @@
+$ pip install -q 'transformers==5.27.1' sacrebleu 'tokenizers>=0.22'
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+litellm 1.109.1 requires huggingface-hub<2.0,>=0.34.0, but you have huggingface-hub 2.8.0 which is incompatible.
+datasets 4.8.5 requires huggingface-hub<2.0,>=0.25.0, but you have huggingface-hub 2.8.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+
+$ git init -q /kaggle/tmp/vnx && git -C /kaggle/tmp/vnx fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git 8531fe2f33e425767f623457c1559dd0903e9e1c && git -C /kaggle/tmp/vnx checkout -q FETCH_HEAD
+
+下载 本仓库（offline-translator）/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf
+参数量 630942752 词嵌入/解码器词嵌入/输出层共用： True 设备 cuda
+下载 https://raw.githubusercontent.com/本仓库（offline-translator）/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/base/train.jsonl.gz
+下载 https://raw.githubusercontent.com/本仓库（offline-translator）/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/base/val.jsonl.gz
+训练 12527 验证 60
+Q4_0 投影的矩阵 127 个，共 630774144
+反向料 23 / 25 句，例： [('ja', 'みんな、よく聞いてください。そのものはきっと暗い場所に隠され', '大家听好了，那东西肯定躲在暗的地方。'), ('vi', 'Nếu vì chuyện này mà chúng ta ', '万一我们因为这个再也变不回来了呢？'), ('ar', 'أنا، لقد رأيت مدونتك، لقد كتبت', '我、我看到你的博客了，你写我的那篇。')]
+自己翻的标签 40 句，例： [('大家听好了，那东西肯定躲在暗的地方。', 'みんな、よく聞いてください。そのものはきっと暗い場所に隠されているはずです。'), ('万一我们因为这个再也变不回来了呢？', 'Nếu vì chuyện này mà chúng ta không thể '), ('我、我看到你的博客了，你写我的那篇。', 'أنا، لقد رأيت مدونتك، لقد كتبت مقالي.')]
+越南语去标点的训练句 103 例： ['được xe anh có đồng hồ mà lên đi em', 'chúng tôi chỉ giữ được mấy thứ này']
+带前文的训练句 866 前文不相干的 959
+原版（App 现用的 Q4_0） {"普通 en-zh": [18.52, 12], "普通 ja-zh": [5.38, 1], "普通 vi-zh": [13.33, 2], "普通 zh-en": [45.24, 2], "普通 zh-th": [41.72, 3], "没标点 vi-zh": [17.89, 3], "带前文 en-zh": [13.77, 2], "带前文 ja-zh": [6.84, 1], "带前文 ko-zh": [11.07, 3], "带前文 zh-en": [61.13, 1], "带前文 zh-ja": [9.49, 3], "带前文 zh-ko": [62.88, 1], "前文不相干 en-zh": [34.33, 8], "前文不相干 zh-en": [51.75, 3], "识别错 en-zh": [19.98, 8]}
+原版 束宽 4 {"普通 en-zh": [18.02, 12], "普通 ja-zh": [5.38, 1], "普通 vi-zh": [13.33, 2], "普通 zh-en": [52.56, 2], "普通 zh-th": [43.32, 3], "没标点 vi-zh": [17.89, 3], "带前文 en-zh": [13.77, 2], "带前文 ja-zh": [6.84, 1], "带前文 ko-zh": [11.07, 3], "带前文 zh-en": [61.13, 1], "带前文 zh-ja": [9.49, 3], "带前文 zh-ko": [62.88, 1], "前文不相干 en-zh": [34.33, 8], "前文不相干 zh-en": [51.75, 3], "识别错 en-zh": [18.64, 8]}
+写好 /kaggle/working/vnx-same-q4_0.gguf 346.0 MiB
+不训直接写回：和起点逐字节相同的张量 (237, 237)
+每轮 64 步，共 30 步；lr 1e-05 qat True
+$ pip install -q bitsandbytes
+
+优化器 AdamW8bit
+步 1/30 损失 2.8068 学习率 1.00e-05 用时 2.3 分
+步 20/30 损失 2.7768 学习率 3.45e-06 用时 4.0 分
+第 1 轮末（格点） {"普通 en-zh": [19.76, 12], "普通 ja-zh": [5.38, 1], "普通 vi-zh": [12.16, 2], "普通 zh-en": [45.24, 2], "普通 zh-th": [43.32, 3], "没标点 vi-zh": [17.89, 3], "带前文 en-zh": [13.01, 2], "带前文 ja-zh": [6.84, 1], "带前文 ko-zh": [11.07, 3], "带前文 zh-en": [61.13, 1], "带前文 zh-ja": [11.51, 3], "带前文 zh-ko": [62.88, 1], "前文不相干 en-zh": [40.47, 8], "前文不相干 zh-en": [51.75, 3], "识别错 en-zh": [20.35, 8]}
+微调后投 Q4_0 格点（≈手机） {"普通 en-zh": [19.76, 12], "普通 ja-zh": [5.38, 1], "普通 vi-zh": [12.16, 2], "普通 zh-en": [45.24, 2], "普通 zh-th": [43.32, 3], "没标点 vi-zh": [17.89, 3], "带前文 en-zh": [13.01, 2], "带前文 ja-zh": [6.84, 1], "带前文 ko-zh": [11.07, 3], "带前文 zh-en": [61.13, 1], "带前文 zh-ja": [11.51, 3], "带前文 zh-ko": [62.88, 1], "前文不相干 en-zh": [40.47, 8], "前文不相干 zh-en": [51.75, 3], "识别错 en-zh": [20.35, 8]}
+写好 /kaggle/working/vnx-ft-q4_0.gguf 346.0 MiB
+写好 /kaggle/working/vnx-ft-q8_0.gguf 646.8 MiB
+完成 5.7 分钟

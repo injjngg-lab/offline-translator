@@ -1,0 +1,578 @@
+{
+"nat-01-1": {
+"A": "ft_ctx",
+"B": "ft",
+"C": "base",
+"D": "base_ctx"
+},
+"nat-01-2": {
+"A": "ft",
+"B": "base_ctx",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-01-3": {
+"A": "ft",
+"B": "base",
+"C": "ft_ctx",
+"D": "base_ctx"
+},
+"nat-01-4": {
+"A": "ft_ctx",
+"B": "base_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-01-5": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-01-6": {
+"A": "base_ctx",
+"B": "ft_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-02-1": {
+"A": "ft",
+"B": "ft_ctx",
+"C": "base_ctx",
+"D": "base"
+},
+"nat-02-2": {
+"A": "ft_ctx",
+"B": "base",
+"C": "base_ctx",
+"D": "ft"
+},
+"nat-02-3": {
+"A": "ft",
+"B": "base_ctx",
+"C": "base",
+"D": "ft_ctx"
+},
+"nat-02-4": {
+"A": "ft",
+"B": "ft_ctx",
+"C": "base_ctx",
+"D": "base"
+},
+"nat-02-5": {
+"A": "ft_ctx",
+"B": "base",
+"C": "ft",
+"D": "base_ctx"
+},
+"nat-02-6": {
+"A": "ft_ctx",
+"B": "ft",
+"C": "base_ctx",
+"D": "base"
+},
+"nat-03-1": {
+"A": "ft_ctx",
+"B": "base_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-03-2": {
+"A": "ft",
+"B": "ft_ctx",
+"C": "base",
+"D": "base_ctx"
+},
+"nat-03-3": {
+"A": "ft",
+"B": "ft_ctx",
+"C": "base_ctx",
+"D": "base"
+},
+"nat-03-4": {
+"A": "base",
+"B": "ft",
+"C": "base_ctx",
+"D": "ft_ctx"
+},
+"nat-03-5": {
+"A": "base",
+"B": "ft_ctx",
+"C": "ft",
+"D": "base_ctx"
+},
+"nat-03-6": {
+"A": "ft_ctx",
+"B": "base",
+"C": "ft",
+"D": "base_ctx"
+},
+"nat-04-1": {
+"A": "ft_ctx",
+"B": "base",
+"C": "base_ctx",
+"D": "ft"
+},
+"nat-04-2": {
+"A": "ft_ctx",
+"B": "ft",
+"C": "base_ctx",
+"D": "base"
+},
+"nat-04-3": {
+"A": "base",
+"B": "base_ctx",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-04-4": {
+"A": "ft",
+"B": "base",
+"C": "ft_ctx",
+"D": "base_ctx"
+},
+"nat-04-5": {
+"A": "ft_ctx",
+"B": "ft",
+"C": "base_ctx",
+"D": "base"
+},
+"nat-04-6": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft_ctx",
+"D": "ft"
+},
+"nat-05-1": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-05-2": {
+"A": "ft_ctx",
+"B": "ft",
+"C": "base_ctx",
+"D": "base"
+},
+"nat-05-3": {
+"A": "base",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base_ctx"
+},
+"nat-05-4": {
+"A": "base",
+"B": "ft",
+"C": "base_ctx",
+"D": "ft_ctx"
+},
+"nat-05-5": {
+"A": "base_ctx",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-05-6": {
+"A": "ft",
+"B": "base",
+"C": "base_ctx",
+"D": "ft_ctx"
+},
+"nat-06-1": {
+"A": "ft_ctx",
+"B": "ft",
+"C": "base_ctx",
+"D": "base"
+},
+"nat-06-2": {
+"A": "base",
+"B": "base_ctx",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-06-3": {
+"A": "ft_ctx",
+"B": "ft",
+"C": "base",
+"D": "base_ctx"
+},
+"nat-06-4": {
+"A": "ft",
+"B": "ft_ctx",
+"C": "base",
+"D": "base_ctx"
+},
+"nat-06-5": {
+"A": "ft",
+"B": "base_ctx",
+"C": "base",
+"D": "ft_ctx"
+},
+"nat-06-6": {
+"A": "ft",
+"B": "ft_ctx",
+"C": "base",
+"D": "base_ctx"
+},
+"nat-07-1": {
+"A": "base",
+"B": "base_ctx",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-07-2": {
+"A": "base_ctx",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-07-3": {
+"A": "base",
+"B": "ft",
+"C": "base_ctx",
+"D": "ft_ctx"
+},
+"nat-07-4": {
+"A": "base",
+"B": "base_ctx",
+"C": "ft_ctx",
+"D": "ft"
+},
+"nat-07-5": {
+"A": "base",
+"B": "base_ctx",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-07-6": {
+"A": "ft_ctx",
+"B": "base_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-08-1": {
+"A": "ft_ctx",
+"B": "base_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-08-2": {
+"A": "base_ctx",
+"B": "ft_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-08-3": {
+"A": "base",
+"B": "base_ctx",
+"C": "ft_ctx",
+"D": "ft"
+},
+"nat-08-4": {
+"A": "base_ctx",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-08-5": {
+"A": "base",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base_ctx"
+},
+"nat-08-6": {
+"A": "ft_ctx",
+"B": "base",
+"C": "base_ctx",
+"D": "ft"
+},
+"nat-09-1": {
+"A": "base",
+"B": "ft",
+"C": "base_ctx",
+"D": "ft_ctx"
+},
+"nat-09-2": {
+"A": "base",
+"B": "base_ctx",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-09-3": {
+"A": "ft_ctx",
+"B": "base_ctx",
+"C": "ft",
+"D": "base"
+},
+"nat-09-4": {
+"A": "ft",
+"B": "base_ctx",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-09-5": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft_ctx",
+"D": "ft"
+},
+"nat-09-6": {
+"A": "base_ctx",
+"B": "ft_ctx",
+"C": "ft",
+"D": "base"
+},
+"nat-10-1": {
+"A": "ft",
+"B": "base_ctx",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-10-2": {
+"A": "base_ctx",
+"B": "ft_ctx",
+"C": "ft",
+"D": "base"
+},
+"nat-10-3": {
+"A": "base_ctx",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-10-4": {
+"A": "base",
+"B": "ft_ctx",
+"C": "base_ctx",
+"D": "ft"
+},
+"nat-10-5": {
+"A": "base",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base_ctx"
+},
+"nat-10-6": {
+"A": "ft",
+"B": "base_ctx",
+"C": "base",
+"D": "ft_ctx"
+},
+"nat-11-1": {
+"A": "base",
+"B": "base_ctx",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-11-2": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-11-3": {
+"A": "base_ctx",
+"B": "ft_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-11-4": {
+"A": "ft_ctx",
+"B": "base",
+"C": "ft",
+"D": "base_ctx"
+},
+"nat-11-5": {
+"A": "base_ctx",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-11-6": {
+"A": "ft_ctx",
+"B": "base",
+"C": "base_ctx",
+"D": "ft"
+},
+"nat-12-1": {
+"A": "ft",
+"B": "base",
+"C": "ft_ctx",
+"D": "base_ctx"
+},
+"nat-12-2": {
+"A": "base",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base_ctx"
+},
+"nat-12-3": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft_ctx",
+"D": "ft"
+},
+"nat-12-4": {
+"A": "ft",
+"B": "base",
+"C": "ft_ctx",
+"D": "base_ctx"
+},
+"nat-12-5": {
+"A": "base_ctx",
+"B": "ft_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-12-6": {
+"A": "base_ctx",
+"B": "ft_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-13-1": {
+"A": "ft",
+"B": "base",
+"C": "ft_ctx",
+"D": "base_ctx"
+},
+"nat-13-2": {
+"A": "ft_ctx",
+"B": "base_ctx",
+"C": "ft",
+"D": "base"
+},
+"nat-13-3": {
+"A": "ft_ctx",
+"B": "ft",
+"C": "base",
+"D": "base_ctx"
+},
+"nat-13-4": {
+"A": "base",
+"B": "ft",
+"C": "base_ctx",
+"D": "ft_ctx"
+},
+"nat-13-5": {
+"A": "ft",
+"B": "ft_ctx",
+"C": "base",
+"D": "base_ctx"
+},
+"nat-13-6": {
+"A": "base_ctx",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-14-1": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft_ctx",
+"D": "ft"
+},
+"nat-14-2": {
+"A": "ft",
+"B": "base",
+"C": "base_ctx",
+"D": "ft_ctx"
+},
+"nat-14-3": {
+"A": "base",
+"B": "ft",
+"C": "base_ctx",
+"D": "ft_ctx"
+},
+"nat-14-4": {
+"A": "ft",
+"B": "ft_ctx",
+"C": "base_ctx",
+"D": "base"
+},
+"nat-14-5": {
+"A": "ft",
+"B": "base",
+"C": "base_ctx",
+"D": "ft_ctx"
+},
+"nat-14-6": {
+"A": "base_ctx",
+"B": "ft",
+"C": "base",
+"D": "ft_ctx"
+},
+"nat-15-1": {
+"A": "ft_ctx",
+"B": "ft",
+"C": "base",
+"D": "base_ctx"
+},
+"nat-15-2": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft",
+"D": "ft_ctx"
+},
+"nat-15-3": {
+"A": "ft_ctx",
+"B": "base_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-15-4": {
+"A": "base_ctx",
+"B": "ft",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-15-5": {
+"A": "base",
+"B": "ft_ctx",
+"C": "base_ctx",
+"D": "ft"
+},
+"nat-15-6": {
+"A": "ft",
+"B": "ft_ctx",
+"C": "base",
+"D": "base_ctx"
+},
+"nat-16-1": {
+"A": "ft",
+"B": "base_ctx",
+"C": "ft_ctx",
+"D": "base"
+},
+"nat-16-2": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft_ctx",
+"D": "ft"
+},
+"nat-16-3": {
+"A": "base_ctx",
+"B": "ft_ctx",
+"C": "base",
+"D": "ft"
+},
+"nat-16-4": {
+"A": "base_ctx",
+"B": "base",
+"C": "ft_ctx",
+"D": "ft"
+},
+"nat-16-5": {
+"A": "base",
+"B": "ft_ctx",
+"C": "ft",
+"D": "base_ctx"
+},
+"nat-16-6": {
+"A": "base_ctx",
+"B": "ft_ctx",
+"C": "base",
+"D": "ft"
+}
+}

@@ -4,6 +4,22 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-ledger.json](new-words-judge-d010w-r7/nw-judge-r7-ledger.json) | 记录 | 0 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_app-1_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-1_4.jsonl.gz) | 记录 | 175 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_app-2_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-2_4.jsonl.gz) | 记录 | 207 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_app-3_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-3_4.jsonl.gz) | 记录 | 164 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_app-4_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-4_4.jsonl.gz) | 记录 | 168 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_old-1_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_old-1_4.jsonl.gz) | 记录 | 165 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_old-2_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_old-2_4.jsonl.gz) | 记录 | 203 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_old-3_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_old-3_4.jsonl.gz) | 记录 | 161 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_old-4_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_old-4_4.jsonl.gz) | 记录 | 158 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-rates.md](new-words-judge-d010w-r7/nw-judge-r7-rates.md) | 记录 | 0 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-report.json](new-words-judge-d010w-r7/nw-judge-r7-report.json) | 报告 | 75 KB |
+| 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-verdicts.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-verdicts.jsonl.gz) | 记录 | 2145 KB |
+| 2026-12-26 20:15 | lexicon-judge-d009w-r2-intimate（本机） | [lexicon-judge-d009w-r2-intimate-blame.json](lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-blame.json) | 记录 | 140 KB |
+| 2026-12-26 20:15 | lexicon-judge-d009w-r2-intimate（本机） | [lexicon-judge-d009w-r2-intimate-ledger.json](lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-ledger.json) | 记录 | 0 KB |
+| 2026-12-26 20:15 | lexicon-judge-d009w-r2-intimate（本机） | [lexicon-judge-d009w-r2-intimate-report.json](lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-report.json) | 报告 | 914 KB |
+| 2026-12-26 20:15 | lexicon-judge-d009w-r2-intimate（本机） | [lexicon-judge-d009w-r2-intimate-verdicts.jsonl.gz](lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-verdicts.jsonl.gz) | 记录 | 9800 KB |
 | 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-blame.json](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-blame.json) | 记录 | 368 KB |
 | 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-ledger.json](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-ledger.json) | 记录 | 0 KB |
 | 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-report.json](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-report.json) | 报告 | 914 KB |

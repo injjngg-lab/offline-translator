@@ -147,14 +147,17 @@ class NewWords:
         out.append(text[last:])
         return "".join(out)
 
-    def mix_ph(self, text, src, tgt, intimate=False, force=False, rest="mix"):
+    def mix_ph(self, text, src, tgt, intimate=False, force=False, rest=None):
         """D-008W：词条 ph 里写了这个目标语言的（名词类，实测占位符更好）换成占位符 Z1、Z2…，译完用 proper_names_asia.fix_output 换回译法
         （快模型会把换进去的中文再改写一遍：团播→群组直播、打赏榜→奖励榜，占位符它原样抄）；其余新词照 mix 直接换译法。
         返回 (换后的文字, [(占位符, 译法)])。原文本来就有 Z+数字的不用占位符。force=True 全用占位符（评测用）。
-        rest="plain"：不用占位符的新词换成同语言的普通说法（plain），不混写目标语言（D-010W 评测中译日泰韩用）"""
+        D-010W：词条 pl 里写了这个目标语言的，不用占位符时换成同语言的普通说法（plain）（与 NewWords.mixPh 一致）。
+        rest：评测对照用，"plain" = 不用占位符的全换普通说法，"mix" = 全混写（D-010W 之前的做法），None = 照词条 pl（App）。"""
         hs = self.hits(text, src, intimate)
-        if not hs or _PH.search(text):
-            return (self.plain(text, src, intimate) if rest == "plain" else self.mix(text, src, tgt, intimate)), []
+        if not hs:
+            return text, []
+        if _PH.search(text):
+            return self._mix_pl(text, src, tgt, intimate, rest), []
         out, last, ins = [], 0, []
         for a, b, e in hs:
             t = e["tr"].get(tgt)
@@ -167,10 +170,24 @@ class NewWords:
                 if b < len(text) and text[b].isascii() and text[b].isalnum():
                     out.append(" ")
             else:
-                out.append((e.get("plain") or text[a:b]) if rest == "plain" else (t or text[a:b]))
+                out.append(self._pl_or(e, tgt, rest, t or text[a:b]))
             last = b
         out.append(text[last:])
         return "".join(out), ins
+
+    @staticmethod
+    def _pl_or(e, tgt, rest, other):
+        use = rest == "plain" or (rest is None and tgt in e.get("pl", ()))
+        return e["plain"] if use and e.get("plain") else other
+
+    def _mix_pl(self, text, src, tgt, intimate, rest):
+        out, last = [], 0
+        for a, b, e in self.hits(text, src, intimate):
+            out.append(text[last:a])
+            out.append(self._pl_or(e, tgt, rest, e["tr"].get(tgt) or text[a:b]))
+            last = b
+        out.append(text[last:])
+        return "".join(out)
 
     def zh_forms(self, intimate=False):
         """中文新词（给同音纠错当目标词）：纯汉字 2–4 字；nofix 的、带 context 的（本来就有普通意思）不当目标（驿站、盒马、医美 这类和普通说法同音同调的）"""

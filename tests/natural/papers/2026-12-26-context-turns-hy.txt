@@ -1,0 +1,1210 @@
+1. [en→zh]
+前文：英：You guys ready, or do you need a sec? / 中：再等一下，还有一个人没到。
+原文：No worries, give me a shout when you're set.
+a 别担心，等你准备好了就联系我。
+b 没关系，等你准备好了就联系我。
+
+2. [en→zh]
+前文：英：You guys ready, or do you need a sec? / 中：再等一下，还有一个人没到。 / 英：No worries, give me a shout when you're set. / 中：这个辣吗？我不太能吃辣。
+原文：It's got a bit of a kick, but I can have them go easy on it.
+a 它有点刺激感，不过我可以让他们稍微放轻一点。
+b 它有点劲儿，不过我可以让他们稍微放松点。
+c 有点辣，不过我可以让他们稍微放轻一点。
+
+3. [zh→en]
+前文：英：You guys ready, or do you need a sec? / 中：再等一下，还有一个人没到。 / 英：No worries, give me a shout when you're set. / 中：这个辣吗？我不太能吃辣。 / 英：It's got a bit of a kick, but I can have them go easy on it.
+原文：那就来这个，再来两杯冰的。
+a Then here's this one—two more iced ones, please.
+b Then let's have this—two more iced drinks.
+
+4. [en→zh]
+前文：中：师傅，去机场，有点赶。
+原文：You got it. Which terminal?
+a 明白了。哪个航站楼？
+b 明白了。哪个终端？
+
+5. [zh→en]
+前文：中：师傅，去机场，有点赶。 / 英：You got it. Which terminal?
+原文：二号，十点的飞机。
+a No.2, the 10 o'clock flight.
+b Two, the 10 o'clock flight.
+c Number Two, flight at ten o'clock.
+
+6. [en→zh]
+前文：中：师傅，去机场，有点赶。 / 英：You got it. Which terminal? / 中：二号，十点的飞机。
+原文：Cutting it close, huh? I'll see what I can do.
+a 赶时间啊？我会看看能做什么。
+b 时间紧迫，是吧？我会看看能做什么。
+c 干脆直接了，是吧？我会看看能做什么。
+d 干脆就这么定了，是吧？我会看看能做些什么。
+e 干脆直接处理吧，嗯？我会看看能做些什么。
+
+7. [zh→en]
+前文：中：师傅，去机场，有点赶。 / 英：You got it. Which terminal? / 中：二号，十点的飞机。 / 英：Cutting it close, huh? I'll see what I can do.
+原文：走高速会不会堵啊？
+a Will the highway be congested?
+b Will there be traffic congestion on the highway?
+
+8. [en→zh]
+前文：中：师傅，去机场，有点赶。 / 英：You got it. Which terminal? / 中：二号，十点的飞机。 / 英：Cutting it close, huh? I'll see what I can do. / 中：走高速会不会堵啊？
+原文：It's usually a nightmare this time of day. Let's take the back way.
+a 这个时候通常都会像噩梦一样。我们走后路吧。
+b 这个时候通常都是噩梦。我们走后路吧。
+c 这个时候通常都是噩梦。咱们走后路吧。
+d 这个时候通常都糟透了。我们走后路吧。
+
+9. [zh→en]
+前文：英：So this is it. It's a little on the small side, but it gets great light.
+原文：暖气怎么样？冬天冷不冷？
+a How's the heating? Is it cold in winter?
+b How's the heating? Are you cold in winter?
+
+10. [en→zh]
+前文：英：So this is it. It's a little on the small side, but it gets great light. / 中：暖气怎么样？冬天冷不冷？
+原文：It's all included, and trust me, it gets toasty in here.
+a 全都包含在内，相信我，这里暖得够足了。
+b 全都包含在内，相信我，这里会热得厉害。
+c 全都包含在内，相信我，这里暖烘烘的。
+
+11. [zh→en]
+前文：英：So this is it. It's a little on the small side, but it gets great light. / 中：暖气怎么样？冬天冷不冷？ / 英：It's all included, and trust me, it gets toasty in here.
+原文：能便宜点吗？我打算长住。
+a Can it be cheaper? I plan to move in permanently.
+b Can it be cheaper? I'm planning to move in permanently.
+c Can it be cheaper? I'm planning to stay long-term.
+
+12. [en→zh]
+前文：英：So this is it. It's a little on the small side, but it gets great light. / 中：暖气怎么样？冬天冷不冷？ / 英：It's all included, and trust me, it gets toasty in here. / 中：能便宜点吗？我打算长住。
+原文：I've got a bit of wiggle room. What did you have in mind?
+a 我还有一点回旋余地。你原本打算怎么做？
+b 我还有点调整空间。你原本打算怎么安排？
+c 我还有点回旋余地。你原本打算怎么安排？
+d 我还有点回旋余地。你原本打算怎么做？
+
+13. [zh→en]
+前文：英：So this is it. It's a little on the small side, but it gets great light. / 中：暖气怎么样？冬天冷不冷？ / 英：It's all included, and trust me, it gets toasty in here. / 中：能便宜点吗？我打算长住。 / 英：I've got a bit of wiggle room. What did you have in mind?
+原文：押一付一行不行？
+a Can't I bet one and pay one line?
+b Can't I pay one and get one row?
+c Can't use one bet and one pay line?
+d Can't I get a cheaper rate per line? I plan to stay long-term. I still have some flexibility. What were you originally planning to do?
+e Can't I get a one-for-one deal?
+
+14. [zh→en]
+前文：英：First day, right? Don't worry, everyone's pretty laid back here.
+原文：有什么不懂的我能来问你吗？
+a Is there anything I don't understand? Can I ask you?
+b Is there anything you don't understand? Can I ask you?
+
+15. [en→zh]
+前文：英：First day, right? Don't worry, everyone's pretty laid back here. / 中：有什么不懂的我能来问你吗？
+原文：Anytime. My door's always open.
+a 随时都可以。我的门永远敞开。
+b 随时都可以。我的门一直都开着。
+
+16. [en→zh]
+前文：英：First day, right? Don't worry, everyone's pretty laid back here. / 中：有什么不懂的我能来问你吗？ / 英：Anytime. My door's always open. / 中：中午大家一般去哪儿吃？
+原文：There's a decent place around the corner. We usually head down around twelve.
+a 拐角那儿有一家还不错的地方。我们通常十二点左右就下去。
+b 拐角处有个不错的店。我们通常十二点左右就往那边走。
+c 拐角那儿有个不错的店。我们通常十二点左右就下去。
+
+17. [en→zh]
+前文：英：What seems to be the trouble? / 中：这两天一直拉肚子，浑身没劲。
+原文：Any fever? Have you been able to keep anything down?
+a 发烧吗？有没有能忍住不排便的东西？
+b 发烧吗？你有没有能忍住不吃什么东西？
+
+18. [zh→en]
+前文：英：What seems to be the trouble? / 中：这两天一直拉肚子，浑身没劲。 / 英：Any fever? Have you been able to keep anything down?
+原文：昨晚有点烧，喝水都吐。
+a I had a slight fever last night, and I vomited when I drank water.
+b I had a little fever last night, and I vomited when I drank water.
+c I had a slight fever last night; I vomited even when drinking water.
+
+19. [en→zh]
+前文：英：What seems to be the trouble? / 中：这两天一直拉肚子，浑身没劲。 / 英：Any fever? Have you been able to keep anything down? / 中：昨晚有点烧，喝水都吐。
+原文：Okay, sounds like you picked up a bug. Let's get some fluids in you.
+a 好的，听起来你被虫子咬了。咱们给你灌点液体吧。
+b 好的，听起来你感染了病菌。咱们给你喝点液体吧。
+c 好的，听起来你感染了病菌。咱们给你灌点液体吧。
+d 好的，听起来你感染了病菌。咱们给你补充点液体吧。
+
+20. [zh→en]
+前文：英：Hey, you holding up okay?
+原文：还行吧，就是有点缓不过来。
+a It's okay, just that it's a bit slow to recover.
+b It's okay, just that it's a bit hard to recover from.
+
+21. [en→zh]
+前文：英：Hey, you holding up okay? / 中：还行吧，就是有点缓不过来。
+原文：I never thought he was right for you, to be honest.
+a 说实话，我从来没想过他适合你。
+b 说实话，我从来没觉得他对你来说是合适的。
+
+22. [en→zh]
+前文：英：Hey, you holding up okay? / 中：还行吧，就是有点缓不过来。 / 英：I never thought he was right for you, to be honest. / 中：你怎么不早说啊！
+原文：Would you have listened?
+a 你会听吗？
+b 你会愿意听吗？
+
+23. [zh→en]
+前文：英：Hey, you holding up okay? / 中：还行吧，就是有点缓不过来。 / 英：I never thought he was right for you, to be honest. / 中：你怎么不早说啊！ / 英：Would you have listened?
+原文：也是，我那会儿正上头呢。
+a Yeah, that makes sense—I was completely absorbed at that time.
+b Yeah, I was really focused at that time.
+c Yeah, I was completely absorbed at that time.
+
+24. [zh→en]
+前文：英：Hi there, are you being looked after?
+原文：我昨天买的这件，回家一试有点紧。
+a The one I bought yesterday—when I tried it at home, it felt a bit tight.
+b I bought this yesterday, and when I tried it at home, it felt a bit tight.
+
+25. [en→zh]
+前文：英：Hi there, are you being looked after? / 中：我昨天买的这件，回家一试有点紧。
+原文：Not a problem. Do you want to swap it for the next size up?
+a 没问题。你想把它换成下一个更大尺寸的吗？
+b 没问题。你想换成下一个大一点的吗？
+
+26. [zh→en]
+前文：英：Hi there, are you being looked after? / 中：我昨天买的这件，回家一试有点紧。 / 英：Not a problem. Do you want to swap it for the next size up?
+原文：没有大一号的就给我退了吧。
+a Give me a size larger if you don't have it—return it.
+b Give me a refund if there's no larger size.
+c If there's no larger size, just give me a refund.
+d If there's no larger size, give me a refund.
+
+27. [en→zh]
+前文：英：Hi there, are you being looked after? / 中：我昨天买的这件，回家一试有点紧。 / 英：Not a problem. Do you want to swap it for the next size up? / 中：没有大一号的就给我退了吧。
+原文：We're all out, I'm afraid. I'll pop it back on your card.
+a 恐怕我们都出局了。我会把它再转回你的卡上。
+b 恐怕我们都没有货了。我会把它退回到你的卡上。
+
+28. [zh→en]
+前文：英：Hi there, are you being looked after? / 中：我昨天买的这件，回家一试有点紧。 / 英：Not a problem. Do you want to swap it for the next size up? / 中：没有大一号的就给我退了吧。 / 英：We're all out, I'm afraid. I'll pop it back on your card.
+原文：几天能到账？
+a How soon will it be credited?
+b When will it be credited?
+
+29. [en→zh]
+前文：英：You doing anything this weekend? / 中：没什么事，在家躺着。
+原文：A few of us are going hiking. You should come.
+a 我们几个人要去徒步。你应该来。
+b 我们几个人要去徒步旅行。你应该来。
+
+30. [zh→en]
+前文：英：You doing anything this weekend? / 中：没什么事，在家躺着。 / 英：A few of us are going hiking. You should come.
+原文：我体力不行，会不会拖你们后腿？
+a I'm not very fit—will I hold you back?
+b I'm not very strong—will I hold you back?
+
+31. [en→zh]
+前文：英：You doing anything this weekend? / 中：没什么事，在家躺着。 / 英：A few of us are going hiking. You should come. / 中：我体力不行，会不会拖你们后腿？
+原文：Nah, it's an easy one. We'll take it slow.
+a 不，这很简单。我们会慢慢来。
+b 嗯，这很简单。我们会慢慢来。
+
+32. [zh→en]
+前文：英：You doing anything this weekend? / 中：没什么事，在家躺着。 / 英：A few of us are going hiking. You should come. / 中：我体力不行，会不会拖你们后腿？ / 英：Nah, it's an easy one. We'll take it slow.
+原文：行，那算我一个。
+a Alright, then I'll count as one of us.
+b Alright, then I'm in.
+c Alright, then I'm included.
+d Okay, then I'm in.
+
+33. [en→zh]
+前文：中：手机进水了，开不了机。
+原文：Ouch. How long was it under for?
+a 哎哟。它浸在水里多久了？
+b 哎哟。它在下面放了多久了？
+
+34. [zh→en]
+前文：中：手机进水了，开不了机。 / 英：Ouch. How long was it under for?
+原文：没多久，掉洗手池里马上就捞上来了。
+a It didn't take long—it fell into the sink and was immediately pulled out.
+b It didn't take long—it was immediately retrieved from the sink.
+c Not long after, it fell into the sink and was immediately retrieved.
+
+35. [en→zh]
+前文：中：手机进水了，开不了机。 / 英：Ouch. How long was it under for? / 中：没多久，掉洗手池里马上就捞上来了。
+原文：Leave it with me. I can't promise anything, though.
+a 把它留给我吧。不过我也不能保证什么。
+b 留给我吧。不过，我什么都不能保证。
+c 就留给我吧。不过我也不能保证什么。
+
+36. [zh→en]
+前文：中：手机进水了，开不了机。 / 英：Ouch. How long was it under for? / 中：没多久，掉洗手池里马上就捞上来了。 / 英：Leave it with me. I can't promise anything, though.
+原文：修不好也收钱吗？
+a Can you just charge money even if it can't be fixed?
+b Can I get paid even if it can't be fixed?
+
+37. [en→zh]
+前文：中：手机进水了，开不了机。 / 英：Ouch. How long was it under for? / 中：没多久，掉洗手池里马上就捞上来了。 / 英：Leave it with me. I can't promise anything, though. / 中：修不好也收钱吗？
+原文：If I can't get it going, you don't pay a thing.
+a 如果我搞不起来，你一分钱都不给。
+b 如果我无法让它运转起来，你一分钱都不给。
+c 如果没法开机，你一分钱都不用给。
+d 如果我弄不起来，你一分钱都不给。
+e 如果搞不起来，你一分钱都不用付。
+
+38. [zh→en]
+前文：英：Sorry to bother you, but could you turn it down a notch? / 中：哎呀不好意思，没注意都这么晚了。 / 英：It's fine, it's just I've got an early start tomorrow.
+原文：我们马上就散了。
+a We're just about to disperse.
+b We'll break up right away.
+c We're just about to break up.
+
+39. [en→zh]
+前文：英：Sorry to bother you, but could you turn it down a notch? / 中：哎呀不好意思，没注意都这么晚了。 / 英：It's fine, it's just I've got an early start tomorrow. / 中：我们马上就散了。
+原文：Appreciate it. Have a good one.
+a 谢谢，祝你有美好的一天。
+b 感谢你。祝你有美好的一天。
+c 感谢你，祝你有美好的一天。
+
+40. [zh→en]
+前文：英：Sorry to bother you, but could you turn it down a notch? / 中：哎呀不好意思，没注意都这么晚了。 / 英：It's fine, it's just I've got an early start tomorrow. / 中：我们马上就散了。 / 英：Appreciate it. Have a good one.
+原文：改天过来一起坐坐啊。
+a Let's come over and hang out sometime.
+b Come over and hang out with me another time.
+
+41. [en→zh]
+前文：中：我上一班晚点了，后面那班还赶得上吗？
+原文：You've got twenty minutes. They're holding the gate, but you'll have to run.
+a 你只有二十分钟。他们把大门堵住了，但你得赶紧跑。
+b 你有二十分钟时间。他们正把大门堵着，但你得赶紧跑。
+
+42. [en→zh]
+前文：中：我上一班晚点了，后面那班还赶得上吗？ / 英：You've got twenty minutes. They're holding the gate, but you'll have to run. / 中：那我的行李呢？
+原文：It might not make it. If it doesn't, we'll send it on to your hotel.
+a 它可能运不进去。如果运不进去，我们会把它送到你的酒店。
+b 可能赶不上了。如果赶不上，我们会把它送到你的酒店。
+c 可能送不进去。如果送不进去，我们就把它送到你的酒店。
+d 它可能行不通。如果不行，我们会把它送到你的酒店。
+
+43. [zh→en]
+前文：中：我上一班晚点了，后面那班还赶得上吗？ / 英：You've got twenty minutes. They're holding the gate, but you'll have to run. / 中：那我的行李呢？ / 英：It might not make it. If it doesn't, we'll send it on to your hotel.
+原文：往哪边走？
+a Where should I go?
+b Where should we go?
+
+44. [en→zh]
+前文：中：我上一班晚点了，后面那班还赶得上吗？ / 英：You've got twenty minutes. They're holding the gate, but you'll have to run. / 中：那我的行李呢？ / 英：It might not make it. If it doesn't, we'll send it on to your hotel. / 中：往哪边走？
+原文：Straight down, hang a left, you can't miss it.
+a 直走，左转，肯定不会错过。
+b 直下，左转，你肯定不会错过。
+
+45. [zh→en]
+前文：英：I'll level with you, we're looking at two other suppliers.
+原文：价格好商量，关键看你们要多少。
+a The price can be negotiated—the key is how much you want.
+b The price is negotiable—the key is how much you want.
+
+46. [en→zh]
+前文：英：I'll level with you, we're looking at two other suppliers. / 中：价格好商量，关键看你们要多少。
+原文：If it goes well, we'd be talking about ten thousand a month.
+a 如果进展顺利，我们每月就能谈到一万美元。
+b 如果进展顺利，我们可能会谈到每月一万美元。
+c 如果进展顺利，我们可能会谈到每月一万元。
+
+47. [zh→en]
+前文：英：I'll level with you, we're looking at two other suppliers. / 中：价格好商量，关键看你们要多少。 / 英：If it goes well, we'd be talking about ten thousand a month.
+原文：这个量我得回去跟老板说一声。
+a I need to go back and tell the boss about this quantity.
+b I need to go back and tell the boss about this volume.
+c I need to go back and tell the boss about this amount.
+
+48. [zh→en]
+前文：英：I'll level with you, we're looking at two other suppliers. / 中：价格好商量，关键看你们要多少。 / 英：If it goes well, we'd be talking about ten thousand a month. / 中：这个量我得回去跟老板说一声。 / 英：Fair enough. Can you get back to me by Friday?
+原文：没问题，最晚周四给你准信。
+a No problem, I'll send you a letter by Thursday at the latest.
+b No problem, I'll send you a confirmation by Thursday at the latest.
+
+49. [zh→en]
+前文：英：He's a handful, isn't he?
+原文：可不是嘛，一刻都闲不下来。
+a Exactly, he's such a persistent nuisance, isn't he?
+b Exactly, I can't even relax for a moment.
+
+50. [en→zh]
+前文：英：He's a handful, isn't he? / 中：可不是嘛，一刻都闲不下来。
+原文：Mine was the same at that age. It's just a phase.
+a 我那时候也是一样的。这只是个阶段而已。
+b 我那时候也是一样。这只是个阶段而已。
+c 那个年纪时我的情况也是一样的。这不过是个阶段罢了。
+
+51. [zh→en]
+前文：英：He's a handful, isn't he? / 中：可不是嘛，一刻都闲不下来。 / 英：Mine was the same at that age. It's just a phase.
+原文：晚上还老不肯睡，我都快熬不住了。
+a In the evenings, I still refused to sleep; I was almost unable to hold it out.
+b In the evenings he still refuses to go to sleep; I'm almost unable to bear it anymore.
+c In the evenings, I still refuse to sleep; I'm almost unable to hold it together anymore.
+d He still won't go to sleep at night, and I'm almost unable to bear it anymore.
+
+52. [en→zh]
+前文：英：He's a handful, isn't he? / 中：可不是嘛，一刻都闲不下来。 / 英：Mine was the same at that age. It's just a phase. / 中：晚上还老不肯睡，我都快熬不住了。
+原文：Hang in there. It gets easier, I swear.
+a 坚持住。我发誓，会越来越容易的。
+b 坚持住。我发誓，情况会慢慢好起来的。
+
+53. [zh→en]
+前文：英：He's a handful, isn't he? / 中：可不是嘛，一刻都闲不下来。 / 英：Mine was the same at that age. It's just a phase. / 中：晚上还老不肯睡，我都快熬不住了。 / 英：Hang in there. It gets easier, I swear.
+原文：借你吉言。
+a Thanks for the good words.
+b I appreciate your good words.
+c I appreciate your kind words.
+
+54. [en→zh]
+前文：英：I had a really nice time tonight. / 中：我也是，好久没这么开心了。 / 英：Can I walk you home? / 中：好啊，反正也不远。
+原文：So, are we doing this again?
+a 那么，我们要再这么做吗？
+b 那么，我们又要做这件事了吗？
+c 那么，我们要再这么做了吗？
+
+55. [zh→en]
+前文：英：Are you using this?
+原文：还有两组，要不咱俩换着来？
+a There are two more groups—how about we switch roles?
+b There are two more groups—maybe we switch roles?
+
+56. [en→zh]
+前文：英：Are you using this? / 中：还有两组，要不咱俩换着来？
+原文：Sure, I'll jump in. How much are you putting on?
+a 当然，我来接手。你准备投入多少？
+b 当然，我来接手。你打算投入多少？
+c 好的，我来接手。你打算投入多少？
+
+57. [zh→en]
+前文：英：Are you using this? / 中：还有两组，要不咱俩换着来？ / 英：Sure, I'll jump in. How much are you putting on?
+原文：先来个四十公斤热热身。
+a Let's start with a forty-kilogram warm-up.
+b Let's start with forty kilograms to warm up.
+
+58. [en→zh]
+前文：英：Are you using this? / 中：还有两组，要不咱俩换着来？ / 英：Sure, I'll jump in. How much are you putting on? / 中：先来个四十公斤热热身。
+原文：Want me to spot you?
+a 要我帮你发现你吗？
+b 要我帮你找出来吗？
+c 要让我认出你吗？
+d 要我帮你留意一下吗？
+
+59. [zh→en]
+前文：英：Are you using this? / 中：还有两组，要不咱俩换着来？ / 英：Sure, I'll jump in. How much are you putting on? / 中：先来个四十公斤热热身。 / 英：Want me to spot you?
+原文：行，我说起你再搭把手。
+a Alright, I'll take over once I mention you. How much are you prepared to invest?  
+Let's start with forty kilograms to warm up first.  
+Should I help you find it out?
+b Alright, I'll mention you and get your help.
+c Alright, I'll help you find you when I mention you.
+
+60. [en→zh]
+前文：中：厨房水管又漏了，地上全是水。
+原文：Again? I thought we'd sorted that out.
+a 又这样了？我还以为我们已经把那事解决了呢。
+b 又一次？我还以为我们已经把那件事解决了呢。
+
+61. [zh→en]
+前文：中：厨房水管又漏了，地上全是水。 / 英：Again? I thought we'd sorted that out.
+原文：上次那师傅就随便糊弄了一下。
+a Last time that master just shrugged it off.
+b Last time that plumber just shrugged it off.
+c Last time, that master just shrugged it off.
+
+62. [en→zh]
+前文：中：厨房水管又漏了，地上全是水。 / 英：Again? I thought we'd sorted that out. / 中：上次那师傅就随便糊弄了一下。
+原文：Alright, I'll get someone round first thing.
+a 好吧，我一大早就让人过来一趟。
+b 好吧，我一大早就找个人过来。
+
+63. [zh→en]
+前文：中：厨房水管又漏了，地上全是水。 / 英：Again? I thought we'd sorted that out. / 中：上次那师傅就随便糊弄了一下。 / 英：Alright, I'll get someone round first thing.
+原文：能不能今天就来？总不能让它一直漏着吧。
+a Can you come today? We can't let it leak like this forever.
+b Can you come today? We can't let it keep leaking like this.
+c Can you come today? We can't just let it leak like this.
+
+64. [en→zh]
+前文：中：厨房水管又漏了，地上全是水。 / 英：Again? I thought we'd sorted that out. / 中：上次那师傅就随便糊弄了一下。 / 英：Alright, I'll get someone round first thing. / 中：能不能今天就来？总不能让它一直漏着吧。
+原文：Let me make a few calls and see who's around.
+a 我打个电话，看看谁有空。
+b 我打个电话，看看谁在家。
+c 让我打个电话，看看谁在附近。
+d 让我打几个电话，看看谁在附近。
+
+65. [zh→en]
+前文：英：My train was packed again this morning.
+原文：可不是嘛，我脸上一直顶着别人的胳膊肘。
+a That's right—I've been stuck with someone else's elbow on my face all the time.
+b That's right, I've been stuck with someone else's elbow all day.
+
+66. [zh→en]
+前文：英：My train was packed again this morning. / 中：可不是嘛，我脸上一直顶着别人的胳膊肘。 / 英：Why don't you drive?
+原文：开来停哪儿啊？
+a Where are you going to park?
+b Where are you going to stop?
+
+67. [en→zh]
+前文：英：I got the job! / 中：不会吧！真的假的？ / 英：I start on Monday. / 中：这是你应得的。今晚我请你喝酒。
+原文：I'll hold you to that.
+a 我会以此作为对你的承诺。
+b 我会以此为准。
+c 我会信守那个承诺。
+d 我会以此作为承诺。
+e 我会以此作为约束你的依据。
+
+68. [en→zh]
+前文：英：Oh no, I left my wallet at home. / 中：没事，我先借你二十块。
+原文：You're a lifesaver. I'll pay you back tomorrow.
+a 你真是帮了大忙。我明天会还你的钱。
+b 你真是帮了大忙。我明天就还给你。
+c 你真是救星。我明天就还给你。
+
+69. [zh→en]
+前文：英：Where should we eat?
+原文：你定吧，我都行。
+a You decide—I'm fine with that.
+b You decide—I'm fine with either.
+
+70. [en→zh]
+前文：英：Where should we eat? / 中：你定吧，我都行。
+原文：You always say that, then you complain.
+a 你总是这么说，然后就抱怨了。
+b 你总是这么说，然后就抱怨。
+
+71. [zh→en]
+前文：英：Where should we eat? / 中：你定吧，我都行。 / 英：You always say that, then you complain.
+原文：好好好，除了面都行。
+a Alright, alright—anything goes as long as it's a face.
+b Alright, alright—anything except noodles works.
+c Alright, alright—anything goes except the noodles.
+d Alright, alright, anything goes as long as it's a face.
+
+72. [en→zh]
+前文：英：He said he'd pay me back next week. / 中：你信他的鬼话？上个月他也这么说。
+原文：This time he promised.
+a 这次他答应了。
+b 这次他承诺了。
+
+73. [zh→en]
+前文：英：Are you coming to the party on Saturday?
+原文：这次去不了，下回吧，我爸妈来了。
+a I can't go this time—next time, then. My parents are coming.
+b I won't be able to go this time—next time then; my parents are coming.
+
+74. [en→zh]
+前文：英：Are you coming to the party on Saturday? / 中：这次去不了，下回吧，我爸妈来了。
+原文：That's too bad. Next time then.
+a 真遗憾。那下次吧。我父母要来了。
+b 那太可惜了。那下次吧。
+c 那太可惜了。那就下次吧。
+
+75. [zh→en]
+前文：英：Are you coming to the party on Saturday? / 中：这次去不了，下回吧，我爸妈来了。 / 英：That's too bad. Next time then.
+原文：一定，替我跟大家问个好。
+a Sure, I'll send you guys my regards.
+b Sure, I'll say hi to everyone on your behalf.
+c Sure, I'll send you all my regards.
+
+76. [zh→en]
+前文：英：Hi, I'd like to return these shoes.
+原文：鞋有什么问题吗？
+a Is there anything wrong with the shoes?
+b Is there a problem with the shoes?
+
+77. [en→zh]
+前文：英：Hi, I'd like to return these shoes. / 中：鞋有什么问题吗？
+原文：They run small.
+a 它们偏小。
+b 它们规模较小。
+
+78. [zh→en]
+前文：英：Hi, I'd like to return these shoes. / 中：鞋有什么问题吗？ / 英：They run small.
+原文：我给您换大一码的吧。
+a I'll give you a size larger.
+b I'll give you a size one larger.
+
+79. [en→zh]
+前文：英：Hi, I'd like to return these shoes. / 中：鞋有什么问题吗？ / 英：They run small. / 中：我给您换大一码的吧。
+原文：No, I'd rather just get my money back.
+a 不，我宁愿直接退款。
+b 不，我宁愿直接退钱。
+c 不，我宁愿直接把我的钱退回来。
+
+80. [zh→en]
+前文：英：What can I get started for you?
+原文：来杯冰拿铁。
+a Here's a iced latte.
+b Let's get a iced latte.
+
+81. [en→zh]
+前文：英：What can I get started for you? / 中：来杯冰拿铁。
+原文：For here or to go?
+a 来这儿喝还是带走？
+b 是留在这里还是离开？
+c 来这儿喝，还是带走？
+
+82. [zh→en]
+前文：英：What can I get started for you? / 中：来杯冰拿铁。 / 英：For here or to go?
+原文：带走，少冰。
+a Take it, less ice.
+b Take it, with less ice.
+c Take it, little ice.
+
+83. [en→zh]
+前文：英：What can I get started for you? / 中：来杯冰拿铁。 / 英：For here or to go? / 中：带走，少冰。
+原文：Can I get a name for the order?
+a 我能为这个订单取个名字吗？
+b 我能给这个订单起个名字吗？
+c 我能给这个订单取个名字吗？
+
+84. [zh→en]
+前文：英：Excuse me, is this seat taken?
+原文：没人，坐吧。
+a No one here. Have a seat.
+b No one's here—just take a seat.
+
+85. [zh→en]
+前文：英：Excuse me, is this seat taken? / 中：没人，坐吧。 / 英：Thanks. Does this train go to the airport?
+原文：到，不过得在中央站换车。
+a Yes, but I'll have to change at Central Station.
+b Yes, but I'll have to change trains at Central Station.
+c Okay, but I'll have to transfer at Central Station.
+
+86. [en→zh]
+前文：英：Excuse me, is this seat taken? / 中：没人，坐吧。 / 英：Thanks. Does this train go to the airport? / 中：到，不过得在中央站换车。
+原文：Got it. How many stops is that?
+a 明白了。那一共停几次站？
+b 明白了。那有多少个站点？
+
+87. [zh→en]
+前文：英：Excuse me, is this seat taken? / 中：没人，坐吧。 / 英：Thanks. Does this train go to the airport? / 中：到，不过得在中央站换车。 / 英：Got it. How many stops is that?
+原文：过了这站还有三站。
+a There are three stations after this stop.
+b There are three stops after this station.
+c There are three stops left after this one.
+
+88. [zh→en]
+前文：英：What seems to be the problem?
+原文：从昨晚开始胃疼得要命。
+a Since last night, my stomach has been killing me with pain.
+b I've been having terrible stomach pain since last night.
+
+89. [zh→en]
+前文：英：What seems to be the problem? / 中：从昨晚开始胃疼得要命。 / 英：Any fever?
+原文：应该没有。
+a I shouldn't have.
+b Shouldn't be.
+c There shouldn't be any.
+
+90. [en→zh]
+前文：英：What seems to be the problem? / 中：从昨晚开始胃疼得要命。 / 英：Any fever? / 中：应该没有。
+原文：Did you eat anything unusual?
+a 你有没有吃什么不寻常的东西？
+b 你吃了什么不寻常的东西吗？
+
+91. [zh→en]
+前文：英：What seems to be the problem? / 中：从昨晚开始胃疼得要命。 / 英：Any fever? / 中：应该没有。 / 英：Did you eat anything unusual?
+原文：就吃了点剩菜，可能坏了。
+a I just ate some leftover food—maybe it was spoiled.
+b I just ate some leftover food; it might be spoiled.
+c I just ate some leftover food—it might be spoiled.
+
+92. [zh→en]
+前文：英：Are you mad at me? / 中：没有，就是累了。 / 英：You've barely said a word all day.
+原文：跟你没关系，最近工作太忙了。
+a It's not your fault—I've been too busy with work lately.
+b It has nothing to do with you—I've been too busy at work lately.
+c It's none of your business; I've been too busy with work lately.
+d It's not your problem; I've been too busy with work lately.
+
+93. [en→zh]
+前文：英：Are you mad at me? / 中：没有，就是累了。 / 英：You've barely said a word all day. / 中：跟你没关系，最近工作太忙了。
+原文：Do you want to talk about it?
+a 你想聊聊这件事吗？
+b 你想谈谈这件事吗？
+
+94. [zh→en]
+前文：英：Are you mad at me? / 中：没有，就是累了。 / 英：You've barely said a word all day. / 中：跟你没关系，最近工作太忙了。 / 英：Do you want to talk about it?
+原文：现在不想，不过谢谢你。
+a I don't want to right now, but thanks.
+b I don't want to talk about it now, but thanks.
+c I don't want to now, but thanks.
+d I don't want it now, but thanks.
+
+95. [zh→en]
+前文：英：Did you see what she posted?
+原文：看了，太过分了。
+a I've seen it—that's too much.
+b I saw it—that's just too much.
+
+96. [en→zh]
+前文：英：Did you see what she posted? / 中：看了，太过分了。
+原文：Should I say something to her?
+a 我该跟她说点什么吗？
+b 我该跟她说些什么吗？
+
+97. [zh→en]
+前文：英：Did you see what she posted? / 中：看了，太过分了。 / 英：Should I say something to her?
+原文：换我就不掺和。
+a If it's my turn, I won't get involved.
+b If it were me, I wouldn't get involved.
+
+98. [zh→en]
+前文：英：Can we get the check, please?
+原文：一起付还是分开付？
+a Should we pay together or separately?
+b Pay together or separately?
+
+99. [en→zh]
+前文：英：Can we get the check, please? / 中：一起付还是分开付？
+原文：I've got this one.
+a 这个我有。
+b 这个我负责。
+
+100. [zh→en]
+前文：英：Can we get the check, please? / 中：一起付还是分开付？ / 英：I've got this one.
+原文：那不行，上次就是你请的。
+a That won't work; last time you were the one who arranged it.
+b That won't work; last time you were the one who paid.
+c That won't work—last time, you were the one who asked.
+d That won't work; last time you were the one who asked.
+
+101. [en→zh]
+前文：英：Can we get the check, please? / 中：一起付还是分开付？ / 英：I've got this one. / 中：那不行，上次就是你请的。
+原文：Then you can get the next one.
+a 然后你就可以拿到下一个了。
+b 然后你就可以拿到下一个。
+
+102. [zh→en]
+前文：英：I'm here to check in. The name's Chen.
+原文：不好意思，没查到您这个名字的预订。
+a Sorry, I couldn't find any reservations with that name.
+b I'm sorry, I couldn't find any reservations with that name.
+
+103. [en→zh]
+前文：英：I'm here to check in. The name's Chen. / 中：不好意思，没查到您这个名字的预订。
+原文：That can't be right. I paid online.
+a 那不可能是对的。我是在线支付的。
+b 那不可能吧。我是在线付款的。
+c 那不可能对吧。我是在线付款的。
+
+104. [en→zh]
+前文：英：I'm here to check in. The name's Chen. / 中：不好意思，没查到您这个名字的预订。 / 英：That can't be right. I paid online. / 中：您有预订号吗？
+原文：Bear with me, it's somewhere in my email.
+a 稍等，它在我的邮件里某个地方。
+b 请稍等，它在我的邮件里某个地方。
+
+105. [zh→en]
+前文：英：I'm here to check in. The name's Chen. / 中：不好意思，没查到您这个名字的预订。 / 英：That can't be right. I paid online. / 中：您有预订号吗？ / 英：Bear with me, it's somewhere in my email.
+原文：不着急，您慢慢找。
+a Don't rush, take your time.
+b Don't rush, just find it slowly.
+c Don't rush; just look for it slowly.
+d Don't rush, just take your time.
+
+106. [zh→en]
+前文：英：The Wi-Fi's down again.
+原文：重启试过了吗？
+a Have you tried restarting it?
+b Have you tried restarting?
+
+107. [en→zh]
+前文：英：The Wi-Fi's down again. / 中：重启试过了吗？
+原文：Twice. No luck.
+a 两次。没成功。
+b 两次了。没成功。
+c 试过两次了。没成功。
+
+108. [zh→en]
+前文：英：The Wi-Fi's down again. / 中：重启试过了吗？ / 英：Twice. No luck.
+原文：那你先连我手机的热点。
+a Then first connect to the hotspot on my phone.
+b Then first, connect to the hotspot on my phone.
+c Then connect to the hotspot on my phone first.
+
+109. [en→zh]
+前文：英：How long have you two been together? / 中：快五年了。
+原文：Any plans to tie the knot?
+a 有什么结婚的计划吗？
+b 有结婚的计划吗？
+c 你们有什么结婚的计划吗？
+
+110. [zh→en]
+前文：英：How long have you two been together? / 中：快五年了。 / 英：Any plans to tie the knot?
+原文：聊过，再看吧。
+a We've talked about it—let's see what else.
+b We've talked about it; let's take another look.
+c We've talked about it—let's take another look.
+
+111. [zh→en]
+前文：英：The meeting's been pushed to three. / 中：我没问题。 / 英：Is the report ready?
+原文：快了，就等数据了。
+a Almost—just waiting for the data.
+b Almost, just waiting for the data.
+c Almost ready—just waiting for the data.
+
+112. [en→zh]
+前文：英：The meeting's been pushed to three. / 中：我没问题。 / 英：Is the report ready? / 中：快了，就等数据了。
+原文：Who's got them?
+a 谁拿到了它们？
+b 谁有它们？
+
+113. [zh→en]
+前文：英：I can't find my keys anywhere.
+原文：外套兜里看了吗？
+a Have you checked the pocket in your coat?
+b Have you checked the pocket of my coat?
+
+114. [en→zh]
+前文：英：I can't find my keys anywhere. / 中：外套兜里看了吗？
+原文：First place I looked.
+a 我首先找的地方。
+b 我首先查看了口袋。
+c 我首先查看了。
+
+115. [zh→en]
+前文：英：I can't find my keys anywhere. / 中：外套兜里看了吗？ / 英：First place I looked.
+原文：车上呢？
+a What about in the car?
+b What about the car?
+
+116. [en→zh]
+前文：英：I can't find my keys anywhere. / 中：外套兜里看了吗？ / 英：First place I looked. / 中：车上呢？
+原文：Oh, you know what? That's probably it.
+a 哦，你知道吗？那可能就是它了。
+b 哦，你知道吗？那可能就是了。
+c 哦，你知道吗？那大概就是了。
+
+117. [en→zh]
+前文：英：It's pouring out there. / 中：你带伞了吗？
+原文：Nope. Wasn't supposed to rain.
+a 不。本来不该下雨的。
+b 没有。本来不该下雨的。
+
+118. [zh→en]
+前文：英：It's pouring out there. / 中：你带伞了吗？ / 英：Nope. Wasn't supposed to rain.
+原文：那等雨停了再走吧。
+a Then let's leave once the rain stops.
+b Let's leave once the rain stops.
+
+119. [en→zh]
+前文：英：I broke up with him last night. / 中：哎呀，你还好吗？
+原文：I will be. It was a long time coming.
+a 我会的。这花了很长时间才到来。
+b 我会好的。这花了很长时间才到来。
+c 我会好起来的。这早就该来了。
+
+120. [zh→en]
+前文：英：I broke up with him last night. / 中：哎呀，你还好吗？ / 英：I will be. It was a long time coming.
+原文：要我过去陪你吗？
+a Do you want me to go over and stay with you?
+b Do you want me to go over and accompany you?
+
+121. [en→zh]
+前文：英：I broke up with him last night. / 中：哎呀，你还好吗？ / 英：I will be. It was a long time coming. / 中：要我过去陪你吗？
+原文：Would you? I could use the company.
+a 你会吗？我需要有人陪伴。
+b 你会吗？我能利用这家公司。
+c 你会吗？我需要有人陪着。
+d 你会吗？我需要有人陪。
+
+122. [zh→en]
+前文：英：I broke up with him last night. / 中：哎呀，你还好吗？ / 英：I will be. It was a long time coming. / 中：要我过去陪你吗？ / 英：Would you? I could use the company.
+原文：我这就过去。
+a I'll go right away.
+b I'll go over right now.
+c I'll go right now.
+
+123. [zh→en]
+前文：英：You're late.
+原文：对不起，单位有事耽误了。
+a I'm sorry, I was delayed because of something at work.
+b Sorry, I was delayed by something at work.
+
+124. [en→zh]
+前文：英：You're late. / 中：对不起，单位有事耽误了。 / 英：You could have called. / 中：手机没电了。
+原文：There's always something with you.
+a 你身上总有些东西。
+b 你身上总有些事。
+c 你身上总有什么东西。
+
+125. [zh→en]
+前文：英：How was the movie?
+原文：就那样吧，一般。
+a Just that's it, average.
+b Just that's it—just average.
+
+126. [en→zh]
+前文：英：How was the movie? / 中：就那样吧，一般。
+原文：Really? Everyone's raving about it.
+a 真的吗？大家都对此赞不绝口。
+b 真的吗？大家都对它赞不绝口。
+
+127. [zh→en]
+前文：英：How was the movie? / 中：就那样吧，一般。 / 英：Really? Everyone's raving about it.
+原文：中间太拖了。
+a The middle part is too dragging.
+b It's too dragging in the middle.
+c It's dragging too much in the middle.
+d It's too slow in the middle.
+
+128. [en→zh]
+前文：英：Can you do any better on the price? / 中：这已经是最低价了。
+原文：What if I take two?
+a 如果我买两个呢？
+b 如果我拿两个呢？
+
+129. [zh→en]
+前文：英：Can you do any better on the price? / 中：这已经是最低价了。 / 英：What if I take two?
+原文：那我送您个套。
+a Well, I'll give you a set.
+b Then I'll give you a set.
+
+130. [zh→en]
+前文：英：Where to?
+原文：火车站，我有点赶时间。
+a Train station—I'm a bit in a rush.
+b Train station, I'm a bit in a hurry.
+
+131. [en→zh]
+前文：英：Where to? / 中：火车站，我有点赶时间。
+原文：Traffic's bad at this hour.
+a 这个时候交通状况很差。
+b 这个时候交通很糟糕。
+
+132. [en→zh]
+前文：英：Where to? / 中：火车站，我有点赶时间。 / 英：Traffic's bad at this hour. / 中：有近路吗？
+原文：We could take the back roads.
+a 我们可以走小路。
+b 我们可以走绕路。
+
+133. [zh→en]
+前文：英：Where to? / 中：火车站，我有点赶时间。 / 英：Traffic's bad at this hour. / 中：有近路吗？ / 英：We could take the back roads.
+原文：六点前能到就行。
+a As long as we can get there before six.
+b As long as I can get there before six, that's fine.
+c As long as we can get there before six, that's fine.
+
+134. [en→zh]
+前文：中：火车站，我有点赶时间。 / 英：Traffic's bad at this hour. / 中：有近路吗？ / 英：We could take the back roads. / 中：六点前能到就行。
+原文：Drop me off right here, please.
+a 请把我送到这里。
+b 请把我送到这儿。
+c 请在这里接我。
+
+135. [zh→en]
+前文：英：Are you allergic to anything? / 中：花生。这个里面有吗？ / 英：Let me check with the kitchen.
+原文：可以放心吃，没有花生。
+a You can eat it with confidence—there's no peanut.
+b You can eat it with confidence—there are no peanuts.
+c You can eat with confidence—there are no peanuts.
+
+136. [zh→en]
+前文：英：I think I'm lost. / 中：你要去哪儿？ / 英：The art museum.
+原文：你刚走过了，就在你后面。
+a You just walked by, right behind you.
+b You just walked past, right behind you.
+c You just walked by; right behind you.
+
+137. [zh→en]
+前文：英：The baby finally fell asleep.
+原文：谢天谢地，哄了多久？
+a Thank goodness, how long did it last?
+b Thank goodness, how long did I coax him to sleep?
+
+138. [zh→en]
+前文：英：The baby finally fell asleep. / 中：谢天谢地，哄了多久？ / 英：An hour and a half.
+原文：累坏了吧，去躺会儿。
+a You must be exhausted—go lie down for a while.
+b You must be exhausted—go lie down for a bit.
+
+139. [en→zh]
+前文：英：The baby finally fell asleep. / 中：谢天谢地，哄了多久？ / 英：An hour and a half. / 中：累坏了吧，去躺会儿。
+原文：Can you listen for him?
+a 你能留意一下他吗？
+b 你能留意他吗？
+c 你能听出来他在吗？
+
+140. [zh→en]
+前文：英：The baby finally fell asleep. / 中：谢天谢地，哄了多久？ / 英：An hour and a half. / 中：累坏了吧，去躺会儿。 / 英：Can you listen for him?
+原文：有我呢，去吧。
+a I'm here, go ahead.
+b I'm here. Go ahead.
+
+141. [zh→en]
+前文：英：Do you think it'll fit?
+原文：够呛，有点挤。
+a I don't think it will fit; it's a bit tight.
+b Not much, a bit crowded.
+
+142. [en→zh]
+前文：英：Do you think it'll fit? / 中：够呛，有点挤。
+原文：Should we measure it first?
+a 我们应该先测量它吗？
+b 我们先测量一下吗？
+
+143. [zh→en]
+前文：英：Do you think it'll fit? / 中：够呛，有点挤。 / 英：Should we measure it first?
+原文：对，你拉着那头。
+a Yes, you hold that end.
+b Yes, you're holding that one.
+
+144. [en→zh]
+前文：英：Do you think it'll fit? / 中：够呛，有点挤。 / 英：Should we measure it first? / 中：对，你拉着那头。
+原文：Got it. How much?
+a 明白了。多少钱？
+b 明白了。多少？
+
+145. [zh→en]
+前文：英：He didn't even apologize.
+原文：什么人啊。
+a Who the hell is he?
+b Who are they?
+
+146. [en→zh]
+前文：英：He didn't even apologize. / 中：什么人啊。
+原文：I'm so over it.
+a 我真的受够了。
+b 我受够了。
+c 我真是受够了。
+
+147. [zh→en]
+前文：英：He didn't even apologize. / 中：什么人啊。 / 英：I'm so over it.
+原文：这就对了。
+a That's right.
+b That's exactly right.
+
+148. [en→zh]
+前文：英：I'm thinking of quitting. / 中：出什么事了？
+原文：Nothing happened. I'm just burned out.
+a 什么都没发生。我只是太累了。
+b 什么都没发生。我只是精疲力竭了。
+
+149. [zh→en]
+前文：英：I'm thinking of quitting. / 中：出什么事了？ / 英：Nothing happened. I'm just burned out.
+原文：下家找好了吗？
+a Have you found a next opponent?
+b Have you found a new job?
+c Have you found a replacement?
+
+150. [en→zh]
+前文：英：I'm thinking of quitting. / 中：出什么事了？ / 英：Nothing happened. I'm just burned out. / 中：下家找好了吗？
+原文：Not yet.
+a 还没。
+b 尚未。
+c 还没有。
+
+151. [zh→en]
+前文：英：I'm thinking of quitting. / 中：出什么事了？ / 英：Nothing happened. I'm just burned out. / 中：下家找好了吗？ / 英：Not yet.
+原文：那你再好好想想。
+a Then think it over carefully.
+b Then think about it again carefully.
+c Then think it through again.
+
+152. [zh→en]
+前文：英：Is it supposed to make that noise?
+原文：不正常，听着不对劲。
+a It's not normal—something feels off.
+b It's not normal; something doesn't feel right.
+
+153. [zh→en]
+前文：英：Is it supposed to make that noise? / 中：不正常，听着不对劲。 / 英：Can you fix it?
+原文：我看看。
+a Let me take a look.
+b Let me see.
+c Let me have a look.
+
+154. [zh→en]
+前文：英：Is it supposed to make that noise? / 中：不正常，听着不对劲。 / 英：Can you fix it? / 中：我看看。 / 英：Well?
+原文：彻底坏了，得换新的。
+a It's completely broken—we need to replace it.
+b It's completely broken—it needs to be replaced.
+c It's completely broken—need to replace it.
+
+155. [zh→en]
+前文：英：Could you keep it down? People are trying to sleep. / 中：不好意思，没注意都这么晚了。 / 英：It's past midnight.
+原文：我们这就散了。
+a We're splitting up now.
+b We're breaking up right now.
+
+156. [zh→en]
+前文：英：You look great. Have you lost weight?
+原文：瘦了点，最近在健身。
+a I've lost a little weight; I've been working out lately.
+b A little thinner—I've been working out lately.
+
+157. [en→zh]
+前文：英：You look great. Have you lost weight? / 中：瘦了点，最近在健身。
+原文：It shows.
+a 这就很明显了。
+b 它显示了。
+c 这很明显。
+
+158. [zh→en]
+前文：英：You look great. Have you lost weight? / 中：瘦了点，最近在健身。 / 英：It shows.
+原文：哪天你也一起来呗。
+a Why don't you come with me sometime?
+b You could come with me sometime, you know.
+c Why don't you come along sometime?
+
+159. [en→zh]
+前文：英：You look great. Have you lost weight? / 中：瘦了点，最近在健身。 / 英：It shows. / 中：哪天你也一起来呗。
+原文：I'll pass. I hate running.
+a 我就不去了。我讨厌跑步。
+b 我跳过。我讨厌跑步。
+
+160. [en→zh]
+前文：英：Did you ask her out? / 中：没敢。
+原文：Come on, what's the worst that could happen?
+a 来吧，最坏能发生什么？
+b 来吧，最坏的情况会怎样呢？
+c 得了吧，最坏能发生什么？
+
+161. [en→zh]
+前文：英：Did you ask her out? / 中：没敢。 / 英：Come on, what's the worst that could happen? / 中：她笑话我怎么办？
+原文：She won't. She likes you.
+a 她不会的。她喜欢你。
+b 她不会。她喜欢你。
+
+162. [zh→en]
+前文：英：I'll have the steak.
+原文：要几分熟？
+a How ripe?
+b How cooked?
+
+163. [en→zh]
+前文：英：I'll have the steak. / 中：要几分熟？
+原文：Medium rare.
+a 半生熟。
+b 中火熟。
+c 中等微熟。
+
+164. [en→zh]
+前文：英：I'll have the steak. / 中：要几分熟？ / 英：Medium rare. / 中：配菜要什么？
+原文：What does it come with?
+a 它配有什么？
+b 它配什么？
+
+165. [en→zh]
+前文：中：要几分熟？ / 英：Medium rare. / 中：配菜要什么？ / 英：What does it come with? / 中：薯条或者沙拉。
+原文：Salad, dressing on the side.
+a 沙拉，酱料另备。
+b 沙拉，配酱料另备。
+c 沙拉，酱汁另备。
+
+166. [zh→en]
+前文：英：Hello, is this Mr. Wang?
+原文：我就是。
+a I am.
+b That's me.
+
+167. [en→zh]
+前文：英：Hello, is this Mr. Wang? / 中：我就是。
+原文：I have a package for you downstairs.
+a 我在楼下有给你的包裹。
+b 楼下有给你的包裹。
+
+168. [zh→en]
+前文：英：Hello, is this Mr. Wang? / 中：我就是。 / 英：I have a package for you downstairs.
+原文：我不在家，放门口行吗？
+a I'm not home; could I leave it at the door?
+b I'm not home—could you leave it at the door?
+c I'm not home; could you leave it at the door?
+
+169. [en→zh]
+前文：英：Hello, is this Mr. Wang? / 中：我就是。 / 英：I have a package for you downstairs. / 中：我不在家，放门口行吗？
+原文：I need a signature for this one.
+a 我需要为这个签个字。
+b 我需要为这个签字。
+c 我需要这份的签名。
+d 这个需要签字。
+
+170. [zh→en]
+前文：英：Hello, is this Mr. Wang? / 中：我就是。 / 英：I have a package for you downstairs. / 中：我不在家，放门口行吗？ / 英：I need a signature for this one.
+原文：那您六点以后再来一趟？
+a Then you can come by again after six o'clock?
+b Then you can come by again after six?
+c Then could you come by again after six?
+
+171. [en→zh]
+前文：中：我就是。 / 英：I have a package for you downstairs. / 中：我不在家，放门口行吗？ / 英：I need a signature for this one. / 中：那您六点以后再来一趟？
+原文：Will do.
+a 会做。
+b 会的。
+c 我会的。
+
+172. [zh→en]
+前文：英：Have you met my sister?
+原文：好像没有，你好，很高兴认识你。
+a I don't think so. Hello, nice to meet you.
+b I don't think I've met my sister. Hello, nice to meet you.
+
+173. [en→zh]
+前文：英：The show starts at eight, right? / 中：七点半。
+原文：Seriously? We're cutting it close.
+a 真的吗？我们快来不及了。
+b 真的吗？我们快要接近极限了。
+c 认真的？我们快要赶不上了。
+
+174. [zh→en]
+前文：英：The show starts at eight, right? / 中：七点半。 / 英：Seriously? We're cutting it close.
+原文：现在走还来得及。
+a It's still time to leave.
+b It's still time to leave now.
+
+175. [en→zh]
+前文：英：The show starts at eight, right? / 中：七点半。 / 英：Seriously? We're cutting it close. / 中：现在走还来得及。
+原文：Then what are we waiting for?
+a 那我们还在等什么？
+b 那我们还在等什么呢？
+
+176. [zh→en]
+前文：英：I failed the driving test again.
+原文：别灰心，下次准能过。
+a Don't be discouraged—next time you'll definitely get through it.
+b Don't be discouraged—you'll definitely pass next time.
+
+177. [en→zh]
+前文：英：I failed the driving test again. / 中：别灰心，下次准能过。
+原文：That's what you said last time.
+a 上次你就是这么说的。
+b 那就是你上次说的。
+
+178. [zh→en]
+前文：英：I failed the driving test again. / 中：别灰心，下次准能过。 / 英：That's what you said last time.
+原文：事不过三，这次肯定行。
+a Three times is the limit—this time it'll definitely work.
+b Three times is the limit; this time it will definitely work.
+c Things don't go on three times—this time it'll definitely work.
+d Three times is the limit—this time it will definitely work.
+
+179. [zh→en]
+前文：英：Do you mind if I open the window?
+原文：开吧，屋里是挺闷的。
+a Let's go—it's pretty stuffy in here.
+b Open it, it's pretty stuffy inside.
+
+180. [en→zh]
+前文：英：Do you mind if I open the window? / 中：开吧，屋里是挺闷的。
+原文：Is that better?
+a 那样更好吗？
+b 这样更好吗？
+c 这样好点了吗？
+
+181. [zh→en]
+前文：英：Can you watch my bag for a second?
+原文：行，没问题。
+a Sure, no problem.
+b Okay, no problem.
+
+182. [zh→en]
+前文：英：Can you watch my bag for a second? / 中：行，没问题。 / 英：I'll be right back.
+原文：不着急，我不走。
+a No rush, I'm not leaving.
+b I'm not in a hurry; I won't leave.
+
+183. [en→zh]
+前文：英：You said you'd fix the sink. / 中：知道知道，我会弄的。 / 英：When? It's been two weeks. / 中：就这周末，我保证。
+原文：I'll believe it when I see it.
+a 等我亲眼看到，我才会相信。
+b 等我亲眼见到，我才会相信。
