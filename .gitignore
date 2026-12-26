@@ -6,5 +6,12 @@ local.properties
 .cxx/
 app/src/main/jniLibs/
 app/src/main/cpp/llama.cpp
+app/src/main/cpp/voxnexus-mt.cpp
 *.keystore
 *.jks
+
+__pycache__/
+build-host/
+app/src/main/cpp/ort/
+app/src/main/cpp/tinyasr/
+/build-vnx/

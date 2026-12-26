@@ -1,0 +1,32 @@
+name: 新语言候选模型清单（老挝/印地/马来）
+on:
+  push:
+    branches: [ claude/project-thread-wj8y5u ]
+    paths: [ '.github/workflows/newlang-discover.yml' ]
+  workflow_dispatch:
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - name: 列出 sherpa-onnx 资源
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for tag in asr-models tts-models; do
+            for p in 1 2 3 4 5 6 7 8; do
+              curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/k2-fsa/sherpa-onnx/releases/tags/$tag" > /dev/null || true
+            done
+          done
+          for tag in asr-models tts-models; do
+            id=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/k2-fsa/sherpa-onnx/releases/tags/$tag" | jq .id)
+            for p in $(seq 1 15); do
+              curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/k2-fsa/sherpa-onnx/releases/$id/assets?per_page=100&page=$p" | jq -r '.[] | "\(.name)\t\(.size)"'
+            done > $tag.txt
+            wc -l $tag.txt
+          done
+          { echo "## 匹配"; grep -iE 'hindi|hi[-_]|malay|ms[-_]|lao|lo[-_]|indic|whisper|omni|dolphin|mms|qwen3|multi|supertonic|piper.*(hi|ms|id)_|indonesian|id[-_]' asr-models.txt tts-models.txt | grep -viE 'kws|vad'; } > found.md
+          cat found.md >> "$GITHUB_STEP_SUMMARY"
+          for s in hin hi_IN lao zlm msa ind id_ID; do curl -fsS -o /dev/null -w "mms-tts-$s %{http_code}\n" "https://huggingface.co/api/models/facebook/mms-tts-$s" || true; done | tee -a found.md
+          cat asr-models.txt tts-models.txt > all.txt
+          gh release view newlang-bench -R ${{ github.repository }} > /dev/null 2>&1 || gh release create newlang-bench -R ${{ github.repository }} --prerelease --title "新语言实测结果" --notes "老挝/印地/马来选型测试报告"
+          gh release upload newlang-bench found.md all.txt -R ${{ github.repository }} --clobber

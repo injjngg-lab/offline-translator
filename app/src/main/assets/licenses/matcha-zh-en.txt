@@ -1,0 +1,25 @@
+Matcha-TTS 中英文朗读模型（matcha-icefall-zh-en）与 Vocos 声码器（vocos-16khz-univ）
+========================================
+模型作者：dengcunqin
+出处：https://modelscope.cn/models/dengcunqin/matcha_tts_zh_en_20251010
+本 App 使用的版本：sherpa-onnx 项目转换发布的 matcha-icefall-zh-en.tar.bz2（声学模型 model-steps-3.onnx）
+              与 vocos-16khz-univ.onnx（声码器），下载地址：
+              https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2
+              https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx
+用途：中文朗读（中英混读，16 kHz 单说话人）
+许可：上游模型页未声明许可
+========================================
+
+说明：
+- 上游 ModelScope 模型页与 sherpa-onnx 转换包内的 README 均未写明许可条款或训练数据来源；
+  本 App 仅在用户自行下载后，在本机离线使用该模型，不修改、不再分发模型文件。
+- 模型架构 Matcha-TTS（https://github.com/shivammehta25/Matcha-TTS）代码以 MIT 许可发布；
+  Vocos 声码器架构（https://github.com/gemelo-ai/vocos）代码以 MIT 许可发布。
+  以上代码许可不等同于本模型权重的许可。
+- 压缩包内附带的 espeak-ng-data/ 为 eSpeak NG 的发音数据，许可为 GNU GPL v3.0，见“eSpeak NG / piper-phonemize”条目。
+- 权利人如对本 App 使用该模型有异议，请通过应用内反馈联系我们，我们将及时处理。
+
+包内 README 摘录（原文）：
+  Model files are from
+  https://modelscope.cn/models/dengcunqin/matcha_tts_zh_en_20251010/summary
+  Note that you have to use vocos-16khz-univ.onnx

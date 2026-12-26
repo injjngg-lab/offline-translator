@@ -3,14 +3,26 @@ name: 打包与测试
 on:
   push:
     branches: [ main ]
+  # 先快后慢（用户 12-25）：草稿状态的 PR 只跑“编译安装包 + 单元测试”（几分钟）；快测过了把 PR 转成“可审阅”才跑模拟器和真实模型测试
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+
+# 同一个分支/PR 连续推送时只跑最新的一次：旧的还在跑会和新的同时往 apk-latest 传安装包，互相顶掉（上传 404）
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     name: 编译安装包 + 单元测试
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # 写进 App 版本号（设置 → 版本、闪退记录），用来核对手机装的是哪个提交。PR 用分支最新提交，不用 GitHub 的临时合并提交
+      APP_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -27,24 +39,105 @@ jobs:
         run: ./scripts/fetch-deps.sh
       - name: 单元测试
         run: ./gradlew --no-daemon testDebugUnitTest
+      - name: 设备测试代码能编译（免得慢测试开起来才发现编不过）
+        run: ./gradlew --no-daemon compileDebugAndroidTestKotlin
+      - name: 诊断上传自检（R71：凭据能写收件箱、不能写本仓库；单元测试加密的样例包传上去供开发者用私钥核对）
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          DIAG_UPLOAD_TOKEN: ${{ secrets.DIAG_UPLOAD_TOKEN }}
+          INBOX: ${{ github.repository_owner }}/diag-inbox
+        run: |
+          if [ -z "$DIAG_UPLOAD_TOKEN" ]; then echo "没配 DIAG_UPLOAD_TOKEN，App 只有“分享诊断包”"; exit 0; fi
+          H=(-H "Authorization: Bearer $DIAG_UPLOAD_TOKEN" -H "Accept: application/vnd.github+json")
+          inbox=$(curl -s -o /dev/null -w '%{http_code}' "${H[@]}" "https://api.github.com/repos/$INBOX")
+          echo "读收件箱：HTTP $inbox（应为 200）"
+          # 用假的 sha 试改本仓库 README：有写权限会回 409/422，没有回 403/404（什么都不会被改）
+          self=$(curl -s -o /dev/null -w '%{http_code}' -X PUT "${H[@]}" "https://api.github.com/repos/${{ github.repository }}/contents/README.md" \
+            -d '{"message":"scope-check","content":"eA==","sha":"0000000000000000000000000000000000000000"}')
+          echo "试写本仓库：HTTP $self（应为 403 或 404）"
+          if [ "$self" = "409" ] || [ "$self" = "422" ] || [ "$self" = "200" ]; then echo "::error::DIAG_UPLOAD_TOKEN 权限太大（能写本仓库），请重新生成只勾 diag-inbox 的令牌"; exit 1; fi
+          f=app/build/diag-selftest.otdiag
+          if [ -f "$f" ]; then
+            name="selftest-${GITHUB_SHA::7}-$(date +%s).otdiag"
+            python3 -c "import base64,json,sys;print(json.dumps({'message':'selftest','content':base64.b64encode(open(sys.argv[1],'rb').read()).decode()}))" "$f" > /tmp/body.json
+            up=$(curl -s -o /dev/null -w '%{http_code}' -X PUT "${H[@]}" "https://api.github.com/repos/$INBOX/contents/inbox/$name" -d @/tmp/body.json)
+            echo "上传样例包 $name：HTTP $up（应为 201）"
+            [ "$up" = "201" ] || { echo "::error::样例包传不上收件箱"; exit 1; }
+          fi
+      - name: 版本号（按打包时间递增，App 内更新据此判断新旧）
+        run: echo "APP_VERSION_CODE=$(( ($(date +%s) - 1735689600) / 60 ))" >> "$GITHUB_ENV"
+      - name: 准备固定签名（每个包签名一样，新包能直接覆盖安装，模型不用重下）
+        env:
+          SIGN_SEED: ${{ secrets.HF_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/ci/signing_key.sh
       - name: 编译 APK（真机用，arm64）
+        env:
+          # R71：一键上传诊断数据的凭据（只能写私有收件箱仓库），没配时 App 只有“分享诊断包”
+          DIAG_UPLOAD_TOKEN: ${{ secrets.DIAG_UPLOAD_TOKEN }}
+          DIAG_REPO: ${{ github.repository_owner }}/diag-inbox
         run: ./gradlew --no-daemon assembleRelease
+      - name: 检查原生库 16 KB 页对齐（只报告不拦，R43 的 K2）
+        run: bash tests/ci/check_16k.sh
+      - name: 检查发布版 JNI 回调签名（防止 R8 改坏导致真机闪退）
+        run: python3 tests/ci/check_jni_signatures.py "$(ls app/build/outputs/apk/release/*.apk | head -1)"
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
           name: offline-translator-apk
           path: app/build/outputs/apk/release/*.apk
           retention-days: 30
+      - name: 发布 APK 直链（主开发分支/main → apk-latest；其他分支 → apk-<分支名>，不再互相覆盖）
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          cp "$apk" offline-translator.apk
+          ref="${{ github.head_ref || github.ref_name }}"
+          case "$ref" in
+            claude/project-thread-v3ymza|main) tag=apk-latest; title="最新安装包" ;;
+            *) tag="apk-$(echo "$ref" | tr '/' '-')"; title="分支预览包 $ref" ;;
+          esac
+          notes="分支 $ref，提交 ${APP_BUILD_SHA::7}（App 设置 → 版本里显示同一个提交号），$(date -u '+%Y-%m-%d %H:%M UTC')。每次打包覆盖。"
+          gh release view "$tag" > /dev/null 2>&1 || \
+            gh release create "$tag" --prerelease --title "$title" --notes "$notes"
+          gh release upload "$tag" offline-translator.apk --clobber
+          # R63：App 内更新读的说明（版本号、提交、大小、SHA-256、签名证书指纹）；先传 APK 再传它，App 下完还会核对 SHA-256
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          cert=$("$apksigner" verify --print-certs offline-translator.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          python3 - "$cert" <<'PY'
+          import hashlib, json, os, sys
+          apk = "offline-translator.apk"
+          json.dump({
+              "versionCode": int(os.environ["APP_VERSION_CODE"]),
+              "versionName": "0.1.0-" + os.environ["APP_BUILD_SHA"][:7],
+              "sha": os.environ["APP_BUILD_SHA"][:7],
+              "builtAt": __import__("datetime").datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+              "size": os.path.getsize(apk),
+              "sha256": hashlib.sha256(open(apk, "rb").read()).hexdigest(),
+              "certSha256": sys.argv[1].lower(),
+              "apk": apk,
+          }, open("update.json", "w"), ensure_ascii=False, indent=1)
+          PY
+          cat update.json
+          gh release upload "$tag" update.json --clobber
+          gh release edit "$tag" --notes "$notes"
+          echo "签名证书 SHA-256：$cert" >> "$GITHUB_STEP_SUMMARY"
+          echo "安装包：https://github.com/${{ github.repository }}/releases/download/$tag/offline-translator.apk（提交 ${APP_BUILD_SHA::7}）" >> "$GITHUB_STEP_SUMMARY"
 
   model-tests:
     name: 真实模型测试（识别 / 翻译 / 朗读 / 整条流程）
+    needs: build   # 编译和单元测试过了才开慢测试
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install sherpa-onnx==1.13.7 numpy
+      - run: pip install sherpa-onnx==2.0.4 numpy
       - name: 缓存模型
         uses: actions/cache@v4
         with:
@@ -78,7 +171,7 @@ jobs:
             echo "== $t 线程"
             printf '%s\n' '将以下文本翻译为中文，注意只需要输出翻译后的结果，不要额外解释：\n\nWhere is the nearest subway station?' | build-host/mt_cli models/mt/translator.gguf $t 2>/dev/null | tail -1
           done
-      - name: 离线翻译测试（20 个方向）
+      - name: 离线翻译测试（30 个方向）
         if: always()
         run: python3 tests/host/mt_test.py build-host/mt_cli models/mt/translator.gguf $(nproc) report-mt.md
       - name: 整条流程测试
@@ -97,6 +190,8 @@ jobs:
 
   device-tests:
     name: 安卓模拟器测试
+    needs: build   # 编译和单元测试过了才开慢测试
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -133,7 +228,7 @@ jobs:
         run: rm -rf models/asr-th && df -h /
       - run: ./scripts/fetch-deps.sh
       - name: 编译模拟器版（x86_64）
-        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=x86_64
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease -Pabis=x86_64
       - name: 在模拟器上运行
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -142,7 +237,7 @@ jobs:
           arch: x86_64
           cores: 4
           ram-size: 6144M
-          disk-size: 6G
+          disk-size: 16G  # D-004E 加英语 Cohere Nano（518 MB，两份）。D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
@@ -154,6 +249,11 @@ jobs:
           path: |
             device-test.txt
             device-log.txt
+            release-smoke.json
+            release-smoke.txt
+            release-smoke-log.txt
+            baseline-prof-candidate.txt
+            profile-raw.txt.gz
             shots/*.png
       - name: 截图上传到 ci-screenshots 发布页（方便查看界面）
         if: always()
@@ -164,3 +264,41 @@ jobs:
           gh release view ci-screenshots > /dev/null 2>&1 || \
             gh release create ci-screenshots --prerelease --title "CI 界面截图" --notes "模拟器自动截图，每次测试覆盖"
           gh release upload ci-screenshots shots/*.png --clobber
+      - name: 性能报告脚本自测
+        if: always()
+        run: python3 tests/ci/test_perf_report.py
+      - name: 性能报告（对照 tests/perf/budgets.json，默认只警告；仓库变量 PERF_STRICT=1 时超标或退步超 10% 判失败）
+        if: always()
+        env:
+          PERF_STRICT: ${{ vars.PERF_STRICT || '0' }}
+        run: |
+          python3 tests/ci/perf_report.py --budgets tests/perf/budgets.json \
+            --results perf-results.json perf-coldstart.json --output perf-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-results
+          path: |
+            perf-results.json
+            perf-coldstart.json
+            perf-jank.json
+            perf-gfxinfo.txt
+            perf-report.json
+            perf-test.txt
+            perf-log.txt
+          if-no-files-found: ignore
+
+  # 失败自动重跑（用户 12-25 同意）：只在失败时调起 auto-retry.yml，被取消的不重跑；最多一共跑 3 次
+  retry:
+    needs: [build, model-tests, device-tests]
+    if: failure() && github.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - name: 调起失败自动重跑
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/auto-retry.yml/dispatches" \
+            -f ref="${{ github.head_ref || github.ref_name }}" -f "inputs[run_id]=${{ github.run_id }}" -f "inputs[max_attempts]=3" \
+            || echo "这个分支还没有 auto-retry.yml（同步主开发分支后才有），这次不自动重跑"

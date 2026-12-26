@@ -5,7 +5,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SHERPA_VERSION="${SHERPA_VERSION:-v1.13.7}"
+SHERPA_VERSION="${SHERPA_VERSION:-v2.0.4}"
+# D-004E：安卓库用自己编的 sherpa-onnx 2.0.4 + onnxruntime 1.32.0（.github/workflows/build-sherpa-ort.yml 编好放 release model-mirror）。
+# 官方包自带 onnxruntime 1.28.2，在 arm64 手机上预打包 MatMulNBits 4 位权重会崩（大 Cohere 2B 一加载就闪退）。
+# SHERPA_ORT=1.28.2 可退回官方包。
+SHERPA_ORT="${SHERPA_ORT:-1.32.0}"
+# D-010E：自编库另打补丁，Cohere 解码上限每秒 12 个词元（tests/ci/patch_sherpa_cohere_cap.py），包名带 -cap12。
+# App 的 asr/CohereCap.kt 按这个上限判断“被截”；退回不带补丁的库（SHERPA_SUFFIX= ）要把 CohereCap 改回每秒 6 个。
+SHERPA_SUFFIX="${SHERPA_SUFFIX--cap12}"
 LLAMA_TAG="${LLAMA_TAG:-b13002}"
 
 # 需要的 CPU 架构：真机 arm64-v8a；模拟器测试再加 x86_64
@@ -15,8 +22,12 @@ need=0
 for abi in $ABIS; do [ -f "$JNI_DIR/$abi/libsherpa-onnx-jni.so" ] || need=1; done
 if [ $need = 1 ]; then
   tmp=$(mktemp -d)
-  curl -fSL -o "$tmp/sherpa.tar.bz2" \
-    "https://github.com/k2-fsa/sherpa-onnx/releases/download/${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}-android.tar.bz2"
+  if [ "$SHERPA_ORT" = "1.28.2" ]; then
+    url="https://github.com/k2-fsa/sherpa-onnx/releases/download/${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}-android.tar.bz2"
+  else
+    url="https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-${SHERPA_VERSION}-ort${SHERPA_ORT}${SHERPA_SUFFIX}-android.tar.bz2"
+  fi
+  curl -fSL -o "$tmp/sherpa.tar.bz2" "$url"
   tar xjf "$tmp/sherpa.tar.bz2" -C "$tmp"
   for abi in $ABIS; do
     mkdir -p "$JNI_DIR/$abi"
@@ -29,5 +40,35 @@ for abi in $ABIS; do ls -lh "$JNI_DIR/$abi/"; done
 LLAMA_DIR=app/src/main/cpp/llama.cpp
 if [ ! -f "$LLAMA_DIR/CMakeLists.txt" ]; then
   git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp.git "$LLAMA_DIR"
+fi
+# D-010L：VoxNexus-MT 运行库（llama.cpp 分叉，固定提交；静态编进 libvnx_jni.so，见 app/src/main/cpp/CMakeLists.txt）
+VNX_SHA="${VNX_SHA:-8531fe2f33e425767f623457c1559dd0903e9e1c}"
+VNX_DIR=app/src/main/cpp/voxnexus-mt.cpp
+if [ ! -f "$VNX_DIR/CMakeLists.txt" ]; then
+  git init -q "$VNX_DIR"
+  git -C "$VNX_DIR" fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git "$VNX_SHA"
+  git -C "$VNX_DIR" checkout -q FETCH_HEAD
+fi
+# D-002N：给译文开头（前两句对话的译文）直接喂进解码器，本句带着前文翻，不用把前文再译一遍
+if ! grep -q voxnexus_mt_translate_prefix "$VNX_DIR/tools/voxnexus-mt/voxnexus-mt.h"; then
+  git -C "$VNX_DIR" apply "$PWD/scripts/patches/voxnexus-mt-prefix.patch"
+fi
+# D-001P 拍照翻译：onnxruntime C API 头文件（和上面 jniLibs 里的 libonnxruntime.so 同版本）
+ORT_VER="${ORT_VER:-$SHERPA_ORT}"
+ORT_INC=app/src/main/cpp/ort
+mkdir -p "$ORT_INC"
+for f in onnxruntime_c_api.h onnxruntime_error_code.h onnxruntime_ep_c_api.h; do
+  [ -f "$ORT_INC/$f" ] || curl -fsSL -o "$ORT_INC/$f" \
+    "https://raw.githubusercontent.com/microsoft/onnxruntime/v${ORT_VER}/include/onnxruntime/core/session/$f"
+done
+# D-001Y 韩语、老挝语识别 TinyASR 的静态库（.github/workflows/mirror-tinyasr.yml 从固定提交编好）
+TINY_SHA="${TINY_SHA:-39021c5}"
+TINY_DIR=app/src/main/cpp/tinyasr
+if [ -n "$ABIS" ] && [ ! -f "$TINY_DIR/tinyasr.h" ]; then
+  tmp=$(mktemp -d)
+  curl -fSL -o "$tmp/t.tar.bz2" "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/tinyasr-${TINY_SHA}-android.tar.bz2"
+  tar xjf "$tmp/t.tar.bz2" -C "$tmp"
+  mkdir -p "$TINY_DIR" && cp -r "$tmp"/tinyasr-android/* "$TINY_DIR/"
+  rm -rf "$tmp"
 fi
 echo "依赖准备完成"

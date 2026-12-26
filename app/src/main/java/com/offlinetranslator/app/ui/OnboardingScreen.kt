@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -140,10 +142,12 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
         onFinish()
     }
 
+    val micAskedAt = remember { longArrayOf(0L) }
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         micGranted = ok
         micDenied = !ok
-        micBlocked = !ok && context.findActivity()
+        // 系统框根本没弹（马上就返回了）才算“不再询问”；弹了框点空白处关掉不算，再点一次还能弹
+        micBlocked = !ok && android.os.SystemClock.elapsedRealtime() - micAskedAt[0] < 600 && context.findActivity()
             ?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
     }
 
@@ -172,7 +176,10 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
 
     BackHandler(enabled = pager.currentPage > 0) { goTo(pager.currentPage - 1) }
 
-    val missing = remember(myLang, partnerLang) { controller.missingPacks() }
+    // 要下模型时把默认一起下的（旁听/耳机同传的声纹模型）也算进清单和大小；必需的都有了就不为它拦着
+    val missing = remember(myLang, partnerLang) {
+        controller.missingPacks().let { m -> if (m.isEmpty()) m else m + controller.missingExtras() }
+    }
 
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -188,7 +195,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                         exit = fadeOut(tween(AppMotion.EXIT_MS)),
                     ) {
                         IconButton(onClick = { goTo(pager.currentPage - 1) }) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, "上一步", tint = AppColors.Text)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("上一步"), tint = AppColors.Text)
                         }
                     }
                 }
@@ -199,7 +206,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                     exit = fadeOut(tween(AppMotion.EXIT_MS)),
                 ) {
                     TextButton(onClick = { goTo(PAGE_MODELS) }) {
-                        Text("跳过", color = AppColors.TextDim, fontSize = AppType.body)
+                        Text(tr("跳过"), color = AppColors.TextDim, fontSize = AppType.body)
                     }
                 }
             }
@@ -262,10 +269,10 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
 
                 val page = pager.currentPage
                 val primaryLabel = when (page) {
-                    PAGE_WELCOME -> "开始设置"
-                    PAGE_LANGS -> "下一步"
-                    PAGE_MIC -> if (micGranted) "下一步" else if (micBlocked) "去系统设置开启" else "允许使用麦克风"
-                    else -> if (missing.isEmpty()) "已就绪，开始使用" else "去下载 · ${formatSize(missing.sumOf { it.approxMb })}"
+                    PAGE_WELCOME -> tr("开始设置")
+                    PAGE_LANGS -> tr("下一步")
+                    PAGE_MIC -> if (micGranted) tr("下一步") else if (micBlocked) tr("去系统设置开启") else tr("允许使用麦克风")
+                    else -> if (missing.isEmpty()) tr("已就绪，开始使用") else tr("去下载 · {0}", formatSize(missing.sumOf { it.approxMb }))
                 }
                 Button(
                     onClick = {
@@ -273,7 +280,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                             PAGE_MIC -> when {
                                 micGranted -> goTo(PAGE_MODELS)
                                 micBlocked -> context.openAppSettings()
-                                else -> micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                else -> { micAskedAt[0] = android.os.SystemClock.elapsedRealtime(); micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
                             }
                             PAGE_MODELS -> finish()
                             else -> goTo(page + 1)
@@ -295,14 +302,14 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                 }
 
                 // 次要操作占固定高度，避免翻页时主按钮上下跳动
-                Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
                     when {
                         page == PAGE_MIC && !micGranted -> TextButton(onClick = { goTo(PAGE_MODELS) }) {
-                            Text("暂不允许", color = AppColors.TextDim, fontSize = AppType.body)
+                            Text(tr("暂不允许"), color = AppColors.TextDim, fontSize = AppType.body)
                         }
                         page == PAGE_MODELS && missing.isNotEmpty() -> Text(
-                            "下载完成后即可完全离线使用",
-                            color = AppColors.TextDim, fontSize = AppType.caption,
+                            tr("下载完成后即可完全离线使用"),
+                            color = AppColors.TextDim, fontSize = AppType.caption, textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -323,19 +330,19 @@ private fun WelcomePage() {
         BridgeIllustration(Modifier.size(width = 260.dp, height = 200.dp))
         Spacer(Modifier.height(40.dp))
         Text(
-            "不联网\n也能对话翻译",
+            tr("不联网\n也能对话翻译"),
             fontSize = 28.sp, fontWeight = FontWeight.Bold, color = AppColors.Text,
             textAlign = TextAlign.Center, lineHeight = 36.sp,
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "语音不离开手机",
+            tr("语音不离开手机"),
             fontSize = 18.sp, color = AppColors.TextDim, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(28.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FeatureChip(Icons.Rounded.CloudOff, "离线可用")
-            FeatureChip(Icons.Rounded.Lock, "本机处理")
+            FeatureChip(Icons.Rounded.CloudOff, tr("离线可用"))
+            FeatureChip(Icons.Rounded.Lock, tr("本机处理"))
         }
     }
 }
@@ -364,10 +371,10 @@ private fun LanguagePage(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
     ) {
         Spacer(Modifier.height(8.dp))
-        PageTitle("你们说什么语言？", "之后可在对话页随时切换")
+        PageTitle(tr("你们说什么语言？"), tr("之后可在对话页随时切换"))
         Spacer(Modifier.height(28.dp))
 
-        SectionLabel("我说", AppColors.Me)
+        SectionLabel(tr("我说"), AppColors.Me)
         Spacer(Modifier.height(10.dp))
         LangGrid(selected = myLang, accent = AppColors.Me, onPick = onMyLang)
 
@@ -375,14 +382,14 @@ private fun LanguagePage(
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(AppColors.SurfaceHigh)
                     .clickable(role = Role.Button, onClick = onSwap)
-                    .semantics { contentDescription = "互换语言" },
+                    .semantics { contentDescription = tr("互换语言") },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Rounded.SwapVert, null, tint = AppColors.Text)
             }
         }
 
-        SectionLabel("对方说", AppColors.Partner)
+        SectionLabel(tr("对方说"), AppColors.Partner)
         Spacer(Modifier.height(10.dp))
         LangGrid(selected = partnerLang, accent = AppColors.Partner, onPick = onPartnerLang)
         Spacer(Modifier.height(16.dp))
@@ -401,12 +408,14 @@ private fun SectionLabel(text: String, color: Color) {
 @Composable
 private fun LangGrid(selected: Lang, accent: Color, onPick: (Lang) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Lang.entries.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // 系统字体很大时一行两个，不然“越南语”只剩“越南”；同一行的格子一样高
+        val cols = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f) 2 else 3
+        Lang.entries.chunked(cols).forEach { row ->
+            Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { lang ->
-                    LangCard(lang, lang == selected, accent, Modifier.weight(1f)) { onPick(lang) }
+                    LangCard(lang, lang == selected, accent, Modifier.weight(1f).fillMaxHeight()) { onPick(lang) }
                 }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -429,12 +438,12 @@ private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Mod
     ) {
         Column(Modifier.align(Alignment.CenterStart)) {
             Text(
-                lang.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                color = if (selected) accent else AppColors.Text, maxLines = 1,
+                shortLangName(lang.label), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                color = if (selected) accent else AppColors.Text, maxLines = 2,
             )
             if (lang.nativeName != lang.label) {
                 Spacer(Modifier.height(2.dp))
-                Text(lang.nativeName, fontSize = AppType.caption, color = AppColors.TextDim, maxLines = 1)
+                Text(lang.nativeName, fontSize = AppType.caption, lineHeight = 16.sp, color = AppColors.TextDim, maxLines = 2)
             }
         }
         if (selected) {
@@ -478,12 +487,12 @@ private fun MicPage(granted: Boolean, denied: Boolean) {
         }
         Spacer(Modifier.height(36.dp))
         Text(
-            if (granted) "麦克风已允许" else "需要使用麦克风",
+            if (granted) tr("麦克风已允许") else tr("需要使用麦克风"),
             fontSize = 24.sp, fontWeight = FontWeight.Bold, color = AppColors.Text, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "只用于实时识别你们说的话",
+            tr("只用于实时识别你们说的话"),
             fontSize = AppType.source, color = AppColors.TextDim, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(28.dp))
@@ -492,14 +501,14 @@ private fun MicPage(granted: Boolean, denied: Boolean) {
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PromiseRow("录音不保存")
-            PromiseRow("不上传到任何服务器")
-            PromiseRow("识别全程在手机上完成")
+            PromiseRow(tr("录音只留在本机"))
+            PromiseRow(tr("不会自动上传"))
+            PromiseRow(tr("识别全程在手机上完成"))
         }
         if (denied && !granted) {
             Spacer(Modifier.height(16.dp))
             Text(
-                "没有麦克风权限将无法语音翻译，可稍后在系统设置中开启",
+                tr("没有麦克风权限将无法语音翻译，可稍后在系统设置中开启"),
                 fontSize = AppType.caption, color = AppColors.Warning, textAlign = TextAlign.Center,
             )
         }
@@ -523,7 +532,7 @@ private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<Strin
         Spacer(Modifier.height(8.dp))
         val total = missing.sumOf { it.second }
         if (missing.isEmpty()) {
-            PageTitle("一切就绪", "${myLang.label} ⇄ ${partnerLang.label} 已可离线使用")
+            PageTitle(tr("一切就绪"), tr("{0} ⇄ {1} 已可离线使用", myLang.label, partnerLang.label))
             Spacer(Modifier.height(48.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
@@ -537,8 +546,8 @@ private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<Strin
         }
 
         PageTitle(
-            "下载离线模型",
-            "${myLang.label} ⇄ ${partnerLang.label} 对话约 ${formatSize(total)}，只需下载一次",
+            tr("下载离线模型"),
+            tr("{0} ⇄ {1} 对话约 {2}，只需下载一次", myLang.label, partnerLang.label, formatSize(total)),
         )
         Spacer(Modifier.height(24.dp))
 
@@ -568,19 +577,19 @@ private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<Strin
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("合计", fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text, modifier = Modifier.weight(1f))
+                Text(tr("合计"), fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text, modifier = Modifier.weight(1f))
                 Text(formatSize(total), fontSize = AppType.source, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
             }
         }
 
         Spacer(Modifier.height(16.dp))
         val lowSpace = freeBytes > 0 && freeBytes < total * 1024L * 1024L * 3 / 2
-        HintRow(Icons.Rounded.Wifi, "建议连接 Wi-Fi 后下载", AppColors.TextDim)
+        HintRow(Icons.Rounded.Wifi, tr("建议连接 Wi-Fi 后下载"), AppColors.TextDim)
         if (freeBytes > 0) {
             Spacer(Modifier.height(8.dp))
             HintRow(
                 Icons.Rounded.Download,
-                "手机剩余空间 ${formatSize((freeBytes / (1024L * 1024L)).toInt())}" + if (lowSpace) "，可能不够" else "",
+                tr("手机剩余空间 {0}", formatSize((freeBytes / (1024L * 1024L)).toInt())) + if (lowSpace) tr("，可能不够") else "",
                 if (lowSpace) AppColors.Warning else AppColors.TextDim,
             )
         }
@@ -611,7 +620,7 @@ private fun PageDots(current: Int, count: Int) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.semantics { contentDescription = "第 ${current + 1} 页，共 $count 页" },
+        modifier = Modifier.semantics { contentDescription = tr("第 {0} 页，共 {1} 页", current + 1, count) },
     ) {
         repeat(count) { i ->
             val active = i == current

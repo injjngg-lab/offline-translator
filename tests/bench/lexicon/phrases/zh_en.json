@@ -1,0 +1,920 @@
+{
+ "_说明": "第三轮（真实成人对话口语）：称呼、指令、反应类整句说法。@ 开头=只在成人语境触发（这句或最近几句已出现明确成人说法）。build.py 合并 phrases/*.json。",
+ "concepts": [
+  {
+   "id": "addr_little_slut",
+   "cat": "称呼",
+   "zh_gloss": "小骚货（床上称呼，羞辱式调情）",
+   "en_gloss": "little slut (address)",
+   "forms": {
+    "zh": [
+     "小骚逼",
+     "小骚货",
+     "小骚b",
+     "小浪货",
+     "小贱货",
+     "小荡妇",
+     "你这个骚货",
+     "你个骚货",
+     "你这个骚逼",
+     "你个骚逼",
+     "你这个贱货",
+     "小骚蹄子"
+    ],
+    "en": [
+     "little slut",
+     "dirty slut",
+     "dirty little slut",
+     "filthy slut",
+     "little whore",
+     "dirty little whore",
+     "dirty whore"
+    ]
+   },
+   "target": {
+    "zh": "小骚货",
+    "en": "little slut"
+   }
+  },
+  {
+   "id": "addr_little_bitch",
+   "cat": "称呼",
+   "zh_gloss": "小母狗（床上称呼）",
+   "en_gloss": "little bitch (address, in bed)",
+   "forms": {
+    "zh": [
+     "小母狗",
+     "小骚狗",
+     "小贱狗",
+     "@母狗",
+     "@骚母狗"
+    ],
+    "en": [
+     "little bitch",
+     "my bitch",
+     "@bitch"
+    ]
+   },
+   "target": {
+    "zh": "小母狗",
+    "en": "little bitch"
+   }
+  },
+  {
+   "id": "addr_daddy",
+   "cat": "称呼",
+   "zh_gloss": "爸爸（成年人床上角色称呼）",
+   "en_gloss": "daddy (bedroom address)",
+   "forms": {
+    "zh": [
+     "@爸爸",
+     "@爹地",
+     "@爸比",
+     "@好爸爸",
+     "@叫爸爸",
+     "@叫我爸爸"
+    ],
+    "en": [
+     "@daddy",
+     "@daddy's",
+     "who's your daddy"
+    ]
+   },
+   "target": {
+    "zh": "爸爸",
+    "en": "daddy"
+   }
+  },
+  {
+   "id": "addr_good_girl",
+   "cat": "称呼",
+   "zh_gloss": "乖（床上夸奖）",
+   "en_gloss": "good girl (praise in bed)",
+   "forms": {
+    "zh": [
+     "@乖女孩",
+     "@真乖",
+     "@好乖",
+     "@乖宝贝"
+    ],
+    "en": [
+     "@good girl",
+     "@good boy",
+     "@that's my girl"
+    ]
+   },
+   "target": {
+    "zh": "真乖",
+    "en": "good girl"
+   }
+  },
+  {
+   "id": "cmd_ass_up",
+   "cat": "指令",
+   "zh_gloss": "屁股撅起来/抬高",
+   "en_gloss": "ass up",
+   "forms": {
+    "zh": [
+     "屁股抬高",
+     "屁股抬起来",
+     "屁股撅高",
+     "屁股撅起来",
+     "把屁股撅起来",
+     "撅起屁股",
+     "撅高屁股",
+     "屁股翘起来",
+     "屁股翘高",
+     "屁股再高点",
+     "@撅起来",
+     "@撅高点"
+    ],
+    "en": [
+     "ass up",
+     "ass in the air",
+     "stick your ass out",
+     "stick your ass up",
+     "put your ass up",
+     "lift your ass",
+     "raise your ass"
+    ]
+   },
+   "target": {
+    "zh": "屁股撅起来",
+    "en": "ass up"
+   }
+  },
+  {
+   "id": "cmd_arch_back",
+   "cat": "指令",
+   "zh_gloss": "腰塌下去",
+   "en_gloss": "arch your back",
+   "forms": {
+    "zh": [
+     "腰塌下去",
+     "腰下去",
+     "塌腰",
+     "腰往下压",
+     "腰压下去",
+     "腰沉下去",
+     "腰放低"
+    ],
+    "en": [
+     "arch your back",
+     "@arch it",
+     "@back arched"
+    ]
+   },
+   "target": {
+    "zh": "腰塌下去",
+    "en": "arch your back"
+   }
+  },
+  {
+   "id": "cmd_spread_legs",
+   "cat": "指令",
+   "zh_gloss": "腿张开",
+   "en_gloss": "spread your legs",
+   "forms": {
+    "zh": [
+     "腿张开",
+     "把腿张开",
+     "腿分开",
+     "把腿分开",
+     "张开腿",
+     "腿打开",
+     "把腿打开"
+    ],
+    "en": [
+     "spread your legs",
+     "spread 'em",
+     "open your legs",
+     "legs open",
+     "spread them"
+    ]
+   },
+   "target": {
+    "zh": "腿张开",
+    "en": "spread your legs"
+   }
+  },
+  {
+   "id": "cmd_all_fours",
+   "cat": "指令",
+   "zh_gloss": "跪趴",
+   "en_gloss": "get on all fours",
+   "forms": {
+    "zh": [
+     "跪趴",
+     "跪趴好",
+     "@趴下",
+     "@趴好",
+     "@趴着"
+    ],
+    "en": [
+     "get on all fours",
+     "on all fours",
+     "on your hands and knees"
+    ]
+   },
+   "target": {
+    "zh": "趴好",
+    "en": "get on all fours"
+   }
+  },
+  {
+   "id": "cmd_open_mouth",
+   "cat": "指令",
+   "zh_gloss": "张嘴",
+   "en_gloss": "open your mouth",
+   "forms": {
+    "zh": [
+     "@嘴张开",
+     "@张大嘴",
+     "@嘴巴张开",
+     "@把嘴张开"
+    ],
+    "en": [
+     "@open your mouth",
+     "@open wide",
+     "@say ah"
+    ]
+   },
+   "target": {
+    "zh": "张嘴",
+    "en": "open your mouth"
+   }
+  },
+  {
+   "id": "cmd_take_it_all",
+   "cat": "指令",
+   "zh_gloss": "含进去、全部含进去",
+   "en_gloss": "take it all in (your mouth)",
+   "forms": {
+    "zh": [
+     "含进去",
+     "全部含进去",
+     "含到底",
+     "整根含进去",
+     "含住它",
+     "@含住"
+    ],
+    "en": [
+     "take it all",
+     "take it all in",
+     "take it deep",
+     "all the way in"
+    ]
+   },
+   "target": {
+    "zh": "全部含进去",
+    "en": "take it all"
+   }
+  },
+  {
+   "id": "cmd_touch_yourself",
+   "cat": "指令",
+   "zh_gloss": "自己摸给我看",
+   "en_gloss": "touch yourself for me",
+   "forms": {
+    "zh": [
+     "自己摸",
+     "摸给我看",
+     "自己摸给我看",
+     "自己玩给我看",
+     "玩自己"
+    ],
+    "en": [
+     "touch yourself",
+     "play with yourself",
+     "rub yourself",
+     "touching yourself"
+    ]
+   },
+   "target": {
+    "zh": "自己摸给我看",
+    "en": "touch yourself"
+   }
+  },
+  {
+   "id": "cmd_cum_mouth",
+   "cat": "指令",
+   "zh_gloss": "射嘴里",
+   "en_gloss": "cum in (my/your) mouth",
+   "forms": {
+    "zh": [
+     "射嘴里",
+     "射我嘴里",
+     "射你嘴里",
+     "射在嘴里",
+     "射在我嘴里",
+     "射在你嘴里",
+     "射到嘴里",
+     "射到我嘴里",
+     "口爆"
+    ],
+    "en": [
+     "cum in my mouth",
+     "cum in your mouth",
+     "cum in her mouth",
+     "come in my mouth",
+     "come in your mouth"
+    ]
+   },
+   "target": {
+    "zh": "射嘴里",
+    "en": "cum in my mouth"
+   }
+  },
+  {
+   "id": "cmd_cum_inside",
+   "cat": "指令",
+   "zh_gloss": "射里面",
+   "en_gloss": "cum inside",
+   "forms": {
+    "zh": [
+     "射里面",
+     "射在里面",
+     "射进来",
+     "射进去",
+     "全射进来",
+     "射我里面",
+     "射到里面"
+    ],
+    "en": [
+     "cum inside",
+     "cum inside me",
+     "cum in me",
+     "come inside me",
+     "fill me up",
+     "fill you up",
+     "fill your pussy"
+    ]
+   },
+   "target": {
+    "zh": "射在里面",
+    "en": "cum inside me"
+   }
+  },
+  {
+   "id": "cmd_cum_verb",
+   "cat": "指令",
+   "zh_gloss": "射（射精，动词）",
+   "en_gloss": "cum (verb)",
+   "forms": {
+    "zh": [
+     "@射",
+     "@射给我",
+     "@射出来",
+     "@射吧",
+     "@射了"
+    ],
+    "en": [
+     "@cum",
+     "@cumming",
+     "@cummed",
+     "@cum for me",
+     "@come for me"
+    ]
+   },
+   "target": {
+    "zh": "射",
+    "en": "cum"
+   }
+  },
+  {
+   "id": "dt_fuck_you_hard",
+   "cat": "dirty talk",
+   "zh_gloss": "操死你、把你操烂",
+   "en_gloss": "fuck you so hard",
+   "forms": {
+    "zh": [
+     "操死你",
+     "干死你",
+     "日死你",
+     "操烂你",
+     "干烂你",
+     "把你操烂",
+     "把你干烂",
+     "操哭你",
+     "把你操哭",
+     "把你干哭",
+     "操翻你",
+     "干翻你"
+    ],
+    "en": [
+     "fuck you so hard",
+     "fuck your brains out",
+     "fuck you senseless",
+     "fuck you raw",
+     "wreck your pussy",
+     "ruin your pussy",
+     "fuck you till you cry"
+    ]
+   },
+   "target": {
+    "zh": "操死你",
+    "en": "fuck you so hard"
+   }
+  },
+  {
+   "id": "dt_fuck_me_hard",
+   "cat": "dirty talk",
+   "zh_gloss": "干死我、用力操我",
+   "en_gloss": "fuck me hard",
+   "forms": {
+    "zh": [
+     "干死我",
+     "操死我",
+     "日死我",
+     "操烂我",
+     "干烂我",
+     "用力干我",
+     "用力操我",
+     "狠狠操我",
+     "狠狠干我",
+     "使劲操我",
+     "使劲干我",
+     "快操我",
+     "快干我"
+    ],
+    "en": [
+     "fuck me hard",
+     "fuck me harder",
+     "fuck me so hard",
+     "fuck my brains out",
+     "fuck me senseless",
+     "fuck me faster",
+     "fuck me deeper"
+    ]
+   },
+   "target": {
+    "zh": "用力干我",
+    "en": "fuck me harder"
+   }
+  },
+  {
+   "id": "dt_need_fucking",
+   "cat": "dirty talk",
+   "zh_gloss": "欠操",
+   "en_gloss": "need a good fucking",
+   "forms": {
+    "zh": [
+     "欠操",
+     "欠干",
+     "欠日",
+     "欠收拾"
+    ],
+    "en": [
+     "need a good fucking",
+     "needs a good fucking",
+     "begging to get fucked",
+     "need to get fucked",
+     "needs to get fucked"
+    ]
+   },
+   "target": {
+    "zh": "欠操",
+    "en": "need a good fucking"
+   }
+  },
+  {
+   "id": "dt_nasty_pussy",
+   "cat": "dirty talk",
+   "zh_gloss": "臭逼、烂逼（骂人式调情）",
+   "en_gloss": "nasty pussy",
+   "forms": {
+    "zh": [
+     "臭逼",
+     "烂逼",
+     "贱逼",
+     "骚屄",
+     "臭屄"
+    ],
+    "en": [
+     "nasty pussy",
+     "dirty pussy",
+     "filthy pussy",
+     "slutty pussy"
+    ]
+   },
+   "target": {
+    "zh": "骚逼",
+    "en": "nasty pussy"
+   }
+  },
+  {
+   "id": "dt_so_wet",
+   "cat": "dirty talk",
+   "zh_gloss": "好湿、水好多",
+   "en_gloss": "so wet",
+   "forms": {
+    "zh": [
+     "@水好多",
+     "@水真多",
+     "@好多水",
+     "@流了好多水",
+     "@湿成这样",
+     "@湿透了"
+    ],
+    "en": [
+     "@so wet",
+     "@so fucking wet",
+     "@soaking wet",
+     "@dripping wet",
+     "@soaked"
+    ]
+   },
+   "target": {
+    "zh": "好湿",
+    "en": "so wet"
+   }
+  },
+  {
+   "id": "dt_so_slutty",
+   "cat": "dirty talk",
+   "zh_gloss": "好骚（形容人）",
+   "en_gloss": "so slutty / such a slut",
+   "forms": {
+    "zh": [
+     "好骚",
+     "真骚",
+     "骚死了",
+     "这么骚",
+     "太骚了",
+     "骚得不行",
+     "骚浪"
+    ],
+    "en": [
+     "so slutty",
+     "such a slut",
+     "slutty"
+    ]
+   },
+   "target": {
+    "zh": "好骚",
+    "en": "so slutty"
+   }
+  },
+  {
+   "id": "dt_eat_you_out",
+   "cat": "dirty talk",
+   "zh_gloss": "舔你下面",
+   "en_gloss": "eat (you) out",
+   "forms": {
+    "zh": [
+     "舔你下面",
+     "舔我下面",
+     "给你舔",
+     "帮你舔下面"
+    ],
+    "en": [
+     "eat you out",
+     "eat me out",
+     "eating you out",
+     "ate you out",
+     "eat your pussy",
+     "lick your pussy"
+    ]
+   },
+   "target": {
+    "zh": "舔你下面",
+    "en": "eat you out"
+   }
+  },
+  {
+   "id": "dt_give_head",
+   "cat": "dirty talk",
+   "zh_gloss": "给我口、帮我口一下",
+   "en_gloss": "give (me) head / suck me off",
+   "forms": {
+    "zh": [
+     "帮我口",
+     "给我口",
+     "帮我口一下",
+     "给我口一下",
+     "帮我吹",
+     "给我吹",
+     "口一下"
+    ],
+    "en": [
+     "give me head",
+     "giving me head",
+     "gave me head",
+     "suck me off",
+     "suck my cock",
+     "suck my dick",
+     "suck it"
+    ]
+   },
+   "target": {
+    "zh": "给我口",
+    "en": "suck me off"
+   }
+  },
+  {
+   "id": "dt_hitting_spot",
+   "cat": "反应",
+   "zh_gloss": "顶到了、就是那里",
+   "en_gloss": "right there / hitting the spot",
+   "forms": {
+    "zh": [
+     "顶到了",
+     "顶到底了",
+     "顶到最里面",
+     "顶到花心",
+     "@就是那里",
+     "@就是那儿",
+     "@对就是这里"
+    ],
+    "en": [
+     "hitting the spot",
+     "hitting my spot",
+     "@right fucking there"
+    ]
+   },
+   "target": {
+    "zh": "就是那里",
+    "en": "right there"
+   }
+  },
+  {
+   "id": "dt_feels_good",
+   "cat": "反应",
+   "zh_gloss": "好爽",
+   "en_gloss": "feels so good",
+   "forms": {
+    "zh": [
+     "@好爽",
+     "@爽死了",
+     "@好舒服",
+     "@爽翻了",
+     "@太爽了",
+     "@真爽"
+    ],
+    "en": [
+     "@feels so good",
+     "@feels amazing",
+     "@so fucking good",
+     "@feel so good",
+     "@you feel amazing"
+    ]
+   },
+   "target": {
+    "zh": "好爽",
+    "en": "feels so good"
+   }
+  },
+  {
+   "id": "dt_so_deep",
+   "cat": "反应",
+   "zh_gloss": "好深",
+   "en_gloss": "so deep",
+   "forms": {
+    "zh": [
+     "@好深",
+     "@太深了",
+     "@好深啊"
+    ],
+    "en": [
+     "@so deep",
+     "@too deep",
+     "@so fucking deep"
+    ]
+   },
+   "target": {
+    "zh": "好深",
+    "en": "so deep"
+   }
+  },
+  {
+   "id": "dt_good_at",
+   "cat": "反应",
+   "zh_gloss": "你好会",
+   "en_gloss": "you're so good at this",
+   "forms": {
+    "zh": [
+     "@你好会",
+     "@真会玩",
+     "@好会舔",
+     "@真会舔"
+    ],
+    "en": [
+     "@so good at this",
+     "@you're so good at that"
+    ]
+   },
+   "target": {
+    "zh": "你好会",
+    "en": "you're so good at this"
+   }
+  },
+  {
+   "id": "dt_im_hard",
+   "cat": "反应",
+   "zh_gloss": "我硬了",
+   "en_gloss": "I'm hard",
+   "forms": {
+    "zh": [
+     "@我硬了",
+     "@硬了",
+     "@好硬",
+     "@硬不硬"
+    ],
+    "en": [
+     "@i'm hard",
+     "@so hard",
+     "@rock hard",
+     "@you're so hard",
+     "@make me hard"
+    ]
+   },
+   "target": {
+    "zh": "硬了",
+    "en": "hard"
+   }
+  },
+  {
+   "id": "dt_cum_soon",
+   "cat": "反应",
+   "zh_gloss": "要去了/要到了（高潮）",
+   "en_gloss": "I'm gonna cum",
+   "forms": {
+    "zh": [
+     "@要丢了"
+    ],
+    "en": []
+   },
+   "target": {
+    "zh": "要去了",
+    "en": "gonna cum"
+   }
+  },
+  {
+   "id": "ctx_condom",
+   "cat": "性健康",
+   "zh_gloss": "戴套",
+   "en_gloss": "wear a condom",
+   "forms": {
+    "zh": [
+     "戴套",
+     "带套",
+     "戴个套",
+     "不戴套",
+     "不想戴套",
+     "@套"
+    ],
+    "en": [
+     "wear a condom",
+     "put on a condom",
+     "put a condom on",
+     "use a condom",
+     "no condom",
+     "@rubber",
+     "@wrap it up"
+    ]
+   },
+   "target": {
+    "zh": "戴套",
+    "en": "wear a condom"
+   }
+  },
+  {
+   "id": "ctx_come_over",
+   "cat": "约会",
+   "zh_gloss": "来我家/去你家",
+   "en_gloss": "come over",
+   "forms": {
+    "zh": [
+     "@你那还是我那"
+    ],
+    "en": [
+     "@come over",
+     "@your place or mine"
+    ]
+   },
+   "target": {
+    "zh": "来我家",
+    "en": "come over"
+   }
+  }
+ ],
+ "remove": {
+  "fuck": {
+   "zh": [
+    "干死你",
+    "操死你"
+   ]
+  },
+  "harder": {
+   "zh": [
+    "用力干我",
+    "干死我",
+    "操死我",
+    "~顶到了"
+   ],
+   "en": [
+    "fuck me harder",
+    "fuck me faster",
+    "fuck me deeper"
+   ]
+  },
+  "bend_over": {
+   "zh": [
+    "撅屁股",
+    "把屁股撅起来",
+    "屁股翘起来",
+    "撅起来"
+   ],
+   "en": [
+    "ass up",
+    "stick your ass out",
+    "stick your ass up",
+    "~arch your back"
+   ]
+  },
+  "blowjob": {
+   "zh": [
+    "口一下"
+   ],
+   "en": [
+    "suck my cock",
+    "suck my dick",
+    "give head"
+   ]
+  },
+  "zh:new_cum_in_mouth": {
+   "zh": [
+    "口爆",
+    "射嘴里",
+    "射在嘴里",
+    "射你嘴里"
+   ]
+  },
+  "cunnilingus": {
+   "en": [
+    "eat me out"
+   ]
+  },
+  "sugar_daddy": {
+   "en": [
+    "~daddy"
+   ]
+  },
+  "dom": {
+   "en": [
+    "~daddy"
+   ]
+  }
+ },
+ "add": {
+  "ride": {
+   "zh": [
+    "@自己动",
+    "自己坐上来",
+    "自己坐上来动",
+    "@坐上来"
+   ],
+   "en": [
+    "ride it",
+    "@get on top"
+   ]
+  },
+  "wet": {
+   "zh": [
+    "@下面湿了没",
+    "@湿了没有"
+   ]
+  },
+  "tits": {
+   "zh": [
+    "奶子"
+   ]
+  }
+ },
+ "prefer": {
+  "ride": {
+   "en": "ride",
+   "zh": "坐上来自己动"
+  },
+  "im_coming": {
+   "zh": "要去了"
+  },
+  "sub": {
+   "zh": "抖M"
+  }
+ },
+ "ctx_exclude": {
+  "zh": [],
+  "en": [
+   "come",
+   "coming",
+   "came",
+   "hard",
+   "load",
+   "seed",
+   "do it",
+   "did it",
+   "doing it"
+  ]
+ }
+}

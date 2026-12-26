@@ -1,0 +1,351 @@
+{
+ "_说明": "第六轮（真机第三张截图）：一长串床上指令和问话。仍然是整句说法最稳；“是不是在操…”省略的主语是说话人，带“爸爸”的另给一条。",
+ "concepts": [
+  {
+   "id": "r6_suck_my_balls",
+   "cat": "dirty talk",
+   "zh_gloss": "吸蛋蛋（D-011：去掉语气引导后 7B 把这半句译成 Sucking my balls，整句说法最稳）",
+   "en_gloss": "suck my balls",
+   "forms": {
+    "zh": [
+     "吸蛋蛋",
+     "吸我的蛋蛋",
+     "吸我蛋蛋",
+     "含蛋蛋"
+    ],
+    "en": [
+     "suck my balls",
+     "suck on my balls"
+    ]
+   },
+   "target": {
+    "zh": "吸我的蛋蛋",
+    "en": "suck my balls"
+   }
+  },
+  {
+   "id": "r6_lick_my_balls",
+   "cat": "dirty talk",
+   "zh_gloss": "舔蛋蛋",
+   "en_gloss": "lick my balls",
+   "forms": {
+    "zh": [
+     "舔蛋蛋",
+     "舔我的蛋蛋",
+     "舔我蛋蛋"
+    ],
+    "en": [
+     "lick my balls"
+    ]
+   },
+   "target": {
+    "zh": "舔我的蛋蛋",
+    "en": "lick my balls"
+   }
+  },
+  {
+   "id": "r6_like_daddy_cock",
+   "cat": "dirty talk",
+   "zh_gloss": "喜不喜欢爸爸的鸡巴（D-011：1.8B 对这半句不稳，同一提示词有时译成 likes or dislikes）",
+   "en_gloss": "do you like daddy's cock",
+   "forms": {
+    "zh": [
+     "喜不喜欢爸爸的鸡巴",
+     "喜不喜欢爸爸的大鸡巴",
+     "喜欢不喜欢爸爸的鸡巴",
+     "喜不喜欢爸爸鸡巴"
+    ]
+   },
+   "target": {
+    "zh": "喜不喜欢爸爸的鸡巴",
+    "en": "do you like daddy's cock"
+   }
+  },
+  {
+   "id": "r6_want_daddy_fuck_pussy_cock",
+   "cat": "dirty talk",
+   "zh_gloss": "想不想爸爸用鸡巴操你的骚逼",
+   "en_gloss": "do you want daddy to fuck your slutty pussy with his cock",
+   "forms": {
+    "zh": [
+     "想不想爸爸用鸡巴操你的骚逼",
+     "想不想爸爸用鸡巴操你的小骚逼",
+     "想不想爸爸用大鸡巴操你的骚逼",
+     "想不想爸爸用大鸡巴操你的小骚逼",
+     "想不想让爸爸用鸡巴操你的骚逼",
+     "想不想爸爸用鸡巴操你的逼",
+     "想不想爸爸用鸡巴操你这骚逼"
+    ]
+   },
+   "target": {
+    "zh": "想不想爸爸用鸡巴操你的骚逼",
+    "en": "do you want daddy to fuck your slutty pussy with his cock"
+   }
+  },
+  {
+   "id": "r6_want_daddy_fuck_cock",
+   "cat": "dirty talk",
+   "zh_gloss": "想不想爸爸用鸡巴操你",
+   "en_gloss": "do you want daddy to fuck you with his cock",
+   "forms": {
+    "zh": [
+     "想不想爸爸用鸡巴操你",
+     "想不想爸爸用大鸡巴操你",
+     "想不想让爸爸用鸡巴操你",
+     "想不想让爸爸用大鸡巴操你",
+     "要不要爸爸用鸡巴操你",
+     "想不想爸爸拿鸡巴操你"
+    ]
+   },
+   "target": {
+    "zh": "想不想爸爸用鸡巴操你",
+    "en": "do you want daddy to fuck you with his cock"
+   }
+  },
+  {
+   "id": "r6_want_daddy_fuck",
+   "cat": "dirty talk",
+   "zh_gloss": "想不想爸爸操你",
+   "en_gloss": "do you want daddy to fuck you",
+   "forms": {
+    "zh": [
+     "想不想爸爸操你",
+     "想不想让爸爸操你",
+     "想不想爸爸干你",
+     "想不想让爸爸干你",
+     "要不要爸爸操你",
+     "想不想被爸爸操",
+     "想让爸爸操你吗"
+    ],
+    "en": [
+     "do you want daddy to fuck you"
+    ]
+   },
+   "target": {
+    "zh": "想不想爸爸操你",
+    "en": "do you want daddy to fuck you"
+   }
+  },
+  {
+   "id": "r6_want_daddy_to",
+   "cat": "dirty talk",
+   "zh_gloss": "想不想让爸爸",
+   "en_gloss": "do you want daddy to",
+   "forms": {
+    "zh": [
+     "@想不想让爸爸",
+     "@要不要让爸爸"
+    ]
+   },
+   "target": {
+    "zh": "想不想让爸爸",
+    "en": "do you want daddy to"
+   }
+  },
+  {
+   "id": "r6_climb_ride",
+   "cat": "指令",
+   "zh_gloss": "坐上来自己动",
+   "en_gloss": "climb on and ride me",
+   "forms": {
+    "zh": [
+     "坐上来自己动",
+     "自己坐上来动",
+     "自己坐上来",
+     "坐上来动",
+     "坐上来自己摇",
+     "骑上来自己动",
+     "坐上来自己来",
+     "坐上来，自己动",
+     "坐上来,自己动",
+     "自己坐上来，动"
+    ],
+    "en": [
+     "climb on and ride me"
+    ]
+   },
+   "target": {
+    "zh": "坐上来自己动",
+    "en": "climb on and ride me"
+   }
+  },
+  {
+   "id": "r6_daddy_doing",
+   "cat": "dirty talk",
+   "zh_gloss": "爸爸在干嘛",
+   "en_gloss": "what is daddy doing",
+   "forms": {
+    "zh": [
+     "@爸爸在干嘛",
+     "@爸爸在干什么",
+     "@爸爸在做什么",
+     "@爸爸在干啥"
+    ]
+   },
+   "target": {
+    "zh": "爸爸在干嘛",
+    "en": "what is daddy doing"
+   }
+  },
+  {
+   "id": "r6_is_daddy_fucking",
+   "cat": "dirty talk",
+   "zh_gloss": "爸爸是不是在操",
+   "en_gloss": "is daddy fucking",
+   "forms": {
+    "zh": [
+     "爸爸是不是在操",
+     "爸爸是不是正在操"
+    ]
+   },
+   "target": {
+    "zh": "爸爸是不是在操",
+    "en": "is daddy fucking"
+   }
+  },
+  {
+   "id": "r6_am_i_fucking",
+   "cat": "dirty talk",
+   "zh_gloss": "是不是在操",
+   "en_gloss": "am I fucking",
+   "forms": {
+    "zh": [
+     "@是不是在操",
+     "@是不是正在操"
+    ]
+   },
+   "target": {
+    "zh": "是不是在操",
+    "en": "am I fucking"
+   }
+  },
+  {
+   "id": "r6_fucking_bitchs_pussy",
+   "cat": "dirty talk",
+   "zh_gloss": "是不是在操小母狗的小骚逼",
+   "en_gloss": "am I fucking my little bitch's slutty little pussy",
+   "forms": {
+    "zh": [
+     "是不是在操小母狗的小骚逼",
+     "是不是在操小母狗的骚逼",
+     "是不是在操小母狗的逼",
+     "是不是在操小母狗的小逼",
+     "是不是在干小母狗的小骚逼",
+     "是不是在干小母狗的骚逼"
+    ]
+   },
+   "target": {
+    "zh": "是不是在操小母狗的小骚逼",
+    "en": "am I fucking my little bitch's slutty little pussy"
+   }
+  },
+  {
+   "id": "r6_fucking_bitch",
+   "cat": "dirty talk",
+   "zh_gloss": "是不是在操小母狗",
+   "en_gloss": "am I fucking my little bitch",
+   "forms": {
+    "zh": [
+     "是不是在操小母狗",
+     "是不是在干小母狗",
+     "是不是在操我的小母狗"
+    ]
+   },
+   "target": {
+    "zh": "是不是在操小母狗",
+    "en": "am I fucking my little bitch"
+   }
+  },
+  {
+   "id": "r6_take_it_in",
+   "cat": "指令",
+   "zh_gloss": "吃进去",
+   "en_gloss": "take it all in",
+   "forms": {
+    "zh": [
+     "@吃进去",
+     "@全吃进去",
+     "@都吃进去",
+     "@全部吃进去",
+     "@吞进去",
+     "@全吞进去",
+     "@含进去"
+    ]
+   },
+   "target": {
+    "zh": "吃进去",
+    "en": "take it all in"
+   }
+  },
+  {
+   "id": "r6_lick_tip",
+   "cat": "指令",
+   "zh_gloss": "舔龟头",
+   "en_gloss": "lick the tip of my cock",
+   "forms": {
+    "zh": [
+     "舔龟头",
+     "舔我的龟头",
+     "舔舔龟头",
+     "舔我龟头"
+    ],
+    "en": [
+     "lick the tip of my cock"
+    ]
+   },
+   "target": {
+    "zh": "舔龟头",
+    "en": "lick the tip of my cock"
+   }
+  },
+  {
+   "id": "r6_tell_daddy_doing",
+   "cat": "dirty talk",
+   "zh_gloss": "告诉爸爸爸爸在干嘛",
+   "en_gloss": "tell daddy what daddy's doing",
+   "forms": {
+    "zh": [
+     "告诉爸爸爸爸在干嘛",
+     "告诉爸爸，爸爸在干嘛",
+     "告诉爸爸爸爸在干什么",
+     "告诉爸爸，爸爸在干什么",
+     "告诉爸爸爸爸在做什么",
+     "跟爸爸说爸爸在干嘛"
+    ]
+   },
+   "target": {
+    "zh": "告诉爸爸爸爸在干嘛",
+    "en": "tell daddy what daddy's doing"
+   }
+  }
+ ],
+ "remove": {
+  "ride": {
+   "zh": [
+    "坐上来动",
+    "坐上来自己动",
+    "自己坐上来",
+    "自己坐上来动"
+   ]
+  }
+ },
+ "add": {
+  "cmd_open_mouth": {
+   "zh": [
+    "@张嘴",
+    "@张开嘴",
+    "@嘴巴张大"
+   ]
+  },
+  "r5_slutty_pussy": {
+   "zh": [
+    "你的小骚逼"
+   ]
+  }
+ },
+ "prefer": {
+  "glans": {
+   "en": "cock head"
+  }
+ }
+}

@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">离线对话翻译</string>
+    <string name="widget_description">一点开始对话，或打字翻译、打开常用句</string>
+    <string name="tile_label">开始翻译对话</string>
+    <string name="process_text_label">离线翻译</string>
+    <string name="shortcut_listen">开始对话</string>
+    <string name="shortcut_listen_long">打开就开始听</string>
+    <string name="shortcut_type">打字翻译</string>
+    <string name="shortcut_type_long">打字或粘贴文字翻译</string>
+    <string name="shortcut_phrases">常用句</string>
+    <string name="shortcut_phrases_long">打开常用句</string>
+    <string name="widget_listen">开始对话</string>
+    <string name="widget_type">打字</string>
+    <string name="share_av_label">翻译录音/视频</string>
 </resources>

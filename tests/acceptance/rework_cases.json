@@ -1,0 +1,17 @@
+[
+  {"id": "RW01", "gate": "G-general",   "commit": "952e742", "note": "引入 AdultContext：改成人语境规则必须跑普通对话回归"},
+  {"id": "RW02", "gate": "G-device",    "commit": "01e3551", "note": "引入逐字流式：改对话页必须跑模拟器逐帧闪烁回归"},
+  {"id": "RW03", "gate": "G-realdevice","commit": "457042f", "note": "上 7B 高质量档：改模型加载必须让用户核对实际在用的模型"},
+  {"id": "RW04", "gate": "G-perf",      "commit": "457042f", "note": "上 7B 高质量档：改翻译引擎必须对比耗时"},
+  {"id": "RW05", "gate": "G-jni",       "commit": "01e3551", "note": "朗读回调改动：必须查发布版 JNI 签名"},
+  {"id": "RW06", "gate": "G-apk",       "commit": "7e755cb", "note": "图标：宣布前核对改动在 apk-latest 的提交里"},
+  {"id": "RW07", "gate": "G-apk",       "files": [".github/workflows/android.yml"], "note": "出包流程：每次交付都核对包的提交"},
+  {"id": "RW08", "gate": "G-ui-zh",     "commit": "d5655ae", "note": "改对话页提示：界面文字固定中文"},
+  {"id": "RW09", "gate": "G-adult",     "commit": "952e742", "note": "改词表/语境：成人口语回归（含用户截图原句）"},
+  {"id": "RW10", "gate": "G-asrfix",    "commit": "2fae9a0", "note": "改识别后处理：单测 + 不误改没错的句子"},
+  {"id": "RW11", "gate": "G-mtscale",   "commit": "3168cb6", "note": "换翻译模型只凭每方向 10–40 句盲测：要求大规模测试集逐方向比"},
+  {"id": "RW12", "gate": "G-device",    "commit": "17c0904", "note": "开头丢字第 2 次：按住说话按下就开口，麦克风还没开好、只补 1 秒且短段不补 → 先开麦克风、按住时第一段从录音开头补起"},
+  { "id": "RW13", "gate": "G-adult", "commit": "d4b33bc", "note": "成人中→英不地道（第 2 次，12-22 真机）：术语表半句译法“水都流→so wet”被硬塞进句子；回放引入它的短语文件提交，须跑成人回归（含截图句 rw12-*）" },
+  {"id": "RW14", "gate": "G-device", "commit": "373d848d", "note": "长段第 2 次：草稿只在流水线空闲时做，第二段起被挡住 → 草稿不看前面忙不忙（DraftRules），模拟器测第二、三段在前面还在处理时也上屏"},
+  {"id": "RW15", "gate": "G-mirror", "files": ["app/src/main/assets/lexicon/new_words.json", "app/src/main/java/com/offlinetranslator/app/mt/NewWords.kt"], "note": "团播没译出（第 6 次 12-25 诊断 b62bc61：词已命中，小模型把换进去的“团播”改写成“群组直播” → D-008W 占位符，NewWordsTest.placeholderKeepsLiveStreamTerms；第 5 次 12-23 诊断数据：英语认成 Twan Bull / twinn bowl、抖音认成 pornogium → D-004W 改读音模糊匹配，不再逐个补写法，NewWordsTest.enSoundMatchesPython 含这几种听法；第 4 次 12-23 英语认成 twine bowl；第 3 次：12-22 tuanbowl 两次，12-23 真机英语 Tuanvo→“Tuanvo（图安沃）房间”）：新词表还没进 apk-latest；英语听错写法要随报随收，快模型/混元原样抄原文新词时用 fixCopied 换成译法（期望值 new_words_expected.json 含截图句）"}
+]

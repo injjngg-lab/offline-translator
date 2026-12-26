@@ -1,0 +1,42 @@
+name: 安卓模拟器测试（谷歌云大机器）
+# 和 android.yml 的“安卓模拟器测试”同一套步骤（tests/gcp/device_vm.sh），在谷歌云 Intel 大机器上跑，模拟器给 8 核 8G。
+# 用法：任何分支改 tests/gcp/run-device.txt（加一行说明）推上去就测那个分支；或 Actions 页手动运行填 ref。
+# 12-23 实测：c3-standard-22 整段 32 分钟（编译 5.7 分、整机测试 17.5 分），GitHub 同任务约 47 分钟。
+# 注意：模拟器上的耗时数字和 GitHub 机器不可比，性能门禁仍以 GitHub 的为准。
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: '要测的分支/提交', default: '' }
+  push:
+    branches: [ '**', '!claude/project-thread-v3ymza', '!main' ]   # 合并进主开发分支时不自动开机器，只在各线自己的分支触发
+    paths: [ 'tests/gcp/run-device.txt' ]
+permissions: { contents: read, id-token: write }
+jobs:
+  device:
+    uses: ./.github/workflows/gcp-run.yml
+    secrets: inherit
+    with:
+      script: tests/gcp/device_vm.sh
+      results: out
+      artifact: device-test-log-gcp
+      machines: 'c3-standard-22 n2-standard-16 c3-standard-8 n2-standard-8'
+      nested: true
+      max_hours: '3'
+      disk_gb: '120'
+      ref: ${{ inputs.ref || github.ref }}
+      trigger_file: tests/gcp/run-device.txt
+
+  # 失败自动重跑（用户 12-25 同意）：只在失败时调起 auto-retry.yml，被取消的不重跑；最多一共跑 2 次
+  retry:
+    needs: [device]
+    if: failure() && github.run_attempt < 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - name: 调起失败自动重跑
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/auto-retry.yml/dispatches" \
+            -f ref="${{ github.head_ref || github.ref_name }}" -f "inputs[run_id]=${{ github.run_id }}" -f "inputs[max_attempts]=2" \
+            || echo "这个分支还没有 auto-retry.yml（同步主开发分支后才有），这次不自动重跑"

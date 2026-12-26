@@ -1,0 +1,9 @@
+# 这次改动影响到的整机测试类，一行一个：模拟器里先跑它们，没过就停（用户 12-24 定的“先快测再慢测”）
+# 每轮按自己的改动改这里；留空就按原来的顺序全跑
+OnDeviceTest
+PerfBenchmarkTest
+LiveSpeechTimelineDeviceTest
+EarInterpDeviceTest
+SmoothnessTest
+StreamingFlickerTest
+LongConversationSmoothnessTest

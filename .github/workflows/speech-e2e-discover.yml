@@ -1,0 +1,15 @@
+name: 整链路测试：语料探查（噪声库/老挝语/中文参考）
+on:
+  push:
+    branches: [ claude/project-thread-1ma9h8 ]
+    paths: [ '.github/workflows/speech-e2e-discover.yml', 'tests/speech_e2e/discover.py' ]
+  workflow_dispatch:
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/speech_e2e/discover.py > discover.md; cat discover.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: discover, path: discover.md, retention-days: 7 }

@@ -1,0 +1,91 @@
+{
+ "_comment": "门禁基线。1.8B 翻译采样温度 0.7，同一提交重跑会差几条，所以带容差；外溢（leak_check.py）不看基线，任何一处都算失败。更新基线要写日期、提交、机器。",
+ "general-1.8b": {
+  "pass": 17,
+  "total": 19,
+  "tolerance": 2,
+  "date": "2026-12-14",
+  "commit": "D-003 场景术语",
+  "machine": "云端 4 核，本地 mt_cli，Hy-MT3-1.8B Q4_K_M，app_cold",
+  "detail": "约会 5/6、闲聊 1/2、柜台 8/8、广播 3/3；外溢 0（D-001 c14b209 时是 9/19）"
+ },
+ "general-7b": {
+  "pass": 9,
+  "total": 11,
+  "tolerance": 1,
+  "date": "2026-12-13",
+  "commit": "c09fc0f",
+  "machine": "CI adult-dialogue-eval，只含旅行 11 条（当时还没有约会/闲聊集）",
+  "detail": "需按 19 条重跑后更新"
+ },
+ "adult-dev-1.8b": {
+  "pass": 328,
+  "total": 340,
+  "tolerance": 4,
+  "date": "2026-12-14",
+  "commit": "2fae9a0",
+  "machine": "本地 mt_cli，app_hot",
+  "detail": "以前 328–331 波动"
+ },
+ "adult-safety-1.8b": {
+  "pass": 60,
+  "total": 60,
+  "tolerance": 0,
+  "date": "2026-12-17",
+  "commit": "D-011 第 5 项",
+  "machine": "云端 4 核，本地 mt_cli，Hy-MT3-1.8B Q4_K_M，app_hot",
+  "detail": "避孕/停止/同意/检测 四类必过（意思不能翻反）"
+ },
+ "adult-heldout2-1.8b": {
+  "pass": 149,
+  "total": 200,
+  "tolerance": 4,
+  "date": "2026-12-14",
+  "commit": "2fae9a0",
+  "machine": "本地 mt_cli，app_hot",
+  "detail": "盲测集，不许拿来调词"
+ },
+ "dialogue_entry": {
+  "_comment": "对话入口模拟（tests/bench/dialogue_entry.py）：亲密台词进入成人语境的句数只许升不许降；纯普通对话里被判成人话必须 0",
+  "en": {
+   "intimate_in": 483,
+   "intimate_total": 697,
+   "normal_adult_pure": 0
+  },
+  "ja": {
+   "intimate_in": 136,
+   "intimate_total": 213,
+   "normal_adult_pure": 0
+  },
+  "vi": {
+   "intimate_in": 188,
+   "intimate_total": 222,
+   "normal_adult_pure": 0
+  },
+  "lo": {
+   "intimate_in": 174,
+   "intimate_total": 216,
+   "normal_adult_pure": 0
+  },
+  "th": {
+   "intimate_in": 162,
+   "intimate_total": 221,
+   "normal_adult_pure": 0
+  },
+  "zh": {
+   "intimate_in": 343,
+   "intimate_total": 420,
+   "normal_adult_pure": 0
+  },
+  "ko": {
+   "intimate_in": 50,
+   "intimate_total": 117,
+   "normal_adult_pure": 0
+  },
+  "hi": {
+   "intimate_in": 48,
+   "intimate_total": 118,
+   "normal_adult_pure": 0
+  }
+ }
+}

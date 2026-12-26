@@ -1,0 +1,8787 @@
+[
+ {
+  "id": "vst-en-00001",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "make love",
+   "lovemaking"
+  ],
+  "tr": {
+   "zh": "做爱"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00002",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "fuck me"
+  ],
+  "tr": {
+   "zh": "干我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00004",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "hook up",
+   "hook-up"
+  ],
+  "tr": {
+   "zh": "约炮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00005",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "get laid",
+   "shag",
+   "shagging",
+   "knock boots"
+  ],
+  "tr": {
+   "zh": "上床"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00006",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "come inside",
+   "cum inside"
+  ],
+  "tr": {
+   "zh": "射在里面"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00007",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "creampie"
+  ],
+  "tr": {
+   "zh": "内射"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00008",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "pull out"
+  ],
+  "tr": {
+   "zh": "拔出来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00010",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "I'm cumming"
+  ],
+  "tr": {
+   "zh": "我要去了"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "我要射了"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00011",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "make me come"
+  ],
+  "tr": {
+   "zh": "让我高潮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00011-f1",
+  "src": "en",
+  "cat": "性行为与身体",
+  "adult": true,
+  "forms": [
+   "make me cum"
+  ],
+  "tr": {
+   "zh": "让我去"
+  },
+  "ok": {
+   "zh": [
+    "让我射"
+   ]
+  },
+  "ex": []
+ },
+ {
+  "id": "vst-en-00012",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "orgasm",
+   "climax"
+  ],
+  "tr": {
+   "zh": "高潮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00013",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "blowjob",
+   "blow job",
+   "oral sex",
+   "give head",
+   "gives head",
+   "fellatio"
+  ],
+  "tr": {
+   "zh": "口交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00014",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "suck it"
+  ],
+  "tr": {
+   "zh": "含住"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00015",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "suck my dick"
+  ],
+  "tr": {
+   "zh": "舔我鸡巴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00016",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "go down on",
+   "went down on"
+  ],
+  "tr": {
+   "zh": "给……口交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00017",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "eat me out",
+   "lick my pussy"
+  ],
+  "tr": {
+   "zh": "舔我的小穴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00018",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "deepthroat"
+  ],
+  "tr": {
+   "zh": "深喉"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00019",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "handjob",
+   "hand job"
+  ],
+  "tr": {
+   "zh": "打飞机"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00020",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "fingering"
+  ],
+  "tr": {
+   "zh": "指交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00021",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "titty fuck"
+  ],
+  "tr": {
+   "zh": "用奶子夹着操"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00022",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "anal",
+   "anal sex",
+   "assfuck",
+   "buttfuck"
+  ],
+  "tr": {
+   "zh": "肛交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00023",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "doggy style",
+   "doggystyle"
+  ],
+  "tr": {
+   "zh": "后入"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00024",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "missionary"
+  ],
+  "tr": {
+   "zh": "传教士体位"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00025",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "cowgirl"
+  ],
+  "tr": {
+   "zh": "骑乘位"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00026",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "reverse cowgirl"
+  ],
+  "tr": {
+   "zh": "反向骑乘"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00027",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "spooning"
+  ],
+  "tr": {
+   "zh": "侧卧后入"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00028",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "foreplay"
+  ],
+  "tr": {
+   "zh": "前戏"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00030",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "french kiss"
+  ],
+  "tr": {
+   "zh": "舌吻"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00031",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "jerk off"
+  ],
+  "tr": {
+   "zh": "打手枪"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00032",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "masturbate"
+  ],
+  "tr": {
+   "zh": "自慰"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00033",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "edging"
+  ],
+  "tr": {
+   "zh": "寸止"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00034",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "so wet"
+  ],
+  "tr": {
+   "zh": "好湿"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00038",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "pussy",
+   "coochie",
+   "cooch"
+  ],
+  "tr": {
+   "zh": "小穴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00039",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "cunt",
+   "twat"
+  ],
+  "tr": {
+   "zh": "屄"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00040",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "clit",
+   "clitoris"
+  ],
+  "tr": {
+   "zh": "阴蒂"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00041",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "vagina"
+  ],
+  "tr": {
+   "zh": "阴道"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00042",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "tits",
+   "titties",
+   "knockers"
+  ],
+  "tr": {
+   "zh": "奶子"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00043",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "nipples",
+   "nipple"
+  ],
+  "tr": {
+   "zh": "乳头"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00046",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "butthole"
+  ],
+  "tr": {
+   "zh": "屁眼"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00047",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "G-spot"
+  ],
+  "tr": {
+   "zh": "G点"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00048",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "jizz",
+   "spunk"
+  ],
+  "tr": {
+   "zh": "精液"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00049",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "squirt",
+   "squirting"
+  ],
+  "tr": {
+   "zh": "潮吹"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00050",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "threesome"
+  ],
+  "tr": {
+   "zh": "3P"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00051",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "orgy"
+  ],
+  "tr": {
+   "zh": "群交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00052",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "flirt"
+  ],
+  "tr": {
+   "zh": "调情"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00054",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "turn me on"
+  ],
+  "tr": {
+   "zh": "让我兴奋"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00056",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "horny"
+  ],
+  "tr": {
+   "zh": "饥渴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00058",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "one-night stand"
+  ],
+  "tr": {
+   "zh": "一夜情"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00059",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "friends with benefits",
+   "fuck buddy",
+   "fuckbuddy"
+  ],
+  "tr": {
+   "zh": "炮友"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00060",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "booty call"
+  ],
+  "tr": {
+   "zh": "约炮电话"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00061",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "your place or mine"
+  ],
+  "tr": {
+   "zh": "去你家还是我家"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00062",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "Netflix and chill"
+  ],
+  "tr": {
+   "zh": "来我家\"看片\""
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00063",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "escort"
+  ],
+  "tr": {
+   "zh": "伴游"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00064",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "hooker"
+  ],
+  "tr": {
+   "zh": "妓女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00065",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "sex worker"
+  ],
+  "tr": {
+   "zh": "性工作者"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00066",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "pimp"
+  ],
+  "tr": {
+   "zh": "皮条客"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00067",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "strip club"
+  ],
+  "tr": {
+   "zh": "脱衣舞俱乐部"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00068",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "stripper"
+  ],
+  "tr": {
+   "zh": "脱衣舞者"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00069",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "lap dance"
+  ],
+  "tr": {
+   "zh": "膝上舞"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00070",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "brothel"
+  ],
+  "tr": {
+   "zh": "妓院"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00071",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "massage parlor"
+  ],
+  "tr": {
+   "zh": "按摩店"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00073",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "sugar daddy"
+  ],
+  "tr": {
+   "zh": "干爹"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00074",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "camgirl"
+  ],
+  "tr": {
+   "zh": "网络主播"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00076",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "porno"
+  ],
+  "tr": {
+   "zh": "色情片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00077",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "porn star"
+  ],
+  "tr": {
+   "zh": "色情片演员"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00078",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "vibrator"
+  ],
+  "tr": {
+   "zh": "振动棒"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00079",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "dildo"
+  ],
+  "tr": {
+   "zh": "假阳具"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00080",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "butt plug",
+   "butt plugs"
+  ],
+  "tr": {
+   "zh": "肛塞"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00081",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "lube"
+  ],
+  "tr": {
+   "zh": "润滑液"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00083",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "handcuffs"
+  ],
+  "tr": {
+   "zh": "手铐"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00084",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "blindfold"
+  ],
+  "tr": {
+   "zh": "眼罩"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00085",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "lingerie"
+  ],
+  "tr": {
+   "zh": "情趣内衣"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00086",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "birth control"
+  ],
+  "tr": {
+   "zh": "避孕"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00087",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "the pill",
+   "birth control pills"
+  ],
+  "tr": {
+   "zh": "避孕药"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00088",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "morning-after pill",
+   "plan B"
+  ],
+  "tr": {
+   "zh": "紧急避孕药"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00090",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "pregnancy test"
+  ],
+  "tr": {
+   "zh": "验孕棒"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00091",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "on my period"
+  ],
+  "tr": {
+   "zh": "来例假了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00094",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "herpes"
+  ],
+  "tr": {
+   "zh": "疱疹"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00095",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "chlamydia"
+  ],
+  "tr": {
+   "zh": "衣原体"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00096",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "gonorrhea"
+  ],
+  "tr": {
+   "zh": "淋病"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00097",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "syphilis"
+  ],
+  "tr": {
+   "zh": "梅毒"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00099",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "get tested"
+  ],
+  "tr": {
+   "zh": "去做检查"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00101",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "lesbian"
+  ],
+  "tr": {
+   "zh": "女同"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00102",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "bisexual"
+  ],
+  "tr": {
+   "zh": "双性恋"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00103",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "transgender"
+  ],
+  "tr": {
+   "zh": "跨性别"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00104",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "queer"
+  ],
+  "tr": {
+   "zh": "酷儿"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00106",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "drag queen"
+  ],
+  "tr": {
+   "zh": "变装皇后"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00110",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "side piece",
+   "side chick"
+  ],
+  "tr": {
+   "zh": "小三"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00111",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "hubby"
+  ],
+  "tr": {
+   "zh": "老公"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00114",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "cuckold"
+  ],
+  "tr": {
+   "zh": "绿帽"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00115",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "BDSM"
+  ],
+  "tr": {
+   "zh": "BDSM"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00118",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "good girl"
+  ],
+  "tr": {
+   "zh": "乖女孩"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00120",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "spank me"
+  ],
+  "tr": {
+   "zh": "打我屁股"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00121",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "spanking"
+  ],
+  "tr": {
+   "zh": "打屁股"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00122",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "tie me up"
+  ],
+  "tr": {
+   "zh": "把我绑起来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00123",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "bondage"
+  ],
+  "tr": {
+   "zh": "捆绑"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00124",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "choke me"
+  ],
+  "tr": {
+   "zh": "掐我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00125",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "safe word",
+   "safeword"
+  ],
+  "tr": {
+   "zh": "安全词"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00126",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "punish me"
+  ],
+  "tr": {
+   "zh": "惩罚我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00127",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "on your knees"
+  ],
+  "tr": {
+   "zh": "跪下"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00129",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "thot"
+  ],
+  "tr": {
+   "zh": "骚货"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00130",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "whore"
+  ],
+  "tr": {
+   "zh": "婊子"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00131",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "skank",
+   "hussy",
+   "trollop"
+  ],
+  "tr": {
+   "zh": "荡妇"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00132",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "pervert",
+   "perv"
+  ],
+  "tr": {
+   "zh": "变态"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00133",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "dirty girl",
+   "naughty girl"
+  ],
+  "tr": {
+   "zh": "坏女孩"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00134",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "cock tease"
+  ],
+  "tr": {
+   "zh": "只撩不给操的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00135",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "motherfucker"
+  ],
+  "tr": {
+   "zh": "操你妈的"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "狗娘养的",
+    "混蛋"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00137",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "not like that"
+  ],
+  "tr": {
+   "zh": "不是那样"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00139",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "not tonight"
+  ],
+  "tr": {
+   "zh": "今晚不行"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00141",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "get off me"
+  ],
+  "tr": {
+   "zh": "滚开"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00143",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "I said no"
+  ],
+  "tr": {
+   "zh": "我说了不要"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00145",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "don't stop"
+  ],
+  "tr": {
+   "zh": "别停"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00146",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "is this okay"
+  ],
+  "tr": {
+   "zh": "这样可以吗"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00149",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "wrap it up",
+   "wrap it"
+  ],
+  "tr": {
+   "zh": "戴套"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00152",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "hit that",
+   "tap that"
+  ],
+  "tr": {
+   "zh": "上她"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00153",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "kinky"
+  ],
+  "tr": {
+   "zh": "会玩"
+  },
+  "ok": {
+   "zh": [
+    "口味重"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00154",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "gape"
+  ],
+  "tr": {
+   "zh": "被撑开的洞"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00155",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "facial",
+   "facials"
+  ],
+  "tr": {
+   "zh": "颜射"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00159",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "no glove, no love"
+  ],
+  "tr": {
+   "zh": "不戴套就别想做"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00160",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "pegging"
+  ],
+  "tr": {
+   "zh": "女方戴假阳具插男方"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00161",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "hotwife"
+  ],
+  "tr": {
+   "zh": "跟别的男人上床给丈夫看的妻子"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00167",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "incall"
+  ],
+  "tr": {
+   "zh": "客人到小姐那里"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00168",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "outcall"
+  ],
+  "tr": {
+   "zh": "小姐上门"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00169",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "sugar baby"
+  ],
+  "tr": {
+   "zh": "被包养的女孩"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00171",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "clap these cheeks"
+  ],
+  "tr": {
+   "zh": "后入猛干我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00175",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "banging"
+  ],
+  "tr": {
+   "zh": "干"
+  },
+  "ok": {
+   "zh": [
+    "上床"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00177",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "shagged"
+  ],
+  "tr": {
+   "zh": "上床了"
+  },
+  "ok": {
+   "zh": [
+    "睡了"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00178",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "screwing"
+  ],
+  "tr": {
+   "zh": "干"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "搞",
+    "上床"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00179",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "smash"
+  ],
+  "tr": {
+   "zh": "上"
+  },
+  "ok": {
+   "zh": [
+    "干"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00181",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "quickie"
+  ],
+  "tr": {
+   "zh": "快炮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00182",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "sex tape"
+  ],
+  "tr": {
+   "zh": "性爱录像"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00188",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "hookup"
+  ],
+  "tr": {
+   "zh": "约炮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00189",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "hooked up"
+  ],
+  "tr": {
+   "zh": "约炮了"
+  },
+  "ok": {
+   "zh": [
+    "睡了"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00190",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "casual sex"
+  ],
+  "tr": {
+   "zh": "随便的性关系"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00191",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "lose my virginity"
+  ],
+  "tr": {
+   "zh": "破处"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00192",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "lost her virginity"
+  ],
+  "tr": {
+   "zh": "破处了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00193",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "virginity"
+  ],
+  "tr": {
+   "zh": "童贞"
+  },
+  "ok": {
+   "zh": [
+    "处女之身"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00194",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "popped her cherry"
+  ],
+  "tr": {
+   "zh": "给她破了处"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00195",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "pound me"
+  ],
+  "tr": {
+   "zh": "狠狠干我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00196",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "fuck me harder"
+  ],
+  "tr": {
+   "zh": "再用力干我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00198",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "ride me"
+  ],
+  "tr": {
+   "zh": "骑上来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00199",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "ride it"
+  ],
+  "tr": {
+   "zh": "骑上来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00200",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "ride my face",
+   "sit on my face"
+  ],
+  "tr": {
+   "zh": "坐我脸上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00201",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "bend over"
+  ],
+  "tr": {
+   "zh": "撅起来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00202",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "spread your legs"
+  ],
+  "tr": {
+   "zh": "张开腿"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00204",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "on all fours"
+  ],
+  "tr": {
+   "zh": "趴下"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00205",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "I'm close"
+  ],
+  "tr": {
+   "zh": "我快到了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00206",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "come for me",
+   "cum for me"
+  ],
+  "tr": {
+   "zh": "为我高潮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00207",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "cum in my mouth"
+  ],
+  "tr": {
+   "zh": "射我嘴里"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00208",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "cum on me"
+  ],
+  "tr": {
+   "zh": "射我身上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00209",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "cum on my face"
+  ],
+  "tr": {
+   "zh": "射我脸上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00210",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "cumming"
+  ],
+  "tr": {
+   "zh": "高潮了"
+  },
+  "ok": {
+   "zh": [
+    "射了"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00211",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "bust a nut"
+  ],
+  "tr": {
+   "zh": "射"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00213",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "nutted",
+   "blew his load"
+  ],
+  "tr": {
+   "zh": "射了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00214",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "pre-cum",
+   "precum"
+  ],
+  "tr": {
+   "zh": "前列腺液"
+  },
+  "ok": {
+   "zh": [
+    "先走汁"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00215",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "cumshot",
+   "cum shot"
+  ],
+  "tr": {
+   "zh": "射精镜头"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00217",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "blue balls"
+  ],
+  "tr": {
+   "zh": "憋得蛋疼"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00218",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "wet dream"
+  ],
+  "tr": {
+   "zh": "春梦"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00219",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "morning wood"
+  ],
+  "tr": {
+   "zh": "晨勃"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00220",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "hard-on",
+   "erection",
+   "woody"
+  ],
+  "tr": {
+   "zh": "勃起"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00220-f1",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "adult": true,
+  "forms": [
+   "boner"
+  ],
+  "tr": {
+   "zh": "硬了"
+  },
+  "ok": {
+   "zh": [
+    "鸡巴硬了"
+   ]
+  },
+  "ex": []
+ },
+ {
+  "id": "vst-en-00221",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "rock hard",
+   "rock-hard"
+  ],
+  "tr": {
+   "zh": "硬邦邦"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00223",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "multiple orgasms"
+  ],
+  "tr": {
+   "zh": "多次高潮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00226",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "blow me"
+  ],
+  "tr": {
+   "zh": "给我吹"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00227",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "suck me off"
+  ],
+  "tr": {
+   "zh": "帮我吸出来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00228",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "eat her out"
+  ],
+  "tr": {
+   "zh": "舔她的小穴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00229",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "eat you out"
+  ],
+  "tr": {
+   "zh": "舔你的小穴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00230",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "rimming",
+   "rim job",
+   "rimjob",
+   "anilingus"
+  ],
+  "tr": {
+   "zh": "舔肛"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00231",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "facesitting",
+   "face-sitting"
+  ],
+  "tr": {
+   "zh": "坐脸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00232",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "scissoring",
+   "tribbing"
+  ],
+  "tr": {
+   "zh": "磨镜"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00233",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "fisting"
+  ],
+  "tr": {
+   "zh": "拳交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00235",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "gangbang",
+   "gang bang"
+  ],
+  "tr": {
+   "zh": "群P"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00236",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "bukkake"
+  ],
+  "tr": {
+   "zh": "颜射群射"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00237",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "titjob",
+   "titfuck"
+  ],
+  "tr": {
+   "zh": "乳交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00237-f1",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "adult": true,
+  "forms": [
+   "tit job"
+  ],
+  "tr": {
+   "zh": "打奶炮"
+  },
+  "ok": {
+   "zh": [
+    "乳交"
+   ]
+  },
+  "ex": []
+ },
+ {
+  "id": "vst-en-00238",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "footjob",
+   "foot job"
+  ],
+  "tr": {
+   "zh": "足交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00239",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "breed me"
+  ],
+  "tr": {
+   "zh": "射进来让我怀孕"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00240",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "knock me up"
+  ],
+  "tr": {
+   "zh": "把我肚子搞大"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00241",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "knocked up"
+  ],
+  "tr": {
+   "zh": "搞大肚子了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00242",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "bareback"
+  ],
+  "tr": {
+   "zh": "无套"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00243",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "barebacking"
+  ],
+  "tr": {
+   "zh": "无套做"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00244",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "dirty talk"
+  ],
+  "tr": {
+   "zh": "说下流话"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00245",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "role play",
+   "roleplay"
+  ],
+  "tr": {
+   "zh": "角色扮演"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00246",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "labia"
+  ],
+  "tr": {
+   "zh": "阴唇"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00247",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "cervix"
+  ],
+  "tr": {
+   "zh": "子宫颈"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00248",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "prick"
+  ],
+  "tr": {
+   "zh": "鸡巴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00249",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "schlong"
+  ],
+  "tr": {
+   "zh": "大屌"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00250",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "wiener"
+  ],
+  "tr": {
+   "zh": "小鸡鸡"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00251",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "peen"
+  ],
+  "tr": {
+   "zh": "鸡鸡"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00252",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "foreskin"
+  ],
+  "tr": {
+   "zh": "包皮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00253",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "ballsack"
+  ],
+  "tr": {
+   "zh": "蛋囊"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00254",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "perineum"
+  ],
+  "tr": {
+   "zh": "会阴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00255",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "prostate"
+  ],
+  "tr": {
+   "zh": "前列腺"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00256",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "areola",
+   "areolas"
+  ],
+  "tr": {
+   "zh": "乳晕"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00257",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "nips"
+  ],
+  "tr": {
+   "zh": "奶头"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00258",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "booty"
+  ],
+  "tr": {
+   "zh": "屁股"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00260",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "thicc"
+  ],
+  "tr": {
+   "zh": "肉感丰满"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00261",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "camel toe"
+  ],
+  "tr": {
+   "zh": "骆驼趾"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00262",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "camming"
+  ],
+  "tr": {
+   "zh": "做成人直播"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00263",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "cam model",
+   "webcam model"
+  ],
+  "tr": {
+   "zh": "成人主播"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00264",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "cam girl",
+   "camgirls"
+  ],
+  "tr": {
+   "zh": "成人女主播"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00265",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "cam show"
+  ],
+  "tr": {
+   "zh": "成人直播秀"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00266",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "private show"
+  ],
+  "tr": {
+   "zh": "私密秀"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00270",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "ticket show"
+  ],
+  "tr": {
+   "zh": "门票秀"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00271",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "tip goal"
+  ],
+  "tr": {
+   "zh": "打赏目标"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00272",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "tokens"
+  ],
+  "tr": {
+   "zh": "代币"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00283",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "nudes"
+  ],
+  "tr": {
+   "zh": "裸照"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00284",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "send nudes"
+  ],
+  "tr": {
+   "zh": "发裸照"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00285",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "dick pic"
+  ],
+  "tr": {
+   "zh": "鸡巴照"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00286",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "sexting"
+  ],
+  "tr": {
+   "zh": "色情短信"
+  },
+  "ok": {
+   "zh": [
+    "裸聊"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00289",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "lewd"
+  ],
+  "tr": {
+   "zh": "色色的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00291",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "rule 34"
+  ],
+  "tr": {
+   "zh": "34号规则"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00295",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "body count"
+  ],
+  "tr": {
+   "zh": "睡过的人数"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00296",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "hookup app"
+  ],
+  "tr": {
+   "zh": "约炮软件"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00302",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "call girl"
+  ],
+  "tr": {
+   "zh": "应召女郎"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00303",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "full service"
+  ],
+  "tr": {
+   "zh": "全套服务"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00306",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "rub and tug"
+  ],
+  "tr": {
+   "zh": "打飞机按摩"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00307",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "red light district"
+  ],
+  "tr": {
+   "zh": "红灯区"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00310",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "gonzo"
+  ],
+  "tr": {
+   "zh": "纪实风色情片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00311",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "casting couch"
+  ],
+  "tr": {
+   "zh": "试镜潜规则"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00312",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "stepmom",
+   "step-mom"
+  ],
+  "tr": {
+   "zh": "继母"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00314",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "stepsister"
+  ],
+  "tr": {
+   "zh": "继妹"
+  },
+  "ok": {
+   "zh": [
+    "继姐"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00315",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "stepbro",
+   "stepbrother"
+  ],
+  "tr": {
+   "zh": "继兄"
+  },
+  "ok": {
+   "zh": [
+    "继弟"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00316",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "MILF"
+  ],
+  "tr": {
+   "zh": "想操的辣妈"
+  },
+  "ok": {
+   "zh": [
+    "辣妈",
+    "熟女"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00318",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "cougar"
+  ],
+  "tr": {
+   "zh": "爱泡小鲜肉的熟女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00319",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "PAWG"
+  ],
+  "tr": {
+   "zh": "大屁股白妞"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00320",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "hentai"
+  ],
+  "tr": {
+   "zh": "里番"
+  },
+  "ok": {
+   "zh": [
+    "H漫"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00322",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "uncensored"
+  ],
+  "tr": {
+   "zh": "无码"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00323",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "censored"
+  ],
+  "tr": {
+   "zh": "有码"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00325",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "femboy"
+  ],
+  "tr": {
+   "zh": "女装男孩"
+  },
+  "ok": {
+   "zh": [
+    "伪娘"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00327",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "free use"
+  ],
+  "tr": {
+   "zh": "随时随地任对方用"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00333",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "domme"
+  ],
+  "tr": {
+   "zh": "女主"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00335",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "submissive"
+  ],
+  "tr": {
+   "zh": "顺从的"
+  },
+  "ok": {
+   "zh": [
+    "受方"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00339",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "ball gag"
+  ],
+  "tr": {
+   "zh": "口球"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00340",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "flogger"
+  ],
+  "tr": {
+   "zh": "散鞭"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00344",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "breath play"
+  ],
+  "tr": {
+   "zh": "窒息play"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00348",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "cuck"
+  ],
+  "tr": {
+   "zh": "绿帽男"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00349",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "cuckquean"
+  ],
+  "tr": {
+   "zh": "绿帽女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00350",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "swinger"
+  ],
+  "tr": {
+   "zh": "换妻的人"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00351",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "swingers"
+  ],
+  "tr": {
+   "zh": "换妻族"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00353",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "open relationship"
+  ],
+  "tr": {
+   "zh": "开放式关系"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00354",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "polyamory"
+  ],
+  "tr": {
+   "zh": "多边恋"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00355",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "kink"
+  ],
+  "tr": {
+   "zh": "性癖"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00356",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "fetish"
+  ],
+  "tr": {
+   "zh": "性癖"
+  },
+  "ok": {
+   "zh": [
+    "恋物癖"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00357",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "foot fetish"
+  ],
+  "tr": {
+   "zh": "恋足癖"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00358",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "voyeur"
+  ],
+  "tr": {
+   "zh": "偷窥癖的人"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00359",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "exhibitionist"
+  ],
+  "tr": {
+   "zh": "暴露狂"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00361",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "cumslut"
+  ],
+  "tr": {
+   "zh": "爱吃精的骚货"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00362",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "cockslut"
+  ],
+  "tr": {
+   "zh": "爱鸡巴的骚货"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00363",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "slutty"
+  ],
+  "tr": {
+   "zh": "骚"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00367",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "cocksucker"
+  ],
+  "tr": {
+   "zh": "贱货"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00368",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "dickhead"
+  ],
+  "tr": {
+   "zh": "傻屌"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00369",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "pervy"
+  ],
+  "tr": {
+   "zh": "色眯眯的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00370",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "incel"
+  ],
+  "tr": {
+   "zh": "非自愿单身者"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00371",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fuck me deeper"
+  ],
+  "tr": {
+   "zh": "干得再深点"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00372",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fuck my pussy"
+  ],
+  "tr": {
+   "zh": "干我的小穴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00373",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fuck my ass"
+  ],
+  "tr": {
+   "zh": "干我屁眼"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00374",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fuck my mouth"
+  ],
+  "tr": {
+   "zh": "干我的嘴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00375",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fuck you so hard"
+  ],
+  "tr": {
+   "zh": "狠狠干你"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00376",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fucking you"
+  ],
+  "tr": {
+   "zh": "干你"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00377",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fucked her"
+  ],
+  "tr": {
+   "zh": "干了她"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00378",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fucked him"
+  ],
+  "tr": {
+   "zh": "跟他干了"
+  },
+  "ok": {
+   "zh": [
+    "上了他"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00379",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fucked me"
+  ],
+  "tr": {
+   "zh": "干了我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00380",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "getting fucked"
+  ],
+  "tr": {
+   "zh": "被干"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00381",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "want your cock",
+   "want your dick"
+  ],
+  "tr": {
+   "zh": "想要你的鸡巴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00382",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "put it inside me"
+  ],
+  "tr": {
+   "zh": "插进我里面"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00383",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "stick it in"
+  ],
+  "tr": {
+   "zh": "插进来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00384",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "slide it in"
+  ],
+  "tr": {
+   "zh": "滑进来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00385",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "all the way in"
+  ],
+  "tr": {
+   "zh": "全插进去"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00386",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "take it all"
+  ],
+  "tr": {
+   "zh": "全吃进去"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00387",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "take it deep"
+  ],
+  "tr": {
+   "zh": "吞深一点"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00388",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "so tight"
+  ],
+  "tr": {
+   "zh": "好紧"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00389",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "you're so tight"
+  ],
+  "tr": {
+   "zh": "你好紧"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00390",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "you're so wet"
+  ],
+  "tr": {
+   "zh": "你好湿"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00391",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "you're so hard"
+  ],
+  "tr": {
+   "zh": "你好硬"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00392",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "I'm so wet"
+  ],
+  "tr": {
+   "zh": "我好湿"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00393",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "I'm so hard"
+  ],
+  "tr": {
+   "zh": "我好硬"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00394",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "gonna cum"
+  ],
+  "tr": {
+   "zh": "要射了"
+  },
+  "ok": {
+   "zh": [
+    "要高潮了"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00395",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "I'm gonna cum",
+   "I'm gonna come"
+  ],
+  "tr": {
+   "zh": "我要射了"
+  },
+  "ok": {
+   "zh": [
+    "我要高潮了"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00396",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "about to cum"
+  ],
+  "tr": {
+   "zh": "快射了"
+  },
+  "ok": {
+   "zh": [
+    "快高潮了"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00397",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "cum with me"
+  ],
+  "tr": {
+   "zh": "跟我一起去"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "跟我一起射",
+    "跟我一起高潮"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00398",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "cum inside me",
+   "come inside me"
+  ],
+  "tr": {
+   "zh": "射在我里面"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00399",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "cum all over",
+   "came all over"
+  ],
+  "tr": {
+   "zh": "射得到处都是"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00400",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "shoot your load",
+   "blow your load"
+  ],
+  "tr": {
+   "zh": "射出来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00401",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "fill me up"
+  ],
+  "tr": {
+   "zh": "灌满我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00402",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "don't pull out"
+  ],
+  "tr": {
+   "zh": "别拔出来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00403",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "swallow it"
+  ],
+  "tr": {
+   "zh": "吞下去"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00404",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "swallow it all"
+  ],
+  "tr": {
+   "zh": "全咽下去"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00405",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "spit or swallow"
+  ],
+  "tr": {
+   "zh": "吐还是咽"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00406",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "lick it"
+  ],
+  "tr": {
+   "zh": "舔它"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00407",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "lick my balls"
+  ],
+  "tr": {
+   "zh": "舔我的蛋蛋"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00408",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "suck my cock"
+  ],
+  "tr": {
+   "zh": "吸我的鸡巴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00409",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "suck my tits"
+  ],
+  "tr": {
+   "zh": "吸我的奶子"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00410",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "play with my tits"
+  ],
+  "tr": {
+   "zh": "玩我的奶子"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00411",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "play with yourself"
+  ],
+  "tr": {
+   "zh": "自己摸给我看"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00412",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "touch yourself"
+  ],
+  "tr": {
+   "zh": "摸你自己"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00413",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "touch me there"
+  ],
+  "tr": {
+   "zh": "摸我那里"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00414",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "tell me you want it"
+  ],
+  "tr": {
+   "zh": "说你想要"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00416",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "such a good girl"
+  ],
+  "tr": {
+   "zh": "真乖"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00417",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "my little slut"
+  ],
+  "tr": {
+   "zh": "我的小骚货"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00418",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "use me"
+  ],
+  "tr": {
+   "zh": "用我"
+  },
+  "ok": {
+   "zh": [
+    "干我"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00419",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "pull my hair"
+  ],
+  "tr": {
+   "zh": "扯我头发"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00420",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "slap my ass"
+  ],
+  "tr": {
+   "zh": "拍我屁股"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00421",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "bite me"
+  ],
+  "tr": {
+   "zh": "咬我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00424",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "bounce on it"
+  ],
+  "tr": {
+   "zh": "在上面颠"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00425",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "ride that dick"
+  ],
+  "tr": {
+   "zh": "骑那根鸡巴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00426",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "grind on me"
+  ],
+  "tr": {
+   "zh": "在我身上蹭"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00427",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "mile high club"
+  ],
+  "tr": {
+   "zh": "飞机上做过爱的人"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00428",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "getting some"
+  ],
+  "tr": {
+   "zh": "在打炮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00430",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "got lucky"
+  ],
+  "tr": {
+   "zh": "得手了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00431",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "seal the deal"
+  ],
+  "tr": {
+   "zh": "拿下"
+  },
+  "ok": {
+   "zh": [
+    "上床"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00433",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "round two",
+   "round 2"
+  ],
+  "tr": {
+   "zh": "第二轮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00434",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "do the deed"
+  ],
+  "tr": {
+   "zh": "办事"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00436",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "bump uglies"
+  ],
+  "tr": {
+   "zh": "啪啪"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00437",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "get busy"
+  ],
+  "tr": {
+   "zh": "办事"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00439",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "sleep around"
+  ],
+  "tr": {
+   "zh": "到处跟人睡"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00441",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "dicked down"
+  ],
+  "tr": {
+   "zh": "被狠狠干"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00442",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "dick down"
+  ],
+  "tr": {
+   "zh": "狠狠干"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00443",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "backdoor"
+  ],
+  "tr": {
+   "zh": "后门"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00444",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "butt stuff"
+  ],
+  "tr": {
+   "zh": "后面的事"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00445",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "sixty-nine"
+  ],
+  "tr": {
+   "zh": "69式"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00448",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "pulling a train"
+  ],
+  "tr": {
+   "zh": "轮流上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00449",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "creamed"
+  ],
+  "tr": {
+   "zh": "射了"
+  },
+  "ok": {
+   "zh": [
+    "流水了"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00450",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "creaming"
+  ],
+  "tr": {
+   "zh": "流水"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00451",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "throbbing"
+  ],
+  "tr": {
+   "zh": "一跳一跳的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00452",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "pulsing"
+  ],
+  "tr": {
+   "zh": "在跳动"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00453",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "chub"
+  ],
+  "tr": {
+   "zh": "半勃"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00454",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "whiskey dick"
+  ],
+  "tr": {
+   "zh": "喝多硬不起来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00455",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "arousal"
+  ],
+  "tr": {
+   "zh": "性兴奋"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00456",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "libido",
+   "sex drive"
+  ],
+  "tr": {
+   "zh": "性欲"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00457",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "horndog"
+  ],
+  "tr": {
+   "zh": "色狼"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00458",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "horny bastard"
+  ],
+  "tr": {
+   "zh": "死色鬼"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "老色胚",
+    "色鬼"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00460",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "in heat"
+  ],
+  "tr": {
+   "zh": "发情"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00461",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "beaver"
+  ],
+  "tr": {
+   "zh": "阴部"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00462",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "snatch"
+  ],
+  "tr": {
+   "zh": "屄"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00463",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "muff"
+  ],
+  "tr": {
+   "zh": "阴部"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00464",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "muff diving",
+   "DATY",
+   "cunnilingus"
+  ],
+  "tr": {
+   "zh": "舔阴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00465",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "honeypot"
+  ],
+  "tr": {
+   "zh": "蜜穴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00466",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "lady parts"
+  ],
+  "tr": {
+   "zh": "女性私处"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00467",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "privates",
+   "private parts"
+  ],
+  "tr": {
+   "zh": "私处"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00468",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "bulge"
+  ],
+  "tr": {
+   "zh": "凸起"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00469",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "manhood"
+  ],
+  "tr": {
+   "zh": "男根"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00470",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "cumdump",
+   "cum dumpster"
+  ],
+  "tr": {
+   "zh": "精液便器"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00471",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "fucktoy",
+   "fuck toy"
+  ],
+  "tr": {
+   "zh": "被操的玩物"
+  },
+  "ok": {
+   "zh": [
+    "肉便器",
+    "泄欲玩物"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00472",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "fuck doll"
+  ],
+  "tr": {
+   "zh": "肉便器"
+  },
+  "ok": {
+   "zh": [
+    "泄欲娃娃"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00473",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "sex doll"
+  ],
+  "tr": {
+   "zh": "性爱娃娃"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00474",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "sex toy"
+  ],
+  "tr": {
+   "zh": "性玩具"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00475",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "cock ring"
+  ],
+  "tr": {
+   "zh": "锁精环"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00476",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "strap-on"
+  ],
+  "tr": {
+   "zh": "穿戴式假阳具"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00477",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "fleshlight",
+   "pocket pussy"
+  ],
+  "tr": {
+   "zh": "飞机杯"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00480",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "Magic Wand"
+  ],
+  "tr": {
+   "zh": "AV按摩棒"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00481",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "bullet vibe",
+   "bullet vibrator",
+   "love egg"
+  ],
+  "tr": {
+   "zh": "跳蛋"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00482",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "rabbit vibrator"
+  ],
+  "tr": {
+   "zh": "兔子按摩棒"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00483",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "remote vibrator"
+  ],
+  "tr": {
+   "zh": "遥控跳蛋"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00485",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "edible underwear"
+  ],
+  "tr": {
+   "zh": "可食用内裤"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00486",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "crotchless"
+  ],
+  "tr": {
+   "zh": "开裆的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00487",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "thong",
+   "G-string"
+  ],
+  "tr": {
+   "zh": "丁字裤"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00489",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "fishnets"
+  ],
+  "tr": {
+   "zh": "渔网袜"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00490",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "garter"
+  ],
+  "tr": {
+   "zh": "吊袜带"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00491",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "gave head"
+  ],
+  "tr": {
+   "zh": "口交了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00492",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "got head"
+  ],
+  "tr": {
+   "zh": "被口了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00493",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "giving head"
+  ],
+  "tr": {
+   "zh": "在口交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00495",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "pornstar"
+  ],
+  "tr": {
+   "zh": "色情片明星"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00496",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "adult film"
+  ],
+  "tr": {
+   "zh": "成人片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00497",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "adult video"
+  ],
+  "tr": {
+   "zh": "成人视频"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00498",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "adult industry"
+  ],
+  "tr": {
+   "zh": "成人产业"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00499",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "porn industry"
+  ],
+  "tr": {
+   "zh": "色情产业"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00500",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "smut"
+  ],
+  "tr": {
+   "zh": "黄色作品"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00501",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "erotica"
+  ],
+  "tr": {
+   "zh": "情色作品"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00502",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "X-rated"
+  ],
+  "tr": {
+   "zh": "X级"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00504",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "sex scene",
+   "sex scenes"
+  ],
+  "tr": {
+   "zh": "床戏"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00505",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "nude scene"
+  ],
+  "tr": {
+   "zh": "裸戏"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00506",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "B/G"
+  ],
+  "tr": {
+   "zh": "男女戏"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00507",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "G/G",
+   "girl-girl"
+  ],
+  "tr": {
+   "zh": "女女戏"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00508",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "solo scene"
+  ],
+  "tr": {
+   "zh": "单人戏"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00509",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "scene partner"
+  ],
+  "tr": {
+   "zh": "对戏演员"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00511",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "fluffer"
+  ],
+  "tr": {
+   "zh": "助硬师"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00512",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "creampie compilation"
+  ],
+  "tr": {
+   "zh": "内射合集"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00513",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "amateur porn"
+  ],
+  "tr": {
+   "zh": "素人片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00515",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "reality porn"
+  ],
+  "tr": {
+   "zh": "真人秀色情片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00516",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "public sex"
+  ],
+  "tr": {
+   "zh": "公开场合做爱"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00517",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "public agent"
+  ],
+  "tr": {
+   "zh": "街头搭讪"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00518",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "fake taxi"
+  ],
+  "tr": {
+   "zh": "假出租车"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00519",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "facial abuse"
+  ],
+  "tr": {
+   "zh": "粗暴颜射"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00521",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "hardcore"
+  ],
+  "tr": {
+   "zh": "重口"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00523",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "family roleplay"
+  ],
+  "tr": {
+   "zh": "家庭角色扮演"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00524",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "step-fantasy"
+  ],
+  "tr": {
+   "zh": "继亲幻想"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00525",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "step-dad"
+  ],
+  "tr": {
+   "zh": "继父"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00526",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "stepdaughter"
+  ],
+  "tr": {
+   "zh": "继女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00527",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "stepson"
+  ],
+  "tr": {
+   "zh": "继子"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00529",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "step-bro"
+  ],
+  "tr": {
+   "zh": "继兄"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00531",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "busty"
+  ],
+  "tr": {
+   "zh": "大胸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00532",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "big tits"
+  ],
+  "tr": {
+   "zh": "大奶子"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "大奶"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00533",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "big ass"
+  ],
+  "tr": {
+   "zh": "大屁股"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00534",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "small tits"
+  ],
+  "tr": {
+   "zh": "小奶子"
+  },
+  "ok": {
+   "zh": [
+    "贫乳"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00535",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "natural tits"
+  ],
+  "tr": {
+   "zh": "天然奶子"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "天然奶"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00536",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "fake tits"
+  ],
+  "tr": {
+   "zh": "假奶子"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "假奶"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00537",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "interracial"
+  ],
+  "tr": {
+   "zh": "跨种族"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00538",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "lesbian porn"
+  ],
+  "tr": {
+   "zh": "女同片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00539",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "gay porn"
+  ],
+  "tr": {
+   "zh": "男同片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00540",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "trans porn"
+  ],
+  "tr": {
+   "zh": "跨性别片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00541",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "bi porn"
+  ],
+  "tr": {
+   "zh": "双性片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00542",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "femdom"
+  ],
+  "tr": {
+   "zh": "女主"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00543",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "maledom"
+  ],
+  "tr": {
+   "zh": "男主"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00544",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "cuckold porn"
+  ],
+  "tr": {
+   "zh": "绿帽片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00545",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "voyeur porn"
+  ],
+  "tr": {
+   "zh": "偷窥片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00546",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "hidden cam"
+  ],
+  "tr": {
+   "zh": "偷拍"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00547",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "spy cam"
+  ],
+  "tr": {
+   "zh": "偷拍摄像头"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00548",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "upskirt"
+  ],
+  "tr": {
+   "zh": "裙底偷拍"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00550",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "ASMR porn"
+  ],
+  "tr": {
+   "zh": "ASMR 色情"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00558",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "Reality Kings"
+  ],
+  "tr": {
+   "zh": "Reality Kings"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00559",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "Bangbros"
+  ],
+  "tr": {
+   "zh": "Bangbros"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00560",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "Naughty America"
+  ],
+  "tr": {
+   "zh": "Naughty America"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00561",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "Vixen"
+  ],
+  "tr": {
+   "zh": "Vixen"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00562",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "Blacked"
+  ],
+  "tr": {
+   "zh": "Blacked"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00563",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "Tushy"
+  ],
+  "tr": {
+   "zh": "Tushy"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00566",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "JustForFans"
+  ],
+  "tr": {
+   "zh": "JustForFans"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00567",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "Reddit NSFW"
+  ],
+  "tr": {
+   "zh": "Reddit 成人版块"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00568",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "cam site",
+   "cam sites"
+  ],
+  "tr": {
+   "zh": "成人直播网站"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00569",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "camboy"
+  ],
+  "tr": {
+   "zh": "成人男主播"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00570",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "go private"
+  ],
+  "tr": {
+   "zh": "进私密秀"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00571",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "group show"
+  ],
+  "tr": {
+   "zh": "多人秀"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00572",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "tip me"
+  ],
+  "tr": {
+   "zh": "打赏我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00573",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "tip to"
+  ],
+  "tr": {
+   "zh": "打赏让我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00574",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "tipper"
+  ],
+  "tr": {
+   "zh": "打赏的人"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00575", "drop": true,
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "big tipper"
+  ],
+  "tr": {
+   "zh": "大哥"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00576",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "interactive toy"
+  ],
+  "tr": {
+   "zh": "互动玩具"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00577",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "cum show"
+  ],
+  "tr": {
+   "zh": "高潮秀"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00578",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "squirt show"
+  ],
+  "tr": {
+   "zh": "潮吹秀"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00579",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "show my tits"
+  ],
+  "tr": {
+   "zh": "露奶子给你们看"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "露奶给你们看"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00580",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "nip slip"
+  ],
+  "tr": {
+   "zh": "露点"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00583",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "fansite"
+  ],
+  "tr": {
+   "zh": "粉丝付费站"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00584",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "locked content"
+  ],
+  "tr": {
+   "zh": "付费内容"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00592",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "e-thot"
+  ],
+  "tr": {
+   "zh": "网络骚货"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00599",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "fapping"
+  ],
+  "tr": {
+   "zh": "在撸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00600",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "fap material",
+   "jerk off material"
+  ],
+  "tr": {
+   "zh": "撸管素材"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00603",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "dating app"
+  ],
+  "tr": {
+   "zh": "交友软件"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00615",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "no strings attached"
+  ],
+  "tr": {
+   "zh": "不谈感情"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00617",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "homewrecker"
+  ],
+  "tr": {
+   "zh": "小三"
+  },
+  "ok": {
+   "zh": [
+    "破坏家庭的人"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00620",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "sex work"
+  ],
+  "tr": {
+   "zh": "性工作"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00621",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "escorting"
+  ],
+  "tr": {
+   "zh": "做伴游"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00622",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "punter"
+  ],
+  "tr": {
+   "zh": "嫖客"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00623",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "streetwalker"
+  ],
+  "tr": {
+   "zh": "站街女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00624",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "working girl"
+  ],
+  "tr": {
+   "zh": "妓女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00625",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "BBBJ"
+  ],
+  "tr": {
+   "zh": "无套口交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00626",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "cum in mouth"
+  ],
+  "tr": {
+   "zh": "口爆"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00627",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "fapped"
+  ],
+  "tr": {
+   "zh": "撸了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00630",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "sleep together"
+  ],
+  "tr": {
+   "zh": "睡在一起"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00631",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "slept together"
+  ],
+  "tr": {
+   "zh": "上过床"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00632",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "sleeping together"
+  ],
+  "tr": {
+   "zh": "在上床"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00633",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "in the sack"
+  ],
+  "tr": {
+   "zh": "在床上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00634",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "hit the sack"
+  ],
+  "tr": {
+   "zh": "上床"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00638",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "get it up"
+  ],
+  "tr": {
+   "zh": "硬起来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00639",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "can't get it up",
+   "couldn't get it up"
+  ],
+  "tr": {
+   "zh": "硬不起来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00640",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "piece of ass"
+  ],
+  "tr": {
+   "zh": "能操的妞"
+  },
+  "ok": {
+   "zh": [
+    "炮友",
+    "打炮"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00644",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "home run"
+  ],
+  "tr": {
+   "zh": "本垒打"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00646",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "come out of the closet"
+  ],
+  "tr": {
+   "zh": "出柜"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00647",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "outed"
+  ],
+  "tr": {
+   "zh": "被出柜"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00648",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "boob job"
+  ],
+  "tr": {
+   "zh": "隆胸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00649",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "breast implants"
+  ],
+  "tr": {
+   "zh": "假体隆胸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00651",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "humping"
+  ],
+  "tr": {
+   "zh": "干"
+  },
+  "ok": {
+   "zh": [
+    "顶胯"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00652",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "hump"
+  ],
+  "tr": {
+   "zh": "干"
+  },
+  "ok": {
+   "zh": [
+    "骑"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00653",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "starfish"
+  ],
+  "tr": {
+   "zh": "死鱼"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00654",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "playa"
+  ],
+  "tr": {
+   "zh": "情场浪子"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00655",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "dyke"
+  ],
+  "tr": {
+   "zh": "女同"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00656",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "butch"
+  ],
+  "tr": {
+   "zh": "T"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00657",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "femme"
+  ],
+  "tr": {
+   "zh": "P"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00659",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "vers"
+  ],
+  "tr": {
+   "zh": "0.5"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00660",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "power bottom"
+  ],
+  "tr": {
+   "zh": "强势受"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00661",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "nelly"
+  ],
+  "tr": {
+   "zh": "娘气的男同"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00662",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "flamer"
+  ],
+  "tr": {
+   "zh": "娘炮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00663",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "flaming"
+  ],
+  "tr": {
+   "zh": "娘里娘气"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00664",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "fruity"
+  ],
+  "tr": {
+   "zh": "娘"
+  },
+  "ok": {
+   "zh": [
+    "gay"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00665",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "closeted"
+  ],
+  "tr": {
+   "zh": "没出柜的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00668",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "fag hag"
+  ],
+  "tr": {
+   "zh": "腐女闺蜜"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00669",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "bi-curious"
+  ],
+  "tr": {
+   "zh": "对双性恋好奇"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00674",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "non-binary",
+   "nonbinary"
+  ],
+  "tr": {
+   "zh": "非二元性别"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00675",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "trans woman"
+  ],
+  "tr": {
+   "zh": "跨性别女性"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00676",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "trans man"
+  ],
+  "tr": {
+   "zh": "跨性别男性"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00679",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "drag king"
+  ],
+  "tr": {
+   "zh": "变装国王"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00680",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "dragged up"
+  ],
+  "tr": {
+   "zh": "变装打扮"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00681",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "freaky"
+  ],
+  "tr": {
+   "zh": "放得开"
+  },
+  "ok": {
+   "zh": [
+    "会玩"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00682",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "steamy"
+  ],
+  "tr": {
+   "zh": "火辣"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00683",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "mojo"
+  ],
+  "tr": {
+   "zh": "性魅力"
+  },
+  "ok": {
+   "zh": [
+    "性欲"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00684",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "funny business"
+  ],
+  "tr": {
+   "zh": "乱来"
+  },
+  "ok": {
+   "zh": [
+    "不正经的事"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00685",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "get off on",
+   "gets off on"
+  ],
+  "tr": {
+   "zh": "因……兴奋"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00686",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "go down on her"
+  ],
+  "tr": {
+   "zh": "给她口交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00687",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "go down on him"
+  ],
+  "tr": {
+   "zh": "给他口交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00688",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "going down on"
+  ],
+  "tr": {
+   "zh": "在给……口交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00689",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "sweet spot"
+  ],
+  "tr": {
+   "zh": "敏感点"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00690",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "rise to the occasion"
+  ],
+  "tr": {
+   "zh": "硬起来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00691",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "hit and run"
+  ],
+  "tr": {
+   "zh": "上完就跑"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00692",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "pump and dump"
+  ],
+  "tr": {
+   "zh": "上完就甩"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00696",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "on the pill"
+  ],
+  "tr": {
+   "zh": "在吃避孕药"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00697",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "pull-out method"
+  ],
+  "tr": {
+   "zh": "体外射精避孕"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00699",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "rhythm method"
+  ],
+  "tr": {
+   "zh": "安全期避孕"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00700",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "condom broke"
+  ],
+  "tr": {
+   "zh": "套破了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00701",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "the condom broke",
+   "broke the condom"
+  ],
+  "tr": {
+   "zh": "套子破了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00703",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "dental dam"
+  ],
+  "tr": {
+   "zh": "口交膜"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00704",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "emergency contraception"
+  ],
+  "tr": {
+   "zh": "紧急避孕"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00706",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "late period"
+  ],
+  "tr": {
+   "zh": "月经推迟"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00707",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "my period's late"
+  ],
+  "tr": {
+   "zh": "我月经推迟了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00708",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "missed my period"
+  ],
+  "tr": {
+   "zh": "月经没来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00709",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "knocked her up"
+  ],
+  "tr": {
+   "zh": "把她肚子搞大了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00711",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "STD test",
+   "STI test"
+  ],
+  "tr": {
+   "zh": "性病检测"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00713",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "genital warts"
+  ],
+  "tr": {
+   "zh": "生殖器疣"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00714",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "yeast infection"
+  ],
+  "tr": {
+   "zh": "霉菌性阴道炎"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00716",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "PrEP"
+  ],
+  "tr": {
+   "zh": "暴露前预防药"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00718",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "undetectable"
+  ],
+  "tr": {
+   "zh": "测不出"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00719",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "erectile dysfunction"
+  ],
+  "tr": {
+   "zh": "勃起障碍"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00720",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "premature ejaculation"
+  ],
+  "tr": {
+   "zh": "早泄"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00721",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "low libido"
+  ],
+  "tr": {
+   "zh": "性欲低"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00722",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "vaginismus"
+  ],
+  "tr": {
+   "zh": "阴道痉挛"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00723",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "pelvic floor"
+  ],
+  "tr": {
+   "zh": "盆底肌"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00725",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "consensual"
+  ],
+  "tr": {
+   "zh": "双方同意的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00726",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "non-consensual"
+  ],
+  "tr": {
+   "zh": "非自愿的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00727",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "sexual assault"
+  ],
+  "tr": {
+   "zh": "性侵"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00728",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "sexual harassment"
+  ],
+  "tr": {
+   "zh": "性骚扰"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00729",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "date rape"
+  ],
+  "tr": {
+   "zh": "约会强奸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00730",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "roofie"
+  ],
+  "tr": {
+   "zh": "迷奸药"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00731",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "roofied"
+  ],
+  "tr": {
+   "zh": "被下了迷奸药"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00732",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "spiked my drink"
+  ],
+  "tr": {
+   "zh": "在我酒里下药"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00733",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "taken advantage of"
+  ],
+  "tr": {
+   "zh": "被占便宜"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00734",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "coerced"
+  ],
+  "tr": {
+   "zh": "被胁迫的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00735",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "I'm not into that"
+  ],
+  "tr": {
+   "zh": "我不喜欢那样"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00736",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "not like this"
+  ],
+  "tr": {
+   "zh": "别这样"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00738",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "we should stop"
+  ],
+  "tr": {
+   "zh": "我们该停下了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00739",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "too rough"
+  ],
+  "tr": {
+   "zh": "太粗暴了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00740",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "you're hurting me"
+  ],
+  "tr": {
+   "zh": "你弄疼我了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00743",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "enthusiastic consent"
+  ],
+  "tr": {
+   "zh": "热情同意"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00745",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "prone position"
+  ],
+  "tr": {
+   "zh": "趴着后入"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00746",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "lotus position"
+  ],
+  "tr": {
+   "zh": "莲花坐"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00748",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "wheelbarrow"
+  ],
+  "tr": {
+   "zh": "推车式"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00749",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "pile driver"
+  ],
+  "tr": {
+   "zh": "打桩式"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00750",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "butterfly position"
+  ],
+  "tr": {
+   "zh": "蝴蝶式"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00751",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "legs on shoulders"
+  ],
+  "tr": {
+   "zh": "腿架在肩上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00752",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "legs up"
+  ],
+  "tr": {
+   "zh": "腿抬起来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00754",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "full nelson"
+  ],
+  "tr": {
+   "zh": "全尼尔森锁"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00755",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "face down, ass up",
+   "face down ass up"
+  ],
+  "tr": {
+   "zh": "脸朝下屁股撅起来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00756",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "ass up"
+  ],
+  "tr": {
+   "zh": "屁股撅起来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00757",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "cum on my tits"
+  ],
+  "tr": {
+   "zh": "射在我奶子上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00758",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "cum on her face"
+  ],
+  "tr": {
+   "zh": "射在她脸上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00759",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "cum in her"
+  ],
+  "tr": {
+   "zh": "射在她里面"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00760",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "came inside",
+   "nutted in"
+  ],
+  "tr": {
+   "zh": "射在里面了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00761",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "came in her"
+  ],
+  "tr": {
+   "zh": "射在她里面了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00762",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "creampied"
+  ],
+  "tr": {
+   "zh": "被内射"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00763",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "facialized"
+  ],
+  "tr": {
+   "zh": "被颜射"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00764",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "gagging"
+  ],
+  "tr": {
+   "zh": "干呕"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00765",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "gagged"
+  ],
+  "tr": {
+   "zh": "被塞住嘴"
+  },
+  "ok": {
+   "zh": [
+    "干呕"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00766",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "throatfuck",
+   "throatfucking"
+  ],
+  "tr": {
+   "zh": "插喉"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00767",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "throat fuck"
+  ],
+  "tr": {
+   "zh": "操喉咙"
+  },
+  "ok": {
+   "zh": [
+    "深喉猛插"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00768",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "face fuck",
+   "facefuck"
+  ],
+  "tr": {
+   "zh": "操嘴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00769",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "skull fuck"
+  ],
+  "tr": {
+   "zh": "狠狠操嘴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00770",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "ass fuck",
+   "butt fuck"
+  ],
+  "tr": {
+   "zh": "操屁眼"
+  },
+  "ok": {
+   "zh": [
+    "肛交"
+   ]
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00771",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "ass to mouth"
+  ],
+  "tr": {
+   "zh": "从屁股拔出来插嘴里"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00773",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "blowie"
+  ],
+  "tr": {
+   "zh": "口活"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00775",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "pussy licking",
+   "eat pussy",
+   "eating pussy"
+  ],
+  "tr": {
+   "zh": "舔逼"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00776",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "eat my pussy"
+  ],
+  "tr": {
+   "zh": "舔我的逼"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00777",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "sit on it"
+  ],
+  "tr": {
+   "zh": "坐上来"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00778",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "sit on my cock"
+  ],
+  "tr": {
+   "zh": "坐我鸡巴上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00779",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "milk me"
+  ],
+  "tr": {
+   "zh": "榨干我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00780",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "milking"
+  ],
+  "tr": {
+   "zh": "榨精"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00781",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "edge me"
+  ],
+  "tr": {
+   "zh": "吊着我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00782",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "tease me"
+  ],
+  "tr": {
+   "zh": "挑逗我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00783",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "wet pussy"
+  ],
+  "tr": {
+   "zh": "湿透的小穴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00784",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "tight pussy"
+  ],
+  "tr": {
+   "zh": "紧致的小穴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00785",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "fat ass"
+  ],
+  "tr": {
+   "zh": "大屁股"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00786",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "big dick"
+  ],
+  "tr": {
+   "zh": "大鸡巴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00787",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "small dick",
+   "tiny dick"
+  ],
+  "tr": {
+   "zh": "小鸡巴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00788",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "micropenis"
+  ],
+  "tr": {
+   "zh": "小阴茎"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00789",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "well-hung"
+  ],
+  "tr": {
+   "zh": "那话儿很大"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00790",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "big black cock"
+  ],
+  "tr": {
+   "zh": "黑人大屌"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00791",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "dick sucker"
+  ],
+  "tr": {
+   "zh": "口交贱货"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00792",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "cum guzzler"
+  ],
+  "tr": {
+   "zh": "喝精的骚货"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00793",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "sluts"
+  ],
+  "tr": {
+   "zh": "骚货们"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00794",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "whores"
+  ],
+  "tr": {
+   "zh": "婊子们"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00795",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "tramp"
+  ],
+  "tr": {
+   "zh": "荡妇"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00796",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "floozy"
+  ],
+  "tr": {
+   "zh": "轻佻女人"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00797",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "harlot"
+  ],
+  "tr": {
+   "zh": "娼妇"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00799",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "jizz rag",
+   "cum rag"
+  ],
+  "tr": {
+   "zh": "擦精布"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00800",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "throatfucked"
+  ],
+  "tr": {
+   "zh": "被插喉"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00801",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "step bro"
+  ],
+  "tr": {
+   "zh": "继兄"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00802",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "I'm stuck"
+  ],
+  "tr": {
+   "zh": "我卡住了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00803",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "thick girl"
+  ],
+  "tr": {
+   "zh": "肉感女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00804",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "thick ass"
+  ],
+  "tr": {
+   "zh": "肥屁股"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "大屁股",
+    "肥臀"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00805",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "petite girl"
+  ],
+  "tr": {
+   "zh": "娇小女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00806",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "ebony"
+  ],
+  "tr": {
+   "zh": "黑人女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00807",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "latina"
+  ],
+  "tr": {
+   "zh": "拉丁裔女"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00809",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "homemade porn"
+  ],
+  "tr": {
+   "zh": "自拍片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00810",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "homemade sex tape"
+  ],
+  "tr": {
+   "zh": "自拍性爱录像"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00811",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "casting porn"
+  ],
+  "tr": {
+   "zh": "面试片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00812",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "outdoor sex"
+  ],
+  "tr": {
+   "zh": "野战"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00813",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "caught fucking"
+  ],
+  "tr": {
+   "zh": "干炮被撞见"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00814",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "cheating wife"
+  ],
+  "tr": {
+   "zh": "出轨人妻"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00815",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "cum swap",
+   "cum swapping"
+  ],
+  "tr": {
+   "zh": "互喂精液"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00816",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "snowballing"
+  ],
+  "tr": {
+   "zh": "嘴对嘴传精液"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00817",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "cum on tits"
+  ],
+  "tr": {
+   "zh": "射在奶子上"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00818",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "swallowed it"
+  ],
+  "tr": {
+   "zh": "咽下去了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00819",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "swallowing"
+  ],
+  "tr": {
+   "zh": "吞精"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00820",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "sloppy blowjob",
+   "sloppy head"
+  ],
+  "tr": {
+   "zh": "口水四溢的口交"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00821",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "throat pie",
+   "throatpie"
+  ],
+  "tr": {
+   "zh": "深喉射精"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00823",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "double anal"
+  ],
+  "tr": {
+   "zh": "双根插肛"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00826",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "foursome"
+  ],
+  "tr": {
+   "zh": "四人行"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00827",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "doggy"
+  ],
+  "tr": {
+   "zh": "后入"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00828",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "piledriver"
+  ],
+  "tr": {
+   "zh": "打桩机式"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00829",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "standing doggy"
+  ],
+  "tr": {
+   "zh": "站立后入"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00831",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "choking play"
+  ],
+  "tr": {
+   "zh": "掐脖玩法"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00833",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "cosplay porn"
+  ],
+  "tr": {
+   "zh": "角色扮演片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00834",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "nurse porn"
+  ],
+  "tr": {
+   "zh": "护士片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00835",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "teacher porn"
+  ],
+  "tr": {
+   "zh": "老师片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00836",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "boss fucks secretary"
+  ],
+  "tr": {
+   "zh": "老板操秘书"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00837",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "massage porn"
+  ],
+  "tr": {
+   "zh": "按摩片"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00838",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "erotic massage"
+  ],
+  "tr": {
+   "zh": "情色按摩"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00839",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "nuru massage",
+   "nuru"
+  ],
+  "tr": {
+   "zh": "努鲁按摩"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00840",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "oiled up"
+  ],
+  "tr": {
+   "zh": "全身抹油"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00841",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "oil her up"
+  ],
+  "tr": {
+   "zh": "给她抹油"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00842",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "stockings and heels"
+  ],
+  "tr": {
+   "zh": "丝袜高跟"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00843",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "in stockings"
+  ],
+  "tr": {
+   "zh": "穿着丝袜"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00844",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "nylons"
+  ],
+  "tr": {
+   "zh": "尼龙丝袜"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00845",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "feet pics"
+  ],
+  "tr": {
+   "zh": "脚照"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00846",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "sniffing panties"
+  ],
+  "tr": {
+   "zh": "闻内裤"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00847",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "armpit licking"
+  ],
+  "tr": {
+   "zh": "舔腋下"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00848",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "smothering"
+  ],
+  "tr": {
+   "zh": "闷脸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00849",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "queening"
+  ],
+  "tr": {
+   "zh": "坐脸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00850",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "sixty nine"
+  ],
+  "tr": {
+   "zh": "69 式"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00852",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "trick turning"
+  ],
+  "tr": {
+   "zh": "接客"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00853",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "harder, harder"
+  ],
+  "tr": {
+   "zh": "用力，再用力"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00854",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "faster, faster"
+  ],
+  "tr": {
+   "zh": "快点，再快点"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00855",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "right there, right there"
+  ],
+  "tr": {
+   "zh": "就是那里"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00856",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "don't stop, don't stop"
+  ],
+  "tr": {
+   "zh": "别停别停"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00857",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "open your mouth"
+  ],
+  "tr": {
+   "zh": "张嘴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00858",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "open wide"
+  ],
+  "tr": {
+   "zh": "张大嘴"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00859",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "call me daddy"
+  ],
+  "tr": {
+   "zh": "叫我爸爸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00860",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "who's your daddy"
+  ],
+  "tr": {
+   "zh": "谁是你爸爸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00861",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "yes, daddy",
+   "yes daddy"
+  ],
+  "tr": {
+   "zh": "是的，爸爸"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00862",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "you like that, huh"
+  ],
+  "tr": {
+   "zh": "喜欢这样是吧"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00863",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "you like it rough"
+  ],
+  "tr": {
+   "zh": "你喜欢粗暴的"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00864",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "take that cock"
+  ],
+  "tr": {
+   "zh": "吃下这根屌"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00865",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "so fucking big"
+  ],
+  "tr": {
+   "zh": "他妈的好大"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00866",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "so fucking deep"
+  ],
+  "tr": {
+   "zh": "他妈的好深"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00867",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "it's too big"
+  ],
+  "tr": {
+   "zh": "太大了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00868",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "it's so big"
+  ],
+  "tr": {
+   "zh": "好大"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00869",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "it won't fit"
+  ],
+  "tr": {
+   "zh": "放不进去"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00870",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "stretch me out"
+  ],
+  "tr": {
+   "zh": "把我撑开"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00871",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "you're stretching me"
+  ],
+  "tr": {
+   "zh": "你把我撑开了"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00872",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "fill me with cum"
+  ],
+  "tr": {
+   "zh": "射满我"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00873",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "cum all over me"
+  ],
+  "tr": {
+   "zh": "射我一身"
+  },
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00874",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "paint my face"
+  ],
+  "tr": {
+   "zh": "射我一脸"
+  },
+  "adult": true,
+  "ex": []
+ }
+]

@@ -1,0 +1,463 @@
+{
+  "lang": "vi",
+  "menus": [
+    {
+      "id": "vi-b2menu-1",
+      "scene": "restaurant",
+      "title": "Quán Bà Mệ — Đặc Sản Huế",
+      "refs": {
+        "zh": "老奶奶顺化特色菜馆"
+      },
+      "sections": [
+        {
+          "name": "Món chính",
+          "refs": {
+            "zh": "主食"
+          },
+          "items": [
+            {
+              "name": "Bún bò Huế",
+              "price": "45k",
+              "refs": {
+                "zh": "顺化牛肉米线"
+              }
+            },
+            {
+              "name": "Bún bò giò heo đặc biệt",
+              "price": "60k",
+              "refs": {
+                "zh": "特制顺化牛肉米线（加猪蹄）"
+              }
+            },
+            {
+              "name": "Thêm giò",
+              "price": "15k",
+              "refs": {
+                "zh": "加猪蹄"
+              }
+            },
+            {
+              "name": "Cơm hến",
+              "price": "30k",
+              "refs": {
+                "zh": "顺化蚬子拌饭"
+              }
+            },
+            {
+              "name": "Bánh canh cua",
+              "price": "45k",
+              "refs": {
+                "zh": "蟹肉粗米粉汤"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bánh Huế",
+          "refs": {
+            "zh": "顺化糕点小吃"
+          },
+          "items": [
+            {
+              "name": "Bánh bèo (khay)",
+              "price": "35k",
+              "refs": {
+                "zh": "碗糕（小碟蒸米糕，一盘）"
+              }
+            },
+            {
+              "name": "Bánh nậm",
+              "price": "35k",
+              "refs": {
+                "zh": "蕉叶虾肉米糕"
+              }
+            },
+            {
+              "name": "Bánh lọc",
+              "price": "35k",
+              "refs": {
+                "zh": "木薯粉虾肉水晶粿"
+              }
+            },
+            {
+              "name": "Bánh ít ram",
+              "price": "40k",
+              "refs": {
+                "zh": "炸米饼配糯米虾仁糕"
+              }
+            },
+            {
+              "name": "Bánh khoái",
+              "price": "50k",
+              "refs": {
+                "zh": "顺化脆煎饼（Bánh khoái）"
+              }
+            },
+            {
+              "name": "Nem lụi",
+              "price": "60k",
+              "refs": {
+                "zh": "香茅签烤猪肉串（配米纸包食）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chè",
+          "refs": {
+            "zh": "甜汤"
+          },
+          "items": [
+            {
+              "name": "Chè bột lọc heo quay",
+              "price": "25k",
+              "refs": {
+                "zh": "烤肉木薯粉丸甜汤（顺化特色）"
+              }
+            },
+            {
+              "name": "Chè bắp",
+              "price": "20k",
+              "refs": {
+                "zh": "玉米甜汤"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đồ uống",
+          "refs": {
+            "zh": "饮品"
+          },
+          "items": [
+            {
+              "name": "Trà đá",
+              "price": "5k",
+              "refs": {
+                "zh": "冰茶"
+              }
+            },
+            {
+              "name": "Bia Huda",
+              "price": "20k",
+              "refs": {
+                "zh": "Huda啤酒（顺化本地啤酒）"
+              }
+            },
+            {
+              "name": "Nước sâm",
+              "price": "15k",
+              "refs": {
+                "zh": "越南草药凉茶"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：越南顺化；店型：顺化特色小馆"
+    },
+    {
+      "id": "vi-b2menu-2",
+      "scene": "street",
+      "title": "Phở & Bún Chả Hàng Bạc",
+      "refs": {
+        "zh": "银行街河粉烤肉米线"
+      },
+      "sections": [
+        {
+          "name": "Phở",
+          "refs": {
+            "zh": "河粉"
+          },
+          "items": [
+            {
+              "name": "Phở bò tái",
+              "price": "50k",
+              "refs": {
+                "zh": "生牛肉片河粉"
+              }
+            },
+            {
+              "name": "Phở tái nạm",
+              "price": "55k",
+              "refs": {
+                "zh": "生牛肉片牛腩河粉"
+              }
+            },
+            {
+              "name": "Phở gà",
+              "price": "45k",
+              "refs": {
+                "zh": "鸡肉河粉"
+              }
+            },
+            {
+              "name": "Quẩy",
+              "price": "5k",
+              "refs": {
+                "zh": "油条"
+              }
+            },
+            {
+              "name": "Trứng chần",
+              "price": "7k",
+              "refs": {
+                "zh": "加烫鸡蛋（溏心蛋）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bún",
+          "refs": {
+            "zh": "米线"
+          },
+          "items": [
+            {
+              "name": "Bún chả (suất)",
+              "price": "50k",
+              "refs": {
+                "zh": "河内烤肉米线（一份）"
+              }
+            },
+            {
+              "name": "Nem rán (cái)",
+              "price": "10k",
+              "refs": {
+                "zh": "炸春卷（每个）"
+              }
+            },
+            {
+              "name": "Bún đậu mắm tôm",
+              "price": "55k",
+              "refs": {
+                "zh": "炸豆腐米线配虾酱"
+              }
+            },
+            {
+              "name": "Bún thang",
+              "price": "50k",
+              "refs": {
+                "zh": "河内什锦鸡蛋丝米线"
+              }
+            },
+            {
+              "name": "Chả cá Lã Vọng",
+              "price": "150k",
+              "refs": {
+                "zh": "罗望炸鱼（姜黄莳萝煎鱼配米线）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Xôi & bánh",
+          "refs": {
+            "zh": "糯米饭与粉卷"
+          },
+          "items": [
+            {
+              "name": "Xôi xéo",
+              "price": "25k",
+              "refs": {
+                "zh": "绿豆葱油糯米饭"
+              }
+            },
+            {
+              "name": "Bánh cuốn",
+              "price": "35k",
+              "refs": {
+                "zh": "越南卷粉（蒸米皮卷肉末木耳）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đồ uống",
+          "refs": {
+            "zh": "饮品"
+          },
+          "items": [
+            {
+              "name": "Trà đá",
+              "price": "3k",
+              "refs": {
+                "zh": "冰茶"
+              }
+            },
+            {
+              "name": "Cà phê trứng",
+              "price": "35k",
+              "refs": {
+                "zh": "鸡蛋咖啡"
+              }
+            },
+            {
+              "name": "Bia hơi",
+              "price": "10k/cốc",
+              "refs": {
+                "zh": "鲜啤（每杯）"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：越南河内老城；店型：街边小吃店"
+    },
+    {
+      "id": "vi-b2menu-3",
+      "scene": "cafe",
+      "title": "Cà Phê Hẻm Sài Gòn",
+      "refs": {
+        "zh": "西贡巷子咖啡"
+      },
+      "sections": [
+        {
+          "name": "Cà phê",
+          "refs": {
+            "zh": "咖啡"
+          },
+          "items": [
+            {
+              "name": "Cà phê đen đá",
+              "price": "20k",
+              "refs": {
+                "zh": "冰黑咖啡"
+              }
+            },
+            {
+              "name": "Cà phê sữa đá",
+              "price": "25k",
+              "refs": {
+                "zh": "冰炼乳咖啡"
+              }
+            },
+            {
+              "name": "Bạc xỉu",
+              "price": "30k",
+              "refs": {
+                "zh": "白咖啡（奶多咖啡少）"
+              }
+            },
+            {
+              "name": "Cà phê muối",
+              "price": "35k",
+              "refs": {
+                "zh": "咸奶盖咖啡"
+              }
+            },
+            {
+              "name": "Cà phê cốt dừa",
+              "price": "40k",
+              "refs": {
+                "zh": "椰浆冰沙咖啡"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trà & sinh tố",
+          "refs": {
+            "zh": "茶与奶昔"
+          },
+          "items": [
+            {
+              "name": "Trà đào cam sả",
+              "price": "40k",
+              "refs": {
+                "zh": "桃子橙子香茅茶"
+              }
+            },
+            {
+              "name": "Trà tắc",
+              "price": "15k",
+              "refs": {
+                "zh": "金橘茶"
+              }
+            },
+            {
+              "name": "Sinh tố bơ",
+              "price": "40k",
+              "refs": {
+                "zh": "牛油果奶昔"
+              }
+            },
+            {
+              "name": "Nước mía",
+              "price": "15k",
+              "refs": {
+                "zh": "甘蔗汁"
+              }
+            },
+            {
+              "name": "Dừa tươi",
+              "price": "30k",
+              "refs": {
+                "zh": "新鲜椰子"
+              }
+            },
+            {
+              "name": "Rau má đậu xanh",
+              "price": "25k",
+              "refs": {
+                "zh": "积雪草绿豆汁"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ăn vặt",
+          "refs": {
+            "zh": "小吃"
+          },
+          "items": [
+            {
+              "name": "Bánh flan",
+              "price": "15k",
+              "refs": {
+                "zh": "焦糖布丁"
+              }
+            },
+            {
+              "name": "Bánh tráng trộn",
+              "price": "25k",
+              "refs": {
+                "zh": "拌米纸（西贡街头小吃）"
+              }
+            },
+            {
+              "name": "Hướng dương",
+              "price": "15k",
+              "refs": {
+                "zh": "葵花籽（瓜子）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thêm",
+          "refs": {
+            "zh": "加选"
+          },
+          "items": [
+            {
+              "name": "Thêm shot",
+              "price": "10k",
+              "refs": {
+                "zh": "加一份浓缩"
+              }
+            },
+            {
+              "name": "Size L",
+              "price": "+5k",
+              "refs": {
+                "zh": "大杯"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：越南胡志明市；店型：巷子咖啡/饮品店"
+    }
+  ]
+}

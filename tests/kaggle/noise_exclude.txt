@@ -1,0 +1,290 @@
+# 训练用噪声排除名单（D-001E 英语线和六语线共用，12-20 定）
+# 测试条件（acoustics.py 的 phone/noisy）混的噪声来自 release speech-e2e 的 noise-bank.tar.gz；训练时用到同一段录音会让测试分数虚高。
+# 规则：下面“整库排除”的语料一律不用来做训练增强（即使是同库其他文件，也是同样的麦克风/场景，太像测试）；
+#       MUSAN 只排除 noise 子集（测试 indoor 类用了它），music/speech 子集可用。
+# 训练噪声建议来源：WHAM! noise、FSD50K（去掉 ESC-50 同源片段）、DNS Challenge noise、MUSAN music、自录/合成粉红噪声；
+# 混响用 OpenSLR 26/28 的模拟/实测房间冲激响应（测试用的是 acoustics.py 现算的合成混响，参数不同也无妨）。
+# 人声嘈杂（babble）测试时用同语种测试集真人录音现叠 → 训练叠人声只用训练集/其他语料的说话声（MUSAN speech、LibriSpeech 等），别用 release speech-e2e 的 real-*/conv-* 录音。
+# 格式：exclude-corpus <名字> | exclude-file <noise-bank 内路径>（明细，便于按文件核对）| exclude-city <数据集> <城市>（文件名里的城市段）
+exclude-corpus DEMAND
+exclude-corpus CHiME-3-backgrounds
+exclude-corpus ESC-50
+exclude-corpus music_genres_small
+exclude-corpus MUSAN-noise
+# D-001Q / R61 场景条件（scene_near/scene_far）用的 release speech-e2e scene-bank.tar.gz：TUT Urban Acoustic Scenes 2018 development
+# （HF wetdog/TUT-urban-acoustic-scenes-2018-development，6 城市 Barcelona/Helsinki/London/Paris/Stockholm/Vienna 里随机抽，没记单文件）。
+# TAU 2019 / TAU 2020 Mobile development 是 2018 的扩展，很可能含同一批 2018 录音 → 训练用 TAU 2019/2020 时这 6 个城市整城不用，
+# 只用 2019 新增城市（Lisbon/Amsterdam/Lyon/Madrid/Milan/Prague，TAU 2020 dev 里有哪个用哪个）。
+exclude-corpus TUT-Urban-Acoustic-Scenes-2018
+exclude-city TAU-2019/2020 barcelona
+exclude-city TAU-2019/2020 helsinki
+exclude-city TAU-2019/2020 london
+exclude-city TAU-2019/2020 paris
+exclude-city TAU-2019/2020 stockholm
+exclude-city TAU-2019/2020 vienna
+exclude-file indoor/demand-dkitchen_001.flac	DEMAND DKITCHEN
+exclude-file indoor/demand-dkitchen_002.flac	DEMAND DKITCHEN
+exclude-file indoor/demand-dliving_001.flac	DEMAND DLIVING
+exclude-file indoor/demand-dliving_002.flac	DEMAND DLIVING
+exclude-file indoor/demand-dwashing_001.flac	DEMAND DWASHING
+exclude-file indoor/demand-dwashing_002.flac	DEMAND DWASHING
+exclude-file wind_rain/demand-nfield_001.flac	DEMAND NFIELD
+exclude-file wind_rain/demand-nfield_002.flac	DEMAND NFIELD
+exclude-file wind_rain/demand-npark_001.flac	DEMAND NPARK
+exclude-file wind_rain/demand-npark_002.flac	DEMAND NPARK
+exclude-file wind_rain/demand-nriver_001.flac	DEMAND NRIVER
+exclude-file wind_rain/demand-nriver_002.flac	DEMAND NRIVER
+exclude-file indoor/demand-ohallway_001.flac	DEMAND OHALLWAY
+exclude-file indoor/demand-ohallway_002.flac	DEMAND OHALLWAY
+exclude-file indoor/demand-omeeting_001.flac	DEMAND OMEETING
+exclude-file indoor/demand-omeeting_002.flac	DEMAND OMEETING
+exclude-file indoor/demand-ooffice_001.flac	DEMAND OOFFICE
+exclude-file indoor/demand-ooffice_002.flac	DEMAND OOFFICE
+exclude-file restaurant/demand-pcafeter_001.flac	DEMAND PCAFETER
+exclude-file restaurant/demand-pcafeter_002.flac	DEMAND PCAFETER
+exclude-file restaurant/demand-presto_001.flac	DEMAND PRESTO
+exclude-file restaurant/demand-presto_002.flac	DEMAND PRESTO
+exclude-file transport/demand-pstation_001.flac	DEMAND PSTATION
+exclude-file transport/demand-pstation_002.flac	DEMAND PSTATION
+exclude-file street/demand-spsquare_001.flac	DEMAND SPSQUARE
+exclude-file street/demand-spsquare_002.flac	DEMAND SPSQUARE
+exclude-file street/demand-straffic_001.flac	DEMAND STRAFFIC
+exclude-file street/demand-straffic_002.flac	DEMAND STRAFFIC
+exclude-file transport/demand-tbus_001.flac	DEMAND TBUS
+exclude-file transport/demand-tbus_002.flac	DEMAND TBUS
+exclude-file transport/demand-tcar_001.flac	DEMAND TCAR
+exclude-file transport/demand-tcar_002.flac	DEMAND TCAR
+exclude-file transport/demand-tmetro_001.flac	DEMAND TMETRO
+exclude-file transport/demand-tmetro_002.flac	DEMAND TMETRO
+exclude-file restaurant/chime3-caf_001.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_002.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_003.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_004.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_005.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_006.flac	CHiME-3 CAF
+exclude-file street/chime3-ped_001.flac	CHiME-3 PED
+exclude-file street/chime3-ped_002.flac	CHiME-3 PED
+exclude-file street/chime3-ped_003.flac	CHiME-3 PED
+exclude-file street/chime3-ped_004.flac	CHiME-3 PED
+exclude-file street/chime3-ped_005.flac	CHiME-3 PED
+exclude-file street/chime3-ped_006.flac	CHiME-3 PED
+exclude-file street/chime3-str_001.flac	CHiME-3 STR
+exclude-file street/chime3-str_002.flac	CHiME-3 STR
+exclude-file street/chime3-str_003.flac	CHiME-3 STR
+exclude-file street/chime3-str_004.flac	CHiME-3 STR
+exclude-file street/chime3-str_005.flac	CHiME-3 STR
+exclude-file street/chime3-str_006.flac	CHiME-3 STR
+exclude-file street/chime3-ped_007.flac	CHiME-3 PED
+exclude-file street/chime3-ped_008.flac	CHiME-3 PED
+exclude-file street/chime3-ped_009.flac	CHiME-3 PED
+exclude-file street/chime3-ped_010.flac	CHiME-3 PED
+exclude-file street/chime3-ped_011.flac	CHiME-3 PED
+exclude-file street/chime3-ped_012.flac	CHiME-3 PED
+exclude-file transport/chime3-bus_001.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_002.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_003.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_004.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_005.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_006.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_007.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_008.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_009.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_010.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_011.flac	CHiME-3 BUS
+exclude-file transport/chime3-bus_012.flac	CHiME-3 BUS
+exclude-file restaurant/chime3-caf_007.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_008.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_009.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_010.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_011.flac	CHiME-3 CAF
+exclude-file restaurant/chime3-caf_012.flac	CHiME-3 CAF
+exclude-file street/chime3-str_007.flac	CHiME-3 STR
+exclude-file street/chime3-str_008.flac	CHiME-3 STR
+exclude-file street/chime3-str_009.flac	CHiME-3 STR
+exclude-file street/chime3-str_010.flac	CHiME-3 STR
+exclude-file street/chime3-str_011.flac	CHiME-3 STR
+exclude-file street/chime3-str_012.flac	CHiME-3 STR
+exclude-file indoor/musan_001.flac	MUSAN noise/free-sound/noise-free-sound-0184.wav
+exclude-file indoor/musan_002.flac	MUSAN noise/free-sound/noise-free-sound-0720.wav
+exclude-file indoor/musan_003.flac	MUSAN noise/free-sound/noise-free-sound-0587.wav
+exclude-file indoor/musan_004.flac	MUSAN noise/free-sound/noise-free-sound-0779.wav
+exclude-file indoor/musan_005.flac	MUSAN noise/free-sound/noise-free-sound-0813.wav
+exclude-file indoor/musan_006.flac	MUSAN noise/free-sound/noise-free-sound-0606.wav
+exclude-file indoor/musan_007.flac	MUSAN noise/free-sound/noise-free-sound-0397.wav
+exclude-file indoor/musan_008.flac	MUSAN noise/free-sound/noise-free-sound-0739.wav
+exclude-file indoor/musan_009.flac	MUSAN noise/free-sound/noise-free-sound-0041.wav
+exclude-file indoor/musan_010.flac	MUSAN noise/free-sound/noise-free-sound-0277.wav
+exclude-file indoor/musan_011.flac	MUSAN noise/free-sound/noise-free-sound-0216.wav
+exclude-file indoor/musan_012.flac	MUSAN noise/free-sound/noise-free-sound-0636.wav
+exclude-file indoor/musan_013.flac	MUSAN noise/free-sound/noise-free-sound-0592.wav
+exclude-file indoor/musan_014.flac	MUSAN noise/free-sound/noise-free-sound-0517.wav
+exclude-file indoor/musan_015.flac	MUSAN noise/free-sound/noise-free-sound-0229.wav
+exclude-file indoor/musan_016.flac	MUSAN noise/free-sound/noise-free-sound-0498.wav
+exclude-file indoor/musan_017.flac	MUSAN noise/free-sound/noise-free-sound-0706.wav
+exclude-file indoor/musan_018.flac	MUSAN noise/free-sound/noise-free-sound-0728.wav
+exclude-file indoor/musan_019.flac	MUSAN noise/free-sound/noise-free-sound-0659.wav
+exclude-file indoor/musan_020.flac	MUSAN noise/free-sound/noise-free-sound-0289.wav
+exclude-file indoor/musan_021.flac	MUSAN noise/free-sound/noise-free-sound-0613.wav
+exclude-file indoor/musan_022.flac	MUSAN noise/free-sound/noise-free-sound-0070.wav
+exclude-file indoor/musan_023.flac	MUSAN noise/free-sound/noise-free-sound-0604.wav
+exclude-file indoor/musan_024.flac	MUSAN noise/sound-bible/noise-sound-bible-0061.wav
+exclude-file indoor/musan_025.flac	MUSAN noise/free-sound/noise-free-sound-0259.wav
+exclude-file indoor/musan_026.flac	MUSAN noise/free-sound/noise-free-sound-0578.wav
+exclude-file indoor/musan_027.flac	MUSAN noise/free-sound/noise-free-sound-0360.wav
+exclude-file indoor/musan_028.flac	MUSAN noise/free-sound/noise-free-sound-0000.wav
+exclude-file indoor/musan_029.flac	MUSAN noise/free-sound/noise-free-sound-0257.wav
+exclude-file indoor/musan_030.flac	MUSAN noise/free-sound/noise-free-sound-0290.wav
+exclude-file indoor/musan_031.flac	MUSAN noise/free-sound/noise-free-sound-0748.wav
+exclude-file indoor/musan_032.flac	MUSAN noise/free-sound/noise-free-sound-0324.wav
+exclude-file indoor/musan_033.flac	MUSAN noise/free-sound/noise-free-sound-0384.wav
+exclude-file indoor/musan_034.flac	MUSAN noise/free-sound/noise-free-sound-0552.wav
+exclude-file indoor/musan_035.flac	MUSAN noise/free-sound/noise-free-sound-0352.wav
+exclude-file indoor/musan_036.flac	MUSAN noise/free-sound/noise-free-sound-0402.wav
+exclude-file indoor/musan_037.flac	MUSAN noise/free-sound/noise-free-sound-0011.wav
+exclude-file indoor/musan_038.flac	MUSAN noise/sound-bible/noise-sound-bible-0065.wav
+exclude-file indoor/musan_039.flac	MUSAN noise/free-sound/noise-free-sound-0020.wav
+exclude-file indoor/musan_040.flac	MUSAN noise/free-sound/noise-free-sound-0567.wav
+exclude-file indoor/musan_041.flac	MUSAN noise/free-sound/noise-free-sound-0570.wav
+exclude-file indoor/musan_042.flac	MUSAN noise/free-sound/noise-free-sound-0461.wav
+exclude-file indoor/musan_043.flac	MUSAN noise/free-sound/noise-free-sound-0035.wav
+exclude-file indoor/musan_044.flac	MUSAN noise/free-sound/noise-free-sound-0623.wav
+exclude-file indoor/musan_045.flac	MUSAN noise/free-sound/noise-free-sound-0209.wav
+exclude-file indoor/musan_046.flac	MUSAN noise/free-sound/noise-free-sound-0102.wav
+exclude-file indoor/musan_047.flac	MUSAN noise/free-sound/noise-free-sound-0330.wav
+exclude-file indoor/musan_048.flac	MUSAN noise/free-sound/noise-free-sound-0280.wav
+exclude-file indoor/musan_049.flac	MUSAN noise/free-sound/noise-free-sound-0783.wav
+exclude-file indoor/musan_050.flac	MUSAN noise/free-sound/noise-free-sound-0677.wav
+exclude-file indoor/musan_051.flac	MUSAN noise/free-sound/noise-free-sound-0743.wav
+exclude-file indoor/musan_052.flac	MUSAN noise/free-sound/noise-free-sound-0704.wav
+exclude-file indoor/musan_053.flac	MUSAN noise/free-sound/noise-free-sound-0120.wav
+exclude-file indoor/musan_054.flac	MUSAN noise/free-sound/noise-free-sound-0646.wav
+exclude-file indoor/musan_055.flac	MUSAN noise/free-sound/noise-free-sound-0801.wav
+exclude-file indoor/musan_056.flac	MUSAN noise/free-sound/noise-free-sound-0382.wav
+exclude-file indoor/musan_057.flac	MUSAN noise/free-sound/noise-free-sound-0162.wav
+exclude-file indoor/musan_058.flac	MUSAN noise/free-sound/noise-free-sound-0560.wav
+exclude-file indoor/musan_059.flac	MUSAN noise/free-sound/noise-free-sound-0409.wav
+exclude-file indoor/musan_060.flac	MUSAN noise/free-sound/noise-free-sound-0755.wav
+exclude-file music_tv/music-music_genres_small_001.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_002.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_003.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_004.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_005.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_006.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_007.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_008.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_009.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_010.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_011.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_012.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_013.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_014.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_015.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_016.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_017.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_018.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_019.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_020.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_021.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_022.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_023.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_024.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_025.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_026.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_027.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_028.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_029.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_030.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_031.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_032.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_033.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_034.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_035.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_036.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_037.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_038.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_039.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_040.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_041.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_042.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_043.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_044.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_045.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_046.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_047.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_048.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_049.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_050.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_051.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_052.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_053.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_054.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_055.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_056.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_057.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_058.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_059.flac	lewtun/music_genres_small
+exclude-file music_tv/music-music_genres_small_060.flac	lewtun/music_genres_small
+exclude-file indoor/esc50-vacuum_cleaner_001.flac	ESC-50 vacuum_cleaner
+exclude-file indoor/esc50-vacuum_cleaner_002.flac	ESC-50 vacuum_cleaner
+exclude-file indoor/esc50-vacuum_cleaner_003.flac	ESC-50 vacuum_cleaner
+exclude-file indoor/esc50-vacuum_cleaner_004.flac	ESC-50 vacuum_cleaner
+exclude-file indoor/esc50-vacuum_cleaner_005.flac	ESC-50 vacuum_cleaner
+exclude-file wind_rain/esc50-thunderstorm_001.flac	ESC-50 thunderstorm
+exclude-file wind_rain/esc50-thunderstorm_002.flac	ESC-50 thunderstorm
+exclude-file wind_rain/esc50-thunderstorm_003.flac	ESC-50 thunderstorm
+exclude-file wind_rain/esc50-thunderstorm_004.flac	ESC-50 thunderstorm
+exclude-file wind_rain/esc50-thunderstorm_005.flac	ESC-50 thunderstorm
+exclude-file wind_rain/esc50-thunderstorm_006.flac	ESC-50 thunderstorm
+exclude-file wind_rain/esc50-thunderstorm_007.flac	ESC-50 thunderstorm
+exclude-file transport/esc50-airplane_001.flac	ESC-50 airplane
+exclude-file transport/esc50-airplane_002.flac	ESC-50 airplane
+exclude-file transport/esc50-airplane_003.flac	ESC-50 airplane
+exclude-file transport/esc50-airplane_004.flac	ESC-50 airplane
+exclude-file transport/esc50-airplane_005.flac	ESC-50 airplane
+exclude-file transport/esc50-airplane_006.flac	ESC-50 airplane
+exclude-file transport/esc50-airplane_007.flac	ESC-50 airplane
+exclude-file transport/esc50-train_001.flac	ESC-50 train
+exclude-file transport/esc50-train_002.flac	ESC-50 train
+exclude-file transport/esc50-train_003.flac	ESC-50 train
+exclude-file transport/esc50-train_004.flac	ESC-50 train
+exclude-file transport/esc50-train_005.flac	ESC-50 train
+exclude-file transport/esc50-train_006.flac	ESC-50 train
+exclude-file transport/esc50-train_007.flac	ESC-50 train
+exclude-file street/esc50-church_bells_001.flac	ESC-50 church_bells
+exclude-file street/esc50-church_bells_002.flac	ESC-50 church_bells
+exclude-file street/esc50-church_bells_003.flac	ESC-50 church_bells
+exclude-file street/esc50-church_bells_004.flac	ESC-50 church_bells
+exclude-file street/esc50-church_bells_005.flac	ESC-50 church_bells
+exclude-file street/esc50-church_bells_006.flac	ESC-50 church_bells
+exclude-file street/esc50-church_bells_007.flac	ESC-50 church_bells
+exclude-file wind_rain/esc50-wind_001.flac	ESC-50 wind
+exclude-file wind_rain/esc50-wind_002.flac	ESC-50 wind
+exclude-file wind_rain/esc50-wind_003.flac	ESC-50 wind
+exclude-file wind_rain/esc50-wind_004.flac	ESC-50 wind
+exclude-file wind_rain/esc50-wind_005.flac	ESC-50 wind
+exclude-file wind_rain/esc50-wind_006.flac	ESC-50 wind
+exclude-file wind_rain/esc50-wind_007.flac	ESC-50 wind
+exclude-file street/esc50-car_horn_001.flac	ESC-50 car_horn
+exclude-file street/esc50-car_horn_002.flac	ESC-50 car_horn
+exclude-file street/esc50-car_horn_003.flac	ESC-50 car_horn
+exclude-file street/esc50-car_horn_004.flac	ESC-50 car_horn
+exclude-file street/esc50-car_horn_005.flac	ESC-50 car_horn
+exclude-file street/esc50-car_horn_006.flac	ESC-50 car_horn
+exclude-file street/esc50-car_horn_007.flac	ESC-50 car_horn
+exclude-file wind_rain/esc50-rain_001.flac	ESC-50 rain
+exclude-file wind_rain/esc50-rain_002.flac	ESC-50 rain
+exclude-file wind_rain/esc50-rain_003.flac	ESC-50 rain
+exclude-file wind_rain/esc50-rain_004.flac	ESC-50 rain
+exclude-file wind_rain/esc50-rain_005.flac	ESC-50 rain
+exclude-file wind_rain/esc50-rain_006.flac	ESC-50 rain
+exclude-file wind_rain/esc50-rain_007.flac	ESC-50 rain
+exclude-file street/esc50-engine_001.flac	ESC-50 engine
+exclude-file street/esc50-engine_002.flac	ESC-50 engine
+exclude-file street/esc50-engine_003.flac	ESC-50 engine
+exclude-file street/esc50-engine_004.flac	ESC-50 engine
+exclude-file street/esc50-engine_005.flac	ESC-50 engine
+exclude-file street/esc50-engine_006.flac	ESC-50 engine
+exclude-file street/esc50-engine_007.flac	ESC-50 engine
+exclude-file street/esc50-siren_001.flac	ESC-50 siren
+exclude-file street/esc50-siren_002.flac	ESC-50 siren
+exclude-file street/esc50-siren_003.flac	ESC-50 siren

@@ -1,0 +1,40 @@
+name: 收音切段回放测试（R78 不漏听）
+# 改收音、放大、说话检测、切段时自动跑：把公开的英语长段录音按“手机在一边听外放”的条件重造（原速和 1.25 倍速、
+# 音量标称/小 3 dB/小 6 dB/连着短响、停顿 0.44/0.8/1.0 秒），按 App 的收音链路切段，
+# 查每个采样只交出一次、有人说话的部分交出去的比例。门槛见 tests/speech_e2e/capture_replay.py。
+on:
+  push:
+    paths:
+      - 'app/src/main/java/com/offlinetranslator/app/audio/**'
+      - 'app/src/main/java/com/offlinetranslator/app/cut/**'
+      - 'app/src/main/assets/cut/**'
+      - 'tests/speech_e2e/app_chain.py'
+      - 'tests/speech_e2e/smart_cut.py'
+      - 'tests/speech_e2e/capture_replay.py'
+      - '.github/workflows/capture-replay.yml'
+  workflow_dispatch:
+permissions: { contents: read }
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile
+      - name: 下载录音和说话检测模型
+        run: |
+          mkdir -p data models
+          gh release download speech-e2e -R ${{ github.repository }} -p lf-en-explain.tar.gz -O - | tar xz -C data
+          curl -fsSL -o models/silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+          # 按意思切段要的快识别（D-001D）
+          gh release download model-mirror -R ${{ github.repository }} -p voxnexus-asr-en-24m.tar.bz2 -O - | tar xj -C models
+          mv models/voxnexus-asr-en-24m models/voxnexus-en
+      - name: 回放
+        run: python3 tests/speech_e2e/capture_replay.py --wav-dir data --vad models/silero_vad.onnx --smart models/voxnexus-en --json capture-replay.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capture-replay, path: capture-replay.json }

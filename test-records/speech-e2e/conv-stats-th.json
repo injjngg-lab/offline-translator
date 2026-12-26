@@ -1,0 +1,92 @@
+{
+ "lang": "th",
+ "total": 1919,
+ "hours": 6.07,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "lotusdis_val": {
+   "n": 400,
+   "minutes": 29.7,
+   "styles": {
+    "conversational": 400
+   },
+   "speakers": 61,
+   "genders": {
+    "male": 167,
+    "female": 233
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "porjai_korat": {
+   "n": 300,
+   "minutes": 20.0,
+   "styles": {
+    "accented": 300
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 300
+   },
+   "accents": 2,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "nexdata_th": {
+   "n": 150,
+   "minutes": 11.9,
+   "styles": {
+    "conversational": 150
+   },
+   "speakers": 1,
+   "genders": {
+    "?": 150
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "tvspeech": {
+   "n": 570,
+   "minutes": 225.3,
+   "styles": {
+    "spontaneous": 570
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 570
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "isan": {
+   "n": 499,
+   "minutes": 77.3,
+   "styles": {
+    "accented": 499
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 499
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "lotusdis_val": "nectec/LOTUSDIS — LOTUSDIS 验证集：远场自然对话",
+  "porjai_korat": "CMKL/Porjai-Thai-voice-dataset-korat — Porjai 呵叻（Korat）方言泰语",
+  "nexdata_th": "Nexdata-AI/211-Hours-Thai-Full-Duplex-Spontaneous-Dialogue-Smartphone-speech-Data-Sample — Nexdata 泰语全双工自由对话样例",
+  "tvspeech": "typhoon-ai/TVSpeech — Typhoon TVSpeech：YouTube 财经/科技/综艺 vlog，真实环境口语（有噪声、抢话）",
+  "isan": "typhoon-ai/thai-dialect-isan-dataset — 伊森话（泰东北，和老挝语同源）看提示自由回答，泰文拼写；也当老挝语口语的代理参考"
+ }
+}

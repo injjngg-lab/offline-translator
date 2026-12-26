@@ -1,0 +1,23 @@
+{
+  "_comment": "性能门槛。device=中端真机目标（产品方案）；emulator=CI 模拟器宽松门槛（GitHub Actions x86_64 模拟器，约慢 5～10 倍）；baseline 由 perf_report.py --update-baseline 写入，留空表示还没有基线。所有指标越小越好。",
+  "regression_threshold": 0.10,
+  "metrics": {
+    "cold_start_ms":                {"label": "冷启动到首帧（am start -W）",   "unit": "ms", "device": 1200, "emulator": 8000,  "baseline": {"device": null, "emulator": null}},
+    "app_launch_first_frame_ms":    {"label": "打开对话页到首帧（ActivityScenario）", "unit": "ms", "device": 1200, "emulator": 8000,  "baseline": {"device": null, "emulator": null}},
+    "load_vad_ms":                  {"label": "加载 说话检测模型",            "unit": "ms", "device": 150,  "emulator": 1500,  "baseline": {"device": null, "emulator": null}},
+    "load_asr_sensevoice_ms":       {"label": "加载 识别模型（SenseVoice）",  "unit": "ms", "device": 800,  "emulator": 6000,  "baseline": {"device": null, "emulator": null}},
+    "load_asr_zh_ms":               {"label": "加载 识别模型（普通话：小米 + 草稿 SenseVoice）", "unit": "ms", "device": 1500, "emulator": 12000, "baseline": {"device": null, "emulator": null}},
+    "load_asr_vi_ms":               {"label": "加载 识别模型（越南语）",       "unit": "ms", "device": 800,  "emulator": 6000,  "baseline": {"device": null, "emulator": null}},
+    "load_tts_en_ms":               {"label": "加载 朗读模型（英日越）",       "unit": "ms", "device": 800,  "emulator": 6000,  "baseline": {"device": null, "emulator": null}},
+    "load_mt_ms":                   {"label": "加载 翻译模型",                "unit": "ms", "device": 2000, "emulator": 15000, "baseline": {"device": null, "emulator": null}},
+    "asr_decode_ms":                {"label": "识别耗时（说完到出字）",        "unit": "ms", "device": 500,  "emulator": 4000,  "baseline": {"device": null, "emulator": null}},
+    "asr_rtf":                      {"label": "识别实时率",                   "unit": "x",  "device": 0.1,  "emulator": 0.8,   "baseline": {"device": null, "emulator": null}},
+    "mt_first_token_ms":            {"label": "翻译首字（短句）",             "unit": "ms", "device": 400,  "emulator": 4000,  "baseline": {"device": null, "emulator": null}},
+    "mt_short_total_ms":            {"label": "翻译 3 个短句总耗时",          "unit": "ms", "device": 3000, "emulator": 25000, "baseline": {"device": null, "emulator": null}},
+    "mt_medium_total_ms":           {"label": "翻译 3 个中句总耗时",          "unit": "ms", "device": 7000, "emulator": 55000, "baseline": {"device": null, "emulator": null}},
+    "tts_first_audio_ms":           {"label": "朗读首段音频（英语）",         "unit": "ms", "device": 400,  "emulator": 4000,  "baseline": {"device": null, "emulator": null}},
+    "e2e_first_translation_est_ms": {"label": "句末到译文首字（估算）",       "unit": "ms", "device": 600,  "emulator": 6000,  "baseline": {"device": null, "emulator": null}},
+    "e2e_speak_start_est_ms":       {"label": "句末到开始朗读（估算）",       "unit": "ms", "device": 1200, "emulator": 12000, "baseline": {"device": null, "emulator": null}},
+    "pss_peak_mb":                  {"label": "内存峰值（PSS）",              "unit": "MB", "device": 2500, "emulator": 3000,  "baseline": {"device": null, "emulator": null}}
+  }
+}

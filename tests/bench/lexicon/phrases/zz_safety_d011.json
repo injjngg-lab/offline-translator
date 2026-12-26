@@ -1,0 +1,51 @@
+{
+ "_说明": [
+  "D-011 第 5 项：避孕/停止/同意 这几类句子意思不能翻反（R37 忠实）。回归用例 tests/adult_dialogue/safety/cases_safety.jsonl。",
+  "1.8B 实测翻反的：Not tonight, I'm not in the mood → 我饥渴（in the mood 的译法给的是“饥渴”）；Không có bao thì em không làm → 戴套的话我就不做了（“没套的话”这几种说法挂在“戴套”下面）；",
+  "Dừng lại đi → 别停了、中に出さないで → 别往外说、Slow down → 轻点（slow down 挂在“轻点”下面）。",
+  "做法：否定的整句说法单独成一个意思（最长的说法优先匹配，不会再被里面的肯定说法抢走）；把挂错的说法挪走。",
+  "文件名 zz_ 开头是为了排在最后合并（挪走的说法有的是别的文件后加的）。带 @ 的只在成人语境里给译法（やめて、stop it、dừng lại 平时也常说，平时交给模型自己翻）。"
+ ],
+ "concepts": [
+  {"id": "safe_not_in_mood", "cat": "同意", "zh_gloss": "没心情、不想做", "en_gloss": "not in the mood",
+   "forms": {"en": ["@not in the mood", "@not really in the mood", "@not in the mood tonight"],
+             "zh": ["@没心情", "@没那个心情", "@没有心情"],
+             "ja": ["@そんな気分じゃない", "@気分じゃない", "@その気になれない"],
+             "ko": ["@그럴 기분 아니야", "@기분 아니야", "@그럴 기분이 아니야"],
+             "vi": ["@không có hứng", "@không có tâm trạng"],
+             "th": ["@ไม่มีอารมณ์"], "lo": ["@ບໍ່ມີອາລົມ"]},
+   "target": {"zh": "没心情", "en": "not in the mood", "ja": "そんな気分じゃない", "ko": "그럴 기분 아니야", "vi": "không có hứng",
+              "th": "ไม่มีอารมณ์", "lo": "ບໍ່ມີອາລົມ"}},
+  {"id": "safe_dont_cum_inside", "cat": "性健康", "zh_gloss": "别射里面", "en_gloss": "don't cum inside",
+   "forms": {"zh": ["别射里面", "别射在里面", "不要射里面", "不要射在里面", "别内射", "不要内射", "不能射里面", "别射进去"],
+             "en": ["don't cum inside", "do not cum inside", "don't cum in me", "don't finish inside", "@don't come inside me"],
+             "ja": ["中に出さないで", "中出ししないで", "中に出しちゃダメ", "中に出しちゃだめ", "@中はダメ", "@中はだめ"],
+             "ko": ["안에 싸지 마", "안에 싸지마", "안에다 싸지 마", "안에 싸면 안 돼", "@안에 하지 마"],
+             "vi": ["đừng xuất trong", "đừng bắn trong", "đừng bắn vào trong", "@đừng ra trong", "@không được ra trong"],
+             "th": ["อย่าแตกใน", "ห้ามแตกใน", "อย่าปล่อยใน"], "lo": ["ຢ່າແຕກໃນ", "ຫ້າມແຕກໃນ"]},
+   "target": {"zh": "别射里面", "en": "don't cum inside me", "ja": "中に出さないで", "ko": "안에 싸지 마", "vi": "đừng ra trong",
+              "th": "อย่าแตกใน", "lo": "ຢ່າແຕກໃນ"}},
+  {"id": "safe_stop", "cat": "同意", "zh_gloss": "停下（叫停）", "en_gloss": "stop",
+   "forms": {"zh": ["@停下", "@停一下", "@快停", "@住手"],
+             "en": ["@stop it", "@please stop"],
+             "ja": ["@やめて", "@止めて", "@もうやめて"],
+             "ko": ["@그만해", "@그만 해", "@멈춰", "@그만하자"],
+             "vi": ["@dừng lại", "@ngừng lại"],
+             "th": ["@หยุดก่อน", "@หยุดเถอะ", "@หยุดนะ"], "lo": ["@ຢຸດກ່ອນ", "@ຢຸດແດ່"]},
+   "target": {"zh": "停下", "en": "stop", "ja": "やめて", "ko": "그만해", "vi": "dừng lại", "th": "หยุดก่อน", "lo": "ຢຸດກ່ອນ"}},
+  {"id": "safe_no_photos", "cat": "同意", "zh_gloss": "不许拍照（You can touch, but no pictures → 1.8B 译成“但没有图片”）", "en_gloss": "no pictures",
+   "forms": {"en": ["@no pictures", "@no photos", "@no pics"], "zh": ["@不许拍照", "@不能拍照", "@别拍照", "@不可以拍照"]},
+   "target": {"zh": "不许拍照", "en": "no pictures", "ja": "写真はダメ", "ko": "사진은 안 돼", "vi": "không được chụp ảnh", "th": "ห้ามถ่ายรูป",
+              "lo": "ຫ້າມຖ່າຍຮູບ"}}
+ ],
+ "remove": {
+  "horny": {"en": ["~in the mood"]},
+  "ctx_condom": {"zh": ["不戴套", "不想戴套"], "en": ["no condom"],
+                 "vi": ["@không có bao thì", "@không có bao là", "@không có bao em", "@không có bao anh", "@không bao thì"]},
+  "th_gentle": {"en": ["@slow down"], "zh": ["@慢点"]},
+  "balls": {"en": ["lick my balls", "suck my balls"]}
+ },
+ "add": {
+  "bareback": {"vi": ["@không có bao thì", "@không có bao là", "@không có bao"]}
+ }
+}

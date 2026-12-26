@@ -1,0 +1,37 @@
+name: 发布新词表（App 在线更新用，R70）
+# 主开发分支上 assets/lexicon/new_words.json 改了（版本号变大）就传到 release new-words；
+# 装好的 App 有网时每周查一次（设置里打开自动更新才查），比手机上新、而且带 checked 标记的才换上（NewWordsUpdater），不用等发新版。
+# D-009W（用户 12-25“不影响的词才加进来”）：上传前跑 tests/bench/lexicon_guard.py，没过就不发布。
+on:
+  push:
+    branches: [ claude/project-thread-v3ymza, main ]
+    paths: [ 'app/src/main/assets/lexicon/new_words.json' ]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: new-words-publish, cancel-in-progress: false }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 词表发布检查（整句意思、长词截断、删除清单）
+        run: |
+          python3 -c "import json;assert json.load(open('app/src/main/assets/lexicon/new_words.json')).get('checked'),'没跑 lexicon_guard.py write'"
+          PREV=$(git rev-list -n1 HEAD~1 -- app/src/main/assets/lexicon/new_words.json || true)
+          python3 tests/bench/lexicon_guard.py check --base "${PREV:-HEAD~1}"
+      - name: 检查格式、版本只增不减
+        run: |
+          F=app/src/main/assets/lexicon/new_words.json
+          python3 -c "import json,sys;d=json.load(open('$F'));assert d['version']>0 and d['entries'];print('版本',d['version'],'条数',len(d['entries']))"
+          if gh release download new-words -R ${{ github.repository }} -p new_words.json -O old.json 2>/dev/null; then
+            python3 -c "import json;o=json.load(open('old.json'))['version'];n=json.load(open('$F'))['version'];print('线上',o,'本次',n);assert n>=o,'版本号不能比线上的小'"
+          fi
+      - name: 上传
+        run: |
+          gh release view new-words -R ${{ github.repository }} > /dev/null 2>&1 || \
+            gh release create new-words -R ${{ github.repository }} --prerelease --title "新词表（App 自动更新）" --notes "App 有网时自动下载这里的 new_words.json（只下载不上传）。"
+          for i in 1 2 3; do gh release upload new-words app/src/main/assets/lexicon/new_words.json -R ${{ github.repository }} --clobber && break; sleep 10; done
