@@ -613,7 +613,7 @@ class OfflineTranslator(
         if (h != 0L && h == loHandle) return emptyList()   // MiLMMT 只按模型卡的格式测过，不带上文
         if (from != Lang.ZH && to != Lang.ZH) return emptyList()
         val big = h == handle && h != fastHandle && (loadedPath?.let { File(it).length() } ?: 0L) > BIG_MODEL_BYTES
-        val lines = if (big || history.isEmpty()) emptyList() else contextLines(history, from, adult, settings.contextTurns)
+        val lines = if (big || history.isEmpty()) emptyList() else contextLines(history, from, adult, settings.hqContextTurns)
         // 同一轮话前面已定稿的部分（D-015，见 TurnWindow）：7B 也带——这句话的前半截，不带就是把半句话单独翻
         return lines + leadLines(lead, from, adult)
     }
@@ -896,7 +896,7 @@ class OfflineTranslator(
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
                 // D-002N：对话里新起的一句带上前两句一起翻（长段后面几段有 lead / seam，走各自的办法）
                 val vctx = if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
-                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.contextTurns) else null
+                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns) else null
                 val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult, vctx) { part0 ->
                     val part = part0.trimStart()
                     if (part.isNotEmpty()) {

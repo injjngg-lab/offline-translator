@@ -1069,5 +1069,6 @@
  "结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点": "Looks at what was just said so pronouns and short replies come out right; more lines is a little slower",
  "（推荐）": " (recommended)",
  "不参考": "Off",
- "前 {0} 句": "Last {0}"
+ "前 {0} 句": "Last {0}",
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests"
 }

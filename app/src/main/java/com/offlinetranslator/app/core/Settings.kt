@@ -308,13 +308,18 @@ class Settings(context: Context) {
      * 旧版本只有开关（translateWithContext）：关过的升级后是 0，其余用默认。
      */
     var contextTurns: Int
-        get() = if (prefs.contains("contextTurns")) prefs.getInt("contextTurns", CONTEXT_DEFAULT).coerceIn(0, CONTEXT_CHOICES.last())
+        get() = if (prefs.contains("contextTurns")) prefs.getInt("contextTurns", CONTEXT_DEFAULT).coerceIn(CONTEXT_AUTO, CONTEXT_CHOICES.last())
             else if (!prefs.getBoolean("translateWithContext", true)) 0 else CONTEXT_DEFAULT
-        set(v) = prefs.edit().putInt("contextTurns", v.coerceIn(0, CONTEXT_CHOICES.last())).apply()
+        set(v) = prefs.edit().putInt("contextTurns", v.coerceIn(CONTEXT_AUTO, CONTEXT_CHOICES.last())).apply()
 
-    /** 带不带前文（[contextTurns] > 0） */
+    /** 快速小模型实际带几句：自动 = [FAST_AUTO_TURNS] */
+    val fastContextTurns: Int get() = contextTurns.let { if (it == CONTEXT_AUTO) FAST_AUTO_TURNS else it }
+    /** 混元（高质量档等）实际带几句：自动 = [HQ_AUTO_TURNS] */
+    val hqContextTurns: Int get() = contextTurns.let { if (it == CONTEXT_AUTO) HQ_AUTO_TURNS else it }
+
+    /** 带不带前文（[contextTurns] 不是 0） */
     var translateWithContext: Boolean
-        get() = contextTurns > 0
+        get() = contextTurns != 0
         set(v) { contextTurns = if (v) CONTEXT_DEFAULT else 0 }
 
     /**
@@ -527,10 +532,18 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     companion object {
-        /** 翻译带前文几句的可选档（设置 → 翻译） */
-        val CONTEXT_CHOICES = listOf(0, 1, 2, 3, 5)
-        /** 默认档：316 句带前文盲评，两句比不带整句意思对 +10.6 点（D-002N）；各档复测见 D-021E */
-        const val CONTEXT_DEFAULT = 2
+        /** 自动：每种模型用测下来最准的句数（[FAST_AUTO_TURNS] / [HQ_AUTO_TURNS]） */
+        const val CONTEXT_AUTO = -1
+        /** 翻译带前文几句的可选档（设置 → 翻译），第一项是自动 */
+        val CONTEXT_CHOICES = listOf(CONTEXT_AUTO, 0, 1, 2, 3, 5)
+        const val CONTEXT_DEFAULT = CONTEXT_AUTO
+        /**
+         * D-021E 大样本（英日韩越泰 ↔ 中 10 个方向，每档约 3100 题 API 盲评）：
+         * 快速小模型 前 2 句最好（65.7%，3 句、5 句反而低 1.1～1.3 点，每句还多 30～90 毫秒）；
+         * 混元 1.8B 带得越多越准（0/2/5 句 63.8/71.7/73.9%，5 句比 2 句 +2.2 点），而且提示词复用，每句几乎不变慢。
+         */
+        const val FAST_AUTO_TURNS = 2
+        const val HQ_AUTO_TURNS = 5
 
         // 文件名以 Hugging Face 页面为准（腾讯官方仓库，2026-12 核对）；
         // 国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入。
