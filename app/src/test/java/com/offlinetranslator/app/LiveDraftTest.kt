@@ -171,4 +171,33 @@ class LiveDraftTest {
         d.feed("day, and")
         assertEquals("day, and", d.latest)
     }
+
+    /** D-001D 跳动：已经两次一致的开头不跟着后面的识别回头改，后面新说的照旧马上出 */
+    @Test
+    fun agreedHeadStaysWhileTailGrows() {
+        val d = LiveDraft(Lang.EN, Lang.ZH, eager = true, steady = true)
+        d.feed("The tribal chief then called for the")
+        d.feed("The tribal chief then called for the boy")
+        assertEquals("The tribal chief then called for the boy", d.latest)
+        // 这一拍把前面认成了 chieftain called：开头不跟着改，新说的 and presented 接在后面
+        d.feed("The tribal chieftain called for the boy and presented")
+        assertEquals("The tribal chief then called for the boy and presented", d.latest)
+        // 又认回原样、接着说：照常显示
+        d.feed("The tribal chief then called for the boy and presented him with")
+        assertEquals("The tribal chief then called for the boy and presented him with", d.latest)
+        // 第一块就对不上：当成换了窗口，从这次识别开始
+        d.feed("Yesterday we went")
+        d.feed("Yesterday we went")
+        d.feed("Yesterday we went")
+        assertEquals("Yesterday we went", d.latest)
+    }
+
+    @Test
+    fun agreedHeadStaysChinese() {
+        val d = LiveDraft(Lang.ZH, Lang.EN, eager = true, steady = true)
+        d.feed("开放时间早上9点")
+        d.feed("开放时间早上9点至下午")
+        d.feed("开饭时间早上9点至下午5点")
+        assertEquals("开放时间早上9点至下午5点", d.latest)
+    }
 }

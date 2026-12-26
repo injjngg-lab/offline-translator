@@ -43,6 +43,43 @@ class LiveDraft(
         private set
     private var held = 0
 
+    /** 已经连着两次识别一致、显示出去的开头（一个个字/词）：后面的识别回头改它时不跟着改，停顿处由准确版统一换（D-001D 跳动） */
+    private var pinned: List<String> = emptyList()
+    private var lastHyp: List<String> = emptyList()
+
+    /**
+     * 屏幕上的原文 = 钉住的开头 + 这次识别在它后面的部分（D-001D，12-26 模拟器逐下记录：英语原文跳动大头是
+     * 识别每半秒重认一次、前面几个词在两种认法之间来回换，如 chief then called / chieftain called）。
+     * 最新的几个词照旧马上显示（R77），只是已经两次一致的开头不再回头改。这次识别和钉住的开头第一块就对不上，
+     * 当成换了窗口，重新从这次识别开始。
+     */
+    private fun pin(now: String): String {
+        val cur = LiveCaption.tokens(now, from.code)
+        val agreed = LiveCaption.agree(lastHyp, cur).second
+        lastHyp = cur
+        val (inPin, inCur) = LiveCaption.agree(pinned, cur)
+        if (pinned.isNotEmpty() && inPin == 0) {
+            pinned = cur.subList(0, agreed)
+            return now
+        }
+        if (inPin >= pinned.size) {
+            // 这次识别和钉住的开头对得上：直接显示这次识别（标点、空格用它自己的），一致的部分接着钉住
+            if (agreed > inCur) pinned = pinned + cur.subList(inCur, agreed)
+            return now
+        }
+        val rest: List<String> = run {
+            // 钉住的开头后半截这次认得不一样：在这次识别里找钉住部分最后两块，接在它后面；找不到按块数对齐
+            val tail = pinned.takeLast(2).map { LiveCaption.key(it) }
+            var at = -1
+            for (k in inCur..cur.size - tail.size) if (tail.indices.all { LiveCaption.key(cur[k + it]) == tail[it] }) { at = k + tail.size; break }
+            cur.subList(if (at >= 0) at else minOf(pinned.size, cur.size), cur.size)
+        }
+        val head = pinned.joinToString("").trimEnd()
+        val tailText = rest.joinToString("").trim()
+        if (tailText.isEmpty()) return head
+        return if (from.code in LiveCaption.CHAR_LANGS) head + tailText else "$head $tailText"
+    }
+
     /** 下一步要翻的：[fixed] = 新说完的小半句（翻完用 [putFixed]），[tail] = 没说完的尾巴（用 [putTail]）；没有就空 */
     class Todo(val fixed: List<String>, val tail: String)
 
@@ -51,7 +88,7 @@ class LiveDraft(
         source = agree.feed(text).first
         // 只涨不缩（D-030L，真机录屏 172 秒里已显示的字缩回去 25 次）：这次识别比屏幕上的短（常是末尾几个词这一拍没认出来），
         // 先留着上一次的，最多留 [HOLD] 拍（约 1 秒）；还是短就认它（说话人确实改口了，或上一次多认了）
-        val now = text.trim()
+        val now = pin(text.trim())
         if (units(now) < units(latest) && held < HOLD) {
             held++
         } else {
