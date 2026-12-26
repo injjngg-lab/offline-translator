@@ -67,7 +67,7 @@ class PowerProfileDeviceTest {
         val listener = Window.OnFrameMetricsAvailableListener { _, _, _ -> frames.incrementAndGet() }
         sc.onActivity { it.window.addOnFrameMetricsAvailableListener(listener, android.os.Handler(android.os.Looper.getMainLooper())) }
         val t0 = threads(); val p0 = processCpu(); val w0 = System.nanoTime()
-        val worker = Thread { runCatching { during() } }.apply { name = "test-feed"; start() }
+        val worker = Thread({ runCatching { during() } }, "test-feed").apply { start() }
         Thread.sleep(seconds * 1000L)
         worker.join(5_000)
         val t1 = threads(); val p1 = processCpu(); val wall = (System.nanoTime() - w0) / 1e9
