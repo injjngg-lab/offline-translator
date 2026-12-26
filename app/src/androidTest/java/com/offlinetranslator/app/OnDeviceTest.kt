@@ -171,7 +171,6 @@ class OnDeviceTest {
 
     @Test
     fun c_recognizeRealSpeech() {
-        // 标准档：中文/英语/日语都走 SenseVoice
         val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 4 }
         for ((name, lang) in listOf("en.wav" to Lang.EN, "zh.wav" to Lang.ZH, "ja.wav" to Lang.JA)) {
             val wav = File(src, name)
@@ -180,6 +179,21 @@ class OnDeviceTest {
             val text = rec.recognize(lang, readWav16k(wav))
             log("ASR $name [${ModelCatalog.asrPackFor(lang, QualityTier.STANDARD).id}] (${System.currentTimeMillis() - t} ms): $text")
             assertTrue("识别结果为空：$name", text.isNotBlank())
+            if (lang == Lang.ZH) {   // D-035L：小米模型要真的被用上，而且标点是另一个模型加的
+                assertEquals("普通话没用上小米模型", ModelCatalog.ASR_ZH_XM.id, rec.lastModel)
+                assertTrue("普通话识别结果没有标点：$text", text.last() in "。？")
+                val draft = rec.recognizeDraft(lang, readWav16k(wav))
+                log("草稿 $name [${rec.lastDraftModel}]: $draft")
+                assertEquals("普通话草稿该用 SenseVoice", ModelCatalog.ASR_SENSEVOICE.id, rec.lastDraftModel)
+                // 小米一次最多听 20 秒，超了原生库会让 App 退出：一口气 25 秒、零点零几秒都不许崩，25 秒那句每一遍都要在
+                val one = readWav16k(wav)
+                val n = 25 * 16000 / one.size + 1
+                val long = FloatArray(one.size * n) { one[it % one.size] }
+                val many = rec.recognize(lang, long)
+                log("ASR $name × $n（%.1f 秒）: $many".format(long.size / 16000.0))
+                assertTrue("长录音丢字：$many", many.count { it.isLetterOrDigit() } >= text.count { it.isLetterOrDigit() } * n * 0.85)
+                for (s in intArrayOf(1, 400, 800, 1600)) rec.recognize(lang, one.copyOf(s))
+            }
             if (lang == Lang.EN) assertTrue("英语识别结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
         }
         // 设置里的英语识别开关（D-010L）：一律快速模型 / 一律抗噪模型都要能用
@@ -368,6 +382,20 @@ class OnDeviceTest {
             if (VnxBridge.available) assertTrue("$from->$to 应由 VoxNexus 翻：${mt.lastModel}", vnx)
             // 12-22：普通句用原版快模型（成人口语微调版普通句会冒性话），文件名里没有 adult
             if (VnxBridge.available && vnx) assertFalse("$from->$to 普通句应由原版快模型翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
+        }
+
+        // D-002N：快模型带前两句对话。单看“I'm a medium.”会翻成“我是通灵者”，接着问尺码的话要翻成中号；译文里不能混进前文
+        if (VnxBridge.available) {
+            val h = listOf(
+                com.offlinetranslator.app.mt.Turn(Lang.EN, "Can I try this on?", "我可以试穿一下吗?", fresh = true),
+                com.offlinetranslator.app.mt.Turn(Lang.ZH, "可以，你穿什么尺码？", "Sure, what size are you?", fresh = true),
+            )
+            val used = com.offlinetranslator.app.mt.VnxContext.used
+            val out = mt.translateStreaming("I'm a medium.", Lang.EN, Lang.ZH, h) { }
+            log("MT 带前两句：$out")
+            assertTrue("没带上前文", com.offlinetranslator.app.mt.VnxContext.used > used)
+            assertTrue("带前文后应翻成中号：$out", "中号" in out)
+            assertFalse("前文混进了译文：$out", "◆" in out || "试穿" in out)
         }
 
         // CI 放的文件名是 model-mirror 原名（VoxNexus-MT-…），App 下载的是 mt-vnx-…，两种都认

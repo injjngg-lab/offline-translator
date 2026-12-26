@@ -4,8 +4,8 @@
 # 只做三件事：
 #  1) 服务账号 gh-test-vm：只有“开/删虚拟机”权限（compute.instanceAdmin.v1），不生成任何密钥文件；
 #  2) 工作负载身份池 github：只认指定仓库发出的 GitHub OIDC 令牌，才能扮演 gh-test-vm；
-#  3) 预算 gh-tests（不扣赠金、按原价算）→ 发到 Pub/Sub → 函数 gh-killswitch：
-#     花费 ≥ 上限的 95% 时删掉项目里所有虚拟机和磁盘，并在项目元数据写 gh-spend-ok=0（工作流见到就不再开机）。
+#  3) 预算 gh-tests（整个结算账号，不只这一个项目——赠金是大家共用的；不扣赠金、按原价算）→ 发到 Pub/Sub → 函数 gh-killswitch：
+#     花费 ≥ 上限的 95% 时删掉项目里所有虚拟机和磁盘；每次都记下读数，工作流开机前读，接近上限或没有新读数就不开机。
 set -euo pipefail
 P=$1; BA=$2; CAP=$3; R=${4:-injjngg-lab/offline-translator}
 gcloud config set project "$P" >/dev/null
@@ -40,9 +40,12 @@ D=$(dirname "$0")/killswitch
 gcloud functions deploy gh-killswitch --gen2 --region=us-central1 --runtime=python312 --source="$D" \
   --entry-point=on_budget --trigger-topic=gh-budget --service-account="$KS" --memory=256Mi --max-instances=1 \
   --set-env-vars=PROJECT="$P",TRIP_RATIO=0.95 --quiet
+# 触发器用 gh-killswitch 的身份调函数，要给它调用权；漏了这句时账单通知全被拒（403），断路器形同虚设（12-24 查出）
+gcloud run services add-iam-policy-binding gh-killswitch --region=us-central1 \
+  --member="serviceAccount:$KS" --role=roles/run.invoker >/dev/null
 gcloud billing budgets list --billing-account="$BA" --format='value(displayName)' | grep -qx gh-tests || \
   gcloud billing budgets create --billing-account="$BA" --display-name=gh-tests \
-    --budget-amount="$CAP" --filter-projects="projects/$P" --credit-types-treatment=exclude-all-credits \
+    --budget-amount="$CAP" --credit-types-treatment=exclude-all-credits \
     --start-date=2026-10-26 --end-date=2027-01-31 --threshold-rule=percent=0.5 --threshold-rule=percent=0.8 --threshold-rule=percent=1.0 \
     --notifications-rule-pubsub-topic="projects/$P/topics/gh-budget"
 echo "WIF_PROVIDER=projects/$N/locations/global/workloadIdentityPools/github/providers/github-oidc"

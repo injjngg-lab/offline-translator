@@ -108,6 +108,13 @@ def select(argv):
     if "--shard" in argv:
         i, n = map(int, argv[argv.index("--shard") + 1].split("/"))
         cases = [c for k, c in enumerate(cases) if k % n == i - 1]
+    if "--limit" in argv:   # 快测：每个 方向×类别 只取前几句
+        lim, seen, keep = int(argv[argv.index("--limit") + 1]), defaultdict(int), []
+        for c in cases:
+            seen[(c["d"], c["kind"])] += 1
+            if seen[(c["d"], c["kind"])] <= lim:
+                keep.append(c)
+        cases = keep
     return cases
 
 
@@ -138,7 +145,14 @@ def run_hy(cli, gguf, cases, threads, milmmt=False, plamo=False):
 NAMES = False   # D-006E：--names = 快模型前先按专名词表换标准译法（App 的英↔中快模型路子）
 
 
+def vnx_context(turns):
+    """App 的 VnxContext（D-002N）：turns = [(本句语言的原文, 译文), …] 最近两句 → (拼在本句前面的原文, 直接喂给解码器的译文开头)"""
+    ps = [(" ".join(a.split()), " ".join(b.split())) for a, b in turns[-2:]]
+    return "".join(a + " ◆ " for a, _ in ps), " ".join(b + " ◆" for _, b in ps)
+
+
 def run_vnx(cli, gguf, cases, threads):
+    """题目带 turns（见 vnx_context）时第一段连同前文一起翻；命令行工具的输入写成“译文开头 + 0x1F + 原文”（要打过 scripts/patches 的补丁）"""
     items = []
     for c in cases:
         a, sg = plan(c)
@@ -160,15 +174,18 @@ def run_vnx(cli, gguf, cases, threads):
         phs = [prompts.names_asia_ph(x, s, t, len(i)) if prompts.NAMES_ASIA_VNX else (x, []) for x, (_, i) in zip(xs, nws)]
         phs = [(x, i + j) for (x, j), (_, i) in zip(phs, nws)]
 
-        def vnx(lines):
+        ctx = [vnx_context(items[n][0]["turns"]) if items[n][1] == 0 and items[n][0].get("turns") else ("", "") for n, _ in its]
+
+        def vnx(lines, cs):
+            lines = [f"{b}\x1f{a}{x}" if b else x for x, (a, b) in zip(lines, cs)]
             tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
             p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", str(threads), "-tb", str(threads)],
                                capture_output=True, text=True, errors="replace")
             o = p.stdout.split("\0")[:len(lines)]
             assert len(o) == len(lines), (s, t, len(o), len(lines), p.stderr[-2000:])
-            return [y.strip() for y in o]
+            return [y.split("◆")[0].strip() if b else y.strip() for y, (_, b) in zip(o, cs)]
         t0 = time.time()
-        o = vnx([a for a, _ in phs])
+        o = vnx([a for a, _ in phs], ctx)
         o = [prompts.names_asia_fix(y, ins, t) if ins else y for y, (_, ins) in zip(o, phs)]
         redo = [k for k, y in enumerate(o) if y is None]
         if redo:
@@ -177,7 +194,7 @@ def run_vnx(cli, gguf, cases, threads):
                     x = nw.mix(its[k][1].replace("\n", " "), s, t)
                     mixed[k] = prompts.vnx_names_in(x, s, t) if NAMES else (x, [])
                     xs[k] = mixed[k][0]
-            for k, y in zip(redo, vnx([prompts.names_asia(xs[k], s, t) for k in redo])):
+            for k, y in zip(redo, vnx([prompts.names_asia(xs[k], s, t) for k in redo], [ctx[k] for k in redo])):
                 o[k] = y
         dt = (time.time() - t0) * 1000 / len(its)
         for (n, _), y, (_, ins) in zip(its, o, mixed):

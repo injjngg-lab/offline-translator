@@ -1,5 +1,7 @@
 #include "translator_core.h"
 
+#include <thread>
+
 #include <algorithm>
 #include <cstdlib>
 #include <chrono>
@@ -138,6 +140,22 @@ TranslatorEngine::~TranslatorEngine() {
     std::lock_guard<std::mutex> lock(mu_);
     if (ctx_) llama_free(ctx_);
     if (model_) llama_model_free(model_);
+}
+
+std::atomic<int> TranslatorEngine::busy_threads_{0};
+
+int TranslatorEngine::share_threads(int want, int busy, int cores) {
+    if (busy <= 0 || cores <= 0) return want;
+    // 识别在跑时再空出一个核（D-001D）：边说边出时草稿识别几乎一直在跑，4 核上混元 3 + 草稿 1 把核占满，
+    // 收音、界面也要处理器，草稿一次从 0.7 秒拖到 3 秒，中文原文 12 秒不动。8 核手机上混元 7 → 6。
+    return std::max(1, std::min(want, std::max(2, cores - busy - 1)));
+}
+
+int TranslatorEngine::process(llama_context *ctx, llama_batch_ext *batch) {
+    const int busy = busy_threads_.load(std::memory_order_relaxed);
+    const int cores = (int) std::thread::hardware_concurrency();
+    llama_set_n_threads(ctx, share_threads(n_threads_, busy, cores), share_threads(n_threads_batch_, busy, cores));
+    return llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch);
 }
 
 bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx, int n_threads_batch) {
@@ -417,7 +435,7 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     std::vector<llama_token> pending(tokens.begin() + n_keep, tokens.end());
     for (int i = 0; i < max_tokens && !cancel_; ++i) {
         auto t0 = clk::now();
-        if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch)) {
+        if (process(ctx_, batch)) {
             LOGE("decode failed");
             // 缓存状态不确定：下次从头算
             clear_all_slots();
@@ -494,7 +512,7 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
     if (max_tokens <= 0 || cancel_) return;
     // 1. 主模型读提示词（batch 里已放好提示词里没复用上的部分）
     auto t0 = clk::now();
-    if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch)) {
+    if (process(ctx_, batch)) {
         LOGE("decode failed");
         clear_all_slots();
         return;
@@ -557,7 +575,7 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
             }
             if (!fed.empty()) batch_set_tokens(dbatch, 0, fed.data(), (int) fed.size(), c);
             for (int j = 0; j < k && !fed.empty(); ++j) {
-                if (llama_process(draft_ctx_, LLAMA_PROCESS_TYPE_DECODE, dbatch)) {
+                if (process(draft_ctx_, dbatch)) {
                     // 草稿出错不影响正确性：本句剩下的部分不再投机，草稿 KV 清空
                     LOGE("draft decode failed, speculation off for this request");
                     llama_memory_clear(dmem, true);
@@ -585,7 +603,7 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
         vb.insert(vb.end(), drafts.begin(), drafts.end());
         batch_set_tokens(batch, s_id, vb.data(), (int) vb.size(), n_pos, true);
         auto v0 = clk::now();
-        if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch)) {
+        if (process(ctx_, batch)) {
             LOGE("decode failed");
             clear_all_slots();
             break;
@@ -734,7 +752,7 @@ void TranslatorEngine::draft_text_round(llama_batch_ext *dbatch, const std::vect
     std::vector<llama_token> fed(dseq.begin() + c, dseq.end()), hist;
     bool deog = false;
     for (int j = 0; j < k; ++j) {
-        if (llama_process(draft_ctx_, LLAMA_PROCESS_TYPE_DECODE, dbatch)) {
+        if (process(draft_ctx_, dbatch)) {
             // 草稿出错不影响正确性：本句剩下的部分不再投机，草稿 KV 清空
             LOGE("draft decode failed, speculation off for this request");
             llama_memory_clear(dmem, true);

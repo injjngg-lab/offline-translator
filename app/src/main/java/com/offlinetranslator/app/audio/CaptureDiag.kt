@@ -119,6 +119,9 @@ class CaptureDiag {
     /** 说话检测/录音历史重置了（朗读暂停后），之后它们的采样编号从现在算起 */
     fun rebase() = guard { base = fed }
 
+    /** 按意思切出的一段（D-001D）：这段到 [behind] 个采样之前为止（切点后面已经录到的）；[why] 是 SmartCut 给的原因 */
+    fun smart(why: String, len: Int, behind: Int, mid: Boolean) = cut("smart:$why", fed - base - behind - len, len, mid)
+
     /** 交出一段之前调用：[start] 是说话检测/录音历史里的采样编号，[len] 是这段的采样数；[mid] 句中切为 true、句末 false、不知道 null */
     fun cut(reason: String, start: Long, len: Int, mid: Boolean? = null) = guard {
         val s = base + start

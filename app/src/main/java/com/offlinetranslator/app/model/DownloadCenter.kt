@@ -22,6 +22,8 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = HashMap<String, Job>()
     private val titles = HashMap<String, String>()
+    /** 正在自动补下（不是用户点的）的包：不用移动数据；用户自己点了下载就从这里去掉 */
+    private val autoIds: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** 正在下载的包 → 进度 0..1 */
     val progress = mutableStateMapOf<String, Float>()
@@ -34,18 +36,37 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
     /** 每完成/失败一个下载加一，界面据此刷新已安装状态 */
     val finished = mutableIntStateOf(0)
 
+    /** 用户自己删掉的包：不再自动补下，等他点下载才下（要记到下次启动，否则一打开 App 又下回来） */
+    private val prefs = context.getSharedPreferences("downloads", Context.MODE_PRIVATE)
+    val removed: Set<String> get() = prefs.getStringSet(KEY_REMOVED, null)?.toSet() ?: emptySet()
+
+    /** 没经用户点的后台补下：移动数据等计费网络不下，用户删掉的、暂停的不下 */
+    fun autoStart(packs: List<ModelPack>) {
+        if (DownloadErrors.isMetered(context)) return
+        ModelCatalog.autoPicks(packs, models::isInstalled, removed, paused.keys.toSet()).forEach { start(it, auto = true) }
+    }
+
+    /** 用户在模型页删了这个包 */
+    fun markRemoved(id: String) {
+        clear(id)
+        prefs.edit().putStringSet(KEY_REMOVED, removed + id).apply()
+    }
+
     fun isActive(id: String) = synchronized(jobs) { jobs[id]?.isActive == true }
 
-    fun start(pack: ModelPack) {
+    fun start(pack: ModelPack, auto: Boolean = false) {
         synchronized(jobs) {
+            if (!auto) autoIds.remove(pack.id)
             // 旧任务还没收尾完（正在取消中 isActive 已是 false）也不再起新的：否则两个任务会往同一个文件里写，旧任务收尾还会把新任务的状态清掉
             if (jobs[pack.id] != null) return
+            if (pack.id in removed) prefs.edit().putStringSet(KEY_REMOVED, removed - pack.id).apply()
+            if (auto) autoIds.add(pack.id)
             errors.remove(pack.id)
             progress[pack.id] = paused.remove(pack.id) ?: 0f
             titles[pack.id] = pack.title
             jobs[pack.id] = scope.launch {
                 try {
-                    models.install(pack, onStatus = { s -> if (s == null) status.remove(pack.id) else status[pack.id] = s }) { p ->
+                    models.install(pack, onStatus = { s -> if (s == null) status.remove(pack.id) else status[pack.id] = s }, allowMetered = { pack.id !in autoIds }) { p ->
                         progress[pack.id] = p
                         DownloadService.refresh(context)
                     }
@@ -55,12 +76,14 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
                     }
                 } catch (e: CancellationException) {
                     paused[pack.id] = progress[pack.id] ?: 0f
+                } catch (e: MeteredNetworkException) {
+                    // 不算失败也不算用户暂停：连上 Wi‑Fi 后下次自动补下时接着下
                 } catch (e: Exception) {
                     errors[pack.id] = e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.friendly(e)
                 } finally {
                     progress.remove(pack.id)
                     status.remove(pack.id)
-                    synchronized(jobs) { jobs.remove(pack.id) }
+                    synchronized(jobs) { jobs.remove(pack.id); autoIds.remove(pack.id) }
                     finished.intValue++
                     DownloadService.refresh(context)
                 }
@@ -88,5 +111,9 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
         val title = if (ids.size == 1) tr("正在下载：{0}", titles[ids[0]] ?: tr("模型")) else tr("正在下载 {0} 个模型", ids.size)
         val detail = ids.firstNotNullOfOrNull { status[it] } ?: "$pct%"
         return Triple(title, detail, pct)
+    }
+
+    private companion object {
+        const val KEY_REMOVED = "removed_by_user"
     }
 }

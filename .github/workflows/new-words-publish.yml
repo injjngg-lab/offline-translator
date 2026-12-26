@@ -1,6 +1,7 @@
 name: 发布新词表（App 在线更新用，R70）
 # 主开发分支上 assets/lexicon/new_words.json 改了（版本号变大）就传到 release new-words；
-# 装好的 App 有网时每 12 小时查一次，比手机上新就自动换上（NewWordsUpdater），不用等发新版。
+# 装好的 App 有网时每周查一次（设置里打开自动更新才查），比手机上新、而且带 checked 标记的才换上（NewWordsUpdater），不用等发新版。
+# D-009W（用户 12-25“不影响的词才加进来”）：上传前跑 tests/bench/lexicon_guard.py，没过就不发布。
 on:
   push:
     branches: [ claude/project-thread-v3ymza, main ]
@@ -14,6 +15,14 @@ jobs:
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 词表发布检查（整句意思、长词截断、删除清单）
+        run: |
+          python3 -c "import json;assert json.load(open('app/src/main/assets/lexicon/new_words.json')).get('checked'),'没跑 lexicon_guard.py write'"
+          PREV=$(git rev-list -n1 HEAD~1 -- app/src/main/assets/lexicon/new_words.json || true)
+          python3 tests/bench/lexicon_guard.py check --base "${PREV:-HEAD~1}"
       - name: 检查格式、版本只增不减
         run: |
           F=app/src/main/assets/lexicon/new_words.json

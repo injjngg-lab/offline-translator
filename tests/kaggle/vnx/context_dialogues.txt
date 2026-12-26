@@ -1,0 +1,253 @@
+# 带前文的日常对话（训练用，D-018E）。每段隔一空行；每行：英 | 中 | 日 | 韩，四种语言都是同一句话的自然说法，两人轮流说。
+# 选的是离开前文就容易翻错的短句、固定说法、省略主语的句子。都是新写的，不许抄 tests/natural 里的考题。
+My train was packed again this morning. | 今天早上地铁又挤爆了。 | 今朝も電車、ぎゅうぎゅうだったよ。 | 오늘 아침에도 지하철이 꽉 찼어.
+Tell me about it. I had someone's elbow in my face. | 可不是嘛，我脸上一直顶着别人的胳膊肘。 | ほんとそれ。人の肘がずっと顔に当たってた。 | 내 말이. 누구 팔꿈치가 계속 얼굴에 닿더라.
+Why don't you drive? | 那你怎么不开车？ | 車で来ればいいのに。 | 그럼 차 타고 다니지 그래?
+And park where? | 开来停哪儿啊？ | どこに停めるのよ。 | 어디다 세우라고?
+Fair point. | 也是。 | それもそうか。 | 하긴 그렇네.
+
+I got the job! | 我拿到那份工作了！ | あの仕事、受かったよ！ | 나 그 회사 붙었어!
+Get out of here! Seriously? | 不会吧！真的假的？ | うそでしょ！マジで？ | 말도 안 돼! 진짜?
+I start on Monday. | 周一就开始上班。 | 月曜から出勤。 | 월요일부터 출근이야.
+You've earned it. Drinks are on me tonight. | 这是你应得的。今晚我请你喝酒。 | 頑張ったもんね。今夜は私がおごるよ。 | 그럴 자격 있지. 오늘 술은 내가 쏠게.
+I'll hold you to that. | 说好了啊，不许赖。 | 言ったからね、約束だよ。 | 약속했다, 딴말하기 없기야.
+
+Oh no, I left my wallet at home. | 完了，我钱包落家里了。 | やばい、財布を家に忘れてきた。 | 어떡해, 지갑을 집에 두고 왔어.
+Don't worry, I can spot you twenty bucks. | 没事，我先借你二十块。 | 大丈夫、二十ドル貸しとくよ。 | 걱정 마, 내가 이십 달러 빌려줄게.
+You're a lifesaver. I'll pay you back tomorrow. | 你可救了我了，明天就还你。 | 助かった！明日返すね。 | 덕분에 살았다. 내일 갚을게.
+No rush. | 不急。 | いつでもいいよ。 | 천천히 줘도 돼.
+
+Where should we eat? | 咱们吃什么？ | 何食べに行く？ | 우리 뭐 먹을까?
+Up to you. I'm easy. | 你定吧，我都行。 | 任せるよ、何でもいい。 | 네가 정해. 난 다 좋아.
+You always say that, then you complain. | 你每次都这么说，完了又嫌这嫌那。 | いつもそう言って、あとで文句言うじゃん。 | 맨날 그래 놓고 나중에 투덜대잖아.
+Okay, okay. Anything but noodles. | 好好好，除了面都行。 | わかったわかった、麺以外なら何でも。 | 알았어, 알았어. 면만 빼고 다 돼.
+
+He said he'd pay me back next week. | 他说下礼拜就还我钱。 | 来週お金返すって言ってた。 | 다음 주에 돈 갚는대.
+Yeah, right. He said that last month too. | 你信他的鬼话？上个月他也这么说。 | どうだか。先月も同じこと言ってたよ。 | 퍽이나. 지난달에도 그랬잖아.
+This time he promised. | 这回他可是打了包票的。 | 今度は約束してくれたんだ。 | 이번엔 약속했다니까.
+Don't hold your breath. | 你可别抱太大希望。 | 期待しないほうがいいよ。 | 너무 기대하지 마.
+
+Are you coming to the party on Saturday? | 周六的聚会你来吗？ | 土曜のパーティー、来る？ | 토요일 파티에 올 거야?
+I'll have to take a rain check. My parents are in town. | 这次去不了，下回吧，我爸妈来了。 | 今回はパス、また今度ね。親が来てるんだ。 | 이번엔 어렵고 다음에 갈게. 부모님이 오셔서.
+That's too bad. Next time then. | 可惜了，那下次吧。 | 残念。じゃあまた今度。 | 아쉽다. 그럼 다음에 보자.
+For sure. Say hi to everyone for me. | 一定，替我跟大家问个好。 | もちろん。みんなによろしく言っといて。 | 당연하지. 다들한테 안부 전해 줘.
+
+Hi, I'd like to return these shoes. | 你好，这双鞋我想退。 | すみません、この靴を返品したいんですが。 | 저기요, 이 신발 환불하고 싶은데요.
+Is there anything wrong with them? | 鞋有什么问题吗？ | 何か問題がありましたか？ | 신발에 무슨 문제가 있나요?
+They run small. | 码偏小。 | サイズが小さめなんです。 | 사이즈가 작게 나왔더라고요.
+I can get you the next size up. | 我给您换大一码的吧。 | ひとつ上のサイズに交換できますよ。 | 한 치수 큰 걸로 바꿔 드릴게요.
+No, I'd rather just get my money back. | 不用了，还是直接退钱吧。 | いえ、返金でお願いします。 | 아니요, 그냥 환불해 주세요.
+
+What can I get started for you? | 您想喝点什么？ | ご注文をどうぞ。 | 주문하시겠어요?
+An iced latte, please. | 来杯冰拿铁。 | アイスラテをください。 | 아이스 라떼 한 잔 주세요.
+For here or to go? | 在这儿喝还是带走？ | 店内ですか、お持ち帰りですか？ | 드시고 가세요, 가져가세요?
+To go. Easy on the ice. | 带走，少冰。 | 持ち帰りで。氷少なめで。 | 가져갈게요. 얼음은 적게요.
+Can I get a name for the order? | 您怎么称呼？做好了叫您。 | お名前をいただけますか？ | 성함이 어떻게 되세요?
+
+Excuse me, is this seat taken? | 请问这儿有人吗？ | すみません、ここ空いてますか？ | 실례지만 여기 자리 있나요?
+No, go ahead. | 没人，坐吧。 | ええ、どうぞ。 | 아니요, 앉으세요.
+Thanks. Does this train go to the airport? | 谢谢。这趟车到机场吗？ | どうも。この電車、空港に行きますか？ | 감사합니다. 이 열차 공항 가나요?
+It does, but you have to change at Central. | 到，不过得在中央站换车。 | 行きますけど、中央駅で乗り換えです。 | 가긴 하는데 중앙역에서 갈아타야 해요.
+Got it. How many stops is that? | 好的，还有几站？ | わかりました。あと何駅ですか？ | 알겠습니다. 몇 정거장 남았어요?
+Three more after this one. | 过了这站还有三站。 | 次からあと三つです。 | 이번 역 지나서 세 정거장이요.
+
+What seems to be the problem? | 您哪儿不舒服？ | どうされましたか？ | 어디가 불편하세요?
+My stomach's been killing me since last night. | 从昨晚开始胃疼得要命。 | 昨日の夜から胃がものすごく痛くて。 | 어젯밤부터 배가 너무 아파요.
+Any fever? | 发烧吗？ | 熱はありますか？ | 열은 있으세요?
+Not that I know of. | 应该没有。 | たぶんないと思います。 | 없는 것 같아요.
+Did you eat anything unusual? | 有没有吃什么平时不吃的？ | 普段と違うものを食べましたか？ | 평소에 안 드시던 거 드셨어요?
+Just some leftovers. They might have gone bad. | 就吃了点剩菜，可能坏了。 | 残り物を少し。傷んでたのかも。 | 남은 음식 좀 먹었는데 상했나 봐요.
+
+Are you mad at me? | 你生我气了？ | 怒ってる？ | 나한테 화났어?
+No, I'm just tired. | 没有，就是累了。 | ううん、疲れてるだけ。 | 아니, 그냥 피곤해.
+You've barely said a word all day. | 你今天一天都没怎么说话。 | 今日ほとんどしゃべってないよ。 | 하루 종일 말도 거의 안 했잖아.
+It's not you. Work's been a lot lately. | 跟你没关系，最近工作太忙了。 | あなたのせいじゃないよ。最近仕事が大変で。 | 너 때문이 아니야. 요즘 일이 너무 많아서.
+Do you want to talk about it? | 想跟我聊聊吗？ | 話、聞こうか？ | 얘기하고 싶으면 들어줄게.
+Not right now. But thanks. | 现在不想，不过谢谢你。 | 今はいいかな。でもありがとう。 | 지금은 말고. 그래도 고마워.
+
+Did you see what she posted? | 你看到她发的了吗？ | あの子の投稿見た？ | 걔가 올린 거 봤어?
+I did. That was way out of line. | 看了，太过分了。 | 見た。あれはひどすぎる。 | 봤어. 그건 진짜 선 넘었지.
+Should I say something to her? | 我要不要说说她？ | 何か言ったほうがいいかな？ | 내가 한마디 해야 할까?
+I'd stay out of it if I were you. | 换我就不掺和。 | 私なら関わらないかな。 | 나라면 안 끼어들겠다.
+
+Can we get the check, please? | 麻烦结下账。 | お会計お願いします。 | 여기 계산서 좀 주세요.
+Together or separate? | 一起付还是分开付？ | ご一緒ですか、別々ですか？ | 같이 계산하세요, 따로 하세요?
+I've got this one. | 这顿我来。 | ここは私が。 | 이번엔 제가 낼게요.
+No way, you got it last time. | 那不行，上次就是你请的。 | だめだよ、この前もおごってもらったし。 | 안 돼, 지난번에도 네가 냈잖아.
+Then you can get the next one. | 那下回你来。 | じゃあ次はお願いね。 | 그럼 다음에 네가 사.
+
+I'm here to check in. The name's Chen. | 我来办入住，姓陈。 | チェックインお願いします。陳です。 | 체크인하려고요. 천이라고 합니다.
+I'm afraid I don't see a booking under that name. | 不好意思，没查到您这个名字的预订。 | 申し訳ございません、そのお名前では予約が見当たりません。 | 죄송하지만 그 성함으로는 예약이 안 보이네요.
+That can't be right. I paid online. | 不可能啊，我网上都付过钱了。 | そんなはずないです。ネットで支払い済みですよ。 | 그럴 리가요. 온라인으로 결제했는데요.
+Do you have a confirmation number? | 您有预订号吗？ | 予約番号はお持ちですか？ | 예약 번호 있으세요?
+Bear with me, it's somewhere in my email. | 您稍等，在我邮箱里，我找找。 | ちょっと待ってください、メールのどこかにあるはず。 | 잠시만요, 메일 어딘가에 있을 거예요.
+Take your time. | 不着急，您慢慢找。 | ごゆっくりどうぞ。 | 천천히 찾으세요.
+
+The Wi-Fi's down again. | 网又断了。 | またWi-Fi切れてる。 | 와이파이 또 안 돼.
+Did you try turning it off and on? | 重启试过了吗？ | 再起動してみた？ | 껐다 켜 봤어?
+Twice. No luck. | 试了两回，没用。 | 二回やったけどだめ。 | 두 번이나 했는데 소용없어.
+Use my phone in the meantime. | 那你先连我手机的热点。 | とりあえず私のスマホで繋いで。 | 일단 내 핸드폰 써.
+
+How long have you two been together? | 你俩在一起多久了？ | 二人は付き合ってどのくらい？ | 둘이 사귄 지 얼마나 됐어?
+Going on five years. | 快五年了。 | もうすぐ五年。 | 이제 곧 5년 돼.
+Any plans to tie the knot? | 打算结婚吗？ | 結婚の予定は？ | 결혼할 계획은 있어?
+We've talked about it. We'll see. | 聊过，再看吧。 | 話は出てるけどね。まあそのうち。 | 얘기는 해 봤는데, 두고 봐야지.
+
+The meeting's been pushed to three. | 会改到三点了。 | 会議、三時に変更になったって。 | 회의가 세 시로 미뤄졌대.
+That works for me. | 我没问题。 | こっちは大丈夫。 | 난 괜찮아.
+Is the report ready? | 报告弄好了没？ | レポートはできてる？ | 보고서는 다 됐어?
+Almost. I'm waiting on the numbers. | 快了，就等数据了。 | もうすぐ。あとは数字待ち。 | 거의. 수치만 받으면 돼.
+Who's got them? | 数据在谁那儿？ | 誰が持ってるの？ | 누가 갖고 있는데?
+Kevin. I'll chase him up. | 凯文，我去催催他。 | ケビン。催促しとく。 | 케빈. 내가 재촉해 볼게.
+
+I can't find my keys anywhere. | 我钥匙哪儿都找不着。 | 鍵がどこにもない。 | 열쇠가 아무 데도 없어.
+Did you check your coat? | 外套兜里看了吗？ | コートのポケットは見た？ | 외투 주머니 봤어?
+First place I looked. | 第一个就翻的那儿。 | 真っ先に見たよ。 | 제일 먼저 찾아봤지.
+What about the car? | 车上呢？ | 車の中は？ | 차 안은?
+Oh, you know what? That's probably it. | 哎，对了，八成就在那儿。 | あ、そうだ。たぶんそれだ。 | 아, 맞다. 거기 있나 보다.
+
+It's pouring out there. | 外面下大了。 | 外、土砂降りだよ。 | 밖에 비 엄청 와.
+Did you bring an umbrella? | 你带伞了吗？ | 傘持ってきた？ | 우산 가져왔어?
+Nope. Wasn't supposed to rain. | 没，预报说不下雨的。 | ううん。降らないって言ってたのに。 | 아니. 비 온다는 말 없었는데.
+Let's wait it out then. | 那等雨停了再走吧。 | じゃあやむまで待とう。 | 그럼 그칠 때까지 기다리자.
+
+I broke up with him last night. | 我昨晚跟他分了。 | 昨日の夜、彼と別れた。 | 나 어젯밤에 걔랑 헤어졌어.
+Oh, honey. Are you okay? | 哎呀，你还好吗？ | そっか…大丈夫？ | 어머, 괜찮아?
+I will be. It was a long time coming. | 会好的，其实早就该分了。 | そのうちね。前からこうなると思ってた。 | 괜찮아지겠지. 진작 그랬어야 했어.
+Want me to come over? | 要我过去陪你吗？ | そっち行こうか？ | 내가 갈까?
+Would you? I could use the company. | 可以吗？我正想有个人陪。 | いいの？誰かにいてほしくて。 | 그래 줄래? 혼자 있기 싫었거든.
+I'm on my way. | 我这就过去。 | 今から行くね。 | 지금 갈게.
+
+You're late. | 你迟到了。 | 遅いよ。 | 늦었네.
+Sorry, I got held up at work. | 对不起，单位有事耽误了。 | ごめん、仕事が長引いちゃって。 | 미안, 회사에서 일이 좀 있었어.
+You could have called. | 你倒是打个电话啊。 | 電話くらいしてよ。 | 전화라도 하지 그랬어.
+My phone died. | 手机没电了。 | スマホの充電が切れたんだ。 | 핸드폰 배터리가 나갔어.
+There's always something with you. | 你每次都有理由。 | いつも何かしら言い訳があるね。 | 넌 항상 핑계가 있더라.
+
+How was the movie? | 电影怎么样？ | 映画どうだった？ | 영화 어땠어?
+Meh. I've seen better. | 就那样吧，一般。 | うーん、いまいち。 | 그냥 그랬어. 별로더라.
+Really? Everyone's raving about it. | 是吗？大家都夸呢。 | そう？みんな絶賛してるのに。 | 진짜? 다들 난리던데.
+It drags in the middle. | 中间太拖了。 | 途中がだれるんだよね。 | 중간에 좀 늘어져.
+
+Can you do any better on the price? | 价钱还能再低点吗？ | もう少し安くなりませんか？ | 좀 더 깎아 주실 수 있어요?
+That's already my best offer. | 这已经是最低价了。 | これがもうぎりぎりです。 | 이게 제일 싸게 드리는 거예요.
+What if I take two? | 我要两个呢？ | 二つ買ったら？ | 두 개 사면요?
+Then I'll throw in the case for free. | 那我送您个套。 | じゃあケースをおまけします。 | 그럼 케이스는 서비스로 드릴게요.
+Deal. | 行，成交。 | 決まり。 | 좋아요, 그렇게 해요.
+
+Where to? | 去哪儿？ | どちらまで？ | 어디로 모실까요?
+The train station. I'm in a bit of a hurry. | 火车站，我有点赶时间。 | 駅まで。ちょっと急いでるんです。 | 기차역이요. 좀 급해요.
+Traffic's bad at this hour. | 这个点堵得厉害。 | この時間は混みますよ。 | 이 시간엔 많이 막혀요.
+Is there a faster way? | 有近路吗？ | もっと早く着く道はありますか？ | 더 빠른 길 없어요?
+We could take the back roads. | 可以走小路。 | 裏道なら行けますよ。 | 뒷길로 가면 돼요.
+Whatever gets me there by six. | 六点前能到就行。 | 六時までに着けばどこでもいいです。 | 여섯 시까지만 가면 어디로든요.
+Drop me off right here, please. | 就停这儿吧。 | ここで降ろしてください。 | 여기서 내려 주세요.
+
+Are you allergic to anything? | 您有什么过敏的吗？ | アレルギーはありますか？ | 알레르기 있으세요?
+Peanuts. Is there any in this? | 花生。这个里面有吗？ | ピーナッツです。これに入ってますか？ | 땅콩이요. 여기 들어가나요?
+Let me check with the kitchen. | 我去问下后厨。 | 厨房に確認してきます。 | 주방에 확인해 볼게요.
+You're good, there's none in it. | 可以放心吃，没有花生。 | 大丈夫です、入ってません。 | 안 들어 있으니 드셔도 돼요.
+
+I think I'm lost. | 我好像迷路了。 | 道に迷ったみたいです。 | 길을 잃은 것 같아요.
+Where are you trying to go? | 你要去哪儿？ | どこに行きたいんですか？ | 어디 가시는데요?
+The art museum. | 美术馆。 | 美術館です。 | 미술관이요.
+You just passed it. It's behind you. | 你刚走过了，就在你后面。 | 通り過ぎちゃってますよ。すぐ後ろです。 | 지나치셨어요. 바로 뒤에 있어요.
+Oh, that's embarrassing. Thanks. | 哎呀，真不好意思，谢谢啊。 | うわ、恥ずかしい。ありがとうございます。 | 아이고, 민망하네요. 감사합니다.
+
+The baby finally fell asleep. | 宝宝总算睡了。 | 赤ちゃん、やっと寝たよ。 | 아기 드디어 잠들었어.
+Thank God. How long did that take? | 谢天谢地，哄了多久？ | よかった。どのくらいかかった？ | 다행이다. 얼마나 걸렸어?
+An hour and a half. | 一个半小时。 | 一時間半。 | 한 시간 반.
+You must be wiped out. Go lie down. | 累坏了吧，去躺会儿。 | くたくたでしょ。横になってきなよ。 | 완전 지쳤겠다. 가서 좀 누워.
+Can you listen for him? | 那你听着点他啊。 | 泣いたら見てくれる？ | 애 우는지 좀 들어 줄래?
+I've got him. Go. | 有我呢，去吧。 | 任せて。行っておいで。 | 내가 볼게. 가서 쉬어.
+
+Do you think it'll fit? | 你说放得进去吗？ | 入ると思う？ | 들어갈 것 같아?
+It'll be tight. | 够呛，有点挤。 | ぎりぎりかな。 | 좀 빠듯하겠는데.
+Should we measure it first? | 要不先量一下？ | 先に測ってみる？ | 먼저 재 볼까?
+Good idea. Grab the other end. | 对，你拉着那头。 | そうだね。そっちの端持って。 | 좋은 생각이야. 저쪽 끝 좀 잡아 줘.
+Got it. How much? | 拉好了，多长？ | 持ったよ。何センチ？ | 잡았어. 얼마야?
+Just under two meters. | 不到两米。 | 二メートル弱。 | 2미터 조금 안 돼.
+
+He didn't even apologize. | 他连句对不起都没说。 | あの人、謝りもしなかった。 | 사과도 안 하더라.
+What a jerk. | 什么人啊。 | 最低だね。 | 진짜 재수 없다.
+I'm so over it. | 算了，我懒得计较了。 | もうどうでもいいよ。 | 됐어, 이제 신경 안 써.
+Good for you. | 这就对了。 | それがいいよ。 | 잘 생각했어.
+
+I'm thinking of quitting. | 我想辞职。 | 仕事辞めようかなって思ってる。 | 나 회사 그만둘까 해.
+What happened? | 出什么事了？ | 何かあったの？ | 무슨 일 있었어?
+Nothing happened. I'm just burned out. | 没什么事，就是干得太累了。 | 別に何も。ただ燃え尽きちゃった。 | 별일은 없고, 그냥 지쳤어.
+Do you have something lined up? | 下家找好了吗？ | 次は決まってるの？ | 옮길 데는 정했어?
+Not yet. | 还没。 | まだ。 | 아직.
+Then sleep on it. | 那你再好好想想。 | じゃあ一晩よく考えてみて。 | 그럼 하룻밤 더 생각해 봐.
+
+Is it supposed to make that noise? | 它这么响正常吗？ | この音って普通なの？ | 원래 이런 소리가 나?
+No. That doesn't sound good. | 不正常，听着不对劲。 | いや、まずい音だね。 | 아니, 소리가 안 좋은데.
+Can you fix it? | 你能修吗？ | 直せる？ | 고칠 수 있어?
+Let me take a look. | 我看看。 | ちょっと見せて。 | 한번 볼게.
+Well? | 怎么样？ | どう？ | 어때?
+It's shot. You need a new one. | 彻底坏了，得换新的。 | もうだめだね。買い替えないと。 | 완전히 나갔어. 새로 사야 돼.
+
+Could you keep it down? People are trying to sleep. | 能小点声吗？别人还要睡觉呢。 | 静かにしてもらえますか？寝てる人もいるんです。 | 조용히 좀 해 주실래요? 자는 사람도 있어요.
+Sorry, we didn't realize it was so late. | 不好意思，没注意都这么晚了。 | すみません、こんな時間だと気づかなくて。 | 죄송해요, 이렇게 늦은 줄 몰랐어요.
+It's past midnight. | 都过十二点了。 | もう十二時過ぎてますよ。 | 열두 시가 넘었어요.
+We'll wrap it up. | 我们这就散了。 | もうお開きにします。 | 이제 그만할게요.
+
+You look great. Have you lost weight? | 你气色真好，瘦了吧？ | 元気そうだね。痩せた？ | 좋아 보인다. 살 빠졌어?
+A little. I've been going to the gym. | 瘦了点，最近在健身。 | 少しね。ジムに通ってるんだ。 | 조금. 요즘 헬스장 다녀.
+It shows. | 看得出来。 | わかるよ。 | 티 나네.
+You should come with me sometime. | 哪天你也一起来呗。 | 今度一緒に行こうよ。 | 언제 같이 가자.
+I'll pass. I hate running. | 我就算了，我最烦跑步。 | 私はいいや。走るの嫌いだし。 | 난 됐어. 뛰는 거 싫어해.
+
+Did you ask her out? | 你约她了没？ | 彼女のこと誘った？ | 걔한테 데이트 신청했어?
+I chickened out. | 没敢。 | びびってやめちゃった。 | 겁나서 못 했어.
+Come on, what's the worst that could happen? | 怕什么，大不了被拒绝呗。 | 何だよ、断られるだけじゃん。 | 야, 기껏해야 거절당하는 거잖아.
+She could laugh at me. | 她笑话我怎么办？ | 笑われるかもしれないし。 | 날 비웃을 수도 있잖아.
+She won't. She likes you. | 不会的，她对你有意思。 | 笑わないよ。向こうも気があるって。 | 안 그래. 걔도 너 좋아해.
+
+I'll have the steak. | 我要牛排。 | ステーキをお願いします。 | 스테이크 주세요.
+How would you like that done? | 要几分熟？ | 焼き加減はいかがしますか？ | 굽기는 어떻게 해 드릴까요?
+Medium rare. | 三分熟。 | ミディアムレアで。 | 미디엄 레어로요.
+And what would you like on the side? | 配菜要什么？ | 付け合わせは何になさいますか？ | 사이드는 뭘로 하시겠어요?
+What does it come with? | 都有什么可以选？ | 何が付きますか？ | 뭐가 나오나요?
+Fries or salad. | 薯条或者沙拉。 | ポテトかサラダです。 | 감자튀김이나 샐러드요.
+Salad, dressing on the side. | 沙拉吧，酱另外放。 | サラダで、ドレッシングは別でください。 | 샐러드로 할게요. 드레싱은 따로 주세요.
+
+Hello, is this Mr. Wang? | 您好，请问是王先生吗？ | もしもし、王さんでいらっしゃいますか？ | 여보세요, 왕 선생님이세요?
+Speaking. | 我就是。 | はい、私です。 | 네, 전데요.
+I have a package for you downstairs. | 您的快递到楼下了。 | お荷物を下までお届けに来ました。 | 택배 왔습니다. 지금 아래층이에요.
+I'm not home. Could you leave it at the door? | 我不在家，放门口行吗？ | 留守なので、玄関前に置いてもらえますか？ | 지금 집에 없어요. 문 앞에 놔 주실래요?
+I need a signature for this one. | 这件得本人签收。 | こちらはサインが必要なんです。 | 이건 서명을 받아야 해서요.
+Can you come back after six? | 那您六点以后再来一趟？ | 六時以降にもう一度来てもらえますか？ | 그럼 여섯 시 이후에 다시 와 주실 수 있어요?
+Will do. | 行。 | わかりました。 | 네, 그럴게요.
+
+Have you met my sister? | 你见过我妹妹吗？ | うちの妹に会ったことあったっけ？ | 내 여동생 만난 적 있어?
+I don't think so. Nice to meet you. | 好像没有，你好，很高兴认识你。 | ないと思う。はじめまして。 | 아닐걸. 반가워요.
+Likewise. I've heard so much about you. | 我也是，老听他们提起你。 | こちらこそ。お話はよく聞いてます。 | 저도요. 얘기 많이 들었어요.
+All good things, I hope. | 希望都是好话啊。 | いい話ならいいけど。 | 좋은 얘기였으면 좋겠네요.
+
+The show starts at eight, right? | 演出是八点开始吧？ | 開演は八時だよね？ | 공연 여덟 시 시작이지?
+Seven thirty. | 七点半。 | 七時半だよ。 | 일곱 시 반이야.
+Seriously? We're cutting it close. | 啊？那时间可紧了。 | え、ぎりぎりじゃん。 | 진짜? 시간 빠듯하겠다.
+We'll make it if we leave now. | 现在走还来得及。 | 今出れば間に合うよ。 | 지금 나가면 안 늦어.
+Then what are we waiting for? | 那还等什么，走啊。 | じゃあ早く行こう。 | 그럼 뭐 해, 얼른 가자.
+
+I failed the driving test again. | 驾照我又没考过。 | また運転免許の試験落ちた。 | 운전면허 시험 또 떨어졌어.
+Hang in there. You'll get it next time. | 别灰心，下次准能过。 | めげないで。次は受かるよ。 | 힘내. 다음엔 붙을 거야.
+That's what you said last time. | 上次你也是这么说的。 | この前もそう言ってたよね。 | 지난번에도 그렇게 말했잖아.
+Third time's the charm. | 事不过三，这次肯定行。 | 三度目の正直だよ。 | 삼세번이라잖아.
+
+Do you mind if I open the window? | 我开下窗户行吗？ | 窓を開けてもいいですか？ | 창문 좀 열어도 될까요?
+Not at all. It's stuffy in here. | 开吧，屋里是挺闷的。 | どうぞ。ちょっと空気がこもってますよね。 | 네, 여세요. 안이 답답하네요.
+Is that better? | 这样好点没？ | これでどうですか？ | 좀 나아요?
+Much. | 好多了。 | だいぶいいです。 | 훨씬 낫네요.
+
+Can you watch my bag for a second? | 帮我看下包行吗？ | ちょっと荷物見ててもらえますか？ | 가방 좀 잠깐 봐 주실래요?
+Sure, no problem. | 行，没问题。 | ええ、いいですよ。 | 네, 그럼요.
+I'll be right back. | 我马上回来。 | すぐ戻ります。 | 금방 올게요.
+Take your time, I'm not going anywhere. | 不着急，我不走。 | ごゆっくり。ここにいますから。 | 천천히 오세요. 저 여기 계속 있어요.
+
+You said you'd fix the sink. | 你说过要修水槽的。 | 流し台、直すって言ったよね。 | 싱크대 고친다며.
+I know, I know. I'll get to it. | 知道知道，我会弄的。 | わかってるって。そのうちやるよ。 | 알아, 알아. 할게.
+When? It's been two weeks. | 什么时候？都两个礼拜了。 | いつ？もう二週間だよ。 | 언제? 벌써 2주나 됐어.
+This weekend. Cross my heart. | 就这周末，我保证。 | 今週末。約束する。 | 이번 주말에. 진짜 약속할게.
+I'll believe it when I see it. | 等你真修了我再信。 | やってから言ってね。 | 고치는 거 보고 믿을게.

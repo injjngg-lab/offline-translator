@@ -83,22 +83,23 @@ Java_com_offlinetranslator_app_mt_VnxBridge_nativeLoad(JNIEnv * env, jobject, js
     return reinterpret_cast<jlong>(ctx);
 }
 
-// 返回译文；失败返回 null（取消时返回 null，调用方按取消处理）。callback 可为 null。
+// 返回译文；失败返回 null（取消时返回 null，调用方按取消处理）。callback、prefix 可为 null。
+// prefix：译文已知的开头（前文的译文，D-002N），直接喂进解码器，不算在返回的译文里。
 JNIEXPORT jstring JNICALL
 Java_com_offlinetranslator_app_mt_VnxBridge_nativeTranslate(JNIEnv * env, jobject, jlong handle, jstring text,
-                                                           jstring source, jstring target, jobject callback) {
+                                                           jstring source, jstring target, jstring prefix, jobject callback) {
     auto * ctx = reinterpret_cast<voxnexus_mt_context *>(handle);
     if (!ctx) return nullptr;
-    const std::string t = jstr(env, text), s = jstr(env, source), g = jstr(env, target);
+    const std::string t = jstr(env, text), s = jstr(env, source), g = jstr(env, target), pre = jstr(env, prefix);
     voxnexus_mt_result res{};
     voxnexus_mt_status st;
     if (callback) {
         jclass cls = env->GetObjectClass(callback);
         cb_state cbs{ env, callback, env->GetMethodID(cls, "onText", "(Ljava/lang/String;)Z") };
         env->DeleteLocalRef(cls);
-        st = voxnexus_mt_translate_stream(ctx, t.c_str(), s.c_str(), g.c_str(), on_progress, &cbs, &res);
+        st = voxnexus_mt_translate_prefix(ctx, t.c_str(), s.c_str(), g.c_str(), pre.c_str(), on_progress, &cbs, &res);
     } else {
-        st = voxnexus_mt_translate(ctx, t.c_str(), s.c_str(), g.c_str(), &res);
+        st = voxnexus_mt_translate_prefix(ctx, t.c_str(), s.c_str(), g.c_str(), pre.c_str(), nullptr, nullptr, &res);
     }
     if (st != VOXNEXUS_MT_OK) {
         if (st != VOXNEXUS_MT_ERROR_CANCELLED) LOGE("翻译失败 %s：%s", voxnexus_mt_status_str(st), voxnexus_mt_last_error());

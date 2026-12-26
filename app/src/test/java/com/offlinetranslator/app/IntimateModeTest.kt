@@ -24,6 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * 拍照/文件/选中文字翻译（不管开关都按“关”）。逐句和对照实现一致在 AdultContextEntryTest.intimateModeOffMatchesPythonReference。
  */
 class IntimateModeTest {
+    init { ZhDict.install() }
+
     private val ctx = AdultContext
     private val glossary by lazy { TermGlossary.parse(File("src/main/assets/lexicon/adult_lexicon.json").readText()) }
     private val literal by lazy {
@@ -128,7 +130,7 @@ class IntimateModeTest {
     @Test
     fun documentsIgnoreIntimateMode() {
         on()
-        val menu = "两人套餐加一份鸡"
+        val menu = "招牌鲍鱼一份"   // D-009W 起“套餐”里的“套”按词边界本来就不算了，换个整词撞车的菜名
         ctx.observe("操我，别停", Lang.ZH)   // 前面刚说过明确成人话（AdultContext.warm，真实时钟，和 terms() 一致），撞车词照给
         assertTrue("开着时对话里会按成人语境（这就是要隔开的原因）", terms(menu, Lang.ZH, Lang.EN).isNotEmpty())
         ctx.reset()

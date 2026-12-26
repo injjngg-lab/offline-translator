@@ -4,6 +4,8 @@ import com.offlinetranslator.app.asr.AudioGate
 import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.EnglishAsrFixer
 import com.offlinetranslator.app.asr.SpeechRecognizer
+import com.offlinetranslator.app.asr.ZhPunct
+import com.offlinetranslator.app.asr.ZhRescue
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.SpeechHold
 import org.json.JSONObject
@@ -115,6 +117,58 @@ class AsrPostMirrorTest {
                 val snr = if (p.isNull(2)) null else p.getDouble(2)
                 assertEquals("第 $k 串第 $i 段", want.getBoolean(i), r.useFast(raw, p.getDouble(1), snr))
             }
+        }
+    }
+
+    /** 小米普通话模型的结果加标点（D-035L）：用存下来的模型概率核对切词和断句规则 */
+    @Test fun zhPunct() = check("zh_punct") { c ->
+        val p = c.getJSONArray("probs")
+        val probs = List(p.length()) { i -> p.getJSONArray(i).let { r -> FloatArray(r.length()) { r.getDouble(it).toFloat() } } }
+        val want = c.getJSONArray("tokens").let { t -> List(t.length()) { t.getString(it) } }
+        c.getString("out") to ZhPunct.segment(c.getString("text")) { got -> assertEquals(c.getString("text"), want, got); probs }
+    }
+
+    /** 小米普通话模型：小声段的放大倍数、只听出一两个字时要不要复核（D-035L） */
+    @Test fun zhRescue() {
+        val o = root.getJSONObject("zh_rescue")
+        val g = o.getJSONArray("gain")
+        for (k in 0 until g.length()) {
+            val c = g.getJSONObject(k)
+            val x = FloatArray(c.getInt("n")) { snrSample(it, c.getInt("seed"), listOf(c.getInt("amp"))) }
+            assertEquals("第 $k 条", c.getDouble("out"), ZhRescue.gain(x).toDouble(), 0.001)
+            val y = ZhRescue.boost(x)
+            if (c.getDouble("out") == 1.0) assertTrue("不用放大时原样返回", y === x)
+            else assertEquals(x[5] * c.getDouble("out"), y[5].toDouble(), 1e-4)
+        }
+        val p = o.getJSONArray("pieces")
+        for (k in 0 until p.length()) {
+            val c = p.getJSONObject(k)
+            val amps = c.getJSONArray("amps").let { a -> List(a.length()) { a.getInt(it) } }
+            val got = ZhRescue.pieces(FloatArray(c.getInt("n")) { snrSample(it, c.getInt("seed"), amps, c.getInt("frame")) })
+            val want = c.getJSONArray("out").let { a -> List(a.length()) { i -> a.getJSONArray(i).let { listOf(it.getInt(0), it.getInt(1)) } } }
+            assertEquals("切开 第 $k 条", want, got.map { it.toList() })
+            assertTrue("每块不能超过 19 秒", got.all { it[1] - it[0] <= ZhRescue.MAX_LEN })
+        }
+        val j = o.getJSONArray("join")
+        for (k in 0 until j.length()) j.getJSONObject(k).let { c ->
+            val a = c.getJSONArray("parts")
+            assertEquals(c.getString("out"), ZhRescue.join(List(a.length()) { a.getString(it) }))
+        }
+        val d = o.getJSONArray("doubtful")
+        for (k in 0 until d.length()) d.getJSONObject(k).let { assertEquals(it.getString("text"), it.getBoolean("out"), ZhRescue.doubtful(it.getString("text"))) }
+    }
+
+    @Test fun zhCase() = check("zh_case") { it.getString("out") to ZhPunct.fixCase(it.getString("text")) }
+
+    @Test fun quietEnough() {
+        val arr = root.getJSONArray("quiet_enough")
+        assertTrue(arr.length() > 0)
+        for (k in 0 until arr.length()) {
+            val o = arr.getJSONObject(k)
+            val raw = if (o.isNull("raw")) null else o.getDouble("raw")
+            val snr = if (o.isNull("snr")) null else o.getDouble("snr")
+            assertEquals("第 $k 条", o.getBoolean("out"),
+                com.offlinetranslator.app.model.ModelCatalog.quietEnough(raw, o.getDouble("gain"), snr, o.getDouble("min")))
         }
     }
 

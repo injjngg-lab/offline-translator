@@ -100,7 +100,11 @@ WORDS = _jieba_words()
 # 来自整链路测试集 2400 多句普通中文（真人转写 + 旅行/日常台词）里被误改的句子（12-15）。App 里 ChineseHomophoneFixer.PROTECT 必须一致。
 PROTECT = {"取票", "他要", "她要", "它要", "人要", "一进", "新伙伴", "时候要", "好物", "千玺", "叫叫", "幺六",
            # D-001O（12-24 热词误听复查）：我操 本身就是对的写法（把我操爽了→把卧槽爽了 是改错）；新玩具→性玩具 只差 in/ing
-           "我操", "新玩具"}
+           "我操", "新玩具",
+           # D-009W（12-25“词表不能影响这个要求”）：4.2 万句普通中文按亲密模式过一遍被改坏的（快跑→快炮、件事→捡尸、蜜雪冰城→蜜穴冰城、安全起见→安全期见）
+           "进虫", "安全起", "掉你", "快跑", "操腻", "吊人", "跑友", "车真", "二比", "搭飞机", "跳弹", "蜜雪", "见人", "拉兹", "手或", "基劳", "口鼻", "哎哎", "多太", "件事", "请扶", "报进", "赢我", "还洗", "越湿", "越近", "雨停", "神后", "事深", "营时", "还希", "要留", "因我", "门已"}
+# 后面跟着这些字就是普通说法，不改（别听他的 ≠ 别停他的）；单说“别听”时照旧。App 里 ChineseHomophoneFixer.PROTECT_NEXT 必须一致。
+PROTECT_NEXT = {"别听": "他她它你我那这人谁"}
 
 
 def correct(text, cold=False, idx=None, forms=None, sylf=None, tone=False):
@@ -129,7 +133,7 @@ def correct(text, cold=False, idx=None, forms=None, sylf=None, tone=False):
                 continue
             w = "".join(toks[k:k + m])
             if (not (2 <= len(w) <= 4) or not CJK.match(w) or w in forms or w in PROTECT or WORDS.get(w, 0) >= MIN_FREQ
-                    or FUNC & set(w)):
+                    or FUNC & set(w) or text[starts[k] + len(w):starts[k] + len(w) + 1] in tuple(PROTECT_NEXT.get(w, ()))):
                 continue
             key = tuple(ys[starts[k]:starts[k] + len(w)])
             cand = idx.get(key)
@@ -183,6 +187,7 @@ CTX_FIXES = [
     # 用户 12-22 真机截图：“看你的淫水都流出来”识别成“烟水”（烟水平时只在“烟水茫茫”这种书面语里，后面跟着流/出来就是淫水）
     (r"烟水(?=都?(?:流|出来|好多|这么多|真多))", "淫水"),
 ]
+SELF_DEFENCE = re.compile("正当|律师|暴力|声称|法庭|法律|警|枪|刀|攻击|防身|歹徒|坏人")
 _CTX_RE = [(re.compile(a), b) for a, b in CTX_FIXES]
 
 
@@ -212,6 +217,8 @@ def correct_common(text):
 def correct_ctx(text):
     """成人语境下的补充纠错，接在 correct() 之后用。"""
     for r, b in _CTX_RE:
+        if b == "自慰" and SELF_DEFENCE.search(text):   # 律师声称自卫、用暴力自卫：真的在说自卫
+            continue
         text = r.sub(b, text)
     return text
 

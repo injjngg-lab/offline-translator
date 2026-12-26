@@ -3,6 +3,7 @@
 
 用法：python3 tests/speech_e2e/gen_asr_post_expected.py
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -40,7 +41,65 @@ def en_route_cases():
     return out
 
 
+def quiet_enough_cases():
+    """D-017L：韩/越/老挝这段算不算安静（放大前、整段两个信噪比都要够）"""
+    qs = [(45, 1, 40), (32, 1, 25), (31.9, 1, 45), (45, 1, 24.9), (18, 6, 48), (45, 8, 40), (45, 7.9, 40), (62, 16, 30),
+          (62, 16, 20), (None, 1, 26), (None, 1, 20), (45, 1, None)]
+    out = [{"raw": r, "gain": g, "snr": s, "min": m, "out": ac.quiet_enough(r, g, s, m)} for r, g, s in qs for m in (25.0,)]
+    return out + [{"raw": 45, "gain": 1, "snr": 60, "min": 1e9, "out": ac.quiet_enough(45, 1, 60, 1e9)}]   # 老挝 noisy 路门槛是正无穷
+
+
+# 小米普通话模型出来的样子（无标点、英文全大写、缩写拆开），给加标点和英文大小写用
+ZH_RAW = ["你明天有没有空我们一起去看电影吧", "这个多少钱能不能便宜一点", "我不知道他来不来你先吃", "今晚肯定说不过你", "外国护照可以吗",
+          "就那个谁嘛去年戴个眼镜儿我当时就觉得他人挺好的", "好", "嗯", "苹果香蕉橘子都要", "请问去机场怎么走要多长时间啊", "我在 U S T C 读书",
+          "你把 WIFI 密码告诉我 OK 吗", "他说 I'M FINE THANK YOU 然后就走了", "那个 IPHONE 十七 PRO MAX 太贵了", "价格 3.5 元,不贵吧?", "A A 制 I I 的 SM VIP DRAW BACK",
+          "对对对，是的。没错！", "...", "", "HELLO", "你说你不来那你倒是早点告诉我呀害我白等了一个小时下次再这样我就不理你了", "看看有没有人在", "𠮷野家好吃吗"]
+
+
+def zh_rescue_cases():
+    """ZhRescue：小声段的放大倍数、要不要复核（D-035L）"""
+    import numpy as np
+    gain = []
+    for i, amp in enumerate((0, 2, 100, 1600, 6500, 16000, 17000, 30000)):
+        x = np.array([snr_sample(k, i, [amp]) for k in range(4000)], dtype=np.float32)
+        gain.append({"n": 4000, "seed": i, "amp": amp, "out": round(float(ac.xm_gain(x)), 4)})
+    pieces = []
+    for i, n in enumerate((800, 19 * 16000, 19 * 16000 + 1, 25 * 16000, 60 * 16000 + 7)):
+        amps = [9000, 300 + 7 * i, 12000, 5000, 80 + i, 15000, 700]
+        x = np.array([snr_sample(k, i, amps, 3700) for k in range(n)], dtype=np.float32)
+        pieces.append({"n": n, "seed": i, "amps": amps, "frame": 3700, "out": [list(p) for p in ac.xm_pieces(x)]})
+    parts = (["你好", "世界"], ["OK", "GO ON"], ["我说OK", "好的"], ["", " 你 ", ""], ["买了3", "5个"])
+    return {"pieces": pieces, "join": [{"parts": p, "out": ac.xm_join(p)} for p in parts], "gain": gain, "doubtful": [{"text": t, "out": ac.xm_doubtful(t)}
+                                       for t in ("", " ", "。", "好", "OK", "是的呀", "打快跑", "我不知道", "三点 ", "OK 的呀")]}
+
+
+def zh_punct_cases(model=None):
+    """加标点：概率取自真模型（--punct 模型路径 重新取），没给模型就沿用期望文件里存着的；断句规则按存下的概率重算"""
+    import numpy as np
+    import zh_punct
+    old = ROOT / "app/src/test/resources/asr_post_expected.json"
+    saved = {c["text"]: c["probs"] for c in json.loads(old.read_text("utf-8")).get("zh_punct", [])} if not model else {}
+    real = zh_punct.ZhPunct(model) if model else None
+    out = []
+    for t in ZH_RAW:
+        z = zh_punct.ZhPunct.__new__(zh_punct.ZhPunct)
+        box = {"tokens": [], "probs": saved.get(t, [])}
+
+        def probs(toks, box=box):
+            box["tokens"] = toks
+            if real:
+                box["probs"] = [[round(float(v), 4) for v in row] for row in real.probs(toks)]
+            return np.array(box["probs"], np.float32)
+        z.probs = probs
+        out.append({"text": t, "out": z.segment(t), **box})
+    return out
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--punct", help="中文标点模型 punct.int8.onnx（改了例句或换模型时才要给）")
+    args = ap.parse_args()
+    import zh_punct
     en = [r["asr"] for r in rows(ROOT / "tests/asr_correct/cases.jsonl") if r.get("lang") == "en"]
     en += [r["text"] for r in rows(HERE / "scripts/en.jsonl")][:400]
     en += [
@@ -126,6 +185,10 @@ def main():
     out = {"snr": snr, "gate": gate, "english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
            "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_whisper_checked": checked, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
            "en_fast_route": en_route_cases(),
+           "quiet_enough": quiet_enough_cases(),
+           "zh_rescue": zh_rescue_cases(),
+           "zh_punct": zh_punct_cases(args.punct),
+           "zh_case": [{"text": t, "out": zh_punct.fix_case(t)} for t in ZH_RAW],
            "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}
     p = ROOT / "app/src/test/resources/asr_post_expected.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", "utf-8")

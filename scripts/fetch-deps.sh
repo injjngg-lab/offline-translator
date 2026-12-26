@@ -49,6 +49,10 @@ if [ ! -f "$VNX_DIR/CMakeLists.txt" ]; then
   git -C "$VNX_DIR" fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git "$VNX_SHA"
   git -C "$VNX_DIR" checkout -q FETCH_HEAD
 fi
+# D-002N：给译文开头（前两句对话的译文）直接喂进解码器，本句带着前文翻，不用把前文再译一遍
+if ! grep -q voxnexus_mt_translate_prefix "$VNX_DIR/tools/voxnexus-mt/voxnexus-mt.h"; then
+  git -C "$VNX_DIR" apply "$PWD/scripts/patches/voxnexus-mt-prefix.patch"
+fi
 # D-001P 拍照翻译：onnxruntime C API 头文件（和上面 jniLibs 里的 libonnxruntime.so 同版本）
 ORT_VER="${ORT_VER:-$SHERPA_ORT}"
 ORT_INC=app/src/main/cpp/ort
@@ -57,4 +61,14 @@ for f in onnxruntime_c_api.h onnxruntime_error_code.h onnxruntime_ep_c_api.h; do
   [ -f "$ORT_INC/$f" ] || curl -fsSL -o "$ORT_INC/$f" \
     "https://raw.githubusercontent.com/microsoft/onnxruntime/v${ORT_VER}/include/onnxruntime/core/session/$f"
 done
+# D-001Y 韩语、老挝语识别 TinyASR 的静态库（.github/workflows/mirror-tinyasr.yml 从固定提交编好）
+TINY_SHA="${TINY_SHA:-39021c5}"
+TINY_DIR=app/src/main/cpp/tinyasr
+if [ -n "$ABIS" ] && [ ! -f "$TINY_DIR/tinyasr.h" ]; then
+  tmp=$(mktemp -d)
+  curl -fSL -o "$tmp/t.tar.bz2" "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/tinyasr-${TINY_SHA}-android.tar.bz2"
+  tar xjf "$tmp/t.tar.bz2" -C "$tmp"
+  mkdir -p "$TINY_DIR" && cp -r "$tmp"/tinyasr-android/* "$TINY_DIR/"
+  rm -rf "$tmp"
+fi
 echo "依赖准备完成"

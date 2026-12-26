@@ -95,3 +95,15 @@ if(EXISTS ${ORT_SO} AND EXISTS ${CMAKE_CURRENT_LIST_DIR}/ort/onnxruntime_c_api.h
 else()
     message(WARNING "没有 libonnxruntime.so 或 ort/ 头文件（scripts/fetch-deps.sh），不编拍照翻译的文字识别")
 endif()
+
+# ---------------------------------------------------------------------------------------------------------------
+# D-001Y 韩语、老挝语识别：TinyASR（Rust 编好的静态库，scripts/fetch-deps.sh 下载到 tinyasr/<架构>/）。符号全部隐藏，只导出 JNI 函数。
+set(TINY_DIR ${CMAKE_CURRENT_LIST_DIR}/tinyasr)
+if(EXISTS ${TINY_DIR}/${ANDROID_ABI}/libtinyasr.a)
+    add_library(tiny_jni SHARED tiny_jni.cpp)
+    target_include_directories(tiny_jni PRIVATE ${TINY_DIR})
+    target_compile_options(tiny_jni PRIVATE -O2 -fvisibility=hidden)
+    target_link_libraries(tiny_jni PRIVATE ${TINY_DIR}/${ANDROID_ABI}/libtinyasr.a -Wl,--exclude-libs,ALL android log dl m)
+else()
+    message(WARNING "没有 TinyASR 静态库（scripts/fetch-deps.sh），韩语、老挝语识别退回原来的模型")
+endif()

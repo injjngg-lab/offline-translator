@@ -16,6 +16,8 @@ object GenBudget {
 
     /** 中/日/韩译成老挝文、印地文时每块最多这么多字：× 8 正好不超过 400 */
     private const val BYTE_SPLIT_CHUNK = 50
+    /** 韩语在 [SpeechSegmenter] 里按 3 个字母算 1：传 50 实际是 150 个字母、照样顶到上限（12-25 复查）。16 → 最多 48 个字母 */
+    private const val BYTE_SPLIT_CHUNK_KO = 16
 
     /**
      * 长段切成要分别翻译的几块。一般照 [SpeechSegmenter.chunks]（100 字以内整段翻）；中/日/韩译成老挝文、印地文又由混元翻时
@@ -24,7 +26,7 @@ object GenBudget {
      */
     fun pieces(text: String, from: Lang, to: Lang, viaMilmmt: Boolean): List<String> =
         if (!viaMilmmt && from in DENSE_SOURCES && to in BYTE_SPLIT_TARGETS)
-            SpeechSegmenter.chunks(text, from.code, longMax = BYTE_SPLIT_CHUNK, chunkMax = BYTE_SPLIT_CHUNK)
+            (if (from == Lang.KO) BYTE_SPLIT_CHUNK_KO else BYTE_SPLIT_CHUNK).let { SpeechSegmenter.chunks(text, from.code, longMax = it, chunkMax = it) }
         else SpeechSegmenter.chunks(text, from.code)
 
     fun maxTokens(piece: String, from: Lang, to: Lang): Int =

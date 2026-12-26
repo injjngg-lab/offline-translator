@@ -1,6 +1,7 @@
 package com.offlinetranslator.app
 
 import com.offlinetranslator.app.core.DraftRules
+import com.offlinetranslator.app.core.Para
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -101,5 +102,35 @@ class DraftRulesTest {
         assertEquals(1_300L, DraftRules.firstFromSpeech(now = 10_900, segStart = 10_000, speechStart = 9_600))  // 稍早一点照算
         assertNull(DraftRules.firstFromSpeech(now = 60_000, segStart = 58_900, speechStart = 13_000))           // 切开的后面几段
         assertNull(DraftRules.firstFromSpeech(now = 10_900, segStart = 9_000, speechStart = 0))
+    }
+
+    /** 上一段停在半句、并到这一段一起翻：那半句原来的译文不再念，前面已经说完的照念 */
+    @Test
+    fun carriedHalfIsNotSpokenTwice() {
+        assertEquals(listOf("他昨天来了。"), DraftRules.dropCarried(listOf("他昨天来了。", "因为我们"), "因为我们"))
+        // 半句和前一句凑在同一个分句里：只去掉后半截
+        assertEquals(listOf("他昨天来了，"), DraftRules.dropCarried(listOf("他昨天来了，因为我们。 "), "因为我们"))
+        assertEquals(listOf("He came yesterday."), DraftRules.dropCarried(listOf("He came yesterday. Because we"), "because we"))
+        // 半句占了好几个分句
+        assertEquals(listOf("好。"), DraftRules.dropCarried(listOf("好。", "如果明天，", "我们"), "如果明天，我们"))
+        assertEquals(emptyList<String>(), DraftRules.dropCarried(listOf("因为我们"), "因为我们"))
+        // 对不上、没有留着的半句：原样
+        assertEquals(listOf("他来了。"), DraftRules.dropCarried(listOf("他来了。"), "因为"))
+        assertEquals(listOf("他来了。"), DraftRules.dropCarried(listOf("他来了。"), ""))
+    }
+
+    @Test
+    fun draftIsTrimmedToTheCut() {
+        val en = listOf(Para("The chief called the boy.", "首领叫来男孩。"), Para("Then he left.", "然后他走了。"), Para("So the next one", ""))
+        // 切在第二句后面：下一句的开头不留
+        assertEquals(en.take(2), DraftRules.keepSaid(en, "the chief called the boy, then he left"))
+        // 没翻的尾巴跨在切口上：按词裁
+        assertEquals(listOf(Para("I said we should go", "")), DraftRules.keepSaid(listOf(Para("I said we should go But then", "")), "I said we should go."))
+        // 翻过的小段跨在切口上：大半在左边就整段留，否则不留
+        assertEquals(en.take(1), DraftRules.keepSaid(en, "The chief called the boy. The"))
+        // 草稿比切口短、没有复核文字：原样
+        assertEquals(en, DraftRules.keepSaid(en, "The chief called the boy. Then he left. So the next one is here"))
+        assertEquals(en, DraftRules.keepSaid(en, ""))
+        assertEquals(listOf(Para("我们先去车站", "")), DraftRules.keepSaid(listOf(Para("我们先去车站然后", "")), "我们先去车站。"))
     }
 }

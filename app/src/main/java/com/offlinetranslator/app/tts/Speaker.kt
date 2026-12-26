@@ -107,7 +107,13 @@ class Speaker(
     @Volatile private var systemLacking: Set<Lang> = emptySet()
 
     // ---- 播放队列 ----
-    private data class QueueItem(val text: String, val lang: Lang, val speed: Float, val generation: Int)
+    private data class QueueItem(
+        val text: String, val lang: Lang, val speed: Float, val generation: Int,
+        /** 轮到念的时候再算语速（耳机同传：用户中途换了语速，排着的也马上按新的念） */
+        val speedOf: (() -> Float)? = null,
+        /** 去掉头尾空白（耳机同传，见 [SilenceTrim]） */
+        val trim: Boolean = false,
+    )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val queue = Channel<QueueItem>(Channel.UNLIMITED)
@@ -167,6 +173,16 @@ class Speaker(
         _isSpeaking.value = true
         queue.trySend(QueueItem(text, lang, speed, generation))
     }
+
+    /** 耳机同传：语速轮到念时再算（[speedOf]），念的声音去掉头尾空白 */
+    fun enqueueEar(text: String, lang: Lang, speedOf: () -> Float) {
+        if (text.isBlank()) return
+        _isSpeaking.value = true
+        queue.trySend(QueueItem(text, lang, 1.0f, generation, speedOf, trim = true))
+    }
+
+    /** 这一句念的时候去不去头尾空白（念的队列一次只念一句） */
+    @Volatile private var trimSilence = false
 
     /**
      * 提前把这一段合成好（见 [Prefetch]）。走联网朗读或系统朗读的语言不做；正在念别的句子时不做（不和它抢）。
@@ -282,7 +298,8 @@ class Speaker(
             }
             _isSpeaking.value = true
             if (!gainFocus()) return
-            speakAny(item.text, item.lang, item.speed)
+            trimSilence = item.trim
+            speakAny(item.text, item.lang, item.speedOf?.let { f -> runCatching { f() }.getOrNull() } ?: item.speed)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -535,11 +552,15 @@ class Speaker(
         val end = PREFETCH_END
         val written = AtomicLong(0)
         val echoStream = echo.open(rate)
+        val trim = if (trimSilence) SilenceTrim(rate) else null
         val writer = Thread({
             try {
                 while (true) {
-                    val c = chunks.take()
-                    if (c === end || stopRequested) break
+                    val got = chunks.take()
+                    if (stopRequested) break
+                    val c = if (trim == null) got else if (got === end) trim.finish() else trim.feed(got)
+                    if (got === end && c.isEmpty()) break
+                    if (c.isEmpty()) continue
                     if (lastFirstAudioMs < 0) lastFirstAudioMs = (System.nanoTime() - t0) / 1_000_000
                     var off = 0
                     echoStream.write(c)
@@ -549,6 +570,7 @@ class Speaker(
                         off += n
                     }
                     written.addAndGet(off.toLong())
+                    if (got === end) break
                 }
             } catch (e: InterruptedException) {
             } catch (e: IllegalStateException) {

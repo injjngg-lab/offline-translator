@@ -28,6 +28,13 @@
     "file": "silero-vad.txt"
   },
   {
+    "name": "TEN VAD",
+    "usage": "说话检测（中文、英语连着说话时判断停顿）",
+    "license": "Apache License 2.0（带附加条款）",
+    "url": "https://github.com/TEN-framework/ten-vad",
+    "file": "ten-vad.txt"
+  },
+  {
     "name": "Hy-MT3-1.8B / Hy-MT3-7B（腾讯混元翻译模型）",
     "usage": "离线翻译（标准档 1.8B，高质量档 7B）",
     "license": "Apache License 2.0",
@@ -124,5 +131,12 @@
     "license": "Apache License 2.0",
     "url": "https://commons.apache.org/proper/commons-compress/",
     "file": "commons-compress.txt"
+  },
+  {
+    "name": "TinyASR（韩语、老挝语识别）",
+    "usage": "语音识别：韩语、老挝语（模型和运行库；对应源码在本项目模型镜像里一并提供）",
+    "license": "GNU GPL v3.0",
+    "url": "https://github.com/dkaraush/tinyasr",
+    "file": "tinyasr.txt"
   }
 ]

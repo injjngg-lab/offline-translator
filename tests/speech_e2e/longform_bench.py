@@ -42,8 +42,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 import app_chain as ac  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "adult_dialogue"))   # app_chain 会把 tests/bench 插到最前面，那边也有个 prompts.py，要再排到它前面
 import segment as seg_py  # noqa: E402
-import prompts  # noqa: E402
+import importlib.util as _iu  # noqa: E402
+# app_chain 把 tests/bench 插到最前，那里也有一个 prompts.py（没有 base），按名字 import 会拿错；这里按路径取 adult_dialogue 那份
+_sp = _iu.spec_from_file_location("ad_prompts", HERE.parent / "adult_dialogue" / "prompts.py")
+prompts = _iu.module_from_spec(_sp)
+_sp.loader.exec_module(prompts)
 
 SR = 16000
 GAP = np.zeros(int(0.2 * SR), dtype=np.float32)
