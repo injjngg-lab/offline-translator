@@ -72,6 +72,42 @@ def vnx_ctx(hist, frm, n):
     return "".join(a + f" {MARK} " for a, _ in pairs), " ".join(b + f" {MARK}" for _, b in pairs)
 
 
+def hy_ctx(hist, frm, n):
+    """同 OfflineTranslator.contextLines：最近 n 句，都写成本句的语言（对方那句用译文），太长的只留结尾 40 个字"""
+    out = []
+    for h in hist:
+        ln = h["src"] if h["s"] == frm else h["hyp"]
+        if ln and ln.strip():
+            out.append(ln.strip())
+    out = out[-n:] if n > 0 else []
+    cjk = frm in ("zh", "ja", "th")
+    return [x if units(x, frm) <= MAX_UNITS else (x[-MAX_UNITS:] if cjk else " ".join(x.split()[-MAX_UNITS:])) for x in out]
+
+
+HY_NAMES = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语"}
+
+
+def hy_prompt(text, s, t, ctx):
+    """同 OfflineTranslator.buildPrompt 的普通句（混元官方模板；带上文时用官方上下文模板）"""
+    if not ctx:
+        return f"将以下文本翻译为{HY_NAMES[t]}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
+    return "\n".join(ctx) + f"\n参考上面的信息，把下面的文本翻译成{HY_NAMES[t]}，注意不需要翻译上文，也不要额外解释：\n{text}"
+
+
+class Hy:
+    """mt_cli（和 App 同一套推理代码）常驻，一行一个提示词；MT_TEMP=0 贪心，几档之间可比（App 用采样，每次会差一点）"""
+    def __init__(self, cli, gguf, threads):
+        import os
+        self.p = subprocess.Popen([cli, gguf, str(threads)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                  text=True, env=dict(os.environ, MT_TEMP="0"))
+        self.p.stdout.readline()
+
+    def __call__(self, prompt):
+        self.p.stdin.write(prompt.replace("\n", "\\n") + "\n"); self.p.stdin.flush()
+        r = json.loads(self.p.stdout.readline())
+        return r["out"].strip(), r["total_ms"]
+
+
 def run_vnx(cli, gguf, threads, s, t, lines):
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -123,16 +159,45 @@ def make_paper(out):
     print("有分歧要打分的", q, "题")
 
 
+def run_hy(a, dls, out):
+    hy = Hy(a.cli, a.gguf, a.threads)
+    res = {n: [[dict(r, hyp="") for r in d] for d in dls] for n in CHOICES}
+    timing = defaultdict(lambda: [0.0, 0])
+    for di, d in enumerate(dls):
+        for k, r in enumerate(d):
+            for n in CHOICES:
+                ctx = hy_ctx(res[n][di][:k], r["s"], n)
+                if not ctx and n and k and res[0][di][k]["hyp"]:
+                    h, ms = res[0][di][k]["hyp"], None   # 没有能带的前文：和不带一样
+                else:
+                    h, ms = hy(hy_prompt(r["src"], r["s"], r["t"], ctx))
+                res[n][di][k].update(hyp=h, ctx_used=len(ctx))
+                if ms is not None and k:
+                    timing[n][0] += ms; timing[n][1] += 1
+        print("对话", di + 1, "/", len(dls), flush=True)
+    with open(out / "hyp.jsonl", "w", encoding="utf-8") as f:
+        for di, d in enumerate(dls):
+            for k, r in enumerate(d):
+                f.write(json.dumps(dict(r, hyp={n: res[n][di][k]["hyp"] for n in CHOICES},
+                                        used={n: res[n][di][k]["ctx_used"] for n in CHOICES}), ensure_ascii=False) + "\n")
+    (out / "timing.json").write_text(json.dumps({n: round(v[0] / max(1, v[1]), 1) for n, v in timing.items()}, indent=1))
+    print("每句毫秒（第 2 句起）", {n: round(v[0] / max(1, v[1])) for n, v in timing.items()})
+    make_paper(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("engine", choices=["vnx", "paper"])
+    ap.add_argument("engine", choices=["vnx", "hy", "paper"])
     ap.add_argument("cli"); ap.add_argument("gguf"); ap.add_argument("out")
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--langs", default="en,ja,ko", help="只测这几种外语和中文的对话（混元慢，可只测 en）")
     if len(__import__("sys").argv) == 3 and __import__("sys").argv[1] == "paper":   # 只重出卷子：context_turns.py paper <输出目录>
         return make_paper(Path(__import__("sys").argv[2]))
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    dls = dialogues()
+    dls = [d for d in dialogues() if ({r["s"] for r in d} | {r["t"] for r in d}) - {"zh"} <= set(a.langs.split(","))]
+    if a.engine == "hy":
+        return run_hy(a, dls, out)
     res = {n: [[dict(r, hyp="") for r in d] for d in dls] for n in CHOICES}
     timing = defaultdict(lambda: [0.0, 0])
     load = min(run_vnx(a.cli, a.gguf, a.threads, "en", "zh", ["OK"])[1] for _ in range(3))   # 每次调用的加载开销，从批耗时里扣掉
