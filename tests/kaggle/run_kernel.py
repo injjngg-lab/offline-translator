@@ -40,11 +40,20 @@ if tok:
     os.chmod(home / "access_token", 0o600)
 
 
+def mask_user(u):
+    """隐私（项目指令第 16 条）：Kaggle 账号名不进公开日志。GitHub 日志里登记成要打码的值，之后所有输出（含 kaggle 命令自己的）都显示 ***"""
+    if u:
+        print(f"::add-mask::{u}", flush=True)
+
+
+mask_user(user)
+
+
 def run(*a, quiet=False):
     r = subprocess.run(a, capture_output=True, text=True)
     if not quiet:
-        print("$", " ".join(a), "->", r.returncode)
-        print((r.stdout + r.stderr)[-3000:])
+        print("$", " ".join(a).replace(user + "/", "") if user else " ".join(a), "->", r.returncode)
+        print((r.stdout + r.stderr)[-3000:].replace(user + "/", "") if user else (r.stdout + r.stderr)[-3000:])
     return r
 
 
@@ -58,6 +67,7 @@ if not user:
         print("取用户名出错", e)
 if not user:
     sys.exit("取不到 Kaggle 用户名（设 KAGGLE_USERNAME 变量）")
+mask_user(user)
 kid = f"{user}/{o.slug}"
 
 if not o.fetch_only:
@@ -75,7 +85,7 @@ if not o.fetch_only:
     out = (r.stdout + r.stderr).lower()
     if r.returncode != 0 or "error" in out:
         sys.exit("推笔记本失败")
-    print("已推送", kid, "参数", args, flush=True)
+    print("已推送", o.slug, "参数", args, flush=True)
 
 t0 = time.time()
 state = ""
@@ -84,7 +94,7 @@ while True:
     st = (s.stdout + s.stderr).strip()
     low = st.lower()
     if st != state:
-        print(f"[{(time.time() - t0) / 60:6.1f} 分] {st}", flush=True)
+        print(f"[{(time.time() - t0) / 60:6.1f} 分] {st.replace(user + '/', '')}", flush=True)
         state = st
     if any(k in low for k in ("complete", "error", "cancel")):
         break
