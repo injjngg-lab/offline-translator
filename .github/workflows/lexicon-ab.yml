@@ -8,7 +8,7 @@ on:
 permissions: { contents: read, actions: read }
 concurrency: { group: lexicon-ab, cancel-in-progress: true }
 jobs:
-  gate:   # 只有本分支自己改了触发文件才花 API 额度（合并主开发分支带过来的不跑）
+  gate:   # 同一份触发文件只花一次 API 额度（指纹记在 test-records/api-fingerprints.txt；主开发分支不自动跑）
     runs-on: ubuntu-latest
     outputs: { run: '${{ steps.g.outputs.run }}' }
     steps:

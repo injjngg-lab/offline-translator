@@ -40,6 +40,18 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
     private val prefs = context.getSharedPreferences("downloads", Context.MODE_PRIVATE)
     val removed: Set<String> get() = prefs.getStringSet(KEY_REMOVED, null)?.toSet() ?: emptySet()
 
+    init {
+        // 暂停过的包记到下次启动：关掉 App 再打开，自动补下不会把用户暂停的又下起来，模型页也照样显示“已暂停”（审查遗留）
+        prefs.getStringSet(KEY_PAUSED, null)?.forEach { e ->
+            val i = e.lastIndexOf('=')
+            if (i > 0) paused[e.substring(0, i)] = e.substring(i + 1).toFloatOrNull() ?: 0f
+        }
+    }
+
+    private fun savePaused() {
+        prefs.edit().putStringSet(KEY_PAUSED, paused.entries.map { "${it.key}=${it.value}" }.toSet()).apply()
+    }
+
     /** 没经用户点的后台补下：移动数据等计费网络不下，用户删掉的、暂停的不下 */
     fun autoStart(packs: List<ModelPack>) {
         if (DownloadErrors.isMetered(context)) return
@@ -62,7 +74,7 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
             if (pack.id in removed) prefs.edit().putStringSet(KEY_REMOVED, removed - pack.id).apply()
             if (auto) autoIds.add(pack.id)
             errors.remove(pack.id)
-            progress[pack.id] = paused.remove(pack.id) ?: 0f
+            progress[pack.id] = (paused.remove(pack.id) ?: 0f).also { savePaused() }
             titles[pack.id] = pack.title
             jobs[pack.id] = scope.launch {
                 try {
@@ -76,6 +88,7 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
                     }
                 } catch (e: CancellationException) {
                     paused[pack.id] = progress[pack.id] ?: 0f
+                    savePaused()
                 } catch (e: MeteredNetworkException) {
                     // 不算失败也不算用户暂停：连上 Wi‑Fi 后下次自动补下时接着下
                 } catch (e: Exception) {
@@ -98,7 +111,8 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
     }
 
     fun clear(id: String) {
-        errors.remove(id); paused.remove(id)
+        errors.remove(id)
+        if (paused.remove(id) != null) savePaused()
     }
 
     fun anyActive(): Boolean = synchronized(jobs) { jobs.values.any { it.isActive } }
@@ -115,5 +129,6 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
 
     private companion object {
         const val KEY_REMOVED = "removed_by_user"
+        const val KEY_PAUSED = "paused_by_user"
     }
 }
