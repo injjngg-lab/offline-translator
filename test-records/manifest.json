@@ -1253,6 +1253,30 @@
   "size": 9800271,
   "updated_at": "2026-12-26T17:54:09Z"
  },
+ "lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-blame.json": {
+  "file": "lexicon-judge-d009w-r2-intimate-blame.json",
+  "local": true,
+  "size": 140040,
+  "updated_at": "2026-12-26T20:15:09Z"
+ },
+ "lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-ledger.json": {
+  "file": "lexicon-judge-d009w-r2-intimate-ledger.json",
+  "local": true,
+  "size": 663,
+  "updated_at": "2026-12-26T20:15:09Z"
+ },
+ "lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-report.json": {
+  "file": "lexicon-judge-d009w-r2-intimate-report.json",
+  "local": true,
+  "size": 914319,
+  "updated_at": "2026-12-26T20:15:09Z"
+ },
+ "lexicon-judge-d009w-r2-intimate/lexicon-judge-d009w-r2-intimate-verdicts.jsonl": {
+  "file": "lexicon-judge-d009w-r2-intimate-verdicts.jsonl.gz",
+  "local": true,
+  "size": 9800271,
+  "updated_at": "2026-12-26T20:15:09Z"
+ },
  "lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-ledger.json": {
   "file": "lexicon-judge-d009w-r2-ledger.json",
   "local": true,
