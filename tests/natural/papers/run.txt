@@ -1,7 +1,9 @@
 # 每行：卷子文件名 [基准系统名]。推送就用 Claude API 打分；跑过的改成注释
 # 2026-12-25-vi-punct.txt（云端运行 51737599631 已打分）
 # 2026-12-25-lo-contract.txt（云端运行 51737599631 已打分）
-2026-12-25-rejudge-general.txt hy18
-2026-12-25-rejudge-contract.txt
-2026-12-25-rejudge-newwords.txt
-2026-12-25-vi-punct2.txt 无标点
+# 2026-12-25-rejudge-general.txt hy18
+# 2026-12-25-rejudge-contract.txt
+# 2026-12-25-rejudge-newwords.txt
+# 2026-12-25-vi-punct2.txt 无标点
+# 2026-12-26-context-turns.txt（云端运行 51986510070 已打分）
+2026-12-26-context-turns-hy.txt

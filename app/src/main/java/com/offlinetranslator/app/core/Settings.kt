@@ -311,9 +311,25 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("preferFastMt", false)
         set(v) = prefs.edit().putBoolean("preferFastMt", v).apply()
 
+    /**
+     * 翻译时带前面几句一起理解（用户 12-26：“设置里可选前文几句结合”，选项 [CONTEXT_CHOICES]）。
+     * 0 = 每句单独翻（最快）。快速小模型和混元都按这个数带；老挝语专用模型 MiLMMT 只按模型卡格式测过，仍不带。
+     * 旧版本只有开关（translateWithContext）：关过的升级后是 0，其余用默认。
+     */
+    var contextTurns: Int
+        get() = if (prefs.contains("contextTurns")) prefs.getInt("contextTurns", CONTEXT_DEFAULT).coerceIn(CONTEXT_AUTO, CONTEXT_CHOICES.last())
+            else if (!prefs.getBoolean("translateWithContext", true)) 0 else CONTEXT_DEFAULT
+        set(v) = prefs.edit().putInt("contextTurns", v.coerceIn(CONTEXT_AUTO, CONTEXT_CHOICES.last())).apply()
+
+    /** 快速小模型实际带几句：自动 = [FAST_AUTO_TURNS] */
+    val fastContextTurns: Int get() = turnsFor(contextTurns, fast = true)
+    /** 混元（高质量档等）实际带几句：自动 = [HQ_AUTO_TURNS] */
+    val hqContextTurns: Int get() = turnsFor(contextTurns, fast = false)
+
+    /** 带不带前文（[contextTurns] 不是 0） */
     var translateWithContext: Boolean
-        get() = prefs.getBoolean("translateWithContext", true)
-        set(v) = prefs.edit().putBoolean("translateWithContext", v).apply()
+        get() = contextTurns != 0
+        set(v) { contextTurns = if (v) CONTEXT_DEFAULT else 0 }
 
     /**
      * 停顿时提前识别和翻译（R29 提速，D-005/D-006）：停顿到一半就先在后台识别，说完时音频没变就直接用，结果和原来一模一样；
@@ -525,6 +541,25 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     companion object {
+        /** 自动：每种模型用测下来最准的句数（[FAST_AUTO_TURNS] / [HQ_AUTO_TURNS]） */
+        const val CONTEXT_AUTO = -1
+        /** 翻译带前文几句的可选档（设置 → 翻译），第一项是自动 */
+        val CONTEXT_CHOICES = listOf(CONTEXT_AUTO, 0, 1, 2, 3, 5)
+        const val CONTEXT_DEFAULT = CONTEXT_AUTO
+        /**
+         * D-021E 大样本（英日韩越泰 ↔ 中 10 个方向，每档约 3100 题 API 盲评）：
+         * 快速小模型 前 2 句最好（65.7%，3 句、5 句反而低 1.1～1.3 点，每句还多 30～90 毫秒）；
+         * 混元 1.8B 带得越多越准（0/2/5 句 63.8/71.7/73.9%，5 句比 2 句 +2.2 点），而且提示词复用，每句几乎不变慢。
+         */
+        const val FAST_AUTO_TURNS = 2
+        const val HQ_AUTO_TURNS = 5
+
+        /** 设置值 [setting]（自动或 0～5）→ 这个模型实际带几句 */
+        fun turnsFor(setting: Int, fast: Boolean): Int = when {
+            setting == CONTEXT_AUTO -> if (fast) FAST_AUTO_TURNS else HQ_AUTO_TURNS
+            else -> setting.coerceIn(0, CONTEXT_CHOICES.last())
+        }
+
         // 文件名以 Hugging Face 页面为准（腾讯官方仓库，2026-12 核对）；
         // 国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入。
         const val DEFAULT_ONLINE_TIMEOUT_MS = 1500L

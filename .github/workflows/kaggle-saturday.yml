@@ -1,0 +1,279 @@
+name: 周六英语训练（自动排队，D-011E/D-018E）
+
+# 改 tests/kaggle/run-saturday.txt 触发（只在英语线分支；提交说明带 [nano-only] 只跑 Nano，带 [r2] 只跑翻译第二版 冒烟+正式）。先等到 Kaggle 额度重置后（START，UTC），再按 tests/kaggle/saturday-d011e.jsonl 依次跑：
+# 翻译小模型 冒烟 → 普通句正式 → 亲密版正式；Nano 英语 冒烟 → 正式。冒烟不过，同一组的正式不跑。
+# 每步产物传 release kaggle-ft（<tag>-文件名）；翻译两版训完用 API 盲评（tests/natural/api_grade.py，仓库密钥 ANTHROPIC_API_KEY，
+# 每版估算花费上限 5 美元，报错即停），报告和打分提交到本分支 test-records/kaggle-d011e/<tag>/。不会把新模型换进 App。
+on:
+  push:
+    paths: [ 'tests/kaggle/run-saturday.txt' ]
+    branches: [ 'claude/project-thread-cqnfm0' ]
+  workflow_dispatch:
+    inputs:
+      nano_only: { description: '只跑 Nano 英语（冒烟 + 正式）', type: boolean, default: false }
+
+permissions: { contents: write }
+concurrency: { group: kaggle-saturday-en, cancel-in-progress: false }
+env:
+  START: '2026-12-26T18:20:00Z'
+
+jobs:
+  wait1:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - run: |
+          left=$(( $(date -d "$START" +%s) - $(date +%s) )); [ $left -gt 20700 ] && left=20700
+          echo "等 $left 秒"; [ $left -gt 0 ] && sleep $left || true
+  wait2:
+    needs: wait1
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - run: |
+          left=$(( $(date -d "$START" +%s) - $(date +%s) )); [ $left -gt 20700 ] && left=20700
+          echo "等 $left 秒"; [ $left -gt 0 ] && sleep $left || true
+  s1:
+    needs: wait2
+    if: always() && needs.wait2.result == 'success' && !inputs.nano_only && !contains(github.event.head_commit.message, '[nano-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    env: { TAG: "${{ contains(github.event.head_commit.message, '[r2]') && 'vnxasr-base-smoke2' || 'vnxasr-base-smoke' }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q -U kaggle six
+      - name: 推笔记本并等待
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME }}
+        run: |
+          python3 - > step.env <<'PY'
+          import json, os, shlex
+          for l in open("tests/kaggle/saturday-d011e.jsonl", encoding="utf-8"):
+              s = json.loads(l)
+              if s["tag"] == os.environ["TAG"]:
+                  print(f"SCRIPT={shlex.quote(s['script'])}\nSLUG={s['slug']}\nWAIT={s['wait']}\nARGS={shlex.quote(json.dumps(s['args']))}")
+          PY
+          . ./step.env
+          python3 tests/kaggle/run_kernel.py --script "$SCRIPT" --slug "$SLUG" --args "$ARGS" --wait-min "$WAIT"
+      - name: 传产物
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -d kout ] || { echo "没有产物（可能还在 Kaggle 上跑，之后用 kaggle-train.yml mode=fetch 补取）"; exit 0; }
+          mkdir -p up; find kout -type f | while read f; do cp "$f" "up/$TAG-$(basename "$f")"; done
+          ls -la up; gh release upload kaggle-ft up/* --clobber
+      - name: 报告提交进测试记录
+        if: always()
+        run: |
+          [ -d kout ] || exit 0
+          d=test-records/kaggle-d011e/$TAG; mkdir -p $d
+          for f in report.json score.md spend.jsonl grades.json key.json; do [ -f kout/$f ] && cp kout/$f $d/ || true; [ -f grade/$f ] && cp grade/$f $d/ || true; done
+          for g in grade-ep*; do [ -d "$g" ] && mkdir -p $d/$g && cp $g/*.md $g/*.json $g/*.jsonl $d/$g/ 2>/dev/null || true; done
+          [ -f kout/train.log ] && tail -n 300 kout/train.log > $d/train-tail.log || true
+          python3 tests/acceptance/redact.py --fix >/dev/null 2>&1 || true
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add test-records/kaggle-d011e; git commit -qm "周六训练记录：$TAG [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && break; sleep $((i*15)); done
+  s2:
+    needs: s1
+    if: always() && needs.s1.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    env: { TAG: "${{ contains(github.event.head_commit.message, '[r2]') && 'vnxasr-base-r2' || 'vnxasr-base-r1' }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q -U kaggle six
+      - name: 推笔记本并等待
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME }}
+        run: |
+          python3 - > step.env <<'PY'
+          import json, os, shlex
+          for l in open("tests/kaggle/saturday-d011e.jsonl", encoding="utf-8"):
+              s = json.loads(l)
+              if s["tag"] == os.environ["TAG"]:
+                  print(f"SCRIPT={shlex.quote(s['script'])}\nSLUG={s['slug']}\nWAIT={s['wait']}\nARGS={shlex.quote(json.dumps(s['args']))}")
+          PY
+          . ./step.env
+          python3 tests/kaggle/run_kernel.py --script "$SCRIPT" --slug "$SLUG" --args "$ARGS" --wait-min "$WAIT"
+      - name: 传产物
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -d kout ] || { echo "没有产物（可能还在 Kaggle 上跑，之后用 kaggle-train.yml mode=fetch 补取）"; exit 0; }
+          mkdir -p up; find kout -type f | while read f; do cp "$f" "up/$TAG-$(basename "$f")"; done
+          ls -la up; gh release upload kaggle-ft up/* --clobber
+      - name: API 盲评（只送普通对话）
+        if: always()
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: |
+          f=$(find kout -name val_hyp.json | head -1); [ -n "$f" ] || { echo "没有 val_hyp.json"; exit 0; }
+          python3 tests/natural/api_grade.py "$f" grade --budget 5 || true
+          # D-020E：每轮都留了译文（val_hyp-epN.json）就逐轮打分，按整句意思挑轮次
+          for e in $(find kout -name 'val_hyp-ep*.json' | sort); do n=$(basename "$e" .json); n=${n#val_hyp-}
+            python3 tests/natural/api_grade.py "$e" "grade-$n" --budget 3 || break; done
+      - name: 报告提交进测试记录
+        if: always()
+        run: |
+          [ -d kout ] || exit 0
+          d=test-records/kaggle-d011e/$TAG; mkdir -p $d
+          for f in report.json score.md spend.jsonl grades.json key.json; do [ -f kout/$f ] && cp kout/$f $d/ || true; [ -f grade/$f ] && cp grade/$f $d/ || true; done
+          for g in grade-ep*; do [ -d "$g" ] && mkdir -p $d/$g && cp $g/*.md $g/*.json $g/*.jsonl $d/$g/ 2>/dev/null || true; done
+          [ -f kout/train.log ] && tail -n 300 kout/train.log > $d/train-tail.log || true
+          python3 tests/acceptance/redact.py --fix >/dev/null 2>&1 || true
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add test-records/kaggle-d011e; git commit -qm "周六训练记录：$TAG [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && break; sleep $((i*15)); done
+  s3:
+    needs: [s1, s2]
+    if: always() && needs.s1.result == 'success' && !contains(github.event.head_commit.message, '[r2]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    env: { TAG: 'vnxasr-adult-r1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q -U kaggle six
+      - name: 推笔记本并等待
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME }}
+        run: |
+          python3 - > step.env <<'PY'
+          import json, os, shlex
+          for l in open("tests/kaggle/saturday-d011e.jsonl", encoding="utf-8"):
+              s = json.loads(l)
+              if s["tag"] == os.environ["TAG"]:
+                  print(f"SCRIPT={shlex.quote(s['script'])}\nSLUG={s['slug']}\nWAIT={s['wait']}\nARGS={shlex.quote(json.dumps(s['args']))}")
+          PY
+          . ./step.env
+          python3 tests/kaggle/run_kernel.py --script "$SCRIPT" --slug "$SLUG" --args "$ARGS" --wait-min "$WAIT"
+      - name: 传产物
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -d kout ] || { echo "没有产物（可能还在 Kaggle 上跑，之后用 kaggle-train.yml mode=fetch 补取）"; exit 0; }
+          mkdir -p up; find kout -type f | while read f; do cp "$f" "up/$TAG-$(basename "$f")"; done
+          ls -la up; gh release upload kaggle-ft up/* --clobber
+      - name: API 盲评（只送普通对话）
+        if: always()
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: |
+          f=$(find kout -name val_hyp.json | head -1); [ -n "$f" ] || { echo "没有 val_hyp.json"; exit 0; }
+          python3 tests/natural/api_grade.py "$f" grade --budget 5 || true
+          # D-020E：每轮都留了译文（val_hyp-epN.json）就逐轮打分，按整句意思挑轮次
+          for e in $(find kout -name 'val_hyp-ep*.json' | sort); do n=$(basename "$e" .json); n=${n#val_hyp-}
+            python3 tests/natural/api_grade.py "$e" "grade-$n" --budget 3 || break; done
+      - name: 报告提交进测试记录
+        if: always()
+        run: |
+          [ -d kout ] || exit 0
+          d=test-records/kaggle-d011e/$TAG; mkdir -p $d
+          for f in report.json score.md spend.jsonl grades.json key.json; do [ -f kout/$f ] && cp kout/$f $d/ || true; [ -f grade/$f ] && cp grade/$f $d/ || true; done
+          for g in grade-ep*; do [ -d "$g" ] && mkdir -p $d/$g && cp $g/*.md $g/*.json $g/*.jsonl $d/$g/ 2>/dev/null || true; done
+          [ -f kout/train.log ] && tail -n 300 kout/train.log > $d/train-tail.log || true
+          python3 tests/acceptance/redact.py --fix >/dev/null 2>&1 || true
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add test-records/kaggle-d011e; git commit -qm "周六训练记录：$TAG [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && break; sleep $((i*15)); done
+  s4:
+    needs: [wait2, s3]
+    if: always() && needs.wait2.result == 'success' && !contains(github.event.head_commit.message, '[r2]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    env: { TAG: 'nanoen-smoke' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q -U kaggle six
+      - name: 推笔记本并等待
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME }}
+        run: |
+          python3 - > step.env <<'PY'
+          import json, os, shlex
+          for l in open("tests/kaggle/saturday-d011e.jsonl", encoding="utf-8"):
+              s = json.loads(l)
+              if s["tag"] == os.environ["TAG"]:
+                  print(f"SCRIPT={shlex.quote(s['script'])}\nSLUG={s['slug']}\nWAIT={s['wait']}\nARGS={shlex.quote(json.dumps(s['args']))}")
+          PY
+          . ./step.env
+          python3 tests/kaggle/run_kernel.py --script "$SCRIPT" --slug "$SLUG" --args "$ARGS" --wait-min "$WAIT"
+      - name: 传产物
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -d kout ] || { echo "没有产物（可能还在 Kaggle 上跑，之后用 kaggle-train.yml mode=fetch 补取）"; exit 0; }
+          mkdir -p up; find kout -type f | while read f; do cp "$f" "up/$TAG-$(basename "$f")"; done
+          ls -la up; gh release upload kaggle-ft up/* --clobber
+      - name: 报告提交进测试记录
+        if: always()
+        run: |
+          [ -d kout ] || exit 0
+          d=test-records/kaggle-d011e/$TAG; mkdir -p $d
+          for f in report.json score.md spend.jsonl grades.json key.json; do [ -f kout/$f ] && cp kout/$f $d/ || true; [ -f grade/$f ] && cp grade/$f $d/ || true; done
+          for g in grade-ep*; do [ -d "$g" ] && mkdir -p $d/$g && cp $g/*.md $g/*.json $g/*.jsonl $d/$g/ 2>/dev/null || true; done
+          [ -f kout/train.log ] && tail -n 300 kout/train.log > $d/train-tail.log || true
+          python3 tests/acceptance/redact.py --fix >/dev/null 2>&1 || true
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add test-records/kaggle-d011e; git commit -qm "周六训练记录：$TAG [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && break; sleep $((i*15)); done
+  s5:
+    needs: s4
+    if: always() && needs.s4.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    env: { TAG: 'nanoen-r1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q -U kaggle six
+      - name: 推笔记本并等待
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME }}
+        run: |
+          python3 - > step.env <<'PY'
+          import json, os, shlex
+          for l in open("tests/kaggle/saturday-d011e.jsonl", encoding="utf-8"):
+              s = json.loads(l)
+              if s["tag"] == os.environ["TAG"]:
+                  print(f"SCRIPT={shlex.quote(s['script'])}\nSLUG={s['slug']}\nWAIT={s['wait']}\nARGS={shlex.quote(json.dumps(s['args']))}")
+          PY
+          . ./step.env
+          python3 tests/kaggle/run_kernel.py --script "$SCRIPT" --slug "$SLUG" --args "$ARGS" --wait-min "$WAIT"
+      - name: 传产物
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -d kout ] || { echo "没有产物（可能还在 Kaggle 上跑，之后用 kaggle-train.yml mode=fetch 补取）"; exit 0; }
+          mkdir -p up; find kout -type f | while read f; do cp "$f" "up/$TAG-$(basename "$f")"; done
+          ls -la up; gh release upload kaggle-ft up/* --clobber
+      - name: 报告提交进测试记录
+        if: always()
+        run: |
+          [ -d kout ] || exit 0
+          d=test-records/kaggle-d011e/$TAG; mkdir -p $d
+          for f in report.json score.md spend.jsonl grades.json key.json; do [ -f kout/$f ] && cp kout/$f $d/ || true; [ -f grade/$f ] && cp grade/$f $d/ || true; done
+          for g in grade-ep*; do [ -d "$g" ] && mkdir -p $d/$g && cp $g/*.md $g/*.json $g/*.jsonl $d/$g/ 2>/dev/null || true; done
+          [ -f kout/train.log ] && tail -n 300 kout/train.log > $d/train-tail.log || true
+          python3 tests/acceptance/redact.py --fix >/dev/null 2>&1 || true
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add test-records/kaggle-d011e; git commit -qm "周六训练记录：$TAG [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && break; sleep $((i*15)); done

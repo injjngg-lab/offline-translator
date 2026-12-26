@@ -1071,5 +1071,12 @@
  "等连上 Wi‑Fi": "Đợi Wi‑Fi",
  "朗读落后时自动加快": "Tự đọc nhanh hơn khi bị chậm",
  "前面还有没念完的就念快一点，最快 1.5 倍，不删内容；重播、常用句不加速": "Khi câu trước chưa đọc xong sẽ đọc nhanh hơn một chút, tối đa 1,5×, không bỏ nội dung; phát lại và câu thường dùng không tăng tốc",
- "一直按上面的朗读语速念，话多时会越落越多": "Luôn đọc theo tốc độ ở trên; nói nhiều thì sẽ càng chậm hơn"
+ "一直按上面的朗读语速念，话多时会越落越多": "Luôn đọc theo tốc độ ở trên; nói nhiều thì sẽ càng chậm hơn",
+ "换了模型，译法还是一样": "Đổi mô hình nhưng bản dịch vẫn như cũ",
+ "翻译时参考前文": "Dịch có tham khảo câu trước",
+ "结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点": "Dựa vào mấy câu vừa nói nên đại từ, câu tỉnh lược dịch đúng hơn; càng nhiều câu càng chậm hơn một chút",
+ "（推荐）": " (khuyên dùng)",
+ "不参考": "Không",
+ "前 {0} 句": "{0} câu trước",
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm"
 }
