@@ -2,13 +2,28 @@ name: 新词翻译评测（R70 D-001W）
 # tests/new_words/cases.jsonl 的新词例句：混元 1.8B 加/不加新词术语、VoxNexus 快模型 / 老挝 MiLMMT 直接翻 / 新词先换普通说法，比新词翻对率和 chrF。
 on:
   push:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     branches: [ claude/project-thread-vk30v2 ]
-    paths: [ 'tests/new_words/run.txt', '.github/workflows/new-words-eval.yml' ]
+    paths: [ 'tests/new_words/run.txt' ]
   workflow_dispatch:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
 permissions: { contents: write, actions: read }
 concurrency: { group: new-words-eval, cancel-in-progress: true }
 jobs:
+  gate:   # 只有本分支自己改了触发文件才花 API 额度（合并主开发分支带过来的不跑）
+    runs-on: ubuntu-latest
+    outputs: { run: '${{ steps.g.outputs.run }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - id: g
+        env: { EVENT: '${{ github.event_name }}', BEFORE: '${{ github.event.before }}' }
+        run: bash tests/acceptance/api_trigger_guard.sh tests/new_words/run.txt >> "$GITHUB_OUTPUT"
   run:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -59,8 +74,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "nw-${{ matrix.cfg }}-${{ strategy.job-index }}", path: "nw-*.jsonl" }
   report:
-    needs: run
-    if: always()
+    needs: [gate, run]
+    if: always() && needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
@@ -81,8 +96,8 @@ jobs:
           for i in 1 2 3; do gh release upload $REL report-new-words.md results-new-words.jsonl -R ${{ github.repository }} --clobber && break; sleep 10; done
   # D-010W：两种做法配对，两判官 + 裁定盲评整句意思（API，上限见 run.txt judge_budget），结果自动提交进 test-records
   judge:
-    needs: run
-    if: always()
+    needs: [gate, run]
+    if: always() && needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:

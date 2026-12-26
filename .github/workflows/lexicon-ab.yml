@@ -2,13 +2,28 @@ name: 词表整句对比（D-009W）
 # 用户 12-25“词表不能影响这个要求”：普通句子带词表 / 不带词表各翻一遍，给评审看整句意思；另逐个专名量小模型本来会不会译。
 on:
   push:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     branches: [ claude/project-thread-vk30v2 ]
     paths: [ 'tests/lexicon_ab/run.txt' ]
   workflow_dispatch:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
 permissions: { contents: read, actions: read }
 concurrency: { group: lexicon-ab, cancel-in-progress: true }
 jobs:
+  gate:   # 只有本分支自己改了触发文件才花 API 额度（合并主开发分支带过来的不跑）
+    runs-on: ubuntu-latest
+    outputs: { run: '${{ steps.g.outputs.run }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - id: g
+        env: { EVENT: '${{ github.event_name }}', BEFORE: '${{ github.event.before }}' }
+        run: bash tests/acceptance/api_trigger_guard.sh tests/lexicon_ab/run.txt >> "$GITHUB_OUTPUT"
   run:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -86,8 +101,8 @@ jobs:
   # D-009W：整句对比跑完自动交叉评审（两判官 + 裁定 + 词条归因，走 API、先估价、超上限就停），结果自动记进 test-records 并推回本分支。
   # 没人看着也能跑完；不改词表、不合并，删不删词由下一次会话看 report / blame 再定。
   judge:
-    needs: run
-    if: always()
+    needs: [gate, run]
+    if: always() && needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     permissions: { contents: write, actions: read }
