@@ -140,7 +140,7 @@
 # label=hi-ext
 # data=dlgadult
 # langs=hi
-# cfgs=q4g:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt
+# cfgs=hf-Seed-X-PPO-7Bg:120:seedx
 
 # ar1（12-20 D-001A 新增阿拉伯语）：阿拉伯语日常口语对话（海湾/埃及/黎凡特/标准语，Claude 写带中文参考）+ 亲密台词，中↔阿两个方向。
 # 候选（R34 每语挑最好的、R36 先找去审查版、R38 公平对比）：混元 1.8B（裸跑+带上文）、7B（裸跑+带上文）、7B 去审查版 heresy-ara、
@@ -181,7 +181,8 @@
 # + 亲密台词（成年人自愿）+ OpenSubtitles 字幕对照（普通 400、成人 200，参考是字幕译文、偏松）。各集每方向最多 120 句。
 # 候选：现用混元 1.8B（带上文）/ 7B 去审查、VoxNexus 小模型、小米 MiLMMT-4B、TranslateGemma-4B、字节 Seed-X-PPO-7B、
 # Sber GigaChat3.1-10B-A1.8B（俄语本土，MoE 每词只算 1.8B）。只有混元 7B 有去审查版。贪心。
-label=ru1
+# label=ru1（云端运行 51985743478）
+label=ru1s
 data=all
 langs=ru
 cfgs=q4g:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,vnx-0.6bg:120:base,hf-MiLMMT-46-4Bg:120:milmmt,hf-translategemma-4b-itg:120:tg,hf-Seed-X-PPO-7Bg:120:seedx,hf-GigaChat3.1-10B-A1.8Bg:120:tg

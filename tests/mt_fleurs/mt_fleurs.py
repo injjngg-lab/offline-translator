@@ -430,7 +430,7 @@ def main():
     g.add_argument("--dirs", required=True)
     g.add_argument("--out", required=True)
     g.add_argument("--n", type=int, default=300)
-    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk", "ctxlk", "milmmt", "tg", "galtransl"])
+    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk", "ctxlk", "milmmt", "tg", "galtransl", "seedx"])
     g.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     s = sp.add_parser("score")
     s.add_argument("--out-md", required=True)
