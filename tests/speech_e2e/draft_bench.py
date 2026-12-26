@@ -75,7 +75,7 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
     names = NAMES
     res = {"src_wait": [], "off_wait": [], "tr_wait": {k: [] for k in names}, "off_tr": [],
            "src_erase": 0, "src_final": 0, "tr_erase": {k: 0 for k in names}, "tr_swap": {k: 0 for k in names},
-           "tr_final": 0, "asr_ms": [], "mt_ms": [], "cl_ms": [], "samples": [],
+           "tr_final": 0, "asr_ms": [], "mt_ms": [], "cl_ms": [], "samples": [], "finals": [],
            "hold_wait": {h: [] for h in HOLDS}, "hold_swap": {h: 0 for h in HOLDS}, "hold_final": 0}
     for seg, end in zip(segs, ends):
         t1 = end / SR
@@ -179,6 +179,8 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
         rest_src = sep.join(fall[same:]) if lang not in lc.CHAR_LANGS else "".join(fall[same:])
         rest_out = lb.vnx_chunks(vnx, rest_src, lang, tgt)[0] if rest_src.strip() else ""
         app_final = lc.tokens((sep.join(fx["clause"]["tr"][:same] + [rest_out])).strip(), tgt)
+        if same:   # 盲评用：沿用草稿小半句译文的定稿 vs 整段重翻的定稿（同一段原文）
+            res["finals"].append({"src": ftxt, "full": out, "reuse": "".join(app_final).strip(), "kept": same, "clauses": len(fall)})
         res["hold_final"] += content(app_final)
         for h in HOLDS:
             vis = [] if h < 0 else [p for p in pieces if p[0] + h <= tr]
@@ -236,8 +238,9 @@ def main():
                 row[f"只出小半句 晚{h:g}秒" if h >= 0 else "只出准确版"] = {
                     "等译文": show(cat(lambda r: r["hold_wait"][h])), "定稿时改掉%": round(100 * tot(lambda r: r["hold_swap"][h]) / hf, 1)}
             row["samples"] = [x for r in allr for x in r["samples"]][:40]
+            row["finals"] = [x for r in allr for x in r["finals"]]
             rows.append(row)
-            print(json.dumps({k: v for k, v in row.items() if k != "samples"}, ensure_ascii=False), flush=True)
+            print(json.dumps({k: v for k, v in row.items() if k not in ("samples", "finals")}, ensure_ascii=False), flush=True)
     if a.out:
         Path(a.out).write_text(json.dumps(rows, ensure_ascii=False, indent=1))
 
