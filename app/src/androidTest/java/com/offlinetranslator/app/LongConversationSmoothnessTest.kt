@@ -84,36 +84,48 @@ class LongConversationSmoothnessTest {
         }
     }
 
+    /** 上下滑 8 次，返回逐帧耗时（毫秒，已排序） */
+    private fun flingFrames(): List<Double> {
+        val frames = CopyOnWriteArrayList<Long>()
+        val listener = Window.OnFrameMetricsAvailableListener { _, m, _ -> frames.add(m.getMetric(FrameMetrics.TOTAL_DURATION)) }
+        rule.runOnUiThread { rule.activity.window.addOnFrameMetricsAvailableListener(listener, android.os.Handler(android.os.Looper.getMainLooper())) }
+        repeat(4) {
+            rule.onNodeWithTag(TAG_LIST).performTouchInput { swipeDown(durationMillis = 200) }   // 倒序列表：往下拉 = 往旧的翻
+            rule.waitForIdle()
+        }
+        repeat(4) {
+            rule.onNodeWithTag(TAG_LIST).performTouchInput { swipeUp(durationMillis = 200) }
+            rule.waitForIdle()
+        }
+        Thread.sleep(500)
+        rule.runOnUiThread { rule.activity.window.removeOnFrameMetricsAvailableListener(listener) }
+        return frames.map { it / 1_000_000.0 }.sorted()
+    }
+
+    private fun describe(ms: List<Double>): String {
+        val p = { q: Double -> if (ms.isEmpty()) 0.0 else ms[((ms.size - 1) * q).toInt()] }
+        return "${ms.size} 帧，超 16.7ms ${ms.count { it > 16.7 }} 帧，超 33ms ${ms.count { it > 33.4 }} 帧，" +
+            "中位 ${"%.1f".format(p(0.5))}ms，90 分位 ${"%.1f".format(p(0.9))}ms，99 分位 ${"%.1f".format(p(0.99))}ms"
+    }
+
+    /**
+     * 同一次运行里先 20 条、再 300 条各滑 8 次：两者差不多 = 长度不拖慢滚动；300 条明显慢 = 气泡太重或没复用。
+     * 只记录不卡门槛：测试框架里帧由测试时钟驱动，绝对数字和真实使用不一样，看两者的比。
+     */
     @Test
     fun flingLongConversationFrames() {
         val c = app.controller
-        val frames = CopyOnWriteArrayList<Long>()
-        val listener = Window.OnFrameMetricsAvailableListener { _, m, _ -> frames.add(m.getMetric(FrameMetrics.TOTAL_DURATION)) }
         rule.setContent { AppTheme { ConversationScreen(c, onOpenModels = {}, onOpenSettings = {}) } }
         try {
-            rule.runOnIdle { c.updateStateForTest { it.copy(messages = it.messages + history(300)) } }
+            val all = history(300)
+            rule.runOnIdle { c.updateStateForTest { it.copy(messages = it.messages + all.takeLast(20)) } }
             rule.waitForIdle()
-            rule.runOnUiThread { rule.activity.window.addOnFrameMetricsAvailableListener(listener, android.os.Handler(android.os.Looper.getMainLooper())) }
-            repeat(4) {
-                rule.onNodeWithTag(TAG_LIST).performTouchInput { swipeDown(durationMillis = 200) }   // 倒序列表：往下拉 = 往旧的翻
-                rule.waitForIdle()
-            }
-            repeat(4) {
-                rule.onNodeWithTag(TAG_LIST).performTouchInput { swipeUp(durationMillis = 200) }
-                rule.waitForIdle()
-            }
-            Thread.sleep(500)
-            rule.runOnUiThread { rule.activity.window.removeOnFrameMetricsAvailableListener(listener) }
-            val ms = frames.map { it / 1_000_000.0 }.sorted()
-            val p = { q: Double -> if (ms.isEmpty()) 0.0 else ms[((ms.size - 1) * q).toInt()] }
-            val slow = ms.count { it > 16.7 }
-            val verySlow = ms.count { it > 33.4 }
-            android.util.Log.i(
-                "OnDeviceTest",
-                "SMOOTH 300 条对话上下滑 8 次：${ms.size} 帧，超 16.7ms ${slow} 帧，超 33ms ${verySlow} 帧，" +
-                    "中位 ${"%.1f".format(p(0.5))}ms，90 分位 ${"%.1f".format(p(0.9))}ms，99 分位 ${"%.1f".format(p(0.99))}ms",
-            )
-            // 只记录不卡门槛：测试框架里帧由测试时钟驱动，帧数和真实使用不完全一样；真实 App 的掉帧看 perf-jank.json
+            val short = flingFrames()
+            rule.runOnIdle { c.updateStateForTest { st -> st.copy(messages = st.messages.filter { it.id < 8_000_000L || it.id > 8_100_000L } + all) } }
+            rule.waitForIdle()
+            val long = flingFrames()
+            android.util.Log.i("OnDeviceTest", "SMOOTH 20 条对话上下滑 8 次：${describe(short)}")
+            android.util.Log.i("OnDeviceTest", "SMOOTH 300 条对话上下滑 8 次：${describe(long)}")
         } finally {
             clear()
         }
