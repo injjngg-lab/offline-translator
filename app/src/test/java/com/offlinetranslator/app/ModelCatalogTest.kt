@@ -165,7 +165,8 @@ class ModelCatalogTest {
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
-        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
+        // asr-zh-xiaomi：高质量档普通话录音安静时用它（D-035L 收尾）
+        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
             "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base", "asr-ko-qwen3").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
@@ -512,7 +513,8 @@ class ModelCatalogTest {
         val vnx = "asr-en-voxnexus"
         assertTrue(vnx in ModelCatalog.defaultExtrasFor(false, pair, QualityTier.HIGH) { true }.map { it.id })
         assertFalse(vnx in ModelCatalog.packsFor(pair, "u", QualityTier.HIGH).map { it.id })
-        assertTrue("没选英语不下", ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.VI), QualityTier.HIGH) { true }.isEmpty())
+        assertEquals("没选英语不下（只剩普通话安静时用的小米，D-035L 收尾）", listOf("asr-zh-xiaomi"),
+            ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.VI), QualityTier.HIGH) { true }.map { it.id })
         for (tier in QualityTier.entries) {
             val all = ModelCatalog.allPacks("u", tier).map { it.id }.toSet()
             ModelCatalog.defaultExtrasFor(true, pair, tier) { true }.forEach { assertTrue("模型页（$tier）缺 ${it.id}", it.id in all) }
