@@ -1319,15 +1319,27 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         val to = langOf(other(who))
         val m = EarlyMt(text, from, to)
+        // 停顿时提前翻（之后多半直接当准确版用）：屏幕草稿里原文没变的小半句、尾巴也沿用已显示的译文（D-001D 跳动修法二，见 reusePlan）
+        val reuse = if (mayReuse()) draft?.takeIf { it.who == who && it.live.from == from && it.live.to == to }
+            ?.let { d -> planReuse({ t -> synchronized(d) { d.live.finish(t, withTail = true) } }, 0, text, from, to, "early") } else null
         m.job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
             val r = mtLock.withLock {
                 m.before = AdultContext.snapshot()
-                offline.translateStreaming(text, from, to, history(from, to)) { p ->
+                val show: (String) -> Unit = { p ->
                     synchronized(m) {
                         m.partial = p
                         m.listener?.invoke(p)
                     }
                     previewTranslation(e, p, done = false)
+                }
+                if (reuse == null) offline.translateStreaming(text, from, to, history(from, to), onPartial = show) else {
+                    val head = reuse.keptTr.fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
+                    if (reuse.rest.isBlank()) head.also(show) else {
+                        val rest = offline.translateStreaming(reuse.rest, from, to, history(from, to), lead = reuse.keptSrc.joinToString("\n")) { p ->
+                            show(TurnWindow.joinTranslation(head, p, to))
+                        }
+                        if (rest.isBlank()) "" else TurnWindow.joinTranslation(head, rest, to)
+                    }
                 }
             }
             previewTranslation(e, r, done = true)
@@ -2999,16 +3011,22 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 接着上一段半句、硬切切口重翻的那片不沿用（开头和草稿看到的不是同一段录音）。
      */
     private fun reusePlan(epoch: Int, turn: TurnWindow, pieces: List<String>, from: Lang, to: Lang): Reuse? {
-        if (!REUSE_DRAFT_CLAUSES || pieces.isEmpty() || settings.qualityTier != QualityTier.STANDARD || AdultContext.mode || onlineActive()) return null
+        if (pieces.isEmpty() || !mayReuse()) return null
         val fin = synchronized(specLock) { pendingTails[epoch]?.takeIf { it.from == from }?.finish } ?: return null
         val i = pieces.lastIndex
         if (turn.tailJoined(i) || turn.seamFor(pieces, i) != null) return null
-        val plan = runCatching { fin(pieces[i]) }.getOrNull() ?: return null
+        return planReuse(fin, i, pieces[i], from, to, "final")
+    }
+
+    private fun mayReuse(): Boolean = REUSE_DRAFT_CLAUSES && settings.qualityTier == QualityTier.STANDARD && !AdultContext.mode && !onlineActive()
+
+    private fun planReuse(fin: (String) -> List<Pair<String, String?>>, i: Int, text: String, from: Lang, to: Lang, at: String): Reuse? {
+        val plan = runCatching { fin(text) }.getOrNull() ?: return null
         val kept = plan.takeWhile { it.second != null }
         if (kept.isEmpty()) return null
         val rest = plan.drop(kept.size).fold("") { a, c -> SpeechHold.join(a, c.first, from) }
         runCatching {
-            com.offlinetranslator.app.diag.DiagJournal.record("reuse", mapOf("kept" to kept.size, "clauses" to plan.size, "restLen" to rest.length, "to" to to.code))
+            com.offlinetranslator.app.diag.DiagJournal.record("reuse", mapOf("at" to at, "kept" to kept.size, "clauses" to plan.size, "restLen" to rest.length, "to" to to.code))
         }
         return Reuse(i, kept.map { it.first }, kept.map { it.second!! }, rest)
     }
