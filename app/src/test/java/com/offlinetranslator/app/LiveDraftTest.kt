@@ -185,6 +185,11 @@ class LiveDraftTest {
         // 又认回原样、接着说：照常显示
         d.feed("The tribal chief then called for the boy and presented him with")
         assertEquals("The tribal chief then called for the boy and presented him with", d.latest)
+        // 来回换的那几个词（模拟器里 chief then called / chieftain called 一直交替）：屏幕上已经显示的不跟着换
+        val f = LiveDraft(Lang.EN, Lang.ZH, eager = true, steady = true)
+        f.feed("The tribal chief then called for the")
+        f.feed("The tribal chieftain called for the boy.")
+        assertEquals("The tribal chief then called for the boy.", f.latest)
         // 第一块就对不上：当成换了窗口，从这次识别开始
         d.feed("Yesterday we went")
         d.feed("Yesterday we went")
@@ -199,5 +204,16 @@ class LiveDraftTest {
         d.feed("开放时间早上9点至下午")
         d.feed("开饭时间早上9点至下午5点")
         assertEquals("开放时间早上9点至下午5点", d.latest)
+    }
+
+    /** 定稿原文和草稿最后翻的那截尾巴一样：尾巴译文也沿用，不再被准确版换一遍措辞 */
+    @Test
+    fun finishKeepsTailTranslationWhenSourceSame() {
+        val d = LiveDraft(Lang.ZH, Lang.EN, eager = true, steady = true)
+        d.feed("开放时间早上9点至下午5点")
+        d.putTail("Opening hours are from 9 a.m. to 5 p.m.", "开放时间早上9点至下午5点")
+        assertEquals(listOf("开放时间早上9点至下午5点。" to "Opening hours are from 9 a.m. to 5 p.m."), d.finish("开放时间早上9点至下午5点。", withTail = true))
+        assertEquals(null, d.finish("开饭时间早上9点至下午5点。", withTail = true).last().second)
+        assertEquals(null, d.finish("开放时间早上9点至下午5点。").last().second)
     }
 }

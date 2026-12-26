@@ -1451,7 +1451,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 切出去的这段草稿记成什么样；[said] 不空时裁到切口 */
     private fun pend(d: Draft, src: String, said: String): PendingTail = synchronized(d) {
-        val fin: (String) -> List<Pair<String, String?>> = { t -> synchronized(d) { d.live.finish(t) } }
+        val fin: (String) -> List<Pair<String, String?>> = { t -> synchronized(d) { d.live.finish(t, withTail = true) } }
         val all = d.live.paras(src)
         val tr = d.live.translation().first
         if (said.isBlank()) return@synchronized PendingTail(d.who, d.live.from, src, tr, all, finish = fin)
@@ -1602,7 +1602,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             synchronized(d) {
                 if (fixed != null) d.live.putFixed(fixed, t)
                 // 尾巴翻完时已经有新说完的小半句在等：这份尾巴过时了，不显示
-                else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t)
+                else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t, text)
             }
             diagDraft("mt", d.epoch, text.length, d, tD)
             if (draftAlive(d.epoch, halt)) showDraft(d, side, halt)
