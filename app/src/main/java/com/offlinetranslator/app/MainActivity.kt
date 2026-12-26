@@ -37,6 +37,7 @@ import com.offlinetranslator.app.launch.LaunchAction
 import com.offlinetranslator.app.ui.AppTheme
 import com.offlinetranslator.app.ui.CaptureProbeScreen
 import com.offlinetranslator.app.ui.CrashDialog
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -163,7 +164,6 @@ class MainActivity : ComponentActivity() {
         // App 一打开就把识别、翻译模型加载并预热好（D-005H，用户 12-22“尤其是 app 一打开就准备，预热好”）：
         // 直接打开拍照翻译时也热，回到对话页第一句不用等
         if (startScreen == Screen.CONVERSATION || (startScreen == Screen.PHOTO && app.controller.missingPacks().isEmpty())) app.controller.warmUp()
-        val crashReport = CrashLog.pendingReport(this)
         if (savedInstanceState == null) {
             pendingLaunch = LaunchAction.of(intent)
             sharedMedia = mediaOf(intent)
@@ -176,7 +176,11 @@ class MainActivity : ComponentActivity() {
                     var screen by rememberSaveable { mutableStateOf(startScreen) }
                     // 打开设置时直接进哪个子页（空 = 设置首页）
                     var settingsPage by rememberSaveable { mutableStateOf("") }
-                    var report by remember { mutableStateOf(crashReport) }
+                    var report by remember { mutableStateOf<String?>(null) }
+                    // 闪退记录要读文件、查系统退出记录，放到后台读，不挡打开 App（审查遗留）
+                    LaunchedEffect(Unit) {
+                        report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CrashLog.pendingReport(this@MainActivity) }
+                    }
                     // 带着动作进来时在别的页（设置、记录…）：回到对话页再做；引导页、缺模型时不跳
                     // 分享进来的录音/视频：去文件翻译页（引导页、缺模型时先不跳）
                     var fileUri by remember { mutableStateOf<android.net.Uri?>(null) }

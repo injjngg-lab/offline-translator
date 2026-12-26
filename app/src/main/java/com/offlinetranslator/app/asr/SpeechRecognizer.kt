@@ -617,7 +617,7 @@ class SpeechRecognizer(
     }
 
     @Synchronized
-    fun preload(lang: Lang) {
+    fun preload(lang: Lang, draft: Boolean = true) {
         // D-012L 提速：主模型 + 按信噪比/档位会切到的备用模型都先加载，并各识别半秒静音预热——
         // 模型权重是用到才从存储读进内存的，以前备用模型（老挝文模型、普通话高质量档的 SenseVoice、英语抗噪档）
         // 第一次被切到的那句要多等加载+首次推理（老挝文模型 292 MB）。
@@ -627,8 +627,9 @@ class SpeechRecognizer(
             if (!warmRecently("${p.id}|${lang.code}")) runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2), lang) }
                 .onSuccess { markWarm("${p.id}|${lang.code}") }
         }
-        // 草稿那份识别器也先加载预热，第一句边说边出不用等加载
-        if (separateDraft) runCatching {
+        // 草稿那份识别器也先加载预热，第一句边说边出不用等加载。
+        // 自动判断谁在说时草稿直接用判断语种那次的文字、也不按意思切段，用不到这份，不加载（省一份 SenseVoice 的内存，审查遗留）
+        if (separateDraft && draft) runCatching {
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE && !warmRecently("draft|${pack.id}|${lang.code}")) {
                 draftLock.withLock { decodeOnce(draftRecognizer(pack, lang), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
@@ -668,8 +669,8 @@ class SpeechRecognizer(
                 runCatching { whisperLang(FloatArray(AudioCapture.SAMPLE_RATE)) }
             }
         }
-        preload(a)
-        preload(b)
+        preload(a, draft = false)
+        preload(b, draft = false)
     }
 
     /**

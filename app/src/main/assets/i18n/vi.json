@@ -1064,5 +1064,9 @@
  "只管耳机里念的快慢，屏幕照旧；旁听页上也能换": "Chỉ đổi tốc độ đọc trong tai nghe, màn hình giữ nguyên; cũng đổi được ở trang Nghe",
  "落后时自动加快": "Tự tăng tốc khi bị chậm",
  "跟不上时自动念快一点，最快 1.5 倍，不删内容": "Khi không theo kịp sẽ đọc nhanh hơn một chút, tối đa 1,5×, không bỏ nội dung",
- "一直按选的耳机语速念，跟不上时会越落越多": "Luôn đọc theo tốc độ đã chọn; không theo kịp thì sẽ càng chậm hơn"
+ "一直按选的耳机语速念，跟不上时会越落越多": "Luôn đọc theo tốc độ đã chọn; không theo kịp thì sẽ càng chậm hơn",
+ "正在用移动数据": "Đang dùng dữ liệu di động",
+ "这次要下载约 {0}，会用掉手机流量。连上 Wi‑Fi 再下更省钱。": "Lần tải này khoảng {0} và sẽ dùng dữ liệu di động. Đợi có Wi‑Fi sẽ tiết kiệm hơn.",
+ "用流量下载": "Tải bằng dữ liệu di động",
+ "等连上 Wi‑Fi": "Đợi Wi‑Fi"
 }
