@@ -17,6 +17,7 @@ on:
       score_shards: { description: '打分分片数', default: '12' }
       run_args: { description: 'run 额外参数（如 --asr-only --extra-win 10）', default: '' }
       only: { description: '只跑 id 匹配这个正则的测试流（如 ^lf-en-conv）；空为全部', default: '' }
+      smart_cut: { description: '中文、英语按意思切段（1 = 新切法；0 = 原来按停顿切，做对照）', default: '1' }
 permissions: { contents: read }
 env:
   GH_TOKEN: ${{ github.token }}
@@ -67,14 +68,14 @@ jobs:
         run: |
           mkdir -p models && cd models
           B=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
-          curl -fsSL -o silero_vad.onnx "$B/silero_vad.onnx"
+          curl -fsSL --retry 5 --retry-all-errors -o silero_vad.onnx "$B/silero_vad.onnx"
           for m in voxnexus-en sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17; do
             u=$(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
             echo "下载 $m ← $u"
             case "$u" in
               hf:*) pip install -q huggingface_hub
                     (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.HF_INC,Path('models/$m'))") ;;
-              *) curl -fsSL "$u" | tar xj ;;
+              *) curl -fsSL --retry 5 --retry-all-errors "$u" | tar xj ;;
             esac
           done
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
@@ -99,6 +100,7 @@ jobs:
           fi
       - name: 识别 + 翻译
         timeout-minutes: 320
+        env: { E2E_SMART_CUT: "${{ inputs.smart_cut || '1' }}" }
         run: |
           python3 tests/speech_e2e/longform_scale.py run --data data --models models --mt-cli build-host/mt_cli --mt-model hy18.gguf \
             --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --only="${{ inputs.only }}" ${{ inputs.run_args }} --out run-${{ matrix.k }}.jsonl

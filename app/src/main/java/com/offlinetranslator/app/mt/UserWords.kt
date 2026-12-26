@@ -36,6 +36,21 @@ object UserWords {
 
     fun file(context: Context) = File(context.filesDir, "lexicon/user_words.json")
 
+    /**
+     * 这个说法平时也很常用、或短得容易撞上别的词（D-009W，用户 12-25“不影响的词才加进来”）：添加时提醒一句，照样能存。
+     * 中文看分词词典的词频，英语看词频表，其他语言只看长短。
+     */
+    fun risky(form: String, src: Lang): Boolean {
+        val f = form.trim().lowercase()
+        return when (src) {
+            Lang.ZH -> f.length == 1 || f.all { it in '一'..'鿿' } && (ZhWords.dict?.freq(f) ?: 0) >= 300
+            Lang.EN -> ' ' !in f && EnSound.zipf(f) >= 4.0
+            Lang.VI -> ' ' !in f && f.length <= 4
+            Lang.JA -> f.length <= 2 && f.none { it in '一'..'鿿' }
+            else -> f.length <= 2
+        }
+    }
+
     /** 去掉首尾空白和全角/半角标点，空的返回 null */
     fun clean(s: String): String? = s.trim().trim { it.isWhitespace() || it in "，,。.！!？?；;：:、\"'“”‘’" }.take(MAX_LEN).ifEmpty { null }
 

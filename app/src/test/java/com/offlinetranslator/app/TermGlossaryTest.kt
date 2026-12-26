@@ -14,6 +14,8 @@ import java.io.File
  * glossary_expected.json 由 tests/bench/gen_glossary_expected.py 生成：平时和成人语境两种结果，覆盖六种语言、整词/子串/ASCII/blockers/撇号各种情况。
  */
 class TermGlossaryTest {
+    init { ZhDict.install() }
+
     private val glossary by lazy {
         TermGlossary.parse(File("src/main/assets/lexicon/adult_lexicon.json").readText())
     }

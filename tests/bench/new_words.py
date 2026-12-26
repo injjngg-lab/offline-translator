@@ -20,6 +20,9 @@ import re
 import sys
 from pathlib import Path
 
+import long_words
+import zh_words
+
 ROOT = Path(__file__).resolve().parents[2]
 ASSET = ROOT / "app/src/main/assets/lexicon/new_words.json"
 LIMIT = 4   # 一句最多带几条新词译法（提示词别太长；术语表 6/8 条之外另算）
@@ -107,6 +110,9 @@ class NewWords:
                 continue
             for m in rx.finditer(low):
                 if any(m.start() < b and a < m.end() for a, b, _ in taken):
+                    continue
+                # D-009W：只是常见长词里的一截、两个词中间凑出来的不算
+                if zh_words.accident(low, m.start(), m.end()) if lang == "zh" else long_words.inside(low, m.start(), m.end(), lang):
                     continue
                 taken.append((m.start(), m.end(), e))
                 used.add(e["id"])
@@ -198,7 +204,7 @@ class NewWords:
                     continue
                 if rx.search(low) and (ctx is None or ctx.search(text)) and (exc is None or not exc.search(text)) \
                         and (scn is None or scn.search(prev + " " + text)):
-                    text = _sub_ci(rx, text, e["forms"][0])
+                    text = _sub_ci(rx, text, e["forms"][0], lang)
         if lang == "zh" and zh_fix is not None:
             text = zh_fix(text)
         if self.sound.get(lang):
@@ -208,11 +214,13 @@ class NewWords:
         return text
 
 
-def _sub_ci(rx, text, to):
+def _sub_ci(rx, text, to, lang):
     """在原文上替换（匹配用小写；小写不改长度的字符才这样做——新词表里的字都满足）"""
     low = text.lower()
     out, last = [], 0
     for m in rx.finditer(low):
+        if long_words.inside(low, m.start(), m.end(), lang):
+            continue
         out.append(text[last:m.start()])
         out.append(to)
         last = m.end()
@@ -303,9 +311,14 @@ def en_keep():
     return _EN_KEEP
 
 
+# D-009W 交叉评审（云端运行 51739427325，两判官 + 裁定）：只因“生词原样保留”改动的英→中 80 句，整句意思变差 46、变好 1、一样 33
+# （unpierceable、teensiest、错拼的 funneral 等被留成英文，中文读者看不懂）。按用户 12-25“最后影响的词就删了”关掉；专名、新词照常走词表。
+KEEP_OOV = False
+
+
 def keep_terms(text, src, tgt, intimate=False):
     """D-004W：英语原文里不认识的词（en_sound.oov_mask 认定的，最多 3 个）补“X 翻译成 X”，让混元原样保留不意译；亲密模式开着不加。与 NewWords.keepTerms 一致"""
-    if src != "en" or tgt == "en" or intimate:
+    if not KEEP_OOV or src != "en" or tgt == "en" or intimate:
         return []
     import en_sound
     return [(w, w) for _, w in en_sound.oov_mask(text, en_keep())[1]]

@@ -52,10 +52,18 @@ object NewWordsUpdater {
         }.onFailure { android.util.Log.i("NewWords", "新词表更新没成功（照常用已有的）：${it.message}") }
     }
 
-    /** 下载到的词表：版本更新且能解析才存下、换上；返回是否换了 */
+    /**
+     * 能不能用（D-009W，用户 12-25“不影响的词才加进来”）：带发布检查过的标记 checked（tests/bench/lexicon_guard.py 通过才写）、
+     * 能完整解析、版本比手机上的新、条数没有莫名少一大半。有一样不对就返回 null，继续用手机上的旧词表。
+     */
+    internal fun usable(json: String, haveVersion: Int, haveSize: Int): NewWords? = runCatching {
+        if (!org.json.JSONObject(json).optBoolean("checked", false)) return null
+        NewWords.parse(json).takeIf { it.size > 0 && it.version > haveVersion && it.size >= haveSize / 2 }
+    }.getOrNull()
+
+    /** 下载到的词表：检查过、版本更新才存下、换上；返回是否换了。换上后和自带词表走同一套规则（词边界、条件、只在亲密模式用） */
     fun accept(context: Context, json: String): Boolean {
-        val got = runCatching { NewWords.parse(json) }.getOrNull() ?: return false
-        if (got.size == 0 || got.version <= (NewWords.current?.version ?: 0)) return false
+        val got = usable(json, NewWords.current?.version ?: 0, NewWords.current?.size ?: 0) ?: return false
         val f = NewWords.downloaded(context)
         f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, f.name + ".tmp")

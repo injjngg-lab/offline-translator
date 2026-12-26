@@ -47,6 +47,7 @@ class TranslatorApp : Application() {
         }, "cleanup-cache").start()
         // 翻译术语表（约 300KB JSON），后台加载
         Thread({
+            com.offlinetranslator.app.mt.LongWords.load(this)   // 各词表查词边界要用，最先读（D-009W）
             com.offlinetranslator.app.mt.TermGlossary.load(this)
             com.offlinetranslator.app.mt.SceneTerms.load(this)
             com.offlinetranslator.app.ocr.MenuTerms.load(this)

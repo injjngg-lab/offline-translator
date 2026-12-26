@@ -38,7 +38,24 @@
 | 2026-12-24 19:34 | hims-asr（本机） | [d001y-report.md@20261224T1934](hims-asr/d001y-report.md@20261224T1934)（旧版本） | 报告 | 22 KB |
 | 2026-12-24 18:33 | speech-e2e | [bench-d001y-tiny-report.md](speech-e2e/bench-d001y-tiny-report.md) | 报告 | 3 KB |
 | 2026-12-24 18:33 | speech-e2e | [bench-d001y-tiny-summary.json](speech-e2e/bench-d001y-tiny-summary.json) | 汇总 | 0 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-summary.md](lexicon-judge-d009w/lexicon-judge-summary.md) | 汇总 | 15 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-report.json](lexicon-judge-d009w/lexicon-judge-report.json) | 报告 | 414 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-blame.json](lexicon-judge-d009w/lexicon-judge-blame.json) | 记录 | 167 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-verdicts.jsonl.gz](lexicon-judge-d009w/lexicon-judge-verdicts.jsonl.gz) | 记录 | 4163 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-ledger.json](lexicon-judge-d009w/lexicon-judge-ledger.json) | 记录 | 0 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d017l-quiet-raw-resweep.md](hims-asr/d017l-quiet-raw-resweep.md) | 记录 | 14 KB |
+| 2026-12-24 23:53 | speech-e2e（云端运行 51656421293） | [d035l-xm-big.md](speech-e2e/d035l-xm-big.md) | 报告 | 5 KB |
+| 2026-12-24 17:50 | hims-asr（本机） | [d035l-mt.jsonl.gz](hims-asr/d035l-mt.jsonl.gz) | 记录 | 77 KB |
+| 2026-12-24 17:27 | hims-asr（本机） | [d035l-xm-blank1.jsonl.gz](hims-asr/d035l-xm-blank1.jsonl.gz) | 记录 | 105 KB |
+| 2026-12-24 16:41 | hims-asr（本机） | [d035l-report.md](hims-asr/d035l-report.md) | 报告 | 5 KB |
+| 2026-12-25 04:36 | ear-replay（本机） | [d005j-ear-replay.md](ear-replay/d005j-ear-replay.md) | 记录 | 12 KB |
+| 2026-12-25 04:49 | natural-context（本机） | [2026-12-25-rejudge-report.md](natural-context/2026-12-25-rejudge-report.md) | 报告 | 3 KB |
+| 2026-12-25 04:49 | natural-context（本机） | [2026-12-25-rejudge.jsonl.gz](natural-context/2026-12-25-rejudge.jsonl.gz) | 记录 | 39 KB |
+| 2026-12-25 04:33 | natural-context（本机） | [2026-12-25-prefix-report.md](natural-context/2026-12-25-prefix-report.md) | 报告 | 1 KB |
+| 2026-12-25 04:33 | natural-context（本机） | [2026-12-25-prefix.jsonl.gz](natural-context/2026-12-25-prefix.jsonl.gz) | 记录 | 49 KB |
+| 2026-12-25 04:17 | natural-context（本机） | [2026-12-25-report.md](natural-context/2026-12-25-report.md) | 报告 | 6 KB |
+| 2026-12-25 04:17 | natural-context（本机） | [2026-12-25-context.jsonl.gz](natural-context/2026-12-25-context.jsonl.gz) | 记录 | 31 KB |
+| 2026-12-25 04:17 | natural-context（本机） | [2026-12-25-single.jsonl.gz](natural-context/2026-12-25-single.jsonl.gz) | 记录 | 4 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-acc.jsonl.gz](hims-asr/d035l-acc.jsonl.gz) | 记录 | 516 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-asc.jsonl.gz](hims-asr/d035l-asc.jsonl.gz) | 记录 | 956 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-q.jsonl.gz](hims-asr/d035l-q.jsonl.gz) | 记录 | 1674 KB |

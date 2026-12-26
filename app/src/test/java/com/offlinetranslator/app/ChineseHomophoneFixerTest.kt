@@ -16,6 +16,8 @@ import java.util.zip.GZIPInputStream
  * 含 80 句成人词同音错误、30 句普通句子/中英混排/空格/数字）。
  */
 class ChineseHomophoneFixerTest {
+    init { ZhDict.install() }
+
     private val assets = File("src/main/assets")
     private val glossary by lazy { TermGlossary.parse(File(assets, "lexicon/adult_lexicon.json").readText()) }
     private val fixer by lazy {
