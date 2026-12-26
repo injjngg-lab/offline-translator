@@ -313,9 +313,9 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putInt("contextTurns", v.coerceIn(CONTEXT_AUTO, CONTEXT_CHOICES.last())).apply()
 
     /** 快速小模型实际带几句：自动 = [FAST_AUTO_TURNS] */
-    val fastContextTurns: Int get() = contextTurns.let { if (it == CONTEXT_AUTO) FAST_AUTO_TURNS else it }
+    val fastContextTurns: Int get() = turnsFor(contextTurns, fast = true)
     /** 混元（高质量档等）实际带几句：自动 = [HQ_AUTO_TURNS] */
-    val hqContextTurns: Int get() = contextTurns.let { if (it == CONTEXT_AUTO) HQ_AUTO_TURNS else it }
+    val hqContextTurns: Int get() = turnsFor(contextTurns, fast = false)
 
     /** 带不带前文（[contextTurns] 不是 0） */
     var translateWithContext: Boolean
@@ -544,6 +544,12 @@ class Settings(context: Context) {
          */
         const val FAST_AUTO_TURNS = 2
         const val HQ_AUTO_TURNS = 5
+
+        /** 设置值 [setting]（自动或 0～5）→ 这个模型实际带几句 */
+        fun turnsFor(setting: Int, fast: Boolean): Int = when {
+            setting == CONTEXT_AUTO -> if (fast) FAST_AUTO_TURNS else HQ_AUTO_TURNS
+            else -> setting.coerceIn(0, CONTEXT_CHOICES.last())
+        }
 
         // 文件名以 Hugging Face 页面为准（腾讯官方仓库，2026-12 核对）；
         // 国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入。
