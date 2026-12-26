@@ -496,6 +496,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         private set
     @Volatile private var ear: EarFollow? = null
     private val earClock = EarClock()
+    /** 自动朗读排着还没念完的估多少秒（落后时自动加快用，念完归零）。init 里的协程会用到，要放在 init 之前 */
+    private val readClock = EarClock()
     /** 点了结束以后不再念（跟念照样往前走，只是不出声；再开始听时从新的话念起） */
     @Volatile private var earMuted = true
     /** 跟念交出一段和点结束清空，两边不能交错（否则清空以后又塞进去一段） */
@@ -600,6 +602,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     if (!keep) clearPreview()
                     _state.update { it.copy(speaking = true) }
                 } else {
+                    readClock.drained(System.nanoTime() / 1_000_000)
                     val gen = speakGeneration
                     delay(300)
                     _state.update { it.copy(speaking = false) }
@@ -660,7 +663,12 @@ class ConversationController(context: Context, val settings: Settings, val model
             spokenRecent.addLast(now to text)
             while (spokenRecent.isNotEmpty() && now - spokenRecent.first().first > SPOKEN_KEEP_NS) spokenRecent.removeFirst()
         }
-        speaker.enqueue(text, lang, settings.ttsSpeed)
+        if (force) { speaker.enqueue(text, lang, settings.ttsSpeed); return }
+        // 落后时自动加快（D-006J）：按交出去时前面还排着多少算加快多少；底数（朗读语速）轮到念时再取，中途改了马上生效
+        val now = System.nanoTime() / 1_000_000
+        val back = readClock.backlog(now)
+        readClock.push(now, text, lang, settings.ttsSpeed, settings.readAuto)
+        speaker.enqueuePaced(text, lang) { EarPace.rate(back, settings.ttsSpeed, settings.readAuto) }
     }
 
     /** 最近念过的译文分句（J1：朗读期间收进来的话和它们几乎一样就当回声扔掉，见 [EchoText]） */

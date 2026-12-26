@@ -1068,5 +1068,8 @@
  "正在用移动数据": "Đang dùng dữ liệu di động",
  "这次要下载约 {0}，会用掉手机流量。连上 Wi‑Fi 再下更省钱。": "Lần tải này khoảng {0} và sẽ dùng dữ liệu di động. Đợi có Wi‑Fi sẽ tiết kiệm hơn.",
  "用流量下载": "Tải bằng dữ liệu di động",
- "等连上 Wi‑Fi": "Đợi Wi‑Fi"
+ "等连上 Wi‑Fi": "Đợi Wi‑Fi",
+ "朗读落后时自动加快": "Tự đọc nhanh hơn khi bị chậm",
+ "前面还有没念完的就念快一点，最快 1.5 倍，不删内容；重播、常用句不加速": "Khi câu trước chưa đọc xong sẽ đọc nhanh hơn một chút, tối đa 1,5×, không bỏ nội dung; phát lại và câu thường dùng không tăng tốc",
+ "一直按上面的朗读语速念，话多时会越落越多": "Luôn đọc theo tốc độ ở trên; nói nhiều thì sẽ càng chậm hơn"
 }
