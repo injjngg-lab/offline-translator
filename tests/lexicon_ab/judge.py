@@ -183,6 +183,8 @@ def run_(argv):
     budget = float(argv[argv.index("--budget") + 1]) if "--budget" in argv else 30.0
     limit = int(argv[argv.index("--limit") + 1]) if "--limit" in argv else 10 ** 9
     for i, x in enumerate(argv):
+        if x == "--judge-b":   # 第二位判官换模型（省钱时用 Haiku 5.5，不一致的仍交 Opus 裁定）
+            JUDGES[1] = ("B", argv[i + 1])
         if x == "--reuse":
             w, bid = argv[i + 1].split("=", 1)
             REUSE[w] = bid

@@ -1,3 +1,6 @@
-blame=51739427325
-budget=4
-# 词条归因：全量评审判出带偏整句的 502 条，再逐条问是不是词条本身的错
+run=51785812658
+reuse=A=msgbatch_01GLgFjRuAzwU5SNGR5EjxVC
+judge_b=claude-haiku-5-5
+budget=6
+tag=lexicon-judge-d009w-r2
+# 第 2 轮补完：判官 A 复用上次（已花 15.36 美元），判官 B 换 Haiku 5.5 省钱，不一致的仍交 Opus 裁定，再逐条归因

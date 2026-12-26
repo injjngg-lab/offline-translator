@@ -115,4 +115,4 @@ jobs:
           python3 tests/acceptance/redact.py --fix || true
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add test-records && git commit -qm "测试记录：新词整句盲评第 ${R} 轮（云端运行 ${GITHUB_RUN_ID}，自动提交）" || exit 0
-          for i in 1 2 3 4; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
