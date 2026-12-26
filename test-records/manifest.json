@@ -1167,6 +1167,12 @@
   "size": 1744895,
   "updated_at": "2026-12-14T05:07:07Z"
  },
+ "ear-replay/d005j-ear-replay.md": {
+  "file": "d005j-ear-replay.md",
+  "local": true,
+  "size": 12735,
+  "updated_at": "2026-12-25T04:36:21Z"
+ },
  "hims-asr/d001y-report.md": {
   "file": "d001y-report.md",
   "local": true,
@@ -1186,12 +1192,6 @@
   "size": 22812,
   "superseded": true,
   "updated_at": "2026-12-24T21:35:33Z"
- },
- "ear-replay/d005j-ear-replay.md": {
-  "file": "d005j-ear-replay.md",
-  "local": true,
-  "size": 12735,
-  "updated_at": "2026-12-25T04:36:21Z"
  },
  "hims-asr/d017l-quiet-raw-resweep.md": {
   "file": "d017l-quiet-raw-resweep.md",
@@ -1228,6 +1228,12 @@
   "local": true,
   "size": 956238,
   "updated_at": "2026-12-24T16:41:08Z"
+ },
+ "lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-ledger.json": {
+  "file": "lexicon-judge-d009w-r2-ledger.json",
+  "local": true,
+  "size": 445,
+  "updated_at": "2026-12-26T17:19:58Z"
  },
  "lexicon-judge-d009w/lexicon-judge-blame.json": {
   "file": "lexicon-judge-blame.json",
