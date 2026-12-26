@@ -4,6 +4,10 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-blame.json](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-blame.json) | 记录 | 368 KB |
+| 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-ledger.json](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-ledger.json) | 记录 | 0 KB |
+| 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-report.json](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-report.json) | 报告 | 914 KB |
+| 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-verdicts.jsonl.gz](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-verdicts.jsonl.gz) | 记录 | 9800 KB |
 | 2026-12-26 17:49 | lexicon-judge-d009w-r2（本机） | [lexicon-judge-d009w-r2-ledger.json](lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-ledger.json) | 记录 | 0 KB |
 | 2026-12-26 17:49 | lexicon-judge-d009w-r2（本机） | [lexicon-judge-d009w-r2-report.json](lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-report.json) | 报告 | 914 KB |
 | 2026-12-26 17:49 | lexicon-judge-d009w-r2（本机） | [lexicon-judge-d009w-r2-verdicts.jsonl.gz](lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-verdicts.jsonl.gz) | 记录 | 9800 KB |
