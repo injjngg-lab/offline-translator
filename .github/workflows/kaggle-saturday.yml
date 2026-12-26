@@ -15,7 +15,7 @@ on:
 permissions: { contents: write }
 concurrency: { group: kaggle-saturday-en, cancel-in-progress: false }
 env:
-  START: '2026-12-26T00:10:00Z'
+  START: '2026-12-26T18:20:00Z'
 
 jobs:
   wait1:
