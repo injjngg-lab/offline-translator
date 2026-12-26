@@ -281,6 +281,8 @@ jobs:
           path: |
             perf-results.json
             perf-coldstart.json
+            perf-jank.json
+            perf-gfxinfo.txt
             perf-report.json
             perf-test.txt
             perf-log.txt
