@@ -1,0 +1,205 @@
+{
+ "说明": "英语团播播客前 600 秒，按真机通道模拟成不同音量（dBFS），按 App 的按意思切段对照实现切段、VoxNexus 英语识别；base=改前（门槛 0.42、开口前补 0.3 秒），pre1=补 1.0 秒，th03=门槛 0.3，both=两个都改，app=这次提交的规则（补 1.0 秒；很小声才 0.3）。wait=切出时离这段中点多少秒（不含识别耗时，只比相对）。",
+ "rows": [
+  {
+   "level": -45.0,
+   "var": "base",
+   "cover": 99.8,
+   "wer": 13.31,
+   "wait": 4.38,
+   "segs": 112,
+   "median": 5.0,
+   "audio_s": 591.2
+  },
+  {
+   "level": -45.0,
+   "var": "pre1",
+   "cover": 100.0,
+   "wer": 13.13,
+   "wait": 4.39,
+   "segs": 114,
+   "median": 5.2,
+   "audio_s": 599.9
+  },
+  {
+   "level": -45.0,
+   "var": "th03",
+   "cover": 100.0,
+   "wer": 13.49,
+   "wait": 4.85,
+   "segs": 105,
+   "median": 5.3,
+   "audio_s": 597.9
+  },
+  {
+   "level": -45.0,
+   "var": "both",
+   "cover": 100.0,
+   "wer": 12.96,
+   "wait": 4.87,
+   "segs": 105,
+   "median": 5.6,
+   "audio_s": 600.0
+  },
+  {
+   "level": -55.0,
+   "var": "base",
+   "cover": 99.2,
+   "wer": 16.17,
+   "wait": 4.2,
+   "segs": 115,
+   "median": 4.7,
+   "audio_s": 584.6
+  },
+  {
+   "level": -55.0,
+   "var": "pre1",
+   "cover": 99.8,
+   "wer": 15.76,
+   "wait": 4.21,
+   "segs": 116,
+   "median": 4.5,
+   "audio_s": 598.1
+  },
+  {
+   "level": -55.0,
+   "var": "th03",
+   "cover": 99.8,
+   "wer": 15.82,
+   "wait": 4.73,
+   "segs": 106,
+   "median": 5.4,
+   "audio_s": 593.5
+  },
+  {
+   "level": -55.0,
+   "var": "both",
+   "cover": 99.9,
+   "wer": 15.76,
+   "wait": 4.79,
+   "segs": 105,
+   "median": 5.4,
+   "audio_s": 599.4
+  },
+  {
+   "level": -61.0,
+   "var": "base",
+   "cover": 85.7,
+   "wer": 32.81,
+   "wait": 3.42,
+   "segs": 122,
+   "median": 3.6,
+   "audio_s": 496.6
+  },
+  {
+   "level": -61.0,
+   "var": "pre1",
+   "cover": 90.8,
+   "wer": 31.29,
+   "wait": 3.5,
+   "segs": 125,
+   "median": 3.9,
+   "audio_s": 543.3
+  },
+  {
+   "level": -61.0,
+   "var": "th03",
+   "cover": 96.3,
+   "wer": 25.45,
+   "wait": 4.13,
+   "segs": 114,
+   "median": 4.7,
+   "audio_s": 569.2
+  },
+  {
+   "level": -61.0,
+   "var": "both",
+   "cover": 98.0,
+   "wer": 25.92,
+   "wait": 4.12,
+   "segs": 118,
+   "median": 4.7,
+   "audio_s": 587.7
+  },
+  {
+   "level": -64.0,
+   "var": "base",
+   "cover": 57.9,
+   "wer": 59.14,
+   "wait": 2.24,
+   "segs": 129,
+   "median": 2.2,
+   "audio_s": 333.3
+  },
+  {
+   "level": -64.0,
+   "var": "pre1",
+   "cover": 65.8,
+   "wer": 57.15,
+   "wait": 2.52,
+   "segs": 127,
+   "median": 2.8,
+   "audio_s": 394.3
+  },
+  {
+   "level": -64.0,
+   "var": "th03",
+   "cover": 85.6,
+   "wer": 41.68,
+   "wait": 3.45,
+   "segs": 128,
+   "median": 3.2,
+   "audio_s": 502.9
+  },
+  {
+   "level": -64.0,
+   "var": "both",
+   "cover": 90.9,
+   "wer": 41.39,
+   "wait": 3.44,
+   "segs": 132,
+   "median": 3.7,
+   "audio_s": 545.0
+  },
+  {
+   "level": -45.0,
+   "var": "app",
+   "cover": 100.0,
+   "wer": 13.13,
+   "wait": 4.39,
+   "segs": 114,
+   "median": 5.2,
+   "audio_s": 599.9
+  },
+  {
+   "level": -55.0,
+   "var": "app",
+   "cover": 99.8,
+   "wer": 15.7,
+   "wait": 4.24,
+   "segs": 114,
+   "median": 4.8,
+   "audio_s": 598.1
+  },
+  {
+   "level": -61.0,
+   "var": "app",
+   "cover": 98.1,
+   "wer": 26.21,
+   "wait": 4.13,
+   "segs": 118,
+   "median": 4.7,
+   "audio_s": 587.9
+  },
+  {
+   "level": -64.0,
+   "var": "app",
+   "cover": 90.9,
+   "wer": 41.39,
+   "wait": 3.44,
+   "segs": 132,
+   "median": 3.7,
+   "audio_s": 545.0
+  }
+ ]
+}

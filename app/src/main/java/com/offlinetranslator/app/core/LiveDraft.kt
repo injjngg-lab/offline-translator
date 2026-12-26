@@ -24,6 +24,8 @@ class LiveDraft(
     private val fixedSource = ArrayList<String>()
     private val fixedTranslation = ArrayList<String>()
     private var tailTranslation = ""
+    /** [tailTranslation] 是哪截原文翻的（调用方交了才有） */
+    private var tailSource = ""
     /** 尾巴上一次的译文、这次要不要只显示两次一致的开头（见 [putTail]） */
     private var tailBefore = ""
     private var tailLong = false
@@ -43,6 +45,37 @@ class LiveDraft(
         private set
     private var held = 0
 
+    /** 屏幕上现在显示的原文（一个个字/词）：除了最后几个，后面的识别回头改它时不跟着改，停顿处由准确版统一换（D-001D 跳动） */
+    private var shownToks: List<String> = emptyList()
+
+    /**
+     * 屏幕上的原文 = 已显示的（去掉最后 [softTail] 个）+ 这次识别在它后面的部分（D-001D，12-26 模拟器逐下记录：英语原文跳动大头是
+     * 识别每半秒重认一次、前面几个词在两种认法之间来回换，如 chief then called / chieftain called，第一版只钉“两次一致”的开头，
+     * 来回换的那几个词从来不一致，钉不住，复测没减少）。最新的几个词照旧马上显示、还能变（R77），更早显示出去的不再回头改。
+     * 这次识别第一块就和屏幕上的对不上：当成换了窗口，从这次识别重新开始；明显比屏幕上的短也照这次的（缩不缩由 feed 的 HOLD 管）。
+     */
+    private fun pin(now: String): String {
+        val cur = LiveCaption.tokens(now, from.code)
+        val keep = (shownToks.size - softTail).coerceAtLeast(0)
+        fun take(): String { shownToks = cur; return now }
+        if (keep == 0 || cur.isEmpty() || LiveCaption.key(cur[0]) != LiveCaption.key(shownToks[0])) return take()
+        if (cur.size < keep) return take()   // 明显变短：照这次的，缩不缩交给下面 feed 里的 HOLD（短一拍先不缩）
+        // 已显示部分（去掉软尾巴）在这次识别里接到哪：先找它最后两块，找不到找最后一块，几处都有取离预期位置最近的；都没有按块数对齐
+        val head = shownToks.subList(0, keep)
+        fun find(n: Int): Int? {
+            if (keep < n) return null
+            val tail = head.takeLast(n).map { LiveCaption.key(it) }
+            return (0..cur.size - n).filter { k -> tail.indices.all { LiveCaption.key(cur[k + it]) == tail[it] } }
+                .map { it + n }.minByOrNull { kotlin.math.abs(it - keep) }
+        }
+        val at = find(2) ?: find(1) ?: minOf(keep, cur.size)
+        shownToks = head + cur.subList(at, cur.size)
+        return shownToks.joinToString("").trim()
+    }
+
+    /** 最后多少块还能跟着识别变：按字算的语言一块一个字，留多几块 */
+    private val softTail = if (from.code in LiveCaption.CHAR_LANGS) 4 else 2
+
     /** 下一步要翻的：[fixed] = 新说完的小半句（翻完用 [putFixed]），[tail] = 没说完的尾巴（用 [putTail]）；没有就空 */
     class Todo(val fixed: List<String>, val tail: String)
 
@@ -51,7 +84,7 @@ class LiveDraft(
         source = agree.feed(text).first
         // 只涨不缩（D-030L，真机录屏 172 秒里已显示的字缩回去 25 次）：这次识别比屏幕上的短（常是末尾几个词这一拍没认出来），
         // 先留着上一次的，最多留 [HOLD] 拍（约 1 秒）；还是短就认它（说话人确实改口了，或上一次多认了）
-        val now = text.trim()
+        val now = pin(text.trim())
         if (units(now) < units(latest) && held < HOLD) {
             held++
         } else {
@@ -162,6 +195,7 @@ class LiveDraft(
         fixedSource.add(clause)
         fixedTranslation.add(translation.trim())
         tailTranslation = ""
+        tailSource = ""
         tailBefore = ""
     }
 
@@ -169,9 +203,10 @@ class LiveDraft(
      * 尾巴的译文。尾巴短时直接显示（淡色）；尾巴长了（识别不出标点的语言，如越南语，一直断不出小半句）整截每次重翻会大段乱跳
      * （越南语实测改写率 107%），这时只显示和上一次译文一致的开头（改写率 10%）。
      */
-    fun putTail(translation: String) {
+    fun putTail(translation: String, source: String = "") {
         tailBefore = tailTranslation
         tailTranslation = translation.trim()
+        tailSource = source.trim()
         tailLong = tailUnits > clauseUnits * LONG_TAIL
     }
 
@@ -186,14 +221,21 @@ class LiveDraft(
      * 收尾：定稿原文 [text] 切成同样的小半句，开头和已固定的一样（不计标点）就沿用那句译文，其余译文为 null、由调用方翻。
      * 这样定稿时只补没翻的和识别改了的，前面固定的不再跳一次。
      */
-    fun finish(text: String): List<Pair<String, String?>> {
+    fun finish(text: String, withTail: Boolean = false): List<Pair<String, String?>> {
         val (done, tail) = clauses(text, from, clauseUnits, breaks)
         val all = if (tail.isEmpty()) done else done + tail
         var same = true
-        return all.mapIndexed { i, c ->
+        val out = all.mapIndexed { i, c ->
             same = same && i < fixedSource.size && bare(fixedSource[i]) == bare(c)
             c to if (same) fixedTranslation[i].ifEmpty { null } else null
         }
+        // [withTail]：沿用的小半句后面剩下的，和草稿最后翻过的那截尾巴原文一样（不计标点）：尾巴译文也沿用（D-001D，
+        // 模拟器中文一句一段时没有固定的小半句，跳动全是整句尾巴译文被准确版换掉措辞，如 hours are from 9 a.m. → hours: 9 a.m.）
+        val kept = out.takeWhile { it.second != null }.size
+        if (!withTail || kept == out.size || tailSource.isEmpty() || tailTranslation.isEmpty()) return out
+        val rest = out.drop(kept).map { it.first }
+        if (rest.flatMap { bare(it) } != bare(tailSource)) return out
+        return out.take(kept) + (rest.joinToString(if (from.code in LiveCaption.CHAR_LANGS) "" else " ") to tailTranslation)
     }
 
     private fun bare(t: String) = LiveCaption.tokens(t, from.code).map { LiveCaption.key(it) }.filter { it.isNotEmpty() }

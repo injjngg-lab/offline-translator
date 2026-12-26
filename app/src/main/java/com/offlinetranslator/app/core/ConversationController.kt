@@ -190,6 +190,8 @@ class ConversationController(context: Context, val settings: Settings, val model
 
         /** 译文逐字显示时，最快多久刷新一次界面（太频繁会让整个列表反复重画、画面发闪） */
         private const val PARTIAL_UI_MS = 50L
+        /** 定稿时沿用草稿里原文没变的小半句译文（D-001D 跳动修法二，见 reusePlan） */
+        private const val REUSE_DRAFT_CLAUSES = true
 
         /** 停顿时提前识别：提前那路的停顿判断比正式的短多少秒（实测见 tests/speech_e2e/early_asr_bench.py） */
         const val EARLY_ASR_LEAD_SECONDS = 0.5f
@@ -1334,15 +1336,27 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         val to = langOf(other(who))
         val m = EarlyMt(text, from, to)
+        // 停顿时提前翻（之后多半直接当准确版用）：屏幕草稿里原文没变的小半句、尾巴也沿用已显示的译文（D-001D 跳动修法二，见 reusePlan）
+        val reuse = if (mayReuse()) draft?.takeIf { it.who == who && it.live.from == from && it.live.to == to }
+            ?.let { d -> planReuse({ t -> synchronized(d) { d.live.finish(t, withTail = true) } }, 0, text, from, to, "early") } else null
         m.job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
             val r = mtLock.withLock {
                 m.before = AdultContext.snapshot()
-                offline.translateStreaming(text, from, to, history(from, to)) { p ->
+                val show: (String) -> Unit = { p ->
                     synchronized(m) {
                         m.partial = p
                         m.listener?.invoke(p)
                     }
                     previewTranslation(e, p, done = false)
+                }
+                if (reuse == null) offline.translateStreaming(text, from, to, history(from, to), onPartial = show) else {
+                    val head = reuse.keptTr.fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
+                    if (reuse.rest.isBlank()) head.also(show) else {
+                        val rest = offline.translateStreaming(reuse.rest, from, to, history(from, to), lead = reuse.keptSrc.joinToString("\n")) { p ->
+                            show(TurnWindow.joinTranslation(head, p, to))
+                        }
+                        if (rest.isBlank()) "" else TurnWindow.joinTranslation(head, rest, to)
+                    }
                 }
             }
             previewTranslation(e, r, done = true)
@@ -1460,18 +1474,21 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private class PendingTail(val who: Side, val from: Lang, val source: String, val translation: String, val paras: List<Para> = emptyList(),
         /** 回头切的段：没裁过的草稿原文、切口左边单独认出来的字（见 [DraftRules.keepSaid]）；不是就都是空 */
-        val whole: String = source, val said: String = "")
+        val whole: String = source, val said: String = "",
+        /** 定稿原文按这份草稿的小半句切开，开头没变的沿用草稿译文（[LiveDraft.finish]，D-001D 跳动修法二） */
+        val finish: ((String) -> List<Pair<String, String?>>)? = null)
 
     /** 切出去的这段草稿记成什么样；[said] 不空时裁到切口 */
     private fun pend(d: Draft, src: String, said: String): PendingTail = synchronized(d) {
+        val fin: (String) -> List<Pair<String, String?>> = { t -> synchronized(d) { d.live.finish(t, withTail = true) } }
         val all = d.live.paras(src)
         val tr = d.live.translation().first
-        if (said.isBlank()) return@synchronized PendingTail(d.who, d.live.from, src, tr, all)
+        if (said.isBlank()) return@synchronized PendingTail(d.who, d.live.from, src, tr, all, finish = fin)
         val full = all.ifEmpty { listOf(Para(src, tr)) }
         val kept = DraftRules.keepSaid(full, said)
-        if (kept == full) return@synchronized PendingTail(d.who, d.live.from, src, tr, all)
+        if (kept == full) return@synchronized PendingTail(d.who, d.live.from, src, tr, all, finish = fin)
         PendingTail(d.who, d.live.from, kept.fold("") { a, p -> SpeechHold.join(a, p.source, d.live.from) },
-            kept.fold("") { a, p -> TurnWindow.joinTranslation(a, p.translation, d.live.to) }, kept, src, said)
+            kept.fold("") { a, p -> TurnWindow.joinTranslation(a, p.translation, d.live.to) }, kept, src, said, fin)
     }
 
     /** 前面还在等准确版的几段草稿的小段，接上 [cur]（正在说的这段的小段） */
@@ -1614,7 +1631,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             synchronized(d) {
                 if (fixed != null) d.live.putFixed(fixed, t)
                 // 尾巴翻完时已经有新说完的小半句在等：这份尾巴过时了，不显示
-                else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t)
+                else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t, text)
             }
             diagDraft("mt", d.epoch, text.length, d, tD)
             if (draftAlive(d.epoch, halt)) showDraft(d, side, halt)
@@ -2624,6 +2641,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val gen = speakGeneration
             // 离线按段增量翻（D-015 M4，见 TurnWindow）：每段带前 2 段原文当上文，没变的段直接用上次的译文
             val pieces = turn.splitOpen(text)
+            val reuse = reusePlan(seg.epoch, turn, pieces, from, to)
             // 并句时每小段各显示各的译文（R69）：没翻到的先留着上次的（新来的那段先用草稿）；联网是整段翻的，不分
             var live: MutableList<String>? = null
             if (merged != null) {
@@ -2710,7 +2728,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val tAsk = System.nanoTime()
                 mtLock.withLock {
                     waits.lock = System.nanoTime() - tAsk
-                    translatePieces(turn, pieces, from, to, cb, waits, onPiece).also {
+                    translatePieces(turn, pieces, from, to, cb, waits, onPiece, reuse).also {
                         // D-007E：硬切的一段，趁下一段还在说先把最后一句单独翻好（下一段拼接再截用）
                         // 半句会留给下一段接着翻（长段线 D-034L）就不用先翻（同一气泡里不再拼接再截）；另起气泡时 seamFor 照旧现翻
                         if (seg.forcedCut && !turn.wouldHoldTail(pieces)) runCatching { offline.prepareSeam(pieces.lastOrNull(), from, to) }
@@ -2954,7 +2972,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 每段带前 [TurnWindow.CONTEXT_PIECES] 段原文当上文；上文不够两段时再带最近几句对话（原来的上文规则）。
      */
     private suspend fun translatePieces(turn: TurnWindow, pieces: List<String>, from: Lang, to: Lang, onPartial: (String) -> Unit,
-                                        waits: MtWaits? = null, onPiece: (Int, String, Boolean) -> Unit = { _, _, _ -> }): String {
+                                        waits: MtWaits? = null, onPiece: (Int, String, Boolean) -> Unit = { _, _, _ -> }, reuse: Reuse? = null): String {
         fun joined(parts: List<String>) = parts.fold("") { acc, t -> TurnWindow.joinTranslation(acc, t, to) }
         val outs = ArrayList<String>()
         waits?.pieces = pieces.size
@@ -2965,7 +2983,21 @@ class ConversationController(context: Context, val settings: Settings, val model
             val hit = turn.cached(piece, ctx)
             if (hit == null && waits != null) waits.fresh++
             val tp = System.nanoTime()
-            val t = hit ?: run {
+            val r = reuse?.takeIf { it.idx == i && hit == null }
+            val t = hit ?: if (r != null) {
+                // 草稿里已经显示、原文没变的小半句沿用原译文，只翻后面新说的和识别改了的（前面那几句当上文带上）
+                val head = joined(r.keptTr)
+                if (r.rest.isBlank()) head else {
+                    val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history(from, to)
+                    val rest = offline.translateStreaming(r.rest, from, to, hist, lead = (ctx + r.keptSrc).joinToString("\n")) { p ->
+                        val now = TurnWindow.joinTranslation(head, p, to)
+                        onPiece(i, now, false)
+                        onPartial(joined(outs + now))
+                    }
+                    if (waits != null && !waits.taken) { waits.load = offline.lastLoadNs; waits.judge = offline.lastJudgeNs; waits.taken = true }
+                    if (rest.isBlank()) "" else TurnWindow.joinTranslation(head, rest, to)
+                }
+            } else run {
                 val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history(from, to)
                 offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }, seam = turn.seamFor(pieces, i)) { p ->
                     onPiece(i, p, false)
@@ -2987,6 +3019,40 @@ class ConversationController(context: Context, val settings: Settings, val model
             onPartial(joined(outs))
         }
         return joined(outs)
+    }
+
+    /** 定稿时沿用草稿译文的计划：第 [idx] 片开头 [keptSrc] 这几个小半句用草稿译文 [keptTr]，只翻 [rest] */
+    private class Reuse(val idx: Int, val keptSrc: List<String>, val keptTr: List<String>, val rest: String)
+
+    /**
+     * D-001D 跳动修法二（用户 12-26“说完一段段落跳动都太影响用户使用了”）：模拟器逐下记录里，中文译文跳动的大头是
+     * 准确版把措辞不同但意思一样的草稿译文整段换掉。草稿已经把这一整句一次翻过、原文一字没变（不计标点）时，沿用屏幕上的译文。
+     * 只沿用前几个小半句、后面另翻再拼的做法盲评明显更差（见 planReuse），不用。
+     * 只在标准档、没开亲密语境、没联网时用：这时草稿和准确版走的是同一类快模型；高质量档、亲密语境的准确版用的模型更好，整段重翻。
+     * 接着上一段半句、硬切切口重翻的那片不沿用（开头和草稿看到的不是同一段录音）。
+     */
+    private fun reusePlan(epoch: Int, turn: TurnWindow, pieces: List<String>, from: Lang, to: Lang): Reuse? {
+        if (pieces.isEmpty() || !mayReuse()) return null
+        val fin = synchronized(specLock) { pendingTails[epoch]?.takeIf { it.from == from }?.finish } ?: return null
+        val i = pieces.lastIndex
+        if (turn.tailJoined(i) || turn.seamFor(pieces, i) != null) return null
+        return planReuse(fin, i, pieces[i], from, to, "final")
+    }
+
+    private fun mayReuse(): Boolean = REUSE_DRAFT_CLAUSES && settings.qualityTier == QualityTier.STANDARD && !AdultContext.mode && !onlineActive()
+
+    private fun planReuse(fin: (String) -> List<Pair<String, String?>>, i: Int, text: String, from: Lang, to: Lang, at: String): Reuse? {
+        val plan = runCatching { fin(text) }.getOrNull() ?: return null
+        val kept = plan.takeWhile { it.second != null }
+        if (kept.isEmpty()) return null
+        // 只沿用“草稿把这整句一次翻过、原文一字没变、准确版也用同一个快模型”的：12-26 盲评（英 322 / 中 204 条译文不同的句子），
+        // 前几个小半句各翻各的再拼起来，比整句一起翻差很多（整句好 166/127、拼的好 53/20，让人误解 24/11 → 43/30 条），整句意思第一，不拼
+        if (kept.size != 1 || plan.size != 1 || !offline.finalUsesDraftModel(text, from, to)) return null
+        val rest = plan.drop(kept.size).fold("") { a, c -> SpeechHold.join(a, c.first, from) }
+        runCatching {
+            com.offlinetranslator.app.diag.DiagJournal.record("reuse", mapOf("at" to at, "kept" to kept.size, "clauses" to plan.size, "restLen" to rest.length, "to" to to.code))
+        }
+        return Reuse(i, kept.map { it.first }, kept.map { it.second!! }, rest)
     }
 
     /**

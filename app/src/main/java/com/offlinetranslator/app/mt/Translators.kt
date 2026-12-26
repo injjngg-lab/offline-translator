@@ -476,11 +476,14 @@ class OfflineTranslator(
      * 这一段交不交给 VoxNexus 小模型：方向在 [ModelCatalog.VNX_DIRECTIONS] 里（成人语境只限 [ModelCatalog.VNX_ADULT_DIRECTIONS]，其余要术语表、仍用混元）、
      * 本来就由 1.8B 翻（标准档，或高质量档的普通短句；7B 翻的照旧给 7B）。
      */
-    private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
+    /** 准确版翻 [text] 也会用草稿那个快模型（D-001D：定稿沿用草稿译文前查，换模型的不沿用） */
+    fun finalUsesDraftModel(text: String, from: Lang, to: Lang): Boolean = vnxEligible(text, from, to, adult = false, asDraft = false)
+
+    private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean, asDraft: Boolean = draftRough): Boolean {
         if (preferQuality) return false
         val dir = "${from.code}-${to.code}"
         val userFast = settings.preferFastMt   // 用户在设置里自己选了“翻译优先速度（快模型）”
-        val rough = draftRough && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
+        val rough = asDraft && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         if (rough) return true   // 草稿：只要小模型在就用它（没下载时 vnxModel 给 0，照旧混元）
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它

@@ -43,6 +43,68 @@ class LiveSpeechTimelineDeviceTest {
 
     private class Shot(val t: Double, val src: Int, val tr: Int)
 
+    /**
+     * 屏幕上跳了多少（用户 12-25：“每句话边说边出跳动，说完一段段落跳动都太影响用户使用了”）：每次屏幕变了，
+     * 已经显示的字有多少被改掉（新的不是旧的接着往后写，旧的末尾被换掉的字数），按出处分开记：
+     * 草稿气泡（还在说的这段）的原文/译文、已定稿气泡的原文/译文（整段重识别重翻、并段拆段），以及气泡个数变少（并段）。
+     */
+    private class Churn {
+        var draftSrc = 0; var draftTr = 0; var doneSrc = 0; var doneTr = 0; var merges = 0; var events = 0
+        var srcTotal = 0; var trTotal = 0
+        /** 不分气泡：把所有定稿气泡连成一串比（并段、拆段本身不算改字，只算真改掉的字） */
+        var allSrc = 0; var allTr = 0
+        /** 每一下改字（≥2 个字）：什么时候、哪一类、改前改后的尾巴，好看出是哪种机制在跳 */
+        val log = ArrayList<String>()
+        private var prevDone: List<Pair<String, String>> = emptyList()
+        private var prevDraft: Pair<String, String> = "" to ""
+        private fun cut(a: String, b: String): Int {
+            var i = 0
+            while (i < a.length && i < b.length && a[i] == b[i]) i++
+            return a.length - i
+        }
+        private fun tail(a: String, b: String): String {
+            var i = 0
+            while (i < a.length && i < b.length && a[i] == b[i]) i++
+            val from = maxOf(0, i - 6)
+            return "「" + a.substring(from).take(40) + "」→「" + b.substring(minOf(from, b.length)).take(40) + "」"
+        }
+        private fun note(t: Double, what: String, a: String, b: String) {
+            if (cut(a, b) >= 2 && log.size < 400) log.add("t=%.1f %s 改掉%d字 %s".format(t, what, cut(a, b), tail(a, b)))
+        }
+        fun see(t: Double, done: List<Pair<String, String>>, draft: Pair<String, String>) {
+            val ps = prevDone.joinToString("") { it.first }; val ns = done.joinToString("") { it.first }
+            val pt = prevDone.joinToString("") { it.second }; val nt = done.joinToString("") { it.second }
+            allSrc += cut(ps, ns); allTr += cut(pt, nt)
+            note(t, "定稿原文(连起来)", ps, ns); note(t, "定稿译文(连起来)", pt, nt)
+            var changed = false
+            if (done.size < prevDone.size) { merges++; changed = true }
+            for (i in 0 until minOf(done.size, prevDone.size)) {
+                val s = cut(prevDone[i].first, done[i].first); val tt = cut(prevDone[i].second, done[i].second)
+                if (s + tt > 0) { doneSrc += s; doneTr += tt; changed = true }
+                note(t, "定稿第${i + 1}个气泡 原文", prevDone[i].first, done[i].first)
+                note(t, "定稿第${i + 1}个气泡 译文", prevDone[i].second, done[i].second)
+            }
+            // 草稿气泡：上一拍的草稿成了定稿气泡时不算（换成准确版的那一下算在定稿里，下面比）
+            if (done.size == prevDone.size) {
+                val s = cut(prevDraft.first, draft.first); val tt = cut(prevDraft.second, draft.second)
+                if (s + tt > 0) { draftSrc += s; draftTr += tt; changed = true }
+                note(t, "草稿原文", prevDraft.first, draft.first); note(t, "草稿译文", prevDraft.second, draft.second)
+            } else if (done.size > prevDone.size && prevDraft.second.isNotEmpty()) {
+                // 草稿换成准确版：新出现的定稿气泡和上一拍草稿比
+                val nd = done.subList(prevDone.size, done.size)
+                val s = cut(prevDraft.first, nd.joinToString("") { it.first }); val tt = cut(prevDraft.second, nd.joinToString("") { it.second })
+                if (s + tt > 0) { doneSrc += s; doneTr += tt; changed = true }
+                note(t, "草稿→准确版 原文", prevDraft.first, nd.joinToString("") { it.first })
+                note(t, "草稿→准确版 译文", prevDraft.second, nd.joinToString("") { it.second })
+            }
+            if (changed) events++
+            prevDone = done; prevDraft = draft
+            srcTotal = done.sumOf { it.first.length } + draft.first.length
+            trTotal = done.sumOf { it.second.length } + draft.second.length
+        }
+        override fun toString() = "连起来比 原文改掉=$allSrc 译文改掉=$allTr | 改动次数=$events 草稿原文改掉=$draftSrc 草稿译文改掉=$draftTr 定稿原文改掉=$doneSrc 定稿译文改掉=$doneTr 并段=$merges 最终原文=$srcTotal 译文=$trTotal"
+    }
+
     private fun speak(name: String, side: Side, hold: Boolean, separateDraft: Boolean = true) {
         com.offlinetranslator.app.asr.SpeechRecognizer.separateDraft = separateDraft
         val f = wav(name)
@@ -75,6 +137,7 @@ class LiveSpeechTimelineDeviceTest {
             n
         }
         val shots = ArrayList<Shot>()
+        val churn = Churn()
         try {
             ActivityScenario.launch(MainActivity::class.java).use { sc ->
                 Thread.sleep(1500)
@@ -106,6 +169,9 @@ class LiveSpeechTimelineDeviceTest {
                     val tr = shown.sumOf { it.fullTranslation.length }
                     val last = shots.lastOrNull()
                     if (last == null || last.src != src || last.tr != tr) shots.add(Shot((System.nanoTime() - t0) / 1e9, src, tr))
+                    val st = c.state.value
+                    churn.see((System.nanoTime() - t0) / 1e9, st.messages.map { it.fullSource to it.fullTranslation },
+                        (st.preview?.source.orEmpty()) to (st.preview?.translation.orEmpty()))
                 }
                 while (pos < pcm.size) { look(); Thread.sleep(100) }
                 val spokeFor = (System.nanoTime() - t0) / 1e9
@@ -121,6 +187,9 @@ class LiveSpeechTimelineDeviceTest {
                 }
                 Thread.sleep(2000)
                 look()
+                log("$name 屏幕跳动 $churn")
+                log("$name 说完的时刻 t=%.1f".format(spokeFor))
+                for (x in churn.log) log("$name 跳动 $x")
                 log("$name 内存 PSS=${android.os.Debug.getPss() / 1024} MB")
                 val doneAt = shots.last().t
                 val way = (if (hold) "按住说话" else "点一下说话") + (if (separateDraft) "" else "+对照：草稿共用识别器")

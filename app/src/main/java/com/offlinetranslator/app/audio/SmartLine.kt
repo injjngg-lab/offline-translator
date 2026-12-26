@@ -64,14 +64,14 @@ class SmartLine(
     private fun at(sec: Double) = (sec * RATE).toLong().coerceIn(0, history.fed)
     private fun slice(from: Double, to: Double): FloatArray = history.slice(maxOf(at(from), history.fed - RATE * HISTORY_SECONDS), at(to)) ?: FloatArray(0)
 
-    /** 收到 [n] 个采样（已经去低频、放大过）；[quiet] = 录音很小声 */
-    fun push(x: FloatArray, n: Int, quiet: Boolean) {
+    /** 收到 [n] 个采样（已经去低频、放大过）；[quiet] = 录音很小声，[faint] = 小到要放大 [AutoGain.FAINT_NEED] 倍以上 */
+    fun push(x: FloatArray, n: Int, quiet: Boolean, faint: Boolean = false) {
         history.feed(x, n)
         for (i in 0 until n) {
             win[filled++] = x[i]
             if (filled < win.size) continue
             filled = 0
-            val p = TenVad.scaled(vad.window(win), kit.threshold(quiet))
+            val p = TenVad.scaled(vad.window(win), kit.threshold(quiet, faint))
             detected = p >= 0.5f
             drain()
             cutter.window(p)
