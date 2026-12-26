@@ -1,0 +1,34 @@
+name: 失败自动重跑
+# 关键测试失败时，由那条工作流最后的 retry 作业调起本工作流：等那次运行结束后，只重跑失败的作业（和依赖它们的作业）。
+# 用户 12-25 同意：机器被收回、网络断、下载限流这类偶发失败自动再试，不用等人回来点重跑。
+# 次数上限由调用方传：GitHub 上的测试最多重跑 2 次；谷歌云的只重跑 1 次（还要再过开机前的花费检查）。
+# 不用 workflow_run 触发：那种只认默认分支 main 上的工作流，而 main 很久不更新。
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { required: true, description: '要重跑的运行编号' }
+      max_attempts: { default: '3', description: '一共最多跑几次（含第一次）' }
+permissions: { actions: write, contents: read }
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: 等那次运行结束，失败就重跑失败的作业
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          ID: ${{ inputs.run_id }}
+          MAX: ${{ inputs.max_attempts }}
+        run: |
+          for i in $(seq 1 60); do
+            read -r st concl att name < <(gh api "repos/$R/actions/runs/$ID" --jq '"\(.status) \(.conclusion) \(.run_attempt) \(.name)"')
+            [ "$st" = completed ] && break
+            sleep 60
+          done
+          echo "运行 $ID（$name）：$st / $concl，第 $att 次" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$st" = completed ] && [ "$concl" = failure ] && [ "$att" -lt "$MAX" ]; then
+            gh api -X POST "repos/$R/actions/runs/$ID/rerun-failed-jobs" && echo "已重跑失败的作业（第 $((att+1)) 次）" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "不重跑（没失败、被取消或已到次数上限）" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

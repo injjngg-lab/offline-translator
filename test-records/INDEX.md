@@ -4,10 +4,30 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-items.jsonl.gz](speech-e2e/mt-fleurs-ru1-items.jsonl.gz) | 逐条结果 | 513 KB |
 | 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-report.md](speech-e2e/mt-fleurs-ru1-report.md) | 报告 | 23 KB |
 | 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-summary.json](speech-e2e/mt-fleurs-ru1-summary.json) | 汇总 | 10 KB |
-| 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-items.jsonl.gz](speech-e2e/mt-fleurs-ru1-items.jsonl.gz) | 逐条结果 | 513 KB |
 | 2026-12-26 20:59 | speech-e2e（本机） | [russian-tts-d001r.md](speech-e2e/russian-tts-d001r.md) | 记录 | 2 KB |
+| 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-blame.json](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-blame.json) | 记录 | 368 KB |
+| 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-ledger.json](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-ledger.json) | 记录 | 0 KB |
+| 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-report.json](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-report.json) | 报告 | 914 KB |
+| 2026-12-26 17:54 | lexicon-judge-d009w-r2-blame（本机） | [lexicon-judge-d009w-r2-blame-verdicts.jsonl.gz](lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-verdicts.jsonl.gz) | 记录 | 9800 KB |
+| 2026-12-26 17:49 | lexicon-judge-d009w-r2（本机） | [lexicon-judge-d009w-r2-ledger.json](lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-ledger.json) | 记录 | 0 KB |
+| 2026-12-26 17:49 | lexicon-judge-d009w-r2（本机） | [lexicon-judge-d009w-r2-report.json](lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-report.json) | 报告 | 914 KB |
+| 2026-12-26 17:49 | lexicon-judge-d009w-r2（本机） | [lexicon-judge-d009w-r2-verdicts.jsonl.gz](lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-verdicts.jsonl.gz) | 记录 | 9800 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-ledger.json](new-words-judge-d010w-r6/nw-judge-r6-ledger.json) | 记录 | 0 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-nw-vnx_app-1_4.jsonl.gz](new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_app-1_4.jsonl.gz) | 记录 | 168 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-nw-vnx_app-2_4.jsonl.gz](new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_app-2_4.jsonl.gz) | 记录 | 208 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-nw-vnx_app-3_4.jsonl.gz](new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_app-3_4.jsonl.gz) | 记录 | 164 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-nw-vnx_app-4_4.jsonl.gz](new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_app-4_4.jsonl.gz) | 记录 | 161 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-nw-vnx_hyb-1_4.jsonl.gz](new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_hyb-1_4.jsonl.gz) | 记录 | 180 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-nw-vnx_hyb-2_4.jsonl.gz](new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_hyb-2_4.jsonl.gz) | 记录 | 223 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-nw-vnx_hyb-3_4.jsonl.gz](new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_hyb-3_4.jsonl.gz) | 记录 | 176 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-nw-vnx_hyb-4_4.jsonl.gz](new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_hyb-4_4.jsonl.gz) | 记录 | 173 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-rates.md](new-words-judge-d010w-r6/nw-judge-r6-rates.md) | 记录 | 0 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-report.json](new-words-judge-d010w-r6/nw-judge-r6-report.json) | 报告 | 219 KB |
+| 2026-12-26 17:32 | new-words-judge-d010w-r6（本机） | [nw-judge-r6-verdicts.jsonl.gz](new-words-judge-d010w-r6/nw-judge-r6-verdicts.jsonl.gz) | 记录 | 2273 KB |
+| 2026-12-26 17:19 | lexicon-judge-d009w-r2（本机） | [lexicon-judge-d009w-r2-ledger.json@20261226T1719](lexicon-judge-d009w-r2/lexicon-judge-d009w-r2-ledger.json@20261226T1719)（旧版本） | 记录 | 0 KB |
 | 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-blame.json](lexicon-judge-d009w/lexicon-judge-blame.json) | 记录 | 167 KB |
 | 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-ledger.json](lexicon-judge-d009w/lexicon-judge-ledger.json) | 记录 | 0 KB |
 | 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-report.json](lexicon-judge-d009w/lexicon-judge-report.json) | 报告 | 414 KB |
