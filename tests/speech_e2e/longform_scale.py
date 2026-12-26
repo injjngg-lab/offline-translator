@@ -154,6 +154,33 @@ def run_pieces(tr, steps, src, tgt, ctx_n=2):
     return displays, step_ms
 
 
+def smart_steps(pieces, texts, rule, lang):
+    """按意思切段（D-001D）的每一步：每段单独定稿，停在半句上的半句留到下一段（TurnWindow + SentenceJoin）。格式同 window_steps"""
+    import seam_merge
+    import smart_cut as sc
+    steps, committed, tail, end = [], [], "", -10 * SR
+    for i, (p, (t, dt)) in enumerate(zip(pieces, texts)):
+        t = t.strip()
+        if tail and t:
+            head, half = sc.split_tail(tail, lang)
+            if (p["b"] - end) / SR < 2 and sc.joins(rule, tail, t) and (len(half) <= 60 if lang == "zh" else len(half.split()) <= 40):
+                if head:
+                    committed.append(head)
+                half = half.rstrip(". ?!…,。！？，、")
+                if lang == "zh":
+                    t = half + t
+                else:
+                    w = t.split(" ", 1)
+                    if w[0][:1].isupper() and w[0][1:] == w[0][1:].lower() and seam_merge.is_function_word(w[0]):
+                        w[0] = w[0].lower()
+                    t = half + " " + " ".join(w)
+            else:
+                committed.append(tail)
+        tail, end = t or tail, p["e"]
+        steps.append((list(committed), tail, dt, [i]))
+    return steps
+
+
 def miss_counts(steps, src, ctx_n=2):
     """每一步按 App 做法（TurnWindow.splitOpen + 段/上文缓存）要真翻几段、几个字/词：整轮重识别把前面的段改了字也要重翻"""
     seen, out = set(), []
@@ -225,7 +252,15 @@ def cmd_run(a):
         tgt = "en" if lang == "zh" else "zh"
         audio = load_audio(st)
         seg_ends = []
-        segs = ac.vad_segments(audio, vad_model, lang=lang, ends=seg_ends)
+        smart = None
+        if ac.SMART_CUT and lang in ac.SMART_LANGS and (models / ac.draft_pack(lang)).exists():   # D-001D 按意思切段
+            dp = ac.draft_pack(lang)
+            asrs.setdefault(dp, None)
+            asrs[dp] = asrs[dp] or lb.Asr(models, lang, dp)
+            smart = ac.smart_segments(audio, lang, asrs[dp].rec, ends=seg_ends)
+            segs = [p["core"] for p in smart]
+        else:
+            segs = ac.vad_segments(audio, vad_model, lang=lang, ends=seg_ends)
         seg_times = [e / SR for e in seg_ends]
         if not segs:
             continue
@@ -244,10 +279,17 @@ def cmd_run(a):
             t0 = time.time()
             r = {"id": st["id"], "lang": lang, "scene": st["scene"], "corpus": st["corpus"], "real": st["real"], "pack": pack,
                  "dur": round(len(audio) / SR, 1), "n_seg": len(segs), "src_ref": st["src"], "ref": st["ref"]}
-            seg_out = [asr(s) for s in segs]
+            if smart is not None:
+                seg_out = []
+                for p in smart:
+                    t1 = time.perf_counter()
+                    txt = ac.post(ac.decode_piece(asr.rec, pack, lang, p, " ".join(t for t, _ in seg_out)), lang, pack)
+                    seg_out.append((txt, (time.perf_counter() - t1) * 1000))
+            else:
+                seg_out = [asr(s) for s in segs]
             seg_texts = [t for t, _ in seg_out]
             win = lb.open_seconds(lang)   # App TurnWindow.openSecondsFor（D-016：中文 10 秒，英语 20 秒）
-            steps = lb.window_steps(segs, asr, win)
+            steps = smart_steps(smart, seg_out, ac._smart[lang][1], lang) if smart is not None else lb.window_steps(segs, asr, win)
             ref_src = lb.join_all(st["src"], lang)
             a0 = lb.join_all(seg_texts, lang)
             a1 = lb.join_all(steps[-1][0] + [steps[-1][1]], lang)

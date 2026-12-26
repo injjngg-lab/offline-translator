@@ -49,6 +49,10 @@ if [ ! -f "$VNX_DIR/CMakeLists.txt" ]; then
   git -C "$VNX_DIR" fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git "$VNX_SHA"
   git -C "$VNX_DIR" checkout -q FETCH_HEAD
 fi
+# D-002N：给译文开头（前两句对话的译文）直接喂进解码器，本句带着前文翻，不用把前文再译一遍
+if ! grep -q voxnexus_mt_translate_prefix "$VNX_DIR/tools/voxnexus-mt/voxnexus-mt.h"; then
+  git -C "$VNX_DIR" apply "$PWD/scripts/patches/voxnexus-mt-prefix.patch"
+fi
 # D-001P 拍照翻译：onnxruntime C API 头文件（和上面 jniLibs 里的 libonnxruntime.so 同版本）
 ORT_VER="${ORT_VER:-$SHERPA_ORT}"
 ORT_INC=app/src/main/cpp/ort

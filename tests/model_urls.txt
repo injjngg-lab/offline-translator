@@ -4,6 +4,10 @@
 # 正式文件传好后删掉第三列（清单一变，CI 的模型缓存就会重新下载）。
 vad	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
 asr-sensevoice	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2
+asr-zh-xiaomi	https://github.com/injjngg-lab/offline-translator/releases/download/asr-zh-xiaomi-b1/ctc.int8.onnx
+asr-zh-xiaomi	https://github.com/injjngg-lab/offline-translator/releases/download/asr-zh-xiaomi-b1/tokens.txt
+asr-zh-xiaomi	https://github.com/injjngg-lab/offline-translator/releases/download/asr-zh-xiaomi-b1/punct.int8.onnx
+asr-zh-xiaomi	https://github.com/injjngg-lab/offline-translator/releases/download/asr-zh-xiaomi-b1/punct-vocab.txt
 asr-en-voxnexus	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/voxnexus-asr-en-24m.tar.bz2
 asr-en-parakeet-unified	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8.tar.bz2
 asr-cohere2-nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/encoder.onnx

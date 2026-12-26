@@ -39,6 +39,8 @@ class TermGlossary private constructor(
     private val dualInsult: Map<String, Triple<Set<String>, Set<String>, Set<String>>> = emptyMap(),
     /** D-001K：亲密模式里本句另有成人说法才给成人译法的日常常用撞车词（everyday.json intimate_gate） */
     private val intimateGate: Map<String, Set<String>> = emptyMap(),
+    /** D-009W：交叉评审后只在这个方向去掉的译法：方向（zh-th）→ 说法（小写）+ "\t" + 译法；与 adult_lexicon.py _PAIR_DROP 一致 */
+    private val pairDrop: Map<String, Set<String>> = emptyMap(),
 ) {
     /** 可触发的说法（不带 ~），按词表顺序、忽略大小写去重；与 adult_lexicon.py 的 hotwords(lang) 一致（不含 ~ 和 @ 说法） */
     fun hotwords(lang: Lang): List<String> = hotwordsByLang[lang.code].orEmpty()
@@ -116,7 +118,7 @@ class TermGlossary private constructor(
     fun isAdult(text: String, from: Lang): Boolean {
         val src = from.code
         val t = prep(text, src)
-        if (cands(t, src).any { !it.adultOnly && !it.termOnly && hit(t, it, src) }) return true
+        if (cands(t, src).any { !it.adultOnly && !it.termOnly && hit(t, it, src, text) }) return true
         return evidence(text, from) >= 2
     }
 
@@ -146,7 +148,7 @@ class TermGlossary private constructor(
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
             } else {
                 val key = if (wordLang) " $f " else f
-                if (key !in t) continue
+                if (!inText(key, t, src, text)) continue
                 t = t.replace(key, if (wordLang) "  " else " ".repeat(key.length))
             }
             used += e.concept.id
@@ -181,7 +183,7 @@ class TermGlossary private constructor(
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
             } else {
                 val key = if (wordLang) " $f " else f
-                if (key !in t) continue
+                if (!inText(key, t, src, text)) continue
                 t = t.replace(key, if (wordLang) "  " else " ".repeat(key.length))
             }
             used += e.concept.id
@@ -215,6 +217,7 @@ class TermGlossary private constructor(
             val c = e.concept
             if (c.id in used) continue
             val translation = c.target[tgt] ?: continue
+            if (pairDrop["$src-$tgt"]?.contains(e.display + "\t" + translation) == true) continue
             val f = e.key
             if (wordLang && dualSkip(t, f, c, src)) continue
             val ax = e.affix
@@ -236,7 +239,7 @@ class TermGlossary private constructor(
                 continue
             }
             val key = if (wordLang) " $f " else f
-            if (key in t) {
+            if (inText(key, t, src, text)) {
                 found += e.display to translation
                 used += c.id
                 t = t.replace(key, if (wordLang) "  " else " ".repeat(key.length))
@@ -263,8 +266,23 @@ class TermGlossary private constructor(
         return false
     }
 
-    private fun hit(t: String, e: Entry, src: String): Boolean =
-        e.affix?.containsMatchIn(t) ?: e.ascii?.containsMatchIn(t) ?: ((if (src in WORD_LANGS) " ${e.key} " else e.key) in t)
+    private fun hit(t: String, e: Entry, src: String, text: String): Boolean =
+        e.affix?.containsMatchIn(t) ?: e.ascii?.containsMatchIn(t) ?: inText(if (src in WORD_LANGS) " ${e.key} " else e.key, t, src, text)
+
+    /**
+     * 说法 [key] 在不在 [t] 里。中文没有空格（D-009W，用户 12-25“词表不能影响这个要求”）：只是常见长词里的一截、或两个词中间凑出来的
+     * （诵【经期】间、结【伴游】泳、我的手【指交】叉）不算，泰老日韩同理（[LongWords]）；[text] = 原句（[t] 是抹掉屏蔽词、已命中说法后的，位置不变）。与 adult_lexicon._in 一致。
+     */
+    private fun inText(key: String, t: String, src: String, text: String): Boolean {
+        var i = t.indexOf(key)
+        if (src in WORD_LANGS || src in AFFIX_LANGS) return i >= 0
+        val low = text.lowercase().let { if (it.length == t.length) it else t }
+        while (i >= 0) {
+            if (!(if (src == "zh") ZhWords.accident(low, i, i + key.length) else LongWords.inside(low, i, i + key.length, src))) return true
+            i = t.indexOf(key, i + 1)
+        }
+        return false
+    }
 
     private fun prep(text: String, lang: String): String {
         var t = lower(text, lang)
@@ -427,7 +445,14 @@ class TermGlossary private constructor(
                     dual[lang] = Triple(cats.filterValues { it.size == 2 }.keys.toHashSet(), arr("insult_before"), arr("body_before"))
                 }
             }
-            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"), dual, formSet(root, "intimate_gate"))
+            val pairDrop = HashMap<String, Set<String>>()
+            root.optJSONObject("pair_drop")?.let { pd ->
+                for (d in pd.keys()) {
+                    val a = pd.getJSONArray(d)
+                    pairDrop[d] = (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0).lowercase() + "\t" + p.getString(1) } }.toHashSet()
+                }
+            }
+            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"), dual, formSet(root, "intimate_gate"), pairDrop)
         }
 
         /** 词表里按语言列出的说法表（term_only / ctx_only / weak / pair_terms），规范化成匹配用的写法；旧词表没有这些表时为空 */

@@ -14,3 +14,4 @@ __pycache__/
 build-host/
 app/src/main/cpp/ort/
 app/src/main/cpp/tinyasr/
+/build-vnx/

@@ -16,6 +16,7 @@ on:
       conds: { description: '声学条件（空 = clean,phone,noisy；卧室三种 close,muffled,room 要点名，只加在合成台词上）', default: '' }
       mt_groups: { description: '翻译按声学条件分成几个作业并行（合成台词多、条件多时用）：空格分组、组内逗号，如 clean phone noisy close,muffled,room；空 = 一个作业翻全部', default: '' }
       mt_rates: { description: '翻译只翻合成台词的这几档语速（如 n；空 = 全部）。识别照样各档都跑', default: '' }
+      smart_cut: { description: '中文、英语按意思切段（1 = 同 App；0 = 原来按停顿切，做对照）', default: '1' }
   push:
     branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0, claude/project-thread-1t385t ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
@@ -35,6 +36,7 @@ jobs:
       comet: ${{ steps.p.outputs.comet }}
       asr_run: ${{ steps.p.outputs.asr_run }}
       asr_override: ${{ steps.p.outputs.asr_override }}
+      asr_tiers: ${{ steps.p.outputs.asr_tiers }}
       ft_tag: ${{ steps.p.outputs.ft_tag }}
       quiet_sweep: ${{ steps.p.outputs.quiet_sweep }}
       quiet: ${{ steps.p.outputs.quiet }}
@@ -50,7 +52,8 @@ jobs:
       - id: p
         run: |
           # push 触发时从 tests/speech_e2e/run-bench.txt 读参数（langs=… label=… shards=… limit_real=… comet=…）
-          get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-bench.txt 2>/dev/null || true; }
+          # 手动触发不读这个文件：里面常留着别的线的实验配置（换模型等），会悄悄混进来
+          get() { [ "${{ github.event_name }}" = workflow_dispatch ] && return 0; grep -oP "^$1=\K.*" tests/speech_e2e/run-bench.txt 2>/dev/null || true; }
           LANGS="${{ inputs.langs }}"; LABEL="${{ inputs.label }}"; SH="${{ inputs.shards }}"; LIM="${{ inputs.limit_real }}"; CO="${{ inputs.comet }}"
           [ -z "$LANGS" ] && LANGS="$(get langs)"; [ -z "$LANGS" ] && LANGS="zh en ja ko vi th lo"
           [ -z "$LABEL" ] && LABEL="$(get label)"; [ -z "$LABEL" ] && LABEL=base
@@ -59,6 +62,7 @@ jobs:
           [ -z "$CO" ] && CO="$(get comet)"; [ -z "$CO" ] && CO=true
           AR="${{ inputs.asr_run }}"; [ -z "$AR" ] && AR="$(get asr_run)"; echo "asr_run=$AR" >> $GITHUB_OUTPUT
           echo "asr_override=$(get asr_override)" >> $GITHUB_OUTPUT
+          echo "asr_tiers=$(get asr_tiers)" >> $GITHUB_OUTPUT   # D-035L：如 standard——只跑快速档识别，省一半以上机器时间
           echo "ft_tag=$(get ft_tag)" >> $GITHUB_OUTPUT   # D-012L W5：asr_override 用了 sv-* 这类自己微调的包时，从 release kaggle-ft 下 <ft_tag>-<包名>.tar.bz2
           echo "quiet=$(get quiet)" >> $GITHUB_OUTPUT   # D-011L：按信噪比换模型的实验（app_chain E2E_QUIET，如 zh:high=<包名>@20：录音安静时用这个包）
           echo "ensemble=$(get ensemble)" >> $GITHUB_OUTPUT   # D-016L：几个快模型互相裁判（app_chain E2E_ENSEMBLE，如 zh:standard=voxnexus-zh|<裁判包>@25）
@@ -136,10 +140,11 @@ jobs:
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
       - name: 识别
         timeout-minutes: 300
-        env: { NOISE_BANK: noise, SCENE_BANK: scene }
+        env: { NOISE_BANK: noise, SCENE_BANK: scene, E2E_SMART_CUT: '${{ inputs.smart_cut }}' }
         run: |
           python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models \
             --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit }} --conds "${{ needs.plan.outputs.conds || 'clean,phone,noisy' }}" \
+            --tiers "${{ needs.plan.outputs.asr_tiers || 'standard,high' }}" \
             --out asr-${{ matrix.lang }}-${{ matrix.k }}.jsonl
       - uses: actions/upload-artifact@v4
         with: { name: 'asr-${{ matrix.lang }}-${{ matrix.k }}', path: 'asr-${{ matrix.lang }}-${{ matrix.k }}.jsonl', retention-days: 14 }

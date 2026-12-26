@@ -40,8 +40,9 @@ class ModelCatalogTest {
 
     @Test
     fun everyLanguageHasRecognizer() {
-        // 单参数版本 = 标准档：中文用 SenseVoice，英语用 VoxNexus 24M（D-010L 整链路更准更快），日语用 HAAS（日语专项实测最准）
-        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.ZH))
+        // 单参数版本 = 标准档：中文用小米 Zipformer（D-035L），英语用 VoxNexus 24M（D-010L 整链路更准更快），日语用 HAAS（日语专项实测最准）
+        assertEquals(ModelCatalog.ASR_ZH_XM, ModelCatalog.asrPackFor(Lang.ZH))
+        assertEquals(ModelCatalog.AsrKind.ZIPFORMER_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_ZH_XM))
         assertEquals(ModelCatalog.ASR_EN_VNX, ModelCatalog.asrPackFor(Lang.EN))
         assertEquals(ModelCatalog.ASR_JA_HAAS15, ModelCatalog.asrPackFor(Lang.JA))
         assertEquals(ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI))
@@ -160,7 +161,7 @@ class ModelCatalogTest {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
         // D-001Y：韩语、老挝语用 TinyASR；老挝语原来的三个包（asr-th、asr-lo-omni300、asr-lo-fastconf）只作兜底，不再默认下载
-        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base").toSet(),
+        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
@@ -234,10 +235,10 @@ class ModelCatalogTest {
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
         assertEquals("泰语默认用系统朗读，中文需要 Matcha；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
-            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh"), ids)   // D-022：打分小模型默认不下载
+            listOf("vad", "asr-th-chaophraya", "asr-sensevoice", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh"), ids)   // D-022：打分小模型默认不下载
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
-        assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus（安静）和 Cohere 2B（吵，D-004E，Nano 兜底）", listOf("asr-ar-cohere2", "asr-cohere2-nano", "asr-en-voxnexus", "asr-sensevoice"),
+        assertEquals("标准档中文先有 SenseVoice 顶上（也管草稿、自动判断语种，小米模型另外补下）+ 英语 VoxNexus（安静）和 Cohere 2B（吵，D-004E，Nano 兜底）", listOf("asr-ar-cohere2", "asr-cohere2-nano", "asr-en-voxnexus", "asr-sensevoice"),
             zhEn.filter { it.startsWith("asr-") }.sorted())
         assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)
         val zhJa = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u").map { it.id }
@@ -501,7 +502,7 @@ class ModelCatalogTest {
             if (my != Lang.TH) assertTrue("$my 没有离线朗读模型", ModelCatalog.ttsPackFor(my) != null)
             assertFalse("声纹模型不能进必需清单（老用户会被带去模型页）", required.any { it.id == ModelCatalog.SPEAKER.id })
         }
-        assertTrue("关了区分说话人就不用下", ModelCatalog.defaultExtrasFor(diarize = false, listOf(Lang.ZH, Lang.EN), QualityTier.STANDARD) { true }.isEmpty())
+        assertFalse("关了区分说话人就不用下", ModelCatalog.SPEAKER in ModelCatalog.defaultExtrasFor(diarize = false, listOf(Lang.ZH, Lang.EN), QualityTier.STANDARD) { true })
     }
 
     /** 高质量档英语边说边出的小模型（22 MB）也默认补下，但不进必需清单；模型页列得出来，“全部下载”才会带上它 */
@@ -536,7 +537,8 @@ class ModelCatalogTest {
         val noTiny = { p: ModelPack -> p.id != ModelCatalog.ASR_LO_TINY.id }
         assertEquals("TinyASR 没下载", ModelCatalog.ASR_LO_FC, ModelCatalog.draftAsrPackFor(Lang.LO, noTiny))
         assertEquals(ModelCatalog.ASR_LO, ModelCatalog.draftAsrPackFor(Lang.LO) { noTiny(it) && it.id != ModelCatalog.ASR_LO_FC.id })
-        Lang.entries.filter { it != Lang.LO }.forEach { l ->
+        assertEquals("普通话草稿用 SenseVoice（D-035L）", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.draftAsrPackFor(Lang.ZH) { true })
+        Lang.entries.filter { it != Lang.LO && it != Lang.ZH }.forEach { l ->
             assertEquals(ModelCatalog.asrPackFor(l, QualityTier.STANDARD), ModelCatalog.draftAsrPackFor(l) { true })
         }
     }

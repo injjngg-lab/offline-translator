@@ -31,6 +31,56 @@ object DraftRules {
 
     fun staleOnRelease(tailEpoch: Int, currentEpoch: Int): Boolean = tailEpoch < currentEpoch
 
+    /**
+     * 回头切（D-001D）：下刀时人已经说到下一句了，这段的草稿 [paras] 里带着下一句的开头，不裁的话下一段的草稿又出一遍——
+     * 屏幕上短暂重复，耳机同传念两遍（12-25 模拟器整机测试：念出的字是译文的 1.51 倍）。
+     * [said] = 切口左边单独认出来的字，草稿只留到这么长：跨在切口上的小段，没翻的按字裁，翻过的看大半在哪边。
+     */
+    fun keepSaid(paras: List<Para>, said: String): List<Para> {
+        val n = EarFollow.proj(said).length
+        if (n == 0) return paras
+        val slack = if (said.any { it.code >= 0x2E80 }) SAID_SLACK_HAN else SAID_SLACK
+        val out = ArrayList<Para>()
+        var at = 0
+        for (p in paras) {
+            val len = EarFollow.proj(p.source).length
+            if (at + len <= n + slack) { out += p; at += len; continue }
+            val inside = n - at
+            if (inside <= 0) break
+            if (p.translation.isNotBlank()) { if (inside * 2 >= len) out += p }
+            else {
+                val rest = EarFollow.rawFrom(p.source, inside)
+                p.source.removeSuffix(rest).trim().takeIf { s -> s.any { it.isLetterOrDigit() } }?.let { out += Para(it, "") }
+            }
+            break
+        }
+        return out
+    }
+
+    /**
+     * 上一段最后的半句留给这一段接着翻时（[TurnWindow.carryOut]），它原来的译文不用再念：整句翻好会连它一起念，不去掉就念两遍。
+     * [chunks] = 上一段压着没念的分句；半句和前一句凑在同一个分句里时只去掉后半截。对不上（译文后来换过）就原样。
+     */
+    fun dropCarried(chunks: List<String>, carryOut: String): List<String> {
+        val half = EarFollow.proj(carryOut)
+        val all = chunks.joinToString("") { EarFollow.proj(it) }
+        if (half.isEmpty() || !all.endsWith(half)) return chunks
+        var keep = all.length - half.length
+        val out = ArrayList<String>()
+        for (c in chunks) {
+            val n = EarFollow.proj(c).length
+            if (keep <= 0) break
+            if (n <= keep) { out += c; keep -= n; continue }
+            c.trimEnd().removeSuffix(EarFollow.rawFrom(c, keep)).trim().takeIf { s -> s.any { it.isLetterOrDigit() } }?.let { out += it }
+            break
+        }
+        return out
+    }
+
+    /** 两次识别差这么几个字母（汉字：一个字）不算多出来 */
+    private const val SAID_SLACK = 3
+    private const val SAID_SLACK_HAN = 1
+
     /** 说话检测要听满这么久才确认有人开口（和收音里的 minSpeechDuration 0.25 秒一致）；算真正开口时刻要往前减掉 */
     const val SPEECH_CONFIRM_MS = 250L
 

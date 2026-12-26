@@ -3063,6 +3063,56 @@
      "unit": "x"
     }
    }
+  },
+  {
+   "round": "D-035L",
+   "date": "2026-12-25",
+   "source": "安卓模拟器整链路时间线（LiveSpeechTimelineDeviceTest）和 OnDeviceTest，云端运行 51718417579；对照主开发分支云端运行 51694370802。模拟器只比相对快慢",
+   "commit": "ddeb4ade",
+   "ref": "delivery-log D-035L",
+   "wavs": null,
+   "metrics": {
+    "live_zh_src_first_before": {
+     "value": 1.6,
+     "unit": "s"
+    },
+    "live_zh_src_first": {
+     "value": 1.6,
+     "unit": "s"
+    },
+    "live_zh_tr_first_before": {
+     "value": 6.6,
+     "unit": "s"
+    },
+    "live_zh_tr_first": {
+     "value": 7.3,
+     "unit": "s"
+    },
+    "asr_zh_first_call_ms_before": {
+     "value": 1477,
+     "unit": "ms"
+    },
+    "asr_zh_first_call_ms": {
+     "value": 2674,
+     "unit": "ms"
+    },
+    "load_asr_zh_ms_before": {
+     "value": 2300,
+     "unit": "ms"
+    },
+    "load_asr_zh_ms": {
+     "value": 3564,
+     "unit": "ms"
+    },
+    "live_zh_pss_mb": {
+     "value": 3329,
+     "unit": "MB"
+    },
+    "live_ja_pss_mb": {
+     "value": 5152,
+     "unit": "MB"
+    }
+   }
   }
  ]
 }

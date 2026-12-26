@@ -1,0 +1,367 @@
+1. [zh→en]
+原文：下班去撸铁。
+a Go lift weights after work.
+
+2. [zh→ko]
+原文：你这操作我栓Q。
+a 이런 작업 정말 고마워요.
+
+3. [zh→en]
+原文：看了那个视频，我才知道什么叫海克斯科技。
+a After watching that video, I finally understood what fake food made with additives is.
+
+4. [zh→th]
+原文：这个广告脑洞清奇。
+a โฆษณานี้ของจินตนาการบรรเจิดนั้นแปลกมากเลยค่ะ.
+
+5. [zh→ja]
+原文：她每个月都要花好多钱吃谷。
+a 彼女は毎月、グッズにたくさんのお金を費やしている。
+
+6. [zh→ko]
+原文：我甲流发烧三十九度。
+a 저는 A형 독감에 걸렸고, 발열도 39도입니다.
+
+7. [en→zh]
+原文：She quit grind culture and moved to the countryside.
+a 她放弃了那种拼命奋斗的文化,搬到了乡下。
+
+8. [zh→en]
+原文：你这折叠屏打开看视频真爽。
+a It's really fun to watch videos on your foldable phone.
+
+9. [zh→en]
+原文：可以用花呗分期吗？
+a Can I use Huabei for installment payments?
+
+10. [zh→vi]
+原文：没想到这首老歌又爆红了。
+a Không ngờ bài hát cũ này lại trở nên phổ biến như vậy.
+
+11. [en→zh]
+原文：Are we pregaming or just going straight there?
+a 我们是出门前先喝,还是直接前往那里?
+
+12. [zh→vi]
+原文：终于取消大小周了。
+a Cuối cùng thì tuần làm 5 tuần làm 6 cũng bị hủy bỏ rồi.
+
+13. [zh→en]
+原文：上次那个面膜踩雷了，脸都红了。
+a The mask last time got burned; my face turned red.
+
+14. [zh→en]
+原文：现在哪家公司都在搞大模型。
+a Which companies are working on large language models these days?
+
+15. [zh→en]
+原文：这小说又烂尾了。
+a This novel ended badly again.
+
+16. [zh→en]
+原文：你别骗我，尊嘟假嘟？
+a Don't lie to me, really??
+
+17. [en→zh]
+原文：These tacos are bussin, you gotta try one.
+a 这些塔可太好吃了,你一定要试试看。
+
+18. [zh→en]
+原文：“哎呀我又瘦了，衣服都大了”，你这是凡尔赛吧。
+a “Oh, I’ve lost weight again; my clothes are too big.” Is that humble braggering?
+
+19. [zh→en]
+原文：他穿得很有老钱风。
+a He's dressed in a very old money style.
+
+20. [zh→ko]
+原文：这家的辣酱是我无限回购的。
+a 이 가게의 핫소스는 제가 계속해서 재구매하는 제품입니다.
+
+21. [en→zh]
+原文：He's a Gen Zer, so he does everything on his phone.
+a 他是Z世代,所以所有事情都用手机来完成。
+
+22. [zh→en]
+原文：这个洗面奶我无限回购。
+a I will keep buying this facial cleanser.
+
+23. [zh→th]
+原文：他一战封神，全网都知道了。
+a การต่อสู้ครั้งนั้นกลายเป็นตำนานไปแล้ว ทุกคนในโลกออนไลน์ต่างก็รู้เรื่องนี้กันหมด.
+
+24. [zh→th]
+原文：外放视频忘关声音，太社死了。
+a การเปิดวิดีโอโดยไม่ปิดเสียงนั้น มันน่าอึดอัดมากเลย.
+
+25. [en→zh]
+原文：She posted the receipts and he went quiet.
+a 她实锤证据,他则安静了下来。
+
+26. [en→zh]
+原文：Great gym sesh this morning.
+a 今天早上训练得很棒。
+
+27. [zh→en]
+原文：毕业了我打算慢就业，先旅游。
+a After graduating, I plan to take some time before looking for a job, and start with traveling first.
+
+28. [en→zh]
+原文：He hasn't texted back and I'm spiraling.
+a 他没有回复情绪失控越想越糟的消息。
+
+29. [zh→en]
+原文：得不到的才是白月光。
+a What can't be obtained is the one that got away.
+
+30. [zh→en]
+原文：集美们帮我选一下穿哪件。
+a Sisters, help me choose which one to wear.
+
+31. [zh→en]
+原文：精神股东表示很满意。
+a The emotional stakeholders are very satisfied.
+
+32. [zh→en]
+原文：我才不当别人的备胎。
+a I'm not going to be someone else's backup option.
+
+33. [zh→ja]
+原文：别光吃瓜了，帮忙劝劝啊。
+a もうそんなに無茶しないで、助けて説得してください。
+
+34. [zh→vi]
+原文：他在群里艾特全体成员。
+a Anh ấy đã gắn tag cho tất cả các thành viên trong nhóm.
+
+35. [zh→en]
+原文：在地铁上唱歌，你真是社牛。
+a Singing on the subway – you’re truly a social butterfly.
+
+36. [en→zh]
+原文：Don't be a Karen, it's just a little mistake.
+a 别当事儿妈,这只是一个小错误而已。
+
+37. [en→zh]
+原文：The ice bath after the game helps my legs.
+a 比赛后的冰浴对我的腿部有好处。
+
+38. [zh→ko]
+原文：评论区全是666。
+a 댓글란은 전부 엄청났어요.
+
+39. [zh→ja]
+原文：别蹭流量了，好好做内容吧。
+a 安易に安易に振る舞わないで、しっかりとコンテンツを作りましょう。
+
+40. [zh→en]
+原文：他把结局剧透了，气死我了。
+a He spoiled the ending, it really annoyed me.
+
+41. [en→zh]
+原文：I'm not brave enough for the mob wife look.
+a 我没有足够的勇气去驾驶黑帮太太风。
+
+42. [en→zh]
+原文：Hot girl walk plus a podcast is my morning routine.
+a 辣妹散步加上播客,就是我的晨间习惯。
+
+43. [zh→en]
+原文：脱下孔乙己的长衫，去送外卖也没什么。
+a Having a degree that won’t allow you to take a humble job is not a big deal; there’s nothing wrong with working as a food delivery person.
+
+44. [en→zh]
+原文：She totally slayed her presentation today.
+a 她今天的演讲实在太精彩了。
+
+45. [en→zh]
+原文：Air-fried wings are just as good.
+a 空气炸的的机翼同样出色。
+
+46. [zh→en]
+原文：我就是喜欢吃辣，那咋了？
+a I just like spicy food, so what?
+
+47. [zh→ja]
+原文：未成年人打赏的钱能退回来吗？
+a 未成年者が犯したお金は返金されるのでしょうか?
+
+48. [zh→en]
+原文：求一键三连！
+a Please like, coin, and save!
+
+49. [en→zh]
+原文：Companies post ghost listings to look like they're growing.
+a 企业会发布虚假职位,以此显得业务正在增长。
+
+50. [zh→ko]
+原文：手慢了，秒杀没抢到。
+a 너무 늦었어. 시간적으로는 그것을 손에 넣을 수 없었어.
+
+51. [en→zh]
+原文：Did you see that performance? She's her.
+a 你看到那场表演了吗?她就是天花板。
+
+52. [en→zh]
+原文：Loud budgeting makes it easier to say no to friends.
+a 大方说自己在省钱让拒绝朋友变得更加容易。
+
+53. [zh→vi]
+原文：吃饭没有电子榨菜我吃不下。
+a Khi ăn uống thì không có video để xem; lúc đó tôi không thể ăn được.
+
+54. [zh→vi]
+原文：我在控糖，奶茶要无糖的。
+a Tôi đang giảm lượng đường trong trà. Tôi muốn uống trà sữa không đường.
+
+55. [zh→en]
+原文：为了凑单买了一堆用不上的东西。
+a I bought a bunch of useless things to add items to the discount.
+
+56. [zh→ko]
+原文：营销号的话不能信。
+a 어그로 계정의 말은 믿을 수 없어.
+
+57. [zh→ja]
+原文：医美要找正规机构。
+a 美容医療は、正規の機関を利用する必要があります。
+
+58. [zh→ja]
+原文：相亲遇到个普信男，尴尬。
+a 出会いで根拠のない自信男に出会ったけど、気まずかった。
+
+59. [zh→ko]
+原文：小心点，她可是海王。
+a 조심해요, 그녀는 어장관리남이에요.
+
+60. [en→zh]
+原文：This burger is my cheat meal for the week.
+a 这汉堡是我这周最喜欢的零食。
+
+61. [zh→ja]
+原文：明天又是早八，起不来。
+a 明日また1限で、起きられない。
+
+62. [zh→en]
+原文：你别当显眼包了，快坐下。
+a Stop being a class clown; sit down quickly.
+
+63. [zh→ja]
+原文：三十岁就开始保温杯里泡枸杞了。
+a 30歳から、魔法の瓶に種を入れ始めました。
+
+64. [zh→vi]
+原文：看到我爸那条消息，我直接破防了。
+a Khi nhìn thấy tin nhắn của bố tôi, tôi lập tức cảm thấy xúc động vô cùng.
+
+65. [en→zh]
+原文：He signed with a bigger team to secure the bag.
+a 他与一支规模更大的球队签约了赚到钱。
+
+66. [en→zh]
+原文：Do you know your partner's love language?
+a 你知道伴侣的爱的语言吗?
+
+67. [zh→vi]
+原文：喜茶出新品了，去试试。
+a Heytea vừa ra mắt sản phẩm mới, hãy thử xem nhé.
+
+68. [zh→en]
+原文：婚礼上最显眼包的就是我舅舅。
+a The most classy clown at the wedding was my uncle.
+
+69. [zh→en]
+原文：她推荐的东西我都闭眼入。
+a I buy everything she recommends without thinking.
+
+70. [en→zh]
+原文：Food is basically my mom's love language.
+a 食物基本上是我妈妈表达爱意的方式。
+
+71. [en→zh]
+原文：I watched TikTok for five hours, I have total brain rot.
+a 我看了五个小时的TikTok,我的脑子完全坏掉了。
+
+72. [en→zh]
+原文：I stan her so hard, she's amazing.
+a 我非常喜欢她,她太棒了。
+
+73. [zh→en]
+原文：听完这个消息一整个无语。
+a I'm completely speechless after hearing this news.
+
+74. [en→zh]
+原文：Is getting veneers part of your looksmaxxing plan?
+a 贴面是您提升外貌计划的一部分吗?
+
+75. [zh→th]
+原文：养号要每天刷一会儿。
+a ต้องใช้เงินเพื่อดูแลบัญชีทุกวันด้วย.
+
+76. [en→zh]
+原文：After finals I'm going full goblin mode.
+a 期末考试结束后,我会进入彻底的懈怠状态。
+
+77. [en→zh]
+原文：The Office is my comfort show, I've seen it ten times.
+a 《办公室》是我最喜欢的剧集,我已经看了十次了。
+
+78. [en→zh]
+原文：Can you loop in the design team?
+a 你能请设计团队来帮忙吗?
+
+79. [zh→th]
+原文：讨好型人格活得好累。
+a คนขี้เกรงใจต้องใช้ชีวิตอย่างเหนื่อยล้ามาก.
+
+80. [zh→vi]
+原文：别当工具人了，她不喜欢你。
+a Đừng hành xử như người bị lợi dụng nữa. Cô ấy không thích bạn đâu.
+
+81. [en→zh]
+原文：Let yourself feel sad, skip the toxic positivity.
+a 让自己感到悲伤吧,跳过有毒的正能量。
+
+82. [zh→en]
+原文：今天我车限号，坐地铁去。
+a Today my car's license has a driving restriction, so I'll take the subway.
+
+83. [zh→ko]
+原文：夏天去湖上划桨板吧。
+a 여름에 호수에서 패들보드를 타보세요.
+
+84. [en→zh]
+原文：I totally ship them, they'd be so cute together.
+a 我超喜欢他们这对组合,他们在一起一定会非常可爱。
+
+85. [en→zh]
+原文：Let's talk on Slack instead of email.
+a 我们用Slack而不是邮件来交流吧。
+
+86. [zh→th]
+原文：追星也要理智一点。
+a คนที่มีสติก็ควรมีสติด้วยนะ.
+
+87. [zh→th]
+原文：这番话太人间清醒了。
+a คำพูดนี้ช่างทำให้เราเข้าใจสิ่งต่างๆ ได้ดีจริงๆ.
+
+88. [zh→en]
+原文：我每天回家第一件事就是吸猫。
+a The first thing I do when I get home every day is cuddle cats.
+
+89. [zh→en]
+原文：吵完架他就对我冷暴力。
+a After the argument, he treated me with silence.
+
+90. [en→zh]
+原文：He just repeats whatever he sees online, total NPC behavior.
+a 他只是重复自己在网上看到的内容,简直就像NPC一样。
+
+91. [zh→th]
+原文：这家咖啡馆好有氛围感。
+a ร้านกาแฟนี้มีฟีลด้วยนะ.
+
+92. [zh→en]
+原文：他们俩斗图斗了一晚上。
+a The two of them fought with stickers all night long.

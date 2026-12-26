@@ -1,0 +1,60 @@
+name: 译文地道线：取越南语补标点小模型、老挝合同重翻
+# D-004N：越南语识别结果没标点，整句意思对的比例掉约 20 点。CunCAPU（约 6 MB，权重 CC-BY-SA-4.0、代码 Apache-2.0）
+# 是现成的补标点+大小写小模型。云端取下模型和说明，存成构建产物，拿回去量翻译能拉回多少。
+# 推送 tests/punct/fetch-vi.txt 触发。
+on:
+  push:
+    branches: [ claude/project-thread-wt2w5q ]
+    paths: [ 'tests/punct/fetch-vi.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: pip install -q huggingface_hub
+      - name: 取文件
+        run: |
+          python3 - <<'PY'
+          from huggingface_hub import snapshot_download, HfApi
+          info = HfApi().model_info("cun-research/CunCAPU", files_metadata=True)
+          print("版本", info.sha)
+          for s in info.siblings:
+              print(s.rfilename, s.size, s.lfs.sha256 if s.lfs else "")
+          snapshot_download("cun-research/CunCAPU", revision=info.sha, local_dir="out",
+                            ignore_patterns=["*fp32*", "*.pt", "*.bin", "*.safetensors"])
+          PY
+          rm -rf out/.cache; du -sh out; find out -type f | head -60
+      - uses: actions/upload-artifact@v4
+        with: { name: cuncapu, path: out/, retention-days: 14 }
+  lao:
+    # 以前拍照合同只用混元 1.8B 测过；App 里老挝语走 MiLMMT，要按 App 的模型重翻再判
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - run: curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf
+      - run: python3 tests/natural/lao_contract.py build-host/mt_cli model.gguf lao-contract.json
+      - uses: actions/upload-artifact@v4
+        with: { name: lao-contract, path: lao-contract.json, retention-days: 14 }
+  sat:
+    # 断句模型 SaT（MIT，85 种语言，有越、泰，没写老挝）：和耳机同传共用，草稿只有前半截时会不会乱断
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { model: [ sat-1l-sm, sat-3l-sm ] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q "wtpsplit[onnx-cpu]"
+      - run: python3 tests/punct/sat_prefix.py ${{ matrix.model }} sat-${{ matrix.model }}.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'punct-${{ matrix.model }}', path: 'sat-*.md', retention-days: 14 }

@@ -50,7 +50,7 @@ for L in $LANGS; do
     u=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
     echo "下载 $m"
     case "$u" in
-      hf:*) python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'))" || { echo "$m 下载失败"; exit 3; } ;;
+      hf:*) python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'));a.finish_pack('$m','models/$m')" || { echo "$m 下载失败"; exit 3; } ;;
       *) (cd models && curl -fsSL --retry 5 "$u" | tar xj) || { echo "$m 下载失败"; exit 3; } ;;
     esac
   done
@@ -66,10 +66,10 @@ if echo " $LANGS " | grep -qE ' (zh|lo) ' && [ "$(get molo)" != 0 ]; then
 fi
 ABIS="" ./scripts/fetch-deps.sh >/dev/null || { echo "依赖下载失败"; exit 4; }
 cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build build-host -j$NP --target mt_cli intimacy_cli >/dev/null || { echo "编译失败"; exit 4; }
-# 打分工具装在单独的环境里，免得它带的旧版 numpy 影响识别
+# 打分工具装在单独的环境里，免得它带的旧版 numpy 影响识别。版本要写明：只写 numpy 时 pip 会退到很老的 comet，装不上（12-25 快测抓到）
 SCORE_PY=$(command -v python3)
 if [ "$CO" = true ]; then
-  python3 -m venv ~/score && ~/score/bin/pip -q install "setuptools<70" "pyarrow<17" numpy scipy soundfile pypinyin jieba unbabel-comet whisper-normalizer \
+  python3 -m venv ~/score && ~/score/bin/pip -q install "setuptools<70" "pyarrow<17" "numpy<2" scipy soundfile pypinyin jieba "unbabel-comet>=2.2" whisper-normalizer \
     --extra-index-url https://download.pytorch.org/whl/cpu >/dev/null || { echo "装打分工具失败"; exit 4; }
   SCORE_PY=~/score/bin/python3
   $SCORE_PY -c 'from comet import download_model; download_model("Unbabel/wmt22-comet-da")' >/dev/null 2>&1 || { echo "COMET 模型下载失败"; exit 4; }

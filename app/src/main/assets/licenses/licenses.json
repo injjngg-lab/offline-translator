@@ -28,6 +28,13 @@
     "file": "silero-vad.txt"
   },
   {
+    "name": "TEN VAD",
+    "usage": "说话检测（中文、英语连着说话时判断停顿）",
+    "license": "Apache License 2.0（带附加条款）",
+    "url": "https://github.com/TEN-framework/ten-vad",
+    "file": "ten-vad.txt"
+  },
+  {
     "name": "Hy-MT3-1.8B / Hy-MT3-7B（腾讯混元翻译模型）",
     "usage": "离线翻译（标准档 1.8B，高质量档 7B）",
     "license": "Apache License 2.0",

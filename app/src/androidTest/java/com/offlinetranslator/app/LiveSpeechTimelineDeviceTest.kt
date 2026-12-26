@@ -55,14 +55,18 @@ class LiveSpeechTimelineDeviceTest {
         s.speakEnabled = false
         s.earlyPreview = true
         val c = app.controller
+        // 和界面换语言一样走一遍（ConversationScreen.langsChanged）：放掉上一对语言用的识别、朗读、翻译模型。
+        // 以前只改设置不调它，日语那几条还带着英语的几份模型（Nano 等），云端模拟器 6 GB 内存被系统杀掉
+        c.onLanguagesChanged()
         c.clear()
         val one = OnDeviceTest.readWav16k(f)
         val pcm = longSpeech(one, 60)
         val total = pcm.size / 16000.0
         var pos = 0
         var t0 = 0L
+        var wall0 = Long.MAX_VALUE
         val feed: (ShortArray, Int) -> Int = { buf, n ->
-            if (t0 == 0L) t0 = System.nanoTime()
+            if (t0 == 0L) { t0 = System.nanoTime(); wall0 = System.currentTimeMillis() }
             for (i in 0 until n) buf[i] = if (pos + i < pcm.size) pcm[pos + i] else 0
             pos += n
             // 按真实速度放：读到第几秒就等到第几秒
@@ -117,9 +121,23 @@ class LiveSpeechTimelineDeviceTest {
                 }
                 Thread.sleep(2000)
                 look()
+                log("$name 内存 PSS=${android.os.Debug.getPss() / 1024} MB")
                 val doneAt = shots.last().t
                 val way = (if (hold) "按住说话" else "点一下说话") + (if (separateDraft) "" else "+对照：草稿共用识别器")
                 for (x in shots) log("$name $way t=%.1f 原文=%d 译文=%d".format(x.t, x.src, x.tr))
+                // 字停住时要看得出是哪一拍没出：草稿每一拍的耗时、跳过的原因、每段什么时候交出去（只记长短，不记内容）
+                for (line in com.offlinetranslator.app.diag.DiagJournal.snapshot().takeLast(600)) {
+                    val o = runCatching { org.json.JSONObject(line) }.getOrNull() ?: continue
+                    val at = (o.optLong("t") - wall0) / 1000.0
+                    if (at < 0) continue
+                    val keys = when (o.optString("kind")) {
+                        "draft" -> listOf("stage", "epoch", "n", "srcLen", "ms")
+                        "draft_skip" -> listOf("why", "epoch")
+                        "turn" -> listOf("audioSec", "cut", "timing")
+                        else -> continue
+                    }
+                    log("$name $way 记录 t=%.1f %s %s".format(at, o.optString("kind"), keys.joinToString(" ") { k -> "$k=${o.opt(k)}" }))
+                }
                 val during = shots.filter { it.t <= spokeFor }
                 val finalSrc = shots.last().src
                 val finalTr = shots.last().tr

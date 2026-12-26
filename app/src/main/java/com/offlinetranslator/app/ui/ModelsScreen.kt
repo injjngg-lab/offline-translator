@@ -135,7 +135,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
         val tier = settings.qualityTier
         val current = ModelCatalog.allPacks(settings.mtModelUrl, tier)
         val others = QualityTier.entries.filter { it != tier }
-            .flatMap { ModelCatalog.allAsrPacks(it) + ModelCatalog.mtPackFor(it, settings.mtModelUrlFor(it)) }
+            .flatMap { ModelCatalog.allAsrPacks(it) + ModelCatalog.asrExtrasFor(com.offlinetranslator.app.core.Lang.entries, it) + ModelCatalog.mtPackFor(it, settings.mtModelUrlFor(it)) }
             .plus(ModelCatalog.REPLACED_PACKS)
             .filter { p -> current.none { it.id == p.id } && (models.isInstalled(p) || models.unfinishedMb(p) > 0) }
         (current + others).distinctBy { it.id }
