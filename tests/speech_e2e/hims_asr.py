@@ -423,6 +423,9 @@ cand("ru-gigaam3-rnnt", ["ru"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-tran
      "Sber GigaAM v3 RNN-T 带标点 int8（222M，sherpa 官方转换），MIT", dir="gigaam3-rnnt", feat=64, inc=[r"encoder\.int8\.onnx$", r"decoder\.onnx$", r"joiner\.onnx$", r"tokens\.txt$"])
 cand("ru-gigaam4-ctc", ["ru"], "onnx_asr", "hf:istupakov/gigaam-v4-onnx", {"ru": "ru-gigaam4-ctc"},
      "Sber GigaAM v4 CTC 带标点 int8（234M，2026-11，onnx-asr 转换），MIT", dir="gigaam4", model="gigaam-v4-e2e-ctc", inc=[r"^v4_ctc\.int8\.onnx$", r"^v4_ctc_e2e_vocab\.txt$", r"^v4_ctc_vocab\.txt$", r"^v4_rnnt_encoder\.int8\.onnx$", r"^v4_rnnt_e2e_decoder\.int8\.onnx$", r"^v4_rnnt_e2e_joint\.int8\.onnx$", r"^v4_rnnt_e2e_vocab\.txt$", r"^config\.json$"])
+cand("ru-gigaam4s-ctc", ["ru"], "nemo_ctc", "hf:istupakov/gigaam-v4-onnx", {"ru": "ru-gigaam4s-ctc"},
+     "GigaAM v4 CTC 带标点，用 tests/bench/gigaam4_to_sherpa.py 改成 sherpa-onnx 格式（App 同款引擎），MIT", dir="gigaam4-sherpa-ctc",
+     inc=[r"model\.int8\.onnx$", r"tokens\.txt$"])
 cand("ru-gigaam4-rnnt", ["ru"], "onnx_asr", "hf:istupakov/gigaam-v4-onnx", {"ru": "ru-gigaam4-rnnt"},
      "Sber GigaAM v4 RNN-T 带标点 int8（238M，2026-11，onnx-asr 转换），MIT", dir="gigaam4", model="gigaam-v4-e2e-rnnt", inc=[r"^v4_ctc\.int8\.onnx$", r"^v4_ctc_e2e_vocab\.txt$", r"^v4_ctc_vocab\.txt$", r"^v4_rnnt_encoder\.int8\.onnx$", r"^v4_rnnt_e2e_decoder\.int8\.onnx$", r"^v4_rnnt_e2e_joint\.int8\.onnx$", r"^v4_rnnt_e2e_vocab\.txt$", r"^config\.json$"])
 cand("ru-gigaml-ctc", ["ru"], "nemo_ctc", "hf:fussraider/GigaAM-Multilingual-sherpa-onnx-ctc", {"ru": "ru-gigaml-ctc"},
