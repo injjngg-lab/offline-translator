@@ -39,7 +39,7 @@ def main():
     S = {}   # 系统 → 题号 → (对, 地道, 直译错)，两位平均
     agree = tot = 0
     for n, rs in d["scores"].items():
-        if n not in key or not rs or any(len(r) == 0 for r in rs):
+        if n not in key or not rs or any(not r for r in rs):
             continue
         sy = systems_of(key[n])
         if any(len(r) != len(sy) for r in rs):

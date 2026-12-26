@@ -613,7 +613,7 @@ class OfflineTranslator(
         if (h != 0L && h == loHandle) return emptyList()   // MiLMMT 只按模型卡的格式测过，不带上文
         if (from != Lang.ZH && to != Lang.ZH) return emptyList()
         val big = h == handle && h != fastHandle && (loadedPath?.let { File(it).length() } ?: 0L) > BIG_MODEL_BYTES
-        val lines = if (big || history.isEmpty()) emptyList() else contextLines(history, from, adult)
+        val lines = if (big || history.isEmpty()) emptyList() else contextLines(history, from, adult, settings.hqContextTurns)
         // 同一轮话前面已定稿的部分（D-015，见 TurnWindow）：7B 也带——这句话的前半截，不带就是把半句话单独翻
         return lines + leadLines(lead, from, adult)
     }
@@ -896,7 +896,7 @@ class OfflineTranslator(
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
                 // D-002N：对话里新起的一句带上前两句一起翻（长段后面几段有 lead / seam，走各自的办法）
                 val vctx = if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
-                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from) else null
+                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns) else null
                 val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult, vctx) { part0 ->
                     val part = part0.trimStart()
                     if (part.isNotEmpty()) {
@@ -1141,7 +1141,7 @@ class OfflineTranslator(
         private fun contextPrompt(text: String, to: Lang, context: List<String>): String =
             context.joinToString("\n") + "\n参考上面的信息，把下面的文本翻译成${to.chineseName}，注意不需要翻译上文，也不要额外解释：\n" + text
 
-        /** 带几句上文 */
+        /** 默认带几句上文（设置里可改，[com.offlinetranslator.app.core.Settings.contextTurns]） */
         const val CONTEXT_TURNS = 2
         /** 每句上文最多多少个字（英文等按 3 个字母算 1），太长的截掉开头，省得读提示词变慢 */
         const val CONTEXT_MAX_UNITS = 40
@@ -1151,7 +1151,7 @@ class OfflineTranslator(
          * 这句不按成人语境翻（[adult] 为 false）时，带成人说法的上文不要：免得亲密语气被带进普通对话（真机出过成人对话后念机场广播被译成“情侣们”）。
          * 同一句话分成几段翻时，每段带同样的上文（不把前面的分段当上文）。
          */
-        fun contextLines(history: List<Turn>, from: Lang, adult: Boolean): List<String> {
+        fun contextLines(history: List<Turn>, from: Lang, adult: Boolean, turns: Int = CONTEXT_TURNS): List<String> {
             val g = TermGlossary.current
             return history.mapNotNull { t ->
                 val line = when {
@@ -1161,7 +1161,7 @@ class OfflineTranslator(
                 }?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
                 val isAdult = g != null && (g.isAdult(t.source, t.from) || g.isAdult(line, from))
                 if (!adult && isAdult) null else line
-            }.takeLast(CONTEXT_TURNS).map { tail(it, from) }
+            }.takeLast(turns.coerceAtLeast(0)).map { tail(it, from) }
         }
 
         /** 同一轮话已定稿部分当上文：普通对话里不带成人说法的（同 [contextLines] 的规则），空的不带 */

@@ -5,7 +5,7 @@ import json, os, pathlib, subprocess, sys, time
 home = pathlib.Path.home() / ".kaggle"; home.mkdir(exist_ok=True)
 tok = os.environ.get("KAGGLE_API_TOKEN", "").strip()
 js = os.environ.get("KAGGLE_JSON", "").strip()
-print("有 KAGGLE_API_TOKEN:", bool(tok), "前缀:", tok[:5] if tok else "-")
+print("有 KAGGLE_API_TOKEN:", bool(tok))
 print("有 KAGGLE_JSON:", bool(js))
 user = os.environ.get("KAGGLE_USERNAME", "").strip()
 if js:
@@ -14,6 +14,8 @@ if js:
     os.environ.pop("KAGGLE_API_TOKEN", None) if not tok else None
 if tok:
     (home / "access_token").write_text(tok); os.chmod(home / "access_token", 0o600)
+if user:
+    print(f"::add-mask::{user}", flush=True)   # 隐私：账号名不进公开日志
 
 def run(*a):
     r = subprocess.run(a, capture_output=True, text=True)
@@ -33,7 +35,9 @@ if not user:
             user = api.config_values.get("username", "")
     except Exception as e:
         print("取用户名出错", e)
-print("用户名:", user or "(取不到)")
+if user:
+    print(f"::add-mask::{user}", flush=True)
+print("用户名:", "取到了（已打码）" if user else "(取不到)")
 if not user:
     sys.exit("登录成功，但取不到用户名，推不了笔记本（请设 KAGGLE_USERNAME 变量）")
 
