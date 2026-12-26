@@ -139,8 +139,8 @@ def run(argv):
                 return [y.strip() for y in o]
             ad = lambda k: bool(cs[k].get("adult"))
             ins = [[] for _ in ks]
-            if cfg in ("vnx_ph", "vnx_app"):
-                q = [nw.mix_ph(cs[k]["src"], s, t, ad(k), force=cfg == "vnx_ph") for k in ks]
+            if cfg in ("vnx_ph", "vnx_app", "vnx_hyb"):
+                q = [nw.mix_ph(cs[k]["src"], s, t, ad(k), force=cfg == "vnx_ph", rest="plain" if cfg == "vnx_hyb" else "mix") for k in ks]
                 xs, ins = [a for a, _ in q], [b for _, b in q]
             elif cfg.endswith("_mix"):
                 xs = [nw.mix(cs[k]["src"], s, t, ad(k)) for k in ks]
@@ -155,7 +155,7 @@ def run(argv):
                     o[n] = y
             dt = (time.time() - t0) * 1000 / len(ks)
             for n, (k, y, x) in enumerate(zip(ks, o, xs)):
-                if cfg == "vnx_app":   # App: fixCopiedText（主播被写成主持人这类固定的错改回来）
+                if cfg in ("vnx_app", "vnx_hyb"):   # App: fixCopiedText（主播被写成主持人这类固定的错改回来）
                     y = N.fix_copied(y, cs[k]["src"], s, t, ad(k))
                 res[k] = (prompts.vnx_plain(y, s, t, False), dt, x, n in lost)
     with open(outp, "w", encoding="utf-8") as f:
