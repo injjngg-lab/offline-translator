@@ -2,13 +2,9 @@ name: 新词翻译评测（R70 D-001W）
 # tests/new_words/cases.jsonl 的新词例句：混元 1.8B 加/不加新词术语、VoxNexus 快模型 / 老挝 MiLMMT 直接翻 / 新词先换普通说法，比新词翻对率和 chrF。
 on:
   push:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
     branches: [ claude/project-thread-vk30v2 ]
     paths: [ 'tests/new_words/run.txt' ]
   workflow_dispatch:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
 permissions: { contents: write, actions: read }
 concurrency: { group: new-words-eval, cancel-in-progress: true }
 jobs:
@@ -20,7 +16,7 @@ jobs:
         with: { fetch-depth: 2 }
       - id: g
         env: { EVENT: '${{ github.event_name }}', BEFORE: '${{ github.event.before }}' }
-        run: bash tests/acceptance/api_trigger_guard.sh tests/new_words/run.txt >> "$GITHUB_OUTPUT"
+        run: bash tests/acceptance/api_trigger_guard.sh tests/new_words/run.txt new-words-eval >> "$GITHUB_OUTPUT"
   run:
     needs: gate
     if: needs.gate.outputs.run == 'true'
@@ -132,4 +128,4 @@ jobs:
         run: |
           [ -d judge-out ] || exit 0
           mkdir -p rec && for f in judge-out/*; do cp "$f" "rec/nw-judge-r${R}-$(basename $f)"; done
-          bash tests/acceptance/push_records.sh "new-words-judge-d010w-r${R}" "测试记录：新词整句盲评第 ${R} 轮（云端运行 ${GITHUB_RUN_ID}，自动提交）" rec/*
+          FP_LINE="$(bash tests/acceptance/api_trigger_guard.sh --line tests/new_words/run.txt new-words-eval)" bash tests/acceptance/push_records.sh "new-words-judge-d010w-r${R}" "测试记录：新词整句盲评第 ${R} 轮（云端运行 ${GITHUB_RUN_ID}，自动提交）" rec/*

@@ -8,6 +8,7 @@ mkdir -p /tmp/rec-src && cp "$@" /tmp/rec-src/
 for i in 1 2 3 4; do
   git fetch -q origin "$B" && git reset -q --hard FETCH_HEAD || { sleep $((i*10)); continue; }
   python3 tests/acceptance/sync_records.py --local "$T" /tmp/rec-src/* || true
+  [ -n "${FP_LINE:-}" ] && echo "$FP_LINE" >> test-records/api-fingerprints.txt   # 这份触发文件跑过了，别的分支带过去不再花钱
   python3 tests/acceptance/redact.py --fix || true
   git add test-records && git commit -qm "$MSG" || exit 0
   git push -q origin "HEAD:$B" && exit 0

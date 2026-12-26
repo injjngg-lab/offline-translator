@@ -4,13 +4,9 @@ name: 译文盲评（Claude API 批量打分）
 # 脚本先打印预计花费，跑完把实际花费写进摘要；额度不足就停，不重试。
 on:
   push:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
     branches: [ 'claude/**' ]
     paths: [ 'tests/natural/papers/run.txt' ]
   workflow_dispatch:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
 permissions: { contents: write }
 concurrency:
   group: api-judge-${{ github.ref }}
@@ -24,7 +20,7 @@ jobs:
         with: { fetch-depth: 2 }
       - id: g
         env: { EVENT: '${{ github.event_name }}', BEFORE: '${{ github.event.before }}' }
-        run: bash tests/acceptance/api_trigger_guard.sh tests/natural/papers/run.txt >> "$GITHUB_OUTPUT"
+        run: bash tests/acceptance/api_trigger_guard.sh tests/natural/papers/run.txt api-judge >> "$GITHUB_OUTPUT"
   judge:
     needs: gate
     if: needs.gate.outputs.run == 'true'
@@ -61,7 +57,8 @@ jobs:
           python3 tests/acceptance/redact.py --fix >/dev/null 2>&1 || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$d"
+          bash tests/acceptance/api_trigger_guard.sh --line tests/natural/papers/run.txt api-judge >> test-records/api-fingerprints.txt
+          git add "$d" test-records/api-fingerprints.txt
           git diff --cached --quiet && exit 0
           git commit -m "译文盲评结果（云端运行 ${{ github.run_id }}）"
           for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
