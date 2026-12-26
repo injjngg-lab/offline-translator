@@ -110,6 +110,7 @@ class SmartCut(
 
     private class Spot(val at: Double, val score: Double)
 
+    private val preRoll = if (rule.lang == "zh") PRE_ROLL_ZH else PRE_ROLL
     private var frames = 0L
     private var now = 0.0
     private var openFrom = -1.0
@@ -158,7 +159,7 @@ class SmartCut(
         val speaking = prob >= 0.5f
         if (speaking) {
             if (openFrom < 0) {
-                openFrom = max(lastCut, began - if (fromStart && lastCut == 0.0) HOLD_PRE_ROLL else PRE_ROLL)
+                openFrom = max(lastCut, began - if (fromStart && lastCut == 0.0) HOLD_PRE_ROLL else preRoll)
                 speech = 0.0
                 nextDraft = openFrom + DRAFT_AFTER
                 epoch++
@@ -234,7 +235,7 @@ class SmartCut(
         said = if (from <= openFrom + 0.01) heard?.text.orEmpty() else ""
         val after = speech - m.said
         speech = m.said
-        deliver(min(m.end + 0.1, now), false, "pause-back") { max(it, m.began - PRE_ROLL) }
+        deliver(min(m.end + 0.1, now), false, "pause-back") { max(it, m.began - preRoll) }
         speech = after
         nextDraft = max(openFrom + DRAFT_AFTER, now)
     }
@@ -365,7 +366,13 @@ class SmartCut(
         const val WINDOW = 512
         const val RATE = 16000
         const val FRAME = WINDOW / RATE.toDouble()
-        const val PRE_ROLL = 0.3
+        /**
+         * 开口前往回多带多少秒（不会越过上一刀）。英语 1.0（D-001D 12-26：团播 10 分钟真机通道模拟，−45/−55/−61/−64 dB
+         * 词错 13.3→13.1、16.2→15.8、32.8→31.3、59.1→57.2%，等待几乎不变——小声时说话检测开口晚，句首轻音被切掉）；
+         * 中文另外在 SmartLine 多带 0.7 秒，这里保持 0.3
+         */
+        const val PRE_ROLL = 1.0
+        const val PRE_ROLL_ZH = 0.3
         const val HOLD_PRE_ROLL = 2.0
         /** 停了这么久就开始判断说完没有 */
         const val CHECK = 0.2

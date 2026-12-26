@@ -133,13 +133,13 @@ class SentenceJoinTest {
         fun run(fromStart: Boolean): Double {
             var from = -1.0
             val s = SmartCut(rule, { }, { f, _, _, w -> from = f; why.add(w) }, { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> 0.0 }, fromStart)
-            repeat((1.0 / SmartCut.FRAME).toInt()) { s.window(0f) }
+            repeat((2.0 / SmartCut.FRAME).toInt()) { s.window(0f) }
             repeat((1.5 / SmartCut.FRAME).toInt()) { s.window(0.9f) }
             repeat((2.0 / SmartCut.FRAME).toInt()) { s.window(0f) }
             return from
         }
         assertEquals("按住说话：第一句从录音开头补起", 0.0, run(true), 1e-6)
-        assertEquals(1.0 - SmartCut.PRE_ROLL, run(false), 0.05)
+        assertEquals("英语开口前往回带 PRE_ROLL", 2.0 - SmartCut.PRE_ROLL, run(false), 0.05)
         assertEquals(listOf("pause-late", "pause-late"), why)
     }
 

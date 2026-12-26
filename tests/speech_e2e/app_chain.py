@@ -737,6 +737,7 @@ class AutoGain:
         self.z1, self.z2 = np.zeros(2), np.zeros(2)
         # AutoGain.snrDb（D-032L）：放大前、人声频段里最近 8 秒“说话那么响”的窗比最轻的窗高多少 dB；攒不够 1 秒时 None
         self.snr_db = None
+        self.need = 1.0   # AutoGain.need：说话那么响的窗要放大多少倍（不封顶）
 
     def push(self, x):
         """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
@@ -754,7 +755,8 @@ class AutoGain:
         top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
         want = 1.0
         if len(self.rms) >= self.MIN_WINDOWS and top > 0:
-            want = max(min(self.TARGET / top, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+            self.need = self.TARGET / top
+            want = max(min(self.need, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
             self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
@@ -814,7 +816,7 @@ def low_cut(x):
     return y.astype(np.float32)
 
 
-def auto_gain(x, boosts=None):
+def auto_gain(x, boosts=None, needs=None):
     """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身。
     boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。"""
     ag, out = AutoGain(), None
@@ -823,6 +825,8 @@ def auto_gain(x, boosts=None):
         y = ag.push(w)
         if boosts is not None:
             boosts.append(ag.base)
+            if needs is not None:
+                needs.append(ag.need)
         if y is not w:
             if out is None:
                 out = np.array(x, dtype=np.float32)
@@ -892,6 +896,8 @@ def _make_vad(vad_model, silence, threshold=None):
 SMART_CUT = os.environ.get("E2E_SMART_CUT", "1") != "0"   # ConversationController.SMART_CUT（D-001D 按意思切段；=0 用原来按停顿切的做对照）
 SMART_LANGS = ("en", "zh")          # CutKit.supports
 SMART_QUIET_THRESHOLD = 0.42        # CutKit.threshold：小声录音、中文
+SMART_FAINT_THRESHOLD = 0.3         # CutKit.FAINT：很小声（AutoGain.need ≥ FAINT_NEED）
+FAINT_NEED = 80.0                   # AutoGain.FAINT_NEED
 _smart = {}
 
 
@@ -915,14 +921,15 @@ def smart_segments(x, lang, rec, ends=None):
     if lang not in _smart:
         _smart[lang] = (sc.TenVad(), sc.CutRule(lang))
     vad, rule = _smart[lang]
-    boosts = []
+    boosts, needs = [], []
     if LOW_CUT:
         x = low_cut(x)
-    x = np.asarray(auto_gain(x, boosts), dtype=np.float32)
+    x = np.asarray(auto_gain(x, boosts, needs), dtype=np.float32)
     if not boosts:
         return []
     usual = 0.42 if lang == "zh" else 0.5
-    probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]))
+    probs = vad.windows(x, np.array([SMART_FAINT_THRESHOLD if QUIET_VAD and nd >= FAINT_NEED else
+                                     SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b, nd in zip(boosts, needs)]))
 
     def hear(b, e):
         if e - b < SR // 10:
