@@ -1654,6 +1654,78 @@
   "size": 3791989,
   "updated_at": "2026-12-24T16:39:10Z"
  },
+ "new-words-judge-d010w-r6/nw-judge-r6-ledger.json": {
+  "file": "nw-judge-r6-ledger.json",
+  "local": true,
+  "size": 663,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_app-1_4.jsonl": {
+  "file": "nw-judge-r6-nw-vnx_app-1_4.jsonl.gz",
+  "local": true,
+  "size": 168281,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_app-2_4.jsonl": {
+  "file": "nw-judge-r6-nw-vnx_app-2_4.jsonl.gz",
+  "local": true,
+  "size": 208591,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_app-3_4.jsonl": {
+  "file": "nw-judge-r6-nw-vnx_app-3_4.jsonl.gz",
+  "local": true,
+  "size": 164880,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_app-4_4.jsonl": {
+  "file": "nw-judge-r6-nw-vnx_app-4_4.jsonl.gz",
+  "local": true,
+  "size": 161585,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_hyb-1_4.jsonl": {
+  "file": "nw-judge-r6-nw-vnx_hyb-1_4.jsonl.gz",
+  "local": true,
+  "size": 180991,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_hyb-2_4.jsonl": {
+  "file": "nw-judge-r6-nw-vnx_hyb-2_4.jsonl.gz",
+  "local": true,
+  "size": 223329,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_hyb-3_4.jsonl": {
+  "file": "nw-judge-r6-nw-vnx_hyb-3_4.jsonl.gz",
+  "local": true,
+  "size": 176704,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-nw-vnx_hyb-4_4.jsonl": {
+  "file": "nw-judge-r6-nw-vnx_hyb-4_4.jsonl.gz",
+  "local": true,
+  "size": 173017,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-rates.md": {
+  "file": "nw-judge-r6-rates.md",
+  "local": true,
+  "size": 422,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-report.json": {
+  "file": "nw-judge-r6-report.json",
+  "local": true,
+  "size": 219296,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
+ "new-words-judge-d010w-r6/nw-judge-r6-verdicts.jsonl": {
+  "file": "nw-judge-r6-verdicts.jsonl.gz",
+  "local": true,
+  "size": 2273114,
+  "updated_at": "2026-12-26T17:32:55Z"
+ },
  "newlang-bench/all.txt": {
   "file": "all.txt.gz",
   "size": 70919,
