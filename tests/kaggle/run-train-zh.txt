@@ -33,3 +33,4 @@ wait=60
 args={"smoke": true, "name": "th-far-smoke1"}
 # 12-26 Kaggle 周额度重置后重新触发泰语远讲冒烟
 mode=fetch
+# 英语训练完再取
