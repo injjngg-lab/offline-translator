@@ -147,13 +147,14 @@ class NewWords:
         out.append(text[last:])
         return "".join(out)
 
-    def mix_ph(self, text, src, tgt, intimate=False, force=False):
+    def mix_ph(self, text, src, tgt, intimate=False, force=False, rest="mix"):
         """D-008W：词条 ph 里写了这个目标语言的（名词类，实测占位符更好）换成占位符 Z1、Z2…，译完用 proper_names_asia.fix_output 换回译法
         （快模型会把换进去的中文再改写一遍：团播→群组直播、打赏榜→奖励榜，占位符它原样抄）；其余新词照 mix 直接换译法。
-        返回 (换后的文字, [(占位符, 译法)])。原文本来就有 Z+数字的不用占位符。force=True 全用占位符（评测用）"""
+        返回 (换后的文字, [(占位符, 译法)])。原文本来就有 Z+数字的不用占位符。force=True 全用占位符（评测用）。
+        rest="plain"：不用占位符的新词换成同语言的普通说法（plain），不混写目标语言（D-010W 评测中译日泰韩用）"""
         hs = self.hits(text, src, intimate)
         if not hs or _PH.search(text):
-            return self.mix(text, src, tgt, intimate), []
+            return (self.plain(text, src, intimate) if rest == "plain" else self.mix(text, src, tgt, intimate)), []
         out, last, ins = [], 0, []
         for a, b, e in hs:
             t = e["tr"].get(tgt)
@@ -166,7 +167,7 @@ class NewWords:
                 if b < len(text) and text[b].isascii() and text[b].isalnum():
                     out.append(" ")
             else:
-                out.append(t or text[a:b])
+                out.append((e.get("plain") or text[a:b]) if rest == "plain" else (t or text[a:b]))
             last = b
         out.append(text[last:])
         return "".join(out), ins

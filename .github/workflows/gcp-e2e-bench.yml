@@ -40,3 +40,18 @@ jobs:
           f=$(ls r/bench-*-report.md 2>/dev/null | head -1); [ -n "$f" ] || { echo "没有报告"; exit 1; }
           cat "$f" >> "$GITHUB_STEP_SUMMARY"
           for i in 1 2 3; do gh release upload speech-e2e r/bench-*-gcp-* -R ${{ github.repository }} --clobber && break; sleep 10; done
+
+  # 失败自动重跑（用户 12-25 同意）：只在失败时调起 auto-retry.yml，被取消的不重跑；最多一共跑 2 次
+  retry:
+    needs: [bench, upload]
+    if: failure() && github.run_attempt < 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - name: 调起失败自动重跑
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/auto-retry.yml/dispatches" \
+            -f ref="${{ github.head_ref || github.ref_name }}" -f "inputs[run_id]=${{ github.run_id }}" -f "inputs[max_attempts]=2" \
+            || echo "这个分支还没有 auto-retry.yml（同步主开发分支后才有），这次不自动重跑"
