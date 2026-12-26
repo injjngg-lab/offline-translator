@@ -254,7 +254,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         const val MIX_FOR_MIL = true
         /** 认得的词表格式；下载到的更高格式不用（老版本 App 不会读错新格式） */
         const val FORMAT = 1
-        private val SPACED = setOf("en", "vi", "ms", "hi", "ar")
+        private val SPACED = setOf("en", "vi", "ms", "hi", "ar", "ru")
         private val GAPPY = setOf("th", "lo")
         private val LATIN_TARGETS = setOf("en", "vi")
         private val PH = Regex("(?<![A-Za-z0-9])Z[0-9]")

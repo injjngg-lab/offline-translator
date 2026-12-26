@@ -1071,5 +1071,7 @@
  "等连上 Wi‑Fi": "Wait for Wi‑Fi",
  "朗读落后时自动加快": "Speed up reading when falling behind",
  "前面还有没念完的就念快一点，最快 1.5 倍，不删内容；重播、常用句不加速": "Reads a little faster while earlier lines are still waiting, up to 1.5×, nothing skipped; replays and saved phrases stay at normal speed",
- "一直按上面的朗读语速念，话多时会越落越多": "Always reads at the speed above; with a lot of speech it may fall further behind"
+ "一直按上面的朗读语速念，话多时会越落越多": "Always reads at the speed above; with a lot of speech it may fall further behind",
+ "语音识别：俄语（GigaAM v4）": "Speech recognition: Russian (GigaAM v4)",
+ "语音识别：俄语 · 高质量档（GigaAM 多语 v2）": "Speech recognition: Russian · High quality (GigaAM Multilingual v2)"
 }

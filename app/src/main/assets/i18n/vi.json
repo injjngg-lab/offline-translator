@@ -1071,5 +1071,7 @@
  "等连上 Wi‑Fi": "Đợi Wi‑Fi",
  "朗读落后时自动加快": "Tự đọc nhanh hơn khi bị chậm",
  "前面还有没念完的就念快一点，最快 1.5 倍，不删内容；重播、常用句不加速": "Khi câu trước chưa đọc xong sẽ đọc nhanh hơn một chút, tối đa 1,5×, không bỏ nội dung; phát lại và câu thường dùng không tăng tốc",
- "一直按上面的朗读语速念，话多时会越落越多": "Luôn đọc theo tốc độ ở trên; nói nhiều thì sẽ càng chậm hơn"
+ "一直按上面的朗读语速念，话多时会越落越多": "Luôn đọc theo tốc độ ở trên; nói nhiều thì sẽ càng chậm hơn",
+ "语音识别：俄语（GigaAM v4）": "Nhận dạng giọng nói: tiếng Nga (GigaAM v4)",
+ "语音识别：俄语 · 高质量档（GigaAM 多语 v2）": "Nhận dạng giọng nói: tiếng Nga · Chất lượng cao (GigaAM đa ngôn ngữ v2)"
 }

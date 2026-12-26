@@ -56,7 +56,17 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_AR_COHERE))
         assertEquals(listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt"),
             ModelCatalog.ASR_AR_COHERE.files.map { it.fileName })
-    }
+        // 俄语（D-001R，用户卡片选“按推荐接入”）：快速档 GigaAM v4 CTC，高质量档 GigaAM 多语 v2 RNN-T（64 维特征）
+        assertEquals(ModelCatalog.ASR_RU, ModelCatalog.asrPackFor(Lang.RU, QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_RU_HQ, ModelCatalog.asrPackFor(Lang.RU, QualityTier.HIGH))
+        assertEquals(ModelCatalog.AsrKind.NEMO_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_RU))
+        assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_RU_HQ))
+        assertTrue(ModelCatalog.ASR_RU_HQ.id in ModelCatalog.NEMO_FEAT64)
+        assertTrue(ModelCatalog.ASR_RU.id.startsWith("asr-") && ModelCatalog.ASR_RU_HQ.id.startsWith("asr-"))
+        assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.RU))
+        val zhRu = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.RU), "u").map { it.id }
+        assertTrue("中文+俄语：俄语识别、Whisper 判语种、VoxNexus 翻译、Supertonic 朗读都要下",
+            zhRu.containsAll(listOf("asr-ru-gigaam4", "asr-lid-whisper-base", "mt-vnx-base", "tts-supertonic")))
 
     @Test
     fun highTierRecognizers() {
