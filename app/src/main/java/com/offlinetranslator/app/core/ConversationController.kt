@@ -3005,8 +3005,8 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * D-001D 跳动修法二（用户 12-26“说完一段段落跳动都太影响用户使用了”）：模拟器逐下记录里，中文译文跳动的大头是
-     * 准确版把措辞不同但意思一样的草稿译文整段换掉。这一段原文开头那几个小半句和草稿里已经固定、显示出去的一样，
-     * 就沿用那几句的译文，只翻后面的（字幕那边早就这么做，见 CaptionEngine 的 finish）。
+     * 准确版把措辞不同但意思一样的草稿译文整段换掉。草稿已经把这一整句一次翻过、原文一字没变（不计标点）时，沿用屏幕上的译文。
+     * 只沿用前几个小半句、后面另翻再拼的做法盲评明显更差（见 planReuse），不用。
      * 只在标准档、没开亲密语境、没联网时用：这时草稿和准确版走的是同一类快模型；高质量档、亲密语境的准确版用的模型更好，整段重翻。
      * 接着上一段半句、硬切切口重翻的那片不沿用（开头和草稿看到的不是同一段录音）。
      */
@@ -3024,6 +3024,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         val plan = runCatching { fin(text) }.getOrNull() ?: return null
         val kept = plan.takeWhile { it.second != null }
         if (kept.isEmpty()) return null
+        // 只沿用“草稿把这整句一次翻过、原文一字没变、准确版也用同一个快模型”的：12-26 盲评（英 322 / 中 204 条译文不同的句子），
+        // 前几个小半句各翻各的再拼起来，比整句一起翻差很多（整句好 166/127、拼的好 53/20，让人误解 24/11 → 43/30 条），整句意思第一，不拼
+        if (kept.size != 1 || plan.size != 1 || !offline.finalUsesDraftModel(text, from, to)) return null
         val rest = plan.drop(kept.size).fold("") { a, c -> SpeechHold.join(a, c.first, from) }
         runCatching {
             com.offlinetranslator.app.diag.DiagJournal.record("reuse", mapOf("at" to at, "kept" to kept.size, "clauses" to plan.size, "restLen" to rest.length, "to" to to.code))
