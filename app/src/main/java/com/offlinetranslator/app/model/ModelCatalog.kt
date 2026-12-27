@@ -565,7 +565,9 @@ object ModelCatalog {
     /**
      * 阿拉伯语是否用 Cohere 2.0。12-22 英语线在 GitHub arm64 机器上复现：sherpa-onnx 2.0.4 aarch64 一建 Cohere 识别器就
      * Segmentation fault（x86 正常）→ 手机上阿拉伯语同样会闪退，先退回 Omnilingual（标准档 300M、高质量档 1B；
-     * arabic-bench 方言对白按字 30.8% / 28.3%，Cohere 约 31%，FLEURS 按词 24.5% / 14.8%）。查清绕过办法前别打开。
+     * arabic-bench 方言对白按字 30.8% / 28.3%，Cohere 约 31%，FLEURS 按词 24.5% / 14.8%）。
+     * 第三轮排查 G8（12-27）：崩溃原因已解除——识别库换 onnxruntime 1.32.0 后，同一份 Cohere 2B 英语、韩语高质量档已重新打开。
+     * 阿拉伯语现在暂缓（用户 12-22），所以先不删也不打开：阿拉伯语恢复调优时复测再决定。
      */
     const val AR_USE_COHERE = false
 
