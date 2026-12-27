@@ -138,6 +138,8 @@ def main():
     mpath.write_text(json.dumps(man, ensure_ascii=False, indent=1, sort_keys=True))
     write_index(man)
     print(f"新增/更新 {new} 个，保留旧版本 {changed} 个；索引 {OUT / 'INDEX.md'}")
+    import status_table        # 记录变了，现状总表跟着重算（第七轮排查 N2）
+    status_table.main([])
 
 
 def write_index(man):
