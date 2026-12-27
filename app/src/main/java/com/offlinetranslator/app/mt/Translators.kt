@@ -556,6 +556,8 @@ class OfflineTranslator(
             }
         }
         if (out == null || unusable(out, piece)) return null
+        // C4：译成了别的语言、漏了半句或编多了 → 不用这份，调用方换混元
+        OutputCheck.check(out, piece, from.code, to.code)?.let { OutputCheck.note("快模型 $it"); return null }
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
     }
@@ -717,6 +719,15 @@ class OfflineTranslator(
                         val cur = it.trim()
                         if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     }.trim()
+                }
+                // C4：混元/老挝专用模型译成了别的语言、漏了半句或编多了 → 换另一个模型重翻，新译文过了自检才用
+                if (fastOut == null) OutputCheck.check(raw, piece, from.code, to.code)?.let { why ->
+                    OutputCheck.note(why)
+                    val alt = (if (ex == null && h != loHandle) vnxTranslate(piece, from, to, adult) { true } else null) ?: run {
+                        val h2 = if (h == loHandle) mainFor(piece, from, adult) else h
+                        if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, extra = ex), maxTokens, null).trim()
+                    }
+                    if (alt.isNotEmpty() && !unusable(alt, piece) && OutputCheck.check(alt, piece, from.code, to.code) == null) raw = alt
                 }
                 ensureActive()
                 // 审查 U10（R60“所有翻译都做译文外溢自检”）：拍照、文档这条非流式的路原来没有——不在成人语境时译文冒出原文没有的
@@ -926,6 +937,20 @@ class OfflineTranslator(
                 }
                 // 老挝语专用模型偶尔给空/原样返回（第 2 批复测 2766 句里 5 句）：换混元重翻
                 if (gate?.wrong != true && h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
+                // C4（K1）：混元/老挝专用模型译成了别的语言、漏了半句或编多了 → 换另一个模型重翻，新译文过了自检才用
+                // （快模型的译文在 vnxTranslate 里已查过，不过就已经换成混元了）
+                if (gate?.wrong != true && !cancelRequested && (fastOut == null || refined)) OutputCheck.check(raw, piece, from.code, to.code)?.let { why ->
+                    OutputCheck.note(why)
+                    val alt = when {
+                        refined && fastOut != null -> fastOut
+                        h != 0L && h == loHandle -> null
+                        else -> vnxTranslate(piece, from, to, adult) { !cancelRequested }
+                    } ?: run {
+                        val h2 = if (h != 0L && h == loHandle) mainFor(piece, from, adult) else if (h != 0L) h else pick(piece, from, to, adult)
+                        if (h2 == 0L || cancelRequested) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
+                    }
+                    if (alt.isNotEmpty() && !unusable(alt, piece) && OutputCheck.check(alt, piece, from.code, to.code) == null) { raw = alt; refined = true }
+                }
                 // R60（用户 12-21 截图“下午跟你一搞就完了”→“I'll fuck you this afternoon”）：不在成人语境时，
                 // 译文冒出原文里没有的粗话/性词（OutputSpill，同 added toxicity 检查）→ 换另一个模型再翻一遍，挑外溢少的
                 if (!adult && gate?.wrong != true && !cancelRequested &&

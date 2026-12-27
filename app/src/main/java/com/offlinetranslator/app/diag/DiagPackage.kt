@@ -163,6 +163,7 @@ object DiagPackage {
         com.offlinetranslator.app.mt.NewWords.loadError?.let { sb.append("（加载出错：").append(it.javaClass.simpleName).append(' ').append(it.message?.take(120)).append('）') }
         sb.append('\n')
         sb.append("快模型带前文：").append(com.offlinetranslator.app.mt.VnxContext.used).append(" 句\n")
+        com.offlinetranslator.app.mt.OutputCheck.let { sb.append("译文自检没过换模型：").append(it.retries).append(" 段").append(it.last?.let { w -> "（最近一次：$w）" } ?: "").append('\n') }
         sb.append("英语词频表：").append(if (com.offlinetranslator.app.mt.EnSound.loaded) "已加载" else "没加载").append('\n')
         ctx.getExternalFilesDir("models")?.listFiles()?.sortedBy { it.name }?.let { list ->
             sb.append("已下载模型：\n")
