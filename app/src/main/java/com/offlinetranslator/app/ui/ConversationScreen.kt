@@ -256,12 +256,15 @@ fun ConversationScreen(
     // 选了高质量档却在用标准翻译模型：挂一条提示，点一下重试
     val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
     val mtFallback = mtStatus.fallback != null && missing.isEmpty()
+    // H2（D-008J）：朗读开着、这对语言里有要靠手机系统朗读却没装语音的（泰语没下可选 MMS 时最常见）→ 挂一条提示
+    val noSystemVoice by controller.speaker.missingSystemVoices.collectAsState()
     val haptics = rememberHaptics()
     val reduceMotion = rememberReduceMotion()
     val context = LocalContext.current
 
     // R54 朗读开关、按住说话
     var speakOn by remember { mutableStateOf(controller.settings.speakEnabled) }
+    val voiceMissing: Lang? = if (speakOn && missing.isEmpty() && !mtFallback) listOf(partnerLang, myLang).firstOrNull { it in noSystemVoice } else null
     val onSpeakToggle: () -> Unit = {
         speakOn = !speakOn
         controller.setSpeakEnabled(speakOn)
@@ -418,7 +421,7 @@ fun ConversationScreen(
             ListenLayout(
                 controller = controller, state = state, myLang = myLang, partnerLang = partnerLang,
                 reduceMotion = reduceMotion, missing = missing.size,
-                mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() },
+                mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() }, voiceMissing = voiceMissing,
                 controlBar = controlBar, onOpenModels = onOpenModels,
                 onShowCard = { cardFor = it },
             )
@@ -427,7 +430,7 @@ fun ConversationScreen(
             SoloLayout(
                 state = state, myLang = myLang, partnerLang = partnerLang, auto = autoOn,
                 reduceMotion = reduceMotion, missing = missing.size,
-                mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() },
+                mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() }, voiceMissing = voiceMissing,
                 coach = if (showCoach) tr("点一下开始，谁说话都行") else if (showHoldCoach) holdCoach else null,
                 speakOn = speakOn, onSpeakToggle = onSpeakToggle,
                 onPressStart = pressStart, onPressEnd = pressEnd,
@@ -460,6 +463,7 @@ fun ConversationScreen(
             AnimatedVisibility(visible = mtFallback) {
                 FallbackBanner(onClick = { controller.retryHighTier() })
             }
+            VoiceMissingBanner(voiceMissing)
             // 我方半屏：底部留出导航栏
             Pane(
                 modifier = Modifier.weight(1f),
@@ -960,6 +964,30 @@ private fun ModeToggle(
 private fun MissingBanner(count: Int, onClick: () -> Unit) =
     WarnBanner(tr("还缺 {0} 个模型，点这里去下载", count), Icons.Filled.Download, tr("去模型管理下载"), onClick)
 
+/**
+ * 手机没有某语言的系统朗读语音（泰语默认靠系统朗读）：点一下打开系统“文字转语音”设置去下载；
+ * 泰语另提一句可以在模型页下可选的离线泰语朗读模型。只在朗读开着时出现。
+ */
+@Composable
+private fun VoiceMissingBanner(lang: Lang?) {
+    val context = LocalContext.current
+    // 收起动画期间 lang 已经是 null，记住最后一次的语言让文字不跳
+    val last = remember { arrayOf<Lang?>(null) }
+    if (lang != null) last[0] = lang
+    AnimatedVisibility(visible = lang != null) {
+        val l = last[0] ?: return@AnimatedVisibility
+        val text = if (l == Lang.TH) tr("手机没有泰语朗读语音，泰语念不出来。点这里去系统“文字转语音”下载泰语语音包；也可以在模型页下载可选的离线泰语朗读模型")
+        else tr("手机没有{0}朗读语音，{0}念不出来。点这里去系统“文字转语音”下载{0}语音包", l.label)
+        WarnBanner(text, Icons.Filled.ErrorOutline, tr("打开文字转语音设置")) {
+            runCatching {
+                context.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            }.onFailure {
+                runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+        }
+    }
+}
+
 /** 选了高质量档，但实际在用标准翻译模型（内存不够或加载失败）：一直挂着，点一下马上重试 */
 @Composable
 private fun FallbackBanner(onClick: () -> Unit) =
@@ -1004,6 +1032,7 @@ private fun ListenLayout(
     reduceMotion: Boolean,
     missing: Int,
     mtFallback: Boolean,
+    voiceMissing: Lang? = null,
     onRetryMt: () -> Unit,
     controlBar: @Composable () -> Unit,
     onOpenModels: () -> Unit,
@@ -1045,6 +1074,7 @@ private fun ListenLayout(
         AnimatedVisibility(visible = mtFallback) {
             FallbackBanner(onClick = onRetryMt)
         }
+        VoiceMissingBanner(voiceMissing)
         // 很矮的时候一次只提示一件事，先下主要模型
         AnimatedVisibility(visible = diarize && spkMissing && !(short && missing > 0)) {
             val text = when {
@@ -1260,6 +1290,7 @@ private fun SoloLayout(
     reduceMotion: Boolean,
     missing: Int,
     mtFallback: Boolean,
+    voiceMissing: Lang? = null,
     onRetryMt: () -> Unit,
     coach: String?,
     speakOn: Boolean = true,
@@ -1290,6 +1321,7 @@ private fun SoloLayout(
         AnimatedVisibility(visible = mtFallback) {
             FallbackBanner(onClick = onRetryMt)
         }
+        VoiceMissingBanner(voiceMissing)
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
             Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
                 if (empty) {

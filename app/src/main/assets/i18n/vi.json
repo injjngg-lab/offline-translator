@@ -1081,5 +1081,8 @@
  "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm",
  "耳机按键开始/停止说话": "Bắt đầu/dừng bằng nút tai nghe",
  "有线耳机中间键、蓝牙耳机播放键按一下开始听，再按一下停止；离开对话页后按键照旧控制音乐": "Nhấn nút giữa trên tai nghe có dây hoặc nút phát trên tai nghe Bluetooth một lần để bắt đầu nghe, nhấn lần nữa để dừng; khi rời trang hội thoại, nút vẫn điều khiển nhạc như bình thường",
- "耳机按键不管收音，只能在手机上点按钮": "Nút tai nghe không điều khiển việc nghe; hãy chạm các nút trên điện thoại"
+ "耳机按键不管收音，只能在手机上点按钮": "Nút tai nghe không điều khiển việc nghe; hãy chạm các nút trên điện thoại",
+ "手机没有泰语朗读语音，泰语念不出来。点这里去系统“文字转语音”下载泰语语音包；也可以在模型页下载可选的离线泰语朗读模型": "Điện thoại chưa có giọng đọc tiếng Thái nên không đọc được tiếng Thái. Chạm vào đây để tải giọng tiếng Thái trong cài đặt Chuyển văn bản thành giọng nói, hoặc tải giọng đọc tiếng Thái ngoại tuyến tùy chọn ở trang Mô hình",
+ "手机没有{0}朗读语音，{0}念不出来。点这里去系统“文字转语音”下载{0}语音包": "Điện thoại chưa có giọng đọc {0} nên không đọc được {0}. Chạm vào đây để tải giọng {0} trong cài đặt Chuyển văn bản thành giọng nói",
+ "打开文字转语音设置": "Mở cài đặt Chuyển văn bản thành giọng nói"
 }

@@ -1081,5 +1081,8 @@
  "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
  "耳机按键开始/停止说话": "Start/stop with headset button",
  "有线耳机中间键、蓝牙耳机播放键按一下开始听，再按一下停止；离开对话页后按键照旧控制音乐": "Press the middle button on wired earphones or play on Bluetooth earphones to start listening, press again to stop; outside the conversation page the button controls music as usual",
- "耳机按键不管收音，只能在手机上点按钮": "The headset button doesn't control listening; tap the buttons on the phone"
+ "耳机按键不管收音，只能在手机上点按钮": "The headset button doesn't control listening; tap the buttons on the phone",
+ "手机没有泰语朗读语音，泰语念不出来。点这里去系统“文字转语音”下载泰语语音包；也可以在模型页下载可选的离线泰语朗读模型": "Your phone has no Thai voice, so Thai can't be read aloud. Tap here to download a Thai voice in the system Text-to-speech settings, or get the optional offline Thai voice on the Models page",
+ "手机没有{0}朗读语音，{0}念不出来。点这里去系统“文字转语音”下载{0}语音包": "Your phone has no {0} voice, so {0} can't be read aloud. Tap here to download a {0} voice in the system Text-to-speech settings",
+ "打开文字转语音设置": "Open Text-to-speech settings"
 }

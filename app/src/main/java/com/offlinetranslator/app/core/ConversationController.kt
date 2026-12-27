@@ -221,7 +221,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
     private val appContext: Context = context.applicationContext
     private val online = OnlineTranslator(settings)
-    val speaker = Speaker(context.applicationContext, models, threads = { 2 }, onlineVoice = OnlineVoice(settings, appContext))
+    val speaker = Speaker(
+        context.applicationContext, models, threads = { 2 }, onlineVoice = OnlineVoice(settings, appContext),
+        // M7：念给对方听的语言跟“我的性别”。设置项 myGender 由排查线（优化清单 C1）加在同一份 settings 里，这里直接读键，
+        // 两边谁先合并都能编译；没填（默认）是 ""，声音和原来一样
+        voiceGender = { lang ->
+            val g = appContext.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("myGender", "") ?: ""
+            com.offlinetranslator.app.tts.TtsVoice.genderFor(lang.code, settings.myLang.code, g)
+        },
+    )
     /** 对话记录（仅存本机） */
     val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
