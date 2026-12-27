@@ -843,7 +843,7 @@ class OnDeviceTest {
         val ref = readWav16k(wav)
         log("FILE decode ${System.currentTimeMillis() - t0} ms: ${decoded.samples.size} vs wav ${ref.size}")
         assertTrue("解码长度对不上", kotlin.math.abs(decoded.samples.size - ref.size) < 1600)
-        val pieces = com.offlinetranslator.app.file.FileSegmenter.segment(c.vadModelPath()!!, decoded.samples)
+        val pieces = com.offlinetranslator.app.file.FileSegmenter.segment(c.newVad(), decoded.samples)
         assertTrue("没切出句子", pieces.isNotEmpty())
         val (lang, heard) = c.recognizeClip(Lang.EN, pieces.maxByOrNull { it.samples.size }!!.samples)
         val zh = c.translateDetached(heard, lang, Lang.ZH) {}

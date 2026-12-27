@@ -727,14 +727,14 @@ class AutoGain:
     某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
     SPAN, MIN_WINDOWS = 250, 31
     TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 32.0, 0.011, 1.06, 1.6, 6
-    SILENT, HUSH = 5e-5, 10   # 人声频段连着 HUSH 窗都不到 SILENT（约 −86 dBFS，差不多 1 个最小刻度）= 没有声音，交出全 0（D-001D 12-27：模拟器麦克风的零星杂音放大 32 倍后被当成有人说话）
+    SILENT_START, SILENT, HUSH = 5e-5, 3e-5, 10   # 人声频段连着 HUSH 窗都不到这么响 = 没有声音，交出全 0（D-001D 12-27：模拟器麦克风的零星杂音放大 32 倍后被当成有人说话）；没听到过声音前按 SILENT_START，之后按 SILENT，免得误伤特别小声的话
     SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
     # 量音量只看人声频段（300–3400 Hz，两个二阶巴特沃斯，D-029L）：手机外放录到的低频杂音不该算成“说话有这么响”
     HP = ([0.9200661584291678, -1.8401323168583357, 0.9200661584291678], [1.0, -1.8337326589246477, 0.8465319747920235])
     LP = ([0.22711796393486466, 0.45423592786972933, 0.22711796393486466], [1.0, -0.2766646145182034, 0.185136470257662])
 
     def __init__(self):
-        self.rms, self.gain, self.quiet, self.base, self.hush = [], 1.0, 0, 1.0, self.HUSH
+        self.rms, self.gain, self.quiet, self.base, self.hush, self.heard = [], 1.0, 0, 1.0, self.HUSH, False
         self.z1, self.z2 = np.zeros(2), np.zeros(2)
         # AutoGain.snrDb（D-032L）：放大前、人声频段里最近 8 秒“说话那么响”的窗比最轻的窗高多少 dB；攒不够 1 秒时 None
         self.snr_db = None
@@ -750,7 +750,8 @@ class AutoGain:
         y, self.z1 = _biquad(self.HP, x.astype(np.float64), self.z1)
         y, self.z2 = _biquad(self.LP, y, self.z2)
         r = float(np.float32(np.sqrt(np.mean(y ** 2))))
-        self.hush = self.hush + 1 if r < self.SILENT else 0
+        self.heard = self.heard or r >= self.SILENT_START
+        self.hush = self.hush + 1 if r < (self.SILENT if self.heard else self.SILENT_START) else 0
         self.rms.append(r)
         if len(self.rms) > self.SPAN:
             self.rms.pop(0)

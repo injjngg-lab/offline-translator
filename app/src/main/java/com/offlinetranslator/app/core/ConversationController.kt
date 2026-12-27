@@ -2273,9 +2273,10 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * F6 文件翻译的一句识别：[lang] 给定就按它识别；null 表示两种语言都可能，自动判断（和对话自动模式一样）。
-     * 文件翻译时不收音，识别模型和对话共用。
+     * 文件翻译时不收音，识别模型和对话共用。声音小时先把 [samples] 原地放大到正常音量（[com.offlinetranslator.app.audio.ClipGain]）。
      */
     fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false): Pair<Lang, String> {
+        com.offlinetranslator.app.audio.ClipGain.apply(samples)
         // 录音/视频/字幕不是当前这场对话：识别后的纠错也按“文档”规则，不跟对话的亲密语境走（审查 C2，和翻译那半一致）
         var r = AdultContext.documentBlocking {
             var x = if (lang != null) lang to (if (accurate) recognizer.recognizeAccurate(lang, samples) else recognizer.recognize(lang, samples))
@@ -2452,9 +2453,14 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 最近处理完的一段话：谁说的、整轮原文（下一段紧接着必切点另起气泡时，切口去重用，D-033L） */
     @Volatile private var lastSource: Pair<Side, String>? = null
 
+    private fun cutAsset(name: String): ByteArray = appContext.assets.open("cut/$name").use { it.readBytes() }
+
+    /** 实时字幕、文件翻译用的说话检测（TEN，安装包里带的，不分语言） */
+    fun newVad() = com.offlinetranslator.app.cut.CutKit.vad(::cutAsset)
+
     /** 按意思切段的模型（D-001D，安装包里带的）；读不出来返回 null，照旧按停顿切 */
     private fun cutKit(lang: Lang) = runCatching {
-        com.offlinetranslator.app.cut.CutKit.of(lang.code) { name -> appContext.assets.open("cut/$name").use { it.readBytes() } }
+        com.offlinetranslator.app.cut.CutKit.of(lang.code, ::cutAsset)
     }.onFailure { android.util.Log.w("SmartCut", "切段模型读不出来，照旧按停顿切", it) }.getOrNull()
 
     private fun joiner(lang: Lang): SentenceJoin? = cutKit(lang)?.let { SentenceJoin(it.rule) }

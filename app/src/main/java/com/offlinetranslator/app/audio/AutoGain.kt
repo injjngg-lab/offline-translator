@@ -40,35 +40,21 @@ class AutoGain {
         const val GATE = 1.6f
         const val HANG = 6
         /**
-         * 人声频段连着 [HUSH] 窗都不到这么响（约 −86 dBFS，差不多 1 个最小刻度）= 没有声音，交出全 0（D-001D 12-27）。
-         * 几乎静音的麦克风（模拟器、被静音）偶尔跳一下的杂音放大 32 倍后被当成有人说话，切出一段，后面的话并了进去；
-         * 最小声的真机录音说话也有 −67 dBFS，差得远
+         * 人声频段连着 [HUSH] 窗都不到这么响 = 没有声音，交出全 0（D-001D 12-27）：几乎静音的麦克风（模拟器、被静音）
+         * 偶尔跳一下的杂音放大 32 倍后被当成有人说话，切出一段，后面的话并了进去。
+         * 开麦后还没听到过比 [SILENT_START]（约 −86 dBFS）响的声音时按它算；听到过就放宽到 [SILENT]（约 −90 dBFS）——
+         * 一直按 −86 算会误伤特别小声的话（说话 −71 dBFS 的录音每段多漏 2～7 句），−90 在 −74 以上一句不多漏
          */
-        const val SILENT = 5e-5f
+        const val SILENT_START = 5e-5f
+        const val SILENT = 3e-5f
         const val HUSH = 10
         /** 最响的 1/SKIP（八分之一，约 1 秒）不算数：D-031L 从 5% 加大，现场每隔一两秒一声 0.2 秒的短响也不压低倍数 */
         const val SKIP = 8
         /** 单窗放大后的均方根上限（约 −20 dBFS，比“说话那么响”高 6 dB）：D-031L 从 0.25 降下来，短响放大后不再比人声响 14 dB 把说话检测带偏 */
         const val LIMIT = 0.10f
-
-        // 二阶巴特沃斯，16 kHz：高通 300 Hz、低通 3400 Hz（和 Python 对照同一组系数）
-        private const val HB0 = 0.9200661584291678
-        private const val HB1 = -1.8401323168583357
-        private const val HB2 = 0.9200661584291678
-        private const val HA1 = -1.8337326589246477
-        private const val HA2 = 0.8465319747920235
-        private const val LB0 = 0.22711796393486466
-        private const val LB1 = 0.45423592786972933
-        private const val LB2 = 0.22711796393486466
-        private const val LA1 = -0.2766646145182034
-        private const val LA2 = 0.185136470257662
     }
 
-    // 人声频段滤波器的状态（先高通 300 Hz 再低通 3400 Hz）
-    private var h1 = 0.0
-    private var h2 = 0.0
-    private var l1 = 0.0
-    private var l2 = 0.0
+    private val band = VoiceBand()
 
     private val rms = FloatArray(SPAN)
     private val ordered = FloatArray(SPAN)
@@ -76,6 +62,7 @@ class AutoGain {
     private var pos = 0
     private var quiet = 0
     private var hush = HUSH
+    private var heard = false
     /** 记着的放大倍数（停顿里实际不放大，这个值不掉）：≥ 某个数说明录音整体很小声 */
     @Volatile var boost = 1f
         private set
@@ -101,19 +88,9 @@ class AutoGain {
         // 全是 0 的窗（刚开麦头几十毫秒，D-029L）不算数：算进去“底噪”就成了 0，停顿判断 8 秒内都不灵
         if (full == 0f) { hush++; return gain }
         // 音量只在人声频段量（D-029L）：低频杂音、高频嘶声不算“说话有多响”，也不算“底噪有多响”
-        var bs = 0.0
-        for (i in 0 until n) {
-            val x0 = x[i].toDouble()
-            val y1 = HB0 * x0 + h1
-            h1 = HB1 * x0 - HA1 * y1 + h2
-            h2 = HB2 * x0 - HA2 * y1
-            val y2 = LB0 * y1 + l1
-            l1 = LB1 * y1 - LA1 * y2 + l2
-            l2 = LB2 * y1 - LA2 * y2
-            bs += y2 * y2
-        }
-        val r = sqrt(bs / n).toFloat()
-        hush = if (r < SILENT) hush + 1 else 0
+        val r = band.rms(x, 0, n)
+        if (r >= SILENT_START) heard = true
+        hush = if (r < (if (heard) SILENT else SILENT_START)) hush + 1 else 0
         rms[pos] = r
         pos = (pos + 1) % SPAN
         if (count < SPAN) count++
@@ -155,11 +132,83 @@ class AutoGain {
         pos = 0
         quiet = 0
         hush = HUSH
-        h1 = 0.0; h2 = 0.0; l1 = 0.0; l2 = 0.0
+        heard = false
+        band.reset()
         boost = 1f
         gain = 1f
         snrDb = Float.NaN
         need = 1f
+    }
+}
+
+/** 人声频段（先高通 300 Hz 再低通 3400 Hz）的音量；一窗接一窗地喂 */
+private class VoiceBand {
+    private var h1 = 0.0
+    private var h2 = 0.0
+    private var l1 = 0.0
+    private var l2 = 0.0
+
+    fun rms(x: FloatArray, at: Int, n: Int): Float {
+        var bs = 0.0
+        for (i in at until at + n) {
+            val x0 = x[i].toDouble()
+            val y1 = HB0 * x0 + h1
+            h1 = HB1 * x0 - HA1 * y1 + h2
+            h2 = HB2 * x0 - HA2 * y1
+            val y2 = LB0 * y1 + l1
+            l1 = LB1 * y1 - LA1 * y2 + l2
+            l2 = LB2 * y1 - LA2 * y2
+            bs += y2 * y2
+        }
+        return sqrt(bs / n).toFloat()
+    }
+
+    fun reset() {
+        h1 = 0.0; h2 = 0.0; l1 = 0.0; l2 = 0.0
+    }
+
+    private companion object {
+        // 二阶巴特沃斯，16 kHz：高通 300 Hz、低通 3400 Hz（和 Python 对照同一组系数）
+        const val HB0 = 0.9200661584291678
+        const val HB1 = -1.8401323168583357
+        const val HB2 = 0.9200661584291678
+        const val HA1 = -1.8337326589246477
+        const val HA2 = 0.8465319747920235
+        const val LB0 = 0.22711796393486466
+        const val LB1 = 0.45423592786972933
+        const val LB2 = 0.22711796393486466
+        const val LA1 = -0.2766646145182034
+        const val LA2 = 0.185136470257662
+    }
+}
+
+/**
+ * 一段话送去识别前整段乘同一个倍数（H3，D-002D）：说话检测听 [AutoGain] 逐窗放大过的声音，识别听原声乘固定倍数——
+ * 逐窗放大时停顿不放大、说话放大，句子里音量忽高忽低，识别差 1～2 点（字幕和文件回放，英语 26 段 35 分钟）；
+ * 固定倍数也不改变这段的信噪比，“吵不吵”照原声判断。量法和 [AutoGain] 一样：人声频段每 512 个采样一窗，
+ * 去掉最响的八分之一后最响的一窗放大到 [AutoGain.TARGET]，最多 [AutoGain.MAX] 倍，也不让最响的采样超过 [PEAK]；正常音量原样返回。
+ * 量尺 tests/media_cap/front_bench.py 的 level 是同一套规则。
+ */
+object ClipGain {
+    private const val WINDOW = 512
+    private const val PEAK = 0.7f
+
+    fun of(x: FloatArray): Float {
+        val n = x.size / WINDOW
+        if (n < 4) return 1f
+        val band = VoiceBand()
+        val rms = FloatArray(n) { band.rms(x, it * WINDOW, WINDOW) }
+        rms.sort()
+        var peak = 0f
+        for (v in x) peak = maxOf(peak, kotlin.math.abs(v))
+        return minOf(AutoGain.TARGET / maxOf(rms[n - 1 - n / AutoGain.SKIP], 1e-6f), AutoGain.MAX, PEAK / maxOf(peak, 1e-6f)).coerceAtLeast(1f)
+    }
+
+    /** 原地放大，返回 [x] */
+    fun apply(x: FloatArray): FloatArray {
+        val k = of(x)
+        if (k > 1f) for (i in x.indices) x[i] *= k
+        return x
     }
 }
 

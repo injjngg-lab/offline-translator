@@ -40,6 +40,10 @@ class AutoGainTest {
         assertTrue(rms(win(0.001f).also { g.push(it) }) >= 0.001f)
         // 说话中间的短停顿（不到 0.3 秒）不动
         repeat(8) { assertTrue(rms(win(0.00002f).also { g.push(it) }) > 0f) }
+        // 听到过声音以后门槛放宽：特别小声的话（约 −88 dBFS）一直说也不清掉，再小的才清
+        repeat(60) { assertTrue(rms(win(0.00004f).also { g.push(it) }) > 0f) }
+        repeat(20) { g.push(win(0.00002f)) }
+        assertEquals(0f, rms(win(0.00002f).also { g.push(it) }), 0f)
     }
 
     @Test
