@@ -262,7 +262,9 @@ class SpeechRecognizer(
             AsrStatus.set(lang.label, pack.title, null)
             val (text, how) = SeamMerge.trimHead(prev, fixZh(cleanup(r.text, lang), lang, pack), lead.toFloat() / AudioCapture.SAMPLE_RATE)
             // 对不上：不知道多带的 2 秒里是哪几个词，留着会重复一截，只听这一段再认一次（真机切口约五分之一对不上）
-            return if (how == "plain") recognize(lang, core) else text
+            if (how == "plain") return recognize(lang, core)
+            // I3：多带了切口前 2 秒的这条路不经过 recognizeGated，背景人声复核在这里也做一次（小模型只听这一段）
+            return if (ghostEn(lang, pack, text, core)) "" else text
         }
         val r = decode(pack, before + core + after, lang)
         AsrStatus.set(lang.label, pack.title, null)
@@ -409,7 +411,26 @@ class SpeechRecognizer(
         AsrStatus.set(lang.label, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) tr("{0} 还没下载", packFor(lang).title) else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         if (ghostZh(pack, r.text, x)) return ""
+        if (ghostEn(lang, pack, r.text, x)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
+    }
+
+    /**
+     * I3（12-27）：英语快速档吵时 Cohere（Nano / 2B）听出的段，让 VoxNexus 小模型再听一遍；两边的词对不上（[EnGhost]），
+     * 多半是背景人声、电视被编成了通顺英文 → 当没听清（不翻译、气泡显示“没听清”几秒，诊断记一行）。
+     * 小模型 24M，一段几十毫秒，平时就是英语主模型、已经加载好；没下载或出错时不复核、保留原结果。
+     */
+    private fun ghostEn(lang: Lang, pack: ModelPack, text: String, x: FloatArray): Boolean {
+        val vnx = ModelCatalog.ASR_EN_VNX
+        if (lang != Lang.EN || tier() != QualityTier.STANDARD || ModelCatalog.asrKind(pack) != ModelCatalog.AsrKind.COHERE_TRANSCRIBE) return false
+        if (EnGhost.words(text).isEmpty() || packFor(Lang.EN).id != vnx.id || !models.isInstalled(vnx)) return false
+        return runCatching {
+            val check = decode(vnx, x, Lang.EN).text
+            val g = EnGhost.ghost(text, check)
+            EnGhost.note(text, check, g)
+            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, check))}")
+            g
+        }.getOrDefault(false)
     }
 
     /**
