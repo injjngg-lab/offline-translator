@@ -355,17 +355,8 @@ def en_keep():
     return _EN_KEEP
 
 
-# D-009W 交叉评审（云端运行 51739427325，两判官 + 裁定）：只因“生词原样保留”改动的英→中 80 句，整句意思变差 46、变好 1、一样 33
-# （unpierceable、teensiest、错拼的 funneral 等被留成英文，中文读者看不懂）。按用户 12-25“最后影响的词就删了”关掉；专名、新词照常走词表。
-KEEP_OOV = False
-
-
-def keep_terms(text, src, tgt, intimate=False):
-    """D-004W：英语原文里不认识的词（en_sound.oov_mask 认定的，最多 3 个）补“X 翻译成 X”，让混元原样保留不意译；亲密模式开着不加。与 NewWords.keepTerms 一致"""
-    if not KEEP_OOV or src != "en" or tgt == "en" or intimate:
-        return []
-    import en_sound
-    return [(w, w) for _, w in en_sound.oov_mask(text, en_keep())[1]]
+# “生词原样保留”（KEEP_OOV，补“X 翻译成 X”）：D-009W 交叉评审（云端运行 51739427325）只因它改动的英→中 80 句，整句意思变差 46、变好 1，
+# 按用户 12-25“最后影响的词就删了”关掉后一直没开，第三轮排查 G8 连代码删掉（与 NewWords.kt 一致）；专名、新词照常走词表。
 
 
 def merge(terms, text, src, tgt, intimate=False):
@@ -375,7 +366,7 @@ def merge(terms, text, src, tgt, intimate=False):
         return out
     seen = {a.lower() for a, _ in out}
     n = 0
-    for a, b in lookup(text, src, tgt, intimate or FORCE_INTIMATE) + keep_terms(text, src, tgt, intimate or FORCE_INTIMATE):
+    for a, b in lookup(text, src, tgt, intimate or FORCE_INTIMATE):
         if n >= LIMIT:
             break
         if a not in seen:
