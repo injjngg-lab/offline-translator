@@ -73,7 +73,8 @@ class CaptureDiag {
         on = true
         lastSeg = null
         DiagJournal.record("mic", mapOf("on" to true, "micWall" to micWall))
-        if (rawEnabled) RawAudio.begin(micWall)
+        // M6：亲密模式下不录连续原始录音
+        if (rawEnabled && !com.offlinetranslator.app.core.IntimatePrivacy.diagOff) RawAudio.begin(micWall)
     }
 
     /** 放大前的一窗（也就是送去放大的同一窗） */
@@ -84,7 +85,7 @@ class CaptureDiag {
         var b = 0.0
         for (i in 0 until n) { val y = lp.step(hp.step(x[i].toDouble())); b += y * y }
         pendingBand = sqrt(b / maxOf(n, 1)).toFloat()
-        if (rawEnabled) RawAudio.feed(x, n)
+        if (rawEnabled && !com.offlinetranslator.app.core.IntimatePrivacy.diagOff) RawAudio.feed(x, n)
     }
 
     /** 朗读暂停中读到的一窗：不做检测，但收音时钟照走、原始录音照录 */

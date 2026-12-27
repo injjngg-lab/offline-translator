@@ -41,6 +41,7 @@ object ScreenRecorder {
     /** 对话页显示时调用；[active] 返回 true 表示正在听/处理/朗读（用高帧率） */
     fun start(activity: Activity, active: () -> Boolean) {
         if (session != null) return
+        if (com.offlinetranslator.app.core.IntimatePrivacy.diagOff) return   // M6：亲密模式下不录屏
         runCatching { session = Session(activity, active).also { it.begin() } }
             .onFailure { DiagJournal.record("screen_fail", mapOf("error" to it.toString().take(200))) }
     }
@@ -113,6 +114,8 @@ object ScreenRecorder {
         private val tick = object : Runnable {
             override fun run() {
                 if (!running.get()) return
+                // M6：录着录着打开了亲密模式：这段起不再截
+                if (com.offlinetranslator.app.core.IntimatePrivacy.diagOff) { handler.postDelayed(this, 1000L); return }
                 val fps = if (runCatching(active).getOrDefault(false)) FPS_ACTIVE else FPS_IDLE
                 if (System.currentTimeMillis() - segStart >= SEGMENT_SEC * 1000L && frames > 0) { closeSegment(); openSegment() }
                 // 没重画就不截；但至少每 5 秒补一帧，录像时间轴才和诊断记录对得上

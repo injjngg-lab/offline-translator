@@ -157,6 +157,10 @@ fun SettingsScreen(
     var earSpeedMenu by remember { mutableStateOf(false) }
     var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
     var intimateMode by remember { mutableStateOf(s.intimateMode) }
+    var intimateKeep by remember { mutableStateOf(s.intimateKeepHistory) }
+    // 没单独设过时跟着亲密模式（页面上也跟着变），点过开关才算用户自己选的
+    var historyLockOwn by remember { mutableStateOf(if (s.historyLockSet) s.historyLock else null) }
+    val historyLock = historyLockOwn ?: intimateMode
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
     var enAsr by remember { mutableStateOf(s.enAsrMode) }
@@ -244,7 +248,9 @@ fun SettingsScreen(
         w.put(earSpeed, s.earSpeed) { s.earSpeed = it }
         w.put(earAuto, s.earAuto) { s.earAuto = it }
         w.put(backgroundListen, s.backgroundListen) { s.backgroundListen = it }
+        historyLockOwn?.let { v -> w.put(v, if (s.historyLockSet) s.historyLock else null) { s.historyLock = it!! } }
         w.put(intimateMode, s.intimateMode) { s.intimateMode = it }
+        w.put(intimateKeep, s.intimateKeepHistory) { s.intimateKeepHistory = it }
         w.put(manualStop, s.manualStop) { s.manualStop = it }
         w.put(fastShort, s.fastShortInHigh) { s.fastShortInHigh = it }
         w.put(enAsr, s.enAsrMode) { s.enAsrMode = it }
@@ -626,6 +632,24 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.FavoriteBorder,
                                 checked = intimateMode,
                                 onCheckedChange = { intimateMode = it },
+                            )
+                            RowDivider()
+                            // M6（用户 12-27 同意）：亲密模式的隐私
+                            SwitchRow(
+                                title = tr("亲密模式下也保存对话记录"),
+                                subtitle = if (intimateKeep) tr("开：亲密模式里说的话照常存进对话记录")
+                                else tr("关：亲密模式里说的话不存记录、不留录音，也不会进诊断数据；亲密模式时不能截屏"),
+                                icon = Icons.Outlined.Lock,
+                                checked = intimateKeep,
+                                onCheckedChange = { intimateKeep = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("记录页上锁"),
+                                subtitle = tr("打开对话记录前先验证指纹、面容或锁屏密码；手机没设锁屏时不起作用"),
+                                icon = Icons.Outlined.Lock,
+                                checked = historyLock,
+                                onCheckedChange = { historyLockOwn = it },
                             )
                             RowDivider()
                             // 用户 12-26“设置里可选前文几句结合”

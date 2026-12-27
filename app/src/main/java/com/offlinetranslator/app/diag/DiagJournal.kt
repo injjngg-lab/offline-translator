@@ -39,7 +39,8 @@ object DiagJournal {
         val o = JSONObject()
         o.put("t", System.currentTimeMillis())
         o.put("kind", kind)
-        for ((k, v) in fields) if (v != null) o.put(k, v)
+        // M6：亲密模式下原话、译文只留字数，上传诊断数据不带出亲密内容
+        for ((k, v) in com.offlinetranslator.app.core.IntimatePrivacy.scrub(fields)) if (v != null) o.put(k, v)
         append(o.toString())
     }
 
@@ -83,6 +84,7 @@ object DiagJournal {
      */
     fun saveClip(id: String, samples: FloatArray, more: List<FloatArray> = emptyList()): String? {
         val dir = audioRoot ?: return null
+        if (com.offlinetranslator.app.core.IntimatePrivacy.diagOff) return null   // M6：亲密模式下不留录音
         val total = samples.size + more.sumOf { it.size }
         if (total < SAMPLE_RATE / 5) return null
         val keep = minOf(total, MAX_CLIP_SEC * SAMPLE_RATE)

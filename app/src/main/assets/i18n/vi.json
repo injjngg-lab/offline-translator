@@ -1078,5 +1078,15 @@
  "（推荐）": " (khuyên dùng)",
  "不参考": "Không",
  "前 {0} 句": "{0} câu trước",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm"
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm",
+ "验证后查看对话记录": "Xác minh để xem lịch sử hội thoại",
+ "用指纹、面容或锁屏密码": "Dùng vân tay, khuôn mặt hoặc mật khẩu khóa màn hình",
+ "对话记录已上锁": "Lịch sử hội thoại đã bị khóa",
+ "可在设置的“翻译”里关掉“记录页上锁”": "Có thể tắt \"Khóa trang lịch sử\" trong Cài đặt > Dịch",
+ "解锁": "Mở khóa",
+ "亲密模式下也保存对话记录": "Lưu lịch sử cả ở chế độ thân mật",
+ "开：亲密模式里说的话照常存进对话记录": "Bật: lời nói ở chế độ thân mật vẫn được lưu vào lịch sử",
+ "关：亲密模式里说的话不存记录、不留录音，也不会进诊断数据；亲密模式时不能截屏": "Tắt: lời nói ở chế độ thân mật không lưu lịch sử, không ghi âm, không vào dữ liệu chẩn đoán; không chụp màn hình được khi ở chế độ thân mật",
+ "记录页上锁": "Khóa trang lịch sử",
+ "打开对话记录前先验证指纹、面容或锁屏密码；手机没设锁屏时不起作用": "Xác minh bằng vân tay, khuôn mặt hoặc mật khẩu khóa màn hình trước khi mở lịch sử; không có tác dụng nếu điện thoại chưa đặt khóa màn hình"
 }
