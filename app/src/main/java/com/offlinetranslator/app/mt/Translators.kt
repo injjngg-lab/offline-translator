@@ -1068,7 +1068,7 @@ class OfflineTranslator(
         /** 预热打分小模型用的一句招呼（文字要对得上这种语言，不然打分直接跳过、等于没预热）；没列的用 Hello */
         private val WARM_SAMPLE = mapOf(
             Lang.ZH to "你好", Lang.JA to "こんにちは", Lang.KO to "안녕하세요", Lang.VI to "Xin chào",
-            Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ",
+            Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ", Lang.RU to "Здравствуйте",
         )
         /** 查表投机每轮最多猜几个词元（本机 1.8B 中→老挝：2 个 −27%、3 个 −30%、4 个 −27%、6 个 −22%） */
         const val LOOKUP_DRAFT_TOKENS = 3

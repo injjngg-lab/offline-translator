@@ -154,6 +154,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             Lang.VI to Regex("(?<![\\p{L}])(?:không|chưa|chẳng|đừng)(?![\\p{L}])", RegexOption.IGNORE_CASE),
             Lang.TH to Regex(TIGHT_NEGATION.getValue(Lang.TH)),
             Lang.LO to Regex(TIGHT_NEGATION.getValue(Lang.LO)),
+            // H4：俄语否定词（не 可写作独立词；нет/ни/нельзя/никогда/никто/ничего 都是整词）
+            Lang.RU to Regex("(?<![\\p{L}])(?:не|нет|ни|нельзя|никогда|никто|ничего)(?![\\p{L}])", RegexOption.IGNORE_CASE),
         )
 
         private fun tokens(s: String, lang: Lang): List<String> =

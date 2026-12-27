@@ -99,7 +99,57 @@ object SpokenNumbers {
         return out.toString()
     }
 
+    // ---- 俄语“往前数”的钟点（H4，12-27）：полвосьмого / половине восьмого = 7:30，четверть восьмого = 7:15，без четверти восемь = 7:45。
+    // 规则和不动的情况见 Python 文件开头；(?iU) 让 \w \s 和忽略大小写都按 Unicode（和 Python 一致）。
+    private val RU_ORD = mapOf(
+        "первого" to 1, "второго" to 2, "третьего" to 3, "четвёртого" to 4, "четвертого" to 4, "пятого" to 5, "шестого" to 6,
+        "седьмого" to 7, "восьмого" to 8, "девятого" to 9, "десятого" to 10, "одиннадцатого" to 11, "двенадцатого" to 12,
+    )
+    private val RU_CARD = mapOf(
+        "час" to 1, "одна" to 1, "один" to 1, "два" to 2, "три" to 3, "четыре" to 4, "пять" to 5, "шесть" to 6, "семь" to 7,
+        "восемь" to 8, "девять" to 9, "десять" to 10, "одиннадцать" to 11, "двенадцать" to 12,
+    )
+    private val RU_MIN = mapOf("пяти" to 5, "десяти" to 10, "четверти" to 15, "пятнадцати" to 15, "двадцати" to 20, "двадцати пяти" to 25)
+    private val RU_ORD_P = "(" + RU_ORD.keys.sortedByDescending { it.length }.joinToString("|") + ")"
+    private val RU_CARD_P = "(" + RU_CARD.keys.sortedByDescending { it.length }.joinToString("|") + "|1[0-2]|[1-9])"
+    private const val RU_MIN_P = "(двадцати пяти|двадцати|пятнадцати|четверти|десяти|пяти)"
+    private const val RU_END = "(?![\\w-])"
+    private const val RU_NOT_UNIT = "(?!\\s+(?:рубл|доллар|евро|юан|тысяч|сот|процент|человек|штук|минут|секунд|метр|километр|лет|год|век|раз|дн|недел|месяц|копе|граммов|кило))"
+    private val RU_TIME_NEXT = setOf(
+        "утра", "вечера", "дня", "ночи", "она", "я", "мы", "вы", "они", "когда", "тогда", "сегодня", "завтра",
+        "вчера", "и", "а", "или", "тебя", "меня", "его", "её", "ее", "уже", "ровно", "где", "там", "тут",
+    )
+    private val RU_GEN_NEXT = Regex("(?iU)^\\s+([а-яё]+)")
+    private val RU_GEN_END = Regex("[а-яё]*(?:а|я|и|ы|ов|ей)")
+    private val RU_BEZ = Regex("(?iU)(?<![\\w-])без\\s+$RU_MIN_P\\s+$RU_CARD_P$RU_END$RU_NOT_UNIT")
+    private val RU_HALF = Regex("(?iU)(?<![\\w-])(?:пол(-?)(?=[а-яё])|(?:пол|половин[аеуы])\\s+)$RU_ORD_P$RU_END$RU_NOT_UNIT")
+    private val RU_QUARTER = Regex("(?iU)(?<![\\w-])четверть()\\s+$RU_ORD_P$RU_END$RU_NOT_UNIT")
+
+    private fun ruNounNext(text: String, end: Int): Boolean {
+        val m = RU_GEN_NEXT.find(text.substring(end)) ?: return false
+        val w = m.groupValues[1].lowercase()
+        return w !in RU_TIME_NEXT && RU_GEN_END.matches(w)
+    }
+
+    private fun ruPrev(h: Int) = if (h == 1) 12 else h - 1
+
+    private fun ru(text: String): String {
+        var t = RU_BEZ.replace(text) { m ->
+            val h = RU_CARD[m.groupValues[2].lowercase()] ?: m.groupValues[2].toInt()
+            "${ruPrev(h)}:%02d".format(java.util.Locale.ROOT, 60 - RU_MIN.getValue(m.groupValues[1].lowercase()))
+        }
+        t = RU_HALF.replace(t) { m ->
+            if (m.groups[1] == null && ruNounNext(t, m.range.last + 1)) m.value
+            else "${ruPrev(RU_ORD.getValue(m.groupValues[2].lowercase()))}:30"
+        }
+        t = RU_QUARTER.replace(t) { m ->
+            if (ruNounNext(t, m.range.last + 1)) m.value else "${ruPrev(RU_ORD.getValue(m.groupValues[2].lowercase()))}:15"
+        }
+        return t
+    }
+
     fun normalize(text: String, lang: Lang): String = when (lang) {
+        Lang.RU -> ru(text)
         Lang.TH -> th(text)
         Lang.VI -> vi(text)
         else -> text

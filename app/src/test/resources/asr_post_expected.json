@@ -88039,6 +88039,34 @@
 {
 "text": "्",
 "out": true
+},
+{
+"text": "Ээ…",
+"out": true
+},
+{
+"text": "Хм.",
+"out": true
+},
+{
+"text": "мм",
+"out": true
+},
+{
+"text": "Да",
+"out": false
+},
+{
+"text": "Нет.",
+"out": false
+},
+{
+"text": "Ну да",
+"out": false
+},
+{
+"text": "я",
+"out": true
 }
 ],
 "join": [
