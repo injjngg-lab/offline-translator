@@ -8,6 +8,7 @@
 2. **需求台账** `docs/acceptance/requirements.md`：所有已确认要求、来源日期、验收门禁。**以用户最新明确确认为准**；★ 是被用户纠正过的，最容易再犯。
 3. **交付记录** `docs/acceptance/delivery-log.md` 最后几条：上一轮交付了什么、哪些还“待真机确认”、断在哪里。
 4. **滚动规划** `docs/acceptance/roadmap.md`：下一轮先做什么、为什么这么排、哪些路试过不行。**开工不问用户优先级**，直接从第三节最前面没做的开始。
+4.5 **现状总表** `docs/acceptance/status.md`：各语言现在的识别错误率、翻译分数、速度，自动生成，别手改；想知道“现在多少”先看它，不要翻旧交付记录。
 5. 进行中的线程（`list_threads` / `read_thread`）：别和正在做同一块的线程撞车。
 
 **不只开工读一次（R39，用户 12-17 写死）**：每个对话开始前、每轮开工前、工作中每隔几小时、收到规则更新通知时，都要重读最新的项目使用场景、目标、说明、要求（项目记忆 `MEMORY.md`、`user-rules-2026-12-17.md`、需求台账、本文件），用户的规则一直在加，按最新的做。
@@ -52,6 +53,8 @@
 - **用例不许随便减**（用户 12-15 硬要求，R27）：不能因为一条用例总不合格、拖累分数就减掉。能减的只有两种：和别的用例重复的、对应功能已取消的；减掉的只归档不删除（`tests/acceptance/archived_cases.jsonl`，保留原用例、原因、用户同意的原话和日期），而且**要先经用户同意**。`check_gates.py` 会和主开发分支比，用例不见了又没归档就失败。
 - **每条用例每轮结果自动留档**（R28）：测试工具跑完用 `--record <轮次>`（或 `python3 tests/acceptance/case_history.py record <测试集> --round <轮次> --from 结果.json`）记进 `tests/acceptance/history/`；分析趋势用 `case_history.py trend` 看这份记录（一直不过的、由过变不过的），不凭印象。
 - **所有测试记录进 GitHub**（用户 12-17 15:04）：云端各工作流的报告、汇总、逐条结果跑完后用 `python3 tests/acceptance/sync_records.py` 同步进 `test-records/`（索引 `test-records/INDEX.md`，同名被覆盖的旧版本自动保留），随本轮提交；**记录和文档不许带个人信息、电脑配置、本地路径、GitHub 账号**（用户 12-23；sync_records 写入时自动去掉，`python3 tests/acceptance/redact.py --check/--fix`，check_gates 也查）；真人成人语音的转写只放私有仓库 speech-testsets。
+- **现状总表自动更新**：`sync_records.py` 同步完会重算 `docs/acceptance/status.md`（也可单独跑 `python3 tests/acceptance/status_table.py`），云端门禁查它是不是最新的。换了模型、最新那份整链路测试不是 App 现用配置时，在 `tests/acceptance/status_sources.json` 里点名现用的那份并写一句原因。
+- **真机诊断包自动打分**：`tests/tools/diag_inbox.py` 解开新包时自动出打分表 `score.md`，并和上一个真机包并排比（`tests/tools/diag_score.py`）；分析真机包先看这张表，变差的项优先查。解开的内容只放私有处。
 - Python 对照实现与 App Kotlin 实现同步（G-mirror，check_gates 会查）。
 - 速度不退步（G-perf）：准确和速度一起看，高质量档也不能让用户等。
 - 界面文字走界面语言（G-ui-zh，R57★）：默认中文，设置里可换中/英/越/泰/老挝/日/韩；新界面文字写中文原文包 `tr("…")`，六种译文补进 `app/src/main/assets/i18n/*.json`，`python3 tests/acceptance/i18n_check.py` 必须过。翻译提示词、纠错词表、拒译判定等内部文字不包。
