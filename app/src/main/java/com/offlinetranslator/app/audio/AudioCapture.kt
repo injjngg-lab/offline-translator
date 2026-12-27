@@ -273,10 +273,17 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         // 长段先切（D-007H）也用这一路：没开提前识别时按 [LONG_TURN_PAUSE_SECONDS] 建它，只用来切长段
         val earlyEnabled = earlySilence > 0f && earlySilence < silence
         val cutSilence = if (earlyEnabled) earlySilence else if (LONG_TURN_CUT && silence > LONG_TURN_PAUSE_SECONDS) LONG_TURN_PAUSE_SECONDS else 0f
+        val preRoll = PreRoll(PRE_ROLL_SAMPLES).also { it.fromStart = holdStart }
+        // 草稿、提前识别从这里截录音（按意思切段时不用）
+        val history = if (smart == null && (cutSilence > 0f || onDraft != null)) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
+        // 每次开始收音从头量音量（D-029L：原来停了再开还沿用上一次的，换了环境头几秒倍数不对）
+        autoGain.reset()
+        // 交出一段前把开头那几秒补到和后面一样响，留着录音的几处一起换（D-005D 的按停顿切这条路）
+        val level = { autoGain.head()?.also { preRoll.rewriteHead(it); history?.rewriteHead(it) } }
         // 按停顿切用的两路（说完的停顿、提前那路的短停顿），一份说话检测
         val tracks = if (smart != null) null else try {
             val m = vad ?: newVad().also { vad = it }
-            SpeechTracks(m, silence, cutSilence).also { it.reset() }
+            SpeechTracks(m, silence, cutSilence, level).also { it.reset() }
         } catch (e: Throwable) {
             runCatching { record?.stop() }
             record?.release()
@@ -285,8 +292,6 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         }
         val v = tracks?.main
         val ev = tracks?.early
-        // 草稿也从这里截录音：提前那路没建起来（比如停顿判断调得很短）也照样边说边出
-        val history = if (ev != null || onDraft != null) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
         val early = EarlyCut(SAMPLE_RATE)
         // 连着说太久还没等到停顿时先切开（D-027L，见 [ForceCut]）
         val force = if (history != null) ForceCut(SAMPLE_RATE, WINDOW) else null
@@ -308,8 +313,6 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         var sinceDraft = 0
         speechSinceEarly = true
         flushing = false
-        // 每次开始收音从头量音量（D-029L：原来停了再开还沿用上一次的，换了环境头几秒倍数不对）
-        autoGain.reset()
         lowCut.reset()
         if (!echoLoaded) {
             echoLoaded = true
@@ -319,7 +322,6 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         val floats = FloatArray(WINDOW)
         val ecMic = FloatArray(EchoCanceller.BLOCK)
         val ecRef = FloatArray(WINDOW)
-        val preRoll = PreRoll(PRE_ROLL_SAMPLES).also { it.fromStart = holdStart }
         var wasPaused = false
         var speaking = false
         smartPiece = null
@@ -491,6 +493,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                     val from = maxOf(cutUntil, minOf(draftFrom, openFrom), lastEnd)
                     val end = force.cutAt(from, history.fed)
                     if (end > from) {
+                        level()
                         val from1 = seamFrom(from)
                         history.slice(from1, end)?.let {
                             speechSinceEarly = true; cutUntil = end; lastEnd = end; hardEnd = end; preRoll.deliveredTo(end); segmentPause = 0f

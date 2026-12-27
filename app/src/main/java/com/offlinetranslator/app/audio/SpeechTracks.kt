@@ -12,7 +12,13 @@ import kotlin.math.abs
  * 门槛：平常 [USUAL]；录音很小声时，最近 10 秒内听到过人声就用 [QUIET_SURE]，没听到过用 [QUIET]（底噪放大后不会被当成有人说话）。
  * Python 对照：tests/speech_e2e/app_chain.py 的 ten_tracks 和 SpeechGate。
  */
-class SpeechTracks(private val vad: TenVad, silence: Float, earlySilence: Float = 0f) {
+class SpeechTracks(
+    private val vad: TenVad,
+    silence: Float,
+    earlySilence: Float = 0f,
+    /** 开始收音以来的录音，前后放大到一样响（[AutoGain.head]）；不用补时是 null。切出一段前取，说话检测听的不变 */
+    private val head: () -> FloatArray? = { null },
+) {
     /** 切出来的一段：[start] = 从上次 reset 起第几个采样 */
     class Cut(val start: Long, val samples: FloatArray)
 
@@ -22,7 +28,9 @@ class SpeechTracks(private val vad: TenVad, silence: Float, earlySilence: Float 
 
         val speaking get() = gate.speaking
 
-        internal fun keep(start: Long, end: Long) {
+        /** [level] = 先把开头补响；提前那路刚交过同一段时不再补，两份录音才逐个采样一样 */
+        internal fun keep(start: Long, end: Long, level: Boolean = true) {
+            if (level) head()?.let(history::rewriteHead)
             // 说满 25 秒后还找不到停顿时段会更长，前面的早由 12 秒必切交过了，只留得下的部分
             val from = maxOf(start, history.fed - KEEP)
             history.slice(from, minOf(end, history.fed))?.let { done.add(Cut(from, it)) }
@@ -58,7 +66,8 @@ class SpeechTracks(private val vad: TenVad, silence: Float, earlySilence: Float 
             main.gate.push(TenVad.scaled(raw, th))?.let {
                 // 停在同一处：终点取提前那路的，两段录音逐个采样一样，提前识别的结果才能直接用
                 val end = it.last + 1
-                main.keep(it.first, if (earlyEnd >= 0 && abs(earlyEnd - end) <= SAME) earlyEnd else end)
+                val same = earlyEnd >= 0 && abs(earlyEnd - end) <= SAME
+                main.keep(it.first, if (same) earlyEnd else end, level = !same)
             }
             if (!main.speaking) earlyCut = false
             val e = early ?: continue

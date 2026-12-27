@@ -831,6 +831,7 @@ def low_cut(x):
 
 
 HEAD_WINDOWS = 160   # AutoGain.HEAD_WINDOWS
+HEAD_ON = os.environ.get("E2E_HEAD", "1") != "0"   # =0 按停顿切的那条路不补开头（对照用）
 
 
 def level_head(raw, x, wants, now):
@@ -927,6 +928,7 @@ class SpeechGate:
 
     def __init__(self, probs, x, silence, threshold=0.5, min_speech=0.25, max_speech=25):
         self.p, self.x, self.th = probs, x, threshold
+        self.level = None
         self.silence, self.min, self.max = int(silence * SR), int(min_speech * SR), int(max_speech * SR)
         self.k = self.fed = self.rise = self.fall = 0
         self.speaking, self.start, self.done = False, -1, []
@@ -971,6 +973,8 @@ class SpeechGate:
             self.end = -1
 
     def _keep(self, end):
+        if self.level:
+            self.level(self.fed)
         a = max(self.start, self.fed - 30 * SR)
         self.done.append(_Seg(a, self.x[a:end]))
         self.start = -1
@@ -1130,18 +1134,32 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         cut_pause = LONG_TURN_PAUSE_EN if lang == "en" else LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
-    boosts = []
+    boosts, wants = [], []
     if LOW_CUT:
         x = low_cut(x)
-    x = auto_gain(x, boosts)   # D-026L：太小声的录音先放大（正常音量不变）
+    raw = np.asarray(x, dtype=np.float32)
+    x = auto_gain(x, boosts, None, wants)   # D-026L：太小声的录音先放大（正常音量不变）
     early = long_cut and silence > cut_pause
+
+    def level(upto):
+        """AudioCapture.level：交出一段前把开麦头 5 秒补到和后面一样响（满 5 秒后只再补一次）"""
+        n = HEAD_WINDOWS * 512
+        if not done[0]:
+            done[0] = upto >= n
+            x[:n] = level_head(raw[:n], x[:n], wants, upto)
+
+    done = [False]
     if TEN_ON:
-        x = np.asarray(x, dtype=np.float32)
+        x = np.array(x, dtype=np.float32)
         p_main, p_early = ten_tracks(x, boosts)
         normal = vad = SpeechGate(p_main, x, silence)
         quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
         if early:
             normal.early, ev.main = ev, normal
+        if HEAD_ON:
+            normal.level = level
+            if early:
+                ev.level = level
     else:
         normal = vad = _make_vad(vad_model, silence)
         # 小声时用的那一路（门槛更低，D-029L）：两路同时听，现在这一路没在说话时才换
@@ -1253,6 +1271,8 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             fr = max(cut_until, min(open_from, open_back), last_end)
             end = force.cut_at(fr, now[0])
             if end > fr:
+                if TEN_ON and HEAD_ON:
+                    level(now[0])
                 segs.append(np.asarray(x[seam_from(fr):end], dtype=np.float32))
                 if overlaps is not None:
                     overlaps.append(fr - seam_from(fr))

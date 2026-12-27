@@ -37,6 +37,14 @@ class PreRoll(private val pre: Int, keep: Int = pre * 2) {
         fed += n
     }
 
+    /** 把最开头的一截换成 [x]（开头放大到和后面一样响，[AutoGain.head]），留着备用的那份一起换 */
+    fun rewriteHead(x: FloatArray) {
+        for (i in maxOf(0L, fed - ring.size) until minOf(x.size.toLong(), fed)) ring[(i % ring.size).toInt()] = x[i.toInt()]
+        val s = snap ?: return
+        val from = snapEnd - s.size
+        for (i in from until minOf(x.size.toLong(), snapEnd)) s[(i - from).toInt()] = x[i.toInt()]
+    }
+
     /** 说话检测刚认定“有人在说”：把最近的录音留一份，等这段话切出来时用 */
     fun onSpeechStart() {
         val len = minOf(fed, ring.size.toLong()).toInt()
