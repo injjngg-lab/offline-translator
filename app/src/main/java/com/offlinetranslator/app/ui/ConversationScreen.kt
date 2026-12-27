@@ -77,6 +77,7 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Headphones
@@ -1988,6 +1989,7 @@ private fun Bubble(
     val canReplay = m.translation.isNotBlank() && !problem
     val canShow = status == "DONE" && m.translation.isNotBlank()
     var menu by remember { mutableStateOf(false) }
+    var flagMenu by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val haptics = rememberHaptics()
     // 长文字稍微缩小字号、放宽行距，一屏能看完整句，不用来回滑
@@ -2151,6 +2153,23 @@ private fun Bubble(
                     onClick = { menu = false; spk.onSet(m, n) },
                 )
             }
+            // 诊断（R115）：标一下这句哪里不对，上传诊断数据时带上，分析时能对上是哪一句
+            if (status == "DONE" && !problem) DropdownMenuItem(
+                text = { Text(tr("这句有问题…")) }, leadingIcon = { Icon(Icons.Filled.Flag, null) },
+                onClick = { menu = false; flagMenu = true },
+            )
+        }
+        DropdownMenu(expanded = flagMenu, onDismissRequest = { flagMenu = false }) {
+            val ctx = LocalContext.current
+            val noted = tr("记下了，上传诊断数据时会一起带上")
+            for ((type, label) in listOf("asr" to tr("识别错了"), "mt" to tr("翻译错了"), "missed" to tr("漏了话"), "slow" to tr("太慢了"))) DropdownMenuItem(
+                text = { Text(label) },
+                onClick = {
+                    flagMenu = false
+                    com.offlinetranslator.app.diag.DiagFlag.mark(m.id, type, m.fromLang.code, m.toLang.code, m.source, m.translation)
+                    android.widget.Toast.makeText(ctx, noted, android.widget.Toast.LENGTH_SHORT).show()
+                },
+            )
         }
     }
 }

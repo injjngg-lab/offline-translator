@@ -13,15 +13,39 @@ import java.util.concurrent.Executors
  * 文件名 raw-<开麦时刻毫秒>-<这个文件从开麦后第几毫秒开始>.m4a，和诊断记录 vad/cut 行的 micWall/micMs 对得上。
  * 只录本 App 收音时的麦克风；压缩在单独的后台线程，收音线程只拷一份采样。
  */
-object RawAudio {
+object RawAudio : AacTrack("raw") {
     const val DIR = "diag-raw"
-    const val SR = 16000
-    const val BITRATE = 24_000
-    const val FILE_SEC = 60
-    const val KEEP_SEC = 1800
+    const val SR = AacTrack.SR
+    const val BITRATE = AacTrack.BITRATE
+    const val FILE_SEC = AacTrack.FILE_SEC
+    const val KEEP_SEC = AacTrack.KEEP_SEC
+}
+
+/**
+ * 放大后的连续录音（R115，用户 12-27 确认“加上”）：说话检测和识别实际听到的那一路（自动放大、去低频之后），整场都留。
+ * 以前只留最后 [DiagJournal.MAX_CLIPS] 句的录音，更早的句子没法在电脑上重放核对（cb24401 那包第一句开头丢的四个字就查不了）。
+ * 文件名 amp-<开麦时刻毫秒>-<文件起点毫秒>.m4a，和 raw-* 同一个收音时钟；朗读暂停中的那几窗照原样写进去，时钟不断。
+ */
+object AmpAudio : AacTrack("amp") {
+    const val DIR = "diag-amp"
+}
+
+/** 一路连续录音压成 m4a 的通用部分：[prefix] 是文件名开头（raw / amp） */
+open class AacTrack(private val prefix: String) {
+    companion object {
+        const val SR = 16000
+        const val BITRATE = 24_000
+        const val FILE_SEC = 60
+        const val KEEP_SEC = 1800
+
+        fun key(name: String, prefix: String): Pair<Long, Long> {
+            val p = name.removePrefix("$prefix-").removeSuffix(".m4a").split('-')
+            return (p.getOrNull(0)?.toLongOrNull() ?: 0L) to (p.getOrNull(1)?.toLongOrNull() ?: 0L)
+        }
+    }
 
     @Volatile private var root: File? = null
-    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "diag-raw").apply { isDaemon = true } }
+    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "diag-$prefix").apply { isDaemon = true } }
 
     // 收音线程上攒的采样（每 0.5 秒交给后台一次）
     private var pend = ShortArray(SR / 2)
@@ -94,7 +118,7 @@ object RawAudio {
             off += n; micSamples += n
             drain(false)
         }
-    }.onFailure { DiagJournal.record("raw_fail", mapOf("error" to it.toString().take(200))); closeFile() }
+    }.onFailure { DiagJournal.record("raw_fail", mapOf("track" to prefix, "error" to it.toString().take(200))); closeFile() }
 
     private fun openFile() {
         val dir = root ?: return
@@ -109,7 +133,7 @@ object RawAudio {
         c.configure(fmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         c.start()
         codec = c
-        val name = "raw-$micWall-${fileStart * 1000 / SR}.m4a"
+        val name = "$prefix-$micWall-${fileStart * 1000 / SR}.m4a"
         fileName = name
         muxer = MediaMuxer(File(dir, name).absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         track = -1; muxing = false
@@ -161,7 +185,7 @@ object RawAudio {
      * 累计超过就删更旧的。返回删了几个。
      */
     fun prune(dir: File, keepSec: Int): Int {
-        val files = dir.listFiles()?.filter { it.isFile && it.name.startsWith("raw-") && it.name.endsWith(".m4a") }
+        val files = dir.listFiles()?.filter { it.isFile && it.name.startsWith("$prefix-") && it.name.endsWith(".m4a") }
             ?.sortedWith(compareByDescending<File> { key(it.name).first }.thenByDescending { key(it.name).second }) ?: return 0
         var sum = 0
         var n = 0
@@ -171,8 +195,5 @@ object RawAudio {
         return n
     }
 
-    fun key(name: String): Pair<Long, Long> {
-        val p = name.removePrefix("raw-").removeSuffix(".m4a").split('-')
-        return (p.getOrNull(0)?.toLongOrNull() ?: 0L) to (p.getOrNull(1)?.toLongOrNull() ?: 0L)
-    }
+    fun key(name: String): Pair<Long, Long> = key(name, prefix)
 }

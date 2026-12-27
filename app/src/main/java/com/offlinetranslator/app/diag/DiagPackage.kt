@@ -53,7 +53,10 @@ object DiagPackage {
             ?.sortedBy { it.lastModified() }.orEmpty() else emptyList()
         // R71 第二批：对话页录屏（只有本 App 对话页画面），文件名里是开始时间（毫秒）
         // R71 第三批：连续原始录音（放大前，m4a），文件名 raw-<开麦时刻>-<文件起点毫秒>
-        if (withAudio) RawAudio.sync()
+        if (withAudio) { RawAudio.sync(); AmpAudio.sync() }
+        // R115：放大后的连续录音（识别实际听到的那一路），文件名 amp-<开麦时刻>-<文件起点毫秒>
+        val amps = if (withAudio) AmpAudio.dir()?.listFiles()?.filter { it.isFile && it.name.endsWith(".m4a") && it.length() > 0 }
+            ?.sortedBy { it.name }.orEmpty() else emptyList()
         val raws = if (withAudio) RawAudio.dir()?.listFiles()?.filter { it.isFile && it.name.endsWith(".m4a") && it.length() > 0 }
             ?.sortedBy { it.name }.orEmpty() else emptyList()
         val screens = if (withScreen) File(ctx.cacheDir, ScreenRecorder.DIR).listFiles()
@@ -67,7 +70,7 @@ object DiagPackage {
         if (clearedAt > 0) info.append("\n上次清除历史和诊断数据：")
             .append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(clearedAt))).append("（包里只有这之后的内容）")
         LastUsed.previousStep?.let { info.append("\n上次退出前最后的原生步骤：").append(it) }
-        info.append("\n\n句子记录 ").append(journal.size).append(" 条，录音 ").append(clips.size).append(" 段，连续录音 ").append(raws.size).append(" 个，录屏 ").append(screens.size).append(" 段\n")
+        info.append("\n\n句子记录 ").append(journal.size).append(" 条，录音 ").append(clips.size).append(" 段，连续录音 ").append(raws.size).append(" 个，放大后连续录音 ").append(amps.size).append(" 个，录屏 ").append(screens.size).append(" 段\n")
         files["info.txt"] = info.toString().toByteArray()
         CrashLog.historyFile(ctx)?.takeIf { it.exists() }?.let { files["crashes.txt"] = it.readBytes() }
         files["settings.json"] = settingsJson(ctx).toByteArray()
@@ -76,6 +79,7 @@ object DiagPackage {
         for (c in clips) runCatching { files["audio/" + c.name] = c.readBytes() }
         for (v in screens) runCatching { files["screen/" + v.name] = v.readBytes() }
         for (r in raws) runCatching { files["raw/" + r.name] = r.readBytes() }
+        for (r in amps) runCatching { files["amp/" + r.name] = r.readBytes() }
         // 最近 5 段对话记录原文件（含整段上下文）
         File(ctx.filesDir, "history").listFiles()?.filter { it.isFile && it.name.endsWith(".json") }
             ?.sortedByDescending { it.lastModified() }?.take(5)

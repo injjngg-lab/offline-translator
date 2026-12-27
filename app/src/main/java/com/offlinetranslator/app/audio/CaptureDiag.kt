@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.audio
 
 import com.offlinetranslator.app.diag.DiagJournal
+import com.offlinetranslator.app.diag.AmpAudio
 import com.offlinetranslator.app.diag.RawAudio
 import kotlin.math.log10
 import kotlin.math.sqrt
@@ -73,9 +74,12 @@ class CaptureDiag {
         on = true
         lastSeg = null
         DiagJournal.record("mic", mapOf("on" to true, "micWall" to micWall))
-        if (rawEnabled) RawAudio.begin(micWall)
+        if (rawEnabled) { RawAudio.begin(micWall); AmpAudio.begin(micWall) }
         com.offlinetranslator.app.refine.ConvAudio.begin(micWall)
     }
+
+    /** 开麦后：记这次收音走的哪个麦克风、系统加了什么处理，之后每半分钟记一次手机状态（R115，[com.offlinetranslator.app.diag.DiagSys]） */
+    fun env(record: android.media.AudioRecord?) = guard { com.offlinetranslator.app.diag.DiagSys.begin(record, micWall) }
 
     /** 放大前的一窗（也就是送去放大的同一窗） */
     fun raw(x: FloatArray, n: Int, paused: Boolean = false) = guard {
@@ -90,10 +94,14 @@ class CaptureDiag {
         if (rawEnabled) RawAudio.feed(x, n)
     }
 
+    /** 放大、去低频之后的一窗（说话检测和识别实际听到的）：整场压成 amp-*.m4a（R115） */
+    fun amp(x: FloatArray, n: Int) = guard { if (rawEnabled) AmpAudio.feed(x, n) }
+
     /** 朗读暂停中读到的一窗：不做检测，但收音时钟照走、原始录音照录 */
     fun paused(buf: ShortArray, n: Int) = guard {
         val x = FloatArray(n) { buf[it] / 32768f }
         raw(x, n, paused = true)
+        if (rawEnabled) AmpAudio.feed(x, n)   // 暂停中没有放大这一步，照原样写，收音时钟不断
         pausedWins++
         push(n, 1f, false, null)
     }
@@ -173,7 +181,9 @@ class CaptureDiag {
         if (wins > 0) emitSec()
         on = false
         DiagJournal.record("mic", mapOf("on" to false, "micWall" to micWall, "micMs" to fed * 1000 / SR))
+        com.offlinetranslator.app.diag.DiagSys.end()
         RawAudio.end()
+        AmpAudio.end()
         com.offlinetranslator.app.refine.ConvAudio.end()
     }
 

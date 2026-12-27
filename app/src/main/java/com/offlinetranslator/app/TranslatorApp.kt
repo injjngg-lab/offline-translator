@@ -18,8 +18,10 @@ class TranslatorApp : Application() {
         com.offlinetranslator.app.diag.CrashLog.install(this)
         com.offlinetranslator.app.diag.DiagJournal.init(this)
         com.offlinetranslator.app.diag.RawAudio.init(java.io.File(cacheDir, com.offlinetranslator.app.diag.RawAudio.DIR))
+        com.offlinetranslator.app.diag.AmpAudio.init(java.io.File(cacheDir, com.offlinetranslator.app.diag.AmpAudio.DIR))
         com.offlinetranslator.app.refine.ConvAudio.init(java.io.File(filesDir, com.offlinetranslator.app.refine.ConvAudio.DIR))
         com.offlinetranslator.app.diag.LastUsed.init(this)
+        com.offlinetranslator.app.diag.DiagSys.init(this)
         com.offlinetranslator.app.diag.DiagJournal.record("launch", mapOf(
             "version" to runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull(),
             "lastStep" to com.offlinetranslator.app.diag.LastUsed.previousStep))

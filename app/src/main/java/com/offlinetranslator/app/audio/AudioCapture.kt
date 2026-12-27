@@ -420,6 +420,7 @@ class AudioCapture(private val vadModelPath: String) {
                 return
             }
             diag.begin()
+            diag.env(record)
             // 耗电记账（D-005S）：两次读录音之间处理这一窗花的时间（说话检测、放大、切段、草稿调度都在里面）
             var loopW = 0L
             var loopC = 0L
@@ -483,6 +484,7 @@ class AudioCapture(private val vadModelPath: String) {
                 diag.raw(floats, n)
                 if (LOW_CUT) lowCut.push(floats, n)
                 autoGain.push(floats, n)
+                diag.amp(floats, n)
                 if (line != null) {
                     line.push(floats, n, QUIET_VAD && autoGain.boost >= QUIET_GAIN)
                     diag.window(n, autoGain.gain, line.detected, null)

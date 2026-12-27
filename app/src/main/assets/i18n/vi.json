@@ -1155,5 +1155,11 @@
  "现在没有保存的录音": "Chưa có ghi âm nào được lưu",
  "删除全部对话录音？": "Xóa toàn bộ ghi âm hội thoại?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "Sau khi xóa, các cuộc hội thoại này không thể tạo bản ghi chính xác nữa; văn bản hội thoại và bản ghi chính xác đã có không bị ảnh hưởng.",
- "已删除全部对话录音": "Đã xóa toàn bộ ghi âm hội thoại"
+ "已删除全部对话录音": "Đã xóa toàn bộ ghi âm hội thoại",
+ "这句有问题…": "Câu này có vấn đề…",
+ "记下了，上传诊断数据时会一起带上": "Đã ghi lại. Sẽ gửi kèm khi bạn tải dữ liệu chẩn đoán lên.",
+ "识别错了": "Nghe sai",
+ "翻译错了": "Dịch sai",
+ "漏了话": "Bỏ sót lời nói",
+ "太慢了": "Quá chậm"
 }

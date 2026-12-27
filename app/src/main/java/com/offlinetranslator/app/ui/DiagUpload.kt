@@ -107,6 +107,7 @@ fun DiagUploadRows(context: Context, s: Settings, controller: ConversationContro
             if (!it) Thread({ runCatching {
                 DiagJournal.audioDir()?.listFiles()?.forEach { f -> f.delete() }
                 com.offlinetranslator.app.diag.RawAudio.dir()?.listFiles()?.forEach { f -> f.delete() }
+                com.offlinetranslator.app.diag.AmpAudio.dir()?.listFiles()?.forEach { f -> f.delete() }
             } }, "diag-clear").start()
         },
     )
