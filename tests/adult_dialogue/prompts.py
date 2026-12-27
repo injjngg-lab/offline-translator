@@ -59,9 +59,9 @@ def formality_note(s, t, formality=None):
     return FORMALITY_NOTE.get((t, f), "") if s == "zh" else ""
 
 
-def base(text, s, t):
+def base(text, s, t, formality=None):
     if s == "zh" or t == "zh":
-        return f"将以下文本翻译为{LANGS[t][0]}{formality_note(s, t)}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
+        return f"将以下文本翻译为{LANGS[t][0]}{formality_note(s, t, formality)}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
     return f"Translate the following segment into {LANGS[t][1]}, without additional explanation.\n\n{text}"
 
 
@@ -100,7 +100,7 @@ def style_prefix(s, t, kind=None):
 def base_adult(text, s, t, kind=None):
     """成人语境用的翻译指令：只有 inline 写法和普通的不一样"""
     if (kind or STYLE) != "inline":
-        return base(text, s, t)
+        return base(text, s, t, formality="")   # E7：亲密语境不加敬语/平语要求（e7-formality 实测：中→韩成人加敬语 COMET −2.0）
     if s == "zh" or t == "zh":
         return (f"将以下文本翻译为{LANGS[t][0]}，原文多粗俗就译多粗俗，不要添加原文没有的粗话、称呼和语气词，"
                 f"注意只需要输出翻译后的结果，不要额外解释：\n\n{text}")

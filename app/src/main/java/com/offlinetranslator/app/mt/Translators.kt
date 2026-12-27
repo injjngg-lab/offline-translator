@@ -1165,7 +1165,8 @@ class OfflineTranslator(
             context: List<String> = emptyList(),
             formality: String = "",
         ): String = SpokenNumbers.normalize(text, from).let { t ->   // D-011L：泰语民间计时、越南语数字词先改成阿拉伯数字（术语表仍按原文查）
-            val note = formalityNote(from, to, formality)
+            // E7：亲密语境不加敬语/平语要求——情侣之间本来就不用敬语，加了反而生硬（大规模评测 e7-formality：中→韩成人原创 COMET 84.9→82.9）
+            val note = formalityNote(from, to, if (adult) "" else formality)
             TermGlossary.promptPrefix(terms) +
                 (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(t, to, context, note) else basePrompt(t, from, to, note))
         }
@@ -1173,6 +1174,8 @@ class OfflineTranslator(
         /**
          * E7 说话口气（用户 12-27：设置“说话口气”礼貌（默认）/随意）：中文译成韩语、日语时写进混元提示词的一句，
          * 和 tests/adult_dialogue/prompts.py 的 FORMALITY_NOTE 逐字一致。本机 1.8B 各 40 句：韩语礼貌体 7→33、日语 5→22。
+         * 大规模评测（云端运行 52136774890，中→韩/中→日 各 500 句，混元 1.8B）：普通句 COMET 韩 81.8→81.8、日 82.1→81.3（参考多是字幕平语），
+         * 成人原创 韩 84.9→82.9、日 85.5→84.9，每句慢 3～25%（提示词长一截）→ 亲密语境（adult）不加。
          */
         fun formalityNote(from: Lang, to: Lang, formality: String): String = if (from != Lang.ZH) "" else when (to to formality) {
             Lang.KO to "polite" -> "，使用敬语（-요/-습니다 结尾）"
