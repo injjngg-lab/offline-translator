@@ -1638,7 +1638,9 @@ class ConversationController(context: Context, val settings: Settings, val model
             val tail = if (fixed != null) null else synchronized(d) { d.tailTodo.also { d.tailTodo = null } }
             val text = fixed ?: tail ?: return
             val tD = System.nanoTime()
-            val t = AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, { }, fast = true, rough = true) }
+            // I1（12-27）：接着已上屏的草稿译文续翻，已上屏的不再因为单独翻小半句而前后不接
+            val follow = synchronized(d) { d.live.follow() }?.let { (s, t) -> com.offlinetranslator.app.mt.VnxContext(s, t) }
+            val t = AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, { }, fast = true, rough = true, follow = follow) }
             synchronized(d) {
                 if (fixed != null) d.live.putFixed(fixed, t)
                 // 尾巴翻完时已经有新说完的小半句在等：这份尾巴过时了，不显示
@@ -2218,6 +2220,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     private suspend fun translateDetachedInDocument(
         text: String, from: Lang, to: Lang, history: List<Turn>, accurate: Boolean, onPartial: (String) -> Unit,
         fast: Boolean = false, rough: Boolean = false, offlineOnly: Boolean = false,
+        follow: com.offlinetranslator.app.mt.VnxContext? = null,
     ): String {
         val turn = TurnWindow(from, to)
         turn.openSource = text
@@ -2233,7 +2236,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     val outs = ArrayList<String>()
                     for (i in pieces.indices) {
                         val lead = turn.contextFor(pieces, i).joinToString("\n").ifEmpty { null }
-                        val t = offline.translateStreaming(pieces[i], from, to, history, lead = lead) { p ->
+                        val t = offline.translateStreaming(pieces[i], from, to, history, lead = lead, follow = if (i == 0) follow else null) { p ->
                             cb((outs + p).fold("") { acc, s -> TurnWindow.joinTranslation(acc, s, to) })
                         }
                         outs.add(t)

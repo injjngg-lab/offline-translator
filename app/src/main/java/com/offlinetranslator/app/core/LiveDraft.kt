@@ -198,6 +198,23 @@ class LiveDraft(
 
     private fun bare(t: String) = LiveCaption.tokens(t, from.code).map { LiveCaption.key(it) }.filter { it.isNotEmpty() }
 
+    /**
+     * I1（12-27）：接着已上屏的草稿译文往下翻。返回（已固定的原文，已固定的译文）：调用方把它当固定开头交给小模型，
+     * 新的小半句/尾巴只续写后面，已上屏的不变；没有固定的、或太长（只带最近 [FOLLOW_UNITS] 字/词以内的几句）返回 null。
+     * 原文末尾已经带好和新一截之间的分隔（按字算的语言不加空格）。
+     */
+    fun follow(): Pair<String, String>? {
+        if (!FOLLOW || fixedSource.isEmpty()) return null
+        var n = 0
+        var k = fixedSource.size
+        while (k > 0 && n + units(fixedSource[k - 1]) <= FOLLOW_UNITS) { n += units(fixedSource[k - 1]); k-- }
+        if (k == fixedSource.size || fixedTranslation.subList(k, fixedSource.size).any { it.isBlank() }) return null
+        val sep = if (from.code in LiveCaption.CHAR_LANGS) "" else " "
+        val src = fixedSource.subList(k, fixedSource.size).joinToString(sep) { it.trim() } + sep
+        val tr = fixedTranslation.subList(k, fixedSource.size).fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
+        return src to tr
+    }
+
     /** 目前的译文：（全文，末尾多少个字符是还会变的尾巴） */
     fun translation(): Pair<String, Int> {
         val head = fixedTranslation.fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
@@ -224,6 +241,11 @@ class LiveDraft(
     companion object {
         /** 小半句至少多少字（按字算的语言）/词 */
         fun minUnits(lang: Lang): Int = if (lang.code in LiveCaption.CHAR_LANGS) 8 else 4
+
+        /** I1：新一截草稿接着已上屏的草稿译文续翻（[follow]），离线回放见交付记录 D-038L */
+        @Volatile var FOLLOW = true
+        /** I1：续翻时最多带多少字/词的已固定原文（中文按字、英文按词，约两三个小半句） */
+        const val FOLLOW_UNITS = 40
 
         /** 最近一次识别比已显示的短时，已显示的最多留几拍 */
         const val HOLD = 2

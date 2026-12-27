@@ -769,11 +769,12 @@ class OfflineTranslator(
      * [seam]：这段接着一口气说太久被硬切的上一段（D-007E 拼接再截，[com.offlinetranslator.app.core.TurnWindow.seamFor]），上一段原文。
      */
     suspend fun translateStreaming(
-        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null, onPartial: (String) -> Unit,
-    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, lead, seam, ZhOut.partial(to, onPartial)))
+        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null,
+        follow: VnxContext? = null, onPartial: (String) -> Unit,
+    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, lead, seam, follow, ZhOut.partial(to, onPartial)))
 
     private suspend fun translateStreamingRaw(
-        heard: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, onPartial: (String) -> Unit,
+        heard: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, follow: VnxContext?, onPartial: (String) -> Unit,
     ): String =
         withContext(Dispatchers.Default) {
             // A7（12-27）：口吃重复、填充词只从喂给翻译的文字里去掉，屏幕上的原文照旧（文件翻译在识别后已经清过，再清一次结果不变）
@@ -907,7 +908,9 @@ class OfflineTranslator(
                 }
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
                 // D-002N：对话里新起的一句带上前两句一起翻（长段后面几段有 lead / seam，走各自的办法）
-                val vctx = if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
+                // I1：屏幕草稿接着已上屏的草稿译文续翻（follow = 已固定的原文和译文），只用在草稿，正式译文照旧整句翻
+                val vctx = if (index == 0 && follow != null && !adult) follow
+                else if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
                     (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns) else null
                 val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult, vctx) { part0 ->
                     val part = part0.trimStart()
