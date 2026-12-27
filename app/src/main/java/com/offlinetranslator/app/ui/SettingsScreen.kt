@@ -228,6 +228,7 @@ fun SettingsScreen(
     val touched = remember { booleanArrayOf(false) }
     fun persist(stopAndReload: Boolean = true) {
         val w = ControlRules.Saver()
+        val wasIntimate = s.intimateMode
         saveProvider(w)
         w.put(online, s.onlineEnabled) { s.onlineEnabled = it }
         w.put((timeout * 1000).roundToInt().toLong(), s.onlineTimeoutMs) { s.onlineTimeoutMs = it }
@@ -276,7 +277,12 @@ fun SettingsScreen(
         if (!touched[0]) return
         // 被带离设置页时（旧页面在切页动画后才销毁）对话可能已经开始听了：不停收音，只把亲密语境清掉
         if (stopAndReload) { controller.onLanguagesChanged(); touched[0] = false }
-        else if (w.changed) controller.resetAdultContext()
+        else if (w.changed) {
+            controller.resetAdultContext()
+            // D-024 提速：没点“完成”就离开设置时不重新热模型；刚打开亲密模式的话，成人句用的翻译小模型（微调版）
+            // 还没进内存，第一句亲密的话要等它从存储读进来。这里补热一次（点“完成”走 onLanguagesChanged 本来就会热）
+            if (s.intimateMode && !wasIntimate) controller.prewarmTranslator()
+        }
     }
 
     fun saveAll() {
