@@ -149,6 +149,11 @@ object SelfTest {
             .put("charging", s.charging)
     }
 
+    /** 诊断记录里 [since] 之后记下的“一句话处理完”条数 */
+    private fun turnsDone(since: Long): Int = DiagJournal.snapshot().count { line ->
+        runCatching { JSONObject(line).let { it.optLong("t") >= since && it.optString("kind") == "turn" } }.getOrDefault(false)
+    }
+
     /**
      * 跑一遍（约 2 分钟）。[onProgress] 给界面：一句话说明 + 0..1。要在协程里调；取消协程就停下并收尾。
      */
@@ -209,7 +214,10 @@ object SelfTest {
             }
             out.put("talk", phase(talk).put("turns", turns))
             onProgress(tr("等最后一句译完…"), 0.98f)
-            delay(4000)
+            // 等每一轮都译完记下（慢手机、刚换语言模型还在加载时，一句可能要十几秒）；最多等 60 秒
+            val waitEnd = System.nanoTime() + 60_000_000_000L
+            delay(1500)
+            while (coroutineContext.isActive && turnsDone(started) < turns && System.nanoTime() < waitEnd) delay(1000)
         } finally {
             AudioCapture.testFeed = null
             s.speakEnabled = speakWas
