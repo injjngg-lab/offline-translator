@@ -58,6 +58,9 @@ object RefineJobs {
         _state.value = Progress(session.id, tr("准备中…"), 0f)
         job = scope.launch {
             val t0 = System.currentTimeMillis()
+            // 切到后台、锁屏照样整理（前台服务 + 唤醒锁；再审查 cb24401 第 9 条）
+            val watch = launch { _state.collect { RefineService.refresh(ctx) } }
+            RefineService.start(ctx)
             try {
                 val rec = run(ctx, controller, session)
                 RefineStore.get(ctx).save(rec.copy(tookMs = System.currentTimeMillis() - t0))
@@ -69,17 +72,25 @@ object RefineJobs {
             } catch (e: Throwable) {
                 _state.value = Progress(session.id, "", 0f,
                     error = e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: tr("整理失败，请再试一次"))
+            } finally {
+                watch.cancel()
+                RefineService.stop(ctx)
             }
         }
     }
 
     private fun report(id: String, phase: String, f: Float) { _state.value = Progress(id, phase, f.coerceIn(0f, 1f)) }
 
-    /** 对话正在收音时等一等 */
+    /** 对话正在收音、或实时字幕/翻译录音正在识别时等一等（共用同一个识别器，不抢；再审查 cb24401 第 9 条） */
     private suspend fun waitIdle(controller: ConversationController, id: String, phase: String, f: Float) {
-        if (!controller.micActive()) return
-        report(id, tr("正在对话，先暂停，停下后自动继续"), f)
-        while (controller.micActive()) delay(1000)
+        while (true) {
+            when {
+                controller.micActive() -> report(id, tr("正在对话，先暂停，停下后自动继续"), f)
+                controller.clipBusy() -> report(id, tr("实时字幕或翻译录音正在用，先暂停，用完自动继续"), f)
+                else -> break
+            }
+            delay(1000)
+        }
         report(id, phase, f)
     }
 
@@ -110,7 +121,7 @@ object RefineJobs {
             val f = ConvAudio.file(c) ?: return@forEachIndexed
             if (!f.isFile) return@forEachIndexed
             val hasNext = chunks.getOrNull(ci + 1)?.let { it.micWall == c.micWall } == true
-            val decoded = withContext(Dispatchers.IO) { AudioFileDecoder.decode(ctx, Uri.fromFile(f)).samples }
+            val decoded = withContext(Dispatchers.IO) { if (ConvAudio.isPcm(c)) ConvAudio.readPcm(f) else AudioFileDecoder.decode(ctx, Uri.fromFile(f)).samples }
             val buf = if (carry.isEmpty()) decoded else carry + decoded
             val bufStart = c.start - carry.size * 1000L / AudioFileDecoder.TARGET_RATE
             carry = FloatArray(0)
@@ -130,7 +141,7 @@ object RefineJobs {
                 report(id, phase, hearFraction(doneMs + (st - c.start).coerceIn(0, c.durMs)))
                 if (en < span.from || st > span.to) continue
                 val hint = if (auto) null else (RefinePlan.langHint(s, st, en) ?: b)
-                val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(hint, p.samples, accurate = true, pair = a to b) }
+                val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(hint, p.samples, accurate = true, pair = a to b, refine = true) }
                 if (text.isBlank()) continue
                 val emb = if (voice) withContext(Dispatchers.Default) { controller.speakerEmbedding(p.samples) } else null
                 heard += Heard(st, en, if (lang == a || lang == b) lang else (hint ?: b), text, emb)

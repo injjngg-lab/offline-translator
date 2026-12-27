@@ -59,4 +59,19 @@ class RecordPlanTest {
         assertEquals(8 * h, kept.sumOf { it.durMs })
         assertTrue(kept.all { it.micWall >= spans[1].startedAt })    // 留的是最新的
     }
+
+    @Test
+    fun pcmNameRoundTripAndMixesWithM4a() {
+        val base = 1_700_000_000_000L
+        val p = RecordPlan.parsePcm(RecordPlan.pcmName(base, 300_000), 120_000)!!
+        assertEquals(base, p.micWall); assertEquals(300_000L, p.offsetMs); assertEquals(120_000L, p.durMs)
+        // m4a 名字不会被当成 pcm，反过来也一样
+        assertEquals(null, RecordPlan.parsePcm(RecordPlan.name(base, 0, 1000), 1000))
+        assertEquals(null, RecordPlan.parse(RecordPlan.pcmName(base, 0)))
+        assertEquals(null, RecordPlan.parsePcm(RecordPlan.pcmName(base, 0), 0))
+        // 同一次开麦，压好的和没压的按时间排在一起
+        val m = c(base, 0, 300_000)
+        val s = RecordPlan.Span("s", base + 10_000, base + 400_000)
+        assertEquals(listOf(m.name, p.name), RecordPlan.forSession(listOf(p, m), s).map { it.name })
+    }
 }

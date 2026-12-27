@@ -4,7 +4,7 @@ package com.offlinetranslator.app.refine
  * 对话录音（R110，D-001R）的文件规则，纯计算（单元测试直接测）。
  *
  * 每次开麦录成若干个 m4a，每个最长 [ConvAudio.FILE_SEC] 秒（App 被杀时最多丢最后这几分钟），文件名
- * `conv-<开麦时刻毫秒>-<这个文件从开麦后第几毫秒开始>-<时长毫秒>.m4a`；写的时候是 `.m4a.part`，写完才改成正式名。
+ * `conv-<开麦时刻毫秒>-<这个文件从开麦后第几毫秒开始>-<时长毫秒>.m4a`；收音时先写未压缩的 `.pcm.part`，满一个文件或停麦改成 `.pcm`，停麦后后台压成 `.m4a`（压的时候是 `.m4a.part`）。
  * 录音和对话记录不互相记 id：按时间对上——一段对话的范围是 [第一句时间 − [LEAD_MS], 最后一句时间 + [TAIL_MS]]
  * （记录里一句的时间是翻译完成的时刻，比开口晚，所以前面多留一些），和这个范围有重叠的录音文件就属于这段对话。
  */
@@ -12,6 +12,8 @@ object RecordPlan {
     const val PREFIX = "conv-"
     const val EXT = ".m4a"
     const val PART = ".part"
+    /** 对话进行中先存未压缩的声音（收音时不压缩，不和识别翻译抢处理器），停麦后再在后台压成 m4a */
+    const val PCM = ".pcm"
     const val LEAD_MS = 120_000L
     const val TAIL_MS = 30_000L
 
@@ -44,6 +46,19 @@ object RecordPlan {
         val c = p[2].toLongOrNull() ?: return null
         if (a <= 0 || b < 0 || c <= 0) return null
         return Chunk(name, a, b, c)
+    }
+
+    /** 还没压缩的录音：`conv-<开麦时刻>-<偏移毫秒>.pcm`（时长由文件大小算，调用方给 [durMs]） */
+    fun pcmName(micWall: Long, offsetMs: Long) = "$PREFIX$micWall-$offsetMs$PCM"
+
+    fun parsePcm(name: String, durMs: Long): Chunk? {
+        if (!name.startsWith(PREFIX) || !name.endsWith(PCM) || durMs <= 0) return null
+        val p = name.removePrefix(PREFIX).removeSuffix(PCM).split('-')
+        if (p.size != 2) return null
+        val a = p[0].toLongOrNull() ?: return null
+        val b = p[1].toLongOrNull() ?: return null
+        if (a <= 0 || b < 0) return null
+        return Chunk(name, a, b, durMs)
     }
 
     fun overlaps(c: Chunk, s: Span): Boolean = c.end > s.from && c.start < s.to
