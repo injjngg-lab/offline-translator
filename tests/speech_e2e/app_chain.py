@@ -908,10 +908,105 @@ def after_cut(st, sm, cut_until):
     return sm[skip:]
 
 
-QUIET_VAD = True            # AudioCapture.QUIET_VAD
-QUIET_VAD_THRESHOLD = 0.15   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
+QUIET_VAD = True
+QUIET_VAD_THRESHOLD = 0.15   # 只有 E2E_TEN=0 对照用：录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
 QUIET_GAIN = 4.0
 SEAM_OVERLAP_SECONDS = 2    # AudioCapture.SEAM_OVERLAP_SECONDS（D-033L）
+
+
+TEN_ON = os.environ.get("E2E_TEN", "1") != "0"   # D-003D 对话按停顿切也用 TEN；=0 用原来的三路 Silero 做对照
+
+
+class _Seg:
+    def __init__(self, start, samples):
+        self.start, self.samples = start, samples
+
+
+class SpeechGate:
+    """cut/SpeechGate.kt：逐窗概率 → 有人在说 / 说完了。长成 sherpa 说话检测的样子，vad_segments 两种都能用"""
+
+    def __init__(self, probs, x, silence, threshold=0.5, min_speech=0.25, max_speech=25):
+        self.p, self.x, self.th = probs, x, threshold
+        self.silence, self.min, self.max = int(silence * SR), int(min_speech * SR), int(max_speech * SR)
+        self.k = self.fed = self.rise = self.fall = 0
+        self.speaking, self.start, self.done = False, -1, []
+        self.early = self.main = None   # SpeechTracks：两路对齐（见 _keep）
+        self.end, self.cut = -1, False
+
+    def accept_waveform(self, w):
+        p = self.p[self.k]
+        self.k += 1
+        self.fed += 512
+        long = self.start >= 0 and self.fed - self.start > self.max
+        th, wait, before = 0.9 if long else self.th, SR // 10 if long else self.silence, self.speaking
+        if p > th:
+            self.fall = 0
+            if self.rise == 0:
+                self.rise = self.fed
+            elif not self.speaking and self.fed - self.rise >= self.min:
+                self.speaking = True
+        elif not self.speaking:
+            self.rise = 0
+        elif p <= th - 0.15:
+            if self.fall == 0:
+                self.fall = self.fed
+            if self.fed - self.fall >= wait:
+                self.rise = self.fall = 0
+                self.speaking = False
+        if self.speaking and not before:
+            self.start = max(self.fed - 1024 - self.min, 0)
+        if not self.speaking and self.start >= 0:
+            end = self.fed - wait
+            if self.early and self.early.end >= 0 and abs(self.early.end - end) <= SR * 2 // 5:
+                end = self.early.end   # 停在同一处：终点取提前那路的，两段逐个采样一样
+            if self.main:
+                self.end = end = min(end + SR // 5, self.fed)
+                if self.main.speaking and not self.main.cut:
+                    self.start = min(self.start, self.main.start)
+                self.main.cut = self.main.speaking
+            self._keep(end)
+        if self.early and not self.speaking:
+            self.cut = False
+        if self.main and self.speaking:
+            self.end = -1
+
+    def _keep(self, end):
+        a = max(self.start, self.fed - 30 * SR)
+        self.done.append(_Seg(a, self.x[a:end]))
+        self.start = -1
+
+    def flush(self):
+        if self.start >= 0:
+            self._keep(self.fed)
+            self.speaking = False
+
+    def is_speech_detected(self):
+        return self.speaking
+
+    def empty(self):
+        return not self.done
+
+    @property
+    def front(self):
+        return self.done[0]
+
+    def pop(self):
+        self.done.pop(0)
+
+
+TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY = 0.4, 0.42, 0.2, 0.45, 0.5   # audio/SpeechTracks.kt
+
+
+def ten_tracks(x, boosts):
+    """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路)，都已按各自门槛换算到 0.5"""
+    import smart_cut as sc
+    if "ten" not in _smart:
+        _smart["ten"] = sc.TenVad()
+    p = _smart["ten"].steps(x)
+    p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
+    quiet = np.asarray(boosts)[:len(p)] >= QUIET_GAIN
+    th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
+    return sc.scaled(p, th), sc.scaled(p, TEN_EARLY)
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -1039,10 +1134,19 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     if LOW_CUT:
         x = low_cut(x)
     x = auto_gain(x, boosts)   # D-026L：太小声的录音先放大（正常音量不变）
-    normal = vad = _make_vad(vad_model, silence)
-    # 小声时用的那一路（门槛更低，D-029L）：两路同时听，现在这一路没在说话时才换
-    quiet = _make_vad(vad_model, silence, QUIET_VAD_THRESHOLD) if QUIET_VAD else None
-    ev = _make_vad(vad_model, cut_pause) if long_cut and silence > cut_pause else None
+    early = long_cut and silence > cut_pause
+    if TEN_ON:
+        x = np.asarray(x, dtype=np.float32)
+        p_main, p_early = ten_tracks(x, boosts)
+        normal = vad = SpeechGate(p_main, x, silence)
+        quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
+        if early:
+            normal.early, ev.main = ev, normal
+    else:
+        normal = vad = _make_vad(vad_model, silence)
+        # 小声时用的那一路（门槛更低，D-029L）：两路同时听，现在这一路没在说话时才换
+        quiet = _make_vad(vad_model, silence, QUIET_VAD_THRESHOLD) if QUIET_VAD else None
+        ev = _make_vad(vad_model, cut_pause) if early else None
     segs, prev_end = [], 0
     cut_until, chain, last_end = -1, -1, -1
     hard_end = [-1]   # 上一刀是 12 秒必切时它切在哪（AudioCapture.hardEnd）

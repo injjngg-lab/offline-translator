@@ -1092,17 +1092,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         quietSegs = 0
         quietHinted = false
         val c = synchronized(listenLock) {
-            capture ?: run {
-                val vadFile = models.findFile(vadPack) { it.name.endsWith(".onnx") }
-                if (vadFile == null) null else AudioCapture(vadFile.path).also {
-                    capture = it
-                    it.echo = speaker.echo
-                    it.echoStore = java.io.File(appContext.filesDir, "echo_filter.bin")
-                }
+            capture ?: AudioCapture(::newVad).also {
+                capture = it
+                it.echo = speaker.echo
+                it.echoStore = java.io.File(appContext.filesDir, "echo_filter.bin")
             }
-        }
-        if (c == null) {
-            notice(tr("说话检测模型不完整，请到“模型管理”重新下载")); return
         }
         // 切到其他应用、锁屏时继续听（R48）：在用户点开始、界面可见时启动前台服务（后台启动不了）
         onListenStart?.invoke()

@@ -380,6 +380,11 @@ def faint_gate(p, faint, sure=0.5, windows=2, keep=10.0):
     return out
 
 
+def scaled(p, threshold):
+    """TenVad.scaled：把门槛换算到 0.5"""
+    return np.where(p >= threshold, 0.5 + 0.5 * (p - threshold) / (1 - threshold), 0.5 * p / threshold).astype(np.float32)
+
+
 class TenVad:
     """每 256 个采样一步；[windows] 每 512 个采样取两步里大的，门槛换算到 0.5"""
 
@@ -435,7 +440,7 @@ class TenVad:
         p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
         if faint is not None:
             threshold = np.where(faint_gate(p, faint), faint_threshold, threshold)
-        return np.where(p >= threshold, 0.5 + 0.5 * (p - threshold) / (1 - threshold), 0.5 * p / threshold).astype(np.float32)
+        return scaled(p, threshold)
 
 
 class SmartCut:
