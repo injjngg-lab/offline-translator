@@ -4,6 +4,7 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-27 17:04 | tts-compare（本机） | [tts-port-emulator-perf.json](tts-compare/tts-port-emulator-perf.json) | 耗时 | 9 KB |
 | 2026-12-27 12:01 | tts-compare（本机） | [tts-compare-app-port.md](tts-compare/tts-compare-app-port.md) | 记录 | 3 KB |
 | 2026-12-27 10:50 | tts-compare（本机） | [tts-compare-thai-app-g2p-rows.jsonl.gz](tts-compare/tts-compare-thai-app-g2p-rows.jsonl.gz) | 记录 | 196 KB |
 | 2026-12-27 10:50 | tts-compare（本机） | [tts-compare-thai-app-g2p.md](tts-compare/tts-compare-thai-app-g2p.md) | 记录 | 1 KB |
