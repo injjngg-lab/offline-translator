@@ -2017,6 +2017,40 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 换个译法（D-003N）：原文没听错、但译文意思不对或看不懂时，不用快速小模型，换大一号的模型带着前两句重翻。
      * 译文原地换掉，不自动朗读；换了模型译出来还是一样就提示一句。
      */
+    /**
+     * 第二轮排查 E4：长按译文点“这句译错了”。把原文、译文、方向、档位、当时用的识别和翻译模型记进诊断记录（kind=bad），
+     * 上传诊断时一起带回，diag_report.py 单列一节并给出能直接放进回归集的一行。记在诊断记录里，清除诊断数据时一起清掉（D-004G）。
+     */
+    fun reportBadTranslation(id: Long) {
+        val m = _state.value.messages.firstOrNull { it.id == id } ?: return
+        if (m.translation.isBlank() && m.source.isBlank()) return
+        val since = historyStore.epoch
+        val tier = settings.qualityTier.name
+        scope.launch(Dispatchers.IO) {
+            // 这句处理时记下的那几行（可能并进过几段）：取用的模型、识别原样、录音文件名
+            val mine = com.offlinetranslator.app.diag.DiagJournal.snapshot().mapNotNull { line ->
+                runCatching { org.json.JSONObject(line) }.getOrNull()?.takeIf { o ->
+                    o.optLong("msg", -1L) == id && o.optString("kind") in setOf("turn", "text")
+                }
+            }
+            fun all(key: String) = mine.mapNotNull { o -> o.opt(key)?.toString()?.takeIf { it.isNotBlank() && it != "null" } }.distinct()
+            if (since != historyStore.epoch) return@launch   // 点完马上清除过：不写回去
+            com.offlinetranslator.app.diag.DiagJournal.record("bad", mapOf(
+                "msg" to id, "side" to m.side.name, "from" to m.fromLang.code, "to" to m.toLang.code,
+                "src" to m.source, "dst" to m.translation, "online" to m.online, "tier" to tier,
+                "heard" to all("heard").joinToString(" / ").ifBlank { null },
+                "asrModel" to (all("asrModel").joinToString(" / ").ifBlank { null }
+                    ?: com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.ASR)?.first),
+                "mtModel" to (all("model").joinToString(" / ").ifBlank { null }
+                    ?: com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.MT)?.first),
+                "typed" to mine.any { it.optString("kind") == "text" },
+                "audio" to all("audio").joinToString(" ").ifBlank { null },
+                "turnT" to mine.firstOrNull()?.optLong("t"),
+            ))
+            notice(tr("已记下这句，上传诊断数据时会一起带上"))
+        }
+    }
+
     fun retranslate(id: Long) {
         val m = _state.value.messages.firstOrNull { it.id == id } ?: return
         if (m.status != MsgStatus.DONE || m.source.isBlank()) return

@@ -220,6 +220,13 @@ def settings_diff(d):
     return [f"上一包 {olds[-1]}"] + out if out else []
 
 
+def bad_case(e, i):
+    """把一条“这句译错了”转成回归集用例（tests/general 的写法；参考译文要人或大模型补上）"""
+    return {"id": f"user-marked-{e.get('t', 0)}-{i}", "scene": "user-marked", "src_lang": e.get("from"), "tgt_lang": e.get("to"),
+            "src": e.get("src", ""), "bad_output": e.get("dst", ""), "mt_model": e.get("mtModel"), "asr_model": e.get("asrModel"),
+            "tier": e.get("tier")}
+
+
 def report(d) -> str:
     L = []
     info = os.path.join(d, "info.txt")
@@ -239,6 +246,21 @@ def report(d) -> str:
     online = [e for e in j if e.get("kind") == "online_fail"]
     models = [e for e in j if e.get("kind") == "model"]
     launches = [e for e in j if e.get("kind") == "launch"]
+    bads = [e for e in j if e.get("kind") == "bad"]
+    if bads:
+        # 第二轮排查 E4：用户在对话页长按点了“这句译错了”。排在最前，下面给的 JSON 行可直接放进回归集（scene=user-marked）
+        L.append(f"## 用户标记“这句译错了”（{len(bads)} 句，先看这里）\n")
+        for i, e in enumerate(bads, 1):
+            L.append(f"**{fmt_t(e['t'])}** {e.get('from')}→{e.get('to')} {e.get('tier', '')}" + ("（打字）" if e.get("typed") else "") + ("（联网）" if e.get("online") else ""))
+            if e.get("heard") and e.get("heard") != e.get("src"):
+                L.append(f"- 识别原样：{e['heard']}")
+            L.append(f"- 原文：{e.get('src', '')}")
+            L.append(f"- 译文：{e.get('dst', '')}")
+            L.append(f"- 识别模型：{e.get('asrModel') or '—'}；翻译模型：{e.get('mtModel') or '—'}")
+            if e.get("audio"):
+                L.append(f"- 录音：audio/{e['audio']}")
+            L.append("- 回归集一行：`" + json.dumps(bad_case(e, i), ensure_ascii=False) + "`")
+            L.append("")
     L.append(f"## 概况\n句子 {len(turns)}，出错 {len(fails)}，联网失败 {len(online)}，模型切换 {len(models)}，启动 {len(launches)} 次\n")
     by = defaultdict(lambda: defaultdict(list))
     for e in turns:

@@ -1156,5 +1156,9 @@
  "删除全部对话录音？": "Xóa toàn bộ ghi âm hội thoại?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "Sau khi xóa, các cuộc hội thoại này không thể tạo bản ghi chính xác nữa; văn bản hội thoại và bản ghi chính xác đã có không bị ảnh hưởng.",
  "已删除全部对话录音": "Đã xóa toàn bộ ghi âm hội thoại",
- "{0}：识别、翻译第 {1} 句（录音第 {2}）": "{0}: đang nhận dạng, dịch câu thứ {1} (phút {2} của bản ghi)"
+ "{0}：识别、翻译第 {1} 句（录音第 {2}）": "{0}: đang nhận dạng, dịch câu thứ {1} (phút {2} của bản ghi)",
+ "这句译错了": "Câu này dịch sai",
+ "已记下这句，上传诊断数据时会一起带上": "Đã ghi lại, sẽ gửi kèm khi tải lên dữ liệu chẩn đoán",
+ "复制、重播、全屏显示、换个译法、标记译错、改原文、改说话人": "Sao chép, phát lại, toàn màn hình, dịch cách khác, đánh dấu dịch sai, sửa câu gốc, đổi người nói",
+ "复制、重播、全屏显示、换个译法、标记译错、改原文": "Sao chép, phát lại, toàn màn hình, dịch cách khác, đánh dấu dịch sai, sửa câu gốc"
 }

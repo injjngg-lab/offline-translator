@@ -1156,5 +1156,9 @@
  "删除全部对话录音？": "Delete all conversation recordings?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "These conversations can no longer get an accurate transcript. Conversation text and existing accurate transcripts are not affected.",
  "已删除全部对话录音": "All conversation recordings deleted",
- "{0}：识别、翻译第 {1} 句（录音第 {2}）": "{0}: recognizing and translating sentence {1} (at {2} in the recording)"
+ "{0}：识别、翻译第 {1} 句（录音第 {2}）": "{0}: recognizing and translating sentence {1} (at {2} in the recording)",
+ "这句译错了": "Mistranslated",
+ "已记下这句，上传诊断数据时会一起带上": "Noted. It will be included when you upload diagnostic data",
+ "复制、重播、全屏显示、换个译法、标记译错、改原文、改说话人": "Copy, replay, full screen, rephrase, mark as mistranslated, edit source, change speaker",
+ "复制、重播、全屏显示、换个译法、标记译错、改原文": "Copy, replay, full screen, rephrase, mark as mistranslated, edit source"
 }
