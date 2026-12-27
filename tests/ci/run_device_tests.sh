@@ -99,8 +99,11 @@ run_class SmoothnessTest
 run_class LongConversationSmoothnessTest
 # 快速档耗电量尺（D-005S，用户 12-27 耗电发热）：开着不说话 / 连续对话没人说 / 一来一回说，各段每分钟处理器秒数、按线程分组、每秒画几帧
 run_class PowerProfileDeviceTest
-# 连续使用 N 分钟（E6，D-005S）：分钟数在 tests/ci/long-run-minutes.txt，0 或没有就跳过；每分钟记处理器、内存、线程、耗时
+# 连续使用 N 分钟（E6，D-005S）：整个 App 按真实速度连续对话，每分钟记处理器、内存、线程、耗时。
+# 分钟数在 tests/ci/long-run-minutes.txt；主开发分支和 main 出包时至少跑 30 分钟（清单第二轮：出包前自动跑）。
+# PerfBenchmarkTest 的 J10（tests/perf/long_session.txt）是只测识别+翻译两个部件、不停地压满跑，看越用越慢；这里是真实节奏下的耗电，两个互补。
 LONG_MIN=$(grep -v '^#' tests/ci/long-run-minutes.txt 2>/dev/null | head -1 | tr -dc 0-9)
+case "${GITHUB_REF_NAME:-}" in claude/project-thread-v3ymza|main) [ "${LONG_MIN:-0}" -ge 30 ] || LONG_MIN=30 ;; esac
 if [ "${LONG_MIN:-0}" -gt 0 ]; then
   adb shell am instrument -w -r -e minutes "$LONG_MIN" -e class "$PKG.LongRunPowerDeviceTest" $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 fi
