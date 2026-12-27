@@ -1,0 +1,344 @@
+{
+ "round": "D-008P",
+ "date": "2026-12-27",
+ "what": "公开真实拍照数据集上按 App 同样配置认字（检测 PP-OCRv6 small 边长 1280，各语言识别同 App），字错率按标注行算，标注外多认出的字不算错；泰文按整页算",
+ "datasets": {
+  "ko": "AI Hub 관광 음식메뉴판 OCR（HF 转载，Apache-2.0 标注）验证集抽 300 张",
+  "ja": "日文小票实拍 100 张（CC BY-NC，只作测试，许可只记录）",
+  "vi": "VinText 测试集 300 张（越南街景）",
+  "zh": "LSVT-2019 训练集抽 300 张（中文街景，看不清的区域不计）",
+  "en": "CORD-v2 测试集 100 张（印尼小票，英文）",
+  "th": "ThaiOCRBench 整页识字 197 张（只有整页文字，没有框，按整页算，排版顺序错也算错）"
+ },
+ "ocr": {
+  "ko": {
+   "all": {
+    "cer": 3.68,
+    "imgs": 300,
+    "chars": 21437,
+    "ms": 1350
+   },
+   "blur": {
+    "cer": 2.86,
+    "imgs": 1,
+    "chars": 35,
+    "ms": 954
+   },
+   "clean": {
+    "cer": 3.81,
+    "imgs": 279,
+    "chars": 19997,
+    "ms": 1351
+   },
+   "dark": {
+    "cer": 1.47,
+    "imgs": 11,
+    "chars": 614,
+    "ms": 1293
+   },
+   "glare": {
+    "cer": 2.29,
+    "imgs": 7,
+    "chars": 655,
+    "ms": 1379
+   },
+   "skew": {
+    "cer": 1.47,
+    "imgs": 2,
+    "chars": 136,
+    "ms": 1534
+   },
+   "cfg": "v6s+ko5qota",
+   "source": "ai-hub-tourist-menu"
+  },
+  "ja": {
+   "all": {
+    "cer": 7.1,
+    "imgs": 100,
+    "chars": 24691,
+    "ms": 843
+   },
+   "clean": {
+    "cer": 7.23,
+    "imgs": 91,
+    "chars": 22751,
+    "ms": 848
+   },
+   "dark": {
+    "cer": 4.99,
+    "imgs": 6,
+    "chars": 1383,
+    "ms": 868
+   },
+   "skew": {
+    "cer": 7.36,
+    "imgs": 3,
+    "chars": 557,
+    "ms": 640
+   },
+   "cfg": "v6s",
+   "source": "ingcrowd-receipts"
+  },
+  "vi": {
+   "all": {
+    "cer": 20.28,
+    "imgs": 300,
+    "chars": 26827,
+    "ms": 521
+   },
+   "blur": {
+    "cer": 8.23,
+    "imgs": 11,
+    "chars": 413,
+    "ms": 425
+   },
+   "clean": {
+    "cer": 22.17,
+    "imgs": 126,
+    "chars": 13082,
+    "ms": 550
+   },
+   "dark": {
+    "cer": 15.1,
+    "imgs": 33,
+    "chars": 2192,
+    "ms": 486
+   },
+   "glare": {
+    "cer": 17.64,
+    "imgs": 127,
+    "chars": 10051,
+    "ms": 498
+   },
+   "skew": {
+    "cer": 25.54,
+    "imgs": 41,
+    "chars": 2831,
+    "ms": 480
+   },
+   "cfg": "v6s+astervie",
+   "source": "vintext-test"
+  },
+  "zh": {
+   "all": {
+    "cer": 17.7,
+    "imgs": 300,
+    "chars": 13858,
+    "ms": 366
+   },
+   "blur": {
+    "cer": 17.77,
+    "imgs": 10,
+    "chars": 197,
+    "ms": 332
+   },
+   "clean": {
+    "cer": 16.27,
+    "imgs": 128,
+    "chars": 6447,
+    "ms": 379
+   },
+   "dark": {
+    "cer": 22.24,
+    "imgs": 20,
+    "chars": 697,
+    "ms": 349
+   },
+   "glare": {
+    "cer": 19.31,
+    "imgs": 122,
+    "chars": 5179,
+    "ms": 358
+   },
+   "skew": {
+    "cer": 19.41,
+    "imgs": 73,
+    "chars": 3297,
+    "ms": 359
+   },
+   "cfg": "v6s",
+   "source": "lsvt2019"
+  },
+  "en": {
+   "all": {
+    "cer": 3.3,
+    "imgs": 100,
+    "chars": 11324,
+    "ms": 426
+   },
+   "blur": {
+    "cer": 3.01,
+    "imgs": 21,
+    "chars": 2195,
+    "ms": 439
+   },
+   "clean": {
+    "cer": 3.46,
+    "imgs": 75,
+    "chars": 8747,
+    "ms": 421
+   },
+   "dark": {
+    "cer": 3.42,
+    "imgs": 5,
+    "chars": 672,
+    "ms": 424
+   },
+   "glare": {
+    "cer": 0.0,
+    "imgs": 3,
+    "chars": 349,
+    "ms": 584
+   },
+   "cfg": "v6s",
+   "source": "cord-v2-test"
+  },
+  "th": {
+   "all": {
+    "cer": 26.79,
+    "imgs": 197,
+    "chars": 268494,
+    "ms": 1660
+   },
+   "blur": {
+    "cer": 55.21,
+    "imgs": 1,
+    "chars": 422,
+    "ms": 1436
+   },
+   "clean": {
+    "cer": 36.5,
+    "imgs": 50,
+    "chars": 54540,
+    "ms": 1414
+   },
+   "dark": {
+    "cer": 30.09,
+    "imgs": 9,
+    "chars": 8226,
+    "ms": 1172
+   },
+   "glare": {
+    "cer": 23.8,
+    "imgs": 142,
+    "chars": 208062,
+    "ms": 1751
+   },
+   "cfg": "v6s+th5othai",
+   "source": "thaiocrbench-fullpage"
+  },
+  "ja_before_kanji_fix": {
+   "all": {
+    "cer": 7.69,
+    "imgs": 100,
+    "chars": 24691,
+    "ms": 963
+   },
+   "clean": {
+    "cer": 7.79,
+    "imgs": 91,
+    "chars": 22751,
+    "ms": 967
+   },
+   "dark": {
+    "cer": 5.71,
+    "imgs": 6,
+    "chars": 1383,
+    "ms": 987
+   },
+   "skew": {
+    "cer": 8.26,
+    "imgs": 3,
+    "chars": 557,
+    "ms": 793
+   },
+   "cfg": "v6s",
+   "source": "ingcrowd-receipts"
+  }
+ },
+ "tags_note": "dark=平均亮度<90；blur=清晰度低；skew=倾斜>5°；glare=高亮反光像素>2%（白底文档会误标）；clean=都不是",
+ "detect_variants_not_adopted": {
+  "side1600": {
+   "zh": 16.76,
+   "vi": 19.33,
+   "time": "+45%"
+  },
+  "box_thresh0.5": {
+   "zh": 17.8,
+   "vi": 20.44
+  },
+  "thresh0.2": {
+   "zh": 17.7,
+   "vi": 20.28
+  },
+  "baseline": {
+   "zh": 17.7,
+   "vi": 20.28
+  }
+ },
+ "street_missed_line_share": "中文街景漏检整行占字错约 59%（10.5/17.7），越南约 64%（12.9/20.3）",
+ "mt_ko_menu": {
+  "n": 600,
+  "note": "韩文菜单实拍菜名→中文，参考=数据集自带中文菜名；gt=标注原文，ocr=App 认出来的原文",
+  "before": {
+   "gt": {
+    "chrf": 28.44,
+    "exact": 177,
+    "empty": 0,
+    "ms_mt": 1061
+   },
+   "ocr": {
+    "chrf": 23.58,
+    "exact": 77,
+    "empty": 2,
+    "ms_mt": 1014
+   },
+   "n": 600
+  },
+  "tried_prompt_currency_terms": {
+   "gt": {
+    "chrf": 28.44,
+    "exact": 177,
+    "empty": 0,
+    "ms_mt": 792
+   },
+   "ocr": {
+    "chrf": 23.5,
+    "exact": 112,
+    "empty": 2,
+    "ms_mt": 888
+   },
+   "n": 600
+  },
+  "final": {
+   "gt": {
+    "chrf": 28.44,
+    "exact": 177,
+    "empty": 0,
+    "ms_mt": 666
+   },
+   "ocr": {
+    "chrf": 23.53,
+    "exact": 112,
+    "empty": 2,
+    "ms_mt": 794
+   },
+   "n": 600
+  },
+  "currency_wrong_yuan": {
+   "before": 4,
+   "prompt_terms": 0,
+   "final": 0,
+   "of": 19
+  },
+  "hangul_left_untranslated": {
+   "before": 17,
+   "prompt_terms": 19,
+   "final": 17
+  },
+  "model_calls_ocr_side": {
+   "before": 521,
+   "final": 486
+  }
+ }
+}
