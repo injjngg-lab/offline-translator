@@ -72,15 +72,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.channels.trySendBlocking
 
+/** 文件翻译边解码边识别时，切好还没识别的句子最多攒几句（每句最长 12 秒，几十句也就几十 MB 以内） */
+private const val PIECE_QUEUE = 24
+
 /**
  * F6 翻译录音/视频文件（12-20）：选一个文件（或从别的 App 分享进来），整段切句 → 逐句识别 → 翻译，边做边显示；
  * 做完可复制、分享双语文字或 SRT 字幕。复用对话的识别模型、翻译链路（离线为主，联网增强打开时联网优先）。
  * 声音只在本机处理。离开这一页就停。
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-/** 文件翻译边解码边识别时，切好还没识别的句子最多攒几句（每句最长 12 秒，几十句也就几十 MB 以内） */
-private const val PIECE_QUEUE = 24
-
 @Composable
 fun FileTranslateScreen(
     controller: ConversationController,
