@@ -405,9 +405,10 @@ def prompts_for(texts):
     """带转写的解码提示：优先用对话模板的 assistant 轮；模板不认就退回“生成提示 + 转写 + 结束符”"""
     try:
         conv_ = [[{"role": "user", "content": [{"type": "audio", "audio": "x"}, {"type": "text", "language": "en", "transcript_mode": "verbatim"}]},
-                  {"role": "assistant", "content": [{"type": "text", "text": t}]}] for t in texts]
+                  {"role": "assistant", "content": t}] for t in texts]
         out = proc.apply_chat_template(conv_, tokenize=False, add_generation_prompt=False)
-        if all(t in o for t, o in zip(texts, out)):
+        # 12-26 冒烟：assistant 内容写成列表时模板把整个列表原样打进去（"[{'type': 'text', ..."），转写虽然“包含在里面”却是错的
+        if all(t in o and "'type'" not in o and '"type"' not in o for t, o in zip(texts, out)):
             return out
     except Exception as e:
         log("对话模板带转写失败，用退路：", str(e)[:200])

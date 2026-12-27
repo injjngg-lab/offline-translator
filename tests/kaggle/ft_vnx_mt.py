@@ -340,6 +340,14 @@ def chrf_report(name, grid, beams=1, natural=False):
 
 report = {"args": A}
 NAT = {}
+# D-020E（12-26）：周六第一版整句意思掉了（小模型学会“随便改写”）。anchor=x：从英↔中重写译文的原文里抽 x 倍，
+# 再加一份“起点模型自己的译文”当标签，和重写译文同时出现，等于把模型往原版拉住，只学一半口语味，不丢意思。
+ANCHOR = float(A.get("anchor", 0))
+if ANCHOR > 0:
+    _pool = [r for r in train if r.get("from_") == "natural" and {r["s"], r["t"]} == {"en", "zh"} and not r.get("ctx")]
+    _n = min(len(_pool), int(len(_pool) * ANCHOR))
+    train += [dict(src=r["src"], tgt="", s=r["s"], t=r["t"], cat="self", from_="anchor") for r in random.Random(7).sample(_pool, _n)]
+    log("英↔中回放（起点模型自己的译文）", _n, "句")
 SELF = [r for r in train if r.get("cat") == "self"]   # 越→中、中→泰没有靠得住的地道译文：用起点模型自己的译文当标签，只保住原样
 if SELF:
     if A.get("smoke") or A.get("train_n"):
@@ -371,6 +379,7 @@ for r_ in train:
         r_["ctx"] = [[c["src"], c["tgt"]] for c in _rx.sample(_by[(r_["s"], r_["t"])], _rx.choice((1, 2, 2))) if c["src"] != r_["src"]]
 log("带前文的训练句", sum(r.get("cat") == "ctx" for r in train), "前文不相干的", sum(bool(r.get("ctx")) and r.get("cat") != "ctx" for r in train))
 report["base"], HYP_BASE = chrf_report("原版（App 现用的 Q4_0）", False, natural=True)
+nb0 = NAT["原版（App 现用的 Q4_0）"]
 if A.get("beam_probe"):   # D-011E：App 的 voxnexus-mt 只有贪心；先在这里量束宽 4 值不值得去 C++ 里实现
     report["base_beam4"], _ = chrf_report("原版 束宽 4", False, beams=4)
 
@@ -527,7 +536,12 @@ while step < total:
             break
     ep += 1
     # 每轮末在格点上评一次验证集（成人+普通平均 chrF），留最好的一轮（原值放内存）
-    rep, _ = chrf_report(f"第 {ep} 轮末（格点）", True)
+    keep_ep = bool(A.get("keep_epochs"))   # D-020E：每轮都留译文和模型，按 API 整句意思分挑轮次，不只看 chrF
+    rep, hyp_ep = chrf_report(f"第 {ep} 轮末（格点）", True, natural=keep_ep)
+    if keep_ep:
+        ne = NAT[f"第 {ep} 轮末（格点）"]
+        (W / f"val_hyp-ep{ep}.json").write_text(json.dumps({"val": [dict(r, base=b, ft=f, **({"base_ctx": nb0.get(r["id"], ""), "ft_ctx": ne.get(r["id"], "")} if r.get("cat") == "natural" else {})) for r, b, f in zip(val, HYP_BASE, hyp_ep)]}, ensure_ascii=False))
+        export(W / f"vnx-ft-ep{ep}-q4_0.gguf", qat, Q4)
     score = sum(v[0] * v[1] for v in rep.values()) / max(1, sum(v[1] for v in rep.values()))
     report.setdefault("epochs_eval", []).append([ep, step, round(score, 2), rep])
     if score > best[0]:

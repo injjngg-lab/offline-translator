@@ -1,0 +1,600 @@
+{"id": "gen-000-1", "dlg": "gen-000", "scene": "餐厅点菜", "n": 1, "s": "en", "t": "zh", "src": "So the fish your friend raved about, is it on here?"}
+{"id": "gen-000-2", "dlg": "gen-000", "scene": "餐厅点菜", "n": 2, "s": "zh", "t": "en", "src": "有啊，就这个。不过今天只剩大的了。"}
+{"id": "gen-000-3", "dlg": "gen-000", "scene": "餐厅点菜", "n": 3, "s": "en", "t": "zh", "src": "How big are we talking? There's just two of us."}
+{"id": "gen-000-4", "dlg": "gen-000", "scene": "餐厅点菜", "n": 4, "s": "zh", "t": "en", "src": "那有点够呛，吃不完。要不来半份那个鸡？"}
+{"id": "gen-000-5", "dlg": "gen-000", "scene": "餐厅点菜", "n": 5, "s": "en", "t": "zh", "src": "Yeah, let's do that. Can they go easy on it, though?"}
+{"id": "gen-000-6", "dlg": "gen-000", "scene": "餐厅点菜", "n": 6, "s": "zh", "t": "en", "src": "行，少辣是吧？那鱼就不要了啊。"}
+{"id": "gen-001-1", "dlg": "gen-001", "scene": "超市结账", "n": 1, "s": "en", "t": "zh", "src": "Oh, hang on, these are buy one get one, right?"}
+{"id": "gen-001-2", "dlg": "gen-001", "scene": "超市结账", "n": 2, "s": "zh", "t": "en", "src": "那个是第二件半价，不是送的。"}
+{"id": "gen-001-3", "dlg": "gen-001", "scene": "超市结账", "n": 3, "s": "en", "t": "zh", "src": "Huh. The sign over there totally got me."}
+{"id": "gen-001-4", "dlg": "gen-001", "scene": "超市结账", "n": 4, "s": "zh", "t": "en", "src": "好多人都看错。那您还拿两个吗？"}
+{"id": "gen-001-5", "dlg": "gen-001", "scene": "超市结账", "n": 5, "s": "en", "t": "zh", "src": "Nah, just the one. And I've got my own, so no need."}
+{"id": "gen-001-6", "dlg": "gen-001", "scene": "超市结账", "n": 6, "s": "zh", "t": "en", "src": "好嘞，那袋子就不给您算了。"}
+{"id": "gen-002-1", "dlg": "gen-002", "scene": "打车", "n": 1, "s": "en", "t": "zh", "src": "Hi, can you pop the trunk? This one's kind of heavy."}
+{"id": "gen-002-2", "dlg": "gen-002", "scene": "打车", "n": 2, "s": "zh", "t": "en", "src": "开了。您放的时候往里推推，后面还有个桶。"}
+{"id": "gen-002-3", "dlg": "gen-002", "scene": "打车", "n": 3, "s": "en", "t": "zh", "src": "Got it. We're going to the train station, the south one."}
+{"id": "gen-002-4", "dlg": "gen-002", "scene": "打车", "n": 4, "s": "zh", "t": "en", "src": "南站啊？那得走高架，地面这会儿堵死了。"}
+{"id": "gen-002-5", "dlg": "gen-002", "scene": "打车", "n": 5, "s": "en", "t": "zh", "src": "Is that gonna cost more? I'm fine either way, I leave at five."}
+{"id": "gen-002-6", "dlg": "gen-002", "scene": "打车", "n": 6, "s": "zh", "t": "en", "src": "多个几块钱吧，但肯定赶得上，放心。"}
+{"id": "gen-003-1", "dlg": "gen-003", "scene": "问路", "n": 1, "s": "en", "t": "zh", "src": "Sorry, do you know if there's a post office around here?"}
+{"id": "gen-003-2", "dlg": "gen-003", "scene": "问路", "n": 2, "s": "zh", "t": "en", "src": "有一个，不过上个月搬了。"}
+{"id": "gen-003-3", "dlg": "gen-003", "scene": "问路", "n": 3, "s": "en", "t": "zh", "src": "Oh no. Did it go far?"}
+{"id": "gen-003-4", "dlg": "gen-003", "scene": "问路", "n": 4, "s": "zh", "t": "en", "src": "不远，前面路口左拐，药店旁边那个就是。"}
+{"id": "gen-003-5", "dlg": "gen-003", "scene": "问路", "n": 5, "s": "en", "t": "zh", "src": "The one with the green sign? I think I walked right past it."}
+{"id": "gen-003-6", "dlg": "gen-003", "scene": "问路", "n": 6, "s": "zh", "t": "en", "src": "对对，它门脸小，不注意就过去了。"}
+{"id": "gen-004-1", "dlg": "gen-004", "scene": "酒店入住", "n": 1, "s": "en", "t": "zh", "src": "We booked two nights, but any chance we could make it three?"}
+{"id": "gen-004-2", "dlg": "gen-004", "scene": "酒店入住", "n": 2, "s": "zh", "t": "en", "src": "我看看啊……可以，但第三晚得换一间。"}
+{"id": "gen-004-3", "dlg": "gen-004", "scene": "酒店入住", "n": 3, "s": "en", "t": "zh", "src": "Ugh, do we have to pack everything up again?"}
+{"id": "gen-004-4", "dlg": "gen-004", "scene": "酒店入住", "n": 4, "s": "zh", "t": "en", "src": "不用全收，您出门前放门口，我们帮您挪。"}
+{"id": "gen-004-5", "dlg": "gen-004", "scene": "酒店入住", "n": 5, "s": "en", "t": "zh", "src": "Oh, that works. Is the new one just as quiet?"}
+{"id": "gen-004-6", "dlg": "gen-004", "scene": "酒店入住", "n": 6, "s": "zh", "t": "en", "src": "比现在这间还好，它不靠马路。"}
+{"id": "gen-005-1", "dlg": "gen-005", "scene": "酒店前台报修", "n": 1, "s": "en", "t": "zh", "src": "Me again. It's doing that thing where it only runs cold."}
+{"id": "gen-005-2", "dlg": "gen-005", "scene": "酒店前台报修", "n": 2, "s": "zh", "t": "en", "src": "是洗澡那个吗？还是洗手池也这样？"}
+{"id": "gen-005-3", "dlg": "gen-005", "scene": "酒店前台报修", "n": 3, "s": "en", "t": "zh", "src": "Just the shower. The sink's fine."}
+{"id": "gen-005-4", "dlg": "gen-005", "scene": "酒店前台报修", "n": 4, "s": "zh", "t": "en", "src": "那估计是阀门的问题，我叫师傅上去看看。"}
+{"id": "gen-005-5", "dlg": "gen-005", "scene": "酒店前台报修", "n": 5, "s": "en", "t": "zh", "src": "How long, roughly? I was about to hop in."}
+{"id": "gen-005-6", "dlg": "gen-005", "scene": "酒店前台报修", "n": 6, "s": "zh", "t": "en", "src": "十来分钟。要是弄不好，就给您换一间。"}
+{"id": "gen-006-1", "dlg": "gen-006", "scene": "药店买药", "n": 1, "s": "en", "t": "zh", "src": "Do you have anything for a sore throat that won't knock me out?"}
+{"id": "gen-006-2", "dlg": "gen-006", "scene": "药店买药", "n": 2, "s": "zh", "t": "en", "src": "有含片，也有冲剂。您发烧吗？"}
+{"id": "gen-006-3", "dlg": "gen-006", "scene": "药店买药", "n": 3, "s": "en", "t": "zh", "src": "I don't think so. It's mostly when I swallow."}
+{"id": "gen-006-4", "dlg": "gen-006", "scene": "药店买药", "n": 4, "s": "zh", "t": "en", "src": "那先含这个就行，一天别超过六片。"}
+{"id": "gen-006-5", "dlg": "gen-006", "scene": "药店买药", "n": 5, "s": "en", "t": "zh", "src": "Can I take it with the allergy stuff I'm already on?"}
+{"id": "gen-006-6", "dlg": "gen-006", "scene": "药店买药", "n": 6, "s": "zh", "t": "en", "src": "这得看是哪种，您带盒子了没？"}
+{"id": "gen-007-1", "dlg": "gen-007", "scene": "看病挂号", "n": 1, "s": "en", "t": "zh", "src": "I hurt my wrist yesterday. Where do I even go for that?"}
+{"id": "gen-007-2", "dlg": "gen-007", "scene": "看病挂号", "n": 2, "s": "zh", "t": "en", "src": "挂骨科。以前在我们这儿看过吗？"}
+{"id": "gen-007-3", "dlg": "gen-007", "scene": "看病挂号", "n": 3, "s": "en", "t": "zh", "src": "Nope, first time. I've only got my passport on me."}
+{"id": "gen-007-4", "dlg": "gen-007", "scene": "看病挂号", "n": 4, "s": "zh", "t": "en", "src": "那个就行。先建个卡，再挂号。"}
+{"id": "gen-007-5", "dlg": "gen-007", "scene": "看病挂号", "n": 5, "s": "en", "t": "zh", "src": "Is there a long wait? It's gotten pretty puffy since this morning."}
+{"id": "gen-007-6", "dlg": "gen-007", "scene": "看病挂号", "n": 6, "s": "zh", "t": "en", "src": "普通号前面还有二十来个，专家号下午才有。"}
+{"id": "gen-008-1", "dlg": "gen-008", "scene": "银行办卡", "n": 1, "s": "en", "t": "zh", "src": "My boss says I need an account here before payday."}
+{"id": "gen-008-2", "dlg": "gen-008", "scene": "银行办卡", "n": 2, "s": "zh", "t": "en", "src": "可以的。工作证明带了吗？"}
+{"id": "gen-008-3", "dlg": "gen-008", "scene": "银行办卡", "n": 3, "s": "en", "t": "zh", "src": "I've got a letter from them. Does that count?"}
+{"id": "gen-008-4", "dlg": "gen-008", "scene": "银行办卡", "n": 4, "s": "zh", "t": "en", "src": "盖章了就算。哎，这个没盖啊。"}
+{"id": "gen-008-5", "dlg": "gen-008", "scene": "银行办卡", "n": 5, "s": "en", "t": "zh", "src": "Seriously? Can I start now and bring a stamped one later?"}
+{"id": "gen-008-6", "dlg": "gen-008", "scene": "银行办卡", "n": 6, "s": "zh", "t": "en", "src": "办是能办，不过章补上之前转不了账。"}
+{"id": "gen-009-1", "dlg": "gen-009", "scene": "手机店", "n": 1, "s": "en", "t": "zh", "src": "It dies on me by lunchtime. Is it the battery or just old?"}
+{"id": "gen-009-2", "dlg": "gen-009", "scene": "手机店", "n": 2, "s": "zh", "t": "en", "src": "我测一下啊……电池只剩七成多了。"}
+{"id": "gen-009-3", "dlg": "gen-009", "scene": "手机店", "n": 3, "s": "en", "t": "zh", "src": "Is that bad? I mean, can you just swap it?"}
+{"id": "gen-009-4", "dlg": "gen-009", "scene": "手机店", "n": 4, "s": "zh", "t": "en", "src": "能换，一个钟头就好。原装的贵一点。"}
+{"id": "gen-009-5", "dlg": "gen-009", "scene": "手机店", "n": 5, "s": "en", "t": "zh", "src": "How much more? If it's close to a new one, forget it."}
+{"id": "gen-009-6", "dlg": "gen-009", "scene": "手机店", "n": 6, "s": "zh", "t": "en", "src": "那差远了，换一个也就两三百。"}
+{"id": "gen-010-1", "dlg": "gen-010", "scene": "租房看房", "n": 1, "s": "en", "t": "zh", "src": "So this is the second bedroom. It gets sun all afternoon."}
+{"id": "gen-010-2", "dlg": "gen-010", "scene": "租房看房", "n": 2, "s": "zh", "t": "en", "src": "是挺亮的。那个也包在里面吗？"}
+{"id": "gen-010-3", "dlg": "gen-010", "scene": "租房看房", "n": 3, "s": "en", "t": "zh", "src": "The desk? Yeah, she's leaving it. The chair's going with her."}
+{"id": "gen-010-4", "dlg": "gen-010", "scene": "租房看房", "n": 4, "s": "zh", "t": "en", "src": "行，椅子我自己有。窗户临街吧？"}
+{"id": "gen-010-5", "dlg": "gen-010", "scene": "租房看房", "n": 5, "s": "en", "t": "zh", "src": "It does, but you barely hear it with them shut."}
+{"id": "gen-010-6", "dlg": "gen-010", "scene": "租房看房", "n": 6, "s": "zh", "t": "en", "src": "那开着呢？我夏天不爱开空调。"}
+{"id": "gen-011-1", "dlg": "gen-011", "scene": "房东修水管", "n": 1, "s": "en", "t": "zh", "src": "Hey, I got your text. Is it still doing that?"}
+{"id": "gen-011-2", "dlg": "gen-011", "scene": "房东修水管", "n": 2, "s": "zh", "t": "en", "src": "还漏呢，我拿盆接着，半天就满了。"}
+{"id": "gen-011-3", "dlg": "gen-011", "scene": "房东修水管", "n": 3, "s": "en", "t": "zh", "src": "Yikes. Did you turn it off under there?"}
+{"id": "gen-011-4", "dlg": "gen-011", "scene": "房东修水管", "n": 4, "s": "zh", "t": "en", "src": "拧了，拧不动，好像锈住了。"}
+{"id": "gen-011-5", "dlg": "gen-011", "scene": "房东修水管", "n": 5, "s": "en", "t": "zh", "src": "Okay, let me try. Can you hold this for me?"}
+{"id": "gen-011-6", "dlg": "gen-011", "scene": "房东修水管", "n": 6, "s": "zh", "t": "en", "src": "行。要不要我再拿条毛巾？"}
+{"id": "gen-012-1", "dlg": "gen-012", "scene": "同事午饭", "n": 1, "s": "en", "t": "zh", "src": "You going out, or did you bring something?"}
+{"id": "gen-012-2", "dlg": "gen-012", "scene": "同事午饭", "n": 2, "s": "zh", "t": "en", "src": "带了，昨晚剩的。你呢？"}
+{"id": "gen-012-3", "dlg": "gen-012", "scene": "同事午饭", "n": 3, "s": "en", "t": "zh", "src": "I was gonna try that noodle place Kevin keeps talking about."}
+{"id": "gen-012-4", "dlg": "gen-012", "scene": "同事午饭", "n": 4, "s": "zh", "t": "en", "src": "哦那家啊，我上周去了，排老长队。"}
+{"id": "gen-012-5", "dlg": "gen-012", "scene": "同事午饭", "n": 5, "s": "en", "t": "zh", "src": "Was it worth it, though?"}
+{"id": "gen-012-6", "dlg": "gen-012", "scene": "同事午饭", "n": 6, "s": "zh", "t": "en", "src": "汤还行。你要去就趁现在，晚了更没座。"}
+{"id": "gen-013-1", "dlg": "gen-013", "scene": "办公室借东西", "n": 1, "s": "en", "t": "zh", "src": "Do you still have that thing I lent Amy? The clicker?"}
+{"id": "gen-013-2", "dlg": "gen-013", "scene": "办公室借东西", "n": 2, "s": "zh", "t": "en", "src": "她给我了，我又给小周了。"}
+{"id": "gen-013-3", "dlg": "gen-013", "scene": "办公室借东西", "n": 3, "s": "en", "t": "zh", "src": "Of course you did. I need it at two."}
+{"id": "gen-013-4", "dlg": "gen-013", "scene": "办公室借东西", "n": 4, "s": "zh", "t": "en", "src": "急什么，他就在三号会议室。"}
+{"id": "gen-013-5", "dlg": "gen-013", "scene": "办公室借东西", "n": 5, "s": "en", "t": "zh", "src": "Can I just walk in? Aren't they in the middle of it?"}
+{"id": "gen-013-6", "dlg": "gen-013", "scene": "办公室借东西", "n": 6, "s": "zh", "t": "en", "src": "没事，门开着呢。实在不行先用我的。"}
+{"id": "gen-014-1", "dlg": "gen-014", "scene": "开会改时间", "n": 1, "s": "en", "t": "zh", "src": "Any chance we could push Thursday's thing back a bit?"}
+{"id": "gen-014-2", "dlg": "gen-014", "scene": "开会改时间", "n": 2, "s": "zh", "t": "en", "src": "往后挪多久？我四点有别的。"}
+{"id": "gen-014-3", "dlg": "gen-014", "scene": "开会改时间", "n": 3, "s": "en", "t": "zh", "src": "An hour? My flight doesn't land till one."}
+{"id": "gen-014-4", "dlg": "gen-014", "scene": "开会改时间", "n": 4, "s": "zh", "t": "en", "src": "那两点应该行，老板那边你问了吗？"}
+{"id": "gen-014-5", "dlg": "gen-014", "scene": "开会改时间", "n": 5, "s": "en", "t": "zh", "src": "Not yet. I figured I'd check with you first."}
+{"id": "gen-014-6", "dlg": "gen-014", "scene": "开会改时间", "n": 6, "s": "zh", "t": "en", "src": "行，她要是也可以，我来改邀请。"}
+{"id": "gen-015-1", "dlg": "gen-015", "scene": "朋友约周末", "n": 1, "s": "en", "t": "zh", "src": "What are you up to Saturday? We're thinking of hiking."}
+{"id": "gen-015-2", "dlg": "gen-015", "scene": "朋友约周末", "n": 2, "s": "zh", "t": "en", "src": "周六啊……上午得陪我妈去趟医院。没大事，复查。"}
+{"id": "gen-015-3", "dlg": "gen-015", "scene": "朋友约周末", "n": 3, "s": "en", "t": "zh", "src": "Oh good. We could leave after lunch, if that helps."}
+{"id": "gen-015-4", "dlg": "gen-015", "scene": "朋友约周末", "n": 4, "s": "zh", "t": "en", "src": "那还赶得上。去哪儿啊？远的就算了。"}
+{"id": "gen-015-5", "dlg": "gen-015", "scene": "朋友约周末", "n": 5, "s": "en", "t": "zh", "src": "Just the one by the reservoir. Jen's driving."}
+{"id": "gen-015-6", "dlg": "gen-015", "scene": "朋友约周末", "n": 6, "s": "zh", "t": "en", "src": "她开啊？那行，我带点吃的。"}
+{"id": "gen-016-1", "dlg": "gen-016", "scene": "朋友聊电影", "n": 1, "s": "en", "t": "zh", "src": "Okay, I finally watched it. You were so wrong about the ending."}
+{"id": "gen-016-2", "dlg": "gen-016", "scene": "朋友聊电影", "n": 2, "s": "zh", "t": "en", "src": "哪儿错了？他明明就没回去。"}
+{"id": "gen-016-3", "dlg": "gen-016", "scene": "朋友聊电影", "n": 3, "s": "en", "t": "zh", "src": "Then who left the key on the table?"}
+{"id": "gen-016-4", "dlg": "gen-016", "scene": "朋友聊电影", "n": 4, "s": "zh", "t": "en", "src": "可能是他妹啊，她不是一直有一把吗？"}
+{"id": "gen-016-5", "dlg": "gen-016", "scene": "朋友聊电影", "n": 5, "s": "en", "t": "zh", "src": "Huh. I totally forgot about that."}
+{"id": "gen-016-6", "dlg": "gen-016", "scene": "朋友聊电影", "n": 6, "s": "zh", "t": "en", "src": "是吧！你再看一遍开头就明白了。"}
+{"id": "gen-017-1", "dlg": "gen-017", "scene": "邻居打招呼", "n": 1, "s": "en", "t": "zh", "src": "Morning! Haven't seen you in a while."}
+{"id": "gen-017-2", "dlg": "gen-017", "scene": "邻居打招呼", "n": 2, "s": "zh", "t": "en", "src": "回了趟老家，昨天半夜才到。"}
+{"id": "gen-017-3", "dlg": "gen-017", "scene": "邻居打招呼", "n": 3, "s": "en", "t": "zh", "src": "That explains it. A package came for you. I've got it inside."}
+{"id": "gen-017-4", "dlg": "gen-017", "scene": "邻居打招呼", "n": 4, "s": "zh", "t": "en", "src": "太好了，我还以为丢了呢。大不大？"}
+{"id": "gen-017-5", "dlg": "gen-017", "scene": "邻居打招呼", "n": 5, "s": "en", "t": "zh", "src": "Not very, but it's heavier than it looks."}
+{"id": "gen-017-6", "dlg": "gen-017", "scene": "邻居打招呼", "n": 6, "s": "zh", "t": "en", "src": "那是我订的书。我晚上过来拿，方便吗？"}
+{"id": "gen-018-1", "dlg": "gen-018", "scene": "健身房", "n": 1, "s": "en", "t": "zh", "src": "Are you using this, or can I jump in?"}
+{"id": "gen-018-2", "dlg": "gen-018", "scene": "健身房", "n": 2, "s": "zh", "t": "en", "src": "还有两组，要不咱俩轮着来？"}
+{"id": "gen-018-3", "dlg": "gen-018", "scene": "健身房", "n": 3, "s": "en", "t": "zh", "src": "Sure. Mind if I take some of these off?"}
+{"id": "gen-018-4", "dlg": "gen-018", "scene": "健身房", "n": 4, "s": "zh", "t": "en", "src": "拿吧，回头我再加上。你做几个？"}
+{"id": "gen-018-5", "dlg": "gen-018", "scene": "健身房", "n": 5, "s": "en", "t": "zh", "src": "Eight, if my shoulder lets me."}
+{"id": "gen-018-6", "dlg": "gen-018", "scene": "健身房", "n": 6, "s": "zh", "t": "en", "src": "肩膀不行就别硬撑，我帮你看着。"}
+{"id": "gen-019-1", "dlg": "gen-019", "scene": "理发店", "n": 1, "s": "en", "t": "zh", "src": "So what are we doing today? Same as last time?"}
+{"id": "gen-019-2", "dlg": "gen-019", "scene": "理发店", "n": 2, "s": "zh", "t": "en", "src": "短一点吧，上次那样两边还是有点厚。"}
+{"id": "gen-019-3", "dlg": "gen-019", "scene": "理发店", "n": 3, "s": "en", "t": "zh", "src": "Got it. And the top? You want to keep the length?"}
+{"id": "gen-019-4", "dlg": "gen-019", "scene": "理发店", "n": 4, "s": "zh", "t": "en", "src": "上面别动太多，我想留着。"}
+{"id": "gen-019-5", "dlg": "gen-019", "scene": "理发店", "n": 5, "s": "en", "t": "zh", "src": "You've got it. Are you still parting it on the left?"}
+{"id": "gen-019-6", "dlg": "gen-019", "scene": "理发店", "n": 6, "s": "zh", "t": "en", "src": "最近改右边了，你看着办，别太怪就行。"}
+{"id": "gen-020-1", "dlg": "gen-020", "scene": "快递取件", "n": 1, "s": "en", "t": "zh", "src": "Hi, I got a text saying mine's here."}
+{"id": "gen-020-2", "dlg": "gen-020", "scene": "快递取件", "n": 2, "s": "zh", "t": "en", "src": "行，取件码报一下。"}
+{"id": "gen-020-3", "dlg": "gen-020", "scene": "快递取件", "n": 3, "s": "en", "t": "zh", "src": "Uh, it starts with a seven... hang on, it's dead."}
+{"id": "gen-020-4", "dlg": "gen-020", "scene": "快递取件", "n": 4, "s": "zh", "t": "en", "src": "没事，那手机尾号也行。"}
+{"id": "gen-020-5", "dlg": "gen-020", "scene": "快递取件", "n": 5, "s": "en", "t": "zh", "src": "Oh good. Four two six eight. It should be a big one."}
+{"id": "gen-020-6", "dlg": "gen-020", "scene": "快递取件", "n": 6, "s": "zh", "t": "en", "src": "大的没有，倒是有俩小的，都是你的？"}
+{"id": "gen-021-1", "dlg": "gen-021", "scene": "机场值机", "n": 1, "s": "en", "t": "zh", "src": "Morning. Can I still make the ten fifteen?"}
+{"id": "gen-021-2", "dlg": "gen-021", "scene": "机场值机", "n": 2, "s": "zh", "t": "en", "src": "来得及，护照给我一下。有要托运的吗？"}
+{"id": "gen-021-3", "dlg": "gen-021", "scene": "机场值机", "n": 3, "s": "en", "t": "zh", "src": "Just this one. The other's coming with me."}
+{"id": "gen-021-4", "dlg": "gen-021", "scene": "机场值机", "n": 4, "s": "zh", "t": "en", "src": "那个里面有充电宝吗？有的话得拿出来。"}
+{"id": "gen-021-5", "dlg": "gen-021", "scene": "机场值机", "n": 5, "s": "en", "t": "zh", "src": "It's in my backpack, so we're good, right?"}
+{"id": "gen-021-6", "dlg": "gen-021", "scene": "机场值机", "n": 6, "s": "zh", "t": "en", "src": "行。靠窗的没了，过道的可以吗？"}
+{"id": "gen-022-1", "dlg": "gen-022", "scene": "火车站买票", "n": 1, "s": "en", "t": "zh", "src": "Two to Suzhou, please. The earlier the better."}
+{"id": "gen-022-2", "dlg": "gen-022", "scene": "火车站买票", "n": 2, "s": "zh", "t": "en", "src": "最早那趟只剩一张了。"}
+{"id": "gen-022-3", "dlg": "gen-022", "scene": "火车站买票", "n": 3, "s": "en", "t": "zh", "src": "Hmm. What about the one after that?"}
+{"id": "gen-022-4", "dlg": "gen-022", "scene": "火车站买票", "n": 4, "s": "zh", "t": "en", "src": "有，不过是站票，得站半个多小时。"}
+{"id": "gen-022-5", "dlg": "gen-022", "scene": "火车站买票", "n": 5, "s": "en", "t": "zh", "src": "That's not bad. She won't love it, though."}
+{"id": "gen-022-6", "dlg": "gen-022", "scene": "火车站买票", "n": 6, "s": "zh", "t": "en", "src": "要不下一班？晚二十分钟，俩人能挨着坐。"}
+{"id": "gen-023-1", "dlg": "gen-023", "scene": "地铁换乘", "n": 1, "s": "en", "t": "zh", "src": "Sorry, is this the way to Line 2?"}
+{"id": "gen-023-2", "dlg": "gen-023", "scene": "地铁换乘", "n": 2, "s": "zh", "t": "en", "src": "不是，你走反了，得往回走。"}
+{"id": "gen-023-3", "dlg": "gen-023", "scene": "地铁换乘", "n": 3, "s": "en", "t": "zh", "src": "Seriously? I just came from there."}
+{"id": "gen-023-4", "dlg": "gen-023", "scene": "地铁换乘", "n": 4, "s": "zh", "t": "en", "src": "看见那个卖花的没？在那儿左拐。"}
+{"id": "gen-023-5", "dlg": "gen-023", "scene": "地铁换乘", "n": 5, "s": "en", "t": "zh", "src": "Got it. And then it's straight down?"}
+{"id": "gen-023-6", "dlg": "gen-023", "scene": "地铁换乘", "n": 6, "s": "zh", "t": "en", "src": "下去以后别上第一个，那是反方向的。"}
+{"id": "gen-024-1", "dlg": "gen-024", "scene": "景点买票", "n": 1, "s": "en", "t": "zh", "src": "Do you have a student rate?"}
+{"id": "gen-024-2", "dlg": "gen-024", "scene": "景点买票", "n": 2, "s": "zh", "t": "en", "src": "有，带学生证了吗？"}
+{"id": "gen-024-3", "dlg": "gen-024", "scene": "景点买票", "n": 3, "s": "en", "t": "zh", "src": "I've got a photo of it. Will that do?"}
+{"id": "gen-024-4", "dlg": "gen-024", "scene": "景点买票", "n": 4, "s": "zh", "t": "en", "src": "按理说不行……算了，让我看看。"}
+{"id": "gen-024-5", "dlg": "gen-024", "scene": "景点买票", "n": 5, "s": "en", "t": "zh", "src": "Thanks so much. Does it include the tower?"}
+{"id": "gen-024-6", "dlg": "gen-024", "scene": "景点买票", "n": 6, "s": "zh", "t": "en", "src": "不包，那个上去再买，不过四点半就停了。"}
+{"id": "gen-025-1", "dlg": "gen-025", "scene": "拍照请人帮忙", "n": 1, "s": "en", "t": "zh", "src": "Excuse me, would you mind taking one of us?"}
+{"id": "gen-025-2", "dlg": "gen-025", "scene": "拍照请人帮忙", "n": 2, "s": "zh", "t": "en", "src": "行啊，横的竖的？"}
+{"id": "gen-025-3", "dlg": "gen-025", "scene": "拍照请人帮忙", "n": 3, "s": "en", "t": "zh", "src": "Either's fine. Just get the whole bridge in."}
+{"id": "gen-025-4", "dlg": "gen-025", "scene": "拍照请人帮忙", "n": 4, "s": "zh", "t": "en", "src": "那你们得往右点儿，有根杆子挡着呢。"}
+{"id": "gen-025-5", "dlg": "gen-025", "scene": "拍照请人帮忙", "n": 5, "s": "en", "t": "zh", "src": "Here? Or keep going?"}
+{"id": "gen-025-6", "dlg": "gen-025", "scene": "拍照请人帮忙", "n": 6, "s": "zh", "t": "en", "src": "好，就那儿！哎，他闭眼了，再来一张。"}
+{"id": "gen-026-1", "dlg": "gen-026", "scene": "咖啡店", "n": 1, "s": "en", "t": "zh", "src": "Can I get a large latte with oat milk?"}
+{"id": "gen-026-2", "dlg": "gen-026", "scene": "咖啡店", "n": 2, "s": "zh", "t": "en", "src": "燕麦奶刚用完，豆奶行吗？"}
+{"id": "gen-026-3", "dlg": "gen-026", "scene": "咖啡店", "n": 3, "s": "en", "t": "zh", "src": "I'd rather not. Just regular, then. Iced."}
+{"id": "gen-026-4", "dlg": "gen-026", "scene": "咖啡店", "n": 4, "s": "zh", "t": "en", "src": "好的，在这儿喝还是带走？"}
+{"id": "gen-026-5", "dlg": "gen-026", "scene": "咖啡店", "n": 5, "s": "en", "t": "zh", "src": "To go. Oh, and one of those, the one on the left."}
+{"id": "gen-026-6", "dlg": "gen-026", "scene": "咖啡店", "n": 6, "s": "zh", "t": "en", "src": "这个要热一下吗？热的话得等两分钟。"}
+{"id": "gen-027-1", "dlg": "gen-027", "scene": "服装店试衣服", "n": 1, "s": "en", "t": "zh", "src": "This one's a bit tight across the shoulders."}
+{"id": "gen-027-2", "dlg": "gen-027", "scene": "服装店试衣服", "n": 2, "s": "zh", "t": "en", "src": "那我给您拿大一号的。"}
+{"id": "gen-027-3", "dlg": "gen-027", "scene": "服装店试衣服", "n": 3, "s": "en", "t": "zh", "src": "Do you have it in the green too?"}
+{"id": "gen-027-4", "dlg": "gen-027", "scene": "服装店试衣服", "n": 4, "s": "zh", "t": "en", "src": "绿的有，可大号就剩模特身上那件了。"}
+{"id": "gen-027-5", "dlg": "gen-027", "scene": "服装店试衣服", "n": 5, "s": "en", "t": "zh", "src": "Would it be a pain to take it off her?"}
+{"id": "gen-027-6", "dlg": "gen-027", "scene": "服装店试衣服", "n": 6, "s": "zh", "t": "en", "src": "不麻烦，您先试着这件黑的，看合不合身。"}
+{"id": "gen-028-1", "dlg": "gen-028", "scene": "电话订餐", "n": 1, "s": "en", "t": "zh", "src": "Hi, I'd like to order for delivery."}
+{"id": "gen-028-2", "dlg": "gen-028", "scene": "电话订餐", "n": 2, "s": "zh", "t": "en", "src": "好嘞，您说。"}
+{"id": "gen-028-3", "dlg": "gen-028", "scene": "电话订餐", "n": 3, "s": "en", "t": "zh", "src": "Two beef noodles, one without the green stuff."}
+{"id": "gen-028-4", "dlg": "gen-028", "scene": "电话订餐", "n": 4, "s": "zh", "t": "en", "src": "香菜还是葱？还是都不要？"}
+{"id": "gen-028-5", "dlg": "gen-028", "scene": "电话订餐", "n": 5, "s": "en", "t": "zh", "src": "Just the first one. He's fine with the other."}
+{"id": "gen-028-6", "dlg": "gen-028", "scene": "电话订餐", "n": 6, "s": "zh", "t": "en", "src": "明白。送到上次那个地址吗？大概四十分钟。"}
+{"id": "gen-029-1", "dlg": "gen-029", "scene": "学校接孩子", "n": 1, "s": "en", "t": "zh", "src": "Hey, have the second graders come out yet?"}
+{"id": "gen-029-2", "dlg": "gen-029", "scene": "学校接孩子", "n": 2, "s": "zh", "t": "en", "src": "还没呢，听说今天要晚十分钟。"}
+{"id": "gen-029-3", "dlg": "gen-029", "scene": "学校接孩子", "n": 3, "s": "en", "t": "zh", "src": "Again? We've got swimming at five."}
+{"id": "gen-029-4", "dlg": "gen-029", "scene": "学校接孩子", "n": 4, "s": "zh", "t": "en", "src": "我们家那个也是，天天踩着点儿。"}
+{"id": "gen-029-5", "dlg": "gen-029", "scene": "学校接孩子", "n": 5, "s": "en", "t": "zh", "src": "Is yours still doing it? Swimming, I mean."}
+{"id": "gen-029-6", "dlg": "gen-029", "scene": "学校接孩子", "n": 6, "s": "zh", "t": "en", "src": "早不去了，现在改打球了，他爸非让去。"}
+{"id": "gen-030-1", "dlg": "gen-030", "scene": "家长会", "n": 1, "s": "en", "t": "zh", "src": "So you're Leo's mom? He talks about your daughter all the time."}
+{"id": "gen-030-2", "dlg": "gen-030", "scene": "家长会", "n": 2, "s": "zh", "t": "en", "src": "是吗？她在家倒是很少提，问啥都说还行。"}
+{"id": "gen-030-3", "dlg": "gen-030", "scene": "家长会", "n": 3, "s": "en", "t": "zh", "src": "Ha, same here. Did you see the math scores yet?"}
+{"id": "gen-030-4", "dlg": "gen-030", "scene": "家长会", "n": 4, "s": "zh", "t": "en", "src": "看了，她这次掉得有点多，你家那个呢？"}
+{"id": "gen-030-5", "dlg": "gen-030", "scene": "家长会", "n": 5, "s": "en", "t": "zh", "src": "Went up, actually. I think that Tuesday thing is helping."}
+{"id": "gen-030-6", "dlg": "gen-030", "scene": "家长会", "n": 6, "s": "zh", "t": "en", "src": "周二那个？还有名额的话，我也想给她报一个。"}
+{"id": "gen-031-1", "dlg": "gen-031", "scene": "生日聚会", "n": 1, "s": "en", "t": "zh", "src": "Don't let her see it. It's still in my bag."}
+{"id": "gen-031-2", "dlg": "gen-031", "scene": "生日聚会", "n": 2, "s": "zh", "t": "en", "src": "放心，她在厨房呢。你买的啥呀？"}
+{"id": "gen-031-3", "dlg": "gen-031", "scene": "生日聚会", "n": 3, "s": "en", "t": "zh", "src": "Remember that thing she kept picking up at the market?"}
+{"id": "gen-031-4", "dlg": "gen-031", "scene": "生日聚会", "n": 4, "s": "zh", "t": "en", "src": "那个蓝色的杯子？完了，我也买了一个。"}
+{"id": "gen-031-5", "dlg": "gen-031", "scene": "生日聚会", "n": 5, "s": "en", "t": "zh", "src": "You're kidding. Okay, give yours first, and I'll act surprised."}
+{"id": "gen-031-6", "dlg": "gen-031", "scene": "生日聚会", "n": 6, "s": "zh", "t": "en", "src": "别别别，还是你先吧，我那个还能退。"}
+{"id": "gen-032-1", "dlg": "gen-032", "scene": "天气聊天", "n": 1, "s": "en", "t": "zh", "src": "Can you believe this? It was sunny like ten minutes ago."}
+{"id": "gen-032-2", "dlg": "gen-032", "scene": "天气聊天", "n": 2, "s": "zh", "t": "en", "src": "可不是嘛，我衣服还在外面晾着呢。"}
+{"id": "gen-032-3", "dlg": "gen-032", "scene": "天气聊天", "n": 3, "s": "en", "t": "zh", "src": "Oh no. Is anybody home to grab them?"}
+{"id": "gen-032-4", "dlg": "gen-032", "scene": "天气聊天", "n": 4, "s": "zh", "t": "en", "src": "我爸在，不过他一睡着，打雷都叫不醒。"}
+{"id": "gen-032-5", "dlg": "gen-032", "scene": "天气聊天", "n": 5, "s": "en", "t": "zh", "src": "Then call him. It's only going to get worse."}
+{"id": "gen-032-6", "dlg": "gen-032", "scene": "天气聊天", "n": 6, "s": "zh", "t": "en", "src": "打了两个了，没接。算了，再洗一遍吧。"}
+{"id": "gen-033-1", "dlg": "gen-033", "scene": "找钥匙", "n": 1, "s": "en", "t": "zh", "src": "Have you seen them? I swear I left them right here."}
+{"id": "gen-033-2", "dlg": "gen-033", "scene": "找钥匙", "n": 2, "s": "zh", "t": "en", "src": "你昨天穿的那件外套，兜里翻了没？"}
+{"id": "gen-033-3", "dlg": "gen-033", "scene": "找钥匙", "n": 3, "s": "en", "t": "zh", "src": "First place I looked. Just some receipts and a mint."}
+{"id": "gen-033-4", "dlg": "gen-033", "scene": "找钥匙", "n": 4, "s": "zh", "t": "en", "src": "那你回来以后还去过哪儿？"}
+{"id": "gen-033-5", "dlg": "gen-033", "scene": "找钥匙", "n": 5, "s": "en", "t": "zh", "src": "Nowhere. Well, I took the trash out, and then fed the cat."}
+{"id": "gen-033-6", "dlg": "gen-033", "scene": "找钥匙", "n": 6, "s": "zh", "t": "en", "src": "猫粮袋子里看看……你看，这不在这儿嘛。"}
+{"id": "gen-034-1", "dlg": "gen-034", "scene": "修电脑", "n": 1, "s": "en", "t": "zh", "src": "It just freezes. Then the fan goes crazy, like it's about to take off."}
+{"id": "gen-034-2", "dlg": "gen-034", "scene": "修电脑", "n": 2, "s": "zh", "t": "en", "src": "多久了？是装了什么以后才这样的吗？"}
+{"id": "gen-034-3", "dlg": "gen-034", "scene": "修电脑", "n": 3, "s": "en", "t": "zh", "src": "Maybe a week? My nephew put some game on it."}
+{"id": "gen-034-4", "dlg": "gen-034", "scene": "修电脑", "n": 4, "s": "zh", "t": "en", "src": "那就难怪了。他删了没有？"}
+{"id": "gen-034-5", "dlg": "gen-034", "scene": "修电脑", "n": 5, "s": "en", "t": "zh", "src": "He says he did, but I don't really buy it."}
+{"id": "gen-034-6", "dlg": "gen-034", "scene": "修电脑", "n": 6, "s": "zh", "t": "en", "src": "行，我看看。里面有要紧的东西先拷出来。"}
+{"id": "gen-035-1", "dlg": "gen-035", "scene": "宠物店", "n": 1, "s": "en", "t": "zh", "src": "Excuse me, is the little gray one in the window still available?"}
+{"id": "gen-035-2", "dlg": "gen-035", "scene": "宠物店", "n": 2, "s": "zh", "t": "en", "src": "您说那只兔子啊？上午刚有人问过，还没定。"}
+{"id": "gen-035-3", "dlg": "gen-035", "scene": "宠物店", "n": 3, "s": "en", "t": "zh", "src": "Is it okay with dogs? Ours is big, but he's a total chicken."}
+{"id": "gen-035-4", "dlg": "gen-035", "scene": "宠物店", "n": 4, "s": "zh", "t": "en", "src": "那得慢慢来，一开始别让它俩待一块儿。"}
+{"id": "gen-035-5", "dlg": "gen-035", "scene": "宠物店", "n": 5, "s": "en", "t": "zh", "src": "Makes sense. What does it eat? Please don't say carrots."}
+{"id": "gen-035-6", "dlg": "gen-035", "scene": "宠物店", "n": 6, "s": "zh", "t": "en", "src": "主要吃草，胡萝卜偶尔给一点就行。"}
+{"id": "gen-036-1", "dlg": "gen-036", "scene": "婚礼上聊天", "n": 1, "s": "en", "t": "zh", "src": "I can't believe he actually cried. Did you catch that?"}
+{"id": "gen-036-2", "dlg": "gen-036", "scene": "婚礼上聊天", "n": 2, "s": "zh", "t": "en", "src": "看见了！她还没走到一半，他就不行了。"}
+{"id": "gen-036-3", "dlg": "gen-036", "scene": "婚礼上聊天", "n": 3, "s": "en", "t": "zh", "src": "So how do you know them? Bride's side?"}
+{"id": "gen-036-4", "dlg": "gen-036", "scene": "婚礼上聊天", "n": 4, "s": "zh", "t": "en", "src": "算是吧，我俩大学住一个屋。你呢？"}
+{"id": "gen-036-5", "dlg": "gen-036", "scene": "婚礼上聊天", "n": 5, "s": "en", "t": "zh", "src": "I work with him. He owes me for covering last Friday."}
+{"id": "gen-036-6", "dlg": "gen-036", "scene": "婚礼上聊天", "n": 6, "s": "zh", "t": "en", "src": "怪不得，她说他那天忙着改誓词呢。"}
+{"id": "gen-037-1", "dlg": "gen-037", "scene": "道歉和好", "n": 1, "s": "en", "t": "zh", "src": "Hey, got a minute? I've been feeling bad about the other day."}
+{"id": "gen-037-2", "dlg": "gen-037", "scene": "道歉和好", "n": 2, "s": "zh", "t": "en", "src": "你要说开会那事儿吧？"}
+{"id": "gen-037-3", "dlg": "gen-037", "scene": "道歉和好", "n": 3, "s": "en", "t": "zh", "src": "Yeah. I shouldn't have said it like that, not in front of everyone."}
+{"id": "gen-037-4", "dlg": "gen-037", "scene": "道歉和好", "n": 4, "s": "zh", "t": "en", "src": "说实话，当时是挺下不来台的。"}
+{"id": "gen-037-5", "dlg": "gen-037", "scene": "道歉和好", "n": 5, "s": "en", "t": "zh", "src": "I know. You were right about the dates, too. I checked."}
+{"id": "gen-037-6", "dlg": "gen-037", "scene": "道歉和好", "n": 6, "s": "zh", "t": "en", "src": "行啦，过去了。中午一起吃饭？你请啊。"}
+{"id": "gen-038-1", "dlg": "gen-038", "scene": "借钱还钱", "n": 1, "s": "en", "t": "zh", "src": "Before I forget, here's the fifty from the concert."}
+{"id": "gen-038-2", "dlg": "gen-038", "scene": "借钱还钱", "n": 2, "s": "zh", "t": "en", "src": "哎，不是四十吗？"}
+{"id": "gen-038-3", "dlg": "gen-038", "scene": "借钱还钱", "n": 3, "s": "en", "t": "zh", "src": "Forty for the ticket. You got me a drink too, remember?"}
+{"id": "gen-038-4", "dlg": "gen-038", "scene": "借钱还钱", "n": 4, "s": "zh", "t": "en", "src": "那个就算了，上回打车还是你掏的呢。"}
+{"id": "gen-038-5", "dlg": "gen-038", "scene": "借钱还钱", "n": 5, "s": "en", "t": "zh", "src": "Fine, but then I'm getting the popcorn tonight."}
+{"id": "gen-038-6", "dlg": "gen-038", "scene": "借钱还钱", "n": 6, "s": "zh", "t": "en", "src": "行啊，那我要大份的，可别反悔。"}
+{"id": "gen-039-1", "dlg": "gen-039", "scene": "找工作面试", "n": 1, "s": "en", "t": "zh", "src": "Thanks for coming in. Did you have any trouble finding us?"}
+{"id": "gen-039-2", "dlg": "gen-039", "scene": "找工作面试", "n": 2, "s": "zh", "t": "en", "src": "还好，就是一开始走错楼了，幸亏出来得早。"}
+{"id": "gen-039-3", "dlg": "gen-039", "scene": "找工作面试", "n": 3, "s": "en", "t": "zh", "src": "Happens a lot. So, why are you leaving your current job?"}
+{"id": "gen-039-4", "dlg": "gen-039", "scene": "找工作面试", "n": 4, "s": "zh", "t": "en", "src": "那边挺好的，就是做了三年，想换点新的。"}
+{"id": "gen-039-5", "dlg": "gen-039", "scene": "找工作面试", "n": 5, "s": "en", "t": "zh", "src": "Fair enough. This one means some weekends. Would that be a problem?"}
+{"id": "gen-039-6", "dlg": "gen-039", "scene": "找工作面试", "n": 6, "s": "zh", "t": "en", "src": "偶尔的话没问题，一般一个月几次？"}
+{"id": "gen-040-1", "dlg": "gen-040", "scene": "餐厅点菜", "n": 1, "s": "en", "t": "zh", "src": "Okay, so what's good here? That fish on the next table looks amazing."}
+{"id": "gen-040-2", "dlg": "gen-040", "scene": "餐厅点菜", "n": 2, "s": "zh", "t": "en", "src": "那个啊，是招牌，不过有点辣，能吃吗？"}
+{"id": "gen-040-3", "dlg": "gen-040", "scene": "餐厅点菜", "n": 3, "s": "en", "t": "zh", "src": "A little is fine. Can they go easy on it?"}
+{"id": "gen-040-4", "dlg": "gen-040", "scene": "餐厅点菜", "n": 4, "s": "zh", "t": "en", "src": "行，让师傅少放点。一条够咱俩吃了。"}
+{"id": "gen-040-5", "dlg": "gen-040", "scene": "餐厅点菜", "n": 5, "s": "en", "t": "zh", "src": "Then let's get one. And something green, maybe?"}
+{"id": "gen-040-6", "dlg": "gen-040", "scene": "餐厅点菜", "n": 6, "s": "zh", "t": "en", "src": "来个蒜蓉的吧，你上次不是说好吃吗？"}
+{"id": "gen-041-1", "dlg": "gen-041", "scene": "超市结账", "n": 1, "s": "en", "t": "zh", "src": "Hi, sorry, I think this one rang up twice."}
+{"id": "gen-041-2", "dlg": "gen-041", "scene": "超市结账", "n": 2, "s": "zh", "t": "en", "src": "我看看啊……还真是，多扫了一个。"}
+{"id": "gen-041-3", "dlg": "gen-041", "scene": "超市结账", "n": 3, "s": "en", "t": "zh", "src": "No worries. Oh, and are these still buy one, get one?"}
+{"id": "gen-041-4", "dlg": "gen-041", "scene": "超市结账", "n": 4, "s": "zh", "t": "en", "src": "那个昨天就结束了，现在是第二件半价。"}
+{"id": "gen-041-5", "dlg": "gen-041", "scene": "超市结账", "n": 5, "s": "en", "t": "zh", "src": "Huh. Then I'll just take the one."}
+{"id": "gen-041-6", "dlg": "gen-041", "scene": "超市结账", "n": 6, "s": "zh", "t": "en", "src": "行，那这个我也给您退了。要袋子吗？"}
+{"id": "gen-042-1", "dlg": "gen-042", "scene": "打车", "n": 1, "s": "en", "t": "zh", "src": "Hey, can you pop the trunk? This one's pretty heavy."}
+{"id": "gen-042-2", "dlg": "gen-042", "scene": "打车", "n": 2, "s": "zh", "t": "en", "src": "开了开了，我帮您抬吧。去哪个航站楼？"}
+{"id": "gen-042-3", "dlg": "gen-042", "scene": "打车", "n": 3, "s": "en", "t": "zh", "src": "Two. My flight's at six, so are we gonna make it?"}
+{"id": "gen-042-4", "dlg": "gen-042", "scene": "打车", "n": 4, "s": "zh", "t": "en", "src": "走高架的话没问题，就是得多收个过路费。"}
+{"id": "gen-042-5", "dlg": "gen-042", "scene": "打车", "n": 5, "s": "en", "t": "zh", "src": "That's fine, do it. How much extra are we talking?"}
+{"id": "gen-042-6", "dlg": "gen-042", "scene": "打车", "n": 6, "s": "zh", "t": "en", "src": "十块。对了，后备箱那个，到了别忘了拿。"}
+{"id": "gen-043-1", "dlg": "gen-043", "scene": "问路", "n": 1, "s": "en", "t": "zh", "src": "Excuse me, is there a subway station around here?"}
+{"id": "gen-043-2", "dlg": "gen-043", "scene": "问路", "n": 2, "s": "zh", "t": "en", "src": "有啊，前面路口左拐，看见银行再走两步。"}
+{"id": "gen-043-3", "dlg": "gen-043", "scene": "问路", "n": 3, "s": "en", "t": "zh", "src": "The one with the red sign? I think I passed it."}
+{"id": "gen-043-4", "dlg": "gen-043", "scene": "问路", "n": 4, "s": "zh", "t": "en", "src": "不是那家，是它对面那个，蓝牌子的。"}
+{"id": "gen-043-5", "dlg": "gen-043", "scene": "问路", "n": 5, "s": "en", "t": "zh", "src": "Got it. Is it walkable, or should I grab a bike?"}
+{"id": "gen-043-6", "dlg": "gen-043", "scene": "问路", "n": 6, "s": "zh", "t": "en", "src": "走着就行，也就五分钟。骑车反倒得绕。"}
+{"id": "gen-044-1", "dlg": "gen-044", "scene": "酒店入住", "n": 1, "s": "en", "t": "zh", "src": "Hi, I've got a reservation under Miller. Two nights."}
+{"id": "gen-044-2", "dlg": "gen-044", "scene": "酒店入住", "n": 2, "s": "zh", "t": "en", "src": "查到了，是大床房，两晚，含早餐。"}
+{"id": "gen-044-3", "dlg": "gen-044", "scene": "酒店入住", "n": 3, "s": "en", "t": "zh", "src": "Great. Any chance of something higher up? It's kinda noisy down here."}
+{"id": "gen-044-4", "dlg": "gen-044", "scene": "酒店入住", "n": 4, "s": "zh", "t": "en", "src": "十二楼还有一间，不过是背面的，看不到江。"}
+{"id": "gen-044-5", "dlg": "gen-044", "scene": "酒店入住", "n": 5, "s": "en", "t": "zh", "src": "I'll take quiet over the view. Same price?"}
+{"id": "gen-044-6", "dlg": "gen-044", "scene": "酒店入住", "n": 6, "s": "zh", "t": "en", "src": "一样的。早餐在二楼，七点开始，到十点。"}
+{"id": "gen-045-1", "dlg": "gen-045", "scene": "酒店前台报修", "n": 1, "s": "en", "t": "zh", "src": "So, the AC in my room's doing this weird thing."}
+{"id": "gen-045-2", "dlg": "gen-045", "scene": "酒店前台报修", "n": 2, "s": "zh", "t": "en", "src": "是不制冷，还是声音大？"}
+{"id": "gen-045-3", "dlg": "gen-045", "scene": "酒店前台报修", "n": 3, "s": "en", "t": "zh", "src": "Both, actually. And now it's dripping right onto the desk."}
+{"id": "gen-045-4", "dlg": "gen-045", "scene": "酒店前台报修", "n": 4, "s": "zh", "t": "en", "src": "哎呀，那您先把桌上东西挪开，我叫人上去。"}
+{"id": "gen-045-5", "dlg": "gen-045", "scene": "酒店前台报修", "n": 5, "s": "en", "t": "zh", "src": "Already did. How long's he gonna be?"}
+{"id": "gen-045-6", "dlg": "gen-045", "scene": "酒店前台报修", "n": 6, "s": "zh", "t": "en", "src": "十分钟左右。实在修不好，就给您换一间。"}
+{"id": "gen-046-1", "dlg": "gen-046", "scene": "药店买药", "n": 1, "s": "en", "t": "zh", "src": "Do you have anything for a sore throat? It started last night."}
+{"id": "gen-046-2", "dlg": "gen-046", "scene": "药店买药", "n": 2, "s": "zh", "t": "en", "src": "发烧吗？咳不咳？"}
+{"id": "gen-046-3", "dlg": "gen-046", "scene": "药店买药", "n": 3, "s": "en", "t": "zh", "src": "No fever. Just a little cough, mostly in the morning."}
+{"id": "gen-046-4", "dlg": "gen-046", "scene": "药店买药", "n": 4, "s": "zh", "t": "en", "src": "那先吃这个含片，再配盒冲剂就行。"}
+{"id": "gen-046-5", "dlg": "gen-046", "scene": "药店买药", "n": 5, "s": "en", "t": "zh", "src": "Will either one knock me out? I've gotta drive later."}
+{"id": "gen-046-6", "dlg": "gen-046", "scene": "药店买药", "n": 6, "s": "zh", "t": "en", "src": "含片不会。冲剂也还好，不放心就晚上再喝。"}
+{"id": "gen-047-1", "dlg": "gen-047", "scene": "看病挂号", "n": 1, "s": "en", "t": "zh", "src": "I twisted my ankle. Which department do I even go to?"}
+{"id": "gen-047-2", "dlg": "gen-047", "scene": "看病挂号", "n": 2, "s": "zh", "t": "en", "src": "挂骨科吧。能走吗？要不要借个轮椅？"}
+{"id": "gen-047-3", "dlg": "gen-047", "scene": "看病挂号", "n": 3, "s": "en", "t": "zh", "src": "I can hop. Is there a long wait?"}
+{"id": "gen-047-4", "dlg": "gen-047", "scene": "看病挂号", "n": 4, "s": "zh", "t": "en", "src": "普通号前面还有二十个，专家号下午才有。"}
+{"id": "gen-047-5", "dlg": "gen-047", "scene": "看病挂号", "n": 5, "s": "en", "t": "zh", "src": "Yeah, I can't wait that long. The first one, then."}
+{"id": "gen-047-6", "dlg": "gen-047", "scene": "看病挂号", "n": 6, "s": "zh", "t": "en", "src": "好，三楼右手边。电梯在您后面。"}
+{"id": "gen-048-1", "dlg": "gen-048", "scene": "银行办卡", "n": 1, "s": "en", "t": "zh", "src": "I need to open an account. My company's paying me through this bank."}
+{"id": "gen-048-2", "dlg": "gen-048", "scene": "银行办卡", "n": 2, "s": "zh", "t": "en", "src": "好的，护照带了吗？还有工作证明。"}
+{"id": "gen-048-3", "dlg": "gen-048", "scene": "银行办卡", "n": 3, "s": "en", "t": "zh", "src": "Got the passport. Would a letter from HR work?"}
+{"id": "gen-048-4", "dlg": "gen-048", "scene": "银行办卡", "n": 4, "s": "zh", "t": "en", "src": "得有公章才行，您那个盖了吗？"}
+{"id": "gen-048-5", "dlg": "gen-048", "scene": "银行办卡", "n": 5, "s": "en", "t": "zh", "src": "There's a stamp at the bottom, see? Is that the one?"}
+{"id": "gen-048-6", "dlg": "gen-048", "scene": "银行办卡", "n": 6, "s": "zh", "t": "en", "src": "对，就是它。那先填一下这张表吧。"}
+{"id": "gen-049-1", "dlg": "gen-049", "scene": "手机店", "n": 1, "s": "en", "t": "zh", "src": "My battery's been dying way too fast. Can you take a look?"}
+{"id": "gen-049-2", "dlg": "gen-049", "scene": "手机店", "n": 2, "s": "zh", "t": "en", "src": "用多久了？有两年了吧？"}
+{"id": "gen-049-3", "dlg": "gen-049", "scene": "手机店", "n": 3, "s": "en", "t": "zh", "src": "Almost three. Is it even worth fixing, or should I just upgrade?"}
+{"id": "gen-049-4", "dlg": "gen-049", "scene": "手机店", "n": 4, "s": "zh", "t": "en", "src": "换一个两百多，别的没毛病的话，挺划算的。"}
+{"id": "gen-049-5", "dlg": "gen-049", "scene": "手机店", "n": 5, "s": "en", "t": "zh", "src": "Would I lose my photos, though?"}
+{"id": "gen-049-6", "dlg": "gen-049", "scene": "手机店", "n": 6, "s": "zh", "t": "en", "src": "一般不会，不过保险起见，还是先备份一下。"}
+{"id": "gen-050-1", "dlg": "gen-050", "scene": "租房看房", "n": 1, "s": "en", "t": "zh", "src": "So this is the second bedroom. It gets the morning sun."}
+{"id": "gen-050-2", "dlg": "gen-050", "scene": "租房看房", "n": 2, "s": "zh", "t": "en", "src": "是挺亮的。不过比我想的小一点。"}
+{"id": "gen-050-3", "dlg": "gen-050", "scene": "租房看房", "n": 3, "s": "en", "t": "zh", "src": "Yeah, the last tenant used it as an office."}
+{"id": "gen-050-4", "dlg": "gen-050", "scene": "租房看房", "n": 4, "s": "zh", "t": "en", "src": "那张桌子是他的吧？还留着吗？"}
+{"id": "gen-050-5", "dlg": "gen-050", "scene": "租房看房", "n": 5, "s": "en", "t": "zh", "src": "He left it behind. It's yours if you want it."}
+{"id": "gen-050-6", "dlg": "gen-050", "scene": "租房看房", "n": 6, "s": "zh", "t": "en", "src": "行啊，那就别搬走了。"}
+{"id": "gen-051-1", "dlg": "gen-051", "scene": "房东修水管", "n": 1, "s": "en", "t": "zh", "src": "Hey, I heard it's leaking again?"}
+{"id": "gen-051-2", "dlg": "gen-051", "scene": "房东修水管", "n": 2, "s": "zh", "t": "en", "src": "对，就水槽底下那儿，昨晚开始的。"}
+{"id": "gen-051-3", "dlg": "gen-051", "scene": "房东修水管", "n": 3, "s": "en", "t": "zh", "src": "Did you put anything under it?"}
+{"id": "gen-051-4", "dlg": "gen-051", "scene": "房东修水管", "n": 4, "s": "zh", "t": "en", "src": "放了个盆，早上起来都快满了。"}
+{"id": "gen-051-5", "dlg": "gen-051", "scene": "房东修水管", "n": 5, "s": "en", "t": "zh", "src": "Okay, can you turn that off for me? The little one."}
+{"id": "gen-051-6", "dlg": "gen-051", "scene": "房东修水管", "n": 6, "s": "zh", "t": "en", "src": "这个？拧不动啊，还是你来吧。"}
+{"id": "gen-052-1", "dlg": "gen-052", "scene": "同事午饭", "n": 1, "s": "en", "t": "zh", "src": "Are you heading out, or did you bring yours?"}
+{"id": "gen-052-2", "dlg": "gen-052", "scene": "同事午饭", "n": 2, "s": "zh", "t": "en", "src": "带了，昨天剩的。你呢？"}
+{"id": "gen-052-3", "dlg": "gen-052", "scene": "同事午饭", "n": 3, "s": "en", "t": "zh", "src": "I was gonna try that noodle place."}
+{"id": "gen-052-4", "dlg": "gen-052", "scene": "同事午饭", "n": 4, "s": "zh", "t": "en", "src": "哦那家啊，我上礼拜去过，排了好久。"}
+{"id": "gen-052-5", "dlg": "gen-052", "scene": "同事午饭", "n": 5, "s": "en", "t": "zh", "src": "Was it worth it, though?"}
+{"id": "gen-052-6", "dlg": "gen-052", "scene": "同事午饭", "n": 6, "s": "zh", "t": "en", "src": "汤还行，别点辣的，真受不了。"}
+{"id": "gen-053-1", "dlg": "gen-053", "scene": "办公室借东西", "n": 1, "s": "en", "t": "zh", "src": "Sorry to bug you. Do you have a charger I could borrow?"}
+{"id": "gen-053-2", "dlg": "gen-053", "scene": "办公室借东西", "n": 2, "s": "zh", "t": "en", "src": "有是有，不知道插口对不对。你看看。"}
+{"id": "gen-053-3", "dlg": "gen-053", "scene": "办公室借东西", "n": 3, "s": "en", "t": "zh", "src": "Oh, that's the old kind. Mine's the other one."}
+{"id": "gen-053-4", "dlg": "gen-053", "scene": "办公室借东西", "n": 4, "s": "zh", "t": "en", "src": "那你问问小王，他好像有。"}
+{"id": "gen-053-5", "dlg": "gen-053", "scene": "办公室借东西", "n": 5, "s": "en", "t": "zh", "src": "I did. He lent it to someone this morning."}
+{"id": "gen-053-6", "dlg": "gen-053", "scene": "办公室借东西", "n": 6, "s": "zh", "t": "en", "src": "这样啊，那先用我的充电宝吧，下班还我就行。"}
+{"id": "gen-054-1", "dlg": "gen-054", "scene": "开会改时间", "n": 1, "s": "en", "t": "zh", "src": "Any chance we could push it to Thursday?"}
+{"id": "gen-054-2", "dlg": "gen-054", "scene": "开会改时间", "n": 2, "s": "zh", "t": "en", "src": "周四我倒是可以，就怕李经理不行。"}
+{"id": "gen-054-3", "dlg": "gen-054", "scene": "开会改时间", "n": 3, "s": "en", "t": "zh", "src": "She's the one who asked to move it."}
+{"id": "gen-054-4", "dlg": "gen-054", "scene": "开会改时间", "n": 4, "s": "zh", "t": "en", "src": "啊？那就好办了。几点？"}
+{"id": "gen-054-5", "dlg": "gen-054", "scene": "开会改时间", "n": 5, "s": "en", "t": "zh", "src": "Right after lunch? Say, one thirty?"}
+{"id": "gen-054-6", "dlg": "gen-054", "scene": "开会改时间", "n": 6, "s": "zh", "t": "en", "src": "一点半有点赶，两点吧，会议室我来订。"}
+{"id": "gen-055-1", "dlg": "gen-055", "scene": "朋友约周末", "n": 1, "s": "en", "t": "zh", "src": "You free Saturday? A few of us are going hiking."}
+{"id": "gen-055-2", "dlg": "gen-055", "scene": "朋友约周末", "n": 2, "s": "zh", "t": "en", "src": "周六啊……上午得带我妈去趟医院。没大事，复查。"}
+{"id": "gen-055-3", "dlg": "gen-055", "scene": "朋友约周末", "n": 3, "s": "en", "t": "zh", "src": "We're not leaving till two, if that helps."}
+{"id": "gen-055-4", "dlg": "gen-055", "scene": "朋友约周末", "n": 4, "s": "zh", "t": "en", "src": "那应该赶得上。爬哪个？"}
+{"id": "gen-055-5", "dlg": "gen-055", "scene": "朋友约周末", "n": 5, "s": "en", "t": "zh", "src": "The one we bailed on last time."}
+{"id": "gen-055-6", "dlg": "gen-055", "scene": "朋友约周末", "n": 6, "s": "zh", "t": "en", "src": "又是它？行吧，这回可得看天气。"}
+{"id": "gen-056-1", "dlg": "gen-056", "scene": "朋友聊电影", "n": 1, "s": "en", "t": "zh", "src": "Okay, be honest. Did you actually like it?"}
+{"id": "gen-056-2", "dlg": "gen-056", "scene": "朋友聊电影", "n": 2, "s": "zh", "t": "en", "src": "前半段还行，后面我差点睡着了。"}
+{"id": "gen-056-3", "dlg": "gen-056", "scene": "朋友聊电影", "n": 3, "s": "en", "t": "zh", "src": "Seriously? The ending's the best part!"}
+{"id": "gen-056-4", "dlg": "gen-056", "scene": "朋友聊电影", "n": 4, "s": "zh", "t": "en", "src": "就他回老家那段？我没看出来好在哪儿。"}
+{"id": "gen-056-5", "dlg": "gen-056", "scene": "朋友聊电影", "n": 5, "s": "en", "t": "zh", "src": "He never opens the letter. That's the whole point."}
+{"id": "gen-056-6", "dlg": "gen-056", "scene": "朋友聊电影", "n": 6, "s": "zh", "t": "en", "src": "哦，原来是那封啊。那我可能得再看一遍。"}
+{"id": "gen-057-1", "dlg": "gen-057", "scene": "邻居打招呼", "n": 1, "s": "en", "t": "zh", "src": "Morning! You're up early."}
+{"id": "gen-057-2", "dlg": "gen-057", "scene": "邻居打招呼", "n": 2, "s": "zh", "t": "en", "src": "没办法，它五点多就闹着要出去。"}
+{"id": "gen-057-3", "dlg": "gen-057", "scene": "邻居打招呼", "n": 3, "s": "en", "t": "zh", "src": "Aw, he's gotten so big."}
+{"id": "gen-057-4", "dlg": "gen-057", "scene": "邻居打招呼", "n": 4, "s": "zh", "t": "en", "src": "可不是嘛，吃得比我还多。对了，你有个快递。"}
+{"id": "gen-057-5", "dlg": "gen-057", "scene": "邻居打招呼", "n": 5, "s": "en", "t": "zh", "src": "Oh, did they leave it at your door again?"}
+{"id": "gen-057-6", "dlg": "gen-057", "scene": "邻居打招呼", "n": 6, "s": "zh", "t": "en", "src": "嗯，我先拿进去了，晚上给你送过去？"}
+{"id": "gen-058-1", "dlg": "gen-058", "scene": "健身房", "n": 1, "s": "en", "t": "zh", "src": "Are you still using this one?"}
+{"id": "gen-058-2", "dlg": "gen-058", "scene": "健身房", "n": 2, "s": "zh", "t": "en", "src": "还有两组，要不咱俩轮着来？"}
+{"id": "gen-058-3", "dlg": "gen-058", "scene": "健身房", "n": 3, "s": "en", "t": "zh", "src": "Sure. Mind if I take some weight off?"}
+{"id": "gen-058-4", "dlg": "gen-058", "scene": "健身房", "n": 4, "s": "zh", "t": "en", "src": "没事，你调吧，一会儿我再加回去。"}
+{"id": "gen-058-5", "dlg": "gen-058", "scene": "健身房", "n": 5, "s": "en", "t": "zh", "src": "Thanks. My shoulder's been acting up lately."}
+{"id": "gen-058-6", "dlg": "gen-058", "scene": "健身房", "n": 6, "s": "zh", "t": "en", "src": "那可别硬撑，我之前也是，歇了一个月。"}
+{"id": "gen-059-1", "dlg": "gen-059", "scene": "理发店", "n": 1, "s": "en", "t": "zh", "src": "Just a trim today. Not too short, please."}
+{"id": "gen-059-2", "dlg": "gen-059", "scene": "理发店", "n": 2, "s": "zh", "t": "en", "src": "好嘞。两边也稍微修一下？"}
+{"id": "gen-059-3", "dlg": "gen-059", "scene": "理发店", "n": 3, "s": "en", "t": "zh", "src": "Yeah, but leave it covering my ears."}
+{"id": "gen-059-4", "dlg": "gen-059", "scene": "理发店", "n": 4, "s": "zh", "t": "en", "src": "明白。刘海呢，还是跟上次一样？"}
+{"id": "gen-059-5", "dlg": "gen-059", "scene": "理发店", "n": 5, "s": "en", "t": "zh", "src": "Last time it was a bit much, actually."}
+{"id": "gen-059-6", "dlg": "gen-059", "scene": "理发店", "n": 6, "s": "zh", "t": "en", "src": "那这回少剪点，不够您再说。"}
+{"id": "gen-060-1", "dlg": "gen-060", "scene": "快递取件", "n": 1, "s": "en", "t": "zh", "src": "Hey, I got a text saying mine's here."}
+{"id": "gen-060-2", "dlg": "gen-060", "scene": "快递取件", "n": 2, "s": "zh", "t": "en", "src": "行，取件码报一下。"}
+{"id": "gen-060-3", "dlg": "gen-060", "scene": "快递取件", "n": 3, "s": "en", "t": "zh", "src": "Uh, it's three, dash, two, zero, five, eight."}
+{"id": "gen-060-4", "dlg": "gen-060", "scene": "快递取件", "n": 4, "s": "zh", "t": "en", "src": "这个有俩呢，大的那个也是你的？"}
+{"id": "gen-060-5", "dlg": "gen-060", "scene": "快递取件", "n": 5, "s": "en", "t": "zh", "src": "Oh, it came already? I thought that was Friday."}
+{"id": "gen-060-6", "dlg": "gen-060", "scene": "快递取件", "n": 6, "s": "zh", "t": "en", "src": "早上刚到的，一块儿拿走吧，省得再跑。"}
+{"id": "gen-061-1", "dlg": "gen-061", "scene": "机场值机", "n": 1, "s": "en", "t": "zh", "src": "Hi, just the one bag. Can I keep this on me?"}
+{"id": "gen-061-2", "dlg": "gen-061", "scene": "机场值机", "n": 2, "s": "zh", "t": "en", "src": "这个有点超了，得托运。"}
+{"id": "gen-061-3", "dlg": "gen-061", "scene": "机场值机", "n": 3, "s": "en", "t": "zh", "src": "Even if I take the laptop out?"}
+{"id": "gen-061-4", "dlg": "gen-061", "scene": "机场值机", "n": 4, "s": "zh", "t": "en", "src": "那您拿出来再称一下，充电宝也别落里面。"}
+{"id": "gen-061-5", "dlg": "gen-061", "scene": "机场值机", "n": 5, "s": "en", "t": "zh", "src": "Got it. There, is that better?"}
+{"id": "gen-061-6", "dlg": "gen-061", "scene": "机场值机", "n": 6, "s": "zh", "t": "en", "src": "行了，这回能带上去。靠窗的要吗？"}
+{"id": "gen-062-1", "dlg": "gen-062", "scene": "火车站买票", "n": 1, "s": "en", "t": "zh", "src": "Anything to Suzhou this afternoon?"}
+{"id": "gen-062-2", "dlg": "gen-062", "scene": "火车站买票", "n": 2, "s": "zh", "t": "en", "src": "两点那趟没了，三点四十的还有。"}
+{"id": "gen-062-3", "dlg": "gen-062", "scene": "火车站买票", "n": 3, "s": "en", "t": "zh", "src": "Hmm, that's cutting it close. What about standing?"}
+{"id": "gen-062-4", "dlg": "gen-062", "scene": "火车站买票", "n": 4, "s": "zh", "t": "en", "src": "站票倒是有，就早一班，两点二十的。"}
+{"id": "gen-062-5", "dlg": "gen-062", "scene": "火车站买票", "n": 5, "s": "en", "t": "zh", "src": "How long would I be on my feet?"}
+{"id": "gen-062-6", "dlg": "gen-062", "scene": "火车站买票", "n": 6, "s": "zh", "t": "en", "src": "半个钟头吧，不少人都这么走。"}
+{"id": "gen-063-1", "dlg": "gen-063", "scene": "地铁换乘", "n": 1, "s": "en", "t": "zh", "src": "Sorry, is this the right way for Line Two?"}
+{"id": "gen-063-2", "dlg": "gen-063", "scene": "地铁换乘", "n": 2, "s": "zh", "t": "en", "src": "反了，你得上去，从那头下。"}
+{"id": "gen-063-3", "dlg": "gen-063", "scene": "地铁换乘", "n": 3, "s": "en", "t": "zh", "src": "Past the escalators?"}
+{"id": "gen-063-4", "dlg": "gen-063", "scene": "地铁换乘", "n": 4, "s": "zh", "t": "en", "src": "对，看见卖面包的就左拐。"}
+{"id": "gen-063-5", "dlg": "gen-063", "scene": "地铁换乘", "n": 5, "s": "en", "t": "zh", "src": "And that takes me straight to the museum?"}
+{"id": "gen-063-6", "dlg": "gen-063", "scene": "地铁换乘", "n": 6, "s": "zh", "t": "en", "src": "不直接到，坐三站还得换一回。"}
+{"id": "gen-064-1", "dlg": "gen-064", "scene": "景点买票", "n": 1, "s": "en", "t": "zh", "src": "Two, please. Oh, does a student card work here?"}
+{"id": "gen-064-2", "dlg": "gen-064", "scene": "景点买票", "n": 2, "s": "zh", "t": "en", "src": "管用，不过得是本人的。"}
+{"id": "gen-064-3", "dlg": "gen-064", "scene": "景点买票", "n": 3, "s": "en", "t": "zh", "src": "Mine is. Hers expired in June, though."}
+{"id": "gen-064-4", "dlg": "gen-064", "scene": "景点买票", "n": 4, "s": "zh", "t": "en", "src": "那她只能买全价了。"}
+{"id": "gen-064-5", "dlg": "gen-064", "scene": "景点买票", "n": 5, "s": "en", "t": "zh", "src": "Fair enough. Is the tower included?"}
+{"id": "gen-064-6", "dlg": "gen-064", "scene": "景点买票", "n": 6, "s": "zh", "t": "en", "src": "不含，上去另买，里头就能买。"}
+{"id": "gen-065-1", "dlg": "gen-065", "scene": "拍照请人帮忙", "n": 1, "s": "en", "t": "zh", "src": "Would you mind? Just press the big one."}
+{"id": "gen-065-2", "dlg": "gen-065", "scene": "拍照请人帮忙", "n": 2, "s": "zh", "t": "en", "src": "没问题，要把后面那塔拍进去吧？"}
+{"id": "gen-065-3", "dlg": "gen-065", "scene": "拍照请人帮忙", "n": 3, "s": "en", "t": "zh", "src": "Yeah, all of it, if you can."}
+{"id": "gen-065-4", "dlg": "gen-065", "scene": "拍照请人帮忙", "n": 4, "s": "zh", "t": "en", "src": "那我得蹲下点儿。哎，你俩往左挪挪。"}
+{"id": "gen-065-5", "dlg": "gen-065", "scene": "拍照请人帮忙", "n": 5, "s": "en", "t": "zh", "src": "Like this? Or is he still blocking it?"}
+{"id": "gen-065-6", "dlg": "gen-065", "scene": "拍照请人帮忙", "n": 6, "s": "zh", "t": "en", "src": "好多了！我多按了几张，你挑挑。"}
+{"id": "gen-066-1", "dlg": "gen-066", "scene": "咖啡店", "n": 1, "s": "en", "t": "zh", "src": "Can I get an iced latte? Oat, if you have it."}
+{"id": "gen-066-2", "dlg": "gen-066", "scene": "咖啡店", "n": 2, "s": "zh", "t": "en", "src": "燕麦奶刚用完，豆奶行吗？"}
+{"id": "gen-066-3", "dlg": "gen-066", "scene": "咖啡店", "n": 3, "s": "en", "t": "zh", "src": "Hmm, I'll pass. Just make it black, then."}
+{"id": "gen-066-4", "dlg": "gen-066", "scene": "咖啡店", "n": 4, "s": "zh", "t": "en", "src": "冰的还是照旧？"}
+{"id": "gen-066-5", "dlg": "gen-066", "scene": "咖啡店", "n": 5, "s": "en", "t": "zh", "src": "Yeah. And one of those, the one with nuts."}
+{"id": "gen-066-6", "dlg": "gen-066", "scene": "咖啡店", "n": 6, "s": "zh", "t": "en", "src": "要给您热一下吗？热了更香。"}
+{"id": "gen-067-1", "dlg": "gen-067", "scene": "服装店试衣服", "n": 1, "s": "en", "t": "zh", "src": "This one's a bit tight across the shoulders."}
+{"id": "gen-067-2", "dlg": "gen-067", "scene": "服装店试衣服", "n": 2, "s": "zh", "t": "en", "src": "那给你拿大一号的？"}
+{"id": "gen-067-3", "dlg": "gen-067", "scene": "服装店试衣服", "n": 3, "s": "en", "t": "zh", "src": "Sure. Do you have it in the green too?"}
+{"id": "gen-067-4", "dlg": "gen-067", "scene": "服装店试衣服", "n": 4, "s": "zh", "t": "en", "src": "绿的就剩小码了，估计更紧。"}
+{"id": "gen-067-5", "dlg": "gen-067", "scene": "服装店试衣服", "n": 5, "s": "en", "t": "zh", "src": "Never mind, blue's fine. Are the sleeves meant to be this long?"}
+{"id": "gen-067-6", "dlg": "gen-067", "scene": "服装店试衣服", "n": 6, "s": "zh", "t": "en", "src": "版型就这样，挽一下也好看。"}
+{"id": "gen-068-1", "dlg": "gen-068", "scene": "电话订餐", "n": 1, "s": "en", "t": "zh", "src": "Hi, could I order for delivery? It's for around seven."}
+{"id": "gen-068-2", "dlg": "gen-068", "scene": "电话订餐", "n": 2, "s": "zh", "t": "en", "src": "可以，您说，要点儿什么？"}
+{"id": "gen-068-3", "dlg": "gen-068", "scene": "电话订餐", "n": 3, "s": "en", "t": "zh", "src": "The fish we had last time, the sour one."}
+{"id": "gen-068-4", "dlg": "gen-068", "scene": "电话订餐", "n": 4, "s": "zh", "t": "en", "src": "酸菜鱼是吧？辣度还要微辣吗？"}
+{"id": "gen-068-5", "dlg": "gen-068", "scene": "电话订餐", "n": 5, "s": "en", "t": "zh", "src": "Actually, no chili at all. My mom's joining us."}
+{"id": "gen-068-6", "dlg": "gen-068", "scene": "电话订餐", "n": 6, "s": "zh", "t": "en", "src": "好嘞，那再送您个凉菜，也不辣的。"}
+{"id": "gen-069-1", "dlg": "gen-069", "scene": "学校接孩子", "n": 1, "s": "en", "t": "zh", "src": "Is Leo's class out yet?"}
+{"id": "gen-069-2", "dlg": "gen-069", "scene": "学校接孩子", "n": 2, "s": "zh", "t": "en", "src": "还没呢，老师拖了会儿。你也等三班的？"}
+{"id": "gen-069-3", "dlg": "gen-069", "scene": "学校接孩子", "n": 3, "s": "en", "t": "zh", "src": "Yep. First time doing pickup, his dad usually does it."}
+{"id": "gen-069-4", "dlg": "gen-069", "scene": "学校接孩子", "n": 4, "s": "zh", "t": "en", "src": "怪不得没见过你。一会儿他们走侧门。"}
+{"id": "gen-069-5", "dlg": "gen-069", "scene": "学校接孩子", "n": 5, "s": "en", "t": "zh", "src": "Oh, good thing you said. I'd have just stood here."}
+{"id": "gen-069-6", "dlg": "gen-069", "scene": "学校接孩子", "n": 6, "s": "zh", "t": "en", "src": "没事儿，跟着我走就行。哎，出来了！"}
+{"id": "gen-070-1", "dlg": "gen-070", "scene": "家长会", "n": 1, "s": "en", "t": "zh", "src": "Hey, you're Lily's mom, right? Did you get to see her yet?"}
+{"id": "gen-070-2", "dlg": "gen-070", "scene": "家长会", "n": 2, "s": "zh", "t": "en", "src": "对，还没呢，前面还排着俩。你见过了？"}
+{"id": "gen-070-3", "dlg": "gen-070", "scene": "家长会", "n": 3, "s": "en", "t": "zh", "src": "Just did. She brought up the reading thing again."}
+{"id": "gen-070-4", "dlg": "gen-070", "scene": "家长会", "n": 4, "s": "zh", "t": "en", "src": "又是那个啊？我家那个也被说了。"}
+{"id": "gen-070-5", "dlg": "gen-070", "scene": "家长会", "n": 5, "s": "en", "t": "zh", "src": "Really? She said twenty minutes a night should do it."}
+{"id": "gen-070-6", "dlg": "gen-070", "scene": "家长会", "n": 6, "s": "zh", "t": "en", "src": "二十分钟？能坐住五分钟就不错了。"}
+{"id": "gen-071-1", "dlg": "gen-071", "scene": "生日聚会", "n": 1, "s": "en", "t": "zh", "src": "I left mine in the car. Is she here yet?"}
+{"id": "gen-071-2", "dlg": "gen-071", "scene": "生日聚会", "n": 2, "s": "zh", "t": "en", "src": "还没，刚发消息说堵在桥上了。"}
+{"id": "gen-071-3", "dlg": "gen-071", "scene": "生日聚会", "n": 3, "s": "en", "t": "zh", "src": "Good, then there's time. Where do you want the candles?"}
+{"id": "gen-071-4", "dlg": "gen-071", "scene": "生日聚会", "n": 4, "s": "zh", "t": "en", "src": "先别插，蛋糕还在冰箱里冻着呢。"}
+{"id": "gen-071-5", "dlg": "gen-071", "scene": "生日聚会", "n": 5, "s": "en", "t": "zh", "src": "Wait, it's an ice cream one? Didn't she say she can't have that?"}
+{"id": "gen-071-6", "dlg": "gen-071", "scene": "生日聚会", "n": 6, "s": "zh", "t": "en", "src": "那是去年的事了，现在吃得比谁都欢。"}
+{"id": "gen-072-1", "dlg": "gen-072", "scene": "天气聊天", "n": 1, "s": "en", "t": "zh", "src": "Can you believe this? It was sunny like ten minutes ago."}
+{"id": "gen-072-2", "dlg": "gen-072", "scene": "天气聊天", "n": 2, "s": "zh", "t": "en", "src": "可不是嘛，我衣服还晾在外面呢。"}
+{"id": "gen-072-3", "dlg": "gen-072", "scene": "天气聊天", "n": 3, "s": "en", "t": "zh", "src": "Oh no. Is anyone home to grab them?"}
+{"id": "gen-072-4", "dlg": "gen-072", "scene": "天气聊天", "n": 4, "s": "zh", "t": "en", "src": "我爸在，不过叫他他也未必听得见。"}
+{"id": "gen-072-5", "dlg": "gen-072", "scene": "天气聊天", "n": 5, "s": "en", "t": "zh", "src": "Well, it's supposed to clear up by three."}
+{"id": "gen-072-6", "dlg": "gen-072", "scene": "天气聊天", "n": 6, "s": "zh", "t": "en", "src": "它说的你也信？昨天还说没雨呢。"}
+{"id": "gen-073-1", "dlg": "gen-073", "scene": "找钥匙", "n": 1, "s": "en", "t": "zh", "src": "Have you seen them? I swear I put them right here."}
+{"id": "gen-073-2", "dlg": "gen-073", "scene": "找钥匙", "n": 2, "s": "zh", "t": "en", "src": "哪个啊？车的还是家里的？"}
+{"id": "gen-073-3", "dlg": "gen-073", "scene": "找钥匙", "n": 3, "s": "en", "t": "zh", "src": "The car ones. They've got that little green frog on them."}
+{"id": "gen-073-4", "dlg": "gen-073", "scene": "找钥匙", "n": 4, "s": "zh", "t": "en", "src": "哦，青蛙那串。你昨天穿的哪件外套？"}
+{"id": "gen-073-5", "dlg": "gen-073", "scene": "找钥匙", "n": 5, "s": "en", "t": "zh", "src": "The gray one, but I already checked it. Twice."}
+{"id": "gen-073-6", "dlg": "gen-073", "scene": "找钥匙", "n": 6, "s": "zh", "t": "en", "src": "那件有个内兜，你掏了没？"}
+{"id": "gen-074-1", "dlg": "gen-074", "scene": "修电脑", "n": 1, "s": "en", "t": "zh", "src": "So it just freezes, and then the fan goes crazy."}
+{"id": "gen-074-2", "dlg": "gen-074", "scene": "修电脑", "n": 2, "s": "zh", "t": "en", "src": "多久了？是一直这样还是最近才开始？"}
+{"id": "gen-074-3", "dlg": "gen-074", "scene": "修电脑", "n": 3, "s": "en", "t": "zh", "src": "Since the update, I think. Maybe last Tuesday?"}
+{"id": "gen-074-4", "dlg": "gen-074", "scene": "修电脑", "n": 4, "s": "zh", "t": "en", "src": "那先别动它，我看看后台跑着啥。"}
+{"id": "gen-074-5", "dlg": "gen-074", "scene": "修电脑", "n": 5, "s": "en", "t": "zh", "src": "Go ahead. Just please don't wipe anything, my thesis is on there."}
+{"id": "gen-074-6", "dlg": "gen-074", "scene": "修电脑", "n": 6, "s": "zh", "t": "en", "src": "放心，不过你最好现在就拷一份出来。"}
+{"id": "gen-075-1", "dlg": "gen-075", "scene": "宠物店", "n": 1, "s": "en", "t": "zh", "src": "Is he always this friendly, or does he just want my snack?"}
+{"id": "gen-075-2", "dlg": "gen-075", "scene": "宠物店", "n": 2, "s": "zh", "t": "en", "src": "都有吧。它看见吃的跟谁都亲。"}
+{"id": "gen-075-3", "dlg": "gen-075", "scene": "宠物店", "n": 3, "s": "en", "t": "zh", "src": "Ha, fair. How old is he?"}
+{"id": "gen-075-4", "dlg": "gen-075", "scene": "宠物店", "n": 4, "s": "zh", "t": "en", "src": "快四个月了，疫苗打了两针，还差一针。"}
+{"id": "gen-075-5", "dlg": "gen-075", "scene": "宠物店", "n": 5, "s": "en", "t": "zh", "src": "Can I take him before that, or should I wait?"}
+{"id": "gen-075-6", "dlg": "gen-075", "scene": "宠物店", "n": 6, "s": "zh", "t": "en", "src": "能带走，就是打完之前先别让它下地。"}
+{"id": "gen-076-1", "dlg": "gen-076", "scene": "婚礼上聊天", "n": 1, "s": "en", "t": "zh", "src": "So how do you know them? Bride's side or groom's?"}
+{"id": "gen-076-2", "dlg": "gen-076", "scene": "婚礼上聊天", "n": 2, "s": "zh", "t": "en", "src": "新娘这边的，大学睡我上铺。"}
+{"id": "gen-076-3", "dlg": "gen-076", "scene": "婚礼上聊天", "n": 3, "s": "en", "t": "zh", "src": "No way. Then you must be the one with the hot pot story."}
+{"id": "gen-076-4", "dlg": "gen-076", "scene": "婚礼上聊天", "n": 4, "s": "zh", "t": "en", "src": "她连这个都跟你们说了？那锅真不是我弄翻的。"}
+{"id": "gen-076-5", "dlg": "gen-076", "scene": "婚礼上聊天", "n": 5, "s": "en", "t": "zh", "src": "That's not how she tells it."}
+{"id": "gen-076-6", "dlg": "gen-076", "scene": "婚礼上聊天", "n": 6, "s": "zh", "t": "en", "src": "行啊，等她过来敬酒，我当面问她。"}
+{"id": "gen-077-1", "dlg": "gen-077", "scene": "道歉和好", "n": 1, "s": "en", "t": "zh", "src": "Got a sec? I shouldn't have snapped at you like that."}
+{"id": "gen-077-2", "dlg": "gen-077", "scene": "道歉和好", "n": 2, "s": "zh", "t": "en", "src": "没事，我那天说话也挺冲的。"}
+{"id": "gen-077-3", "dlg": "gen-077", "scene": "道歉和好", "n": 3, "s": "en", "t": "zh", "src": "No, you were just trying to help. I didn't see it."}
+{"id": "gen-077-4", "dlg": "gen-077", "scene": "道歉和好", "n": 4, "s": "zh", "t": "en", "src": "我也该先问问你，不该直接就替你改了。"}
+{"id": "gen-077-5", "dlg": "gen-077", "scene": "道歉和好", "n": 5, "s": "en", "t": "zh", "src": "Honestly, your version was better. I ended up using it."}
+{"id": "gen-077-6", "dlg": "gen-077", "scene": "道歉和好", "n": 6, "s": "zh", "t": "en", "src": "真的假的？那你当时还那么大火气。"}
+{"id": "gen-078-1", "dlg": "gen-078", "scene": "借钱还钱", "n": 1, "s": "en", "t": "zh", "src": "Before I forget, here's the forty from Saturday."}
+{"id": "gen-078-2", "dlg": "gen-078", "scene": "借钱还钱", "n": 2, "s": "zh", "t": "en", "src": "这么急干嘛，我都忘了。"}
+{"id": "gen-078-3", "dlg": "gen-078", "scene": "借钱还钱", "n": 3, "s": "en", "t": "zh", "src": "You covered my ticket. I'm not letting that slide."}
+{"id": "gen-078-4", "dlg": "gen-078", "scene": "借钱还钱", "n": 4, "s": "zh", "t": "en", "src": "那也不是四十啊，才三十五。"}
+{"id": "gen-078-5", "dlg": "gen-078", "scene": "借钱还钱", "n": 5, "s": "en", "t": "zh", "src": "Keep it. The other five's for the popcorn."}
+{"id": "gen-078-6", "dlg": "gen-078", "scene": "借钱还钱", "n": 6, "s": "zh", "t": "en", "src": "行吧，那下回爆米花还是我买。"}
+{"id": "gen-079-1", "dlg": "gen-079", "scene": "找工作面试", "n": 1, "s": "en", "t": "zh", "src": "Thanks for coming in. Did you find us okay?"}
+{"id": "gen-079-2", "dlg": "gen-079", "scene": "找工作面试", "n": 2, "s": "zh", "t": "en", "src": "挺顺利的，就是一开始上错楼了。"}
+{"id": "gen-079-3", "dlg": "gen-079", "scene": "找工作面试", "n": 3, "s": "en", "t": "zh", "src": "Happens all the time. So, why are you leaving your current job?"}
+{"id": "gen-079-4", "dlg": "gen-079", "scene": "找工作面试", "n": 4, "s": "zh", "t": "en", "src": "也不是不好，就是做了三年，想换点新的。"}
+{"id": "gen-079-5", "dlg": "gen-079", "scene": "找工作面试", "n": 5, "s": "en", "t": "zh", "src": "Makes sense. This one comes with a lot of travel, though."}
+{"id": "gen-079-6", "dlg": "gen-079", "scene": "找工作面试", "n": 6, "s": "zh", "t": "en", "src": "这个我能接受，大概多久一次？"}
+{"id": "gen-080-1", "dlg": "gen-080", "scene": "餐厅点菜", "n": 1, "s": "en", "t": "zh", "src": "Hi, we're ready. Is the fish any good here?"}
+{"id": "gen-080-2", "dlg": "gen-080", "scene": "餐厅点菜", "n": 2, "s": "zh", "t": "en", "src": "挺好的，不过今天那个得等四十分钟。"}
+{"id": "gen-080-3", "dlg": "gen-080", "scene": "餐厅点菜", "n": 3, "s": "en", "t": "zh", "src": "Oh, that's a while. What's quick, then?"}
+{"id": "gen-080-4", "dlg": "gen-080", "scene": "餐厅点菜", "n": 4, "s": "zh", "t": "en", "src": "牛肉面，还有宫保鸡丁，都快。"}
+{"id": "gen-080-5", "dlg": "gen-080", "scene": "餐厅点菜", "n": 5, "s": "en", "t": "zh", "src": "Let's do the chicken. Can you make it not too hot?"}
+{"id": "gen-080-6", "dlg": "gen-080", "scene": "餐厅点菜", "n": 6, "s": "zh", "t": "en", "src": "行，少放辣。那鱼还要不要了？"}
+{"id": "gen-081-1", "dlg": "gen-081", "scene": "超市结账", "n": 1, "s": "en", "t": "zh", "src": "Sorry, I think these rang up twice."}
+{"id": "gen-081-2", "dlg": "gen-081", "scene": "超市结账", "n": 2, "s": "zh", "t": "en", "src": "我看看……您是说酸奶吗？"}
+{"id": "gen-081-3", "dlg": "gen-081", "scene": "超市结账", "n": 3, "s": "en", "t": "zh", "src": "Yeah, I only grabbed one pack."}
+{"id": "gen-081-4", "dlg": "gen-081", "scene": "超市结账", "n": 4, "s": "zh", "t": "en", "src": "哦，还真是，我给您退一个。"}
+{"id": "gen-081-5", "dlg": "gen-081", "scene": "超市结账", "n": 5, "s": "en", "t": "zh", "src": "Thanks. And can I get a bag after all?"}
+{"id": "gen-081-6", "dlg": "gen-081", "scene": "超市结账", "n": 6, "s": "zh", "t": "en", "src": "可以，大的小的？大的结实点儿。"}
+{"id": "gen-082-1", "dlg": "gen-082", "scene": "打车", "n": 1, "s": "en", "t": "zh", "src": "The train station, please. I'm kind of cutting it close."}
+{"id": "gen-082-2", "dlg": "gen-082", "scene": "打车", "n": 2, "s": "zh", "t": "en", "src": "几点的啊？"}
+{"id": "gen-082-3", "dlg": "gen-082", "scene": "打车", "n": 3, "s": "en", "t": "zh", "src": "Six fifteen. Think we'll make it?"}
+{"id": "gen-082-4", "dlg": "gen-082", "scene": "打车", "n": 4, "s": "zh", "t": "en", "src": "走高架堵，走下面吧，应该赶得上。"}
+{"id": "gen-082-5", "dlg": "gen-082", "scene": "打车", "n": 5, "s": "en", "t": "zh", "src": "You know best. Oh, could you pop the trunk first?"}
+{"id": "gen-082-6", "dlg": "gen-082", "scene": "打车", "n": 6, "s": "zh", "t": "en", "src": "开了，箱子放进去就走。"}
+{"id": "gen-083-1", "dlg": "gen-083", "scene": "问路", "n": 1, "s": "en", "t": "zh", "src": "Excuse me, is there a post office around here?"}
+{"id": "gen-083-2", "dlg": "gen-083", "scene": "问路", "n": 2, "s": "zh", "t": "en", "src": "有一个，不过好像搬了。"}
+{"id": "gen-083-3", "dlg": "gen-083", "scene": "问路", "n": 3, "s": "en", "t": "zh", "src": "Oh. Do you know where it went?"}
+{"id": "gen-083-4", "dlg": "gen-083", "scene": "问路", "n": 4, "s": "zh", "t": "en", "src": "就前面那个银行旁边，过两个路口。"}
+{"id": "gen-083-5", "dlg": "gen-083", "scene": "问路", "n": 5, "s": "en", "t": "zh", "src": "Is it walkable, or should I grab a bus?"}
+{"id": "gen-083-6", "dlg": "gen-083", "scene": "问路", "n": 6, "s": "zh", "t": "en", "src": "走着就行，十分钟。不过五点就关了。"}
+{"id": "gen-084-1", "dlg": "gen-084", "scene": "酒店入住", "n": 1, "s": "en", "t": "zh", "src": "Hey, I've got a booking under Miller."}
+{"id": "gen-084-2", "dlg": "gen-084", "scene": "酒店入住", "n": 2, "s": "zh", "t": "en", "src": "查到了，两晚，大床房，对吧？"}
+{"id": "gen-084-3", "dlg": "gen-084", "scene": "酒店入住", "n": 3, "s": "en", "t": "zh", "src": "It should be three, actually."}
+{"id": "gen-084-4", "dlg": "gen-084", "scene": "酒店入住", "n": 4, "s": "zh", "t": "en", "src": "我这边只有两晚，您有确认邮件吗？"}
+{"id": "gen-084-5", "dlg": "gen-084", "scene": "酒店入住", "n": 5, "s": "en", "t": "zh", "src": "Right here. See? Checking out Friday."}
+{"id": "gen-084-6", "dlg": "gen-084", "scene": "酒店入住", "n": 6, "s": "zh", "t": "en", "src": "还真是。我给您加上，房间不用换。"}
+{"id": "gen-085-1", "dlg": "gen-085", "scene": "酒店前台报修", "n": 1, "s": "en", "t": "zh", "src": "So the AC in my room's just blowing warm air."}
+{"id": "gen-085-2", "dlg": "gen-085", "scene": "酒店前台报修", "n": 2, "s": "zh", "t": "en", "src": "是一直这样，还是刚开始的？"}
+{"id": "gen-085-3", "dlg": "gen-085", "scene": "酒店前台报修", "n": 3, "s": "en", "t": "zh", "src": "Since I got in. I tried turning it all the way down."}
+{"id": "gen-085-4", "dlg": "gen-085", "scene": "酒店前台报修", "n": 4, "s": "zh", "t": "en", "src": "那我叫师傅上去看看，您现在方便吗？"}
+{"id": "gen-085-5", "dlg": "gen-085", "scene": "酒店前台报修", "n": 5, "s": "en", "t": "zh", "src": "I'm heading out, but he can go in without me."}
+{"id": "gen-085-6", "dlg": "gen-085", "scene": "酒店前台报修", "n": 6, "s": "zh", "t": "en", "src": "行。要是修不好，就给您换一间。"}
+{"id": "gen-086-1", "dlg": "gen-086", "scene": "药店买药", "n": 1, "s": "en", "t": "zh", "src": "Do you have anything for a sore throat?"}
+{"id": "gen-086-2", "dlg": "gen-086", "scene": "药店买药", "n": 2, "s": "zh", "t": "en", "src": "有。发烧吗？咳不咳？"}
+{"id": "gen-086-3", "dlg": "gen-086", "scene": "药店买药", "n": 3, "s": "en", "t": "zh", "src": "No fever, just a little cough at night."}
+{"id": "gen-086-4", "dlg": "gen-086", "scene": "药店买药", "n": 4, "s": "zh", "t": "en", "src": "那这个含片就行，这个糖浆也可以。"}
+{"id": "gen-086-5", "dlg": "gen-086", "scene": "药店买药", "n": 5, "s": "en", "t": "zh", "src": "Which one won't make me sleepy?"}
+{"id": "gen-086-6", "dlg": "gen-086", "scene": "药店买药", "n": 6, "s": "zh", "t": "en", "src": "含片不会。那个喝了容易犯困。"}
+{"id": "gen-087-1", "dlg": "gen-087", "scene": "看病挂号", "n": 1, "s": "en", "t": "zh", "src": "I need to see someone about my knee. Where do I go?"}
+{"id": "gen-087-2", "dlg": "gen-087", "scene": "看病挂号", "n": 2, "s": "zh", "t": "en", "src": "挂骨科。之前在我们这儿看过吗？"}
+{"id": "gen-087-3", "dlg": "gen-087", "scene": "看病挂号", "n": 3, "s": "en", "t": "zh", "src": "Nope, first time."}
+{"id": "gen-087-4", "dlg": "gen-087", "scene": "看病挂号", "n": 4, "s": "zh", "t": "en", "src": "那先办张卡，带护照了吧？"}
+{"id": "gen-087-5", "dlg": "gen-087", "scene": "看病挂号", "n": 5, "s": "en", "t": "zh", "src": "Got it right here. Any chance I can get in this morning?"}
+{"id": "gen-087-6", "dlg": "gen-087", "scene": "看病挂号", "n": 6, "s": "zh", "t": "en", "src": "上午的满了，最早两点，要吗？"}
+{"id": "gen-088-1", "dlg": "gen-088", "scene": "银行办卡", "n": 1, "s": "en", "t": "zh", "src": "I'd like to open an account. My company needs it for payroll."}
+{"id": "gen-088-2", "dlg": "gen-088", "scene": "银行办卡", "n": 2, "s": "zh", "t": "en", "src": "可以。单位开的证明带了吗？"}
+{"id": "gen-088-3", "dlg": "gen-088", "scene": "银行办卡", "n": 3, "s": "en", "t": "zh", "src": "You mean this letter? They gave it to me yesterday."}
+{"id": "gen-088-4", "dlg": "gen-088", "scene": "银行办卡", "n": 4, "s": "zh", "t": "en", "src": "对，就这个。不过还得盖个章。"}
+{"id": "gen-088-5", "dlg": "gen-088", "scene": "银行办卡", "n": 5, "s": "en", "t": "zh", "src": "Seriously? Can I drop it off later and start now?"}
+{"id": "gen-088-6", "dlg": "gen-088", "scene": "银行办卡", "n": 6, "s": "zh", "t": "en", "src": "恐怕不行，您盖完再来，不用重新排队。"}
+{"id": "gen-089-1", "dlg": "gen-089", "scene": "手机店", "n": 1, "s": "en", "t": "zh", "src": "My battery's been dying by lunchtime. Can you take a look?"}
+{"id": "gen-089-2", "dlg": "gen-089", "scene": "手机店", "n": 2, "s": "zh", "t": "en", "src": "用多久了？"}
+{"id": "gen-089-3", "dlg": "gen-089", "scene": "手机店", "n": 3, "s": "en", "t": "zh", "src": "A little over two years, I think."}
+{"id": "gen-089-4", "dlg": "gen-089", "scene": "手机店", "n": 4, "s": "zh", "t": "en", "src": "那多半是电池老化了，换一个就好。"}
+{"id": "gen-089-5", "dlg": "gen-089", "scene": "手机店", "n": 5, "s": "en", "t": "zh", "src": "How long does that take? I kind of need it today."}
+{"id": "gen-089-6", "dlg": "gen-089", "scene": "手机店", "n": 6, "s": "zh", "t": "en", "src": "一个钟头左右，您先去逛逛也行。"}
+{"id": "gen-090-1", "dlg": "gen-090", "scene": "租房看房", "n": 1, "s": "en", "t": "zh", "src": "So this is the second bedroom. It gets sun all afternoon."}
+{"id": "gen-090-2", "dlg": "gen-090", "scene": "租房看房", "n": 2, "s": "zh", "t": "en", "src": "挺亮的。那个柜子是留下的吗？"}
+{"id": "gen-090-3", "dlg": "gen-090", "scene": "租房看房", "n": 3, "s": "en", "t": "zh", "src": "It can be. The last guy just didn't want to haul it."}
+{"id": "gen-090-4", "dlg": "gen-090", "scene": "租房看房", "n": 4, "s": "zh", "t": "en", "src": "行，那留着吧。对了，晚上吵不吵？"}
+{"id": "gen-090-5", "dlg": "gen-090", "scene": "租房看房", "n": 5, "s": "en", "t": "zh", "src": "Not really. Maybe Fridays, because of the place downstairs."}
+{"id": "gen-090-6", "dlg": "gen-090", "scene": "租房看房", "n": 6, "s": "zh", "t": "en", "src": "楼下是干嘛的？开到几点啊？"}
+{"id": "gen-091-1", "dlg": "gen-091", "scene": "房东修水管", "n": 1, "s": "en", "t": "zh", "src": "Okay, where's it coming from? Under the sink?"}
+{"id": "gen-091-2", "dlg": "gen-091", "scene": "房东修水管", "n": 2, "s": "zh", "t": "en", "src": "对，昨晚开始的，我拿盆接着呢。"}
+{"id": "gen-091-3", "dlg": "gen-091", "scene": "房东修水管", "n": 3, "s": "en", "t": "zh", "src": "Yeah, it's the joint. Did you try tightening it?"}
+{"id": "gen-091-4", "dlg": "gen-091", "scene": "房东修水管", "n": 4, "s": "zh", "t": "en", "src": "试了，越拧漏得越厉害，就没敢动。"}
+{"id": "gen-091-5", "dlg": "gen-091", "scene": "房东修水管", "n": 5, "s": "en", "t": "zh", "src": "Good call. I'll swap it out, but I need the water off."}
+{"id": "gen-091-6", "dlg": "gen-091", "scene": "房东修水管", "n": 6, "s": "zh", "t": "en", "src": "要停多久？我还想洗个澡呢。"}
+{"id": "gen-092-1", "dlg": "gen-092", "scene": "同事午饭", "n": 1, "s": "en", "t": "zh", "src": "You're not doing the noodle place again, are you?"}
+{"id": "gen-092-2", "dlg": "gen-092", "scene": "同事午饭", "n": 2, "s": "zh", "t": "en", "src": "怎么了，人家上了新的，你不想试试？"}
+{"id": "gen-092-3", "dlg": "gen-092", "scene": "同事午饭", "n": 3, "s": "en", "t": "zh", "src": "Last time I waited like forty minutes for mine."}
+{"id": "gen-092-4", "dlg": "gen-092", "scene": "同事午饭", "n": 4, "s": "zh", "t": "en", "src": "那是赶上饭点了。现在去应该还行。"}
+{"id": "gen-092-5", "dlg": "gen-092", "scene": "同事午饭", "n": 5, "s": "en", "t": "zh", "src": "Fine, but if there's a line, we're getting sandwiches."}
+{"id": "gen-092-6", "dlg": "gen-092", "scene": "同事午饭", "n": 6, "s": "zh", "t": "en", "src": "行啊，不过这回该你请了吧？"}
+{"id": "gen-093-1", "dlg": "gen-093", "scene": "办公室借东西", "n": 1, "s": "en", "t": "zh", "src": "Hey, you still have that thing I lent Kevin?"}
+{"id": "gen-093-2", "dlg": "gen-093", "scene": "办公室借东西", "n": 2, "s": "zh", "t": "en", "src": "哪个啊？充电器还是转接头？"}
+{"id": "gen-093-3", "dlg": "gen-093", "scene": "办公室借东西", "n": 3, "s": "en", "t": "zh", "src": "The little one, for the projector. I'm up at two."}
+{"id": "gen-093-4", "dlg": "gen-093", "scene": "办公室借东西", "n": 4, "s": "zh", "t": "en", "src": "哦，他给我了，我好像顺手放抽屉里了。"}
+{"id": "gen-093-5", "dlg": "gen-093", "scene": "办公室借东西", "n": 5, "s": "en", "t": "zh", "src": "Mind checking? Mine's the one with tape on it."}
+{"id": "gen-093-6", "dlg": "gen-093", "scene": "办公室借东西", "n": 6, "s": "zh", "t": "en", "src": "找着了。用完还我就行，我四点也得用。"}
+{"id": "gen-094-1", "dlg": "gen-094", "scene": "开会改时间", "n": 1, "s": "en", "t": "zh", "src": "Any chance we could push tomorrow's thing back?"}
+{"id": "gen-094-2", "dlg": "gen-094", "scene": "开会改时间", "n": 2, "s": "zh", "t": "en", "src": "往后挪多久？我下午排得挺满的。"}
+{"id": "gen-094-3", "dlg": "gen-094", "scene": "开会改时间", "n": 3, "s": "en", "t": "zh", "src": "Just an hour. The client moved their call on me."}
+{"id": "gen-094-4", "dlg": "gen-094", "scene": "开会改时间", "n": 4, "s": "zh", "t": "en", "src": "那就三点呗。不过小林三点半得走。"}
+{"id": "gen-094-5", "dlg": "gen-094", "scene": "开会改时间", "n": 5, "s": "en", "t": "zh", "src": "We can do her part first, then."}
+{"id": "gen-094-6", "dlg": "gen-094", "scene": "开会改时间", "n": 6, "s": "zh", "t": "en", "src": "也行。那你发个通知，还是我来？"}
+{"id": "gen-095-1", "dlg": "gen-095", "scene": "朋友约周末", "n": 1, "s": "en", "t": "zh", "src": "Please tell me you're free Saturday."}
+{"id": "gen-095-2", "dlg": "gen-095", "scene": "朋友约周末", "n": 2, "s": "zh", "t": "en", "src": "上午不行，得送我妈去车站。怎么啦？"}
+{"id": "gen-095-3", "dlg": "gen-095", "scene": "朋友约周末", "n": 3, "s": "en", "t": "zh", "src": "I got an extra spot for that pottery class."}
+{"id": "gen-095-4", "dlg": "gen-095", "scene": "朋友约周末", "n": 4, "s": "zh", "t": "en", "src": "就你上次说的那个？不是早报满了吗？"}
+{"id": "gen-095-5", "dlg": "gen-095", "scene": "朋友约周末", "n": 5, "s": "en", "t": "zh", "src": "Someone dropped out. It starts at one."}
+{"id": "gen-095-6", "dlg": "gen-095", "scene": "朋友约周末", "n": 6, "s": "zh", "t": "en", "src": "那赶得上！要带什么不？"}
+{"id": "gen-096-1", "dlg": "gen-096", "scene": "朋友聊电影", "n": 1, "s": "en", "t": "zh", "src": "Okay, you finally saw it. What did you think?"}
+{"id": "gen-096-2", "dlg": "gen-096", "scene": "朋友聊电影", "n": 2, "s": "zh", "t": "en", "src": "前面有点慢，我差点睡着了。"}
+{"id": "gen-096-3", "dlg": "gen-096", "scene": "朋友聊电影", "n": 3, "s": "en", "t": "zh", "src": "But the ending, right? I did not see that coming."}
+{"id": "gen-096-4", "dlg": "gen-096", "scene": "朋友聊电影", "n": 4, "s": "zh", "t": "en", "src": "我倒是猜到了，他哥一出场就不对劲。"}
+{"id": "gen-096-5", "dlg": "gen-096", "scene": "朋友聊电影", "n": 5, "s": "en", "t": "zh", "src": "No way. You're just saying that now."}
+{"id": "gen-096-6", "dlg": "gen-096", "scene": "朋友聊电影", "n": 6, "s": "zh", "t": "en", "src": "真的！你回去看他拿钥匙那段。"}
+{"id": "gen-097-1", "dlg": "gen-097", "scene": "邻居打招呼", "n": 1, "s": "en", "t": "zh", "src": "Morning! Is that little guy yours? He's new."}
+{"id": "gen-097-2", "dlg": "gen-097", "scene": "邻居打招呼", "n": 2, "s": "zh", "t": "en", "src": "不是，帮我姐看几天。没吵着你吧？"}
+{"id": "gen-097-3", "dlg": "gen-097", "scene": "邻居打招呼", "n": 3, "s": "en", "t": "zh", "src": "Heard him once around six. No big deal."}
+{"id": "gen-097-4", "dlg": "gen-097", "scene": "邻居打招呼", "n": 4, "s": "zh", "t": "en", "src": "哎呀不好意思，他一听见垃圾车就叫。"}
+{"id": "gen-097-5", "dlg": "gen-097", "scene": "邻居打招呼", "n": 5, "s": "en", "t": "zh", "src": "Ha, so do I. How long is she gone?"}
+{"id": "gen-097-6", "dlg": "gen-097", "scene": "邻居打招呼", "n": 6, "s": "zh", "t": "en", "src": "下周三回来。到时候就清静了。"}
+{"id": "gen-098-1", "dlg": "gen-098", "scene": "健身房", "n": 1, "s": "en", "t": "zh", "src": "Are you using this one, or can I jump in?"}
+{"id": "gen-098-2", "dlg": "gen-098", "scene": "健身房", "n": 2, "s": "zh", "t": "en", "src": "还有两组，你要不一起轮着来？"}
+{"id": "gen-098-3", "dlg": "gen-098", "scene": "健身房", "n": 3, "s": "en", "t": "zh", "src": "Sure. What've you got on there?"}
+{"id": "gen-098-4", "dlg": "gen-098", "scene": "健身房", "n": 4, "s": "zh", "t": "en", "src": "一边二十公斤。你要加还是减？"}
+{"id": "gen-098-5", "dlg": "gen-098", "scene": "健身房", "n": 5, "s": "en", "t": "zh", "src": "Take some off. My shoulder's been acting up."}
+{"id": "gen-098-6", "dlg": "gen-098", "scene": "健身房", "n": 6, "s": "zh", "t": "en", "src": "那你悠着点，疼就别硬撑。"}
+{"id": "gen-099-1", "dlg": "gen-099", "scene": "理发店", "n": 1, "s": "en", "t": "zh", "src": "So what are we doing today? Same as last time?"}
+{"id": "gen-099-2", "dlg": "gen-099", "scene": "理发店", "n": 2, "s": "zh", "t": "en", "src": "上次剪得有点短，这次稍微留点。"}
+{"id": "gen-099-3", "dlg": "gen-099", "scene": "理发店", "n": 3, "s": "en", "t": "zh", "src": "Got it. And the sides, still the clippers?"}
+{"id": "gen-099-4", "dlg": "gen-099", "scene": "理发店", "n": 4, "s": "zh", "t": "en", "src": "推吧，但别推那么高。"}
+{"id": "gen-099-5", "dlg": "gen-099", "scene": "理发店", "n": 5, "s": "en", "t": "zh", "src": "Sure. You want me to thin out the top a bit?"}
+{"id": "gen-099-6", "dlg": "gen-099", "scene": "理发店", "n": 6, "s": "zh", "t": "en", "src": "打薄一点可以，刘海先别动。"}

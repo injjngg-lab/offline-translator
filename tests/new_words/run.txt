@@ -1,7 +1,5 @@
-round=7 # D-010W 复核：逐词条选做法（pl）后 vs 之前全混写，用没参与挑选的第 2 句例句（ex=1），跑完 API 盲评
-cfg_a=vnx_old
-cfg_b=vnx_app
-ex=1
+round=6 # 改这一行触发评测（D-010W：中译日泰韩越新词，现做法混写 vs 不用占位符的换普通说法，每词条一句，API 盲评整句意思）
+ex0=1
 plain=1
 dirs=zh-ja,zh-ko,zh-th,zh-vi
-judge_budget=12
+judge_budget=14

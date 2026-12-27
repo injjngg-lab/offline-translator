@@ -1,0 +1,600 @@
+{"id": "gvi-000-1", "dlg": "gvi-000", "scene": "餐厅点菜", "n": 1, "s": "vi", "t": "zh", "src": "Chị ơi, cái cá kia còn không?"}
+{"id": "gvi-000-2", "dlg": "gvi-000", "scene": "餐厅点菜", "n": 2, "s": "zh", "t": "vi", "src": "有，不过今天只剩大的了。"}
+{"id": "gvi-000-3", "dlg": "gvi-000", "scene": "餐厅点菜", "n": 3, "s": "vi", "t": "zh", "src": "Lớn cỡ nào? Hai người ăn nổi không?"}
+{"id": "gvi-000-4", "dlg": "gvi-000", "scene": "餐厅点菜", "n": 4, "s": "zh", "t": "vi", "src": "够呛，三四个人吃还差不多。"}
+{"id": "gvi-000-5", "dlg": "gvi-000", "scene": "餐厅点菜", "n": 5, "s": "vi", "t": "zh", "src": "Vậy thôi, đổi qua cái hồi nãy chị chỉ đi."}
+{"id": "gvi-000-6", "dlg": "gvi-000", "scene": "餐厅点菜", "n": 6, "s": "zh", "t": "vi", "src": "行，那个要辣的还是不辣的？"}
+{"id": "gvi-001-1", "dlg": "gvi-001", "scene": "超市结账", "n": 1, "s": "vi", "t": "zh", "src": "Ủa, cái này trên kệ ghi mua một tặng một mà."}
+{"id": "gvi-001-2", "dlg": "gvi-001", "scene": "超市结账", "n": 2, "s": "zh", "t": "vi", "src": "那个是小瓶的，您拿的是大的。"}
+{"id": "gvi-001-3", "dlg": "gvi-001", "scene": "超市结账", "n": 3, "s": "vi", "t": "zh", "src": "Vậy hả? Để em chạy vô đổi được không?"}
+{"id": "gvi-001-4", "dlg": "gvi-001", "scene": "超市结账", "n": 4, "s": "zh", "t": "vi", "src": "可以，快点啊，后面还有人排着呢。"}
+{"id": "gvi-001-5", "dlg": "gvi-001", "scene": "超市结账", "n": 5, "s": "vi", "t": "zh", "src": "Thôi khỏi, lấy luôn đi. Cho em thêm cái túi."}
+{"id": "gvi-001-6", "dlg": "gvi-001", "scene": "超市结账", "n": 6, "s": "zh", "t": "vi", "src": "大的小的？这么多东西，小的装不下。"}
+{"id": "gvi-002-1", "dlg": "gvi-002", "scene": "打车", "n": 1, "s": "vi", "t": "zh", "src": "Anh ơi, cốp sau mở giùm em với."}
+{"id": "gvi-002-2", "dlg": "gvi-002", "scene": "打车", "n": 2, "s": "zh", "t": "vi", "src": "开了。哟，这么大两个，我来吧。"}
+{"id": "gvi-002-3", "dlg": "gvi-002", "scene": "打车", "n": 3, "s": "vi", "t": "zh", "src": "Cái đen để nằm nha, đừng dựng lên."}
+{"id": "gvi-002-4", "dlg": "gvi-002", "scene": "打车", "n": 4, "s": "zh", "t": "vi", "src": "行。走高架还是走下面？"}
+{"id": "gvi-002-5", "dlg": "gvi-002", "scene": "打车", "n": 5, "s": "vi", "t": "zh", "src": "Đường nào lẹ thì đi, em sợ trễ."}
+{"id": "gvi-002-6", "dlg": "gvi-002", "scene": "打车", "n": 6, "s": "zh", "t": "vi", "src": "那就上面，下面这会儿堵死了。"}
+{"id": "gvi-003-1", "dlg": "gvi-003", "scene": "问路", "n": 1, "s": "vi", "t": "zh", "src": "Cho hỏi chút, gần đây có ATM không?"}
+{"id": "gvi-003-2", "dlg": "gvi-003", "scene": "问路", "n": 2, "s": "zh", "t": "vi", "src": "有，前面那个红绿灯看见没？"}
+{"id": "gvi-003-3", "dlg": "gvi-003", "scene": "问路", "n": 3, "s": "vi", "t": "zh", "src": "Thấy. Quẹo trái hay đi thẳng luôn?"}
+{"id": "gvi-003-4", "dlg": "gvi-003", "scene": "问路", "n": 4, "s": "zh", "t": "vi", "src": "过了它往右拐，药店旁边就是。"}
+{"id": "gvi-003-5", "dlg": "gvi-003", "scene": "问路", "n": 5, "s": "vi", "t": "zh", "src": "Đi bộ chắc cũng lâu ha?"}
+{"id": "gvi-003-6", "dlg": "gvi-003", "scene": "问路", "n": 6, "s": "zh", "t": "vi", "src": "不会，五分钟就到，我刚从那儿过来。"}
+{"id": "gvi-004-1", "dlg": "gvi-004", "scene": "酒店入住", "n": 1, "s": "vi", "t": "zh", "src": "Em đặt phòng rồi, tên Lan."}
+{"id": "gvi-004-2", "dlg": "gvi-004", "scene": "酒店入住", "n": 2, "s": "zh", "t": "vi", "src": "查到了，两晚，大床房，对吧？"}
+{"id": "gvi-004-3", "dlg": "gvi-004", "scene": "酒店入住", "n": 3, "s": "vi", "t": "zh", "src": "Ủa, em đặt hai giường mà."}
+{"id": "gvi-004-4", "dlg": "gvi-004", "scene": "酒店入住", "n": 4, "s": "zh", "t": "vi", "src": "我看看……还真是，是我们弄错了。"}
+{"id": "gvi-004-5", "dlg": "gvi-004", "scene": "酒店入住", "n": 5, "s": "vi", "t": "zh", "src": "Vậy giờ còn không? Không thì tính sao?"}
+{"id": "gvi-004-6", "dlg": "gvi-004", "scene": "酒店入住", "n": 6, "s": "zh", "t": "vi", "src": "有一间，不过得等半小时，还没收拾好。"}
+{"id": "gvi-005-1", "dlg": "gvi-005", "scene": "酒店前台报修", "n": 1, "s": "vi", "t": "zh", "src": "Máy lạnh phòng em nó cứ nhỏ nước hoài."}
+{"id": "gvi-005-2", "dlg": "gvi-005", "scene": "酒店前台报修", "n": 2, "s": "zh", "t": "vi", "src": "滴到床上了吗？"}
+{"id": "gvi-005-3", "dlg": "gvi-005", "scene": "酒店前台报修", "n": 3, "s": "vi", "t": "zh", "src": "Chưa, mà ướt hết cái thảm rồi."}
+{"id": "gvi-005-4", "dlg": "gvi-005", "scene": "酒店前台报修", "n": 4, "s": "zh", "t": "vi", "src": "那我先叫师傅上去看看。"}
+{"id": "gvi-005-5", "dlg": "gvi-005", "scene": "酒店前台报修", "n": 5, "s": "vi", "t": "zh", "src": "Lâu không anh? Em tính đi tắm cái đã."}
+{"id": "gvi-005-6", "dlg": "gvi-005", "scene": "酒店前台报修", "n": 6, "s": "zh", "t": "vi", "src": "您先洗吧，他过去起码二十分钟。"}
+{"id": "gvi-006-1", "dlg": "gvi-006", "scene": "药店买药", "n": 1, "s": "vi", "t": "zh", "src": "Có thuốc nào trị ho không chị?"}
+{"id": "gvi-006-2", "dlg": "gvi-006", "scene": "药店买药", "n": 2, "s": "zh", "t": "vi", "src": "干咳还是有痰？几天了？"}
+{"id": "gvi-006-3", "dlg": "gvi-006", "scene": "药店买药", "n": 3, "s": "vi", "t": "zh", "src": "Ho khan, ba bữa nay rồi, tối là bị nhiều."}
+{"id": "gvi-006-4", "dlg": "gvi-006", "scene": "药店买药", "n": 4, "s": "zh", "t": "vi", "src": "那吃这个吧，不过吃了容易犯困。"}
+{"id": "gvi-006-5", "dlg": "gvi-006", "scene": "药店买药", "n": 5, "s": "vi", "t": "zh", "src": "Vậy thôi, mai em còn phải lái xe."}
+{"id": "gvi-006-6", "dlg": "gvi-006", "scene": "药店买药", "n": 6, "s": "zh", "t": "vi", "src": "那换这种，一天三次，饭后吃。"}
+{"id": "gvi-007-1", "dlg": "gvi-007", "scene": "看病挂号", "n": 1, "s": "vi", "t": "zh", "src": "Đau bụng thì khám khoa nào vậy chị?"}
+{"id": "gvi-007-2", "dlg": "gvi-007", "scene": "看病挂号", "n": 2, "s": "zh", "t": "vi", "src": "先挂消化内科吧。以前来过吗？"}
+{"id": "gvi-007-3", "dlg": "gvi-007", "scene": "看病挂号", "n": 3, "s": "vi", "t": "zh", "src": "Chưa, lần đầu luôn á."}
+{"id": "gvi-007-4", "dlg": "gvi-007", "scene": "看病挂号", "n": 4, "s": "zh", "t": "vi", "src": "那得先办张卡，去那边机器上弄。"}
+{"id": "gvi-007-5", "dlg": "gvi-007", "scene": "看病挂号", "n": 5, "s": "vi", "t": "zh", "src": "Em không biết xài, chị chỉ giùm được không?"}
+{"id": "gvi-007-6", "dlg": "gvi-007", "scene": "看病挂号", "n": 6, "s": "zh", "t": "vi", "src": "行，你跟我来，护照带了吧？"}
+{"id": "gvi-008-1", "dlg": "gvi-008", "scene": "银行办卡", "n": 1, "s": "vi", "t": "zh", "src": "Em muốn làm thẻ để nhận lương."}
+{"id": "gvi-008-2", "dlg": "gvi-008", "scene": "银行办卡", "n": 2, "s": "zh", "t": "vi", "src": "可以，公司开的证明带了吗？"}
+{"id": "gvi-008-3", "dlg": "gvi-008", "scene": "银行办卡", "n": 3, "s": "vi", "t": "zh", "src": "Có, mà cái này bản photo, được không?"}
+{"id": "gvi-008-4", "dlg": "gvi-008", "scene": "银行办卡", "n": 4, "s": "zh", "t": "vi", "src": "这个不行，得要盖了章的原件。"}
+{"id": "gvi-008-5", "dlg": "gvi-008", "scene": "银行办卡", "n": 5, "s": "vi", "t": "zh", "src": "Trời, vậy mai em đem qua. Khỏi lấy số lại hả?"}
+{"id": "gvi-008-6", "dlg": "gvi-008", "scene": "银行办卡", "n": 6, "s": "zh", "t": "vi", "src": "还得取，不过上午人少，很快。"}
+{"id": "gvi-009-1", "dlg": "gvi-009", "scene": "手机店", "n": 1, "s": "vi", "t": "zh", "src": "Anh coi giùm em, sạc hoài mà nó không vô."}
+{"id": "gvi-009-2", "dlg": "gvi-009", "scene": "手机店", "n": 2, "s": "zh", "t": "vi", "src": "换过别的线没有？"}
+{"id": "gvi-009-3", "dlg": "gvi-009", "scene": "手机店", "n": 3, "s": "vi", "t": "zh", "src": "Đổi hai sợi rồi, cũng vậy à."}
+{"id": "gvi-009-4", "dlg": "gvi-009", "scene": "手机店", "n": 4, "s": "zh", "t": "vi", "src": "那可能是接口里面脏了，我清一下。"}
+{"id": "gvi-009-5", "dlg": "gvi-009", "scene": "手机店", "n": 5, "s": "vi", "t": "zh", "src": "Có mất hình trong đó không anh?"}
+{"id": "gvi-009-6", "dlg": "gvi-009", "scene": "手机店", "n": 6, "s": "zh", "t": "vi", "src": "不会，又不拆机。你坐那儿等会儿。"}
+{"id": "gvi-010-1", "dlg": "gvi-010", "scene": "租房看房", "n": 1, "s": "vi", "t": "zh", "src": "Phòng này hướng tây hả anh? Chiều chắc nóng lắm."}
+{"id": "gvi-010-2", "dlg": "gvi-010", "scene": "租房看房", "n": 2, "s": "zh", "t": "vi", "src": "还好，外面有棵大树，能挡不少。"}
+{"id": "gvi-010-3", "dlg": "gvi-010", "scene": "租房看房", "n": 3, "s": "vi", "t": "zh", "src": "Cái đó mà chặt đi thì tiêu luôn á."}
+{"id": "gvi-010-4", "dlg": "gvi-010", "scene": "租房看房", "n": 4, "s": "zh", "t": "vi", "src": "不会的，都长二十多年了。那个空调也是新换的。"}
+{"id": "gvi-010-5", "dlg": "gvi-010", "scene": "租房看房", "n": 5, "s": "vi", "t": "zh", "src": "Vậy tiền điện tính sao? Em sợ nó ngốn lắm."}
+{"id": "gvi-010-6", "dlg": "gvi-010", "scene": "租房看房", "n": 6, "s": "zh", "t": "vi", "src": "按表走，不加价。它其实挺省的。"}
+{"id": "gvi-011-1", "dlg": "gvi-011", "scene": "房东修水管", "n": 1, "s": "vi", "t": "zh", "src": "Chú ơi, nó lại rỉ nữa rồi, ngay chỗ hôm bữa."}
+{"id": "gvi-011-2", "dlg": "gvi-011", "scene": "房东修水管", "n": 2, "s": "zh", "t": "vi", "src": "下面那个接头？我上次不是缠过了吗？"}
+{"id": "gvi-011-3", "dlg": "gvi-011", "scene": "房东修水管", "n": 3, "s": "vi", "t": "zh", "src": "Dạ, được có hai ngày à."}
+{"id": "gvi-011-4", "dlg": "gvi-011", "scene": "房东修水管", "n": 4, "s": "zh", "t": "vi", "src": "那得换了。你先拿个盆接一下，总阀在哪儿知道吧？"}
+{"id": "gvi-011-5", "dlg": "gvi-011", "scene": "房东修水管", "n": 5, "s": "vi", "t": "zh", "src": "Cái màu đỏ sau cửa phải không chú? Con khóa rồi."}
+{"id": "gvi-011-6", "dlg": "gvi-011", "scene": "房东修水管", "n": 6, "s": "zh", "t": "vi", "src": "行啊，那盆不用了。我买个新的，半小时到。"}
+{"id": "gvi-012-1", "dlg": "gvi-012", "scene": "同事午饭", "n": 1, "s": "vi", "t": "zh", "src": "Trưa nay ăn gì? Đừng nói là quán hôm qua nha."}
+{"id": "gvi-012-2", "dlg": "gvi-012", "scene": "同事午饭", "n": 2, "s": "zh", "t": "vi", "src": "怎么了，你不是说挺好吃的吗？"}
+{"id": "gvi-012-3", "dlg": "gvi-012", "scene": "同事午饭", "n": 3, "s": "vi", "t": "zh", "src": "Ngon thì ngon, mà đợi muốn xỉu."}
+{"id": "gvi-012-4", "dlg": "gvi-012", "scene": "同事午饭", "n": 4, "s": "zh", "t": "vi", "src": "也是。那去楼下那家面馆？不用排。"}
+{"id": "gvi-012-5", "dlg": "gvi-012", "scene": "同事午饭", "n": 5, "s": "vi", "t": "zh", "src": "Ừ, nhưng mình không ăn được cay, họ có làm riêng không?"}
+{"id": "gvi-012-6", "dlg": "gvi-012", "scene": "同事午饭", "n": 6, "s": "zh", "t": "vi", "src": "可以，跟老板说一声就不放了。走吧，晚了他家也得等。"}
+{"id": "gvi-013-1", "dlg": "gvi-013", "scene": "办公室借东西", "n": 1, "s": "vi", "t": "zh", "src": "Cho mình mượn cái sạc chút được không? Sắp sập nguồn rồi."}
+{"id": "gvi-013-2", "dlg": "gvi-013", "scene": "办公室借东西", "n": 2, "s": "zh", "t": "vi", "src": "可以啊，不过我这个是圆口的，你看行不行。"}
+{"id": "gvi-013-3", "dlg": "gvi-013", "scene": "办公室借东西", "n": 3, "s": "vi", "t": "zh", "src": "Ủa, vậy không cắm vô được rồi."}
+{"id": "gvi-013-4", "dlg": "gvi-013", "scene": "办公室借东西", "n": 4, "s": "zh", "t": "vi", "src": "那你问问小李，他好像有两个。"}
+{"id": "gvi-013-5", "dlg": "gvi-013", "scene": "办公室借东西", "n": 5, "s": "vi", "t": "zh", "src": "Ổng đi họp rồi. Hay mình lấy đại trên bàn ổng?"}
+{"id": "gvi-013-6", "dlg": "gvi-013", "scene": "办公室借东西", "n": 6, "s": "zh", "t": "vi", "src": "先发个消息吧。上次有人拿了没还，他找了一下午。"}
+{"id": "gvi-014-1", "dlg": "gvi-014", "scene": "开会改时间", "n": 1, "s": "vi", "t": "zh", "src": "Chị ơi, chiều nay dời qua bốn giờ được không?"}
+{"id": "gvi-014-2", "dlg": "gvi-014", "scene": "开会改时间", "n": 2, "s": "zh", "t": "vi", "src": "四点我倒行，就怕会议室被占了。"}
+{"id": "gvi-014-3", "dlg": "gvi-014", "scene": "开会改时间", "n": 3, "s": "vi", "t": "zh", "src": "Em coi rồi, phòng nhỏ còn trống."}
+{"id": "gvi-014-4", "dlg": "gvi-014", "scene": "开会改时间", "n": 4, "s": "zh", "t": "vi", "src": "那个坐得下吗？加上客户那边有八个人呢。"}
+{"id": "gvi-014-5", "dlg": "gvi-014", "scene": "开会改时间", "n": 5, "s": "vi", "t": "zh", "src": "Họ báo chỉ qua ba người thôi, mới nhắn hồi nãy."}
+{"id": "gvi-014-6", "dlg": "gvi-014", "scene": "开会改时间", "n": 6, "s": "zh", "t": "vi", "src": "那够了。你改一下邀请，顺便跟大家说一声为什么。"}
+{"id": "gvi-015-1", "dlg": "gvi-015", "scene": "朋友约周末", "n": 1, "s": "vi", "t": "zh", "src": "Thứ bảy rảnh không? Đi cắm trại đi."}
+{"id": "gvi-015-2", "dlg": "gvi-015", "scene": "朋友约周末", "n": 2, "s": "zh", "t": "vi", "src": "周六啊……我答应我妈陪她去医院复查。"}
+{"id": "gvi-015-3", "dlg": "gvi-015", "scene": "朋友约周末", "n": 3, "s": "vi", "t": "zh", "src": "Vậy chủ nhật? Đi về trong ngày cũng được."}
+{"id": "gvi-015-4", "dlg": "gvi-015", "scene": "朋友约周末", "n": 4, "s": "zh", "t": "vi", "src": "行啊，不过我没帐篷，上次那个借出去还没回来。"}
+{"id": "gvi-015-5", "dlg": "gvi-015", "scene": "朋友约周末", "n": 5, "s": "vi", "t": "zh", "src": "Khỏi lo, nhà tui dư một cái, hơi cũ thôi."}
+{"id": "gvi-015-6", "dlg": "gvi-015", "scene": "朋友约周末", "n": 6, "s": "zh", "t": "vi", "src": "不漏就行。对了，她要是周六看得快，我晚上帮你收拾。"}
+{"id": "gvi-016-1", "dlg": "gvi-016", "scene": "朋友聊电影", "n": 1, "s": "vi", "t": "zh", "src": "Coi tới đoạn cuối chưa? Tui tức á trời."}
+{"id": "gvi-016-2", "dlg": "gvi-016", "scene": "朋友聊电影", "n": 2, "s": "zh", "t": "vi", "src": "看了！他明明可以不走的。"}
+{"id": "gvi-016-3", "dlg": "gvi-016", "scene": "朋友聊电影", "n": 3, "s": "vi", "t": "zh", "src": "Đúng rồi, bức thư còn chưa mở ra nữa."}
+{"id": "gvi-016-4", "dlg": "gvi-016", "scene": "朋友聊电影", "n": 4, "s": "zh", "t": "vi", "src": "我觉得他是故意不看，怕看了就舍不得。"}
+{"id": "gvi-016-5", "dlg": "gvi-016", "scene": "朋友聊电影", "n": 5, "s": "vi", "t": "zh", "src": "Ờ ha, tui không nghĩ tới. Vậy cô kia cũng biết hả?"}
+{"id": "gvi-016-6", "dlg": "gvi-016", "scene": "朋友聊电影", "n": 6, "s": "zh", "t": "vi", "src": "肯定知道，不然开头她干嘛把那把伞留着。"}
+{"id": "gvi-017-1", "dlg": "gvi-017", "scene": "邻居打招呼", "n": 1, "s": "vi", "t": "zh", "src": "Đi đâu mà xách nhiều đồ vậy anh?"}
+{"id": "gvi-017-2", "dlg": "gvi-017", "scene": "邻居打招呼", "n": 2, "s": "zh", "t": "vi", "src": "嗨，老家寄来的橘子，太多了，吃不完。"}
+{"id": "gvi-017-3", "dlg": "gvi-017", "scene": "邻居打招呼", "n": 3, "s": "vi", "t": "zh", "src": "Trời, ngoài chợ giờ mắc lắm đó."}
+{"id": "gvi-017-4", "dlg": "gvi-017", "scene": "邻居打招呼", "n": 4, "s": "zh", "t": "vi", "src": "那你拿点儿回去，别客气。"}
+{"id": "gvi-017-5", "dlg": "gvi-017", "scene": "邻居打招呼", "n": 5, "s": "vi", "t": "zh", "src": "Vậy em xin vài trái. Mà bé nhà anh hết ho chưa?"}
+{"id": "gvi-017-6", "dlg": "gvi-017", "scene": "邻居打招呼", "n": 6, "s": "zh", "t": "vi", "src": "好多了，就是晚上还有一点。这个它可不能多吃。"}
+{"id": "gvi-018-1", "dlg": "gvi-018", "scene": "健身房", "n": 1, "s": "vi", "t": "zh", "src": "Anh còn dùng cái này không?"}
+{"id": "gvi-018-2", "dlg": "gvi-018", "scene": "健身房", "n": 2, "s": "zh", "t": "vi", "src": "还有两组。要不咱俩轮着来？"}
+{"id": "gvi-018-3", "dlg": "gvi-018", "scene": "健身房", "n": 3, "s": "vi", "t": "zh", "src": "Được á, mà anh đẩy nặng quá, em chịu."}
+{"id": "gvi-018-4", "dlg": "gvi-018", "scene": "健身房", "n": 4, "s": "zh", "t": "vi", "src": "没事，中间卸两片就行，很快的。"}
+{"id": "gvi-018-5", "dlg": "gvi-018", "scene": "健身房", "n": 5, "s": "vi", "t": "zh", "src": "Hôm trước em ráng quá, vai đau mấy ngày luôn."}
+{"id": "gvi-018-6", "dlg": "gvi-018", "scene": "健身房", "n": 6, "s": "zh", "t": "vi", "src": "那今天别上这个了，先拿哑铃试试，疼就停。"}
+{"id": "gvi-019-1", "dlg": "gvi-019", "scene": "理发店", "n": 1, "s": "vi", "t": "zh", "src": "Cắt ngắn hai bên thôi, trên để nguyên giúp em."}
+{"id": "gvi-019-2", "dlg": "gvi-019", "scene": "理发店", "n": 2, "s": "zh", "t": "vi", "src": "行。推子用几号的？上次也是我剪的吧？"}
+{"id": "gvi-019-3", "dlg": "gvi-019", "scene": "理发店", "n": 3, "s": "vi", "t": "zh", "src": "Dạ, mà lần đó hơi sát quá."}
+{"id": "gvi-019-4", "dlg": "gvi-019", "scene": "理发店", "n": 4, "s": "zh", "t": "vi", "src": "那这回留长一点。刘海呢，动不动？"}
+{"id": "gvi-019-5", "dlg": "gvi-019", "scene": "理发店", "n": 5, "s": "vi", "t": "zh", "src": "Tỉa sơ thôi anh, mai em chụp hình thẻ."}
+{"id": "gvi-019-6", "dlg": "gvi-019", "scene": "理发店", "n": 6, "s": "zh", "t": "vi", "src": "明白，那两边我也收着点，不然照出来太明显。"}
+{"id": "gvi-020-1", "dlg": "gvi-020", "scene": "快递取件", "n": 1, "s": "vi", "t": "zh", "src": "Chị ơi, em lấy hàng. Có tin nhắn báo tới rồi."}
+{"id": "gvi-020-2", "dlg": "gvi-020", "scene": "快递取件", "n": 2, "s": "zh", "t": "vi", "src": "取件码给我看一下。哦，有两个呢。"}
+{"id": "gvi-020-3", "dlg": "gvi-020", "scene": "快递取件", "n": 3, "s": "vi", "t": "zh", "src": "Ủa, hai cái hả? Em tưởng có một thôi."}
+{"id": "gvi-020-4", "dlg": "gvi-020", "scene": "快递取件", "n": 4, "s": "zh", "t": "vi", "src": "小的那个是昨天到的，你没收到短信？"}
+{"id": "gvi-020-5", "dlg": "gvi-020", "scene": "快递取件", "n": 5, "s": "vi", "t": "zh", "src": "Chắc trôi mất rồi. Cái đó nặng không chị?"}
+{"id": "gvi-020-6", "dlg": "gvi-020", "scene": "快递取件", "n": 6, "s": "zh", "t": "vi", "src": "不重，大的才沉。要不要借你个小推车？"}
+{"id": "gvi-021-1", "dlg": "gvi-021", "scene": "机场值机", "n": 1, "s": "vi", "t": "zh", "src": "Cho em hỏi, cái này xách lên được không ạ?"}
+{"id": "gvi-021-2", "dlg": "gvi-021", "scene": "机场值机", "n": 2, "s": "zh", "t": "vi", "src": "先放上来称一下。超了两公斤。"}
+{"id": "gvi-021-3", "dlg": "gvi-021", "scene": "机场值机", "n": 3, "s": "vi", "t": "zh", "src": "Vậy em bỏ bớt ra, chắc kịp mà ha?"}
+{"id": "gvi-021-4", "dlg": "gvi-021", "scene": "机场值机", "n": 4, "s": "zh", "t": "vi", "src": "来得及。充电宝别放托运那个里面啊。"}
+{"id": "gvi-021-5", "dlg": "gvi-021", "scene": "机场值机", "n": 5, "s": "vi", "t": "zh", "src": "Dạ, nó nằm trong ba lô rồi. Còn ghế thì sao?"}
+{"id": "gvi-021-6", "dlg": "gvi-021", "scene": "机场值机", "n": 6, "s": "zh", "t": "vi", "src": "靠窗的没了，过道的行吗？"}
+{"id": "gvi-022-1", "dlg": "gvi-022", "scene": "火车站买票", "n": 1, "s": "vi", "t": "zh", "src": "Chuyến chín giờ còn không anh?"}
+{"id": "gvi-022-2", "dlg": "gvi-022", "scene": "火车站买票", "n": 2, "s": "zh", "t": "vi", "src": "没了，最近的是十点四十，只剩二等座。"}
+{"id": "gvi-022-3", "dlg": "gvi-022", "scene": "火车站买票", "n": 3, "s": "vi", "t": "zh", "src": "Cũng được. Lấy em hai vé, à không, ba."}
+{"id": "gvi-022-4", "dlg": "gvi-022", "scene": "火车站买票", "n": 4, "s": "zh", "t": "vi", "src": "三个人不挨着，分两个车厢，可以吗？"}
+{"id": "gvi-022-5", "dlg": "gvi-022", "scene": "火车站买票", "n": 5, "s": "vi", "t": "zh", "src": "Có đứa nhỏ nữa, hai chỗ gần nhau là được."}
+{"id": "gvi-022-6", "dlg": "gvi-022", "scene": "火车站买票", "n": 6, "s": "zh", "t": "vi", "src": "那我给你俩连着的，另一个在隔壁车厢。"}
+{"id": "gvi-023-1", "dlg": "gvi-023", "scene": "地铁换乘", "n": 1, "s": "vi", "t": "zh", "src": "Đi ra sân bay thì đổi ở đây hả bạn?"}
+{"id": "gvi-023-2", "dlg": "gvi-023", "scene": "地铁换乘", "n": 2, "s": "zh", "t": "vi", "src": "不是这儿，再坐两站，换二号线。"}
+{"id": "gvi-023-3", "dlg": "gvi-023", "scene": "地铁换乘", "n": 3, "s": "vi", "t": "zh", "src": "Hai trạm nữa… rồi đi hướng nào?"}
+{"id": "gvi-023-4", "dlg": "gvi-023", "scene": "地铁换乘", "n": 4, "s": "zh", "t": "vi", "src": "看牌子，终点写机场的那边。我也往那儿走。"}
+{"id": "gvi-023-5", "dlg": "gvi-023", "scene": "地铁换乘", "n": 5, "s": "vi", "t": "zh", "src": "Ơ hay quá, vậy mình đi theo bạn nha?"}
+{"id": "gvi-023-6", "dlg": "gvi-023", "scene": "地铁换乘", "n": 6, "s": "zh", "t": "vi", "src": "行啊，不过我中间就下了，到时候告诉你。"}
+{"id": "gvi-024-1", "dlg": "gvi-024", "scene": "景点买票", "n": 1, "s": "vi", "t": "zh", "src": "Sinh viên có được giảm không cô?"}
+{"id": "gvi-024-2", "dlg": "gvi-024", "scene": "景点买票", "n": 2, "s": "zh", "t": "vi", "src": "有，半价。学生证带了吗？"}
+{"id": "gvi-024-3", "dlg": "gvi-024", "scene": "景点买票", "n": 3, "s": "vi", "t": "zh", "src": "Em có, mà bạn em để quên ở khách sạn rồi."}
+{"id": "gvi-024-4", "dlg": "gvi-024", "scene": "景点买票", "n": 4, "s": "zh", "t": "vi", "src": "那他只能买全票了。手机里有照片也不行。"}
+{"id": "gvi-024-5", "dlg": "gvi-024", "scene": "景点买票", "n": 5, "s": "vi", "t": "zh", "src": "Thôi kệ, nó chịu. Vé này lên tháp được luôn chưa?"}
+{"id": "gvi-024-6", "dlg": "gvi-024", "scene": "景点买票", "n": 6, "s": "zh", "t": "vi", "src": "塔要另外买，里面排队，五点就停了。"}
+{"id": "gvi-025-1", "dlg": "gvi-025", "scene": "拍照请人帮忙", "n": 1, "s": "vi", "t": "zh", "src": "Anh ơi, chụp giùm tụi em một tấm được không?"}
+{"id": "gvi-025-2", "dlg": "gvi-025", "scene": "拍照请人帮忙", "n": 2, "s": "zh", "t": "vi", "src": "可以啊。横着拍还是竖着拍？"}
+{"id": "gvi-025-3", "dlg": "gvi-025", "scene": "拍照请人帮忙", "n": 3, "s": "vi", "t": "zh", "src": "Dọc đi anh, lấy được cái mái phía sau nha."}
+{"id": "gvi-025-4", "dlg": "gvi-025", "scene": "拍照请人帮忙", "n": 4, "s": "zh", "t": "vi", "src": "那得往后退点儿。你们俩再靠左一步。"}
+{"id": "gvi-025-5", "dlg": "gvi-025", "scene": "拍照请人帮忙", "n": 5, "s": "vi", "t": "zh", "src": "Vậy được chưa? Chói quá, em mở mắt không nổi."}
+{"id": "gvi-025-6", "dlg": "gvi-025", "scene": "拍照请人帮忙", "n": 6, "s": "zh", "t": "vi", "src": "好了，拍了三张，你看看行不行，不行再来。"}
+{"id": "gvi-026-1", "dlg": "gvi-026", "scene": "咖啡店", "n": 1, "s": "vi", "t": "zh", "src": "Cái đá xay kia ngọt lắm không chị?"}
+{"id": "gvi-026-2", "dlg": "gvi-026", "scene": "咖啡店", "n": 2, "s": "zh", "t": "vi", "src": "挺甜的，可以少糖。"}
+{"id": "gvi-026-3", "dlg": "gvi-026", "scene": "咖啡店", "n": 3, "s": "vi", "t": "zh", "src": "Vậy ít thôi. Mà có cà phê trong đó không?"}
+{"id": "gvi-026-4", "dlg": "gvi-026", "scene": "咖啡店", "n": 4, "s": "zh", "t": "vi", "src": "有。怕睡不着的话，抹茶那款也不错。"}
+{"id": "gvi-026-5", "dlg": "gvi-026", "scene": "咖啡店", "n": 5, "s": "vi", "t": "zh", "src": "Ừ, đổi qua cái đó đi. Cỡ lớn luôn."}
+{"id": "gvi-026-6", "dlg": "gvi-026", "scene": "咖啡店", "n": 6, "s": "zh", "t": "vi", "src": "好，带走还是在这儿喝？楼上还有位子。"}
+{"id": "gvi-027-1", "dlg": "gvi-027", "scene": "服装店试衣服", "n": 1, "s": "vi", "t": "zh", "src": "Cái này mặc vô hơi chật, còn số lớn hơn không?"}
+{"id": "gvi-027-2", "dlg": "gvi-027", "scene": "服装店试衣服", "n": 2, "s": "zh", "t": "vi", "src": "黑的没有大号了，蓝的还有。"}
+{"id": "gvi-027-3", "dlg": "gvi-027", "scene": "服装店试衣服", "n": 3, "s": "vi", "t": "zh", "src": "Xanh hả… Thử cũng được, mà sợ nó tối da."}
+{"id": "gvi-027-4", "dlg": "gvi-027", "scene": "服装店试衣服", "n": 4, "s": "zh", "t": "vi", "src": "不会，这个蓝挺显白的。你先试试。"}
+{"id": "gvi-027-5", "dlg": "gvi-027", "scene": "服装店试衣服", "n": 5, "s": "vi", "t": "zh", "src": "Ừ ha, đẹp hơn cái hồi nãy. Giặt có ra màu không?"}
+{"id": "gvi-027-6", "dlg": "gvi-027", "scene": "服装店试衣服", "n": 6, "s": "zh", "t": "vi", "src": "头一两次会掉一点，单独洗就行。"}
+{"id": "gvi-028-1", "dlg": "gvi-028", "scene": "电话订餐", "n": 1, "s": "vi", "t": "zh", "src": "Alo, quán còn nhận đặt cơm trưa không ạ?"}
+{"id": "gvi-028-2", "dlg": "gvi-028", "scene": "电话订餐", "n": 2, "s": "zh", "t": "vi", "src": "接的。要几份？什么时候要？"}
+{"id": "gvi-028-3", "dlg": "gvi-028", "scene": "电话订餐", "n": 3, "s": "vi", "t": "zh", "src": "Năm phần, khoảng mười hai giờ. Có một phần chay."}
+{"id": "gvi-028-4", "dlg": "gvi-028", "scene": "电话订餐", "n": 4, "s": "zh", "t": "vi", "src": "素的只有豆腐那个了，行吗？"}
+{"id": "gvi-028-5", "dlg": "gvi-028", "scene": "电话订餐", "n": 5, "s": "vi", "t": "zh", "src": "Được, còn mấy phần kia đừng bỏ hành giùm em."}
+{"id": "gvi-028-6", "dlg": "gvi-028", "scene": "电话订餐", "n": 6, "s": "zh", "t": "vi", "src": "四份都不要葱，是吧？到了给你打电话。"}
+{"id": "gvi-029-1", "dlg": "gvi-029", "scene": "学校接孩子", "n": 1, "s": "vi", "t": "zh", "src": "Cô ơi, em tới đón bé Na, mẹ bé nhờ em."}
+{"id": "gvi-029-2", "dlg": "gvi-029", "scene": "学校接孩子", "n": 2, "s": "zh", "t": "vi", "src": "她妈妈跟我说过了。您是她阿姨吧？"}
+{"id": "gvi-029-3", "dlg": "gvi-029", "scene": "学校接孩子", "n": 3, "s": "vi", "t": "zh", "src": "Dạ, em là dì. Nó ra chưa cô?"}
+{"id": "gvi-029-4", "dlg": "gvi-029", "scene": "学校接孩子", "n": 4, "s": "zh", "t": "vi", "src": "还在收拾呢。今天午饭没怎么吃。"}
+{"id": "gvi-029-5", "dlg": "gvi-029", "scene": "学校接孩子", "n": 5, "s": "vi", "t": "zh", "src": "Vậy hả? Sáng nghe nói hơi đau bụng."}
+{"id": "gvi-029-6", "dlg": "gvi-029", "scene": "学校接孩子", "n": 6, "s": "zh", "t": "vi", "src": "难怪。回去留意一下，不舒服明天就在家歇着。"}
+{"id": "gvi-030-1", "dlg": "gvi-030", "scene": "家长会", "n": 1, "s": "vi", "t": "zh", "src": "Chị ơi, cô giáo nói tới bé nhà chị chưa?"}
+{"id": "gvi-030-2", "dlg": "gvi-030", "scene": "家长会", "n": 2, "s": "zh", "t": "vi", "src": "还没呢，刚说到第三组。你家的说完了？"}
+{"id": "gvi-030-3", "dlg": "gvi-030", "scene": "家长会", "n": 3, "s": "vi", "t": "zh", "src": "Rồi. Bảo là làm nhanh mà ẩu lắm."}
+{"id": "gvi-030-4", "dlg": "gvi-030", "scene": "家长会", "n": 4, "s": "zh", "t": "vi", "src": "我家那个正相反，慢得要命。"}
+{"id": "gvi-030-5", "dlg": "gvi-030", "scene": "家长会", "n": 5, "s": "vi", "t": "zh", "src": "Thế mà hay, hai đứa ngồi chung là vừa."}
+{"id": "gvi-030-6", "dlg": "gvi-030", "scene": "家长会", "n": 6, "s": "zh", "t": "vi", "src": "行啊，回头跟老师提一下，让他俩换过去。"}
+{"id": "gvi-031-1", "dlg": "gvi-031", "scene": "生日聚会", "n": 1, "s": "vi", "t": "zh", "src": "Trời, cái này tự làm hả?"}
+{"id": "gvi-031-2", "dlg": "gvi-031", "scene": "生日聚会", "n": 2, "s": "zh", "t": "vi", "src": "嗯，昨晚弄到一点，第一个还烤糊了。"}
+{"id": "gvi-031-3", "dlg": "gvi-031", "scene": "生日聚会", "n": 3, "s": "vi", "t": "zh", "src": "Nhìn không ra luôn. Cho ít đường đúng không?"}
+{"id": "gvi-031-4", "dlg": "gvi-031", "scene": "生日聚会", "n": 4, "s": "zh", "t": "vi", "src": "对，她最近不爱吃太甜的。"}
+{"id": "gvi-031-5", "dlg": "gvi-031", "scene": "生日聚会", "n": 5, "s": "vi", "t": "zh", "src": "Vậy nến đâu? Đừng nói là quên nha."}
+{"id": "gvi-031-6", "dlg": "gvi-031", "scene": "生日聚会", "n": 6, "s": "zh", "t": "vi", "src": "哎呀……在车上呢，你帮我拖住她。"}
+{"id": "gvi-032-1", "dlg": "gvi-032", "scene": "天气聊天", "n": 1, "s": "vi", "t": "zh", "src": "Hôm qua bên anh có bị ngập không?"}
+{"id": "gvi-032-2", "dlg": "gvi-032", "scene": "天气聊天", "n": 2, "s": "zh", "t": "vi", "src": "没进屋，就门口那条路过不去。"}
+{"id": "gvi-032-3", "dlg": "gvi-032", "scene": "天气聊天", "n": 3, "s": "vi", "t": "zh", "src": "Bên em thì tới đầu gối, xe chết máy luôn."}
+{"id": "gvi-032-4", "dlg": "gvi-032", "scene": "天气聊天", "n": 4, "s": "zh", "t": "vi", "src": "那后来修好了没？"}
+{"id": "gvi-032-5", "dlg": "gvi-032", "scene": "天气聊天", "n": 5, "s": "vi", "t": "zh", "src": "Chưa, còn nằm ở tiệm. Mai mà mưa nữa là thua."}
+{"id": "gvi-032-6", "dlg": "gvi-032", "scene": "天气聊天", "n": 6, "s": "zh", "t": "vi", "src": "预报说还有，你明天坐我的吧。"}
+{"id": "gvi-033-1", "dlg": "gvi-033", "scene": "找钥匙", "n": 1, "s": "vi", "t": "zh", "src": "Anh có thấy nó đâu không? Em tìm nãy giờ."}
+{"id": "gvi-033-2", "dlg": "gvi-033", "scene": "找钥匙", "n": 2, "s": "zh", "t": "vi", "src": "什么呀？车钥匙？"}
+{"id": "gvi-033-3", "dlg": "gvi-033", "scene": "找钥匙", "n": 3, "s": "vi", "t": "zh", "src": "Không, cái có con gấu màu xanh ấy."}
+{"id": "gvi-033-4", "dlg": "gvi-033", "scene": "找钥匙", "n": 4, "s": "zh", "t": "vi", "src": "哦，那个。早上不是你拿去开信箱了吗？"}
+{"id": "gvi-033-5", "dlg": "gvi-033", "scene": "找钥匙", "n": 5, "s": "vi", "t": "zh", "src": "Ừ ha… rồi em xách đồ vô, để đâu ta?"}
+{"id": "gvi-033-6", "dlg": "gvi-033", "scene": "找钥匙", "n": 6, "s": "zh", "t": "vi", "src": "看看冰箱，上次你也是放那儿了。"}
+{"id": "gvi-034-1", "dlg": "gvi-034", "scene": "修电脑", "n": 1, "s": "vi", "t": "zh", "src": "Nó lại đứng hình rồi, anh coi giùm em."}
+{"id": "gvi-034-2", "dlg": "gvi-034", "scene": "修电脑", "n": 2, "s": "zh", "t": "vi", "src": "开机多久了？一开就这样？"}
+{"id": "gvi-034-3", "dlg": "gvi-034", "scene": "修电脑", "n": 3, "s": "vi", "t": "zh", "src": "Không, mở cái file kia lên là bị."}
+{"id": "gvi-034-4", "dlg": "gvi-034", "scene": "修电脑", "n": 4, "s": "zh", "t": "vi", "src": "多大啊那个？"}
+{"id": "gvi-034-5", "dlg": "gvi-034", "scene": "修电脑", "n": 5, "s": "vi", "t": "zh", "src": "Gần hai giờ quay video, em chưa cắt gì hết."}
+{"id": "gvi-034-6", "dlg": "gvi-034", "scene": "修电脑", "n": 6, "s": "zh", "t": "vi", "src": "难怪。先拷出来，内存不够，换一条就行。"}
+{"id": "gvi-035-1", "dlg": "gvi-035", "scene": "宠物店", "n": 1, "s": "vi", "t": "zh", "src": "Con này dữ không chị? Nó cứ nhìn em."}
+{"id": "gvi-035-2", "dlg": "gvi-035", "scene": "宠物店", "n": 2, "s": "zh", "t": "vi", "src": "不凶，它是看你手里那袋吃的。"}
+{"id": "gvi-035-3", "dlg": "gvi-035", "scene": "宠物店", "n": 3, "s": "vi", "t": "zh", "src": "À, cái này em mua cho mèo ở nhà."}
+{"id": "gvi-035-4", "dlg": "gvi-035", "scene": "宠物店", "n": 4, "s": "zh", "t": "vi", "src": "它可不管，闻着鱼味就来。"}
+{"id": "gvi-035-5", "dlg": "gvi-035", "scene": "宠物店", "n": 5, "s": "vi", "t": "zh", "src": "Cho nó một miếng được không?"}
+{"id": "gvi-035-6", "dlg": "gvi-035", "scene": "宠物店", "n": 6, "s": "zh", "t": "vi", "src": "就一小块啊，它最近胖了，正控制呢。"}
+{"id": "gvi-036-1", "dlg": "gvi-036", "scene": "婚礼上聊天", "n": 1, "s": "vi", "t": "zh", "src": "Anh bên nhà trai hay nhà gái vậy?"}
+{"id": "gvi-036-2", "dlg": "gvi-036", "scene": "婚礼上聊天", "n": 2, "s": "zh", "t": "vi", "src": "男方的，我跟新郎以前一个宿舍。"}
+{"id": "gvi-036-3", "dlg": "gvi-036", "scene": "婚礼上聊天", "n": 3, "s": "vi", "t": "zh", "src": "Vậy chắc biết vụ ảnh ngủ quên bữa thi."}
+{"id": "gvi-036-4", "dlg": "gvi-036", "scene": "婚礼上聊天", "n": 4, "s": "zh", "t": "vi", "src": "何止知道，就是我把他摇醒的。"}
+{"id": "gvi-036-5", "dlg": "gvi-036", "scene": "婚礼上聊天", "n": 5, "s": "vi", "t": "zh", "src": "Hèn gì hồi nãy ảnh cảm ơn ai đó hoài."}
+{"id": "gvi-036-6", "dlg": "gvi-036", "scene": "婚礼上聊天", "n": 6, "s": "zh", "t": "vi", "src": "是吗？我刚去停车了，没听见，亏大了。"}
+{"id": "gvi-037-1", "dlg": "gvi-037", "scene": "道歉和好", "n": 1, "s": "vi", "t": "zh", "src": "Còn giận hả? Bữa đó tui nói hơi quá."}
+{"id": "gvi-037-2", "dlg": "gvi-037", "scene": "道歉和好", "n": 2, "s": "zh", "t": "vi", "src": "也不全怪你，我也没提前说一声。"}
+{"id": "gvi-037-3", "dlg": "gvi-037", "scene": "道歉和好", "n": 3, "s": "vi", "t": "zh", "src": "Tại tui đứng đợi gần một tiếng, bực quá."}
+{"id": "gvi-037-4", "dlg": "gvi-037", "scene": "道歉和好", "n": 4, "s": "zh", "t": "vi", "src": "换我也急。手机偏偏那时候没电了。"}
+{"id": "gvi-037-5", "dlg": "gvi-037", "scene": "道歉和好", "n": 5, "s": "vi", "t": "zh", "src": "Thôi bỏ đi. Cuối tuần đi ăn lại không?"}
+{"id": "gvi-037-6", "dlg": "gvi-037", "scene": "道歉和好", "n": 6, "s": "zh", "t": "vi", "src": "行啊，还是那家，这回我先到。"}
+{"id": "gvi-038-1", "dlg": "gvi-038", "scene": "借钱还钱", "n": 1, "s": "vi", "t": "zh", "src": "Nè, gửi lại chị. Đếm thử đi."}
+{"id": "gvi-038-2", "dlg": "gvi-038", "scene": "借钱还钱", "n": 2, "s": "zh", "t": "vi", "src": "这么快？不是说下个月吗？"}
+{"id": "gvi-038-3", "dlg": "gvi-038", "scene": "借钱还钱", "n": 3, "s": "vi", "t": "zh", "src": "Lương về sớm, để lâu em lại xài mất."}
+{"id": "gvi-038-4", "dlg": "gvi-038", "scene": "借钱还钱", "n": 4, "s": "zh", "t": "vi", "src": "怎么多了两百？"}
+{"id": "gvi-038-5", "dlg": "gvi-038", "scene": "借钱还钱", "n": 5, "s": "vi", "t": "zh", "src": "Bữa đi taxi chị trả giùm em đó, quên rồi hả?"}
+{"id": "gvi-038-6", "dlg": "gvi-038", "scene": "借钱还钱", "n": 6, "s": "zh", "t": "vi", "src": "还真忘了。那行，一会儿奶茶我请。"}
+{"id": "gvi-039-1", "dlg": "gvi-039", "scene": "找工作面试", "n": 1, "s": "vi", "t": "zh", "src": "Em hơi run, anh cho em uống miếng nước nha."}
+{"id": "gvi-039-2", "dlg": "gvi-039", "scene": "找工作面试", "n": 2, "s": "zh", "t": "vi", "src": "没事，慢慢来。上一份工作做了多久？"}
+{"id": "gvi-039-3", "dlg": "gvi-039", "scene": "找工作面试", "n": 3, "s": "vi", "t": "zh", "src": "Dạ gần ba năm, chủ yếu làm kho."}
+{"id": "gvi-039-4", "dlg": "gvi-039", "scene": "找工作面试", "n": 4, "s": "zh", "t": "vi", "src": "那盘点、录系统这些都自己弄？"}
+{"id": "gvi-039-5", "dlg": "gvi-039", "scene": "找工作面试", "n": 5, "s": "vi", "t": "zh", "src": "Dạ, cái sau thì em rành hơn."}
+{"id": "gvi-039-6", "dlg": "gvi-039", "scene": "找工作面试", "n": 6, "s": "zh", "t": "vi", "src": "好。我们这边要倒班，这个你能接受吗？"}
+{"id": "gvi-040-1", "dlg": "gvi-040", "scene": "餐厅点菜", "n": 1, "s": "vi", "t": "zh", "src": "Chị ơi, cái kia bàn bên gọi là gì thế?"}
+{"id": "gvi-040-2", "dlg": "gvi-040", "scene": "餐厅点菜", "n": 2, "s": "zh", "t": "vi", "src": "那个啊，酸菜鱼，我们家点的人最多。"}
+{"id": "gvi-040-3", "dlg": "gvi-040", "scene": "餐厅点菜", "n": 3, "s": "vi", "t": "zh", "src": "Có cay lắm không? Bạn em không ăn được."}
+{"id": "gvi-040-4", "dlg": "gvi-040", "scene": "餐厅点菜", "n": 4, "s": "zh", "t": "vi", "src": "可以做微辣的，不过一点不辣就不香了。"}
+{"id": "gvi-040-5", "dlg": "gvi-040", "scene": "餐厅点菜", "n": 5, "s": "vi", "t": "zh", "src": "Thế thì làm ít thôi nhé, cho một phần."}
+{"id": "gvi-040-6", "dlg": "gvi-040", "scene": "餐厅点菜", "n": 6, "s": "zh", "t": "vi", "src": "行，大份小份？你们俩的话小的就够。"}
+{"id": "gvi-041-1", "dlg": "gvi-041", "scene": "超市结账", "n": 1, "s": "vi", "t": "zh", "src": "Ơ, cái này trên kệ ghi giảm giá mà chị?"}
+{"id": "gvi-041-2", "dlg": "gvi-041", "scene": "超市结账", "n": 2, "s": "zh", "t": "vi", "src": "那个要买两盒才减，您只拿了一盒。"}
+{"id": "gvi-041-3", "dlg": "gvi-041", "scene": "超市结账", "n": 3, "s": "vi", "t": "zh", "src": "Thế à? Để em chạy vào lấy thêm."}
+{"id": "gvi-041-4", "dlg": "gvi-041", "scene": "超市结账", "n": 4, "s": "zh", "t": "vi", "src": "不用跑，我让同事给您拿，要原味的？"}
+{"id": "gvi-041-5", "dlg": "gvi-041", "scene": "超市结账", "n": 5, "s": "vi", "t": "zh", "src": "Không, lấy loại dâu, giống hộp này ạ."}
+{"id": "gvi-041-6", "dlg": "gvi-041", "scene": "超市结账", "n": 6, "s": "zh", "t": "vi", "src": "好嘞。袋子要吗？这么多不好拿。"}
+{"id": "gvi-042-1", "dlg": "gvi-042", "scene": "打车", "n": 1, "s": "vi", "t": "zh", "src": "Anh ơi, cốp xe mở giúp em với."}
+{"id": "gvi-042-2", "dlg": "gvi-042", "scene": "打车", "n": 2, "s": "zh", "t": "vi", "src": "开了。两个箱子都放得下吗？"}
+{"id": "gvi-042-3", "dlg": "gvi-042", "scene": "打车", "n": 3, "s": "vi", "t": "zh", "src": "Cái to thì được, cái nhỏ em ôm cũng được."}
+{"id": "gvi-042-4", "dlg": "gvi-042", "scene": "打车", "n": 4, "s": "zh", "t": "vi", "src": "别抱着了，放前面座位上吧。"}
+{"id": "gvi-042-5", "dlg": "gvi-042", "scene": "打车", "n": 5, "s": "vi", "t": "zh", "src": "Vâng. Đi ga tàu, chắc kịp chuyến ba giờ chứ?"}
+{"id": "gvi-042-6", "dlg": "gvi-042", "scene": "打车", "n": 6, "s": "zh", "t": "vi", "src": "走高架应该行，走下面就悬了。"}
+{"id": "gvi-043-1", "dlg": "gvi-043", "scene": "问路", "n": 1, "s": "vi", "t": "zh", "src": "Cho em hỏi, gần đây có chỗ nào đổi tiền không?"}
+{"id": "gvi-043-2", "dlg": "gvi-043", "scene": "问路", "n": 2, "s": "zh", "t": "vi", "src": "有家银行，不过今天周末，不一定开。"}
+{"id": "gvi-043-3", "dlg": "gvi-043", "scene": "问路", "n": 3, "s": "vi", "t": "zh", "src": "Thế còn chỗ nào khác không anh?"}
+{"id": "gvi-043-4", "dlg": "gvi-043", "scene": "问路", "n": 4, "s": "zh", "t": "vi", "src": "商场一楼有个机器，也能换。"}
+{"id": "gvi-043-5", "dlg": "gvi-043", "scene": "问路", "n": 5, "s": "vi", "t": "zh", "src": "Đi bộ ra đó có xa không ạ?"}
+{"id": "gvi-043-6", "dlg": "gvi-043", "scene": "问路", "n": 6, "s": "zh", "t": "vi", "src": "不远，过了天桥右拐，看见喷泉就是。"}
+{"id": "gvi-044-1", "dlg": "gvi-044", "scene": "酒店入住", "n": 1, "s": "vi", "t": "zh", "src": "Chào chị, em đặt phòng rồi, tên Lan."}
+{"id": "gvi-044-2", "dlg": "gvi-044", "scene": "酒店入住", "n": 2, "s": "zh", "t": "vi", "src": "查到了，两晚，大床房，对吧？"}
+{"id": "gvi-044-3", "dlg": "gvi-044", "scene": "酒店入住", "n": 3, "s": "vi", "t": "zh", "src": "Ơ, em đặt hai giường cơ mà."}
+{"id": "gvi-044-4", "dlg": "gvi-044", "scene": "酒店入住", "n": 4, "s": "zh", "t": "vi", "src": "我看看……是系统弄错了，给您换一下。"}
+{"id": "gvi-044-5", "dlg": "gvi-044", "scene": "酒店入住", "n": 5, "s": "vi", "t": "zh", "src": "Đổi được thì tốt. Có phải trả thêm không?"}
+{"id": "gvi-044-6", "dlg": "gvi-044", "scene": "酒店入住", "n": 6, "s": "zh", "t": "vi", "src": "不用。就是那间在二楼，靠马路，行吗？"}
+{"id": "gvi-045-1", "dlg": "gvi-045", "scene": "酒店前台报修", "n": 1, "s": "vi", "t": "zh", "src": "Anh ơi, cái trong phòng tắm lại hỏng rồi."}
+{"id": "gvi-045-2", "dlg": "gvi-045", "scene": "酒店前台报修", "n": 2, "s": "zh", "t": "vi", "src": "您是说热水器，还是那个排风扇？"}
+{"id": "gvi-045-3", "dlg": "gvi-045", "scene": "酒店前台报修", "n": 3, "s": "vi", "t": "zh", "src": "Cái đầu ấy. Mở mãi mà vẫn lạnh."}
+{"id": "gvi-045-4", "dlg": "gvi-045", "scene": "酒店前台报修", "n": 4, "s": "zh", "t": "vi", "src": "刚才停过电，可能得重新开一下。"}
+{"id": "gvi-045-5", "dlg": "gvi-045", "scene": "酒店前台报修", "n": 5, "s": "vi", "t": "zh", "src": "Em bấm thử rồi, đèn cũng không sáng."}
+{"id": "gvi-045-6", "dlg": "gvi-045", "scene": "酒店前台报修", "n": 6, "s": "zh", "t": "vi", "src": "那我让师傅上去看看，您现在方便吗？"}
+{"id": "gvi-046-1", "dlg": "gvi-046", "scene": "药店买药", "n": 1, "s": "vi", "t": "zh", "src": "Chị ơi, em bị đau họng, có thuốc gì không?"}
+{"id": "gvi-046-2", "dlg": "gvi-046", "scene": "药店买药", "n": 2, "s": "zh", "t": "vi", "src": "疼几天了？发不发烧？"}
+{"id": "gvi-046-3", "dlg": "gvi-046", "scene": "药店买药", "n": 3, "s": "vi", "t": "zh", "src": "Từ hôm qua. Sốt thì không, nhưng hơi ho."}
+{"id": "gvi-046-4", "dlg": "gvi-046", "scene": "药店买药", "n": 4, "s": "zh", "t": "vi", "src": "那先吃这个含片，再配一盒止咳的。"}
+{"id": "gvi-046-5", "dlg": "gvi-046", "scene": "药店买药", "n": 5, "s": "vi", "t": "zh", "src": "Cái này uống trước hay sau ăn ạ?"}
+{"id": "gvi-046-6", "dlg": "gvi-046", "scene": "药店买药", "n": 6, "s": "zh", "t": "vi", "src": "饭后。含的那个随时都行，一天别超六片。"}
+{"id": "gvi-047-1", "dlg": "gvi-047", "scene": "看病挂号", "n": 1, "s": "vi", "t": "zh", "src": "Em muốn khám dạ dày thì lấy số ở đâu?"}
+{"id": "gvi-047-2", "dlg": "gvi-047", "scene": "看病挂号", "n": 2, "s": "zh", "t": "vi", "src": "就这儿。上午的专家号已经没了。"}
+{"id": "gvi-047-3", "dlg": "gvi-047", "scene": "看病挂号", "n": 3, "s": "vi", "t": "zh", "src": "Thế buổi chiều còn không chị?"}
+{"id": "gvi-047-4", "dlg": "gvi-047", "scene": "看病挂号", "n": 4, "s": "zh", "t": "vi", "src": "还有两个，一个两点，一个快五点了。"}
+{"id": "gvi-047-5", "dlg": "gvi-047", "scene": "看病挂号", "n": 5, "s": "vi", "t": "zh", "src": "Lấy cái sớm đi, muộn quá em không chờ được."}
+{"id": "gvi-047-6", "dlg": "gvi-047", "scene": "看病挂号", "n": 6, "s": "zh", "t": "vi", "src": "好。检查可能要空腹，您中午先别吃。"}
+{"id": "gvi-048-1", "dlg": "gvi-048", "scene": "银行办卡", "n": 1, "s": "vi", "t": "zh", "src": "Anh ơi, em làm thẻ thì cần gì ạ?"}
+{"id": "gvi-048-2", "dlg": "gvi-048", "scene": "银行办卡", "n": 2, "s": "zh", "t": "vi", "src": "护照带了吗？还得有个本地手机号。"}
+{"id": "gvi-048-3", "dlg": "gvi-048", "scene": "银行办卡", "n": 3, "s": "vi", "t": "zh", "src": "Cái đầu thì có, còn số thì chưa."}
+{"id": "gvi-048-4", "dlg": "gvi-048", "scene": "银行办卡", "n": 4, "s": "zh", "t": "vi", "src": "那得先去办号，旁边就有营业厅。"}
+{"id": "gvi-048-5", "dlg": "gvi-048", "scene": "银行办卡", "n": 5, "s": "vi", "t": "zh", "src": "Làm xong quay lại có phải xếp hàng nữa không?"}
+{"id": "gvi-048-6", "dlg": "gvi-048", "scene": "银行办卡", "n": 6, "s": "zh", "t": "vi", "src": "不用，直接来三号窗口找我就行。"}
+{"id": "gvi-049-1", "dlg": "gvi-049", "scene": "手机店", "n": 1, "s": "vi", "t": "zh", "src": "Máy em rơi hôm qua, giờ màn hình cứ nháy."}
+{"id": "gvi-049-2", "dlg": "gvi-049", "scene": "手机店", "n": 2, "s": "zh", "t": "vi", "src": "我看看。摔之前有过这种情况吗？"}
+{"id": "gvi-049-3", "dlg": "gvi-049", "scene": "手机店", "n": 3, "s": "vi", "t": "zh", "src": "Không, trước vẫn bình thường. Thay có đắt không?"}
+{"id": "gvi-049-4", "dlg": "gvi-049", "scene": "手机店", "n": 4, "s": "zh", "t": "vi", "src": "原装的八百多，组装的便宜一半。"}
+{"id": "gvi-049-5", "dlg": "gvi-049", "scene": "手机店", "n": 5, "s": "vi", "t": "zh", "src": "Loại rẻ thì dùng có khác nhiều không anh?"}
+{"id": "gvi-049-6", "dlg": "gvi-049", "scene": "手机店", "n": 6, "s": "zh", "t": "vi", "src": "亮度差一点。您要是常在外面用，别选它。"}
+{"id": "gvi-050-1", "dlg": "gvi-050", "scene": "租房看房", "n": 1, "s": "vi", "t": "zh", "src": "Phòng này sáng ghê, mà cửa sổ hướng nào vậy anh?"}
+{"id": "gvi-050-2", "dlg": "gvi-050", "scene": "租房看房", "n": 2, "s": "zh", "t": "vi", "src": "朝南的，下午也不怎么晒。"}
+{"id": "gvi-050-3", "dlg": "gvi-050", "scene": "租房看房", "n": 3, "s": "vi", "t": "zh", "src": "Thế thì được. Còn cái kia, có sẵn không hay phải tự mua?"}
+{"id": "gvi-050-4", "dlg": "gvi-050", "scene": "租房看房", "n": 4, "s": "zh", "t": "vi", "src": "你说空调啊？有，去年刚换的。"}
+{"id": "gvi-050-5", "dlg": "gvi-050", "scene": "租房看房", "n": 5, "s": "vi", "t": "zh", "src": "Ngon. Vậy giá đó là gồm luôn chưa?"}
+{"id": "gvi-050-6", "dlg": "gvi-050", "scene": "租房看房", "n": 6, "s": "zh", "t": "vi", "src": "没有，水电另算，网费倒是包了。"}
+{"id": "gvi-051-1", "dlg": "gvi-051", "scene": "房东修水管", "n": 1, "s": "vi", "t": "zh", "src": "Chú ơi, nó lại rỉ nữa rồi, ngay dưới bồn rửa á."}
+{"id": "gvi-051-2", "dlg": "gvi-051", "scene": "房东修水管", "n": 2, "s": "zh", "t": "vi", "src": "又漏了？上礼拜不是刚弄过吗？"}
+{"id": "gvi-051-3", "dlg": "gvi-051", "scene": "房东修水管", "n": 3, "s": "vi", "t": "zh", "src": "Dạ, được có hai hôm là bị lại."}
+{"id": "gvi-051-4", "dlg": "gvi-051", "scene": "房东修水管", "n": 4, "s": "zh", "t": "vi", "src": "我看看……哦，不是那根，是接头松了。"}
+{"id": "gvi-051-5", "dlg": "gvi-051", "scene": "房东修水管", "n": 5, "s": "vi", "t": "zh", "src": "Vậy có cần thay luôn không chú?"}
+{"id": "gvi-051-6", "dlg": "gvi-051", "scene": "房东修水管", "n": 6, "s": "zh", "t": "vi", "src": "先拧紧试试，不行我明天带个新的来。"}
+{"id": "gvi-052-1", "dlg": "gvi-052", "scene": "同事午饭", "n": 1, "s": "vi", "t": "zh", "src": "Đói chưa? Đi ăn đi, quán hôm bữa đó."}
+{"id": "gvi-052-2", "dlg": "gvi-052", "scene": "同事午饭", "n": 2, "s": "zh", "t": "vi", "src": "哪家？拐角那个卖面的？"}
+{"id": "gvi-052-3", "dlg": "gvi-052", "scene": "同事午饭", "n": 3, "s": "vi", "t": "zh", "src": "Không, cái chỗ mà chị Lan khen hoài á."}
+{"id": "gvi-052-4", "dlg": "gvi-052", "scene": "同事午饭", "n": 4, "s": "zh", "t": "vi", "src": "哦那家啊，这个点肯定得排队。"}
+{"id": "gvi-052-5", "dlg": "gvi-052", "scene": "同事午饭", "n": 5, "s": "vi", "t": "zh", "src": "Thì đặt trước, để em gọi. Anh ăn như lần trước hả?"}
+{"id": "gvi-052-6", "dlg": "gvi-052", "scene": "同事午饭", "n": 6, "s": "zh", "t": "vi", "src": "行，不过这回别放香菜了。"}
+{"id": "gvi-053-1", "dlg": "gvi-053", "scene": "办公室借东西", "n": 1, "s": "vi", "t": "zh", "src": "Chị có cái đó không, cho em mượn xíu."}
+{"id": "gvi-053-2", "dlg": "gvi-053", "scene": "办公室借东西", "n": 2, "s": "zh", "t": "vi", "src": "哪个？订书机？"}
+{"id": "gvi-053-3", "dlg": "gvi-053", "scene": "办公室借东西", "n": 3, "s": "vi", "t": "zh", "src": "Dạ không, cái cắm vô máy để chiếu lên màn hình á."}
+{"id": "gvi-053-4", "dlg": "gvi-053", "scene": "办公室借东西", "n": 4, "s": "zh", "t": "vi", "src": "哦，转接头。我的被小王拿走了。"}
+{"id": "gvi-053-5", "dlg": "gvi-053", "scene": "办公室借东西", "n": 5, "s": "vi", "t": "zh", "src": "Ủa, ảnh đang họp mà, chắc chưa trả đâu ha?"}
+{"id": "gvi-053-6", "dlg": "gvi-053", "scene": "办公室借东西", "n": 6, "s": "zh", "t": "vi", "src": "你去三号会议室看看，应该还插着呢。"}
+{"id": "gvi-054-1", "dlg": "gvi-054", "scene": "开会改时间", "n": 1, "s": "vi", "t": "zh", "src": "Anh ơi, buổi chiều nay dời được không?"}
+{"id": "gvi-054-2", "dlg": "gvi-054", "scene": "开会改时间", "n": 2, "s": "zh", "t": "vi", "src": "怎么了？你那边有事？"}
+{"id": "gvi-054-3", "dlg": "gvi-054", "scene": "开会改时间", "n": 3, "s": "vi", "t": "zh", "src": "Bên khách mới nhắn, ba giờ họ mới gửi số liệu."}
+{"id": "gvi-054-4", "dlg": "gvi-054", "scene": "开会改时间", "n": 4, "s": "zh", "t": "vi", "src": "那没有这个，开了也是白开。改四点？"}
+{"id": "gvi-054-5", "dlg": "gvi-054", "scene": "开会改时间", "n": 5, "s": "vi", "t": "zh", "src": "Bốn giờ thì chị Hoa lại kẹt mất rồi."}
+{"id": "gvi-054-6", "dlg": "gvi-054", "scene": "开会改时间", "n": 6, "s": "zh", "t": "vi", "src": "那就明天一早吧，你跟她说一声。"}
+{"id": "gvi-055-1", "dlg": "gvi-055", "scene": "朋友约周末", "n": 1, "s": "vi", "t": "zh", "src": "Thứ bảy này rảnh không? Đi đâu chơi đi."}
+{"id": "gvi-055-2", "dlg": "gvi-055", "scene": "朋友约周末", "n": 2, "s": "zh", "t": "vi", "src": "周六不行，我得陪我妈去医院复查。"}
+{"id": "gvi-055-3", "dlg": "gvi-055", "scene": "朋友约周末", "n": 3, "s": "vi", "t": "zh", "src": "Vậy hả, bác đỡ nhiều chưa?"}
+{"id": "gvi-055-4", "dlg": "gvi-055", "scene": "朋友约周末", "n": 4, "s": "zh", "t": "vi", "src": "好多了，就是例行看一下。周日倒是没事。"}
+{"id": "gvi-055-5", "dlg": "gvi-055", "scene": "朋友约周末", "n": 5, "s": "vi", "t": "zh", "src": "Thế chủ nhật leo núi nha, rủ thêm thằng Nam."}
+{"id": "gvi-055-6", "dlg": "gvi-055", "scene": "朋友约周末", "n": 6, "s": "zh", "t": "vi", "src": "行啊，他要是开车就更好了。"}
+{"id": "gvi-056-1", "dlg": "gvi-056", "scene": "朋友聊电影", "n": 1, "s": "vi", "t": "zh", "src": "Coi chưa? Cái phim bà giới thiệu, tui coi rồi đó."}
+{"id": "gvi-056-2", "dlg": "gvi-056", "scene": "朋友聊电影", "n": 2, "s": "zh", "t": "vi", "src": "真的？怎么样，结尾没想到吧？"}
+{"id": "gvi-056-3", "dlg": "gvi-056", "scene": "朋友聊电影", "n": 3, "s": "vi", "t": "zh", "src": "Ừ, tui cứ tưởng ông chú là người xấu."}
+{"id": "gvi-056-4", "dlg": "gvi-056", "scene": "朋友聊电影", "n": 4, "s": "zh", "t": "vi", "src": "我第一次看也是！其实那封信早就暗示了。"}
+{"id": "gvi-056-5", "dlg": "gvi-056", "scene": "朋友聊电影", "n": 5, "s": "vi", "t": "zh", "src": "Thư nào? À, cái bà mẹ giấu trong tủ hả?"}
+{"id": "gvi-056-6", "dlg": "gvi-056", "scene": "朋友聊电影", "n": 6, "s": "zh", "t": "vi", "src": "对，你回去再看一遍开头就明白了。"}
+{"id": "gvi-057-1", "dlg": "gvi-057", "scene": "邻居打招呼", "n": 1, "s": "vi", "t": "zh", "src": "Ủa, anh đi đâu mà xách nhiều đồ dữ vậy?"}
+{"id": "gvi-057-2", "dlg": "gvi-057", "scene": "邻居打招呼", "n": 2, "s": "zh", "t": "vi", "src": "老家寄来的橘子，太多了，吃不完。"}
+{"id": "gvi-057-3", "dlg": "gvi-057", "scene": "邻居打招呼", "n": 3, "s": "vi", "t": "zh", "src": "Nhìn ngon ha. Ở quê anh tự trồng hả?"}
+{"id": "gvi-057-4", "dlg": "gvi-057", "scene": "邻居打招呼", "n": 4, "s": "zh", "t": "vi", "src": "我爸种的。来，拿几个回去尝尝。"}
+{"id": "gvi-057-5", "dlg": "gvi-057", "scene": "邻居打招呼", "n": 5, "s": "vi", "t": "zh", "src": "Thôi, ngại lắm... mà cho em hai trái cũng được."}
+{"id": "gvi-057-6", "dlg": "gvi-057", "scene": "邻居打招呼", "n": 6, "s": "zh", "t": "vi", "src": "两个哪够，拿一袋！放久了也是坏。"}
+{"id": "gvi-058-1", "dlg": "gvi-058", "scene": "健身房", "n": 1, "s": "vi", "t": "zh", "src": "Máy này anh còn xài không?"}
+{"id": "gvi-058-2", "dlg": "gvi-058", "scene": "健身房", "n": 2, "s": "zh", "t": "vi", "src": "还有两组，要不咱俩轮着来？"}
+{"id": "gvi-058-3", "dlg": "gvi-058", "scene": "健身房", "n": 3, "s": "vi", "t": "zh", "src": "Cũng được. Anh đẩy bao nhiêu ký vậy?"}
+{"id": "gvi-058-4", "dlg": "gvi-058", "scene": "健身房", "n": 4, "s": "zh", "t": "vi", "src": "六十。你要是嫌重就卸两片。"}
+{"id": "gvi-058-5", "dlg": "gvi-058", "scene": "健身房", "n": 5, "s": "vi", "t": "zh", "src": "Chắc phải bớt, vai em hôm qua còn ê."}
+{"id": "gvi-058-6", "dlg": "gvi-058", "scene": "健身房", "n": 6, "s": "zh", "t": "vi", "src": "那你今天别硬撑，先拿空杆热热身。"}
+{"id": "gvi-059-1", "dlg": "gvi-059", "scene": "理发店", "n": 1, "s": "vi", "t": "zh", "src": "Cắt ngắn bớt thôi nha, đừng ngắn quá."}
+{"id": "gvi-059-2", "dlg": "gvi-059", "scene": "理发店", "n": 2, "s": "zh", "t": "vi", "src": "好的，两边要推吗？"}
+{"id": "gvi-059-3", "dlg": "gvi-059", "scene": "理发店", "n": 3, "s": "vi", "t": "zh", "src": "Có, mà chừa dài hơn lần trước chút."}
+{"id": "gvi-059-4", "dlg": "gvi-059", "scene": "理发店", "n": 4, "s": "zh", "t": "vi", "src": "上次是不是推得太高了？"}
+{"id": "gvi-059-5", "dlg": "gvi-059", "scene": "理发店", "n": 5, "s": "vi", "t": "zh", "src": "Ừ, về ai cũng hỏi em đi lính hả."}
+{"id": "gvi-059-6", "dlg": "gvi-059", "scene": "理发店", "n": 6, "s": "zh", "t": "vi", "src": "哈哈，那这回给你用长一点的卡尺。"}
+{"id": "gvi-060-1", "dlg": "gvi-060", "scene": "快递取件", "n": 1, "s": "vi", "t": "zh", "src": "Anh ơi, em lấy hàng. Tin nhắn báo tới rồi."}
+{"id": "gvi-060-2", "dlg": "gvi-060", "scene": "快递取件", "n": 2, "s": "zh", "t": "vi", "src": "取件码多少？报一下后四位也行。"}
+{"id": "gvi-060-3", "dlg": "gvi-060", "scene": "快递取件", "n": 3, "s": "vi", "t": "zh", "src": "Bảy hai lẻ sáu. Mà hình như có hai cái."}
+{"id": "gvi-060-4", "dlg": "gvi-060", "scene": "快递取件", "n": 4, "s": "zh", "t": "vi", "src": "对，一大一小。小的在这儿，那个还在车上。"}
+{"id": "gvi-060-5", "dlg": "gvi-060", "scene": "快递取件", "n": 5, "s": "vi", "t": "zh", "src": "Vậy chừng nào nó xuống? Chiều được không?"}
+{"id": "gvi-060-6", "dlg": "gvi-060", "scene": "快递取件", "n": 6, "s": "zh", "t": "vi", "src": "行啊，四点以后来，不用再报了。"}
+{"id": "gvi-061-1", "dlg": "gvi-061", "scene": "机场值机", "n": 1, "s": "vi", "t": "zh", "src": "Cho tôi ngồi cạnh cửa sổ được không?"}
+{"id": "gvi-061-2", "dlg": "gvi-061", "scene": "机场值机", "n": 2, "s": "zh", "t": "vi", "src": "靠窗的只剩后排了，可以吗？"}
+{"id": "gvi-061-3", "dlg": "gvi-061", "scene": "机场值机", "n": 3, "s": "vi", "t": "zh", "src": "Cũng được. Miễn là đừng gần nhà vệ sinh."}
+{"id": "gvi-061-4", "dlg": "gvi-061", "scene": "机场值机", "n": 4, "s": "zh", "t": "vi", "src": "那三十一排吧，离得挺远的。箱子放上来。"}
+{"id": "gvi-061-5", "dlg": "gvi-061", "scene": "机场值机", "n": 5, "s": "vi", "t": "zh", "src": "Cái này tôi xách lên luôn, được chứ?"}
+{"id": "gvi-061-6", "dlg": "gvi-061", "scene": "机场值机", "n": 6, "s": "zh", "t": "vi", "src": "这个超了两公斤，得托运。里面有充电宝吗？"}
+{"id": "gvi-062-1", "dlg": "gvi-062", "scene": "火车站买票", "n": 1, "s": "vi", "t": "zh", "src": "Mai đi Đà Nẵng còn vé không chị?"}
+{"id": "gvi-062-2", "dlg": "gvi-062", "scene": "火车站买票", "n": 2, "s": "zh", "t": "vi", "src": "上午的卖完了，晚上那趟还有，要吗？"}
+{"id": "gvi-062-3", "dlg": "gvi-062", "scene": "火车站买票", "n": 3, "s": "vi", "t": "zh", "src": "Tối thì mấy giờ tới nơi?"}
+{"id": "gvi-062-4", "dlg": "gvi-062", "scene": "火车站买票", "n": 4, "s": "zh", "t": "vi", "src": "第二天中午。硬卧下铺还剩两张。"}
+{"id": "gvi-062-5", "dlg": "gvi-062", "scene": "火车站买票", "n": 5, "s": "vi", "t": "zh", "src": "Vậy lấy hết. Mẹ em leo không nổi."}
+{"id": "gvi-062-6", "dlg": "gvi-062", "scene": "火车站买票", "n": 6, "s": "zh", "t": "vi", "src": "行，两个人的证件都给我一下。"}
+{"id": "gvi-063-1", "dlg": "gvi-063", "scene": "地铁换乘", "n": 1, "s": "vi", "t": "zh", "src": "Bạn ơi, ra sân bay thì đổi ở đây hả?"}
+{"id": "gvi-063-2", "dlg": "gvi-063", "scene": "地铁换乘", "n": 2, "s": "zh", "t": "vi", "src": "不是这站，再坐两站，换二号线。"}
+{"id": "gvi-063-3", "dlg": "gvi-063", "scene": "地铁换乘", "n": 3, "s": "vi", "t": "zh", "src": "Xuống đó rồi đi hướng nào?"}
+{"id": "gvi-063-4", "dlg": "gvi-063", "scene": "地铁换乘", "n": 4, "s": "zh", "t": "vi", "src": "跟着绿色的牌子走。我也在那儿下。"}
+{"id": "gvi-063-5", "dlg": "gvi-063", "scene": "地铁换乘", "n": 5, "s": "vi", "t": "zh", "src": "May quá, vậy mình đi theo bạn nha."}
+{"id": "gvi-063-6", "dlg": "gvi-063", "scene": "地铁换乘", "n": 6, "s": "zh", "t": "vi", "src": "行啊。不过你箱子这么大，咱们坐电梯吧。"}
+{"id": "gvi-064-1", "dlg": "gvi-064", "scene": "景点买票", "n": 1, "s": "vi", "t": "zh", "src": "Hai người lớn, một bé. Bé có tính tiền không?"}
+{"id": "gvi-064-2", "dlg": "gvi-064", "scene": "景点买票", "n": 2, "s": "zh", "t": "vi", "src": "多高？一米二以下不用买。"}
+{"id": "gvi-064-3", "dlg": "gvi-064", "scene": "景点买票", "n": 3, "s": "vi", "t": "zh", "src": "Mét mốt thôi. Năm ngoái còn chưa tới một mét."}
+{"id": "gvi-064-4", "dlg": "gvi-064", "scene": "景点买票", "n": 4, "s": "zh", "t": "vi", "src": "那免了。要讲解器吗？押金一百。"}
+{"id": "gvi-064-5", "dlg": "gvi-064", "scene": "景点买票", "n": 5, "s": "vi", "t": "zh", "src": "Có tiếng Việt không? Không có thì thôi."}
+{"id": "gvi-064-6", "dlg": "gvi-064", "scene": "景点买票", "n": 6, "s": "zh", "t": "vi", "src": "这个还真没有，只有中文、英文和韩文。"}
+{"id": "gvi-065-1", "dlg": "gvi-065", "scene": "拍照请人帮忙", "n": 1, "s": "vi", "t": "zh", "src": "Xin lỗi, chụp giùm tụi mình một tấm được không?"}
+{"id": "gvi-065-2", "dlg": "gvi-065", "scene": "拍照请人帮忙", "n": 2, "s": "zh", "t": "vi", "src": "可以啊。要把后面那个塔也拍进去吗？"}
+{"id": "gvi-065-3", "dlg": "gvi-065", "scene": "拍照请人帮忙", "n": 3, "s": "vi", "t": "zh", "src": "Có, lấy được cả cái đỉnh thì càng tốt."}
+{"id": "gvi-065-4", "dlg": "gvi-065", "scene": "拍照请人帮忙", "n": 4, "s": "zh", "t": "vi", "src": "那我得蹲下点。你们往左边挪一步。"}
+{"id": "gvi-065-5", "dlg": "gvi-065", "scene": "拍照请人帮忙", "n": 5, "s": "vi", "t": "zh", "src": "Vầy được chưa? Hay đứng sát vô nữa?"}
+{"id": "gvi-065-6", "dlg": "gvi-065", "scene": "拍照请人帮忙", "n": 6, "s": "zh", "t": "vi", "src": "就这样，别动。哎，刚才有人走过，再来一张。"}
+{"id": "gvi-066-1", "dlg": "gvi-066", "scene": "咖啡店", "n": 1, "s": "vi", "t": "zh", "src": "Ở đây có cà phê sữa đá kiểu Việt Nam không?"}
+{"id": "gvi-066-2", "dlg": "gvi-066", "scene": "咖啡店", "n": 2, "s": "zh", "t": "vi", "src": "没有，不过冰拿铁加炼乳，味道差不多。"}
+{"id": "gvi-066-3", "dlg": "gvi-066", "scene": "咖啡店", "n": 3, "s": "vi", "t": "zh", "src": "Vậy cho một ly đó, ít ngọt thôi."}
+{"id": "gvi-066-4", "dlg": "gvi-066", "scene": "咖啡店", "n": 4, "s": "zh", "t": "vi", "src": "好的。大杯还是中杯？大的贵三块。"}
+{"id": "gvi-066-5", "dlg": "gvi-066", "scene": "咖啡店", "n": 5, "s": "vi", "t": "zh", "src": "Cái nhỏ hơn. Uống nhiều tối lại không ngủ được."}
+{"id": "gvi-066-6", "dlg": "gvi-066", "scene": "咖啡店", "n": 6, "s": "zh", "t": "vi", "src": "那要不换低因的？不用加钱。"}
+{"id": "gvi-067-1", "dlg": "gvi-067", "scene": "服装店试衣服", "n": 1, "s": "vi", "t": "zh", "src": "Cái này còn size lớn hơn không em?"}
+{"id": "gvi-067-2", "dlg": "gvi-067", "scene": "服装店试衣服", "n": 2, "s": "zh", "t": "vi", "src": "这个颜色没了，蓝的还有大号。"}
+{"id": "gvi-067-3", "dlg": "gvi-067", "scene": "服装店试衣服", "n": 3, "s": "vi", "t": "zh", "src": "Xanh đậm hay xanh nhạt? Đưa chị coi thử."}
+{"id": "gvi-067-4", "dlg": "gvi-067", "scene": "服装店试衣服", "n": 4, "s": "zh", "t": "vi", "src": "浅的。试衣间在里面，右手边那间空着。"}
+{"id": "gvi-067-5", "dlg": "gvi-067", "scene": "服装店试衣服", "n": 5, "s": "vi", "t": "zh", "src": "Ừm, vừa rồi đó, mà tay hơi dài."}
+{"id": "gvi-067-6", "dlg": "gvi-067", "scene": "服装店试衣服", "n": 6, "s": "zh", "t": "vi", "src": "可以免费改，二十分钟就好，您等得了吗？"}
+{"id": "gvi-068-1", "dlg": "gvi-068", "scene": "电话订餐", "n": 1, "s": "vi", "t": "zh", "src": "Alo, quán còn giao không ạ? Mình muốn đặt cơm."}
+{"id": "gvi-068-2", "dlg": "gvi-068", "scene": "电话订餐", "n": 2, "s": "zh", "t": "vi", "src": "送的，九点前都行。您说。"}
+{"id": "gvi-068-3", "dlg": "gvi-068", "scene": "电话订餐", "n": 3, "s": "vi", "t": "zh", "src": "Hai phần gà, một phần bò, cái nào cũng đừng cay."}
+{"id": "gvi-068-4", "dlg": "gvi-068", "scene": "电话订餐", "n": 4, "s": "zh", "t": "vi", "src": "牛肉那个本来就带辣，换成番茄的行吗？"}
+{"id": "gvi-068-5", "dlg": "gvi-068", "scene": "电话订餐", "n": 5, "s": "vi", "t": "zh", "src": "Cũng được. À, thêm cho mình ba đôi đũa."}
+{"id": "gvi-068-6", "dlg": "gvi-068", "scene": "电话订餐", "n": 6, "s": "zh", "t": "vi", "src": "好嘞，大概四十分钟，到楼下给您打电话。"}
+{"id": "gvi-069-1", "dlg": "gvi-069", "scene": "学校接孩子", "n": 1, "s": "vi", "t": "zh", "src": "Cô ơi, hôm nay em đón bé Na thay mẹ nó."}
+{"id": "gvi-069-2", "dlg": "gvi-069", "scene": "学校接孩子", "n": 2, "s": "zh", "t": "vi", "src": "她妈妈跟我说过了。您是阿姨吧？"}
+{"id": "gvi-069-3", "dlg": "gvi-069", "scene": "学校接孩子", "n": 3, "s": "vi", "t": "zh", "src": "Dạ, dì ruột. Nó ra chưa cô?"}
+{"id": "gvi-069-4", "dlg": "gvi-069", "scene": "学校接孩子", "n": 4, "s": "zh", "t": "vi", "src": "还在收拾书包。对了，她水壶昨天落这儿了。"}
+{"id": "gvi-069-5", "dlg": "gvi-069", "scene": "学校接孩子", "n": 5, "s": "vi", "t": "zh", "src": "Hèn gì ở nhà kiếm hoài. Cô đưa em luôn đi."}
+{"id": "gvi-069-6", "dlg": "gvi-069", "scene": "学校接孩子", "n": 6, "s": "zh", "t": "vi", "src": "给您。还有张通知，让她妈妈签个字，周五交。"}
+{"id": "gvi-070-1", "dlg": "gvi-070", "scene": "家长会", "n": 1, "s": "vi", "t": "zh", "src": "Chị cũng đợi gặp cô chủ nhiệm à?"}
+{"id": "gvi-070-2", "dlg": "gvi-070", "scene": "家长会", "n": 2, "s": "zh", "t": "vi", "src": "对，排半天了。你家那个也在三班？"}
+{"id": "gvi-070-3", "dlg": "gvi-070", "scene": "家长会", "n": 3, "s": "vi", "t": "zh", "src": "Ừ, thằng Nam. Dạo này nó lơ là lắm."}
+{"id": "gvi-070-4", "dlg": "gvi-070", "scene": "家长会", "n": 4, "s": "zh", "t": "vi", "src": "我家的也是，一回来就抱着那个不放。"}
+{"id": "gvi-070-5", "dlg": "gvi-070", "scene": "家长会", "n": 5, "s": "vi", "t": "zh", "src": "Điện thoại chứ gì? Cất đi là nó dỗi."}
+{"id": "gvi-070-6", "dlg": "gvi-070", "scene": "家长会", "n": 6, "s": "zh", "t": "vi", "src": "可不是嘛，待会儿得问问她有啥招。"}
+{"id": "gvi-071-1", "dlg": "gvi-071", "scene": "生日聚会", "n": 1, "s": "vi", "t": "zh", "src": "Trời, cái này tự tay cậu làm hả?"}
+{"id": "gvi-071-2", "dlg": "gvi-071", "scene": "生日聚会", "n": 2, "s": "zh", "t": "vi", "src": "哪儿啊，我只管插蜡烛。是我妈做的。"}
+{"id": "gvi-071-3", "dlg": "gvi-071", "scene": "生日聚会", "n": 3, "s": "vi", "t": "zh", "src": "Khéo thế! Mà Linh chưa tới à?"}
+{"id": "gvi-071-4", "dlg": "gvi-071", "scene": "生日聚会", "n": 4, "s": "zh", "t": "vi", "src": "她说堵路上了，让咱们别等。"}
+{"id": "gvi-071-5", "dlg": "gvi-071", "scene": "生日聚会", "n": 5, "s": "vi", "t": "zh", "src": "Thôi đợi tí, thiếu nó mất vui."}
+{"id": "gvi-071-6", "dlg": "gvi-071", "scene": "生日聚会", "n": 6, "s": "zh", "t": "vi", "src": "行吧，那先别点，省得一会儿化了。"}
+{"id": "gvi-072-1", "dlg": "gvi-072", "scene": "天气聊天", "n": 1, "s": "vi", "t": "zh", "src": "Nóng kiểu này chắc chảy mỡ mất."}
+{"id": "gvi-072-2", "dlg": "gvi-072", "scene": "天气聊天", "n": 2, "s": "zh", "t": "vi", "src": "预报说下午有雨，你带了没？"}
+{"id": "gvi-072-3", "dlg": "gvi-072", "scene": "天气聊天", "n": 3, "s": "vi", "t": "zh", "src": "Quên rồi. Sáng nắng thế ai mà ngờ."}
+{"id": "gvi-072-4", "dlg": "gvi-072", "scene": "天气聊天", "n": 4, "s": "zh", "t": "vi", "src": "我这把挺大的，一起走呗。"}
+{"id": "gvi-072-5", "dlg": "gvi-072", "scene": "天气聊天", "n": 5, "s": "vi", "t": "zh", "src": "Được không đó? Chị đi ngược đường mà."}
+{"id": "gvi-072-6", "dlg": "gvi-072", "scene": "天气聊天", "n": 6, "s": "zh", "t": "vi", "src": "没事，送你到车站再拐回去。"}
+{"id": "gvi-073-1", "dlg": "gvi-073", "scene": "找钥匙", "n": 1, "s": "vi", "t": "zh", "src": "Anh có thấy nó đâu không?"}
+{"id": "gvi-073-2", "dlg": "gvi-073", "scene": "找钥匙", "n": 2, "s": "zh", "t": "vi", "src": "啥呀？钥匙？刚才不是在你手里吗？"}
+{"id": "gvi-073-3", "dlg": "gvi-073", "scene": "找钥匙", "n": 3, "s": "vi", "t": "zh", "src": "Thì thế, em mở cửa xong là quên luôn."}
+{"id": "gvi-073-4", "dlg": "gvi-073", "scene": "找钥匙", "n": 4, "s": "zh", "t": "vi", "src": "鞋柜上看了没？"}
+{"id": "gvi-073-5", "dlg": "gvi-073", "scene": "找钥匙", "n": 5, "s": "vi", "t": "zh", "src": "Xem rồi, chỉ có mỗi cái của anh."}
+{"id": "gvi-073-6", "dlg": "gvi-073", "scene": "找钥匙", "n": 6, "s": "zh", "t": "vi", "src": "那你摸摸买菜那个袋子，说不定掉里头了。"}
+{"id": "gvi-074-1", "dlg": "gvi-074", "scene": "修电脑", "n": 1, "s": "vi", "t": "zh", "src": "Nó lại đứng hình nữa rồi anh ơi."}
+{"id": "gvi-074-2", "dlg": "gvi-074", "scene": "修电脑", "n": 2, "s": "zh", "t": "vi", "src": "重启过没有？"}
+{"id": "gvi-074-3", "dlg": "gvi-074", "scene": "修电脑", "n": 3, "s": "vi", "t": "zh", "src": "Hai lần rồi, vẫn y như cũ."}
+{"id": "gvi-074-4", "dlg": "gvi-074", "scene": "修电脑", "n": 4, "s": "zh", "t": "vi", "src": "风扇声这么大，估计里面全是灰。"}
+{"id": "gvi-074-5", "dlg": "gvi-074", "scene": "修电脑", "n": 5, "s": "vi", "t": "zh", "src": "Thế có phải thay không anh?"}
+{"id": "gvi-074-6", "dlg": "gvi-074", "scene": "修电脑", "n": 6, "s": "zh", "t": "vi", "src": "先不用，清一下看看，不行再说。"}
+{"id": "gvi-075-1", "dlg": "gvi-075", "scene": "宠物店", "n": 1, "s": "vi", "t": "zh", "src": "Con này bao nhiêu tháng rồi chị?"}
+{"id": "gvi-075-2", "dlg": "gvi-075", "scene": "宠物店", "n": 2, "s": "zh", "t": "vi", "src": "刚满三个月，疫苗打了一针。"}
+{"id": "gvi-075-3", "dlg": "gvi-075", "scene": "宠物店", "n": 3, "s": "vi", "t": "zh", "src": "Còn mũi nữa thì bao giờ tiêm?"}
+{"id": "gvi-075-4", "dlg": "gvi-075", "scene": "宠物店", "n": 4, "s": "zh", "t": "vi", "src": "下个月，到时候带过来就行，不另收钱。"}
+{"id": "gvi-075-5", "dlg": "gvi-075", "scene": "宠物店", "n": 5, "s": "vi", "t": "zh", "src": "Nó ăn loại nào? Em sợ mua nhầm."}
+{"id": "gvi-075-6", "dlg": "gvi-075", "scene": "宠物店", "n": 6, "s": "zh", "t": "vi", "src": "就架子上蓝色那袋，先别换别的。"}
+{"id": "gvi-076-1", "dlg": "gvi-076", "scene": "婚礼上聊天", "n": 1, "s": "vi", "t": "zh", "src": "Ơ, anh cũng bên nhà trai à?"}
+{"id": "gvi-076-2", "dlg": "gvi-076", "scene": "婚礼上聊天", "n": 2, "s": "zh", "t": "vi", "src": "不是，新娘是我同事。你呢？"}
+{"id": "gvi-076-3", "dlg": "gvi-076", "scene": "婚礼上聊天", "n": 3, "s": "vi", "t": "zh", "src": "Em học chung với chú rể hồi cấp ba."}
+{"id": "gvi-076-4", "dlg": "gvi-076", "scene": "婚礼上聊天", "n": 4, "s": "zh", "t": "vi", "src": "那他上学时候就这么爱哭吗？"}
+{"id": "gvi-076-5", "dlg": "gvi-076", "scene": "婚礼上聊天", "n": 5, "s": "vi", "t": "zh", "src": "Đâu có, hôm nay mới thấy lần đầu đấy."}
+{"id": "gvi-076-6", "dlg": "gvi-076", "scene": "婚礼上聊天", "n": 6, "s": "zh", "t": "vi", "src": "哈哈，刚念到一半就不行了。"}
+{"id": "gvi-077-1", "dlg": "gvi-077", "scene": "道歉和好", "n": 1, "s": "vi", "t": "zh", "src": "Chuyện hôm qua, tớ hơi nóng quá."}
+{"id": "gvi-077-2", "dlg": "gvi-077", "scene": "道歉和好", "n": 2, "s": "zh", "t": "vi", "src": "我也有不对，话说得太冲了。"}
+{"id": "gvi-077-3", "dlg": "gvi-077", "scene": "道歉和好", "n": 3, "s": "vi", "t": "zh", "src": "Tại tớ tưởng cậu cố tình không báo."}
+{"id": "gvi-077-4", "dlg": "gvi-077", "scene": "道歉和好", "n": 4, "s": "zh", "t": "vi", "src": "我发了啊，后来才发现发错群了。"}
+{"id": "gvi-077-5", "dlg": "gvi-077", "scene": "道歉和好", "n": 5, "s": "vi", "t": "zh", "src": "Thế à? Vậy mà tớ trách oan cậu."}
+{"id": "gvi-077-6", "dlg": "gvi-077", "scene": "道歉和好", "n": 6, "s": "zh", "t": "vi", "src": "算了算了，中午一起吃那家粉去？"}
+{"id": "gvi-078-1", "dlg": "gvi-078", "scene": "借钱还钱", "n": 1, "s": "vi", "t": "zh", "src": "Gửi chị này, hôm trước mượn của chị."}
+{"id": "gvi-078-2", "dlg": "gvi-078", "scene": "借钱还钱", "n": 2, "s": "zh", "t": "vi", "src": "这么快？不是说月底吗？"}
+{"id": "gvi-078-3", "dlg": "gvi-078", "scene": "借钱还钱", "n": 3, "s": "vi", "t": "zh", "src": "Em vừa lĩnh lương, trả luôn cho nhẹ."}
+{"id": "gvi-078-4", "dlg": "gvi-078", "scene": "借钱还钱", "n": 4, "s": "zh", "t": "vi", "src": "哎，怎么还多了五十？"}
+{"id": "gvi-078-5", "dlg": "gvi-078", "scene": "借钱还钱", "n": 5, "s": "vi", "t": "zh", "src": "Tiền trà sữa đấy, chị cứ cầm đi."}
+{"id": "gvi-078-6", "dlg": "gvi-078", "scene": "借钱还钱", "n": 6, "s": "zh", "t": "vi", "src": "那不行，要不下回我请你。"}
+{"id": "gvi-079-1", "dlg": "gvi-079", "scene": "找工作面试", "n": 1, "s": "vi", "t": "zh", "src": "Dạ, em nộp vào vị trí kế toán ạ."}
+{"id": "gvi-079-2", "dlg": "gvi-079", "scene": "找工作面试", "n": 2, "s": "zh", "t": "vi", "src": "好，请坐。之前做过这个吗？"}
+{"id": "gvi-079-3", "dlg": "gvi-079", "scene": "找工作面试", "n": 3, "s": "vi", "t": "zh", "src": "Em làm hai năm ở một công ty nhỏ."}
+{"id": "gvi-079-4", "dlg": "gvi-079", "scene": "找工作面试", "n": 4, "s": "zh", "t": "vi", "src": "那为什么不接着干了？"}
+{"id": "gvi-079-5", "dlg": "gvi-079", "scene": "找工作面试", "n": 5, "s": "vi", "t": "zh", "src": "Bên đó chuyển xa quá, em đi không tiện."}
+{"id": "gvi-079-6", "dlg": "gvi-079", "scene": "找工作面试", "n": 6, "s": "zh", "t": "vi", "src": "理解。我们这边月底常加班，能接受吗？"}
+{"id": "gvi-080-1", "dlg": "gvi-080", "scene": "餐厅点菜", "n": 1, "s": "vi", "t": "zh", "src": "Chị ơi, cái món cá kia còn không?"}
+{"id": "gvi-080-2", "dlg": "gvi-080", "scene": "餐厅点菜", "n": 2, "s": "zh", "t": "vi", "src": "还有，今天刚到的，清蒸还是红烧？"}
+{"id": "gvi-080-3", "dlg": "gvi-080", "scene": "餐厅点菜", "n": 3, "s": "vi", "t": "zh", "src": "Hấp đi. Mà con to không đó?"}
+{"id": "gvi-080-4", "dlg": "gvi-080", "scene": "餐厅点菜", "n": 4, "s": "zh", "t": "vi", "src": "一斤多点儿，你们俩吃正好。"}
+{"id": "gvi-080-5", "dlg": "gvi-080", "scene": "餐厅点菜", "n": 5, "s": "vi", "t": "zh", "src": "Vậy lấy một con, ít gừng thôi nha, bạn em không ăn được."}
+{"id": "gvi-080-6", "dlg": "gvi-080", "scene": "餐厅点菜", "n": 6, "s": "zh", "t": "vi", "src": "行，那给您少放，葱要不要也少点？"}
+{"id": "gvi-081-1", "dlg": "gvi-081", "scene": "超市结账", "n": 1, "s": "vi", "t": "zh", "src": "Ủa, sữa này đang mua một tặng một mà ha?"}
+{"id": "gvi-081-2", "dlg": "gvi-081", "scene": "超市结账", "n": 2, "s": "zh", "t": "vi", "src": "那个是小盒的，您拿的这个不参加。"}
+{"id": "gvi-081-3", "dlg": "gvi-081", "scene": "超市结账", "n": 3, "s": "vi", "t": "zh", "src": "Vậy hả? Thế để em đổi, chị chờ xíu được không?"}
+{"id": "gvi-081-4", "dlg": "gvi-081", "scene": "超市结账", "n": 4, "s": "zh", "t": "vi", "src": "行啊，您去吧，我先给您挂单。"}
+{"id": "gvi-081-5", "dlg": "gvi-081", "scene": "超市结账", "n": 5, "s": "vi", "t": "zh", "src": "Đây, lấy đúng loại rồi. Cho em thêm cái túi nữa."}
+{"id": "gvi-081-6", "dlg": "gvi-081", "scene": "超市结账", "n": 6, "s": "zh", "t": "vi", "src": "大的小的？大的那种结实点儿。"}
+{"id": "gvi-082-1", "dlg": "gvi-082", "scene": "打车", "n": 1, "s": "vi", "t": "zh", "src": "Anh ơi, cốp mở giùm em với, em có hai cái vali."}
+{"id": "gvi-082-2", "dlg": "gvi-082", "scene": "打车", "n": 2, "s": "zh", "t": "vi", "src": "开了。那个大的我来搬吧，看着挺沉。"}
+{"id": "gvi-082-3", "dlg": "gvi-082", "scene": "打车", "n": 3, "s": "vi", "t": "zh", "src": "Dạ cảm ơn anh. Đi ga xe lửa, kịp bảy giờ không?"}
+{"id": "gvi-082-4", "dlg": "gvi-082", "scene": "打车", "n": 4, "s": "zh", "t": "vi", "src": "走高架的话差不多，就是得多花点过路费。"}
+{"id": "gvi-082-5", "dlg": "gvi-082", "scene": "打车", "n": 5, "s": "vi", "t": "zh", "src": "Cũng được, miễn đừng trễ là được."}
+{"id": "gvi-082-6", "dlg": "gvi-082", "scene": "打车", "n": 6, "s": "zh", "t": "vi", "src": "那就走上面。您哪个进站口下？"}
+{"id": "gvi-083-1", "dlg": "gvi-083", "scene": "问路", "n": 1, "s": "vi", "t": "zh", "src": "Cho mình hỏi, gần đây có chỗ nào đổi tiền không?"}
+{"id": "gvi-083-2", "dlg": "gvi-083", "scene": "问路", "n": 2, "s": "zh", "t": "vi", "src": "有个银行，不过这会儿估计关门了。"}
+{"id": "gvi-083-3", "dlg": "gvi-083", "scene": "问路", "n": 3, "s": "vi", "t": "zh", "src": "Trời, vậy còn chỗ nào khác không bạn?"}
+{"id": "gvi-083-4", "dlg": "gvi-083", "scene": "问路", "n": 4, "s": "zh", "t": "vi", "src": "前面商场一楼有台机器，也能换。"}
+{"id": "gvi-083-5", "dlg": "gvi-083", "scene": "问路", "n": 5, "s": "vi", "t": "zh", "src": "Đi bộ tới đó lâu không? Mình đang xách hơi nặng."}
+{"id": "gvi-083-6", "dlg": "gvi-083", "scene": "问路", "n": 6, "s": "zh", "t": "vi", "src": "不远，过了红绿灯左手边就是，五分钟吧。"}
+{"id": "gvi-084-1", "dlg": "gvi-084", "scene": "酒店入住", "n": 1, "s": "vi", "t": "zh", "src": "Chào chị, em đặt phòng rồi, tên Lan."}
+{"id": "gvi-084-2", "dlg": "gvi-084", "scene": "酒店入住", "n": 2, "s": "zh", "t": "vi", "src": "查到了，两晚大床房，对吧？"}
+{"id": "gvi-084-3", "dlg": "gvi-084", "scene": "酒店入住", "n": 3, "s": "vi", "t": "zh", "src": "Ủa, em đặt hai giường mà. Chị coi lại giùm em."}
+{"id": "gvi-084-4", "dlg": "gvi-084", "scene": "酒店入住", "n": 4, "s": "zh", "t": "vi", "src": "不好意思，我看看……双床的还有一间，在三楼。"}
+{"id": "gvi-084-5", "dlg": "gvi-084", "scene": "酒店入住", "n": 5, "s": "vi", "t": "zh", "src": "Cũng được. Có gần thang máy quá không chị? Em sợ ồn."}
+{"id": "gvi-084-6", "dlg": "gvi-084", "scene": "酒店入住", "n": 6, "s": "zh", "t": "vi", "src": "挨着是挨着，不过晚上没什么人坐。"}
+{"id": "gvi-085-1", "dlg": "gvi-085", "scene": "酒店前台报修", "n": 1, "s": "vi", "t": "zh", "src": "Anh ơi, máy lạnh phòng em bật hoài mà không mát."}
+{"id": "gvi-085-2", "dlg": "gvi-085", "scene": "酒店前台报修", "n": 2, "s": "zh", "t": "vi", "src": "遥控器上调的是制冷吗？有时候会跳到送风。"}
+{"id": "gvi-085-3", "dlg": "gvi-085", "scene": "酒店前台报修", "n": 3, "s": "vi", "t": "zh", "src": "Em chỉnh rồi, vẫn vậy. Với lại nó còn nhỏ nước nữa."}
+{"id": "gvi-085-4", "dlg": "gvi-085", "scene": "酒店前台报修", "n": 4, "s": "zh", "t": "vi", "src": "那应该是机器的问题，我叫师傅上去看看。"}
+{"id": "gvi-085-5", "dlg": "gvi-085", "scene": "酒店前台报修", "n": 5, "s": "vi", "t": "zh", "src": "Chừng nào lên được? Em tính đi tắm cái đã."}
+{"id": "gvi-085-6", "dlg": "gvi-085", "scene": "酒店前台报修", "n": 6, "s": "zh", "t": "vi", "src": "二十分钟左右，您洗完再给我打个电话也行。"}
+{"id": "gvi-086-1", "dlg": "gvi-086", "scene": "药店买药", "n": 1, "s": "vi", "t": "zh", "src": "Chị bán cho em thuốc đau họng với."}
+{"id": "gvi-086-2", "dlg": "gvi-086", "scene": "药店买药", "n": 2, "s": "zh", "t": "vi", "src": "疼几天了？发不发烧？"}
+{"id": "gvi-086-3", "dlg": "gvi-086", "scene": "药店买药", "n": 3, "s": "vi", "t": "zh", "src": "Mới hôm qua thôi, không sốt, mà hơi ho."}
+{"id": "gvi-086-4", "dlg": "gvi-086", "scene": "药店买药", "n": 4, "s": "zh", "t": "vi", "src": "那先吃这个含片，一天别超过六片。"}
+{"id": "gvi-086-5", "dlg": "gvi-086", "scene": "药店买药", "n": 5, "s": "vi", "t": "zh", "src": "Cái này uống vô có buồn ngủ không? Chiều em còn chạy xe."}
+{"id": "gvi-086-6", "dlg": "gvi-086", "scene": "药店买药", "n": 6, "s": "zh", "t": "vi", "src": "这个不会，止咳糖浆那种才容易犯困。"}
+{"id": "gvi-087-1", "dlg": "gvi-087", "scene": "看病挂号", "n": 1, "s": "vi", "t": "zh", "src": "Em bị đau bụng từ tối qua, giờ đăng ký khoa nào chị?"}
+{"id": "gvi-087-2", "dlg": "gvi-087", "scene": "看病挂号", "n": 2, "s": "zh", "t": "vi", "src": "挂消化内科吧。以前在我们这儿看过吗？"}
+{"id": "gvi-087-3", "dlg": "gvi-087", "scene": "看病挂号", "n": 3, "s": "vi", "t": "zh", "src": "Chưa, lần đầu. Có cần mang theo giấy gì không?"}
+{"id": "gvi-087-4", "dlg": "gvi-087", "scene": "看病挂号", "n": 4, "s": "zh", "t": "vi", "src": "带护照就行，先去那边机器上办张卡。"}
+{"id": "gvi-087-5", "dlg": "gvi-087", "scene": "看病挂号", "n": 5, "s": "vi", "t": "zh", "src": "Máy đó em không biết xài, chị làm giùm được không?"}
+{"id": "gvi-087-6", "dlg": "gvi-087", "scene": "看病挂号", "n": 6, "s": "zh", "t": "vi", "src": "行，您跟我来，正好现在排队的人不多。"}
+{"id": "gvi-088-1", "dlg": "gvi-088", "scene": "银行办卡", "n": 1, "s": "vi", "t": "zh", "src": "Em muốn làm thẻ để nhận lương, có được không anh?"}
+{"id": "gvi-088-2", "dlg": "gvi-088", "scene": "银行办卡", "n": 2, "s": "zh", "t": "vi", "src": "可以。公司开的在职证明带了吗？"}
+{"id": "gvi-088-3", "dlg": "gvi-088", "scene": "银行办卡", "n": 3, "s": "vi", "t": "zh", "src": "Cái đó hả? Có, mà bản chụp trong điện thoại thôi."}
+{"id": "gvi-088-4", "dlg": "gvi-088", "scene": "银行办卡", "n": 4, "s": "zh", "t": "vi", "src": "那不行，得要盖章的原件。"}
+{"id": "gvi-088-5", "dlg": "gvi-088", "scene": "银行办卡", "n": 5, "s": "vi", "t": "zh", "src": "Vậy mai em đem qua. Khỏi lấy số lại được không?"}
+{"id": "gvi-088-6", "dlg": "gvi-088", "scene": "银行办卡", "n": 6, "s": "zh", "t": "vi", "src": "号还是得取，不过上午来基本不用等。"}
+{"id": "gvi-089-1", "dlg": "gvi-089", "scene": "手机店", "n": 1, "s": "vi", "t": "zh", "src": "Điện thoại em sạc hoài không vô, anh coi thử giùm."}
+{"id": "gvi-089-2", "dlg": "gvi-089", "scene": "手机店", "n": 2, "s": "zh", "t": "vi", "src": "换根线试过没有？"}
+{"id": "gvi-089-3", "dlg": "gvi-089", "scene": "手机店", "n": 3, "s": "vi", "t": "zh", "src": "Rồi, mượn của anh Minh cũng y chang."}
+{"id": "gvi-089-4", "dlg": "gvi-089", "scene": "手机店", "n": 4, "s": "zh", "t": "vi", "src": "我看看……充电口里全是灰，先清一下。"}
+{"id": "gvi-089-5", "dlg": "gvi-089", "scene": "手机店", "n": 5, "s": "vi", "t": "zh", "src": "Nếu vẫn không được thì thay mất bao lâu anh?"}
+{"id": "gvi-089-6", "dlg": "gvi-089", "scene": "手机店", "n": 6, "s": "zh", "t": "vi", "src": "有现货的话一个钟头，没有就得等到后天。"}
+{"id": "gvi-090-1", "dlg": "gvi-090", "scene": "租房看房", "n": 1, "s": "vi", "t": "zh", "src": "Phòng này là phòng hôm qua chị gửi ảnh đó hả?"}
+{"id": "gvi-090-2", "dlg": "gvi-090", "scene": "租房看房", "n": 2, "s": "zh", "t": "vi", "src": "对，就是那个。不过床换过了。"}
+{"id": "gvi-090-3", "dlg": "gvi-090", "scene": "租房看房", "n": 3, "s": "vi", "t": "zh", "src": "Ừ, thấy khác khác. Cái cũ đâu rồi?"}
+{"id": "gvi-090-4", "dlg": "gvi-090", "scene": "租房看房", "n": 4, "s": "zh", "t": "vi", "src": "坏了，房东上礼拜搬走的。窗户你看看。"}
+{"id": "gvi-090-5", "dlg": "gvi-090", "scene": "租房看房", "n": 5, "s": "vi", "t": "zh", "src": "Cũng được á. Mà ban đêm có ồn không?"}
+{"id": "gvi-090-6", "dlg": "gvi-090", "scene": "租房看房", "n": 6, "s": "zh", "t": "vi", "src": "关上还好，开着就够呛。"}
+{"id": "gvi-091-1", "dlg": "gvi-091", "scene": "房东修水管", "n": 1, "s": "vi", "t": "zh", "src": "Chú ơi, nó lại rỉ nữa rồi."}
+{"id": "gvi-091-2", "dlg": "gvi-091", "scene": "房东修水管", "n": 2, "s": "zh", "t": "vi", "src": "哪个？厨房那个还是厕所的？"}
+{"id": "gvi-091-3", "dlg": "gvi-091", "scene": "房东修水管", "n": 3, "s": "vi", "t": "zh", "src": "Dưới bồn rửa chén á. Cháu để cái xô hứng rồi."}
+{"id": "gvi-091-4", "dlg": "gvi-091", "scene": "房东修水管", "n": 4, "s": "zh", "t": "vi", "src": "行，我看看。上次换的那根没拧紧吧。"}
+{"id": "gvi-091-5", "dlg": "gvi-091", "scene": "房东修水管", "n": 5, "s": "vi", "t": "zh", "src": "Chắc vậy. Từ tối qua tới giờ gần đầy luôn."}
+{"id": "gvi-091-6", "dlg": "gvi-091", "scene": "房东修水管", "n": 6, "s": "zh", "t": "vi", "src": "那你先把总阀关了，我去拿家伙。"}
+{"id": "gvi-092-1", "dlg": "gvi-092", "scene": "同事午饭", "n": 1, "s": "vi", "t": "zh", "src": "Trưa nay ăn gì? Đừng nói là quán hôm bữa nha."}
+{"id": "gvi-092-2", "dlg": "gvi-092", "scene": "同事午饭", "n": 2, "s": "zh", "t": "vi", "src": "怎么了，你不是说挺好吃的吗？"}
+{"id": "gvi-092-3", "dlg": "gvi-092", "scene": "同事午饭", "n": 3, "s": "vi", "t": "zh", "src": "Ngon thì ngon, mà đợi lâu quá trời."}
+{"id": "gvi-092-4", "dlg": "gvi-092", "scene": "同事午饭", "n": 4, "s": "zh", "t": "vi", "src": "也是。那叫外卖？小李也要带一份。"}
+{"id": "gvi-092-5", "dlg": "gvi-092", "scene": "同事午饭", "n": 5, "s": "vi", "t": "zh", "src": "Ổng ăn cay được không?"}
+{"id": "gvi-092-6", "dlg": "gvi-092", "scene": "同事午饭", "n": 6, "s": "zh", "t": "vi", "src": "一点都不行，上次辣得直喝水。"}
+{"id": "gvi-093-1", "dlg": "gvi-093", "scene": "办公室借东西", "n": 1, "s": "vi", "t": "zh", "src": "Ê, cho mượn cái đó chút được không?"}
+{"id": "gvi-093-2", "dlg": "gvi-093", "scene": "办公室借东西", "n": 2, "s": "zh", "t": "vi", "src": "哪个啊？订书机？"}
+{"id": "gvi-093-3", "dlg": "gvi-093", "scene": "办公室借东西", "n": 3, "s": "vi", "t": "zh", "src": "Không, cái cắm vô máy chiếu á."}
+{"id": "gvi-093-4", "dlg": "gvi-093", "scene": "办公室借东西", "n": 4, "s": "zh", "t": "vi", "src": "哦，转接头。我借给王姐了，还没还呢。"}
+{"id": "gvi-093-5", "dlg": "gvi-093", "scene": "办公室借东西", "n": 5, "s": "vi", "t": "zh", "src": "Vậy hả? Hai giờ là em cần rồi."}
+{"id": "gvi-093-6", "dlg": "gvi-093", "scene": "办公室借东西", "n": 6, "s": "zh", "t": "vi", "src": "那我帮你要回来，她应该用完了。"}
+{"id": "gvi-094-1", "dlg": "gvi-094", "scene": "开会改时间", "n": 1, "s": "vi", "t": "zh", "src": "Chị ơi, họp chiều nay dời được không?"}
+{"id": "gvi-094-2", "dlg": "gvi-094", "scene": "开会改时间", "n": 2, "s": "zh", "t": "vi", "src": "你有事啊？本来不是三点吗？"}
+{"id": "gvi-094-3", "dlg": "gvi-094", "scene": "开会改时间", "n": 3, "s": "vi", "t": "zh", "src": "Dạ, khách đổi lịch, đúng giờ đó họ qua."}
+{"id": "gvi-094-4", "dlg": "gvi-094", "scene": "开会改时间", "n": 4, "s": "zh", "t": "vi", "src": "那挪到四点半？不过老张五点得走。"}
+{"id": "gvi-094-5", "dlg": "gvi-094", "scene": "开会改时间", "n": 5, "s": "vi", "t": "zh", "src": "Vậy chắc không kịp. Sáng mai thì sao?"}
+{"id": "gvi-094-6", "dlg": "gvi-094", "scene": "开会改时间", "n": 6, "s": "zh", "t": "vi", "src": "行啊，我问问他，没问题就发通知。"}
+{"id": "gvi-095-1", "dlg": "gvi-095", "scene": "朋友约周末", "n": 1, "s": "vi", "t": "zh", "src": "Thứ bảy rảnh không? Tụi này tính đi Vũng Tàu."}
+{"id": "gvi-095-2", "dlg": "gvi-095", "scene": "朋友约周末", "n": 2, "s": "zh", "t": "vi", "src": "周六啊，我妈让我陪她去医院复查。"}
+{"id": "gvi-095-3", "dlg": "gvi-095", "scene": "朋友约周末", "n": 3, "s": "vi", "t": "zh", "src": "Vậy chủ nhật đi cũng được mà."}
+{"id": "gvi-095-4", "dlg": "gvi-095", "scene": "朋友约周末", "n": 4, "s": "zh", "t": "vi", "src": "那倒行。开车去还是坐大巴？"}
+{"id": "gvi-095-5", "dlg": "gvi-095", "scene": "朋友约周末", "n": 5, "s": "vi", "t": "zh", "src": "Anh Nam lái, mà xe ổng chỉ còn một chỗ."}
+{"id": "gvi-095-6", "dlg": "gvi-095", "scene": "朋友约周末", "n": 6, "s": "zh", "t": "vi", "src": "正好，我就一个人，给我留着啊。"}
+{"id": "gvi-096-1", "dlg": "gvi-096", "scene": "朋友聊电影", "n": 1, "s": "vi", "t": "zh", "src": "Coi tới đoạn cuối chưa? Tui tức muốn xỉu."}
+{"id": "gvi-096-2", "dlg": "gvi-096", "scene": "朋友聊电影", "n": 2, "s": "zh", "t": "vi", "src": "看了！他居然就那么走了？"}
+{"id": "gvi-096-3", "dlg": "gvi-096", "scene": "朋友聊电影", "n": 3, "s": "vi", "t": "zh", "src": "Đúng rồi, con nhỏ kia đợi ổng cả buổi."}
+{"id": "gvi-096-4", "dlg": "gvi-096", "scene": "朋友聊电影", "n": 4, "s": "zh", "t": "vi", "src": "我倒觉得她早猜到了，你看她那表情。"}
+{"id": "gvi-096-5", "dlg": "gvi-096", "scene": "朋友聊电影", "n": 5, "s": "vi", "t": "zh", "src": "Ờ ha, hèn chi nó không khóc."}
+{"id": "gvi-096-6", "dlg": "gvi-096", "scene": "朋友聊电影", "n": 6, "s": "zh", "t": "vi", "src": "是吧？听说还有第二部，到时候一起看。"}
+{"id": "gvi-097-1", "dlg": "gvi-097", "scene": "邻居打招呼", "n": 1, "s": "vi", "t": "zh", "src": "Đi đâu mà xách nhiều đồ vậy anh?"}
+{"id": "gvi-097-2", "dlg": "gvi-097", "scene": "邻居打招呼", "n": 2, "s": "zh", "t": "vi", "src": "超市打折，顺便多买了点儿。你呢，遛狗啊？"}
+{"id": "gvi-097-3", "dlg": "gvi-097", "scene": "邻居打招呼", "n": 3, "s": "vi", "t": "zh", "src": "Dạ, nó ở nhà cả ngày, quậy quá."}
+{"id": "gvi-097-4", "dlg": "gvi-097", "scene": "邻居打招呼", "n": 4, "s": "zh", "t": "vi", "src": "难怪下午听见它一直叫。"}
+{"id": "gvi-097-5", "dlg": "gvi-097", "scene": "邻居打招呼", "n": 5, "s": "vi", "t": "zh", "src": "Trời, vậy hả? Có làm phiền anh ngủ không?"}
+{"id": "gvi-097-6", "dlg": "gvi-097", "scene": "邻居打招呼", "n": 6, "s": "zh", "t": "vi", "src": "没有没有，我那会儿正做饭呢。"}
+{"id": "gvi-098-1", "dlg": "gvi-098", "scene": "健身房", "n": 1, "s": "vi", "t": "zh", "src": "Anh còn xài cái này không?"}
+{"id": "gvi-098-2", "dlg": "gvi-098", "scene": "健身房", "n": 2, "s": "zh", "t": "vi", "src": "还有两组，要不咱俩轮着来？"}
+{"id": "gvi-098-3", "dlg": "gvi-098", "scene": "健身房", "n": 3, "s": "vi", "t": "zh", "src": "Được, mà nặng vậy em đẩy không nổi đâu."}
+{"id": "gvi-098-4", "dlg": "gvi-098", "scene": "健身房", "n": 4, "s": "zh", "t": "vi", "src": "那给你卸两片。以前练过吗？"}
+{"id": "gvi-098-5", "dlg": "gvi-098", "scene": "健身房", "n": 5, "s": "vi", "t": "zh", "src": "Có, mà nghỉ cả năm rồi, từ hồi đau vai."}
+{"id": "gvi-098-6", "dlg": "gvi-098", "scene": "健身房", "n": 6, "s": "zh", "t": "vi", "src": "那更得悠着点，先拿空杆试试。"}
+{"id": "gvi-099-1", "dlg": "gvi-099", "scene": "理发店", "n": 1, "s": "vi", "t": "zh", "src": "Cắt như lần trước hả chị, hay đổi kiểu?"}
+{"id": "gvi-099-2", "dlg": "gvi-099", "scene": "理发店", "n": 2, "s": "zh", "t": "vi", "src": "上次那个还行，就是刘海太短了。"}
+{"id": "gvi-099-3", "dlg": "gvi-099", "scene": "理发店", "n": 3, "s": "vi", "t": "zh", "src": "Vậy lần này em chừa dài hơn chút."}
+{"id": "gvi-099-4", "dlg": "gvi-099", "scene": "理发店", "n": 4, "s": "zh", "t": "vi", "src": "嗯，到眉毛就行。两边打薄一点。"}
+{"id": "gvi-099-5", "dlg": "gvi-099", "scene": "理发店", "n": 5, "s": "vi", "t": "zh", "src": "Dạ. Có muốn nhuộm luôn không? Đang giảm giá."}
+{"id": "gvi-099-6", "dlg": "gvi-099", "scene": "理发店", "n": 6, "s": "zh", "t": "vi", "src": "今天算了，一会儿还得接孩子。"}

@@ -1,5 +1,4 @@
 blame=51982997451
-blame_args=--intimate --only tests/lexicon_ab/intimate_recheck.tsv
-budget=4
-tag=lexicon-judge-d009w-r2-intimate
-# 第 2 批里 387 条只在“亲密模式下说普通话”误触发的成人译法，按亲密模式成人优先的规则复核（估约 1.3 美元×1.4）
+budget=7
+tag=lexicon-judge-d009w-r2-blame
+# 第 2 轮归因：1100 个带偏整句的词条逐个分 删/加条件/留（估 4.55 美元，按上次低估约 1.4 倍放宽上限）
