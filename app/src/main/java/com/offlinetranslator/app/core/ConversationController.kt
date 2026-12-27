@@ -2294,6 +2294,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 现在内存里有哪些识别、翻译模型（R103 资源使用核对；诊断用） */
     fun loadedModels(): String = recognizer.loadedSummary() + " 翻译=" + offline.loadedSummary()
 
+    /** 放掉所有识别模型，下次用时重新加载（耗电量尺换识别设置后做对比用；不在听时调用） */
+    fun reloadRecognizers() = recognizer.release()
+
     fun onLanguagesChanged() = switchModels(tierChanged = false)
 
     private fun switchModels(tierChanged: Boolean) {

@@ -813,6 +813,7 @@ class SpeechRecognizer(
                 tokens = tokens, numThreads = nThreads,
             )
         }
+        modelConfig.provider = OrtTuning.provider(models.filesDir())   // R103：识别线程不空转等活
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)
         if (pack.id in ModelCatalog.NEMO_FEAT128) config.featConfig = FeatureConfig(featureDim = 128)   // D-013L：HAAS 日语 v1.5
         if (pack.id == ModelCatalog.ASR_EN_VNX.id) {

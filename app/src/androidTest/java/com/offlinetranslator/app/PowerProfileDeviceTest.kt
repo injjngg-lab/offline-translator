@@ -27,7 +27,8 @@ import java.util.concurrent.atomic.AtomicInteger
  *  1. 打开对话页不说话（按住说话模式，麦克风关着）——屏幕本身的开销；
  *  2. 连续对话开着、一直没人说话——实际使用中最长的时间段，应接近 0；
  *  3. 连续对话、两人一来一回说（中文、英语各一句，中间停 2.5 秒）——真正干活时；
- *  3b. 同样说话但关掉诊断录屏和原始录音（正式版应默认关，量它们各占多少）。
+ *  3b. 同样说话但关掉诊断录屏和原始录音（正式版应默认关，量它们各占多少）；
+ *  3c. 同 3b，但识别线程按改前做法空转等活（OrtTuning.noSpin=false），对比省电和快慢。
  * 资源使用（用户 12-27 追加“优化资源使用”）：每段末尾记内存 PSS 和线程数。
  * 结果写到 files/ci/perf-power.json（CI 取回到 perf-power.json），每轮对比；只记录不卡门槛。
  */
@@ -189,6 +190,26 @@ class PowerProfileDeviceTest {
                     sc.onActivity { c.setContinuous(true) }
                     phases += measure("3b 同样说话、关诊断录屏和录音", sc, 120)
                     sc.onActivity { c.setContinuous(false) }
+                    Thread.sleep(2000)
+
+                    // 3c 和 3b 一样，只把识别的“空转等活”打开（改前的老做法），对比省了多少、慢了多少
+                    com.offlinetranslator.app.asr.OrtTuning.noSpin = false
+                    try {
+                        c.reloadRecognizers()
+                        c.clear()
+                        c.submitAudio(null, en)
+                        val w3 = System.currentTimeMillis() + 180_000
+                        while (System.currentTimeMillis() < w3 && c.state.value.messages.none { it.status == MsgStatus.DONE || it.status == MsgStatus.FAILED }) Thread.sleep(200)
+                        Thread.sleep(2000)
+                        c.clear()
+                        AudioCapture.testFeed = feedOf(talkPcm)
+                        sc.onActivity { c.setContinuous(true) }
+                        phases += measure("3c 同 3b、识别线程空转（改前做法）", sc, 120)
+                        sc.onActivity { c.setContinuous(false) }
+                    } finally {
+                        com.offlinetranslator.app.asr.OrtTuning.noSpin = true
+                        c.reloadRecognizers()
+                    }
                 } finally {
                     s.diagScreenRecord = oldScreen
                     s.diagKeepAudio = oldRaw
