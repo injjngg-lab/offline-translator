@@ -133,11 +133,21 @@ fun FileTranslateScreen(
                 // R60（用户 12-21“做成两个选项好了”）：准确 = 高质量识别 + 混元带前几句上文；快速 = 当前档位的快识别和翻译（能带上文的模型照样带）。
                 // 不做“初稿 + 后台精修”两遍
                 val label = if (accurate) tr("准确") else tr("快速")
-                pieces.forEachIndexed { i, p ->
+                // C7 第 2 项（12-27）：识别跑在翻译前面，最多先认好 3 句（识别和翻译各用各的核，录音越长省得越多）；
+                // 翻译仍一句接一句、带前几句上文，结果和原来一样
+                val heard = kotlinx.coroutines.channels.Channel<Pair<Lang, String>>(3)
+                kotlinx.coroutines.coroutineScope {
+                  launch(Dispatchers.Default) {
+                    try {
+                        for (p in pieces) heard.send(controller.recognizeClip(spoken, p.samples, accurate))
+                    } finally { heard.close() }
+                  }
+                  for (i in pieces.indices) {
+                    val p = pieces[i]
                     phase = tr("{0}：识别、翻译第 {1}/{2} 句", label, i + 1, pieces.size)
                     progress = 0.1f + 0.9f * i / pieces.size
-                    val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(spoken, p.samples, accurate) }
-                    if (text.isBlank()) return@forEachIndexed
+                    val (lang, text) = heard.receiveCatching().getOrNull() ?: break
+                    if (text.isBlank()) continue
                     val to = if (lang == my) partner else my
                     val idx = lines.size
                     val history = FilePlan.history(lines)
@@ -152,6 +162,7 @@ fun FileTranslateScreen(
                         null
                     }
                     if (idx < lines.size) lines[idx] = lines[idx].copy(translation = tr.orEmpty(), failed = tr.isNullOrBlank())
+                  }
                 }
                 val used = (System.currentTimeMillis() - t0) / 1000
                 val head = if (truncated) tr("完成（文件太长，只翻了前 {0} 分钟）", AudioFileDecoder.MAX_SECONDS / 60) else tr("完成，共 {0} 句", lines.size)
