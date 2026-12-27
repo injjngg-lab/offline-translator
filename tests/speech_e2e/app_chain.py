@@ -628,7 +628,7 @@ def quiet_pack(lang, x, tier="standard", raw=None, gain=1.0):
     q = QUIET_TIER.get((lang, tier))
     if q is None:
         return None
-    if lang in ("zh", "en"):   # 普通话高质量档仍只看整段信噪比（D-035L 定下新模型后一起重扫）；英语有自己的 EnFastRoute
+    if lang == "en":   # 英语有自己的 EnFastRoute；普通话高质量档 12-27 起（C6）和韩/越/老挝一样也看放大前
         raw, gain = None, 1.0
     return q[0] if quiet_enough(raw, gain, estimate_snr(x), q[1]) else None
 
