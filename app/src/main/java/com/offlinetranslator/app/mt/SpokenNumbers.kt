@@ -147,6 +147,8 @@ object SpokenNumbers {
             if (ruNounNext(t, m.range.last + 1)) m.value else "${ruPrev(RU_ORD.getValue(m.groupValues[2].lowercase()))}:15"
         }
         return t
+    }
+
     /** Python re.sub 的回调能看到整句（m.string）；Kotlin 的 MatchResult 看不到，所以把原句一起传进去 */
     private fun sub(re: Regex, text: String, f: (MatchResult, String) -> String): String = re.replace(text) { f(it, text) }
 
