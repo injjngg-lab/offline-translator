@@ -1618,8 +1618,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (from != lang) return
         val d = draft?.takeIf { it.epoch == epoch && it.who == who && it.live.from == from && it.live.to == to }
             ?: Draft(epoch, who, LiveDraft(from, to, eager = true, steady = !settings.showDraftGray,
-                align = com.offlinetranslator.app.mt.Translators.ALIGN && !settings.intimateMode &&
-                    "${from.code}-${to.code}" in com.offlinetranslator.app.mt.Translators.ALIGN_DIRECTIONS)).also { draft = it }
+                align = com.offlinetranslator.app.mt.OfflineTranslator.ALIGN && !settings.intimateMode &&
+                    "${from.code}-${to.code}" in com.offlinetranslator.app.mt.OfflineTranslator.ALIGN_DIRECTIONS)).also { draft = it }
         // 只有小模型能翻的方向才出译文草稿（老挝语等只出原文）：慢模型翻草稿会占着翻译器、拖慢准确版
         val dir = "${from.code}-${to.code}"
         val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
