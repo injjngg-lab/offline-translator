@@ -67,6 +67,7 @@ class ModelCatalogTest {
         val zhRu = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.RU), "u").map { it.id }
         assertTrue("中文+俄语：俄语识别、Whisper 判语种、VoxNexus 翻译、Supertonic 朗读都要下",
             zhRu.containsAll(listOf("asr-ru-gigaam4", "asr-lid-whisper-base", "mt-vnx-base", "tts-supertonic")))
+    }
 
     @Test
     fun highTierRecognizers() {

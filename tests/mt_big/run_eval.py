@@ -208,7 +208,7 @@ def run_vnx(cli, gguf, cases, threads):
     return out, items
 
 
-VNX_DIRS = {"en-zh", "zh-en", "zh-th", "vi-zh", "zh-ar", "ar-zh"}   # 快模型能翻的方向（评测用；App 实际交给它的见 ModelCatalog.VNX_DIRECTIONS，D-022 起不含 zh-en）
+VNX_DIRS = {"en-zh", "zh-en", "zh-th", "vi-zh", "zh-ar", "ar-zh", "ru-zh", "zh-ru"}   # 快模型能翻的方向（评测用；App 实际交给它的见 ModelCatalog.VNX_DIRECTIONS，D-022 起不含 zh-en）
 
 
 def cmd_run(argv):
