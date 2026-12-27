@@ -2151,7 +2151,9 @@ private fun BackTranslateLine(m: Message, onBack: suspend (Message) -> String, r
                     }
                 }
             }
-            .padding(vertical = 2.dp),
+            // 能点的东西至少 32dp 高、48dp 宽（逐页截图检查“挤扁”：原来只有 21–25dp）
+            .heightIn(min = 32.dp).widthIn(min = 48.dp)
+            .padding(horizontal = 4.dp, vertical = 7.dp),
     )
     if (open) {
         val b = back
