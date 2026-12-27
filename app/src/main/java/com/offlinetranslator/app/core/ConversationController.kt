@@ -184,6 +184,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         private const val EAR_TICK_MS = 150L
         /** 剩下那截原文最多等翻译多久，过了就按比例对位接着念 */
         private const val EAR_REST_WAIT_MS = 4000L
+        /** 单独翻好的半截最多留多少条（一句话念到一半才用得上，几十条足够） */
+        private const val EAR_REST_KEEP = 64
 
         /** 手动结束方式下，比“停顿多久算说完”再多停这么久，就当作换了一句（另起一个气泡） */
         const val TURN_PAUSE_EXTRA_SECONDS = 1.0f
@@ -938,6 +940,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val now = System.nanoTime() / 1_000_000
         val since = earRestSince.putIfAbsent(raw, now)
         if (since != null) return if (now - since > EAR_REST_WAIT_MS) "" else null
+        trimEarRest()
         val from = settings.partnerLang
         val to = settings.myLang
         scope.launch(Dispatchers.Default) {
@@ -947,6 +950,16 @@ class ConversationController(context: Context, val settings: Settings, val model
             earRest[raw] = t
         }
         return null
+    }
+
+    /**
+     * 单独翻好的半截只在刚念到那几句时有用；一场连着听几个小时两张表会一直涨（全方位再审查第 16 条）。
+     * 超过 [EAR_REST_KEEP] 条就按开始翻的先后去掉最旧的一半；已被去掉、后台才翻完写回来的也一起清。
+     */
+    private fun trimEarRest() {
+        if (earRestSince.size <= EAR_REST_KEEP) return
+        earRestSince.entries.sortedBy { it.value }.take(earRestSince.size - EAR_REST_KEEP / 2).forEach { earRestSince.remove(it.key) }
+        earRest.keys.retainAll(earRestSince.keys)
     }
 
     /** 旁听时区分说话人：开着、但声纹模型还没下载 */
