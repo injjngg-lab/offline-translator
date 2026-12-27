@@ -1181,7 +1181,6 @@
  "麦克风被来电或其他应用占用，暂时听不到；放开后会自动接着听": "The microphone is being used by a call or another app. Listening will resume automatically when it's free",
  "麦克风被来电或其他应用占用，暂时听不到 · 放开后自动接着听": "Mic in use by a call or another app · will resume automatically",
  "15 分钟没人说话，已暂停收音 · 点这里继续": "No one spoke for 15 minutes, listening paused · tap to continue",
- "继续": "Continue",
  "很久没人说话自动暂停": "Pause when no one speaks for a while",
  "连续对话 15 分钟没人说话就停下收音（省电），回到对话页点一下继续": "In continuous mode, stop listening after 15 minutes of silence (saves battery); tap on the conversation page to continue",
  "连续对话一直听，直到自己点停止": "Continuous mode keeps listening until you stop it"
