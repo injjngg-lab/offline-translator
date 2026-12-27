@@ -1302,6 +1302,24 @@
   "size": 9800271,
   "updated_at": "2026-12-26T17:49:35Z"
  },
+ "lexicon-judge-d009w-r3/lexicon-judge-r3-ledger.json": {
+  "file": "lexicon-judge-r3-ledger.json",
+  "local": true,
+  "size": 665,
+  "updated_at": "2026-12-27T03:25:02Z"
+ },
+ "lexicon-judge-d009w-r3/lexicon-judge-r3-report.json": {
+  "file": "lexicon-judge-r3-report.json",
+  "local": true,
+  "size": 36142,
+  "updated_at": "2026-12-27T03:25:02Z"
+ },
+ "lexicon-judge-d009w-r3/lexicon-judge-r3-verdicts.jsonl": {
+  "file": "lexicon-judge-r3-verdicts.jsonl.gz",
+  "local": true,
+  "size": 1380723,
+  "updated_at": "2026-12-27T03:25:02Z"
+ },
  "lexicon-judge-d009w/lexicon-judge-blame.json": {
   "file": "lexicon-judge-blame.json",
   "local": true,
