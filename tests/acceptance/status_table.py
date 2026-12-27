@@ -30,7 +30,7 @@ SRC = ROOT / "tests" / "acceptance" / "status_sources.json"
 PERF = ROOT / "tests" / "acceptance" / "history" / "perf.json"
 BASE = ROOT / "tests" / "acceptance" / "baseline.json"
 
-MIN_N = 1000          # 真人录音每个条件少于这么多句的测试不拿来当“现状”（用户：样本量要够）
+MIN_N = 500           # 真人录音安静条件少于这么多句的测试不拿来当“现状”（用户：样本量要够）
 ASR_GOAL = 1.0        # 识别最终目标：错误率 1% 以下（R35）
 MT_GOAL = 95.0        # 翻译最终目标：95 分（用户 12-16）
 LANG_ORDER = ["zh", "en", "vi", "th", "lo", "ja", "ko", "ru", "hi", "ms", "ar"]
@@ -47,11 +47,14 @@ def load_json(path, default):
         return default
 
 
-def real_agg(datasets, field):
-    """把真人录音的各个语料按句数加权合起来：{条件: (句数, 加权平均)}。合成语音不算进现状。"""
+def real_agg(datasets, field, keep=None):
+    """把真人录音的各个语料按句数加权合起来：{条件: (句数, 加权平均)}。合成语音不算进现状。
+    keep 给了就只合它挑中的语料（按语料名判断）。"""
     agg = {}
     for name, conds in (datasets or {}).items():
-        if not name.startswith("real:") or not isinstance(conds, dict):
+        if not name.startswith("real:") or name == "real:全部" or not isinstance(conds, dict):
+            continue
+        if keep and not keep(name[5:]):
             continue
         for cond, v in conds.items():
             if not isinstance(v, dict) or not v.get("n") or not isinstance(v.get(field), (int, float)):
@@ -59,7 +62,14 @@ def real_agg(datasets, field):
             a = agg.setdefault(cond, [0, 0.0])
             a[0] += v["n"]
             a[1] += v["n"] * v[field]
-    return {c: (n, s / n) for c, (n, s) in agg.items() if n}
+    out = {c: (n, s / n) for c, (n, s) in agg.items() if n}
+    whole = (datasets or {}).get("real:全部")
+    if not keep and isinstance(whole, dict):
+        # 测试自己给了“真人全部”那一行（按字/词合起来算的）就用它，和测试报告里的数一致
+        for cond, v in whole.items():
+            if isinstance(v, dict) and v.get("n") and isinstance(v.get(field), (int, float)):
+                out[cond] = (v["n"], v[field])
+    return out
 
 
 def benches():
@@ -99,7 +109,8 @@ def fmt(x, nd=1):
     return "没量" if x is None else f"{x:.{nd}f}"
 
 
-def asr_section(all_benches, pins, notes, paused):
+def asr_section(all_benches, pins, notes, paused, clear=()):
+    clear = set(clear)
     rows, newer, mt_rows = [], [], []
     langs = [l for l in LANG_ORDER] + sorted({l for _, _, d in all_benches for l in d if l not in LANG_ORDER})
     for lang in langs:
@@ -110,11 +121,16 @@ def asr_section(all_benches, pins, notes, paused):
             date, tag, data, agg = got
             name = LANG_NAME.get(lang, lang) + ("（暂缓）" if lang in paused else "")
             cells = [fmt(agg[c][1]) + "%" if c in agg else "没量" for c, _ in CONDS]
+            asr_tier = (data.get("asr") or {}).get(tier)
+            part = []
+            for keep in (lambda n: n in clear, lambda n: n not in clear):
+                a = real_agg(asr_tier, "err", keep).get("clean")
+                part.append(f"{fmt(a[1])}%（{a[0]} 句）" if a else "没有")
             rtf = (data.get("rtf") or {}).get(tier)
             speed = f"{rtf:.2f} 秒" if isinstance(rtf, (int, float)) else "没量"
             gap = f"{agg['clean'][1] / ASR_GOAL:.0f} 倍"
             how = "点名" if pinned else "最新"
-            rows.append(f"| {name} | {TIER_NAME[tier]} | {cells[0]} | {cells[1]} | {cells[2]} | {agg['clean'][0]} | {speed} | {gap} | {tag}（{date}，{how}） |")
+            rows.append(f"| {name} | {TIER_NAME[tier]} | {part[0]} | {part[1]} | {cells[0]} | {cells[1]} | {cells[2]} | {agg['clean'][0]} | {speed} | {gap} | {tag}（{date}，{how}） |")
             if skipped:
                 newer.append(f"- {name}{TIER_NAME[tier]}：现用 {tag}；比它新但没采用的有 {'、'.join(skipped)}。" + (f"原因：{notes[lang + '/' + tier]}" if notes.get(lang + "/" + tier) else ""))
             mt = real_agg(data.get("mt"), "comet_hyp")
@@ -161,7 +177,7 @@ def render():
     src = load_json(SRC, {})
     pins, notes = src.get("pin", {}), src.get("why", {})
     all_benches = benches()
-    asr_rows, newer, mt_rows = asr_section(all_benches, pins, notes, set(src.get("paused", [])))
+    asr_rows, newer, mt_rows = asr_section(all_benches, pins, notes, set(src.get("paused", [])), src.get("clear_corpora", []))
     nat_name, nat_rows = natural_section()
     L = ["# 现状总表（自动生成，勿手改）", "",
          "各语言现在的识别、翻译、速度水平。由 `python3 tests/acceptance/status_table.py` 从已留档的测试记录算出，"
@@ -170,8 +186,10 @@ def render():
          "云端机器上量的速度只能互相比，手机上的快慢以真机为准。", "",
          "## 一、识别错误率（真人录音，按 App 的方式切段和识别）", "",
          f"目标是日常环境 {ASR_GOAL:g}% 以下。“离目标”是安静时的错误率除以目标。“速度”是每 1 秒录音识别要用多少秒。", "",
-         "| 语言 | 档位 | 安静 | 外放 | 嘈杂 | 每种条件句数 | 速度 | 离目标 | 用的测试 |", "|---|---|---|---|---|---|---|---|---|"]
-    L += asr_rows or ["| 还没有句数够的整链路测试 | | | | | | | | |"]
+         "安静条件拆成两栏：“清楚朗读”是照着稿子念的录音，最接近对着手机清楚说话；“自由聊天和口音”是开会、电话、聚餐、访谈、带口音、专业问诊这类，最难。"
+         "两栏按句数合，“安静合计”按字词数合，所以合计不一定正好落在两栏中间。", "",
+         "| 语言 | 档位 | 安静·清楚朗读 | 安静·自由聊天和口音 | 安静合计 | 外放 | 嘈杂 | 每种条件句数 | 速度 | 离目标 | 用的测试 |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    L += asr_rows or ["| 还没有句数够的整链路测试 | | | | | | | | | | |"]
     if newer:
         L += ["", "点名的测试后面还有更新的结果没采用："] + newer
     L += ["", "## 二、识别之后翻译的分数（整链路，快速档）", "",
