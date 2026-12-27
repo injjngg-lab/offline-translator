@@ -49,7 +49,7 @@
 {"id": "spnum-ja-19", "lang": "ja", "model": "VoxNexus", "src": "このホテルは一泊二万八千円です", "norm": "このホテルは一泊28000円です", "out_before": "这家酒店每晚的费用为2万8千日元。", "ok_before": 1, "out_after": "这家酒店每晚的费用为28000日元。", "ok_after": 1}
 {"id": "spnum-ja-20", "lang": "ja", "model": "VoxNexus", "src": "四十五番のバスに乗ってください", "norm": "45番のバスに乗ってください", "out_before": "请乘坐四十五号公交车。", "ok_before": 1, "out_after": "请乘坐45号公交车。", "ok_after": 1}
 {"id": "spnum-ja-21", "lang": "ja", "model": "VoxNexus", "src": "私は二十九歳です", "norm": "私は29歳です", "out_before": "我29岁。", "ok_before": 1, "out_after": "我29岁。", "ok_after": 1}
-{"id": "spnum-ja-22", "lang": "ja", "model": "VoxNexus", "src": "一時間半かかります", "norm": "1時間半かかります", "out_before": "需要一个半小时。", "ok_before": 1, "out_after": "需要1个半小时。", "ok_after": 1}
+{"id": "spnum-ja-22", "lang": "ja", "model": "VoxNexus", "src": "一時間半かかります", "norm": "一時間半かかります", "out_before": "需要一个半小时。", "ok_before": 1, "out_after": "需要一个半小时。", "ok_after": 1}
 {"id": "spnum-ja-23", "lang": "ja", "model": "VoxNexus", "src": "二〇二六年に来ました", "norm": "2026年に来ました", "out_before": "2026年来到这里。", "ok_before": 1, "out_after": "2026年到了。", "ok_after": 1}
 {"id": "spnum-ja-24", "lang": "ja", "model": "VoxNexus", "src": "六階に上がってください", "norm": "六階に上がってください", "out_before": "请上到六楼。", "ok_before": 1, "out_after": "请上到六楼。", "ok_after": 1}
 {"id": "spnum-ja-25", "lang": "ja", "model": "VoxNexus", "src": "コーヒー二杯とケーキ一つ", "norm": "コーヒー二杯とケーキ一つ", "out_before": "两杯咖啡和一个蛋糕", "ok_before": 1, "out_after": "两杯咖啡和一个蛋糕", "ok_after": 1}

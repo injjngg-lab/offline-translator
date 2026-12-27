@@ -109,7 +109,7 @@ object SpokenNumbers {
     private val KO_BIG = mapOf('만' to 10_000L, '억' to 100_000_000L)
     private val KO_UNIT = listOf("원", "번", "호", "년", "분", "층", "일", "월", "초", "달러", "미터", "킬로", "퍼센트", "개월", "주", "인분", "세", "호선", "번째", "등")
     private val KO_NATIVE_H = mapOf("한" to 1, "두" to 2, "세" to 3, "네" to 4, "다섯" to 5, "여섯" to 6, "일곱" to 7, "여덟" to 8, "아홉" to 9, "열" to 10, "열한" to 11, "열두" to 12)
-    private const val KO_NUM = "(?:[일이삼사오육칠팔구십백천]|만 ?|억 ?)+"
+    private const val KO_NUM = "(?:[일삼사오육칠팔구](?: (?=[십백천만억]))?|이|[십백천] ?|만 ?|억 ?)+"
     private val KO_RE = Regex("(?<![가-힣0-9])($KO_NUM) ?(" + KO_UNIT.sortedByDescending { it.length }.joinToString("|") + ")")
     private val KO_H = Regex("(?<![가-힣])(" + KO_NATIVE_H.keys.sortedByDescending { it.length }.joinToString("|") +
         ") 시(?!간|장|청|작|험|계|골|내|민|설|기|절|합|인|각|점|키|켜|도|선|대|원|체|외|즌|트|스|리|드|즈|킨)")
@@ -131,6 +131,7 @@ object SpokenNumbers {
         if (DIGIT_BEFORE.containsMatchIn(s.substring(0, m.range.first))) return m.value
         val core = m.groupValues[1].replace(" ", "")
         val unit = m.groupValues[2]
+        if (core.length == 1 && (core[0] in KO_SMALL || core[0] in KO_BIG) && ' ' !in m.value && unit in setOf("호", "세", "번째", "등")) return m.value
         val multi = core.length >= 2 || core[0] in KO_SMALL || core[0] in KO_BIG
         if (!multi && (' ' !in m.value || core == "이" || (unit in setOf("일", "주", "세", "등") && core in setOf("이", "사", "오", "구")))) return m.value
         if (core.length >= 2 && core.all { it in KO_DIGIT } && unit !in setOf("번", "호", "호선")) return m.value
@@ -147,7 +148,7 @@ object SpokenNumbers {
     private val JA_UNIT = listOf("円", "号室", "号", "番線", "番", "階", "年", "歳", "人", "回", "分", "秒", "メートル", "キロ", "ドル", "ページ", "枚", "杯", "個",
         "本", "台", "泊", "日間", "日", "月", "パーセント", "%", "ヶ月", "か月", "カ月", "週間", "時間", "度", "グラム", "cm", "km")
     private const val JN = "〇零一二三四五六七八九十百千万億"
-    private val JA_TIME = Regex("(?<![${JN}0-9０-９何数])([〇一二三四五六七八九十]{1,3})時(?:([〇一二三四五六七八九十]{1,3})分|(半))?")
+    private val JA_TIME = Regex("(?<![${JN}0-9０-９何数])([〇一二三四五六七八九十]{1,3})時(?!間)(?:([〇一二三四五六七八九十]{1,3})分|(半))?")
     private val JA_NUM = Regex("(?<![${JN}0-9０-９何数])([$JN]{2,})(?=(?:" + JA_UNIT.sortedByDescending { it.length }.joinToString("|") + "))")
     private val JA_SEQ = Regex("(?<![$JN])([〇一二三四五六七八九]{3,})(?![$JN])")
     private val JA_ICHIJI = listOf("停止", "的", "期", "保", "預", "金", "帰", "休", "退", "中断", "解", "払", "滞", "閉", "しのぎ", "代", "は")
