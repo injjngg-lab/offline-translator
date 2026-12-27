@@ -1070,5 +1070,8 @@
  "（推荐）": " (recommended)",
  "不参考": "Off",
  "前 {0} 句": "Last {0}",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests"
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
+ "翻回去看看": "Translate back to check",
+ "收起翻回的意思": "Hide back-translation",
+ "没翻出来，请再点一次": "Couldn't translate back. Tap again."
 }

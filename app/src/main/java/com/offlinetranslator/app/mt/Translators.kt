@@ -753,6 +753,29 @@ class OfflineTranslator(
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to) {}
 
     /**
+     * 翻回去看看（E1，用户 12-27 同意）：把译文 [text]（[from] 是译文的语言）再翻回说话人的语言 [to]，给看不懂译文的人确认整句意思。
+     * 先用快速档小模型；小模型不管这个方向或没过自检时用平常选的模型。不带上文、不碰亲密语境的状态（不进热度、不清前文）。
+     */
+    suspend fun backTranslate(text: String, from: Lang, to: Lang): String = withContext(Dispatchers.Default) {
+        ensureLoaded()
+        val adult = AdultContext.forced || (TermGlossary.current?.isAdult(text, from) ?: false)
+        val out = StringBuilder()
+        val sep = SpeechSegmenter.joiner(to.code)
+        for (piece in chunksFor(text, from, to)) {
+            ensureActive()
+            val raw = vnxTranslate(piece, from, to, adult) { true } ?: run {
+                val h = pick(piece, from, to, adult)
+                if (h == 0L) "" else LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, emptyList()), GenBudget.maxTokens(piece, from, to), null).trim()
+            }
+            if (raw.isNotEmpty()) {
+                if (out.isNotEmpty()) out.append(sep)
+                out.append(raw)
+            }
+        }
+        ZhOut.finish(to, out.toString())
+    }
+
+    /**
      * 印地语识别结果被写成了乌尔都文（Omnilingual 不能指定语种，印地语和乌尔都语口语相同、文字不同）时，
      * 用翻译模型改写成天城文印地语再显示和翻译。不登记成人语境、不用术语表。
      */

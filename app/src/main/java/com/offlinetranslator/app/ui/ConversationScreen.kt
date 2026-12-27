@@ -410,7 +410,7 @@ fun ConversationScreen(
 
     val quickTools = remember { QuickTools(onType = { typeWith = "" }, onPhrases = { phrasesOpen = true }) }
     CompositionLocalProvider(
-        LocalEditSource provides { m: Message -> editFor = m }, LocalRetranslate provides { m: Message -> controller.retranslate(m.id) }, LocalQuickTools provides quickTools,
+        LocalEditSource provides { m: Message -> editFor = m }, LocalRetranslate provides { m: Message -> controller.retranslate(m.id) }, LocalBackTranslate provides { m: Message -> controller.backTranslate(m.id) }, LocalQuickTools provides quickTools,
         LocalMicLevel provides controller.level, LocalUiFlow provides controller.state,
     ) {
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
@@ -612,6 +612,8 @@ private val LocalEditSource = compositionLocalOf<((Message) -> Unit)?> { null }
 
 /** 气泡长按菜单里“换个译法”用（D-003N）：由对话页顶层提供 */
 private val LocalRetranslate = compositionLocalOf<((Message) -> Unit)?> { null }
+/** 翻回去看看（E1）：把气泡的译文翻回说话人的语言，返回空表示没翻出来 */
+private val LocalBackTranslate = compositionLocalOf<(suspend (Message) -> String)?> { null }
 
 /** 旁听“区分说话人”（D-016S）：长按改说话人（消息, 新编号）和可选的人数上限；只在旁听页提供 */
 private class SpeakerEdit(val maxSpeakers: Int, val onSet: (Message, Int) -> Unit)
@@ -2058,6 +2060,11 @@ private fun Bubble(
                     if (showSrc && source.isNotBlank()) FreshText(source, AppType.source, 22.sp, FontWeight.Normal, AppColors.TextDim, live && !reduceMotion)
                 }
             }
+            // 翻回去看看（E1）：默认只有一行小字，点了才翻；只在自己这半屏（单屏就是整屏）出，界面文字走界面语言
+            val onBack = LocalBackTranslate.current
+            if (onBack != null && viewer == Side.ME && status == "DONE" && !live && showTr && m.translation.isNotBlank()) {
+                BackTranslateLine(m, onBack, reduceMotion)
+            }
           }
             if (m.online && viewer == Side.ME && status == "DONE") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2110,6 +2117,45 @@ private fun Bubble(
                     onClick = { menu = false; spk.onSet(m, n) },
                 )
             }
+        }
+    }
+}
+
+/**
+ * 翻回去看看（E1，用户 12-27 同意“翻回中文看看”）：译文下面一行小字，默认收起；点了用快速档小模型把译文翻回说话人的语言，
+ * 显示在下面，让看不懂泰语、越南语等译文的人确认整句意思对不对。结果只在这里显示：不改气泡、不进对话记录、不朗读。
+ */
+@Composable
+private fun BackTranslateLine(m: Message, onBack: suspend (Message) -> String, reduceMotion: Boolean) {
+    // 译文换了（换个译法、改原文）就收起重来
+    var open by remember(m.id, m.translation) { mutableStateOf(false) }
+    var back by remember(m.id, m.translation) { mutableStateOf<String?>(null) }
+    var failed by remember(m.id, m.translation) { mutableStateOf(false) }
+    var busy by remember(m.id, m.translation) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Text(
+        if (open) tr("收起翻回的意思") else tr("翻回去看看"),
+        fontSize = AppType.caption, color = AppColors.TextDim, fontWeight = FontWeight.Medium,
+        modifier = Modifier.clip(RoundedCornerShape(6.dp))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                open = !open
+                if (open && back == null && !busy) {
+                    busy = true
+                    failed = false
+                    scope.launch {
+                        val r = try { onBack(m) } finally { busy = false }
+                        if (r.isBlank()) failed = true else back = r
+                    }
+                }
+            }
+            .padding(vertical = 2.dp),
+    )
+    if (open) {
+        val b = back
+        when {
+            b != null -> Text(b, fontSize = AppType.body, lineHeight = 22.sp, color = AppColors.TextDim)
+            failed -> Text(tr("没翻出来，请再点一次"), fontSize = AppType.caption, color = AppColors.Warning)
+            else -> TypingDots(AppColors.TextDim, reduceMotion, small = true)
         }
     }
 }

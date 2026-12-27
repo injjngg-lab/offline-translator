@@ -1985,6 +1985,23 @@ class ConversationController(context: Context, val settings: Settings, val model
         redoTranslation(m, m.source.trim(), another = true)
     }
 
+    /**
+     * 翻回去看看（E1）：气泡 [id] 的译文用快速档小模型翻回说话人的语言，只给界面显示：不改气泡、不进对话记录、不朗读。
+     * 和别的翻译一样排在 [mtLock] 里（同一时间只跑一句）。没翻出来返回空。
+     */
+    suspend fun backTranslate(id: Long): String {
+        val m = _state.value.messages.firstOrNull { it.id == id } ?: return ""
+        val text = m.translation.trim()
+        if (m.status != MsgStatus.DONE || text.isEmpty()) return ""
+        return try {
+            mtLock.withLock { offline.backTranslate(text, m.toLang, m.fromLang) }.trim()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            ""
+        }
+    }
+
     /** 气泡 [m] 按原文 [text] 重翻；[another] = 换大一号的模型（换个译法），否则照平常的走 */
     private fun redoTranslation(m: Message, text: String, another: Boolean) {
         val id = m.id
