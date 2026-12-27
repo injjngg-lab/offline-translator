@@ -110,7 +110,7 @@ object RefineJobs {
             val f = ConvAudio.file(c) ?: return@forEachIndexed
             if (!f.isFile) return@forEachIndexed
             val hasNext = chunks.getOrNull(ci + 1)?.let { it.micWall == c.micWall } == true
-            val decoded = withContext(Dispatchers.IO) { AudioFileDecoder.decode(ctx, Uri.fromFile(f)).samples }
+            val decoded = withContext(Dispatchers.IO) { if (ConvAudio.isPcm(c)) ConvAudio.readPcm(f) else AudioFileDecoder.decode(ctx, Uri.fromFile(f)).samples }
             val buf = if (carry.isEmpty()) decoded else carry + decoded
             val bufStart = c.start - carry.size * 1000L / AudioFileDecoder.TARGET_RATE
             carry = FloatArray(0)
