@@ -173,7 +173,9 @@ if os.environ.get("E2E_EN_FAST", "auto") == "auto":
 # （d011l-zh-noisy 扫门槛：真人 9.47/23.27/36.61 vs 全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。App: ModelCatalog.ZH_HIGH_QUIET_SNR_DB
 # D-014L 试过 float("inf")（一直 Qwen3，d014l-zh-high）：真人干净 10.2→8.7，但合成干净关键信息 85→81%（成人词同音错、数字写汉字）→ 保留 25
 ZH_HIGH_QUIET_SNR_DB = 25.0
-QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
+# D-035L 收尾（d035l-zh-high-quiet，7797 句）：安静时用的模型 SenseVoice → 小米 Zipformer，门槛仍 25 dB。
+# 真人 干净/外放/嘈杂：全 Qwen3 8.78/27.72/39.99 → 25 dB 换小米 8.08/27.54/39.60；合成 6.05/16.14/30.89 → 4.75/17.04/30.40。App: SpeechRecognizer.routed
+QUIET_TIER[("zh", "high")] = (M_XM_ZH, ZH_HIGH_QUIET_SNR_DB)
 # D-014L：韩语标准档安静时用 SenseVoice（快）、吵时 Cohere Nano；越南语两档安静时用 Zipformer（安静时它更准也更快）、吵时 Cohere。
 # App: ModelCatalog.KO_FAST_MIN_SNR_DB / VI_FAST_MIN_SNR_DB（门槛按 quiet_sweep 定）
 # 用户 12-23“吵的判定条件高一点”：30 → 25（数字见 ModelCatalog.KO_FAST_MIN_SNR_DB 注释）
@@ -303,7 +305,56 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     rec = _build_recognizer(d, lang, threads, assets, lid)
     if d.name == M_ZIP_VI:
         _split.add(id(rec))
+        _vn_check.add(id(rec))
+    if d.name == M_CHAOPHRAYA_TH and TH_SPACE_ON:
+        _th_space.add(id(rec))
     return rec
+
+
+_vn_check = set()   # 越南语快速档识别器（App: recognizeGated 里 pack == ASR_VI 才查 VnGhost）
+VN_FILLERS = {"đây", "đấy", "ờ", "ừm", "à", "em", "ơ"}
+
+
+_th_space = set()   # 泰语 Chao Phraya（App: recognizeGated 里 pack == ASR_TH 才按停顿补空格）
+TH_SPACE_ON = os.environ.get("E2E_TH_SPACE", "1") != "0"   # 对照：E2E_TH_SPACE=0 = 改之前
+TH_PAUSE_MS, TH_TOKEN_MIN = 250, 0.08
+
+
+def th_spaced(tokens, times, wav):
+    """ThaiSpacer.spaced（G2，12-27）：两个词元之间录音里停了 ≥250 ms 就补一个空格；对不上时返回 None 用原文"""
+    if not len(tokens) or len(tokens) != len(times):
+        return None
+    n = len(wav) // 160
+    if n < 10:
+        return None
+    x = np.asarray(wav[:n * 160], dtype=np.float64).reshape(n, 160)
+    e = 10 * np.log10((x ** 2).mean(axis=1) + 1e-10)
+    floor, peak = np.percentile(e, 10), np.percentile(e, 95)
+    quiet = e < floor + (peak - floor) * 0.25
+    need, out = TH_PAUSE_MS // 10, ""
+    for i, t in enumerate(tokens):
+        tok = t.replace("\u2581", " ")
+        if i > 0 and out and not out.endswith(" ") and not tok.startswith(" "):
+            a = min(max(int((times[i - 1] + TH_TOKEN_MIN) / 0.01), 0), n)
+            b = min(max(int(times[i] / 0.01), 0), n)
+            run = best = 0
+            for f in range(a, b):
+                run = run + 1 if quiet[f] else 0
+                best = max(best, run)
+            if best >= need:
+                out += " "
+        out += tok
+    return re.sub(" {2,}", " ", out).strip()
+
+
+def vn_ghost(text, seconds):
+    """VnGhost.isGhost（I3，12-27）：整段只有没意思的语气词（或只有符号），而且每秒不到 1.5 个词 → 当没人说话"""
+    if not text.strip():
+        return False
+    words = re.findall(r"[^\W_]+", unicodedata.normalize("NFC", text).lower())
+    if not all(w in VN_FILLERS for w in words):
+        return False
+    return len(words) / max(seconds, 0.3) < 1.5
 
 
 def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
@@ -489,7 +540,16 @@ def decode(rec, wav):
     if id(rec) in _split and len(wav) > 16 * SR:
         rs = [_decode(rec, wav[a:b]) for a, b in split_pieces(wav)]
         return " ".join(t.strip() for t, _ in rs if t.strip()), rs[0][1]
-    return _decode(rec, wav)
+    if id(rec) in _th_space:
+        s = rec.create_stream()
+        s.accept_waveform(SR, wav)
+        rec.decode_stream(s)
+        r = s.result
+        return (th_spaced(list(r.tokens), list(r.timestamps), wav) or r.text), ""
+    text, code = _decode(rec, wav)
+    if id(rec) in _vn_check and vn_ghost(text, len(wav) / SR):
+        return "", code
+    return text, code
 
 
 def _decode(rec, wav):
@@ -631,7 +691,7 @@ def quiet_pack(lang, x, tier="standard", raw=None, gain=1.0):
     q = QUIET_TIER.get((lang, tier))
     if q is None:
         return None
-    if lang in ("zh", "en"):   # 普通话高质量档仍只看整段信噪比（D-035L 定下新模型后一起重扫）；英语有自己的 EnFastRoute
+    if lang == "en":   # 英语有自己的 EnFastRoute；普通话高质量档 12-27 起（C6）和韩/越/老挝一样也看放大前
         raw, gain = None, 1.0
     return q[0] if quiet_enough(raw, gain, estimate_snr(x), q[1]) else None
 

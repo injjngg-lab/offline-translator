@@ -237,6 +237,36 @@ object ZhNumbers {
         }
         out = HOUR_ONLY.replace(out) { m -> D[m.groupValues[1][0]].toString() }
         out = SINGLE.replace(out) { m -> D[(m.groupValues[1].ifEmpty { m.groupValues[2] })[0]].toString() }
-        return out
+        return model(out)
+    }
+
+    // 12-27 真机包 3f091bd：型号里紧挨英文字母的汉字数字（S九T → S9T、ET五 → ET5、一T五 → 1T5、A四纸 → A4纸）。
+    // 字母在前、数字在句中：单个“一”后面接汉字不改（FBI一步、X一代、Sam一起），其他数字后面是量词不改；
+    // 数字在字母前：前面不是汉字（句首、空格、标点）或“数字-字母-数字”才改（“唯一ID”不动）。和 zh_numbers._model 一致。
+    private val MODEL = Regex("(?<![${DIG}十百千万亿第幺])([零〇一二三四五六七八九]{1,3})(?![${DIG}十百千万亿幺])")
+    private const val MODEL_MEASURE = "个下些点样次种件位只条张句遍把份会天周起直定般共倍岁步代分人口年月号维"
+    private fun isLat(c: Char) = c in 'a'..'z' || c in 'A'..'Z'
+    private fun isCjk(c: Char) = c in '\u4e00'..'\u9fff'
+
+    private fun model(text: String): String = MODEL.replace(text) { m ->
+        val a = m.range.first
+        val b = m.range.last + 1
+        val prev = if (a > 0) text[a - 1] else null
+        val nxt = if (b < text.length) text[b] else null
+        val left = prev != null && isLat(prev)
+        val right = nxt != null && isLat(nxt)
+        val ok = when {
+            left && (right || (nxt != null && nxt in '0'..'9')) -> true
+            left -> if (m.value == "一") nxt == null || !isCjk(nxt) else nxt == null || nxt !in MODEL_MEASURE
+            right -> {
+                var k = b
+                while (k < text.length && isLat(text[k])) k++
+                val after = if (k < text.length) text[k] else null
+                (prev != null && prev in '0'..'9') || prev == null || !isCjk(prev) ||
+                    (after != null && (after in '0'..'9' || after in D))
+            }
+            else -> false
+        }
+        if (ok) m.value.map { D[it] }.joinToString("") else m.value
     }
 }

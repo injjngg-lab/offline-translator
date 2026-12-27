@@ -1360,12 +1360,17 @@ def pct(a, b):
 
 def cmd_report(a):
     """输入按时间先后排：同一语言+候选只用最后出现它的那个文件里的结果（重跑的候选整组替换）"""
+    import text_fix
     recs = []
     for fi, f in enumerate(a.inputs):
         for l in open(f, encoding="utf-8"):
             if l.strip():
                 r = json.loads(l)
                 if "cand" in r and "lang" in r:
+                    if r.get("type") == "row":   # E5：旧结果也按修正表换参考文字重算，修不了的跳过
+                        r = text_fix.fix_row(r)
+                        if r is None:
+                            continue
                     recs.append((fi, r))
     # 只看识别结果（row/meta）决定用哪个文件；下载日志（fetch-*.jsonl）总排在后面，以前把识别结果整组顶掉了（报告全是“没有结果”）
     latest = {}

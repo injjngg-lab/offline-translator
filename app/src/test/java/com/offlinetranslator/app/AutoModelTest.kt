@@ -97,7 +97,9 @@ class AutoModelTest {
     fun extrasAreNotRequired() {
         // 放进必需清单的话，高质量档老用户更新后一打开就被带去模型页
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", high).any { it.id == "asr-en-voxnexus" })
-        assertEquals(listOf("asr-en-voxnexus"), ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.EN), high).map { it.id })
+        assertEquals(listOf("asr-en-voxnexus", "asr-zh-xiaomi"), ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.EN), high).map { it.id })
+        // D-035L 收尾：高质量档普通话安静时用小米，也不进必需清单
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", high).any { it.id == "asr-zh-xiaomi" })
         // 普通话标准档的小米模型同理：没下完之前 SenseVoice 顶上，不挡对话
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", std).any { it.id == "asr-zh-xiaomi" })
         assertTrue(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", std).any { it.id == "asr-sensevoice" })

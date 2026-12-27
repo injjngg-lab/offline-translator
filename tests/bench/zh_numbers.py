@@ -12,6 +12,9 @@ sherpa 自带的中文数字规则太激进（“一下子”→“1下子”）
    一位一位念的号码三位以上（幺六幺八房 → 1618房、二零零五 → 2005），“三四五个”这种挨着数的约数不动；
    百分之几（→ 20%，“百分之百”“百分之八九十”不动）；几点几的小数（六点五级、零点五、三点一四）；
    日期（八月十五日 → 8月15日，“八月”单独说不动）；几号会议室/楼/线。
+5. 12-27 真机包 3f091bd：型号里紧挨英文字母的汉字数字（S九T → S9T、ET五T → ET5T、一T五 → 1T5、A四纸 → A4纸）。
+   字母在前、数字在句中时，后面是量词（个/下/些/点/次/步/代……）不改；单个“一”后面接汉字一律不改（FBI一步、X一代、Sam一起）；
+   数字在字母前时，只在前面不是汉字（句首、空格、标点）或“数字-字母-数字”时改（“唯一ID”不动）。
 """
 import os
 import re
@@ -173,6 +176,41 @@ def stream_safe(partial):
     return normalize(partial[:m.start()])
 
 
+_CJK = re.compile(r"[\u4e00-\u9fff]")
+_MODEL = re.compile(r"(?<![" + _DIG + r"十百千万亿第幺])([零〇一二三四五六七八九]{1,3})(?![" + _DIG + r"十百千万亿幺])")
+_MODEL_MEASURE = "个下些点样次种件位只条张句遍把份会天周起直定般共倍岁步代分人口年月号维"
+
+
+def _is_lat(c):
+    return c.isascii() and c.isalpha()
+
+
+def _model(text):
+    """型号里紧挨英文字母的汉字数字 → 阿拉伯数字（S九T → S9T、ET五 → ET5、一T五 → 1T5）"""
+    def rep(m):
+        a, b = m.start(), m.end()
+        prev = text[a - 1] if a > 0 else ""
+        nxt = text[b] if b < len(text) else ""
+        left, right = _is_lat(prev), _is_lat(nxt)
+        ok = False
+        if left and (right or (nxt != "" and nxt in "0123456789")):
+            ok = True
+        elif left:
+            # “一”后面多半是词（FBI一步、X一代、Sam一起），只在句末/标点/空格前改；其他数字后面不是量词就改
+            if m.group(1) == "一":
+                ok = nxt == "" or not _CJK.match(nxt)
+            else:
+                ok = nxt == "" or nxt not in _MODEL_MEASURE
+        elif right:
+            k = b
+            while k < len(text) and _is_lat(text[k]):
+                k += 1
+            after = text[k] if k < len(text) else ""
+            ok = (prev != "" and prev in "0123456789") or not _CJK.match(prev or " ") or (after != "" and (after in "0123456789" or after in D))
+        return "".join(str(D[c]) for c in m.group(1)) if ok else m.group(1)
+    return _MODEL.sub(rep, text)
+
+
 def _normalize(text):
     def code(s):
         return "".join("1" if c == "幺" else str(D[c]) for c in s)
@@ -249,4 +287,4 @@ def _normalize(text):
     out = _COMPOUND.sub(comp, out)
     out = re.sub(r"(?<![" + _DIG + r"十百千万亿第幺有\d])([一二两三四五六七八九])(?=点(?:\d|半))", lambda m: str(D[m.group(1)]), out)
     out = _SINGLE.sub(lambda m: str(D[m.group(1) or m.group(2)]), out)
-    return out
+    return _model(out)
