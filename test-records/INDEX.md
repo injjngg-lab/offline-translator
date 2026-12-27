@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-27 02:54 | mt-big（本机） | [report-mtbig-ru-big1.md](mt-big/report-mtbig-ru-big1.md) | 报告 | 1 KB |
+| 2026-12-27 02:54 | mt-big（本机） | [report-mtbig-ru-big1.jsonl.gz](mt-big/report-mtbig-ru-big1.jsonl.gz) | 报告 | 9937 KB |
 | 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-items.jsonl.gz](speech-e2e/mt-fleurs-ru1-items.jsonl.gz) | 逐条结果 | 513 KB |
 | 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-report.md](speech-e2e/mt-fleurs-ru1-report.md) | 报告 | 23 KB |
 | 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-summary.json](speech-e2e/mt-fleurs-ru1-summary.json) | 汇总 | 10 KB |
