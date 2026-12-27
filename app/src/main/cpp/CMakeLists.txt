@@ -47,36 +47,42 @@ target_compile_options(translator_jni PRIVATE -O3)
 set(VNX_DIR ${CMAKE_CURRENT_LIST_DIR}/voxnexus-mt.cpp)
 if(EXISTS ${VNX_DIR}/CMakeLists.txt)
     include(ExternalProject)
-    set(VNX_BIN ${CMAKE_CURRENT_BINARY_DIR}/vnx-build)
+    # 编一份 libvnx_jni<后缀>.so：[cpu_args] 是 ggml 的 CPU 指令集参数
+    function(add_vnx suffix cpu_args)
+        set(VNX_BIN ${CMAKE_CURRENT_BINARY_DIR}/vnx-build${suffix})
+        set(VNX_LIBS
+            ${VNX_BIN}/tools/voxnexus-mt/libvoxnexus-mt.a ${VNX_BIN}/src/libllama.a ${VNX_BIN}/ggml/src/libggml.a
+            ${VNX_BIN}/ggml/src/libggml-cpu.a ${VNX_BIN}/ggml/src/libggml-base.a)
+        ExternalProject_Add(vnx_ext${suffix}
+            SOURCE_DIR ${VNX_DIR}
+            BINARY_DIR ${VNX_BIN}
+            CMAKE_ARGS
+                -DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE} -DANDROID_ABI=${ANDROID_ABI} -DANDROID_PLATFORM=${ANDROID_PLATFORM}
+                -DANDROID_STL=c++_shared -DCMAKE_BUILD_TYPE=Release -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
+                -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+                "-DCMAKE_C_FLAGS=-fvisibility=hidden" "-DCMAKE_CXX_FLAGS=-fvisibility=hidden -fvisibility-inlines-hidden"
+                -DGGML_BACKEND_DL=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF ${cpu_args}
+                -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_TESTS=OFF
+                -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_MTMD=OFF
+            BUILD_COMMAND ${CMAKE_COMMAND} --build ${VNX_BIN} --target voxnexus-mt
+            INSTALL_COMMAND ""
+            BUILD_BYPRODUCTS ${VNX_LIBS})
+        add_library(vnx_jni${suffix} SHARED vnx_jni.cpp)
+        add_dependencies(vnx_jni${suffix} vnx_ext${suffix})
+        target_include_directories(vnx_jni${suffix} PRIVATE ${VNX_DIR}/tools/voxnexus-mt)
+        target_compile_options(vnx_jni${suffix} PRIVATE -O3 -fvisibility=hidden)
+        target_link_libraries(vnx_jni${suffix} PRIVATE ${VNX_LIBS} -Wl,--exclude-libs,ALL android log dl)
+    endfunction()
     if(ANDROID_ABI STREQUAL "arm64-v8a")
-        # 只编一个 CPU 版本：要求 dotprod（骁龙 845 及以后都有；没有的手机 Kotlin 侧不加载，见 VnxBridge.available）
-        set(VNX_CPU_ARGS -DGGML_SYSTEM_ARCH=ARM -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16)
+        # 通用版：要求 dotprod（骁龙 845 及以后都有；没有的手机 Kotlin 侧不加载，见 VnxBridge.available）
+        add_vnx("" "-DGGML_SYSTEM_ARCH=ARM;-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16")
+        # 排查清单第十一节 N3：新芯片版（ARMv8.6 i8mm 整数矩阵乘，骁龙 8 Gen 1 及以后），4 位权重的矩阵乘走 i8mm 核；
+        # 混元那份本来就按芯片自动挑（GGML_CPU_ALL_VARIANTS），小模型原来只有上面那一版。Kotlin 侧 cpuinfo 有 i8mm 时加载这份
+        add_vnx("_i8mm" "-DGGML_SYSTEM_ARCH=ARM;-DGGML_CPU_ARM_ARCH=armv8.6-a+dotprod+i8mm+fp16")
     else()
         # 模拟器（x86_64）只做能跑的功能测试：不用 AVX，任何 x86-64 都能跑
-        set(VNX_CPU_ARGS -DGGML_SYSTEM_ARCH=x86 -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF -DGGML_BMI2=OFF)
+        add_vnx("" "-DGGML_SYSTEM_ARCH=x86;-DGGML_AVX=OFF;-DGGML_AVX2=OFF;-DGGML_FMA=OFF;-DGGML_F16C=OFF;-DGGML_BMI2=OFF")
     endif()
-    set(VNX_LIBS
-        ${VNX_BIN}/tools/voxnexus-mt/libvoxnexus-mt.a ${VNX_BIN}/src/libllama.a ${VNX_BIN}/ggml/src/libggml.a
-        ${VNX_BIN}/ggml/src/libggml-cpu.a ${VNX_BIN}/ggml/src/libggml-base.a)
-    ExternalProject_Add(vnx_ext
-        SOURCE_DIR ${VNX_DIR}
-        BINARY_DIR ${VNX_BIN}
-        CMAKE_ARGS
-            -DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE} -DANDROID_ABI=${ANDROID_ABI} -DANDROID_PLATFORM=${ANDROID_PLATFORM}
-            -DANDROID_STL=c++_shared -DCMAKE_BUILD_TYPE=Release -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
-            -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON
-            "-DCMAKE_C_FLAGS=-fvisibility=hidden" "-DCMAKE_CXX_FLAGS=-fvisibility=hidden -fvisibility-inlines-hidden"
-            -DGGML_BACKEND_DL=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF ${VNX_CPU_ARGS}
-            -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_TESTS=OFF
-            -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_MTMD=OFF
-        BUILD_COMMAND ${CMAKE_COMMAND} --build ${VNX_BIN} --target voxnexus-mt
-        INSTALL_COMMAND ""
-        BUILD_BYPRODUCTS ${VNX_LIBS})
-    add_library(vnx_jni SHARED vnx_jni.cpp)
-    add_dependencies(vnx_jni vnx_ext)
-    target_include_directories(vnx_jni PRIVATE ${VNX_DIR}/tools/voxnexus-mt)
-    target_compile_options(vnx_jni PRIVATE -O3 -fvisibility=hidden)
-    target_link_libraries(vnx_jni PRIVATE ${VNX_LIBS} -Wl,--exclude-libs,ALL android log dl)
 else()
     message(WARNING "没有 voxnexus-mt.cpp 源码（scripts/fetch-deps.sh），不编 VoxNexus 翻译小模型，标准档照旧全用混元 1.8B")
 endif()

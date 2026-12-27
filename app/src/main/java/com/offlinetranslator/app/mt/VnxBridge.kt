@@ -10,7 +10,8 @@ fun interface TextCallback {
 /**
  * VoxNexus-MT-0.6B 翻译小模型的 JNI 接口（见 app/src/main/cpp/vnx_jni.cpp，D-010L 标准档提速）。
  * 运行库整套静态编进 libvnx_jni.so、符号隐藏，和混元用的 llama.cpp 互不干扰。
- * 计算部分只编了一个 arm64 版本（要求 dotprod 指令），老芯片上 [available] 为 false，不加载本库，照旧全用混元。
+ * arm64 编了两版：通用版（要求 dotprod 指令）和新芯片版（再加 i8mm，排查清单 N3），按 cpuinfo 挑；
+ * 老芯片（没有 dotprod）上 [available] 为 false，不加载本库，照旧全用混元。
  */
 object VnxBridge {
     /** 能不能用：库在、CPU 支持（第一次访问时判断并加载库） */
@@ -21,8 +22,18 @@ object VnxBridge {
             abi.startsWith("x86") -> true   // 模拟器：编的是不用 AVX 的通用版本
             else -> false
         }
-        cpuOk && runCatching { System.loadLibrary("vnx_jni") }.isSuccess
+        // N3：有 i8mm 的新芯片先试新芯片版（同样的 JNI 函数，只是矩阵乘用新指令），加载不了再用通用版
+        cpuOk && ((abi.startsWith("arm64") && cpuHas("i8mm") && runCatching { System.loadLibrary("vnx_jni_i8mm") }.isSuccess.also { if (it) variant = "i8mm" }) ||
+            runCatching { System.loadLibrary("vnx_jni") }.isSuccess.also { if (it) variant = "dotprod" })
     }
+
+    /** 实际加载的是哪一版（诊断、自测里看）：i8mm / dotprod / 空 = 没加载 */
+    @Volatile var variant: String = ""
+        private set
+
+    /** /proc/cpuinfo 的 Features 里有没有 [flag] */
+    internal fun cpuHas(flag: String, cpuinfo: String? = runCatching { File("/proc/cpuinfo").readText() }.getOrNull()): Boolean =
+        cpuinfo?.lineSequence()?.filter { it.startsWith("Features") }?.any { flag in it.split(Regex("\\s+")) } == true
 
     /** /proc/cpuinfo 的 Features 里有 asimddp（ARMv8.2 dotprod）才行 */
     internal fun cpuHasDotprod(cpuinfo: String? = runCatching { File("/proc/cpuinfo").readText() }.getOrNull()): Boolean =

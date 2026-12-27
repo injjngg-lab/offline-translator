@@ -1,0 +1,76 @@
+name: 快速翻译小模型 新芯片指令测速（N3）
+# 排查清单第十一节 N3：快速翻译小模型（VoxNexus-MT-0.6B，Q4_0）的运算库原来只编 armv8.2+dotprod 一版；
+# App 现在多编一版 armv8.6+i8mm（libvnx_jni_i8mm.so，手机 cpuinfo 有 i8mm 时加载）。
+# 这里在 GitHub 的 arm64 机器（Neoverse，带 i8mm）上把两种编法的命令行各编一份，同一批句子交替跑，比每句耗时、核对译文逐字一样。
+# 手机上实际快多少要真机（设置 → 问题反馈 → 一键自测，结果里有“快速翻译运算库”和翻译每次耗时）。
+on:
+  push:
+    branches: [ claude/project-thread-xbkmba ]
+    paths: [ '.github/workflows/vnx-arm-bench.yml' ]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  bench:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 机器
+        run: |
+          lscpu | grep -iE "model name|^cpu\(s\)|flags" | sed 's/^/  /' | head -5
+          grep -m1 Features /proc/cpuinfo | tee features.txt
+          grep -qw i8mm features.txt && echo "有 i8mm" || echo "没有 i8mm（新芯片版跑不了，下面只跑通用版）"
+      - name: 编两份命令行
+        run: |
+          SHA=$(grep -o 'VNX_SHA:-[0-9a-f]*' scripts/fetch-deps.sh | cut -d- -f2)
+          git init -q vnx && git -C vnx fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git "$SHA" && git -C vnx checkout -q FETCH_HEAD
+          git -C vnx apply "$PWD/scripts/patches/voxnexus-mt-prefix.patch"
+          for v in dotprod:armv8.2-a+dotprod+fp16 i8mm:armv8.6-a+dotprod+i8mm+fp16; do
+            n=${v%%:*}; a=${v#*:}
+            cmake -S vnx -B b-$n -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF \
+              -DGGML_CPU_ARM_ARCH=$a -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
+            cmake --build b-$n --target voxnexus-mt-cli -j$(nproc) > /dev/null
+            cp "$(find b-$n -name voxnexus-mt-cli -type f | head -1)" cli-$n
+          done
+          ls -l cli-*
+      - name: 下模型
+        run: curl -fsSL --retry 5 -o model.gguf https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf && ls -l model.gguf
+      - name: 测速
+        run: |
+          cat > bench.py <<'EOF'
+          import json, glob, statistics, subprocess, sys, time
+          rows = [json.loads(l) for f in sorted(glob.glob("tests/general/*.jsonl")) for l in open(f, encoding="utf-8") if l.strip()]
+          pairs = [(r["src"], r["src_lang"], r["tgt_lang"]) for r in rows if r.get("src_lang") in ("zh", "en") and r.get("tgt_lang") in ("zh", "en")]
+          variants = [v for v in ("dotprod", "i8mm") if v == "dotprod" or "i8mm" in open("features.txt").read().split()]
+          threads = sys.argv[1]
+          procs = {}
+          def run(v, text, s, t):
+              p = procs.get((v, s, t))
+              if p is None:
+                  p = procs[(v, s, t)] = subprocess.Popen([f"./cli-{v}", "-m", "model.gguf", "-s", s, "-t", t, "-th", threads, "--output-nul"],
+                                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+              t0 = time.perf_counter()
+              p.stdin.write(text.replace("\n", " ").encode() + b"\n"); p.stdin.flush()
+              buf = b""
+              while not buf.endswith(b"\0"):
+                  buf += p.stdout.read1(65536)
+              return buf[:-1].decode().strip(), (time.perf_counter() - t0) * 1000
+          for v in variants:   # 预热：每个方向先译一句
+              for s, t in (("zh", "en"), ("en", "zh")): run(v, "你好" if s == "zh" else "hello", s, t)
+          ms = {v: [] for v in variants}; same = 0
+          for rnd in range(2):
+              for text, s, t in pairs:
+                  outs = {}
+                  for v in (variants if rnd == 0 else variants[::-1]):
+                      o, m = run(v, text, s, t); outs[v] = o; ms[v].append(m)
+                  same += len(set(outs.values())) == 1
+          res = {"threads": int(threads), "sentences": len(pairs), "runs": 2, "same_output": f"{same}/{2 * len(pairs)}",
+                 "median_ms": {v: round(statistics.median(x)) for v, x in ms.items()}, "total_s": {v: round(sum(x) / 1000, 1) for v, x in ms.items()}}
+          if len(variants) == 2:
+              res["speedup"] = round(statistics.median(ms["dotprod"]) / statistics.median(ms["i8mm"]), 3)
+          print(json.dumps(res, ensure_ascii=False))
+          EOF
+          for th in 2 4; do python3 bench.py $th | tee -a result.jsonl; done
+          { echo "### 快速翻译小模型：通用版 vs 新芯片版（i8mm）"; echo '```'; cat result.jsonl; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: vnx-arm-bench, path: result.jsonl }
