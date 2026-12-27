@@ -1,0 +1,62 @@
+{
+ "base": {
+  "online_max3": {
+   "err": 8.6,
+   "by": {
+    "en": 20.6,
+    "hi": 5.5,
+    "ja": 2.3,
+    "ko": 0.9,
+    "zh": 4.5
+   },
+   "speaker_count_off": 57,
+   "dialogs": 110,
+   "segs": 2350,
+   "sec": 0.2
+  },
+  "refine": {
+   "err": 6.3,
+   "by": {
+    "en": 16.2,
+    "hi": 4.0,
+    "ja": 0.0,
+    "ko": 0.3,
+    "zh": 3.0
+   },
+   "speaker_count_off": 35,
+   "dialogs": 110,
+   "segs": 2350,
+   "sec": 0.3
+  }
+ },
+ "room": {
+  "online_max3": {
+   "err": 11.7,
+   "by": {
+    "en": 28.2,
+    "hi": 6.7,
+    "ja": 4.1,
+    "ko": 0.9,
+    "zh": 6.8
+   },
+   "speaker_count_off": 77,
+   "dialogs": 110,
+   "segs": 2350,
+   "sec": 0.2
+  },
+  "refine": {
+   "err": 8.7,
+   "by": {
+    "en": 24.5,
+    "hi": 3.8,
+    "ja": 0.5,
+    "ko": 0.3,
+    "zh": 3.4
+   },
+   "speaker_count_off": 40,
+   "dialogs": 110,
+   "segs": 2350,
+   "sec": 0.4
+  }
+ }
+}

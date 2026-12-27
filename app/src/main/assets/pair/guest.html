@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>💬</title>
+<style>
+  :root { --bg:#101317; --bar:#171b21; --me:#1f6feb; --them:#232a33; --text:#f2f4f7; --dim:#9aa4b2; --ok:#3fb950; --warn:#d29922; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f5f6f8; --bar:#ffffff; --them:#ffffff; --text:#111418; --dim:#5f6b7a; } }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font-family:-apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  body { display:flex; flex-direction:column; }
+  #status { padding:8px 14px; padding-top:max(8px, env(safe-area-inset-top)); font-size:14px; color:var(--dim);
+    background:var(--bar); display:flex; align-items:center; gap:8px; }
+  #dot { width:9px; height:9px; border-radius:50%; background:var(--warn); flex:none; }
+  #dot.ok { background:var(--ok); }
+  #app { margin-left:auto; color:var(--me); text-decoration:none; font-size:14px; display:none; }
+  #list { flex:1; overflow-y:auto; padding:12px 12px 4px; -webkit-overflow-scrolling:touch; }
+  #empty { color:var(--dim); text-align:center; margin-top:30vh; font-size:16px; line-height:1.6; padding:0 20px; }
+  .row { display:flex; margin:6px 0; }
+  .row.guest { justify-content:flex-end; }
+  .b { max-width:86%; padding:10px 13px; border-radius:16px; background:var(--them); }
+  .row.guest .b { background:var(--me); color:#fff; }
+  .row.guest .b .o { color:rgba(255,255,255,.72); }
+  .m { font-size:20px; line-height:1.4; white-space:pre-wrap; word-break:break-word; }
+  .o { font-size:14px; line-height:1.35; color:var(--dim); margin-top:4px; white-space:pre-wrap; word-break:break-word; }
+  .live { border-left:3px solid var(--ok); }
+  #bar { display:flex; gap:8px; padding:8px 10px; padding-bottom:max(8px, env(safe-area-inset-bottom)); background:var(--bar); }
+  #inp { flex:1; font-size:17px; padding:10px 12px; border-radius:20px; border:1px solid rgba(127,127,127,.35);
+    background:transparent; color:var(--text); outline:none; min-width:0; }
+  #send { font-size:16px; padding:0 16px; border-radius:20px; border:0; background:var(--me); color:#fff; }
+  #send:disabled { opacity:.45; }
+</style>
+</head>
+<body>
+<div id="status"><span id="dot"></span><span id="st"></span><a id="app"></a></div>
+<div id="list"><div id="empty"></div></div>
+<form id="bar" autocomplete="off">
+  <input id="inp" enterkeyhint="send">
+  <button id="send" type="submit"></button>
+</form>
+<script>
+"use strict";
+// 双机对话（R105）对方看的页面：只连开二维码的那台手机，不连任何外部网站
+var T = {
+  zh:{ok:"已连接",re:"连接断开，正在重连…",wait:"已连上，对方说的话会翻成中文显示在这里。\n你也可以在下面打字。",ph:"输入文字",send:"发送",app:"装了App？用自己手机说"},
+  en:{ok:"Connected",re:"Connection lost, reconnecting…",wait:"Connected. What they say will appear here in English.\nYou can also type below.",ph:"Type a message",send:"Send",app:"Have the app? Speak on your phone"},
+  ja:{ok:"接続しました",re:"接続が切れました。再接続中…",wait:"接続しました。相手の話は日本語に訳されてここに表示されます。\n下で文字を入力することもできます。",ph:"メッセージを入力",send:"送信",app:"アプリで話す"},
+  ko:{ok:"연결됨",re:"연결이 끊겼습니다. 다시 연결 중…",wait:"연결되었습니다. 상대방의 말이 한국어로 번역되어 여기에 표시됩니다.\n아래에 직접 입력할 수도 있어요.",ph:"메시지 입력",send:"보내기",app:"앱으로 말하기"},
+  vi:{ok:"Đã kết nối",re:"Mất kết nối, đang kết nối lại…",wait:"Đã kết nối. Lời người kia nói sẽ được dịch sang tiếng Việt và hiện ở đây.\nBạn cũng có thể gõ chữ bên dưới.",ph:"Nhập tin nhắn",send:"Gửi",app:"Có app? Nói bằng máy bạn"},
+  th:{ok:"เชื่อมต่อแล้ว",re:"การเชื่อมต่อขาดหาย กำลังเชื่อมต่อใหม่…",wait:"เชื่อมต่อแล้ว สิ่งที่อีกฝ่ายพูดจะแปลเป็นภาษาไทยและแสดงที่นี่\nคุณพิมพ์ข้อความด้านล่างได้ด้วย",ph:"พิมพ์ข้อความ",send:"ส่ง",app:"มีแอป? พูดด้วยเครื่องคุณ"},
+  lo:{ok:"ເຊື່ອມຕໍ່ແລ້ວ",re:"ການເຊື່ອມຕໍ່ຂາດ ກຳລັງເຊື່ອມຕໍ່ໃໝ່…",wait:"ເຊື່ອມຕໍ່ແລ້ວ ສິ່ງທີ່ອີກຝ່າຍເວົ້າຈະຖືກແປເປັນພາສາລາວ ແລະ ສະແດງຢູ່ບ່ອນນີ້\nທ່ານສາມາດພິມຂໍ້ຄວາມຢູ່ລຸ່ມນີ້ໄດ້ເຊັ່ນກັນ",ph:"ພິມຂໍ້ຄວາມ",send:"ສົ່ງ",app:"ມີແອັບ? ເວົ້າດ້ວຍເຄື່ອງທ່ານ"},
+  hi:{ok:"कनेक्ट हो गया",re:"कनेक्शन टूट गया, फिर से जोड़ रहे हैं…",wait:"कनेक्ट हो गया। सामने वाला जो कहेगा, वह हिन्दी में अनुवाद होकर यहाँ दिखेगा।\nआप नीचे टाइप भी कर सकते हैं।",ph:"संदेश लिखें",send:"भेजें",app:"ऐप है? अपने फ़ोन से बोलें"},
+  ms:{ok:"Disambungkan",re:"Sambungan terputus, menyambung semula…",wait:"Sudah bersambung. Apa yang dia katakan akan diterjemah ke Bahasa Melayu dan dipaparkan di sini.\nAnda juga boleh menaip di bawah.",ph:"Taip mesej",send:"Hantar",app:"Ada app? Cakap guna telefon anda"},
+  ar:{ok:"متصل",re:"انقطع الاتصال، جارٍ إعادة الاتصال…",wait:"تم الاتصال. سيظهر هنا كلام الطرف الآخر مترجمًا إلى العربية.\nيمكنك أيضًا الكتابة في الأسفل.",ph:"اكتب رسالة",send:"إرسال",app:"لديك التطبيق؟ تحدّث من هاتفك"},
+  ru:{ok:"Подключено",re:"Связь потеряна, переподключаемся…",wait:"Подключено. Слова собеседника будут появляться здесь на русском.\nМожно также писать ниже.",ph:"Введите сообщение",send:"Отправить",app:"Есть приложение? Говорите со своего телефона"}
+};
+var VOICE = {zh:"zh-CN",en:"en-US",ja:"ja-JP",ko:"ko-KR",vi:"vi-VN",th:"th-TH",lo:"lo-LA",hi:"hi-IN",ms:"ms-MY",ar:"ar",ru:"ru-RU"};
+var lang = (navigator.language || "en").slice(0,2).toLowerCase();
+if (!T[lang]) lang = "en";
+var key = new URLSearchParams(location.search).get("k") || "";
+var list = document.getElementById("list"), empty = document.getElementById("empty");
+var dot = document.getElementById("dot"), st = document.getElementById("st");
+var inp = document.getElementById("inp"), send = document.getElementById("send");
+var ws = null, up = false, wait = 400, rows = {};
+
+function t(k){ return (T[lang] || T.en)[k]; }
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  inp.placeholder = t("ph"); send.textContent = t("send");
+  empty.textContent = t("wait");
+  var a = document.getElementById("app");
+  // 安卓上对方也装了我们的 App：点这里用 App 打开，他就能用自己手机说他的语言（没装的话浏览器留在本页）
+  if (/Android/i.test(navigator.userAgent)) {
+    a.textContent = t("app"); a.style.display = "inline";
+    a.href = "intent://pair?h=" + encodeURIComponent(location.host) + "&k=" + encodeURIComponent(key) +
+      "#Intent;scheme=offlinetr;package=com.offlinetranslator.app;S.browser_fallback_url=" + encodeURIComponent(location.href) + ";end";
+  }
+  showStatus();
+}
+function showStatus(){ dot.className = up ? "ok" : ""; st.textContent = up ? t("ok") : t("re"); send.disabled = !up; }
+function nearBottom(){ return list.scrollHeight - list.scrollTop - list.clientHeight < 80; }
+function draw(o){
+  var stick = nearBottom();
+  var r = rows[o.id];
+  if (!r) {
+    r = document.createElement("div");
+    var b = document.createElement("div"); b.className = "b";
+    var m = document.createElement("div"); m.className = "m";
+    var x = document.createElement("div"); x.className = "o";
+    b.appendChild(m); b.appendChild(x); r.appendChild(b);
+    b.addEventListener("click", function(){ speak(m.textContent); });
+    rows[o.id] = r; list.appendChild(r);
+    if (empty.parentNode) empty.remove();
+  }
+  r.className = "row " + (o.who === "guest" ? "guest" : "host");
+  var bb = r.firstChild;
+  bb.classList.toggle("live", !o.done);
+  if (bb.childNodes[0].textContent !== o.mine) bb.childNodes[0].textContent = o.mine;
+  if (bb.childNodes[1].textContent !== o.other) bb.childNodes[1].textContent = o.other;
+  bb.childNodes[1].style.display = o.other ? "" : "none";
+  if (stick) list.scrollTop = list.scrollHeight;
+}
+function speak(text){
+  try {
+    if (!window.speechSynthesis || !text) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = VOICE[lang] || lang;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function onMsg(ev){
+  var o; try { o = JSON.parse(ev.data); } catch (e) { return; }
+  if (o.t === "hello") { if (T[o.guest]) { lang = o.guest; } applyLang(); }
+  else if (o.t === "msg") draw(o);
+  else if (o.t === "del") { var r = rows[o.id]; if (r) { r.remove(); delete rows[o.id]; } }
+  else if (o.t === "clear") { for (var k in rows) rows[k].remove(); rows = {}; list.appendChild(empty); }
+}
+function connect(){
+  try { ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?k=" + encodeURIComponent(key)); }
+  catch (e) { retry(); return; }
+  ws.onopen = function(){ up = true; wait = 400; showStatus(); };
+  ws.onmessage = onMsg;
+  ws.onclose = function(){ up = false; showStatus(); retry(); };
+  ws.onerror = function(){ try { ws.close(); } catch (e) {} };
+}
+var timer = 0;
+function retry(){ clearTimeout(timer); timer = setTimeout(connect, wait); wait = Math.min(wait * 2, 3000); }
+// 切回这个页面（手机解锁、从别的 App 回来）时马上重连，不等退避
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden && (!ws || ws.readyState > 1)) { wait = 400; clearTimeout(timer); connect(); }
+});
+document.getElementById("bar").addEventListener("submit", function(e){
+  e.preventDefault();
+  var v = inp.value.trim();
+  if (!v || !up) return;
+  ws.send(JSON.stringify({t:"text", text:v}));
+  inp.value = "";
+});
+applyLang();
+connect();
+</script>
+</body>
+</html>

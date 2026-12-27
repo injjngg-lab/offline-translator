@@ -110,11 +110,12 @@ def main():
         c = c.clip(0, 255).round().astype(np.uint8)
         px = [(int(r) << 16) | (int(g) << 8) | int(b) for r, g, b in c.reshape(-1, 3)]
         flat.append({"w": w, "h": h, "px": px, "out": E.flatten_crop(c)[:, :, 0].flatten().tolist()})
+    fixes_ja = [("ja", "消费税等（8%）¥52"), ("ja", "(税率10%对象 ¥4)"), ("ja", "值引合計"), ("zh", "消费税对象")]
     fixes = [("lo", ".35.000ກີບ"), ("lo", ":25.000ກີບ"), ("lo", "ເຂົ້າ."), ("th", "$180"), ("th", ".$90"), ("th", "ปลา."),
              ("th", "ราคา $1,200 บาท"), ("hi", "र2१०"), ("hi", "₹१५/₹२५"), ("hi", "नीर."), ("hi", "होगा।"), ("ko", "부담한다."),
              ("ko", ".500원"), ("en", "Hello."), ("en", "..."), ("en", "$5.50"), ("zh", "…宫保鸡丁"), ("ja", "・ラーメン"),
              ("vi", "_Phở bò"), ("ms", "."), ("th", "ก."), ("en", " .. "), ("zh", "……"), ("en", "- -"), ("en", ""), ("lo", "ເຂົ້າ.")]
-    out = {"post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
+    out = {"post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes + fixes_ja], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
            "price": [{"in": s, "out": layout.is_price(s)} for s in prices], "dbpost": db, "ctc_chars": chars, "ctc": ctc, "flatten": flat}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)

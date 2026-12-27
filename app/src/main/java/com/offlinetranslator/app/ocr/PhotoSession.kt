@@ -181,7 +181,9 @@ class PhotoSession(private val context: Context, private val controller: Convers
                     return@forEachIndexed
                 }
                 // 菜单页整块正好是词表里的一道菜/饮品：直接用词表译名，不调翻译模型（盲测 403 道菜里 95 道，译名还更准）
-                val cached = cache["${f.code}>${t.code}:${b.text}"] ?: if (menu) terms?.exact(b.text, f.code, t.code) else null
+                // 菜名后面带份量/价格（“고로케 6개”“오징어볶음 15,000원”）去掉数字小段后命中也直接用词表（D-008P 真实菜单实拍）
+                val cached = cache["${f.code}>${t.code}:${b.text}"]
+                    ?: if (menu) terms?.exact(b.text, f.code, t.code) ?: terms?.exactTail(b.text, f.code, t.code) else null
                 // 文档/合同页也带一个（menu=false）：告诉翻译这是拍照的，高质量档也用快模型（见 OfflineTranslator.PHOTO_FAST）
                 val extra = if (!menu) com.offlinetranslator.app.mt.PhotoExtras(emptyList(), false, menu = false)
                 else com.offlinetranslator.app.mt.PhotoExtras(terms?.lookup(b.text, f.code, t.code).orEmpty(), f.code in MenuTerms.HINT_LANGS)
@@ -189,6 +191,8 @@ class PhotoSession(private val context: Context, private val controller: Convers
                     if (page.firstMs == 0L && p.isNotBlank()) page.firstMs = (System.nanoTime() - t0) / 1_000_000
                     page.translations[i] = p
                 }.also { (_, viaOnline) -> if (viaOnline) page.online = true }.first
+                    // 原文是韩元/日元/泰铢…译文却写成“15,000元”：改回当地货币（D-008P）
+                    .let { MenuTerms.fixCurrency(b.text, it, f.code, t.code) }
                 page.translations[i] = out
                 cache["${f.code}>${t.code}:${b.text}"] = out
                 done.add(b.text to out)
@@ -245,7 +249,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
                             .mapNotNull { j -> page.translations[j]?.let { page.blocks[j].text to it } }
                         val extra = com.offlinetranslator.app.mt.PhotoExtras(
                             terms?.lookup(b.text, f.code, t.code).orEmpty(), menu && f.code in MenuTerms.HINT_LANGS, menu = menu, quick = false)
-                        val (out, _) = controller.translateBlock(b.text, f, t, ctx, extra) { }
+                        val out = MenuTerms.fixCurrency(b.text, controller.translateBlock(b.text, f, t, ctx, extra) { }.first, f.code, t.code)
                         if (out.isNotBlank() && f == from && t == to) {
                             page.translations[i] = out
                             cache["${f.code}>${t.code}:${b.text}"] = out
