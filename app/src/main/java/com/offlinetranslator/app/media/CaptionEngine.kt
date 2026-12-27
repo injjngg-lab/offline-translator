@@ -506,6 +506,8 @@ class CaptionEngine(
     /** 返回（用了多少毫秒，-1 = 没修；结果：none/skipped/same/changed/empty） */
     private suspend fun polish(seg: Int, text: String, from: Lang, to: Lang, late: Boolean = false): Pair<Long, String> {
         if (from == to || !translateOn || closed) return -1L to "none"
+        // C2（12-27）：英→中快的那份是 VoxNexus，混元带前文重翻不比它好（长段测评人工参考 COMET 81.66 对 81.16），处理器时间多约 4 倍，不修
+        if (from to to in NO_POLISH) return -1L to "none"
         return trLock.withLock {
             val ls = _view.value.lines
             if (pendingFinals > 0 || (!late && ls.lastOrNull()?.seg != seg)) {
@@ -575,6 +577,8 @@ class CaptionEngine(
     }
 
     companion object {
+        /** 不再用混元重翻修正的方向（C2，12-27 量过不值） */
+        val NO_POLISH = setOf(Lang.EN to Lang.ZH)
         /** 最近一句字幕翻译的情况（方向、耗时、出错原因），放进“复制诊断信息” */
         @Volatile var lastDiag: String = ""
 
