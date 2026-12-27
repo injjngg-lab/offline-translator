@@ -198,7 +198,7 @@ def report(out, title):
         qs = [q for q in S["old"] if q in S["new"]]
         tot = sum(1 for _ in (out / "hyp.jsonl").read_text(encoding="utf-8").splitlines())
         L += ["", "## 普通对话（Claude 盲评，只评两种译文不同的句子）", "",
-              f"共 {tot} 句，译文不同的 {len(key)} 句，有效打分 {len(qs)} 题，花费约 ${d.get('cost_usd', 0):.2f}，两位评分员平均。", "",
+              f"共 {tot} 句，译文不同的 {len(key)} 句，有效打分 {len(qs)} 题，花费约 ${d.get('cost_usd', 0):.2f}，评分员：线程内盲评（用户 12-27 API 已超额，不走 API，每题一位）。", "",
               "| 写法 | 整句意思对 | 又对又地道 |", "|---|---|---|"]
         for s in STYLES:
             L.append(f"| {NAME[s]} | {100 * sum(S[s][q][0] for q in qs) / max(1, len(qs)):.1f}% | {100 * sum(S[s][q][1] for q in qs) / max(1, len(qs)):.1f}% |")
@@ -210,7 +210,8 @@ def report(out, title):
             qd = [q for q in qs if dirs.get(q) == dd]
             if qd:
                 L.append(f"| {dd} | {len(qd)} | {100 * sum(S['old'][q][0] for q in qd) / len(qd):.0f}% | {100 * sum(S['new'][q][0] for q in qd) / len(qd):.0f}% |")
-    ad = [json.loads(l) for l in (out / "adult.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    ap_ = out / "adult.jsonl"
+    ad = [json.loads(l) for l in ap_.read_text(encoding="utf-8").splitlines() if l.strip()] if ap_.exists() else []
     if ad:
         L += ["", "## 成人（两句以上的条目一句句翻，拼起来和参考比；不送 API）", "",
               "| 方向 | 条数 | 译文不同 | chrF 旧 | chrF 新 | 新减旧（95% 区间） | 关键词命中 旧/新 | 不该出现的词 旧/新 |", "|---|---|---|---|---|---|---|---|"]

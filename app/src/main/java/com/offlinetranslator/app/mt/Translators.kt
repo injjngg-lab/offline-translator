@@ -1197,6 +1197,8 @@ class OfflineTranslator(
          * 混元官方的“上下文翻译”模板：前几句原文放在前面（不翻译），帮模型认出人名、补出省略的主语、统一人称和语气。
          * 必须与 tests/asian4/mt_eval.py 的 ctx_prompt 一致。只在涉及中文时用（模板是中文的，其他方向没测过）。
          * 日韩泰越↔中 920 句实测（COMET）：1.8B 带前 2 句 +0.4～0.7，每句多约 0.3 秒（CI）。
+         * 12-27 和 Hy-MT3 官方的“【背景信息】…请结合背景信息将以下文本翻译为…【待翻译文本】”比过（普通 2530 句盲评、成人 1749 条）：
+         * 整句意思对 75.5% 对 73.9%、成人 chrF 37.3 对 37.0、速度一样，新写法不比这个好，保留（tests/natural/ctx_style.py）。
          */
         private fun contextPrompt(text: String, to: Lang, context: List<String>): String =
             context.joinToString("\n") + "\n参考上面的信息，把下面的文本翻译成${to.chineseName}，注意不需要翻译上文，也不要额外解释：\n" + text
