@@ -304,7 +304,22 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     rec = _build_recognizer(d, lang, threads, assets, lid)
     if d.name == M_ZIP_VI:
         _split.add(id(rec))
+        _vn_check.add(id(rec))
     return rec
+
+
+_vn_check = set()   # 越南语快速档识别器（App: recognizeGated 里 pack == ASR_VI 才查 VnGhost）
+VN_FILLERS = {"đây", "đấy", "ờ", "ừm", "à", "em", "ơ"}
+
+
+def vn_ghost(text, seconds):
+    """VnGhost.isGhost（I3，12-27）：整段只有没意思的语气词（或只有符号），而且每秒不到 1.5 个词 → 当没人说话"""
+    if not text.strip():
+        return False
+    words = re.findall(r"[^\W_]+", unicodedata.normalize("NFC", text).lower())
+    if not all(w in VN_FILLERS for w in words):
+        return False
+    return len(words) / max(seconds, 0.3) < 1.5
 
 
 def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
@@ -486,7 +501,10 @@ def decode(rec, wav):
     if id(rec) in _split and len(wav) > 16 * SR:
         rs = [_decode(rec, wav[a:b]) for a, b in split_pieces(wav)]
         return " ".join(t.strip() for t, _ in rs if t.strip()), rs[0][1]
-    return _decode(rec, wav)
+    text, code = _decode(rec, wav)
+    if id(rec) in _vn_check and vn_ghost(text, len(wav) / SR):
+        return "", code
+    return text, code
 
 
 def _decode(rec, wav):
