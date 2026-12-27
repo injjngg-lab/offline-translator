@@ -1434,6 +1434,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         /** 等着翻的：新说完的小半句（按顺序）、最新的尾巴（只留最新一份）。读写、以及动 [live] 都要锁住这个对象 */
         val fixedTodo = ArrayDeque<String>()
         var tailTodo: String? = null
+        /** I2：最新一份两次一致的全部原文，按注意力定译文（只留最新一份） */
+        var alignTodo: String? = null
         val translating = java.util.concurrent.atomic.AtomicBoolean(false)
     }
     @Volatile private var draft: Draft? = null
@@ -1615,7 +1617,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         val to = langOf(other(who))
         if (from != lang) return
         val d = draft?.takeIf { it.epoch == epoch && it.who == who && it.live.from == from && it.live.to == to }
-            ?: Draft(epoch, who, LiveDraft(from, to, eager = true, steady = !settings.showDraftGray)).also { draft = it }
+            ?: Draft(epoch, who, LiveDraft(from, to, eager = true, steady = !settings.showDraftGray,
+                align = com.offlinetranslator.app.mt.Translators.ALIGN && !settings.intimateMode &&
+                    "${from.code}-${to.code}" in com.offlinetranslator.app.mt.Translators.ALIGN_DIRECTIONS)).also { draft = it }
         // 只有小模型能翻的方向才出译文草稿（老挝语等只出原文）：慢模型翻草稿会占着翻译器、拖慢准确版
         val dir = "${from.code}-${to.code}"
         val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
@@ -1625,6 +1629,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (quick) {
                 d.fixedTodo.addAll(todo.fixed)
                 if (todo.tail.isNotEmpty()) d.tailTodo = todo.tail
+                if (todo.aligned.isNotEmpty()) d.alignTodo = todo.aligned
             }
         }
         if (draftSource(d).isBlank()) return
@@ -1651,7 +1656,38 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 这段话已经切出去、但准确版还在排队（[pendingTails] 里还挂着它）时，草稿译文接着翻、接着显示：
         // 以前一切出去就不翻了，准确版落后十几秒时这段的译文就空着十几秒（D-022L 时间线：中文说话译文最长 12 秒不动）
         fun waiting() = d.epoch < draftEpoch.get() && synchronized(specLock) { pendingTails.containsKey(d.epoch) }
+        // 翻完一截：还在说就上屏；已经切出去、在等准确版就把挂着的草稿按新译文重排；都不是返回 false（不用再翻）
+        fun shown(): Boolean {
+            if (draftAlive(d.epoch, halt)) { showDraft(d, side, halt); return true }
+            val still = synchronized(specLock) {
+                val p = pendingTails[d.epoch] ?: return@synchronized false
+                pendingTails[d.epoch] = pend(d, p.whole, p.said)
+                true
+            }
+            if (still) settlePending()
+            return still
+        }
         while (draftAlive(d.epoch, halt) || waiting()) {
+            val aligned = synchronized(d) { d.alignTodo.also { d.alignTodo = null } }
+            if (aligned != null) {
+                // I2（D-038L）：两次一致的全部原文交给小模型，接着已上屏的草稿译文，只定原文撑得住的那截
+                val tA = System.nanoTime()
+                val prefix = synchronized(d) { d.live.alignedSoFar() }
+                val more = withMtOrAsGuest {
+                    val before = AdultContext.snapshot()
+                    try { offline.translateAligned(aligned, from, to, prefix) } finally { AdultContext.restore(before) }
+                }
+                synchronized(d) {
+                    if (more == null) {
+                        // 翻不了（成人语境、专名要占位符等）：这段改回按小半句翻，下一拍识别起按老办法交
+                        d.live.dropAlign()
+                        diagDraftSkip("align_off")
+                    } else d.live.putAligned(more)
+                }
+                diagDraft("mt", d.epoch, aligned.length, d, tA)
+                if (!shown()) return
+                continue
+            }
             val fixed = synchronized(d) { d.fixedTodo.removeFirstOrNull() }
             val tail = if (fixed != null) null else synchronized(d) { d.tailTodo.also { d.tailTodo = null } }
             val text = fixed ?: tail ?: return
@@ -1665,16 +1701,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t, text)
             }
             diagDraft("mt", d.epoch, text.length, d, tD)
-            if (draftAlive(d.epoch, halt)) showDraft(d, side, halt)
-            else {
-                val still = synchronized(specLock) {
-                    val p = pendingTails[d.epoch] ?: return@synchronized false
-                    pendingTails[d.epoch] = pend(d, p.whole, p.said)
-                    true
-                }
-                if (!still) return
-                settlePending()   // 把挂着的草稿按新的译文重排一遍
-            }
+            if (!shown()) return   // 切出去后：把挂着的草稿按新的译文重排一遍
         }
     }
 

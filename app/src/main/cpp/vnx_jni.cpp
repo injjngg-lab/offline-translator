@@ -111,6 +111,26 @@ Java_com_offlinetranslator_app_mt_VnxBridge_nativeTranslate(JNIEnv * env, jobjec
     return out;
 }
 
+// I2（D-038L）：边说边出的草稿译文，只返回原文到目前为止撑得住的那截（AlignAtt，frames = 原文最后几个词元不算依据）。
+// prefix 是已经上屏的译文，不算在返回里；失败返回 null。
+JNIEXPORT jstring JNICALL
+Java_com_offlinetranslator_app_mt_VnxBridge_nativeTranslateAligned(JNIEnv * env, jobject, jlong handle, jstring text,
+                                                                  jstring source, jstring target, jstring prefix, jint frames) {
+    auto * ctx = reinterpret_cast<voxnexus_mt_context *>(handle);
+    if (!ctx) return nullptr;
+    const std::string t = jstr(env, text), s = jstr(env, source), g = jstr(env, target), pre = jstr(env, prefix);
+    voxnexus_mt_result res{};
+    const voxnexus_mt_status st = voxnexus_mt_translate_aligned(ctx, t.c_str(), s.c_str(), g.c_str(), pre.c_str(), frames, &res);
+    if (st != VOXNEXUS_MT_OK) {
+        if (st != VOXNEXUS_MT_ERROR_CANCELLED) LOGE("草稿翻译失败 %s：%s", voxnexus_mt_status_str(st), voxnexus_mt_last_error());
+        voxnexus_mt_result_free(&res);
+        return nullptr;
+    }
+    jstring out = to_jstring(env, res.text);
+    voxnexus_mt_result_free(&res);
+    return out;
+}
+
 JNIEXPORT void JNICALL
 Java_com_offlinetranslator_app_mt_VnxBridge_nativeCancel(JNIEnv *, jobject, jlong handle) {
     auto * ctx = reinterpret_cast<voxnexus_mt_context *>(handle);

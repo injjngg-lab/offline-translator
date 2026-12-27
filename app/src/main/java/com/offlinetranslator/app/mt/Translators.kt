@@ -566,6 +566,32 @@ class OfflineTranslator(
         return plainVnx(out, from, to, adult)
     }
 
+    /**
+     * I2（D-038L）：边说边出的草稿译文按小模型的注意力定（AlignAtt）。[text] 是这一段两次识别一致的全部原文，
+     * [prefix] 是已经上屏的草稿译文；返回接在后面、原文到目前为止撑得住的那截（可能为空）。
+     * 不适用（方向不在 [ALIGN_DIRECTIONS]、成人语境、高质量档、快模型没加载、专名要占位符）返回 null，调用方改回按小半句翻。
+     * 新词直接换成译法（不用占位符：只出一截时占位符可能断在半中间）；英文译文最后一个词可能只出了半个，没有标点收尾就去掉。
+     */
+    fun translateAligned(text: String, from: Lang, to: Lang, prefix: String): String? {
+        if (!ALIGN || "${from.code}-${to.code}" !in ALIGN_DIRECTIONS || text.isBlank()) return null
+        if (AdultContext.forced || AdultContext.peek(text, from)) return null
+        if (!vnxEligible(text, from, to, adult = false, asDraft = true)) return null
+        val v = vnxModel(false)
+        if (v == 0L) return null
+        val words = NewWords.mixPlFor(forMt(text, from), from, to)
+        val (named, inserted) = ProperNames.mixFor(words, from, to, 0)
+        if (inserted.any { it.ph.isNotEmpty() }) return null
+        val input = SpokenNumbers.normalize(named, from)
+        val raw = VnxBridge.nativeTranslateAligned(v, input, from.code, to.code, prefix.trim().ifEmpty { null }, ALIGN_FRAMES)?.trim() ?: return null
+        alignCalls++
+        val out = (if (raw.isEmpty()) raw else ProperNames.fixOutput(raw, inserted, from, to) ?: return null).let { alignSafe(it, to) }
+        if (out.isNotEmpty() && unusable(out, text)) return null
+        return plainVnx(out, from, to, adult = false)
+    }
+
+    /** I2 调用次数（诊断记录看耗电） */
+    @Volatile var alignCalls = 0
+
     /** 快模型翻一次；有 [ctx] 就把前文和它的译文一起给它，只取本句的译文（D-002N）。带前文没翻出来（太长等）就单独翻 */
     private fun vnxCall(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? {
         if (ctx != null) {
@@ -1270,6 +1296,25 @@ class OfflineTranslator(
          */
         /** 英语句子里有词表认不出的大写专名时要不要交混元（D-007E 起不交，见 vnxEligible） */
         const val EN_UNLISTED_NAME_TO_MAIN = false
+
+        /**
+         * I2（D-038L）：边说边出的草稿译文按小模型注意力定（[translateAligned]）。离线回放（RAMC 中文真人对话 139 段，每 0.5 秒一稿）：
+         * 中译英 草稿出现的段 61→99、开口到第一截译文中位 3.5→1.0 秒、定稿时草稿被改掉的词 26%→15%；
+         * 英译中盲评不比现在好（6 好 9 差 17 平），先只开中译英。
+         */
+        @Volatile var ALIGN = true
+        val ALIGN_DIRECTIONS = setOf("zh-en")
+        /** 某个词主要看的是原文最后几个词元就停（回放比过 1/2/3，3 最稳：草稿出现得一样早、改得最少） */
+        const val ALIGN_FRAMES = 3
+
+        /** 只出一截的英文译文：最后一个词可能是半个（没有标点收尾就去掉）；中文等按字的不用 */
+        fun alignSafe(out: String, to: Lang): String {
+            val t = out.trim()
+            if (t.isEmpty() || to.code in com.offlinetranslator.app.core.LiveCaption.CHAR_LANGS) return t
+            if (t.last() in ".,?!;:") return t
+            val i = t.lastIndexOf(' ')
+            return if (i < 0) "" else t.substring(0, i).trimEnd()
+        }
 
         fun hasUnlistedEnName(text: String, to: Lang): Boolean = hasEnName(if (to == Lang.ZH) ProperNames.coveredFor(text) else text)
 

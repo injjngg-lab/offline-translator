@@ -19,7 +19,18 @@ class LiveDraft(
     private val eager: Boolean = false,
     /** 只出定下来的（R72）：没说完的尾巴不翻也不显示，译文只有说完的小半句，出来了就不再改 */
     private val steady: Boolean = false,
+    /**
+     * I2（D-038L）：只出定下来的时，两次一致的原文整段交出去、译文按小模型注意力只定原文撑得住的那截（[putAligned]），
+     * 不等标点断出小半句。调用方翻不了（成人语境等）时 [dropAlign] 改回按小半句。
+     */
+    align: Boolean = false,
 ) {
+    var aligning = align && steady
+        private set
+    /** I2：已定下（已上屏）的草稿译文、上次交出去时原文有多少字/词 */
+    private var alignTr = ""
+    private var alignAsked = 0
+
     private val agree = LiveCaption.GrayAgreement(from.code)
     private val fixedSource = ArrayList<String>()
     private val fixedTranslation = ArrayList<String>()
@@ -75,9 +86,10 @@ class LiveDraft(
 
     /** 最后多少块还能跟着识别变：按字算的语言一块一个字，留多几块 */
     private val softTail = if (from.code in LiveCaption.CHAR_LANGS) 4 else 2
+    private val alignStep = if (from.code in LiveCaption.CHAR_LANGS) 2 else 1
 
     /** 下一步要翻的：[fixed] = 新说完的小半句（翻完用 [putFixed]），[tail] = 没说完的尾巴（用 [putTail]）；没有就空 */
-    class Todo(val fixed: List<String>, val tail: String)
+    class Todo(val fixed: List<String>, val tail: String, val aligned: String = "")
 
     /** 喂一次重识别结果；返回要翻什么。原文没变长、也没有新小半句时尾巴为空（不白翻） */
     fun feed(text: String): Todo {
@@ -90,6 +102,14 @@ class LiveDraft(
         } else {
             latest = now
             held = 0
+        }
+        if (aligning) {
+            // I2：原文每多 [ALIGN_STEP] 个字/词才再问一次（没长就不白翻，省电）
+            before = text
+            val n = units(source)
+            if (n < ALIGN_MIN || n - alignAsked < alignStep) return Todo(emptyList(), "")
+            alignAsked = n
+            return Todo(emptyList(), "", source)
         }
         if (steady) {
             // 只看已经交出去的话之后的部分，连着两次识别一致的开头才算定下来（D-028L）。原来要整段从头一致：
@@ -190,6 +210,22 @@ class LiveDraft(
         return toks.subList(i, toks.size).joinToString("").trim()
     }
 
+    /** I2：已定下的草稿译文（交给小模型当固定开头） */
+    fun alignedSoFar(): String = alignTr
+
+    /** I2：小模型这次定下的一截接在已上屏的后面 */
+    fun putAligned(more: String) {
+        if (!aligning || more.isBlank()) return
+        alignTr = TurnWindow.joinTranslation(alignTr, more.trim(), to)
+    }
+
+    /** I2：这一段改回按小半句翻（已定下的作废，从头按小半句交） */
+    fun dropAlign() {
+        aligning = false
+        alignTr = ""
+        alignAsked = 0
+    }
+
     fun putFixed(clause: String, translation: String) {
         takenUnits = (takenUnits - units(clause)).coerceAtLeast(0)
         fixedSource.add(clause)
@@ -259,6 +295,7 @@ class LiveDraft(
 
     /** 目前的译文：（全文，末尾多少个字符是还会变的尾巴） */
     fun translation(): Pair<String, Int> {
+        if (aligning) return alignTr to 0
         val head = fixedTranslation.fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
         val tail = if (steady) "" else shownTail()
         val all = TurnWindow.joinTranslation(head, tail, to)
@@ -270,6 +307,7 @@ class LiveDraft(
      * 每个说完的小半句配它固定下来的译文，[shown]（屏幕上显示的原文）里剩下还没翻的接在最后。
      */
     fun paras(shown: String): List<Para> {
+        if (aligning) return if (shown.isBlank() && alignTr.isEmpty()) emptyList() else listOf(Para(shown, alignTr))
         val out = ArrayList<Para>()
         for (i in fixedSource.indices) out.add(Para(fixedSource[i], fixedTranslation[i]))
         val rest = restAfter(shown, fixedSource.flatMap { bare(it) })
@@ -288,6 +326,9 @@ class LiveDraft(
         @Volatile var FOLLOW = true
         /** I1：续翻时最多带多少字/词的已固定原文（中文按字、英文按词，约两三个小半句） */
         const val FOLLOW_UNITS = 40
+
+        /** I2：原文至少多少字/词才开始问（太短小模型常停在第一个词前，白算） */
+        const val ALIGN_MIN = 2
 
         /** 最近一次识别比已显示的短时，已显示的最多留几拍 */
         const val HOLD = 2

@@ -3,6 +3,7 @@ package com.offlinetranslator.app
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.LiveDraft
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -234,5 +235,44 @@ class LiveDraftTest {
         assertEquals(listOf("开放时间早上9点至下午5点。" to "Opening hours are from 9 a.m. to 5 p.m."), d.finish("开放时间早上9点至下午5点。", withTail = true))
         assertEquals(null, d.finish("开饭时间早上9点至下午5点。", withTail = true).last().second)
         assertEquals(null, d.finish("开放时间早上9点至下午5点。").last().second)
+    }
+
+    @Test
+    fun alignHandsWholeStableSourceAndKeepsWhatIsShown() {
+        // I2（D-038L）：按注意力定译文时，两次一致的全部原文整段交出去，不等标点；定下的译文接着往后长，不回头改
+        val d = LiveDraft(Lang.ZH, Lang.EN, eager = true, steady = true, align = true)
+        assertTrue(d.aligning)
+        d.feed("我们今天下午去公园")
+        val t = d.feed("我们今天下午去公园散步")
+        assertTrue(t.fixed.isEmpty() && t.tail.isEmpty())
+        assertTrue(t.aligned.isNotEmpty() && "我们今天下午去公园散步".startsWith(t.aligned))
+        d.putAligned("This afternoon we")
+        assertEquals("This afternoon we" to 0, d.translation())
+        assertEquals("This afternoon we", d.alignedSoFar())
+        // 原文长了才再问，没长不白翻
+        assertEquals("我们今天下午去公园散步", d.feed("我们今天下午去公园散步").aligned)
+        assertEquals("", d.feed("我们今天下午去公园散步").aligned)
+        d.feed("我们今天下午去公园散步，然后一起吃饭")
+        val u = d.feed("我们今天下午去公园散步，然后一起吃饭吧")
+        assertTrue(u.aligned.length > t.aligned.length)
+        d.putAligned("went for a walk in the park,")
+        assertEquals("This afternoon we went for a walk in the park,", d.translation().first)
+        assertEquals(1, d.paras("我们今天下午去公园散步，然后一起吃饭吧").size)
+        // 定稿不沿用草稿译文（整句重翻）
+        assertTrue(d.finish("我们今天下午去公园散步，然后一起吃饭吧。", withTail = true).all { it.second == null })
+        // 翻不了时改回按小半句：已定下的作废
+        d.dropAlign()
+        assertFalse(d.aligning)
+        assertEquals("", d.translation().first)
+        // 不是“只出定下来的”时不开
+        assertFalse(LiveDraft(Lang.ZH, Lang.EN, eager = true, steady = false, align = true).aligning)
+    }
+
+    @Test
+    fun alignSafeDropsHalfWord() {
+        assertEquals("I think", com.offlinetranslator.app.mt.Translators.alignSafe("I think we", Lang.EN))
+        assertEquals("I think,", com.offlinetranslator.app.mt.Translators.alignSafe("I think,", Lang.EN))
+        assertEquals("", com.offlinetranslator.app.mt.Translators.alignSafe("Well", Lang.EN))
+        assertEquals("我们今天", com.offlinetranslator.app.mt.Translators.alignSafe("我们今天", Lang.ZH))
     }
 }
