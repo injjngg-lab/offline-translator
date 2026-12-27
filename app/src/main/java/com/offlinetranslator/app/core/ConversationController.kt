@@ -810,6 +810,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun missingPacks() =
         ModelCatalog.missingFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier, models::isInstalled)
 
+    /** 快速档先用起来、后台再补下的大件里还没装的（E9，见 [ModelCatalog.laterPacksFor]） */
+    fun missingLater() = ModelCatalog.laterPacksFor(listOf(settings.myLang, settings.partnerLang), settings.qualityTier).filterNot { models.isInstalled(it) }
+
     /** 默认一起下载、缺了不挡对话的包里还没装的 */
     fun missingExtras() = defaultExtras().filterNot { models.isInstalled(it) }
 

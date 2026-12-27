@@ -177,8 +177,10 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
     BackHandler(enabled = pager.currentPage > 0) { goTo(pager.currentPage - 1) }
 
     // 要下模型时把默认一起下的（旁听/耳机同传的声纹模型）也算进清单和大小；必需的都有了就不为它拦着
+    // E9：快速档先下最小的一套就能用，抗噪识别、成人微调翻译、朗读这些大件进对话页后在后台（Wi‑Fi 下）接着下
+    val later = remember(myLang, partnerLang) { controller.missingLater() }
     val missing = remember(myLang, partnerLang) {
-        controller.missingPacks().let { m -> if (m.isEmpty()) m else m + controller.missingExtras() }
+        controller.missingPacks().let { m -> if (m.isEmpty()) m else m + controller.missingExtras().filterNot { e -> later.any { it.id == e.id } } }
     }
 
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
@@ -253,6 +255,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                             myLang = myLang,
                             partnerLang = partnerLang,
                             missing = missing.map { it.title to it.approxMb },
+                            laterMb = later.sumOf { it.approxMb },
                             freeBytes = remember { runCatching { context.filesDir.usableSpace }.getOrDefault(0L) },
                         )
                     }
@@ -525,7 +528,7 @@ private fun PromiseRow(text: String) {
 }
 
 @Composable
-private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<String, Int>>, freeBytes: Long) {
+private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<String, Int>>, laterMb: Int, freeBytes: Long) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
     ) {
@@ -585,6 +588,10 @@ private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<Strin
         Spacer(Modifier.height(16.dp))
         val lowSpace = freeBytes > 0 && freeBytes < total * 1024L * 1024L * 3 / 2
         HintRow(Icons.Rounded.Wifi, tr("建议连接 Wi-Fi 后下载"), AppColors.TextDim)
+        if (laterMb > 0) {
+            Spacer(Modifier.height(8.dp))
+            HintRow(Icons.Rounded.Download, tr("下完就能开始对话；吵闹环境用的识别、朗读等另外 {0} 会在连上 Wi-Fi 后自动在后台下载", formatSize(laterMb)), AppColors.TextDim)
+        }
         if (freeBytes > 0) {
             Spacer(Modifier.height(8.dp))
             HintRow(

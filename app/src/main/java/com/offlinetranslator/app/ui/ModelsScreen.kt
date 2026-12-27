@@ -186,6 +186,9 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     }
 
     val missingNeeded = neededPacks.filter { it.id !in installedIds }
+    // E9：先下能开始对话的最小一套，抗噪识别、成人微调翻译、朗读这些大件等它们下完再下（一起下会互相抢网速，能用的时间被拖后）
+    val laterIds = remember(refresh) { ModelCatalog.laterPacksFor(listOf(settings.myLang, settings.partnerLang), settings.qualityTier).map { it.id }.toSet() }
+    val firstBatch = missingNeeded.filter { it.id !in laterIds }
     val downloadingNeeded = missingNeeded.filter { progress.containsKey(it.id) }
 
     Column(Modifier.fillMaxSize().background(AppColors.Background)) {
@@ -204,7 +207,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     remainingMb = missingNeeded.sumOf { it.approxMb.toLong() },
                     inFlight = downloadingNeeded.sumOf { (progress[it.id] ?: 0f).toDouble() }.toFloat(),
                     downloading = downloadingNeeded.isNotEmpty(),
-                    onDownloadAll = { startChecked(missingNeeded) },
+                    onDownloadAll = { startChecked(firstBatch.ifEmpty { missingNeeded }) },
                     onPauseAll = { downloadingNeeded.forEach { pause(it.id) } },
                     onDone = onBack,
                 )

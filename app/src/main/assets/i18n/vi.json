@@ -1090,5 +1090,6 @@
  "朗读失败，下一句会接着念；总是失败可到设置 → 朗读里换个声音或重新下载朗读模型": "Đọc to thất bại; câu tiếp theo vẫn sẽ được đọc. Nếu lỗi liên tục, hãy đổi giọng hoặc tải lại mô hình giọng trong Cài đặt → Đọc to",
  "系统朗读失败，请在手机设置里检查“文字转语音”引擎是否装好": "Đọc to của hệ thống thất bại. Hãy kiểm tra trong cài đặt điện thoại đã cài công cụ chuyển văn bản thành giọng nói chưa",
  "出错了，点“重试”；还不行就重拍一张": "Đã xảy ra lỗi. Bấm \"Thử lại\"; nếu vẫn lỗi, hãy chụp lại ảnh khác",
- "未知错误，请检查网址、模型名和密钥后再试": "Lỗi không xác định. Hãy kiểm tra địa chỉ, tên mô hình và khóa rồi thử lại"
+ "未知错误，请检查网址、模型名和密钥后再试": "Lỗi không xác định. Hãy kiểm tra địa chỉ, tên mô hình và khóa rồi thử lại",
+ "下完就能开始对话；吵闹环境用的识别、朗读等另外 {0} 会在连上 Wi-Fi 后自动在后台下载": "Tải xong là có thể bắt đầu trò chuyện; {0} còn lại (nhận dạng khi ồn, đọc to…) sẽ tự tải ngầm khi có Wi-Fi"
 }
