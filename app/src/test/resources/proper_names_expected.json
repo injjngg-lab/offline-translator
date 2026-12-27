@@ -1,5 +1,5 @@
 {
-"version": 5,
+"version": 6,
 "cases": [
 {
 "src": "zh",
@@ -8239,8 +8239,13 @@
 {
 "src": "en",
 "text": "Is there a Nissan near here?",
-"mixed": "Is there a Nissan near here?",
-"inserted": [],
+"mixed": "Is there a Z1 near here?",
+"inserted": [
+[
+"Z1",
+"日产"
+]
+],
 "covered": "Is there a  x  near here?",
 "unlisted": false
 },
@@ -8782,8 +8787,13 @@
 {
 "src": "en",
 "text": "Is Delta Air Lines expensive?",
-"mixed": "Is Delta Air Lines expensive?",
-"inserted": [],
+"mixed": "Is Z1 expensive?",
+"inserted": [
+[
+"Z1",
+"达美航空"
+]
+],
 "covered": "Is  x  expensive?",
 "unlisted": false
 },
@@ -9724,8 +9734,13 @@
 {
 "src": "en",
 "text": "Have you heard of Zhu Ting?",
-"mixed": "Have you heard of Zhu Ting?",
-"inserted": [],
+"mixed": "Have you heard of Z1?",
+"inserted": [
+[
+"Z1",
+"朱婷"
+]
+],
 "covered": "Have you heard of  x ?",
 "unlisted": false
 },
@@ -10085,8 +10100,13 @@
 {
 "src": "en",
 "text": "Have you heard of Snoopy?",
-"mixed": "Have you heard of Snoopy?",
-"inserted": [],
+"mixed": "Have you heard of Z1?",
+"inserted": [
+[
+"Z1",
+"史努比"
+]
+],
 "covered": "Have you heard of  x ?",
 "unlisted": false
 },
@@ -10500,8 +10520,13 @@
 {
 "src": "en",
 "text": "Have you ever been to Mount Putuo?",
-"mixed": "Have you ever been to Mount Putuo?",
-"inserted": [],
+"mixed": "Have you ever been to Z1?",
+"inserted": [
+[
+"Z1",
+"普陀山"
+]
+],
 "covered": "Have you ever been to  x ?",
 "unlisted": false
 },
@@ -10968,8 +10993,13 @@
 {
 "src": "en",
 "text": "I think Dong Mingzhu is really amazing.",
-"mixed": "I think Dong Mingzhu is really amazing.",
-"inserted": [],
+"mixed": "I think Z1 is really amazing.",
+"inserted": [
+[
+"Z1",
+"董明珠"
+]
+],
 "covered": "I think  x  is really amazing.",
 "unlisted": false
 },
@@ -11113,8 +11143,13 @@
 {
 "src": "en",
 "text": "Is Pinduoduo expensive?",
-"mixed": "Is Pinduoduo expensive?",
-"inserted": [],
+"mixed": "Is Z1 expensive?",
+"inserted": [
+[
+"Z1",
+"拼多多"
+]
+],
 "covered": "Is  x  expensive?",
 "unlisted": false
 },
@@ -11843,8 +11878,13 @@
 {
 "src": "en",
 "text": "I think Yue Fei is really amazing.",
-"mixed": "I think Yue Fei is really amazing.",
-"inserted": [],
+"mixed": "I think Z1 is really amazing.",
+"inserted": [
+[
+"Z1",
+"岳飞"
+]
+],
 "covered": "I think  x  is really amazing.",
 "unlisted": false
 },
@@ -12004,8 +12044,13 @@
 {
 "src": "en",
 "text": "I think Bruce Lee is really amazing.",
-"mixed": "I think Bruce Lee is really amazing.",
-"inserted": [],
+"mixed": "I think Z1 is really amazing.",
+"inserted": [
+[
+"Z1",
+"李小龙"
+]
+],
 "covered": "I think  x  is really amazing.",
 "unlisted": false
 },
@@ -12088,8 +12133,13 @@
 {
 "src": "en",
 "text": "I watched a video about Sun Yat-sen yesterday.",
-"mixed": "I watched a video about Sun Yat-sen yesterday.",
-"inserted": [],
+"mixed": "I watched a video about Z1 yesterday.",
+"inserted": [
+[
+"Z1",
+"孙中山"
+]
+],
 "covered": "I watched a video about  x  yesterday.",
 "unlisted": false
 },
@@ -12962,8 +13012,13 @@
 {
 "src": "en",
 "text": "Is Cartier expensive?",
-"mixed": "Is Cartier expensive?",
-"inserted": [],
+"mixed": "Is Z1 expensive?",
+"inserted": [
+[
+"Z1",
+"卡地亚"
+]
+],
 "covered": "Is  x  expensive?",
 "unlisted": false
 },
@@ -13417,8 +13472,13 @@
 {
 "src": "en",
 "text": "He works at Korean Air.",
-"mixed": "He works at Korean Air.",
-"inserted": [],
+"mixed": "He works at Z1.",
+"inserted": [
+[
+"Z1",
+"大韩航空"
+]
+],
 "covered": "He works at  x .",
 "unlisted": false
 },
@@ -13783,8 +13843,13 @@
 {
 "src": "en",
 "text": "Do you like Hikaru Utada?",
-"mixed": "Do you like Hikaru Utada?",
-"inserted": [],
+"mixed": "Do you like Z1?",
+"inserted": [
+[
+"Z1",
+"宇多田光"
+]
+],
 "covered": "Do you like  x ?",
 "unlisted": false
 },
@@ -13854,8 +13919,13 @@
 {
 "src": "en",
 "text": "He works at Burberry.",
-"mixed": "He works at Burberry.",
-"inserted": [],
+"mixed": "He works at Z1.",
+"inserted": [
+[
+"Z1",
+"博柏利"
+]
+],
 "covered": "He works at  x .",
 "unlisted": false
 },
@@ -13944,8 +14014,13 @@
 {
 "src": "en",
 "text": "Is there a Estée Lauder near here?",
-"mixed": "Is there a Estée Lauder near here?",
-"inserted": [],
+"mixed": "Is there a Z1 near here?",
+"inserted": [
+[
+"Z1",
+"雅诗兰黛"
+]
+],
 "covered": "Is there a  x  near here?",
 "unlisted": false
 },
@@ -14607,8 +14682,13 @@
 {
 "src": "en",
 "text": "Let's visit Milford Sound tomorrow.",
-"mixed": "Let's visit Milford Sound tomorrow.",
-"inserted": [],
+"mixed": "Let's visit Z1 tomorrow.",
+"inserted": [
+[
+"Z1",
+"米尔福德峡湾"
+]
+],
 "covered": "Let's visit  x  tomorrow.",
 "unlisted": false
 },
@@ -14644,8 +14724,13 @@
 {
 "src": "en",
 "text": "Have you heard of Ang Lee?",
-"mixed": "Have you heard of Ang Lee?",
-"inserted": [],
+"mixed": "Have you heard of Z1?",
+"inserted": [
+[
+"Z1",
+"李安"
+]
+],
 "covered": "Have you heard of  x ?",
 "unlisted": false
 },
@@ -15117,8 +15202,13 @@
 {
 "src": "en",
 "text": "Have you ever been to the Jungfrau?",
-"mixed": "Have you ever been to the Jungfrau?",
-"inserted": [],
+"mixed": "Have you ever been to Z1?",
+"inserted": [
+[
+"Z1",
+"少女峰"
+]
+],
 "covered": "Have you ever been to  x ?",
 "unlisted": false
 },
