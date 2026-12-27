@@ -10,6 +10,9 @@
 | 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-report.md](speech-e2e/mt-fleurs-ru1-report.md) | 报告 | 23 KB |
 | 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-summary.json](speech-e2e/mt-fleurs-ru1-summary.json) | 汇总 | 10 KB |
 | 2026-12-26 20:59 | speech-e2e（本机） | [russian-tts-d001r.md](speech-e2e/russian-tts-d001r.md) | 记录 | 2 KB |
+| 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-ledger.json](lexicon-judge-d009w-r3/lexicon-judge-r3-ledger.json) | 记录 | 0 KB |
+| 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-report.json](lexicon-judge-d009w-r3/lexicon-judge-r3-report.json) | 报告 | 36 KB |
+| 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-verdicts.jsonl.gz](lexicon-judge-d009w-r3/lexicon-judge-r3-verdicts.jsonl.gz) | 记录 | 1380 KB |
 | 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-ledger.json](new-words-judge-d010w-r7/nw-judge-r7-ledger.json) | 记录 | 0 KB |
 | 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_app-1_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-1_4.jsonl.gz) | 记录 | 175 KB |
 | 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_app-2_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-2_4.jsonl.gz) | 记录 | 207 KB |

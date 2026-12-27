@@ -1,0 +1,38 @@
+[
+ {
+  "who": "A",
+  "model": "claude-sonnet-5-6",
+  "batch": "msgbatch_0175B12mjmEjh2vCxoJDCA41",
+  "n": 1195,
+  "ok": 1195,
+  "est_usd": 2.141,
+  "usd": 2.167,
+  "in_tok": 314273,
+  "out_tok": 370618,
+  "reused": false
+ },
+ {
+  "who": "B",
+  "model": "claude-haiku-5-5",
+  "batch": "msgbatch_011zbXezXqxC2UZjz3r1Hg9a",
+  "n": 1195,
+  "ok": 1194,
+  "est_usd": 0.104,
+  "usd": 0.158,
+  "in_tok": 304983,
+  "out_tok": 572526,
+  "reused": false
+ },
+ {
+  "who": "C",
+  "model": "claude-opus-5-6",
+  "batch": "msgbatch_017qqA3xbu7McSPzuij3kwA3",
+  "n": 330,
+  "ok": 330,
+  "est_usd": 1.197,
+  "usd": 1.605,
+  "in_tok": 88984,
+  "out_tok": 142708,
+  "reused": false
+ }
+]

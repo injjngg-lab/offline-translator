@@ -160,6 +160,8 @@ class NewWords:
             return self._mix_pl(text, src, tgt, intimate, rest), []
         out, last, ins = [], 0, []
         for a, b, e in hs:
+            if a < last:   # 被前一个词条带上的中心名词（见下）
+                continue
             t = e["tr"].get(tgt)
             out.append(text[last:a])
             if t and (force or tgt in e.get("ph", ())):
@@ -167,6 +169,13 @@ class NewWords:
                 if a > 0 and text[a - 1].isascii() and text[a - 1].isalnum():   # 别和前后的拉丁字母、数字连成一个词
                     out.append(" ")
                 out.append(ins[-1][0])
+                # 12-27 真机：“修饰词+中心名词”的词条后面还跟着名词（group live stream rooms）时，占位符只盖修饰词、留下中心词，
+                # 不然小模型把不认识的 Z1 rooms 猜成“客房/设备”（与 NewWords.mixPh 一致）
+                mm = e.get("ph_mod") and e.get("ph_next") and re.match(e["ph_next"], text[b:], re.I) and re.match(e["ph_mod"], text[a:b], re.I)
+                if mm:   # 后面的中心名词原样带上，不再当新词换（rooms 本身是“直播间”词条）
+                    nx = re.match(e["ph_next"], text[b:], re.I)
+                    out.append(" " + text[a + mm.end():b].strip(" -").replace("-", " ") + nx.group(0))
+                    b += nx.end()
                 if b < len(text) and text[b].isascii() and text[b].isalnum():
                     out.append(" ")
             else:
@@ -301,7 +310,24 @@ def fix_copied(out, text, src, tgt, intimate=False):
             if pt and p.lower() not in pt.lower():   # 译法本来就带原词（NFT数字藏品）的不算抄错
                 res = _swap_copied(res, p, pt)
                 break
-    return res
+    return _dedup_apposition(res, [e["tr"].get(tgt) for _, _, e in shared().hits(text, src, intimate or FORCE_INTIMATE)])
+
+
+_APPO = r"\s*(?:或者|或|、|，|,|即|也就是说|也就是|または|つまり|또는|즉|หรือ|คือ|hoặc|tức là|or)\s*"   # 同类排查：日韩泰越英译文的“或/即”也算
+
+
+def _dedup_apposition(out, ts):
+    """同位语里两个新词译成一样或一个包含另一个（a tuanbo Room, a group live stream → 团播直播间或团播）：留长的那个。
+    只在原文里同时命中这两个新词时才看。与 NewWords.dedupApposition 一致。"""
+    ts = [t for t in ts if t]
+    for i, a in enumerate(ts):
+        for j, b in enumerate(ts):
+            if i == j or b not in a:
+                continue
+            out = re.sub(re.escape(a) + _APPO + re.escape(b), a, out)
+            if a != b:
+                out = re.sub(re.escape(b) + _APPO + re.escape(a), a, out)
+    return out
 
 
 def _swap_copied(out, surf, t):
