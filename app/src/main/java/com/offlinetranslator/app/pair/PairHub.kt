@@ -14,7 +14,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.security.SecureRandom
@@ -125,7 +124,7 @@ object PairHub {
 
     private suspend fun watchConversation(c: ConversationController) {
         // 边说边出时每 50 ms 一变：发完歇一下、中间的只留最新一次（对方看起来同样跟得上，少发很多包）
-        c.state.conflate().collect { st ->
+        c.state.collect { st ->
             push(st, c)
             delay(SEND_EVERY_MS)
         }
@@ -275,7 +274,7 @@ object PairHub {
     }
 
     private suspend fun watchOwn(c: ConversationController) {
-        c.state.conflate().collect { st ->
+        c.state.collect { st ->
             val ws = client
             if (ws != null && _state.value.joinedUp) {
                 for (m in st.shown) {
