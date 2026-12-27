@@ -234,6 +234,7 @@ class MainActivity : ComponentActivity() {
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
                             onOpenSettings = { app.controller.stopListening(); settingsPage = ""; screen = Screen.SETTINGS },
                             onOpenOnline = { app.controller.stopListening(); settingsPage = "online"; screen = Screen.SETTINGS },
+                            onOpenToolbar = { app.controller.stopListening(); settingsPage = "toolbar"; screen = Screen.SETTINGS },
                             onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
                             onOpenPhoto = { app.controller.stopListening(); screen = Screen.PHOTO },
                             launch = pendingLaunch,

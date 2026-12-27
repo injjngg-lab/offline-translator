@@ -111,6 +111,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Summarize
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -192,6 +195,8 @@ fun ConversationScreen(
     onOpenSettings: () -> Unit,
     /** 设置里的“联网增强”那一页 */
     onOpenOnline: () -> Unit = onOpenSettings,
+    /** 设置里“顶栏按钮”那一页 */
+    onOpenToolbar: () -> Unit = onOpenSettings,
     onOpenHistory: () -> Unit = {},
     onOpenPhoto: () -> Unit = {},
     launch: com.offlinetranslator.app.launch.LaunchAction? = null,
@@ -241,7 +246,9 @@ fun ConversationScreen(
         bubbleViewState.intValue = controller.settings.bubbleView
         bubbleFontState.intValue = controller.settings.bubbleFont
         longParasState.value = controller.settings.longParas
+        topBarState.value = parseBar(controller.settings.topBar)
     }
+    var intimateOn by remember { mutableStateOf(controller.settings.intimateMode) }
     var autoOn by remember { mutableStateOf(controller.autoMode) }
     var listenOn by remember { mutableStateOf(controller.listenMode) }
     var toast by remember { mutableStateOf<String?>(null) }
@@ -417,6 +424,13 @@ fun ConversationScreen(
             onOpenPhoto = onOpenPhoto,
             onOpenCaption = onOpenCaption,
             onPair = { pairOpen = true },
+            speakOn = speakOn, onSpeakToggle = onSpeakToggle,
+            intimateOn = intimateOn,
+            onIntimate = {
+                intimateOn = !intimateOn; controller.settings.intimateMode = intimateOn
+                toast = if (intimateOn) tr("亲密模式已打开：从第一句起按亲密对话翻") else tr("亲密模式已关闭：按普通对话翻")
+            },
+            onCustomizeBar = onOpenToolbar,
         )
         PairBanner(onClick = { pairOpen = true })
         }
@@ -753,6 +767,11 @@ private fun ControlBar(
     onOpenPhoto: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
     onPair: () -> Unit = {},
+    speakOn: Boolean = false,
+    onSpeakToggle: () -> Unit = {},
+    intimateOn: Boolean = false,
+    onIntimate: () -> Unit = {},
+    onCustomizeBar: () -> Unit = onOpenSettings,
 ) {
     var menu by remember { mutableStateOf(false) }
     val hairline = AppColors.TextDim.copy(alpha = 0.12f)
@@ -779,39 +798,78 @@ private fun ControlBar(
             Spacer(Modifier.width(BAR_GAP))
             BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 // 按实际剩下的宽度算放得下几个按钮（每个都是完整大小），放不下的收进“更多”菜单
-                val shown = barItems(barSlots(maxWidth), listenOn, flip)
+                val shown = barItems(barSlots(maxWidth), listenOn, flip, topBarState.value)
                 val labels = maxWidth >= BAR_LABEL_WIDTH * barDensity.fontScale
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(BAR_BUTTON_GAP),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // R54：默认按住说话（两个按钮各管一种语言）；“连续”打开后不用按，自动听、自动判断是哪种语言
-                    if (BarItem.MODE in shown) ModeToggle(
-                        text = if (autoOn) tr("连续对话") else tr("按住说"),
-                        icon = if (autoOn) Icons.Filled.AutoAwesome else Icons.Filled.TouchApp,
-                        highlighted = autoOn, compact = !labels,
-                        description = if (autoOn) tr("当前连续对话模式，点按回到按住说话") else tr("当前按住说话模式，点按打开连续对话"),
-                        onClick = { onAuto(!autoOn) },
-                    )
-                    if (BarItem.FLIP in shown) ModeToggle(
-                        text = if (flip) tr("面对面") else tr("自己用"),
-                        icon = if (flip) Icons.Filled.People else Icons.Filled.Person,
-                        highlighted = flip, compact = !labels,
-                        description = if (flip) tr("当前面对面模式，点按切换到自己用") else tr("当前自己用模式，点按切换到面对面"),
-                        onClick = onFlip,
-                    )
-                    // 旁听（D-016S）：只听对方说、出中文字幕
-                    if (BarItem.LISTEN in shown) ModeToggle(
-                        text = tr("旁听"), icon = Icons.Filled.Hearing,
-                        highlighted = listenOn, compact = !labels,
-                        description = if (listenOn) tr("当前旁听模式，点按退出旁听") else tr("旁听：只听对方说，出译文字幕，点按进入"),
-                        onClick = { onListen(!listenOn) },
-                    )
-                    // 拍照翻译（D-001P）：菜单、文档、合同
-                    if (BarItem.PHOTO in shown) ModeToggle(
-                        text = tr("拍照翻译"), icon = Icons.Filled.PhotoCamera,
-                        highlighted = false, compact = true, description = tr("拍照翻译"), onClick = onOpenPhoto,
-                    )
+                    // 按用户在设置里排的顺序放（12-27 顶栏自定义）；放不下的收进“更多”
+                    for (item in shown) when (item) {
+                        // R54：默认按住说话（两个按钮各管一种语言）；“连续”打开后不用按，自动听、自动判断是哪种语言
+                        BarItem.MODE -> ModeToggle(
+                            text = if (autoOn) tr("连续对话") else tr("按住说"),
+                            icon = if (autoOn) Icons.Filled.AutoAwesome else Icons.Filled.TouchApp,
+                            highlighted = autoOn, compact = !labels,
+                            description = if (autoOn) tr("当前连续对话模式，点按回到按住说话") else tr("当前按住说话模式，点按打开连续对话"),
+                            onClick = { onAuto(!autoOn) },
+                        )
+                        BarItem.FLIP -> ModeToggle(
+                            text = if (flip) tr("面对面") else tr("自己用"),
+                            icon = if (flip) Icons.Filled.People else Icons.Filled.Person,
+                            highlighted = flip, compact = !labels,
+                            description = if (flip) tr("当前面对面模式，点按切换到自己用") else tr("当前自己用模式，点按切换到面对面"),
+                            onClick = onFlip,
+                        )
+                        // 旁听（D-016S）：只听对方说、出中文字幕
+                        BarItem.LISTEN -> ModeToggle(
+                            text = tr("旁听"), icon = Icons.Filled.Hearing,
+                            highlighted = listenOn, compact = !labels,
+                            description = if (listenOn) tr("当前旁听模式，点按退出旁听") else tr("旁听：只听对方说，出译文字幕，点按进入"),
+                            onClick = { onListen(!listenOn) },
+                        )
+                        // 拍照翻译（D-001P）：菜单、文档、合同
+                        BarItem.PHOTO -> ModeToggle(
+                            text = tr("拍照翻译"), icon = Icons.Filled.PhotoCamera,
+                            highlighted = false, compact = true, description = tr("拍照翻译"), onClick = onOpenPhoto,
+                        )
+                        BarItem.SPEAK -> ModeToggle(
+                            text = tr("朗读"), icon = if (speakOn) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                            highlighted = speakOn, compact = !labels,
+                            description = if (speakOn) tr("朗读已打开，点按关闭") else tr("朗读已关闭，点按打开"),
+                            onClick = onSpeakToggle,
+                        )
+                        BarItem.INTIMATE -> ModeToggle(
+                            text = tr("亲密模式"), icon = if (intimateOn) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            highlighted = intimateOn, compact = !labels,
+                            description = if (intimateOn) tr("亲密模式已打开，点按关闭") else tr("亲密模式已关闭，点按打开"),
+                            onClick = onIntimate,
+                        )
+                        BarItem.CAPTION -> ModeToggle(
+                            text = tr("视频实时字幕"), icon = Icons.Filled.Subtitles,
+                            highlighted = false, compact = true, description = tr("视频实时字幕"), onClick = onOpenCaption,
+                        )
+                        BarItem.FILE -> ModeToggle(
+                            text = tr("翻译录音/视频"), icon = Icons.Filled.AudioFile,
+                            highlighted = false, compact = true, description = tr("翻译录音/视频"), onClick = onOpenFile,
+                        )
+                        BarItem.HISTORY -> ModeToggle(
+                            text = tr("对话记录"), icon = Icons.Filled.History,
+                            highlighted = false, compact = true, description = tr("对话记录"), onClick = onOpenHistory,
+                        )
+                        BarItem.SUMMARY -> ModeToggle(
+                            text = tr("对话摘要"), icon = Icons.Filled.Summarize,
+                            highlighted = false, compact = true, description = tr("对话摘要"), onClick = onSummary,
+                        )
+                        BarItem.PAIR -> ModeToggle(
+                            text = tr("扫码双机对话"), icon = Icons.Filled.QrCode2,
+                            highlighted = false, compact = true, description = tr("扫码双机对话"), onClick = onPair,
+                        )
+                        BarItem.SETTINGS -> ModeToggle(
+                            text = tr("设置"), icon = Icons.Filled.Settings,
+                            highlighted = false, compact = true, description = tr("设置"), onClick = onOpenSettings,
+                        )
+                    }
                     Box {
                         ModeToggle(
                             text = tr("更多"), icon = Icons.Filled.MoreVert, highlighted = false, compact = true,
@@ -832,23 +890,25 @@ private fun ControlBar(
                             if (BarItem.LISTEN !in shown) DropdownMenuItem(
                                 text = { Text(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
                                 onClick = { menu = false; onListen(!listenOn) })
-                            DropdownMenuItem(text = { Text(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
+                            if (BarItem.HISTORY !in shown) DropdownMenuItem(text = { Text(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
                                 onClick = { menu = false; onOpenHistory() })
                             if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { Text(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
                                 onClick = { menu = false; onOpenPhoto() })
-                            DropdownMenuItem(text = { Text(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                            if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { Text(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
                                 onClick = { menu = false; onOpenCaption() })
-                            DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
+                            if (BarItem.FILE !in shown) DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
                                 onClick = { menu = false; onOpenFile() })
-                            DropdownMenuItem(text = { Text(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
+                            if (BarItem.SUMMARY !in shown) DropdownMenuItem(text = { Text(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
                                 onClick = { menu = false; onSummary() })
-                            DropdownMenuItem(text = { Text(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
+                            if (BarItem.PAIR !in shown) DropdownMenuItem(text = { Text(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
                                 onClick = { menu = false; onPair() })
                             HorizontalDivider(color = AppColors.SurfaceHigh)
-                            DropdownMenuItem(text = { Text(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
+                            if (BarItem.SETTINGS !in shown) DropdownMenuItem(text = { Text(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
                                 onClick = { menu = false; onOpenSettings() })
                             DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
                                 onClick = { menu = false; onOpenModels() })
+                            DropdownMenuItem(text = { Text(tr("自定义顶栏按钮")) }, leadingIcon = { Icon(Icons.Filled.Tune, null) },
+                                onClick = { menu = false; onCustomizeBar() })
                             HorizontalDivider(color = AppColors.SurfaceHigh)
                             DropdownMenuItem(text = { Text(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
                                 onClick = { menu = false; onClear() })
@@ -1935,6 +1995,8 @@ internal val bubbleViewState = mutableIntStateOf(2)
 /** 对话文字大小（Settings.bubbleFont）和长段要不要整段显示（Settings.longParas） */
 internal val bubbleFontState = mutableIntStateOf(0)
 internal val longParasState = mutableStateOf(false)
+/** 顶栏放哪些按钮（Settings.topBar），设置里改完回来马上生效 */
+internal val topBarState = mutableStateOf(DEFAULT_BAR)
 internal fun bubbleFontScale(v: Int) = when (v) { 0 -> 0.72f; 1 -> 0.85f; 3 -> 1.2f; 4 -> 1.4f; else -> 1f }
 
 @OptIn(ExperimentalFoundationApi::class)
