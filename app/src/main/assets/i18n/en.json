@@ -1100,5 +1100,10 @@
  "收起": "Hide",
  "双机对话：已连接 {0} 台手机": "Two-phone chat: {0} phone(s) connected",
  "双机对话：对方断开了，点这里再扫码": "Two-phone chat: they disconnected, tap to scan again",
- "双机对话：等对方扫码，点这里看二维码": "Two-phone chat: waiting for them to scan, tap to see the QR code"
+ "双机对话：等对方扫码，点这里看二维码": "Two-phone chat: waiting for them to scan, tap to see the QR code",
+ "已连上对方手机": "Connected to the other phone",
+ "正在连对方手机…": "Connecting to the other phone…",
+ "按住你语言的按钮说，对方手机上会出他的语言": "Hold the button for your language and speak; their phone shows it in their language",
+ "双机对话：已连上对方手机": "Two-phone chat: connected to the other phone",
+ "双机对话：正在连对方手机…": "Two-phone chat: connecting to the other phone…"
 }

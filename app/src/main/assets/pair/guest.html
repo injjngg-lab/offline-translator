@@ -16,6 +16,7 @@
     background:var(--bar); display:flex; align-items:center; gap:8px; }
   #dot { width:9px; height:9px; border-radius:50%; background:var(--warn); flex:none; }
   #dot.ok { background:var(--ok); }
+  #app { margin-left:auto; color:var(--me); text-decoration:none; font-size:14px; display:none; }
   #list { flex:1; overflow-y:auto; padding:12px 12px 4px; -webkit-overflow-scrolling:touch; }
   #empty { color:var(--dim); text-align:center; margin-top:30vh; font-size:16px; line-height:1.6; padding:0 20px; }
   .row { display:flex; margin:6px 0; }
@@ -34,7 +35,7 @@
 </style>
 </head>
 <body>
-<div id="status"><span id="dot"></span><span id="st"></span></div>
+<div id="status"><span id="dot"></span><span id="st"></span><a id="app"></a></div>
 <div id="list"><div id="empty"></div></div>
 <form id="bar" autocomplete="off">
   <input id="inp" enterkeyhint="send">
@@ -44,17 +45,17 @@
 "use strict";
 // 双机对话（R105）对方看的页面：只连开二维码的那台手机，不连任何外部网站
 var T = {
-  zh:{ok:"已连接",re:"连接断开，正在重连…",wait:"已连上，对方说的话会翻成中文显示在这里。\n你也可以在下面打字。",ph:"输入文字",send:"发送"},
-  en:{ok:"Connected",re:"Connection lost, reconnecting…",wait:"Connected. What they say will appear here in English.\nYou can also type below.",ph:"Type a message",send:"Send"},
-  ja:{ok:"接続しました",re:"接続が切れました。再接続中…",wait:"接続しました。相手の話は日本語に訳されてここに表示されます。\n下で文字を入力することもできます。",ph:"メッセージを入力",send:"送信"},
-  ko:{ok:"연결됨",re:"연결이 끊겼습니다. 다시 연결 중…",wait:"연결되었습니다. 상대방의 말이 한국어로 번역되어 여기에 표시됩니다.\n아래에 직접 입력할 수도 있어요.",ph:"메시지 입력",send:"보내기"},
-  vi:{ok:"Đã kết nối",re:"Mất kết nối, đang kết nối lại…",wait:"Đã kết nối. Lời người kia nói sẽ được dịch sang tiếng Việt và hiện ở đây.\nBạn cũng có thể gõ chữ bên dưới.",ph:"Nhập tin nhắn",send:"Gửi"},
-  th:{ok:"เชื่อมต่อแล้ว",re:"การเชื่อมต่อขาดหาย กำลังเชื่อมต่อใหม่…",wait:"เชื่อมต่อแล้ว สิ่งที่อีกฝ่ายพูดจะแปลเป็นภาษาไทยและแสดงที่นี่\nคุณพิมพ์ข้อความด้านล่างได้ด้วย",ph:"พิมพ์ข้อความ",send:"ส่ง"},
-  lo:{ok:"ເຊື່ອມຕໍ່ແລ້ວ",re:"ການເຊື່ອມຕໍ່ຂາດ ກຳລັງເຊື່ອມຕໍ່ໃໝ່…",wait:"ເຊື່ອມຕໍ່ແລ້ວ ສິ່ງທີ່ອີກຝ່າຍເວົ້າຈະຖືກແປເປັນພາສາລາວ ແລະ ສະແດງຢູ່ບ່ອນນີ້\nທ່ານສາມາດພິມຂໍ້ຄວາມຢູ່ລຸ່ມນີ້ໄດ້ເຊັ່ນກັນ",ph:"ພິມຂໍ້ຄວາມ",send:"ສົ່ງ"},
-  hi:{ok:"कनेक्ट हो गया",re:"कनेक्शन टूट गया, फिर से जोड़ रहे हैं…",wait:"कनेक्ट हो गया। सामने वाला जो कहेगा, वह हिन्दी में अनुवाद होकर यहाँ दिखेगा।\nआप नीचे टाइप भी कर सकते हैं।",ph:"संदेश लिखें",send:"भेजें"},
-  ms:{ok:"Disambungkan",re:"Sambungan terputus, menyambung semula…",wait:"Sudah bersambung. Apa yang dia katakan akan diterjemah ke Bahasa Melayu dan dipaparkan di sini.\nAnda juga boleh menaip di bawah.",ph:"Taip mesej",send:"Hantar"},
-  ar:{ok:"متصل",re:"انقطع الاتصال، جارٍ إعادة الاتصال…",wait:"تم الاتصال. سيظهر هنا كلام الطرف الآخر مترجمًا إلى العربية.\nيمكنك أيضًا الكتابة في الأسفل.",ph:"اكتب رسالة",send:"إرسال"},
-  ru:{ok:"Подключено",re:"Связь потеряна, переподключаемся…",wait:"Подключено. Слова собеседника будут появляться здесь на русском.\nМожно также писать ниже.",ph:"Введите сообщение",send:"Отправить"}
+  zh:{ok:"已连接",re:"连接断开，正在重连…",wait:"已连上，对方说的话会翻成中文显示在这里。\n你也可以在下面打字。",ph:"输入文字",send:"发送",app:"装了App？用自己手机说"},
+  en:{ok:"Connected",re:"Connection lost, reconnecting…",wait:"Connected. What they say will appear here in English.\nYou can also type below.",ph:"Type a message",send:"Send",app:"Have the app? Speak on your phone"},
+  ja:{ok:"接続しました",re:"接続が切れました。再接続中…",wait:"接続しました。相手の話は日本語に訳されてここに表示されます。\n下で文字を入力することもできます。",ph:"メッセージを入力",send:"送信",app:"アプリで話す"},
+  ko:{ok:"연결됨",re:"연결이 끊겼습니다. 다시 연결 중…",wait:"연결되었습니다. 상대방의 말이 한국어로 번역되어 여기에 표시됩니다.\n아래에 직접 입력할 수도 있어요.",ph:"메시지 입력",send:"보내기",app:"앱으로 말하기"},
+  vi:{ok:"Đã kết nối",re:"Mất kết nối, đang kết nối lại…",wait:"Đã kết nối. Lời người kia nói sẽ được dịch sang tiếng Việt và hiện ở đây.\nBạn cũng có thể gõ chữ bên dưới.",ph:"Nhập tin nhắn",send:"Gửi",app:"Có app? Nói bằng máy bạn"},
+  th:{ok:"เชื่อมต่อแล้ว",re:"การเชื่อมต่อขาดหาย กำลังเชื่อมต่อใหม่…",wait:"เชื่อมต่อแล้ว สิ่งที่อีกฝ่ายพูดจะแปลเป็นภาษาไทยและแสดงที่นี่\nคุณพิมพ์ข้อความด้านล่างได้ด้วย",ph:"พิมพ์ข้อความ",send:"ส่ง",app:"มีแอป? พูดด้วยเครื่องคุณ"},
+  lo:{ok:"ເຊື່ອມຕໍ່ແລ້ວ",re:"ການເຊື່ອມຕໍ່ຂາດ ກຳລັງເຊື່ອມຕໍ່ໃໝ່…",wait:"ເຊື່ອມຕໍ່ແລ້ວ ສິ່ງທີ່ອີກຝ່າຍເວົ້າຈະຖືກແປເປັນພາສາລາວ ແລະ ສະແດງຢູ່ບ່ອນນີ້\nທ່ານສາມາດພິມຂໍ້ຄວາມຢູ່ລຸ່ມນີ້ໄດ້ເຊັ່ນກັນ",ph:"ພິມຂໍ້ຄວາມ",send:"ສົ່ງ",app:"ມີແອັບ? ເວົ້າດ້ວຍເຄື່ອງທ່ານ"},
+  hi:{ok:"कनेक्ट हो गया",re:"कनेक्शन टूट गया, फिर से जोड़ रहे हैं…",wait:"कनेक्ट हो गया। सामने वाला जो कहेगा, वह हिन्दी में अनुवाद होकर यहाँ दिखेगा।\nआप नीचे टाइप भी कर सकते हैं।",ph:"संदेश लिखें",send:"भेजें",app:"ऐप है? अपने फ़ोन से बोलें"},
+  ms:{ok:"Disambungkan",re:"Sambungan terputus, menyambung semula…",wait:"Sudah bersambung. Apa yang dia katakan akan diterjemah ke Bahasa Melayu dan dipaparkan di sini.\nAnda juga boleh menaip di bawah.",ph:"Taip mesej",send:"Hantar",app:"Ada app? Cakap guna telefon anda"},
+  ar:{ok:"متصل",re:"انقطع الاتصال، جارٍ إعادة الاتصال…",wait:"تم الاتصال. سيظهر هنا كلام الطرف الآخر مترجمًا إلى العربية.\nيمكنك أيضًا الكتابة في الأسفل.",ph:"اكتب رسالة",send:"إرسال",app:"لديك التطبيق؟ تحدّث من هاتفك"},
+  ru:{ok:"Подключено",re:"Связь потеряна, переподключаемся…",wait:"Подключено. Слова собеседника будут появляться здесь на русском.\nМожно также писать ниже.",ph:"Введите сообщение",send:"Отправить",app:"Есть приложение? Говорите со своего телефона"}
 };
 var VOICE = {zh:"zh-CN",en:"en-US",ja:"ja-JP",ko:"ko-KR",vi:"vi-VN",th:"th-TH",lo:"lo-LA",hi:"hi-IN",ms:"ms-MY",ar:"ar",ru:"ru-RU"};
 var lang = (navigator.language || "en").slice(0,2).toLowerCase();
@@ -71,6 +72,13 @@ function applyLang(){
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   inp.placeholder = t("ph"); send.textContent = t("send");
   empty.textContent = t("wait");
+  var a = document.getElementById("app");
+  // 安卓上对方也装了我们的 App：点这里用 App 打开，他就能用自己手机说他的语言（没装的话浏览器留在本页）
+  if (/Android/i.test(navigator.userAgent)) {
+    a.textContent = t("app"); a.style.display = "inline";
+    a.href = "intent://pair?h=" + encodeURIComponent(location.host) + "&k=" + encodeURIComponent(key) +
+      "#Intent;scheme=offlinetr;package=com.offlinetranslator.app;S.browser_fallback_url=" + encodeURIComponent(location.href) + ";end";
+  }
   showStatus();
 }
 function showStatus(){ dot.className = up ? "ok" : ""; st.textContent = up ? t("ok") : t("re"); send.disabled = !up; }

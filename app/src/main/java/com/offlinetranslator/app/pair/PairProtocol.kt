@@ -11,6 +11,7 @@ import org.json.JSONObject
  * - `del`：{t, id}（没听清自动消失、出错）；`clear`：清空对话
  * 对方 → 主机：
  * - `text`：{t, text}（对方在页面里打字，主机按“对方说”翻译）
+ * - `say`：{t, id, from, to, src, tr, done}（对方也装了 App：他用自己手机说、自己识别翻译好的一句）
  *
  * 只是一条条小 JSON，浏览器和 App 都能直接读；和界面、安卓类无关，单元测试直接测。
  */
@@ -54,6 +55,46 @@ object PairProtocol {
     } catch (e: Exception) { null }
 
     const val MAX_TYPED = 500
+
+    /** 对方 App 说的一句（他手机上识别翻译好的） */
+    data class Said(val id: Long, val from: String, val to: String, val source: String, val translation: String, val done: Boolean)
+
+    fun say(b: Said): String = JSONObject().put("t", "say").put("id", b.id).put("from", b.from).put("to", b.to)
+        .put("src", b.source).put("tr", b.translation).put("done", b.done).toString()
+
+    fun parseSay(raw: String): Said? = try {
+        val o = JSONObject(raw)
+        if (o.optString("t") != "say") null
+        else Said(o.getLong("id"), o.getString("from"), o.getString("to"),
+            o.optString("src").take(MAX_SAID), o.optString("tr").take(MAX_SAID), o.optBoolean("done"))
+    } catch (e: Exception) { null }
+
+    /** 主机发来的（App 当对方时读）：hello 里的两种语言、msg 里的一句 */
+    data class Hello(val guest: String, val host: String)
+    data class Line(val id: Long, val byHost: Boolean, val mine: String, val other: String, val done: Boolean)
+
+    fun parseHello(raw: String): Hello? = try {
+        val o = JSONObject(raw)
+        if (o.optString("t") == "hello") Hello(o.getString("guest"), o.getString("host")) else null
+    } catch (e: Exception) { null }
+
+    fun parseLine(raw: String): Line? = try {
+        val o = JSONObject(raw)
+        if (o.optString("t") == "msg") Line(o.getLong("id"), o.optString("who") == "host", o.optString("mine"), o.optString("other"), o.optBoolean("done"))
+        else null
+    } catch (e: Exception) { null }
+
+    const val MAX_SAID = 4000
+
+    /** “用 App 说话”链接里的主机地址和口令：只认局域网地址，口令只许字母数字 */
+    fun validJoin(h: String?, k: String?): Pair<String, String>? {
+        if (h.isNullOrEmpty() || k.isNullOrEmpty() || k.length > 64 || !k.all { it.isLetterOrDigit() }) return null
+        val m = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3}):(\d{2,5})$""").matchEntire(h) ?: return null
+        val o = m.groupValues.drop(1).take(4).map { it.toInt() }
+        if (o.any { it > 255 } || m.groupValues[5].toInt() > 65535) return null
+        val lan = o[0] == 10 || (o[0] == 172 && o[1] in 16..31) || (o[0] == 192 && o[1] == 168)
+        return if (lan) h to k else null
+    }
 }
 
 /**

@@ -55,6 +55,24 @@ class PairTest {
         assertEquals(PairProtocol.MAX_TYPED, PairProtocol.parseTyped(JSONObject().put("t", "text").put("text", "a".repeat(2000)).toString())!!.length)
     }
 
+    @Test fun appToAppMessagesRoundTrip() {
+        val said = PairProtocol.Said(5, "en", "zh", "How much is it?", "多少钱？", true)
+        assertEquals(said, PairProtocol.parseSay(PairProtocol.say(said)))
+        assertNull(PairProtocol.parseSay(PairProtocol.del(5)))
+        assertEquals(PairProtocol.Hello("en", "zh"), PairProtocol.parseHello(PairProtocol.hello("en", "zh")))
+        val line = PairProtocol.parseLine(PairProtocol.msg(bubble(9, true, "你好", "Hello"), "en"))!!
+        assertTrue(line.byHost); assertEquals("Hello", line.mine); assertEquals("你好", line.other)
+    }
+
+    @Test fun joinLinkOnlyLan() {
+        assertEquals("192.168.43.1:8765" to "abc123", PairProtocol.validJoin("192.168.43.1:8765", "abc123"))
+        assertEquals("10.0.0.2:8766" to "k", PairProtocol.validJoin("10.0.0.2:8766", "k"))
+        assertNull(PairProtocol.validJoin("8.8.8.8:8765", "abc"))          // 外网地址不连
+        assertNull(PairProtocol.validJoin("example.com:80", "abc"))
+        assertNull(PairProtocol.validJoin("192.168.1.2:8765", "a/b"))
+        assertNull(PairProtocol.validJoin("172.32.0.1:8765", "abc"))
+    }
+
     @Test fun pickAddressPrefersRightInterface() {
         val c = listOf("rmnet0" to "10.1.2.3", "wlan0" to "192.168.1.20", "ap0" to "192.168.43.1")
         assertEquals("192.168.1.20", PairNet.pickAddress(c, preferHotspot = false))

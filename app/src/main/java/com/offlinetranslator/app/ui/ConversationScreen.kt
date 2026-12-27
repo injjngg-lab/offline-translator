@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.ui
 
 import com.offlinetranslator.app.i18n.tr
+import com.offlinetranslator.app.pair.PairHub
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -274,6 +275,11 @@ fun ConversationScreen(
     val pressStart: (Side) -> Boolean = { side -> controller.pressStart(side) }
     val pressEnd: (Side, Long) -> Unit = { side, ms -> controller.pressEnd(side, ms) }
 
+    // 双机对话（R105）：扫码连到别人手机时，两边语言照对方定，这里跟着刷新
+    val pairLangsRev by remember { PairHub.state.map { it.langsRev }.distinctUntilChanged() }.collectAsState(0)
+    LaunchedEffect(pairLangsRev) {
+        if (pairLangsRev > 0) { myLang = controller.settings.myLang; partnerLang = controller.settings.partnerLang }
+    }
     fun langsChanged() {
         controller.settings.myLang = myLang
         controller.settings.partnerLang = partnerLang

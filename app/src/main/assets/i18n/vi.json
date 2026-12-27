@@ -1100,5 +1100,10 @@
  "收起": "Thu gọn",
  "双机对话：已连接 {0} 台手机": "Trò chuyện hai máy: đã kết nối {0} điện thoại",
  "双机对话：对方断开了，点这里再扫码": "Trò chuyện hai máy: người kia đã ngắt kết nối, chạm để quét lại",
- "双机对话：等对方扫码，点这里看二维码": "Trò chuyện hai máy: đang chờ người kia quét, chạm để xem mã QR"
+ "双机对话：等对方扫码，点这里看二维码": "Trò chuyện hai máy: đang chờ người kia quét, chạm để xem mã QR",
+ "已连上对方手机": "Đã kết nối với máy người kia",
+ "正在连对方手机…": "Đang kết nối với máy người kia…",
+ "按住你语言的按钮说，对方手机上会出他的语言": "Giữ nút ngôn ngữ của bạn rồi nói, máy người kia sẽ hiện bằng ngôn ngữ của họ",
+ "双机对话：已连上对方手机": "Trò chuyện hai máy: đã kết nối với máy người kia",
+ "双机对话：正在连对方手机…": "Trò chuyện hai máy: đang kết nối với máy người kia…"
 }

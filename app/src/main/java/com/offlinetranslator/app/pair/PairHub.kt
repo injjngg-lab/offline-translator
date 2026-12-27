@@ -2,6 +2,7 @@ package com.offlinetranslator.app.pair
 
 import android.content.Context
 import com.offlinetranslator.app.core.ConversationController
+import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.MsgStatus
 import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.core.UiState
@@ -37,6 +38,12 @@ object PairHub {
         /** 开过以来连上过几次（连上过再断开 = 对方手机锁屏、走远） */
         val everConnected: Boolean = false,
         val error: String? = null,
+        /** 这台是“对方”：扫了别人的码、用 App 连过去（[join]） */
+        val joined: Boolean = false,
+        /** 当对方时，连没连上主机 */
+        val joinedUp: Boolean = false,
+        /** 当对方时按主机改了两边语言：对话页据此刷新语言胶囊 */
+        val langsRev: Int = 0,
     )
 
     private val _state = MutableStateFlow(State())
@@ -55,6 +62,7 @@ object PairHub {
     /** 打开（已开就只刷新地址，例如换了 Wi-Fi）。preferHotspot = 不连 Wi-Fi 时用临时热点 */
     @Synchronized
     fun start(ctx: Context, c: ConversationController) {
+        leave()
         appCtx = ctx.applicationContext
         controller = c
         if (server == null) {
@@ -158,9 +166,17 @@ object PairHub {
         }
 
         override fun onText(peer: PairServer.Peer, text: String) {
+            val c = controller ?: return
+            PairProtocol.parseSay(text)?.let { b ->
+                // 对方也装了 App：他自己手机识别翻译好的，这边只显示（按朗读开关念译文）
+                val from = Lang.fromCode(b.from) ?: return
+                val to = Lang.fromCode(b.to) ?: return
+                c.upsertRemote("${peer.address}#${b.id}", Side.PARTNER, from, to, b.source, b.translation, b.done)
+                return
+            }
             val typed = PairProtocol.parseTyped(text) ?: return
             // 对方在页面里打字：当成“对方说”的话翻译，两边都出
-            controller?.submitText(Side.PARTNER, typed)
+            c.submitText(Side.PARTNER, typed)
         }
 
         override fun onClose(peer: PairServer.Peer) {
@@ -168,6 +184,110 @@ object PairHub {
             _state.update { it.copy(peers = n) }
             if (n == 0) armIdleStop()
             DiagJournal.record("pair", mapOf("event" to "close", "peers" to n))
+        }
+    }
+
+    // ==================== 这台当“对方”（App 对 App） ====================
+
+    /**
+     * 对方页面上“用 App 说话”带进来的 offlinetr://pair?h=地址:端口&k=口令。
+     * 只认局域网地址（10.x、172.16–31.x、192.168.x），别的网页拿这个链接也连不到外面去。
+     */
+    fun parseJoin(data: android.net.Uri?): Pair<String, String>? {
+        if (data == null || data.scheme != "offlinetr" || data.host != "pair") return null
+        return PairProtocol.validJoin(data.getQueryParameter("h"), data.getQueryParameter("k"))
+    }
+
+
+    private var client: okhttp3.WebSocket? = null
+    private var clientJob: Job? = null
+    private val okhttp by lazy {
+        okhttp3.OkHttpClient.Builder()
+            .pingInterval(5, java.util.concurrent.TimeUnit.SECONDS)   // 和主机互相探活，锁屏走远能及时发现
+            .connectTimeout(4, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+    }
+    private val saidSent = HashMap<Long, String>()
+
+    /**
+     * 扫了别人的码、在页面上点了“用 App 说话”：连过去，两边语言照主机的定（这台的“我”= 主机的对方语言），
+     * 之后这台的人按自己语言的按钮说，在这台识别翻译，再传过去；主机那边说的传过来显示。
+     */
+    @Synchronized
+    fun join(ctx: Context, c: ConversationController, hostPort: String, key: String) {
+        if (server != null) stop()
+        leave()
+        controller = c
+        appCtx = ctx.applicationContext
+        _state.value = State(joined = true)
+        DiagJournal.record("pair", mapOf("event" to "join"))
+        val url = "ws://$hostPort/ws?k=${java.net.URLEncoder.encode(key, "UTF-8")}&app=1"
+        clientJob = scope.launch {
+            var wait = 400L
+            launch { watchOwn(c) }
+            while (true) {
+                val closed = kotlinx.coroutines.CompletableDeferred<Unit>()
+                val req = okhttp3.Request.Builder().url(url).build()
+                client = okhttp.newWebSocket(req, object : okhttp3.WebSocketListener() {
+                    override fun onOpen(webSocket: okhttp3.WebSocket, response: okhttp3.Response) {
+                        wait = 400L
+                        synchronized(saidSent) { saidSent.clear() }   // 重连后自己的句子全部再发一遍
+                        _state.update { it.copy(joinedUp = true) }
+                    }
+                    override fun onMessage(webSocket: okhttp3.WebSocket, text: String) = onHostText(c, text)
+                    override fun onClosed(webSocket: okhttp3.WebSocket, code: Int, reason: String) { closed.complete(Unit) }
+                    override fun onFailure(webSocket: okhttp3.WebSocket, t: Throwable, response: okhttp3.Response?) { closed.complete(Unit) }
+                })
+                closed.await()
+                _state.update { it.copy(joinedUp = false) }
+                delay(wait); wait = (wait * 2).coerceAtMost(3_000L)
+            }
+        }
+    }
+
+    /** 不当对方了（结束、或自己开码当主机） */
+    @Synchronized
+    fun leave() {
+        clientJob?.cancel(); clientJob = null
+        client?.close(1000, null); client = null
+        synchronized(saidSent) { saidSent.clear() }
+        if (_state.value.joined) _state.value = State()
+    }
+
+    private fun onHostText(c: ConversationController, text: String) {
+        PairProtocol.parseHello(text)?.let { h ->
+            val mine = Lang.fromCode(h.guest) ?: return
+            val theirs = Lang.fromCode(h.host) ?: return
+            guestLang = h.guest; hostLang = h.host
+            if (c.settings.myLang != mine || c.settings.partnerLang != theirs) {
+                c.settings.myLang = mine; c.settings.partnerLang = theirs
+                c.onLanguagesChanged()
+                _state.update { it.copy(langsRev = it.langsRev + 1) }
+            }
+            return
+        }
+        val line = PairProtocol.parseLine(text) ?: return
+        // 主机那边的人说的才显示；这台的人自己说的，本机已经有了
+        if (!line.byHost) return
+        val g = Lang.fromCode(guestLang) ?: return
+        val h = Lang.fromCode(hostLang) ?: return
+        c.upsertRemote("host#${line.id}", Side.PARTNER, h, g, line.other, line.mine, line.done)
+    }
+
+    private suspend fun watchOwn(c: ConversationController) {
+        c.state.conflate().collect { st ->
+            val ws = client
+            if (ws != null && _state.value.joinedUp) {
+                for (m in st.shown) {
+                    if (m.side != Side.ME || c.isRemote(m.id)) continue
+                    if (m.status == MsgStatus.UNCLEAR || m.status == MsgStatus.FAILED) continue
+                    val done = m.status == MsgStatus.DONE && !m.draft && m.tailSource.isEmpty() && m.tailTranslation.isEmpty()
+                    val msg = PairProtocol.say(PairProtocol.Said(m.id, m.fromLang.code, m.toLang.code, m.fullSource, m.fullTranslation, done))
+                    val changed = synchronized(saidSent) { if (saidSent[m.id] == msg) false else { saidSent[m.id] = msg; true } }
+                    if (changed && !ws.send(msg)) synchronized(saidSent) { saidSent.remove(m.id) }
+                }
+            }
+            delay(SEND_EVERY_MS)
         }
     }
 

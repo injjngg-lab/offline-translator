@@ -65,6 +65,7 @@ import kotlinx.coroutines.delay
 fun PairDialog(controller: ConversationController, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val st by PairHub.state.collectAsState()
+    if (st.joined) { JoinedDialog(st, onDismiss); return }
     // 用热点：这台没连 Wi-Fi 时默认用；连着 Wi-Fi 但对方连不上时，用户点“改用热点”
     var wantHotspot by rememberSaveable { mutableStateOf(!PairNet.onWifi(ctx) || PairNet.hotspotOn) }
     var denied by remember { mutableStateOf(false) }
@@ -163,6 +164,32 @@ fun PairDialog(controller: ConversationController, onDismiss: () -> Unit) {
     }
 }
 
+/** 这台是扫码连过去的“对方”：只显示连接状态和结束 */
+@Composable
+private fun JoinedDialog(st: PairHub.State, onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.clip(RoundedCornerShape(24.dp)).background(AppColors.Surface).padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(tr("双机对话"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(if (st.joinedUp) AppColors.Success else AppColors.Warning))
+                Spacer(Modifier.width(8.dp))
+                Text(if (st.joinedUp) tr("已连上对方手机") else tr("正在连对方手机…"), fontSize = AppType.body, color = AppColors.Text)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(tr("按住你语言的按钮说，对方手机上会出他的语言"), fontSize = AppType.caption, color = AppColors.TextDim, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { PairHub.leave(); onDismiss() }) { Text(tr("结束双机对话"), color = AppColors.Danger) }
+                TextButton(onClick = onDismiss) { Text(tr("收起")) }
+            }
+        }
+    }
+}
+
 @Composable
 private fun QrBlock(title: String?, text: String) {
     val bmp = remember(text) { runCatching { PairPage.qr(text) }.getOrNull() }
@@ -182,15 +209,16 @@ private fun QrBlock(title: String?, text: String) {
 @Composable
 fun PairBanner(onClick: () -> Unit) {
     val st by PairHub.state.collectAsState()
-    if (!st.running) return
+    if (!st.running && !st.joined) return
     Row(
         Modifier.fillMaxWidth().background(AppColors.SurfaceHigh).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(if (st.peers > 0) AppColors.Success else AppColors.Warning))
+        Box(Modifier.size(8.dp).clip(CircleShape).background(if (st.peers > 0 || st.joinedUp) AppColors.Success else AppColors.Warning))
         Spacer(Modifier.width(8.dp))
         Text(
-            if (st.peers > 0) tr("双机对话：已连接 {0} 台手机", st.peers)
+            if (st.joined) { if (st.joinedUp) tr("双机对话：已连上对方手机") else tr("双机对话：正在连对方手机…") }
+            else if (st.peers > 0) tr("双机对话：已连接 {0} 台手机", st.peers)
             else if (st.everConnected) tr("双机对话：对方断开了，点这里再扫码") else tr("双机对话：等对方扫码，点这里看二维码"),
             fontSize = AppType.caption, color = AppColors.Text,
         )
