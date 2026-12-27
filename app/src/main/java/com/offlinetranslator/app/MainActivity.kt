@@ -232,6 +232,10 @@ class MainActivity : ComponentActivity() {
                     ) { page ->
                     when (page) {
                         Screen.ONBOARDING -> OnboardingScreen(app.controller, onFinish = {
+                            // R114：选完常用语言就在后台自动下载（Wi‑Fi 下）：当前这对马上全开，其余常用语言排队；
+                            // 用移动数据时不自动下，模型页照旧让用户点（点之前会问一句）
+                            app.downloads.autoStart(app.controller.pairAllPacks())
+                            app.downloads.enqueue(app.controller.commonAllPacks())
                             if (app.controller.missingPacks().isEmpty()) {
                                 app.controller.warmUp(); screen = Screen.CONVERSATION
                             } else {
@@ -243,6 +247,7 @@ class MainActivity : ComponentActivity() {
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
                             onOpenSettings = { app.controller.stopListening(); settingsPage = ""; screen = Screen.SETTINGS },
                             onOpenOnline = { app.controller.stopListening(); settingsPage = "online"; screen = Screen.SETTINGS },
+                            onOpenLanguages = { app.controller.stopListening(); settingsPage = "languages"; screen = Screen.SETTINGS },
                             onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
                             onOpenPhoto = { app.controller.stopListening(); screen = Screen.PHOTO },
                             launch = pendingLaunch,
@@ -255,6 +260,8 @@ class MainActivity : ComponentActivity() {
                                     app.controller.defaultExtras() +
                                         com.offlinetranslator.app.model.ModelCatalog.photoPacksFor(listOf(a, b)),
                                 )
+                                // R114：别的常用语言的模型在后台排队补下（Wi‑Fi 才下，最多同时两个，不和这对抢）
+                                app.downloads.enqueue(app.controller.commonAllPacks())
                             },
                         )
                         Screen.MODELS -> Box(pageInsets) {

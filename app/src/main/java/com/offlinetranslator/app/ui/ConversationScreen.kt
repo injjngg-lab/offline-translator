@@ -63,6 +63,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Refresh
@@ -202,6 +203,8 @@ fun ConversationScreen(
     onLaunchConsumed: () -> Unit = {},
     onOpenFile: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
+    /** 设置里的“语言管理”那一页（R114） */
+    onOpenLanguages: () -> Unit = onOpenSettings,
     /** 这对语言的对话模型都装好了（进页面、换语言时各调一次）：后台顺带把拍照翻译的认字模型、旁听/耳机同传的声纹模型装上 */
     onPairReady: (Lang, Lang) -> Unit = { _, _ -> },
 ) {
@@ -421,6 +424,8 @@ fun ConversationScreen(
             onOpenPhoto = onOpenPhoto,
             onOpenCaption = onOpenCaption,
             onPair = { pairOpen = true },
+            commonLangs = controller.settings.commonLangs,
+            onManageLangs = onOpenLanguages,
         )
         PairBanner(onClick = { pairOpen = true })
         ListenStateBanner(
@@ -767,6 +772,8 @@ private fun ControlBar(
     onOpenPhoto: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
     onPair: () -> Unit = {},
+    commonLangs: Set<Lang> = Lang.entries.toSet(),
+    onManageLangs: (() -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
     val hairline = AppColors.TextDim.copy(alpha = 0.12f)
@@ -789,7 +796,7 @@ private fun ControlBar(
         val capsuleMax = maxWidth - BAR_GAP - barButtonsWidth(2)
         Row(verticalAlignment = Alignment.CenterVertically) {
             // 语言胶囊按字的多少占宽，但至少给右边留出两个按钮；还不够就把语言名省略，绝不挤扁按钮
-            LangCapsule(myLang, partnerLang, onMyLang, onPartnerLang, onSwap, Modifier.widthIn(max = capsuleMax))
+            LangCapsule(myLang, partnerLang, onMyLang, onPartnerLang, onSwap, Modifier.widthIn(max = capsuleMax), commonLangs, onManageLangs)
             Spacer(Modifier.width(BAR_GAP))
             BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 // 按实际剩下的宽度算放得下几个按钮（每个都是完整大小），放不下的收进“更多”菜单
@@ -894,6 +901,8 @@ private fun LangCapsule(
     onPartnerLang: (Lang) -> Unit,
     onSwap: () -> Unit,
     modifier: Modifier = Modifier,
+    commonLangs: Set<Lang> = Lang.entries.toSet(),
+    onManageLangs: (() -> Unit)? = null,
 ) {
     var swaps by remember { mutableIntStateOf(0) }
     val spin by animateFloatAsState(swaps * 180f, tween(AppMotion.ENTER_MS), label = "swap")
@@ -901,19 +910,23 @@ private fun LangCapsule(
         modifier.clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LangHalf(tr("我说"), myLang, AppColors.Me, onMyLang, Modifier.weight(1f, fill = false), PaddingValues(start = 12.dp, end = 6.dp))
+        LangHalf(tr("我说"), myLang, AppColors.Me, onMyLang, Modifier.weight(1f, fill = false), PaddingValues(start = 12.dp, end = 6.dp), commonLangs, onManageLangs)
         IconButton(
             onClick = { swaps++; onSwap() },
             modifier = Modifier.size(32.dp),
         ) {
             Icon(Icons.Filled.SwapHoriz, tr("交换双方语言"), Modifier.size(18.dp).rotate(spin), tint = AppColors.TextDim)
         }
-        LangHalf(tr("对方说"), partnerLang, AppColors.Partner, onPartnerLang, Modifier.weight(1f, fill = false), PaddingValues(start = 6.dp, end = 12.dp))
+        LangHalf(tr("对方说"), partnerLang, AppColors.Partner, onPartnerLang, Modifier.weight(1f, fill = false), PaddingValues(start = 6.dp, end = 12.dp), commonLangs, onManageLangs)
     }
 }
 
 @Composable
-private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> Unit, modifier: Modifier = Modifier, inner: PaddingValues = PaddingValues(horizontal = 12.dp)) {
+private fun LangHalf(
+    caption: String, lang: Lang, dot: Color, onPick: (Lang) -> Unit, modifier: Modifier = Modifier, inner: PaddingValues = PaddingValues(horizontal = 12.dp),
+    commonLangs: Set<Lang> = Lang.entries.toSet(),
+    onManageLangs: (() -> Unit)? = null,
+) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         Row(
@@ -936,7 +949,8 @@ private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> 
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Lang.entries.forEach { l ->
+            // R114：只列常用语言（模型已下或在下），别的语言去“管理语言”里下载
+            Lang.entries.filter { it in commonLangs || it == lang }.forEach { l ->
                 DropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -949,6 +963,14 @@ private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> 
                     },
                     trailingIcon = { if (l == lang) Icon(Icons.Filled.Check, tr("已选"), tint = dot) },
                     onClick = { open = false; if (l != lang) onPick(l) },
+                )
+            }
+            if (onManageLangs != null) {
+                androidx.compose.material3.HorizontalDivider(color = AppColors.SurfaceHigh)
+                DropdownMenuItem(
+                    text = { Text(tr("管理语言…"), color = AppColors.Primary) },
+                    leadingIcon = { Icon(Icons.Filled.Add, null, tint = AppColors.Primary) },
+                    onClick = { open = false; onManageLangs() },
                 )
             }
         }
