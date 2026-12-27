@@ -139,12 +139,12 @@
 # budget=150
 # par=4
 
-# D-001T（12-27，泰语专攻线）：PoopeyASR 50M 对现用 Chao Phraya edge 快测（先小样本看能不能跑、差多少）
-langs=th
-cands=chaophraya-th,poopey-th,poopey-th-stream
+# D-001T（12-27，泰语专攻线）：第一步 PoopeyASR 100 句快测已跑（云端运行 52089615752：视频口语好 1.5～3 点，会议、朗读差 1～5 点）。
+# 第二步扩大样本定结论：泰语现用对 PoopeyASR 整段（流式慢约 10 倍且更差，不再测）；老挝吵时 TinyASR 对 phon-fc-lao（六语线那次 TinyASR 没取到模型）
+langs=th,lo
+cands=chaophraya-th,poopey-th,tiny-lo,phon-fc-lao
 conds=clean,phone,noisy
 concat=0
-limit=100
-budget=100
-corpora=tvspeech,lotusdis_val,commonvoice,fleurs
-par=3
+limit=400
+budget=200
+par=4
