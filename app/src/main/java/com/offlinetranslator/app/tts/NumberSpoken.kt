@@ -27,12 +27,17 @@ object NumberSpoken {
     }
 
     // ---------- 共用 ----------
-    private val THOUSANDS = Regex("""(?U)(?<=\d),(?=\d{3}(?!\d))""")
-    private val PHONE = Regex("""(?U)(?<![\d.])(?:0\d+(?:[ \-]\d+)*|\d+(?:[ \-]\d+)+)(?!\d|\.\d)""")
-    private val DECIMAL = Regex("""(?U)(\d+)\.(\d+)""")
-    private val INT = Regex("""(?U)\d+""")
-    private val SPACES = Regex("""(?U)\s+""")
-    private val SPACE_PUNCT = Regex("""(?U)\s+([.,!?])""")
+    /** \d、\s、\b 按 Unicode 算（和 Python re 一致）。安卓的 ICU 正则不认 (?U)（模拟器上类初始化就报 PatternSyntaxException），
+     *  ICU 默认就按 Unicode 算，所以编不过时去掉 (?U) 再编。 */
+    private fun rx(p: String, vararg o: RegexOption): Regex =
+        try { Regex("(?U)$p", o.toSet()) } catch (e: java.util.regex.PatternSyntaxException) { Regex(p, o.toSet()) }
+
+    private val THOUSANDS = rx("""(?<=\d),(?=\d{3}(?!\d))""")
+    private val PHONE = rx("""(?<![\d.])(?:0\d+(?:[ \-]\d+)*|\d+(?:[ \-]\d+)+)(?!\d|\.\d)""")
+    private val DECIMAL = rx("""(\d+)\.(\d+)""")
+    private val INT = rx("""\d+""")
+    private val SPACES = rx("""\s+""")
+    private val SPACE_PUNCT = rx("""\s+([.,!?])""")
     private val LATIN = Regex("[A-Za-z]")
 
     private fun digitOf(c: Char) = Character.digit(c, 10)
@@ -100,11 +105,11 @@ object NumberSpoken {
     private fun tlN(s: String, w: TL) = if (s.length <= 12) tlNumber(s.toLong(), w) else tlDigitwise(s, w)
 
     private const val LOCAL_DIGITS = "໐໑໒໓໔໕໖໗໘໙๐๑๒๓๔๕๖๗๘๙"
-    private val TL_CLOCK = Regex("""(?U)(?<![\d.])(\d{1,2}):(\d{2})(?!\d)""")
-    private val TL_DATE = Regex("""(?U)(?<![\d./])(\d{1,2})/(\d{1,2})(?![\d/])""")
-    private val TL_CODE = Regex("""(?U)(?<![A-Za-z])([A-Za-z]{1,3})[ \-]?(\d*)(?![A-Za-z])""")
-    private val TL_PERCENT = Regex("""(?U)\s*%""")
-    private val NON_DIGIT = Regex("""(?U)\D""")
+    private val TL_CLOCK = rx("""(?<![\d.])(\d{1,2}):(\d{2})(?!\d)""")
+    private val TL_DATE = rx("""(?<![\d./])(\d{1,2})/(\d{1,2})(?![\d/])""")
+    private val TL_CODE = rx("""(?<![A-Za-z])([A-Za-z]{1,3})[ \-]?(\d*)(?![A-Za-z])""")
+    private val TL_PERCENT = rx("""\s*%""")
+    private val NON_DIGIT = rx("""\D""")
 
     private fun thLo(text0: String, w: TL): String {
         // MMS 的字表里没有合写的 ำ/ຳ 和 ໜ/ໝ（“ทำ”“น้ำ”“ໜຶ່ງ”“ທັງໝົດ”会丢音），NFKC 拆成字表里有的 ํา/ໍາ、ຫນ/ຫມ（读音不变）
@@ -199,12 +204,12 @@ object NumberSpoken {
     private fun enDigits(s: String) = s.filter { it.isDigit() }.map { EN_ONES[digitOf(it)] }.joinToString(" ")
     private fun enN(s: String) = if (s.length <= 12) enNumber(s.toLong()) else enDigits(s)
 
-    private val EN_LETTERS = Regex("""(?U)(?<![A-Za-z])([A-Z]{1,3})(\d{3,})(?![\dA-Za-z])""")
-    private val EN_CLOCK = Regex("""(?U)(?<![\d.])(\d{1,2}):(\d{2})(?!\d)(\s*(?:[ap]\.?m\.?)?)""", RegexOption.IGNORE_CASE)
-    private val EN_ORDINAL = Regex("""(?U)(?<![\d.])(\d+)(?:st|nd|rd|th)\b""")
-    private val EN_YEAR = Regex("""(?U)(?i)\b(in|since|year|from|until|till|by|before|after|around|of|born|back to)(\s+)(1[1-9]\d\d|20\d\d)\b(?![.,]\d|\s*%)""")
-    private val LETTER_DIGIT = Regex("""(?U)(?<=[A-Za-z])(?=\d)""")
-    private val EN_PERCENT = Regex("""(?U)(\d+)\s*%""")
+    private val EN_LETTERS = rx("""(?<![A-Za-z])([A-Z]{1,3})(\d{3,})(?![\dA-Za-z])""")
+    private val EN_CLOCK = rx("""(?<![\d.])(\d{1,2}):(\d{2})(?!\d)(\s*(?:[ap]\.?m\.?)?)""", RegexOption.IGNORE_CASE)
+    private val EN_ORDINAL = rx("""(?<![\d.])(\d+)(?:st|nd|rd|th)\b""")
+    private val EN_YEAR = rx("""(?i)\b(in|since|year|from|until|till|by|before|after|around|of|born|back to)(\s+)(1[1-9]\d\d|20\d\d)\b(?![.,]\d|\s*%)""")
+    private val LETTER_DIGIT = rx("""(?<=[A-Za-z])(?=\d)""")
+    private val EN_PERCENT = rx("""(\d+)\s*%""")
 
     private fun en(text: String): String {
         if (text.none { it.isDigit() }) return text
@@ -237,9 +242,9 @@ object NumberSpoken {
         'K' to "开", 'L' to "艾勒", 'M' to "艾姆", 'N' to "恩", 'O' to "欧", 'P' to "皮", 'Q' to "丘", 'R' to "阿尔", 'S' to "艾斯", 'T' to "提",
         'U' to "优", 'V' to "维", 'W' to "达不溜", 'X' to "艾克斯", 'Y' to "歪", 'Z' to "贼",
     )
-    private val ZH_PERCENT = Regex("""(?U)(\d+(?:\.\d+)?)\s*[%％]""")
+    private val ZH_PERCENT = rx("""(\d+(?:\.\d+)?)\s*[%％]""")
     /** 只换“像编号的”字母：全大写 1–4 个、或紧挨着数字的（CA123、B12、5G）；普通英文单词不动 */
-    private val ZH_CODE = Regex("""(?U)(?<![A-Za-z])(?:[A-Z]{1,4}(?![a-z])|[A-Za-z]{1,3}(?=\d)|(?<=\d)[A-Za-z]{1,2})(?![A-Za-z])""")
+    private val ZH_CODE = rx("""(?<![A-Za-z])(?:[A-Z]{1,4}(?![a-z])|[A-Za-z]{1,3}(?=\d)|(?<=\d)[A-Za-z]{1,2})(?![A-Za-z])""")
 
     private fun zh(text: String): String {
         var t = ZH_PERCENT.replace(text) { m -> "百分之" + m.groupValues[1] }
@@ -296,15 +301,15 @@ object NumberSpoken {
     private fun jaN(s: String) = if (s.length <= 12) jaNumber(s.toLong()) else jaDigits(s)
     private fun jaDigits(s: String) = s.filter { it.isDigit() }.map { JA_D[digitOf(it)] }.joinToString("")
 
-    private val JA_HM = Regex("""(?U)(\d{1,2})時(\d{1,2})分""")
-    private val JA_CLOCK = Regex("""(?U)(?<![\d.])(\d{1,2}):(\d{2})(?!\d)""")
-    private val JA_H = Regex("""(?U)(\d{1,2})時""")
-    private val JA_M = Regex("""(?U)(\d{1,2})分""")
-    private val JA_MON = Regex("""(?U)(\d{1,2})月""")
-    private val JA_DAYRE = Regex("""(?U)(\d{1,2})日""")
+    private val JA_HM = rx("""(\d{1,2})時(\d{1,2})分""")
+    private val JA_CLOCK = rx("""(?<![\d.])(\d{1,2}):(\d{2})(?!\d)""")
+    private val JA_H = rx("""(\d{1,2})時""")
+    private val JA_M = rx("""(\d{1,2})分""")
+    private val JA_MON = rx("""(\d{1,2})月""")
+    private val JA_DAYRE = rx("""(\d{1,2})日""")
     private val GROUP_SPLIT = Regex("[ \\-]")
-    private val AFTER_LETTERS_3 = Regex("""(?U)(?<=[A-Za-z])(\d{3,})""")
-    private val JA_PERCENT = Regex("""(?U)(\d+)\s*[%％]""")
+    private val AFTER_LETTERS_3 = rx("""(?<=[A-Za-z])(\d{3,})""")
+    private val JA_PERCENT = rx("""(\d+)\s*[%％]""")
 
     private fun ja(text: String): String {
         if (text.none { it.isDigit() }) return text
@@ -365,10 +370,10 @@ object NumberSpoken {
     private fun koN(s: String) = if (s.length <= 12) koNumber(s.toLong()) else koDigits(s)
     private fun koDigits(s: String, d: List<String> = KO_D) = s.filter { it.isDigit() }.map { d[digitOf(it)] }.joinToString("")
 
-    private val KO_CLOCK = Regex("""(?U)(?<![\d.])(\d{1,2}):(\d{2})(?!\d)""")
-    private val KO_MONTH = Regex("""(?U)(?<![\d.])(6|10)(\s*)월""")
-    private val KO_NATIVE = Regex("""(?U)(?<![\d.])(\d{1,2})(\s*)(""" + KO_NATIVE_COUNTERS.joinToString("|") + ")")
-    private val KO_PERCENT = Regex("""(?U)(\d+)\s*[%％]""")
+    private val KO_CLOCK = rx("""(?<![\d.])(\d{1,2}):(\d{2})(?!\d)""")
+    private val KO_MONTH = rx("""(?<![\d.])(6|10)(\s*)월""")
+    private val KO_NATIVE = rx("""(?<![\d.])(\d{1,2})(\s*)(""" + KO_NATIVE_COUNTERS.joinToString("|") + ")")
+    private val KO_PERCENT = rx("""(\d+)\s*[%％]""")
 
     private fun ko(text: String): String {
         if (text.none { it.isDigit() }) return text
@@ -437,11 +442,11 @@ object NumberSpoken {
     private fun viN(s: String) = if (s.length <= 12) viNumber(s.toLong()) else viDigits(s)
     private fun viDigits(s: String) = s.filter { it.isDigit() }.map { VI_D[digitOf(it)] }.joinToString(" ")
 
-    private val VI_CLOCK = Regex("""(?U)(?<![\d.,])(\d{1,2}):(\d{2})(?!\d)""")
-    private val VI_DATE = Regex("""(?U)(?<![\d./])(\d{1,2})/(\d{1,2})(?![\d/])""")
-    private val VI_DOT_THOUSANDS = Regex("""(?U)(?<![\d.,])\d{1,3}(?:\.\d{3})+(?![\d,]|\.\d)""")
-    private val VI_DECIMAL = Regex("""(?U)(\d+)[.,](\d+)""")
-    private val VI_PERCENT = Regex("""(?U)(\d+)\s*[%％]""")
+    private val VI_CLOCK = rx("""(?<![\d.,])(\d{1,2}):(\d{2})(?!\d)""")
+    private val VI_DATE = rx("""(?<![\d./])(\d{1,2})/(\d{1,2})(?![\d/])""")
+    private val VI_DOT_THOUSANDS = rx("""(?<![\d.,])\d{1,3}(?:\.\d{3})+(?![\d,]|\.\d)""")
+    private val VI_DECIMAL = rx("""(\d+)[.,](\d+)""")
+    private val VI_PERCENT = rx("""(\d+)\s*[%％]""")
 
     private fun vi(text: String): String {
         if (text.none { it.isDigit() }) return text
