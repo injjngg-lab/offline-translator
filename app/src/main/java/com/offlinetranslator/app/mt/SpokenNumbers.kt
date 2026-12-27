@@ -7,7 +7,8 @@ import com.offlinetranslator.app.core.Lang
  * （SpokenNumbersTest 用 tests/bench/gen_spoken_numbers_expected.py 生成的期望值核对）。
  *
  * 时间数字用例里 1.8B 把泰语 หนึ่งทุ่มครึ่ง（晚上七点半）译成“晚上十点半”、越南语 ba trăm năm mươi nghìn（35 万）译成“三百五万”；
- * 换成 19:30 / 350.000 就都对了。只改喂给翻译的文字，屏幕上的识别结果不变。规则和不动的情况见 Python 文件开头说明。
+ * 换成 19:30 / 350.000 就都对了。B2（12-27）补韩语、日语、老挝语（cases_spoken_num.jsonl 里快模型把 칠백이 호、八時五分 等翻错）。
+ *只改喂给翻译的文字，屏幕上的识别结果不变。规则和不动的情况见 Python 文件开头说明。
  */
 object SpokenNumbers {
     private val TH_NUM = mapOf(
@@ -99,9 +100,176 @@ object SpokenNumbers {
         return out.toString()
     }
 
+    /** Python re.sub 的回调能看到整句（m.string）；Kotlin 的 MatchResult 看不到，所以把原句一起传进去 */
+    private fun sub(re: Regex, text: String, f: (MatchResult, String) -> String): String = re.replace(text) { f(it, text) }
+
+    // ------------------------------------------------------------ 韩语（B2，12-27）：规则和不动的情况见 Python 文件
+    private val KO_DIGIT = mapOf('일' to 1, '이' to 2, '삼' to 3, '사' to 4, '오' to 5, '육' to 6, '칠' to 7, '팔' to 8, '구' to 9, '공' to 0)
+    private val KO_SMALL = mapOf('십' to 10L, '백' to 100L, '천' to 1000L)
+    private val KO_BIG = mapOf('만' to 10_000L, '억' to 100_000_000L)
+    private val KO_UNIT = listOf("원", "번", "호", "년", "분", "층", "일", "월", "초", "달러", "미터", "킬로", "퍼센트", "개월", "주", "인분", "세", "호선", "번째", "등")
+    private val KO_NATIVE_H = mapOf("한" to 1, "두" to 2, "세" to 3, "네" to 4, "다섯" to 5, "여섯" to 6, "일곱" to 7, "여덟" to 8, "아홉" to 9, "열" to 10, "열한" to 11, "열두" to 12)
+    private const val KO_NUM = "(?:[일이삼사오육칠팔구십백천]|만 ?|억 ?)+"
+    private val KO_RE = Regex("(?<![가-힣0-9])($KO_NUM) ?(" + KO_UNIT.sortedByDescending { it.length }.joinToString("|") + ")")
+    private val KO_H = Regex("(?<![가-힣])(" + KO_NATIVE_H.keys.sortedByDescending { it.length }.joinToString("|") +
+        ") 시(?!간|장|청|작|험|계|골|내|민|설|기|절|합|인|각|점|키|켜|도|선|대|원|체|외|즌|트|스|리|드|즈|킨)")
+    private val DIGIT_BEFORE = Regex("[0-9] ?$")
+
+    private fun koValue(t: String): Long {
+        var total = 0L; var section = 0L; var cur = 0L
+        for (ch in t.replace(" ", "")) {
+            when (ch) {
+                in KO_DIGIT -> cur = KO_DIGIT.getValue(ch).toLong()
+                in KO_SMALL -> { section += (if (cur == 0L) 1L else cur) * KO_SMALL.getValue(ch); cur = 0 }
+                in KO_BIG -> { total += (if (section + cur == 0L) 1L else section + cur) * KO_BIG.getValue(ch); section = 0; cur = 0 }
+            }
+        }
+        return total + section + cur
+    }
+
+    private fun koNum(m: MatchResult, s: String): String {
+        if (DIGIT_BEFORE.containsMatchIn(s.substring(0, m.range.first))) return m.value
+        val core = m.groupValues[1].replace(" ", "")
+        val unit = m.groupValues[2]
+        val multi = core.length >= 2 || core[0] in KO_SMALL || core[0] in KO_BIG
+        if (!multi && (' ' !in m.value || core == "이" || (unit in setOf("일", "주", "세", "등") && core in setOf("이", "사", "오", "구")))) return m.value
+        if (core.length >= 2 && core.all { it in KO_DIGIT } && unit !in setOf("번", "호", "호선")) return m.value
+        return "${koValue(core)}$unit"
+    }
+
+    private fun ko(text: String): String =
+        KO_H.replace(sub(KO_RE, text, ::koNum)) { "${KO_NATIVE_H.getValue(it.groupValues[1])}시" }
+
+    // ------------------------------------------------------------ 日语（B2）
+    private val JA_DIGIT = mapOf('〇' to 0, '零' to 0, '一' to 1, '二' to 2, '三' to 3, '四' to 4, '五' to 5, '六' to 6, '七' to 7, '八' to 8, '九' to 9)
+    private val JA_SMALL = mapOf('十' to 10L, '百' to 100L, '千' to 1000L)
+    private val JA_BIG = mapOf('万' to 10_000L, '億' to 100_000_000L)
+    private val JA_UNIT = listOf("円", "号室", "号", "番線", "番", "階", "年", "歳", "人", "回", "分", "秒", "メートル", "キロ", "ドル", "ページ", "枚", "杯", "個",
+        "本", "台", "泊", "日間", "日", "月", "パーセント", "%", "ヶ月", "か月", "カ月", "週間", "時間", "度", "グラム", "cm", "km")
+    private const val JN = "〇零一二三四五六七八九十百千万億"
+    private val JA_TIME = Regex("(?<![${JN}0-9０-９何数])([〇一二三四五六七八九十]{1,3})時(?:([〇一二三四五六七八九十]{1,3})分|(半))?")
+    private val JA_NUM = Regex("(?<![${JN}0-9０-９何数])([$JN]{2,})(?=(?:" + JA_UNIT.sortedByDescending { it.length }.joinToString("|") + "))")
+    private val JA_SEQ = Regex("(?<![$JN])([〇一二三四五六七八九]{3,})(?![$JN])")
+    private val JA_ICHIJI = listOf("停止", "的", "期", "保", "預", "金", "帰", "休", "退", "中断", "解", "払", "滞", "閉", "しのぎ", "代", "は")
+
+    private fun jaValue(t: String): Long {
+        if (t.all { it in JA_DIGIT }) return t.map { JA_DIGIT.getValue(it) }.joinToString("").toLong()
+        var total = 0L; var section = 0L; var cur = 0L
+        for (ch in t) {
+            when (ch) {
+                in JA_DIGIT -> cur = if (cur != 0L) cur * 10 + JA_DIGIT.getValue(ch) else JA_DIGIT.getValue(ch).toLong()
+                in JA_SMALL -> { section += (if (cur == 0L) 1L else cur) * JA_SMALL.getValue(ch); cur = 0 }
+                in JA_BIG -> { total += (if (section + cur == 0L) 1L else section + cur) * JA_BIG.getValue(ch); section = 0; cur = 0 }
+            }
+        }
+        return total + section + cur
+    }
+
+    private fun jaTime(m: MatchResult, s: String): String {
+        val min = m.groups[2]?.value
+        val half = m.groups[3]?.value
+        if (m.groupValues[1] == "一" && min == null && half == null && JA_ICHIJI.any { s.startsWith(it, m.range.last + 1) }) return m.value
+        val h = jaValue(m.groupValues[1])
+        if (h !in 0..24) return m.value
+        if (min != null) {
+            val mi = jaValue(min)
+            return if (mi in 0..59) "${h}時%02d分".format(java.util.Locale.ROOT, mi) else m.value
+        }
+        return if (half != null) "${h}時半" else "${h}時"
+    }
+
+    private fun ja(text: String): String {
+        var t = sub(JA_TIME, text, ::jaTime)
+        t = JA_NUM.replace(t) { jaValue(it.groupValues[1]).toString() }
+        return JA_SEQ.replace(t) { m -> m.groupValues[1].map { JA_DIGIT.getValue(it) }.joinToString("") }
+    }
+
+    // ------------------------------------------------------------ 老挝语（B2）
+    private val LO_NUM = mapOf(
+        "ໜຶ່ງ" to 1, "ນຶ່ງ" to 1, "ສອງ" to 2, "ສາມ" to 3, "ສີ່" to 4, "ຫ້າ" to 5, "ຫົກ" to 6, "ເຈັດ" to 7, "ແປດ" to 8, "ເກົ້າ" to 9, "ສິບ" to 10,
+        "ສິບເອັດ" to 11, "ສິບສອງ" to 12,
+    )
+    private const val LN = "(ສິບເອັດ|ສິບສອງ|ສິບ|ໜຶ່ງ|ນຶ່ງ|ສອງ|ສາມ|ສີ່|ຫ້າ|ຫົກ|ເຈັດ|ແປດ|ເກົ້າ|[0-9]{1,2})"
+    private const val LHALF = "(\\s?ເຄິ່ງ)?"
+    private const val LMIN = "(?:\\s?(ສິບເອັດ|ສິບສອງ|ສິບ|ຊາວ|ສາມສິບ|ສີ່ສິບ|ຫ້າສິບ|ໜຶ່ງ|ສອງ|ສາມ|ສີ່|ຫ້າ|ຫົກ|ເຈັດ|ແປດ|ເກົ້າ)(?:(ເອັດ|ໜຶ່ງ|ສອງ|ສາມ|ສີ່|ຫ້າ|ຫົກ|ເຈັດ|ແປດ|ເກົ້າ))?\\s?ນາທີ)?"
+    private val LO_DIG = mapOf("ສູນ" to 0, "ໜຶ່ງ" to 1, "ນຶ່ງ" to 1, "ເອັດ" to 1, "ສອງ" to 2, "ສາມ" to 3, "ສີ່" to 4, "ຫ້າ" to 5, "ຫົກ" to 6, "ເຈັດ" to 7, "ແປດ" to 8, "ເກົ້າ" to 9)
+    private val LO_SCALE = mapOf("ສິບ" to 10L, "ຮ້ອຍ" to 100L, "ພັນ" to 1000L, "ໝື່ນ" to 10_000L, "ແສນ" to 100_000L, "ລ້ານ" to 1_000_000L)
+    private const val LO_TOK_P = "ສູນ|ໜຶ່ງ|ນຶ່ງ|ເອັດ|ສອງ|ສາມ|ສີ່|ຫ້າ|ຫົກ|ເຈັດ|ແປດ|ເກົ້າ|ສິບ|ຊາວ|ຮ້ອຍ|ພັນ|ໝື່ນ|ແສນ|ລ້ານ"
+    private val LO_TOK = Regex(LO_TOK_P)
+    private val LO_BIG = Regex("((?:$LO_TOK_P)+)(?=\\s?(?:ກີບ|ບາດ|ໂດລາ|ແມັດ|ກິໂລ|ຄົນ|ປີ|ເທື່ອ|ມື້|ຊົ່ວໂມງ|ນາທີ|ວິນາທີ|ເປີເຊັນ|ໂຕ|ອັນ|ໃບ|ຈອກ|ໜ່ວຍ|ຫ້ອງ))")
+    private val LO_AFTER = Regex("(ເບີ|ສາຍ|ປີ|ຊັ້ນ|ຫ້ອງ|ອາຍຸ)\\s?((?:$LO_TOK_P)+)")
+    private val LO_NIGHT = Regex("ຄືນ|ແລງ|ຄ່ຳ|ທຸ່ມ")
+
+    private fun loToks(t: String) = LO_TOK.findAll(t).map { it.value }.toList()
+
+    private fun loValue(t: String): Long {
+        val toks = loToks(t)
+        if (toks.size >= 2 && toks.all { it in LO_DIG }) return toks.joinToString("") { LO_DIG.getValue(it).toString() }.toLong()
+        var total = 0L; var section = 0L; var cur = 0L
+        for (w in toks) {
+            when (w) {
+                in LO_DIG -> cur = LO_DIG.getValue(w).toLong()
+                "ຊາວ" -> section += 20
+                "ສິບ" -> { section += (if (cur == 0L) 1L else cur) * 10; cur = 0 }
+                "ຮ້ອຍ" -> { section += (if (cur == 0L) 1L else cur) * 100; cur = 0 }
+                else -> { total += (if (section + cur == 0L) 1L else section + cur) * LO_SCALE.getValue(w); section = 0; cur = 0 }
+            }
+        }
+        return total + section + cur
+    }
+
+    private fun loN(s: String): Int = if (s.all { it in '0'..'9' }) s.toInt() else LO_NUM.getValue(s)
+    private fun loMin(a: String?, b: String?): Int? = if (a.isNullOrEmpty()) null else loValue(a + (b ?: "")).toInt().takeIf { it in 0..59 }
+    private fun loHm(h: Int, half: String?, mi: Int? = null): String =
+        " %02d:%s ".format(java.util.Locale.ROOT, h, mi?.let { "%02d".format(java.util.Locale.ROOT, it) } ?: if (!half.isNullOrEmpty()) "30" else "00")
+
+    private val LO_RULES: List<Pair<Regex, (MatchResult, String) -> String>> = listOf(
+        Regex("ຕີ\\s?$LN$LHALF(?!\\s?(?:ເທື່ອ|ຄັ້ງ))") to { m, _ -> loN(m.groupValues[1]).let { if (it in 1..5) loHm(it, g(m, 2)) else m.value } },
+        Regex("$LN\\s?ທຸ່ມ$LHALF$LMIN") to { m, _ -> loN(m.groupValues[1]).let { if (it in 1..5) loHm(18 + it, g(m, 2), loMin(g(m, 3), g(m, 4))) else m.value } },
+        Regex("ບ່າຍ\\s?(?:$LN\\s?)?ໂມງ$LHALF$LMIN") to { m, _ ->
+            val k = g(m, 1)?.let { loN(it) }
+            if (k == null || k in 1..5) loHm(12 + (k ?: 1), g(m, 2), loMin(g(m, 3), g(m, 4))) else m.value
+        },
+        Regex("$LN\\s?ໂມງ\\s?ແລງ$LHALF") to { m, _ -> loN(m.groupValues[1]).let { if (it in 4..6) loHm(12 + it, g(m, 2)) else m.value } },
+        Regex("$LN\\s?ໂມງ\\s?ເຊົ້າ$LHALF$LMIN") to { m, _ -> loN(m.groupValues[1]).let { if (it in 5..11) loHm(it, g(m, 2), loMin(g(m, 3), g(m, 4))) else m.value } },
+        Regex("$LN\\s?ໂມງ$LHALF$LMIN\\s?(?:ກາງຄືນ|ຄືນ|ຄ່ຳ)(?!ນີ້)") to { m, _ ->
+            loN(m.groupValues[1]).let { if (it in 6..12) loHm(if (it != 12) it % 12 + 12 else 0, g(m, 2), loMin(g(m, 3), g(m, 4))) else m.value }
+        },
+        Regex("$LN\\s?ໂມງ$LHALF$LMIN(?!\\s?(?:ເຊົ້າ|ແລງ|ກວ່າ|ບ່າຍ|[0-9]))") to { m, s ->
+            var h = loN(m.groupValues[1])
+            if (h !in 7..12) m.value else {
+                if (h != 12 && LO_NIGHT.containsMatchIn(s.substring(maxOf(0, m.range.first - 12), m.range.first))) h += 12
+                loHm(h, g(m, 2), loMin(g(m, 3), g(m, 4)))
+            }
+        },
+        Regex("ທ່ຽງຄືນ") to { _, _ -> " 00:00 " },
+        LO_BIG to { m, s ->
+            val before = s.substring(maxOf(0, m.range.first - 4), m.range.first)
+            val toks = loToks(m.groupValues[1])
+            when {
+                DIGIT_BEFORE.containsMatchIn(before) || before.endsWith("ຫຼາຍ") || before.endsWith("ຫລາຍ") -> m.value
+                toks.all { it in LO_DIG } -> m.value
+                toks.size >= 2 || m.groupValues[1] in LO_SCALE || m.groupValues[1] == "ຊາວ" -> " ${loValue(m.groupValues[1])} "
+                else -> m.value
+            }
+        },
+        LO_AFTER to { m, _ ->
+            if (loToks(m.groupValues[2]).size >= 2 || m.groupValues[1] in setOf("ຊັ້ນ", "ເບີ", "ສາຍ")) "${m.groupValues[1]} ${loValue(m.groupValues[2])} " else m.value
+        },
+    )
+
+    private fun lo(text: String): String {
+        var t = text
+        for ((re, f) in LO_RULES) t = sub(re, t, f)
+        return t.replace(Regex(" {2,}"), " ").trim()
+    }
+
     fun normalize(text: String, lang: Lang): String = when (lang) {
         Lang.TH -> th(text)
         Lang.VI -> vi(text)
+        Lang.KO -> ko(text)
+        Lang.JA -> ja(text)
+        Lang.LO -> lo(text)
         else -> text
     }
 }

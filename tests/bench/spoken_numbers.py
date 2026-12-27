@@ -122,11 +122,221 @@ def _vi(text):
     return "".join(out)
 
 
+# ---------------------------------------------------------------- 韩语（B2，12-27）
+# 快模型把 칠백이 호 译成“七百号”、만 이천 원 译成“两千韩元”、여덟 시 오 분 译成“八点五十分”（tests/general/cases_spoken_num.jsonl，30 句错 7 句）。
+# 只改：①汉字词数字串（含 십/백/천/만/억 至少一个、或两个以上字）后面紧跟（可隔一个空格）计量词；②单个汉字词数字 + 空格 + 计量词（이 分 除外：“이 분”= 这位）；
+# ③固有词钟点 한/두/세/…/열두 + 空格 + 시。前面必须是开头或空格（不拆词）。
+KO_DIGIT = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9, "공": 0}
+KO_SMALL = {"십": 10, "백": 100, "천": 1000}
+KO_BIG = {"만": 10000, "억": 100000000}
+KO_UNIT = ("원", "번", "호", "년", "분", "층", "일", "월", "초", "달러", "미터", "킬로", "퍼센트", "개월", "주", "인분", "세", "호선", "번째", "등")
+KO_NATIVE_H = {"한": 1, "두": 2, "세": 3, "네": 4, "다섯": 5, "여섯": 6, "일곱": 7, "여덟": 8, "아홉": 9, "열": 10, "열한": 11, "열두": 12}
+_KO_NUM = r"(?:[일이삼사오육칠팔구십백천]|만 ?|억 ?)+"
+_KO_UNIT = "(?:" + "|".join(sorted(KO_UNIT, key=len, reverse=True)) + ")"
+_KO_RE = re.compile(r"(?<![가-힣0-9])(" + _KO_NUM + r") ?(" + _KO_UNIT + r")")
+_KO_H = re.compile(r"(?<![가-힣])(" + "|".join(sorted(KO_NATIVE_H, key=len, reverse=True)) + r") 시(?!간|장|청|작|험|계|골|내|민|설|기|절|합|인|각|점|키|켜|도|선|대|원|체|외|즌|트|스|리|드|즈|킨)")
+
+
+def _ko_value(t):
+    t = t.replace(" ", "")
+    total = section = cur = 0
+    for ch in t:
+        if ch in KO_DIGIT:
+            cur = KO_DIGIT[ch]
+        elif ch in KO_SMALL:
+            section += (cur or 1) * KO_SMALL[ch]
+            cur = 0
+        elif ch in KO_BIG:
+            total += ((section + cur) or 1) * KO_BIG[ch]
+            section = cur = 0
+    return total + section + cur
+
+
+def _ko_num(m):
+    if re.search(r"[0-9] ?$", m.string[:m.start()]):
+        return m.group(0)   # “3 만원”：前面已是阿拉伯数字，不再改
+    num, unit = m.group(1), m.group(2)
+    core = num.replace(" ", "")
+    multi = len(core) >= 2 or core in KO_SMALL or core in KO_BIG
+    if not multi:
+        # 单个数字字：要和计量词隔空格（“오 분”），“이 분”是“这位”，“이 일/사 일”也太常见（这件事/买），不改
+        if " " not in m.group(0) or core == "이" or (unit in ("일", "주", "세", "등") and core in ("이", "사", "오", "구")):
+            return m.group(0)
+    if all(c in KO_DIGIT for c in core) and len(core) >= 2 and unit not in ("번", "호", "호선"):
+        return m.group(0)   # 两个以上纯数字字连读只在号码里（공일공），别的地方多半是词
+    return f"{_ko_value(core)}{unit}"
+
+
+def _ko(text):
+    text = _KO_RE.sub(_ko_num, text)
+    text = _KO_H.sub(lambda m: f"{KO_NATIVE_H[m.group(1)]}시", text)
+    return text
+
+
+# ---------------------------------------------------------------- 日语（B2）
+# 快模型把 九時十分 译成“九点刚好”、八時五分 译成“八点五十分”、七百二号室 译成“七百二号”。只改：①钟点 N時（M分 / 半）；
+# ②两个字以上的汉字数字（含十百千万或〇）后面紧跟计量词；③三个以上连着的单个数字字（二〇二六、〇九〇）。“十分”（足够）、“一番”“一人”这类不动。
+JA_DIGIT = {"〇": 0, "零": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+JA_SMALL = {"十": 10, "百": 100, "千": 1000}
+JA_BIG = {"万": 10000, "億": 100000000}
+JA_UNIT = ("円", "号室", "号", "番線", "番", "階", "年", "歳", "人", "回", "分", "秒", "メートル", "キロ", "ドル", "ページ", "枚", "杯", "個",
+           "本", "台", "泊", "日間", "日", "月", "パーセント", "%", "ヶ月", "か月", "カ月", "週間", "時間", "度", "グラム", "cm", "km")
+_JN = "〇零一二三四五六七八九十百千万億"
+_JA_UNIT = "(?:" + "|".join(sorted(JA_UNIT, key=len, reverse=True)) + ")"
+_JA_TIME = re.compile(r"(?<![" + _JN + r"0-9０-９何数])([〇一二三四五六七八九十]{1,3})時(?:([〇一二三四五六七八九十]{1,3})分|(半))?")
+_JA_NUM = re.compile(r"(?<![" + _JN + r"0-9０-９何数])([" + _JN + r"]{2,})(?=" + _JA_UNIT + r")")
+_JA_SEQ = re.compile(r"(?<![" + _JN + r"])([〇一二三四五六七八九]{3,})(?![" + _JN + r"])")
+
+
+def _ja_value(t):
+    if all(c in JA_DIGIT for c in t):
+        return int("".join(str(JA_DIGIT[c]) for c in t))
+    total = section = cur = 0
+    for ch in t:
+        if ch in JA_DIGIT:
+            cur = cur * 10 + JA_DIGIT[ch] if cur else JA_DIGIT[ch]
+        elif ch in JA_SMALL:
+            section += (cur or 1) * JA_SMALL[ch]
+            cur = 0
+        elif ch in JA_BIG:
+            total += ((section + cur) or 1) * JA_BIG[ch]
+            section = cur = 0
+    return total + section + cur
+
+
+_JA_ICHIJI = ("停止", "的", "期", "保", "預", "金", "帰", "休", "退", "中断", "解", "払", "滞", "閉", "しのぎ", "代", "は")
+
+
+def _ja_time(m):
+    if m.group(1) == "一" and not m.group(2) and not m.group(3) and m.string[m.end():].startswith(_JA_ICHIJI):
+        return m.group(0)   # 一時停止 / 一時的 / 一時は（一度）是“暂时”，不是一点
+    h = _ja_value(m.group(1))
+    if not 0 <= h <= 24:
+        return m.group(0)
+    if m.group(2):
+        mi = _ja_value(m.group(2))
+        return f"{h}時{mi:02d}分" if 0 <= mi < 60 else m.group(0)
+    return f"{h}時半" if m.group(3) else f"{h}時"
+
+
+def _ja(text):
+    text = _JA_TIME.sub(_ja_time, text)
+    text = _JA_NUM.sub(lambda m: str(_ja_value(m.group(1))), text)
+    text = _JA_SEQ.sub(lambda m: "".join(str(JA_DIGIT[c]) for c in m.group(1)), text)
+    return text
+
+
+# ---------------------------------------------------------------- 老挝语（B2）：钟点说法和泰语一样（ຕີ、ທຸ່ມ、ບ່າຍ…ໂມງ、…ໂມງແລງ/ເຊົ້າ、ທ່ຽງຄືນ），
+# 另加 “N ໂມງ M ນາທີ”；大数字只在后面跟钱/计量词时改（ສາມ 也在 ສາມາດ 里、ແສນ 也在 ແສນດີ 里，不能见字就改）。
+LO_NUM = {"ໜຶ່ງ": 1, "ນຶ່ງ": 1, "ສອງ": 2, "ສາມ": 3, "ສີ່": 4, "ຫ້າ": 5, "ຫົກ": 6, "ເຈັດ": 7, "ແປດ": 8, "ເກົ້າ": 9, "ສິບ": 10,
+          "ສິບເອັດ": 11, "ສິບສອງ": 12}
+_LN = r"(ສິບເອັດ|ສິບສອງ|ສິບ|ໜຶ່ງ|ນຶ່ງ|ສອງ|ສາມ|ສີ່|ຫ້າ|ຫົກ|ເຈັດ|ແປດ|ເກົ້າ|[0-9]{1,2})"
+_LHALF = "(\\s?ເຄິ່ງ)?"
+_LMIN = "(?:\\s?(ສິບເອັດ|ສິບສອງ|ສິບ|ຊາວ|ສາມສິບ|ສີ່ສິບ|ຫ້າສິບ|ໜຶ່ງ|ສອງ|ສາມ|ສີ່|ຫ້າ|ຫົກ|ເຈັດ|ແປດ|ເກົ້າ)(?:(ເອັດ|ໜຶ່ງ|ສອງ|ສາມ|ສີ່|ຫ້າ|ຫົກ|ເຈັດ|ແປດ|ເກົ້າ))?\\s?ນາທີ)?"
+LO_DIG = {"ສູນ": 0, "ໜຶ່ງ": 1, "ນຶ່ງ": 1, "ເອັດ": 1, "ສອງ": 2, "ສາມ": 3, "ສີ່": 4, "ຫ້າ": 5, "ຫົກ": 6, "ເຈັດ": 7, "ແປດ": 8, "ເກົ້າ": 9}
+LO_SCALE = {"ສິບ": 10, "ຮ້ອຍ": 100, "ພັນ": 1000, "ໝື່ນ": 10000, "ແສນ": 100000, "ລ້ານ": 1000000}
+_LO_TOK = re.compile("ສູນ|ໜຶ່ງ|ນຶ່ງ|ເອັດ|ສອງ|ສາມ|ສີ່|ຫ້າ|ຫົກ|ເຈັດ|ແປດ|ເກົ້າ|ສິບ|ຊາວ|ຮ້ອຍ|ພັນ|ໝື່ນ|ແສນ|ລ້ານ")
+_LO_UNIT = "(?=\\s?(?:ກີບ|ບາດ|ໂດລາ|ແມັດ|ກິໂລ|ຄົນ|ປີ|ເທື່ອ|ມື້|ຊົ່ວໂມງ|ນາທີ|ວິນາທີ|ເປີເຊັນ|ໂຕ|ອັນ|ໃບ|ຈອກ|ໜ່ວຍ|ຫ້ອງ))"
+_LO_BIG = re.compile("((?:" + _LO_TOK.pattern + ")+)" + _LO_UNIT)
+_LO_AFTER = re.compile("(ເບີ|ສາຍ|ປີ|ຊັ້ນ|ຫ້ອງ|ອາຍຸ)\\s?((?:" + _LO_TOK.pattern + ")+)")
+
+
+def _lo_value(t):
+    toks = _LO_TOK.findall(t)
+    if len(toks) >= 2 and all(w in LO_DIG for w in toks):
+        return int("".join(str(LO_DIG[w]) for w in toks))   # ສອງສູນຫ້າ = 205（房号、门牌逐位念）
+    total = section = cur = 0
+    for w in toks:
+        if w in LO_DIG:
+            cur = LO_DIG[w]
+        elif w == "ຊາວ":
+            section += 20
+        elif w == "ສິບ":
+            section += (cur or 1) * 10
+            cur = 0
+        elif w == "ຮ້ອຍ":
+            section += (cur or 1) * 100
+            cur = 0
+        else:
+            k = LO_SCALE[w]
+            total += ((section + cur) or 1) * k
+            section = cur = 0
+    return total + section + cur
+
+
+def _lo_n(s):
+    return int(s) if s.isascii() and s.isdigit() else LO_NUM[s]
+
+
+def _lo_min(a, b):
+    if not a:
+        return None
+    v = _lo_value(a + (b or ""))
+    return v if 0 <= v < 60 else None
+
+
+def _lo(text):
+    def hm(h, half, mi=None):
+        return f" {h:02d}:{('30' if half else '00') if mi is None else f'{mi:02d}'} "
+
+    def rep(pat, f):
+        nonlocal text
+        text = re.sub(pat, f, text)
+
+    rep("ຕີ\\s?" + _LN + _LHALF + "(?!\\s?(?:ເທື່ອ|ຄັ້ງ))",
+        lambda m: hm(_lo_n(m.group(1)), m.group(2)) if 1 <= _lo_n(m.group(1)) <= 5 else m.group(0))
+    rep(_LN + "\\s?ທຸ່ມ" + _LHALF + _LMIN,
+        lambda m: hm(18 + _lo_n(m.group(1)), m.group(2), _lo_min(m.group(3), m.group(4))) if 1 <= _lo_n(m.group(1)) <= 5 else m.group(0))
+    rep("ບ່າຍ\\s?(?:" + _LN + "\\s?)?ໂມງ" + _LHALF + _LMIN,
+        lambda m: hm(12 + (_lo_n(m.group(1)) if m.group(1) else 1), m.group(2), _lo_min(m.group(3), m.group(4)))
+        if (not m.group(1) or 1 <= _lo_n(m.group(1)) <= 5) else m.group(0))
+    rep(_LN + "\\s?ໂມງ\\s?ແລງ" + _LHALF,
+        lambda m: hm(12 + _lo_n(m.group(1)), m.group(2)) if 4 <= _lo_n(m.group(1)) <= 6 else m.group(0))
+    rep(_LN + "\\s?ໂມງ\\s?ເຊົ້າ" + _LHALF + _LMIN,
+        lambda m: hm(_lo_n(m.group(1)), m.group(2), _lo_min(m.group(3), m.group(4))) if 5 <= _lo_n(m.group(1)) <= 11 else m.group(0))
+    # “N ໂມງ (ກາງ)ຄືນ / ຄ່ຳ” = 晚上 N 点
+    rep(_LN + "\\s?ໂມງ" + _LHALF + _LMIN + "\\s?(?:ກາງຄືນ|ຄືນ|ຄ່ຳ)(?!ນີ້)",
+        lambda m: hm(_lo_n(m.group(1)) % 12 + 12 if _lo_n(m.group(1)) != 12 else 0, m.group(2), _lo_min(m.group(3), m.group(4)))
+        if 6 <= _lo_n(m.group(1)) <= 12 else m.group(0))
+
+    # 不带 ເຊົ້າ/ແລງ 的 “N ໂມງ”：只改 7～12 点（ສອງໂມງ、ສີ່ໂມງເຄິ່ງ 多半是下午，留给模型）；
+    # 前面 12 个字内有 ຄືນ/ແລງ/ຄ່ຳ（ຄືນນີ້ແປດໂມງ = 今晚八点）就加 12，不能写成 08:00
+    def bare(m):
+        h = _lo_n(m.group(1))
+        if not 7 <= h <= 12:
+            return m.group(0)
+        if h != 12 and re.search("ຄືນ|ແລງ|ຄ່ຳ|ທຸ່ມ", m.string[max(0, m.start() - 12):m.start()]):
+            h += 12
+        return hm(h, m.group(2), _lo_min(m.group(3), m.group(4)))
+
+    rep(_LN + "\\s?ໂມງ" + _LHALF + _LMIN + "(?!\\s?(?:ເຊົ້າ|ແລງ|ກວ່າ|ບ່າຍ|[0-9]))", bare)
+    rep("ທ່ຽງຄືນ", lambda m: " 00:00 ")
+    # 大数字：后面跟钱/计量词，或前面是 ເບີ/ສາຍ/ປີ/ຊັ້ນ/ຫ້ອງ/ອາຍຸ；单个数字字（ສາມ ຄົນ）留给模型
+    def big(m):
+        before = m.string[max(0, m.start() - 4):m.start()]
+        if re.search("[0-9] ?$", before) or before.endswith(("ຫຼາຍ", "ຫລາຍ")):
+            return m.group(0)   # “20 ລ້ານ” 前面已是数字；ຫຼາຍສິບປີ = 几十年，不是 10 年
+        toks = _LO_TOK.findall(m.group(1))
+        if all(w in LO_DIG for w in toks):
+            return m.group(0)   # ຫ້າຫົກເທື່ອ = 五六次、ສອງສາມມື້ = 两三天，是约数不是 56
+        return f" {_lo_value(m.group(1))} " if len(toks) >= 2 or m.group(1) in LO_SCALE or m.group(1) == "ຊາວ" else m.group(0)
+
+    rep(_LO_BIG, big)
+    rep(_LO_AFTER, lambda m: f"{m.group(1)} {_lo_value(m.group(2))} " if len(_LO_TOK.findall(m.group(2))) >= 2 or m.group(1) in ("ຊັ້ນ", "ເບີ", "ສາຍ") else m.group(0))
+    return re.sub(r" {2,}", " ", text).strip()
+
+
 def normalize(text, lang):
     if lang == "th":
         return _th(text)
     if lang == "vi":
         return _vi(text)
+    if lang == "ko":
+        return _ko(text)
+    if lang == "ja":
+        return _ja(text)
+    if lang == "lo":
+        return _lo(text)
     return text
 
 
@@ -138,6 +348,13 @@ CASES = [
     ("vi", "Ba trăm năm mươi nghìn một đêm."), ("vi", "năm mươi năm rồi"), ("vi", "hai mươi mốt tuổi"), ("vi", "mười lăm phút"),
     ("vi", "mười năm trước"), ("vi", "một trăm linh năm"), ("vi", "hai triệu ba trăm nghìn đồng"), ("vi", "hai người"),
     ("vi", "trăm năm"), ("vi", "ba mươi phút nữa"), ("vi", "Một nghìn"), ("vi", "mười một giờ"), ("vi", "hai ba ngày"),
+    ("ko", "방 번호는 칠백이 호예요"), ("ko", "이 셔츠 만 이천 원이에요"), ("ko", "기차는 여덟 시 오 분에 떠나요"), ("ko", "이 분이 선생님이에요"),
+    ("ko", "여덟 시간 남았네"), ("ko", "1 박 에 3 만원 추가"), ("ko", "이것만 주세요"), ("ko", "이천이십육 년에 왔어요"), ("ko", "사과 세 개"),
+    ("ja", "電車は八時五分に出ます"), ("ja", "部屋番号は七百二号室です"), ("ja", "十分です"), ("ja", "一時停止"), ("ja", "一時は心配した"),
+    ("ja", "一時から会議"), ("ja", "何百万人も"), ("ja", "５百万ドル"), ("ja", "二〇二六年"), ("ja", "一番好き"), ("ja", "九時十分"),
+    ("lo", "ຄືນນີ້ແປດໂມງ ພົບກັນ"), ("lo", "ຫ້ອງສອງສູນຫ້າ"), ("lo", "ມື້ລະຫ້າຫົກເທື່ອ"), ("lo", "ດຽວນີ້ສີ່ໂມງເຄິ່ງ"), ("lo", "ສິບເອັດໂມງເຄິ່ງ"),
+    ("lo", "ຍົນຈະຮອດສີ່ທຸ່ມສີ່ສິບນາທີ"), ("lo", "ຂ້ອຍສາມາດໄປໄດ້"), ("lo", "ລາວແສນດີ"), ("lo", "ມາຫຼາຍສິບປີແລ້ວ"), ("lo", "20 ລ້ານໂດລາ"),
+    ("lo", "ຫຼັງ 10 ໂມງກາງຄືນ"), ("lo", "ເສື້ອໂຕນີ້ແສນສອງໝື່ນກີບ"), ("lo", "ບ່າຍສາມໂມງມີປະຊຸມ"), ("lo", "ຕີສອງແລ້ວ"),
     ("en", "seven thirty"),
 ]
 

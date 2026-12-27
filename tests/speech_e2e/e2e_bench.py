@@ -179,12 +179,37 @@ def read_wav(p):
     return w
 
 
+def noise_only_items(lang, per_cat, shard=""):
+    """M4（12-27）：只有噪声、没人说话的录音（噪声库每类固定挑 per_cat 段、每段 8 秒，各语言、各轮都是同一批），
+    按 App 同样的切段和识别跑一遍，量“只有噪声时乱出字”。以前只给俄语、韩语、老挝语单独量过，现在每轮整链路都带。"""
+    import acoustics
+    nb = acoustics.bank()
+    out = []
+    for cat in acoustics.NOISE_CATS + ("talker",):
+        rows = sorted(nb.by.get(cat, []), key=lambda r: r["file"])
+        rng = random.Random(f"noise-only|{cat}")
+        for k, r in enumerate(rng.sample(rows, min(per_cat, len(rows)))):
+            key = f"noise-{cat}-{k:02d}"
+            if in_shard(key, shard):
+                out.append({"id": key, "lang": lang, "source": "noise", "group": "noise", "cat": cat, "text": "",
+                            "noise_row": r})
+    return out
+
+
+def noise_only_wav(it):
+    import acoustics
+    r = it["noise_row"]
+    return acoustics.bank().clip_row(r, SR * 8, np.random.default_rng(zlib.crc32(it["id"].encode())))
+
+
 def cmd_asr(a):
     import acoustics
     lang = a.lang
     items = [x for x in load_items(Path(a.data), lang, a.limit_real) if in_shard(x["id"], a.shard)]
     if a.smoke:
         items = smoke_pick(items, a.smoke)
+    if a.noise_only > 0:   # M4：只有噪声时乱出字（只跑原样一个条件）
+        items += noise_only_items(lang, max(1, a.noise_only // 4) if a.smoke else a.noise_only, a.shard)
     # 成人语境窗口（App：AdultContext.windowActive，最近 6 句里有明确成人话）：用同一段对话前面各句的台词原文判断
     ctx_hot = {}
     if lang == "zh":
@@ -254,12 +279,14 @@ def cmd_asr(a):
     t_start, audio_s, asr_s, n = time.time(), 0.0, 0.0, 0
     for i, it in enumerate(items):
         try:
-            wav = read_wav(it["wav_path"])
+            wav = noise_only_wav(it) if it["source"] == "noise" else read_wav(it["wav_path"])
         except Exception as e:  # noqa
-            print(f"  读不了 {it['wav_path']}：{e}", flush=True)
+            print(f"  读不了 {it.get('wav_path') or it['id']}：{e}", flush=True)
             continue
         for cond in conds:
             if cond != "clean" and it["source"] == "real" and cond not in a.real_conds.split(","):
+                continue
+            if cond != "clean" and it["source"] == "noise":
                 continue
             if all((it["id"], cond, t) in done for t in tiers):
                 continue
@@ -598,6 +625,31 @@ def entry_section(lang, mt_rows, s, key="entry", title=""):
     return L
 
 
+def noise_only_section(nr, lang, s):
+    """M4：只有噪声的录音里，App 切出段又认出字的比例（越低越好）和总字数，按档位、按噪声类别"""
+    import acoustics
+    L = ["### 只有噪声时乱出字（没人说话的噪声录音，每段 8 秒；越低越好）", "",
+         "| 档位 | 段数 | 切出说话段的 | 出字的段 | 出字比例 | 总字数 | " + " | ".join(acoustics.NOISE_CAT_ZH.get(c, c) for c in acoustics.NOISE_CATS + ("talker",)) + " |",
+         "|---|---|---|---|---|---|" + "---|" * (len(acoustics.NOISE_CATS) + 1)]
+    for t in sorted({r["tier"] for r in nr}, key=lambda t: t != "standard"):
+        rt = [r for r in nr if r["tier"] == t]
+        hit = [r for r in rt if norm_tokens(r["hyp"], lang)]
+        chars = sum(len("".join(norm_tokens(r["hyp"], lang))) for r in rt)
+        per = []
+        for c in acoustics.NOISE_CATS + ("talker",):
+            rc = [r for r in rt if r.get("cat") == c]
+            per.append(f"{sum(1 for r in rc if norm_tokens(r['hyp'], lang))}/{len(rc)}" if rc else "—")
+        rate = round(100 * len(hit) / max(len(rt), 1), 1)
+        L.append(f"| {'快速档' if t == 'standard' else '高质量档'} | {len(rt)} | {sum(1 for r in rt if r.get('nseg'))} | {len(hit)} | {rate}% | {chars} | " + " | ".join(per) + " |")
+        s.setdefault("noise_only", {})[t] = {"n": len(rt), "hit": len(hit), "rate": rate, "chars": chars}
+    L += ["", "音乐电视类里背景常有真人在说话，那一栏出字不全是编出来的；其余几类出字基本都是乱编。"]
+    ex = [r["hyp"] for r in nr if r["hyp"]][:8]
+    if ex:
+        L.append("")
+        L.append("乱出的字举例：" + "；".join(x[:30] for x in ex))
+    return L + [""]
+
+
 def cmd_score(a):
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -649,10 +701,13 @@ def cmd_score(a):
          "- 整链路：COMET（wmt22-comet-da）/chrF；“从原文”= 把正确原文喂给翻译，“从录音”= 把识别结果喂给翻译，差值就是识别造成的损失。"
          "真人语料只有 A 档进翻译打分；合成台词用我们写的中文参考（S 档，只作参考）。", ""]
     for lang in langs:
-        ar = [r for r in asr_rows if r["lang"] == lang]
+        nr = [r for r in asr_rows if r["lang"] == lang and r["source"] == "noise"]
+        ar = [r for r in asr_rows if r["lang"] == lang and r["source"] != "noise"]
         mr = [r for r in mt_rows if r["lang"] == lang]
         s = summary.setdefault(lang, {})
         L += [f"## {LANG_ZH.get(lang, lang)}（{lang}）", ""]
+        if nr:
+            L += noise_only_section(nr, lang, s)
         tiers = sorted({r["tier"] for r in ar}, key=lambda t: t != "standard")
         conds = [c for c in ALL_CONDS if any(r["cond"] == c for r in ar)]   # 卧室三种（close/muffled/room）点名跑了才有
         for t in tiers:
@@ -851,6 +906,8 @@ def main():
     p.add_argument("--limit-real", type=int, default=0, help="每个真人语料最多多少句（0 = 全部；-1 = 不测真人录音，只测合成台词）")
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--no-auto", dest="auto", action="store_false")
+    p.add_argument("--noise-only", type=int, default=25,
+                   help="M4：只有噪声的录音每类最多挑几段（每段 8 秒，噪声库现有 6 类、不够的有几段算几段），量乱出字；0 = 不测。--smoke 时取四分之一")
     p = sp.add_parser("mt")
     p.add_argument("--lang", required=True)
     p.add_argument("--mt-cli", required=True)
