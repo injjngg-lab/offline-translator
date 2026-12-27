@@ -1248,6 +1248,34 @@ def _as_time(digits):
     return f"{h}:{m:02d}"
 
 
+# G5（12-27）：字母加数字的型号被念成单词（ET five T、MU five seven three five、SU seven Pro）→ ET5T、MU5735、SU7 Pro。
+# 只改三种：① 字母 + 一个数字词 + 单个大写字母；② 两到四个大写字母 + 两个以上数字词；③ 两到四个大写字母 + 一个数字词，
+# 后面是句末/标点或 Pro/Max/Plus 这类型号后缀。AD、PM、OK、TV、US 这类本身是词或缩写的不算（AD one 不改）。
+_MW = {"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+       "eight": "8", "nine": "9"}
+_MW1 = "(?:one|two|three|four|five|six|seven|eight|nine)"
+_MWN = "(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
+_MODEL_STOP_EN = {"AD", "BC", "AM", "PM", "OK", "TV", "US", "UK", "EU", "UN", "ID", "IT", "OR", "IN", "ON", "AT", "NO", "SO",
+                  "UP", "IS", "AS", "BY", "OF", "TO", "DO", "GO", "ME", "MY", "WE", "HE", "BE", "HI", "AN", "IF", "OH"}
+_MODEL_EN = re.compile(r"\b([A-Z]{1,4})[ -](" + _MW1 + r")[ -]([B-HJ-Z])\b(?!['’]\w)"
+                       r"|\b([A-Z]{2,4})[ -](" + _MW1 + r"(?:[ -]" + _MWN + r"){1,15})\b"
+                       r"|\b([A-Z]{2,4})[ -](" + _MW1 + r")(?=\s*(?:[.,!?;:]|$)|[ -](?:Pro|Max|Plus|Ultra|Mini|Lite|Turbo)\b)")
+
+
+def _models_en(t):
+    def rep(m):
+        g = m.groups()
+        if g[0]:
+            if g[0] in ("I", "A") or g[0] in _MODEL_STOP_EN:
+                return m.group(0)
+            return g[0] + _MW[g[1].lower()] + g[2]
+        k = 3 if g[3] else 5
+        if g[k] in _MODEL_STOP_EN:
+            return m.group(0)
+        return g[k] + "".join(_MW[w.lower()] for w in re.split(r"[ -]", g[k + 1]))
+    return _MODEL_EN.sub(rep, t)
+
+
 def english_fix(text):
     if not text:
         return text
@@ -1257,6 +1285,7 @@ def english_fix(text):
     for rx, rep in _MISHEARD:
         t = rx.sub(rep, t)
     t = _drop_echoes(t)
+    t = _models_en(t)
     if not any(c.isdigit() for c in t):
         return t
     times = []
@@ -1360,6 +1389,8 @@ def _post(text, lang, pack, ctx_hot=False):
     if lang == "zh" and t:
         # R87（用户 12-24）：中文里的数字统一显示成阿拉伯数字，各模型、两档都做（SpeechRecognizer.fixZh 最后一步，asr/ZhNumbers.kt）
         t = zh_numbers.normalize(t)
+    if lang == "ja" and t:
+        t = zh_numbers.models(t)   # G5：日语识别结果里的字母加汉字数字型号（M十六 → M16），ZhNumbers.out 同步
     return t
 
 

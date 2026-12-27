@@ -1354,7 +1354,7 @@
 },
 {
 "text": "It's on this form, here: LHR five eight two one three. The baggage desk is open until 11 p.m.",
-"out": "It's on this form, here: LHR five eight two one three. The baggage desk is open until 11 p.m."
+"out": "It's on this form, here: LHR58213. The baggage desk is open until 11 p.m."
 },
 {
 "text": "Good evening, I have a reservation under Morgan, two nights, a king room.",
@@ -2199,6 +2199,58 @@
 {
 "text": "at 0745",
 "out": "at 7:45"
+},
+{
+"text": "The ET five T is a wagon, not the ET five.",
+"out": "The ET5T is a wagon, not the ET5."
+},
+{
+"text": "My flight is MU five seven three five.",
+"out": "My flight is MU5735."
+},
+{
+"text": "I want the SU seven Pro.",
+"out": "I want the SU7 Pro."
+},
+{
+"text": "Is the SU seven faster?",
+"out": "Is the SU seven faster?"
+},
+{
+"text": "It was AD one.",
+"out": "It was AD one."
+},
+{
+"text": "Gate A one",
+"out": "Gate A one"
+},
+{
+"text": "PM two",
+"out": "PM two"
+},
+{
+"text": "We have OK two people",
+"out": "We have OK two people"
+},
+{
+"text": "He said HI five",
+"out": "He said HI five"
+},
+{
+"text": "I bought an S nine T.",
+"out": "I bought an S9T."
+},
+{
+"text": "Take the CA nine eight one flight",
+"out": "Take the CA981 flight"
+},
+{
+"text": "my MU five-oh-seven is late",
+"out": "my MU507 is late"
+},
+{
+"text": "It's an ET five T's battery",
+"out": "It's an ET five T's battery"
 }
 ],
 "cleanup": [

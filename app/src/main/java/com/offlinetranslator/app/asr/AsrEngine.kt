@@ -7,7 +7,7 @@ import org.json.JSONArray
 
 /** 一个加载好的识别模型：大多数走 sherpa-onnx，韩语、老挝语走 TinyASR（D-001Y）。SpeechRecognizer 只认这个接口 */
 interface AsrEngine {
-    /** 识别一段 16 kHz 单声道录音；[hotwords] 只有 sherpa 的转写器模型认，其他忽略 */
+    /** 识别一段 16 kHz 单声道录音；[hotwords]（/ 分隔）sherpa 的转写器模型当热词，TinyASR 当上下文偏向，其他忽略 */
     fun decode(samples: FloatArray, hotwords: String?): OfflineRecognizerResult
     fun release()
 }
@@ -43,7 +43,9 @@ class SherpaEngine(private val rec: OfflineRecognizer, private val split: Boolea
 
 class TinyEngine private constructor(private var handle: Long, private val lang: String) : AsrEngine {
     override fun decode(samples: FloatArray, hotwords: String?): OfflineRecognizerResult {
-        val raw = if (handle == 0L) null else TinyBridge.nativeDecode(handle, TinyText.louder(samples), lang)
+        // B4（12-27）：我的词表当上下文偏向（TinyASR 自己最多取 32 个）；韩语 1811 句普通录音错字 5.95→5.97%，用户加了的词纠回 59/150
+        val ctx = hotwords?.split('/')?.map { it.trim() }?.filter { it.isNotEmpty() }?.joinToString(", ")?.ifEmpty { null }
+        val raw = if (handle == 0L) null else TinyBridge.nativeDecode(handle, TinyText.louder(samples), lang, ctx)
         val text = raw?.let { TinyText.join(pieces(it.decodeToString())) }.orEmpty()
         return OfflineRecognizerResult(text, emptyArray(), FloatArray(0), lang, "", "", FloatArray(0))
     }

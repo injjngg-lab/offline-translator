@@ -42,15 +42,18 @@ Java_com_offlinetranslator_app_asr_TinyBridge_nativeLoad(JNIEnv * env, jobject, 
 /**
  * 识别一整段 16 kHz 单声道录音。返回若干行 JSON（每行一个片段数组 [{"text","start","end","join"}]，UTF-8 字节，
  * 由 Kotlin 侧 TinyText.join 拼成句子）；出错为 null。
+ * [context]：B4（12-27）“我的词表”里这种语言的词，逗号隔开，交给 TinyASR 的上下文偏向（最多取 32 个）；null/空 = 不偏向。
  */
 JNIEXPORT jbyteArray JNICALL
-Java_com_offlinetranslator_app_asr_TinyBridge_nativeDecode(JNIEnv * env, jobject, jlong handle, jfloatArray samples, jstring lang) {
+Java_com_offlinetranslator_app_asr_TinyBridge_nativeDecode(JNIEnv * env, jobject, jlong handle, jfloatArray samples, jstring lang, jstring context) {
     char err[512] = {0};
     tinyasr_file * f = tinyasr_file_new(reinterpret_cast<tinyasr_models *>(handle), jstr(env, lang).c_str(), 0, err, sizeof err);
     if (!f) {
         LOGE("识别失败：%s", err);
         return nullptr;
     }
+    const std::string ctx = jstr(env, context);
+    if (!ctx.empty()) tinyasr_file_set_context(f, ctx.c_str(), nullptr, nullptr, 0.0f);
     std::vector<float> pcm((size_t) env->GetArrayLength(samples));
     env->GetFloatArrayRegion(samples, 0, (jsize) pcm.size(), pcm.data());
     tinyasr_file_push(f, pcm.data(), pcm.size());

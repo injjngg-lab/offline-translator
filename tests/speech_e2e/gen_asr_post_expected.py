@@ -108,6 +108,10 @@ def main():
         "oh hare international", "the managerger said exactlyly that", "somewhere where it's warm", "bringing the thing",
         "pushed back to 1015 tonight", "on the 640 train", "Jo or not?", "Whyd you ask", "maps, apps",
         "it costs 640 dollars at 640", "Room 1208 at 945 sharp", "until 1260 and", "at 0745",
+        # G5 型号念成单词
+        "The ET five T is a wagon, not the ET five.", "My flight is MU five seven three five.", "I want the SU seven Pro.",
+        "Is the SU seven faster?", "It was AD one.", "Gate A one", "PM two", "We have OK two people", "He said HI five",
+        "I bought an S nine T.", "Take the CA nine eight one flight", "my MU five-oh-seven is late", "It's an ET five T's battery",
     ]
     cleanup = []
     for lang in ("zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar"):
