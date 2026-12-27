@@ -1239,6 +1239,7 @@ def cmd_bench(a):
                 dn_s = 0.0
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
+                                    env=it.get("env"),
                                      text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, snr_est=snr_est, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
                                      lp=round(lps, 3), lpn=lpn, redo=redo, redo_s=round(redo_s, 4),
                                      dur=it.get("dur"), accent=it.get("accent")), ensure_ascii=False) + "\n")
@@ -1261,6 +1262,36 @@ DAILY_EXTRA = {"edacc", "edacc_val"}   # 风格标成“口音”但内容是两
 
 def is_daily(r):
     return r.get("corpus") in DAILY_EXTRA or (r.get("style") in DAILY_STYLES and r.get("corpus") not in NOT_DAILY)
+
+
+# D-001T（12-27）：泰语“日常口语”一栏以前 = 会议录音（含 10 米远麦）+ 一份只有一个说话人、带方言口音的对话的平均，
+# 视频日常口语（tvspeech）反而没算进去，数字被量尺拉高。这里按语言给出分栏：main=True 的几栏平均 = “新日常栏”，
+# 其余单列（用例一条不减，只是不混进同一个平均）。行里要有 env（麦克风，bench 12-27 起写入）。
+_NEAR = {"con123", "jbl", "lav123"}
+DAILY_VIEW = {
+    "th": [("视频日常口语", True, lambda r: r["corpus"] == "tvspeech"),
+           ("会议近麦", True, lambda r: r["corpus"] in ("lotusdis", "lotusdis_val") and r.get("env") in _NEAR),
+           ("会议 10 米远麦", False, lambda r: r["corpus"] in ("lotusdis", "lotusdis_val") and r.get("env") == "bt10m"),
+           ("单人方言口音对话", False, lambda r: r["corpus"] == "nexdata_th"),
+           ("朗读", False, lambda r: r["corpus"] in ("commonvoice", "fleurs", "gowajee"))],
+}
+
+
+def daily_view(rows, lang):
+    """{栏名: (错误率%, 句数)}，外加 "_main" = main 栏的平均；没有分栏定义或没有行时返回 {}"""
+    out, main = {}, []
+    for name, is_main, pred in DAILY_VIEW.get(lang, []):
+        rs = [r for r in rows if pred(r)]
+        if not rs:
+            continue
+        b = score_rows(rs, lang)["_all"]
+        v = pct(b["w_err"], b["w_ref"])
+        out[name] = (round(v, 2), b["n"])
+        if is_main:
+            main.append(v)
+    if main:
+        out["_main"] = (round(sum(main) / len(main), 2), 0)
+    return out
 
 
 def score_rows(rows, lang):
@@ -1429,6 +1460,23 @@ def cmd_report(a):
                 md.append(f"| {name} | " + " | ".join(cells) + f" | {rtf:.3f} |")
                 summary[lang + "_conds"][k] = dict(out, rtf=round(rtf, 4))
             md.append("")
+        if lang in DAILY_VIEW:
+            names = [n for n, _, _ in DAILY_VIEW[lang]]
+            mains = "、".join(n for n, m, _ in DAILY_VIEW[lang] if m)
+            vc = [cd for cd in ("clean", "phone", "noisy") if any(r.get("cond", "clean") == cd for r in crow)]
+            md += [f"### 日常口语分栏（新日常栏 = {mains} 的平均；其余单列，不混进平均）", "",
+                   "| 候选 | 条件 | 新日常栏 | " + " | ".join(names) + " |", "|" + "---|" * (len(names) + 3)]
+            summary.setdefault(lang + "_daily_view", {})
+            for k in order:
+                for cd in vc:
+                    dv = daily_view([r for r in crow if r["cand"] == k and r.get("cond", "clean") == cd], lang)
+                    if not dv:
+                        continue
+                    name = f"**{k}**" if C.get(k, {}).get("ctrl") else k
+                    md.append(f"| {name} | {cd} | " + (f"{dv['_main'][0]:.1f}" if "_main" in dv else "—") + " | " +
+                              " | ".join(f"{dv[n][0]:.1f}（{dv[n][1]}）" if n in dv else "—" for n in names) + " |")
+                    summary[lang + "_daily_view"].setdefault(k, {})[cd] = {n: v[0] for n, v in dv.items()}
+            md += ["", "每格：字错误率 %（句数）。会议 10 米远麦、单人方言口音对话照测照留，只是不再和日常口语算在一个平均里。", ""]
         # 细项
         md += ["| 候选 | 删字率 | 插字率 | 空结果 | " + ("错文字" if lang == "hi" else "宽松 WER（总 / 各语料）") +
                " | 加载 s | 说明 |", "|---|---|---|---|---|---|---|"]
