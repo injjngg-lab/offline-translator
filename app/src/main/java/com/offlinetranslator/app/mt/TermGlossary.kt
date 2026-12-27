@@ -300,7 +300,7 @@ class TermGlossary private constructor(
     companion object {
         const val LIMIT = 6
         const val LIMIT_ADULT = 8
-        private val WORD_LANGS = setOf("en", "vi", "ms", "ar")
+        private val WORD_LANGS = setOf("en", "vi", "ms", "ar", "ru")
         /** 整词匹配但允许连写前缀和代词后缀的语言（阿拉伯语），与 adult_lexicon.py 的 AFFIX_LANGS 一致 */
         private val AFFIX_LANGS = setOf("ar")
         /**

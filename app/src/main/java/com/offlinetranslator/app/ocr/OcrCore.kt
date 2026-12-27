@@ -246,6 +246,7 @@ object OcrFix {
         if (PUNCT_ONLY.matches(text)) return ""  // 整行只有点线碎片
         var t = LEAD.replace(text, "")
         if (lang == "th") t = DOLLAR_NUM.replace(t, "฿")
+        if (lang == "ja") t = JaKanji.fix(t)  // 中日共用识别模型常把 費/対 认成简体 费/对（D-008P）
         if (lang == "hi") {
             t = buildString { t.forEach { c -> append(if (c in '०'..'९') '0' + (c - '०') else c) } }
             t = RA_NUM.replace(t, "₹")

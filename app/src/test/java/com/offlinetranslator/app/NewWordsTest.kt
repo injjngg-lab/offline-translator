@@ -82,6 +82,15 @@ class NewWordsTest {
         assertEquals("团播里的打赏榜在刷新", com.offlinetranslator.app.mt.ProperNamesAsia.fixOutput("Z2 里的 Z1 在刷新", ins, "zh"))
         assertEquals("占位符丢了要重翻", null, com.offlinetranslator.app.mt.ProperNamesAsia.fixOutput("群组直播里的 Z1 在刷新", ins, "zh"))
         assertEquals("主播正在跳舞。", nw.fixCopied("主持人正在跳舞。", "The host is dancing in the tuanbo room.", Lang.EN, Lang.ZH))
+        // 12-27 中英真机包（英语线回放）：group live stream 后面还跟着 rooms，占位符只盖 group、rooms 原样带上（不然 Z1 rooms 被猜成客房/设备）
+        assertEquals("Every single day in China, 8,000 of these Z1 live stream rooms go live." to listOf("Z1" to "团播"),
+            nw.mixPh("Every single day in China, 8,000 of these group live stream rooms go live.", Lang.EN, Lang.ZH).let { (t, i) -> t.replace("开播", "go live") to i })
+        assertEquals("Z1 are getting popular.", nw.mixPh("Group live streams are getting popular.", Lang.EN, Lang.ZH).first)
+        // 12-27 中英真机包：同位语两个新词都译成团播，占位换回后连成“团播直播间或团播”，留长的那个；只有一个新词的句子不动
+        val appo = "you scroll into a tuanbo Room, a group live stream"
+        assertEquals("切换到团播直播间", nw.fixCopied("切换到团播直播间或团播", appo, Lang.EN, Lang.ZH))
+        assertEquals("你刷进一个团播直播间", nw.fixCopied("你刷进一个团播直播间，团播", appo, Lang.EN, Lang.ZH))
+        assertEquals("团播或团播直播间", nw.fixCopied("团播或团播直播间", "Is this a group live stream?", Lang.EN, Lang.ZH))
         for (s in listOf("The host danced with the bride.", "The talk show host thanked the viewers for watching.", "Who's going to host the meeting tomorrow?",
             "There were gifts all over the room.", "We watched the live stream of the wedding in the hotel room.")) {
             assertEquals(s, nw.mixPh(s, Lang.EN, Lang.ZH).first)

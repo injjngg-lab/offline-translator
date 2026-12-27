@@ -7,3 +7,4 @@ EarInterpDeviceTest
 SmoothnessTest
 StreamingFlickerTest
 LongConversationSmoothnessTest
+PowerProfileDeviceTest

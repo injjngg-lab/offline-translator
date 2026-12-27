@@ -2318,6 +2318,12 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile var onPairChanged: (() -> Unit)? = null
 
     /** 语言改变后释放用不到的模型，节省内存 */
+    /** 现在内存里有哪些识别、翻译模型（R103 资源使用核对；诊断用） */
+    fun loadedModels(): String = recognizer.loadedSummary() + " 翻译=" + offline.loadedSummary()
+
+    /** 放掉所有识别模型，下次用时重新加载（耗电量尺换识别设置后做对比用；不在听时调用） */
+    fun reloadRecognizers() = recognizer.release()
+
     fun onLanguagesChanged() = switchModels(tierChanged = false)
 
     private fun switchModels(tierChanged: Boolean) {
@@ -3040,6 +3046,30 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 当前文用；[now] = 要翻的那句是什么时候说的 */
     private fun asTurn(m: Message, now: Long) = Turn(m.fromLang, m.source, m.translation, fresh = m.at > 0 && now - m.at in 0..CONTEXT_FRESH_MS)
+
+    // ---- 双机对话（R105）：另一台手机上识别翻译好的句子，在这里照样显示 ----
+    private val remoteIds = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val remoteDone = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Long, Boolean>())
+
+    /** 这条是不是从另一台手机传来的（双机对话时不再传回去） */
+    fun isRemote(id: Long): Boolean = remoteIds.containsValue(id)
+
+    /**
+     * 另一台手机传来的一句：[key] 相同就原地更新（边说边出），定下来（[done]）后按朗读开关念一次译文。
+     * 不走本机识别翻译、不占模型，只是显示。
+     */
+    fun upsertRemote(key: String, side: Side, from: Lang, to: Lang, source: String, translation: String, done: Boolean) {
+        if (source.isBlank() && translation.isBlank()) return
+        val status = if (done) MsgStatus.DONE else MsgStatus.TRANSLATING
+        val known = remoteIds[key]
+        val id = known ?: ids.getAndIncrement().also { remoteIds[key] = it }
+        if (known == null || _state.value.messages.none { it.id == id }) {
+            addMessage(Message(id, side, from, to, source = source, translation = translation, status = status))
+        } else {
+            updateMessage(id) { it.copy(source = source, translation = translation, status = status) }
+        }
+        if (done && translation.isNotBlank() && remoteDone.add(id) && speakAllowed()) speak(translation, to, side)
+    }
 
     private fun addMessage(m0: Message) {
         val m = if (m0.at > 0) m0 else m0.copy(at = System.currentTimeMillis())
