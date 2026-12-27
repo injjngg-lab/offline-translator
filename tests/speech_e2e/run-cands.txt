@@ -131,23 +131,10 @@
 
 # D-010E（12-24，英语线）：Cohere 补长重解（CohereCap）在英语里多常见、多费时；同一批录音大号 vs Nano（用户 12-23 要的“比较后再定”）。
 # cohere2-en / cohere2nano-en 不补长（相当于只截不补），-cap 是 App 现在的样子（记重解次数 redo、多花时间 redo_s）
-# langs=en
-# cands=cohere2-en,cohere2-en-cap,cohere2nano-en,cohere2nano-en-cap
-# conds=clean,phone,noisy
-# concat=0
-# limit=100
-# budget=150
-# par=4
-
-# D-001T（12-27，泰语专攻线）：第一步 PoopeyASR 100 句快测已跑（云端运行 52089615752：视频口语好 1.5～3 点，会议、朗读差 1～5 点）。
-# 第二步扩大样本（已跑，云端运行 52099830445）：泰语现用对 PoopeyASR 不换；老挝吵时不整体换，没出字时换 phon-fc-lao 再听（用户 12-27 选“加上，默认开”）
-# 第三步：把 phon-fc-lao 打包成 asr-phon-fc-lao.tar.bz2（App: ModelCatalog.ASR_LO_RESCUE 的下载地址），顺带少量句子确认包能用
-langs=lo
-cands=phon-fc-lao
-pack=phon-fc-lao
-conds=clean
+langs=en
+cands=cohere2-en,cohere2-en-cap,cohere2nano-en,cohere2nano-en-cap
+conds=clean,phone,noisy
 concat=0
-limit=30
-budget=30
-corpora=fleurs
-par=1
+limit=100
+budget=150
+par=4
