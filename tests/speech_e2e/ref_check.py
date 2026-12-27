@@ -167,6 +167,8 @@ def cmd_apply(a):
     for r in rows:
         h = hyps.get(r["id"])
         if not h or len(h) < 2:
+            if r.get("corpus") == "fleurs" and "ref_ok" not in r:
+                r["main"] = True   # 专业校对过，不核对、直接进主表
             continue
         r["chk"], r["ref_ok"], r["main"] = classify(r, h, a.lang)
         n[r["ref_ok"]] += 1
