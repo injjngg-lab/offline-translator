@@ -146,6 +146,7 @@ class PowerProfileDeviceTest {
         val quiet = ShortArray(16000 * 200) { (rnd.nextGaussian() * 30).toInt().toShort() }
         val phases = ArrayList<Phase>()
         var switchPss: Pair<Long, Long>? = null
+        var switchModels = ""
         try {
             ActivityScenario.launch(MainActivity::class.java).use { sc ->
                 Thread.sleep(2000)
@@ -176,6 +177,7 @@ class PowerProfileDeviceTest {
                 sc.onActivity { c.setContinuous(false) }
                 // 资源：换一对语言（中-日）译一句后，中-英那套模型应放掉，内存不该比只开中-英时高很多
                 val pssEn = android.os.Debug.getPss() / 1024
+                log("4 换语言前内存里的模型：${c.loadedModels()}")
                 if (wav("ja").exists()) {
                     s.partnerLang = Lang.JA
                     c.onLanguagesChanged()
@@ -188,6 +190,8 @@ class PowerProfileDeviceTest {
                     Thread.sleep(1000)
                     val pssJa = android.os.Debug.getPss() / 1024
                     log("4 换语言：中-英用完 PSS $pssEn MB → 换中-日译一句后 $pssJa MB")
+                    log("4 换语言后内存里的模型：${c.loadedModels()}")
+                    switchModels = c.loadedModels()
                     switchPss = pssEn to pssJa
                     s.partnerLang = Lang.EN
                     c.onLanguagesChanged()
@@ -219,7 +223,7 @@ class PowerProfileDeviceTest {
             })
         }
         out.put("phases", arr)
-        switchPss?.let { out.put("lang_switch_pss_mb", JSONObject().put("zh_en", it.first).put("after_zh_ja", it.second)) }
+        switchPss?.let { out.put("lang_switch_pss_mb", JSONObject().put("zh_en", it.first).put("after_zh_ja", it.second).put("models_after", switchModels)) }
         val dir = File(app.filesDir, "ci").apply { mkdirs() }
         File(dir, "perf-power.json").writeText(out.toString(1))
         log("结果 " + out.toString())

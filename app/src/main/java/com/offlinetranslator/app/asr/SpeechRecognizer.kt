@@ -586,6 +586,15 @@ class SpeechRecognizer(
             }
         }
 
+    /** 现在内存里有哪些识别模型（R103 资源使用：换语言后核对旧的放没放掉；诊断用） */
+    @Synchronized
+    fun loadedSummary(): String = buildString {
+        append("识别=").append(cache.keys.sorted().joinToString(","))
+        append(" 草稿=").append(runCatching { draftPacks.toList() }.getOrDefault(emptyList()).joinToString(","))
+        append(" 吵时草稿=").append(synchronized(noisyDraftLock) { noisyDraftCache.keys.toList() }.joinToString(","))
+        if (lid != null) append(" 语种判断=whisper")
+    }
+
     /** 只保留当前两种语言（当前档位）需要的模型，其余释放掉省内存 */
     @Synchronized
     fun retainOnly(langs: Collection<Lang>) {

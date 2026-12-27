@@ -1014,6 +1014,15 @@ class OfflineTranslator(
      * 以后又要用会自动再加载。调用方占着翻译锁。
      */
     @Synchronized
+    /** 现在内存里有哪些翻译模型（R103 资源使用；诊断用） */
+    fun loadedSummary(): String = listOfNotNull(
+        loadedPath?.takeIf { handle != 0L }?.let { File(it).name },
+        if (fastHandle != 0L) "fast" else null,
+        if (loHandle != 0L) "lo" else null,
+        vnxPath?.takeIf { vnxHandle != 0L }?.let { File(it).name },
+        vnxBasePath?.takeIf { vnxBaseHandle != 0L }?.let { File(it).name },
+    ).joinToString(",")
+
     fun retainOnly(langs: Collection<Lang>) {
         val keep = ModelCatalog.mtExtraPacksFor(langs).map { it.id }
         if (ModelCatalog.MT_LO.id !in keep) releaseLo()
