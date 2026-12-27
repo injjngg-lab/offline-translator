@@ -213,10 +213,10 @@ class SmartCutMirrorTest {
                     if (a.kind == SmartCut.Kind.SWITCH) {
                         val left = tell(b, (a.at * 16000).toInt(), null)
                         val right = tell(max((a.end * 16000).toInt() - 1600, 0), e, null)
-                        if (left != null && right != null && left != right) { s.speak(rule(left)); s.replySwitch(a, rule(right)) }
+                        if (left != null && right != null && left != right) s.replySwitch(a, rule(left), rule(right))
                         continue
                     }
-                    if (sure != a.epoch) tell(b, e, s.rule.lang)?.let { s.speak(rule(it)); if (e - b >= 24000) sure = a.epoch }
+                    if (sure != a.epoch) tell(b, e, s.rule.lang)?.let { s.speak(rule(it)); if (e - b >= 48000) sure = a.epoch }
                     s.reply(a, hear(s.rule.lang, b, e))
                 }
             }

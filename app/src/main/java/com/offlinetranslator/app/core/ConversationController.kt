@@ -1870,7 +1870,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 旁听区分说话人时不并：排着队的两段可能是两个人说的，并了就分不开
         if (a.voice != null || b.voice != null) return null
         // 后一段开头带着切口重叠（D-033L）时两段本来就紧挨着：去掉重叠那截直接接上，不垫静音
-        val near = b.smart != null && b.smart.before.isNotEmpty()   // 按意思切的、紧挨着的两段：直接接上
+        val near = b.smart != null && b.smart.near   // 按意思切的、紧挨着的两段：直接接上
         val out = (if (b.overlap > 0 || near) {
             val n = a.samples.size + b.samples.size - b.overlap
             if (n > TurnWindow.openSecondsFor(langOf(side)) * TurnWindow.SAMPLE_RATE) null
@@ -1880,7 +1880,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         return Segment(a.id, side, out, duringTts = a.duringTts || b.duringTts, byStop = b.byStop, stopTailMs = b.stopTailMs,
             queuedAt = a.queuedAt, parts = a.parts + b.parts, pause = b.pause, epoch = b.epoch, cuts = a.cuts + b.cuts, overlap = a.overlap, langGen = a.langGen,
             smart = if (a.smart != null && b.smart != null) com.offlinetranslator.app.audio.SmartPiece(out, a.smart.before, b.smart.after, b.smart.keepOpen,
-                b.smart.waited, b.smart.why, a.smart.startMs, b.smart.endMs, b.smart.behind) else null)
+                b.smart.waited, b.smart.why, a.smart.startMs, b.smart.endMs, b.smart.behind, near = a.smart.near) else null)
     }
 
     /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */

@@ -247,12 +247,22 @@ class SpeechRecognizer(
         return decodeWith(sv, draftRecognizer(sv, null), samples).also { toldAudio = samples; toldResult = it }
     }
 
+    /** 中英两种里是哪种：按 [pickLang]；判成中文却没认出几个汉字的，多半是含糊的英语，用英语的快模型再听一遍核对。拿着 [draftLock] 用 */
+    private fun tellLang(r: OfflineRecognizerResult, a: Lang, b: Lang, samples: FloatArray, hint: Lang?): Lang {
+        if (isNoSpeechTag(r.lang) || r.text.isBlank()) return hint ?: a
+        val lang = pickLang(r.lang, r.text, a, b, hint)
+        if (lang != Lang.ZH || !fewHan(r.lang, r.text, samples.size / AudioCapture.SAMPLE_RATE.toFloat())) return lang
+        if (latinOnly(r.text)) return Lang.EN
+        val en = wordPackFor(Lang.EN)?.let { p -> runCatching { heard(p, Lang.EN, samples).text }.getOrNull() } ?: return lang
+        return if (moreEnglish(r.lang, r.text, en)) Lang.EN else lang
+    }
+
     /** 两种语言轮流说时听一截是哪种（判断规则同 [recognizeAuto]），连同它认出的字；没人声、没出字返回 null */
     fun tellWords(a: Lang, b: Lang, samples: FloatArray, hint: Lang?): Pair<Lang, RawHeard>? {
         yieldToScreen()
-        val r = draftLock.withLock { told(samples) }
+        val (lang, r) = draftLock.withLock { val r = told(samples); tellLang(r, a, b, samples, hint) to r }
         if (isNoSpeechTag(r.lang) || r.text.isBlank()) return null
-        return pickLang(r.lang, r.text, a, b, hint) to RawHeard(r.text, r.tokens, r.timestamps)
+        return lang to RawHeard(r.text, r.tokens, r.timestamps)
     }
 
     /** 两种语言轮流说、已经认定这段是中文：还用听语种那份 SenseVoice 的字，不另装一份固定中文的（草稿识别器最多留两份，三份会来回重新加载） */
@@ -264,9 +274,8 @@ class SpeechRecognizer(
 
     /** 屏幕草稿：先听是哪种语言，中文直接用这次的字，英语再用英语的快模型认 */
     fun recognizeDraftEither(a: Lang, b: Lang, samples: FloatArray, hint: Lang?, alive: () -> Boolean): Pair<Lang, String>? {
-        val r = screenFirst { draftLock.withLock { if (!alive()) return null; told(samples) } }
+        val (lang, r) = screenFirst { draftLock.withLock { if (!alive()) return null; val r = told(samples); tellLang(r, a, b, samples, hint) to r } }
         if (isNoSpeechTag(r.lang) || r.text.isBlank()) return null
-        val lang = pickLang(r.lang, r.text, a, b, hint)
         if (lang != Lang.ZH) return lang to recognizeDraft(lang, samples, alive)
         lastDraftModel = ModelCatalog.ASR_SENSEVOICE.id
         return lang to fixZh(cleanup(r.text, lang), lang, ModelCatalog.ASR_SENSEVOICE)
@@ -1070,6 +1079,27 @@ class SpeechRecognizer(
             if (setOf(a, b) == setOf(Lang.TH, Lang.LO)) return false
             return isSenseVoice(a) || isSenseVoice(b) ||
                 a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS
+        }
+
+        private val HAN = Regex("[\\u4e00-\\u9fff]")
+        private val EN_WORD = Regex("[a-z']+")
+        private fun asianTag(code: String) = "ja" in code || "ko" in code
+
+        /**
+         * 中英轮流说时，SenseVoice 判成中文但字少得可疑（两个以下，或每秒不到 2.5 个；或标成日语韩语）：含糊、很短的英语常这样。
+         * Python 对照：tests/speech_e2e/app_chain.py 的 few_han / latin_only / more_english
+         */
+        fun fewHan(code: String, text: String, seconds: Float): Boolean =
+            asianTag(code) || HAN.findAll(text).count() <= maxOf(2f, 2.5f * seconds)
+
+        /** 判成中文，出的却全是英文（两个词以上） */
+        fun latinOnly(text: String): Boolean = !HAN.containsMatchIn(text) && Regex("[A-Za-z]{2,}").findAll(text).count() >= 2
+
+        /** 英语的快模型认出的词比汉字多：算英语 */
+        fun moreEnglish(code: String, text: String, english: String): Boolean {
+            val han = HAN.findAll(text).count()
+            val words = EN_WORD.findAll(english.lowercase()).count()
+            return words >= 1 && (asianTag(code) || han <= 2 || han < words)
         }
 
         /**

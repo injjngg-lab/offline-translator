@@ -156,7 +156,9 @@ class SmartCut(
     /** 一次识别请求。[epoch] 对不上（这段已经切掉了）的结果不用 */
     class Ask internal constructor(val kind: Kind, val from: Double, val to: Double, internal val epoch: Int, internal val at: Double = 0.0,
         /** 停顿打分时：话停在哪一秒 */
-        val end: Double = to)
+        val end: Double = to,
+        /** [Kind.SWITCH]：第几遍问 */
+        internal val look: Int = 1)
 
     /** 打分还没回来、人又接着说了的那次停顿：停在 [end]，停了 [gap] 秒，[began] 又开口，那时这段说了 [said] 秒 */
     private class Missed(val end: Double, val gap: Double, val began: Double, val said: Double)
@@ -170,10 +172,11 @@ class SmartCut(
     private val preRoll = if (rule.lang == "zh" || twoWay) PRE_ROLL_ZH else PRE_ROLL
     /** 段刚开头时回头切要多像句末（中文放低：12-27 真机句末刀从段尾到下刀中位 2.1 秒，回放 24 段对话 0.95→0.8 中位 2.15→1.28 秒，多出的刀盲评切坏率和原来一样） */
     private val top get() = if (rule.lang == "zh") TOP_ZH else TOP
-    /** 这段里最近一次停顿：停在 [gapEnd]，[gapBegan] 又开口；[gapAsked] = 问过前后是不是一种语言了（或没有停顿） */
+    /** 这段里最近一次停顿：停在 [gapEnd]，[gapBegan] 又开口；到 [gapNext] 秒时第 [gapLook] 遍问前后是不是一种语言（无穷大 = 不用问） */
     private var gapEnd = 0.0
     private var gapBegan = 0.0
-    private var gapAsked = true
+    private var gapNext = Double.POSITIVE_INFINITY
+    private var gapLook = 1
     private var frames = 0L
     private var now = 0.0
     private var openFrom = -1.0
@@ -224,7 +227,7 @@ class SmartCut(
     fun reset() {
         frames = 0; now = 0.0; openFrom = -1.0; lastCut = 0.0; silence = 0.0; speechEnd = 0.0; speech = 0.0
         wait = -1.0; pauseAsked = false; doubt = false; textOf = -1.0; nextDraft = 0.0; epoch++; draftBusy = false; longAsked = -1.0
-        rejected.clear(); longSpots = emptyList(); longNext = 0; missed.clear(); gapAsked = true
+        rejected.clear(); longSpots = emptyList(); longNext = 0; missed.clear(); gapNext = Double.POSITIVE_INFINITY
     }
 
     /** 收满一窗（[FRAME] 秒）；[prob] = 这一窗有人说话的概率（门槛已换算到 0.5） */
@@ -246,7 +249,7 @@ class SmartCut(
             val texting = textOf == pauseEpoch.toDouble()
             if (pauseAsked && (wait < 0 && silence >= WAIT_FAST || texting && silence >= WAIT_MID)) missed[pauseEpoch] = Missed(speechEnd, silence, began, speech)
             else if (pauseAsked && texting) textOf = -1.0   // 停得太短，文字怎么说都不切，不用认了
-            if (silence >= SWITCH_GAP && speech > 0) { gapEnd = speechEnd; gapBegan = began; gapAsked = false }
+            if (silence >= SWITCH_GAP && speech > 0) { gapEnd = speechEnd; gapBegan = began; gapNext = began + SWITCH_AFTER; gapLook = 1 }
             speech += FRAME
             speechEnd = now
             silence = 0.0
@@ -273,10 +276,10 @@ class SmartCut(
             }
             if (cutAtPause()) return
         }
-        if (twoWay && speaking && !gapAsked && now - gapBegan >= SWITCH_AFTER) {
-            gapAsked = true
+        if (twoWay && gapNext < Double.POSITIVE_INFINITY && (if (speaking) now >= gapNext else gapLook == 2 && silence < CHECK)) {
+            gapNext = Double.POSITIVE_INFINITY
             if (gapEnd - openFrom >= SWITCH_HEAD) {
-                ask(Ask(Kind.SWITCH, openFrom, now, epoch, gapEnd, gapBegan))
+                ask(Ask(Kind.SWITCH, openFrom, now, epoch, gapEnd, gapBegan, gapLook))
                 if (openFrom < 0) return
             }
         }
@@ -394,14 +397,23 @@ class SmartCut(
     /** 这段话是 [rule] 那种语言说的（两种语言轮流说时，识别结果交回来之前调） */
     fun speak(rule: CutRule) { this.rule = rule }
 
-    /** [Kind.SWITCH] 的回答：[rule] = 停顿后面换成了这种语言，切在停顿处、后面的接着算下一段；没换就是 null */
-    fun replySwitch(a: Ask, rule: CutRule?) {
-        if (a.epoch != epoch || openFrom < 0 || rule == null) return
+    /**
+     * [Kind.SWITCH] 的回答：停顿前是 [left]、后面换成了 [right]（没换不用交）。第一遍只听了一秒，容易听错，再听一遍还是才切：
+     * 切在停顿处、后面的接着算下一段，返回 true
+     */
+    fun replySwitch(a: Ask, left: CutRule, right: CutRule): Boolean {
+        if (a.epoch != epoch || openFrom < 0) return false
+        if (a.look == 1) {
+            if (gapEnd == a.at && gapBegan == a.end) { gapLook = 2; gapNext = a.end + SWITCH_SURE }
+            return false
+        }
+        this.rule = left
         val after = max(speechEnd - a.end, FRAME)
         deliver(min(a.at + 0.1, (a.at + a.end) / 2), false, "switch") { max(it, a.end - preRoll) }
-        this.rule = rule
+        this.rule = right
         speech = after
         nextDraft = max(openFrom + DRAFT_AFTER, now)
+        return true
     }
 
     /** 收音停了：把还没切的半句交出去 */
@@ -413,7 +425,7 @@ class SmartCut(
     private fun deliver(at: Double, keepOpen: Boolean, why: String, reopen: ((Double) -> Double)? = null) {
         val from = openFrom
         lastCut = at
-        if (gapBegan <= at) gapAsked = true
+        if (gapBegan <= at) gapNext = Double.POSITIVE_INFINITY
         epoch++
         wait = -1.0
         pauseAsked = false
@@ -527,11 +539,12 @@ class SmartCut(
         const val DIP = 0.3
         /**
          * 两种语言轮流说（自动判断是谁）：停顿 ≥ [SWITCH_GAP] 秒后又说了 [SWITCH_AFTER] 秒，就听听停顿前后是不是同一种语言，
-         * 不是就切在停顿处。两人接话常只隔 0.2～0.5 秒，光靠停顿会把两个人的话粘成一段，只剩一种语言。停顿前不足 [SWITCH_HEAD] 秒听不准，不问
+         * 像是换了就等说到 [SWITCH_SURE] 秒（或又停下来）再听一遍，两遍都不是同一种才切在停顿处。两人接话常只隔 0.2～0.5 秒，光靠停顿会把两个人的话粘成一段，只剩一种语言。停顿前不足 [SWITCH_HEAD] 秒听不准，不问
          */
         const val SWITCH_AFTER = 1.0
+        const val SWITCH_SURE = 1.7
         const val SWITCH_GAP = 0.15
-        const val SWITCH_HEAD = 0.6
+        const val SWITCH_HEAD = 1.0
         /** 到这么长必须切 */
         const val HARD = 16.0
         /** 必须切时最多等识别这么久 */

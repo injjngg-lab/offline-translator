@@ -30,6 +30,8 @@ class SmartPiece(
     val said: String = "",
     /** 边听边认出来是哪种语言说的（[TwoWay]）；事先就知道是谁在说时是 null */
     val lang: String? = null,
+    /** 开头紧挨着上一段（[before] 也可能是隔了一小会儿、同一种语言的上一段） */
+    val near: Boolean = before.isNotEmpty(),
 )
 
 /**
@@ -74,8 +76,8 @@ class SmartLine(
     private val done = ConcurrentLinkedQueue<Answer>()
     /** [lang] = 这段是哪种语言（[SmartCut.Kind.SWITCH] 时是停顿前那种），[next] = 停顿后换成了哪种 */
     private class Answer(val ask: SmartCut.Ask, val heard: Heard?, val lang: String? = null, val next: String? = null)
-    /** 识别线程用：最近认定的语种；[sureOf] 那段已经听满 1.5 秒认定过，不再每次判断（省一遍识别） */
-    private var told = kit.lang
+    /** 识别线程用：最近认定的语种；[sureOf] 那段已经听满 [SURE_SECONDS] 秒认定过，不再每次判断（省一遍识别） */
+    @Volatile private var told = kit.lang
     private var sureOf = -1
     private val todo = ArrayList<Pair<SmartCut.Ask, FloatArray>>()
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "smart-cut").also { it.isDaemon = true } }
@@ -128,9 +130,11 @@ class SmartLine(
         while (true) {
             val r = done.peek() ?: break
             try {
-                if (r.ask.kind == SmartCut.Kind.SWITCH) { if (!cutter.stale(r.ask)) cutter.replySwitch(r.ask, r.next?.let { kitOf(it).rule }) }
-                else {
-                    if (!cutter.stale(r.ask)) r.lang?.let { cutter.speak(kitOf(it).rule) }
+                val fresh = !cutter.stale(r.ask)
+                if (r.ask.kind == SmartCut.Kind.SWITCH) {
+                    if (fresh && r.lang != null && r.next != null && cutter.replySwitch(r.ask, kitOf(r.lang).rule, kitOf(r.next).rule)) told = r.next
+                } else {
+                    if (fresh) r.lang?.let { cutter.speak(kitOf(it).rule) }
                     cutter.reply(r.ask, r.heard)
                 }
             } finally { done.poll() }
@@ -180,7 +184,7 @@ class SmartLine(
                 if (sureOf != k.epoch) pair.tell(y, told)?.let {
                     told = it.lang
                     raw = it.heard
-                    if (y.size >= RATE * SURE_TENTHS / 10) sureOf = k.epoch
+                    if (y.size >= RATE * SURE_SECONDS) sureOf = k.epoch
                 }
                 if (raw == null) raw = pair.hear(told, y, alive)
             }
@@ -218,7 +222,6 @@ class SmartLine(
         val from = maxOf(at0(k.end) - RATE / 10 - at0(k.from), 0L).toInt().coerceAtMost(y.size)
         val right = two.tell(y.copyOfRange(from, y.size), null)?.lang ?: return null
         if (left == right) return null
-        told = right
         return Answer(k, null, left, right)
     }
 
@@ -235,13 +238,17 @@ class SmartLine(
         val b = at(to)
         val near = lastEnd >= 0 && a - lastEnd < RATE / 20
         // 中文识别要句子前面有点空白才稳：不紧挨前一段时多带 0.7 秒，不碰上一段（外放朗读 80 句字错 35.2 → 32.7%；英语没好处，不带）
-        val lead = if (near || two == null && kit.lang != "zh") a else maxOf(a - RATE * LEAD_TENTHS / 10, lastEnd, history.fed - RATE * HISTORY_SECONDS, 0L)
+        // 两种语言轮流说：同一种语言停了一小会儿接着说的，带着前一段一起听；别的多带 1 秒，接话的人开头几个字常常很轻
+        // （中英来回 16 段慢接话，识别错误 16.2 → 15.6% / 15.8%）
+        val lang = cutter.rule.lang.takeIf { two != null }
+        val same = near || two != null && lastEnd >= 0 && a - lastEnd < RATE * SAME_TENTHS / 10
+        val with = same && lang == lastLang
+        val lead = if (near || with || two == null && kit.lang != "zh") a else maxOf(a - RATE * (if (two != null) LEAD_TWO_TENTHS else LEAD_TENTHS) / 10, lastEnd, history.fed - RATE * HISTORY_SECONDS, 0L)
         val x = history.slice(lead, b) ?: return
         val none = FloatArray(0)
         // 只有和邻段紧挨着的那一侧才多带：前面 3 秒，后面最多 1.5 秒（到现在为止录到的）
         // 前一段是另一种语言时不带：接着听只会让识别器认错语言
-        val lang = cutter.rule.lang.takeIf { two != null }
-        val before = if (near && lang == lastLang) history.slice(maxOf(a - RATE * BEFORE_SECONDS, history.fed - RATE * HISTORY_SECONDS, 0L), a) ?: none else none
+        val before = if (with) history.slice(maxOf(a - RATE * BEFORE_SECONDS, history.fed - RATE * HISTORY_SECONDS, 0L), a) ?: none else none
         val after = if (keepOpen) history.slice(b, minOf(b + RATE * AFTER_SECONDS_X2 / 2, history.fed)) ?: none else none
         lastEnd = b
         lastLang = lang
@@ -253,7 +260,7 @@ class SmartLine(
             "pause-slow" -> SmartCut.WAIT_SLOW
             "pause-mid", "pause-late", "pause-back" -> SmartCut.WAIT_MID
             else -> 0.0
-        }.toFloat(), why, now - (history.fed - a) * 1000 / RATE, now - (history.fed - b) * 1000 / RATE, (history.fed - b).toInt(), cutter.said, lang))
+        }.toFloat(), why, now - (history.fed - a) * 1000 / RATE, now - (history.fed - b) * 1000 / RATE, (history.fed - b).toInt(), cutter.said, lang, near))
     }
 
     /** 朗读暂停过收音：前面的不接着算 */
@@ -280,6 +287,9 @@ class SmartLine(
         private const val LEAD_TENTHS = 7
         private const val TEXT_TAIL = 0.15
         private const val SETTLE_MS = 100
-        private const val SURE_TENTHS = 15
+        private const val SURE_SECONDS = 3
+        /** 两种语言轮流说：同一种语言接着说，中间停了不到这么久（十分之一秒），识别时照样带上前一段 */
+        private const val SAME_TENTHS = 15
+        private const val LEAD_TWO_TENTHS = 10
     }
 }

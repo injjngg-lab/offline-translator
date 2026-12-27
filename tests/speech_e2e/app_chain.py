@@ -1572,6 +1572,22 @@ def is_unclear(text):
     return bool(words) and all(w in _FILLERS for w in words)
 
 
+def few_han(tag, text, seconds):
+    """中英轮流说时，SenseVoice 判成中文但字少得可疑：含糊、很短的英语常这样（SpeechRecognizer.fewHan）"""
+    return "ja" in tag or "ko" in tag or len(re.findall("[\u4e00-\u9fff]", text)) <= max(2, 2.5 * seconds)
+
+
+def latin_only(text):
+    """判成中文，出的却全是英文（SpeechRecognizer.latinOnly）"""
+    return not re.search("[\u4e00-\u9fff]", text) and len(re.findall("[A-Za-z]{2,}", text)) >= 2
+
+
+def more_english(tag, text, english):
+    """英语的快模型认出的词比汉字多：算英语（SpeechRecognizer.moreEnglish）"""
+    han, words = len(re.findall("[\u4e00-\u9fff]", text)), len(re.findall("[a-z']+", english.lower()))
+    return words >= 1 and ("ja" in tag or "ko" in tag or han <= 2 or han < words)
+
+
 def pick_lang(code, text, a, b, last=None):
     c = re.sub(r"[<|>]", "", code or "").strip().lower()
     c = "zh" if c == "yue" else c
