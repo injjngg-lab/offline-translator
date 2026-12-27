@@ -24,6 +24,32 @@ class MenuTerms private constructor(private val langs: Map<String, Pair<String, 
         return exactMap[src]?.get(key)
     }
 
+    /**
+     * 菜名后面跟着份量/价格（“고로케 6개”“오징어볶음 15,000원”“등심(200g)”）或前面有编号时，去掉这些数字小段后正好是词表里的一条：
+     * 词表译名 + 换成中文单位的数字（编号丢掉），不调翻译模型。只在译成中文时用；尾巴认不得就返回 null 照旧走模型。
+     * 与 menu_terms.py exact_tail 相同（D-008P，真实韩文菜单实拍 600 道里多 38 道直接用词表）。
+     */
+    fun exactTail(text: String, src: String, tgt: String): String? {
+        if (tgt != "zh") return null
+        var t = Normalizer.normalize(text, Normalizer.Form.NFC).trim(' ', '\t')
+        t = LEAD_INDEX.replaceFirst(t, "")
+        val parts = ArrayList<String>()
+        while (true) {
+            val m = TAIL_TOKEN.find(t) ?: break
+            if (m.range.first == 0) break
+            val g = m.groupValues
+            parts += when {
+                m.groups[1] != null -> "(" + g[1] + unitZh(g[2]) + ")"
+                m.groups[3] != null -> g[4] + CUR_PREFIX_ZH.getValue(g[3])
+                else -> g[5] + unitZh(g[6])
+            }
+            t = t.substring(0, m.range.first).trimEnd(' ', '\t', '_', '-', '/', '·', ':')
+        }
+        if (parts.isEmpty() || t.isEmpty()) return null
+        val name = exact(t, src, tgt) ?: return null
+        return name + " " + parts.asReversed().joinToString(" ")
+    }
+
     /** 返回 (原文里命中的那段, 译名) */
     fun lookup(text: String, src: String, tgt: String, limit: Int = LIMIT): List<Pair<String, String>> {
         val (target, rows) = langs[src] ?: return emptyList()
@@ -79,6 +105,39 @@ class MenuTerms private constructor(private val langs: Map<String, Pair<String, 
                 out[lang] = o.getString("target") to rows
             }
             return MenuTerms(out)
+        }
+
+        // ---- D-008P：菜名后的数字尾巴、价格货币（与 menu_terms.py 相同） ----
+        private val UNIT_ZH = mapOf("개" to "个", "인분" to "人份", "그릇" to "碗", "잔" to "杯", "병" to "瓶", "마리" to "只", "접시" to "盘", "원" to "韩元",
+            "個" to "个", "人前" to "人份", "皿" to "盘", "円" to "日元", "đ" to "越南盾", "₫" to "越南盾", "vnd" to "越南盾",
+            "บาท" to "泰铢", "ชิ้น" to "个", "ກີບ" to "基普", "kip" to "基普", "pcs" to "个", "pc" to "个")
+        private val CUR_PREFIX_ZH = mapOf("₩" to "韩元", "￦" to "韩元", "฿" to "泰铢", "₭" to "基普", "₫" to "越南盾")
+        private val KEEP_UNITS = listOf("g", "kg", "ml", "l", "cc", "oz", "杯")
+        private val UNIT_RE = (UNIT_ZH.keys + KEEP_UNITS).sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
+        private const val NUM = "[0-9][0-9.,]*"
+        /** 一个尾巴小段：(200g) / ₩15,000 / 15,000원 / 6개 / 5,000 —— 组 1/2 括号里的数和单位，3/4 货币符号和数，5/6 数和单位 */
+        private val TAIL_TOKEN = Regex("(?iu)(?:[\\(（]\\s*($NUM)\\s*($UNIT_RE)?\\s*[\\)）]|([₩￦฿₭₫])\\s*($NUM)|($NUM)\\s*($UNIT_RE)?)\\s*$")
+        private val LEAD_INDEX = Regex("^\\s*[0-9]{1,2}[.)]?\\s+(?=\\D)")
+
+        private fun unitZh(u: String): String = if (u.isEmpty()) "" else UNIT_ZH[u.lowercase()] ?: UNIT_ZH[u] ?: u
+
+        private val CUR_ZH = listOf(
+            "韩元" to Regex("[0-9]\\s*원|[₩￦]\\s*[0-9]"), "日元" to Regex("[0-9]\\s*円"),
+            "泰铢" to Regex("[0-9]\\s*บาท|฿\\s*[0-9]"), "基普" to Regex("[0-9]\\s*ກີບ|₭\\s*[0-9]"),
+            "越南盾" to Regex("[0-9]\\s*[đ₫]"))
+        private val YUAN = Regex("([0-9][0-9.,]*)\\s*元")
+
+        /**
+         * 译成中文后：原文是当地货币（15,000원、980円、60บาท…）而译文写成“15,000元”（成了人民币）→ 改成“15,000韩元”。
+         * 实拍韩文菜单 19 处带 원 的价格里 4 处这样错；原文只有一种当地货币时才改。与 menu_terms.py fix_currency 相同（D-008P）。
+         * 先试过往提示词里加货币术语：4 处改对了，却多出 2 处菜名原样留韩文，所以改成翻完再修。
+         */
+        fun fixCurrency(src: String, out: String, srcLang: String, tgt: String): String {
+            if (tgt != "zh") return out
+            val hits = CUR_ZH.filter { it.second.containsMatchIn(src) }
+            if (hits.size != 1) return out
+            val name = hits[0].first
+            return YUAN.replace(out) { it.groupValues[1] + name }
         }
 
         /** 和 Python unicodedata 的字母、附加符号、数字三大类一样 */
