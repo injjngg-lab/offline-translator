@@ -1078,5 +1078,12 @@
  "（推荐）": " (khuyên dùng)",
  "不参考": "Không",
  "前 {0} 句": "{0} câu trước",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm"
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm",
+ "我的性别": "Giới tính của tôi",
+ "对方的性别": "Giới tính của người kia",
+ "译成泰语、越南语时按性别用礼貌词和称呼；不填就和以前一样": "Dùng để chọn từ lịch sự và cách xưng hô khi dịch sang tiếng Thái, tiếng Việt. Để trống thì giữ như cũ",
+ "译成越南语时称呼对方用 anh（男）还是 chị（女）；不填就和以前一样": "Khi dịch sang tiếng Việt, gọi người kia là anh (nam) hay chị (nữ). Để trống thì giữ như cũ",
+ "男": "Nam",
+ "女": "Nữ",
+ "不填": "Không chọn"
 }

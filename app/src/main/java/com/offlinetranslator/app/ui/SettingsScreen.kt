@@ -41,6 +41,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
@@ -166,6 +167,9 @@ fun SettingsScreen(
     var uiLangMenu by remember { mutableStateOf(false) }
     var ctxTurns by remember { mutableIntStateOf(s.contextTurns) }
     var ctxMenu by remember { mutableStateOf(false) }
+    var myGender by remember { mutableStateOf(s.myGender) }
+    var partnerGender by remember { mutableStateOf(s.partnerGender) }
+    var genderMenu by remember { mutableIntStateOf(0) }   // 1 = 我的性别，2 = 对方性别
     var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var showDraftGray by remember { mutableStateOf(s.showDraftGray) }
@@ -250,6 +254,8 @@ fun SettingsScreen(
         w.put(enAsr, s.enAsrMode) { s.enAsrMode = it }
         w.put(enNoisyFast, s.enNoisyFast) { s.enNoisyFast = it }
         w.put(ctxTurns, s.contextTurns) { s.contextTurns = it }
+        w.put(myGender, s.myGender) { s.myGender = it }
+        w.put(partnerGender, s.partnerGender) { s.partnerGender = it }
         w.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
         w.put(showTiming, s.showTiming) { s.showTiming = it }
         w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
@@ -640,6 +646,25 @@ fun SettingsScreen(
                                 onClick = { ctxMenu = true },
                             ) {
                                 Text(ctxTurnsName(ctxTurns), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            // C1（用户 12-27：“我的性别”默认不填，不填就和现在一样）
+                            SettingRow(
+                                title = tr("我的性别"),
+                                subtitle = tr("译成泰语、越南语时按性别用礼貌词和称呼；不填就和以前一样"),
+                                icon = Icons.Outlined.Person,
+                                onClick = { genderMenu = 1 },
+                            ) {
+                                Text(genderName(myGender), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            SettingRow(
+                                title = tr("对方的性别"),
+                                subtitle = tr("译成越南语时称呼对方用 anh（男）还是 chị（女）；不填就和以前一样"),
+                                icon = Icons.Outlined.Person,
+                                onClick = { genderMenu = 2 },
+                            ) {
+                                Text(genderName(partnerGender), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
                             // 我的词表（R70，用户 12-22“也可以手动添加”）
@@ -1286,6 +1311,35 @@ fun SettingsScreen(
         )
     }
 
+    if (genderMenu != 0) {
+        val cur = if (genderMenu == 1) myGender else partnerGender
+        AlertDialog(
+            onDismissRequest = { genderMenu = 0 },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(if (genderMenu == 1) tr("我的性别") else tr("对方的性别")) },
+            text = {
+                Column {
+                    listOf("", "m", "f").forEach { v ->
+                        val sel = v == cur
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                if (genderMenu == 1) myGender = v else partnerGender = v
+                                genderMenu = 0
+                            }.heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(genderName(v), Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text)
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { genderMenu = 0 }) { Text(tr("关闭")) } },
+        )
+    }
+
     if (earSpeedMenu) {
         AlertDialog(
             onDismissRequest = { earSpeedMenu = false },
@@ -1731,6 +1785,13 @@ private fun CaptionSettings(context: android.content.Context) {
             )
         }
     }
+}
+
+/** 性别设置的显示名 */
+private fun genderName(v: String): String = when (v) {
+    "m" -> tr("男")
+    "f" -> tr("女")
+    else -> tr("不填")
 }
 
 /** 带前文几句的显示名 */

@@ -1078,5 +1078,12 @@
  "（推荐）": " (recommended)",
  "不参考": "Off",
  "前 {0} 句": "Last {0}",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests"
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
+ "我的性别": "My gender",
+ "对方的性别": "Other person's gender",
+ "译成泰语、越南语时按性别用礼貌词和称呼；不填就和以前一样": "Used to pick polite particles and forms of address in Thai and Vietnamese translations. Leave blank to keep things as before.",
+ "译成越南语时称呼对方用 anh（男）还是 chị（女）；不填就和以前一样": "Whether Vietnamese translations address them as anh (male) or chị (female). Leave blank to keep things as before.",
+ "男": "Male",
+ "女": "Female",
+ "不填": "Not set"
 }

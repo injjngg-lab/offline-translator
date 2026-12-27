@@ -321,6 +321,19 @@ class Settings(context: Context) {
             else if (!prefs.getBoolean("translateWithContext", true)) 0 else CONTEXT_DEFAULT
         set(v) = prefs.edit().putInt("contextTurns", v.coerceIn(CONTEXT_AUTO, CONTEXT_CHOICES.last())).apply()
 
+    /**
+     * 我的性别（优化清单 C1，用户 12-27 同意）：""（不填，默认，和以前一样）/ "m" / "f"。
+     * 中文译成泰语时按它选句末 ครับ/ค่ะ 和“我”的说法，译成越南语时按它选自称 anh/chị（见 mt/SpeakerGender）。
+     */
+    var myGender: String
+        get() = prefs.getString("myGender", "")?.takeIf { it == "m" || it == "f" } ?: ""
+        set(v) = prefs.edit().putString("myGender", if (v == "m" || v == "f") v else "").apply()
+
+    /** 对方的性别（同上，可不填）：中文译成越南语时，称呼对方用 anh 还是 chị */
+    var partnerGender: String
+        get() = prefs.getString("partnerGender", "")?.takeIf { it == "m" || it == "f" } ?: ""
+        set(v) = prefs.edit().putString("partnerGender", if (v == "m" || v == "f") v else "").apply()
+
     /** 快速小模型实际带几句：自动 = [FAST_AUTO_TURNS] */
     val fastContextTurns: Int get() = turnsFor(contextTurns, fast = true)
     /** 混元（高质量档等）实际带几句：自动 = [HQ_AUTO_TURNS] */

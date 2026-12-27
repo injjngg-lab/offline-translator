@@ -60,6 +60,22 @@ const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表
 internal object ZhOut {
     fun finish(to: Lang, text: String): String = com.offlinetranslator.app.asr.ZhNumbers.out(to, text)
 
+    /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
+    fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =
+        finish(to, gendered(from, to, src, text, s))
+
+    private fun gendered(from: Lang, to: Lang, src: String, text: String, s: Settings): String {
+        val me = s.myGender; val other = s.partnerGender
+        return if (SpeakerGender.active(from, to, me, other)) runCatching { SpeakerGender.apply(text, src, from, to, me, other) }.getOrDefault(text) else text
+    }
+
+    /** 流式显示也先改好，免得句末礼貌词出完才跳 */
+    fun partial(from: Lang, to: Lang, src: String, s: Settings, onPartial: (String) -> Unit): (String) -> Unit {
+        val p = partial(to, onPartial)
+        if (!SpeakerGender.active(from, to, s.myGender, s.partnerGender)) return p
+        return { cur -> p(gendered(from, to, src, cur, s)) }
+    }
+
     fun partial(to: Lang, onPartial: (String) -> Unit): (String) -> Unit {
         if (to != Lang.ZH) return onPartial
         var last = ""
@@ -687,7 +703,7 @@ class OfflineTranslator(
     /** 同上，[extra] 给拍照翻译菜单页用（onPartial 留在最后，调用处可以照旧写尾随 lambda） */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>, extra: PhotoExtras?,
                           onPartial: (String) -> Unit): String =
-        ZhOut.finish(to, translateRaw(text, from, to, history, extra, ZhOut.partial(to, onPartial)))
+        ZhOut.finish(from, to, text, translateRaw(text, from, to, history, extra, ZhOut.partial(from, to, text, settings, onPartial)), settings)
 
     private suspend fun translateRaw(text: String, from: Lang, to: Lang, history: List<Turn>, extra: PhotoExtras?,
                                      onPartial: (String) -> Unit): String =
@@ -770,7 +786,7 @@ class OfflineTranslator(
      */
     suspend fun translateStreaming(
         text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null, onPartial: (String) -> Unit,
-    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, lead, seam, ZhOut.partial(to, onPartial)))
+    ): String = ZhOut.finish(from, to, text, translateStreamingRaw(text, from, to, history, lead, seam, ZhOut.partial(from, to, text, settings, onPartial)), settings)
 
     private suspend fun translateStreamingRaw(
         text: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, onPartial: (String) -> Unit,
@@ -1286,7 +1302,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
 
     /** 超时会真正取消网络请求，保证按时退回离线翻译 */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>): String =
-        ZhOut.finish(to, withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) })
+        ZhOut.finish(from, to, text, withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) }, settings)
 
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to, emptyList())
 
@@ -1300,7 +1316,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
      */
     suspend fun translateStreaming(
         text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit,
-    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, ZhOut.partial(to, onPartial)))
+    ): String = ZhOut.finish(from, to, text, translateStreamingRaw(text, from, to, history, ZhOut.partial(from, to, text, settings, onPartial)), settings)
 
     private suspend fun translateStreamingRaw(
         text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit,
