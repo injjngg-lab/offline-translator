@@ -68,6 +68,24 @@ FUNCTION_WORDS = set("a an the to of in on at for with from by and but or so bec
                      "should may might must i you he she we they it my your his her our their this these those not no very just like um uh well".split())
 
 
+ZH_PRONOUNS = ("我们", "你们", "他们", "她们", "它们", "咱们", "我", "你", "他", "她", "它", "您", "咱", "这", "那")
+ZH_OBJ_VERBS = set("上乎了于交亲令任住信偿入击动助励勾厌发受吃合吸吻告呼哄喜复夸如嫌害尝干应开弃弄引归待心怪恨想惹成打托扰找护抱拜拽拾掉接插摸撩操救教有杀楚欢止死求满烦爱理疼看着睡瞧碰磨笑等答管系紧约绑罚舔著要见解讪记识诉谅谢走起蹭迎近还迷逼醒重问闻陪随顶顾骂骑骗")
+
+
+def zh_pronoun_open(text):
+    """停在“我/你/他/这/那”上算没说完，除非人称代词前一个字是常带宾语的动词（和 App CutRule.zhPronounOpen 一致）"""
+    raw = text.rstrip()
+    while raw and not raw[-1].isalnum():
+        raw = raw[:-1].rstrip()
+    p = next((p for p in ZH_PRONOUNS if raw.endswith(p)), None)
+    if p is None:
+        return False
+    if p in ("这", "那"):
+        return True
+    b = raw[:-len(p)][-1:]
+    return not b or not ("\u4e00" <= b <= "\u9fff") or b not in ZH_OBJ_VERBS
+
+
 def split_units(text, by_char):
     if by_char:
         return re.findall(r"[a-z0-9']+|[\u4e00-\u9fff]", text.lower())
@@ -86,7 +104,7 @@ class CutRule:
     def finished(self, text):
         if self.lang == "zh":
             t = "".join(self.units(text))
-            return bool(t) and not t.endswith(ZH_OPEN)
+            return bool(t) and not t.endswith(ZH_OPEN) and not zh_pronoun_open(text)
         t = text.strip()
         if not t or t.endswith(("...", "…", ",", "-", "—")):
             return False
@@ -321,11 +339,15 @@ class SmartCut:
     """逐窗喂说话概率；回调和常数的含义见 SmartCut.kt"""
     PRE_ROLL, CHECK, WAIT_FAST, WAIT_MID, WAIT_SLOW, SCORE_DONE, SCORE_OPEN, SCORE_SPAN = 0.3, 0.2, 0.25, 0.55, 1.3, 0.6, 0.3, 12.0
     HOLD_PRE_ROLL, PAUSE_PATIENCE = 2.0, 0.9
+    TOP_ZH = 0.8
+    PRE_ROLL_EN = 1.0   # SmartCut.PRE_ROLL（英语等；中文 PRE_ROLL_ZH = 0.3，另在 SmartLine 多带 0.7 秒）
     MIN_SPEECH, DRAFT_AFTER, DRAFT_EVERY, TOP, LOW, DIP, HARD, LONG_PATIENCE = 0.25, 3.5, 0.5, 0.95, 0.65, 0.3, 16.0, 2.5
 
     def __init__(self, rule, ask, cut, quiet, score, from_start=False):
         self.from_start = from_start
         self.rule, self.ask, self.cut, self.quiet, self.score = rule, ask, cut, quiet, score
+        self.pre_roll = self.PRE_ROLL if rule.lang == "zh" else self.PRE_ROLL_EN
+        self.top = self.TOP_ZH if rule.lang == "zh" else self.TOP   # SmartCut.TOP_ZH
         self.frames, self.now, self.open, self.last_cut, self.silence, self.speech_end, self.speech = 0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0
         self.wait, self.pause_asked, self.pause_no, self.next_draft, self.epoch, self.draft_busy, self.long_asked = -1.0, False, 0, 0.0, 0, False, -1.0
         self.rejected, self.long_spots, self.long_next, self.recent = deque(maxlen=32), [], 0, []
@@ -339,7 +361,7 @@ class SmartCut:
         speaking = prob >= 0.5
         if speaking:
             if self.open < 0:
-                self.open = max(self.last_cut, began - (self.HOLD_PRE_ROLL if self.from_start and self.last_cut == 0 else self.PRE_ROLL))
+                self.open = max(self.last_cut, began - (self.HOLD_PRE_ROLL if self.from_start and self.last_cut == 0 else self.pre_roll))
                 self.speech, self.next_draft, self.draft_busy, self.long_asked = 0.0, self.open + self.DRAFT_AFTER, False, -1.0
                 self.epoch += 1
             if self.pause_asked and self.wait < 0 and self.silence >= self.WAIT_FAST:
@@ -397,7 +419,7 @@ class SmartCut:
             return
         after, self.speech = self.speech - said, said
         self._deliver(min(end + 0.1, self.now), False, "pause-back")
-        self.open, self.speech = max(self.last_cut, began - self.PRE_ROLL), after
+        self.open, self.speech = max(self.last_cut, began - self.pre_roll), after
         self.next_draft = max(self.open + self.DRAFT_AFTER, self.now)
 
     def reply(self, a, heard):
@@ -473,7 +495,7 @@ class SmartCut:
         r, out = self.rule, []
         after = 1 if must else r.words_after
         units = [r.units(w[0]) for w in words]
-        need = 0.0 if must else self.TOP - (self.TOP - self.LOW) * min(max((heard_to - self.open - 4) / 7, 0.0), 1.0)
+        need = 0.0 if must else self.top - (self.top - self.LOW) * min(max((heard_to - self.open - 4) / 7, 0.0), 1.0)
         for k in range(1, len(words) - after):
             nxt = words[k + 1][1]
             if nxt - self.open < r.min_seconds or heard_to - nxt < 0.4:
