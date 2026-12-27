@@ -39,6 +39,19 @@ class FileTranslateTest {
         }
     }
 
+    /** 审查遗留 C8：边解码边切句时每块取走（drain）再接着喂，拼起来要和一直攒着一样，缓冲不随录音变长 */
+    @Test fun resampleDrainMatchesWhole() {
+        for (rate in listOf(16000, 44100, 48000)) {
+            val x = tone(rate, 3.0)
+            val whole = Resampler(16000).apply { x.toList().chunked(1153).forEach { push(it.toFloatArray(), rate) } }.take(Int.MAX_VALUE)
+            val r = Resampler(16000)
+            val parts = ArrayList<FloatArray>()
+            x.toList().chunked(1153).forEach { r.push(it.toFloatArray(), rate); parts += r.drain(); assertEquals(0, r.size) }
+            val joined = FloatArray(parts.sumOf { it.size }).also { out -> var o = 0; parts.forEach { System.arraycopy(it, 0, out, o, it.size); o += it.size } }
+            assertArrayEquals("$rate drain 拼起来和整段一样", whole, joined, 1e-6f)
+        }
+    }
+
     @Test fun srtAndText() {
         val lines = listOf(
             FileLine(1.2, 3.5, Lang.EN, "Where is the gate?", "登机口在哪里？"),
