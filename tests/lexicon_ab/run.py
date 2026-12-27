@@ -231,6 +231,49 @@ KNOWN_TPL.update({"ja-zh": ["{}のことを聞いたことがありますか？"
                   "th-zh": ["คุณเคยได้ยินเรื่อง {} ไหม", "เมื่อวานพวกเขาเล่าเรื่อง {} ให้ฉันฟังเยอะมาก"]})
 
 
+# N1（12-27）：只用“听说过 X 吗 / 昨天聊了 X”两句判“本来就会”太宽——rw12 出行句“明天去天坛”小模型译成 Tian Tan，
+# 而天坛在“本来就会”名单里、不换。第三句用出行说法复查名单里的名字（recheck），没译对的移出名单（改回按词表换）。
+RECHECK_TPL = {"zh-en": "我们明天去{}玩吧。", "en-zh": "We're going to {} tomorrow, want to come?",
+               "ja-zh": "明日{}に行きませんか？", "ko-zh": "내일 {}에 같이 갈래요?",
+               "vi-zh": "Ngày mai mình đi {} chơi nhé?", "th-zh": "พรุ่งนี้ไป {} กันไหม"}
+RECHECK_TPL.update({"zh-" + t: RECHECK_TPL["zh-en"] for t in ("ja", "ko", "vi", "th")})
+
+
+def _ents(d):
+    s, t = d.split("-")
+    if "en" in (s, t):
+        en = json.loads(PN.ASSET.read_text(encoding="utf-8"))["entries"]
+        return [({"zh": e[0], "en": e[1]}, e[2] if s == "zh" else e[3], [e[1]] + [y.lstrip("^") for y in e[3]] if t == "en" else [e[0]] + e[2]) for e in en]
+    asia = json.loads(PA.ASSET.read_text(encoding="utf-8"))["entries"]
+    return [({s: e[s][0], t: e[t][0]}, e[s][1], [e[t][0]] + [y.lstrip("^") for y in e[t][1]]) if s in e and t in e else ({}, [], []) for e in asia]
+
+
+def recheck(argv):
+    """名单里（lexicon_known.json）的名字放进第三句（RECHECK_TPL）再翻一遍；逐条结果 q=2，merge 时没译对的移出名单"""
+    cli, gguf, outp = argv[:3]
+    th = opt(argv, "--threads", "4")
+    i, n = map(int, opt(argv, "--shard", "1/1").split("/"))
+    kn = {d: set(v) for d, v in json.loads((ROOT / "tests/bench/lexicon_known.json").read_text(encoding="utf-8")).items()}
+    with open(outp, "w", encoding="utf-8") as f:
+        for d, tm in RECHECK_TPL.items():
+            s, t = d.split("-")
+            ents = _ents(d)
+            seen, idx = set(), []
+            for k, e in enumerate(ents):
+                w = e[1][0].lstrip("^") if e[1] else None
+                if w and w in kn.get(d, ()) and w not in seen:
+                    seen.add(w)
+                    idx.append(k)
+            idx = [k for j, k in enumerate(idx) if j % n == i - 1]
+            src = [tm.format(ents[k][1][0].lstrip("^")) for k in idx]
+            ok_n = 0
+            for k, x, y in zip(idx, src, vnx(cli, gguf, th, src, s, t)):
+                ok = known_ok(ents[k][2], y, t)
+                ok_n += ok
+                f.write(json.dumps({"d": d, "k": k, **ents[k][0], "q": 2, "ok": ok, "src": x, "out": y}, ensure_ascii=False) + "\n")
+            print(d, tm, len(src), "对", ok_n, flush=True)
+
+
 def known(argv):
     cli, gguf, outp = argv[:3]
     th = opt(argv, "--threads", "4")
@@ -265,10 +308,14 @@ def merge(argv):
     for f in argv:
         for line in open(f, encoding="utf-8"):
             r = json.loads(line)
-            a, b = KNOWN_TPL[r["d"]][r["q"]].split("{}")
+            a, b = (KNOWN_TPL[r["d"]] + [RECHECK_TPL[r["d"]]])[r["q"]].split("{}")
             res[(r["d"], r["src"][len(a):len(r["src"]) - len(b)])][r["q"]] = r["ok"]
     for (d, w), q in res.items():
-        (old.setdefault(d, set()).add if q.get(0) and q.get(1) else old.setdefault(d, set()).discard)(w)
+        if False in q.values():          # 哪一句没译对都不算本来就会（含 recheck 的第三句）
+            old.setdefault(d, set()).discard(w)
+        elif q.get(0) and q.get(1):
+            old.setdefault(d, set()).add(w)
+        # 只量了第三句、译对了：名单不变
     p.write_text(json.dumps({d: sorted(v) for d, v in sorted(old.items())}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     for d in sorted(old):
         n = sum(1 for x in res if x[0] == d)
@@ -276,4 +323,4 @@ def merge(argv):
 
 
 if __name__ == "__main__":
-    {"ab": ab, "known": known, "merge": merge}[sys.argv[1]](sys.argv[2:])
+    {"ab": ab, "known": known, "recheck": recheck, "merge": merge}[sys.argv[1]](sys.argv[2:])
