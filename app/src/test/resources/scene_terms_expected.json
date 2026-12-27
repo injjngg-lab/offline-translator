@@ -70,6 +70,57 @@
   "merged": []
  },
  {
+  "text": "Every single day in China, 8,000 of these group live stream rooms go live.",
+  "src": "en",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [
+   [
+    "group live stream",
+    "团播"
+   ],
+   [
+    "rooms",
+    "直播间"
+   ],
+   [
+    "go live",
+    "开播"
+   ]
+  ]
+ },
+ {
+  "text": "Right, which sounds incredibly extreme for a platform where people are basically just doing synchronized dances for digital roses, right? Yeah, it's a huge leap.",
+  "src": "en",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "You start seeing this industry being compared to a new era northern Myanmar. Which is, a remarkably heavy comparison to throw around.",
+  "src": "en",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [
+   [
+    "northern myanmar",
+    "缅北"
+   ]
+  ]
+ },
+ {
+  "text": "They're directly referencing the infamous cyber scam compounds located right across the border where some really severe abuses take place.",
+  "src": "en",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [
+   [
+    "cyber scam compounds",
+    "诈骗园区"
+   ]
+  ]
+ },
+ {
   "text": "He isn't a famous singer. He is a math teacher.",
   "src": "en",
   "tgt": "zh",
