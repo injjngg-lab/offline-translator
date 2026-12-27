@@ -49,6 +49,9 @@ object HistoryCleaner {
             synchronized(DiagPackage.lock) {
                 ScreenRecorder.awaitClosed()
                 RawAudio.clear()
+                // R110：对话录音和精确记录也是对话记录的一部分
+                com.offlinetranslator.app.refine.ConvAudio.clear()
+                com.offlinetranslator.app.refine.RefineStore.get(ctx).clear()
                 DiagJournal.clear()
                 CrashLog.clear(ctx)
                 LastUsed.clearStep()

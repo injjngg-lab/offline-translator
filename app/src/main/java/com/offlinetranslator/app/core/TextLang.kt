@@ -19,7 +19,7 @@ object TextLang {
     )
 
     fun guess(text: String, prefer: List<Lang> = emptyList()): Lang? {
-        var han = 0; var kana = 0; var hangul = 0; var thai = 0; var lao = 0; var deva = 0; var arab = 0; var latin = 0
+        var han = 0; var kana = 0; var hangul = 0; var thai = 0; var lao = 0; var deva = 0; var arab = 0; var cyr = 0; var latin = 0
         for (ch in text) {
             val c = ch.code
             when {
@@ -30,17 +30,18 @@ object TextLang {
                 c in 0x0E80..0x0EFF -> lao++
                 c in 0x0900..0x097F -> deva++
                 c in 0x0600..0x06FF || c in 0x0750..0x077F || c in 0x08A0..0x08FF || c in 0xFB50..0xFDFF || c in 0xFE70..0xFEFF -> arab++
+                c in 0x0400..0x04FF -> cyr++   // 西里尔字母（俄语，D-001R）
                 ch.isLetter() && c < 0x2000 -> latin++
             }
         }
         val scripts = listOf(
-            Lang.TH to thai, Lang.LO to lao, Lang.HI to deva, Lang.KO to hangul, Lang.AR to arab,
+            Lang.TH to thai, Lang.LO to lao, Lang.HI to deva, Lang.KO to hangul, Lang.AR to arab, Lang.RU to cyr,
         )
         val best = scripts.maxByOrNull { it.second }!!
-        val nonLatin = thai + lao + deva + hangul + arab + han + kana
+        val nonLatin = thai + lao + deva + hangul + arab + cyr + han + kana
         if (nonLatin == 0 && latin == 0) return null
         // 一个汉字/假名/泰文字母大致抵一个拉丁单词：日语里夹 WeChat、中文里夹 Hilton 时按非拉丁那种算
-        val latinWords = if (latin == 0) 0 else Regex("[\\p{L}&&[^\\u0E00-\\u0EFF\\u0900-\\u097F\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u3040-\\u30FF\\u4E00-\\u9FFF\\uAC00-\\uD7AF]]+")
+        val latinWords = if (latin == 0) 0 else Regex("[\\p{L}&&[^\\u0E00-\\u0EFF\\u0900-\\u097F\\u0400-\\u04FF\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u3040-\\u30FF\\u4E00-\\u9FFF\\uAC00-\\uD7AF]]+")
             .findAll(text).count()
         if (nonLatin > 0 && nonLatin >= latinWords) {
             if (kana > 0 && kana * 10 >= (han + kana)) return Lang.JA

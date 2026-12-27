@@ -620,7 +620,12 @@ internal fun rememberMicAmp(active: Boolean): State<Float> {
         if (!active) {
             anim.animateTo(0f, tween(110, easing = LinearEasing))
         } else {
-            flow.collectLatest { lv -> anim.animateTo(micAmp(lv), tween(110, easing = LinearEasing)) }
+            flow.collectLatest { lv ->
+                // 没声音时音量一直在 0 附近抖、光圈看不出变化：不再每 32 毫秒起一次过渡动画（每次都要连画 110 毫秒的帧，D-005S 耗电）
+                val target = micAmp(lv)
+                if (!anim.isRunning && kotlin.math.abs(target - anim.value) < 0.01f) return@collectLatest
+                anim.animateTo(target, tween(110, easing = LinearEasing))
+            }
         }
     }
     return anim.asState()
@@ -1805,6 +1810,9 @@ private fun SpeakChip(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Mo
 
 internal enum class MicState { IDLE, LISTENING, SPEAKING }
 
+/** 待命时按钮呼吸几下（每下 5.2 秒）就停，省电 */
+private const val IDLE_BREATHS = 2
+
 @Composable
 internal fun MicButton(
     state: MicState,
@@ -1820,9 +1828,19 @@ internal fun MicButton(
     // 音量只在下面 Canvas 的绘制阶段读（R66）：声波环跟着变，按钮本身不重组
     val ampState = rememberMicAmp(state == MicState.LISTENING)
 
-    // 待命呼吸 / 朗读脉动 共用一个无限动画；减少动态效果时不动
+    // 待命呼吸 / 朗读脉动 共用一个相位；减少动态效果时不动
     val phase: State<Float> = if (reduceMotion || state == MicState.LISTENING) {
         remember { mutableStateOf(0f) }
+    } else if (state == MicState.IDLE) {
+        // 待命时只呼吸几下就停（D-005S 耗电）：以前一直无限呼吸，对话页开着不说话时屏幕每秒重画几十帧、处理器和显示一直不歇
+        val a = remember { Animatable(0f) }
+        LaunchedEffect(Unit) {
+            repeat(IDLE_BREATHS) {
+                a.animateTo(1f, tween(2600, easing = LinearEasing))
+                a.animateTo(0f, tween(2600, easing = LinearEasing))
+            }
+        }
+        a.asState()
     } else {
         val tr = rememberInfiniteTransition(label = "mic")
         tr.animateFloat(

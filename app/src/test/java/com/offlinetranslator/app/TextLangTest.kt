@@ -19,6 +19,8 @@ class TextLangTest {
         assertEquals(Lang.HI, TextLang.guess("शौचालय कहाँ है?"))
         assertEquals(Lang.AR, TextLang.guess("لو سمحت، أين الحمّام؟"))
         assertEquals(Lang.AR, TextLang.guess("رحلتي EK 307 إلى دبي"))   // 夹航班号也认阿拉伯语
+        assertEquals(Lang.RU, TextLang.guess("Извините, где туалет?"))
+        assertEquals(Lang.RU, TextLang.guess("Мой рейс SU 204 в Пекин"))   // 夹航班号也认俄语
         assertEquals(Lang.VI, TextLang.guess("Nhà vệ sinh ở đâu?"))
         assertEquals(Lang.EN, TextLang.guess("Where is the restroom, please?"))
         assertEquals(Lang.MS, TextLang.guess("Di mana tandas? Terima kasih"))
