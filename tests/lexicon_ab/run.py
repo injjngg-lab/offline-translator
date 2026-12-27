@@ -7,6 +7,8 @@
   hy       混元 1.8B，普通对话：成人话题词 + 场景术语 + 新词 作术语
   hy_int   混元 1.8B，亲密模式开着（普通句子也会走到）：只取亲密模式比平时多出来的那部分术语
   mil      老挝语专用 MiLMMT（中↔老挝）
+  hy_gate  混元 1.8B，亲密模式开着：D-010W 给 139 条成人译法加语境（intimate_gate_judged）前后比；句子含成人台词，
+           raw = 加语境前（照给成人译法）、list = 加语境后（本句和前几句没有别的成人说法就不给）
 known 子命令：逐个专名放进两句普通话里、不用词表翻一遍，小模型本来就译对的记下来（专名词表各方向的 known）。
 用法：
   python3 run.py ab 引擎 推理程序 模型.gguf 输出.jsonl --half a|b [--shard 1/4] [--dirs zh-en,en-zh] [--cap 每方向最多几句] [--extra 字幕目录]
@@ -85,6 +87,37 @@ def terms(x, s, t, adult):
     return scene_terms.merge(adult_lexicon.glossary(x, s, t, adult=adult), x, s, t, 8 if adult else 6, intimate=adult)
 
 
+def old_gate_terms(x, s, t):
+    """加语境前的样子：intimate_gate 去掉 D-010W 新加的 intimate_gate_judged"""
+    ev = json.load(open(ROOT / "tests/bench/lexicon/everyday.json", encoding="utf-8"))
+    keep = {l: {adult_lexicon._norm_form(w, l) for w in ws} for l, ws in ev.get("intimate_gate", {}).items()}
+    g = adult_lexicon._GATE
+    adult_lexicon._GATE = {l: v & keep.get(l, set()) for l, v in g.items()}
+    try:
+        return terms(x, s, t, True)
+    finally:
+        adult_lexicon._GATE = g
+
+
+def adult_corpus():
+    """成人台词（亲密模式复评用）：tests 下标了 adult 的句子"""
+    out = collections.defaultdict(set)
+    for p in glob.glob(str(ROOT / "tests/**/*.jsonl"), recursive=True):
+        rel = p[len(str(ROOT)):]
+        if any(k in rel for k in ("new_words", "history", "results", "lexicon_ab")):
+            continue
+        for line in open(p, encoding="utf-8"):
+            try:
+                c = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(c, dict) and (c.get("adult") or "adult" in (c.get("kind"), c.get("cat")) or "adult" in rel):
+                x = c.get("src")
+                if c.get("src_lang") in LANGS and isinstance(x, str) and 2 < len(x) < 250:
+                    out[c["src_lang"]].add(" ".join(x.split()))
+    return out
+
+
 def touched(engine, x, s, t):
     """词表在这句里动了什么：[(原文写法, 换成)]；空 = 没动"""
     if engine == "hy":
@@ -92,6 +125,9 @@ def touched(engine, x, s, t):
     if engine == "hy_int":
         base = terms(x, s, t, False)
         return [a for a in terms(x, s, t, True) if a not in base]
+    if engine == "hy_gate":
+        new = terms(x, s, t, True)
+        return [a for a in old_gate_terms(x, s, t) if a not in new]
     out = [(x[a:b], e["tr"][t]) for a, b, e in N.shared().hits(x, s) if e["tr"].get(t)]
     if "en" in (s, t):
         hs = PN.shared().hits_zh(x) if s == "zh" else PN.shared().hits_en(x)
@@ -163,11 +199,14 @@ def ab(argv):
     dirs = opt(argv, "--dirs")
     dirs = dirs.split(",") if dirs else ["zh-lo", "lo-zh"] if engine == "mil" else VNX_DIRS + (["zh-lo", "lo-zh"] if engine.startswith("hy") else [])
     C = corpus(opt(argv, "--extra"))
+    if engine == "hy_gate":   # 普通句 + 成人台词都要：前者看误触发少了没有，后者看成人句有没有丢掉该给的译法
+        for l, xs in adult_corpus().items():
+            C[l] = set(C.get(l, ())) | xs
     with open(outp, "w", encoding="utf-8") as f:
         for d in dirs:
             s, t = d.split("-")
             xs, seen = [], 0
-            pool = sorted((hashlib.md5(x.encode()).hexdigest(), x) for x in C.get(s, []) if half(x) == h)
+            pool = sorted((hashlib.md5(x.encode()).hexdigest(), x) for x in C.get(s, []) if engine == "hy_gate" or half(x) == h)
             for key, x in pool:   # 按散列顺序抽，够数就停（查词表比翻译还慢）
                 seen += 1
                 hs = touched(engine, x, s, t)
@@ -189,9 +228,12 @@ def ab(argv):
                 prompts.MIX_FOR_MIL = prompts.NAMES_ASIA_MIL = True
             else:
                 num = prompts.spoken_numbers.normalize
-                adult = engine == "hy_int"
+                adult = engine in ("hy_int", "hy_gate")
                 lst = llm(cli, gguf, th, [prompts.terms_prefix(terms(x, s, t, adult)) + prompts.base(num(x, s), s, t) for x in src])
-                raw = llm(cli, gguf, th, [(prompts.terms_prefix(terms(x, s, t, False)) if adult else "") + prompts.base(num(x, s), s, t) for x in src])
+                if engine == "hy_gate":
+                    raw = llm(cli, gguf, th, [prompts.terms_prefix(old_gate_terms(x, s, t)) + prompts.base(num(x, s), s, t) for x in src])
+                else:
+                    raw = llm(cli, gguf, th, [(prompts.terms_prefix(terms(x, s, t, False)) if adult else "") + prompts.base(num(x, s), s, t) for x in src])
             for k, ((_, x, hs), a, b) in enumerate(zip(xs, raw, lst)):
                 f.write(json.dumps({"e": engine, "d": d, "src": x, "hits": hs, "raw": a, "list": b, "lost": k in lost, "total": total, "corpus": seen}, ensure_ascii=False) + "\n")
             print(d, "词表动到", total, "句 / 看过", seen, flush=True)

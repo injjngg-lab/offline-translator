@@ -311,6 +311,7 @@ jobs:
             release-smoke.json
             release-smoke.txt
             release-smoke-log.txt
+            perf-power.json
             baseline-prof-candidate.txt
             profile-raw.txt.gz
             shots/*.png

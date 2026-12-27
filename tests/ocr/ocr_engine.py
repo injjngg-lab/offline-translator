@@ -276,17 +276,34 @@ LEAD_RESIDUE = re.compile(r"^[.:·…‥_]+(?=\w)")
 DEVA_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
 
+_JA = None
+
+
+def ja_kanji(text):
+    """日文：简体字改回日文写法（表在 App 的 ocr/JaKanji.kt，由 gen_ja_kanji.py 生成，两边同一份）"""
+    global _JA
+    if _JA is None:
+        kt = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app", "src", "main", "java",
+                          "com", "offlinetranslator", "app", "ocr", "JaKanji.kt")
+        pairs = re.search(r'PAIRS = "([^"]*)"', open(kt, encoding="utf-8").read()).group(1)
+        _JA = {pairs[i]: pairs[i + 1] for i in range(0, len(pairs) - 1, 2)}
+    return "".join(_JA.get(c, c) for c in text)
+
+
 def post_fix(text, lang):
     """识别后的小修正（App 里 OcrFix.apply 照抄）：
     - 整行只有点线/冒号/短横的碎片去掉（返回空，调用方丢掉这一行）；
     - 行首残留的点线/冒号（菜单点线被切开后粘在价格或菜名前）去掉；
     - 泰文：识别模型把 ฿ 认成 $（$ 紧跟数字时改回 ฿）；泰文、印地文不用英文句点（印地用 ।），字母后单个句点是点线残留，去掉（老挝文句末常用句点，不动）；
-    - 印地文：天城文数字统一成阿拉伯数字（菜单价格实际多用阿拉伯数字，模型常混着出），र 紧跟数字是 ₹。"""
+    - 印地文：天城文数字统一成阿拉伯数字（菜单价格实际多用阿拉伯数字，模型常混着出），र 紧跟数字是 ₹；
+    - 日文：中日共用的识别模型常把 費/対/値 认成简体 费/对/值，查表改回日文写法（D-008P）。"""
     if PUNCT_ONLY.match(text):
         return ""  # 整行只有点线/冒号：点线被单独框出来的碎片
     t = LEAD_RESIDUE.sub("", text)
     if lang == "th":
         t = re.sub(r"\$(?=\d)", "฿", t)
+    if lang == "ja":
+        t = ja_kanji(t)
     if lang == "hi":
         t = t.translate(DEVA_DIGITS)
         t = re.sub(r"र(?=\d)", "₹", t)
