@@ -212,6 +212,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private val historyQueue = Channel<suspend () -> Unit>(Channel.UNLIMITED)
     init { scope.launch { for (job in historyQueue) runCatching { job() } } }
+
     private fun saveHistory(job: suspend () -> Unit) { historyQueue.trySend(job) }
 
     // 识别可能和翻译同时跑：大编码器最多 4 线程，小转写器最多 2 线程（按模型分，见 SpeechRecognizer.threadsFor）
@@ -482,6 +483,33 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val queued = AtomicInteger(0)
     /** 正在处理（识别/翻译）的消息；合并进上一句后是上一句的 id */
     @Volatile private var processingId: Long? = null
+
+    /** G4（12-27）：译文跟不上原文超过 5 秒时在诊断里记下当时在等什么（[StallWatch]），只记不改行为 */
+    private val stallWatch = StallWatch { k, f -> com.offlinetranslator.app.diag.DiagJournal.record(k, f) }
+    init {
+        scope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(500)
+                runCatching {
+                    val st = _state.value
+                    val active = st.hearingSpeech || st.autoListening || st.activeSide != null || st.holding ||
+                        processingId != null || queued.get() > 0
+                    if (!active) { stallWatch.reset(); return@runCatching }
+                    val shown = st.shown
+                    stallWatch.sample(System.currentTimeMillis(),
+                        shown.joinToString("\n") { it.source + it.tailSource }, shown.joinToString("\n") { it.translation + it.tailTranslation }, stallReason())
+                }
+            }
+        }
+    }
+
+    private fun stallReason(): String = when {
+        queued.get() > 0 -> StallWatch.QUEUE
+        mtLock.isLocked -> StallWatch.TRANSLATE
+        processingId != null -> StallWatch.RECOGNIZE
+        synchronized(holdLock) { turns.values.lastOrNull()?.carrySource?.isNotEmpty() == true } -> StallWatch.CARRY
+        else -> StallWatch.CUT
+    }
     /** 正在处理的这句开始时对话记录的清除版本（见 [HistoryStore.wipe]）：中途清除过就不写回去 */
     @Volatile private var processEpoch = 0
     /** 正在翻译的打字、改原文有几句（清除时要等它们完） */
