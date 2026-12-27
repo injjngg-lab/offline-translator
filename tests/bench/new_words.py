@@ -304,7 +304,7 @@ def fix_copied(out, text, src, tgt, intimate=False):
     return _dedup_apposition(res, [e["tr"].get(tgt) for _, _, e in shared().hits(text, src, intimate or FORCE_INTIMATE)])
 
 
-_APPO = r"\s*(?:或者|或|、|，|,|即|也就是说|也就是)\s*"
+_APPO = r"\s*(?:或者|或|、|，|,|即|也就是说|也就是|または|つまり|또는|즉|หรือ|คือ|hoặc|tức là|or)\s*"   # 同类排查：日韩泰越英译文的“或/即”也算
 
 
 def _dedup_apposition(out, ts):

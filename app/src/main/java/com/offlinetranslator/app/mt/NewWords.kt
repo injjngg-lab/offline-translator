@@ -100,7 +100,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
      * 原文里命中的新词说法如果被原样抄进了译文（且和译文语言的文字不同：拉丁字母抄进中日韩泰老译文、或非拉丁抄进英越译文），
      * 换成词条的译法，顺手去掉紧跟着的括注音译。只是字符串替换，微秒级，标准档照样快。与 new_words.fix_copied 一致。
      */
-    private val APPO = "\\s*(?:或者|或|、|，|,|即|也就是说|也就是)\\s*"
+    private val APPO = "\\s*(?:或者|或|、|，|,|即|也就是说|也就是|または|つまり|또는|즉|หรือ|คือ|hoặc|tức là|or)\\s*"   // 同类排查：日韩泰越英译文的“或/即”也算
 
     fun fixCopied(out: String, src: String, from: Lang, to: Lang, intimate: Boolean = false): String {
         var res = out
