@@ -11,8 +11,14 @@ data class HeardWord(val text: String, val start: Double, val last: Double)
 class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?) {
     /** 停顿前的音调走势（[PauseScorer.prepare] 先算好的）；没算就是 null */
     @Volatile var prosody: FloatArray? = null
+    /** 停顿处只听声音得的分（[TurnSense.score]）；有它就不看文字 */
+    var turn: Float? = null
+        private set
 
     companion object {
+        /** 停顿处只听了声音、没有识别 */
+        fun byTurn(z: Float) = Heard("", emptyList(), null).also { it.turn = z }
+
         /**
          * 只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字。[byChar] = 中文按字；
          * [prev] = 紧挨着的前一段已经认出来的文字：切口上的词两边各认一次，时刻差一点就会两边都留或两边都剪，拿它对一下 */
@@ -223,7 +229,7 @@ class SmartCut(
     }
 
     private fun waitFor(heard: Heard?, end: Double): Double {
-        val s = if (heard == null) 0.5 else if (heard.text.isBlank()) 0.0 else score(heard, openFrom, end)
+        val s = if (heard == null) 0.5 else heard.turn?.let { TurnSense.chance(it) } ?: if (heard.text.isBlank()) 0.0 else score(heard, openFrom, end)
         return if (s >= SCORE_DONE) WAIT_FAST else if (s < SCORE_OPEN) WAIT_SLOW else WAIT_MID
     }
 

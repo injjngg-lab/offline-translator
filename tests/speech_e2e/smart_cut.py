@@ -117,6 +117,7 @@ class Heard:
     text: str
     words: list          # [文字（带后面的标点）, 开始, 最后一小截]
     last_sound: float
+    turn: float = None   # 停顿处只听声音得的分（TurnSense），有它就不看文字
 
     @staticmethod
     def of(text, tokens, times, start, by_char):
@@ -264,6 +265,47 @@ class PauseScorer:
         f = [p[2], p[1], p[0], p2[2], tail in ".!", tail == "?", tail == ",", bool(w) and w[-1] in FUNCTION_WORDS,
              len(w), since, min(gap, 3.0), min(speech_end - open_from, 20.0)]
         return self.tree(np.concatenate([np.array(f, np.float32), prosody(sound())]))
+
+
+class TurnSense:
+    """中文停顿处“说完没有”只听声音（TurnSense.kt）：最后 8 秒 → 80 维 fbank，7 帧拼 1、隔 6 帧取 1 → 模型给 说完/没说完/不是话 三个概率，取前两个的差（-1～1）"""
+    SECONDS, DONE, OPEN = 8, 0.79, -0.24
+
+    def __init__(self, model=None):
+        b = open(os.path.join(ASSETS, "turn-mvn.bin"), "rb").read()
+        self.shift, self.scale = (np.frombuffer(b, ">f4", 560, at).astype(np.float32) for at in (4, 2248))
+        mel = lambda f: 1127 * np.log(1 + f / 700)
+        lo, hi = mel(20.0), mel(8000.0)
+        d, m = (hi - lo) / 81, mel(np.arange(256) * RATE / 512)
+        self.mel = np.maximum(0, np.stack([np.minimum((m - lo - i * d) / d, (lo + (i + 2) * d - m) / d) for i in range(80)])).astype(np.float32)
+        self.session = None
+        if model:
+            import onnxruntime as ort
+            o = ort.SessionOptions()
+            o.intra_op_num_threads = 1
+            self.session = ort.InferenceSession(model, o)
+
+    def features(self, x):
+        x = x[-self.SECONDS * RATE:].astype(np.float64) * 32768
+        f = np.lib.stride_tricks.sliding_window_view(x, 400)[::160]
+        f = f - f.mean(1, keepdims=True)
+        f = np.concatenate([f[:, :1] * 0.03, f[:, 1:] - 0.97 * f[:, :-1]], 1) * (0.54 - 0.46 * np.cos(2 * np.pi * np.arange(400) / 399))
+        p = np.abs(np.fft.rfft(f, 512)[:, :256]) ** 2
+        a = np.log(np.maximum(p @ self.mel.T, np.finfo(np.float32).eps)).astype(np.float32)
+        at = np.clip(np.arange(-(-len(a) // 6))[:, None] * 6 + np.arange(-3, 4), 0, len(a) - 1)
+        return (a[at].reshape(len(at), -1) + self.shift) * self.scale
+
+    def score(self, x):
+        if len(x) < 400:
+            return None
+        f = self.features(x)
+        p = self.session.run(None, {"feats": f[None], "feat_lengths": np.array([len(f)], np.int64)})[0][0]
+        return float(p[0] - p[1])
+
+    @classmethod
+    def chance(cls, z):
+        """换算成停顿打分那把尺（SmartCut 的 0.6 / 0.3 两道门槛）"""
+        return 0.9 if z >= cls.DONE else 0.1 if z < cls.OPEN else 0.45
 
 
 def quietest(x, lo, hi, win):
@@ -419,13 +461,17 @@ class SmartCut:
         self._deliver(min(self.speech_end + 0.1, self.now), False, {self.WAIT_FAST: "pause-fast", self.WAIT_SLOW: "pause-slow"}.get(self.wait, "pause-mid"))
         return True
 
+    def _wait_for(self, heard, end):
+        s = (0.5 if heard is None else TurnSense.chance(heard.turn) if heard.turn is not None
+             else 0.0 if not heard.text.strip() else self.score(heard, self.open, end))
+        return self.WAIT_FAST if s >= self.SCORE_DONE else self.WAIT_SLOW if s < self.SCORE_OPEN else self.WAIT_MID
+
     def _cut_late(self, at, heard):
         """打分回来晚了、人已经接着说了：那次停顿够长就补切在那里，和识别没有延迟时一样"""
         if at not in self.missed:
             return
         end, gap, began, said = self.missed.pop(at)
-        s = 0.5 if heard is None else 0.0 if not heard.text.strip() else self.score(heard, self.open, end)
-        if gap < (self.WAIT_FAST if s >= self.SCORE_DONE else self.WAIT_SLOW if s < self.SCORE_OPEN else self.WAIT_MID):
+        if gap < self._wait_for(heard, end):
             return
         after, self.speech = self.speech - said, said
         self._deliver(min(end + 0.1, self.now), False, "pause-back")
@@ -440,8 +486,7 @@ class SmartCut:
             if not self.pause_asked or at != self.pause_no:
                 self._cut_late(at, heard)
                 return
-            s = 0.5 if heard is None else 0.0 if not heard.text.strip() else self.score(heard, self.open, self.speech_end)
-            self.wait = self.WAIT_FAST if s >= self.SCORE_DONE else self.WAIT_SLOW if s < self.SCORE_OPEN else self.WAIT_MID
+            self.wait = self._wait_for(heard, self.speech_end)
             self._cut_at_pause()
         elif kind == "draft":
             sp = self._spots(heard.words, to, False) if heard else []
@@ -530,8 +575,8 @@ class SmartCut:
         return out
 
 
-def run(x, probs, lang, recognize, rule=None):
-    """整段录音从头跑到尾，识别当作马上出结果。返回 [(从, 到, 下刀时刻, 原因)]（秒）"""
+def run(x, probs, lang, recognize, rule=None, turn=None):
+    """整段录音从头跑到尾，识别当作马上出结果。turn = 停顿处只听声音打分（[TurnSense.score]，不识别）。返回 [(从, 到, 下刀时刻, 原因)]（秒）"""
     rule = rule or CutRule(lang)
     scorer, todo, cuts = PauseScorer(rule), deque(), []
     c = SmartCut(rule, todo.append, lambda b, e, keep, why: cuts.append((b, e, c.now, why)), lambda lo, hi, w: quietest(x, lo, hi, w),
@@ -540,6 +585,10 @@ def run(x, probs, lang, recognize, rule=None):
         c.window(p)
         while todo:
             a = todo.popleft()
+            z = turn(x[int(a[1] * RATE):int(a[2] * RATE)]) if turn and a[0] == "pause" else None
+            if z is not None:
+                c.reply(a, Heard("", [], None, z))
+                continue
             r = recognize(int(a[1] * RATE), int(a[2] * RATE))
             c.reply(a, None if r is None else Heard.of(*r, int(a[1] * RATE) / RATE, lang == "zh"))
     c.finish()

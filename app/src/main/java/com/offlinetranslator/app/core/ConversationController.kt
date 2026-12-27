@@ -1157,6 +1157,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)),
                 smart = if (smart) ({ cutKit(spoken!!) }) else null,
                 hear = { x, alive -> spoken?.let { recognizer.hearWords(it, x, alive) } },
+                turn = if (smart) recognizer.turnScorer(spoken!!) { appContext.assets.open("cut/turn-mvn.bin").use { it.readBytes() } } else null,
                 onSpeechEnd = {
                     if (session == listenSession) {
                         settleUntilMs = System.nanoTime() / 1_000_000 +

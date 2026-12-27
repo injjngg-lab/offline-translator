@@ -41,6 +41,8 @@ class SmartLine(
     private val onDraft: ((FloatArray) -> Unit)?,
     /** 按住说话：第一句从录音开头补起 */
     fromStart: Boolean,
+    /** 停顿处只听声音判断说完没有（中文，[com.offlinetranslator.app.cut.TurnSense]）：不用识别。null = 没下载，照旧看文字 */
+    private val turn: ((FloatArray) -> Float?)? = null,
 ) {
     private val history = SampleHistory(RATE * HISTORY_SECONDS)
     private val vad: TenVad = kit.newVad()
@@ -50,6 +52,11 @@ class SmartLine(
     private val done = ConcurrentLinkedQueue<Pair<SmartCut.Ask, Heard?>>()
     private val todo = ArrayList<Pair<SmartCut.Ask, FloatArray>>()
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "smart-cut").also { it.isDaemon = true } }
+    /** 听声音那个不和识别抢同一份识别器，另开一个线程，屏幕草稿正在认时也能马上出结果 */
+    private val listener = turn?.let { t ->
+        Executors.newSingleThreadExecutor { r -> Thread(r, "smart-turn").also { it.isDaemon = true } }
+            .also { e -> e.execute { runCatching { t(FloatArray(RATE / 10)) } } }   // 先把模型加载好
+    }
     private var speaking = false
     private var sinceDraft = 0
     private var lastEnd = -1L
@@ -107,6 +114,15 @@ class SmartLine(
         val x = slice(a.from, a.to)
         if (x.size < RATE / 10) { done.add(a to null); return }
         if (a.kind == SmartCut.Kind.DRAFT && onDraft != null) { sinceDraft = 0; onDraft.invoke(x) }
+        if (a.kind == SmartCut.Kind.PAUSE && listener != null) listener.execute {
+            if (cutter.stale(a)) { done.add(a to null); return@execute }
+            val z = runCatching { turn?.invoke(x) }.getOrNull()
+            // 模型用不了：退回看文字
+            if (z != null) done.add(a to Heard.byTurn(z)) else runCatching { recognize(a, x) }
+        } else recognize(a, x)
+    }
+
+    private fun recognize(a: SmartCut.Ask, x: FloatArray) {
         synchronized(todo) { todo.add(a to x) }
         worker.execute {
             // 停顿处的判断最急，先做；这段已经切掉了的不用做
@@ -167,6 +183,7 @@ class SmartLine(
         cutter.finish()
         closeIfDone()
         worker.shutdown()
+        listener?.shutdown()
     }
 
     companion object {

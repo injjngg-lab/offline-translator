@@ -62,7 +62,7 @@ def scene(lang, text, rng):
 
 def main():
     rng = random.Random(20261225)
-    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": []}
+    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": [], "turn": []}
     for lang, texts in SCRIPT.items():
         rule = sc.CutRule(lang)
         for i, text in enumerate(texts):
@@ -90,6 +90,10 @@ def main():
         x = tone(16000 * 4, seed)
         res["prosody"].append([round(float(v), 5) for v in sc.prosody(x[:16000 * (seed + 1)])])
         res["vad"].append([round(float(v), 5) for v in vad.windows(x, 0.42)])
+        # “说完没有”的声音特征：短的、超过 8 秒只听最后 8 秒的都有；全列太多，隔着取
+        n = 16000 * (1 + 4 * seed) + 777
+        f = sc.TurnSense().features(tone(n, seed))
+        res["turn"].append({"seed": seed, "samples": n, "frames": len(f), "every": 97, "v": [round(float(v), 4) for v in f.reshape(-1)[::97]]})
     assert all(math.isfinite(v) for r in res["vad"] for v in r)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))

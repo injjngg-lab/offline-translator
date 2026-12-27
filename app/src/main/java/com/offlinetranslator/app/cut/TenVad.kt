@@ -1,15 +1,12 @@
 package com.offlinetranslator.app.cut
 
 import java.nio.ByteBuffer
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.log10
-import kotlin.math.sin
 import kotlin.math.tanh
 
 /**
@@ -50,7 +47,7 @@ class TenVad private constructor(private val w: List<FloatArray>) {
         var last = before
         for (i in 0 until WIN) { re[i] = (history[i] - 0.97f * last) * window[i]; last = history[i] }
         before = last
-        fft(re, im)
+        SPECTRUM.run(re, im)
         System.arraycopy(feats, DIM, feats, 0, 2 * DIM)
         for (b in 0 until MEL) {
             val l = EDGES[b]
@@ -125,38 +122,7 @@ class TenVad private constructor(private val w: List<FloatArray>) {
             val top = 2595 * log10(1 + 8000 / 700.0)
             for (i in e.indices) e[i] = (700 * (10.0.pow(top * i / (MEL + 1) / 2595) - 1) * (FFT + 1) / 16000).toInt()
         }
-        private val COS = FloatArray(FFT / 2) { cos(2 * PI * it / FFT).toFloat() }
-        private val SIN = FloatArray(FFT / 2) { sin(2 * PI * it / FFT).toFloat() }
-
-        private fun fft(re: FloatArray, im: FloatArray) {
-            var j = 0
-            for (i in 1 until FFT) {
-                var bit = FFT shr 1
-                while (j and bit != 0) { j = j xor bit; bit = bit shr 1 }
-                j = j or bit
-                if (i < j) { val t = re[i]; re[i] = re[j]; re[j] = t }
-            }
-            var len = 2
-            while (len <= FFT) {
-                val half = len / 2
-                val hop = FFT / len
-                var i = 0
-                while (i < FFT) {
-                    for (k in 0 until half) {
-                        val c = COS[k * hop]
-                        val s = -SIN[k * hop]
-                        val p = i + k
-                        val q = p + half
-                        val r = re[q] * c - im[q] * s
-                        val m = re[q] * s + im[q] * c
-                        re[q] = re[p] - r; im[q] = im[p] - m
-                        re[p] += r; im[p] += m
-                    }
-                    i += len
-                }
-                len = len shl 1
-            }
-        }
+        private val SPECTRUM = Fft(FFT)
 
         /** 文件：每组权重先是个数（4 字节整数），再是 32 位浮点 */
         fun read(bytes: ByteArray): TenVad {
