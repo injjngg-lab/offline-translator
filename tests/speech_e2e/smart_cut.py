@@ -68,6 +68,24 @@ FUNCTION_WORDS = set("a an the to of in on at for with from by and but or so bec
                      "should may might must i you he she we they it my your his her our their this these those not no very just like um uh well".split())
 
 
+ZH_PRONOUNS = ("我们", "你们", "他们", "她们", "它们", "咱们", "我", "你", "他", "她", "它", "您", "咱", "这", "那")
+ZH_OBJ_VERBS = set("上乎了于交亲令任住信偿入击动助励勾厌发受吃合吸吻告呼哄喜复夸如嫌害尝干应开弃弄引归待心怪恨想惹成打托扰找护抱拜拽拾掉接插摸撩操救教有杀楚欢止死求满烦爱理疼看着睡瞧碰磨笑等答管系紧约绑罚舔著要见解讪记识诉谅谢走起蹭迎近还迷逼醒重问闻陪随顶顾骂骑骗")
+
+
+def zh_pronoun_open(text):
+    """停在“我/你/他/这/那”上算没说完，除非人称代词前一个字是常带宾语的动词（和 App CutRule.zhPronounOpen 一致）"""
+    raw = text.rstrip()
+    while raw and not raw[-1].isalnum():
+        raw = raw[:-1].rstrip()
+    p = next((p for p in ZH_PRONOUNS if raw.endswith(p)), None)
+    if p is None:
+        return False
+    if p in ("这", "那"):
+        return True
+    b = raw[:-len(p)][-1:]
+    return not b or not ("\u4e00" <= b <= "\u9fff") or b not in ZH_OBJ_VERBS
+
+
 def split_units(text, by_char):
     if by_char:
         return re.findall(r"[a-z0-9']+|[\u4e00-\u9fff]", text.lower())
@@ -86,7 +104,7 @@ class CutRule:
     def finished(self, text):
         if self.lang == "zh":
             t = "".join(self.units(text))
-            return bool(t) and not t.endswith(ZH_OPEN)
+            return bool(t) and not t.endswith(ZH_OPEN) and not zh_pronoun_open(text)
         t = text.strip()
         if not t or t.endswith(("...", "…", ",", "-", "—")):
             return False
