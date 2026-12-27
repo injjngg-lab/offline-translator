@@ -928,8 +928,8 @@ def smart_segments(x, lang, rec, ends=None):
     if not boosts:
         return []
     usual = 0.42 if lang == "zh" else 0.5
-    probs = vad.windows(x, np.array([SMART_FAINT_THRESHOLD if QUIET_VAD and nd >= FAINT_NEED else
-                                     SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b, nd in zip(boosts, needs)]))
+    probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD)
 
     def hear(b, e):
         if e - b < SR // 10:

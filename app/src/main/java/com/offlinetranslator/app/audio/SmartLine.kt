@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.audio
 
 import com.offlinetranslator.app.cut.CutKit
+import com.offlinetranslator.app.cut.FaintGate
 import com.offlinetranslator.app.cut.Heard
 import com.offlinetranslator.app.cut.Quiet
 import com.offlinetranslator.app.cut.SmartCut
@@ -43,6 +44,7 @@ class SmartLine(
 ) {
     private val history = SampleHistory(RATE * HISTORY_SECONDS)
     private val vad: TenVad = kit.newVad()
+    private val faintGate = FaintGate()
     private val win = FloatArray(SmartCut.WINDOW)
     private var filled = 0
     private val done = ConcurrentLinkedQueue<Pair<SmartCut.Ask, Heard?>>()
@@ -71,7 +73,8 @@ class SmartLine(
             win[filled++] = x[i]
             if (filled < win.size) continue
             filled = 0
-            val p = TenVad.scaled(vad.window(win), kit.threshold(quiet, faint))
+            val raw = vad.window(win)
+            val p = TenVad.scaled(raw, kit.threshold(quiet, faintGate.allow(raw, faint)))
             detected = p >= 0.5f
             drain()
             cutter.window(p)
@@ -153,7 +156,7 @@ class SmartLine(
 
     /** 朗读暂停过收音：前面的不接着算 */
     fun reset() {
-        cutter.reset(); vad.reset(); history.reset(); filled = 0; speaking = false; sinceDraft = 0; lastEnd = -1L; detected = false
+        cutter.reset(); vad.reset(); faintGate.reset(); history.reset(); filled = 0; speaking = false; sinceDraft = 0; lastEnd = -1L; detected = false
         done.clear()
         synchronized(todo) { todo.clear() }
     }

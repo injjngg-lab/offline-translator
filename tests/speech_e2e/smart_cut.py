@@ -277,6 +277,16 @@ def quietest(x, lo, hi, win):
     return (a + int(at[np.argmin(s[at + n] - s[at])]) + n / 2) / RATE
 
 
+def faint_gate(p, faint, sure=0.5, windows=2, keep=10.0):
+    """FaintGate.kt：很小声的窗里，最近 keep 秒内连着 windows 窗到过 sure（真有人说话）的才放宽门槛"""
+    out, run, since = np.zeros(len(p), bool), 0, None
+    for i, v in enumerate(p):
+        run = run + 1 if v >= sure else 0
+        since = 0 if run >= windows else None if since is None else since + 1
+        out[i] = bool(faint[i]) and since is not None and since * 512 <= keep * 16000
+    return out
+
+
 class TenVad:
     """每 256 个采样一步；[windows] 每 512 个采样取两步里大的，门槛换算到 0.5"""
 
@@ -326,9 +336,12 @@ class TenVad:
             out[t] = _sig(np.maximum(np.concatenate([s[2], s[0]]) @ self.d1 + self.d1b, 0) @ self.d2 + self.d2b)
         return out
 
-    def windows(self, x, threshold=0.5):
+    def windows(self, x, threshold=0.5, faint=None, faint_threshold=0.3):
+        """faint：每一窗是不是很小声；是、而且最近确实听到过人说话（faint_gate）才用 faint_threshold"""
         p = self.steps(x)
         p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
+        if faint is not None:
+            threshold = np.where(faint_gate(p, faint), faint_threshold, threshold)
         return np.where(p >= threshold, 0.5 + 0.5 * (p - threshold) / (1 - threshold), 0.5 * p / threshold).astype(np.float32)
 
 

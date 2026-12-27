@@ -18,9 +18,9 @@ class CutKit private constructor(val lang: String, val rule: CutRule, val scorer
         /**
          * 很小声（说话那么响的窗要放大 [AutoGain.FAINT_NEED] 倍以上才够，约 −60 dBFS 以下）时的门槛（D-001D 12-26）：
          * 团播 10 分钟真机通道模拟，0.42→0.3 时 −61 dB 盖住 86→96%、词错 32.8→25.5%，−64 dB 58→86%、59.1→41.7%；
-         * −45/−55 dB 时降到 0.3 词错不变、等待多 0.5 秒，所以只在很小声时降
+         * −45/−55 dB 时降到 0.3 词错不变、等待多 0.5 秒，所以只在很小声时降；没人说话的安静房间另由 [FaintGate] 挡住
          */
-        private const val FAINT = 0.3f
+        const val FAINT = 0.3f
         private val LANGS = setOf("en", "zh")
         private val kits = HashMap<String, CutKit>()
 
