@@ -27,8 +27,11 @@ import dialogue_entry  # noqa: E402
 def load_cases(only=None, which="cases"):
     cases = []
     # general：普通对话回归集（tests/general），配 app_cold 方案跑
+    # general-core：不含 N1 批量加的 2400 句（cases_n1_*），给 7B 这类一句几十秒的慢模型跑（以前就是这些句子，没减）；
+    # 全量 general 在每次 CI「快速档翻译回归」里按 App 路由跑
     files = (sorted(HERE.glob("cases_*.jsonl")) if which == "cases"
              else sorted((HERE.parent / "general").glob("*.jsonl")) if which == "general"
+             else [p for p in sorted((HERE.parent / "general").glob("*.jsonl")) if not p.name.startswith("cases_n1_")] if which == "general-core"
              else sorted((HERE / which).glob("*.jsonl")))
     for p in files:
         for line in p.read_text(encoding="utf-8").splitlines():

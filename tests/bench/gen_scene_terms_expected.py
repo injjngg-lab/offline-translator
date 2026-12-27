@@ -32,10 +32,25 @@ items += [
     ("Show your boarding pass and photo ID at gate 7.", "en", "ko"),
     ("Is there a standby list for the next flight?", "en", "zh"),
 ]
+# N1：快速档译完核对（missing）用的几句译文：给了 out 就核对这一句，没给就拿空译文核对（命中的全算少了）
+probes = {
+    ("Gate B12 is closing, final call for flight 88.", "en", "ja"): "B12搭乗口はまもなく締め切ります。",
+    ("Show your boarding pass and photo ID at gate 7.", "en", "ko"): "7번 게이트에서 탑승권을 보여주세요.",
+}
+items += [
+    ("Even though I already have both boarding passes?", "en", "zh", "即使我已经拿到了两张登机证?"),
+    ("Keep both passes handy. If your connection is under 45 minutes, check in with the transfer desk before you join the security line.", "en", "zh",
+     "请随身携带两张登机卡。如果您的转机时间在45分钟以内，请先与中转柜台联系。"),
+    ("My app says gate 13, the screen says 30. Which flight do I trust?", "en", "zh", "我的应用程序显示的是13号门，屏幕上显示的是30号。"),
+    ("Please have your photo ID ready at the gate for your flight.", "en", "zh", "请在登机口准备好带照片的身份证明。"),
+]
 out = []
-for text, src, tgt in items:
+for it in items:
+    text, src, tgt = it[:3]
+    probe = it[3] if len(it) > 3 else probes.get((text, src, tgt), "")
     out.append({"text": text, "src": src, "tgt": tgt,
                 "scene": [list(x) for x in s.lookup(text, src, tgt)],
-                "merged": [list(x) for x in s.merge(a.glossary(text, src, tgt), text, src, tgt, 6)]})
+                "merged": [list(x) for x in s.merge(a.glossary(text, src, tgt), text, src, tgt, 6)],
+                "mix": s.mix(text, src, tgt), "probe": probe, "missing": s.missing(probe, text, src, tgt)})
 (ROOT / "app/src/test/resources/scene_terms_expected.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print(f"{len(out)} 句，命中场景术语 {sum(1 for o in out if o['scene'])} 句")

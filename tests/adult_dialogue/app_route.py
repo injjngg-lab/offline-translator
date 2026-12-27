@@ -35,6 +35,7 @@ import proper_names  # noqa: E402
 import spoken_numbers  # noqa: E402
 import en_sound  # noqa: E402
 import output_check  # noqa: E402
+import scene_terms  # noqa: E402
 
 CATALOG = ROOT / "app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt"
 
@@ -127,8 +128,10 @@ class VnxRunner:
             return fixed, None
         return None, (None if info["nw"] else "names_mixed")
 
-    def _group(self, gguf, texts, s, t, adult):
+    def _group(self, gguf, texts, s, t, adult, orig=None, raw=False):
+        """orig：送进来的是场景术语已写进原文的再翻（N1），自检和换回都按原句"""
         n = len(texts)
+        orig = orig or texts
         preps = [self._prep(x, s, t, adult) for x in texts]
         raws, ms = self._run(gguf, s, t, [p[0] for p in preps])
         outs, redo = [None] * n, {}
@@ -163,12 +166,24 @@ class VnxRunner:
             ms += ms3 * len(lost) / n
         res = []
         for k, y in enumerate(outs):
-            src = texts[k]
+            src = orig[k]
             if y is None or prompts.unusable(y, src) or output_check.check(y, src, s, t):
                 res.append(None)   # App：这句交混元（C4 自检没过也一样）
                 continue
-            y = prompts.vnx_plain(y, s, t, adult)
-            res.append(new_words.fix_copied(y, src, s, t))
+            res.append(y)
+        # N1：命中的场景术语（机场 gate→登机口）译文里没有 → 术语直接写进原文再翻一次；还没有 → 交混元（App vnxTranslate 同）
+        miss = [k for k in range(n) if res[k] is not None and scene_terms.missing(res[k], orig[k], s, t)]
+        if miss and texts is orig:
+            again, ms4 = self._group(gguf, [scene_terms.mix(orig[k], s, t) for k in miss], s, t, adult, orig=[orig[k] for k in miss], raw=True)
+            for k, y in zip(miss, again):
+                res[k] = y if y is not None and not scene_terms.missing(y, orig[k], s, t) else None
+            ms += ms4[0] * len(miss) / n
+        elif miss:
+            for k in miss:
+                res[k] = None
+        if raw:
+            return res, [ms] * n
+        res = [None if y is None else new_words.fix_copied(prompts.vnx_plain(y, s, t, adult), orig[k], s, t) for k, y in enumerate(res)]
         return res, [ms] * n
 
 

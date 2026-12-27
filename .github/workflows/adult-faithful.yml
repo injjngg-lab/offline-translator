@@ -51,8 +51,8 @@ jobs:
             python3 tests/adult_dialogue/faithful.py run ${{ matrix.flag }} build-host/mt_cli model.gguf $(nproc) app_hot faithful-${{ matrix.name }}-$s.jsonl --set=$s | tee res-faithful-${{ matrix.name }}-$s.txt
             python3 tests/adult_dialogue/faithful.py judge faithful-${{ matrix.name }}-$s.jsonl --set=$s | tee -a res-faithful-${{ matrix.name }}-$s.txt
           done
-          # 普通对话回归（G-general）：成人这边的改动不能外溢到普通对话
-          python3 tests/adult_dialogue/eval.py build-host/mt_cli model.gguf $(nproc) app_cold faithful-${{ matrix.name }}-general.jsonl --set=general | tee res-faithful-${{ matrix.name }}-general.txt
+          # 普通对话回归（G-general）：成人这边的改动不能外溢到普通对话。7B 慢，跑 general-core（N1 加的 2400 句在每次 CI 快速档回归里跑）
+          python3 tests/adult_dialogue/eval.py build-host/mt_cli model.gguf $(nproc) app_cold faithful-${{ matrix.name }}-general.jsonl --set=general-core | tee res-faithful-${{ matrix.name }}-general.txt
           python3 tests/acceptance/leak_check.py faithful-${{ matrix.name }}-general.jsonl | tee -a res-faithful-${{ matrix.name }}-general.txt || true
           { cat model.txt; cat res-faithful-*.txt; } >> "$GITHUB_STEP_SUMMARY"
       - name: 上传结果到 release adult-eval

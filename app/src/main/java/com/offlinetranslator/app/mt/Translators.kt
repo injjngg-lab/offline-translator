@@ -561,6 +561,21 @@ class OfflineTranslator(
         if (out == null || unusable(out, piece)) return null
         // C4：译成了别的语言、漏了半句或编多了 → 不用这份，调用方换混元
         OutputCheck.check(out, piece, from.code, to.code)?.let { OutputCheck.note("快模型 $it"); return null }
+        // N1：小模型不认术语表，机场 gate→“门”、connection→“连接”。命中的场景术语译法译文里没有 → 术语直接写进原文再翻一次，
+        // 还没有就交混元；没少的句子不动（每句都写进原文反而弄坏长句）。与 tests/adult_dialogue/app_route.py 一致
+        val scene = SceneTerms.current
+        if (scene != null && !cancelRequested && scene.missing(out, piece, from, to).isNotEmpty()) {
+            SceneTerms.vnxRetried++
+            val mixed = scene.mix(piece, from, to)
+            val (w2, nw2) = if (NewWords.MIX_FOR_VNX && !NewWords.PLAIN_FOR_UNGLOSSED) NewWords.mixPhFor(mixed, from, to) else mixed to emptyList()
+            var o2 = vnxRun(v, w2, nw2, from, to, adult, ctx, onText)
+            if (o2 == null && nw2.isNotEmpty() && !cancelRequested) o2 = vnxRun(v, NewWords.mixPlFor(mixed, from, to), emptyList(), from, to, adult, ctx, onText)
+            if (o2 == null || unusable(o2, piece) || OutputCheck.check(o2, piece, from.code, to.code) != null || scene.missing(o2, piece, from, to).isNotEmpty()) {
+                SceneTerms.vnxToHy++
+                return null
+            }
+            out = o2
+        }
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
     }
