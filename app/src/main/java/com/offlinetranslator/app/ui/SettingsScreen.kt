@@ -347,14 +347,16 @@ fun SettingsScreen(
                                 onCheckedChange = { intimateMode = it },
                             )
                             RowDivider()
-                            SettingRow(
+                            SliderRow(
                                 title = tr("对话文字大小"),
-                                subtitle = tr("原文、译文和突出的大字一起变；点一下换一档"),
+                                subtitle = tr("原文、译文和突出的大字一起变；左右拖动调大小"),
                                 icon = Icons.Outlined.Speed,
-                                onClick = { bubbleFont = (bubbleFont + 1) % 5 },
-                            ) {
-                                Text(when (bubbleFont) { 0 -> tr("特小"); 1 -> tr("小"); 3 -> tr("大"); 4 -> tr("特大"); else -> tr("标准") }, color = AppColors.Primary, fontSize = AppType.body)
-                            }
+                                value = bubbleFont.toFloat(),
+                                valueRange = com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN.toFloat()..com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MAX.toFloat(),
+                                steps = (com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MAX - com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN) / com.offlinetranslator.app.core.Settings.BUBBLE_FONT_STEP - 1,
+                                valueText = "${bubbleFont}%",
+                                onValueChange = { bubbleFont = Math.round(it); bubbleFontState.intValue = bubbleFont },
+                            )
                         }
                         SettingsGroup(tr("全部设置")) {
                             NavRow(tr("对话与录音"), tr("按键方式、停顿多久算说完、切到别的应用时继续听"), Icons.Outlined.TouchApp) { go("talk") }
@@ -496,14 +498,16 @@ fun SettingsScreen(
                                 Text(bubbleViewLabel(bubbleView), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
-                            SettingRow(
+                            SliderRow(
                                 title = tr("对话文字大小"),
-                                subtitle = tr("原文、译文和突出的大字一起变；点一下换一档"),
+                                subtitle = tr("原文、译文和突出的大字一起变；左右拖动调大小"),
                                 icon = Icons.Outlined.Speed,
-                                onClick = { bubbleFont = (bubbleFont + 1) % 5 },
-                            ) {
-                                Text(when (bubbleFont) { 0 -> tr("特小"); 1 -> tr("小"); 3 -> tr("大"); 4 -> tr("特大"); else -> tr("标准") }, color = AppColors.Primary, fontSize = AppType.body)
-                            }
+                                value = bubbleFont.toFloat(),
+                                valueRange = com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN.toFloat()..com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MAX.toFloat(),
+                                steps = (com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MAX - com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN) / com.offlinetranslator.app.core.Settings.BUBBLE_FONT_STEP - 1,
+                                valueText = "${bubbleFont}%",
+                                onValueChange = { bubbleFont = Math.round(it); bubbleFontState.intValue = bubbleFont },
+                            )
                             RowDivider()
                             SwitchRow(
                                 title = tr("长段话整段显示"),
@@ -1607,9 +1611,9 @@ private fun CaptionSettings(context: android.content.Context) {
         }
         RowDivider()
         SliderRow(
-            title = tr("字号"), value = size, valueRange = 10f..26f, steps = 7,
-            valueText = when { size < 17f -> tr("小"); size < 21f -> tr("中"); else -> tr("大") },
-            onValueChange = { size = it; prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, it).apply() },
+            title = tr("字号"), value = size, valueRange = 8f..36f, steps = 27,   // 用户 12-27 嫌档位少：两头放宽、每 1 号一档
+            valueText = "${Math.round(size)}",
+            onValueChange = { size = Math.round(it).toFloat(); prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, it).apply() },
         )
         RowDivider()
         SliderRow(

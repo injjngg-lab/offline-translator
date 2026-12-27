@@ -1888,9 +1888,10 @@ internal fun MicButton(
 /** 气泡里显示什么（Settings.bubbleView）；放在这里，设置页一改对话页马上跟着变 */
 internal val bubbleViewState = mutableIntStateOf(2)
 /** 对话文字大小（Settings.bubbleFont）和长段要不要整段显示（Settings.longParas） */
-internal val bubbleFontState = mutableIntStateOf(0)
+internal val bubbleFontState = mutableIntStateOf(com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN)
 internal val longParasState = mutableStateOf(false)
-internal fun bubbleFontScale(v: Int) = when (v) { 0 -> 0.72f; 1 -> 0.85f; 3 -> 1.2f; 4 -> 1.4f; else -> 1f }
+/** [v] 是百分比（Settings.bubbleFont） */
+internal fun bubbleFontScale(v: Int) = v.coerceIn(com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN, com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MAX) / 100f
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
