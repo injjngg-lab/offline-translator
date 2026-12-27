@@ -239,6 +239,12 @@ cand("vietnote78", ["vi"], "zip_tdt", "hf:Kaisye/VietNote-Zipformer-78M-Streamin
      "VietNote 78M 离线用法 int8（越英夹杂）", inc=_T5)
 cand("cp-large-th", ["th"], "nemo_tdt", "hf:Mahasamut-Lab/chaophraya-asr-th-large/rnnt", {"th": "th"},
      "Chao Phraya th-large（0.6B 转写器 int8 约 880 MB，公开榜 15.28 对现用 edge 17.68）", inc=_T5)
+# D-001T（12-27，泰语专攻线）：现用 edge 同一个编码器的转写器头（App 现在用的是 CTC 头）；速度同档，看头换一下有没有白捡的提升
+cand("cp-edge-tdt", ["th"], "nemo_tdt", "hf:Mahasamut-Lab/chaophraya-asr-th-edge/tdt", {"th": "th"},
+     "Chao Phraya th-edge 的转写器头（TDT，int8 约 190 MB；和现用 CTC 头同一个 110M 编码器）", inc=_T5)
+cand("cp-edge-novad", ["th"], "nemo_ctc", "hf:Mahasamut-Lab/chaophraya-asr-th-edge/ctc", {"th": "th"},
+     "现用泰语模型不经说话检测、整条录音直接识别（量切段损失，不是 App 用法）", inc=[r"model\.int8\.onnx$", r"tokens\.txt$"],
+     dir="chaophraya-th", novad=1)
 cand("pk-dialogue-ja", ["ja"], "nemo_tdt", "hf:ktat/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-dialogue-int8", {"ja": "ja"},
      "Parakeet 日语 0.6B 对话微调（DeNA）int8", inc=_T5)
 cand("pk-far-ja", ["ja"], "nemo_ctc", "hf:SONATSUKI/parakeet-ctc-0.6b-ja-far-field", {"ja": "ja"},
