@@ -15,3 +15,7 @@ build-host/
 app/src/main/cpp/ort/
 app/src/main/cpp/tinyasr/
 /build-vnx/
+
+# 评测工具写在当前目录的临时输入（run_eval.py 等）
+vnx_in.txt
+ab-in-*.txt
