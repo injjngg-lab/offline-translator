@@ -114,8 +114,9 @@ def soften(cid, forms):
 # 但这样连着说就是床上话，单凭它进入成人语境；进入后里面的词（dick、harder）照常由各自的意思给译法。
 TRIGGER_ONLY = {
     # 12-15：英语 dick / cock / pussy / tits / fuck me / have sex 单独出现时常是人名、骂人、感叹、新闻（Dick、cocks rifle、"Fuck me."）
-    "en": ["my dick", "your dick", "his dick", "that dick", "this dick", "hard dick", "my cock", "your cock", "his cock", "that cock",
-           "this cock", "hard cock", "my pussy", "your pussy", "her pussy", "that pussy", "this pussy", "wet pussy", "little pussy",
+    "en": ["my dick", "your dick", "his dick", "that dick", "this dick", "hard dick", "my cock", "your cock", "his cock",
+           # N1（12-27）：“That cock starts at four every morning”（邻居家的公鸡）普通句被认成床上话、译成粗口 → that/this cock 不再单凭它进入
+           "hard cock", "my pussy", "your pussy", "her pussy", "that pussy", "this pussy", "wet pussy", "little pussy",
            "my tits", "your tits", "her tits", "those tits", "nice tits",
            "fuck me baby", "fuck me now", "fuck me good", "fuck me like", "fuck me right", "come fuck me", "you to fuck me",
            "fuck me from behind", "gonna fuck me",

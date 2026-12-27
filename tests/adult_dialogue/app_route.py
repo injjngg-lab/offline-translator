@@ -183,7 +183,7 @@ class VnxRunner:
                 res[k] = None
         if raw:
             return res, [ms] * n
-        res = [None if y is None else new_words.fix_copied(prompts.vnx_plain(y, s, t, adult), orig[k], s, t) for k, y in enumerate(res)]
+        res = [None if y is None else new_words.fix_copied(prompts.vnx_plain(y, s, t, adult, orig[k]), orig[k], s, t) for k, y in enumerate(res)]
         return res, [ms] * n
 
 

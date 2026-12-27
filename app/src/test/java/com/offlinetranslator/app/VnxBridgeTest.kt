@@ -79,5 +79,11 @@ class VnxBridgeTest {
         assertEquals("Yes daddy.", OfflineTranslator.plainVnx("Yes daddy.", Lang.ZH, Lang.EN, adult = true))
         assertEquals("daddy issues", OfflineTranslator.plainVnx("daddy issues", Lang.EN, Lang.ZH, adult = false))
         assertEquals("Granddaddy", OfflineTranslator.plainVnx("Granddaddy", Lang.ZH, Lang.EN, adult = false))
+        // N1：越南语叫服务员“Em ơi”别译成“亲爱的”；谈情说爱的句子、成人语境照旧（与 prompts.vnx_plain 一致）
+        assertEquals("你好,这里的鸡是本地产的吗?", OfflineTranslator.plainVnx("亲爱的,这里的鸡是本地产的吗?", Lang.VI, Lang.ZH, adult = false, src = "Em ơi, gà ở đây là gà ta hay gà công nghiệp?"))
+        assertEquals("你好,我正在开会", OfflineTranslator.plainVnx("亲爱的,我正在开会", Lang.VI, Lang.ZH, adult = false, src = "alo em ơi anh đang họp"))
+        assertEquals("亲爱的,我非常想念你", OfflineTranslator.plainVnx("亲爱的,我非常想念你", Lang.VI, Lang.ZH, adult = false, src = "Em ơi, anh nhớ em lắm"))
+        assertEquals("亲爱的,过来", OfflineTranslator.plainVnx("亲爱的,过来", Lang.VI, Lang.ZH, adult = true, src = "Em ơi, lại đây"))
+        assertEquals("亲爱的,过来", OfflineTranslator.plainVnx("亲爱的,过来", Lang.VI, Lang.ZH, adult = false))
     }
 }

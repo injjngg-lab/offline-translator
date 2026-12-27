@@ -26,7 +26,12 @@ def _strip_normal(s):
 
 def main(path, base_key=None, no_leak=False):
     rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
-    leaks = [] if no_leak else [(r["id"], w) for r in rows for w in LEAK if w in _strip_normal(r["out"]) and w not in r["src"]]
+    # N1（12-27）：外语原文里“w 不在原文”判断不了（躺在床上、床上用品、亲爱的顾客）：参考译文里本来就有这个词（或参考本身就是亲昵称呼）不算外溢
+    def _refs(r):
+        x = r.get("ref") or []
+        return x if isinstance(x, list) else [x]
+    leaks = [] if no_leak else [(r["id"], w) for r in rows for w in LEAK if w in _strip_normal(r["out"]) and w not in r["src"]
+                                and not any(w in x or any(v in x for v in ("宝贝", "亲爱的")) and w in ("宝贝", "亲爱的") for x in _refs(r))]
     passed = sum(1 for r in rows if r.get("ok"))
     print(f"{len(rows)} 条，通过 {passed}" + ("（不查外溢）" if no_leak else f"；亲密/成人语气外溢 {len(leaks)} 处"))
     models = {}

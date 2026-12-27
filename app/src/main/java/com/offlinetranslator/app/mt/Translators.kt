@@ -562,7 +562,7 @@ class OfflineTranslator(
             }
         }
         if (out == null || unusable(out, piece)) return null
-        if (stopped || cancelRequested) return plainVnx(out, from, to, adult)
+        if (stopped || cancelRequested) return plainVnx(out, from, to, adult, piece)
         // C4：译成了别的语言、漏了半句或编多了 → 不用这份，调用方换混元
         OutputCheck.check(out, piece, from.code, to.code)?.let { OutputCheck.note("快模型 $it"); return null }
         // N1：小模型不认术语表，机场 gate→“门”、connection→“连接”。命中的场景术语译法译文里没有 → 术语直接写进原文再翻一次，
@@ -581,7 +581,7 @@ class OfflineTranslator(
             out = o2
         }
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
-        return plainVnx(out, from, to, adult)
+        return plainVnx(out, from, to, adult, piece)
     }
 
     /** 快模型翻一次；有 [ctx] 就把前文和它的译文一起给它，只取本句的译文（D-002N）。带前文没翻出来（太长等）就单独翻 */
@@ -1306,10 +1306,19 @@ class OfflineTranslator(
          * 这是成人向外溢（R52★ 非亲密模式普通句不进成人向）。不在成人语境时，中→英译文里独立的 daddy 改回 dad；
          * 成人语境（情侣昵称）照旧。和 tests/adult_dialogue/prompts.py 的 vnx_plain 一致。
          */
-        fun plainVnx(out: String, from: Lang, to: Lang, adult: Boolean): String {
-            if (adult || from != Lang.ZH || to != Lang.EN) return out
+        fun plainVnx(out: String, from: Lang, to: Lang, adult: Boolean, src: String? = null): String {
+            if (adult) return out
+            // N1（12-27）：越南语开口叫人“Em ơi”（叫服务员、快递员、年纪小的）小模型一律译成“亲爱的”，普通对话 200 句里 3 句。
+            // 原文没有谈情说爱的词时句首“亲爱的”改成“你好”（只改称呼，后面不动）。与 prompts.vnx_plain 一致
+            if (from == Lang.VI && to == Lang.ZH && src != null && VI_EM_OI.containsMatchIn(src) && !VI_LOVE.containsMatchIn(src))
+                return VNX_DEAR.replace(out, "你好")
+            if (from != Lang.ZH || to != Lang.EN) return out
             return DADDY.replace(out) { m -> if (m.value[0] == 'D') "Dad" else "dad" }
         }
+
+        private val VI_EM_OI = Regex("^\\W*(?:(?:dạ|ờ|ừ|alo|a lô)\\W+)?em ơi(?!\\p{L})", RegexOption.IGNORE_CASE)
+        private val VI_LOVE = Regex("(?<!\\p{L})(?:yêu|thương|nhớ|hôn|ôm|cưng|vợ|chồng|người yêu|bé yêu)(?!\\p{L})", RegexOption.IGNORE_CASE)
+        private val VNX_DEAR = Regex("^亲爱的")
 
         private val DADDY = Regex("(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
 
