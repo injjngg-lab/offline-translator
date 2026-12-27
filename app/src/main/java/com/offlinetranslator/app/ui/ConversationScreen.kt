@@ -996,19 +996,16 @@ private fun MissingBanner(count: Int, onClick: () -> Unit) =
 @Composable
 private fun VoiceMissingBanner(lang: Lang?) {
     val context = LocalContext.current
-    // 收起动画期间 lang 已经是 null，记住最后一次的语言让文字不跳
-    val last = remember { arrayOf<Lang?>(null) }
-    if (lang != null) last[0] = lang
-    AnimatedVisibility(visible = lang != null) {
-        val l = last[0] ?: return@AnimatedVisibility
-        val text = if (l == Lang.TH) tr("手机没有泰语朗读语音，泰语念不出来。点这里去系统“文字转语音”下载泰语语音包；也可以在模型页下载可选的离线泰语朗读模型")
-        else tr("手机没有{0}朗读语音，{0}念不出来。点这里去系统“文字转语音”下载{0}语音包", l.label)
-        WarnBanner(text, Icons.Filled.ErrorOutline, tr("打开文字转语音设置")) {
-            runCatching {
-                context.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.onFailure {
-                runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            }
+    // 不做展开收起动画：系统朗读引擎在后台初始化完才知道缺哪种语音，提示会在页面已显示后才出现，
+    // 动画叠在用户滑动/测试手势上容易出问题（逐页截图检查两次在这时报 Compose 多线程访问）
+    val l = lang ?: return
+    val text = if (l == Lang.TH) tr("手机没有泰语朗读语音，泰语念不出来。点这里去系统“文字转语音”下载泰语语音包；也可以在模型页下载可选的离线泰语朗读模型")
+    else tr("手机没有{0}朗读语音，{0}念不出来。点这里去系统“文字转语音”下载{0}语音包", l.label)
+    WarnBanner(text, Icons.Filled.ErrorOutline, tr("打开文字转语音设置")) {
+        runCatching {
+            context.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onFailure {
+            runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
     }
 }
