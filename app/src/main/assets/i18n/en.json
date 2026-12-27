@@ -1126,5 +1126,7 @@
  "现在没有保存的录音": "No saved recordings",
  "删除全部对话录音？": "Delete all conversation recordings?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "These conversations can no longer get an accurate transcript. Conversation text and existing accurate transcripts are not affected.",
- "已删除全部对话录音": "All conversation recordings deleted"
+ "已删除全部对话录音": "All conversation recordings deleted",
+  "生成精确记录时显示进度": "Shows progress while creating an accurate transcript",
+  "实时字幕或翻译录音正在用，先暂停，用完自动继续": "Live captions or file translation in use, paused; will resume when done"
 }

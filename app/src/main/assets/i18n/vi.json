@@ -1126,5 +1126,7 @@
  "现在没有保存的录音": "Chưa có ghi âm nào được lưu",
  "删除全部对话录音？": "Xóa toàn bộ ghi âm hội thoại?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "Sau khi xóa, các cuộc hội thoại này không thể tạo bản ghi chính xác nữa; văn bản hội thoại và bản ghi chính xác đã có không bị ảnh hưởng.",
- "已删除全部对话录音": "Đã xóa toàn bộ ghi âm hội thoại"
+ "已删除全部对话录音": "Đã xóa toàn bộ ghi âm hội thoại",
+  "生成精确记录时显示进度": "Hiển thị tiến độ khi tạo bản ghi chính xác",
+  "实时字幕或翻译录音正在用，先暂停，用完自动继续": "Phụ đề trực tiếp hoặc dịch tệp đang chạy, tạm dừng; sẽ tiếp tục khi xong"
 }

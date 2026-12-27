@@ -2265,7 +2265,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      * F6 文件翻译的一句识别：[lang] 给定就按它识别；null 表示两种语言都可能，自动判断（和对话自动模式一样）。
      * 文件翻译时不收音，识别模型和对话共用。
      */
-    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false, pair: Pair<Lang, Lang>? = null): Pair<Lang, String> {
+    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false, pair: Pair<Lang, Lang>? = null, refine: Boolean = false): Pair<Lang, String> {
+        if (!refine) otherClipAt = System.currentTimeMillis()
         // 录音/视频/字幕不是当前这场对话：识别后的纠错也按“文档”规则，不跟对话的亲密语境走（审查 C2，和翻译那半一致）
         var r = AdultContext.documentBlocking {
             var x = if (lang != null) lang to (if (accurate) recognizer.recognizeAccurate(lang, samples) else recognizer.recognize(lang, samples))
@@ -2290,6 +2291,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** R110 精确记录：区分说话人模型下载了没有 */
     fun hasSpeakerModel(): Boolean = tagger.installed
+
+    /** 实时字幕、翻译录音/视频最近一次识别的时刻（精确记录整理时看它让路） */
+    @Volatile private var otherClipAt = 0L
+
+    /** 实时字幕或翻译录音/视频这几秒还在识别：精确记录先等一等，不抢同一个识别器 */
+    fun clipBusy(): Boolean = System.currentTimeMillis() - otherClipAt < 5000
 
     /** 麦克风正在收音（对话进行中）：精确记录整理时先等一等，不和对话抢识别、翻译 */
     fun micActive(): Boolean = capture?.isRunning == true

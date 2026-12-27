@@ -9,6 +9,7 @@
     <!-- 模型下载：前台服务 + 通知栏进度 + 锁屏时保持网络 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
     <!-- 切到其他应用、锁屏时继续听和翻译（R48）：麦克风类型前台服务 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- 实时字幕（R55）：录制其他软件正在播放的声音，媒体投影类型前台服务 -->
@@ -135,6 +136,11 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- R110 生成精确记录：切后台/锁屏照样整理 -->
+        <service
+            android:name=".refine.RefineService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|mediaProcessing" />
         <service
             android:name=".model.DownloadService"
             android:exported="false"
