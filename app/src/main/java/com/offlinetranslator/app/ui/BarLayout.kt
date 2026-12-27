@@ -7,7 +7,21 @@ import androidx.compose.ui.unit.dp
  * 对话页顶栏放得下几个按钮（12-25 真机截图：加了旁听按钮后，383dp 宽、系统字体放大的手机上顶栏挤坏）。
  * 以前按“屏幕够不够 400dp”猜，没算语言名和系统字体放大占掉多少；现在按语言胶囊排完后实际剩下的宽度算。
  */
-internal enum class BarItem { MODE, FLIP, LISTEN, PHOTO }
+internal enum class BarItem { MODE, FLIP, LISTEN, PHOTO, SPEAK, INTIMATE, CAPTION, FILE, HISTORY, SUMMARY, PAIR, SETTINGS }
+
+/**
+ * 顶栏默认放的按钮和顺序（用户 12-27“使用界面最上面一栏用户可以在设置里自定义经常使用的功能，且设置顺序”）：
+ * 不设就和以前一样——说话方式、拍照翻译、旁听、自己用/面对面；其余可以在设置→显示→顶栏按钮里加上、排顺序。
+ */
+internal val DEFAULT_BAR = listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP)
+
+/** 存成 "MODE,PHOTO,..."；认不出的名字跳过，重复的只留第一个；没存过（null）用默认，存的是空串表示一个都不放 */
+internal fun parseBar(s: String?): List<BarItem> {
+    if (s == null) return DEFAULT_BAR
+    return s.split(',').mapNotNull { n -> BarItem.entries.firstOrNull { it.name == n.trim() } }.distinct()
+}
+
+internal fun barToString(items: List<BarItem>): String = items.distinct().joinToString(",") { it.name }
 
 internal val BAR_BUTTON = 40.dp
 internal val BAR_BUTTON_GAP = 4.dp
@@ -22,14 +36,16 @@ internal fun barButtonsWidth(n: Int): Dp = BAR_BUTTON * n + BAR_BUTTON_GAP * (n 
 internal fun barSlots(width: Dp): Int =
     (((width + BAR_BUTTON_GAP).value / (BAR_BUTTON + BAR_BUTTON_GAP).value).toInt() - 1).coerceAtLeast(0)
 
-/** 放不下时先收哪个：正开着的模式一定留着（不然找不到怎么退出）；“自己用/面对面”换得最少，最先收进菜单 */
-internal fun barItems(slots: Int, listenOn: Boolean, flip: Boolean): Set<BarItem> {
-    val order = when {
-        listenOn -> listOf(BarItem.LISTEN, BarItem.PHOTO)
-        flip -> listOf(BarItem.FLIP, BarItem.MODE, BarItem.LISTEN, BarItem.PHOTO)
-        else -> listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP)
-    }
-    return order.take(slots).toSet()
+/**
+ * 顶栏实际放哪些、按什么顺序（返回的集合按显示顺序排）：用户挑的按钮照用户排的顺序，放不下的从后面开始收进“更多”；
+ * 正开着的模式一定放在最前面留着（不然找不到怎么退出），哪怕用户没挑它；旁听时“说话方式”“自己用/面对面”不起作用，不放。
+ */
+internal fun barItems(slots: Int, listenOn: Boolean, flip: Boolean, chosen: List<BarItem> = DEFAULT_BAR): Set<BarItem> {
+    val order = buildList {
+        if (listenOn) add(BarItem.LISTEN) else if (flip) add(BarItem.FLIP)
+        addAll(chosen.filter { !(listenOn && (it == BarItem.MODE || it == BarItem.FLIP)) })
+    }.distinct()
+    return order.take(slots).toCollection(LinkedHashSet())
 }
 
 /**

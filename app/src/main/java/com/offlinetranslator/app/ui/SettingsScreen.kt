@@ -37,6 +37,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.Hearing
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Subtitles
+import androidx.compose.material.icons.outlined.AudioFile
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Headphones
@@ -185,6 +198,7 @@ fun SettingsScreen(
     var showDraftGray by remember { mutableStateOf(s.showDraftGray) }
     var showDraftLiveSource by remember { mutableStateOf(s.showDraftLiveSource) }
     var bubbleView by remember { mutableStateOf(s.bubbleView) }
+    var topBar by remember { mutableStateOf(parseBar(s.topBar)) }
     var bubbleMenu by remember { mutableStateOf(false) }
     var bubbleFont by remember { mutableStateOf(s.bubbleFont) }
     var longParas by remember { mutableStateOf(s.longParas) }
@@ -284,6 +298,8 @@ fun SettingsScreen(
         w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
         w.put(showDraftLiveSource, s.showDraftLiveSource) { s.showDraftLiveSource = it }
         w.put(bubbleView, s.bubbleView) { s.bubbleView = it }
+        w.put(barToString(topBar), barToString(parseBar(s.topBar))) { s.topBar = it }
+        topBarState.value = topBar
         bubbleViewState.intValue = bubbleView
         w.put(bubbleFont, s.bubbleFont) { s.bubbleFont = it }
         bubbleFontState.intValue = bubbleFont
@@ -564,6 +580,10 @@ fun SettingsScreen(
                         }
                     }
                     "display" -> {
+                        SettingsGroup(null) {
+                            NavRow(tr("顶栏按钮"), tr("对话页最上面一栏放哪些常用功能、什么顺序"), Icons.Outlined.Tune,
+                                tr("{0} 个", topBar.size)) { go("toolbar") }
+                        }
                         SettingsGroup(null) {
                             SettingRow(
                                 title = tr("对话里显示什么"),
@@ -1182,6 +1202,33 @@ fun SettingsScreen(
                         }
                     }
                     "languages" -> LanguageManager(controller)
+                    "toolbar" -> {
+                        // 用户 12-27：顶栏放哪些常用功能、什么顺序自己定；没放上的都还在“更多”菜单里
+                        SettingsGroup(tr("放在顶栏上（从左到右）"),
+                            footer = tr("屏幕窄放不下时，排在后面的先收进“更多”。正开着的旁听、面对面总会留在顶栏，方便退出。")) {
+                            if (topBar.isEmpty()) SettingRow(title = tr("还没放按钮，从下面点“添加”"))
+                            topBar.forEachIndexed { i, item ->
+                                if (i > 0) RowDivider()
+                                ToolbarRow(item, onUp = if (i > 0) ({ topBar = topBar.toMutableList().apply { add(i - 1, removeAt(i)) } }) else null,
+                                    onDown = if (i < topBar.lastIndex) ({ topBar = topBar.toMutableList().apply { add(i + 1, removeAt(i)) } }) else null,
+                                    onToggle = { topBar = topBar - item }, added = true)
+                            }
+                        }
+                        val rest = BarItem.entries.filter { it !in topBar }
+                        if (rest.isNotEmpty()) {
+                            SettingsGroup(tr("可以添加")) {
+                                rest.forEachIndexed { i, item ->
+                                    if (i > 0) RowDivider()
+                                    ToolbarRow(item, null, null, onToggle = { topBar = topBar + item }, added = false)
+                                }
+                            }
+                        }
+                        if (topBar != DEFAULT_BAR) {
+                            TextButton(onClick = { topBar = DEFAULT_BAR }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                                Text(tr("恢复默认"))
+                            }
+                        }
+                    }
                     "about" -> {
                         SettingsGroup(tr("关于")) {
                             SettingRow(title = tr("版本"), icon = Icons.Outlined.Info) {
@@ -1567,7 +1614,59 @@ private fun settingsPageTitle(p: String) = when (p) {
     "feedback" -> tr("问题反馈")
     "about" -> tr("关于")
     "guide" -> tr("使用说明")
+    "toolbar" -> tr("顶栏按钮")
     else -> tr("设置")
+}
+
+/** 顶栏按钮的名字和说明（设置→显示→顶栏按钮） */
+private fun barItemName(i: BarItem) = when (i) {
+    BarItem.MODE -> tr("按住说/连续对话")
+    BarItem.FLIP -> tr("自己用/面对面")
+    BarItem.LISTEN -> tr("旁听")
+    BarItem.PHOTO -> tr("拍照翻译")
+    BarItem.SPEAK -> tr("朗读开关")
+    BarItem.INTIMATE -> tr("亲密模式")
+    BarItem.CAPTION -> tr("视频实时字幕")
+    BarItem.FILE -> tr("翻译录音/视频")
+    BarItem.HISTORY -> tr("对话记录")
+    BarItem.SUMMARY -> tr("对话摘要")
+    BarItem.PAIR -> tr("扫码双机对话")
+    BarItem.SETTINGS -> tr("设置")
+}
+
+private fun barItemIcon(i: BarItem): androidx.compose.ui.graphics.vector.ImageVector = when (i) {
+    BarItem.MODE -> Icons.Outlined.TouchApp
+    BarItem.FLIP -> Icons.Outlined.People
+    BarItem.LISTEN -> Icons.Outlined.Hearing
+    BarItem.PHOTO -> Icons.Outlined.PhotoCamera
+    BarItem.SPEAK -> Icons.Outlined.RecordVoiceOver
+    BarItem.INTIMATE -> Icons.Outlined.FavoriteBorder
+    BarItem.CAPTION -> Icons.Outlined.Subtitles
+    BarItem.FILE -> Icons.Outlined.AudioFile
+    BarItem.HISTORY -> Icons.Outlined.History
+    BarItem.SUMMARY -> Icons.Outlined.Summarize
+    BarItem.PAIR -> Icons.Outlined.QrCode2
+    BarItem.SETTINGS -> Icons.Outlined.Settings
+}
+
+/** 顶栏按钮一行：图标 + 名字；已放上的右边有上移/下移/移除，没放上的右边是“添加” */
+@Composable
+private fun ToolbarRow(item: BarItem, onUp: (() -> Unit)?, onDown: (() -> Unit)?, onToggle: () -> Unit, added: Boolean) {
+    SettingRow(title = barItemName(item), icon = barItemIcon(item)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (added) {
+                IconButton(onClick = { onUp?.invoke() }, enabled = onUp != null) {
+                    Icon(Icons.Filled.KeyboardArrowUp, tr("往前挪"))
+                }
+                IconButton(onClick = { onDown?.invoke() }, enabled = onDown != null) {
+                    Icon(Icons.Filled.KeyboardArrowDown, tr("往后挪"))
+                }
+                IconButton(onClick = onToggle) { Icon(Icons.Filled.RemoveCircleOutline, tr("从顶栏移除"), tint = AppColors.TextDim) }
+            } else {
+                TextButton(onClick = onToggle) { Text(tr("添加")) }
+            }
+        }
+    }
 }
 
 /** 首页进子页的入口行：图标 + 名称 + 这页有什么 + 右边当前状态和箭头 */
