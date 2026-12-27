@@ -1,0 +1,99 @@
+name: 翻译带前文几句 大样本测评（D-021E）
+
+# 用户 12-26“设置里可选前文几句结合”“测试不要样本太少”：0/1/2/3/5 句各档，在英日韩越泰 ↔ 中 10 个方向上，
+# 快速小模型（VoxNexus）和混元 1.8B 都按 App 的做法把对话一句句翻下去，再用 Claude API 盲评整句意思对不对。
+# 改 tests/natural/ctx_dialogues/run.txt 触发（只在英语线分支）。还没有对话就先用 API 写（tests/natural/make_dialogues.py）。
+# 密钥用仓库密钥 ANTHROPIC_API_KEY；写对话预算 4 美元，打分脚本先报预计花费，接口报错就停、不重试。结果提交到 test-records/natural-context/context-turns-big/。
+on:
+  push:
+    branches: [ 'claude/project-thread-cqnfm0' ]
+    paths: [ 'tests/natural/ctx_dialogues/run.txt' ]
+permissions: { contents: write }
+concurrency: { group: ctx-turns, cancel-in-progress: false }
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 写对话（已有就跳过）
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: |
+          d=tests/natural/ctx_dialogues
+          if ls $d/*.jsonl >/dev/null 2>&1; then echo "已有对话，跳过"; exit 0; fi
+          python3 tests/natural/make_dialogues.py $d --per-lang 100 --budget 4
+          mkdir -p test-records/natural-context/context-turns-big && cp $d/spend.jsonl test-records/natural-context/context-turns-big/gen-spend.jsonl && rm $d/spend.jsonl
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $d test-records/natural-context/context-turns-big; git commit -qm "前文几句测评：新写的两人日常对话（云端运行 ${{ github.run_id }}）[skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
+      - uses: actions/upload-artifact@v4
+        with: { name: dialogues, path: tests/natural/ctx_dialogues/ }
+
+  tr:
+    needs: gen
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [ vnx, hy ]
+        lang: [ en, ja, ko, vi, th ]
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dialogues, path: tests/natural/ctx_dialogues/ }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          if [ "${{ matrix.engine }}" = hy ]; then
+            cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+            gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf
+          else
+            cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null
+            gh release download model-mirror -R ${{ github.repository }} -p VoxNexus-MT-0.6B-Q4_0.gguf -O model.gguf
+          fi
+      - name: 翻译（0/1/2/3/5 句各一遍）
+        run: |
+          if [ "${{ matrix.engine }}" = hy ]; then CLI=build-host/mt_cli; else CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1); fi
+          python3 tests/natural/context_turns.py ${{ matrix.engine }} "$CLI" model.gguf out/${{ matrix.lang }} --threads $(nproc) --langs ${{ matrix.lang }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "tr-${{ matrix.engine }}-${{ matrix.lang }}", path: out/ }
+
+  judge:
+    needs: tr
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q anthropic
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'tr-*', path: parts/ }
+      - name: 合并、出卷子、API 盲评、出报告
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: |
+          set -o pipefail
+          R=test-records/natural-context/context-turns-big; mkdir -p $R
+          for e in vnx hy; do
+            ls -d parts/tr-$e-*/* >/dev/null 2>&1 || continue
+            python3 tests/natural/context_turns.py merge $R/$e parts/tr-$e-*/*
+            python3 tests/natural/api_judge.py $R/$e/paper.txt $R/$e/scores.json | tee -a "$GITHUB_STEP_SUMMARY" || break
+            name=$([ $e = vnx ] && echo 快速档小模型 || echo 高质量档混元 1.8B)
+            python3 tests/natural/context_turns.py report $R/$e/scores.json $R/$e/paper.key.json $R/$e/paper.txt $R/$e/report.md "带前文几句：$name（云端运行 ${{ github.run_id }}）" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: 结果提交进测试记录
+        if: always()
+        run: |
+          python3 tests/acceptance/redact.py --fix >/dev/null 2>&1 || true
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-records/natural-context/context-turns-big; git diff --cached --quiet && exit 0
+          git commit -qm "前文几句大样本测评结果（云端运行 ${{ github.run_id }}）[skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done

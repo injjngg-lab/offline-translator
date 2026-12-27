@@ -1071,5 +1071,12 @@
  "等连上 Wi‑Fi": "Wait for Wi‑Fi",
  "朗读落后时自动加快": "Speed up reading when falling behind",
  "前面还有没念完的就念快一点，最快 1.5 倍，不删内容；重播、常用句不加速": "Reads a little faster while earlier lines are still waiting, up to 1.5×, nothing skipped; replays and saved phrases stay at normal speed",
- "一直按上面的朗读语速念，话多时会越落越多": "Always reads at the speed above; with a lot of speech it may fall further behind"
+ "一直按上面的朗读语速念，话多时会越落越多": "Always reads at the speed above; with a lot of speech it may fall further behind",
+ "换了模型，译法还是一样": "A different model gave the same translation",
+ "翻译时参考前文": "Use earlier lines when translating",
+ "结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点": "Looks at what was just said so pronouns and short replies come out right; more lines is a little slower",
+ "（推荐）": " (recommended)",
+ "不参考": "Off",
+ "前 {0} 句": "Last {0}",
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests"
 }

@@ -15,13 +15,15 @@ class VnxContext(val source: String, val target: String) {
         const val MARK = "◆"
         /** 带着前文翻了几句（诊断包看） */
         @Volatile var used = 0
+        /** 默认带几句（设置 → 翻译时参考前文，[com.offlinetranslator.app.core.Settings.contextTurns]） */
         const val TURNS = 2
         /** 前文一句超过这么多字就不带（英文等按 3 个字母算 1）：只截一半的话原文和译文对不上 */
         const val MAX_UNITS = 40
 
-        /** [history] 里最近两句能当前文的，从近往远数，碰到不能带的就停；一句都没有返回 null */
-        fun of(history: List<Turn>, from: Lang, isAdult: (Turn) -> Boolean = ::adult): VnxContext? {
-            val pairs = history.takeLast(TURNS).asReversed().takeWhile { t ->
+        /** [history] 里最近 [turns] 句能当前文的，从近往远数，碰到不能带的就停；一句都没有返回 null */
+        fun of(history: List<Turn>, from: Lang, turns: Int = TURNS, isAdult: (Turn) -> Boolean = ::adult): VnxContext? {
+            if (turns <= 0) return null
+            val pairs = history.takeLast(turns).asReversed().takeWhile { t ->
                 t.fresh && t.source.isNotBlank() && t.translation.isNotBlank() && !t.translation.startsWith("（") &&
                     MARK !in t.source && MARK !in t.translation &&
                     SpeechSegmenter.units(t.source, t.from.code) <= MAX_UNITS && !isAdult(t)
