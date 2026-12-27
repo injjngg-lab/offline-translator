@@ -17,6 +17,14 @@ object OrtBridge {
     /** 词元类模型：输入 int32 的 [1, n] 词元编号和 [1] 长度，输出 float；其余同 [nativeRun] */
     external fun nativeRunTokens(handle: Long, ids: IntArray, outShape: LongArray): FloatArray?
 
+    /**
+     * 朗读模型（tts/OrtTts）：按名字喂多个输入。kinds 里 0 = float（datas 放 FloatArray），1 = int64（datas 放 LongArray）；
+     * outName 为空取第一个输出，输出必须是 float；其余同 [nativeRun]
+     */
+    external fun nativeRunNamed(
+        handle: Long, names: Array<String>, kinds: IntArray, datas: Array<Any>, shapes: Array<LongArray>, outName: String?, outShape: LongArray,
+    ): FloatArray?
+
     external fun nativeRelease(handle: Long)
 }
 
@@ -41,6 +49,18 @@ class OrtModel(path: String, threads: Int) : AutoCloseable {
         if (h == 0L || ids.isEmpty()) return null
         val os = LongArray(4)
         val out = OrtBridge.nativeRunTokens(h, ids, os) ?: return null
+        return out to os
+    }
+
+    /** 按名字喂多个输入（FloatArray 或 LongArray），返回 (数据, 形状)；朗读模型用 */
+    @Synchronized
+    fun runNamed(inputs: List<Triple<String, Any, LongArray>>, outName: String? = null): Pair<FloatArray, LongArray>? {
+        if (h == 0L || inputs.isEmpty()) return null
+        val os = LongArray(4)
+        val out = OrtBridge.nativeRunNamed(
+            h, Array(inputs.size) { inputs[it].first }, IntArray(inputs.size) { if (inputs[it].second is LongArray) 1 else 0 },
+            Array(inputs.size) { inputs[it].second }, Array(inputs.size) { inputs[it].third }, outName, os,
+        ) ?: return null
         return out to os
     }
 

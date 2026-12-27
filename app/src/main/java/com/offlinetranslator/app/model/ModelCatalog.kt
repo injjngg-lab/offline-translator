@@ -636,6 +636,17 @@ object ModelCatalog {
     )
 
     /**
+     * 泰语朗读（D-002R，2026-12-27 用户听过盲听样本后选定）：PyThaiNLP 的 MakHam（Kokoro 蒸馏的单音色小模型，女声，int8 约 8 MB，
+     * Apache-2.0）。同批 200 句回听字错 11.6%（MMS 29.4%），合成快 13 倍，自带读音转换能念数字、钟点、字母编号。
+     * sherpa-onnx 不认它：读音转换在 tts/ThaiG2p（读音表在安装包里），模型直接用 onnxruntime 跑（tts/MakhamVoice）。
+     * 没下载或加载失败时照旧退回系统朗读 / 可选的 MMS。
+     */
+    val TTS_TH = ModelPack(
+        "tts-th-makham", trKey("朗读：泰语（MakHam）"), 9,
+        listOf(RemoteFile("https://huggingface.co/pythainlp/MakHamTTS/resolve/main/paradee_thai/paradee_thai_int8.onnx", false, "paradee_thai_int8.onnx")),
+    )
+
+    /**
      * 泰语离线朗读（可选）：Meta MMS 泰语 VITS（sherpa-onnx 转换版 vits-mms-tha，包内 model.onnx、tokens.txt）。
      * 泰语默认用手机系统朗读；只有手机没有泰语语音、且用户下载了本包时才用它（回听实测错误率 9.2%、实时率 0.66）。
      * 不在任何必需下载清单里，只在“全部模型”里作为可选项出现。
@@ -993,13 +1004,13 @@ object ModelCatalog {
     /**
      * 各语言的离线朗读模型（标准、高质量两档相同）；返回 null 表示使用手机系统朗读：
      * - 中文：Piper 小雅（未下载或加载失败时退回系统朗读）；
-     * - 泰语：默认系统朗读；手机没有泰语语音时，若已下载可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
+     * - 泰语：MakHam（D-002R）；没下载或加载失败时退回系统朗读，手机没有泰语语音、又下载了可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
      */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
         // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
         Lang.EN, Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
-        Lang.TH -> null
+        Lang.TH -> TTS_TH
         Lang.LO -> TTS_LO_MMS
     }
 
@@ -1072,5 +1083,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER)
+        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER)
 }

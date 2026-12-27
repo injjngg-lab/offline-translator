@@ -56,6 +56,13 @@
     "file": "piper-zh-xiaoya.txt"
   },
   {
+    "name": "MakHam 泰语朗读模型（PyThaiNLP）与 FastThaiG2P 读音词典",
+    "usage": "朗读：泰语",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/pythainlp/MakHamTTS",
+    "file": "makham-thai.txt"
+  },
+  {
     "name": "Meta MMS 泰语朗读模型（MMS-TTS tha）",
     "usage": "朗读：泰语（可选下载，仅限个人非商业使用）",
     "license": "CC BY-NC 4.0（禁止商用）",

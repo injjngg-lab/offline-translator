@@ -42,16 +42,22 @@ def load(M, name, spec, threads):
     if k == "makham":
         import json
         import onnxruntime as ort
-        from fastthaig2p import G2P, ipa_to_kokoro
         d = M / "makham/paradee_thai"
         vocab = json.load(open(d / "config.json", encoding="utf-8"))["vocab"]
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads
         sess = ort.InferenceSession(str(d / "paradee_thai_int8.onnx"), so, providers=["CPUExecutionProvider"])
-        g2p = G2P()
+        own = spec.get("own", 0)
+        if own:
+            import thai_g2p
+            mine = thai_g2p.ThaiG2p()
+            thai_g2p.PLAIN_PUNCT = own == 2
+        else:
+            from fastthaig2p import G2P, ipa_to_kokoro
+            g2p = G2P()
 
         def say(text, lang):
-            ids = [0] + [vocab[c] for c in ipa_to_kokoro(g2p.convert(text)) if c in vocab][:508] + [0]
+            ids = mine.ids(text) if own else [0] + [vocab[c] for c in ipa_to_kokoro(g2p.convert(text)) if c in vocab][:508] + [0]
             wav = sess.run(None, {"input_ids": np.array([ids], dtype=np.int64), "speed": np.array([1.0], dtype=np.float32)})[0][0]
             return wav, 24000
         return say

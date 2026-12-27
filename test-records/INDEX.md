@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-27 10:50 | tts-compare（本机） | [tts-compare-thai-app-g2p.md](tts-compare/tts-compare-thai-app-g2p.md) | 记录 | 1 KB |
+| 2026-12-27 10:50 | tts-compare（本机） | [tts-compare-thai-app-g2p-rows.jsonl.gz](tts-compare/tts-compare-thai-app-g2p-rows.jsonl.gz) | 记录 | 196 KB |
 | 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-full-200-rows.jsonl.gz](tts-compare/tts-compare-full-200-rows.jsonl.gz) | 记录 | 1054 KB |
 | 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-full-200-summary.json](tts-compare/tts-compare-full-200-summary.json) | 汇总 | 299 KB |
 | 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-full-200.md](tts-compare/tts-compare-full-200.md) | 记录 | 3 KB |

@@ -156,6 +156,77 @@ Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunTokens(JNIEnv* je, jclass,
     return good ? toFloats(je, out, jout) : nullptr;
 }
 
+// 朗读模型（D-002R，tts/OrtTts）：输入个数、名字、类型各模型不同，按名字喂。
+// kinds[i]：0 = float（datas[i] 是 float[]），1 = int64（datas[i] 是 long[]）。outName 为空取第一个输出；输出必须是 float。
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunNamed(JNIEnv* je, jclass, jlong h, jobjectArray jnames, jintArray jkinds,
+                                                             jobjectArray jdatas, jobjectArray jshapes, jstring joutName,
+                                                             jlongArray jout) {
+    auto* ss = reinterpret_cast<Sess*>(h);
+    if (!ss || !ss->s) return nullptr;
+    const OrtApi* a = api();
+    const jsize n = je->GetArrayLength(jnames);
+    if (n <= 0 || je->GetArrayLength(jkinds) != n || je->GetArrayLength(jdatas) != n || je->GetArrayLength(jshapes) != n) return nullptr;
+    std::vector<jint> kinds(n);
+    je->GetIntArrayRegion(jkinds, 0, n, kinds.data());
+    std::vector<std::string> names(n);
+    std::vector<std::vector<float>> fbuf(n);
+    std::vector<std::vector<int64_t>> ibuf(n), shapes(n);
+    for (jsize i = 0; i < n; ++i) {
+        auto js = static_cast<jstring>(je->GetObjectArrayElement(jnames, i));
+        const char* c = je->GetStringUTFChars(js, nullptr);
+        names[i] = c ? c : "";
+        if (c) je->ReleaseStringUTFChars(js, c);
+        je->DeleteLocalRef(js);
+        auto jsh = static_cast<jlongArray>(je->GetObjectArrayElement(jshapes, i));
+        const jsize nd = je->GetArrayLength(jsh);
+        shapes[i].resize(nd);
+        je->GetLongArrayRegion(jsh, 0, nd, reinterpret_cast<jlong*>(shapes[i].data()));
+        je->DeleteLocalRef(jsh);
+        jobject jd = je->GetObjectArrayElement(jdatas, i);
+        if (kinds[i] == 1) {
+            auto arr = static_cast<jlongArray>(jd);
+            const jsize len = je->GetArrayLength(arr);
+            ibuf[i].resize(len);
+            je->GetLongArrayRegion(arr, 0, len, reinterpret_cast<jlong*>(ibuf[i].data()));
+        } else {
+            auto arr = static_cast<jfloatArray>(jd);
+            const jsize len = je->GetArrayLength(arr);
+            fbuf[i].resize(len);
+            je->GetFloatArrayRegion(arr, 0, len, fbuf[i].data());
+        }
+        je->DeleteLocalRef(jd);
+    }
+    std::string outName = ss->out;
+    if (joutName) {
+        const char* c = je->GetStringUTFChars(joutName, nullptr);
+        if (c && *c) outName = c;
+        if (c) je->ReleaseStringUTFChars(joutName, c);
+    }
+
+    std::lock_guard<std::mutex> lk(ss->mu);
+    OrtMemoryInfo* mi = nullptr;
+    if (!ok(a->CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &mi), "MemInfo")) return nullptr;
+    std::vector<OrtValue*> in(n, nullptr);
+    std::vector<const char*> inNames(n);
+    bool good = true;
+    for (jsize i = 0; i < n && good; ++i) {
+        inNames[i] = names[i].c_str();
+        good = kinds[i] == 1
+            ? ok(a->CreateTensorWithDataAsOrtValue(mi, ibuf[i].data(), ibuf[i].size() * sizeof(int64_t), shapes[i].data(),
+                                                   shapes[i].size(), ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64, &in[i]), "CreateTensor int64")
+            : ok(a->CreateTensorWithDataAsOrtValue(mi, fbuf[i].data(), fbuf[i].size() * sizeof(float), shapes[i].data(),
+                                                   shapes[i].size(), ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &in[i]), "CreateTensor float");
+    }
+    a->ReleaseMemoryInfo(mi);
+    const char* outNames[] = {outName.c_str()};
+    OrtValue* out = nullptr;
+    if (good) good = ok(a->Run(ss->s, nullptr, inNames.data(), in.data(), static_cast<size_t>(n), outNames, 1, &out), "Run");
+    for (auto* v : in) if (v) a->ReleaseValue(v);
+    if (!good) return nullptr;
+    return toFloats(je, out, jout);
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRelease(JNIEnv*, jclass, jlong h) {
     auto* ss = reinterpret_cast<Sess*>(h);

@@ -308,7 +308,7 @@ class OnDeviceTest {
 
     @Test
     fun d_synthesizeAllOfflineVoices() {
-        // 泰语默认用系统朗读（CI 不放可选的 MMS 泰语包）；中文用 Piper 小雅，英/日/越用 Supertonic
+        // 泰语 MakHam 单独在 d1 里测；中文用 Piper 小雅，英/日/越用 Supertonic
         for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI, Lang.KO)) {
             val t = System.currentTimeMillis()
             val n = app.controller.speaker.synthesize(
@@ -316,6 +316,26 @@ class OnDeviceTest {
                     Lang.VI to "Xin chào, chào mừng.", Lang.KO to "안녕하세요, 환영합니다.")[lang]!!, lang)
             log("TTS $lang samples=$n (${System.currentTimeMillis() - t} ms)")
             assertTrue("朗读没有生成声音：$lang", n > 8000)
+        }
+    }
+
+    @Test
+    fun d1_thaiMakhamVoice() {
+        // D-002R 泰语 MakHam：手机上的正则引擎和电脑上的不是同一个，先核对读音转换和电脑对照版（tests/bench/thai_g2p.py）一致，
+        // 再真合成（模型直接用 onnxruntime 跑，不经 sherpa）
+        val g = app.assets.open("tts/th-g2p.tsv.gz.dat").use { com.offlinetranslator.app.tts.ThaiG2p(it) }
+        assertEquals(
+            "raː→.kʰaː→ nɯŋ↓ pʰan→ sɔːŋ↗ rɔːj↑.haː↘.sip↓ baːt↓ lot↑ jiː↘.sip↓ pɤː→.sen→ tʰiaw↘.bin→ siː→ ʔeː→ nɯŋ↓ sɔːŋ↗ saːm↗ " +
+                "weː→.laː→ sip↓ siː↓ naː→.li↑.kaː→ saːm↗.sip↓ naː→.tʰiː→",
+            g.phonemes("ราคา 1,250 บาท ลด 20% เที่ยวบิน CA123 เวลา 14:30 น."),
+        )
+        assertEquals("dek↓ dek↓ paj→ roːŋ→.rian→ kap↓ kʰun→ ʨɛk↓", g.phonemes("เด็กๆ ไปโรงเรียนกับคุณแจ็ค"))
+        assertTrue("泰语应有离线朗读（MakHam）", app.controller.speaker.hasOfflineVoice(Lang.TH))
+        for (text in listOf("สวัสดีครับ ยินดีต้อนรับ", "ราคา 250 บาท เที่ยวบิน CA123 ออกเวลา 14:30 น.")) {
+            val t = System.currentTimeMillis()
+            val n = app.controller.speaker.synthesize(text, Lang.TH)
+            log("TTS TH MakHam samples=$n (${System.currentTimeMillis() - t} ms) $text")
+            assertTrue("泰语朗读没有生成声音", n > 24000)
         }
     }
 

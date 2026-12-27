@@ -63,7 +63,7 @@ class Speaker(
     /** 联网朗读（中英文用小米 MiMo 在线音色）；null 或没开、没网、出错时照旧离线 */
     private val onlineVoice: OnlineVoice? = null,
 ) {
-    private val engines = HashMap<String, OfflineTts>()
+    private val engines = HashMap<String, Voice>()
     /** 加载失败的离线模型包（文件损坏等）：本次运行内改用系统朗读，不再反复尝试；重新下载后可再试 */
     private val brokenPacks = java.util.Collections.synchronizedMap(HashMap<String, Long>())
     @Volatile private var stopRequested = false
@@ -213,7 +213,7 @@ class Speaker(
                             true
                         }
                     }
-                    if (engines[pack.id] === tts) tts.generateWithConfigAndCallback(spoken(text, lang), generationConfig(pack, lang, speed), callback)
+                    if (engines[pack.id] === tts) tts.generate(spoken(text, lang), generationConfig(pack, lang, speed), callback)
                 } finally {
                     genLock.unlock()
                 }
@@ -408,8 +408,15 @@ class Speaker(
     }
 
     @Synchronized
-    private fun engineFor(pack: ModelPack): OfflineTts {
+    private fun engineFor(pack: ModelPack): Voice {
         engines[pack.id]?.let { return it }
+        if (pack.id == ModelCatalog.TTS_TH.id) {
+            // 泰语 MakHam（D-002R）：sherpa 不认，读音转换（ThaiG2p，读音表在安装包里）+ 直接用 onnxruntime 跑
+            val model = models.findFile(pack) { it.name.endsWith(".onnx") }?.path ?: throw IOException(tr("朗读模型不完整"))
+            com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
+            val g2p = context.assets.open(THAI_G2P_ASSET).use { ThaiG2p(it) }
+            return MakhamVoice(model, threads(), g2p).also { engines[pack.id] = it }
+        }
         fun f(name: String) = models.findFile(pack) { it.name == name }?.path ?: throw IOException(tr("朗读模型缺少 {0}", name))
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("朗读模型缺少 {0}", prefix))
         val cfg = when (pack.id) {
@@ -460,7 +467,7 @@ class Speaker(
             )
         }
         com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
-        val tts = OfflineTts(assetManager = null, config = cfg)
+        val tts = SherpaVoice(OfflineTts(assetManager = null, config = cfg))
         engines[pack.id] = tts
         return tts
     }
@@ -469,7 +476,7 @@ class Speaker(
     fun synthesize(text: String, lang: Lang): Int {
         val pack = offlinePackFor(lang) ?: throw IOException(tr("该语言没有可用的离线朗读模型"))
         val tts = engineFor(pack)
-        return genLock.withLock { tts.generateWithConfig(spoken(text, lang), generationConfig(pack, lang, 1.0f)).samples.size }
+        return genLock.withLock { tts.generate(spoken(text, lang), generationConfig(pack, lang, 1.0f), null) }
     }
 
     /**
@@ -494,7 +501,7 @@ class Speaker(
             GenerationConfig(speed = speed, sid = 0)
         }
 
-    private fun speakOffline(tts: OfflineTts, pack: ModelPack, text: String, lang: Lang, speed: Float) {
+    private fun speakOffline(tts: Voice, pack: ModelPack, text: String, lang: Lang, speed: Float) {
         val t0 = System.nanoTime()
         val rate = tts.sampleRate()
         val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
@@ -581,7 +588,7 @@ class Speaker(
                 try {
                     // 审查 A7：换语言时 retainOnly 可能刚把这个模型放掉（它在同一把锁里放）——拿到锁后确认模型还在表里再合成，
                     // 不在就不念这一句（原来会在已释放的原生对象上合成，闪退）
-                    genLock.withLock { if (engines[pack.id] === tts) tts.generateWithConfigAndCallback(spoken(text, lang), gen, callback) }
+                    genLock.withLock { if (engines[pack.id] === tts) tts.generate(spoken(text, lang), gen, callback) }
                 } finally {
                     chunks.put(end)
                 }
@@ -675,5 +682,8 @@ class Speaker(
     private companion object {
         /** 声音队列的结束标记（提前合成和正式合成共用） */
         val PREFETCH_END = FloatArray(0)
+
+        /** 泰语读音表（6.2 万词 + 模型符号表，gzip；后缀 .dat 防止打包时被再压一遍） */
+        const val THAI_G2P_ASSET = "tts/th-g2p.tsv.gz.dat"
     }
 }

@@ -146,6 +146,9 @@ ENGINES = {
     "phonon31m": dict(kind="ptts", langs=["en"], model="hf://gradium/phonon-31m-en", files=["phonon-31m-en/model.q8.gguf"]),
     "nanoedge": dict(kind="nanoedge", langs=["en"], files=["../src/nano-edge/onnx", "../src/nano-edge/frontend"]),
     "makham": dict(kind="makham", langs=["th"], files=["makham/paradee_thai/paradee_thai_int8.onnx"]),
+    # 同一个模型，读音转换换成 App 里那套（tests/bench/thai_g2p.py ↔ tts/ThaiG2p.kt）；-p 是标点不带平调符号的写法
+    "makham-app": dict(kind="makham", own=1, langs=["th"], files=["makham/paradee_thai/paradee_thai_int8.onnx"]),
+    "makham-app-p": dict(kind="makham", own=2, langs=["th"], files=["makham/paradee_thai/paradee_thai_int8.onnx"]),
     "piperplus-ja": dict(kind="piperplus", langs=["ja"], dir="piper-plus-ja", files=["piper-plus-ja/css10-ja-6lang-fp16.onnx"]),
     "vachana-m": dict(kind="vachana", langs=["th"], voice="th_m_1", files=["vachana/voices"]),
     "vachana-f": dict(kind="vachana", langs=["th"], voice="th_f_1", files=["vachana/voices"]),

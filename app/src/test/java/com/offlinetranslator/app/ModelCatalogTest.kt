@@ -195,7 +195,10 @@ class ModelCatalogTest {
     fun ttsMapping() {
         assertEquals("中文用 Piper 小雅", ModelCatalog.TTS_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
         listOf(Lang.EN, Lang.JA, Lang.VI, Lang.KO).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
-        assertNull("泰语默认用系统朗读", ModelCatalog.ttsPackFor(Lang.TH))
+        assertEquals("泰语用 MakHam（D-002R）", ModelCatalog.TTS_TH, ModelCatalog.ttsPackFor(Lang.TH))
+        assertEquals("tts-th-makham", ModelCatalog.TTS_TH.id)
+        assertTrue(ModelCatalog.TTS_TH.files.single().url.endsWith("paradee_thai/paradee_thai_int8.onnx"))
+        assertFalse("单个模型文件，不是压缩包", ModelCatalog.TTS_TH.files.single().archive)
     }
 
     @Test
@@ -242,8 +245,8 @@ class ModelCatalogTest {
     @Test
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
-        assertEquals("泰语默认用系统朗读，中文需要小雅；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
-            listOf("vad", "asr-th-chaophraya", "asr-sensevoice", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh-xiaoya"), ids)   // D-022：打分小模型默认不下载
+        assertEquals("泰语朗读 MakHam、中文小雅；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
+            listOf("vad", "asr-th-chaophraya", "asr-sensevoice", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh-xiaoya", "tts-th-makham"), ids)   // D-022：打分小模型默认不下载
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
         assertEquals("标准档中文先有 SenseVoice 顶上（也管草稿、自动判断语种，小米模型另外补下）+ 英语 VoxNexus（安静）和 Cohere 2B（吵，D-004E，Nano 兜底）", listOf("asr-ar-cohere2", "asr-cohere2-nano", "asr-en-voxnexus", "asr-sensevoice"),
