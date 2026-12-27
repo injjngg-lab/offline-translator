@@ -100,3 +100,74 @@ def prompt_prefix(terms):
     if not terms:
         return ""
     return "参考下面的翻译：\n" + "".join(f"{s} 翻译成 {t}\n" for s, t in terms) + "\n"
+
+
+# ---- D-008P（真实韩文菜单实拍 600 道）：菜名后面带数字尾巴、价格货币 ----
+# 译成中文时数字后面的单位/货币换成中文；只收意思唯一的。g/kg/ml/L/cc/oz/$ 原样留着（中文读者也认得）。
+UNIT_ZH = {"개": "个", "인분": "人份", "그릇": "碗", "잔": "杯", "병": "瓶", "마리": "只", "접시": "盘", "원": "韩元",
+           "個": "个", "人前": "人份", "皿": "盘", "円": "日元", "đ": "越南盾", "₫": "越南盾", "vnd": "越南盾",
+           "บาท": "泰铢", "ชิ้น": "个", "ກີບ": "基普", "kip": "基普", "pcs": "个", "pc": "个"}
+CUR_PREFIX_ZH = {"₩": "韩元", "￦": "韩元", "฿": "泰铢", "₭": "基普", "₫": "越南盾"}
+KEEP_UNITS = ("g", "kg", "ml", "l", "cc", "oz", "杯")
+_UNITS = sorted(list(UNIT_ZH) + list(KEEP_UNITS), key=len, reverse=True)
+_NUM = r"[0-9][0-9.,]*"
+_UNIT_RE = "|".join(re.escape(u) for u in _UNITS)
+# 一个尾巴小段：(200g) / ₩15,000 / 15,000원 / 6개 / 5,000
+_TAIL_TOKEN = re.compile(r"(?:[\(（]\s*(?P<pin>" + _NUM + r")\s*(?P<pu>" + _UNIT_RE + r")?\s*[\)）]"
+                         r"|(?P<cur>[₩￦฿₭₫])\s*(?P<cn>" + _NUM + r")"
+                         r"|(?P<n>" + _NUM + r")\s*(?P<u>" + _UNIT_RE + r")?)\s*$", re.I)
+_LEAD_INDEX = re.compile(r"^\s*[0-9]{1,2}[.)]?\s+(?=\D)")
+
+
+def _unit_zh(u):
+    if not u:
+        return ""
+    return UNIT_ZH.get(u.lower(), UNIT_ZH.get(u, u))
+
+
+def exact_tail(text, src, tgt, path=PATH):
+    """菜名后面跟着份量/价格（“고로케 6개”“오징어볶음 15,000원”“등심(200g)”）或前面有编号（“8 처음처럼”）时，
+    去掉这些数字小段后正好是词表里的一条：词表译名 + 换成中文单位的数字（编号丢掉），不调翻译模型。
+    只在译成中文时用；尾巴里有认不得的东西就不用（返回 None，照旧走模型）。整块本来就命中的由 exact 管。"""
+    if tgt != "zh":
+        return None
+    t = unicodedata.normalize("NFC", text).strip(" \t")
+    t = _LEAD_INDEX.sub("", t)
+    parts = []
+    while True:
+        m = _TAIL_TOKEN.search(t)
+        if not m or m.start() == 0:
+            break
+        g = m.groupdict()
+        if g["pin"] is not None:
+            parts.append("(" + g["pin"] + _unit_zh(g["pu"]) + ")")
+        elif g["cur"] is not None:
+            parts.append(g["cn"] + CUR_PREFIX_ZH[g["cur"]])
+        else:
+            parts.append(g["n"] + _unit_zh(g["u"]))
+        t = t[:m.start()].rstrip(" \t_-/·:")
+    if not parts or not t:
+        return None
+    name = exact(t, src, tgt, path)
+    if not name:
+        return None
+    return name + " " + " ".join(reversed(parts))
+
+
+_CUR_ZH = [("韩元", re.compile(r"[0-9]\s*원|[₩￦]\s*[0-9]")), ("日元", re.compile(r"[0-9]\s*円")),
+           ("泰铢", re.compile(r"[0-9]\s*บาท|฿\s*[0-9]")), ("基普", re.compile(r"[0-9]\s*ກີບ|₭\s*[0-9]")),
+           ("越南盾", re.compile(r"[0-9]\s*[đ₫]"))]
+_YUAN = re.compile(r"([0-9][0-9.,]*)\s*元")
+
+
+def fix_currency(src_text, out, src, tgt):
+    """译成中文后：原文是当地货币（15,000원、980円、60บาท…）而译文写成“15,000元”（成了人民币）→ 改成“15,000韩元”。
+    实拍韩文菜单 19 处带 원 的价格里 4 处这样错。原文只有一种当地货币时才改；已经写对的（韩元/日元…）不动。
+    （D-008P 先试过往提示词里加货币术语：4 处改对了，却又多出 2 处菜名不翻、原样留韩文，所以改成翻完再修。）"""
+    if tgt != "zh":
+        return out
+    hits = [name for name, rx in _CUR_ZH if rx.search(src_text)]
+    if len(hits) != 1:
+        return out
+    name = hits[0]
+    return _YUAN.sub(lambda m: m.group(1) + name, out)   # “15,000韩元”本来就不匹配（数字后面不是“元”）

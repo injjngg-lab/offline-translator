@@ -31,8 +31,23 @@ class MenuTermsMirrorTest {
             val wantExact = if (c.isNull("exact")) null else c.getString("exact")
             val gotExact = terms.exact(c.getString("text"), c.getString("lang"), c.getString("tgt"))
             if (wantExact != gotExact) { bad++; if (msgs.size < 5) msgs += "整块 ${c.getString("text")}: $wantExact ≠ $gotExact" }
+            if (c.has("exact_tail")) {   // D-008P：菜名带数字尾巴
+                val wantTail = if (c.isNull("exact_tail")) null else c.getString("exact_tail")
+                val gotTail = terms.exactTail(c.getString("text"), c.getString("lang"), c.getString("tgt"))
+                if (wantTail != gotTail) { bad++; if (msgs.size < 5) msgs += "带尾巴 ${c.getString("text")}: $wantTail ≠ $gotTail" }
+            }
         }
         assertEquals(msgs.joinToString("\n"), 0, bad)
+    }
+
+    @Test
+    fun fixCurrencyMatchesPython() {   // D-008P：原文当地货币、译文写成“元”时改回
+        val fs = JSONObject(res("menu_terms_expected.json")).getJSONArray("fix_currency")
+        for (k in 0 until fs.length()) {
+            val c = fs.getJSONObject(k)
+            val lang = c.getString("lang")
+            assertEquals(c.getString("src"), c.getString("fixed"), MenuTerms.fixCurrency(c.getString("src"), c.getString("out"), lang, if (lang == "zh") "en" else "zh"))
+        }
     }
 
     @Test

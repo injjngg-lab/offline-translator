@@ -3113,6 +3113,29 @@
      "unit": "MB"
     }
    }
+  },
+  {
+   "round": "D-008P",
+   "date": "2026-12-27",
+   "source": "host-photo-menu",
+   "commit": null,
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "menu_mt_calls_per600": {
+     "value": 486,
+     "unit": "次",
+     "before": 521
+    },
+    "ocr_ja_receipt_ms": {
+     "value": 843,
+     "unit": "ms"
+    },
+    "ocr_ko_menu_ms": {
+     "value": 1350,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

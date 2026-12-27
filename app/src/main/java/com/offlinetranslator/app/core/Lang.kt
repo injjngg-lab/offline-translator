@@ -2,7 +2,7 @@ package com.offlinetranslator.app.core
 
 import java.util.Locale
 
-/** 支持的十种语言（2026-12-13 新增老挝语、印地语、马来语；12-20 新增阿拉伯语）。chineseName/englishName 用于拼翻译提示词，nativeName 显示给对方看。 */
+/** 支持的十一种语言（2026-12-13 新增老挝语、印地语、马来语；12-20 新增阿拉伯语；12-26 新增俄语）。chineseName/englishName 用于拼翻译提示词，nativeName 显示给对方看。 */
 enum class Lang(
     val code: String,
     /** 中文名（旧字段，界面显示请用 [label]，会随界面语言变） */
@@ -21,7 +21,8 @@ enum class Lang(
     LO("lo", "老挝语", "老挝语", "Lao", "ພາສາລາວ", Locale("lo", "LA")),
     HI("hi", "印地语", "印地语", "Hindi", "हिन्दी", Locale("hi", "IN")),
     MS("ms", "马来语", "马来语", "Malay", "Bahasa Melayu", Locale("ms", "MY")),
-    AR("ar", "阿拉伯语", "阿拉伯语", "Arabic", "العربية", Locale("ar"));
+    AR("ar", "阿拉伯语", "阿拉伯语", "Arabic", "العربية", Locale("ar")),
+    RU("ru", "俄语", "俄语", "Russian", "Русский", Locale("ru", "RU"));
 
     /** 界面上显示的语言名，按界面语言写（R57） */
     val label: String get() = com.offlinetranslator.app.i18n.L10n.langName(this)
@@ -42,6 +43,7 @@ enum class Lang(
             HI -> "बोलने के लिए टैप करें"
             MS -> "Ketik untuk bercakap"
             AR -> "اضغط للتحدث"
+            RU -> "Нажмите, чтобы говорить"
         }
 
     val listening: String
@@ -56,6 +58,7 @@ enum class Lang(
             HI -> "सुन रहा है…"
             MS -> "Sedang mendengar…"
             AR -> "جارٍ الاستماع…"
+            RU -> "Слушаю…"
         }
 
     /** 手动结束录音方式下，正在录音时的提示 */
@@ -71,6 +74,7 @@ enum class Lang(
             HI -> "रिकॉर्डिंग हो रही है… खत्म करने के लिए फिर से टैप करें"
             MS -> "Sedang merakam… ketik sekali lagi untuk selesai"
             AR -> "جارٍ التسجيل… اضغط مرة أخرى للإنهاء"
+            RU -> "Запись… нажмите ещё раз, чтобы закончить"
         }
 
     /** 同上，窄按钮用的短版 */
@@ -86,6 +90,7 @@ enum class Lang(
             HI -> "खत्म करने के लिए टैप करें"
             MS -> "Ketik untuk selesai"
             AR -> "اضغط للإنهاء"
+            RU -> "Нажмите, чтобы закончить"
         }
 
     /** 自动模式下未开始时的提示 */
@@ -101,6 +106,7 @@ enum class Lang(
             HI -> "ऑटो अनुवाद शुरू करने के लिए एक बार टैप करें"
             MS -> "Ketik sekali untuk mula terjemahan automatik"
             AR -> "اضغط مرة واحدة لبدء الترجمة التلقائية"
+            RU -> "Нажмите один раз, чтобы начать автоперевод"
         }
 
     val speakingLabel: String
@@ -115,6 +121,7 @@ enum class Lang(
             HI -> "बोल रहा है…"
             MS -> "Sedang membaca…"
             AR -> "جارٍ القراءة…"
+            RU -> "Озвучиваю…"
         }
 
     /** 朗读中按钮上方的提示：点一下就停掉朗读、直接开始说（面对面模式对方半屏用对方语言） */
@@ -130,6 +137,7 @@ enum class Lang(
             HI -> "बोल रहा है · रोककर बोलने के लिए टैप करें"
             MS -> "Sedang membaca · ketik untuk mencelah dan bercakap"
             AR -> "جارٍ القراءة · اضغط للمقاطعة والتحدث"
+            RU -> "Озвучиваю · нажмите, чтобы перебить и сказать"
         }
 
     /** 同上，窄按钮用的短版 */
@@ -145,6 +153,7 @@ enum class Lang(
             HI -> "रोकने के लिए टैप करें"
             MS -> "Ketik untuk mencelah"
             AR -> "اضغط للمقاطعة"
+            RU -> "Нажмите, чтобы перебить"
         }
 
     /** 空白对话区的说明（轮流模式） */
@@ -160,6 +169,7 @@ enum class Lang(
             HI -> "नीचे दिया बटन दबाए रखकर हिंदी में बोलें, छोड़ते ही अनुवाद होगा\nसामने वाले की बात यहाँ हिंदी में दिखेगी"
             MS -> "Tekan dan tahan butang di bawah sambil bercakap dalam bahasa Melayu, lepaskan untuk terjemah.\nKata-kata orang lain akan dipaparkan di sini dalam bahasa Melayu."
             AR -> "اضغط مع الاستمرار على الزر في الأسفل وتحدث بالعربية، ثم ارفع إصبعك للترجمة.\nسيظهر كلام الطرف الآخر هنا بالعربية."
+            RU -> "Удерживайте кнопку внизу и говорите по-русски, отпустите — и будет перевод.\nСлова собеседника появятся здесь на русском."
         }
 
     /** 按住说话（R54）：按钮待命时的提示，用对方自己的语言 */
@@ -175,6 +185,7 @@ enum class Lang(
             HI -> "दबाकर बोलें"
             MS -> "Tekan dan tahan untuk bercakap"
             AR -> "اضغط مع الاستمرار للتحدث"
+            RU -> "Удерживайте, чтобы говорить"
         }
 
     /** 按住说话进行中：松开就结束、翻译 */
@@ -190,6 +201,7 @@ enum class Lang(
             HI -> "सुन रहा है · खत्म करने के लिए छोड़ें"
             MS -> "Sedang mendengar · lepaskan untuk selesai"
             AR -> "جارٍ الاستماع · ارفع إصبعك للإنهاء"
+            RU -> "Слушаю · отпустите, чтобы закончить"
         }
 
     /** 空白对话区的说明（自动模式） */
@@ -205,6 +217,7 @@ enum class Lang(
             HI -> "शुरू करने के बाद बस हिंदी में बोलें\nसामने वाले की बात यहाँ हिंदी में दिखेगी"
             MS -> "Selepas bermula, cakap sahaja dalam bahasa Melayu.\nKata-kata orang lain akan dipaparkan di sini dalam bahasa Melayu."
             AR -> "بعد البدء، تحدث بالعربية فقط.\nسيظهر كلام الطرف الآخر هنا بالعربية."
+            RU -> "После запуска просто говорите по-русски.\nСлова собеседника появятся здесь на русском."
         }
 
     /** 面对面模式时，在自己这半屏说明上半屏为什么是倒的 */
@@ -220,6 +233,7 @@ enum class Lang(
             HI -> "ऊपर का आधा हिस्सा उल्टा दिखाया गया है ताकि सामने बैठा व्यक्ति पढ़ सके"
             MS -> "Separuh atas diterbalikkan supaya orang di hadapan anda boleh membacanya"
             AR -> "النصف العلوي مقلوب ليتمكن الشخص المقابل لك من قراءته"
+            RU -> "Верхняя половина перевёрнута для того, кто сидит напротив"
         }
 
     /** 没听清时卡片内的温和提示（用该半屏语言） */
@@ -235,6 +249,7 @@ enum class Lang(
             HI -> "माफ़ कीजिए, ठीक से सुनाई नहीं दिया। कृपया फिर से बोलें।"
             MS -> "Maaf, saya tidak dengar dengan jelas. Sila cakap sekali lagi."
             AR -> "عذراً، لم أسمع جيداً. من فضلك أعد ما قلته."
+            RU -> "Извините, я не расслышал. Повторите, пожалуйста."
         }
 
     /** 识别或翻译出错时卡片内的温和提示（不出现技术报错） */
@@ -250,6 +265,7 @@ enum class Lang(
             HI -> "इसका अनुवाद नहीं हो सका। कृपया फिर से कोशिश करें।"
             MS -> "Ayat ini gagal diterjemah. Sila cuba lagi."
             AR -> "تعذّرت ترجمة هذه الجملة. حاول مرة أخرى من فضلك."
+            RU -> "Не получилось перевести. Попробуйте ещё раз."
         }
 
     /** 全屏大字卡片上的按钮，用阅读者的语言 */
@@ -265,6 +281,7 @@ enum class Lang(
             HI -> "फिर से सुनें"
             MS -> "Main semula"
             AR -> "إعادة التشغيل"
+            RU -> "Повторить"
         }
 
     val copyLabel: String
@@ -279,6 +296,7 @@ enum class Lang(
             HI -> "कॉपी करें"
             MS -> "Salin"
             AR -> "نسخ"
+            RU -> "Копировать"
         }
 
     val copiedLabel: String
@@ -293,6 +311,7 @@ enum class Lang(
             HI -> "कॉपी हो गया"
             MS -> "Disalin"
             AR -> "تم النسخ"
+            RU -> "Скопировано"
         }
 
     val closeLabel: String
@@ -307,6 +326,7 @@ enum class Lang(
             HI -> "बंद करें"
             MS -> "Tutup"
             AR -> "إغلاق"
+            RU -> "Закрыть"
         }
 
     /** 全屏卡片底部的小提示 */
@@ -322,6 +342,7 @@ enum class Lang(
             HI -> "दोबारा सुनने के लिए टेक्स्ट पर टैप करें"
             MS -> "Ketik teks untuk dengar semula"
             AR -> "اضغط على النص لسماعه مرة أخرى"
+            RU -> "Нажмите на текст, чтобы прослушать ещё раз"
         }
 
     companion object {

@@ -420,8 +420,14 @@ class AudioCapture(private val vadModelPath: String) {
                 return
             }
             diag.begin()
+            // 耗电记账（D-005S）：两次读录音之间处理这一窗花的时间（说话检测、放大、切段、草稿调度都在里面）
+            var loopW = 0L
+            var loopC = 0L
             while (isActive) {
+                if (loopW != 0L) com.offlinetranslator.app.core.PowerStats.add("收音循环（每窗处理）", System.nanoTime() - loopW, com.offlinetranslator.app.core.PowerStats.cpuNow() - loopC, 0)
                 val n = record?.read(buf, 0, WINDOW) ?: feed!!(buf, WINDOW)
+                loopW = System.nanoTime()
+                loopC = com.offlinetranslator.app.core.PowerStats.cpuNow()
                 if (n == 0) continue
                 if (n < 0) {
                     onError(readErrorMessage(n))

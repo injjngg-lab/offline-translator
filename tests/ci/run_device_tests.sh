@@ -97,6 +97,8 @@ run_class EarInterpDeviceTest
 run_class SmoothnessTest
 # 长对话流畅度（R66，D-004S）：300 条记录里逐字更新只重组那一个气泡；上下滑的逐帧耗时记录（只记不卡）
 run_class LongConversationSmoothnessTest
+# 快速档耗电量尺（D-005S，用户 12-27 耗电发热）：开着不说话 / 连续对话没人说 / 一来一回说，各段每分钟处理器秒数、按线程分组、每秒画几帧
+run_class PowerProfileDeviceTest
 # 诊断录屏（R71 第二批，D-002G）：只截本 App 窗口编码成 mp4，能播放、时长对、有画面
 run_class DiagScreenDeviceTest
 # 新词表、英语读音纠错在手机（ICU 正则）上能加载、能纠错（D-004W：电脑单测过、手机上 (?U) 编不过的教训）
@@ -109,6 +111,8 @@ for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
   adb exec-out run-as $PKG cat "files/ci/shots/$f" > "shots/$f"
 done
 ls -la shots
+adb exec-out run-as $PKG cat files/ci/perf-power.json > perf-power.json 2>/dev/null || true
+[ -s perf-power.json ] || rm -f perf-power.json
 adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 kill_records >> device-log.txt
 cat device-log.txt
