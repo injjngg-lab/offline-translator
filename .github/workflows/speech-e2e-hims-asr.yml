@@ -17,7 +17,7 @@ on:
       limit: { description: '每个语料最多多少句', default: '' }
       pack: { description: '测完后打包上传的候选（逗号分隔）', default: '' }
       budget: { description: '每个候选最多跑多少分钟', default: '' }
-      conds: { description: '条件 clean,phone,noisy', default: '' }
+      conds: { description: '条件 clean,phone,noisy；选型加小声两栏 quiet6,quiet12（G7）', default: '' }
       concat: { description: '每 N 句连成一条测长段（0 = 不连）', default: '0' }
       corpora: { description: '只测这些语料（逗号分隔，空 = 全部）', default: '' }
 permissions: { contents: write }

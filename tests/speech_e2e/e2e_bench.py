@@ -128,7 +128,7 @@ def alt_in(alts, text, lang):
 
 
 # 报告里各条件的先后；后三种是 D-011 第 6 项加的“卧室里”的条件（acoustics.EXTRA_CONDITIONS），asr --conds 点名才跑
-ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far")
+ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far", "quiet6", "quiet12")   # G7：小声两栏
 
 
 # ---------------------------------------------------------------- asr
