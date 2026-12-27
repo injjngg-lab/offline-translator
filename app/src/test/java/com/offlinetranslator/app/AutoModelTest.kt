@@ -35,7 +35,7 @@ class AutoModelTest {
         val koT = "asr-ko-tiny"; val loT = "asr-lo-tiny"
         val table = mapOf(
             (Lang.ZH to std) to listOf("asr-zh-xiaomi", null, null, "asr-zh-xiaomi"),
-            (Lang.ZH to high) to listOf(q, null, null, sv),
+            (Lang.ZH to high) to listOf(q, null, null, "asr-zh-xiaomi"),   // 高质量档也默认下小米（D-035L 收尾），草稿跟着用（A3）
             (Lang.EN to std) to listOf(vnx, null, null, vnx),   // 吵时换大号走 noisyEnPack，见 ModelCatalogTest
             (Lang.EN to high) to listOf(big, null, null, vnx),
             (Lang.VI to std) to listOf(vi, null, null, vi),
