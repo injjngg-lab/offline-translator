@@ -226,11 +226,50 @@ class SpeechRecognizer(
     private fun hearWordsImpl(lang: Lang, samples: FloatArray, enough: Int, alive: () -> Boolean): RawHeard? {
         val pack = wordPackFor(lang) ?: return null
         // 屏幕草稿在等这份识别器时，切段先让一让（最多 1.5 秒）：切段的识别晚一点只是晚一点下刀，屏幕上的字停住用户马上看得见
-        var waited = 0
-        while (screenWaiting.get() > 0 && waited < 1500) { Thread.sleep(20); waited += 20 }
+        yieldToScreen()
         val r = draftLock.withLock { if (!alive()) return null; heardOf(samples, enough, samples.size) ?: heard(pack, lang, samples) }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return RawHeard("", emptyArray(), FloatArray(0))
         return RawHeard(r.text, r.tokens, r.timestamps)
+    }
+
+    /** 上一次听语种的录音和结果（切段和屏幕草稿用同一截录音，只听一次）；拿着 [draftLock] 用 */
+    private var toldAudio: FloatArray? = null
+    private var toldResult: OfflineRecognizerResult? = null
+
+    /** 连续对话按意思切段能不能用（D-004D）：两种语言都给得出词的时刻、装了 SenseVoice（它判断语种，顺带认出中文） */
+    fun canTellWords(a: Lang, b: Lang): Boolean =
+        setOf(a, b) == setOf(Lang.ZH, Lang.EN) && models.isInstalled(ModelCatalog.ASR_SENSEVOICE) && canHearWords(a) && canHearWords(b)
+
+    /** 调用方拿着 [draftLock]：草稿那份不限定语种的 SenseVoice */
+    private fun told(samples: FloatArray): OfflineRecognizerResult {
+        toldResult?.let { if (toldAudio === samples) return it }
+        val sv = ModelCatalog.ASR_SENSEVOICE
+        return decodeWith(sv, draftRecognizer(sv, null), samples).also { toldAudio = samples; toldResult = it }
+    }
+
+    /** 两种语言轮流说时听一截是哪种（判断规则同 [recognizeAuto]），连同它认出的字；没人声、没出字返回 null */
+    fun tellWords(a: Lang, b: Lang, samples: FloatArray, hint: Lang?): Pair<Lang, RawHeard>? {
+        yieldToScreen()
+        val r = draftLock.withLock { told(samples) }
+        if (isNoSpeechTag(r.lang) || r.text.isBlank()) return null
+        return pickLang(r.lang, r.text, a, b, hint) to RawHeard(r.text, r.tokens, r.timestamps)
+    }
+
+    /** 两种语言轮流说、已经认定这段是中文：还用听语种那份 SenseVoice 的字，不另装一份固定中文的（草稿识别器最多留两份，三份会来回重新加载） */
+    fun toldWords(samples: FloatArray, alive: () -> Boolean): RawHeard? {
+        yieldToScreen()
+        val r = draftLock.withLock { if (!alive()) return null; told(samples) }
+        return if (isNoSpeechTag(r.lang)) RawHeard("", emptyArray(), FloatArray(0)) else RawHeard(r.text, r.tokens, r.timestamps)
+    }
+
+    /** 屏幕草稿：先听是哪种语言，中文直接用这次的字，英语再用英语的快模型认 */
+    fun recognizeDraftEither(a: Lang, b: Lang, samples: FloatArray, hint: Lang?, alive: () -> Boolean): Pair<Lang, String>? {
+        val r = screenFirst { draftLock.withLock { if (!alive()) return null; told(samples) } }
+        if (isNoSpeechTag(r.lang) || r.text.isBlank()) return null
+        val lang = pickLang(r.lang, r.text, a, b, hint)
+        if (lang != Lang.ZH) return lang to recognizeDraft(lang, samples, alive)
+        lastDraftModel = ModelCatalog.ASR_SENSEVOICE.id
+        return lang to fixZh(cleanup(r.text, lang), lang, ModelCatalog.ASR_SENSEVOICE)
     }
 
     private val turnLock = Any()
@@ -337,6 +376,12 @@ class SpeechRecognizer(
     private val SHARE_CHECK = 1600
     private val screenWaiting = java.util.concurrent.atomic.AtomicInteger(0)
 
+    /** 切段的识别让屏幕草稿先用（最多等 1.5 秒） */
+    private fun yieldToScreen() {
+        var waited = 0
+        while (screenWaiting.get() > 0 && waited < 1500) { Thread.sleep(20); waited += 20 }
+    }
+
     private inline fun <T> screenFirst(block: () -> T): T {
         screenWaiting.incrementAndGet()
         // 屏幕草稿识别时把这个线程调高一档：草稿那份识别器只用 1 个线程、就在调用的线程上算，混元同时在翻时
@@ -375,7 +420,7 @@ class SpeechRecognizer(
         return if (noisy) nano else null
     }
 
-    private fun draftRecognizer(pack: ModelPack, lang: Lang): AsrEngine {
+    private fun draftRecognizer(pack: ModelPack, lang: Lang?): AsrEngine {
         // 按识别器算（不是按模型包）：SenseVoice 固定中文、固定韩语是两份（R94）
         val key = recognizerKey(pack, lang)
         if (!draftPacks.remove(key)) while (draftPacks.size >= 2) dropDraft(draftPacks.first())
@@ -720,10 +765,13 @@ class SpeechRecognizer(
         return out.filter { models.isInstalled(it) }
     }
 
-    /** 自动模式预加载：除两种语言各自的模型外，还要加载负责判断语种的 SenseVoice */
+    /** 自动模式预加载：除两种语言各自的模型外，还要加载负责判断语种的 SenseVoice。[byWords] = 按意思切段（[canTellWords]） */
     @Synchronized
-    fun preloadAuto(a: Lang, b: Lang) {
-        if (a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS) {
+    fun preloadAuto(a: Lang, b: Lang, byWords: Boolean = false) {
+        if (byWords) {
+            // 按意思切段：语种由草稿那份 SenseVoice 边听边判断，正式识别已经知道是哪种语言，不再单独加载一份
+            runCatching { tellWords(a, b, FloatArray(AudioCapture.SAMPLE_RATE / 2), null); hearWords(Lang.EN, FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+        } else if (a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS) {
             if (models.isInstalled(ModelCatalog.LID_WHISPER)) runCatching { whisperLang(FloatArray(AudioCapture.SAMPLE_RATE)) }
         } else if (canAutoDetect(a, b)) {
             runCatching { recognizerFor(ModelCatalog.ASR_SENSEVOICE) }

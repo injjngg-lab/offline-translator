@@ -62,7 +62,7 @@ def scene(lang, text, rng):
 
 def main():
     rng = random.Random(20261225)
-    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": [], "turn": [], "refill": [], "suspect": []}
+    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": [], "turn": [], "two": [], "refill": [], "suspect": []}
     for lang, texts in SCRIPT.items():
         rule = sc.CutRule(lang)
         for i, text in enumerate(texts):
@@ -85,6 +85,36 @@ def main():
                 h = sc.Heard.of(*rec(0, int(e * 16000)), 0.0, lang == "zh")
                 s = sc.PauseScorer(rule).score(h, 0.0, e, lambda: x[max(0, int((e - 4) * 16000)):int(e * 16000)])
                 res["pause"].append({"lang": lang, "seed": i, "samples": len(x), "to": round(e, 3), "scene": len(res["cuts"]) - 1, "score": round(float(s), 5)})
+    # 中英轮流说、中间只隔 0.3～0.5 秒：边听边认语种，换了语言就切开
+    rules = {k: sc.CutRule(k) for k in SCRIPT}
+    for i in range(3):
+        toks, probs = [], []
+        for lang, k in (("zh", 0), ("en", 0), ("zh", 1), ("en", 1)):
+            part = SCRIPT[lang][k].split("|")
+            t, p = scene(lang, "|".join(part[i:i + 2]), rng)
+            head = int(0.5 / sc.FRAME) if probs else 0
+            end = max(j for j, v in enumerate(p) if v > 0.5) + 1 + int(rng.uniform(0.2, 0.4) / sc.FRAME)
+            at = len(probs) * sc.FRAME - head * sc.FRAME
+            toks += [(w, round(at + s, 3), lang) for w, s in t]
+            probs += p[head:end]
+        probs += [0.1] * 60
+        x = tone(len(probs) * sc.WINDOW, i)
+
+        def among(b, e, lang=None):
+            return [(w, t, z) for w, t, z in toks if b <= t * 16000 < e and lang in (None, z)]
+
+        def tell(b, e, last):
+            k = [z for _, _, z in among(b, e)]
+            return None if not k else max(("en", "zh"), key=lambda z: (k.count(z), z == last))
+
+        def hear(lang, b, e):
+            k = among(b, e, lang)
+            return "".join(w for w, *_ in k).replace("▁", " ").strip(), [w for w, *_ in k], [t - b / 16000 for _, t, _ in k]
+
+        cuts = sc.run_two(x, probs, rules, hear, tell, "zh")
+        res["two"].append({"seed": i, "tokens": [w for w, *_ in toks], "times": [t for _, t, _ in toks], "langs": [z for *_, z in toks], "probs": probs,
+                           "cuts": [{"from": round(b, 4), "to": round(e, 4), "why": why, "lang": z} for b, e, _, why, z in cuts]})
+    assert sum(c["why"] == "switch" for r in res["two"] for c in r["cuts"]) >= 3
     vad = sc.TenVad()
     for seed in range(3):
         x = tone(16000 * 4, seed)
@@ -112,7 +142,8 @@ def main():
     assert all(math.isfinite(v) for r in res["vad"] for v in r)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
-    print({k: len(v) for k, v in res.items()}, [(c["lang"], [(z["from"], z["to"], z["why"]) for z in c["cuts"]]) for c in res["cuts"]])
+    print({k: len(v) for k, v in res.items()}, [(c["lang"], [(z["from"], z["to"], z["why"]) for z in c["cuts"]]) for c in res["cuts"]],
+          [[(z["from"], z["to"], z["why"], z["lang"]) for z in c["cuts"]] for c in res["two"]])
 
 
 if __name__ == "__main__":

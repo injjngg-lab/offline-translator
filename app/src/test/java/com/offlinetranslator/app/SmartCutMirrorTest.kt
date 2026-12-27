@@ -177,6 +177,59 @@ class SmartCutMirrorTest {
         }
     }
 
+    /** 连续对话（D-004D）：中英轮流说，边听边认语种，两人隔得再近也在换语言处切开，和 Python 对照切在同样的地方 */
+    @Test
+    fun twoLanguagesMatchPython() {
+        for (c in root.getJSONArray("two").objects()) {
+            val probs = c.getJSONArray("probs").floats()
+            val x = tone(probs.size * SmartCut.WINDOW, c.getInt("seed"))
+            val times = c.getJSONArray("times").let { t -> DoubleArray(t.length()) { t.getDouble(it) } }
+            val tokens = c.getJSONArray("tokens").strings()
+            val langs = c.getJSONArray("langs").strings()
+            fun among(from: Int, to: Int) = tokens.indices.filter { times[it] * 16000 >= from && times[it] * 16000 < to }
+            fun tell(from: Int, to: Int, last: String?): String? {
+                val k = among(from, to).map { langs[it] }
+                val en = k.count { it == "en" }
+                return if (k.isEmpty()) null else if (en * 2 == k.size) last ?: "en" else if (en * 2 > k.size) "en" else "zh"
+            }
+            fun hear(lang: String, from: Int, to: Int): Heard {
+                val k = among(from, to).filter { langs[it] == lang }
+                return Heard.of(k.joinToString("") { tokens[it] }.replace("▁", " ").trim(), k.map { tokens[it] }.toTypedArray(),
+                    FloatArray(k.size) { (times[k[it]] - from / 16000.0).toFloat() }, from / 16000.0, lang == "zh")
+            }
+            val scorers = mapOf("zh" to scorer("zh"), "en" to scorer("en"))
+            val todo = ArrayDeque<SmartCut.Ask>()
+            val got = ArrayList<List<Any>>()
+            lateinit var s: SmartCut
+            s = SmartCut(rule("zh"), { todo.addLast(it) }, { f, t, _, w -> got.add(listOf(f, t, w, s.rule.lang)) }, { lo, hi, w -> Quiet.at(x, lo, hi, w) },
+                { h, o, e -> scorers.getValue(s.rule.lang).score(h, o, e) { x.copyOfRange(max(0, ((e - 4) * 16000).toInt()), min(x.size, (e * 16000).toInt())) } }, twoWay = true)
+            var sure = -1
+            for (p in probs) {
+                s.window(p)
+                while (todo.isNotEmpty()) {
+                    val a = todo.removeFirst()
+                    val b = (a.from * 16000).toInt()
+                    val e = (a.to * 16000).toInt()
+                    if (a.kind == SmartCut.Kind.SWITCH) {
+                        val left = tell(b, (a.at * 16000).toInt(), null)
+                        val right = tell(max((a.end * 16000).toInt() - 1600, 0), e, null)
+                        if (left != null && right != null && left != right) { s.speak(rule(left)); s.replySwitch(a, rule(right)) }
+                        continue
+                    }
+                    if (sure != a.epoch) tell(b, e, s.rule.lang)?.let { s.speak(rule(it)); if (e - b >= 24000) sure = a.epoch }
+                    s.reply(a, hear(s.rule.lang, b, e))
+                }
+            }
+            s.finish()
+            val want = c.getJSONArray("cuts").objects()
+            assertEquals("$got", want.map { it.getString("why") to it.getString("lang") }, got.map { it[2] to it[3] })
+            want.forEachIndexed { i, w ->
+                assertEquals(w.getDouble("from"), got[i][0] as Double, 0.002)
+                assertEquals(w.getDouble("to"), got[i][1] as Double, 0.002)
+            }
+        }
+    }
+
     @Test
     fun sentenceEndModelMatchesPython() {
         for (c in root.getJSONArray("end").objects()) {

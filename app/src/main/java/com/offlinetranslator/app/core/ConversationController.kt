@@ -1128,8 +1128,11 @@ class ConversationController(context: Context, val settings: Settings, val model
             settleUntilMs = 0L
             // 按意思切段（D-001D）：知道说的是中文或英语、停顿时间没自己调过时用；其他语言、自动判断是谁在说、手动结束时照旧按停顿切
             val spoken = side?.let { langOf(it) }
-            val smart = SMART_CUT && spoken != null && take == null && settings.silenceCustom == null &&
+            // 连续对话说中文和英语：边听边认是谁（D-004D）
+            val either = side == null && take == null && canTell()
+            val smart = either || SMART_CUT && spoken != null && take == null && settings.silenceCustom == null &&
                 com.offlinetranslator.app.cut.CutKit.supports(spoken.code) && recognizer.canHearWords(spoken)
+            telling = either
             recognizer.cutting = smart
             com.offlinetranslator.app.audio.CaptureDiag.rawEnabled = settings.diagKeepAudio
             com.offlinetranslator.app.refine.ConvAudio.enabled = settings.saveConvAudio
@@ -1150,9 +1153,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                 // 长段先切门槛（D-008H）：知道谁在说就按他的语言，自动判断时两种语言都算
                 longCutSeconds = AudioCapture.longTurnCutSeconds(
                     if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)),
-                smart = if (smart) ({ cutKit(spoken!!) }) else null,
+                smart = if (smart) ({ cutKit(spoken ?: settings.partnerLang) }) else null,
+                two = if (either) ::twoWay else null,
                 hear = { x, enough, alive -> spoken?.let { recognizer.hearWords(it, x, enough, alive) } },
-                turn = if (smart) recognizer.turnScorer(spoken!!) { appContext.assets.open("cut/turn-mvn.bin").use { it.readBytes() } } else null,
+                turn = if (smart && spoken != null) recognizer.turnScorer(spoken) { appContext.assets.open("cut/turn-mvn.bin").use { it.readBytes() } } else null,
                 onSpeechEnd = {
                     if (session == listenSession) {
                         settleUntilMs = System.nanoTime() / 1_000_000 +
@@ -1188,7 +1192,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         // 提前加载识别模型，第一句话不用等
         scope.launch(Dispatchers.Default) {
-            if (side == null) recognizer.preloadAuto(settings.myLang, settings.partnerLang) else recognizer.preload(langOf(side))
+            if (side == null) recognizer.preloadAuto(settings.myLang, settings.partnerLang, canTell()) else recognizer.preload(langOf(side))
         }
     }
 
@@ -1200,6 +1204,22 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun earlySilenceFor(silence: Float, english: Boolean = false): Float =
         PauseDefaults.earlyPause(silence, english, EARLY_ASR_LEAD_SECONDS)
+
+    /** 这一轮连续对话按意思切段、边听边认是哪种语言（D-004D） */
+    @Volatile private var telling = false
+
+    private fun canTell() = SMART_CUT && settings.silenceCustom == null && recognizer.canTellWords(settings.myLang, settings.partnerLang)
+
+    private fun twoWay(): com.offlinetranslator.app.audio.TwoWay? {
+        val a = settings.myLang
+        val b = settings.partnerLang
+        fun of(code: String) = if (code == a.code) a else b
+        return com.offlinetranslator.app.audio.TwoWay(
+            mapOf(a.code to (cutKit(a) ?: return null), b.code to (cutKit(b) ?: return null)),
+            tell = { x, hint -> recognizer.tellWords(a, b, x, hint?.let(::of))?.let { (l, h) -> com.offlinetranslator.app.audio.TwoWay.Told(l.code, h.takeIf { l == Lang.ZH }) } },
+            hear = { code, x, alive -> of(code).let { if (it == Lang.ZH) recognizer.toldWords(x, alive) else recognizer.hearWords(it, x, alive = alive) } },
+        )
+    }
 
     /** 自动模式判断语种时参考的“上一句是谁说的”（提前识别和正式识别必须用同一个参考，结果才一样） */
     private fun autoHint(): Lang? {
@@ -1577,10 +1597,11 @@ class ConversationController(context: Context, val settings: Settings, val model
     private suspend fun runDraft(side: Side?, samples: FloatArray, epoch: Int, halt: Int) {
         val tD = System.nanoTime()
         val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples) { draftAlive(epoch, halt) } }
+        else if (telling) recognizer.recognizeDraftEither(settings.myLang, settings.partnerLang, samples, autoHint()) { draftAlive(epoch, halt) } ?: return
         else if (settings.qualityTier == QualityTier.HIGH) return   // 自动判断语种要用正式模型，高质量档太慢，不出草稿
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint(), draft = true)
         // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
-        draftStats[epoch]?.model = if (side != null) recognizer.lastDraftModel else recognizer.lastModel
+        draftStats[epoch]?.model = if (side != null || telling) recognizer.lastDraftModel else recognizer.lastModel
         if (lang == Lang.HI || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
@@ -1786,7 +1807,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         try { result.await() } catch (e: Throwable) { rethrowIfStopped(e); null }
 
     /** 收音线程回调：一句话说完 */
-    private fun onSegment(side: Side?, samples: FloatArray, stopTailMs: Long = 0L, gen: Int = langGen) {
+    private fun onSegment(asked: Side?, samples: FloatArray, stopTailMs: Long = 0L, gen: Int = langGen) {
+        // 连续对话按意思切的段，收音时已经认出是哪种语言说的
+        val side = asked ?: capture?.smartPiece?.takeIf { it.samples === samples }?.lang?.let { if (it == settings.myLang.code) Side.ME else Side.PARTNER }
         // “有人在说”的状态不在这里清，由收音随后回调的 onSpeechEnd 清：这样是先排队、后清状态，
         // 中间没有“既没人说也没排队”的空档（压着的朗读靠这两个状态决定何时放行）；
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
@@ -1805,7 +1828,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val trimmed = if (e != null && c != null && e.side == side) {
             SpeechHold.trimToEarly(samples, e.audio, c.speechSinceEarly, (AudioCapture.SAMPLE_RATE * MAX_RELEASE_EXTRA_SECONDS).toInt())
         } else null
-        enqueue(side, trimmed ?: samples, carry = takePreview(side), byStop = c?.flushing == true, stopTailMs = stopTailMs,
+        enqueue(side, trimmed ?: samples, carry = takePreview(asked), byStop = c?.flushing == true, stopTailMs = stopTailMs,
             pause = c?.segmentPause ?: 0f, epoch = epoch, cuts = listOfNotNull(cut),
             overlap = if (trimmed == null) c?.segmentOverlap ?: 0 else minOf(c?.segmentOverlap ?: 0, trimmed.size), gen = gen,
             smart = c?.smartPiece?.takeIf { it.samples === samples && trimmed == null })
@@ -2395,7 +2418,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun warmUp() {
         scope.launch(Dispatchers.Default) {
             // 先加载小的识别模型，再加载大的翻译模型，错开内存高峰
-            if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang)
+            if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang, canTell())
             else langsInUse().forEach { recognizer.preload(it) }
             val loaded = mtLock.withLock { runCatching { offline.ensureLoaded() } }.onFailure { notice(it.message ?: tr("离线翻译模型加载失败")) }.isSuccess
             // 翻译模型预热：权重是用到才从存储读进内存的，不预热的话第一句要多等好几秒。

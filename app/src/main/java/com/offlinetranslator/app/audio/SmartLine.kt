@@ -28,10 +28,26 @@ class SmartPiece(
     val behind: Int,
     /** 回头切时，这一段单独认出来的字（下刀前复核用的那次）：草稿里多出来的下一句开头按它裁掉。没有就是空 */
     val said: String = "",
+    /** 边听边认出来是哪种语言说的（[TwoWay]）；事先就知道是谁在说时是 null */
+    val lang: String? = null,
 )
 
 /**
- * 收音循环里按意思切段的那条路（代替 Silero 三路 + 长段先切 + 12 秒必切，只在知道说的是中文或英语时用）：
+ * 两种语言轮流说、不知道是谁在说（连续对话）：边听边认语种，用那种语言的切段规则；停顿前后换了语言就切开（[SmartCut.Kind.SWITCH]）。
+ * 真人录音拼的中英来回（电脑回放）：按停顿切时两人接话快就粘成一段，只剩一种语言，见交付记录 D-004D。
+ */
+class TwoWay(
+    val kits: Map<String, CutKit>,
+    /** 这截录音是哪种语言（参考 = 上一次认定的，分不出时用；null = 不给参考）。顺带认出来的字能直接给切段用就一起给 */
+    val tell: (FloatArray, hint: String?) -> Told?,
+    /** 按这种语言快速识别 */
+    val hear: (String, FloatArray, alive: () -> Boolean) -> RawHeard?,
+) {
+    class Told(val lang: String, val heard: RawHeard?)
+}
+
+/**
+ * 收音循环里按意思切段的那条路（代替按停顿切那几路，说的是中文或英语时用；不知道是谁在说时见 [TwoWay]）：
  * 收音线程每来一窗调 [push]；切段要的识别放到自己的一个后台线程做，做完在下一窗取回，收音不等识别。
  */
 class SmartLine(
@@ -45,6 +61,8 @@ class SmartLine(
     fromStart: Boolean,
     /** 停顿处只听声音判断说完没有（中文，[com.offlinetranslator.app.cut.TurnSense]）：不用识别。null = 没下载，照旧看文字 */
     private val turn: ((FloatArray) -> Float?)? = null,
+    /** 两种语言轮流说；这时 [kit] 只是先当成哪种 */
+    private val two: TwoWay? = null,
     /** 开始收音以来的录音，前后放大到一样响（[AutoGain.head]）；不用补时是 null */
     private val head: () -> FloatArray? = { null },
 ) {
@@ -53,7 +71,12 @@ class SmartLine(
     private val faintGate = FaintGate()
     private val win = FloatArray(SmartCut.WINDOW)
     private var filled = 0
-    private val done = ConcurrentLinkedQueue<Pair<SmartCut.Ask, Heard?>>()
+    private val done = ConcurrentLinkedQueue<Answer>()
+    /** [lang] = 这段是哪种语言（[SmartCut.Kind.SWITCH] 时是停顿前那种），[next] = 停顿后换成了哪种 */
+    private class Answer(val ask: SmartCut.Ask, val heard: Heard?, val lang: String? = null, val next: String? = null)
+    /** 识别线程用：最近认定的语种；[sureOf] 那段已经听满 1.5 秒认定过，不再每次判断（省一遍识别） */
+    private var told = kit.lang
+    private var sureOf = -1
     private val todo = ArrayList<Pair<SmartCut.Ask, FloatArray>>()
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "smart-cut").also { it.isDaemon = true } }
     /** 听声音那个不和识别抢同一份识别器，另开一个线程，屏幕草稿正在认时也能马上出结果 */
@@ -64,14 +87,18 @@ class SmartLine(
     private var speaking = false
     private var sinceDraft = 0
     private var lastEnd = -1L
+    /** 上一段是哪种语言（[two]） */
+    private var lastLang: String? = null
 
     /** 最近一窗有没有人在说（诊断用） */
     var detected = false
         private set
 
-    private val cutter = SmartCut(kit.rule, ::ask, ::cut, ::quietest, { h, open, end -> kit.scorer.score(h, open, end) {
-        slice(maxOf(open, end - 4), end)
-    } }, fromStart)
+    private val cutter = SmartCut(kit.rule, ::ask, ::cut, ::quietest, { h, open, end -> scorer(h, open, end) }, fromStart, two != null)
+
+    private fun kitOf(lang: String?) = two?.kits?.get(lang) ?: kit
+    private fun scorer(h: Heard, open: Double, end: Double): Double =
+        kitOf(cutter.rule.lang).scorer.score(h, open, end) { slice(maxOf(open, end - 4), end) }
 
     private fun at0(sec: Double) = (sec * RATE).toLong()
     private fun at(sec: Double) = (sec * RATE).toLong().coerceIn(0, history.fed)
@@ -85,7 +112,7 @@ class SmartLine(
             if (filled < win.size) continue
             filled = 0
             val raw = vad.window(win)
-            val p = TenVad.scaled(raw, kit.threshold(quiet, faintGate.allow(raw, faint)))
+            val p = TenVad.scaled(raw, kit.threshold(quiet || two != null, faintGate.allow(raw, faint)))
             detected = p >= 0.5f
             drain()
             cutter.window(p)
@@ -98,7 +125,16 @@ class SmartLine(
 
     private fun drain() {
         // 先处理完再拿掉：识别线程看到空了就知道这一刀已经定了
-        while (true) { val (a, h) = done.peek() ?: break; try { cutter.reply(a, h) } finally { done.poll() } }
+        while (true) {
+            val r = done.peek() ?: break
+            try {
+                if (r.ask.kind == SmartCut.Kind.SWITCH) { if (!cutter.stale(r.ask)) cutter.replySwitch(r.ask, r.next?.let { kitOf(it).rule }) }
+                else {
+                    if (!cutter.stale(r.ask)) r.lang?.let { cutter.speak(kitOf(it).rule) }
+                    cutter.reply(r.ask, r.heard)
+                }
+            } finally { done.poll() }
+        }
     }
 
     private fun closeIfDone() {
@@ -119,13 +155,13 @@ class SmartLine(
 
     private fun ask(a: SmartCut.Ask) {
         val x = slice(a.from, a.to)
-        if (x.size < RATE / 10) { done.add(a to null); return }
+        if (x.size < RATE / 10) { done.add(Answer(a, null)); return }
         if (a.kind == SmartCut.Kind.DRAFT && onDraft != null) { sinceDraft = 0; onDraft.invoke(x) }
         if (a.kind == SmartCut.Kind.PAUSE && listener != null) listener.execute {
-            if (cutter.stale(a)) { done.add(a to null); return@execute }
+            if (cutter.stale(a)) { done.add(Answer(a, null)); return@execute }
             val z = runCatching { turn?.invoke(x) }.getOrNull()
             // 模型用不了：退回看文字
-            if (z != null) done.add(a to Heard.byTurn(z)) else runCatching { recognize(a, x) }
+            if (z != null) done.add(Answer(a, Heard.byTurn(z))) else runCatching { recognize(a, x) }
         } else recognize(a, x)
     }
 
@@ -134,16 +170,31 @@ class SmartLine(
         worker.execute {
             // 停顿处的判断最急，先做；这段已经切掉了的不用做
             val (k, y) = synchronized(todo) { todo.minByOrNull { it.first.kind.ordinal }?.also { todo.remove(it) } } ?: return@execute
-            val h = if (cutter.stale(k)) null else runCatching { hear(y, enough(k, y.size)) { !cutter.stale(k) && !(k.kind == SmartCut.Kind.DRAFT && pauseWaiting()) } }.getOrNull()
-            val heard = h?.let { Heard.of(it.text, it.tokens, it.times, k.from, kit.lang == "zh") }
+            if (cutter.stale(k)) { done.add(Answer(k, null)); return@execute }
+            if (k.kind == SmartCut.Kind.SWITCH) { done.add(runCatching { switched(k, y) }.getOrNull() ?: Answer(k, null)); return@execute }
+            val alive = { !cutter.stale(k) && !(k.kind == SmartCut.Kind.DRAFT && pauseWaiting()) }
+            var raw: RawHeard? = null
+            val pair = two
+            if (pair == null) raw = runCatching { hear(y, enough(k, y.size), alive) }.getOrNull()
+            else runCatching {
+                if (sureOf != k.epoch) pair.tell(y, told)?.let {
+                    told = it.lang
+                    raw = it.heard
+                    if (y.size >= RATE * SURE_TENTHS / 10) sureOf = k.epoch
+                }
+                if (raw == null) raw = pair.hear(told, y, alive)
+            }
+            val lang = told.takeIf { two != null }
+            val use = kitOf(lang)
+            val heard = raw?.let { Heard.of(it.text, it.tokens, it.times, k.from, use.lang == "zh") }
             if (heard != null) runCatching {
-                cutter.prepare(k, heard)
-                if (k.kind == SmartCut.Kind.PAUSE || k.kind == SmartCut.Kind.TEXT) kit.scorer.prepare(heard) {
+                cutter.prepare(k, heard, use.rule)
+                if (k.kind == SmartCut.Kind.PAUSE || k.kind == SmartCut.Kind.TEXT) use.scorer.prepare(heard) {
                     val skip = (at0(maxOf(k.from, k.end - 4)) - at0(k.from)).toInt()
                     y.copyOfRange(skip.coerceIn(0, y.size), (at0(k.end) - at0(k.from)).toInt().coerceIn(0, y.size))
                 }
             }
-            done.add(k to heard)
+            done.add(Answer(k, heard, lang))
             // 收音线程下一窗（32 毫秒内）就按这个结果决定切不切：等它定了再认下一个。不等的话，刚切掉那段的请求还没标成作废，
             // 又白认一次，慢机器上一两秒，下一句的草稿全被它挡住（D-005D 模拟器原文停 7.7 秒）
             var ms = 0
@@ -161,6 +212,16 @@ class SmartLine(
     /** 有停顿处的判断在排队：还没轮到认的草稿先让出来（半秒后切段会再要一次），不然停顿要等它认完整段才轮得到 */
     private fun pauseWaiting() = synchronized(todo) { todo.any { it.first.kind <= SmartCut.Kind.TEXT } }
 
+    /** 停顿（[SmartCut.Ask.at]～[SmartCut.Ask.end]）前后各听一遍是哪种语言；都听得出而且不一样才算换了 */
+    private fun switched(k: SmartCut.Ask, y: FloatArray): Answer? {
+        val left = two!!.tell(y.copyOfRange(0, (at0(k.at) - at0(k.from)).toInt().coerceIn(0, y.size)), null)?.lang ?: return null
+        val from = maxOf(at0(k.end) - RATE / 10 - at0(k.from), 0L).toInt().coerceAtMost(y.size)
+        val right = two.tell(y.copyOfRange(from, y.size), null)?.lang ?: return null
+        if (left == right) return null
+        told = right
+        return Answer(k, null, left, right)
+    }
+
     private fun quietest(lo: Double, hi: Double, span: Double): Double {
         val a = at(lo)
         val x = history.slice(a, at(hi)) ?: return (lo + hi) / 2
@@ -174,13 +235,16 @@ class SmartLine(
         val b = at(to)
         val near = lastEnd >= 0 && a - lastEnd < RATE / 20
         // 中文识别要句子前面有点空白才稳：不紧挨前一段时多带 0.7 秒，不碰上一段（外放朗读 80 句字错 35.2 → 32.7%；英语没好处，不带）
-        val lead = if (near || kit.lang != "zh") a else maxOf(a - RATE * LEAD_TENTHS / 10, lastEnd, history.fed - RATE * HISTORY_SECONDS, 0L)
+        val lead = if (near || two == null && kit.lang != "zh") a else maxOf(a - RATE * LEAD_TENTHS / 10, lastEnd, history.fed - RATE * HISTORY_SECONDS, 0L)
         val x = history.slice(lead, b) ?: return
         val none = FloatArray(0)
         // 只有和邻段紧挨着的那一侧才多带：前面 3 秒，后面最多 1.5 秒（到现在为止录到的）
-        val before = if (near) history.slice(maxOf(a - RATE * BEFORE_SECONDS, history.fed - RATE * HISTORY_SECONDS, 0L), a) ?: none else none
+        // 前一段是另一种语言时不带：接着听只会让识别器认错语言
+        val lang = cutter.rule.lang.takeIf { two != null }
+        val before = if (near && lang == lastLang) history.slice(maxOf(a - RATE * BEFORE_SECONDS, history.fed - RATE * HISTORY_SECONDS, 0L), a) ?: none else none
         val after = if (keepOpen) history.slice(b, minOf(b + RATE * AFTER_SECONDS_X2 / 2, history.fed)) ?: none else none
         lastEnd = b
+        lastLang = lang
         val now = System.nanoTime() / 1_000_000
         // 切点后面已经又说了半秒以上，马上出下一段的草稿
         sinceDraft = if (cutter.open >= 0) minOf(history.fed - b, RATE / 2L).toInt() else 0
@@ -189,12 +253,12 @@ class SmartLine(
             "pause-slow" -> SmartCut.WAIT_SLOW
             "pause-mid", "pause-late", "pause-back" -> SmartCut.WAIT_MID
             else -> 0.0
-        }.toFloat(), why, now - (history.fed - a) * 1000 / RATE, now - (history.fed - b) * 1000 / RATE, (history.fed - b).toInt(), cutter.said))
+        }.toFloat(), why, now - (history.fed - a) * 1000 / RATE, now - (history.fed - b) * 1000 / RATE, (history.fed - b).toInt(), cutter.said, lang))
     }
 
     /** 朗读暂停过收音：前面的不接着算 */
     fun reset() {
-        cutter.reset(); vad.reset(); faintGate.reset(); history.reset(); filled = 0; speaking = false; sinceDraft = 0; lastEnd = -1L; detected = false
+        cutter.reset(); vad.reset(); faintGate.reset(); history.reset(); filled = 0; speaking = false; sinceDraft = 0; lastEnd = -1L; lastLang = null; detected = false
         done.clear()
         synchronized(todo) { todo.clear() }
     }
@@ -216,5 +280,6 @@ class SmartLine(
         private const val LEAD_TENTHS = 7
         private const val TEXT_TAIL = 0.15
         private const val SETTLE_MS = 100
+        private const val SURE_TENTHS = 15
     }
 }

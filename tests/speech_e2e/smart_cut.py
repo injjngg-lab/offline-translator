@@ -452,11 +452,13 @@ class SmartCut:
     PRE_ROLL_EN = 1.0   # SmartCut.PRE_ROLL（英语等；中文 PRE_ROLL_ZH = 0.3，另在 SmartLine 多带 0.7 秒）
     MIN_SPEECH, DRAFT_AFTER, DRAFT_EVERY, TOP, LOW, DIP, HARD, LONG_PATIENCE = 0.25, 3.5, 0.5, 0.95, 0.65, 0.3, 16.0, 2.5
 
-    def __init__(self, rule, ask, cut, quiet, score, from_start=False):
-        self.from_start = from_start
+    SWITCH_AFTER, SWITCH_GAP, SWITCH_HEAD = 1.0, 0.15, 0.6   # 听出换了语言就在停顿处切（SmartCut.SWITCH_*）
+
+    def __init__(self, rule, ask, cut, quiet, score, from_start=False, two_way=False):
+        self.from_start, self.two_way = from_start, two_way
         self.rule, self.ask, self.cut, self.quiet, self.score = rule, ask, cut, quiet, score
-        self.pre_roll = self.PRE_ROLL if rule.lang == "zh" else self.PRE_ROLL_EN
-        self.top = self.TOP_ZH if rule.lang == "zh" else self.TOP   # SmartCut.TOP_ZH
+        self.pre_roll = self.PRE_ROLL if rule.lang == "zh" or two_way else self.PRE_ROLL_EN
+        self.gap, self.gap_asked = None, True   # 这段里最近一次停顿（停在哪, 又开口的时刻）；问过没有
         self.frames, self.now, self.open, self.last_cut, self.silence, self.speech_end, self.speech = 0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0
         self.wait, self.pause_asked, self.pause_no, self.next_draft, self.epoch, self.draft_busy, self.long_asked = -1.0, False, 0, 0.0, 0, False, -1.0
         self.rejected, self.long_spots, self.long_next, self.recent = deque(maxlen=32), [], 0, []
@@ -479,6 +481,8 @@ class SmartCut:
                 self.missed[self.pause_no] = (self.speech_end, self.silence, began, self.speech)
             elif self.pause_asked and texting:
                 self.text_of = -1
+            if self.silence >= self.SWITCH_GAP and self.speech > 0:
+                self.gap, self.gap_asked = (self.speech_end, began), False
             self.speech += FRAME
             self.speech_end, self.silence = now, 0.0
             if self.pause_asked:
@@ -501,6 +505,12 @@ class SmartCut:
                 self.ask(("text", max(self.open, now - self.SCORE_SPAN), now, self.epoch, self.pause_no))
             if self._cut_at_pause():
                 return
+        if self.two_way and speaking and not self.gap_asked and now - self.gap[1] >= self.SWITCH_AFTER:
+            self.gap_asked = True
+            if self.gap[0] - self.open >= self.SWITCH_HEAD:
+                self.ask(("switch", self.open, now, self.epoch, self.gap))
+                if self.open < 0:
+                    return
         if self.long_asked < 0 and not self.draft_busy and now >= self.next_draft and now - self.open >= self.DRAFT_AFTER and (speaking or self.silence < self.CHECK):
             self.next_draft, self.draft_busy = now + self.DRAFT_EVERY, True
             self.ask(("draft", self.open, now, self.epoch, 0))
@@ -550,7 +560,14 @@ class SmartCut:
         kind, _, to, epoch, at = a
         if epoch != self.epoch or self.open < 0:
             return
-        if kind == "pause":
+        if kind == "switch":
+            if heard:   # 停顿前后是两种语言：换人了，切在停顿处，后面接着算下一段
+                end, began = at
+                cut = min(end + 0.1, (end + began) / 2)
+                self._deliver(cut, False, "switch")
+                self.open, self.speech = max(cut, began - self.pre_roll), max(self.speech_end - began, FRAME)
+                self.next_draft = max(self.open + self.DRAFT_AFTER, self.now)
+        elif kind == "pause":
             if not self.pause_asked or at != self.pause_no:
                 self._cut_late(kind, at, heard)
                 return
@@ -617,6 +634,7 @@ class SmartCut:
     def _deliver(self, at, keep, why):
         start, had = self.open, self.speech
         self.last_cut = at
+        self.gap_asked = self.gap_asked or self.gap[1] <= at
         self.epoch += 1
         self.wait, self.pause_asked, self.draft_busy, self.long_asked, self.long_spots = -1.0, False, False, -1.0, []
         self.doubt, self.text_of = False, -1
@@ -632,7 +650,8 @@ class SmartCut:
         r, out = self.rule, []
         after = 1 if must else r.words_after
         units = [r.units(w[0]) for w in words]
-        need = 0.0 if must else self.top - (self.top - self.LOW) * min(max((heard_to - self.open - 4) / 7, 0.0), 1.0)
+        top = self.TOP_ZH if r.lang == "zh" else self.TOP   # SmartCut.TOP_ZH
+        need = 0.0 if must else top - (top - self.LOW) * min(max((heard_to - self.open - 4) / 7, 0.0), 1.0)
         for k in range(1, len(words) - after):
             nxt = words[k + 1][1]
             if nxt - self.open < r.min_seconds or heard_to - nxt < 0.4:
@@ -673,5 +692,38 @@ def run(x, probs, lang, recognize, rule=None, turn=None):
                 continue
             r = recognize(int(a[1] * RATE), int(a[2] * RATE))
             c.reply(a, None if r is None else Heard.of(*r, int(a[1] * RATE) / RATE, lang == "zh"))
+    c.finish()
+    return cuts
+
+
+def run_two(x, probs, rules, hear, tell, first):
+    """中英轮流说、不知道是谁（SmartLine 的两语那路）：边听边认语种，用那种语言的规则；停顿前后语种不同就切开。
+    rules = {语言: CutRule}；tell(从, 到, 参考语种) → 语种或 None；hear(语言, 从, 到) → (文字, 词元, 时刻)；first = 先当成哪种。
+    返回 [(从, 到, 下刀时刻, 原因, 语种)]"""
+    scorers, todo, cuts, sure = {k: PauseScorer(r) for k, r in rules.items()}, deque(), [], -1
+    c = SmartCut(rules[first], todo.append, lambda b, e, keep, why: cuts.append((b, e, c.now, why, c.rule.lang)), lambda lo, hi, w: quietest(x, lo, hi, w),
+                 lambda h, o, e: scorers[c.rule.lang].score(h, o, e, lambda: x[max(0, int((e - 4) * RATE)):int(e * RATE)]), two_way=True)
+    for p in probs:
+        c.window(p)
+        while todo:
+            a = todo.popleft()
+            b, e = int(a[1] * RATE), int(a[2] * RATE)
+            if a[0] == "switch":
+                end, began = a[4]
+                left, right = tell(b, int(end * RATE), None), tell(max(int(began * RATE) - RATE // 10, 0), e, None)
+                if left is not None and right is not None and left != right:
+                    c.rule = rules[left]
+                    c.reply(a, True)
+                    c.rule = rules[right]
+                continue
+            # 这段已经听满 1.5 秒认定过了就不再每次判断（省一遍识别）
+            if sure != c.epoch:
+                lang = tell(b, e, c.rule.lang)
+                if lang is not None:
+                    c.rule = rules[lang]
+                    if e - b >= RATE * 3 // 2:
+                        sure = c.epoch
+            r = hear(c.rule.lang, b, e)
+            c.reply(a, None if r is None else Heard.of(*r, b / RATE, c.rule.lang == "zh"))
     c.finish()
     return cuts

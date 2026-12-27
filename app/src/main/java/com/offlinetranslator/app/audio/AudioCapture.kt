@@ -199,6 +199,8 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
          * 切段要的快识别由 [hear] 做（在切段自己的线程里调）。每段照样走 [onSegment]，两侧多带的声音在 [smartPiece] 里。
          */
         smart: (() -> com.offlinetranslator.app.cut.CutKit?)? = null,
+        /** 不知道是谁在说、两种语言轮流来时（连续对话）：边听边认语种的那套，见 [TwoWay]；[smart] 只是先当成哪种 */
+        two: (() -> TwoWay?)? = null,
         hear: (FloatArray, enough: Int, alive: () -> Boolean) -> RawHeard? = { _, _, _ -> null },
         /** 停顿处只听声音判断说完没有（见 [SmartLine]）；null = 看文字 */
         turn: ((FloatArray) -> Float?)? = null,
@@ -212,7 +214,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
             val j = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
                 try {
                     withContext(NonCancellable) { prev?.join() }
-                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft, smart, hear, turn)
+                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft, smart, hear, turn, two)
                 } finally {
                     runCatching { onStopped() }
                 }
@@ -237,6 +239,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         smartKit: (() -> com.offlinetranslator.app.cut.CutKit?)?,
         hear: (FloatArray, enough: Int, alive: () -> Boolean) -> RawHeard?,
         turn: ((FloatArray) -> Float?)?,
+        twoWay: (() -> TwoWay?)?,
     ) {
         val feed = testFeed
         val record: AudioRecord? = if (feed != null) null else try {
@@ -262,7 +265,8 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         // 先让麦克风开始录（打开要几十到几百毫秒），再准备说话检测；按住说话按下就开口时开头不丢
         runCatching { record?.startRecording() }
         // 按意思切段（D-001D）：模型在安装包里，第一次用要读一下，录音在缓冲里等着；读不出来就照旧按停顿切
-        val smart = smartKit?.let { runCatching { it() }.getOrNull() }
+        val two = twoWay?.let { runCatching { it() }.getOrNull() }
+        val smart = if (twoWay != null && two == null) null else smartKit?.let { runCatching { it() }.getOrNull() }
         // 最近交出去的一段到哪个采样为止（换路时用：新那一路正说到一半的段，前面已经交过的部分不重复交）
         var lastEnd = -1L
         // 提前那路建不起来不影响正常收音，只是不提前识别
@@ -331,7 +335,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 },
                 onClosed = { speaking = false; onSpeechEnd() },
                 onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
-                fromStart = holdStart, turn = turn, head = autoGain::head)
+                fromStart = holdStart, turn = turn, two = two, head = autoGain::head)
         }
         try {
             if (record != null && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) record.startRecording()
