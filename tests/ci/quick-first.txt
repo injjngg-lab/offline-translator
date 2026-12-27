@@ -2,6 +2,8 @@
 # 每轮按自己的改动改这里；留空就按原来的顺序全跑
 MicInterruptDeviceTest
 DiagCaptureDeviceTest
+BackgroundListenDeviceTest
+CaptionDeviceTest
 OnDeviceTest
 SelfTestDeviceTest
 PerfBenchmarkTest

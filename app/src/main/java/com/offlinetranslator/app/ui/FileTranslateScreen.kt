@@ -121,7 +121,7 @@ fun FileTranslateScreen(
             val me = coroutineContext[Job]
             val t0 = System.currentTimeMillis()
             try {
-                val vad = controller.vadModelPath() ?: throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
+                if (controller.vadModelPath() == null) throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
                 // 没有翻译模型、也没开联网：先说清楚，别等每句都“没翻译成功”
                 if (!controller.canTranslateOffline() && !controller.settings.onlineEnabled) {
                     throw java.io.IOException(tr("还没下载离线翻译模型，请先打开 App 到“模型管理”下载"))
@@ -137,7 +137,7 @@ fun FileTranslateScreen(
                 var readSec = 0.0
                 val producer = launch(Dispatchers.IO) {
                     try {
-                        FileSegmenter.Streaming(vad).use { seg ->
+                        FileSegmenter.Streaming(controller.newVad()).use { seg ->
                             streamed = AudioFileDecoder.stream(context, u, onProgress = { f -> readFrac = f },
                                 cancelled = { me?.isActive == false }) { chunk ->
                                 readSec += chunk.size / AudioFileDecoder.TARGET_RATE.toDouble()

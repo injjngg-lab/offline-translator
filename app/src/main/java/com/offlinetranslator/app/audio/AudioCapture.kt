@@ -143,7 +143,7 @@ class AudioCapture(private val vadModelPath: String) {
     /** 回声消除器跟着本对象，换说话方、重新开始收音都接着用（回声路径基本不变，学好了就一直好） */
     private val canceller = EchoCanceller()
     /** 录音太小声时自动放大（见 [AutoGain]）；跟着本对象，换说话方、重新开始收音接着用 */
-    private val autoGain = AutoGain()
+    private val autoGain = AutoGain(keepHead = true)
     private val lowCut = LowCut()
     /** 现在录音放大了几倍（1 = 没放大），诊断记录用 */
     val inputGain: Float get() = autoGain.gain
@@ -293,12 +293,14 @@ class AudioCapture(private val vadModelPath: String) {
          * 切段要的快识别由 [hear] 做（在切段自己的线程里调）。每段照样走 [onSegment]，两侧多带的声音在 [smartPiece] 里。
          */
         smart: (() -> com.offlinetranslator.app.cut.CutKit?)? = null,
-        hear: (FloatArray, alive: () -> Boolean) -> RawHeard? = { _, _ -> null },
+        hear: (FloatArray, enough: Int, alive: () -> Boolean) -> RawHeard? = { _, _, _ -> null },
         /**
          * M2：麦克风暂时听不到（系统静音了我们的录音，或麦克风连接断了正在重开）时回调 true，恢复后回调 false。
          * 期间收音不停、不报错，放开后自动接着听；断开超过 [MIC_RETRY_MAX_MS] 才走 onError。
          */
         onInterrupted: (Boolean) -> Unit = {},
+        /** 停顿处只听声音判断说完没有（见 [SmartLine]）；null = 看文字 */
+        turn: ((FloatArray) -> Float?)? = null,
     ) {
         synchronized(lock) {
             if (released || job?.isActive == true) return
@@ -309,7 +311,7 @@ class AudioCapture(private val vadModelPath: String) {
             val j = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
                 try {
                     withContext(NonCancellable) { prev?.join() }
-                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft, smart, hear, onInterrupted)
+                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft, smart, hear, turn, onInterrupted)
                 } finally {
                     runCatching { onStopped() }
                 }
@@ -377,7 +379,8 @@ class AudioCapture(private val vadModelPath: String) {
         longCutSeconds: Float,
         onDraft: ((FloatArray) -> Unit)?,
         smartKit: (() -> com.offlinetranslator.app.cut.CutKit?)?,
-        hear: (FloatArray, alive: () -> Boolean) -> RawHeard?,
+        hear: (FloatArray, enough: Int, alive: () -> Boolean) -> RawHeard?,
+        turn: ((FloatArray) -> Float?)?,
         onInterrupted: (Boolean) -> Unit,
     ) {
         val feed = testFeed
@@ -469,7 +472,7 @@ class AudioCapture(private val vadModelPath: String) {
                 },
                 onClosed = { speaking = false; onSpeechEnd() },
                 onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
-                fromStart = holdStart)
+                fromStart = holdStart, turn = turn, head = autoGain::head)
         }
         var rec: AudioRecord? = record
         // M2：麦克风暂时听不到（被静音或断开重连中）
@@ -538,6 +541,7 @@ class AudioCapture(private val vadModelPath: String) {
                     lastEnd = -1L
                     preRoll.reset()
                     line?.reset()
+                    autoGain.dropHead()
                     ev?.reset()
                     history?.reset()
                     force?.reset()
@@ -570,7 +574,7 @@ class AudioCapture(private val vadModelPath: String) {
                 if (LOW_CUT) lowCut.push(floats, n)
                 autoGain.push(floats, n)
                 if (line != null) {
-                    line.push(floats, n, QUIET_VAD && autoGain.boost >= QUIET_GAIN)
+                    line.push(floats, n, QUIET_VAD && autoGain.boost >= QUIET_GAIN, QUIET_VAD && autoGain.need >= AutoGain.FAINT_NEED)
                     diag.window(n, autoGain.gain, line.detected, null)
                     continue
                 }

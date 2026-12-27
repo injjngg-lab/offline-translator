@@ -98,8 +98,7 @@ class CaptureService : Service() {
     private fun startCaption(): Boolean {
         val app = application as? com.offlinetranslator.app.TranslatorApp
         val controller = app?.controller
-        val vad = controller?.vadModelPath()
-        if (controller == null || vad == null) { fail(tr("请先到“模型管理”下载说话检测和识别模型")); return false }
+        if (controller == null || controller.vadModelPath() == null) { fail(tr("请先到“模型管理”下载说话检测和识别模型")); return false }
         // 翻译模型没下（也没开联网增强）：字幕只能出原文，先说清楚
         if (!controller.canTranslateOffline() && !controller.settings.onlineEnabled) {
             main.post { android.widget.Toast.makeText(this, tr("翻译模型还没下载，字幕只能显示原文：请到“模型管理”下载"), android.widget.Toast.LENGTH_LONG).show() }
@@ -111,7 +110,7 @@ class CaptureService : Service() {
         // 视频里说的语言：默认自动（对方语言和我的语言之间每句判断），也可以指定（CaptionLang）
         val fixed = CaptionLang.fixed(this)
         val e = CaptionEngine(
-            controller, vad, spoken = fixed ?: controller.settings.partnerLang, target = CaptionLang.target(this),
+            controller, spoken = fixed ?: controller.settings.partnerLang, target = CaptionLang.target(this),
             autoLang = fixed == null,
         )
         e.translateOn = CaptionOverlay.modeOf(this) != CaptionOverlay.MODE_SRC

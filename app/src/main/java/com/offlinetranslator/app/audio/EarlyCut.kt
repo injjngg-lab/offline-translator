@@ -22,6 +22,11 @@ class SampleHistory(capacity: Int) {
         return out
     }
 
+    /** 把最开头的一截换成 [x]（开头放大到和后面一样响，[AutoGain.head]）；已经被覆盖掉的不管 */
+    fun rewriteHead(x: FloatArray) {
+        for (i in maxOf(0L, fed - ring.size).toInt() until minOf(x.size.toLong(), fed).toInt()) ring[i % ring.size] = x[i]
+    }
+
     fun reset() {
         fed = 0
     }

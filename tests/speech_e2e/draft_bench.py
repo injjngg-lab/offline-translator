@@ -28,7 +28,10 @@ SR = 16000
 PACK = {"zh": ac.M_SENSEVOICE, "en": "voxnexus-en", "ja": ac.M_HAAS15_JA, "ko": ac.M_SENSEVOICE, "vi": ac.M_ZIP_VI, "th": ac.M_CHAOPHRAYA_TH, "lo": ac.M_ZIP_TH}
 
 # sent / sent_raw：只在句末标点断（日语动词在句尾，逗号处的半句单独翻可能翻错方向，拿来对照）
-NAMES = ("raw", "agree", "clause", "clause_raw", "clause_mix", "sent", "sent_raw", "sent_mix")   # clause_mix = App：尾巴短直接显示，长了只显示两次一致的开头
+NAMES = ("raw", "agree", "clause", "clause_raw", "clause_mix", "sent", "sent_raw", "sent_mix")
+# 译文晚一点上屏（用户 12-25，App Settings.draftTrHoldMs）：只出说完的小半句（App 默认 steady），翻好后再等这么多秒才显示；
+# 定稿时沿用原文没变的小半句译文（LiveDraft.finish），只补其余的。-1 = 只出准确版
+HOLDS = (0.0, 1.0, 2.0, -1.0)   # clause_mix = App：尾巴短直接显示，长了只显示两次一致的开头
 ALL_BREAKS = "，。？！；、,.?!;:"
 SENT_BREAKS = "。？！?!."   # clause：说完的小半句翻一次就固定，尾巴两次一致才显示；clause_raw：尾巴直接显示
 
@@ -72,7 +75,8 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
     names = NAMES
     res = {"src_wait": [], "off_wait": [], "tr_wait": {k: [] for k in names}, "off_tr": [],
            "src_erase": 0, "src_final": 0, "tr_erase": {k: 0 for k in names}, "tr_swap": {k: 0 for k in names},
-           "tr_final": 0, "asr_ms": [], "mt_ms": [], "cl_ms": [], "samples": []}
+           "tr_final": 0, "asr_ms": [], "mt_ms": [], "cl_ms": [], "samples": [], "finals": [],
+           "hold_wait": {h: [] for h in HOLDS}, "hold_swap": {h: 0 for h in HOLDS}, "hold_final": 0}
     for seg, end in zip(segs, ends):
         t1 = end / SR
         t0 = t1 - len(seg) / SR - 0.5 if t1 - len(seg) / SR - 0.5 > 0 else 0.0
@@ -81,6 +85,7 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
         free_asr = free_mt = 0.0
         last_units, prev_src = 0, []
         fx = {b: {"src": [], "tr": [], "ct": lc.GrayAgreement(tgt)} for b in ("clause", "sent")}
+        pieces = []   # 只出说完的小半句时：(翻好的时刻, 译文, 已覆盖到录音哪一秒)
         src_shown, tr_shown = [], {k: [] for k in names}
         disp = {k: [] for k in names}
         t = tick
@@ -124,6 +129,9 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
                         cms += m if name == "clause" else 0
                         f["src"].append(c)
                         f["tr"].append(o)
+                        if name == "clause":
+                            covu = sum(content(lc.tokens(x, lang)) for x in f["src"])
+                            pieces.append((t0 + done + cms * scale / 1000, o, t0 + t * min(1.0, covu / total)))
                         f["ct"] = lc.GrayAgreement(tgt)
                     tail_out = ""
                     if content(lc.tokens(tail, lang)) >= min_units // 2:
@@ -160,6 +168,25 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
             # 固定下来的小半句译文，和停顿时整段准确版有多不一样（字级编辑距离 ÷ 准确版长度，越小越说明草稿靠谱）
             if fx[name]["tr"]:
                 res["samples"].append({"kind": name, "src": fx[name]["src"], "draft": fx[name]["tr"], "final_src": ftxt, "final": out})
+        # 定稿：原文开头几个小半句没变就沿用草稿译文（LiveDraft.finish），其余的由准确版补
+        sep = "" if tgt in lc.CHAR_LANGS else " "
+        fdone, ftail = clauses(lc.tokens(ftxt, lang), lang, mu_ := (8 if lang in lc.CHAR_LANGS else 4), ALL_BREAKS)
+        fall = fdone + ([ftail] if ftail else [])
+        bare = lambda x: [lc.key(y) for y in lc.tokens(x, lang) if lc.key(y)]  # noqa: E731
+        same = 0
+        while same < min(len(fall), len(fx["clause"]["src"])) and bare(fall[same]) == bare(fx["clause"]["src"][same]):
+            same += 1
+        rest_src = sep.join(fall[same:]) if lang not in lc.CHAR_LANGS else "".join(fall[same:])
+        rest_out = lb.vnx_chunks(vnx, rest_src, lang, tgt)[0] if rest_src.strip() else ""
+        app_final = lc.tokens((sep.join(fx["clause"]["tr"][:same] + [rest_out])).strip(), tgt)
+        if same:   # 盲评用：沿用草稿小半句译文的定稿 vs 整段重翻的定稿（同一段原文）
+            res["finals"].append({"src": ftxt, "full": out, "reuse": "".join(app_final).strip(), "kept": same, "clauses": len(fall)})
+        res["hold_final"] += content(app_final)
+        for h in HOLDS:
+            vis = [] if h < 0 else [p for p in pieces if p[0] + h <= tr]
+            shown_h = lc.tokens(sep.join(p[1] for p in vis).strip(), tgt)
+            res["hold_swap"][h] += erased(shown_h, app_final)
+            res["hold_wait"][h] += wait_curve([(p[0] + h, p[2]) for p in vis], t0, se, tr)
         for k in names:
             res["tr_swap"][k] += erased(disp[k], ft)
             res["tr_wait"][k] += wait_curve(tr_shown[k], t0, se, tr)
@@ -206,9 +233,14 @@ def main():
             for k in NAMES:
                 row[k] = {"等译文": show(cat(lambda r: r["tr_wait"][k])), "改写%": round(100 * tot(lambda r: r["tr_erase"][k]) / fin, 1),
                           "定稿时换掉%": round(100 * tot(lambda r: r["tr_swap"][k]) / fin, 1)}
+            hf = max(1, tot(lambda r: r["hold_final"]))
+            for h in HOLDS:
+                row[f"只出小半句 晚{h:g}秒" if h >= 0 else "只出准确版"] = {
+                    "等译文": show(cat(lambda r: r["hold_wait"][h])), "定稿时改掉%": round(100 * tot(lambda r: r["hold_swap"][h]) / hf, 1)}
             row["samples"] = [x for r in allr for x in r["samples"]][:40]
+            row["finals"] = [x for r in allr for x in r["finals"]]
             rows.append(row)
-            print(json.dumps({k: v for k, v in row.items() if k != "samples"}, ensure_ascii=False), flush=True)
+            print(json.dumps({k: v for k, v in row.items() if k not in ("samples", "finals")}, ensure_ascii=False), flush=True)
     if a.out:
         Path(a.out).write_text(json.dumps(rows, ensure_ascii=False, indent=1))
 

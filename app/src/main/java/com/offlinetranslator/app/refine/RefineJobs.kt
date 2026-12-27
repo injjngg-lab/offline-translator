@@ -87,7 +87,7 @@ object RefineJobs {
 
     private suspend fun run(ctx: Context, controller: ConversationController, s: Session): RefinedRecord {
         val id = s.id
-        val vad = controller.vadModelPath() ?: throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
+        if (controller.vadModelPath() == null) throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
         if (!controller.canTranslateOffline() && !controller.settings.onlineEnabled) {
             throw java.io.IOException(tr("还没下载离线翻译模型，请先打开 App 到“模型管理”下载"))
         }
@@ -115,7 +115,7 @@ object RefineJobs {
             val bufStart = c.start - carry.size * 1000L / AudioFileDecoder.TARGET_RATE
             carry = FloatArray(0)
             RefinePlan.applyGain(buf, RefinePlan.gainFor(buf))
-            var pieces = withContext(Dispatchers.Default) { FileSegmenter.segment(vad, buf) }
+            var pieces = withContext(Dispatchers.Default) { FileSegmenter.segment(controller.newVad(), buf) }
             val last = pieces.lastOrNull()
             RefinePlan.carryFrom(last?.start, last?.end, buf.size / AudioFileDecoder.TARGET_RATE.toDouble(), hasNext)?.let { from ->
                 carry = buf.copyOfRange((from * AudioFileDecoder.TARGET_RATE).toInt().coerceIn(0, buf.size), buf.size)
