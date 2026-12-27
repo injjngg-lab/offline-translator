@@ -26,7 +26,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * 以及屏幕重画了多少帧。三段，每段都换算成“每分钟用掉多少处理器秒”：
  *  1. 打开对话页不说话（按住说话模式，麦克风关着）——屏幕本身的开销；
  *  2. 连续对话开着、一直没人说话——实际使用中最长的时间段，应接近 0；
- *  3. 连续对话、两人一来一回说（中文、英语各一句，中间停 2.5 秒）——真正干活时。
+ *  3. 连续对话、两人一来一回说（中文、英语各一句，中间停 2.5 秒）——真正干活时；
+ *  3b. 同样说话但关掉诊断录屏和原始录音（正式版应默认关，量它们各占多少）。
  * 资源使用（用户 12-27 追加“优化资源使用”）：每段末尾记内存 PSS 和线程数。
  * 结果写到 files/ci/perf-power.json（CI 取回到 perf-power.json），每轮对比；只记录不卡门槛。
  */
@@ -175,6 +176,23 @@ class PowerProfileDeviceTest {
                 val done = c.state.value.messages.count { it.status == MsgStatus.DONE }
                 log("3 段里译完 $done 句（应约 ${k} 句）")
                 sc.onActivity { c.setContinuous(false) }
+                Thread.sleep(2000)
+
+                // 3b 同样说话，但关掉诊断录屏和原始录音（正式版要默认关，量这两样各占多少）
+                val oldScreen = s.diagScreenRecord; val oldRaw = s.diagKeepAudio
+                try {
+                    s.diagScreenRecord = false
+                    com.offlinetranslator.app.diag.ScreenRecorder.stop()
+                    s.diagKeepAudio = false   // 开麦时据此关原始录音和每句录音片段
+                    c.clear()
+                    AudioCapture.testFeed = feedOf(talkPcm)
+                    sc.onActivity { c.setContinuous(true) }
+                    phases += measure("3b 同样说话、关诊断录屏和录音", sc, 120)
+                    sc.onActivity { c.setContinuous(false) }
+                } finally {
+                    s.diagScreenRecord = oldScreen
+                    s.diagKeepAudio = oldRaw
+                }
                 // 资源：换一对语言（中-日）译一句后，中-英那套模型应放掉，内存不该比只开中-英时高很多
                 val pssEn = android.os.Debug.getPss() / 1024
                 log("4 换语言前内存里的模型：${c.loadedModels()}")
