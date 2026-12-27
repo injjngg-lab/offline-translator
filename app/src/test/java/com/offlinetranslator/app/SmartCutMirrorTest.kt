@@ -81,6 +81,29 @@ class SmartCutMirrorTest {
         assertEquals(SmartCut.WAIT_SLOW, waited(-0.5f), 0.05)
     }
 
+    /** 中文回头切：单独听左半句，句尾的字和草稿对不上（漏字、听错）就先不切 */
+    @Test
+    fun zhSentenceCutNeedsTheSameEnding() {
+        fun sentences(garble: Boolean): Int {
+            var n = 0
+            for (c in root.getJSONArray("cuts").objects().filter { it.getString("lang") == "zh" }) {
+                val probs = c.getJSONArray("probs").floats()
+                val todo = ArrayDeque<SmartCut.Ask>()
+                val s = SmartCut(rule("zh"), { todo.addLast(it) }, { _, _, _, w -> if (w == "sentence") n++ }, { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> 0.5 })
+                for (p in probs) {
+                    s.window(p)
+                    while (todo.isNotEmpty()) todo.removeFirst().let {
+                        val h = heard(c, (it.from * 16000).toInt(), (it.to * 16000).toInt())
+                        s.reply(it, if (garble && it.kind == SmartCut.Kind.CHECK) Heard(h.text + "好", h.words, h.lastSound) else h)
+                    }
+                }
+            }
+            return n
+        }
+        assertTrue("对得上照切", sentences(false) > 0)
+        assertEquals("对不上不切", 0, sentences(true))
+    }
+
     @Test
     fun cutsMatchPython() {
         for (c in root.getJSONArray("cuts").objects()) {
