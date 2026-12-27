@@ -43,6 +43,23 @@ voice.bin 10 个音色，基频中位：0–4 为 193/225/198/194/167 Hz（女�
 
 选 9（M5），各 80 句复核：数字全对 英 94% / 日 80% / 韩 92% / 越 89%（女声 F1：96 / 80 / 94 / 89%）；整句错 11.0 / 8.6 / 1.9 / 17.5%（女声 13.0 / 8.9 / 2.2 / 21.9%），不比女声差。
 
+## 泰语离线朗读候选 VachanaTTS（12-27，用户同意后在云端试跑）
+
+VachanaTTS（Piper/VITS，ONNX 每个音色约 63 MB，模型卡写 MIT；自带泰语读音转换，来源 TLTK 和 thaig2p）。测了 th_f_1（女）、th_m_1（男），th_f_2/th_m_2 没测。念法：和 MMS 一样先写成读法（number_spoken）；听：同一个 Whisper turbo。
+
+| 测试 | MMS 泰语（现用） | Vachana 女 th_f_1 | Vachana 男 th_m_1 |
+|---|---|---|---|
+| 200 句日常话整句字错 | 28.2% | **19.2%** | **15.6%** |
+| 80 句数字句（写成读法）数字错 / 数字全对 / 整句错 | 22.5% / 42% / — | **8.8% / 75% / 23.5%** | 21.9% / 61% / 29.2% |
+| 80 句数字句（原样念，它自己会读数字）数字错 / 数字全对 | 98.7% / 0% | 16.3% / 61% | 24.1% / 60% |
+| 云端实时率 | 0.23（2 线程） | 0.037 | 0.036 |
+
+- 200 句逐句比（女声 vs MMS）：Vachana 好 134 句、差 52 句、平 14 句。
+- 实时率两边线程设置不完全一样（Vachana 用 onnxruntime 默认），只说明都远快于实时、Vachana 不比 MMS 慢。
+- 进 App 要做的：读音转换（泰文 → 它的音标）现在是 Python（音节切分 + 三元组概率 + 词典 pickle），要搬成 Kotlin 并和 Python 逐条对照；模型可直接用 onnxruntime 跑（标准 Piper 输入：音标编号、长度、三个缩放），不是 sherpa 现成支持的格式。下一轮做。
+
+逐条结果：d008j-th-vachana-f1-normal200.jsonl、d008j-th-vachana-m1-normal200.jsonl、d008j-th-vachana-num_{f_1,m_1}-{raw,sp}.jsonl。
+
 ## 逐条结果
 
 d008j-<语言>-raw.jsonl / d008j-<语言>-spoken.jsonl（ref 原句、said 实际念的、hyp 听回来的）；d008j-th-spoken-nfkc.jsonl；d008j-th-mms-normal200*.jsonl；d009j-<语言>-sid<N>.jsonl（40 句）、d009j-<语言>-male-m5.jsonl（80 句）。

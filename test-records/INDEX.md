@@ -4,6 +4,12 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-f1-normal200.jsonl.gz](tts-numbers/d008j-th-vachana-f1-normal200.jsonl.gz) | 记录 | 48 KB |
+| 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-m1-normal200.jsonl.gz](tts-numbers/d008j-th-vachana-m1-normal200.jsonl.gz) | 记录 | 49 KB |
+| 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-num_f_1-raw.jsonl.gz](tts-numbers/d008j-th-vachana-num_f_1-raw.jsonl.gz) | 记录 | 15 KB |
+| 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-num_f_1-sp.jsonl.gz](tts-numbers/d008j-th-vachana-num_f_1-sp.jsonl.gz) | 记录 | 15 KB |
+| 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-num_m_1-raw.jsonl.gz](tts-numbers/d008j-th-vachana-num_m_1-raw.jsonl.gz) | 记录 | 15 KB |
+| 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-num_m_1-sp.jsonl.gz](tts-numbers/d008j-th-vachana-num_m_1-sp.jsonl.gz) | 记录 | 15 KB |
 | 2026-12-27 06:58 | tts-numbers（本机） | [d008j-report.md](tts-numbers/d008j-report.md) | 报告 | 3 KB |
 | 2026-12-27 06:58 | tts-numbers（本机） | [d008j-en-raw.jsonl.gz](tts-numbers/d008j-en-raw.jsonl.gz) | 记录 | 14 KB |
 | 2026-12-27 06:58 | tts-numbers（本机） | [d008j-en-spoken.jsonl.gz](tts-numbers/d008j-en-spoken.jsonl.gz) | 记录 | 15 KB |

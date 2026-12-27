@@ -5143,6 +5143,42 @@
   "size": 27885,
   "updated_at": "2026-12-27T06:58:19Z"
  },
+ "tts-numbers/d008j-th-vachana-f1-normal200.jsonl": {
+  "file": "d008j-th-vachana-f1-normal200.jsonl.gz",
+  "local": true,
+  "size": 48488,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-m1-normal200.jsonl": {
+  "file": "d008j-th-vachana-m1-normal200.jsonl.gz",
+  "local": true,
+  "size": 49107,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-num_f_1-raw.jsonl": {
+  "file": "d008j-th-vachana-num_f_1-raw.jsonl.gz",
+  "local": true,
+  "size": 15048,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-num_f_1-sp.jsonl": {
+  "file": "d008j-th-vachana-num_f_1-sp.jsonl.gz",
+  "local": true,
+  "size": 15053,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-num_m_1-raw.jsonl": {
+  "file": "d008j-th-vachana-num_m_1-raw.jsonl.gz",
+  "local": true,
+  "size": 15214,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-num_m_1-sp.jsonl": {
+  "file": "d008j-th-vachana-num_m_1-sp.jsonl.gz",
+  "local": true,
+  "size": 15897,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
  "tts-numbers/d008j-vi-raw.jsonl": {
   "file": "d008j-vi-raw.jsonl.gz",
   "local": true,
