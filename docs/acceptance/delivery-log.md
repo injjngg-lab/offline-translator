@@ -771,6 +771,11 @@
   - 门槛放到 8～15 dB：真人略好，但合成外放坏 2～3 点、吵的判定变低（R83），不放；保持 25 dB。
   - 改法：SpeechRecognizer.routed 安静时先用小米、没下载才 SenseVoice；ModelCatalog.asrExtrasFor 两档都默认下小米（不进必需清单，不会把老用户带去模型页）；app_chain.QUIET_TIER 同步（G-mirror）。高质量档普通话内存多一份小米约 660 MB；速度：安静段由 Qwen3 换成小米，比原来的 SenseVoice 首次加载慢、每句识别差不多（实时率 0.02～0.03）。
   - 门禁：先编译 + 单元测试（草稿 PR），再整链路复测；真机上是不是用对了模型待真机确认（设置→版本旁的识别模型行 / 诊断数据里每段用的模型）。
+- **12-27 车型代号里的汉字数字（真机包 3f091bd 诊断第 4 条，用户“改吧”，对应 R87）**：
+  - 问题：小米识别出“S九T、ET五T、Z七T、一T五”，全场约 20 处没统一成阿拉伯数字，翻译还把“ET五T和ET五”翻成“ET 5T and ET 5T”。
+  - 改法：ZhNumbers ↔ zh_numbers.py 加第 5 类：紧挨英文字母的汉字数字改阿拉伯数字（S9T、ET5T、1T5、A4纸、4S店、3D、HSK3级、C09、3U8885）；字母在前时，单个“一”后接汉字不改（FBI一步、X一代、Sam一起），其他数字后面是量词或“维”不改（App一下、二维码）；数字在字母前，前面是汉字且不是“数字-字母-数字”时不改（唯一ID）；“三K党”进保留词。识别后处理里改，送翻译前就是 ET5T。
+  - 探针：仓库里所有带“字母+汉字数字”的中文句（126 段，含日常、成人、场景、词表）逐条看，改到的都是该改的；对照用例加 17 条（zh_numbers_expected.json 130 条，ZhNumbersTest 核对两边一致）。
+  - 没做：保留词表重新生成会带进别的线词表里新加的“十月六日”等，会挡住正常日期转换，这次只手加“三K党”一条；gen_zh_num_keep.py 要先加“纯日期/钟点不收”的过滤再重生成（待办）。
 - 工具：tests/speech_e2e/hims_asr.py 加候选 xasr-zh、xm-zip-small/medium/large/xlarge、sv2024-zh 等；并排打分 asr_side_by_side.py、口音取样 accent_sample.py；app_chain 加 M_XASR_ZH（没接默认）。
 - 用户验收：待反馈
 
