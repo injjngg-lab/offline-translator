@@ -203,9 +203,30 @@ class VieRecognizer:
         return res
 
 
+RTL_KEEP = re.compile(r"[a-zA-Z0-9 :*./%+\-,،٫\u0660-\u0669\u06F0-\u06F9]")
+
+
+def rtl_logical(pred):
+    """从右往左的文字（阿拉伯文）：PP-OCR 阿拉伯文模型按画面从左到右出字，整串倒过来才是阅读顺序；
+    拉丁字母、数字（含阿拉伯-印度数字）、常见符号连成的一段本来就从左到右写，段内保持原序。
+    和 PaddleOCR 的 pred_reverse 同一做法，多保留了阿拉伯-印度数字和千分号（D-010P）。App 里 Rtl.logical 照抄。"""
+    out, cur = [], ""
+    for c in pred:
+        if not RTL_KEEP.match(c):
+            if cur:
+                out.append(cur)
+            out.append(c)
+            cur = ""
+        else:
+            cur += c
+    if cur:
+        out.append(cur)
+    return "".join(out[::-1])
+
+
 class PPRecognizer:
-    def __init__(self, model_dir, threads=4, batch=8, flat=False):
-        self.flat = flat
+    def __init__(self, model_dir, threads=4, batch=8, flat=False, rtl=False):
+        self.flat, self.rtl = flat, rtl
         self.sess = session(os.path.join(model_dir, "inference.onnx"), threads)
         self.inp = self.sess.get_inputs()[0].name
         y = yaml.safe_load(open(os.path.join(model_dir, "inference.yml")))
@@ -237,6 +258,8 @@ class PPRecognizer:
             prob = self.sess.run(None, {self.inp: x})[0]
             for k, i in enumerate(idx):
                 res[i] = ctc(prob[k], self.chars)
+                if self.rtl:
+                    res[i] = (rtl_logical(res[i][0]), res[i][1])
         return res
 
 

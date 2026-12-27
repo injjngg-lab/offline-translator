@@ -148,7 +148,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
         page.detMs = timing?.detMs ?: 0
         page.recMs = timing?.recMs ?: 0
         page.lines = lines
-        page.blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text })
+        page.blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text }, rtl = lang.rtl)
         if (page.blocks.isEmpty()) throw IllegalStateException(tr("没有找到文字：请拍正、拍近一点，光线亮一些"))
     }
 
@@ -217,7 +217,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
                 eng.recognize(bmp).mapNotNull { l -> OcrFix.apply(l.text, lang.code).takeIf { it.isNotBlank() }?.let { l.copy(text = it) } }
             }
         }
-        val blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text })
+        val blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text }, rtl = lang.rtl)
         val frags = OcrLayout.fragments(blocks)
         return lines to blocks.filterIndexed { i, _ -> i !in frags }
     }
@@ -387,3 +387,6 @@ class PhotoSession(private val context: Context, private val controller: Convers
         const val CONTEXT_BLOCKS = 2
     }
 }
+
+/** 从右往左书写的文字（阿拉伯文）：版面按右对齐并段、同一行从右往左（D-010P） */
+private val Lang.rtl: Boolean get() = this == Lang.AR

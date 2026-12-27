@@ -766,18 +766,18 @@ class OnDeviceTest {
             lines.forEachIndexed { i, t -> cv.drawText(t, 80f, 140f + 110f * i, p) }
             return bmp
         }
-        fun run(lang: Lang, lines: List<String>, want: List<String>) {
+        fun run(lang: Lang, lines: List<String>, want: List<String>, recPack: com.offlinetranslator.app.model.ModelPack? = null, rtl: Boolean = false) {
             val det = ModelCatalog.OCR_DET
-            val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }
+            val rec = recPack ?: ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }
             assertTrue("CI 没有放好拍照翻译模型 ${det.id}/${rec.id}", app.models.isInstalled(det) && app.models.isInstalled(rec))
-            val alt = ModelCatalog.ocrPacksFor(lang).getOrNull(2)
+            val alt = if (recPack != null) null else ModelCatalog.ocrPacksFor(lang).getOrNull(2)
             assertTrue("CI 没有放好拍照翻译模型 ${alt?.id}", alt == null || app.models.isInstalled(alt))
             com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4, altDir = alt?.let { app.models.dirOf(it) }).use { eng ->
                 assertTrue("文字识别模型加载失败", eng.ok)
                 val out = eng.recognize(page(lines))
-                val blocks = com.offlinetranslator.app.ocr.OcrLayout.blocks(out.map { it.quad }, out.map { it.text })
+                val blocks = com.offlinetranslator.app.ocr.OcrLayout.blocks(out.map { it.quad }, out.map { it.text }, rtl)
                 val all = out.joinToString(" | ") { it.text }
-                log("OCR $lang ${eng.lastTiming}: $all ；分块 ${blocks.size}")
+                log("OCR $lang ${rec.id} ${eng.lastTiming}: $all ；分块 ${blocks.size}")
                 val flat = all.replace(" ", "")
                 want.forEach { assertTrue("$lang 没认出「$it」：$all", flat.contains(it.replace(" ", ""))) }
             }
@@ -788,6 +788,11 @@ class OnDeviceTest {
         // D-003P：韩文、越南文也是两个识别模型配对（Qota / VieSVTR）
         run(Lang.KO, listOf("김치찌개 9,000원", "불고기 15,000원"), listOf("김치찌개", "불고기"))
         run(Lang.VI, listOf("Phở bò tái 50.000đ", "Bánh mì thịt 25.000đ"), listOf("Phở bò", "Bánh mì"))
+        // D-010P：阿拉伯文（从右往左，认出来要是阅读顺序）、俄文（西里尔文专用模型；俄语线的 Lang.RU 合进来之前直接指定模型包）
+        assertEquals("ocr-rec-ar", com.offlinetranslator.app.ocr.OcrEngine.recPackFor(Lang.AR))
+        run(Lang.AR, listOf("شاورما دجاج 25 ر.س", "كباب لحم مشوي"), listOf("شاورما", "دجاج", "كباب"), rtl = true)
+        run(Lang.EN, listOf("Борщ с говядиной 350 ₽", "Пельмени домашние 290 ₽", "Договор вступает в силу"),
+            listOf("Борщ", "Пельмени", "Договор"), recPack = ModelCatalog.OCR_REC_RU)
     }
 
     /**

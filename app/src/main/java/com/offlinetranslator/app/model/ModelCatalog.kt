@@ -820,7 +820,10 @@ object ModelCatalog {
     /** 越南文：AsterNet（PP-OCRv6 字表缺一半带声调的越南字母，越南文字错率 13%→不到 1%） */
     val OCR_REC_VI = ocr("ocr-rec-vi", trKey("拍照翻译：认字·越南文（AsterNet）"), 40, trKey("AsterNet 越南文识别，许可 MIT"))
 
-    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO, OCR_REC_TH2, OCR_REC_KO2, OCR_REC_VI2)
+    /** D-010P：俄文（PP-OCRv6 西里尔文小号，metrika-labs 微调）、阿拉伯文（PP-OCRv5 阿拉伯文）；多语一体版没有这两种字母 */
+    val OCR_REC_RU = ocr("ocr-rec-ru", trKey("拍照翻译：认字·俄文（PP-OCRv6 西里尔文）"), 12, trKey("metrika-labs PP-OCRv6 西里尔文，许可 Apache-2.0"))
+    val OCR_REC_AR = ocr("ocr-rec-ar", trKey("拍照翻译：认字·阿拉伯文（PP-OCRv5）"), 8, trKey("百度飞桨 PP-OCRv5 阿拉伯文，许可 Apache-2.0"))
+    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO, OCR_REC_TH2, OCR_REC_KO2, OCR_REC_VI2, OCR_REC_RU, OCR_REC_AR)
 
     /** 拍某种语言的文字要哪些包（找文字 + 认这种字 [+ 第二个识别模型：泰、韩、越，见 OcrEngine.altPackFor]） */
     /** 这对语言拍照翻译要用的全部认字模型（两边语言的都装，菜单/告示可能是任一边的文字）；用户 12-22“默认安好”，对话模型装好后自动下载 */
