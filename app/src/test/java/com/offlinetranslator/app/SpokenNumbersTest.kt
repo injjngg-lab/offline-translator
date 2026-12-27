@@ -31,5 +31,8 @@ class SpokenNumbersTest {
         assertEquals("350.000 một đêm.", SpokenNumbers.normalize("Ba trăm năm mươi nghìn một đêm.", Lang.VI))
         assertEquals("50 năm rồi", SpokenNumbers.normalize("năm mươi năm rồi", Lang.VI))
         assertEquals("seven thirty", SpokenNumbers.normalize("seven thirty", Lang.EN))
+        assertEquals("Встретимся в 7:30 у метро.", SpokenNumbers.normalize("Встретимся в полвосьмого у метро.", Lang.RU))
+        assertEquals("7:45 буду дома.", SpokenNumbers.normalize("Без четверти восемь буду дома.", Lang.RU))
+        assertEquals("половина второго урока прошла", SpokenNumbers.normalize("половина второго урока прошла", Lang.RU))
     }
 }

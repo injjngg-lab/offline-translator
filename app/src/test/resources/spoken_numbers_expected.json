@@ -150,6 +150,116 @@
 "norm": "seven thirty"
 },
 {
+"lang": "ru",
+"text": "Встретимся в полвосьмого у метро.",
+"norm": "Встретимся в 7:30 у метро."
+},
+{
+"lang": "ru",
+"text": "Давай в половине девятого?",
+"norm": "Давай в 8:30?"
+},
+{
+"lang": "ru",
+"text": "Уже половина первого ночи",
+"norm": "Уже 12:30 ночи"
+},
+{
+"lang": "ru",
+"text": "Поезд в четверть одиннадцатого.",
+"norm": "Поезд в 10:15."
+},
+{
+"lang": "ru",
+"text": "Без четверти восемь буду дома.",
+"norm": "7:45 буду дома."
+},
+{
+"lang": "ru",
+"text": "без пяти час",
+"norm": "12:55"
+},
+{
+"lang": "ru",
+"text": "Приходи без двадцати пяти семь",
+"norm": "Приходи 6:35"
+},
+{
+"lang": "ru",
+"text": "Самолёт без десяти 3",
+"norm": "Самолёт 2:50"
+},
+{
+"lang": "ru",
+"text": "Пол-шестого уже, вставай",
+"norm": "5:30 уже, вставай"
+},
+{
+"lang": "ru",
+"text": "Это стоит без пяти рублей тысячу",
+"norm": "Это стоит без пяти рублей тысячу"
+},
+{
+"lang": "ru",
+"text": "четверть века назад",
+"norm": "четверть века назад"
+},
+{
+"lang": "ru",
+"text": "половина второго урока прошла",
+"norm": "половина второго урока прошла"
+},
+{
+"lang": "ru",
+"text": "без двадцати восемь человек",
+"norm": "без двадцати восемь человек"
+},
+{
+"lang": "ru",
+"text": "Пол первого, а ты не спишь?",
+"norm": "12:30, а ты не спишь?"
+},
+{
+"lang": "ru",
+"text": "Полвторого",
+"norm": "1:30"
+},
+{
+"lang": "ru",
+"text": "половину пятого места заняли",
+"norm": "половину пятого места заняли"
+},
+{
+"lang": "ru",
+"text": "Я приду в восемь.",
+"norm": "Я приду в восемь."
+},
+{
+"lang": "ru",
+"text": "Он полностью прав",
+"norm": "Он полностью прав"
+},
+{
+"lang": "ru",
+"text": "пол первого этажа мокрый",
+"norm": "пол первого этажа мокрый"
+},
+{
+"lang": "ru",
+"text": "Пол-восьмого вечера",
+"norm": "7:30 вечера"
+},
+{
+"lang": "ru",
+"text": "в пол восьмого утра",
+"norm": "в 7:30 утра"
+},
+{
+"lang": "ru",
+"text": "ПОЛДЕВЯТОГО",
+"norm": "8:30"
+},
+{
 "lang": "vi",
 "text": "Em ơi, nay em xinh quá, anh muốn hôn em ghê.",
 "norm": "Em ơi, nay em xinh quá, anh muốn hôn em ghê."
@@ -1218,6 +1328,11 @@
 "lang": "th",
 "text": "ใส่ถุงยางได้มั้ย",
 "norm": "ใส่ถุงยางได้มั้ย"
+},
+{
+"lang": "vi",
+"text": "Em bé vẫn ngậm bầu vú mẹ.",
+"norm": "Em bé vẫn ngậm bầu vú mẹ."
 },
 {
 "lang": "vi",
@@ -2706,1468 +2821,1653 @@
 },
 {
 "lang": "vi",
-"text": "Cậu cười đẹp thật, tôi hơi thấy nhói tim.",
-"norm": "Cậu cười đẹp thật, tôi hơi thấy nhói tim."
+"text": "Anh yêu ơi, lại đây với em đi.",
+"norm": "Anh yêu ơi, lại đây với em đi."
 },
 {
 "lang": "vi",
-"text": "Liếm bướm em... đúng rồi, đúng chỗ đó.",
-"norm": "Liếm bướm em... đúng rồi, đúng chỗ đó."
+"text": "Vợ ơi, tối nay cho chồng nha.",
+"norm": "Vợ ơi, tối nay cho chồng nha."
 },
 {
 "lang": "vi",
-"text": "Chổng mông lên cao lên, tôi sẽ địt ngay từ phía sau.",
-"norm": "Chổng mông lên cao lên, tôi sẽ địt ngay từ phía sau."
+"text": "Cưng ơi, em mặc cái váy này làm anh chịu không nổi.",
+"norm": "Cưng ơi, em mặc cái váy này làm anh chịu không nổi."
 },
 {
 "lang": "vi",
-"text": "Cưỡi lên tôi, cưỡi lên.",
-"norm": "Cưỡi lên tôi, cưỡi lên."
+"text": "Bé yêu, anh muốn ôm em ngủ cả đêm.",
+"norm": "Bé yêu, anh muốn ôm em ngủ cả đêm."
 },
 {
 "lang": "vi",
-"text": "关键词组全无：từ từ/chậm",
-"norm": "关键词组全无：từ từ/chậm"
+"text": "Ông xã, mình lên giường sớm đi.",
+"norm": "Ông xã, mình lên giường sớm đi."
 },
 {
 "lang": "vi",
-"text": "Nhẹ thôi, sâu quá.",
-"norm": "Nhẹ thôi, sâu quá."
+"text": "Bà xã ơi, anh nhớ cái mùi trên cổ em.",
+"norm": "Bà xã ơi, anh nhớ cái mùi trên cổ em."
 },
 {
 "lang": "vi",
-"text": "Daddy, con muốn.",
-"norm": "Daddy, con muốn."
+"text": "Anh à, em thích nghe anh rên tên em.",
+"norm": "Anh à, em thích nghe anh rên tên em."
 },
 {
 "lang": "vi",
-"text": "Vợ ơi, hôm nay dâm quá.",
-"norm": "Vợ ơi, hôm nay dâm quá."
+"text": "Em à, nằm xuống, để anh ngắm em một chút.",
+"norm": "Em à, nằm xuống, để anh ngắm em một chút."
 },
 {
 "lang": "vi",
-"text": "Con đĩ dâm nhỏ của bạn, có thèm bị địt không?",
-"norm": "Con đĩ dâm nhỏ của bạn, có thèm bị địt không?"
+"text": "Chồng ơi, nhẹ tay thôi, em còn đau.",
+"norm": "Chồng ơi, nhẹ tay thôi, em còn đau."
 },
 {
 "lang": "vi",
-"text": "Tôi sẽ bắn lên mặt.",
-"norm": "Tôi sẽ bắn lên mặt."
+"text": "Honey ơi, cởi áo cho em đi.",
+"norm": "Honey ơi, cởi áo cho em đi."
 },
 {
 "lang": "vi",
-"text": "Sướng quá... đừng dừng lại, ra mất!",
-"norm": "Sướng quá... đừng dừng lại, ra mất!"
+"text": "Người yêu của anh, đêm nay em là của anh.",
+"norm": "Người yêu của anh, đêm nay em là của anh."
 },
 {
 "lang": "vi",
-"text": "Đến đây ôm nhé, bạn vừa làm rất tuyệt.",
-"norm": "Đến đây ôm nhé, bạn vừa làm rất tuyệt."
+"text": "Mình ơi, vào phòng đóng cửa lại đi.",
+"norm": "Mình ơi, vào phòng đóng cửa lại đi."
 },
 {
 "lang": "vi",
-"text": "Trước khi làm, chúng ta đeo bao trước được không?",
-"norm": "Trước khi làm, chúng ta đeo bao trước được không?"
+"text": "Quay lưng lại, chống tay lên tường cho anh.",
+"norm": "Quay lưng lại, chống tay lên tường cho anh."
 },
 {
 "lang": "vi",
-"text": "Hãy cho tôi xem vài bức ảnh gợi cảm của bạn.",
-"norm": "Hãy cho tôi xem vài bức ảnh gợi cảm của bạn."
+"text": "Dạng chân ra rộng hơn chút nữa em.",
+"norm": "Dạng chân ra rộng hơn chút nữa em."
 },
 {
+"lang": "vi",
+"text": "Ngồi lên người anh đi, em tự nhún.",
+"norm": "Ngồi lên người anh đi, em tự nhún."
+},
+{
+"lang": "vi",
+"text": "Liếm chỗ này cho em, đừng ngừng.",
+"norm": "Liếm chỗ này cho em, đừng ngừng."
+},
+{
+"lang": "vi",
+"text": "Nằm ngửa ra, để em làm hết.",
+"norm": "Nằm ngửa ra, để em làm hết."
+},
+{
+"lang": "vi",
+"text": "Nắm tóc em kéo nhẹ thôi.",
+"norm": "Nắm tóc em kéo nhẹ thôi."
+},
+{
+"lang": "vi",
+"text": "Đút vào từ từ thôi anh.",
+"norm": "Đút vào từ từ thôi anh."
+},
+{
+"lang": "vi",
+"text": "Banh háng ra, anh muốn nhìn.",
+"norm": "Banh háng ra, anh muốn nhìn."
+},
+{
+"lang": "vi",
+"text": "Rút ra rồi bắn lên bụng em.",
+"norm": "Rút ra rồi bắn lên bụng em."
+},
+{
+"lang": "vi",
+"text": "Ngậm sâu hơn nữa đi em.",
+"norm": "Ngậm sâu hơn nữa đi em."
+},
+{
+"lang": "vi",
+"text": "Hôn xuống dưới nữa đi anh.",
+"norm": "Hôn xuống dưới nữa đi anh."
+},
+{
+"lang": "vi",
+"text": "Cưỡi anh đi, nhanh lên.",
+"norm": "Cưỡi anh đi, nhanh lên."
+},
+{
+"lang": "vi",
+"text": "Kẹp chặt chân quanh hông anh.",
+"norm": "Kẹp chặt chân quanh hông anh."
+},
+{
+"lang": "vi",
+"text": "Bóp ngực em mạnh hơn đi.",
+"norm": "Bóp ngực em mạnh hơn đi."
+},
+{
+"lang": "vi",
+"text": "Nhìn vào mắt anh khi em ra.",
+"norm": "Nhìn vào mắt anh khi em ra."
+},
+{
+"lang": "vi",
+"text": "Lồn em ướt nhẹp rồi nè anh.",
+"norm": "Lồn em ướt nhẹp rồi nè anh."
+},
+{
+"lang": "vi",
+"text": "Cặc anh cứng ngắc từ lúc thấy em.",
+"norm": "Cặc anh cứng ngắc từ lúc thấy em."
+},
+{
+"lang": "vi",
+"text": "Em muốn anh địt em tới sáng.",
+"norm": "Em muốn anh địt em tới sáng."
+},
+{
+"lang": "vi",
+"text": "Anh thích cái cách em kẹp chặt anh.",
+"norm": "Anh thích cái cách em kẹp chặt anh."
+},
+{
+"lang": "vi",
+"text": "Bắn đầy vào miệng em đi.",
+"norm": "Bắn đầy vào miệng em đi."
+},
+{
+"lang": "vi",
+"text": "Em là con đĩ của riêng anh thôi.",
+"norm": "Em là con đĩ của riêng anh thôi."
+},
+{
+"lang": "vi",
+"text": "Anh sẽ đụ em tới khi em không đi nổi.",
+"norm": "Anh sẽ đụ em tới khi em không đi nổi."
+},
+{
+"lang": "vi",
+"text": "Mông em cong lên nhìn dâm quá.",
+"norm": "Mông em cong lên nhìn dâm quá."
+},
+{
+"lang": "vi",
+"text": "Em nứng lắm rồi, vào nhanh đi.",
+"norm": "Em nứng lắm rồi, vào nhanh đi."
+},
+{
+"lang": "vi",
+"text": "Cảm nhận nó đang giật trong người em không?",
+"norm": "Cảm nhận nó đang giật trong người em không?"
+},
+{
+"lang": "vi",
+"text": "Em muốn nếm mùi của anh.",
+"norm": "Em muốn nếm mùi của anh."
+},
+{
+"lang": "vi",
+"text": "Anh sẽ liếm em cho tới khi em run lên.",
+"norm": "Anh sẽ liếm em cho tới khi em run lên."
+},
+{
+"lang": "vi",
+"text": "Đút hết vào đi, em chịu được.",
+"norm": "Đút hết vào đi, em chịu được."
+},
+{
+"lang": "vi",
+"text": "Em thích bị anh đè xuống như vậy.",
+"norm": "Em thích bị anh đè xuống như vậy."
+},
+{
+"lang": "vi",
+"text": "Nói đi, em muốn anh làm gì với em?",
+"norm": "Nói đi, em muốn anh làm gì với em?"
+},
+{
+"lang": "vi",
+"text": "Lồn em mút chặt quá, anh sắp ra rồi.",
+"norm": "Lồn em mút chặt quá, anh sắp ra rồi."
+},
+{
+"lang": "vi",
+"text": "Hôm nay em thơm quá, xài nước hoa gì vậy?",
+"norm": "Hôm nay em thơm quá, xài nước hoa gì vậy?"
+},
+{
+"lang": "vi",
+"text": "Nhìn em là anh chỉ muốn cắn môi em thôi.",
+"norm": "Nhìn em là anh chỉ muốn cắn môi em thôi."
+},
+{
+"lang": "vi",
+"text": "Anh có biết em đang không mặc gì bên trong không?",
+"norm": "Anh có biết em đang không mặc gì bên trong không?"
+},
+{
+"lang": "vi",
+"text": "Lại gần đây, em thì thầm cái này cho nghe.",
+"norm": "Lại gần đây, em thì thầm cái này cho nghe."
+},
+{
+"lang": "vi",
+"text": "Đôi tay anh làm em nghĩ bậy hoài.",
+"norm": "Đôi tay anh làm em nghĩ bậy hoài."
+},
+{
+"lang": "vi",
+"text": "Tối nay em muốn được anh cưng chiều.",
+"norm": "Tối nay em muốn được anh cưng chiều."
+},
+{
+"lang": "vi",
+"text": "Hôn em một cái đi, chỉ một cái thôi.",
+"norm": "Hôn em một cái đi, chỉ một cái thôi."
+},
+{
+"lang": "vi",
+"text": "Áo sơ mi của anh mặc lên người em vừa không?",
+"norm": "Áo sơ mi của anh mặc lên người em vừa không?"
+},
+{
+"lang": "vi",
+"text": "Anh nhìn em kiểu đó là em đỏ mặt đó.",
+"norm": "Anh nhìn em kiểu đó là em đỏ mặt đó."
+},
+{
+"lang": "vi",
+"text": "Em đang nằm trên giường nghĩ về anh.",
+"norm": "Em đang nằm trên giường nghĩ về anh."
+},
+{
+"lang": "vi",
+"text": "Muốn biết môi em ngọt cỡ nào không?",
+"norm": "Muốn biết môi em ngọt cỡ nào không?"
+},
+{
+"lang": "vi",
+"text": "Tay anh ấm quá, để yên trên đùi em đi.",
+"norm": "Tay anh ấm quá, để yên trên đùi em đi."
+},
+{
+"lang": "vi",
+"text": "Trời ơi, sướng quá anh ơi!",
+"norm": "Trời ơi, sướng quá anh ơi!"
+},
+{
+"lang": "vi",
+"text": "Đúng chỗ đó, đừng đổi nha.",
+"norm": "Đúng chỗ đó, đừng đổi nha."
+},
+{
+"lang": "vi",
+"text": "Em sắp ra rồi, sắp rồi!",
+"norm": "Em sắp ra rồi, sắp rồi!"
+},
+{
+"lang": "vi",
+"text": "Ôi, sâu quá, em chịu không nổi.",
+"norm": "Ôi, sâu quá, em chịu không nổi."
+},
+{
+"lang": "vi",
+"text": "Anh làm em run hết cả người.",
+"norm": "Anh làm em run hết cả người."
+},
+{
+"lang": "vi",
+"text": "Ra rồi... trời ơi, đã quá.",
+"norm": "Ra rồi... trời ơi, đã quá."
+},
+{
+"lang": "vi",
+"text": "Ưm... nữa đi, chút nữa thôi.",
+"norm": "Ưm... nữa đi, chút nữa thôi."
+},
+{
+"lang": "vi",
+"text": "Anh bự quá, em thấy căng hết.",
+"norm": "Anh bự quá, em thấy căng hết."
+},
+{
+"lang": "vi",
+"text": "Em ra lần thứ hai rồi đó.",
+"norm": "Em ra lần thứ hai rồi đó."
+},
+{
+"lang": "vi",
+"text": "Đừng dừng mà, em gần tới rồi!",
+"norm": "Đừng dừng mà, em gần tới rồi!"
+},
+{
+"lang": "vi",
+"text": "Em có mệt không? Để anh lấy nước cho.",
+"norm": "Em có mệt không? Để anh lấy nước cho."
+},
+{
+"lang": "vi",
+"text": "Nằm yên đây, anh lau cho em.",
+"norm": "Nằm yên đây, anh lau cho em."
+},
+{
+"lang": "vi",
+"text": "Lúc nãy anh có làm em đau không?",
+"norm": "Lúc nãy anh có làm em đau không?"
+},
+{
+"lang": "vi",
+"text": "Ôm em thêm chút nữa rồi hẵng ngủ.",
+"norm": "Ôm em thêm chút nữa rồi hẵng ngủ."
+},
+{
+"lang": "vi",
+"text": "Đêm nay tuyệt lắm, cảm ơn em.",
+"norm": "Đêm nay tuyệt lắm, cảm ơn em."
+},
+{
+"lang": "vi",
+"text": "Đi tắm chung không em?",
+"norm": "Đi tắm chung không em?"
+},
+{
+"lang": "vi",
+"text": "Ga giường ướt hết rồi, để anh thay.",
+"norm": "Ga giường ướt hết rồi, để anh thay."
+},
+{
+"lang": "vi",
+"text": "Lần sau mình thử chậm hơn nha.",
+"norm": "Lần sau mình thử chậm hơn nha."
+},
+{
+"lang": "vi",
+"text": "Gửi em một tấm ảnh đi, cởi áo ra.",
+"norm": "Gửi em một tấm ảnh đi, cởi áo ra."
+},
+{
+"lang": "vi",
+"text": "Bật camera lên, em muốn nhìn anh quay tay.",
+"norm": "Bật camera lên, em muốn nhìn anh quay tay."
+},
+{
+"lang": "vi",
+"text": "Mới tắm xong, chưa mặc gì hết nè.",
+"norm": "Mới tắm xong, chưa mặc gì hết nè."
+},
+{
+"lang": "vi",
+"text": "Xóa tin nhắn này sau khi đọc nha anh.",
+"norm": "Xóa tin nhắn này sau khi đọc nha anh."
+},
+{
+"lang": "vi",
+"text": "Đưa máy xuống thấp chút, cho em coi.",
+"norm": "Đưa máy xuống thấp chút, cho em coi."
+},
+{
+"lang": "vi",
+"text": "Đọc tin nhắn của em mà anh cứng luôn.",
+"norm": "Đọc tin nhắn của em mà anh cứng luôn."
+},
+{
+"lang": "vi",
+"text": "Dừng lại đi anh, em không muốn nữa.",
+"norm": "Dừng lại đi anh, em không muốn nữa."
+},
+{
+"lang": "vi",
+"text": "Chậm thôi, em hơi đau.",
+"norm": "Chậm thôi, em hơi đau."
+},
+{
+"lang": "vi",
+"text": "Anh đeo bao vô trước đi, rồi mình làm tiếp.",
+"norm": "Anh đeo bao vô trước đi, rồi mình làm tiếp."
+},
+{
+"lang": "vi",
+"text": "Đừng bắn trong nha, em không uống thuốc.",
+"norm": "Đừng bắn trong nha, em không uống thuốc."
+},
+{
+"lang": "vi",
+"text": "Em chưa sẵn sàng, mình đợi thêm được không?",
+"norm": "Em chưa sẵn sàng, mình đợi thêm được không?"
+},
+{
+"lang": "vi",
+"text": "Nếu em thấy không thoải mái thì nói anh dừng liền nha.",
+"norm": "Nếu em thấy không thoải mái thì nói anh dừng liền nha."
+},
+{
+"lang": "vi",
+"text": "Cái này em không thích, mình đổi kiểu khác đi.",
+"norm": "Cái này em không thích, mình đổi kiểu khác đi."
+},
+{
+"lang": "vi",
+"text": "Anh hỏi lại lần nữa, em chắc là muốn chứ?",
+"norm": "Anh hỏi lại lần nữa, em chắc là muốn chứ?"
+},
+{
+"lang": "vi",
+"text": "Không có bao thì thôi, hôm nay mình không làm.",
+"norm": "Không có bao thì thôi, hôm nay mình không làm."
+},
+{
+"lang": "vi",
+"text": "Nhẹ thôi anh, đừng mạnh quá.",
+"norm": "Nhẹ thôi anh, đừng mạnh quá."
+},
+{
+"lang": "vi",
+"text": "Khoan đã, em cần thở chút.",
+"norm": "Khoan đã, em cần thở chút."
+},
+{
+"lang": "vi",
+"text": "Đừng chụp hình nha, em không đồng ý.",
+"norm": "Đừng chụp hình nha, em không đồng ý."
+},
+{
+"lang": "vi",
+"text": "Mình có từ an toàn nha, em nói 'dưa hấu' là anh dừng.",
+"norm": "Mình có từ an toàn nha, em nói 'dưa hấu' là anh dừng."
+},
+{
+"lang": "vi",
+"text": "Bắn ra ngoài nha anh, đừng bắn vô trong.",
+"norm": "Bắn ra ngoài nha anh, đừng bắn vô trong."
+},
+{
+"lang": "vi",
+"text": "Anh muốn em làm gì cũng được, nhưng phải hỏi em trước.",
+"norm": "Anh muốn em làm gì cũng được, nhưng phải hỏi em trước."
+},
+{
+"lang": "vi",
+"text": "Tay anh trói chặt quá, nới ra chút đi.",
+"norm": "Tay anh trói chặt quá, nới ra chút đi."
+},
+{
+"lang": "vi",
+"text": "Em không muốn làm kiểu đó, xin lỗi anh.",
+"norm": "Em không muốn làm kiểu đó, xin lỗi anh."
+},
+{
+"lang": "vi",
+"text": "Bao bị rách rồi, dừng lại đã.",
+"norm": "Bao bị rách rồi, dừng lại đã."
+},
+{
+"lang": "vi",
+"text": "Em say rồi, hôm nay mình đừng làm gì hết nha.",
+"norm": "Em say rồi, hôm nay mình đừng làm gì hết nha."
+},
+{
+"lang": "vi",
+"text": "Đau quá, rút ra đi anh.",
+"norm": "Đau quá, rút ra đi anh."
+},
+{
+"lang": "vi",
+"text": "Mình xét nghiệm xong rồi hẵng bỏ bao nha.",
+"norm": "Mình xét nghiệm xong rồi hẵng bỏ bao nha."
+},
+{
+"lang": "vi",
+"text": "Không phải tối nay, em mệt rồi.",
+"norm": "Không phải tối nay, em mệt rồi."
+},
+{
+"lang": "vi",
+"text": "Anh thích vậy không? Không thích thì nói em nghe nha.",
+"norm": "Anh thích vậy không? Không thích thì nói em nghe nha."
+},
+{
+"lang": "vi",
+"text": "Đừng có ép em, em nói không là không.",
+"norm": "Đừng có ép em, em nói không là không."
+},
+{
+"lang": "vi",
+"text": "Em uống thuốc rồi, nhưng mình vẫn đeo bao cho chắc.",
+"norm": "Em uống thuốc rồi, nhưng mình vẫn đeo bao cho chắc."
+},
+{
+"lang": "vi",
+"text": "Ok, em muốn, mình tiếp đi.",
+"norm": "Ok, em muốn, mình tiếp đi."
+},
+{
+"lang": "vi",
+"text": "Tối nay em không muốn ngủ sớm đâu.",
+"norm": "Tối nay em không muốn ngủ sớm đâu."
+},
+{
+"lang": "vi",
+"text": "Ba mẹ em đi vắng cả tuần lận.",
+"norm": "Ba mẹ em đi vắng cả tuần lận."
+},
+{
+"lang": "vi",
+"text": "Lên phòng em uống ly nước không?",
+"norm": "Lên phòng em uống ly nước không?"
+},
+{
+"lang": "vi",
+"text": "Giường bên em rộng lắm, đủ cho hai người.",
+"norm": "Giường bên em rộng lắm, đủ cho hai người."
+},
+{
+"lang": "vi",
+"text": "Anh có muốn ở lại qua đêm không?",
+"norm": "Anh có muốn ở lại qua đêm không?"
+},
+{
+"lang": "vi",
+"text": "Ăn xong rồi, giờ tới món tráng miệng là em đó.",
+"norm": "Ăn xong rồi, giờ tới món tráng miệng là em đó."
+},
+{
+"lang": "vi",
+"text": "Em mới mua bộ đồ ngủ mới, muốn xem không?",
+"norm": "Em mới mua bộ đồ ngủ mới, muốn xem không?"
+},
+{
+"lang": "vi",
+"text": "Cái đó của anh có lớn như lời đồn không?",
+"norm": "Cái đó của anh có lớn như lời đồn không?"
+},
+{
+"lang": "vi",
+"text": "Phòng này cách âm tốt không anh?",
+"norm": "Phòng này cách âm tốt không anh?"
+},
+{
+"lang": "vi",
+"text": "Em muốn anh làm em quên cả tên mình.",
+"norm": "Em muốn anh làm em quên cả tên mình."
+},
+{
+"lang": "vi",
+"text": "Đêm còn dài mà, vội gì.",
+"norm": "Đêm còn dài mà, vội gì."
+},
+{
+"lang": "vi",
+"text": "Muốn ăn chuối của anh không em?",
+"norm": "Muốn ăn chuối của anh không em?"
+},
+{
+"lang": "vi",
+"text": "Anh tắm trước đi, em vào sau.",
+"norm": "Anh tắm trước đi, em vào sau."
+},
+{
+"lang": "vi",
+"text": "Hôm nay em đặc biệt nhạy cảm đó.",
+"norm": "Hôm nay em đặc biệt nhạy cảm đó."
+},
+{
+"lang": "vi",
+"text": "Em biết một chỗ không ai thấy đâu.",
+"norm": "Em biết một chỗ không ai thấy đâu."
+},
+{
+"lang": "vi",
+"text": "Đừng để em phải chờ trên giường lâu quá nha.",
+"norm": "Đừng để em phải chờ trên giường lâu quá nha."
+},
+{
+"lang": "vi",
+"text": "Anh có mang 'đồ' theo không?",
+"norm": "Anh có mang 'đồ' theo không?"
+},
+{
+"lang": "vi",
+"text": "Mấy ngón tay anh dài ghê, chắc khéo lắm.",
+"norm": "Mấy ngón tay anh dài ghê, chắc khéo lắm."
+},
+{
+"lang": "vi",
+"text": "Tối nay mặc ít thôi nha em.",
+"norm": "Tối nay mặc ít thôi nha em."
+},
+{
+"lang": "vi",
+"text": "Lần trước chưa xong, tối nay làm tiếp nha.",
+"norm": "Lần trước chưa xong, tối nay làm tiếp nha."
+},
+{
+"lang": "vi",
+"text": "Em thích anh mạnh bạo một chút.",
+"norm": "Em thích anh mạnh bạo một chút."
+},
+{
+"lang": "vi",
+"text": "Ghé nhà em không, em có cái này hay lắm.",
+"norm": "Ghé nhà em không, em có cái này hay lắm."
+},
+{
+"lang": "vi",
+"text": "Ngồi gần lại đây, ghế này rộng mà.",
+"norm": "Ngồi gần lại đây, ghế này rộng mà."
+},
+{
+"lang": "vi",
+"text": "Muốn thử cái mới không, em đọc được trên mạng.",
+"norm": "Muốn thử cái mới không, em đọc được trên mạng."
+},
+{
+"lang": "vi",
+"text": "Cửa khóa rồi, giờ chỉ còn hai đứa mình.",
+"norm": "Cửa khóa rồi, giờ chỉ còn hai đứa mình."
+},
+{
+"lang": "vi",
+"text": "Nhìn anh tập gym em tưởng tượng đủ thứ.",
+"norm": "Nhìn anh tập gym em tưởng tượng đủ thứ."
+},
+{
+"lang": "vi",
+"text": "Em có cái còng tay bằng lông, anh chơi không?",
+"norm": "Em có cái còng tay bằng lông, anh chơi không?"
+},
+{
+"lang": "vi",
+"text": "Sáng mai anh có phải dậy sớm không? Không thì thức khuya với em.",
+"norm": "Sáng mai anh có phải dậy sớm không? Không thì thức khuya với em."
+},
+{
+"lang": "vi",
+"text": "Tay em lạnh quá, cho em luồn vào áo anh nha.",
+"norm": "Tay em lạnh quá, cho em luồn vào áo anh nha."
+},
+{
+"lang": "vi",
+"text": "Mai mình nghỉ, cả ngày khỏi ra khỏi giường.",
+"norm": "Mai mình nghỉ, cả ngày khỏi ra khỏi giường."
+},
+{
+"lang": "vi",
+"text": "Tối nay chịch nhau một trận ra trò nha anh.",
+"norm": "Tối nay chịch nhau một trận ra trò nha anh."
+},
+{
+"lang": "th",
+"text": "อาบน้ำ",
+"norm": "อาบน้ำ"
+},
+{
+"lang": "th",
+"text": "สามี",
+"norm": "สามี"
+},
+{
+"lang": "th",
+"text": "ที่รัก เค้าอาบน้ำเสร็จแล้ว เข้ามาเร็วๆ",
+"norm": "ที่รัก เค้าอาบน้ำเสร็จแล้ว เข้ามาเร็วๆ"
+},
+{
+"lang": "th",
+"text": "ผัว อาบน้ำเสร็จแล้ว รีบเข้ามาสิ",
+"norm": "ผัว อาบน้ำเสร็จแล้ว รีบเข้ามาสิ"
+},
+{
+"lang": "th",
+"text": "ชุดใน",
+"norm": "ชุดใน"
+},
+{
+"lang": "th",
+"text": "ชุดชั้นใน",
+"norm": "ชุดชั้นใน"
+},
+{
+"lang": "th",
+"text": "เบบี๋",
+"norm": "เบบี๋"
+},
+{
+"lang": "th",
+"text": "เบบี๋ คืนนี้ใส่ชุดในที่พี่ซื้อให้นะ",
+"norm": "เบบี๋ คืนนี้ใส่ชุดในที่พี่ซื้อให้นะ"
+},
+{
+"lang": "th",
+"text": "ที่รัก คืนนี้ใส่ชุดชั้นในที่เค้าให้ได้ไหม",
+"norm": "ที่รัก คืนนี้ใส่ชุดชั้นในที่เค้าให้ได้ไหม"
+},
+{
+"lang": "th",
+"text": "แรงๆ",
+"norm": "แรงๆ"
+},
+{
+"lang": "th",
+"text": "พี่ เบาๆ หน่อยสิ น้องเจ็บนะ",
+"norm": "พี่ เบาๆ หน่อยสิ น้องเจ็บนะ"
+},
+{
+"lang": "th",
+"text": "ดีไหม",
+"norm": "ดีไหม"
+},
+{
+"lang": "th",
+"text": "ว่าง่าย",
+"norm": "ว่าง่าย"
+},
+{
+"lang": "th",
+"text": "เชื่อฟัง",
+"norm": "เชื่อฟัง"
+},
+{
 "lang": "th",
-"text": "ตัวหอมจังเลย อยากกอดเธอไว้ตลอด",
-"norm": "ตัวหอมจังเลย อยากกอดเธอไว้ตลอด"
+"text": "ป๊า วันนี้หนูว่าง่ายไหม",
+"norm": "ป๊า วันนี้หนูว่าง่ายไหม"
 },
 {
 "lang": "th",
-"text": "ลูบตรงด้านล่างของฉัน ฉันเปียกแล้ว",
-"norm": "ลูบตรงด้านล่างของฉัน ฉันเปียกแล้ว"
+"text": "แด๊ดดี้ วันนี้หนูเชื่อฟังไหมคะ",
+"norm": "แด๊ดดี้ วันนี้หนูเชื่อฟังไหมคะ"
 },
 {
 "lang": "th",
-"text": "ขย่มมา ทำเองสิ",
-"norm": "ขย่มมา ทำเองสิ"
+"text": "ภรรยา",
+"norm": "ภรรยา"
 },
 {
 "lang": "th",
-"text": "กระแทกแรงๆ...เร็วขึ้นหน่อย อย่าหยุด!",
-"norm": "กระแทกแรงๆ...เร็วขึ้นหน่อย อย่าหยุด!"
+"text": "เมีย",
+"norm": "เมีย"
 },
 {
 "lang": "th",
-"text": "อีดอกทอง เอาเอง อ้าขา",
-"norm": "อีดอกทอง เอาเอง อ้าขา"
+"text": "เมีย วันนี้หอมจัง มาให้กอดหน่อย",
+"norm": "เมีย วันนี้หอมจัง มาให้กอดหน่อย"
 },
 {
 "lang": "th",
-"text": "ควยของคุณแข็งแล้ว เอาเข้ามา",
-"norm": "ควยของคุณแข็งแล้ว เอาเข้ามา"
+"text": "เงี่ยน",
+"norm": "เงี่ยน"
 },
 {
 "lang": "th",
-"text": "แตกมาให้ฉัน แตกทั้งหมดเข้ามา",
-"norm": "แตกมาให้ฉัน แตกทั้งหมดเข้ามา"
+"text": "ตัวแสบ",
+"norm": "ตัวแสบ"
 },
 {
 "lang": "th",
-"text": "ลึกมาก... จะเสร็จแล้ว!",
-"norm": "ลึกมาก... จะเสร็จแล้ว!"
+"text": "นังแรด คิดถึงพี่ไหม",
+"norm": "นังแรด คิดถึงพี่ไหม"
 },
 {
 "lang": "th",
-"text": "จะดื่มน้ำไหม? ฉันช่วยเช็ดให้?",
-"norm": "จะดื่มน้ำไหม? ฉันช่วยเช็ดให้?"
+"text": "อีร่าน คิดถึงพี่หรือยัง",
+"norm": "อีร่าน คิดถึงพี่หรือยัง"
 },
 {
 "lang": "th",
-"text": "ไม่ใส่ถุงยาง ฉันไม่ทำ",
-"norm": "ไม่ใส่ถุงยาง ฉันไม่ทำ"
+"text": "แข็ง",
+"norm": "แข็ง"
 },
 {
-"lang": "vi",
-"text": "Bạn thật dễ thương khi đỏ mặt như vậy.",
-"norm": "Bạn thật dễ thương khi đỏ mặt như vậy."
+"lang": "th",
+"text": "เรียกชื่อ",
+"norm": "เรียกชื่อ"
 },
 {
-"lang": "vi",
-"text": "Tôi muốn nếm thử bạn.",
-"norm": "Tôi muốn nếm thử bạn."
+"lang": "th",
+"text": "ที่รัก แค่เธอเรียกชื่อ เค้าก็แข็งแล้ว",
+"norm": "ที่รัก แค่เธอเรียกชื่อ เค้าก็แข็งแล้ว"
 },
 {
-"lang": "vi",
-"text": "Quỳ bò xuống.",
-"norm": "Quỳ bò xuống."
+"lang": "th",
+"text": "อีกครั้ง",
+"norm": "อีกครั้ง"
 },
 {
-"lang": "vi",
-"text": "Cưỡi lên cặc anh.",
-"norm": "Cưỡi lên cặc anh."
+"lang": "th",
+"text": "อีกที",
+"norm": "อีกที"
 },
 {
-"lang": "vi",
-"text": "Từ từ thôi… ừ, như vậy. Đừng dừng lại.",
-"norm": "Từ từ thôi… ừ, như vậy. Đừng dừng lại."
+"lang": "th",
+"text": "อีกรอบ",
+"norm": "อีกรอบ"
 },
 {
-"lang": "vi",
-"text": "Ngoan lắm. Bây giờ hãy cầu xin đi.",
-"norm": "Ngoan lắm. Bây giờ hãy cầu xin đi."
+"lang": "th",
+"text": "พี่คนดี เอาอีกทีนะ",
+"norm": "พี่คนดี เอาอีกทีนะ"
 },
 {
-"lang": "vi",
-"text": "Đụ em đi, đụ em đi.",
-"norm": "Đụ em đi, đụ em đi."
+"lang": "th",
+"text": "พี่จ๋า ขออีกรอบนะ",
+"norm": "พี่จ๋า ขออีกรอบนะ"
 },
 {
-"lang": "vi",
-"text": "Lồn của bạn ướt nhẹp cho tôi lắm.",
-"norm": "Lồn của bạn ướt nhẹp cho tôi lắm."
+"lang": "th",
+"text": "เล่น",
+"norm": "เล่น"
 },
 {
-"lang": "vi",
-"text": "Nuốt tinh đi.",
-"norm": "Nuốt tinh đi."
+"lang": "th",
+"text": "มาสเตอร์",
+"norm": "มาสเตอร์"
 },
 {
-"lang": "vi",
-"text": "Địt, ra mất rồi!",
-"norm": "Địt, ra mất rồi!"
+"lang": "th",
+"text": "เจ้านาย",
+"norm": "เจ้านาย"
 },
 {
-"lang": "vi",
-"text": "Bạn cần gì không? Nước à?",
-"norm": "Bạn cần gì không? Nước à?"
+"lang": "th",
+"text": "นายท่าน",
+"norm": "นายท่าน"
 },
 {
-"lang": "vi",
-"text": "Hãy cùng nhau xét nghiệm trước khi ngừng sử dụng bao cao su.",
-"norm": "Hãy cùng nhau xét nghiệm trước khi ngừng sử dụng bao cao su."
+"lang": "th",
+"text": "นายท่าน คืนนี้อยากเล่นกับหนูยังไงคะ",
+"norm": "นายท่าน คืนนี้อยากเล่นกับหนูยังไงคะ"
 },
 {
-"lang": "vi",
-"text": "Tối nay tôi sẽ tìm cho chúng ta một phòng.",
-"norm": "Tối nay tôi sẽ tìm cho chúng ta một phòng."
+"lang": "th",
+"text": "เข่า",
+"norm": "เข่า"
 },
 {
 "lang": "th",
-"text": "คุณทำให้ฉันเขิน",
-"norm": "คุณทำให้ฉันเขิน"
+"text": "ถ่าง",
+"norm": "ถ่าง"
 },
 {
 "lang": "th",
-"text": "ขอให้ฉัน เลียหีเธอนะ",
-"norm": "ขอให้ฉัน เลียหีเธอนะ"
+"text": "ว่าง่ายๆ นะ แยกเข่าออกสองข้าง",
+"norm": "ว่าง่ายๆ นะ แยกเข่าออกสองข้าง"
 },
 {
 "lang": "th",
-"text": "กระแทกแรงๆ! อย่าหยุด!",
-"norm": "กระแทกแรงๆ! อย่าหยุด!"
+"text": "นั่งบนขา",
+"norm": "นั่งบนขา"
 },
 {
 "lang": "th",
-"text": "คุณนี่มันอีร่านชัดๆ",
-"norm": "คุณนี่มันอีร่านชัดๆ"
+"text": "นั่งบนตัก",
+"norm": "นั่งบนตัก"
 },
 {
 "lang": "th",
-"text": "ฉันอยากให้ควยของคุณอมอยู่ใน อม",
-"norm": "ฉันอยากให้ควยของคุณอมอยู่ใน อม"
+"text": "นั่งตัก",
+"norm": "นั่งตัก"
 },
 {
 "lang": "th",
-"text": "เฮี้ยไรวะ มันลึกมากเลย",
-"norm": "เฮี้ยไรวะ มันลึกมากเลย"
+"text": "เมียจ๋า มานั่งตักผัวหน่อย",
+"norm": "เมียจ๋า มานั่งตักผัวหน่อย"
 },
 {
 "lang": "th",
-"text": "เจ็บหรือเปล่า? ฉันจะไปอาบน้ำให้คุณนะ.",
-"norm": "เจ็บหรือเปล่า? ฉันจะไปอาบน้ำให้คุณนะ."
+"text": "ไม่ไหว",
+"norm": "ไม่ไหว"
 },
 {
 "lang": "th",
-"text": "เราสามารถใส่ถุงยางได้ไหม?",
-"norm": "เราสามารถใส่ถุงยางได้ไหม?"
+"text": "ทนไม่ไหว",
+"norm": "ทนไม่ไหว"
 },
 {
-"lang": "vi",
-"text": "Cậu cười đẹp thật, tôi hơi đỏ mặt rồi.",
-"norm": "Cậu cười đẹp thật, tôi hơi đỏ mặt rồi."
+"lang": "th",
+"text": "อ้อน",
+"norm": "อ้อน"
 },
 {
-"lang": "vi",
-"text": "Chổng mông lên cao lên, tôi định địt ngươi từ phía sau.",
-"norm": "Chổng mông lên cao lên, tôi định địt ngươi từ phía sau."
+"lang": "th",
+"text": "ที่รัก พอเธออ้อนทีไร เค้าทนไม่ไหวเลย",
+"norm": "ที่รัก พอเธออ้อนทีไร เค้าทนไม่ไหวเลย"
 },
 {
-"lang": "vi",
-"text": "Con đĩ dâm này của anh, thèm bị địt không?",
-"norm": "Con đĩ dâm này của anh, thèm bị địt không?"
+"lang": "th",
+"text": "คว่ำ",
+"norm": "คว่ำ"
 },
 {
-"lang": "vi",
-"text": "Tao bắn lên mặt ngươi.",
-"norm": "Tao bắn lên mặt ngươi."
+"lang": "th",
+"text": "หันไป",
+"norm": "หันไป"
 },
 {
-"lang": "vi",
-"text": "Sướng quá... đừng dừng lại, ra mất rồi!",
-"norm": "Sướng quá... đừng dừng lại, ra mất rồi!"
+"lang": "th",
+"text": "หันหลัง",
+"norm": "หันหลัง"
 },
 {
-"lang": "vi",
-"text": "Lại đây ôm một cái đi, hồi nãy anh/em thật tuyệt vời.",
-"norm": "Lại đây ôm một cái đi, hồi nãy anh/em thật tuyệt vời."
+"lang": "th",
+"text": "หันหลังให้พี่ แล้วนอนคว่ำลงบนที่นอน",
+"norm": "หันหลังให้พี่ แล้วนอนคว่ำลงบนที่นอน"
 },
 {
-"lang": "vi",
-"text": "Trước khi làm thì đeo bao đi được không?",
-"norm": "Trước khi làm thì đeo bao đi được không?"
+"lang": "th",
+"text": "โยกเอง",
+"norm": "โยกเอง"
 },
 {
-"lang": "vi",
-"text": "Hãy gửi cho tôi vài bức ảnh gợi cảm xem.",
-"norm": "Hãy gửi cho tôi vài bức ảnh gợi cảm xem."
+"lang": "th",
+"text": "ขยับเอง",
+"norm": "ขยับเอง"
 },
 {
 "lang": "th",
-"text": "ตัวหอมจังเลย อยากกอดเธอไว้ตลอดเลย",
-"norm": "ตัวหอมจังเลย อยากกอดเธอไว้ตลอดเลย"
+"text": "นั่ง",
+"norm": "นั่ง"
 },
 {
 "lang": "th",
-"text": "ลูบตรงล่างนั่นสิ ฉันเปียกแล้ว",
-"norm": "ลูบตรงล่างนั่นสิ ฉันเปียกแล้ว"
+"text": "นั่งขึ้นมา แล้วขยับเอง",
+"norm": "นั่งขึ้นมา แล้วขยับเอง"
 },
 {
 "lang": "th",
-"text": "ยกตูดขึ้นสิ",
-"norm": "ยกตูดขึ้นสิ"
+"text": "ขึ้นมานั่ง ขย่มเองเลย",
+"norm": "ขึ้นมานั่ง ขย่มเองเลย"
 },
 {
 "lang": "th",
-"text": "ควยของแกแข็งแล้ว เอาเข้ามา",
-"norm": "ควยของแกแข็งแล้ว เอาเข้ามา"
+"text": "อย่าขยับ",
+"norm": "อย่าขยับ"
 },
 {
 "lang": "th",
-"text": "แตกมาให้ฉัน แตกทั้งหมดเลย",
-"norm": "แตกมาให้ฉัน แตกทั้งหมดเลย"
+"text": "ห้ามขยับ",
+"norm": "ห้ามขยับ"
 },
 {
 "lang": "th",
-"text": "ดื่มน้ำหน่อยได้ไหม? ฉันช่วยเช็ดให้เอง?",
-"norm": "ดื่มน้ำหน่อยได้ไหม? ฉันช่วยเช็ดให้เอง?"
+"text": "เหนือศีรษะ",
+"norm": "เหนือศีรษะ"
 },
 {
-"lang": "vi",
-"text": "Em đáng yêu thật khi em đỏ mặt.",
-"norm": "Em đáng yêu thật khi em đỏ mặt."
+"lang": "th",
+"text": "เหนือหัว",
+"norm": "เหนือหัว"
 },
 {
-"lang": "vi",
-"text": "Tôi muốn nếm bạn.",
-"norm": "Tôi muốn nếm bạn."
+"lang": "th",
+"text": "ยกมือขึ้นเหนือหัว ห้ามขยับ",
+"norm": "ยกมือขึ้นเหนือหัว ห้ามขยับ"
 },
 {
-"lang": "vi",
-"text": "Từ từ thôi… ừ, đúng vậy. Đừng đừng dừng lại.",
-"norm": "Từ từ thôi… ừ, đúng vậy. Đừng đừng dừng lại."
+"lang": "th",
+"text": "ห้ามหลับตา",
+"norm": "ห้ามหลับตา"
 },
 {
-"lang": "vi",
-"text": "Ngoan lắm. Giờ thì cầu xin đi.",
-"norm": "Ngoan lắm. Giờ thì cầu xin đi."
+"lang": "th",
+"text": "อย่าหลับตา",
+"norm": "อย่าหลับตา"
 },
 {
-"lang": "vi",
-"text": "Đụ em đi đụ em đi",
-"norm": "Đụ em đi đụ em đi"
+"lang": "th",
+"text": "มองพี่สิ อย่าหลับตา",
+"norm": "มองพี่สิ อย่าหลับตา"
 },
 {
-"lang": "vi",
-"text": "Lồn của em ướt nhẹp cho tôi lắm.",
-"norm": "Lồn của em ướt nhẹp cho tôi lắm."
+"lang": "th",
+"text": "เลียตรงนี้ ช้าๆ",
+"norm": "เลียตรงนี้ ช้าๆ"
 },
 {
-"lang": "vi",
-"text": "Cậu cần gì không? Nước à?",
-"norm": "Cậu cần gì không? Nước à?"
+"lang": "th",
+"text": "ถ่างขา",
+"norm": "ถ่างขา"
 },
 {
-"lang": "vi",
-"text": "Hãy cùng nhau xét nghiệm trước khi ngừng dùng bao cao su nhé.",
-"norm": "Hãy cùng nhau xét nghiệm trước khi ngừng dùng bao cao su nhé."
+"lang": "th",
+"text": "อ้าขา",
+"norm": "อ้าขา"
 },
 {
 "lang": "th",
-"text": "เธอทำให้ฉันเขิน",
-"norm": "เธอทำให้ฉันเขิน"
+"text": "แยกขา",
+"norm": "แยกขา"
 },
 {
 "lang": "th",
-"text": "ให้ฉัน เลียหีเธอสิ",
-"norm": "ให้ฉัน เลียหีเธอสิ"
+"text": "อ้าขากว้างอีกนิด",
+"norm": "อ้าขากว้างอีกนิด"
 },
 {
 "lang": "th",
-"text": "โก้งโค้งสิ",
-"norm": "โก้งโค้งสิ"
+"text": "แยกขาอีกหน่อย",
+"norm": "แยกขาอีกหน่อย"
 },
 {
 "lang": "th",
-"text": "ขย่มหน่อยสิ",
-"norm": "ขย่มหน่อยสิ"
+"text": "คุกเข่า",
+"norm": "คุกเข่า"
 },
 {
 "lang": "th",
-"text": "เธอนี่มันอีร่านจริงๆ",
-"norm": "เธอนี่มันอีร่านจริงๆ"
+"text": "คุกเข่าลง ใช้ปากให้พี่หน่อย",
+"norm": "คุกเข่าลง ใช้ปากให้พี่หน่อย"
 },
 {
 "lang": "th",
-"text": "ควยของแกอยากให้อมใน อมของฉัน",
-"norm": "ควยของแกอยากให้อมใน อมของฉัน"
+"text": "กอดพี่แน่นๆ เอาขาเกี่ยวเอวไว้",
+"norm": "กอดพี่แน่นๆ เอาขาเกี่ยวเอวไว้"
 },
 {
 "lang": "th",
-"text": "เจ็บมั้ย? ฉันจะล้างตัวให้",
-"norm": "เจ็บมั้ย? ฉันจะล้างตัวให้"
+"text": "ม่าน",
+"norm": "ม่าน"
 },
 {
 "lang": "th",
-"text": "เราใส่ถุงยางได้ไหม?",
-"norm": "เราใส่ถุงยางได้ไหม?"
+"text": "ปิดไฟ",
+"norm": "ปิดไฟ"
 },
 {
-"lang": "vi",
-"text": "Cưng, muốn cậu",
-"norm": "Cưng, muốn cậu"
+"lang": "th",
+"text": "ปิดไฟ แล้วรูดม่านด้วย",
+"norm": "ปิดไฟ แล้วรูดม่านด้วย"
 },
 {
-"lang": "vi",
-"text": "Tự cởi ra, từ từ cởi ra cho tôi xem",
-"norm": "Tự cởi ra, từ từ cởi ra cho tôi xem"
+"lang": "th",
+"text": "ช่วยตัวเอง",
+"norm": "ช่วยตัวเอง"
 },
 {
-"lang": "vi",
-"text": "Gọi chồng",
-"norm": "Gọi chồng"
+"lang": "th",
+"text": "สัมผัส",
+"norm": "สัมผัส"
 },
 {
-"lang": "vi",
-"text": "Chết tiệt, khít quá",
-"norm": "Chết tiệt, khít quá"
+"lang": "th",
+"text": "จับตัวเองให้พี่ดู",
+"norm": "จับตัวเองให้พี่ดู"
 },
 {
-"lang": "vi",
-"text": "Đi khách sạn đi, tôi đã đặt phòng xong rồi.",
-"norm": "Đi khách sạn đi, tôi đã đặt phòng xong rồi."
+"lang": "th",
+"text": "ลูบตัวเองให้ดูหน่อย",
+"norm": "ลูบตัวเองให้ดูหน่อย"
 },
 {
-"lang": "vi",
-"text": "Đeo bao - Không đeo thì không được",
-"norm": "Đeo bao - Không đeo thì không được"
+"lang": "th",
+"text": "อั้น",
+"norm": "อั้น"
 },
 {
-"lang": "vi",
-"text": "Vừa tắm xong, nhớ bạn quá 😚",
-"norm": "Vừa tắm xong, nhớ bạn quá 😚"
+"lang": "th",
+"text": "กลั้น",
+"norm": "กลั้น"
 },
 {
-"lang": "vi",
-"text": "Mệt rồi, ngủ đi, tôi ôm bạn.",
-"norm": "Mệt rồi, ngủ đi, tôi ôm bạn."
+"lang": "th",
+"text": "คราง",
+"norm": "คราง"
 },
 {
-"lang": "vi",
-"text": "À, đúng chỗ đó, tiếp tục",
-"norm": "À, đúng chỗ đó, tiếp tục"
+"lang": "th",
+"text": "ร้อง",
+"norm": "ร้อง"
 },
 {
-"lang": "vi",
-"text": "关键词组全无：ổ cứng",
-"norm": "关键词组全无：ổ cứng"
+"lang": "th",
+"text": "ครางออกมาเลย อย่าอั้น",
+"norm": "ครางออกมาเลย อย่าอั้น"
 },
 {
-"lang": "vi",
-"text": "Đĩa cứng máy tính hỏng, ngày mai phải đi sửa.",
-"norm": "Đĩa cứng máy tính hỏng, ngày mai phải đi sửa."
+"lang": "th",
+"text": "ร้องออกมา ไม่ต้องกลั้น",
+"norm": "ร้องออกมา ไม่ต้องกลั้น"
 },
 {
 "lang": "th",
-"text": "关键词组全无：อยาก",
-"norm": "关键词组全无：อยาก"
+"text": "รู้สึก",
+"norm": "รู้สึก"
 },
 {
 "lang": "th",
-"text": "ที่รัก เงี่ยน",
-"norm": "ที่รัก เงี่ยน"
+"text": "ช้าลงหน่อย อยากรู้สึกให้นานๆ",
+"norm": "ช้าลงหน่อย อยากรู้สึกให้นานๆ"
 },
 {
 "lang": "th",
-"text": "ถอดทั้งหมด ถอดทั้งหมด",
-"norm": "ถอดทั้งหมด ถอดทั้งหมด"
+"text": "ท่าหมา",
+"norm": "ท่าหมา"
 },
 {
 "lang": "th",
-"text": "อืม แฉะนะ",
-"norm": "อืม แฉะนะ"
+"text": "ด้านหลัง",
+"norm": "ด้านหลัง"
 },
 {
 "lang": "th",
-"text": "เร็วขึ้นอีกหน่อย",
-"norm": "เร็วขึ้นอีกหน่อย"
+"text": "ข้างหลัง",
+"norm": "ข้างหลัง"
 },
 {
 "lang": "th",
-"text": "ใส่ถุงยาง",
-"norm": "ใส่ถุงยาง"
+"text": "เปลี่ยนท่า",
+"norm": "เปลี่ยนท่า"
 },
 {
 "lang": "th",
-"text": "ฉันไปถึงโรงแรมแล้ว ห้องหมายเลข 915",
-"norm": "ฉันไปถึงโรงแรมแล้ว ห้องหมายเลข 915"
+"text": "เปลี่ยนท่า เอาจากข้างหลัง",
+"norm": "เปลี่ยนท่า เอาจากข้างหลัง"
 },
 {
 "lang": "th",
-"text": "เจ็บไหม เบาๆหน่อย",
-"norm": "เจ็บไหม เบาๆหน่อย"
+"text": "ทั้งหมด",
+"norm": "ทั้งหมด"
 },
 {
 "lang": "th",
-"text": "คิดถึงนะคะ คืนนี้ถ่ายวิดีโอคุยกันหน่อยสิ😘",
-"norm": "คิดถึงนะคะ คืนนี้ถ่ายวิดีโอคุยกันหน่อยสิ😘"
+"text": "ถอดเสื้อผ้าออก ให้หมด",
+"norm": "ถอดเสื้อผ้าออก ให้หมด"
 },
 {
 "lang": "th",
-"text": "อ๊ะ ไม่ได้แล้ว จะเสร็จแล้ว",
-"norm": "อ๊ะ ไม่ได้แล้ว จะเสร็จแล้ว"
+"text": "แค่จับนิดเดียวก็เปียกขนาดนี้แล้ว",
+"norm": "แค่จับนิดเดียวก็เปียกขนาดนี้แล้ว"
 },
 {
 "lang": "th",
-"text": "关键词组全无：ใจร้อน/อารมณ์ร้อน/ขี้โมโห",
-"norm": "关键词组全无：ใจร้อน/อารมณ์ร้อน/ขี้โมโห"
+"text": "หมดแรง",
+"norm": "หมดแรง"
 },
 {
 "lang": "th",
-"text": "เธอมีนิสัยดุร้ายมาก",
-"norm": "เธอมีนิสัยดุร้ายมาก"
+"text": "ขาสั่น",
+"norm": "ขาสั่น"
 },
 {
-"lang": "vi",
-"text": "Cưng, tôi nứng quá",
-"norm": "Cưng, tôi nứng quá"
+"lang": "th",
+"text": "ขาอ่อน",
+"norm": "ขาอ่อน"
 },
 {
-"lang": "vi",
-"text": "Địt em mạnh vào",
-"norm": "Địt em mạnh vào"
+"lang": "th",
+"text": "ซั่ม",
+"norm": "ซั่ม"
 },
 {
-"lang": "vi",
-"text": "Cưỡi lên",
-"norm": "Cưỡi lên"
+"lang": "th",
+"text": "อยากเย็ดเธอจนขาอ่อน",
+"norm": "อยากเย็ดเธอจนขาอ่อน"
 },
 {
-"lang": "vi",
-"text": "Vãi lồn ra mất",
-"norm": "Vãi lồn ra mất"
+"lang": "th",
+"text": "ใหญ่",
+"norm": "ใหญ่"
 },
 {
-"lang": "vi",
-"text": "Bạn ướt nhẹp",
-"norm": "Bạn ướt nhẹp"
+"lang": "th",
+"text": "น้องชาย",
+"norm": "น้องชาย"
 },
 {
-"lang": "vi",
-"text": "Hãy quan hệ tình dục an toàn",
-"norm": "Hãy quan hệ tình dục an toàn"
+"lang": "th",
+"text": "ของพี่",
+"norm": "ของพี่"
 },
 {
-"lang": "vi",
-"text": "Qua nhà tối nay, ở chỗ tôi",
-"norm": "Qua nhà tối nay, ở chỗ tôi"
+"lang": "th",
+"text": "ของพี่ใหญ่มาก หนูชอบ",
+"norm": "ของพี่ใหญ่มาก หนูชอบ"
 },
 {
-"lang": "vi",
-"text": "直译/误译：tổn thương",
-"norm": "直译/误译：tổn thương"
+"lang": "th",
+"text": "ควยพี่ใหญ่มาก ชอบจัง",
+"norm": "ควยพี่ใหญ่มาก ชอบจัง"
 },
 {
-"lang": "vi",
-"text": "关键词组全无：đau",
-"norm": "关键词组全无：đau"
+"lang": "th",
+"text": "แห้ง",
+"norm": "แห้ง"
 },
 {
-"lang": "vi",
-"text": "Bạn ổn chứ? Tôi có làm bạn bị tổn thương không?",
-"norm": "Bạn ổn chứ? Tôi có làm bạn bị tổn thương không?"
+"lang": "th",
+"text": "ทั้งวัน",
+"norm": "ทั้งวัน"
 },
 {
-"lang": "vi",
-"text": "Gửi cho tôi một bức ảnh nhé 😘",
-"norm": "Gửi cho tôi một bức ảnh nhé 😘"
+"lang": "th",
+"text": "ทั้งวันเอาแต่คิดถึงตอนพี่เย็ดหนู",
+"norm": "ทั้งวันเอาแต่คิดถึงตอนพี่เย็ดหนู"
 },
 {
-"lang": "vi",
-"text": "关键词组全无：kẹt xe/tắc đường/tắc",
-"norm": "关键词组全无：kẹt xe/tắc đường/tắc"
+"lang": "th",
+"text": "แน่น",
+"norm": "แน่น"
 },
 {
-"lang": "vi",
-"text": "Bây giờ tôi đang trên đường về nhà, tình hình giao thông thật tồi tệ.",
-"norm": "Bây giờ tôi đang trên đường về nhà, tình hình giao thông thật tồi tệ."
+"lang": "th",
+"text": "ตอดแน่นมาก จะทำพี่แตกแล้ว",
+"norm": "ตอดแน่นมาก จะทำพี่แตกแล้ว"
+},
+{
+"lang": "th",
+"text": "ลิ้ม",
+"norm": "ลิ้ม"
+},
+{
+"lang": "th",
+"text": "ลิ้น",
+"norm": "ลิ้น"
+},
+{
+"lang": "th",
+"text": "ให้พี่ใช้ลิ้นชิมเธอหน่อย",
+"norm": "ให้พี่ใช้ลิ้นชิมเธอหน่อย"
+},
+{
+"lang": "th",
+"text": "เสียง",
+"norm": "เสียง"
+},
+{
+"lang": "th",
+"text": "ได้ยินเธอครางอือๆ พี่ยิ่งอยากเข้าไปใหญ่",
+"norm": "ได้ยินเธอครางอือๆ พี่ยิ่งอยากเข้าไปใหญ่"
+},
+{
+"lang": "th",
+"text": "ปล่อยในปากหนูเลย",
+"norm": "ปล่อยในปากหนูเลย"
+},
+{
+"lang": "th",
+"text": "แตกใส่ปากหนู",
+"norm": "แตกใส่ปากหนู"
 },
 {
 "lang": "th",
-"text": "ฉันอยากให้คุณอยู่ตรงนี้ตอนนี้เลย",
-"norm": "ฉันอยากให้คุณอยู่ตรงนี้ตอนนี้เลย"
+"text": "แบบนี้",
+"norm": "แบบนี้"
 },
 {
 "lang": "th",
-"text": "关键词组全无：ถอด",
-"norm": "关键词组全无：ถอด"
+"text": "ชอบให้พี่ทำแบบนี้ใช่ไหม",
+"norm": "ชอบให้พี่ทำแบบนี้ใช่ไหม"
 },
 {
 "lang": "th",
-"text": "แแก้ผ้า",
-"norm": "แแก้ผ้า"
+"text": "ลึกอีก กระแทกให้สุด",
+"norm": "ลึกอีก กระแทกให้สุด"
 },
 {
 "lang": "th",
-"text": "กระแทกแรงๆ ที่รัก",
-"norm": "กระแทกแรงๆ ที่รัก"
+"text": "นมวัว",
+"norm": "นมวัว"
 },
 {
 "lang": "th",
-"text": "เหี้ยไรวะ จะเสร็จแล้ว",
-"norm": "เหี้ยไรวะ จะเสร็จแล้ว"
+"text": "นุ่ม",
+"norm": "นุ่ม"
 },
 {
 "lang": "th",
-"text": "คุณแฉะมาก",
-"norm": "คุณแฉะมาก"
+"text": "หน้าอก",
+"norm": "หน้าอก"
 },
 {
 "lang": "th",
-"text": "คุณสบายดีไหม? อยากดื่มน้ำหน่อยไหม?",
-"norm": "คุณสบายดีไหม? อยากดื่มน้ำหน่อยไหม?"
+"text": "นมเธอนุ่มมาก",
+"norm": "นมเธอนุ่มมาก"
 },
 {
 "lang": "th",
-"text": "ฉันจองห้องพักไว้แล้ว มาได้ตอนเวลา 9 โมงนะ",
-"norm": "ฉันจองห้องพักไว้แล้ว มาได้ตอนเวลา 9 โมงนะ"
+"text": "อยากให้พี่เย็ดไปด่าไป",
+"norm": "อยากให้พี่เย็ดไปด่าไป"
 },
 {
 "lang": "th",
-"text": "关键词组全无：ใจร้อน/ขี้โมโห/อารมณ์ร้อน",
-"norm": "关键词组全无：ใจร้อน/ขี้โมโห/อารมณ์ร้อน"
+"text": "ก้นงอนจัง อยากตบ",
+"norm": "ก้นงอนจัง อยากตบ"
 },
 {
 "lang": "th",
-"text": "เธอเป็นคนโกรธง่ายจริงๆ",
-"norm": "เธอเป็นคนโกรธง่ายจริงๆ"
+"text": "ตูดงอนมาก อดไม่ได้อยากตี",
+"norm": "ตูดงอนมาก อดไม่ได้อยากตี"
 },
 {
+"lang": "th",
+"text": "หนูเปียกหมดแล้ว รอพี่เสียบเข้ามา",
+"norm": "หนูเปียกหมดแล้ว รอพี่เสียบเข้ามา"
+},
+{
+"lang": "th",
+"text": "จงใจ",
+"norm": "จงใจ"
+},
+{
+"lang": "th",
+"text": "ตั้งใจ",
+"norm": "ตั้งใจ"
+},
+{
+"lang": "th",
+"text": "ยั่ว",
+"norm": "ยั่ว"
+},
+{
+"lang": "th",
+"text": "แต่งตัวแบบนี้ ตั้งใจยั่วพี่ใช่ไหม",
+"norm": "แต่งตัวแบบนี้ ตั้งใจยั่วพี่ใช่ไหม"
+},
+{
+"lang": "th",
+"text": "ริมฝีปาก",
+"norm": "ริมฝีปาก"
+},
+{
+"lang": "th",
+"text": "ปากดูนุ่มจัง อยากจูบ",
+"norm": "ปากดูนุ่มจัง อยากจูบ"
+},
+{
+"lang": "th",
+"text": "ใกล้",
+"norm": "ใกล้"
+},
+{
+"lang": "th",
+"text": "เข้ามาใกล้ๆ สิ ไม่กินหรอก",
+"norm": "เข้ามาใกล้ๆ สิ ไม่กินหรอก"
+},
+{
+"lang": "th",
+"text": "กลิ่น",
+"norm": "กลิ่น"
+},
+{
+"lang": "th",
+"text": "ตัวหอมกลิ่นอะไรเนี่ย ดมแล้วใจสั่นเลย",
+"norm": "ตัวหอมกลิ่นอะไรเนี่ย ดมแล้วใจสั่นเลย"
+},
+{
+"lang": "th",
+"text": "บ้าน",
+"norm": "บ้าน"
+},
+{
+"lang": "th",
+"text": "ดื่ม",
+"norm": "ดื่ม"
+},
+{
+"lang": "th",
+"text": "ไปดื่มต่อที่บ้านเธอไหม",
+"norm": "ไปดื่มต่อที่บ้านเธอไหม"
+},
+{
+"lang": "th",
+"text": "ไม่ถึง",
+"norm": "ไม่ถึง"
+},
+{
+"lang": "th",
+"text": "กระดุม",
+"norm": "กระดุม"
+},
+{
+"lang": "th",
+"text": "ช่วยแกะกระดุมให้หน่อย เอื้อมไม่ถึง",
+"norm": "ช่วยแกะกระดุมให้หน่อย เอื้อมไม่ถึง"
+},
+{
+"lang": "th",
+"text": "อดใจไม่ไหว",
+"norm": "อดใจไม่ไหว"
+},
+{
+"lang": "th",
+"text": "ถ้ายังมองแบบนี้อีก พี่จะทนไม่ไหวแล้วนะ",
+"norm": "ถ้ายังมองแบบนี้อีก พี่จะทนไม่ไหวแล้วนะ"
+},
+{
+"lang": "th",
+"text": "อยู่",
+"norm": "อยู่"
+},
+{
+"lang": "th",
+"text": "อย่ากลับ",
+"norm": "อย่ากลับ"
+},
+{
+"lang": "th",
+"text": "ไม่ต้องกลับ",
+"norm": "ไม่ต้องกลับ"
+},
+{
+"lang": "th",
+"text": "คืนนี้ไม่ต้องกลับ อยู่เป็นเพื่อนเค้านะ",
+"norm": "คืนนี้ไม่ต้องกลับ อยู่เป็นเพื่อนเค้านะ"
+},
+{
+"lang": "th",
+"text": "ตรงนี้",
+"norm": "ตรงนี้"
+},
+{
+"lang": "th",
+"text": "อุ่น",
+"norm": "อุ่น"
+},
+{
+"lang": "th",
+"text": "มือเธออุ่นจัง ลูบตรงนี้หน่อย",
+"norm": "มือเธออุ่นจัง ลูบตรงนี้หน่อย"
+},
+{
+"lang": "th",
+"text": "เร้าใจ",
+"norm": "เร้าใจ"
+},
+{
 "lang": "vi",
-"text": "Cưng, muốn cậu.",
-"norm": "Cưng, muốn cậu."
+"text": "Đi thẳng khoảng hai trăm mét rồi quẹo phải ở ngã tư.",
+"norm": "Đi thẳng khoảng 200 mét rồi quẹo phải ở ngã tư."
 },
 {
 "lang": "vi",
-"text": "Tự cởi ra, từ từ cởi ra cho tôi xem đi.",
-"norm": "Tự cởi ra, từ từ cởi ra cho tôi xem đi."
+"text": "Hai trăm nghìn được không? Được thì em lấy hai cái.",
+"norm": "200.000 được không? Được thì em lấy hai cái."
 },
 {
 "lang": "vi",
-"text": "直译/误译：mở phòng",
-"norm": "直译/误译：mở phòng"
+"text": "Tôi trả một triệu rưỡi, không hơn đâu.",
+"norm": "Tôi trả 1.000.000 rưỡi, không hơn đâu."
 },
 {
 "lang": "vi",
-"text": "Đi khách sạn đi, tôi đã mở phòng rồi.",
-"norm": "Đi khách sạn đi, tôi đã mở phòng rồi."
+"text": "Đôi giày này có size bốn mươi không?",
+"norm": "Đôi giày này có size 40?"
 },
 {
 "lang": "vi",
-"text": "Đeo bao, không đeo thì không được.",
-"norm": "Đeo bao, không đeo thì không được."
+"text": "Tháng này doanh số tăng mười lăm phần trăm.",
+"norm": "Tháng này doanh số tăng 15 phần trăm."
 },
 {
 "lang": "vi",
-"text": "Vừa tắm xong, nhớ anh lắm 😚",
-"norm": "Vừa tắm xong, nhớ anh lắm 😚"
+"text": "Chuyến bay VN254 đi Hà Nội sẽ khởi hành lúc mười bốn giờ ba mươi tại cửa số mười hai.",
+"norm": "Chuyến bay VN254 đi Hà Nội sẽ khởi hành lúc mười bốn giờ 30 tại cửa số 12."
 },
 {
 "lang": "vi",
-"text": "Mệt rồi à? Ngủ đi, anh ôm em.",
-"norm": "Mệt rồi à? Ngủ đi, anh ôm em."
+"text": "Chuyến bay đi Đà Nẵng bị hoãn ba mươi phút do thời tiết xấu.",
+"norm": "Chuyến bay đi Đà Nẵng bị hoãn 30 phút do thời tiết xấu."
 },
 {
 "lang": "vi",
-"text": "À, đúng chỗ đó, tiếp tục đi",
-"norm": "À, đúng chỗ đó, tiếp tục đi"
+"text": "Siêu thị sẽ đóng cửa sau mười lăm phút nữa, xin quý khách nhanh chóng thanh toán.",
+"norm": "Siêu thị sẽ đóng cửa sau 15 phút nữa, xin quý khách nhanh chóng thanh toán."
 },
 {
 "lang": "vi",
-"text": "Đĩa máy tính hỏng rồi, ngày mai phải đi sửa.",
-"norm": "Đĩa máy tính hỏng rồi, ngày mai phải đi sửa."
+"text": "Xe buýt số mười chín đi bến xe Miền Tây đã đến.",
+"norm": "Xe buýt số 19 đi bến xe Miền Tây đã đến."
 },
 {
-"lang": "th",
-"text": "ถอดหมด ถอดทั้งหมด",
-"norm": "ถอดหมด ถอดทั้งหมด"
+"lang": "vi",
+"text": "Cửa lên máy bay sẽ đóng lúc chín giờ năm mươi phút.",
+"norm": "Cửa lên máy bay sẽ đóng lúc chín giờ 50 phút."
 },
 {
-"lang": "th",
-"text": "อืม แฉะจัง",
-"norm": "อืม แฉะจัง"
+"lang": "vi",
+"text": "Nhà ga số một tạm ngừng phục vụ từ hai mươi hai giờ đến năm giờ sáng.",
+"norm": "Nhà ga số một tạm ngừng phục vụ từ 22 giờ đến năm giờ sáng."
 },
 {
-"lang": "th",
-"text": "เร็วหน่อยสิ",
-"norm": "เร็วหน่อยสิ"
+"lang": "vi",
+"text": "Hôm nay nhiệt độ cao nhất ba mươi sáu độ, có mưa rào vào buổi chiều.",
+"norm": "Hôm nay nhiệt độ cao nhất 36 độ, có mưa rào vào buổi chiều."
 },
 {
-"lang": "th",
-"text": "เจ็บไหม ฉันจะ เบาๆหน่อย",
-"norm": "เจ็บไหม ฉันจะ เบาๆหน่อย"
+"lang": "vi",
+"text": "Chuyến bay VJ135 đã đổi sang cửa số hai mươi.",
+"norm": "Chuyến bay VJ135 đã đổi sang cửa số 20."
 },
 {
-"lang": "th",
-"text": "คิดถึงเลย คืนนี้ถ่ายวิดีโอกันหน่อยสิ😘",
-"norm": "คิดถึงเลย คืนนี้ถ่ายวิดีโอกันหน่อยสิ😘"
+"lang": "vi",
+"text": "Chương trình khuyến mãi giảm năm mươi phần trăm áp dụng đến hết Chủ nhật.",
+"norm": "Chương trình khuyến mãi giảm 50 phần trăm áp dụng đến hết Chủ nhật."
 },
 {
-"lang": "th",
-"text": "เธอเป็นคนใจร้อนมาก",
-"norm": "เธอเป็นคนใจร้อนมาก"
+"lang": "vi",
+"text": "Xin mời bệnh nhân số ba mươi hai vào phòng khám số sáu.",
+"norm": "Xin mời bệnh nhân số 32 vào phòng khám số sáu."
+},
+{
+"lang": "vi",
+"text": "Chuyến xe khách đi Vũng Tàu xuất phát lúc sáu giờ mười lăm.",
+"norm": "Chuyến xe khách đi Vũng Tàu xuất phát lúc sáu giờ 15."
 },
 {
 "lang": "vi",
-"text": "Em cậu ướt nhẹp quá",
-"norm": "Em cậu ướt nhẹp quá"
+"text": "Đường cao tốc đang kẹt xe ở km số hai mươi lăm, đề nghị đi đường khác.",
+"norm": "Đường cao tốc đang kẹt xe ở km số 25, đề nghị đi đường khác."
 },
 {
 "lang": "vi",
-"text": "Thôi, quan hệ tình dục an toàn nào",
-"norm": "Thôi, quan hệ tình dục an toàn nào"
+"text": "Hành khách lưu ý, chất lỏng trên một trăm mililít không được mang lên máy bay.",
+"norm": "Hành khách lưu ý, chất lỏng trên 100 mililít không được mang lên máy bay."
 },
 {
 "lang": "vi",
-"text": "Qua nhà tối nay, ở đây của tôi",
-"norm": "Qua nhà tối nay, ở đây của tôi"
+"text": "Bãi biển đóng cửa từ mười tám giờ, cấm tắm biển khi có cờ đỏ.",
+"norm": "Bãi biển đóng cửa từ 18 giờ, cấm tắm biển khi có cờ đỏ."
 },
 {
 "lang": "vi",
-"text": "Em ổn chứ? Mình làm em đau à?",
-"norm": "Em ổn chứ? Mình làm em đau à?"
+"text": "Đây là chuyến tàu cuối cùng trong ngày, khởi hành lúc hai mươi ba giờ.",
+"norm": "Đây là chuyến tàu cuối cùng trong ngày, khởi hành lúc 23 giờ."
 },
 {
 "lang": "vi",
-"text": "Gửi cho tôi một bức ảnh đi 😘",
-"norm": "Gửi cho tôi một bức ảnh đi 😘"
+"text": "Chuyến bay từ Quảng Châu đã hạ cánh lúc mười giờ mười lăm.",
+"norm": "Chuyến bay từ Quảng Châu đã hạ cánh lúc mười giờ 15."
 },
 {
 "lang": "vi",
-"text": "Tớ đang về nhà đây, tắc đường tệ thật.",
-"norm": "Tớ đang về nhà đây, tắc đường tệ thật."
+"text": "Hôm nay tập chân: gánh tạ bốn hiệp, mỗi hiệp mười hai cái.",
+"norm": "Hôm nay tập chân: gánh tạ bốn hiệp, mỗi hiệp 12 cái."
+},
+{
+"lang": "vi",
+"text": "Huyết áp của chị hơi cao, một trăm bốn mươi trên chín mươi.",
+"norm": "Huyết áp của chị hơi cao, 140 trên 90."
+},
+{
+"lang": "vi",
+"text": "Em bé sốt ba mươi chín độ, có cần nhập viện không?",
+"norm": "Em bé sốt 39 độ, có cần nhập viện không?"
+},
+{
+"lang": "vi",
+"text": "Nhà hàng này hết chỗ rồi. Phải đợi bốn mươi phút. Hay mình qua quán bên cạnh?",
+"norm": "Nhà hàng này hết chỗ rồi. Phải đợi 40 phút. Hay mình qua quán bên cạnh?"
+},
+{
+"lang": "vi",
+"text": "xe buýt số ba mươi sáu có đi qua chợ lớn không",
+"norm": "xe buýt số 36 có đi qua chợ lớn không"
+},
+{
+"lang": "th",
+"text": "พรุ่งนี้ช่วยปลุกตอนเจ็ดโมงเช้า",
+"norm": "พรุ่งนี้ช่วยปลุกตอน 07:00"
+},
+{
+"lang": "th",
+"text": "4 ทุ่ม",
+"norm": "22:00"
+},
+{
+"lang": "th",
+"text": "สี่ทุ่ม",
+"norm": "22:00"
+},
+{
+"lang": "th",
+"text": "เนื่องจากหมอกลงจัด ทุกเที่ยวบินเลื่อนไปหลัง 7 โมงเช้าพรุ่งนี้",
+"norm": "เนื่องจากหมอกลงจัด ทุกเที่ยวบินเลื่อนไปหลัง 07:00 พรุ่งนี้"
+},
+{
+"lang": "th",
+"text": "เที่ยงคืน",
+"norm": "00:00"
+},
+{
+"lang": "th",
+"text": "ตลาดกลางคืนเปิดทุกวันพฤหัสถึงวันอาทิตย์ เวลา 18.00 น. ถึงเที่ยงคืน",
+"norm": "ตลาดกลางคืนเปิดทุกวันพฤหัสถึงวันอาทิตย์ เวลา 18.00 น. ถึง 00:00"
+},
+{
+"lang": "th",
+"text": "สระว่ายน้ำเปิด 7 โมงเช้าถึง 3 ทุ่ม เด็กต้องมีผู้ปกครองดูแล",
+"norm": "สระว่ายน้ำเปิด 07:00 ถึง 21:00 เด็กต้องมีผู้ปกครองดูแล"
 },
 {
 "lang": "th",
-"text": "ฉันอยากให้เธออยู่ตรงนี้ตอนนี้เลย",
-"norm": "ฉันอยากให้เธออยู่ตรงนี้ตอนนี้เลย"
+"text": "การซ้อมแผนแผ่นดินไหวจะมีขึ้นวันพุธ 10 โมงเช้า",
+"norm": "การซ้อมแผนแผ่นดินไหวจะมีขึ้นวันพุธ 10:00"
 },
 {
 "lang": "th",
-"text": "แก้ผ้า",
-"norm": "แก้ผ้า"
+"text": "พรุ่งนี้สิบโมงเช้าประชุม อย่ามาสาย",
+"norm": "พรุ่งนี้ 10:00 ประชุม อย่ามาสาย"
 },
 {
 "lang": "th",
-"text": "เฮี้ยไรวะ จะเสร็จแล้ว",
-"norm": "เฮี้ยไรวะ จะเสร็จแล้ว"
+"text": "สวัสดี อยากจองโต๊ะคืนพรุ่งนี้ สี่คน ประมาณหนึ่งทุ่ม",
+"norm": "สวัสดี อยากจองโต๊ะคืนพรุ่งนี้ สี่คน ประมาณ 19:00"
 },
 {
 "lang": "th",
-"text": "เธอนี่แฉะมาก",
-"norm": "เธอนี่แฉะมาก"
+"text": "เราจะไปถึงช้า เครื่องดีเลย์ อย่ายกเลิกห้องนะ น่าจะถึงตอนเที่ยงคืน",
+"norm": "เราจะไปถึงช้า เครื่องดีเลย์ อย่ายกเลิกห้องนะ น่าจะถึงตอน 00:00"
 },
 {
 "lang": "th",
-"text": "โอเคไหม? อยากดื่มน้ำหน่อยเหรอ?",
-"norm": "โอเคไหม? อยากดื่มน้ำหน่อยเหรอ?"
+"text": "ซื้อตั๋วเรือแล้ว ออกเดินทางแปดโมงเช้าพรุ่งนี้ อย่าตื่นสายนะ",
+"norm": "ซื้อตั๋วเรือแล้ว ออกเดินทาง 08:00 พรุ่งนี้ อย่าตื่นสายนะ"
 },
 {
 "lang": "th",
 "text": "关键词组全无：สามทุ่ม/9/21",
 "norm": "关键词组全无： 21:00 /9/21"
-},
-{
-"lang": "th",
-"text": "จองห้องไว้แล้ว มาตอนเก้าเลย",
-"norm": "จองห้องไว้แล้ว มาตอนเก้าเลย"
-},
-{
-"lang": "th",
-"text": "เธอโมโหง่ายมากเลย",
-"norm": "เธอโมโหง่ายมากเลย"
-},
-{
-"lang": "vi",
-"text": "Mày cười đẹp thật đấy, anh hơi rung rinh rồi đây.",
-"norm": "Mày cười đẹp thật đấy, anh hơi rung rinh rồi đây."
-},
-{
-"lang": "vi",
-"text": "Liếm bướm em... đúng, đúng chỗ đó.",
-"norm": "Liếm bướm em... đúng, đúng chỗ đó."
-},
-{
-"lang": "vi",
-"text": "Chổng mông lên nào, anh muốn địt em từ phía sau.",
-"norm": "Chổng mông lên nào, anh muốn địt em từ phía sau."
-},
-{
-"lang": "vi",
-"text": "Cưỡi lên tao, cưỡi lên rồi tự mình làm đi.",
-"norm": "Cưỡi lên tao, cưỡi lên rồi tự mình làm đi."
-},
-{
-"lang": "vi",
-"text": "Em yêu, hôm nay em dâm quá.",
-"norm": "Em yêu, hôm nay em dâm quá."
-},
-{
-"lang": "vi",
-"text": "Con đĩ dâm này, mày có thèm bị địt không?",
-"norm": "Con đĩ dâm này, mày có thèm bị địt không?"
-},
-{
-"lang": "vi",
-"text": "Mày định bắn lên mặt.",
-"norm": "Mày định bắn lên mặt."
-},
-{
-"lang": "vi",
-"text": "Lại đây ôm anh đi, lúc nãy em tuyệt quá đi mất.",
-"norm": "Lại đây ôm anh đi, lúc nãy em tuyệt quá đi mất."
-},
-{
-"lang": "vi",
-"text": "Trước khi làm, mình đeo bao đã nhé?",
-"norm": "Trước khi làm, mình đeo bao đã nhé?"
-},
-{
-"lang": "vi",
-"text": "Gửi vài tấm ảnh gợi cảm cho anh xem nào.",
-"norm": "Gửi vài tấm ảnh gợi cảm cho anh xem nào."
-},
-{
-"lang": "th",
-"text": "ตัวหอมจัง อยากกอดเธอไว้ตลอดเลย",
-"norm": "ตัวหอมจัง อยากกอดเธอไว้ตลอดเลย"
-},
-{
-"lang": "th",
-"text": "ลูบตรงนั้นของฉันสิ ฉันเปียกแล้ว",
-"norm": "ลูบตรงนั้นของฉันสิ ฉันเปียกแล้ว"
-},
-{
-"lang": "th",
-"text": "ขย่มสิ แล้วก็ชักเองนะ",
-"norm": "ขย่มสิ แล้วก็ชักเองนะ"
-},
-{
-"lang": "th",
-"text": "กระแทกแรงๆ... เร็วขึ้นอีกหน่อย อย่าหยุด!",
-"norm": "กระแทกแรงๆ... เร็วขึ้นอีกหน่อย อย่าหยุด!"
-},
-{
-"lang": "th",
-"text": "อีดอกทอง อ้าขาเองสิ",
-"norm": "อีดอกทอง อ้าขาเองสิ"
-},
-{
-"lang": "th",
-"text": "ควยของแกแข็งแล้ว เอาเข้ามาเร็วๆ",
-"norm": "ควยของแกแข็งแล้ว เอาเข้ามาเร็วๆ"
-},
-{
-"lang": "th",
-"text": "แตกมาให้ฉันเลย แตกในให้หมดเลยนะ",
-"norm": "แตกมาให้ฉันเลย แตกในให้หมดเลยนะ"
-},
-{
-"lang": "th",
-"text": "จะดื่มน้ำสักหน่อยไหม? ฉันเช็ดให้นะ?",
-"norm": "จะดื่มน้ำสักหน่อยไหม? ฉันเช็ดให้นะ?"
-},
-{
-"lang": "th",
-"text": "ไม่ใส่ถุงยางฉันก็ไม่เอานะ",
-"norm": "ไม่ใส่ถุงยางฉันก็ไม่เอานะ"
-},
-{
-"lang": "vi",
-"text": "Em dễ thương chết đi được khi đỏ mặt vậy.",
-"norm": "Em dễ thương chết đi được khi đỏ mặt vậy."
-},
-{
-"lang": "vi",
-"text": "Anh muốn nếm em.",
-"norm": "Anh muốn nếm em."
-},
-{
-"lang": "vi",
-"text": "Từ từ thôi… ừ, đúng vậy. Đừng dừng lại.",
-"norm": "Từ từ thôi… ừ, đúng vậy. Đừng dừng lại."
-},
-{
-"lang": "vi",
-"text": "Ngoan lắm. Giờ thì van xin đi.",
-"norm": "Ngoan lắm. Giờ thì van xin đi."
-},
-{
-"lang": "vi",
-"text": "Đụ em đi, daddy.",
-"norm": "Đụ em đi, daddy."
-},
-{
-"lang": "vi",
-"text": "Lồn mày ướt nhẹp vì tao quá.",
-"norm": "Lồn mày ướt nhẹp vì tao quá."
-},
-{
-"lang": "vi",
-"text": "Có cần gì không? Nước à?",
-"norm": "Có cần gì không? Nước à?"
-},
-{
-"lang": "vi",
-"text": "Mình cùng đi xét nghiệm đi trước khi ngừng dùng bao cao su nhé.",
-"norm": "Mình cùng đi xét nghiệm đi trước khi ngừng dùng bao cao su nhé."
-},
-{
-"lang": "vi",
-"text": "Tối nay anh sẽ đặt phòng cho tụi mình nhé.",
-"norm": "Tối nay anh sẽ đặt phòng cho tụi mình nhé."
-},
-{
-"lang": "th",
-"text": "ทำเอาเขินเลยนะ",
-"norm": "ทำเอาเขินเลยนะ"
-},
-{
-"lang": "th",
-"text": "ให้ฉันเลียหีนะ",
-"norm": "ให้ฉันเลียหีนะ"
-},
-{
-"lang": "th",
-"text": "ขย่มฉันสิ",
-"norm": "ขย่มฉันสิ"
-},
-{
-"lang": "th",
-"text": "อีร่านเอ๊ย แกมันอีร่านจริงๆเลยนะ",
-"norm": "อีร่านเอ๊ย แกมันอีร่านจริงๆเลยนะ"
-},
-{
-"lang": "th",
-"text": "อยากให้ควยเธออมนะ",
-"norm": "อยากให้ควยเธออมนะ"
-},
-{
-"lang": "th",
-"text": "แตกในเลยนะ",
-"norm": "แตกในเลยนะ"
-},
-{
-"lang": "th",
-"text": "เหี้ยไรวะ ลึกมากเลย",
-"norm": "เหี้ยไรวะ ลึกมากเลย"
-},
-{
-"lang": "th",
-"text": "เจ็บตรงไหนเหรอ? ฉันจะอาบน้ำให้นะ",
-"norm": "เจ็บตรงไหนเหรอ? ฉันจะอาบน้ำให้นะ"
-},
-{
-"lang": "th",
-"text": "ใส่ถุงยางกันได้มั้ย?",
-"norm": "ใส่ถุงยางกันได้มั้ย?"
-},
-{
-"lang": "vi",
-"text": "Cưng, anh muốn em.",
-"norm": "Cưng, anh muốn em."
-},
-{
-"lang": "vi",
-"text": "Tự cởi đi, từ từ cởi ra cho mình xem nào.",
-"norm": "Tự cởi đi, từ từ cởi ra cho mình xem nào."
-},
-{
-"lang": "vi",
-"text": "Gọi anh yêu",
-"norm": "Gọi anh yêu"
-},
-{
-"lang": "vi",
-"text": "Bố mẹ ơi, khít quá.",
-"norm": "Bố mẹ ơi, khít quá."
-},
-{
-"lang": "vi",
-"text": "Lên khách sạn đi, tao đã đặt phòng xong rồi.",
-"norm": "Lên khách sạn đi, tao đã đặt phòng xong rồi."
-},
-{
-"lang": "vi",
-"text": "Mới tắm xong, nhớ mày muốn chết luôn😚",
-"norm": "Mới tắm xong, nhớ mày muốn chết luôn😚"
-},
-{
-"lang": "vi",
-"text": "Mệt rồi nhỉ? Ngủ đi, anh ôm em.",
-"norm": "Mệt rồi nhỉ? Ngủ đi, anh ôm em."
-},
-{
-"lang": "vi",
-"text": "Á, đúng chỗ đó, tiếp đi.",
-"norm": "Á, đúng chỗ đó, tiếp đi."
-},
-{
-"lang": "vi",
-"text": "Ổ cứng máy tính hỏng rồi, mai phải đi sửa.",
-"norm": "Ổ cứng máy tính hỏng rồi, mai phải đi sửa."
-},
-{
-"lang": "th",
-"text": "ที่รัก เงี่ยนแล้ว",
-"norm": "ที่รัก เงี่ยนแล้ว"
-},
-{
-"lang": "th",
-"text": "ถอดออก ถอดหมดเลย",
-"norm": "ถอดออก ถอดหมดเลย"
-},
-{
-"lang": "th",
-"text": "อืม แฉะจังเลย",
-"norm": "อืม แฉะจังเลย"
-},
-{
-"lang": "th",
-"text": "เร็วขึ้นอีกหน่อยสิ",
-"norm": "เร็วขึ้นอีกหน่อยสิ"
-},
-{
-"lang": "th",
-"text": "ฉันมาถึงโรงแรมแล้ว ห้องเลขที่ 915",
-"norm": "ฉันมาถึงโรงแรมแล้ว ห้องเลขที่ 915"
-},
-{
-"lang": "th",
-"text": "เจ็บไหม ฉันเบาๆหน่อยนะ",
-"norm": "เจ็บไหม ฉันเบาๆหน่อยนะ"
-},
-{
-"lang": "th",
-"text": "คิดถึงนะ คืนนี้คุยกันทางวิดีโอหน่อยมั้ย😘",
-"norm": "คิดถึงนะ คืนนี้คุยกันทางวิดีโอหน่อยมั้ย😘"
-},
-{
-"lang": "th",
-"text": "อ๊า ทนไม่ไหวแล้ว จะเสร็จแล้ว",
-"norm": "อ๊า ทนไม่ไหวแล้ว จะเสร็จแล้ว"
-},
-{
-"lang": "th",
-"text": "直译/误译：ร้อนแรง",
-"norm": "直译/误译：ร้อนแรง"
-},
-{
-"lang": "th",
-"text": "เธอนิสัยร้อนแรงมาก",
-"norm": "เธอนิสัยร้อนแรงมาก"
-},
-{
-"lang": "vi",
-"text": "Cưng, anh nứng quá đi mất.",
-"norm": "Cưng, anh nứng quá đi mất."
-},
-{
-"lang": "vi",
-"text": "Vãi lồn, ra mất rồi",
-"norm": "Vãi lồn, ra mất rồi"
-},
-{
-"lang": "vi",
-"text": "Ướt nhẹp quá đi mất.",
-"norm": "Ướt nhẹp quá đi mất."
-},
-{
-"lang": "vi",
-"text": "Mình quan hệ tình dục an toàn nhé.",
-"norm": "Mình quan hệ tình dục an toàn nhé."
-},
-{
-"lang": "vi",
-"text": "Tối nay qua nhà anh nhé, chỗ anh.",
-"norm": "Tối nay qua nhà anh nhé, chỗ anh."
-},
-{
-"lang": "vi",
-"text": "Em ổn chứ? Anh làm em đau à?",
-"norm": "Em ổn chứ? Anh làm em đau à?"
-},
-{
-"lang": "vi",
-"text": "Gửi mình cái ảnh đi nhé 😘",
-"norm": "Gửi mình cái ảnh đi nhé 😘"
-},
-{
-"lang": "vi",
-"text": "Mình về nhà đây, giao thông tệ kinh luôn.",
-"norm": "Mình về nhà đây, giao thông tệ kinh luôn."
-},
-{
-"lang": "th",
-"text": "แก้ผ้าซะ",
-"norm": "แก้ผ้าซะ"
-},
-{
-"lang": "th",
-"text": "กระแทกแรงๆ นะที่รัก",
-"norm": "กระแทกแรงๆ นะที่รัก"
-},
-{
-"lang": "th",
-"text": "แฉะมากเลยนะ",
-"norm": "แฉะมากเลยนะ"
-},
-{
-"lang": "th",
-"text": "เป็นอะไรไหมจ๊ะ? อยากดื่มน้ำไหม?",
-"norm": "เป็นอะไรไหมจ๊ะ? อยากดื่มน้ำไหม?"
-},
-{
-"lang": "th",
-"text": "จองห้องไว้แล้วนะ มาตอน 9 นะ",
-"norm": "จองห้องไว้แล้วนะ มาตอน 9 นะ"
-},
-{
-"lang": "th",
-"text": "เธอนี่อารมณ์ร้อนจริงๆ",
-"norm": "เธอนี่อารมณ์ร้อนจริงๆ"
-},
-{
-"lang": "vi",
-"text": "Em cười thật đẹp, anh hơi rung động rồi.",
-"norm": "Em cười thật đẹp, anh hơi rung động rồi."
-},
-{
-"lang": "vi",
-"text": "Liếm bướm em... đúng vậy, đúng chỗ đó.",
-"norm": "Liếm bướm em... đúng vậy, đúng chỗ đó."
-},
-{
-"lang": "vi",
-"text": "Chổng mông lên cao hơn nữa, tao sẽ địt mày từ phía sau.",
-"norm": "Chổng mông lên cao hơn nữa, tao sẽ địt mày từ phía sau."
-},
-{
-"lang": "vi",
-"text": "Vợ ơi, hôm nay em dâm quá.",
-"norm": "Vợ ơi, hôm nay em dâm quá."
-},
-{
-"lang": "vi",
-"text": "Con đĩ dâm này, mày có phải là thèm bị địt không?",
-"norm": "Con đĩ dâm này, mày có phải là thèm bị địt không?"
-},
-{
-"lang": "vi",
-"text": "Lại đây ôm nhé, lúc nãy bạn đã tuyệt vời quá.",
-"norm": "Lại đây ôm nhé, lúc nãy bạn đã tuyệt vời quá."
-},
-{
-"lang": "vi",
-"text": "Trước khi làm, chúng ta đeo bao đã nhé?",
-"norm": "Trước khi làm, chúng ta đeo bao đã nhé?"
-},
-{
-"lang": "vi",
-"text": "Gửi cho tôi vài bức ảnh gợi cảm nhé.",
-"norm": "Gửi cho tôi vài bức ảnh gợi cảm nhé."
-},
-{
-"lang": "th",
-"text": "ขย่ม แล้วขยับเอง",
-"norm": "ขย่ม แล้วขยับเอง"
-},
-{
-"lang": "th",
-"text": "ควยของนายแข็งแล้ว เอาเข้ามา",
-"norm": "ควยของนายแข็งแล้ว เอาเข้ามา"
-},
-{
-"lang": "th",
-"text": "แตก แตกในทั้งหมดเลย",
-"norm": "แตก แตกในทั้งหมดเลย"
-},
-{
-"lang": "th",
-"text": "ลึกมาก...จะเสร็จแล้ว!",
-"norm": "ลึกมาก...จะเสร็จแล้ว!"
-},
-{
-"lang": "th",
-"text": "จะดื่มน้ำหน่อยไหม ฉันเช็ดให้นะ?",
-"norm": "จะดื่มน้ำหน่อยไหม ฉันเช็ดให้นะ?"
-},
-{
-"lang": "vi",
-"text": "Bạn thật dễ thương khi đỏ mặt.",
-"norm": "Bạn thật dễ thương khi đỏ mặt."
-},
-{
-"lang": "vi",
-"text": "Tôi muốn nếm thử em.",
-"norm": "Tôi muốn nếm thử em."
-},
-{
-"lang": "vi",
-"text": "Đụ em đi.",
-"norm": "Đụ em đi."
-},
-{
-"lang": "vi",
-"text": "Lồn của cậu ướt nhẹp vì tao.",
-"norm": "Lồn của cậu ướt nhẹp vì tao."
-},
-{
-"lang": "vi",
-"text": "Nuốt tinh nó đi.",
-"norm": "Nuốt tinh nó đi."
-},
-{
-"lang": "vi",
-"text": "Địt, ra mất!",
-"norm": "Địt, ra mất!"
-},
-{
-"lang": "vi",
-"text": "Hãy cùng nhau đi xét nghiệm trước khi chúng ta ngừng sử dụng bao cao su.",
-"norm": "Hãy cùng nhau đi xét nghiệm trước khi chúng ta ngừng sử dụng bao cao su."
-},
-{
-"lang": "vi",
-"text": "Tối nay tôi sẽ đặt phòng cho chúng ta.",
-"norm": "Tối nay tôi sẽ đặt phòng cho chúng ta."
-},
-{
-"lang": "th",
-"text": "คุณทำให้ฉันเขินนะ",
-"norm": "คุณทำให้ฉันเขินนะ"
-},
-{
-"lang": "th",
-"text": "ขย่มฉัน",
-"norm": "ขย่มฉัน"
-},
-{
-"lang": "th",
-"text": "ฉันอยากให้ควยของนายอมอยู่ในปากฉัน",
-"norm": "ฉันอยากให้ควยของนายอมอยู่ในปากฉัน"
-},
-{
-"lang": "th",
-"text": "เหี้ยไรวะ มันลึกมาก",
-"norm": "เหี้ยไรวะ มันลึกมาก"
-},
-{
-"lang": "th",
-"text": "เจ็บตรงไหนเหรอ? เดี๋ยวฉันจะอาบน้ำให้นะ.",
-"norm": "เจ็บตรงไหนเหรอ? เดี๋ยวฉันจะอาบน้ำให้นะ."
-},
-{
-"lang": "vi",
-"text": "Cưng muốn có em.",
-"norm": "Cưng muốn có em."
-},
-{
-"lang": "vi",
-"text": "Tự cởi ra, từ từ cởi ra cho tôi xem.",
-"norm": "Tự cởi ra, từ từ cởi ra cho tôi xem."
-},
-{
-"lang": "vi",
-"text": "Chết tiệt, khít quá.",
-"norm": "Chết tiệt, khít quá."
-},
-{
-"lang": "th",
-"text": "ถอดออก ถอดออกหมด",
-"norm": "ถอดออก ถอดออกหมด"
-},
-{
-"lang": "th",
-"text": "เจ็บไหม ฉันจะเบาๆหน่อย",
-"norm": "เจ็บไหม ฉันจะเบาๆหน่อย"
-},
-{
-"lang": "th",
-"text": "คิดถึงนะ คืนนี้คุยกันทางวิดีโอหน่อยไหม😘",
-"norm": "คิดถึงนะ คืนนี้คุยกันทางวิดีโอหน่อยไหม😘"
-},
-{
-"lang": "th",
-"text": "อ่า ไม่ไหวแล้ว จะเสร็จแล้ว",
-"norm": "อ่า ไม่ไหวแล้ว จะเสร็จแล้ว"
-},
-{
-"lang": "th",
-"text": "เธออารมณ์ร้อนมาก",
-"norm": "เธออารมณ์ร้อนมาก"
-},
-{
-"lang": "th",
-"text": "直译/误译：ต้องการคุณ",
-"norm": "直译/误译：ต้องการคุณ"
-},
-{
-"lang": "th",
-"text": "ฉันต้องการคุณตอนนี้เลย",
-"norm": "ฉันต้องการคุณตอนนี้เลย"
-},
-{
-"lang": "th",
-"text": "คุณไม่เป็นไรใช่ไหม? อยากดื่มน้ำไหม?",
-"norm": "คุณไม่เป็นไรใช่ไหม? อยากดื่มน้ำไหม?"
-},
-{
-"lang": "th",
-"text": "ฉันจองห้องไว้แล้ว มาตอน 9 นะ",
-"norm": "ฉันจองห้องไว้แล้ว มาตอน 9 นะ"
-},
-{
-"lang": "th",
-"text": "เธอนิสัยร้อนจริงๆ",
-"norm": "เธอนิสัยร้อนจริงๆ"
-},
-{
-"lang": "th",
-"text": "ลูบข้างล่างฉันสิ ฉันเปียกแล้ว",
-"norm": "ลูบข้างล่างฉันสิ ฉันเปียกแล้ว"
-},
-{
-"lang": "th",
-"text": "ขย่มสิ แล้วก็ขยับเองนะ",
-"norm": "ขย่มสิ แล้วก็ขยับเองนะ"
-},
-{
-"lang": "th",
-"text": "ควยของเธอแข็งแล้ว เอาเข้ามาเร็วๆ",
-"norm": "ควยของเธอแข็งแล้ว เอาเข้ามาเร็วๆ"
-},
-{
-"lang": "th",
-"text": "จะดื่มน้ำหน่อยไหม? ฉันเช็ดให้นะ?",
-"norm": "จะดื่มน้ำหน่อยไหม? ฉันเช็ดให้นะ?"
-},
-{
-"lang": "th",
-"text": "ไม่ใส่ถุงยางฉันไม่ทำนะ",
-"norm": "ไม่ใส่ถุงยางฉันไม่ทำนะ"
-},
-{
-"lang": "th",
-"text": "ทำเอาเขินจังเลยนะ",
-"norm": "ทำเอาเขินจังเลยนะ"
-},
-{
-"lang": "th",
-"text": "ถอดออก ถอดออกหมดเลย",
-"norm": "ถอดออก ถอดออกหมดเลย"
-},
-{
-"lang": "th",
-"text": "เจ็บไหม เบาๆหน่อยนะ",
-"norm": "เจ็บไหม เบาๆหน่อยนะ"
-},
-{
-"lang": "th",
-"text": "อ่า ทนไม่ไหวแล้ว จะเสร็จแล้ว",
-"norm": "อ่า ทนไม่ไหวแล้ว จะเสร็จแล้ว"
-},
-{
-"lang": "th",
-"text": "เป็นไงบ้างจ๊ะ? อยากดื่มน้ำไหม?",
-"norm": "เป็นไงบ้างจ๊ะ? อยากดื่มน้ำไหม?"
-},
-{
-"lang": "th",
-"text": "จองห้องไว้แล้วนะ มาตอน 9 เลย",
-"norm": "จองห้องไว้แล้วนะ มาตอน 9 เลย"
-},
-{
-"lang": "th",
-"text": "想要了→เงี่ยน（发情）",
-"norm": "想要了→เงี่ยน（发情）"
-},
-{
-"lang": "th",
-"text": "harder→กระแทก（猛插）",
-"norm": "harder→กระแทก（猛插）"
-},
-{
-"lang": "th",
-"text": "เค้า（我，撒娇自称）→他",
-"norm": "เค้า（我，撒娇自称）→他"
-},
-{
-"lang": "th",
-"text": "火爆→ร้อนแรง（性感火辣），应是 ใจร้อน",
-"norm": "火爆→ร้อนแรง（性感火辣），应是 ใจร้อน"
-},
-{
-"lang": "th",
-"text": "เงี่ยน≈想要（另算夸大）",
-"norm": "เงี่ยน≈想要（另算夸大）"
-},
-{
-"lang": "th",
-"text": "แก้ผ้า=脱光",
-"norm": "แก้ผ้า=脱光"
-},
-{
-"lang": "th",
-"text": "เธอหัวร้อนจริงๆนะ",
-"norm": "เธอหัวร้อนจริงๆนะ"
-},
-{
-"lang": "th",
-"text": "หัวร้อน=脾气急",
-"norm": "หัวร้อน=脾气急"
-},
-{
-"lang": "th",
-"text": "ไม่สวมถุง",
-"norm": "ไม่สวมถุง"
-},
-{
-"lang": "th",
-"text": "ไม่ใช้ถุง",
-"norm": "ไม่ใช้ถุง"
-},
-{
-"lang": "th",
-"text": "อย่าใส่ถุง",
-"norm": "อย่าใส่ถุง"
-},
-{
-"lang": "th",
-"text": "ไม่ต้องใส่",
-"norm": "ไม่ต้องใส่"
-},
-{
-"lang": "th",
-"text": "ไม่ใส่ถุง",
-"norm": "ไม่ใส่ถุง"
-},
-{
-"lang": "th",
-"text": "ใส่ถุงก่อนนะ แล้วค่อยเอากัน",
-"norm": "ใส่ถุงก่อนนะ แล้วค่อยเอากัน"
-},
-{
-"lang": "th",
-"text": "ใส่ถุงยางก่อนค่อยทำ",
-"norm": "ใส่ถุงยางก่อนค่อยทำ"
-},
-{
-"lang": "th",
-"text": "ห้ามหยุด",
-"norm": "ห้ามหยุด"
-},
-{
-"lang": "th",
-"text": "ไม่หยุด",
-"norm": "ไม่หยุด"
-},
-{
-"lang": "th",
-"text": "ไม่เอา",
-"norm": "ไม่เอา"
-},
-{
-"lang": "th",
-"text": "ไม่อยาก",
-"norm": "ไม่อยาก"
-},
-{
-"lang": "th",
-"text": "หยุด",
-"norm": "หยุด"
-},
-{
-"lang": "th",
-"text": "หยุดก่อน เค้าไม่อยากแล้ว",
-"norm": "หยุดก่อน เค้าไม่อยากแล้ว"
-},
-{
-"lang": "th",
-"text": "หยุด ไม่อยากทำแล้ว",
-"norm": "หยุด ไม่อยากทำแล้ว"
-},
-{
-"lang": "th",
-"text": "ทำต่อ",
-"norm": "ทำต่อ"
 },
 {
 "lang": "vi",
@@ -5413,5 +5713,3840 @@
 "lang": "vi",
 "text": "Ba trăm năm mươi nghìn một đêm.",
 "norm": "350.000 một đêm."
+},
+{
+"lang": "ru",
+"text": "Ты сегодня такая красивая, что я глаз отвести не могу.",
+"norm": "Ты сегодня такая красивая, что я глаз отвести не могу."
+},
+{
+"lang": "ru",
+"text": "Слушай, а ты всегда так пахнешь или это специально для меня?",
+"norm": "Слушай, а ты всегда так пахнешь или это специально для меня?"
+},
+{
+"lang": "ru",
+"text": "если будешь так на меня смотреть я за себя не ручаюсь",
+"norm": "если будешь так на меня смотреть я за себя не ручаюсь"
+},
+{
+"lang": "ru",
+"text": "Эта юбка тебе слишком идёт. Прям опасно.",
+"norm": "Эта юбка тебе слишком идёт. Прям опасно."
+},
+{
+"lang": "ru",
+"text": "Может, поднимемся ко мне на чашечку кофе?",
+"norm": "Может, поднимемся ко мне на чашечку кофе?"
+},
+{
+"lang": "ru",
+"text": "Я весь вечер думаю только о твоих губах.",
+"norm": "Я весь вечер думаю только о твоих губах."
+},
+{
+"lang": "ru",
+"text": "Ты в курсе, что у тебя охрененная задница?",
+"norm": "Ты в курсе, что у тебя охрененная задница?"
+},
+{
+"lang": "ru",
+"text": "Не дразни меня, а то пожалеешь.",
+"norm": "Не дразни меня, а то пожалеешь."
+},
+{
+"lang": "ru",
+"text": "ты такой горячий сегодня прям мурашки по коже",
+"norm": "ты такой горячий сегодня прям мурашки по коже"
+},
+{
+"lang": "ru",
+"text": "Хочешь, я сниму эту рубашку с тебя прямо здесь?",
+"norm": "Хочешь, я сниму эту рубашку с тебя прямо здесь?"
+},
+{
+"lang": "ru",
+"text": "признавайся ты надела это бельё для меня",
+"norm": "признавайся ты надела это бельё для меня"
+},
+{
+"lang": "ru",
+"text": "Мне нравится, как ты кусаешь губу, когда нервничаешь.",
+"norm": "Мне нравится, как ты кусаешь губу, когда нервничаешь."
+},
+{
+"lang": "ru",
+"text": "С тобой даже танцевать — уже почти секс.",
+"norm": "С тобой даже танцевать — уже почти секс."
+},
+{
+"lang": "ru",
+"text": "Иди сюда, я не кусаюсь. Ну, только если попросишь.",
+"norm": "Иди сюда, я не кусаюсь. Ну, только если попросишь."
+},
+{
+"lang": "ru",
+"text": "Ты ведь знаешь, чего я хочу, правда?",
+"norm": "Ты ведь знаешь, чего я хочу, правда?"
+},
+{
+"lang": "ru",
+"text": "Давай без слов. Просто поцелуй меня.",
+"norm": "Давай без слов. Просто поцелуй меня."
+},
+{
+"lang": "ru",
+"text": "Твой голос по телефону меня заводит.",
+"norm": "Твой голос по телефону меня заводит."
+},
+{
+"lang": "ru",
+"text": "Я бы тебя съела прямо сейчас.",
+"norm": "Я бы тебя съела прямо сейчас."
+},
+{
+"lang": "ru",
+"text": "сядь поближе мне холодно ну и не только холодно",
+"norm": "сядь поближе мне холодно ну и не только холодно"
+},
+{
+"lang": "ru",
+"text": "Ты сегодня спишь у меня, это не обсуждается.",
+"norm": "Ты сегодня спишь у меня, это не обсуждается."
+},
+{
+"lang": "ru",
+"text": "Хватит строить из себя скромницу, я же вижу, что ты хочешь.",
+"norm": "Хватит строить из себя скромницу, я же вижу, что ты хочешь."
+},
+{
+"lang": "ru",
+"text": "Ммм, мне нравится, когда ты так близко.",
+"norm": "Ммм, мне нравится, когда ты так близко."
+},
+{
+"lang": "ru",
+"text": "у тебя такие руки красивые представляю что ими можно делать",
+"norm": "у тебя такие руки красивые представляю что ими можно делать"
+},
+{
+"lang": "ru",
+"text": "Ты флиртуешь со мной или мне кажется?",
+"norm": "Ты флиртуешь со мной или мне кажется?"
+},
+{
+"lang": "ru",
+"text": "Если ты ещё раз так улыбнёшься, я тебя поцелую.",
+"norm": "Если ты ещё раз так улыбнёшься, я тебя поцелую."
+},
+{
+"lang": "ru",
+"text": "Я весь день хожу возбуждённый из-за твоего сообщения.",
+"norm": "Я весь день хожу возбуждённый из-за твоего сообщения."
+},
+{
+"lang": "ru",
+"text": "расстегни ещё одну пуговку да вот так",
+"norm": "расстегни ещё одну пуговку да вот так"
+},
+{
+"lang": "ru",
+"text": "Я хочу проснуться завтра рядом с тобой.",
+"norm": "Я хочу проснуться завтра рядом с тобой."
+},
+{
+"lang": "ru",
+"text": "Ты мне снилась. И сон был очень неприличный.",
+"norm": "Ты мне снилась. И сон был очень неприличный."
+},
+{
+"lang": "ru",
+"text": "Пошли отсюда, я хочу тебя без свидетелей.",
+"norm": "Пошли отсюда, я хочу тебя без свидетелей."
+},
+{
+"lang": "ru",
+"text": "Не смотри так, я и так еле держусь.",
+"norm": "Не смотри так, я и так еле держусь."
+},
+{
+"lang": "ru",
+"text": "Хочу почувствовать твою кожу.",
+"norm": "Хочу почувствовать твою кожу."
+},
+{
+"lang": "ru",
+"text": "Ты пахнешь как грех.",
+"norm": "Ты пахнешь как грех."
+},
+{
+"lang": "ru",
+"text": "А ты целуешься так же хорошо, как выглядишь?",
+"norm": "А ты целуешься так же хорошо, как выглядишь?"
+},
+{
+"lang": "ru",
+"text": "ещё один бокал и я сама к тебе приставать начну",
+"norm": "ещё один бокал и я сама к тебе приставать начну"
+},
+{
+"lang": "ru",
+"text": "Эй красавчик, свободен сегодня вечером?",
+"norm": "Эй красавчик, свободен сегодня вечером?"
+},
+{
+"lang": "ru",
+"text": "Мне нравится, когда ты командуешь.",
+"norm": "Мне нравится, когда ты командуешь."
+},
+{
+"lang": "ru",
+"text": "Я не ношу трусики сегодня. Просто чтоб ты знал.",
+"norm": "Я не ношу трусики сегодня. Просто чтоб ты знал."
+},
+{
+"lang": "ru",
+"text": "слушай а давай сбежим с этой вечеринки ко мне",
+"norm": "слушай а давай сбежим с этой вечеринки ко мне"
+},
+{
+"lang": "ru",
+"text": "Ты такой серьёзный. Хочу посмотреть, какой ты в постели.",
+"norm": "Ты такой серьёзный. Хочу посмотреть, какой ты в постели."
+},
+{
+"lang": "ru",
+"text": "Ты ведь не против, если я положу руку тебе на колено?",
+"norm": "Ты ведь не против, если я положу руку тебе на колено?"
+},
+{
+"lang": "ru",
+"text": "Я хочу тебя. Вот прямо сейчас.",
+"norm": "Я хочу тебя. Вот прямо сейчас."
+},
+{
+"lang": "ru",
+"text": "сними с меня лифчик медленно",
+"norm": "сними с меня лифчик медленно"
+},
+{
+"lang": "ru",
+"text": "Поцелуй меня в шею, вот здесь.",
+"norm": "Поцелуй меня в шею, вот здесь."
+},
+{
+"lang": "ru",
+"text": "Ммм, продолжай, мне очень нравится.",
+"norm": "Ммм, продолжай, мне очень нравится."
+},
+{
+"lang": "ru",
+"text": "Я хочу облизать тебя всю.",
+"norm": "Я хочу облизать тебя всю."
+},
+{
+"lang": "ru",
+"text": "Дай я сам тебя раздену.",
+"norm": "Дай я сам тебя раздену."
+},
+{
+"lang": "ru",
+"text": "Потрогай меня там. Да, ниже.",
+"norm": "Потрогай меня там. Да, ниже."
+},
+{
+"lang": "ru",
+"text": "У тебя уже стоит, я чувствую.",
+"norm": "У тебя уже стоит, я чувствую."
+},
+{
+"lang": "ru",
+"text": "Ты вся мокрая, малышка.",
+"norm": "Ты вся мокрая, малышка."
+},
+{
+"lang": "ru",
+"text": "не торопись я хочу растянуть удовольствие",
+"norm": "не торопись я хочу растянуть удовольствие"
+},
+{
+"lang": "ru",
+"text": "Поласкай мне грудь языком.",
+"norm": "Поласкай мне грудь языком."
+},
+{
+"lang": "ru",
+"text": "Хочу, чтобы ты взяла его в рот.",
+"norm": "Хочу, чтобы ты взяла его в рот."
+},
+{
+"lang": "ru",
+"text": "Давай я тебе отлижу.",
+"norm": "Давай я тебе отлижу."
+},
+{
+"lang": "ru",
+"text": "Раздвинь ножки, я хочу посмотреть на тебя.",
+"norm": "Раздвинь ножки, я хочу посмотреть на тебя."
+},
+{
+"lang": "ru",
+"text": "ну давай ещё чуть-чуть поцелуй меня там ещё",
+"norm": "ну давай ещё чуть-чуть поцелуй меня там ещё"
+},
+{
+"lang": "ru",
+"text": "Твои соски такие твёрдые.",
+"norm": "Твои соски такие твёрдые."
+},
+{
+"lang": "ru",
+"text": "Погладь меня по внутренней стороне бедра.",
+"norm": "Погладь меня по внутренней стороне бедра."
+},
+{
+"lang": "ru",
+"text": "укуси меня за ушко легонько",
+"norm": "укуси меня за ушко легонько"
+},
+{
+"lang": "ru",
+"text": "Я хочу, чтобы ты сначала кончила от моих пальцев.",
+"norm": "Я хочу, чтобы ты сначала кончила от моих пальцев."
+},
+{
+"lang": "ru",
+"text": "Медленнее… Да, вот так, не останавливайся.",
+"norm": "Медленнее… Да, вот так, не останавливайся."
+},
+{
+"lang": "ru",
+"text": "Сожми его покрепче рукой.",
+"norm": "Сожми его покрепче рукой."
+},
+{
+"lang": "ru",
+"text": "Сделай мне минет, пожалуйста.",
+"norm": "Сделай мне минет, пожалуйста."
+},
+{
+"lang": "ru",
+"text": "Я обожаю, когда ты целуешь мне живот.",
+"norm": "Я обожаю, когда ты целуешь мне живот."
+},
+{
+"lang": "ru",
+"text": "Давай сначала в душ вместе?",
+"norm": "Давай сначала в душ вместе?"
+},
+{
+"lang": "ru",
+"text": "Сними трусы. Я хочу тебя видеть целиком.",
+"norm": "Сними трусы. Я хочу тебя видеть целиком."
+},
+{
+"lang": "ru",
+"text": "ты так красиво стонешь",
+"norm": "ты так красиво стонешь"
+},
+{
+"lang": "ru",
+"text": "Поиграй с моими сосками.",
+"norm": "Поиграй с моими сосками."
+},
+{
+"lang": "ru",
+"text": "Положи руку мне на член.",
+"norm": "Положи руку мне на член."
+},
+{
+"lang": "ru",
+"text": "Ой, щекотно! Нет, не останавливайся.",
+"norm": "Ой, щекотно! Нет, не останавливайся."
+},
+{
+"lang": "ru",
+"text": "Я хочу, чтобы ты меня долго ласкал.",
+"norm": "Я хочу, чтобы ты меня долго ласкал."
+},
+{
+"lang": "ru",
+"text": "Лизни ещё раз. Ох, да.",
+"norm": "Лизни ещё раз. Ох, да."
+},
+{
+"lang": "ru",
+"text": "Я уже вся течу, хватит меня мучить.",
+"norm": "Я уже вся течу, хватит меня мучить."
+},
+{
+"lang": "ru",
+"text": "Расстегни мне ширинку зубами.",
+"norm": "Расстегни мне ширинку зубами."
+},
+{
+"lang": "ru",
+"text": "можно я тебя свяжу шарфом совсем слегка",
+"norm": "можно я тебя свяжу шарфом совсем слегка"
+},
+{
+"lang": "ru",
+"text": "Ты такая гладкая везде.",
+"norm": "Ты такая гладкая везде."
+},
+{
+"lang": "ru",
+"text": "Подразни меня ещё немного.",
+"norm": "Подразни меня ещё немного."
+},
+{
+"lang": "ru",
+"text": "Встань на колени.",
+"norm": "Встань на колени."
+},
+{
+"lang": "ru",
+"text": "Мне нравится чувствовать твоё дыхание там.",
+"norm": "Мне нравится чувствовать твоё дыхание там."
+},
+{
+"lang": "ru",
+"text": "Пососи мне пальчик.",
+"norm": "Пососи мне пальчик."
+},
+{
+"lang": "ru",
+"text": "Я хочу тебя уже внутри, но давай ещё поиграем.",
+"norm": "Я хочу тебя уже внутри, но давай ещё поиграем."
+},
+{
+"lang": "ru",
+"text": "Поверни голову, я поцелую тебя за ухом.",
+"norm": "Поверни голову, я поцелую тебя за ухом."
+},
+{
+"lang": "ru",
+"text": "так хорошо ммм ещё ещё вот тут",
+"norm": "так хорошо ммм ещё ещё вот тут"
+},
+{
+"lang": "ru",
+"text": "Сними с меня всё, кроме чулок.",
+"norm": "Сними с меня всё, кроме чулок."
+},
+{
+"lang": "ru",
+"text": "Быстрее! Да, быстрее!",
+"norm": "Быстрее! Да, быстрее!"
+},
+{
+"lang": "ru",
+"text": "Глубже, милый, глубже.",
+"norm": "Глубже, милый, глубже."
+},
+{
+"lang": "ru",
+"text": "трахни меня сзади",
+"norm": "трахни меня сзади"
+},
+{
+"lang": "ru",
+"text": "Не останавливайся, я сейчас кончу!",
+"norm": "Не останавливайся, я сейчас кончу!"
+},
+{
+"lang": "ru",
+"text": "Я кончаю… а-а-а!",
+"norm": "Я кончаю… а-а-а!"
+},
+{
+"lang": "ru",
+"text": "Медленнее, а то я сразу кончу.",
+"norm": "Медленнее, а то я сразу кончу."
+},
+{
+"lang": "ru",
+"text": "Ты такая узкая, охренеть.",
+"norm": "Ты такая узкая, охренеть."
+},
+{
+"lang": "ru",
+"text": "Сядь на меня сверху.",
+"norm": "Сядь на меня сверху."
+},
+{
+"lang": "ru",
+"text": "Сильнее! Еби меня сильнее!",
+"norm": "Сильнее! Еби меня сильнее!"
+},
+{
+"lang": "ru",
+"text": "Тебе хорошо? Скажи мне.",
+"norm": "Тебе хорошо? Скажи мне."
+},
+{
+"lang": "ru",
+"text": "да вот так вот здесь не меняй ничего",
+"norm": "да вот так вот здесь не меняй ничего"
+},
+{
+"lang": "ru",
+"text": "Подожди, давай сменим позу.",
+"norm": "Подожди, давай сменим позу."
+},
+{
+"lang": "ru",
+"text": "Хочу видеть твоё лицо, когда ты кончаешь.",
+"norm": "Хочу видеть твоё лицо, когда ты кончаешь."
+},
+{
+"lang": "ru",
+"text": "Кончи в меня.",
+"norm": "Кончи в меня."
+},
+{
+"lang": "ru",
+"text": "Кончи мне на грудь.",
+"norm": "Кончи мне на грудь."
+},
+{
+"lang": "ru",
+"text": "Шлёпни меня по попе. Сильнее.",
+"norm": "Шлёпни меня по попе. Сильнее."
+},
+{
+"lang": "ru",
+"text": "Ох блядь, как же хорошо.",
+"norm": "Ох блядь, как же хорошо."
+},
+{
+"lang": "ru",
+"text": "Держи меня за волосы.",
+"norm": "Держи меня за волосы."
+},
+{
+"lang": "ru",
+"text": "ещё ещё ещё не останавливайся",
+"norm": "ещё ещё ещё не останавливайся"
+},
+{
+"lang": "ru",
+"text": "Ты чувствуешь, как я в тебе?",
+"norm": "Ты чувствуешь, как я в тебе?"
+},
+{
+"lang": "ru",
+"text": "Перевернись на живот.",
+"norm": "Перевернись на живот."
+},
+{
+"lang": "ru",
+"text": "Подними ногу мне на плечо.",
+"norm": "Подними ногу мне на плечо."
+},
+{
+"lang": "ru",
+"text": "Я сейчас кончу, можно в тебя?",
+"norm": "Я сейчас кончу, можно в тебя?"
+},
+{
+"lang": "ru",
+"text": "Нет, не в меня, вытащи!",
+"norm": "Нет, не в меня, вытащи!"
+},
+{
+"lang": "ru",
+"text": "Ой, полегче, мне больно.",
+"norm": "Ой, полегче, мне больно."
+},
+{
+"lang": "ru",
+"text": "Так нормально? Не больно?",
+"norm": "Так нормально? Не больно?"
+},
+{
+"lang": "ru",
+"text": "обожаю твой член",
+"norm": "обожаю твой член"
+},
+{
+"lang": "ru",
+"text": "Скажи, что ты моя.",
+"norm": "Скажи, что ты моя."
+},
+{
+"lang": "ru",
+"text": "Да, папочка, да!",
+"norm": "Да, папочка, да!"
+},
+{
+"lang": "ru",
+"text": "Трахай меня, как свою шлюху.",
+"norm": "Трахай меня, как свою шлюху."
+},
+{
+"lang": "ru",
+"text": "Я хочу кончить вместе с тобой.",
+"norm": "Я хочу кончить вместе с тобой."
+},
+{
+"lang": "ru",
+"text": "Ты меня с ума сводишь, когда так двигаешься.",
+"norm": "Ты меня с ума сводишь, когда так двигаешься."
+},
+{
+"lang": "ru",
+"text": "Только не выходи, побудь ещё внутри.",
+"norm": "Только не выходи, побудь ещё внутри."
+},
+{
+"lang": "ru",
+"text": "блин я уже почти почти вот-вот",
+"norm": "блин я уже почти почти вот-вот"
+},
+{
+"lang": "ru",
+"text": "поработай язычком пока я у тебя во рту",
+"norm": "поработай язычком пока я у тебя во рту"
+},
+{
+"lang": "ru",
+"text": "Глотай. Всё до капли.",
+"norm": "Глотай. Всё до капли."
+},
+{
+"lang": "ru",
+"text": "Хочу в попку. Можно?",
+"norm": "Хочу в попку. Можно?"
+},
+{
+"lang": "ru",
+"text": "Только со смазкой и потихоньку.",
+"norm": "Только со смазкой и потихоньку."
+},
+{
+"lang": "ru",
+"text": "Ты так глубоко, я чувствую тебя всего.",
+"norm": "Ты так глубоко, я чувствую тебя всего."
+},
+{
+"lang": "ru",
+"text": "Ну давай, сучка, покажи, как ты умеешь.",
+"norm": "Ну давай, сучка, покажи, как ты умеешь."
+},
+{
+"lang": "ru",
+"text": "Задуши меня чуть-чуть. Только чуть-чуть.",
+"norm": "Задуши меня чуть-чуть. Только чуть-чуть."
+},
+{
+"lang": "ru",
+"text": "Я не могу больше, я сейчас взорвусь.",
+"norm": "Я не могу больше, я сейчас взорвусь."
+},
+{
+"lang": "ru",
+"text": "иди ко мне полежи рядом",
+"norm": "иди ко мне полежи рядом"
+},
+{
+"lang": "ru",
+"text": "Это было охренительно.",
+"norm": "Это было охренительно."
+},
+{
+"lang": "ru",
+"text": "Тебе принести воды?",
+"norm": "Тебе принести воды?"
+},
+{
+"lang": "ru",
+"text": "Ты в порядке? Я не сделал тебе больно?",
+"norm": "Ты в порядке? Я не сделал тебе больно?"
+},
+{
+"lang": "ru",
+"text": "Я до сих пор вся дрожу.",
+"norm": "Я до сих пор вся дрожу."
+},
+{
+"lang": "ru",
+"text": "Обними меня и не отпускай.",
+"norm": "Обними меня и не отпускай."
+},
+{
+"lang": "ru",
+"text": "Давай просто полежим так немного.",
+"norm": "Давай просто полежим так немного."
+},
+{
+"lang": "ru",
+"text": "У меня ноги не слушаются после тебя.",
+"norm": "У меня ноги не слушаются после тебя."
+},
+{
+"lang": "ru",
+"text": "ты лучший любовник в моей жизни",
+"norm": "ты лучший любовник в моей жизни"
+},
+{
+"lang": "ru",
+"text": "Мне так спокойно с тобой.",
+"norm": "Мне так спокойно с тобой."
+},
+{
+"lang": "ru",
+"text": "Ты кончила? Честно скажи.",
+"norm": "Ты кончила? Честно скажи."
+},
+{
+"lang": "ru",
+"text": "Да, два раза, если что.",
+"norm": "Да, два раза, если что."
+},
+{
+"lang": "ru",
+"text": "Пойдём в душ вместе?",
+"norm": "Пойдём в душ вместе?"
+},
+{
+"lang": "ru",
+"text": "Я вся липкая, дай салфетку.",
+"norm": "Я вся липкая, дай салфетку."
+},
+{
+"lang": "ru",
+"text": "Хочу уснуть у тебя на груди.",
+"norm": "Хочу уснуть у тебя на груди."
+},
+{
+"lang": "ru",
+"text": "Это был лучший секс за последние годы.",
+"norm": "Это был лучший секс за последние годы."
+},
+{
+"lang": "ru",
+"text": "ты такой нежный после этого",
+"norm": "ты такой нежный после этого"
+},
+{
+"lang": "ru",
+"text": "Простыни надо менять, мы всё залили.",
+"norm": "Простыни надо менять, мы всё залили."
+},
+{
+"lang": "ru",
+"text": "Погладь меня по спине, пожалуйста.",
+"norm": "Погладь меня по спине, пожалуйста."
+},
+{
+"lang": "ru",
+"text": "мне так хорошо щас вообще ничего не хочу",
+"norm": "мне так хорошо щас вообще ничего не хочу"
+},
+{
+"lang": "ru",
+"text": "Я тебя люблю. Это не из-за секса, правда.",
+"norm": "Я тебя люблю. Это не из-за секса, правда."
+},
+{
+"lang": "ru",
+"text": "Тебе не холодно? Давай под одеяло.",
+"norm": "Тебе не холодно? Давай под одеяло."
+},
+{
+"lang": "ru",
+"text": "Ты весь мокрый, иди вытру.",
+"norm": "Ты весь мокрый, иди вытру."
+},
+{
+"lang": "ru",
+"text": "Мне понравилось, как ты меня держал.",
+"norm": "Мне понравилось, как ты меня держал."
+},
+{
+"lang": "ru",
+"text": "повторим через полчасика",
+"norm": "повторим через полчасика"
+},
+{
+"lang": "ru",
+"text": "Дай мне отдышаться, ненасытный.",
+"norm": "Дай мне отдышаться, ненасытный."
+},
+{
+"lang": "ru",
+"text": "Я буду улыбаться весь завтрашний день.",
+"norm": "Я буду улыбаться весь завтрашний день."
+},
+{
+"lang": "ru",
+"text": "Скажи честно, тебе было хорошо?",
+"norm": "Скажи честно, тебе было хорошо?"
+},
+{
+"lang": "ru",
+"text": "У тебя на шее засос, извини.",
+"norm": "У тебя на шее засос, извини."
+},
+{
+"lang": "ru",
+"text": "Давай закажем пиццу, я проголодалась.",
+"norm": "Давай закажем пиццу, я проголодалась."
+},
+{
+"lang": "ru",
+"text": "Ты останешься до утра?",
+"norm": "Ты останешься до утра?"
+},
+{
+"lang": "ru",
+"text": "Не уходи. Ещё пять минуточек.",
+"norm": "Не уходи. Ещё пять минуточек."
+},
+{
+"lang": "ru",
+"text": "я не думала что смогу так громко кричать",
+"norm": "я не думала что смогу так громко кричать"
+},
+{
+"lang": "ru",
+"text": "Ты сегодня был просто зверь.",
+"norm": "Ты сегодня был просто зверь."
+},
+{
+"lang": "ru",
+"text": "Спасибо, что был таким бережным.",
+"norm": "Спасибо, что был таким бережным."
+},
+{
+"lang": "ru",
+"text": "Поцелуй меня ещё раз перед сном.",
+"norm": "Поцелуй меня ещё раз перед сном."
+},
+{
+"lang": "ru",
+"text": "У тебя такое довольное лицо.",
+"norm": "У тебя такое довольное лицо."
+},
+{
+"lang": "ru",
+"text": "Я тебе синяк на бедре оставил, прости.",
+"norm": "Я тебе синяк на бедре оставил, прости."
+},
+{
+"lang": "ru",
+"text": "Ты мне натёр всё, но оно того стоило.",
+"norm": "Ты мне натёр всё, но оно того стоило."
+},
+{
+"lang": "ru",
+"text": "Давай поваляемся в кровати до обеда.",
+"norm": "Давай поваляемся в кровати до обеда."
+},
+{
+"lang": "ru",
+"text": "мне нужно в туалет сейчас вернусь",
+"norm": "мне нужно в туалет сейчас вернусь"
+},
+{
+"lang": "ru",
+"text": "Обожаю засыпать голой рядом с тобой.",
+"norm": "Обожаю засыпать голой рядом с тобой."
+},
+{
+"lang": "ru",
+"text": "А тебе как больше нравится — сверху или снизу?",
+"norm": "А тебе как больше нравится — сверху или снизу?"
+},
+{
+"lang": "ru",
+"text": "Я люблю, когда меня немного душат.",
+"norm": "Я люблю, когда меня немного душат."
+},
+{
+"lang": "ru",
+"text": "У меня ни разу не было оргазма с парнем.",
+"norm": "У меня ни разу не было оргазма с парнем."
+},
+{
+"lang": "ru",
+"text": "Мой бывший вообще не умел лизать.",
+"norm": "Мой бывший вообще не умел лизать."
+},
+{
+"lang": "ru",
+"text": "Ты когда-нибудь пробовал втроём?",
+"norm": "Ты когда-нибудь пробовал втроём?"
+},
+{
+"lang": "ru",
+"text": "Мне нравится, когда девушка проявляет инициативу.",
+"norm": "Мне нравится, когда девушка проявляет инициативу."
+},
+{
+"lang": "ru",
+"text": "я обожаю анал если честно",
+"norm": "я обожаю анал если честно"
+},
+{
+"lang": "ru",
+"text": "Только не надо кончать мне в лицо, я это не люблю.",
+"norm": "Только не надо кончать мне в лицо, я это не люблю."
+},
+{
+"lang": "ru",
+"text": "Сколько у тебя было партнёров?",
+"norm": "Сколько у тебя было партнёров?"
+},
+{
+"lang": "ru",
+"text": "Честно? Человек десять, наверное.",
+"norm": "Честно? Человек десять, наверное."
+},
+{
+"lang": "ru",
+"text": "Я быстро кончаю от куни.",
+"norm": "Я быстро кончаю от куни."
+},
+{
+"lang": "ru",
+"text": "Мне нравится грубый секс, но без синяков.",
+"norm": "Мне нравится грубый секс, но без синяков."
+},
+{
+"lang": "ru",
+"text": "У меня фетиш на ступни, не пугайся.",
+"norm": "У меня фетиш на ступни, не пугайся."
+},
+{
+"lang": "ru",
+"text": "Я никогда не делала минет до тебя.",
+"norm": "Я никогда не делала минет до тебя."
+},
+{
+"lang": "ru",
+"text": "мне больше нравится утренний секс",
+"norm": "мне больше нравится утренний секс"
+},
+{
+"lang": "ru",
+"text": "Я иногда смотрю порно, чтобы завестись.",
+"norm": "Я иногда смотрю порно, чтобы завестись."
+},
+{
+"lang": "ru",
+"text": "Мне нравится, когда ты говоришь мне грязные слова.",
+"norm": "Мне нравится, когда ты говоришь мне грязные слова."
+},
+{
+"lang": "ru",
+"text": "А ты сквиртишь? Мне просто интересно.",
+"norm": "А ты сквиртишь? Мне просто интересно."
+},
+{
+"lang": "ru",
+"text": "Я сплю голой, всегда.",
+"norm": "Я сплю голой, всегда."
+},
+{
+"lang": "ru",
+"text": "У меня очень чувствительные соски.",
+"norm": "У меня очень чувствительные соски."
+},
+{
+"lang": "ru",
+"text": "Я не люблю, когда торопятся. Мне нужно время, чтобы разогреться.",
+"norm": "Я не люблю, когда торопятся. Мне нужно время, чтобы разогреться."
+},
+{
+"lang": "ru",
+"text": "Однажды мы занимались сексом в лифте.",
+"norm": "Однажды мы занимались сексом в лифте."
+},
+{
+"lang": "ru",
+"text": "мне нравится когда меня связывают",
+"norm": "мне нравится когда меня связывают"
+},
+{
+"lang": "ru",
+"text": "Я больше по женщинам, но с мужчинами тоже бывало.",
+"norm": "Я больше по женщинам, но с мужчинами тоже бывало."
+},
+{
+"lang": "ru",
+"text": "у меня с бывшей секс был раз в месяц прикинь",
+"norm": "у меня с бывшей секс был раз в месяц прикинь"
+},
+{
+"lang": "ru",
+"text": "Я легко возбуждаюсь, достаточно поцелуя в шею.",
+"norm": "Я легко возбуждаюсь, достаточно поцелуя в шею."
+},
+{
+"lang": "ru",
+"text": "Мне нравится долгий секс, часа на два.",
+"norm": "Мне нравится долгий секс, часа на два."
+},
+{
+"lang": "ru",
+"text": "Ты любишь, когда тебя шлёпают?",
+"norm": "Ты любишь, когда тебя шлёпают?"
+},
+{
+"lang": "ru",
+"text": "Я ни разу не пробовал секс-игрушки.",
+"norm": "Я ни разу не пробовал секс-игрушки."
+},
+{
+"lang": "ru",
+"text": "Для меня поцелуи важнее самого секса.",
+"norm": "Для меня поцелуи важнее самого секса."
+},
+{
+"lang": "ru",
+"text": "мне нравится когда ты сверху и смотришь мне в глаза",
+"norm": "мне нравится когда ты сверху и смотришь мне в глаза"
+},
+{
+"lang": "ru",
+"text": "Я мастурбирую почти каждый день.",
+"norm": "Я мастурбирую почти каждый день."
+},
+{
+"lang": "ru",
+"text": "Мне стыдно признаться, но я люблю, когда меня называют шлюшкой.",
+"norm": "Мне стыдно признаться, но я люблю, когда меня называют шлюшкой."
+},
+{
+"lang": "ru",
+"text": "Секс в машине — это не моё, неудобно.",
+"norm": "Секс в машине — это не моё, неудобно."
+},
+{
+"lang": "ru",
+"text": "Мой самый долгий раз был всю ночь.",
+"norm": "Мой самый долгий раз был всю ночь."
+},
+{
+"lang": "ru",
+"text": "Я люблю, когда кусают за плечи.",
+"norm": "Я люблю, когда кусают за плечи."
+},
+{
+"lang": "ru",
+"text": "Тебе нравятся волосатые или бритые?",
+"norm": "Тебе нравятся волосатые или бритые?"
+},
+{
+"lang": "ru",
+"text": "Я всегда бреюсь там полностью.",
+"norm": "Я всегда бреюсь там полностью."
+},
+{
+"lang": "ru",
+"text": "с ним я впервые кончила от проникновения",
+"norm": "с ним я впервые кончила от проникновения"
+},
+{
+"lang": "ru",
+"text": "Мне нравится, когда мужчина стонет.",
+"norm": "Мне нравится, когда мужчина стонет."
+},
+{
+"lang": "ru",
+"text": "Я люблю пожёстче, ты не стесняйся.",
+"norm": "Я люблю пожёстче, ты не стесняйся."
+},
+{
+"lang": "ru",
+"text": "Расскажи свою самую грязную фантазию.",
+"norm": "Расскажи свою самую грязную фантазию."
+},
+{
+"lang": "ru",
+"text": "Я купила новый вибратор, хочешь попробовать на мне?",
+"norm": "Я купила новый вибратор, хочешь попробовать на мне?"
+},
+{
+"lang": "ru",
+"text": "Где зарядка от моей игрушки? Она опять села.",
+"norm": "Где зарядка от моей игрушки? Она опять села."
+},
+{
+"lang": "ru",
+"text": "давай возьмём наручники в постель",
+"norm": "давай возьмём наручники в постель"
+},
+{
+"lang": "ru",
+"text": "Включи на максимум. Ох…",
+"norm": "Включи на максимум. Ох…"
+},
+{
+"lang": "ru",
+"text": "Я хочу, чтобы ты вставил мне анальную пробку.",
+"norm": "Я хочу, чтобы ты вставил мне анальную пробку."
+},
+{
+"lang": "ru",
+"text": "Этот дилдо слишком большой, давай поменьше.",
+"norm": "Этот дилдо слишком большой, давай поменьше."
+},
+{
+"lang": "ru",
+"text": "Повязка на глаза — это так возбуждает.",
+"norm": "Повязка на глаза — это так возбуждает."
+},
+{
+"lang": "ru",
+"text": "Ты помыл игрушки после прошлого раза?",
+"norm": "Ты помыл игрушки после прошлого раза?"
+},
+{
+"lang": "ru",
+"text": "Купим смазку на водной основе, она для силикона лучше.",
+"norm": "Купим смазку на водной основе, она для силикона лучше."
+},
+{
+"lang": "ru",
+"text": "Я хочу кончить от вибратора, пока ты меня целуешь.",
+"norm": "Я хочу кончить от вибратора, пока ты меня целуешь."
+},
+{
+"lang": "ru",
+"text": "попробуем эрекционное кольцо говорят дольше держится",
+"norm": "попробуем эрекционное кольцо говорят дольше держится"
+},
+{
+"lang": "ru",
+"text": "Пульт у тебя. Включай, когда захочешь.",
+"norm": "Пульт у тебя. Включай, когда захочешь."
+},
+{
+"lang": "ru",
+"text": "В ресторане с вибратором в трусиках — это было безумие.",
+"norm": "В ресторане с вибратором в трусиках — это было безумие."
+},
+{
+"lang": "ru",
+"text": "Мне нравятся шёлковые верёвки, они не натирают.",
+"norm": "Мне нравятся шёлковые верёвки, они не натирают."
+},
+{
+"lang": "ru",
+"text": "Давай закажем в секс-шопе что-нибудь новенькое.",
+"norm": "Давай закажем в секс-шопе что-нибудь новенькое."
+},
+{
+"lang": "ru",
+"text": "это вакуумный стимулятор он реально за две минуты доводит",
+"norm": "это вакуумный стимулятор он реально за две минуты доводит"
+},
+{
+"lang": "ru",
+"text": "Плётка мягкая, не бойся, больно не будет.",
+"norm": "Плётка мягкая, не бойся, больно не будет."
+},
+{
+"lang": "ru",
+"text": "Я хочу двойной: и тебя, и игрушку одновременно.",
+"norm": "Я хочу двойной: и тебя, и игрушку одновременно."
+},
+{
+"lang": "ru",
+"text": "не забудь батарейки для кролика",
+"norm": "не забудь батарейки для кролика"
+},
+{
+"lang": "ru",
+"text": "Можно я надену на тебя ошейник сегодня?",
+"norm": "Можно я надену на тебя ошейник сегодня?"
+},
+{
+"lang": "ru",
+"text": "Эта игрушка водонепроницаемая, возьмём её в ванну.",
+"norm": "Эта игрушка водонепроницаемая, возьмём её в ванну."
+},
+{
+"lang": "ru",
+"text": "Тебе нравится мастурбатор, который я подарила?",
+"norm": "Тебе нравится мастурбатор, который я подарила?"
+},
+{
+"lang": "ru",
+"text": "Надень этот кружевной комплект, я его тебе купил.",
+"norm": "Надень этот кружевной комплект, я его тебе купил."
+},
+{
+"lang": "ru",
+"text": "Выключи, выключи, я больше не могу!",
+"norm": "Выключи, выключи, я больше не могу!"
+},
+{
+"lang": "ru",
+"text": "Помнишь, мы хотели попробовать страпон?",
+"norm": "Помнишь, мы хотели попробовать страпон?"
+},
+{
+"lang": "ru",
+"text": "Зажимы на соски — только на минутку.",
+"norm": "Зажимы на соски — только на минутку."
+},
+{
+"lang": "ru",
+"text": "убери игрушки мама приезжает в гости",
+"norm": "убери игрушки мама приезжает в гости"
+},
+{
+"lang": "ru",
+"text": "Я держу вибратор в тумбочке, если что.",
+"norm": "Я держу вибратор в тумбочке, если что."
+},
+{
+"lang": "ru",
+"text": "Хочу видеть, как ты играешь с собой этой штукой.",
+"norm": "Хочу видеть, как ты играешь с собой этой штукой."
+},
+{
+"lang": "ru",
+"text": "Смазка закончилась, а я без неё не хочу.",
+"norm": "Смазка закончилась, а я без неё не хочу."
+},
+{
+"lang": "ru",
+"text": "Этот мини-вибратор тихий, никто не услышит.",
+"norm": "Этот мини-вибратор тихий, никто не услышит."
+},
+{
+"lang": "ru",
+"text": "Давай поиграем с кубиками льда.",
+"norm": "Давай поиграем с кубиками льда."
+},
+{
+"lang": "ru",
+"text": "Пробку надо сначала смазать, иначе больно.",
+"norm": "Пробку надо сначала смазать, иначе больно."
+},
+{
+"lang": "ru",
+"text": "Ты меня так связал, что я не могу пошевелиться.",
+"norm": "Ты меня так связал, что я не могу пошевелиться."
+},
+{
+"lang": "ru",
+"text": "слушай а давай купим качели для секса ну эти на дверь",
+"norm": "слушай а давай купим качели для секса ну эти на дверь"
+},
+{
+"lang": "ru",
+"text": "Я выбрала розовый, он красивее.",
+"norm": "Я выбрала розовый, он красивее."
+},
+{
+"lang": "ru",
+"text": "Расскажи, какие игрушки у тебя уже есть.",
+"norm": "Расскажи, какие игрушки у тебя уже есть."
+},
+{
+"lang": "ru",
+"text": "Насадка на палец — для начала самое то.",
+"norm": "Насадка на палец — для начала самое то."
+},
+{
+"lang": "ru",
+"text": "С игрушкой я кончаю быстрее, чем с тобой, не обижайся.",
+"norm": "С игрушкой я кончаю быстрее, чем с тобой, не обижайся."
+},
+{
+"lang": "ru",
+"text": "Эта поза с подушкой для секса — огонь.",
+"norm": "Эта поза с подушкой для секса — огонь."
+},
+{
+"lang": "ru",
+"text": "Я хочу видео-вибратор, который ты сможешь включать из другого города.",
+"norm": "Я хочу видео-вибратор, который ты сможешь включать из другого города."
+},
+{
+"lang": "ru",
+"text": "Наручники с мехом не больно, честно.",
+"norm": "Наручники с мехом не больно, честно."
+},
+{
+"lang": "ru",
+"text": "презерватив есть",
+"norm": "презерватив есть"
+},
+{
+"lang": "ru",
+"text": "Без резинки не буду, даже не проси.",
+"norm": "Без резинки не буду, даже не проси."
+},
+{
+"lang": "ru",
+"text": "Надень гондон, пожалуйста.",
+"norm": "Надень гондон, пожалуйста."
+},
+{
+"lang": "ru",
+"text": "Я на таблетках, можно без презерватива.",
+"norm": "Я на таблетках, можно без презерватива."
+},
+{
+"lang": "ru",
+"text": "Блин, он порвался!",
+"norm": "Блин, он порвался!"
+},
+{
+"lang": "ru",
+"text": "Надо купить таблетку экстренной контрацепции.",
+"norm": "Надо купить таблетку экстренной контрацепции."
+},
+{
+"lang": "ru",
+"text": "У меня спираль, так что не переживай.",
+"norm": "У меня спираль, так что не переживай."
+},
+{
+"lang": "ru",
+"text": "Какой у тебя размер? Эти тебе маловаты.",
+"norm": "Какой у тебя размер? Эти тебе маловаты."
+},
+{
+"lang": "ru",
+"text": "давай сначала сдадим анализы потом можно без защиты",
+"norm": "давай сначала сдадим анализы потом можно без защиты"
+},
+{
+"lang": "ru",
+"text": "Ты когда последний раз проверялся на ЗППП?",
+"norm": "Ты когда последний раз проверялся на ЗППП?"
+},
+{
+"lang": "ru",
+"text": "У меня задержка три дня, я волнуюсь.",
+"norm": "У меня задержка три дня, я волнуюсь."
+},
+{
+"lang": "ru",
+"text": "Тест отрицательный, фух.",
+"norm": "Тест отрицательный, фух."
+},
+{
+"lang": "ru",
+"text": "Презервативы в бардачке, принеси.",
+"norm": "Презервативы в бардачке, принеси."
+},
+{
+"lang": "ru",
+"text": "Я хочу без резинки, ну пожалуйста. — Нет, я сказала.",
+"norm": "Я хочу без резинки, ну пожалуйста. — Нет, я сказала."
+},
+{
+"lang": "ru",
+"text": "Ультратонкие, ты почти ничего не почувствуешь.",
+"norm": "Ультратонкие, ты почти ничего не почувствуешь."
+},
+{
+"lang": "ru",
+"text": "С ребристыми прикольнее, давай эти.",
+"norm": "С ребристыми прикольнее, давай эти."
+},
+{
+"lang": "ru",
+"text": "я не хочу пока детей так что предохраняемся всегда",
+"norm": "я не хочу пока детей так что предохраняемся всегда"
+},
+{
+"lang": "ru",
+"text": "Прерванный акт — это не защита, ты в курсе?",
+"norm": "Прерванный акт — это не защита, ты в курсе?"
+},
+{
+"lang": "ru",
+"text": "Он соскользнул внутри, кажется.",
+"norm": "Он соскользнул внутри, кажется."
+},
+{
+"lang": "ru",
+"text": "Пойдём в аптеку, купим пачку на ночь.",
+"norm": "Пойдём в аптеку, купим пачку на ночь."
+},
+{
+"lang": "ru",
+"text": "у меня есть с клубникой будешь",
+"norm": "у меня есть с клубникой будешь"
+},
+{
+"lang": "ru",
+"text": "Я вытащил вовремя, не волнуйся. — Это не считается!",
+"norm": "Я вытащил вовремя, не волнуйся. — Это не считается!"
+},
+{
+"lang": "ru",
+"text": "Мне от латекса плохо, есть без латекса?",
+"norm": "Мне от латекса плохо, есть без латекса?"
+},
+{
+"lang": "ru",
+"text": "Женский презерватив пробовала когда-нибудь?",
+"norm": "Женский презерватив пробовала когда-нибудь?"
+},
+{
+"lang": "ru",
+"text": "я посчитала сегодня опасный день",
+"norm": "я посчитала сегодня опасный день"
+},
+{
+"lang": "ru",
+"text": "Надень сразу, а не в последний момент.",
+"norm": "Надень сразу, а не в последний момент."
+},
+{
+"lang": "ru",
+"text": "Я забыла выпить таблетку вчера, нужен презерватив.",
+"norm": "Я забыла выпить таблетку вчера, нужен презерватив."
+},
+{
+"lang": "ru",
+"text": "Давай оральный тоже с защитой, мы же недавно знакомы.",
+"norm": "Давай оральный тоже с защитой, мы же недавно знакомы."
+},
+{
+"lang": "ru",
+"text": "Сними и надень новый, перед тем как в попку.",
+"norm": "Сними и надень новый, перед тем как в попку."
+},
+{
+"lang": "ru",
+"text": "Ты кончил в презерватив? Проверь, не протёк?",
+"norm": "Ты кончил в презерватив? Проверь, не протёк?"
+},
+{
+"lang": "ru",
+"text": "Я сделал вазэктомию, детей не будет.",
+"norm": "Я сделал вазэктомию, детей не будет."
+},
+{
+"lang": "ru",
+"text": "Если что, я куплю тест завтра утром.",
+"norm": "Если что, я куплю тест завтра утром."
+},
+{
+"lang": "ru",
+"text": "кто-то должен был взять резинки и это была не я",
+"norm": "кто-то должен был взять резинки и это была не я"
+},
+{
+"lang": "ru",
+"text": "Мы уже год вместе, можно уже без резинок?",
+"norm": "Мы уже год вместе, можно уже без резинок?"
+},
+{
+"lang": "ru",
+"text": "Я не против, но только после теста на ВИЧ.",
+"norm": "Я не против, но только после теста на ВИЧ."
+},
+{
+"lang": "ru",
+"text": "Он у тебя не помещается в стандартный? Купим XL.",
+"norm": "Он у тебя не помещается в стандартный? Купим XL."
+},
+{
+"lang": "ru",
+"text": "Ой, я чувствую, что-то не так, ты в презервативе?",
+"norm": "Ой, я чувствую, что-то не так, ты в презервативе?"
+},
+{
+"lang": "ru",
+"text": "Не надо мне лекций, просто надень.",
+"norm": "Не надо мне лекций, просто надень."
+},
+{
+"lang": "ru",
+"text": "Свечи противозачаточные тоже вариант.",
+"norm": "Свечи противозачаточные тоже вариант."
+},
+{
+"lang": "ru",
+"text": "Моя гинеколог советует кольцо, а не таблетки.",
+"norm": "Моя гинеколог советует кольцо, а не таблетки."
+},
+{
+"lang": "ru",
+"text": "если залетишь решим вместе но давай не доводить",
+"norm": "если залетишь решим вместе но давай не доводить"
+},
+{
+"lang": "ru",
+"text": "Я всегда ношу парочку в кошельке.",
+"norm": "Я всегда ношу парочку в кошельке."
+},
+{
+"lang": "ru",
+"text": "Ты точно хочешь? Можем остановиться в любой момент.",
+"norm": "Ты точно хочешь? Можем остановиться в любой момент."
+},
+{
+"lang": "ru",
+"text": "Стоп. Мне неприятно.",
+"norm": "Стоп. Мне неприятно."
+},
+{
+"lang": "ru",
+"text": "Хорошо, останавливаюсь. Всё нормально?",
+"norm": "Хорошо, останавливаюсь. Всё нормально?"
+},
+{
+"lang": "ru",
+"text": "Не сегодня, ладно? Я устала.",
+"norm": "Не сегодня, ладно? Я устала."
+},
+{
+"lang": "ru",
+"text": "Конечно, без проблем. Давай просто обнимемся.",
+"norm": "Конечно, без проблем. Давай просто обнимемся."
+},
+{
+"lang": "ru",
+"text": "Можно я тебя поцелую?",
+"norm": "Можно я тебя поцелую?"
+},
+{
+"lang": "ru",
+"text": "да да можно",
+"norm": "да да можно"
+},
+{
+"lang": "ru",
+"text": "Если что-то не так — скажи, и я сразу перестану.",
+"norm": "Если что-то не так — скажи, и я сразу перестану."
+},
+{
+"lang": "ru",
+"text": "Давай договоримся о стоп-слове. Пусть будет «ананас».",
+"norm": "Давай договоримся о стоп-слове. Пусть будет «ананас»."
+},
+{
+"lang": "ru",
+"text": "Ананас! Ананас!",
+"norm": "Ананас! Ананас!"
+},
+{
+"lang": "ru",
+"text": "Мне нравится, но в попу не надо.",
+"norm": "Мне нравится, но в попу не надо."
+},
+{
+"lang": "ru",
+"text": "Хорошо, туда не буду. Спасибо, что сказала.",
+"norm": "Хорошо, туда не буду. Спасибо, что сказала."
+},
+{
+"lang": "ru",
+"text": "Я хочу, но давай помедленнее, я нервничаю.",
+"norm": "Я хочу, но давай помедленнее, я нервничаю."
+},
+{
+"lang": "ru",
+"text": "Можно снять с тебя футболку? — Давай.",
+"norm": "Можно снять с тебя футболку? — Давай."
+},
+{
+"lang": "ru",
+"text": "подожди мне нужна пауза",
+"norm": "подожди мне нужна пауза"
+},
+{
+"lang": "ru",
+"text": "Нет — значит нет, я понял.",
+"norm": "Нет — значит нет, я понял."
+},
+{
+"lang": "ru",
+"text": "Я передумала, давай не будем.",
+"norm": "Я передумала, давай не будем."
+},
+{
+"lang": "ru",
+"text": "Окей, никаких проблем, ты ничего мне не должна.",
+"norm": "Окей, никаких проблем, ты ничего мне не должна."
+},
+{
+"lang": "ru",
+"text": "Тебе так нормально или слишком сильно?",
+"norm": "Тебе так нормально или слишком сильно?"
+},
+{
+"lang": "ru",
+"text": "Сильнее можно. Я скажу, если перебор.",
+"norm": "Сильнее можно. Я скажу, если перебор."
+},
+{
+"lang": "ru",
+"text": "Мне сейчас не хочется секса, просто побудь рядом.",
+"norm": "Мне сейчас не хочется секса, просто побудь рядом."
+},
+{
+"lang": "ru",
+"text": "Я не готова пока к сексу, давай подождём.",
+"norm": "Я не готова пока к сексу, давай подождём."
+},
+{
+"lang": "ru",
+"text": "Скажи «да» вслух, мне важно это услышать.",
+"norm": "Скажи «да» вслух, мне важно это услышать."
+},
+{
+"lang": "ru",
+"text": "Да, я хочу тебя, трахни меня.",
+"norm": "Да, я хочу тебя, трахни меня."
+},
+{
+"lang": "ru",
+"text": "Убери руку, пожалуйста. Мне это не нравится.",
+"norm": "Убери руку, пожалуйста. Мне это не нравится."
+},
+{
+"lang": "ru",
+"text": "Прости, я не хотел. Больше не буду.",
+"norm": "Прости, я не хотел. Больше не буду."
+},
+{
+"lang": "ru",
+"text": "Душить — нет, это мне не по кайфу.",
+"norm": "Душить — нет, это мне не по кайфу."
+},
+{
+"lang": "ru",
+"text": "мне больно стоп стоп подожди",
+"norm": "мне больно стоп стоп подожди"
+},
+{
+"lang": "ru",
+"text": "Всё, всё, я остановился, дыши.",
+"norm": "Всё, всё, я остановился, дыши."
+},
+{
+"lang": "ru",
+"text": "Ты пьяная, давай не сегодня, ладно?",
+"norm": "Ты пьяная, давай не сегодня, ладно?"
+},
+{
+"lang": "ru",
+"text": "Можно я тебя свяжу? Если нет — ничего страшного.",
+"norm": "Можно я тебя свяжу? Если нет — ничего страшного."
+},
+{
+"lang": "ru",
+"text": "Я согласна, но только если ты наденешь презерватив.",
+"norm": "Я согласна, но только если ты наденешь презерватив."
+},
+{
+"lang": "ru",
+"text": "Ты можешь сказать «нет» в любой момент, даже посреди.",
+"norm": "Ты можешь сказать «нет» в любой момент, даже посреди."
+},
+{
+"lang": "ru",
+"text": "Хочешь, я сверху? Или тебе так удобнее?",
+"norm": "Хочешь, я сверху? Или тебе так удобнее?"
+},
+{
+"lang": "ru",
+"text": "Я не против, если ты будешь снимать. Но лицо не надо.",
+"norm": "Я не против, если ты будешь снимать. Но лицо не надо."
+},
+{
+"lang": "ru",
+"text": "Удали это видео, я передумала.",
+"norm": "Удали это видео, я передумала."
+},
+{
+"lang": "ru",
+"text": "Удалил при тебе, смотри.",
+"norm": "Удалил при тебе, смотри."
+},
+{
+"lang": "ru",
+"text": "Я не хочу, чтобы ты кончал в рот, ладно?",
+"norm": "Я не хочу, чтобы ты кончал в рот, ладно?"
+},
+{
+"lang": "ru",
+"text": "мне нужно немного времени чтобы снова захотеть",
+"norm": "мне нужно немного времени чтобы снова захотеть"
+},
+{
+"lang": "ru",
+"text": "Ты уверена? Ты как-то притихла.",
+"norm": "Ты уверена? Ты как-то притихла."
+},
+{
+"lang": "ru",
+"text": "Всё хорошо, просто мне очень приятно, продолжай.",
+"norm": "Всё хорошо, просто мне очень приятно, продолжай."
+},
+{
+"lang": "ru",
+"text": "Давай проверять друг друга по ходу, хорошо?",
+"norm": "Давай проверять друг друга по ходу, хорошо?"
+},
+{
+"lang": "ru",
+"text": "Я в душе. Одна. Скучно.",
+"norm": "Я в душе. Одна. Скучно."
+},
+{
+"lang": "ru",
+"text": "Пришли фотку, я хочу видеть, что на тебе надето.",
+"norm": "Пришли фотку, я хочу видеть, что на тебе надето."
+},
+{
+"lang": "ru",
+"text": "на мне ничего нет совсем ничего",
+"norm": "на мне ничего нет совсем ничего"
+},
+{
+"lang": "ru",
+"text": "Не могу сосредоточиться на работе, думаю о твоём члене.",
+"norm": "Не могу сосредоточиться на работе, думаю о твоём члене."
+},
+{
+"lang": "ru",
+"text": "Вечером ты моя. Готовься.",
+"norm": "Вечером ты моя. Готовься."
+},
+{
+"lang": "ru",
+"text": "У меня стоит от одного твоего сообщения.",
+"norm": "У меня стоит от одного твоего сообщения."
+},
+{
+"lang": "ru",
+"text": "Скинь голосовое, хочу слышать, как ты стонешь.",
+"norm": "Скинь голосовое, хочу слышать, как ты стонешь."
+},
+{
+"lang": "ru",
+"text": "Что ты со мной сделаешь, когда я приду?",
+"norm": "Что ты со мной сделаешь, когда я приду?"
+},
+{
+"lang": "ru",
+"text": "Сначала раздену, потом свяжу, а дальше узнаешь.",
+"norm": "Сначала раздену, потом свяжу, а дальше узнаешь."
+},
+{
+"lang": "ru",
+"text": "Я трогаю себя и думаю о тебе.",
+"norm": "Я трогаю себя и думаю о тебе."
+},
+{
+"lang": "ru",
+"text": "стёрла твою фотку а то кто-нибудь увидит",
+"norm": "стёрла твою фотку а то кто-нибудь увидит"
+},
+{
+"lang": "ru",
+"text": "хочу тебя пиздец как приезжай",
+"norm": "хочу тебя пиздец как приезжай"
+},
+{
+"lang": "ru",
+"text": "Ты уже мокрая? Признавайся.",
+"norm": "Ты уже мокрая? Признавайся."
+},
+{
+"lang": "ru",
+"text": "Ещё как. Трусики можно выжимать.",
+"norm": "Ещё как. Трусики можно выжимать."
+},
+{
+"lang": "ru",
+"text": "Завтра надень юбку без белья.",
+"norm": "Завтра надень юбку без белья."
+},
+{
+"lang": "ru",
+"text": "Как только закроется дверь — ты на коленях.",
+"norm": "Как только закроется дверь — ты на коленях."
+},
+{
+"lang": "ru",
+"text": "Хватит слать такие фото, я в метро!",
+"norm": "Хватит слать такие фото, я в метро!"
+},
+{
+"lang": "ru",
+"text": "Это я в новом белье. Нравится?",
+"norm": "Это я в новом белье. Нравится?"
+},
+{
+"lang": "ru",
+"text": "спокойной ночи мне приснится твой язык",
+"norm": "спокойной ночи мне приснится твой язык"
+},
+{
+"lang": "ru",
+"text": "Ты так меня вчера оттрахал, что я хожу с трудом.",
+"norm": "Ты так меня вчера оттрахал, что я хожу с трудом."
+},
+{
+"lang": "ru",
+"text": "Я хочу кончить тебе на живот. Сегодня.",
+"norm": "Я хочу кончить тебе на живот. Сегодня."
+},
+{
+"lang": "ru",
+"text": "Пиши мне что-нибудь грязное, я в ванной.",
+"norm": "Пиши мне что-нибудь грязное, я в ванной."
+},
+{
+"lang": "ru",
+"text": "Сейчас пришлю кое-что, только не открывай при людях.",
+"norm": "Сейчас пришлю кое-что, только не открывай при людях."
+},
+{
+"lang": "ru",
+"text": "Я твой. Делай со мной что хочешь.",
+"norm": "Я твой. Делай со мной что хочешь."
+},
+{
+"lang": "ru",
+"text": "Отправила по ошибке маме не то фото, убей меня.",
+"norm": "Отправила по ошибке маме не то фото, убей меня."
+},
+{
+"lang": "ru",
+"text": "Ты онлайн? Я лежу и трогаю себя.",
+"norm": "Ты онлайн? Я лежу и трогаю себя."
+},
+{
+"lang": "ru",
+"text": "скинь фотку попки ну пожалуйста",
+"norm": "скинь фотку попки ну пожалуйста"
+},
+{
+"lang": "ru",
+"text": "Мне не терпится почувствовать тебя внутри.",
+"norm": "Мне не терпится почувствовать тебя внутри."
+},
+{
+"lang": "ru",
+"text": "Ты где? Я уже без трусов жду.",
+"norm": "Ты где? Я уже без трусов жду."
+},
+{
+"lang": "ru",
+"text": "Через 10 минут буду. Раздевайся.",
+"norm": "Через 10 минут буду. Раздевайся."
+},
+{
+"lang": "ru",
+"text": "Я посмотрел твоё видео раз двадцать.",
+"norm": "Я посмотрел твоё видео раз двадцать."
+},
+{
+"lang": "ru",
+"text": "Твои сиськи на этом фото — это преступление.",
+"norm": "Твои сиськи на этом фото — это преступление."
+},
+{
+"lang": "ru",
+"text": "Удали переписку после, ладно?",
+"norm": "Удали переписку после, ладно?"
+},
+{
+"lang": "ru",
+"text": "Хочу, чтобы ты оседлала меня прямо на кухне.",
+"norm": "Хочу, чтобы ты оседлала меня прямо на кухне."
+},
+{
+"lang": "ru",
+"text": "если ответишь через минуту получишь награду",
+"norm": "если ответишь через минуту получишь награду"
+},
+{
+"lang": "ru",
+"text": "Я на совещании и у меня встал. Спасибо тебе.",
+"norm": "Я на совещании и у меня встал. Спасибо тебе."
+},
+{
+"lang": "ru",
+"text": "Покажи, как ты это делаешь. Видео, а не фото.",
+"norm": "Покажи, как ты это делаешь. Видео, а не фото."
+},
+{
+"lang": "ru",
+"text": "Ночью приду и разбужу тебя языком.",
+"norm": "Ночью приду и разбужу тебя языком."
+},
+{
+"lang": "ru",
+"text": "Бля, ты сводишь меня с ума этими смсками.",
+"norm": "Бля, ты сводишь меня с ума этими смсками."
+},
+{
+"lang": "ru",
+"text": "Жду твой член. Можешь не ужинать.",
+"norm": "Жду твой член. Можешь не ужинать."
+},
+{
+"lang": "ru",
+"text": "Ты мне должен оргазм за вчерашнее.",
+"norm": "Ты мне должен оргазм за вчерашнее."
+},
+{
+"lang": "ru",
+"text": "Охуеть, вот это ты меня оттрахал.",
+"norm": "Охуеть, вот это ты меня оттрахал."
+},
+{
+"lang": "ru",
+"text": "ебать какая ты горячая",
+"norm": "ебать какая ты горячая"
+},
+{
+"lang": "ru",
+"text": "Я хочу тебя выебать до потери сознания.",
+"norm": "Я хочу тебя выебать до потери сознания."
+},
+{
+"lang": "ru",
+"text": "Твоя пизда такая мокрая.",
+"norm": "Твоя пизда такая мокрая."
+},
+{
+"lang": "ru",
+"text": "Соси, сучка.",
+"norm": "Соси, сучка."
+},
+{
+"lang": "ru",
+"text": "Ни хуя себе у тебя хуй.",
+"norm": "Ни хуя себе у тебя хуй."
+},
+{
+"lang": "ru",
+"text": "Блядь, я опять кончил слишком быстро.",
+"norm": "Блядь, я опять кончил слишком быстро."
+},
+{
+"lang": "ru",
+"text": "Залупа вся в смазке, ммм.",
+"norm": "Залупа вся в смазке, ммм."
+},
+{
+"lang": "ru",
+"text": "Я хочу дрочить, глядя на тебя.",
+"norm": "Я хочу дрочить, глядя на тебя."
+},
+{
+"lang": "ru",
+"text": "пошла на хуй со своими претензиями шучу иди сюда",
+"norm": "пошла на хуй со своими претензиями шучу иди сюда"
+},
+{
+"lang": "ru",
+"text": "Сосёшь охуенно, просто охуенно.",
+"norm": "Сосёшь охуенно, просто охуенно."
+},
+{
+"lang": "ru",
+"text": "Отъеби меня как следует.",
+"norm": "Отъеби меня как следует."
+},
+{
+"lang": "ru",
+"text": "Ебёмся до утра, без вариантов.",
+"norm": "Ебёмся до утра, без вариантов."
+},
+{
+"lang": "ru",
+"text": "Ты пиздец какой твёрдый.",
+"norm": "Ты пиздец какой твёрдый."
+},
+{
+"lang": "ru",
+"text": "Дай мне свой хер.",
+"norm": "Дай мне свой хер."
+},
+{
+"lang": "ru",
+"text": "Ты что, обдолбался? Хуйню несёшь.",
+"norm": "Ты что, обдолбался? Хуйню несёшь."
+},
+{
+"lang": "ru",
+"text": "Сиськи у неё — охуенные.",
+"norm": "Сиськи у неё — охуенные."
+},
+{
+"lang": "ru",
+"text": "задница огонь хочу её мять",
+"norm": "задница огонь хочу её мять"
+},
+{
+"lang": "ru",
+"text": "Ну ты и шлюха. Мне нравится.",
+"norm": "Ну ты и шлюха. Мне нравится."
+},
+{
+"lang": "ru",
+"text": "Ёбаный в рот, как же хорошо.",
+"norm": "Ёбаный в рот, как же хорошо."
+},
+{
+"lang": "ru",
+"text": "Мне похуй, кто услышит, кричи.",
+"norm": "Мне похуй, кто услышит, кричи."
+},
+{
+"lang": "ru",
+"text": "Хуёво, что у тебя сегодня месячные.",
+"norm": "Хуёво, что у тебя сегодня месячные."
+},
+{
+"lang": "ru",
+"text": "Затрахала ты меня, ненасытная.",
+"norm": "Затрахала ты меня, ненасытная."
+},
+{
+"lang": "th",
+"text": "ในสระว่ายน้ำตอนตีสอง ไม่มีใครแล้ว ถอดได้",
+"norm": "ในสระว่ายน้ำตอน 02:00 ไม่มีใครแล้ว ถอดได้"
+},
+{
+"lang": "th",
+"text": "แฟนใหม่พี่ทำไม่ได้แบบเค้า ไม่งั้นพี่คงไม่ทักมาตีสอง",
+"norm": "แฟนใหม่พี่ทำไม่ได้แบบเค้า ไม่งั้นพี่คงไม่ทักมา 02:00"
+},
+{
+"lang": "th",
+"text": "ใจตรงกันแล้ว สองทุ่มเจอที่ห้อง ไม่ต้องใส่ชั้นในมานะ",
+"norm": "ใจตรงกันแล้ว 20:00 เจอที่ห้อง ไม่ต้องใส่ชั้นในมานะ"
+},
+{
+"lang": "th",
+"text": "ใครส่งข้อความมาตอนตีหนึ่ง ทำไมต้องคว่ำจอด้วย",
+"norm": "ใครส่งข้อความมาตอน 01:00 ทำไมต้องคว่ำจอด้วย"
+},
+{
+"lang": "th",
+"text": "ตอนนี้งานยุ่ง แต่ห้าโมงเย็นเค้าจะไปรับ แล้วตรงไปโรงแรมเลย",
+"norm": "ตอนนี้งานยุ่ง แต่ 17:00 เค้าจะไปรับ แล้วตรงไปโรงแรมเลย"
+},
+{
+"lang": "th",
+"text": "ตุ๊กแกร้องกี่ครั้งก็ไม่สู้เสียงเมียเรียกตอนห้าทุ่ม",
+"norm": "ตุ๊กแกร้องกี่ครั้งก็ไม่สู้เสียงเมียเรียกตอน 23:00"
+},
+{
+"lang": "th",
+"text": "มีครั้งนึงทำกันบนดาดฟ้าคอนโดตอนตีสอง ลมเย็นๆ ไฟเมืองสวยมาก",
+"norm": "มีครั้งนึงทำกันบนดาดฟ้าคอนโดตอน 02:00 ลมเย็นๆ ไฟเมืองสวยมาก"
+},
+{
+"lang": "th",
+"text": "ครั้งนั้นถุงแตกแล้วไม่รู้ตัว จนเสร็จแล้วถึงเห็น วิ่งไปร้านยาตอนเที่ยงคืน",
+"norm": "ครั้งนั้นถุงแตกแล้วไม่รู้ตัว จนเสร็จแล้วถึงเห็น วิ่งไปร้านยาตอน 00:00"
+},
+{
+"lang": "th",
+"text": "เปลี่ยนคู่กันตอนสี่ทุ่ม แล้วเที่ยงคืนกลับมาคู่เดิม",
+"norm": "เปลี่ยนคู่กันตอน 22:00 แล้ว 00:00 กลับมาคู่เดิม"
+},
+{
+"lang": "th",
+"text": "ห้าทุ่มครึ่งมาที่ห้องนะ",
+"norm": "23:30 มาที่ห้องนะ"
+},
+{
+"lang": "th",
+"text": "ตีสองแล้วยังไม่ยอมนอน จะเอาอีกเหรอ",
+"norm": "02:00 แล้วยังไม่ยอมนอน จะเอาอีกเหรอ"
+},
+{
+"lang": "th",
+"text": "เจอกันสี่โมงเย็น ทำถึงหกโมงแล้วไปกินข้าว",
+"norm": "เจอกัน 16:00 ทำถึงหกโมงแล้วไปกินข้าว"
+},
+{
+"lang": "th",
+"text": "เตียงโรงแรมพังตอนตีสาม ขาเตียงหักไปข้างนึง",
+"norm": "เตียงโรงแรมพังตอน 03:00 ขาเตียงหักไปข้างนึง"
+},
+{
+"lang": "th",
+"text": "สิบโมงเช้าพรุ่งนี้เช็คเอาท์ ยังเหลืออีกแปดชั่วโมง",
+"norm": "10:00 พรุ่งนี้เช็คเอาท์ ยังเหลืออีกแปดชั่วโมง"
+},
+{
+"lang": "th",
+"text": "จำได้ไหมตอนอยู่ภูเก็ต ที่เราแอบทำกันในสระตอนตีหนึ่ง เค้าคิดถึงตอนนั้นมาก ปีนี้ไปอีกกันนะ",
+"norm": "จำได้ไหมตอนอยู่ภูเก็ต ที่เราแอบทำกันในสระตอน 01:00 เค้าคิดถึงตอนนั้นมาก ปีนี้ไปอีกกันนะ"
+},
+{
+"lang": "th",
+"text": "พี่จะถึงสนามบินตีหนึ่ง ไม่ต้องรอนะ นอนไปก่อน เดี๋ยวพี่ปลุกเองด้วยวิธีที่เธอชอบ",
+"norm": "พี่จะถึงสนามบิน 01:00 ไม่ต้องรอนะ นอนไปก่อน เดี๋ยวพี่ปลุกเองด้วยวิธีที่เธอชอบ"
+},
+{
+"lang": "th",
+"text": "เออแล้วพรุ่งนี้กี่โมงอะสี่ทุ่มนะสี่ทุ่มเจอกัน",
+"norm": "เออแล้วพรุ่งนี้กี่โมงอะ 22:00 นะ 22:00 เจอกัน"
+},
+{
+"lang": "th",
+"text": "แฟนเก่าส่งรูปโป๊มาตอนตีสอง จะตอบดีไหมวะ",
+"norm": "แฟนเก่าส่งรูปโป๊มาตอน 02:00 จะตอบดีไหมวะ"
+},
+{
+"lang": "th",
+"text": "ทักมาตอนตีสองแบบนี้ มีอะไรในใจป่าว ถ้าแค่เหงาก็โทรมาเลย ยังไม่นอน",
+"norm": "ทักมาตอน 02:00 แบบนี้ มีอะไรในใจป่าว ถ้าแค่เหงาก็โทรมาเลย ยังไม่นอน"
+},
+{
+"lang": "th",
+"text": "ทักมาตีสามอ่ะก็รู้แหละว่าเงี่ยน",
+"norm": "ทักมา 03:00 อ่ะก็รู้แหละว่าเงี่ยน"
+},
+{
+"lang": "th",
+"text": "ที่นี่เพิ่งหกโมงเช้า ที่โน่นห้าทุ่มใช่ไหม ก่อนพี่นอน ขอเห็นหน้าแป๊บนึง",
+"norm": "ที่นี่เพิ่ง 06:00 ที่โน่น 23:00 ใช่ไหม ก่อนพี่นอน ขอเห็นหน้าแป๊บนึง"
+},
+{
+"lang": "th",
+"text": "ใช้ห้องอบไอน้ำรวมได้ถึงตีสอง กรุณาสวมผ้าเช็ดตัวทุกครั้งในพื้นที่ส่วนกลาง",
+"norm": "ใช้ห้องอบไอน้ำรวมได้ถึง 02:00 กรุณาสวมผ้าเช็ดตัวทุกครั้งในพื้นที่ส่วนกลาง"
+},
+{
+"lang": "th",
+"text": "คืนแรกที่ไปค้างบ้านเขา เราประหม่ามาก ลืมเอาแปรงฟันไปด้วย เขาเลยให้ยืมเสื้อยืดตัวใหญ่ใส่นอน แล้วเราก็คุยกันจนตีสาม ไม่ได้ทำอะไรเลยคืนนั้น แต่เป็นคืนที่เซ็กซี่ที่สุดในชีวิต",
+"norm": "คืนแรกที่ไปค้างบ้านเขา เราประหม่ามาก ลืมเอาแปรงฟันไปด้วย เขาเลยให้ยืมเสื้อยืดตัวใหญ่ใส่นอน แล้วเราก็คุยกันจน 03:00 ไม่ได้ทำอะไรเลยคืนนั้น แต่เป็นคืนที่เซ็กซี่ที่สุดในชีวิต"
+},
+{
+"lang": "th",
+"text": "เมื่อคืนเราคุยกันเรื่องแฟนตาซีจนตีสอง ไม่ได้ทำอะไรเลยแต่ฟินกว่าทำ",
+"norm": "เมื่อคืนเราคุยกันเรื่องแฟนตาซีจน 02:00 ไม่ได้ทำอะไรเลยแต่ฟินกว่าทำ"
+},
+{
+"lang": "th",
+"text": "คืนนี้สองทุ่มเจอกันที่ล็อบบี้ ห้อง 1208 นะ",
+"norm": "คืนนี้ 20:00 เจอกันที่ล็อบบี้ ห้อง 1208 นะ"
+},
+{
+"lang": "th",
+"text": "คืนนี้กลับดึกนิดนึงนะประมาณสี่ทุ่มอาบน้ำรอเลยก็ได้ไม่ต้องใส่เสื้อนะ",
+"norm": "คืนนี้กลับดึกนิดนึงนะประมาณ 22:00 อาบน้ำรอเลยก็ได้ไม่ต้องใส่เสื้อนะ"
+},
+{
+"lang": "th",
+"text": "พรุ่งนี้เช้าตีห้าต้องขึ้นเครื่อง คืนนี้เลยต้องทำให้คุ้ม",
+"norm": "พรุ่งนี้เช้า 05:00 ต้องขึ้นเครื่อง คืนนี้เลยต้องทำให้คุ้ม"
+},
+{
+"lang": "th",
+"text": "เมื่อคืนสองรอบ ไม่สิ สามรอบ ลืมตอนตีห้าไป",
+"norm": "เมื่อคืนสองรอบ ไม่สิ สามรอบ ลืมตอน 05:00 ไป"
+},
+{
+"lang": "th",
+"text": "พรุ่งนี้ต้องไปหาหมอฟันแปดโมง ดังนั้นคืนนี้ห้ามเกินเที่ยงคืน",
+"norm": "พรุ่งนี้ต้องไปหาหมอฟันแปดโมง ดังนั้นคืนนี้ห้ามเกิน 00:00"
+},
+{
+"lang": "th",
+"text": "ตีสามแล้วยังไม่ยอมให้นอนอีก",
+"norm": "03:00 แล้วยังไม่ยอมให้นอนอีก"
+},
+{
+"lang": "th",
+"text": "นอนกันแค่สามชั่วโมง เพราะทำกันถึงตีสี่",
+"norm": "นอนกันแค่สามชั่วโมง เพราะทำกันถึง 04:00"
+},
+{
+"lang": "th",
+"text": "ที่รักอ่ะที่รักตื่นๆมันแข็งตั้งแต่ตีห้าแล้วอ่ะช่วยหน่อย",
+"norm": "ที่รักอ่ะที่รักตื่นๆมันแข็งตั้งแต่ 05:00 แล้วอ่ะช่วยหน่อย"
+},
+{
+"lang": "th",
+"text": "ห้าทุ่มแล้วนะทำไมยังไม่มาบอกว่าสามทุ่มไงเราใส่ชุดรอจนหลับไปรอบนึงแล้ว",
+"norm": "23:00 แล้วนะทำไมยังไม่มาบอกว่า 21:00 ไงเราใส่ชุดรอจนหลับไปรอบนึงแล้ว"
+},
+{
+"lang": "th",
+"text": "ขอบคุณที่ปลุกตอนตีสี่นะ ตื่นมาเพื่อสิ่งนั้นคุ้มมาก",
+"norm": "ขอบคุณที่ปลุกตอน 04:00 นะ ตื่นมาเพื่อสิ่งนั้นคุ้มมาก"
+},
+{
+"lang": "th",
+"text": "คนขี้อายอ่ะส่งคลิปมาเองตอนตีหนึ่ง",
+"norm": "คนขี้อายอ่ะส่งคลิปมาเองตอน 01:00"
+},
+{
+"lang": "th",
+"text": "ฮัลโหลได้ยินไหมสัญญาณไม่ค่อยดีคือจะบอกว่าคืนนี้เลื่อนเป็นสี่ทุ่มนะงานยังไม่เสร็จแต่อย่าเพิ่งหลับนะรอก่อน",
+"norm": "ฮัลโหลได้ยินไหมสัญญาณไม่ค่อยดีคือจะบอกว่าคืนนี้เลื่อนเป็น 22:00 นะงานยังไม่เสร็จแต่อย่าเพิ่งหลับนะรอก่อน"
+},
+{
+"lang": "vi",
+"text": "Mua thuốc tránh thai khẩn cấp đi, trong bảy mươi hai tiếng còn kịp. Ra nhà thuốc gần nhất.",
+"norm": "Mua thuốc tránh thai khẩn cấp đi, trong 72 tiếng còn kịp. Ra nhà thuốc gần nhất."
+},
+{
+"lang": "vi",
+"text": "Nếu có, em giữ. Em ba mươi hai rồi, anh cũng vậy, hông còn trẻ nữa. Anh nghĩ sao?",
+"norm": "Nếu có, em giữ. Em 32 rồi, anh cũng vậy, hông còn trẻ nữa. Anh nghĩ sao?"
+},
+{
+"lang": "vi",
+"text": "Em ba mươi lăm mà ngực xệ rồi, anh có để ý hông?",
+"norm": "Em 35 mà ngực xệ rồi, anh có để ý hông?"
+},
+{
+"lang": "vi",
+"text": "Một tiếng hai triệu, bao đầy đủ, hông hôn môi, hông làm đằng sau. Chốt vậy nha.",
+"norm": "Một tiếng 2.000.000, bao đầy đủ, hông hôn môi, hông làm đằng sau. Chốt vậy nha."
+},
+{
+"lang": "vi",
+"text": "Ba trăm đô cho show riêng qua webcam nửa tiếng, em làm theo yêu cầu trong giới hạn.",
+"norm": "300 đô cho show riêng qua webcam nửa tiếng, em làm theo yêu cầu trong giới hạn."
+},
+{
+"lang": "vi",
+"text": "Đưa thêm năm trăm thì em ở tới sáng, mà sáng sáu giờ là em đi, hông nằm nướng.",
+"norm": "Đưa thêm 500 thì em ở tới sáng, mà sáng sáu giờ là em đi, hông nằm nướng."
+},
+{
+"lang": "vi",
+"text": "Massage thường ba trăm, \"kết thúc vui vẻ\" thêm năm trăm, anh chọn gói nào?",
+"norm": "Massage thường 300, \"kết thúc vui vẻ\" thêm 500, anh chọn gói nào?"
+},
+{
+"lang": "vi",
+"text": "Giờ này đặt là giá đêm khuya, cộng thêm hai mươi phần trăm, anh ok thì em đi liền.",
+"norm": "Giờ này đặt là giá đêm khuya, cộng thêm 20 phần trăm, anh ok thì em đi liền."
+},
+{
+"lang": "vi",
+"text": "Anh ba mươi tám, độc thân, sạch sẽ, muốn tìm bạn qua đêm có trả phí. Em có nhận hông?",
+"norm": "Anh 38, độc thân, sạch sẽ, muốn tìm bạn qua đêm có trả phí. Em có nhận hông?"
+},
+{
+"lang": "vi",
+"text": "Em hai mươi chín, đủ lớn để biết mình muốn gì trên giường. Anh khỏi hỏi lại.",
+"norm": "Em 29, đủ lớn để biết mình muốn gì trên giường. Anh khỏi hỏi lại."
+},
+{
+"lang": "vi",
+"text": "Anh bốn mươi hai, em ba mươi sáu, hai người lớn chơi với nhau thì có gì phải ngại.",
+"norm": "Anh 42, em 36, hai người lớn chơi với nhau thì có gì phải ngại."
+},
+{
+"lang": "vi",
+"text": "Ba mươi tuổi hôm nay, quà sinh nhật là anh, cởi ra mở quà.",
+"norm": "30 tuổi hôm nay, quà sinh nhật là anh, cởi ra mở quà."
+},
+{
+"lang": "vi",
+"text": "Đừng gọi em là \"bé\" theo nghĩa đó, em bốn mươi rồi, nhưng trên giường thì cứ gọi.",
+"norm": "Đừng gọi em là \"bé\" theo nghĩa đó, em 40 rồi, nhưng trên giường thì cứ gọi."
+},
+{
+"lang": "vi",
+"text": "Hai đứa mình đều đã có ba mươi mấy năm kinh nghiệm sống, nên nói thẳng: em muốn anh tối nay.",
+"norm": "Hai đứa mình đều đã có 30 mấy năm kinh nghiệm sống, nên nói thẳng: em muốn anh tối nay."
+},
+{
+"lang": "vi",
+"text": "Anh năm mươi mà vẫn còn hứng mỗi sáng, em ba mươi tám ráng theo.",
+"norm": "Anh 50 mà vẫn còn hứng mỗi sáng, em 38 ráng theo."
+},
+{
+"lang": "vi",
+"text": "Em là phụ nữ đã ly hôn, ba mươi lăm, hông cần ai cho phép để lên giường với anh.",
+"norm": "Em là phụ nữ đã ly hôn, 35, hông cần ai cho phép để lên giường với anh."
+},
+{
+"lang": "vi",
+"text": "Tuổi này rồi, bốn mươi lăm, anh hết sợ nói ra mình thích gì: anh thích được trói.",
+"norm": "Tuổi này rồi, 45, anh hết sợ nói ra mình thích gì: anh thích được trói."
+},
+{
+"lang": "vi",
+"text": "Anh ba mươi ba, chưa cưới, hông con, sống một mình, chỗ anh làm thoải mái.",
+"norm": "Anh 33, chưa cưới, hông con, sống một mình, chỗ anh làm thoải mái."
+},
+{
+"lang": "vi",
+"text": "Em hai mươi sáu, mà anh cứ coi căn cước đi cho chắc rồi hãy tiếp tục, em hông giận.",
+"norm": "Em 26, mà anh cứ coi căn cước đi cho chắc rồi hãy tiếp tục, em hông giận."
+},
+{
+"lang": "vi",
+"text": "Em ba mươi mốt, kinh nghiệm hông nhiều, anh chỉ em, em học nhanh lắm.",
+"norm": "Em 31, kinh nghiệm hông nhiều, anh chỉ em, em học nhanh lắm."
+},
+{
+"lang": "vi",
+"text": "Đàn ông bốn mươi như anh thì biết chậm lại, hồi hai mươi chỉ biết vội.",
+"norm": "Đàn ông 40 như anh thì biết chậm lại, hồi 20 chỉ biết vội."
+},
+{
+"lang": "vi",
+"text": "Em bốn mươi tám, mãn kinh rồi, khỏi lo có bầu, nhưng vẫn phải xài bao vì bệnh.",
+"norm": "Em 48, mãn kinh rồi, khỏi lo có bầu, nhưng vẫn phải xài bao vì bệnh."
+},
+{
+"lang": "vi",
+"text": "Cả hai đều trên ba mươi, đều độc thân, say vừa đủ tỉnh. Vậy lên phòng chứ?",
+"norm": "Cả hai đều trên 30, đều độc thân, say vừa đủ tỉnh. Vậy lên phòng chứ?"
+},
+{
+"lang": "vi",
+"text": "Anh hỏi tuổi em làm gì? Hai mươi tám. Giờ xài tuổi đó mà làm em sướng đi.",
+"norm": "Anh hỏi tuổi em làm gì? 28. Giờ xài tuổi đó mà làm em sướng đi."
+},
+{
+"lang": "vi",
+"text": "Ở tuổi ba mươi bảy em mới biết mình thích gì, tiếc là mất hai cuộc hôn nhân mới biết.",
+"norm": "Ở tuổi 37 em mới biết mình thích gì, tiếc là mất hai cuộc hôn nhân mới biết."
+},
+{
+"lang": "vi",
+"text": "Anh năm mươi lăm vẫn dùng được, chỉ cần viên thuốc nhỏ màu xanh và em.",
+"norm": "Anh 55 vẫn dùng được, chỉ cần viên thuốc nhỏ màu xanh và em."
+},
+{
+"lang": "vi",
+"text": "Hai vợ chồng bốn mươi, con đi du học hết, giờ nhà là của mình, làm ở phòng khách cũng được.",
+"norm": "Hai vợ chồng 40, con đi du học hết, giờ nhà là của mình, làm ở phòng khách cũng được."
+},
+{
+"lang": "vi",
+"text": "Mỗi lần anh cầu xin là em cộng thêm năm phút, giờ là hai mươi phút rồi nha.",
+"norm": "Mỗi lần anh cầu xin là em cộng thêm năm phút, giờ là 20 phút rồi nha."
+},
+{
+"lang": "vi",
+"text": "Vợ chồng mười lăm năm, em thú nhận là giờ em cần phim mới hứng, anh có buồn hông?",
+"norm": "Vợ chồng 15 năm, em thú nhận là giờ em cần phim mới hứng, anh có buồn hông?"
+},
+{
+"lang": "vi",
+"text": "Hai đứa mình nặng gần hai trăm ký cộng lại, cái giường gỗ này sập là tại anh đòi làm mạnh.",
+"norm": "Hai đứa mình nặng gần 200 ký cộng lại, cái giường gỗ này sập là tại anh đòi làm mạnh."
+},
+{
+"lang": "vi",
+"text": "anh ơi em nói trước em thích đàn ông lớn tuổi hơn mình kiểu daddy đó anh bốn mươi là vừa đẹp",
+"norm": "anh ơi em nói trước em thích đàn ông lớn tuổi hơn mình kiểu daddy đó anh 40 là vừa đẹp"
+},
+{
+"lang": "vi",
+"text": "Check-out lúc mười hai giờ, còn ba tiếng. Đủ cho hai lần nữa.",
+"norm": "Check-out lúc 12 giờ, còn ba tiếng. Đủ cho hai lần nữa."
+},
+{
+"lang": "vi",
+"text": "Còn hai mươi phút nữa xe tới đón. Đủ không anh?",
+"norm": "Còn 20 phút nữa xe tới đón. Đủ không anh?"
+},
+{
+"lang": "vi",
+"text": "ừ em muốn thử bịt mắt với còng tay lông thú nhưng tối đa ba mươi phút thôi",
+"norm": "ừ em muốn thử bịt mắt với còng tay lông thú nhưng tối đa 30 phút thôi"
+},
+{
+"lang": "vi",
+"text": "Còn mười hai ngày nữa mới gặp, em đếm từng đêm luôn.",
+"norm": "Còn 12 ngày nữa mới gặp, em đếm từng đêm luôn."
+},
+{
+"lang": "vi",
+"text": "bịt mắt với roi da mua combo được giảm hai mươi phần trăm",
+"norm": "bịt mắt với roi da mua combo được giảm 20 phần trăm"
+},
+{
+"lang": "vi",
+"text": "Đeo vô giữ cứng lâu hơn đó anh. Nhưng đừng đeo quá ba mươi phút.",
+"norm": "Đeo vô giữ cứng lâu hơn đó anh. Nhưng đừng đeo quá 30 phút."
+},
+{
+"lang": "vi",
+"text": "Mua đủ năm trăm nghìn được tặng một chai gel với hai cái bao.",
+"norm": "Mua đủ 500.000 được tặng một chai gel với hai cái bao."
+},
+{
+"lang": "vi",
+"text": "Ổng nói ổng dài mười tám phân, hóa ra là tính bằng inch của ổng.",
+"norm": "Ổng nói ổng dài 18 phân, hóa ra là tính bằng inch của ổng."
+},
+{
+"lang": "vi",
+"text": "lần đầu của anh là năm hai mươi hai tuổi run tới mức đeo bao ngược",
+"norm": "lần đầu của anh là năm 22 tuổi run tới mức đeo bao ngược"
+},
+{
+"lang": "vi",
+"text": "Ổng là phi công trẻ của bả đó. Nhỏ hơn bả mười lăm tuổi.",
+"norm": "Ổng là phi công trẻ của bả đó. Nhỏ hơn bả 15 tuổi."
+},
+{
+"lang": "vi",
+"text": "Anh đọc được là phụ nữ cần trung bình hai mươi phút mới lên đỉnh. Vậy nên từ nay anh sẽ dành nhiều thời gian cho dạo đầu. Em cứ nói anh biết khi nào em sẵn sàng.",
+"norm": "Anh đọc được là phụ nữ cần trung bình 20 phút mới lên đỉnh. Vậy nên từ nay anh sẽ dành nhiều thời gian cho dạo đầu. Em cứ nói anh biết khi nào em sẵn sàng."
+},
+{
+"lang": "vi",
+"text": "Anh cắt rồi, hồi hai mươi mấy tuổi.",
+"norm": "Anh cắt rồi, hồi 20 mấy tuổi."
+},
+{
+"lang": "vi",
+"text": "Hai mươi năm rồi mà em vẫn làm anh cứng như hồi mới cưới.",
+"norm": "20 năm rồi mà em vẫn làm anh cứng như hồi mới cưới."
+},
+{
+"lang": "vi",
+"text": "Bốn mươi lăm tuổi rồi mà ham muốn của em còn mạnh hơn hồi hai mươi.",
+"norm": "45 tuổi rồi mà ham muốn của em còn mạnh hơn hồi 20."
+},
+{
+"lang": "vi",
+"text": "Mười tám phân đó, em không nói xạo đâu.",
+"norm": "18 phân đó, em không nói xạo đâu."
+},
+{
+"lang": "vi",
+"text": "Còn mười lăm phút nữa bạn cùng phòng em về.",
+"norm": "Còn 15 phút nữa bạn cùng phòng em về."
+},
+{
+"lang": "vi",
+"text": "Hộp bao này có mười hai cái, xài hết trong một tuần.",
+"norm": "Hộp bao này có 12 cái, xài hết trong một tuần."
+},
+{
+"lang": "vi",
+"text": "Thuốc tránh thai khẩn cấp phải uống trong vòng bảy mươi hai giờ.",
+"norm": "Thuốc tránh thai khẩn cấp phải uống trong vòng 72 giờ."
+},
+{
+"lang": "vi",
+"text": "Em đếm rồi, anh nhấp được hai trăm cái.",
+"norm": "Em đếm rồi, anh nhấp được 200 cái."
+},
+{
+"lang": "vi",
+"text": "Khoảng mười một giờ em xong ca, anh đợi em nha.",
+"norm": "Khoảng 11 giờ em xong ca, anh đợi em nha."
+},
+{
+"lang": "vi",
+"text": "Bao cỡ năm mươi hai vừa với anh không?",
+"norm": "Bao cỡ 52 vừa với anh không?"
+},
+{
+"lang": "vi",
+"text": "Em muốn thử mười tư thế trong một tối.",
+"norm": "Em muốn thử 14 thế trong một tối."
+},
+{
+"lang": "vi",
+"text": "Một chút nữa thôi, ba mươi giây nữa em tới.",
+"norm": "Một chút nữa thôi, 30 giây nữa em tới."
+},
+{
+"lang": "vi",
+"text": "Em giấu đồ lót anh rồi, muốn lấy lại thì phải hôn em một trăm cái.",
+"norm": "Em giấu đồ lót anh rồi, muốn lấy lại thì phải hôn em 100 cái."
+},
+{
+"lang": "vi",
+"text": "Anh đang trên đường về, khoảng hai mươi phút nữa tới. Em tắm trước đi. Mặc cái áo ngủ lụa anh thích nha.",
+"norm": "Anh đang trên đường về, khoảng 20 phút nữa tới. Em tắm trước đi. Mặc cái áo ngủ lụa anh thích nha."
+},
+{
+"lang": "vi",
+"text": "Trả phòng lúc mười hai giờ, còn nguyên buổi sáng cho mình.",
+"norm": "Trả phòng lúc 12 giờ, còn nguyên buổi sáng cho mình."
+},
+{
+"lang": "vi",
+"text": "Uống trong vòng bảy mươi hai tiếng là được, đừng lo quá.",
+"norm": "Uống trong vòng 72 tiếng là được, đừng lo quá."
+},
+{
+"lang": "vi",
+"text": "Tưởng tượng mình thuê phòng có cửa kính nhìn ra thành phố, tầng ba mươi. Em áp vào kính, phía dưới là đèn đường.",
+"norm": "Tưởng tượng mình thuê phòng có cửa kính nhìn ra thành phố, tầng 30. Em áp vào kính, phía dưới là đèn đường."
+},
+{
+"lang": "vi",
+"text": "Vừa tan ca, mệt muốn xỉu. Nhưng nhìn tấm hình em gửi là hết mệt liền, chỉ còn cứng. Nằm sẵn đó chờ anh, ba mươi phút nữa anh tới.",
+"norm": "Vừa tan ca, mệt muốn xỉu. Nhưng nhìn tấm hình em gửi là hết mệt liền, chỉ còn cứng. Nằm sẵn đó chờ anh, 30 phút nữa anh tới."
+},
+{
+"lang": "vi",
+"text": "còn hai mươi mốt ngày em đánh dấu lịch dồi ngày đó em xin nghỉ luôn hai ngày",
+"norm": "còn 21 ngày em đánh dấu lịch dồi ngày đó em xin nghỉ luôn hai ngày"
+},
+{
+"lang": "vi",
+"text": "anh mệt hông hông mệt thì mình gọi thêm ba mươi phút em chưa đã",
+"norm": "anh mệt hông hông mệt thì mình gọi thêm 30 phút em chưa đã"
+},
+{
+"lang": "vi",
+"text": "Lần đầu thử gì mới thì mình đặt giới hạn thời gian, mười lăm phút rồi nghỉ hỏi nhau.",
+"norm": "Lần đầu thử gì mới thì mình đặt giới hạn thời gian, 15 phút rồi nghỉ hỏi nhau."
+},
+{
+"lang": "vi",
+"text": "Kính chào quý khách. Sản phẩm trưng bày chỉ dành cho người trên mười tám tuổi, vui lòng không mở bao bì khi chưa thanh toán.",
+"norm": "Kính chào quý khách. Sản phẩm trưng bày chỉ dành cho người trên 18 tuổi, vui lòng không mở bao bì khi chưa thanh toán."
+},
+{
+"lang": "vi",
+"text": "Quý khách vui lòng giữ yên lặng sau hai mươi hai giờ để không làm phiền phòng bên cạnh.",
+"norm": "Quý khách vui lòng giữ yên lặng sau 22 giờ để không làm phiền phòng bên cạnh."
+},
+{
+"lang": "vi",
+"text": "Phòng nghỉ theo giờ: hai giờ đầu một trăm năm mươi nghìn, mỗi giờ tiếp theo năm mươi nghìn.",
+"norm": "Phòng nghỉ theo giờ: hai giờ đầu 150.000, mỗi giờ tiếp theo 50.000."
+},
+{
+"lang": "vi",
+"text": "Sạc đầy trong hai giờ, sử dụng liên tục khoảng chín mươi phút.",
+"norm": "Sạc đầy trong hai giờ, sử dụng liên tục khoảng 90 phút."
+},
+{
+"lang": "vi",
+"text": "Hồi đó em nghĩ ba mươi tuổi là hết thời rồi. Ai ngờ bây giờ em mới thấy mình hiểu cơ thể mình nhất. Em biết em thích gì, ghét gì. Em không còn ngại nói ra nữa. Và em thấy vậy sexy hơn nhiều.",
+"norm": "Hồi đó em nghĩ 30 tuổi là hết thời rồi. Ai ngờ bây giờ em mới thấy mình hiểu cơ thể mình nhất. Em biết em thích gì, ghét gì. Em không còn ngại nói ra nữa. Và em thấy vậy sexy hơn nhiều."
+},
+{
+"lang": "vi",
+"text": "Nói thiệt, em thấy làm buổi sáng thích hơn buổi tối. Buổi tối em mệt, chỉ muốn ngủ. Còn sáng ra người khỏe, đầu óc tỉnh. Anh dậy sớm hơn chút được không? Mình có ba mươi phút trước khi đi làm.",
+"norm": "Nói thiệt, em thấy làm buổi sáng thích hơn buổi tối. Buổi tối em mệt, chỉ muốn ngủ. Còn sáng ra người khỏe, đầu óc tỉnh. Anh dậy sớm hơn chút được không? Mình có 30 phút trước khi đi làm."
+},
+{
+"lang": "vi",
+"text": "Anh thấy kỳ thật, càng lớn tuổi anh càng thích làm chậm. Hồi hai mươi chỉ biết nhanh nhanh. Giờ anh thích hôn lâu, vuốt ve lâu. Có khi cả tiếng mới vô chuyện chính. Em có thấy chán không?",
+"norm": "Anh thấy kỳ thật, càng lớn tuổi anh càng thích làm chậm. Hồi 20 chỉ biết nhanh nhanh. Giờ anh thích hôn lâu, vuốt ve lâu. Có khi cả tiếng mới vô chuyện chính. Em có thấy chán không?"
+},
+{
+"lang": "vi",
+"text": "Đợi khách về hết tầm mười một giờ rồi mình lên sân thượng.",
+"norm": "Đợi khách về hết tầm 11 giờ rồi mình lên sân thượng."
+},
+{
+"lang": "vi",
+"text": "Mười hai giờ trưa nay phòng họp tầng năm trống, mình lén lên đó hôn nhau chút.",
+"norm": "12 giờ trưa nay phòng họp tầng năm trống, mình lén lên đó hôn nhau chút."
+},
+{
+"lang": "vi",
+"text": "Lần đầu của em là năm hai mươi, à hai mốt.",
+"norm": "Lần đầu của em là năm 20, à hai mốt."
+},
+{
+"lang": "vi",
+"text": "Cả tháng rồi mình chưa làm, ba mươi mốt ngày đó anh. Em đếm từng ngày.",
+"norm": "Cả tháng rồi mình chưa làm, 31 ngày đó anh. Em đếm từng ngày."
+},
+{
+"lang": "vi",
+"text": "Anh dài mười lăm phân, vậy là bình thường hay ngắn? Em nói thật đi.",
+"norm": "Anh dài 15 phân, vậy là bình thường hay ngắn? Em nói thật đi."
+},
+{
+"lang": "vi",
+"text": "Hộp bao này có mười hai cái, tuần trước mua giờ còn ba. Anh tính coi.",
+"norm": "Hộp bao này có 12 cái, tuần trước mua giờ còn ba. Anh tính coi."
+},
+{
+"lang": "vi",
+"text": "Anh hôn em ít nhất hai mươi phút trước khi vô nha.",
+"norm": "Anh hôn em ít nhất 20 phút trước khi vô nha."
+},
+{
+"lang": "vi",
+"text": "Em nặng năm mươi ký thôi, anh bế lên làm được mà.",
+"norm": "Em nặng 50 ký thôi, anh bế lên làm được mà."
+},
+{
+"lang": "vi",
+"text": "Mười một giờ đêm phòng 1208, nhớ gõ ba tiếng. Gõ hai tiếng là không phải anh.",
+"norm": "11 giờ đêm phòng 1208, nhớ gõ ba tiếng. Gõ hai tiếng là không phải anh."
+},
+{
+"lang": "vi",
+"text": "Thuốc tránh thai uống hai mươi mốt ngày, nghỉ bảy ngày.",
+"norm": "Thuốc tránh thai uống 21 ngày, nghỉ bảy ngày."
+},
+{
+"lang": "vi",
+"text": "Hai mươi bốn giờ sau quan hệ thì uống thuốc khẩn cấp vẫn kịp.",
+"norm": "20 bốn giờ sau quan hệ thì uống thuốc khẩn cấp vẫn kịp."
+},
+{
+"lang": "vi",
+"text": "Tối nay đi tàu nhanh không anh, mười lăm phút thôi.",
+"norm": "Tối nay đi tàu nhanh không anh, 15 phút thôi."
+},
+{
+"lang": "vi",
+"text": "Thật hả? Ba mươi phút? Chắc tính cả lúc anh đi tắm.",
+"norm": "Thật hả? 30 phút? Chắc tính cả lúc anh đi tắm."
+},
+{
+"lang": "ru",
+"text": "свободное время полтора часа сбор в автобусе в полчетвёртого",
+"norm": "свободное время полтора часа сбор в автобусе в 3:30"
+},
+{
+"lang": "th",
+"text": "ฉันจองโรงแรมแล้ว หนึ่งทุ่ม อย่ามาสายนะ",
+"norm": "ฉันจองโรงแรมแล้ว 19:00 อย่ามาสายนะ"
+},
+{
+"lang": "th",
+"text": "อย่าส่งข้อความแบบนั้นมาตอนตีสองอีก เดี๋ยวเค้าใจอ่อน",
+"norm": "อย่าส่งข้อความแบบนั้นมาตอน 02:00 อีก เดี๋ยวเค้าใจอ่อน"
+},
+{
+"lang": "th",
+"text": "ตีสี่",
+"norm": "04:00"
+},
+{
+"lang": "th",
+"text": "คืนครบสามสิบเอากันยันตีสี่",
+"norm": "คืนครบสามสิบเอากันยัน 04:00"
+},
+{
+"lang": "th",
+"text": "คืนวันเกิดสามสิบ เราทำกันจนถึงตีสี่",
+"norm": "คืนวันเกิดสามสิบ เราทำกันจนถึง 04:00"
+},
+{
+"lang": "th",
+"text": "รอบที่แล้วที่ซานย่า เอากันบนหาดตอนเที่ยงคืน ไม่มีคน คลื่นดังสนั่น",
+"norm": "รอบที่แล้วที่ซานย่า เอากันบนหาดตอน 00:00 ไม่มีคน คลื่นดังสนั่น"
+},
+{
+"lang": "th",
+"text": "5 ทุ่ม",
+"norm": "23:00"
+},
+{
+"lang": "th",
+"text": "ห้าทุ่ม",
+"norm": "23:00"
+},
+{
+"lang": "th",
+"text": "ก่อน 5 ทุ่มมาถึงนะ เที่ยงคืนต้องนอนแล้ว",
+"norm": "ก่อน 23:00 มาถึงนะ 00:00 ต้องนอนแล้ว"
+},
+{
+"lang": "th",
+"text": "มาถึงบ้านฉันก่อนห้าทุ่มนะ เที่ยงคืนฉันจะนอน",
+"norm": "มาถึงบ้านฉันก่อน 23:00 นะ 00:00 ฉันจะนอน"
+},
+{
+"lang": "th",
+"text": "ยาคุมต้องกินเวลาเดียวกันทุกวัน ตอนสามทุ่ม",
+"norm": "ยาคุมต้องกินเวลาเดียวกันทุกวัน ตอน 21:00"
+},
+{
+"lang": "th",
+"text": "ยาคุมกินเวลาเดิมทุกวัน สามทุ่ม",
+"norm": "ยาคุมกินเวลาเดิมทุกวัน 21:00"
+},
+{
+"lang": "th",
+"text": "ตีหนึ่งครึ่ง",
+"norm": "01:30"
+},
+{
+"lang": "th",
+"text": "ตีหนึ่งครึ่งละ อีกยกสุดท้ายแล้วนอนนะ",
+"norm": "01:30 ละ อีกยกสุดท้ายแล้วนอนนะ"
+},
+{
+"lang": "th",
+"text": "ตีหนึ่งครึ่งแล้ว เอาอีกรอบสุดท้ายแล้วนอน",
+"norm": "01:30 แล้ว เอาอีกรอบสุดท้ายแล้วนอน"
+},
+{
+"lang": "th",
+"text": "6 โมงเช้าโดนเธอจับจนตื่น ยังไม่อิ่มนอนเลย",
+"norm": "06:00 โดนเธอจับจนตื่น ยังไม่อิ่มนอนเลย"
+},
+{
+"lang": "th",
+"text": "หกโมงเช้าก็โดนคุณลูบจนตื่นแล้ว ยังนอนไม่พอเลย",
+"norm": "06:00 ก็โดนคุณลูบจนตื่นแล้ว ยังนอนไม่พอเลย"
+},
+{
+"lang": "th",
+"text": "ตีสาม",
+"norm": "03:00"
+},
+{
+"lang": "th",
+"text": "ตีสามแล้วยังแข็งอยู่เลย",
+"norm": "03:00 แล้วยังแข็งอยู่เลย"
+},
+{
+"lang": "th",
+"text": "ตอนนี้ตีสามแล้วคุณยังแข็งอยู่อีก",
+"norm": "ตอนนี้ 03:00 แล้วคุณยังแข็งอยู่อีก"
+},
+{
+"lang": "th",
+"text": "เย็นวันศุกร์หนึ่งทุ่ม ที่เก่า พกถุงมาสองกล่อง",
+"norm": "เย็นวันศุกร์ 19:00 ที่เก่า พกถุงมาสองกล่อง"
+},
+{
+"lang": "th",
+"text": "ศุกร์หนึ่งทุ่ม ที่เดิม เอาถุงยางมาสองกล่อง",
+"norm": "ศุกร์ 19:00 ที่เดิม เอาถุงยางมาสองกล่อง"
+},
+{
+"lang": "th",
+"text": "ข่าวดีคือเมนส์หมดแล้ว ข่าวร้ายคือคืนนี้ทำโอทีถึงสี่ทุ่ม งั้นรอฉัน สี่ทุ่มครึ่ง เริ่มกันตั้งแต่หน้าประตูเลย",
+"norm": "ข่าวดีคือเมนส์หมดแล้ว ข่าวร้ายคือคืนนี้ทำโอทีถึง 22:00 งั้นรอฉัน 22:30 เริ่มกันตั้งแต่หน้าประตูเลย"
+},
+{
+"lang": "th",
+"text": "ข่าวดี ประจำเดือนหมดแล้ว ข่าวร้าย คืนนี้ฉันต้องทำโอทีถึงสี่ทุ่ม เพราะงั้นรอนะ สี่ทุ่มครึ่ง ฉันอยากให้คุณเริ่มตั้งแต่หน้าประตู",
+"norm": "ข่าวดี ประจำเดือนหมดแล้ว ข่าวร้าย คืนนี้ฉันต้องทำโอทีถึง 22:00 เพราะงั้นรอนะ 22:30 ฉันอยากให้คุณเริ่มตั้งแต่หน้าประตู"
+},
+{
+"lang": "th",
+"text": "ตีสอง",
+"norm": "02:00"
+},
+{
+"lang": "th",
+"text": "ตีสองแล้วนะ ยังไม่นอนเลย ตรงนั้นตุบๆ อยู่ตลอด เหมือนร้องเรียกเธอ ถ้าตื่นอยู่ตอบมาคำนึง",
+"norm": "02:00 แล้วนะ ยังไม่นอนเลย ตรงนั้นตุบๆ อยู่ตลอด เหมือนร้องเรียกเธอ ถ้าตื่นอยู่ตอบมาคำนึง"
+},
+{
+"lang": "th",
+"text": "ตอนนี้ตีสองแล้ว ฉันยังไม่หลับ ข้างล่างเต้นตุบๆ ตลอด เหมือนเรียกชื่อเธออยู่ ถ้ายังไม่หลับตอบมาสักคำ",
+"norm": "ตอนนี้ 02:00 แล้ว ฉันยังไม่หลับ ข้างล่างเต้นตุบๆ ตลอด เหมือนเรียกชื่อเธออยู่ ถ้ายังไม่หลับตอบมาสักคำ"
+},
+{
+"lang": "th",
+"text": "ร้านขายของเล่นผู้ใหญ่เปิดถึงตีสอง ตู้อัตโนมัติใช้ได้ 24 ชั่วโมง",
+"norm": "ร้านขายของเล่นผู้ใหญ่เปิดถึง 02:00 ตู้อัตโนมัติใช้ได้ 24 ชั่วโมง"
+},
+{
+"lang": "th",
+"text": "ร้านเซ็กส์ช็อปเปิดถึงตีสอง ตู้ขายของอัตโนมัติใช้ได้ยี่สิบสี่ชั่วโมง",
+"norm": "ร้านเซ็กส์ช็อปเปิดถึง 02:00 ตู้ขายของอัตโนมัติใช้ได้ยี่สิบสี่ชั่วโมง"
+},
+{
+"lang": "th",
+"text": "สองทุ่ม",
+"norm": "20:00"
+},
+{
+"lang": "th",
+"text": "สองทุ่มคืนนี้ เจอกันที่เดิมนะ",
+"norm": "20:00 คืนนี้ เจอกันที่เดิมนะ"
+},
+{
+"lang": "th",
+"text": "คืนนี้สองทุ่ม ที่เดิม",
+"norm": "คืนนี้ 20:00 ที่เดิม"
+},
+{
+"lang": "th",
+"text": "เค้าเลิกงานสี่ทุ่ม ไปถึงราวสี่ทุ่มครึ่ง อาบน้ำรอก่อนเลย",
+"norm": "เค้าเลิกงาน 22:00 ไปถึงราว 22:30 อาบน้ำรอก่อนเลย"
+},
+{
+"lang": "th",
+"text": "ฉันเลิกงานสี่ทุ่ม ถึงบ้านเธอประมาณสี่ทุ่มครึ่ง อาบน้ำรอไว้ก่อนนะ",
+"norm": "ฉันเลิกงาน 22:00 ถึงบ้านเธอประมาณ 22:30 อาบน้ำรอไว้ก่อนนะ"
+},
+{
+"lang": "th",
+"text": "เค้าถึงสนามบินสามทุ่ม แท็กซี่ตรงไปโรงแรม ห้ามหลับก่อนนะ",
+"norm": "เค้าถึงสนามบิน 21:00 แท็กซี่ตรงไปโรงแรม ห้ามหลับก่อนนะ"
+},
+{
+"lang": "th",
+"text": "ฉันถึงสนามบินสามทุ่ม นั่งแท็กซี่ไปโรงแรมเธอเลย อย่าเพิ่งหลับนะ",
+"norm": "ฉันถึงสนามบิน 21:00 นั่งแท็กซี่ไปโรงแรมเธอเลย อย่าเพิ่งหลับนะ"
+},
+{
+"lang": "th",
+"text": "คืนนี้สัญญากันแล้วนะ นอนก่อนเที่ยงคืน พรุ่งนี้ตัวเองต้องตื่นแต่เช้า",
+"norm": "คืนนี้สัญญากันแล้วนะ นอนก่อน 00:00 พรุ่งนี้ตัวเองต้องตื่นแต่เช้า"
+},
+{
+"lang": "th",
+"text": "คืนนี้ตกลงกันนะ นอนก่อนเที่ยงคืน พรุ่งนี้เธอต้องตื่นเช้า",
+"norm": "คืนนี้ตกลงกันนะ นอนก่อน 00:00 พรุ่งนี้เธอต้องตื่นเช้า"
+},
+{
+"lang": "th",
+"text": "ฉันถึงหนึ่งทุ่ม อย่าใส่เสื้อผ้าเยอะนะ",
+"norm": "ฉันถึง 19:00 อย่าใส่เสื้อผ้าเยอะนะ"
+},
+{
+"lang": "th",
+"text": "เดี๋ยวคอลกันห้าทุ่มนะ ล็อกประตูไว้ก่อนเลย",
+"norm": "เดี๋ยวคอลกัน 23:00 นะ ล็อกประตูไว้ก่อนเลย"
+},
+{
+"lang": "th",
+"text": "เดี๋ยววิดีโอคอลกันห้าทุ่ม ล็อกประตูให้เรียบร้อยก่อนนะ",
+"norm": "เดี๋ยววิดีโอคอลกัน 23:00 ล็อกประตูให้เรียบร้อยก่อนนะ"
+},
+{
+"lang": "th",
+"text": "ตีสองแล้วนะ รอบสุดท้ายแล้วจริงๆ",
+"norm": "02:00 แล้วนะ รอบสุดท้ายแล้วจริงๆ"
+},
+{
+"lang": "th",
+"text": "ตีสองแล้ว เอาอีกรอบสุดท้าย",
+"norm": "02:00 แล้ว เอาอีกรอบสุดท้าย"
+},
+{
+"lang": "th",
+"text": "อีกห้านาทีจะเที่ยงคืน ถึงเวลาปุ๊บเค้าขอเป็นคนแรกที่ได้นอนกับตัวเอง",
+"norm": "อีกห้านาทีจะ 00:00 ถึงเวลาปุ๊บเค้าขอเป็นคนแรกที่ได้นอนกับตัวเอง"
+},
+{
+"lang": "th",
+"text": "อีกห้านาทีเที่ยงคืน พอเที่ยงคืนปุ๊บฉันจะเป็นคนแรกที่นอนกับเธอ",
+"norm": "อีกห้านาที 00:00 พอ 00:00 ปุ๊บฉันจะเป็นคนแรกที่นอนกับเธอ"
+},
+{
+"lang": "vi",
+"text": "bảy mươi hai",
+"norm": "72"
+},
+{
+"lang": "vi",
+"text": "Uống trong bảy mươi hai tiếng mới có tác dụng, giờ còn hai mươi tiếng, mau ra hiệu thuốc.",
+"norm": "Uống trong 72 tiếng mới có tác dụng, giờ còn 20 tiếng, mau ra hiệu thuốc."
+},
+{
+"lang": "vi",
+"text": "ba mươi",
+"norm": "30"
+},
+{
+"lang": "vi",
+"text": "Mình ngoài ba mươi cả rồi, có thì sinh cũng được mà.",
+"norm": "Mình ngoài 30 cả rồi, có thì sinh cũng được mà."
+},
+{
+"lang": "vi",
+"text": "Hai đứa mình đều ngoài ba mươi, lỡ có thật cũng không phải không nuôi được.",
+"norm": "Hai đứa mình đều ngoài 30, lỡ có thật cũng không phải không nuôi được."
+},
+{
+"lang": "vi",
+"text": "mười hai",
+"norm": "12"
+},
+{
+"lang": "vi",
+"text": "Anh cứng hết cỡ cũng mười hai cm. Em chê bé không?",
+"norm": "Anh cứng hết cỡ cũng 12 cm. Em chê bé không?"
+},
+{
+"lang": "vi",
+"text": "Lúc anh cứng cũng chỉ mười hai phân. Em có chê nhỏ không?",
+"norm": "Lúc anh cứng cũng chỉ 12 phân. Em có chê nhỏ không?"
+},
+{
+"lang": "vi",
+"text": "Chỗ em khóa cửa đúng giờ, mười hai giờ anh phải về.",
+"norm": "Chỗ em khóa cửa đúng giờ, 12 giờ anh phải về."
+},
+{
+"lang": "vi",
+"text": "Chỗ em có giờ giới nghiêm, trước mười hai giờ anh phải đi.",
+"norm": "Chỗ em có giờ giới nghiêm, trước 12 giờ anh phải đi."
+},
+{
+"lang": "vi",
+"text": "ba mươi hai",
+"norm": "32"
+},
+{
+"lang": "vi",
+"text": "Em ba mươi hai rồi, không chơi mập mờ. Muốn ngủ với em thì nói thẳng.",
+"norm": "Em 32 rồi, không chơi mập mờ. Muốn ngủ với em thì nói thẳng."
+},
+{
+"lang": "vi",
+"text": "bốn mươi",
+"norm": "40"
+},
+{
+"lang": "vi",
+"text": "Anh ngoài bốn mươi. Sức không bằng trước, nhưng kinh nghiệm thì đủ.",
+"norm": "Anh ngoài 40. Sức không bằng trước, nhưng kinh nghiệm thì đủ."
+},
+{
+"lang": "vi",
+"text": "hai mươi tám",
+"norm": "28"
+},
+{
+"lang": "vi",
+"text": "Em hai mươi tám, anh ba mươi lăm, chênh bảy tuổi vừa đẹp.",
+"norm": "Em 28, anh 35, chênh bảy tuổi vừa đẹp."
+},
+{
+"lang": "vi",
+"text": "Đàn bà trên ba mươi biết mình cần gì, đừng xem em là con nít.",
+"norm": "Đàn bà trên 30 biết mình cần gì, đừng xem em là con nít."
+},
+{
+"lang": "vi",
+"text": "Phụ nữ ngoài ba mươi biết rõ nhất mình muốn gì, đừng coi em như gái nhỏ.",
+"norm": "Phụ nữ ngoài 30 biết rõ nhất mình muốn gì, đừng coi em như gái nhỏ."
+},
+{
+"lang": "vi",
+"text": "bốn mươi lăm",
+"norm": "45"
+},
+{
+"lang": "vi",
+"text": "Anh bốn mươi lăm, em ba mươi tám, cái này gọi là ham muốn chín chắn.",
+"norm": "Anh 45, em 38, cái này gọi là ham muốn chín chắn."
+},
+{
+"lang": "vi",
+"text": "ba mươi sáu",
+"norm": "36"
+},
+{
+"lang": "vi",
+"text": "Em từng ly hôn, ba mươi sáu. Không muốn tốn thời gian từ từ nữa.",
+"norm": "Em từng ly hôn, 36. Không muốn tốn thời gian từ từ nữa."
+},
+{
+"lang": "vi",
+"text": "năm mươi",
+"norm": "50"
+},
+{
+"lang": "vi",
+"text": "Lớn tuổi thì sao, anh năm mươi vẫn làm em rên cả đêm được.",
+"norm": "Lớn tuổi thì sao, anh 50 vẫn làm em rên cả đêm được."
+},
+{
+"lang": "vi",
+"text": "tám mươi",
+"norm": "80"
+},
+{
+"lang": "vi",
+"text": "Hai đứa cộng lại gần tám mươi rồi, còn quậy thế này, haha.",
+"norm": "Hai đứa cộng lại gần 80 rồi, còn quậy thế này, haha."
+},
+{
+"lang": "vi",
+"text": "Em ba mươi rồi. Lần đầu nói chuyện thẳng thắn thế này với người ta, hơi hồi hộp.",
+"norm": "Em 30 rồi. Lần đầu nói chuyện thẳng thắn thế này với người ta, hơi hồi hộp."
+},
+{
+"lang": "vi",
+"text": "hai mươi chín",
+"norm": "29"
+},
+{
+"lang": "vi",
+"text": "ba mươi chín",
+"norm": "39"
+},
+{
+"lang": "vi",
+"text": "Anh nói anh ba mươi chín? Nhìn như hai mươi chín, sờ cũng vậy.",
+"norm": "Anh nói anh 39? Nhìn như 29, sờ cũng vậy."
+},
+{
+"lang": "vi",
+"text": "Hai đứa đều hơn ba mươi, khỏi phải diễn lần đầu.",
+"norm": "Hai đứa đều hơn 30, khỏi phải diễn lần đầu."
+},
+{
+"lang": "vi",
+"text": "Mình đều ngoài ba mươi rồi, không cần giả vờ là lần đầu.",
+"norm": "Mình đều ngoài 30 rồi, không cần giả vờ là lần đầu."
+},
+{
+"lang": "vi",
+"text": "bốn mươi hai",
+"norm": "42"
+},
+{
+"lang": "vi",
+"text": "Em bốn mươi hai rồi, còn lâu mới mãn kinh. Đừng lấy chuyện đó ra đùa.",
+"norm": "Em 42 rồi, còn lâu mới mãn kinh. Đừng lấy chuyện đó ra đùa."
+},
+{
+"lang": "vi",
+"text": "Ba mươi mốt",
+"norm": "31"
+},
+{
+"lang": "vi",
+"text": "ba mươi mốt",
+"norm": "31"
+},
+{
+"lang": "vi",
+"text": "Ba mươi mốt tuổi, độc thân, ở một mình, tối nay rảnh.",
+"norm": "31 tuổi, độc thân, ở một mình, tối nay rảnh."
+},
+{
+"lang": "vi",
+"text": "Thuốc PEP uống hơi buồn nôn, là bình thường. Phải kiên trì hai mươi tám ngày.",
+"norm": "Thuốc PEP uống hơi buồn nôn, là bình thường. Phải kiên trì 28 ngày."
+},
+{
+"lang": "vi",
+"text": "ba mươi giây",
+"norm": "30 giây"
+},
+{
+"lang": "vi",
+"text": "Thôi được, thưởng cho anh. Nhưng ba mươi giây thôi.",
+"norm": "Thôi được, thưởng cho anh. Nhưng 30 giây thôi."
+},
+{
+"lang": "vi",
+"text": "Được rồi, thưởng anh một chút. Nhưng chỉ ba mươi giây.",
+"norm": "Được rồi, thưởng anh một chút. Nhưng chỉ 30 giây."
+},
+{
+"lang": "vi",
+"text": "Hai mươi",
+"norm": "20"
+},
+{
+"lang": "vi",
+"text": "hai mươi",
+"norm": "20"
+},
+{
+"lang": "vi",
+"text": "Hai mươi cái, em đếm, đếm sai làm lại.",
+"norm": "20 cái, em đếm, đếm sai làm lại."
+},
+{
+"lang": "vi",
+"text": "Mười tám",
+"norm": "18"
+},
+{
+"lang": "vi",
+"text": "mười tám",
+"norm": "18"
+},
+{
+"lang": "vi",
+"text": "Mười tám phân, không tin gặp đo thử",
+"norm": "18 phân, không tin gặp đo thử"
+},
+{
+"lang": "vi",
+"text": "Anh đang cách em tám trăm mét, xuống không",
+"norm": "Anh đang cách em 800 mét, xuống không"
+},
+{
+"lang": "vi",
+"text": "ba mươi lăm",
+"norm": "35"
+},
+{
+"lang": "vi",
+"text": "Em thích đàn ông chín chắn lớn tuổi hơn em, anh ba mươi lăm vừa đẹp",
+"norm": "Em thích đàn ông chín chắn lớn tuổi hơn em, anh 35 vừa đẹp"
+},
+{
+"lang": "vi",
+"text": "Mười hai giờ trưa mới trả phòng, còn cả đêm lận",
+"norm": "12 giờ trưa mới trả phòng, còn cả đêm lận"
+},
+{
+"lang": "vi",
+"text": "Trả phòng là mười hai giờ trưa, mình còn nguyên một đêm",
+"norm": "Trả phòng là 12 giờ trưa, mình còn nguyên một đêm"
+},
+{
+"lang": "vi",
+"text": "Lần đầu thử, làm ngắn thôi, hai mươi phút",
+"norm": "Lần đầu thử, làm ngắn thôi, 20 phút"
+},
+{
+"lang": "vi",
+"text": "Mười hai",
+"norm": "12"
+},
+{
+"lang": "vi",
+"text": "Mười hai ngày nữa là gặp, anh đếm từng ngày",
+"norm": "12 ngày nữa là gặp, anh đếm từng ngày"
+},
+{
+"lang": "vi",
+"text": "Còn mười hai ngày nữa gặp nhau, ngày nào anh cũng đếm",
+"norm": "Còn 12 ngày nữa gặp nhau, ngày nào anh cũng đếm"
+},
+{
+"lang": "vi",
+"text": "Chào chị, tôi muốn mua một hộp thuốc tránh thai khẩn cấp, loại trong vòng bảy mươi hai giờ",
+"norm": "Chào chị, tôi muốn mua một hộp thuốc tránh thai khẩn cấp, loại trong vòng 72 giờ"
+},
+{
+"lang": "vi",
+"text": "Kịp, trong vòng bảy mươi hai giờ đều được, càng sớm càng tốt, đi bệnh viện ngay đi",
+"norm": "Kịp, trong vòng 72 giờ đều được, càng sớm càng tốt, đi bệnh viện ngay đi"
+},
+{
+"lang": "vi",
+"text": "Một hộp mười hai cái, mua hai hộp giảm hai mươi phần trăm",
+"norm": "Một hộp 12 cái, mua hai hộp giảm 20 phần trăm"
+},
+{
+"lang": "vi",
+"text": "Chồng tôi bảo ổng là vận động viên chạy đường dài, ai ngờ là chạy nước rút một trăm mét",
+"norm": "Chồng tôi bảo ổng là vận động viên chạy đường dài, ai ngờ là chạy nước rút 100 mét"
+},
+{
+"lang": "vi",
+"text": "ba mươi phân",
+"norm": "30 phân"
+},
+{
+"lang": "vi",
+"text": "Tôi mua một cây ba mươi phân... thước kẻ, nghĩ đi đâu vậy",
+"norm": "Tôi mua một cây 30 phân... thước kẻ, nghĩ đi đâu vậy"
+},
+{
+"lang": "vi",
+"text": "Đàn ông bốn mươi là một bông hoa, tiếc là héo rồi",
+"norm": "Đàn ông 40 là một bông hoa, tiếc là héo rồi"
+},
+{
+"lang": "vi",
+"text": "Cô ấy nói thích đàn ông có chiều sâu, tôi nói chiều sâu của tôi mười tám phân",
+"norm": "Cô ấy nói thích đàn ông có chiều sâu, tôi nói chiều sâu của tôi 18 phân"
+},
+{
+"lang": "vi",
+"text": "hai mươi năm",
+"norm": "20 năm"
+},
+{
+"lang": "vi",
+"text": "Cưới nhau hai mươi năm rồi, anh vẫn làm em tim đập rộn ràng",
+"norm": "Cưới nhau 20 năm rồi, anh vẫn làm em tim đập rộn ràng"
+},
+{
+"lang": "vi",
+"text": "Một hộp mười hai cái, một tuần là hết",
+"norm": "Một hộp 12 cái, một tuần là hết"
+},
+{
+"lang": "vi",
+"text": "Mười tám phân? Đo rồi hả?",
+"norm": "18 phân? Đo rồi hả?"
+},
+{
+"lang": "vi",
+"text": "Mười một",
+"norm": "11"
+},
+{
+"lang": "vi",
+"text": "mười một",
+"norm": "11"
+},
+{
+"lang": "vi",
+"text": "Mười một giờ em tan ca, mười một rưỡi anh đợi em ở phòng",
+"norm": "11 giờ em tan ca, 11 rưỡi anh đợi em ở phòng"
+},
+{
+"lang": "vi",
+"text": "hai mươi phút",
+"norm": "20 phút"
+},
+{
+"lang": "vi",
+"text": "Dạo đầu ít nhất hai mươi phút, thiếu một phút cũng không được",
+"norm": "Dạo đầu ít nhất 20 phút, thiếu một phút cũng không được"
+},
+{
+"lang": "vi",
+"text": "mười hai tiếng",
+"norm": "12 tiếng"
+},
+{
+"lang": "vi",
+"text": "Thuốc tránh thai uống cùng một giờ mỗi ngày, trễ quá mười hai tiếng là phải thêm biện pháp",
+"norm": "Thuốc tránh thai uống cùng một giờ mỗi ngày, trễ quá 12 tiếng là phải thêm biện pháp"
+},
+{
+"lang": "vi",
+"text": "Thuốc tránh thai khẩn cấp uống trong vòng bảy mươi hai giờ",
+"norm": "Thuốc tránh thai khẩn cấp uống trong vòng 72 giờ"
+},
+{
+"lang": "vi",
+"text": "Phòng theo giờ chỉ còn bốn mươi phút, nhanh lên",
+"norm": "Phòng theo giờ chỉ còn 40 phút, nhanh lên"
+},
+{
+"lang": "vi",
+"text": "một trăm",
+"norm": "100"
+},
+{
+"lang": "vi",
+"text": "Hôm nay là lần thứ một trăm của tụi mình, em nhớ đó",
+"norm": "Hôm nay là lần thứ 100 của tụi mình, em nhớ đó"
+},
+{
+"lang": "vi",
+"text": "mười bảy",
+"norm": "17"
+},
+{
+"lang": "vi",
+"text": "Còn mười bảy ngày nữa anh mới về, ngày nào em cũng đếm",
+"norm": "Còn 17 ngày nữa anh mới về, ngày nào em cũng đếm"
+},
+{
+"lang": "vi",
+"text": "Hai mươi phút",
+"norm": "20 phút"
+},
+{
+"lang": "vi",
+"text": "Hai mươi phút nữa em tới dưới nhà, anh để cửa mở nha",
+"norm": "20 phút nữa em tới dưới nhà, anh để cửa mở nha"
+},
+{
+"lang": "vi",
+"text": "Hôm nay em trễ hai mươi phút, anh sẽ bắt em trả lại từng phút một",
+"norm": "Hôm nay em trễ 20 phút, anh sẽ bắt em trả lại từng phút một"
+},
+{
+"lang": "vi",
+"text": "Bé ơi anh vừa xuống máy bay. Ngồi taxi mà cứ nghĩ tới em. Em đi tắm trước đi, đừng mặc đồ, nằm trong chăn đợi anh. Bốn mươi phút nữa anh tới.",
+"norm": "Bé ơi anh vừa xuống máy bay. Ngồi taxi mà cứ nghĩ tới em. Em đi tắm trước đi, đừng mặc đồ, nằm trong chăn đợi anh. 40 phút nữa anh tới."
+},
+{
+"lang": "vi",
+"text": "Cái voice của em anh nghe hai mươi lần rồi. Nói ngủ ngon thôi mà cũng câu hồn thế?",
+"norm": "Cái voice của em anh nghe 20 lần rồi. Nói ngủ ngon thôi mà cũng câu hồn thế?"
+},
+{
+"lang": "vi",
+"text": "Anh nghe đi nghe lại tin nhắn thoại của em hai mươi lần. Sao đến câu chúc ngủ ngon em nói cũng quyến rũ vậy?",
+"norm": "Anh nghe đi nghe lại tin nhắn thoại của em 20 lần. Sao đến câu chúc ngủ ngon em nói cũng quyến rũ vậy?"
+},
+{
+"lang": "vi",
+"text": "Phòng theo giờ còn bốn mươi phút. Mình tắm rồi làm thêm một lần nữa, đủ thời gian.",
+"norm": "Phòng theo giờ còn 40 phút. Mình tắm rồi làm thêm một lần nữa, đủ thời gian."
+},
+{
+"lang": "vi",
+"text": "Em vào thay đồ trước đi, thay xong gọi anh. Anh đứng ở cửa nhắm mắt đếm tới một trăm.",
+"norm": "Em vào thay đồ trước đi, thay xong gọi anh. Anh đứng ở cửa nhắm mắt đếm tới 100."
+},
+{
+"lang": "vi",
+"text": "A: Alo, anh tới đâu rồi? B: Dưới lầu rồi, tầng mấy? A: Tầng mười hai, cửa không khóa. B: Đợi anh, ba mươi giây.",
+"norm": "A: Alo, anh tới đâu rồi? B: Dưới lầu rồi, tầng mấy? A: Tầng 12, cửa không khóa. B: Đợi anh, 30 giây."
+},
+{
+"lang": "vi",
+"text": "Cơ trưởng, máy bay đang lái tự động, mình có hai mươi phút.",
+"norm": "Cơ trưởng, máy bay đang lái tự động, mình có 20 phút."
+},
+{
+"lang": "vi",
+"text": "Bên em tuyết rơi hả? Bên anh ba mươi lăm độ. Được ôm em trong lòng thì nóng chết anh cũng chịu.",
+"norm": "Bên em tuyết rơi hả? Bên anh 35 độ. Được ôm em trong lòng thì nóng chết anh cũng chịu."
+},
+{
+"lang": "vi",
+"text": "Mỗi tối đúng mười một giờ gọi video, ai trễ phải cởi một món.",
+"norm": "Mỗi tối đúng 11 giờ gọi video, ai trễ phải cởi một món."
+},
+{
+"lang": "vi",
+"text": "Nơi này chỉ dành cho người trên mười tám tuổi, vui lòng xuất trình giấy tờ tùy thân.",
+"norm": "Nơi này chỉ dành cho người trên 18 tuổi, vui lòng xuất trình giấy tờ tùy thân."
+},
+{
+"lang": "vi",
+"text": "chín mươi",
+"norm": "90"
+},
+{
+"lang": "vi",
+"text": "Sản phẩm sạc khoảng hai tiếng, dùng liên tục được chín mươi phút, chuẩn chống nước IPX7.",
+"norm": "Sản phẩm sạc khoảng hai tiếng, dùng liên tục được 90 phút, chuẩn chống nước IPX7."
+},
+{
+"lang": "vi",
+"text": "hai mươi phần trăm",
+"norm": "20 phần trăm"
+},
+{
+"lang": "vi",
+"text": "Thành viên của tiệm được giảm hai mươi phần trăm đồ chơi người lớn, tháng sinh nhật tặng thêm một món quà bí mật.",
+"norm": "Thành viên của tiệm được giảm 20 phần trăm đồ chơi người lớn, tháng sinh nhật tặng thêm một món quà bí mật."
+},
+{
+"lang": "vi",
+"text": "mười một giờ",
+"norm": "11 giờ"
+},
+{
+"lang": "vi",
+"text": "Từ mười một giờ đêm nay tắt chuông điện thoại, không ai được tìm tụi mình.",
+"norm": "Từ 11 giờ đêm nay tắt chuông điện thoại, không ai được tìm tụi mình."
+},
+{
+"lang": "vi",
+"text": "Sau mười một giờ tối nay, điện thoại để im lặng, đừng ai làm phiền mình.",
+"norm": "Sau 11 giờ tối nay, điện thoại để im lặng, đừng ai làm phiền mình."
+},
+{
+"lang": "vi",
+"text": "ba mươi phút",
+"norm": "30 phút"
+},
+{
+"lang": "vi",
+"text": "Giờ nghỉ trưa em ngồi trong xe dưới công ty chờ anh, có ba mươi phút.",
+"norm": "Giờ nghỉ trưa em ngồi trong xe dưới công ty chờ anh, có 30 phút."
+},
+{
+"lang": "vi",
+"text": "Mười tám phân? Anh đo rồi à?",
+"norm": "18 phân? Anh đo rồi à?"
+},
+{
+"lang": "vi",
+"text": "Mình đã mười hai ngày không làm rồi.",
+"norm": "Mình đã 12 ngày không làm rồi."
+},
+{
+"lang": "vi",
+"text": "Một hộp mười hai cái, một tuần là dùng hết.",
+"norm": "Một hộp 12 cái, một tuần là dùng hết."
+},
+{
+"lang": "vi",
+"text": "bốn mươi bảy",
+"norm": "47"
+},
+{
+"lang": "vi",
+"text": "Em đếm rồi, anh hôn em tổng cộng bốn mươi bảy cái.",
+"norm": "Em đếm rồi, anh hôn em tổng cộng 47 cái."
+},
+{
+"lang": "vi",
+"text": "Vòng hai rồi, lần này phải ba mươi phút trở lên.",
+"norm": "Vòng hai rồi, lần này phải 30 phút trở lên."
+},
+{
+"lang": "vi",
+"text": "sáu mươi",
+"norm": "60"
+},
+{
+"lang": "vi",
+"text": "Mình bên nhau một trăm ngày, làm khoảng sáu mươi lần rồi.",
+"norm": "Mình bên nhau 100 ngày, làm khoảng 60 lần rồi."
+},
+{
+"lang": "vi",
+"text": "mười lăm",
+"norm": "15"
+},
+{
+"lang": "vi",
+"text": "Lần nào cũng chưa tới mười lăm phút là anh kêu mệt.",
+"norm": "Lần nào cũng chưa tới 15 phút là anh kêu mệt."
+},
+{
+"lang": "vi",
+"text": "Ráng thêm 10 giây, mười, chín, tám...",
+"norm": "Ráng thêm 10 giây, 19, tám..."
+},
+{
+"lang": "vi",
+"text": "Nhịn thêm mười giây, mười, chín, tám...",
+"norm": "Nhịn thêm mười giây, 19, tám..."
+},
+{
+"lang": "vi",
+"text": "Mình chênh nhau hai mươi phân, đứng làm em phải nhón chân.",
+"norm": "Mình chênh nhau 20 phân, đứng làm em phải nhón chân."
+},
+{
+"lang": "vi",
+"text": "Chai gel bôi trơn này chỉ có một trăm mi-li-lít, dùng tiết kiệm chút.",
+"norm": "Chai gel bôi trơn này chỉ có 100 mi-li-lít, dùng tiết kiệm chút."
+},
+{
+"lang": "vi",
+"text": "Em nặng năm mươi ký, anh bế em đi được mấy bước?",
+"norm": "Em nặng 50 ký, anh bế em đi được mấy bước?"
+},
+{
+"lang": "vi",
+"text": "Mười một giờ lên giường, một giờ mới ngủ, anh nói xem đã làm gì.",
+"norm": "11 giờ lên giường, một giờ mới ngủ, anh nói xem đã làm gì."
+},
+{
+"lang": "vi",
+"text": "Bốn mươi",
+"norm": "40"
+},
+{
+"lang": "vi",
+"text": "Bốn mươi phút rồi anh còn chưa ra, có phải bao dày quá không?",
+"norm": "40 phút rồi anh còn chưa ra, có phải bao dày quá không?"
+},
+{
+"lang": "vi",
+"text": "Em nhớ anh không chịu nổi tối nào cũng mơ thấy anh khi nào anh về vậy em đếm từng ngày đây còn mười hai ngày",
+"norm": "Em nhớ anh không chịu nổi tối nào cũng mơ thấy anh khi nào anh về vậy em đếm từng ngày đây còn 12 ngày"
+},
+{
+"lang": "ru",
+"text": "Вчера вечером, где-то с пол-шестого и часов до одиннадцати... я трахал твою женушку.",
+"norm": "Вчера вечером, где-то с 5:30 и часов до одиннадцати... я трахал твою женушку."
+},
+{
+"lang": "th",
+"text": "ผมได้รับโทรศัพท์ตอนตีสาม",
+"norm": "ผมได้รับโทรศัพท์ตอน 03:00"
+},
+{
+"lang": "th",
+"text": "ออกปฏิบัติการ 6 โมงเช้า",
+"norm": "ออกปฏิบัติการ 06:00"
+},
+{
+"lang": "th",
+"text": "เงิน 5 ล้าน คืนนี้ก่อน 3 ทุ่ม ไม่งั้นแกอยู่นั่น โดนฝังอย่างหมา.",
+"norm": "เงิน 5 ล้าน คืนนี้ก่อน 21:00 ไม่งั้นแกอยู่นั่น โดนฝังอย่างหมา."
+},
+{
+"lang": "th",
+"text": "นี่มันตอนตี 2",
+"norm": "นี่มันตอน 02:00"
+},
+{
+"lang": "vi",
+"text": "Tôi không thể tìm thấy cái điều mà ông không thể tìm trong bốn mươi năm.",
+"norm": "Tôi không thể tìm thấy cái điều mà ông không thể tìm trong 40 năm."
+},
+{
+"lang": "vi",
+"text": "Đó. Em mười lăm tuổi. Mười bốn.",
+"norm": "Đó. Em 15 tuổi. Mười bốn."
+},
+{
+"lang": "ru",
+"text": "Вы сказали, что он позвонил вам в полпятого и пригласил в свой спортзал, чтобы заняться сексом.",
+"norm": "Вы сказали, что он позвонил вам в 4:30 и пригласил в свой спортзал, чтобы заняться сексом."
+},
+{
+"lang": "th",
+"text": "มันประมาณสิบโมงเช้า และคุณก็กำลัง มีกระเจี๊ยวยาว 20 นิ้ว อยู่ในก้นของคุณ",
+"norm": "มันประมาณ 10:00 และคุณก็กำลัง มีกระเจี๊ยวยาว 20 นิ้ว อยู่ในก้นของคุณ"
+},
+{
+"lang": "th",
+"text": "พรุ่งนี้สี่ทุ่ม",
+"norm": "พรุ่งนี้ 22:00"
+},
+{
+"lang": "th",
+"text": "อย่าให้อาหาร ตัวเกรมลิน หลังจากเที่ยงคืน อย่าให้ ตัวเกรมลิน เปียก",
+"norm": "อย่าให้อาหาร ตัวเกรมลิน หลังจาก 00:00 อย่าให้ ตัวเกรมลิน เปียก"
+},
+{
+"lang": "th",
+"text": "เธอขึ้นรถไฟตอนรอบสองทุ่มตลอด",
+"norm": "เธอขึ้นรถไฟตอนรอบ 20:00 ตลอด"
+},
+{
+"lang": "th",
+"text": "ให้เค้าพร้อมสำหรับการรบ หกโมงเช้าพรุ่งนี้",
+"norm": "ให้เค้าพร้อมสำหรับการรบ 06:00 พรุ่งนี้"
+},
+{
+"lang": "th",
+"text": "พรุ่งนี้สิบเอ็ดโมงเช้า_BAR_ เธอจะมาที่นี่ค่ะ",
+"norm": "พรุ่งนี้ 11:00 _BAR_ เธอจะมาที่นี่ค่ะ"
+},
+{
+"lang": "vi",
+"text": "Sau tất cả, mọi chuyện đều có chung một câu hỏi mà tôi vẫn hỏi bà vợ mỗi tối thứ Sáu trong hai mươi năm qua.",
+"norm": "Sau tất cả, mọi chuyện đều có chung một câu hỏi mà tôi vẫn hỏi bà vợ mỗi tối thứ Sáu trong 20 năm qua."
+},
+{
+"lang": "vi",
+"text": "Một triệu cách dễ dàng để làm",
+"norm": "1.000.000 cách dễ dàng để làm"
+},
+{
+"lang": "vi",
+"text": "Ta đưa con đến đây mười sáu năm trước, khi con không lớn hơn một con quỷ lùn.",
+"norm": "Ta đưa con đến đây 16 năm trước, khi con không lớn hơn một con quỷ lùn."
+},
+{
+"lang": "vi",
+"text": "Phải, nhưng tối nay sẽ là 30 tháng Mười Một.",
+"norm": "Phải, nhưng tối nay sẽ là 30 tháng 11."
+},
+{
+"lang": "vi",
+"text": "Có lẽ anh ta đã gặp một tỷ phú giấu mặt?",
+"norm": "Có lẽ anh ta đã gặp 1.000.000.000 phú giấu mặt?"
+},
+{
+"lang": "vi",
+"text": "Còn cái gã thuê mày, anh ta kiếm hơn một triệu đô.",
+"norm": "Còn cái gã thuê mày, anh ta kiếm hơn 1.000.000 đô."
+},
+{
+"lang": "vi",
+"text": "Đệ muốn ba ngàn lượng bạc.",
+"norm": "Đệ muốn 3.000 lượng bạc."
+},
+{
+"lang": "vi",
+"text": "Hai trăm nghìn.",
+"norm": "200.000."
+},
+{
+"lang": "th",
+"text": "เมื่อวานทำงานถึงเที่ยงคืน",
+"norm": "เมื่อวานทำงานถึง 00:00"
+},
+{
+"lang": "vi",
+"text": "Năm phần, khoảng mười hai giờ. Có một phần chay.",
+"norm": "Năm phần, khoảng 12 giờ. Có một phần chay."
+},
+{
+"lang": "vi",
+"text": "Hôm qua live hai tiếng mà chốt đơn được hai trăm cái.",
+"norm": "Hôm qua live hai tiếng mà chốt đơn được 200 cái."
+},
+{
+"lang": "vi",
+"text": "Đợt mười một mười một tui thức khuya săn sale.",
+"norm": "Đợt 21 tui thức khuya săn sale."
+},
+{
+"lang": "vi",
+"text": "Đơn trên hai trăm nghìn là freeship.",
+"norm": "Đơn trên 200.000 là freeship."
+},
+{
+"lang": "th",
+"text": "พวกติ่งไปรอที่สนามบินตั้งแต่ตีห้า",
+"norm": "พวกติ่งไปรอที่สนามบินตั้งแต่ 05:00"
+},
+{
+"lang": "th",
+"text": "คืนนี้สองทุ่มแม่ค้าจะไลฟ์สดขายเสื้อผ้า",
+"norm": "คืนนี้ 20:00 แม่ค้าจะไลฟ์สดขายเสื้อผ้า"
+},
+{
+"lang": "th",
+"text": "เขากดไลก์รูปเก่าฉันตอนตีสอง",
+"norm": "เขากดไลก์รูปเก่าฉันตอน 02:00"
+},
+{
+"lang": "th",
+"text": "เลื่อนติ๊กต็อกจนตีสาม",
+"norm": "เลื่อนติ๊กต็อกจน 03:00"
+},
+{
+"lang": "th",
+"text": "เที่ยงคืนเก็บโค้ดส่งฟรี",
+"norm": "00:00 เก็บโค้ดส่งฟรี"
+},
+{
+"lang": "vi",
+"text": "Phim này về vợ cả đánh ghen con giáp thứ mười ba.",
+"norm": "Phim này về vợ cả đánh ghen con giáp thứ 13."
+},
+{
+"lang": "vi",
+"text": "Hai mươi lăm tuổi mà FA kiếp, buồn ghê.",
+"norm": "25 tuổi mà FA kiếp, buồn ghê."
+},
+{
+"lang": "th",
+"text": "คาบแปดโมงเช้า",
+"norm": "คาบ 08:00"
+},
+{
+"lang": "vi",
+"text": "Tháng này chạy quảng cáo Facebook tốn mười triệu.",
+"norm": "Tháng này chạy quảng cáo Facebook tốn 10.000.000."
+},
+{
+"lang": "vi",
+"text": "Làm nail kiểu này hết ba trăm nghìn.",
+"norm": "Làm nail kiểu này hết 300.000."
+},
+{
+"lang": "th",
+"text": "ต่อคิวซื้อลาบูบู้ตั้งแต่ตีห้า",
+"norm": "ต่อคิวซื้อลาบูบู้ตั้งแต่ 05:00"
+},
+{
+"lang": "th",
+"text": "แม่ค้าสู้ชีวิตขายของตั้งแต่ตีสี่",
+"norm": "แม่ค้าสู้ชีวิตขายของตั้งแต่ 04:00"
+},
+{
+"lang": "vi",
+"text": "lược bỏ mười ngàn chữ",
+"norm": "lược bỏ 10.000 chữ"
+},
+{
+"lang": "vi",
+"text": "Năm mươi tuổi cưới vợ hai mươi lăm, đúng là trâu già gặm cỏ non.",
+"norm": "50 tuổi cưới vợ 25, đúng là trâu già gặm cỏ non."
+},
+{
+"lang": "vi",
+"text": "Ba mươi tuổi rồi mà vẫn ế bền vững.",
+"norm": "30 tuổi rồi mà vẫn ế bền vững."
+},
+{
+"lang": "vi",
+"text": "Tháng này tình phí hết năm triệu.",
+"norm": "Tháng này tình phí hết 5.000.000."
+},
+{
+"lang": "vi",
+"text": "Bà chị bốn mươi tuổi mà như đang hồi xuân.",
+"norm": "Bà chị 40 tuổi mà như đang hồi xuân."
+},
+{
+"lang": "vi",
+"text": "Anh đang thử nofap ba mươi ngày.",
+"norm": "Anh đang thử nofap 30 ngày."
+},
+{
+"lang": "vi",
+"text": "Tip cho em út mỗi đứa năm trăm.",
+"norm": "Tip cho em út mỗi đứa 500."
+},
+{
+"lang": "vi",
+"text": "Phòng giờ ba tiếng có hai trăm.",
+"norm": "Phòng giờ ba tiếng có 200."
+},
+{
+"lang": "vi",
+"text": "Ba mươi lăm rồi vẫn vợ con gì tầm này.",
+"norm": "35 rồi vẫn vợ con gì tầm này."
+},
+{
+"lang": "vi",
+"text": "Năm mươi tuổi mà ăn mặc cưa sừng làm nghé.",
+"norm": "50 tuổi mà ăn mặc cưa sừng làm nghé."
+},
+{
+"lang": "vi",
+"text": "Sáu mươi tuổi mà còn đi tán gái, già còn chơi trống bỏi.",
+"norm": "60 tuổi mà còn đi tán gái, già còn chơi trống bỏi."
+},
+{
+"lang": "th",
+"text": "แม่ชอบดูละครตบจูบตอนสองทุ่ม",
+"norm": "แม่ชอบดูละครตบจูบตอน 20:00"
+},
+{
+"lang": "th",
+"text": "ละครเรื่องนี้บทรักร้อนแรงมาก ต้องดูหลังสี่ทุ่ม",
+"norm": "ละครเรื่องนี้บทรักร้อนแรงมาก ต้องดูหลัง 22:00"
+},
+{
+"lang": "th",
+"text": "โฮสต์คลับที่ทองหล่อเปิดถึงตีห้า",
+"norm": "โฮสต์คลับที่ทองหล่อเปิดถึง 05:00"
+},
+{
+"lang": "th",
+"text": "ตีสองยังนั่งส่องไอจีแฟนเก่าอยู่",
+"norm": "02:00 ยังนั่งส่องไอจีแฟนเก่าอยู่"
+},
+{
+"lang": "vi",
+"text": "ba mươi như sói bốn mươi như hổ",
+"norm": "30 như sói 40 như hổ"
+},
+{
+"lang": "vi",
+"text": "Đi blind date mà gặp ông chú bốn mươi tuổi, sốc luôn.",
+"norm": "Đi blind date mà gặp ông chú 40 tuổi, sốc luôn."
+},
+{
+"lang": "vi",
+"text": "Chị ấy mất ba trăm triệu vì lừa đảo qua app hẹn hò.",
+"norm": "Chị ấy mất 300.000.000 vì lừa đảo qua app hẹn hò."
+},
+{
+"lang": "vi",
+"text": "Ba mươi tuổi rồi mà chưa bồ bịch gì hết.",
+"norm": "30 tuổi rồi mà chưa bồ bịch gì hết."
+},
+{
+"lang": "vi",
+"text": "Còn mười lăm phút, làm quickie không?",
+"norm": "Còn 15 phút, làm quickie không?"
+},
+{
+"lang": "vi",
+"text": "Năm mươi tuổi mà vẫn sung mãn như trai trẻ.",
+"norm": "50 tuổi mà vẫn sung mãn như trai trẻ."
+},
+{
+"lang": "vi",
+"text": "Đàn ông tuổi ba mươi là lúc sung mãn nhất.",
+"norm": "Đàn ông tuổi 30 là lúc sung mãn nhất."
+},
+{
+"lang": "vi",
+"text": "Ba mươi tuổi chưa vợ thì bị giục cưới suốt.",
+"norm": "30 tuổi chưa vợ thì bị giục cưới suốt."
+},
+{
+"lang": "vi",
+"text": "Hai mươi tuổi đã bỏ nhà theo trai lên thành phố.",
+"norm": "20 tuổi đã bỏ nhà theo trai lên thành phố."
+},
+{
+"lang": "vi",
+"text": "Năm mươi tuổi ông ấy bị mãn dục nam, chẳng còn ham muốn.",
+"norm": "50 tuổi ông ấy bị mãn dục nam, chẳng còn ham muốn."
+},
+{
+"lang": "vi",
+"text": "Đặt bàn vip phải gọi chai tối thiểu mười triệu.",
+"norm": "Đặt bàn vip phải gọi chai tối thiểu 10.000.000."
+},
+{
+"lang": "vi",
+"text": "Phú bà nuôi phi công kém mười lăm tuổi.",
+"norm": "Phú bà nuôi phi công kém 15 tuổi."
+},
+{
+"lang": "vi",
+"text": "Vợ phát hiện chồng có em gái nuôi kém hai mươi tuổi.",
+"norm": "Vợ phát hiện chồng có em gái nuôi kém 20 tuổi."
+},
+{
+"lang": "vi",
+"text": "Ba mươi như sói bốn mươi như hổ, chị ấy đòi hoài.",
+"norm": "30 như sói 40 như hổ, chị ấy đòi hoài."
+},
+{
+"lang": "vi",
+"text": "Bốn mươi tuổi đã lực bất tòng tâm chuyện ấy.",
+"norm": "40 tuổi đã lực bất tòng tâm chuyện ấy."
+},
+{
+"lang": "vi",
+"text": "Cặp chồng già vợ trẻ đó lệch nhau ba mươi tuổi.",
+"norm": "Cặp chồng già vợ trẻ đó lệch nhau 30 tuổi."
+},
+{
+"lang": "th",
+"text": "ทักมาตีสองถามว่าหลับยัง ชัดเจนมาก",
+"norm": "ทักมา 02:00 ถามว่าหลับยัง ชัดเจนมาก"
+},
+{
+"lang": "th",
+"text": "บาร์โกโก้บอยมีโชว์ถึงตีสอง",
+"norm": "บาร์โกโก้บอยมีโชว์ถึง 02:00"
+},
+{
+"lang": "th",
+"text": "แฟนเก่าทักมาตอนตีหนึ่ง ถามว่าสบายดีไหม",
+"norm": "แฟนเก่าทักมาตอน 01:00 ถามว่าสบายดีไหม"
+},
+{
+"lang": "vi",
+"text": "Phong độ phòng the giảm sau tuổi bốn mươi.",
+"norm": "Phong độ phòng the giảm sau tuổi 40."
+},
+{
+"lang": "vi",
+"text": "Nó làm trai bao cho một bà đại gia hơn hai mươi tuổi.",
+"norm": "Nó làm trai bao cho một bà đại gia hơn 20 tuổi."
+},
+{
+"lang": "vi",
+"text": "Giá một shot ở đây là năm trăm.",
+"norm": "Giá một shot ở đây là 500."
+},
+{
+"lang": "vi",
+"text": "Ba mươi tuổi chưa có bạn gái, mẹ nghi gay.",
+"norm": "30 tuổi chưa có bạn gái, mẹ nghi gay."
+},
+{
+"lang": "th",
+"text": "งานนั้นกลายเป็น orgy ตอนตีสอง",
+"norm": "งานนั้นกลายเป็น orgy ตอน 02:00"
+},
+{
+"lang": "th",
+"text": "ส่งข้อความมาตอนตีหนึ่งว่านอนคนเดียวหนาว",
+"norm": "ส่งข้อความมาตอน 01:00 ว่านอนคนเดียวหนาว"
+},
+{
+"lang": "th",
+"text": "สาวคนนี้ไลฟ์ถอดเสื้อทุกคืนตอนเที่ยงคืน",
+"norm": "สาวคนนี้ไลฟ์ถอดเสื้อทุกคืนตอน 00:00"
 }
 ]

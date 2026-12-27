@@ -1069,6 +1069,8 @@ class SpeechRecognizer(
             "um", "uh", "hmm", "hm", "mm", "mhm", "erm", "er", "ah",
             "그", "아", "어", "음", "으", "오", "흠", "에", "아아", "어어", "으음",
             "ừm", "ờm", "อืม", "เอ่อ", "อ่า", "ອືມ", "ເອີ",
+            // 俄语（H4）：э/м 单个字母本来就算没听清，这里补拉长的写法；“ну”“ага”有意思（“嗯对”），不放
+            "ээ", "эээ", "эм", "мм", "ммм", "хм", "гм",
         )
         private val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
         /** 单独一个字母就是完整回答的：越南语“ừ”（嗯，对） */

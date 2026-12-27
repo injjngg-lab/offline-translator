@@ -35,8 +35,8 @@ import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.i18n.tr
 import com.offlinetranslator.app.mt.UserWords
 
-/** 识别、翻译用到的语言（印地/马来/阿拉伯暂停，R56） */
-private val WORD_LANGS = listOf(Lang.ZH, Lang.EN, Lang.VI, Lang.TH, Lang.LO, Lang.JA, Lang.KO)
+/** 识别、翻译用到的语言（印地/马来/阿拉伯暂停，R56；俄语 12-26 加入，R103） */
+private val WORD_LANGS = listOf(Lang.ZH, Lang.EN, Lang.VI, Lang.TH, Lang.LO, Lang.JA, Lang.KO, Lang.RU)
 
 /**
  * 我的词表（R70）：自己加新词、人名、行话、热门说法的译法。默认原文 = 我的语言、翻成 = 对方语言，填两格就能存。
