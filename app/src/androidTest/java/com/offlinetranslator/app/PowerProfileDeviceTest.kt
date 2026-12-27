@@ -7,6 +7,7 @@ import android.view.Window
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.offlinetranslator.app.audio.AudioCapture
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.MsgStatus
@@ -60,12 +61,18 @@ class PowerProfileDeviceTest {
     /** 线程名去掉编号归成一组（DefaultDispatcher-worker-3 → DefaultDispatcher-worker-#） */
     private fun group(name: String) = name.replace(Regex("\\d+"), "#")
 
-    private class Phase(val name: String, val seconds: Double, val cpu: Double, val frames: Int, val groups: List<Pair<String, Double>>, val exited: Double, val pssMb: Long, val threads: Int)
+    private class Phase(val name: String, val seconds: Double, val cpu: Double, val frames: Int, val groups: List<Pair<String, Double>>, val exited: Double, val pssMb: Long, val threads: Int, val stages: Map<String, LongArray>)
 
     private fun measure(name: String, sc: ActivityScenario<MainActivity>, seconds: Int, during: () -> Unit = {}): Phase {
         val frames = AtomicInteger()
         val listener = Window.OnFrameMetricsAvailableListener { _, _, _ -> frames.incrementAndGet() }
-        sc.onActivity { it.window.addOnFrameMetricsAvailableListener(listener, android.os.Handler(android.os.Looper.getMainLooper())) }
+        // 屏幕要亮着才会画帧（模拟器默认一会儿就灭屏，上一轮三段都记成 0 帧）
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent KEYCODE_WAKEUP").close()
+        sc.onActivity {
+            it.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            it.window.addOnFrameMetricsAvailableListener(listener, android.os.Handler(android.os.Looper.getMainLooper()))
+        }
+        com.offlinetranslator.app.core.PowerStats.reset()
         val t0 = threads(); val p0 = processCpu(); val w0 = System.nanoTime()
         val worker = Thread({ runCatching { during() } }, "test-feed").apply { start() }
         Thread.sleep(seconds * 1000L)
@@ -86,10 +93,13 @@ class PowerProfileDeviceTest {
             .entries.sumOf { (tid, v) -> v.second - (t0[tid]?.second ?: 0.0) }
         val cpu = (p1 - p0 - testOwn).coerceAtLeast(0.0)
         val ph = Phase(name, wall, cpu, frames.get(), byGroup.entries.sortedByDescending { it.value }.map { it.key to it.value }, (cpu - live).coerceAtLeast(0.0),
-            android.os.Debug.getPss() / 1024, t1.size)
+            android.os.Debug.getPss() / 1024, t1.size, com.offlinetranslator.app.core.PowerStats.snapshot())
         log("%s：%.0f 秒，处理器 %.1f 秒（每分钟 %.1f 秒），画了 %d 帧（每秒 %.1f），已结束线程 %.1f 秒，内存 PSS %d MB，线程 %d 个".format(
             name, wall, cpu, cpu / wall * 60, ph.frames, ph.frames / wall, ph.exited, ph.pssMb, ph.threads))
         for ((g, s) in ph.groups.take(15)) log("%s   %-32s %.2f 秒（每分钟 %.2f）".format(name, g, s, s / wall * 60))
+        for ((k, v) in ph.stages.entries.sortedByDescending { it.value[1] }) {
+            log("%s   环节 %s：%d 次，经过 %.1f 秒，本线程处理器 %.1f 秒，录音 %.1f 秒".format(name, k, v[0], v[1] / 1000.0, v[2] / 1000.0, v[3] / 1000.0))
+        }
         return ph
     }
 
@@ -188,7 +198,7 @@ class PowerProfileDeviceTest {
             runCatching { c.setContinuous(false) }
         }
         val out = JSONObject()
-        out.put("schema", 1)
+        out.put("schema", 2)
         out.put("note", "模拟器 x86_64（软件画图），处理器秒/分钟是耗电的主要来源；按线程名分组，同组编号去掉。只记录，每轮对比；真机看系统设置→电池→本应用")
         out.put("cores", Runtime.getRuntime().availableProcessors())
         val arr = JSONArray()
@@ -203,6 +213,9 @@ class PowerProfileDeviceTest {
                 put("pss_mb", p.pssMb)
                 put("threads", p.threads)
                 put("groups", JSONObject().apply { for ((g, v) in p.groups.take(20)) put(g, "%.2f".format(v).toDouble()) })
+                put("stages", JSONObject().apply {
+                    for ((k, v) in p.stages) put(k, JSONObject().put("calls", v[0]).put("wall_ms", v[1]).put("cpu_ms", v[2]).put("audio_s", v[3] / 1000.0))
+                })
             })
         }
         out.put("phases", arr)

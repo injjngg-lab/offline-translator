@@ -177,7 +177,10 @@ class SpeechRecognizer(
      * [alive] 排到识别器时再问一次还要不要：等的时候这段已经切走了就不认（返回空）。白认一次要占着识别器一秒上下（慢机器），
      * 下一句的草稿和切段都得等它，中文原文会十几秒不动（D-001D 模拟器查到）。
      */
-    fun recognizeDraft(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): String {
+    fun recognizeDraft(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): String =
+        com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, alive) }
+
+    private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, alive: () -> Boolean): String {
         // 草稿用自己的一份识别器（1 个线程）和自己的锁：准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。
         // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
         // 说完后全部定稿 日 18→12 秒、中 10～12→3～5 秒；D-025L 起默认打开。
@@ -215,7 +218,10 @@ class SpeechRecognizer(
     private var heardResult: OfflineRecognizerResult? = null
 
     /** 切段用的快识别（D-001D）：草稿那份识别器，返回没加工过的文字、词元和时刻 */
-    fun hearWords(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): RawHeard? {
+    fun hearWords(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): RawHeard? =
+        com.offlinetranslator.app.core.PowerStats.track("切段识别（按意思切）", samples.size) { hearWordsImpl(lang, samples, alive) }
+
+    private fun hearWordsImpl(lang: Lang, samples: FloatArray, alive: () -> Boolean): RawHeard? {
         val pack = wordPackFor(lang) ?: return null
         // 屏幕草稿在等这份识别器时，切段先让一让（最多 1.5 秒）：切段的识别晚一点只是晚一点下刀，屏幕上的字停住用户马上看得见
         var waited = 0
@@ -574,8 +580,10 @@ class SpeechRecognizer(
     private val recThreads = java.util.Collections.synchronizedMap(java.util.WeakHashMap<AsrEngine, Int>())
 
     private fun decodeOnce(rec: AsrEngine, samples: FloatArray): OfflineRecognizerResult =
-        com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[rec] ?: 2) {
-            rec.decode(samples, if (AdultContext.forced) intimateHotwords[rec] else null)
+        com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）", samples.size) {
+            com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[rec] ?: 2) {
+                rec.decode(samples, if (AdultContext.forced) intimateHotwords[rec] else null)
+            }
         }
 
     /** 只保留当前两种语言（当前档位）需要的模型，其余释放掉省内存 */
