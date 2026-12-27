@@ -6,7 +6,7 @@
 结果写回清单，之后所有测试直接按清单里的标记分栏，不用每次重算。
 
 子命令：
-  run    ：几个核对模型逐句识别（干净录音，整句送入，不切段），写明细 jsonl（格式同 hims_asr bench，
+  run    ：几个核对模型逐句识别（干净录音，整句送入，不切段；FLEURS 默认跳过），写明细 jsonl（格式同 hims_asr bench，
            ref_clean.py 可以直接读）
   apply  ：按明细给清单每句打标记，写回 manifest.jsonl：
              chk      = {模型: 和参考比的词错率}（统一写法 hims_asr.norm_text 后）
@@ -94,7 +94,7 @@ def cmd_run(a):
     names = [n for n in (a.only.split(",") if a.only else CHECKERS) if CHECKERS[n][0] is None or a.lang in CHECKERS[n][0]]
     with open(a.out, "a", encoding="utf-8") as fo:
         for name in names:
-            todo = [r for r in rows if (name, r["id"]) not in done]
+            todo = [r for r in rows if (name, r["id"]) not in done and (a.include_fleurs or r["corpus"] != "fleurs")]
             if name == "whisper":   # 最慢（CPU 实时率约 0.3）：FLEURS 是专业校对过的不跑；--whisper-weak 时只跑弱参考语料
                 todo = [r for r in todo if r["corpus"] != "fleurs" and (not a.whisper_weak or weak(r["corpus"]))]
             if not todo:
@@ -212,6 +212,7 @@ def main():
     q.add_argument("--models", required=True)
     q.add_argument("--out", required=True)
     q.add_argument("--only", default="")
+    q.add_argument("--include-fleurs", action="store_true", help="FLEURS 是专业转写校对过的，默认不核对（省 CPU）")
     q.add_argument("--whisper-weak", action="store_true", help="Whisper 只跑弱参考语料（已有另外两个模型核对的语言用）")
     q.add_argument("--threads", type=int, default=4)
     q = sp.add_parser("apply")

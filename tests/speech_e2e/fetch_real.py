@@ -1076,35 +1076,47 @@ class Builder:
                 sh = f"{int(sh):04d}" if str(sh).isdigit() else str(sh or "0000")
                 plan[sh][str(r["id"])] = good[st:st + s["per_episode"]]
         print(f"  字幕可用的视频 {sum(len(v) for v in plan.values())} 段，分片 {sorted(plan)}", flush=True)
-        ok, vids = 0, 0
+        ok, vids, seen = 0, 0, set()
         lang_dir = s["cfg"].replace("_metadata", "")
         for sh in sorted(plan):
             if ok >= s["n"]:
                 break
             url = f"{HF}/datasets/{s['repo']}/resolve/main/data/{lang_dir}/audio/{sh}.tar"
-            proc = subprocess.Popen(["curl", "-fsSL", "--retry", "5", url], stdout=subprocess.PIPE)
-            with tarfile.open(fileobj=proc.stdout, mode="r|") as tf:
-                for m in tf:
-                    vid = os.path.splitext(os.path.basename(m.name))[0]
-                    if not m.isfile() or vid not in plan[sh] or ok >= s["n"]:
-                        continue
-                    full = os.path.join(self.cache, "yodas3_full.wav")
-                    if to_wav16k(tf.extractfile(m).read(), full) is None:
-                        continue
-                    with wave.open(full) as w:
-                        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
-                    vids += 1
-                    for b, e, t in plan[sh][vid]:
-                        bio = io.BytesIO()
-                        with wave.open(bio, "wb") as wo:
-                            wo.setnchannels(1)
-                            wo.setsampwidth(2)
-                            wo.setframerate(16000)
-                            wo.writeframes(x[int(b * 16000): int(e * 16000)].tobytes())
-                        ok += self.add(s["corpus"], s["style"], t, bio.getvalue(), speaker=vid, env="youtube",
-                                       dlg=vid, t0=round(b, 2))
-                    os.remove(full)
-            proc.kill()
+            for attempt in range(4):   # 8 GB 的包边下边解，代理偶尔中途断流：从头再读，已切过的视频跳过
+                proc = subprocess.Popen(["curl", "-fsSL", "--retry", "5", url], stdout=subprocess.PIPE)
+                try:
+                    with tarfile.open(fileobj=proc.stdout, mode="r|") as tf:
+                        for m in tf:
+                            if ok >= s["n"]:   # 够数就停，别把整个 8 GB 音频包读完
+                                break
+                            vid, ext = os.path.splitext(os.path.basename(m.name))
+                            if ext.lower() in (".json", ".txt"):   # yodas3.1 每段视频旁边还有个同名 .json（元数据），不是音频
+                                continue
+                            if not m.isfile() or vid not in plan[sh] or vid in seen:
+                                continue
+                            full = os.path.join(self.cache, "yodas3_full.wav")
+                            if to_wav16k(tf.extractfile(m).read(), full) is None:
+                                continue
+                            seen.add(vid)
+                            with wave.open(full) as w:
+                                x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+                            vids += 1
+                            for b, e, t in plan[sh][vid]:
+                                bio = io.BytesIO()
+                                with wave.open(bio, "wb") as wo:
+                                    wo.setnchannels(1)
+                                    wo.setsampwidth(2)
+                                    wo.setframerate(16000)
+                                    wo.writeframes(x[int(b * 16000): int(e * 16000)].tobytes())
+                                ok += self.add(s["corpus"], s["style"], t, bio.getvalue(), speaker=vid, env="youtube",
+                                               dlg=vid, t0=round(b, 2))
+                            os.remove(full)
+                    proc.kill()
+                    break
+                except (tarfile.TarError, OSError, EOFError) as e:
+                    proc.kill()
+                    print(f"    音频包读到一半断了（第 {attempt + 1} 次，已 {ok} 句）：{e}", flush=True)
+                    time.sleep(10)
         print(f"  {s['corpus']}: {ok} 句（视频 {vids} 段）", flush=True)
         if ok == 0:
             raise RuntimeError("YODAS3 没切出句子")
