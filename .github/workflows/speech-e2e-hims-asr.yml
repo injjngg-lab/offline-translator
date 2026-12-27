@@ -8,7 +8,7 @@ name: 识别候选实测（sherpa-onnx 2.0.4，可测外放/嘈杂）
 # 12-14 用户：印地语/马来语暂时不管。push 触发只看 tests/speech_e2e/run-cands.txt（langs=… cands=… conds=… limit=… budget=…）
 on:
   push:
-    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0, claude/project-thread-2q75rd ]
     paths: [ 'tests/speech_e2e/run-cands.txt' ]
   workflow_dispatch:
     inputs:

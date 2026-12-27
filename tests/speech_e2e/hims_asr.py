@@ -43,7 +43,7 @@ DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dp
 VOXLOCK_URL = f"{DENOISE_URL}/sherpa-onnx-voxlock-int8.tar.bz2"
 
 # ---------------------------------------------------------------- 候选模型
-# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / moonshine_v2 / moonshine_voice / online_tdt / chanpaai / openthai_ort
+# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / moonshine_v2 / moonshine_voice / online_tdt / chanpaai / openthai_ort / poopey_ort
 # src：k2:<官方包名> | hf:<repo>[/<子目录>] | whisper-hf:<repo>（转换）| w2v-hf:<repo>（转换）| nemo-hf:<repo>（NeMo 导出）
 # group：CI 作业组（同组在一个作业里依次跑）
 C = {}
@@ -245,6 +245,12 @@ cand("cp-edge-tdt", ["th"], "nemo_tdt", "hf:Mahasamut-Lab/chaophraya-asr-th-edge
 cand("cp-edge-novad", ["th"], "nemo_ctc", "hf:Mahasamut-Lab/chaophraya-asr-th-edge/ctc", {"th": "th"},
      "现用泰语模型不经说话检测、整条录音直接识别（量切段损失，不是 App 用法）", inc=[r"model\.int8\.onnx$", r"tokens\.txt$"],
      dir="chaophraya-th", novad=1)
+_POOPEY = [r"^model\.int8\.onnx$", r"^stream\.int8\.onnx$", r"^read\.int8\.onnx$", r"^onnx_transcribe\.py$"]
+cand("poopey-th", ["th"], "poopey_ort", "hf:paxalabs/paxa-poopeyasr-50m/onnx", {"th": "th"},
+     "Paxa PoopeyASR 50.5M（泰英，音节级 CTC，int8 三个图共约 114 MB；公开榜 16.2 对现用 17.7），作者自带 onnxruntime 脚本整段识别，"
+     "CC BY-SA 4.0", inc=_POOPEY)
+cand("poopey-th-stream", ["th"], "poopey_ort", "hf:paxalabs/paxa-poopeyasr-50m/onnx", {"th": "th"},
+     "PoopeyASR 按流式（640 毫秒一块）读同一段录音（公开榜 17.0）", inc=_POOPEY, dir="poopey-th", stream=True)
 cand("pk-dialogue-ja", ["ja"], "nemo_tdt", "hf:ktat/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-dialogue-int8", {"ja": "ja"},
      "Parakeet 日语 0.6B 对话微调（DeNA）int8", inc=_T5)
 cand("pk-far-ja", ["ja"], "nemo_ctc", "hf:SONATSUKI/parakeet-ctc-0.6b-ja-far-field", {"ja": "ja"},
@@ -683,6 +689,9 @@ class Rec:
         elif k == "canary":
             self.r = so.OfflineRecognizer.from_nemo_canary(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                            tokens=tok, src_lang=lang, tgt_lang=lang, num_threads=threads)
+        elif k == "poopey_ort":
+            import hims_asr_poopey
+            self.r = hims_asr_poopey.Poopey(d, threads=threads, stream=bool(o.get("stream")))
         elif k == "tinyasr":
             import hims_asr_tiny
             self.r = hims_asr_tiny.Tiny(d, lang, threads)
@@ -699,7 +708,7 @@ class Rec:
             raise ValueError(k)
 
     def decode(self, wav):
-        if self.c["kind"] in ("chanpaai", "openthai_ort", "tinyasr"):
+        if self.c["kind"] in ("chanpaai", "openthai_ort", "tinyasr", "poopey_ort"):
             return self.r.decode(wav)
         if self.c["kind"] == "moonshine_voice":
             tr = self.r.transcribe_without_streaming(np.asarray(wav, dtype=np.float32).tolist(), SR)
