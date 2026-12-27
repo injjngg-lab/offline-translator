@@ -432,7 +432,7 @@ def cmd_mt(a):
                 adult_lexicon.glossary(x, lang, tgt, adult=adult))
             # App 同款（buildPrompt / milmmtPrompt）：泰语民间计时、越南语数字词先改成阿拉伯数字；术语表按原文查
             out.append((ctx_prompt(pre, prompts.spoken_numbers.normalize(x, lang), lang, tgt, ctx), lo,
-                        prompts.milmmt_prompt(x, lang, tgt) if lo else None, x))
+                        prompts.milmmt_prompt(x, lang, tgt) if lo else None, x, tgt, adult))
         return adult, segs, out
 
     # 印地语被写成乌尔都文：先让翻译模型改写成天城文（App: OfflineTranslator.urduToHindi）
@@ -469,10 +469,25 @@ def cmd_mt(a):
         prev_h.append(r["hyp"])
     print(f"== {lang}→{sorted({r['tgt'] for r in rows})}：{len(rows)} 条识别结果，翻译请求 {len(jobs)} 个（正确原文 {len(gold_cache)} 句）", flush=True)
     outs = [None] * len(jobs)
+    tried = {}
+    if a.route == "app":
+        # N1：照 App 快速档路由，能交快速小模型的片段先给它（tests/adult_dialogue/app_route.py）；翻不出来、没过自检的再交混元
+        sys.path.insert(0, str(ROOT / "tests/adult_dialogue"))
+        import app_route
+        runner = app_route.VnxRunner(a.vnx_cli, a.vnx_base, a.vnx_adult or None, a.threads)
+        elig = [i for i, j in enumerate(jobs) if not j[1] and app_route.eligible(lang, j[4], j[5])]
+        for i, (y, ms) in zip(elig, runner.translate([(jobs[i][3], lang, jobs[i][4], jobs[i][5]) for i in elig])):
+            tried[i] = ms
+            if y is not None:
+                outs[i] = {"out": y, "total_ms": ms, "first_ms": None, "model": "vnx-adult" if jobs[i][5] else "vnx"}
+        print(f"  快速档路由：{len(elig)} 段先交快速小模型，{sum(outs[i] is not None for i in elig)} 段用了它的译文", flush=True)
     for use_lo in (False, True):
-        idx = [i for i, j in enumerate(jobs) if j[1] == use_lo]
+        idx = [i for i, j in enumerate(jobs) if j[1] == use_lo and outs[i] is None]
         got = run_cli(a, [jobs[i][2 if use_lo else 0].replace("\n", "\\n") for i in idx], a.model_lo if use_lo else None)
         for i, o in zip(idx, got):
+            if i in tried:
+                o["total_ms"] += tried[i]   # 先试小模型的时间也算上
+                o["model"] = "vnx→hy"
             outs[i] = o
     # 老挝语专用模型给空/原样返回的，换主模型重翻（App: OfflineTranslator.unusable）
     redo = [i for i, j in enumerate(jobs) if j[1] and prompts.unusable(clean(outs[i]["out"]), j[3])]
@@ -485,8 +500,11 @@ def cmd_mt(a):
     for kind, ref, adult, n, tgt in meta:
         part = outs[k:k + n]
         k += n
-        res.append(dict(text=segment.join([clean(o["out"]) for o in part], tgt) if n > 1 else clean(part[0]["out"]),
-                        ms=sum(o["total_ms"] for o in part), first_ms=part[0].get("first_ms"), adult=adult))
+        text = segment.join([clean(o["out"]) for o in part], tgt) if n > 1 else clean(part[0]["out"])
+        if a.route == "app":
+            text = app_route.finish(text, tgt)
+        res.append(dict(text=text, ms=sum(o["total_ms"] for o in part), first_ms=part[0].get("first_ms"), adult=adult,
+                        model="+".join(dict.fromkeys(o.get("model", "hy") for o in part))))
     with open(a.out, "w", encoding="utf-8") as fo:
         for r in rows:
             g = res[r.pop("_gold")]
@@ -494,7 +512,7 @@ def cmd_mt(a):
             j = r.pop("_job", None)
             if j is not None:
                 h = res[j]
-                r.update(mt_hyp=h["text"], mt_ms=h["ms"], mt_first_ms=h["first_ms"], mt_adult=h["adult"])
+                r.update(mt_hyp=h["text"], mt_ms=h["ms"], mt_first_ms=h["first_ms"], mt_adult=h["adult"], mt_model=h["model"])
             else:
                 r.update(mt_hyp="", mt_ms=0, mt_first_ms=None, mt_adult=False)
             r["ref_tgt"] = ref_of(r, lang)
@@ -859,6 +877,11 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--mt-tiers", default="standard")
+    p.add_argument("--route", default="hy", choices=["hy", "app"],
+                   help="N1：app = 照 App 快速档路由（该交快速小模型的交它，其余混元）；hy = 全用混元（以前的口径，高质量档）")
+    p.add_argument("--vnx-cli", default="", help="voxnexus-mt-cli（--route app 用）")
+    p.add_argument("--vnx-base", default="", help="快速小模型原版 gguf（普通句）")
+    p.add_argument("--vnx-adult", default="", help="快速小模型成人口语微调版 gguf（成人语境句；不给就用原版）")
     p.add_argument("--mt-conds", default=",".join(ALL_CONDS))
     p.add_argument("--mt-rates", default="", help="只翻合成台词的这几档语速（如 n；空 = 全部）")
     p.add_argument("--mt-ref", type=int, default=400, help="有参考译文的真人语料最多翻多少句（按原文去重）")

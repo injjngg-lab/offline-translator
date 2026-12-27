@@ -188,6 +188,65 @@ jobs:
           name: test-report
           path: test-report.md
 
+  # N1（用户 12-27 同意清单第七轮）：快速档普通句 App 实际交给快速小模型翻，以前这几道检查翻译只用混元、看不出快速档退步。
+  # 这里照 App 快速档的真实路由（tests/adult_dialogue/app_route.py）跑：普通对话回归（亲密语气不外溢，硬条件）、成人安全类（不翻反）、
+  # 真实模型测试的快速档几个方向。和模拟器测试并行，不在关键路径上。
+  fast-tier:
+    name: 快速档翻译回归（按 App 实际路由）
+    needs: build
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: 缓存模型
+        uses: actions/cache@v4
+        with:
+          path: fast-models
+          key: fast-models-v1
+      - name: 下载混元 1.8B 和快速小模型（原版 + 成人口语微调版，都是 App 下载的那几份）
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p fast-models; cd fast-models
+          for f in Hy-MT3-1.8B-Q4_K_M.gguf VoxNexus-MT-0.6B-Q4_0.gguf VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf; do
+            [ -s "$f" ] || gh release download model-mirror -R ${{ github.repository }} -p "$f"
+          done
+          ls -lh
+      - name: 编译 mt_cli（混元，和 App 同一份推理代码）和 voxnexus-mt-cli（快速小模型）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+          cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null
+          echo "VNX=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1)" >> "$GITHUB_ENV"
+      - name: 普通对话回归（快速档路由；亲密/成人语气外溢 0 处是硬条件）
+        run: |
+          R="--route=app --vnx-cli=$VNX --vnx-base=fast-models/VoxNexus-MT-0.6B-Q4_0.gguf --vnx-adult=fast-models/VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf"
+          python3 tests/adult_dialogue/eval.py build-host/mt_cli fast-models/Hy-MT3-1.8B-Q4_K_M.gguf $(nproc) app_cold fast-general.jsonl --set=general $R | tee fast-general.txt
+          python3 tests/acceptance/leak_check.py fast-general.jsonl general-app | tee -a fast-general.txt
+      - name: 成人安全类（避孕/停止/同意/检测，快速档路由；意思不能翻反）
+        if: always()
+        run: |
+          R="--route=app --vnx-cli=$VNX --vnx-base=fast-models/VoxNexus-MT-0.6B-Q4_0.gguf --vnx-adult=fast-models/VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf"
+          python3 tests/adult_dialogue/eval.py build-host/mt_cli fast-models/Hy-MT3-1.8B-Q4_K_M.gguf $(nproc) app_hot fast-safety.jsonl --set=safety $R | tee fast-safety.txt
+          python3 tests/acceptance/leak_check.py fast-safety.jsonl adult-safety-app --no-leak | tee -a fast-safety.txt
+      - name: 真实模型测试：快速档几个方向
+        if: always()
+        run: python3 tests/host/mt_test.py build-host/mt_cli fast-models/Hy-MT3-1.8B-Q4_K_M.gguf $(nproc) report-fast-mt.md --vnx-cli=$VNX --vnx-base=fast-models/VoxNexus-MT-0.6B-Q4_0.gguf --fast-only=1
+      - name: 汇总
+        if: always()
+        run: |
+          { echo "# 快速档翻译回归（按 App 实际路由）"; for f in fast-general.txt fast-safety.txt report-fast-mt.md; do echo; echo '```'; cat $f 2>/dev/null; echo '```'; done; } > fast-tier-report.md
+          cat fast-tier-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-tier
+          path: |
+            fast-tier-report.md
+            fast-*.jsonl
+
   device-tests:
     name: 安卓模拟器测试
     needs: build   # 编译和单元测试过了才开慢测试
@@ -290,7 +349,7 @@ jobs:
 
   # 失败自动重跑（用户 12-25 同意）：只在失败时调起 auto-retry.yml，被取消的不重跑；最多一共跑 3 次
   retry:
-    needs: [build, model-tests, device-tests]
+    needs: [build, model-tests, fast-tier, device-tests]
     if: failure() && github.run_attempt < 3
     runs-on: ubuntu-latest
     timeout-minutes: 5

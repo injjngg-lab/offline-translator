@@ -4,7 +4,10 @@
 提示词由 prompts.py 生成（与 App 一致，单元测试核对）。
 
 用法：python3 eval.py mt_cli 模型.gguf 线程数 方案名 [输出.jsonl] [--only=zh-en,en-zh] [--set=heldout|heldout2|general]
+        [--route=app --vnx-cli=voxnexus-mt-cli --vnx-base=原版.gguf --vnx-adult=成人微调版.gguf]
 方案 app_hot：完全照 App 的规则（成人对话测试集用）；app_cold：普通对话（--set=general 用）。
+--route=app（N1）：照 App 快速档（标准档）的真实路由，该交给快速小模型的片段交给它（app_route.py），其余和它翻不出来/没过自检的交混元；
+  每条结果多一个 model 字段（vnx / vnx-adult / hy / vnx→hy）。不加就和以前一样全用混元（高质量档的路子）。
 """
 import json
 import os
@@ -101,6 +104,9 @@ def app_plan_after(text, s, prev):
     return adult, plan(text, s, adult)
 
 
+ROUTE = {}   # --route=app 时：{"runner": app_route.VnxRunner}
+
+
 def run(cli, model, threads, variant, cases):
     """方案名以 _split 结尾（如 style_ctx_split）：照 App 的做法先整理、分句（segment.py），每段单独翻译再接起来。
     app_hot / app_cold：完全照 App 的规则决定每句是否按成人语境翻（见 app_plan），普通句子用普通提示词、太长的切块。"""
@@ -122,22 +128,49 @@ def run(cli, model, threads, variant, cases):
         lines = [(prompts.build(base_variant, x, c["src_lang"], c["tgt_lang"]) + suffix).replace("\n", "\\n")
                  for c, sg in zip(cases, segs) for x in sg]
         tidy_out = [do_split] * len(cases)
-    p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=7200)
-    raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
-    if len(raw) != len(lines):
-        sys.exit(f"输出条数不对：{len(raw)}/{len(lines)}\n{p.stderr[-2000:]}")
+    used = None
+    if app and ROUTE:
+        # N1：照 App 快速档路由，能交小模型的片段先给它；翻不出来、没过自检的和其余片段一起交混元
+        import app_route
+        flat = [(x, c["src_lang"], c["tgt_lang"], adult) for c, (adult, sg) in zip(cases, plans) for x in sg]
+        got = ROUTE["runner"].translate(flat)
+        used = ["hy" if y is None and not app_route.eligible(*f[1:]) else "vnx→hy" if y is None else "vnx-adult" if f[3] else "vnx"
+                for f, (y, _) in zip(flat, got)]
+        need = [k for k, (y, _) in enumerate(got) if y is None]
+        hy = run_cli(cli, model, threads, [lines[k] for k in need])
+        raw = [dict(out=y, total_ms=ms) if y is not None else None for y, ms in got]
+        for k, o in zip(need, hy):
+            o["total_ms"] += got[k][1]   # 先试小模型的时间也算上
+            raw[k] = o
+    else:
+        raw = run_cli(cli, model, threads, lines)
     outs, i = [], 0
     for c, sg, tidy in zip(cases, segs, tidy_out):
+        i0 = i
         part = raw[i:i + len(sg)]
         i += len(sg)
         if tidy:
             text = segment.join([segment.polish(clean(o["out"]), x, c["src_lang"], c["tgt_lang"], sole=len(sg) == 1, more=i < len(sg) - 1) for i, (o, x) in enumerate(zip(part, sg))], c["tgt_lang"])
         else:
             text = clean(part[0]["out"])
+        if used is not None:
+            import app_route
+            text = app_route.finish(text, c["tgt_lang"])
         outs.append(dict(out=text, total_ms=sum(o["total_ms"] for o in part), pieces=len(sg),
+                         model="+".join(dict.fromkeys(used[i0:i0 + len(sg)])) if used is not None else "hy",
                          reused=sum(o.get("n_reused", 0) for o in part), prompt=sum(o.get("n_prompt", 0) for o in part),
                          prefill_ms=sum(o.get("prefill_ms", 0) for o in part)))
     return outs
+
+
+def run_cli(cli, model, threads, lines):
+    if not lines:
+        return []
+    p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=7200)
+    raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
+    if len(raw) != len(lines):
+        sys.exit(f"输出条数不对：{len(raw)}/{len(lines)}\n{p.stderr[-2000:]}")
+    return raw
 
 
 def main():
@@ -148,6 +181,10 @@ def main():
             only = set(a.split("=", 1)[1].split(","))
         if a.startswith("--set="):
             which = a.split("=", 1)[1]
+    opt = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+    if opt.get("route") == "app":
+        import app_route
+        ROUTE["runner"] = app_route.VnxRunner(opt["vnx-cli"], opt["vnx-base"], opt.get("vnx-adult"), args[2])
     cli, model, threads, variant = args[:4]
     out_path = args[4] if len(args) > 4 else None
     cases = load_cases(only, which)
@@ -157,11 +194,13 @@ def main():
     rows = []
     for c, o in zip(cases, outs):
         ok, miss, bad = judge(c, o["out"])
-        cf = chrf(o["out"], c["ref"])
+        refs = c.get("ref") or []   # 否定句、长段回归集只有 must/must_not，没写参考译文（chrF 记 0，不影响通过判定）
+        cf = chrf(o["out"], refs) if refs else 0.0
         d = f"{c['src_lang']}-{c['tgt_lang']}"
         by_dir[d][0] += ok; by_dir[d][1] += 1; by_dir[d][2] += cf
         by_scene[c["scene"]][0] += ok; by_scene[c["scene"]][1] += 1
-        rows.append(dict(id=c["id"], src=c["src"], out=o["out"], ref=c["ref"][0], ok=ok, miss=miss, bad=bad, chrf=round(cf, 1), ms=o["total_ms"]))
+        rows.append(dict(id=c["id"], src=c["src"], out=o["out"], ref=(c.get("ref") or [""])[0], ok=ok, miss=miss, bad=bad, chrf=round(cf, 1), ms=o["total_ms"],
+                         model=o.get("model", "hy")))
     n_ok = sum(r["ok"] for r in rows)
     print(f"## 方案 {variant}：通过 {n_ok}/{len(rows)}（{100 * n_ok / len(rows):.1f}%），平均 chrF {sum(r['chrf'] for r in rows) / len(rows):.1f}，"
           f"平均耗时 {sum(r['ms'] for r in rows) / len(rows):.0f}ms")
@@ -169,6 +208,9 @@ def main():
     for d, (a, b, cf) in sorted(by_dir.items()):
         print(f"| {d} | {a}/{b} | {cf / b:.1f} |")
     print("场景:", ", ".join(f"{s} {a}/{b}" for s, (a, b) in sorted(by_scene.items())))
+    if ROUTE:
+        by_m = Counter(r["model"] for r in rows)
+        print("用的模型（照 App 快速档路由）:", ", ".join(f"{m} {n}" for m, n in by_m.most_common()))
     if out_path:
         with open(out_path, "w", encoding="utf-8") as f:
             for r in rows:

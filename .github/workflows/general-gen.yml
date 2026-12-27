@@ -1,0 +1,35 @@
+name: 普通对话回归集加题（N1）
+
+# 用户 12-27 同意清单第七轮 N1：普通对话回归只有约 70 句，扩到几百句（12 个方向各 35 句，日常口语、两成撞车句）。
+# 改 tests/general/gen.txt 触发（只在英语线分支）；最后一行：<文件名> per=<每方向句数> [dirs=en-zh,…]
+# 写好的题提交到 tests/general/<文件名>.jsonl，花费记 test-records/general-gen/spend.jsonl。题目已存在就跳过（只增不改）。
+on:
+  push:
+    branches: [ 'claude/project-thread-cqnfm0' ]
+    paths: [ 'tests/general/gen.txt' ]
+permissions: { contents: write }
+concurrency: { group: general-gen, cancel-in-progress: false }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 写题、自检、提交
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: |
+          set -e
+          line=$(grep -v '^#' tests/general/gen.txt | grep -v '^\s*$' | tail -1)
+          name=$(echo "$line" | awk '{print $1}')
+          per=$(echo "$line" | grep -oP 'per=\K[0-9]+' || echo 35)
+          dirs=$(echo "$line" | grep -oP 'dirs=\K\S+' || true)
+          f=tests/general/$name.jsonl
+          if [ -s "$f" ]; then echo "$f 已有，跳过（只增不改）"; exit 0; fi
+          python3 tests/general/make_cases.py "$f" --per-dir "$per" ${dirs:+--dirs $dirs} --budget 3
+          python3 -c "import json,collections;rs=[json.loads(l) for l in open('$f')];print(len(rs),collections.Counter(r['src_lang']+'-'+r['tgt_lang'] for r in rs))"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f" test-records/general-gen
+          git commit -qm "普通对话回归集加题：$name（云端运行 ${{ github.run_id }}）[skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
