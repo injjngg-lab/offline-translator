@@ -1,9 +1,9 @@
 name: 混元带前文提示词 新旧写法对比（全方位再审查第 10 条）
 
 # App 的混元带前文用的是 HY-MT1.5 的写法（“参考上面的信息…”），模型是 Hy-MT3，官方写法是“【背景信息】…”。
-# 普通对话约 4100 句按 App 做法一句句翻（带前 2 句），两种写法译文不同的句子用 Claude API 盲评整句意思；
+# 普通对话约 4100 句按 App 做法一句句翻（带前 2 句），两种写法译文不同的句子出盲评卷（不走 API，线程自己评，评完写 scores.json 再出报告）；
 # 成人用 tests/mt_big 两句以上的条目一句句翻，和参考比 chrF / 关键词（不送 API）；同时量每句耗时。
-# 改 tests/natural/ctx_style_run.txt 触发。API 预计花费超过 8 美元就不提交；结果提交到 test-records/natural-context/ctx-style/。
+# 改 tests/natural/ctx_style_run.txt 触发。结果提交到 test-records/natural-context/ctx-style/。
 on:
   push:
     branches: [ 'claude/project-thread-8xeymh' ]
@@ -43,15 +43,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q anthropic sacrebleu
+      - run: pip install -q sacrebleu
       - uses: actions/download-artifact@v4
         with: { pattern: 'tr-*', path: parts/ }
-      - name: 合并、出卷子、API 盲评、出报告
-        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+      - name: 合并、出卷子、出报告（盲评不走 API：用户 12-27 API 合计已超 182 美元，卷子由线程自己评）
         run: |
           R=test-records/natural-context/ctx-style; mkdir -p $R
           python3 tests/natural/ctx_style.py merge $R parts/tr-*/*
-          python3 tests/natural/api_judge.py $R/paper.txt $R/scores.json --max-usd 8 | tee -a "$GITHUB_STEP_SUMMARY" || true
           python3 tests/natural/ctx_style.py report $R "混元带前文提示词新旧写法（云端运行 ${{ github.run_id }}）" | tee -a "$GITHUB_STEP_SUMMARY"
           # 成人译文不进公开仓库，只留汇总
           rm -f $R/adult.jsonl
