@@ -173,6 +173,9 @@ def joins(rule, tail, after):
 def split_tail(piece, lang):
     """TurnWindow.splitTail / splitTailTight：说完整的句子 + 后面没说完的半句"""
     t = piece.strip()
+    if lang == "zh" and not re.search(r"[。！？?!](?=.)", t):
+        m = list(re.finditer(r"[，,、；;：:](?=.)", t))   # 没有句号时只把最后一个小句当半句（D-037L）
+        return (t[:m[-1].end()].strip(), t[m[-1].end():].strip()) if m else ("", t)
     m = list(re.finditer(r"[。！？?!](?=.)" if lang == "zh" else r"(?<![A-Z])(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bSt)(?<!\bvs)(?<!\betc)[.!?][\"”’)]*\s+(?=\S)", t))
     return (t[:m[-1].end()].strip(), t[m[-1].end():].strip()) if m else ("", t)
 

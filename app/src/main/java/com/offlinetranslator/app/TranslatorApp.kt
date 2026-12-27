@@ -18,6 +18,7 @@ class TranslatorApp : Application() {
         com.offlinetranslator.app.diag.CrashLog.install(this)
         com.offlinetranslator.app.diag.DiagJournal.init(this)
         com.offlinetranslator.app.diag.RawAudio.init(java.io.File(cacheDir, com.offlinetranslator.app.diag.RawAudio.DIR))
+        com.offlinetranslator.app.refine.ConvAudio.init(java.io.File(filesDir, com.offlinetranslator.app.refine.ConvAudio.DIR))
         com.offlinetranslator.app.diag.LastUsed.init(this)
         com.offlinetranslator.app.diag.DiagJournal.record("launch", mapOf(
             "version" to runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull(),
@@ -36,6 +37,14 @@ class TranslatorApp : Application() {
         models = ModelManager(this, settings)
         downloads = DownloadCenter(this, models)
         controller = ConversationController(this, settings, models)
+        // R110 保存对话录音：开关跟设置；清理旧录音按对话记录的时间范围（对话记录读完前不清），对话删了的精确记录一起删
+        com.offlinetranslator.app.refine.ConvAudio.enabled = settings.saveConvAudio
+        com.offlinetranslator.app.refine.ConvAudio.spans = {
+            val store = controller.historyStore
+            if (!store.loaded.value) null
+            else store.sessions.value.map { com.offlinetranslator.app.refine.RecordPlan.Span(it.id, it.startedAt, it.lastActiveAt) }
+        }
+        com.offlinetranslator.app.refine.ConvAudio.onPruned = { ids -> com.offlinetranslator.app.refine.RefineStore.get(this).prune(ids) }
         // 切到其他应用、锁屏时继续听和翻译（R48）：开始听时启动前台服务
         controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
         // 加密库界面线程也可能用到（懒加载带锁），保持普通优先级，免得界面线程反过来等低优先级线程

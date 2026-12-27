@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LANGS = ["zh", "en", "vi", "th", "lo", "ja", "ko"]
-KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult", "sound", "scene", "acr", "sound_max", "asr_scene", "ph", "mis", "pl"]
+KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult", "sound", "scene", "acr", "sound_max", "asr_scene", "ph", "mis", "pl", "ph_mod", "ph_next"]
 
 
 def main():

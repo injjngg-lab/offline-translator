@@ -178,6 +178,31 @@ object ModelCatalog {
     /** 用 128 维梅尔特征的识别包（sherpa 默认 80） */
     val NEMO_FEAT128 = setOf("asr-ja-haas15")
 
+    /**
+     * D-001R 俄语快速档：Sber GigaAM v4 CTC 带标点（MIT，2026-11，约 250 MB）。onnx-asr 版由 tests/bench/gigaam4_to_sherpa.py
+     * 改成 sherpa 格式（只留带标点那路输出、补 is_giga_am 元数据），放在 release speech-e2e。
+     * 真人 500 句（FLEURS、Common Voice、Golos 众包/远讲、电话）安静/外放/嘈杂 7.2/21.6/34.6%，实时率 0.026（13 个候选里最快、
+     * 也最准的快模型；Vosk 10.6/31.2/49.9%，T-one 12.6/53.4/70.2%）。纯噪声爱出单个字母，见 SpeechRecognizer.ruNoiseOnly。
+     */
+    val ASR_RU = ModelPack(
+        "asr-ru-gigaam4", trKey("语音识别：俄语（GigaAM v4）"), 250,
+        listOf(e2e("asr-ru-gigaam4.tar.bz2")),
+        noteZh = trKey("模型许可 MIT"),
+    )
+
+    /**
+     * D-001R 俄语高质量档：GigaAM 多语 v2 RNN-T（MIT，约 800 MB），固定俄语（编码器的语言向量写成常量），解码器包一层成 sherpa 格式。
+     * 真人 500 句 6.2/18.6/32.1%，实时率 0.137（比快速档慢约 5 倍）；特征 64 维（[NEMO_FEAT64]）。
+     */
+    val ASR_RU_HQ = ModelPack(
+        "asr-ru-gigaml2", trKey("语音识别：俄语 · 高质量档（GigaAM 多语 v2）"), 800,
+        listOf(e2e("asr-ru-gigaml2.tar.bz2")),
+        noteZh = trKey("模型许可 MIT"),
+    )
+
+    /** 用 64 维梅尔特征的 NeMo 转写器包（GigaAM；CTC 版原生库按 is_giga_am 元数据自己设） */
+    val NEMO_FEAT64 = setOf("asr-ru-gigaml2")
+
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
      * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
@@ -571,7 +596,7 @@ object ModelCatalog {
     )
 
     /** 老挝/印地/马来/阿拉伯语：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
-    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR)
+    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU)
 
     /**
      * 越南语、泰语：SenseVoice 也不认识，而且常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60% 被当成中文）。
@@ -588,9 +613,9 @@ object ModelCatalog {
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_ZH_XM.id -> AsrKind.ZIPFORMER_CTC
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
-        ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
+        ASR_TH.id, ASR_HI.id, ASR_RU.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
         ASR_OMNI_300M.id, ASR_OMNI_1B.id, ASR_LO_QUIET.id -> AsrKind.OMNILINGUAL_CTC
@@ -736,13 +761,15 @@ object ModelCatalog {
      * 成人句合格率低（中→越 56.6% 对 61.4%、泰→中 60.5% 对 65.5%），不进 [VNX_ADULT_DIRECTIONS]。
      * 阿拉伯语（D-001A，mt-fleurs ar1，口语对话 95 句 COMET，裸跑同机）：中→阿 81.38 vs 1.8B 带上文 80.38、每句 0.17 vs 1.66 秒；
      * 阿→中 84.03 vs 83.77、0.14 vs 1.53 秒 → 两个方向都给它（成人语境照旧混元，它在亲密台词阿→中低 1.8 分）。
+     * 俄语（D-001R，mt-fleurs ru1，每方向约 465 句，用户 12-26 卡片选“按推荐接入”）：口语对话 COMET 俄→中 83.5 vs 1.8B 84.5、
+     * 中→俄 85.9 vs 86.4，字幕集反而高 1–2 分，每句约 0.15 秒对 0.8–1.2 秒 → 两个方向都给它；亲密台词俄→中低 1.6 分，成人语境照旧混元。
      */
     // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
     // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
     // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
     // D-006E（用户 12-23“英中互译快速档普通句子默认小模型”，同意“做个专有名词词表，结合小模型”）：普通句交原版快模型（不是成人微调版），
     // 专名先按词表换标准译法（[com.offlinetranslator.app.mt.ProperNames]）→ 中→英回到小模型（成人句照旧混元，见 [VNX_ADULT_DIRECTIONS]）。
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "ru-zh", "zh-ru")
 
     /**
      * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），
@@ -919,6 +946,7 @@ object ModelCatalog {
             Lang.MS -> ASR_OMNI_300M
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
+            Lang.RU -> ASR_RU
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
@@ -931,6 +959,7 @@ object ModelCatalog {
             Lang.MS -> ASR_OMNI_1B
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
+            Lang.RU -> ASR_RU_HQ
         }
     }
 
@@ -980,7 +1009,7 @@ object ModelCatalog {
      */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
         // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
-        Lang.EN, Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS, Lang.AR -> TTS_SUPERTONIC
+        Lang.EN, Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
         Lang.TH -> null
         Lang.LO -> TTS_LO_MMS

@@ -177,7 +177,10 @@ class SpeechRecognizer(
      * [alive] 排到识别器时再问一次还要不要：等的时候这段已经切走了就不认（返回空）。白认一次要占着识别器一秒上下（慢机器），
      * 下一句的草稿和切段都得等它，中文原文会十几秒不动（D-001D 模拟器查到）。
      */
-    fun recognizeDraft(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): String {
+    fun recognizeDraft(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): String =
+        com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, alive) }
+
+    private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, alive: () -> Boolean): String {
         // 草稿用自己的一份识别器（1 个线程）和自己的锁：准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。
         // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
         // 说完后全部定稿 日 18→12 秒、中 10～12→3～5 秒；D-025L 起默认打开。
@@ -215,7 +218,10 @@ class SpeechRecognizer(
     private var heardResult: OfflineRecognizerResult? = null
 
     /** 切段用的快识别（D-001D）：草稿那份识别器，返回没加工过的文字、词元和时刻 */
-    fun hearWords(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): RawHeard? {
+    fun hearWords(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): RawHeard? =
+        com.offlinetranslator.app.core.PowerStats.track("切段识别（按意思切）", samples.size) { hearWordsImpl(lang, samples, alive) }
+
+    private fun hearWordsImpl(lang: Lang, samples: FloatArray, alive: () -> Boolean): RawHeard? {
         val pack = wordPackFor(lang) ?: return null
         // 屏幕草稿在等这份识别器时，切段先让一让（最多 1.5 秒）：切段的识别晚一点只是晚一点下刀，屏幕上的字停住用户马上看得见
         var waited = 0
@@ -583,9 +589,20 @@ class SpeechRecognizer(
     private val recThreads = java.util.Collections.synchronizedMap(java.util.WeakHashMap<AsrEngine, Int>())
 
     private fun decodeOnce(rec: AsrEngine, samples: FloatArray): OfflineRecognizerResult =
-        com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[rec] ?: 2) {
-            rec.decode(samples, if (AdultContext.forced) intimateHotwords[rec] else null)
+        com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）", samples.size) {
+            com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[rec] ?: 2) {
+                rec.decode(samples, if (AdultContext.forced) intimateHotwords[rec] else null)
+            }
         }
+
+    /** 现在内存里有哪些识别模型（R103 资源使用：换语言后核对旧的放没放掉；诊断用） */
+    @Synchronized
+    fun loadedSummary(): String = buildString {
+        append("识别=").append(cache.keys.sorted().joinToString(","))
+        append(" 草稿=").append(runCatching { draftPacks.toList() }.getOrDefault(emptyList()).joinToString(","))
+        append(" 吵时草稿=").append(synchronized(noisyDraftLock) { noisyDraftCache.keys.toList() }.joinToString(","))
+        if (lid != null) append(" 语种判断=whisper")
+    }
 
     /** 只保留当前两种语言（当前档位）需要的模型，其余释放掉省内存 */
     @Synchronized
@@ -807,8 +824,10 @@ class SpeechRecognizer(
                 tokens = tokens, numThreads = nThreads,
             )
         }
+        modelConfig.provider = OrtTuning.provider(models.filesDir())   // R103：识别线程不空转等活
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)
         if (pack.id in ModelCatalog.NEMO_FEAT128) config.featConfig = FeatureConfig(featureDim = 128)   // D-013L：HAAS 日语 v1.5
+        if (pack.id in ModelCatalog.NEMO_FEAT64) config.featConfig = FeatureConfig(featureDim = 64)   // D-001R：GigaAM 多语 v2（俄语高质量档）
         if (pack.id == ModelCatalog.ASR_EN_VNX.id) {
             // D-001E（12-20 英语专项，快速档）：VoxNexus 英语改束搜索（贪心→束宽 [ModelCatalog.EN_VNX_BEAM]）。
             // 真人 1000 句 安静/外放/嘈杂 18.1/34.2/47.1 → 17.5/33.3/44.8%，日常口语 22.3→21.0%；24M 小模型，多花的时间很少
@@ -925,6 +944,16 @@ class SpeechRecognizer(
             if (!re.containsMatchIn(text)) return text
             val t = re.replace(text, "").trim()
             return if (t.any { it.isLetterOrDigit() }) t else ""
+        }
+
+        /**
+         * D-001R 俄语 GigaAM 听到纯噪声爱出东西：40 段纯噪声 36 段出字，多是单个字母（«Д»«П.»）或背景电视里的英语。
+         * 整段只有不到两个字母、或一半以上字母是拉丁字母，就当没听清；这样 36 段降到 11 段（tests/speech_e2e/app_chain.py ru_noise_only）。
+         */
+        fun ruNoiseOnly(text: String): Boolean {
+            val letters = text.filter { it.isLetter() }
+            if (letters.length <= 1) return true
+            return letters.count { it in 'a'..'z' || it in 'A'..'Z' } * 2 > letters.length
         }
 
         /** Qwen3-ASR 没听出话时会漏出提示词残片（整段只有 user / assistant，或开头带 language Chinese） */
@@ -1169,6 +1198,7 @@ class SpeechRecognizer(
             var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
             if (lang == Lang.ZH || lang == Lang.KO) t = PROMPT_HEAD.replace(t, "").let { if (PROMPT_ONLY.matches(it)) "" else it }
             t = dropForeign(t, lang)
+            if (lang == Lang.RU && ruNoiseOnly(t)) return ""
             // SenseVoice 的日语结果常在词与词之间夹空格（「嘘、そんな した よ」）：日文字符之间的空格去掉，英文单词之间的保留
             if (lang == Lang.JA) t = JA_INNER_SPACE.replace(t, "")
             // 12-22 真机：HAAS 把单个英文字母（罩杯、代号）出成小写「私のdから」「gは2つ」→ 孤立的单个小写字母改大写
