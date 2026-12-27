@@ -504,7 +504,11 @@ class Speaker(
      * - Matcha（中文）、MMS（泰语）：单说话人 sid=0，不需要 lang。
      */
     /** 交给离线模型念的文字：阿拉伯语先把数字、编号里的字母展开成读法（Supertonic 念阿拉伯数字几乎全错，见 [ArabicSpoken]） */
-    private fun spoken(text: String, lang: Lang): String = if (lang == Lang.AR) ArabicSpoken.verbalize(text) else text
+    private fun spoken(text: String, lang: Lang): String = when (lang) {
+        Lang.AR -> ArabicSpoken.verbalize(text)
+        Lang.RU -> RussianSpoken.verbalize(text)   // D-001R：数字先写成俄语词（数字句回听错 26.8→4.9%）
+        else -> text
+    }
 
     /** Supertonic 3 的语言代码：没有马来语，用发音最接近的印尼语（实测回听错误率 7.5%） */
     private fun supertonicLang(lang: Lang): String = if (lang == Lang.MS) "id" else lang.code

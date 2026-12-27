@@ -827,6 +827,7 @@ class SpeechRecognizer(
         modelConfig.provider = OrtTuning.provider(models.filesDir())   // R103：识别线程不空转等活
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)
         if (pack.id in ModelCatalog.NEMO_FEAT128) config.featConfig = FeatureConfig(featureDim = 128)   // D-013L：HAAS 日语 v1.5
+        if (pack.id in ModelCatalog.NEMO_FEAT64) config.featConfig = FeatureConfig(featureDim = 64)   // D-001R：GigaAM 多语 v2（俄语高质量档）
         if (pack.id == ModelCatalog.ASR_EN_VNX.id) {
             // D-001E（12-20 英语专项，快速档）：VoxNexus 英语改束搜索（贪心→束宽 [ModelCatalog.EN_VNX_BEAM]）。
             // 真人 1000 句 安静/外放/嘈杂 18.1/34.2/47.1 → 17.5/33.3/44.8%，日常口语 22.3→21.0%；24M 小模型，多花的时间很少
@@ -943,6 +944,16 @@ class SpeechRecognizer(
             if (!re.containsMatchIn(text)) return text
             val t = re.replace(text, "").trim()
             return if (t.any { it.isLetterOrDigit() }) t else ""
+        }
+
+        /**
+         * D-001R 俄语 GigaAM 听到纯噪声爱出东西：40 段纯噪声 36 段出字，多是单个字母（«Д»«П.»）或背景电视里的英语。
+         * 整段只有不到两个字母、或一半以上字母是拉丁字母，就当没听清；这样 36 段降到 11 段（tests/speech_e2e/app_chain.py ru_noise_only）。
+         */
+        fun ruNoiseOnly(text: String): Boolean {
+            val letters = text.filter { it.isLetter() }
+            if (letters.length <= 1) return true
+            return letters.count { it in 'a'..'z' || it in 'A'..'Z' } * 2 > letters.length
         }
 
         /** Qwen3-ASR 没听出话时会漏出提示词残片（整段只有 user / assistant，或开头带 language Chinese） */
@@ -1187,6 +1198,7 @@ class SpeechRecognizer(
             var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
             if (lang == Lang.ZH || lang == Lang.KO) t = PROMPT_HEAD.replace(t, "").let { if (PROMPT_ONLY.matches(it)) "" else it }
             t = dropForeign(t, lang)
+            if (lang == Lang.RU && ruNoiseOnly(t)) return ""
             // SenseVoice 的日语结果常在词与词之间夹空格（「嘘、そんな した よ」）：日文字符之间的空格去掉，英文单词之间的保留
             if (lang == Lang.JA) t = JA_INNER_SPACE.replace(t, "")
             // 12-22 真机：HAAS 把单个英文字母（罩杯、代号）出成小写「私のdから」「gは2つ」→ 孤立的单个小写字母改大写
