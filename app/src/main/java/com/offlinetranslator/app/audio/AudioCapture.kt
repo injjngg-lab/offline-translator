@@ -484,7 +484,7 @@ class AudioCapture(private val vadModelPath: String) {
                 if (LOW_CUT) lowCut.push(floats, n)
                 autoGain.push(floats, n)
                 if (line != null) {
-                    line.push(floats, n, QUIET_VAD && autoGain.boost >= QUIET_GAIN, QUIET_VAD && autoGain.need >= AutoGain.FAINT_NEED)
+                    line.push(floats, n, QUIET_VAD && autoGain.boost >= QUIET_GAIN)
                     diag.window(n, autoGain.gain, line.detected, null)
                     continue
                 }

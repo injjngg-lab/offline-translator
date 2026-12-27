@@ -164,13 +164,4 @@ class SmartCutMirrorTest {
         assertEquals("后一段从又开口的地方算起", prompt[1].first, late[1].first, 0.04)
         assertEquals("停得不够长、话没说完的不补切", 1, run(1.0, 0.6, 0.1).size)
     }
-
-    /** 12-27 真机包：切在句中代词后面（“两款车型我。｜觉得”）；带宾语的“谢谢你、告诉我”照样算说完 */
-    @Test
-    fun zhPronounEnds() {
-        for (t in listOf("但具体到单一品牌同级别两款车型我。", "那未来选择先去做大改，那我。", "没有显的优势。我。", "之后呢，我。", "这个时候关键了，这。", "你这个汽车的市场，你。", "我留个借条干什么这。"))
-            assertTrue("没说完：$t", CutRule.zhPronounOpen(t))
-        for (t in listOf("谢谢你。", "我爱你。", "我明天告诉你。", "开放时间早上9点至下午5点。", "他们之间有什么利益往来吗？"))
-            assertFalse("说完了：$t", CutRule.zhPronounOpen(t))
-    }
 }

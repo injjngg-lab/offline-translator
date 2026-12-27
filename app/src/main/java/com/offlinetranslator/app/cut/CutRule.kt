@@ -20,7 +20,7 @@ class CutRule(
     fun finished(text: String): Boolean {
         if (lang == "zh") {
             val t = units(text).joinToString("")
-            return t.isNotEmpty() && ZH_OPEN.none { t.endsWith(it) } && !zhPronounOpen(text)
+            return t.isNotEmpty() && ZH_OPEN.none { t.endsWith(it) }
         }
         val t = text.trim()
         if (t.isEmpty() || listOf("...", "…", ",", "-", "—").any { t.endsWith(it) }) return false
@@ -29,22 +29,6 @@ class CutRule(
     }
 
     companion object {
-        /**
-         * 中文停在“我/你/他/这/那”上：真机里常见“…两款车型我。｜觉得…”——说话人在主语后顿一下，识别又补了句号（12-27 真机包 23 刀错 7 刀）。
-         * “这/那”结尾一律算没说完；人称代词只有前一个字是常带宾语的动词（谢谢你、告诉我、爱你）才算说完，
-         * 前面是标点、句首、名词、连词（“那我”“，你”“车型我”）都算没说完。动词表按 5.9 万句中文对话里代词结尾和句中出现的比例挑（句末占 ≥15%、出现 ≥10 次）
-         */
-        fun zhPronounOpen(text: String): Boolean {
-            val raw = text.trimEnd { !it.isLetterOrDigit() }
-            val p = ZH_PRONOUNS.firstOrNull { raw.endsWith(it) } ?: return false
-            if (p == "这" || p == "那") return true
-            val b = raw.dropLast(p.length).lastOrNull() ?: return true
-            return b !in '\u4e00'..'\u9fff' || b !in ZH_OBJ_VERBS
-        }
-
-        private val ZH_PRONOUNS = listOf("我们", "你们", "他们", "她们", "它们", "咱们", "我", "你", "他", "她", "它", "您", "咱", "这", "那")
-        private const val ZH_OBJ_VERBS = "上乎了于交亲令任住信偿入击动助励勾厌发受吃合吸吻告呼哄喜复夸如嫌害尝干应开弃弄引归待心怪恨想惹成打托扰找护抱拜拽拾掉接插摸撩操救教有杀楚欢止死求满烦爱理疼看着睡瞧碰磨笑等答管系紧约绑罚舔著要见解讪记识诉谅谢走起蹭迎近还迷逼醒重问闻陪随顶顾骂骑骗"
-
         /** 比对用的词：英语按空格分、去标点变小写；[byChar] = 中文按字（连着的字母数字算一个） */
         fun split(text: String, byChar: Boolean): List<String> = if (byChar) ZH.findAll(text.lowercase()).map { it.value }.toList()
         else text.split(SPACE).map { w -> w.lowercase().filter { it in 'a'..'z' || it in '0'..'9' || it == '\'' } }.filter { it.isNotEmpty() }
