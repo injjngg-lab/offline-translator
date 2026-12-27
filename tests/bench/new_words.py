@@ -301,7 +301,24 @@ def fix_copied(out, text, src, tgt, intimate=False):
             if pt and p.lower() not in pt.lower():   # 译法本来就带原词（NFT数字藏品）的不算抄错
                 res = _swap_copied(res, p, pt)
                 break
-    return res
+    return _dedup_apposition(res, [e["tr"].get(tgt) for _, _, e in shared().hits(text, src, intimate or FORCE_INTIMATE)])
+
+
+_APPO = r"\s*(?:或者|或|、|，|,|即|也就是说|也就是)\s*"
+
+
+def _dedup_apposition(out, ts):
+    """同位语里两个新词译成一样或一个包含另一个（a tuanbo Room, a group live stream → 团播直播间或团播）：留长的那个。
+    只在原文里同时命中这两个新词时才看。与 NewWords.dedupApposition 一致。"""
+    ts = [t for t in ts if t]
+    for i, a in enumerate(ts):
+        for j, b in enumerate(ts):
+            if i == j or b not in a:
+                continue
+            out = re.sub(re.escape(a) + _APPO + re.escape(b), a, out)
+            if a != b:
+                out = re.sub(re.escape(b) + _APPO + re.escape(a), a, out)
+    return out
 
 
 def _swap_copied(out, surf, t):

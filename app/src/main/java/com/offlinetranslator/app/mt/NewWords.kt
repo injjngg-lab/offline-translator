@@ -100,6 +100,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
      * 原文里命中的新词说法如果被原样抄进了译文（且和译文语言的文字不同：拉丁字母抄进中日韩泰老译文、或非拉丁抄进英越译文），
      * 换成词条的译法，顺手去掉紧跟着的括注音译。只是字符串替换，微秒级，标准档照样快。与 new_words.fix_copied 一致。
      */
+    private val APPO = "\\s*(?:或者|或|、|，|,|即|也就是说|也就是)\\s*"
+
     fun fixCopied(out: String, src: String, from: Lang, to: Lang, intimate: Boolean = false): String {
         var res = out
         for (h in hits(src, from, intimate)) {
@@ -119,6 +121,20 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 res = swapCopied(res, p, pt)
                 break
             }
+        }
+        return dedupApposition(res, hits(src, from, intimate).mapNotNull { it.entry.tr[to.code] })
+    }
+
+    /**
+     * 同位语里两个新词译成一样或一个包含另一个（a tuanbo Room, a group live stream → 团播直播间或团播）：留长的那个。
+     * 只在原文里同时命中这两个新词时才看（12-27 中英真机包）。与 new_words._dedup_apposition 一致。
+     */
+    private fun dedupApposition(out: String, ts: List<String>): String {
+        var res = out
+        for ((i, a) in ts.withIndex()) for ((j, b) in ts.withIndex()) {
+            if (i == j || b !in a) continue
+            res = Regex(Regex.escape(a) + APPO + Regex.escape(b)).replace(res) { a }
+            if (a != b) res = Regex(Regex.escape(b) + APPO + Regex.escape(a)).replace(res) { a }
         }
         return res
     }
