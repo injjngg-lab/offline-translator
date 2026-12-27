@@ -203,6 +203,8 @@ class LiveSpeechTimelineDeviceTest {
                         "draft" -> listOf("stage", "epoch", "n", "srcLen", "ms")
                         "draft_skip" -> listOf("why", "epoch")
                         "turn" -> listOf("audioSec", "cut", "timing")
+                        "reuse" -> listOf("at", "kept", "clauses", "restLen")
+                        "reuse_skip" -> listOf("at", "why", "clauses")
                         else -> continue
                     }
                     log("$name $way 记录 t=%.1f %s %s".format(at, o.optString("kind"), keys.joinToString(" ") { k -> "$k=${o.opt(k)}" }))

@@ -1321,7 +1321,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val m = EarlyMt(text, from, to)
         // 停顿时提前翻（之后多半直接当准确版用）：屏幕草稿里原文没变的小半句、尾巴也沿用已显示的译文（D-001D 跳动修法二，见 reusePlan）
         val reuse = if (mayReuse()) draft?.takeIf { it.who == who && it.live.from == from && it.live.to == to }
-            ?.let { d -> planReuse({ t -> synchronized(d) { d.live.finish(t, withTail = true) } }, 0, text, from, to, "early") } else null
+            .let { d -> if (d == null) reuseSkip("early", "noDraft") else planReuse({ t -> synchronized(d) { d.live.finish(t, withTail = true) } }, 0, text, from, to, "early") } else null
         m.job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
             val r = mtLock.withLock {
                 m.before = AdultContext.snapshot()
@@ -3011,22 +3011,30 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 接着上一段半句、硬切切口重翻的那片不沿用（开头和草稿看到的不是同一段录音）。
      */
     private fun reusePlan(epoch: Int, turn: TurnWindow, pieces: List<String>, from: Lang, to: Lang): Reuse? {
-        if (pieces.isEmpty() || !mayReuse()) return null
-        val fin = synchronized(specLock) { pendingTails[epoch]?.takeIf { it.from == from }?.finish } ?: return null
+        if (pieces.isEmpty()) return null
+        if (!mayReuse()) return reuseSkip("final", "off tier=${settings.qualityTier} adult=${AdultContext.mode} online=${onlineActive()}")
+        val fin = synchronized(specLock) { pendingTails[epoch]?.takeIf { it.from == from }?.finish } ?: return reuseSkip("final", "noDraft")
         val i = pieces.lastIndex
-        if (turn.tailJoined(i) || turn.seamFor(pieces, i) != null) return null
+        if (turn.tailJoined(i) || turn.seamFor(pieces, i) != null) return reuseSkip("final", "seam")
         return planReuse(fin, i, pieces[i], from, to, "final")
+    }
+
+    /** 没沿用草稿译文的原因记进诊断（模拟器时间线测试打出来，查跳动用） */
+    private fun reuseSkip(at: String, why: String, clauses: Int = 0): Reuse? {
+        runCatching { com.offlinetranslator.app.diag.DiagJournal.record("reuse_skip", mapOf("at" to at, "why" to why, "clauses" to clauses)) }
+        return null
     }
 
     private fun mayReuse(): Boolean = REUSE_DRAFT_CLAUSES && settings.qualityTier == QualityTier.STANDARD && !AdultContext.mode && !onlineActive()
 
     private fun planReuse(fin: (String) -> List<Pair<String, String?>>, i: Int, text: String, from: Lang, to: Lang, at: String): Reuse? {
-        val plan = runCatching { fin(text) }.getOrNull() ?: return null
+        val plan = runCatching { fin(text) }.getOrNull() ?: return reuseSkip(at, "error")
         val kept = plan.takeWhile { it.second != null }
-        if (kept.isEmpty()) return null
+        if (kept.isEmpty()) return reuseSkip(at, "changed", plan.size)
         // 只沿用“草稿把这整句一次翻过、原文一字没变、准确版也用同一个快模型”的：12-26 盲评（英 322 / 中 204 条译文不同的句子），
         // 前几个小半句各翻各的再拼起来，比整句一起翻差很多（整句好 166/127、拼的好 53/20，让人误解 24/11 → 43/30 条），整句意思第一，不拼
-        if (kept.size != 1 || plan.size != 1 || !offline.finalUsesDraftModel(text, from, to)) return null
+        if (kept.size != 1 || plan.size != 1) return reuseSkip(at, "notWhole", plan.size)
+        if (!offline.finalUsesDraftModel(text, from, to)) return reuseSkip(at, "model")
         val rest = plan.drop(kept.size).fold("") { a, c -> SpeechHold.join(a, c.first, from) }
         runCatching {
             com.offlinetranslator.app.diag.DiagJournal.record("reuse", mapOf("at" to at, "kept" to kept.size, "clauses" to plan.size, "restLen" to rest.length, "to" to to.code))
