@@ -4,6 +4,12 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-full-200-rows.jsonl.gz](tts-compare/tts-compare-full-200-rows.jsonl.gz) | 记录 | 1054 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-full-200-summary.json](tts-compare/tts-compare-full-200-summary.json) | 汇总 | 299 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-full-200.md](tts-compare/tts-compare-full-200.md) | 记录 | 3 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-quick-30-rows.jsonl.gz](tts-compare/tts-compare-quick-30-rows.jsonl.gz) | 记录 | 127 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-quick-30-summary.json](tts-compare/tts-compare-quick-30-summary.json) | 汇总 | 51 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-quick-30.md](tts-compare/tts-compare-quick-30.md) | 记录 | 3 KB |
 | 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-ledger.json](new-words-judge-d010w-r7/nw-judge-r7-ledger.json) | 记录 | 0 KB |
 | 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_app-1_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-1_4.jsonl.gz) | 记录 | 175 KB |
 | 2026-12-26 20:38 | new-words-judge-d010w-r7（本机） | [nw-judge-r7-nw-vnx_app-2_4.jsonl.gz](new-words-judge-d010w-r7/nw-judge-r7-nw-vnx_app-2_4.jsonl.gz) | 记录 | 207 KB |

@@ -5058,5 +5058,41 @@
   "size": 10643,
   "superseded": true,
   "updated_at": "2026-12-17T22:20:18Z"
+ },
+ "tts-compare/tts-compare-full-200-rows.jsonl": {
+  "file": "tts-compare-full-200-rows.jsonl.gz",
+  "local": true,
+  "size": 1054214,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-full-200-summary.json": {
+  "file": "tts-compare-full-200-summary.json",
+  "local": true,
+  "size": 299386,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-full-200.md": {
+  "file": "tts-compare-full-200.md",
+  "local": true,
+  "size": 3202,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-quick-30-rows.jsonl": {
+  "file": "tts-compare-quick-30-rows.jsonl.gz",
+  "local": true,
+  "size": 127361,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-quick-30-summary.json": {
+  "file": "tts-compare-quick-30-summary.json",
+  "local": true,
+  "size": 51371,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-quick-30.md": {
+  "file": "tts-compare-quick-30.md",
+  "local": true,
+  "size": 3005,
+  "updated_at": "2026-12-27T09:45:11Z"
  }
 }
