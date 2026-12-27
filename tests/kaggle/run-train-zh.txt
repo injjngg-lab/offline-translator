@@ -53,3 +53,11 @@ datasets=
 mode=run
 wait=240
 args={"smoke": true, "name": "th-far-smoke3"}
+# 12-27 冒烟 3 全流程跑通（th-far-smoke3）→ 正式训练：40 小时远讲 + 14 小时近讲，限时 150 分钟，学习率 2e-5
+script=tests/kaggle/ft_nemo_th.py
+slug=ot-ft-th
+tag=th-far1
+datasets=
+mode=run
+wait=340
+args={"name": "th-far1", "hours": {"lotus": 40, "cv": 14}, "train_minutes": 150, "lr": 2e-5}
