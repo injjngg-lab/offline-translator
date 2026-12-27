@@ -151,6 +151,7 @@ ENGINES = {
     "makham-app-p": dict(kind="makham", own=2, langs=["th"], files=["makham/paradee_thai/paradee_thai_int8.onnx"]),
     "piperplus-ja": dict(kind="piperplus", langs=["ja"], dir="piper-plus-ja", files=["piper-plus-ja/css10-ja-6lang-fp16.onnx"]),
     "vachana-m": dict(kind="vachana", langs=["th"], voice="th_m_1", files=["vachana/voices"]),
+    "vachana-m-app": dict(kind="vachana", own=1, langs=["th"], voice="th_m_1", files=["vachana/voices"]),
     "vachana-f": dict(kind="vachana", langs=["th"], voice="th_f_1", files=["vachana/voices"]),
 }
 

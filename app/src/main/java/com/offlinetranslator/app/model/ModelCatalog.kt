@@ -643,7 +643,36 @@ object ModelCatalog {
      */
     val TTS_TH = ModelPack(
         "tts-th-makham", trKey("朗读：泰语（MakHam）"), 9,
-        listOf(RemoteFile("https://huggingface.co/pythainlp/MakHamTTS/resolve/main/paradee_thai/paradee_thai_int8.onnx", false, "paradee_thai_int8.onnx")),
+        listOf(RemoteFile("https://huggingface.co/pythainlp/MakHamTTS/resolve/cd812941e8848bffe0dcc9182720ba7cc8ddd13e/paradee_thai/paradee_thai_int8.onnx", false, "paradee_thai_int8.onnx")),
+    )
+
+    /**
+     * 泰语男声（D-002R，可选）：VachanaTTS 的 th_m_1（Piper 式 VITS，63 MB，22 kHz，模型卡 MIT）。MakHam 只有女声；
+     * 设置里“我的性别”选男、又下载了本包时，念给对方听的泰语用它。同批 200 句回听字错 13.0%（MakHam 11.6%，MMS 29.4%）。
+     * 读音转换和 MakHam 共用 tts/ThaiG2p，只是换一种音标写法（tts/VachanaVoice）。
+     */
+    val TTS_TH_M = ModelPack(
+        "tts-th-vachana", trKey("朗读：泰语男声 · 可选（Vachana）"), 61,
+        listOf(RemoteFile("https://huggingface.co/VIZINTZOR/VachanaTTS/resolve/6fa5f03a26f8ec0c0e0582e9e6812efa84d38688/voices/th_m_1.onnx", false, "th_m_1.onnx")),
+        noteZh = trKey("设置里“我的性别”选男时，念给对方听的泰语用这个男声；不下载就用女声"),
+    )
+
+    /**
+     * 英语朗读（D-002R）：nano-edge-tts-standalone（Kokoro-82M 蒸馏的 330 万参数小模型，Apache-2.0，24 kHz）。
+     * 同批 200 句回听词错 2.5%（原来的 Supertonic 3 是 3.2%），电脑上合成快约 10 倍，省电省发热；自带男女多个音色。
+     * sherpa-onnx 不认它：读音转换在 tts/EnG2p（数据文件随本包下载），三个小模型直接用 onnxruntime 跑（tts/NanoEdgeVoice）。
+     * 没下载或加载失败时英语照旧用 Supertonic（见 Speaker.offlinePackFor）。
+     */
+    val TTS_EN = ModelPack(
+        "tts-en-nano", trKey("朗读：英语（nano-edge）"), 57,
+        listOf(
+            "onnx/text_encoder.onnx", "onnx/text_encoder.onnx.data", "onnx/text_frames.onnx", "onnx/text_frames.onnx.data",
+            "onnx/decoder.onnx", "onnx/decoder.onnx.data", "voices.safetensors", "config.json",
+            "frontend/tokenizer.json", "frontend/tagger.json", "frontend/tagger.safetensors", "frontend/g2p.safetensors",
+            "frontend/lexicon-us.tsv.gz", "frontend/espeak-us.tsv.gz",
+        ).map {
+            RemoteFile("https://huggingface.co/drmhse/nano-edge-tts-standalone/resolve/4a13cf6c24be11412108a1f31d63da86137ca815/$it", false, it.substringAfterLast('/'))
+        },
     )
 
     /**
@@ -1004,11 +1033,13 @@ object ModelCatalog {
     /**
      * 各语言的离线朗读模型（标准、高质量两档相同）；返回 null 表示使用手机系统朗读：
      * - 中文：Piper 小雅（未下载或加载失败时退回系统朗读）；
+     * - 英语：nano-edge（D-002R）；没下载或加载失败时仍用 Supertonic（见 Speaker）；
      * - 泰语：MakHam（D-002R）；没下载或加载失败时退回系统朗读，手机没有泰语语音、又下载了可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
      */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
         // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
-        Lang.EN, Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
+        Lang.EN -> TTS_EN
+        Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
         Lang.TH -> TTS_TH
         Lang.LO -> TTS_LO_MMS
@@ -1081,7 +1112,7 @@ object ModelCatalog {
 
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 
-    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
+    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS]、[TTS_TH_M] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER)
+        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER)
 }

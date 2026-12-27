@@ -16,7 +16,7 @@
 | 说话检测 | Silero VAD（sherpa-onnx） |
 | 语音识别 | 中/英/日：SenseVoice；越南语、泰语：Zipformer（sherpa-onnx） |
 | 离线翻译 | 腾讯混元 Hy-MT3 GGUF（llama.cpp b13002，随 App 编译）：标准档 1.8B Q4_K_M；高质量档 7B Q4_K_M（总内存 ≥ 12GB 的手机默认使用，可用内存不足时自动退回 1.8B） |
-| 离线朗读 | 英/日/越：Supertonic 3；中文：Piper 小雅（21 MB；英文词和字母不念）；泰语：MakHam（8 MB，直接用 onnxruntime 跑；没下载时用系统朗读引擎） |
+| 离线朗读 | 英语：nano-edge（约 57 MB，含读音词典；直接用 onnxruntime 跑，没下载时用已装的 Supertonic 3）；日/越/韩等：Supertonic 3；中文：Piper 小雅（21 MB；英文词和字母不念）；泰语：MakHam（8 MB，直接用 onnxruntime 跑；没下载时用系统朗读引擎），可选男声 Vachana（61 MB） |
 | 联网翻译 | OpenAI 兼容接口，预设 DeepSeek、通义千问、豆包、Kimi、智谱、OpenAI、Gemini、Claude，可自定义 |
 
 ## 编译

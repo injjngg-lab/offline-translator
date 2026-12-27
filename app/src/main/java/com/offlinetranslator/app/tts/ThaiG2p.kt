@@ -159,8 +159,78 @@ class ThaiG2p(data: InputStream) {
         return LongArray(body.size + 2) { if (it == 0 || it == body.size + 1) 0L else body[it - 1] }
     }
 
+    /**
+     * 同一套切词和读音表，换成 Vachana（Piper 式男声模型）认的写法：声调写成元音上的附加符号，音节连写，
+     * 只留句号逗号，原文的空格多停一拍。
+     */
+    fun vachanaSymbols(text: String): String {
+        val out = ArrayList<String>()
+        for (t in tokenize(normalize(text, this))) {
+            if (t.isBlank()) {
+                if (out.isNotEmpty() && out.last().isNotEmpty()) out += ""
+                continue
+            }
+            var p = ph[t]
+            if (p == null) {
+                if (t.any { it in 'ก'..'๎' }) {
+                    p = spell(t)
+                } else {
+                    val mark = t.firstOrNull { it == '.' || it == ',' }
+                    if (mark != null && out.isNotEmpty()) {       // 标点贴着前一个词
+                        if (out.last().isEmpty()) out.removeAt(out.size - 1)
+                        out[out.size - 1] = out.last() + mark
+                    }
+                    continue
+                }
+            }
+            if (p.isNotEmpty()) out += p.split(' ').joinToString(" ") { vachanaWord(it) }
+        }
+        while (out.isNotEmpty() && out.last().isEmpty()) out.removeAt(out.size - 1)
+        return out.joinToString(" ")
+    }
+
+    /** Vachana 的输入编号：开头 1、结尾 2，每个符号后面垫一个 0 */
+    fun vachanaIds(text: String, limit: Int = 600): LongArray {
+        val ids = ArrayList<Long>()
+        ids += 1L
+        ids += 0L
+        for (c in vachanaSymbols(text).take(limit)) {
+            val id = VACHANA_IDS[c] ?: continue
+            ids += id
+            ids += 0L
+        }
+        ids += 2L
+        return ids.toLongArray()
+    }
+
     companion object {
         private const val MAX_GRAPH = 50
+
+        private val VACHANA_TONE = mapOf('→' to "", '↓' to "\u0300", '↘' to "\u0302", '↑' to "\u0301", '↗' to "\u030C")
+        private val VACHANA_IDS: Map<Char, Long> = mapOf(
+            ' ' to 3L, ',' to 8L, '.' to 10L, 'a' to 14L, 'b' to 15L, 'd' to 17L, 'e' to 18L, 'f' to 19L, 'h' to 20L, 'i' to 21L,
+            'j' to 22L, 'k' to 23L, 'l' to 24L, 'm' to 25L, 'n' to 26L, 'o' to 27L, 'p' to 28L, 'r' to 30L, 's' to 31L, 't' to 32L,
+            'u' to 33L, 'w' to 35L, 'ŋ' to 44L, 'ɔ' to 54L, 'ɕ' to 55L, 'ə' to 59L, 'ɛ' to 61L, 'ɯ' to 79L, 'ʔ' to 109L, 'ː' to 122L,
+            'ʰ' to 145L, '\u0300' to 161L, '\u0301' to 162L, '\u0302' to 163L, '\u030C' to 164L,
+        )
+        private const val VOWELS = "aiueoɯɛɔə"
+
+        /** 一个词的读音串（音节用点隔开、末尾是声调箭头）→ Vachana 的写法 */
+        fun vachanaWord(word: String): String {
+            val sb = StringBuilder()
+            for (s0 in word.split('.')) {
+                var syl = s0
+                var tone = ""
+                if (syl.isNotEmpty() && VACHANA_TONE.containsKey(syl.last())) {
+                    tone = VACHANA_TONE.getValue(syl.last())
+                    syl = syl.dropLast(1)
+                }
+                syl = syl.replace("ʨ", "tɕ").replace("ɤ", "ə").replace("ia", "iə").replace("ɯa", "ɯə").replace("ua", "uə")
+                val i = syl.indexOfFirst { it in VOWELS }
+                sb.append(if (i < 0) syl else syl.substring(0, i + 1) + tone + syl.substring(i + 1))
+            }
+            return sb.toString()
+        }
 
         // ───────────────────────── 1. 规范化 ─────────────────────────
         private val DIGITS = arrayOf("ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า")

@@ -155,7 +155,7 @@ class ModelCatalogTest {
                 ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", t).any { it.id == "asr-sensevoice" })
         }
         val high = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.HIGH).map { it.id }
-        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-cohere2-nano", "asr-ar-cohere2", "mt-7b", "tts-supertonic")))
+        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-cohere2-nano", "asr-ar-cohere2", "mt-7b", "tts-en-nano")))
         assertEquals(high.size, high.toSet().size)
         val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
         // 日语+越南语的自动模式：SenseVoice 判断语种，说是日语时再用 Whisper 复核（越南语常被它标成别的语言）
@@ -194,7 +194,12 @@ class ModelCatalogTest {
     @Test
     fun ttsMapping() {
         assertEquals("中文用 Piper 小雅", ModelCatalog.TTS_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
-        listOf(Lang.EN, Lang.JA, Lang.VI, Lang.KO).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
+        assertEquals("英语用 nano-edge（D-002R）", ModelCatalog.TTS_EN, ModelCatalog.ttsPackFor(Lang.EN))
+        assertEquals(14, ModelCatalog.TTS_EN.files.size)
+        assertEquals("文件都平铺在一个目录里，名字不能撞", 14, ModelCatalog.TTS_EN.files.map { it.fileName }.toSet().size)
+        assertTrue(ModelCatalog.TTS_EN.files.none { it.archive })
+        listOf(Lang.JA, Lang.VI, Lang.KO).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
+        assertFalse("泰语男声是可选包，不进必需清单", ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").any { it.id == ModelCatalog.TTS_TH_M.id })
         assertEquals("泰语用 MakHam（D-002R）", ModelCatalog.TTS_TH, ModelCatalog.ttsPackFor(Lang.TH))
         assertEquals("tts-th-makham", ModelCatalog.TTS_TH.id)
         assertTrue(ModelCatalog.TTS_TH.files.single().url.endsWith("paradee_thai/paradee_thai_int8.onnx"))
@@ -248,7 +253,8 @@ class ModelCatalogTest {
         assertEquals("泰语朗读 MakHam、中文小雅；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
             listOf("vad", "asr-th-chaophraya", "asr-sensevoice", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh-xiaoya", "tts-th-makham"), ids)   // D-022：打分小模型默认不下载
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
-        assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
+        assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-en-nano")))
+        assertFalse("中英不再需要 145 MB 的 Supertonic", "tts-supertonic" in zhEn)
         assertEquals("标准档中文先有 SenseVoice 顶上（也管草稿、自动判断语种，小米模型另外补下）+ 英语 VoxNexus（安静）和 Cohere 2B（吵，D-004E，Nano 兜底）", listOf("asr-ar-cohere2", "asr-cohere2-nano", "asr-en-voxnexus", "asr-sensevoice"),
             zhEn.filter { it.startsWith("asr-") }.sorted())
         assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)

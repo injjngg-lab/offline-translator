@@ -25,6 +25,11 @@ object OrtBridge {
         handle: Long, names: Array<String>, kinds: IntArray, datas: Array<Any>, shapes: Array<LongArray>, outName: String?, outShape: LongArray,
     ): FloatArray?
 
+    /** 同 [nativeRunNamed]，一次取多个输出；outShapes 长度 = 4 × 输出个数 */
+    external fun nativeRunMulti(
+        handle: Long, names: Array<String>, kinds: IntArray, datas: Array<Any>, shapes: Array<LongArray>, outNames: Array<String>, outShapes: LongArray,
+    ): Array<FloatArray>?
+
     external fun nativeRelease(handle: Long)
 }
 
@@ -62,6 +67,19 @@ class OrtModel(path: String, threads: Int) : AutoCloseable {
             Array(inputs.size) { inputs[it].second }, Array(inputs.size) { inputs[it].third }, outName, os,
         ) ?: return null
         return out to os
+    }
+
+    /** 按名字喂多个输入、取多个输出；返回每个输出的 (数据, 形状) */
+    @Synchronized
+    fun runMulti(inputs: List<Triple<String, Any, LongArray>>, outNames: List<String>): List<Pair<FloatArray, LongArray>>? {
+        if (h == 0L || inputs.isEmpty() || outNames.isEmpty()) return null
+        val os = LongArray(4 * outNames.size)
+        val out = OrtBridge.nativeRunMulti(
+            h, Array(inputs.size) { inputs[it].first }, IntArray(inputs.size) { if (inputs[it].second is LongArray) 1 else 0 },
+            Array(inputs.size) { inputs[it].second }, Array(inputs.size) { inputs[it].third }, outNames.toTypedArray(), os,
+        ) ?: return null
+        if (out.size != outNames.size) return null
+        return out.indices.map { out[it] to os.copyOfRange(it * 4, it * 4 + 4) }
     }
 
     @Synchronized

@@ -72,6 +72,23 @@ def load(M, name, spec, threads):
             return np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0, sr
         return say
     if k == "vachana":                                  # 只为同一批句子对照；包每句写文件、可能重复加载，速度栏不作数
+        if spec.get("own"):                             # App 的接法：ThaiG2p 换写成 Vachana 的音标，直接跑模型
+            import onnxruntime as ort
+            import thai_g2p
+            mine = thai_g2p.ThaiG2p()
+            so = ort.SessionOptions()
+            so.intra_op_num_threads = threads
+            sess = ort.InferenceSession(str(M / "vachana/voices" / (spec.get("voice", "th_m_1") + ".onnx")), so,
+                                        providers=["CPUExecutionProvider"])
+
+            def say(text, lang):
+                ids = mine.vachana_ids(text)
+                wav = sess.run(None, {"input": np.array([ids], dtype=np.int64),
+                                      "input_lengths": np.array([len(ids)], dtype=np.int64),
+                                      "scales": np.array([0.667, 1.0, 0.8], dtype=np.float32)})[0].reshape(-1)
+                peak = float(np.max(np.abs(wav))) if len(wav) else 0.0
+                return (wav / peak if peak > 1e-8 else wav), 22050
+            return say
         import os
         import tempfile
         import soundfile as sf

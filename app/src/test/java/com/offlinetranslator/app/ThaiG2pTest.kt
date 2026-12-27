@@ -25,6 +25,10 @@ class ThaiG2pTest {
             assertEquals(text, r.getString("ph"), g.phonemes(text))
             val ids = r.getJSONArray("ids")
             assertArrayEquals(text, LongArray(ids.length()) { ids.getLong(it) }, g.ids(text))
+            // 男声 Vachana 用同一套读音，只是符号写法不同
+            assertEquals(text, r.getString("vph"), g.vachanaSymbols(text))
+            val vids = r.getJSONArray("vids")
+            assertArrayEquals(text, LongArray(vids.length()) { vids.getLong(it) }, g.vachanaIds(text))
         }
     }
 

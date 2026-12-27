@@ -63,6 +63,20 @@
     "file": "makham-thai.txt"
   },
   {
+    "name": "VachanaTTS 泰语男声（th_m_1）",
+    "usage": "朗读：泰语男声（可选）",
+    "license": "MIT",
+    "url": "https://huggingface.co/VIZINTZOR/VachanaTTS",
+    "file": "vachana-thai.txt"
+  },
+  {
+    "name": "nano-edge-tts-standalone 英语朗读模型与读音转换数据",
+    "usage": "朗读：英语",
+    "license": "Apache-2.0（含 MIT、BSD-2 来源的数据）",
+    "url": "https://huggingface.co/drmhse/nano-edge-tts-standalone",
+    "file": "nano-edge-en.txt"
+  },
+  {
     "name": "Meta MMS 泰语朗读模型（MMS-TTS tha）",
     "usage": "朗读：泰语（可选下载，仅限个人非商业使用）",
     "license": "CC BY-NC 4.0（禁止商用）",

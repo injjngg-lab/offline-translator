@@ -322,11 +322,17 @@ class Speaker(
     /**
      * 该语言当前要用的离线朗读模型包，null 表示用系统朗读：
      * - 有主模型（[ModelCatalog.ttsPackFor]）且已下载、没有加载失败过 → 主模型；
+     * - 英语：主模型不能用、但装着 Supertonic → Supertonic；
      * - 泰语：系统没有泰语语音、且已下载可选的 MMS 泰语模型 → MMS；否则系统朗读。
      */
     private fun offlinePackFor(lang: Lang): ModelPack? {
         ModelCatalog.ttsPackFor(lang)?.let { pack ->
             if (models.isInstalled(pack) && !isBroken(pack)) return pack
+        }
+        if (lang == Lang.EN) {
+            // 英语新包（nano-edge）还没下载或加载不了：老用户手里的 Supertonic 照样能念英语，不退回系统朗读
+            val old = ModelCatalog.TTS_SUPERTONIC
+            if (models.isInstalled(old) && !isBroken(old)) return old
         }
         if (lang == Lang.TH && lang in systemLacking) {
             val mms = ModelCatalog.TTS_TH_MMS
@@ -407,15 +413,25 @@ class Speaker(
         onlineVoice?.cancelCurrent()
     }
 
+    private var thaiG2p: ThaiG2p? = null
+
     @Synchronized
     private fun engineFor(pack: ModelPack): Voice {
         engines[pack.id]?.let { return it }
-        if (pack.id == ModelCatalog.TTS_TH.id) {
-            // 泰语 MakHam（D-002R）：sherpa 不认，读音转换（ThaiG2p，读音表在安装包里）+ 直接用 onnxruntime 跑
+        if (pack.id == ModelCatalog.TTS_TH.id || pack.id == ModelCatalog.TTS_TH_M.id) {
+            // 泰语 MakHam（女声）/ Vachana（男声，可选）（D-002R）：sherpa 不认，读音转换（ThaiG2p，读音表在安装包里，两个共用一份）
+            // + 直接用 onnxruntime 跑
             val model = models.findFile(pack) { it.name.endsWith(".onnx") }?.path ?: throw IOException(tr("朗读模型不完整"))
             com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
-            val g2p = context.assets.open(THAI_G2P_ASSET).use { ThaiG2p(it) }
-            return MakhamVoice(model, threads(), g2p).also { engines[pack.id] = it }
+            val g2p = thaiG2p ?: context.assets.open(THAI_G2P_ASSET).use { ThaiG2p(it) }.also { thaiG2p = it }
+            val voice = if (pack.id == ModelCatalog.TTS_TH.id) MakhamVoice(model, threads(), g2p) else VachanaVoice(model, threads(), g2p)
+            return voice.also { engines[pack.id] = it }
+        }
+        if (pack.id == ModelCatalog.TTS_EN.id) {
+            // 英语 nano-edge（D-002R）：读音转换（EnG2p，数据在模型包里）+ 三个小模型直接用 onnxruntime 跑
+            val dir = models.findFile(pack) { it.name == "text_encoder.onnx" }?.parentFile ?: throw IOException(tr("朗读模型不完整"))
+            com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
+            return NanoEdgeVoice(dir, dir, threads()) { NanoEdgeVoice.DEFAULT_VOICE }.also { engines[pack.id] = it }
         }
         fun f(name: String) = models.findFile(pack) { it.name == name }?.path ?: throw IOException(tr("朗读模型缺少 {0}", name))
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("朗读模型缺少 {0}", prefix))

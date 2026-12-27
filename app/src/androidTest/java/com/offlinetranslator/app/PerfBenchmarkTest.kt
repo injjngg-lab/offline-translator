@@ -739,11 +739,46 @@ class PerfBenchmarkTest {
         } finally {
             tts.release()
         }
+        // D-002R：英语现在用 nano-edge（Supertonic 仍给日韩越等用，上面的数字留着对比）
+        val nanoPack = ModelCatalog.TTS_EN
+        val nanoDir = app.models.findFile(nanoPack) { it.name == "text_encoder.onnx" }?.parentFile
+        if (app.models.isInstalled(nanoPack) && nanoDir != null) {
+            val (nano, loadMs) = timed { com.offlinetranslator.app.tts.NanoEdgeVoice(nanoDir, nanoDir, TTS_THREADS) { "af_heart" } }
+            try {
+                record("tts_en_nano_load_ms", "ms", listOf(loadMs), "英语 nano-edge 朗读模型加载耗时（含读音转换的数据）")
+                val gen = GenerationConfig(sid = 0, speed = 1f)
+                val warm = timed { nano.generate("Hello, welcome.", gen, null) }
+                assertTrue("nano-edge 没有生成声音", warm.first > 8000)
+                record("tts_en_nano_first_call_ms", "ms", listOf(warm.second), "nano-edge 加载后第一次合成（短句）耗时")
+                val firstAudio = ArrayList<Double>()
+                val full = ArrayList<Double>()
+                val rtf = ArrayList<Double>()
+                repeat(REPEATS) {
+                    val t0 = System.nanoTime()
+                    val firstAt = AtomicLong(0L)
+                    val n = nano.generate(text, gen, com.offlinetranslator.app.tts.AudioChunkCallback { samples ->
+                        if (samples.isNotEmpty()) firstAt.compareAndSet(0L, System.nanoTime())
+                        true
+                    })
+                    val total = (System.nanoTime() - t0) / 1e6
+                    assertTrue("nano-edge 没有生成声音", n > 8000)
+                    firstAudio += if (firstAt.get() != 0L) (firstAt.get() - t0) / 1e6 else total
+                    full += total
+                    rtf += total / (n * 1000.0 / nano.sampleRate())
+                }
+                record("tts_en_nano_first_audio_ms", "ms", firstAudio, "英语 nano-edge：从开始合成到拿到第一段音频的耗时")
+                record("tts_en_nano_full_ms", "ms", full, "英语 nano-edge：整句（两小句）合成总耗时")
+                record("tts_en_nano_rtf", "x", rtf, "英语 nano-edge 实时率 = 合成耗时 ÷ 音频时长")
+            } finally {
+                nano.release()
+            }
+        } else note("没有英语 nano-edge 朗读模型，跳过 tts_en_nano_*")
         // 估算整条链路（不含 VAD 判定句末的静音等待）：句末→译文首字、句末→开始朗读
         val asr = metrics["asr_decode_ms"]?.optDouble("value")
         val mtFirst = metrics["mt_first_token_ms"]?.optDouble("value")
         val mtShort = metrics["mt_short_total_ms"]?.optDouble("value")
-        val ttsFirst = metrics["tts_first_audio_ms"]?.optDouble("value")
+        // 英语实际在用的是 nano-edge，有它的数字就用它估
+        val ttsFirst = (metrics["tts_en_nano_first_audio_ms"] ?: metrics["tts_first_audio_ms"])?.optDouble("value")
         if (asr != null && mtFirst != null) {
             record("e2e_first_translation_est_ms", "ms", listOf(asr + mtFirst), "估算：句末到译文首字 = 识别耗时 + 翻译首字")
         }

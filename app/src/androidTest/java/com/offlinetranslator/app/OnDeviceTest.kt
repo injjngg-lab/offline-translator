@@ -337,6 +337,62 @@ class OnDeviceTest {
             log("TTS TH MakHam samples=$n (${System.currentTimeMillis() - t} ms) $text")
             assertTrue("泰语朗读没有生成声音", n > 24000)
         }
+        // 可选的男声 Vachana：同一套读音转换，另一种符号写法
+        val male = ModelCatalog.TTS_TH_M
+        assertTrue("CI 没有放好模型：${male.id}", app.models.isInstalled(male))
+        assertEquals("sa\u0300wa\u0300tdiː kʰra\u0301p", g.vachanaSymbols("สวัสดีครับ"))
+        val voice = com.offlinetranslator.app.tts.VachanaVoice(app.models.findFile(male) { it.name.endsWith(".onnx") }!!.path, 2, g)
+        try {
+            val t = System.currentTimeMillis()
+            val n = voice.generate("สวัสดีครับ ยินดีต้อนรับ ราคา 250 บาท", com.k2fsa.sherpa.onnx.GenerationConfig(sid = 0, speed = 1f), null)
+            log("TTS TH Vachana samples=$n (${System.currentTimeMillis() - t} ms)")
+            assertTrue("泰语男声没有生成声音", n > 22050)
+        } finally {
+            voice.release()
+        }
+    }
+
+    @Test
+    fun d1_englishNanoEdgeVoice() {
+        // D-002R 英语 nano-edge：切词规则是几十条正则，手机上的正则引擎和电脑上的不是同一个，
+        // 先核对读音符号和词性跟电脑对照版（tests/bench/en_g2p.py --expected 的同一批句子）一致，再真合成
+        val pack = ModelCatalog.TTS_EN
+        assertTrue("CI 没有放好模型：${pack.id}", app.models.isInstalled(pack))
+        val dir = app.models.findFile(pack) { it.name == "text_encoder.onnx" }!!.parentFile!!
+        val t0 = System.currentTimeMillis()
+        val voice = com.offlinetranslator.app.tts.NanoEdgeVoice(dir, dir, 2) { "af_heart" }
+        log("TTS EN nano-edge 加载 ${System.currentTimeMillis() - t0} ms")
+        try {
+            val expected = listOf(
+            "Hello there. How are you?" to
+                "həlˈO ðˈɛɹ. hˌW ɑɹ ju? ## UH RB . WRB VBP PRP .",
+            "I read the book yesterday, and I will read it again." to
+                "ˌI ɹˈɛd ðə bˈʊk jˈɛstəɹdˌA, ænd ˌI wɪl ɹˈid ɪt əɡˈɛn. ## PRP VBP DT NN NN , CC PRP MD VB PRP RB .",
+            "The flight CA123 leaves at 7:45 from gate B12." to
+                "ðə flˈIt sˌiˈA wˈʌn twˈɛnti θɹˈi lˈivz æt sˈɛvən:fˈɔɹTi fˈIv fɹʌm ɡˈAt bˈi twˈɛlv. ## DT NN NNS VBZ IN CD IN NNP NNP .",
+            "It costs \$12.50, about 20% off." to
+                "ˌɪt kˈɔsts twˈɛlv dˈɑləɹz ænd fˈɪfti sˈɛnts, əbˈWt twˈɛnti pəɹsˈɛnt ˈɔf. ## PRP VBZ \$ CD , RB CD RB .",
+            "She's used to it, but he used a knife." to
+                "ʃˌiz jˈuzd tʊ ɪt, bˌʌt hi jˈuzd ɐ nˈIf. ## PRP VBN IN PRP , CC PRP VBD DT NN .",
+            "Dr. Smith moved to the U.S. in 1998." to
+                "dˈɑktəɹ smˈɪθ mˈuvd tə ðə jˌuˈɛs ɪn nˌIntˈin nˈIndi ˈAt. ## NNP NNP VBD IN DT NNP IN CD .",
+            "Wi-Fi isn't working on my iPhone." to
+                "wˈIfˌI ˈɪzᵊnt wˈɜɹkɪŋ ˌɔn mI ˈIfˌOn. ## NNP RB VBG IN PRP\$ NNP .",
+            "McDonald's is on the 3rd floor." to
+                "məkdˈɑnəldz ɪz ˌɔn ðə θˈɜɹd flˈɔɹ. ## NNP VBZ IN DT JJ NN .",
+            )
+            for ((text, want) in expected) assertEquals(text, want, voice.describe(text))
+        } finally {
+            voice.release()
+        }
+        assertTrue("英语应有离线朗读（nano-edge）", app.controller.speaker.hasOfflineVoice(Lang.EN))
+        for (text in listOf("Hello, welcome.", "The flight CA123 leaves at 7:45 from gate B12. It costs \$12.50, about 20% off.")) {
+            val t = System.currentTimeMillis()
+            val n = app.controller.speaker.synthesize(text, Lang.EN)
+            log("TTS EN nano-edge samples=$n (${System.currentTimeMillis() - t} ms) $text")
+            // 24 kHz：短句至少半秒，长句至少 3 秒
+            assertTrue("英语朗读没有生成声音", n > if (text.length < 20) 12000 else 72000)
+        }
     }
 
     @Test

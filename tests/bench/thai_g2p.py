@@ -403,6 +403,64 @@ class ThaiG2p:
         body = [self.vocab[c] for c in self.phonemes(text) if c in self.vocab][:limit]
         return [0] + body + [0]
 
+    def vachana_symbols(self, text: str) -> str:
+        """同一套切词和读音表，换成 Vachana（Piper 式）认的写法：声调写成元音上的附加符号，音节连写，
+        只留句号逗号，原文的空格多停一拍"""
+        out = []
+        for t in self.tokenize(normalize(text, self)):
+            if not t.strip():
+                if out and out[-1] != "":
+                    out.append("")
+                continue
+            p = self.ph.get(t)
+            if p is None:
+                if any("ก" <= c <= "๎" for c in t):
+                    p = spell(t)
+                else:
+                    p = "".join(c for c in t if c in ".,")
+                    if p and out:                       # 标点贴着前一个词
+                        if out[-1] == "":
+                            out.pop()
+                        out[-1] += p[0]
+                    continue
+            if p:
+                out.append(" ".join(vachana_word(w) for w in p.split(" ")))
+        while out and out[-1] == "":
+            out.pop()
+        return " ".join(out)
+
+    def vachana_ids(self, text: str, limit: int = 600) -> list[int]:
+        ids = [1, 0]
+        for c in self.vachana_symbols(text)[:limit]:
+            i = VACHANA_IDS.get(c)
+            if i is not None:
+                ids += [i, 0]
+        return ids + [2]
+
+
+VACHANA_TONE = {"→": "", "↓": "\u0300", "↘": "\u0302", "↑": "\u0301", "↗": "\u030C"}
+VACHANA_IDS = {" ": 3, ",": 8, ".": 10, "a": 14, "b": 15, "d": 17, "e": 18, "f": 19, "h": 20, "i": 21, "j": 22, "k": 23,
+               "l": 24, "m": 25, "n": 26, "o": 27, "p": 28, "r": 30, "s": 31, "t": 32, "u": 33, "w": 35, "ŋ": 44,
+               "ɔ": 54, "ɕ": 55, "ə": 59, "ɛ": 61, "ɯ": 79, "ʔ": 109, "ː": 122, "ʰ": 145,
+               "\u0300": 161, "\u0301": 162, "\u0302": 163, "\u030C": 164}
+VOWELS = "aiueoɯɛɔə"
+
+
+def vachana_word(word: str) -> str:
+    """一个词的读音串（音节用点隔开、末尾是声调箭头）→ Vachana 的写法"""
+    out = []
+    for syl in word.split("."):
+        tone = ""
+        if syl and syl[-1] in VACHANA_TONE:
+            tone, syl = VACHANA_TONE[syl[-1]], syl[:-1]
+        syl = syl.replace("ʨ", "tɕ").replace("ɤ", "ə").replace("ia", "iə").replace("ɯa", "ɯə").replace("ua", "uə")
+        for i, c in enumerate(syl):
+            if c in VOWELS:
+                syl = syl[:i + 1] + tone + syl[i + 1:]
+                break
+        out.append(syl)
+    return "".join(out)
+
 
 # ───────────────────────── 4. 生词按泰文拼写规则拼读 ─────────────────────────
 MID = {"ก": "k", "จ": "ʨ", "ด": "d", "ฎ": "d", "ต": "t", "ฏ": "t", "บ": "b", "ป": "p", "อ": "ʔ"}
@@ -671,7 +729,7 @@ def main() -> None:
         return
     if a and a[0] == "--expected":                          # 重新生成 App 单元测试的期望值（ThaiG2pTest 逐条核对）
         rows = [json.loads(l)["text"] for l in open(ROOT / "tests/bench/tts_compare/sent/th.jsonl", encoding="utf-8")] + EXTRA
-        out = {"sentences": [{"text": t, "ph": g.phonemes(t), "ids": g.ids(t)} for t in rows],
+        out = {"sentences": [{"text": t, "ph": g.phonemes(t), "ids": g.ids(t), "vph": g.vachana_symbols(t), "vids": g.vachana_ids(t)} for t in rows],
                "spell": [{"word": w, "ph": spell(w)} for w in SPELL]}
         dst = ROOT / "app/src/test/resources/thai_g2p_expected.json"
         dst.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
