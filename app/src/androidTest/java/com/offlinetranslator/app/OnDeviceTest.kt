@@ -396,6 +396,61 @@ class OnDeviceTest {
     }
 
     @Test
+    fun d1_vietnameseVietTinyVoice() {
+        // D-002R 越南语 VietTiny：读音转换里上百条正则，手机上的正则引擎和电脑上的不是同一个，
+        // 先核对“写成词之后的样子”和读音符号跟电脑对照版（tests/bench/vi_g2p.py --expected 的前 10 句）一致，再真合成
+        val pack = ModelCatalog.TTS_VI
+        assertTrue("CI 没有放好模型：${pack.id}", app.models.isInstalled(pack))
+        val dir = app.models.findFile(pack) { it.name == "viettiny_int8.onnx" }!!.parentFile!!
+        val t0 = System.currentTimeMillis()
+        val voice = com.offlinetranslator.app.tts.VietTinyVoice(dir, 2) { "hai_dang" }
+        log("TTS VI VietTiny 加载 ${System.currentTimeMillis() - t0} ms")
+        try {
+            val expected = listOf(
+            "Xin chào, rất vui được gặp bạn." to
+                "xin chào, rất vui được gặp bạn. ## sˈin tʃˈaː2w, ɹˈəɜt̪ vˈuj ɗˌyə6c ɣˈa6p bˈaː6n.",
+            "Giá vé là 1.250.000 đồng, giảm 20%." to
+                "giá vé là một triệu hai trăm năm mươi nghìn đồng, giảm hai mươi phần trăm. ## zˈaːɜ vˈɛɜ lˌaː2 mˈo6t̪ tʃˈiɛ6w hˈaːj tʃˈam nˈam mˈyəj ŋˈi2n ɗˈo2ŋ, zˈaː4m hˈaːj mˈyəj fˈə2n tʃˈam.",
+            "Chuyến bay VN123 cất cánh lúc 14:30 ngày 25/12/2026." to
+                "chuyến bay việt nam một trăm hai mươi ba cất cánh lúc mười bốn giờ ba mươi phút ngày hai mươi lăm tháng mười hai năm hai nghìn không trăm hai mươi sáu. ## tʃwˈiɛɜn bˈaj vˈiɛ6t̪ nˈaːm mˈo6t̪ tʃˈam hˈaːj mˈyəj bˈaː kˈəɜt̪ kˈe-ɜɲ lˌuɜc mˈyə2j bˈoɜn zˈəː2 bˈaː mˈyəj fˈuɜt̪ ŋˈa2j hˈaːj mˈyəj lˈam tˈaːɜŋ mˈyə2j hˈaːj nˈam hˈaːj ŋˈi2n xˌoŋ tʃˈam hˈaːj mˈyəj sˈaɜw.",
+            "Số điện thoại của tôi là 0912 345 678." to
+                "số điện thoại của tôi là không chín một hai ba trăm bốn mươi lăm sáu trăm bảy mươi tám. ## sˈoɜ ɗˈiɛ6n twˈaː6j kˌuə4 t̪ˈoj lˌaː2 xˌoŋ tʃˈiɜn mˈo6t̪ hˈaːj bˈaː tʃˈam bˈoɜn mˈyəj lˈam sˈaɜw tʃˈam bˈa4j mˈyəj t̪ˈaːɜm.",
+            "Tôi dùng iPhone và Wi-Fi ở khách sạn." to
+                "tôi dùng i phone và wi fi ở khách sạn. ## t̪ˈoj zˈu2ŋ ˈaɪ fˈoʊn vˌaː2 wˈaɪ fˌaɪ ˈəː4 xˈe-ɜc sˈaː6n.",
+            "TP. HCM cách Hà Nội khoảng 1.700 km." to
+                "thành phố hồ chí minh cách hà nội khoảng một nghìn bảy trăm ki lô mét. ## tˈe-2ɲ fˈoɜ hˈo2 tʃˈiɜ mˈiɲ kˈe-ɜc hˈaː2 nˈo6j xwˌaː4ŋ mˈo6t̪ ŋˈi2n bˈa4j tʃˈam kˈi lˈo mˈɛɜt̪.",
+            "Học sinh lớp 5 học máy in 3D." to
+                "học sinh lớp năm học máy in ba đê. ## hˈɔ6k sˈiɲ lˈəːɜp nˈam hˈɔ6k mˈaɜj ˈin bˈaː ɗˈe.",
+            "I read the book yesterday. It costs \$12.50." to
+                "i read the book yesterday. it costs mười hai chấm năm không §usd. ## ˈaɪ ɹˈɛd ðə bˈʊk jˈɛstɚdˌeɪ. | ɪt kˈɔsts mˈyə2j hˈaːj tʃˈəɜm nˈam xˌoŋ jˈuː ˈɛs dˈiː.",
+            "Nhiệt độ hôm nay là 32°C, độ ẩm 75%." to
+                "nhiệt độ hôm nay là ba mươi hai độ xê, độ ẩm bảy mươi lăm phần trăm. ## ɲˈiɛ6t̪ ɗˈo6 hˈom nˈaj lˌaː2 bˈaː mˈyəj hˈaːj ɗˈo6 sˈe, ɗˈo6 ˈə4m bˈa4j mˈyəj lˈam fˈə2n tʃˈam.",
+            "Anh ấy cao 1m75, nặng 68kg." to
+                "anh ấy cao một mét bảy mươi lăm, nặng sáu mươi tám ki lô gam. ## ˈe-ɲ ˈəɪɜ kˈaːw mˈo6t̪ mˈɛɜt̪ bˈa4j mˈyəj lˈam, nˈa6ŋ sˈaɜw mˈyəj t̪ˈaːɜm kˈi lˈo ɣˈaːm.",
+            )
+            for ((text, want) in expected) assertEquals(text, want, voice.describe(text))
+            // 词典里没有的词交给按字母猜读音的小模型（电脑上同一个模型给的是这两个结果）
+            assertTrue(voice.describe("Tôi xem tivi ở Vincom.").endsWith("## t̪ˈoj sˈɛm tˈɪvi ˈəː4 vˈɪŋkɑːm."))
+            // 语速：1.5 倍出来的声音明显短
+            val cfg = { speed: Float -> com.k2fsa.sherpa.onnx.GenerationConfig(sid = 0, speed = speed) }
+            val normal = voice.generate("Xin chào, rất vui được gặp bạn.", cfg(1f), null)
+            val fast = voice.generate("Xin chào, rất vui được gặp bạn.", cfg(1.5f), null)
+            log("TTS VI VietTiny 语速 1.0=$normal 1.5=$fast")
+            assertTrue("越南语 1.5 倍语速没有变快：$normal → $fast", fast < normal * 0.85)
+        } finally {
+            voice.release()
+        }
+        assertTrue("越南语应有离线朗读（VietTiny）", app.controller.speaker.hasOfflineVoice(Lang.VI))
+        for (text in listOf("Xin chào, rất vui được gặp bạn.", "Chuyến bay VN123 cất cánh lúc 14:30. Giá vé là 1.250.000 đồng, giảm 20%.")) {
+            val t = System.currentTimeMillis()
+            val n = app.controller.speaker.synthesize(text, Lang.VI)
+            log("TTS VI VietTiny samples=$n (${System.currentTimeMillis() - t} ms) $text")
+            // 24 kHz：短句至少 1 秒，长句至少 5 秒
+            assertTrue("越南语朗读没有生成声音", n > if (text.length < 40) 24000 else 120000)
+        }
+    }
+
+    @Test
     fun d2_speakOfflineStreaming() = runBlocking {
         // 走真实的边生成边播放路径（JNI 回调 + AudioTrack）。2026-12-12 真机在这里 SIGABRT：
         // 回调签名不对时整个进程会被杀掉，本测试随之失败。

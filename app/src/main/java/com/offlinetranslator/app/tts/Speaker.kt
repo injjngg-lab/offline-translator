@@ -322,15 +322,15 @@ class Speaker(
     /**
      * 该语言当前要用的离线朗读模型包，null 表示用系统朗读：
      * - 有主模型（[ModelCatalog.ttsPackFor]）且已下载、没有加载失败过 → 主模型；
-     * - 英语：主模型不能用、但装着 Supertonic → Supertonic；
+     * - 英语、越南语：主模型不能用、但装着 Supertonic → Supertonic；
      * - 泰语：系统没有泰语语音、且已下载可选的 MMS 泰语模型 → MMS；否则系统朗读。
      */
     private fun offlinePackFor(lang: Lang): ModelPack? {
         ModelCatalog.ttsPackFor(lang)?.let { pack ->
             if (models.isInstalled(pack) && !isBroken(pack)) return pack
         }
-        if (lang == Lang.EN) {
-            // 英语新包（nano-edge）还没下载或加载不了：老用户手里的 Supertonic 照样能念英语，不退回系统朗读
+        if (lang == Lang.EN || lang == Lang.VI) {
+            // 英语、越南语的新包（nano-edge、VietTiny）还没下载或加载不了：老用户手里的 Supertonic 照样能念，不退回系统朗读
             val old = ModelCatalog.TTS_SUPERTONIC
             if (models.isInstalled(old) && !isBroken(old)) return old
         }
@@ -432,6 +432,12 @@ class Speaker(
             val dir = models.findFile(pack) { it.name == "text_encoder.onnx" }?.parentFile ?: throw IOException(tr("朗读模型不完整"))
             com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
             return NanoEdgeVoice(dir, dir, threads()) { NanoEdgeVoice.DEFAULT_VOICE }.also { engines[pack.id] = it }
+        }
+        if (pack.id == ModelCatalog.TTS_VI.id) {
+            // 越南语 VietTiny（D-002R）：读音转换（ViG2p，词典在模型包里）+ 两个小模型直接用 onnxruntime 跑
+            val dir = models.findFile(pack) { it.name == "viettiny_int8.onnx" }?.parentFile ?: throw IOException(tr("朗读模型不完整"))
+            com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
+            return VietTinyVoice(dir, threads()) { VietTinyVoice.DEFAULT_VOICE }.also { engines[pack.id] = it }
         }
         fun f(name: String) = models.findFile(pack) { it.name == name }?.path ?: throw IOException(tr("朗读模型缺少 {0}", name))
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("朗读模型缺少 {0}", prefix))

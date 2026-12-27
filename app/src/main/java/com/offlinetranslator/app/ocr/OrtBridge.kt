@@ -69,17 +69,17 @@ class OrtModel(path: String, threads: Int) : AutoCloseable {
         return out to os
     }
 
-    /** 按名字喂多个输入、取多个输出；返回每个输出的 (数据, 形状) */
+    /** 按名字喂多个输入、取多个输出；返回每个输出的 (数据, 形状)。形状固定给 8 格，不足的补 0；整数输出也按 float 交回 */
     @Synchronized
     fun runMulti(inputs: List<Triple<String, Any, LongArray>>, outNames: List<String>): List<Pair<FloatArray, LongArray>>? {
         if (h == 0L || inputs.isEmpty() || outNames.isEmpty()) return null
-        val os = LongArray(4 * outNames.size)
+        val os = LongArray(8 * outNames.size)
         val out = OrtBridge.nativeRunMulti(
             h, Array(inputs.size) { inputs[it].first }, IntArray(inputs.size) { if (inputs[it].second is LongArray) 1 else 0 },
             Array(inputs.size) { inputs[it].second }, Array(inputs.size) { inputs[it].third }, outNames.toTypedArray(), os,
         ) ?: return null
         if (out.size != outNames.size) return null
-        return out.indices.map { out[it] to os.copyOfRange(it * 4, it * 4 + 4) }
+        return out.indices.map { out[it] to os.copyOfRange(it * 8, it * 8 + 8) }
     }
 
     @Synchronized

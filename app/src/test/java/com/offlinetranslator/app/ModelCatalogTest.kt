@@ -198,7 +198,13 @@ class ModelCatalogTest {
         assertEquals(14, ModelCatalog.TTS_EN.files.size)
         assertEquals("文件都平铺在一个目录里，名字不能撞", 14, ModelCatalog.TTS_EN.files.map { it.fileName }.toSet().size)
         assertTrue(ModelCatalog.TTS_EN.files.none { it.archive })
-        listOf(Lang.JA, Lang.VI, Lang.KO).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
+        listOf(Lang.JA, Lang.KO).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
+        // D-002R：越南语换成 VietTiny（7 个小文件，直接从原仓库按固定版本下载）
+        assertEquals(ModelCatalog.TTS_VI, ModelCatalog.ttsPackFor(Lang.VI))
+        assertEquals(7, ModelCatalog.TTS_VI.files.size)
+        assertEquals(7, ModelCatalog.TTS_VI.files.map { it.fileName }.toSet().size)
+        assertTrue(ModelCatalog.TTS_VI.files.none { it.archive })
+        assertTrue(ModelCatalog.TTS_VI.files.all { "/340e922c440261f7d7b1432ec64a4a1e8974b5f9/" in it.url })
         assertFalse("泰语男声是可选包，不进必需清单", ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").any { it.id == ModelCatalog.TTS_TH_M.id })
         assertEquals("泰语用 MakHam（D-002R）", ModelCatalog.TTS_TH, ModelCatalog.ttsPackFor(Lang.TH))
         assertEquals("tts-th-makham", ModelCatalog.TTS_TH.id)

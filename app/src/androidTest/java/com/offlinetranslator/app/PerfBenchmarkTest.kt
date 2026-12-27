@@ -773,6 +773,39 @@ class PerfBenchmarkTest {
                 nano.release()
             }
         } else note("没有英语 nano-edge 朗读模型，跳过 tts_en_nano_*")
+        // D-002R：越南语现在用 VietTiny（一小段一小段出声，第一段只有两个音）
+        val viPack = ModelCatalog.TTS_VI
+        val viDir = app.models.findFile(viPack) { it.name == "viettiny_int8.onnx" }?.parentFile
+        if (app.models.isInstalled(viPack) && viDir != null) {
+            val (vt, loadMs) = timed { com.offlinetranslator.app.tts.VietTinyVoice(viDir, TTS_THREADS) { "hai_dang" } }
+            try {
+                record("tts_vi_viettiny_load_ms", "ms", listOf(loadMs), "越南语 VietTiny 朗读模型加载耗时（含读音词典）")
+                val gen = GenerationConfig(sid = 0, speed = 1f)
+                val viText = "Xin chào, rất vui được gặp bạn. Chuyến bay của chúng tôi cất cánh lúc hai giờ rưỡi chiều."
+                assertTrue("VietTiny 没有生成声音", vt.generate("Xin chào.", gen, null) > 8000)
+                val firstAudio = ArrayList<Double>()
+                val full = ArrayList<Double>()
+                val rtf = ArrayList<Double>()
+                repeat(REPEATS) {
+                    val t0 = System.nanoTime()
+                    val firstAt = AtomicLong(0L)
+                    val n = vt.generate(viText, gen, com.offlinetranslator.app.tts.AudioChunkCallback { samples ->
+                        if (samples.isNotEmpty()) firstAt.compareAndSet(0L, System.nanoTime())
+                        true
+                    })
+                    val total = (System.nanoTime() - t0) / 1e6
+                    assertTrue("VietTiny 没有生成声音", n > 48000)
+                    firstAudio += if (firstAt.get() != 0L) (firstAt.get() - t0) / 1e6 else total
+                    full += total
+                    rtf += total / (n * 1000.0 / vt.sampleRate())
+                }
+                record("tts_vi_viettiny_first_audio_ms", "ms", firstAudio, "越南语 VietTiny：从开始合成到拿到第一段音频的耗时")
+                record("tts_vi_viettiny_full_ms", "ms", full, "越南语 VietTiny：整段（两句）合成总耗时")
+                record("tts_vi_viettiny_rtf", "x", rtf, "越南语 VietTiny 实时率 = 合成耗时 ÷ 音频时长")
+            } finally {
+                vt.release()
+            }
+        } else note("没有越南语 VietTiny 朗读模型，跳过 tts_vi_viettiny_*")
         // 估算整条链路（不含 VAD 判定句末的静音等待）：句末→译文首字、句末→开始朗读
         val asr = metrics["asr_decode_ms"]?.optDouble("value")
         val mtFirst = metrics["mt_first_token_ms"]?.optDouble("value")

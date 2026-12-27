@@ -140,11 +140,17 @@ ENGINES = {
                           files=["vits-piper-vi_VN-vais1000-medium"]),
     # ---- 候选：要另接运行库（泰语 VachanaTTS 由耳机线测过，结果见 tts-numbers，不在这里重测）----
     "viettiny": dict(kind="viettiny", langs=["vi", "en"], files=["../src/VietTiny-TTS/models/viettiny", "../src/VietTiny-TTS/web/lexicon.txt.gz"]),
+    # 同一个模型的女声（“我的性别”选女时用，D-002R）
+    "viettiny-huyen": dict(kind="viettiny", langs=["vi", "en"], files=["../src/VietTiny-TTS/models/viettiny", "../src/VietTiny-TTS/web/lexicon.txt.gz"], voice="ngoc_huyen"),
     "tinyzh": dict(kind="tinyzh", langs=["zh"], files=["../src/tiny-zh-tts/models/encoder_int8.onnx", "../src/tiny-zh-tts/models/decoder_int8.onnx",
                                                         "../src/tiny-zh-tts/models/zh_lexicon.json"]),
     "rangsiman": dict(kind="rangsiman", langs=["th"], files=["rangsiman-tts/onnx"]),
     "phonon31m": dict(kind="ptts", langs=["en"], model="hf://gradium/phonon-31m-en", files=["phonon-31m-en/model.q8.gguf"]),
     "nanoedge": dict(kind="nanoedge", langs=["en"], files=["../src/nano-edge/onnx", "../src/nano-edge/frontend"]),
+    # 同一个模型的男声（“我的性别”选男时用哪个，D-002R）
+    "nanoedge-michael": dict(kind="nanoedge", langs=["en"], voice="am_michael", files=["../src/nano-edge/onnx", "../src/nano-edge/frontend"]),
+    "nanoedge-fenrir": dict(kind="nanoedge", langs=["en"], voice="am_fenrir", files=["../src/nano-edge/onnx", "../src/nano-edge/frontend"]),
+    "nanoedge-puck": dict(kind="nanoedge", langs=["en"], voice="am_puck", files=["../src/nano-edge/onnx", "../src/nano-edge/frontend"]),
     "makham": dict(kind="makham", langs=["th"], files=["makham/paradee_thai/paradee_thai_int8.onnx"]),
     # 同一个模型，读音转换换成 App 里那套（tests/bench/thai_g2p.py ↔ tts/ThaiG2p.kt）；-p 是标点不带平调符号的写法
     "makham-app": dict(kind="makham", own=1, langs=["th"], files=["makham/paradee_thai/paradee_thai_int8.onnx"]),

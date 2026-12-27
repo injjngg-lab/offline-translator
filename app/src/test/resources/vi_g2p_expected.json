@@ -1,0 +1,979 @@
+{
+ "sentences": [
+  {
+   "text": "Xin chào, rất vui được gặp bạn.",
+   "out": "xin chào, rất vui được gặp bạn. ## sˈin tʃˈaː2w, ɹˈəɜt̪ vˈuj ɗˌyə6c ɣˈa6p bˈaː6n."
+  },
+  {
+   "text": "Giá vé là 1.250.000 đồng, giảm 20%.",
+   "out": "giá vé là một triệu hai trăm năm mươi nghìn đồng, giảm hai mươi phần trăm. ## zˈaːɜ vˈɛɜ lˌaː2 mˈo6t̪ tʃˈiɛ6w hˈaːj tʃˈam nˈam mˈyəj ŋˈi2n ɗˈo2ŋ, zˈaː4m hˈaːj mˈyəj fˈə2n tʃˈam."
+  },
+  {
+   "text": "Chuyến bay VN123 cất cánh lúc 14:30 ngày 25/12/2026.",
+   "out": "chuyến bay việt nam một trăm hai mươi ba cất cánh lúc mười bốn giờ ba mươi phút ngày hai mươi lăm tháng mười hai năm hai nghìn không trăm hai mươi sáu. ## tʃwˈiɛɜn bˈaj vˈiɛ6t̪ nˈaːm mˈo6t̪ tʃˈam hˈaːj mˈyəj bˈaː kˈəɜt̪ kˈe-ɜɲ lˌuɜc mˈyə2j bˈoɜn zˈəː2 bˈaː mˈyəj fˈuɜt̪ ŋˈa2j hˈaːj mˈyəj lˈam tˈaːɜŋ mˈyə2j hˈaːj nˈam hˈaːj ŋˈi2n xˌoŋ tʃˈam hˈaːj mˈyəj sˈaɜw."
+  },
+  {
+   "text": "Số điện thoại của tôi là 0912 345 678.",
+   "out": "số điện thoại của tôi là không chín một hai ba trăm bốn mươi lăm sáu trăm bảy mươi tám. ## sˈoɜ ɗˈiɛ6n twˈaː6j kˌuə4 t̪ˈoj lˌaː2 xˌoŋ tʃˈiɜn mˈo6t̪ hˈaːj bˈaː tʃˈam bˈoɜn mˈyəj lˈam sˈaɜw tʃˈam bˈa4j mˈyəj t̪ˈaːɜm."
+  },
+  {
+   "text": "Tôi dùng iPhone và Wi-Fi ở khách sạn.",
+   "out": "tôi dùng i phone và wi fi ở khách sạn. ## t̪ˈoj zˈu2ŋ ˈaɪ fˈoʊn vˌaː2 wˈaɪ fˌaɪ ˈəː4 xˈe-ɜc sˈaː6n."
+  },
+  {
+   "text": "TP. HCM cách Hà Nội khoảng 1.700 km.",
+   "out": "thành phố hồ chí minh cách hà nội khoảng một nghìn bảy trăm ki lô mét. ## tˈe-2ɲ fˈoɜ hˈo2 tʃˈiɜ mˈiɲ kˈe-ɜc hˈaː2 nˈo6j xwˌaː4ŋ mˈo6t̪ ŋˈi2n bˈa4j tʃˈam kˈi lˈo mˈɛɜt̪."
+  },
+  {
+   "text": "Học sinh lớp 5 học máy in 3D.",
+   "out": "học sinh lớp năm học máy in ba đê. ## hˈɔ6k sˈiɲ lˈəːɜp nˈam hˈɔ6k mˈaɜj ˈin bˈaː ɗˈe."
+  },
+  {
+   "text": "I read the book yesterday. It costs $12.50.",
+   "out": "i read the book yesterday. it costs mười hai chấm năm không §usd. ## ˈaɪ ɹˈɛd ðə bˈʊk jˈɛstɚdˌeɪ. | ɪt kˈɔsts mˈyə2j hˈaːj tʃˈəɜm nˈam xˌoŋ jˈuː ˈɛs dˈiː."
+  },
+  {
+   "text": "Nhiệt độ hôm nay là 32°C, độ ẩm 75%.",
+   "out": "nhiệt độ hôm nay là ba mươi hai độ xê, độ ẩm bảy mươi lăm phần trăm. ## ɲˈiɛ6t̪ ɗˈo6 hˈom nˈaj lˌaː2 bˈaː mˈyəj hˈaːj ɗˈo6 sˈe, ɗˈo6 ˈə4m bˈa4j mˈyəj lˈam fˈə2n tʃˈam."
+  },
+  {
+   "text": "Anh ấy cao 1m75, nặng 68kg.",
+   "out": "anh ấy cao một mét bảy mươi lăm, nặng sáu mươi tám ki lô gam. ## ˈe-ɲ ˈəɪɜ kˈaːw mˈo6t̪ mˈɛɜt̪ bˈa4j mˈyəj lˈam, nˈa6ŋ sˈaɜw mˈyəj t̪ˈaːɜm kˈi lˈo ɣˈaːm."
+  },
+  {
+   "text": "Giá 1.250.000đ, giảm 20% còn 1 triệu.",
+   "out": "giá một triệu hai trăm năm mươi nghìn đồng, giảm hai mươi phần trăm còn một triệu. ## zˈaːɜ mˈo6t̪ tʃˈiɛ6w hˈaːj tʃˈam nˈam mˈyəj ŋˈi2n ɗˈo2ŋ, zˈaː4m hˈaːj mˈyəj fˈə2n tʃˈam kˌɔ2n mˈo6t̪ tʃˈiɛ6w."
+  },
+  {
+   "text": "Chuyến bay VN123 lúc 14:30 ngày 25/12/2026, cổng B12.",
+   "out": "chuyến bay việt nam một trăm hai mươi ba lúc mười bốn giờ ba mươi phút ngày hai mươi lăm tháng mười hai năm hai nghìn không trăm hai mươi sáu, cổng bê mười hai. ## tʃwˈiɛɜn bˈaj vˈiɛ6t̪ nˈaːm mˈo6t̪ tʃˈam hˈaːj mˈyəj bˈaː lˌuɜc mˈyə2j bˈoɜn zˈəː2 bˈaː mˈyəj fˈuɜt̪ ŋˈa2j hˈaːj mˈyəj lˈam tˈaːɜŋ mˈyə2j hˈaːj nˈam hˈaːj ŋˈi2n xˌoŋ tʃˈam hˈaːj mˈyəj sˈaɜw, kˈo4ŋ bˈe mˈyə2j hˈaːj."
+  },
+  {
+   "text": "SĐT: 0912 345 678 hoặc 028-3822-1234.",
+   "out": "số điện thoại, không chín một hai, ba bốn năm, sáu bảy tám hoặc không hai tám đến ba nghìn tám trăm hai mươi hai đến một nghìn hai trăm ba mươi bốn. ## sˈoɜ ɗˈiɛ6n twˈaː6j, xˌoŋ tʃˈiɜn mˈo6t̪ hˈaːj, bˈaː bˈoɜn nˈam, sˈaɜw bˈa4j t̪ˈaːɜm hwˌa6c xˌoŋ hˈaːj t̪ˈaːɜm ɗˌeɜn bˈaː ŋˈi2n t̪ˈaːɜm tʃˈam hˈaːj mˈyəj hˈaːj ɗˌeɜn mˈo6t̪ ŋˈi2n hˈaːj tʃˈam bˈaː mˈyəj bˈoɜn."
+  },
+  {
+   "text": "Hôm nay 24/7, mai 15/8, tháng 3/2025.",
+   "out": "hôm nay hai mươi bốn tháng bảy, mai mười lăm tháng tám, tháng ba năm hai nghìn không trăm hai mươi lăm. ## hˈom nˈaj hˈaːj mˈyəj bˈoɜn tˈaːɜŋ bˈa4j, mˈaːj mˈyə2j lˈam tˈaːɜŋ t̪ˈaːɜm, tˈaːɜŋ bˈaː nˈam hˈaːj ŋˈi2n xˌoŋ tʃˈam hˈaːj mˈyəj lˈam."
+  },
+  {
+   "text": "Email abc.def@gmail.com, web www.vnexpress.net/tin-tuc.",
+   "out": "email abc dot def at gmail dot com, web §www dot vnexpress dot net slash tin tuc dot ## ˈiːmeɪl ˌeɪbˌiːsˈiː dˈɑːt dˈɛf æt dʒˈiːmˈeɪl dˈɑːt kˈɔm, wˈɛb dˈʌbəljˌuː dˈʌbəljˌuː dˈʌbəljˌuː dˈɑːt vnˈɛkspɹɛs dˈɑːt nˈɛt slˈæʃ t̪ˈin t̪ˈu6c dˈɑːt"
+  },
+  {
+   "text": "TP. HCM, TP. Huế, Q. 1, P. 5, GS. TS. Nguyễn Văn A, Th.S Lan, BS. Hùng v.v.",
+   "out": "thành phố hồ chí minh, thành phố huế, quận một, phường năm, giáo sư tiến sĩ nguyễn văn a, thạc sĩ lan, bác sĩ hùng vân vân ## tˈe-2ɲ fˈoɜ hˈo2 tʃˈiɜ mˈiɲ, tˈe-2ɲ fˈoɜ hwˈeɜ, kwˈə6n mˈo6t̪, fˈyə2ŋ nˈam, zˈaːɜw sˈy t̪ˈiɛɜn sˈi5 ŋwˈiɛ5n vˈan ˈaː, tˈaː6c sˈi5 lˈaːn, bˈaːɜc sˈi5 hˈu2ŋ vˈən vˈən"
+  },
+  {
+   "text": "Thế kỷ XXI, chương IV, vua Lê Thánh Tông đời thứ II.",
+   "out": "thế kỷ hai mươi mốt, chương bốn, vua lê thánh tông đời thứ hai. ## tˈeɜ kˈi4 hˈaːj mˈyəj mˈoɜt̪, tʃˈyəŋ bˈoɜn, vˈuə lˈe tˈe-ɜɲ t̪ˈoŋ ɗˈəː2j tˈyɜ hˈaːj."
+  },
+  {
+   "text": "Nhiệt độ 32°C, 5km/h, 3m2, 2 m³, 1m75, 68kg, 500ml, 2h30, 7g15 phút.",
+   "out": "nhiệt độ ba mươi hai độ xê, năm ki lô mét trên giờ, ba mét vuông, hai mét khối, một mét bảy mươi lăm, sáu mươi tám ki lô gam, năm trăm mi li lít, hai giờ ba mươi phút, bảy giờ mười lăm phút. ## ɲˈiɛ6t̪ ɗˈo6 bˈaː mˈyəj hˈaːj ɗˈo6 sˈe, nˈam kˈi lˈo mˈɛɜt̪ tʃˈen zˈəː2, bˈaː mˈɛɜt̪ vˈuəŋ, hˈaːj mˈɛɜt̪ xˈoɜj, mˈo6t̪ mˈɛɜt̪ bˈa4j mˈyəj lˈam, sˈaɜw mˈyəj t̪ˈaːɜm kˈi lˈo ɣˈaːm, nˈam tʃˈam mˈi lˈi lˈiɜt̪, hˈaːj zˈəː2 bˈaː mˈyəj fˈuɜt̪, bˈa4j zˈəː2 mˈyə2j lˈam fˈuɜt̪."
+  },
+  {
+   "text": "$100, €50, 5 triệu $, 3 tỷ đ, 200k, 1,5 tr.",
+   "out": "một trăm §usd, năm mươi euro, năm triệu đô la, ba tỷ đồng, hai trăm nghìn, một phẩy năm triệu. ## mˈo6t̪ tʃˈam jˈuː ˈɛs dˈiː, nˈam mˈyəj jˈʊɹɹoʊ, nˈam tʃˈiɛ6w ɗˈo lˈaː, bˈaː t̪ˈi4 ɗˈo2ŋ, hˈaːj tʃˈam ŋˈi2n, mˈo6t̪ fˈəɪ4 nˈam tʃˈiɛ6w."
+  },
+  {
+   "text": "iPhone 15 Pro Max, Wi-Fi, USB, CEO, WHO, ATM, GDP, UNESCO, AI, VIP.",
+   "out": "i phone fifteen pro max, wi fi, §usb, §ceo, who, §atm, §gdp, unesco, §ai, vip. ## ˈaɪ fˈoʊn fˈɪftiːn pɹˈoʊ mˈæks, wˈaɪ fˌaɪ, jˈuː ˈɛs bˈiː, sˈiː ˈiː ˈoʊ, hˈuː, ˈeɪ tˈiː ˈɛm, dʒˈiː dˈiː pˈiː, ʌnˈɛskoʊ, ˈeɪ ˈaɪ, vˈɪp."
+  },
+  {
+   "text": "A.R.G.U.S. là gì? U.S.A. đó.",
+   "out": "argus là gì? §usa đó. ## ˈɑːɹɡəs | lˌaː2 zˈi2? | jˈuː ˈɛs ˈeɪ | ɗˈɔɜ."
+  },
+  {
+   "text": "XIN CHÀO CÁC BẠN!",
+   "out": "xin chào các bạn! ## sˈin tʃˈaː2w kˌaːɜc bˈaː6n!"
+  },
+  {
+   "text": "Tôi nói: \"Không!\" - rồi đi... (thật đấy).",
+   "out": "tôi nói, không! rồi đi. thật đấy. ## t̪ˈoj nˈɔɜj, xˌoŋ! ɹˈo2j ɗˈi. | tˈə6t̪ ɗˈəɪɜ."
+  },
+  {
+   "text": "2 + 2 = 4, 5 - 3 = 2, 3 x 4 = 12, -5 độ, 10 – 20 người.",
+   "out": "hai cộng hai bằng bốn, năm trừ ba bằng hai, ba ích bốn bằng mười hai, âm năm độ, mười đến hai mươi người. ## hˈaːj kˈo6ŋ hˈaːj bˈa2ŋ bˈoɜn, nˈam tʃˈy2 bˈaː bˈa2ŋ hˈaːj, bˈaː ˈiɜc bˈoɜn bˈa2ŋ mˈyə2j hˈaːj, ˈəm nˈam ɗˈo6, mˈyə2j ɗˌeɜn hˈaːj mˈyəj ŋˈyə2j."
+  },
+  {
+   "text": "I read the book yesterday, and I will read it again at 7:45 p.m.",
+   "out": "i read the book yesterday, and i will read it again at seven forty five §pm ## ˈaɪ ɹˈɛd ðə bˈʊk jˈɛstɚdˌeɪ, ænd ˈaɪ wˈɪl ɹˈɛd ɪt ɐɡˈɛn æt sˈɛvən fˈɔːɹɾi fˈaɪv pˈiː ˈɛm"
+  },
+  {
+   "text": "Dr. Smith moved to the U.S. in 1998; it costs $12.50, about 20% off.",
+   "out": "doctor smith moved to the §us in nineteen ninety eight, it costs twelve dollars and fifty cents, about twenty percent off. ## dˈɑːktɚ smˈɪθ mˈuːvd tuː ðə jˈuː ˈɛs | ˈɪn nˈaɪntiːn nˈaɪnti ˈeɪt, ɪt kˈɔsts twˈɛlv dˈɑːlɚz ænd fˈɪfti sˈɛnts, ɐbˈaʊt twˈɛnti pɚsˈɛnt ˈɔf."
+  },
+  {
+   "text": "The 1990s were great. On March 3rd, 2024 we met at 10:00.",
+   "out": "the nineteen nineties were great. on march third, twenty twenty four we met at ten o'clock. ## ðə nˈaɪntiːn nˈaɪntiz wɜː ɡɹˈeɪt. | ˈɔn mˈɑːɹtʃ θˈɜːd, twˈɛnti twˈɛnti fˈɔːɹ wiː mˈɛt æt tˈɛn əklˈɑːk."
+  },
+  {
+   "text": "He's 6 ft tall, drives 60 mph, 1/2 cup, 3/4 done.",
+   "out": "he's six feet tall, drives sixty miles per hour, a half cup, three quarters done. ## hiːz sˈɪks fˈiːt tˈɔːl, dɹˈaɪvz sˈɪksti mˈaɪlz pɜː ˈaʊɚ, ɐ hˈæf kˈʌp, θɹˈiː kwˈɔːɹɾɚz dˈʌn."
+  },
+  {
+   "text": "McDonald's is on the 3rd floor, call 505-127-5223.",
+   "out": "mc donald's is on the third floor, call five hundred five to one hundred twenty seven to five thousand two hundred twenty three. ## ˌɛmsˈiː dˈɑːnəldz ɪz ˈɔn ðə θˈɜːd flˈɔːɹ, kˈɔːl fˈaɪv hˈʌndɹɪd fˈaɪv tuː wˌʌn hˈʌndɹɪd twˈɛnti sˈɛvən tuː fˈaɪv θˈaʊzənd tˈuː hˈʌndɹɪd twˈɛnti θɹˈiː."
+  },
+  {
+   "text": "VietTiny-TTS đọc tiếng Việt, VietTiny TTS.",
+   "out": "việt tai ni, ti ti ét đọc tiếng việt, việt tai ni, ti ti ét. ## vˈiɛ6t̪ t̪ˈaːj nˈi, t̪ˈi t̪ˈi ˈɛɜt̪ ɗˈɔ6k t̪ˈiɛɜŋ vˈiɛ6t̪, vˈiɛ6t̪ t̪ˈaːj nˈi, t̪ˈi t̪ˈi ˈɛɜt̪."
+  },
+  {
+   "text": "Anh yêu em nhiều lắm, em có biết không?",
+   "out": "anh yêu em nhiều lắm, em có biết không? ## ˈe-ɲ ˈiɛw ˈɛm ɲˈiɛ2w lˈaɜm, ˈɛm kˈɔɜ bˈiɛɜt̪ xˌoŋ?"
+  },
+  {
+   "text": "Cái này bao nhiêu tiền vậy chị ơi?",
+   "out": "cái này bao nhiêu tiền vậy chị ơi? ## kˌaːɜj nˈa2j bˈaːw ɲˈiɛw t̪ˈiɛ2n vˈəɪ6 tʃˈi6 ˈəːj?"
+  },
+  {
+   "text": "Mình đi ăn phở bò nhé, 50.000 đồng một tô.",
+   "out": "mình đi ăn phở bò nhé, năm mươi nghìn đồng một tô. ## mˈi2ɲ ɗˈi ˈan fˈəː4 bˈɔ2 ɲˈɛɜ, nˈam mˈyəj ŋˈi2n ɗˈo2ŋ mˈo6t̪ t̪ˈo."
+  },
+  {
+   "text": "1900 1234 là tổng đài, 1800 2000.",
+   "out": "một chín không không một hai ba bốn là tổng đài, một nghìn tám trăm hai nghìn. ## mˈo6t̪ tʃˈiɜn xˌoŋ xˌoŋ mˈo6t̪ hˈaːj bˈaː bˈoɜn lˌaː2 t̪ˈo4ŋ ɗˈaː2j, mˈo6t̪ ŋˈi2n t̪ˈaːɜm tʃˈam hˈaːj ŋˈi2n."
+  },
+  {
+   "text": "Tỉ lệ 3/4, 1/2, 100%, 0,5 và 3.14.",
+   "out": "tỉ lệ ba trên bốn, một trên hai, một trăm phần trăm, không phẩy năm và ba chấm một bốn. ## t̪ˈi4 lˈe6 bˈaː tʃˈen bˈoɜn, mˈo6t̪ tʃˈen hˈaːj, mˈo6t̪ tʃˈam fˈə2n tʃˈam, xˌoŋ fˈəɪ4 nˈam vˌaː2 bˈaː tʃˈəɜm mˈo6t̪ bˈoɜn."
+  },
+  {
+   "text": "Xin lỗi, tôi không hiểu. Bạn nói lại được không?",
+   "out": "xin lỗi, tôi không hiểu. bạn nói lại được không? ## sˈin lˈo5j, t̪ˈoj xˌoŋ hˈiɛ4w. | bˈaː6n nˈɔɜj lˈaː6j ɗˌyə6c xˌoŋ?"
+  },
+  {
+   "text": "ok bạn, thanks nhé, bye bye, see you later.",
+   "out": "ok bạn, thanks nhé, bye bye, see you later. ## ˌoʊkˈeɪ bˈaː6n, θˈæŋks ɲˈɛɜ, bˈaɪ bˈaɪ, sˈiː juː lˈeɪɾɚ."
+  },
+  {
+   "text": "Facebook, YouTube, Google, TikTok, Zalo, Shopee, Grab.",
+   "out": "facebook, you tube, google, tik tok, zalo, shopee, grab. ## fˈeɪsbʊk, juː tˈuːb, ɡˈuːɡəl, tˈɪk tˈɑːk, zˈɑːloʊ, ʃˈoʊpiː, ɡɹˈæb."
+  },
+  {
+   "text": "Phòng 302, tầng 3, số 12/5 đường Lê Lợi.",
+   "out": "phòng ba trăm lẻ hai, tầng ba, số mười hai trên năm đường lê lợi. ## fˈɔ2ŋ bˈaː tʃˈam lˈɛ4 hˈaːj, t̪ˈə2ŋ bˈaː, sˈoɜ mˈyə2j hˈaːj tʃˈen nˈam ɗˈyə2ŋ lˈe lˈəː6j."
+  },
+  {
+   "text": "Ngày 2026-12-27 lúc 08:05:30.",
+   "out": "ngày hai mươi bảy tháng mười hai năm hai nghìn không trăm hai mươi sáu lúc tám giờ năm phút ba mươi giây. ## ŋˈa2j hˈaːj mˈyəj bˈa4j tˈaːɜŋ mˈyə2j hˈaːj nˈam hˈaːj ŋˈi2n xˌoŋ tʃˈam hˈaːj mˈyəj sˈaɜw lˌuɜc t̪ˈaːɜm zˈəː2 nˈam fˈuɜt̪ bˈaː mˈyəj zˈəɪ."
+  },
+  {
+   "text": "10000000 đồng, 0123456789, 123456, 1234567.",
+   "out": "mười triệu đồng, không một hai ba bốn năm sáu bảy tám chín, một trăm hai mươi ba nghìn bốn trăm năm mươi sáu, một hai ba bốn năm sáu bảy. ## mˈyə2j tʃˈiɛ6w ɗˈo2ŋ, xˌoŋ mˈo6t̪ hˈaːj bˈaː bˈoɜn nˈam sˈaɜw bˈa4j t̪ˈaːɜm tʃˈiɜn, mˈo6t̪ tʃˈam hˈaːj mˈyəj bˈaː ŋˈi2n bˈoɜn tʃˈam nˈam mˈyəj sˈaɜw, mˈo6t̪ hˈaːj bˈaː bˈoɜn nˈam sˈaɜw bˈa4j."
+  },
+  {
+   "text": "abc xyz qwrt bcd",
+   "out": "abc xyz qwrt bcd ## ˌeɪbˌiːsˈiː zˈaɪz kjˈuwɹət bˈikˈdʃd"
+  },
+  {
+   "text": "Dạ, chị lấy thêm cho em một hộp bao cao su loại ba cái nữa ạ.",
+   "out": "dạ, chị lấy thêm cho em một hộp bao cao su loại ba cái nữa ạ. ## zˈaː6, tʃˈi6 lˈəɪɜ tˈem tʃˌɔ ˈɛm mˈo6t̪ hˈo6p bˈaːw kˈaːw sˈu lwˈaː6j bˈaː kˌaːɜj nˈyə5 ˈaː6."
+  },
+  {
+   "text": "Có thể buồn nôn nhẹ, một tháng không nên uống quá hai lần em nhé.",
+   "out": "có thể buồn nôn nhẹ, một tháng không nên uống quá hai lần em nhé. ## kˈɔɜ tˈe4 bˈuə2n nˈon ɲˈɛ6, mˈo6t̪ tˈaːɜŋ xˌoŋ nˌen ˈuəɜŋ kwˈaːɜ hˈaːj lˈə2n ˈɛm ɲˈɛɜ."
+  },
+  {
+   "text": "Dạ vâng. Bữa sáng từ sáu giờ đến mười giờ ở tầng ba chị nhé.",
+   "out": "dạ vâng. bữa sáng từ sáu giờ đến mười giờ ở tầng ba chị nhé. ## zˈaː6 vˈəŋ. | bˈyə5 sˈaːɜŋ t̪ˌy2 sˈaɜw zˈəː2 ɗˌeɜn mˈyə2j zˈəː2 ˈəː4 t̪ˈə2ŋ bˈaː tʃˈi6 ɲˈɛɜ."
+  },
+  {
+   "text": "Ngủ ngon nhé, nhớ mơ thấy anh đấy.",
+   "out": "ngủ ngon nhé, nhớ mơ thấy anh đấy. ## ŋˈu4 ŋˈɔn ɲˈɛɜ, ɲˈəːɜ mˈəː tˈəɪɜ ˈe-ɲ ɗˈəɪɜ."
+  },
+  {
+   "text": "Thôi anh vào đây lau khô đi, kẻo cảm lạnh.",
+   "out": "thôi anh vào đây lau khô đi, kẻo cảm lạnh. ## tˈoj ˈe-ɲ vˈaː2w ɗˈəɪ lˈaw xˈo ɗˈi, kˈɛ4w kˈaː4m lˈe-6ɲ."
+  },
+  {
+   "text": "Ừ, em đặt homestay của cô Bướm rồi, nghe nói cô nấu thắng cố ngon lắm.",
+   "out": "ừ, em đặt homestay của cô bướm rồi, nghe nói cô nấu thắng cố ngon lắm. ## ˈy2, ˈɛm ɗˈa6t̪ hˈoʊmsteɪ kˌuə4 kˈo bˈyəɜm ɹˈo2j, ŋˈɛ nˈɔɜj kˈo nˈəɜw tˈaɜŋ kˈoɜ ŋˈɔn lˈaɜm."
+  },
+  {
+   "text": "Luộc sơ cho mềm rồi thái. Nhồi thịt vào quả ớt chuông giúp em đi.",
+   "out": "luộc sơ cho mềm rồi thái. nhồi thịt vào quả ớt chuông giúp em đi. ## lˈuə6c sˈəː tʃˌɔ mˈe2m ɹˈo2j tˈaːɜj. | ɲˈo2j tˈi6t̪ vˈaː2w kwˈaː4 ˈəːɜt̪ tʃˈuəŋ zˈuɜp ˈɛm ɗˈi."
+  },
+  {
+   "text": "Coi rồi, bắt hơn chục tiếp viên với ông chủ, thu cả đống bao cao su.",
+   "out": "coi rồi, bắt hơn chục tiếp viên với ông chủ, thu cả đống bao cao su. ## kˈɔj ɹˈo2j, bˈaɜt̪ hˈəːn tʃˈu6c t̪ˈiɛɜp vˈiɛn vˌəːɜj ˈoŋ tʃˈu4, tˈu kˈaː4 ɗˈoɜŋ bˈaːw kˈaːw sˈu."
+  },
+  {
+   "text": "Thôi chị, em mua chuối với ít hàng khô là được rồi.",
+   "out": "thôi chị, em mua chuối với ít hàng khô là được rồi. ## tˈoj tʃˈi6, ˈɛm mˈuə tʃˈuəɜj vˌəːɜj ˈiɜt̪ hˈaː2ŋ xˈo lˌaː2 ɗˌyə6c ɹˈo2j."
+  },
+  {
+   "text": "Thôi được, tạm tin anh. Mai nhắn tiếp nhé.",
+   "out": "thôi được, tạm tin anh. mai nhắn tiếp nhé. ## tˈoj ɗˌyə6c, t̪ˈaː6m t̪ˈin ˈe-ɲ. | mˈaːj ɲˈaɜn t̪ˈiɛɜp ɲˈɛɜ."
+  },
+  {
+   "text": "Bài hát này sến quá, đổi bài khác đi bà.",
+   "out": "bài hát này sến quá, đổi bài khác đi bà. ## bˈaː2j hˈaːɜt̪ nˈa2j sˈeɜn kwˈaːɜ, ɗˈo4j bˈaː2j xˈaːɜc ɗˈi bˈaː2."
+  },
+  {
+   "text": "Em ăn tối chưa? Đừng có bỏ bữa đấy nhé.",
+   "out": "em ăn tối chưa? đừng có bỏ bữa đấy nhé. ## ˈɛm ˈan t̪ˈoɜj tʃˌyə? | ɗˈy2ŋ kˈɔɜ bˈɔ4 bˈyə5 ɗˈəɪɜ ɲˈɛɜ."
+  },
+  {
+   "text": "Anh cho em xin hộ chiếu. Anh có mấy kiện hành lý ký gửi ạ?",
+   "out": "anh cho em xin hộ chiếu. anh có mấy kiện hành lý ký gửi ạ? ## ˈe-ɲ tʃˌɔ ˈɛm sˈin hˈo6 tʃˈiɛɜw. | ˈe-ɲ kˈɔɜ mˈəɪɜ kˈiɛ6n hˈe-2ɲ lˈiɜ kˈiɜ ɣˈy4j ˈaː6?"
+  },
+  {
+   "text": "Một kiện thôi, hai mươi ba cân. Cho tôi ghế cạnh lối đi nhé.",
+   "out": "một kiện thôi, hai mươi ba cân. cho tôi ghế cạnh lối đi nhé. ## mˈo6t̪ kˈiɛ6n tˈoj, hˈaːj mˈyəj bˈaː kˈən. | tʃˌɔ t̪ˈoj ɣˈeɜ kˈe-6ɲ lˈoɜj ɗˈi ɲˈɛɜ."
+  },
+  {
+   "text": "Em ăn rồi, bún chả đầu ngõ. Anh lo cho em thế à?",
+   "out": "em ăn rồi, bún chả đầu ngõ. anh lo cho em thế à? ## ˈɛm ˈan ɹˈo2j, bˈuɜn tʃˈaː4 ɗˈə2w ŋˈɔ5. | ˈe-ɲ lˈɔ tʃˌɔ ˈɛm tˈeɜ ˈaː2?"
+  },
+  {
+   "text": "Nhồi chặt thế này được chưa? Tay anh dính ướt nhẹp hết rồi.",
+   "out": "nhồi chặt thế này được chưa? tay anh dính ướt nhẹp hết rồi. ## ɲˈo2j tʃˈa6t̪ tˈeɜ nˈa2j ɗˌyə6c tʃˌyə? | t̪ˈaj ˈe-ɲ zˈiɜɲ ˈyəɜt̪ ɲˈɛ6p hˈeɜt̪ ɹˈo2j."
+  },
+  {
+   "text": "Rảnh chứ. Em muốn xem suất mấy giờ?",
+   "out": "rảnh chứ. em muốn xem suất mấy giờ? ## ɹˈe-4ɲ tʃˈyɜ. | ˈɛm mˈuəɜn sˈɛm swˈəɜt̪ mˈəɪɜ zˈəː2?"
+  },
+  {
+   "text": "Ừ, nhớ khóa cửa cẩn thận nhé. Hôm nay vui thật.",
+   "out": "ừ, nhớ khóa cửa cẩn thận nhé. hôm nay vui thật. ## ˈy2, ɲˈəːɜ xwˈaːɜ kˈyə4 kˈə4n tˈə6n ɲˈɛɜ. | hˈom nˈaj vˈuj tˈə6t̪."
+  },
+  {
+   "text": "Chị ơi, bưởi Diễn này bao nhiêu một quả?",
+   "out": "chị ơi, bưởi diễn này bao nhiêu một quả? ## tʃˈi6 ˈəːj, bˈyə4j zˈiɛ5n nˈa2j bˈaːw ɲˈiɛw mˈo6t̪ kwˈaː4?"
+  },
+  {
+   "text": "Nhớ mang theo cọc sắt nha, đất trên đó cứng lắm.",
+   "out": "nhớ mang theo cọc sắt nha, đất trên đó cứng lắm. ## ɲˈəːɜ mˈaːŋ tˈɛw kˈɔ6k sˈaɜt̪ ɲˈaː, ɗˈəɜt̪ tʃˈen ɗˈɔɜ kˈyɜŋ lˈaɜm."
+  },
+  {
+   "text": "Ngon quá! Mà củ cà rốt này to với cứng thế, thái kiểu gì?",
+   "out": "ngon quá! mà củ cà rốt này to với cứng thế, thái kiểu gì? ## ŋˈɔn kwˈaːɜ! | mˌaː2 kˈu4 kˈaː2 ɹˈoɜt̪ nˈa2j t̪ˈɔ vˌəːɜj kˈyɜŋ tˈeɜ, tˈaːɜj kˈiɛ4w zˈi2?"
+  },
+  {
+   "text": "Ngoan lắm, bảo nằm là nằm, chỉ có điều hay cắn dép của bố.",
+   "out": "ngoan lắm, bảo nằm là nằm, chỉ có điều hay cắn dép của bố. ## ŋwˈaːn lˈaɜm, bˈaː4w nˈa2m lˌaː2 nˈa2m, tʃˈi4 kˈɔɜ ɗˈiɛ2w hˈaj kˈaɜn zˈɛɜp kˌuə4 bˈoɜ."
+  },
+  {
+   "text": "Đắt quá, năm trăm nghìn được không chị?",
+   "out": "đắt quá, năm trăm nghìn được không chị? ## ɗˈaɜt̪ kwˈaːɜ, nˈam tʃˈam ŋˈi2n ɗˌyə6c xˌoŋ tʃˈi6?"
+  },
+  {
+   "text": "Ok chị. Gần đây có chỗ massage chân nào tốt không?",
+   "out": "ok chị. gần đây có chỗ massage chân nào tốt không? ## ˌoʊkˈeɪ tʃˈi6. | ɣˈə2n ɗˈəɪ kˈɔɜ tʃˈo5 mɐsˈɑːʒ tʃˈən nˈaː2w t̪ˈoɜt̪ xˌoŋ?"
+  },
+  {
+   "text": "Cảm ơn em. Mai anh còn phải gặp đối tác để giữ quan hệ làm ăn nữa.",
+   "out": "cảm ơn em. mai anh còn phải gặp đối tác để giữ quan hệ làm ăn nữa. ## kˈaː4m ˈəːn ˈɛm. | mˈaːj ˈe-ɲ kˌɔ2n fˌaː4j ɣˈa6p ɗˈoɜj t̪ˈaːɜc ɗˌe4 zˈy5 kwˈaːn hˈe6 lˈaː2m ˈan nˈyə5."
+  },
+  {
+   "text": "Anh ơi, đi phố Tây Bùi Viện mất bao lâu?",
+   "out": "anh ơi, đi phố tây bùi viện mất bao lâu? ## ˈe-ɲ ˈəːj, ɗˈi fˈoɜ t̪ˈəɪ bˈu2j vˈiɛ6n mˈəɜt̪ bˈaːw lˈə1w?"
+  },
+  {
+   "text": "Ba cốc á? Không bị mất ngủ à?",
+   "out": "ba cốc á? không bị mất ngủ à? ## bˈaː kˈoɜk ˈaːɜ? | xˌoŋ bˌi6 mˈəɜt̪ ŋˈu4 ˈaː2?"
+  },
+  {
+   "text": "Em giữ chặt tấm ván, anh đút cái chốt gỗ vào lỗ này.",
+   "out": "em giữ chặt tấm ván, anh đút cái chốt gỗ vào lỗ này. ## ˈɛm zˈy5 tʃˈa6t̪ t̪ˈəɜm vˈaːɜn, ˈe-ɲ ɗˈuɜt̪ kˌaːɜj tʃˈoɜt̪ ɣˈo5 vˈaː2w lˈo5 nˈa2j."
+  },
+  {
+   "text": "Em cũng thế. Lần sau mình đi Hạ Long nhé.",
+   "out": "em cũng thế. lần sau mình đi hạ long nhé. ## ˈɛm kˈu5ŋ tˈeɜ. | lˈə2n sˈaw mˈi2ɲ ɗˈi hˈaː6 lˈɔŋ ɲˈɛɜ."
+  },
+  {
+   "text": "Anh nếm thử nước sốt xem, liếm một tí ở thìa thôi, nóng đấy.",
+   "out": "anh nếm thử nước sốt xem, liếm một tí ở thìa thôi, nóng đấy. ## ˈe-ɲ nˈeɜm tˈy4 nˈyəɜc sˈoɜt̪ sˈɛm, lˈiɛɜm mˈo6t̪ t̪ˈiɜ ˈəː4 tˈiə2 tˈoj, nˈɔɜŋ ɗˈəɪɜ."
+  },
+  {
+   "text": "Phở thì không có lạc đâu anh, nhưng không ăn cay thì nhớ dặn quán đừng cho ớt.",
+   "out": "phở thì không có lạc đâu anh, nhưng không ăn cay thì nhớ dặn quán đừng cho ớt. ## fˈəː4 tˌi2 xˌoŋ kˈɔɜ lˈaː6c ɗˈə1w ˈe-ɲ, ɲˌyŋ xˌoŋ ˈan kˈaj tˌi2 ɲˈəːɜ zˈa6n kwˈaːɜn ɗˈy2ŋ tʃˌɔ ˈəːɜt̪."
+  },
+  {
+   "text": "Hai chân mở rộng bằng vai, hạ mông xuống thấp nữa nào.",
+   "out": "hai chân mở rộng bằng vai, hạ mông xuống thấp nữa nào. ## hˈaːj tʃˈən mˈəː4 ɹˈo6ŋ bˈa2ŋ vˈaːj, hˈaː6 mˈoŋ sˈuəɜŋ tˈəɜp nˈyə5 nˈaː2w."
+  },
+  {
+   "text": "Vừa rồi, sướng thật. Chỗ thắt lưng em day kỹ cho anh với.",
+   "out": "vừa rồi, sướng thật. chỗ thắt lưng em day kỹ cho anh với. ## vˈyə2 ɹˈo2j, sˈyəɜŋ tˈə6t̪. | tʃˈo5 tˈaɜt̪ lˈyŋ ˈɛm zˈaj kˈi5 tʃˌɔ ˈe-ɲ vˌəːɜj."
+  },
+  {
+   "text": "Tháng sau mình chạy xe lên Hà Giang, ghé Núi Đôi Quản Bạ chụp hình nha.",
+   "out": "tháng sau mình chạy xe lên hà giang, ghé núi đôi quản bạ chụp hình nha. ## tˈaːɜŋ sˈaw mˈi2ɲ tʃˈa6j sˈɛ lˈen hˈaː2 zˈaːŋ, ɣˈɛɜ nˈuɜj ɗˈoj kwˈaː4n bˈaː6 tʃˈu6p hˈi2ɲ ɲˈaː."
+  },
+  {
+   "text": "Được rồi, cho vào lò nướng hai mươi phút, anh mút nốt cây kem đi kẻo chảy.",
+   "out": "được rồi, cho vào lò nướng hai mươi phút, anh mút nốt cây kem đi kẻo chảy. ## ɗˌyə6c ɹˈo2j, tʃˌɔ vˈaː2w lˈɔ2 nˈyəɜŋ hˈaːj mˈyəj fˈuɜt̪, ˈe-ɲ mˈuɜt̪ nˈoɜt̪ kˈəɪ kˈɛm ɗˈi kˈɛ4w tʃˈa4j."
+  },
+  {
+   "text": "Sáng rồi. Mà con ốc này lỏng quá, đưa anh tua vít vặn chặt thêm.",
+   "out": "sáng rồi. mà con ốc này lỏng quá, đưa anh tua vít vặn chặt thêm. ## sˈaːɜŋ ɹˈo2j. | mˌaː2 kˌɔn ˈoɜk nˈa2j lˈɔ4ŋ kwˈaːɜ, ɗˈyə ˈe-ɲ t̪ˈuə vˈiɜt̪ vˈa6n tʃˈa6t̪ tˈem."
+  },
+  {
+   "text": "Đi đường nào nhanh thì đi, tiền phí em trả.",
+   "out": "đi đường nào nhanh thì đi, tiền phí em trả. ## ɗˈi ɗˈyə2ŋ nˈaː2w ɲˈe-ɲ tˌi2 ɗˈi, t̪ˈiɛ2n fˈiɜ ˈɛm tʃˈaː4."
+  },
+  {
+   "text": "Em ấn mạnh tay chút được không, vai anh cứng đơ rồi.",
+   "out": "em ấn mạnh tay chút được không, vai anh cứng đơ rồi. ## ˈɛm ˈəɜn mˈe-6ɲ t̪ˈaj tʃˈuɜt̪ ɗˌyə6c xˌoŋ, vˈaːj ˈe-ɲ kˈyɜŋ ɗˈəː ɹˈo2j."
+  },
+  {
+   "text": "Dạ, em đồng ý nha anh yêu.",
+   "out": "dạ, em đồng ý nha anh yêu. ## zˈaː6, ˈɛm ɗˈo2ŋ ˈiɜ ɲˈaː ˈe-ɲ ˈiɛw."
+  },
+  {
+   "text": "Cuối tuần này anh rảnh không? Có phim mới ra rạp đấy.",
+   "out": "cuối tuần này anh rảnh không? có phim mới ra rạp đấy. ## kˈuəɜj t̪wˈə2n nˈa2j ˈe-ɲ ɹˈe-4ɲ xˌoŋ? | kˈɔɜ fˈim mˈəːɜj ɹˈaː ɹˈaː6p ɗˈəɪɜ."
+  },
+  {
+   "text": "Thiệt hông? Em mới mua hôm qua đó.",
+   "out": "thiệt hông? em mới mua hôm qua đó. ## tˈiɛ6t̪ hˈoŋ? | ˈɛm mˈəːɜj mˈuə hˈom kwˈaː ɗˈɔɜ."
+  },
+  {
+   "text": "Chiều nay ra bờ sông nướng thịt không, có lon bia lạnh đó.",
+   "out": "chiều nay ra bờ sông nướng thịt không, có lon bia lạnh đó. ## tʃˈiɛ2w nˈaj ɹˈaː bˈəː2 sˈoŋ nˈyəɜŋ tˈi6t̪ xˌoŋ, kˈɔɜ lˈɔn bˈiə lˈe-6ɲ ɗˈɔɜ."
+  },
+  {
+   "text": "Em hết sức rồi, mỏi quá, cho em nghỉ một phút đi.",
+   "out": "em hết sức rồi, mỏi quá, cho em nghỉ một phút đi. ## ˈɛm hˈeɜt̪ sˈyɜc ɹˈo2j, mˈɔ4j kwˈaːɜ, tʃˌɔ ˈɛm ŋˈi4 mˈo6t̪ fˈuɜt̪ ɗˈi."
+  },
+  {
+   "text": "Có anh ạ, uống trước khi lên xe ba mươi phút, mỗi lần một viên.",
+   "out": "có anh ạ, uống trước khi lên xe ba mươi phút, mỗi lần một viên. ## kˈɔɜ ˈe-ɲ ˈaː6, ˈuəɜŋ tʃˈyəɜc xˌi lˈen sˈɛ bˈaː mˈyəj fˈuɜt̪, mˌo5j lˈə2n mˈo6t̪ vˈiɛn."
+  },
+  {
+   "text": "Ừ, tối mình nướng chim cút với bắp, chơi bài tới khuya.",
+   "out": "ừ, tối mình nướng chim cút với bắp, chơi bài tới khuya. ## ˈy2, t̪ˈoɜj mˈi2ɲ nˈyəɜŋ tʃˈim kˈuɜt̪ vˌəːɜj bˈaɜp, tʃˈəːj bˈaː2j t̪ˌəːɜj xwˈiə."
+  },
+  {
+   "text": "Em về đến nhà rồi. Cảm ơn anh đã đưa em về.",
+   "out": "em về đến nhà rồi. cảm ơn anh đã đưa em về. ## ˈɛm vˈe2 ɗˌeɜn ɲˈaː2 ɹˈo2j. | kˈaː4m ˈəːn ˈe-ɲ ɗˌaː5 ɗˈyə ˈɛm vˈe2."
+  },
+  {
+   "text": "Hàng giữa đẹp. Xem xong mình đi ăn kem Tràng Tiền đi.",
+   "out": "hàng giữa đẹp. xem xong mình đi ăn kem tràng tiền đi. ## hˈaː2ŋ zˈyə5 ɗˈɛ6p. | sˈɛm sˈɔŋ mˈi2ɲ ɗˈi ˈan kˈɛm tʃˈaː2ŋ t̪ˈiɛ2n ɗˈi."
+  },
+  {
+   "text": "Uống có tác dụng phụ gì không chị? Em sợ bị rối loạn kinh nguyệt.",
+   "out": "uống có tác dụng phụ gì không chị? em sợ bị rối loạn kinh nguyệt. ## ˈuəɜŋ kˈɔɜ t̪ˈaːɜc zˈu6ŋ fˈu6 zˈi2 xˌoŋ tʃˈi6? | ˈɛm sˈəː6 bˌi6 ɹˈoɜj lwˈaː6n kˈiɲ ŋwˈiɛ6t̪."
+  },
+  {
+   "text": "Dạ xin lỗi chị, mười phút nữa em cho thợ lên kiểm tra ngay.",
+   "out": "dạ xin lỗi chị, mười phút nữa em cho thợ lên kiểm tra ngay. ## zˈaː6 sˈin lˈo5j tʃˈi6, mˈyə2j fˈuɜt̪ nˈyə5 ˈɛm tʃˌɔ tˈəː6 lˈen kˈiɛ4m tʃˈaː ŋˈaj."
+  },
+  {
+   "text": "Thôi, sáu trăm rưỡi, chị lấy gốc thôi đấy.",
+   "out": "thôi, sáu trăm rưỡi, chị lấy gốc thôi đấy. ## tˈoj, sˈaɜw tʃˈam ɹˈyə5j, tʃˈi6 lˈəɪɜ ɣˈoɜk tˈoj ɗˈəɪɜ."
+  },
+  {
+   "text": "Ừ, mà uống ly cà phê sữa đá xong tỉnh hẳn, phê thật.",
+   "out": "ừ, mà uống ly cà phê sữa đá xong tỉnh hẳn, phê thật. ## ˈy2, mˌaː2 ˈuəɜŋ lˈi kˈaː2 fˈe sˈyə5 ɗˈaːɜ sˈɔŋ t̪ˈi4ɲ hˈa4n, fˈe tˈə6t̪."
+  },
+  {
+   "text": "Tuyệt quá. Em buồn ngủ rồi, chúc anh ngủ ngon.",
+   "out": "tuyệt quá. em buồn ngủ rồi, chúc anh ngủ ngon. ## t̪wˈiɛ6t̪ kwˈaːɜ. | ˈɛm bˈuə2n ŋˈu4 ɹˈo2j, tʃˈuɜc ˈe-ɲ ŋˈu4 ŋˈɔn."
+  },
+  {
+   "text": "Ok, để anh đặt vé. Hàng ghế giữa nhé?",
+   "out": "ok, để anh đặt vé. hàng ghế giữa nhé? ## ˌoʊkˈeɪ, ɗˌe4 ˈe-ɲ ɗˈa6t̪ vˈɛɜ. | hˈaː2ŋ ɣˈeɜ zˈyə5 ɲˈɛɜ?"
+  },
+  {
+   "text": "Ngày nghỉ em hay làm gì?",
+   "out": "ngày nghỉ em hay làm gì? ## ŋˈa2j ŋˈi4 ˈɛm hˈaj lˈaː2m zˈi2?"
+  },
+  {
+   "text": "Giữ nguyên tư thế mười giây rồi nghỉ, đừng nín thở, thở đều vào.",
+   "out": "giữ nguyên tư thế mười giây rồi nghỉ, đừng nín thở, thở đều vào. ## zˈy5 ŋwˈiɛn t̪ˈy tˈeɜ mˈyə2j zˈəɪ ɹˈo2j ŋˈi4, ɗˈy2ŋ nˈiɜn tˈəː4, tˈəː4 ɗˈe2w vˈaː2w."
+  },
+  {
+   "text": "Anh nói thật lòng mà. Gặp em là tim anh đập loạn xạ.",
+   "out": "anh nói thật lòng mà. gặp em là tim anh đập loạn xạ. ## ˈe-ɲ nˈɔɜj tˈə6t̪ lˈɔ2ŋ mˌaː2. | ɣˈa6p ˈɛm lˌaː2 t̪ˈim ˈe-ɲ ɗˈə6p lwˈaː6n sˈaː6."
+  },
+  {
+   "text": "Cho em xuống trước khách sạn Liberty nha anh.",
+   "out": "cho em xuống trước khách sạn liberty nha anh. ## tʃˌɔ ˈɛm sˈuəɜŋ tʃˈyəɜc xˈe-ɜc sˈaː6n lˈɪbɚɾi ɲˈaː ˈe-ɲ."
+  },
+  {
+   "text": "Để anh rút ra, xoay lại cho thẳng rồi lấy búa gõ nhẹ vào.",
+   "out": "để anh rút ra, xoay lại cho thẳng rồi lấy búa gõ nhẹ vào. ## ɗˌe4 ˈe-ɲ ɹˈuɜt̪ ɹˈaː, swˈaj lˈaː6j tʃˌɔ tˈa4ŋ ɹˈo2j lˈəɪɜ bˈuəɜ ɣˈɔ5 ɲˈɛ6 vˈaː2w."
+  },
+  {
+   "text": "Ừ, có cảnh nóng nhưng bị cắt gần hết, chỉ thấy hai người lên giường rồi tắt đèn.",
+   "out": "ừ, có cảnh nóng nhưng bị cắt gần hết, chỉ thấy hai người lên giường rồi tắt đèn. ## ˈy2, kˈɔɜ kˈe-4ɲ nˈɔɜŋ ɲˌyŋ bˌi6 kˈaɜt̪ ɣˈə2n hˈeɜt̪, tʃˈi4 tˈəɪɜ hˈaːj ŋˈyə2j lˈen zˈyə2ŋ ɹˈo2j t̪ˈaɜt̪ ɗˈɛ2n."
+  },
+  {
+   "text": "Thật không đấy? Hay anh nói câu này với nhiều người rồi?",
+   "out": "thật không đấy? hay anh nói câu này với nhiều người rồi? ## tˈə6t̪ xˌoŋ ɗˈəɪɜ? | hˈaj ˈe-ɲ nˈɔɜj kˈə1w nˈa2j vˌəːɜj ɲˈiɛ2w ŋˈyə2j ɹˈo2j?"
+  },
+  {
+   "text": "Có em, loại một viên, uống trong vòng bảy mươi hai tiếng sau quan hệ.",
+   "out": "có em, loại một viên, uống trong vòng bảy mươi hai tiếng sau quan hệ. ## kˈɔɜ ˈɛm, lwˈaː6j mˈo6t̪ vˈiɛn, ˈuəɜŋ tʃˈɔŋ vˈɔ2ŋ bˈa4j mˈyəj hˈaːj t̪ˈiɛɜŋ sˈaw kwˈaːn hˈe6."
+  },
+  {
+   "text": "Bác sĩ trên radio còn nói quan hệ tình dục an toàn thì lần nào cũng phải dùng bao.",
+   "out": "bác sĩ trên radio còn nói quan hệ tình dục an toàn thì lần nào cũng phải dùng bao. ## bˈaːɜc sˈi5 tʃˈen ɹˈeɪdɪˌoʊ kˌɔ2n nˈɔɜj kwˈaːn hˈe6 t̪ˈi2ɲ zˈu6c ˈaːn t̪wˈaː2n tˌi2 lˈə2n nˈaː2w kˈu5ŋ fˌaː4j zˈu2ŋ bˈaːw."
+  },
+  {
+   "text": "Tới rồi, đang ngồi cười một mình nè.",
+   "out": "tới rồi, đang ngồi cười một mình nè. ## t̪ˌəːɜj ɹˈo2j, ɗˌaːŋ ŋˈo2j kˈyə2j mˈo6t̪ mˈi2ɲ nˈɛ2."
+  },
+  {
+   "text": "Thề luôn, chỉ mình em thôi.",
+   "out": "thề luôn, chỉ mình em thôi. ## tˈe2 lˈuən, tʃˈi4 mˈi2ɲ ˈɛm tˈoj."
+  },
+  {
+   "text": "Anh ra sân bay đón sếp à? Đường Võ Nguyên Giáp ngập lắm.",
+   "out": "anh ra sân bay đón sếp à? đường võ nguyên giáp ngập lắm. ## ˈe-ɲ ɹˈaː sˈən bˈaj ɗˈɔɜn sˈeɜp ˈaː2? | ɗˈyə2ŋ vˈɔ5 ŋwˈiɛn zˈaːɜp ŋˈə6p lˈaɜm."
+  },
+  {
+   "text": "Chốt thế nhé. Sáu rưỡi anh qua đón em.",
+   "out": "chốt thế nhé. sáu rưỡi anh qua đón em. ## tʃˈoɜt̪ tˈeɜ ɲˈɛɜ. | sˈaɜw ɹˈyə5j ˈe-ɲ kwˈaː ɗˈɔɜn ˈɛm."
+  },
+  {
+   "text": "Lấy em hai quả, với một chục trứng gà nữa.",
+   "out": "lấy em hai quả, với một chục trứng gà nữa. ## lˈəɪɜ ˈɛm hˈaːj kwˈaː4, vˌəːɜj mˈo6t̪ tʃˈu6c tʃˈyɜŋ ɣˈaː2 nˈyə5."
+  },
+  {
+   "text": "Sâu thêm tí nữa, siết chặt bụng, cố lên, còn ba cái nữa thôi.",
+   "out": "sâu thêm tí nữa, siết chặt bụng, cố lên, còn ba cái nữa thôi. ## sˈə1w tˈem t̪ˈiɜ nˈyə5, sˈiɛɜt̪ tʃˈa6t̪ bˈu6ŋ, kˈoɜ lˈen, kˌɔ2n bˈaː kˌaːɜj nˈyə5 tˈoj."
+  },
+  {
+   "text": "Lấy cho tôi một vỉ, thêm một hộp khẩu trang nữa.",
+   "out": "lấy cho tôi một vỉ, thêm một hộp khẩu trang nữa. ## lˈəɪɜ tʃˌɔ t̪ˈoj mˈo6t̪ vˈi4, tˈem mˈo6t̪ hˈo6p xˈə4w tʃˈaːŋ nˈyə5."
+  },
+  {
+   "text": "Dạ, lực thế này vừa chưa anh? Đau thì anh bảo em nhé.",
+   "out": "dạ, lực thế này vừa chưa anh? đau thì anh bảo em nhé. ## zˈaː6, lˈy6c tˈeɜ nˈa2j vˈyə2 tʃˌyə ˈe-ɲ? | ɗˈaw tˌi2 ˈe-ɲ bˈaː4w ˈɛm ɲˈɛɜ."
+  },
+  {
+   "text": "Giống anh thế. Anh nghiện cà phê, ngày ba cốc.",
+   "out": "giống anh thế. anh nghiện cà phê, ngày ba cốc. ## zˈoɜŋ ˈe-ɲ tˈeɜ. | ˈe-ɲ ŋˈiɛ6n kˈaː2 fˈe, ŋˈa2j bˈaː kˈoɜk."
+  },
+  {
+   "text": "Dạ được, còn phòng tầng chín nhìn ra hồ Tây ạ.",
+   "out": "dạ được, còn phòng tầng chín nhìn ra hồ tây ạ. ## zˈaː6 ɗˌyə6c, kˌɔ2n fˈɔ2ŋ t̪ˈə2ŋ tʃˈiɜn ɲˈi2n ɹˈaː hˈo2 t̪ˈəɪ ˈaː6."
+  },
+  {
+   "text": "Dạ tám giờ mười lăm, máy bay cất cánh lúc tám giờ bốn lăm ạ.",
+   "out": "dạ tám giờ mười lăm, máy bay cất cánh lúc tám giờ bốn lăm ạ. ## zˈaː6 t̪ˈaːɜm zˈəː2 mˈyə2j lˈam, mˈaɜj bˈaj kˈəɜt̪ kˈe-ɜɲ lˌuɜc t̪ˈaːɜm zˈəː2 bˈoɜn lˈam ˈaː6."
+  },
+  {
+   "text": "Anh nằm sấp xuống giúp em, úp mặt vào cái lỗ này ạ.",
+   "out": "anh nằm sấp xuống giúp em, úp mặt vào cái lỗ này ạ. ## ˈe-ɲ nˈa2m sˈəɜp sˈuəɜŋ zˈuɜp ˈɛm, ˈuɜp mˈa6t̪ vˈaː2w kˌaːɜj lˈo5 nˈa2j ˈaː6."
+  },
+  {
+   "text": "Thôi đi, mặt em đỏ hết rồi nè.",
+   "out": "thôi đi, mặt em đỏ hết rồi nè. ## tˈoj ɗˈi, mˈa6t̪ ˈɛm ɗˈɔ4 hˈeɜt̪ ɹˈo2j nˈɛ2."
+  },
+  {
+   "text": "Sướng dzậy trời. Mà anh ra cửa sau lấy giùm em cái thùng đá.",
+   "out": "sướng dzậy trời. mà anh ra cửa sau lấy giùm em cái thùng đá. ## sˈyəɜŋ ɗˈe zˈɛɜt̪ ˈəɪ6 tʃˈəː2j. | mˌaː2 ˈe-ɲ ɹˈaː kˈyə4 sˈaw lˈəɪɜ zˈu2m ˈɛm kˌaːɜj tˈu2ŋ ɗˈaːɜ."
+  },
+  {
+   "text": "Tám trăm nghìn em ạ, lụa xịn đấy.",
+   "out": "tám trăm nghìn em ạ, lụa xịn đấy. ## t̪ˈaːɜm tʃˈam ŋˈi2n ˈɛm ˈaː6, lˈuə6 sˈi6n ɗˈəɪɜ."
+  },
+  {
+   "text": "Ừ, chuyến bay hạ cánh lúc ba giờ, giờ mới ra được.",
+   "out": "ừ, chuyến bay hạ cánh lúc ba giờ, giờ mới ra được. ## ˈy2, tʃwˈiɛɜn bˈaj hˈaː6 kˈe-ɜɲ lˌuɜc bˈaː zˈəː2, zˈəː2 mˈəːɜj ɹˈaː ɗˌyə6c."
+  },
+  {
+   "text": "Cứ hỏi thẳng đi nè.",
+   "out": "cứ hỏi thẳng đi nè. ## kˈyɜ hˈɔ4j tˈa4ŋ ɗˈi nˈɛ2."
+  },
+  {
+   "text": "Thôi, buổi chiều tui phải đi đón mẹ. Mà sáng nay bà gọi lộn số hả?",
+   "out": "thôi, buổi chiều tui phải đi đón mẹ. mà sáng nay bà gọi lộn số hả? ## tˈoj, bˈuə4j tʃˈiɛ2w t̪ˈuj fˌaː4j ɗˈi ɗˈɔɜn mˈɛ6. | mˌaː2 sˈaːɜŋ nˈaj bˈaː2 ɣˈɔ6j lˈo6n sˈoɜ hˈaː4?"
+  },
+  {
+   "text": "Ừ, từ hôm gặp em ở hồ Gươm anh cứ nghĩ mãi.",
+   "out": "ừ, từ hôm gặp em ở hồ gươm anh cứ nghĩ mãi. ## ˈy2, t̪ˌy2 hˈom ɣˈa6p ˈɛm ˈəː4 hˈo2 ɣˈyəm ˈe-ɲ kˈyɜ ŋˈi5 mˈaː5j."
+  },
+  {
+   "text": "Gà ta hôm nay cũng tươi đấy, em lấy một con không?",
+   "out": "gà ta hôm nay cũng tươi đấy, em lấy một con không? ## ɣˈaː2 t̪ˈaː hˈom nˈaj kˈu5ŋ t̪ˈyəj ɗˈəɪɜ, ˈɛm lˈəɪɜ mˈo6t̪ kˌɔn xˌoŋ?"
+  },
+  {
+   "text": "Tốt quá. Cho tôi thêm hai chai nước khoáng nữa.",
+   "out": "tốt quá. cho tôi thêm hai chai nước khoáng nữa. ## t̪ˈoɜt̪ kwˈaːɜ. | tʃˌɔ t̪ˈoj tˈem hˈaːj tʃˈaːj nˈyəɜc xwˈaːɜŋ nˈyə5."
+  },
+  {
+   "text": "Dạ tất cả chín mươi lăm nghìn anh ạ.",
+   "out": "dạ tất cả chín mươi lăm nghìn anh ạ. ## zˈaː6 t̪ˈəɜt̪ kˈaː4 tʃˈiɜn mˈyəj lˈam ŋˈi2n ˈe-ɲ ˈaː6."
+  },
+  {
+   "text": "Nó còn liếm mặt bố mỗi sáng không? Con dạy nó ngồi xuống với bắt tay rồi đấy.",
+   "out": "nó còn liếm mặt bố mỗi sáng không? con dạy nó ngồi xuống với bắt tay rồi đấy. ## nˈɔɜ kˌɔ2n lˈiɛɜm mˈa6t̪ bˈoɜ mˌo5j sˈaːɜŋ xˌoŋ? | kˌɔn zˈa6j nˈɔɜ ŋˈo2j sˈuəɜŋ vˌəːɜj bˈaɜt̪ t̪ˈaj ɹˈo2j ɗˈəɪɜ."
+  },
+  {
+   "text": "Năm mươi nghìn em ạ, ngọt lắm, chị bổ cho em thử.",
+   "out": "năm mươi nghìn em ạ, ngọt lắm, chị bổ cho em thử. ## nˈam mˈyəj ŋˈi2n ˈɛm ˈaː6, ŋˈɔ6t̪ lˈaɜm, tʃˈi6 bˈo4 tʃˌɔ ˈɛm tˈy4."
+  },
+  {
+   "text": "Tôi dị ứng lạc, ăn phở bò ngoài kia có sao không?",
+   "out": "tôi dị ứng lạc, ăn phở bò ngoài kia có sao không? ## t̪ˈoj zˈi6 ˈyɜŋ lˈaː6c, ˈan fˈəː4 bˈɔ2 ŋwˈaː2j kˈiə kˈɔɜ sˈaːw xˌoŋ?"
+  },
+  {
+   "text": "Tiện mua thêm đôi bao tay với cái áo mưa trùm, trên đó hay mưa lắm.",
+   "out": "tiện mua thêm đôi bao tay với cái áo mưa trùm, trên đó hay mưa lắm. ## t̪ˈiɛ6n mˈuə tˈem ɗˈoj bˈaːw t̪ˈaj vˌəːɜj kˌaːɜj ˈaːɜw mˈyə tʃˈu2m, tʃˈen ɗˈɔɜ hˈaj mˈyə lˈaɜm."
+  },
+  {
+   "text": "Được, tháng sau anh xin nghỉ hai ngày.",
+   "out": "được, tháng sau anh xin nghỉ hai ngày. ## ɗˌyə6c, tˈaːɜŋ sˈaw ˈe-ɲ sˈin ŋˈi4 hˈaːj ŋˈa2j."
+  },
+  {
+   "text": "Chị ơi, có thuốc say xe không? Mai tôi đi Sa Pa.",
+   "out": "chị ơi, có thuốc say xe không? mai tôi đi sa pa. ## tʃˈi6 ˈəːj, kˈɔɜ tˈuəɜc sˈaj sˈɛ xˌoŋ? | mˈaːj t̪ˈoj ɗˈi sˈaː pˈaː2."
+  },
+  {
+   "text": "Đầu phố Hàng Bạc ấy, sáu mươi phút hai trăm năm mươi nghìn.",
+   "out": "đầu phố hàng bạc ấy, sáu mươi phút hai trăm năm mươi nghìn. ## ɗˈə2w fˈoɜ hˈaː2ŋ bˈaː6c ˈəɪɜ, sˈaɜw mˈyəj fˈuɜt̪ hˈaːj tʃˈam nˈam mˈyəj ŋˈi2n."
+  },
+  {
+   "text": "Nếu không sửa được thì đổi phòng cho tôi nhé.",
+   "out": "nếu không sửa được thì đổi phòng cho tôi nhé. ## nˌeɜw xˌoŋ sˈyə4 ɗˌyə6c tˌi2 ɗˈo4j fˈɔ2ŋ tʃˌɔ t̪ˈoj ɲˈɛɜ."
+  },
+  {
+   "text": "Anh coi tin chưa, công an vừa triệt phá đường dây mại dâm trá hình spa ở quận Một.",
+   "out": "anh coi tin chưa, công an vừa triệt phá đường dây mại dâm trá hình spa ở quận một. ## ˈe-ɲ kˈɔj t̪ˈin tʃˌyə, kˈoŋ ˈaːn vˈyə2 tʃˈiɛ6t̪ fˈaːɜ ɗˈyə2ŋ zˈəɪ mˈaː6j zˈəm tʃˈaːɜ hˈi2ɲ spˈɑː ˈəː4 kwˈə6n mˈo6t̪."
+  },
+  {
+   "text": "Em hay đi cà phê, đọc sách, thỉnh thoảng đi tập yoga.",
+   "out": "em hay đi cà phê, đọc sách, thỉnh thoảng đi tập yoga. ## ˈɛm hˈaj ɗˈi kˈaː2 fˈe, ɗˈɔ6k sˈe-ɜc, tˈi4ɲ twˈaː4ŋ ɗˈi t̪ˈə6p jˈoʊɡə."
+  },
+  {
+   "text": "Ừ về đi con, con Mực nhớ con lắm, cứ nằm ở cửa chờ suốt.",
+   "out": "ừ về đi con, con mực nhớ con lắm, cứ nằm ở cửa chờ suốt. ## ˈy2 vˈe2 ɗˈi kˌɔn, kˌɔn mˈy6c ɲˈəːɜ kˌɔn lˈaɜm, kˈyɜ nˈa2m ˈəː4 kˈyə4 tʃˈəː2 sˈuəɜt̪."
+  },
+  {
+   "text": "Cười vì đang nghĩ coi làm sao để xin làm bạn trai em.",
+   "out": "cười vì đang nghĩ coi làm sao để xin làm bạn trai em. ## kˈyə2j vˌi2 ɗˌaːŋ ŋˈi5 kˈɔj lˈaː2m sˈaːw ɗˌe4 sˈin lˈaː2m bˈaː6n tʃˈaːj ˈɛm."
+  },
+  {
+   "text": "Thiệt mà. Em cười lên nhìn còn xinh hơn nữa.",
+   "out": "thiệt mà. em cười lên nhìn còn xinh hơn nữa. ## tˈiɛ6t̪ mˌaː2. | ˈɛm kˈyə2j lˈen ɲˈi2n kˌɔ2n sˈiɲ hˈəːn nˈyə5."
+  },
+  {
+   "text": "Ok, đi qua cầu Sài Gòn cho lẹ.",
+   "out": "ok, đi qua cầu sài gòn cho lẹ. ## ˌoʊkˈeɪ, ɗˈi kwˈaː kˈə2w sˈaː2j ɣˈɔ2n tʃˌɔ lˈɛ6."
+  },
+  {
+   "text": "Mưa to quá, anh ướt hết cả người rồi.",
+   "out": "mưa to quá, anh ướt hết cả người rồi. ## mˈyə t̪ˈɔ kwˈaːɜ, ˈe-ɲ ˈyəɜt̪ hˈeɜt̪ kˈaː4 ŋˈyə2j ɹˈo2j."
+  },
+  {
+   "text": "Ok, để anh ra lấy liền.",
+   "out": "ok, để anh ra lấy liền. ## ˌoʊkˈeɪ, ɗˌe4 ˈe-ɲ ɹˈaː lˈəɪɜ lˈiɛ2n."
+  },
+  {
+   "text": "Sến quá đi mất, nhưng mà em thích.",
+   "out": "sến quá đi mất, nhưng mà em thích. ## sˈeɜn kwˈaːɜ ɗˈi mˈəɜt̪, ɲˌyŋ mˌaː2 ˈɛm tˈiɜc."
+  },
+  {
+   "text": "Tới rồi em, tổng cộng một trăm hai mươi lăm ngàn.",
+   "out": "tới rồi em, tổng cộng một trăm hai mươi lăm ngàn. ## t̪ˌəːɜj ɹˈo2j ˈɛm, t̪ˈo4ŋ kˈo6ŋ mˈo6t̪ tʃˈam hˈaːj mˈyəj lˈam ŋˈaː2n."
+  },
+  {
+   "text": "Mấy giờ bắt đầu lên máy bay?",
+   "out": "mấy giờ bắt đầu lên máy bay? ## mˈəɪɜ zˈəː2 bˈaɜt̪ ɗˈə2w lˈen mˈaɜj bˈaj?"
+  },
+  {
+   "text": "Giờ anh lật ngửa lại, em thoa tinh dầu rồi bấm huyệt chân ạ.",
+   "out": "giờ anh lật ngửa lại, em thoa tinh dầu rồi bấm huyệt chân ạ. ## zˈəː2 ˈe-ɲ lˈə6t̪ ŋˈyə4 lˈaː6j, ˈɛm twˈaː t̪ˈiɲ zˈə2w ɹˈo2j bˈəɜm hwˈiɛ6t̪ tʃˈən ˈaː6."
+  },
+  {
+   "text": "Anh về tới nhà chưa?",
+   "out": "anh về tới nhà chưa? ## ˈe-ɲ vˈe2 t̪ˌəːɜj ɲˈaː2 tʃˌyə?"
+  },
+  {
+   "text": "Chị ơi, nhà thuốc mình có thuốc tránh thai khẩn cấp không ạ?",
+   "out": "chị ơi, nhà thuốc mình có thuốc tránh thai khẩn cấp không ạ? ## tʃˈi6 ˈəːj, ɲˈaː2 tˈuəɜc mˈi2ɲ kˈɔɜ tˈuəɜc tʃˈe-ɜɲ tˈaːj xˈə4n kˈəɜp xˌoŋ ˈaː6?"
+  },
+  {
+   "text": "Bữa nay em mặc đầm đỏ dễ thương quá trời.",
+   "out": "bữa nay em mặc đầm đỏ dễ thương quá trời. ## bˈyə5 nˈaj ˈɛm mˈa6c ɗˈə2m ɗˈɔ4 zˈe5 tˈyəŋ kwˈaːɜ tʃˈəː2j."
+  },
+  {
+   "text": "Cười gì dzậy?",
+   "out": "cười gì dzậy? ## kˈyə2j zˈi2 ɗˈe zˈɛɜt̪ ˈəɪ6?"
+  },
+  {
+   "text": "Chị ơi, cái áo dài này bao nhiêu tiền?",
+   "out": "chị ơi, cái áo dài này bao nhiêu tiền? ## tʃˈi6 ˈəːj, kˌaːɜj ˈaːɜw zˈaː2j nˈa2j bˈaːw ɲˈiɛw t̪ˈiɛ2n?"
+  },
+  {
+   "text": "Làm người yêu anh nha?",
+   "out": "làm người yêu anh nha? ## lˈaː2m ŋˈyə2j ˈiɛw ˈe-ɲ ɲˈaː?"
+  },
+  {
+   "text": "Lỗ nhỏ quá hay sao ấy, chặt lắm, không vào được.",
+   "out": "lỗ nhỏ quá hay sao ấy, chặt lắm, không vào được. ## lˈo5 ɲˈɔ4 kwˈaːɜ hˈaj sˈaːw ˈəɪɜ, tʃˈa6t̪ lˈaɜm, xˌoŋ vˈaː2w ɗˌyə6c."
+  },
+  {
+   "text": "Chỉ mất ngủ từ hôm quen em thôi.",
+   "out": "chỉ mất ngủ từ hôm quen em thôi. ## tʃˈi4 mˈəɜt̪ ŋˈu4 t̪ˌy2 hˈom kwˈɛn ˈɛm tˈoj."
+  },
+  {
+   "text": "Tối qua phim trên tivi cũng kể về một bà vợ ngoại tình với người tình cũ.",
+   "out": "tối qua phim trên tivi cũng kể về một bà vợ ngoại tình với người tình cũ. ## t̪ˈoɜj kwˈaː fˈim tʃˈen tˈɪvi kˈu5ŋ kˈe4 vˈe2 mˈo6t̪ bˈaː2 vˈəː6 ŋwˈaː6j t̪ˈi2ɲ vˌəːɜj ŋˈyə2j t̪ˈi2ɲ kˈu5."
+  },
+  {
+   "text": "Bố nhớ uống thuốc huyết áp đều nhé, thứ bảy con về nấu cơm cho bố.",
+   "out": "bố nhớ uống thuốc huyết áp đều nhé, thứ bảy con về nấu cơm cho bố. ## bˈoɜ ɲˈəːɜ ˈuəɜŋ tˈuəɜc hwˈiɛɜt̪ ˈaːɜp ɗˈe2w ɲˈɛɜ, tˈyɜ bˈa4j kˌɔn vˈe2 nˈəɜw kˈəːm tʃˌɔ bˈoɜ."
+  },
+  {
+   "text": "Ừ, đi ngang Yên Minh nhớ ghé ăn chim cu gáy nướng nha.",
+   "out": "ừ, đi ngang yên minh nhớ ghé ăn chim cu gáy nướng nha. ## ˈy2, ɗˈi ŋˈaːŋ ˈiɛn mˈiɲ ɲˈəːɜ ɣˈɛɜ ˈan tʃˈim kˈu ɣˈaɜj nˈyəɜŋ ɲˈaː."
+  },
+  {
+   "text": "Giờ này kẹt xe, chừng ba mươi phút đó em.",
+   "out": "giờ này kẹt xe, chừng ba mươi phút đó em. ## zˈəː2 nˈa2j kˈɛ6t̪ sˈɛ, tʃˈy2ŋ bˈaː mˈyəj fˈuɜt̪ ɗˈɔɜ ˈɛm."
+  },
+  {
+   "text": "Cuối tuần mình đi cắm trại ở Đà Lạt, anh dựng lều cho.",
+   "out": "cuối tuần mình đi cắm trại ở đà lạt, anh dựng lều cho. ## kˈuəɜj t̪wˈə2n mˈi2ɲ ɗˈi kˈaɜm tʃˈaː6j ˈəː4 ɗˈaː2 lˈaː6t̪, ˈe-ɲ zˈy6ŋ lˈe2w tʃˌɔ."
+  },
+  {
+   "text": "Suất bảy giờ tối thứ bảy ở Vincom Bà Triệu nhé.",
+   "out": "suất bảy giờ tối thứ bảy ở vincom bà triệu nhé. ## swˈəɜt̪ bˈa4j zˈəː2 t̪ˈoɜj tˈyɜ bˈa4j ˈəː4 vˈɪŋkɑːm bˈaː2 tʃˈiɛ6w ɲˈɛɜ."
+  },
+  {
+   "text": "Anh ăn đường hay sao mà miệng ngọt dữ vậy?",
+   "out": "anh ăn đường hay sao mà miệng ngọt dữ vậy? ## ˈe-ɲ ˈan ɗˈyə2ŋ hˈaj sˈaːw mˌaː2 mˈiɛ6ŋ ŋˈɔ6t̪ zˈy5 vˈəɪ6?"
+  },
+  {
+   "text": "Ờ lộn, tưởng số chị Lan. Thôi đủ rồi, về kẻo sương xuống lạnh.",
+   "out": "ờ lộn, tưởng số chị lan. thôi đủ rồi, về kẻo sương xuống lạnh. ## ˈəː2 lˈo6n, t̪ˈyə4ŋ sˈoɜ tʃˈi6 lˈaːn. | tˈoj ɗˈu4 ɹˈo2j, vˈe2 kˈɛ4w sˈyəŋ sˈuəɜŋ lˈe-6ɲ."
+  },
+  {
+   "text": "Anh ơi, xuống sâu thế này được chưa? Đùi em run hết rồi.",
+   "out": "anh ơi, xuống sâu thế này được chưa? đùi em run hết rồi. ## ˈe-ɲ ˈəːj, sˈuəɜŋ sˈə1w tˈeɜ nˈa2j ɗˌyə6c tʃˌyə? | ɗˈu2j ˈɛm ɹˈun hˈeɜt̪ ɹˈo2j."
+  },
+  {
+   "text": "Bố ơi con đây, cuối tuần này con được nghỉ làm, con về thăm bố mẹ nhé.",
+   "out": "bố ơi con đây, cuối tuần này con được nghỉ làm, con về thăm bố mẹ nhé. ## bˈoɜ ˈəːj kˌɔn ɗˈəɪ, kˈuəɜj t̪wˈə2n nˈa2j kˌɔn ɗˌyə6c ŋˈi4 lˈaː2m, kˌɔn vˈe2 tˈam bˈoɜ mˈɛ6 ɲˈɛɜ."
+  },
+  {
+   "text": "Trước khi đi phải đem xe đi thay vòng bi, bánh sau kêu lắm.",
+   "out": "trước khi đi phải đem xe đi thay vòng bi, bánh sau kêu lắm. ## tʃˈyəɜc xˌi ɗˈi fˌaː4j ɗˈɛm sˈɛ ɗˈi tˈaj vˈɔ2ŋ bˈi, bˈe-ɜɲ sˈaw kˈe1w lˈaɜm."
+  },
+  {
+   "text": "Vào rồi đấy. Giờ cắm phích vào ổ điện thử xem đèn có sáng không.",
+   "out": "vào rồi đấy. giờ cắm phích vào ổ điện thử xem đèn có sáng không. ## vˈaː2w ɹˈo2j ɗˈəɪɜ. | zˈəː2 kˈaɜm fˈiɜc vˈaː2w ˈo4 ɗˈiɛ6n tˈy4 sˈɛm ɗˈɛ2n kˈɔɜ sˈaːɜŋ xˌoŋ."
+  },
+  {
+   "text": "Ừa. Hổng có bao thì chỉ bú với sục cho nhau thôi, khỏi đút vô.",
+   "out": "ừa. hổng có bao thì chỉ bú với sục cho nhau thôi, khỏi đút vô. ## ˈyə2. | hˈo4ŋ kˈɔɜ bˈaːw tˌi2 tʃˈi4 bˈuɜ vˌəːɜj sˈu6c tʃˌɔ ɲˈaw tˈoj, xˈɔ4j ɗˈuɜt̪ vˈo."
+  },
+  {
+   "text": "Thế tối nay anh qua ngắm view với em được không, mang theo chai vang?",
+   "out": "thế tối nay anh qua ngắm view với em được không, mang theo chai vang? ## tˈeɜ t̪ˈoɜj nˈaj ˈe-ɲ kwˈaː ŋˈaɜm vjˈuː vˌəːɜj ˈɛm ɗˌyə6c xˌoŋ, mˈaːŋ tˈɛw tʃˈaːj vˈaːŋ?"
+  },
+  {
+   "text": "Hai tiếng đi. Em qua khách sạn anh hay anh tới chỗ em?",
+   "out": "hai tiếng đi. em qua khách sạn anh hay anh tới chỗ em? ## hˈaːj t̪ˈiɛɜŋ ɗˈi. | ˈɛm kwˈaː xˈe-ɜc sˈaː6n ˈe-ɲ hˈaj ˈe-ɲ t̪ˌəːɜj tʃˈo5 ˈɛm?"
+  },
+  {
+   "text": "Mẹ nó, con đĩ ngựa này, lồn gì mà khít dữ thần vậy trời.",
+   "out": "mẹ nó, con đĩ ngựa này, lồn gì mà khít dữ thần vậy trời. ## mˈɛ6 nˈɔɜ, kˌɔn ɗˈi5 ŋˈyə6 nˈa2j, lˈo2n zˈi2 mˌaː2 xˈiɜt̪ zˈy5 tˈə2n vˈəɪ6 tʃˈəː2j."
+  },
+  {
+   "text": "Thưa anh, máy bay sắp hạ cánh, anh cần em phục vụ gì thêm không ạ?",
+   "out": "thưa anh, máy bay sắp hạ cánh, anh cần em phục vụ gì thêm không ạ? ## tˈyə ˈe-ɲ, mˈaɜj bˈaj sˈaɜp hˈaː6 kˈe-ɜɲ, ˈe-ɲ kˈə2n ˈɛm fˈu6c vˈu6 zˈi2 tˈem xˌoŋ ˈaː6?"
+  },
+  {
+   "text": "Đây. Uống xong đi tắm, vai em còn dấu răng chị kìa.",
+   "out": "đây. uống xong đi tắm, vai em còn dấu răng chị kìa. ## ɗˈəɪ. | ˈuəɜŋ sˈɔŋ ɗˈi t̪ˈaɜm, vˈaːj ˈɛm kˌɔ2n zˈəɜw ɹˈaŋ tʃˈi6 kˈiə2."
+  },
+  {
+   "text": "Muốn chứ, mặc ra đây xoay một vòng anh coi.",
+   "out": "muốn chứ, mặc ra đây xoay một vòng anh coi. ## mˈuəɜn tʃˈyɜ, mˈa6c ɹˈaː ɗˈəɪ swˈaj mˈo6t̪ vˈɔ2ŋ ˈe-ɲ kˈɔj."
+  },
+  {
+   "text": "Ưm... vô hết chưa anh? Nắc lẹ lên chút, đụ em mạnh vô.",
+   "out": "ưm. vô hết chưa anh? nắc lẹ lên chút, đụ em mạnh vô. ## ˈym. | vˈo hˈeɜt̪ tʃˌyə ˈe-ɲ? | nˈaɜc lˈɛ6 lˈen tʃˈuɜt̪, ɗˈu6 ˈɛm mˈe-6ɲ vˈo."
+  },
+  {
+   "text": "Ra đi anh, em có đặt vòng mà... á, em ra rồi, co giật hết người.",
+   "out": "ra đi anh, em có đặt vòng mà. á, em ra rồi, co giật hết người. ## ɹˈaː ɗˈi ˈe-ɲ, ˈɛm kˈɔɜ ɗˈa6t̪ vˈɔ2ŋ mˌaː2. | ˈaːɜ, ˈɛm ɹˈaː ɹˈo2j, kˈɔ zˈə6t̪ hˈeɜt̪ ŋˈyə2j."
+  },
+  {
+   "text": "Chết rồi, em gần tới rồi anh ơi, giữ nguyên nhịp đó nha.",
+   "out": "chết rồi, em gần tới rồi anh ơi, giữ nguyên nhịp đó nha. ## tʃˈeɜt̪ ɹˈo2j, ˈɛm ɣˈə2n t̪ˌəːɜj ɹˈo2j ˈe-ɲ ˈəːj, zˈy5 ŋwˈiɛn ɲˈi6p ɗˈɔɜ ɲˈaː."
+  },
+  {
+   "text": "Quỳ xuống liếm lồn cho tôi, chưa cho phép thì cấm đụng vô cặc mình.",
+   "out": "quỳ xuống liếm lồn cho tôi, chưa cho phép thì cấm đụng vô cặc mình. ## kwˈi2 sˈuəɜŋ lˈiɛɜm lˈo2n tʃˌɔ t̪ˈoj, tʃˌyə tʃˌɔ fˈɛɜp tˌi2 kˈəɜm ɗˈu6ŋ vˈo kˈa6c mˈi2ɲ."
+  },
+  {
+   "text": "Phê quá... tinh trùng chảy ngược ra đùi em rồi kìa.",
+   "out": "phê quá. tinh trùng chảy ngược ra đùi em rồi kìa. ## fˈe kwˈaːɜ. | t̪ˈiɲ tʃˈu2ŋ tʃˈa4j ŋˈyə6c ɹˈaː ɗˈu2j ˈɛm ɹˈo2j kˈiə2."
+  },
+  {
+   "text": "No rồi anh. Mà mai em phải đi khám phụ khoa định kỳ.",
+   "out": "no rồi anh. mà mai em phải đi khám phụ khoa định kỳ. ## nˈɔ ɹˈo2j ˈe-ɲ. | mˌaː2 mˈaːj ˈɛm fˌaː4j ɗˈi xˈaːɜm fˈu6 xwˈaː ɗˈi6ɲ kˈi2."
+  },
+  {
+   "text": "Ai kêu mày cứ đòi nắc mạnh, lần sau bôi gel nhiều hơn.",
+   "out": "ai kêu mày cứ đòi nắc mạnh, lần sau bôi gel nhiều hơn. ## ˈaːj kˈe1w mˈa2j kˈyɜ ɗˈɔ2j nˈaɜc mˈe-6ɲ, lˈə2n sˈaw bˈoj dʒˈɛl ɲˈiɛ2w hˈəːn."
+  },
+  {
+   "text": "Nói thật là anh muốn ngủ với em, muốn lâu lắm rồi.",
+   "out": "nói thật là anh muốn ngủ với em, muốn lâu lắm rồi. ## nˈɔɜj tˈə6t̪ lˌaː2 ˈe-ɲ mˈuəɜn ŋˈu4 vˌəːɜj ˈɛm, mˈuəɜn lˈə1w lˈaɜm ɹˈo2j."
+  },
+  {
+   "text": "Khỏi, em đi rửa luôn. Mà nãy anh đụ dữ quá, ê hết mình.",
+   "out": "khỏi, em đi rửa luôn. mà nãy anh đụ dữ quá, ê hết mình. ## xˈɔ4j, ˈɛm ɗˈi ɹˈyə4 lˈuən. | mˌaː2 nˈa5j ˈe-ɲ ɗˈu6 zˈy5 kwˈaːɜ, ˈe hˈeɜt̪ mˈi2ɲ."
+  },
+  {
+   "text": "Thích hả? Nói anh nghe, em thích bị đụ kiểu nào?",
+   "out": "thích hả? nói anh nghe, em thích bị đụ kiểu nào? ## tˈiɜc hˈaː4? | nˈɔɜj ˈe-ɲ ŋˈɛ, ˈɛm tˈiɜc bˌi6 ɗˈu6 kˈiɛ4w nˈaː2w?"
+  },
+  {
+   "text": "Mình nói trước nha: tối nay anh nghe lời em hết, được không?",
+   "out": "mình nói trước nha, tối nay anh nghe lời em hết, được không? ## mˈi2ɲ nˈɔɜj tʃˈyəɜc ɲˈaː, t̪ˈoɜj nˈaj ˈe-ɲ ŋˈɛ lˈəː2j ˈɛm hˈeɜt̪, ɗˌyə6c xˌoŋ?"
+  },
+  {
+   "text": "Em ơi, có bưu kiện gửi cho em này, anh nhận hộ rồi.",
+   "out": "em ơi, có bưu kiện gửi cho em này, anh nhận hộ rồi. ## ˈɛm ˈəːj, kˈɔɜ bˈiw kˈiɛ6n ɣˈy4j tʃˌɔ ˈɛm nˈa2j, ˈe-ɲ ɲˈə6n hˈo6 ɹˈo2j."
+  },
+  {
+   "text": "Nhớ rồi. Giờ đưa hai tay ra sau, em buộc bằng cà vạt của anh.",
+   "out": "nhớ rồi. giờ đưa hai tay ra sau, em buộc bằng cà vạt của anh. ## ɲˈəːɜ ɹˈo2j. | zˈəː2 ɗˈyə hˈaːj t̪ˈaj ɹˈaː sˈaw, ˈɛm bˈuə6c bˈa2ŋ kˈaː2 vˈaː6t̪ kˌuə4 ˈe-ɲ."
+  },
+  {
+   "text": "Phim này chán quá ha, hay mình tắt đi?",
+   "out": "phim này chán quá ha, hay mình tắt đi? ## fˈim nˈa2j tʃˈaːɜn kwˈaːɜ hˈaː, hˈaj mˈi2ɲ t̪ˈaɜt̪ ɗˈi?"
+  },
+  {
+   "text": "Qua đi rồi biết, anh hứa không cho em ngủ sớm đâu.",
+   "out": "qua đi rồi biết, anh hứa không cho em ngủ sớm đâu. ## kwˈaː ɗˈi ɹˈo2j bˈiɛɜt̪, ˈe-ɲ hˈyəɜ xˌoŋ tʃˌɔ ˈɛm ŋˈu4 sˈəːɜm ɗˈə1w."
+  },
+  {
+   "text": "Đã quá, chửi nữa đi, càng chửi em càng nứng.",
+   "out": "đã quá, chửi nữa đi, càng chửi em càng nứng. ## ɗˌaː5 kwˈaːɜ, tʃˈy4j nˈyə5 ɗˈi, kˈaː2ŋ tʃˈy4j ˈɛm kˈaː2ŋ nˈyɜŋ."
+  },
+  {
+   "text": "Tháng trước anh xét nghiệm rồi, âm tính hết. Lúc nào em không muốn nữa cứ nói, anh dừng ngay.",
+   "out": "tháng trước anh xét nghiệm rồi, âm tính hết. lúc nào em không muốn nữa cứ nói, anh dừng ngay. ## tˈaːɜŋ tʃˈyəɜc ˈe-ɲ sˈɛɜt̪ ŋˈiɛ6m ɹˈo2j, ˈəm t̪ˈiɜɲ hˈeɜt̪. | lˌuɜc nˈaː2w ˈɛm xˌoŋ mˈuəɜn nˈyə5 kˈyɜ nˈɔɜj, ˈe-ɲ zˈy2ŋ ŋˈaj."
+  },
+  {
+   "text": "Rảnh, tối thứ bảy em không có việc gì cả.",
+   "out": "rảnh, tối thứ bảy em không có việc gì cả. ## ɹˈe-4ɲ, t̪ˈoɜj tˈyɜ bˈa4j ˈɛm xˌoŋ kˈɔɜ vˈiɛ6c zˈi2 kˈaː4."
+  },
+  {
+   "text": "Tại em muốn được sếp thưởng riêng, ngay trên bàn làm việc này.",
+   "out": "tại em muốn được sếp thưởng riêng, ngay trên bàn làm việc này. ## t̪ˈaː6j ˈɛm mˈuəɜn ɗˌyə6c sˈeɜp tˈyə4ŋ ɹˈiɛŋ, ŋˈaj tʃˈen bˈaː2n lˈaː2m vˈiɛ6c nˈa2j."
+  },
+  {
+   "text": "Ừ, có kết quả rồi mình mới bỏ bao nha, chưa có thì vẫn phải đeo.",
+   "out": "ừ, có kết quả rồi mình mới bỏ bao nha, chưa có thì vẫn phải đeo. ## ˈy2, kˈɔɜ kˈeɜt̪ kwˈaː4 ɹˈo2j mˈi2ɲ mˈəːɜj bˈɔ4 bˈaːw ɲˈaː, tʃˌyə kˈɔɜ tˌi2 vˌə5n fˌaː4j ɗˈɛw."
+  },
+  {
+   "text": "Ưm... nhẹ thôi anh, cho ngón tay vào nữa đi, xoa cả hột le cho em.",
+   "out": "ưm. nhẹ thôi anh, cho ngón tay vào nữa đi, xoa cả hột le cho em. ## ˈym. | ɲˈɛ6 tˈoj ˈe-ɲ, tʃˌɔ ŋˈɔɜn t̪ˈaj vˈaː2w nˈyə5 ɗˈi, swˈaː kˈaː4 hˈo6t̪ lˈɛ tʃˌɔ ˈɛm."
+  },
+  {
+   "text": "Ai bảo em cứ đòi thêm lần nữa, lần nữa.",
+   "out": "ai bảo em cứ đòi thêm lần nữa, lần nữa. ## ˈaːj bˈaː4w ˈɛm kˈyɜ ɗˈɔ2j tˈem lˈə2n nˈyə5, lˈə2n nˈyə5."
+  },
+  {
+   "text": "Của anh, của mình anh thôi, địt nát nó đi.",
+   "out": "của anh, của mình anh thôi, địt nát nó đi. ## kˌuə4 ˈe-ɲ, kˌuə4 mˈi2ɲ ˈe-ɲ tˈoj, ɗˈi6t̪ nˈaːɜt̪ nˈɔɜ ɗˈi."
+  },
+  {
+   "text": "Xin lỗi cưng, tại em rên nghe đã quá anh kìm hổng nổi.",
+   "out": "xin lỗi cưng, tại em rên nghe đã quá anh kìm hổng nổi. ## sˈin lˈo5j kˈyŋ, t̪ˈaː6j ˈɛm ɹˈen ŋˈɛ ɗˌaː5 kwˈaːɜ ˈe-ɲ kˈi2m hˈo4ŋ nˈo4j."
+  },
+  {
+   "text": "Ưm... anh bật nhỏ thôi, rung mạnh thế em ra ngay bây giờ đấy.",
+   "out": "ưm. anh bật nhỏ thôi, rung mạnh thế em ra ngay bây giờ đấy. ## ˈym. | ˈe-ɲ bˈə6t̪ ɲˈɔ4 tˈoj, ɹˈuŋ mˈe-6ɲ tˈeɜ ˈɛm ɹˈaː ŋˈaj bˈəɪ zˈəː2 ɗˈəɪɜ."
+  },
+  {
+   "text": "Nãy chị làm em mềm nhũn cả người, giờ vẫn chưa đứng dậy nổi.",
+   "out": "nãy chị làm em mềm nhũn cả người, giờ vẫn chưa đứng dậy nổi. ## nˈa5j tʃˈi6 lˈaː2m ˈɛm mˈe2m ɲˈu5n kˈaː4 ŋˈyə2j, zˈəː2 vˌə5n tʃˌyə ɗˈyɜŋ zˈəɪ6 nˈo4j."
+  },
+  {
+   "text": "Từ từ thôi... tay anh luồn vô quần em rồi kìa, ướt hết rồi.",
+   "out": "từ từ thôi. tay anh luồn vô quần em rồi kìa, ướt hết rồi. ## t̪ˌy2 t̪ˌy2 tˈoj. | t̪ˈaj ˈe-ɲ lˈuə2n vˈo kwˈə2n ˈɛm ɹˈo2j kˈiə2, ˈyəɜt̪ hˈeɜt̪ ɹˈo2j."
+  },
+  {
+   "text": "Có chứ, anh mua sẵn rồi, loại siêu mỏng em thích ấy.",
+   "out": "có chứ, anh mua sẵn rồi, loại siêu mỏng em thích ấy. ## kˈɔɜ tʃˈyɜ, ˈe-ɲ mˈuə sˈa5n ɹˈo2j, lwˈaː6j sˈiɛw mˈɔ4ŋ ˈɛm tˈiɜc ˈəɪɜ."
+  },
+  {
+   "text": "Có anh. Đi một lần năm trăm, ở với em hai tiếng thì tám trăm nha.",
+   "out": "có anh. đi một lần năm trăm, ở với em hai tiếng thì tám trăm nha. ## kˈɔɜ ˈe-ɲ. | ɗˈi mˈo6t̪ lˈə2n nˈam tʃˈam, ˈəː4 vˌəːɜj ˈɛm hˈaːj t̪ˈiɛɜŋ tˌi2 t̪ˈaːɜm tʃˈam ɲˈaː."
+  },
+  {
+   "text": "Giờ gác chân lên vai anh nào, thế này vào được hết cỡ luôn.",
+   "out": "giờ gác chân lên vai anh nào, thế này vào được hết cỡ luôn. ## zˈəː2 ɣˈaːɜc tʃˈən lˈen vˈaːj ˈe-ɲ nˈaː2w, tˈeɜ nˈa2j vˈaː2w ɗˌyə6c hˈeɜt̪ kˈəː5 lˈuən."
+  },
+  {
+   "text": "Dạ, em phục vụ tận tình, anh muốn đụ em ngay trên ghế này cũng được.",
+   "out": "dạ, em phục vụ tận tình, anh muốn đụ em ngay trên ghế này cũng được. ## zˈaː6, ˈɛm fˈu6c vˈu6 t̪ˈə6n t̪ˈi2ɲ, ˈe-ɲ mˈuəɜn ɗˈu6 ˈɛm ŋˈaj tʃˈen ɣˈeɜ nˈa2j kˈu5ŋ ɗˌyə6c."
+  },
+  {
+   "text": "Cô y tá ơi, tôi bị sưng ở dưới này, cô coi giùm.",
+   "out": "cô y tá ơi, tôi bị sưng ở dưới này, cô coi giùm. ## kˈo ˈi t̪ˈaːɜ ˈəːj, t̪ˈoj bˌi6 sˈyŋ ˈəː4 zˈyəɜj nˈa2j, kˈo kˈɔj zˈu2m."
+  },
+  {
+   "text": "Anh bắn nhiều quá, để anh lấy khăn giấy lau cho em.",
+   "out": "anh bắn nhiều quá, để anh lấy khăn giấy lau cho em. ## ˈe-ɲ bˈaɜn ɲˈiɛ2w kwˈaːɜ, ɗˌe4 ˈe-ɲ lˈəɪɜ xˈan zˈəɪɜ lˈaw tʃˌɔ ˈɛm."
+  },
+  {
+   "text": "Cà phê ở đây ngon ghê, em hay lên Đà Lạt không?",
+   "out": "cà phê ở đây ngon ghê, em hay lên đà lạt không? ## kˈaː2 fˈe ˈəː4 ɗˈəɪ ŋˈɔn ɣˈe, ˈɛm hˈaj lˈen ɗˈaː2 lˈaː6t̪ xˌoŋ?"
+  },
+  {
+   "text": "Ngồi lên bàn đi, anh vén váy em lên, liếm một lúc đã.",
+   "out": "ngồi lên bàn đi, anh vén váy em lên, liếm một lúc đã. ## ŋˈo2j lˈen bˈaː2n ɗˈi, ˈe-ɲ vˈɛɜn vˈaɜj ˈɛm lˈen, lˈiɛɜm mˈo6t̪ lˌuɜc ɗˌaː5."
+  },
+  {
+   "text": "Không được, rút ra bắn lên bụng em đi.",
+   "out": "không được, rút ra bắn lên bụng em đi. ## xˌoŋ ɗˌyə6c, ɹˈuɜt̪ ɹˈaː bˈaɜn lˈen bˈu6ŋ ˈɛm ɗˈi."
+  },
+  {
+   "text": "Ưm... anh hôn cổ vậy em nổi da gà hết trơn rồi.",
+   "out": "ưm. anh hôn cổ vậy em nổi da gà hết trơn rồi. ## ˈym. | ˈe-ɲ hˈon kˈo4 vˈəɪ6 ˈɛm nˈo4j zˈaː ɣˈaː2 hˈeɜt̪ tʃˈəːn ɹˈo2j."
+  },
+  {
+   "text": "Vậy anh nằm ngửa, em leo lên đi, quay lưng lại cho anh ngắm mông.",
+   "out": "vậy anh nằm ngửa, em leo lên đi, quay lưng lại cho anh ngắm mông. ## vˈəɪ6 ˈe-ɲ nˈa2m ŋˈyə4, ˈɛm lˈɛw lˈen ɗˈi, kwˈaj lˈyŋ lˈaː6j tʃˌɔ ˈe-ɲ ŋˈaɜm mˈoŋ."
+  },
+  {
+   "text": "Mệt muốn xỉu luôn á, sếp bắt họp tới bảy giờ.",
+   "out": "mệt muốn xỉu luôn á, sếp bắt họp tới bảy giờ. ## mˈe6t̪ mˈuəɜn sˈi4w lˈuən ˈaːɜ, sˈeɜp bˈaɜt̪ hˈɔ6p t̪ˌəːɜj bˈa4j zˈəː2."
+  },
+  {
+   "text": "Khoan, thêm chút nữa, em cũng sắp lên đỉnh rồi, đừng dừng.",
+   "out": "khoan, thêm chút nữa, em cũng sắp lên đỉnh rồi, đừng dừng. ## xwˈaːn, tˈem tʃˈuɜt̪ nˈyə5, ˈɛm kˈu5ŋ sˈaɜp lˈen ɗˈi4ɲ ɹˈo2j, ɗˈy2ŋ zˈy2ŋ."
+  },
+  {
+   "text": "Để vậy đi, mai em mặc áo cổ cao, coi như kỷ niệm đêm nay.",
+   "out": "để vậy đi, mai em mặc áo cổ cao, coi như kỷ niệm đêm nay. ## ɗˌe4 vˈəɪ6 ɗˈi, mˈaːj ˈɛm mˈa6c ˈaːɜw kˈo4 kˈaːw, kˈɔj ɲˌy kˈi4 nˈiɛ6m ɗˈem nˈaj."
+  },
+  {
+   "text": "Quà gì mà phải nằm mới nhận được?",
+   "out": "quà gì mà phải nằm mới nhận được? ## kwˈaː2 zˈi2 mˌaː2 fˌaː4j nˈa2m mˈəːɜj ɲˈə6n ɗˌyə6c?"
+  },
+  {
+   "text": "Em đang mặc cái áo sơ mi anh bỏ quên, bên trong chẳng có gì cả.",
+   "out": "em đang mặc cái áo sơ mi anh bỏ quên, bên trong chẳng có gì cả. ## ˈɛm ɗˌaːŋ mˈa6c kˌaːɜj ˈaːɜw sˈəː mˈi ˈe-ɲ bˈɔ4 kwˈen, bˈen tʃˈɔŋ tʃˌa4ŋ kˈɔɜ zˈi2 kˈaː4."
+  },
+  {
+   "text": "Anh đụ em sướng quá trời, cặc anh là số một luôn đó.",
+   "out": "anh đụ em sướng quá trời, cặc anh là số một luôn đó. ## ˈe-ɲ ɗˈu6 ˈɛm sˈyəɜŋ kwˈaːɜ tʃˈəː2j, kˈa6c ˈe-ɲ lˌaː2 sˈoɜ mˈo6t̪ lˈuən ɗˈɔɜ."
+  },
+  {
+   "text": "Mà em ra tới hai lần lận đó. Giờ ôm em ngủ đi, sáng mai làm thêm phát nữa.",
+   "out": "mà em ra tới hai lần lận đó. giờ ôm em ngủ đi, sáng mai làm thêm phát nữa. ## mˌaː2 ˈɛm ɹˈaː t̪ˌəːɜj hˈaːj lˈə2n lˈə6n ɗˈɔɜ. | zˈəː2 ˈom ˈɛm ŋˈu4 ɗˈi, sˈaːɜŋ mˈaːj lˈaː2m tˈem fˈaːɜt̪ nˈyə5."
+  },
+  {
+   "text": "Muốn, nhưng đau thì phải nói anh ngay nhé.",
+   "out": "muốn, nhưng đau thì phải nói anh ngay nhé. ## mˈuəɜn, ɲˌyŋ ɗˈaw tˌi2 fˌaː4j nˈɔɜj ˈe-ɲ ŋˈaj ɲˈɛɜ."
+  },
+  {
+   "text": "Một giường là đủ, anh muốn làm tình với em từ lúc gặp ở chợ đêm rồi.",
+   "out": "một giường là đủ, anh muốn làm tình với em từ lúc gặp ở chợ đêm rồi. ## mˈo6t̪ zˈyə2ŋ lˌaː2 ɗˈu4, ˈe-ɲ mˈuəɜn lˈaː2m t̪ˈi2ɲ vˌəːɜj ˈɛm t̪ˌy2 lˌuɜc ɣˈa6p ˈəː4 tʃˈəː6 ɗˈem ɹˈo2j."
+  },
+  {
+   "text": "Em muốn bú cặc anh, ngậm hết vào luôn.",
+   "out": "em muốn bú cặc anh, ngậm hết vào luôn. ## ˈɛm mˈuəɜn bˈuɜ kˈa6c ˈe-ɲ, ŋˈə6m hˈeɜt̪ vˈaː2w lˈuən."
+  },
+  {
+   "text": "Nhớ em nên chạy qua liền. Mà lần trước mình làm hổng có bao, anh lo quá.",
+   "out": "nhớ em nên chạy qua liền. mà lần trước mình làm hổng có bao, anh lo quá. ## ɲˈəːɜ ˈɛm nˌen tʃˈa6j kwˈaː lˈiɛ2n. | mˌaː2 lˈə2n tʃˈyəɜc mˈi2ɲ lˈaː2m hˈo4ŋ kˈɔɜ bˈaːw, ˈe-ɲ lˈɔ kwˈaːɜ."
+  },
+  {
+   "text": "Xem xong về nhà anh uống chút rượu vang không?",
+   "out": "xem xong về nhà anh uống chút rượu vang không? ## sˈɛm sˈɔŋ vˈe2 ɲˈaː2 ˈe-ɲ ˈuəɜŋ tʃˈuɜt̪ ɹˈyə6w vˈaːŋ xˌoŋ?"
+  },
+  {
+   "text": "Anh ngồi yên đấy, hôm nay em bú đến khi anh ra thì thôi.",
+   "out": "anh ngồi yên đấy, hôm nay em bú đến khi anh ra thì thôi. ## ˈe-ɲ ŋˈo2j ˈiɛn ɗˈəɪɜ, hˈom nˈaj ˈɛm bˈuɜ ɗˌeɜn xˌi ˈe-ɲ ɹˈaː tˌi2 tˈoj."
+  },
+  {
+   "text": "A đến rồi à? Anh đừng mở, để em tự mở.",
+   "out": "a đến rồi à? anh đừng mở, để em tự mở. ## ˈaː ɗˌeɜn ɹˈo2j ˈaː2? | ˈe-ɲ ɗˈy2ŋ mˈəː4, ɗˌe4 ˈɛm t̪ˈy6 mˈəː4."
+  },
+  {
+   "text": "Chào em, anh xem hình em trên nhóm, tối nay em nhận khách không?",
+   "out": "chào em, anh xem hình em trên nhóm, tối nay em nhận khách không? ## tʃˈaː2w ˈɛm, ˈe-ɲ sˈɛm hˈi2ɲ ˈɛm tʃˈen ɲˈɔɜm, t̪ˈoɜj nˈaj ˈɛm ɲˈə6n xˈe-ɜc xˌoŋ?"
+  },
+  {
+   "text": "Vừa vào cửa mà chim anh đã cứng lên rồi, em sờ thử xem.",
+   "out": "vừa vào cửa mà chim anh đã cứng lên rồi, em sờ thử xem. ## vˈyə2 vˈaː2w kˈyə4 mˌaː2 tʃˈim ˈe-ɲ ɗˌaː5 kˈyɜŋ lˈen ɹˈo2j, ˈɛm sˈəː2 tˈy4 sˈɛm."
+  },
+  {
+   "text": "Về nhà anh á? Chỉ uống rượu thôi hay còn làm gì nữa?",
+   "out": "về nhà anh á? chỉ uống rượu thôi hay còn làm gì nữa? ## vˈe2 ɲˈaː2 ˈe-ɲ ˈaːɜ? | tʃˈi4 ˈuəɜŋ ɹˈyə6w tˈoj hˈaj kˌɔ2n lˈaː2m zˈi2 nˈyə5?"
+  },
+  {
+   "text": "Mỗi roi đếm to lên. Đếm sai là tối nay khỏi được bắn.",
+   "out": "mỗi roi đếm to lên. đếm sai là tối nay khỏi được bắn. ## mˌo5j ɹˈɔj ɗˈeɜm t̪ˈɔ lˈen. | ɗˈeɜm sˈaːj lˌaː2 t̪ˈoɜj nˈaj xˈɔ4j ɗˌyə6c bˈaɜn."
+  },
+  {
+   "text": "Được. Nếu anh nói 'cà rốt' thì em dừng liền nghen.",
+   "out": "được. nếu anh nói cà rốt thì em dừng liền nghen. ## ɗˌyə6c. | nˌeɜw ˈe-ɲ nˈɔɜj kˈaː2 ɹˈoɜt̪ tˌi2 ˈɛm zˈy2ŋ lˈiɛ2n ŋˈɛn."
+  },
+  {
+   "text": "Xoa không ăn thua đâu, cô phải ngồi lên cho cặc tôi vô mới hết.",
+   "out": "xoa không ăn thua đâu, cô phải ngồi lên cho cặc tôi vô mới hết. ## swˈaː xˌoŋ ˈan tˈuə ɗˈə1w, kˈo fˌaː4j ŋˈo2j lˈen tʃˌɔ kˈa6c t̪ˈoj vˈo mˈəːɜj hˈeɜt̪."
+  },
+  {
+   "text": "Cái máy rung màu hồng ấy à?",
+   "out": "cái máy rung màu hồng ấy à? ## kˌaːɜj mˈaɜj ɹˈuŋ mˈa2w hˈo2ŋ ˈəɪɜ ˈaː2?"
+  },
+  {
+   "text": "Dạ, mới tập ngực với tay xong, mỏi rã rời nè.",
+   "out": "dạ, mới tập ngực với tay xong, mỏi rã rời nè. ## zˈaː6, mˈəːɜj t̪ˈə6p ŋˈy6c vˌəːɜj t̪ˈaj sˈɔŋ, mˈɔ4j ɹˈaː5 ɹˈəː2j nˈɛ2."
+  },
+  {
+   "text": "Thế ngoài mát xa ra còn dịch vụ gì thêm không em?",
+   "out": "thế ngoài mát xa ra còn dịch vụ gì thêm không em? ## tˈeɜ ŋwˈaː2j mˈaːɜt̪ sˈaː ɹˈaː kˌɔ2n zˈi6c vˈu6 zˈi2 tˈem xˌoŋ ˈɛm?"
+  },
+  {
+   "text": "Sướng điên lên được, tinh dịch tràn ra cả ga giường rồi.",
+   "out": "sướng điên lên được, tinh dịch tràn ra cả ga giường rồi. ## sˈyəɜŋ ɗˈiɛn lˈen ɗˌyə6c, t̪ˈiɲ zˈi6c tʃˈaː2n ɹˈaː kˈaː4 ɣˈaː zˈyə2ŋ ɹˈo2j."
+  },
+  {
+   "text": "Tối nay anh đụ em đằng trước, em nhét cái này vô đằng sau thử coi.",
+   "out": "tối nay anh đụ em đằng trước, em nhét cái này vô đằng sau thử coi. ## t̪ˈoɜj nˈaj ˈe-ɲ ɗˈu6 ˈɛm ɗˈa2ŋ tʃˈyəɜc, ˈɛm ɲˈɛɜt̪ kˌaːɜj nˈa2j vˈo ɗˈa2ŋ sˈaw tˈy4 kˈɔj."
+  },
+  {
+   "text": "Thật, mà quần lót em ướt nhẹp rồi nè, tối nay anh liệu hồn.",
+   "out": "thật, mà quần lót em ướt nhẹp rồi nè, tối nay anh liệu hồn. ## tˈə6t̪, mˌaː2 kwˈə2n lˈɔɜt̪ ˈɛm ˈyəɜt̪ ɲˈɛ6p ɹˈo2j nˈɛ2, t̪ˈoɜj nˈaj ˈe-ɲ lˈiɛ6w hˈo2n."
+  },
+  {
+   "text": "Anh trói tay em vào đầu giường nhé, em có chịu không?",
+   "out": "anh trói tay em vào đầu giường nhé, em có chịu không? ## ˈe-ɲ tʃˈɔɜj t̪ˈaj ˈɛm vˈaː2w ɗˈə2w zˈyə2ŋ ɲˈɛɜ, ˈɛm kˈɔɜ tʃˈi6w xˌoŋ?"
+  },
+  {
+   "text": "Chơi lớn vậy luôn, nhớ bôi trơn kỹ, đau là nói anh rút ra.",
+   "out": "chơi lớn vậy luôn, nhớ bôi trơn kỹ, đau là nói anh rút ra. ## tʃˈəːj lˈəːɜn vˈəɪ6 lˈuən, ɲˈəːɜ bˈoj tʃˈəːn kˈi5, ɗˈaw lˌaː2 nˈɔɜj ˈe-ɲ ɹˈuɜt̪ ɹˈaː."
+  },
+  {
+   "text": "Cởi áo ngực ra đi, anh muốn mút vú em.",
+   "out": "cởi áo ngực ra đi, anh muốn mút vú em. ## kˈəː4j ˈaːɜw ŋˈy6c ɹˈaː ɗˈi, ˈe-ɲ mˈuəɜn mˈuɜt̪ vˈuɜ ˈɛm."
+  },
+  {
+   "text": "Xuống nữa đi anh... em mới tắm rồi, thơm lắm đó.",
+   "out": "xuống nữa đi anh. em mới tắm rồi, thơm lắm đó. ## sˈuəɜŋ nˈyə5 ɗˈi ˈe-ɲ. | ˈɛm mˈəːɜj t̪ˈaɜm ɹˈo2j, tˈəːm lˈaɜm ɗˈɔɜ."
+  },
+  {
+   "text": "Sướng tê cả người... chậm thôi không anh ra mất bây giờ.",
+   "out": "sướng tê cả người. chậm thôi không anh ra mất bây giờ. ## sˈyəɜŋ t̪ˈe kˈaː4 ŋˈyə2j. | tʃˈə6m tˈoj xˌoŋ ˈe-ɲ ɹˈaː mˈəɜt̪ bˈəɪ zˈəː2."
+  }
+ ],
+ "learned": {
+  "vnexpress": "vnˈɛkspɹɛs",
+  "qwrt": "kjˈuwɹət",
+  "bcd": "bˈikˈdʃd",
+  "tivi": "tˈɪvi",
+  "vincom": "vˈɪŋkɑːm"
+ }
+}

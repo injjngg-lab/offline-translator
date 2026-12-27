@@ -41,7 +41,7 @@ struct Sess {
 };
 
 // 输出张量 → Java 数组，形状写进 jout（最多 4 维，不足补 0）；用完就放掉 out
-jfloatArray toFloats(JNIEnv* je, OrtValue* out, jlongArray jout) {
+jfloatArray toFloats(JNIEnv* je, OrtValue* out, jlongArray jout, size_t maxDims = 4) {
     const OrtApi* a = api();
     OrtTensorTypeAndShapeInfo* info = nullptr;
     ok(a->GetTensorTypeAndShape(out, &info), "GetTensorTypeAndShape");
@@ -53,9 +53,9 @@ jfloatArray toFloats(JNIEnv* je, OrtValue* out, jlongArray jout) {
     ONNXTensorElementDataType type = ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT;
     ok(a->GetTensorElementType(info, &type), "GetTensorElementType");
     a->ReleaseTensorTypeAndShapeInfo(info);
-    jlong o4[4] = {0, 0, 0, 0};
-    for (size_t i = 0; i < dims && i < 4; ++i) o4[i] = os[i];
-    je->SetLongArrayRegion(jout, 0, 4, o4);
+    jlong o8[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    for (size_t i = 0; i < dims && i < maxDims && i < 8; ++i) o8[i] = os[i];
+    je->SetLongArrayRegion(jout, 0, static_cast<jsize>(maxDims < 8 ? maxDims : 8), o8);
     void* raw = nullptr;
     ok(a->GetTensorMutableData(out, &raw), "GetTensorMutableData");
     jfloatArray res = je->NewFloatArray(static_cast<jsize>(count));
@@ -253,13 +253,14 @@ Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunNamed(JNIEnv* je, jclass, 
     return toFloats(je, outs[0], jout);
 }
 
-// 同上，一次取多个输出（英语 nano-edge 的三个小模型各有两三个输出）。jout 长度 = 4 × 输出个数，依次放每个输出的形状。
+// 同上，一次取多个输出（英语 nano-edge 的三个小模型各有两三个输出；越南语 VietTiny 一段段合成，每次带回十来个状态）。
+// jout 长度 = 8 × 输出个数，依次放每个输出的形状（最多 8 维，不足的补 0）。
 extern "C" JNIEXPORT jobjectArray JNICALL
 Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunMulti(JNIEnv* je, jclass, jlong h, jobjectArray jnames, jintArray jkinds,
                                                              jobjectArray jdatas, jobjectArray jshapes, jobjectArray joutNames,
                                                              jlongArray jout) {
     const jsize no = joutNames ? je->GetArrayLength(joutNames) : 0;
-    if (no <= 0 || je->GetArrayLength(jout) < no * 4) return nullptr;
+    if (no <= 0 || je->GetArrayLength(jout) < no * 8) return nullptr;
     std::vector<std::string> names(no);
     for (jsize i = 0; i < no; ++i) {
         auto js = static_cast<jstring>(je->GetObjectArrayElement(joutNames, i));
@@ -269,12 +270,12 @@ Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunMulti(JNIEnv* je, jclass, 
     std::vector<OrtValue*> outs;
     if (!runByName(je, h, jnames, jkinds, jdatas, jshapes, names, outs)) return nullptr;
     jobjectArray res = je->NewObjectArray(no, je->FindClass("[F"), nullptr);
-    jlongArray one = je->NewLongArray(4);
+    jlongArray one = je->NewLongArray(8);
     for (jsize i = 0; i < no; ++i) {
-        jfloatArray f = toFloats(je, outs[i], one);
-        jlong o4[4];
-        je->GetLongArrayRegion(one, 0, 4, o4);
-        je->SetLongArrayRegion(jout, i * 4, 4, o4);
+        jfloatArray f = toFloats(je, outs[i], one, 8);
+        jlong o8[8];
+        je->GetLongArrayRegion(one, 0, 8, o8);
+        je->SetLongArrayRegion(jout, i * 8, 8, o8);
         if (res && f) je->SetObjectArrayElement(res, i, f);
         if (f) je->DeleteLocalRef(f);
     }

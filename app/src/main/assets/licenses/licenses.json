@@ -77,6 +77,13 @@
     "file": "nano-edge-en.txt"
   },
   {
+    "name": "VietTiny-TTS 越南语朗读模型与读音词典",
+    "usage": "朗读：越南语",
+    "license": "Apache-2.0",
+    "url": "https://github.com/quzanh1130/VietTiny-TTS",
+    "file": "viettiny-vi.txt"
+  },
+  {
     "name": "Meta MMS 泰语朗读模型（MMS-TTS tha）",
     "usage": "朗读：泰语（可选下载，仅限个人非商业使用）",
     "license": "CC BY-NC 4.0（禁止商用）",

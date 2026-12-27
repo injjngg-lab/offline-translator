@@ -676,6 +676,22 @@ object ModelCatalog {
     )
 
     /**
+     * 越南语朗读（D-002R）：VietTiny-TTS（Apache-2.0，24 kHz，共约 8 MB）。同批 200 句回听字错 8.6%（原来的 Supertonic 3 是 9.3%），
+     * 电脑上合成快约 5 倍，体积小二十倍；第一段只合成两个音就出声。数字、日期、钟点、电话、单位、英文词它自带的读音转换都能念。
+     * sherpa-onnx 不认它：读音转换在 tts/ViG2p（词典随本包下载），模型直接用 onnxruntime 跑（tts/VietTinyVoice）。
+     * 音色只带两个：男声 hai_dang（默认）、女声 ngoc_huyen。没下载或加载失败时越南语照旧用 Supertonic（见 Speaker.offlinePackFor）。
+     */
+    val TTS_VI = ModelPack(
+        "tts-vi-viettiny", trKey("朗读：越南语（VietTiny）"), 8,
+        listOf(
+            "models/viettiny/viettiny_int8.onnx", "models/viettiny/viettiny_rhythm.onnx", "models/viettiny/vocab.json",
+            "models/viettiny/voices/hai_dang.bin", "models/viettiny/voices/ngoc_huyen.bin", "web/lexicon.txt.gz", "web/letters.onnx",
+        ).map {
+            RemoteFile("https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/$it", false, it.substringAfterLast('/'))
+        },
+    )
+
+    /**
      * 泰语离线朗读（可选）：Meta MMS 泰语 VITS（sherpa-onnx 转换版 vits-mms-tha，包内 model.onnx、tokens.txt）。
      * 泰语默认用手机系统朗读；只有手机没有泰语语音、且用户下载了本包时才用它（回听实测错误率 9.2%、实时率 0.66）。
      * 不在任何必需下载清单里，只在“全部模型”里作为可选项出现。
@@ -1039,7 +1055,8 @@ object ModelCatalog {
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
         // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
         Lang.EN -> TTS_EN
-        Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
+        Lang.VI -> TTS_VI
+        Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
         Lang.TH -> TTS_TH
         Lang.LO -> TTS_LO_MMS
@@ -1114,5 +1131,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS]、[TTS_TH_M] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER)
+        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER)
 }

@@ -62,3 +62,10 @@ ocr-rec-hi	https://github.com/injjngg-lab/offline-translator/releases/download/m
 ocr-rec-lo	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-lo.tar.bz2
 ocr-rec-vi	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-vi.tar.bz2
 speaker-campplus	https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx
+tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/models/viettiny/viettiny_int8.onnx
+tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/models/viettiny/viettiny_rhythm.onnx
+tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/models/viettiny/vocab.json
+tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/models/viettiny/voices/hai_dang.bin
+tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/models/viettiny/voices/ngoc_huyen.bin
+tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/web/lexicon.txt.gz
+tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/web/letters.onnx

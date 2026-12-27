@@ -300,3 +300,160 @@ internal class NanoEdgeVoice(dir: File, cache: File, threads: Int, private val v
         }
     }
 }
+
+/**
+ * 越南语 VietTiny（Chotu-TTS v0.3 改的 600 多万参数小模型，Apache-2.0，24 kHz，男女多个音色）：
+ * 先让节奏模型把整段读一遍（每个音多长、哪里停顿），再由主模型一小段一小段往外出声音——第一段只有两个音，
+ * 所以开口很快；段与段之间的记忆（十一个状态）每次带出来、下次喂回去。读音转换在 [ViG2p]。
+ * [dir] 里是两个模型、vocab.json、读音词典 lexicon.txt.gz、猜生词读音的 letters.onnx 和各音色的 .bin。
+ */
+internal class VietTinyVoice(dir: File, threads: Int, private val voice: () -> String) : Voice {
+    private val vocab = HashMap<Char, Long>()
+    private val voices = HashMap<String, FloatArray>()
+    private val models = ArrayList<OrtModel>()
+    private val model: OrtModel
+    private val rhythm: OrtModel
+    private val letters: OrtModel?
+    private val g2p: ViG2p
+
+    init {
+        JSONObject(File(dir, "vocab.json").readText(Charsets.UTF_8)).let { o -> for (k in o.keys()) if (k.length == 1) vocab[k[0]] = o.getLong(k) }
+        dir.listFiles { f -> f.name.endsWith(".bin") }?.forEach { f ->
+            val bb = java.nio.ByteBuffer.wrap(f.readBytes()).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            voices[f.name.removeSuffix(".bin")] = FloatArray(bb.remaining() / 4) { bb.getFloat(it * 4) }
+        }
+        if (voices.isEmpty()) throw IOException("VietTiny 越南语朗读模型缺少音色文件")
+        fun open(name: String, n: Int): OrtModel {
+            val m = OrtModel(File(dir, name).path, n)
+            models += m
+            if (!m.ok) {
+                release()
+                throw IOException("VietTiny 越南语朗读模型加载失败：$name")
+            }
+            return m
+        }
+        model = open("viettiny_int8.onnx", threads)
+        rhythm = open("viettiny_rhythm.onnx", 1)   // 原版也只给它一个线程：再开一池等着的线程反而拖慢主模型
+        // 猜生词读音的小模型是锦上添花：加载不了就用词典碎片拼
+        letters = File(dir, "letters.onnx").takeIf { it.exists() }?.let { f -> OrtModel(f.path, 1).also { models += it }.takeIf { it.ok } }
+        g2p = File(dir, "lexicon.txt.gz").inputStream().use { ViG2p(it, ::guessSounds) }
+    }
+
+    private fun guessSounds(word: String): String? {
+        val m = letters ?: return null
+        val ids = LongArray(word.length) { ViG2p.LETTERS.indexOf(word[it]).coerceAtLeast(0).toLong() }
+        val out = m.runMulti(listOf(Triple("letters", ids, longArrayOf(1, ids.size.toLong()))), listOf("sounds"))?.get(0) ?: return null
+        return ViG2p.decodeLetters(out.first, out.second[1].toInt(), out.second[2].toInt(), g2p.sounds)
+    }
+
+    override fun sampleRate(): Int = 24000
+
+    /** 测试用：写成词之后的样子 ## 各句读音符号，写法和电脑对照版 tests/bench/vi_g2p.py 的输出相同 */
+    internal fun describe(text: String): String = g2p.normalize(text) + " ## " + g2p.phonemes(text).joinToString(" | ")
+
+    override fun generate(text: String, config: GenerationConfig, onChunk: AudioChunkCallback?): Int {
+        val vec = voices[voice()] ?: voices[DEFAULT_VOICE] ?: voices.values.first()
+        // 模型本身没有语速开关：把节奏模型给的每个音的时长（对数）整体挪一下，实测 1.2 倍出来约 1.15 倍、1.5 倍约 1.43 倍
+        val shift = kotlin.math.ln(config.speed.coerceIn(0.5f, 2.0f))
+        var total = 0
+        var first = true
+        for (p in passages(g2p.phonemes(text))) {
+            if (!first) {
+                val gap = FloatArray((sampleRate() * PAUSE).toInt())
+                total += gap.size
+                if (onChunk != null && onChunk(gap) == 0) return total
+            }
+            first = false
+            val ids = LongArray(p.length + 2)
+            var n = 1
+            for (c in p) vocab[c]?.let { ids[n++] = it }
+            val (count, go) = synth(ids.copyOf(n + 1), vec, shift, onChunk)
+            total += count
+            if (!go) return total
+        }
+        return total
+    }
+
+    /** 一段读音编号 → 声音，一小段一小段交给 [onChunk]；返回（采样点数，是否继续） */
+    private fun synth(ids: LongArray, vec: FloatArray, shift: Float, onChunk: AudioChunkCallback?): Pair<Int, Boolean> {
+        val n = ids.size
+        val vecShape = longArrayOf(1, vec.size.toLong())
+        val r = rhythm.runMulti(
+            listOf(Triple("phonemes", ids, longArrayOf(1, n.toLong())), Triple("voice_vec", vec, vecShape)), listOf("hint", "log_dur"),
+        ) ?: throw IOException("VietTiny 越南语朗读合成失败（节奏）")
+        val hint = r[0].first
+        val d = r[0].second[2].toInt()
+        val logDur = r[1].first
+        if (shift != 0f) for (i in logDur.indices) logDur[i] -= shift
+        val data = arrayOfNulls<Any>(STATES.size)
+        val shapes = arrayOfNulls<LongArray>(STATES.size)
+        for ((i, st) in STATES.withIndex()) {
+            val size = st.shape.fold(1L) { a, b -> a * b }.toInt()
+            data[i] = if (st.int) LongArray(size) else FloatArray(size)
+            shapes[i] = st.shape
+        }
+        val outNames = listOf("audio_chunk") + STATES.map { "new_" + it.name }
+        var total = 0
+        var pos = 0
+        var chunk = 2
+        while (pos < n) {
+            val commit = minOf(chunk, n - pos)
+            val w = minOf(n, pos + commit + LOOKAHEAD) - pos
+            val inputs = ArrayList<Triple<String, Any, LongArray>>(5 + STATES.size)
+            inputs += Triple("phoneme_chunk", ids.copyOfRange(pos, pos + w), longArrayOf(1, w.toLong()))
+            inputs += Triple("voice_vec", vec, vecShape)
+            inputs += Triple("commit_len", longArrayOf(commit.toLong()), longArrayOf(1))
+            inputs += Triple("hint", hint.copyOfRange(pos * d, (pos + w) * d), longArrayOf(1, w.toLong(), d.toLong()))
+            inputs += Triple("log_dur", logDur.copyOfRange(pos, pos + w), longArrayOf(1, w.toLong()))
+            for ((i, st) in STATES.withIndex()) inputs += Triple(st.name, data[i]!!, shapes[i]!!)
+            val out = model.runMulti(inputs, outNames) ?: throw IOException("VietTiny 越南语朗读合成失败")
+            for ((i, st) in STATES.withIndex()) {
+                val (v, shape) = out[i + 1]
+                data[i] = if (st.int) LongArray(v.size) { v[it].toLong() } else v
+                shapes[i] = shape.copyOf(st.shape.size)
+            }
+            pos += commit
+            chunk += 8
+            val audio = out[0].first
+            if (audio.isNotEmpty()) {
+                total += audio.size
+                if (onChunk != null && onChunk(audio) == 0) return total to false
+            }
+        }
+        return total to true
+    }
+
+    override fun release() {
+        models.forEach { it.close() }
+    }
+
+    private class State(val name: String, val int: Boolean, vararg dims: Long) {
+        val shape: LongArray = dims
+    }
+
+    companion object {
+        /** 男声（盲听时用户听的就是它）和女声：这两个音色额外学过讲故事的节奏，原仓库说它俩最自然 */
+        const val DEFAULT_VOICE = "hai_dang"
+        const val FEMALE_VOICE = "ngoc_huyen"
+        private const val LOOKAHEAD = 160   // 主模型每段往后多看 160 个音，句尾的语调才跟得上
+        private const val PASSAGE = 330     // 一口气念的音数上限（训练时的段落长度）
+        private const val PAUSE = 0.2f      // 两段之间停多少秒
+
+        /** 主模型段与段之间的记忆：名字、是不是整数、起始形状（全 0）。输出叫 new_<名字>，形状不变 */
+        private val STATES = listOf(
+            State("enc_kv", false, 4, 2, 1, 4, 60, 24), State("dec_kv", false, 4, 2, 1, 4, 122, 40), State("enc_pos", true, 1),
+            State("dec_pos", true, 1), State("feat_buf", false, 1, 1, 88), State("stem_buf", false, 1, 88, 2),
+            State("conv_buf", false, 1, 256, 44), State("phase_state", false, 1), State("pulse_buf", false, 1, 450),
+            State("noise_buf", false, 1, 2550), State("ola_buf", false, 1, 2, 900),
+        )
+
+        /** 相邻的短句并成一段念，语气才连得上 */
+        internal fun passages(sentences: List<String>): List<String> {
+            val out = ArrayList<String>()
+            for (s in sentences) {
+                if (out.isNotEmpty() && out.last().length + 1 + s.length <= PASSAGE) out[out.size - 1] = out.last() + " " + s else out += s
+            }
+            return out
+        }
+    }
+}
