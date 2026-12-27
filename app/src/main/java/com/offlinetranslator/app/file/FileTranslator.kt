@@ -17,6 +17,8 @@ object FileSegmenter {
     const val THRESHOLD = 0.4f
     const val SILENCE = 0.6f
     const val MAX_SPEECH = 12f
+    /** 边解码边切时留多少秒原声（一句最长 12 秒，切完前最多再晚 1 秒左右） */
+    const val KEEP_SEC = 20f
 
     class Piece(val start: Double, val end: Double, val samples: FloatArray)
 
@@ -40,5 +42,73 @@ object FileSegmenter {
         }
         add(gate.finish())
         return out
+    }
+
+    /**
+     * 边解码边切句（审查遗留 C8）：一块一块喂声音，切好的句子马上交出去，不攒整段声音；规则和 [segment] 一样
+     * （TEN 听 [AutoGain] 放大过的声音，切出来的是原声）。只留最近 [KEEP_SEC] 秒原声（一句最长 [MAX_SPEECH] 秒，够用）。
+     * 同一个对象只在一个协程里按顺序用。
+     */
+    class Streaming(private val vad: TenVad, private val rate: Int = AudioFileDecoder.TARGET_RATE) : AutoCloseable {
+        private val gain = AutoGain()
+        private val gate = SpeechGate(THRESHOLD, SILENCE, maxSpeech = MAX_SPEECH)
+        /** 不够一个窗口（512 个样本）的尾巴，等下一块凑齐再喂 */
+        private val rest = FloatArray(WINDOW)
+        private var restN = 0
+        /** 原声：buf[0] 是第 [base] 个采样点 */
+        private var buf = FloatArray(rate * 4)
+        private var bufN = 0
+        private var base = 0L
+        /** 真正读到的采样点数（最后补的 0 不算） */
+        private var real = 0L
+
+        private fun keep(w: FloatArray) {
+            val keepN = (KEEP_SEC * rate).toInt()
+            if (bufN + w.size > keepN) {
+                val drop = bufN + w.size - keepN
+                System.arraycopy(buf, drop, buf, 0, bufN - drop); bufN -= drop; base += drop
+            }
+            if (bufN + w.size > buf.size) buf = buf.copyOf(maxOf(buf.size * 2, bufN + w.size))
+            System.arraycopy(w, 0, buf, bufN, w.size); bufN += w.size
+        }
+
+        private fun cut(r: LongRange?, out: MutableList<Piece>) {
+            if (r == null) return
+            val from = maxOf(r.first, base)
+            val to = minOf(r.last + 1, real, base + bufN)
+            if (to > from) out += Piece(from.toDouble() / rate, to.toDouble() / rate, buf.copyOfRange((from - base).toInt(), (to - base).toInt()))
+        }
+
+        private fun window(w: FloatArray, out: MutableList<Piece>) {
+            keep(w)
+            val x = w.copyOf()
+            gain.push(x)   // 放大的是给说话检测听的那份，切出来的仍是原声
+            cut(gate.push(vad.window(x)), out)
+        }
+
+        fun accept(chunk: FloatArray): List<Piece> {
+            val out = ArrayList<Piece>()
+            real += chunk.size
+            var i = 0
+            if (restN > 0) {
+                val k = minOf(WINDOW - restN, chunk.size)
+                System.arraycopy(chunk, 0, rest, restN, k); restN += k; i = k
+                if (restN < WINDOW) return out
+                window(rest.copyOf(), out); restN = 0
+            }
+            while (chunk.size - i >= WINDOW) { window(chunk.copyOfRange(i, i + WINDOW), out); i += WINDOW }
+            if (i < chunk.size) { System.arraycopy(chunk, i, rest, 0, chunk.size - i); restN = chunk.size - i }
+            return out
+        }
+
+        /** 文件读完：最后不满一窗的补 0（和 [segment] 一样），再把还没说完的那句交出来 */
+        fun finish(): List<Piece> {
+            val out = ArrayList<Piece>()
+            if (restN > 0) { window(rest.copyOf(restN).copyOf(WINDOW), out); restN = 0 }
+            cut(gate.finish(), out)
+            return out
+        }
+
+        override fun close() {}
     }
 }

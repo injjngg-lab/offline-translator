@@ -125,6 +125,15 @@ def shard(items, spec):
     return [x for i, x in enumerate(items) if i % n == k - 1]
 
 
+def freeze(pieces, entries, src):
+    """新定稿的那几段换成冻结的段：整片定稿就沿用原来的段；只定了前半（半句留到下一段，App TurnWindow.commit 的 hold）时
+    按原来的段对齐切出前半，不能把整片（含半句）都冻住——否则半句会被翻两次（D-037L 前这里有这个毛病）"""
+    done = lb.join_all(entries, src)
+    if not pieces or lb.join_all(pieces, src) == done:
+        return [p for p in pieces if p]
+    return [x for x in lb.split_prev(done, pieces, src) if x] or [done]
+
+
 # ---------------------------------------------------------------- 翻译做法
 def run_pieces(tr, steps, src, tgt, ctx_n=2):
     """按段增量（App TurnWindow.splitOpen）：tr(段, 上文元组) → (译文, ms)；上文为空元组时不带上文"""
@@ -133,7 +142,7 @@ def run_pieces(tr, steps, src, tgt, ctx_n=2):
     frozen, prev_committed, pieces = [], 0, []
     for committed, open_text, _, ids in steps:
         if len(committed) > prev_committed:
-            frozen += [p for p in pieces if p]
+            frozen += freeze(pieces, committed[prev_committed:], src)
             prev_committed = len(committed)
             pieces = []
         new = [x for x in lb.split_prev(open_text, pieces, src) if x] if pieces and len(ids) > 1 else [open_text.strip()]
@@ -154,18 +163,22 @@ def run_pieces(tr, steps, src, tgt, ctx_n=2):
     return displays, step_ms
 
 
-def smart_steps(pieces, texts, rule, lang):
-    """按意思切段（D-001D）的每一步：每段单独定稿，停在半句上的半句留到下一段（TurnWindow + SentenceJoin）。格式同 window_steps"""
+def smart_steps(pieces, texts, rule, lang, carry_old=False):
+    """按意思切段（D-001D）的每一步：每段单独定稿，停在半句上的半句留到下一段（TurnWindow + SentenceJoin）。格式同 window_steps
+    carry_old：D-037L 之前的接法（中文没句号整段当半句、上限 60 字、可连环接），做对照用"""
     import seam_merge
     import smart_cut as sc
-    steps, committed, tail, end, carry = [], [], "", -10 * SR, ""
+    steps, committed, tail, end, carry, why = [], [], "", -10 * SR, "", ""
     for i, (p, (t, dt)) in enumerate(zip(pieces, texts)):
         t = t.strip()
         if tail and t:
-            head, half = sc.split_tail(tail, lang)
-            chained = bool(carry) and half.startswith(carry)   # 接上来的半句整片还没说完：不再往下接（D-037L）
+            head, half = sc.split_tail(tail, lang, old=carry_old)
+            chained = bool(carry) and half.startswith(carry) and not carry_old   # 接上来的半句整片还没说完：不再往下接（D-037L）
             carry = ""
-            if not chained and (p["b"] - end) / SR < 2 and sc.joins(rule, tail, t) and (len(half) <= 20 if lang == "zh" else len(half.split()) <= 40):
+            zh_max = 60 if carry_old else 20
+            # 中文上一段在真停顿处切的（pause-*，人至少停了 0.45 秒）、半句又收得住：不接（TurnWindow.endPaused，12-27 真机 cb24401）
+            paused = lang == "zh" and not carry_old and why.startswith("pause") and rule.finished(half)
+            if not chained and not paused and (p["b"] - end) / SR < 2 and sc.joins(rule, tail, t) and (len(half) <= zh_max if lang == "zh" else len(half.split()) <= 40):
                 if head:
                     committed.append(head)
                 half = half.rstrip(". ?!…,。！？，、")
@@ -179,7 +192,7 @@ def smart_steps(pieces, texts, rule, lang):
                     t = half + " " + " ".join(w)
             else:
                 committed.append(tail)
-        tail, end = t or tail, p["e"]
+        tail, end, why = t or tail, p["e"], p.get("why", "")
         steps.append((list(committed), tail, dt, [i]))
     return steps
 
@@ -190,7 +203,7 @@ def miss_counts(steps, src, ctx_n=2):
     frozen, prev_committed, pieces = [], 0, []
     for committed, open_text, _, ids in steps:
         if len(committed) > prev_committed:
-            frozen += [p for p in pieces if p]
+            frozen += freeze(pieces, committed[prev_committed:], src)
             prev_committed = len(committed)
             pieces = []
         new = [x for x in lb.split_prev(open_text, pieces, src) if x] if pieces and len(ids) > 1 else [open_text.strip()]
@@ -292,7 +305,7 @@ def cmd_run(a):
                 seg_out = [asr(s) for s in segs]
             seg_texts = [t for t, _ in seg_out]
             win = lb.open_seconds(lang)   # App TurnWindow.openSecondsFor（D-016：中文 10 秒，英语 20 秒）
-            steps = smart_steps(smart, seg_out, ac._smart[lang][1], lang) if smart is not None else lb.window_steps(segs, asr, win)
+            steps = smart_steps(smart, seg_out, ac._smart[lang][1], lang, a.carry_old) if smart is not None else lb.window_steps(segs, asr, win)
             ref_src = lb.join_all(st["src"], lang)
             a0 = lb.join_all(seg_texts, lang)
             a1 = lb.join_all(steps[-1][0] + [steps[-1][1]], lang)
@@ -578,6 +591,7 @@ def main():
     p.add_argument("--packs")
     p.add_argument("--extra-win", help="另外再算这些整轮窗口秒数的识别（逗号分隔），对照 App 现用窗口")
     p.add_argument("--asr-only", action="store_true", help="只测识别，不翻译")
+    p.add_argument("--carry-old", action="store_true", help="半句接续用 D-037L 之前的接法（对照）")
     p.add_argument("--runs", help="只跑这几种翻译做法（逗号分隔，如 VP,VH）；空为全部")
     p.add_argument("--mt-all-packs", action="store_true", help="高质量档识别结果也跑混元的 M0/M4p（默认只跑第一个识别模型）")
     p = sub.add_parser("score")

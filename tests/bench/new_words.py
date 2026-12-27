@@ -158,13 +158,17 @@ class NewWords:
             return text, []
         if _PH.search(text):
             return self._mix_pl(text, src, tgt, intimate, rest), []
-        out, last, ins = [], 0, []
+        out, last, ins, prev_ph = [], 0, [], False
         for a, b, e in hs:
             if a < last:   # 被前一个词条带上的中心名词（见下）
                 continue
             t = e["tr"].get(tgt)
             out.append(text[last:a])
-            if t and (force or tgt in e.get("ph", ())):
+            # N1（12-27）：紧挨着上一个占位符的（“these Z1 Z2 go live”）不再用占位符、直接写译法：两个占位符连着小模型没有中心词，
+            # 会自己补一个（团播直播间→“8000 台 Z1 设备”）；写成“Z1 直播间”就对了。force（评测全用占位符）不管
+            adj = prev_ph and not text[last:a].strip()
+            prev_ph = bool(t and (force or tgt in e.get("ph", ())) and (force or not adj))
+            if prev_ph:
                 ins.append((f"Z{len(ins) + 1}", t))
                 if a > 0 and text[a - 1].isascii() and text[a - 1].isalnum():   # 别和前后的拉丁字母、数字连成一个词
                     out.append(" ")
@@ -355,17 +359,8 @@ def en_keep():
     return _EN_KEEP
 
 
-# D-009W 交叉评审（云端运行 51739427325，两判官 + 裁定）：只因“生词原样保留”改动的英→中 80 句，整句意思变差 46、变好 1、一样 33
-# （unpierceable、teensiest、错拼的 funneral 等被留成英文，中文读者看不懂）。按用户 12-25“最后影响的词就删了”关掉；专名、新词照常走词表。
-KEEP_OOV = False
-
-
-def keep_terms(text, src, tgt, intimate=False):
-    """D-004W：英语原文里不认识的词（en_sound.oov_mask 认定的，最多 3 个）补“X 翻译成 X”，让混元原样保留不意译；亲密模式开着不加。与 NewWords.keepTerms 一致"""
-    if not KEEP_OOV or src != "en" or tgt == "en" or intimate:
-        return []
-    import en_sound
-    return [(w, w) for _, w in en_sound.oov_mask(text, en_keep())[1]]
+# “生词原样保留”（KEEP_OOV，补“X 翻译成 X”）：D-009W 交叉评审（云端运行 51739427325）只因它改动的英→中 80 句，整句意思变差 46、变好 1，
+# 按用户 12-25“最后影响的词就删了”关掉后一直没开，第三轮排查 G8 连代码删掉（与 NewWords.kt 一致）；专名、新词照常走词表。
 
 
 def merge(terms, text, src, tgt, intimate=False):
@@ -375,7 +370,7 @@ def merge(terms, text, src, tgt, intimate=False):
         return out
     seen = {a.lower() for a, _ in out}
     n = 0
-    for a, b in lookup(text, src, tgt, intimate or FORCE_INTIMATE) + keep_terms(text, src, tgt, intimate or FORCE_INTIMATE):
+    for a, b in lookup(text, src, tgt, intimate or FORCE_INTIMATE):
         if n >= LIMIT:
             break
         if a not in seen:

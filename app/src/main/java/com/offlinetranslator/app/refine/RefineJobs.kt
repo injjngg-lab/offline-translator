@@ -130,7 +130,7 @@ object RefineJobs {
                 report(id, phase, hearFraction(doneMs + (st - c.start).coerceIn(0, c.durMs)))
                 if (en < span.from || st > span.to) continue
                 val hint = if (auto) null else (RefinePlan.langHint(s, st, en) ?: b)
-                val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(hint, p.samples, accurate = true, pair = a to b) }
+                val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(hint, p.samples, accurate = true, pair = a to b, source = ConversationController.CLIP_REFINE) }
                 if (text.isBlank()) continue
                 val emb = if (voice) withContext(Dispatchers.Default) { controller.speakerEmbedding(p.samples) } else null
                 heard += Heard(st, en, if (lang == a || lang == b) lang else (hint ?: b), text, emb)

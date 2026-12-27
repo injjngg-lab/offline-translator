@@ -128,14 +128,15 @@ def alt_in(alts, text, lang):
 
 
 # 报告里各条件的先后；后三种是 D-011 第 6 项加的“卧室里”的条件（acoustics.EXTRA_CONDITIONS），asr --conds 点名才跑
-ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far")
+ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far", "quiet6", "quiet12")   # G7：小声两栏
 
 
 # ---------------------------------------------------------------- asr
 def load_items(data: Path, lang, limit_real=0, seed=20261214):
     items = []
     rdir = data / "real" / lang
-    real = read_jsonl(rdir / "manifest.jsonl")
+    import text_fix   # E5：文字和录音配错的句子按修正表改，修不了的先不打分
+    real = text_fix.apply(read_jsonl(rdir / "manifest.jsonl"))
     if limit_real < 0:   # 只测合成台词（真人录音照样要在 data 里：人声嘈杂、room 条件拿它当素材）
         real = []
     if limit_real > 0:
@@ -178,12 +179,37 @@ def read_wav(p):
     return w
 
 
+def noise_only_items(lang, per_cat, shard=""):
+    """M4（12-27）：只有噪声、没人说话的录音（噪声库每类固定挑 per_cat 段、每段 8 秒，各语言、各轮都是同一批），
+    按 App 同样的切段和识别跑一遍，量“只有噪声时乱出字”。以前只给俄语、韩语、老挝语单独量过，现在每轮整链路都带。"""
+    import acoustics
+    nb = acoustics.bank()
+    out = []
+    for cat in acoustics.NOISE_CATS + ("talker",):
+        rows = sorted(nb.by.get(cat, []), key=lambda r: r["file"])
+        rng = random.Random(f"noise-only|{cat}")
+        for k, r in enumerate(rng.sample(rows, min(per_cat, len(rows)))):
+            key = f"noise-{cat}-{k:02d}"
+            if in_shard(key, shard):
+                out.append({"id": key, "lang": lang, "source": "noise", "group": "noise", "cat": cat, "text": "",
+                            "noise_row": r})
+    return out
+
+
+def noise_only_wav(it):
+    import acoustics
+    r = it["noise_row"]
+    return acoustics.bank().clip_row(r, SR * 8, np.random.default_rng(zlib.crc32(it["id"].encode())))
+
+
 def cmd_asr(a):
     import acoustics
     lang = a.lang
     items = [x for x in load_items(Path(a.data), lang, a.limit_real) if in_shard(x["id"], a.shard)]
     if a.smoke:
         items = smoke_pick(items, a.smoke)
+    if a.noise_only > 0:   # M4：只有噪声时乱出字（只跑原样一个条件）
+        items += noise_only_items(lang, max(1, a.noise_only // 4) if a.smoke else a.noise_only, a.shard)
     # 成人语境窗口（App：AdultContext.windowActive，最近 6 句里有明确成人话）：用同一段对话前面各句的台词原文判断
     ctx_hot = {}
     if lang == "zh":
@@ -253,12 +279,14 @@ def cmd_asr(a):
     t_start, audio_s, asr_s, n = time.time(), 0.0, 0.0, 0
     for i, it in enumerate(items):
         try:
-            wav = read_wav(it["wav_path"])
+            wav = noise_only_wav(it) if it["source"] == "noise" else read_wav(it["wav_path"])
         except Exception as e:  # noqa
-            print(f"  读不了 {it['wav_path']}：{e}", flush=True)
+            print(f"  读不了 {it.get('wav_path') or it['id']}：{e}", flush=True)
             continue
         for cond in conds:
             if cond != "clean" and it["source"] == "real" and cond not in a.real_conds.split(","):
+                continue
+            if cond != "clean" and it["source"] == "noise":
                 continue
             if all((it["id"], cond, t) in done for t in tiers):
                 continue
@@ -432,7 +460,7 @@ def cmd_mt(a):
                 adult_lexicon.glossary(x, lang, tgt, adult=adult))
             # App 同款（buildPrompt / milmmtPrompt）：泰语民间计时、越南语数字词先改成阿拉伯数字；术语表按原文查
             out.append((ctx_prompt(pre, prompts.spoken_numbers.normalize(x, lang), lang, tgt, ctx), lo,
-                        prompts.milmmt_prompt(x, lang, tgt) if lo else None, x))
+                        prompts.milmmt_prompt(x, lang, tgt) if lo else None, x, tgt, adult))
         return adult, segs, out
 
     # 印地语被写成乌尔都文：先让翻译模型改写成天城文（App: OfflineTranslator.urduToHindi）
@@ -469,10 +497,25 @@ def cmd_mt(a):
         prev_h.append(r["hyp"])
     print(f"== {lang}→{sorted({r['tgt'] for r in rows})}：{len(rows)} 条识别结果，翻译请求 {len(jobs)} 个（正确原文 {len(gold_cache)} 句）", flush=True)
     outs = [None] * len(jobs)
+    tried = {}
+    if a.route == "app":
+        # N1：照 App 快速档路由，能交快速小模型的片段先给它（tests/adult_dialogue/app_route.py）；翻不出来、没过自检的再交混元
+        sys.path.insert(0, str(ROOT / "tests/adult_dialogue"))
+        import app_route
+        runner = app_route.VnxRunner(a.vnx_cli, a.vnx_base, a.vnx_adult or None, a.threads)
+        elig = [i for i, j in enumerate(jobs) if not j[1] and app_route.eligible(lang, j[4], j[5])]
+        for i, (y, ms) in zip(elig, runner.translate([(jobs[i][3], lang, jobs[i][4], jobs[i][5]) for i in elig])):
+            tried[i] = ms
+            if y is not None:
+                outs[i] = {"out": y, "total_ms": ms, "first_ms": None, "model": "vnx-adult" if jobs[i][5] else "vnx"}
+        print(f"  快速档路由：{len(elig)} 段先交快速小模型，{sum(outs[i] is not None for i in elig)} 段用了它的译文", flush=True)
     for use_lo in (False, True):
-        idx = [i for i, j in enumerate(jobs) if j[1] == use_lo]
+        idx = [i for i, j in enumerate(jobs) if j[1] == use_lo and outs[i] is None]
         got = run_cli(a, [jobs[i][2 if use_lo else 0].replace("\n", "\\n") for i in idx], a.model_lo if use_lo else None)
         for i, o in zip(idx, got):
+            if i in tried:
+                o["total_ms"] += tried[i]   # 先试小模型的时间也算上
+                o["model"] = "vnx→hy"
             outs[i] = o
     # 老挝语专用模型给空/原样返回的，换主模型重翻（App: OfflineTranslator.unusable）
     redo = [i for i, j in enumerate(jobs) if j[1] and prompts.unusable(clean(outs[i]["out"]), j[3])]
@@ -485,8 +528,11 @@ def cmd_mt(a):
     for kind, ref, adult, n, tgt in meta:
         part = outs[k:k + n]
         k += n
-        res.append(dict(text=segment.join([clean(o["out"]) for o in part], tgt) if n > 1 else clean(part[0]["out"]),
-                        ms=sum(o["total_ms"] for o in part), first_ms=part[0].get("first_ms"), adult=adult))
+        text = segment.join([clean(o["out"]) for o in part], tgt) if n > 1 else clean(part[0]["out"])
+        if a.route == "app":
+            text = app_route.finish(text, tgt)
+        res.append(dict(text=text, ms=sum(o["total_ms"] for o in part), first_ms=part[0].get("first_ms"), adult=adult,
+                        model="+".join(dict.fromkeys(o.get("model", "hy") for o in part))))
     with open(a.out, "w", encoding="utf-8") as fo:
         for r in rows:
             g = res[r.pop("_gold")]
@@ -494,7 +540,7 @@ def cmd_mt(a):
             j = r.pop("_job", None)
             if j is not None:
                 h = res[j]
-                r.update(mt_hyp=h["text"], mt_ms=h["ms"], mt_first_ms=h["first_ms"], mt_adult=h["adult"])
+                r.update(mt_hyp=h["text"], mt_ms=h["ms"], mt_first_ms=h["first_ms"], mt_adult=h["adult"], mt_model=h["model"])
             else:
                 r.update(mt_hyp="", mt_ms=0, mt_first_ms=None, mt_adult=False)
             r["ref_tgt"] = ref_of(r, lang)
@@ -597,6 +643,31 @@ def entry_section(lang, mt_rows, s, key="entry", title=""):
     return L
 
 
+def noise_only_section(nr, lang, s):
+    """M4：只有噪声的录音里，App 切出段又认出字的比例（越低越好）和总字数，按档位、按噪声类别"""
+    import acoustics
+    L = ["### 只有噪声时乱出字（没人说话的噪声录音，每段 8 秒；越低越好）", "",
+         "| 档位 | 段数 | 切出说话段的 | 出字的段 | 出字比例 | 总字数 | " + " | ".join(acoustics.NOISE_CAT_ZH.get(c, c) for c in acoustics.NOISE_CATS + ("talker",)) + " |",
+         "|---|---|---|---|---|---|" + "---|" * (len(acoustics.NOISE_CATS) + 1)]
+    for t in sorted({r["tier"] for r in nr}, key=lambda t: t != "standard"):
+        rt = [r for r in nr if r["tier"] == t]
+        hit = [r for r in rt if norm_tokens(r["hyp"], lang)]
+        chars = sum(len("".join(norm_tokens(r["hyp"], lang))) for r in rt)
+        per = []
+        for c in acoustics.NOISE_CATS + ("talker",):
+            rc = [r for r in rt if r.get("cat") == c]
+            per.append(f"{sum(1 for r in rc if norm_tokens(r['hyp'], lang))}/{len(rc)}" if rc else "—")
+        rate = round(100 * len(hit) / max(len(rt), 1), 1)
+        L.append(f"| {'快速档' if t == 'standard' else '高质量档'} | {len(rt)} | {sum(1 for r in rt if r.get('nseg'))} | {len(hit)} | {rate}% | {chars} | " + " | ".join(per) + " |")
+        s.setdefault("noise_only", {})[t] = {"n": len(rt), "hit": len(hit), "rate": rate, "chars": chars}
+    L += ["", "音乐电视类里背景常有真人在说话，那一栏出字不全是编出来的；其余几类出字基本都是乱编。"]
+    ex = [r["hyp"] for r in nr if r["hyp"]][:8]
+    if ex:
+        L.append("")
+        L.append("乱出的字举例：" + "；".join(x[:30] for x in ex))
+    return L + [""]
+
+
 def cmd_score(a):
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -648,10 +719,13 @@ def cmd_score(a):
          "- 整链路：COMET（wmt22-comet-da）/chrF；“从原文”= 把正确原文喂给翻译，“从录音”= 把识别结果喂给翻译，差值就是识别造成的损失。"
          "真人语料只有 A 档进翻译打分；合成台词用我们写的中文参考（S 档，只作参考）。", ""]
     for lang in langs:
-        ar = [r for r in asr_rows if r["lang"] == lang]
+        nr = [r for r in asr_rows if r["lang"] == lang and r["source"] == "noise"]
+        ar = [r for r in asr_rows if r["lang"] == lang and r["source"] != "noise"]
         mr = [r for r in mt_rows if r["lang"] == lang]
         s = summary.setdefault(lang, {})
         L += [f"## {LANG_ZH.get(lang, lang)}（{lang}）", ""]
+        if nr:
+            L += noise_only_section(nr, lang, s)
         tiers = sorted({r["tier"] for r in ar}, key=lambda t: t != "standard")
         conds = [c for c in ALL_CONDS if any(r["cond"] == c for r in ar)]   # 卧室三种（close/muffled/room）点名跑了才有
         for t in tiers:
@@ -850,6 +924,8 @@ def main():
     p.add_argument("--limit-real", type=int, default=0, help="每个真人语料最多多少句（0 = 全部；-1 = 不测真人录音，只测合成台词）")
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--no-auto", dest="auto", action="store_false")
+    p.add_argument("--noise-only", type=int, default=25,
+                   help="M4：只有噪声的录音每类最多挑几段（每段 8 秒，噪声库现有 6 类、不够的有几段算几段），量乱出字；0 = 不测。--smoke 时取四分之一")
     p = sp.add_parser("mt")
     p.add_argument("--lang", required=True)
     p.add_argument("--mt-cli", required=True)
@@ -859,6 +935,11 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--mt-tiers", default="standard")
+    p.add_argument("--route", default="hy", choices=["hy", "app"],
+                   help="N1：app = 照 App 快速档路由（该交快速小模型的交它，其余混元）；hy = 全用混元（以前的口径，高质量档）")
+    p.add_argument("--vnx-cli", default="", help="voxnexus-mt-cli（--route app 用）")
+    p.add_argument("--vnx-base", default="", help="快速小模型原版 gguf（普通句）")
+    p.add_argument("--vnx-adult", default="", help="快速小模型成人口语微调版 gguf（成人语境句；不给就用原版）")
     p.add_argument("--mt-conds", default=",".join(ALL_CONDS))
     p.add_argument("--mt-rates", default="", help="只翻合成台词的这几档语速（如 n；空 = 全部）")
     p.add_argument("--mt-ref", type=int, default=400, help="有参考译文的真人语料最多翻多少句（按原文去重）")

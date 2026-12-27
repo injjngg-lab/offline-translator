@@ -33,8 +33,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - 中文改按意思切段（D-006D，[SmartLine]，和对话页同一套，切得快一些）：句子说完才定稿，一直不停地说时在句末回头切。
  * - 灰字用 [LiveCaption.GrayAgreement]：连续两次一致的部分正常显示，新尾巴淡色（不跳，又不多等一拍）。
  * - 识别只有一个“工人”：上一次没识别完，这一拍灰字就跳过；定稿排队，不会丢。
- * - 翻译走 [ConversationController.translateDetached]：按“文档”规则，不进亲密语境（R52★，普通视频不外溢），
- *   也不进对话记录。
+ * - 翻译走 [ConversationController.translateLive] / [ConversationController.translatePolish]，亲密语境跟随亲密模式开关
+ *   （R55，用户 12-24“实时字幕跟随亲密模式开关”，见 ConversationController.captionScope）：开着从第一句起按成人语境，
+ *   关着按“文档”规则（只认这句自己的明确成人说法，普通视频不外溢，R52★）；都不进对话记录。
  * - 声音只在内存里：没定稿的这段最长约 6 秒 + 0.5 秒前置，定稿完就丢（不落盘，用户 12-21）。
  *
  * 线程：[feed] 在内录线程调用；识别、翻译在后台协程；结果通过 [view] 给悬浮窗。
@@ -303,7 +304,7 @@ class CaptionEngine(
                 val lang = spoken
                 val t0 = System.currentTimeMillis()
                 // 喘息、尖叫这类没有内容的声音：当成什么都没听到（不显示、不送翻译）
-                val text = LiveCaption.dropFillers(runCatching { if (smart) controller.captionDraft(lang, clip) else controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
+                val text = LiveCaption.dropFillers(runCatching { if (smart) controller.captionDraft(lang, clip) else controller.recognizeClip(lang, clip, source = ConversationController.CLIP_CAPTION).second }.getOrDefault(""), lang.code)
                     .let { if (LiveCaption.isNoise(it, lang.code)) "" else it }
                 grayAsrMs = System.currentTimeMillis() - t0
                 // 按意思切段是回头切的：认到一半这段切走了，这次的灰字里有已经定稿的字，不要了
@@ -419,7 +420,7 @@ class CaptionEngine(
             try {
                 // 自动判断语言：传 null = 在我的语言和对方语言之间判（ConversationController.recognizeClip）
                 val t0 = System.currentTimeMillis()
-                val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal, piece = clip.piece, prev = lastFinal) }
+                val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal, source = ConversationController.CLIP_CAPTION, piece = clip.piece, prev = lastFinal) }
                     .getOrDefault(spoken to "")
                 finalAsrMs = System.currentTimeMillis() - t0
                 lastFinal = heard
@@ -558,6 +559,8 @@ class CaptionEngine(
     /** 返回（用了多少毫秒，-1 = 没修；结果：none/skipped/same/changed/empty） */
     private suspend fun polish(seg: Int, text: String, from: Lang, to: Lang, late: Boolean = false): Pair<Long, String> {
         if (from == to || !translateOn || closed) return -1L to "none"
+        // C2（12-27）：英→中快的那份是 VoxNexus，混元带前文重翻不比它好（长段测评人工参考 COMET 81.66 对 81.16），处理器时间多约 4 倍，不修
+        if (from to to in NO_POLISH) return -1L to "none"
         return trLock.withLock {
             val ls = _view.value.lines
             if (pendingFinals > 0 || (!late && ls.lastOrNull()?.seg != seg)) {
@@ -626,6 +629,8 @@ class CaptionEngine(
     }
 
     companion object {
+        /** 不再用混元重翻修正的方向（C2，12-27 量过不值） */
+        val NO_POLISH = setOf(Lang.EN to Lang.ZH)
         /** 最近一句字幕翻译的情况（方向、耗时、出错原因），放进“复制诊断信息” */
         @Volatile var lastDiag: String = ""
 

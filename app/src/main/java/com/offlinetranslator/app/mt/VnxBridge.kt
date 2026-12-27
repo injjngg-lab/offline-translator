@@ -36,6 +36,11 @@ object VnxBridge {
      * [prefix]：译文已知的开头（[text] 里前文那部分的译文，D-002N），直接给模型、不重新译，返回和回调的译文里都不含它；没有传 null。
      */
     external fun nativeTranslate(handle: Long, text: String, source: String, target: String, prefix: String?, callback: TextCallback?): String?
+    /**
+     * I2（D-038L）：边说边出的草稿译文。和 [nativeTranslate] 一样带 [prefix]（已上屏的译文），但只返回原文到目前为止撑得住的那截：
+     * 解码时看第 3 层交叉注意力，某个词主要看的是原文最后 [frames] 个词元（后面的话还可能改它）就停（AlignAtt）。失败为 null。
+     */
+    external fun nativeTranslateAligned(handle: Long, text: String, source: String, target: String, prefix: String?, frames: Int): String?
     external fun nativeCancel(handle: Long)
     external fun nativeFree(handle: Long)
 }

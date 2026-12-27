@@ -56,4 +56,38 @@ class SpeechGateTest {
             assertEquals(0, out.size)
         }
     }
+
+    /** 审查遗留 C8 + D-002D：边解码边切（一块块喂、块大小乱七八糟）切出来的句子要和整段切完全一样（起止、原声） */
+    @Test fun streamingMatchesWholeFile() {
+        val bin = listOf("src/main/assets/cut/ten-vad.bin", "app/src/main/assets/cut/ten-vad.bin").map { java.io.File(it) }.first { it.exists() }
+        val rnd = java.util.Random(7)
+        // 一段一段“有声 / 安静”交替：有声部分是带包络的噪声加两个频率，长短不一，最长一段超过 12 秒（逼出强制切）
+        val parts = listOf(0.8, 2.5, 1.2, 0.4, 14.0, 1.5, 3.0, 0.7, 0.3)
+        val sig = ArrayList<Float>()
+        parts.forEachIndexed { k, sec ->
+            val n = (sec * 16000).toInt()
+            for (j in 0 until n) {
+                val t = j / 16000.0
+                sig += if (k % 2 == 1) ((0.2 * kotlin.math.sin(2 * Math.PI * 180 * t) + 0.1 * kotlin.math.sin(2 * Math.PI * 900 * t) +
+                    0.05 * rnd.nextGaussian()) * (0.6 + 0.4 * kotlin.math.sin(2 * Math.PI * 4 * t))).toFloat()
+                else (0.002 * rnd.nextGaussian()).toFloat()
+            }
+        }
+        val x = sig.toFloatArray().copyOf(sig.size + 300)   // 结尾不满一窗
+        val whole = com.offlinetranslator.app.file.FileSegmenter.segment(com.offlinetranslator.app.cut.TenVad.read(bin.readBytes()), x.copyOf())
+        val streamed = ArrayList<com.offlinetranslator.app.file.FileSegmenter.Piece>()
+        com.offlinetranslator.app.file.FileSegmenter.Streaming(com.offlinetranslator.app.cut.TenVad.read(bin.readBytes())).use { seg ->
+            var i = 0
+            while (i < x.size) {
+                val n = minOf(1 + rnd.nextInt(5000), x.size - i)
+                streamed += seg.accept(x.copyOfRange(i, i + n)); i += n
+            }
+            streamed += seg.finish()
+        }
+        assertEquals(whole.size, streamed.size)
+        whole.zip(streamed).forEach { (a, b) ->
+            assertEquals(a.start, b.start, 1e-9); assertEquals(a.end, b.end, 1e-9)
+            assertArrayEquals(a.samples, b.samples, 0f)
+        }
+    }
 }

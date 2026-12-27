@@ -1,0 +1,82 @@
+{
+ "source": "FLEURS (google/fleurs), CC-BY-4.0；一键自测（清单第十节 M1）用的内置录音",
+ "clips": {
+  "zh": {
+   "sec": 15.7,
+   "ids": [
+    "zh-fleurs-00003",
+    "zh-fleurs-00006"
+   ],
+   "text": [
+    "他没有设定削减数额，只是表示将根据中国的经济产出来决定数额。",
+    "合金基本上由两种或以上金属混合而成。不要忘记一点，元素周期表上有很多元素。"
+   ]
+  },
+  "ko": {
+   "sec": 15.3,
+   "ids": [
+    "ko-fleurs-00013",
+    "ko-fleurs-00026"
+   ],
+   "text": [
+    "찬드라 셰카르 솔랑키 경찰서장은 피고인이 얼굴을 가린 채 법정에 나왔다고 말했다.",
+    "오늘날 날개를 접을 수 없는 곤충은 잠자리와 파리밖에 없습니다."
+   ]
+  },
+  "en": {
+   "sec": 13.8,
+   "ids": [
+    "en-fleurs-00002",
+    "en-fleurs-00003"
+   ],
+   "text": [
+    "He did not set a figure for the cuts, saying they will be made based on China's economic output.",
+    "He did not set a figure for the cuts, saying they will be made based on China's economic output."
+   ]
+  },
+  "ja": {
+   "sec": 14.8,
+   "ids": [
+    "ja-fleurs-00032",
+    "ja-fleurs-00035"
+   ],
+   "text": [
+    "現在、翅を折り返すことができない昆虫はトンボとカゲロウのみです。",
+    "エアロスミスはツアーで予定していたコンサートを中止しました。"
+   ]
+  },
+  "vi": {
+   "sec": 15.3,
+   "ids": [
+    "vi-fleurs-00011",
+    "vi-fleurs-00013"
+   ],
+   "text": [
+    "Vặn hai cục bột khô với nhau, rồi bóp chúng thành một viên cầu bằng tay ướt, sạch.",
+    "Vặn hai cục bột khô với nhau, rồi bóp chúng thành một viên cầu bằng tay ướt, sạch."
+   ]
+  },
+  "th": {
+   "sec": 13.9,
+   "ids": [
+    "th-fleurs-00008",
+    "th-fleurs-00025"
+   ],
+   "text": [
+    "โดยทั่วไปแล้ว โลหะผสมคือโลหะสองชนิดขึ้นไปผสมกัน อย่าลืมว่ามีธาตุอยู่มากมายในตารางธาตุ",
+    "Chandra Shekhar Solanki ผู้กำกับการตำรวจกล่าวว่า ผู้ต้องหาปรากฏตัวในศาลโดยปิดบังใบหน้าของตนเอง"
+   ]
+  },
+  "lo": {
+   "sec": 15.3,
+   "ids": [
+    "lo-fleurs-00002",
+    "lo-fleurs-00003"
+   ],
+   "text": [
+    "ລາວບໍ່ໄດ້ກຳນົດຕົວເລກສຳລັບການຕັດອອກ ເຊິ່ງກ່າວວ່າພວກເຂົາຈະເຮັດໂດຍອີງໃສ່ຜົນໄດ້ຮັບທາງດ້ານເສດຖະກິດຂອງຈີນ.",
+    "ໂລຫະປະສົມໂດຍພື້ນຖານແມ່ນສ່ວນປະສົມຂອງໂລຫະສອງຊະນິດຂຶ້ນໄປ. ຢ່າລືມທີ່ວ່າມັນມີຫຼາຍອົງປະກອບທີ່ຢູ່ໃນຕາຕະລາງທາດ."
+   ]
+  }
+ }
+}

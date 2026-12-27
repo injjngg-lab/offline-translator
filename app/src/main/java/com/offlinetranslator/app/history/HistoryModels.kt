@@ -78,6 +78,21 @@ object SessionRules {
 
     fun samePair(a1: Lang, b1: Lang, a2: Lang, b2: Lang): Boolean =
         (a1 == a2 && b1 == b2) || (a1 == b2 && b1 == a2)
+
+    /** M3：重新打开时最多把最近一段对话的多少句放回对话页 */
+    const val RESTORE_MAX = 100
+
+    /**
+     * 排查清单第十节 M3：App 被系统回收（或被关掉）后重新打开，要不要把最近一段对话放回对话页、接着当上文：
+     * 这段对话还算“同一段”（距最后一句不超过 [gapMs]，和 [shouldStartNew] 同一规则）、语言对没变、
+     * 而且之后用户没清空过对话（[clearedAt]）。
+     */
+    fun shouldRestore(last: SessionSummary?, now: Long, langA: Lang, langB: Lang, clearedAt: Long, gapMs: Long = GAP_MS): Boolean {
+        if (last == null || last.count <= 0) return false
+        if (!samePair(last.langA, last.langB, langA, langB)) return false
+        if (last.lastActiveAt <= clearedAt) return false
+        return now - last.lastActiveAt in 0..gapMs
+    }
 }
 
 /** 会话与 JSON 互转（使用安卓自带的 org.json）。 */

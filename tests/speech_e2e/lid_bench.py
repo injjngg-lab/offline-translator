@@ -74,7 +74,35 @@ def rule_assisted(r, partner):
     return ac.pick_lang_assisted(r["sv"], r.get("sv_text", ""), r["wh"], "zh", partner)
 
 
-RULES = {"sv（改之前）": rule_sv, "assisted（App 采用）": rule_assisted, "whisper": rule_whisper, "whisper_strict": rule_whisper_strict,
+def rule_app(r, partner):
+    """App 现在的选法：越南/泰 = pickLangAssisted；日/韩 = 只看 SenseVoice 标签+文字（pickLang，G6）；其余 = 只看 Whisper"""
+    if partner in ("ja", "ko", "en"):
+        return ac.pick_lang(r["sv"], r.get("sv_text", ""), "zh", partner)
+    if partner in ("vi", "th"):
+        return rule_assisted(r, partner)
+    return rule_whisper(r, partner)
+
+
+def rule_app_wh(r, partner):
+    """G6 候选一：日/韩时 SenseVoice 标成第三种语言（吵时中文常标成英语），问 Whisper；Whisper 说是这一对里的哪种就算哪种"""
+    p = rule_app(r, partner)
+    w = _wh(r, partner)
+    if partner in ("ja", "ko") and sv_code(r["sv"]) not in ("zh", partner) and w in ("zh", partner):
+        return w
+    return p
+
+
+def rule_app_third_zh(r, partner):
+    """G6 候选二（不用 Whisper）：日/韩时 SenseVoice 标成第三种语言、写出来的又没有假名/韩文 → 算中文"""
+    p = rule_app(r, partner)
+    t = r.get("sv_text", "")
+    if partner in ("ja", "ko") and sv_code(r["sv"]) not in ("zh", partner):
+        own = any("\u3040" <= ch <= "\u30ff" for ch in t) if partner == "ja" else any("\uac00" <= ch <= "\ud7a3" for ch in t)
+        return partner if own else "zh"
+    return p
+
+
+RULES = {"app（App 现在的选法）": rule_app, "app+whisper（G6 候选一）": rule_app_wh, "第三种标签算中文（G6 候选二）": rule_app_third_zh, "sv（改之前）": rule_sv, "assisted（App 采用）": rule_assisted, "whisper": rule_whisper, "whisper_strict": rule_whisper_strict,
          "hybrid": rule_hybrid, "hybrid_loose": rule_hybrid_loose}
 
 

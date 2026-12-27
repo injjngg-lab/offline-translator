@@ -57,10 +57,30 @@ class SpeechRecognizer(
     /** 放大前、人声频段的信噪比（AudioCapture.segmentSnrRaw，还量不出时 NaN；ConversationController 接上）：D-009E 英语选模型看它 */
     var inputSnrRaw: () -> Float = { Float.NaN }
 
-    /** D-009E：英语标准档自动选模型（记着上一段的结果给草稿用） */
-    private val enRoute = ModelCatalog.EnFastRoute()
+    /** D-009E：英语标准档自动选模型（记着上一段的结果给草稿用）；这是对话收音用的那份 */
+    private val talkRoute = ModelCatalog.EnFastRoute()
 
-    private fun rawSnr(): Double? = inputSnrRaw().takeIf { !it.isNaN() }?.toDouble()
+    /**
+     * 全方位再审查 12-27（上轮 S6）：实时字幕、文件翻译、精确记录也用这个识别器，以前它们读的是对话话筒的放大倍数/信噪比、
+     * 和对话共用“上一段吵不吵”的记忆，互相带偏。现在这些来源各记各的：在 [asSource] 里识别时不看话筒，只按这段声音自己估的信噪比。
+     */
+    private val sourceRoutes = java.util.concurrent.ConcurrentHashMap<String, ModelCatalog.EnFastRoute>()
+    private val currentSource = ThreadLocal<String?>()
+
+    /** 在 [block] 里（同一线程、阻塞执行）的识别算 [source] 这个来源的：不读对话话筒的放大倍数和信噪比，“吵不吵”单独记 */
+    fun <T> asSource(source: String, block: () -> T): T {
+        val was = currentSource.get()
+        currentSource.set(source)
+        try { return block() } finally { currentSource.set(was) }
+    }
+
+    private val enRoute: ModelCatalog.EnFastRoute
+        get() = currentSource.get()?.let { sourceRoutes.getOrPut(it) { ModelCatalog.EnFastRoute() } } ?: talkRoute
+
+    private fun rawSnr(): Double? =
+        if (currentSource.get() != null) null else inputSnrRaw().takeIf { !it.isNaN() }?.toDouble()
+
+    private fun gainNow(): Double = if (currentSource.get() != null) 1.0 else inputGain().toDouble()
 
     private val cache = HashMap<String, AsrEngine>()
 
@@ -124,7 +144,7 @@ class SpeechRecognizer(
 
     /** 韩/越/老挝：这段录音算不算安静，放大前和整段两个信噪比都要够（D-017L，见 [ModelCatalog.quietEnough]） */
     private fun quietEnough(samples: FloatArray, minSnr: Double): Boolean =
-        ModelCatalog.quietEnough(rawSnr(), inputGain().toDouble(), AudioSnr.estimate(samples), minSnr)
+        ModelCatalog.quietEnough(rawSnr(), gainNow(), AudioSnr.estimate(samples), minSnr)
 
     /** 这种语言现在听不听得了：当前档位的模型，或者没下时会用的兜底模型，有一个装好就行 */
     fun canHear(lang: Lang): Boolean = models.isInstalled(effectivePackFor(lang))
@@ -195,7 +215,18 @@ class SpeechRecognizer(
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
-                val r = screenFirst { draftLock.withLock { if (!alive()) return ""; if (cutting) (sameCut(samples) ?: heard(pack, lang, samples)) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples)) } }
+                val r = screenFirst { draftLock.withLock {
+                    if (!alive()) return ""
+                    if (cutting) (sameCut(samples) ?: heard(pack, lang, samples))
+                    else when (val eng = draftRecognizer(pack, lang)) {
+                        // D-005S 清单 D1：韩语、老挝语 TinyASR 草稿走流式会话，只推新来的录音（不裁头尾，开头要和上次对得上）
+                        // D1：流式草稿先只给韩语（本地真人录音量过：长段省 55%、错字更少）；老挝语还没量完，照旧整段重认
+                        is TinyEngine -> if (lang == Lang.KO) com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）") {
+                            com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[eng] ?: 1) { eng.draft(samples) }
+                        } else decodeWith(pack, eng, AudioGate.trim(samples))
+                        else -> decodeWith(pack, eng, AudioGate.trim(samples))
+                    }
+                } }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
                 return fixZh(cleanup(r.text, lang), lang, pack)
             }
@@ -348,7 +379,9 @@ class SpeechRecognizer(
             AsrStatus.set(lang.label, pack.title, null)
             val (text, how) = SeamMerge.trimHead(prev, fixZh(cleanup(r.text, lang), lang, pack), lead.toFloat() / AudioCapture.SAMPLE_RATE)
             // 对不上：不知道多带的 2 秒里是哪几个词，留着会重复一截，只听这一段再认一次（真机切口约五分之一对不上）
-            return if (how == "plain") recognize(lang, core) else text
+            if (how == "plain") return recognize(lang, core)
+            // I3：多带了切口前 2 秒的这条路不经过 recognizeGated，背景人声复核在这里也做一次（小模型只听这一段）
+            return if (ghostEn(lang, pack, text, core)) "" else text
         }
         val r = decode(pack, before + core + after, lang)
         AsrStatus.set(lang.label, pack.title, null)
@@ -425,7 +458,7 @@ class SpeechRecognizer(
         val nano = ModelCatalog.ASR_EN_COHERE_NANO
         if (!models.isInstalled(nano)) return null
         val noisy = (std && !enRoute.lastFast) ||
-            !ModelCatalog.EnFastRoute.decide(rawSnr(), inputGain().toDouble(), AudioSnr.estimate(samples))
+            !ModelCatalog.EnFastRoute.decide(rawSnr(), gainNow(), AudioSnr.estimate(samples))
         return if (noisy) nano else null
     }
 
@@ -466,14 +499,15 @@ class SpeechRecognizer(
      */
     /**
      * 按这段录音的噪声在专用模型和 SenseVoice 之间二选一：英语标准档按设置选 VoxNexus / SenseVoice（D-010L）；
-     * 普通话高质量档吵用 Qwen3-ASR、安静用 SenseVoice（D-011L）。其他情况、或 SenseVoice 没下载时原样返回 [pack]。
+     * 普通话高质量档吵用 Qwen3-ASR、安静用小米 Zipformer（D-035L 收尾；没下载用 SenseVoice，D-011L）。其他情况、或快模型都没下载时原样返回 [pack]。
      */
     private fun routed(lang: Lang, orig: FloatArray, pack: ModelPack, level: QualityTier = tier()): ModelPack {
-        // 普通话高质量档（D-011L）：Qwen3-ASR 处处更准但慢，录音安静时用 SenseVoice（D-014L 试过一直用 Qwen3，安静时成人词/数字更差，没改）
+        // 普通话高质量档（D-011L）：Qwen3-ASR 吵时更准但慢，录音安静时换快模型（D-014L 试过一直用 Qwen3，安静时成人词/数字更差，没改）。
+        // D-035L 收尾：安静时小米 Zipformer 比 Qwen3 还准（真人干净 8.08 vs 8.78），比 SenseVoice 更准；没下载才用 SenseVoice。
         if (lang == Lang.ZH && level == QualityTier.HIGH && pack.id == ModelCatalog.ASR_KO_QWEN3.id) {
-            if (!models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) return pack
-            val snr = AudioSnr.estimate(orig) ?: return pack
-            return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) ModelCatalog.ASR_SENSEVOICE else pack
+            val quiet = listOf(ModelCatalog.ASR_ZH_XM, ModelCatalog.ASR_SENSEVOICE).firstOrNull { models.isInstalled(it) } ?: return pack
+            // C6（12-27）：和韩/越/老挝一样看放大前的信噪比和放大倍数（[quietEnough]），外放被自动放大后不再误判安静
+            return if (quietEnough(orig, ModelCatalog.ZH_HIGH_QUIET_SNR_DB)) quiet else pack
         }
         // D-014L：韩语标准档 / 越南语两档，吵时（估不出也算）换 Cohere（Nano / 2.0），安静时用快模型；没下载就照旧。
         // D-016L：老挝语没被 quietPackFor 接走的段（不够安静）都换老挝 FastConformer（门槛正无穷），没下载仍用泰语 Zipformer
@@ -488,7 +522,7 @@ class SpeechRecognizer(
         val mode = enAsrMode()
         if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) pack else noisy
         // D-009E（真机诊断 4e3b1e7）：看放大前的信噪比 + 放大 ≥8 倍算吵，不再有迟滞
-        val raw = rawSnr(); val gain = inputGain().toDouble(); val snr = AudioSnr.estimate(orig)
+        val raw = rawSnr(); val gain = gainNow(); val snr = AudioSnr.estimate(orig)
         val was = enRoute.lastFast
         val fast = enRoute.useFast(raw, gain, snr)
         if (fast != was) Log.i("EnRoute", "英语选模型 → ${if (fast) "快模型" else "抗噪模型"}：放大前信噪比=$raw 放大=$gain 整段信噪比=$snr")
@@ -514,7 +548,30 @@ class SpeechRecognizer(
         AsrStatus.set(lang.label, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) tr("{0} 还没下载", packFor(lang).title) else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         if (ghostZh(pack, r.text, x)) return ""
-        return fixZh(cleanup(r.text, lang), lang, pack)
+        // I3：越南语快速档只出一个没意思的语气词、又占了很长一段 → 多半是噪声（见 [VnGhost]）
+        if (pack.id == ModelCatalog.ASR_VI.id && VnGhost.isGhost(r.text, x.size.toDouble() / AudioCapture.SAMPLE_RATE)) return ""
+        if (ghostEn(lang, pack, r.text, x)) return ""
+        // G2：泰语识别不出空格，按录音里的停顿补上，翻译才断得开句（见 [ThaiSpacer]）
+        val text = if (pack.id == ModelCatalog.ASR_TH.id) ThaiSpacer.spaced(r.tokens, r.timestamps, x) ?: r.text else r.text
+        return fixZh(cleanup(text, lang), lang, pack)
+    }
+
+    /**
+     * I3（12-27）：英语快速档吵时 Cohere（Nano / 2B）听出的段，让 VoxNexus 小模型再听一遍；两边的词对不上（[EnGhost]），
+     * 多半是背景人声、电视被编成了通顺英文 → 当没听清（不翻译、气泡显示“没听清”几秒，诊断记一行）。
+     * 小模型 24M，一段几十毫秒，平时就是英语主模型、已经加载好；没下载或出错时不复核、保留原结果。
+     */
+    private fun ghostEn(lang: Lang, pack: ModelPack, text: String, x: FloatArray): Boolean {
+        val vnx = ModelCatalog.ASR_EN_VNX
+        if (lang != Lang.EN || tier() != QualityTier.STANDARD || ModelCatalog.asrKind(pack) != ModelCatalog.AsrKind.COHERE_TRANSCRIBE) return false
+        if (EnGhost.words(text).isEmpty() || packFor(Lang.EN).id != vnx.id || !models.isInstalled(vnx)) return false
+        return runCatching {
+            val check = decode(vnx, x, Lang.EN).text
+            val g = EnGhost.ghost(text, check)
+            EnGhost.note(text, check, g)
+            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, check))}")
+            g
+        }.getOrDefault(false)
     }
 
     /**
@@ -678,10 +735,19 @@ class SpeechRecognizer(
     /** 每个识别器开了几个线程，解码时报给 [com.offlinetranslator.app.core.CpuShare]，翻译让出这些核（TinyASR 也一样） */
     private val recThreads = java.util.Collections.synchronizedMap(java.util.WeakHashMap<AsrEngine, Int>())
 
+    /**
+     * B4（12-27）：认“我的词表”的识别器 → 它认的语言（英语 VoxNexus、越南语 Zipformer 当热词；韩语、老挝 TinyASR 当上下文偏向）。
+     * 整张新词表不给（英语 782 条时普通录音错字 12.79→13.01%，还冒出 Rome→room），只给用户自己加的这种语言的词，最多 [USER_HOT_MAX] 个。
+     */
+    private val userHotLang = java.util.Collections.synchronizedMap(java.util.WeakHashMap<AsrEngine, Lang>())
+
     private fun decodeOnce(rec: AsrEngine, samples: FloatArray): OfflineRecognizerResult =
         com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）", samples.size) {
             com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[rec] ?: 2) {
-                rec.decode(samples, if (AdultContext.forced) intimateHotwords[rec] else null)
+                val intimate = AdultContext.forced
+                val user = userHotLang[rec]?.let { userHotwords(com.offlinetranslator.app.mt.UserWords.all, it, intimate) }
+                val hot = listOfNotNull(if (intimate) intimateHotwords[rec] else null, user).filter { it.isNotEmpty() }.joinToString("/")
+                rec.decode(samples, hot.ifEmpty { null })
             }
         }
 
@@ -703,7 +769,7 @@ class SpeechRecognizer(
         // R96：草稿那份和语种判断模型原来不管，换了语言还占着内存（Nano 约 500 MB、Whisper 约 200 MB）
         draftLock.withLock { draftPacks.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { dropDraft(it) } }
         synchronized(noisyDraftLock) { noisyDraftCache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { noisyDraftCache.remove(it)?.release() } }
-        enRoute.reset()   // 上一对语言时“吵不吵”的判断不带过来
+        talkRoute.reset(); sourceRoutes.clear()   // 上一对语言时“吵不吵”的判断不带过来
         if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
         if (Lang.ZH !in langs) synchronized(turnLock) { turnSense?.close(); turnSense = null }
         if (cache.keys.none { it == ModelCatalog.ASR_ZH_XM.id }) { zhPunct?.close(); zhPunct = null }
@@ -920,11 +986,20 @@ class SpeechRecognizer(
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)
         if (pack.id in ModelCatalog.NEMO_FEAT128) config.featConfig = FeatureConfig(featureDim = 128)   // D-013L：HAAS 日语 v1.5
         if (pack.id in ModelCatalog.NEMO_FEAT64) config.featConfig = FeatureConfig(featureDim = 64)   // D-001R：GigaAM 多语 v2（俄语高质量档）
+        var userHot: Lang? = null
         if (pack.id == ModelCatalog.ASR_EN_VNX.id) {
             // D-001E（12-20 英语专项，快速档）：VoxNexus 英语改束搜索（贪心→束宽 [ModelCatalog.EN_VNX_BEAM]）。
             // 真人 1000 句 安静/外放/嘈杂 18.1/34.2/47.1 → 17.5/33.3/44.8%，日常口语 22.3→21.0%；24M 小模型，多花的时间很少
             config.decodingMethod = "modified_beam_search"
             config.maxActivePaths = ModelCatalog.EN_VNX_BEAM
+            // B4（12-27）：我的词表当热词。词表文件按模型 tokens.txt 生成（tests/bench/gen_vnx_bpe_vocab.py）；没有热词时结果和原来逐句一样
+            runCatching {
+                val vocab = models.assetFile("asr/voxnexus-en-24m.bpe.vocab")
+                modelConfig.modelingUnit = "bpe"
+                modelConfig.bpeVocab = vocab.path
+                config.hotwordsScore = 2.0f
+                userHot = Lang.EN
+            }.onFailure { android.util.Log.w("SpeechRecognizer", "英语热词词表加载失败，我的词表不进识别", it) }
         }
         var viHot: String? = null
         if (pack.id == ModelCatalog.ASR_VI.id) {
@@ -942,6 +1017,7 @@ class SpeechRecognizer(
                 modelConfig.modelingUnit = "bpe"
                 modelConfig.bpeVocab = vocab.path
                 viHot = hotwordsArg(hot.readLines())
+                userHot = Lang.VI
             }.onFailure { android.util.Log.w("SpeechRecognizer", "越南语热词加载失败，使用普通解码", it) }
         }
         com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
@@ -968,6 +1044,7 @@ class SpeechRecognizer(
         }
         recThreads[rec] = nThreads
         viHot?.let { intimateHotwords[rec] = it }
+        userHot?.let { userHotLang[rec] = it }
         return rec
     }
 
@@ -991,6 +1068,7 @@ class SpeechRecognizer(
         }
         tinyGuard.worked()
         recThreads[e] = threads
+        userHotLang[e] = lang ?: if (pack.id == ModelCatalog.ASR_LO_TINY.id) Lang.LO else Lang.KO
         com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 ${pack.id}", "ms" to (System.nanoTime() - t0) / 1_000_000))
         return e
     }
@@ -1051,6 +1129,17 @@ class SpeechRecognizer(
         /** Qwen3-ASR 没听出话时会漏出提示词残片（整段只有 user / assistant，或开头带 language Chinese） */
         private val PROMPT_ONLY = Regex("(?i)^[^\\p{L}\\p{N}]*(user|assistant|system)[^\\p{L}\\p{N}]*$")
         private val PROMPT_HEAD = Regex("(?i)^language (none|chinese|cantonese|english|japanese|korean)(?![A-Za-z])\\s*")
+
+        const val USER_HOT_MAX = 40
+
+        /**
+         * 我的词表里这种语言的词 → 识别热词参数（/ 分隔）。只在亲密模式用的词，亲密模式开时才给；越南语模型输出大写，词也转大写；英语只给纯英文字母的（带 é 这类字母词表编不了，整批热词会失效）；
+         * 最多 [USER_HOT_MAX] 个（实测 40 个普通录音不变差，几百个开始变差）。没有就返回 null
+         */
+        fun userHotwords(words: List<com.offlinetranslator.app.mt.UserWords.Word>, lang: Lang, intimate: Boolean): String? =
+            words.asSequence().filter { it.src == lang && (intimate || !it.adult) }
+                .map { it.form.trim().replace('/', ' ') }.filter { it.isNotEmpty() && (lang != Lang.EN || it.all { c -> c.code < 128 }) }
+                .map { if (lang == Lang.VI) it.uppercase() else it }.distinct().take(USER_HOT_MAX).joinToString("/").ifEmpty { null }
 
         /** 热词文件的行 → createStream(hotwords) 的参数（sherpa 用 / 分隔多条；空行、注释去掉） */
         fun hotwordsArg(lines: List<String>): String =
@@ -1193,6 +1282,8 @@ class SpeechRecognizer(
             "um", "uh", "hmm", "hm", "mm", "mhm", "erm", "er", "ah",
             "그", "아", "어", "음", "으", "오", "흠", "에", "아아", "어어", "으음",
             "ừm", "ờm", "อืม", "เอ่อ", "อ่า", "ອືມ", "ເອີ",
+            // 俄语（H4）：э/м 单个字母本来就算没听清，这里补拉长的写法；“ну”“ага”有意思（“嗯对”），不放
+            "ээ", "эээ", "эм", "мм", "ммм", "хм", "гм",
         )
         private val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
         /** 单独一个字母就是完整回答的：越南语“ừ”（嗯，对） */

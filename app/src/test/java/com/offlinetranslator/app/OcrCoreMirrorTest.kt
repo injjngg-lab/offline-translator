@@ -7,6 +7,7 @@ import com.offlinetranslator.app.ocr.Flatten
 import com.offlinetranslator.app.ocr.OcrFix
 import com.offlinetranslator.app.ocr.OcrLayout
 import com.offlinetranslator.app.ocr.Quad
+import com.offlinetranslator.app.ocr.Rtl
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -33,7 +34,7 @@ class OcrCoreMirrorTest {
             val c = cases.getJSONObject(k)
             val qs = c.getJSONArray("quads").let { a -> (0 until a.length()).map { quad(a.getJSONArray(it)) } }
             val ts = c.getJSONArray("texts").let { a -> (0 until a.length()).map { a.getString(it) } }
-            val got = OcrLayout.blocks(qs, ts)
+            val got = OcrLayout.blocks(qs, ts, c.optBoolean("rtl"))
             val want = c.getJSONArray("blocks")
             assertEquals("${c.getString("name")} 块数", want.length(), got.size)
             for (i in got.indices) {
@@ -62,6 +63,13 @@ class OcrCoreMirrorTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun rtlOrderMatchesPython() {
+        val r = exp.getJSONArray("rtl")
+        assertTrue(r.length() > 0)
+        for (i in 0 until r.length()) r.getJSONObject(i).let { assertEquals(it.getString("in"), it.getString("out"), Rtl.logical(it.getString("in"))) }
     }
 
     @Test

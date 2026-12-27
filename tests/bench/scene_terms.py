@@ -46,3 +46,47 @@ def _merge_scene(terms, text, src, tgt, limit):
             out.append((a, b))
             seen.add(a)
     return out
+
+
+# ---- N1（12-27）：快速档小模型不认术语表，机场 gate 译成“门”、connection 译成“连接”、passes 译成“通行证” ----
+# App vnxTranslate：小模型译完先查“命中的场景术语译法在不在译文里”（规则的 accept 写可接受的别的说法）；
+# 少了 → 把术语译法直接写进原文（mix）再让小模型翻一次；还少 → 交混元。没少的句子一个字不动（直接写进原文对每句都做反而弄坏 2 句）。
+def _hit_rules(text, src, tgt):
+    hits, taken = [], []
+    for r, m_re, c_re in _RULES:
+        if r["src"] != src or tgt not in r["target"]:
+            continue
+        if c_re is not None and not c_re.search(text):
+            continue
+        ms = [m for m in m_re.finditer(text) if not any(m.start() < e and s < m.end() for s, e in taken)]
+        if ms:
+            taken.extend((m.start(), m.end()) for m in ms)
+            hits.append((r, ms))
+    return hits
+
+
+def missing(out, text, src, tgt):
+    """命中了、译文里却没有对应译法（也没有 accept 里的说法）的场景术语，返回 [原文说法]"""
+    miss = []
+    low = out.lower()
+    for r, ms in _hit_rules(text, src, tgt):
+        want = r["target"][tgt]
+        acc = (r.get("accept") or {}).get(tgt)
+        if want.lower() in low or (acc and re.search(acc, out, re.I)):
+            continue
+        miss.append(ms[0].group(0).lower())
+    return miss
+
+
+def mix(text, src, tgt):
+    """命中的场景术语在原文里全部换成目标语言译法（gate 12 → 登机口 12）；没命中原样返回"""
+    spans = sorted((m.start(), m.end(), r["target"][tgt]) for r, ms in _hit_rules(text, src, tgt) for m in ms)
+    if not spans:
+        return text
+    out, last = [], 0
+    for a, b, t in spans:
+        out.append(text[last:a])
+        out.append(t)
+        last = b
+    out.append(text[last:])
+    return "".join(out)

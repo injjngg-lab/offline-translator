@@ -1,5 +1,6 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.pair.PairClient
 import com.offlinetranslator.app.pair.PairDiff
 import com.offlinetranslator.app.pair.PairNet
 import com.offlinetranslator.app.pair.PairProtocol
@@ -7,6 +8,7 @@ import com.offlinetranslator.app.pair.PairServer
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -130,6 +132,112 @@ class PairTest {
             assertEquals(7L, JSONObject(readText(inp)).getLong("id"))
             assertEquals(1, srv.connected.size)
         }
+    }
+
+    /** 审查 #1：App 对 App 不走 OkHttp（系统默认禁明文 ws），自己的客户端要能和服务端真连上、双向收发、断了能发现 */
+    @Test fun appClientTalksToServer() {
+        val fromClient = CopyOnWriteArrayList<String>()
+        val gotSay = CountDownLatch(1)
+        val srv = PairServer("k9", page = { ByteArray(0) }, listener = object : PairServer.Listener {
+            override fun onOpen(peer: PairServer.Peer) { peer.send(PairProtocol.hello("en", "zh")) }
+            override fun onText(peer: PairServer.Peer, text: String) { fromClient += text; gotSay.countDown() }
+            override fun onClose(peer: PairServer.Peer) {}
+        })
+        server = srv
+        val port = srv.start(0)
+        val fromHost = CopyOnWriteArrayList<String>()
+        val opened = CountDownLatch(1)
+        val hello = CountDownLatch(1)
+        val gotDel = CountDownLatch(1)
+        val cl = PairClient("127.0.0.1:$port", "k9", onOpen = { opened.countDown() },
+            onText = { fromHost += it; if (it.contains("hello")) hello.countDown(); if (it.contains("del")) gotDel.countDown() })
+        val t = Thread { cl.connect() }.apply { isDaemon = true; start() }
+        assertTrue(opened.await(3, TimeUnit.SECONDS))
+        assertTrue(hello.await(3, TimeUnit.SECONDS))
+        assertEquals(PairProtocol.Hello("en", "zh"), PairProtocol.parseHello(fromHost.first()))
+        val say = PairProtocol.say(PairProtocol.Said(3, "en", "zh", "How far is it? ${"y".repeat(200)}", "有多远？", true))
+        assertTrue(cl.send(say))
+        assertTrue(gotSay.await(3, TimeUnit.SECONDS))
+        assertEquals(3L, PairProtocol.parseSay(fromClient.single())!!.id)
+        srv.broadcast(PairProtocol.del(5))
+        assertTrue(gotDel.await(3, TimeUnit.SECONDS))
+        assertEquals(5L, PairProtocol.parseDel(fromHost.last()))
+        // 主机关掉：客户端的 connect() 要返回（外面才能重连）
+        srv.stop(); server = null
+        t.join(5000)
+        assertFalse(t.isAlive)
+        assertFalse(cl.isOpen)
+    }
+
+    /** 口令错的客户端连不上，也不会卡住 */
+    @Test fun appClientWrongKeyReturns() {
+        val srv = PairServer("right", page = { ByteArray(0) }, listener = object : PairServer.Listener {
+            override fun onOpen(peer: PairServer.Peer) {}
+            override fun onText(peer: PairServer.Peer, text: String) {}
+            override fun onClose(peer: PairServer.Peer) {}
+        })
+        server = srv
+        val port = srv.start(0)
+        var opened = false
+        val cl = PairClient("127.0.0.1:$port", "wrong", onOpen = { opened = true }, onText = {})
+        val t = Thread { cl.connect() }.apply { isDaemon = true; start() }
+        t.join(6000)
+        assertFalse(t.isAlive); assertFalse(opened)
+    }
+
+    /** 审查 #3：开双机之前屏幕上的话不发给对方；之后的照常发，清屏照常发 clear */
+    @Test fun diffSkipsBubblesFromBeforePairing() {
+        val d = PairDiff { "en" }
+        d.startAfter(listOf(1L, 2L))
+        val old = listOf(bubble(1, true, "旧的一句", "old"), bubble(2, false, "old two", "旧二"))
+        assertTrue(d.update(old).isEmpty())
+        val out = d.update(old + bubble(3, true, "新的", "new"))
+        assertEquals(1, out.size); assertEquals(3L, JSONObject(out[0]).getLong("id"))
+        assertTrue(d.snapshot().none { JSONObject(it).getLong("id") in setOf(1L, 2L) })
+        assertEquals("clear", JSONObject(d.update(emptyList()).single()).getString("t"))
+    }
+
+    /** 审查 #4、#6：删除/清空能认出来；语言代码不是正常写法的一律不认 */
+    @Test fun delClearAndLangCodes() {
+        assertEquals(9L, PairProtocol.parseDel(PairProtocol.del(9)))
+        assertTrue(PairProtocol.isClear(PairProtocol.clear()))
+        assertNull(PairProtocol.parseDel(PairProtocol.clear()))
+        assertFalse(PairProtocol.isClear("not json"))
+        val ok = PairProtocol.say(PairProtocol.Said(1, "zh-TW", "en", "a", "b", true))
+        assertEquals("zh-TW", PairProtocol.parseSay(ok)!!.from)
+        assertNull(PairProtocol.parseSay(PairProtocol.say(PairProtocol.Said(1, "../../x", "en", "a", "b", true))))
+        assertNull(PairProtocol.parseSay(PairProtocol.say(PairProtocol.Said(1, "en", "", "a", "b", true))))
+        assertNull(PairProtocol.parseHello(PairProtocol.hello("en<script>", "zh")))
+    }
+
+    /** 审查 #6：帧读到一半超时不能把剩下的半帧当成新帧（以前会错位，后面全乱） */
+    @Test fun frameSurvivesMidFrameTimeout() {
+        val frame = com.offlinetranslator.app.pair.WsFrames.encode(1, "你好世界".toByteArray(Charsets.UTF_8), byteArrayOf(9, 8, 7, 6))
+        var calls = 0
+        // 先给 2 个字节，下一次读超时，再给剩下的
+        val src = object : InputStream() {
+            var pos = 0
+            override fun read(): Int = if (pos < frame.size) frame[pos++].toInt() and 0xFF else -1
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                calls++
+                if (calls == 2) throw java.net.SocketTimeoutException()
+                if (pos >= frame.size) return -1
+                val n = minOf(len, if (calls == 1) 1 else len, frame.size - pos)
+                System.arraycopy(frame, pos, b, off, n); pos += n; return n
+            }
+        }
+        val f = com.offlinetranslator.app.pair.WsFrames.read(src)!!
+        assertEquals("你好世界", String(f.payload, Charsets.UTF_8))
+        assertEquals(-1, src.read())
+    }
+
+    /** 审查 #6：只给局域网/热点/本机地址用 */
+    @Test fun onlyLocalAddressesServed() {
+        fun a(s: String) = java.net.InetAddress.getByName(s)
+        for (s in listOf("192.168.43.10", "10.0.0.2", "172.20.1.1", "127.0.0.1", "169.254.3.3", "fe80::1", "fd12::3"))
+            assertTrue(s, PairServer.isLocal(a(s)))
+        for (s in listOf("8.8.8.8", "172.32.0.1", "100.64.1.1", "2001:db8::1"))
+            assertFalse(s, PairServer.isLocal(a(s)))
     }
 
     private fun acceptOf(key: String): String = Base64.getEncoder().encodeToString(

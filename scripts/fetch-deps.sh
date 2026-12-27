@@ -53,6 +53,10 @@ fi
 if ! grep -q voxnexus_mt_translate_prefix "$VNX_DIR/tools/voxnexus-mt/voxnexus-mt.h"; then
   git -C "$VNX_DIR" apply "$PWD/scripts/patches/voxnexus-mt-prefix.patch"
 fi
+# I2（D-038L）：边说边出时按解码器注意力只出原文已经撑得住的那截译文（AlignAtt），见 voxnexus_mt_translate_aligned
+if ! grep -q voxnexus_mt_translate_aligned "$VNX_DIR/tools/voxnexus-mt/voxnexus-mt.h"; then
+  git -C "$VNX_DIR" apply "$PWD/scripts/patches/voxnexus-mt-alignatt.patch"
+fi
 # D-001P 拍照翻译：onnxruntime C API 头文件（和上面 jniLibs 里的 libonnxruntime.so 同版本）
 ORT_VER="${ORT_VER:-$SHERPA_ORT}"
 ORT_INC=app/src/main/cpp/ort

@@ -51,11 +51,17 @@ SCENES = {
 }
 SCENE_ZH = {"bus": "公交车", "metro": "地铁车厢", "station": "火车站/地铁站", "airport": "机场", "restaurant": "餐厅", "mall": "商场"}
 PA_SCENES = ("station", "airport")
-ALL_CONDITIONS = CONDITIONS + EXTRA_CONDITIONS + USAGE_CONDITIONS
+# 第三轮排查 G7（12-27）：小声。小米普通话模型对音量很敏感，小声时漏字多，选型要一起看这一栏（点名才跑）。
+# 做法：在 clean 的基础上把人声整体压低 6 / 12 dB，话筒本底噪声保持同一个绝对电平（不跟着压低），
+# 所以越小声信噪比越低——和真人离远一点、说得轻一点时手机收到的一样。不做自动增益：App 里的放大（AutoGain）另算。
+QUIET_CONDITIONS = ("quiet6", "quiet12")
+QUIET_FLOOR_DBFS = -66.0   # 话筒本底噪声（均方根，相对满幅），普通手机安静房间里大致这个量级
+ALL_CONDITIONS = CONDITIONS + EXTRA_CONDITIONS + USAGE_CONDITIONS + QUIET_CONDITIONS
 COND_ZH = {"clean": "干净", "phone": "外放", "noisy": "嘈杂", "close": "贴近小声", "muffled": "被窝闷声", "room": "真人话筒房间声", "whisper": "贴近耳语",
            "near": "日常近讲（手持 20–40 厘米，真实噪声 10–20 dB）", "phone_noecho": "外放（不加朗读回声）",
            "far": "桌上远讲（0.5–1.5 米，真实噪声 5–15 dB）",
-           "scene_near": "场景实录·近讲", "scene_far": "场景实录·远讲"}
+           "scene_near": "场景实录·近讲", "scene_far": "场景实录·远讲",
+           "quiet6": "小声（压低 6 dB）", "quiet12": "很小声（压低 12 dB）"}
 NOISE_CATS = ("restaurant", "street", "transport", "music_tv", "wind_rain", "indoor", "babble")
 NOISE_CAT_ZH = {"restaurant": "餐厅人声", "street": "街道车流", "transport": "公交地铁", "music_tv": "音乐电视",
                 "wind_rain": "风声雨声", "indoor": "室内底噪", "babble": "人群嘈杂", "talker": "旁边有人说话", "synthetic": "合成噪声"}
@@ -264,6 +270,8 @@ def apply_meta(wav, cond, key, pool=None, lead=0.6, trail=1.2):
         return _apply_real(wav, "noisy", key, pool, nb, lead, trail, force=(cat, float(snr)))
     if cond == "pa":
         return _apply_pa(wav, key, pool, nb, lead, trail)
+    if cond in QUIET_CONDITIONS:
+        return _apply_quiet(wav, cond, key, pool, lead, trail)
     if cond in EXTRA_CONDITIONS:
         return _apply_bedroom(wav, cond, key, pool, lead, trail)
     if nb and cond == "phone_noecho":
@@ -278,6 +286,18 @@ def apply_meta(wav, cond, key, pool=None, lead=0.6, trail=1.2):
         return _apply_real(wav, cond, key, pool, nb, lead, trail)
     meta = {} if cond == "clean" else {"noise": "synthetic"}
     return _apply_synth(wav, cond, key, pool, lead, trail), meta
+
+
+def _apply_quiet(wav, cond, key, pool=None, lead=0.6, trail=1.2):
+    """G7 小声：clean 那一版整体压低 N dB，再垫一层固定电平的话筒本底噪声（粉红 + 白，按句子固定种子）"""
+    db = float(cond[len("quiet"):])
+    y = _apply_synth(wav, "clean", key, pool, lead, trail) * np.float32(10 ** (-db / 20))
+    rng = _rng(key, cond)
+    nz = 0.7 * pink(len(y), rng) + 0.3 * rng.standard_normal(len(y)).astype(np.float32)
+    nz = nz / (np.sqrt(np.mean(nz ** 2)) + 1e-9) * np.float32(10 ** (QUIET_FLOOR_DBFS / 20))
+    out = (y + nz).astype(np.float32)
+    sp = float(np.sqrt(np.mean(y ** 2)) + 1e-12)
+    return out, {"noise": "mic_floor", "snr": float(round(20 * np.log10(sp / 10 ** (QUIET_FLOOR_DBFS / 20)), 1)), "gain_db": -db}
 
 
 # ---------------------------------------------------------------- D-011 第 6 项：卧室里的三种条件

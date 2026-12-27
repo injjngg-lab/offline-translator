@@ -72,7 +72,7 @@ class ModelCatalogTest {
     @Test
     fun highTierRecognizers() {
         val h = QualityTier.HIGH
-        // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换 SenseVoice，门槛 25 dB）
+        // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换小米 Zipformer、没下载用 SenseVoice，门槛 25 dB，D-035L 收尾）
         assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
         assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
         assertEquals(25.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-017L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
@@ -176,7 +176,8 @@ class ModelCatalogTest {
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
-        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
+        // asr-zh-xiaomi：高质量档普通话录音安静时用它（D-035L 收尾）
+        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
             "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
@@ -273,12 +274,8 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                val i = ids.indexOf(p.id)
-                // D-022：自动档（打分小模型）两档都不用，默认不下载；开关打开时才要求每个组合都有
-                if (!ModelCatalog.AUTO_INTIMACY_TIER) { assertTrue("$a-$b $t 不该再下载 ${p.id}", i < 0); continue }
-                assertTrue("$a-$b $t 缺少 ${p.id}", i >= 0)
-                assertTrue("$a-$b $t：应排在翻译模型之后", i > ids.indexOfFirst { it == "mt" || it == "mt-7b" })
-                assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
+                // D-022：自动档（打分小模型）已由亲密模式开关取代（G8 删了 AUTO_INTIMACY_TIER），任何组合都不自动下载
+                assertTrue("$a-$b $t 不该再下载 ${p.id}", p.id !in ids)
             }
         }
     }
@@ -299,12 +296,7 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                assertEquals("$a-$b $t", ModelCatalog.AUTO_INTIMACY_TIER && (Lang.VI == a || Lang.VI == b), p.id in ids)
-                if (p.id in ids) {
-                    val i = ids.indexOf(p.id)
-                    assertEquals("$a-$b $t：紧跟在默认那份后面", ids.indexOf(ModelCatalog.INTIMACY_FT.id) + 1, i)
-                    assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
-                }
+                assertFalse("$a-$b $t 不该自动下载 ${p.id}", p.id in ids)
             }
         }
         // ft-meta.json 里越南语用的模型文件名要和这个包的文件名一致（不然下载了也加载不上）
@@ -332,12 +324,7 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                assertEquals("$a-$b $t", ModelCatalog.AUTO_INTIMACY_TIER && (a in listOf(Lang.ZH, Lang.TH, Lang.LO) || b in listOf(Lang.ZH, Lang.TH, Lang.LO)), p.id in ids)
-                if (p.id in ids) {
-                    val i = ids.indexOf(p.id)
-                    assertTrue("$a-$b $t：应排在默认那份之后", i > ids.indexOf(ModelCatalog.INTIMACY_FT.id))
-                    assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
-                }
+                assertFalse("$a-$b $t 不该自动下载 ${p.id}", p.id in ids)
             }
         }
         val metaFile = listOf(java.io.File("src/main/assets/intimacy/ft-meta.json"), java.io.File("app/src/main/assets/intimacy/ft-meta.json"))
@@ -516,6 +503,41 @@ class ModelCatalogTest {
         assertFalse("关了区分说话人就不用下", ModelCatalog.SPEAKER in ModelCatalog.defaultExtrasFor(diarize = false, listOf(Lang.ZH, Lang.EN), QualityTier.STANDARD) { true })
     }
 
+    /** 清单第二轮 E9：快速档先下最小的一套就能对话，抗噪识别、成人微调翻译、朗读放后台补下 */
+    @Test
+    fun fastTierStartsWithSmallestSet() {
+        val pair = listOf(Lang.ZH, Lang.EN)
+        val tier = QualityTier.STANDARD
+        val first = ModelCatalog.missingFor(pair, "u", tier) { false }
+        val later = ModelCatalog.laterPacksFor(pair, tier)
+        val all = ModelCatalog.packsFor(pair, "u", tier)
+        val ids = first.map { it.id }.toSet()
+        assertTrue("大号英语抗噪识别不挡对话", ModelCatalog.ASR_EN_COHERE.id !in ids && ModelCatalog.ASR_EN_COHERE_NANO.id !in ids)
+        assertTrue("朗读不挡对话", ModelCatalog.TTS_ZH.id !in ids && ModelCatalog.TTS_SUPERTONIC.id !in ids)
+        assertTrue("识别、翻译、说话检测还在", ModelCatalog.VAD.id in ids && ModelCatalog.ASR_EN_VNX.id in ids && ModelCatalog.mtPackFor(tier, "u").id in ids)
+        assertEquals("先下的 + 后下的 = 原来的全部", all.map { it.id }.toSet(), (first + later).map { it.id }.toSet())
+        assertTrue("后下的都会自动补下", later.all { p -> ModelCatalog.defaultExtrasFor(false, pair, tier) { false }.any { it.id == p.id } })
+        assertTrue("中英先下的不到 2.5 GB（原来约 5 GB）：${first.sumOf { it.approxMb }} MB", first.sumOf { it.approxMb } < 2500)
+        // 阿拉伯语主识别就是大号 Cohere，不能挪走
+        assertTrue(ModelCatalog.asrPackFor(Lang.AR, tier).id in ModelCatalog.missingFor(listOf(Lang.ZH, Lang.AR), "u", tier) { false }.map { it.id })
+        assertTrue("高质量档照旧", ModelCatalog.laterPacksFor(pair, QualityTier.HIGH).isEmpty())
+    }
+
+    /** M9 一键清理：从中-日换成中-英后，日语模型算用不到；中英两档要用的、SenseVoice、说话检测都不删 */
+    @Test
+    fun cleanupListsOnlyModelsThisPairNeverUses() {
+        val zhJa = listOf(Lang.ZH, Lang.JA)
+        val zhEn = listOf(Lang.ZH, Lang.EN)
+        val everything = QualityTier.entries.flatMap { ModelCatalog.allPacks("u", it) + ModelCatalog.packsFor(zhJa, "u", it) }.distinctBy { it.id }
+        val unused = ModelCatalog.unusedInstalled(everything, zhEn, { "u" }) { true }.map { it.id }.toSet()
+        val jaOnly = QualityTier.entries.flatMap { ModelCatalog.asrPacksFor(listOf(Lang.JA), it) }.map { it.id }.toSet() -
+            QualityTier.entries.flatMap { ModelCatalog.packsFor(zhEn, "u", it) + ModelCatalog.defaultExtrasFor(true, zhEn, it) { true } }.map { it.id }.toSet()
+        assertTrue("日语专用识别模型算用不到：$jaOnly vs $unused", jaOnly.isNotEmpty() && jaOnly.all { it in unused })
+        for (t in QualityTier.entries) ModelCatalog.packsFor(zhEn, "u", t).forEach { assertTrue("中英 ${t} 要用的 ${it.id} 不删", it.id !in unused) }
+        assertTrue(ModelCatalog.ASR_SENSEVOICE.id !in unused && ModelCatalog.VAD.id !in unused)
+        assertTrue("没下载的不列", ModelCatalog.unusedInstalled(everything, zhEn, { "u" }) { false }.isEmpty())
+    }
+
     /** 高质量档英语边说边出的小模型（22 MB）也默认补下，但不进必需清单；模型页列得出来，“全部下载”才会带上它 */
     @Test
     fun highTierEnglishDraftModelDownloadsByDefault() {
@@ -523,7 +545,8 @@ class ModelCatalogTest {
         val vnx = "asr-en-voxnexus"
         assertTrue(vnx in ModelCatalog.defaultExtrasFor(false, pair, QualityTier.HIGH) { true }.map { it.id })
         assertFalse(vnx in ModelCatalog.packsFor(pair, "u", QualityTier.HIGH).map { it.id })
-        assertEquals("没选英语不下", listOf("turn-zh"), ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.VI), QualityTier.HIGH) { true }.map { it.id })
+        assertEquals("没选英语不下（只剩普通话安静时用的小米，D-035L 收尾；中文断句小模型 D-001D）", listOf("turn-zh", "asr-zh-xiaomi"),
+            ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.VI), QualityTier.HIGH) { true }.map { it.id })
         // 中文断句的小模型只给说中文的下，缺了不挡对话（D-001D）
         assertFalse("turn-zh" in ModelCatalog.defaultExtrasFor(false, listOf(Lang.EN, Lang.VI), QualityTier.HIGH) { true }.map { it.id })
         for (tier in QualityTier.entries) assertFalse("turn-zh" in ModelCatalog.packsFor(pair, "u", tier).map { it.id })
@@ -551,7 +574,8 @@ class ModelCatalogTest {
         val noTiny = { p: ModelPack -> p.id != ModelCatalog.ASR_LO_TINY.id }
         assertEquals("TinyASR 没下载", ModelCatalog.ASR_LO_FC, ModelCatalog.draftAsrPackFor(Lang.LO, noTiny))
         assertEquals(ModelCatalog.ASR_LO, ModelCatalog.draftAsrPackFor(Lang.LO) { noTiny(it) && it.id != ModelCatalog.ASR_LO_FC.id })
-        assertEquals("普通话草稿用 SenseVoice（D-035L）", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.draftAsrPackFor(Lang.ZH) { true })
+        assertEquals("普通话草稿和定稿一样用小米（A3）", ModelCatalog.ASR_ZH_XM, ModelCatalog.draftAsrPackFor(Lang.ZH) { true })
+        assertEquals("小米没下（高质量档）：SenseVoice 顶上", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.draftAsrPackFor(Lang.ZH) { it.id != ModelCatalog.ASR_ZH_XM.id })
         Lang.entries.filter { it != Lang.LO && it != Lang.ZH }.forEach { l ->
             assertEquals(ModelCatalog.asrPackFor(l, QualityTier.STANDARD), ModelCatalog.draftAsrPackFor(l) { true })
         }

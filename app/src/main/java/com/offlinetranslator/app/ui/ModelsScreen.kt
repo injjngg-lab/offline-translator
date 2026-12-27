@@ -121,6 +121,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val recommended = remember { com.offlinetranslator.app.core.recommendedTier(context) }
     var importing by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<ModelPack?>(null) }
+    var confirmCleanup by remember { mutableStateOf(false) }
 
     val needed = remember(refresh) {
         val pair = listOf(settings.myLang, settings.partnerLang)
@@ -186,6 +187,14 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     }
 
     val missingNeeded = neededPacks.filter { it.id !in installedIds }
+    // M9：换语言后用不到的模型，一键清理（不在下载中的才算）
+    val unused = remember(refresh) {
+        ModelCatalog.unusedInstalled(optionalPacks, listOf(settings.myLang, settings.partnerLang), settings::mtModelUrlFor, models::isInstalled)
+    }.filter { !progress.containsKey(it.id) }
+    val unusedMb = remember(unused.map { it.id }, refresh) { unused.sumOf { models.installedSizeMb(it) } }
+    // E9：先下能开始对话的最小一套，抗噪识别、成人微调翻译、朗读这些大件等它们下完再下（一起下会互相抢网速，能用的时间被拖后）
+    val laterIds = remember(refresh) { ModelCatalog.laterPacksFor(listOf(settings.myLang, settings.partnerLang), settings.qualityTier).map { it.id }.toSet() }
+    val firstBatch = missingNeeded.filter { it.id !in laterIds }
     val downloadingNeeded = missingNeeded.filter { progress.containsKey(it.id) }
 
     Column(Modifier.fillMaxSize().background(AppColors.Background)) {
@@ -204,10 +213,16 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     remainingMb = missingNeeded.sumOf { it.approxMb.toLong() },
                     inFlight = downloadingNeeded.sumOf { (progress[it.id] ?: 0f).toDouble() }.toFloat(),
                     downloading = downloadingNeeded.isNotEmpty(),
-                    onDownloadAll = { startChecked(missingNeeded) },
+                    onDownloadAll = { startChecked(firstBatch.ifEmpty { missingNeeded }) },
                     onPauseAll = { downloadingNeeded.forEach { pause(it.id) } },
                     onDone = onBack,
                 )
+            }
+
+            if (unused.isNotEmpty()) {
+                item(key = "cleanup") {
+                    CleanupCard(count = unused.size, mb = unusedMb, onClean = { confirmCleanup = true })
+                }
             }
 
             item(key = "tier") {
@@ -291,6 +306,32 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                 TextButton(onClick = { askMetered = null; packs.forEach { start(it) } }) { Text(tr("用流量下载"), fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = { TextButton(onClick = { askMetered = null }) { Text(tr("等连上 Wi‑Fi")) } },
+        )
+    }
+
+    if (confirmCleanup) {
+        AlertDialog(
+            onDismissRequest = { confirmCleanup = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.TextDim,
+            icon = { Icon(Icons.Outlined.DeleteOutline, null, tint = AppColors.Danger) },
+            title = { Text(tr("清理用不到的模型？")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(tr("当前语言对用不到下面这些，删掉可腾出约 {0}。以后换回那些语言要重新下载。", formatMb(unusedMb)), fontSize = AppType.body)
+                    unused.forEach { Text("· " + it.title, fontSize = AppType.body, color = AppColors.Text) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    // 不记成“用户删掉的”：换回那些语言时照常提示下载、默认一起下的照常后台补下
+                    unused.forEach { models.delete(it) }
+                    confirmCleanup = false
+                    localRefresh++
+                }) { Text(tr("全部清理"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = { TextButton(onClick = { confirmCleanup = false }) { Text(tr("取消")) } },
         )
     }
 
@@ -663,6 +704,22 @@ private fun ModelCard(
                     }
                 }
             }
+        }
+    }
+}
+
+/** M9：换语言后用不到的模型，一键清理 */
+@Composable
+private fun CleanupCard(count: Int, mb: Long, onClean: () -> Unit) {
+    Surface(modifier = Modifier.fillMaxWidth(), shape = CardShape, color = AppColors.Surface, contentColor = AppColors.Text) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(20.dp), tint = AppColors.TextDim)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(tr("有 {0} 个模型当前语言用不到", count), fontSize = AppType.body, fontWeight = FontWeight.SemiBold)
+                Text(tr("清理后可腾出约 {0}", formatMb(mb)), fontSize = AppType.caption, color = AppColors.TextDim)
+            }
+            TextButton(onClick = onClean) { Text(tr("一键清理"), fontWeight = FontWeight.SemiBold) }
         }
     }
 }

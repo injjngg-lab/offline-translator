@@ -88,7 +88,18 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
          */
         @Volatile
         var testFeed: ((ShortArray, Int) -> Int)? = null
+
+        /** 测试用（M2）：非 null 时当作系统把我们的录音静音了 / 放开了（真机由 AudioRecordingCallback 报） */
+        @Volatile
+        var testSilenced: Boolean? = null
+
+        /** 麦克风断了（被来电、别的软件抢走）后，每隔多久试着重新打开一次 */
+        const val MIC_RETRY_MS = 1000L
+        /** 最多试多久；超过就停下来提示用户再点一次（一直占着的情况，比如一直在打电话） */
+        const val MIC_RETRY_MAX_MS = 30 * 60_000L
         private const val DRAFT_STEP_SAMPLES = SAMPLE_RATE / 2
+        /** 草稿间隔（采样数）：手机热到中等起放慢一倍（D2，见 [com.offlinetranslator.app.core.ThermalGuard]） */
+        private fun draftStep(): Int = DRAFT_STEP_SAMPLES * com.offlinetranslator.app.core.ThermalGuard.draftStepFactor()
         private const val DRAFT_PRE_SAMPLES = SAMPLE_RATE * 3 / 4
 
         /** 把 AudioRecord.read 的错误码转成用户看得懂的话 */
@@ -100,6 +111,8 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
     }
 
     @Volatile var paused = false
+    /** 排查清单第十节 M2：用来看系统有没有把我们的录音静音（来电、别的软件在前台录音）；由上层在创建时给 */
+    @Volatile var audioManager: android.media.AudioManager? = null
     /** 耳机同传（D-001J）：下一次打开麦克风时指定这个输入设备；null = 系统默认 */
     @Volatile var preferredMic: android.media.AudioDeviceInfo? = null
     /** App 朗读声的时间轴（[EchoReference]）；null 时不做回声消除 */
@@ -202,6 +215,11 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         /** 不知道是谁在说、两种语言轮流来时（连续对话）：边听边认语种的那套，见 [TwoWay]；[smart] 只是先当成哪种 */
         two: (() -> TwoWay?)? = null,
         hear: (FloatArray, enough: Int, alive: () -> Boolean) -> RawHeard? = { _, _, _ -> null },
+        /**
+         * M2：麦克风暂时听不到（系统静音了我们的录音，或麦克风连接断了正在重开）时回调 true，恢复后回调 false。
+         * 期间收音不停、不报错，放开后自动接着听；断开超过 [MIC_RETRY_MAX_MS] 才走 onError。
+         */
+        onInterrupted: (Boolean) -> Unit = {},
         /** 停顿处只听声音判断说完没有（见 [SmartLine]）；null = 看文字 */
         turn: ((FloatArray) -> Float?)? = null,
     ) {
@@ -214,7 +232,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
             val j = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
                 try {
                     withContext(NonCancellable) { prev?.join() }
-                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft, smart, hear, turn, two)
+                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft, smart, hear, turn, two, onInterrupted)
                 } finally {
                     runCatching { onStopped() }
                 }
@@ -222,6 +240,51 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
             job = j
             last = j
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun newRecord(): AudioRecord {
+        val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        return AudioRecord(
+            MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
+            AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
+            // 缓冲 1 秒：先开麦克风再准备说话检测（防按下后开头漏录，用户 12-22），准备期间的录音留在缓冲里不丢
+            maxOf(minBuf, SAMPLE_RATE * 2),
+        )
+    }
+
+    /**
+     * M2：麦克风断了（读出错，多半是来电或别的软件把麦克风抢走）后每 [MIC_RETRY_MS] 重开一次，直到能录或超过 [MIC_RETRY_MAX_MS]。
+     * 返回新的录音对象；测试喂录音时返回 [old]（null）表示接着读；放弃或收音被停掉返回 [GIVE_UP]。
+     */
+    private fun CoroutineScope.reopen(old: AudioRecord?, feed: ((ShortArray, Int) -> Int)?): Any? {
+        runCatching { old?.stop() }
+        runCatching { old?.release() }
+        val until = System.currentTimeMillis() + MIC_RETRY_MAX_MS
+        while (isActive && System.currentTimeMillis() < until) {
+            try { Thread.sleep(MIC_RETRY_MS) } catch (e: InterruptedException) { return GIVE_UP }
+            if (!isActive) break
+            if (feed != null) return null
+            val r = runCatching { newRecord() }.getOrNull() ?: continue
+            if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); continue }
+            preferredMic?.let { dev -> runCatching { r.preferredDevice = dev } }
+            runCatching { r.startRecording() }
+            if (r.recordingState == AudioRecord.RECORDSTATE_RECORDING) return r
+            runCatching { r.stop() }
+            r.release()
+        }
+        return GIVE_UP
+    }
+
+    private object GIVE_UP
+
+    /** 系统现在是不是把我们这路录音静音了（安卓 10 起：来电、别的软件在前台录音时后台这一方收到的是静音） */
+    private fun silencedNow(r: AudioRecord?): Boolean {
+        testSilenced?.let { return it }
+        if (r == null || android.os.Build.VERSION.SDK_INT < 29) return false
+        val am = audioManager ?: return false
+        val sid = r.audioSessionId
+        return runCatching { am.activeRecordingConfigurations.any { it.clientAudioSessionId == sid && it.isClientSilenced } }.getOrDefault(false)
     }
 
     @SuppressLint("MissingPermission")
@@ -240,16 +303,11 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         hear: (FloatArray, enough: Int, alive: () -> Boolean) -> RawHeard?,
         turn: ((FloatArray) -> Float?)?,
         twoWay: (() -> TwoWay?)?,
+        onInterrupted: (Boolean) -> Unit,
     ) {
         val feed = testFeed
         val record: AudioRecord? = if (feed != null) null else try {
-            val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            AudioRecord(
-                MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
-                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                // 缓冲 1 秒：先开麦克风再准备说话检测（防按下后开头漏录，用户 12-22），准备期间的录音留在缓冲里不丢
-                maxOf(minBuf, SAMPLE_RATE * 2),
-            )
+            newRecord()
         } catch (e: SecurityException) {
             onError(tr("没有麦克风权限，请在系统设置里允许本应用使用麦克风")); return
         } catch (e: Exception) {
@@ -339,6 +397,16 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
                 fromStart = holdStart, turn = turn, two = two, head = autoGain::head)
         }
+        var rec: AudioRecord? = record
+        // M2：麦克风暂时听不到（被静音或断开重连中）
+        var interrupted = false
+        var silenceCheckAt = 0L
+        fun setInterrupted(v: Boolean) {
+            if (v == interrupted) return
+            interrupted = v
+            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("mic", mapOf("interrupted" to v)) }
+            runCatching { onInterrupted(v) }
+        }
         try {
             if (record != null && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) record.startRecording()
             if (record != null && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
@@ -351,15 +419,33 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
             var loopC = 0L
             while (isActive) {
                 if (loopW != 0L) com.offlinetranslator.app.core.PowerStats.add("收音循环（每窗处理）", System.nanoTime() - loopW, com.offlinetranslator.app.core.PowerStats.cpuNow() - loopC, 0)
-                val n = record?.read(buf, 0, WINDOW) ?: feed!!(buf, WINDOW)
+                val n = rec?.read(buf, 0, WINDOW) ?: feed!!(buf, WINDOW)
                 loopW = System.nanoTime()
                 loopC = com.offlinetranslator.app.core.PowerStats.cpuNow()
                 if (n == 0) continue
                 if (n < 0) {
-                    onError(readErrorMessage(n))
-                    break
+                    // M2：麦克风断了（来电、别的软件抢走）：不报错停下，提示“暂时听不到”，每秒重开一次，能录了自动接着听
+                    if (speaking) { speaking = false; onSpeechEnd() }
+                    onLevel(0f)
+                    setInterrupted(true)
+                    val again = reopen(rec, feed)
+                    if (again === GIVE_UP) {
+                        rec = null
+                        if (isActive) onError(readErrorMessage(n))
+                        break
+                    }
+                    rec = again as AudioRecord?
+                    setInterrupted(false)
+                    wasPaused = true
+                    continue
                 }
-                if (paused) {
+                // M2：系统把我们的录音静音了（来电、别的软件在前台录音）：读到的全是静音，按暂停处理并告诉上层，放开后自动接着听
+                val now = System.currentTimeMillis()
+                if (now >= silenceCheckAt) {
+                    silenceCheckAt = now + 500
+                    setInterrupted(silencedNow(rec))
+                }
+                if (paused || interrupted) {
                     diag.paused(buf, n)
                     if (speaking) {
                         // 暂停时正听到一半：这半句会被丢掉，先告诉上层“没人在说了”，状态不会卡住
@@ -500,7 +586,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                             segmentOverlap = (from - from1).toInt()
                             draftFrom = end
                             // 提速（D-033L）：切点常常在一两秒之前，切点之后已经有半秒以上的话了就马上出下一小段的草稿，不再等满 0.5 秒
-                            sinceDraft = if (history.fed - end >= DRAFT_STEP_SAMPLES) DRAFT_STEP_SAMPLES else 0
+                            sinceDraft = if (history.fed - end >= draftStep()) draftStep() else 0
                             early.reset()
                             diag.cut("force", from, it.size)
                             runCatching { onSegment(it) }
@@ -510,7 +596,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 // 小声时不看提前那路（它门槛 0.5，小声时常常认为没人说话，真机上约三成草稿节拍因此没打，D-032L）
                 if (onDraft != null && history != null && detected && (ev == null || autoGain.boost >= QUIET_GAIN || ev.speaking)) {
                     sinceDraft += n
-                    if (sinceDraft >= DRAFT_STEP_SAMPLES) {
+                    if (sinceDraft >= draftStep()) {
                         sinceDraft = 0
                         history.slice(draftFrom, history.fed)?.let { diag.draft(true); runCatching { onDraft(it) } }
                     }
@@ -524,8 +610,9 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
             onError(tr("麦克风读取出错，请再点一次说话"))
         } finally {
             echoStore?.let { f -> canceller.saveState()?.let { b -> runCatching { f.writeBytes(b) } } }
-            runCatching { record?.stop() }
-            runCatching { record?.release() }
+            runCatching { rec?.stop() }
+            runCatching { rec?.release() }
+            if (interrupted) runCatching { onInterrupted(false) }
             // 停止收音时，把还没说完的半句也交出去，不丢话
             flushing = true
             if (line != null) runCatching { line.finish() } else if (tracks != null) runCatching {

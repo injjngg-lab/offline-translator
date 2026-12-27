@@ -41,6 +41,29 @@ class HistoryStoreTest {
     private suspend fun HistoryStore.say(side: Side, src: String, dst: String, from: Lang = Lang.ZH, to: Lang = Lang.EN) =
         append(side, if (side == Side.ME) from else to, if (side == Side.ME) to else from, src, dst, now)!!
 
+    @Test fun redoReplacesTheOriginalUtterance() = runBlocking {
+        val a = newStore()
+        a.say(Side.ME, "你好", "Hello")
+        now += minute
+        val orig = a.say(Side.PARTNER, "I want too go", "我想去")
+        val id = a.listSessions().single().id
+        assertEquals(true, a.toggleFavorite(id, orig.id))
+        now += minute
+        // 改原文后重翻：换掉原来那句，时间、收藏不变，句数不变
+        a.replaceOrAppend(Side.PARTNER, Lang.EN, Lang.ZH, "I want too go", "我想去", "I want to go home", "我想回家")
+        val s = a.getSession(id)!!
+        assertEquals(2, s.utterances.size)
+        val u = s.utterances.last()
+        assertEquals(orig.id, u.id)
+        assertEquals(orig.timestamp, u.timestamp)
+        assertTrue(u.favorite)
+        assertEquals("I want to go home", u.srcText)
+        assertEquals("我想回家", u.dstText)
+        // 找不到原来那句：照常新记一句
+        a.replaceOrAppend(Side.ME, Lang.ZH, Lang.EN, "没记过的", "never", "新的一句", "A new one")
+        assertEquals(3, a.getSession(id)!!.utterances.size)
+    }
+
     @Test fun roundTripSurvivesReload() = runBlocking {
         val a = newStore()
         a.say(Side.ME, "你好", "Hello")

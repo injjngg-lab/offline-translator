@@ -26,9 +26,12 @@ object ZhNumbers {
             .onFailure { android.util.Log.w("ZhNumbers", "保留词清单加载失败", it) }
     }
 
-    /** 译文/识别结果是中文时统一数字写法，其他语言原样（R87） */
-    fun out(lang: com.offlinetranslator.app.core.Lang, text: String): String =
-        if (lang == com.offlinetranslator.app.core.Lang.ZH) runCatching { normalize(text) }.getOrDefault(text) else text
+    /** 译文/识别结果是中文时统一数字写法（R87）；日语只改字母加数字型号（G5，M十六 → M16）；其他语言原样 */
+    fun out(lang: com.offlinetranslator.app.core.Lang, text: String): String = when (lang) {
+        com.offlinetranslator.app.core.Lang.ZH -> runCatching { normalize(text) }.getOrDefault(text)
+        com.offlinetranslator.app.core.Lang.JA -> runCatching { models(text) }.getOrDefault(text)
+        else -> text
+    }
 
     private const val PUA = 0xE000
     private val TAIL = Regex("(?:百分之|[零〇一二两三四五六七八九十]+月)?[零〇一二两三四五六七八九幺十百千万点半]+[\\s\\S]{0,2}$")
@@ -62,6 +65,26 @@ object ZhNumbers {
     private const val DIG = "零〇一二两三四五六七八九"
     private const val NUM = "[${DIG}十百千万]"
     private val HAS_NUM = Regex("$NUM|幺")
+
+    // G5（12-27 真机 S九T、ET五T）：字母加数字的型号（车型、手机、航班、座位），和 zh_numbers.py 同步。
+    // ① 两边都是字母一律改；② 只有前面是字母：两位或带“十”的后面不接数字、“十百千万”、量词就改，单独一位要前面是大写字母、
+    // 后面只能是结尾/标点/字母/“号型款”（一），二～九只要后面不接数字、“十百千万”、量词，免得 DIY一批、FBI一步、AI一键 被改；
+    // ③ 只有后面是单个大写字母（五G、四S店、三D）：前面不能是数字或字母，T恤不算
+    private const val MD = "零〇幺一二三四五六七八九"
+    private const val MP = "[\\s，。！？、；：,.!?;:）)」』\"'…~-]"
+    private const val MULTI = "(十[一二三四五六七八九]?|[二三四五六七八九]十[一二三四五六七八九]?|[$MD]{2})"
+    private val MODEL_BOTH = Regex("(?<=[A-Za-z])(十[一二三四五六七八九]?|[二三四五六七八九]十[一二三四五六七八九]?|[$MD]{1,2})(?=[A-Za-z])")
+    private val MODEL_PRE = Regex(
+        "(?<=[A-Z])([二三四五六七八九])(?![${DIG}十百千万亿幺点个只件台部张块元岁天年月倍层位人分维日回腰又])" +
+            "|(?<=[A-Z])([一幺零〇])(?=$MP|\$|[A-Za-z号型款])" +
+            "|(?<=[A-Za-z])$MULTI(?![${DIG}十百千万亿幺点个只件台部张块元岁天年月倍层位人分维腰又])"
+    )
+    private val MODEL_POST = Regex("(?<![${DIG}十百千万亿幺第点0-9A-Za-z])([一二三四五六七八九])(?=[A-Z](?![A-Za-z]))(?!T恤)")
+
+    private fun model(m: MatchResult): String {
+        val g = m.groupValues.drop(1).first { it.isNotEmpty() }
+        return if ('十' in g) sect(g).toString() else code(g)
+    }
     private val HAS_UNIT = Regex("[十百千万]")
     private val COMPOUND = Regex("(?<![${DIG}十百千万亿第幺])($NUM{2,})(?![${DIG}十百千万亿])")
     private const val SKIP_AFTER = "来多几余把"
@@ -158,7 +181,15 @@ object ZhNumbers {
         if ('十' in s || '百' in s) sect(s)?.toString()
         else if (s.length == 1 || (s.length >= 3 && s !in RUNS)) code(s) else null
 
-    private fun normalizeRaw(text: String): String {
+    /** 只做字母加数字型号（S九T → S9T）；日语识别结果也用 */
+    fun models(text0: String): String {
+        if (text0.isEmpty()) return text0
+        val text = MODEL_PRE.replace(MODEL_BOTH.replace(text0, ::model), ::model)
+        return MODEL_POST.replace(text) { m -> code(m.groupValues[1]) }
+    }
+
+    private fun normalizeRaw(text0: String): String {
+        val text = models(text0)
         var out = YEAR.replace(text) { m -> code(m.groupValues[1]) }
         out = PCT.replace(out) { m ->
             val v = num(m.groupValues[1])
@@ -206,6 +237,36 @@ object ZhNumbers {
         }
         out = HOUR_ONLY.replace(out) { m -> D[m.groupValues[1][0]].toString() }
         out = SINGLE.replace(out) { m -> D[(m.groupValues[1].ifEmpty { m.groupValues[2] })[0]].toString() }
-        return out
+        return model(out)
+    }
+
+    // 12-27 真机包 3f091bd：型号里紧挨英文字母的汉字数字（S九T → S9T、ET五 → ET5、一T五 → 1T5、A四纸 → A4纸）。
+    // 字母在前、数字在句中：单个“一”后面接汉字不改（FBI一步、X一代、Sam一起），其他数字后面是量词不改；
+    // 数字在字母前：前面不是汉字（句首、空格、标点）或“数字-字母-数字”才改（“唯一ID”不动）。和 zh_numbers._model 一致。
+    private val MODEL = Regex("(?<![${DIG}十百千万亿第幺])([零〇一二三四五六七八九]{1,3})(?![${DIG}十百千万亿幺])")
+    private const val MODEL_MEASURE = "个下些点样次种件位只条张句遍把份会天周起直定般共倍岁步代分人口年月号维"
+    private fun isLat(c: Char) = c in 'a'..'z' || c in 'A'..'Z'
+    private fun isCjk(c: Char) = c in '\u4e00'..'\u9fff'
+
+    private fun model(text: String): String = MODEL.replace(text) { m ->
+        val a = m.range.first
+        val b = m.range.last + 1
+        val prev = if (a > 0) text[a - 1] else null
+        val nxt = if (b < text.length) text[b] else null
+        val left = prev != null && isLat(prev)
+        val right = nxt != null && isLat(nxt)
+        val ok = when {
+            left && (right || (nxt != null && nxt in '0'..'9')) -> true
+            left -> if (m.value == "一") nxt == null || !isCjk(nxt) else nxt == null || nxt !in MODEL_MEASURE
+            right -> {
+                var k = b
+                while (k < text.length && isLat(text[k])) k++
+                val after = if (k < text.length) text[k] else null
+                (prev != null && prev in '0'..'9') || prev == null || !isCjk(prev) ||
+                    (after != null && (after in '0'..'9' || after in D))
+            }
+            else -> false
+        }
+        if (ok) m.value.map { D[it] }.joinToString("") else m.value
     }
 }

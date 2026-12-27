@@ -64,6 +64,8 @@ class Speaker(
     private val threads: () -> Int,
     /** 联网朗读（中英文用小米 MiMo 在线音色）；null 或没开、没网、出错时照旧离线 */
     private val onlineVoice: OnlineVoice? = null,
+    /** M7：念某种语言时用的性别（""=原来的声音，"m"/"f"），见 [TtsVoice]；轮到念时再取，改设置马上生效 */
+    private val voiceGender: (Lang) -> String = { "" },
 ) {
     private val engines = HashMap<String, OfflineTts>()
     /** 加载失败的离线模型包（文件损坏等）：本次运行内改用系统朗读，不再反复尝试；重新下载后可再试 */
@@ -306,7 +308,7 @@ class Speaker(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _errors.tryEmit(e.message ?: tr("朗读失败"))
+            _errors.tryEmit(e.message ?: tr("朗读失败，下一句会接着念；总是失败可到设置 → 朗读里换个声音或重新下载朗读模型"))
         } finally {
             if (queue.isEmpty) { _isSpeaking.value = false; dropFocus() }
         }
@@ -504,9 +506,11 @@ class Speaker(
      * - Matcha（中文）、MMS（泰语）：单说话人 sid=0，不需要 lang。
      */
     /** 交给离线模型念的文字：阿拉伯语先把数字、编号里的字母展开成读法（Supertonic 念阿拉伯数字几乎全错，见 [ArabicSpoken]） */
-    private fun spoken(text: String, lang: Lang): String = when (lang) {
-        Lang.AR -> ArabicSpoken.verbalize(text)
-        Lang.RU -> RussianSpoken.verbalize(text)   // D-001R：数字先写成俄语词（数字句回听错 26.8→4.9%）
+    private fun spoken(text: String, lang: Lang): String = when {
+        lang == Lang.AR -> ArabicSpoken.verbalize(text)
+        lang == Lang.RU -> RussianSpoken.verbalize(text)   // D-001R：数字先写成俄语词（数字句回听错 26.8→4.9%）
+        // D-008J：英中日韩越泰老挝先把数字（和编号里的字母）写成读法；老挝/泰 MMS 不写就整个不念（系统朗读不走这里）
+        lang.code in NumberSpoken.LANGS -> NumberSpoken.verbalize(text, lang.code)
         else -> text
     }
 
@@ -515,7 +519,11 @@ class Speaker(
 
     private fun generationConfig(pack: ModelPack, lang: Lang, speed: Float): GenerationConfig =
         if (pack.id == ModelCatalog.TTS_SUPERTONIC.id) {
-            GenerationConfig(speed = speed, sid = 0, extra = mapOf("lang" to supertonicLang(lang)))
+            GenerationConfig(
+                speed = speed,
+                sid = TtsVoice.supertonicSid(runCatching { voiceGender(lang) }.getOrDefault("")),
+                extra = mapOf("lang" to supertonicLang(lang)),
+            )
         } else {
             GenerationConfig(speed = speed, sid = 0)
         }
@@ -664,7 +672,7 @@ class Speaker(
         })
         if (stopRequested) return
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) {
-            throw IOException(tr("系统朗读失败"))
+            throw IOException(tr("系统朗读失败，请在手机设置里检查“文字转语音”引擎是否装好"))
         }
         // 与 stopNow 竞争：若刚好在调用 speak 前后被要求停止，这里补一次停止
         if (stopRequested) { runCatching { tts.stop() }; return }

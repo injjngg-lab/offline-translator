@@ -37,10 +37,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.Hearing
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Subtitles
+import androidx.compose.material.icons.outlined.AudioFile
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.BatterySaver
@@ -147,6 +162,7 @@ fun SettingsScreen(
     var silenceAuto by remember { mutableStateOf(s.silenceCustom == null) }
     var silence by remember { mutableFloatStateOf(s.silenceFor(listOf(s.myLang, s.partnerLang))) }
     var pttTail by remember { mutableFloatStateOf(s.pttTailSeconds) }
+    var headsetKey by remember { mutableStateOf(s.headsetKey) }
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
     var readAuto by remember { mutableStateOf(s.readAuto) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
@@ -158,7 +174,12 @@ fun SettingsScreen(
     var earAuto by remember { mutableStateOf(s.earAuto) }
     var earSpeedMenu by remember { mutableStateOf(false) }
     var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
+    var idlePause by remember { mutableStateOf(s.idlePause) }
     var intimateMode by remember { mutableStateOf(s.intimateMode) }
+    var intimateKeep by remember { mutableStateOf(s.intimateKeepHistory) }
+    // 没单独设过时跟着亲密模式（页面上也跟着变），点过开关才算用户自己选的
+    var historyLockOwn by remember { mutableStateOf(if (s.historyLockSet) s.historyLock else null) }
+    val historyLock = historyLockOwn ?: intimateMode
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
     var enAsr by remember { mutableStateOf(s.enAsrMode) }
@@ -168,11 +189,16 @@ fun SettingsScreen(
     var uiLangMenu by remember { mutableStateOf(false) }
     var ctxTurns by remember { mutableIntStateOf(s.contextTurns) }
     var ctxMenu by remember { mutableStateOf(false) }
+    var myGender by remember { mutableStateOf(s.myGender) }
+    var partnerGender by remember { mutableStateOf(s.partnerGender) }
+    var genderMenu by remember { mutableIntStateOf(0) }   // 1 = 我的性别，2 = 对方性别
+    var formality by remember { mutableStateOf(s.formality) }
     var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var showDraftGray by remember { mutableStateOf(s.showDraftGray) }
     var showDraftLiveSource by remember { mutableStateOf(s.showDraftLiveSource) }
     var bubbleView by remember { mutableStateOf(s.bubbleView) }
+    var topBar by remember { mutableStateOf(parseBar(s.topBar)) }
     var bubbleMenu by remember { mutableStateOf(false) }
     var bubbleFont by remember { mutableStateOf(s.bubbleFont) }
     var longParas by remember { mutableStateOf(s.longParas) }
@@ -224,8 +250,16 @@ fun SettingsScreen(
     val leftBySave = remember { booleanArrayOf(false) }
     // 这次进设置改过东西没有（中途已经写过盘的也算）：离开时据此决定要不要重新加载
     val touched = remember { booleanArrayOf(false) }
+    // 全方位再审查 12-27：以前改任何一项离开都停收音、清亲密语境、重新加载预热。现在分三类记：
+    // [0] 要换/重载模型或重开录音的（英语识别方式、吵时英语识别、高质量档短句用快模型、翻译优先速度、自定义翻译模型地址、耳机麦克风收音）；
+    // [1] 耳机同传开关（只重来耳机同传，不停收音）；[2] 亲密模式（只清亲密语境）。其余（字号、显示、朗读速度等）随用随读，不打断。
+    val heavyTouched = remember { booleanArrayOf(false, false, false) }
     fun persist(stopAndReload: Boolean = true) {
         val w = ControlRules.Saver()
+        val reload = ControlRules.Saver()
+        val ear = ControlRules.Saver()
+        val adult = ControlRules.Saver()
+        val wasIntimate = s.intimateMode
         saveProvider(w)
         w.put(online, s.onlineEnabled) { s.onlineEnabled = it }
         w.put((timeout * 1000).roundToInt().toLong(), s.onlineTimeoutMs) { s.onlineTimeoutMs = it }
@@ -235,28 +269,37 @@ fun SettingsScreen(
         w.put(voiceEn, s.mimoVoiceEn) { s.mimoVoiceEn = it }
         w.put(if (silenceAuto) null else silence, s.silenceCustom) { s.silenceCustom = it }
         w.put(pttTail, s.pttTailSeconds) { s.pttTailSeconds = it }
+        w.put(headsetKey, s.headsetKey) { s.headsetKey = it; com.offlinetranslator.app.audio.HeadsetButton.onSettingChanged() }
         w.put(speed, s.ttsSpeed) { s.ttsSpeed = it }
         w.put(readAuto, s.readAuto) { s.readAuto = it }
         // 和对话页的“朗读”一样：打开时先把朗读模型加载好，关掉时停掉正在念的
         w.put(speak, s.speakEnabled) { controller.setSpeakEnabled(it) }
         w.put(autoSwitch, s.autoSwitch) { s.autoSwitch = it }
         w.put(listenWhileSpeaking, s.listenWhileSpeaking) { s.listenWhileSpeaking = it }
-        w.put(earInterp, s.earInterp) { s.earInterp = it }
-        w.put(earMic, s.earMic) { s.earMic = it }
+        ear.put(earInterp, s.earInterp) { s.earInterp = it }
+        reload.put(earMic, s.earMic) { s.earMic = it }   // 换收音麦克风要重开录音
         w.put(earSpeed, s.earSpeed) { s.earSpeed = it }
         w.put(earAuto, s.earAuto) { s.earAuto = it }
         w.put(backgroundListen, s.backgroundListen) { s.backgroundListen = it }
-        w.put(intimateMode, s.intimateMode) { s.intimateMode = it }
+        historyLockOwn?.let { v -> w.put(v, if (s.historyLockSet) s.historyLock else null) { s.historyLock = it!! } }
+        w.put(idlePause, s.idlePause) { s.idlePause = it }
+        adult.put(intimateMode, s.intimateMode) { s.intimateMode = it }
+        w.put(intimateKeep, s.intimateKeepHistory) { s.intimateKeepHistory = it }
         w.put(manualStop, s.manualStop) { s.manualStop = it }
-        w.put(fastShort, s.fastShortInHigh) { s.fastShortInHigh = it }
-        w.put(enAsr, s.enAsrMode) { s.enAsrMode = it }
-        w.put(enNoisyFast, s.enNoisyFast) { s.enNoisyFast = it }
+        reload.put(fastShort, s.fastShortInHigh) { s.fastShortInHigh = it }
+        reload.put(enAsr, s.enAsrMode) { s.enAsrMode = it }
+        reload.put(enNoisyFast, s.enNoisyFast) { s.enNoisyFast = it }
         w.put(ctxTurns, s.contextTurns) { s.contextTurns = it }
-        w.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
+        w.put(myGender, s.myGender) { s.myGender = it }
+        w.put(partnerGender, s.partnerGender) { s.partnerGender = it }
+        w.put(formality, s.formality) { s.formality = it }
+        reload.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
         w.put(showTiming, s.showTiming) { s.showTiming = it }
         w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
         w.put(showDraftLiveSource, s.showDraftLiveSource) { s.showDraftLiveSource = it }
         w.put(bubbleView, s.bubbleView) { s.bubbleView = it }
+        w.put(barToString(topBar), barToString(parseBar(s.topBar))) { s.topBar = it }
+        topBarState.value = topBar
         bubbleViewState.intValue = bubbleView
         w.put(bubbleFont, s.bubbleFont) { s.bubbleFont = it }
         bubbleFontState.intValue = bubbleFont
@@ -266,13 +309,33 @@ fun SettingsScreen(
         w.put(earlyAsr, s.earlyAsr) { s.earlyAsr = it }
         w.put(earlyPreview, s.earlyPreview) { s.earlyPreview = it }
         w.put(mirror, s.githubMirror) { s.githubMirror = it }
-        w.put(mtUrl, s.mtModelUrl) { s.mtModelUrl = it }
+        reload.put(mtUrl, s.mtModelUrl) { s.mtModelUrl = it }
         w.put(threads.roundToInt(), s.threads) { s.threads = it; controller.onThreadsChanged() }
-        if (w.changed) touched[0] = true
+        if (reload.changed) heavyTouched[0] = true
+        if (ear.changed) heavyTouched[1] = true
+        if (adult.changed) heavyTouched[2] = true
+        if (w.changed || reload.changed || ear.changed || adult.changed) touched[0] = true
         if (!touched[0]) return
-        // 被带离设置页时（旧页面在切页动画后才销毁）对话可能已经开始听了：不停收音，只把亲密语境清掉
-        if (stopAndReload) { controller.onLanguagesChanged(); touched[0] = false }
-        else if (w.changed) controller.resetAdultContext()
+        if (stopAndReload) {
+            when {
+                heavyTouched[0] -> controller.onLanguagesChanged()
+                else -> {
+                    if (heavyTouched[1]) controller.refreshEar(rebuild = true)
+                    if (heavyTouched[2]) {
+                        controller.resetAdultContext()
+                        // D-024 提速：刚打开亲密模式，成人句用的翻译小模型（微调版）还没进内存，补热一次，第一句亲密的话不用等它读进来
+                        if (s.intimateMode) controller.prewarmTranslator()
+                    }
+                }
+            }
+            touched[0] = false; heavyTouched.fill(false)
+        } else {
+            // 被带离设置页时（旧页面在切页动画后才销毁）对话可能已经开始听了：不停收音；
+            // 改了亲密模式或要换模型的项，先把亲密语境清掉（模型下次用到时按新设置加载），耳机同传按新设置重来
+            if (adult.changed || reload.changed) controller.resetAdultContext()
+            if (ear.changed) controller.refreshEar(rebuild = true)
+            if (adult.changed && s.intimateMode && !wasIntimate) controller.prewarmTranslator()
+        }
     }
 
     fun saveAll() {
@@ -349,16 +412,21 @@ fun SettingsScreen(
                                 onCheckedChange = { intimateMode = it },
                             )
                             RowDivider()
-                            SettingRow(
+                            SliderRow(
                                 title = tr("对话文字大小"),
-                                subtitle = tr("原文、译文和突出的大字一起变；点一下换一档"),
+                                subtitle = tr("原文、译文和突出的大字一起变；左右拖动调大小"),
                                 icon = Icons.Outlined.Speed,
-                                onClick = { bubbleFont = (bubbleFont + 1) % 5 },
-                            ) {
-                                Text(when (bubbleFont) { 0 -> tr("特小"); 1 -> tr("小"); 3 -> tr("大"); 4 -> tr("特大"); else -> tr("标准") }, color = AppColors.Primary, fontSize = AppType.body)
-                            }
+                                value = bubbleFont.toFloat(),
+                                valueRange = com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN.toFloat()..com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MAX.toFloat(),
+                                steps = (com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MAX - com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN) / com.offlinetranslator.app.core.Settings.BUBBLE_FONT_STEP - 1,
+                                valueText = "${bubbleFont}%",
+                                onValueChange = { bubbleFont = Math.round(it); bubbleFontState.intValue = bubbleFont },
+                            )
                         }
                         SettingsGroup(tr("全部设置")) {
+                            // R114 语言管理：常用语言、各语言模型下载/删除
+                            NavRow(tr("语言管理"), tr("常用语言、下载或删除各语言的模型"), Icons.Outlined.Translate, tr("{0} 种", s.commonLangs.size)) { go("languages") }
+                            RowDivider()
                             NavRow(tr("对话与录音"), tr("按键方式、停顿多久算说完、切到别的应用时继续听"), Icons.Outlined.TouchApp) { go("talk") }
                             RowDivider()
                             NavRow(tr("显示"), tr("显示原文还是译文、文字大小、长段分段、淡色字"), Icons.Outlined.Visibility) { go("display") }
@@ -367,47 +435,36 @@ fun SettingsScreen(
                             RowDivider()
                             NavRow(tr("翻译与词表"), tr("亲密模式、参考上文、我的词表、热词更新"), Icons.Outlined.Description) { go("translate") }
                             RowDivider()
-                            NavRow(tr("速度与模型"), tr("识别模型、快慢取舍、提前识别、模型下载"), Icons.Outlined.Speed) { go("speed") }
-                            RowDivider()
                             NavRow(tr("实时字幕"), tr("看视频、听语音消息时浮在上面的字幕"), Icons.Outlined.Layers) { go("caption") }
+                            RowDivider()
+                            NavRow(tr("速度与模型"), tr("识别模型、快慢取舍、提前识别、模型下载"), Icons.Outlined.Speed) { go("speed") }
                             RowDivider()
                             NavRow(tr("联网增强"), tr("有网时用在线大模型翻译、朗读（可选）"), Icons.Outlined.Cloud, if (online || onlineTts) tr("开") else tr("关")) { go("online") }
                         }
                         SettingsGroup(null) {
+                            NavRow(tr("使用说明"), tr("每个功能在哪、怎么用"), Icons.Outlined.Info) { go("guide") }
+                            RowDivider()
                             NavRow(tr("问题反馈"), tr("闪退或翻得不对时，把诊断信息发给开发者"), Icons.Outlined.BugReport) { go("feedback") }
                             RowDivider()
                             NavRow(tr("关于"), tr("版本、检查更新、隐私、开源许可"), Icons.Outlined.Info, version.substringAfterLast('-').ifBlank { null }) { go("about") }
                         }
                     }
                     "talk" -> {
-                        SettingsGroup(tr("说话方式")) {
-                            SwitchRow(
-                                title = tr("手动结束录音"),
-                                subtitle = if (manualStop) tr("短按一下按钮开始录，中间停顿不会断句；再点一下结束，整段一起翻译朗读（按住说话照旧松开就结束）")
-                                else tr("短按一下按钮时自动断句：停顿一下就开始翻译。打开后改为再点一下才结束（按住说话不受影响）"),
-                                icon = Icons.Outlined.TouchApp,
-                                checked = manualStop,
-                                onCheckedChange = { manualStop = it },
+                        // 界面顺序（用户 12-27“顺序调整符合用户使用”）：默认是按住说话，它唯一要调的“松手后多录”放最前；
+                        // 连续对话、短按才用得到的停顿和切换放第二组；只调顺序和分组，不改默认值
+                        SettingsGroup(tr("按住说话")) {
+                            SliderRow(
+                                title = tr("松手后多录"),
+                                subtitle = tr("按住说话松开后再录一小会儿，防止最后一个字没录上；越长出结果越晚"),
+                                icon = Icons.Outlined.Timer,
+                                value = pttTail,
+                                onValueChange = { pttTail = (it * 10).roundToInt() / 10f },
+                                valueRange = 0f..1f,
+                                steps = 9,
+                                valueText = tr("%.1f 秒").format(pttTail),
                             )
-                            RowDivider()
-                            SwitchRow(
-                                title = tr("自动切换说话方"),
-                                subtitle = if (autoSwitch && !ControlRules.autoSwitchWorks(speak, manualStop)) tr("现在不起作用：要打开“朗读译文”、关掉“手动结束录音”才会切换")
-                                else tr("短按说话时，一方说完并朗读后，自动开始听另一方；按住说话不受影响"),
-                                icon = Icons.Outlined.SwapHoriz,
-                                checked = autoSwitch,
-                                onCheckedChange = { autoSwitch = it },
-                            )
-                            RowDivider()
-                            SwitchRow(
-                                title = tr("朗读时继续听"),
-                                subtitle = if (listenWhileSpeaking) tr("朗读期间也在听，自动消掉朗读的回声，对方抢着开口也不丢话（系统朗读、自动切换说话方时除外）")
-                                else tr("朗读期间暂停收音，念完才接着听"),
-                                icon = Icons.Outlined.SwapHoriz,
-                                checked = listenWhileSpeaking,
-                                onCheckedChange = { listenWhileSpeaking = it },
-                            )
-                            RowDivider()
+                        }
+                        SettingsGroup(tr("连续对话和短按说话")) {
                             SwitchRow(
                                 title = tr("停顿时间按语言自动定"),
                                 subtitle = if (silenceAuto) tr("按母语者说话的习惯：{0} {1} 秒，{2} {3} 秒",
@@ -431,18 +488,42 @@ fun SettingsScreen(
                                 )
                             }
                             RowDivider()
-                            SliderRow(
-                                title = tr("松手后多录"),
-                                subtitle = tr("按住说话松开后再录一小会儿，防止最后一个字没录上；越长出结果越晚"),
-                                icon = Icons.Outlined.Timer,
-                                value = pttTail,
-                                onValueChange = { pttTail = (it * 10).roundToInt() / 10f },
-                                valueRange = 0f..1f,
-                                steps = 9,
-                                valueText = tr("%.1f 秒").format(pttTail),
+                            SwitchRow(
+                                title = tr("朗读时继续听"),
+                                subtitle = if (listenWhileSpeaking) tr("朗读期间也在听，自动消掉朗读的回声，对方抢着开口也不丢话（系统朗读、自动切换说话方时除外）")
+                                else tr("朗读期间暂停收音，念完才接着听"),
+                                icon = Icons.Outlined.SwapHoriz,
+                                checked = listenWhileSpeaking,
+                                onCheckedChange = { listenWhileSpeaking = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("手动结束录音"),
+                                subtitle = if (manualStop) tr("短按一下按钮开始录，中间停顿不会断句；再点一下结束，整段一起翻译朗读（按住说话照旧松开就结束）")
+                                else tr("短按一下按钮时自动断句：停顿一下就开始翻译。打开后改为再点一下才结束（按住说话不受影响）"),
+                                icon = Icons.Outlined.TouchApp,
+                                checked = manualStop,
+                                onCheckedChange = { manualStop = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("自动切换说话方"),
+                                subtitle = if (autoSwitch && !ControlRules.autoSwitchWorks(speak, manualStop)) tr("现在不起作用：要打开“朗读译文”、关掉“手动结束录音”才会切换")
+                                else tr("短按说话时，一方说完并朗读后，自动开始听另一方；按住说话不受影响"),
+                                icon = Icons.Outlined.SwapHoriz,
+                                checked = autoSwitch,
+                                onCheckedChange = { autoSwitch = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("耳机按键开始/停止说话"),
+                                subtitle = if (headsetKey) tr("有线耳机中间键、蓝牙耳机播放键按一下开始听，再按一下停止；离开对话页后按键照旧控制音乐")
+                                else tr("耳机按键不管收音，只能在手机上点按钮"),
+                                icon = Icons.Outlined.Headphones,
+                                checked = headsetKey,
+                                onCheckedChange = { headsetKey = it },
                             )
                         }
-
                         SettingsGroup(tr("后台")) {
                             SwitchRow(
                                 title = tr("切到其他应用时继续听"),
@@ -471,6 +552,15 @@ fun SettingsScreen(
                             }
                             RowDivider()
                             SwitchRow(
+                                title = tr("很久没人说话自动暂停"),
+                                subtitle = if (idlePause) tr("连续对话 15 分钟没人说话就停下收音（省电），回到对话页点一下继续")
+                                else tr("连续对话一直听，直到自己点停止"),
+                                icon = Icons.Outlined.BatterySaver,
+                                checked = idlePause,
+                                onCheckedChange = { idlePause = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
                                 title = tr("通知栏“继续对话”"),
                                 subtitle = tr("停止收音后切到别的应用时（或关了“切到其他应用时继续听”），通知栏留一个入口，点一下回来马上接着听；也能打字翻译、打开常用句"),
                                 icon = Icons.Outlined.TouchApp,
@@ -493,6 +583,10 @@ fun SettingsScreen(
                     }
                     "display" -> {
                         SettingsGroup(null) {
+                            NavRow(tr("顶栏按钮"), tr("对话页最上面一栏放哪些常用功能、什么顺序"), Icons.Outlined.Tune,
+                                tr("{0} 个", topBar.size)) { go("toolbar") }
+                        }
+                        SettingsGroup(null) {
                             SettingRow(
                                 title = tr("对话里显示什么"),
                                 subtitle = tr("原文和译文都显示、只显示一种，或者选哪个用大字突出；面对面时大字总是各自看得懂的语言"),
@@ -502,14 +596,16 @@ fun SettingsScreen(
                                 Text(bubbleViewLabel(bubbleView), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
-                            SettingRow(
+                            SliderRow(
                                 title = tr("对话文字大小"),
-                                subtitle = tr("原文、译文和突出的大字一起变；点一下换一档"),
+                                subtitle = tr("原文、译文和突出的大字一起变；左右拖动调大小"),
                                 icon = Icons.Outlined.Speed,
-                                onClick = { bubbleFont = (bubbleFont + 1) % 5 },
-                            ) {
-                                Text(when (bubbleFont) { 0 -> tr("特小"); 1 -> tr("小"); 3 -> tr("大"); 4 -> tr("特大"); else -> tr("标准") }, color = AppColors.Primary, fontSize = AppType.body)
-                            }
+                                value = bubbleFont.toFloat(),
+                                valueRange = com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN.toFloat()..com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MAX.toFloat(),
+                                steps = (com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MAX - com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN) / com.offlinetranslator.app.core.Settings.BUBBLE_FONT_STEP - 1,
+                                valueText = "${bubbleFont}%",
+                                onValueChange = { bubbleFont = Math.round(it); bubbleFontState.intValue = bubbleFont },
+                            )
                             RowDivider()
                             SwitchRow(
                                 title = tr("长段话整段显示"),
@@ -518,6 +614,16 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.Speed,
                                 checked = longParas,
                                 onCheckedChange = { longParas = it },
+                            )
+                            RowDivider()
+                            // 总开关放在它管的两项前面（用户 12-27 顺序调整）
+                            SwitchRow(
+                                title = tr("边说边出字"),
+                                subtitle = if (earlyPreview) tr("话还没说完就先显示已经听到的原文和译文，说完再换成准确版")
+                                else tr("说完一句才显示；下面两项“边说边出”也跟着不起作用"),
+                                icon = Icons.Outlined.Speed,
+                                checked = earlyPreview,
+                                onCheckedChange = { earlyPreview = it },
                             )
                             RowDivider()
                             SwitchRow(
@@ -536,15 +642,6 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.Speed,
                                 checked = showDraftGray,
                                 onCheckedChange = { showDraftGray = it },
-                            )
-                            RowDivider()
-                            SwitchRow(
-                                title = tr("边说边出字"),
-                                subtitle = if (earlyPreview) tr("话还没说完就先显示已经听到的原文和译文，说完再换成准确版")
-                                else tr("说完一句才显示；上面两项“边说边出”也跟着不起作用"),
-                                icon = Icons.Outlined.Speed,
-                                checked = earlyPreview,
-                                onCheckedChange = { earlyPreview = it },
                             )
                             RowDivider()
                             SwitchRow(
@@ -634,18 +731,52 @@ fun SettingsScreen(
                                 onCheckedChange = { intimateMode = it },
                             )
                             RowDivider()
-                            // 用户 12-26“设置里可选前文几句结合”
+                            // M6（用户 12-27 同意）：亲密模式的隐私
+                            SwitchRow(
+                                title = tr("亲密模式下也保存对话记录"),
+                                subtitle = if (intimateKeep) tr("开：亲密模式里说的话照常存进对话记录")
+                                else tr("关：亲密模式里说的话不存记录、不留录音，也不会进诊断数据；亲密模式时不能截屏"),
+                                icon = Icons.Outlined.Lock,
+                                checked = intimateKeep,
+                                onCheckedChange = { intimateKeep = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("记录页上锁"),
+                                subtitle = tr("打开对话记录前先验证指纹、面容或锁屏密码；手机没设锁屏时不起作用"),
+                                icon = Icons.Outlined.Lock,
+                                checked = historyLock,
+                                onCheckedChange = { historyLockOwn = it },
+                            )
+                            RowDivider()
+                            // C1（用户 12-27：“我的性别”默认不填，不填就和现在一样）
                             SettingRow(
-                                title = tr("翻译时参考前文"),
-                                subtitle = when {
-                                    ctxTurns == com.offlinetranslator.app.core.Settings.CONTEXT_AUTO -> tr("快速档带前 2 句、高质量档带前 5 句：各自测下来最准")
-                                    ctxTurns > 0 -> tr("结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点")
-                                    else -> tr("每句单独翻译，最快")
-                                },
-                                icon = Icons.Outlined.Speed,
-                                onClick = { ctxMenu = true },
+                                title = tr("我的性别"),
+                                subtitle = tr("译成泰语、越南语时按性别用礼貌词和称呼；不填就和以前一样"),
+                                icon = Icons.Outlined.Person,
+                                onClick = { genderMenu = 1 },
                             ) {
-                                Text(ctxTurnsName(ctxTurns), color = AppColors.Primary, fontSize = AppType.body)
+                                Text(genderName(myGender), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            SettingRow(
+                                title = tr("对方的性别"),
+                                subtitle = tr("译成越南语时称呼对方用 anh（男）还是 chị（女）；不填就和以前一样"),
+                                icon = Icons.Outlined.Person,
+                                onClick = { genderMenu = 2 },
+                            ) {
+                                Text(genderName(partnerGender), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            // E7（用户 12-27：说话口气 礼貌（默认）/ 随意）
+                            SettingRow(
+                                title = tr("说话口气"),
+                                subtitle = if (formality == "casual") tr("随意：译成韩语、日语用平语，像跟朋友说话")
+                                    else tr("礼貌：译成韩语、日语用敬语，适合跟陌生人、长辈说话"),
+                                icon = Icons.Outlined.Person,
+                                onClick = { genderMenu = 3 },
+                            ) {
+                                Text(if (formality == "casual") tr("随意") else tr("礼貌"), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
                             // 我的词表（R70，用户 12-22“也可以手动添加”）
@@ -664,6 +795,20 @@ fun SettingsScreen(
                                     myWordsOpen = false
                                     myWordsCount = com.offlinetranslator.app.mt.UserWords.all.size
                                 }
+                            }
+                            RowDivider()
+                            // 用户 12-26“设置里可选前文几句结合”
+                            SettingRow(
+                                title = tr("翻译时参考前文"),
+                                subtitle = when {
+                                    ctxTurns == com.offlinetranslator.app.core.Settings.CONTEXT_AUTO -> tr("快速档带前 2 句、高质量档带前 5 句：各自测下来最准")
+                                    ctxTurns > 0 -> tr("结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点")
+                                    else -> tr("每句单独翻译，最快")
+                                },
+                                icon = Icons.Outlined.Speed,
+                                onClick = { ctxMenu = true },
+                            ) {
+                                Text(ctxTurnsName(ctxTurns), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
                             // 热词自动更新（R70，用户 12-23：每周查一次、默认关、设置里可开）
@@ -900,7 +1045,7 @@ fun SettingsScreen(
                                                 scope.launch {
                                                     runCatching { controller.testOnline() }
                                                         .onSuccess { testOk = true; testResult = "“Hello, nice to meet you.” → $it" }
-                                                        .onFailure { testOk = false; testResult = it.message ?: tr("未知错误") }
+                                                        .onFailure { testOk = false; testResult = it.message ?: tr("未知错误，请检查网址、模型名和密钥后再试") }
                                                     testing = false
                                                 }
                                             },
@@ -1025,6 +1170,9 @@ fun SettingsScreen(
                             // R71：一键上传诊断数据 / 附带录音 / 分享诊断包
                             DiagUploadRows(context, s, controller)
                             RowDivider()
+                            // M1：一键真机自测（速度、发热、耗电）
+                            SelfTestRows(context, s, controller)
+                            RowDivider()
                             SettingRow(
                                 title = tr("复制诊断信息"),
                                 subtitle = tr("遇到闪退或异常时，复制后发给开发者"),
@@ -1039,6 +1187,49 @@ fun SettingsScreen(
                                 } else {
                                     Icon(Icons.Outlined.ContentCopy, tr("复制"), tint = AppColors.TextDim, modifier = Modifier.size(20.dp))
                                 }
+                            }
+                        }
+                    }
+                    "guide" -> {
+                        // 清单第二轮 E2：使用说明（每个功能一行），可重新看一遍第一次进对话页的 3 步引导
+                        SettingsGroup(tr("使用说明")) {
+                            guideItems().forEachIndexed { i, (t, d) ->
+                                if (i > 0) RowDivider()
+                                SettingRow(title = t, subtitle = d)
+                            }
+                        }
+                        SettingsGroup(null) {
+                            SettingRow(title = tr("再看一遍入门引导"), subtitle = tr("回到对话页时重新显示 3 步引导"), icon = Icons.Outlined.Info, onClick = {
+                                Guide.setTourDone(context, false)
+                                android.widget.Toast.makeText(context, tr("回到对话页就能看到"), android.widget.Toast.LENGTH_SHORT).show()
+                            })
+                        }
+                    }
+                    "languages" -> LanguageManager(controller)
+                    "toolbar" -> {
+                        // 用户 12-27：顶栏放哪些常用功能、什么顺序自己定；没放上的都还在“更多”菜单里
+                        SettingsGroup(tr("放在顶栏上（从左到右）"),
+                            footer = tr("屏幕窄放不下时，排在后面的先收进“更多”。正开着的旁听、面对面总会留在顶栏，方便退出。")) {
+                            if (topBar.isEmpty()) SettingRow(title = tr("还没放按钮，从下面点“添加”"))
+                            topBar.forEachIndexed { i, item ->
+                                if (i > 0) RowDivider()
+                                ToolbarRow(item, onUp = if (i > 0) ({ topBar = topBar.toMutableList().apply { add(i - 1, removeAt(i)) } }) else null,
+                                    onDown = if (i < topBar.lastIndex) ({ topBar = topBar.toMutableList().apply { add(i + 1, removeAt(i)) } }) else null,
+                                    onToggle = { topBar = topBar - item }, added = true)
+                            }
+                        }
+                        val rest = BarItem.entries.filter { it !in topBar }
+                        if (rest.isNotEmpty()) {
+                            SettingsGroup(tr("可以添加")) {
+                                rest.forEachIndexed { i, item ->
+                                    if (i > 0) RowDivider()
+                                    ToolbarRow(item, null, null, onToggle = { topBar = topBar + item }, added = false)
+                                }
+                            }
+                        }
+                        if (topBar != DEFAULT_BAR) {
+                            TextButton(onClick = { topBar = DEFAULT_BAR }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                                Text(tr("恢复默认"))
                             }
                         }
                     }
@@ -1085,7 +1276,7 @@ fun SettingsScreen(
                             RowDivider()
                             SettingRow(
                                 title = tr("隐私"),
-                                subtitle = tr("语音只在本机识别，不会自动上传；对话记录只存在本机。本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在“问题反馈”里关掉"),
+                                subtitle = tr("语音只在本机识别，不会自动上传；对话记录只存在本机。为了生成精确记录，默认会存最近 10 段对话的整段录音，可在“对话与录音”里关掉或一键删除。为了查问题，默认还会留最近 30 句录音、最近约 30 分钟的连续录音和对话页最近约 10 分钟的录屏，只在你点“上传诊断数据”时才发出，可在“问题反馈”里关掉"),
                                 icon = Icons.Outlined.Lock,
                                 iconTint = AppColors.Success,
                             )
@@ -1292,6 +1483,62 @@ fun SettingsScreen(
         )
     }
 
+    if (genderMenu == 3) {
+        AlertDialog(
+            onDismissRequest = { genderMenu = 0 },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(tr("说话口气")) },
+            text = {
+                Column {
+                    listOf("polite", "casual").forEach { v ->
+                        val sel = v == formality
+                        Row(
+                            Modifier.fillMaxWidth().clickable { formality = v; genderMenu = 0 }
+                                .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(if (v == "casual") tr("随意") else tr("礼貌") + tr("（推荐）"), Modifier.weight(1f),
+                                color = if (sel) AppColors.Primary else AppColors.Text)
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { genderMenu = 0 }) { Text(tr("关闭")) } },
+        )
+    }
+
+    if (genderMenu == 1 || genderMenu == 2) {
+        val cur = if (genderMenu == 1) myGender else partnerGender
+        AlertDialog(
+            onDismissRequest = { genderMenu = 0 },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(if (genderMenu == 1) tr("我的性别") else tr("对方的性别")) },
+            text = {
+                Column {
+                    listOf("", "m", "f").forEach { v ->
+                        val sel = v == cur
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                if (genderMenu == 1) myGender = v else partnerGender = v
+                                genderMenu = 0
+                            }.heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(genderName(v), Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text)
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { genderMenu = 0 }) { Text(tr("关闭")) } },
+        )
+    }
+
     if (earSpeedMenu) {
         AlertDialog(
             onDismissRequest = { earSpeedMenu = false },
@@ -1360,6 +1607,7 @@ private fun bubbleViewLabel(v: Int) = when (v) {
 
 /** 设置子页的标题，和首页“全部设置”里的入口名一致 */
 private fun settingsPageTitle(p: String) = when (p) {
+    "languages" -> tr("语言管理")
     "talk" -> tr("对话与录音")
     "display" -> tr("显示")
     "speak" -> tr("朗读")
@@ -1369,7 +1617,60 @@ private fun settingsPageTitle(p: String) = when (p) {
     "online" -> tr("联网增强")
     "feedback" -> tr("问题反馈")
     "about" -> tr("关于")
+    "guide" -> tr("使用说明")
+    "toolbar" -> tr("顶栏按钮")
     else -> tr("设置")
+}
+
+/** 顶栏按钮的名字和说明（设置→显示→顶栏按钮） */
+private fun barItemName(i: BarItem) = when (i) {
+    BarItem.MODE -> tr("按住说/连续对话")
+    BarItem.FLIP -> tr("自己用/面对面")
+    BarItem.LISTEN -> tr("旁听")
+    BarItem.PHOTO -> tr("拍照翻译")
+    BarItem.SPEAK -> tr("朗读开关")
+    BarItem.INTIMATE -> tr("亲密模式")
+    BarItem.CAPTION -> tr("视频实时字幕")
+    BarItem.FILE -> tr("翻译录音/视频")
+    BarItem.HISTORY -> tr("对话记录")
+    BarItem.SUMMARY -> tr("对话摘要")
+    BarItem.PAIR -> tr("扫码双机对话")
+    BarItem.SETTINGS -> tr("设置")
+}
+
+private fun barItemIcon(i: BarItem): androidx.compose.ui.graphics.vector.ImageVector = when (i) {
+    BarItem.MODE -> Icons.Outlined.TouchApp
+    BarItem.FLIP -> Icons.Outlined.People
+    BarItem.LISTEN -> Icons.Outlined.Hearing
+    BarItem.PHOTO -> Icons.Outlined.PhotoCamera
+    BarItem.SPEAK -> Icons.Outlined.RecordVoiceOver
+    BarItem.INTIMATE -> Icons.Outlined.FavoriteBorder
+    BarItem.CAPTION -> Icons.Outlined.Subtitles
+    BarItem.FILE -> Icons.Outlined.AudioFile
+    BarItem.HISTORY -> Icons.Outlined.History
+    BarItem.SUMMARY -> Icons.Outlined.Summarize
+    BarItem.PAIR -> Icons.Outlined.QrCode2
+    BarItem.SETTINGS -> Icons.Outlined.Settings
+}
+
+/** 顶栏按钮一行：图标 + 名字；已放上的右边有上移/下移/移除，没放上的右边是“添加” */
+@Composable
+private fun ToolbarRow(item: BarItem, onUp: (() -> Unit)?, onDown: (() -> Unit)?, onToggle: () -> Unit, added: Boolean) {
+    SettingRow(title = barItemName(item), icon = barItemIcon(item)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (added) {
+                IconButton(onClick = { onUp?.invoke() }, enabled = onUp != null) {
+                    Icon(Icons.Filled.KeyboardArrowUp, tr("往前挪"))
+                }
+                IconButton(onClick = { onDown?.invoke() }, enabled = onDown != null) {
+                    Icon(Icons.Filled.KeyboardArrowDown, tr("往后挪"))
+                }
+                IconButton(onClick = onToggle) { Icon(Icons.Filled.RemoveCircleOutline, tr("从顶栏移除"), tint = AppColors.TextDim) }
+            } else {
+                TextButton(onClick = onToggle) { Text(tr("添加")) }
+            }
+        }
+    }
 }
 
 /** 首页进子页的入口行：图标 + 名称 + 这页有什么 + 右边当前状态和箭头 */
@@ -1613,9 +1914,9 @@ private fun CaptionSettings(context: android.content.Context) {
         }
         RowDivider()
         SliderRow(
-            title = tr("字号"), value = size, valueRange = 10f..26f, steps = 7,
-            valueText = when { size < 17f -> tr("小"); size < 21f -> tr("中"); else -> tr("大") },
-            onValueChange = { size = it; prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, it).apply() },
+            title = tr("字号"), value = size, valueRange = 8f..36f, steps = 27,   // 用户 12-27 嫌档位少：两头放宽、每 1 号一档
+            valueText = "${Math.round(size)}",
+            onValueChange = { size = Math.round(it).toFloat(); prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, it).apply() },
         )
         RowDivider()
         SliderRow(
@@ -1737,6 +2038,13 @@ private fun CaptionSettings(context: android.content.Context) {
             )
         }
     }
+}
+
+/** 性别设置的显示名 */
+private fun genderName(v: String): String = when (v) {
+    "m" -> tr("男")
+    "f" -> tr("女")
+    else -> tr("不填")
 }
 
 /** 带前文几句的显示名 */

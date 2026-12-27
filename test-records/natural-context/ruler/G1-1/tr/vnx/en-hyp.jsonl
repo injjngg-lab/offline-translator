@@ -1,0 +1,1194 @@
+{"id": "gen-000-1", "s": "en", "t": "zh", "src": "So the fish your friend raved about, is it on here?", "hyp": "那么,你朋友所赞不绝口的鱼,在这里吗?"}
+{"id": "gen-000-2", "s": "zh", "t": "en", "src": "有啊，就这个。不过今天只剩大的了。", "hyp": "Yes, that’s it. But today, only the larger ones are left."}
+{"id": "gen-000-3", "s": "en", "t": "zh", "src": "How big are we talking? There's just two of us.", "hyp": "我们说的\"大鱼\"到底有多大呢?我们只有两个人而已。"}
+{"id": "gen-000-4", "s": "zh", "t": "en", "src": "那有点够呛，吃不完。要不来半份那个鸡？", "hyp": "That's a bit too big to eat. How about half a portion of that chicken?"}
+{"id": "gen-000-5", "s": "en", "t": "zh", "src": "Yeah, let's do that. Can they go easy on it, though?", "hyp": "嗯,我们这么做吧。不过,他们能不能稍微宽容一点呢?"}
+{"id": "gen-000-6", "s": "zh", "t": "en", "src": "行，少辣是吧？那鱼就不要了啊。", "hyp": "Okay, a little spicy, right? Then we won't have the fish."}
+{"id": "gen-001-1", "s": "en", "t": "zh", "src": "Oh, hang on, these are buy one get one, right?", "hyp": "哦,等等,这些可是买一送一的,对吧?"}
+{"id": "gen-001-2", "s": "zh", "t": "en", "src": "那个是第二件半价，不是送的。", "hyp": "That's the second one at half price; it's not a free gift."}
+{"id": "gen-001-3", "s": "en", "t": "zh", "src": "Huh. The sign over there totally got me.", "hyp": "嗯,那边的标志真的把我吸引住了。"}
+{"id": "gen-001-4", "s": "zh", "t": "en", "src": "好多人都看错。那您还拿两个吗？", "hyp": "Many people got it wrong. So, would you still take two?"}
+{"id": "gen-001-5", "s": "en", "t": "zh", "src": "Nah, just the one. And I've got my own, so no need.", "hyp": "不,只要一个就行。而且我已经有自己的了,所以没必要。"}
+{"id": "gen-001-6", "s": "zh", "t": "en", "src": "好嘞，那袋子就不给您算了。", "hyp": "Okay, I won't give you that bag then."}
+{"id": "gen-002-1", "s": "en", "t": "zh", "src": "Hi, can you pop the trunk? This one's kind of heavy.", "hyp": "嗨,你能打开后备箱吗?这个有点重。"}
+{"id": "gen-002-2", "s": "zh", "t": "en", "src": "开了。您放的时候往里推推，后面还有个桶。", "hyp": "It's open. When you put it in, push it inside; there's also a bucket behind it."}
+{"id": "gen-002-3", "s": "en", "t": "zh", "src": "Got it. We're going to the train station, the south one.", "hyp": "明白了。我们要去南边的火车站。"}
+{"id": "gen-002-4", "s": "zh", "t": "en", "src": "南站啊？那得走高架，地面这会儿堵死了。", "hyp": "The south station? You have to take the overpass; the ground is blocked right now."}
+{"id": "gen-002-5", "s": "en", "t": "zh", "src": "Is that gonna cost more? I'm fine either way, I leave at five.", "hyp": "这样会更贵吗?不管怎样我都没问题，我五点就出发。"}
+{"id": "gen-002-6", "s": "zh", "t": "en", "src": "多个几块钱吧，但肯定赶得上，放心。", "hyp": "It's just a few dollars more, but you'll definitely make it in time, don't worry."}
+{"id": "gen-003-1", "s": "en", "t": "zh", "src": "Sorry, do you know if there's a post office around here?", "hyp": "抱歉,你知道这附近有邮局吗?"}
+{"id": "gen-003-2", "s": "zh", "t": "en", "src": "有一个，不过上个月搬了。", "hyp": "There is one, but it moved last month."}
+{"id": "gen-003-3", "s": "en", "t": "zh", "src": "Oh no. Did it go far?", "hyp": "哦不。它去得太远了吗?"}
+{"id": "gen-003-4", "s": "zh", "t": "en", "src": "不远，前面路口左拐，药店旁边那个就是。", "hyp": "Not far away; it’s the one you turn left at the intersection ahead; that’s it next to the pharmacy."}
+{"id": "gen-003-5", "s": "en", "t": "zh", "src": "The one with the green sign? I think I walked right past it.", "hyp": "那个有绿色标志的那个地方?我想我当时就从它旁边经过了。"}
+{"id": "gen-003-6", "s": "zh", "t": "en", "src": "对对，它门脸小，不注意就过去了。", "hyp": "Yeah, it’s a small entrance; you can pass by it without paying attention."}
+{"id": "gen-004-1", "s": "en", "t": "zh", "src": "We booked two nights, but any chance we could make it three?", "hyp": "我们预订了两晚,但有没有可能住到三晚呢?"}
+{"id": "gen-004-2", "s": "zh", "t": "en", "src": "我看看啊……可以，但第三晚得换一间。", "hyp": "Let me see... It's possible, but we need to change rooms for the third night."}
+{"id": "gen-004-3", "s": "en", "t": "zh", "src": "Ugh, do we have to pack everything up again?", "hyp": "哎呀,难道我们还得再次收拾所有东西吗?"}
+{"id": "gen-004-4", "s": "zh", "t": "en", "src": "不用全收，您出门前放门口，我们帮您挪。", "hyp": "You don't need to pack everything; just leave it at the door before you leave, and we'll help you move it."}
+{"id": "gen-004-5", "s": "en", "t": "zh", "src": "Oh, that works. Is the new one just as quiet?", "hyp": "哦,这样可行。新的那个也一样安静吗?"}
+{"id": "gen-004-6", "s": "zh", "t": "en", "src": "比现在这间还好，它不靠马路。", "hyp": "It's better than this one; it's not close to the road."}
+{"id": "gen-005-1", "s": "en", "t": "zh", "src": "Me again. It's doing that thing where it only runs cold.", "hyp": "又是我。它就是会变得很冷。"}
+{"id": "gen-005-2", "s": "zh", "t": "en", "src": "是洗澡那个吗？还是洗手池也这样？", "hyp": "Is it the bathroom? Or is it the same for the sink?"}
+{"id": "gen-005-3", "s": "en", "t": "zh", "src": "Just the shower. The sink's fine.", "hyp": "只是淋浴器的问题而已。洗手池没问题。"}
+{"id": "gen-005-4", "s": "zh", "t": "en", "src": "那估计是阀门的问题，我叫师傅上去看看。", "hyp": "It's probably a valve issue; I'll have the technician go and take a look."}
+{"id": "gen-005-5", "s": "en", "t": "zh", "src": "How long, roughly? I was about to hop in.", "hyp": "大概需要多久呢?我本来打算进去的。"}
+{"id": "gen-005-6", "s": "zh", "t": "en", "src": "十来分钟。要是弄不好，就给您换一间。", "hyp": "About ten minutes. If it doesn't work, we'll arrange a different room for you."}
+{"id": "gen-006-1", "s": "en", "t": "zh", "src": "Do you have anything for a sore throat that won't knock me out?", "hyp": "你有什么可以缓解喉咙痛、且不会让我昏倒的药物吗?"}
+{"id": "gen-006-2", "s": "zh", "t": "en", "src": "有含片，也有冲剂。您发烧吗？", "hyp": "There are tablets and preparations available. Do you have a fever?"}
+{"id": "gen-006-3", "s": "en", "t": "zh", "src": "I don't think so. It's mostly when I swallow.", "hyp": "我不觉得有。通常是在吞咽的时候才会出现发烧症状。"}
+{"id": "gen-006-4", "s": "zh", "t": "en", "src": "那先含这个就行，一天别超过六片。", "hyp": "You can just take this for now; don't take more than six tablets a day."}
+{"id": "gen-006-5", "s": "en", "t": "zh", "src": "Can I take it with the allergy stuff I'm already on?", "hyp": "我可以把它和我已经服用的抗过敏药一起服用吗?"}
+{"id": "gen-006-6", "s": "zh", "t": "en", "src": "这得看是哪种，您带盒子了没？", "hyp": "It depends on which type it is. Do you have a box?"}
+{"id": "gen-007-1", "s": "en", "t": "zh", "src": "I hurt my wrist yesterday. Where do I even go for that?", "hyp": "昨天我的手腕受伤了。我该去哪儿治疗呢?"}
+{"id": "gen-007-2", "s": "zh", "t": "en", "src": "挂骨科。以前在我们这儿看过吗？", "hyp": "Orthopedic department. Have you been there before?"}
+{"id": "gen-007-3", "s": "en", "t": "zh", "src": "Nope, first time. I've only got my passport on me.", "hyp": "没有,这是第一次。我身上只有护照而已。"}
+{"id": "gen-007-4", "s": "zh", "t": "en", "src": "那个就行。先建个卡，再挂号。", "hyp": "That's enough. First, get a card, then register."}
+{"id": "gen-007-5", "s": "en", "t": "zh", "src": "Is there a long wait? It's gotten pretty puffy since this morning.", "hyp": "需要等待很长时间吗?从今天早上开始,等待的时间就变得很长了。"}
+{"id": "gen-007-6", "s": "zh", "t": "en", "src": "普通号前面还有二十来个，专家号下午才有。", "hyp": "There are another twenty or so waiting times before regular accounts, while expert accounts are available in the afternoon."}
+{"id": "gen-008-1", "s": "en", "t": "zh", "src": "My boss says I need an account here before payday.", "hyp": "我的老板说,我在发薪日之前需要在这里开一个账户。"}
+{"id": "gen-008-2", "s": "zh", "t": "en", "src": "可以的。工作证明带了吗？", "hyp": "Yes. Have you brought your work certificate?"}
+{"id": "gen-008-3", "s": "en", "t": "zh", "src": "I've got a letter from them. Does that count?", "hyp": "我已经收到他们寄来的信了。这算数吗?"}
+{"id": "gen-008-4", "s": "zh", "t": "en", "src": "盖章了就算。哎，这个没盖啊。", "hyp": "It counts if it's stamped. Ah, this one isn't sealed."}
+{"id": "gen-008-5", "s": "en", "t": "zh", "src": "Seriously? Can I start now and bring a stamped one later?", "hyp": "真的吗?我现在就可以开始寄,之后再带一封带盖章的信过来吗?"}
+{"id": "gen-008-6", "s": "zh", "t": "en", "src": "办是能办，不过章补上之前转不了账。", "hyp": "It's possible to do that, but the transfer won't be possible until the stamp is applied."}
+{"id": "gen-009-1", "s": "en", "t": "zh", "src": "It dies on me by lunchtime. Is it the battery or just old?", "hyp": "到午饭时间它就坏了。是电池的问题,还是只是电池老化了?"}
+{"id": "gen-009-2", "s": "zh", "t": "en", "src": "我测一下啊……电池只剩七成多了。", "hyp": "Let me check... There's only a little over 70% left in the battery."}
+{"id": "gen-009-3", "s": "en", "t": "zh", "src": "Is that bad? I mean, can you just swap it?", "hyp": "这很糟糕吗?也就是说,可以更换电池吗?"}
+{"id": "gen-009-4", "s": "zh", "t": "en", "src": "能换，一个钟头就好。原装的贵一点。", "hyp": "If you can, it should take about an hour. The original ones are a bit more expensive."}
+{"id": "gen-009-5", "s": "en", "t": "zh", "src": "How much more? If it's close to a new one, forget it.", "hyp": "贵多少?如果价格接近新产品的话,那就别买了。"}
+{"id": "gen-009-6", "s": "zh", "t": "en", "src": "那差远了，换一个也就两三百。", "hyp": "If that's too much, it will cost only two or three hundred to replace it."}
+{"id": "gen-010-1", "s": "en", "t": "zh", "src": "So this is the second bedroom. It gets sun all afternoon.", "hyp": "这是第二间卧室。整个下午都有阳光照射。"}
+{"id": "gen-010-2", "s": "zh", "t": "en", "src": "是挺亮的。那个也包在里面吗？", "hyp": "It's quite bright. Is that also included there?"}
+{"id": "gen-010-3", "s": "en", "t": "zh", "src": "The desk? Yeah, she's leaving it. The chair's going with her.", "hyp": "书桌呢?嗯,她要把它拿走。椅子也会一起被拿走。"}
+{"id": "gen-010-4", "s": "zh", "t": "en", "src": "行，椅子我自己有。窗户临街吧？", "hyp": "Okay, I have my own chairs. Is the window facing the street?"}
+{"id": "gen-010-5", "s": "en", "t": "zh", "src": "It does, but you barely hear it with them shut.", "hyp": "是的，但窗户关着的时候几乎听不到声音。"}
+{"id": "gen-010-6", "s": "zh", "t": "en", "src": "那开着呢？我夏天不爱开空调。", "hyp": "What about when the windows are open? I don’t like using the air conditioner in summer."}
+{"id": "gen-011-1", "s": "en", "t": "zh", "src": "Hey, I got your text. Is it still doing that?", "hyp": "嘿,我收到你的短信了。它还在那样做吗?"}
+{"id": "gen-011-2", "s": "zh", "t": "en", "src": "还漏呢，我拿盆接着，半天就满了。", "hyp": "It's still missing. I took the bowl and it was full in half a day."}
+{"id": "gen-011-3", "s": "en", "t": "zh", "src": "Yikes. Did you turn it off under there?", "hyp": "哎呀。你是不是把那个装置关掉了?"}
+{"id": "gen-011-4", "s": "zh", "t": "en", "src": "拧了，拧不动，好像锈住了。", "hyp": "I tried to turn it, but it won’t work; it seems to be rusted."}
+{"id": "gen-011-5", "s": "en", "t": "zh", "src": "Okay, let me try. Can you hold this for me?", "hyp": "好吧,让我试试看。你能帮我拿着这个吗?"}
+{"id": "gen-011-6", "s": "zh", "t": "en", "src": "行。要不要我再拿条毛巾？", "hyp": "Fine. Do you need me to get another towel?"}
+{"id": "gen-012-1", "s": "en", "t": "zh", "src": "You going out, or did you bring something?", "hyp": "你要出去,还是带了什么东西?"}
+{"id": "gen-012-2", "s": "zh", "t": "en", "src": "带了，昨晚剩的。你呢？", "hyp": "Yes, it's leftover from last night. What about you?"}
+{"id": "gen-012-3", "s": "en", "t": "zh", "src": "I was gonna try that noodle place Kevin keeps talking about.", "hyp": "我本来打算去试试凯文一直提到的那家面馆。"}
+{"id": "gen-012-4", "s": "zh", "t": "en", "src": "哦那家啊，我上周去了，排老长队。", "hyp": "Oh, that place? I went there last week; there was a long queue."}
+{"id": "gen-012-5", "s": "en", "t": "zh", "src": "Was it worth it, though?", "hyp": "不过,真的值得吗?"}
+{"id": "gen-012-6", "s": "zh", "t": "en", "src": "汤还行。你要去就趁现在，晚了更没座。", "hyp": "The soup is okay. If you want to go, take the opportunity now; if it's too late, there won't be any seats available."}
+{"id": "gen-013-1", "s": "en", "t": "zh", "src": "Do you still have that thing I lent Amy? The clicker?", "hyp": "你还留着我借给艾米的那样东西吗?那个点击器?"}
+{"id": "gen-013-2", "s": "zh", "t": "en", "src": "她给我了，我又给小周了。", "hyp": "She gave it to me, and I gave it back to Xiao Zhou."}
+{"id": "gen-013-3", "s": "en", "t": "zh", "src": "Of course you did. I need it at two.", "hyp": "当然了。我两点钟就需要它。"}
+{"id": "gen-013-4", "s": "zh", "t": "en", "src": "急什么，他就在三号会议室。", "hyp": "Why rush? He’s in Conference Room 3."}
+{"id": "gen-013-5", "s": "en", "t": "zh", "src": "Can I just walk in? Aren't they in the middle of it?", "hyp": "我可以直接进去吗?他们不是就在会议室里吗?"}
+{"id": "gen-013-6", "s": "zh", "t": "en", "src": "没事，门开着呢。实在不行先用我的。", "hyp": "It's okay, the door is open. If that doesn't work, use mine first."}
+{"id": "gen-014-1", "s": "en", "t": "zh", "src": "Any chance we could push Thursday's thing back a bit?", "hyp": "我们有没有可能把周四的活动推迟一点?"}
+{"id": "gen-014-2", "s": "zh", "t": "en", "src": "往后挪多久？我四点有别的。", "hyp": "By how much later? I have other things scheduled for 4 o'clock."}
+{"id": "gen-014-3", "s": "en", "t": "zh", "src": "An hour? My flight doesn't land till one.", "hyp": "一个小时?我的航班要到一点才会降落。"}
+{"id": "gen-014-4", "s": "zh", "t": "en", "src": "那两点应该行，老板那边你问了吗？", "hyp": "Two o'clock should work. Have you asked the boss about that?"}
+{"id": "gen-014-5", "s": "en", "t": "zh", "src": "Not yet. I figured I'd check with you first.", "hyp": "还没有。我觉得应该先跟你确认一下。"}
+{"id": "gen-014-6", "s": "zh", "t": "en", "src": "行，她要是也可以，我来改邀请。", "hyp": "Okay, if she's okay too, I'll change the invitation."}
+{"id": "gen-015-1", "s": "en", "t": "zh", "src": "What are you up to Saturday? We're thinking of hiking.", "hyp": "周六你有什么计划?我们打算去远足。"}
+{"id": "gen-015-2", "s": "zh", "t": "en", "src": "周六啊……上午得陪我妈去趟医院。没大事，复查。", "hyp": "On Saturday... I need to go to the hospital with my mom this morning. It's nothing serious; just a follow-up check-up."}
+{"id": "gen-015-3", "s": "en", "t": "zh", "src": "Oh good. We could leave after lunch, if that helps.", "hyp": "哦,太好了。如果这样方便的话,我们可以在午饭后出发。"}
+{"id": "gen-015-4", "s": "zh", "t": "en", "src": "那还赶得上。去哪儿啊？远的就算了。", "hyp": "That's still possible. Where to go? Let's just leave it far away."}
+{"id": "gen-015-5", "s": "en", "t": "zh", "src": "Just the one by the reservoir. Jen's driving.", "hyp": "就在水库旁边吧。是珍在开车。"}
+{"id": "gen-015-6", "s": "zh", "t": "en", "src": "她开啊？那行，我带点吃的。", "hyp": "Is she driving? Okay, I'll bring some food."}
+{"id": "gen-016-1", "s": "en", "t": "zh", "src": "Okay, I finally watched it. You were so wrong about the ending.", "hyp": "好吧,我终于看过了。你对结局的判断完全错了。"}
+{"id": "gen-016-2", "s": "zh", "t": "en", "src": "哪儿错了？他明明就没回去。", "hyp": "Where was the mistake? He clearly didn't go back at all."}
+{"id": "gen-016-3", "s": "en", "t": "zh", "src": "Then who left the key on the table?", "hyp": "那到底是谁把钥匙放在桌子上的呢?"}
+{"id": "gen-016-4", "s": "zh", "t": "en", "src": "可能是他妹啊，她不是一直有一把吗？", "hyp": "It might have been his sister; didn't she always have one?"}
+{"id": "gen-016-5", "s": "en", "t": "zh", "src": "Huh. I totally forgot about that.", "hyp": "嗯,我完全忘了这件事。"}
+{"id": "gen-016-6", "s": "zh", "t": "en", "src": "是吧！你再看一遍开头就明白了。", "hyp": "Right! If you read the beginning again, you'll understand."}
+{"id": "gen-017-1", "s": "en", "t": "zh", "src": "Morning! Haven't seen you in a while.", "hyp": "早上好!好久没见到你了。"}
+{"id": "gen-017-2", "s": "zh", "t": "en", "src": "回了趟老家，昨天半夜才到。", "hyp": "I went back to my hometown and arrived there last night."}
+{"id": "gen-017-3", "s": "en", "t": "zh", "src": "That explains it. A package came for you. I've got it inside.", "hyp": "这样就解释得通了——有个包裹是寄给你的。它就在里面。"}
+{"id": "gen-017-4", "s": "zh", "t": "en", "src": "太好了，我还以为丢了呢。大不大？", "hyp": "That's great! I thought it was lost. Is it big?"}
+{"id": "gen-017-5", "s": "en", "t": "zh", "src": "Not very, but it's heavier than it looks.", "hyp": "不大,但它的重量比看起来要重。"}
+{"id": "gen-017-6", "s": "zh", "t": "en", "src": "那是我订的书。我晚上过来拿，方便吗？", "hyp": "That's the book I ordered. Is it convenient for me to come and pick it up tonight?"}
+{"id": "gen-018-1", "s": "en", "t": "zh", "src": "Are you using this, or can I jump in?", "hyp": "你在用这个吗?还是我可以加入?"}
+{"id": "gen-018-2", "s": "zh", "t": "en", "src": "还有两组，要不咱俩轮着来？", "hyp": "There are still two groups; how about we take turns?"}
+{"id": "gen-018-3", "s": "en", "t": "zh", "src": "Sure. Mind if I take some of these off?", "hyp": "当然可以。我可以把其中一些拿掉吗?"}
+{"id": "gen-018-4", "s": "zh", "t": "en", "src": "拿吧，回头我再加上。你做几个？", "hyp": "Take them, I’ll add them later. How many do you make?"}
+{"id": "gen-018-5", "s": "en", "t": "zh", "src": "Eight, if my shoulder lets me.", "hyp": "如果我的肩膀允许的话,会做八个。"}
+{"id": "gen-018-6", "s": "zh", "t": "en", "src": "肩膀不行就别硬撑，我帮你看着。", "hyp": "If my shoulder doesn’t work, don’t force yourself; I’ll take care of it for you."}
+{"id": "gen-019-1", "s": "en", "t": "zh", "src": "So what are we doing today? Same as last time?", "hyp": "那么,我们今天要做什么?和上次一样吗?"}
+{"id": "gen-019-2", "s": "zh", "t": "en", "src": "短一点吧，上次那样两边还是有点厚。", "hyp": "Let’s make it shorter; last time it was a bit thick on both sides."}
+{"id": "gen-019-3", "s": "en", "t": "zh", "src": "Got it. And the top? You want to keep the length?", "hyp": "明白了。那顶部呢?你想保持长度不变吗?"}
+{"id": "gen-019-4", "s": "zh", "t": "en", "src": "上面别动太多，我想留着。", "hyp": "Don’t move too much at the top; I want to keep it that way."}
+{"id": "gen-019-5", "s": "en", "t": "zh", "src": "You've got it. Are you still parting it on the left?", "hyp": "已经搞定了。你还在把左侧的部分分开吗?"}
+{"id": "gen-019-6", "s": "zh", "t": "en", "src": "最近改右边了，你看着办，别太怪就行。", "hyp": "I recently changed it to the right side; you can decide what to do. Just don't be too upset."}
+{"id": "gen-020-1", "s": "en", "t": "zh", "src": "Hi, I got a text saying mine's here.", "hyp": "嗨,我收到短信,说我的已经到了。"}
+{"id": "gen-020-2", "s": "zh", "t": "en", "src": "行，取件码报一下。", "hyp": "Okay, please provide the pickup code."}
+{"id": "gen-020-3", "s": "en", "t": "zh", "src": "Uh, it starts with a seven... hang on, it's dead.", "hyp": "呃,它以7开头……等等,它已经坏了。"}
+{"id": "gen-020-4", "s": "zh", "t": "en", "src": "没事，那手机尾号也行。", "hyp": "It's fine, the last digits of the phone will work too."}
+{"id": "gen-020-5", "s": "en", "t": "zh", "src": "Oh good. Four two six eight. It should be a big one.", "hyp": "哦,太好了。4、2、6、8。应该会是个很重要的数字吧。"}
+{"id": "gen-020-6", "s": "zh", "t": "en", "src": "大的没有，倒是有俩小的，都是你的？", "hyp": "There aren't any big ones, but there are two small ones, are they yours?"}
+{"id": "gen-021-1", "s": "en", "t": "zh", "src": "Morning. Can I still make the ten fifteen?", "hyp": "早上好。我还能完成10到15的任务吗?"}
+{"id": "gen-021-2", "s": "zh", "t": "en", "src": "来得及，护照给我一下。有要托运的吗？", "hyp": "It's still possible. Please give me your passport. Is there anything that needs to be checked in?"}
+{"id": "gen-021-3", "s": "en", "t": "zh", "src": "Just this one. The other's coming with me.", "hyp": "只需要这本即可，其他的我会一起带过去。"}
+{"id": "gen-021-4", "s": "zh", "t": "en", "src": "那个里面有充电宝吗？有的话得拿出来。", "hyp": "Is there a power bank inside? If so, it needs to be brought out."}
+{"id": "gen-021-5", "s": "en", "t": "zh", "src": "It's in my backpack, so we're good, right?", "hyp": "它在我的背包里，所以我们没问题吧？"}
+{"id": "gen-021-6", "s": "zh", "t": "en", "src": "行。靠窗的没了，过道的可以吗？", "hyp": "Okay. The one by the window is gone; can it be in the hallway?"}
+{"id": "gen-022-1", "s": "en", "t": "zh", "src": "Two to Suzhou, please. The earlier the better.", "hyp": "请寄两个到苏州。越早越好。"}
+{"id": "gen-022-2", "s": "zh", "t": "en", "src": "最早那趟只剩一张了。", "hyp": "Only one left for that first shipment."}
+{"id": "gen-022-3", "s": "en", "t": "zh", "src": "Hmm. What about the one after that?", "hyp": "嗯,那之后的那一趟呢?"}
+{"id": "gen-022-4", "s": "zh", "t": "en", "src": "有，不过是站票，得站半个多小时。", "hyp": "Yes, but it's a standing ticket, and you have to stand for over half an hour."}
+{"id": "gen-022-5", "s": "en", "t": "zh", "src": "That's not bad. She won't love it, though.", "hyp": "还不算太糟。不过她肯定不会喜欢的。"}
+{"id": "gen-022-6", "s": "zh", "t": "en", "src": "要不下一班？晚二十分钟，俩人能挨着坐。", "hyp": "How about taking the next bus? It's 20 minutes late, so the two of them can sit next to each other."}
+{"id": "gen-023-1", "s": "en", "t": "zh", "src": "Sorry, is this the way to Line 2?", "hyp": "抱歉,这是通往第2行的路吗?"}
+{"id": "gen-023-2", "s": "zh", "t": "en", "src": "不是，你走反了，得往回走。", "hyp": "No, you went the wrong way; you need to go back."}
+{"id": "gen-023-3", "s": "en", "t": "zh", "src": "Seriously? I just came from there.", "hyp": "真的吗?我刚从那里过来。"}
+{"id": "gen-023-4", "s": "zh", "t": "en", "src": "看见那个卖花的没？在那儿左拐。", "hyp": "Do you see that flower seller? Turn left over there."}
+{"id": "gen-023-5", "s": "en", "t": "zh", "src": "Got it. And then it's straight down?", "hyp": "我明白了。然后就直接往下走了吗?"}
+{"id": "gen-023-6", "s": "zh", "t": "en", "src": "下去以后别上第一个，那是反方向的。", "hyp": "After going down, don't get on the first one; that's in the opposite direction."}
+{"id": "gen-024-1", "s": "en", "t": "zh", "src": "Do you have a student rate?", "hyp": "你们有学生优惠价吗?"}
+{"id": "gen-024-2", "s": "zh", "t": "en", "src": "有，带学生证了吗？", "hyp": "Yes. Do you have a student ID?"}
+{"id": "gen-024-3", "s": "en", "t": "zh", "src": "I've got a photo of it. Will that do?", "hyp": "我有学生证的照片。这样可以吗?"}
+{"id": "gen-024-4", "s": "zh", "t": "en", "src": "按理说不行……算了，让我看看。", "hyp": "In theory, no… Never mind, let me take a look."}
+{"id": "gen-024-5", "s": "en", "t": "zh", "src": "Thanks so much. Does it include the tower?", "hyp": "非常感谢。那里面有塔吗?"}
+{"id": "gen-024-6", "s": "zh", "t": "en", "src": "不包，那个上去再买，不过四点半就停了。", "hyp": "No, I need to buy it there later, but it stops at 4:30."}
+{"id": "gen-025-1", "s": "en", "t": "zh", "src": "Excuse me, would you mind taking one of us?", "hyp": "打扰了,您能带我们中的一个人吗?"}
+{"id": "gen-025-2", "s": "zh", "t": "en", "src": "行啊，横的竖的？", "hyp": "Sure, horizontal or vertical?"}
+{"id": "gen-025-3", "s": "en", "t": "zh", "src": "Either's fine. Just get the whole bridge in.", "hyp": "两种方式都可以。只要把整个桥都建进去就行。"}
+{"id": "gen-025-4", "s": "zh", "t": "en", "src": "那你们得往右点儿，有根杆子挡着呢。", "hyp": "Then you need to move to the right, as there's a pole blocking it."}
+{"id": "gen-025-5", "s": "en", "t": "zh", "src": "Here? Or keep going?", "hyp": "在这里吗?还是继续前进?"}
+{"id": "gen-025-6", "s": "zh", "t": "en", "src": "好，就那儿！哎，他闭眼了，再来一张。", "hyp": "Okay, that’s it! Ah, he closed his eyes; here’s another one."}
+{"id": "gen-026-1", "s": "en", "t": "zh", "src": "Can I get a large latte with oat milk?", "hyp": "我可以要一杯加燕麦奶的大杯拿铁吗?"}
+{"id": "gen-026-2", "s": "zh", "t": "en", "src": "燕麦奶刚用完，豆奶行吗？", "hyp": "I just used up the oat milk; is soy milk okay?"}
+{"id": "gen-026-3", "s": "en", "t": "zh", "src": "I'd rather not. Just regular, then. Iced.", "hyp": "我不想喝。那就直接喝普通的、加冰的吧。"}
+{"id": "gen-026-4", "s": "zh", "t": "en", "src": "好的，在这儿喝还是带走？", "hyp": "Okay, should I drink it here or take it with me?"}
+{"id": "gen-026-5", "s": "en", "t": "zh", "src": "To go. Oh, and one of those, the one on the left.", "hyp": "需要带走。哦,还有左边那个。"}
+{"id": "gen-026-6", "s": "zh", "t": "en", "src": "这个要热一下吗？热的话得等两分钟。", "hyp": "Does it need to be heated? If it's hot, you'll have to wait two minutes."}
+{"id": "gen-027-1", "s": "en", "t": "zh", "src": "This one's a bit tight across the shoulders.", "hyp": "这个在肩部有点紧。"}
+{"id": "gen-027-2", "s": "zh", "t": "en", "src": "那我给您拿大一号的。", "hyp": "Then I'll get you one size larger."}
+{"id": "gen-027-3", "s": "en", "t": "zh", "src": "Do you have it in the green too?", "hyp": "你们有绿色款吗?"}
+{"id": "gen-027-4", "s": "zh", "t": "en", "src": "绿的有，可大号就剩模特身上那件了。", "hyp": "Yes, but only the one in the larger size is available for the model."}
+{"id": "gen-027-5", "s": "en", "t": "zh", "src": "Would it be a pain to take it off her?", "hyp": "取下来会不会很麻烦呢?"}
+{"id": "gen-027-6", "s": "zh", "t": "en", "src": "不麻烦，您先试着这件黑的，看合不合身。", "hyp": "No, please try this black one first to see if it fits well."}
+{"id": "gen-028-1", "s": "en", "t": "zh", "src": "Hi, I'd like to order for delivery.", "hyp": "嗨,我想下单并安排送货。"}
+{"id": "gen-028-2", "s": "zh", "t": "en", "src": "好嘞，您说。", "hyp": "Okay, go ahead."}
+{"id": "gen-028-3", "s": "en", "t": "zh", "src": "Two beef noodles, one without the green stuff.", "hyp": "两份牛肉面,其中一份不含绿色成分。"}
+{"id": "gen-028-4", "s": "zh", "t": "en", "src": "香菜还是葱？还是都不要？", "hyp": "Cilantro or onions? Or no either?"}
+{"id": "gen-028-5", "s": "en", "t": "zh", "src": "Just the first one. He's fine with the other.", "hyp": "只需要第一种。他吃其他种类的面也完全没问题。"}
+{"id": "gen-028-6", "s": "zh", "t": "en", "src": "明白。送到上次那个地址吗？大概四十分钟。", "hyp": "Understood. Will it be delivered to the same address last time? It will take about forty minutes."}
+{"id": "gen-029-1", "s": "en", "t": "zh", "src": "Hey, have the second graders come out yet?", "hyp": "嘿,二年级的学生出来了吗?"}
+{"id": "gen-029-2", "s": "zh", "t": "en", "src": "还没呢，听说今天要晚十分钟。", "hyp": "Not yet. I heard it will be ten minutes late today."}
+{"id": "gen-029-3", "s": "en", "t": "zh", "src": "Again? We've got swimming at five.", "hyp": "又来啦?我们五点有游泳课。"}
+{"id": "gen-029-4", "s": "zh", "t": "en", "src": "我们家那个也是，天天踩着点儿。", "hyp": "It's the same at our place too; we walk there every day."}
+{"id": "gen-029-5", "s": "en", "t": "zh", "src": "Is yours still doing it? Swimming, I mean.", "hyp": "你家还在游泳吗?我是说游泳。"}
+{"id": "gen-029-6", "s": "zh", "t": "en", "src": "早不去了，现在改打球了，他爸非让去。", "hyp": "They stopped going there a long time ago; now they’re playing ball, and his father insists that we go."}
+{"id": "gen-030-1", "s": "en", "t": "zh", "src": "So you're Leo's mom? He talks about your daughter all the time.", "hyp": "所以你是利奥的妈妈?他总是谈论你的女儿。"}
+{"id": "gen-030-2", "s": "zh", "t": "en", "src": "是吗？她在家倒是很少提，问啥都说还行。", "hyp": "Is that so? She rarely talks about it at home; she can say anything if asked."}
+{"id": "gen-030-3", "s": "en", "t": "zh", "src": "Ha, same here. Did you see the math scores yet?", "hyp": "哈,我这里也是这样。你看到数学成绩了吗？"}
+{"id": "gen-030-4", "s": "zh", "t": "en", "src": "看了，她这次掉得有点多，你家那个呢？", "hyp": "I saw them; she dropped a lot this time. What about yours?"}
+{"id": "gen-030-5", "s": "en", "t": "zh", "src": "Went up, actually. I think that Tuesday thing is helping.", "hyp": "实际上成绩还上升了。我觉得周二的测试结果很有帮助。"}
+{"id": "gen-030-6", "s": "zh", "t": "en", "src": "周二那个？还有名额的话，我也想给她报一个。", "hyp": "That Tuesday? If there are still spots available, I’d like to sign her up too."}
+{"id": "gen-031-1", "s": "en", "t": "zh", "src": "Don't let her see it. It's still in my bag.", "hyp": "别让她看到。它还在我的包里。"}
+{"id": "gen-031-2", "s": "zh", "t": "en", "src": "放心，她在厨房呢。你买的啥呀？", "hyp": "Don't worry, she's in the kitchen. What did you buy?"}
+{"id": "gen-031-3", "s": "en", "t": "zh", "src": "Remember that thing she kept picking up at the market?", "hyp": "还记得她以前在市场里总是捡到的那个东西吗?"}
+{"id": "gen-031-4", "s": "zh", "t": "en", "src": "那个蓝色的杯子？完了，我也买了一个。", "hyp": "That blue cup? Okay, I bought one too."}
+{"id": "gen-031-5", "s": "en", "t": "zh", "src": "You're kidding. Okay, give yours first, and I'll act surprised.", "hyp": "你在开玩笑吧。好吧,你先把你的拿过来,我就会装作很惊讶的样子。"}
+{"id": "gen-031-6", "s": "zh", "t": "en", "src": "别别别，还是你先吧，我那个还能退。", "hyp": "No, no, go ahead. I can still get it back."}
+{"id": "gen-032-1", "s": "en", "t": "zh", "src": "Can you believe this? It was sunny like ten minutes ago.", "hyp": "你能相信吗?十分钟前还是阳光明媚的。"}
+{"id": "gen-032-2", "s": "zh", "t": "en", "src": "可不是嘛，我衣服还在外面晾着呢。", "hyp": "Right? My clothes are still hanging outside."}
+{"id": "gen-032-3", "s": "en", "t": "zh", "src": "Oh no. Is anybody home to grab them?", "hyp": "哦不。家里有人可以帮忙拿吗?"}
+{"id": "gen-032-4", "s": "zh", "t": "en", "src": "我爸在，不过他一睡着，打雷都叫不醒。", "hyp": "My dad is here, but once he falls asleep, he can't be awakened by Thunder."}
+{"id": "gen-032-5", "s": "en", "t": "zh", "src": "Then call him. It's only going to get worse.", "hyp": "那就给他打电话吧。情况只会越来越糟。"}
+{"id": "gen-032-6", "s": "zh", "t": "en", "src": "打了两个了，没接。算了，再洗一遍吧。", "hyp": "I've tried calling twice, but he didn't answer. Forget it, let's try again."}
+{"id": "gen-033-1", "s": "en", "t": "zh", "src": "Have you seen them? I swear I left them right here.", "hyp": "你看到它们了吗?我发誓,我把它们留在这里了。"}
+{"id": "gen-033-2", "s": "zh", "t": "en", "src": "你昨天穿的那件外套，兜里翻了没？", "hyp": "Was the coat you wore yesterday in your pocket?"}
+{"id": "gen-033-3", "s": "en", "t": "zh", "src": "First place I looked. Just some receipts and a mint.", "hyp": "我首先查看的地方只有一些收据和一枚薄荷糖。"}
+{"id": "gen-033-4", "s": "zh", "t": "en", "src": "那你回来以后还去过哪儿？", "hyp": "So where have you been since you came back?"}
+{"id": "gen-033-5", "s": "en", "t": "zh", "src": "Nowhere. Well, I took the trash out, and then fed the cat.", "hyp": "根本没去过。嗯,我把垃圾倒掉了,然后喂了猫。"}
+{"id": "gen-033-6", "s": "zh", "t": "en", "src": "猫粮袋子里看看……你看，这不在这儿嘛。", "hyp": "Check the cat food bag... Look, it's right here."}
+{"id": "gen-034-1", "s": "en", "t": "zh", "src": "It just freezes. Then the fan goes crazy, like it's about to take off.", "hyp": "它就只是静止不动。然后风扇就会开始运转,仿佛随时都会起飞一样。"}
+{"id": "gen-034-2", "s": "zh", "t": "en", "src": "多久了？是装了什么以后才这样的吗？", "hyp": "How long has it been? Is it because something has been installed that it's like this?"}
+{"id": "gen-034-3", "s": "en", "t": "zh", "src": "Maybe a week? My nephew put some game on it.", "hyp": "也许一周吧?我侄子在上面放了些游戏。"}
+{"id": "gen-034-4", "s": "zh", "t": "en", "src": "那就难怪了。他删了没有？", "hyp": "No wonder then. Has he deleted it?"}
+{"id": "gen-034-5", "s": "en", "t": "zh", "src": "He says he did, but I don't really buy it.", "hyp": "他说已经删了,但我并不认同这种说法。"}
+{"id": "gen-034-6", "s": "zh", "t": "en", "src": "行，我看看。里面有要紧的东西先拷出来。", "hyp": "Okay, I'll take a look. If there's anything important inside, I'll copy it out first."}
+{"id": "gen-035-1", "s": "en", "t": "zh", "src": "Excuse me, is the little gray one in the window still available?", "hyp": "不好意思,窗户里的那个灰色小东西还有货吗?"}
+{"id": "gen-035-2", "s": "zh", "t": "en", "src": "您说那只兔子啊？上午刚有人问过，还没定。", "hyp": "Do you mean that rabbit? Someone asked this this morning, but it’s still not decided."}
+{"id": "gen-035-3", "s": "en", "t": "zh", "src": "Is it okay with dogs? Ours is big, but he's a total chicken.", "hyp": "狗可以买吗？我们家的兔子个头很大，但它简直就是个胆小鬼。"}
+{"id": "gen-035-4", "s": "zh", "t": "en", "src": "那得慢慢来，一开始别让它俩待一块儿。", "hyp": "We need to take it slow; don’t let them be together at first."}
+{"id": "gen-035-5", "s": "en", "t": "zh", "src": "Makes sense. What does it eat? Please don't say carrots.", "hyp": "很有道理。它吃什么呢？请不要说它吃胡萝卜。"}
+{"id": "gen-035-6", "s": "zh", "t": "en", "src": "主要吃草，胡萝卜偶尔给一点就行。", "hyp": "It mainly eats grass; giving a little carrot occasionally is enough."}
+{"id": "gen-036-1", "s": "en", "t": "zh", "src": "I can't believe he actually cried. Did you catch that?", "hyp": "我简直不敢相信他真的哭了。你看到了吗?"}
+{"id": "gen-036-2", "s": "zh", "t": "en", "src": "看见了！她还没走到一半，他就不行了。", "hyp": "Yes! She hadn't even reached halfway when he couldn't do it anymore."}
+{"id": "gen-036-3", "s": "en", "t": "zh", "src": "So how do you know them? Bride's side?", "hyp": "那你是怎么知道他们的?是新娘那边吗?"}
+{"id": "gen-036-4", "s": "zh", "t": "en", "src": "算是吧，我俩大学住一个屋。你呢？", "hyp": "I guess so, we lived in the same house. And you?"}
+{"id": "gen-036-5", "s": "en", "t": "zh", "src": "I work with him. He owes me for covering last Friday.", "hyp": "我和他一起工作。上周五他应该为我提供帮助。"}
+{"id": "gen-036-6", "s": "zh", "t": "en", "src": "怪不得，她说他那天忙着改誓词呢。", "hyp": "No wonder, she said he was busy changing his vows that day."}
+{"id": "gen-037-1", "s": "en", "t": "zh", "src": "Hey, got a minute? I've been feeling bad about the other day.", "hyp": "嘿,有时间吗?前几天我感觉很糟糕。"}
+{"id": "gen-037-2", "s": "zh", "t": "en", "src": "你要说开会那事儿吧？", "hyp": "Do you want to talk about the meeting?"}
+{"id": "gen-037-3", "s": "en", "t": "zh", "src": "Yeah. I shouldn't have said it like that, not in front of everyone.", "hyp": "是的。我不该那样说的,更不能在大家面前这么做。"}
+{"id": "gen-037-4", "s": "zh", "t": "en", "src": "说实话，当时是挺下不来台的。", "hyp": "To be honest, it was quite embarrassing at that time."}
+{"id": "gen-037-5", "s": "en", "t": "zh", "src": "I know. You were right about the dates, too. I checked.", "hyp": "我知道。你关于日期的判断也是正确的。我已经核实过了。"}
+{"id": "gen-037-6", "s": "zh", "t": "en", "src": "行啦，过去了。中午一起吃饭？你请啊。", "hyp": "Alright, that’s it. Shall we have lunch together? You can take care of it."}
+{"id": "gen-038-1", "s": "en", "t": "zh", "src": "Before I forget, here's the fifty from the concert.", "hyp": "在我忘记之前,这是演唱会中的五十首歌。"}
+{"id": "gen-038-2", "s": "zh", "t": "en", "src": "哎，不是四十吗？", "hyp": "Hey, isn't it forty?"}
+{"id": "gen-038-3", "s": "en", "t": "zh", "src": "Forty for the ticket. You got me a drink too, remember?", "hyp": "票价是四十。你还给我买了一杯饮料,记得吗?"}
+{"id": "gen-038-4", "s": "zh", "t": "en", "src": "那个就算了，上回打车还是你掏的呢。", "hyp": "Never mind that. You paid for the taxi last time."}
+{"id": "gen-038-5", "s": "en", "t": "zh", "src": "Fine, but then I'm getting the popcorn tonight.", "hyp": "好吧,那今晚我就去买爆米花吧。"}
+{"id": "gen-038-6", "s": "zh", "t": "en", "src": "行啊，那我要大份的，可别反悔。", "hyp": "Sure, I want a larger portion. Don't change your mind."}
+{"id": "gen-039-1", "s": "en", "t": "zh", "src": "Thanks for coming in. Did you have any trouble finding us?", "hyp": "感谢您的光临。您在寻找我们时遇到什么困难吗?"}
+{"id": "gen-039-2", "s": "zh", "t": "en", "src": "还好，就是一开始走错楼了，幸亏出来得早。", "hyp": "Thankfully, we went to the wrong building at first; it's a good thing we came out early."}
+{"id": "gen-039-3", "s": "en", "t": "zh", "src": "Happens a lot. So, why are you leaving your current job?", "hyp": "这种情况经常发生。那么，您为什么选择辞去目前的工作呢？"}
+{"id": "gen-039-4", "s": "zh", "t": "en", "src": "那边挺好的，就是做了三年，想换点新的。", "hyp": "It’s quite good there; I’ve been working there for three years now and want to change jobs."}
+{"id": "gen-039-5", "s": "en", "t": "zh", "src": "Fair enough. This one means some weekends. Would that be a problem?", "hyp": "确实如此。不过这意味着我只能在周末工作。这会成为问题吗？"}
+{"id": "gen-039-6", "s": "zh", "t": "en", "src": "偶尔的话没问题，一般一个月几次？", "hyp": "It’s fine occasionally, but usually a few times a month?"}
+{"id": "gen-040-1", "s": "en", "t": "zh", "src": "Okay, so what's good here? That fish on the next table looks amazing.", "hyp": "好吧,这里有什么好东西吗?隔壁桌上的那条鱼看起来非常棒。"}
+{"id": "gen-040-2", "s": "zh", "t": "en", "src": "那个啊，是招牌，不过有点辣，能吃吗？", "hyp": "Oh, that's a招, but it's a bit spicy. Is it edible?"}
+{"id": "gen-040-3", "s": "en", "t": "zh", "src": "A little is fine. Can they go easy on it?", "hyp": "稍微辣一点也没关系。他们能适量烹饪吗？"}
+{"id": "gen-040-4", "s": "zh", "t": "en", "src": "行，让师傅少放点。一条够咱俩吃了。", "hyp": "Okay, have the chef use less. One piece is enough for us both."}
+{"id": "gen-040-5", "s": "en", "t": "zh", "src": "Then let's get one. And something green, maybe?", "hyp": "那我们就拿一条吧。也许还可以来点绿色的东西。"}
+{"id": "gen-040-6", "s": "zh", "t": "en", "src": "来个蒜蓉的吧，你上次不是说好吃吗？", "hyp": "Let's have some garlic-based. Didn't you say it was delicious last time?"}
+{"id": "gen-041-1", "s": "en", "t": "zh", "src": "Hi, sorry, I think this one rang up twice.", "hyp": "嗨,抱歉,我觉得这个号码响了两次。"}
+{"id": "gen-041-2", "s": "zh", "t": "en", "src": "我看看啊……还真是，多扫了一个。", "hyp": "Let me take a look... Indeed, I missed one more time."}
+{"id": "gen-041-3", "s": "en", "t": "zh", "src": "No worries. Oh, and are these still buy one, get one?", "hyp": "没关系。哦,还有这种买一送一的优惠吗?"}
+{"id": "gen-041-4", "s": "zh", "t": "en", "src": "那个昨天就结束了，现在是第二件半价。", "hyp": "That offer ended yesterday; now it's half-price on the second item."}
+{"id": "gen-041-5", "s": "en", "t": "zh", "src": "Huh. Then I'll just take the one.", "hyp": "嗯。那我就直接买那件吧。"}
+{"id": "gen-041-6", "s": "zh", "t": "en", "src": "行，那这个我也给您退了。要袋子吗？", "hyp": "Okay, I'll refund that for you too. Do you want a bag?"}
+{"id": "gen-042-1", "s": "en", "t": "zh", "src": "Hey, can you pop the trunk? This one's pretty heavy.", "hyp": "嘿,你能打开后备箱吗?这个挺重的。"}
+{"id": "gen-042-2", "s": "zh", "t": "en", "src": "开了开了，我帮您抬吧。去哪个航站楼？", "hyp": "Open it, I'll help you lift it. Which terminal?"}
+{"id": "gen-042-3", "s": "en", "t": "zh", "src": "Two. My flight's at six, so are we gonna make it?", "hyp": "两个。我的航班是六点起飞，我们能赶上吗？"}
+{"id": "gen-042-4", "s": "zh", "t": "en", "src": "走高架的话没问题，就是得多收个过路费。", "hyp": "It's fine to take the overpass, but there will be a toll fee."}
+{"id": "gen-042-5", "s": "en", "t": "zh", "src": "That's fine, do it. How much extra are we talking?", "hyp": "没关系，去吧。那还要额外支付多少费用呢？"}
+{"id": "gen-042-6", "s": "zh", "t": "en", "src": "十块。对了，后备箱那个，到了别忘了拿。", "hyp": "Ten yuan. Oh, and don't forget to pick it up in the trunk when you get there."}
+{"id": "gen-043-1", "s": "en", "t": "zh", "src": "Excuse me, is there a subway station around here?", "hyp": "打扰了,这附近有地铁站吗?"}
+{"id": "gen-043-2", "s": "zh", "t": "en", "src": "有啊，前面路口左拐，看见银行再走两步。", "hyp": "Yes, turn left at the intersection ahead, and take a couple of steps to see the bank."}
+{"id": "gen-043-3", "s": "en", "t": "zh", "src": "The one with the red sign? I think I passed it.", "hyp": "那个有红色标志的车站?我想我已经经过了。"}
+{"id": "gen-043-4", "s": "zh", "t": "en", "src": "不是那家，是它对面那个，蓝牌子的。", "hyp": "It’s not that station; it’s the one across from it, the one with the blue sign."}
+{"id": "gen-043-5", "s": "en", "t": "zh", "src": "Got it. Is it walkable, or should I grab a bike?", "hyp": "明白了。那里可以步行到达吗?还是我应该骑自行车过去?"}
+{"id": "gen-043-6", "s": "zh", "t": "en", "src": "走着就行，也就五分钟。骑车反倒得绕。", "hyp": "It’s fine to walk there; it only takes five minutes. If you ride a bike, you’ll have to take a detour."}
+{"id": "gen-044-1", "s": "en", "t": "zh", "src": "Hi, I've got a reservation under Miller. Two nights.", "hyp": "嗨,我在米勒那里有预订,住宿两晚。"}
+{"id": "gen-044-2", "s": "zh", "t": "en", "src": "查到了，是大床房，两晚，含早餐。", "hyp": "I found it's a king-sized room, for two nights, including breakfast."}
+{"id": "gen-044-3", "s": "en", "t": "zh", "src": "Great. Any chance of something higher up? It's kinda noisy down here.", "hyp": "太好了。有没有可能选择更高级的房间呢?这里有点吵。"}
+{"id": "gen-044-4", "s": "zh", "t": "en", "src": "十二楼还有一间，不过是背面的，看不到江。", "hyp": "There's another room on the 12th floor, but it's on the back side, so you can't see the river."}
+{"id": "gen-044-5", "s": "en", "t": "zh", "src": "I'll take quiet over the view. Same price?", "hyp": "我更喜欢安静的视野。价格还是一样吗?"}
+{"id": "gen-044-6", "s": "zh", "t": "en", "src": "一样的。早餐在二楼，七点开始，到十点。", "hyp": "Same. Breakfast is on the second floor, starting at 7 o'clock and ending at 10 o'clock."}
+{"id": "gen-045-1", "s": "en", "t": "zh", "src": "So, the AC in my room's doing this weird thing.", "hyp": "所以,我房间里的空调出现了奇怪的问题。"}
+{"id": "gen-045-2", "s": "zh", "t": "en", "src": "是不制冷，还是声音大？", "hyp": "Does it not cool down, or is it making a lot of noise?"}
+{"id": "gen-045-3", "s": "en", "t": "zh", "src": "Both, actually. And now it's dripping right onto the desk.", "hyp": "其实两者都是。现在,水会直接滴到桌子上。"}
+{"id": "gen-045-4", "s": "zh", "t": "en", "src": "哎呀，那您先把桌上东西挪开，我叫人上去。", "hyp": "Oh, then please move the items off the desk first, and I'll have someone come up."}
+{"id": "gen-045-5", "s": "en", "t": "zh", "src": "Already did. How long's he gonna be?", "hyp": "已经这么做了。他还要待多久呢?"}
+{"id": "gen-045-6", "s": "zh", "t": "en", "src": "十分钟左右。实在修不好，就给您换一间。", "hyp": "About ten minutes. If it can't be fixed, we'll give you a different room."}
+{"id": "gen-046-1", "s": "en", "t": "zh", "src": "Do you have anything for a sore throat? It started last night.", "hyp": "你有治疗喉咙痛的药吗?它从昨晚开始发作了。"}
+{"id": "gen-046-2", "s": "zh", "t": "en", "src": "发烧吗？咳不咳？", "hyp": "Do you have a fever? Do you cough?"}
+{"id": "gen-046-3", "s": "en", "t": "zh", "src": "No fever. Just a little cough, mostly in the morning.", "hyp": "没有发烧。只是轻微咳嗽,大多在早上。"}
+{"id": "gen-046-4", "s": "zh", "t": "en", "src": "那先吃这个含片，再配盒冲剂就行。", "hyp": "Just take these tablets first, and then use the boxed solution."}
+{"id": "gen-046-5", "s": "en", "t": "zh", "src": "Will either one knock me out? I've gotta drive later.", "hyp": "其中任何一种都会让我昏倒吗?我之后还得开车。"}
+{"id": "gen-046-6", "s": "zh", "t": "en", "src": "含片不会。冲剂也还好，不放心就晚上再喝。", "hyp": "The tablets won't do that. The solution is fine too; if you're worried, drink it again at night."}
+{"id": "gen-047-1", "s": "en", "t": "zh", "src": "I twisted my ankle. Which department do I even go to?", "hyp": "我扭伤了脚踝。我到底该去哪个部门呢?"}
+{"id": "gen-047-2", "s": "zh", "t": "en", "src": "挂骨科吧。能走吗？要不要借个轮椅？", "hyp": "Orthopedics. Can I walk? Do I need to borrow a wheelchair?"}
+{"id": "gen-047-3", "s": "en", "t": "zh", "src": "I can hop. Is there a long wait?", "hyp": "我可以跳跃。需要等待很长时间吗?"}
+{"id": "gen-047-4", "s": "zh", "t": "en", "src": "普通号前面还有二十个，专家号下午才有。", "hyp": "There are twenty others in front of the regular room; specialists only have them in the afternoon."}
+{"id": "gen-047-5", "s": "en", "t": "zh", "src": "Yeah, I can't wait that long. The first one, then.", "hyp": "是的，我无法等待那么久。那就先等第一个吧。"}
+{"id": "gen-047-6", "s": "zh", "t": "en", "src": "好，三楼右手边。电梯在您后面。", "hyp": "Okay, it's on the right side on the third floor. The elevator is behind you."}
+{"id": "gen-048-1", "s": "en", "t": "zh", "src": "I need to open an account. My company's paying me through this bank.", "hyp": "我需要开一个账户。我的公司会通过这家银行向我付款。"}
+{"id": "gen-048-2", "s": "zh", "t": "en", "src": "好的，护照带了吗？还有工作证明。", "hyp": "Okay, have you brought your passport? And your work certificate too?"}
+{"id": "gen-048-3", "s": "en", "t": "zh", "src": "Got the passport. Would a letter from HR work?", "hyp": "我已经拿到了护照。需要人力资源部门的来信吗?"}
+{"id": "gen-048-4", "s": "zh", "t": "en", "src": "得有公章才行，您那个盖了吗？", "hyp": "There needs to be a official seal. Has yours been stamped?"}
+{"id": "gen-048-5", "s": "en", "t": "zh", "src": "There's a stamp at the bottom, see? Is that the one?", "hyp": "底部有个印章，对吧？就是那个吗？"}
+{"id": "gen-048-6", "s": "zh", "t": "en", "src": "对，就是它。那先填一下这张表吧。", "hyp": "Yes, it is that one. Then let’s fill out this form first."}
+{"id": "gen-049-1", "s": "en", "t": "zh", "src": "My battery's been dying way too fast. Can you take a look?", "hyp": "我的电池电量下降得太快了。你能帮忙看看吗?"}
+{"id": "gen-049-2", "s": "zh", "t": "en", "src": "用多久了？有两年了吧？", "hyp": "How long has it been in use? It's been two years, right?"}
+{"id": "gen-049-3", "s": "en", "t": "zh", "src": "Almost three. Is it even worth fixing, or should I just upgrade?", "hyp": "差不多三年了。到底还有必要修理它吗?还是应该升级呢?"}
+{"id": "gen-049-4", "s": "zh", "t": "en", "src": "换一个两百多，别的没毛病的话，挺划算的。", "hyp": "If there are no other issues, it's quite worthwhile to get a new one for over 200."}
+{"id": "gen-049-5", "s": "en", "t": "zh", "src": "Would I lose my photos, though?", "hyp": "不过我会丢失照片吗?"}
+{"id": "gen-049-6", "s": "zh", "t": "en", "src": "一般不会，不过保险起见，还是先备份一下。", "hyp": "Generally not, but just to be safe, it’s better to back them up first."}
+{"id": "gen-050-1", "s": "en", "t": "zh", "src": "So this is the second bedroom. It gets the morning sun.", "hyp": "这是第二间卧室,能沐浴到晨光。"}
+{"id": "gen-050-2", "s": "zh", "t": "en", "src": "是挺亮的。不过比我想的小一点。", "hyp": "It's quite bright. But it's a bit smaller than I thought."}
+{"id": "gen-050-3", "s": "en", "t": "zh", "src": "Yeah, the last tenant used it as an office.", "hyp": "是的,上一位租户曾把它用作办公室。"}
+{"id": "gen-050-4", "s": "zh", "t": "en", "src": "那张桌子是他的吧？还留着吗？", "hyp": "Is that desk his? Is it still there?"}
+{"id": "gen-050-5", "s": "en", "t": "zh", "src": "He left it behind. It's yours if you want it.", "hyp": "他把它丢在那儿了。如果你想要的话,它就是你的了。"}
+{"id": "gen-050-6", "s": "zh", "t": "en", "src": "行啊，那就别搬走了。", "hyp": "Okay, then don't move it away."}
+{"id": "gen-051-1", "s": "en", "t": "zh", "src": "Hey, I heard it's leaking again?", "hyp": "嘿,我听说又漏水了?"}
+{"id": "gen-051-2", "s": "zh", "t": "en", "src": "对，就水槽底下那儿，昨晚开始的。", "hyp": "Yes, it's under the sink. It started last night."}
+{"id": "gen-051-3", "s": "en", "t": "zh", "src": "Did you put anything under it?", "hyp": "你在下面放了什么东西吗?"}
+{"id": "gen-051-4", "s": "zh", "t": "en", "src": "放了个盆，早上起来都快满了。", "hyp": "I put a bowl there, and it was almost full by morning."}
+{"id": "gen-051-5", "s": "en", "t": "zh", "src": "Okay, can you turn that off for me? The little one.", "hyp": "好的,你能帮我把那个东西关掉吗?那个小东西。"}
+{"id": "gen-051-6", "s": "zh", "t": "en", "src": "这个？拧不动啊，还是你来吧。", "hyp": "This one? I can't turn it; you should do it instead."}
+{"id": "gen-052-1", "s": "en", "t": "zh", "src": "Are you heading out, or did you bring yours?", "hyp": "你要出门吗,还是已经带了自己的?"}
+{"id": "gen-052-2", "s": "zh", "t": "en", "src": "带了，昨天剩的。你呢？", "hyp": "Yes, it was left over from yesterday. What about you?"}
+{"id": "gen-052-3", "s": "en", "t": "zh", "src": "I was gonna try that noodle place.", "hyp": "我本来打算去那家面馆试试。"}
+{"id": "gen-052-4", "s": "zh", "t": "en", "src": "哦那家啊，我上礼拜去过，排了好久。", "hyp": "Oh, that place? I went there last week; there was a long queue."}
+{"id": "gen-052-5", "s": "en", "t": "zh", "src": "Was it worth it, though?", "hyp": "不过,真的值得吗?"}
+{"id": "gen-052-6", "s": "zh", "t": "en", "src": "汤还行，别点辣的，真受不了。", "hyp": "The soup is okay; don't order anything spicy, I really can't stand it."}
+{"id": "gen-053-1", "s": "en", "t": "zh", "src": "Sorry to bug you. Do you have a charger I could borrow?", "hyp": "很抱歉打扰您。您有充电器可以借给我吗?"}
+{"id": "gen-053-2", "s": "zh", "t": "en", "src": "有是有，不知道插口对不对。你看看。", "hyp": "Yes, I have one. I'm not sure if the plug is correct. Take a look."}
+{"id": "gen-053-3", "s": "en", "t": "zh", "src": "Oh, that's the old kind. Mine's the other one.", "hyp": "哦,那是旧款的。我的是另一款。"}
+{"id": "gen-053-4", "s": "zh", "t": "en", "src": "那你问问小王，他好像有。", "hyp": "Then ask Xiao Wang; it seems he has it."}
+{"id": "gen-053-5", "s": "en", "t": "zh", "src": "I did. He lent it to someone this morning.", "hyp": "我有。他今天早上把那个借给了别人。"}
+{"id": "gen-053-6", "s": "zh", "t": "en", "src": "这样啊，那先用我的充电宝吧，下班还我就行。", "hyp": "I see. Then let’s use my power bank for now; you can give it back to me after work."}
+{"id": "gen-054-1", "s": "en", "t": "zh", "src": "Any chance we could push it to Thursday?", "hyp": "我们有可能把时间推迟到周四吗?"}
+{"id": "gen-054-2", "s": "zh", "t": "en", "src": "周四我倒是可以，就怕李经理不行。", "hyp": "I can do it on Thursday, but I’m afraid Manager Li might not be able to."}
+{"id": "gen-054-3", "s": "en", "t": "zh", "src": "She's the one who asked to move it.", "hyp": "是她主动要求把时间提前的。"}
+{"id": "gen-054-4", "s": "zh", "t": "en", "src": "啊？那就好办了。几点？", "hyp": "Oh? Then it's easier. What time?"}
+{"id": "gen-054-5", "s": "en", "t": "zh", "src": "Right after lunch? Say, one thirty?", "hyp": "午饭后吗?比如一点半左右?"}
+{"id": "gen-054-6", "s": "zh", "t": "en", "src": "一点半有点赶，两点吧，会议室我来订。", "hyp": "One thirty is a bit too early; let’s go two o’clock. I’ll book the meeting room."}
+{"id": "gen-055-1", "s": "en", "t": "zh", "src": "You free Saturday? A few of us are going hiking.", "hyp": "你周六有空吗?我们几个人打算去远足。"}
+{"id": "gen-055-2", "s": "zh", "t": "en", "src": "周六啊……上午得带我妈去趟医院。没大事，复查。", "hyp": "On Saturday... I need to take my mom to the hospital this morning. It's nothing serious, just a follow-up check-up."}
+{"id": "gen-055-3", "s": "en", "t": "zh", "src": "We're not leaving till two, if that helps.", "hyp": "如果这能帮到您的话,我们两点才会出发。"}
+{"id": "gen-055-4", "s": "zh", "t": "en", "src": "那应该赶得上。爬哪个？", "hyp": "That should work. Which one should we use?"}
+{"id": "gen-055-5", "s": "en", "t": "zh", "src": "The one we bailed on last time.", "hyp": "那个我们上次放弃使用的。"}
+{"id": "gen-055-6", "s": "zh", "t": "en", "src": "又是它？行吧，这回可得看天气。", "hyp": "Is it that again? Okay, this time we need to consider the weather."}
+{"id": "gen-056-1", "s": "en", "t": "zh", "src": "Okay, be honest. Did you actually like it?", "hyp": "好吧,说实话。你真的喜欢它吗?"}
+{"id": "gen-056-2", "s": "zh", "t": "en", "src": "前半段还行，后面我差点睡着了。", "hyp": "The first half was okay, but I almost fell asleep after that."}
+{"id": "gen-056-3", "s": "en", "t": "zh", "src": "Seriously? The ending's the best part!", "hyp": "真的吗?结尾才是最精彩的部分!"}
+{"id": "gen-056-4", "s": "zh", "t": "en", "src": "就他回老家那段？我没看出来好在哪儿。", "hyp": "The part where he goes back to his hometown? I didn't see what was good about it."}
+{"id": "gen-056-5", "s": "en", "t": "zh", "src": "He never opens the letter. That's the whole point.", "hyp": "他根本没打开那封信。这正是故事的重点所在。"}
+{"id": "gen-056-6", "s": "zh", "t": "en", "src": "哦，原来是那封啊。那我可能得再看一遍。", "hyp": "Oh, so it's that letter. I might have to read it again then."}
+{"id": "gen-057-1", "s": "en", "t": "zh", "src": "Morning! You're up early.", "hyp": "早上好!你起得真早。"}
+{"id": "gen-057-2", "s": "zh", "t": "en", "src": "没办法，它五点多就闹着要出去。", "hyp": "There's nothing I can do; it started complaining about wanting to go out after 5 o'clock."}
+{"id": "gen-057-3", "s": "en", "t": "zh", "src": "Aw, he's gotten so big.", "hyp": "哎呀,它长得真大啊。"}
+{"id": "gen-057-4", "s": "zh", "t": "en", "src": "可不是嘛，吃得比我还多。对了，你有个快递。", "hyp": "Right, he eats more than I do. Oh, you have a delivery."}
+{"id": "gen-057-5", "s": "en", "t": "zh", "src": "Oh, did they leave it at your door again?", "hyp": "哦，他们又把东西送到你家门口了吗？"}
+{"id": "gen-057-6", "s": "zh", "t": "en", "src": "嗯，我先拿进去了，晚上给你送过去？", "hyp": "Well, I’ll take it in first; can you deliver it to me tonight?"}
+{"id": "gen-058-1", "s": "en", "t": "zh", "src": "Are you still using this one?", "hyp": "你还在使用这个吗?"}
+{"id": "gen-058-2", "s": "zh", "t": "en", "src": "还有两组，要不咱俩轮着来？", "hyp": "There are two more sets; how about we take turns?"}
+{"id": "gen-058-3", "s": "en", "t": "zh", "src": "Sure. Mind if I take some weight off?", "hyp": "当然。我可以减轻一些重量吗?"}
+{"id": "gen-058-4", "s": "zh", "t": "en", "src": "没事，你调吧，一会儿我再加回去。", "hyp": "It’s okay, adjust it; I’ll add more later."}
+{"id": "gen-058-5", "s": "en", "t": "zh", "src": "Thanks. My shoulder's been acting up lately.", "hyp": "谢谢。我最近肩膀有点不舒服。"}
+{"id": "gen-058-6", "s": "zh", "t": "en", "src": "那可别硬撑，我之前也是，歇了一个月。", "hyp": "Don't force yourself; I was the same way before, taking a month off."}
+{"id": "gen-059-1", "s": "en", "t": "zh", "src": "Just a trim today. Not too short, please.", "hyp": "今天只是修剪一下。请不要剪得太短。"}
+{"id": "gen-059-2", "s": "zh", "t": "en", "src": "好嘞。两边也稍微修一下？", "hyp": "Okay. Can you also trim the sides a little?"}
+{"id": "gen-059-3", "s": "en", "t": "zh", "src": "Yeah, but leave it covering my ears.", "hyp": "是的,不过要让头发遮住耳朵。"}
+{"id": "gen-059-4", "s": "zh", "t": "en", "src": "明白。刘海呢，还是跟上次一样？", "hyp": "Understood. And what about the bangs? Will they still be the same as last time?"}
+{"id": "gen-059-5", "s": "en", "t": "zh", "src": "Last time it was a bit much, actually.", "hyp": "其实上次的刘海有点太夸张了。"}
+{"id": "gen-059-6", "s": "zh", "t": "en", "src": "那这回少剪点，不够您再说。", "hyp": "Then cut it a little less this time; it won’t be enough for you to say more."}
+{"id": "gen-060-1", "s": "en", "t": "zh", "src": "Hey, I got a text saying mine's here.", "hyp": "嘿,我收到短信,说我的已经到了。"}
+{"id": "gen-060-2", "s": "zh", "t": "en", "src": "行，取件码报一下。", "hyp": "Okay, please provide the pickup code."}
+{"id": "gen-060-3", "s": "en", "t": "zh", "src": "Uh, it's three, dash, two, zero, five, eight.", "hyp": "呃,是3、D、2、0、5、8。"}
+{"id": "gen-060-4", "s": "zh", "t": "en", "src": "这个有俩呢，大的那个也是你的？", "hyp": "There are two of these, so is the larger one yours too?"}
+{"id": "gen-060-5", "s": "en", "t": "zh", "src": "Oh, it came already? I thought that was Friday.", "hyp": "哦,已经送到了吗?我以为那是星期五呢。"}
+{"id": "gen-060-6", "s": "zh", "t": "en", "src": "早上刚到的，一块儿拿走吧，省得再跑。", "hyp": "It just arrived this morning; take one of them so you don’t have to go there again."}
+{"id": "gen-061-1", "s": "en", "t": "zh", "src": "Hi, just the one bag. Can I keep this on me?", "hyp": "嗨,只有一个包。我可以把它带在身上吗?"}
+{"id": "gen-061-2", "s": "zh", "t": "en", "src": "这个有点超了，得托运。", "hyp": "This is a bit excessive; it needs to be checked in."}
+{"id": "gen-061-3", "s": "en", "t": "zh", "src": "Even if I take the laptop out?", "hyp": "即使我把笔记本电脑拿出来也可以吗?"}
+{"id": "gen-061-4", "s": "zh", "t": "en", "src": "那您拿出来再称一下，充电宝也别落里面。", "hyp": "Then please take it out and weigh it again, and don’t let the power bank get inside either."}
+{"id": "gen-061-5", "s": "en", "t": "zh", "src": "Got it. There, is that better?", "hyp": "明白了。这样方便了吗?"}
+{"id": "gen-061-6", "s": "zh", "t": "en", "src": "行了，这回能带上去。靠窗的要吗？", "hyp": "Okay, I can take it this time. Do you need something near the window?"}
+{"id": "gen-062-1", "s": "en", "t": "zh", "src": "Anything to Suzhou this afternoon?", "hyp": "今天下午有去苏州的事吗?"}
+{"id": "gen-062-2", "s": "zh", "t": "en", "src": "两点那趟没了，三点四十的还有。", "hyp": "The one at 2 p.m. is gone; there’s still one at 3:40 p.m."}
+{"id": "gen-062-3", "s": "en", "t": "zh", "src": "Hmm, that's cutting it close. What about standing?", "hyp": "嗯,这样算差不多了。那站着去怎么样?"}
+{"id": "gen-062-4", "s": "zh", "t": "en", "src": "站票倒是有，就早一班，两点二十的。", "hyp": "There are standing tickets available; there are earlier departures at 2:20 p.m."}
+{"id": "gen-062-5", "s": "en", "t": "zh", "src": "How long would I be on my feet?", "hyp": "我需要站着多久呢?"}
+{"id": "gen-062-6", "s": "zh", "t": "en", "src": "半个钟头吧，不少人都这么走。", "hyp": "About half an hour; many people walk like that."}
+{"id": "gen-063-1", "s": "en", "t": "zh", "src": "Sorry, is this the right way for Line Two?", "hyp": "抱歉,这对第二行来说是正确的做法吗?"}
+{"id": "gen-063-2", "s": "zh", "t": "en", "src": "反了，你得上去，从那头下。", "hyp": "It's the opposite; you need to go up from that end."}
+{"id": "gen-063-3", "s": "en", "t": "zh", "src": "Past the escalators?", "hyp": "需要经过自动扶梯吗?"}
+{"id": "gen-063-4", "s": "zh", "t": "en", "src": "对，看见卖面包的就左拐。", "hyp": "Yes, if you see someone selling bread, turn left."}
+{"id": "gen-063-5", "s": "en", "t": "zh", "src": "And that takes me straight to the museum?", "hyp": "那样就能直接把我带到博物馆吗?"}
+{"id": "gen-063-6", "s": "zh", "t": "en", "src": "不直接到，坐三站还得换一回。", "hyp": "If not, I'll have to change stations after taking three stops."}
+{"id": "gen-064-1", "s": "en", "t": "zh", "src": "Two, please. Oh, does a student card work here?", "hyp": "请给我两个。哦,学生证在这里可以用吗?"}
+{"id": "gen-064-2", "s": "zh", "t": "en", "src": "管用，不过得是本人的。", "hyp": "It works, but it has to be one's own."}
+{"id": "gen-064-3", "s": "en", "t": "zh", "src": "Mine is. Hers expired in June, though.", "hyp": "我的可以。不过她的学生证在六月就过期了。"}
+{"id": "gen-064-4", "s": "zh", "t": "en", "src": "那她只能买全价了。", "hyp": "Then she can only buy it at full price."}
+{"id": "gen-064-5", "s": "en", "t": "zh", "src": "Fair enough. Is the tower included?", "hyp": "这样也合理。塔架包含在内吗?"}
+{"id": "gen-064-6", "s": "zh", "t": "en", "src": "不含，上去另买，里头就能买。", "hyp": "Not included; you can buy it separately inside."}
+{"id": "gen-065-1", "s": "en", "t": "zh", "src": "Would you mind? Just press the big one.", "hyp": "您介意吗?请按一下那个大的按钮。"}
+{"id": "gen-065-2", "s": "zh", "t": "en", "src": "没问题，要把后面那塔拍进去吧？", "hyp": "No problem, can we take a picture of that tower behind?"}
+{"id": "gen-065-3", "s": "en", "t": "zh", "src": "Yeah, all of it, if you can.", "hyp": "是的，如果可以的话，把整个塔都拍下来。"}
+{"id": "gen-065-4", "s": "zh", "t": "en", "src": "那我得蹲下点儿。哎，你俩往左挪挪。", "hyp": "Then I need to crouch down a bit. Hey, you two, move to the left."}
+{"id": "gen-065-5", "s": "en", "t": "zh", "src": "Like this? Or is he still blocking it?", "hyp": "像这样吗?还是说他还在挡住它呢?"}
+{"id": "gen-065-6", "s": "zh", "t": "en", "src": "好多了！我多按了几张，你挑挑。", "hyp": "Much better! I pressed a few more pages; you can choose."}
+{"id": "gen-066-1", "s": "en", "t": "zh", "src": "Can I get an iced latte? Oat, if you have it.", "hyp": "我可以喝一杯冰拿铁吗?如果有燕麦的话,那就更好了。"}
+{"id": "gen-066-2", "s": "zh", "t": "en", "src": "燕麦奶刚用完，豆奶行吗？", "hyp": "I just used up the oat milk. Is soy milk okay?"}
+{"id": "gen-066-3", "s": "en", "t": "zh", "src": "Hmm, I'll pass. Just make it black, then.", "hyp": "嗯,我就不买了。那就把它做成黑色的吧。"}
+{"id": "gen-066-4", "s": "zh", "t": "en", "src": "冰的还是照旧？", "hyp": "Will it remain ice-cold?"}
+{"id": "gen-066-5", "s": "en", "t": "zh", "src": "Yeah. And one of those, the one with nuts.", "hyp": "是的。还有那种带坚果的款式。"}
+{"id": "gen-066-6", "s": "zh", "t": "en", "src": "要给您热一下吗？热了更香。", "hyp": "Do you want to warm it up? It tastes even more delicious when heated."}
+{"id": "gen-067-1", "s": "en", "t": "zh", "src": "This one's a bit tight across the shoulders.", "hyp": "这个在肩部有点紧。"}
+{"id": "gen-067-2", "s": "zh", "t": "en", "src": "那给你拿大一号的？", "hyp": "Should I order one size larger for you?"}
+{"id": "gen-067-3", "s": "en", "t": "zh", "src": "Sure. Do you have it in the green too?", "hyp": "当然可以。你们有绿色款吗?"}
+{"id": "gen-067-4", "s": "zh", "t": "en", "src": "绿的就剩小码了，估计更紧。", "hyp": "There are only small sizes left in green; it’s likely to be tighter."}
+{"id": "gen-067-5", "s": "en", "t": "zh", "src": "Never mind, blue's fine. Are the sleeves meant to be this long?", "hyp": "没关系,蓝色款也可以。袖子本来就应该这么长吗?"}
+{"id": "gen-067-6", "s": "zh", "t": "en", "src": "版型就这样，挽一下也好看。", "hyp": "The fit is just like this; it looks nice when rolled up."}
+{"id": "gen-068-1", "s": "en", "t": "zh", "src": "Hi, could I order for delivery? It's for around seven.", "hyp": "嗨,我可以订购送货服务吗?大概需要七个小时。"}
+{"id": "gen-068-2", "s": "zh", "t": "en", "src": "可以，您说，要点儿什么？", "hyp": "Yes, what would you like?"}
+{"id": "gen-068-3", "s": "en", "t": "zh", "src": "The fish we had last time, the sour one.", "hyp": "就是我们上次吃的鱼,那种酸味的。"}
+{"id": "gen-068-4", "s": "zh", "t": "en", "src": "酸菜鱼是吧？辣度还要微辣吗？", "hyp": "It’s pickled fish, right? Does it have a mild spiciness?"}
+{"id": "gen-068-5", "s": "en", "t": "zh", "src": "Actually, no chili at all. My mom's joining us.", "hyp": "其实根本没有辣椒。我妈妈也要和我们一起去。"}
+{"id": "gen-068-6", "s": "zh", "t": "en", "src": "好嘞，那再送您个凉菜，也不辣的。", "hyp": "Okay, then I’ll give you another cold dish that isn’t spicy either."}
+{"id": "gen-069-1", "s": "en", "t": "zh", "src": "Is Leo's class out yet?", "hyp": "Leo的课已经结束了吗?"}
+{"id": "gen-069-2", "s": "zh", "t": "en", "src": "还没呢，老师拖了会儿。你也等三班的？", "hyp": "Not yet, the teacher is taking a while. Are you also waiting for Class 3?"}
+{"id": "gen-069-3", "s": "en", "t": "zh", "src": "Yep. First time doing pickup, his dad usually does it.", "hyp": "是的。这是第一次接孩子，通常都是他爸爸来做的。"}
+{"id": "gen-069-4", "s": "zh", "t": "en", "src": "怪不得没见过你。一会儿他们走侧门。", "hyp": "No wonder I didn’t see you. They’ll go through the side door in a bit."}
+{"id": "gen-069-5", "s": "en", "t": "zh", "src": "Oh, good thing you said. I'd have just stood here.", "hyp": "哦,你这么说真好。不然我就只能站在这里了。"}
+{"id": "gen-069-6", "s": "zh", "t": "en", "src": "没事儿，跟着我走就行。哎，出来了！", "hyp": "It's okay, just follow me. Hey, I'm out!"}
+{"id": "gen-070-1", "s": "en", "t": "zh", "src": "Hey, you're Lily's mom, right? Did you get to see her yet?", "hyp": "嘿,你是莉莉的妈妈,对吧?你已经见到她了吗?"}
+{"id": "gen-070-2", "s": "zh", "t": "en", "src": "对，还没呢，前面还排着俩。你见过了？", "hyp": "Yes, not yet. There are two more in line ahead. Have you seen them?"}
+{"id": "gen-070-3", "s": "en", "t": "zh", "src": "Just did. She brought up the reading thing again.", "hyp": "刚刚就见到她了。她又提起了阅读的事情。"}
+{"id": "gen-070-4", "s": "zh", "t": "en", "src": "又是那个啊？我家那个也被说了。", "hyp": "Is it that one again? My family has also been told about it."}
+{"id": "gen-070-5", "s": "en", "t": "zh", "src": "Really? She said twenty minutes a night should do it.", "hyp": "真的吗?她说每晚20分钟就足够了。"}
+{"id": "gen-070-6", "s": "zh", "t": "en", "src": "二十分钟？能坐住五分钟就不错了。", "hyp": "Twenty minutes? Five minutes is already good enough."}
+{"id": "gen-071-1", "s": "en", "t": "zh", "src": "I left mine in the car. Is she here yet?", "hyp": "我把我的留在车里了。她已经到这儿了吗?"}
+{"id": "gen-071-2", "s": "zh", "t": "en", "src": "还没，刚发消息说堵在桥上了。", "hyp": "Not yet, I just sent a message saying she's stuck on the bridge."}
+{"id": "gen-071-3", "s": "en", "t": "zh", "src": "Good, then there's time. Where do you want the candles?", "hyp": "很好，还有时间。你想把蜡烛放在哪里?"}
+{"id": "gen-071-4", "s": "zh", "t": "en", "src": "先别插，蛋糕还在冰箱里冻着呢。", "hyp": "Don't insert them yet; the cake is still frozen in the fridge."}
+{"id": "gen-071-5", "s": "en", "t": "zh", "src": "Wait, it's an ice cream one? Didn't she say she can't have that?", "hyp": "等等,那是冰淇淋味的吗?她不是说不能吃那个吗?"}
+{"id": "gen-071-6", "s": "zh", "t": "en", "src": "那是去年的事了，现在吃得比谁都欢。", "hyp": "That was last year. Now, people enjoy eating it more than anyone else."}
+{"id": "gen-072-1", "s": "en", "t": "zh", "src": "Can you believe this? It was sunny like ten minutes ago.", "hyp": "你能相信吗?十分钟前还是阳光明媚的。"}
+{"id": "gen-072-2", "s": "zh", "t": "en", "src": "可不是嘛，我衣服还晾在外面呢。", "hyp": "Right? My clothes are still hanging outside."}
+{"id": "gen-072-3", "s": "en", "t": "zh", "src": "Oh no. Is anyone home to grab them?", "hyp": "哦不。家里有人可以去拿它们吗?"}
+{"id": "gen-072-4", "s": "zh", "t": "en", "src": "我爸在，不过叫他他也未必听得见。", "hyp": "My dad is here, but even if I call him, he might not be able to hear me."}
+{"id": "gen-072-5", "s": "en", "t": "zh", "src": "Well, it's supposed to clear up by three.", "hyp": "嗯,天气应该会在三点钟之前好起来。"}
+{"id": "gen-072-6", "s": "zh", "t": "en", "src": "它说的你也信？昨天还说没雨呢。", "hyp": "Do you believe what he says? He even said there would be no rain yesterday."}
+{"id": "gen-073-1", "s": "en", "t": "zh", "src": "Have you seen them? I swear I put them right here.", "hyp": "你看到它们了吗?我发誓,我把它们放在这里了。"}
+{"id": "gen-073-2", "s": "zh", "t": "en", "src": "哪个啊？车的还是家里的？", "hyp": "Which one? The one in the car or the one at home?"}
+{"id": "gen-073-3", "s": "en", "t": "zh", "src": "The car ones. They've got that little green frog on them.", "hyp": "车里的那些。上面有那只小绿色的青蛙。"}
+{"id": "gen-073-4", "s": "zh", "t": "en", "src": "哦，青蛙那串。你昨天穿的哪件外套？", "hyp": "Oh, that string of frogs. Which jacket did you wear yesterday?"}
+{"id": "gen-073-5", "s": "en", "t": "zh", "src": "The gray one, but I already checked it. Twice.", "hyp": "那件灰色的,我已经检查过两次了。"}
+{"id": "gen-073-6", "s": "zh", "t": "en", "src": "那件有个内兜，你掏了没？", "hyp": "That one has an inner pocket; did you take it out?"}
+{"id": "gen-074-1", "s": "en", "t": "zh", "src": "So it just freezes, and then the fan goes crazy.", "hyp": "于是它就直接停止运转,随后风扇就会开始运转。"}
+{"id": "gen-074-2", "s": "zh", "t": "en", "src": "多久了？是一直这样还是最近才开始？", "hyp": "How long has it been? Has it been like this all along, or has it started only recently?"}
+{"id": "gen-074-3", "s": "en", "t": "zh", "src": "Since the update, I think. Maybe last Tuesday?", "hyp": "我想是从更新之后开始的吧。也许是在上周二吧?"}
+{"id": "gen-074-4", "s": "zh", "t": "en", "src": "那先别动它，我看看后台跑着啥。", "hyp": "Then leave it alone for now; I’ll see what’s running in the background."}
+{"id": "gen-074-5", "s": "en", "t": "zh", "src": "Go ahead. Just please don't wipe anything, my thesis is on there.", "hyp": "继续吧。不过请千万不要删除任何内容，我的论文还在那里。"}
+{"id": "gen-074-6", "s": "zh", "t": "en", "src": "放心，不过你最好现在就拷一份出来。", "hyp": "Don’t worry, but it’s best if you copy it right now."}
+{"id": "gen-075-1", "s": "en", "t": "zh", "src": "Is he always this friendly, or does he just want my snack?", "hyp": "他一直都这么友善,还是只是想吃我的零食而已?"}
+{"id": "gen-075-2", "s": "zh", "t": "en", "src": "都有吧。它看见吃的跟谁都亲。", "hyp": "It has both. He kisses everyone who sees him eating."}
+{"id": "gen-075-3", "s": "en", "t": "zh", "src": "Ha, fair. How old is he?", "hyp": "哈,真有意思。他多大了?"}
+{"id": "gen-075-4", "s": "zh", "t": "en", "src": "快四个月了，疫苗打了两针，还差一针。", "hyp": "He's almost four months old; he's already given two doses of the vaccine, and he's still one more dose away."}
+{"id": "gen-075-5", "s": "en", "t": "zh", "src": "Can I take him before that, or should I wait?", "hyp": "我可以在那之前给他接种疫苗吗，还是应该再等等?"}
+{"id": "gen-075-6", "s": "zh", "t": "en", "src": "能带走，就是打完之前先别让它下地。", "hyp": "I can take him with me, but don't let him go outside until he's vaccinated."}
+{"id": "gen-076-1", "s": "en", "t": "zh", "src": "So how do you know them? Bride's side or groom's?", "hyp": "那你要怎么知道他们呢?是新娘那边还是新郎那边?"}
+{"id": "gen-076-2", "s": "zh", "t": "en", "src": "新娘这边的，大学睡我上铺。", "hyp": "Bride's side sleeps in my upper bed at university."}
+{"id": "gen-076-3", "s": "en", "t": "zh", "src": "No way. Then you must be the one with the hot pot story.", "hyp": "不可能。那么,那个讲过关于火锅故事的人肯定就是你吧。"}
+{"id": "gen-076-4", "s": "zh", "t": "en", "src": "她连这个都跟你们说了？那锅真不是我弄翻的。", "hyp": "Did she even tell you about this? I really didn't overturn that pot."}
+{"id": "gen-076-5", "s": "en", "t": "zh", "src": "That's not how she tells it.", "hyp": "她可不是这么说的。"}
+{"id": "gen-076-6", "s": "zh", "t": "en", "src": "行啊，等她过来敬酒，我当面问她。", "hyp": "Okay, I'll ask her in person when she comes to toast."}
+{"id": "gen-077-1", "s": "en", "t": "zh", "src": "Got a sec? I shouldn't have snapped at you like that.", "hyp": "有时间吗?我不该那样对你发脾气的。"}
+{"id": "gen-077-2", "s": "zh", "t": "en", "src": "没事，我那天说话也挺冲的。", "hyp": "It's okay, I was quite aggressive in my speech that day too."}
+{"id": "gen-077-3", "s": "en", "t": "zh", "src": "No, you were just trying to help. I didn't see it.", "hyp": "不,你只是想帮忙而已。我没看到。"}
+{"id": "gen-077-4", "s": "zh", "t": "en", "src": "我也该先问问你，不该直接就替你改了。", "hyp": "I should have asked you first; I shouldn't have changed it for you right away."}
+{"id": "gen-077-5", "s": "en", "t": "zh", "src": "Honestly, your version was better. I ended up using it.", "hyp": "其实,你的版本更好。最后我还是选择了它。"}
+{"id": "gen-077-6", "s": "zh", "t": "en", "src": "真的假的？那你当时还那么大火气。", "hyp": "Really? Then you were so angry back then."}
+{"id": "gen-078-1", "s": "en", "t": "zh", "src": "Before I forget, here's the forty from Saturday.", "hyp": "在我忘记之前,这是周六的四十个。"}
+{"id": "gen-078-2", "s": "zh", "t": "en", "src": "这么急干嘛，我都忘了。", "hyp": "Why such a hurry? I've forgotten it."}
+{"id": "gen-078-3", "s": "en", "t": "zh", "src": "You covered my ticket. I'm not letting that slide.", "hyp": "你们已经帮我支付了票款。我绝不会放任不管。"}
+{"id": "gen-078-4", "s": "zh", "t": "en", "src": "那也不是四十啊，才三十五。", "hyp": "That's not forty either; it's only thirty-five."}
+{"id": "gen-078-5", "s": "en", "t": "zh", "src": "Keep it. The other five's for the popcorn.", "hyp": "把票留着吧。剩下的五块钱用来买爆米花。"}
+{"id": "gen-078-6", "s": "zh", "t": "en", "src": "行吧，那下回爆米花还是我买。", "hyp": "Alright, I'll buy the popcorn next time."}
+{"id": "gen-079-1", "s": "en", "t": "zh", "src": "Thanks for coming in. Did you find us okay?", "hyp": "感谢您的光临。您觉得我们还好吗?"}
+{"id": "gen-079-2", "s": "zh", "t": "en", "src": "挺顺利的，就是一开始上错楼了。", "hyp": "It went pretty well, it's just that we went to the wrong building at first."}
+{"id": "gen-079-3", "s": "en", "t": "zh", "src": "Happens all the time. So, why are you leaving your current job?", "hyp": "这种事情经常发生。那么,您为什么选择辞去目前的工作呢?"}
+{"id": "gen-079-4", "s": "zh", "t": "en", "src": "也不是不好，就是做了三年，想换点新的。", "hyp": "It's not that bad; I've been working there for three years and want to change things."}
+{"id": "gen-079-5", "s": "en", "t": "zh", "src": "Makes sense. This one comes with a lot of travel, though.", "hyp": "这也合情合理。不过这份工作需要经常出差。"}
+{"id": "gen-079-6", "s": "zh", "t": "en", "src": "这个我能接受，大概多久一次？", "hyp": "I can accept that. How often, roughly?"}
+{"id": "gen-080-1", "s": "en", "t": "zh", "src": "Hi, we're ready. Is the fish any good here?", "hyp": "嗨,我们已经准备好了。这里的鱼还好吗?"}
+{"id": "gen-080-2", "s": "zh", "t": "en", "src": "挺好的，不过今天那个得等四十分钟。", "hyp": "It's fine, but we have to wait forty minutes for it today."}
+{"id": "gen-080-3", "s": "en", "t": "zh", "src": "Oh, that's a while. What's quick, then?", "hyp": "哦,那可真长啊。那什么东西比较快呢?"}
+{"id": "gen-080-4", "s": "zh", "t": "en", "src": "牛肉面，还有宫保鸡丁，都快。", "hyp": "Beef noodles and Kung Pao chicken are all fast."}
+{"id": "gen-080-5", "s": "en", "t": "zh", "src": "Let's do the chicken. Can you make it not too hot?", "hyp": "让我们来做鸡肉吧。能不能不要做得太辣呢?"}
+{"id": "gen-080-6", "s": "zh", "t": "en", "src": "行，少放辣。那鱼还要不要了？", "hyp": "Okay, use less spice. Do we still need the fish?"}
+{"id": "gen-081-1", "s": "en", "t": "zh", "src": "Sorry, I think these rang up twice.", "hyp": "抱歉,我觉得这些电话响了两次。"}
+{"id": "gen-081-2", "s": "zh", "t": "en", "src": "我看看……您是说酸奶吗？", "hyp": "Let me see... Do you mean yogurt?"}
+{"id": "gen-081-3", "s": "en", "t": "zh", "src": "Yeah, I only grabbed one pack.", "hyp": "是的,我只买了一包。"}
+{"id": "gen-081-4", "s": "zh", "t": "en", "src": "哦，还真是，我给您退一个。", "hyp": "Oh, really? I'll refund you one."}
+{"id": "gen-081-5", "s": "en", "t": "zh", "src": "Thanks. And can I get a bag after all?", "hyp": "谢谢。那我可以再买一个袋子吗?"}
+{"id": "gen-081-6", "s": "zh", "t": "en", "src": "可以，大的小的？大的结实点儿。", "hyp": "Yes, the larger and the smaller? The larger one should be more sturdy."}
+{"id": "gen-082-1", "s": "en", "t": "zh", "src": "The train station, please. I'm kind of cutting it close.", "hyp": "请到火车站。我有点紧了。"}
+{"id": "gen-082-2", "s": "zh", "t": "en", "src": "几点的啊？", "hyp": "What time is it?"}
+{"id": "gen-082-3", "s": "en", "t": "zh", "src": "Six fifteen. Think we'll make it?", "hyp": "六点十五分。我们觉得能赶到吗?"}
+{"id": "gen-082-4", "s": "zh", "t": "en", "src": "走高架堵，走下面吧，应该赶得上。", "hyp": "Take the overpass; if we go down, we should be able to make it."}
+{"id": "gen-082-5", "s": "en", "t": "zh", "src": "You know best. Oh, could you pop the trunk first?", "hyp": "你最清楚该怎么做。哦,你能先打开后备箱吗?"}
+{"id": "gen-082-6", "s": "zh", "t": "en", "src": "开了，箱子放进去就走。", "hyp": "If you do, put the trunk in and then leave."}
+{"id": "gen-083-1", "s": "en", "t": "zh", "src": "Excuse me, is there a post office around here?", "hyp": "打扰一下,这附近有邮局吗?"}
+{"id": "gen-083-2", "s": "zh", "t": "en", "src": "有一个，不过好像搬了。", "hyp": "There is one, but it seems it's been moved."}
+{"id": "gen-083-3", "s": "en", "t": "zh", "src": "Oh. Do you know where it went?", "hyp": "哦。你知道它去了哪里吗?"}
+{"id": "gen-083-4", "s": "zh", "t": "en", "src": "就前面那个银行旁边，过两个路口。", "hyp": "It’s next to that bank over there, after two intersections."}
+{"id": "gen-083-5", "s": "en", "t": "zh", "src": "Is it walkable, or should I grab a bus?", "hyp": "可以步行到达吗?还是需要乘公交车?"}
+{"id": "gen-083-6", "s": "zh", "t": "en", "src": "走着就行，十分钟。不过五点就关了。", "hyp": "It’s just a 10-minute walk. But it closes at 5 o’clock."}
+{"id": "gen-084-1", "s": "en", "t": "zh", "src": "Hey, I've got a booking under Miller.", "hyp": "嘿,我在米勒那里有个预订。"}
+{"id": "gen-084-2", "s": "zh", "t": "en", "src": "查到了，两晚，大床房，对吧？", "hyp": "I found out it's a two-night room with a queen bed, right?"}
+{"id": "gen-084-3", "s": "en", "t": "zh", "src": "It should be three, actually.", "hyp": "其实应该是三晚房。"}
+{"id": "gen-084-4", "s": "zh", "t": "en", "src": "我这边只有两晚，您有确认邮件吗？", "hyp": "I only have two nights here. Do you have a confirmation email?"}
+{"id": "gen-084-5", "s": "en", "t": "zh", "src": "Right here. See? Checking out Friday.", "hyp": "就在这里。看到了吧?周五就出发。"}
+{"id": "gen-084-6", "s": "zh", "t": "en", "src": "还真是。我给您加上，房间不用换。", "hyp": "Indeed. I’ll add that you don’t need to change rooms."}
+{"id": "gen-085-1", "s": "en", "t": "zh", "src": "So the AC in my room's just blowing warm air.", "hyp": "所以我房间里的空调只是在吹暖风而已。"}
+{"id": "gen-085-2", "s": "zh", "t": "en", "src": "是一直这样，还是刚开始的？", "hyp": "Has it been like this all along, or has it just started?"}
+{"id": "gen-085-3", "s": "en", "t": "zh", "src": "Since I got in. I tried turning it all the way down.", "hyp": "自从我搬进来后，我试着把空调的温度调到最低。"}
+{"id": "gen-085-4", "s": "zh", "t": "en", "src": "那我叫师傅上去看看，您现在方便吗？", "hyp": "I’ll have the technician go up and check. Are you available now?"}
+{"id": "gen-085-5", "s": "en", "t": "zh", "src": "I'm heading out, but he can go in without me.", "hyp": "我要出门了，但他可以不带我一起进去。"}
+{"id": "gen-085-6", "s": "zh", "t": "en", "src": "行。要是修不好，就给您换一间。", "hyp": "Okay. If it can’t be fixed, I’ll give you a different room."}
+{"id": "gen-086-1", "s": "en", "t": "zh", "src": "Do you have anything for a sore throat?", "hyp": "你有治疗喉咙痛的药吗?"}
+{"id": "gen-086-2", "s": "zh", "t": "en", "src": "有。发烧吗？咳不咳？", "hyp": "Yes. Do you have a fever? Do you cough?"}
+{"id": "gen-086-3", "s": "en", "t": "zh", "src": "No fever, just a little cough at night.", "hyp": "没有发烧,只是晚上会有轻微的咳嗽。"}
+{"id": "gen-086-4", "s": "zh", "t": "en", "src": "那这个含片就行，这个糖浆也可以。", "hyp": "Then this pill will work, and this syrup can also work."}
+{"id": "gen-086-5", "s": "en", "t": "zh", "src": "Which one won't make me sleepy?", "hyp": "哪一种不会让我犯困呢?"}
+{"id": "gen-086-6", "s": "zh", "t": "en", "src": "含片不会。那个喝了容易犯困。", "hyp": "The pill won't. That one makes me feel sleepy easily."}
+{"id": "gen-087-1", "s": "en", "t": "zh", "src": "I need to see someone about my knee. Where do I go?", "hyp": "我需要找人检查一下膝盖的情况。我该去哪儿?"}
+{"id": "gen-087-2", "s": "zh", "t": "en", "src": "挂骨科。之前在我们这儿看过吗？", "hyp": "Orthopedic department. Have you been seen here before?"}
+{"id": "gen-087-3", "s": "en", "t": "zh", "src": "Nope, first time.", "hyp": "没有,这是第一次来。"}
+{"id": "gen-087-4", "s": "zh", "t": "en", "src": "那先办张卡，带护照了吧？", "hyp": "Then get a card first, bring your passport with you, okay?"}
+{"id": "gen-087-5", "s": "en", "t": "zh", "src": "Got it right here. Any chance I can get in this morning?", "hyp": "我已经拿到它了。今天早上有办法进去吗?"}
+{"id": "gen-087-6", "s": "zh", "t": "en", "src": "上午的满了，最早两点，要吗？", "hyp": "It’s fully booked in the morning; it’s available at 2 o’clock. Do you want it?"}
+{"id": "gen-088-1", "s": "en", "t": "zh", "src": "I'd like to open an account. My company needs it for payroll.", "hyp": "我想开一个账户。我的公司需要它来处理工资发放事宜。"}
+{"id": "gen-088-2", "s": "zh", "t": "en", "src": "可以。单位开的证明带了吗？", "hyp": "Yes. Has the certificate from the company been provided?"}
+{"id": "gen-088-3", "s": "en", "t": "zh", "src": "You mean this letter? They gave it to me yesterday.", "hyp": "你是说这封信吗?他们昨天已经把信给了我。"}
+{"id": "gen-088-4", "s": "zh", "t": "en", "src": "对，就这个。不过还得盖个章。", "hyp": "Yes, that's it. But it still needs to have a stamp."}
+{"id": "gen-088-5", "s": "en", "t": "zh", "src": "Seriously? Can I drop it off later and start now?", "hyp": "真的吗?我可以稍后把信送过去,现在就开始寄送吗?"}
+{"id": "gen-088-6", "s": "zh", "t": "en", "src": "恐怕不行，您盖完再来，不用重新排队。", "hyp": "I'm afraid not. You can come back after you've finished stamping it; there's no need to queue up again."}
+{"id": "gen-089-1", "s": "en", "t": "zh", "src": "My battery's been dying by lunchtime. Can you take a look?", "hyp": "我的电池在午餐时间就快没电了。你能帮忙看看吗?"}
+{"id": "gen-089-2", "s": "zh", "t": "en", "src": "用多久了？", "hyp": "How long has it been in use?"}
+{"id": "gen-089-3", "s": "en", "t": "zh", "src": "A little over two years, I think.", "hyp": "应该有两年多一点的时间了。"}
+{"id": "gen-089-4", "s": "zh", "t": "en", "src": "那多半是电池老化了，换一个就好。", "hyp": "Most likely it’s because the battery has aged; just replace it."}
+{"id": "gen-089-5", "s": "en", "t": "zh", "src": "How long does that take? I kind of need it today.", "hyp": "需要多长时间呢?我今天确实需要它。"}
+{"id": "gen-089-6", "s": "zh", "t": "en", "src": "一个钟头左右，您先去逛逛也行。", "hyp": "In about an hour, you can go and take a look first."}
+{"id": "gen-090-1", "s": "en", "t": "zh", "src": "So this is the second bedroom. It gets sun all afternoon.", "hyp": "这是第二间卧室。整个下午都有阳光照射。"}
+{"id": "gen-090-2", "s": "zh", "t": "en", "src": "挺亮的。那个柜子是留下的吗？", "hyp": "It's quite bright. Is that cabinet left there?"}
+{"id": "gen-090-3", "s": "en", "t": "zh", "src": "It can be. The last guy just didn't want to haul it.", "hyp": "也许是吧。只是上一个人不想搬它而已。"}
+{"id": "gen-090-4", "s": "zh", "t": "en", "src": "行，那留着吧。对了，晚上吵不吵？", "hyp": "Okay, then let's keep it. By the way, is there any noise at night?"}
+{"id": "gen-090-5", "s": "en", "t": "zh", "src": "Not really. Maybe Fridays, because of the place downstairs.", "hyp": "其实没有。也许在周五会有噪音,因为楼下有个地方。"}
+{"id": "gen-090-6", "s": "zh", "t": "en", "src": "楼下是干嘛的？开到几点啊？", "hyp": "What's going on down there? Until what time?"}
+{"id": "gen-091-1", "s": "en", "t": "zh", "src": "Okay, where's it coming from? Under the sink?", "hyp": "好吧,它从哪儿来?水槽下面吗?"}
+{"id": "gen-091-2", "s": "zh", "t": "en", "src": "对，昨晚开始的，我拿盆接着呢。", "hyp": "Yes, it started last night. I'll take the basin and continue."}
+{"id": "gen-091-3", "s": "en", "t": "zh", "src": "Yeah, it's the joint. Did you try tightening it?", "hyp": "没错,问题出在接缝处。你试过拧紧它吗?"}
+{"id": "gen-091-4", "s": "zh", "t": "en", "src": "试了，越拧漏得越厉害，就没敢动。", "hyp": "If you tried, the more you tightened it, the worse the leak became, so I didn't dare to touch it."}
+{"id": "gen-091-5", "s": "en", "t": "zh", "src": "Good call. I'll swap it out, but I need the water off.", "hyp": "判断得很好。我会更换它,但需要把水排出去。"}
+{"id": "gen-091-6", "s": "zh", "t": "en", "src": "要停多久？我还想洗个澡呢。", "hyp": "How long should it stay like this? I still want to take a shower."}
+{"id": "gen-092-1", "s": "en", "t": "zh", "src": "You're not doing the noodle place again, are you?", "hyp": "你不会再去那家面馆了吧?"}
+{"id": "gen-092-2", "s": "zh", "t": "en", "src": "怎么了，人家上了新的，你不想试试？", "hyp": "What's the matter? They've opened a new one. Don't you want to give it a try?"}
+{"id": "gen-092-3", "s": "en", "t": "zh", "src": "Last time I waited like forty minutes for mine.", "hyp": "上次我等了大概四十分钟才拿到东西。"}
+{"id": "gen-092-4", "s": "zh", "t": "en", "src": "那是赶上饭点了。现在去应该还行。", "hyp": "That was just before mealtime. It should be fine to go now."}
+{"id": "gen-092-5", "s": "en", "t": "zh", "src": "Fine, but if there's a line, we're getting sandwiches.", "hyp": "好吧,但如果排队的话,我们就得去买三明治了。"}
+{"id": "gen-092-6", "s": "zh", "t": "en", "src": "行啊，不过这回该你请了吧？", "hyp": "Okay, but this time it's your turn to pay, right?"}
+{"id": "gen-093-1", "s": "en", "t": "zh", "src": "Hey, you still have that thing I lent Kevin?", "hyp": "嘿,凯文,你还留着我借给你的那件东西吗?"}
+{"id": "gen-093-2", "s": "zh", "t": "en", "src": "哪个啊？充电器还是转接头？", "hyp": "Which one? The charger or the adapter?"}
+{"id": "gen-093-3", "s": "en", "t": "zh", "src": "The little one, for the projector. I'm up at two.", "hyp": "那个用于投影仪的小型设备。我现在有两件需要。"}
+{"id": "gen-093-4", "s": "zh", "t": "en", "src": "哦，他给我了，我好像顺手放抽屉里了。", "hyp": "Oh, he gave it to me; I think I just put it in the drawer."}
+{"id": "gen-093-5", "s": "en", "t": "zh", "src": "Mind checking? Mine's the one with tape on it.", "hyp": "检查一下?我的就是那种带有胶带的。"}
+{"id": "gen-093-6", "s": "zh", "t": "en", "src": "找着了。用完还我就行，我四点也得用。", "hyp": "I found it. Just give it back to me after you use it; I need to use it at four o'clock too."}
+{"id": "gen-094-1", "s": "en", "t": "zh", "src": "Any chance we could push tomorrow's thing back?", "hyp": "我们有办法推迟明天的活动吗?"}
+{"id": "gen-094-2", "s": "zh", "t": "en", "src": "往后挪多久？我下午排得挺满的。", "hyp": "By how much? I have a pretty full schedule this afternoon."}
+{"id": "gen-094-3", "s": "en", "t": "zh", "src": "Just an hour. The client moved their call on me.", "hyp": "只需要一小时而已。客户把通话任务交给了我。"}
+{"id": "gen-094-4", "s": "zh", "t": "en", "src": "那就三点呗。不过小林三点半得走。", "hyp": "Then it's three o'clock. But Kobayashi has to leave at 3:30."}
+{"id": "gen-094-5", "s": "en", "t": "zh", "src": "We can do her part first, then.", "hyp": "那我们就先完成她的工作吧。"}
+{"id": "gen-094-6", "s": "zh", "t": "en", "src": "也行。那你发个通知，还是我来？", "hyp": "That's fine too. Will you send a notice, or should I do it myself?"}
+{"id": "gen-095-1", "s": "en", "t": "zh", "src": "Please tell me you're free Saturday.", "hyp": "请告诉我你周六有空。"}
+{"id": "gen-095-2", "s": "zh", "t": "en", "src": "上午不行，得送我妈去车站。怎么啦？", "hyp": "I can't in the morning; I need to take my mom to the station. What's the problem?"}
+{"id": "gen-095-3", "s": "en", "t": "zh", "src": "I got an extra spot for that pottery class.", "hyp": "我为那堂陶艺课多出了一个名额。"}
+{"id": "gen-095-4", "s": "zh", "t": "en", "src": "就你上次说的那个？不是早报满了吗？", "hyp": "That one you mentioned last time? Wasn't the early registration already full?"}
+{"id": "gen-095-5", "s": "en", "t": "zh", "src": "Someone dropped out. It starts at one.", "hyp": "有人退课了。课程从一点开始。"}
+{"id": "gen-095-6", "s": "zh", "t": "en", "src": "那赶得上！要带什么不？", "hyp": "That's good! What do you need to bring?"}
+{"id": "gen-096-1", "s": "en", "t": "zh", "src": "Okay, you finally saw it. What did you think?", "hyp": "好吧,你终于看到了。你觉得怎么样?"}
+{"id": "gen-096-2", "s": "zh", "t": "en", "src": "前面有点慢，我差点睡着了。", "hyp": "It was a bit slow ahead; I almost fell asleep."}
+{"id": "gen-096-3", "s": "en", "t": "zh", "src": "But the ending, right? I did not see that coming.", "hyp": "但结局呢?我完全没预料到会这样。"}
+{"id": "gen-096-4", "s": "zh", "t": "en", "src": "我倒是猜到了，他哥一出场就不对劲。", "hyp": "I did guess that something was wrong as soon as his brother appeared on screen."}
+{"id": "gen-096-5", "s": "en", "t": "zh", "src": "No way. You're just saying that now.", "hyp": "不可能。你现在才这么说的。"}
+{"id": "gen-096-6", "s": "zh", "t": "en", "src": "真的！你回去看他拿钥匙那段。", "hyp": "Really! Go back and watch the part where he took the keys."}
+{"id": "gen-097-1", "s": "en", "t": "zh", "src": "Morning! Is that little guy yours? He's new.", "hyp": "早上好!那个小家伙是你的吗?他是新来的。"}
+{"id": "gen-097-2", "s": "zh", "t": "en", "src": "不是，帮我姐看几天。没吵着你吧？", "hyp": "No, I'm helping my sister take care of him for a few days. I hope I'm not bothering you?"}
+{"id": "gen-097-3", "s": "en", "t": "zh", "src": "Heard him once around six. No big deal.", "hyp": "大约六点的时候听过他的声音。没什么大不了的。"}
+{"id": "gen-097-4", "s": "zh", "t": "en", "src": "哎呀不好意思，他一听见垃圾车就叫。", "hyp": "Oh, I'm sorry, he would call as soon as he heard the garbage truck."}
+{"id": "gen-097-5", "s": "en", "t": "zh", "src": "Ha, so do I. How long is she gone?", "hyp": "哈,我也是。她离开多久了?"}
+{"id": "gen-097-6", "s": "zh", "t": "en", "src": "下周三回来。到时候就清静了。", "hyp": "She'll be back next Wednesday. It will be quiet then."}
+{"id": "gen-098-1", "s": "en", "t": "zh", "src": "Are you using this one, or can I jump in?", "hyp": "你在用这个吗?还是我可以加入?"}
+{"id": "gen-098-2", "s": "zh", "t": "en", "src": "还有两组，你要不一起轮着来？", "hyp": "There are two more groups; why not take turns?"}
+{"id": "gen-098-3", "s": "en", "t": "zh", "src": "Sure. What've you got on there?", "hyp": "当然可以。你在里面有什么内容吗?"}
+{"id": "gen-098-4", "s": "zh", "t": "en", "src": "一边二十公斤。你要加还是减？", "hyp": "Twenty kilograms per side. Do you want to add or subtract?"}
+{"id": "gen-098-5", "s": "en", "t": "zh", "src": "Take some off. My shoulder's been acting up.", "hyp": "把一些拿掉吧。我的肩膀一直有问题。"}
+{"id": "gen-098-6", "s": "zh", "t": "en", "src": "那你悠着点，疼就别硬撑。", "hyp": "Be careful; if it hurts, don't force yourself."}
+{"id": "gen-099-1", "s": "en", "t": "zh", "src": "So what are we doing today? Same as last time?", "hyp": "那么,我们今天要做什么?和上次一样吗?"}
+{"id": "gen-099-2", "s": "zh", "t": "en", "src": "上次剪得有点短，这次稍微留点。", "hyp": "Last time it was cut a bit shorter, but this time I left a little more."}
+{"id": "gen-099-3", "s": "en", "t": "zh", "src": "Got it. And the sides, still the clippers?", "hyp": "明白了。那边缘呢?还是用剪刀剪的吗?"}
+{"id": "gen-099-4", "s": "zh", "t": "en", "src": "推吧，但别推那么高。", "hyp": "Push it, but don’t push it too high."}
+{"id": "gen-099-5", "s": "en", "t": "zh", "src": "Sure. You want me to thin out the top a bit?", "hyp": "当然可以。你需要我把顶部稍微稀疏一点吗?"}
+{"id": "gen-099-6", "s": "zh", "t": "en", "src": "打薄一点可以，刘海先别动。", "hyp": "You can thin it out, but don’t move the bangs for now."}
+{"id": "gen-100-1", "s": "en", "t": "zh", "src": "My neighbor's flying home late, so she asked me to grab hers.", "hyp": "我的邻居很晚才回家,所以她让我去接她的。"}
+{"id": "gen-100-2", "s": "zh", "t": "en", "src": "行啊，那她把取件码发你了没？", "hyp": "Okay, has she sent you the pickup code?"}
+{"id": "gen-100-3", "s": "en", "t": "zh", "src": "She did, but it's a screenshot of last week's. Does that still work?", "hyp": "她已经发了，但那是上周的截图。这个方法还能用吗？"}
+{"id": "gen-100-4", "s": "zh", "t": "en", "src": "那个早过期了，你让她重新发一个。", "hyp": "That one has expired already; ask her to send one again."}
+{"id": "gen-100-5", "s": "en", "t": "zh", "src": "Her phone's probably off. Could you just look it up by name?", "hyp": "她的手机很可能已经关机了。你能帮忙查一下它的名字吗？"}
+{"id": "gen-100-6", "s": "zh", "t": "en", "src": "查是能查，不过那件是到付的，你先垫吗？", "hyp": "I can check, but it's paid on cash. Should you pay in advance?"}
+{"id": "gen-101-1", "s": "en", "t": "zh", "src": "So the cello got its own ticket. Does it need its own boarding pass?", "hyp": "所以大提琴有自己的票。它需要自己的登机牌吗?"}
+{"id": "gen-101-2", "s": "zh", "t": "en", "src": "要的，也给它打一张，跟您挨着坐。", "hyp": "If so, give it one as well, so it can sit next to you."}
+{"id": "gen-101-3", "s": "en", "t": "zh", "src": "Great. Can it have the window? Last time they put it on the aisle.", "hyp": "太好了。它能有窗户吗?上次他们把它放在过道里。"}
+{"id": "gen-101-4", "s": "zh", "t": "en", "src": "必须靠窗，放过道那是不让的。", "hyp": "It must be near the window; it’s not allowed to be on the aisle."}
+{"id": "gen-101-5", "s": "en", "t": "zh", "src": "Then I guess I'm in the middle. Does it get a meal too?", "hyp": "那我就处于中间位置了。它也能得到食物吗?"}
+{"id": "gen-101-6", "s": "zh", "t": "en", "src": "哈哈，那份您可以替它吃。", "hyp": "Haha, you can eat that meal for it."}
+{"id": "gen-102-1", "s": "en", "t": "zh", "src": "I bought one for tomorrow, but the wedding got moved up.", "hyp": "我买了一个准备明天用,但婚礼被提前了。"}
+{"id": "gen-102-2", "s": "zh", "t": "en", "src": "挪到哪天了？今儿？", "hyp": "What day has it been moved? Today?"}
+{"id": "gen-102-3", "s": "en", "t": "zh", "src": "Tonight's rehearsal, so anything that gets me there before seven.", "hyp": "今晚有排练,只要能让我能在七点之前到达就行。"}
+{"id": "gen-102-4", "s": "zh", "t": "en", "src": "有一趟赶得上，就是没座了，站着行吗？", "hyp": "There's one trip I can attend, but there are no seats left. Is it okay to stand there?"}
+{"id": "gen-102-5", "s": "en", "t": "zh", "src": "How long would I be on my feet? I've got the cake with me.", "hyp": "我需要站多久才能站起来呢?我身上有蛋糕。"}
+{"id": "gen-102-6", "s": "zh", "t": "en", "src": "俩钟头。那玩意儿你可得端稳了。", "hyp": "Two hours. You need to hold that thing firmly."}
+{"id": "gen-103-1", "s": "en", "t": "zh", "src": "Wait, didn't we just pass this mural? I think I'm going in circles.", "hyp": "等等,我们不是刚经过这幅壁画吗?我觉得自己好像在原地打转。"}
+{"id": "gen-103-2", "s": "zh", "t": "en", "src": "你是要换几号线啊？", "hyp": "Which line do you want to change?"}
+{"id": "gen-103-3", "s": "en", "t": "zh", "src": "The green one. My friend said to follow the fish, whatever that means.", "hyp": "绿色的那条。我的朋友说要跟着鱼走,不管那是什么意思。"}
+{"id": "gen-103-4", "s": "zh", "t": "en", "src": "哦，她说的是地上贴的那个，去水族馆的。", "hyp": "Oh, she means the one stuck on the ground, for the aquarium."}
+{"id": "gen-103-5", "s": "en", "t": "zh", "src": "So they're not just decoration. Do they go all the way there?", "hyp": "所以它们不仅仅是装饰品而已。它们真的会一直待到那里吗?"}
+{"id": "gen-103-6", "s": "zh", "t": "en", "src": "到楼梯口就没了，下去左手边那趟，别坐反了。", "hyp": "They disappear by the stairs; go down the left side, and don’t sit upside down."}
+{"id": "gen-104-1", "s": "en", "t": "zh", "src": "My grandpa says he helped build this bridge. Does he still have to pay?", "hyp": "我爷爷说他参与了这座桥的建造。他还需要支付费用吗?"}
+{"id": "gen-104-2", "s": "zh", "t": "en", "src": "真的假的？那老爷子有证件吗？", "hyp": "Really? Does that old man have any documents?"}
+{"id": "gen-104-3", "s": "en", "t": "zh", "src": "Just an old photo. That's him, third from the left, holding the shovel.", "hyp": "只是一张旧照片而已。那是他,从左数第三位,手里拿着铲子。"}
+{"id": "gen-104-4", "s": "zh", "t": "en", "src": "哟，这张我们展厅里也挂着一个一样的。", "hyp": "Oh, there's also one like this hanging in our exhibition hall."}
+{"id": "gen-104-5", "s": "en", "t": "zh", "src": "See? He's been telling everyone, and nobody believed him.", "hyp": "看吧?他一直跟所有人说,但没人相信他。"}
+{"id": "gen-104-6", "s": "zh", "t": "en", "src": "您等会儿，我叫馆长来，票就先别买了。", "hyp": "Wait a moment, I'll call the director; don't buy tickets yet."}
+{"id": "gen-105-1", "s": "en", "t": "zh", "src": "Could you take one of me pretending I didn't see the camera?", "hyp": "你能拍一张我假装没看到相机的照片吗?"}
+{"id": "gen-105-2", "s": "zh", "t": "en", "src": "行，那你看哪儿？看鸽子？", "hyp": "Okay, then where are you looking? Looking at pigeons?"}
+{"id": "gen-105-3", "s": "en", "t": "zh", "src": "Sure, but wait till they all take off. That's the whole point.", "hyp": "当然，但要等到它们全部飞走之后。这才是重点。"}
+{"id": "gen-105-4", "s": "zh", "t": "en", "src": "它们不飞啊，要不我跺一脚？", "hyp": "They don't fly, so why don't I stomp them?"}
+{"id": "gen-105-5", "s": "en", "t": "zh", "src": "Do it. Just hold the button down so we don't miss it.", "hyp": "去做吧。只要按住按钮，我们就不会错过它。"}
+{"id": "gen-105-6", "s": "zh", "t": "en", "src": "拍了二十多张，有一张它正好挡你脸上了。", "hyp": "I took over twenty photos, and one of them happened to block your face."}
+{"id": "gen-106-1", "s": "en", "t": "zh", "src": "I think I took your drink. It says Lin, and I'm definitely not Lin.", "hyp": "我想我喝了你的饮料。上面写着\"Lin\",但我绝对不是林。"}
+{"id": "gen-106-2", "s": "zh", "t": "en", "src": "没事儿，我那杯是燕麦的，你喝了没？", "hyp": "It's okay, my cup is made of oats. Have you taken it yet?"}
+{"id": "gen-106-3", "s": "en", "t": "zh", "src": "One sip. I figured something was off when it wasn't bitter.", "hyp": "喝一口吧。当饮料没有苦味时,我就觉得有些不对劲了。"}
+{"id": "gen-106-4", "s": "zh", "t": "en", "src": "那你的估计是那杯黑的，还在台子上呢。", "hyp": "So I guess your cup must be black and still on the counter."}
+{"id": "gen-106-5", "s": "en", "t": "zh", "src": "Let me get you a new one. Same thing, or was there extra stuff?", "hyp": "我给你拿一个新的杯子吧。还是说里面还有其他东西?"}
+{"id": "gen-106-6", "s": "zh", "t": "en", "src": "不用，让他们重做就行，少冰别忘了说。", "hyp": "No need, just have them make it again. Don’t forget to mention the ice."}
+{"id": "gen-107-1", "s": "en", "t": "zh", "src": "My brother's the same size as me, supposedly. It's for him.", "hyp": "据说我弟弟的体型和我一样。这是给他的。"}
+{"id": "gen-107-2", "s": "zh", "t": "en", "src": "那你穿着合适，他就合适？", "hyp": "If you wear something that suits you, then he'll also be suitable, right?"}
+{"id": "gen-107-3", "s": "en", "t": "zh", "src": "He's got longer arms. Like, he can reach stuff I can't.", "hyp": "他的手臂更长，所以他能够到我够不到的东西。"}
+{"id": "gen-107-4", "s": "zh", "t": "en", "src": "那这件悬，袖子本来就偏短。", "hyp": "As for this one, its sleeves are already quite short."}
+{"id": "gen-107-5", "s": "en", "t": "zh", "src": "What about the one on the mannequin? Is that any longer?", "hyp": "那么模特身上的那个呢?它更长吗?"}
+{"id": "gen-107-6", "s": "zh", "t": "en", "src": "长一点儿，不过就剩身上那件了，我给你扒下来。", "hyp": "It’s a bit longer, but only the one on the mannequin remains; I’ll take it off for you."}
+{"id": "gen-108-1", "s": "en", "t": "zh", "src": "Hi, it's the dentist's office upstairs again. Same as Friday, but minus one.", "hyp": "嗨,又是楼上的牙医诊所。和周五一样,只是少了一位。"}
+{"id": "gen-108-2", "s": "zh", "t": "en", "src": "少的是哪份？不要香菜那个？", "hyp": "Which one is missing? Not the cilantro one?"}
+{"id": "gen-108-3", "s": "en", "t": "zh", "src": "No, she's still here. It's the guy who always wants extra rice.", "hyp": "不,她还在这里。就是那个总是要求多吃米饭的人。"}
+{"id": "gen-108-4", "s": "zh", "t": "en", "src": "他呀，刚自己下来吃过了。", "hyp": "He just came down and ate it himself."}
+{"id": "gen-108-5", "s": "en", "t": "zh", "src": "Seriously? He just told us he was skipping lunch.", "hyp": "真的吗?他只是告诉我们他要不吃午饭了。"}
+{"id": "gen-108-6", "s": "zh", "t": "en", "src": "那您别说是我说的啊。", "hyp": "Then don't say it's me."}
+{"id": "gen-109-1", "s": "en", "t": "zh", "src": "I'm here for Mia. Her mom's stuck at work, so it's me today.", "hyp": "我来这里是为了米娅。她的妈妈正在上班,所以今天就由我来负责。"}
+{"id": "gen-109-2", "s": "zh", "t": "en", "src": "她妈妈跟我说过了，您是舅舅吧？", "hyp": "Her mom told me, you must be an uncle, right?"}
+{"id": "gen-109-3", "s": "en", "t": "zh", "src": "That's me. Is she always the last one out?", "hyp": "那就是我。她总是最后一个离开吗?"}
+{"id": "gen-109-4", "s": "zh", "t": "en", "src": "今天不怪她，她在喂班里那只乌龟呢。", "hyp": "It's not her fault today; she's feeding that turtle in the class."}
+{"id": "gen-109-5", "s": "en", "t": "zh", "src": "Oh, the one she says is coming home with us this weekend?", "hyp": "哦,就是她说的那个本周末会和我们一起回家的那只乌龟?"}
+{"id": "gen-109-6", "s": "zh", "t": "en", "src": "对，轮到她了，缸挺沉的，您开车来的吗？", "hyp": "Yes, it's her turn now. The tank is quite heavy. Did you come here by car?"}
+{"id": "gen-110-1", "s": "en", "t": "zh", "src": "So you're stepping in for Leo's mom too? I'm just the uncle.", "hyp": "所以你也要替利奥的妈妈出面吗?我只不过是个叔叔而已。"}
+{"id": "gen-110-2", "s": "zh", "t": "en", "src": "我是姥爷。她妈加班，临时把我抓来的。", "hyp": "I'm the grandfather. Her mom was working overtime, so they brought me here temporarily."}
+{"id": "gen-110-3", "s": "en", "t": "zh", "src": "Did you catch what the teacher said about the tadpoles?", "hyp": "你听到老师说的关于蝌蚪的事了吗?"}
+{"id": "gen-110-4", "s": "zh", "t": "en", "src": "听见了，说周五之前得有人领回去。", "hyp": "Yes, they said someone had to pick them up by Friday."}
+{"id": "gen-110-5", "s": "en", "t": "zh", "src": "Not it. My sister still hasn't forgiven me for the last one.", "hyp": "不是这样的。我姐姐至今仍未原谅我上次的举动。"}
+{"id": "gen-110-6", "s": "zh", "t": "en", "src": "那行，我拿吧，反正我那缸空着也是空着。", "hyp": "Okay, I'll take it. Anyway, my tank is empty anyway."}
+{"id": "gen-111-1", "s": "en", "t": "zh", "src": "Don't look now, but the birthday girl thinks this is my farewell party.", "hyp": "现在别看,不过寿星以为这是我的告别派对。"}
+{"id": "gen-111-2", "s": "zh", "t": "en", "src": "啊？那蛋糕上写的是谁的名字？", "hyp": "Huh? Whose name is written on the cake?"}
+{"id": "gen-111-3", "s": "en", "t": "zh", "src": "Mine. The bakery mixed them up, and she just went with it.", "hyp": "我的名字。面包店把它们混在一起了,她就照着做了。"}
+{"id": "gen-111-4", "s": "zh", "t": "en", "src": "难怪她刚才抱着我说舍不得你。", "hyp": "No wonder she hugged me just now and said she didn't want to leave you."}
+{"id": "gen-111-5", "s": "en", "t": "zh", "src": "Did you set her straight?", "hyp": "你有纠正她吗?"}
+{"id": "gen-111-6", "s": "zh", "t": "en", "src": "没敢，她都哭了。要说你自己去说。", "hyp": "I didn't dare; she cried. If you have anything to say, go ahead and tell her."}
+{"id": "gen-112-1", "s": "en", "t": "zh", "src": "You're carrying two of those. Expecting something I'm not?", "hyp": "你带着两个这样的东西。你期望得到我没有的东西吗?"}
+{"id": "gen-112-2", "s": "zh", "t": "en", "src": "一把是上礼拜从你们前台借的，一直忘了还。", "hyp": "I borrowed one from your reception last week and have forgotten to return it."}
+{"id": "gen-112-3", "s": "en", "t": "zh", "src": "Oh, the green one! I've been blaming Kevin for that.", "hyp": "哦,那个绿色的!我一直把这事归咎于凯文。"}
+{"id": "gen-112-4", "s": "zh", "t": "en", "src": "那可冤枉他了。不过今天你还真用得上。", "hyp": "That's unfair of him. But today, it's really useful."}
+{"id": "gen-112-5", "s": "en", "t": "zh", "src": "Really? It was gorgeous when I came in.", "hyp": "真的吗?我进去的时候,它真是美极了。"}
+{"id": "gen-112-6", "s": "zh", "t": "en", "src": "你看西边那块，黑得跟锅底似的。", "hyp": "Look at that part to the west; it's black as dark as the bottom of a pot."}
+{"id": "gen-113-1", "s": "en", "t": "zh", "src": "Okay, walk me through it. You had them when we fed the neighbor's cat.", "hyp": "好的,请给我详细解释一下。我们喂邻居的猫的时候,你也有它们。"}
+{"id": "gen-113-2", "s": "zh", "t": "en", "src": "对，然后我蹲下给它倒水，顺手搁地上了。", "hyp": "Yes, then I crouched down to pour water for it and placed it on the ground."}
+{"id": "gen-113-3", "s": "en", "t": "zh", "src": "On the floor? Or on that little shelf by the door?", "hyp": "应该放在地板上吗?还是门旁的那个小架子上呢?"}
+{"id": "gen-113-4", "s": "zh", "t": "en", "src": "想不起来了……反正门是你带上的吧？", "hyp": "I can’t remember... Anyway, you were the one who brought the door, right?"}
+{"id": "gen-113-5", "s": "en", "t": "zh", "src": "Yeah, and it locks by itself. So if they're in there...", "hyp": "是的,而且门会自动锁上。所以如果他们还在里面的话……"}
+{"id": "gen-113-6", "s": "zh", "t": "en", "src": "那完了，人家下周才回来。", "hyp": "Well, they won't be back until next week."}
+{"id": "gen-114-1", "s": "en", "t": "zh", "src": "It only does it when my roommate's in the room. I swear.", "hyp": "只有当我的室友在房间里时,它才会这么做。我发誓。"}
+{"id": "gen-114-2", "s": "zh", "t": "en", "src": "他是不是一来就开那个小太阳？", "hyp": "Does he turn on that little sun as soon as he arrives?"}
+{"id": "gen-114-3", "s": "en", "t": "zh", "src": "The heater? Every single time. Why?", "hyp": "暖气机?每次都是这样。为什么呢?"}
+{"id": "gen-114-4", "s": "zh", "t": "en", "src": "你俩插一个插排上了，电压一掉它就黑屏。", "hyp": "If you both plug in a power outlet, the screen goes black as soon as the voltage drops."}
+{"id": "gen-114-5", "s": "en", "t": "zh", "src": "So I don't need a new one. The computer, I mean.", "hyp": "所以我不需要新的暖气机。我是说电脑。"}
+{"id": "gen-114-6", "s": "zh", "t": "en", "src": "不用。室友也不用换，换个插座就行。", "hyp": "No need. My roommates don't need to change either; just change the socket."}
+{"id": "gen-115-1", "s": "en", "t": "zh", "src": "I'm returning this. Not the rabbit, the hutch. He won't go in it.", "hyp": "我要把这个退回去。不是兔子,而是笼子。它不会进去的。"}
+{"id": "gen-115-2", "s": "zh", "t": "en", "src": "是不进去，还是进去了不出来？", "hyp": "Will he not go in, or will he go in but can't come out?"}
+{"id": "gen-115-3", "s": "en", "t": "zh", "src": "Won't go near it. He sleeps in the box it came in.", "hyp": "绝对不会靠近它。它只能睡在原本放在笼子里的那个地方。"}
+{"id": "gen-115-4", "s": "zh", "t": "en", "src": "那太正常了。我家那只也是，就认纸箱子。", "hyp": "That's completely normal. My dog too knows cardboard boxes."}
+{"id": "gen-115-5", "s": "en", "t": "zh", "src": "So I paid sixty bucks for packaging.", "hyp": "所以我花了六十美元来购买包装材料。"}
+{"id": "gen-115-6", "s": "zh", "t": "en", "src": "要不这样，笼子退了，箱子您留着，不收钱。", "hyp": "Otherwise, if the cage is returned, you can keep the box; no money will be charged."}
+{"id": "gen-116-1", "s": "en", "t": "zh", "src": "Are you at table nine because you actually know them, or also overflow?", "hyp": "你坐在第九张桌子旁,是因为你真的认识他们,还是因为人数过多?"}
+{"id": "gen-116-2", "s": "zh", "t": "en", "src": "凑数的。我是给他们装修房子的。", "hyp": "Just to fill in the gap. I'm here to renovate their houses."}
+{"id": "gen-116-3", "s": "en", "t": "zh", "src": "No way. So you're the guy behind the purple kitchen?", "hyp": "不可能。那么,你就是那个负责打造紫色厨房的人吗?"}
+{"id": "gen-116-4", "s": "zh", "t": "en", "src": "可别算我头上，我劝了三回呢。", "hyp": "Don't count me; I've tried to persuade you three times already."}
+{"id": "gen-116-5", "s": "en", "t": "zh", "src": "She told everyone it was his idea.", "hyp": "她告诉大家这是他的主意。"}
+{"id": "gen-116-6", "s": "zh", "t": "en", "src": "他跟我说是她的。行，今天谁也别戳穿。", "hyp": "He told me it was hers. Fine, no one should expose it today."}
+{"id": "gen-117-1", "s": "en", "t": "zh", "src": "I owe you one. I told everybody you killed the office plant.", "hyp": "我欠你一个人情。我告诉了所有人,是你毁掉了那家办公室工厂。"}
+{"id": "gen-117-2", "s": "zh", "t": "en", "src": "就为这个啊？我还以为你生我气了呢。", "hyp": "Is that all because of this? I thought you were angry with me."}
+{"id": "gen-117-3", "s": "en", "t": "zh", "src": "No, I was avoiding you because I found out it was me.", "hyp": "不,我之所以避开你,是因为后来发现那个人就是我。"}
+{"id": "gen-117-4", "s": "zh", "t": "en", "src": "你浇的那个？我看见了，拿咖啡浇的。", "hyp": "The one you poured? I saw it; you poured it with coffee."}
+{"id": "gen-117-5", "s": "en", "t": "zh", "src": "You saw that and you still took the blame?", "hyp": "你看到了那个东西，却还愿意承担责任?"}
+{"id": "gen-117-6", "s": "zh", "t": "en", "src": "当时看你那周够惨的，就没吭声。", "hyp": "I saw that your week was really miserable, so I didn’t say anything."}
+{"id": "gen-118-1", "s": "en", "t": "zh", "src": "Here's your twenty. Well, it's eighteen and a bus token.", "hyp": "这是你的二十块。其实是十八块钱,再加上一个公交代币。"}
+{"id": "gen-118-2", "s": "zh", "t": "en", "src": "什么二十？我怎么一点印象都没有。", "hyp": "What's \"twenty\"? I have no memory of it at all."}
+{"id": "gen-118-3", "s": "en", "t": "zh", "src": "The food truck, remember? You paid because their card reader died.", "hyp": "还有那辆餐车吗?你得付钱,因为他们的刷卡器坏了。"}
+{"id": "gen-118-4", "s": "zh", "t": "en", "src": "哦那次啊！那顿不是说好我请吗？", "hyp": "Oh, that time! Weren't it agreed that I would pay for that meal?"}
+{"id": "gen-118-5", "s": "en", "t": "zh", "src": "You said that about the drinks. Just the drinks.", "hyp": "你之前还提到过饮料的事。不过只是饮料而已。"}
+{"id": "gen-118-6", "s": "zh", "t": "en", "src": "行吧，那两块别给了，币我也不要。", "hyp": "Okay, don't give those two pieces; I don't want the money either."}
+{"id": "gen-119-1", "s": "en", "t": "zh", "src": "Are you here for the two o'clock too, or did you already go?", "hyp": "你也是在两点钟的时候在这里,还是已经走了?"}
+{"id": "gen-119-2", "s": "zh", "t": "en", "src": "刚出来。里头让我现场叠了个纸箱。", "hyp": "I just came out. You made me fold a cardboard box on site."}
+{"id": "gen-119-3", "s": "en", "t": "zh", "src": "Seriously? For an accounting job?", "hyp": "真的吗?只是为了会计工作而已?"}
+{"id": "gen-119-4", "s": "zh", "t": "en", "src": "对，说是想看人着急的时候什么样。", "hyp": "Yes, you want to see what people look like when they're in a hurry."}
+{"id": "gen-119-5", "s": "en", "t": "zh", "src": "And? How'd yours turn out?", "hyp": "那?你的工作结果如何?"}
+{"id": "gen-119-6", "s": "zh", "t": "en", "src": "底儿是漏的。不过他们笑了，应该还行吧。", "hyp": "The details are still unknown. But they laughed, so it should be okay."}
+{"id": "gen-120-1", "s": "en", "t": "zh", "src": "So my friend had something here last week. Sizzling, on an iron plate.", "hyp": "上周,我的朋友在这里有东西。是在铁板上热气腾腾的。"}
+{"id": "gen-120-2", "s": "zh", "t": "en", "src": "铁板的有俩呢，他那个是带壳的还是不带的？", "hyp": "There are two types of iron plates. Is his one with a shell or not?"}
+{"id": "gen-120-3", "s": "en", "t": "zh", "src": "Pretty sure he was peeling it. Made a huge mess.", "hyp": "我敢肯定他是在剥铁板，结果弄得一团糟。"}
+{"id": "gen-120-4", "s": "zh", "t": "en", "src": "那就是虾。不过今天的不太行，我不建议点。", "hyp": "That’s the shrimp. But today’s dish isn’t very good; I don’t recommend ordering it."}
+{"id": "gen-120-5", "s": "en", "t": "zh", "src": "Oh. Is the other one any good, then?", "hyp": "哦,那另一道菜还行吗？"}
+{"id": "gen-120-6", "s": "zh", "t": "en", "src": "比那个强，就是得等，您赶时间吗？", "hyp": "It’s better than that one, but you have to wait. Are you in a hurry?"}
+{"id": "gen-121-1", "s": "en", "t": "zh", "src": "Sorry, could you take these two back off?", "hyp": "抱歉,你能把这两个拿掉吗?"}
+{"id": "gen-121-2", "s": "zh", "t": "en", "src": "行，是不要了，还是分开结？", "hyp": "Okay, do you want them or separate them?"}
+{"id": "gen-121-3", "s": "en", "t": "zh", "src": "Separate. They're for my neighbor, and she wants her own receipt.", "hyp": "应该分开。这些是给我的邻居的,她需要自己的收据。"}
+{"id": "gen-121-4", "s": "zh", "t": "en", "src": "那她有会员吗？有的话这个能便宜一半。", "hyp": "Does she have a membership? If so, it can be half the price."}
+{"id": "gen-121-5", "s": "en", "t": "zh", "src": "No idea. Can I just use mine?", "hyp": "不知道。我可以继续使用我的会员卡吗?"}
+{"id": "gen-121-6", "s": "zh", "t": "en", "src": "用也行，不过积分就算您的了，回头别说不清。", "hyp": "It's okay, but the points will be yours. Don't make things unclear later."}
+{"id": "gen-122-1", "s": "en", "t": "zh", "src": "Hey, any chance we can swing back? I left it on the bench.", "hyp": "嘿,我们还有机会回去吗?我把它放在长椅上了。"}
+{"id": "gen-122-2", "s": "zh", "t": "en", "src": "哪个啊？刚上车那儿？", "hyp": "Which one? Where did you just get on the car?"}
+{"id": "gen-122-3", "s": "en", "t": "zh", "src": "Yeah, the long tube. It's got all my drawings in it.", "hyp": "对,就是那根长管子。里面装着我所有的画作。"}
+{"id": "gen-122-4", "s": "zh", "t": "en", "src": "那得赶紧。前面掉不了头，我绕一圈行吗？", "hyp": "We need to hurry. I can't get lost ahead. Can I go around first?"}
+{"id": "gen-122-5", "s": "en", "t": "zh", "src": "How long's that gonna add? They start at three.", "hyp": "这样需要多长时间呢?他们从三点开始。"}
+{"id": "gen-122-6", "s": "zh", "t": "en", "src": "顺的话五分钟，不顺您就得跟他们打声招呼了。", "hyp": "If it works fine, it will take five minutes; if not, you'll need to let them know."}
+{"id": "gen-123-1", "s": "en", "t": "zh", "src": "Excuse me, is this the line for the ferry, or something else?", "hyp": "不好意思,这是渡轮的排队路线,还是别的什么?"}
+{"id": "gen-123-2", "s": "zh", "t": "en", "src": "这是买烧饼的。坐船您走反了。", "hyp": "This is where you buy baked goods. You're taking the wrong route on the boat."}
+{"id": "gen-123-3", "s": "en", "t": "zh", "src": "Seriously? The guy at the station sent me this way.", "hyp": "真的吗?是车站的工作人员把我引到这里来的。"}
+{"id": "gen-123-4", "s": "zh", "t": "en", "src": "他说的是老码头吧，去年就停了。", "hyp": "He said it was the old dock; it stopped last year."}
+{"id": "gen-123-5", "s": "en", "t": "zh", "src": "So where do they leave from now?", "hyp": "那他们以后要从哪儿出发呢?"}
+{"id": "gen-123-6", "s": "zh", "t": "en", "src": "看见那个蓝顶棚没有？到那儿别上桥，从底下钻过去。", "hyp": "Do you see that blue roof? Go there, don’t go on the bridge, and get under it."}
+{"id": "gen-124-1", "s": "en", "t": "zh", "src": "I think my coworker already checked in. We're sharing the booking.", "hyp": "我觉得我的同事已经办理了登记。我们正在共享这个预订。"}
+{"id": "gen-124-2", "s": "zh", "t": "en", "src": "是姓王那位吧？他刚拿了卡出去了。", "hyp": "Is it that person with the surname Wang? He just took out his card."}
+{"id": "gen-124-3", "s": "en", "t": "zh", "src": "Both of them? He was supposed to leave me one.", "hyp": "两人都是吗？他本应该给我留一张卡的。"}
+{"id": "gen-124-4", "s": "zh", "t": "en", "src": "两张都拿走了。我给您补一张，证件我看下。", "hyp": "Both cards were taken. I’ll give you another one so I can check my ID."}
+{"id": "gen-124-5", "s": "en", "t": "zh", "src": "Here. And can you not put me next to the elevator?", "hyp": "给你。还有,您能不能别把我放在电梯旁边?"}
+{"id": "gen-124-6", "s": "zh", "t": "en", "src": "您俩订的是一间，要换的话他东西也得挪。", "hyp": "You two have booked one room; if you want to change rooms, your belongings will also need to be moved."}
+{"id": "gen-125-1", "s": "en", "t": "zh", "src": "It's doing it again. The thing I called about this morning.", "hyp": "它又在这么做。就是我今天早上打电话询问的那件事。"}
+{"id": "gen-125-2", "s": "zh", "t": "en", "src": "师傅不是去过了吗？还滴呢？", "hyp": "Didn't the master go there already? Still?"}
+{"id": "gen-125-3", "s": "en", "t": "zh", "src": "Worse. Now it's coming through the light.", "hyp": "情况更糟了。现在它正透过光线显现出来。"}
+{"id": "gen-125-4", "s": "zh", "t": "en", "src": "那您先别开灯，人在屋里吗？", "hyp": "Then please don't turn on the light. Are there anyone inside?"}
+{"id": "gen-125-5", "s": "en", "t": "zh", "src": "No, I grabbed my laptop and got out.", "hyp": "不,我拿起笔记本电脑就走了出去。"}
+{"id": "gen-125-6", "s": "zh", "t": "en", "src": "做得对。给您换楼下那间，行李我们帮您搬。", "hyp": "That's right. We'll transfer you to the room downstairs; we'll help you carry your luggage."}
+{"id": "gen-126-1", "s": "en", "t": "zh", "src": "Do you have anything for itching? It's not for me, it's for my dad.", "hyp": "你有治疗瘙痒的药吗?这不是给我用的,而是给我爸爸用的。"}
+{"id": "gen-126-2", "s": "zh", "t": "en", "src": "他是咬的还是过敏？起包了没有？", "hyp": "Did he get bitten or is he allergic? Has it developed any blisters?"}
+{"id": "gen-126-3", "s": "en", "t": "zh", "src": "Little red dots, all up his arms. Started after gardening.", "hyp": "他的手臂上到处都是红色的小点。这种症状是在做完园艺之后开始出现的。"}
+{"id": "gen-126-4", "s": "zh", "t": "en", "src": "那像是碰着什么了。他平时吃别的药吗？", "hyp": "It seems like he touched something. Does he take any other medications?"}
+{"id": "gen-126-5", "s": "en", "t": "zh", "src": "Something for blood pressure. I couldn't tell you which.", "hyp": "可能是用于控制血压的药物。我无法告诉你具体是哪种药物。"}
+{"id": "gen-126-6", "s": "zh", "t": "en", "src": "那口服的先别拿，抹的这个没事，让他别挠。", "hyp": "Don't take the oral medication for now; it's fine to apply it; just don't let him scratch it."}
+{"id": "gen-127-1", "s": "en", "t": "zh", "src": "I booked for Thursday, but can I be seen today instead?", "hyp": "我已预订了周四的预约,但今天可以见面吗?"}
+{"id": "gen-127-2", "s": "zh", "t": "en", "src": "张大夫今天没号了，别的大夫看行吗？", "hyp": "Dr. Zhang doesn’t have an appointment today. Is another doctor okay?"}
+{"id": "gen-127-3", "s": "en", "t": "zh", "src": "I'd rather not. She's the one who put the cast on.", "hyp": "我不想去。是她帮我打了石膏。"}
+{"id": "gen-127-4", "s": "zh", "t": "en", "src": "那您是拆石膏还是觉得不对劲？", "hyp": "So, did you remove the cast or do you think something was wrong?"}
+{"id": "gen-127-5", "s": "en", "t": "zh", "src": "It got wet. Like, really wet. I fell in a fountain.", "hyp": "石膏被弄湿了,非常湿。我掉进了喷泉里。"}
+{"id": "gen-127-6", "s": "zh", "t": "en", "src": "那不能等。您直接去二楼处置室，号我后补。", "hyp": "We can't wait. Go straight to the disposal room on the second floor; I'll take care of it later."}
+{"id": "gen-128-1", "s": "en", "t": "zh", "src": "My landlord won't take cash anymore, so I guess I need one of these.", "hyp": "我的房东不再接受现金了,所以我想我需要一个这样的东西。"}
+{"id": "gen-128-2", "s": "zh", "t": "en", "src": "办卡可以。您在这边是上班还是上学？", "hyp": "It's possible to get a card. Do you work or go to school here?"}
+{"id": "gen-128-3", "s": "en", "t": "zh", "src": "Teaching, but the contract doesn't kick in until next month.", "hyp": "我从事教学工作,不过合同要到下个月才会生效。"}
+{"id": "gen-128-4", "s": "zh", "t": "en", "src": "那现在有什么能证明的？学校开的信也算。", "hyp": "So what can be proven now? A letter from the school also counts."}
+{"id": "gen-128-5", "s": "en", "t": "zh", "src": "I've got an email from them. Would that do?", "hyp": "我已经收到他们的邮件了。这样可以吗?"}
+{"id": "gen-128-6", "s": "zh", "t": "en", "src": "得盖章的。不过他们要是离得近，下午还来得及。", "hyp": "It needs to be stamped. But if they are close by, there's still time in the afternoon."}
+{"id": "gen-129-1", "s": "en", "t": "zh", "src": "Can you get the photos off this? It won't even turn on.", "hyp": "你能把照片从这里拿出来吗?它甚至无法启动。"}
+{"id": "gen-129-2", "s": "zh", "t": "en", "src": "泡水了还是摔的？", "hyp": "Was it soaked in water or did it fall?"}
+{"id": "gen-129-3", "s": "en", "t": "zh", "src": "My kid fed it to the dog. Well, the dog helped himself.", "hyp": "我的孩子把东西喂给了狗。结果狗自己也吃了东西。"}
+{"id": "gen-129-4", "s": "zh", "t": "en", "src": "难怪这一圈牙印。里面的东西以前备份过吗？", "hyp": "No wonder there are those tooth marks. Was the contents backed up before?"}
+{"id": "gen-129-5", "s": "en", "t": "zh", "src": "Some, but not the ones from my mom's birthday.", "hyp": "有一些,但不是我妈妈生日那天留下的。"}
+{"id": "gen-129-6", "s": "zh", "t": "en", "src": "那先别充电，我拆开看看，主板没咬穿就有戏。", "hyp": "Then don't charge it yet; I'll take a look. If the motherboard isn't damaged, there's a chance it's there."}
+{"id": "gen-130-1", "s": "en", "t": "zh", "src": "So the piano stays. The last guy couldn't get it down the stairs.", "hyp": "所以钢琴就留了下来。最后一个人没能把它搬下楼梯。"}
+{"id": "gen-130-2", "s": "zh", "t": "en", "src": "啊？那它算送的，还是我得帮他看着？", "hyp": "Huh? So it's a gift, or do I have to help take care of it?"}
+{"id": "gen-130-3", "s": "en", "t": "zh", "src": "Technically he says he'll be back for it. He's been saying that since spring.", "hyp": "实际上他说他会回来取它。从春天开始他就一直这么说。"}
+{"id": "gen-130-4", "s": "zh", "t": "en", "src": "那盖子上能放东西吗？", "hyp": "Can things be placed on that lid?"}
+{"id": "gen-130-5", "s": "en", "t": "zh", "src": "I wouldn't. My cat sleeps there, and she thinks it's hers.", "hyp": "我不会放。我的猫就睡在那里,它以为那是自己的。"}
+{"id": "gen-130-6", "s": "zh", "t": "en", "src": "等等，猫也是留下的那个？", "hyp": "Wait, is the cat also the one who left it there?"}
+{"id": "gen-131-1", "s": "en", "t": "zh", "src": "Good news, I found your leak. Bad news, it's not a leak.", "hyp": "好消息,我找到了泄漏点。坏消息是,那根本不是泄漏。"}
+{"id": "gen-131-2", "s": "zh", "t": "en", "src": "不是漏水？那地上那摊是哪来的？", "hyp": "Isn't it a leak? Where did that mess on the floor come from?"}
+{"id": "gen-131-3", "s": "en", "t": "zh", "src": "Your big plant. You've been watering it right through the bottom.", "hyp": "你的那盆植物,你一直从底部开始给它浇水。"}
+{"id": "gen-131-4", "s": "zh", "t": "en", "src": "不会吧，我室友说她从来不浇，我才浇的。", "hyp": "No way! My roommate said she never watered it, so I'm the one who does it."}
+{"id": "gen-131-5", "s": "en", "t": "zh", "src": "Then she's doing it too. That poor thing's basically swimming.", "hyp": "她也在这么做。那盆植物简直就像是在游泳一样。"}
+{"id": "gen-131-6", "s": "zh", "t": "en", "src": "行，我回去跟她对一下，您别白跑，喝口水再走。", "hyp": "Okay, I'll go back and talk to her. Don't waste your time; drink some water before leaving."}
+{"id": "gen-132-1", "s": "en", "t": "zh", "src": "Don't look now, but Kevin's eating the thing you made.", "hyp": "现在别看,凯文正在吃你做的东西。"}
+{"id": "gen-132-2", "s": "zh", "t": "en", "src": "哪个？我放冰箱里那盒？", "hyp": "Which one? The box I put in the fridge?"}
+{"id": "gen-132-3", "s": "en", "t": "zh", "src": "No, the one you left by the printer with no note.", "hyp": "不,就是你放在打印机旁、没有附带任何说明的那份。"}
+{"id": "gen-132-4", "s": "zh", "t": "en", "src": "那个是实验失败品，我正打算扔呢。", "hyp": "That’s a failed experiment; I was about to throw it away."}
+{"id": "gen-132-5", "s": "en", "t": "zh", "src": "Well, he's on his second piece and asking who to thank.", "hyp": "嗯,他现在正在创作第二篇作品，正在考虑该感谢谁。"}
+{"id": "gen-132-6", "s": "zh", "t": "en", "src": "那你别说是我，不然下周还得做。", "hyp": "So don’t say it to me, or you’ll have to do it again next week."}
+{"id": "gen-133-1", "s": "en", "t": "zh", "src": "Any chance I could borrow your chair for the two o'clock?", "hyp": "我能借用一下你的椅子吗?"}
+{"id": "gen-133-2", "s": "zh", "t": "en", "src": "椅子？你们会议室不是刚换了一批吗？", "hyp": "Chairs? Didn't your meeting room just get a new batch of chairs?"}
+{"id": "gen-133-3", "s": "en", "t": "zh", "src": "They did. They're so low the client looks like a kid at dinner.", "hyp": "是的。椅子的位置太低了,以至于用餐的客人看起来就像个孩子一样。"}
+{"id": "gen-133-4", "s": "zh", "t": "en", "src": "哈哈，行吧，不过它往左歪，你跟他说一声。", "hyp": "Haha, okay, but they're tilted to the left. Tell him about that."}
+{"id": "gen-133-5", "s": "en", "t": "zh", "src": "Can't I just give him the good side?", "hyp": "我难道就不能给他展示一下它的优点吗？"}
+{"id": "gen-133-6", "s": "zh", "t": "en", "src": "它没有好的那边，上次小周就是那么滑下去的。", "hyp": "There are no good aspects to it; last time, Xiao Zhou slipped down like that."}
+{"id": "gen-134-1", "s": "en", "t": "zh", "src": "Can we push Thursday? The fire drill landed right on top of it.", "hyp": "我们能推迟到周四吗?消防演习正好在那个时间点进行。"}
+{"id": "gen-134-2", "s": "zh", "t": "en", "src": "往后推我没意见，可小林那天下午就飞了。", "hyp": "I have no problem with delaying it, but Kobayashi flew that afternoon."}
+{"id": "gen-134-3", "s": "en", "t": "zh", "src": "Then pull it forward. Wednesday, before she packs up?", "hyp": "然后把活动提前到周三吧。就在她收拾东西之前?"}
+{"id": "gen-134-4", "s": "zh", "t": "en", "src": "周三上午我倒是空，就是稿子还没弄完。", "hyp": "I have time on Wednesday morning, but I still haven’t finished the manuscript."}
+{"id": "gen-134-5", "s": "en", "t": "zh", "src": "Bring it half-done. Honestly, she likes it better when she can still change things.", "hyp": "先把它带过来吧。说实话，如果还能对内容进行修改的话，她会更喜欢这样。"}
+{"id": "gen-134-6", "s": "zh", "t": "en", "src": "那行，你发通知吧，别写是我同意早的。", "hyp": "Okay, then send a notification; don’t write that I agreed in advance."}
+{"id": "gen-135-1", "s": "en", "t": "zh", "src": "My aunt's goats got out again, and she wants backup on Saturday.", "hyp": "我阿姨的山羊又出来了,她希望周六能有支援。"}
+{"id": "gen-135-2", "s": "zh", "t": "en", "src": "又跑了？上回那只找着没有？", "hyp": "Did they run away again? Was that one found last time?"}
+{"id": "gen-135-3", "s": "en", "t": "zh", "src": "On the neighbor's shed. Took him two days to come down.", "hyp": "它在邻居的棚屋里。它花了两天时间才下来。"}
+{"id": "gen-135-4", "s": "zh", "t": "en", "src": "我去是能去，可我跑不过它们啊。", "hyp": "I can go there, but I can't get past them."}
+{"id": "gen-135-5", "s": "en", "t": "zh", "src": "You don't run. You stand there holding crackers and look boring.", "hyp": "你不能跑。只能站在那里拿着饼干，看起来很无趣。"}
+{"id": "gen-135-6", "s": "zh", "t": "en", "src": "这个我行，要自己带吗，还是她家有？", "hyp": "I can do that. Do you want to bring them yourself, or does she have them at home?"}
+{"id": "gen-136-1", "s": "en", "t": "zh", "src": "I finally watched it. You said the dog makes it, and technically he does.", "hyp": "我终于看了。你说狗能做到,从技术上来说它确实做到了。"}
+{"id": "gen-136-2", "s": "zh", "t": "en", "src": "我没骗你吧，他不是活到最后了嘛。", "hyp": "I'm not lying to you, right? He survived until the end."}
+{"id": "gen-136-3", "s": "en", "t": "zh", "src": "He's a ghost for the whole second half, Ming.", "hyp": "明,在整个后半段里他都是幽灵。"}
+{"id": "gen-136-4", "s": "zh", "t": "en", "src": "那也算在场啊，戏份还多了呢。", "hyp": "That counts as being there too; he even got more scenes."}
+{"id": "gen-136-5", "s": "en", "t": "zh", "src": "I defended you to my sister. I told her you'd never do that.", "hyp": "我向姐姐辩护过你，告诉她你绝不会这么做。"}
+{"id": "gen-136-6", "s": "zh", "t": "en", "src": "那下一部让她挑，我不剧透了，行了吧？", "hyp": "Let her choose the next part; I won’t spoil anything, okay?"}
+{"id": "gen-137-1", "s": "en", "t": "zh", "src": "Morning! Is that your ladder in my tomatoes, or did it just arrive?", "hyp": "早上好!那是我番茄里的梯子吗?还是刚送到的?"}
+{"id": "gen-137-2", "s": "zh", "t": "en", "src": "哎呀，是我的，昨晚风大，估计直接倒过去了。", "hyp": "Oh, it’s mine. There was a lot of wind last night, so it probably fell over."}
+{"id": "gen-137-3", "s": "en", "t": "zh", "src": "No harm done. It only got the ones the squirrels already started on.", "hyp": "没造成任何损害,只是影响到了松鼠们已经开始攻击的那些东西而已。"}
+{"id": "gen-137-4", "s": "zh", "t": "en", "src": "那就好。对了，你家灯昨晚一直一闪一闪的。", "hyp": "That’s good. By the way, the lights in your house kept flashing last night."}
+{"id": "gen-137-5", "s": "en", "t": "zh", "src": "That's my kid learning Morse code. Did you catch any of it?", "hyp": "那是我孩子在学习摩尔斯电码。你看到什么信号了吗?"}
+{"id": "gen-137-6", "s": "zh", "t": "en", "src": "就看懂个求救，差点过去敲门。", "hyp": "I understood the call for help and almost went to knock on the door."}
+{"id": "gen-138-1", "s": "en", "t": "zh", "src": "You've been staring at that rope for ten minutes. Are you two okay?", "hyp": "你已经盯着那根绳子看了十分钟了。你们俩还好吗?"}
+{"id": "gen-138-2", "s": "zh", "t": "en", "src": "我在想上去以后怎么下来。", "hyp": "I'm thinking about how to get back down after going up there."}
+{"id": "gen-138-3", "s": "en", "t": "zh", "src": "Same way you went up, just with more regret.", "hyp": "就像你上山时那样,只不过现在更加后悔了。"}
+{"id": "gen-138-4", "s": "zh", "t": "en", "src": "上次教练也这么说，然后他去接电话了。", "hyp": "The coach said the same thing last time, and then he went to answer the phone."}
+{"id": "gen-138-5", "s": "en", "t": "zh", "src": "Well, my phone's in the locker, so you've got me.", "hyp": "嗯,我的手机在储物柜里，所以你现在有我了。"}
+{"id": "gen-138-6", "s": "zh", "t": "en", "src": "那你站这儿别走，我就爬一半。", "hyp": "Then stay here and don't leave; I'll climb halfway."}
+{"id": "gen-139-1", "s": "en", "t": "zh", "src": "Okay, show me the picture again. Is that a haircut or a hat?", "hyp": "好吧,再给我看看那张照片。那是发型还是帽子?"}
+{"id": "gen-139-2", "s": "zh", "t": "en", "src": "是头发，我侄女画的，我答应她照着剪。", "hyp": "It's hair; my niece drew it, and I promised her I'd cut it according to that."}
+{"id": "gen-139-3", "s": "en", "t": "zh", "src": "Brave. The pointy bit on top, how attached is she to that?", "hyp": "真勇敢。顶部的尖尖部分……她到底有多喜欢它呢？"}
+{"id": "gen-139-4", "s": "zh", "t": "en", "src": "她特别认真，还标了个箭头。", "hyp": "She was very serious and even marked an arrow."}
+{"id": "gen-139-5", "s": "en", "t": "zh", "src": "I can fake it with gel for the photo, then wash it out.", "hyp": "我可以用凝胶来伪造照片,然后再将其洗掉。"}
+{"id": "gen-139-6", "s": "zh", "t": "en", "src": "行啊，那个箭头就算了吧。", "hyp": "Okay, forget about that arrow then."}
+{"id": "gen-140-1", "s": "en", "t": "zh", "src": "I'm grabbing one for my landlady. She broke her ankle, so she sent me.", "hyp": "我正在为我的房东买一个。她摔断了脚踝,所以她把那个送给了我。"}
+{"id": "gen-140-2", "s": "zh", "t": "en", "src": "那她把取件码发你了吗？没码我可不敢给。", "hyp": "Did she send you the pickup code? If not, I wouldn't dare to give it to you."}
+{"id": "gen-140-3", "s": "en", "t": "zh", "src": "She did, but it's the old one. Yesterday's, I think.", "hyp": "她确实发了,但那是旧码,应该是昨天发的。"}
+{"id": "gen-140-4", "s": "zh", "t": "en", "src": "昨天那个是锅，早拿走了，今天到的是个长的。", "hyp": "Yesterday's one was a pot; I took it already. The one that arrived today is a long one."}
+{"id": "gen-140-5", "s": "en", "t": "zh", "src": "Long? Oh no, don't tell me she actually ordered the oar.", "hyp": "长吗？哦不，别告诉我她真的订购了桨。"}
+{"id": "gen-140-6", "s": "zh", "t": "en", "src": "是不是桨我不知道，反正你电动车肯定夹不住。", "hyp": "I don't know if it's an oar; anyway, your electric bike definitely won't fit in it."}
+{"id": "gen-141-1", "s": "en", "t": "zh", "src": "My coach has all our passports, and he's stuck in the restroom line.", "hyp": "我的教练拿走了我们所有的护照,但他却被困在洗手间排队处。"}
+{"id": "gen-141-2", "s": "zh", "t": "en", "src": "那您先把箱子放上来，我称一下，不耽误。", "hyp": "Then please put the suitcase up first; I'll weigh it for you, no problem."}
+{"id": "gen-141-3", "s": "en", "t": "zh", "src": "It's mostly trophies. Well, one trophy and a lot of socks.", "hyp": "里面大多是奖杯——嗯,只有一个奖杯,还有很多袜子。"}
+{"id": "gen-141-4", "s": "zh", "t": "en", "src": "超了三公斤。是奖杯沉，还是袜子沉？", "hyp": "It weighs over three kilograms. Is it the trophies or the socks?"}
+{"id": "gen-141-5", "s": "en", "t": "zh", "src": "Definitely him. Can I carry it on, or will they stop me?", "hyp": "肯定是他。我能继续携带它吗?还是他们会阻止我?"}
+{"id": "gen-141-6", "s": "zh", "t": "en", "src": "带尖的话会被拦，您拿出来我看看他头上那把剑。", "hyp": "If I bring a sharp weapon, I’ll be stopped. Show it to me so I can see the sword on his head."}
+{"id": "gen-142-1", "s": "en", "t": "zh", "src": "Two to Suzhou, please. Actually, make that one. He just bailed.", "hyp": "请寄两趟到苏州。其实,就寄那个吧。他刚刚就逃走了。"}
+{"id": "gen-142-2", "s": "zh", "t": "en", "src": "行，一张。要靠窗的还是过道的？", "hyp": "Okay, one. Do you want it by the window or in the hallway?"}
+{"id": "gen-142-3", "s": "en", "t": "zh", "src": "Whichever's farther from the dining car. I'm trying to be good.", "hyp": "无论哪个地方离餐厅更远。我正在努力做到最好。"}
+{"id": "gen-142-4", "s": "zh", "t": "en", "src": "那给您五号车，离得最远，不过没插座。", "hyp": "Then I'll give you Car No. 5, which is farthest away, but it doesn't have sockets."}
+{"id": "gen-142-5", "s": "en", "t": "zh", "src": "Hmm, that's a problem. My phone's on like four percent.", "hyp": "嗯,这确实是个问题。我的手机电量只有4%左右。"}
+{"id": "gen-142-6", "s": "zh", "t": "en", "src": "那就挨着吃的坐吧，忍一忍，也就半个钟头。", "hyp": "Then just sit next to the restaurant, and endure it for about half an hour."}
+{"id": "gen-143-1", "s": "en", "t": "zh", "src": "Excuse me, you were on my train, right? With the giant cactus?", "hyp": "不好意思,您当时在我的火车上,对吧?带着那株巨大的仙人掌?"}
+{"id": "gen-143-2", "s": "zh", "t": "en", "src": "对，是我。你也坐过站了吧？刚才看你直拍门。", "hyp": "Yes, it's me. You must have been on the station too, right? I saw you taking a photo of the door just now."}
+{"id": "gen-143-3", "s": "en", "t": "zh", "src": "Yeah. My interview's at ten. Is Line 2 any faster from here?", "hyp": "是的。我的面试在十点开始。从这里出发的2号线路速度更快吗?"}
+{"id": "gen-143-4", "s": "zh", "t": "en", "src": "快是快，可它今天那头封了两站，到不了国贸。", "hyp": "It's fast, but it's closed for two stops today, so it won't reach Guomao."}
+{"id": "gen-143-5", "s": "en", "t": "zh", "src": "So what would you do? Walk it?", "hyp": "那你会怎么做呢？走过去吗？"}
+{"id": "gen-143-6", "s": "zh", "t": "en", "src": "换我就打车。要不一起？反正我和它也挤不上去。", "hyp": "If I were in your place, I would take a taxi. How about we go together? Anyway, I can't get there either."}
+{"id": "gen-144-1", "s": "en", "t": "zh", "src": "My grandpa says he helped build this bridge. Does that get him in free?", "hyp": "我爷爷说他参与了这座桥的建造。这样他就可以免费进入了吗?"}
+{"id": "gen-144-2", "s": "zh", "t": "en", "src": "哎哟，这个没规定。不过他多大岁数了？", "hyp": "Oh, there’s no rule on that. But how old is he?"}
+{"id": "gen-144-3", "s": "en", "t": "zh", "src": "Eighty-three. He'll tell you he's sixty if you let him.", "hyp": "83岁。如果你允许他这么做的话,他会说自己已经60岁了。"}
+{"id": "gen-144-4", "s": "zh", "t": "en", "src": "那本来就免票，证件带了就行。", "hyp": "The ticket is free anyway; just bring your ID."}
+{"id": "gen-144-5", "s": "en", "t": "zh", "src": "Grandpa, hear that? You don't even need the bridge story.", "hyp": "爷爷,听到了吗?你甚至不需要听关于桥梁的故事。"}
+{"id": "gen-144-6", "s": "zh", "t": "en", "src": "让他讲呗，我们馆长正到处找这样的人呢。", "hyp": "Let him tell; our director is looking for such people everywhere."}
+{"id": "gen-145-1", "s": "en", "t": "zh", "src": "Could you take one of me and my ex-boss? We just ran into each other.", "hyp": "你能帮我拍一张我和我前老板的照片吗?我们只是偶然相遇了。"}
+{"id": "gen-145-2", "s": "zh", "t": "en", "src": "行啊。要把后面那个喷泉拍进去吗？", "hyp": "Okay. Do you want to include that fountain behind?"}
+{"id": "gen-145-3", "s": "en", "t": "zh", "src": "Sure, but wait till it goes off. He's been waiting ten minutes.", "hyp": "当然可以,但得等它爆炸之后再说。他已经等了十分钟了。"}
+{"id": "gen-145-4", "s": "zh", "t": "en", "src": "它整点才喷，还得等一刻钟呢。", "hyp": "It only starts at 12 o'clock; we still have to wait another 15 minutes."}
+{"id": "gen-145-5", "s": "en", "t": "zh", "src": "Then just get the duck. He likes the duck.", "hyp": "然后就去拿鸭子吧。他喜欢鸭子。"}
+{"id": "gen-145-6", "s": "zh", "t": "en", "src": "鸭子刚游走……哎，又回来了，快站好！", "hyp": "The duck has just left… Ah, it's back again. Stand still!"}
+{"id": "gen-146-1", "s": "en", "t": "zh", "src": "I think I took someone's drink. This one says \"Uncle Bear.\"", "hyp": "我觉得我拿了别人的饮料。上面写着\"熊叔叔\"。"}
+{"id": "gen-146-2", "s": "zh", "t": "en", "src": "那是我的。没事，你喝了没？", "hyp": "That’s mine. It’s okay, have you drunk it yet?"}
+{"id": "gen-146-3", "s": "en", "t": "zh", "src": "Just one sip. It's really salty. Is it supposed to be?", "hyp": "只喝了一口就好。它的味道很咸。本来就是这样的吗？"}
+{"id": "gen-146-4", "s": "zh", "t": "en", "src": "海盐的嘛。你点的是不是燕麦那杯？", "hyp": "It has sea salt. Is that the oatmeal cup you ordered?"}
+{"id": "gen-146-5", "s": "en", "t": "zh", "src": "Yeah, under Dana. Let me buy you a new one.", "hyp": "是的,在Dana的店里。让我给你买一个新的吧。"}
+{"id": "gen-146-6", "s": "zh", "t": "en", "src": "不用，换个盖儿就行，我闺女起的外号值不了一杯。", "hyp": "No need, just change the lid. The nickname my daughter gave me isn’t worth a cup."}
+{"id": "gen-147-1", "s": "en", "t": "zh", "src": "I need a second opinion. My brother's wearing this exact size, right?", "hyp": "我需要第二种意见。我哥哥穿的也是这个尺码,对吧?"}
+{"id": "gen-147-2", "s": "zh", "t": "en", "src": "我哪知道啊，你俩谁高？", "hyp": "How would I know? Who of you two is taller?"}
+{"id": "gen-147-3", "s": "en", "t": "zh", "src": "Same height. We're twins, but he's been hitting the gym.", "hyp": "身高一样。我们是双胞胎,但他一直在去健身房锻炼。"}
+{"id": "gen-147-4", "s": "zh", "t": "en", "src": "那你穿着正好，他穿肯定紧，尤其肩膀这儿。", "hyp": "If you wear it, it's definitely tight on him, especially around the shoulders."}
+{"id": "gen-147-5", "s": "en", "t": "zh", "src": "So go one up? It's a surprise, I can't ask him.", "hyp": "那就把它穿高一点吧?这真是个惊喜,我实在无法邀请他。"}
+{"id": "gen-147-6", "s": "zh", "t": "en", "src": "拿大一号吧，小票留着，不行让他自己来换。", "hyp": "Choose a size larger; keep the receipt; if not, let him change it himself."}
+{"id": "gen-148-1", "s": "en", "t": "zh", "src": "Hi, it's the night shift across the street. Can you do twelve again?", "hyp": "嗨,街对面是夜班。你能再上十二班吗?"}
+{"id": "gen-148-2", "s": "zh", "t": "en", "src": "又是十二份啊？还是老样子，少辣？", "hyp": "Is it twelve more? Still the same old thing, with less spice?"}
+{"id": "gen-148-3", "s": "en", "t": "zh", "src": "Mostly. The new guy wants his on fire, apparently.", "hyp": "大多是这样。看来新来的那个人希望一切都能精彩纷呈。"}
+{"id": "gen-148-4", "s": "zh", "t": "en", "src": "行，那份单装，盒子上给他画个圈。", "hyp": "Okay, for that single-pack, draw a circle on the box for him."}
+{"id": "gen-148-5", "s": "en", "t": "zh", "src": "Perfect. And last time there were no chopsticks. We used tongue depressors.", "hyp": "太好了。上次没有筷子，所以我们用了压舌器。"}
+{"id": "gen-148-6", "s": "zh", "t": "en", "src": "哎呀不好意思，这回多给，再送你们一锅汤。", "hyp": "Oh, I’m sorry, but this time I’ll give you more; I’ll also give you another pot of soup."}
+{"id": "gen-149-1", "s": "en", "t": "zh", "src": "Hi, I'm picking up Leo. I'm his mom's bandmate. She should've called.", "hyp": "嗨,我正在接莱奥。我是他妈妈的乐队成员。她本应该打电话的。"}
+{"id": "gen-149-2", "s": "zh", "t": "en", "src": "打过了，她说来的人头发是绿的。您这是蓝的呀。", "hyp": "She called, and she said the person who came had green hair. You, on the other hand, have blue hair."}
+{"id": "gen-149-3", "s": "en", "t": "zh", "src": "It was green on Monday. Want me to call her?", "hyp": "周一的时候头发是绿色的。需要我给她打电话吗?"}
+{"id": "gen-149-4", "s": "zh", "t": "en", "src": "打一个吧，不是信不过您，这是规矩。", "hyp": "Let’s call her; it’s not that I can’t trust you, it’s just the rules."}
+{"id": "gen-149-5", "s": "en", "t": "zh", "src": "No, I get it. Leo, buddy, tell her who plays the drums.", "hyp": "不,我明白的。利奥,伙计,告诉她是谁在打鼓。"}
+{"id": "gen-149-6", "s": "zh", "t": "en", "src": "他说是您，还说您敲得特别吵。行，签个字吧。", "hyp": "He said it’s you, and he also said you play very loudly. Okay, sign it then."}
+{"id": "gen-150-1", "s": "en", "t": "zh", "src": "So I'm only here for my sister. Which one's the math teacher?", "hyp": "所以我只是为了我的妹妹才来的。谁是数学老师呢?"}
+{"id": "gen-150-2", "s": "zh", "t": "en", "src": "穿绿毛衣那个。不过她先讲手工课的事。", "hyp": "The one in the green sweater. But first, she'll talk about the craft class."}
+{"id": "gen-150-3", "s": "en", "t": "zh", "src": "Wait, she does both? Is that the volcano thing Leo mentioned?", "hyp": "等等,她两门课都讲?这就是利奥提到的火山相关内容吗?"}
+{"id": "gen-150-4", "s": "zh", "t": "en", "src": "对，就那个。上周差点把讲台给淹了。", "hyp": "Yes, that's it. Last week, the podium almost got flooded."}
+{"id": "gen-150-5", "s": "en", "t": "zh", "src": "He told us it went great. Should I break it to his mom?", "hyp": "他说一切都很顺利。我应该把这件事告诉他的妈妈吗?"}
+{"id": "gen-150-6", "s": "zh", "t": "en", "src": "别了吧，老师一会儿肯定自己说。", "hyp": "No, the teacher will definitely tell us later."}
+{"id": "gen-151-1", "s": "en", "t": "zh", "src": "Don't light them yet, she's still parking.", "hyp": "先别点燃它们,她还在停车。"}
+{"id": "gen-151-2", "s": "zh", "t": "en", "src": "还在停？都二十分钟了，要不我下去帮她看看？", "hyp": "Still parked? It's already been twenty minutes; shall I go down and help her take a look?"}
+{"id": "gen-151-3", "s": "en", "t": "zh", "src": "You'd only make it worse. Remember what happened with my mirror?", "hyp": "你只会让情况变得更糟。还记得我的镜子出了什么事吗?"}
+{"id": "gen-151-4", "s": "zh", "t": "en", "src": "那次是柱子的问题，不赖我。行，那蜡烛先收起来。", "hyp": "That time it was a problem with the columns; it's not my fault. Okay, then put the candle away for now."}
+{"id": "gen-151-5", "s": "en", "t": "zh", "src": "Actually, leave them. Just hide the one shaped like a five.", "hyp": "其实,还是别放了。把那个呈五形的蜡烛藏起来就行。"}
+{"id": "gen-151-6", "s": "zh", "t": "en", "src": "哦对，她今年不是那个岁数了，拿反了。", "hyp": "Oh right, she’s not that old this year; she’s holding it back."}
+{"id": "gen-152-1", "s": "en", "t": "zh", "src": "You're not seriously hanging those out, are you?", "hyp": "你不会真的在做那种事吧?"}
+{"id": "gen-152-2", "s": "zh", "t": "en", "src": "怎么了？预报说下午才来呢。", "hyp": "What's wrong? It's predicted that it will arrive in the afternoon."}
+{"id": "gen-152-3", "s": "en", "t": "zh", "src": "That was this morning's. My knee's been saying otherwise since lunch.", "hyp": "那是今天早上的情况。从午饭开始,我的膝盖就一直有不好的反应。"}
+{"id": "gen-152-4", "s": "zh", "t": "en", "src": "你这膝盖比手机还准啊？那我收一半。", "hyp": "Are your knees more accurate than those of your phone? Then I'll take half of it."}
+{"id": "gen-152-5", "s": "en", "t": "zh", "src": "Which half? The ones you'd miss least?", "hyp": "哪一半呢?那些你最不会错过的东西吧?"}
+{"id": "gen-152-6", "s": "zh", "t": "en", "src": "厚的收进去，袜子嘛，淋了就淋了。", "hyp": "Take the thick parts; socks too—they'll get wet if they rain."}
+{"id": "gen-153-1", "s": "en", "t": "zh", "src": "Okay, walk me through it. You came in holding the watermelon, right?", "hyp": "好吧,请给我详细解释一下。你是拿着西瓜进来的,对吧?"}
+{"id": "gen-153-2", "s": "zh", "t": "en", "src": "对，两只手都占着，所以门是小雨开的。", "hyp": "Yes, both hands were occupied, so the door was open."}
+{"id": "gen-153-3", "s": "en", "t": "zh", "src": "So you never had them. Did she hang on to hers or yours?", "hyp": "也就是说你从来没有带过西瓜。那她是拿着自己的西瓜还是你的西瓜呢?"}
+{"id": "gen-153-4", "s": "zh", "t": "en", "src": "我的……她那把早上就找不着了。", "hyp": "Mine… she couldn’t find it this morning."}
+{"id": "gen-153-5", "s": "en", "t": "zh", "src": "Great. So one kid, two sets, and she's at swim practice.", "hyp": "太好了。所以,有一个孩子,两套西瓜,她现在正在游泳训练。"}
+{"id": "gen-153-6", "s": "zh", "t": "en", "src": "等等，冰箱里那半个瓜，你切的时候看见没？", "hyp": "Wait, did you see that half of the watermelon in the fridge when you were cutting it?"}
+{"id": "gen-154-1", "s": "en", "t": "zh", "src": "It only does it when I'm on a call. Never any other time.", "hyp": "它只在我正在通话时才会这样,其他时间都不会。"}
+{"id": "gen-154-2", "s": "zh", "t": "en", "src": "那先别拆。你开会的时候是不是插着那个小台灯？", "hyp": "Then don't remove it yet. Is that small desk lamp on during your meetings?"}
+{"id": "gen-154-3", "s": "en", "t": "zh", "src": "The USB one? Yeah, so people can actually see my face.", "hyp": "那款USB接口的灯?没错,这样人们就能看到我的脸了。"}
+{"id": "gen-154-4", "s": "zh", "t": "en", "src": "就是它。一插上，摄像头那边就供电不够。", "hyp": "That's it. Once it's plugged in, there won't be enough power for the camera."}
+{"id": "gen-154-5", "s": "en", "t": "zh", "src": "Seriously? I was about to spend eight hundred bucks on a new one.", "hyp": "真的吗?我本来还打算花800美元来买一台新的灯呢。"}
+{"id": "gen-154-6", "s": "zh", "t": "en", "src": "省下吧。不过脸黑这事儿，得另想办法。", "hyp": "Let's save it. But for the problem with the black face, we need to find another solution."}
+{"id": "gen-155-1", "s": "en", "t": "zh", "src": "He won't go past the fish tanks. He just sits there.", "hyp": "他不会经过鱼缸,只是坐在那里。"}
+{"id": "gen-155-2", "s": "zh", "t": "en", "src": "看上哪条了吧？上回也有只猫这样，天天来。", "hyp": "Have you seen any of them? There was a cat like that last time too; it came every day."}
+{"id": "gen-155-3", "s": "en", "t": "zh", "src": "He's a dog, though. And we only came in for nail clippers.", "hyp": "但他是一只狗。我们只是来拿指甲剪的。"}
+{"id": "gen-155-4", "s": "zh", "t": "en", "src": "剪指甲的话，我们这儿也能帮忙，不用买。", "hyp": "If you need to cut nails, we can help here too; there's no need to buy anything."}
+{"id": "gen-155-5", "s": "en", "t": "zh", "src": "Would you? Last time it took two of us and a whole cheese.", "hyp": "你愿意帮忙吗?上次需要我们两个人,再加上一整块奶酪。"}
+{"id": "gen-155-6", "s": "zh", "t": "en", "src": "行啊，让他接着看鱼，我从后面下手。", "hyp": "Sure, let him continue looking at the fish; I'll start from behind."}
+{"id": "gen-156-1", "s": "en", "t": "zh", "src": "Did they sit you at this table too, or are you hiding?", "hyp": "他们也让你坐在这张桌子旁吗,还是你在躲着?"}
+{"id": "gen-156-2", "s": "zh", "t": "en", "src": "躲呢。我那桌全在聊房价，插不上话。", "hyp": "I'm hiding. At my table, everyone is talking about housing prices; I can't get in."}
+{"id": "gen-156-3", "s": "en", "t": "zh", "src": "Fair. I'm the groom's old landlord, so I don't know anyone either.", "hyp": "好吧。我是新郎以前的房东,所以也不认识任何人。"}
+{"id": "gen-156-4", "s": "zh", "t": "en", "src": "房东？那你还是别去我那桌了，会被围住的。", "hyp": "Landlord? Then it's better if you don't come to my table; you'll be surrounded."}
+{"id": "gen-156-5", "s": "en", "t": "zh", "src": "Noted. Is that the cake, or are we still waiting on soup?", "hyp": "明白了。那是蛋糕吗?还是我们还在等汤呢?"}
+{"id": "gen-156-6", "s": "zh", "t": "en", "src": "汤还没上呢，那个是假的，拍照用的。", "hyp": "The soup hasn't arrived yet; that one is fake, used for taking photos."}
+{"id": "gen-157-1", "s": "en", "t": "zh", "src": "I watered it. Your plant. Every day you were gone.", "hyp": "我给它浇水了。那是你的植物。每天你都不在。"}
+{"id": "gen-157-2", "s": "zh", "t": "en", "src": "每天？难怪叶子都黄了。", "hyp": "Every day? No wonder the leaves have turned yellow."}
+{"id": "gen-157-3", "s": "en", "t": "zh", "src": "Yeah, I looked it up after. I'm really sorry, I meant well.", "hyp": "是的,之后我查过了。真的很抱歉,我本意是好的。"}
+{"id": "gen-157-4", "s": "zh", "t": "en", "src": "我知道。其实我走之前也没跟你说清楚。", "hyp": "I know. Actually, I didn't explain it to you clearly before I left."}
+{"id": "gen-157-5", "s": "en", "t": "zh", "src": "You did leave a note. I just thought it said daily.", "hyp": "你确实留了张便条,我只是以为上面写的是\"每日\"而已。"}
+{"id": "gen-157-6", "s": "zh", "t": "en", "src": "那是我字太草了，写的是每月。咱俩一人一半吧。", "hyp": "My handwriting was too rough; it said monthly. Let's split it into two parts."}
+{"id": "gen-158-1", "s": "en", "t": "zh", "src": "Here's your twenty. Well, nineteen and a very nice coin.", "hyp": "这是你的二十块钱。嗯,十九块,还有一枚非常不错的硬币。"}
+{"id": "gen-158-2", "s": "zh", "t": "en", "src": "什么二十？我都忘了，哪天的事儿啊？", "hyp": "What twenty? I've forgotten. What day was it?"}
+{"id": "gen-158-3", "s": "en", "t": "zh", "src": "The parking meter, outside the dentist. You wouldn't let me argue.", "hyp": "牙医诊所外的停车计时器。你肯定不让我反驳吧。"}
+{"id": "gen-158-4", "s": "zh", "t": "en", "src": "想起来了。那硬币你留着吧，反正我也花不出去。", "hyp": "I remember now. Keep those coins; I can't spend them anyway."}
+{"id": "gen-158-5", "s": "en", "t": "zh", "src": "No way, then I'll owe you again and lose sleep.", "hyp": "不行,那样我就又得欠你钱了,还会失眠的。"}
+{"id": "gen-158-6", "s": "zh", "t": "en", "src": "那请我喝杯豆浆，多退少补，行了吧？", "hyp": "Then please buy me a cup of soy milk, and we can compensate for any extra costs, okay?"}
+{"id": "gen-159-1", "s": "en", "t": "zh", "src": "Are you here for the two o'clock too, or did they run over?", "hyp": "你也是在两点钟的时候在这里吗?还是他们已经赶过来了?"}
+{"id": "gen-159-2", "s": "zh", "t": "en", "src": "我是一点半的，还没叫呢。估计都得往后推。", "hyp": "I'm at 1:30, and I haven't called yet. I guess I'll have to wait until later."}
+{"id": "gen-159-3", "s": "en", "t": "zh", "src": "Good, I can breathe. Did they send you that baking test?", "hyp": "好了,我可以安心了。他们把那个烘焙测试发给你了吗?"}
+{"id": "gen-159-4", "s": "zh", "t": "en", "src": "发了。我烤了三回，带来的是第二回的。", "hyp": "Yes. I baked it three times, and what I brought is the second time."}
+{"id": "gen-159-5", "s": "en", "t": "zh", "src": "Why not the third? Please don't tell me you ate it.", "hyp": "为什么不能第三次呢?请别告诉我你已经吃过了。"}
+{"id": "gen-159-6", "s": "zh", "t": "en", "src": "那倒没有，是我室友，以为是给他留的。", "hyp": "That's not the case; it was my roommate, and I thought it was left for him."}
+{"id": "gen-160-1", "s": "en", "t": "zh", "src": "So my boss is paying tonight. Does that change your recommendation?", "hyp": "所以我的老板今晚会付款。这会改变你的建议吗?"}
+{"id": "gen-160-2", "s": "zh", "t": "en", "src": "那可太改变了。他能吃辣吗？", "hyp": "That's too much of a change. Can he eat spicy food?"}
+{"id": "gen-160-3", "s": "en", "t": "zh", "src": "He says he can. Last time he cried into his noodles.", "hyp": "他说可以。上次他一边吃面条一边哭。"}
+{"id": "gen-160-4", "s": "zh", "t": "en", "src": "那就别点那个了，给他留点面子。", "hyp": "Then don't order that; give him some respect."}
+{"id": "gen-160-5", "s": "en", "t": "zh", "src": "Could you make it look spicy, though? He's watching.", "hyp": "能不能让它看起来更有趣一点?他正在看着呢。"}
+{"id": "gen-160-6", "s": "zh", "t": "en", "src": "行啊，多放红椒，不辣的那种。", "hyp": "Sure, add more red peppers—something that isn't spicy."}
+{"id": "gen-161-1", "s": "en", "t": "zh", "src": "Hang on, the little girl behind me only has one thing. Let her go.", "hyp": "等等,我身后那个小女孩只有一样东西。放她走吧。"}
+{"id": "gen-161-2", "s": "zh", "t": "en", "src": "她？她已经排第三回了。", "hyp": "Her? She's already waiting for the third time."}
+{"id": "gen-161-3", "s": "en", "t": "zh", "src": "Seriously? What does she keep buying?", "hyp": "真的吗?她到底在买什么啊?"}
+{"id": "gen-161-4", "s": "zh", "t": "en", "src": "一样的泡泡糖，一次买一个，就为了听那声“滴”。", "hyp": "The same bubble gum – buying one at a time, just to hear that \"click\" sound."}
+{"id": "gen-161-5", "s": "en", "t": "zh", "src": "Okay, then ring mine up slowly. She can have the last beep.", "hyp": "好吧,那她就慢慢按响我的泡泡糖吧。最后一声哔声她就可以听了。"}
+{"id": "gen-161-6", "s": "zh", "t": "en", "src": "也是，那袋洋葱留给她扫吧。", "hyp": "Right, leave that bag of onions for her to clean."}
+{"id": "gen-162-1", "s": "en", "t": "zh", "src": "Can you follow that bus? My cello's on it.", "hyp": "你能跟着那辆公交车走吗?我的大提琴就在上面。"}
+{"id": "gen-162-2", "s": "zh", "t": "en", "src": "啊？人下来了，它没下来？", "hyp": "Huh? People have gotten off, but it hasn't come down yet?"}
+{"id": "gen-162-3", "s": "en", "t": "zh", "src": "I got off to answer my mom, and the doors just shut.", "hyp": "我出去接妈妈,结果车门就关上了。"}
+{"id": "gen-162-4", "s": "zh", "t": "en", "src": "几路的看清了吗？前面有两辆呢。", "hyp": "Can you see the distance clearly? There are two cars ahead."}
+{"id": "gen-162-5", "s": "en", "t": "zh", "src": "The one with the dentist ad. A giant smiling tooth.", "hyp": "那辆车上有一颗牙医的广告。那是一颗巨大的、会微笑的牙齿。"}
+{"id": "gen-162-6", "s": "zh", "t": "en", "src": "看见了，左边那个。坐稳，下一站截它。", "hyp": "See it, the one on the left. Sit down, and see it at the next stop."}
+{"id": "gen-163-1", "s": "en", "t": "zh", "src": "Excuse me, is this the line for the bakery or the bus?", "hyp": "不好意思,这是去面包店的队伍还是公交车的队伍?"}
+{"id": "gen-163-2", "s": "zh", "t": "en", "src": "都不是，我们在等那只猫出来。", "hyp": "Neither; we’re waiting for that cat to come out."}
+{"id": "gen-163-3", "s": "en", "t": "zh", "src": "A cat? Okay. I actually need the old post office.", "hyp": "猫?好吧。其实我需要那家旧邮局。"}
+{"id": "gen-163-4", "s": "zh", "t": "en", "src": "早搬了，现在里面卖家具。", "hyp": "We moved there early; they sell furniture there now."}
+{"id": "gen-163-5", "s": "en", "t": "zh", "src": "That's fine, my friend said to meet by its clock.", "hyp": "没关系，我的朋友说我们可以在那家邮局的钟表前见面。"}
+{"id": "gen-163-6", "s": "zh", "t": "en", "src": "那个钟还在，猫要是往那边走，你跟着它就行。", "hyp": "That clock is still there; if the cat goes that way, you just need to follow it."}
+{"id": "gen-164-1", "s": "en", "t": "zh", "src": "Hi, I think my grandpa already checked in under my name.", "hyp": "嗨,我觉得我爷爷已经用我的名字注册过了。"}
+{"id": "gen-164-2", "s": "zh", "t": "en", "src": "是有一位，下午到的，还说您是他秘书。", "hyp": "There was someone who came this afternoon and said you were his secretary."}
+{"id": "gen-164-3", "s": "en", "t": "zh", "src": "He would. Did he get the room with two beds?", "hyp": "他确实会去。他订到带两张床的房间了吗?"}
+{"id": "gen-164-4", "s": "zh", "t": "en", "src": "没要，他换成能看见球场的那间了，只有一张。", "hyp": "No, he changed into a room with a view of the field, which had only one room."}
+{"id": "gen-164-5", "s": "en", "t": "zh", "src": "So where exactly does his secretary sleep?", "hyp": "那他的秘书到底在哪儿睡觉呢?"}
+{"id": "gen-164-6", "s": "zh", "t": "en", "src": "他说您自己想办法。加床的话，一晚八十。", "hyp": "He said you should find a way on your own. If there’s an extra bed, it’s 80 per night."}
+{"id": "gen-165-1", "s": "en", "t": "zh", "src": "It's me again. Room 512. It moved.", "hyp": "又是我。512号房间。它已经移动了。"}
+{"id": "gen-165-2", "s": "zh", "t": "en", "src": "还是那个响声？师傅不是修过了吗？", "hyp": "Is it still that noise? Didn't the technician fix it?"}
+{"id": "gen-165-3", "s": "en", "t": "zh", "src": "He fixed the one in the bathroom. Now it's above the bed.", "hyp": "他已经修好了浴室里的那个设备,现在它位于床的上方。"}
+{"id": "gen-165-4", "s": "zh", "t": "en", "src": "那可能不是水管了。是一阵一阵的吗？", "hyp": "It might not be the water pipe. Is it a intermittent issue?"}
+{"id": "gen-165-5", "s": "en", "t": "zh", "src": "Every few minutes. And just now, it chirped.", "hyp": "每隔几分钟就会出现一次。刚才,它又发出响声了。"}
+{"id": "gen-165-6", "s": "zh", "t": "en", "src": "哦，那是楼上客人的蛐蛐跑了。我给您换一间。", "hyp": "Oh, that's a cricket from a guest upstairs. I'll give you a different room."}
+{"id": "gen-166-1", "s": "en", "t": "zh", "src": "I need something for my voice. I'm officiating a wedding Saturday.", "hyp": "我需要一些用于改善嗓音的产品。周六我要主持一场婚礼。"}
+{"id": "gen-166-2", "s": "zh", "t": "en", "src": "现在就哑成这样了？喊的还是感冒？", "hyp": "Are you already so mute? Is it because you're shouting, or do you have a cold?"}
+{"id": "gen-166-3", "s": "en", "t": "zh", "src": "Neither. Karaoke. With the groom, actually.", "hyp": "都不是。其实可以和新郎一起唱卡拉OK。"}
+{"id": "gen-166-4", "s": "zh", "t": "en", "src": "那他也好不到哪去吧？", "hyp": "Then he can't be much better, right?"}
+{"id": "gen-166-5", "s": "en", "t": "zh", "src": "Worse. He can only nod right now.", "hyp": "情况更糟。他现在只能点头而已。"}
+{"id": "gen-166-6", "s": "zh", "t": "en", "src": "那拿两盒。让他先吃，他那句比您的要紧。", "hyp": "Then take those two boxes. Let him eat first; his words are more important than yours."}
+{"id": "gen-167-1", "s": "en", "t": "zh", "src": "I'd like to see whoever Mrs. Zhou sees. She insisted.", "hyp": "我想看看周女士会见到谁。她坚持要这么做。"}
+{"id": "gen-167-2", "s": "zh", "t": "en", "src": "周阿姨啊，她看的是牙科。您哪儿不舒服？", "hyp": "Aunt Zhou, she’s seeing a dentist. Is there something that bothers you?"}
+{"id": "gen-167-3", "s": "en", "t": "zh", "src": "My knee. She never mentioned teeth.", "hyp": "我的膝盖。她从未提起过牙齿的问题。"}
+{"id": "gen-167-4", "s": "zh", "t": "en", "src": "她逢人就推荐那位，可他真不管膝盖。", "hyp": "She recommends that person to everyone, but he really doesn’t care about his knees."}
+{"id": "gen-167-5", "s": "en", "t": "zh", "src": "Then don't tell her. She's waiting outside to check.", "hyp": "那就别告诉她了。她正在外面等着检查。"}
+{"id": "gen-167-6", "s": "zh", "t": "en", "src": "行，您挂骨科，出去就说大夫姓王，俩人都姓王。", "hyp": "Alright, go to the orthopedic department. When you get there, say the doctor’s surname is Wang; both of them have the same surname."}
+{"id": "gen-168-1", "s": "en", "t": "zh", "src": "I want a second card, one my roommate can't talk me out of.", "hyp": "我想要第二张卡,那种我的室友无法劝我放弃的卡。"}
+{"id": "gen-168-2", "s": "zh", "t": "en", "src": "他还能拦着您花钱？", "hyp": "Can he still stop you from spending money?"}
+{"id": "gen-168-3", "s": "en", "t": "zh", "src": "She. And I asked her to. That was January.", "hyp": "她。我请求她这么做。那是1月的事了。"}
+{"id": "gen-168-4", "s": "zh", "t": "en", "src": "那现在是后悔了？", "hyp": "So, do you regret it now?"}
+{"id": "gen-168-5", "s": "en", "t": "zh", "src": "Only about concert tickets. Can you cap it just for those?", "hyp": "只是关于音乐会门票的事。你能只针对这些门票设定限额吗?"}
+{"id": "gen-168-6", "s": "zh", "t": "en", "src": "分不了那么细。要不限额设低点，改的话得本人来柜台。", "hyp": "It’s not possible to be so detailed. If not, set a lower limit, and you’ll have to come to the counter in person."}
+{"id": "gen-169-1", "s": "en", "t": "zh", "src": "Can this survive a goat? Asking because the last one didn't.", "hyp": "它能挡住山羊吗?我这么问是因为上一只山羊挡不住。"}
+{"id": "gen-169-2", "s": "zh", "t": "en", "src": "是摔了，还是让它踩了？", "hyp": "Did it fall, or did it step on you?"}
+{"id": "gen-169-3", "s": "en", "t": "zh", "src": "Licked, then carried off. I found it in the hay.", "hyp": "它被舔过后就被带走了。我在干草里找到了它。"}
+{"id": "gen-169-4", "s": "zh", "t": "en", "src": "那防水的比防摔的管用。", "hyp": "That waterproof one is more effective than the drop-proof one."}
+{"id": "gen-169-5", "s": "en", "t": "zh", "src": "Are the photos still in there? There's a great one of its nose.", "hyp": "照片还在里面吗?里面有一张它鼻子的照片。"}
+{"id": "gen-169-6", "s": "zh", "t": "en", "src": "能导出来。它自己按的吧？还拍了二十多张。", "hyp": "It can be exported. Did it press it by itself? I took over twenty photos as well."}
+{"id": "gen-170-1", "s": "en", "t": "zh", "src": "So the guy before you left his piano. Is that a dealbreaker?", "hyp": "那么,在你之前,那个男人已经把钢琴留下了。这会成为阻碍关系的原因吗?"}
+{"id": "gen-170-2", "s": "zh", "t": "en", "src": "看情况，他还回来搬吗？", "hyp": "Depending on the situation, will he come back to move in?"}
+{"id": "gen-170-3", "s": "en", "t": "zh", "src": "He says spring. He also said that last spring.", "hyp": "他说是春天。去年春天他也这么说过。"}
+{"id": "gen-170-4", "s": "zh", "t": "en", "src": "那就是不搬了呗。能弹吗？", "hyp": "Then he won’t move in then. Can it be done?"}
+{"id": "gen-170-5", "s": "en", "t": "zh", "src": "Most of it. There's one that just goes thunk.", "hyp": "大部分情况下都是如此。不过也有一些情况是无法实现的。"}
+{"id": "gen-170-6", "s": "zh", "t": "en", "src": "行，它留下可以，房租得让它分摊点。", "hyp": "Well, it's okay to keep it, but the rent needs to be shared among them."}
+{"id": "gen-171-1", "s": "en", "t": "zh", "src": "Okay, don't laugh, but I watched one video about this.", "hyp": "好吧,别笑,但我确实看过一个关于这个的视频。"}
+{"id": "gen-171-2", "s": "zh", "t": "en", "src": "就一个？那您先别拧那个。", "hyp": "Just one? Then please don't try it for now."}
+{"id": "gen-171-3", "s": "en", "t": "zh", "src": "Too late. Is it supposed to come off in my hand?", "hyp": "已经太晚了。它真的会从我手里掉下来吗?"}
+{"id": "gen-171-4", "s": "zh", "t": "en", "src": "不是，快按住！我去拿盆。", "hyp": "No, hold on! I'll go get the basin."}
+{"id": "gen-171-5", "s": "en", "t": "zh", "src": "The big one or the one you make dumplings in?", "hyp": "是那个大的盆,还是用来做饺子的那个?"}
+{"id": "gen-171-6", "s": "zh", "t": "en", "src": "大的！那个敢用我跟您急。", "hyp": "It's big! If you dare use it, I'll hurry to help you."}
+{"id": "gen-172-1", "s": "en", "t": "zh", "src": "Someone ate my noodles. Had my name on them and everything.", "hyp": "有人吃了我的面条,上面还有我的名字之类的写着。"}
+{"id": "gen-172-2", "s": "zh", "t": "en", "src": "蓝盖子那盒？", "hyp": "That box with the blue lid?"}
+{"id": "gen-172-3", "s": "en", "t": "zh", "src": "Don't tell me.", "hyp": "别告诉我。"}
+{"id": "gen-172-4", "s": "zh", "t": "en", "src": "我也带的蓝盖子，还纳闷我妈手艺见长了。", "hyp": "I also have a blue lid; I wondered why my mom has such a good craftsmanship."}
+{"id": "gen-172-5", "s": "en", "t": "zh", "src": "So you liked it. That almost makes it worse.", "hyp": "原来你喜欢它。这反而让情况更糟了。"}
+{"id": "gen-172-6", "s": "zh", "t": "en", "src": "明天赔你一份，不过是我妈做的，别抱希望。", "hyp": "I’ll compensate you tomorrow, but it was my mom who made it; don’t hold any hopes."}
+{"id": "gen-173-1", "s": "en", "t": "zh", "src": "Can I borrow your chair? Not to sit in.", "hyp": "我可以借你的椅子吗?不是用来坐的。"}
+{"id": "gen-173-2", "s": "zh", "t": "en", "src": "那你要它干嘛？", "hyp": "Then why do you need it?"}
+{"id": "gen-173-3", "s": "en", "t": "zh", "src": "There's a balloon on the ceiling from Friday, and a client's coming.", "hyp": "周五那天天花板上有一个气球,而且有位客户要来了。"}
+{"id": "gen-173-4", "s": "zh", "t": "en", "src": "转椅可不行，上回小赵就是这么下来的。", "hyp": "The revolving chair isn't suitable; last time, Xiao Zhao came down in this way."}
+{"id": "gen-173-5", "s": "en", "t": "zh", "src": "Then what've you got that's long and kind of sticky?", "hyp": "那你有什么东西既长又黏糊糊的呢?"}
+{"id": "gen-173-6", "s": "zh", "t": "en", "src": "胶带缠晾衣杆上，试试？别说是我教的。", "hyp": "Try wrapping tape around the clothesline. I taught you this, by the way."}
+{"id": "gen-174-1", "s": "en", "t": "zh", "src": "Any chance we could push the three o'clock? The room's got a bird in it.", "hyp": "我们有办法推迟到三点吗?房间里有一只鸟。"}
+{"id": "gen-174-2", "s": "zh", "t": "en", "src": "鸟？活的那种？", "hyp": "A bird? A living one?"}
+{"id": "gen-174-3", "s": "en", "t": "zh", "src": "Very. It's sitting on the projector like it booked the place.", "hyp": "当然有。它就放在投影仪上,仿佛已经预订了那个地方一样。"}
+{"id": "gen-174-4", "s": "zh", "t": "en", "src": "那挪到四点吧，不过老周四点得走。", "hyp": "Let's move it to 4 o'clock, but Old Sunday has to leave."}
+{"id": "gen-174-5", "s": "en", "t": "zh", "src": "Then we either do it without him or out in the hallway.", "hyp": "然后我们要么不带他来做，要么就在走廊里。"}
+{"id": "gen-174-6", "s": "zh", "t": "en", "src": "走廊吧，反正他讲话站着快。", "hyp": "In the hallway, anyway, he talks fast while standing."}
+{"id": "gen-176-1", "s": "en", "t": "zh", "src": "I finally saw it. You could've warned me about the goat.", "hyp": "我终于看到了。你本可以提醒我关于那只山羊的事的。"}
+{"id": "gen-176-2", "s": "zh", "t": "en", "src": "说了就没意思了。你哭没哭？", "hyp": "It's pointless to talk about it. Did you cry?"}
+{"id": "gen-176-3", "s": "en", "t": "zh", "src": "I had something in both eyes for like twenty minutes.", "hyp": "我的双眼有东西堵了大约二十分钟。"}
+{"id": "gen-176-4", "s": "zh", "t": "en", "src": "我第二遍才看出来，它一开场就在。", "hyp": "It wasn't until I tried it again that I realized it was there from the beginning."}
+{"id": "gen-176-5", "s": "en", "t": "zh", "src": "Wait, behind the bus stop? I thought that was a bag!", "hyp": "等等,公交站后面?我以为那是个包呢!"}
+{"id": "gen-176-6", "s": "zh", "t": "en", "src": "对吧！所以他最后回去不是找他哥。", "hyp": "Right! So in the end, he didn't go back to look for his brother."}
+{"id": "gen-177-1", "s": "en", "t": "zh", "src": "Hey, is that your tomato coming over the fence, or mine now?", "hyp": "嘿,现在越过围栏的是你的番茄,还是我的番茄?"}
+{"id": "gen-177-2", "s": "zh", "t": "en", "src": "过去了就算你的，反正我也够不着。", "hyp": "It's yours now; I can't reach it anyway."}
+{"id": "gen-177-3", "s": "en", "t": "zh", "src": "Good, because I kind of already ate two.", "hyp": "很好,因为我已经吃了两个了。"}
+{"id": "gen-177-4", "s": "zh", "t": "en", "src": "酸不酸？我都没敢尝。", "hyp": "Is it sour? I didn't even dare to try it."}
+{"id": "gen-177-5", "s": "en", "t": "zh", "src": "The red one was great. The other one was a mistake.", "hyp": "红色的那个很棒，而另一个则是个错误。"}
+{"id": "gen-177-6", "s": "zh", "t": "en", "src": "那种得放几天。回头剪刀借我，我修修。", "hyp": "That kind needs to be left for a few days. I'll lend you the scissors later; I'll fix it."}
+{"id": "gen-178-1", "s": "en", "t": "zh", "src": "Are you using this, or just guarding it?", "hyp": "你是在使用它,还是只是在保护它?"}
+{"id": "gen-178-2", "s": "zh", "t": "en", "src": "歇着呢，歇了大概有十分钟了。", "hyp": "It's been resting for about ten minutes now."}
+{"id": "gen-178-3", "s": "en", "t": "zh", "src": "Leg day?", "hyp": "腿部护理日?"}
+{"id": "gen-178-4", "s": "zh", "t": "en", "src": "昨天是。今天主要是下不来楼。", "hyp": "Yesterday it was. Today, I mainly couldn't go downstairs."}
+{"id": "gen-178-5", "s": "en", "t": "zh", "src": "Want a hand up, or should I come back tomorrow?", "hyp": "需要帮忙吗?还是我明天再来?"}
+{"id": "gen-178-6", "s": "zh", "t": "en", "src": "拉我一把吧，顺便把那个水壶递我。", "hyp": "Help me, and also hand me that water bottle."}
+{"id": "gen-179-1", "s": "en", "t": "zh", "src": "So my kid got to the left side first. With craft scissors.", "hyp": "所以我的孩子先到了左边,是用手工剪刀。"}
+{"id": "gen-179-2", "s": "zh", "t": "en", "src": "看出来了。他还挺有想法。", "hyp": "I can see that. He also has quite some ideas."}
+{"id": "gen-179-3", "s": "en", "t": "zh", "src": "Can you save it, or are we matching the right to it?", "hyp": "你能保存它吗?还是说我们只能一起尝试呢?"}
+{"id": "gen-179-4", "s": "zh", "t": "en", "src": "要对齐的话，右边得推到耳朵上面。", "hyp": "To align it, you need to push it over the ear."}
+{"id": "gen-179-5", "s": "en", "t": "zh", "src": "Do it. He's going to think he started a trend.", "hyp": "务必这么做。否则他会以为自己开启了一种新趋势。"}
+{"id": "gen-179-6", "s": "zh", "t": "en", "src": "行，下回让他来，我收个徒弟。", "hyp": "Okay, let him come next time; I’ll take a disciple."}
+{"id": "gen-180-1", "s": "en", "t": "zh", "src": "Hey, I'm grabbing one for my downstairs neighbor. She broke her ankle.", "hyp": "嘿,我正在给楼下的邻居拿一个。她的脚踝骨折了。"}
+{"id": "gen-180-2", "s": "zh", "t": "en", "src": "行，那她把取件码发你了吗？", "hyp": "Okay, has she sent you the pickup code?"}
+{"id": "gen-180-3", "s": "en", "t": "zh", "src": "She did, but it's cut off. I've only got the first four.", "hyp": "她已经发了,但码被截断了。我现在只有前四个码。"}
+{"id": "gen-180-4", "s": "zh", "t": "en", "src": "四个也能查。是大的那个还是扁的那个？", "hyp": "I can check all four codes too. Is it the larger one or the flat one?"}
+{"id": "gen-180-5", "s": "en", "t": "zh", "src": "No clue. She just said don't let it tip over.", "hyp": "我不知道。她只是说不要让它倾倒。"}
+{"id": "gen-180-6", "s": "zh", "t": "en", "src": "哦，那肯定是这盆了，上面写着呢，你端平点。", "hyp": "Oh, it must be this pot; it says on it: keep it level."}
+{"id": "gen-181-1", "s": "en", "t": "zh", "src": "Coach, mine won't scan. Did they spell it wrong again?", "hyp": "教练,我的设备无法扫描。他们又把拼写弄错了吗?"}
+{"id": "gen-181-2", "s": "zh", "t": "en", "src": "我看看。还真是，姓和名印反了。", "hyp": "Let me take a look. Indeed, the surname and name are reversed."}
+{"id": "gen-181-3", "s": "en", "t": "zh", "src": "Is that going to be a problem with the drums?", "hyp": "这会不会影响鼓的性能呢?"}
+{"id": "gen-181-4", "s": "zh", "t": "en", "src": "鼓倒没事，人上不去才麻烦。", "hyp": "It's fine if the drums are broken, but it's troublesome when people can't get on them."}
+{"id": "gen-181-5", "s": "en", "t": "zh", "src": "So should I stay with them while you sort it out?", "hyp": "那么在你们解决这个问题期间,我应该留在他们身边吗?"}
+{"id": "gen-181-6", "s": "zh", "t": "en", "src": "别，你拿着这个跟我走，让老周看着。", "hyp": "No, take this and come with me; let Lao Zhou take a look."}
+{"id": "gen-182-1", "s": "en", "t": "zh", "src": "Okay, the machine ate my card. Can you tell the lady?", "hyp": "好吧,机器吃掉了我的卡片。你能告诉那位女士吗?"}
+{"id": "gen-182-2", "s": "zh", "t": "en", "src": "说了，她问是哪一台。", "hyp": "If you did, she asked which one it was."}
+{"id": "gen-182-3", "s": "en", "t": "zh", "src": "The one by the noodle place, with the cracked screen.", "hyp": "就是那家面馆旁边、屏幕有裂缝的那台。"}
+{"id": "gen-182-4", "s": "zh", "t": "en", "src": "她说那台早上就吞过一张了。", "hyp": "She said that one of those ones was swallowed that morning."}
+{"id": "gen-182-5", "s": "en", "t": "zh", "src": "Great. So do we still make the two fifteen?", "hyp": "太好了。那我们现在还能再做两张15张吗?"}
+{"id": "gen-182-6", "s": "zh", "t": "en", "src": "赶不上了，不过她给咱俩改下一趟，不收钱。", "hyp": "We won’t be able to make it in time, but she’ll arrange another trip for us both, without charging any money."}
+{"id": "gen-183-1", "s": "en", "t": "zh", "src": "Wait, weren't you getting off two stops ago?", "hyp": "等等,你不是在两站前下车了吗?"}
+{"id": "gen-183-2", "s": "zh", "t": "en", "src": "聊着聊着就坐过了，没事，我从这儿换。", "hyp": "I got on while chatting. It's okay, I'll change here."}
+{"id": "gen-183-3", "s": "en", "t": "zh", "src": "To what, the green one? It's shut past the museum.", "hyp": "那个绿色车站吗?博物馆旁边那条车站已经关门了。"}
+{"id": "gen-183-4", "s": "zh", "t": "en", "src": "啊？那去医院那边还能走吗？", "hyp": "Huh? Is it still possible to get to the hospital by foot?"}
+{"id": "gen-183-5", "s": "en", "t": "zh", "src": "Take it one stop, then there's a free bus. I rode it Monday.", "hyp": "坐一站,还有免费公交车。我周一就坐了那条路。"}
+{"id": "gen-183-6", "s": "zh", "t": "en", "src": "行啊，那我跟你一块儿下。", "hyp": "Okay, then I'll go with you."}
+{"id": "gen-184-1", "s": "en", "t": "zh", "src": "Grandpa gets in free here, right? He's got his old army card.", "hyp": "爷爷可以免费进入这里,对吧?他有旧的军人卡。"}
+{"id": "gen-184-2", "s": "zh", "t": "en", "src": "那个得是本地发的才算，他这是外地的。", "hyp": "It has to be issued locally; this is from outside the area."}
+{"id": "gen-184-3", "s": "en", "t": "zh", "src": "Don't tell him that. He's been bragging about it all morning.", "hyp": "别告诉他这件事。他一整个早上都在炫耀这件事。"}
+{"id": "gen-184-4", "s": "zh", "t": "en", "src": "那咱悄悄补一张，就说人家认了。", "hyp": "Then let's secretly send another one, and say they've accepted it."}
+{"id": "gen-184-5", "s": "en", "t": "zh", "src": "Deal. You distract him and I'll pay.", "hyp": "成交。你分散他的注意力,我就付钱。"}
+{"id": "gen-184-6", "s": "zh", "t": "en", "src": "不用，他自己已经举着证往里走了。", "hyp": "No need, he's already gone in with the proof in his hands."}
+{"id": "gen-185-1", "s": "en", "t": "zh", "src": "Sorry, could you take one of us? Get the whole sign in.", "hyp": "抱歉,你能带我们中的一个人吗?把整个标志都放进去。"}
+{"id": "gen-185-2", "s": "zh", "t": "en", "src": "可以啊。是按这个圆的吗？", "hyp": "Sure. Is it arranged in this circular format?"}
+{"id": "gen-185-3", "s": "en", "t": "zh", "src": "Yeah, just hold it down and it'll do a bunch.", "hyp": "是的,只要按住它,就能完成很多动作了。"}
+{"id": "gen-185-4", "s": "zh", "t": "en", "src": "好了。不过后面那位大哥一直在镜头里。", "hyp": "Okay. But that guy behind us is still in the camera."}
+{"id": "gen-185-5", "s": "en", "t": "zh", "src": "Oh, that's our driver. He does this every single time.", "hyp": "哦,那是我们的司机。他每次都会这么做。"}
+{"id": "gen-185-6", "s": "zh", "t": "en", "src": "那要不让他也站过来？省得老探头。", "hyp": "Then why not have him come over too? That way, there won't be any need to keep looking around."}
+{"id": "gen-186-1", "s": "en", "t": "zh", "src": "You're the new guy, right? I'm the one who left the umbrella.", "hyp": "你是新来的,对吧?是我把伞留下的。"}
+{"id": "gen-186-2", "s": "zh", "t": "en", "src": "是那把黄的吗？我们老板拿去用了。", "hyp": "Is it that yellow umbrella? Our boss has taken it and used it."}
+{"id": "gen-186-3", "s": "en", "t": "zh", "src": "Seriously? It's pouring. When's she back?", "hyp": "真的吗?正在下大雨。她什么时候回来?"}
+{"id": "gen-186-4", "s": "zh", "t": "en", "src": "说是送完豆子就回，走了快一个钟头了。", "hyp": "She said she'll be back after delivering the beans; she's been away for almost an hour."}
+{"id": "gen-186-5", "s": "en", "t": "zh", "src": "Fine, I'll wait. Make me whatever you're still practicing.", "hyp": "好吧,我会等待。继续做你正在做的那些事吧。"}
+{"id": "gen-186-6", "s": "zh", "t": "en", "src": "那你别后悔啊，拉花我只会拉一坨。", "hyp": "Don't regret it then; I can only draw a clump of flowers."}
+{"id": "gen-187-1", "s": "en", "t": "zh", "src": "Be honest. Is this too much for my own retirement party?", "hyp": "说实话,这对我自己的退休派对来说是不是太过分了?"}
+{"id": "gen-187-2", "s": "zh", "t": "en", "src": "亮片是多了点，不过你是主角嘛。", "hyp": "There are a bit too many glittering details, but you’re the main character, after all."}
+{"id": "gen-187-3", "s": "en", "t": "zh", "src": "My old boss is coming. I want him to choke a little.", "hyp": "我的前上司要来了。我希望他能有点喘不过气来。"}
+{"id": "gen-187-4", "s": "zh", "t": "en", "src": "那就别换了，就它。", "hyp": "Then don’t change it; just use it."}
+{"id": "gen-187-5", "s": "en", "t": "zh", "src": "The sleeves, though. Can they take them up by Friday?", "hyp": "至于袖子部分,他们能在周五之前把它们取出来吗?"}
+{"id": "gen-187-6", "s": "zh", "t": "en", "src": "我问过了，周四就能拿，我下班顺路帮你取。", "hyp": "I asked; they can pick them up on Thursday. I’ll help you pick them up on my way home after work."}
+{"id": "gen-188-1", "s": "en", "t": "zh", "src": "You call them. Last time they thought I said forty.", "hyp": "你给他们打电话吧。上次他们以为我说的是四十。"}
+{"id": "gen-188-2", "s": "zh", "t": "en", "src": "行，还是上回那家？要几份？", "hyp": "Okay, shall we go back to that place? How many pieces do you want?"}
+{"id": "gen-188-3", "s": "en", "t": "zh", "src": "Twelve, but two can't have peanuts. Make sure they label those.", "hyp": "十二份，但其中两份不能含有花生。一定要把花生标出来。"}
+{"id": "gen-188-4", "s": "zh", "t": "en", "src": "他说花生的能去掉，可锅是同一口。", "hyp": "He said the peanuts can be removed, but the pot is still the same."}
+{"id": "gen-188-5", "s": "en", "t": "zh", "src": "Then skip it for those two. Get them the soup thing.", "hyp": "那么对于那两份来说，就跳过这一部分吧，给他们准备汤。"}
+{"id": "gen-188-6", "s": "zh", "t": "en", "src": "汤卖完了，换成蒸饺行不行？", "hyp": "If the soup runs out, can we use steamed dumplings instead?"}
+{"id": "gen-189-1", "s": "en", "t": "zh", "src": "Hi, I'm Leo's stepdad. First time doing pickup, so bear with me.", "hyp": "嗨,我是Leo的继父。这是我第一次从事接送工作,还请多多包涵。"}
+{"id": "gen-189-2", "s": "zh", "t": "en", "src": "您好，他妈妈早上跟我打过招呼了。", "hyp": "Hello, his mother greeted me this morning."}
+{"id": "gen-189-3", "s": "en", "t": "zh", "src": "Oh good. Is he the one still under the table?", "hyp": "哦,太好了。那还是他躲在桌子下面吗?"}
+{"id": "gen-189-4", "s": "zh", "t": "en", "src": "对，他说鞋找不着了，不肯出来。", "hyp": "Yes, he said he couldn’t find his shoes and refused to come out."}
+{"id": "gen-189-5", "s": "en", "t": "zh", "src": "Those? They're in my car. He came in wearing slippers.", "hyp": "那些鞋子?它们在我的车里。他是穿着拖鞋进来的。"}
+{"id": "gen-189-6", "s": "zh", "t": "en", "src": "难怪呢。那您快去拿，我跟他说一声。", "hyp": "No wonder. Then go get them quickly, I'll tell him."}
+{"id": "gen-190-1", "s": "en", "t": "zh", "src": "Hi, I'm actually Leo's uncle. His mom got stuck on a night shift.", "hyp": "嗨,其实我是利奥的叔叔。他的妈妈不得不上夜班。"}
+{"id": "gen-190-2", "s": "zh", "t": "en", "src": "哦，舅舅还是叔叔？算了不重要，坐吧，正想找家里人聊聊那盆豆子。", "hyp": "Oh, is he still an uncle? It doesn't matter. Sit down; I was just about to talk to my family about those beans."}
+{"id": "gen-190-3", "s": "en", "t": "zh", "src": "The bean plant? He made me water it all weekend.", "hyp": "那株豆子?他整个周末都让我给它浇水。"}
+{"id": "gen-190-4", "s": "zh", "t": "en", "src": "怪不得。全班就他那个长出来了，可他非说不是自己的功劳。", "hyp": "No wonder. Only his plant grew there, but he insists it wasn’t his achievement."}
+{"id": "gen-190-5", "s": "en", "t": "zh", "src": "Well, he's not wrong. I might've swapped it after mine drowned the first one.", "hyp": "嗯，他的说法也有道理。我的那株豆子淹死了第一株豆子后，我或许会更换它。"}
+{"id": "gen-190-6", "s": "zh", "t": "en", "src": "啊？那这事儿您自己跟他说，我可开不了这个口。", "hyp": "Huh? Then you should tell him about it yourself; I can't bring this up."}
+{"id": "gen-191-1", "s": "en", "t": "zh", "src": "Don't light them yet. Grandpa thinks this is a retirement thing.", "hyp": "先别点燃它们。爷爷认为这是退休后的事。"}
+{"id": "gen-191-2", "s": "zh", "t": "en", "src": "谁跟他这么说的？蛋糕上明明写着八十呢。", "hyp": "Who told him that? It's clearly written 80 on the cake."}
+{"id": "gen-191-3", "s": "en", "t": "zh", "src": "My aunt. He won't show up if it's about his age.", "hyp": "我的阿姨。如果年龄与他相仿的话,他就不会来了。"}
+{"id": "gen-191-4", "s": "zh", "t": "en", "src": "那蜡烛也别插了，把字刮掉行不行？", "hyp": "Please don't put those candles either; can you just scrape off the words?"}
+{"id": "gen-191-5", "s": "en", "t": "zh", "src": "Too late, he's parking. Can you just stand in front of it?", "hyp": "太晚了,他正在停车。你能站在车前吗?"}
+{"id": "gen-191-6", "s": "zh", "t": "en", "src": "行啊，可我这么瘦，挡得住八也挡不住零。", "hyp": "Okay, but I'm so thin that I can't block even eight or zero."}
+{"id": "gen-192-1", "s": "en", "t": "zh", "src": "You're seriously hanging laundry out? Have you seen that sky?", "hyp": "你真的要把衣服晾在外面吗?你看到那片天空了吗?"}
+{"id": "gen-192-2", "s": "zh", "t": "en", "src": "看了啊，就是看了才挂的。我那盆君子兰也搬出来了。", "hyp": "Yes, I hung it up just by looking at it. I also took out my orchid plant."}
+{"id": "gen-192-3", "s": "en", "t": "zh", "src": "So you want everything soaked?", "hyp": "所以你想把所有东西都浸泡起来吗?"}
+{"id": "gen-192-4", "s": "zh", "t": "en", "src": "衣服是我室友的，他打赌说今天一滴都不会下。", "hyp": "The clothes belong to my roommate; he bets that not a single drop will fall today."}
+{"id": "gen-192-5", "s": "en", "t": "zh", "src": "Oh, that's cold. What do you get if it pours?", "hyp": "哦,好冷啊。如果雨下得很大,会发生什么呢?"}
+{"id": "gen-192-6", "s": "zh", "t": "en", "src": "他洗一个月碗。所以你别帮我收，听见没？", "hyp": "He has to wash dishes for a month. So please don't help me clean them, hear me?"}
+{"id": "gen-193-1", "s": "en", "t": "zh", "src": "Okay, walk me through it. You came in, and then what?", "hyp": "好吧,请给我详细解释一下。你进来之后呢?"}
+{"id": "gen-193-2", "s": "zh", "t": "en", "src": "先喂猫，然后接了个电话，再然后……就记不清了。", "hyp": "First, you fed the cat, then you received a phone call, and then... I can't remember."}
+{"id": "gen-193-3", "s": "en", "t": "zh", "src": "Who called? Were you walking around?", "hyp": "谁打来的电话?你当时是在外面走动吗?"}
+{"id": "gen-193-4", "s": "zh", "t": "en", "src": "我妈。她让我看看冰箱里那个酱过没过期。", "hyp": "My mom. She asked me to check if the sauce in the fridge had expired."}
+{"id": "gen-193-5", "s": "en", "t": "zh", "src": "Huh. Well, guess what's sitting next to the mustard.", "hyp": "嗯,猜猜看,芥末旁边有什么东西呢?"}
+{"id": "gen-193-6", "s": "zh", "t": "en", "src": "不会吧！那我把什么放鞋柜上了？该不会是那瓶酱？", "hyp": "No way! So what should I put in the shoe cabinet? Could it be that bottle of sauce?"}
+{"id": "gen-194-1", "s": "en", "t": "zh", "src": "It only does it when my sister's in the room.", "hyp": "只有当我姐姐在房间里时,它才会这么做。"}
+{"id": "gen-194-2", "s": "zh", "t": "en", "src": "你这说法新鲜。她是碰它了，还是光站着？", "hyp": "That's a new way of putting it. Did she touch it, or just stood there?"}
+{"id": "gen-194-3", "s": "en", "t": "zh", "src": "Just standing. Screen goes black, she leaves, it comes back.", "hyp": "只是站着而已。屏幕变黑后她离开，然后它又会重新亮起。"}
+{"id": "gen-194-4", "s": "zh", "t": "en", "src": "她手上是不是戴着那种带磁铁的手链？", "hyp": "Is she wearing a bracelet with a magnet on her hand?"}
+{"id": "gen-194-5", "s": "en", "t": "zh", "src": "Every day. Wait, is that really a thing?", "hyp": "每天都是如此。等等,这真的存在吗?"}
+{"id": "gen-194-6", "s": "zh", "t": "en", "src": "有些本子会以为盖子合上了。下回让她换只手试试。", "hyp": "Some people think that the lid is closed. Next time, have her try using a different hand."}
+{"id": "gen-195-1", "s": "en", "t": "zh", "src": "I want to return this parrot. Well, not return. Maybe retrain?", "hyp": "我想把这只鹦鹉送回去。嗯,不是直接送回去,而是重新训练一下?"}
+{"id": "gen-195-2", "s": "zh", "t": "en", "src": "它咬人了？还是不吃东西？", "hyp": "Does it bite people? Or does it refuse to eat?"}
+{"id": "gen-195-3", "s": "en", "t": "zh", "src": "Neither. It does my boss's ringtone. All night.", "hyp": "不,都不是。它整晚都在播放我老板的铃声。"}
+{"id": "gen-195-4", "s": "zh", "t": "en", "src": "这个真不是我们教的，走的时候它只会说“欢迎光临”。", "hyp": "This really wasn't something we taught it to do; when it leaves, it only says \"Welcome\"."}
+{"id": "gen-195-5", "s": "en", "t": "zh", "src": "I know. I work from home, so it's kind of my fault.", "hyp": "我知道。我在家工作,所以这其实是我的错。"}
+{"id": "gen-195-6", "s": "zh", "t": "en", "src": "那就别退了，换个铃声，让它学点好听的。", "hyp": "Then stop giving up—change the ringtone so it can learn something nice."}
+{"id": "gen-196-1", "s": "en", "t": "zh", "src": "So which side are you on? I honestly can't tell anymore.", "hyp": "那么你站在哪一边呢?说实话,我已经说不准了。"}
+{"id": "gen-196-2", "s": "zh", "t": "en", "src": "哪边都不算，我是当初把他们车撞了的那个。", "hyp": "I'm not on either side; I was the one who crashed their car back then."}
+{"id": "gen-196-3", "s": "en", "t": "zh", "src": "No way. You're the parking lot guy?", "hyp": "不可能。你是停车场的工作人员吗?"}
+{"id": "gen-196-4", "s": "zh", "t": "en", "src": "对，倒车那一下。他俩下来吵架，吵着吵着就加上微信了。", "hyp": "Yes, that moment when they reversed the car. The two of them started arguing, and as they were arguing, they added each other on WeChat."}
+{"id": "gen-196-5", "s": "en", "t": "zh", "src": "She still says you owe her a taillight.", "hyp": "她仍然说你欠她一个尾灯。"}
+{"id": "gen-196-6", "s": "zh", "t": "en", "src": "早赔了。不过看今天这排场，应该是他们欠我一顿。", "hyp": "It should have been paid by now. But judging from today’s situation, it seems like they owe me something."}
+{"id": "gen-197-1", "s": "en", "t": "zh", "src": "I shouldn't have repotted it without asking you.", "hyp": "我不该在没有征求你的意见的情况下重新栽种它。"}
+{"id": "gen-197-2", "s": "zh", "t": "en", "src": "也不全怪你，那盆本来就快不行了。", "hyp": "It's not entirely your fault; that pot was already about to fail."}
+{"id": "gen-197-3", "s": "en", "t": "zh", "src": "Still, it was your dad's. I get why you blew up.", "hyp": "不过,那可是你父亲的。我现在明白你为什么会生气了。"}
+{"id": "gen-197-4", "s": "zh", "t": "en", "src": "我后来看了，你换的土比我那个好，都冒新芽了。", "hyp": "When I checked later, the soil you used was better than mine, and new shoots had already appeared."}
+{"id": "gen-197-5", "s": "en", "t": "zh", "src": "Seriously? So we're okay?", "hyp": "真的吗?那我们没问题了吗?"}
+{"id": "gen-197-6", "s": "zh", "t": "en", "src": "行了，不过下次动我东西，先吱一声。", "hyp": "Alright, but next time you touch my stuff, let me know first."}
+{"id": "gen-198-1", "s": "en", "t": "zh", "src": "Here's your forty. And don't say you forgot, I wrote it down.", "hyp": "这是你的四十岁生日。别说你忘了,我已经记下来了。"}
+{"id": "gen-198-2", "s": "zh", "t": "en", "src": "我真忘了。什么时候的事？", "hyp": "I really forgot. When was that?"}
+{"id": "gen-198-3", "s": "en", "t": "zh", "src": "The vending machine ate your card, so no, wait. That was me.", "hyp": "自动售货机把你的卡片吃掉了,所以不,等等——那是我。"}
+{"id": "gen-198-4", "s": "zh", "t": "en", "src": "对啊，是你的卡被吞了，我垫的。可那才十五。", "hyp": "Yeah, it was your card that got swallowed; I put it there. But it was only fifteen."}
+{"id": "gen-198-5", "s": "en", "t": "zh", "src": "Right, the rest is for the umbrella I lost.", "hyp": "没错,剩下的钱是我丢失的伞。"}
+{"id": "gen-198-6", "s": "zh", "t": "en", "src": "那把啊？捡来的。你给十五就行，多的拿回去。", "hyp": "And that one? It was found. You just give me fifteen; take the extra back."}
+{"id": "gen-199-1", "s": "en", "t": "zh", "src": "Your résumé says you ran a night market stall. Tell me about that.", "hyp": "你的简历上写着你曾在夜市经营过摊位。请跟我讲讲这件事。"}
+{"id": "gen-199-2", "s": "zh", "t": "en", "src": "卖袜子的，干了两年。您别笑，回头客挺多。", "hyp": "I sold socks for two years. Don’t laugh; there are quite a few repeat customers."}
+{"id": "gen-199-3", "s": "en", "t": "zh", "src": "Not laughing. How'd you get them to come back?", "hyp": "我没笑。您是怎么让他们再次光顾的呢?"}
+{"id": "gen-199-4", "s": "zh", "t": "en", "src": "记脚。谁穿多大、爱什么色，我都记本子上。", "hyp": "Keep a record. I write down in my notebook how big each person is and what color they like."}
+{"id": "gen-199-5", "s": "en", "t": "zh", "src": "Okay, we sell software, but that's basically the job. Could you start Monday?", "hyp": "好吧,我们确实销售软件,但这就是我们的工作内容。您能从周一开始吗?"}
+{"id": "gen-199-6", "s": "zh", "t": "en", "src": "周一行啊。那个本子用带吗？开玩笑的。", "hyp": "Monday, right? Do you need that notebook? Just kidding."}

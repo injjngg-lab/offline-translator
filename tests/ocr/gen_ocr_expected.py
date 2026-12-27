@@ -44,6 +44,20 @@ def synth_prob(seed, w=128, h=96):
     return np.clip(img, 0, 1).round(3)
 
 
+def rtl_cases():
+    """从右往左排版（阿拉伯文，D-010P）：右对齐的段落（行宽不一）+ 菜单（菜名在右、价格在左）+ 同一行两个框。"""
+    def q(x0, y0, x1, y1, tilt=0.0):
+        return [[round(x0, 1), round(y0 + tilt * x0, 1)], [round(x1, 1), round(y0 + tilt * x1, 1)],
+                [round(x1, 1), round(y1 + tilt * x1, 1)], [round(x0, 1), round(y1 + tilt * x0, 1)]]
+    para = [(120, 100, 900, 140, "يسعدنا أن نرحب بكم في مطعمنا"), (60, 150, 900, 190, "نقدم لكم أشهى المأكولات العربية الأصيلة"),
+            (400, 200, 900, 240, "كل يوم من الساعة"), (700, 300, 900, 340, "المشاوي"),
+            (560, 360, 900, 400, "شاورما دجاج"), (80, 360, 240, 400, "٢٥ ر.س"), (520, 420, 900, 460, "كباب لحم مشوي"), (80, 420, 220, 460, "45 SAR"),
+            (600, 520, 900, 560, "شارع الملك فهد"), (100, 520, 420, 560, "هاتف 0123")]
+    c1 = {"name": "ar-rtl-synth-1", "rtl": True, "quads": [q(*p[:4]) for p in para], "texts": [p[4] for p in para]}
+    c2 = {"name": "ar-rtl-synth-tilt", "rtl": True, "quads": [q(*p[:4], tilt=0.04) for p in para], "texts": [p[4] for p in para]}
+    return [c1, c2]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", default="/tmp/ocrset")
@@ -57,8 +71,9 @@ def main():
                           "texts": [l["text"] for l in g["lines"]]})
     else:
         cases = [{k: c[k] for k in ("name", "quads", "texts")} for c in old.get("layout", [])]
+    cases = [c for c in cases if not c.get("rtl")] + rtl_cases()
     for c in cases:
-        bl = layout.blocks([{"quad": q, "text": t} for q, t in zip(c["quads"], c["texts"])])
+        bl = layout.blocks([{"quad": q, "text": t} for q, t in zip(c["quads"], c["texts"])], rtl=bool(c.get("rtl")))
         c["blocks"] = [{"lines": b["lines"], "text": b["text"], "price": b["price"], "label_of": b["label_of"], "box": b["box"]} for b in bl]
         fr = layout.fragments(bl)
         c["fragments"] = sorted(fr)
@@ -115,7 +130,9 @@ def main():
              ("th", "ราคา $1,200 บาท"), ("hi", "र2१०"), ("hi", "₹१५/₹२५"), ("hi", "नीर."), ("hi", "होगा।"), ("ko", "부담한다."),
              ("ko", ".500원"), ("en", "Hello."), ("en", "..."), ("en", "$5.50"), ("zh", "…宫保鸡丁"), ("ja", "・ラーメン"),
              ("vi", "_Phở bò"), ("ms", "."), ("th", "ก."), ("en", " .. "), ("zh", "……"), ("en", "- -"), ("en", ""), ("lo", "ເຂົ້າ.")]
-    out = {"post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes + fixes_ja], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
+    rtl = ["ﺔﺒﺣﺮﻣ", "ابحرم 2025", "SAR 45 مالس", "١٢٠ ر.س", "abc", "", " ا ب ", "x-1،٢ ي"]
+    prices += ["350 ₽", "1 200 руб.", "٢٥ ر.س", "45 SAR", "١٢٠", "هاتف 0123"]
+    out = {"rtl": [{"in": t, "out": E.rtl_logical(t)} for t in rtl], "post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes + fixes_ja], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
            "price": [{"in": s, "out": layout.is_price(s)} for s in prices], "dbpost": db, "ctc_chars": chars, "ctc": ctc, "flatten": flat}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
