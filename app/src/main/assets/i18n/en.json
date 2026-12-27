@@ -1155,5 +1155,17 @@
  "现在没有保存的录音": "No saved recordings",
  "删除全部对话录音？": "Delete all conversation recordings?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "These conversations can no longer get an accurate transcript. Conversation text and existing accurate transcripts are not affected.",
- "已删除全部对话录音": "All conversation recordings deleted"
+ "已删除全部对话录音": "All conversation recordings deleted",
+ "{0}：识别、翻译第 {1} 句（录音第 {2}）": "{0}: recognizing and translating sentence {1} (at {2} in the recording)",
+ "这句译错了": "Mistranslated",
+ "已记下这句，上传诊断数据时会一起带上": "Noted. It will be included when you upload diagnostic data",
+ "复制、重播、全屏显示、换个译法、标记译错、改原文、改说话人": "Copy, replay, full screen, rephrase, mark as mistranslated, edit source, change speaker",
+ "复制、重播、全屏显示、换个译法、标记译错、改原文": "Copy, replay, full screen, rephrase, mark as mistranslated, edit source",
+ "麦克风被来电或其他应用占用，暂时听不到；放开后会自动接着听": "The microphone is being used by a call or another app. Listening will resume automatically when it's free",
+ "麦克风被来电或其他应用占用，暂时听不到 · 放开后自动接着听": "Mic in use by a call or another app · will resume automatically",
+ "15 分钟没人说话，已暂停收音 · 点这里继续": "No one spoke for 15 minutes, listening paused · tap to continue",
+ "继续": "Continue",
+ "很久没人说话自动暂停": "Pause when no one speaks for a while",
+ "连续对话 15 分钟没人说话就停下收音（省电），回到对话页点一下继续": "In continuous mode, stop listening after 15 minutes of silence (saves battery); tap on the conversation page to continue",
+ "连续对话一直听，直到自己点停止": "Continuous mode keeps listening until you stop it"
 }

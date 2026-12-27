@@ -149,6 +149,17 @@ class HistoryStore(
         }
     }
 
+    /** M3：把 [id] 这段设成当前会话，之后的句子续写在它后面（重新打开 App 时把最近一段放回对话页用）；找不到返回 null */
+    suspend fun resume(id: String): Session? {
+        ensureLoaded()
+        return mutex.withLock {
+            val s = all.value[id] ?: return@withLock null
+            currentId = s.id
+            pending = null
+            s
+        }
+    }
+
     /** 切换收藏状态，返回新的状态；找不到该句时返回 null */
     suspend fun toggleFavorite(sessionId: String, utteranceId: String): Boolean? {
         ensureLoaded()

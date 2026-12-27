@@ -131,6 +131,10 @@ data class UiState(
     val preview: Message? = null,
     /** 耳机同传正在生效（旁听 + 开关开 + 戴着耳机，R89） */
     val earInterp: Boolean = false,
+    /** 排查清单第十节 M2：麦克风被来电或别的软件占用，暂时听不到（收音没停，放开后自动接着听） */
+    val micInterrupted: Boolean = false,
+    /** M8：连续对话很久没人说话，自动暂停了（点一下继续） */
+    val idlePaused: Boolean = false,
 ) {
     /** 界面要画的气泡：正式的加上灰字那条 */
     val shown: List<Message> get() {
@@ -166,6 +170,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         const val UNCLEAR_DISMISS_MS = 4000L
         /** 清除历史和诊断数据时，等收音收尾、等手上那句算完各最多等多久 */
         const val WIPE_WAIT_MS = 20_000L
+
+        /** M8：连续对话多久没人说话就自动暂停（省电、免得忘了关一直开着麦克风；设置里可关） */
+        const val IDLE_PAUSE_MS = 15 * 60_000L
+        /** M8：多久看一次有没有人说话 */
+        const val IDLE_CHECK_MS = 30_000L
+        /** 整机测试用：把 15 分钟、30 秒改短 */
+        @Volatile var idlePauseMs = IDLE_PAUSE_MS
+        @Volatile var idleCheckMs = IDLE_CHECK_MS
 
         /** 比这更短的声音段当作噪声直接丢弃（不显示“没听清”，避免满屏提示） */
         const val MIN_SEGMENT_SECONDS = 0.4f
@@ -267,6 +279,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun voidQueued() = synchronized(langGenLock) { langGenCount++ }
 
     private val _state = MutableStateFlow(UiState())
+    // M3：被系统回收后重新打开，把最近一段对话放回来（排在对话记录队列里，和之后的写入有先后；要在 historyStore、_state 之后）
+    // 整机测试（仪器测试）里不自动放回：各测试类按“对话页是空的”写；要测时测试里直接调 restoreRecent
+    init { if (runCatching { Class.forName("androidx.test.platform.app.InstrumentationRegistry") }.isFailure) restoreRecent() }
     val state: StateFlow<UiState> = _state
 
     /**
@@ -1094,6 +1109,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val vadFile = models.findFile(vadPack) { it.name.endsWith(".onnx") }
                 if (vadFile == null) null else AudioCapture(vadFile.path).also {
                     capture = it
+                    it.audioManager = appContext.getSystemService(android.media.AudioManager::class.java)
                     it.echo = speaker.echo
                     it.echoStore = java.io.File(appContext.filesDir, "echo_filter.bin")
                 }
@@ -1118,8 +1134,11 @@ class ConversationController(context: Context, val settings: Settings, val model
             val take = if (ControlRules.holdUntilTap(settings.manualStop, ptt, listenMode, side == null)) ManualTake(side, session) else null
             _state.update {
                 it.copy(activeSide = side, autoListening = side == null, manualRecording = take != null, holding = ptt,
-                    hearingSpeech = false)
+                    hearingSpeech = false, micInterrupted = false, idlePaused = false)
             }
+            lastHeardMs = System.currentTimeMillis()
+            // M8：连续对话（不是旁听、不是按住/短按）很久没人说话就自动暂停
+            if (side == null && !listenMode && settings.idlePause) watchIdle(session)
             _level.value = 0f
             c.paused = false
             // 耳机同传：默认手机麦克风收对方（连着蓝牙耳机也不切过去）；设置里改用耳机麦克风时指定它（蓝牙要切通话模式）
@@ -1142,7 +1161,14 @@ class ConversationController(context: Context, val settings: Settings, val model
                 silence = silence,
                 // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
                 onLevel = { lv -> if (session == listenSession && uiVisible) { _level.value = lv } },
-                onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000 - DraftRules.SPEECH_CONFIRM_MS; if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
+                onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000 - DraftRules.SPEECH_CONFIRM_MS; lastHeardMs = System.currentTimeMillis(); if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
+                onInterrupted = { v ->
+                    if (session == listenSession) {
+                        _state.update { it.copy(micInterrupted = v, hearingSpeech = if (v) false else it.hearingSpeech) }
+                        if (v) { _level.value = 0f; notice(tr("麦克风被来电或其他应用占用，暂时听不到；放开后会自动接着听")) }
+                        else lastHeardMs = System.currentTimeMillis()
+                    }
+                },
                 onSegment = { samples ->
                     if (take != null) onManualSegment(take, samples)
                     else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L, gen = gen)
@@ -1169,7 +1195,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                     if (session == listenSession) {
                         pushToTalk = false
                         _state.update {
-                            it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false)
+                            it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false,
+                                micInterrupted = false)
                         }
                         _level.value = 0f
                     }
@@ -1911,9 +1938,44 @@ class ConversationController(context: Context, val settings: Settings, val model
             speaker.stopNow()
             earClock.reset()
         }
-        _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false) }
+        _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false,
+            micInterrupted = false) }
         _level.value = 0f
     }
+
+    /** M8：上次听到有人说话（或刚开始听、刚念完、麦克风刚恢复）的时刻 */
+    @Volatile private var lastHeardMs = 0L
+
+    /**
+     * M8（排查清单第十节，用户 12-27 同意）：连续对话 [IDLE_PAUSE_MS] 没人说话就暂停收音，对话页提示“点一下继续”。
+     * 正在念、还有句子在处理、麦克风被占用时不算闲着。设置里“很久没人说话自动暂停”可关（[Settings.idlePause]）。
+     */
+    private fun watchIdle(session: Long) {
+        scope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(idleCheckMs)
+                if (session != listenSession || !settings.idlePause) return@launch
+                val st = _state.value
+                if (!st.autoListening) return@launch
+                if (st.speaking || st.busy || st.hearingSpeech || st.micInterrupted) { lastHeardMs = System.currentTimeMillis(); continue }
+                if (System.currentTimeMillis() - lastHeardMs >= idlePauseMs) {
+                    stopListening()
+                    _state.update { it.copy(idlePaused = true) }
+                    runCatching { com.offlinetranslator.app.diag.DiagJournal.record("event", mapOf("what" to "idle_pause", "sec" to idlePauseMs / 1000)) }
+                    return@launch
+                }
+            }
+        }
+    }
+
+    /** M8：对话页“点一下继续”：接着连续对话 */
+    fun resumeAfterIdle() {
+        _state.update { it.copy(idlePaused = false) }
+        startListening(null)
+    }
+
+    /** M8：用户手动关掉暂停提示（不继续） */
+    fun dismissIdlePause() = _state.update { it.copy(idlePaused = false) }
 
     /** 打断正在进行和排队中的朗读 */
     fun interruptSpeaking() {
@@ -1957,8 +2019,34 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 清空对话就是另起话题：不把前面的亲密语境带过来
         resetAdultContext()
         _state.update { it.copy(messages = emptyList()) }
+        settings.convClearedAt = System.currentTimeMillis()
         // 清空屏幕后另起一段对话记录
         saveHistory { historyStore.startSession(settings.myLang, settings.partnerLang) }
+    }
+
+    /**
+     * 排查清单第十节 M3（用户 12-27 同意）：App 在后台被系统回收（内存紧张）后再打开，对话页原来是空的、上文也没了。
+     * 启动时看最近一段对话：还算同一段（30 分钟内）、语言对没变、之后没清空过，就把最近 [SessionRules.RESTORE_MAX] 句放回对话页，
+     * 翻译照常拿它们当上文，之后的句子也续写在同一段记录里。用户已经开始说话（对话页不空）就不动。
+     */
+    internal fun restoreRecent() {
+        saveHistory {
+            val last = historyStore.listSessions().firstOrNull()
+            val now = System.currentTimeMillis()
+            if (!com.offlinetranslator.app.history.SessionRules.shouldRestore(last, now, settings.myLang, settings.partnerLang, settings.convClearedAt)) return@saveHistory
+            if (_state.value.messages.isNotEmpty()) return@saveHistory
+            val s = historyStore.getSession(last!!.id) ?: return@saveHistory
+            val msgs = s.utterances.takeLast(com.offlinetranslator.app.history.SessionRules.RESTORE_MAX).map { u ->
+                Message(ids.getAndIncrement(), u.side, u.srcLang, u.dstLang, u.srcText, u.dstText, MsgStatus.DONE, at = u.timestamp)
+            }
+            if (msgs.isEmpty()) return@saveHistory
+            var put = false
+            _state.update { if (it.messages.isEmpty()) { put = true; it.copy(messages = msgs) } else it }
+            if (put) {
+                historyStore.resume(s.id)
+                runCatching { com.offlinetranslator.app.diag.DiagJournal.record("event", mapOf("what" to "restore", "n" to msgs.size, "agoSec" to (now - last.lastActiveAt) / 1000)) }
+            }
+        }
     }
 
     /**
@@ -2000,6 +2088,40 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 换个译法（D-003N）：原文没听错、但译文意思不对或看不懂时，不用快速小模型，换大一号的模型带着前两句重翻。
      * 译文原地换掉，不自动朗读；换了模型译出来还是一样就提示一句。
      */
+    /**
+     * 第二轮排查 E4：长按译文点“这句译错了”。把原文、译文、方向、档位、当时用的识别和翻译模型记进诊断记录（kind=bad），
+     * 上传诊断时一起带回，diag_report.py 单列一节并给出能直接放进回归集的一行。记在诊断记录里，清除诊断数据时一起清掉（D-004G）。
+     */
+    fun reportBadTranslation(id: Long) {
+        val m = _state.value.messages.firstOrNull { it.id == id } ?: return
+        if (m.translation.isBlank() && m.source.isBlank()) return
+        val since = historyStore.epoch
+        val tier = settings.qualityTier.name
+        scope.launch(Dispatchers.IO) {
+            // 这句处理时记下的那几行（可能并进过几段）：取用的模型、识别原样、录音文件名
+            val mine = com.offlinetranslator.app.diag.DiagJournal.snapshot().mapNotNull { line ->
+                runCatching { org.json.JSONObject(line) }.getOrNull()?.takeIf { o ->
+                    o.optLong("msg", -1L) == id && o.optString("kind") in setOf("turn", "text")
+                }
+            }
+            fun all(key: String) = mine.mapNotNull { o -> o.opt(key)?.toString()?.takeIf { it.isNotBlank() && it != "null" } }.distinct()
+            if (since != historyStore.epoch) return@launch   // 点完马上清除过：不写回去
+            com.offlinetranslator.app.diag.DiagJournal.record("bad", mapOf(
+                "msg" to id, "side" to m.side.name, "from" to m.fromLang.code, "to" to m.toLang.code,
+                "src" to m.source, "dst" to m.translation, "online" to m.online, "tier" to tier,
+                "heard" to all("heard").joinToString(" / ").ifBlank { null },
+                "asrModel" to (all("asrModel").joinToString(" / ").ifBlank { null }
+                    ?: com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.ASR)?.first),
+                "mtModel" to (all("model").joinToString(" / ").ifBlank { null }
+                    ?: com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.MT)?.first),
+                "typed" to mine.any { it.optString("kind") == "text" },
+                "audio" to all("audio").joinToString(" ").ifBlank { null },
+                "turnT" to mine.firstOrNull()?.optLong("t"),
+            ))
+            notice(tr("已记下这句，上传诊断数据时会一起带上"))
+        }
+    }
+
     fun retranslate(id: Long) {
         val m = _state.value.messages.firstOrNull { it.id == id } ?: return
         if (m.status != MsgStatus.DONE || m.source.isBlank()) return

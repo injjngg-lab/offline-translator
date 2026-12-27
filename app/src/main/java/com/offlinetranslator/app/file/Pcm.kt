@@ -66,4 +66,11 @@ class Resampler(private val target: Int) {
     private fun ensure(n: Int) { if (n > data.size) data = data.copyOf(maxOf(n, if (data.size < (1 shl 24)) data.size * 2 else data.size + data.size / 4)) }
 
     fun take(max: Int): FloatArray = if (minOf(size, max) == data.size) data else data.copyOf(minOf(size, max))
+
+    /** 边解码边用：取走到现在为止重采样好的样本、清空缓冲（缓冲一直只有一块解码输出那么大，不随录音变长） */
+    fun drain(): FloatArray {
+        val out = data.copyOf(size)
+        size = 0
+        return out
+    }
 }

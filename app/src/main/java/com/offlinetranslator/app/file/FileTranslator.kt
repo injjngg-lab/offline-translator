@@ -18,7 +18,26 @@ object FileSegmenter {
     class Piece(val start: Double, val end: Double, val samples: FloatArray)
 
     fun segment(vadModelPath: String, samples: FloatArray, rate: Int = AudioFileDecoder.TARGET_RATE, cancelled: () -> Boolean = { false }): List<Piece> {
-        val vad = Vad(
+        val out = ArrayList<Piece>()
+        Streaming(vadModelPath, rate).use { st ->
+            var i = 0
+            while (i < samples.size) {
+                if (cancelled()) throw java.util.concurrent.CancellationException()
+                val end = minOf(i + 16 * WINDOW, samples.size)
+                out += st.accept(samples.copyOfRange(i, end))
+                i = end
+            }
+            out += st.finish()
+        }
+        return out
+    }
+
+    /**
+     * 边解码边切句（审查遗留 C8）：一块一块喂声音，切好的句子马上交出去；不攒整段声音。
+     * 同一个对象只在一个协程里按顺序用。用完 [close]。
+     */
+    class Streaming(vadModelPath: String, private val rate: Int = AudioFileDecoder.TARGET_RATE) : AutoCloseable {
+        private val vad = Vad(
             assetManager = null,
             config = VadModelConfig(
                 sileroVadModelConfig = SileroVadModelConfig(
@@ -28,29 +47,45 @@ object FileSegmenter {
                 sampleRate = rate, numThreads = 1,
             ),
         )
-        val out = ArrayList<Piece>()
-        try {
-            fun drain() {
-                while (!vad.empty()) {
-                    val s = vad.front()
-                    vad.pop()
-                    val st = s.start.toDouble() / rate
-                    out += Piece(st, st + s.samples.size.toDouble() / rate, s.samples)
-                }
+        /** 不够一个窗口（512 个样本）的尾巴，等下一块凑齐再喂 */
+        private val rest = FloatArray(WINDOW)
+        private var restN = 0
+
+        private fun drain(out: MutableList<Piece>) {
+            while (!vad.empty()) {
+                val s = vad.front()
+                vad.pop()
+                val st = s.start.toDouble() / rate
+                out += Piece(st, st + s.samples.size.toDouble() / rate, s.samples)
             }
-            var i = 0
-            while (i < samples.size) {
-                if (cancelled()) throw java.util.concurrent.CancellationException()
-                val end = minOf(i + WINDOW, samples.size)
-                vad.acceptWaveform(samples.copyOfRange(i, end))
-                drain()
-                i = end
-            }
-            vad.flush()
-            drain()
-        } finally {
-            vad.release()
         }
-        return out
+
+        fun accept(chunk: FloatArray): List<Piece> {
+            val out = ArrayList<Piece>()
+            var i = 0
+            if (restN > 0) {
+                val k = minOf(WINDOW - restN, chunk.size)
+                System.arraycopy(chunk, 0, rest, restN, k); restN += k; i = k
+                if (restN < WINDOW) return out
+                vad.acceptWaveform(rest.copyOf()); restN = 0; drain(out)
+            }
+            while (chunk.size - i >= WINDOW) {
+                vad.acceptWaveform(chunk.copyOfRange(i, i + WINDOW)); i += WINDOW
+                drain(out)
+            }
+            if (i < chunk.size) { System.arraycopy(chunk, i, rest, 0, chunk.size - i); restN = chunk.size - i }
+            return out
+        }
+
+        /** 文件读完：把最后不够一个窗口的尾巴和还没切出来的那句交出来 */
+        fun finish(): List<Piece> {
+            val out = ArrayList<Piece>()
+            if (restN > 0) { vad.acceptWaveform(rest.copyOf(restN)); restN = 0 }
+            vad.flush()
+            drain(out)
+            return out
+        }
+
+        override fun close() = vad.release()
     }
 }

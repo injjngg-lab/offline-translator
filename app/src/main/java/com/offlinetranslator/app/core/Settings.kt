@@ -401,6 +401,16 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("backgroundListen", true)
         set(v) = prefs.edit().putBoolean("backgroundListen", v).apply()
 
+    /** M3：上次清空对话的时刻（清空过的那段不再在重新打开时放回对话页） */
+    var convClearedAt: Long
+        get() = prefs.getLong("convClearedAt", 0L)
+        set(v) = prefs.edit().putLong("convClearedAt", v).apply()
+
+    /** M8（排查清单第十节）：连续对话 15 分钟没人说话就自动暂停收音，对话页点一下继续（默认开） */
+    var idlePause: Boolean
+        get() = prefs.getBoolean("idlePause", true)
+        set(v) = prefs.edit().putBoolean("idlePause", v).apply()
+
     var earlyAsr: Boolean
         get() = prefs.getBoolean("earlyAsr", true)
         set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()

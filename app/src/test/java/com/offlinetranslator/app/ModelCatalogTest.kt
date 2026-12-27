@@ -273,12 +273,8 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                val i = ids.indexOf(p.id)
-                // D-022：自动档（打分小模型）两档都不用，默认不下载；开关打开时才要求每个组合都有
-                if (!ModelCatalog.AUTO_INTIMACY_TIER) { assertTrue("$a-$b $t 不该再下载 ${p.id}", i < 0); continue }
-                assertTrue("$a-$b $t 缺少 ${p.id}", i >= 0)
-                assertTrue("$a-$b $t：应排在翻译模型之后", i > ids.indexOfFirst { it == "mt" || it == "mt-7b" })
-                assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
+                // D-022：自动档（打分小模型）已由亲密模式开关取代（G8 删了 AUTO_INTIMACY_TIER），任何组合都不自动下载
+                assertTrue("$a-$b $t 不该再下载 ${p.id}", p.id !in ids)
             }
         }
     }
@@ -299,12 +295,7 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                assertEquals("$a-$b $t", ModelCatalog.AUTO_INTIMACY_TIER && (Lang.VI == a || Lang.VI == b), p.id in ids)
-                if (p.id in ids) {
-                    val i = ids.indexOf(p.id)
-                    assertEquals("$a-$b $t：紧跟在默认那份后面", ids.indexOf(ModelCatalog.INTIMACY_FT.id) + 1, i)
-                    assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
-                }
+                assertFalse("$a-$b $t 不该自动下载 ${p.id}", p.id in ids)
             }
         }
         // ft-meta.json 里越南语用的模型文件名要和这个包的文件名一致（不然下载了也加载不上）
@@ -332,12 +323,7 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                assertEquals("$a-$b $t", ModelCatalog.AUTO_INTIMACY_TIER && (a in listOf(Lang.ZH, Lang.TH, Lang.LO) || b in listOf(Lang.ZH, Lang.TH, Lang.LO)), p.id in ids)
-                if (p.id in ids) {
-                    val i = ids.indexOf(p.id)
-                    assertTrue("$a-$b $t：应排在默认那份之后", i > ids.indexOf(ModelCatalog.INTIMACY_FT.id))
-                    assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
-                }
+                assertFalse("$a-$b $t 不该自动下载 ${p.id}", p.id in ids)
             }
         }
         val metaFile = listOf(java.io.File("src/main/assets/intimacy/ft-meta.json"), java.io.File("app/src/main/assets/intimacy/ft-meta.json"))

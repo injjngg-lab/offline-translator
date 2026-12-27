@@ -824,6 +824,20 @@ class OnDeviceTest {
         assertTrue("解码长度对不上", kotlin.math.abs(decoded.samples.size - ref.size) < 1600)
         val pieces = com.offlinetranslator.app.file.FileSegmenter.segment(c.vadModelPath()!!, decoded.samples)
         assertTrue("没切出句子", pieces.isNotEmpty())
+        // 审查遗留 C8：文件翻译改成边解码边切句，切出来的句子要和“先整段解码再切”一样
+        val streamedPieces = ArrayList<com.offlinetranslator.app.file.FileSegmenter.Piece>()
+        var streamedSamples = 0
+        com.offlinetranslator.app.file.FileSegmenter.Streaming(c.vadModelPath()!!).use { seg ->
+            com.offlinetranslator.app.file.AudioFileDecoder.stream(app, android.net.Uri.fromFile(copy)) { chunk ->
+                streamedSamples += chunk.size
+                streamedPieces += seg.accept(chunk)
+            }
+            streamedPieces += seg.finish()
+        }
+        log("FILE 边解码边切 ${streamedPieces.size} 句 / 整段 ${pieces.size} 句，样本 $streamedSamples vs ${decoded.samples.size}")
+        assertEquals("边解码边切解出的长度和整段解码不一样", decoded.samples.size, streamedSamples)
+        assertEquals("边解码边切句数和整段切不一样", pieces.size, streamedPieces.size)
+        pieces.zip(streamedPieces).forEach { (x, y) -> assertEquals("句子起点不一样", x.start, y.start, 0.05) }
         val (lang, heard) = c.recognizeClip(Lang.EN, pieces.maxByOrNull { it.samples.size }!!.samples)
         val zh = c.translateDetached(heard, lang, Lang.ZH) {}
         log("FILE ${pieces.size} 句，'$heard' -> '$zh'，共 ${System.currentTimeMillis() - t0} ms")

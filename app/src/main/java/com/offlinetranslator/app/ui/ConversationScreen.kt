@@ -69,6 +69,10 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PauseCircle
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -419,12 +423,19 @@ fun ConversationScreen(
             onPair = { pairOpen = true },
         )
         PairBanner(onClick = { pairOpen = true })
+        ListenStateBanner(
+            micInterrupted = state.micInterrupted && (state.activeSide != null || state.autoListening),
+            idlePaused = state.idlePaused,
+            onResume = { controller.resumeAfterIdle() },
+            onDismiss = { controller.dismissIdlePause() },
+        )
         }
     }
 
     val quickTools = remember { QuickTools(onType = { typeWith = "" }, onPhrases = { phrasesOpen = true }) }
     CompositionLocalProvider(
-        LocalEditSource provides { m: Message -> editFor = m }, LocalRetranslate provides { m: Message -> controller.retranslate(m.id) }, LocalQuickTools provides quickTools,
+        LocalEditSource provides { m: Message -> editFor = m }, LocalRetranslate provides { m: Message -> controller.retranslate(m.id) },
+        LocalReportBad provides { m: Message -> controller.reportBadTranslation(m.id) }, LocalQuickTools provides quickTools,
         LocalMicLevel provides controller.level, LocalUiFlow provides controller.state,
     ) {
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
@@ -636,6 +647,9 @@ private val LocalEditSource = compositionLocalOf<((Message) -> Unit)?> { null }
 
 /** 气泡长按菜单里“换个译法”用（D-003N）：由对话页顶层提供 */
 private val LocalRetranslate = compositionLocalOf<((Message) -> Unit)?> { null }
+
+/** 气泡长按菜单里“这句译错了”用（第二轮排查 E4）：由对话页顶层提供，记进诊断数据 */
+private val LocalReportBad = compositionLocalOf<((Message) -> Unit)?> { null }
 
 /** 旁听“区分说话人”（D-016S）：长按改说话人（消息, 新编号）和可选的人数上限；只在旁听页提供 */
 private class SpeakerEdit(val maxSpeakers: Int, val onSet: (Message, Int) -> Unit)
@@ -2020,7 +2034,7 @@ private fun Bubble(
                 .combinedClickable(
                     enabled = !provisional && !problem && (canReplay || m.source.isNotBlank()),
                     onClickLabel = tr("重播"),
-                    onLongClickLabel = if (m.speaker != null) tr("复制、重播、全屏显示、换个译法、改原文、改说话人") else tr("复制、重播、全屏显示、换个译法、改原文"),
+                    onLongClickLabel = if (m.speaker != null) tr("复制、重播、全屏显示、换个译法、标记译错、改原文、改说话人") else tr("复制、重播、全屏显示、换个译法、标记译错、改原文"),
                     onLongClick = { haptics.listenStart(); menu = true },
                     onClick = { if (canReplay) onReplay(m) },
                 )
@@ -2135,6 +2149,11 @@ private fun Bubble(
             if (onRetranslate != null && status == "DONE" && m.source.isNotBlank() && m.translation.isNotBlank()) DropdownMenuItem(
                 text = { Text(tr("换个译法")) }, leadingIcon = { Icon(Icons.Filled.Refresh, null) },
                 onClick = { menu = false; onRetranslate(m) },
+            )
+            val onReportBad = LocalReportBad.current
+            if (onReportBad != null && status == "DONE" && m.translation.isNotBlank()) DropdownMenuItem(
+                text = { Text(tr("这句译错了")) }, leadingIcon = { Icon(Icons.Filled.Flag, null) },
+                onClick = { menu = false; onReportBad(m) },
             )
             val onEdit = LocalEditSource.current
             if (onEdit != null && status == "DONE" && m.source.isNotBlank()) DropdownMenuItem(
@@ -2430,6 +2449,34 @@ private fun TypingDots(color: Color, reduceMotion: Boolean, small: Boolean = fal
                     }
                     .clip(CircleShape).background(color),
             )
+        }
+    }
+}
+
+/**
+ * 排查清单第十节：收音状态提示条。
+ * - M2：麦克风被来电或别的软件占用时，按钮虽然还在“听”的状态，其实听不到——这里明说，放开后自动接着听；
+ * - M8：连续对话很久没人说话自动暂停了，点这条接着听。
+ */
+@Composable
+private fun ListenStateBanner(micInterrupted: Boolean, idlePaused: Boolean, onResume: () -> Unit, onDismiss: () -> Unit) {
+    if (!micInterrupted && !idlePaused) return
+    Row(
+        Modifier.fillMaxWidth().background(AppColors.SurfaceHigh)
+            .then(if (idlePaused) Modifier.clickable(onClickLabel = tr("继续"), onClick = onResume) else Modifier)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(if (micInterrupted) Icons.Filled.MicOff else Icons.Filled.PauseCircle, null, Modifier.size(16.dp),
+            tint = if (micInterrupted) AppColors.Warning else AppColors.TextDim)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            if (micInterrupted) tr("麦克风被来电或其他应用占用，暂时听不到 · 放开后自动接着听")
+            else tr("15 分钟没人说话，已暂停收音 · 点这里继续"),
+            fontSize = AppType.caption, color = AppColors.Text, modifier = Modifier.weight(1f),
+        )
+        if (idlePaused && !micInterrupted) {
+            Icon(Icons.Filled.Close, contentDescription = tr("关闭"), modifier = Modifier.size(28.dp).clickable(onClick = onDismiss).padding(6.dp), tint = AppColors.TextDim)
         }
     }
 }

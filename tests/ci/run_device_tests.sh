@@ -105,6 +105,8 @@ run_class DiagScreenDeviceTest
 run_class LexiconDeviceTest
 # 收音诊断（R71 第三批，D-003G）：说话→8 秒空白→说话的回放，时间线直接看出空白期间音量/倍数/检测；切段原因；连续原始录音
 run_class DiagCaptureDeviceTest
+# 排查清单第十节 M2/M8：麦克风断了/被静音自动接着听、界面明说暂时听不到；连续对话很久没人说话自动暂停、点一下继续
+run_class MicInterruptDeviceTest
 # 取回界面截图
 mkdir -p shots
 for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do

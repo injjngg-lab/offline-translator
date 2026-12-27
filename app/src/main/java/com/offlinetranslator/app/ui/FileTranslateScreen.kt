@@ -70,6 +70,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.channels.trySendBlocking
 
 /**
  * F6 翻译录音/视频文件（12-20）：选一个文件（或从别的 App 分享进来），整段切句 → 逐句识别 → 翻译，边做边显示；
@@ -77,6 +78,9 @@ import kotlinx.coroutines.withContext
  * 声音只在本机处理。离开这一页就停。
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** 文件翻译边解码边识别时，切好还没识别的句子最多攒几句（每句最长 12 秒，几十句也就几十 MB 以内） */
+private const val PIECE_QUEUE = 24
+
 @Composable
 fun FileTranslateScreen(
     controller: ConversationController,
@@ -117,27 +121,41 @@ fun FileTranslateScreen(
                     throw java.io.IOException(tr("还没下载离线翻译模型，请先打开 App 到“模型管理”下载"))
                 }
                 phase = tr("正在读取声音…")
-                // 整段声音只在这个块里留着：切完句各段自己有一份，后面识别翻译的十几分钟里不再占着几百 MB（长录音内存不够，审查 A8）
-                var audioSec = 0.0
-                var truncated = false
-                val pieces = run {
-                    val decoded = withContext(Dispatchers.IO) {
-                        AudioFileDecoder.decode(context, u, onProgress = { progress = it * 0.1f }, cancelled = { me?.isActive == false })
+                // 审查遗留 C8：边解码边切句边识别翻译——解出一块就喂说话检测，切出一句就交给后面识别翻译，
+                // 整段声音不落在内存里（以前 1–2 小时的录音要先整段解完，占几百 MB，解完才开始出字）。
+                // 排队最多攒 [PIECE_QUEUE] 句，识别翻译跟不上时解码自己停下来等。
+                val pieceQueue = kotlinx.coroutines.channels.Channel<FileSegmenter.Piece>(PIECE_QUEUE)
+                var streamed: AudioFileDecoder.Streamed? = null
+                // 进度：文件读到哪了（0..1）、已经解出多少秒，用来估录音总长（解完前不知道总共几句）
+                var readFrac = 0f
+                var readSec = 0.0
+                val producer = launch(Dispatchers.IO) {
+                    try {
+                        FileSegmenter.Streaming(vad).use { seg ->
+                            streamed = AudioFileDecoder.stream(context, u, onProgress = { f -> readFrac = f },
+                                cancelled = { me?.isActive == false }) { chunk ->
+                                readSec += chunk.size / AudioFileDecoder.TARGET_RATE.toDouble()
+                                // 排队满了就在这里等（解码跟着停）；任务取消时队列被取消，这里马上返回
+                                for (piece in seg.accept(chunk)) pieceQueue.trySendBlocking(piece)
+                            }
+                            for (piece in seg.finish()) pieceQueue.send(piece)
+                        }
+                        pieceQueue.close()
+                    } catch (e: Throwable) {
+                        pieceQueue.close(e)
                     }
-                    audioSec = decoded.samples.size / AudioFileDecoder.TARGET_RATE.toDouble()
-                    truncated = decoded.truncated
-                    phase = tr("正在切分句子…")
-                    withContext(Dispatchers.Default) { FileSegmenter.segment(vad, decoded.samples, cancelled = { me?.isActive == false }) }
                 }
-                if (pieces.isEmpty()) throw java.io.IOException(tr("文件里没有听到说话声"))
                 // R60（用户 12-21“做成两个选项好了”）：准确 = 高质量识别 + 混元带前几句上文；快速 = 当前档位的快识别和翻译（能带上文的模型照样带）。
                 // 不做“初稿 + 后台精修”两遍
                 val label = if (accurate) tr("准确") else tr("快速")
-                pieces.forEachIndexed { i, p ->
-                    phase = tr("{0}：识别、翻译第 {1}/{2} 句", label, i + 1, pieces.size)
-                    progress = 0.1f + 0.9f * i / pieces.size
+                var n = 0
+                try { for (p in pieceQueue) {
+                    n++
+                    phase = tr("{0}：识别、翻译第 {1} 句（录音第 {2}）", label, n, FilePlan.clock(p.start.toLong()))
+                    val total = streamed?.sourceSeconds ?: if (readFrac > 0.01f) readSec / readFrac else 0.0
+                    if (total > 0) progress = (p.start / total).toFloat().coerceIn(0f, 0.99f)
                     val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(spoken, p.samples, accurate) }
-                    if (text.isBlank()) return@forEachIndexed
+                    if (text.isBlank()) continue
                     val to = if (lang == my) partner else my
                     val idx = lines.size
                     val history = FilePlan.history(lines)
@@ -152,9 +170,16 @@ fun FileTranslateScreen(
                         null
                     }
                     if (idx < lines.size) lines[idx] = lines[idx].copy(translation = tr.orEmpty(), failed = tr.isNullOrBlank())
+                } } finally {
+                    // 停止、出错时让解码那边别再往队列里塞、马上收尾
+                    pieceQueue.cancel()
                 }
+                producer.join()
+                if (n == 0) throw java.io.IOException(tr("文件里没有听到说话声"))
+                val audioSec = streamed?.decodedSeconds ?: 0.0
+                val truncated = streamed?.truncated == true
                 val used = (System.currentTimeMillis() - t0) / 1000
-                val head = if (truncated) tr("完成（文件太长，只翻了前 {0} 分钟）", AudioFileDecoder.MAX_SECONDS / 60) else tr("完成，共 {0} 句", lines.size)
+                val head = if (truncated) tr("完成（文件太长，只翻了前 {0} 分钟）", AudioFileDecoder.STREAM_MAX_SECONDS / 60) else tr("完成，共 {0} 句", lines.size)
                 phase = tr("{0} · 录音 {1}，用时 {2}", head, FilePlan.clock(audioSec.toLong()), FilePlan.clock(used))
                 progress = 1f
             } catch (e: CancellationException) {

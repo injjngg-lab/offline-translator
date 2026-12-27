@@ -1452,10 +1452,12 @@ def cmd_report(a):
                "“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），"
                "**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。", ""]
         crow = [r for r in all_rows if r["lang"] == lang]
-        conds = [cd for cd in ("clean", "phone", "noisy") if any(r.get("cond", "clean") == cd for r in crow)]
+        # G7（12-27）：小声两栏 quiet6 / quiet12 跑了就一起列（小米普通话这类对音量敏感的模型选型时要看）
+        conds = [cd for cd in ("clean", "phone", "noisy", "quiet6", "quiet12") if any(r.get("cond", "clean") == cd for r in crow)]
         if len(conds) > 1:
             snrs = sorted({r["snr"] for r in crow if r.get("cond") == "noisy" and r.get("snr") is not None}, reverse=True)
-            md += ["### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）", "",
+            md += ["### 各种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换；"
+                   "quiet6 / quiet12 = 人声压低 6 / 12 dB、话筒本底噪声不变，不放大）", "",
                    "| 候选 | " + " | ".join(conds) + " | " + " | ".join(f"noisy {x} dB" for x in snrs) + " | 实时率（含降噪） |",
                    "|" + "---|" * (len(conds) + len(snrs) + 2)]
             summary.setdefault(lang + "_conds", {})
