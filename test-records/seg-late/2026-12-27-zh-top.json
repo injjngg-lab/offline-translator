@@ -1,6 +1,6 @@
 {
   "what": "中文按意思切段：段刚开头时回头切要多像句末（TOP）0.95 → 0.8，以及其他放宽办法的回放比较",
-  "data": "中文多人真人对话 24 段（约 50 分钟），App 同款说话检测（TEN，门槛 0.42）+ 快识别 SenseVoice 固定中文，Python 对照 smart_cut.py 回放",
+  "data": "中文多人真人对话 24 段（约 30 分钟），App 同款说话检测（TEN，门槛 0.42）+ 快识别 SenseVoice 固定中文，Python 对照 smart_cut.py 回放",
   "metric": "句末刀等待 = 下刀时刻 − 切点（秒）；识别当作瞬间完成",
   "phone_reference": "12-27 中英真机包 smart:sentence 84 刀，中位 2.09 秒，最长 8.5 秒",
   "results": {
