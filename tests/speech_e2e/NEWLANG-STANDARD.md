@@ -10,8 +10,8 @@
 |---|---|---|---|
 | 1 取数 | 只取母语者真人录音（不用合成音频当主测试集【教训：合成比真人好认】）；每个来源固定随机种子抽样，可重复 | `fetch_real.py --lang X`（句子集）、`--set conv`（连续对话 / 视频口语，带 dlg/t0） | `real/X/`、`conv/X/`：16 kHz 单声道 wav + manifest.jsonl + stats.json |
 | 2 清洗 | 去标注符号（[noise]、<unk>、双转写）；1–30 秒以外的不要【教训：太长太短会崩/截断】；文字少于 3 个词不要；按说话人 / 口音轮转抽样（每个口音、每个人不扎堆） | 同上（clean_text、text_ok、pick_balanced） | 同上 |
-| 3 核对参考 | 三个互不相干的识别模型逐句识别，和参考比：至少 2 个模型对得上 = ok；模型彼此一致但都和参考差很多 = suspect（参考多半错）；其余 = hard【教训：参考文字本身会错】 | `ref_check.py run / apply / report` | manifest 每句多 chk、ref_ok、main 三个字段；ref-check 报告 |
-| 4 定主表 | 人工转写的语料：ok + hard 进主表（难句正是要测的）；弱参考语料（YouTube 字幕、转存里机器重写过的）只收 ok；suspect 一律不进主表，只留在清单里归档不删【用户规则：用例只增不减】 | 读 manifest 的 main 字段 | 主表 / 全集两份数一起报 |
+| 3 核对参考 | 两三个互不相干的识别模型逐句识别，和参考比（错 ≤30% 算对得上）：≥2 个对得上 = ok；只 1 个对得上 = ok1；模型彼此一致但都和参考错 50% 以上 = suspect（参考多半错）；其余 = hard【教训：参考文字本身会错】。核对模型按语言挑够强的：西葡法德用 Parakeet v3 + Whisper turbo（Omnilingual 300M 对葡语太弱，会把对的参考判成难句）；阿、印尼、菲用 Omnilingual 300M + Whisper turbo。FLEURS 参考已人工核过，默认不核 | `ref_check.py run / apply / report` | manifest 每句多 chk、ref_ok、main 三个字段；ref-check 报告 |
+| 4 定主表 | 人工转写的语料：ok、ok1、hard 都进主表（难句正是要测的）；弱参考语料（YouTube 字幕、CallHome 电话）只收 ok 和 ok1；suspect 一律不进主表，只留在清单里归档不删【用户规则：用例只增不减】 | 读 manifest 的 main 字段 | 主表 / 全集两份数一起报 |
 | 5 跑测 | 识别：整句和按 App 切段两种；条件栏统一（见二.3）；长对话按 dlg 拼 1–3 分钟【教训：只测单句看不出长段问题】 | `hims_asr.py bench`（--conds、--long-dlg） | 逐句明细 jsonl |
 | 6 打分留档 | 同一套写法规整后算错误率（见二.1）；每句结果进逐条历史；报告进 test-records（去掉本地路径、账号） | `hims_asr.py report`、`case_history.py`、`sync_records.py` | 报告 md + 汇总 json |
 
@@ -71,5 +71,8 @@
 
 建集时查到的坑：
 - CallHome 转存（BrunoHays/callhome-telephony）的 `original_transcription` 和音频对不上（错位到别的段），`transcription` 才对；而且只有约三分之一是 30 秒内的短段。
-- YODAS3 仓库已改名 espnet/yodas3.1（旧名 404）；字幕带逐词时刻，多半是 YouTube 自动字幕。
+- YODAS3 仓库已改名 espnet/yodas3.1（旧名 404），音频包里每段视频旁有同名 .json，要跳过；代理中途断流要能接着下（记已完成的视频）。
+- **YouTube 自动字幕按整条字幕的显示时间切会和说话对不上**：滚动字幕每条显示时间比真正说的话长、互相重叠。菲律宾语按显示时间切，919 句里 99% 两个模型都对不上；以前老挝 yodas3_lo“原稿错 80%”是同一原因。字幕带逐词时刻时一律按逐词时刻在 ≥0.6 秒停顿处重新断句、每段 ≤15 秒、前留 0.15 秒后留 0.6 秒（`fetch_real.words_to_segments`）。
+- sherpa-onnx 的 Whisper 默认每秒最多出 6 个词元，语速快的会被截断，核对时要 `max_tokens_per_second` 放开（老教训又踩一次）。
+- 印尼语、菲律宾语日常口语只有视频，重切后很多是 2 秒内的碎句，核对通过的约四成，数字只作参考；以后可把停顿门槛放宽重下。
 - SADA 测试集里有大段“咚咚哒”节奏念白和未成年人，按词重复度和年龄字段滤掉。

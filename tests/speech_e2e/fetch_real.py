@@ -291,6 +291,34 @@ def cv(lang_cfg, corpus, n, **kw):
              note="Common Voice 17 众包朗读（fixie-ai 转存，非 gated）", **kw)
 
 
+def words_to_segments(segs, gap=0.6, max_s=15.0, lead=0.15, tail=0.6):
+    """YouTube 自动字幕（每条带 words: [{t: 相对毫秒, w: 词}]）→ 按词间停顿重新断句：[(起秒, 止秒, 文字)]。"""
+    ws = []
+    for g in segs:
+        b0 = (g.get("start") or 0) / 1000
+        for w in g.get("words") or []:
+            txt = str(w.get("w") or "").strip()
+            if txt:
+                ws.append((b0 + (w.get("t") or 0) / 1000, txt))
+    ws.sort()
+    out, cur = [], []
+    for i, (t, w) in enumerate(ws):
+        if cur and (t - cur[-1][0] >= gap or t - cur[0][0] >= max_s):
+            out.append(cur)
+            cur = []
+        cur.append((t, w))
+    if cur:
+        out.append(cur)
+    res = []
+    for k, c in enumerate(out):
+        nxt = out[k + 1][0][0] if k + 1 < len(out) else c[-1][0] + tail
+        prv = out[k - 1][-1][0] if k else 0.0
+        b = max(prv + 0.05, c[0][0] - lead, 0.0)
+        e = min(c[-1][0] + tail, nxt - 0.05)
+        res.append((round(b, 2), round(e, 2), " ".join(w for _, w in c)))
+    return res
+
+
 def _not_chant(t):
     """念白/节奏声（“دوم تتك دوم تتك”）：不同的词不到一半就不要"""
     w = str(t or "").split()
@@ -1063,11 +1091,20 @@ class Builder:
                 except (TypeError, ValueError):
                     continue
                 good = []
-                for g in segs:
-                    t = clean_text(g.get("text", ""), self.lang)
-                    b, d = (g.get("start") or 0) / 1000, (g.get("duration") or 0) / 1000
-                    if text_ok(t, self.lang) and ratio(t) >= 0.8 and MIN_DUR <= d <= MAX_DUR:
-                        good.append((b, b + d, t))
+                if any(g.get("words") for g in segs):
+                    # 12-27：带逐词时刻的是 YouTube 自动/滚动字幕——每条字幕的显示时长和真正说这几个词的时间对不上
+                    # （菲律宾语 919 句里 2 个核对模型都对不上的占 99%），而且一条字幕常从半句切起。改成按逐词时刻
+                    # 把整段视频的词连起来，在词间停顿 ≥0.6 秒处断句（最长 15 秒），起点提前 0.15 秒、终点到最后一个词后 0.6 秒
+                    good = [(b, e, clean_text(t, self.lang)) for b, e, t in words_to_segments(segs)]
+                    good = [(b, e, t) for b, e, t in good if text_ok(t, self.lang) and ratio(t) >= 0.8
+                            and MIN_DUR <= e - b <= MAX_DUR]
+                    segs = good or segs
+                else:
+                    for g in segs:
+                        t = clean_text(g.get("text", ""), self.lang)
+                        b, d = (g.get("start") or 0) / 1000, (g.get("duration") or 0) / 1000
+                        if text_ok(t, self.lang) and ratio(t) >= 0.8 and MIN_DUR <= d <= MAX_DUR:
+                            good.append((b, b + d, t))
                 if len(good) < 5 or len(good) < 0.5 * max(1, len(segs)):
                     continue   # 这段视频大半不是老挝文字幕，整段不要
                 good.sort()

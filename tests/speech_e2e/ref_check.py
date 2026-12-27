@@ -11,10 +11,11 @@
   apply  ：按明细给清单每句打标记，写回 manifest.jsonl：
              chk      = {模型: 和参考比的词错率}（统一写法 hims_asr.norm_text 后）
              ref_ok   = ok      至少 2 个不同模型和参考的词错率 ≤ OK_WER（参考可信，或至少说的就是这句）
+                        ok1     只有 1 个模型和参考 ≤ OK_WER（菲律宾语、印尼语这类只有一个强核对模型的语言常见）
                         suspect 至少 2 个模型彼此一致（互相 ≤ OK_WER）但和参考都差 > BAD_WER（多半是参考错 / 错位）
                         hard    其余（模型之间也对不上：真难、吵、口音重，或参考错——只能留全集）
-             main     = 进不进主表：人工转写的语料 ok 和 hard 都进（难句正是要测的）；弱参考语料（YouTube 字幕等，
-                        WEAK_CORPORA）只有 ok 才进；suspect 一律不进主表（留在清单里，只归档不删）
+             main     = 进不进主表：人工转写的语料 ok、ok1、hard 都进（难句正是要测的）；弱参考语料（YouTube 字幕等，
+                        WEAK_PREFIX）只有 ok、ok1 才进（参考至少和一个独立的强模型对得上）；suspect 一律不进主表（留在清单里，只归档不删）
   report ：各语料 ok/suspect/hard 比例和可疑例句（markdown）
 
 局限（写进报告）：弱参考语料只收 ok 的句子，会偏容易，这几栏的数字偏乐观；核对模型以后也是候选时，
@@ -46,7 +47,10 @@ WEAK_PREFIX = ("yodas", "callhome_")   # CallHome 转存的 transcription 一部
 # 核对模型：名字 → (适用语言, 构造方式, 目录)
 CHECKERS = {
     "parakeet": (("es", "pt", "fr", "de", "en", "ru"), "tdt", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"),
-    "omni300": (None, "omni", "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"),
+    # Omnilingual 300M 对葡语等大语种偏弱（葡语访谈 7 成句子它错 30% 以上，把可信参考也拉成“难句”），
+    # 有 Parakeet 的语言改用 Parakeet + Whisper 两个强模型核对
+    "omni300": (("ar", "id", "tl", "lo", "hi", "ms", "th", "vi"), "omni",
+                "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"),
     "whisper": (None, "whisper", "sherpa-onnx-whisper-turbo"),
 }
 WHISPER_LANG = {"tl": "tl"}
@@ -110,6 +114,9 @@ def cmd_run(a):
                     w = w.mean(axis=1)
                 t1 = time.time()
                 s = rec.create_stream()
+                if name == "whisper":   # 教训：sherpa 的 Whisper 默认每秒音频最多 6 个词元，快语速句子会被截断
+                    s.set_option("max_tokens_per_second", "15")   # 15 够正常快语速（同 hims_asr），再高复读时白耗 CPU
+                    s.set_option("max_context_tokens", "-1")
                 s.accept_waveform(sr, w)
                 rec.decode_stream(s)
                 dt = time.time() - t1
@@ -142,8 +149,9 @@ def classify(r, hyps, lang):
         ks = list(hyps)
         pair = any(wer(hyps[x], hyps[y], lang) <= OK_WER and hyps[x].strip()
                    for i, x in enumerate(ks) for y in ks[i + 1:])
-        ok = "suspect" if pair and all(v > BAD_WER for v in chk.values()) else "hard"
-    main = ok == "ok" or (ok == "hard" and not weak(r["corpus"]))
+        ok = ("suspect" if pair and all(v > BAD_WER for v in chk.values())
+              else "ok1" if good else "hard")
+    main = ok in ("ok", "ok1") or (ok == "hard" and not weak(r["corpus"]))
     return chk, ok, main
 
 
@@ -186,12 +194,13 @@ def cmd_report(a):
     models = sorted({k for r in rows for k in r.get("chk", {})})
     md = [f"### {H.LANG_ZH.get(a.lang, a.lang)}（{a.lang}）参考文字核对", "",
           f"核对模型：{', '.join(models)}；ok = 至少 2 个模型和参考词错率 ≤ {int(OK_WER * 100)}%；"
-          f"suspect = 模型彼此一致但和参考都差 > {int(BAD_WER * 100)}%（多半参考错）；hard = 其余。", "",
-          "| 语料 | 句数 | ok | hard | suspect | 进主表 | 主表分钟 | 参考 |", "|---|---|---|---|---|---|---|---|"]
+          f"ok1 = 只有 1 个模型对得上；suspect = 模型彼此一致但和参考都差 > {int(BAD_WER * 100)}%（多半参考错）；hard = 其余。"
+          "人工转写的语料 suspect 以外都进主表；弱参考语料只收 ok、ok1。FLEURS 是专业校对的，不核对、直接进主表。", "",
+          "| 语料 | 句数 | ok | ok1 | hard | suspect | 进主表 | 主表分钟 | 参考 |", "|---|---|---|---|---|---|---|---|---|"]
     for cp in sorted(per, key=lambda c: (c != "_全部", c)):
         c = per[cp]
-        md.append(f"| {cp} | {c['n']} | {c['ok']} | {c['hard']} | {c['suspect']} | {c['main']} | "
-                  f"{(sum(mins.values()) if cp == '_全部' else mins[cp]):.0f} | {'弱' if weak(cp) else '人工'} |")
+        md.append(f"| {cp} | {c['n']} | {c['ok']} | {c['ok1']} | {c['hard']} | {c['suspect']} | {c['main']} | "
+                  f"{(sum(mins.values()) if cp == '_全部' else mins[cp]):.0f} | {'—' if cp == '_全部' else '弱' if weak(cp) else '人工'} |")
     sus = [r for r in rows if r.get("ref_ok") == "suspect"]
     if sus:
         md += ["", "参考可疑例句（前 8）：", "", "| 语料 | 参考 | 各模型词错 |", "|---|---|---|"]
