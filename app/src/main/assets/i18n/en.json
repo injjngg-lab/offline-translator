@@ -1155,5 +1155,9 @@
  "现在没有保存的录音": "No saved recordings",
  "删除全部对话录音？": "Delete all conversation recordings?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "These conversations can no longer get an accurate transcript. Conversation text and existing accurate transcripts are not affected.",
- "已删除全部对话录音": "All conversation recordings deleted"
+ "已删除全部对话录音": "All conversation recordings deleted",
+ "连接": "Connect",
+ "连接对方手机？": "Connect to the other phone?",
+ "和 {0} 上的双机对话连起来：你说的话会显示在对方手机上，对方说的显示在这里。": "Join the two-phone chat on {0}: what you say shows on their phone, and what they say shows here.",
+ "连上后两边语言按对方手机设置，结束后改回来；只传连上之后说的话。": "While connected, both languages follow the other phone and switch back when you finish. Only what's said after connecting is shared."
 }

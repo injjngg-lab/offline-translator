@@ -1155,5 +1155,9 @@
  "现在没有保存的录音": "Chưa có ghi âm nào được lưu",
  "删除全部对话录音？": "Xóa toàn bộ ghi âm hội thoại?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "Sau khi xóa, các cuộc hội thoại này không thể tạo bản ghi chính xác nữa; văn bản hội thoại và bản ghi chính xác đã có không bị ảnh hưởng.",
- "已删除全部对话录音": "Đã xóa toàn bộ ghi âm hội thoại"
+ "已删除全部对话录音": "Đã xóa toàn bộ ghi âm hội thoại",
+ "连接": "Kết nối",
+ "连接对方手机？": "Kết nối với điện thoại bên kia?",
+ "和 {0} 上的双机对话连起来：你说的话会显示在对方手机上，对方说的显示在这里。": "Tham gia cuộc trò chuyện hai máy trên {0}: lời bạn nói hiện trên máy bên kia, lời họ nói hiện ở đây.",
+ "连上后两边语言按对方手机设置，结束后改回来；只传连上之后说的话。": "Khi kết nối, hai ngôn ngữ theo cài đặt của máy bên kia và trở lại như cũ khi kết thúc. Chỉ chia sẻ những gì nói sau khi kết nối."
 }

@@ -525,6 +525,7 @@ fun ConversationScreen(
     if (pairOpen) {
         PairDialog(controller, onDismiss = { pairOpen = false })
     }
+    PairJoinConfirm(controller, onJoined = { pairOpen = true })
     if (summaryOpen) {
         SummaryDialog(controller, onDismiss = { summaryOpen = false })
     }
