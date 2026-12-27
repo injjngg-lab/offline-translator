@@ -773,9 +773,11 @@ class OfflineTranslator(
     ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, lead, seam, ZhOut.partial(to, onPartial)))
 
     private suspend fun translateStreamingRaw(
-        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, onPartial: (String) -> Unit,
+        heard: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, onPartial: (String) -> Unit,
     ): String =
         withContext(Dispatchers.Default) {
+            // A7（12-27）：口吃重复、填充词只从喂给翻译的文字里去掉，屏幕上的原文照旧（文件翻译在识别后已经清过，再清一次结果不变）
+            val text = forMt(heard, from)
             val t0 = System.nanoTime()
             ensureLoaded()
             lastLoadNs = System.nanoTime() - t0
@@ -796,6 +798,13 @@ class OfflineTranslator(
             }
             ""
         }
+
+    /** 对话送翻译前的口语清理（A7）：中文去口吃重复，英语去 uh/um 和口吃重复；清完是空的就用原文 */
+    private fun forMt(text: String, from: Lang): String = when (from) {
+        Lang.ZH -> com.offlinetranslator.app.asr.ZhDisfluency.clean(text)
+        Lang.EN -> com.offlinetranslator.app.asr.EnDisfluency.clean(text)
+        else -> text
+    }.ifBlank { text }
 
     /** [plan]（判断这句在不在成人语境，含打分小模型）并记下耗时，“每句耗时”显示用 */
     private fun timedPlan(text: String, from: Lang, to: Lang): Pair<Boolean, List<String>> {
