@@ -239,7 +239,7 @@ VoxNexus 原版对比混元 1.8B，COMET 全部持平或更高（俄→中 成�
 
 核对表 docs/acceptance/model-call-audit.md。已修：混元 1.8B / MiLMMT 对话模板、MiLMMT 中文语言名、Gemini 温度。以下会动选型数字，按先后：
 1. **老挝↔中按新拼法重比 MiLMMT 与混元**（大规模测试集，R53）：MiLMMT 修模板后本机子集合格率涨 2–10 点，原先“老挝→中一律 MiLMMT、中→老挝看档位”的路由要按新数字重定。云端 mt-big-eval，几小时。
-2. **混元上文提示词**：旧“参考上面的信息…”（HY-MT1.5）vs Hy-MT3“【背景信息】…”；上文标说话人 vs 不标（谁对谁）。长对话测试集 + 成人忠实度（施受方向）。
+2. **混元上文提示词**：旧“参考上面的信息…”（HY-MT1.5）vs Hy-MT3“【背景信息】…”；上文标说话人 vs 不标（谁对谁）。长对话测试集 + 成人忠实度（施受方向）。 **12-27 在做**（长段线，PR 190）：tests/natural/ctx_style.py + 工作流 ctx-style.yml，普通对话约 4100 句两种写法译文不同的送 Claude 盲评（上限 8 美元），成人用 mt_big 两句以上条目一句句翻比 chrF/关键词，同时量每句耗时；“上文标说话人”这次不比。官方写法出处：Hy-MT3 README“Structured Data 2”（没有“只输出译文”那句，要看会不会多出说明）。
 3. **SenseVoice 按键模式固定语种**（zh / ko）vs auto：整链路测试干净/外放/嘈杂。
 4. **Qwen3-ASR 强制 Chinese**、最多输出 128→256：整链路普通话高质量档。
 5. **拍照认字飞桨模型 RGB vs BGR**：ocr_bench 加开关比一次，差得明显就改 App 一行。

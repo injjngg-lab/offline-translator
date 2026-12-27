@@ -39,6 +39,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("paper"); ap.add_argument("out")
     ap.add_argument("--raters", type=int, default=2); ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--max-usd", type=float, default=0, help="预计花费超过这个数就不提交（0 = 不限）")
     a = ap.parse_args()
     import anthropic
     from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
@@ -56,6 +57,8 @@ def main():
     print(f"{len(its)} 题 × {a.raters} 位 = {len(reqs)} 次，预计约 ${est:.2f}（模型 {MODEL}，批量半价）")
     if a.dry:
         return
+    if a.max_usd and est > a.max_usd:
+        sys.exit(f"预计 ${est:.2f} 超过上限 ${a.max_usd:.2f}，不提交")
     import os
     k = os.environ.get("ANTHROPIC_API_KEY", "")
     # 只报密钥的类型，不打印内容：控制台 API 密钥以 sk-ant-api 开头；sk-ant-oat 是订阅登录令牌，不能当 API 密钥用
