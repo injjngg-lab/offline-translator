@@ -574,7 +574,8 @@ class ModelCatalogTest {
         val noTiny = { p: ModelPack -> p.id != ModelCatalog.ASR_LO_TINY.id }
         assertEquals("TinyASR 没下载", ModelCatalog.ASR_LO_FC, ModelCatalog.draftAsrPackFor(Lang.LO, noTiny))
         assertEquals(ModelCatalog.ASR_LO, ModelCatalog.draftAsrPackFor(Lang.LO) { noTiny(it) && it.id != ModelCatalog.ASR_LO_FC.id })
-        assertEquals("普通话草稿用 SenseVoice（D-035L）", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.draftAsrPackFor(Lang.ZH) { true })
+        assertEquals("普通话草稿和定稿一样用小米（A3）", ModelCatalog.ASR_ZH_XM, ModelCatalog.draftAsrPackFor(Lang.ZH) { true })
+        assertEquals("小米没下（高质量档）：SenseVoice 顶上", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.draftAsrPackFor(Lang.ZH) { it.id != ModelCatalog.ASR_ZH_XM.id })
         Lang.entries.filter { it != Lang.LO && it != Lang.ZH }.forEach { l ->
             assertEquals(ModelCatalog.asrPackFor(l, QualityTier.STANDARD), ModelCatalog.draftAsrPackFor(l) { true })
         }

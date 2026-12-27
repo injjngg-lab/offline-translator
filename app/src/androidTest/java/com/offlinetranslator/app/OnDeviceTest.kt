@@ -184,7 +184,7 @@ class OnDeviceTest {
                 assertTrue("普通话识别结果没有标点：$text", text.last() in "。？")
                 val draft = rec.recognizeDraft(lang, readWav16k(wav))
                 log("草稿 $name [${rec.lastDraftModel}]: $draft")
-                assertEquals("普通话草稿该用 SenseVoice", ModelCatalog.ASR_SENSEVOICE.id, rec.lastDraftModel)
+                assertEquals("普通话草稿和定稿一样用小米（A3）", ModelCatalog.ASR_ZH_XM.id, rec.lastDraftModel)
                 // 小米一次最多听 20 秒，超了原生库会让 App 退出：一口气 25 秒、零点零几秒都不许崩，25 秒那句每一遍都要在
                 val one = readWav16k(wav)
                 val n = 25 * 16000 / one.size + 1

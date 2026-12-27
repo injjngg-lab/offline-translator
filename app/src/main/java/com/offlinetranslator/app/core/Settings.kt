@@ -531,16 +531,21 @@ class Settings(context: Context) {
         get() = prefs.getInt("bubbleViewV2", 2).coerceIn(0, 4)
         set(v) = prefs.edit().putInt("bubbleViewV2", v).apply()
 
-    /** 对话文字大小（R75，用户 12-23：“字号选择小，但高亮的文字还是非常大”）“字号现在选到最小，可能还是有点大…调整的范围”）：
-     * 0 特小、1 小、2 标准、3 大、4 特大；原文、译文、突出的大字一起变 */
     /** 对话页顶栏放哪些按钮、什么顺序（ui/BarLayout parseBar；没设过=默认四个） */
     var topBar: String?
         get() = prefs.getString("topBar", null)
         set(v) = prefs.edit().putString("topBar", v).apply()
 
+    /** 对话文字大小（R75，用户 12-23：“字号选择小，但高亮的文字还是非常大”）“字号现在选到最小，可能还是有点大…调整的范围”）：
+     * 按百分比存（[BUBBLE_FONT_MIN]～[BUBBLE_FONT_MAX]，每 [BUBBLE_FONT_STEP] 一档），原文、译文、突出的大字一起变。
+     * 用户 12-27“当前的字体选项档还是太少了”→ 原来 5 档（72/85/100/120/140%）改成拖动条，两头都放宽，默认仍是最小。
+     * 老设置：自己挑过 小～特大 的照原来的大小换算；没挑过（特小，也是原来的默认）跟着新的最小 */
     var bubbleFont: Int
-        get() = prefs.getInt("bubbleFontV2", 0).coerceIn(0, 4)   // 默认 0：用户 12-23“然后字体默认是最小”
-        set(v) = prefs.edit().putInt("bubbleFontV2", v).apply()
+        get() {
+            if (prefs.contains("bubbleFontPct")) return prefs.getInt("bubbleFontPct", BUBBLE_FONT_MIN).coerceIn(BUBBLE_FONT_MIN, BUBBLE_FONT_MAX)
+            return when (prefs.getInt("bubbleFontV2", 0)) { 1 -> 85; 2 -> 100; 3 -> 120; 4 -> 140; else -> BUBBLE_FONT_MIN }
+        }
+        set(v) = prefs.edit().putInt("bubbleFontPct", v.coerceIn(BUBBLE_FONT_MIN, BUBBLE_FONT_MAX)).apply()
 
     /** 长段话不分小段、整段显示（R74，用户 12-23：“默认是这种短的，然后可以选择长的”）；默认关 = 分成短小段，原文挨着译文 */
     var longParas: Boolean
@@ -657,6 +662,10 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     companion object {
+        /** 对话文字大小范围（百分比）：原来最小 72%（原文约 11.5sp），最大 140% */
+        const val BUBBLE_FONT_MIN = 60
+        const val BUBBLE_FONT_MAX = 180
+        const val BUBBLE_FONT_STEP = 5
         /** 自动：每种模型用测下来最准的句数（[FAST_AUTO_TURNS] / [HQ_AUTO_TURNS]） */
         const val CONTEXT_AUTO = -1
         /** 翻译带前文几句的可选档（设置 → 翻译），第一项是自动 */

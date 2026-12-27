@@ -155,12 +155,23 @@ fun FileTranslateScreen(
                 // 不做“初稿 + 后台精修”两遍
                 val label = if (accurate) tr("准确") else tr("快速")
                 var n = 0
-                try { for (p in pieceQueue) {
+                // C7 第 2 项（12-27）：识别跑在翻译前面，最多先认好 3 句（识别和翻译各用各的核，录音越长省得越多）；
+                // 翻译仍一句接一句、带前几句上文，结果和原来一样。句子从边解码边切的队列里来（C8）
+                val heard = kotlinx.coroutines.channels.Channel<Triple<FileSegmenter.Piece, Lang, String>>(3)
+                try { kotlinx.coroutines.coroutineScope {
+                  launch(Dispatchers.Default) {
+                    try {
+                        for (p in pieceQueue) {
+                            val (l, t) = controller.recognizeClip(spoken, p.samples, accurate)
+                            heard.send(Triple(p, l, t))
+                        }
+                    } finally { heard.close() }
+                  }
+                  for ((p, lang, text) in heard) {
                     n++
                     phase = tr("{0}：识别、翻译第 {1} 句（录音第 {2}）", label, n, FilePlan.clock(p.start.toLong()))
                     val total = streamed?.sourceSeconds ?: if (readFrac > 0.01f) readSec / readFrac else 0.0
                     if (total > 0) progress = (p.start / total).toFloat().coerceIn(0f, 0.99f)
-                    val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(spoken, p.samples, accurate) }
                     if (text.isBlank()) continue
                     val to = if (lang == my) partner else my
                     val idx = lines.size
@@ -176,6 +187,7 @@ fun FileTranslateScreen(
                         null
                     }
                     if (idx < lines.size) lines[idx] = lines[idx].copy(translation = tr.orEmpty(), failed = tr.isNullOrBlank())
+                  }
                 } } finally {
                     // 停止、出错时让解码那边别再往队列里塞、马上收尾
                     pieceQueue.cancel()

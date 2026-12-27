@@ -3,6 +3,7 @@ package com.offlinetranslator.app
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.LiveDraft
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,6 +18,25 @@ class LiveDraftTest {
         assertEquals(listOf("Well, I think we should go,") to "because it is late.",
             LiveDraft.clauses("Well, I think we should go, because it is late.", Lang.EN))
         assertEquals(emptyList<String>() to "", LiveDraft.clauses("", Lang.ZH))
+    }
+
+    @Test
+    fun followGivesFixedSourceAndTranslation() {
+        // I1：续翻时把已固定的原文和已上屏的译文当开头；没有固定的不给
+        val was = LiveDraft.FOLLOW
+        LiveDraft.FOLLOW = true
+        try {
+        val d = LiveDraft(Lang.EN, Lang.ZH)
+        assertEquals(null, d.follow())
+        d.putFixed("Well, I think we should go,", "嗯，我觉得我们该走了，")
+        assertEquals("Well, I think we should go, " to "嗯，我觉得我们该走了，", d.follow())
+        val z = LiveDraft(Lang.ZH, Lang.EN)
+        z.putFixed("我们今天下午去公园散步，", "We're going for a walk in the park this afternoon,")
+        assertEquals("我们今天下午去公园散步，" to "We're going for a walk in the park this afternoon,", z.follow())
+        // 太长的老句子不带（只带最近 FOLLOW_UNITS 以内的）
+        z.putFixed("一".repeat(LiveDraft.FOLLOW_UNITS + 1) + "，", "long")
+        assertEquals(null, z.follow())
+        } finally { LiveDraft.FOLLOW = was }
     }
 
     @Test
@@ -215,5 +235,44 @@ class LiveDraftTest {
         assertEquals(listOf("开放时间早上9点至下午5点。" to "Opening hours are from 9 a.m. to 5 p.m."), d.finish("开放时间早上9点至下午5点。", withTail = true))
         assertEquals(null, d.finish("开饭时间早上9点至下午5点。", withTail = true).last().second)
         assertEquals(null, d.finish("开放时间早上9点至下午5点。").last().second)
+    }
+
+    @Test
+    fun alignHandsWholeStableSourceAndKeepsWhatIsShown() {
+        // I2（D-038L）：按注意力定译文时，两次一致的全部原文整段交出去，不等标点；定下的译文接着往后长，不回头改
+        val d = LiveDraft(Lang.ZH, Lang.EN, eager = true, steady = true, align = true)
+        assertTrue(d.aligning)
+        d.feed("我们今天下午去公园")
+        val t = d.feed("我们今天下午去公园散步")
+        assertTrue(t.fixed.isEmpty() && t.tail.isEmpty())
+        assertTrue(t.aligned.isNotEmpty() && "我们今天下午去公园散步".startsWith(t.aligned))
+        d.putAligned("This afternoon we")
+        assertEquals("This afternoon we" to 0, d.translation())
+        assertEquals("This afternoon we", d.alignedSoFar())
+        // 原文长了才再问，没长不白翻
+        assertEquals("我们今天下午去公园散步", d.feed("我们今天下午去公园散步").aligned)
+        assertEquals("", d.feed("我们今天下午去公园散步").aligned)
+        d.feed("我们今天下午去公园散步，然后一起吃饭")
+        val u = d.feed("我们今天下午去公园散步，然后一起吃饭吧")
+        assertTrue(u.aligned.length > t.aligned.length)
+        d.putAligned("went for a walk in the park,")
+        assertEquals("This afternoon we went for a walk in the park,", d.translation().first)
+        assertEquals(1, d.paras("我们今天下午去公园散步，然后一起吃饭吧").size)
+        // 定稿不沿用草稿译文（整句重翻）
+        assertTrue(d.finish("我们今天下午去公园散步，然后一起吃饭吧。", withTail = true).all { it.second == null })
+        // 翻不了时改回按小半句：已定下的作废
+        d.dropAlign()
+        assertFalse(d.aligning)
+        assertEquals("", d.translation().first)
+        // 不是“只出定下来的”时不开
+        assertFalse(LiveDraft(Lang.ZH, Lang.EN, eager = true, steady = false, align = true).aligning)
+    }
+
+    @Test
+    fun alignSafeDropsHalfWord() {
+        assertEquals("I think", LiveDraft.alignSafe("I think we", Lang.EN))
+        assertEquals("I think,", LiveDraft.alignSafe("I think,", Lang.EN))
+        assertEquals("", LiveDraft.alignSafe("Well", Lang.EN))
+        assertEquals("我们今天", LiveDraft.alignSafe("我们今天", Lang.ZH))
     }
 }

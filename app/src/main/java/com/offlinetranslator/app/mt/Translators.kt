@@ -582,6 +582,32 @@ class OfflineTranslator(
         return plainVnx(out, from, to, adult)
     }
 
+    /**
+     * I2（D-038L）：边说边出的草稿译文按小模型的注意力定（AlignAtt）。[text] 是这一段两次识别一致的全部原文，
+     * [prefix] 是已经上屏的草稿译文；返回接在后面、原文到目前为止撑得住的那截（可能为空）。
+     * 不适用（方向不在 [ALIGN_DIRECTIONS]、成人语境、高质量档、快模型没加载、专名要占位符）返回 null，调用方改回按小半句翻。
+     * 新词直接换成译法（不用占位符：只出一截时占位符可能断在半中间）；英文译文最后一个词可能只出了半个，没有标点收尾就去掉。
+     */
+    fun translateAligned(text: String, from: Lang, to: Lang, prefix: String): String? {
+        if (!ALIGN || "${from.code}-${to.code}" !in ALIGN_DIRECTIONS || text.isBlank()) return null
+        if (AdultContext.forced || AdultContext.peek(text, from)) return null
+        if (!vnxEligible(text, from, to, adult = false, asDraft = true)) return null
+        val v = vnxModel(false)
+        if (v == 0L) return null
+        val words = NewWords.mixPlFor(forMt(text, from), from, to)
+        val (named, inserted) = ProperNames.mixFor(words, from, to, 0)
+        if (inserted.any { it.ph.isNotEmpty() }) return null
+        val input = SpokenNumbers.normalize(named, from)
+        val raw = VnxBridge.nativeTranslateAligned(v, input, from.code, to.code, prefix.trim().ifEmpty { null }, ALIGN_FRAMES)?.trim() ?: return null
+        alignCalls++
+        val out = (if (raw.isEmpty()) raw else ProperNames.fixOutput(raw, inserted, from, to) ?: return null).let { com.offlinetranslator.app.core.LiveDraft.alignSafe(it, to) }
+        if (out.isNotEmpty() && unusable(out, text)) return null
+        return plainVnx(out, from, to, adult = false)
+    }
+
+    /** I2 调用次数（诊断记录看耗电） */
+    @Volatile var alignCalls = 0
+
     /** 快模型翻一次；有 [ctx] 就把前文和它的译文一起给它，只取本句的译文（D-002N）。带前文没翻出来（太长等）就单独翻 */
     private fun vnxCall(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? =
         com.offlinetranslator.app.core.PowerStats.track("翻译（快速档小模型）") { vnxCallImpl(v, input, from, to, ctx, onText) }
@@ -791,13 +817,16 @@ class OfflineTranslator(
      * [seam]：这段接着一口气说太久被硬切的上一段（D-007E 拼接再截，[com.offlinetranslator.app.core.TurnWindow.seamFor]），上一段原文。
      */
     suspend fun translateStreaming(
-        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null, onPartial: (String) -> Unit,
-    ): String = ZhOut.finish(from, to, text, translateStreamingRaw(text, from, to, history, lead, seam, ZhOut.partial(from, to, text, settings, onPartial)), settings)
+        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null,
+        follow: VnxContext? = null, onPartial: (String) -> Unit,
+    ): String = ZhOut.finish(from, to, text, translateStreamingRaw(text, from, to, history, lead, seam, follow, ZhOut.partial(from, to, text, settings, onPartial)), settings)
 
     private suspend fun translateStreamingRaw(
-        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, onPartial: (String) -> Unit,
+        heard: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, follow: VnxContext?, onPartial: (String) -> Unit,
     ): String =
         withContext(Dispatchers.Default) {
+            // A7（12-27）：口吃重复、填充词只从喂给翻译的文字里去掉，屏幕上的原文照旧（文件翻译在识别后已经清过，再清一次结果不变）
+            val text = forMt(heard, from)
             val t0 = System.nanoTime()
             ensureLoaded()
             lastLoadNs = System.nanoTime() - t0
@@ -812,12 +841,19 @@ class OfflineTranslator(
             var plan0 = guess ?: timedPlan(text, from, to)
             while (true) {
                 val gate = if (planned != null && plan0 === guess) SpecGate(guess, planned) else null
-                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial, seam)
+                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial, seam, follow)
                 if (out != null) return@withContext out
                 plan0 = gate!!.real()   // 猜错了：按真正的方案重翻（前面没往外送过任何字）
             }
             ""
         }
+
+    /** 对话送翻译前的口语清理（A7）：中文去口吃重复，英语去 uh/um 和口吃重复；清完是空的就用原文 */
+    private fun forMt(text: String, from: Lang): String = when (from) {
+        Lang.ZH -> com.offlinetranslator.app.asr.ZhDisfluency.clean(text)
+        Lang.EN -> com.offlinetranslator.app.asr.EnDisfluency.clean(text)
+        else -> text
+    }.ifBlank { text }
 
     /** [plan]（判断这句在不在成人语境，含打分小模型）并记下耗时，“每句耗时”显示用 */
     private fun timedPlan(text: String, from: Lang, to: Lang): Pair<Boolean, List<String>> {
@@ -877,7 +913,7 @@ class OfflineTranslator(
     /** 按方案逐段流式翻译；[gate] 不为空时第一段先扣住译文，猜错返回 null（调用方按真正的方案重翻） */
     private fun streamPieces(
         plan0: Pair<Boolean, List<String>>, from: Lang, to: Lang, history: List<Turn>, lead: String?, job: Job?, gate: SpecGate?,
-        onPartial0: (String) -> Unit, seam: String? = null,
+        onPartial0: (String) -> Unit, seam: String? = null, follow: VnxContext? = null,
     ): String? {
             val (adult, pieces0) = plan0
             // D-007E 拼接再截：硬切后的这段，第一句单独拿出来和上一段最后一句接着翻（[seamTranslate]），剩下的照常
@@ -920,7 +956,9 @@ class OfflineTranslator(
                 }
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
                 // D-002N：对话里新起的一句带上前两句一起翻（长段后面几段有 lead / seam，走各自的办法）
-                val vctx = if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
+                // I1：屏幕草稿接着已上屏的草稿译文续翻（follow = 已固定的原文和译文），只用在草稿，正式译文照旧整句翻
+                val vctx = if (index == 0 && follow != null && !adult) follow
+                else if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
                     (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns) else null
                 val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult, vctx) { part0 ->
                     val part = part0.trimStart()
@@ -1189,6 +1227,8 @@ class OfflineTranslator(
          * 混元官方的“上下文翻译”模板：前几句原文放在前面（不翻译），帮模型认出人名、补出省略的主语、统一人称和语气。
          * 必须与 tests/asian4/mt_eval.py 的 ctx_prompt 一致。只在涉及中文时用（模板是中文的，其他方向没测过）。
          * 日韩泰越↔中 920 句实测（COMET）：1.8B 带前 2 句 +0.4～0.7，每句多约 0.3 秒（CI）。
+         * 12-27 和 Hy-MT3 官方的“【背景信息】…请结合背景信息将以下文本翻译为…【待翻译文本】”比过（普通 2530 句盲评、成人 1749 条）：
+         * 整句意思对 75.5% 对 73.9%、成人 chrF 37.3 对 37.0、速度一样，新写法不比这个好，保留（tests/natural/ctx_style.py）。
          */
         private fun contextPrompt(text: String, to: Lang, context: List<String>, note: String = ""): String =
             context.joinToString("\n") + "\n参考上面的信息，把下面的文本翻译成${to.chineseName}$note，注意不需要翻译上文，也不要额外解释：\n" + text
@@ -1300,6 +1340,16 @@ class OfflineTranslator(
          */
         /** 英语句子里有词表认不出的大写专名时要不要交混元（D-007E 起不交，见 vnxEligible） */
         const val EN_UNLISTED_NAME_TO_MAIN = false
+
+        /**
+         * I2（D-038L）：边说边出的草稿译文按小模型注意力定（[translateAligned]）。离线回放（RAMC 中文真人对话 139 段，每 0.5 秒一稿）：
+         * 中译英 草稿出现的段 61→99、开口到第一截译文中位 3.5→1.0 秒、定稿时草稿被改掉的词 26%→15%；
+         * 英译中盲评不比现在好（6 好 9 差 17 平），先只开中译英。
+         */
+        @Volatile var ALIGN = true
+        val ALIGN_DIRECTIONS = setOf("zh-en")
+        /** 某个词主要看的是原文最后几个词元就停（回放比过 1/2/3，3 最稳：草稿出现得一样早、改得最少） */
+        const val ALIGN_FRAMES = 3
 
         fun hasUnlistedEnName(text: String, to: Lang): Boolean = hasEnName(if (to == Lang.ZH) ProperNames.coveredFor(text) else text)
 

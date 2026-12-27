@@ -1345,5 +1345,8 @@
  "连接": "Kết nối",
  "连接对方手机？": "Kết nối với điện thoại bên kia?",
  "和 {0} 上的双机对话连起来：你说的话会显示在对方手机上，对方说的显示在这里。": "Tham gia cuộc trò chuyện hai máy trên {0}: lời bạn nói hiện trên máy bên kia, lời họ nói hiện ở đây.",
- "连上后两边语言按对方手机设置，结束后改回来；只传连上之后说的话。": "Khi kết nối, hai ngôn ngữ theo cài đặt của máy bên kia và trở lại như cũ khi kết thúc. Chỉ chia sẻ những gì nói sau khi kết nối."
+ "连上后两边语言按对方手机设置，结束后改回来；只传连上之后说的话。": "Khi kết nối, hai ngôn ngữ theo cài đặt của máy bên kia và trở lại như cũ khi kết thúc. Chỉ chia sẻ những gì nói sau khi kết nối.",
+ "语音只在本机识别，不会自动上传；本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在设置的“问题反馈”里关掉。只有在设置里主动开启“联网增强”后，要翻译的文字才会发送到你自己选择的服务商。": "Giọng nói chỉ được nhận dạng trên máy này, không tự động tải lên. Máy giữ vài chục đoạn ghi âm gần nhất để tìm lỗi, chỉ gửi khi bạn nhấn “Tải lên dữ liệu chẩn đoán”; có thể tắt ở “Phản hồi sự cố” trong Cài đặt. Chỉ khi bạn tự bật tính năng trực tuyến trong Cài đặt, văn bản cần dịch mới được gửi tới nhà cung cấp bạn chọn.",
+ "语音只在本机识别，不会自动上传；对话记录只存在本机。本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在“问题反馈”里关掉": "Giọng nói chỉ được nhận dạng trên máy này, không tự động tải lên; lịch sử hội thoại chỉ ở trong máy. Máy giữ vài chục đoạn ghi âm gần nhất để tìm lỗi, chỉ gửi khi bạn nhấn “Tải lên dữ liệu chẩn đoán”. Có thể tắt trong “Phản hồi sự cố”",
+ "原文、译文和突出的大字一起变；左右拖动调大小": "Bản gốc, bản dịch và chữ lớn nổi bật thay đổi cùng nhau; kéo để chỉnh cỡ chữ"
 }

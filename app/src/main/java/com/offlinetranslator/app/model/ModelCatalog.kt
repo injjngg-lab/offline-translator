@@ -904,12 +904,13 @@ object ModelCatalog {
     /**
      * 边说边出草稿用的快模型：标准档那个。韩语、老挝语的 TinyASR 没下载或用不了时走 [usableAsrPackFor] 的退路——
      * 老挝语先老挝 FastConformer，最后才是出泰文的泰语 Zipformer（免得草稿先出一串泰文、定稿才换成老挝文，R94 同类问题）。
-     * 普通话也例外：草稿要另建一份识别器，SenseVoice 自带标点、只占一半内存，草稿停顿后反正换成 [ASR_ZH_XM] 的准确版。
+     * 普通话草稿原来用 SenseVoice（自带标点、内存小），A3（12-27）起和定稿一样用 [ASR_ZH_XM]：真人中文对话 442 句回放，
+     * 停顿后换上准确版时改掉的字 386→185，草稿错字率 6.18%→5.02%，每次识别还快约三成；切段线盲评切坏分不出差别。
+     * 小米不出标点，屏幕草稿照定稿一样过 ZhPunct（切段那条路不加标点）。高质量档没下小米时仍用 SenseVoice。
      * R96：中英日韩的专用快模型没下载（比如只用高质量档）→ SenseVoice 顶上，不至于整段没有草稿。
      */
     fun draftAsrPackFor(lang: Lang, installed: (ModelPack) -> Boolean): ModelPack =
-        if (lang == Lang.ZH && installed(ASR_SENSEVOICE)) ASR_SENSEVOICE
-        else usableAsrPackFor(lang, QualityTier.STANDARD, installed)
+        usableAsrPackFor(lang, QualityTier.STANDARD, installed)
             .let { if (!installed(it) && lang in SENSEVOICE_LANGS && installed(ASR_SENSEVOICE)) ASR_SENSEVOICE else it }
 
     /**
