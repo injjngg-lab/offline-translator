@@ -41,6 +41,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.BatterySaver
@@ -359,6 +360,9 @@ fun SettingsScreen(
                             }
                         }
                         SettingsGroup(tr("全部设置")) {
+                            // R114 语言管理：常用语言、各语言模型下载/删除
+                            NavRow(tr("语言管理"), tr("常用语言、下载或删除各语言的模型"), Icons.Outlined.Translate, tr("{0} 种", s.commonLangs.size)) { go("languages") }
+                            RowDivider()
                             NavRow(tr("对话与录音"), tr("按键方式、停顿多久算说完、切到别的应用时继续听"), Icons.Outlined.TouchApp) { go("talk") }
                             RowDivider()
                             NavRow(tr("显示"), tr("显示原文还是译文、文字大小、长段分段、淡色字"), Icons.Outlined.Visibility) { go("display") }
@@ -1042,6 +1046,7 @@ fun SettingsScreen(
                             }
                         }
                     }
+                    "languages" -> LanguageManager(controller)
                     "about" -> {
                         SettingsGroup(tr("关于")) {
                             SettingRow(title = tr("版本"), icon = Icons.Outlined.Info) {
@@ -1360,6 +1365,7 @@ private fun bubbleViewLabel(v: Int) = when (v) {
 
 /** 设置子页的标题，和首页“全部设置”里的入口名一致 */
 private fun settingsPageTitle(p: String) = when (p) {
+    "languages" -> tr("语言管理")
     "talk" -> tr("对话与录音")
     "display" -> tr("显示")
     "speak" -> tr("朗读")

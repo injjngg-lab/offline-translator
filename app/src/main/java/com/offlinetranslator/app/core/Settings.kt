@@ -114,6 +114,21 @@ class Settings(context: Context) {
         set(v) { if (v != partnerLang) diagSetting("partnerLang", v.code); prefs.edit().putString("partnerLang", v.code).apply() }
 
     /**
+     * 常用语言（R114，用户 12-27）：首次打开时勾选、设置→语言管理里增删；这些语言的模型自动下载，对话页选语言只列它们。
+     * 没存过（老用户）= 当前这对，行为和以前一样。读出来总带上当前这对（这对的模型一定要留着）。
+     */
+    var commonLangs: Set<Lang>
+        get() = (com.offlinetranslator.app.model.LanguagePacks.decode(prefs.getString("commonLangs", null)) + myLang + partnerLang)
+        set(v) {
+            val s = com.offlinetranslator.app.model.LanguagePacks.encode(v + myLang + partnerLang)
+            if (s != prefs.getString("commonLangs", null)) diagSetting("commonLangs", s)
+            prefs.edit().putString("commonLangs", s).apply()
+        }
+
+    /** 存过常用语言没有（首次引导页据此决定默认只勾中文） */
+    val commonLangsChosen: Boolean get() = prefs.contains("commonLangs")
+
+    /**
      * 离线模型档位：STANDARD 体积小、速度快；HIGH 用更大更准的模型（识别、翻译、朗读按语种各自选择）。
      * 默认按手机内存自动选择（≥ 12GB 用高质量）。
      */

@@ -817,6 +817,17 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun defaultExtras() =
         ModelCatalog.defaultExtrasFor(settings.listenDiarize, listOf(settings.myLang, settings.partnerLang), settings.qualityTier, models::isInstalled)
 
+    /** 当前这对、这一档要的全部模型（必需 + 默认一起下 + 拍照认字），R114 */
+    fun pairAllPacks() = com.offlinetranslator.app.model.LanguagePacks.forLangs(
+        listOf(settings.myLang, settings.partnerLang), settings.qualityTier, settings.mtModelUrl, settings.listenDiarize, models::isInstalled,
+    )
+
+    /** 全部常用语言这一档要的模型，当前这对排前面（后台排队下载用），R114 */
+    fun commonAllPacks() = com.offlinetranslator.app.model.LanguagePacks.orderForDownload(
+        pairAllPacks(),
+        com.offlinetranslator.app.model.LanguagePacks.forLangs(settings.commonLangs, settings.qualityTier, settings.mtModelUrl, settings.listenDiarize, models::isInstalled),
+    )
+
     /** 当前语言组合能否用自动模式 */
     fun canAutoDetect() = SpeechRecognizer.canAutoDetect(settings.myLang, settings.partnerLang)
 

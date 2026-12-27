@@ -1093,6 +1093,8 @@ D-005 做完后的缺口分三块，排序按它们来：
 
 ## 六、资料与取舍（R26：先搜资料再动手；每轮开工前、分析结果时、增减测试集前都补）
 
+**D-001LM 常用语言多选和语言管理（12-27）资料与取舍**：谷歌翻译 App 的离线语言（support.google.com/translate/answer/6142473）每种语言一行、显示大小、点下载/删除、默认只在 Wi-Fi 下；ML Kit 翻译（developers.google.com/ml-kit/language/translation/android）按语言单独下载/删除模型。用了：一行一种语言、状态+大小、Wi-Fi 才自动下、移动数据先问。没照搬：他们一门语言一个包，我们一门语言要识别/草稿/吵时/翻译/朗读/认字好几个包且有共用，所以删除时只删“这门语言加进来才多出来的”（两档都算），清单从 ModelCatalog 现有选型函数拼，不另写一份模型表，免得以后换模型漏改。
+
 **D-001R 俄语选型（12-26）资料与取舍**：识别看了 Sber GigaAM v3/v4（官方报告 v4 平均错误率约 6%，对比 Whisper large-v3 约 16%）、GigaAM 多语 v2、Vosk 0.54/小模型、T-one（电话场景）、NVIDIA FastConformer/Parakeet v3/Canary v2、Whisper turbo 俄语微调、Omnilingual 300M、Vikhr 俄语识别排行榜；Cohere Transcribe 2 不支持俄语。实测 GigaAM v4 CTC 又准又快，T-one 在外放/嘈杂掉得最多（53/70%），Whisper turbo 俄语微调一直重复不收尾（没进主测）。翻译看了 Hy-MT3（1.8B/7B 去审查）、VoxNexus 0.6B、MiLMMT-46-4B、TranslateGemma 4B、Seed-X 7B、GigaChat 3.1；只有 Hy-MT3-7B 有去审查版。朗读 Piper 俄语音色在 sherpa 2.x 出空音频（缺 eSpeak 前端），MMS 回听错 20% 以上，选 Supertonic 3。
 
 **D-004J 耳机同传模型默认下好（12-25）资料与取舍**：安卓和 Chrome 都有官方的端侧模型分发/管理说明（developer.android.com 的 Play for On-device AI、按需下载界面指南，developer.chrome.com 的内置模型管理），这次只搜到条目、没细读；做法沿用 App 已有的拍照认字模型规则（非计费网络才在后台自动下）。没用的：把声纹模型放进必需清单（老用户更新后会被带去模型页）；几百 MB 以上的识别、翻译模型自动下（占空间，仍由用户点）。

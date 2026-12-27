@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -121,6 +122,10 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
 
     var myLang by remember { mutableStateOf(settings.myLang) }
     var partnerLang by remember { mutableStateOf(settings.partnerLang) }
+    // R114 常用语言（可多选）：第一次打开默认只勾中文，让用户自己勾对方常说的；老用户重走引导时沿用存过的
+    var common by remember {
+        mutableStateOf(if (settings.commonLangsChosen) Lang.entries.filter { it in settings.commonLangs } else listOf(Lang.ZH))
+    }
     var micGranted by remember { mutableStateOf(context.hasMic()) }
     var micDenied by remember { mutableStateOf(false) }
     // 被拒且系统不再弹窗（“不再询问”），只能去系统设置里开
@@ -138,6 +143,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
     fun finish() {
         settings.myLang = myLang
         settings.partnerLang = partnerLang
+        settings.commonLangs = common.toSet()   // 存时总会带上这对
         settings.onboarded = true
         onFinish()
     }
@@ -179,6 +185,20 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
     // 要下模型时把默认一起下的（旁听/耳机同传的声纹模型）也算进清单和大小；必需的都有了就不为它拦着
     val missing = remember(myLang, partnerLang) {
         controller.missingPacks().let { m -> if (m.isEmpty()) m else m + controller.missingExtras() }
+    }
+    // 别的常用语言要补下的（这对之外的），只显示合计，选完后台排队下
+    val others = remember(myLang, partnerLang, common) {
+        val pairIds = (controller.pairAllPacks() + missing).map { it.id }.toSet()
+        com.offlinetranslator.app.model.LanguagePacks.forLangs(
+            (common + myLang + partnerLang).distinct(), settings.qualityTier, settings.mtModelUrl, settings.listenDiarize, controller.models::isInstalled,
+        ).filter { it.id !in pairIds && !controller.models.isInstalled(it) }
+    }
+    fun toggle(l: Lang) {
+        val next = if (l in common) common - l else Lang.entries.filter { it in common || it == l }
+        common = next
+        val (m, p) = com.offlinetranslator.app.model.LanguagePacks.fixPair(next, myLang, partnerLang)
+        myLang = m; partnerLang = p
+        settings.myLang = myLang; settings.partnerLang = partnerLang
     }
 
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
@@ -228,6 +248,8 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                     when (page) {
                         PAGE_WELCOME -> WelcomePage()
                         PAGE_LANGS -> LanguagePage(
+                            common = common,
+                            onToggle = ::toggle,
                             myLang = myLang,
                             partnerLang = partnerLang,
                             onMyLang = { l ->
@@ -253,6 +275,8 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                             myLang = myLang,
                             partnerLang = partnerLang,
                             missing = missing.map { it.title to it.approxMb },
+                            otherLangs = (common - myLang - partnerLang).size,
+                            otherMb = others.sumOf { it.approxMb },
                             freeBytes = remember { runCatching { context.filesDir.usableSpace }.getOrDefault(0L) },
                         )
                     }
@@ -270,9 +294,9 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                 val page = pager.currentPage
                 val primaryLabel = when (page) {
                     PAGE_WELCOME -> tr("开始设置")
-                    PAGE_LANGS -> tr("下一步")
+                    PAGE_LANGS -> if (common.size < 2) tr("至少选两种语言") else tr("下一步")
                     PAGE_MIC -> if (micGranted) tr("下一步") else if (micBlocked) tr("去系统设置开启") else tr("允许使用麦克风")
-                    else -> if (missing.isEmpty()) tr("已就绪，开始使用") else tr("去下载 · {0}", formatSize(missing.sumOf { it.approxMb }))
+                    else -> if (missing.isEmpty()) tr("已就绪，开始使用") else tr("开始下载 · {0}", formatSize(missing.sumOf { it.approxMb }))
                 }
                 Button(
                     onClick = {
@@ -286,6 +310,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                             else -> goTo(page + 1)
                         }
                     },
+                    enabled = page != PAGE_LANGS || common.size >= 2,
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AppColors.Me, contentColor = Color.White),
@@ -307,8 +332,8 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                         page == PAGE_MIC && !micGranted -> TextButton(onClick = { goTo(PAGE_MODELS) }) {
                             Text(tr("暂不允许"), color = AppColors.TextDim, fontSize = AppType.body)
                         }
-                        page == PAGE_MODELS && missing.isNotEmpty() -> Text(
-                            tr("下载完成后即可完全离线使用"),
+                        page == PAGE_MODELS && (missing.isNotEmpty() || others.isNotEmpty()) -> Text(
+                            if (missing.isNotEmpty()) tr("连着 Wi-Fi 会自动在后台下载，下完即可完全离线使用") else tr("其他常用语言的模型会在连着 Wi-Fi 时自动在后台下载"),
                             color = AppColors.TextDim, fontSize = AppType.caption, textAlign = TextAlign.Center,
                         )
                     }
@@ -361,6 +386,8 @@ private fun FeatureChip(icon: androidx.compose.ui.graphics.vector.ImageVector, t
 
 @Composable
 private fun LanguagePage(
+    common: List<Lang>,
+    onToggle: (Lang) -> Unit,
     myLang: Lang,
     partnerLang: Lang,
     onMyLang: (Lang) -> Unit,
@@ -371,28 +398,62 @@ private fun LanguagePage(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
     ) {
         Spacer(Modifier.height(8.dp))
-        PageTitle(tr("你们说什么语言？"), tr("之后可在对话页随时切换"))
-        Spacer(Modifier.height(28.dp))
+        PageTitle(tr("你常用哪些语言？"), tr("可多选，选好的语言会自动下载离线模型；之后可在“设置 → 语言管理”里增删"))
+        Spacer(Modifier.height(24.dp))
+        LangGrid(selected = common.toSet(), accent = AppColors.Me, multi = true, onPick = onToggle)
 
-        SectionLabel(tr("我说"), AppColors.Me)
-        Spacer(Modifier.height(10.dp))
-        LangGrid(selected = myLang, accent = AppColors.Me, onPick = onMyLang)
+        Spacer(Modifier.height(24.dp))
+        if (common.size < 2) {
+            Text(tr("至少再选一种语言：一种你说的，一种对方说的"), fontSize = AppType.body, color = AppColors.Warning)
+        } else {
+            SectionLabel(tr("先用哪两种对话"), AppColors.Text)
+            Spacer(Modifier.height(4.dp))
+            Text(tr("之后可在对话页随时切换"), fontSize = AppType.caption, color = AppColors.TextDim)
+            Spacer(Modifier.height(12.dp))
+            PairChips(tr("我说"), common, myLang, AppColors.Me, onMyLang)
+            Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape).background(AppColors.SurfaceHigh)
+                        .clickable(role = Role.Button, onClick = onSwap)
+                        .semantics { contentDescription = tr("互换语言") },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.SwapVert, null, tint = AppColors.Text)
+                }
+            }
+            PairChips(tr("对方说"), common, partnerLang, AppColors.Partner, onPartnerLang)
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
 
-        Box(Modifier.fillMaxWidth().padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).background(AppColors.SurfaceHigh)
-                    .clickable(role = Role.Button, onClick = onSwap)
-                    .semantics { contentDescription = tr("互换语言") },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Rounded.SwapVert, null, tint = AppColors.Text)
+/** “这次对话”选一种：只在勾选的常用语言里选，横排小圆角块，放不下可左右滑 */
+@Composable
+private fun PairChips(caption: String, langs: List<Lang>, selected: Lang, accent: Color, onPick: (Lang) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
+        Spacer(Modifier.width(8.dp))
+        Text(caption, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text, modifier = Modifier.width(64.dp))
+        Row(
+            Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            langs.forEach { l ->
+                val on = l == selected
+                val shape = RoundedCornerShape(50)
+                Box(
+                    Modifier.heightIn(min = 40.dp).clip(shape)
+                        .background(if (on) accent.copy(alpha = 0.14f) else AppColors.Surface)
+                        .border(BorderStroke(if (on) 2.dp else 1.dp, if (on) accent else AppColors.SurfaceHigh), shape)
+                        .clickable(role = Role.RadioButton) { onPick(l) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(shortLangName(l.label), fontSize = AppType.body, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (on) accent else AppColors.Text, maxLines = 1)
+                }
             }
         }
-
-        SectionLabel(tr("对方说"), AppColors.Partner)
-        Spacer(Modifier.height(10.dp))
-        LangGrid(selected = partnerLang, accent = AppColors.Partner, onPick = onPartnerLang)
-        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -406,14 +467,14 @@ private fun SectionLabel(text: String, color: Color) {
 }
 
 @Composable
-private fun LangGrid(selected: Lang, accent: Color, onPick: (Lang) -> Unit) {
+private fun LangGrid(selected: Set<Lang>, accent: Color, multi: Boolean = false, onPick: (Lang) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // 系统字体很大时一行两个，不然“越南语”只剩“越南”；同一行的格子一样高
         val cols = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f) 2 else 3
         Lang.entries.chunked(cols).forEach { row ->
             Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { lang ->
-                    LangCard(lang, lang == selected, accent, Modifier.weight(1f).fillMaxHeight()) { onPick(lang) }
+                    LangCard(lang, lang in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi) { onPick(lang) }
                 }
                 repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -422,7 +483,7 @@ private fun LangGrid(selected: Lang, accent: Color, onPick: (Lang) -> Unit) {
 }
 
 @Composable
-private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Modifier, onClick: () -> Unit) {
+private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Modifier, multi: Boolean = false, onClick: () -> Unit) {
     val bg by animateColorAsState(
         if (selected) accent.copy(alpha = 0.12f) else AppColors.Surface, tween(AppMotion.ENTER_MS), label = "bg",
     )
@@ -433,7 +494,7 @@ private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Mod
     Box(
         modifier.heightIn(min = 72.dp).clip(shape).background(bg)
             .border(BorderStroke(if (selected) 2.dp else 1.dp, border), shape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .clickable(role = if (multi) Role.Checkbox else Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
         Column(Modifier.align(Alignment.CenterStart)) {
@@ -525,7 +586,7 @@ private fun PromiseRow(text: String) {
 }
 
 @Composable
-private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<String, Int>>, freeBytes: Long) {
+private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<String, Int>>, otherLangs: Int, otherMb: Int, freeBytes: Long) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
     ) {
@@ -533,6 +594,10 @@ private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<Strin
         val total = missing.sumOf { it.second }
         if (missing.isEmpty()) {
             PageTitle(tr("一切就绪"), tr("{0} ⇄ {1} 已可离线使用", myLang.label, partnerLang.label))
+            if (otherMb > 0) {
+                Spacer(Modifier.height(12.dp))
+                HintRow(Icons.Rounded.Download, tr("另外 {0} 种常用语言约 {1}，连着 Wi-Fi 时在后台下载", otherLangs, formatSize(otherMb)), AppColors.TextDim)
+            }
             Spacer(Modifier.height(48.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
@@ -577,13 +642,17 @@ private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<Strin
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(tr("合计"), fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text, modifier = Modifier.weight(1f))
+                Text(tr("这两种合计"), fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text, modifier = Modifier.weight(1f))
                 Text(formatSize(total), fontSize = AppType.source, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
             }
         }
 
         Spacer(Modifier.height(16.dp))
-        val lowSpace = freeBytes > 0 && freeBytes < total * 1024L * 1024L * 3 / 2
+        if (otherMb > 0) {
+            HintRow(Icons.Rounded.Download, tr("另外 {0} 种常用语言约 {1}，这两种下完后接着在后台下", otherLangs, formatSize(otherMb)), AppColors.TextDim)
+            Spacer(Modifier.height(8.dp))
+        }
+        val lowSpace = freeBytes > 0 && freeBytes < (total + otherMb) * 1024L * 1024L * 3 / 2
         HintRow(Icons.Rounded.Wifi, tr("建议连接 Wi-Fi 后下载"), AppColors.TextDim)
         if (freeBytes > 0) {
             Spacer(Modifier.height(8.dp))

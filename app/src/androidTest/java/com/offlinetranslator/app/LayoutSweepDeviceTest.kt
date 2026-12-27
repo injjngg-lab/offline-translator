@@ -267,6 +267,8 @@ class LayoutSweepDeviceTest {
 
     private fun sweep(c: Config) {
         app.settings.onboarded = false
+        // R114：选语言页是多选常用语言，至少两种才能“下一步”；这里预先勾上这对（再加一种，截图看多选的样子）
+        app.settings.commonLangs = setOf(Lang.ZH, c.partner, Lang.JA)
         page(c, "01-welcome") { open() }
         page(c, "02-langs") { tap(tr("开始设置")) }
         page(c, "03-mic") { tap(tr("下一步")) }
@@ -321,7 +323,7 @@ class LayoutSweepDeviceTest {
         page(c, "34-file") { open(); menu(tr("翻译录音/视频")) }
         page(c, "40-settings") { open(); menu(tr("设置")) }
         val subs = listOf(
-            "对话与录音" to "41-talk", "显示" to "42-display", "朗读" to "43-speak", "翻译与词表" to "44-translate",
+            "语言管理" to "40a-languages", "对话与录音" to "41-talk", "显示" to "42-display", "朗读" to "43-speak", "翻译与词表" to "44-translate",
             "速度与模型" to "45-speed", "实时字幕" to "46-caption", "联网增强" to "47-online", "问题反馈" to "48-feedback", "关于" to "49-about",
         )
         for ((title, file) in subs) page(c, file) {
