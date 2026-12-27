@@ -1080,9 +1080,7 @@
  "不参考": "Off",
  "前 {0} 句": "Last {0}",
  "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
-<<<<<<< HEAD
- "原文、译文和突出的大字一起变；左右拖动调大小": "Original, translation and the emphasized large text change together; drag to adjust"
-=======
+ "原文、译文和突出的大字一起变；左右拖动调大小": "Original, translation and the emphasized large text change together; drag to adjust",
  "语音识别：俄语（GigaAM v4）": "Speech recognition: Russian (GigaAM v4)",
  "语音识别：俄语 · 高质量档（GigaAM 多语 v2）": "Speech recognition: Russian · High quality (GigaAM Multilingual v2)",
  "扫码双机对话": "Two-phone chat (QR)",
@@ -1160,5 +1158,4 @@
  "删除全部对话录音？": "Delete all conversation recordings?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "These conversations can no longer get an accurate transcript. Conversation text and existing accurate transcripts are not affected.",
  "已删除全部对话录音": "All conversation recordings deleted"
->>>>>>> c0662345afaa41777a8f9422ac841b7cf9d9ef02
 }

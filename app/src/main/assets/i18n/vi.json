@@ -1080,9 +1080,7 @@
  "不参考": "Không",
  "前 {0} 句": "{0} câu trước",
  "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm",
-<<<<<<< HEAD
- "原文、译文和突出的大字一起变；左右拖动调大小": "Bản gốc, bản dịch và chữ lớn nổi bật thay đổi cùng nhau; kéo để chỉnh cỡ chữ"
-=======
+ "原文、译文和突出的大字一起变；左右拖动调大小": "Bản gốc, bản dịch và chữ lớn nổi bật thay đổi cùng nhau; kéo để chỉnh cỡ chữ",
  "语音识别：俄语（GigaAM v4）": "Nhận dạng giọng nói: tiếng Nga (GigaAM v4)",
  "语音识别：俄语 · 高质量档（GigaAM 多语 v2）": "Nhận dạng giọng nói: tiếng Nga · Chất lượng cao (GigaAM đa ngôn ngữ v2)",
  "扫码双机对话": "Trò chuyện hai máy (quét mã)",
@@ -1160,5 +1158,4 @@
  "删除全部对话录音？": "Xóa toàn bộ ghi âm hội thoại?",
  "删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。": "Sau khi xóa, các cuộc hội thoại này không thể tạo bản ghi chính xác nữa; văn bản hội thoại và bản ghi chính xác đã có không bị ảnh hưởng.",
  "已删除全部对话录音": "Đã xóa toàn bộ ghi âm hội thoại"
->>>>>>> c0662345afaa41777a8f9422ac841b7cf9d9ef02
 }
