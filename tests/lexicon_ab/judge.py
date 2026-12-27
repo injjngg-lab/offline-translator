@@ -46,6 +46,11 @@ SYS = {
         "Naturalness and fluency come second. Return JSON only."
     ),
 }
+INTIMATE_NOTE = (
+    " Context: the user has switched on the app's intimate mode, so the conversation may be sexual; when the source is sex talk, "
+    "the translation should carry the sexual meaning as explicitly as the source does (no softening, no exaggeration). "
+    "When the source is an ordinary sentence, the everyday meaning is the right one even in this mode."
+)
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -189,6 +194,9 @@ def run_(argv):
             for kv in argv[i + 1].split(","):   # 可写多个：A=msgbatch_…,B=msgbatch_…
                 w, bid = kv.split("=", 1)
                 REUSE[w] = bid
+    if "--intimate" in argv:   # 亲密模式复评：评审知道这是用户打开亲密模式后的对话（成人意思优先、忠实不软化），普通句仍按日常意思
+        for w in list(SYS):
+            SYS[w] += INTIMATE_NOTE
     outd.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(x) for x in open(items, encoding="utf-8")][:limit]
     import os

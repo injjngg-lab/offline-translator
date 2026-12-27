@@ -13,6 +13,16 @@
 # e7-formality（12-27，六语线）：用户同意设置“说话口气”默认礼貌 → 混元提示词加“使用敬语/敬体”后，中→韩、中→日准确率掉不掉。
 #     hy18pol = hy18 + MT_FORMALITY=polite。先固定子集（每方向成人/普通各 250），不掉再跑全量。
 # d006e 第二版：加 vnxlex（原版快模型 + 专名词表：英→中专名换占位符、中→英换英文标准译法）和名字测试集 gen/*/normal-names（中→英 757、英→中 745）。
+# # ru-big1（12-27，俄语线 D-002R）：俄↔中 每方向成人约 5400、普通 5500（字幕对照 + 原创，含撞车句）全量，比 App 快速档普通句的 VoxNexus 原版和标准档成人句的混元 1.8B；7B 去审查版另排固定子集。
+# models=hy18 vnxbase
+# subset=full
+# shards=16
+# shards7=6
+# shards_vnx=6
+# dirs=ru-zh,zh-ru
+# pick=
+# comet=1
+# tag=ru-big1
 models=hy18 hy18pol
 subset=fixed
 shards=2

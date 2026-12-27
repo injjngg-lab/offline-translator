@@ -1,3 +1,7 @@
-round=2 # 改这一行触发（D-009W 第 2 轮：换一批没用过的句子 half=b，跑完自动交叉评审并记录）
+round=3 # 改这一行触发（D-010W：139 条成人译法加语境前后在亲密模式下的整句对比，普通句 + 成人台词）
 half=b
-judge_budget=20
+jobs=hy_gate
+cap=120 # 每方向最多几句受影响的句子（12 个方向，最多 1440 句）
+judge_budget=6 # 估约 0.004 美元/句（判官 A Sonnet 5.6 + B Haiku 5.5 + 不一致的 Opus 5.6 裁定），上限 6 美元；两项目本月合计不超 190
+judge_args=--judge-b claude-haiku-5-5 --intimate
+blame=0

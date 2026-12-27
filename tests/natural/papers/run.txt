@@ -5,4 +5,4 @@
 # 2026-12-25-rejudge-contract.txt（已打分，结果在 test-records/natural-context/api）
 # 2026-12-25-rejudge-newwords.txt（已打分，结果在 test-records/natural-context/api）
 # 2026-12-25-vi-punct2.txt 无标点（已打分，结果在 test-records/natural-context/api）
-2026-12-27-g2-nopunct.txt 有标点
+# （已打分，结果在 test-records/natural-context/api）2026-12-27-g2-nopunct.txt 有标点

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
@@ -80,6 +81,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -491,6 +493,10 @@ fun SettingsScreen(
                                     ) notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                                 },
                             )
+                        }
+                        // R110 保存对话录音（用户 12-27 同意默认存最近几次对话，设置里能关、能一键删）
+                        SettingsGroup(tr("对话录音")) {
+                            ConvAudioRows(s)
                         }
                     }
                     "display" -> {
@@ -1840,3 +1846,53 @@ private fun ctxTurnsName(n: Int): String = when {
     n == 0 -> tr("不参考")
     else -> tr("前 {0} 句", n)
 }
+
+
+/** R110：保存对话录音开关 + 删除全部录音（对话记录里的“生成精确记录”用） */
+@Composable
+private fun ConvAudioRows(s: com.offlinetranslator.app.core.Settings) {
+    var save by remember { mutableStateOf(s.saveConvAudio) }
+    var bytes by remember { mutableStateOf(-1L) }
+    var confirm by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) { bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.offlinetranslator.app.refine.ConvAudio.bytes() } }
+    SwitchRow(
+        title = tr("保存对话录音"),
+        subtitle = if (save) tr("对话时把录音存在手机里，用完可在“对话记录”里生成更准、分说话人的精确记录。只留最近 10 段对话，不上传")
+        else tr("不保存录音，对话记录只有对话时的文字"),
+        icon = Icons.Outlined.Mic,
+        checked = save,
+        onCheckedChange = { save = it; s.saveConvAudio = it; com.offlinetranslator.app.refine.ConvAudio.enabled = it },
+    )
+    RowDivider()
+    SettingRow(
+        title = tr("删除全部对话录音"),
+        subtitle = if (bytes > 0) tr("现在占用 {0}；已生成的精确记录保留", formatBytesMb(bytes)) else tr("现在没有保存的录音"),
+        icon = Icons.Outlined.Delete,
+        iconTint = AppColors.Danger,
+        enabled = bytes > 0,
+        onClick = { confirm = true },
+    )
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(tr("删除全部对话录音？")) },
+            text = { Text(tr("删除后这些对话就不能再生成精确记录了，对话文字和已生成的精确记录不受影响。")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = false
+                    scope.launch {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.offlinetranslator.app.refine.ConvAudio.clear() }
+                        bytes = 0L
+                        android.widget.Toast.makeText(ctx, tr("已删除全部对话录音"), android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text(tr("删除"), color = AppColors.Danger) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr("取消")) } },
+        )
+    }
+}
+
+private fun formatBytesMb(bytes: Long): String =
+    if (bytes < 1_000_000) "%.1f MB".format(java.util.Locale.ROOT, bytes / 1_000_000.0) else "%d MB".format(java.util.Locale.ROOT, (bytes + 500_000) / 1_000_000)

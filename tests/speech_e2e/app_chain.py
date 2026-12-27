@@ -43,6 +43,7 @@ M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog
 # 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
+M_RU, M_RU_HQ = "ru-gigaam4", "ru-gigaml2"   # D-001R 俄语两档（App: ModelCatalog.ASR_RU / ASR_RU_HQ，release speech-e2e 的 asr-<名字>.tar.bz2）
 E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
 K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
 
@@ -56,7 +57,7 @@ def model_url(name):
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/{name}.tar.bz2"
     if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_RU_HQ) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
 
@@ -79,9 +80,9 @@ M_TINY_KO, M_TINY_LO = "asr-tiny-ko", "asr-tiny-thlo"
 TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
-                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao"},
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
-             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao"},
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ},
 }
 if TINY_ON:   # 韩语高质量档主模型仍写大号 Cohere（吵时用），安静时 TinyASR 在下面 QUIET_TIER
     ASR_PACKS["standard"].update(ko=M_TINY_KO, lo=M_TINY_LO)
@@ -254,7 +255,7 @@ def ensemble_for(lang, x, tier="standard"):
 
 
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
-WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar"}
+WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
 
 
@@ -359,8 +360,12 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI):   # NeMo CTC（AsrKind.NEMO_CTC）
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU):   # NeMo CTC（AsrKind.NEMO_CTC）
         return so.OfflineRecognizer.from_nemo_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
+    if name == M_RU_HQ:   # D-001R 俄语高质量档：GigaAM 多语 v2（NeMo 转写器，64 维特征，App: ModelCatalog.NEMO_FEAT64）
+        return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                    joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                    model_type="nemo_transducer", feature_dim=64)
     if name in (M_OMNI_300M, M_OMNI_1B) or name in OMNI_CANDS:
         return so.OfflineRecognizer.from_omnilingual_asr_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
     if name == M_ZIP_VI and assets is not None and (assets / "asr/hotwords-vi.txt").exists():
@@ -1175,12 +1180,22 @@ def drop_foreign(text, lang):
     return t if any(c.isalnum() for c in t) else ""
 
 
+def ru_noise_only(text):
+    """D-001R（App: SpeechRecognizer.ruNoiseOnly）：俄语只有不到两个字母、或一半以上是拉丁字母 → 当没听清（GigaAM 纯噪声爱出单个字母/背景英语）"""
+    letters = [c for c in text if c.isalpha()]
+    if len(letters) <= 1:
+        return True
+    return sum(("a" <= c <= "z") or ("A" <= c <= "Z") for c in letters) * 2 > len(letters)
+
+
 def cleanup(text, lang):
     t = _TAG.sub("", text).replace("<unk>", "").strip()
     if lang in ("zh", "ko"):   # Qwen3-ASR 没听出话时漏出的提示词残片
         t = _PROMPT_HEAD.sub("", t)
         t = "" if _PROMPT_ONLY.match(t) else t
     t = drop_foreign(t, lang)
+    if lang == "ru" and ru_noise_only(t):
+        return ""
     if lang == "ja":
         t = _JA_INNER_SPACE.sub("", t)
         t = _JA_LONE_LOWER.sub(lambda m: m.group(0).upper(), t)
@@ -1453,7 +1468,7 @@ def pick_lang_whisper(code, a, b, last=None):
               "yue": "zh", "zh": "zh"}.get(c)
     if c == "th":
         mapped = "th" if "th" in pair else "lo"
-    if mapped is None and c in ("en", "ja", "vi", "ko", "ar"):
+    if mapped is None and c in ("en", "ja", "vi", "ko", "ar", "ru"):
         mapped = c
     if mapped in pair:
         return mapped
