@@ -22,6 +22,9 @@ class LiveDraftTest {
     @Test
     fun followGivesFixedSourceAndTranslation() {
         // I1：续翻时把已固定的原文和已上屏的译文当开头；没有固定的不给
+        val was = LiveDraft.FOLLOW
+        LiveDraft.FOLLOW = true
+        try {
         val d = LiveDraft(Lang.EN, Lang.ZH)
         assertEquals(null, d.follow())
         d.putFixed("Well, I think we should go,", "嗯，我觉得我们该走了，")
@@ -32,6 +35,7 @@ class LiveDraftTest {
         // 太长的老句子不带（只带最近 FOLLOW_UNITS 以内的）
         z.putFixed("一".repeat(LiveDraft.FOLLOW_UNITS + 1) + "，", "long")
         assertEquals(null, z.follow())
+        } finally { LiveDraft.FOLLOW = was }
     }
 
     @Test

@@ -285,7 +285,7 @@ class LiveDraft(
         fun minUnits(lang: Lang): Int = if (lang.code in LiveCaption.CHAR_LANGS) 8 else 4
 
         /** I1：新一截草稿接着已上屏的草稿译文续翻（[follow]），离线回放见交付记录 D-038L */
-        @Volatile var FOLLOW = true
+        @Volatile var FOLLOW = false
         /** I1：续翻时最多带多少字/词的已固定原文（中文按字、英文按词，约两三个小半句） */
         const val FOLLOW_UNITS = 40
 
