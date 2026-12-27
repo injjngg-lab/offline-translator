@@ -1767,7 +1767,7 @@ private fun ConvAudioRows(s: com.offlinetranslator.app.core.Settings) {
     RowDivider()
     SettingRow(
         title = tr("删除全部对话录音"),
-        subtitle = if (bytes > 0) tr("现在占用 {0}；已生成的精确记录保留", formatMb(bytes)) else tr("现在没有保存的录音"),
+        subtitle = if (bytes > 0) tr("现在占用 {0}；已生成的精确记录保留", formatBytesMb(bytes)) else tr("现在没有保存的录音"),
         icon = Icons.Outlined.Delete,
         iconTint = AppColors.Danger,
         enabled = bytes > 0,
@@ -1793,5 +1793,5 @@ private fun ConvAudioRows(s: com.offlinetranslator.app.core.Settings) {
     }
 }
 
-private fun formatMb(bytes: Long): String =
+private fun formatBytesMb(bytes: Long): String =
     if (bytes < 1_000_000) "%.1f MB".format(java.util.Locale.ROOT, bytes / 1_000_000.0) else "%d MB".format(java.util.Locale.ROOT, (bytes + 500_000) / 1_000_000)
