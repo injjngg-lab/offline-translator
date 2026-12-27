@@ -266,6 +266,7 @@ class MainActivity : ComponentActivity() {
                                 store = app.controller.historyStore,
                                 onBack = { screen = Screen.CONVERSATION },
                                 onReplay = { u -> app.controller.replayText(u.dstText, u.dstLang, u.side) },
+                                controller = app.controller,
                             )
                         }
                         Screen.PHOTO -> Box(pageInsets) {

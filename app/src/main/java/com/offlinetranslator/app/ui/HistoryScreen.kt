@@ -43,6 +43,8 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
@@ -126,7 +128,7 @@ private object HistoryDims {
     val SmallGap = 4.dp
 }
 
-private enum class HistoryFilter { ALL, FAVORITES }
+private enum class HistoryFilter { ALL, FAVORITES, RECORDINGS }
 
 /**
  * 对话记录页面。
@@ -134,7 +136,13 @@ private enum class HistoryFilter { ALL, FAVORITES }
  * 调用方负责避开系统栏（与设置页一样包一层 safeDrawingPadding）。
  */
 @Composable
-fun HistoryScreen(store: HistoryStore, onBack: () -> Unit, onReplay: (Utterance) -> Unit) {
+fun HistoryScreen(
+    store: HistoryStore,
+    onBack: () -> Unit,
+    onReplay: (Utterance) -> Unit,
+    /** R110 精确记录要用（录音、整理）；null 时不显示录音相关的入口 */
+    controller: com.offlinetranslator.app.core.ConversationController? = null,
+) {
     // 状态都放在这一层：从详情返回时，搜索词、筛选与滚动位置保持不变
     var openSessionId by rememberSaveable { mutableStateOf<String?>(null) }
     var focusUtteranceId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -145,7 +153,28 @@ fun HistoryScreen(store: HistoryStore, onBack: () -> Unit, onReplay: (Utterance)
     // 删除、撤销等操作挂在本层：详情页退出后，提示条和撤销仍然有效
     val scope = rememberCoroutineScope()
 
+    // R110：打开的精确记录（盖在列表/详情上面）
+    var refineId by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = openSessionId != null) { openSessionId = null }
+    BackHandler(enabled = refineId != null) { refineId = null }
+    // 离开对话记录页时按规则清一次旧录音（删掉的对话、超出最近 10 段的），对话删了的精确记录一起删
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.offlinetranslator.app.refine.ConvAudio.pruneAsync() } }
+    // 每段对话录了多少（毫秒）、哪些生成过精确记录：录音文件和记录变化时重算
+    val context = LocalContext.current
+    val refinedStore = remember { com.offlinetranslator.app.refine.RefineStore.get(context) }
+    val refineChanges by refinedStore.changes.collectAsState()
+    val sessionsNow by store.sessions.collectAsState()
+    var audio by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
+    var refinedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(sessionsNow, refineChanges, controller != null) {
+        if (controller == null) return@LaunchedEffect
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val chunks = com.offlinetranslator.app.refine.ConvAudio.chunks()
+            audio = sessionsNow.associate { it.id to com.offlinetranslator.app.refine.RecordPlan.durationMs(chunks, com.offlinetranslator.app.refine.RecordPlan.Span(it.id, it.startedAt, it.lastActiveAt)) }
+                .filterValues { it > 0 }
+            refinedIds = refinedStore.ids().toSet()
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         AnimatedContent(
@@ -170,6 +199,13 @@ fun HistoryScreen(store: HistoryStore, onBack: () -> Unit, onReplay: (Utterance)
                     scope = scope,
                     onBack = onBack,
                     onOpen = { id, utteranceId -> focusUtteranceId = utteranceId; openSessionId = id },
+                    audio = audio,
+                    refinedIds = refinedIds,
+                    onOpenRefine = { refineId = it },
+                    onClearExtras = {
+                        com.offlinetranslator.app.refine.ConvAudio.clear()
+                        refinedStore.clear()
+                    },
                 )
             } else {
                 SessionDetailPage(
@@ -181,8 +217,14 @@ fun HistoryScreen(store: HistoryStore, onBack: () -> Unit, onReplay: (Utterance)
                     scope = scope,
                     onBack = { openSessionId = null },
                     onReplay = onReplay,
+                    audioMs = if (controller == null) null else audio[sessionId] ?: 0L,
+                    refined = sessionId in refinedIds,
+                    onOpenRefine = { refineId = sessionId },
                 )
             }
+        }
+        if (controller != null) refineId?.let { id ->
+            RefineScreen(controller, store, id, onBack = { refineId = null })
         }
         SnackbarHost(
             hostState = snackbar,
@@ -213,6 +255,10 @@ private fun HistoryListPage(
     scope: CoroutineScope,
     onBack: () -> Unit,
     onOpen: (sessionId: String, utteranceId: String?) -> Unit,
+    audio: Map<String, Long> = emptyMap(),
+    refinedIds: Set<String> = emptySet(),
+    onOpenRefine: (String) -> Unit = {},
+    onClearExtras: suspend () -> Unit = {},
 ) {
     val sessions by store.sessions.collectAsState()
     val loaded by store.loaded.collectAsState()
@@ -268,6 +314,12 @@ private fun HistoryListPage(
                 FilterPill(tr("收藏"), favoriteCount, filter == HistoryFilter.FAVORITES, icon = Icons.Filled.Star) {
                     onFilterChange(HistoryFilter.FAVORITES)
                 }
+                // R110：录音记录（有录音的对话，点进去生成/查看精确记录）
+                if (audio.isNotEmpty() || filter == HistoryFilter.RECORDINGS) {
+                    FilterPill(tr("录音"), audio.size, filter == HistoryFilter.RECORDINGS, icon = Icons.Filled.Mic) {
+                        onFilterChange(HistoryFilter.RECORDINGS)
+                    }
+                }
             }
         }
 
@@ -275,6 +327,14 @@ private fun HistoryListPage(
             val currentHits = hits
             when {
                 !loaded -> Unit // 读取通常只要几十毫秒，留白比闪一下空状态更顺
+                filter == HistoryFilter.RECORDINGS && trimmed.isEmpty() -> {
+                    val withAudio = sessions.filter { audio.containsKey(it.id) }
+                    if (withAudio.isEmpty()) EmptyState(
+                        icon = Icons.Filled.Mic,
+                        title = tr("还没有对话录音"),
+                        message = tr("设置 → 对话与录音 → “保存对话录音”开着时，对话的录音会存在这里，可以生成更准、分说话人的精确记录"),
+                    ) else RecordingList(withAudio, audio, refinedIds, now, onOpenRefine)
+                }
                 trimmed.isNotEmpty() || filter == HistoryFilter.FAVORITES -> when {
                     currentHits == null -> Unit
                     currentHits.isEmpty() && trimmed.isNotEmpty() -> EmptyState(
@@ -309,12 +369,13 @@ private fun HistoryListPage(
     if (confirmClear) {
         ConfirmDialog(
             title = tr("清空全部对话记录？"),
-            message = tr("共 {0} 段对话将被永久删除，此操作无法撤销。", sessions.size),
+            message = tr("共 {0} 段对话将被永久删除（连同录音和精确记录），此操作无法撤销。", sessions.size),
             confirmText = tr("清空"),
             onConfirm = {
                 confirmClear = false
                 scope.launch {
                     store.clearAll()
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { onClearExtras() }
                     onQueryChange("")
                     onFilterChange(HistoryFilter.ALL)
                     snackbar.showSnackbar(tr("已清空全部记录"))
@@ -518,6 +579,9 @@ private fun SessionDetailPage(
     scope: CoroutineScope,
     onBack: () -> Unit,
     onReplay: (Utterance) -> Unit,
+    audioMs: Long? = null,
+    refined: Boolean = false,
+    onOpenRefine: () -> Unit = {},
 ) {
     val sessionFlow = remember(sessionId) { store.sessionFlow(sessionId) }
     val session by sessionFlow.collectAsState(initial = store.peekSession(sessionId))
@@ -541,7 +605,7 @@ private fun SessionDetailPage(
         if (s == null || focusUtteranceId == null) return@LaunchedEffect
         val index = s.utterances.indexOfFirst { it.id == focusUtteranceId }
         if (index >= 0) {
-            listState.scrollToItem(index + 1) // +1：第一项是概要卡片
+            listState.scrollToItem(index + 1 + (if (audioMs != null && (audioMs > 0 || refined)) 1 else 0)) // 前面是概要卡片（和精确记录入口）
             flashId = focusUtteranceId
         }
     }
@@ -592,6 +656,9 @@ private fun SessionDetailPage(
                 verticalArrangement = Arrangement.spacedBy(HistoryDims.Gap),
             ) {
                 item(key = "overview", contentType = "overview") { SessionOverview(s, now) }
+                if (audioMs != null && (audioMs > 0 || refined)) item(key = "refine", contentType = "refine") {
+                    RefineEntry(audioMs, refined, onOpenRefine)
+                }
                 items(s.utterances, key = { it.id }, contentType = { "utterance" }) { u ->
                     UtteranceCard(
                         u = u,
@@ -969,5 +1036,80 @@ private fun highlight(text: String, query: String, color: Color): AnnotatedStrin
             start = i + query.length
         }
         append(text.substring(start))
+    }
+}
+
+
+// ============================ 录音记录 / 精确记录入口（R110） ============================
+
+/** 对话详情里的入口：有录音时“生成精确记录”，生成过时“查看精确记录”，整理中显示进度 */
+@Composable
+private fun RefineEntry(audioMs: Long, refined: Boolean, onOpen: () -> Unit) {
+    val job by com.offlinetranslator.app.refine.RefineJobs.state.collectAsState()
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(HistoryDims.CardRadius)).background(AppColors.Surface)
+            .clickable(onClick = onOpen).padding(HistoryDims.CardPadding),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.AutoAwesome, null, Modifier.size(20.dp), tint = AppColors.Primary)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(if (refined) tr("查看精确记录") else tr("生成精确记录"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
+            Text(
+                if (audioMs > 0) tr("用录音（{0}）重新识别、分出说话人、带上下文重翻", com.offlinetranslator.app.refine.RefinePlan.clock(audioMs))
+                else tr("录音已清理，精确记录还在"),
+                fontSize = 13.sp, color = AppColors.TextDim,
+            )
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
+    }
+}
+
+/** 录音记录：有录音的对话，显示时间、录音时长、有没有生成过精确记录；点一下进精确记录页 */
+@Composable
+private fun RecordingList(
+    sessions: List<SessionSummary>, audio: Map<String, Long>, refinedIds: Set<String>, now: Long, onOpen: (String) -> Unit,
+) {
+    val job by com.offlinetranslator.app.refine.RefineJobs.state.collectAsState()
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = HistoryDims.PagePadding, end = HistoryDims.PagePadding, top = HistoryDims.SmallGap, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(HistoryDims.Gap),
+    ) {
+        item(key = "tip") {
+            Text(tr("对话的录音只留最近 10 段；生成过的精确记录一直保留"), fontSize = 12.sp, color = AppColors.TextDim)
+        }
+        items(sessions, key = { it.id }) { s ->
+            val running = job?.sessionId == s.id && com.offlinetranslator.app.refine.RefineJobs.running()
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(HistoryDims.CardRadius)).background(AppColors.Surface)
+                    .clickable { onOpen(s.id) }.padding(HistoryDims.CardPadding),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Mic, null, Modifier.size(20.dp), tint = AppColors.Primary)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        s.title ?: s.preview.ifBlank { "${s.langA.label} ⇄ ${s.langB.label}" },
+                        fontSize = 15.sp, color = AppColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        "${HistoryFormat.dayLabel(s.startedAt, now)} ${HistoryFormat.time(s.startedAt)} · " +
+                            tr("录音 {0}", com.offlinetranslator.app.refine.RefinePlan.clock(audio[s.id] ?: 0L)),
+                        fontSize = 13.sp, color = AppColors.TextDim,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    when {
+                        running -> tr("整理中 {0}%", ((job?.fraction ?: 0f) * 100).toInt())
+                        s.id in refinedIds -> tr("已生成")
+                        else -> tr("生成精确记录")
+                    },
+                    fontSize = 13.sp,
+                    color = if (s.id in refinedIds && !running) AppColors.Success else AppColors.Primary,
+                )
+            }
+        }
     }
 }
