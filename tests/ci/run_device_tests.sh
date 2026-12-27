@@ -99,6 +99,11 @@ run_class SmoothnessTest
 run_class LongConversationSmoothnessTest
 # 快速档耗电量尺（D-005S，用户 12-27 耗电发热）：开着不说话 / 连续对话没人说 / 一来一回说，各段每分钟处理器秒数、按线程分组、每秒画几帧
 run_class PowerProfileDeviceTest
+# 连续使用 N 分钟（E6，D-005S）：分钟数在 tests/ci/long-run-minutes.txt，0 或没有就跳过；每分钟记处理器、内存、线程、耗时
+LONG_MIN=$(grep -v '^#' tests/ci/long-run-minutes.txt 2>/dev/null | head -1 | tr -dc 0-9)
+if [ "${LONG_MIN:-0}" -gt 0 ]; then
+  adb shell am instrument -w -r -e minutes "$LONG_MIN" -e class "$PKG.LongRunPowerDeviceTest" $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+fi
 # 诊断录屏（R71 第二批，D-002G）：只截本 App 窗口编码成 mp4，能播放、时长对、有画面
 run_class DiagScreenDeviceTest
 # 新词表、英语读音纠错在手机（ICU 正则）上能加载、能纠错（D-004W：电脑单测过、手机上 (?U) 编不过的教训）
@@ -113,6 +118,8 @@ done
 ls -la shots
 adb exec-out run-as $PKG cat files/ci/perf-power.json > perf-power.json 2>/dev/null || true
 [ -s perf-power.json ] || rm -f perf-power.json
+adb exec-out run-as $PKG cat files/ci/perf-longrun.json > perf-longrun.json 2>/dev/null || true
+[ -s perf-longrun.json ] || rm -f perf-longrun.json
 adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 kill_records >> device-log.txt
 cat device-log.txt
