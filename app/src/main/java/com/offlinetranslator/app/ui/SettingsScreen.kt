@@ -158,6 +158,7 @@ fun SettingsScreen(
     var earAuto by remember { mutableStateOf(s.earAuto) }
     var earSpeedMenu by remember { mutableStateOf(false) }
     var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
+    var idlePause by remember { mutableStateOf(s.idlePause) }
     var intimateMode by remember { mutableStateOf(s.intimateMode) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
@@ -246,6 +247,7 @@ fun SettingsScreen(
         w.put(earSpeed, s.earSpeed) { s.earSpeed = it }
         w.put(earAuto, s.earAuto) { s.earAuto = it }
         w.put(backgroundListen, s.backgroundListen) { s.backgroundListen = it }
+        w.put(idlePause, s.idlePause) { s.idlePause = it }
         w.put(intimateMode, s.intimateMode) { s.intimateMode = it }
         w.put(manualStop, s.manualStop) { s.manualStop = it }
         w.put(fastShort, s.fastShortInHigh) { s.fastShortInHigh = it }
@@ -469,6 +471,15 @@ fun SettingsScreen(
                                     },
                                 )
                             }
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("很久没人说话自动暂停"),
+                                subtitle = if (idlePause) tr("连续对话 15 分钟没人说话就停下收音（省电），回到对话页点一下继续")
+                                else tr("连续对话一直听，直到自己点停止"),
+                                icon = Icons.Outlined.BatterySaver,
+                                checked = idlePause,
+                                onCheckedChange = { idlePause = it },
+                            )
                             RowDivider()
                             SwitchRow(
                                 title = tr("通知栏“继续对话”"),

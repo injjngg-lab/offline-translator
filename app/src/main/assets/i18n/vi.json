@@ -1160,5 +1160,12 @@
  "这句译错了": "Câu này dịch sai",
  "已记下这句，上传诊断数据时会一起带上": "Đã ghi lại, sẽ gửi kèm khi tải lên dữ liệu chẩn đoán",
  "复制、重播、全屏显示、换个译法、标记译错、改原文、改说话人": "Sao chép, phát lại, toàn màn hình, dịch cách khác, đánh dấu dịch sai, sửa câu gốc, đổi người nói",
- "复制、重播、全屏显示、换个译法、标记译错、改原文": "Sao chép, phát lại, toàn màn hình, dịch cách khác, đánh dấu dịch sai, sửa câu gốc"
+ "复制、重播、全屏显示、换个译法、标记译错、改原文": "Sao chép, phát lại, toàn màn hình, dịch cách khác, đánh dấu dịch sai, sửa câu gốc",
+ "麦克风被来电或其他应用占用，暂时听不到；放开后会自动接着听": "Micrô đang bị cuộc gọi hoặc ứng dụng khác dùng, tạm thời không nghe được; khi micrô rảnh sẽ tự nghe tiếp",
+ "麦克风被来电或其他应用占用，暂时听不到 · 放开后自动接着听": "Micrô đang bị cuộc gọi/ứng dụng khác dùng · rảnh sẽ tự nghe tiếp",
+ "15 分钟没人说话，已暂停收音 · 点这里继续": "15 phút không ai nói, đã tạm dừng nghe · chạm để tiếp tục",
+ "继续": "Tiếp tục",
+ "很久没人说话自动暂停": "Tự tạm dừng khi lâu không ai nói",
+ "连续对话 15 分钟没人说话就停下收音（省电），回到对话页点一下继续": "Hội thoại liên tục 15 phút không ai nói thì dừng nghe (tiết kiệm pin), chạm ở trang hội thoại để tiếp tục",
+ "连续对话一直听，直到自己点停止": "Hội thoại liên tục nghe mãi cho đến khi tự bấm dừng"
 }

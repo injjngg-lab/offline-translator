@@ -70,6 +70,9 @@ import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PauseCircle
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -420,6 +423,12 @@ fun ConversationScreen(
             onPair = { pairOpen = true },
         )
         PairBanner(onClick = { pairOpen = true })
+        ListenStateBanner(
+            micInterrupted = state.micInterrupted && (state.activeSide != null || state.autoListening),
+            idlePaused = state.idlePaused,
+            onResume = { controller.resumeAfterIdle() },
+            onDismiss = { controller.dismissIdlePause() },
+        )
         }
     }
 
@@ -2440,6 +2449,34 @@ private fun TypingDots(color: Color, reduceMotion: Boolean, small: Boolean = fal
                     }
                     .clip(CircleShape).background(color),
             )
+        }
+    }
+}
+
+/**
+ * 排查清单第十节：收音状态提示条。
+ * - M2：麦克风被来电或别的软件占用时，按钮虽然还在“听”的状态，其实听不到——这里明说，放开后自动接着听；
+ * - M8：连续对话很久没人说话自动暂停了，点这条接着听。
+ */
+@Composable
+private fun ListenStateBanner(micInterrupted: Boolean, idlePaused: Boolean, onResume: () -> Unit, onDismiss: () -> Unit) {
+    if (!micInterrupted && !idlePaused) return
+    Row(
+        Modifier.fillMaxWidth().background(AppColors.SurfaceHigh)
+            .then(if (idlePaused) Modifier.clickable(onClickLabel = tr("继续"), onClick = onResume) else Modifier)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(if (micInterrupted) Icons.Filled.MicOff else Icons.Filled.PauseCircle, null, Modifier.size(16.dp),
+            tint = if (micInterrupted) AppColors.Warning else AppColors.TextDim)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            if (micInterrupted) tr("麦克风被来电或其他应用占用，暂时听不到 · 放开后自动接着听")
+            else tr("15 分钟没人说话，已暂停收音 · 点这里继续"),
+            fontSize = AppType.caption, color = AppColors.Text, modifier = Modifier.weight(1f),
+        )
+        if (idlePaused && !micInterrupted) {
+            Icon(Icons.Filled.Close, contentDescription = tr("关闭"), modifier = Modifier.size(28.dp).clickable(onClick = onDismiss).padding(6.dp), tint = AppColors.TextDim)
         }
     }
 }
