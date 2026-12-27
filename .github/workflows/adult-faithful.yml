@@ -1,0 +1,64 @@
+name: 成人翻译忠实度：语气引导几种写法对照（7B）
+
+# D-011 第 3 项（R37）：同一批台词按 App 规则翻（app_hot），一份带语气引导、一份只去掉语气引导（成人术语表照用），
+# 再用 tests/adult_dialogue/faithful.py 逐维度判（拒译/漏译/夸大/语气偏弱/加戏/称呼关系/施受方向/俚语）。
+# 1.8B 本机就能跑；这里只跑 7B（本机 CPU 太慢）。R36：7B 有去审查版 kalle07/Hy-MT3-7B-heresy-ara-GGUF，一起测带引导的那份。
+# D-011 第 5 项：语气引导三选一（现行 / 去掉 / 换成一句忠实原则），矩阵里写这次要跑的几份。
+# 改 tests/adult_dialogue/run-ci-faithful.txt 并推送到本分支即触发；结果上传到 release adult-eval（文件名前缀 faithful-）。
+on:
+  push:
+    branches: [ claude/project-thread-1ma9h8 ]
+    paths: [ 'tests/adult_dialogue/run-ci-faithful.txt' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 每次要比哪几份在这里改（flag 传给 faithful.py run：--style=bed 现行“床上”引导 / none 不加 / faithful 一句忠实原则 / inline 写进翻译指令）。
+          # 12-17 第 3 项跑过：hy-mt3-7b-style（bed）、hy-mt3-7b-nostyle（none）、hy-mt3-7b-heresy-style（kalle07/Hy-MT3-7B-heresy-ara-GGUF，bed），run 50087385691
+          # 12-17 第 5 项跑过：hy-mt3-7b-faithful（faithful）、hy-mt3-7b-inline（inline），run 50110398514（旧词表）
+          # 这次：选定的写法（none，App 现在的提示词）+ 强度对齐后的术语表，连安全类必过用例和普通对话外溢一起跑
+          - { name: hy-mt3-7b-final, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, flag: "--style=none" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift; df -h /
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型
+        env: { REPO: "${{ matrix.repo }}", PICK: "${{ matrix.pick }}" }
+        run: |
+          H=https://huggingface.co
+          F=$(curl -fsSL $H/api/models/$REPO | python3 -c "import sys,json,os;fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if os.environ['PICK'] in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')];print(sorted(fs,key=len)[0])")
+          echo "模型：$REPO / $F" | tee model.txt
+          curl -fsSL -o model.gguf "$H/$REPO/resolve/main/$F"
+          ls -lh model.gguf
+      - name: 翻译（照 App 规则 app_hot）+ 忠实度判定
+        run: |
+          # safety：避孕/停止/同意/检测 四类必过用例（意思不能翻反）；先跑它，最快看到
+          for s in safety cases heldout2; do
+            python3 tests/adult_dialogue/faithful.py run ${{ matrix.flag }} build-host/mt_cli model.gguf $(nproc) app_hot faithful-${{ matrix.name }}-$s.jsonl --set=$s | tee res-faithful-${{ matrix.name }}-$s.txt
+            python3 tests/adult_dialogue/faithful.py judge faithful-${{ matrix.name }}-$s.jsonl --set=$s | tee -a res-faithful-${{ matrix.name }}-$s.txt
+          done
+          # 普通对话回归（G-general）：成人这边的改动不能外溢到普通对话
+          python3 tests/adult_dialogue/eval.py build-host/mt_cli model.gguf $(nproc) app_cold faithful-${{ matrix.name }}-general.jsonl --set=general | tee res-faithful-${{ matrix.name }}-general.txt
+          python3 tests/acceptance/leak_check.py faithful-${{ matrix.name }}-general.jsonl | tee -a res-faithful-${{ matrix.name }}-general.txt || true
+          { cat model.txt; cat res-faithful-*.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果到 release adult-eval
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view adult-eval >/dev/null 2>&1 || gh release create adult-eval --title "成人对话评测结果" --notes "CI 自动上传" --prerelease
+          cp model.txt faithful-model-${{ matrix.name }}.txt || true
+          gh release upload adult-eval --clobber faithful-*.jsonl res-faithful-*.txt faithful-model-*.txt || true

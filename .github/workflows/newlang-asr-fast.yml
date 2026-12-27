@@ -1,0 +1,53 @@
+name: 新语言识别快速版（不测 Whisper 识别）
+on:
+  push:
+    branches: [ claude/project-thread-wj8y5u ]
+    paths: [ '.github/workflows/newlang-asr-fast.yml' ]
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download
+jobs:
+  asr-fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install sherpa-onnx==2.0.4 numpy soundfile pyarrow
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载候选识别模型
+        run: |
+          mkdir -p models && cd models
+          for m in \
+            sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 \
+            sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 \
+            sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05 \
+            sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05 \
+            sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02 \
+            sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02 \
+            sherpa-onnx-whisper-tiny sherpa-onnx-whisper-base sherpa-onnx-whisper-small ; do
+            echo "下载 $m"; curl -fsSL "$B/asr-models/$m.tar.bz2" | tar xj || echo "下载失败 $m"
+          done
+          find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *; df -h /
+          for d in */; do echo "== $d"; find "$d" -maxdepth 2 | head -12; done
+      - name: 下载 FLEURS 录音
+        run: |
+          mkdir -p data
+          for c in hi_in ms_my lo_la en_us cmn_hans_cn th_th vi_vn id_id; do
+            curl -fsSL -o data/$c.parquet "https://huggingface.co/api/datasets/google/fleurs/parquet/$c/test/0.parquet" || echo "失败 $c"
+          done
+          ls -lh data
+      - name: 测试
+        env: { N: '30', NL: '20', ONLY: 'Qwen3,Omnilingual,Dolphin' }
+        run: |
+          python3 tests/bench/newlang_asr.py data models report-asr-fast.md
+          { echo; echo "CPU：$(nproc) 核 $(lscpu | grep 'Model name' | cut -d: -f2)"; } >> report-asr-fast.md
+          cat report-asr-fast.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload newlang-bench report-asr-fast.md --clobber
+

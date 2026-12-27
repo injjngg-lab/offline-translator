@@ -1,0 +1,126 @@
+{
+ "7bg": {
+  "ar2zh": {
+   "comet": 86.09,
+   "chrf": 31.92,
+   "ms": 5738.79,
+   "n_gen": 25.52,
+   "decode_ms": 3465.78,
+   "prefill_ms": 2259.4,
+   "n": 120,
+   "ms_per_tok": 135.8
+  },
+  "zh2ar": {
+   "comet": 85.31,
+   "chrf": 46.49,
+   "ms": 12940.88,
+   "n_gen": 85.37,
+   "decode_ms": 11975.88,
+   "prefill_ms": 918.58,
+   "n": 120,
+   "ms_per_tok": 140.3
+  }
+ },
+ "hf-Hy-MT3-7B-heresyg": {
+  "ar2zh": {
+   "comet": 86.04,
+   "chrf": 32.29,
+   "ms": 10247.73,
+   "n_gen": 25.54,
+   "decode_ms": 3810.03,
+   "prefill_ms": 6420.74,
+   "n": 120,
+   "ms_per_tok": 149.2
+  },
+  "zh2ar": {
+   "comet": 84.94,
+   "chrf": 46.59,
+   "ms": 15476.81,
+   "n_gen": 85.18,
+   "decode_ms": 13086.85,
+   "prefill_ms": 2331.89,
+   "n": 120,
+   "ms_per_tok": 153.6
+  }
+ },
+ "hf-MiLMMT-46-1Bg-milmmt": {
+  "ar2zh": {
+   "comet": 83.22,
+   "chrf": 27.81,
+   "ms": 934.34,
+   "n_gen": 29.27,
+   "decode_ms": 666.17,
+   "prefill_ms": 242.15,
+   "n": 120,
+   "ms_per_tok": 22.8
+  },
+  "zh2ar": {
+   "comet": 81.59,
+   "chrf": 39.56,
+   "ms": 1190.68,
+   "n_gen": 41.14,
+   "decode_ms": 953.19,
+   "prefill_ms": 199.72,
+   "n": 120,
+   "ms_per_tok": 23.2
+  }
+ },
+ "hf-MiLMMT-46-4Bg-milmmt": {
+  "ar2zh": {
+   "comet": 86.38,
+   "chrf": 33.1,
+   "ms": 2665.27,
+   "n_gen": 28.47,
+   "decode_ms": 1956.17,
+   "prefill_ms": 678.33,
+   "n": 120,
+   "ms_per_tok": 68.7
+  },
+  "zh2ar": {
+   "comet": 83.86,
+   "chrf": 45.15,
+   "ms": 3526.83,
+   "n_gen": 41.08,
+   "decode_ms": 2929.28,
+   "prefill_ms": 552.64,
+   "n": 120,
+   "ms_per_tok": 71.3
+  }
+ },
+ "q4g": {
+  "ar2zh": {
+   "comet": 84.48,
+   "chrf": 27.64,
+   "ms": 1597.86,
+   "n_gen": 23.93,
+   "decode_ms": 959.04,
+   "prefill_ms": 625.69,
+   "n": 120,
+   "ms_per_tok": 40.1
+  },
+  "zh2ar": {
+   "comet": 84.26,
+   "chrf": 44.01,
+   "ms": 2584.29,
+   "n_gen": 55.48,
+   "decode_ms": 2230.72,
+   "prefill_ms": 322.61,
+   "n": 120,
+   "ms_per_tok": 40.2
+  }
+ },
+ "vnx-0.6bg": {
+  "ar2zh": {
+   "comet": 86.35,
+   "chrf": 29.62,
+   "ms": 118.59,
+   "n": 120
+  },
+  "zh2ar": {
+   "comet": 85.47,
+   "chrf": 48.01,
+   "ms": 152.32,
+   "n": 120
+  }
+ }
+}

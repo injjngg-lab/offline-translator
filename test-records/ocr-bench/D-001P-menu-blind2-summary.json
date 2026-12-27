@@ -1,0 +1,65 @@
+{
+ "1.8B-zh": {
+  "items": 52,
+  "exact": 31,
+  "chrf_base": 23.05,
+  "chrf_terms": 30.43,
+  "chrf_app": 30.9
+ },
+ "1.8B-en": {
+  "items": 46,
+  "exact": 30,
+  "chrf_base": 11.76,
+  "chrf_terms": 27.35,
+  "chrf_app": 31.07
+ },
+ "1.8B-ja": {
+  "items": 49,
+  "exact": 30,
+  "chrf_base": 14.64,
+  "chrf_terms": 34.63,
+  "chrf_app": 37.41
+ },
+ "1.8B-vi": {
+  "items": 47,
+  "exact": 40,
+  "chrf_base": 7.46,
+  "chrf_terms": 28.98,
+  "chrf_app": 31.02
+ },
+ "1.8B-th": {
+  "items": 45,
+  "exact": 27,
+  "chrf_base": 19.47,
+  "chrf_terms": 35.34,
+  "chrf_app": 35.67
+ },
+ "1.8B-lo": {
+  "items": 44,
+  "exact": 28,
+  "chrf_base": 13.15,
+  "chrf_terms": 34.12,
+  "chrf_app": 37.12
+ },
+ "1.8B-ko": {
+  "items": 46,
+  "exact": 24,
+  "chrf_base": 15.52,
+  "chrf_terms": 32.37,
+  "chrf_app": 34.16
+ },
+ "1.8B-hi": {
+  "items": 48,
+  "exact": 28,
+  "chrf_base": 6.7,
+  "chrf_terms": 20.66,
+  "chrf_app": 21.77
+ },
+ "1.8B-ms": {
+  "items": 49,
+  "exact": 40,
+  "chrf_base": 7.41,
+  "chrf_terms": 21.93,
+  "chrf_app": 26.54
+ }
+}

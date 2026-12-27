@@ -1,0 +1,108 @@
+{"id": "vi-d01-01", "dlg": "vi-d01", "spk": "A", "cat": "daily", "text": "Anh ơi, tối nay ăn gì?", "zh": "亲爱的，今晚吃啥？"}
+{"id": "vi-d01-02", "dlg": "vi-d01", "spk": "B", "cat": "daily", "text": "Gì cũng được, em chọn đi.", "zh": "都行，你选吧。"}
+{"id": "vi-d01-03", "dlg": "vi-d01", "spk": "A", "cat": "daily", "text": "Lại \"gì cũng được\". Ăn phở nha?", "zh": "又是“都行”。吃河粉好不好？"}
+{"id": "vi-d01-04", "dlg": "vi-d01", "spk": "B", "cat": "daily", "text": "Sáng nay anh ăn phở rồi. Hay mình đi ăn lẩu? Trời mưa ăn lẩu là hết sảy.", "zh": "我早上刚吃过河粉。要不去吃火锅？下雨天吃火锅简直绝了。"}
+{"id": "vi-d01-05", "dlg": "vi-d01", "spk": "A", "cat": "daily", "text": "Được đó. Mấy giờ anh tan làm?", "zh": "可以啊。你几点下班？"}
+{"id": "vi-d01-06", "dlg": "vi-d01", "spk": "B", "cat": "daily", "text": "Sáu giờ. Anh qua đón em lúc sáu rưỡi nha.", "zh": "六点。我六点半过去接你。"}
+{"id": "vi-d01-07", "dlg": "vi-d01", "spk": "A", "cat": "daily", "text": "Nhớ mang áo mưa, lần trước ướt như chuột lột.", "zh": "记得带雨衣，上次淋成落汤鸡了。"}
+{"id": "vi-d01-08", "dlg": "vi-d01", "spk": "B", "cat": "daily", "text": "Biết rồi mà.", "zh": "知道啦。"}
+{"id": "vi-d02-01", "dlg": "vi-d02", "spk": "A", "cat": "daily", "text": "Chị Thảo ơi, sếp nhắn gì trong nhóm Zalo vậy chị?", "zh": "草姐，老板在Zalo群里发了啥？"}
+{"id": "vi-d02-02", "dlg": "vi-d02", "spk": "B", "cat": "daily", "text": "Ổng nói mai họp lúc tám giờ, không phải chín giờ như mọi khi.", "zh": "他说明天八点开会，不是平时的九点。"}
+{"id": "vi-d02-03", "dlg": "vi-d02", "spk": "A", "cat": "daily", "text": "Trời ơi, tám giờ hả? Mai em còn phải đưa con đi học nữa.", "zh": "天哪，八点？我明天还得送孩子上学呢。"}
+{"id": "vi-d02-04", "dlg": "vi-d02", "spk": "B", "cat": "daily", "text": "Em đưa bé xong chạy qua liền chắc kịp mà.", "zh": "你送完孩子直接过来，应该来得及。"}
+{"id": "vi-d02-05", "dlg": "vi-d02", "spk": "A", "cat": "daily", "text": "Trường bé bảy rưỡi mới mở cửa, kẹt xe nữa thì toi.", "zh": "学校七点半才开门，再碰上堵车就完蛋了。"}
+{"id": "vi-d02-06", "dlg": "vi-d02", "spk": "B", "cat": "daily", "text": "Vậy em nhắn sếp xin vào trễ mười lăm phút đi.", "zh": "那你跟老板说一声，晚到十五分钟。"}
+{"id": "vi-d02-07", "dlg": "vi-d02", "spk": "A", "cat": "daily", "text": "Thôi, em ngại lắm. Chị nói giùm em được không?", "zh": "算了，我不好意思。姐你帮我说一下行不行？"}
+{"id": "vi-d02-08", "dlg": "vi-d02", "spk": "B", "cat": "daily", "text": "Được rồi, nhưng mai mua cà phê cho chị nha.", "zh": "行吧，不过明天请我喝杯咖啡哦。"}
+{"id": "vi-d02-09", "dlg": "vi-d02", "spk": "A", "cat": "daily", "text": "Dạ, cà phê sữa đá size lớn luôn.", "zh": "好嘞，大杯冰奶咖啡安排上。"}
+{"id": "vi-d03-01", "dlg": "vi-d03", "spk": "A", "cat": "fast", "text": "Ê mày, tối qua đi đâu mà gọi không bắt máy vậy?", "zh": "喂，你昨晚去哪了，打电话都不接？"}
+{"id": "vi-d03-02", "dlg": "vi-d03", "spk": "B", "cat": "fast", "text": "Đi nhậu với tụi lớp cũ, điện thoại hết pin.", "zh": "跟老同学喝酒去了，手机没电了。"}
+{"id": "vi-d03-03", "dlg": "vi-d03", "spk": "A", "cat": "fast", "text": "Không rủ tao luôn hả? Ghê ha.", "zh": "都不叫我？行啊你。"}
+{"id": "vi-d03-04", "dlg": "vi-d03", "spk": "B", "cat": "fast", "text": "Thì mày nói bận chạy deadline mà, quên rồi hả?", "zh": "是你自己说在赶deadline的啊，忘了？"}
+{"id": "vi-d03-05", "dlg": "vi-d03", "spk": "A", "cat": "fast", "text": "Ờ ha. Vui không?", "zh": "哦对。好玩不？"}
+{"id": "vi-d03-06", "dlg": "vi-d03", "spk": "B", "cat": "fast", "text": "Vui xỉu luôn, mà giờ đầu đau như búa bổ nè.", "zh": "好玩到爆，但现在头疼得要裂开了。"}
+{"id": "vi-d03-07", "dlg": "vi-d03", "spk": "A", "cat": "fast", "text": "Đáng đời. Tối nay đi ăn ốc không, tao bao.", "zh": "活该。今晚去吃螺不？我请。"}
+{"id": "vi-d03-08", "dlg": "vi-d03", "spk": "B", "cat": "fast", "text": "Thiệt hông? Chốt kèo!", "zh": "真的假的？就这么说定了！"}
+{"id": "vi-d04-01", "dlg": "vi-d04", "spk": "A", "cat": "fast", "text": "Bà ơi, biết gì chưa?", "zh": "姐妹，你听说了没？"}
+{"id": "vi-d04-02", "dlg": "vi-d04", "spk": "B", "cat": "fast", "text": "Gì á? Kể lẹ đi.", "zh": "啥？快说快说。"}
+{"id": "vi-d04-03", "dlg": "vi-d04", "spk": "A", "cat": "fast", "text": "Anh Tuấn nhắn tin cho tui tối qua đó.", "zh": "阿俊哥昨晚给我发消息了。"}
+{"id": "vi-d04-04", "dlg": "vi-d04", "spk": "B", "cat": "fast", "text": "Hả, thiệt hả? Ảnh nói gì?", "zh": "啊，真的假的？他说啥了？"}
+{"id": "vi-d04-05", "dlg": "vi-d04", "spk": "A", "cat": "fast", "text": "Rủ thứ bảy đi cà phê.", "zh": "约我周六去喝咖啡。"}
+{"id": "vi-d04-06", "dlg": "vi-d04", "spk": "B", "cat": "fast", "text": "Trời ơi, vậy là thả thính rõ ràng luôn rồi còn gì!", "zh": "天哪，这不明摆着在撩你嘛！"}
+{"id": "vi-d04-07", "dlg": "vi-d04", "spk": "A", "cat": "fast", "text": "Đâu có, chắc ảnh rảnh quá thôi.", "zh": "哪有，他可能就是太闲了。"}
+{"id": "vi-d04-08", "dlg": "vi-d04", "spk": "B", "cat": "fast", "text": "Rảnh cái gì mà rảnh. Rep chưa?", "zh": "闲什么闲。回了没？"}
+{"id": "vi-d04-09", "dlg": "vi-d04", "spk": "A", "cat": "fast", "text": "Chưa, tui đang suy nghĩ nè.", "zh": "还没，我还在想呢。"}
+{"id": "vi-d04-10", "dlg": "vi-d04", "spk": "B", "cat": "fast", "text": "Suy nghĩ gì nữa, rep lẹ đi bà, để lâu người ta tưởng bơ á.", "zh": "还想啥，赶紧回啊姐妹，拖久了人家以为你已读不回呢。"}
+{"id": "vi-d05-01", "dlg": "vi-d05", "spk": "A", "cat": "fast", "text": "Mai, file báo cáo nộp mấy giờ vậy?", "zh": "阿梅，报告几点交来着？"}
+{"id": "vi-d05-02", "dlg": "vi-d05", "spk": "B", "cat": "fast", "text": "Năm giờ á. Giờ bốn rưỡi rồi đó ông.", "zh": "五点啊。现在都四点半了大哥。"}
+{"id": "vi-d05-03", "dlg": "vi-d05", "spk": "A", "cat": "fast", "text": "Chết rồi, tui chưa làm chữ nào.", "zh": "完了，我一个字都没写。"}
+{"id": "vi-d05-04", "dlg": "vi-d05", "spk": "B", "cat": "fast", "text": "Hả? Cả ngày ông làm gì vậy?", "zh": "啊？你一整天在干嘛？"}
+{"id": "vi-d05-05", "dlg": "vi-d05", "spk": "A", "cat": "fast", "text": "Lướt TikTok.", "zh": "刷TikTok。"}
+{"id": "vi-d05-06", "dlg": "vi-d05", "spk": "B", "cat": "fast", "text": "Hết cứu. Thôi đưa đây tui làm slide giùm, mà nợ tui chầu trà sữa nha.", "zh": "没救了。算了给我，我帮你做PPT，不过你欠我一杯奶茶哦。"}
+{"id": "vi-d05-07", "dlg": "vi-d05", "spk": "A", "cat": "fast", "text": "Okela, cảm ơn bà nhiều nha!", "zh": "OK，太谢谢你了！"}
+{"id": "vi-d05-08", "dlg": "vi-d05", "spk": "B", "cat": "fast", "text": "Cảm ơn suông hả? Làm lẹ đi!", "zh": "光嘴上谢啊？赶紧干活！"}
+{"id": "vi-d06-01", "dlg": "vi-d06", "spk": "A", "cat": "dialect", "text": "Anh Tư ơi, má kêu chiều nay về ăn cơm nhen.", "zh": "四哥，妈叫你今天下午回家吃饭哦。"}
+{"id": "vi-d06-02", "dlg": "vi-d06", "spk": "B", "cat": "dialect", "text": "Dzậy hả? Má nấu món gì dzậy?", "zh": "是吗？妈做什么菜啊？"}
+{"id": "vi-d06-03", "dlg": "vi-d06", "spk": "A", "cat": "dialect", "text": "Canh chua cá lóc với thịt kho trứng, món ruột của anh đó.", "zh": "黑鱼酸汤和卤肉蛋，都是你最爱吃的。"}
+{"id": "vi-d06-04", "dlg": "vi-d06", "spk": "B", "cat": "dialect", "text": "Trời, ngon dữ dzậy. Mà chiều nay tui kẹt công chuyện bển, chắc về trễ.", "zh": "哇，这么丰盛。不过我下午在那边有事走不开，估计会晚点回。"}
+{"id": "vi-d06-05", "dlg": "vi-d06", "spk": "A", "cat": "dialect", "text": "Trễ là mấy giờ? Má hông chịu chờ lâu đâu nha.", "zh": "晚是几点？妈可不愿意等太久哦。"}
+{"id": "vi-d06-06", "dlg": "vi-d06", "spk": "B", "cat": "dialect", "text": "Chừng bảy giờ. Em nói má ăn trước đi, chừa phần tui là được.", "zh": "七点左右吧。你叫妈先吃，给我留一份就行。"}
+{"id": "vi-d06-07", "dlg": "vi-d06", "spk": "A", "cat": "dialect", "text": "Hông được, má nói cả nhà phải ăn chung. Bữa nay sinh nhật ba mà.", "zh": "不行，妈说全家要一起吃。今天是爸生日啊。"}
+{"id": "vi-d06-08", "dlg": "vi-d06", "spk": "B", "cat": "dialect", "text": "Ủa, bữa nay hả? Chết, tui quên mất tiêu.", "zh": "哎，是今天吗？完了，我忘得一干二净。"}
+{"id": "vi-d06-09", "dlg": "vi-d06", "spk": "A", "cat": "dialect", "text": "Biết ngay mà. Ghé mua bánh kem luôn nhen.", "zh": "我就知道。顺路买个蛋糕回来哦。"}
+{"id": "vi-d06-10", "dlg": "vi-d06", "spk": "B", "cat": "dialect", "text": "Ừ, để tui lo.", "zh": "嗯，交给我。"}
+{"id": "vi-d07-01", "dlg": "vi-d07", "spk": "A", "cat": "dialect", "text": "Anh Quang, sao hôm nay đến muộn thế?", "zh": "光哥，今天怎么来这么晚？"}
+{"id": "vi-d07-02", "dlg": "vi-d07", "spk": "B", "cat": "dialect", "text": "Tắc đường kinh khủng em ạ. Đường Láng đứng im nửa tiếng.", "zh": "堵得要命。罗路那段一动不动停了半小时。"}
+{"id": "vi-d07-03", "dlg": "vi-d07", "spk": "A", "cat": "dialect", "text": "Thế à? Hôm qua cũng thế nhỉ.", "zh": "是吗？昨天好像也这样吧。"}
+{"id": "vi-d07-04", "dlg": "vi-d07", "spk": "B", "cat": "dialect", "text": "Ừ, mùa mưa là thế chứ lị. Trời mưa cái là ngập luôn.", "zh": "嗯，雨季可不就这样嘛。一下雨马上就淹。"}
+{"id": "vi-d07-05", "dlg": "vi-d07", "spk": "A", "cat": "dialect", "text": "Anh ăn sáng chưa? Em mua thừa một suất bánh mì này.", "zh": "你吃早饭了吗？我多买了一份法棍。"}
+{"id": "vi-d07-06", "dlg": "vi-d07", "spk": "B", "cat": "dialect", "text": "Chưa, đói meo đây. Em tốt thế nhỉ.", "zh": "还没，饿扁了。你真好啊。"}
+{"id": "vi-d07-07", "dlg": "vi-d07", "spk": "A", "cat": "dialect", "text": "Tốt gì đâu, tại em mua nhầm thôi.", "zh": "好什么呀，我是买错了而已。"}
+{"id": "vi-d07-08", "dlg": "vi-d07", "spk": "B", "cat": "dialect", "text": "Thế thì anh càng phải ăn hộ chứ lị.", "zh": "那我就更得帮你吃了嘛。"}
+{"id": "vi-d08-01", "dlg": "vi-d08", "spk": "A", "cat": "travel", "text": "Chào chị, tôi muốn nhận phòng. Tôi đặt tên Trương Vĩ.", "zh": "你好，我要办入住，预订名字是张伟。"}
+{"id": "vi-d08-02", "dlg": "vi-d08", "spk": "B", "cat": "travel", "text": "Dạ, anh chờ em một chút. Phòng đôi, ba đêm, có ăn sáng, đúng không anh?", "zh": "好的，请稍等。双人间，三晚，含早餐，对吗？"}
+{"id": "vi-d08-03", "dlg": "vi-d08", "spk": "A", "cat": "travel", "text": "Đúng rồi. Mấy giờ trả phòng vậy chị?", "zh": "对。几点退房？"}
+{"id": "vi-d08-04", "dlg": "vi-d08", "spk": "B", "cat": "travel", "text": "Dạ mười hai giờ trưa. Ăn sáng từ sáu rưỡi đến chín rưỡi ở tầng hai.", "zh": "中午十二点。早餐六点半到九点半，在二楼。"}
+{"id": "vi-d08-05", "dlg": "vi-d08", "spk": "A", "cat": "travel", "text": "Từ đây ra chợ Bến Thành đi bộ được không?", "zh": "从这儿走路能到滨城市场吗？"}
+{"id": "vi-d08-06", "dlg": "vi-d08", "spk": "B", "cat": "travel", "text": "Được anh, khoảng mười phút thôi. Ra cửa rẽ trái, đi thẳng là tới.", "zh": "能，大概十分钟。出门左转，一直走就到了。"}
+{"id": "vi-d08-07", "dlg": "vi-d08", "spk": "A", "cat": "travel", "text": "Ở đây đổi 200 đô sang tiền Việt được không?", "zh": "这儿能把两百美元换成越南盾吗？"}
+{"id": "vi-d08-08", "dlg": "vi-d08", "spk": "B", "cat": "travel", "text": "Dạ được, tỷ giá hôm nay là 25.000 đồng một đô.", "zh": "可以，今天汇率是一美元兑两万五千越南盾。"}
+{"id": "vi-d09-01", "dlg": "vi-d09", "spk": "A", "cat": "travel", "text": "Anh ơi, đi sân bay Tân Sơn Nhất bao nhiêu tiền?", "zh": "师傅，去新山一机场多少钱？"}
+{"id": "vi-d09-02", "dlg": "vi-d09", "spk": "B", "cat": "travel", "text": "Giờ này kẹt xe, chắc khoảng hai trăm ngàn em.", "zh": "这个点堵车，大概二十万越南盾吧。"}
+{"id": "vi-d09-03", "dlg": "vi-d09", "spk": "A", "cat": "travel", "text": "Anh bật đồng hồ được không?", "zh": "能打表吗？"}
+{"id": "vi-d09-04", "dlg": "vi-d09", "spk": "B", "cat": "travel", "text": "Được, xe anh có đồng hồ mà. Lên đi em.", "zh": "可以，我车上有表。上来吧。"}
+{"id": "vi-d09-05", "dlg": "vi-d09", "spk": "A", "cat": "travel", "text": "Mấy giờ thì tới vậy anh? Em bay lúc chín giờ.", "zh": "大概几点能到？我九点的飞机。"}
+{"id": "vi-d09-06", "dlg": "vi-d09", "spk": "B", "cat": "travel", "text": "Khoảng bảy giờ là tới, yên tâm.", "zh": "七点左右就到，放心。"}
+{"id": "vi-d09-07", "dlg": "vi-d09", "spk": "A", "cat": "travel", "text": "Cho em xuống ga quốc tế nha anh.", "zh": "送我到国际航站楼哦。"}
+{"id": "vi-d09-08", "dlg": "vi-d09", "spk": "B", "cat": "travel", "text": "Ok em.", "zh": "好嘞。"}
+{"id": "vi-d10-01", "dlg": "vi-d10", "spk": "A", "cat": "travel", "text": "Em ơi, cho chị xem thực đơn.", "zh": "服务员，菜单给我看看。"}
+{"id": "vi-d10-02", "dlg": "vi-d10", "spk": "B", "cat": "travel", "text": "Dạ đây chị. Chị uống gì ạ?", "zh": "给您。您喝点什么？"}
+{"id": "vi-d10-03", "dlg": "vi-d10", "spk": "A", "cat": "travel", "text": "Cho chị hai ly nước mía, với một tô bún bò Huế, ít cay nha em.", "zh": "来两杯甘蔗汁，再来一碗顺化牛肉粉，少辣。"}
+{"id": "vi-d10-04", "dlg": "vi-d10", "spk": "B", "cat": "travel", "text": "Dạ, chị dùng thêm chả giò không ạ? Món này bán chạy nhất quán đó chị.", "zh": "好的，要不要加份炸春卷？这是我们店卖得最好的。"}
+{"id": "vi-d10-05", "dlg": "vi-d10", "spk": "A", "cat": "travel", "text": "Một phần bao nhiêu em?", "zh": "一份多少钱？"}
+{"id": "vi-d10-06", "dlg": "vi-d10", "spk": "B", "cat": "travel", "text": "Dạ năm mươi lăm ngàn một phần sáu cuốn.", "zh": "一份六个，五万五千盾。"}
+{"id": "vi-d10-07", "dlg": "vi-d10", "spk": "A", "cat": "travel", "text": "Ok, cho chị một phần. Tính tiền luôn nha.", "zh": "行，来一份。顺便买单吧。"}
+{"id": "vi-d10-08", "dlg": "vi-d10", "spk": "B", "cat": "travel", "text": "Dạ tổng cộng một trăm sáu mươi ngàn. Chị chuyển khoản hay tiền mặt ạ?", "zh": "一共十六万盾。您转账还是付现金？"}
+{"id": "vi-d11-01", "dlg": "vi-d11", "spk": "A", "cat": "intimate", "text": "Anh, tối nay ngủ lại chỗ em nha?", "zh": "亲爱的，今晚在我这儿过夜吧？", "scene": "meetup", "x": 1}
+{"id": "vi-d11-02", "dlg": "vi-d11", "spk": "B", "cat": "intimate", "text": "Thật hả? Anh chờ câu này lâu lắm rồi.", "zh": "真的？我等这句话很久了。", "scene": "meetup", "x": 0}
+{"id": "vi-d11-03", "dlg": "vi-d11", "spk": "A", "cat": "intimate", "text": "Em biết mà. Nãy giờ anh cứ nhìn môi em hoài.", "zh": "我知道。你从刚才就一直盯着我嘴唇看。", "scene": "foreplay", "x": 0}
+{"id": "vi-d11-04", "dlg": "vi-d11", "spk": "B", "cat": "intimate", "text": "Bị phát hiện rồi. Cho anh hôn em nha?", "zh": "被发现了。让我亲一下好不好？", "scene": "foreplay", "x": 1}
+{"id": "vi-d11-05", "dlg": "vi-d11", "spk": "A", "cat": "intimate", "text": "Ừ. Hôn đi.", "zh": "嗯，亲吧。", "scene": "foreplay", "x": 1}
+{"id": "vi-d11-06", "dlg": "vi-d11", "spk": "B", "cat": "intimate", "text": "Em thơm quá. Anh muốn em ghê.", "zh": "你好香。我好想要你。", "scene": "foreplay", "x": 1}
+{"id": "vi-d11-07", "dlg": "vi-d11", "spk": "A", "cat": "intimate", "text": "Đụng vào em đi, chỗ này nè.", "zh": "摸我，这儿。", "scene": "foreplay", "x": 1}
+{"id": "vi-d11-08", "dlg": "vi-d11", "spk": "B", "cat": "intimate", "text": "Ngực em mềm quá. Cởi áo ra được không?", "zh": "你胸好软。能把衣服脱了吗？", "scene": "foreplay", "x": 1}
+{"id": "vi-d11-09", "dlg": "vi-d11", "spk": "A", "cat": "intimate", "text": "Được. Mà anh có bao chưa?", "zh": "可以。不过你带套了没？", "scene": "safety", "x": 1}
+{"id": "vi-d11-10", "dlg": "vi-d11", "spk": "B", "cat": "intimate", "text": "Có, trong ví. Nếu em thấy không thích thì nói anh dừng liền nha.", "zh": "带了，在钱包里。你要是不舒服，马上叫我停。", "scene": "safety", "x": 0}
+{"id": "vi-d11-11", "dlg": "vi-d11", "spk": "A", "cat": "intimate", "text": "Biết rồi. Lẹ lên, em nứng lắm rồi.", "zh": "知道啦。快点，我已经想要得不行了。", "scene": "foreplay", "x": 2}
+{"id": "vi-d12-01", "dlg": "vi-d12", "spk": "A", "cat": "intimate", "text": "Daddy ơi, em muốn rồi.", "zh": "爸爸，我想要了。", "scene": "roleplay", "x": 1}
+{"id": "vi-d12-02", "dlg": "vi-d12", "spk": "B", "cat": "intimate", "text": "Muốn gì? Nói rõ ra coi.", "zh": "想要什么？说清楚。", "scene": "roleplay", "x": 0}
+{"id": "vi-d12-03", "dlg": "vi-d12", "spk": "A", "cat": "intimate", "text": "Muốn anh địt em.", "zh": "想要你干我。", "scene": "dirty", "x": 2}
+{"id": "vi-d12-04", "dlg": "vi-d12", "spk": "B", "cat": "intimate", "text": "Ngoan. Nằm xuống, dạng chân ra.", "zh": "乖。躺下，腿张开。", "scene": "position", "x": 1}
+{"id": "vi-d12-05", "dlg": "vi-d12", "spk": "A", "cat": "intimate", "text": "Vậy hả anh?", "zh": "这样吗？", "scene": "position", "x": 0}
+{"id": "vi-d12-06", "dlg": "vi-d12", "spk": "B", "cat": "intimate", "text": "Ướt hết rồi nè. Liếm cho em nha?", "zh": "都湿透了。我帮你舔好不好？", "scene": "oral", "x": 1}
+{"id": "vi-d12-07", "dlg": "vi-d12", "spk": "A", "cat": "intimate", "text": "Dạ... đừng dừng lại.", "zh": "嗯……别停。", "scene": "oral", "x": 1}
+{"id": "vi-d12-08", "dlg": "vi-d12", "spk": "B", "cat": "intimate", "text": "Giờ tới lượt em. Ngậm cho anh đi.", "zh": "现在轮到你了。帮我含一下。", "scene": "oral", "x": 1}
+{"id": "vi-d12-09", "dlg": "vi-d12", "spk": "A", "cat": "intimate", "text": "Cặc anh to quá.", "zh": "你鸡巴好大。", "scene": "dirty", "x": 2}
+{"id": "vi-d12-10", "dlg": "vi-d12", "spk": "B", "cat": "intimate", "text": "Thích không? Có đau thì nói anh nha.", "zh": "喜欢吗？疼的话跟我说。", "scene": "safety", "x": 0}
+{"id": "vi-d12-11", "dlg": "vi-d12", "spk": "A", "cat": "intimate", "text": "Không đau. Mạnh nữa đi daddy.", "zh": "不疼。再用力点，爸爸。", "scene": "roleplay", "x": 1}
+{"id": "vi-d12-12", "dlg": "vi-d12", "spk": "B", "cat": "intimate", "text": "Anh sắp ra rồi.", "zh": "我快射了。", "scene": "climax", "x": 2}

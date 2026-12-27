@@ -1,0 +1,57 @@
+{
+ "gold": {
+  "comet": 84.52,
+  "n": 300
+ },
+ "app-zh": {
+  "clean": {
+   "comet": 79.59,
+   "chrf": 53.7,
+   "n": 300
+  },
+  "phone": {
+   "comet": 70.66,
+   "chrf": 47.3,
+   "n": 300
+  },
+  "noisy": {
+   "comet": 63.12,
+   "chrf": 37.6,
+   "n": 300
+  }
+ },
+ "funasr-nano": {
+  "clean": {
+   "comet": 7.74,
+   "chrf": 0.6,
+   "n": 300
+  },
+  "phone": {
+   "comet": 11.64,
+   "chrf": 1.4,
+   "n": 300
+  },
+  "noisy": {
+   "comet": 10.04,
+   "chrf": 1.5,
+   "n": 300
+  }
+ },
+ "qwen3-asr": {
+  "clean": {
+   "comet": 80.61,
+   "chrf": 54.6,
+   "n": 300
+  },
+  "phone": {
+   "comet": 74.45,
+   "chrf": 50.5,
+   "n": 300
+  },
+  "noisy": {
+   "comet": 67.02,
+   "chrf": 40.7,
+   "n": 300
+  }
+ }
+}

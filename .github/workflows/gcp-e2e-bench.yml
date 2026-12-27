@@ -1,0 +1,57 @@
+name: 整链路测试（谷歌云大机器）
+# 和 speech-e2e-bench.yml 同一套识别 → 翻译 → 打分，在谷歌云一台 32 核机器上把识别分片、翻译条件组都铺开跑（tests/gcp/e2e_vm.sh）。
+# 用法：任何分支改 tests/gcp/run-e2e.txt（写法同 tests/speech_e2e/run-bench.txt）推上去；报告标签自动加 -gcp，
+# 上传到 release speech-e2e（bench-<label>-gcp-report.md 等），和 GitHub 版的结果放一起，不覆盖。
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: '要测的分支/提交', default: '' }
+  push:
+    branches: [ '**', '!claude/project-thread-v3ymza', '!main' ]   # 合并进主开发分支时不自动开机器，只在各线自己的分支触发
+    paths: [ 'tests/gcp/run-e2e.txt' ]
+permissions: { contents: write, id-token: write }
+jobs:
+  bench:
+    uses: ./.github/workflows/gcp-run.yml
+    secrets: inherit
+    with:
+      script: tests/gcp/e2e_vm.sh
+      results: results
+      artifact: e2e-gcp
+      machines: 't2d-standard-32 n2d-standard-32 c2d-standard-32 t2d-standard-16 n2d-standard-16'
+      max_hours: '4'
+      disk_gb: '150'
+      ref: ${{ inputs.ref || github.ref }}
+      trigger_file: tests/gcp/run-e2e.txt
+  upload:
+    needs: bench
+    if: always() && needs.bench.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref || github.ref }}' }
+      - uses: actions/download-artifact@v4
+        with: { name: e2e-gcp, path: r }
+      - name: 报告上传到 release speech-e2e
+        run: |
+          ls r; cat r/timing.txt 2>/dev/null || true
+          if grep -q '^smoke_only=1' tests/gcp/run-e2e.txt && grep -q 快测过了 r/timing.txt; then echo "只跑了快测，已通过" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          f=$(ls r/bench-*-report.md 2>/dev/null | head -1); [ -n "$f" ] || { echo "没有报告"; exit 1; }
+          cat "$f" >> "$GITHUB_STEP_SUMMARY"
+          for i in 1 2 3; do gh release upload speech-e2e r/bench-*-gcp-* -R ${{ github.repository }} --clobber && break; sleep 10; done
+
+  # 失败自动重跑（用户 12-25 同意）：只在失败时调起 auto-retry.yml，被取消的不重跑；最多一共跑 2 次
+  retry:
+    needs: [bench, upload]
+    if: failure() && github.run_attempt < 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - name: 调起失败自动重跑
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/auto-retry.yml/dispatches" \
+            -f ref="${{ github.head_ref || github.ref_name }}" -f "inputs[run_id]=${{ github.run_id }}" -f "inputs[max_attempts]=2" \
+            || echo "这个分支还没有 auto-retry.yml（同步主开发分支后才有），这次不自动重跑"

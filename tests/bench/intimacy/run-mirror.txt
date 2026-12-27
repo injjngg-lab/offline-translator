@@ -1,0 +1,7 @@
+# 每行：<微调 TAG> [<model-mirror 里的文件名>]（.github/workflows/mirror-intimacy-ft.yml）。第二列不写 = intimacy-ft-q8_0.gguf。
+# D-009：第三版 me5s-pair3（转换已修，手机同款分数和电脑版一致），英泰老挝中共用
+me5s-pair3
+# D-010 第 ③ 项：越南语专用（multilingual-e5-base 微调，只训日越；日语没过线不接）
+me5b-javi1 intimacy-ft-javi-q8_0.gguf
+# D-013 第 6 项：中文/泰语用的识别听错容错版（同 pair3 设置 + 老台词识别结果和识别混淆表增强），英语/老挝语没变好不用
+me5s-asr1 intimacy-ft-asr1-q8_0.gguf

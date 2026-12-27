@@ -1,0 +1,20 @@
+{
+ "gold": {
+  "comet": 85.2,
+  "n": 20
+ },
+ "fastconf-lao": {
+  "clean": {
+   "comet": 72.86,
+   "chrf": 19.3,
+   "n": 20
+  }
+ },
+ "fastconf-lao@泰写": {
+  "clean": {
+   "comet": 52.72,
+   "chrf": 7.6,
+   "n": 20
+  }
+ }
+}

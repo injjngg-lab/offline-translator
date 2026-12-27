@@ -1,0 +1,13 @@
+{
+ "gold": {
+  "comet": 88.45,
+  "n": 5
+ },
+ "indicconf-hi": {
+  "clean": {
+   "comet": 87.98,
+   "chrf": 23.4,
+   "n": 5
+  }
+ }
+}

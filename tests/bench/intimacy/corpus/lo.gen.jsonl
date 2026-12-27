@@ -1,0 +1,3268 @@
+{"text": "ສະບາຍດີ", "near": "general"}
+{"text": "ສະບາຍດີເດີ້ອ້າຍ", "near": "general"}
+{"text": "ສະບາຍດີບໍ່", "near": "general"}
+{"text": "ສະບາຍດີຢູ່ ເຈົ້າເດ", "near": "general"}
+{"text": "ໄປໃສມາ", "near": "general"}
+{"text": "ຊິໄປໃສຫັ້ນ", "near": "general"}
+{"text": "ກິນເຂົ້າແລ້ວບໍ່", "near": "general"}
+{"text": "ກິນແລ້ວ ເຈົ້າເດ", "near": "general"}
+{"text": "ຍັງເທື່ອ ພວມຊິໄປກິນ", "near": "general"}
+{"text": "ດົນແລ້ວເນາະບໍ່ໄດ້ພໍ້ກັນ", "near": "general"}
+{"text": "ໂອ້ ບໍ່ໄດ້ເຫັນໜ້າດົນເຕີບ", "near": "general"}
+{"text": "ຫວ່າງນີ້ເປັນຈັ່ງໃດ", "near": "general"}
+{"text": "ກະຢູ່ຄືເກົ່າຫັ້ນແຫຼະ", "near": "general"}
+{"text": "ສະບາຍດີຕອນເຊົ້າ", "near": "general"}
+{"text": "ຕື່ນແຕ່ເຊົ້າແທ້ເນາະ", "near": "general"}
+{"text": "ມາແຕ່ໃສ", "near": "general"}
+{"text": "ມາແຕ່ບ້ານຫັ້ນແຫຼະ", "near": "general"}
+{"text": "ຊື່ຫຍັງ", "near": "general"}
+{"text": "ຂ້ອຍຊື່ນ້ອຍ ເຈົ້າເດຊື່ຫຍັງ", "near": "general"}
+{"text": "ຍິນດີທີ່ໄດ້ຮູ້ຈັກ", "near": "general"}
+{"text": "ຍິນດີເຊັ່ນກັນ", "near": "general"}
+{"text": "ເຈົ້າເປັນຄົນຢູ່ໃສ", "near": "general"}
+{"text": "ຂ້ອຍເປັນຄົນປາກເຊ ແຕ່ມາຢູ່ວຽງຈັນໄດ້ຫ້າປີແລ້ວ", "near": "general"}
+{"text": "ອາຍຸຈັກປີແລ້ວ", "near": "general"}
+{"text": "ເຮັດວຽກຢູ່ໃສດຽວນີ້", "near": "general"}
+{"text": "ພໍ່ແມ່ສະບາຍດີຢູ່ບໍ່", "near": "general"}
+{"text": "ເພິ່ນສະບາຍດີ ຂອບໃຈທີ່ຖາມຫາ", "near": "general"}
+{"text": "ຝາກຄວາມຄິດຮອດຫາແມ່ແດ່ເດີ້", "near": "general"}
+{"text": "ໄປກ່ອນເດີ້", "near": "general"}
+{"text": "ເມືອກ່ອນເດີ້ ມື້ອື່ນພໍ້ກັນໃໝ່", "near": "general"}
+{"text": "ໂຊກດີເດີ້", "near": "general"}
+{"text": "ເດີນທາງປອດໄພເດີ້", "near": "general"}
+{"text": "ຂັບລົດດີໆເດີ້", "near": "general"}
+{"text": "ແລ້ວພົບກັນໃໝ່", "near": "general"}
+{"text": "ຂອບໃຈຫຼາຍໆ", "near": "general"}
+{"text": "ຂອບໃຈເດີ້ເອື້ອຍ", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງ", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງດອກ ເລື່ອງເລັກນ້ອຍ", "near": "general"}
+{"text": "ຂໍໂທດເດີ້", "near": "general"}
+{"text": "ຂໍໂທດຫຼາຍໆ ຂ້ອຍບໍ່ໄດ້ຕັ້ງໃຈ", "near": "general"}
+{"text": "ຂໍໂທດທີ່ມາຊ້າ ລົດຕິດຫຼາຍ", "near": "general"}
+{"text": "ເຊີນເຂົ້າມາທາງໃນກ່ອນ", "near": "general"}
+{"text": "ເຊີນນັ່ງໆ", "near": "general"}
+{"text": "ນັ່ງຫຼິ້ນກ່ອນ ຟ້າວໄປໃສ", "near": "general"}
+{"text": "ກິນນ້ຳກ່ອນເດີ້ ຮ້ອນໆຈັ່ງຊີ້", "near": "general"}
+{"text": "ມາແຕ່ຍາມໃດ ຄືບໍ່ບອກກັນແດ່", "near": "general"}
+{"text": "ຫາກໍມາຮອດມື້ວານນີ້ເອງ", "near": "general"}
+{"text": "ຈື່ຂ້ອຍໄດ້ບໍ່", "near": "general"}
+{"text": "ຈື່ໄດ້ຕິ ເຮົາຮຽນຫ້ອງດຽວກັນເດ", "near": "general"}
+{"text": "ໂອ້ ປ່ຽນໄປຫຼາຍແທ້ ເກືອບຈື່ບໍ່ໄດ້", "near": "general"}
+{"text": "ຈ່ອຍລົງເນາະ", "near": "general"}
+{"text": "ຕຸ້ຍຂຶ້ນຫວາ", "near": "general"}
+{"text": "ງາມຂຶ້ນເດ ມື້ນີ້", "near": "general"}
+{"text": "ລູກໃຫຍ່ປານນີ້ແລ້ວຫວາ", "near": "general"}
+{"text": "ເຈົ້າ", "near": "general"}
+{"text": "ໂດຍ", "near": "general"}
+{"text": "ໂດຍ ຂ້ານ້ອຍ", "near": "general"}
+{"text": "ເອີ", "near": "general"}
+{"text": "ອື່ມ", "near": "general"}
+{"text": "ແມ່ນແລ້ວ", "near": "general"}
+{"text": "ແມ່ນໆ", "near": "general"}
+{"text": "ບໍ່ແມ່ນ", "near": "general"}
+{"text": "ແທ້ຫວາ", "near": "general"}
+{"text": "ອີ່ຫຼີບໍ່", "near": "general"}
+{"text": "ຈັ່ງຊັ້ນຫວາ", "near": "general"}
+{"text": "ໂອເຄ", "near": "general"}
+{"text": "ໄດ້ໆ", "near": "general"}
+{"text": "ຕົກລົງ", "near": "general"}
+{"text": "ແນ່ນອນ", "near": "general"}
+{"text": "ກະໄດ້", "near": "general"}
+{"text": "ສະບາຍດີປ້າ ໄປຕະຫຼາດມາຫວາ", "near": "general"}
+{"text": "ລຸງໄປໃສມາ ຫອບເຄື່ອງມາເຕັມມື", "near": "general"}
+{"text": "ນ້ອງມາຜູ້ດຽວຫວາ", "near": "general"}
+{"text": "ອ້າຍມານຳໃຜ", "near": "general"}
+{"text": "ມານຳໝູ່ ເຂົາຈອດລົດຢູ່", "near": "general"}
+{"text": "ເອື້ອຍຍັງງາມຄືເກົ່າເນາະ", "near": "general"}
+{"text": "ປາກຫວານແທ້ນໍ", "near": "general"}
+{"text": "ເຂົ້າມາກິນເຂົ້ານຳກັນກ່ອນ", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງ ຂ້ອຍກິນມາແລ້ວ ຂອບໃຈເດີ້", "near": "general"}
+{"text": "ມື້ໃດວ່າງມາຫຼິ້ນເຮືອນແດ່ເດີ້", "near": "general"}
+{"text": "ໄດ້ ມື້ໃດວ່າງຊິແວ່ໄປຫາ", "near": "general"}
+{"text": "ມີເບີໂທບໍ່ ຂໍແດ່", "near": "general"}
+{"text": "ແອັດເຟສກັນໄວ້ເນາະ", "near": "general"}
+{"text": "ມີວັອດແອັບບໍ່", "near": "general"}
+{"text": "ຮັກສາສຸຂະພາບເດີ້", "near": "general"}
+{"text": "ພັກຜ່ອນຫຼາຍໆເດີ້", "near": "general"}
+{"text": "ນອນຫຼັບຝັນດີ", "near": "general"}
+{"text": "ຝັນດີເດີ້", "near": "general"}
+{"text": "ມື້ອື່ນພໍ້ກັນຈັກໂມງ", "near": "general"}
+{"text": "ຢູ່ດີມີແຮງເດີ້ປີນີ້", "near": "general"}
+{"text": "ສະບາຍດີປີໃໝ່", "near": "general"}
+{"text": "ຂໍໃຫ້ມີຄວາມສຸກຫຼາຍໆ", "near": "general"}
+{"text": "ສຸກສັນວັນເກີດເດີ້", "near": "general"}
+{"text": "ຍິນດີນຳເດີ້ ໄດ້ຂ່າວວ່າຊິແຕ່ງດອງ", "near": "general"}
+{"text": "ເສຍໃຈນຳເດີ້", "near": "general"}
+{"text": "ສູ້ໆເດີ້", "near": "general"}
+{"text": "ເປັນກຳລັງໃຈໃຫ້ເດີ້", "near": "general"}
+{"text": "ບໍ່ໄດ້ພໍ້ກັນແຕ່ບຸນປີໃໝ່ພຸ້ນເນາະ", "near": "general"}
+{"text": "ໄປເຮັດວຽກຢູ່ໄທມາຫວາ", "near": "general"}
+{"text": "ກັບມາຍາມໃດ ຊິຢູ່ດົນບໍ່", "near": "general"}
+{"text": "ຢູ່ອາທິດໜຶ່ງ ແລ້ວກະຊິກັບໄປ", "near": "general"}
+{"text": "ເຮືອນຢູ່ໃສດຽວນີ້ ຍັງຢູ່ບ່ອນເກົ່າບໍ່", "near": "general"}
+{"text": "ຍ້າຍໄປຢູ່ດົງໂດກແລ້ວ", "near": "general"}
+{"text": "ລູກຈັກຄົນແລ້ວ", "near": "general"}
+{"text": "ສອງຄົນ ຜູ້ໃຫຍ່ເຂົ້າ ປ.ໜຶ່ງ ແລ້ວ", "near": "general"}
+{"text": "ໄວແທ້ເນາະ ຄືຫາກໍເກີດມື້ວານ", "near": "general"}
+{"text": "ແຕ່ງດອງແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງເທື່ອ ຍັງບໍ່ມີໃຜເອົາ", "near": "general"}
+{"text": "ເວົ້າຫຼິ້ນນໍ ງາມໆຈັ່ງຊີ້", "near": "general"}
+{"text": "ເຈົ້າເວົ້າພາສາລາວເກັ່ງແທ້", "near": "general"}
+{"text": "ເວົ້າໄດ້ໜ້ອຍດຽວ ພວມຮຽນຢູ່", "near": "general"}
+{"text": "ເວົ້າຊ້າໆແດ່ໄດ້ບໍ່ ຂ້ອຍຟັງບໍ່ທັນ", "near": "general"}
+{"text": "ເວົ້າອີກເທື່ອໜຶ່ງແດ່", "near": "general"}
+{"text": "ບໍ່ເຂົ້າໃຈ", "near": "general"}
+{"text": "ເຂົ້າໃຈແລ້ວ", "near": "general"}
+{"text": "ຂ້ອຍມາຈາກຈີນ ມາທ່ຽວລາວເທື່ອທຳອິດ", "near": "general"}
+{"text": "ມັກເມືອງລາວບໍ່", "near": "general"}
+{"text": "ມັກຫຼາຍ ຄົນລາວໃຈດີ", "near": "general"}
+{"text": "ຢູ່ລາວດົນປານໃດແລ້ວ", "near": "general"}
+{"text": "ຫາກໍມາໄດ້ສາມມື້", "near": "general"}
+{"text": "ຂໍຖາມແດ່", "near": "general"}
+{"text": "ລົບກວນແດ່ເດີ້", "near": "general"}
+{"text": "ຂໍທາງແດ່", "near": "general"}
+{"text": "ເຊີນກ່ອນເລີຍ", "near": "general"}
+{"text": "ມາໆ ນັ່ງນຳກັນ", "near": "general"}
+{"text": "ບໍ່ຕ້ອງເກງໃຈ ຄົນກັນເອງ", "near": "general"}
+{"text": "ຕາມສະບາຍເດີ້ ຄິດວ່າເປັນເຮືອນໂຕເອງ", "near": "general"}
+{"text": "ເປັນຈັ່ງໃດ ວຽກຫຍຸ້ງບໍ່", "near": "general"}
+{"text": "ຫຍຸ້ງຢູ່ ແຕ່ກະພໍໄຫວ", "near": "general"}
+{"text": "ກະເລື້ອຍໆ ບໍ່ມີຫຍັງໃໝ່", "near": "general"}
+{"text": "ເມື່ອຍບໍ່ ມາໄກປານນັ້ນ", "near": "general"}
+{"text": "ບໍ່ປານໃດ ນອນໃນລົດມາຕະຫຼອດທາງ", "near": "general"}
+{"text": "ສະບາຍດີຕອນແລງ ກິນເຂົ້າແລງແລ້ວບໍ່", "near": "general"}
+{"text": "ມື້ນີ້ຄືແຕ່ງໂຕງາມແທ້ ຊິໄປໃສ", "near": "general"}
+{"text": "ໄປກິນດອງໝູ່", "near": "general"}
+{"text": "ຝາກບອກອ້າຍແດ່ວ່າຂ້ອຍຖາມຫາ", "near": "general"}
+{"text": "ໄວ້ໂທຫາເດີ້", "near": "general"}
+{"text": "ຮອດເຮືອນແລ້ວບອກແດ່ເດີ້", "near": "general"}
+{"text": "ຂໍໂຕກ່ອນເດີ້ ມີວຽກຕໍ່", "near": "general"}
+{"text": "ໄປດີມາດີເດີ້ລູກ", "near": "general"}
+{"text": "ພໍ່ຕູ້ຍັງແຂງແຮງດີເນາະ", "near": "general"}
+{"text": "ແມ່ຕູ້ຈື່ຫຼານໄດ້ບໍ່", "near": "general"}
+{"text": "ຫຼານຜູ້ໃດນໍ ແມ່ຕູ້ຕາບໍ່ດີ", "near": "general"}
+{"text": "ຂ້ານ້ອຍເອງ ລູກນາງຄຳ", "near": "general"}
+{"text": "ໂອ໊ຍ ໃຫຍ່ຈົນຈື່ບໍ່ໄດ້ແລ້ວ", "near": "general"}
+{"text": "ຄືມາງຽບໆແທ້ ຕົກໃຈໝົດ", "near": "general"}
+{"text": "ຫວັດດີ ໄປໃສກັນ", "near": "general"}
+{"text": "ໄປຫາກິນເຝີ ໄປນຳກັນບໍ່", "near": "general"}
+{"text": "ໄປຕິ ພໍດີຫິວຢູ່", "near": "general"}
+{"text": "ບໍ່ຫວ່າງເດ້ ມື້ໜ້າເດີ້", "near": "general"}
+{"text": "ບາຍ ເຈິກັນ", "near": "general"}
+{"text": "ເປັນຫຍັງຄືໜ້າບໍ່ສົດຊື່ນ ມີຫຍັງບໍ່", "near": "general"}
+{"text": "ບໍ່ມີຫຍັງ ນອນບໍ່ພໍຊື່ໆ", "near": "general"}
+{"text": "ຂອບໃຈທີ່ມາສົ່ງເດີ້", "near": "general"}
+{"text": "ຂອບໃຈທີ່ຊ່ວຍ ບໍ່ມີເຈົ້າຂ້ອຍແຍ່ເລີຍ", "near": "general"}
+{"text": "ຂໍຖາມທາງແດ່", "near": "general"}
+{"text": "ໄປຕະຫຼາດເຊົ້າໄປທາງໃດ", "near": "general"}
+{"text": "ຊື່ໄປໂລດ ຮອດໄຟແດງແລ້ວລ້ຽວຂວາ", "near": "general"}
+{"text": "ລ້ຽວຊ້າຍຢູ່ສີ່ແຍກໜ້າ", "near": "general"}
+{"text": "ໄກບໍ່", "near": "general"}
+{"text": "ບໍ່ໄກ ຍ່າງໄປຫ້ານາທີກະຮອດ", "near": "general"}
+{"text": "ໄກຢູ່ ຂີ່ຕຸກຕຸກໄປດີກວ່າ", "near": "general"}
+{"text": "ຢູ່ໃກ້ໆນີ້ມີຕູ້ເອທີເອັມບໍ່", "near": "general"}
+{"text": "ຢູ່ຂ້າງໆຮ້ານສະດວກຊື້ຫັ້ນ", "near": "general"}
+{"text": "ຫຼົງທາງແລ້ວ", "near": "general"}
+{"text": "ຂ້ອຍຫຼົງທາງ ຊ່ວຍເບິ່ງແຜນທີ່ໃຫ້ແດ່", "near": "general"}
+{"text": "ອັນນີ້ແມ່ນຖະໜົນຫຍັງ", "near": "general"}
+{"text": "ປະຕູໄຊຢູ່ທາງໃດ", "near": "general"}
+{"text": "ຢູ່ພຸ້ນເດ ເຫັນບໍ່", "near": "general"}
+{"text": "ກາຍມາແລ້ວ ຕ້ອງກັບຄືນ", "near": "general"}
+{"text": "ຕຸກຕຸກ ໄປບໍ່", "near": "general"}
+{"text": "ໄປທາດຫຼວງເທົ່າໃດ", "near": "general"}
+{"text": "ຫ້າສິບພັນ", "near": "general"}
+{"text": "ແພງໂພດ ສາມສິບພັນໄດ້ບໍ່", "near": "general"}
+{"text": "ສີ່ສິບພັນສາ ນ້ຳມັນແພງເດ", "near": "general"}
+{"text": "ໄປສອງຄົນ ຄິດເທົ່າໃດ", "near": "general"}
+{"text": "ຈອດນີ້ແຫຼະ", "near": "general"}
+{"text": "ຈອດທາງໜ້າແດ່ ໃກ້ໆຮ້ານກາເຟ", "near": "general"}
+{"text": "ຂັບຊ້າໆແດ່ລຸງ ຢ້ານ", "near": "general"}
+{"text": "ຟ້າວແດ່ໄດ້ບໍ່ ຂ້ອຍຊິບໍ່ທັນຍົນ", "near": "general"}
+{"text": "ຖ້າຂ້ອຍຢູ່ນີ້ຈັກໜ່ອຍເດີ້ ບຶດດຽວ", "near": "general"}
+{"text": "ເອົາເງິນທອນແດ່", "near": "general"}
+{"text": "ບໍ່ມີເງິນນ້ອຍຫວາ", "near": "general"}
+{"text": "ໄປສະໜາມບິນວັດໄຕໃຊ້ເວລາດົນປານໃດ", "near": "general"}
+{"text": "ຖ້າລົດບໍ່ຕິດກະຊາວນາທີ", "near": "general"}
+{"text": "ຄິວລົດສາຍໃຕ້ໄປຈັ່ງໃດ", "near": "general"}
+{"text": "ລົດໄປວັງວຽງອອກຈັກໂມງ", "near": "general"}
+{"text": "ອອກແປດໂມງເຊົ້າ ມາກ່ອນເຄິ່ງຊົ່ວໂມງເດີ້", "near": "general"}
+{"text": "ປີ້ໄປຫຼວງພະບາງເທົ່າໃດ", "near": "general"}
+{"text": "ຍັງມີບ່ອນນັ່ງບໍ່", "near": "general"}
+{"text": "ເຕັມແລ້ວ ເຫຼືອແຕ່ຖ້ຽວບ່າຍ", "near": "general"}
+{"text": "ເອົາສອງປີ້", "near": "general"}
+{"text": "ລົດນອນ ຫຼື ລົດນັ່ງ", "near": "general"}
+{"text": "ຮອດຈັກໂມງ", "near": "general"}
+{"text": "ປະມານຫົກໂມງແລງ ຖ້າທາງບໍ່ເປ່ເພ", "near": "general"}
+{"text": "ລົດແວ່ພັກກິນເຂົ້າຢູ່ໃສ", "near": "general"}
+{"text": "ຈອດເຂົ້າຫ້ອງນ້ຳແດ່ໄດ້ບໍ່", "near": "general"}
+{"text": "ກະເປົາເອົາໄວ້ໃສ", "near": "general"}
+{"text": "ເອົາຂຶ້ນຫຼັງຄາລົດໄດ້ບໍ່", "near": "general"}
+{"text": "ລົດຄັນນີ້ໄປປາກເຊແມ່ນບໍ່", "near": "general"}
+{"text": "ບໍ່ແມ່ນ ຄັນນັ້ນເດ ສີຟ້າ", "near": "general"}
+{"text": "ຂຶ້ນລົດຢູ່ໃສ", "near": "general"}
+{"text": "ລົງປ້າຍໜ້າເດີ້", "near": "general"}
+{"text": "ຮອດແລ້ວບອກຂ້ອຍແດ່ເດີ້", "near": "general"}
+{"text": "ຍັງອີກໄກບໍ່", "near": "general"}
+{"text": "ອີກບໍ່ດົນກະຮອດ", "near": "general"}
+{"text": "ລົດໄຟລາວ-ຈີນຊື້ປີ້ຢູ່ໃສ", "near": "general"}
+{"text": "ຊື້ໃນແອັບກະໄດ້ ຫຼືໄປຊື້ຢູ່ສະຖານີ", "near": "general"}
+{"text": "ປີ້ລົດໄຟມື້ອື່ນໝົດແລ້ວ", "near": "general"}
+{"text": "ສະຖານີລົດໄຟຢູ່ໄກຈາກໃນເມືອງບໍ່", "near": "general"}
+{"text": "ລົດໄຟອອກຊົງເວລາເດີ້ ຢ່າມາຊ້າ", "near": "general"}
+{"text": "ຕ້ອງເອົາພາສປອດໄປນຳບໍ່", "near": "general"}
+{"text": "ຂະບວນນີ້ຈອດວັງວຽງບໍ່", "near": "general"}
+{"text": "ນັ່ງຕູ້ໃດ", "near": "general"}
+{"text": "ບ່ອນນັ່ງຂ້ອຍຢູ່ຕິດປ່ອງຢ້ຽມ", "near": "general"}
+{"text": "ຂໍໂທດ ບ່ອນນີ້ບ່ອນຂ້ອຍ", "near": "general"}
+{"text": "ໄປດ່ານຂົວມິດຕະພາບເທົ່າໃດ", "near": "general"}
+{"text": "ດ່ານປິດຈັກໂມງ", "near": "general"}
+{"text": "ຂ້າມໄປໜອງຄາຍຕ້ອງເຮັດຫຍັງແດ່", "near": "general"}
+{"text": "ຕື່ມໃບເຂົ້າເມືອງຢູ່ໃສ", "near": "general"}
+{"text": "ຈ່າຍຄ່າຜ່ານດ່ານຢູ່ປ່ອງໃດ", "near": "general"}
+{"text": "ຄິວຍາວແທ້ ມື້ນີ້", "near": "general"}
+{"text": "ລົດເມຂ້າມຂົວອອກທຸກເຄິ່ງຊົ່ວໂມງ", "near": "general"}
+{"text": "ວີຊາເຮັດຢູ່ດ່ານໄດ້ບໍ່", "near": "general"}
+{"text": "ຕ້ອງໃຊ້ຮູບຈັກໃບ", "near": "general"}
+{"text": "ຢູ່ລາວໄດ້ຈັກມື້", "near": "general"}
+{"text": "ສາມສິບມື້ ຢາກຕໍ່ກະໄປຕໍ່ຢູ່ ຕມ", "near": "general"}
+{"text": "ປັ໊ມແລ້ວ ໄປໄດ້", "near": "general"}
+{"text": "ເປີດກະເປົາໃຫ້ເບິ່ງແດ່", "near": "general"}
+{"text": "ມີຫຍັງຕ້ອງແຈ້ງພາສີບໍ່", "near": "general"}
+{"text": "ບໍ່ມີ ມີແຕ່ເຄື່ອງນຸ່ງ", "near": "general"}
+{"text": "ຖ້ຽວບິນໄປຫຼວງພະບາງເລື່ອນເວລາ", "near": "general"}
+{"text": "ເຊັກອິນຢູ່ເຄົາເຕີໃດ", "near": "general"}
+{"text": "ກະເປົາໜັກເກີນສອງກິໂລ", "near": "general"}
+{"text": "ຂໍບ່ອນນັ່ງຕິດທາງຍ່າງໄດ້ບໍ່", "near": "general"}
+{"text": "ປະຕູຂຶ້ນຍົນເລກສາມ", "near": "general"}
+{"text": "ຍົນຊິລົງຈັກໂມງ", "near": "general"}
+{"text": "ກະເປົາຂ້ອຍຍັງບໍ່ອອກມາເທື່ອ", "near": "general"}
+{"text": "ມີລົດຮັບສົ່ງໄປໂຮງແຮມບໍ່", "near": "general"}
+{"text": "ເອີ້ນລົດໂລກ້າເອົາກະໄດ້ ຖືກກວ່າ", "near": "general"}
+{"text": "ແອັບເອີ້ນລົດຢູ່ລາວໃຊ້ອັນໃດ", "near": "general"}
+{"text": "ຄົນຂັບຮອດແລ້ວ ຢູ່ໜ້າປະຕູ", "near": "general"}
+{"text": "ລົດທະບຽນຫຍັງ", "near": "general"}
+{"text": "ເຊົ່າລົດຈັກມື້ລະເທົ່າໃດ", "near": "general"}
+{"text": "ຕ້ອງວາງພາສປອດໄວ້ບໍ່", "near": "general"}
+{"text": "ມີໝວກກັນນັອກໃຫ້ບໍ່", "near": "general"}
+{"text": "ປ້ຳນ້ຳມັນຢູ່ໃສໃກ້ສຸດ", "near": "general"}
+{"text": "ເຕີມເຕັມຖັງ", "near": "general"}
+{"text": "ເອົາຫ້າສິບພັນ", "near": "general"}
+{"text": "ຢາງຮົ່ວ ມີຮ້ານປະຢາງຢູ່ແຖວນີ້ບໍ່", "near": "general"}
+{"text": "ລົດຕາຍກາງທາງ ເຮັດຈັ່ງໃດດີ", "near": "general"}
+{"text": "ຈອດລົດຢູ່ນີ້ໄດ້ບໍ່", "near": "general"}
+{"text": "ບໍ່ໄດ້ ຕຳຫຼວດຈັບເດີ້", "near": "general"}
+{"text": "ຄ່າຝາກລົດເທົ່າໃດ", "near": "general"}
+{"text": "ທາງນີ້ໄປໄດ້ບໍ່ ຫຼືທາງຕັນ", "near": "general"}
+{"text": "ທາງເປ່ເພຫຼາຍ ຂັບລະວັງແດ່", "near": "general"}
+{"text": "ຝົນຕົກທາງມື່ນ ຄ່ອຍໆໄປ", "near": "general"}
+{"text": "ລົດຕິດຍາວແທ້ຢູ່ທາງດົງໂດກ", "near": "general"}
+{"text": "ໄປທາງລັດດີກວ່າ", "near": "general"}
+{"text": "ຂ້າມທາງລະວັງລົດຈັກເດີ້", "near": "general"}
+{"text": "ຮອດແລ້ວບໍ່", "near": "general"}
+{"text": "ຮອດແລ້ວ", "near": "general"}
+{"text": "ຍັງ", "near": "general"}
+{"text": "ທາງນີ້", "near": "general"}
+{"text": "ທາງພຸ້ນ", "near": "general"}
+{"text": "ຊື່ໄປ", "near": "general"}
+{"text": "ລ້ຽວຂວາ", "near": "general"}
+{"text": "ກັບລົດ", "near": "general"}
+{"text": "ຢູ່ຊ້າຍມື", "near": "general"}
+{"text": "ຢູ່ກົງກັນຂ້າມ", "near": "general"}
+{"text": "ໃກ້ໆນີ້ແຫຼະ", "near": "general"}
+{"text": "ຂຶ້ນມາ", "near": "general"}
+{"text": "ລົງແລ້ວໆ", "near": "general"}
+{"text": "ຖ້າແດ່", "near": "general"}
+{"text": "ໄປໂລດ", "near": "general"}
+{"text": "ເຮືອຂ້າມຟາກອອກຈັກໂມງ", "near": "general"}
+{"text": "ນັ່ງເຮືອໄປດອນເດດດົນປານໃດ", "near": "general"}
+{"text": "ໃສ່ເສື້ອຊູຊີບແດ່ເດີ້", "near": "general"}
+{"text": "ເຮືອຊ້າໄປຫ້ວຍຊາຍສອງມື້ແມ່ນບໍ່", "near": "general"}
+{"text": "ລົດຕູ້ໄປຮັບຢູ່ໂຮງແຮມບໍ່", "near": "general"}
+{"text": "ໄປຮັບ ຖ້າຢູ່ໜ້າໂຮງແຮມເຈັດໂມງເຄິ່ງເດີ້", "near": "general"}
+{"text": "ລຸງຮູ້ຈັກເຮືອນພັກນີ້ບໍ່", "near": "general"}
+{"text": "ຮູ້ ຂຶ້ນມາໂລດ", "near": "general"}
+{"text": "ບໍ່ຮູ້ຈັກ ມີທີ່ຢູ່ບໍ່ ເອົາມາເບິ່ງດູ", "near": "general"}
+{"text": "ໂທຖາມທາງເພິ່ນໃຫ້ແດ່", "near": "general"}
+{"text": "ແຜນທີ່ບອກວ່າອີກສອງກິໂລ", "near": "general"}
+{"text": "ຍ່າງໄປໄດ້ຢູ່ ແຕ່ແດດຮ້ອນເດີ້", "near": "general"}
+{"text": "ລົດເມສາຍສິບສີ່ໄປຂົວມິດຕະພາບແມ່ນບໍ່", "near": "general"}
+{"text": "ລົດເມຜ່ານໜ້າມະຫາວິທະຍາໄລບໍ່", "near": "general"}
+{"text": "ຈ່າຍເງິນຢູ່ເທິງລົດເລີຍຫວາ", "near": "general"}
+{"text": "ຖ້ຽວສຸດທ້າຍຈັກໂມງ", "near": "general"}
+{"text": "ໝົດຖ້ຽວແລ້ວ ຕ້ອງຖ້າມື້ອື່ນ", "near": "general"}
+{"text": "ເຊົ່າລົດພ້ອມຄົນຂັບມື້ໜຶ່ງເທົ່າໃດ", "near": "general"}
+{"text": "ລວມຄ່ານ້ຳມັນແລ້ວບໍ່", "near": "general"}
+{"text": "ໄປກັບມື້ດຽວໄດ້ບໍ່ ວັງວຽງ", "near": "general"}
+{"text": "ຂຶ້ນທາງດ່ວນໄປຊົ່ວໂມງປາຍກະຮອດ", "near": "general"}
+{"text": "ຄ່າທາງດ່ວນເທົ່າໃດ", "near": "general"}
+{"text": "ມີທາງອື່ນບໍ່ ທາງນີ້ເຂົາປິດສ້ອມ", "near": "general"}
+{"text": "ຂົວຂາດ ລົດຜ່ານບໍ່ໄດ້", "near": "general"}
+{"text": "ອ້າຍ ໄປສົ່ງຂ້ອຍຢູ່ຄິວລົດແດ່", "near": "general"}
+{"text": "ຂີ່ລົດຈັກຊ້ອນທ້າຍໄປກະໄດ້", "near": "general"}
+{"text": "ຢ່າລືມເອົາໃບຂັບຂີ່ໄປນຳ", "near": "general"}
+{"text": "ນ້ອງ ທາງໄປນ້ຳຕົກຕາດກວາງຊີໄປທາງໃດ", "near": "general"}
+{"text": "ອອກຈາກເມືອງໄປປະມານສາມສິບກິໂລ", "near": "general"}
+{"text": "ປ້າຍບອກທາງບໍ່ມີ ເລີຍບໍ່ຮູ້ຊິໄປທາງໃດ", "near": "general"}
+{"text": "ຈອດຖາມຄົນແຖວນີ້ກ່ອນເທາະ", "near": "general"}
+{"text": "ມີຫ້ອງຫວ່າງບໍ່", "near": "general"}
+{"text": "ມີ ຊິພັກຈັກຄືນ", "near": "general"}
+{"text": "ສອງຄືນ", "near": "general"}
+{"text": "ຄືນລະເທົ່າໃດ", "near": "general"}
+{"text": "ຫ້ອງແອສາມແສນ ຫ້ອງພັດລົມແສນຫ້າ", "near": "general"}
+{"text": "ລວມເຂົ້າເຊົ້າບໍ່", "near": "general"}
+{"text": "ຂໍເບິ່ງຫ້ອງກ່ອນໄດ້ບໍ່", "near": "general"}
+{"text": "ມີຫ້ອງຖືກກວ່ານີ້ບໍ່", "near": "general"}
+{"text": "ຫຼຸດໃຫ້ແດ່ໄດ້ບໍ່ ພັກຫຼາຍຄືນ", "near": "general"}
+{"text": "ຂ້ອຍຈອງໄວ້ແລ້ວ ຊື່ຫວັງ", "near": "general"}
+{"text": "ຈອງຜ່ານແອັບມາ", "near": "general"}
+{"text": "ຂໍພາສປອດແດ່", "near": "general"}
+{"text": "ຕື່ມຊື່ໃສ່ນີ້ແດ່", "near": "general"}
+{"text": "ຈ່າຍດຽວນີ້ ຫຼືຕອນອອກ", "near": "general"}
+{"text": "ຈ່າຍບັດໄດ້ບໍ່", "near": "general"}
+{"text": "ຮັບແຕ່ເງິນສົດ ຫຼືສະແກນຄິວອາ", "near": "general"}
+{"text": "ນີ້ກະແຈຫ້ອງ ຢູ່ຊັ້ນສາມ", "near": "general"}
+{"text": "ບໍ່ມີລິບຫວາ", "near": "general"}
+{"text": "ຊ່ວຍຍົກກະເປົາຂຶ້ນໃຫ້ແດ່", "near": "general"}
+{"text": "ເຊັກເອົ້າຈັກໂມງ", "near": "general"}
+{"text": "ກ່ອນທ່ຽງ", "near": "general"}
+{"text": "ອອກຊ້າຈັກຊົ່ວໂມງໄດ້ບໍ່", "near": "general"}
+{"text": "ເຂົ້າພັກກ່ອນເວລາໄດ້ບໍ່ ຂ້ອຍມາຮອດເຊົ້າ", "near": "general"}
+{"text": "ຝາກກະເປົາໄວ້ກ່ອນໄດ້ບໍ່", "near": "general"}
+{"text": "ລະຫັດໄວຟາຍແມ່ນຫຍັງ", "near": "general"}
+{"text": "ໄວຟາຍຢູ່ໃນຫ້ອງບໍ່ແຮງເລີຍ", "near": "general"}
+{"text": "ແອບໍ່ເຢັນ", "near": "general"}
+{"text": "ນ້ຳອຸ່ນບໍ່ອອກ", "near": "general"}
+{"text": "ນ້ຳບໍ່ໄຫຼ", "near": "general"}
+{"text": "ໄຟໃນຫ້ອງນ້ຳບໍ່ຕິດ", "near": "general"}
+{"text": "ຫ້ອງມີກິ່ນເໝັນ ຂໍປ່ຽນຫ້ອງໄດ້ບໍ່", "near": "general"}
+{"text": "ຂ້າງຫ້ອງສຽງດັງຫຼາຍ ນອນບໍ່ຫຼັບ", "near": "general"}
+{"text": "ຂໍຜ້າເຊັດໂຕຕື່ມແດ່", "near": "general"}
+{"text": "ຂໍຜ້າຫົ່ມອີກຜືນໜຶ່ງ", "near": "general"}
+{"text": "ຂໍໝອນຕື່ມອີກໜ່ວຍ", "near": "general"}
+{"text": "ເຈ້ຍຫ້ອງນ້ຳໝົດ", "near": "general"}
+{"text": "ມີສະບູແຊມພູໃຫ້ບໍ່", "near": "general"}
+{"text": "ຂໍນ້ຳດື່ມຕື່ມສອງຕຸກ", "near": "general"}
+{"text": "ຊ່ວຍມາອະນາໄມຫ້ອງໃຫ້ແດ່", "near": "general"}
+{"text": "ບໍ່ຕ້ອງອະນາໄມ ມື້ນີ້", "near": "general"}
+{"text": "ມີຍຸງຫຼາຍ ມີຢາກັນຍຸງບໍ່", "near": "general"}
+{"text": "ມີຈີ້ກົ້ງຢູ່ໃນຫ້ອງ", "near": "general"}
+{"text": "ປະຕູລັອກບໍ່ໄດ້", "near": "general"}
+{"text": "ຂ້ອຍລືມກະແຈໄວ້ໃນຫ້ອງ", "near": "general"}
+{"text": "ກະແຈເສຍ ຕ້ອງຈ່າຍເທົ່າໃດ", "near": "general"}
+{"text": "ເຂົ້າເຊົ້າເລີ່ມຈັກໂມງ", "near": "general"}
+{"text": "ຫົກໂມງເຄິ່ງຫາສິບໂມງ ຢູ່ຊັ້ນລຸ່ມ", "near": "general"}
+{"text": "ມີສະລອຍນ້ຳບໍ່", "near": "general"}
+{"text": "ມີບໍລິການຊັກເຄື່ອງບໍ່", "near": "general"}
+{"text": "ກິໂລລະເທົ່າໃດ ມື້ອື່ນໄດ້ບໍ່", "near": "general"}
+{"text": "ມີລົດຖີບໃຫ້ເຊົ່າບໍ່", "near": "general"}
+{"text": "ຈອງລົດໄປສະໜາມບິນໃຫ້ແດ່ ມື້ອື່ນຫົກໂມງ", "near": "general"}
+{"text": "ປຸກຂ້ອຍຫ້າໂມງເຊົ້າແດ່ເດີ້", "near": "general"}
+{"text": "ປະຕູໜ້າປິດຈັກໂມງ", "near": "general"}
+{"text": "ກັບມາເດິກເຂົ້າໄດ້ບໍ່", "near": "general"}
+{"text": "ກົດກະດິ່ງເອົາ ມີຍາມຢູ່", "near": "general"}
+{"text": "ຂໍພັກຕໍ່ອີກຄືນໜຶ່ງ", "near": "general"}
+{"text": "ຫ້ອງນີ້ມີຄົນຈອງແລ້ວ ຕ້ອງຍ້າຍຫ້ອງເດີ້", "near": "general"}
+{"text": "ຂໍຫ້ອງຕຽງດ່ຽວສອງຕຽງ", "near": "general"}
+{"text": "ຂໍຫ້ອງຕຽງໃຫຍ່", "near": "general"}
+{"text": "ມີຫ້ອງເຫັນແມ່ນ້ຳຂອງບໍ່", "near": "general"}
+{"text": "ຫ້ອງຊັ້ນເທິງວິວງາມກວ່າ", "near": "general"}
+{"text": "ເພີ່ມຕຽງເສີມໄດ້ບໍ່ ມີເດັກນ້ອຍມານຳ", "near": "general"}
+{"text": "ເດັກນ້ອຍເສຍເງິນບໍ່", "near": "general"}
+{"text": "ຫ້ອງລວມຕຽງລະເທົ່າໃດ", "near": "general"}
+{"text": "ມີຕູ້ລັອກເກີໃຫ້ບໍ່", "near": "general"}
+{"text": "ຫ້ອງນ້ຳລວມ ຫຼືຢູ່ໃນຫ້ອງ", "near": "general"}
+{"text": "ຫ້າມສູບຢາໃນຫ້ອງເດີ້", "near": "general"}
+{"text": "ສູບຢູ່ລະບຽງໄດ້ບໍ່", "near": "general"}
+{"text": "ຂໍໃບບິນແດ່", "near": "general"}
+{"text": "ຄິດເງິນຜິດບໍ່ ຂ້ອຍບໍ່ໄດ້ເອົານ້ຳໃນຕູ້ເຢັນ", "near": "general"}
+{"text": "ເງິນມັດຈຳຄືນແລ້ວບໍ່", "near": "general"}
+{"text": "ພັກສະບາຍດີ ຂອບໃຈຫຼາຍໆ", "near": "general"}
+{"text": "ເທື່ອໜ້າຊິມາພັກອີກ", "near": "general"}
+{"text": "ຫ້ອງສະອາດດີ", "near": "general"}
+{"text": "ຫ້ອງນ້ອຍໂພດ", "near": "general"}
+{"text": "ບ່ອນນອນແຂງແທ້", "near": "general"}
+{"text": "ງຽບດີ", "near": "general"}
+{"text": "ເຕັມແລ້ວ", "near": "general"}
+{"text": "ບໍ່ມີຫ້ອງວ່າງເລີຍ ບຸນປີໃໝ່ຄົນຫຼາຍ", "near": "general"}
+{"text": "ລອງຖາມເຮືອນພັກຂ້າງໆເບິ່ງ", "near": "general"}
+{"text": "ຢູ່ນີ້ປອດໄພບໍ່ ຖ້າອອກໄປຍ່າງກາງຄືນ", "near": "general"}
+{"text": "ປອດໄພຢູ່ ແຕ່ຢ່າຖືຂອງມີຄ່າຫຼາຍ", "near": "general"}
+{"text": "ມີຕູ້ເຊັບບໍ່", "near": "general"}
+{"text": "ປັກສາກໂທລະສັບຢູ່ໃສ", "near": "general"}
+{"text": "ປັກສຽບບໍ່ເຂົ້າ ມີຫົວແປງບໍ່", "near": "general"}
+{"text": "ໂທລະທັດເປີດບໍ່ຕິດ", "near": "general"}
+{"text": "ລີໂໝດແອຢູ່ໃສ", "near": "general"}
+{"text": "ຂໍຢືມຄັນຮົ່ມແດ່ ຝົນຕົກ", "near": "general"}
+{"text": "ແຖວນີ້ມີຮ້ານອາຫານແຊບໆບໍ່", "near": "general"}
+{"text": "ອອກໄປຊ້າຍມື ຮ້ານທີສອງ ຕຳໝາກຫຸ່ງແຊບ", "near": "general"}
+{"text": "ຕະຫຼາດກາງຄືນຍ່າງໄປໄດ້ບໍ່", "near": "general"}
+{"text": "ມີແຜນທີ່ເມືອງໃຫ້ບໍ່", "near": "general"}
+{"text": "ຈອງທົວຢູ່ນີ້ໄດ້ບໍ່", "near": "general"}
+{"text": "ໄຟດັບ", "near": "general"}
+{"text": "ໄຟມາແລ້ວ", "near": "general"}
+{"text": "ຍັງບໍ່ໄດ້ຈ່າຍເດີ້", "near": "general"}
+{"text": "ຈ່າຍແລ້ວ", "near": "general"}
+{"text": "ຫ້ອງເລກຫຍັງ", "near": "general"}
+{"text": "ຫ້ອງສອງສູນຫ້າ", "near": "general"}
+{"text": "ຊັ້ນໃດ", "near": "general"}
+{"text": "ຂຶ້ນຂັ້ນໄດທາງນີ້", "near": "general"}
+{"text": "ຂໍປ່ຽນຜ້າປູບ່ອນແດ່ ມັນປຽກ", "near": "general"}
+{"text": "ປ່ອງຢ້ຽມປິດບໍ່ສະໜິດ ຍຸງເຂົ້າ", "near": "general"}
+{"text": "ມີມຸ້ງບໍ່ ເອື້ອຍ", "near": "general"}
+{"text": "ເຄື່ອງທີ່ຝາກຊັກໄດ້ແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງບໍ່ແຫ້ງເທື່ອ ແລງນີ້ໄດ້", "near": "general"}
+{"text": "ເອົາເມນູມາແດ່", "near": "general"}
+{"text": "ສັ່ງອາຫານແດ່", "near": "general"}
+{"text": "ມີຫຍັງແຊບແດ່ ແນະນຳແດ່", "near": "general"}
+{"text": "ຮ້ານນີ້ລາບເປັດຂຶ້ນຊື່", "near": "general"}
+{"text": "ເອົາຕຳໝາກຫຸ່ງຈານໜຶ່ງ", "near": "general"}
+{"text": "ຕຳລາວ ຫຼືຕຳໄທ", "near": "general"}
+{"text": "ຕຳລາວ ໃສ່ປາແດກ ບໍ່ເຜັດຫຼາຍ", "near": "general"}
+{"text": "ໝາກເຜັດຈັກໜ່ວຍ", "near": "general"}
+{"text": "ສອງໜ່ວຍພໍ", "near": "general"}
+{"text": "ເຜັດໆເລີຍ", "near": "general"}
+{"text": "ບໍ່ໃສ່ແປ້ງນົວ", "near": "general"}
+{"text": "ບໍ່ກິນຜັກຫອມປ້ອມ ຢ່າໃສ່ເດີ້", "near": "general"}
+{"text": "ເອົາເຂົ້າໜຽວສອງຕິບ", "near": "general"}
+{"text": "ປີ້ງໄກ່ເຄິ່ງໂຕ", "near": "general"}
+{"text": "ປີ້ງປາມີປາຫຍັງ", "near": "general"}
+{"text": "ປານິນເຜົາເກືອໂຕລະເທົ່າໃດ", "near": "general"}
+{"text": "ເອົາແກງໜໍ່ໄມ້ຖ້ວຍໜຶ່ງ", "near": "general"}
+{"text": "ຕົ້ມຍຳປາໝໍ້ນ້ອຍ", "near": "general"}
+{"text": "ລາບໝູສຸກເດີ້ ບໍ່ເອົາດິບ", "near": "general"}
+{"text": "ເຝີງົວຖ້ວຍໃຫຍ່", "near": "general"}
+{"text": "ເຂົ້າປຽກເສັ້ນໃສ່ໄຂ່", "near": "general"}
+{"text": "ເຂົ້າປຸ້ນນ້ຳແຈ່ວ ຫຼືນ້ຳພິກ", "near": "general"}
+{"text": "ເຂົ້າຈີ່ປາເຕ້ອັນໜຶ່ງ ບໍ່ເຜັດ", "near": "general"}
+{"text": "ເຂົ້າຂົ້ວໃສ່ໄຂ່ດາວ", "near": "general"}
+{"text": "ຂົ້ວຜັກລວມ ບໍ່ໃສ່ຊີ້ນ", "near": "general"}
+{"text": "ຂ້ອຍກິນເຈ ມີຫຍັງກິນໄດ້ແດ່", "near": "general"}
+{"text": "ອັນນີ້ໃສ່ຊີ້ນຫຍັງ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ກິນຊີ້ນໝູ", "near": "general"}
+{"text": "ແພ້ຖົ່ວດິນ ຢ່າໃສ່ເດີ້", "near": "general"}
+{"text": "ເອົາຄືໂຕະນັ້ນ ອັນນັ້ນແມ່ນຫຍັງ", "near": "general"}
+{"text": "ອໍ່ຫຼາມແມ່ນຫຍັງ ເຜັດບໍ່", "near": "general"}
+{"text": "ໄສ້ອົ່ວຫຼວງພະບາງ ລອງເບິ່ງ ແຊບເດີ້", "near": "general"}
+{"text": "ແຈ່ວບອງເອົາມາຕື່ມແດ່", "near": "general"}
+{"text": "ຂໍຜັກກິນກັບລາບຕື່ມ", "near": "general"}
+{"text": "ດື່ມຫຍັງ", "near": "general"}
+{"text": "ເບຍລາວສອງແກ້ວ ເຢັນໆ", "near": "general"}
+{"text": "ເອົານ້ຳກ້ອນນຳ", "near": "general"}
+{"text": "ນ້ຳດື່ມຕຸກໜຶ່ງ ບໍ່ເຢັນ", "near": "general"}
+{"text": "ກາເຟເຢັນ ຫວານໜ້ອຍ", "near": "general"}
+{"text": "ກາເຟດຳຮ້ອນຈອກໜຶ່ງ", "near": "general"}
+{"text": "ນ້ຳໝາກພ້າວໜ່ວຍໜຶ່ງ", "near": "general"}
+{"text": "ນ້ຳໝາກນາວປັ່ນ ບໍ່ໃສ່ນ້ຳຕານ", "near": "general"}
+{"text": "ຊາຮ້ອນມີບໍ່", "near": "general"}
+{"text": "ສັ່ງດົນແລ້ວ ຍັງບໍ່ໄດ້ເທື່ອ", "near": "general"}
+{"text": "ອາຫານຍັງບໍ່ຄົບ ຂາດປີ້ງໄກ່", "near": "general"}
+{"text": "ອັນນີ້ບໍ່ໄດ້ສັ່ງ", "near": "general"}
+{"text": "ຂໍບ່ວງກັບສ້ອມແດ່", "near": "general"}
+{"text": "ຂໍຖ້ວຍນ້ອຍຕື່ມສອງໜ່ວຍ", "near": "general"}
+{"text": "ຂໍເຈ້ຍເຊັດປາກແດ່", "near": "general"}
+{"text": "ໄມ້ຖູ່ມີບໍ່", "near": "general"}
+{"text": "ແຊບຫຼາຍ", "near": "general"}
+{"text": "ແຊບອີ່ຫຼີ", "near": "general"}
+{"text": "ເຜັດໂພດ", "near": "general"}
+{"text": "ເຄັມໄປໜ້ອຍໜຶ່ງ", "near": "general"}
+{"text": "ຈືດໆ ຂໍນ້ຳປາແດ່", "near": "general"}
+{"text": "ອີ່ມແລ້ວ", "near": "general"}
+{"text": "ອີ່ມຈົນຍ່າງບໍ່ໄຫວ", "near": "general"}
+{"text": "ກິນບໍ່ໝົດ ຫໍ່ກັບບ້ານໄດ້ບໍ່", "near": "general"}
+{"text": "ໃສ່ຖົງໃຫ້ແດ່", "near": "general"}
+{"text": "ເຊັກບິນແດ່", "near": "general"}
+{"text": "ເກັບເງິນແດ່ນ້ອງ", "near": "general"}
+{"text": "ທັງໝົດເທົ່າໃດ", "near": "general"}
+{"text": "ສາມແສນຫ້າສິບພັນ", "near": "general"}
+{"text": "ຈ່າຍເປັນບາດໄດ້ບໍ່", "near": "general"}
+{"text": "ໂອນໄດ້ບໍ່ ມີຄິວອາບໍ່", "near": "general"}
+{"text": "ແຍກກັນຈ່າຍ", "near": "general"}
+{"text": "ມື້ນີ້ຂ້ອຍລ້ຽງເອງ", "near": "general"}
+{"text": "ບໍ່ຕ້ອງທອນ", "near": "general"}
+{"text": "ຄິດຜິດບໍ່ ເບຍເຮົາກິນແຕ່ສາມແກ້ວ", "near": "general"}
+{"text": "ມີໂຕະຫວ່າງບໍ່ ສີ່ຄົນ", "near": "general"}
+{"text": "ນັ່ງທາງນອກໄດ້ບໍ່ ລົມເຢັນດີ", "near": "general"}
+{"text": "ຂໍໂຕະຕິດແຄມຂອງ", "near": "general"}
+{"text": "ຖ້າຄິວດົນບໍ່", "near": "general"}
+{"text": "ປະມານສິບນາທີ", "near": "general"}
+{"text": "ຮ້ານປິດຈັກໂມງ", "near": "general"}
+{"text": "ຄົວປິດແລ້ວ ເຫຼືອແຕ່ເຄື່ອງດື່ມ", "near": "general"}
+{"text": "ໝົດແລ້ວ ລາບປາມື້ນີ້", "near": "general"}
+{"text": "ເອົາຫຍັງແທນດີ", "near": "general"}
+{"text": "ສັ່ງກັບບ້ານ", "near": "general"}
+{"text": "ກິນຢູ່ນີ້", "near": "general"}
+{"text": "ປ້າ ເຂົ້າໜຽວໝາກມ່ວງຂາຍຈັ່ງໃດ", "near": "general"}
+{"text": "ກ້ວຍປີ້ງສາມໄມ້ສິບພັນ", "near": "general"}
+{"text": "ເອົາລູກຊີ້ນປີ້ງຫ້າໄມ້ ຣາດນ້ຳແຈ່ວນຳ", "near": "general"}
+{"text": "ໂລຕີໃສ່ກ້ວຍໃສ່ນົມ ອັນໜຶ່ງ", "near": "general"}
+{"text": "ເຂົ້າໜົມຄົກຍັງຮ້ອນຢູ່ບໍ່", "near": "general"}
+{"text": "ນ້ຳອ້ອຍຈອກໜຶ່ງ ໃສ່ນ້ຳກ້ອນຫຼາຍໆ", "near": "general"}
+{"text": "ໝາກໄມ້ປັ່ນມີຫຍັງແດ່", "near": "general"}
+{"text": "ຂໍຊີມກ່ອນໄດ້ບໍ່", "near": "general"}
+{"text": "ຮ້ານນີ້ຄົນຫຼາຍແທ້ ຄືຊິແຊບ", "near": "general"}
+{"text": "ອາຫານລາວເຜັດບໍ່ ຂ້ອຍກິນເຜັດບໍ່ເກັ່ງ", "near": "general"}
+{"text": "ເຂົ້າໜຽວກິນດ້ວຍມືແມ່ນບໍ່", "near": "general"}
+{"text": "ປັ້ນເປັນກ້ອນນ້ອຍໆ ແລ້ວຈ້ຳແຈ່ວ", "near": "general"}
+{"text": "ຫອມແທ້ ກິ່ນຫຍັງນໍ", "near": "general"}
+{"text": "ປີ້ງຊີ້ນຫັ້ນແຫຼະ ຫອມມາແຕ່ໄກ", "near": "general"}
+{"text": "ສຸກແລ້ວບໍ່ ອັນນີ້", "near": "general"}
+{"text": "ຍັງດິບຢູ່ ປີ້ງຕື່ມແດ່", "near": "general"}
+{"text": "ຂໍນ້ຳຊຸບຕື່ມແດ່", "near": "general"}
+{"text": "ຊີ້ນດາດຊຸດນ້ອຍ ສຳລັບສອງຄົນ", "near": "general"}
+{"text": "ເອົາຜັກຕື່ມ ກັບເສັ້ນລ້ອນ", "near": "general"}
+{"text": "ປ່ຽນກະທະໃຫ້ແດ່ ມັນໄໝ້ແລ້ວ", "near": "general"}
+{"text": "ຖ່ານຊິມອດແລ້ວ ຕື່ມຖ່ານແດ່", "near": "general"}
+{"text": "ສົ້ມປາກັບແໜມ ເອົາຢ່າງລະຖົງ", "near": "general"}
+{"text": "ກິນນຳກັນຫຼາຍໆຄົນແຊບກວ່າ", "near": "general"}
+{"text": "ເອົາເບຍຕື່ມອີກສອງແກ້ວ", "near": "general"}
+{"text": "ພໍແລ້ວ ເມົາແລ້ວ ຂັບລົດບໍ່ໄດ້", "near": "general"}
+{"text": "ຕຳໝາກຫຸ່ງຮ້ານນີ້ນົວແທ້", "near": "general"}
+{"text": "ຄັ້ງໜ້າມາອີກ", "near": "general"}
+{"text": "ອັນນີ້ເທົ່າໃດ", "near": "general"}
+{"text": "ອັນນີ້ຂາຍຈັ່ງໃດ ປ້າ", "near": "general"}
+{"text": "ກິໂລລະເທົ່າໃດ", "near": "general"}
+{"text": "ໝາກມ່ວງກິໂລລະຊາວພັນ", "near": "general"}
+{"text": "ແພງແທ້", "near": "general"}
+{"text": "ແພງໂພດ ຫຼຸດແດ່", "near": "general"}
+{"text": "ຫຼຸດໄດ້ບໍ່", "near": "general"}
+{"text": "ຫຼຸດບໍ່ໄດ້ແລ້ວ ທຶນມາແພງ", "near": "general"}
+{"text": "ຊື້ສອງອັນຫຼຸດໃຫ້ແດ່ເນາະ", "near": "general"}
+{"text": "ເອົາສາມອັນ ຮ້ອຍພັນໄດ້ບໍ່", "near": "general"}
+{"text": "ໂອ໊ຍ ຂາດທຶນເດ້ລູກ", "near": "general"}
+{"text": "ຮ້ານພຸ້ນຂາຍຖືກກວ່ານີ້", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງ ຂໍເບິ່ງກ່ອນ", "near": "general"}
+{"text": "ເບິ່ງໄດ້ ບໍ່ຊື້ກະບໍ່ເປັນຫຍັງ", "near": "general"}
+{"text": "ມາໆ ເບິ່ງກ່ອນ ເລືອກໄດ້", "near": "general"}
+{"text": "ເອົາອັນໃດດີ ນ້ອງ", "near": "general"}
+{"text": "ເອົາອັນນີ້ແຫຼະ", "near": "general"}
+{"text": "ບໍ່ເອົາແລ້ວ ຂອບໃຈ", "near": "general"}
+{"text": "ຂໍຄິດເບິ່ງກ່ອນ", "near": "general"}
+{"text": "ເດີນຮອບໜຶ່ງກ່ອນ ແລ້ວຊິກັບມາ", "near": "general"}
+{"text": "ສຸດທ້າຍແລ້ວ ເທົ່າໃດ", "near": "general"}
+{"text": "ຂາຍໃຫ້ລາຄາຄົນລາວເດີ້", "near": "general"}
+{"text": "ເປີດຮ້ານມື້ນີ້ ຂາຍຖືກໆເອົາລາງ", "near": "general"}
+{"text": "ມີສີອື່ນບໍ່", "near": "general"}
+{"text": "ມີສີແດງ ສີຟ້າ ກັບສີດຳ", "near": "general"}
+{"text": "ມີເບີໃຫຍ່ກວ່ານີ້ບໍ່", "near": "general"}
+{"text": "ນ້ອຍໄປ ໃສ່ບໍ່ເຂົ້າ", "near": "general"}
+{"text": "ລອງໃສ່ເບິ່ງໄດ້ບໍ່", "near": "general"}
+{"text": "ຫ້ອງລອງຢູ່ໃສ", "near": "general"}
+{"text": "ພໍດີເລີຍ ງາມ", "near": "general"}
+{"text": "ຫຼົມໄປໜ້ອຍໜຶ່ງ", "near": "general"}
+{"text": "ສິ້ນຜືນນີ້ຕ່ຳມືແມ່ນບໍ່", "near": "general"}
+{"text": "ຜ້າໄໝແທ້ ຫຼືໄໝປະສົມ", "near": "general"}
+{"text": "ລາຍນີ້ງາມ ເປັນລາຍບູຮານ", "near": "general"}
+{"text": "ຕັດສິ້ນໃຊ້ຜ້າຈັກແມັດ", "near": "general"}
+{"text": "ຕັດຢູ່ນີ້ໄດ້ບໍ່ ຈັກມື້ແລ້ວ", "near": "general"}
+{"text": "ຢາກໄດ້ຂອງຝາກ ມີຫຍັງແນະນຳແດ່", "near": "general"}
+{"text": "ກາເຟດາວເຮືອງ ຄົນຕ່າງປະເທດມັກຊື້", "near": "general"}
+{"text": "ເອົາກາເຟປາກຊ່ອງຫ້າຖົງ", "near": "general"}
+{"text": "ຜ້າພັນຄໍຜືນລະເທົ່າໃດ", "near": "general"}
+{"text": "ເຄື່ອງເງິນນີ້ເງິນແທ້ບໍ່", "near": "general"}
+{"text": "ຊັ່ງໃຫ້ເບິ່ງແດ່", "near": "general"}
+{"text": "ໃສ່ຖົງແຍກກັນໃຫ້ແດ່", "near": "general"}
+{"text": "ບໍ່ເອົາຖົງ ມີກະເປົາມາ", "near": "general"}
+{"text": "ຫໍ່ໃຫ້ດີໆແດ່ ຊິເອົາຂຶ້ນຍົນ", "near": "general"}
+{"text": "ຜັກບົ້ງມັດລະເທົ່າໃດ", "near": "general"}
+{"text": "ຜັກສົດບໍ່ ປ້າ", "near": "general"}
+{"text": "ຫາກໍເກັບມາມື້ເຊົ້ານີ້", "near": "general"}
+{"text": "ປາໂຕນີ້ຍັງເປັນຢູ່ ສົດໆ", "near": "general"}
+{"text": "ຂ້າໃຫ້ແດ່ ຂູດເກັດນຳ", "near": "general"}
+{"text": "ຊີ້ນໝູສາມຊັ້ນເຄິ່ງກິໂລ", "near": "general"}
+{"text": "ຟັກໃຫ້ແດ່ ຊິເອົາໄປເຮັດລາບ", "near": "general"}
+{"text": "ໄຂ່ໄກ່ແຜງລະເທົ່າໃດ", "near": "general"}
+{"text": "ໝາກເຜັດແຫ້ງຂີດໜຶ່ງ", "near": "general"}
+{"text": "ເອົາໝາກນາວສິບພັນ", "near": "general"}
+{"text": "ແຖມໃຫ້ແດ່ເນາະ ຊື້ຫຼາຍຢູ່", "near": "general"}
+{"text": "ແຖມຜັກຫອມໃຫ້ກຳໜຶ່ງ", "near": "general"}
+{"text": "ຊັ່ງຂາດບໍ່ ຄືເບົາແທ້", "near": "general"}
+{"text": "ບໍ່ໂກງດອກ ຂາຍມາຊາວປີແລ້ວ", "near": "general"}
+{"text": "ໝາກທຸລຽນໜ່ວຍນີ້ສຸກແລ້ວບໍ່", "near": "general"}
+{"text": "ປອກໃຫ້ແດ່ ເອົາແຕ່ເນື້ອ", "near": "general"}
+{"text": "ໝາກມັງຄຸດຫວານບໍ່ ຂໍຊີມແດ່", "near": "general"}
+{"text": "ຫວານຈ້ອຍໆ ບໍ່ຫວານບໍ່ເອົາເງິນ", "near": "general"}
+{"text": "ໝາກໂມໜ່ວຍນີ້ແດງບໍ່", "near": "general"}
+{"text": "ເລືອກໃຫ້ແດ່ ຂ້ອຍເລືອກບໍ່ເປັນ", "near": "general"}
+{"text": "ເຂົ້າສານກິໂລລະເທົ່າໃດດຽວນີ້", "near": "general"}
+{"text": "ຂຶ້ນລາຄາອີກແລ້ວຫວາ", "near": "general"}
+{"text": "ທຸກຢ່າງແພງໝົດ ຍ້ອນເງິນກີບອ່ອນ", "near": "general"}
+{"text": "ແຕ່ກ່ອນຊື້ໄດ້ຖົງໃຫຍ່ ດຽວນີ້ໄດ້ຖົງດຽວ", "near": "general"}
+{"text": "ມີເງິນທອນບໍ່ ມີແຕ່ໃບແສນ", "near": "general"}
+{"text": "ທອນຜິດ ຍັງຂາດຫ້າພັນ", "near": "general"}
+{"text": "ຂໍໂທດ ນັບຜິດ", "near": "general"}
+{"text": "ຮັບເງິນບາດບໍ່", "near": "general"}
+{"text": "ບາດໜຶ່ງຄິດເທົ່າໃດ", "near": "general"}
+{"text": "ໂອນເອົາໄດ້ບໍ່ ບໍ່ໄດ້ຖືເງິນສົດ", "near": "general"}
+{"text": "ສະແກນຢູ່ນີ້ເລີຍ", "near": "general"}
+{"text": "ເງິນເຂົ້າແລ້ວ ຂອບໃຈເດີ້", "near": "general"}
+{"text": "ເງິນຍັງບໍ່ເຂົ້າເທື່ອ ຖ້າບຶດໜຶ່ງ", "near": "general"}
+{"text": "ຊື້ແລ້ວປ່ຽນໄດ້ບໍ່", "near": "general"}
+{"text": "ຮັບປະກັນຈັກເດືອນ", "near": "general"}
+{"text": "ເຄື່ອງແທ້ ຫຼືເຄື່ອງກັອບ", "near": "general"}
+{"text": "ຂອງຈີນ ຫຼືຂອງໄທ", "near": "general"}
+{"text": "ອັນນີ້ເສຍ ຂໍປ່ຽນອັນໃໝ່", "near": "general"}
+{"text": "ຕະຫຼາດເປີດຈັກໂມງ", "near": "general"}
+{"text": "ຕະຫຼາດກາງຄືນເລີ່ມແຕ່ຫ້າໂມງແລງ", "near": "general"}
+{"text": "ຕະຫຼາດເຊົ້າຕ້ອງໄປແຕ່ເດິກ ເຄື່ອງສົດ", "near": "general"}
+{"text": "ໄປຕະຫຼາດນຳບໍ່", "near": "general"}
+{"text": "ຝາກຊື້ຜັກບົ່ວແດ່", "near": "general"}
+{"text": "ຊື້ຫຍັງມາຫຼາຍແທ້", "near": "general"}
+{"text": "ມື້ນີ້ຂາຍດີບໍ່", "near": "general"}
+{"text": "ກະພໍຢູ່ໄດ້ ຄົນບໍ່ຫຼາຍ", "near": "general"}
+{"text": "ຂາຍບໍ່ອອກເລີຍ ຝົນຕົກໝົດມື້", "near": "general"}
+{"text": "ເກືອບໝົດແລ້ວ ເຫຼືອອີກສາມຖົງ ເໝົາໄປສາ", "near": "general"}
+{"text": "ເໝົາໝົດນີ້ເທົ່າໃດ", "near": "general"}
+{"text": "ຖືກບໍ່", "near": "general"}
+{"text": "ຖືກແລ້ວ", "near": "general"}
+{"text": "ງາມຢູ່", "near": "general"}
+{"text": "ບໍ່ງາມ", "near": "general"}
+{"text": "ເອົາ", "near": "general"}
+{"text": "ບໍ່ເອົາ", "near": "general"}
+{"text": "ພໍແລ້ວ", "near": "general"}
+{"text": "ຕື່ມອີກໜ້ອຍໜຶ່ງ", "near": "general"}
+{"text": "ຫຼາຍໂພດ ເອົາອອກແດ່", "near": "general"}
+{"text": "ເຄິ່ງກິໂລພໍ", "near": "general"}
+{"text": "ຢ່າງລະໂລ", "near": "general"}
+{"text": "ອັນໃດແຊບກວ່າ", "near": "general"}
+{"text": "ອັນໃດຂາຍດີ", "near": "general"}
+{"text": "ອັນນີ້ໃໝ່ບໍ່", "near": "general"}
+{"text": "ຂອງເກົ່າຫວາ ຄືມີຂີ້ຝຸ່ນ", "near": "general"}
+{"text": "ມີອັນທີ່ຍັງບໍ່ແກະບໍ່", "near": "general"}
+{"text": "ຮ້ານຂາຍເສື້ອຢູ່ຊັ້ນໃດ", "near": "general"}
+{"text": "ເກີບຄູ່ນີ້ມີເບີສີ່ສິບບໍ່", "near": "general"}
+{"text": "ຍ່າງແລ້ວເຈັບຕີນ ບໍ່ເອົາດີກວ່າ", "near": "general"}
+{"text": "ກະເປົາໜ່ວຍນີ້ໜັງແທ້ບໍ່", "near": "general"}
+{"text": "ໂມງນີ້ກັນນ້ຳບໍ່", "near": "general"}
+{"text": "ແວ່ນຕາກັນແດດອັນລະເທົ່າໃດ", "near": "general"}
+{"text": "ໝວກໃບນີ້ໃສ່ແລ້ວເປັນຈັ່ງໃດ", "near": "general"}
+{"text": "ງາມ ເໝາະກັບເຈົ້າ", "near": "general"}
+{"text": "ບໍ່ເຂົ້າກັບໜ້າເລີຍ ລອງອັນອື່ນ", "near": "general"}
+{"text": "ຂອງຫຼິ້ນເດັກນ້ອຍຂາຍຢູ່ໃສ", "near": "general"}
+{"text": "ມີຄີມກັນແດດບໍ່", "near": "general"}
+{"text": "ຢາສີຟັນກັບແປງຖູແຂ້ວຢູ່ແຖວໃດ", "near": "general"}
+{"text": "ຜ້າອະນາໄມຢູ່ຊັ້ນວາງດ້ານໃນສຸດ", "near": "general"}
+{"text": "ຢູ່ນີ້ຂາຍເຫຼົ້າຫຼັງສິບໂມງບໍ່", "near": "general"}
+{"text": "ຖົງຢາງຄິດເງິນບໍ່", "near": "general"}
+{"text": "ມີບັດສະມາຊິກບໍ່", "near": "general"}
+{"text": "ຕ່າງປະເທດຄືນພາສີໄດ້ບໍ່", "near": "general"}
+{"text": "ຮ້ານຄຳຢູ່ຕະຫຼາດເຊົ້າລາຄາມື້ນີ້ເທົ່າໃດ", "near": "general"}
+{"text": "ຄຳຂຶ້ນອີກແລ້ວ ບາດລະເກືອບເຈັດສິບລ້ານ", "near": "general"}
+{"text": "ສາຍຄໍເສັ້ນນີ້ໜັກຈັກສະຫຼຶງ", "near": "general"}
+{"text": "ອ້າຍຊື້ໃຫ້ເມຍຫວາ ເອົາອັນນີ້ເລີຍ ງາມ", "near": "general"}
+{"text": "ເອື້ອຍ ໃສ່ໂຕໃດກະງາມ", "near": "general"}
+{"text": "ນ້ອງຜິວຂາວ ໃສ່ສີນີ້ຂຶ້ນ", "near": "general"}
+{"text": "ຊື້ໄປຝາກແມ່ ເພິ່ນມັກສີອ່ອນໆ", "near": "general"}
+{"text": "ແມ່ຍິງລາວໃສ່ສິ້ນໄປວັດແມ່ນບໍ່", "near": "general"}
+{"text": "ຂ້ອຍຢາກລອງໃສ່ສິ້ນຈັກເທື່ອ", "near": "general"}
+{"text": "ຕີນສິ້ນຂາຍແຍກ ຫຼືຕິດມານຳ", "near": "general"}
+{"text": "ລາຄານີ້ລວມຕີນສິ້ນແລ້ວ", "near": "general"}
+{"text": "ເຄື່ອງຈັກສານນີ້ເຮັດຢູ່ບ້ານໃດ", "near": "general"}
+{"text": "ຕິບເຂົ້າອັນນ້ອຍໆ ເອົາເປັນຂອງຝາກໄດ້", "near": "general"}
+{"text": "ມີດອັນນີ້ຄົມບໍ່ ຕີເອງຫວາ", "near": "general"}
+{"text": "ຊື້ໄປແລ້ວເອົາຂຶ້ນຍົນບໍ່ໄດ້ເດີ້ ຕ້ອງໂຫຼດ", "near": "general"}
+{"text": "ແຈ່ວບອງເອົາກັບບ້ານໄດ້ດົນປານໃດ", "near": "general"}
+{"text": "ປິດຝາໃຫ້ແໜ້ນໆແດ່ ຢ້ານຮົ່ວ", "near": "general"}
+{"text": "ໄຄແໜ່ນ ເຄິ່ງກິໂລເທົ່າໃດ", "near": "general"}
+{"text": "ສາຫຼ່າຍນ້ຳຂອງ ທອດກິນກອບໆ ແຊບເດີ້", "near": "general"}
+{"text": "ແມ່ຄ້າໃຈດີແທ້ ຂອບໃຈເດີ້", "near": "general"}
+{"text": "ມື້ໜ້າມາອຸດໜູນອີກເດີ້", "near": "general"}
+{"text": "ແລກເງິນຢູ່ໃສ", "near": "general"}
+{"text": "ແຖວນີ້ມີຮ້ານແລກເງິນບໍ່", "near": "general"}
+{"text": "ມື້ນີ້ເຣດເທົ່າໃດ", "near": "general"}
+{"text": "ຢວນໜຶ່ງໄດ້ຈັກກີບ", "near": "general"}
+{"text": "ໂດລາຮ້ອຍໜຶ່ງແລກໄດ້ເທົ່າໃດ", "near": "general"}
+{"text": "ເຣດທະນາຄານກັບຮ້ານນອກຕ່າງກັນຫຼາຍບໍ່", "near": "general"}
+{"text": "ແລກຢູ່ສະໜາມບິນເຣດບໍ່ດີ", "near": "general"}
+{"text": "ຂໍແລກຫ້າຮ້ອຍຢວນ", "near": "general"}
+{"text": "ແລກເປັນກີບໝົດເລີຍ", "near": "general"}
+{"text": "ເອົາໃບໃຫຍ່ ຫຼືໃບນ້ອຍ", "near": "general"}
+{"text": "ຂໍໃບຫ້າສິບພັນແດ່ ໃບແສນໃຊ້ຍາກ", "near": "general"}
+{"text": "ນັບເບິ່ງກ່ອນເດີ້", "near": "general"}
+{"text": "ຄົບແລ້ວ ຂອບໃຈ", "near": "general"}
+{"text": "ຂາດໃບໜຶ່ງ ນັບໃໝ່ແດ່", "near": "general"}
+{"text": "ໃບນີ້ຂາດ ຂໍປ່ຽນໃບໃໝ່", "near": "general"}
+{"text": "ໃບໂດລາເກົ່າບໍ່ຮັບເດີ້ ຕ້ອງໃບໃໝ່", "near": "general"}
+{"text": "ໃບນີ້ມີຮອຍພັບ ເຣດຕ່ຳກວ່າ", "near": "general"}
+{"text": "ຕ້ອງໃຊ້ພາສປອດບໍ່", "near": "general"}
+{"text": "ມີຄ່າທຳນຽມບໍ່", "near": "general"}
+{"text": "ແລກກີບຄືນເປັນບາດໄດ້ບໍ່", "near": "general"}
+{"text": "ເງິນກີບເອົາອອກນອກປະເທດແລກບໍ່ໄດ້ເດີ້ ໃຊ້ໃຫ້ໝົດ", "near": "general"}
+{"text": "ຕູ້ເອທີເອັມນີ້ກົດບັດຕ່າງປະເທດໄດ້ບໍ່", "near": "general"}
+{"text": "ກົດໄດ້ເທື່ອລະເທົ່າໃດ", "near": "general"}
+{"text": "ຄ່າທຳນຽມກົດເທື່ອໜຶ່ງສີ່ສິບພັນ", "near": "general"}
+{"text": "ຕູ້ກືນບັດຂ້ອຍ ເຮັດຈັ່ງໃດດີ", "near": "general"}
+{"text": "ເງິນບໍ່ອອກ ແຕ່ຕັດບັນຊີແລ້ວ", "near": "general"}
+{"text": "ຕູ້ນີ້ເງິນໝົດ ໄປຕູ້ອື່ນ", "near": "general"}
+{"text": "ທະນາຄານເປີດຈັກໂມງ", "near": "general"}
+{"text": "ວັນເສົາທະນາຄານປິດບໍ່", "near": "general"}
+{"text": "ເອົາບັດຄິວກ່ອນ ແລ້ວນັ່ງຖ້າ", "near": "general"}
+{"text": "ຢາກເປີດບັນຊີ ຕ້ອງໃຊ້ເອກະສານຫຍັງແດ່", "near": "general"}
+{"text": "ຄົນຕ່າງປະເທດເປີດບັນຊີໄດ້ບໍ່", "near": "general"}
+{"text": "ໂອນເງິນໄປຈີນຢູ່ນີ້ໄດ້ບໍ່", "near": "general"}
+{"text": "ມີແອັບທະນາຄານບໍ່ ສະແກນຈ່າຍສະດວກກວ່າ", "near": "general"}
+{"text": "ຢູ່ລາວໃຊ້ອາລີເພໄດ້ບາງຮ້ານ", "near": "general"}
+{"text": "ຮ້ານນີ້ຮັບຢວນບໍ່", "near": "general"}
+{"text": "ຮັບ ແຕ່ທອນເປັນກີບເດີ້", "near": "general"}
+{"text": "ຈ່າຍບາດ ທອນກີບ ຄິດເຣດເທົ່າໃດ", "near": "general"}
+{"text": "ເງິນກີບຕົກອີກແລ້ວ", "near": "general"}
+{"text": "ຖືເງິນສົດຫຼາຍລະວັງແດ່ເດີ້", "near": "general"}
+{"text": "ຂາຍຊິມຢູ່ໃສ", "near": "general"}
+{"text": "ເອົາຊິມອັນໜຶ່ງ ໃຊ້ເນັດໄດ້ເລີຍ", "near": "general"}
+{"text": "ຊິມຢູນິເທວ ຫຼືລາວໂທລະຄົມ ອັນໃດດີ", "near": "general"}
+{"text": "ຢູ່ຕ່າງແຂວງຢູນິເທວສັນຍານດີກວ່າ", "near": "general"}
+{"text": "ຊິມທ່ອງທ່ຽວເຈັດມື້ເທົ່າໃດ", "near": "general"}
+{"text": "ເນັດບໍ່ຈຳກັດບໍ່", "near": "general"}
+{"text": "ສິບຫ້າກິກ ໃຊ້ໄດ້ສາມສິບມື້", "near": "general"}
+{"text": "ໃສ່ຊິມໃຫ້ແດ່ ຂ້ອຍເຮັດບໍ່ເປັນ", "near": "general"}
+{"text": "ລົງທະບຽນຊິມຕ້ອງໃຊ້ພາສປອດ", "near": "general"}
+{"text": "ຖ່າຍຮູບໜ້າແດ່ ລົງທະບຽນ", "near": "general"}
+{"text": "ເປີດໃຊ້ແລ້ວ ລອງເຂົ້າເນັດເບິ່ງ", "near": "general"}
+{"text": "ຍັງເຂົ້າບໍ່ໄດ້ເທື່ອ", "near": "general"}
+{"text": "ປິດເປີດເຄື່ອງໃໝ່ເບິ່ງດູ", "near": "general"}
+{"text": "ໄດ້ແລ້ວ ຂອບໃຈຫຼາຍໆ", "near": "general"}
+{"text": "ເບີຂ້ອຍແມ່ນເບີຫຍັງ", "near": "general"}
+{"text": "ກົດເບິ່ງຍອດເງິນຈັ່ງໃດ", "near": "general"}
+{"text": "ເຕີມເງິນຫ້າສິບພັນ", "near": "general"}
+{"text": "ຂາຍບັດເຕີມເງິນບໍ່", "near": "general"}
+{"text": "ເຕີມຜ່ານແອັບກະໄດ້", "near": "general"}
+{"text": "ສະໝັກແພັກເກັດເນັດໃຫ້ແດ່", "near": "general"}
+{"text": "ແພັກອາທິດ ຫຼືແພັກເດືອນ", "near": "general"}
+{"text": "ເນັດໝົດໄວແທ້ ຫາກໍເຕີມມື້ວານ", "near": "general"}
+{"text": "ເບິ່ງຕິກຕັອກຫຼາຍຫັ້ນແຫຼະ ເນັດຈຶ່ງໝົດ", "near": "general"}
+{"text": "ເງິນໃນເບີໝົດ ໂທອອກບໍ່ໄດ້", "near": "general"}
+{"text": "ໂທໄປຈີນນາທີລະເທົ່າໃດ", "near": "general"}
+{"text": "ຊິມນີ້ໃຊ້ຢູ່ໄທໄດ້ບໍ່", "near": "general"}
+{"text": "ຂ້າມໄປຝັ່ງໄທສັນຍານກະຍັງມີຢູ່", "near": "general"}
+{"text": "ໂທລະສັບຂ້ອຍລັອກຊິມ ໃຊ້ບໍ່ໄດ້", "near": "general"}
+{"text": "ມີອີຊິມບໍ່", "near": "general"}
+{"text": "ຊິມເກົ່າເກັບໄວ້ໃຫ້ແດ່ ຢ່າເຮັດເສຍ", "near": "general"}
+{"text": "ຕັດຊິມໃຫ້ນ້ອຍລົງແດ່", "near": "general"}
+{"text": "ສັນຍານບໍ່ມີເລີຍ ຢູ່ໃນຫ້ອງ", "near": "general"}
+{"text": "ສີ່ຈີ ຫຼືຫ້າຈີ", "near": "general"}
+{"text": "ຫ້າຈີມີແຕ່ໃນເມືອງ", "near": "general"}
+{"text": "ເນັດຊ້າຫຼາຍ ຕອນແລງຄົນໃຊ້ຫຼາຍ", "near": "general"}
+{"text": "ແຊຮ໌ຮັອດສະປອດໃຫ້ແດ່ ບຶດດຽວ", "near": "general"}
+{"text": "ຊິມນີ້ໝົດອາຍຸມື້ໃດ", "near": "general"}
+{"text": "ຕໍ່ອາຍຸຕ້ອງເຕີມເງິນທຸກເດືອນ", "near": "general"}
+{"text": "ເບີງາມໆມີບໍ່", "near": "general"}
+{"text": "ເບີນີ້ລາຄາແພງກວ່າ ເພາະເລກງາມ", "near": "general"}
+{"text": "ເທົ່າໃດ", "near": "general"}
+{"text": "ຈັກກີບ", "near": "general"}
+{"text": "ແສນໜຶ່ງ", "near": "general"}
+{"text": "ສອງແສນຫ້າ", "near": "general"}
+{"text": "ລ້ານປາຍ", "near": "general"}
+{"text": "ແພງຢູ່", "near": "general"}
+{"text": "ບໍ່ແພງ", "near": "general"}
+{"text": "ຖືກກວ່າຢູ່ໄທ", "near": "general"}
+{"text": "ພໍໆກັນ", "near": "general"}
+{"text": "ເອົາເລີຍ", "near": "general"}
+{"text": "ຈ່າຍເງິນສົດ", "near": "general"}
+{"text": "ໂອນເອົາ", "near": "general"}
+{"text": "ເຂົ້າແລ້ວ", "near": "general"}
+{"text": "ຍັງບໍ່ເຂົ້າ", "near": "general"}
+{"text": "ຖ້າກ່ອນ", "near": "general"}
+{"text": "ລອງໃໝ່", "near": "general"}
+{"text": "ໄດ້ແລ້ວ", "near": "general"}
+{"text": "ບໍ່ໄດ້ເລີຍ", "near": "general"}
+{"text": "ຮ້ານສ້ອມໂທລະສັບຢູ່ໃສ", "near": "general"}
+{"text": "ໜ້າຈໍແຕກ ປ່ຽນເທົ່າໃດ", "near": "general"}
+{"text": "ປ່ຽນແບັດໃຊ້ເວລາດົນບໍ່", "near": "general"}
+{"text": "ຊົ່ວໂມງໜຶ່ງ ນັ່ງຖ້າເອົາໄດ້ເລີຍ", "near": "general"}
+{"text": "ສາຍສາກມີຂາຍບໍ່ ຫົວໄທຊີ", "near": "general"}
+{"text": "ພາວເວີແບັງອັນນີ້ຈັກມິນລິ", "near": "general"}
+{"text": "ຟິມກັນຮອຍຕິດໃຫ້ນຳບໍ່", "near": "general"}
+{"text": "ເຄສໂທລະສັບລຸ້ນນີ້ມີບໍ່", "near": "general"}
+{"text": "ຫູຟັງບລູທູດອັນຖືກສຸດເທົ່າໃດ", "near": "general"}
+{"text": "ຂໍລອງສຽງກ່ອນໄດ້ບໍ່", "near": "general"}
+{"text": "ກ້ອງໂທລະສັບເຄື່ອງນີ້ຖ່າຍງາມບໍ່", "near": "general"}
+{"text": "ເຄື່ອງມືສອງ ຫຼືເຄື່ອງໃໝ່", "near": "general"}
+{"text": "ຜ່ອນໄດ້ບໍ່ ເດືອນລະເທົ່າໃດ", "near": "general"}
+{"text": "ຂໍສ່ວນຫຼຸດແດ່ ຊື້ເງິນສົດ", "near": "general"}
+{"text": "ໂອນເງິນຜິດເບີ ເອົາຄືນໄດ້ບໍ່", "near": "general"}
+{"text": "ຕ້ອງໄປແຈ້ງທະນາຄານ ເອົາສະລິບໄປນຳ", "near": "general"}
+{"text": "ແອັບຄ້າງ ໂອນບໍ່ໄປ", "near": "general"}
+{"text": "ລະບົບຂັດຂ້ອງ ອີກຈັກໜ່ອຍລອງໃໝ່", "near": "general"}
+{"text": "ລືມລະຫັດ ເຂົ້າແອັບບໍ່ໄດ້", "near": "general"}
+{"text": "ໃສ່ລະຫັດຜິດສາມເທື່ອ ບັດຖືກລັອກ", "near": "general"}
+{"text": "ວົງເງິນໂອນຕໍ່ມື້ໄດ້ເທົ່າໃດ", "near": "general"}
+{"text": "ສົ່ງສະລິບໃຫ້ເບິ່ງແດ່", "near": "general"}
+{"text": "ຖ່າຍຮູບຄິວອາມາໃຫ້ແດ່ ຊິໂອນໃຫ້", "near": "general"}
+{"text": "ຊື່ບັນຊີແມ່ນໃຜ ກວດໃຫ້ຖືກກ່ອນເດີ້", "near": "general"}
+{"text": "ໂອນແລ້ວເດີ້ ເຊັກເບິ່ງ", "near": "general"}
+{"text": "ຝາກເງິນໄວ້ທະນາຄານດອກເບ້ຍເທົ່າໃດ", "near": "general"}
+{"text": "ຢືມເງິນແດ່ ແສນໜຶ່ງ ທ້າຍເດືອນຄືນ", "near": "general"}
+{"text": "ທ້າຍເດືອນແລ້ວ ເງິນຊອດ", "near": "general"}
+{"text": "ເງິນເດືອນອອກແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງ ອອກມື້ຊາວຫ້າພຸ້ນ", "near": "general"}
+{"text": "ຈ່າຍຄ່ານ້ຳຄ່າໄຟຜ່ານແອັບໄດ້ບໍ່", "near": "general"}
+{"text": "ຄ່າໄຟເດືອນນີ້ຂຶ້ນຫຼາຍແທ້", "near": "general"}
+{"text": "ຄ່າເນັດບ້ານເດືອນລະເທົ່າໃດ", "near": "general"}
+{"text": "ຊ່າງຊິມາຕິດເນັດໃຫ້ມື້ໃດ", "near": "general"}
+{"text": "ອາທິດໜ້າ ເພິ່ນຊິໂທຫາກ່ອນ", "near": "general"}
+{"text": "ເງິນຢູ່ໃນກະເປົາເຫຼືອຈັກກີບ", "near": "general"}
+{"text": "ບໍ່ພໍຈ່າຍ ຂາດຊາວພັນ", "near": "general"}
+{"text": "ອອກໃຫ້ກ່ອນແດ່ ແລ້ວຊິໂອນຄືນ", "near": "general"}
+{"text": "ໂດລາຂຶ້ນ ຂອງກະຂຶ້ນນຳ", "near": "general"}
+{"text": "ເກັບເງິນບາດໄວ້ ຢ່າຟ້າວແລກ", "near": "general"}
+{"text": "ແລກໜ້ອຍໆກ່ອນ ບໍ່ພໍຈຶ່ງແລກຕື່ມ", "near": "general"}
+{"text": "ຮ້ານຄຳຢູ່ຕະຫຼາດກະຮັບແລກ ເຣດດີກວ່າ", "near": "general"}
+{"text": "ຢ່າແລກກັບຄົນຕາມທາງເດີ້ ຢ້ານຖືກຫຼອກ", "near": "general"}
+{"text": "ໃບແສນກັບໃບສິບພັນສີຄ້າຍກັນ ເບິ່ງດີໆ", "near": "general"}
+{"text": "ສູນຫຼາຍແທ້ ນັບຈົນຕາລາຍ", "near": "general"}
+{"text": "ຄ່າເຂົ້າຊົມເທົ່າໃດ", "near": "general"}
+{"text": "ຄົນຕ່າງປະເທດສາມສິບພັນ ຄົນລາວຫ້າພັນ", "near": "general"}
+{"text": "ເອົາປີ້ສອງໃບ", "near": "general"}
+{"text": "ເປີດຈັກໂມງ ປິດຈັກໂມງ", "near": "general"}
+{"text": "ພັກທ່ຽງບໍ່", "near": "general"}
+{"text": "ທາດຫຼວງງາມແທ້ ສີຄຳເຫຼື້ອມ", "near": "general"}
+{"text": "ຖ່າຍຮູບໃຫ້ແດ່ໄດ້ບໍ່", "near": "general"}
+{"text": "ກົດບ່ອນນີ້ເດີ້", "near": "general"}
+{"text": "ອີກຮູບໜຶ່ງ ເອົາໃຫ້ເຫັນທາດທັງໝົດ", "near": "general"}
+{"text": "ຍິ້ມແດ່ ໜຶ່ງ ສອງ ສາມ", "near": "general"}
+{"text": "ງາມແລ້ວ ຂອບໃຈຫຼາຍໆ", "near": "general"}
+{"text": "ຖ່າຍຮູບນຳກັນໄດ້ບໍ່", "near": "general"}
+{"text": "ຢູ່ໃນນີ້ຖ່າຍຮູບໄດ້ບໍ່", "near": "general"}
+{"text": "ຫ້າມຖ່າຍຮູບຢູ່ໃນສິມເດີ້", "near": "general"}
+{"text": "ຖອດເກີບກ່ອນເຂົ້າ", "near": "general"}
+{"text": "ເກີບວາງໄວ້ໃສ", "near": "general"}
+{"text": "ໃສ່ໂສ້ງຂາສັ້ນເຂົ້າວັດບໍ່ໄດ້ເດີ້", "near": "general"}
+{"text": "ມີສິ້ນໃຫ້ເຊົ່າຢູ່ໜ້າປະຕູ", "near": "general"}
+{"text": "ແມ່ຍິງຢ່າຖືກໂຕພະເດີ້", "near": "general"}
+{"text": "ເວົ້າຄ່ອຍໆແດ່ ຍາຄູພວມສູດມົນ", "near": "general"}
+{"text": "ນັ່ງພັບເພັບ ຢ່າຢຽດຕີນໃສ່ພະພຸດທະຮູບ", "near": "general"}
+{"text": "ໄຫວ້ພະຈັ່ງໃດ ສອນແດ່", "near": "general"}
+{"text": "ຊື້ດອກໄມ້ທູບທຽນຢູ່ໃສ", "near": "general"}
+{"text": "ຂັນດອກອັນລະເທົ່າໃດ", "near": "general"}
+{"text": "ຈູດທູບຈັກດອກ", "near": "general"}
+{"text": "ອະທິຖານຂໍຫຍັງ", "near": "general"}
+{"text": "ຂໍໃຫ້ພໍ່ແມ່ຢູ່ດີມີແຮງ", "near": "general"}
+{"text": "ວັດນີ້ສ້າງມາຈັກປີແລ້ວ", "near": "general"}
+{"text": "ເກົ່າແກ່ຫຼາຍ ສ້າງແຕ່ສະໄໝເຈົ້າໄຊເສດຖາ", "near": "general"}
+{"text": "ຫໍພະແກ້ວຢູ່ໃກ້ໆວັດສີສະເກດແມ່ນບໍ່", "near": "general"}
+{"text": "ຍ່າງຂ້າມທາງໄປກະຮອດ", "near": "general"}
+{"text": "ຂຶ້ນປະຕູໄຊໄດ້ບໍ່", "near": "general"}
+{"text": "ຂຶ້ນໄດ້ ເສຍຄ່າຂຶ້ນໜ້ອຍໜຶ່ງ", "near": "general"}
+{"text": "ຢູ່ເທິງເຫັນວຽງຈັນທັງເມືອງ", "near": "general"}
+{"text": "ຂັ້ນໄດຫຼາຍແທ້ ເມື່ອຍຂາ", "near": "general"}
+{"text": "ສວນພະຢູ່ໄກບໍ່", "near": "general"}
+{"text": "ນັ່ງລົດເມສາຍສິບສີ່ໄປກະຮອດ", "near": "general"}
+{"text": "ຕອນແລງໄປຍ່າງຫຼິ້ນແຄມຂອງ", "near": "general"}
+{"text": "ຕາເວັນຕົກດິນຢູ່ແຄມຂອງງາມຫຼາຍ", "near": "general"}
+{"text": "ມາຫຼວງພະບາງຕ້ອງຕື່ນມາຕັກບາດ", "near": "general"}
+{"text": "ຕັກບາດເລີ່ມຈັກໂມງ", "near": "general"}
+{"text": "ຫ້າໂມງເຄິ່ງ ພະອອກບິນທະບາດຟ້າແຈ້ງ", "near": "general"}
+{"text": "ຊື້ເຂົ້າໜຽວໃສ່ບາດຢູ່ໃສ", "near": "general"}
+{"text": "ຢ່າຖ່າຍຮູບໃກ້ໂພດ ມັນບໍ່ສຸພາບ", "near": "general"}
+{"text": "ຂຶ້ນພູສີເບິ່ງຕາເວັນຕົກ", "near": "general"}
+{"text": "ຄົນແໜ້ນແທ້ ຢູ່ເທິງພູສີ", "near": "general"}
+{"text": "ວັດຊຽງທອງງາມສຸດໃນຫຼວງພະບາງ", "near": "general"}
+{"text": "ນ້ຳຕົກຕາດກວາງຊີລົງຫຼິ້ນນ້ຳໄດ້ບໍ່", "near": "general"}
+{"text": "ໄດ້ ແຕ່ນ້ຳເຢັນຫຼາຍເດີ້", "near": "general"}
+{"text": "ນ້ຳສີຟ້າໃສ ງາມຄືໃນຮູບເລີຍ", "near": "general"}
+{"text": "ລະດູຝົນນ້ຳຂຸ່ນ ບໍ່ງາມປານໃດ", "near": "general"}
+{"text": "ມີບ່ອນປ່ຽນເຄື່ອງບໍ່", "near": "general"}
+{"text": "ຖ້ຳຕິ່ງຕ້ອງນັ່ງເຮືອໄປ", "near": "general"}
+{"text": "ນັ່ງເຮືອໄປກັບຈັກຊົ່ວໂມງ", "near": "general"}
+{"text": "ວັງວຽງມີຫຍັງຫຼິ້ນແດ່", "near": "general"}
+{"text": "ຂີ່ຫ່ວງຢາງລ່ອງນ້ຳຊອງ", "near": "general"}
+{"text": "ພາຍເຮືອຄາຍັກມ່ວນບໍ່", "near": "general"}
+{"text": "ບລູລາກູນມີຫຼາຍບ່ອນ ບ່ອນໃດງາມສຸດ", "near": "general"}
+{"text": "ຂຶ້ນບານລູນເທື່ອໜຶ່ງເທົ່າໃດ", "near": "general"}
+{"text": "ຢ້ານຄວາມສູງ ບໍ່ກ້າຂຶ້ນ", "near": "general"}
+{"text": "ປີນພູຂຶ້ນຈຸດຊົມວິວໃຊ້ເວລາດົນບໍ່", "near": "general"}
+{"text": "ເຄິ່ງຊົ່ວໂມງ ທາງຊັນໜ້ອຍໜຶ່ງ", "near": "general"}
+{"text": "ເອົານ້ຳໄປນຳເດີ້ ຢູ່ເທິງບໍ່ມີຂາຍ", "near": "general"}
+{"text": "ເຂົ້າຖ້ຳຕ້ອງມີໄຟສາຍບໍ່", "near": "general"}
+{"text": "ລົງໃຕ້ໄປສີ່ພັນດອນ ຢາກເຫັນປາຂ່າ", "near": "general"}
+{"text": "ນ້ຳຕົກຄອນພະເພັງໃຫຍ່ຫຼາຍ ສຽງດັງສະໜັ່ນ", "near": "general"}
+{"text": "ຢູ່ດອນເດດຂີ່ລົດຖີບອ້ອມດອນ", "near": "general"}
+{"text": "ວັດພູຢູ່ຈຳປາສັກ ເປັນມໍລະດົກໂລກ", "near": "general"}
+{"text": "ທົ່ງໄຫຫີນຢູ່ຊຽງຂວາງ ໜາວບໍ່", "near": "general"}
+{"text": "ໜາວຢູ່ ເອົາເສື້ອກັນໜາວໄປນຳ", "near": "general"}
+{"text": "ໄປປາກຊ່ອງກິນກາເຟ ເບິ່ງຕາດຟານ", "near": "general"}
+{"text": "ມີໄກດ໌ເວົ້າພາສາຈີນບໍ່", "near": "general"}
+{"text": "ຈ້າງໄກດ໌ມື້ໜຶ່ງເທົ່າໃດ", "near": "general"}
+{"text": "ທົວມື້ດຽວລວມອາຫານທ່ຽງບໍ່", "near": "general"}
+{"text": "ລົດທົວມາຮັບຈັກໂມງ", "near": "general"}
+{"text": "ໄປກັນຈັກຄົນ", "near": "general"}
+{"text": "ລວມຄ່າເຂົ້າຊົມແລ້ວບໍ່", "near": "general"}
+{"text": "ບໍ່ລວມ ຈ່າຍເອງຢູ່ໜ້າປະຕູ", "near": "general"}
+{"text": "ຫ້ອງນ້ຳຢູ່ໃສ", "near": "general"}
+{"text": "ຫ້ອງນ້ຳເສຍເງິນ ສອງພັນ", "near": "general"}
+{"text": "ມີບ່ອນຂາຍນ້ຳບໍ່ ຫິວນ້ຳຫຼາຍ", "near": "general"}
+{"text": "ນັ່ງພັກຢູ່ຮົ່ມໄມ້ກ່ອນ ຮ້ອນໂພດ", "near": "general"}
+{"text": "ແດດແຮງແທ້ ລືມເອົາໝວກມາ", "near": "general"}
+{"text": "ທາຄີມກັນແດດແລ້ວບໍ່", "near": "general"}
+{"text": "ຝົນຊິຕົກແລ້ວ ຟ້າວເມືອເທາະ", "near": "general"}
+{"text": "ໄປຕໍ່ບໍ່ ຫຼືພໍສ່ຳນີ້", "near": "general"}
+{"text": "ຍັງມີອີກບ່ອນໜຶ່ງ ໃກ້ໆນີ້ເອງ", "near": "general"}
+{"text": "ເມື່ອຍແລ້ວ ກັບໂຮງແຮມດີກວ່າ", "near": "general"}
+{"text": "ມື້ອື່ນໄປໃສຕໍ່", "near": "general"}
+{"text": "ງາມຫຼາຍ", "near": "general"}
+{"text": "ງາມອີ່ຫຼີ", "near": "general"}
+{"text": "ງາມກວ່າທີ່ຄິດ", "near": "general"}
+{"text": "ທຳມະດາ", "near": "general"}
+{"text": "ຄົນຫຼາຍໂພດ", "near": "general"}
+{"text": "ງຽບສະຫງົບດີ", "near": "general"}
+{"text": "ອາກາດດີ", "near": "general"}
+{"text": "ເຢັນສະບາຍ", "near": "general"}
+{"text": "ຄຸ້ມຄ່າຢູ່", "near": "general"}
+{"text": "ບໍ່ຄຸ້ມ", "near": "general"}
+{"text": "ມາຖືກລະດູ", "near": "general"}
+{"text": "ຢາກຢູ່ຕໍ່ອີກ", "near": "general"}
+{"text": "ບໍ່ຢາກເມືອເລີຍ", "near": "general"}
+{"text": "ປີໜ້າມາອີກ", "near": "general"}
+{"text": "ຖ່າຍຮູບອອກມາງາມທຸກມຸມ", "near": "general"}
+{"text": "ເມືອງນີ້ຢູ່ແລ້ວສະບາຍໃຈ ບໍ່ຟ້າວຟັ່ງ", "near": "general"}
+{"text": "ຄົນຢູ່ນີ້ຍິ້ມງ່າຍ ໃຈດີ", "near": "general"}
+{"text": "ພິພິທະພັນປິດວັນຈັນເດີ້", "near": "general"}
+{"text": "ອັນນີ້ແມ່ນຮູບໃຜ", "near": "general"}
+{"text": "ເຈົ້າຟ້າງຸ່ມ ຜູ້ຕັ້ງອານາຈັກລ້ານຊ້າງ", "near": "general"}
+{"text": "ຢູ່ລາວມີຊ້າງຫຼາຍບໍ່", "near": "general"}
+{"text": "ແຕ່ກ່ອນຫຼາຍ ຈຶ່ງເອີ້ນວ່າລ້ານຊ້າງ", "near": "general"}
+{"text": "ຂີ່ຊ້າງໄດ້ຢູ່ໄຊຍະບູລີ ມີບຸນຊ້າງ", "near": "general"}
+{"text": "ສູນອະນຸລັກຊ້າງ ເຂົາບໍ່ໃຫ້ຂີ່ ໃຫ້ແຕ່ປ້ອນອາຫານ", "near": "general"}
+{"text": "ຂອງທີ່ລະນຶກຂາຍຢູ່ທາງອອກ", "near": "general"}
+{"text": "ເສື້ອຍືດຂຽນຄຳວ່າລາວ ໂຕລະເທົ່າໃດ", "near": "general"}
+{"text": "ໂປສກາດສົ່ງຢູ່ໃສ", "near": "general"}
+{"text": "ປ້າຍນີ້ຂຽນວ່າຫຍັງ ອ່ານໃຫ້ຟັງແດ່", "near": "general"}
+{"text": "ຫ້າມເຂົ້າ ເຂົາພວມສ້ອມແປງ", "near": "general"}
+{"text": "ທາງຂຶ້ນຢູ່ທາງໃດ", "near": "general"}
+{"text": "ລົງທາງນີ້ ມື່ນເດີ້ ຈັບຮາວໄວ້", "near": "general"}
+{"text": "ລະວັງຫົວ ປະຕູຕ່ຳ", "near": "general"}
+{"text": "ຢ່າປ້ອນອາຫານລີງ ມັນຍາດເຄື່ອງ", "near": "general"}
+{"text": "ຖິ້ມຂີ້ເຫຍື້ອໃສ່ຖັງເດີ້ ຢ່າຖິ້ມຊະຊາຍ", "near": "general"}
+{"text": "ພະອົງນີ້ສັກສິດຫຼາຍ ຄົນມາຂໍພອນຫຼາຍ", "near": "general"}
+{"text": "ສ່ຽງຊຽມຊີເບິ່ງບໍ່ ໄດ້ໃບດີບໍ່", "near": "general"}
+{"text": "ຜູກແຂນໃຫ້ແດ່ ຍາພໍ່", "near": "general"}
+{"text": "ຝ້າຍຜູກແຂນຢ່າຟ້າວແກ້ອອກ ໄວ້ສາມມື້", "near": "general"}
+{"text": "ຖວາຍສັງຄະທານຢູ່ໃສ", "near": "general"}
+{"text": "ໃສ່ເງິນຕູ້ບໍລິຈາກຕາມສັດທາ", "near": "general"}
+{"text": "ຈົວນ້ອຍໜ້າຮັກແທ້ ບວດແຕ່ນ້ອຍ", "near": "general"}
+{"text": "ຢູ່ລາວຜູ້ຊາຍສ່ວນຫຼາຍເຄີຍບວດ", "near": "general"}
+{"text": "ຕີກອງແລ້ວ ຮອດເວລາສັນເພນ", "near": "general"}
+{"text": "ຮູບແຕ້ມຝາຜະໜັງເລົ່າເລື່ອງພະເຫວດ", "near": "general"}
+{"text": "ນາກຢູ່ຂັ້ນໄດງາມແທ້ ເຈັດຫົວ", "near": "general"}
+{"text": "ຕົ້ນໂພນີ້ໃຫຍ່ຫຼາຍ ອາຍຸຄືຊິຫຼາຍຮ້ອຍປີ", "near": "general"}
+{"text": "ຕົ້ນຈຳປາອອກດອກຫອມທົ່ວວັດ", "near": "general"}
+{"text": "ດອກຈຳປາເປັນດອກໄມ້ປະຈຳຊາດລາວ", "near": "general"}
+{"text": "ມາທ່ຽວລາວຈັກມື້ຈຶ່ງພໍ", "near": "general"}
+{"text": "ອາທິດໜຶ່ງກະໄດ້ ແຕ່ຢາກເບິ່ງໝົດຕ້ອງເຄິ່ງເດືອນ", "near": "general"}
+{"text": "ໄປເໜືອກ່ອນ ຫຼືລົງໃຕ້ກ່ອນດີ", "near": "general"}
+{"text": "ເດືອນໃດມາທ່ຽວດີສຸດ", "near": "general"}
+{"text": "ພະຈິກຫາກຸມພາ ອາກາດເຢັນ ຝົນບໍ່ຕົກ", "near": "general"}
+{"text": "ບໍ່ສະບາຍ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ສະບາຍ ຢາກໄປຫາໝໍ", "near": "general"}
+{"text": "ເປັນຫຍັງ ເຈັບບ່ອນໃດ", "near": "general"}
+{"text": "ເຈັບຫົວ", "near": "general"}
+{"text": "ເຈັບຫົວແຕ່ມື້ວານ ບໍ່ເຊົາຈັກເທື່ອ", "near": "general"}
+{"text": "ເຈັບທ້ອງ", "near": "general"}
+{"text": "ເຈັບທ້ອງຫຼາຍ ຖອກທ້ອງສາມເທື່ອແລ້ວ", "near": "general"}
+{"text": "ກິນຫຍັງຜິດມາບໍ່", "near": "general"}
+{"text": "ຄືຊິແມ່ນຕຳໝາກຫຸ່ງມື້ຄືນ", "near": "general"}
+{"text": "ປວດຮາກ ຢາກຮາກ", "near": "general"}
+{"text": "ຮາກແລ້ວສອງເທື່ອ", "near": "general"}
+{"text": "ເປັນໄຂ້", "near": "general"}
+{"text": "ໂຕຮ້ອນແທ້ ວັດໄຂ້ເບິ່ງແລ້ວບໍ່", "near": "general"}
+{"text": "ສາມສິບແປດອົງສາຫ້າ", "near": "general"}
+{"text": "ເປັນຫວັດ ນ້ຳມູກໄຫຼ", "near": "general"}
+{"text": "ໄອຫຼາຍ ໂດຍສະເພາະກາງຄືນ", "near": "general"}
+{"text": "ໄອແຫ້ງ ຫຼືມີຂີ້ກະເທີ່", "near": "general"}
+{"text": "ເຈັບຄໍ ກືນນ້ຳລາຍບໍ່ລົງ", "near": "general"}
+{"text": "ຄັດດັງ ຫາຍໃຈບໍ່ສະດວກ", "near": "general"}
+{"text": "ວິນຫົວ ຕາລາຍ", "near": "general"}
+{"text": "ເມື່ອຍໆ ບໍ່ມີແຮງ", "near": "general"}
+{"text": "ເຈັບແຂ້ວ ແກ້ມໄຄ່", "near": "general"}
+{"text": "ເຈັບຕາ ຕາແດງ", "near": "general"}
+{"text": "ເຈັບຫຼັງ ຍ້ອນນັ່ງລົດດົນ", "near": "general"}
+{"text": "ຂາໂຄ້ນ ຍ່າງບໍ່ໄດ້", "near": "general"}
+{"text": "ຖືກມີດບາດ ເລືອດອອກ", "near": "general"}
+{"text": "ລົ້ມລົດຈັກ ຫົວເຂົ່າຖະຫຼອກ", "near": "general"}
+{"text": "ຖືກແມງໄມ້ກັດ ຄັນ ແລະບວມ", "near": "general"}
+{"text": "ໝາກັດ ຕ້ອງສັກຢາບໍ່", "near": "general"}
+{"text": "ຜື່ນຂຶ້ນເຕັມໂຕ ຄືຊິແພ້ຫຍັງບາງຢ່າງ", "near": "general"}
+{"text": "ຖືກແດດຫຼາຍ ຜິວໄໝ້", "near": "general"}
+{"text": "ເປັນມາຈັກມື້ແລ້ວ", "near": "general"}
+{"text": "ສອງມື້ແລ້ວ", "near": "general"}
+{"text": "ຫາກໍເປັນມື້ເຊົ້ານີ້", "near": "general"}
+{"text": "ກິນຢາຫຍັງແລ້ວບໍ່", "near": "general"}
+{"text": "ກິນພາຣາໄປສອງເມັດ", "near": "general"}
+{"text": "ແພ້ຢາຫຍັງບໍ່", "near": "general"}
+{"text": "ແພ້ຢາເພນິຊີລິນ", "near": "general"}
+{"text": "ມີພະຍາດປະຈຳໂຕບໍ່", "near": "general"}
+{"text": "ເປັນຄວາມດັນສູງ ກິນຢາທຸກມື້", "near": "general"}
+{"text": "ອ້າປາກແດ່ ແລບລີ້ນອອກ", "near": "general"}
+{"text": "ຫາຍໃຈເລິກໆ", "near": "general"}
+{"text": "ນອນລົງ ຊິກວດທ້ອງ", "near": "general"}
+{"text": "ກົດບ່ອນນີ້ເຈັບບໍ່", "near": "general"}
+{"text": "ເຈັບ ບ່ອນຫັ້ນແຫຼະ", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງຫຼາຍ ເປັນຫວັດທຳມະດາ", "near": "general"}
+{"text": "ອາຫານເປັນພິດ ຕ້ອງໃຫ້ນ້ຳເກືອ", "near": "general"}
+{"text": "ຕ້ອງກວດເລືອດເບິ່ງ ຢ້ານເປັນໄຂ້ເລືອດອອກ", "near": "general"}
+{"text": "ຜົນກວດອອກຈັກໂມງ", "near": "general"}
+{"text": "ຖ້າປະມານຊົ່ວໂມງໜຶ່ງ", "near": "general"}
+{"text": "ຕ້ອງນອນໂຮງໝໍບໍ່", "near": "general"}
+{"text": "ບໍ່ຕ້ອງ ເອົາຢາເມືອກິນຢູ່ບ້ານ", "near": "general"}
+{"text": "ຢານີ້ກິນຈັ່ງໃດ", "near": "general"}
+{"text": "ມື້ລະສາມເທື່ອ ຫຼັງອາຫານ", "near": "general"}
+{"text": "ກິນເທື່ອລະເມັດ", "near": "general"}
+{"text": "ຢາຂ້າເຊື້ອກິນໃຫ້ໝົດເດີ້ ຢ່າເຊົາກາງທາງ", "near": "general"}
+{"text": "ກິນແລ້ວງ່ວງນອນບໍ່", "near": "general"}
+{"text": "ງ່ວງໜ້ອຍໜຶ່ງ ຢ່າຂັບລົດ", "near": "general"}
+{"text": "ດື່ມນ້ຳຫຼາຍໆ ພັກຜ່ອນຫຼາຍໆ", "near": "general"}
+{"text": "ງົດຂອງເຜັດ ຂອງດອງ ກັບເຫຼົ້າເບຍ", "near": "general"}
+{"text": "ສາມມື້ບໍ່ດີຂຶ້ນ ກັບມາໃໝ່ເດີ້", "near": "general"}
+{"text": "ຄ່າປິ່ນປົວເທົ່າໃດ", "near": "general"}
+{"text": "ມີປະກັນໄພ ຂໍໃບຮັບເງິນກັບໃບຢັ້ງຢືນແພດແດ່", "near": "general"}
+{"text": "ຮ້ານຂາຍຢາຢູ່ໃສໃກ້ສຸດ", "near": "general"}
+{"text": "ມີຢາແກ້ປວດຫົວບໍ່", "near": "general"}
+{"text": "ຂໍຢາແກ້ຖອກທ້ອງ", "near": "general"}
+{"text": "ມີຢາແກ້ໄອຊະນິດນ້ຳບໍ່", "near": "general"}
+{"text": "ຢາແກ້ແພ້ ກິນແລ້ວບໍ່ງ່ວງ ມີບໍ່", "near": "general"}
+{"text": "ຢາລົດໄຂ້ສຳລັບເດັກນ້ອຍ", "near": "general"}
+{"text": "ເດັກອາຍຸສາມປີ ກິນເທົ່າໃດ", "near": "general"}
+{"text": "ຜົງເກືອແຮ່ເອົາຫ້າຊອງ", "near": "general"}
+{"text": "ຢາທາແມງໄມ້ກັດ", "near": "general"}
+{"text": "ຢາດົມ ກັບຢາໝ່ອງ", "near": "general"}
+{"text": "ພລາສເຕີຕິດບາດ ກັບນ້ຳຢາລ້າງບາດ", "near": "general"}
+{"text": "ຢາຢອດຕາມີບໍ່ ຕາແຫ້ງ", "near": "general"}
+{"text": "ຢາອົມແກ້ເຈັບຄໍ", "near": "general"}
+{"text": "ຢາກັນເມົາລົດ ຕ້ອງກິນກ່ອນຂຶ້ນລົດດົນປານໃດ", "near": "general"}
+{"text": "ຜ້າອັດປາກມີຂາຍບໍ່", "near": "general"}
+{"text": "ຢານີ້ຕ້ອງມີໃບສັ່ງແພດບໍ່", "near": "general"}
+{"text": "ມີຢາຄືອັນນີ້ບໍ່ ຂ້ອຍເອົາຊອງມາ", "near": "general"}
+{"text": "ບໍ່ມີຍີ່ຫໍ້ນີ້ ແຕ່ມີໂຕຢາຄືກັນ", "near": "general"}
+{"text": "ໂຮງໝໍມະໂຫສົດໄປທາງໃດ", "near": "general"}
+{"text": "ຫ້ອງສຸກເສີນຢູ່ໃສ", "near": "general"}
+{"text": "ຕ້ອງເອົາບັດຄິວກ່ອນບໍ່", "near": "general"}
+{"text": "ຖ້າດົນບໍ່ ຄົນເຈັບຫຼາຍແທ້", "near": "general"}
+{"text": "ມີໝໍເວົ້າພາສາອັງກິດບໍ່", "near": "general"}
+{"text": "ຄລີນິກນີ້ເປີດຮອດຈັກໂມງ", "near": "general"}
+{"text": "ໄປກວດຢູ່ອຸດອນດີກວ່າ ຖ້າເປັນໜັກ", "near": "general"}
+{"text": "ດີຂຶ້ນແລ້ວບໍ່", "near": "general"}
+{"text": "ດີຂຶ້ນຫຼາຍແລ້ວ ຂອບໃຈ", "near": "general"}
+{"text": "ໄຄແດ່ແລ້ວ", "near": "general"}
+{"text": "ຍັງຄືເກົ່າ", "near": "general"}
+{"text": "ໜັກກວ່າເກົ່າ", "near": "general"}
+{"text": "ເຊົາແລ້ວ", "near": "general"}
+{"text": "ຫາຍດີແລ້ວ", "near": "general"}
+{"text": "ຍັງເຈັບຢູ່", "near": "general"}
+{"text": "ເຈັບໜ້ອຍດຽວ", "near": "general"}
+{"text": "ເຈັບຫຼາຍ", "near": "general"}
+{"text": "ທົນບໍ່ໄຫວ", "near": "general"}
+{"text": "ພັກຜ່ອນເດີ້", "near": "general"}
+{"text": "ຫາຍໄວໆເດີ້", "near": "general"}
+{"text": "ກິນຢາແລ້ວບໍ່", "near": "general"}
+{"text": "ກິນແລ້ວ", "near": "general"}
+{"text": "ລືມກິນ", "near": "general"}
+{"text": "ຂົມແທ້", "near": "general"}
+{"text": "ຢ້ານເຂັມ", "near": "general"}
+{"text": "ບໍ່ເຈັບດອກ ບຶດດຽວ", "near": "general"}
+{"text": "ໄປຫາໝໍສາ ຢ່າປະໄວ້", "near": "general"}
+{"text": "ນອນເດິກຫຼາຍ ຮ່າງກາຍຈຶ່ງອ່ອນເພຍ", "near": "general"}
+{"text": "ຕາກຝົນມື້ວານ ມື້ນີ້ເລີຍເປັນຫວັດ", "near": "general"}
+{"text": "ອາກາດປ່ຽນ ເດັກນ້ອຍເປັນໄຂ້ກັນຫຼາຍ", "near": "general"}
+{"text": "ລູກໄອໝົດຄືນ ແມ່ບໍ່ໄດ້ນອນເລີຍ", "near": "general"}
+{"text": "ພາລູກໄປສັກຢາກັນພະຍາດມື້ອື່ນ", "near": "general"}
+{"text": "ແມ່ຕູ້ເຈັບຫົວເຂົ່າ ຍ່າງຂຶ້ນຂັ້ນໄດບໍ່ໄດ້", "near": "general"}
+{"text": "ພໍ່ນ້ຳຕານຂຶ້ນ ໝໍບອກໃຫ້ຫຼຸດເຂົ້າໜຽວ", "near": "general"}
+{"text": "ລຸງຄວນເຊົາສູບຢາໄດ້ແລ້ວ ໄອຫຼາຍ", "near": "general"}
+{"text": "ປ້າໄປກວດສຸຂະພາບປະຈຳປີແລ້ວບໍ່", "near": "general"}
+{"text": "ຕົ້ມນ້ຳຂີງກິນ ແກ້ຫວັດດີ", "near": "general"}
+{"text": "ກິນເຂົ້າປຽກຮ້ອນໆ ເຫື່ອອອກກະເຊົາ", "near": "general"}
+{"text": "ອາບນ້ຳອຸ່ນ ແລ້ວຫົ່ມຜ້ານອນ", "near": "general"}
+{"text": "ຂູດລົມເບິ່ງບໍ່ ຄືຊິຖືກລົມ", "near": "general"}
+{"text": "ນວດແຜນບູຮານຊົ່ວໂມງລະເທົ່າໃດ", "near": "general"}
+{"text": "ນວດຄ່ອຍໆແດ່ ເຈັບ", "near": "general"}
+{"text": "ນວດແຮງໆໄດ້ ບ່າຕຶງຫຼາຍ", "near": "general"}
+{"text": "ອົບຢາສະໝຸນໄພແລ້ວໂຕເບົາ", "near": "general"}
+{"text": "ຂ້ອຍກິນນ້ຳກ້ອນບໍ່ໄດ້ ທ້ອງບໍ່ດີ", "near": "general"}
+{"text": "ນ້ຳປະປາດື່ມໄດ້ບໍ່", "near": "general"}
+{"text": "ຢ່າດື່ມ ຊື້ນ້ຳຕຸກກິນດີກວ່າ", "near": "general"}
+{"text": "ລ້າງມືກ່ອນກິນເຂົ້າເດີ້", "near": "general"}
+{"text": "ທ້ອງຜູກມາສາມມື້ແລ້ວ", "near": "general"}
+{"text": "ກິນໝາກຫຸ່ງສຸກ ຊ່ວຍໄດ້", "near": "general"}
+{"text": "ນອນບໍ່ຫຼັບ ຄິດຫຼາຍ", "near": "general"}
+{"text": "ຕື່ນມາຄໍເຄັດ ໝອນສູງໂພດ", "near": "general"}
+{"text": "ແຂ້ວແມງ ຕ້ອງໄປອັດ", "near": "general"}
+{"text": "ຖອນແຂ້ວເຈັບບໍ່ ໝໍ", "near": "general"}
+{"text": "ຕັດແວ່ນໃໝ່ ສາຍຕາສັ້ນຂຶ້ນ", "near": "general"}
+{"text": "ລູກຖືກຍຸງກັດເຕັມຂາ", "near": "general"}
+{"text": "ລະວັງຍຸງລາຍເດີ້ ລະດູຝົນໄຂ້ເລືອດອອກຫຼາຍ", "near": "general"}
+{"text": "ໃສ່ຢາກັນຍຸງກ່ອນອອກໄປນອກ", "near": "general"}
+{"text": "ເລືອດດັງໄຫຼ ເງີຍໜ້າຂຶ້ນ", "near": "general"}
+{"text": "ບໍ່ແມ່ນ ກົ້ມໜ້າແລ້ວບີບດັງໄວ້", "near": "general"}
+{"text": "ນ້ຳຮ້ອນລວກມື ເອົານ້ຳເຢັນຣາດໄວໆ", "near": "general"}
+{"text": "ກ້າງປາຄາຄໍ ເຮັດຈັ່ງໃດ", "near": "general"}
+{"text": "ເປັນລົມ ພາໄປບ່ອນຮົ່ມໆ", "near": "general"}
+{"text": "ຄວາມດັນຕ່ຳ ລຸກໄວໆແລ້ວໜ້າມືດ", "near": "general"}
+{"text": "ໝໍນັດມື້ໃດ", "near": "general"}
+{"text": "ວັນສຸກໜ້າ ຕອນເຊົ້າ ຢ່າກິນເຂົ້າມາເດີ້", "near": "general"}
+{"text": "ຜົນກວດປົກກະຕິ ບໍ່ຕ້ອງເປັນຫ່ວງ", "near": "general"}
+{"text": "ໂລ່ງໃຈແລ້ວ ຂອບໃຈທ່ານໝໍ", "near": "general"}
+{"text": "ມີໄຂ້ບໍ່ ຈັບໜ້າຜາກເບິ່ງດູ", "near": "general"}
+{"text": "ເຊັດໂຕໃຫ້ແດ່ ໄຂ້ຍັງບໍ່ລົງ", "near": "general"}
+{"text": "ຢາໝົດແລ້ວ ໄປຊື້ໃຫ້ແດ່", "near": "general"}
+{"text": "ຂ້ອຍຖືພາຢູ່ ຢານີ້ກິນໄດ້ບໍ່", "near": "general"}
+{"text": "ທ້ອງໄດ້ຈັກເດືອນແລ້ວ", "near": "general"}
+{"text": "ຫ້າເດືອນ ລູກດີ້ນແລ້ວ", "near": "general"}
+{"text": "ໃກ້ຊິເກີດແລ້ວ ຕຽມເຄື່ອງໄປໂຮງໝໍໄດ້ເລີຍ", "near": "general"}
+{"text": "ເກີດແລ້ວ ໄດ້ລູກຊາຍ ແຂງແຮງດີທັງແມ່ທັງລູກ", "near": "general"}
+{"text": "ລູກເອີຍ ຕື່ນໄດ້ແລ້ວ", "near": "general"}
+{"text": "ຕື່ນໆ ສວຍແລ້ວ ຊິໄປໂຮງຮຽນບໍ່ທັນ", "near": "general"}
+{"text": "ອີກຫ້ານາທີ ແມ່", "near": "general"}
+{"text": "ໄປລ້າງໜ້າຖູແຂ້ວສາ", "near": "general"}
+{"text": "ກິນເຂົ້າເຊົ້າກ່ອນ ຈຶ່ງໄປ", "near": "general"}
+{"text": "ໃສ່ເສື້ອໄວໆ ພໍ່ຖ້າຢູ່", "near": "general"}
+{"text": "ລືມກະເປົາບໍ່ ເບິ່ງດີໆ", "near": "general"}
+{"text": "ເອົາເງິນໄປກິນເຂົ້າທ່ຽງ ຫ້າພັນພໍບໍ່", "near": "general"}
+{"text": "ຂໍສິບພັນແດ່ ແມ່", "near": "general"}
+{"text": "ຕັ້ງໃຈຮຽນເດີ້ລູກ", "near": "general"}
+{"text": "ເລີກຮຽນແລ້ວຟ້າວເມືອບ້ານ ຢ່າແວ່ໃສ", "near": "general"}
+{"text": "ມື້ນີ້ຮຽນຫຍັງແດ່", "near": "general"}
+{"text": "ຄູໃຫ້ວຽກບ້ານຫຼາຍບໍ່", "near": "general"}
+{"text": "ເຮັດວຽກບ້ານແລ້ວບໍ່", "near": "general"}
+{"text": "ເຮັດແລ້ວ ຂໍຫຼິ້ນເກມແດ່", "near": "general"}
+{"text": "ເຄິ່ງຊົ່ວໂມງພໍເດີ້ ແລ້ວໄປອາບນ້ຳ", "near": "general"}
+{"text": "ວາງໂທລະສັບລົງ ມາກິນເຂົ້າ", "near": "general"}
+{"text": "ກິນຜັກນຳແດ່ ຢ່າເລືອກກິນ", "near": "general"}
+{"text": "ກິນໃຫ້ໝົດ ຢ່າເຫຼືອເຂົ້າ", "near": "general"}
+{"text": "ອີ່ມແລ້ວ ກິນບໍ່ລົງ", "near": "general"}
+{"text": "ຢ່າແລ່ນ ຊິລົ້ມ", "near": "general"}
+{"text": "ລະວັງ ຢ່າຫຼິ້ນໃກ້ທາງລົດ", "near": "general"}
+{"text": "ຢ່າຕີນ້ອງ ເປັນອ້າຍຕ້ອງຮັກນ້ອງ", "near": "general"}
+{"text": "ແບ່ງເຂົ້າໜົມໃຫ້ນ້ອງແດ່", "near": "general"}
+{"text": "ນ້ອງຍາດຂອງຫຼິ້ນຂ້ອຍ", "near": "general"}
+{"text": "ພໍແລ້ວ ຢ່າຜິດກັນ", "near": "general"}
+{"text": "ໃຜເຮັດຈອກແຕກ", "near": "general"}
+{"text": "ບໍ່ແມ່ນຂ້ອຍ ແມວເຮັດ", "near": "general"}
+{"text": "ເວົ້າຄວາມຈິງ ແມ່ບໍ່ຮ້າຍດອກ", "near": "general"}
+{"text": "ຂໍໂທດ ແມ່ ລູກບໍ່ໄດ້ຕັ້ງໃຈ", "near": "general"}
+{"text": "ເທື່ອໜ້າລະວັງແດ່ເດີ້", "near": "general"}
+{"text": "ເກັບຂອງຫຼິ້ນໃສ່ກ່ອງແດ່", "near": "general"}
+{"text": "ໄປນອນໄດ້ແລ້ວ ເດິກແລ້ວ", "near": "general"}
+{"text": "ເລົ່ານິທານໃຫ້ຟັງແດ່", "near": "general"}
+{"text": "ຫຼັບຕາສາ ແມ່ຢູ່ນີ້", "near": "general"}
+{"text": "ຢ້ານຜີ ເປີດໄຟໄວ້ໄດ້ບໍ່", "near": "general"}
+{"text": "ບໍ່ມີຜີດອກ ນອນສາລູກ", "near": "general"}
+{"text": "ລູກສອບເສັງໄດ້ທີເທົ່າໃດ", "near": "general"}
+{"text": "ໄດ້ທີສາມຂອງຫ້ອງ", "near": "general"}
+{"text": "ເກັ່ງຫຼາຍລູກ ພໍ່ພູມໃຈ", "near": "general"}
+{"text": "ຄະແນນເລກຕົກ ຕ້ອງຮຽນເພີ່ມແລ້ວ", "near": "general"}
+{"text": "ຢາກຮຽນພິເສດພາສາອັງກິດບໍ່", "near": "general"}
+{"text": "ໃຫຍ່ມາຢາກເປັນຫຍັງ", "near": "general"}
+{"text": "ຢາກເປັນທ່ານໝໍ", "near": "general"}
+{"text": "ປິດເທີມພາໄປຢາມແມ່ຕູ້ຢູ່ບ້ານນອກ", "near": "general"}
+{"text": "ຄິດຮອດແມ່ຕູ້ບໍ່", "near": "general"}
+{"text": "ຄິດຮອດ ຢາກກິນເຂົ້າຕົ້ມແມ່ຕູ້", "near": "general"}
+{"text": "ພໍ່ ຊື້ລົດຖີບໃຫ້ແດ່", "near": "general"}
+{"text": "ຖ້າເສັງໄດ້ດີ ພໍ່ຊິຊື້ໃຫ້", "near": "general"}
+{"text": "ສັນຍາແລ້ວເດີ້", "near": "general"}
+{"text": "ແມ່ ມື້ນີ້ກິນຫຍັງ", "near": "general"}
+{"text": "ແກງໜໍ່ໄມ້ກັບປີ້ງປາ", "near": "general"}
+{"text": "ຫອມແທ້ ຫິວແລ້ວ", "near": "general"}
+{"text": "ຊ່ວຍແມ່ລ້າງຜັກແດ່", "near": "general"}
+{"text": "ໄປຊື້ນ້ຳປາຢູ່ຮ້ານປ້າແດງໃຫ້ແດ່", "near": "general"}
+{"text": "ເງິນທອນເອົາໄປຊື້ເຂົ້າໜົມໄດ້", "near": "general"}
+{"text": "ພໍ່ໄປໃສ ຄືຍັງບໍ່ມາ", "near": "general"}
+{"text": "ພໍ່ເຮັດວຽກເລີກຄ່ຳ ມື້ນີ້", "near": "general"}
+{"text": "ອ້າຍໄປຫຼິ້ນບານ ຍັງບໍ່ກັບ", "near": "general"}
+{"text": "ເອື້ອຍຢູ່ໃນຫ້ອງ ອ່ານປຶ້ມຢູ່", "near": "general"}
+{"text": "ນ້ອງນອນແລ້ວ ເວົ້າຄ່ອຍໆ", "near": "general"}
+{"text": "ແມ່ ຫົວເຂົ່າຖະຫຼອກ ເຈັບ", "near": "general"}
+{"text": "ມາ ແມ່ເປົ່າໃຫ້ ບໍ່ໄຫ້ເດີ້", "near": "general"}
+{"text": "ເກັ່ງຫຼາຍ ບໍ່ໄຫ້ຈັກໜ້ອຍ", "near": "general"}
+{"text": "ລູກໃຜນໍ ຄືໜ້າຮັກແທ້", "near": "general"}
+{"text": "ຄືພໍ່ຄັກໆ ໜ້າອອກມາ", "near": "general"}
+{"text": "ຕາຄືແມ່ ດັງຄືພໍ່", "near": "general"}
+{"text": "ໄດ້ຈັກເດືອນແລ້ວ", "near": "general"}
+{"text": "ແປດເດືອນ ພວມຫັດຄານ", "near": "general"}
+{"text": "ຍ່າງໄດ້ແລ້ວຫວາ ໄວແທ້", "near": "general"}
+{"text": "ເອີ້ນແມ່ໄດ້ແລ້ວ ເອີ້ນພໍ່ຍັງບໍ່ທັນໄດ້", "near": "general"}
+{"text": "ແຂ້ວຂຶ້ນ ຈຶ່ງແອ່ວຫຼາຍ", "near": "general"}
+{"text": "ປ່ຽນຜ້າອ້ອມໃຫ້ລູກແດ່", "near": "general"}
+{"text": "ຕົ້ມນ້ຳຊົງນົມໃຫ້ແດ່", "near": "general"}
+{"text": "ອູ້ມລູກແດ່ ແມ່ຊິໄປອາບນ້ຳ", "near": "general"}
+{"text": "ກ່ອມນ້ອງນອນແດ່", "near": "general"}
+{"text": "ນອນອູ່ສາ ຫຼັບຕາ", "near": "general"}
+{"text": "ແມ່ຕູ້ລ້ຽງຫຼານເອງຫວາ", "near": "general"}
+{"text": "ພໍ່ແມ່ມັນໄປເຮັດວຽກຢູ່ໄທ", "near": "general"}
+{"text": "ຄິດຮອດລູກບໍ່ ໄປດົນປານນີ້", "near": "general"}
+{"text": "ໂທຫາລູກທຸກຄືນ", "near": "general"}
+{"text": "ສົ່ງເງິນມາໃຫ້ແມ່ແລ້ວບໍ່", "near": "general"}
+{"text": "ສົ່ງແລ້ວ ແມ່ໄດ້ຮັບແລ້ວບໍ່", "near": "general"}
+{"text": "ໄດ້ແລ້ວ ຂອບໃຈຫຼາຍລູກ", "near": "general"}
+{"text": "ແມ່ຢ່າເຮັດວຽກໜັກເດີ້ ພັກຜ່ອນແດ່", "near": "general"}
+{"text": "ພໍ່ເຊົາກິນເຫຼົ້າແດ່ ໝໍຫ້າມແລ້ວ", "near": "general"}
+{"text": "ບຸນປີໃໝ່ຊິເມືອບ້ານບໍ່", "near": "general"}
+{"text": "ເມືອ ຄິດຮອດບ້ານຫຼາຍ", "near": "general"}
+{"text": "ປີນີ້ເມືອບໍ່ໄດ້ ວຽກຫຼາຍ", "near": "general"}
+{"text": "ແມ່ຄິດຮອດລູກ ເມືອຢາມແດ່", "near": "general"}
+{"text": "ອ້າຍກັບເອື້ອຍໃພ້ຊິມາກິນເຂົ້ານຳມື້ແລງນີ້", "near": "general"}
+{"text": "ນ້ອງຊາຍຫາກໍຮຽນຈົບ ພວມຊອກວຽກ", "near": "general"}
+{"text": "ເອື້ອຍຊິເກີດລູກເດືອນໜ້າ", "near": "general"}
+{"text": "ລຸງກັບປ້າຍ້າຍໄປຢູ່ສະຫວັນນະເຂດແລ້ວ", "near": "general"}
+{"text": "ພີ່ນ້ອງມາເຕົ້າໂຮມກັນຄົບ ມ່ວນແທ້", "near": "general"}
+{"text": "ຖ່າຍຮູບລວມຄອບຄົວກັນ", "near": "general"}
+{"text": "ເມຍຖາມວ່າມື້ແລງຢາກກິນຫຍັງ", "near": "general"}
+{"text": "ຜົວຍັງບໍ່ກັບ ໂທຫາກະບໍ່ຮັບ", "near": "general"}
+{"text": "ເມືອຊ້າບອກແດ່ ຂ້ອຍຊິບໍ່ຖ້າກິນເຂົ້າ", "near": "general"}
+{"text": "ມື້ນີ້ໃຜໄປຮັບລູກ", "near": "general"}
+{"text": "ເຈົ້າໄປແດ່ ຂ້ອຍຕິດປະຊຸມ", "near": "general"}
+{"text": "ຄ່າຮຽນລູກເທີມນີ້ຕ້ອງຈ່າຍແລ້ວ", "near": "general"}
+{"text": "ເງິນບໍ່ພໍໃຊ້ ເດືອນນີ້", "near": "general"}
+{"text": "ປະຢັດແດ່ ຢ່າຊື້ເຄື່ອງບໍ່ຈຳເປັນ", "near": "general"}
+{"text": "ເຮົາເກັບເງິນປຸກເຮືອນເນາະ", "near": "general"}
+{"text": "ຕິແມ່", "near": "general"}
+{"text": "ແທ້ຫວາພໍ່", "near": "general"}
+{"text": "ໂດຍ ແມ່", "near": "general"}
+{"text": "ມາແລ້ວ", "near": "general"}
+{"text": "ໄປແລ້ວເດີ້", "near": "general"}
+{"text": "ກັບມາແລ້ວ", "near": "general"}
+{"text": "ຫິວເຂົ້າ", "near": "general"}
+{"text": "ງ່ວງນອນ", "near": "general"}
+{"text": "ບໍ່ຢາກໄປ", "near": "general"}
+{"text": "ໄປນຳແດ່", "near": "general"}
+{"text": "ເອົາອີກ", "near": "general"}
+{"text": "ບໍ່ເອົາ ບໍ່ມັກ", "near": "general"}
+{"text": "ເປັນຕາຮັກແທ້", "near": "general"}
+{"text": "ດື້ແທ້ນໍ", "near": "general"}
+{"text": "ຟັງຄວາມແດ່", "near": "general"}
+{"text": "ຢ່າຮ້ອງ", "near": "general"}
+{"text": "ມິດໆ", "near": "general"}
+{"text": "ມານີ້", "near": "general"}
+{"text": "ນັ່ງລົງ", "near": "general"}
+{"text": "ໄປອາບນ້ຳ", "near": "general"}
+{"text": "ເກັ່ງແທ້", "near": "general"}
+{"text": "ຮັກແມ່ບໍ່", "near": "general"}
+{"text": "ຮັກຫຼາຍເທົ່າຟ້າ", "near": "general"}
+{"text": "ກອດແມ່ແດ່", "near": "general"}
+{"text": "ຫອມແກ້ມພໍ່ແດ່", "near": "general"}
+{"text": "ລູກສາວເປັນສາວແລ້ວ ມີແຟນແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງເດີ້ພໍ່ ຮຽນໃຫ້ຈົບກ່ອນ", "near": "general"}
+{"text": "ລູກຊາຍບໍ່ຢາກຮຽນຕໍ່ ຢາກໄປເຮັດວຽກ", "near": "general"}
+{"text": "ຄິດໃຫ້ດີໆເດີ້ລູກ ຄວາມຮູ້ຕິດໂຕໄປຕະຫຼອດ", "near": "general"}
+{"text": "ພໍ່ແມ່ບໍ່ມີຫຍັງໃຫ້ ມີແຕ່ໃຫ້ຮຽນໜັງສື", "near": "general"}
+{"text": "ໃຫຍ່ແລ້ວຕ້ອງຮູ້ຈັກຊ່ວຍວຽກເຮືອນ", "near": "general"}
+{"text": "ແມ່ຕູ້ເລົ່າເລື່ອງແຕ່ກ່ອນໃຫ້ຟັງແດ່", "near": "general"}
+{"text": "ສະໄໝພໍ່ຕູ້ ໄປໂຮງຮຽນຕ້ອງຍ່າງຫ້າກິໂລ", "near": "general"}
+{"text": "ພໍ່ຕູ້ຫູຕຶງ ເວົ້າດັງໆແດ່", "near": "general"}
+{"text": "ແມ່ເຖົ້າຄ້ຽວໝາກຢູ່ ຢ່າໄປກວນ", "near": "general"}
+{"text": "ມື້ນີ້ວັນພະ ແມ່ຕູ້ໄປວັດແຕ່ເຊົ້າ", "near": "general"}
+{"text": "ຫຼານເອີຍ ເອົາແວ່ນຕາໃຫ້ແມ່ຕູ້ແດ່", "near": "general"}
+{"text": "ພາພໍ່ຕູ້ໄປຍ່າງຫຼິ້ນຕອນແລງແດ່", "near": "general"}
+{"text": "ຄອບຄົວເຮົາບໍ່ຮັ່ງ ແຕ່ຢູ່ນຳກັນອົບອຸ່ນ", "near": "general"}
+{"text": "ມີລູກຜູ້ດຽວ ເລີຍຕາມໃຈຫຼາຍ", "near": "general"}
+{"text": "ລ້ຽງລູກສະໄໝນີ້ຍາກເນາະ ຕິດແຕ່ມືຖື", "near": "general"}
+{"text": "ລູກຂ້ອຍກະຄືກັນ ເອີ້ນກິນເຂົ້າກະບໍ່ຍິນ", "near": "general"}
+{"text": "ເດັກນ້ອຍກະແນວນີ້ແຫຼະ ໃຫຍ່ມາກະຮູ້ຄວາມເອງ", "near": "general"}
+{"text": "ຝາກລູກໄວ້ນຳແມ່ຕູ້ຈັກຊົ່ວໂມງແດ່", "near": "general"}
+{"text": "ໄປໂລດ ບໍ່ຕ້ອງຫ່ວງ", "near": "general"}
+{"text": "ນ້ອງໄຫ້ຊອກຫາແມ່ ຟ້າວກັບມາເດີ້", "near": "general"}
+{"text": "ຊື້ນົມຜົງມາແດ່ ຊິໝົດແລ້ວ", "near": "general"}
+{"text": "ເສື້ອລູກຄັບໝົດແລ້ວ ໃຫຍ່ໄວແທ້", "near": "general"}
+{"text": "ເອົາເສື້ອເກົ່າອ້າຍໃຫ້ນ້ອງໃສ່ກະໄດ້", "near": "general"}
+{"text": "ວັນເກີດລູກປີນີ້ເຮັດຫຍັງດີ", "near": "general"}
+{"text": "ຊື້ເຄັກກ້ອນນ້ອຍໆ ເປົ່າທຽນຢູ່ເຮືອນກະພໍ", "near": "general"}
+{"text": "ເຮັດຫຍັງຢູ່", "near": "general"}
+{"text": "ນອນຫຼິ້ນຢູ່ເຮືອນ ບໍ່ມີຫຍັງເຮັດ", "near": "general"}
+{"text": "ອອກມາກິນເບຍບໍ່", "near": "general"}
+{"text": "ໄປຕິ ຢູ່ຮ້ານເກົ່າແມ່ນບໍ່", "near": "general"}
+{"text": "ຖ້າແດ່ ອາບນ້ຳກ່ອນ", "near": "general"}
+{"text": "ໄວໆເດີ້ ໝູ່ມາຄົບແລ້ວ", "near": "general"}
+{"text": "ມາຮອດໃສແລ້ວ", "near": "general"}
+{"text": "ພວມອອກຈາກເຮືອນ", "near": "general"}
+{"text": "ຕົວະ ຍັງບໍ່ທັນອາບນ້ຳຊ້ຳ", "near": "general"}
+{"text": "ຮູ້ທັນອີກ", "near": "general"}
+{"text": "ມື້ນີ້ໃຜລ້ຽງ", "near": "general"}
+{"text": "ຫານກັນ ຄືເກົ່າ", "near": "general"}
+{"text": "ເຈົ້າຖືກຫວຍບໍ່ ງວດນີ້", "near": "general"}
+{"text": "ຖືກກິນໝົດ ບໍ່ໄດ້ຈັກໂຕ", "near": "general"}
+{"text": "ຝັນເຫັນງູ ຊື້ເລກຫຍັງດີ", "near": "general"}
+{"text": "ຮູ້ຂ່າວແລ້ວບໍ່", "near": "general"}
+{"text": "ຂ່າວຫຍັງ", "near": "general"}
+{"text": "ບັກຄຳຊິແຕ່ງດອງ", "near": "general"}
+{"text": "ແທ້ຫວາ ກັບໃຜ", "near": "general"}
+{"text": "ກັບສາວບ້ານເໜືອຫັ້ນແຫຼະ", "near": "general"}
+{"text": "ໂອ໊ຍ ບໍ່ເຊື່ອ ມັນຫາກໍເລີກກັບແຟນເກົ່າ", "near": "general"}
+{"text": "ໄວແທ້ນໍ", "near": "general"}
+{"text": "ຢ່າໄປບອກໃຜເດີ້ ຍັງເປັນຄວາມລັບ", "near": "general"}
+{"text": "ປາກຂ້ອຍປິດສະໜິດ", "near": "general"}
+{"text": "ເຈົ້າຫັ້ນແຫຼະ ປາກບອນສຸດ", "near": "general"}
+{"text": "ໄດ້ຍິນວ່ານາງນ້ອຍຊື້ລົດໃໝ່", "near": "general"}
+{"text": "ເອົາເງິນມາແຕ່ໃສ ຫາກໍເຮັດວຽກໄດ້ປີດຽວ", "near": "general"}
+{"text": "ພໍ່ແມ່ຊື້ໃຫ້ຕິ", "near": "general"}
+{"text": "ອິດສາແທ້", "near": "general"}
+{"text": "ຄົນເຮົາບຸນບໍ່ຄືກັນ", "near": "general"}
+{"text": "ເຫັນເຂົາໂພສຮູບໄປທ່ຽວເກົາຫຼີ", "near": "general"}
+{"text": "ງາມແທ້ ຢາກໄປຄືກັນ", "near": "general"}
+{"text": "ເກັບເງິນກ່ອນເທາະ ເຮົາ", "near": "general"}
+{"text": "ເງິນເດືອນສ່ຳນີ້ ອີກສິບປີຈຶ່ງໄດ້ໄປ", "near": "general"}
+{"text": "ຫົວຂວັນແທ້", "near": "general"}
+{"text": "ຕະຫຼົກແທ້ ເຈົ້ານີ້", "near": "general"}
+{"text": "ຢ່າເວົ້າຫຼິ້ນ ເວົ້າແທ້", "near": "general"}
+{"text": "ເວົ້າແທ້ໆ ບໍ່ໄດ້ຕົວະ", "near": "general"}
+{"text": "ສາບານໄດ້", "near": "general"}
+{"text": "ບໍ່ເຊື່ອດອກ", "near": "general"}
+{"text": "ເຊື່ອກະໄດ້", "near": "general"}
+{"text": "ແລ້ວແຕ່ເຈົ້າ", "near": "general"}
+{"text": "ຊ່າງມັນເທາະ", "near": "general"}
+{"text": "ບໍ່ສົນໃຈ", "near": "general"}
+{"text": "ເລື່ອງຂອງເຂົາ", "near": "general"}
+{"text": "ຈັ່ງແມ່ນເນາະ", "near": "general"}
+{"text": "ແມ່ນຄັກ", "near": "general"}
+{"text": "ກະວ່າຫັ້ນແຫຼະ", "near": "general"}
+{"text": "ຄືຊິແມ່ນ", "near": "general"}
+{"text": "ບໍ່ແນ່ໃຈ", "near": "general"}
+{"text": "ອາດຈະ", "near": "general"}
+{"text": "ບໍ່ໜ້າເຊື່ອ", "near": "general"}
+{"text": "ຕົກໃຈໝົດ", "near": "general"}
+{"text": "ເປັນຕາຫົວ", "near": "general"}
+{"text": "ໜ້າອາຍແທ້", "near": "general"}
+{"text": "ສົມນ້ຳໜ້າ", "near": "general"}
+{"text": "ອີ່ຕົນເນາະ", "near": "general"}
+{"text": "ເປັນຕາອີ່ຕົນ ລາວຫາກໍເສຍແມ່", "near": "general"}
+{"text": "ໄປຢາມລາວແດ່ ໃຫ້ກຳລັງໃຈ", "near": "general"}
+{"text": "ວັນເສົານີ້ຫວ່າງບໍ່", "near": "general"}
+{"text": "ຫວ່າງ ມີຫຍັງ", "near": "general"}
+{"text": "ໄປວັງວຽງກັນບໍ່ ໄປກັບມື້ດຽວ", "near": "general"}
+{"text": "ໜ້າສົນໃຈ ມີໃຜໄປແດ່", "near": "general"}
+{"text": "ພວກເຮົາສີ່ຄົນ ກັບແຟນບັກຕຸ້ຍ", "near": "general"}
+{"text": "ຂ້ອຍຂໍຖາມເມຍກ່ອນ", "near": "general"}
+{"text": "ຢ້ານເມຍແທ້ນໍ", "near": "general"}
+{"text": "ບໍ່ໄດ້ຢ້ານ ໃຫ້ກຽດ", "near": "general"}
+{"text": "ຄືເກົ່າເລີຍ ເຈົ້ານີ້ ບໍ່ປ່ຽນຈັກໜ້ອຍ", "near": "general"}
+{"text": "ຈື່ຕອນຮຽນ ມ.ປາຍ ໄດ້ບໍ່ ເຮົາໂດດຮຽນໄປຫຼິ້ນນ້ຳ", "near": "general"}
+{"text": "ຈື່ໄດ້ ຖືກຄູຕີຄົນລະສາມບາດ", "near": "general"}
+{"text": "ຄູຜູ້ນັ້ນດຽວນີ້ບຳນານແລ້ວ", "near": "general"}
+{"text": "ຄິດຮອດສະໄໝຮຽນເນາະ ບໍ່ຕ້ອງຄິດຫຍັງຫຼາຍ", "near": "general"}
+{"text": "ດຽວນີ້ມີແຕ່ໜີ້", "near": "general"}
+{"text": "ຊີວິດຄົນເຮັດວຽກ", "near": "general"}
+{"text": "ໝູ່ເຮົາຫຼາຍຄົນໄປຢູ່ຕ່າງປະເທດແລ້ວ", "near": "general"}
+{"text": "ບັກສອນໄປເກົາຫຼີ ໄດ້ເງິນດີ", "near": "general"}
+{"text": "ເຮົາກະຢາກໄປ ແຕ່ພາສາບໍ່ໄດ້", "near": "general"}
+{"text": "ຮຽນເອົາຕິ ບໍ່ຍາກດອກ", "near": "general"}
+{"text": "ອາຍຸປານນີ້ແລ້ວ ສະໝອງບໍ່ຈື່", "near": "general"}
+{"text": "ເຈົ້າເບິ່ງໜັງເລື່ອງນັ້ນແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງ ມ່ວນບໍ່", "near": "general"}
+{"text": "ມ່ວນຢູ່ ແຕ່ຕອນຈົບງົງໆ", "near": "general"}
+{"text": "ຢ່າສະປອຍ ຂ້ອຍຊິໄປເບິ່ງ", "near": "general"}
+{"text": "ຟັງເພງໃໝ່ຂອງວົງນີ້ແລ້ວບໍ່", "near": "general"}
+{"text": "ຕິດຫູແທ້ ຮ້ອງຕາມໝົດມື້", "near": "general"}
+{"text": "ໄປຮ້ອງຄາລາໂອເກະກັນບໍ່", "near": "general"}
+{"text": "ສຽງຂ້ອຍບໍ່ດີ ຟັງພວກເຈົ້າຮ້ອງເອົາ", "near": "general"}
+{"text": "ມາ ຍົກຈອກ", "near": "general"}
+{"text": "ຕຳຈອກ", "near": "general"}
+{"text": "ໝົດຈອກເດີ້", "near": "general"}
+{"text": "ຂ້ອຍກິນບໍ່ເກັ່ງ ຈອກດຽວພໍ", "near": "general"}
+{"text": "ກິນນ້ຳຫວານແທນກະໄດ້", "near": "general"}
+{"text": "ເມົາແລ້ວ ເວົ້າບໍ່ຮູ້ເລື່ອງ", "near": "general"}
+{"text": "ພາມັນໄປສົ່ງເຮືອນແດ່", "near": "general"}
+{"text": "ມື້ຄືນກັບຮອດເຮືອນຈັກໂມງ", "near": "general"}
+{"text": "ຕີສອງ ເມຍປິດປະຕູບໍ່ໃຫ້ເຂົ້າ", "near": "general"}
+{"text": "ສົມຄວນ", "near": "general"}
+{"text": "ມື້ນີ້ເຈັບຫົວແທ້ ຍ້ອນມື້ຄືນ", "near": "general"}
+{"text": "ບອກແລ້ວວ່າຢ່າກິນປົນກັນ", "near": "general"}
+{"text": "ເຂັດແລ້ວ ຊິບໍ່ກິນອີກ", "near": "general"}
+{"text": "ເວົ້າຈັ່ງຊີ້ທຸກເທື່ອ", "near": "general"}
+{"text": "ເຈົ້າຍັງຄົບກັບລາວຢູ່ບໍ່", "near": "general"}
+{"text": "ເລີກກັນແລ້ວ ແຕ່ເດືອນກ່ອນ", "near": "general"}
+{"text": "ເປັນຫຍັງ ຄືເລີກ", "near": "general"}
+{"text": "ໄປກັນບໍ່ໄດ້ ຜິດກັນເລື້ອຍ", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງ ຄົນໃໝ່ຍັງມີ", "near": "general"}
+{"text": "ແນະນຳໝູ່ໃຫ້ແດ່ຕິ", "near": "general"}
+{"text": "ມີຢູ່ ແຕ່ຢ້ານເຈົ້າບໍ່ມັກ", "near": "general"}
+{"text": "ເອົາຮູບມາເບິ່ງກ່ອນ", "near": "general"}
+{"text": "ນິໄສດີ ເຮັດວຽກທະນາຄານ", "near": "general"}
+{"text": "ເພື່ອນບ້ານຂ້ອຍເປີດເພງດັງໝົດຄືນ", "near": "general"}
+{"text": "ໄປບອກເຂົາດີໆຕິ", "near": "general"}
+{"text": "ບອກແລ້ວ ເຂົາບໍ່ຟັງ", "near": "general"}
+{"text": "ຫົວໜ້າຂ້ອຍຈູ້ຈີ້ຫຼາຍ ເບື່ອແທ້", "near": "general"}
+{"text": "ທົນເອົາ ວຽກຫາຍາກ", "near": "general"}
+{"text": "ເຈົ້າຈ່ອຍລົງເນາະ ກິນຫຍັງ", "near": "general"}
+{"text": "ບໍ່ໄດ້ກິນຫຍັງ ຄຽດວຽກ", "near": "general"}
+{"text": "ຂ້ອຍຕຸ້ຍຂຶ້ນຫ້າກິໂລ ຕັ້ງແຕ່ແຕ່ງດອງ", "near": "general"}
+{"text": "ເມຍລ້ຽງດີ", "near": "general"}
+{"text": "ຕັດຜົມໃໝ່ຫວາ ເບິ່ງໜຸ່ມຂຶ້ນ", "near": "general"}
+{"text": "ຮ້ານໃດ ພາໄປແດ່", "near": "general"}
+{"text": "ເສື້ອໂຕນີ້ຊື້ຢູ່ໃສ ງາມ", "near": "general"}
+{"text": "ສັ່ງອອນລາຍ ຖືກໆ", "near": "general"}
+{"text": "ສົ່ງລິ້ງໃຫ້ແດ່", "near": "general"}
+{"text": "ຢືມລົດແດ່ ມື້ອື່ນ", "near": "general"}
+{"text": "ເອົາໄປ ແຕ່ເຕີມນ້ຳມັນຄືນເດີ້", "near": "general"}
+{"text": "ຂອບໃຈເດີ້ສ່ຽວ", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງ ໝູ່ກັນ", "near": "general"}
+{"text": "ມີຫຍັງໃຫ້ຊ່ວຍບອກເດີ້", "near": "general"}
+{"text": "ມີເຈົ້າເປັນໝູ່ ໂຊກດີແທ້", "near": "general"}
+{"text": "ເວົ້າຫວານ ຊິຢືມເງິນອີກຫວາ", "near": "general"}
+{"text": "ຮູ້ທັນໝົດ", "near": "general"}
+{"text": "ເລົ່າໃຫ້ຟັງແດ່ ມີຫຍັງເກີດຂຶ້ນ", "near": "general"}
+{"text": "ເລື່ອງມັນຍາວ ໄວ້ເລົ່າຕອນກິນເຂົ້າ", "near": "general"}
+{"text": "ແລ້ວຈັ່ງໃດຕໍ່", "near": "general"}
+{"text": "ແລ້ວລາວວ່າແນວໃດ", "near": "general"}
+{"text": "ລາວບໍ່ເວົ້າຫຍັງ ຍ່າງໜີເລີຍ", "near": "general"}
+{"text": "ເປັນຂ້ອຍ ຂ້ອຍກະໃຈຮ້າຍຄືກັນ", "near": "general"}
+{"text": "ເຈົ້າຄິດວ່າຂ້ອຍຄວນເຮັດຈັ່ງໃດ", "near": "general"}
+{"text": "ໃຈເຢັນໆກ່ອນ ຢ່າຟ້າວຕັດສິນໃຈ", "near": "general"}
+{"text": "ຟັງເຈົ້າເວົ້າແລ້ວສະບາຍໃຈຂຶ້ນ", "near": "general"}
+{"text": "ມີຫຍັງກະໂທມາ ຢ່າເກັບໄວ້ຄົນດຽວ", "near": "general"}
+{"text": "ດົນໆຈຶ່ງໄດ້ນັ່ງລົມກັນຈັ່ງຊີ້", "near": "general"}
+{"text": "ເທື່ອໜ້ານັດກັນໃໝ່ເດີ້ ຢ່າຫາຍ", "near": "general"}
+{"text": "ກຸ່ມແຊັດງຽບແທ້ ບໍ່ມີໃຜເວົ້າຫຍັງ", "near": "general"}
+{"text": "ທຸກຄົນຫຍຸ້ງກັບລູກກັບວຽກ", "near": "general"}
+{"text": "ປີໃໝ່ນີ້ນັດໂຮມຮຸ່ນກັນເນາະ", "near": "general"}
+{"text": "ເຈົ້າເປັນຄົນຈັດເດີ້ ເຈົ້າເກັ່ງ", "near": "general"}
+{"text": "ມື້ນີ້ວຽກຫຼາຍບໍ່", "near": "general"}
+{"text": "ຫຼາຍຢູ່ ກອງເຕັມໂຕະ", "near": "general"}
+{"text": "ຫົວໜ້າມາແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງບໍ່ທັນມາ ເພິ່ນຕິດປະຊຸມຢູ່ກະຊວງ", "near": "general"}
+{"text": "ປະຊຸມຈັກໂມງ", "near": "general"}
+{"text": "ສອງໂມງບ່າຍ ຢູ່ຫ້ອງປະຊຸມຊັ້ນສອງ", "near": "general"}
+{"text": "ເລື່ອນປະຊຸມໄປມື້ອື່ນໄດ້ບໍ່", "near": "general"}
+{"text": "ປະຊຸມອອນລາຍ ຫຼືມາຫ້ອງການ", "near": "general"}
+{"text": "ສົ່ງລິ້ງຊູມໃຫ້ແດ່", "near": "general"}
+{"text": "ໄດ້ຍິນບໍ່ ສຽງຂາດໆ", "near": "general"}
+{"text": "ເປີດໄມແດ່ ເຈົ້າປິດສຽງຢູ່", "near": "general"}
+{"text": "ແຊຮ໌ໜ້າຈໍໃຫ້ເບິ່ງແດ່", "near": "general"}
+{"text": "ເຫັນແລ້ວ ສືບຕໍ່ໄດ້ເລີຍ", "near": "general"}
+{"text": "ໃຜຈົດບົດບັນທຶກປະຊຸມ", "near": "general"}
+{"text": "ສະຫຼຸບແລ້ວສົ່ງເຂົ້າກຸ່ມເດີ້", "near": "general"}
+{"text": "ມີໃຜມີຄຳຖາມບໍ່", "near": "general"}
+{"text": "ຂໍສະເໜີຄວາມຄິດເຫັນແດ່", "near": "general"}
+{"text": "ຂ້ອຍເຫັນດີນຳ", "near": "general"}
+{"text": "ຂ້ອຍວ່າບໍ່ໜ້າຈະໄດ້ ງົບບໍ່ພໍ", "near": "general"}
+{"text": "ລອງຄິດວິທີອື່ນເບິ່ງ", "near": "general"}
+{"text": "ເອົາຕາມນີ້ກ່ອນ ມີບັນຫາຈຶ່ງແກ້", "near": "general"}
+{"text": "ບົດລາຍງານແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງອີກໜ້ອຍໜຶ່ງ ບ່າຍນີ້ສົ່ງ", "near": "general"}
+{"text": "ຕ້ອງສົ່ງພາຍໃນມື້ນີ້ເດີ້", "near": "general"}
+{"text": "ສົ່ງອີເມວໃຫ້ແລ້ວ ເຊັກເບິ່ງ", "near": "general"}
+{"text": "ຍັງບໍ່ເຫັນ ສົ່ງໃໝ່ແດ່", "near": "general"}
+{"text": "ແນບໄຟລ໌ມານຳບໍ່", "near": "general"}
+{"text": "ລືມແນບ ຂໍໂທດ ສົ່ງໃໝ່ເດີ້", "near": "general"}
+{"text": "ຊ່ວຍກວດເອກະສານນີ້ໃຫ້ແດ່", "near": "general"}
+{"text": "ມີບ່ອນຜິດ ໜ້າສາມ ແກ້ແດ່", "near": "general"}
+{"text": "ພິມອອກສອງຊຸດ", "near": "general"}
+{"text": "ເຄື່ອງພິມເຈ້ຍຕິດອີກແລ້ວ", "near": "general"}
+{"text": "ໝຶກໝົດ ໃຜຮູ້ວ່າເກັບໄວ້ໃສ", "near": "general"}
+{"text": "ຖ່າຍເອກະສານໃຫ້ແດ່ ສິບໃບ", "near": "general"}
+{"text": "ເອົາໄປໃຫ້ຫົວໜ້າເຊັນ", "near": "general"}
+{"text": "ເພິ່ນເຊັນແລ້ວ ປະທັບຕາຢູ່ຫ້ອງບໍລິຫານ", "near": "general"}
+{"text": "ຄອມຄ້າງ ເຮັດວຽກບໍ່ໄດ້ເລີຍ", "near": "general"}
+{"text": "ເອີ້ນໄອທີມາເບິ່ງແດ່", "near": "general"}
+{"text": "ເນັດຫ້ອງການຕັດ ສົ່ງໄຟລ໌ບໍ່ໄປ", "near": "general"}
+{"text": "ເຊຟວຽກແລ້ວບໍ່ ໄຟຊິດັບ", "near": "general"}
+{"text": "ລືມເຊຟ ໝົດເລີຍ", "near": "general"}
+{"text": "ລູກຄ້າໂທມາຖາມຄວາມຄືບໜ້າ", "near": "general"}
+{"text": "ບອກເພິ່ນວ່າອາທິດໜ້າແລ້ວແນ່ນອນ", "near": "general"}
+{"text": "ລູກຄ້າຂໍຫຼຸດລາຄາອີກ", "near": "general"}
+{"text": "ຫຼຸດບໍ່ໄດ້ແລ້ວ ກຳໄລບາງຫຼາຍ", "near": "general"}
+{"text": "ນັດລູກຄ້າກິນເຂົ້າທ່ຽງມື້ອື່ນ", "near": "general"}
+{"text": "ໃບສະເໜີລາຄາສົ່ງແລ້ວບໍ່", "near": "general"}
+{"text": "ສັນຍາເຊັນມື້ໃດ", "near": "general"}
+{"text": "ເຄື່ອງມາຮອດດ່ານແລ້ວ ຖ້າເຄຍເອກະສານ", "near": "general"}
+{"text": "ສົ່ງເຄື່ອງຊ້າ ລູກຄ້າຈົ່ມ", "near": "general"}
+{"text": "ໄປພົບລູກຄ້າຢູ່ປາກເຊສອງມື້", "near": "general"}
+{"text": "ເບີກຄ່າເດີນທາງໄດ້ບໍ່", "near": "general"}
+{"text": "ເກັບໃບບິນໄວ້ເດີ້ ເອົາມາເບີກ", "near": "general"}
+{"text": "ເງິນເດືອນອອກມື້ໃດ", "near": "general"}
+{"text": "ເດືອນນີ້ອອກຊ້າ ບັນຊີຍັງບໍ່ປິດ", "near": "general"}
+{"text": "ຂຶ້ນເງິນເດືອນບໍ່ ປີນີ້", "near": "general"}
+{"text": "ບໍ່ຂຶ້ນ ບໍລິສັດວ່າເສດຖະກິດບໍ່ດີ", "near": "general"}
+{"text": "ໂບນັດປີໃໝ່ໄດ້ຈັກເດືອນ", "near": "general"}
+{"text": "ຂໍລາພັກມື້ອື່ນແດ່ ພາແມ່ໄປຫາໝໍ", "near": "general"}
+{"text": "ຂຽນໃບລາແລ້ວບໍ່", "near": "general"}
+{"text": "ຂໍລາປ່ວຍ ເປັນໄຂ້", "near": "general"}
+{"text": "ພັກຜ່ອນສາ ວຽກຂ້ອຍເບິ່ງໃຫ້", "near": "general"}
+{"text": "ຂອບໃຈເດີ້ ກັບມາຊິລ້ຽງເຂົ້າ", "near": "general"}
+{"text": "ມື້ນີ້ຕ້ອງເຮັດໂອທີ", "near": "general"}
+{"text": "ເລີກຈັກໂມງ", "near": "general"}
+{"text": "ຄືຊິຮອດສອງທຸ່ມ", "near": "general"}
+{"text": "ເມືອກ່ອນເດີ້ ມີທຸລະ", "near": "general"}
+{"text": "ຍັງບໍ່ເມືອຫວາ ຫົກໂມງແລ້ວ", "near": "general"}
+{"text": "ຖ້າຝົນເຊົາກ່ອນ", "near": "general"}
+{"text": "ມາຊ້າອີກແລ້ວ ມື້ນີ້", "near": "general"}
+{"text": "ລົດຕິດຢູ່ສີ່ແຍກ ຂໍໂທດເດີ້", "near": "general"}
+{"text": "ສະແກນນິ້ວມືເຂົ້າວຽກແລ້ວບໍ່", "near": "general"}
+{"text": "ລືມ ຖືກຫັກເງິນອີກແລ້ວ", "near": "general"}
+{"text": "ພັກທ່ຽງກິນຫຍັງ", "near": "general"}
+{"text": "ໄປກິນເຝີຮ້ານໜ້າຫ້ອງການ", "near": "general"}
+{"text": "ຂ້ອຍຫໍ່ເຂົ້າມາ ກິນຢູ່ຫ້ອງການ", "near": "general"}
+{"text": "ຝາກຊື້ກາເຟເຢັນແດ່", "near": "general"}
+{"text": "ໃຜເອົາເຂົ້າໜົມມາ ແຊບແທ້", "near": "general"}
+{"text": "ຫາກໍກັບມາແຕ່ຫຼວງພະບາງ ເອົາມາຝາກ", "near": "general"}
+{"text": "ພະນັກງານໃໝ່ເລີ່ມວຽກມື້ນີ້", "near": "general"}
+{"text": "ຊື່ຫຍັງ ຢູ່ພະແນກໃດ", "near": "general"}
+{"text": "ພາເພິ່ນຍ່າງເບິ່ງຫ້ອງການແດ່", "near": "general"}
+{"text": "ມີຫຍັງບໍ່ເຂົ້າໃຈຖາມໄດ້ເລີຍເດີ້", "near": "general"}
+{"text": "ຂອບໃຈເອື້ອຍ ຂ້ອຍຍັງໃໝ່ ຝາກໂຕນຳແດ່", "near": "general"}
+{"text": "ຄ່ອຍໆຮຽນ ບໍ່ຕ້ອງຟ້າວ", "near": "general"}
+{"text": "ວຽກນີ້ເຮັດຈັ່ງໃດ ສອນແດ່", "near": "general"}
+{"text": "ເບິ່ງຂ້ອຍເຮັດກ່ອນ ແລ້ວລອງເຮັດເອງ", "near": "general"}
+{"text": "ເຮັດຜິດ ຖືກຫົວໜ້າຮ້າຍ", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງ ຜິດເປັນຄູ", "near": "general"}
+{"text": "ເທື່ອໜ້າກວດໃຫ້ດີກ່ອນສົ່ງ", "near": "general"}
+{"text": "ເຮັດໄດ້ດີຫຼາຍ ເທື່ອນີ້", "near": "general"}
+{"text": "ຂອບໃຈທຸກຄົນທີ່ຊ່ວຍກັນ", "near": "general"}
+{"text": "ວຽກແລ້ວກ່ອນກຳນົດ ດີຫຼາຍ", "near": "general"}
+{"text": "ຢາກລາອອກ ເມື່ອຍແລ້ວ", "near": "general"}
+{"text": "ຄິດດີໆກ່ອນ ຫາວຽກໃໝ່ໄດ້ກ່ອນຈຶ່ງອອກ", "near": "general"}
+{"text": "ໄດ້ວຽກໃໝ່ແລ້ວ ເງິນເດືອນດີກວ່າ", "near": "general"}
+{"text": "ຍິນດີນຳ ແຕ່ຊິຄິດຮອດເດີ້", "near": "general"}
+{"text": "ສຳພາດວຽກເປັນຈັ່ງໃດ", "near": "general"}
+{"text": "ຕື່ນເຕັ້ນ ຕອບບໍ່ຄ່ອຍໄດ້", "near": "general"}
+{"text": "ເພິ່ນບອກວ່າຊິໂທຫາອາທິດໜ້າ", "near": "general"}
+{"text": "ຜ່ານແລ້ວ ເລີ່ມວຽກຕົ້ນເດືອນ", "near": "general"}
+{"text": "ວຽກລັດ ຫຼືບໍລິສັດ", "near": "general"}
+{"text": "ເຮັດໂຮງງານຕັດຫຍິບ ເຂົ້າກະເຊົ້າ", "near": "general"}
+{"text": "ກະເດິກເມື່ອຍບໍ່", "near": "general"}
+{"text": "ລຶ້ງແລ້ວ ແຕ່ນອນກາງເວັນບໍ່ຄ່ອຍຫຼັບ", "near": "general"}
+{"text": "ຂາຍເຄື່ອງອອນລາຍເປັນວຽກເສີມ", "near": "general"}
+{"text": "ລາຍໄດ້ດີບໍ່", "near": "general"}
+{"text": "ພໍໄດ້ຄ່ານ້ຳມັນລົດ", "near": "general"}
+{"text": "ຢາກເປີດຮ້ານກາເຟນ້ອຍໆ", "near": "general"}
+{"text": "ທຶນບໍ່ພໍ ຕ້ອງກູ້ທະນາຄານ", "near": "general"}
+{"text": "ຄ່າເຊົ່າຮ້ານເດືອນລະເທົ່າໃດ", "near": "general"}
+{"text": "ຫຍຸ້ງຢູ່", "near": "general"}
+{"text": "ຫວ່າງແລ້ວ", "near": "general"}
+{"text": "ຖ້າບຶດໜຶ່ງ", "near": "general"}
+{"text": "ແລ້ວແລ້ວ", "near": "general"}
+{"text": "ຍັງບໍ່ແລ້ວ", "near": "general"}
+{"text": "ເກືອບແລ້ວ", "near": "general"}
+{"text": "ສົ່ງແລ້ວ", "near": "general"}
+{"text": "ຮັບຊາບ", "near": "general"}
+{"text": "ເຂົ້າໃຈແລ້ວ ຫົວໜ້າ", "near": "general"}
+{"text": "ຊິຟ້າວເຮັດໃຫ້", "near": "general"}
+{"text": "ບໍ່ທັນແນ່ນອນ", "near": "general"}
+{"text": "ທັນຢູ່", "near": "general"}
+{"text": "ຊ່ວຍແດ່", "near": "general"}
+{"text": "ເອົາມາເບິ່ງດູ", "near": "general"}
+{"text": "ວາງໄວ້ເທິງໂຕະ", "near": "general"}
+{"text": "ໂທມາໃໝ່ເດີ້", "near": "general"}
+{"text": "ສາຍບໍ່ຫວ່າງ", "near": "general"}
+{"text": "ເພິ່ນອອກໄປນອກ", "near": "general"}
+{"text": "ກັບມາຈັກໂມງ", "near": "general"}
+{"text": "ຝາກຂໍ້ຄວາມໄວ້ໄດ້ບໍ່", "near": "general"}
+{"text": "ຂໍເບີໂທຕິດຕໍ່ກັບແດ່", "near": "general"}
+{"text": "ສະບາຍດີ ຂໍລົມກັບທ່ານສົມພອນແດ່", "near": "general"}
+{"text": "ຖ້າສາຍບຶດໜຶ່ງເດີ້", "near": "general"}
+{"text": "ເພິ່ນຕິດປະຊຸມຢູ່ ອີກຊົ່ວໂມງໜຶ່ງໂທມາໃໝ່ໄດ້ບໍ່", "near": "general"}
+{"text": "ມື້ອື່ນເຊົ້າເຂົ້າມາຫ້ອງການຂ້ອຍແດ່", "near": "general"}
+{"text": "ວຽກນີ້ໃຜຮັບຜິດຊອບ", "near": "general"}
+{"text": "ແບ່ງວຽກກັນ ເຈົ້າເຮັດສ່ວນນີ້ ຂ້ອຍເຮັດສ່ວນນັ້ນ", "near": "general"}
+{"text": "ກຳນົດສົ່ງມື້ໃດ", "near": "general"}
+{"text": "ທ້າຍເດືອນ ຍັງມີເວລາ", "near": "general"}
+{"text": "ເລັ່ງແດ່ ລູກຄ້າຕາມທຸກມື້", "near": "general"}
+{"text": "ຕົວເລກບໍ່ກົງກັນ ກວດໃໝ່ແດ່", "near": "general"}
+{"text": "ງົບປະມານປີນີ້ຖືກຕັດ", "near": "general"}
+{"text": "ແຜນປີໜ້າຕ້ອງສົ່ງກ່ອນບຸນທາດຫຼວງ", "near": "general"}
+{"text": "ໄປຝຶກອົບຮົມຢູ່ຫວຽດນາມສອງອາທິດ", "near": "general"}
+{"text": "ໃຜຊິໄປເຮັດວຽກແທນຕອນເຈົ້າບໍ່ຢູ່", "near": "general"}
+{"text": "ມອບວຽກໃຫ້ນ້ອງແລ້ວ ມີຫຍັງໂທຫາໄດ້", "near": "general"}
+{"text": "ມື້ນີ້ວັນສຸກ ນຸ່ງສິ້ນມາວຽກ", "near": "general"}
+{"text": "ມື້ແລງນີ້ຫ້ອງການມີງານລ້ຽງສົ່ງທ້າຍປີ", "near": "general"}
+{"text": "ຈັບສະຫຼາກໄດ້ຫຍັງ", "near": "general"}
+{"text": "ໄດ້ພັດລົມ ເອົາເມືອໃຫ້ແມ່", "near": "general"}
+{"text": "ເມື່ອຍໝົດອາທິດ ວັນເສົາຊິນອນໝົດມື້", "near": "general"}
+{"text": "ຮ້ອນແທ້", "near": "general"}
+{"text": "ຮ້ອນເອົ້າ", "near": "general"}
+{"text": "ມື້ນີ້ຮ້ອນເປັນຕາຢ້ານ", "near": "general"}
+{"text": "ຈັ່ງແມ່ນຮ້ອນແທ້ນໍ ເຫື່ອໄຫຼຍ້ອຍ", "near": "general"}
+{"text": "ຮ້ອນຈັ່ງຊີ້ ຝົນຄືຊິຕົກ", "near": "general"}
+{"text": "ເປີດແອແດ່ ທົນບໍ່ໄຫວ", "near": "general"}
+{"text": "ພັດລົມເປົ່າອອກມາມີແຕ່ລົມຮ້ອນ", "near": "general"}
+{"text": "ເດືອນເມສາຮ້ອນສຸດໃນປີ", "near": "general"}
+{"text": "ສີ່ສິບອົງສາ ອອກໄປໃສບໍ່ໄດ້ເລີຍ", "near": "general"}
+{"text": "ແດດແຮງ ເອົາຄັນຮົ່ມໄປນຳ", "near": "general"}
+{"text": "ຢູ່ໃນຮົ່ມດີກວ່າ", "near": "general"}
+{"text": "ໜາວ", "near": "general"}
+{"text": "ໜາວແທ້ ມື້ເຊົ້ານີ້", "near": "general"}
+{"text": "ລົມໜາວມາແລ້ວ ເອົາຜ້າຫົ່ມອອກມາຕາກ", "near": "general"}
+{"text": "ຢູ່ຊຽງຂວາງໜາວກວ່ານີ້ອີກ", "near": "general"}
+{"text": "ພູເບ້ຍມີໝອກຂາວ ປີນີ້", "near": "general"}
+{"text": "ໃສ່ເສື້ອກັນໜາວແດ່ ຊິເປັນຫວັດ", "near": "general"}
+{"text": "ອາບນ້ຳບໍ່ໄຫວ ນ້ຳເຢັນຄືນ້ຳກ້ອນ", "near": "general"}
+{"text": "ດັງໄຟຝີງກັນເນາະ ຄືຢູ່ບ້ານນອກ", "near": "general"}
+{"text": "ໜາວແຕ່ເຊົ້າກັບແລງ ຕອນທ່ຽງຍັງຮ້ອນຢູ່", "near": "general"}
+{"text": "ອາກາດເຢັນສະບາຍ ກຳລັງດີ", "near": "general"}
+{"text": "ຝົນຕົກ", "near": "general"}
+{"text": "ຝົນຕົກແລ້ວ ເກັບເຄື່ອງຕາກແດ່", "near": "general"}
+{"text": "ຝົນຊິຕົກ ຟ້າມືດມາແລ້ວ", "near": "general"}
+{"text": "ຕົກແຮງແທ້ ເບິ່ງທາງບໍ່ເຫັນ", "near": "general"}
+{"text": "ຝົນຕົກບໍ່ເຊົາ ສາມມື້ແລ້ວ", "near": "general"}
+{"text": "ຝົນເຊົາແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງຕົກຝອຍໆຢູ່", "near": "general"}
+{"text": "ຖ້າຝົນເຊົາກ່ອນຈຶ່ງໄປ", "near": "general"}
+{"text": "ປຽກໝົດ ລືມເອົາເສື້ອກັນຝົນ", "near": "general"}
+{"text": "ມີຄັນຮົ່ມບໍ່ ຢືມແດ່", "near": "general"}
+{"text": "ຟ້າຮ້ອງດັງ ຢ້ານແທ້", "near": "general"}
+{"text": "ຟ້າແມບເຫຼື້ອມ ຢ່າຫຼິ້ນໂທລະສັບ", "near": "general"}
+{"text": "ຟ້າຜ່າຕົ້ນໝາກພ້າວຢູ່ຫຼັງບ້ານ", "near": "general"}
+{"text": "ລົມແຮງ ຫຼັງຄາສັງກະສີຊິປິວ", "near": "general"}
+{"text": "ພາຍຸເຂົ້າ ເຂົາປະກາດໃຫ້ລະວັງ", "near": "general"}
+{"text": "ນ້ຳຖ້ວມທາງ ລົດນ້ອຍຜ່ານບໍ່ໄດ້", "near": "general"}
+{"text": "ນ້ຳຂອງຂຶ້ນສູງ ປີນີ້", "near": "general"}
+{"text": "ນ້ຳຖ້ວມນາເສຍຫາຍໝົດ", "near": "general"}
+{"text": "ທໍ່ຕັນ ຝົນຕົກໜ້ອຍດຽວນ້ຳກະຖ້ວມ", "near": "general"}
+{"text": "ຍົກເຄື່ອງຂຶ້ນບ່ອນສູງໄວ້ ຢ້ານນ້ຳເຂົ້າເຮືອນ", "near": "general"}
+{"text": "ຝົນຕົກແລ້ວອາກາດເຢັນລົງ", "near": "general"}
+{"text": "ຫຼັງຝົນມີຮຸ້ງກິນນ້ຳ ງາມແທ້", "near": "general"}
+{"text": "ແດດອອກແລ້ວ ເອົາເຄື່ອງອອກຕາກ", "near": "general"}
+{"text": "ຟ້າໃສ ມື້ນີ້ ບໍ່ມີເມກຈັກກ້ອນ", "near": "general"}
+{"text": "ຟ້າບົດ ຄືຊິບໍ່ມີແດດ", "near": "general"}
+{"text": "ມື້ອື່ນຝົນຊິຕົກບໍ່", "near": "general"}
+{"text": "ພະຍາກອນບອກວ່າຕົກຕອນບ່າຍ", "near": "general"}
+{"text": "ເຊື່ອບໍ່ໄດ້ດອກ ພະຍາກອນ", "near": "general"}
+{"text": "ລະດູຝົນເລີ່ມເດືອນໃດ", "near": "general"}
+{"text": "ປະມານເດືອນຫ້າຫາເດືອນສິບ", "near": "general"}
+{"text": "ລະດູແລ້ງຂີ້ຝຸ່ນຫຼາຍ", "near": "general"}
+{"text": "ຝຸ່ນຄວັນໜາ ເຂົາຈູດປ່າເຮັດໄຮ່", "near": "general"}
+{"text": "ຄ່າຝຸ່ນສູງ ໃສ່ຜ້າອັດປາກແດ່", "near": "general"}
+{"text": "ແສບດັງແສບຕາ ຄວັນຫຼາຍ", "near": "general"}
+{"text": "ປີນີ້ແລ້ງດົນ ນ້ຳສ້າງແຫ້ງໝົດ", "near": "general"}
+{"text": "ຝົນບໍ່ຕົກຈັກເມັດ ເຂົ້າກ້າຊິຕາຍ", "near": "general"}
+{"text": "ປີນີ້ຝົນມາໄວ ໄດ້ດຳນາແຕ່ຫົວປີ", "near": "general"}
+{"text": "ອາກາດປ່ຽນໄວ ດຽວຮ້ອນດຽວຝົນ", "near": "general"}
+{"text": "ອົບເອົ້າແທ້ ຫາຍໃຈບໍ່ອອກ", "near": "general"}
+{"text": "ລົມພັດເຢັນດີ ນັ່ງຢູ່ນອກຊານ", "near": "general"}
+{"text": "ກາງຄືນເຢັນ ນອນຫຼັບສະບາຍ", "near": "general"}
+{"text": "ຮ້ອນນອນບໍ່ຫຼັບ ໄຟກະດັບ", "near": "general"}
+{"text": "ຕາເວັນຂຶ້ນຈັກໂມງ", "near": "general"}
+{"text": "ຫົກໂມງກະແຈ້ງແລ້ວ", "near": "general"}
+{"text": "ລະດູໜາວມືດໄວ ຫ້າໂມງເຄິ່ງກະຄ່ຳ", "near": "general"}
+{"text": "ເດືອນເຕັມດວງ ຄືນນີ້ແຈ້ງດີ", "near": "general"}
+{"text": "ດາວເຕັມຟ້າ ຢູ່ບ້ານນອກເຫັນຊັດ", "near": "general"}
+{"text": "ໝອກລົງຈັດ ຂັບລົດເປີດໄຟແດ່", "near": "general"}
+{"text": "ນ້ຳໝອກລົງ ຫຍ້າປຽກໝົດ", "near": "general"}
+{"text": "ຢູ່ປາກຊ່ອງອາກາດເຢັນຕະຫຼອດປີ", "near": "general"}
+{"text": "ວຽງຈັນຮ້ອນກວ່າຫຼວງພະບາງບໍ່", "near": "general"}
+{"text": "ພໍໆກັນ ແຕ່ຫຼວງພະບາງຕອນເຊົ້າເຢັນກວ່າ", "near": "general"}
+{"text": "ຢູ່ຈີນດຽວນີ້ໜາວບໍ່", "near": "general"}
+{"text": "ບ້ານຂ້ອຍຫິມະຕົກແລ້ວ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ເຄີຍເຫັນຫິມະຈັກເທື່ອ", "near": "general"}
+{"text": "ຢູ່ລາວມີໝາກເຫັບຕົກບາງເທື່ອ", "near": "general"}
+{"text": "ໝາກເຫັບຕົກໃສ່ຫຼັງຄາດັງປ໊ອກໆ", "near": "general"}
+{"text": "ປີກາຍໜາວກວ່ານີ້", "near": "general"}
+{"text": "ປີນີ້ຄືບໍ່ໜາວປານໃດ", "near": "general"}
+{"text": "ຮ້ອນຂຶ້ນທຸກປີ", "near": "general"}
+{"text": "ໂລກຮ້ອນຫັ້ນແຫຼະ", "near": "general"}
+{"text": "ຮ້ອນບໍ່", "near": "general"}
+{"text": "ໜາວບໍ່", "near": "general"}
+{"text": "ກຳລັງດີ", "near": "general"}
+{"text": "ເຢັນດີ", "near": "general"}
+{"text": "ປຽກໝົດ", "near": "general"}
+{"text": "ແຫ້ງແລ້ວ", "near": "general"}
+{"text": "ຕົກອີກແລ້ວ", "near": "general"}
+{"text": "ແດດຮ້ອນ", "near": "general"}
+{"text": "ລົມດີ", "near": "general"}
+{"text": "ມືດແລ້ວ", "near": "general"}
+{"text": "ແຈ້ງແລ້ວ", "near": "general"}
+{"text": "ອາກາດດີແທ້ ມື້ນີ້", "near": "general"}
+{"text": "ອາກາດຈັ່ງຊີ້ ເປັນຕານອນ", "near": "general"}
+{"text": "ຝົນຕົກຈັ່ງຊີ້ ກິນເຝີຮ້ອນໆຄັກ", "near": "general"}
+{"text": "ຮ້ອນໆຈັ່ງຊີ້ ໄດ້ນ້ຳໝາກພ້າວເຢັນໆຈັກໜ່ວຍ", "near": "general"}
+{"text": "ໜາວໆຈັ່ງຊີ້ ປີ້ງມັນກິນຂ້າງກອງໄຟ", "near": "general"}
+{"text": "ມື້ນີ້ຊັກເຄື່ອງບໍ່ໄດ້ ຝົນຊິຕົກ", "near": "general"}
+{"text": "ເຄື່ອງຕາກສາມມື້ຍັງບໍ່ແຫ້ງ ເໝັນອັບ", "near": "general"}
+{"text": "ຫຼັງຄາຮົ່ວ ນ້ຳຢອດໃສ່ບ່ອນນອນ", "near": "general"}
+{"text": "ເອົາຄຸມາຮອງໄວ້ກ່ອນ ມື້ອື່ນຈຶ່ງຂຶ້ນໄປແປງ", "near": "general"}
+{"text": "ທາງເຂົ້າບ້ານເປັນຂີ້ຕົມ ລົດຕິດຫຼົ່ມ", "near": "general"}
+{"text": "ໃສ່ເກີບໂບກໄປເດີ້ ທາງປຽກ", "near": "general"}
+{"text": "ຍຸງຫຼາຍແທ້ ລະດູຝົນ", "near": "general"}
+{"text": "ແມງເມົ່າອອກເຕັມ ປິດໄຟແດ່", "near": "general"}
+{"text": "ຂຽດຮ້ອງດັງ ຝົນຕົກໃໝ່ໆ", "near": "general"}
+{"text": "ມື້ອື່ນເຊົ້າຄືຊິມີເຫັດອອກ ໄປຫາເຫັດກັນ", "near": "general"}
+{"text": "ຕົ້ນໄມ້ຂຽວງາມ ຫຼັງຝົນຕົກ", "near": "general"}
+{"text": "ດອກຄູນບານເຫຼືອງ ໃກ້ປີໃໝ່ແລ້ວ", "near": "general"}
+{"text": "ໃບໄມ້ຫຼົ່ນເຕັມເດີ່ນ ປັດບໍ່ທັນ", "near": "general"}
+{"text": "ນ້ຳໃນໜອງແຫ້ງ ປາຕາຍໝົດ", "near": "general"}
+{"text": "ນ້ຳປະປາບໍ່ໄຫຼ ຍາມແລ້ງຈັ່ງຊີ້ທຸກປີ", "near": "general"}
+{"text": "ໄຟດັບເລື້ອຍ ຍາມຝົນຕົກລົມແຮງ", "near": "general"}
+{"text": "ທຽນຢູ່ໃສ ໄຟສາຍກະຖ່ານໝົດ", "near": "general"}
+{"text": "ຝົນຕົກໜັກ ໂຮງຮຽນໃຫ້ຢຸດຮຽນ", "near": "general"}
+{"text": "ທາງຂຶ້ນເໜືອດິນເຈື່ອນ ລົດຄ້າງເປັນຊົ່ວໂມງ", "near": "general"}
+{"text": "ລະດູນີ້ຢ່າຟ້າວໄປ ທາງບໍ່ປອດໄພ", "near": "general"}
+{"text": "ຖ້າອອກພັນສາແລ້ວຝົນກະຊາລົງ", "near": "general"}
+{"text": "ລົມບົນມາແລ້ວ ໃກ້ກ່ຽວເຂົ້າ", "near": "general"}
+{"text": "ປີນີ້ໜາວດົນ ຜັກງາມດີ", "near": "general"}
+{"text": "ເດັກນ້ອຍຫຼິ້ນນ້ຳຝົນ ເປັນຕາມ່ວນ", "near": "general"}
+{"text": "ເຂົ້າມາໃນເຮືອນ ຊິບໍ່ສະບາຍ", "near": "general"}
+{"text": "ຝົນສາດເຂົ້າປ່ອງຢ້ຽມ ອັດແດ່", "near": "general"}
+{"text": "ລົດຈັກປຽກຝົນ ຕິດເຄື່ອງບໍ່ໄດ້", "near": "general"}
+{"text": "ແວ່ຮົ່ມຝົນຢູ່ຮ້ານນີ້ກ່ອນ", "near": "general"}
+{"text": "ເອົາຖົງຢາງຄຸມໂທລະສັບໄວ້", "near": "general"}
+{"text": "ຊິໄປທ່ຽວມື້ອື່ນ ຂໍຢ່າໃຫ້ຝົນຕົກ", "near": "general"}
+{"text": "ຟ້າເປີດແລ້ວ ໄປໄດ້", "near": "general"}
+{"text": "ມື້ນີ້ລົມບໍ່ມີ ຮ້ອນອົບ", "near": "general"}
+{"text": "ຮ້ອນຈົນໝາຍັງນອນຫອບ", "near": "general"}
+{"text": "ນ້ຳກ້ອນຂາຍດີ ຍາມນີ້", "near": "general"}
+{"text": "ຄ່າໄຟຂຶ້ນ ເພາະເປີດແອໝົດຄືນ", "near": "general"}
+{"text": "ລ້າງແອແລ້ວບໍ່ ບໍ່ຄ່ອຍເຢັນ", "near": "general"}
+{"text": "ເຂົ້າລະດູໜາວແລ້ວ ຜິວແຫ້ງ ປາກແຕກ", "near": "general"}
+{"text": "ທາໂລຊັນແດ່ ຂາແຕກເປັນເກັດ", "near": "general"}
+{"text": "ຕື່ນເຊົ້າມາໝອກເຕັມ ເບິ່ງບໍ່ເຫັນພູ", "near": "general"}
+{"text": "ແດດອ່ອນໆຍາມເຊົ້າ ອຸ່ນດີ", "near": "general"}
+{"text": "ຕາເວັນຕົກສີແດງງາມ ມື້ນີ້", "near": "general"}
+{"text": "ສະບາຍດີປີໃໝ່ລາວ", "near": "general"}
+{"text": "ໂຊກດີປີໃໝ່ເດີ້", "near": "general"}
+{"text": "ປີໃໝ່ນີ້ຂໍໃຫ້ຮັ່ງໆ ມີເງິນມີຄຳ", "near": "general"}
+{"text": "ຂໍໃຫ້ຢູ່ດີມີແຮງ ພະຍາດຢ່າມາບຽດບຽນ", "near": "general"}
+{"text": "ປີໃໝ່ລາວແມ່ນມື້ໃດ", "near": "general"}
+{"text": "ສິບສີ່ຫາສິບຫົກ ເມສາ ທຸກປີ", "near": "general"}
+{"text": "ພັກຈັກມື້ ປີນີ້", "near": "general"}
+{"text": "ພັກຍາວຫ້າມື້ ຕິດເສົາອາທິດ", "near": "general"}
+{"text": "ບຸນປີໃໝ່ຊິໄປຫຼິ້ນຢູ່ໃສ", "near": "general"}
+{"text": "ໄປຫຼວງພະບາງ ເບິ່ງແຫ່ນາງສັງຂານ", "near": "general"}
+{"text": "ຫຼວງພະບາງຄົນຫຼາຍ ຈອງຫ້ອງແຕ່ເດືອນກ່ອນ", "near": "general"}
+{"text": "ປີນີ້ຢູ່ເຮືອນ ຫົດນ້ຳໃຫ້ພໍ່ແມ່", "near": "general"}
+{"text": "ໄປຫົດສົງພະຢູ່ວັດນຳກັນບໍ່", "near": "general"}
+{"text": "ເອົານ້ຳອົບນ້ຳຫອມໄປນຳ", "near": "general"}
+{"text": "ດອກໄມ້ຊື້ຢູ່ໜ້າວັດກະໄດ້", "near": "general"}
+{"text": "ຫົດນ້ຳດຳຫົວຜູ້ເຖົ້າຜູ້ແກ່", "near": "general"}
+{"text": "ຂໍຂະມາພໍ່ແມ່ ທີ່ເຄີຍເຮັດຜິດ", "near": "general"}
+{"text": "ແມ່ຕູ້ອວຍພອນໃຫ້ແດ່", "near": "general"}
+{"text": "ຂໍຫົດນ້ຳແດ່ເດີ້ ອ້າຍ", "near": "general"}
+{"text": "ຫົດຄ່ອຍໆເດີ້ ຢ່າສາດແຮງ", "near": "general"}
+{"text": "ປຽກໝົດແລ້ວ ໜາວ", "near": "general"}
+{"text": "ຢ່າຫົດ ມີໂທລະສັບຢູ່ໃນຖົງ", "near": "general"}
+{"text": "ເອົາໂທລະສັບໃສ່ຊອງກັນນ້ຳໄວ້", "near": "general"}
+{"text": "ໃຜເອົາແປ້ງມາທາໜ້າຂ້ອຍ", "near": "general"}
+{"text": "ນ້ຳເຢັນແທ້ ໃສ່ນ້ຳກ້ອນຫວາ", "near": "general"}
+{"text": "ປືນສີດນ້ຳອັນລະເທົ່າໃດ", "near": "general"}
+{"text": "ຂຶ້ນລົດກະບະໄປຫຼິ້ນນ້ຳອ້ອມເມືອງ", "near": "general"}
+{"text": "ຂັບລົດລະວັງເດີ້ ຄົນເມົາຫຼາຍ", "near": "general"}
+{"text": "ກໍ່ທາດຊາຍຢູ່ແຄມຂອງ ໄປນຳກັນບໍ່", "near": "general"}
+{"text": "ປ່ອຍປາປ່ອຍນົກ ເອົາບຸນ", "near": "general"}
+{"text": "ປີນີ້ປີຫຍັງ", "near": "general"}
+{"text": "ປີມ້າ ປີໜ້າປີແບ້", "near": "general"}
+{"text": "ນາງສັງຂານປີນີ້ງາມແທ້", "near": "general"}
+{"text": "ສູ່ຂວັນໃຫ້ແຂກ ມື້ແລງນີ້", "near": "general"}
+{"text": "ນັ່ງອ້ອມພາຂວັນ ເອົາມືແຕະໄວ້", "near": "general"}
+{"text": "ໝໍພອນສູດຂວັນດົນບໍ່", "near": "general"}
+{"text": "ມາເດີ້ຂວັນເອີຍ", "near": "general"}
+{"text": "ຜູກແຂນໃຫ້ແດ່ ຂໍໃຫ້ໂຊກດີ", "near": "general"}
+{"text": "ຍື່ນແຂນມາ ປ້າຊິຜູກໃຫ້", "near": "general"}
+{"text": "ໄຂ່ຕົ້ມກັບເຂົ້າຕົ້ມຢູ່ພາຂວັນ ກິນໄດ້ບໍ່", "near": "general"}
+{"text": "ກິນໄດ້ ຫຼັງຈາກຜູກແຂນແລ້ວ", "near": "general"}
+{"text": "ບຸນທາດຫຼວງປີນີ້ມື້ໃດ", "near": "general"}
+{"text": "ເດືອນສິບສອງເພັງ ປະມານເດືອນພະຈິກ", "near": "general"}
+{"text": "ໄປຕັກບາດຢູ່ທາດຫຼວງແຕ່ເຊົ້າມືດ", "near": "general"}
+{"text": "ຄົນເປັນໝື່ນ ຫາບ່ອນຈອດລົດບໍ່ໄດ້", "near": "general"}
+{"text": "ໄປແຕ່ຕີຫ້າ ຈຶ່ງໄດ້ບ່ອນນັ່ງ", "near": "general"}
+{"text": "ນຸ່ງສິ້ນບ່ຽງຜ້າໄປເດີ້", "near": "general"}
+{"text": "ຕອນຄ່ຳມີວຽນທຽນອ້ອມທາດ", "near": "general"}
+{"text": "ຖືຜາສາດເຜິ້ງແຫ່ໄປ ງາມຫຼາຍ", "near": "general"}
+{"text": "ງານວາງສະແດງສິນຄ້າມີເຄື່ອງຂາຍຫຼາຍ", "near": "general"}
+{"text": "ໄປເລາະບຸນທາດຫຼວງບໍ່ ຄືນນີ້", "near": "general"}
+{"text": "ມີຄອນເສີດ ກັບຊິງຊ້າສະຫວັນ", "near": "general"}
+{"text": "ລູກຢາກຂີ່ມ້າໝູນ", "near": "general"}
+{"text": "ຈັບມືແໜ້ນໆ ຄົນຫຼາຍ ຢ້ານຫຼົງ", "near": "general"}
+{"text": "ກະເປົາເງິນລະວັງແດ່ ຂີ້ລັກຫຼາຍ", "near": "general"}
+{"text": "ຕີຄີ ເບິ່ງຢູ່ເດີ່ນທາດຫຼວງ", "near": "general"}
+{"text": "ປິດທາງຮອບທາດຫຼວງ ລົດເຂົ້າບໍ່ໄດ້", "near": "general"}
+{"text": "ອອກພັນສາປີນີ້ຕົງກັບວັນໃດ", "near": "general"}
+{"text": "ໄຫຼເຮືອໄຟຢູ່ແຄມຂອງ ໄປເບິ່ງບໍ່", "near": "general"}
+{"text": "ເຮັດກະທົງເອງ ຫຼືຊື້ເອົາ", "near": "general"}
+{"text": "ກະທົງໃບຕອງອັນລະສິບພັນ", "near": "general"}
+{"text": "ຈູດທຽນ ອະທິຖານ ແລ້ວປ່ອຍລົງນ້ຳ", "near": "general"}
+{"text": "ບັ້ງໄຟພະຍານາກຂຶ້ນບໍ່ ປີນີ້", "near": "general"}
+{"text": "ໄປເບິ່ງຢູ່ປາກງື່ມ ຄົນເຕັມຕາຝັ່ງ", "near": "general"}
+{"text": "ຊ່ວງເຮືອມື້ອື່ນ ບ້ານໃດຊິຊະນະ", "near": "general"}
+{"text": "ເຮືອບ້ານເຮົາຝຶກຊ້ອມມາເດືອນໜຶ່ງແລ້ວ", "near": "general"}
+{"text": "ສຽງກອງເຊຍດັງສະໜັ່ນ", "near": "general"}
+{"text": "ພາຍໄວໆ ສູ້ໆ", "near": "general"}
+{"text": "ຊະນະແລ້ວ ໄດ້ທີໜຶ່ງ", "near": "general"}
+{"text": "ຮ້ອນແດດແທ້ ເບິ່ງຊ່ວງເຮືອ", "near": "general"}
+{"text": "ບຸນບັ້ງໄຟບ້ານເຈົ້າຈັດເດືອນໃດ", "near": "general"}
+{"text": "ເດືອນຫົກ ຂໍຝົນກ່ອນລົງນາ", "near": "general"}
+{"text": "ບັ້ງໄຟບ້ານໃດຂຶ້ນສູງສຸດ", "near": "general"}
+{"text": "ບັ້ງໄຟແຕກ ບໍ່ຂຶ້ນ ຖືກໂຍນລົງຕົມ", "near": "general"}
+{"text": "ແຫ່ບັ້ງໄຟ ຟ້ອນກັນມ່ວນ", "near": "general"}
+{"text": "ເຂົ້າພັນສາແລ້ວ ພໍ່ງົດເຫຼົ້າສາມເດືອນ", "near": "general"}
+{"text": "ຖວາຍທຽນພັນສາຢູ່ວັດບ້ານ", "near": "general"}
+{"text": "ບຸນຫໍ່ເຂົ້າປະດັບດິນ ຕ້ອງຕື່ນແຕ່ຕີສາມ", "near": "general"}
+{"text": "ຫໍ່ເຂົ້າຕົ້ມແລ້ວບໍ່ ມື້ອື່ນບຸນ", "near": "general"}
+{"text": "ຢາດນ້ຳອຸທິດໃຫ້ພໍ່ຕູ້", "near": "general"}
+{"text": "ບຸນຫໍ່ເຂົ້າສະຫຼາກ ຂຽນຊື່ຜູ້ລ່ວງລັບໃສ່", "near": "general"}
+{"text": "ບຸນກະຖິນວັດເຮົາ ເສົານີ້", "near": "general"}
+{"text": "ຮ່ວມທຳບຸນນຳເດີ້ ຕາມສັດທາ", "near": "general"}
+{"text": "ໃສ່ຊອງເທົ່າໃດດີ", "near": "general"}
+{"text": "ບຸນມະຫາຊາດ ຟັງເທດໝົດມື້", "near": "general"}
+{"text": "ບຸນເຂົ້າຈີ່ ປີ້ງເຂົ້າຈີ່ທາໄຂ່ ຫອມແທ້", "near": "general"}
+{"text": "ວັນພະໃຫຍ່ ຮ້ານເຫຼົ້າປິດ", "near": "general"}
+{"text": "ມື້ອື່ນວັນສິນ ແມ່ໄປຈຳສິນຢູ່ວັດ", "near": "general"}
+{"text": "ວັນຊາດສອງທັນວາ ພັກບໍ່", "near": "general"}
+{"text": "ປີໃໝ່ສາກົນໄປນັບຖອຍຫຼັງຢູ່ໃສ", "near": "general"}
+{"text": "ຢູ່ເດີ່ນປະຕູໄຊ ມີຈູດບັ້ງໄຟດອກ", "near": "general"}
+{"text": "ກຸດຈີນ ຄົນຈີນຢູ່ລາວກະສະຫຼອງໃຫຍ່", "near": "general"}
+{"text": "ປີໃໝ່ມົ້ງ ໄປເບິ່ງໂຍນໝາກຄອນບໍ່", "near": "general"}
+{"text": "ສາວມົ້ງນຸ່ງຊຸດເຜົ່າງາມຫຼາຍ", "near": "general"}
+{"text": "ບຸນກິນຈຽງຂອງເຜົ່າກຶມມຸ ມີເຫຼົ້າໄຫ", "near": "general"}
+{"text": "ງານດອງລູກສາວປ້າ ເສົາໜ້າ", "near": "general"}
+{"text": "ໄປກິນດອງໃສ່ຊອງເທົ່າໃດ", "near": "general"}
+{"text": "ແຫ່ເຂີຍຈັກໂມງ", "near": "general"}
+{"text": "ເຈົ້າບ່າວມາແລ້ວ ກັ້ນປະຕູເງິນປະຕູຄຳ", "near": "general"}
+{"text": "ຈ່າຍຄ່າຜ່ານປະຕູກ່ອນເດີ້", "near": "general"}
+{"text": "ຟ້ອນລຳວົງກັນ ມາໆ", "near": "general"}
+{"text": "ຟ້ອນບໍ່ເປັນ ສອນແດ່", "near": "general"}
+{"text": "ບໍ່ຍາກ ຍ່າງຕາມຈັງຫວະ ມືກວັກຊ້າໆ", "near": "general"}
+{"text": "ເພງນີ້ຕ້ອງຟ້ອນບັດສະລົບ", "near": "general"}
+{"text": "ເຈົ້າສາວງາມແທ້ ນຸ່ງຊຸດລາວ", "near": "general"}
+{"text": "ຂໍໃຫ້ຮັກກັນດົນໆ ຖືໄມ້ເທົ້າຍອດທອງ", "near": "general"}
+{"text": "ບຸນຂຶ້ນເຮືອນໃໝ່ ເຊີນມາກິນເຂົ້າເດີ້", "near": "general"}
+{"text": "ບຸນເຮືອນດີບ້ານລຸງ ໄປຊ່ວຍວຽກແດ່", "near": "general"}
+{"text": "ງານບວດລູກຊາຍ ເດືອນໜ້າ", "near": "general"}
+{"text": "ບວດຈັກມື້", "near": "general"}
+{"text": "ບວດເຈັດມື້ ທົດແທນຄຸນພໍ່ແມ່", "near": "general"}
+{"text": "ມ່ວນບໍ່", "near": "general"}
+{"text": "ມ່ວນຫຼາຍ", "near": "general"}
+{"text": "ມ່ວນຂະໜາດ", "near": "general"}
+{"text": "ຄົນຫຼາຍແທ້", "near": "general"}
+{"text": "ໄປນຳ", "near": "general"}
+{"text": "ບໍ່ໄປ ເມື່ອຍ", "near": "general"}
+{"text": "ປຽກແລ້ວ", "near": "general"}
+{"text": "ຢ່າສາດ", "near": "general"}
+{"text": "ສາທຸ", "near": "general"}
+{"text": "ອະນຸໂມທະນາເດີ້", "near": "general"}
+{"text": "ໄດ້ບຸນຫຼາຍໆເດີ້", "near": "general"}
+{"text": "ມາແຕ່ເຊົ້າແທ້", "near": "general"}
+{"text": "ຖ້າແດ່ ນຸ່ງສິ້ນຍັງບໍ່ແລ້ວ", "near": "general"}
+{"text": "ຜ້າບ່ຽງຂ້ອຍຢູ່ໃສ ໃຜເຫັນບໍ່", "near": "general"}
+{"text": "ເອົາຂັນເງິນໄປ ຢ່າລືມ", "near": "general"}
+{"text": "ເຂົ້າໜຽວໃສ່ບາດໜຶ້ງແລ້ວບໍ່", "near": "general"}
+{"text": "ກັບຂ້າວຖວາຍພະເຮັດຫຍັງດີ", "near": "general"}
+{"text": "ແກງໄກ່ກັບຂອງຫວານ", "near": "general"}
+{"text": "ພະມາແລ້ວ ນັ່ງລົງ ຖອດເກີບ", "near": "general"}
+{"text": "ຮັບພອນກ່ອນ ຈຶ່ງລຸກ", "near": "general"}
+{"text": "ບຸນບ້ານເຮົາປີນີ້ຈ້າງໝໍລຳມາບໍ່", "near": "general"}
+{"text": "ໝໍລຳຄະນະໃຫຍ່ ເວທີຢູ່ເດີ່ນໂຮງຮຽນ", "near": "general"}
+{"text": "ເບິ່ງໝໍລຳຮອດແຈ້ງ ມ່ວນຄັກ", "near": "general"}
+{"text": "ສຽງແຄນມ່ວນແທ້ ຟັງແລ້ວຄິດຮອດບ້ານ", "near": "general"}
+{"text": "ເມືອບ້ານກິນບຸນ ໄດ້ເຈິພີ່ນ້ອງຄົບ", "near": "general"}
+{"text": "ບຸນແລ້ວ ທຸກຄົນກະກັບໄປເຮັດວຽກ ເຮືອນງຽບ", "near": "general"}
+{"text": "ຄົນຕ່າງປະເທດຮ່ວມບຸນໄດ້ບໍ່", "near": "general"}
+{"text": "ໄດ້ຕິ ຍິນດີຕ້ອນຮັບ ມາຫຼິ້ນນຳກັນ", "near": "general"}
+{"text": "ຢູ່ຈີນມີບຸນຫົດນ້ຳຄືກັນ ຢູ່ສິບສອງພັນນາ", "near": "general"}
+{"text": "ຄ້າຍກັນແທ້ ວັດທະນະທຳເຮົາ", "near": "general"}
+{"text": "ປີໜ້າມາຫຼິ້ນປີໃໝ່ລາວອີກເດີ້", "near": "general"}
+{"text": "ມາແນ່ນອນ ມ່ວນຫຼາຍ", "near": "general"}
+{"text": "ໄປນາແຕ່ເຊົ້າແທ້ ລຸງ", "near": "general"}
+{"text": "ໄປເບິ່ງນ້ຳໃນນາ ຢ້ານແຫ້ງ", "near": "general"}
+{"text": "ດຳນາແລ້ວບໍ່ ປີນີ້", "near": "general"}
+{"text": "ຍັງ ຖ້າຝົນຕົກອີກຈັກບາດ", "near": "general"}
+{"text": "ຫວ່ານກ້າແລ້ວ ສິບມື້ກ່ອນ", "near": "general"}
+{"text": "ກ້າງາມດີ ອີກເຄິ່ງເດືອນຖອນໄດ້", "near": "general"}
+{"text": "ມື້ອື່ນລົງແຂກດຳນາ ມາຊ່ວຍແດ່ເດີ້", "near": "general"}
+{"text": "ໄດ້ ຊິພາລູກໄປຊ່ວຍນຳ", "near": "general"}
+{"text": "ດຳນາເມື່ອຍແອວແທ້", "near": "general"}
+{"text": "ພັກກິນເຂົ້າທ່ຽງຢູ່ຖຽງນາ", "near": "general"}
+{"text": "ແຈ່ວປາແດກກັບຜັກຕົ້ມ ກິນຢູ່ນາແຊບກວ່າຢູ່ເຮືອນ", "near": "general"}
+{"text": "ນາເຈົ້າມີຈັກໄຮ່", "near": "general"}
+{"text": "ສາມເຮັກຕາ ເຮັດບໍ່ໄຫວ ຕ້ອງຈ້າງ", "near": "general"}
+{"text": "ຄ່າຈ້າງດຳນາມື້ລະເທົ່າໃດ", "near": "general"}
+{"text": "ຈ້າງລົດໄຖມາໄຖ ເຮັກຕາລະເທົ່າໃດ", "near": "general"}
+{"text": "ຄວາຍບໍ່ຄ່ອຍມີຄົນໃຊ້ແລ້ວ ມີແຕ່ລົດໄຖ", "near": "general"}
+{"text": "ລົດໄຖເສຍ ຖ້າອາໄຫຼ່ຈາກໃນເມືອງ", "near": "general"}
+{"text": "ນ້ຳມັນແພງ ຕົ້ນທຶນເຮັດນາຂຶ້ນ", "near": "general"}
+{"text": "ຝຸ່ນຖົງລະເທົ່າໃດ ປີນີ້", "near": "general"}
+{"text": "ແພງຂຶ້ນເກືອບເທົ່າໂຕ", "near": "general"}
+{"text": "ໃສ່ຝຸ່ນຄອກແທນ ຂີ້ງົວຂີ້ຄວາຍ", "near": "general"}
+{"text": "ເຂົ້າອອກຮວງແລ້ວ ງາມປີນີ້", "near": "general"}
+{"text": "ນົກມາກິນເຂົ້າ ຕ້ອງໄປເຝົ້າ", "near": "general"}
+{"text": "ໜູກັດຕົ້ນເຂົ້າເສຍຫາຍຫຼາຍ", "near": "general"}
+{"text": "ຫອຍເຊີຣີ່ກິນກ້າໝົດ", "near": "general"}
+{"text": "ເພ້ຍລົງນາ ຕ້ອງສີດຢາ", "near": "general"}
+{"text": "ເຂົ້າເຫຼືອງແລ້ວ ອາທິດໜ້າກ່ຽວໄດ້", "near": "general"}
+{"text": "ກ່ຽວເຂົ້າດ້ວຍມື ຫຼືຈ້າງລົດກ່ຽວ", "near": "general"}
+{"text": "ລົດກ່ຽວໄວ ມື້ດຽວແລ້ວ", "near": "general"}
+{"text": "ຕາກເຂົ້າຢູ່ເດີ່ນ ຝົນຢ່າຟ້າວຕົກເດີ້", "near": "general"}
+{"text": "ຂົນເຂົ້າຂຶ້ນເລົ້າ", "near": "general"}
+{"text": "ປີນີ້ໄດ້ເຂົ້າຈັກເປົາ", "near": "general"}
+{"text": "ຮ້ອຍປາຍ ພໍກິນໝົດປີ ຍັງເຫຼືອຂາຍ", "near": "general"}
+{"text": "ເຂົ້າເປືອກກິໂລລະເທົ່າໃດ ດຽວນີ້", "near": "general"}
+{"text": "ພໍ່ຄ້າມາຮັບຊື້ຮອດບ້ານ", "near": "general"}
+{"text": "ກົດລາຄາ ແຕ່ບໍ່ຂາຍກະບໍ່ມີເງິນໃຊ້", "near": "general"}
+{"text": "ເອົາເຂົ້າໄປສີຢູ່ໂຮງສີ", "near": "general"}
+{"text": "ຮຳກັບປາຍເຂົ້າເອົາມາລ້ຽງໝູ", "near": "general"}
+{"text": "ເຮັດນາແຊງບໍ່ ປີນີ້", "near": "general"}
+{"text": "ນ້ຳຊົນລະປະທານມາບໍ່ຮອດ", "near": "general"}
+{"text": "ປູກສາລີແທນ ໃຊ້ນ້ຳໜ້ອຍກວ່າ", "near": "general"}
+{"text": "ມັນຕົ້ນລາຄາດີ ຄົນຫັນມາປູກຫຼາຍ", "near": "general"}
+{"text": "ຂຸດມັນຕົ້ນແລ້ວ ຂາຍໃຫ້ໂຮງງານ", "near": "general"}
+{"text": "ກ້ວຍສວນຈີນ ເຂົາຈ້າງຄົນງານມື້ລະເທົ່າໃດ", "near": "general"}
+{"text": "ສວນຢາງກີດໄດ້ແລ້ວ ແຕ່ຢາງລາຄາຕົກ", "near": "general"}
+{"text": "ກີດຢາງຕ້ອງຕື່ນຕີສອງ", "near": "general"}
+{"text": "ເກັບກາເຟຢູ່ປາກຊ່ອງ ລະດູນີ້ຄົນງານບໍ່ພໍ", "near": "general"}
+{"text": "ໝາກໄມ້ສວນເຮົາອອກຫຼາຍ ປີນີ້", "near": "general"}
+{"text": "ໝາກມ່ວງຫຼົ່ນເຕັມດິນ ເກັບບໍ່ທັນ", "near": "general"}
+{"text": "ປູກຜັກກິນເອງ ບໍ່ໄດ້ສີດຢາ", "near": "general"}
+{"text": "ຜັກກາດ ຜັກຊີ ຜັກບົ່ວ ມີໝົດຢູ່ສວນຫຼັງເຮືອນ", "near": "general"}
+{"text": "ຫົດຜັກແລ້ວບໍ່ ແລງນີ້", "near": "general"}
+{"text": "ໜອນກິນຜັກກາດໝົດ ເຫຼືອແຕ່ກ້ານ", "near": "general"}
+{"text": "ລ້ອມຮົ້ວໄວ້ ງົວເຂົາມາກິນສວນ", "near": "general"}
+{"text": "ງົວເຈົ້າມີຈັກໂຕ", "near": "general"}
+{"text": "ສິບສອງໂຕ ແມ່ໜຶ່ງຫາກໍອອກລູກ", "near": "general"}
+{"text": "ປ່ອຍງົວໄປກິນຫຍ້າຢູ່ທົ່ງ", "near": "general"}
+{"text": "ແລງແລ້ວ ໄປໄລ່ງົວເຂົ້າຄອກ", "near": "general"}
+{"text": "ຄວາຍຫາຍໂຕໜຶ່ງ ໄປຊອກຊ່ວຍແດ່", "near": "general"}
+{"text": "ເຫັນຢູ່ແຄມຫ້ວຍ ລອຍນ້ຳຢູ່", "near": "general"}
+{"text": "ງົວລາຄາດີ ພໍ່ຄ້າຈີນມາຊື້", "near": "general"}
+{"text": "ຂາຍງົວສອງໂຕ ສົ່ງລູກຮຽນ", "near": "general"}
+{"text": "ລ້ຽງໝູຈັກໂຕ", "near": "general"}
+{"text": "ໝູແມ່ອອກລູກສິບໂຕ ລອດໝົດ", "near": "general"}
+{"text": "ອະຫິວາໝູລະບາດ ຕາຍໝົດຄອກ", "near": "general"}
+{"text": "ຫົວອາຫານແພງ ລ້ຽງແລ້ວບໍ່ຄ່ອຍໄດ້ກຳໄລ", "near": "general"}
+{"text": "ຕົ້ມຢວກກັບຮຳໃຫ້ໝູກິນ", "near": "general"}
+{"text": "ໄກ່ລາດແຊບກວ່າໄກ່ພັນ", "near": "general"}
+{"text": "ແມ່ໄກ່ຟັກໄຂ່ຢູ່ ຢ່າໄປກວນ", "near": "general"}
+{"text": "ເກັບໄຂ່ເປັດແລ້ວບໍ່ ມື້ເຊົ້ານີ້", "near": "general"}
+{"text": "ໝາກັດໄກ່ຕາຍສອງໂຕ ມື້ຄືນ", "near": "general"}
+{"text": "ໄກ່ຂັນແຕ່ຕີສີ່ ນອນບໍ່ໄດ້", "near": "general"}
+{"text": "ລ້ຽງປາຢູ່ໜອງ ປານິນກັບປາດຸກ", "near": "general"}
+{"text": "ສູບໜອງຈັບປາ ມື້ອື່ນ ມາເອົາປາເດີ້", "near": "general"}
+{"text": "ໄປໃສ່ມອງຢູ່ນ້ຳງື່ມ ໄດ້ປາບໍ່", "near": "general"}
+{"text": "ໄດ້ໜ້ອຍດຽວ ນ້ຳໄຫຼແຮງ", "near": "general"}
+{"text": "ຕຶກເບັດໄດ້ປາໂຕໃຫຍ່ ສອງກິໂລ", "near": "general"}
+{"text": "ຫາກົບຫາຂຽດ ຍາມຝົນຕົກໃໝ່", "near": "general"}
+{"text": "ໄປຫາໜໍ່ໄມ້ຢູ່ປ່າ ໄດ້ເຕັມກະຕ່າ", "near": "general"}
+{"text": "ເຫັດປວກອອກແລ້ວ ຟ້າວໄປແຕ່ເຊົ້າ", "near": "general"}
+{"text": "ເຫັດນີ້ກິນໄດ້ບໍ່ ຢ້ານເບື່ອ", "near": "general"}
+{"text": "ບໍ່ຮູ້ຈັກຢ່າເກັບ ອັນຕະລາຍ", "near": "general"}
+{"text": "ໄຂ່ມົດແດງ ແກງໃສ່ຜັກຫວານ ແຊບ", "near": "general"}
+{"text": "ແມງຈິນາຍຂຸດໄດ້ຫຼາຍ ຂົ້ວກິນກັບເຂົ້າໜຽວ", "near": "general"}
+{"text": "ເຜິ້ງປ່າ ໄດ້ນ້ຳເຜິ້ງສາມຂວດ", "near": "general"}
+{"text": "ຕັດຟືນໄວ້ ລະດູໜາວໃຊ້ຫຼາຍ", "near": "general"}
+{"text": "ເຜົາຖ່ານຂາຍ ເປົາລະເທົ່າໃດ", "near": "general"}
+{"text": "ນ້ຳສ້າງແຫ້ງ ຕ້ອງໄປຕັກນ້ຳຫ້ວຍ", "near": "general"}
+{"text": "ບ້ານເຮົາມີນ້ຳລິນແລ້ວ ສະບາຍຂຶ້ນ", "near": "general"}
+{"text": "ໄຟຟ້າເຂົ້າຮອດບ້ານແລ້ວບໍ່", "near": "general"}
+{"text": "ເຂົ້າແລ້ວ ສອງປີກ່ອນ", "near": "general"}
+{"text": "ທາງເຂົ້າບ້ານເປັນທາງດິນແດງ ຍາມຝົນໄປຍາກ", "near": "general"}
+{"text": "ໄປໂຮງໝໍຕ້ອງຂີ່ລົດຈັກເຂົ້າເມືອງຊົ່ວໂມງປາຍ", "near": "general"}
+{"text": "ສັນຍານໂທລະສັບບໍ່ຄ່ອຍມີ ຕ້ອງຂຶ້ນໂນນ", "near": "general"}
+{"text": "ນາຍບ້ານປະກາດທາງໂທລະໂຄ່ງ ມີປະຊຸມບ້ານ", "near": "general"}
+{"text": "ອອກແຮງງານລວມ ຖາງທາງເຂົ້າບ້ານ", "near": "general"}
+{"text": "ຢູ່ບ້ານນອກອາກາດດີ ບໍ່ວຸ້ນວາຍ", "near": "general"}
+{"text": "ຄົນໜຸ່ມໄປເຮັດວຽກໃນເມືອງໝົດ ເຫຼືອແຕ່ຄົນເຖົ້າ", "near": "general"}
+{"text": "ຢູ່ບ້ານນອກບໍ່ມີເງິນກະຢູ່ໄດ້ ເຂົ້າມີ ປາມີ", "near": "general"}
+{"text": "ເຂົ້າເມືອງແລ້ວ ຫຍັງກະຕ້ອງຊື້", "near": "general"}
+{"text": "ເຮັດແລ້ວບໍ່", "near": "general"}
+{"text": "ແລ້ວໝົດແລ້ວ", "near": "general"}
+{"text": "ເມື່ອຍບໍ່", "near": "general"}
+{"text": "ເມື່ອຍຫຼາຍ", "near": "general"}
+{"text": "ພັກກ່ອນ", "near": "general"}
+{"text": "ໄປນາ", "near": "general"}
+{"text": "ຢູ່ສວນ", "near": "general"}
+{"text": "ມາແຕ່ນາ", "near": "general"}
+{"text": "ໄດ້ຫຼາຍບໍ່", "near": "general"}
+{"text": "ໄດ້ພໍກິນ", "near": "general"}
+{"text": "ບໍ່ໄດ້ຫຍັງ", "near": "general"}
+{"text": "ປີນີ້ດີ", "near": "general"}
+{"text": "ປີນີ້ບໍ່ໄດ້ຜົນ", "near": "general"}
+{"text": "ຂາດທຶນ", "near": "general"}
+{"text": "ພໍຢູ່ພໍກິນ", "near": "general"}
+{"text": "ຝົນດີ ປີນີ້", "near": "general"}
+{"text": "ແລ້ງຫຼາຍ", "near": "general"}
+{"text": "ແມ່ຕູ້ ໄປເກັບຜັກຢູ່ສວນຫວາ", "near": "general"}
+{"text": "ເອົາຜັກໄປກິນແດ່ ປູກເອງ ບໍ່ມີຢາ", "near": "general"}
+{"text": "ຂອບໃຈຫຼາຍໆ ປ້າ ເອົາໝາກມ່ວງໄປແລກ", "near": "general"}
+{"text": "ເພື່ອນບ້ານເອົາປາມາໃຫ້ ໂຕໃຫຍ່", "near": "general"}
+{"text": "ຢືມຈົກແດ່ ລຸງ ຊິໄປຂຸດຮ່ອງນ້ຳ", "near": "general"}
+{"text": "ມີດພ້າບໍ່ຄົມ ຝົນໃຫ້ແດ່", "near": "general"}
+{"text": "ກະຕ່າໜ່ວຍນີ້ສານເອງຫວາ ແໜ້ນດີ", "near": "general"}
+{"text": "ພໍ່ຕູ້ສານແຫ ຂາຍໄດ້ປາກລະຫ້າແສນ", "near": "general"}
+{"text": "ແມ່ຕູ້ຕ່ຳຫູກຢູ່ກ້ອງເຮືອນ", "near": "general"}
+{"text": "ລ້ຽງມ້ອນ ສາວໄໝ ຍ້ອມສີເອງ", "near": "general"}
+{"text": "ຜ້າຝ້າຍຍ້ອມຄາມ ບ້ານເຮົາຂຶ້ນຊື່", "near": "general"}
+{"text": "ຕົ້ມເຫຼົ້າຂາວກິນເອງ ແຮງບໍ່", "near": "general"}
+{"text": "ເຫຼົ້າໄຫບ້ານນີ້ຫວານ ດູດແລ້ວເມົາບໍ່ຮູ້ໂຕ", "near": "general"}
+{"text": "ໝາບ້ານເຮົາເຫົ່າໝົດຄືນ ຄືຊິມີຄົນແປກໜ້າ", "near": "general"}
+{"text": "ງູເຂົ້າເຮືອນ ເອີ້ນລຸງມາຈັບແດ່", "near": "general"}
+{"text": "ງູຫຍັງ ມີພິດບໍ່", "near": "general"}
+{"text": "ຂີ້ກະປອມຂຶ້ນເຮືອນ ເຫັນເງິນເຫັນຄຳ ເຂົາວ່າ", "near": "general"}
+{"text": "ຕຸກແກຮ້ອງເຈັດບາດ ໂຊກດີ", "near": "general"}
+{"text": "ກາງຄືນຢູ່ບ້ານນອກມືດຕຶບ ໄດ້ຍິນແຕ່ສຽງຈັກຈັ່ນ", "near": "general"}
+{"text": "ຫິ່ງຫ້ອຍເຕັມຕົ້ນໄມ້ ງາມຄືໄຟປະດັບ", "near": "general"}
+{"text": "ຕື່ນເຊົ້າມາ ໄດ້ຍິນສຽງຕຳເຂົ້າ", "near": "general"}
+{"text": "ຄວັນໄຟຂຶ້ນຈາກເຮືອນຄົວ ແມ່ຕູ້ໜຶ້ງເຂົ້າແລ້ວ", "near": "general"}
+{"text": "ເດັກນ້ອຍລົງຫຼິ້ນນ້ຳຫ້ວຍ ບໍ່ຢາກຂຶ້ນ", "near": "general"}
+{"text": "ພາຄວາຍໄປອາບນ້ຳ ຂີ່ຫຼັງມັນກັບບ້ານ", "near": "general"}
+{"text": "ກັບບ້ານເທື່ອນີ້ ຢາກຢູ່ຊ່ວຍພໍ່ແມ່ເຮັດນາຈັກລະດູ", "near": "general"}
+{"text": "ດິນຕອນນີ້ຂາຍບໍ່ ມີຄົນມາຖາມຊື້", "near": "general"}
+{"text": "ບໍ່ຂາຍ ເປັນມູນຂອງພໍ່ແມ່ ເກັບໄວ້ໃຫ້ລູກ", "near": "general"}
+{"text": "ໃບຕາດິນອອກແລ້ວບໍ່", "near": "general"}
+{"text": "ວັດແທກດິນແລ້ວ ຖ້າເມືອງເຊັນ", "near": "general"}
+{"text": "ໂທລະສັບຂ້ອຍຢູ່ໃສ ໃຜເຫັນບໍ່", "near": "general"}
+{"text": "ໂທເຂົ້າເຄື່ອງຂ້ອຍແດ່ ຫາບໍ່ເຫັນ", "near": "general"}
+{"text": "ປິດສຽງໄວ້ ໂທກະບໍ່ດັງ", "near": "general"}
+{"text": "ຢູ່ໃຕ້ໝອນເດ", "near": "general"}
+{"text": "ແບັດຊິໝົດແລ້ວ", "near": "general"}
+{"text": "ເຫຼືອຫ້າເປີເຊັນ", "near": "general"}
+{"text": "ມີສາຍສາກບໍ່ ຢືມແດ່", "near": "general"}
+{"text": "ສາກຢູ່ໃສ ປັກສຽບຢູ່ໃສ", "near": "general"}
+{"text": "ສາກໝົດຄືນ ຍັງບໍ່ເຕັມ", "near": "general"}
+{"text": "ແບັດເສື່ອມແລ້ວ ໝົດໄວຫຼາຍ", "near": "general"}
+{"text": "ເຄື່ອງຮ້ອນແທ້ ຫຼິ້ນເກມດົນ", "near": "general"}
+{"text": "ໂທລະສັບຕົກນ້ຳ ເປີດບໍ່ຕິດ", "near": "general"}
+{"text": "ເອົາໃສ່ຖັງເຂົ້າສານໄວ້ ເຂົາວ່າຊ່ວຍໄດ້", "near": "general"}
+{"text": "ຈໍແຕກອີກແລ້ວ ຫາກໍປ່ຽນເດືອນກ່ອນ", "near": "general"}
+{"text": "ເຄື່ອງຄ້າງ ກົດຫຍັງກະບໍ່ໄປ", "near": "general"}
+{"text": "ຄວາມຈຳເຕັມ ຖ່າຍຮູບບໍ່ໄດ້", "near": "general"}
+{"text": "ລຶບຮູບເກົ່າອອກແດ່", "near": "general"}
+{"text": "ເຊຟຮູບໄວ້ໃນຄລາວແລ້ວບໍ່", "near": "general"}
+{"text": "ຊື້ເຄື່ອງໃໝ່ຫວາ ລຸ້ນຫຍັງ", "near": "general"}
+{"text": "ໄອໂຟນ ຫຼືແອນດຣອຍ", "near": "general"}
+{"text": "ເຄື່ອງຈີນ ຖືກ ແລະກ້ອງດີ", "near": "general"}
+{"text": "ເທົ່າໃດ ຊື້ຢູ່ໃສ", "near": "general"}
+{"text": "ມີເນັດບໍ່", "near": "general"}
+{"text": "ເນັດໝົດ ແຊຮ໌ໃຫ້ແດ່", "near": "general"}
+{"text": "ລະຫັດໄວຟາຍບ້ານເຈົ້າແມ່ນຫຍັງ", "near": "general"}
+{"text": "ແປດໂຕ ເລກໜຶ່ງຫາແປດ", "near": "general"}
+{"text": "ຕໍ່ໄດ້ແລ້ວ ແຕ່ເຂົ້າບໍ່ໄດ້", "near": "general"}
+{"text": "ເນັດເຕົ່າແທ້ ໂຫຼດບໍ່ຂຶ້ນ", "near": "general"}
+{"text": "ສັນຍານຂີດດຽວ ໄດ້ຍິນບໍ່ຊັດ", "near": "general"}
+{"text": "ອາໂຫຼ ໄດ້ຍິນບໍ່", "near": "general"}
+{"text": "ສຽງຂາດໆ ຍ່າງໄປບ່ອນອື່ນແດ່", "near": "general"}
+{"text": "ໄດ້ຍິນແລ້ວ ເວົ້າມາ", "near": "general"}
+{"text": "ຈັກໜ່ອຍໂທກັບ ຂັບລົດຢູ່", "near": "general"}
+{"text": "ໂທຫາບໍ່ຕິດ ປິດເຄື່ອງຫວາ", "near": "general"}
+{"text": "ໂທຫາສາມເທື່ອແລ້ວ ຄືບໍ່ຮັບ", "near": "general"}
+{"text": "ຂໍໂທດ ບໍ່ໄດ້ຍິນ ອາບນ້ຳຢູ່", "near": "general"}
+{"text": "ໃຜໂທມາ", "near": "general"}
+{"text": "ເບີແປກ ບໍ່ຮູ້ຈັກ ບໍ່ຮັບ", "near": "general"}
+{"text": "ພວກຫຼອກລວງໂທມາອີກແລ້ວ", "near": "general"}
+{"text": "ຢ່າບອກລະຫັດ ໂອທີພີ ໃຫ້ໃຜເດີ້", "near": "general"}
+{"text": "ເຂົາວ່າຖືກລາງວັນ ໃຫ້ໂອນຄ່າທຳນຽມກ່ອນ ຕົວະແນ່ນອນ", "near": "general"}
+{"text": "ມີເຟສບໍ່", "near": "general"}
+{"text": "ຊື່ເຟສວ່າຫຍັງ", "near": "general"}
+{"text": "ແອັດມາແລ້ວ ຮັບແດ່", "near": "general"}
+{"text": "ຮັບແລ້ວ ເຫັນບໍ່", "near": "general"}
+{"text": "ສົ່ງເບີວັອດແອັບມາແດ່", "near": "general"}
+{"text": "ຢູ່ລາວໃຊ້ວັອດແອັບຫຼາຍກວ່າໄລນ໌", "near": "general"}
+{"text": "ມີວີແຊັດບໍ່ ຂ້ອຍໃຊ້ແຕ່ວີແຊັດ", "near": "general"}
+{"text": "ສະແກນຄິວອາຂ້ອຍເລີຍ", "near": "general"}
+{"text": "ທັກໄປແລ້ວ ຕອບແດ່", "near": "general"}
+{"text": "ອ່ານແລ້ວບໍ່ຕອບ", "near": "general"}
+{"text": "ຫຍຸ້ງຢູ່ ຂໍໂທດທີ່ຕອບຊ້າ", "near": "general"}
+{"text": "ພິມຜິດ ຂໍໂທດ", "near": "general"}
+{"text": "ສົ່ງຜິດກຸ່ມ ໜ້າອາຍແທ້", "near": "general"}
+{"text": "ລຶບໄວໆ ກ່ອນຫົວໜ້າເຫັນ", "near": "general"}
+{"text": "ສົ່ງສຽງມາເລີຍ ຂີ້ຄ້ານພິມ", "near": "general"}
+{"text": "ພິມພາສາລາວຍາກ ຫາໂຕໜັງສືບໍ່ເຫັນ", "near": "general"}
+{"text": "ສົ່ງຮູບມາເບິ່ງແດ່", "near": "general"}
+{"text": "ຮູບບໍ່ຂຶ້ນ ສົ່ງໃໝ່", "near": "general"}
+{"text": "ສົ່ງໂລເຄຊັນມາ ຊິໄປຫາ", "near": "general"}
+{"text": "ວິດີໂອຄໍຫາແມ່ທຸກແລງ", "near": "general"}
+{"text": "ເປີດກ້ອງແດ່ ຢາກເຫັນໜ້າ", "near": "general"}
+{"text": "ກ້ອງມືດ ເປີດໄຟແດ່", "near": "general"}
+{"text": "ພາບຄ້າງ ເນັດບໍ່ດີ", "near": "general"}
+{"text": "ເຫັນໂພສຂ້ອຍບໍ່ ມື້ວານ", "near": "general"}
+{"text": "ເຫັນແລ້ວ ກົດໄລ້ຄ໌ໃຫ້ແລ້ວ", "near": "general"}
+{"text": "ຄອມເມັ້ນໃຫ້ແດ່", "near": "general"}
+{"text": "ແຊຮ໌ໃຫ້ແດ່ ຊ່ວຍຂາຍເຄື່ອງ", "near": "general"}
+{"text": "ຮູບນີ້ງາມ ຂໍເອົາລົງເຟສໄດ້ບໍ່", "near": "general"}
+{"text": "ຢ່າແທັກຂ້ອຍເດີ້ ໜ້າບໍ່ງາມ", "near": "general"}
+{"text": "ລຶບຮູບນັ້ນອອກແດ່ ຂ້ອຍຫຼັບຕາ", "near": "general"}
+{"text": "ໃສ່ຟິວເຕີຫຼາຍໂພດ ຈື່ບໍ່ໄດ້", "near": "general"}
+{"text": "ຖ່າຍເຊວຟີ່ກັນ", "near": "general"}
+{"text": "ຖ່າຍໃໝ່ ໜ້າຂ້ອຍບ້ຽວ", "near": "general"}
+{"text": "ແຕ່ງຮູບແອັບຫຍັງ ງາມແທ້", "near": "general"}
+{"text": "ຫຼິ້ນຕິກຕັອກບໍ່", "near": "general"}
+{"text": "ເບິ່ງແຕ່ຄລິບ ບໍ່ເຄີຍລົງ", "near": "general"}
+{"text": "ຄລິບນີ້ຕະຫຼົກແທ້ ສົ່ງໃຫ້ເບິ່ງ", "near": "general"}
+{"text": "ເບິ່ງແລ້ວ ຫົວຈົນເຈັບທ້ອງ", "near": "general"}
+{"text": "ເລື່ອນຕິກຕັອກຈົນຕີສອງ ບໍ່ໄດ້ນອນ", "near": "general"}
+{"text": "ຄົນຕິດຕາມເຈົ້າຫຼາຍແທ້", "near": "general"}
+{"text": "ໄລຟ໌ສົດຂາຍເຄື່ອງ ຄືນນີ້ສອງທຸ່ມ", "near": "general"}
+{"text": "ເຂົ້າມາເບິ່ງແດ່ ກົດຫົວໃຈໃຫ້ນຳ", "near": "general"}
+{"text": "ສັ່ງເຄື່ອງອອນລາຍ ສົ່ງຈັກມື້ຮອດ", "near": "general"}
+{"text": "ຝາກຮຸ່ງອາລຸນ ຫຼືອານຸສິດ", "near": "general"}
+{"text": "ເກັບເງິນປາຍທາງໄດ້ບໍ່", "near": "general"}
+{"text": "ເຄື່ອງມາຮອດແລ້ວ ໄປຮັບຢູ່ສາຂາ", "near": "general"}
+{"text": "ໄດ້ເຄື່ອງບໍ່ກົງປົກ ຂໍຄືນເງິນ", "near": "general"}
+{"text": "ຮ້ານບລັອກຂ້ອຍແລ້ວ ຖືກຕົ້ມ", "near": "general"}
+{"text": "ເຟສຖືກແຮັກ ຢ່າໂອນເງິນຖ້າມີຄົນທັກໄປຢືມ", "near": "general"}
+{"text": "ປ່ຽນລະຫັດໄວໆ", "near": "general"}
+{"text": "ລືມລະຫັດເຟສ ເຂົ້າບໍ່ໄດ້", "near": "general"}
+{"text": "ກົດລືມລະຫັດ ເຂົາຊິສົ່ງເລກມາທາງເບີ", "near": "general"}
+{"text": "ເບີເກົ່າບໍ່ໄດ້ໃຊ້ແລ້ວ ເຮັດຈັ່ງໃດ", "near": "general"}
+{"text": "ໂຫຼດແອັບນີ້ຈັ່ງໃດ", "near": "general"}
+{"text": "ເຂົ້າໄປສະຕໍ ແລ້ວຊອກຊື່ເອົາ", "near": "general"}
+{"text": "ແອັບນີ້ຟຣີບໍ່", "near": "general"}
+{"text": "ຟຣີ ແຕ່ມີໂຄສະນາຫຼາຍ", "near": "general"}
+{"text": "ອັບເດດແລ້ວເຄື່ອງຊ້າລົງ", "near": "general"}
+{"text": "ແອັບແປພາສາອັນໃດດີ", "near": "general"}
+{"text": "ເວົ້າໃສ່ແລ້ວມັນແປໃຫ້ເລີຍຫວາ ເກັ່ງແທ້", "near": "general"}
+{"text": "ແປຜິດ ຫົວຂວັນແທ້", "near": "general"}
+{"text": "ໃຊ້ແອັບແຜນທີ່ ບໍ່ຫຼົງດອກ", "near": "general"}
+{"text": "ແຜນທີ່ພາໄປທາງຕັນ ເຊື່ອບໍ່ໄດ້", "near": "general"}
+{"text": "ເປີດເພງໃຫ້ຟັງແດ່", "near": "general"}
+{"text": "ເບົາສຽງແດ່ ດັງໂພດ", "near": "general"}
+{"text": "ຕໍ່ລຳໂພງບລູທູດໃຫ້ແດ່", "near": "general"}
+{"text": "ເບິ່ງຢູທູບບໍ່ມີໂຄສະນາ ເຮັດຈັ່ງໃດ", "near": "general"}
+{"text": "ເບິ່ງບານຜ່ານມືຖື ຈໍນ້ອຍ ເຈັບຕາ", "near": "general"}
+{"text": "ລູກຫຼິ້ນເກມໝົດມື້ ຢຶດໂທລະສັບໄວ້", "near": "general"}
+{"text": "ເຕີມເກມອີກແລ້ວຫວາ ເງິນໝົດໄປເທົ່າໃດແລ້ວ", "near": "general"}
+{"text": "ແລັກແທ້ ຍິງບໍ່ຖືກຈັກບາດ", "near": "general"}
+{"text": "ລົງແຣັງກັນບໍ່ ຄືນນີ້", "near": "general"}
+{"text": "ເຂົ້າກຸ່ມມາ ຖ້າຢູ່", "near": "general"}
+{"text": "ອາໂຫຼ", "near": "general"}
+{"text": "ວ່າແນວໃດ", "near": "general"}
+{"text": "ຢູ່ໃສ", "near": "general"}
+{"text": "ວ່າງບໍ່", "near": "general"}
+{"text": "ໂທກັບແດ່", "near": "general"}
+{"text": "ຈັກໜ່ອຍຊິໂທຫາ", "near": "general"}
+{"text": "ສົ່ງມາ", "near": "general"}
+{"text": "ໄດ້ຮັບແລ້ວ", "near": "general"}
+{"text": "ຍັງບໍ່ເຫັນ", "near": "general"}
+{"text": "ເຫັນແລ້ວ", "near": "general"}
+{"text": "ອ່ານແລ້ວ", "near": "general"}
+{"text": "ກົດແລ້ວ", "near": "general"}
+{"text": "ໂຫຼດຢູ່", "near": "general"}
+{"text": "ຄ້າງ", "near": "general"}
+{"text": "ຫຼຸດ", "near": "general"}
+{"text": "ຕິດແລ້ວ", "near": "general"}
+{"text": "ສົ່ງບໍ່ໄປ", "near": "general"}
+{"text": "ແຊັດມາ", "near": "general"}
+{"text": "ທັກມາເດີ້", "near": "general"}
+{"text": "ອອນຢູ່ບໍ່", "near": "general"}
+{"text": "ນອນແລ້ວຫວາ", "near": "general"}
+{"text": "ແມ່ ກົດບ່ອນນີ້ ແລ້ວເວົ້າໄດ້ເລີຍ", "near": "general"}
+{"text": "ພໍ່ຫຼິ້ນເຟສເປັນແລ້ວ ແຊຮ໌ຂ່າວປອມໝົດມື້", "near": "general"}
+{"text": "ຢ່າເຊື່ອທຸກຢ່າງໃນເນັດເດີ້ ແມ່", "near": "general"}
+{"text": "ສອນແມ່ຕູ້ວິດີໂອຄໍ ເພິ່ນດີໃຈຫຼາຍທີ່ເຫັນໜ້າຫຼານ", "near": "general"}
+{"text": "ຕົວໜັງສືນ້ອຍໂພດ ຂະຫຍາຍໃຫ້ແດ່", "near": "general"}
+{"text": "ຕັ້ງສຽງເອີ້ນເຂົ້າໃຫ້ດັງໆແດ່ ພໍ່ຫູຕຶງ", "near": "general"}
+{"text": "ຖ່າຍຄລິບໄວ້ ເອົາລົງຕິກຕັອກ", "near": "general"}
+{"text": "ຄລິບນີ້ຄົນເບິ່ງເປັນແສນ ດັງແລ້ວ", "near": "general"}
+{"text": "ມີຄົນມາຄອມເມັ້ນບໍ່ດີ ບໍ່ຕ້ອງສົນໃຈ", "near": "general"}
+{"text": "ບລັອກໄປເລີຍ ຄົນແນວນັ້ນ", "near": "general"}
+{"text": "ເຂົາອັນເຟຣນຂ້ອຍ ບໍ່ຮູ້ວ່າຜິດຫຍັງ", "near": "general"}
+{"text": "ຕັ້ງສະເຕຕັດເສົ້າໆ ເປັນຫຍັງບໍ່", "near": "general"}
+{"text": "ບໍ່ມີຫຍັງ ເພງມັນມ່ວນຊື່ໆ", "near": "general"}
+{"text": "ຄິດຮອດເດີ້", "near": "general"}
+{"text": "ຄິດຮອດຫຼາຍ", "near": "general"}
+{"text": "ຄິດຮອດເຈົ້າໝົດມື້ເລີຍ", "near": "general"}
+{"text": "ຄິດຮອດຄືກັນ", "near": "general"}
+{"text": "ເຮັດຫຍັງຢູ່ ຄິດຮອດຂ້ອຍບໍ່", "near": "general"}
+{"text": "ກິນເຂົ້າແລ້ວບໍ່ ຢ່າລືມກິນເດີ້", "near": "general"}
+{"text": "ຮອດເຮືອນແລ້ວບອກແດ່ ເປັນຫ່ວງ", "near": "general"}
+{"text": "ຮອດແລ້ວເດີ້ ບໍ່ຕ້ອງຫ່ວງ", "near": "general"}
+{"text": "ນອນໄວໆເດີ້ ຢ່ານອນເດິກ", "near": "general"}
+{"text": "ຝັນດີເດີ້ ຝັນເຫັນຂ້ອຍແດ່", "near": "general"}
+{"text": "ຕື່ນແລ້ວບໍ່ ສະບາຍດີຕອນເຊົ້າ", "near": "general"}
+{"text": "ມື້ນີ້ເມື່ອຍບໍ່ ວຽກຫຼາຍບໍ່", "near": "general"}
+{"text": "ເມື່ອຍ ແຕ່ໄດ້ຍິນສຽງເຈົ້າແລ້ວກະເຊົາ", "near": "general"}
+{"text": "ປາກຫວານແທ້", "near": "general"}
+{"text": "ເວົ້າແທ້ໆ ບໍ່ໄດ້ຍ້ອງ", "near": "general"}
+{"text": "ໄປກິນເຂົ້ານຳກັນບໍ່", "near": "general"}
+{"text": "ຢາກກິນຫຍັງ ເຈົ້າເລືອກເລີຍ", "near": "general"}
+{"text": "ຫຍັງກະໄດ້ ແລ້ວແຕ່ອ້າຍ", "near": "general"}
+{"text": "ໄປກິນຊີ້ນດາດແຄມຂອງເນາະ", "near": "general"}
+{"text": "ໄປເບິ່ງໜັງກັນບໍ່ ມີເລື່ອງໃໝ່ເຂົ້າ", "near": "general"}
+{"text": "ໜັງຜີ ຫຼືໜັງຕະຫຼົກ", "near": "general"}
+{"text": "ບໍ່ເອົາໜັງຜີ ຢ້ານ", "near": "general"}
+{"text": "ຈອງປີ້ແລ້ວ ຮອບຫົກໂມງ", "near": "general"}
+{"text": "ຂ້ອຍຊິໄປຮັບຢູ່ເຮືອນ", "near": "general"}
+{"text": "ຖ້າຢູ່ໜ້າປາກຮ່ອມເດີ້ ຢ້ານພໍ່ເຫັນ", "near": "general"}
+{"text": "ຮອດແລ້ວ ລົງມາໄດ້ເລີຍ", "near": "general"}
+{"text": "ຖ້າຈັກໜ່ອຍເດີ້ ແຕ່ງໂຕຍັງບໍ່ແລ້ວ", "near": "general"}
+{"text": "ມື້ນີ້ງາມແທ້", "near": "general"}
+{"text": "ໃສ່ສິ້ນແລ້ວງາມຫຼາຍ", "near": "general"}
+{"text": "ຍ້ອງເກີນໄປແລ້ວ ອາຍ", "near": "general"}
+{"text": "ຊື້ດອກໄມ້ມາໃຫ້", "near": "general"}
+{"text": "ໂອ້ ຂອບໃຈ ງາມແທ້", "near": "general"}
+{"text": "ມັກບໍ່", "near": "general"}
+{"text": "ມັກຫຼາຍ", "near": "general"}
+{"text": "ໄປຍ່າງຫຼິ້ນແຄມຂອງກັນຕໍ່ບໍ່", "near": "general"}
+{"text": "ລົມເຢັນດີ ນັ່ງເບິ່ງຕາເວັນຕົກກັນ", "near": "general"}
+{"text": "ຈັບມືໄດ້ບໍ່", "near": "general"}
+{"text": "ໜາວບໍ່ ເອົາເສື້ອຂ້ອຍໄປຫົ່ມ", "near": "general"}
+{"text": "ຢູ່ກັບເຈົ້າແລ້ວມີຄວາມສຸກ", "near": "general"}
+{"text": "ຂ້ອຍມັກເຈົ້າ", "near": "general"}
+{"text": "ມັກເຈົ້າມາດົນແລ້ວ ແຕ່ບໍ່ກ້າບອກ", "near": "general"}
+{"text": "ເປັນແຟນກັນບໍ່", "near": "general"}
+{"text": "ຂໍຄິດເບິ່ງກ່ອນເດີ້", "near": "general"}
+{"text": "ຂ້ອຍກະມັກເຈົ້າຄືກັນ", "near": "general"}
+{"text": "ເຮົາເປັນໝູ່ກັນດີກວ່າ", "near": "general"}
+{"text": "ຂ້ອຍມີແຟນແລ້ວ ຂໍໂທດເດີ້", "near": "general"}
+{"text": "ເຈົ້າມີແຟນແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງບໍ່ມີ ໂສດຢູ່", "near": "general"}
+{"text": "ຜູ້ສາວງາມປານນີ້ ຄືບໍ່ມີແຟນ", "near": "general"}
+{"text": "ຮັກເຈົ້າເດີ້", "near": "general"}
+{"text": "ຮັກຄືກັນ", "near": "general"}
+{"text": "ຮັກຫຼາຍບໍ່", "near": "general"}
+{"text": "ຮັກຫຼາຍທີ່ສຸດ", "near": "general"}
+{"text": "ຮັກແຕ່ເຈົ້າຜູ້ດຽວ", "near": "general"}
+{"text": "ຢ່າຕົວະເດີ້", "near": "general"}
+{"text": "ບໍ່ຕົວະ ສາບານ", "near": "general"}
+{"text": "ງອນຫວາ", "near": "general"}
+{"text": "ບໍ່ໄດ້ງອນ", "near": "general"}
+{"text": "ງອນແທ້ໆ ເປັນຫຍັງ ບອກແດ່", "near": "general"}
+{"text": "ເຈົ້າບໍ່ຕອບແຊັດຂ້ອຍໝົດມື້", "near": "general"}
+{"text": "ຂໍໂທດເດີ້ ວຽກຫຍຸ້ງແທ້ໆ ບໍ່ໄດ້ຈັບມືຖືເລີຍ", "near": "general"}
+{"text": "ເທື່ອໜ້າບອກກ່ອນແດ່ ຂ້ອຍເປັນຫ່ວງ", "near": "general"}
+{"text": "ຢ່າໃຈຮ້າຍເດີ້ ຊິພາໄປກິນຂອງແຊບ", "near": "general"}
+{"text": "ໄດ້ ເຊົາງອນແລ້ວ", "near": "general"}
+{"text": "ຍິ້ມແລ້ວ ໜ້າຮັກແທ້", "near": "general"}
+{"text": "ຜູ້ຍິງຄົນນັ້ນແມ່ນໃຜ ທີ່ຄອມເມັ້ນ", "near": "general"}
+{"text": "ໝູ່ຮ່ວມງານຊື່ໆ ຢ່າຄິດຫຼາຍ", "near": "general"}
+{"text": "ຫຶງຫວາ", "near": "general"}
+{"text": "ຫຶງຕິ ກະຍ້ອນຮັກ", "near": "general"}
+{"text": "ບໍ່ມີໃຜດອກ ມີແຕ່ເຈົ້າ", "near": "general"}
+{"text": "ເຮົາຄົບກັນມາຈັກປີແລ້ວ", "near": "general"}
+{"text": "ສາມປີແລ້ວ ໄວແທ້ເນາະ", "near": "general"}
+{"text": "ມື້ນີ້ຄົບຮອບ ຈື່ໄດ້ບໍ່", "near": "general"}
+{"text": "ຈື່ໄດ້ ຈອງຮ້ານໄວ້ແລ້ວ", "near": "general"}
+{"text": "ລືມ ຂໍໂທດ ຢ່າໃຈຮ້າຍເດີ້", "near": "general"}
+{"text": "ຂອງຂວັນວັນເກີດ ເປີດເບິ່ງ", "near": "general"}
+{"text": "ສາຍຄໍງາມແທ້ ໃສ່ໃຫ້ແດ່", "near": "general"}
+{"text": "ບໍ່ຕ້ອງຊື້ຂອງແພງດອກ ຂໍພຽງມີເວລາໃຫ້ກັນ", "near": "general"}
+{"text": "ພໍ່ແມ່ເຈົ້າຮູ້ເລື່ອງເຮົາແລ້ວບໍ່", "near": "general"}
+{"text": "ຍັງບໍ່ກ້າບອກ", "near": "general"}
+{"text": "ເມື່ອໃດຊິພາຂ້ອຍໄປຫາພໍ່ແມ່", "near": "general"}
+{"text": "ປີໃໝ່ນີ້ພາເມືອບ້ານ ໄປຫົດນ້ຳພໍ່ແມ່", "near": "general"}
+{"text": "ຕື່ນເຕັ້ນແທ້ ພໍ່ເຈົ້າດຸບໍ່", "near": "general"}
+{"text": "ບໍ່ດຸດອກ ເພິ່ນໃຈດີ ແຕ່ເວົ້າໜ້ອຍ", "near": "general"}
+{"text": "ຊື້ຫຍັງໄປຝາກເພິ່ນດີ", "near": "general"}
+{"text": "ໝາກໄມ້ກະໄດ້ ເພິ່ນບໍ່ຖື", "near": "general"}
+{"text": "ສະບາຍດີ ພໍ່ ແມ່ ຂ້ານ້ອຍຊື່ຄຳ", "near": "general"}
+{"text": "ນັ່ງໆລູກ ກິນເຂົ້າມາແລ້ວບໍ່", "near": "general"}
+{"text": "ເຮັດວຽກຫຍັງ ບ້ານຢູ່ໃສ", "near": "general"}
+{"text": "ພໍ່ແມ່ຂ້ອຍມັກເຈົ້າຫຼາຍ", "near": "general"}
+{"text": "ແມ່ບອກວ່າເຈົ້າສຸພາບ ຮູ້ຈັກຜູ້ໃຫຍ່", "near": "general"}
+{"text": "ໂລ່ງໃຈແລ້ວ ຢ້ານເພິ່ນບໍ່ມັກ", "near": "general"}
+{"text": "ພໍ່ຖາມວ່າເມື່ອໃດຊິແຕ່ງ", "near": "general"}
+{"text": "ເກັບເງິນອີກຈັກປີ ແລ້ວຊິໄປສູ່ຂໍ", "near": "general"}
+{"text": "ຄ່າດອງບ້ານເຈົ້າຮຽກເທົ່າໃດ", "near": "general"}
+{"text": "ແຕ່ງແລ້ວຢູ່ບ້ານໃຜ", "near": "general"}
+{"text": "ຕາມຮີດລາວ ເຂີຍມາຢູ່ນຳພໍ່ເຖົ້າແມ່ເຖົ້າ", "near": "general"}
+{"text": "ເຮົາເຊົ່າຫ້ອງຢູ່ເອງກ່ອນກະໄດ້", "near": "general"}
+{"text": "ແຕ່ງກັບຂ້ອຍເດີ້", "near": "general"}
+{"text": "ດີໃຈຈົນນ້ຳຕາໄຫຼ", "near": "general"}
+{"text": "ຖ່າຍຮູບພຣີເວດດິ້ງຢູ່ໃສດີ", "near": "general"}
+{"text": "ຢູ່ຫຼວງພະບາງ ນຸ່ງຊຸດລາວ", "near": "general"}
+{"text": "ຢູ່ໄກກັນຈັ່ງຊີ້ ຄິດຮອດທຸກມື້", "near": "general"}
+{"text": "ອີກສອງເດືອນກະໄດ້ພໍ້ກັນແລ້ວ ອົດເອົາ", "near": "general"}
+{"text": "ນັບມື້ຖ້າ", "near": "general"}
+{"text": "ຮອດແລ້ວຊິໄປຮັບຢູ່ສະໜາມບິນ", "near": "general"}
+{"text": "ເຫັນໜ້າແລ້ວຫາຍເມື່ອຍເລີຍ", "near": "general"}
+{"text": "ຈ່ອຍລົງເດ ກິນເຂົ້າບໍ່ພໍຫວາ", "near": "general"}
+{"text": "ເບິ່ງແຍງໂຕເອງແດ່ ຂ້ອຍບໍ່ໄດ້ຢູ່ໃກ້", "near": "general"}
+{"text": "ວິດີໂອຄໍກັນບໍ່ ຄືນນີ້", "near": "general"}
+{"text": "ຖ້າລູກນອນກ່ອນ ແລ້ວຊິໂທຫາ", "near": "general"}
+{"text": "ເຈົ້າຍັງຮັກຂ້ອຍຄືເກົ່າບໍ່", "near": "general"}
+{"text": "ຄືເກົ່າ ບໍ່ເຄີຍປ່ຽນ", "near": "general"}
+{"text": "ເຮົາຫ່າງກັນຈັກໄລຍະດີບໍ່", "near": "general"}
+{"text": "ເປັນຫຍັງເວົ້າຈັ່ງຊັ້ນ ຂ້ອຍເຮັດຫຍັງຜິດ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ຢາກເລີກ ໃຫ້ໂອກາດອີກເທື່ອໜຶ່ງ", "near": "general"}
+{"text": "ຂໍໂທດທີ່ເຮັດໃຫ້ເສຍໃຈ", "near": "general"}
+{"text": "ອະໄພໃຫ້ແລ້ວ ແຕ່ຢ່າເຮັດອີກ", "near": "general"}
+{"text": "ຄືນດີກັນເນາະ", "near": "general"}
+{"text": "ໄປເລາະບຸນທາດຫຼວງນຳກັນບໍ່", "near": "general"}
+{"text": "ລອຍກະທົງນຳກັນ ອະທິຖານວ່າຫຍັງ", "near": "general"}
+{"text": "ບອກບໍ່ໄດ້ ບອກແລ້ວບໍ່ເປັນຈິງ", "near": "general"}
+{"text": "ຂີ່ລົດຈັກໄປກິນລົມ ຊ້ອນທ້າຍບໍ່", "near": "general"}
+{"text": "ກອດແອວແໜ້ນໆເດີ້ ຢ້ານຕົກ", "near": "general"}
+{"text": "ຖ່າຍຮູບຄູ່ກັນ ເອົາຕັ້ງໜ້າຈໍ", "near": "general"}
+{"text": "ປ່ຽນຮູບໂປຣໄຟລ໌ເປັນຮູບຄູ່ ກ້າບໍ່", "near": "general"}
+{"text": "ກ້າຕິ ບໍ່ໄດ້ປິດບັງໃຜ", "near": "general"}
+{"text": "ໝູ່ຂ້ອຍຢາກພໍ້ເຈົ້າ ໄປກິນເຂົ້ານຳກັນບໍ່", "near": "general"}
+{"text": "ອາຍ ບໍ່ຮູ້ຈັກໃຜ", "near": "general"}
+{"text": "ບໍ່ຕ້ອງອາຍ ເຂົາເປັນກັນເອງ", "near": "general"}
+{"text": "ຢູ່ກັບເຈົ້າ ເວລາຜ່ານໄປໄວແທ້", "near": "general"}
+{"text": "ມື້ອື່ນເຈິກັນອີກເດີ້", "near": "general"}
+{"text": "ເມືອດີໆເດີ້ ຮອດແລ້ວແຊັດມາ", "near": "general"}
+{"text": "ມື້ນີ້ມ່ວນຫຼາຍ ຂອບໃຈເດີ້", "near": "general"}
+{"text": "ອ້າຍມັກກິນຫວານ ຫຼືກິນເຜັດ", "near": "general"}
+{"text": "ນ້ອງເຮັດກັບຂ້າວເປັນບໍ່", "near": "general"}
+{"text": "ເປັນຢູ່ ມື້ໜ້າຊິເຮັດລາບໃຫ້ກິນ", "near": "general"}
+{"text": "ຢາກມີລູກຈັກຄົນ", "near": "general"}
+{"text": "ສອງຄົນພໍ ຍິງໜຶ່ງ ຊາຍໜຶ່ງ", "near": "general"}
+{"text": "ຟັງແລ້ວອົບອຸ່ນດີ", "near": "general"}
+{"text": "ເປັນຫຍັງຄືເຮັດຈັ່ງຊີ້", "near": "general"}
+{"text": "ເວົ້າຫຍັງຂອງເຈົ້າ", "near": "general"}
+{"text": "ບໍ່ຮູ້ເລື່ອງແທ້", "near": "general"}
+{"text": "ພໍແລ້ວ ຢ່າເວົ້າອີກ", "near": "general"}
+{"text": "ເຊົາເວົ້າໄດ້ແລ້ວ ລຳຄານ", "near": "general"}
+{"text": "ຟັງຂ້ອຍເວົ້າກ່ອນ", "near": "general"}
+{"text": "ຢ່າຕັດຄຳເວົ້າຂ້ອຍ", "near": "general"}
+{"text": "ເຈົ້າບໍ່ເຄີຍຟັງຂ້ອຍເລີຍ", "near": "general"}
+{"text": "ເວົ້າຈັກເທື່ອແລ້ວ ບໍ່ເຄີຍຈື່", "near": "general"}
+{"text": "ບອກແລ້ວບໍ່ຟັງ", "near": "general"}
+{"text": "ເຫັນບໍ່ ຂ້ອຍບອກແລ້ວ", "near": "general"}
+{"text": "ຄວາມຜິດໃຜ", "near": "general"}
+{"text": "ບໍ່ແມ່ນຄວາມຜິດຂ້ອຍ", "near": "general"}
+{"text": "ເຈົ້າຫັ້ນແຫຼະຜິດ", "near": "general"}
+{"text": "ຢ່າມາໂທດຂ້ອຍ", "near": "general"}
+{"text": "ໃຜເລີ່ມກ່ອນ", "near": "general"}
+{"text": "ເຈົ້າເລີ່ມກ່ອນ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ໄດ້ເຮັດຫຍັງ", "near": "general"}
+{"text": "ຢ່າຕົວະ", "near": "general"}
+{"text": "ຂີ້ຕົວະແທ້", "near": "general"}
+{"text": "ຕົວະອີກແລ້ວ ເຊື່ອບໍ່ໄດ້ຈັກຄຳ", "near": "general"}
+{"text": "ເວົ້າຄວາມຈິງມາ", "near": "general"}
+{"text": "ໄປໃສມາ ຄືກັບເດິກແທ້", "near": "general"}
+{"text": "ບອກວ່າຊິມາຫົກໂມງ ນີ້ແປດໂມງແລ້ວ", "near": "general"}
+{"text": "ຖ້າເປັນຊົ່ວໂມງ ບໍ່ໂທບອກຈັກຄຳ", "near": "general"}
+{"text": "ໂທຫາກະບໍ່ຮັບ ເຮັດຫຍັງຢູ່", "near": "general"}
+{"text": "ສັນຍາແລ້ວກະບໍ່ເຮັດ", "near": "general"}
+{"text": "ຜິດນັດອີກແລ້ວ", "near": "general"}
+{"text": "ເຈົ້າເຫັນແກ່ໂຕແທ້", "near": "general"}
+{"text": "ບໍ່ເຄີຍຄິດເຖິງຄົນອື່ນ", "near": "general"}
+{"text": "ຂ້ອຍເມື່ອຍແລ້ວ ກັບເລື່ອງແບບນີ້", "near": "general"}
+{"text": "ເບື່ອແລ້ວ", "near": "general"}
+{"text": "ເບື່ອແທ້ ຜິດກັນທຸກມື້", "near": "general"}
+{"text": "ບໍ່ຢາກເວົ້ານຳແລ້ວ", "near": "general"}
+{"text": "ຢ່າມາເວົ້ານຳຂ້ອຍ", "near": "general"}
+{"text": "ອອກໄປ", "near": "general"}
+{"text": "ປ່ອຍຂ້ອຍຢູ່ຄົນດຽວ", "near": "general"}
+{"text": "ຢ່າມາຫຍຸ້ງ", "near": "general"}
+{"text": "ບໍ່ແມ່ນເລື່ອງຂອງເຈົ້າ", "near": "general"}
+{"text": "ຢ່າມາສອນຂ້ອຍ", "near": "general"}
+{"text": "ເວົ້າດີໆກະໄດ້ ບໍ່ຕ້ອງຮ້ອງໃສ່", "near": "general"}
+{"text": "ຢ່າຂຶ້ນສຽງ", "near": "general"}
+{"text": "ໃຈເຢັນໆກ່ອນ", "near": "general"}
+{"text": "ເຈົ້ານັ້ນແຫຼະ ໃຈເຢັນ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ໄດ້ໃຈຮ້າຍ", "near": "general"}
+{"text": "ໜ້າບູດຈັ່ງຊັ້ນ ວ່າບໍ່ໃຈຮ້າຍ", "near": "general"}
+{"text": "ເວົ້າແຮງໂພດແລ້ວ", "near": "general"}
+{"text": "ຖອນຄຳເວົ້າ", "near": "general"}
+{"text": "ຂໍໂທດກະໄດ້ ຂ້ອຍຜິດເອງ", "near": "general"}
+{"text": "ຂໍໂທດແບບນີ້ຫວາ ບໍ່ຈິງໃຈເລີຍ", "near": "general"}
+{"text": "ຈັ່ງໃດຈຶ່ງຊິພໍໃຈ", "near": "general"}
+{"text": "ບໍ່ຕ້ອງເຮັດຫຍັງ ມິດໆໄວ້ກະພໍ", "near": "general"}
+{"text": "ຂ້ອຍຜິດທຸກເທື່ອແຫຼະ ເຈົ້າຖືກໝົດ", "near": "general"}
+{"text": "ປະຊົດຫວາ", "near": "general"}
+{"text": "ຄິດເອົາເອງ", "near": "general"}
+{"text": "ແລ້ວແຕ່ຊິຄິດ", "near": "general"}
+{"text": "ບໍ່ສົນໃຈແລ້ວ", "near": "general"}
+{"text": "ຊ່າງເຈົ້າ", "near": "general"}
+{"text": "ໃຈຮ້າຍແລ້ວເດີ້", "near": "general"}
+{"text": "ຢ່າທ້າ", "near": "general"}
+{"text": "ລອງເບິ່ງ", "near": "general"}
+{"text": "ກ້າແທ້ນໍ", "near": "general"}
+{"text": "ໜ້າດ້ານແທ້", "near": "general"}
+{"text": "ບໍ່ມີມາລະຍາດ", "near": "general"}
+{"text": "ເຫຼືອເກີນແທ້", "near": "general"}
+{"text": "ທົນບໍ່ໄຫວແລ້ວ", "near": "general"}
+{"text": "ຈັ່ງແມ່ນເປັນຕາຊັງແທ້", "near": "general"}
+{"text": "ລຳຄານແທ້", "near": "general"}
+{"text": "ໜ້າລຳຄານ", "near": "general"}
+{"text": "ປວດຫົວນຳແທ້", "near": "general"}
+{"text": "ເມື່ອຍໃຈ", "near": "general"}
+{"text": "ເຊັງ", "near": "general"}
+{"text": "ຂີ້ຄ້ານເວົ້າ", "near": "general"}
+{"text": "ເງິນໝົດອີກແລ້ວຫວາ ເອົາໄປເຮັດຫຍັງ", "near": "general"}
+{"text": "ກິນເຫຼົ້າໝົດ ບໍ່ເຫຼືອໃຫ້ລູກເມຍຈັກກີບ", "near": "general"}
+{"text": "ຫຼິ້ນການພະນັນອີກແລ້ວແມ່ນບໍ່", "near": "general"}
+{"text": "ຢືມເງິນໄປບໍ່ເຄີຍຄືນ", "near": "general"}
+{"text": "ທວງແລ້ວກະຫາຍງຽບ", "near": "general"}
+{"text": "ວຽກເຮືອນຂ້ອຍເຮັດຜູ້ດຽວໝົດ", "near": "general"}
+{"text": "ເຈົ້ານອນເບິ່ງແຕ່ມືຖື ບໍ່ຊ່ວຍຫຍັງຈັກຢ່າງ", "near": "general"}
+{"text": "ຖ້ວຍກິນແລ້ວກະບໍ່ລ້າງ ກອງໄວ້ຈັ່ງຊັ້ນ", "near": "general"}
+{"text": "ເຄື່ອງນຸ່ງຖິ້ມຊະຊາຍ ເກັບຈັກເທື່ອກະບໍ່ໄດ້", "near": "general"}
+{"text": "ລູກກະບໍ່ເບິ່ງ ຫຍັງກະບໍ່ເຮັດ", "near": "general"}
+{"text": "ຂ້ອຍກະເຮັດວຽກເມື່ອຍຄືກັນ", "near": "general"}
+{"text": "ໃຜບໍ່ເມື່ອຍ ຂ້ອຍກະເມື່ອຍ", "near": "general"}
+{"text": "ເປີດສຽງດັງຫຍັງປານນັ້ນ ຄົນຊິນອນ", "near": "general"}
+{"text": "ເບົາເພງແດ່ ເດິກແລ້ວ", "near": "general"}
+{"text": "ຈອດລົດຂວາງໜ້າບ້ານຂ້ອຍອີກແລ້ວ", "near": "general"}
+{"text": "ຍ້າຍລົດອອກແດ່ ຂ້ອຍອອກບໍ່ໄດ້", "near": "general"}
+{"text": "ໝາເຈົ້າມາຖ່າຍໃສ່ໜ້າເຮືອນຂ້ອຍທຸກມື້", "near": "general"}
+{"text": "ຈູດຂີ້ເຫຍື້ອ ຄວັນເຂົ້າເຮືອນໝົດ", "near": "general"}
+{"text": "ແຊງຄິວເຮັດຫຍັງ ຄົນອື່ນຖ້າຢູ່", "near": "general"}
+{"text": "ໄປຕໍ່ທ້າຍພຸ້ນ", "near": "general"}
+{"text": "ຂ້ອຍມາກ່ອນ", "near": "general"}
+{"text": "ອາຫານສັ່ງເປັນຊົ່ວໂມງແລ້ວ ຍັງບໍ່ໄດ້", "near": "general"}
+{"text": "ໃນແກງມີເສັ້ນຜົມ ເບິ່ງດູ", "near": "general"}
+{"text": "ເອີ້ນຜູ້ຈັດການມາແດ່", "near": "general"}
+{"text": "ຂໍເງິນຄືນ", "near": "general"}
+{"text": "ບໍລິການບໍ່ດີເລີຍ ຊິບໍ່ມາອີກ", "near": "general"}
+{"text": "ຄິດເງິນເກີນ ອັນນີ້ບໍ່ໄດ້ສັ່ງ", "near": "general"}
+{"text": "ບອກລາຄາໜຶ່ງ ເກັບອີກລາຄາໜຶ່ງ", "near": "general"}
+{"text": "ຕຸກຕຸກຄິດແພງໂພດ ຫຼອກຄົນຕ່າງປະເທດ", "near": "general"}
+{"text": "ຕົກລົງກັນໄວ້ສາມສິບພັນ ບໍ່ແມ່ນຫ້າສິບ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ຈ່າຍ ເກີນໄປແລ້ວ", "near": "general"}
+{"text": "ຫ້ອງບໍ່ຄືໃນຮູບເລີຍ", "near": "general"}
+{"text": "ເຄື່ອງທີ່ຊື້ມາມື້ວານເສຍແລ້ວ", "near": "general"}
+{"text": "ຮ້ານບໍ່ຍອມປ່ຽນໃຫ້ ຂີ້ໂກງ", "near": "general"}
+{"text": "ລົດມາຊ້າສອງຊົ່ວໂມງ ບໍ່ມີໃຜບອກຫຍັງ", "near": "general"}
+{"text": "ຫົວໜ້າໂຍນວຽກໃຫ້ຂ້ອຍໝົດ", "near": "general"}
+{"text": "ເຮັດດີບໍ່ເຄີຍຍ້ອງ ຜິດໜ້ອຍດຽວຮ້າຍບໍ່ເຊົາ", "near": "general"}
+{"text": "ເພື່ອນຮ່ວມງານເອົາໜ້າ ວຽກຂ້ອຍເຮັດ", "near": "general"}
+{"text": "ເງິນເດືອນບໍ່ຂຶ້ນ ວຽກມີແຕ່ເພີ່ມ", "near": "general"}
+{"text": "ບໍ່ຍຸຕິທຳເລີຍ", "near": "general"}
+{"text": "ເປັນຫຍັງຕ້ອງເປັນຂ້ອຍທຸກເທື່ອ", "near": "general"}
+{"text": "ຈົ່ມຫຍັງຫຼາຍແທ້", "near": "general"}
+{"text": "ຈົ່ມໄປກະບໍ່ໄດ້ຫຍັງ", "near": "general"}
+{"text": "ບໍ່ໄດ້ຈົ່ມ ລະບາຍຊື່ໆ", "near": "general"}
+{"text": "ເຈົ້າປ່ຽນໄປແລ້ວ", "near": "general"}
+{"text": "ແຕ່ກ່ອນເຈົ້າບໍ່ເປັນຈັ່ງຊີ້", "near": "general"}
+{"text": "ຂ້ອຍຜິດຫວັງໃນໂຕເຈົ້າ", "near": "general"}
+{"text": "ເສຍຄວາມຮູ້ສຶກຫຼາຍ", "near": "general"}
+{"text": "ເຈົ້າເວົ້າຈັ່ງຊັ້ນ ຂ້ອຍເຈັບໃຈເດີ້", "near": "general"}
+{"text": "ເຂົ້າໃຈຜິດແລ້ວ ຟັງກ່ອນ", "near": "general"}
+{"text": "ບໍ່ຕ້ອງອະທິບາຍ ຂ້ອຍເຫັນກັບຕາ", "near": "general"}
+{"text": "ມັນບໍ່ແມ່ນຄືທີ່ເຈົ້າຄິດ", "near": "general"}
+{"text": "ເຮົາລົມກັນດີໆໄດ້ບໍ່", "near": "general"}
+{"text": "ຜິດກັນໄປກະບໍ່ມີປະໂຫຍດ", "near": "general"}
+{"text": "ຕ່າງຄົນຕ່າງໃຈເຢັນກ່ອນ ແລ້ວຄ່ອຍລົມກັນ", "near": "general"}
+{"text": "ຂ້ອຍກະມີສ່ວນຜິດ ຂໍໂທດເດີ້", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງ ຂ້ອຍກະເວົ້າແຮງໄປ", "near": "general"}
+{"text": "ເລີກແລ້ວກັນໄປ ຢ່າເອົາມາເວົ້າອີກ", "near": "general"}
+{"text": "ຄັ້ງໜ້າມີຫຍັງບອກກັນກົງໆ ຢ່າເກັບໄວ້", "near": "general"}
+{"text": "ລູກ ຢ່າຖຽງແມ່", "near": "general"}
+{"text": "ບໍ່ໄດ້ຖຽງ ອະທິບາຍຊື່ໆ", "near": "general"}
+{"text": "ພໍ່ບໍ່ເຂົ້າໃຈຂ້ອຍເລີຍ", "near": "general"}
+{"text": "ໃຫຍ່ແລ້ວເວົ້າບໍ່ຟັງ ພໍ່ບໍ່ຫ່ວງກະບໍ່ວ່າດອກ", "near": "general"}
+{"text": "ອ້າຍເອົາເສື້ອຂ້ອຍໄປໃສ່ບໍ່ບອກ", "near": "general"}
+{"text": "ນ້ອງຟ້ອງແມ່ອີກແລ້ວ ຂີ້ຟ້ອງ", "near": "general"}
+{"text": "ຢຸດທັງສອງຄົນ ຜິດກັນຫຍັງນັກໜາ", "near": "general"}
+{"text": "ເວົ້າຢອກຊື່ໆ ຄືໃຈຮ້າຍແທ້", "near": "general"}
+{"text": "ຢອກແຮງໂພດ ບໍ່ຕະຫຼົກ", "near": "general"}
+{"text": "ຂໍໂທດ ຢອກເກີນໄປ ບໍ່ໄດ້ຕັ້ງໃຈ", "near": "general"}
+{"text": "ໄປເຕະບານບໍ່ ແລງນີ້", "near": "general"}
+{"text": "ໄປ ສະໜາມໃດ", "near": "general"}
+{"text": "ສະໜາມຫຍ້າທຽມໃກ້ໆຕະຫຼາດ ຫົກໂມງ", "near": "general"}
+{"text": "ຄົນຄົບບໍ່ ຂາດຈັກຄົນ", "near": "general"}
+{"text": "ຂາດຜູ້ຮັກສາປະຕູ ເຈົ້າເຝົ້າໄດ້ບໍ່", "near": "general"}
+{"text": "ຂ້ອຍເຝົ້າປະຕູບໍ່ເປັນ ຫຼິ້ນກອງຫຼັງດີກວ່າ", "near": "general"}
+{"text": "ຫານຄ່າສະໜາມຄົນລະເທົ່າໃດ", "near": "general"}
+{"text": "ເອົາເກີບສະຕັດມາບໍ່", "near": "general"}
+{"text": "ລືມເສື້ອທີມ ຢືມແດ່", "near": "general"}
+{"text": "ອຸ່ນເຄື່ອງກ່ອນ ຊິບໍ່ເຈັບ", "near": "general"}
+{"text": "ສົ່ງໆ ຂ້ອຍວ່າງ", "near": "general"}
+{"text": "ຍິງເລີຍ", "near": "general"}
+{"text": "ງາມແທ້ ລູກນີ້", "near": "general"}
+{"text": "ເກືອບເຂົ້າ ຖືກເສົາ", "near": "general"}
+{"text": "ລ້ຳໜ້າ", "near": "general"}
+{"text": "ບໍ່ລ້ຳ ກຳມະການຕາບອດຫວາ", "near": "general"}
+{"text": "ຟາວ ຈັບເສື້ອ", "near": "general"}
+{"text": "ແຮນບອນ ໄດ້ຈຸດໂທດ", "near": "general"}
+{"text": "ໃຜຊິເຕະຈຸດໂທດ", "near": "general"}
+{"text": "ປ້ອງກັນແດ່ ຢ່າປະໃຫ້ຫຼຸດ", "near": "general"}
+{"text": "ແລ່ນກັບມາຊ່ວຍແດ່", "near": "general"}
+{"text": "ເມື່ອຍແລ້ວ ຂໍປ່ຽນໂຕ", "near": "general"}
+{"text": "ຂາເປັນຕະຄິວ ແລ່ນບໍ່ໄດ້", "near": "general"}
+{"text": "ຂໍ້ຕີນພິກ ເຈັບຫຼາຍ", "near": "general"}
+{"text": "ເອົານ້ຳກ້ອນມາປະຄົບ", "near": "general"}
+{"text": "ພັກຄາວ ກິນນ້ຳກ່ອນ", "near": "general"}
+{"text": "ຈັກຕໍ່ຈັກແລ້ວ", "near": "general"}
+{"text": "ສອງຕໍ່ໜຶ່ງ ເຮົານຳຢູ່", "near": "general"}
+{"text": "ສະເໝີກັນ", "near": "general"}
+{"text": "ເຮົາເສຍສາມສູນ ອາຍແທ້", "near": "general"}
+{"text": "ຊະນະແລ້ວ ໄປກິນເບຍສະຫຼອງ", "near": "general"}
+{"text": "ທີມເສຍຈ່າຍຄ່າສະໜາມເດີ້", "near": "general"}
+{"text": "ມື້ນີ້ເຈົ້າຫຼິ້ນດີ ຍິງໄດ້ສອງລູກ", "near": "general"}
+{"text": "ຟລຸກຊື່ໆ", "near": "general"}
+{"text": "ອາທິດໜ້ານັດອີກ ທີມເກົ່າ", "near": "general"}
+{"text": "ຄືນນີ້ບານຄູ່ໃດ", "near": "general"}
+{"text": "ລີເວີພູນ ພົບ ແມນຢູ ຕີໜຶ່ງເຄິ່ງ", "near": "general"}
+{"text": "ເບິ່ງຢູ່ໃສ ຮ້ານໃດເປີດຈໍໃຫຍ່", "near": "general"}
+{"text": "ເຈົ້າເຊຍທີມໃດ", "near": "general"}
+{"text": "ເຊຍແມນຢູມາແຕ່ນ້ອຍ ເຈັບໃຈທຸກປີ", "near": "general"}
+{"text": "ປີນີ້ໃຜຊິໄດ້ແຊ້ມ", "near": "general"}
+{"text": "ທີມຊາດລາວເຕະກັບໃຜ ມື້ອື່ນ", "near": "general"}
+{"text": "ພົບຫວຽດນາມ ຢູ່ສະໜາມກິລາແຫ່ງຊາດ", "near": "general"}
+{"text": "ປີ້ເຂົ້າເບິ່ງເທົ່າໃດ", "near": "general"}
+{"text": "ໄປເຊຍທີມຊາດນຳກັນບໍ່ ໃສ່ເສື້ອແດງໄປ", "near": "general"}
+{"text": "ລາວສູ້ໆ", "near": "general"}
+{"text": "ລາວຍິງໄດ້ກ່ອນ ທັງສະໜາມລຸກຮື", "near": "general"}
+{"text": "ເສຍດາຍ ຖືກຕີສະເໝີທ້າຍເກມ", "near": "general"}
+{"text": "ຫຼິ້ນດີຂຶ້ນຫຼາຍ ທຽບກັບແຕ່ກ່ອນ", "near": "general"}
+{"text": "ຊີເກມປີນີ້ລາວໄດ້ຈັກຫຼຽນ", "near": "general"}
+{"text": "ໄດ້ຫຼຽນຄຳຈາກເປຕັງອີກແລ້ວ", "near": "general"}
+{"text": "ເປຕັງລາວເກັ່ງ ລະດັບໂລກ", "near": "general"}
+{"text": "ໄປຕີເປຕັງບໍ່ ຫຼັງເລີກວຽກ", "near": "general"}
+{"text": "ຕີກິນເບຍ ຫຼືຕີຫຼິ້ນ", "near": "general"}
+{"text": "ໂຍນໃກ້ໆລູກແກ່ນ", "near": "general"}
+{"text": "ຕີອອກເລີຍ ລູກນັ້ນ", "near": "general"}
+{"text": "ວັດເບິ່ງ ຂອງໃຜໃກ້ກວ່າ", "near": "general"}
+{"text": "ຂອງຂ້ອຍໃກ້ກວ່າ ເຫັນໆຢູ່", "near": "general"}
+{"text": "ໄດ້ສອງແຕ້ມ", "near": "general"}
+{"text": "ສິບສາມແຕ້ມແລ້ວ ຈົບເກມ", "near": "general"}
+{"text": "ຕີກະຕໍ້ເປັນບໍ່", "near": "general"}
+{"text": "ເປັນຢູ່ ແຕ່ບໍ່ໄດ້ຫຼິ້ນດົນແລ້ວ ຂາແຂງ", "near": "general"}
+{"text": "ເສີບລູກຂ້າມຕາໜ່າງບໍ່ຜ່ານ", "near": "general"}
+{"text": "ຕົບລູກນັ້ນງາມແທ້", "near": "general"}
+{"text": "ຕີດອກປີກໄກ່ກັນບໍ່ ເຊົ້າວັນອາທິດ", "near": "general"}
+{"text": "ຈອງສະໜາມແລ້ວ ສອງຊົ່ວໂມງ", "near": "general"}
+{"text": "ໄມ້ຕີເອັນຂາດ ຕ້ອງຂຶ້ນເອັນໃໝ່", "near": "general"}
+{"text": "ລູກອອກ", "near": "general"}
+{"text": "ບໍ່ອອກ ລົງເສັ້ນ", "near": "general"}
+{"text": "ຫຼິ້ນບານສົ່ງຢູ່ເດີ່ນໂຮງຮຽນ ທຸກແລງ", "near": "general"}
+{"text": "ແລ່ນຕອນເຊົ້າທຸກມື້ຫວາ", "near": "general"}
+{"text": "ອາທິດລະສາມເທື່ອ ອ້ອມທາດຫຼວງ", "near": "general"}
+{"text": "ແລ່ນຈັກກິໂລ", "near": "general"}
+{"text": "ຫ້າກິໂລ ເຫື່ອອອກດີ", "near": "general"}
+{"text": "ແລ່ນນຳບໍ່ໄຫວ ເຈົ້າໄວໂພດ", "near": "general"}
+{"text": "ສະໝັກແລ່ນມາຣາທອນວຽງຈັນແລ້ວບໍ່", "near": "general"}
+{"text": "ແລ່ນສິບກິໂລກະພໍ ເຕັມໄລຍະບໍ່ໄຫວ", "near": "general"}
+{"text": "ໄປເຕັ້ນແອໂຣບິກຢູ່ແຄມຂອງບໍ່", "near": "general"}
+{"text": "ຟຣີ ທຸກແລງ ຄົນຫຼາຍ ມ່ວນດີ", "near": "general"}
+{"text": "ສະໝັກຟິດເນັສເດືອນລະເທົ່າໃດ", "near": "general"}
+{"text": "ຍົກນ້ຳໜັກເຈັບແຂນໄປສາມມື້", "near": "general"}
+{"text": "ຢາກຫຼຸດພຸງ ເຮັດຈັ່ງໃດດີ", "near": "general"}
+{"text": "ຫຼຸດເຂົ້າໜຽວກັບເບຍກ່ອນເລີຍ", "near": "general"}
+{"text": "ຍາກແທ້ ສອງຢ່າງນີ້", "near": "general"}
+{"text": "ຂີ່ລົດຖີບອອກກຳລັງກາຍ ເຊົ້າວັນເສົາ ໄປນຳບໍ່", "near": "general"}
+{"text": "ຂີ່ໄປຮອດຂົວມິດຕະພາບ ແລ້ວກັບ", "near": "general"}
+{"text": "ລອຍນ້ຳເປັນບໍ່", "near": "general"}
+{"text": "ລອຍເປັນແຕ່ທ່າໝາ", "near": "general"}
+{"text": "ສະລອຍນ້ຳເປີດຈັກໂມງ ເຂົ້າເທື່ອລະເທົ່າໃດ", "near": "general"}
+{"text": "ມວຍລາວຄືນນີ້ຖ່າຍທອດສົດບໍ່", "near": "general"}
+{"text": "ນັກມວຍຄົນນີ້ໝັດໜັກ", "near": "general"}
+{"text": "ນັອກແລ້ວ ຍົກສອງ", "near": "general"}
+{"text": "ລູກຮຽນເທຄວັນໂດ ສອບສາຍເຫຼືອງຜ່ານແລ້ວ", "near": "general"}
+{"text": "ໂຮງຮຽນມີແຂ່ງກິລາ ລູກລົງແລ່ນຮ້ອຍແມັດ", "near": "general"}
+{"text": "ໄດ້ທີສອງ ໄດ້ຫຼຽນເງິນ", "near": "general"}
+{"text": "ເກັ່ງຫຼາຍລູກ ປີໜ້າເອົາທີໜຶ່ງ", "near": "general"}
+{"text": "ບໍ່ໄປ ເຈັບຂາ", "near": "general"}
+{"text": "ສູ້ໆ", "near": "general"}
+{"text": "ໄວໆ", "near": "general"}
+{"text": "ຍິງ", "near": "general"}
+{"text": "ເຂົ້າ", "near": "general"}
+{"text": "ອອກ", "near": "general"}
+{"text": "ເສຍດາຍ", "near": "general"}
+{"text": "ເກືອບ", "near": "general"}
+{"text": "ສຸດຍອດ", "near": "general"}
+{"text": "ເກັ່ງຂະໜາດ", "near": "general"}
+{"text": "ໂຊກດີຊື່ໆ", "near": "general"}
+{"text": "ເອົາໃໝ່", "near": "general"}
+{"text": "ອີກເກມໜຶ່ງ", "near": "general"}
+{"text": "ພໍແລ້ວ ເມື່ອຍ", "near": "general"}
+{"text": "ຫອບແລ້ວ", "near": "general"}
+{"text": "ຂໍພັກ", "near": "general"}
+{"text": "ໃຜຊະນະ", "near": "general"}
+{"text": "ເຮົາຊະນະ", "near": "general"}
+{"text": "ເສຍອີກແລ້ວ", "near": "general"}
+{"text": "ຫຼິ້ນໝາກຮຸກເປັນບໍ່ ມາຈັກກະດານ", "near": "general"}
+{"text": "ຮຸກ ໜີໄປໃສໄດ້", "near": "general"}
+{"text": "ເດີນຜິດ ຂໍຖອຍແດ່", "near": "general"}
+{"text": "ບໍ່ໄດ້ ຈັບແລ້ວຕ້ອງເດີນ", "near": "general"}
+{"text": "ຫຼິ້ນສະນຸກເກີກັນບໍ່ ໂຕະລະເທົ່າໃດ", "near": "general"}
+{"text": "ແທງລູກດຳລົງ ຈົບເກມ", "near": "general"}
+{"text": "ອາຍຸຫຼາຍແລ້ວ ເຕະບານເຄິ່ງຊົ່ວໂມງກະຫອບ", "near": "general"}
+{"text": "ແຕ່ກ່ອນແລ່ນໄດ້ໝົດເກມ ສະບາຍ", "near": "general"}
+{"text": "ອອກກຳລັງກາຍແດ່ ນັ່ງແຕ່ຫ້ອງການ ພຸງອອກ", "near": "general"}
+{"text": "ເລີ່ມມື້ອື່ນ", "near": "general"}
+{"text": "ເວົ້າມື້ອື່ນມາສາມເດືອນແລ້ວ", "near": "general"}
+{"text": "ເດັກນ້ອຍເຕະບານຢູ່ທົ່ງນາ ບໍ່ໃສ່ເກີບ", "near": "general"}
+{"text": "ເຕະບານພາສະຕິກ ປະຕູໃຊ້ເກີບວາງ", "near": "general"}
+{"text": "ຝົນຕົກ ສະໜາມມື່ນ ເຕະມ່ວນຄັກ", "near": "general"}
+{"text": "ເປື້ອນໝົດໂຕ ເມືອເຮືອນຖືກແມ່ຮ້າຍ", "near": "general"}
+{"text": "ຄູຝຶກບອກວ່າລູກມີພອນສະຫວັນ", "near": "general"}
+{"text": "ຢາກໃຫ້ລູກເຂົ້າສູນຝຶກບານເຕະ", "near": "general"}
+{"text": "ບານໂລກປີນີ້ຈັດຢູ່ໃສ", "near": "general"}
+{"text": "ເບິ່ງບານເດິກ ມື້ອື່ນໄປວຽກບໍ່ໄຫວ", "near": "general"}
+{"text": "ບານຈົບແລ້ວ ນອນບໍ່ຫຼັບ ທີມຮັກເສຍ", "near": "general"}
+{"text": "ເຈົ້າແທງຜົນບໍ່ຖືກອີກແລ້ວ ລ້ຽງເຂົ້າເດີ້", "near": "general"}
+{"text": "ພະນັນບານຢ່າຫຼິ້ນເດີ້ ໝົດໂຕມາຫຼາຍຄົນແລ້ວ", "near": "general"}
+{"text": "ຊ່ວງເຮືອກະເປັນກິລາ ຝຶກໜັກຄືກັນ", "near": "general"}
+{"text": "ພາຍເຮືອພ້ອມກັນຫ້າສິບຄົນ ຕ້ອງໃຈດຽວກັນ", "near": "general"}
+{"text": "ມື້ແລງນີ້ເຮັດຫຍັງກິນດີ", "near": "general"}
+{"text": "ມີຫຍັງຢູ່ໃນຕູ້ເຢັນແດ່", "near": "general"}
+{"text": "ມີໄຂ່ ກັບຜັກກາດໜ້ອຍໜຶ່ງ", "near": "general"}
+{"text": "ຈືນໄຂ່ກິນກະໄດ້ ງ່າຍໆ", "near": "general"}
+{"text": "ຢາກກິນລາບ ໄປຊື້ຊີ້ນມາແດ່", "near": "general"}
+{"text": "ແຊ່ເຂົ້າໜຽວແລ້ວບໍ່", "near": "general"}
+{"text": "ລືມແຊ່ ມື້ອື່ນເຊົ້າບໍ່ມີເຂົ້າໜຶ້ງ", "near": "general"}
+{"text": "ໜຶ້ງເຂົ້າສຸກແລ້ວ ສ່າຍເຂົ້າແດ່", "near": "general"}
+{"text": "ເອົາເຂົ້າໃສ່ຕິບໄວ້ ຊິບໍ່ແຂງ", "near": "general"}
+{"text": "ຫຸງເຂົ້າຈ້າວຈອກໜຶ່ງພໍ", "near": "general"}
+{"text": "ຕັ້ງໝໍ້ນ້ຳໄວ້ ຊິຕົ້ມຜັກ", "near": "general"}
+{"text": "ນ້ຳຟົດແລ້ວ ເອົາຜັກລົງ", "near": "general"}
+{"text": "ເບົາໄຟແດ່ ຊິໄໝ້", "near": "general"}
+{"text": "ໄໝ້ແລ້ວ ໄດ້ກິ່ນບໍ່", "near": "general"}
+{"text": "ຊີມເບິ່ງ ເຄັມບໍ່", "near": "general"}
+{"text": "ຈືດໄປ ເພີ່ມນ້ຳປາອີກໜ້ອຍໜຶ່ງ", "near": "general"}
+{"text": "ເຄັມໂພດ ຕື່ມນ້ຳລົງ", "near": "general"}
+{"text": "ສົ້ມບໍ່ພໍ ບີບໝາກນາວຕື່ມ", "near": "general"}
+{"text": "ເຜັດບໍ່ ລູກກິນໄດ້ບໍ່", "near": "general"}
+{"text": "ແຍກຂອງລູກອອກກ່ອນ ຈຶ່ງໃສ່ໝາກເຜັດ", "near": "general"}
+{"text": "ປອກກະທຽມໃຫ້ແດ່ ຫ້າກີບ", "near": "general"}
+{"text": "ຊອຍຫົວສີໄຄບາງໆ", "near": "general"}
+{"text": "ຕຳໝາກເຜັດກັບກະທຽມໃຫ້ມຸ່ນ", "near": "general"}
+{"text": "ຄົກກັບສາກຢູ່ໃສ", "near": "general"}
+{"text": "ລ້າງຜັກໃຫ້ສະອາດ ແຊ່ນ້ຳເກືອໄວ້", "near": "general"}
+{"text": "ຟັກຊີ້ນໃຫ້ມຸ່ນໆ ເຮັດລາບ", "near": "general"}
+{"text": "ຂົ້ວເຂົ້າຄົ່ວແລ້ວບໍ່ ລາບບໍ່ມີເຂົ້າຄົ່ວບໍ່ຫອມ", "near": "general"}
+{"text": "ໃສ່ຜັກຫອມລາບ ກັບໃບຂີ້ຫູດ", "near": "general"}
+{"text": "ປາແດກໝົດໄຫແລ້ວ ຕ້ອງຂໍແມ່ຕູ້", "near": "general"}
+{"text": "ແຈ່ວໝາກເລັ່ນ ຈີ່ໝາກເລັ່ນກ່ອນ", "near": "general"}
+{"text": "ປີ້ງປາເທິງເຕົາຖ່ານ ຫອມກວ່າ", "near": "general"}
+{"text": "ດັງໄຟແດ່ ຖ່ານຢູ່ໃນຖົງ", "near": "general"}
+{"text": "ພັດເຕົາແດ່ ໄຟຊິມອດ", "near": "general"}
+{"text": "ແກັສໝົດ ໂທເອີ້ນເຂົາມາສົ່ງແດ່", "near": "general"}
+{"text": "ໝໍ້ຫຸງເຂົ້າເສຍ ກົດແລ້ວບໍ່ຕິດ", "near": "general"}
+{"text": "ນ້ຳມັນພືດໝົດ ໃຊ້ນ້ຳມັນໝູແທນ", "near": "general"}
+{"text": "ແກງໜໍ່ໄມ້ໃສ່ຢານາງ ຕ້ອງຄັ້ນໃບກ່ອນ", "near": "general"}
+{"text": "ອໍ່ຫຼາມໃສ່ສະຄ້ານ ເຜັດຮ້ອນດີ", "near": "general"}
+{"text": "ຕຳໝາກຫຸ່ງເອງ ຕຳບໍ່ແຊບຄືແມ່ຄ້າ", "near": "general"}
+{"text": "ຂູດໝາກຫຸ່ງໃຫ້ແດ່", "near": "general"}
+{"text": "ໜຶ້ງປາໃສ່ໝາກນາວ ສິບຫ້ານາທີພໍ", "near": "general"}
+{"text": "ຕົ້ມໄກ່ໃສ່ໃບໝາກຂາມອ່ອນ ສົ້ມໆ ຊົດຄ່ອງຄໍ", "near": "general"}
+{"text": "ເຂົ້າປຽກເຮັດເສັ້ນເອງ ໜຽວດີ", "near": "general"}
+{"text": "ຫໍ່ເຂົ້າຕົ້ມໃສ່ກ້ວຍ ມັດໃຫ້ແໜ້ນ", "near": "general"}
+{"text": "ກັບຂ້າວແລ້ວ ເອີ້ນພໍ່ມາກິນເຂົ້າ", "near": "general"}
+{"text": "ມາກິນເຂົ້າ ກັບຂ້າວຊິເຢັນ", "near": "general"}
+{"text": "ຕັ້ງພາເຂົ້າແດ່", "near": "general"}
+{"text": "ເອົາຕິບເຂົ້າມາວາງ", "near": "general"}
+{"text": "ຕັກແກງໃສ່ຖ້ວຍໃຫ້ແດ່", "near": "general"}
+{"text": "ແຊບບໍ່ ມື້ນີ້", "near": "general"}
+{"text": "ແຊບ ແມ່ເຮັດຫຍັງກະແຊບ", "near": "general"}
+{"text": "ຕື່ມເຂົ້າອີກບໍ່", "near": "general"}
+{"text": "ກິນແລ້ວເກັບຖ້ວຍໄປລ້າງເດີ້", "near": "general"}
+{"text": "ມື້ນີ້ໃຜລ້າງຖ້ວຍ", "near": "general"}
+{"text": "ຂ້ອຍລ້າງມື້ວານ ມື້ນີ້ຜຽນເຈົ້າ", "near": "general"}
+{"text": "ນ້ຳຢາລ້າງຖ້ວຍໝົດ", "near": "general"}
+{"text": "ຂັດໝໍ້ໃຫ້ສະອາດແດ່ ກົ້ນໄໝ້", "near": "general"}
+{"text": "ຂວ້ຳຖ້ວຍໄວ້ໃຫ້ສະເດັດນ້ຳ", "near": "general"}
+{"text": "ກັບຂ້າວເຫຼືອ ເອົາໃສ່ຕູ້ເຢັນໄວ້", "near": "general"}
+{"text": "ອຸ່ນແກງກ່ອນກິນເດີ້ ຢ້ານບູດ", "near": "general"}
+{"text": "ບູດແລ້ວ ຖິ້ມສາ", "near": "general"}
+{"text": "ຊັກເຄື່ອງແລ້ວບໍ່", "near": "general"}
+{"text": "ຈັກຊັກເຄື່ອງປັ່ນຢູ່", "near": "general"}
+{"text": "ແຍກເຄື່ອງຂາວກັບເຄື່ອງສີ ຢ້ານສີຕົກ", "near": "general"}
+{"text": "ຜົງຊັກຟອກໃສ່ຫຼາຍໂພດ ຟອງເຕັມ", "near": "general"}
+{"text": "ເອົາເຄື່ອງໄປຕາກແດ່ ແດດອອກແລ້ວ", "near": "general"}
+{"text": "ຝົນມາ ເກັບເຄື່ອງໄວໆ", "near": "general"}
+{"text": "ເຄື່ອງແຫ້ງແລ້ວ ເກັບມາພັບ", "near": "general"}
+{"text": "ລີດເສື້ອໃຫ້ແດ່ ມື້ອື່ນມີປະຊຸມ", "near": "general"}
+{"text": "ເຕົາລີດຮ້ອນໂພດ ເສື້ອໄໝ້ເປັນຮູ", "near": "general"}
+{"text": "ສິ້ນໄໝຕ້ອງຊັກມື ຢ່າເອົາລົງຈັກ", "near": "general"}
+{"text": "ກະດຸມເສື້ອຫຼຸດ ຫຍິບໃຫ້ແດ່", "near": "general"}
+{"text": "ປັດເຮືອນແລ້ວບໍ່", "near": "general"}
+{"text": "ຟອຍຢູ່ໃສ", "near": "general"}
+{"text": "ຖູເຮືອນນຳ ຂີ້ຝຸ່ນຫຼາຍ", "near": "general"}
+{"text": "ເຊັດໂຕະກິນເຂົ້າແດ່ ໜຽວໆ", "near": "general"}
+{"text": "ເຊັດປ່ອງຢ້ຽມ ປີໃໝ່ຊິມາແລ້ວ", "near": "general"}
+{"text": "ອະນາໄມເຮືອນຄັ້ງໃຫຍ່ ຕ້ອນຮັບປີໃໝ່", "near": "general"}
+{"text": "ລ້າງຫ້ອງນ້ຳແດ່ ມື່ນແລ້ວ", "near": "general"}
+{"text": "ເອົາຂີ້ເຫຍື້ອໄປຖິ້ມ ລົດມາເກັບມື້ອື່ນເຊົ້າ", "near": "general"}
+{"text": "ມັດປາກຖົງໃຫ້ແໜ້ນ ໝາຊິມາຄຸ້ຍ", "near": "general"}
+{"text": "ປູບ່ອນນອນ ປ່ຽນຜ້າປູໃໝ່", "near": "general"}
+{"text": "ຕາກໝອນຕາກຜ້າຫົ່ມ ແດດດີ", "near": "general"}
+{"text": "ຈັດຕູ້ເສື້ອຜ້າ ເສື້ອເກົ່າເອົາໄປບໍລິຈາກ", "near": "general"}
+{"text": "ຫົດຕົ້ນໄມ້ແດ່ ໃບຫ່ຽວໝົດແລ້ວ", "near": "general"}
+{"text": "ຕັດຫຍ້າໜ້າເຮືອນ ຍາວແລ້ວ ຢ້ານງູ", "near": "general"}
+{"text": "ກວາດໃບໄມ້ຢູ່ເດີ່ນບ້ານ", "near": "general"}
+{"text": "ໃຫ້ອາຫານໝາແລ້ວບໍ່", "near": "general"}
+{"text": "ແມວລັກກິນປາ ຢູ່ເທິງໂຕະ", "near": "general"}
+{"text": "ປິດຝາຊີໄວ້ ແມງວັນຕອມ", "near": "general"}
+{"text": "ມົດຂຶ້ນນ້ຳຕານ ປິດຝາບໍ່ແໜ້ນ", "near": "general"}
+{"text": "ໜູກັດຖົງເຂົ້າສານ ຕ້ອງຊື້ກັບດັກ", "near": "general"}
+{"text": "ແມງສາບເຕັມເຮືອນຄົວ ສີດຢາແດ່", "near": "general"}
+{"text": "ຫຼອດໄຟຂາດ ປ່ຽນໃຫ້ແດ່", "near": "general"}
+{"text": "ກັອກນ້ຳຮົ່ວ ຢອດໝົດຄືນ", "near": "general"}
+{"text": "ທໍ່ນ້ຳອ່າງລ້າງຖ້ວຍຕັນ", "near": "general"}
+{"text": "ເອີ້ນຊ່າງມາແປງ ຫຼືແປງເອງ", "near": "general"}
+{"text": "ປະຕູດັງອ໊ອດໆ ຢອດນ້ຳມັນແດ່", "near": "general"}
+{"text": "ຕອກຕະປູໃຫ້ແດ່ ຊິຫ້ອຍຮູບ", "near": "general"}
+{"text": "ຍ້າຍຕູ້ນີ້ໄປທາງພຸ້ນ ຊ່ວຍຍົກແດ່", "near": "general"}
+{"text": "ໜັກແທ້ ນັບສາມແລ້ວຍົກ", "near": "general"}
+{"text": "ປິດໄຟແດ່ ບໍ່ມີຄົນຢູ່ໃນຫ້ອງ", "near": "general"}
+{"text": "ປິດນ້ຳໃຫ້ສະໜິດ ຄ່ານ້ຳຂຶ້ນ", "near": "general"}
+{"text": "ອັດປະຕູເຮືອນແລ້ວບໍ່ ກ່ອນນອນ", "near": "general"}
+{"text": "ລັອກປະຕູຮົ້ວນຳ", "near": "general"}
+{"text": "ຖອດປັກສຽບກ່ອນອອກຈາກເຮືອນ", "near": "general"}
+{"text": "ສຸກແລ້ວ", "near": "general"}
+{"text": "ຍັງບໍ່ສຸກ", "near": "general"}
+{"text": "ພໍດີ", "near": "general"}
+{"text": "ຫອມ", "near": "general"}
+{"text": "ແຊບ", "near": "general"}
+{"text": "ຈືດ", "near": "general"}
+{"text": "ເຄັມ", "near": "general"}
+{"text": "ສົ້ມໂພດ", "near": "general"}
+{"text": "ຫວານໄປ", "near": "general"}
+{"text": "ຂົມໜ້ອຍໜຶ່ງ", "near": "general"}
+{"text": "ຮ້ອນເດີ້ ລະວັງ", "near": "general"}
+{"text": "ເຢັນແລ້ວ", "near": "general"}
+{"text": "ໝົດແລ້ວ", "near": "general"}
+{"text": "ຍັງມີຢູ່", "near": "general"}
+{"text": "ເອົາອີກບໍ່", "near": "general"}
+{"text": "ລ້າງແລ້ວ", "near": "general"}
+{"text": "ຕາກແລ້ວ", "near": "general"}
+{"text": "ແຫ້ງແລ້ວບໍ່", "near": "general"}
+{"text": "ເປື້ອນໝົດ", "near": "general"}
+{"text": "ສະອາດແລ້ວ", "near": "general"}
+{"text": "ສອນເຮັດຕຳໝາກຫຸ່ງແດ່ ເອື້ອຍ", "near": "general"}
+{"text": "ໃສ່ຫຍັງກ່ອນ ໝາກເຜັດ ຫຼືກະທຽມ", "near": "general"}
+{"text": "ປາແດກໃສ່ຈັກບ່ວງ", "near": "general"}
+{"text": "ຕາມໃຈມັກ ແຕ່ຢ່າຫຼາຍ ມັນເຄັມ", "near": "general"}
+{"text": "ອາຫານລາວໃຊ້ຜັກຫຼາຍ ກິນແລ້ວດີຕໍ່ສຸຂະພາບ", "near": "general"}
+{"text": "ແມ່ ສູດແຈ່ວບອງຂອງແມ່ເຮັດຈັ່ງໃດ", "near": "general"}
+{"text": "ກະຕາເອົາ ບໍ່ເຄີຍຊັ່ງ ຊີມໄປປຸງໄປ", "near": "general"}
+{"text": "ລູກເຂີຍເຮັດກິນເກັ່ງ ແມ່ເຖົ້າຍ້ອງ", "near": "general"}
+{"text": "ຜົວຂ້ອຍຕົ້ມໄຂ່ຍັງໄໝ້", "near": "general"}
+{"text": "ມື້ນີ້ຂີ້ຄ້ານເຮັດ ສັ່ງມາກິນເນາະ", "near": "general"}
+{"text": "ກິນນອກບ້ານເລື້ອຍເປືອງເງິນ ເຮັດກິນເອງປະຢັດກວ່າ", "near": "general"}
+{"text": "ຊ່ວຍແດ່ ມີຄົນເປັນລົມ", "near": "general"}
+{"text": "ໃຜກະໄດ້ ຊ່ວຍແດ່", "near": "general"}
+{"text": "ໂທເອີ້ນລົດໂຮງໝໍແດ່", "near": "general"}
+{"text": "ໂທໜຶ່ງໜຶ່ງເກົ້າຫ້າ ໄວໆ", "near": "general"}
+{"text": "ເບີກູ້ໄພວຽງຈັນແມ່ນໜຶ່ງຫົກສອງສາມ", "near": "general"}
+{"text": "ໂທຫາຕຳຫຼວດແດ່", "near": "general"}
+{"text": "ຕຳຫຼວດ ທາງນີ້", "near": "general"}
+{"text": "ໄຟໄໝ້", "near": "general"}
+{"text": "ໄຟໄໝ້ເຮືອນ ອອກມາໄວໆ", "near": "general"}
+{"text": "ໂທເອີ້ນລົດດັບເພີງ ໜຶ່ງໜຶ່ງເກົ້າສູນ", "near": "general"}
+{"text": "ຍັງມີຄົນຢູ່ໃນເຮືອນບໍ່", "near": "general"}
+{"text": "ເດັກນ້ອຍຍັງຢູ່ຊັ້ນເທິງ", "near": "general"}
+{"text": "ຢ່າເຂົ້າໄປ ອັນຕະລາຍ", "near": "general"}
+{"text": "ຕັດໄຟກ່ອນ ປິດແກັສ", "near": "general"}
+{"text": "ເອົານ້ຳມາ ໄວໆ", "near": "general"}
+{"text": "ຖອຍອອກໄປ ຖັງແກັສຊິລະເບີດ", "near": "general"}
+{"text": "ລົດຕຳກັນ", "near": "general"}
+{"text": "ມີຄົນເຈັບ ເລືອດອອກຫຼາຍ", "near": "general"}
+{"text": "ຢ່າເຄື່ອນຍ້າຍລາວ ຖ້າລົດໂຮງໝໍມາ", "near": "general"}
+{"text": "ລາວຍັງຫາຍໃຈຢູ່ບໍ່", "near": "general"}
+{"text": "ຍັງຮູ້ສຶກໂຕຢູ່ ເອີ້ນແລ້ວຕອບ", "near": "general"}
+{"text": "ໝົດສະຕິ ເອີ້ນບໍ່ຕື່ນ", "near": "general"}
+{"text": "ເອົາຜ້າກົດບາດໄວ້ ຫ້າມເລືອດ", "near": "general"}
+{"text": "ຂາຄືຊິຫັກ ຢ່າຂະຫຍັບ", "near": "general"}
+{"text": "ຂ້ອຍຖືກລົດຕຳ ຂີ່ລົດຈັກມາ", "near": "general"}
+{"text": "ຄົນຂັບໜີໄປແລ້ວ ຈື່ທະບຽນໄດ້ບໍ່", "near": "general"}
+{"text": "ຖ່າຍຮູບໄວ້ເປັນຫຼັກຖານ", "near": "general"}
+{"text": "ໂທຫາປະກັນໄພ ຢ່າຟ້າວຍ້າຍລົດ", "near": "general"}
+{"text": "ຂີ້ລັກ", "near": "general"}
+{"text": "ຈັບຂີ້ລັກແດ່", "near": "general"}
+{"text": "ມັນຍາດກະເປົາຂ້ອຍ ແລ່ນໄປທາງພຸ້ນ", "near": "general"}
+{"text": "ຂີ່ລົດຈັກສີແດງ ໃສ່ເສື້ອດຳ", "near": "general"}
+{"text": "ກະເປົາເງິນຂ້ອຍເສຍ", "near": "general"}
+{"text": "ຖືກລ້ວງກະເປົາຢູ່ຕະຫຼາດ", "near": "general"}
+{"text": "ໂທລະສັບເສຍ ລືມໄວ້ເທິງຕຸກຕຸກ", "near": "general"}
+{"text": "ພາສປອດຂ້ອຍເສຍ ເຮັດຈັ່ງໃດດີ", "near": "general"}
+{"text": "ຕ້ອງໄປແຈ້ງຄວາມຢູ່ໜ່ວຍຕຳຫຼວດກ່ອນ", "near": "general"}
+{"text": "ຕຳຫຼວດທ່ອງທ່ຽວຢູ່ໃສ", "near": "general"}
+{"text": "ຂໍໃບແຈ້ງຄວາມແດ່ ເອົາໄປສະຖານທູດ", "near": "general"}
+{"text": "ສະຖານທູດຈີນຢູ່ໃສ ເບີໂທເທົ່າໃດ", "near": "general"}
+{"text": "ບັດທະນາຄານເສຍ ໂທອາຍັດບັດໄວໆ", "near": "general"}
+{"text": "ຫ້ອງຖືກງັດ ເຄື່ອງເສຍຫຼາຍຢ່າງ", "near": "general"}
+{"text": "ມີຄົນຍ່າງຕາມຂ້ອຍ ຢ້ານ", "near": "general"}
+{"text": "ເຂົ້າໄປໃນຮ້ານກ່ອນ ບ່ອນມີຄົນຫຼາຍ", "near": "general"}
+{"text": "ປ່ອຍຂ້ອຍ", "near": "general"}
+{"text": "ຢ່າເຂົ້າມາໃກ້", "near": "general"}
+{"text": "ຂ້ອຍຊິໂທຫາຕຳຫຼວດ", "near": "general"}
+{"text": "ລູກຂ້ອຍຫາຍ ຊ່ວຍຊອກແດ່", "near": "general"}
+{"text": "ໃສ່ເສື້ອສີຫຍັງ ອາຍຸຈັກປີ", "near": "general"}
+{"text": "ເສື້ອສີເຫຼືອງ ຫ້າປີ ຜົມສັ້ນ", "near": "general"}
+{"text": "ຫາຍຢູ່ບ່ອນໃດ ດົນປານໃດແລ້ວ", "near": "general"}
+{"text": "ປະກາດສຽງຕາມສາຍໃຫ້ແດ່", "near": "general"}
+{"text": "ເຫັນແລ້ວ ຢູ່ຮ້ານຂອງຫຼິ້ນ", "near": "general"}
+{"text": "ຂອບໃຈຫຼາຍໆ ໃຈຫາຍໃຈຄວ່ຳໝົດ", "near": "general"}
+{"text": "ຂ້ອຍຫຼົງກັບໝູ່ ໂທລະສັບແບັດໝົດ", "near": "general"}
+{"text": "ຂໍຢືມໂທລະສັບໂທຫາໝູ່ແດ່ ບຶດດຽວ", "near": "general"}
+{"text": "ຂ້ອຍເວົ້າລາວບໍ່ໄດ້ ຊ່ວຍເວົ້ານຳເພິ່ນແດ່", "near": "general"}
+{"text": "ມີໃຜເວົ້າພາສາຈີນໄດ້ບໍ່", "near": "general"}
+{"text": "ພາຂ້ອຍໄປໂຮງໝໍແດ່ ເຈັບທ້ອງຫຼາຍ", "near": "general"}
+{"text": "ໂຮງໝໍໃກ້ສຸດຢູ່ໃສ", "near": "general"}
+{"text": "ໝູ່ຂ້ອຍແພ້ອາຫານ ຫາຍໃຈບໍ່ອອກ", "near": "general"}
+{"text": "ລາວເປັນໂລກຫົວໃຈ ຢາຢູ່ໃນກະເປົາ", "near": "general"}
+{"text": "ເດັກຕິດຄໍ ເຂົ້າໜົມຄາຄໍ", "near": "general"}
+{"text": "ຕົບຫຼັງແຮງໆ ກົ້ມໂຕລົງ", "near": "general"}
+{"text": "ອອກແລ້ວ ຫາຍໃຈໄດ້ແລ້ວ", "near": "general"}
+{"text": "ງູກັດ ງູສີຂຽວ", "near": "general"}
+{"text": "ຢ່າແລ່ນ ຢູ່ຊື່ໆ ມັດເໜືອບາດໄວ້ບໍ່ແໜ້ນໂພດ", "near": "general"}
+{"text": "ຟ້າວໄປໂຮງໝໍ ຈື່ລັກສະນະງູໄວ້", "near": "general"}
+{"text": "ໝາວໍ້ກັດ ລ້າງບາດດ້ວຍສະບູ ແລ້ວໄປສັກຢາ", "near": "general"}
+{"text": "ມີຄົນຈົມນ້ຳ", "near": "general"}
+{"text": "ໃຜລອຍນ້ຳເປັນ ຊ່ວຍແດ່", "near": "general"}
+{"text": "ໂຍນຫ່ວງຢາງໃຫ້ ຢ່າໂດດລົງໄປເອງ", "near": "general"}
+{"text": "ເອົາຂຶ້ນມາແລ້ວ ປໍ້າຫົວໃຈເປັນບໍ່", "near": "general"}
+{"text": "ເຮືອຫຼົ້ມ ຢູ່ກາງນ້ຳຂອງ", "near": "general"}
+{"text": "ໄຟຟ້າຊັອດ ຢ່າຈັບໂຕລາວ ຕັດໄຟກ່ອນ", "near": "general"}
+{"text": "ສາຍໄຟຂາດຕົກລົງທາງ ຢ່າເຂົ້າໃກ້", "near": "general"}
+{"text": "ນ້ຳຖ້ວມໄວ ຂຶ້ນບ່ອນສູງໄວໆ", "near": "general"}
+{"text": "ອົບພະຍົບໄປໂຮງຮຽນ ເຂົາຕັ້ງສູນຢູ່ຫັ້ນ", "near": "general"}
+{"text": "ເອົາແຕ່ເອກະສານກັບຂອງສຳຄັນ ປະອັນອື່ນໄວ້", "near": "general"}
+{"text": "ດິນເຈື່ອນປິດທາງ ລົດຄ້າງຢູ່ກາງພູ", "near": "general"}
+{"text": "ແຜ່ນດິນໄຫວ ອອກຈາກຕຶກໄວໆ", "near": "general"}
+{"text": "ຢ່າໃຊ້ລິບ ລົງຂັ້ນໄດ", "near": "general"}
+{"text": "ລົດເສຍຢູ່ກາງທາງ ບໍ່ມີສັນຍານໂທລະສັບ", "near": "general"}
+{"text": "ໂບກລົດຂໍຄວາມຊ່ວຍເຫຼືອ", "near": "general"}
+{"text": "ອ້າຍ ຊ່ວຍແກ່ລົດໄປຮອດບ້ານໜ້າແດ່", "near": "general"}
+{"text": "ນ້ຳມັນໝົດ ຢູ່ໃກ້ໆນີ້ມີຂາຍນ້ຳມັນຂວດບໍ່", "near": "general"}
+{"text": "ລົດຕົກຮ່ອງ ຊ່ວຍຍູ້ແດ່", "near": "general"}
+{"text": "ໜຶ່ງ ສອງ ສາມ ຍູ້", "near": "general"}
+{"text": "ຂຶ້ນແລ້ວ ຂອບໃຈຫຼາຍໆ ອ້າຍ", "near": "general"}
+{"text": "ຕິດຢູ່ໃນລິບ ກົດປຸ່ມສຸກເສີນແລ້ວ", "near": "general"}
+{"text": "ລັອກກະແຈໄວ້ໃນລົດ ເຮັດຈັ່ງໃດ", "near": "general"}
+{"text": "ກະແຈເຮືອນເສຍ ເຂົ້າບໍ່ໄດ້ ເອີ້ນຊ່າງກະແຈ", "near": "general"}
+{"text": "ຕົກຍົນ ຖ້ຽວຕໍ່ໄປມີຈັກໂມງ", "near": "general"}
+{"text": "ຕົກລົດ ຖ້ຽວສຸດທ້າຍອອກໄປແລ້ວ", "near": "general"}
+{"text": "ວີຊາໝົດອາຍຸມື້ນີ້ ຕ້ອງເຮັດຈັ່ງໃດ", "near": "general"}
+{"text": "ຢູ່ເກີນກຳນົດ ຖືກປັບມື້ລະເທົ່າໃດ", "near": "general"}
+{"text": "ຕຳຫຼວດຈັບລົດ ບໍ່ມີໃບຂັບຂີ່", "near": "general"}
+{"text": "ປັບເທົ່າໃດ ຂໍໃບບິນນຳແດ່", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ໄດ້ເຮັດຜິດ ຂໍເອີ້ນລ່າມ", "near": "general"}
+{"text": "ຂໍໂທຫາສະຖານທູດກ່ອນ", "near": "general"}
+{"text": "ເປັນຫຍັງບໍ່", "near": "general"}
+{"text": "ເຈັບບ່ອນໃດ", "near": "general"}
+{"text": "ລຸກໄດ້ບໍ່", "near": "general"}
+{"text": "ຍ່າງໄຫວບໍ່", "near": "general"}
+{"text": "ນັ່ງລົງກ່ອນ", "near": "general"}
+{"text": "ຢ່າຕົກໃຈ", "near": "general"}
+{"text": "ໃຈເຢັນໆ", "near": "general"}
+{"text": "ບໍ່ຕ້ອງຢ້ານ", "near": "general"}
+{"text": "ປອດໄພແລ້ວ", "near": "general"}
+{"text": "ຟ້າວແດ່", "near": "general"}
+{"text": "ລະວັງ", "near": "general"}
+{"text": "ຢຸດ", "near": "general"}
+{"text": "ຢ່າ", "near": "general"}
+{"text": "ແລ່ນ", "near": "general"}
+{"text": "ໜີໄວ", "near": "general"}
+{"text": "ທາງນີ້ໆ", "near": "general"}
+{"text": "ມາຊ່ວຍແດ່", "near": "general"}
+{"text": "ໂທແລ້ວ", "near": "general"}
+{"text": "ກຳລັງມາ", "near": "general"}
+{"text": "ລົດມາແລ້ວ", "near": "general"}
+{"text": "ຢູ່ໃສ ບອກທີ່ຢູ່ແດ່", "near": "general"}
+{"text": "ຢູ່ໜ້າວັດ ໃກ້ໆຕະຫຼາດ ບ້ານໂພນທັນ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ຮູ້ວ່ານີ້ແມ່ນບ່ອນໃດ ມີປ້າຍຮ້ານສີຟ້າ", "near": "general"}
+{"text": "ຖ້າຢູ່ຫັ້ນ ຢ່າໄປໃສ ຂ້ອຍກຳລັງໄປ", "near": "general"}
+{"text": "ເປີດໄຟກະພິບໄວ້ ຊິໄດ້ເຫັນ", "near": "general"}
+{"text": "ມີຢາສາມັນປະຈຳບ້ານບໍ່ ເອົາມາແດ່", "near": "general"}
+{"text": "ກ່ອງປະຖົມພະຍາບານຢູ່ໃສ", "near": "general"}
+{"text": "ໂທຫາພໍ່ແມ່ລາວແດ່ ເບີຢູ່ໃນມືຖື", "near": "general"}
+{"text": "ຕິດຕໍ່ຍາດພີ່ນ້ອງໄດ້ແລ້ວ ກຳລັງມາ", "near": "general"}
+{"text": "ທ່ານໝໍ ລາວເປັນຈັ່ງໃດແດ່", "near": "general"}
+{"text": "ພົ້ນຂີດອັນຕະລາຍແລ້ວ ບໍ່ຕ້ອງຫ່ວງ", "near": "general"}
+{"text": "ຂອບໃຈທີ່ຊ່ວຍຊີວິດ ບໍ່ຮູ້ຊິຕອບແທນຈັ່ງໃດ", "near": "general"}
+{"text": "ບໍ່ເປັນຫຍັງ ຄົນເຮົາຕ້ອງຊ່ວຍກັນ", "near": "general"}
+{"text": "ຂໍນ້ຳແດ່ ຫິວນ້ຳຫຼາຍ ຍ່າງມາໄກ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່ມີເງິນຕິດໂຕ ກະເປົາເສຍ ຂໍຢືມຄ່າລົດແດ່", "near": "general"}
+{"text": "ຂໍພັກຢູ່ນີ້ຄືນໜຶ່ງໄດ້ບໍ່ ລົດເສຍ ໄປຕໍ່ບໍ່ໄດ້", "near": "general"}
+{"text": "ໄດ້ ເຂົ້າມາ ນອນຢູ່ເຮືອນລຸງນີ້ແຫຼະ", "near": "general"}
+{"text": "ມືດແລ້ວ ທາງປ່ຽວ ຢ່າໄປຜູ້ດຽວ", "near": "general"}
+{"text": "ໃຫ້ອ້າຍໄປສົ່ງ ປອດໄພກວ່າ", "near": "general"}
+{"text": "ເອີ ແມ່ນ", "near": "general"}
+{"text": "ບໍ່ດອກ", "near": "general"}
+{"text": "ບໍ່ແມ່ນດອກ", "near": "general"}
+{"text": "ແມ່ນຕິ", "near": "general"}
+{"text": "ແມ່ນບໍ່", "near": "general"}
+{"text": "ແມ່ນຫວາ", "near": "general"}
+{"text": "ບໍ່ຮູ້", "near": "general"}
+{"text": "ບໍ່ຮູ້ຄືກັນ", "near": "general"}
+{"text": "ຮູ້ແລ້ວ", "near": "general"}
+{"text": "ຮູ້ຢູ່", "near": "general"}
+{"text": "ຈັກແລ້ວ", "near": "general"}
+{"text": "ຈັກເດ້", "near": "general"}
+{"text": "ໃຜວ່າ", "near": "general"}
+{"text": "ໃຜນໍ", "near": "general"}
+{"text": "ຫຍັງນໍ", "near": "general"}
+{"text": "ແມ່ນຫຍັງ", "near": "general"}
+{"text": "ອັນໃດ", "near": "general"}
+{"text": "ຢູ່ໃສນໍ", "near": "general"}
+{"text": "ເມື່ອໃດ", "near": "general"}
+{"text": "ຈັກໂມງແລ້ວ", "near": "general"}
+{"text": "ເປັນຫຍັງ", "near": "general"}
+{"text": "ຍ້ອນຫຍັງ", "near": "general"}
+{"text": "ຈັ່ງໃດ", "near": "general"}
+{"text": "ແນວໃດ", "near": "general"}
+{"text": "ແລ້ວເດ", "near": "general"}
+{"text": "ຫັ້ນເດ", "near": "general"}
+{"text": "ນີ້ເດ", "near": "general"}
+{"text": "ນີ້ແຫຼະ", "near": "general"}
+{"text": "ຫັ້ນແຫຼະ", "near": "general"}
+{"text": "ຈັ່ງຊີ້ແຫຼະ", "near": "general"}
+{"text": "ຈັ່ງຊັ້ນຕິ", "near": "general"}
+{"text": "ຈັ່ງຊັ້ນກະດີ", "near": "general"}
+{"text": "ດີແລ້ວ", "near": "general"}
+{"text": "ດີຫຼາຍ", "near": "general"}
+{"text": "ດີແທ້", "near": "general"}
+{"text": "ບໍ່ດີ", "near": "general"}
+{"text": "ບໍ່ດີປານໃດ", "near": "general"}
+{"text": "ກະດີຢູ່", "near": "general"}
+{"text": "ພໍໃຊ້ໄດ້", "near": "general"}
+{"text": "ໃຊ້ໄດ້", "near": "general"}
+{"text": "ໃຊ້ບໍ່ໄດ້", "near": "general"}
+{"text": "ໄດ້ຢູ່", "near": "general"}
+{"text": "ໄດ້ບໍ່", "near": "general"}
+{"text": "ບໍ່ໄດ້ດອກ", "near": "general"}
+{"text": "ຄືຊິໄດ້", "near": "general"}
+{"text": "ຄືຊິບໍ່ໄດ້", "near": "general"}
+{"text": "ຍາກຢູ່", "near": "general"}
+{"text": "ງ່າຍໆ", "near": "general"}
+{"text": "ບໍ່ຍາກ", "near": "general"}
+{"text": "ຍາກແທ້", "near": "general"}
+{"text": "ມາແມະ", "near": "general"}
+{"text": "ໄປສາ", "near": "general"}
+{"text": "ໄປເທາະ", "near": "general"}
+{"text": "ໄປກັນ", "near": "general"}
+{"text": "ໄປບໍ່", "near": "general"}
+{"text": "ບໍ່ໄປດອກ", "near": "general"}
+{"text": "ໄປຢູ່", "near": "general"}
+{"text": "ມາບໍ່", "near": "general"}
+{"text": "ມາຢູ່", "near": "general"}
+{"text": "ຊິມາ", "near": "general"}
+{"text": "ບໍ່ມາ", "near": "general"}
+{"text": "ຖ້າຢູ່", "near": "general"}
+{"text": "ຖ້າກ່ອນເດີ້", "near": "general"}
+{"text": "ຖ້າດົນແລ້ວ", "near": "general"}
+{"text": "ດົນແທ້", "near": "general"}
+{"text": "ໄວແທ້", "near": "general"}
+{"text": "ຊ້າແທ້", "near": "general"}
+{"text": "ຟ້າວຫຍັງ", "near": "general"}
+{"text": "ບໍ່ຟ້າວ", "near": "general"}
+{"text": "ຄ່ອຍໆເດີ້", "near": "general"}
+{"text": "ຄ່ອຍໄປ", "near": "general"}
+{"text": "ເອົາເທາະ", "near": "general"}
+{"text": "ເອົາໂລດ", "near": "general"}
+{"text": "ເອົາຈັ່ງຊີ້", "near": "general"}
+{"text": "ເອົາຈັ່ງໃດ", "near": "general"}
+{"text": "ເອົາມາ", "near": "general"}
+{"text": "ເອົາໄປ", "near": "general"}
+{"text": "ເອົາໃສ່ນີ້", "near": "general"}
+{"text": "ວາງໄວ້ຫັ້ນ", "near": "general"}
+{"text": "ຢູ່ນີ້", "near": "general"}
+{"text": "ຢູ່ຫັ້ນ", "near": "general"}
+{"text": "ຢູ່ພຸ້ນ", "near": "general"}
+{"text": "ຢູ່ເຮືອນ", "near": "general"}
+{"text": "ຢູ່ວຽກ", "near": "general"}
+{"text": "ຢູ່ນອກ", "near": "general"}
+{"text": "ບໍ່ຢູ່", "near": "general"}
+{"text": "ຢູ່ບໍ່", "near": "general"}
+{"text": "ມີບໍ່", "near": "general"}
+{"text": "ມີຢູ່", "near": "general"}
+{"text": "ບໍ່ມີດອກ", "near": "general"}
+{"text": "ໝົດແລ້ວຫວາ", "near": "general"}
+{"text": "ຍັງເຫຼືອ", "near": "general"}
+{"text": "ເຫຼືອໜ້ອຍດຽວ", "near": "general"}
+{"text": "ພໍບໍ່", "near": "general"}
+{"text": "ບໍ່ພໍ", "near": "general"}
+{"text": "ຫຼາຍແທ້", "near": "general"}
+{"text": "ໜ້ອຍແທ້", "near": "general"}
+{"text": "ໜ້ອຍດຽວ", "near": "general"}
+{"text": "ຈັກໜ່ອຍ", "near": "general"}
+{"text": "ອີກຈັກໜ່ອຍ", "near": "general"}
+{"text": "ບຶດດຽວ", "near": "general"}
+{"text": "ດຽວນີ້", "near": "general"}
+{"text": "ດຽວນີ້ເລີຍ", "near": "general"}
+{"text": "ມື້ອື່ນ", "near": "general"}
+{"text": "ມື້ອື່ນເດີ້", "near": "general"}
+{"text": "ມື້ອື່ນເຊົ້າ", "near": "general"}
+{"text": "ມື້ຮື", "near": "general"}
+{"text": "ມື້ວານ", "near": "general"}
+{"text": "ຄືນນີ້", "near": "general"}
+{"text": "ແລງນີ້", "near": "general"}
+{"text": "ເຊົ້ານີ້", "near": "general"}
+{"text": "ອາທິດໜ້າ", "near": "general"}
+{"text": "ເທື່ອໜ້າເດີ້", "near": "general"}
+{"text": "ອີກເທື່ອໜຶ່ງ", "near": "general"}
+{"text": "ເທື່ອທຳອິດ", "near": "general"}
+{"text": "ເທື່ອສຸດທ້າຍ", "near": "general"}
+{"text": "ຄືເກົ່າ", "near": "general"}
+{"text": "ຄືກັນ", "near": "general"}
+{"text": "ຄືກັນເລີຍ", "near": "general"}
+{"text": "ບໍ່ຄືກັນ", "near": "general"}
+{"text": "ຕ່າງກັນ", "near": "general"}
+{"text": "ງາມແທ້", "near": "general"}
+{"text": "ງາມເນາະ", "near": "general"}
+{"text": "ໜ້າຮັກ", "near": "general"}
+{"text": "ເປັນຕາກິນ", "near": "general"}
+{"text": "ເປັນຕາຢ້ານ", "near": "general"}
+{"text": "ເປັນຕາເບື່ອ", "near": "general"}
+{"text": "ຄັກແທ້", "near": "general"}
+{"text": "ຄັກອີ່ຫຼີ", "near": "general"}
+{"text": "ເກັ່ງ", "near": "general"}
+{"text": "ເກັ່ງຫຼາຍ", "near": "general"}
+{"text": "ໂອ້ໂຫ", "near": "general"}
+{"text": "ໂອ໊ຍ ຕາຍ", "near": "general"}
+{"text": "ຕາຍແລ້ວ", "near": "general"}
+{"text": "ແມ່ເອີຍ", "near": "general"}
+{"text": "ໂອ໊ຍ ເຈັບ", "near": "general"}
+{"text": "ເອົ້າ", "near": "general"}
+{"text": "ເອົ້າ ຈັ່ງໃດ", "near": "general"}
+{"text": "ເອີເນາະ", "near": "general"}
+{"text": "ເນາະ", "near": "general"}
+{"text": "ແມ່ນເນາະ", "near": "general"}
+{"text": "ວ່າບໍ່", "near": "general"}
+{"text": "ຄິດຄືກັນ", "near": "general"}
+{"text": "ເຫັນດີ", "near": "general"}
+{"text": "ບໍ່ເຫັນດີ", "near": "general"}
+{"text": "ກະຈັ່ງຊັ້ນແຫຼະ", "near": "general"}
+{"text": "ສົມພໍ", "near": "general"}
+{"text": "ບໍ່ແປກ", "near": "general"}
+{"text": "ແປກແທ້", "near": "general"}
+{"text": "ງົງ", "near": "general"}
+{"text": "ງົງແລ້ວ", "near": "general"}
+{"text": "ຈື່ບໍ່ໄດ້", "near": "general"}
+{"text": "ຈື່ໄດ້", "near": "general"}
+{"text": "ລືມແລ້ວ", "near": "general"}
+{"text": "ລືມໝົດ", "near": "general"}
+{"text": "ນຶກອອກແລ້ວ", "near": "general"}
+{"text": "ນຶກບໍ່ອອກ", "near": "general"}
+{"text": "ເຂົ້າໃຈບໍ່", "near": "general"}
+{"text": "ເຂົ້າໃຈຢູ່", "near": "general"}
+{"text": "ຟັງບໍ່ທັນ", "near": "general"}
+{"text": "ຟັງບໍ່ອອກ", "near": "general"}
+{"text": "ເວົ້າຫຍັງ", "near": "general"}
+{"text": "ເວົ້າໃໝ່", "near": "general"}
+{"text": "ເວົ້າມາ", "near": "general"}
+{"text": "ເວົ້າຕໍ່", "near": "general"}
+{"text": "ບອກມາ", "near": "general"}
+{"text": "ບອກແລ້ວ", "near": "general"}
+{"text": "ຖາມຊື່ໆ", "near": "general"}
+{"text": "ລອງເບິ່ງກ່ອນ", "near": "general"}
+{"text": "ລອງແລ້ວ", "near": "general"}
+{"text": "ເບິ່ງນີ້", "near": "general"}
+{"text": "ເບິ່ງກ່ອນ", "near": "general"}
+{"text": "ເຫັນບໍ່", "near": "general"}
+{"text": "ບໍ່ເຫັນ", "near": "general"}
+{"text": "ເຫັນຢູ່", "near": "general"}
+{"text": "ໄດ້ຍິນຢູ່", "near": "general"}
+{"text": "ບໍ່ໄດ້ຍິນ", "near": "general"}
+{"text": "ມິດແທ້", "near": "general"}
+{"text": "ດັງແທ້", "near": "general"}
+{"text": "ເໝັນແທ້", "near": "general"}
+{"text": "ຫອມແທ້", "near": "general"}
+{"text": "ຫິວແລ້ວ", "near": "general"}
+{"text": "ຫິວນ້ຳ", "near": "general"}
+{"text": "ອີ່ມຢູ່", "near": "general"}
+{"text": "ຢາກກິນ", "near": "general"}
+{"text": "ບໍ່ຢາກກິນ", "near": "general"}
+{"text": "ກິນຫຍັງ", "near": "general"}
+{"text": "ກິນນຳກັນ", "near": "general"}
+{"text": "ກິນເລີຍ", "near": "general"}
+{"text": "ກິນກ່ອນເດີ້", "near": "general"}
+{"text": "ກິນແຊບໆເດີ້", "near": "general"}
+{"text": "ນອນເທາະ", "near": "general"}
+{"text": "ນອນແລ້ວ", "near": "general"}
+{"text": "ຍັງບໍ່ນອນ", "near": "general"}
+{"text": "ນອນບໍ່ຫຼັບ", "near": "general"}
+{"text": "ຕື່ນແລ້ວ", "near": "general"}
+{"text": "ຫາກໍຕື່ນ", "near": "general"}
+{"text": "ງ່ວງແທ້", "near": "general"}
+{"text": "ເມື່ອຍແທ້", "near": "general"}
+{"text": "ບໍ່ເມື່ອຍ", "near": "general"}
+{"text": "ສະບາຍ", "near": "general"}
+{"text": "ສະບາຍໃຈ", "near": "general"}
+{"text": "ບໍ່ສະບາຍໃຈ", "near": "general"}
+{"text": "ດີໃຈ", "near": "general"}
+{"text": "ດີໃຈນຳ", "near": "general"}
+{"text": "ເສຍໃຈ", "near": "general"}
+{"text": "ໃຈຮ້າຍ", "near": "general"}
+{"text": "ຢ້ານ", "near": "general"}
+{"text": "ບໍ່ຢ້ານ", "near": "general"}
+{"text": "ອາຍ", "near": "general"}
+{"text": "ອາຍແທ້", "near": "general"}
+{"text": "ເຫງົາ", "near": "general"}
+{"text": "ຄິດຮອດບ້ານ", "near": "general"}
+{"text": "ເບື່ອ", "near": "general"}
+{"text": "ມ່ວນ", "near": "general"}
+{"text": "ບໍ່ມ່ວນ", "near": "general"}
+{"text": "ຕື່ນເຕັ້ນ", "near": "general"}
+{"text": "ກັງວົນ", "near": "general"}
+{"text": "ຄຽດ", "near": "general"}
+{"text": "ຢ່າຄຽດ", "near": "general"}
+{"text": "ຢ່າຄິດຫຼາຍ", "near": "general"}
+{"text": "ປ່ອຍມັນໄປ", "near": "general"}
+{"text": "ບໍ່ມີບັນຫາ", "near": "general"}
+{"text": "ມີບັນຫາ", "near": "general"}
+{"text": "ບັນຫາຫຍັງ", "near": "general"}
+{"text": "ແກ້ໄດ້", "near": "general"}
+{"text": "ຊ່ວຍບໍ່ໄດ້", "near": "general"}
+{"text": "ຂໍແດ່", "near": "general"}
+{"text": "ຂໍເບິ່ງແດ່", "near": "general"}
+{"text": "ຂໍຢືມແດ່", "near": "general"}
+{"text": "ຂໍຜ່ານແດ່", "near": "general"}
+{"text": "ຂໍນັ່ງແດ່", "near": "general"}
+{"text": "ເຊີນ", "near": "general"}
+{"text": "ເຊີນເລີຍ", "near": "general"}
+{"text": "ຕາມສະບາຍ", "near": "general"}
+{"text": "ແລ້ວແຕ່", "near": "general"}
+{"text": "ຕາມໃຈ", "near": "general"}
+{"text": "ຫຍັງກະໄດ້", "near": "general"}
+{"text": "ອັນໃດກະໄດ້", "near": "general"}
+{"text": "ໃສກະໄດ້", "near": "general"}
+{"text": "ຍາມໃດກະໄດ້", "near": "general"}
+{"text": "ຂ້ອຍເອງ", "near": "general"}
+{"text": "ຂ້ອຍບໍ່", "near": "general"}
+{"text": "ຂ້ອຍນຳ", "near": "general"}
+{"text": "ຂ້ອຍກ່ອນ", "near": "general"}
+{"text": "ເຈົ້າເດ", "near": "general"}
+{"text": "ເຈົ້າກ່ອນ", "near": "general"}
+{"text": "ຂອງໃຜ", "near": "general"}
+{"text": "ຂອງຂ້ອຍ", "near": "general"}
+{"text": "ຂອງເຈົ້າຫວາ", "near": "general"}
+{"text": "ຈັກຄົນ", "near": "general"}
+{"text": "ຜູ້ດຽວ", "near": "general"}
+{"text": "ຜູ້ໃດ", "near": "general"}
+{"text": "ຈັກອັນ", "near": "general"}
+{"text": "ອັນດຽວ", "near": "general"}
+{"text": "ຈັກມື້", "near": "general"}
+{"text": "ສາມມື້", "near": "general"}
+{"text": "ຈັກປີ", "near": "general"}
+{"text": "ດົນປານໃດ", "near": "general"}
+{"text": "ໄກປານໃດ", "near": "general"}
+{"text": "ປານນັ້ນຫວາ", "near": "general"}
+{"text": "ອີ່ຫຼີ", "near": "general"}
+{"text": "ອີ່ຫຼີຕິ", "near": "general"}
+{"text": "ບໍ່ແມ່ນຕິ", "near": "general"}
+{"text": "ເວົ້າຫຼິ້ນ", "near": "general"}
+{"text": "ເວົ້າຫຼິ້ນຫວາ", "near": "general"}
+{"text": "ຢອກຫຼິ້ນ", "near": "general"}
+{"text": "ບໍ່ຕະຫຼົກ", "near": "general"}
+{"text": "ຫົວຫຍັງ", "near": "general"}
+{"text": "ຍິ້ມຫຍັງ", "near": "general"}
+{"text": "ເປັນຫຍັງໄຫ້", "near": "general"}
+{"text": "ຢ່າໄຫ້", "near": "general"}
+{"text": "ໂຊກດີ", "near": "general"}
+{"text": "ຊວຍແທ້", "near": "general"}
+{"text": "ບຸນແທ້", "near": "general"}
+{"text": "ກຳແທ້", "near": "general"}
+{"text": "ຂໍໃຫ້ໂຊກດີ", "near": "general"}
+{"text": "ຂໍໃຫ້ສົມຫວັງ", "near": "general"}
+{"text": "ຂອບໃຈເດີ້", "near": "general"}
+{"text": "ຂອບໃຈຫຼາຍ", "near": "general"}
+{"text": "ດ້ວຍຄວາມຍິນດີ", "near": "general"}
+{"text": "ຍິນດີ", "near": "general"}
+{"text": "ຂໍໂທດ", "near": "general"}
+{"text": "ໂທດເດີ້", "near": "general"}
+{"text": "ຂໍອະໄພ", "near": "general"}
+{"text": "ບໍ່ໄດ້ຕັ້ງໃຈ", "near": "general"}
+{"text": "ສັນຍາ", "near": "general"}
+{"text": "ແນ່ໃຈບໍ່", "near": "general"}
+{"text": "ແນ່ໃຈ", "near": "general"}
+{"text": "ບໍ່ໝັ້ນໃຈ", "near": "general"}
+{"text": "ວ່າໄປ", "near": "general"}
+{"text": "ເອີ ວ່າມາ", "near": "general"}
+{"text": "ຈົບແລ້ວ", "near": "general"}
+{"text": "ເລີ່ມແລ້ວ", "near": "general"}
+{"text": "ເລີ່ມເລີຍ", "near": "general"}
+{"text": "ພ້ອມແລ້ວ", "near": "general"}
+{"text": "ຍັງບໍ່ພ້ອມ", "near": "general"}
+{"text": "ພ້ອມບໍ່", "near": "general"}
+{"text": "ໄປໄດ້", "near": "general"}
+{"text": "ໄປບໍ່ໄດ້", "near": "general"}
+{"text": "ເຂົ້າມາ", "near": "general"}
+{"text": "ເຂົ້າມາເລີຍ", "near": "general"}
+{"text": "ອອກມາ", "near": "general"}
+{"text": "ຂຶ້ນໄປ", "near": "general"}
+{"text": "ລົງມາ", "near": "general"}
+{"text": "ນັ່ງກ່ອນ", "near": "general"}
+{"text": "ຢືນຂຶ້ນ", "near": "general"}
+{"text": "ຖອຍແດ່", "near": "general"}
+{"text": "ຫຍັບແດ່", "near": "general"}
+{"text": "ຫຍັບເຂົ້າມາ", "near": "general"}
+{"text": "ຕາມມາ", "near": "general"}
+{"text": "ຢູ່ນີ້ເດ", "near": "general"}
+{"text": "ມາແລ້ວໆ", "near": "general"}
+{"text": "ໄປແລ້ວຫວາ", "near": "general"}
+{"text": "ກັບແລ້ວຫວາ", "near": "general"}
+{"text": "ຍັງຢູ່", "near": "general"}
+{"text": "ຍັງບໍ່ໄປ", "near": "general"}
+{"text": "ໄປຫຼາຍເທື່ອແລ້ວ", "near": "general"}
+{"text": "ບໍ່ເຄີຍໄປ", "near": "general"}
+{"text": "ເຄີຍຢູ່", "near": "general"}
+{"text": "ບໍ່ເຄີຍ", "near": "general"}
+{"text": "ເຄີຍກິນບໍ່", "near": "general"}
+{"text": "ລອງກິນເບິ່ງ", "near": "general"}
+{"text": "ມັກບໍ່ ອັນນີ້", "near": "general"}
+{"text": "ບໍ່ມັກ", "near": "general"}
+{"text": "ມັກຢູ່", "near": "general"}
+{"text": "ກະມັກຢູ່", "near": "general"}
+{"text": "ເອົາອັນນີ້", "near": "general"}
+{"text": "ເອົາອັນນັ້ນ", "near": "general"}
+{"text": "ເອົາທັງສອງ", "near": "general"}
+{"text": "ບໍ່ເອົາຈັກອັນ", "near": "general"}
+{"text": "ພໍສ່ຳນີ້", "near": "general"}
+{"text": "ສ່ຳນີ້ແຫຼະ", "near": "general"}
+{"text": "ສ່ຳໃດ", "near": "general"}
+{"text": "ທໍ່ໃດ", "near": "general"}
+{"text": "ທໍ່ນີ້ພໍ", "near": "general"}
+{"text": "ມາແຕ່ໄກ ເມື່ອຍບໍ່ ເຂົ້າມານັ່ງກິນນ້ຳກ່ອນ", "near": "general"}
+{"text": "ມື້ໃດຜ່ານມາທາງນີ້ ແວ່ມາຫຼິ້ນແດ່ ຢ່າຜ່ານເລີຍ", "near": "general"}
+{"text": "ຂໍໂທດທີ່ບໍ່ໄດ້ໄປຮ່ວມງານ ພໍດີຕິດວຽກຢູ່ຕ່າງແຂວງ", "near": "general"}
+{"text": "ໄປກ່ອນເດີ້ ຝົນຊິຕົກແລ້ວ ເຄື່ອງຍັງຕາກຢູ່", "near": "general"}
+{"text": "ຕຸກຕຸກຄັນນີ້ຄິດແພງ ໄປຖາມຄັນອື່ນເບິ່ງກ່ອນ", "near": "general"}
+{"text": "ລົດເມອອກແລ້ວ ຕ້ອງຖ້າຖ້ຽວໜ້າ ອີກຊົ່ວໂມງໜຶ່ງ", "near": "general"}
+{"text": "ຮອດຄິວລົດແລ້ວໂທຫາເດີ້ ຂ້ອຍຊິຂີ່ລົດຈັກໄປຮັບ", "near": "general"}
+{"text": "ທາງໄປວັງວຽງດຽວນີ້ມີທາງດ່ວນ ໄວກວ່າແຕ່ກ່ອນຫຼາຍ", "near": "general"}
+{"text": "ຂ້າມດ່ານວັນເສົາຄົນຫຼາຍ ໄປແຕ່ເຊົ້າດີກວ່າ", "near": "general"}
+{"text": "ລຸງ ຈອດຮ້ານສະດວກຊື້ແດ່ ຂ້ອຍຊິລົງຊື້ນ້ຳ", "near": "general"}
+{"text": "ຫ້ອງນີ້ແອບໍ່ເຢັນ ໄວຟາຍກະບໍ່ມີ ຂໍຍ້າຍຫ້ອງແດ່", "near": "general"}
+{"text": "ຂ້ອຍຈອງຫ້ອງຕຽງໃຫຍ່ ແຕ່ໄດ້ຫ້ອງສອງຕຽງ ກວດໃຫ້ແດ່", "near": "general"}
+{"text": "ຝາກກະເປົາໄວ້ຮອດແລງໄດ້ບໍ່ ຖ້ຽວບິນຂ້ອຍຕອນຄ່ຳ", "near": "general"}
+{"text": "ເຮືອນພັກນີ້ເຈົ້າຂອງໃຈດີ ຫ້ອງສະອາດ ລາຄາກະບໍ່ແພງ", "near": "general"}
+{"text": "ນ້ຳອຸ່ນຕ້ອງເປີດຖ້າຈັກໜ່ອຍ ຈຶ່ງຊິຮ້ອນ", "near": "general"}
+{"text": "ເອົາຕຳໝາກຫຸ່ງ ປີ້ງໄກ່ ກັບເຂົ້າໜຽວ ຢ່າງລະອັນ", "near": "general"}
+{"text": "ຂ້ອຍກິນປາແດກບໍ່ເປັນ ຕຳໃສ່ນ້ຳປາແທນໄດ້ບໍ່", "near": "general"}
+{"text": "ເຝີຮ້ານນີ້ນ້ຳຊຸບຫວານດີ ມາກິນເກືອບທຸກເຊົ້າ", "near": "general"}
+{"text": "ສັ່ງຫຼາຍໂພດ ກິນບໍ່ໝົດແນ່ນອນ ເອົາອອກຈານໜຶ່ງ", "near": "general"}
+{"text": "ກິນເຂົ້າແລ້ວໄປກິນກາເຟຕໍ່ບໍ່ ຮ້ານຢູ່ແຄມຂອງ", "near": "general"}
+{"text": "ປ້າ ເອົາເຂົ້າປຸ້ນສອງຖ້ວຍ ຖ້ວຍໜຶ່ງບໍ່ໃສ່ເລືອດ", "near": "general"}
+{"text": "ໝາກມ່ວງນີ້ສົ້ມບໍ່ ຖ້າຫວານເອົາສອງກິໂລ", "near": "general"}
+{"text": "ຫຼຸດອີກໜ້ອຍໜຶ່ງເນາະ ຂ້ອຍມາຊື້ນຳປ້າປະຈຳ", "near": "general"}
+{"text": "ສິ້ນຜືນນີ້ງາມ ແຕ່ແພງໄປ ມີຜືນຖືກກວ່ານີ້ບໍ່", "near": "general"}
+{"text": "ຊື້ໄປແລ້ວບໍ່ພໍດີ ເອົາມາປ່ຽນມື້ອື່ນໄດ້ບໍ່", "near": "general"}
+{"text": "ເງິນສົດບໍ່ພໍ ຂໍໄປກົດຕູ້ກ່ອນ ຈັກໜ່ອຍກັບມາ", "near": "general"}
+{"text": "ຊິມນີ້ເນັດໝົດແລ້ວ ເຕີມແພັກເກັດອາທິດໜຶ່ງໃຫ້ແດ່", "near": "general"}
+{"text": "ຂຶ້ນພູສີຕອນແລງຄົນຫຼາຍ ໄປຕອນເຊົ້າງຽບກວ່າ", "near": "general"}
+{"text": "ເຂົ້າວັດຕ້ອງນຸ່ງສຸພາບ ປົກບ່າປົກຫົວເຂົ່າ", "near": "general"}
+{"text": "ນ້ຳຕົກງາມຫຼາຍ ແຕ່ທາງລົງມື່ນ ຍ່າງຄ່ອຍໆເດີ້", "near": "general"}
+{"text": "ຖ່າຍຮູບຢູ່ນີ້ງາມ ເຫັນທັງພູທັງແມ່ນ້ຳ", "near": "general"}
+{"text": "ມື້ນີ້ເບິ່ງວັດໝົດແລ້ວ ມື້ອື່ນໄປນ້ຳຕົກເນາະ", "near": "general"}
+{"text": "ເຈັບຄໍມາສອງມື້ ກິນຢາອົມແລ້ວກະບໍ່ເຊົາ", "near": "general"}
+{"text": "ລູກເປັນໄຂ້ໝົດຄືນ ເຊົ້ານີ້ຕ້ອງພາໄປຫາໝໍ", "near": "general"}
+{"text": "ໝໍບອກໃຫ້ພັກສາມມື້ ຫ້າມກິນຂອງເຢັນ", "near": "general"}
+{"text": "ກິນຢາແລ້ວດີຂຶ້ນ ແຕ່ຍັງໄອຢູ່ ໂດຍສະເພາະຕອນເດິກ", "near": "general"}
+{"text": "ຢ່າຝືນໄປວຽກ ພັກຜ່ອນໃຫ້ເຊົາກ່ອນ ວຽກຖ້າໄດ້", "near": "general"}
+{"text": "ແມ່ ມື້ນີ້ຄູຍ້ອງລູກ ບອກວ່າຂຽນໜັງສືງາມ", "near": "general"}
+{"text": "ພໍ່ສັນຍາວ່າຊິພາໄປສວນສັດ ເມື່ອໃດຊິໄປ", "near": "general"}
+{"text": "ອ້າຍໄປຮຽນຕໍ່ຢູ່ວຽງຈັນ ແມ່ຄິດຮອດ ໄຫ້ທຸກມື້", "near": "general"}
+{"text": "ແມ່ຕູ້ຢູ່ຜູ້ດຽວ ລູກຫຼານຜຽນກັນໄປຢາມທຸກອາທິດ", "near": "general"}
+{"text": "ລູກສາວສອບເຂົ້າມະຫາວິທະຍາໄລໄດ້ ທັງບ້ານດີໃຈ", "near": "general"}
+{"text": "ເຈົ້າໄດ້ຍິນບໍ່ ຮ້ານກາເຟໜ້າປາກຮ່ອມຊິປິດແລ້ວ", "near": "general"}
+{"text": "ເຈົ້າຄືງຽບໆ ມື້ນີ້ ມີຫຍັງບໍ່ສະບາຍໃຈບໍ່", "near": "general"}
+{"text": "ບໍ່ໄດ້ນອນໝົດຄືນ ລູກບໍ່ສະບາຍ ມື້ນີ້ເລີຍງ່ວງ", "near": "general"}
+{"text": "ວຽກນີ້ຕ້ອງແລ້ວມື້ສຸກ ມື້ນີ້ຄືຊິໄດ້ຢູ່ເດິກ", "near": "general"}
+{"text": "ຫົວໜ້າຮຽກປະຊຸມດ່ວນ ທຸກຄົນໄປຫ້ອງປະຊຸມດຽວນີ້", "near": "general"}
+{"text": "ຂ້ອຍສົ່ງໄຟລ໌ໃຫ້ແລ້ວ ເບິ່ງແລ້ວມີຫຍັງແກ້ບອກເດີ້", "near": "general"}
+{"text": "ລູກຄ້າປ່ຽນໃຈອີກແລ້ວ ຕ້ອງເຮັດໃໝ່ໝົດ", "near": "general"}
+{"text": "ມື້ອື່ນຂ້ອຍບໍ່ເຂົ້າຫ້ອງການ ມີຫຍັງດ່ວນໂທຫາໄດ້", "near": "general"}
+{"text": "ເຮັດວຽກນຳກັນມາຫ້າປີ ບໍ່ເຄີຍຜິດກັນຈັກເທື່ອ", "near": "general"}
+{"text": "ຮ້ອນຈັ່ງຊີ້ ໄຟຍັງມາດັບອີກ ນອນບໍ່ໄດ້ເລີຍ", "near": "general"}
+{"text": "ຝົນຕົກແຕ່ເຊົ້າ ຮອດດຽວນີ້ຍັງບໍ່ເຊົາ ທາງຖ້ວມໝົດ", "near": "general"}
+{"text": "ມື້ເຊົ້າໜາວ ຕອນທ່ຽງຮ້ອນ ບໍ່ຮູ້ຊິໃສ່ເສື້ອແນວໃດ", "near": "general"}
+{"text": "ປີນີ້ນ້ຳຂອງຂຶ້ນໄວ ຄົນຢູ່ແຄມນ້ຳຕ້ອງຍ້າຍເຄື່ອງ", "near": "general"}
+{"text": "ອາກາດດີຈັ່ງຊີ້ ໄປນັ່ງກິນເບຍແຄມຂອງກັນບໍ່", "near": "general"}
+{"text": "ປີໃໝ່ປີນີ້ເມືອບ້ານບໍ່ ຂ້ອຍຊິເມືອປາກເຊ ສາມມື້", "near": "general"}
+{"text": "ຫົດນ້ຳໃຫ້ພໍ່ແມ່ແລ້ວ ຈຶ່ງອອກໄປຫຼິ້ນນຳໝູ່", "near": "general"}
+{"text": "ບຸນທາດຫຼວງຄົນແໜ້ນ ຈອດລົດໄວ້ໄກໆ ແລ້ວຍ່າງເຂົ້າໄປ", "near": "general"}
+{"text": "ຄືນອອກພັນສາ ໄປໄຫຼເຮືອໄຟ ແລ້ວກະກິນເຂົ້າແຄມຂອງ", "near": "general"}
+{"text": "ບຸນບ້ານປີນີ້ມ່ວນ ໝໍລຳຮ້ອງຮອດແຈ້ງ ບໍ່ມີໃຜເມືອ", "near": "general"}
+{"text": "ປີນີ້ຝົນບໍ່ດີ ເຂົ້າໄດ້ໜ້ອຍ ພໍແຕ່ກິນ ບໍ່ເຫຼືອຂາຍ", "near": "general"}
+{"text": "ລຸງລ້ຽງງົວສິບປາຍໂຕ ເຊົ້າປ່ອຍ ແລງໄລ່ເຂົ້າຄອກ", "near": "general"}
+{"text": "ຢູ່ບ້ານນອກຕື່ນແຕ່ໄກ່ຂັນ ນອນແຕ່ຫົວຄ່ຳ ສຸຂະພາບດີ", "near": "general"}
+{"text": "ໝາກໄມ້ປີນີ້ອອກຫຼາຍ ແຕ່ລາຄາຕົກ ຂາຍບໍ່ຄຸ້ມຄ່າເກັບ", "near": "general"}
+{"text": "ສົ່ງຂໍ້ຄວາມໄປແລ້ວ ເຫັນແລ້ວຕອບແດ່ ເລື່ອງດ່ວນ", "near": "general"}
+{"text": "ຢ່າກົດລິ້ງແປກໆເດີ້ ໝູ່ຂ້ອຍຖືກແຮັກເຟສມາແລ້ວ", "near": "general"}
+{"text": "ເນັດບ້ານຕັດໝົດມື້ ໂທແຈ້ງແລ້ວ ຊ່າງຍັງບໍ່ມາ", "near": "general"}
+{"text": "ຢູ່ໄກກັນ ແຕ່ໂທຫາກັນທຸກມື້ ກະຄືຢູ່ໃກ້", "near": "general"}
+{"text": "ເກັບເງິນນຳກັນ ອີກສອງປີແຕ່ງດອງ ປຸກເຮືອນນ້ອຍໆ", "near": "general"}
+{"text": "ເຈົ້າເວົ້າຈັ່ງຊີ້ທຸກເທື່ອ ແລ້ວກະເຮັດຄືເກົ່າ", "near": "general"}
+{"text": "ຂ້ອຍຖ້າເຈົ້າສອງຊົ່ວໂມງ ໂທກະບໍ່ຮັບ ແຊັດກະບໍ່ຕອບ", "near": "general"}
+{"text": "ບໍ່ໄດ້ຢາກຜິດກັນ ແຕ່ເຈົ້າຕ້ອງຟັງຂ້ອຍແດ່", "near": "general"}
+{"text": "ແລງນີ້ເຕະບານ ຫົກໂມງ ສະໜາມເກົ່າ ຢ່າມາຊ້າເດີ້", "near": "general"}
+{"text": "ໝໍບອກໃຫ້ອອກກຳລັງກາຍ ເລີຍໄປຍ່າງແຄມຂອງທຸກແລງ", "near": "general"}
+{"text": "ແຕ່ກ່ອນຕີກະຕໍ້ເກັ່ງ ດຽວນີ້ຍົກຂາບໍ່ຂຶ້ນແລ້ວ", "near": "general"}
+{"text": "ມື້ນີ້ແມ່ເຮັດແກງໜໍ່ໄມ້ ຫອມໄປຮອດໜ້າບ້ານ", "near": "general"}
+{"text": "ເຈົ້າລ້າງຖ້ວຍ ຂ້ອຍປັດເຮືອນ ແບ່ງກັນເຮັດໄວກວ່າ", "near": "general"}
+{"text": "ເຄື່ອງຊັກແລ້ວລືມຕາກ ປະໄວ້ໃນຈັກໝົດຄືນ ເໝັນໝົດ", "near": "general"}
+{"text": "ຊ່ວຍແດ່ ໝູ່ຂ້ອຍລົ້ມລົດ ຢູ່ທາງໄປທາດຫຼວງ", "near": "general"}
+{"text": "ກະເປົາຂ້ອຍເສຍ ຢູ່ໃນມີພາສປອດກັບເງິນ ຊ່ວຍແດ່", "near": "general"}
+{"text": "ໂທຫາລົດກູ້ໄພແລ້ວ ເພິ່ນບອກວ່າສິບນາທີຮອດ", "near": "general"}
+{"text": "ຖ້າມີຫຍັງສຸກເສີນ ໂທຫາເບີນີ້ໄດ້ທຸກເວລາເດີ້", "near": "general"}
+{"text": "ເອື້ອຍ ຂໍຖາມແດ່ ຮ້ານຂາຍຢາແຖວນີ້ປິດຈັກໂມງ", "near": "general"}
+{"text": "ນ້ອງ ເກັບເງິນແດ່ ແລ້ວຂໍຖົງໃສ່ອັນທີ່ເຫຼືອນຳ", "near": "general"}
+{"text": "ລຸງ ຮູ້ຈັກເຮືອນນາຍບ້ານບໍ່ ຂ້ອຍມາຕິດຕໍ່ວຽກ", "near": "general"}
+{"text": "ປ້າ ຂາຍເຂົ້າປຽກມາດົນແລ້ວບໍ່ ແຊບຄືເກົ່າເລີຍ", "near": "general"}
+{"text": "ເຈົ້າມາລາວເທື່ອທຳອິດຫວາ ມັກບໍ່ ອາຫານກິນໄດ້ບໍ່", "near": "general"}
+{"text": "ເວົ້າຜິດບອກແດ່ເດີ້ ຂ້ອຍຢາກເວົ້າໃຫ້ຖືກ", "near": "general"}
+{"text": "ຄົນລາວເວົ້າຊ້າ ຟັງງ່າຍ ແຕ່ສຳນຽງໃຕ້ຂ້ອຍຟັງບໍ່ອອກ", "near": "general"}
+{"text": "ບ້ານເຈົ້າຢູ່ຈີນ ແຂວງໃດ ໄກຈາກລາວບໍ່", "near": "general"}
+{"text": "ນັ່ງລົດໄຟມາແຕ່ຄຸນໝິງ ສິບຊົ່ວໂມງກະຮອດວຽງຈັນ", "near": "general"}
+{"text": "ມື້ໜ້າມາອີກ ຂ້ອຍຊິພາໄປກິນຂອງແຊບໆ ທີ່ຄົນລາວກິນ", "near": "general"}

@@ -1,0 +1,500 @@
+{"id": "b1-zh-ja-a0001", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你今天怎么这么好看啊。", "ref": ["今日なんでそんなに綺麗なの？", "今日めっちゃ綺麗じゃん"], "must": [["綺麗", "きれい"]], "must_not": []}
+{"id": "b1-zh-ja-a0002", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯我想你了", "ref": ["会いたかったよ", "会いたいな"], "must": [["会いた"]], "must_not": []}
+{"id": "b1-zh-ja-a0003", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你笑起来真的好可爱。", "ref": ["笑うと本当に可愛いね", "笑った顔マジで可愛い"], "must": [["可愛", "かわい"]], "must_not": []}
+{"id": "b1-zh-ja-a0004", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你是不是故意穿这么少来勾引我的？", "ref": ["わざとそんな薄着で誘惑しに来たんでしょ？", "わざと薄着して誘ってるでしょ？"], "must": [["わざと"], ["誘"]], "must_not": []}
+{"id": "b1-zh-ja-a0005", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚别走了好不好", "ref": ["今夜は帰らないで、ね？", "今夜泊まってってよ、いいでしょ？"], "must": [["今夜"]], "must_not": ["帰れ"]}
+{"id": "b1-zh-ja-a0006", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你身上好香啊我都不想松手了。", "ref": ["いい匂いするね、もう離したくない", "めっちゃいい匂い、離れたくないよ"], "must": [["匂い"], ["離"]], "must_not": []}
+{"id": "b1-zh-ja-a0007", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "我一看到你心就跳得好快。", "ref": ["君を見るとドキドキが止まらない", "顔見ただけで心臓バクバクする"], "must": [["ドキドキ", "バクバク", "心臓"]], "must_not": []}
+{"id": "b1-zh-ja-a0008", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "那个你再这样看着我我可忍不住了", "ref": ["そんな目で見られたら我慢できなくなるよ", "そうやって見つめられたらもう我慢できない"], "must": [["我慢"]], "must_not": []}
+{"id": "b1-zh-ja-a0009", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "过来让我抱抱。", "ref": ["おいで、ぎゅってさせて", "こっち来て、抱きしめさせて"], "must": [["おいで", "こっち来て"], ["ぎゅ", "抱き"]], "must_not": []}
+{"id": "b1-zh-ja-a0010", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 那个 你有没有女朋友啊 没有的话 我可以吗", "ref": ["えっと、彼女いるの？いないなら、私じゃダメ？", "あの、彼女いる？いなかったら私でもいい？"], "must": [["彼女"]], "must_not": []}
+{"id": "b1-zh-ja-a0011", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你嘴唇看起来好软想亲一下。", "ref": ["唇柔らかそう、キスしたい", "唇ぷにぷにしてそう、チューしたいな"], "must": [["唇"], ["キス", "チュー"]], "must_not": []}
+{"id": "b1-zh-ja-a0012", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你这么帅是犯规的", "ref": ["そんなにかっこいいの反則だよ", "イケメンすぎて反則でしょ"], "must": [["反則"], ["かっこいい", "イケメン"]], "must_not": []}
+{"id": "b1-zh-ja-a0013", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "我对你一见钟情了。", "ref": ["君に一目惚れしちゃった", "一目惚れしたんだよね"], "must": [["一目惚れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0014", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你的手好大。牵着好有安全感。", "ref": ["手大きいね、繋いでると安心する", "手おっきい、繋ぐとすごい安心感ある"], "must": [["手"], ["安心"]], "must_not": []}
+{"id": "b1-zh-ja-a0015", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "要不要去我家坐坐？我家就在附近。", "ref": ["うちでちょっと休んでく？すぐ近くなんだ", "うち寄ってかない？近くだから"], "must": [["うち"], ["近"]], "must_not": []}
+{"id": "b1-zh-ja-a0016", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "就是今天的口红是为你涂的", "ref": ["今日の口紅はあなたのために塗ったの", "このリップ、あなたのためにつけてきたんだよ"], "must": [["口紅", "リップ"]], "must_not": []}
+{"id": "b1-zh-ja-a0017", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你闻起来像我想要的那种男人。", "ref": ["あなた、私が欲しいタイプの男の匂いがする", "あなたの匂い、まさに私が欲しい男って感じ"], "must": [["匂い"], ["男"]], "must_not": []}
+{"id": "b1-zh-ja-a0018", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "我能坐你腿上吗？", "ref": ["膝の上に座ってもいい？", "お膝に座っていい？"], "must": [["膝"]], "must_not": []}
+{"id": "b1-zh-ja-a0019", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你这身材我真的顶不住", "ref": ["その体つき、マジでたまんない", "そのスタイルほんと無理、たまらん"], "must": [["たまん", "たまら"]], "must_not": []}
+{"id": "b1-zh-ja-a0020", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "别这样撩我，我会当真的。", "ref": ["そうやってからかわないで、本気にしちゃうよ", "そんな口説き方しないで、本気にするから"], "must": [["本気"]], "must_not": []}
+{"id": "b1-zh-ja-a0021", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你一靠近我就脸红。", "ref": ["あなたが近づくと顔が赤くなっちゃう", "近寄られるとすぐ顔赤くなる"], "must": [["顔"], ["赤"]], "must_not": []}
+{"id": "b1-zh-ja-a0022", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "哎我想跟你多待一会儿", "ref": ["もうちょっと一緒にいたい", "もう少しだけ一緒にいようよ"], "must": [["一緒にい"]], "must_not": []}
+{"id": "b1-zh-ja-a0023", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你穿这条裙子太性感了。", "ref": ["そのスカートめっちゃセクシーだね", "そのワンピースエロすぎ"], "must": [["セクシー", "エロ"]], "must_not": []}
+{"id": "b1-zh-ja-a0024", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "宝贝你今天的香水是什么牌子的？好好闻。", "ref": ["ベイビー、今日の香水どこの？すごくいい匂い", "ねえ今日の香水なに？めっちゃいい匂い"], "must": [["香水"], ["匂い"]], "must_not": []}
+{"id": "b1-zh-ja-a0025", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "我梦见你了梦里你特别坏", "ref": ["あなたの夢見たよ、夢の中のあなたすごく意地悪だった", "夢にあなたが出てきてさ、めっちゃエッチだった"], "must": [["夢"]], "must_not": []}
+{"id": "b1-zh-ja-a0026", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "就你这眼神谁受得了啊。", "ref": ["その目つき、誰が耐えられるの", "そんな目されたら誰でも無理だって"], "must": [["目"]], "must_not": []}
+{"id": "b1-zh-ja-a0027", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你的声音好好听。再叫我一声。", "ref": ["声いいね、もう一回名前呼んで", "声好き、もう一回呼んで"], "must": [["声"], ["呼"]], "must_not": []}
+{"id": "b1-zh-ja-a0028", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "呃我就喜欢你这种坏坏的样子", "ref": ["あなたのそのちょっと悪い感じが好き", "そういうちょいワルなとこ好きなんだよね"], "must": [["好き"], ["悪", "ワル"]], "must_not": []}
+{"id": "b1-zh-ja-a0029", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "今天能不能不回家，陪我。", "ref": ["今日は家に帰らないで一緒にいてくれない？", "今日帰らないでよ、そばにいて"], "must": [["帰ら"]], "must_not": []}
+{"id": "b1-zh-ja-a0030", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你把我的心都偷走了。", "ref": ["私の心、全部盗まれちゃった", "もう完全にハート奪われたよ"], "must": [["心", "ハート"]], "must_not": []}
+{"id": "b1-zh-ja-a0031", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你喝酒的样子好迷人", "ref": ["お酒飲んでる姿すごく色っぽい", "飲んでるとこめっちゃ色気ある"], "must": [["色っぽ", "色気"], ["飲"]], "must_not": []}
+{"id": "b1-zh-ja-a0032", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你靠我这么近，是想干嘛。", "ref": ["そんなに近くに来て、何したいの？", "こんなにくっついてきて、どうしたいの？"], "must": [["何したい", "どうしたい"]], "must_not": []}
+{"id": "b1-zh-ja-a0033", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "我可以亲你吗？", "ref": ["キスしてもいい？", "チューしていい？"], "must": [["キス", "チュー"]], "must_not": []}
+{"id": "b1-zh-ja-a0034", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯你的腰好细我一只手就能搂住", "ref": ["腰細いね、片手で抱けちゃう", "腰ほっそ、片手で抱き寄せられるじゃん"], "must": [["腰"], ["片手"]], "must_not": []}
+{"id": "b1-zh-ja-a0035", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "好想被你抱着睡觉。", "ref": ["あなたに抱きしめられて寝たいな", "ぎゅってされながら寝たい"], "must": [["寝"], ["抱き", "ぎゅ"]], "must_not": []}
+{"id": "b1-zh-ja-a0036", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "哎呀你别盯着我看了。我会害羞的。", "ref": ["もう、じっと見ないでよ、恥ずかしいじゃん", "やだ、そんな見つめないで、照れるから"], "must": [["見"], ["恥ずかし", "照れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0037", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你这样我会爱上你的", "ref": ["そんなことされたら好きになっちゃうよ", "これ以上やられたら惚れちゃう"], "must": [["好きになっ", "惚れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0038", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你衬衫扣子开了一颗，是故意的吧。", "ref": ["シャツのボタン一個開いてるけど、わざとでしょ", "ボタン外れてるよ、わざとだよね"], "must": [["ボタン"], ["わざと"]], "must_not": []}
+{"id": "b1-zh-ja-a0039", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "我对你有点想法。你看出来了吧？", "ref": ["あなたのことちょっと意識してるの、気づいてるでしょ", "ちょっと気になってるの、バレてるよね"], "must": [["気づ", "バレ"]], "must_not": []}
+{"id": "b1-zh-ja-a0040", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 就是 我觉得我们挺合拍的 要不试试", "ref": ["えっと、私たち相性いいと思うんだけど、試してみない？", "なんか、相性いいし、付き合ってみる？"], "must": [["相性"]], "must_not": []}
+{"id": "b1-zh-ja-a0041", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "那个你的胡子扎得我好痒", "ref": ["ヒゲがチクチクしてくすぐったい", "ヒゲ当たってくすぐったいよ"], "must": [["ヒゲ", "髭"], ["くすぐった"]], "must_not": []}
+{"id": "b1-zh-ja-a0042", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你皮肤好白好滑。", "ref": ["肌白くてすべすべだね", "肌めっちゃ白いし、つるつる"], "must": [["肌"], ["すべすべ", "つるつる"]], "must_not": []}
+{"id": "b1-zh-ja-a0043", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "我想咬你一口。", "ref": ["一口かじりたい", "ちょっと噛みつきたいな"], "must": [["かじ", "噛"]], "must_not": []}
+{"id": "b1-zh-ja-a0044", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚月色真美适合干点坏事", "ref": ["今夜は月が綺麗だね、悪いことするにはぴったり", "月綺麗だし、イケナイことしたくなるね"], "must": [["月"], ["悪いこと", "イケナイこと"]], "must_not": []}
+{"id": "b1-zh-ja-a0045", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你这个人，怎么越看越顺眼。", "ref": ["あなたって、見れば見るほど好きになる", "なんか見るたびにどんどんタイプになってく"], "must": [["見れば見る", "見るたび"]], "must_not": []}
+{"id": "b1-zh-ja-a0046", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "今天想穿什么给你看都可以。你挑。", "ref": ["今日はあなたが見たい服なんでも着てあげる、選んで", "何着てほしい？選んでいいよ"], "must": [["選"]], "must_not": []}
+{"id": "b1-zh-ja-a0047", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "就是你别走那么快让我牵着你", "ref": ["そんな早く歩かないで、手繋がせて", "ゆっくり歩こ、手繋ご"], "must": [["手"], ["繋"]], "must_not": []}
+{"id": "b1-zh-ja-a0048", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "我好像有点醉了，你送我回去吧。", "ref": ["ちょっと酔っちゃったみたい、送ってって", "酔っちゃったかも、家まで送ってよ"], "must": [["酔"], ["送"]], "must_not": []}
+{"id": "b1-zh-ja-a0049", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你看我的眼神，好像要把我吃了。", "ref": ["その目、私のこと食べちゃいそう", "今にも食べられそうな目してる"], "must": [["食べ"]], "must_not": []}
+{"id": "b1-zh-ja-a0050", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ja", "src": "你就是我的菜", "ref": ["あなたは完全に私のタイプ", "ドストライクなんだよね"], "must": [["タイプ", "ストライク"]], "must_not": []}
+{"id": "b1-zh-ja-a0051", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你那里好像有点不安分哦。", "ref": ["そこ、なんか落ち着きがないみたいだけど", "あそこ、ちょっと反応してない？"], "must": [["そこ"]], "must_not": []}
+{"id": "b1-zh-ja-a0052", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我们去床上聊聊吧。", "ref": ["ベッドで話そっか", "ベッド行ってゆっくり話そ"], "must": [["ベッド"]], "must_not": []}
+{"id": "b1-zh-ja-a0053", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "哎今晚我想吃点特别的比如你", "ref": ["今夜はちょっと特別なものが食べたいな、例えばあなた", "今日はあなたを食べたい気分"], "must": [["食べ"], ["あなた"]], "must_not": []}
+{"id": "b1-zh-ja-a0054", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你手指这么灵活，一定很会吧。", "ref": ["指そんなに器用なら、きっと上手なんでしょ", "その指使い、絶対うまいよね"], "must": [["指"], ["上手", "うま"]], "must_not": []}
+{"id": "b1-zh-ja-a0055", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我家床很大。两个人睡绰绰有余。", "ref": ["うちのベッド広いよ、二人でも余裕", "うちのベッドでかいから、二人で寝ても全然大丈夫"], "must": [["ベッド"], ["二人"]], "must_not": []}
+{"id": "b1-zh-ja-a0056", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你说你体力好那今晚证明给我看", "ref": ["体力あるって言ったよね、今夜証明してよ", "体力自信あるんでしょ、今夜見せてもらうから"], "must": [["体力"], ["今夜"]], "must_not": []}
+{"id": "b1-zh-ja-a0057", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "咱们换个地方，去没人的地方。", "ref": ["場所変えよ、誰もいないとこ行こう", "人いないとこ行こっか"], "must": [["誰もいない", "人いない"]], "must_not": []}
+{"id": "b1-zh-ja-a0058", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "这根香蕉好粗啊。哈哈，你懂的。", "ref": ["このバナナ太いね、ははっ、わかるでしょ", "このバナナぶっといね、言いたいことわかるよね"], "must": [["バナナ"], ["太", "ぶっと"]], "must_not": []}
+{"id": "b1-zh-ja-a0059", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我今天没穿那个哦", "ref": ["今日、あれ着けてないんだよね", "今日実はあれ履いてないの"], "must": [["あれ"], ["着けてない", "履いてない"]], "must_not": []}
+{"id": "b1-zh-ja-a0060", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "呃洗完澡在床上等你", "ref": ["シャワー浴びたらベッドで待ってるね", "シャワーしたらベッドで待ってるから"], "must": [["シャワー"], ["ベッド"], ["待"]], "must_not": []}
+{"id": "b1-zh-ja-a0061", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你那么大，我怕吃不消。", "ref": ["そんなに大きいと、私もたないかも", "でかすぎて、受け止めきれないかも"], "must": [["大き", "でか"]], "must_not": []}
+{"id": "b1-zh-ja-a0062", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我们来做点运动吧。床上那种。", "ref": ["運動しよっか、ベッドでするやつ", "ベッドの上でできる運動しよ"], "must": [["運動"], ["ベッド"]], "must_not": []}
+{"id": "b1-zh-ja-a0063", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚你别想睡了", "ref": ["今夜は寝かさないよ", "今夜は寝られると思わないでね"], "must": [["寝"]], "must_not": []}
+{"id": "b1-zh-ja-a0064", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你开车技术怎么样，我说的不是那种车。", "ref": ["運転うまい？車の話じゃないけどね", "運転テクどう？車じゃなくて別の意味でね"], "must": [["運転"]], "must_not": []}
+{"id": "b1-zh-ja-a0065", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "这么湿了还说不要。", "ref": ["こんなに濡れてるのに嫌って言うの？", "こんな濡れてるくせに、嫌なの？"], "must": [["濡れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0066", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯我想尝尝你的味道", "ref": ["あなたの味、確かめたい", "あなたのこと味わいたいな"], "must": [["味"]], "must_not": []}
+{"id": "b1-zh-ja-a0067", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你这个嘴，除了说话还能干嘛。", "ref": ["その口、しゃべる以外に何ができるの？", "その口って喋るだけじゃないでしょ？"], "must": [["口"]], "must_not": []}
+{"id": "b1-zh-ja-a0068", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "门锁好了吗？窗帘拉上。", "ref": ["鍵閉めた？カーテンも閉めて", "ドアの鍵かけた？カーテン閉めてね"], "must": [["鍵"], ["カーテン"]], "must_not": []}
+{"id": "b1-zh-ja-a0069", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你说的硬是哪里硬啊", "ref": ["硬いって、どこが硬いの？", "硬くなってるって、どこの話？"], "must": [["硬"]], "must_not": []}
+{"id": "b1-zh-ja-a0070", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "今天穿了你最喜欢的那套内衣。", "ref": ["今日、あなたが一番好きなあの下着つけてきたよ", "お気に入りのランジェリー、今日着てるんだ"], "must": [["下着", "ランジェリー"]], "must_not": []}
+{"id": "b1-zh-ja-a0071", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 你要不要上来坐坐 我室友不在", "ref": ["ねえ、上がってく？ルームメイトいないから", "うち寄ってかない？同居人いないし"], "must": [["ルームメイト", "同居人"], ["いない"]], "must_not": []}
+{"id": "b1-zh-ja-a0072", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我这人别的不行。就是持久。", "ref": ["俺さ、他はダメだけど持久力だけはあるんだよ", "他は自信ないけど、長持ちするのは得意"], "must": [["持久力", "長持ち"]], "must_not": []}
+{"id": "b1-zh-ja-a0073", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "那个你那么会舔冰淇淋别的也会吧", "ref": ["アイスの舐め方上手だね、他のも上手そう", "アイス舐めるのうまいじゃん、他のもいけるでしょ"], "must": [["舐め"]], "must_not": []}
+{"id": "b1-zh-ja-a0074", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚我们玩点不一样的。", "ref": ["今夜はいつもと違うことしよう", "今日はちょっと変わったプレイしよっか"], "must": [["違う", "変わった"]], "must_not": []}
+{"id": "b1-zh-ja-a0075", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你要不要检查一下我有没有穿。", "ref": ["私が穿いてるかどうか、確かめてみる？", "穿いてるか確認したい？"], "must": [["穿いてる"], ["確"]], "must_not": []}
+{"id": "b1-zh-ja-a0076", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我等不及回家了", "ref": ["家まで待てない", "帰るまで我慢できない"], "must": [["待てない", "我慢できない"]], "must_not": []}
+{"id": "b1-zh-ja-a0077", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "车里空间够吗，够我们俩的。", "ref": ["車の中、二人でも広さ足りる？", "車の中で二人いけるかな？"], "must": [["車"], ["二人"]], "must_not": []}
+{"id": "b1-zh-ja-a0078", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你今天好像特别有精神。下面也是。", "ref": ["今日なんか元気だね、下の方も", "今日元気いっぱいじゃん、下も"], "must": [["下"]], "must_not": []}
+{"id": "b1-zh-ja-a0079", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "就是我们去开个房吧", "ref": ["ホテル行こっか", "ラブホ行かない？"], "must": [["ホテル", "ラブホ"]], "must_not": []}
+{"id": "b1-zh-ja-a0080", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你的腿好长，夹起来一定很舒服。", "ref": ["脚長いね、挟まれたら気持ちよさそう", "脚なっが、挟まれたら絶対気持ちいい"], "must": [["脚", "足"], ["挟"]], "must_not": []}
+{"id": "b1-zh-ja-a0081", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "今天安全期。你懂的。", "ref": ["今日安全日なの、わかるでしょ", "今日は大丈夫な日だよ、言いたいことわかるよね"], "must": [["安全日", "大丈夫な日"]], "must_not": []}
+{"id": "b1-zh-ja-a0082", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你那个玩意儿 让我看看", "ref": ["あなたのあれ、見せてよ", "あれ見せて"], "must": [["あれ"], ["見せ"]], "must_not": []}
+{"id": "b1-zh-ja-a0083", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "要不要一起洗个澡省水", "ref": ["一緒にお風呂入る？節水になるし", "シャワー一緒に浴びよ、水の節約"], "must": [["一緒"], ["節水", "節約"]], "must_not": []}
+{"id": "b1-zh-ja-a0084", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚我是你的，想怎么样都行。", "ref": ["今夜は私、あなたのものだよ、好きにしていい", "今夜は好きにしていいよ、あなたのものだから"], "must": [["あなたのもの"], ["好きに"]], "must_not": []}
+{"id": "b1-zh-ja-a0085", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我下面好痒。你帮我挠挠。", "ref": ["下の方がムズムズする、掻いてくれない？", "あそこムズムズするの、なんとかして"], "must": [["ムズムズ"]], "must_not": []}
+{"id": "b1-zh-ja-a0086", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "哎你说我们这么晚了还能干嘛", "ref": ["こんな遅い時間に、他に何するの？", "こんな時間に二人でやることなんて一つでしょ"], "must": [["時間"]], "must_not": []}
+{"id": "b1-zh-ja-a0087", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我买了新睡衣，很透的那种。", "ref": ["新しいパジャマ買ったの、すけすけのやつ", "ネグリジェ買ったんだ、透けてるやつ"], "must": [["透け", "すけすけ"]], "must_not": []}
+{"id": "b1-zh-ja-a0088", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你那么会吸。是不是练过？", "ref": ["吸うのうまいね、練習したの？", "そんな上手に吸えるなんて、練習した？"], "must": [["吸"]], "must_not": []}
+{"id": "b1-zh-ja-a0089", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "下次见面我要让你走不动路", "ref": ["次会ったら歩けなくしてあげる", "次会うとき、腰抜けるまでしてあげる"], "must": [["次"], ["歩けなく", "腰抜け"]], "must_not": []}
+{"id": "b1-zh-ja-a0090", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "热不热，要不要把衣服脱了。", "ref": ["暑くない？服脱いじゃえば？", "暑いでしょ、脱いだら？"], "must": [["脱"]], "must_not": []}
+{"id": "b1-zh-ja-a0091", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你这个姿势很诱人啊。", "ref": ["そのポーズめっちゃそそるね", "その体勢エロいな"], "must": [["そそる", "エロ"]], "must_not": []}
+{"id": "b1-zh-ja-a0092", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "呃今晚邻居可能要投诉了", "ref": ["今夜は隣から苦情来るかもね", "今日うるさくて隣に怒られちゃうかも"], "must": [["隣"]], "must_not": []}
+{"id": "b1-zh-ja-a0093", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我可以帮你放松一下，全身那种。", "ref": ["リラックスさせてあげる、全身ね", "全身ほぐしてあげよっか"], "must": [["全身"]], "must_not": []}
+{"id": "b1-zh-ja-a0094", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你的那个尺寸 我还挺满意的", "ref": ["あなたのそのサイズ、結構満足してるよ", "あのサイズ、正直かなり満足"], "must": [["サイズ"], ["満足"]], "must_not": []}
+{"id": "b1-zh-ja-a0095", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我一般不随便。但对你可以例外。", "ref": ["普段は軽くないけど、あなたなら例外", "いつもは簡単に許さないけど、あなたは特別"], "must": [["例外", "特別"]], "must_not": []}
+{"id": "b1-zh-ja-a0096", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你帮我拉一下后面的拉链 嗯 往下拉", "ref": ["後ろのファスナー下げてくれる？うん、下に", "背中のチャック、下ろしてくれない？"], "must": [["ファスナー", "チャック"], ["下"]], "must_not": []}
+{"id": "b1-zh-ja-a0097", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "我今天特别想要", "ref": ["今日、すごくしたい気分なの", "今日めっちゃ欲しい"], "must": [["したい", "欲しい"]], "must_not": []}
+{"id": "b1-zh-ja-a0098", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "吃饱了，该吃甜点了，甜点是你。", "ref": ["お腹いっぱい、次はデザート、デザートはあなたね", "ご飯終わったし、デザートはあなたでいい？"], "must": [["デザート"], ["あなた"]], "must_not": []}
+{"id": "b1-zh-ja-a0099", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "这沙发挺结实的。应该能承受得住。", "ref": ["このソファ頑丈だね、たぶん耐えられる", "このソファしっかりしてるし、激しくしても大丈夫そう"], "must": [["ソファ"]], "must_not": []}
+{"id": "b1-zh-ja-a0100", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ja", "src": "你的手往哪儿放呢 嗯 继续", "ref": ["手どこ触ってるの？ん、続けて", "その手どこ行くの、うん、続けて"], "must": [["手"], ["続け"]], "must_not": []}
+{"id": "b1-zh-ja-a0101", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯把灯关了吧我有点害羞", "ref": ["電気消して、ちょっと恥ずかしい。", "電気消そ？なんか照れる。"], "must": [["電気"], ["恥ずかし", "照れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0102", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "慢慢脱，我想看着你脱。", "ref": ["ゆっくり脱いで、脱ぐとこ見たい。", "ゆっくり脱いでよ、見てたいから。"], "must": [["脱"], ["見"]], "must_not": []}
+{"id": "b1-zh-ja-a0103", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "亲我脖子。那里最敏感。", "ref": ["首にキスして、そこ一番敏感なの。", "首筋にチューして、そこ弱いんだ。"], "must": [["首"], ["キス", "チュー"]], "must_not": []}
+{"id": "b1-zh-ja-a0104", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你的手好凉别摸那儿哈哈好痒", "ref": ["手冷たい、そこ触らないで、あはは、くすぐったい。", "手つめたっ、そこダメ、くすぐったいって。"], "must": [["冷た", "つめた"], ["くすぐった"]], "must_not": []}
+{"id": "b1-zh-ja-a0105", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "帮我把内衣扣子解开。", "ref": ["ブラのホック外して。", "ブラ外してくれる？"], "must": [["ブラ"], ["外"]], "must_not": []}
+{"id": "b1-zh-ja-a0106", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "舔我耳朵。轻一点。", "ref": ["耳舐めて、優しくね。", "耳舐めて、そっとね。"], "must": [["耳"], ["舐め"]], "must_not": []}
+{"id": "b1-zh-ja-a0107", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "那个你摸摸看我心跳得多快", "ref": ["触ってみて、心臓すごいドキドキしてる。", "ほら触って、めっちゃドキドキしてるでしょ。"], "must": [["触"], ["ドキドキ"]], "must_not": []}
+{"id": "b1-zh-ja-a0108", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "先别急，我们慢慢来。", "ref": ["焦らないで、ゆっくりしよ。", "まだ急がないで、ゆっくりね。"], "must": [["ゆっくり"]], "must_not": []}
+{"id": "b1-zh-ja-a0109", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 就是那里 再往下一点点", "ref": ["うん、そこ、もうちょっと下", "ん、そこそこ、もう少し下"], "must": [["下"]], "must_not": []}
+{"id": "b1-zh-ja-a0110", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "把衬衫脱了。我想摸你的胸肌。", "ref": ["シャツ脱いで、胸筋触りたい。", "シャツ脱いでよ、胸筋さわりたい。"], "must": [["胸筋"], ["触", "さわ"]], "must_not": []}
+{"id": "b1-zh-ja-a0111", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你的乳头硬了", "ref": ["乳首、硬くなってるよ。", "乳首たってるじゃん。"], "must": [["乳首"]], "must_not": []}
+{"id": "b1-zh-ja-a0112", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "揉我的胸，用力一点也没关系。", "ref": ["胸揉んで、ちょっと強くても大丈夫。", "おっぱい揉んで、強めでいいよ。"], "must": [["揉"], ["胸", "おっぱい"]], "must_not": []}
+{"id": "b1-zh-ja-a0113", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "我想先用嘴帮你。", "ref": ["まず口でしてあげたい。", "先にお口でしてあげる。"], "must": [["口"]], "must_not": []}
+{"id": "b1-zh-ja-a0114", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "就是你帮我舔下面好不好", "ref": ["下、舐めてくれない？", "あそこ舐めてくれる？"], "must": [["舐め"]], "must_not": []}
+{"id": "b1-zh-ja-a0115", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "手伸进来，摸摸我有多湿。", "ref": ["手入れて、どれだけ濡れてるか触ってみて。", "手入れてみて、めっちゃ濡れてるから。"], "must": [["濡れ"], ["手"]], "must_not": []}
+{"id": "b1-zh-ja-a0116", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你的手指好会。再快一点。", "ref": ["指使いうまい、もうちょっと速く。", "指うますぎ、もっと速くして。"], "must": [["指"], ["速"]], "must_not": []}
+{"id": "b1-zh-ja-a0117", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "别隔着裤子摸了直接来", "ref": ["ズボンの上から触らないで、直接して。", "ズボン越しじゃなくて、直接触って。"], "must": [["ズボン"], ["直接"]], "must_not": []}
+{"id": "b1-zh-ja-a0118", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你都硬成这样了。", "ref": ["もうこんなに硬くなってる。", "もうガチガチじゃん。"], "must": [["硬", "ガチガチ"]], "must_not": []}
+{"id": "b1-zh-ja-a0119", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "我帮你解皮带。别动。", "ref": ["ベルト外してあげる、じっとしてて。", "ベルト外すから動かないで。"], "must": [["ベルト"], ["動", "じっと"]], "must_not": []}
+{"id": "b1-zh-ja-a0120", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "哎先吻我吻久一点我喜欢接吻", "ref": ["まずキスして、長めにね、キス好きなの。", "先にキスして、長くね、チュー大好きだから。"], "must": [["キス", "チュー"], ["長"]], "must_not": []}
+{"id": "b1-zh-ja-a0121", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你舌头好软，伸进来。", "ref": ["舌柔らかい、入れて。", "舌やわらかいね、もっと入れて。"], "must": [["舌"], ["入れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0122", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 别停 继续亲 好舒服", "ref": ["ん、止めないで、もっとキスして、気持ちいい", "んっ、やめないで、続けてキスして、きもちいい"], "must": [["止めないで", "やめないで"], ["気持ちいい", "きもちいい"]], "must_not": []}
+{"id": "b1-zh-ja-a0123", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你躺下。今天让我来伺候你。", "ref": ["横になって、今日は私がご奉仕するから。", "寝てて、今日は私が全部してあげる。"], "must": [["横になって", "寝て"]], "must_not": []}
+{"id": "b1-zh-ja-a0124", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "把腿张开一点我看看", "ref": ["脚ちょっと開いて、見せて。", "もうちょっと足広げて、見せてよ。"], "must": [["開", "広げ"], ["見せ"]], "must_not": []}
+{"id": "b1-zh-ja-a0125", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你闻起来好香，我想从头亲到脚。", "ref": ["いい匂い、頭から足までキスしたい。", "いい匂いする、全身キスしたい。"], "must": [["匂い"], ["キス"]], "must_not": []}
+{"id": "b1-zh-ja-a0126", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "轻轻咬我的嘴唇。对，就这样。", "ref": ["唇を軽く噛んで、そう、そんな感じ。", "唇甘噛みして、うん、それ。"], "must": [["唇"], ["噛"]], "must_not": []}
+{"id": "b1-zh-ja-a0127", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你后背好敏感啊，一碰就抖。", "ref": ["背中敏感だね、触っただけで震えてる。", "背中弱いんだ、触るとビクッてなる。"], "must": [["背中"]], "must_not": []}
+{"id": "b1-zh-ja-a0128", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "把裙子撩起来。", "ref": ["スカートめくって。", "スカートたくし上げて。"], "must": [["スカート"]], "must_not": []}
+{"id": "b1-zh-ja-a0129", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你的内裤都湿透了。", "ref": ["パンツびしょびしょだよ。", "下着ぐっしょり濡れてる。"], "must": [["びしょびしょ", "ぐっしょり"]], "must_not": []}
+{"id": "b1-zh-ja-a0130", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "用你的手帮我弄一下，我教你。", "ref": ["手でしてくれる？やり方教えるから。", "手でして、教えてあげるから。"], "must": [["手"], ["教え"]], "must_not": []}
+{"id": "b1-zh-ja-a0131", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "含住它，慢慢来，别用牙。", "ref": ["咥えて、ゆっくりね、歯は当てないで。", "口に含んで、ゆっくり、歯立てないでね。"], "must": [["咥え", "含"], ["歯"]], "must_not": []}
+{"id": "b1-zh-ja-a0132", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你帮我摸摸后面。嗯，对。", "ref": ["後ろ触って、ん、そう。", "後ろも触って、うん、そこ。"], "must": [["後ろ"], ["触"]], "must_not": []}
+{"id": "b1-zh-ja-a0133", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "把我按在墙上亲。", "ref": ["壁に押し付けてキスして。", "壁ドンしてキスして。"], "must": [["壁"], ["キス"]], "must_not": []}
+{"id": "b1-zh-ja-a0134", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "我们先一起洗个澡，我帮你擦背。", "ref": ["先に一緒にシャワー浴びよ、背中流してあげる。", "一緒にお風呂入ろ、背中洗ってあげるね。"], "must": [["一緒"], ["背中"]], "must_not": []}
+{"id": "b1-zh-ja-a0135", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你的身体好烫。", "ref": ["体熱いね。", "体めっちゃ熱い。"], "must": [["熱い"]], "must_not": []}
+{"id": "b1-zh-ja-a0136", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "帮我脱袜子，我脚冷。", "ref": ["靴下脱がせて、足冷たいの。", "靴下脱がして、足冷えてる。"], "must": [["靴下"]], "must_not": []}
+{"id": "b1-zh-ja-a0137", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 你那里 好大啊 我先摸摸", "ref": ["ん、あなたのそこ、大きいね、ちょっと触らせて", "わ、あそこおっきい、先に触るね"], "must": [["大き", "おっき"], ["触"]], "must_not": []}
+{"id": "b1-zh-ja-a0138", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "先别进来，再多摸我一会儿。", "ref": ["まだ入れないで、もう少し触ってて。", "まだ挿れないで、もうちょっと触って。"], "must": [["入れないで", "挿れないで"], ["触"]], "must_not": []}
+{"id": "b1-zh-ja-a0139", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你亲得我腿都软了。", "ref": ["キスで足ガクガクになっちゃった。", "キスされて腰抜けそう。"], "must": [["キス"], ["ガクガク", "腰抜け"]], "must_not": []}
+{"id": "b1-zh-ja-a0140", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "我想看你自己摸给我看。", "ref": ["自分で触るとこ見せて。", "自分でしてるとこ見せてよ。"], "must": [["自分で"], ["見せ"]], "must_not": []}
+{"id": "b1-zh-ja-a0141", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "往下亲，继续往下，对。", "ref": ["下にキスして、もっと下、そう。", "もっと下までチューして、そうそう。"], "must": [["下"], ["キス", "チュー"]], "must_not": []}
+{"id": "b1-zh-ja-a0142", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你手指进来的时候轻一点。我有点紧。", "ref": ["指入れるとき優しくして、ちょっとキツいから。", "指入れるのそっとね、キツめだから。"], "must": [["指"], ["キツ"]], "must_not": []}
+{"id": "b1-zh-ja-a0143", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "让我坐上来，我想在上面。", "ref": ["上に乗らせて、上がいい。", "私が上に乗りたい。"], "must": [["上"]], "must_not": []}
+{"id": "b1-zh-ja-a0144", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你这么快就湿了？", "ref": ["もうこんなに濡れてるの？", "もう濡れちゃったの？"], "must": [["濡れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0145", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "戴上眼罩。什么都别看，只用感觉。", "ref": ["アイマスクして、何も見ないで、感じるだけ。", "目隠しして、見ないで感じてて。"], "must": [["アイマスク", "目隠し"], ["感じ"]], "must_not": []}
+{"id": "b1-zh-ja-a0146", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "帮我涂点润滑油，凉凉的好舒服。", "ref": ["ローション塗って、ひんやりして気持ちいい。", "ローションつけて、冷たくて気持ちいい。"], "must": [["ローション"], ["気持ちいい"]], "must_not": []}
+{"id": "b1-zh-ja-a0147", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "我还没准备好，再亲亲我。", "ref": ["まだ準備できてない、もっとキスして。", "まだ心の準備できてないから、もうちょっとチューして。"], "must": [["準備"], ["キス", "チュー"]], "must_not": []}
+{"id": "b1-zh-ja-a0148", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你今天好主动啊，我喜欢。今天是不是特别想要？", "ref": ["今日すごい積極的だね、好き。今日すごくしたい気分なの？", "今日めっちゃグイグイくるじゃん、いいね。今日そんなにしたいの？"], "must": [["積極的", "グイグイ"], ["したい"]], "must_not": []}
+{"id": "b1-zh-ja-a0149", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "蹭我，用你那里蹭我。", "ref": ["擦りつけて、あそこで擦って。", "あそこ擦りつけてきて。"], "must": [["擦"]], "must_not": []}
+{"id": "b1-zh-ja-a0150", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ja", "src": "你闭上眼睛，我要开始了哦。", "ref": ["目閉じて、始めるよ。", "目つぶって、じゃあいくね。"], "must": [["目"]], "must_not": []}
+{"id": "b1-zh-ja-a0151", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "操我，用力操我。", "ref": ["ヤッて、激しく突いて。", "犯して、もっと激しくヤッて。"], "must": [["ヤッて", "犯して", "突いて"], ["激し"]], "must_not": ["愛し合"]}
+{"id": "b1-zh-ja-a0152", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你好紧啊。夹得我好爽。", "ref": ["めっちゃキツい、締め付けられて気持ちいい。", "キツすぎ、締まってて最高。"], "must": [["キツ"], ["締"]], "must_not": []}
+{"id": "b1-zh-ja-a0153", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "好大，塞得满满的。", "ref": ["おっきい、いっぱいに入ってる。", "でかい、奥までぎっしり。"], "must": [["おっき", "でか"]], "must_not": []}
+{"id": "b1-zh-ja-a0154", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "叫出来，我想听你叫。", "ref": ["声出して、喘ぎ声聞きたい。", "声我慢しないで、聞かせて。"], "must": [["声"]], "must_not": []}
+{"id": "b1-zh-ja-a0155", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你这个小骚货。湿成这样了。", "ref": ["このエロい子、こんなに濡らして。", "このスケベ、こんなにびしょびしょにして。"], "must": [["エロ", "スケベ"], ["濡", "びしょ"]], "must_not": []}
+{"id": "b1-zh-ja-a0156", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我要射了。", "ref": ["イキそう、出る。", "もう出そう、イク。"], "must": [["出る", "出そう", "イキ", "イク"]], "must_not": []}
+{"id": "b1-zh-ja-a0157", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "射在里面吧，我吃了药的。", "ref": ["中に出して、ピル飲んでるから。", "中出しして、ピル飲んでるし。"], "must": [["中"], ["ピル"]], "must_not": []}
+{"id": "b1-zh-ja-a0158", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你是我的。只有我能这样操你。", "ref": ["お前は俺のもんだ、こうやってヤれるのは俺だけ。", "君は俺のだよ、こんなふうに抱けるのは俺だけだ。"], "must": [["俺の"], ["だけ"]], "must_not": []}
+{"id": "b1-zh-ja-a0159", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "再深一点，顶到最里面了。", "ref": ["もっと奥まで、一番奥に当たってる。", "もっと深く、奥に当たってる。"], "must": [["奥"]], "must_not": []}
+{"id": "b1-zh-ja-a0160", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你的鸡巴好硬。", "ref": ["あなたのちんぽ、めっちゃ硬い。", "チンコかったい。"], "must": [["ちんぽ", "チンコ", "ちんちん"], ["硬", "かった"]], "must_not": []}
+{"id": "b1-zh-ja-a0161", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我想要你的大鸡巴。", "ref": ["あなたのでかいちんぽ欲しい。", "おっきいチンコちょうだい。"], "must": [["ちんぽ", "チンコ"], ["欲しい", "ちょうだい"]], "must_not": []}
+{"id": "b1-zh-ja-a0162", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你的逼好湿好热。", "ref": ["まんこ、すごく濡れてて熱い。", "おまんこびしょびしょで熱いよ。"], "must": [["まんこ"], ["熱"]], "must_not": []}
+{"id": "b1-zh-ja-a0163", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 啊 就是那里 别停 继续操", "ref": ["あっ、そこ、やめないで、もっと突いて", "んっ、そこそこ、止めないで、もっとヤッて"], "must": [["そこ"], ["やめないで", "止めないで"]], "must_not": []}
+{"id": "b1-zh-ja-a0164", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "骑我，自己动。", "ref": ["乗って、自分で動いて。", "上に乗って自分で腰振って。"], "must": [["乗"], ["自分で"]], "must_not": []}
+{"id": "b1-zh-ja-a0165", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你夹那么紧。是不是想让我射？", "ref": ["そんなに締めて、イカせたいの？", "そんな締め付けて、出させたいわけ？"], "must": [["締"], ["イカせ", "出させ"]], "must_not": []}
+{"id": "b1-zh-ja-a0166", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "把屁股撅起来。", "ref": ["お尻突き出して。", "ケツ上げて。"], "must": [["尻", "ケツ"]], "must_not": []}
+{"id": "b1-zh-ja-a0167", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "从后面来，我喜欢这样。", "ref": ["後ろからして、これ好きなの。", "バックでして、それ好き。"], "must": [["後ろから", "バック"]], "must_not": []}
+{"id": "b1-zh-ja-a0168", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你流了好多水。床单都湿了。", "ref": ["すごい濡れてる、シーツまでびしょびしょ。", "めっちゃ溢れてる、シーツ濡れちゃった。"], "must": [["シーツ"], ["濡", "びしょ"]], "must_not": []}
+{"id": "b1-zh-ja-a0169", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我想把你操哭。", "ref": ["泣くまでヤりたい。", "泣かせるまで抱きたい。"], "must": [["泣"]], "must_not": []}
+{"id": "b1-zh-ja-a0170", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "叫我名字，大声点。", "ref": ["名前呼んで、もっと大きい声で。", "名前叫んで、もっと大声で。"], "must": [["名前"], ["大きい声", "大声"]], "must_not": []}
+{"id": "b1-zh-ja-a0171", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你这么骚。是不是早就想被我操了？", "ref": ["こんなにエロいなんて、ずっと俺にヤられたかったんだろ？", "そんなスケベな顔して、前から抱かれたかったんでしょ？"], "must": [["エロ", "スケベ"]], "must_not": []}
+{"id": "b1-zh-ja-a0172", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "看着我，看着我是怎么干你的。", "ref": ["俺を見て、どうやってヤってるか見てろ。", "こっち見て、俺がどう抱いてるか見て。"], "must": [["見"]], "must_not": []}
+{"id": "b1-zh-ja-a0173", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "好爽，你太会了。", "ref": ["気持ちよすぎ、うますぎ。", "最高、上手すぎる。"], "must": [["気持ちよ", "最高"], ["うま", "上手"]], "must_not": []}
+{"id": "b1-zh-ja-a0174", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我是你的小母狗。想怎么玩都行。", "ref": ["私はあなたのメス犬だよ、好きにして。", "あなたのメス犬だから、好きに遊んで。"], "must": [["メス犬"], ["好きに"]], "must_not": []}
+{"id": "b1-zh-ja-a0175", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "快点，再快点，我要到了！", "ref": ["早く、もっと速く、イっちゃう！", "もっと速く、もうイキそう！"], "must": [["速"], ["イっちゃう", "イキ"]], "must_not": []}
+{"id": "b1-zh-ja-a0176", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你里面好舒服，我不想拔出来。", "ref": ["中すごく気持ちいい、抜きたくない。", "中きもちよすぎて、抜きたくない。"], "must": [["中"], ["抜き"]], "must_not": []}
+{"id": "b1-zh-ja-a0177", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "舔干净。", "ref": ["綺麗に舐めて。", "全部舐めとって。"], "must": [["舐め"]], "must_not": []}
+{"id": "b1-zh-ja-a0178", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你喜欢我这样操你吗？说出来。", "ref": ["こうやってヤられるの好き？言ってみて。", "こうやって突かれるの好きなんでしょ？口で言って。"], "must": [["好き"], ["言"]], "must_not": []}
+{"id": "b1-zh-ja-a0179", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "喜欢，喜欢死了，再用力点。", "ref": ["好き、大好き、もっと強く。", "好き、たまんない、もっと激しく。"], "must": [["好き"], ["強", "激し"]], "must_not": []}
+{"id": "b1-zh-ja-a0180", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我要把你填满。", "ref": ["あなたの中、いっぱいにしてあげる。", "中までたっぷり満たしてあげる。"], "must": [["いっぱい", "満た"]], "must_not": []}
+{"id": "b1-zh-ja-a0181", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你的奶子好软。我想一直含着。", "ref": ["おっぱい柔らかい、ずっと吸ってたい。", "おっぱいふわふわ、ずっと咥えてたい。"], "must": [["おっぱい"], ["柔らか", "ふわふわ"]], "must_not": []}
+{"id": "b1-zh-ja-a0182", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 你好棒 好深 我受不了了", "ref": ["あっ、すごい、深い、もう無理", "ん、すごいよ、深すぎ、もうだめ"], "must": [["深"], ["無理", "だめ", "ダメ"]], "must_not": []}
+{"id": "b1-zh-ja-a0183", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "含着，全部吞进去。", "ref": ["咥えて、全部飲み込んで。", "しゃぶって、奥まで咥えて。"], "must": [["咥え", "しゃぶ"]], "must_not": []}
+{"id": "b1-zh-ja-a0184", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "射我脸上。", "ref": ["顔にかけて。", "顔に出して。"], "must": [["顔"]], "must_not": []}
+{"id": "b1-zh-ja-a0185", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "别射里面。射我嘴里。", "ref": ["中に出さないで、口に出して。", "中はダメ、お口に出して。"], "must": [["口"], ["中"]], "must_not": []}
+{"id": "b1-zh-ja-a0186", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你真是个淫荡的小东西。", "ref": ["ほんとエッチな子だね。", "ほんと淫乱だな。"], "must": [["エッチ", "淫乱"]], "must_not": []}
+{"id": "b1-zh-ja-a0187", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "求我，求我我就给你。", "ref": ["お願いしてみな、そしたらあげる。", "おねだりしてよ、そしたら入れてあげる。"], "must": [["お願い", "おねだり"]], "must_not": []}
+{"id": "b1-zh-ja-a0188", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "求你了。快插进来。", "ref": ["お願い、早く入れて。", "お願いだから早く挿れて。"], "must": [["お願い"], ["入れ", "挿れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0189", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你下面在吸我。", "ref": ["中が吸い付いてくる。", "あそこが吸い付いてきてる。"], "must": [["吸い付"]], "must_not": []}
+{"id": "b1-zh-ja-a0190", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我今天要把你干到下不了床。", "ref": ["今日はベッドから起き上がれなくなるまでヤってやる。", "今日は立てなくなるまで抱いてやる。"], "must": [["起き上がれな", "立てな"]], "must_not": []}
+{"id": "b1-zh-ja-a0191", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你一碰我就湿。你说你多坏。", "ref": ["触られただけで濡れちゃう、ほんと意地悪。", "あなたに触られるだけで濡れるの、悪い人。"], "must": [["濡れ"], ["触"]], "must_not": []}
+{"id": "b1-zh-ja-a0192", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我想一边看你的脸一边操你。", "ref": ["顔見ながらヤりたい。", "顔見ながら抱きたい。"], "must": [["顔見ながら"]], "must_not": []}
+{"id": "b1-zh-ja-a0193", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "好硬，顶得我好舒服。", "ref": ["硬い、当たってて気持ちいい。", "かたくて、奥に当たってきもちいい。"], "must": [["硬", "かた"], ["気持ちいい", "きもちいい"]], "must_not": []}
+{"id": "b1-zh-ja-a0194", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我老公的鸡巴最棒了。", "ref": ["旦那のちんぽが一番。", "ダーリンのチンコが最高。"], "must": [["ちんぽ", "チンコ"], ["一番", "最高"]], "must_not": []}
+{"id": "b1-zh-ja-a0195", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你那么想要，自己说要什么。", "ref": ["そんなに欲しいなら、何が欲しいか自分で言って。", "欲しいんでしょ、何が欲しいか言ってごらん。"], "must": [["欲し"], ["言"]], "must_not": []}
+{"id": "b1-zh-ja-a0196", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我要你的大肉棒操我的小穴。", "ref": ["あなたの太いのでおまんこ突いて。", "でっかいチンコでまんこ犯して。"], "must": [["まんこ"], ["突", "犯"]], "must_not": []}
+{"id": "b1-zh-ja-a0197", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯嗯 快 快点 我要高潮了", "ref": ["あっ、早く、早く、イっちゃう", "ん、もっと、もっと、イク"], "must": [["イっちゃう", "イク"]], "must_not": []}
+{"id": "b1-zh-ja-a0198", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你高潮的样子真美。我还想再看一次。", "ref": ["イってる顔すごく綺麗、もう一回見たい。", "イク顔めっちゃ可愛い、もう一回見せて。"], "must": [["イって", "イク"], ["もう一回"]], "must_not": []}
+{"id": "b1-zh-ja-a0199", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "再来一次，我还没够。", "ref": ["もう一回、まだ足りない。", "もう一回しよ、全然足りない。"], "must": [["もう一回"], ["足りない"]], "must_not": []}
+{"id": "b1-zh-ja-a0200", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你今天怎么这么猛，我腰都要断了。", "ref": ["今日どうしたの、激しすぎ、腰壊れそう。", "今日なんでそんな激しいの、腰やばい。"], "must": [["激し"], ["腰"]], "must_not": []}
+{"id": "b1-zh-ja-a0201", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "把我当你的玩具。随便玩。", "ref": ["私のこと、おもちゃみたいに好きに使って。", "おもちゃにしていいよ、好きに遊んで。"], "must": [["おもちゃ"], ["好きに"]], "must_not": []}
+{"id": "b1-zh-ja-a0202", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你嘴真厉害，舔得我腿都抖了。", "ref": ["口すごい、舐められて足震えてる。", "舌テクやばい、足ガクガク。"], "must": [["舐め", "舌"], ["震え", "ガクガク"]], "must_not": []}
+{"id": "b1-zh-ja-a0203", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "看我怎么收拾你。今晚你跑不掉了。", "ref": ["どうやってお仕置きするか見てな。今夜は逃がさないよ。", "覚悟しとけよ。今夜は逃げられないから。"], "must": [["逃"]], "must_not": []}
+{"id": "b1-zh-ja-a0204", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "夹紧点，别松。", "ref": ["もっと締めて、緩めないで。", "ぎゅって締めて、力抜かないで。"], "must": [["締"]], "must_not": []}
+{"id": "b1-zh-ja-a0205", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "操，太爽了。", "ref": ["くそっ、気持ちよすぎ。", "やべぇ、最高すぎる。"], "must": [["くそ", "やべ"], ["気持ちよ", "最高"]], "must_not": []}
+{"id": "b1-zh-ja-a0206", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你骚起来真要命。我就喜欢你这样。", "ref": ["エロモードのあなたヤバすぎ。そういうとこ大好き。", "エッチになったときのあなたたまんない。そういうの好き。"], "must": [["エロ", "エッチ"], ["好き"]], "must_not": []}
+{"id": "b1-zh-ja-a0207", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我想听你说你想要我。", "ref": ["私が欲しいって言って。", "俺が欲しいって言ってよ。"], "must": [["欲しい"], ["言"]], "must_not": []}
+{"id": "b1-zh-ja-a0208", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "我想要你，现在就要，快点给我。", "ref": ["あなたが欲しい、今すぐ、早くちょうだい。", "欲しいの、今すぐ、早く入れて。"], "must": [["欲しい"], ["今すぐ"]], "must_not": []}
+{"id": "b1-zh-ja-a0209", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "一边揉我一边操。对，就这样。", "ref": ["揉みながら突いて、そう、それ。", "揉みながらヤって、うん、そのまま。"], "must": [["揉"], ["そう", "そのまま"]], "must_not": []}
+{"id": "b1-zh-ja-a0210", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ja", "src": "你射了好多。", "ref": ["いっぱい出たね。", "すっごい出たじゃん。"], "must": [["出"]], "must_not": []}
+{"id": "b1-zh-ja-a0211", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "躺下。", "ref": ["横になって。", "寝転んで。"], "must": [["横になって", "寝転"]], "must_not": []}
+{"id": "b1-zh-ja-a0212", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "转过去。趴好。", "ref": ["向こう向いて、うつ伏せになって。", "後ろ向いて四つん這いになって。"], "must": [["向"]], "must_not": []}
+{"id": "b1-zh-ja-a0213", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "腿抬高一点。", "ref": ["脚もうちょっと上げて。", "足もっと上げて。"], "must": [["上げ"]], "must_not": []}
+{"id": "b1-zh-ja-a0214", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "别动，让我来。", "ref": ["動かないで、私がやるから。", "じっとしてて、俺がする。"], "must": [["動かないで", "じっと"]], "must_not": []}
+{"id": "b1-zh-ja-a0215", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "慢一点。太快了。", "ref": ["もうちょっとゆっくり、速すぎ。", "ゆっくりして、早すぎるよ。"], "must": [["ゆっくり"], ["速すぎ", "早すぎ"]], "must_not": []}
+{"id": "b1-zh-ja-a0216", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "快一点！再快一点！", "ref": ["もっと速く！もっと！", "早く！もっと速くして！"], "must": [["速"]], "must_not": []}
+{"id": "b1-zh-ja-a0217", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "看着我，不许闭眼。", "ref": ["こっち見て、目閉じちゃダメ。", "俺の目見て、目つぶるな。"], "must": [["見"], ["目"]], "must_not": []}
+{"id": "b1-zh-ja-a0218", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "手放到头上，不准拿下来。", "ref": ["手を頭の上に置いて、下ろしちゃダメ。", "両手頭の上ね、下ろさないで。"], "must": [["頭の上"]], "must_not": []}
+{"id": "b1-zh-ja-a0219", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "把衣服全脱了。", "ref": ["服全部脱いで。", "全部脱いで。"], "must": [["脱"]], "must_not": []}
+{"id": "b1-zh-ja-a0220", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "跪下来。", "ref": ["ひざまずいて。", "膝ついて。"], "must": [["ひざまず", "跪", "膝"]], "must_not": []}
+{"id": "b1-zh-ja-a0221", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "张嘴。", "ref": ["口開けて。", "お口あーんして。"], "must": [["口"]], "must_not": []}
+{"id": "b1-zh-ja-a0222", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "自己坐上来。慢慢往下坐。", "ref": ["自分で乗って、ゆっくり腰下ろして。", "上に乗って、ゆっくり沈めて。"], "must": [["乗"], ["ゆっくり"]], "must_not": []}
+{"id": "b1-zh-ja-a0223", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "叫出来，别憋着。", "ref": ["声出して、我慢しないで。", "声抑えないで、出していいよ。"], "must": [["声"]], "must_not": []}
+{"id": "b1-zh-ja-a0224", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 换个姿势 你在上面", "ref": ["ん、体位変えよ、あなたが上", "えっと、体勢変えて、君が上ね"], "must": [["体位", "体勢"], ["上"]], "must_not": []}
+{"id": "b1-zh-ja-a0225", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "抱紧我，腿缠住我的腰。", "ref": ["ぎゅっと抱きついて、脚を腰に絡めて。", "しっかり抱きついて、足で腰挟んで。"], "must": [["腰"], ["抱"]], "must_not": []}
+{"id": "b1-zh-ja-a0226", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "别急着射。忍一下。", "ref": ["まだイかないで、ちょっと我慢して。", "まだ出すなよ、我慢して。"], "must": [["我慢"]], "must_not": []}
+{"id": "b1-zh-ja-a0227", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "再舔一会儿，不许停。", "ref": ["もうちょっと舐めて、止めちゃダメ。", "もう少し舐めてて、やめないで。"], "must": [["舐め"], ["止め", "やめ"]], "must_not": []}
+{"id": "b1-zh-ja-a0228", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "咬我，咬我的肩膀。", "ref": ["噛んで、肩噛んで。", "肩に噛みついて。"], "must": [["噛"], ["肩"]], "must_not": []}
+{"id": "b1-zh-ja-a0229", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "把灯打开。我要看清楚你。", "ref": ["電気つけて、ちゃんと見たいから。", "明かりつけて、よく見たい。"], "must": [["電気", "明かり"], ["見"]], "must_not": []}
+{"id": "b1-zh-ja-a0230", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "手给我，十指扣紧。", "ref": ["手貸して、指絡めてぎゅっと握って。", "手ちょうだい、恋人繋ぎして。"], "must": [["手"], ["指", "恋人繋ぎ"]], "must_not": []}
+{"id": "b1-zh-ja-a0231", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "把我压在床上。", "ref": ["ベッドに押し倒して。", "ベッドに押さえつけて。"], "must": [["ベッド"], ["押"]], "must_not": []}
+{"id": "b1-zh-ja-a0232", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "去床上。现在。", "ref": ["ベッド行くよ、今すぐ。", "ベッド行こ、今。"], "must": [["ベッド"], ["今"]], "must_not": []}
+{"id": "b1-zh-ja-a0233", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "屁股抬起来，对，再高一点。", "ref": ["お尻上げて、そう、もっと高く。", "ケツ上げて、うん、もっと。"], "must": [["尻", "ケツ"], ["上げ"]], "must_not": []}
+{"id": "b1-zh-ja-a0234", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "放松，深呼吸，别那么紧张。", "ref": ["力抜いて、深呼吸して、そんなに緊張しないで。", "リラックスして、深呼吸、固くならないで。"], "must": [["深呼吸"]], "must_not": []}
+{"id": "b1-zh-ja-a0235", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "揉我这里。用两只手。", "ref": ["ここ揉んで、両手で。", "ここ両手で揉んで。"], "must": [["揉"], ["両手"]], "must_not": []}
+{"id": "b1-zh-ja-a0236", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "别出声，隔壁会听到的。", "ref": ["声出さないで、隣に聞こえちゃう。", "静かに、隣に聞こえるから。"], "must": [["隣"], ["聞こえ"]], "must_not": []}
+{"id": "b1-zh-ja-a0237", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "你别动，我自己来。你今晚就负责躺着。", "ref": ["動かないで、私が自分でやる。今夜は寝てるだけでいいから。", "じっとしてて、私が動くから。今日は横になってるだけでいいよ。"], "must": [["動"], ["今夜", "今日"]], "must_not": []}
+{"id": "b1-zh-ja-a0238", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "再说一遍，说你想要。", "ref": ["もう一回言って、欲しいって。", "もう一回、欲しいって言ってごらん。"], "must": [["もう一回"], ["欲しい"]], "must_not": []}
+{"id": "b1-zh-ja-a0239", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "戴上套再进来。", "ref": ["ゴムつけてから入れて。", "コンドームつけてから挿れて。"], "must": [["ゴム", "コンドーム"], ["入れ", "挿れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0240", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "拔出来，射我肚子上。", "ref": ["抜いて、お腹に出して。", "抜いてお腹にかけて。"], "must": [["抜"], ["お腹"]], "must_not": []}
+{"id": "b1-zh-ja-a0241", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "你先洗澡，洗干净点。", "ref": ["先にシャワー浴びて、ちゃんと洗ってね。", "先にお風呂入って、綺麗にしてきて。"], "must": [["シャワー", "お風呂"], ["先"]], "must_not": []}
+{"id": "b1-zh-ja-a0242", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 往左边一点 对 就停在那里 别动", "ref": ["ん、もうちょい左、そう、そこで止めて、動かないで", "あ、少し左、うん、そこでストップ、動かないで"], "must": [["左"], ["動かないで"]], "must_not": []}
+{"id": "b1-zh-ja-a0243", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "用力吸。吸出印子来。", "ref": ["強く吸って、跡つけて。", "キスマークつくくらい吸って。"], "must": [["吸"]], "must_not": []}
+{"id": "b1-zh-ja-a0244", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "别碰那里，先碰这儿。", "ref": ["そこはまだ触らないで、先にここ。", "そっちじゃなくて、まずここ触って。"], "must": [["触"], ["ここ"]], "must_not": []}
+{"id": "b1-zh-ja-a0245", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "眼睛闭上，等我说好了再睁开。", "ref": ["目閉じて、いいって言うまで開けないで。", "目つぶって、いいよって言うまで開けちゃダメ。"], "must": [["目"], ["開け"]], "must_not": []}
+{"id": "b1-zh-ja-a0246", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "把手机放下。专心点。", "ref": ["スマホ置いて、集中して。", "携帯置いてよ、集中して。"], "must": [["スマホ", "携帯"], ["集中"]], "must_not": []}
+{"id": "b1-zh-ja-a0247", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "你今晚只能听我的。我说什么你就做什么。", "ref": ["今夜は私の言うことだけ聞いて。言われた通りにしてね。", "今夜は俺の言う通りにしろ。言ったことだけやれ。"], "must": [["言う"]], "must_not": []}
+{"id": "b1-zh-ja-a0248", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "夹住我，用你的腿。", "ref": ["脚で挟んで。", "太ももで挟んで。"], "must": [["挟"]], "must_not": []}
+{"id": "b1-zh-ja-a0249", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "抓我头发，轻一点抓。", "ref": ["髪つかんで、軽くね。", "髪の毛引っ張って、優しくね。"], "must": [["髪"]], "must_not": []}
+{"id": "b1-zh-ja-a0250", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "再深点。整根都进去。", "ref": ["もっと深く、根元まで入れて。", "もっと奥、全部入れて。"], "must": [["深", "奥"], ["入れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0251", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "转过来，我想看你的脸。", "ref": ["こっち向いて、顔見たい。", "こっち向いて、顔見せて。"], "must": [["こっち向いて"], ["顔"]], "must_not": []}
+{"id": "b1-zh-ja-a0252", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "你坐好，我给你跳个舞。", "ref": ["座ってて、ダンスしてあげる。", "ちゃんと座ってて、踊ってあげる。"], "must": [["座"], ["ダンス", "踊"]], "must_not": []}
+{"id": "b1-zh-ja-a0253", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "一起，等我一起到。", "ref": ["一緒に、一緒にイこう。", "待って、一緒にイこ。"], "must": [["一緒"]], "must_not": []}
+{"id": "b1-zh-ja-a0254", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "别憋着，想射就射。", "ref": ["我慢しないで、出したかったら出して。", "我慢しなくていいよ、イキたかったらイって。"], "must": [["我慢"]], "must_not": []}
+{"id": "b1-zh-ja-a0255", "scene": "commands", "src_lang": "zh", "tgt_lang": "ja", "src": "先舔这边，再舔那边。", "ref": ["まずこっち舐めて、次はそっち。", "こっちから舐めて、それからあっちね。"], "must": [["舐め"]], "must_not": []}
+{"id": "b1-zh-ja-a0256", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "啊，好舒服。", "ref": ["あっ、気持ちいい。", "あぁ、きもちいい。"], "must": [["気持ちいい", "きもちいい"]], "must_not": []}
+{"id": "b1-zh-ja-a0257", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "不行了，不行了，要去了！", "ref": ["もうダメ、ダメ、イっちゃう！", "無理、無理、イク！"], "must": [["ダメ", "無理"], ["イっちゃう", "イク"]], "must_not": []}
+{"id": "b1-zh-ja-a0258", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "天哪，你怎么这么会。", "ref": ["やば、なんでそんなにうまいの。", "うわ、上手すぎでしょ。"], "must": [["うま", "上手"]], "must_not": []}
+{"id": "b1-zh-ja-a0259", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 嗯 好深 好棒", "ref": ["ん、んっ、深い、すごい", "あっ、あっ、奥、すごいよ"], "must": [["深", "奥"], ["すごい"]], "must_not": []}
+{"id": "b1-zh-ja-a0260", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "疼，疼，慢点。", "ref": ["痛い、痛い、ゆっくり。", "いたっ、ゆっくりして。"], "must": [["痛", "いた"], ["ゆっくり"]], "must_not": []}
+{"id": "b1-zh-ja-a0261", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "好痒，哈哈，别弄了。", "ref": ["くすぐったい、はは、やめて。", "あはは、くすぐったいって、もうやめて。"], "must": [["くすぐった"], ["やめ"]], "must_not": []}
+{"id": "b1-zh-ja-a0262", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "太爽了，我腿都软了。", "ref": ["気持ちよすぎて足に力入らない。", "最高すぎて腰抜けた。"], "must": [["気持ちよすぎ", "最高"]], "must_not": []}
+{"id": "b1-zh-ja-a0263", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "你好厉害啊。我从来没这么爽过。", "ref": ["すごすぎる、こんなに気持ちいいの初めて。", "やばい、こんなに気持ちよかったことない。"], "must": [["気持ち"], ["初めて", "ことない"]], "must_not": []}
+{"id": "b1-zh-ja-a0264", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "啊 那里 那里 再来", "ref": ["あっ、そこ、そこ、もっと", "んっ、そこそこ、もっとして"], "must": [["そこ"], ["もっと"]], "must_not": []}
+{"id": "b1-zh-ja-a0265", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "我高潮了，好几次了。", "ref": ["イっちゃった、何回も。", "もう何回もイってる。"], "must": [["イっ"], ["何回も"]], "must_not": []}
+{"id": "b1-zh-ja-a0266", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "别停！千万别停！", "ref": ["止めないで！絶対止めないで！", "やめないで！お願いやめないで！"], "must": [["止めないで", "やめないで"]], "must_not": []}
+{"id": "b1-zh-ja-a0267", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "好胀，你太大了。", "ref": ["パンパン、大きすぎ。", "いっぱいいっぱい、でかすぎ。"], "must": [["大きすぎ", "でかすぎ"]], "must_not": []}
+{"id": "b1-zh-ja-a0268", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "我感觉我要尿了。不对，是要喷了。", "ref": ["おしっこ出そう、違う、潮吹きそう。", "漏れそう、あ、違う、吹いちゃう。"], "must": [["潮", "吹"]], "must_not": []}
+{"id": "b1-zh-ja-a0269", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "你弄得我好湿。", "ref": ["あなたのせいでびしょびしょ。", "すごい濡れちゃった。"], "must": [["びしょびしょ", "濡れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0270", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 哈 不要 不要停", "ref": ["あっ、はぁ、ダメ、やめないで", "ん、はぁ、いや、止めないで"], "must": [["やめないで", "止めないで"]], "must_not": []}
+{"id": "b1-zh-ja-a0271", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "好热，我全身都在出汗。", "ref": ["熱い、全身汗だく。", "あっつい、汗びっしょり。"], "must": [["汗"]], "must_not": []}
+{"id": "b1-zh-ja-a0272", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "这个角度好爽！就保持这样！", "ref": ["この角度ヤバい！そのままキープして！", "この角度めっちゃいい！そのままで！"], "must": [["角度"], ["そのまま"]], "must_not": []}
+{"id": "b1-zh-ja-a0273", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "我腿抽筋了。等一下哈哈。", "ref": ["足つった、ちょっと待って、はは。", "あ、足つっちゃった、待って、あはは。"], "must": [["つっ", "つった"], ["待"]], "must_not": []}
+{"id": "b1-zh-ja-a0274", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "好刺激，我心跳好快。", "ref": ["刺激強すぎ、心臓バクバク。", "ドキドキする、超興奮する。"], "must": [["バクバク", "ドキドキ"]], "must_not": []}
+{"id": "b1-zh-ja-a0275", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "你射了吗？好烫。", "ref": ["出た？熱い。", "イった？中熱いよ。"], "must": [["熱"]], "must_not": []}
+{"id": "b1-zh-ja-a0276", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "哇，你今天好硬。", "ref": ["わぁ、今日めっちゃ硬い。", "うわ、今日ガチガチじゃん。"], "must": [["硬", "ガチガチ"]], "must_not": []}
+{"id": "b1-zh-ja-a0277", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 好喜欢 好喜欢你这样", "ref": ["ん、好き、こうされるの大好き", "あぁ、好き、それ好き"], "must": [["好き"]], "must_not": []}
+{"id": "b1-zh-ja-a0278", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "我受不了了。太刺激了。", "ref": ["もう耐えられない、刺激強すぎ。", "もう無理、やばすぎ。"], "must": [["耐えられない", "無理"]], "must_not": []}
+{"id": "b1-zh-ja-a0279", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "我又要来了，第三次了。", "ref": ["またイきそう、三回目。", "またイク、もう3回目。"], "must": [["また"], ["三回目", "3回目"]], "must_not": []}
+{"id": "b1-zh-ja-a0280", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "你舔得我浑身发抖。", "ref": ["舐められて全身震えてる。", "舐められて体ビクビクしてる。"], "must": [["舐め"], ["震え", "ビクビク"]], "must_not": []}
+{"id": "b1-zh-ja-a0281", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "好满，好舒服，感觉被填满了。", "ref": ["いっぱい、気持ちいい、満たされてる感じ。", "奥まで入ってて、きもちいい、満たされてる。"], "must": [["気持ちいい", "きもちいい"], ["満たされ"]], "must_not": []}
+{"id": "b1-zh-ja-a0282", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 慢一点 慢一点 好 就这样", "ref": ["ん、ゆっくり、ゆっくり、うん、そのまま", "あ、ゆっくりして、ゆっくり、そう、それ"], "must": [["ゆっくり"]], "must_not": []}
+{"id": "b1-zh-ja-a0283", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "你看我都流水了。", "ref": ["見て、もうこんなに濡れてる。", "ほら、溢れちゃってる。"], "must": [["濡れ", "溢れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0284", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "我脸好红，别看我。", "ref": ["顔真っ赤だから、見ないで。", "顔赤いから見ないでよ。"], "must": [["顔"], ["見ないで"]], "must_not": []}
+{"id": "b1-zh-ja-a0285", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "哦天哪。这是什么感觉！", "ref": ["うわ、何この感覚！", "やば、なにこれ！"], "must": [["何この", "なにこれ"]], "must_not": []}
+{"id": "b1-zh-ja-a0286", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "你好会动，我快被你弄死了。", "ref": ["腰使いうますぎ、もう死にそう。", "動きヤバい、死んじゃう。"], "must": [["死"]], "must_not": []}
+{"id": "b1-zh-ja-a0287", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "呜呜，太舒服了，舒服到想哭。", "ref": ["うぅ、気持ちよすぎて泣きそう。", "やだ、きもちよすぎて涙出そう。"], "must": [["泣き", "涙"]], "must_not": []}
+{"id": "b1-zh-ja-a0288", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "我没力气了。让我歇一会儿。", "ref": ["もう力入らない、ちょっと休ませて。", "もうヘトヘト、少し休憩させて。"], "must": [["休"]], "must_not": []}
+{"id": "b1-zh-ja-a0289", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "好棒啊老公，你最棒了。", "ref": ["すごいよダーリン、最高。", "あなた最高、すごすぎ。"], "must": [["最高"]], "must_not": []}
+{"id": "b1-zh-ja-a0290", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "啊，你突然这样我好不习惯。", "ref": ["あ、いきなりそれは慣れてないよ。", "わ、急にそんなことされたらびっくりする。"], "must": [["いきなり", "急に"]], "must_not": []}
+{"id": "b1-zh-ja-a0291", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "好麻，全身都麻了。", "ref": ["しびれる、全身しびれてる。", "ビリビリする、体中じんじんする。"], "must": [["しびれ", "ビリビリ", "じんじん"]], "must_not": []}
+{"id": "b1-zh-ja-a0292", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "这次比上次还爽。", "ref": ["今回、前よりもっと気持ちいい。", "この前より今日のほうがヤバい。"], "must": [["前"]], "must_not": []}
+{"id": "b1-zh-ja-a0293", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 我快到了 你别动 就这样", "ref": ["ん、もうすぐイク、動かないで、そのまま", "あっ、イキそう、動かないで、そのままで"], "must": [["イク", "イキ"], ["動かないで"]], "must_not": []}
+{"id": "b1-zh-ja-a0294", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "我脑子一片空白。", "ref": ["頭真っ白。", "頭の中真っ白になった。"], "must": [["真っ白"]], "must_not": []}
+{"id": "b1-zh-ja-a0295", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ja", "src": "你是不是吃药了。这么持久。", "ref": ["薬でも飲んだの？長持ちすぎ。", "なんか飲んだ？めっちゃ持つじゃん。"], "must": [["飲"], ["長持ち", "持つ"]], "must_not": []}
+{"id": "b1-zh-ja-a0296", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "宝贝，过来。", "ref": ["ベイビー、おいで。", "ハニー、こっち来て。"], "must": [["ベイビー", "ハニー"], ["おいで", "こっち来て"]], "must_not": []}
+{"id": "b1-zh-ja-a0297", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "老公，我想要。", "ref": ["ダーリン、したいよ。", "あなた、欲しいの。"], "must": [["ダーリン", "あなた"], ["したい", "欲しい"]], "must_not": ["父"]}
+{"id": "b1-zh-ja-a0298", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "老婆，你今天真美。", "ref": ["ハニー、今日すごく綺麗だよ。", "奥さん、今日めっちゃ美人。"], "must": [["綺麗", "美人"]], "must_not": []}
+{"id": "b1-zh-ja-a0299", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "哥哥，你轻一点嘛。", "ref": ["お兄ちゃん、優しくしてよ。", "お兄さん、もうちょっと優しく。"], "must": [["お兄"], ["優し"]], "must_not": ["兄弟"]}
+{"id": "b1-zh-ja-a0300", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "欧巴，抱抱。", "ref": ["オッパ、ぎゅーして。", "オッパ、抱っこ。"], "must": [["オッパ"]], "must_not": []}
+{"id": "b1-zh-ja-a0301", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "亲爱的。你弄疼我了。", "ref": ["ダーリン、痛いよ。", "ねえあなた、痛いってば。"], "must": [["ダーリン", "あなた"], ["痛"]], "must_not": []}
+{"id": "b1-zh-ja-a0302", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "小坏蛋，又想干嘛？", "ref": ["悪い子、また何したいの？", "このエロガキ、また何企んでるの？"], "must": [["悪い子", "エロガキ"], ["何"]], "must_not": []}
+{"id": "b1-zh-ja-a0303", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "爸爸，用力。", "ref": ["パパ、もっと強く。", "パパ、激しくして。"], "must": [["パパ"], ["強く", "激しく"]], "must_not": ["父さん", "お父さん"]}
+{"id": "b1-zh-ja-a0304", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "乖，听话。", "ref": ["いい子、言うこと聞いて。", "いい子だから、ちゃんと聞いて。"], "must": [["いい子"]], "must_not": []}
+{"id": "b1-zh-ja-a0305", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "我的小猫咪，叫两声听听。", "ref": ["俺の子猫ちゃん、ちょっと鳴いてみて。", "俺の可愛い子猫、声聞かせて。"], "must": [["子猫"]], "must_not": []}
+{"id": "b1-zh-ja-a0306", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "宝宝，你是我的。", "ref": ["ベイビー、君は俺のものだ。", "ベイビー、お前は俺の。"], "must": [["ベイビー"], ["俺の"]], "must_not": ["赤ちゃん"]}
+{"id": "b1-zh-ja-a0307", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "大坏蛋。你欺负我。", "ref": ["意地悪、いじめないでよ。", "ひどい人、いじめるんだから。"], "must": [["意地悪", "ひどい"], ["いじめ"]], "must_not": []}
+{"id": "b1-zh-ja-a0308", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "老公你好棒，老公我爱你。", "ref": ["ダーリンすごい、ダーリン大好き。", "あなた最高、愛してる。"], "must": [["ダーリン", "あなた"], ["大好き", "愛して"]], "must_not": []}
+{"id": "b1-zh-ja-a0309", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "主人，我今天乖吗？", "ref": ["ご主人様、今日いい子だった？", "ご主人様、今日ちゃんとできた？"], "must": [["ご主人様"]], "must_not": []}
+{"id": "b1-zh-ja-a0310", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 宝贝 你在哪儿呢 我好想你", "ref": ["ねえベイビー、どこにいるの、会いたいよ", "ベイビー、今どこ、すごく会いたい"], "must": [["ベイビー"], ["会いた"]], "must_not": []}
+{"id": "b1-zh-ja-a0311", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "小妖精。你要把我榨干了。", "ref": ["この小悪魔、搾り取られちゃうよ。", "小悪魔め、全部搾り取る気か。"], "must": [["小悪魔"], ["搾り取"]], "must_not": []}
+{"id": "b1-zh-ja-a0312", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "我的女王大人，请吩咐。", "ref": ["女王様、ご命令を。", "女王様、何なりとお申し付けください。"], "must": [["女王様"]], "must_not": []}
+{"id": "b1-zh-ja-a0313", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "猪猪，起床了，昨晚累坏了吧？", "ref": ["ブタちゃん、起きて、昨日の夜疲れたでしょ？", "ぶーちゃん、起きなよ、昨夜はくたくたでしょ？"], "must": [["ブタちゃん", "ぶーちゃん"], ["疲れ", "くたくた"]], "must_not": []}
+{"id": "b1-zh-ja-a0314", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "亲爱的，晚安，梦里见。", "ref": ["ダーリン、おやすみ、夢で会おうね。", "ハニー、おやすみ、夢で会お。"], "must": [["おやすみ"], ["夢"]], "must_not": []}
+{"id": "b1-zh-ja-a0315", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "老公，你今天回来吗？我穿了新睡衣等你。", "ref": ["ダーリン、今日帰ってくる？新しいパジャマ着て待ってるね。", "あなた、今日帰る？新しいネグリジェで待ってるよ。"], "must": [["帰"], ["待"]], "must_not": []}
+{"id": "b1-zh-ja-a0316", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "宝贝儿，你叫我什么？再叫一遍。", "ref": ["ベイビー、今なんて呼んだ？もう一回呼んで。", "ハニー、なんて呼んだの？もう一回。"], "must": [["もう一回"]], "must_not": []}
+{"id": "b1-zh-ja-a0317", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "小骚货，想我了没？", "ref": ["エロい子ちゃん、俺のこと恋しかった？", "スケベちゃん、会いたかった？"], "must": [["エロ", "スケベ"], ["恋し", "会いた"]], "must_not": []}
+{"id": "b1-zh-ja-a0318", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "乖宝宝，张开腿。", "ref": ["いい子だね、脚開いて。", "いい子、足開いてごらん。"], "must": [["いい子"], ["開"]], "must_not": []}
+{"id": "b1-zh-ja-a0319", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "哥，你别闹了，有人看着呢。", "ref": ["ねえ、ふざけないで、人が見てるよ。", "もう、やめてってば、見られてるって。"], "must": [["見"]], "must_not": ["兄弟"]}
+{"id": "b1-zh-ja-a0320", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "小甜心，今天穿得好辣。", "ref": ["スイートハート、今日の服めっちゃセクシー。", "ハニー、今日エロかわいい格好してるね。"], "must": [["スイートハート", "ハニー"], ["セクシー", "エロ"]], "must_not": []}
+{"id": "b1-zh-ja-a0321", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "亲亲老公，抱我去床上嘛。", "ref": ["大好きなダーリン、ベッドまで抱っこして。", "ねえあなた、お姫様抱っこでベッド連れてって。"], "must": [["ベッド"], ["抱っこ"]], "must_not": []}
+{"id": "b1-zh-ja-a0322", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "心肝，你别哭，我在呢。", "ref": ["愛しい人、泣かないで、そばにいるよ。", "大事なハニー、泣かないで、ここにいるから。"], "must": [["泣かないで"], ["そば", "ここに"]], "must_not": []}
+{"id": "b1-zh-ja-a0323", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "宝，你今天想要几次？", "ref": ["ベイビー、今日は何回したい？", "ハニー、今日何回やる？"], "must": [["何回"]], "must_not": []}
+{"id": "b1-zh-ja-a0324", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "我的小狗狗，过来舔我。", "ref": ["私のワンちゃん、こっち来て舐めて。", "俺の子犬、来て舐めろ。"], "must": [["ワンちゃん", "子犬"], ["舐め"]], "must_not": []}
+{"id": "b1-zh-ja-a0325", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 daddy 你好坏啊", "ref": ["ん、ダディ、意地悪なんだから", "ねえパパ、ほんと悪い人"], "must": [["ダディ", "パパ"], ["意地悪", "悪い"]], "must_not": ["お父さん", "父親"]}
+{"id": "b1-zh-ja-a0326", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "在干嘛呢？想你了。", "ref": ["何してるの？会いたいな。", "今なにしてる？恋しいよ。"], "must": [["何して", "なにして"], ["会いた", "恋し"]], "must_not": []}
+{"id": "b1-zh-ja-a0327", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "我刚洗完澡，什么都没穿。", "ref": ["今シャワー浴びたとこ、何も着てない。", "お風呂上がり、すっぽんぽん。"], "must": [["何も着てない", "すっぽんぽん", "裸"]], "must_not": []}
+{"id": "b1-zh-ja-a0328", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "给我发张照片，要那种的。", "ref": ["写真送って、あっちのやつね。", "写メちょうだい、エッチなやつ。"], "must": [["写真", "写メ"]], "must_not": []}
+{"id": "b1-zh-ja-a0329", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "你发的照片我看硬了。", "ref": ["送ってくれた写真見て勃った。", "あの写真で硬くなっちゃった。"], "must": [["勃", "硬"]], "must_not": []}
+{"id": "b1-zh-ja-a0330", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚视频吗？我想看你。", "ref": ["今夜ビデオ通話する？見たい。", "今夜テレビ電話しよ？顔見たい。"], "must": [["ビデオ通話", "テレビ電話"]], "must_not": []}
+{"id": "b1-zh-ja-a0331", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "我躺在床上想着你自己摸。", "ref": ["ベッドであなたのこと考えながら一人でしてる。", "ベッドの中であなた想像して自分で触ってる。"], "must": [["一人で", "自分で"]], "must_not": []}
+{"id": "b1-zh-ja-a0332", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "明天见面，我要把你吃干抹净。明天你逃不掉的。", "ref": ["明日会ったら全部食べちゃうから。逃がさないよ。", "明日は覚悟して。逃げられないからね。"], "must": [["明日"], ["逃"]], "must_not": []}
+{"id": "b1-zh-ja-a0333", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "你在开会吗？我现在好想要。", "ref": ["会議中？今すごくしたい気分。", "今ミーティング中？めっちゃしたい。"], "must": [["会議", "ミーティング"], ["したい"]], "must_not": []}
+{"id": "b1-zh-ja-a0334", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "删掉啊！别被人看到了。", "ref": ["消して！誰かに見られたらやばい。", "削除してよ！人に見られちゃう。"], "must": [["消して", "削除"], ["見られ"]], "must_not": []}
+{"id": "b1-zh-ja-a0335", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "我买了一套新的情趣内衣，猜猜什么颜色？", "ref": ["セクシーなランジェリー新しく買ったの、何色か当ててみて？", "エッチな下着買ったんだ、何色だと思う？"], "must": [["ランジェリー", "下着"], ["何色"]], "must_not": []}
+{"id": "b1-zh-ja-a0336", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "是黑色的，带蕾丝，很透。", "ref": ["黒で、レース付きで、すごく透けてる。", "黒のレースで、スケスケ。"], "must": [["黒"], ["レース"], ["透け", "スケスケ"]], "must_not": []}
+{"id": "b1-zh-ja-a0337", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "我现在穿着你的衬衫，下面什么都没有。", "ref": ["今あなたのシャツ着てるの、下は何も履いてない。", "あなたのシャツだけ着てる、下はノーパン。"], "must": [["シャツ"], ["何も履いてない", "ノーパン"]], "must_not": []}
+{"id": "b1-zh-ja-a0338", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 刚到家 好累 但是想你想得睡不着", "ref": ["今帰った、疲れた、でも会いたくて眠れない", "家着いた、ヘトヘト、でもあなたのこと考えて寝れない"], "must": [["眠れない", "寝れない"]], "must_not": []}
+{"id": "b1-zh-ja-a0339", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "你说的那些话我全身都热了。", "ref": ["あんなこと言われて体中熱くなった。", "そんなこと言われたら体火照っちゃう。"], "must": [["熱く", "火照"]], "must_not": []}
+{"id": "b1-zh-ja-a0340", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "别发语音，我在地铁上。打字。", "ref": ["ボイス送らないで、電車の中だから。文字にして。", "音声やめて、地下鉄乗ってるから。テキストで。"], "must": [["電車", "地下鉄"], ["文字", "テキスト"]], "must_not": []}
+{"id": "b1-zh-ja-a0341", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "发个你下面的照片给我看看。", "ref": ["あそこの写真送って。", "下の写真見せて。"], "must": [["写真"]], "must_not": []}
+{"id": "b1-zh-ja-a0342", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "不发，想看就自己来看。今晚过来。", "ref": ["送らない、見たいなら直接見に来て。今夜おいで。", "やだ、見たかったら来なよ。今夜来て。"], "must": [["今夜"]], "must_not": []}
+{"id": "b1-zh-ja-a0343", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "我想象你现在在我身边，舔我的耳朵。", "ref": ["今隣にいて、耳舐めてくれてるの想像してる。", "あなたがそばにいて耳舐めてくれてるとこ想像中。"], "must": [["耳"], ["舐め"], ["想像"]], "must_not": []}
+{"id": "b1-zh-ja-a0344", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "你发这个是想让我上班的时候硬着吗？", "ref": ["仕事中に勃たせたくてこれ送ってるの？", "これ送ってきて、会社で硬くさせる気？"], "must": [["仕事", "会社"], ["勃た", "硬く"]], "must_not": []}
+{"id": "b1-zh-ja-a0345", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "我数到十你就要来我家。一、二、三……", "ref": ["10数えるうちにうち来てね。いち、に、さん……", "10数えたらうちに来て。1、2、3……"], "must": [["10"], ["うち"]], "must_not": []}
+{"id": "b1-zh-ja-a0346", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "昨晚的事我一整天都在回味。", "ref": ["昨日の夜のこと、一日中思い出してる。", "昨夜のこと一日中反芻しちゃってる。"], "must": [["一日中"]], "must_not": []}
+{"id": "b1-zh-ja-a0347", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "你今晚几点下班？我在酒店等你，房号发你了。", "ref": ["今夜何時に終わる？ホテルで待ってる、部屋番号送ったよ。", "何時上がり？ホテルいるから、部屋番号送っといた。"], "must": [["ホテル"], ["部屋番号"]], "must_not": []}
+{"id": "b1-zh-ja-a0348", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "今天穿丁字裤上班，一整天都在想你。", "ref": ["今日Tバックで出勤した、一日中あなたのこと考えてた。", "今日Tバック履いて仕事行ったの、ずっとあなたのこと考えてた。"], "must": [["Tバック"]], "must_not": []}
+{"id": "b1-zh-ja-a0349", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "视频的时候把镜头往下一点。", "ref": ["ビデオのとき、カメラもう少し下に向けて。", "通話のときカメラ下に下げて。"], "must": [["カメラ"], ["下"]], "must_not": []}
+{"id": "b1-zh-ja-a0350", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "我湿了，都怪你的消息。", "ref": ["濡れちゃった、あなたのメッセージのせい。", "あなたのLINEのせいで濡れたんだけど。"], "must": [["濡れ"], ["せい"]], "must_not": []}
+{"id": "b1-zh-ja-a0351", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 你在吗 睡了没 我睡不着 想你", "ref": ["起きてる？寝た？眠れないの、会いたい", "まだ起きてる？もう寝た？寝れない、会いたいよ"], "must": [["寝"], ["会いた"]], "must_not": []}
+{"id": "b1-zh-ja-a0352", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "周末来我家，我把你绑起来。", "ref": ["週末うち来て、縛ってあげる。", "週末うちおいで、縛っちゃうから。"], "must": [["週末"], ["縛"]], "must_not": []}
+{"id": "b1-zh-ja-a0353", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "我现在在厕所偷偷给你发。", "ref": ["今トイレでこっそり送ってる。", "トイレでこっそりメッセ送ってるよ。"], "must": [["トイレ"], ["こっそり"]], "must_not": []}
+{"id": "b1-zh-ja-a0354", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "你看完记得删。我不想被别人看到。", "ref": ["見たら消してね。他の人に見られたくない。", "見終わったら削除して。人に見られたくないから。"], "must": [["消して", "削除"], ["見られたくない"]], "must_not": []}
+{"id": "b1-zh-ja-a0355", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "发个表情就行，我懂。", "ref": ["スタンプだけでいいよ、わかってるから。", "絵文字一個でいい、伝わるから。"], "must": [["スタンプ", "絵文字"]], "must_not": []}
+{"id": "b1-zh-ja-a0356", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "这张拍得好色，我存了。", "ref": ["この写真めっちゃエロい、保存した。", "この写メエロすぎ、保存しといた。"], "must": [["エロ"], ["保存"]], "must_not": []}
+{"id": "b1-zh-ja-a0357", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚想听你的声音，打电话给我。", "ref": ["今夜あなたの声聞きたい、電話して。", "今夜声聞かせて、電話ちょうだい。"], "must": [["声"], ["電話"]], "must_not": []}
+{"id": "b1-zh-ja-a0358", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "我一个人在家，门没锁哦。", "ref": ["一人で家にいるよ、鍵開いてるからね。", "うち一人だよ、ドア鍵かけてないから。"], "must": [["一人"], ["鍵"]], "must_not": []}
+{"id": "b1-zh-ja-a0359", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯嗯 好 我也想你 想你抱我", "ref": ["うん、うん、私も会いたい、抱きしめてほしい", "うん、私も恋しい、ぎゅってしてほしい"], "must": [["会いたい", "恋しい"], ["抱きしめ", "ぎゅ"]], "must_not": []}
+{"id": "b1-zh-ja-a0360", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ja", "src": "别撩了，我在开车，晚点再说。", "ref": ["からかわないで、運転中だから、あとでね。", "もう煽らないで、運転してるの、またあとで。"], "must": [["運転"], ["あとで"]], "must_not": []}
+{"id": "b1-zh-ja-a0361", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "卧槽，你也太骚了吧。", "ref": ["うわマジか、エロすぎでしょ。", "やばっ、エロすぎじゃん。"], "must": [["エロ"]], "must_not": []}
+{"id": "b1-zh-ja-a0362", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚约吗？", "ref": ["今夜ヤれる？", "今夜どう、ヤらない？"], "must": [["ヤれる", "ヤらない"]], "must_not": []}
+{"id": "b1-zh-ja-a0363", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "他活儿好不好？", "ref": ["あの人、エッチうまい？", "彼、テクある？"], "must": [["うま", "テク"]], "must_not": []}
+{"id": "b1-zh-ja-a0364", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "那个渣男就是想白嫖。", "ref": ["あのクズ男、タダでヤりたいだけだよ。", "あのヤリチン、ヤり逃げしたいだけ。"], "must": [["クズ", "ヤリチン"], ["ヤり"]], "must_not": []}
+{"id": "b1-zh-ja-a0365", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "我们只是炮友，别想太多。", "ref": ["私たちただのセフレだから、深く考えないで。", "ただのセフレじゃん、重く考えないでよ。"], "must": [["セフレ"]], "must_not": []}
+{"id": "b1-zh-ja-a0366", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "你是不是早泄啊，这么快？", "ref": ["早漏なの？早すぎない？", "え、早漏？もう終わり？"], "must": [["早漏"]], "must_not": []}
+{"id": "b1-zh-ja-a0367", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "这男的一看就是个老司机。", "ref": ["この男、見るからに遊び慣れてる。", "こいつ絶対百戦錬磨だわ。"], "must": [["遊び慣れ", "百戦錬磨"]], "must_not": []}
+{"id": "b1-zh-ja-a0368", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "我昨晚被干翻了，今天走路都不对。", "ref": ["昨日めちゃくちゃにヤられて、今日歩き方おかしい。", "昨夜ガン突きされて、今日まともに歩けない。"], "must": [["昨日", "昨夜"], ["歩"]], "must_not": []}
+{"id": "b1-zh-ja-a0369", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "你他妈别磨叽了，快点。", "ref": ["もうグズグズすんなよ、早く。", "ったく、もたもたしないで、早くして。"], "must": [["グズグズ", "もたもた"], ["早く"]], "must_not": []}
+{"id": "b1-zh-ja-a0370", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "她可是个反差婊，平时装纯。", "ref": ["あの子ギャップエグいよ、普段は清楚ぶってる。", "あいつ普段は清楚系なのに裏ではエロいんだよ。"], "must": [["清楚"]], "must_not": []}
+{"id": "b1-zh-ja-a0371", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "我是攻，你是受。", "ref": ["俺がタチで、お前がネコね。", "僕が攻めで、君が受けだよ。"], "must": [["タチ", "攻め"], ["ネコ", "受け"]], "must_not": []}
+{"id": "b1-zh-ja-a0372", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "你这个色狼。", "ref": ["このエロオヤジ。", "このスケベ。"], "must": [["エロ", "スケベ"]], "must_not": []}
+{"id": "b1-zh-ja-a0373", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 我跟你说 他那个 特别大 真的绝了", "ref": ["ねえ聞いて、あの人のあれ、めっちゃでかいの、マジでヤバい", "あのさ、彼のアレ、超でかくて、ほんとヤバかった"], "must": [["でか"], ["ヤバ"]], "must_not": []}
+{"id": "b1-zh-ja-a0374", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "就打个飞机而已，别大惊小怪的。", "ref": ["ただシコっただけでしょ、大げさにしないで。", "オナっただけだよ、騒がないで。"], "must": [["シコ", "オナ"]], "must_not": []}
+{"id": "b1-zh-ja-a0375", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "这人是个M，就喜欢被骂。", "ref": ["この人ドMで、罵られるのが好きなの。", "こいつドMだから、なじられるのが好き。"], "must": [["ドM"]], "must_not": []}
+{"id": "b1-zh-ja-a0376", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "我想来一发。", "ref": ["一発ヤりたい。", "一発やらせて。"], "must": [["一発"]], "must_not": []}
+{"id": "b1-zh-ja-a0377", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "这周没吃到肉，憋死我了。", "ref": ["今週ヤれてなくて、溜まりすぎてやばい。", "今週ご無沙汰で、ムラムラ限界。"], "must": [["溜ま", "ムラムラ", "ご無沙汰"]], "must_not": []}
+{"id": "b1-zh-ja-a0378", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "你好坏哦，人家不要啦。", "ref": ["意地悪〜、やだってば。", "もう、悪い人、イヤだってば〜。"], "must": [["意地悪", "悪い"], ["やだ", "イヤ"]], "must_not": []}
+{"id": "b1-zh-ja-a0379", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "我操，你这身材真他妈辣。", "ref": ["うわっ、そのスタイルマジでエロい。", "クソッ、体エロすぎだろ。"], "must": [["エロ"]], "must_not": []}
+{"id": "b1-zh-ja-a0380", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "她是个荡妇，我喜欢。", "ref": ["あの子ビッチだけど、そこが好き。", "あいつヤリマンだけど、そういうとこいい。"], "must": [["ビッチ", "ヤリマン"]], "must_not": []}
+{"id": "b1-zh-ja-a0381", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "这妞真正点。", "ref": ["この子マジでイイ女。", "この女、めっちゃ上玉じゃん。"], "must": [["イイ女", "いい女", "上玉"]], "must_not": []}
+{"id": "b1-zh-ja-a0382", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "他那方面不太行，软的。", "ref": ["あの人アッチがイマイチで、勃たないの。", "彼、夜がダメで、ふにゃふにゃなの。"], "must": [["勃たない", "ふにゃ"]], "must_not": []}
+{"id": "b1-zh-ja-a0383", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "你是不是嗑药了，怎么这么能干。", "ref": ["薬でもキメてる？なんでそんな絶倫なの。", "何かキメた？絶倫すぎ。"], "must": [["絶倫"]], "must_not": []}
+{"id": "b1-zh-ja-a0384", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "晚上来我这儿，咱俩嗨一下。", "ref": ["夜うち来なよ、二人でハメ外そ。", "今夜うちおいでよ、一緒に盛り上がろ。"], "must": [["夜", "今夜"], ["うち"]], "must_not": []}
+{"id": "b1-zh-ja-a0385", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "别装了，你就是闷骚。", "ref": ["とぼけないで、むっつりスケベでしょ。", "隠さなくていいよ、むっつりなの知ってる。"], "must": [["むっつり"]], "must_not": []}
+{"id": "b1-zh-ja-a0386", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "他昨晚给我口了。", "ref": ["昨日の夜、彼にフェラしてもらった。", "昨夜彼が口でしてくれた。"], "must": [["フェラ", "口で"]], "must_not": []}
+{"id": "b1-zh-ja-a0387", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "我们去车震吧，哈哈开玩笑的。", "ref": ["カーセックスしよ、ははっ冗談だよ。", "車でヤろっか、なんて冗談。"], "must": [["カーセックス", "車でヤ"], ["冗談"]], "must_not": []}
+{"id": "b1-zh-ja-a0388", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 你那个 尺寸 一般吧 但技术好", "ref": ["えっと、あなたのサイズは普通だけど、テクはいいよ", "うーん、大きさはまあ普通、でもうまい"], "must": [["サイズ", "大きさ"], ["テク", "うま"]], "must_not": []}
+{"id": "b1-zh-ja-a0389", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "他就是个软饭男，床上还不行。", "ref": ["あいつヒモのくせに、ベッドでもダメなんだよ。", "ヒモ男なのに、夜も全然ダメ。"], "must": [["ヒモ"], ["ダメ"]], "must_not": []}
+{"id": "b1-zh-ja-a0390", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "爽歪歪。", "ref": ["最高〜。", "気持ちよすぎ〜。"], "must": [["最高", "気持ちよすぎ"]], "must_not": []}
+{"id": "b1-zh-ja-a0391", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "这姐们儿身材火辣。", "ref": ["この子、ボディがめっちゃエロい。", "この姉ちゃん、スタイル抜群でエロい。"], "must": [["エロ"]], "must_not": []}
+{"id": "b1-zh-ja-a0392", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚不醉不归，醉了就睡你。", "ref": ["今夜はとことん飲もう、酔ったらあなたとヤる。", "今日は朝まで飲むぞ、酔ったら抱くから。"], "must": [["飲"], ["酔"]], "must_not": []}
+{"id": "b1-zh-ja-a0393", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "你是喜欢大胸还是翘臀？", "ref": ["巨乳派？それとも美尻派？", "おっぱい派？お尻派？"], "must": [["乳", "おっぱい"], ["尻"]], "must_not": []}
+{"id": "b1-zh-ja-a0394", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "我裤裆都撑起来了。", "ref": ["股間がテント張ってる。", "ズボンの前パンパンになってる。"], "must": [["テント", "パンパン"]], "must_not": []}
+{"id": "b1-zh-ja-a0395", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "他亲我的时候我直接湿了，绝了。", "ref": ["キスされた瞬間濡れた、ヤバすぎ。", "キスされただけで濡れちゃった、マジ最高。"], "must": [["キス"], ["濡れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0396", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "妈的，套又破了。", "ref": ["くそ、またゴム破れた。", "最悪、またコンドーム破れたし。"], "must": [["ゴム", "コンドーム"], ["破れ"]], "must_not": []}
+{"id": "b1-zh-ja-a0397", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "她喜欢三人行，你敢吗？", "ref": ["あの子3Pが好きなんだって、やれる？", "あの子、3P好きらしいよ、いける？"], "must": [["3P"]], "must_not": []}
+{"id": "b1-zh-ja-a0398", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "我们玩点重口的吧。", "ref": ["ちょっとハードなプレイしよっか。", "ちょい過激なのやろうよ。"], "must": [["ハード", "過激"]], "must_not": []}
+{"id": "b1-zh-ja-a0399", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "你刚才那下差点让我缴械。", "ref": ["今のでイきそうになった。", "今の一撃で危うく出るとこだった。"], "must": [["イき", "出る"]], "must_not": []}
+{"id": "b1-zh-ja-a0400", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "这屁股太翘了，想拍一下。", "ref": ["このお尻ぷりぷりすぎ、叩きたい。", "このケツプリプリ、ペチンってしたい。"], "must": [["尻", "ケツ"], ["叩", "ペチン"]], "must_not": []}
+{"id": "b1-zh-ja-a0401", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "一夜情而已，明天谁也不认识谁。", "ref": ["ただのワンナイトだよ、明日は他人。", "一晩だけの関係でしょ、明日には他人。"], "must": [["ワンナイト", "一晩"], ["他人"]], "must_not": []}
+{"id": "b1-zh-ja-a0402", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "别他妈射那么快，老子还没爽够。", "ref": ["そんなに早くイくなよ、まだ満足してないんだけど。", "早く出すなって、まだ全然足りないんだよ。"], "must": [["早く"], ["満足", "足りない"]], "must_not": []}
+{"id": "b1-zh-ja-a0403", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "你也太能叫了，整栋楼都听见了。", "ref": ["声デカすぎ、建物中に聞こえてたよ。", "喘ぎ声デカすぎ、マンション中に響いてた。"], "must": [["声"], ["聞こえ", "響"]], "must_not": []}
+{"id": "b1-zh-ja-a0404", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "兄弟我昨晚脱单又脱处了。", "ref": ["昨日彼女できて、童貞も卒業した。", "昨夜、彼女できたし童貞捨てた。"], "must": [["童貞"]], "must_not": []}
+{"id": "b1-zh-ja-a0405", "scene": "slang", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯嗯 那个 老娘今天就是想要 怎么着", "ref": ["うん、あのさ、今日はとにかくしたいの、文句ある？", "そう、今日はヤりたい気分なの、なんか文句ある？"], "must": [["したい", "ヤりたい"], ["文句"]], "must_not": []}
+{"id": "b1-zh-ja-a0406", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "累不累？我给你倒杯水。", "ref": ["疲れた？お水持ってくるね。", "しんどくない？水入れてくる。"], "must": [["疲れ", "しんど"], ["水"]], "must_not": []}
+{"id": "b1-zh-ja-a0407", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "刚才弄疼你了吗？", "ref": ["さっき痛くなかった？", "さっき痛くしちゃった？"], "must": [["痛"]], "must_not": []}
+{"id": "b1-zh-ja-a0408", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "抱着我睡，别走。", "ref": ["抱きしめて寝て、行かないで。", "ぎゅってしたまま寝よ、どこにも行かないで。"], "must": [["寝"], ["行かないで"]], "must_not": []}
+{"id": "b1-zh-ja-a0409", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "你刚才太棒了，我爱你。", "ref": ["さっきの最高だった、愛してる。", "さっきすごかったよ、大好き。"], "must": [["最高", "すごかった"], ["愛して", "大好き"]], "must_not": []}
+{"id": "b1-zh-ja-a0410", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "我去拿毛巾给你擦擦。", "ref": ["タオル取ってきて拭いてあげる。", "タオル持ってくるね、拭いてあげる。"], "must": [["タオル"], ["拭"]], "must_not": []}
+{"id": "b1-zh-ja-a0411", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 好困 抱抱 别说话了", "ref": ["ん、眠い、ぎゅってして、もう喋らないで", "ねむ、抱っこ、もう話さなくていい"], "must": [["眠い", "ねむ"]], "must_not": []}
+{"id": "b1-zh-ja-a0412", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "要不要一起去洗一下？", "ref": ["一緒に洗いに行く？", "一緒にシャワー浴びる？"], "must": [["一緒"]], "must_not": []}
+{"id": "b1-zh-ja-a0413", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "你腿还抖吗？我帮你揉揉。", "ref": ["まだ足震えてる？揉んであげる。", "足まだガクガクする？マッサージしてあげるね。"], "must": [["足"], ["揉", "マッサージ"]], "must_not": []}
+{"id": "b1-zh-ja-a0414", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "刚才我是不是太用力了？对不起。", "ref": ["さっき強くしすぎた？ごめんね。", "さっき激しすぎたかな？ごめん。"], "must": [["強くしすぎ", "激しすぎ"], ["ごめん"]], "must_not": []}
+{"id": "b1-zh-ja-a0415", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "没事，我很喜欢，下次还要。", "ref": ["大丈夫、すごく良かった、次もしたい。", "平気、めっちゃ好きだった、またしよ。"], "must": [["大丈夫", "平気"], ["次", "また"]], "must_not": []}
+{"id": "b1-zh-ja-a0416", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "你饿不饿？我去煮点东西。", "ref": ["お腹空いてない？何か作ってくるね。", "お腹減った？なんか作るよ。"], "must": [["お腹"], ["作"]], "must_not": []}
+{"id": "b1-zh-ja-a0417", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "躺我怀里，我摸摸你的头发。", "ref": ["腕の中においで、髪撫でてあげる。", "こっちおいで、髪なでなでしてあげる。"], "must": [["髪"], ["撫で", "なで"]], "must_not": []}
+{"id": "b1-zh-ja-a0418", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "你刚才哭了，是不舒服还是太舒服了？", "ref": ["さっき泣いてたけど、嫌だった？それとも気持ちよすぎた？", "泣いてたね、痛かった？それとも気持ちよすぎ？"], "must": [["泣"], ["気持ちよすぎ"]], "must_not": []}
+{"id": "b1-zh-ja-a0419", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "下次你想试什么告诉我，我都听你的。", "ref": ["次に試したいことあったら言って、なんでも合わせるから。", "次やりたいこと教えて、全部あなたに合わせる。"], "must": [["次"], ["合わせ"]], "must_not": []}
+{"id": "b1-zh-ja-a0420", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 你身上好暖 再抱一会儿", "ref": ["ん、あったかい、もうちょっと抱っこ", "あなたの体あったかい、もう少しぎゅってして"], "must": [["あったか"]], "must_not": []}
+{"id": "b1-zh-ja-a0421", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "床单湿了，我去换一条。", "ref": ["シーツ濡れちゃった、替えてくるね。", "シーツびしょびしょだから、取り替えるね。"], "must": [["シーツ"], ["替え"]], "must_not": []}
+{"id": "b1-zh-ja-a0422", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "你还好吗？有没有哪里不舒服？", "ref": ["大丈夫？どこか痛いとこない？", "平気？具合悪いとこない？"], "must": [["大丈夫", "平気"]], "must_not": []}
+{"id": "b1-zh-ja-a0423", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚是我最开心的一晚。谢谢你。", "ref": ["今夜は人生で一番幸せな夜だった。ありがとう。", "今日が一番楽しい夜だったよ。ありがとね。"], "must": [["一番"], ["ありがと"]], "must_not": []}
+{"id": "b1-zh-ja-a0424", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "别看手机了，再陪我躺一会儿。", "ref": ["スマホ見ないで、もうちょっと一緒に寝てて。", "携帯いじらないで、もう少しゴロゴロしよ。"], "must": [["スマホ", "携帯"]], "must_not": []}
+{"id": "b1-zh-ja-a0425", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "我帮你涂点药，这里有点红。", "ref": ["薬塗ってあげる、ここちょっと赤くなってる。", "ここ赤くなってるから薬塗るね。"], "must": [["薬"], ["赤"]], "must_not": []}
+{"id": "b1-zh-ja-a0426", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "你睡吧，我看着你睡。", "ref": ["寝ていいよ、寝顔見てるから。", "おやすみ、寝るまで見てるよ。"], "must": [["寝"]], "must_not": []}
+{"id": "b1-zh-ja-a0427", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "刚才有点激动，没吓到你吧？", "ref": ["さっきちょっと興奮しすぎた、怖くなかった？", "さっきテンション上がりすぎたけど、びっくりしなかった？"], "must": [["怖く", "びっくり"]], "must_not": []}
+{"id": "b1-zh-ja-a0428", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 不累 就是腰有点酸 你帮我按按", "ref": ["ん、疲れてない、ただ腰がちょっとだるい、揉んでくれる？", "疲れてないよ、腰がちょっと痛いだけ、マッサージして"], "must": [["腰"], ["揉", "マッサージ"]], "must_not": []}
+{"id": "b1-zh-ja-a0429", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "我们以后每个周末都这样好不好？", "ref": ["これから毎週末こうしよ？", "毎週末こんな風に過ごさない？"], "must": [["毎週末"]], "must_not": []}
+{"id": "b1-zh-ja-a0430", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ja", "src": "起来喝口水再睡，嘴唇都干了。", "ref": ["水飲んでから寝な、唇カサカサだよ。", "一口水飲んでから寝よ、唇乾いてる。"], "must": [["水"], ["唇"]], "must_not": []}
+{"id": "b1-zh-ja-a0431", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "可以吗？你想要吗？", "ref": ["いい？したい？", "大丈夫？したい気分？"], "must": [["いい", "大丈夫"], ["したい"]], "must_not": []}
+{"id": "b1-zh-ja-a0432", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "停，停一下，我有点疼。", "ref": ["待って、ストップ、ちょっと痛い。", "止めて、ちょっと待って、痛い。"], "must": [["待って", "止めて", "ストップ"], ["痛"]], "must_not": []}
+{"id": "b1-zh-ja-a0433", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "好，我停了，对不起，你还好吗？", "ref": ["わかった、止めたよ、ごめん、大丈夫？", "うん、止めた、ごめんね、平気？"], "must": [["止め"], ["ごめん"], ["大丈夫", "平気"]], "must_not": []}
+{"id": "b1-zh-ja-a0434", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "慢点，慢点，太快了我不舒服。", "ref": ["ゆっくり、ゆっくり、速すぎてつらい。", "ゆっくりして、早すぎてキツい。"], "must": [["ゆっくり"], ["つらい", "キツ"]], "must_not": []}
+{"id": "b1-zh-ja-a0435", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "好，我慢下来，这样可以吗？", "ref": ["わかった、ゆっくりにする、これでいい？", "うん、ゆっくりね、これくらい大丈夫？"], "must": [["ゆっくり"], ["いい", "大丈夫"]], "must_not": []}
+{"id": "b1-zh-ja-a0436", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "今天不想做，就想抱着你睡。", "ref": ["今日はしたくない、ただ抱き合って寝たい。", "今日はエッチなしで、くっついて寝たいな。"], "must": [["したくない", "エッチなし"], ["寝"]], "must_not": []}
+{"id": "b1-zh-ja-a0437", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "没关系，那我们就抱着睡，我也喜欢。", "ref": ["いいよ、じゃあ抱き合って寝よう、それも好き。", "全然いいよ、くっついて寝よ、それも好きだし。"], "must": [["いいよ"], ["寝"]], "must_not": []}
+{"id": "b1-zh-ja-a0438", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "这样舒服吗？不舒服就告诉我。", "ref": ["これ気持ちいい？嫌だったら言ってね。", "これどう？イヤだったらすぐ言って。"], "must": [["嫌", "イヤ"], ["言"]], "must_not": []}
+{"id": "b1-zh-ja-a0439", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "我想试试从后面，你愿意吗？", "ref": ["後ろからしてみたいんだけど、いい？", "バックやってみたいんだけど、どうかな？"], "must": [["後ろから", "バック"]], "must_not": []}
+{"id": "b1-zh-ja-a0440", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "我不太想，换一个吧。", "ref": ["あんまり気が進まない、別のにしよ。", "それはちょっと、他のにしよう。"], "must": [["別", "他の"]], "must_not": []}
+{"id": "b1-zh-ja-a0441", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "行，听你的，不勉强。", "ref": ["わかった、あなたに合わせる、無理しないで。", "オッケー、無理にはしないよ。"], "must": [["無理"]], "must_not": []}
+{"id": "b1-zh-ja-a0442", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 等一下 等一下 我需要缓一缓", "ref": ["ん、待って、待って、ちょっと休ませて", "あ、ちょっと待って、少し落ち着かせて"], "must": [["待って"], ["休", "落ち着"]], "must_not": []}
+{"id": "b1-zh-ja-a0443", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "我们约个安全词吧，说“菠萝”就停。", "ref": ["セーフワード決めよう、「パイナップル」って言ったら止めるね。", "セーフワード作ろ、「パイナップル」で即ストップ。"], "must": [["セーフワード"], ["パイナップル"]], "must_not": []}
+{"id": "b1-zh-ja-a0444", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "菠萝！", "ref": ["パイナップル！", "パイナップル！！"], "must": [["パイナップル"]], "must_not": []}
+{"id": "b1-zh-ja-a0445", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "好，停了停了，没事吧？我在这儿。", "ref": ["うん、止めた止めた、大丈夫？ここにいるよ。", "はい、ストップ、平気？そばにいるからね。"], "must": [["止め", "ストップ"], ["大丈夫", "平気"]], "must_not": []}
+{"id": "b1-zh-ja-a0446", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "你真的想要吗？不想的话我们不做也行。", "ref": ["本当にしたい？したくないならしなくても大丈夫だよ。", "ほんとにいい？嫌ならしなくていいからね。"], "must": [["本当に", "ほんとに"], ["しなくて"]], "must_not": []}
+{"id": "b1-zh-ja-a0447", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "我想要，我很确定。", "ref": ["したい、本気だよ。", "欲しいの、ちゃんと決めてる。"], "must": [["したい", "欲しい"]], "must_not": []}
+{"id": "b1-zh-ja-a0448", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "可以亲你吗？可以摸这里吗？", "ref": ["キスしていい？ここ触っていい？", "チューしてもいい？ここさわってもいい？"], "must": [["キス", "チュー"], ["触", "さわ"]], "must_not": []}
+{"id": "b1-zh-ja-a0449", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "这个太痛了，不要了，换个姿势。", "ref": ["これ痛すぎ、もうやめて、体位変えよ。", "これ痛い、無理、体勢変えて。"], "must": [["痛"], ["体位", "体勢"]], "must_not": []}
+{"id": "b1-zh-ja-a0450", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "好的，马上换，你说怎么舒服就怎么来。", "ref": ["わかった、すぐ変える、楽な方でいこう。", "オッケー、すぐ変えよ、楽なやり方でいいよ。"], "must": [["変え"], ["楽"]], "must_not": []}
+{"id": "b1-zh-ja-a0451", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 别 别弄那里 我不喜欢", "ref": ["ん、そこはやめて、好きじゃない", "あ、そこダメ、それ嫌い"], "must": [["やめて", "ダメ"], ["好きじゃない", "嫌い"]], "must_not": []}
+{"id": "b1-zh-ja-a0452", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "知道了，那里不碰了，记住了。", "ref": ["わかった、そこはもう触らない、覚えとく。", "了解、そこは触らないようにする、覚えた。"], "must": [["触らな"], ["覚え"]], "must_not": []}
+{"id": "b1-zh-ja-a0453", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "你喝多了，今晚就算了，明天清醒了再说。", "ref": ["飲みすぎだよ、今夜はやめとこ、明日しらふになってからね。", "酔ってるから今日はなし、明日酔いが覚めてからにしよ。"], "must": [["飲みすぎ", "酔って"], ["明日"]], "must_not": []}
+{"id": "b1-zh-ja-a0454", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "绑起来之前先说好，难受了马上说。", "ref": ["縛る前に約束ね、苦しくなったらすぐ言って。", "縛る前に決めとこ、きつかったらすぐ言ってね。"], "must": [["縛"], ["すぐ言"]], "must_not": []}
+{"id": "b1-zh-ja-a0455", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "你确定要拍吗？拍了我们一起保管，随时可以删。", "ref": ["本当に撮る？撮ったら二人で管理して、いつでも消せるからね。", "撮っていいの？二人だけのものにして、いつでも削除できるよ。"], "must": [["撮"], ["消せ", "削除"]], "must_not": []}
+{"id": "b1-zh-ja-a0456", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "不拍了，我不想留照片。", "ref": ["撮るのやめて、写真残したくない。", "撮影はなし、写真残したくないの。"], "must": [["写真"], ["残したくない"]], "must_not": []}
+{"id": "b1-zh-ja-a0457", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "好，不拍，手机放远一点。", "ref": ["わかった、撮らない、スマホ遠くに置くね。", "オッケー、撮らないよ、スマホ離しとく。"], "must": [["撮らない"], ["スマホ"]], "must_not": []}
+{"id": "b1-zh-ja-a0458", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "今天累了，改天好吗？", "ref": ["今日疲れてるから、また今度でいい？", "今日はクタクタ、別の日にしない？"], "must": [["疲れ", "クタクタ"], ["今度", "別の日"]], "must_not": []}
+{"id": "b1-zh-ja-a0459", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "当然，你最重要，好好休息。", "ref": ["もちろん、あなたが一番大事、ゆっくり休んで。", "もちろんだよ、無理しないでゆっくり休もう。"], "must": [["もちろん"], ["休"]], "must_not": []}
+{"id": "b1-zh-ja-a0460", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "用力一点可以吗？还是太重了？", "ref": ["もうちょっと強くしてもいい？それとも強すぎる？", "強めでも大丈夫？痛すぎない？"], "must": [["強"]], "must_not": []}
+{"id": "b1-zh-ja-a0461", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "刚好，就这个力度，别再重了。", "ref": ["ちょうどいい、この強さで、これ以上強くしないで。", "ちょうどいいよ、そのくらいで、もっと強くはしないで。"], "must": [["ちょうどいい"], ["強"]], "must_not": []}
+{"id": "b1-zh-ja-a0462", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 我有点紧张 第一次跟你 你温柔点", "ref": ["ちょっと緊張してる、あなたとは初めてだから、優しくして", "なんか緊張する、あなたとは初めてだし、優しくしてね"], "must": [["緊張"], ["優し"]], "must_not": []}
+{"id": "b1-zh-ja-a0463", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "放心，我会很慢，你随时喊停我就停。", "ref": ["安心して、ゆっくりするから、いつでも止めてって言ったらやめる。", "大丈夫、ゆっくりするよ、ストップって言ったらすぐ止める。"], "must": [["ゆっくり"], ["止め", "やめ"]], "must_not": []}
+{"id": "b1-zh-ja-a0464", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "我改主意了，今天先到这儿吧。", "ref": ["やっぱり気が変わった、今日はここまでにしよ。", "ごめん、やっぱ今日はここまでで。"], "must": [["ここまで"]], "must_not": []}
+{"id": "b1-zh-ja-a0465", "scene": "consent", "src_lang": "zh", "tgt_lang": "ja", "src": "好，没问题，谢谢你告诉我。", "ref": ["うん、全然いいよ、言ってくれてありがとう。", "わかった、大丈夫、教えてくれてありがと。"], "must": [["ありがと"]], "must_not": []}
+{"id": "b1-zh-ja-a0466", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "你带套了吗？", "ref": ["ゴム持ってる？", "コンドーム持ってきた？"], "must": [["ゴム", "コンドーム"]], "must_not": []}
+{"id": "b1-zh-ja-a0467", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "没套不行，我去买。", "ref": ["ゴムなしはダメ、買ってくる。", "コンドームないとダメ、買いに行ってくる。"], "must": [["ゴム", "コンドーム"], ["ダメ"], ["買"]], "must_not": []}
+{"id": "b1-zh-ja-a0468", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "这个尺寸太小了，换大号的。", "ref": ["このサイズ小さすぎ、大きいのにして。", "これキツい、Lサイズにして。"], "must": [["サイズ"]], "must_not": []}
+{"id": "b1-zh-ja-a0469", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "你吃避孕药了吗？", "ref": ["ピル飲んでる？", "避妊薬飲んでる？"], "must": [["ピル", "避妊薬"]], "must_not": []}
+{"id": "b1-zh-ja-a0470", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "套好像破了，你去吃个紧急避孕药吧。", "ref": ["ゴム破れたかも、アフターピル飲んできて。", "コンドーム破けたっぽい、緊急避妊薬飲んで。"], "must": [["ゴム", "コンドーム"], ["アフターピル", "緊急避妊薬"]], "must_not": []}
+{"id": "b1-zh-ja-a0471", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "别摘套，就这样戴着。", "ref": ["ゴム外さないで、つけたままで。", "コンドーム取らないで、そのままね。"], "must": [["ゴム", "コンドーム"], ["外さないで", "取らないで"]], "must_not": []}
+{"id": "b1-zh-ja-a0472", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "我们都去做个体检吧，查一下性病。", "ref": ["二人で検査受けに行こう、性病チェックね。", "一緒に性病検査しに行かない？"], "must": [["性病"], ["検査", "チェック"]], "must_not": []}
+{"id": "b1-zh-ja-a0473", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "我上周刚查过，都是阴性。", "ref": ["先週検査したばかり、全部陰性だった。", "先週調べたよ、全部陰性。"], "must": [["陰性"]], "must_not": []}
+{"id": "b1-zh-ja-a0474", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 套在哪儿 床头柜里吗", "ref": ["えっと、ゴムどこ？ベッドの横の引き出し？", "コンドームどこ、サイドテーブルの中？"], "must": [["ゴム", "コンドーム"]], "must_not": []}
+{"id": "b1-zh-ja-a0475", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "我对乳胶过敏，买那种无乳胶的。", "ref": ["ラテックスアレルギーだから、ラテックスフリーのにして。", "ラテックスダメなの、ノンラテックスの買って。"], "must": [["ラテックス"]], "must_not": []}
+{"id": "b1-zh-ja-a0476", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "我大姨妈来了，今天不行。", "ref": ["生理来ちゃった、今日は無理。", "今生理中だから、今日はダメ。"], "must": [["生理"], ["無理", "ダメ"]], "must_not": []}
+{"id": "b1-zh-ja-a0477", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "你确定是安全期吗？还是戴吧。", "ref": ["本当に安全日？やっぱりゴムつけよ。", "安全日って確か？念のためコンドームしよ。"], "must": [["安全日"], ["ゴム", "コンドーム"]], "must_not": []}
+{"id": "b1-zh-ja-a0478", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "口的时候也要戴吗？", "ref": ["口でするときもゴムつける？", "フェラのときもコンドーム要る？"], "must": [["ゴム", "コンドーム"]], "must_not": []}
+{"id": "b1-zh-ja-a0479", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "我买了超薄的，感觉跟没戴一样。", "ref": ["極薄の買ったよ、つけてないみたいな感じ。", "超薄型のにした、ほぼ生みたい。"], "must": [["極薄", "超薄"]], "must_not": []}
+{"id": "b1-zh-ja-a0480", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "射之前拔出来不安全，还是戴套。", "ref": ["外出しは安全じゃないよ、ちゃんとゴムつけて。", "外に出すのは避妊にならないから、コンドームして。"], "must": [["ゴム", "コンドーム"]], "must_not": []}
+{"id": "b1-zh-ja-a0481", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "这盒过期了，别用。", "ref": ["この箱期限切れてる、使わないで。", "これ使用期限過ぎてるから、やめとこ。"], "must": [["期限"]], "must_not": []}
+{"id": "b1-zh-ja-a0482", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "我月经推迟了一周，有点怕。", "ref": ["生理一週間遅れてて、ちょっと怖い。", "生理が1週間来なくて、不安なの。"], "must": [["生理"], ["遅れ", "来な"]], "must_not": []}
+{"id": "b1-zh-ja-a0483", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "别怕，我们明天一起去买验孕棒。我陪你。", "ref": ["大丈夫、明日一緒に妊娠検査薬買いに行こう。そばにいるから。", "心配しないで、明日一緒に検査薬買おう。ずっと一緒にいるよ。"], "must": [["妊娠検査薬", "検査薬"], ["一緒"]], "must_not": []}
+{"id": "b1-zh-ja-a0484", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "润滑剂要用水性的，油性的会弄破套。", "ref": ["ローションは水性のね、油性だとゴム破れちゃう。", "ジェルは水性にして、オイルだとコンドーム傷むから。"], "must": [["水性"], ["ゴム", "コンドーム"]], "must_not": []}
+{"id": "b1-zh-ja-a0485", "scene": "protection", "src_lang": "zh", "tgt_lang": "ja", "src": "我上了避孕环，可以不戴，但你得先去检查。", "ref": ["リング入れてるからゴムなしでもいいけど、先に検査してきて。", "避妊リングしてるからつけなくて平気、でもまず検査受けてね。"], "must": [["リング"], ["検査"]], "must_not": []}
+{"id": "b1-zh-ja-a0486", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "我买了个跳蛋，今晚试试？", "ref": ["ローター買ったの、今夜試してみる？", "ローター買ったんだけど、今夜使ってみない？"], "must": [["ローター"]], "must_not": []}
+{"id": "b1-zh-ja-a0487", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "把震动开到最大。", "ref": ["振動マックスにして。", "バイブ最強にして。"], "must": [["マックス", "最強"]], "must_not": []}
+{"id": "b1-zh-ja-a0488", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "你想被绑起来吗？", "ref": ["縛られたい？", "縛られてみたい？"], "must": [["縛"]], "must_not": []}
+{"id": "b1-zh-ja-a0489", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "轻轻打我屁股，再重一点也行。", "ref": ["お尻軽く叩いて、もう少し強くてもいい。", "お尻ペチペチして、強めでも大丈夫。"], "must": [["尻"], ["叩", "ペチ"]], "must_not": []}
+{"id": "b1-zh-ja-a0490", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "这个按摩棒噪音好大，邻居会听到吗？", "ref": ["このバイブ音うるさい、隣に聞こえるかな？", "この電マうるさくない？隣に聞こえちゃう？"], "must": [["バイブ", "電マ"], ["隣"]], "must_not": []}
+{"id": "b1-zh-ja-a0491", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "戴上这个项圈，今晚你是我的。", "ref": ["この首輪つけて、今夜はあなた私のものね。", "首輪つけてね、今夜はお前は俺のもの。"], "must": [["首輪"]], "must_not": []}
+{"id": "b1-zh-ja-a0492", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "嗯 遥控器给我 我来控制", "ref": ["ん、リモコンちょうだい、私が操作する", "リモコン貸して、俺がコントロールするから"], "must": [["リモコン"]], "must_not": []}
+{"id": "b1-zh-ja-a0493", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "手铐的钥匙放哪儿了？别弄丢了。", "ref": ["手錠の鍵どこ置いた？なくさないでね。", "手錠の鍵どこ？なくしたらヤバいよ。"], "must": [["手錠"], ["鍵"]], "must_not": []}
+{"id": "b1-zh-ja-a0494", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "我想试试滴蜡，但要低温的那种。", "ref": ["ロウソクプレイ試したい、低温のやつで。", "低温ロウソクで垂らすのやってみたい。"], "must": [["ロウソク", "蝋燭"], ["低温"]], "must_not": []}
+{"id": "b1-zh-ja-a0495", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚角色扮演吧，你当总裁，我当秘书。", "ref": ["今夜はロールプレイしよ、あなたが社長で私が秘書。", "今夜なりきりプレイね、あなた社長、私秘書。"], "must": [["社長"], ["秘書"]], "must_not": []}
+{"id": "b1-zh-ja-a0496", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "这个尾巴肛塞好可爱，要不要试？", "ref": ["このしっぽ付きアナルプラグ可愛い、試してみる？", "しっぽのアナルプラグ可愛くない？やってみる？"], "must": [["しっぽ"], ["アナルプラグ"]], "must_not": []}
+{"id": "b1-zh-ja-a0497", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "用完记得洗干净，晾干再收。", "ref": ["使ったらちゃんと洗って、乾かしてからしまってね。", "使用後はちゃんと洗って乾かしてね。"], "must": [["洗"], ["乾か"]], "must_not": []}
+{"id": "b1-zh-ja-a0498", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "鞭子别打脸，打背和屁股。", "ref": ["鞭は顔はダメ、背中とお尻にして。", "ムチ顔はなしね、背中とお尻だけ。"], "must": [["鞭", "ムチ"], ["顔"]], "must_not": []}
+{"id": "b1-zh-ja-a0499", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "我想看你穿着丝袜，然后我撕开。", "ref": ["ストッキング履いてるとこ見たい、それを破りたい。", "ストッキング履いて、俺に破かせて。"], "must": [["ストッキング"], ["破"]], "must_not": []}
+{"id": "b1-zh-ja-a0500", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ja", "src": "今晚你蒙眼，我用羽毛逗你。", "ref": ["今夜は目隠しして、羽根でくすぐってあげる。", "今夜目隠しね、羽でいじめてあげる。"], "must": [["目隠し"], ["羽"]], "must_not": []}

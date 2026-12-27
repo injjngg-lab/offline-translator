@@ -1,0 +1,265 @@
+[
+ {
+  "id": "vst2-en-001",
+  "src": "en",
+  "forms": [
+   "came out"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "出柜"
+  },
+  "context": "(?i)\\b(gay|lesbian|bi|bisexual|trans|queer|closet|parents|sexuality)\\b",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-002",
+  "src": "en",
+  "forms": [
+   "dono"
+  ],
+  "cat": "网络直播",
+  "tr": {
+   "zh": "打赏"
+  },
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-003",
+  "src": "en",
+  "forms": [
+   "DP"
+  ],
+  "cat": "成人玩法",
+  "tr": {
+   "zh": "双插"
+  },
+  "adult": true,
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|cum)(?![\\w])",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-004",
+  "src": "en",
+  "forms": [
+   "e-girl"
+  ],
+  "cat": "网络直播",
+  "tr": {
+   "zh": "网络风女孩"
+  },
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-005",
+  "src": "en",
+  "forms": [
+   "gifted subs"
+  ],
+  "cat": "网络直播",
+  "tr": {
+   "zh": "送的订阅"
+  },
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-006",
+  "src": "en",
+  "forms": [
+   "IRL stream"
+  ],
+  "cat": "网络直播",
+  "tr": {
+   "zh": "户外直播"
+  },
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-007",
+  "src": "en",
+  "forms": [
+   "lurker"
+  ],
+  "cat": "网络直播",
+  "tr": {
+   "zh": "潜水的人"
+  },
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-008",
+  "src": "en",
+  "forms": [
+   "OF model"
+  ],
+  "cat": "成人平台",
+  "tr": {
+   "zh": "OnlyFans博主"
+  },
+  "adult": true,
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-009",
+  "src": "en",
+  "forms": [
+   "OnlyFans girl"
+  ],
+  "cat": "成人平台",
+  "tr": {
+   "zh": "OnlyFans女博主"
+  },
+  "adult": true,
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-010",
+  "src": "en",
+  "forms": [
+   "OnlyFans model"
+  ],
+  "cat": "成人平台",
+  "tr": {
+   "zh": "OnlyFans博主"
+  },
+  "adult": true,
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-011",
+  "src": "en",
+  "forms": [
+   "rat us out"
+  ],
+  "cat": "惯用说法",
+  "tr": {
+   "zh": "出卖我们"
+  },
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-012",
+  "src": "en",
+  "forms": [
+   "screw"
+  ],
+  "cat": "成人动作",
+  "tr": {
+   "zh": "干"
+  },
+  "adult": true,
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|cum)(?![\\w])",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-013",
+  "src": "en",
+  "forms": [
+   "slid into her DMs"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "私信撩她"
+  },
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-014",
+  "src": "en",
+  "forms": [
+   "slide into DMs"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "私信搭讪"
+  },
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-015",
+  "src": "en",
+  "forms": [
+   "smashed"
+  ],
+  "cat": "成人动作",
+  "tr": {
+   "zh": "上了"
+  },
+  "adult": true,
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|cum)(?![\\w])",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-016",
+  "src": "en",
+  "forms": [
+   "subscribe to my OnlyFans"
+  ],
+  "cat": "成人平台",
+  "tr": {
+   "zh": "订阅我的OnlyFans"
+  },
+  "adult": true,
+  "context": "",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-en-017",
+  "src": "en",
+  "forms": [
+   "swallow"
+  ],
+  "cat": "成人动作",
+  "tr": {
+   "zh": "吞精"
+  },
+  "adult": true,
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|cum)(?![\\w])",
+  "exclude": "",
+  "ex": [],
+  "neg": []
+ }
+]

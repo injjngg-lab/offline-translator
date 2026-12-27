@@ -1,0 +1,107 @@
+{
+  "lang": "ms",
+  "menus": [
+    {
+      "id": "ms-bmenu-1", "scene": "restaurant",
+      "title": "Restoran Mek Nab - Masakan Pantai Timur", "refs": {"zh": "麦娜布餐厅——马来西亚东海岸菜"},
+      "sections": [
+        {"name": "Nasi", "refs": {"zh": "米饭类"},
+         "items": [
+           {"name": "Nasi Kerabu Ayam Percik", "desc": "nasi biru, ulam, kerisik, budu", "price": "RM12.00",
+            "refs": {"zh": "蓝花饭配椰浆烤鸡"}, "desc_refs": {"zh": "蝶豆花蓝饭、生香草、炒椰丝、发酵鱼露"}},
+           {"name": "Nasi Dagang Gulai Ikan Tongkol", "price": "RM10.00", "refs": {"zh": "椰浆糙米饭配鲣鱼咖喱"}},
+           {"name": "Nasi Tumpang", "price": "RM8.00", "refs": {"zh": "蕉叶锥形叠层饭"}},
+           {"name": "Nasi Minyak Daging Masak Hitam", "price": "RM14.00", "refs": {"zh": "酥油香饭配黑酱焖牛肉"}},
+           {"name": "Nasi Putih", "price": "RM2.00", "refs": {"zh": "白米饭"}}
+         ]},
+        {"name": "Lauk & Gulai", "refs": {"zh": "菜肴与咖喱"},
+         "items": [
+           {"name": "Ayam Golek", "desc": "ayam bakar kuah kacang", "price": "RM16.00",
+            "refs": {"zh": "整只转烤鸡（花生酱汁）"}, "desc_refs": {"zh": "烤鸡配花生酱汁"}},
+           {"name": "Gulai Kawah Daging", "price": "RM15.00", "refs": {"zh": "大锅牛肉咖喱"}},
+           {"name": "Singgang Ikan Aya", "price": "RM13.00", "refs": {"zh": "南姜酸汤炖鲣鱼"}},
+           {"name": "Solok Lada", "desc": "cili hijau sumbat isi ikan", "price": "RM9.00",
+            "refs": {"zh": "鱼茸酿青辣椒"}, "desc_refs": {"zh": "青辣椒塞鱼肉椰子馅"}},
+           {"name": "Ikan Celup Tepung Terengganu", "price": "RM12.00", "refs": {"zh": "登嘉楼炸面糊鱼"}},
+           {"name": "Sotong Sumbat Pulut", "price": "RM15.00", "refs": {"zh": "糯米酿墨鱼"}},
+           {"name": "Pajeri Terung", "price": "RM8.00", "refs": {"zh": "甜辣菠萝咖喱茄子"}}
+         ]},
+        {"name": "Kuih & Makanan Ringan", "refs": {"zh": "糕点与小吃"},
+         "items": [
+           {"name": "Keropok Lekor (sepinggan)", "desc": "dengan sos cili", "price": "RM6.00",
+            "refs": {"zh": "炸鱼肠条（一盘）"}, "desc_refs": {"zh": "配辣椒酱"}},
+           {"name": "Laksam", "price": "RM7.00", "refs": {"zh": "米卷叻沙（椰浆鱼汤）"}},
+           {"name": "Akok", "price": "RM5.00", "refs": {"zh": "椰糖蛋糕"}},
+           {"name": "Nekbat", "price": "RM5.00", "refs": {"zh": "糖浆蛋黄糕"}},
+           {"name": "Lompat Tikam", "price": "RM4.00", "refs": {"zh": "椰浆斑兰糯米糕"}}
+         ]},
+        {"name": "Minuman", "refs": {"zh": "饮料"},
+         "items": [
+           {"name": "Air Kelapa Muda", "price": "RM6.00", "refs": {"zh": "嫩椰子水"}},
+           {"name": "Teh O Ais Limau", "price": "RM3.00", "refs": {"zh": "冰柠檬红茶（无奶）"}},
+           {"name": "Air Nira", "price": "RM4.00", "refs": {"zh": "棕榈花汁"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Harga termasuk SST 6%", "refs": {"zh": "价格已含6%销售与服务税"}},
+        {"text": "Premis ini disahkan Halal", "refs": {"zh": "本店已获清真认证"}}
+      ]
+    },
+    {
+      "id": "ms-bmenu-2", "scene": "cafe",
+      "title": "Kopitiam Pak Long - Sarapan & Minuman", "refs": {"zh": "大伯咖啡店——早餐与饮品"},
+      "sections": [
+        {"name": "Minuman", "refs": {"zh": "饮品"},
+         "items": [
+           {"name": "Kopi O Kosong", "price": "RM2.20", "refs": {"zh": "无糖无奶黑咖啡"}},
+           {"name": "Teh Tarik (Panas / Ais)", "price": "RM2.80 / RM3.20", "refs": {"zh": "拉茶（热/冰）"}},
+           {"name": "Neslo Ais", "price": "RM4.00", "refs": {"zh": "冰雀巢美禄（咖啡美禄混合）"}},
+           {"name": "Milo Dinosaur", "price": "RM6.50", "refs": {"zh": "美禄恐龙（冰美禄加满美禄粉）"}},
+           {"name": "Sirap Bandung", "price": "RM3.00", "refs": {"zh": "玫瑰糖浆奶"}},
+           {"name": "Teh C Peng Special (3 lapis)", "price": "RM5.50", "refs": {"zh": "三层奶茶（椰糖、淡奶、红茶）"}}
+         ]},
+        {"name": "Sarapan", "refs": {"zh": "早餐"},
+         "items": [
+           {"name": "Roti Bakar Kaya Mentega", "price": "RM3.50", "refs": {"zh": "咖椰黄油烤面包"}},
+           {"name": "Telur Separuh Masak (2 biji)", "price": "RM2.50", "refs": {"zh": "半生熟鸡蛋（2个）"}},
+           {"name": "Nasi Lemak Bungkus", "price": "RM3.00", "refs": {"zh": "纸包椰浆饭"}},
+           {"name": "Roti Canai Banjir", "price": "RM3.00", "refs": {"zh": "淋满咖喱的印度煎饼"}},
+           {"name": "Lempeng Kelapa", "price": "RM2.50", "refs": {"zh": "椰丝薄煎饼"}}
+         ]},
+        {"name": "Tambahan", "refs": {"zh": "加料"},
+         "items": [
+           {"name": "Tambah telur mata", "price": "+RM1.50", "refs": {"zh": "加一个煎荷包蛋"}},
+           {"name": "Saiz besar (gelas jumbo)", "price": "+RM1.00", "refs": {"zh": "大杯"}},
+           {"name": "Kurang manis", "price": "-", "refs": {"zh": "少糖"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Bungkus air tambah 20 sen", "refs": {"zh": "饮料外带加收20仙"}}
+      ]
+    },
+    {
+      "id": "ms-bmenu-3", "scene": "nightlife",
+      "title": "Pusat Refleksologi & Urut Tradisional - Senarai Harga", "refs": {"zh": "足底反射与传统按摩中心——价目表"},
+      "sections": [
+        {"name": "Urutan", "refs": {"zh": "按摩"},
+         "items": [
+           {"name": "Refleksologi Kaki 45 minit", "price": "RM55", "refs": {"zh": "足底反射按摩45分钟"}},
+           {"name": "Urut Tradisional Melayu 60 minit", "price": "RM90", "refs": {"zh": "马来传统按摩60分钟"}},
+           {"name": "Urut Minyak Aromaterapi 90 minit", "price": "RM150", "refs": {"zh": "芳香精油按摩90分钟"}},
+           {"name": "Urut Kepala & Bahu 30 minit", "price": "RM45", "refs": {"zh": "头部与肩部按摩30分钟"}},
+           {"name": "Bekam (6 cawan)", "price": "RM60", "refs": {"zh": "拔罐（6罐）"}}
+         ]},
+        {"name": "Pakej", "refs": {"zh": "套餐"},
+         "items": [
+           {"name": "Pakej Santai: Refleksologi + Urut Badan (2 jam)", "price": "RM160", "refs": {"zh": "放松套餐：足底按摩+全身按摩（2小时）"}},
+           {"name": "Mandi Herba & Lulur", "price": "RM120", "refs": {"zh": "草药浴与传统身体磨砂"}},
+           {"name": "Bilik VIP (tambahan)", "price": "+RM30", "refs": {"zh": "VIP房（另加）"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Tukang urut lelaki untuk pelanggan lelaki, wanita untuk pelanggan wanita", "refs": {"zh": "男顾客由男技师服务，女顾客由女技师服务"}},
+        {"text": "Buka setiap hari 11 pagi - 12 malam", "refs": {"zh": "每天营业上午11点至午夜12点"}}
+      ]
+    }
+  ]
+}

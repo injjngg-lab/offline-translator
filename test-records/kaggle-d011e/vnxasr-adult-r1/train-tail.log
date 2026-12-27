@@ -1,0 +1,120 @@
+$ pip install -q 'transformers==5.27.1' sacrebleu 'tokenizers>=0.22'
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+litellm 1.109.1 requires huggingface-hub<2.0,>=0.34.0, but you have huggingface-hub 2.8.0 which is incompatible.
+datasets 4.8.5 requires huggingface-hub<2.0,>=0.25.0, but you have huggingface-hub 2.8.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+
+$ git init -q /kaggle/tmp/vnx && git -C /kaggle/tmp/vnx fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git 8531fe2f33e425767f623457c1559dd0903e9e1c && git -C /kaggle/tmp/vnx checkout -q FETCH_HEAD
+
+下载 本仓库（offline-translator）/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf
+参数量 630942752 词嵌入/解码器词嵌入/输出层共用： True 设备 cuda
+下载 https://raw.githubusercontent.com/本仓库（offline-translator）/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/adult/train.jsonl.gz
+下载 https://raw.githubusercontent.com/本仓库（offline-translator）/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/adult/val.jsonl.gz
+训练 13740 验证 745
+Q4_0 投影的矩阵 127 个，共 630774144
+反向料 0 / 0 句，例： []
+自己翻的标签 4110 句，例： [('看得出来你很难受。', 'เห็นได้เลยว่าคุณรู้สึกไม่สบายใจมาก.'), ('Tại sao ngắn thế?', '为什么这么短?'), ('Theo dõi điện thoại bà ngoại v', '监听奶奶和叔叔的电话……')]
+越南语去标点的训练句 0 例： []
+带前文的训练句 0 前文不相干的 0
+原版（App 现用的 Q4_0） {"成人 en-zh": [21.19, 105], "成人 vi-zh": [20.73, 37], "成人 zh-en": [44.94, 30], "成人 zh-th": [33.49, 22], "普通 en-zh": [24.91, 104], "普通 vi-zh": [19.84, 27], "普通 zh-en": [50.75, 49], "普通 zh-th": [35.87, 54], "识别错 en-zh": [16.69, 197], "识别错 zh-en": [44.69, 24]}
+    Được, anh làm hành khách hạng thương gia khó tính nhé. → 好吧,你可是个挑剔的商务舱乘客哦。
+    Two beers over three hours. I'm sober. I know exactly what I → 三小时内喝了两杯啤酒。我保持清醒,很清楚自己在做什么。
+    I was absolutely wondering. Drinks first, or should we skip  → 我真的很在想:先喝点酒,还是应该跳过闲聊呢?
+    Should've walked me to my door then. I would've let you in. → 那时你应该送我到门口的。那样我就会让你进来了。
+    That's fine. Is cash okay? And the door locks, right? → 没问题。现金可以吗?而且门是锁着的,对吧?
+    I want you to take me to bed and fuck me. Is that clear enou → 我希望你带我上床,然后和我做爱。这样够清楚吗?
+    Lie back, baby. I wanna go down on you. → 躺下来吧,宝贝。我想为你口交。
+    Ms. Carter, could you step into my office and close the door → 卡特女士,您能进我的办公室并关上门吗?
+写好 /kaggle/working/vnx-same-q4_0.gguf 346.0 MiB
+不训直接写回：和起点逐字节相同的张量 (237, 237)
+每轮 192 步，共 768 步；lr 5e-05 qat True
+$ pip install -q bitsandbytes
+
+优化器 AdamW8bit
+步 1/768 损失 2.2824 学习率 2.76e-06 用时 3.7 分
+步 20/768 损失 2.3018 学习率 2.83e-05 用时 5.0 分
+步 40/768 损失 2.1710 学习率 4.99e-05 用时 6.2 分
+步 60/768 损失 1.9625 学习率 4.85e-05 用时 7.5 分
+步 80/768 损失 1.7381 学习率 4.71e-05 用时 8.8 分
+步 100/768 损失 1.5704 学习率 4.58e-05 用时 10.1 分
+步 120/768 损失 1.4412 学习率 4.44e-05 用时 11.4 分
+步 140/768 损失 1.3333 学习率 4.30e-05 用时 12.6 分
+步 160/768 损失 1.2640 学习率 4.16e-05 用时 13.9 分
+步 180/768 损失 1.1782 学习率 4.03e-05 用时 15.2 分
+第 1 轮末（格点） {"成人 en-zh": [29.05, 105], "成人 vi-zh": [28.37, 37], "成人 zh-en": [49.13, 30], "成人 zh-th": [39.68, 22], "普通 en-zh": [32.78, 104], "普通 vi-zh": [25.83, 27], "普通 zh-en": [47.78, 49], "普通 zh-th": [40.71, 54], "识别错 en-zh": [24.06, 197], "识别错 zh-en": [45.95, 24]}
+    Được, anh làm hành khách hạng thương gia khó tính nhé. → 好,我可是个挑剔的商务舱乘客哦。
+    Two beers over three hours. I'm sober. I know exactly what I → 三个小时喝了两杯啤酒。我没喝酒，我清楚自己在干什么。
+    I was absolutely wondering. Drinks first, or should we skip  → 我真的很好奇。先喝点什么，还是咱们别闲聊了？
+    Should've walked me to my door then. I would've let you in. → 那你就送我到我家门口，我早就让你进来了。
+    That's fine. Is cash okay? And the door locks, right? → 这样可以。现金可以吗？门锁上了，对吧？
+    I want you to take me to bed and fuck me. Is that clear enou → 我要你带我去床上操我。说清楚了吗？
+    Lie back, baby. I wanna go down on you. → 躺下，宝贝。我想给你口。
+    Ms. Carter, could you step into my office and close the door → 卡特女士，您能进我办公室，把门关上吗？
+步 200/768 损失 1.1142 学习率 3.89e-05 用时 16.8 分
+步 220/768 损失 1.0548 学习率 3.75e-05 用时 18.2 分
+步 240/768 损失 0.9903 学习率 3.62e-05 用时 19.7 分
+步 260/768 损失 0.9557 学习率 3.48e-05 用时 21.1 分
+步 280/768 损失 0.9298 学习率 3.34e-05 用时 22.4 分
+步 300/768 损失 0.8862 学习率 3.21e-05 用时 23.8 分
+步 320/768 损失 0.8381 学习率 3.07e-05 用时 25.3 分
+步 340/768 损失 0.8183 学习率 2.93e-05 用时 26.7 分
+步 360/768 损失 0.7883 学习率 2.79e-05 用时 28.1 分
+步 380/768 损失 0.7566 学习率 2.66e-05 用时 29.5 分
+第 2 轮末（格点） {"成人 en-zh": [29.43, 105], "成人 vi-zh": [34.39, 37], "成人 zh-en": [51.6, 30], "成人 zh-th": [43.99, 22], "普通 en-zh": [33.46, 104], "普通 vi-zh": [25.68, 27], "普通 zh-en": [50.27, 49], "普通 zh-th": [41.91, 54], "识别错 en-zh": [24.22, 197], "识别错 zh-en": [46.92, 24]}
+    Được, anh làm hành khách hạng thương gia khó tính nhé. → 好，我来当一位难伺候的商务舱乘客。
+    Two beers over three hours. I'm sober. I know exactly what I → 三小时内喝了两瓶啤酒。我没喝酒，我清楚自己在干什么。
+    I was absolutely wondering. Drinks first, or should we skip  → 我正想问呢。先喝点东西，还是别聊闲话？
+    Should've walked me to my door then. I would've let you in. → 那你应该送我到我家门口，我早就让你进去了。
+    That's fine. Is cash okay? And the door locks, right? → 可以啊。现金可以吗？门锁上了对吧？
+    I want you to take me to bed and fuck me. Is that clear enou → 我要你带我去床上操我，说清楚了吗？
+    Lie back, baby. I wanna go down on you. → 躺下，宝贝。我想给你口。
+    Ms. Carter, could you step into my office and close the door → 卡特女士，您能进我办公室来，把门关上吗？
+步 400/768 损失 0.7042 学习率 2.52e-05 用时 31.2 分
+步 420/768 损失 0.6592 学习率 2.38e-05 用时 32.4 分
+步 440/768 损失 0.6108 学习率 2.25e-05 用时 33.7 分
+步 460/768 损失 0.5806 学习率 2.11e-05 用时 35.0 分
+步 480/768 损失 0.5549 学习率 1.97e-05 用时 36.2 分
+步 500/768 损失 0.5486 学习率 1.84e-05 用时 37.5 分
+步 520/768 损失 0.5405 学习率 1.70e-05 用时 38.8 分
+步 540/768 损失 0.5292 学习率 1.56e-05 用时 40.1 分
+步 560/768 损失 0.5219 学习率 1.42e-05 用时 41.4 分
+第 3 轮末（格点） {"成人 en-zh": [32.5, 105], "成人 vi-zh": [36.88, 37], "成人 zh-en": [50.22, 30], "成人 zh-th": [46.58, 22], "普通 en-zh": [33.65, 104], "普通 vi-zh": [28.31, 27], "普通 zh-en": [49.0, 49], "普通 zh-th": [44.2, 54], "识别错 en-zh": [24.95, 197], "识别错 zh-en": [46.67, 24]}
+    Được, anh làm hành khách hạng thương gia khó tính nhé. → 好，我来当个难伺候的商务舱乘客。
+    Two beers over three hours. I'm sober. I know exactly what I → 三个小时内喝两瓶啤酒。我没喝酒，我清楚自己在干什么。
+    I was absolutely wondering. Drinks first, or should we skip  → 我可真想知道。先喝点什么，还是咱们别聊闲话？
+    Should've walked me to my door then. I would've let you in. → 那你应该送我到门口的，我早就让你进去了。
+    That's fine. Is cash okay? And the door locks, right? → 可以啊。付现金可以吗？门锁上了对吧？
+    I want you to take me to bed and fuck me. Is that clear enou → 我要你把我带到床上操我，说清楚了吗？
+    Lie back, baby. I wanna go down on you. → 躺下，宝贝。我想给你口。
+    Ms. Carter, could you step into my office and close the door → 卡特女士，麻烦您进我办公室，把门关上。
+步 580/768 损失 0.5010 学习率 1.29e-05 用时 43.0 分
+步 600/768 损失 0.4534 学习率 1.15e-05 用时 44.3 分
+步 620/768 损失 0.4253 学习率 1.01e-05 用时 45.5 分
+步 640/768 损失 0.4051 学习率 8.77e-06 用时 46.8 分
+步 660/768 损失 0.3874 学习率 7.40e-06 用时 48.1 分
+步 680/768 损失 0.3852 学习率 6.03e-06 用时 49.4 分
+步 700/768 损失 0.3760 学习率 4.66e-06 用时 50.6 分
+步 720/768 损失 0.3584 学习率 3.29e-06 用时 51.9 分
+步 740/768 损失 0.3407 学习率 1.92e-06 用时 53.2 分
+步 760/768 损失 0.3407 学习率 5.48e-07 用时 54.4 分
+第 4 轮末（格点） {"成人 en-zh": [32.37, 105], "成人 vi-zh": [36.4, 37], "成人 zh-en": [49.91, 30], "成人 zh-th": [47.47, 22], "普通 en-zh": [32.84, 104], "普通 vi-zh": [28.29, 27], "普通 zh-en": [50.4, 49], "普通 zh-th": [44.31, 54], "识别错 en-zh": [25.12, 197], "识别错 zh-en": [48.11, 24]}
+    Được, anh làm hành khách hạng thương gia khó tính nhé. → 好，我来当个难伺候的商务舱乘客。
+    Two beers over three hours. I'm sober. I know exactly what I → 三小时内喝两瓶啤酒。我没喝酒，我清楚自己在干什么。
+    I was absolutely wondering. Drinks first, or should we skip  → 我可真想知道。先喝点什么，还是别聊闲话了？
+    Should've walked me to my door then. I would've let you in. → 那你应该送我到家门口，我就会让你进去了。
+    That's fine. Is cash okay? And the door locks, right? → 可以啊。付现金可以吗？门锁上了对吧？
+    I want you to take me to bed and fuck me. Is that clear enou → 我要你带我上床，操我。说清楚了吗？
+    Lie back, baby. I wanna go down on you. → 躺下，宝贝。我想给你口。
+    Ms. Carter, could you step into my office and close the door → 卡特太太，麻烦您进我办公室来，把门关上。
+微调后投 Q4_0 格点（≈手机） {"成人 en-zh": [32.37, 105], "成人 vi-zh": [36.4, 37], "成人 zh-en": [49.91, 30], "成人 zh-th": [47.47, 22], "普通 en-zh": [32.84, 104], "普通 vi-zh": [28.29, 27], "普通 zh-en": [50.4, 49], "普通 zh-th": [44.31, 54], "识别错 en-zh": [25.12, 197], "识别错 zh-en": [48.11, 24]}
+    Được, anh làm hành khách hạng thương gia khó tính nhé. → 好，我来当个难伺候的商务舱乘客。
+    Two beers over three hours. I'm sober. I know exactly what I → 三小时内喝两瓶啤酒。我没喝酒，我清楚自己在干什么。
+    I was absolutely wondering. Drinks first, or should we skip  → 我可真想知道。先喝点什么，还是别聊闲话了？
+    Should've walked me to my door then. I would've let you in. → 那你应该送我到家门口，我就会让你进去了。
+    That's fine. Is cash okay? And the door locks, right? → 可以啊。付现金可以吗？门锁上了对吧？
+    I want you to take me to bed and fuck me. Is that clear enou → 我要你带我上床，操我。说清楚了吗？
+    Lie back, baby. I wanna go down on you. → 躺下，宝贝。我想给你口。
+    Ms. Carter, could you step into my office and close the door → 卡特太太，麻烦您进我办公室来，把门关上。
+写好 /kaggle/working/vnx-ft-q4_0.gguf 346.0 MiB
+写好 /kaggle/working/vnx-ft-q8_0.gguf 646.8 MiB
+完成 56.3 分钟

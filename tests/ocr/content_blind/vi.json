@@ -1,0 +1,121 @@
+{
+  "lang": "vi",
+  "menus": [
+    {
+      "id": "vi-bmenu-1", "scene": "restaurant",
+      "title": "Quán Mệ Tôn - Đặc sản Huế", "refs": {"zh": "尊婆婆小馆——顺化特色菜"},
+      "sections": [
+        {"name": "Bánh Huế", "refs": {"zh": "顺化糕点小吃"},
+         "items": [
+           {"name": "Bánh bèo chén", "desc": "10 chén, tôm chấy, tóp mỡ", "price": "35.000đ",
+            "refs": {"zh": "小碗水蕨糕（米浆蒸糕，10碗）"}, "desc_refs": {"zh": "10小碗，配炒虾茸、猪油渣"}},
+           {"name": "Bánh nậm", "price": "35.000đ", "refs": {"zh": "蕉叶虾肉扁米糕"}},
+           {"name": "Bánh lọc trần", "desc": "nhân tôm thịt, chấm nước mắm ớt", "price": "40.000đ",
+            "refs": {"zh": "水晶虾肉粿（木薯粉皮）"}, "desc_refs": {"zh": "虾肉馅，蘸辣鱼露"}},
+           {"name": "Bánh ram ít", "price": "45.000đ", "refs": {"zh": "炸糯米糕顶糯米虾团"}},
+           {"name": "Bánh khoái", "desc": "ăn kèm rau sống, nước lèo đậu phộng", "price": "50.000đ",
+            "refs": {"zh": "顺化煎饼（蛋黄脆煎饼）"}, "desc_refs": {"zh": "配生菜和花生酱汁"}},
+           {"name": "Bánh Huế thập cẩm", "price": "120.000đ", "refs": {"zh": "顺化糕点什锦拼盘"}}
+         ]},
+        {"name": "Bún - Cơm", "refs": {"zh": "米线、米饭"},
+         "items": [
+           {"name": "Bún bò Huế giò heo", "desc": "chả cua, huyết, sả ớt", "price": "55.000đ",
+            "refs": {"zh": "顺化牛肉米线（加猪蹄）"}, "desc_refs": {"zh": "蟹肉饼、猪血、香茅辣椒"}},
+           {"name": "Cơm hến", "desc": "ăn kèm nước hến, ruốc Huế", "price": "30.000đ",
+            "refs": {"zh": "蚬子拌饭"}, "desc_refs": {"zh": "配蚬子汤和顺化虾酱"}},
+           {"name": "Bún hến", "price": "30.000đ", "refs": {"zh": "蚬子拌米线"}},
+           {"name": "Bún thịt nướng", "price": "45.000đ", "refs": {"zh": "烤猪肉拌米线"}},
+           {"name": "Cháo lòng Huế", "price": "35.000đ", "refs": {"zh": "顺化猪杂粥"}}
+         ]},
+        {"name": "Món nhậu - Món mặn", "refs": {"zh": "下酒菜、主菜"},
+         "items": [
+           {"name": "Nem lụi nướng than", "desc": "cuốn bánh tráng, chấm tương gan", "price": "80.000đ",
+            "refs": {"zh": "炭烤香茅猪肉串"}, "desc_refs": {"zh": "卷米纸吃，蘸猪肝花生酱"}},
+           {"name": "Tré trộn", "price": "60.000đ", "refs": {"zh": "凉拌酸猪皮猪耳（顺化酸肉）"}},
+           {"name": "Chả tôm Huế", "price": "70.000đ", "refs": {"zh": "顺化虾饼"}},
+           {"name": "Cá kho tộ", "price": "90.000đ", "refs": {"zh": "瓦罐焖鱼"}},
+           {"name": "Vả trộn", "desc": "trái vả Huế trộn tôm thịt", "price": "65.000đ",
+            "refs": {"zh": "凉拌大果榕"}, "desc_refs": {"zh": "顺化大果榕拌虾和猪肉"}},
+           {"name": "Gỏi mít non", "price": "60.000đ", "refs": {"zh": "凉拌嫩菠萝蜜"}},
+           {"name": "Canh chua cá bông lau", "price": "120.000đ", "refs": {"zh": "酸汤鲶鱼"}}
+         ]},
+        {"name": "Chè & Nước", "refs": {"zh": "甜汤与饮料"},
+         "items": [
+           {"name": "Chè bột lọc heo quay", "price": "25.000đ", "refs": {"zh": "烤肉木薯丸甜汤（顺化甜汤）"}},
+           {"name": "Chè hạt sen long nhãn", "price": "30.000đ", "refs": {"zh": "莲子桂圆甜汤"}},
+           {"name": "Nước sâm bí đao", "price": "15.000đ", "refs": {"zh": "冬瓜凉茶"}},
+           {"name": "Bia Huda (chai)", "price": "20.000đ", "refs": {"zh": "胡达啤酒（瓶装）"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Giá chưa bao gồm VAT 8%", "refs": {"zh": "价格未含8%增值税"}},
+        {"text": "Khăn lạnh 3.000đ/cái", "refs": {"zh": "湿毛巾每条3,000越南盾"}}
+      ]
+    },
+    {
+      "id": "vi-bmenu-2", "scene": "cafe",
+      "title": "Cà Phê Muối & Điểm Tâm Sáng", "refs": {"zh": "咸咖啡与早点"},
+      "sections": [
+        {"name": "Cà phê", "refs": {"zh": "咖啡"},
+         "items": [
+           {"name": "Cà phê muối", "price": "M 29k / L 35k", "refs": {"zh": "咸奶盖咖啡（中杯29千/大杯35千）"}},
+           {"name": "Bạc xỉu đá", "price": "29k", "refs": {"zh": "冰白咖啡（多奶少咖啡）"}},
+           {"name": "Cà phê đen đá / nóng", "price": "20k", "refs": {"zh": "冰/热黑咖啡"}},
+           {"name": "Cà phê trứng", "price": "35k", "refs": {"zh": "蛋咖啡"}},
+           {"name": "Cà phê cốt dừa", "price": "39k", "refs": {"zh": "椰浆咖啡"}}
+         ]},
+        {"name": "Trà & Nước ép", "refs": {"zh": "茶与果汁"},
+         "items": [
+           {"name": "Trà tắc", "price": "15k", "refs": {"zh": "金桔茶"}},
+           {"name": "Trà đào cam sả", "price": "M 35k / L 42k", "refs": {"zh": "桃子橙子香茅茶（中杯/大杯）"}},
+           {"name": "Sinh tố bơ", "price": "40k", "refs": {"zh": "牛油果奶昔"}},
+           {"name": "Nước mía sầu riêng", "price": "25k", "refs": {"zh": "榴莲甘蔗汁"}}
+         ]},
+        {"name": "Ăn sáng", "refs": {"zh": "早餐"},
+         "items": [
+           {"name": "Bánh mì ốp la", "desc": "2 trứng, pate, chả lụa", "price": "30k",
+            "refs": {"zh": "煎蛋法棍"}, "desc_refs": {"zh": "两个蛋，肝酱，越南扎肉"}},
+           {"name": "Xôi mặn", "desc": "lạp xưởng, chà bông, trứng cút", "price": "25k",
+            "refs": {"zh": "咸糯米饭"}, "desc_refs": {"zh": "腊肠、肉松、鹌鹑蛋"}},
+           {"name": "Bánh cuốn nóng", "price": "35k", "refs": {"zh": "越南热卷粉"}}
+         ]},
+        {"name": "Topping thêm", "refs": {"zh": "加料"},
+         "items": [
+           {"name": "Thêm trân châu trắng", "price": "+5k", "refs": {"zh": "加白珍珠"}},
+           {"name": "Thêm kem muối", "price": "+8k", "refs": {"zh": "加咸奶盖"}},
+           {"name": "Thêm shot cà phê", "price": "+10k", "refs": {"zh": "加一份浓缩咖啡"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Ít đường / ít đá vui lòng báo nhân viên", "refs": {"zh": "少糖/少冰请告知店员"}}
+      ]
+    },
+    {
+      "id": "vi-bmenu-3", "scene": "nightlife",
+      "title": "Sen Spa & Massage - Bảng giá dịch vụ", "refs": {"zh": "莲花水疗按摩——服务价目表"},
+      "sections": [
+        {"name": "Massage", "refs": {"zh": "按摩"},
+         "items": [
+           {"name": "Massage body tinh dầu 60 phút", "price": "350.000đ", "refs": {"zh": "全身精油按摩60分钟"}},
+           {"name": "Massage body tinh dầu 90 phút", "price": "480.000đ", "refs": {"zh": "全身精油按摩90分钟"}},
+           {"name": "Massage đá nóng 90 phút", "price": "550.000đ", "refs": {"zh": "热石按摩90分钟"}},
+           {"name": "Massage chân 45 phút", "price": "200.000đ", "refs": {"zh": "足部按摩45分钟"}},
+           {"name": "Massage cổ vai gáy 30 phút", "price": "180.000đ", "refs": {"zh": "肩颈按摩30分钟"}}
+         ]},
+        {"name": "Gội đầu & Xông hơi", "refs": {"zh": "洗头与蒸汽浴"},
+         "items": [
+           {"name": "Gội đầu dưỡng sinh", "desc": "gội thảo dược, massage mặt", "price": "150.000đ",
+            "refs": {"zh": "养生洗头"}, "desc_refs": {"zh": "草本洗头，面部按摩"}},
+           {"name": "Xông hơi khô / ướt", "price": "120.000đ", "refs": {"zh": "干蒸/湿蒸"}},
+           {"name": "Tắm lá thuốc người Dao đỏ", "price": "250.000đ", "refs": {"zh": "红瑶族草药浴"}},
+           {"name": "Combo VIP: xông hơi + massage 90 phút + gội đầu", "price": "750.000đ",
+            "refs": {"zh": "VIP套餐：蒸汽浴+按摩90分钟+洗头"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Tip cho kỹ thuật viên không bao gồm trong giá", "refs": {"zh": "技师小费不含在价格内"}},
+        {"text": "Mở cửa 10:00 - 23:00, nhận khách cuối lúc 22:00", "refs": {"zh": "营业时间10:00–23:00，最后接待时间22:00"}}
+      ]
+    }
+  ]
+}

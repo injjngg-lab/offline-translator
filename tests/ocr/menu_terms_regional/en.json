@@ -1,0 +1,2470 @@
+[
+ {
+  "s": "hushpuppies",
+  "zh": "哈什帕皮（炸玉米球）"
+ },
+ {
+  "s": "hush puppies",
+  "zh": "哈什帕皮（炸玉米球）"
+ },
+ {
+  "s": "cheese grits",
+  "zh": "芝士玉米粥"
+ },
+ {
+  "s": "fried green tomatoes",
+  "zh": "炸青番茄"
+ },
+ {
+  "s": "chicken-fried steak",
+  "zh": "炸鸡式牛排（裹粉炸牛排）"
+ },
+ {
+  "s": "cream gravy",
+  "zh": "奶油白肉汁"
+ },
+ {
+  "s": "sawmill gravy",
+  "zh": "锯木厂白肉汁（香肠奶油汁）"
+ },
+ {
+  "s": "sausage gravy",
+  "zh": "香肠奶油肉汁"
+ },
+ {
+  "s": "biscuits & gravy",
+  "zh": "司康饼配肉汁"
+ },
+ {
+  "s": "red-eye gravy",
+  "zh": "咖啡火腿肉汁"
+ },
+ {
+  "s": "country ham",
+  "zh": "南方腌火腿"
+ },
+ {
+  "s": "collard greens",
+  "zh": "炖羽衣甘蓝（宽叶甘蓝）"
+ },
+ {
+  "s": "collards",
+  "zh": "炖羽衣甘蓝（宽叶甘蓝）"
+ },
+ {
+  "s": "turnip greens",
+  "zh": "炖芜菁叶"
+ },
+ {
+  "s": "mustard greens",
+  "zh": "炖芥菜叶"
+ },
+ {
+  "s": "black-eyed peas",
+  "zh": "黑眼豆"
+ },
+ {
+  "s": "hoppin' john",
+  "zh": "霍平约翰（黑眼豆米饭）"
+ },
+ {
+  "s": "hoppin john",
+  "zh": "霍平约翰（黑眼豆米饭）"
+ },
+ {
+  "s": "okra",
+  "zh": "秋葵"
+ },
+ {
+  "s": "fried okra",
+  "zh": "炸秋葵"
+ },
+ {
+  "s": "pimento cheese",
+  "zh": "甜椒芝士酱"
+ },
+ {
+  "s": "deviled eggs",
+  "zh": "魔鬼蛋（蛋黄酱馅水煮蛋）"
+ },
+ {
+  "s": "boiled peanuts",
+  "zh": "水煮花生"
+ },
+ {
+  "s": "fried catfish",
+  "zh": "炸鲶鱼"
+ },
+ {
+  "s": "catfish po' boy",
+  "zh": "炸鲶鱼法棍三明治"
+ },
+ {
+  "s": "chitlins",
+  "zh": "炸猪大肠"
+ },
+ {
+  "s": "chitterlings",
+  "zh": "炸猪大肠"
+ },
+ {
+  "s": "pork rinds",
+  "zh": "炸猪皮"
+ },
+ {
+  "s": "cracklins",
+  "zh": "炸猪油渣"
+ },
+ {
+  "s": "cracklings",
+  "zh": "炸猪油渣"
+ },
+ {
+  "s": "smothered pork chops",
+  "zh": "肉汁焖猪排"
+ },
+ {
+  "s": "smothered chicken",
+  "zh": "肉汁焖鸡"
+ },
+ {
+  "s": "chicken and dumplings",
+  "zh": "鸡肉面疙瘩汤"
+ },
+ {
+  "s": "chicken & dumplings",
+  "zh": "鸡肉面疙瘩汤"
+ },
+ {
+  "s": "chicken & waffles",
+  "zh": "炸鸡配华夫饼"
+ },
+ {
+  "s": "hot chicken",
+  "zh": "纳什维尔辣炸鸡"
+ },
+ {
+  "s": "meat and three",
+  "zh": "一荤三素套餐"
+ },
+ {
+  "s": "meat & three",
+  "zh": "一荤三素套餐"
+ },
+ {
+  "s": "sweet potato casserole",
+  "zh": "烤红薯泥（棉花糖顶）"
+ },
+ {
+  "s": "candied yams",
+  "zh": "蜜汁红薯"
+ },
+ {
+  "s": "baked mac and cheese",
+  "zh": "焗芝士通心粉"
+ },
+ {
+  "s": "cornbread dressing",
+  "zh": "玉米面包填料"
+ },
+ {
+  "s": "hot water cornbread",
+  "zh": "热水玉米饼"
+ },
+ {
+  "s": "spoonbread",
+  "zh": "勺子玉米布丁"
+ },
+ {
+  "s": "skillet cornbread",
+  "zh": "铁锅玉米面包"
+ },
+ {
+  "s": "banana pudding",
+  "zh": "香蕉布丁"
+ },
+ {
+  "s": "sweet potato pie",
+  "zh": "红薯派"
+ },
+ {
+  "s": "chess pie",
+  "zh": "奶油蛋糖派（南方甜派）"
+ },
+ {
+  "s": "peach cobbler",
+  "zh": "桃子酥皮烤水果（科布勒）"
+ },
+ {
+  "s": "blackberry cobbler",
+  "zh": "黑莓科布勒（酥皮烤水果）"
+ },
+ {
+  "s": "hummingbird cake",
+  "zh": "蜂鸟蛋糕（香蕉菠萝蛋糕）"
+ },
+ {
+  "s": "coconut cake",
+  "zh": "椰子蛋糕"
+ },
+ {
+  "s": "moon pie",
+  "zh": "月亮派（棉花糖夹心饼）"
+ },
+ {
+  "s": "sweet tea",
+  "zh": "南方甜冰茶"
+ },
+ {
+  "s": "unsweet tea",
+  "zh": "无糖冰茶"
+ },
+ {
+  "s": "half and half tea",
+  "zh": "半糖冰茶（甜茶兑无糖茶）"
+ },
+ {
+  "s": "arnold palmer",
+  "zh": "阿诺帕尔默（冰茶兑柠檬水）"
+ },
+ {
+  "s": "cheerwine",
+  "zh": "樱桃汽水（Cheerwine）"
+ },
+ {
+  "s": "moist brisket",
+  "zh": "肥牛胸（多汁部位）"
+ },
+ {
+  "s": "lean brisket",
+  "zh": "瘦牛胸"
+ },
+ {
+  "s": "smoked sausage",
+  "zh": "烟熏香肠"
+ },
+ {
+  "s": "hot links",
+  "zh": "辣香肠"
+ },
+ {
+  "s": "rib tips",
+  "zh": "肋排尖"
+ },
+ {
+  "s": "st. louis ribs",
+  "zh": "圣路易斯式猪肋排"
+ },
+ {
+  "s": "dry rub",
+  "zh": "干腌料（干擦香料）"
+ },
+ {
+  "s": "mop sauce",
+  "zh": "刷涂酱汁"
+ },
+ {
+  "s": "carolina gold",
+  "zh": "卡罗来纳芥末烧烤酱"
+ },
+ {
+  "s": "white barbecue sauce",
+  "zh": "白色烧烤酱（蛋黄酱底）"
+ },
+ {
+  "s": "alabama white sauce",
+  "zh": "阿拉巴马白烧烤酱（蛋黄酱底）"
+ },
+ {
+  "s": "vinegar sauce",
+  "zh": "醋味烧烤酱"
+ },
+ {
+  "s": "burgoo",
+  "zh": "伯古炖肉（肯塔基杂肉汤）"
+ },
+ {
+  "s": "hot brown",
+  "zh": "热布朗（肯塔基焗火鸡三明治）"
+ },
+ {
+  "s": "kentucky hot brown",
+  "zh": "肯塔基焗火鸡三明治"
+ },
+ {
+  "s": "benedictine",
+  "zh": "黄瓜奶酪抹酱"
+ },
+ {
+  "s": "derby pie",
+  "zh": "德比派（巧克力核桃派）"
+ },
+ {
+  "s": "frogmore stew",
+  "zh": "低地海鲜锅（虾玉米土豆香肠）"
+ },
+ {
+  "s": "lowcountry boil",
+  "zh": "低地海鲜锅（虾玉米土豆香肠）"
+ },
+ {
+  "s": "she-crab soup",
+  "zh": "母蟹奶油汤"
+ },
+ {
+  "s": "she crab soup",
+  "zh": "母蟹奶油汤"
+ },
+ {
+  "s": "fried shrimp basket",
+  "zh": "炸虾篮"
+ },
+ {
+  "s": "shrimp boil",
+  "zh": "水煮虾锅"
+ },
+ {
+  "s": "oyster roast",
+  "zh": "烤生蚝"
+ },
+ {
+  "s": "fried oysters",
+  "zh": "炸生蚝"
+ },
+ {
+  "s": "calabash shrimp",
+  "zh": "卡拉巴什炸虾（轻裹粉）"
+ },
+ {
+  "s": "perloo",
+  "zh": "低地肉饭"
+ },
+ {
+  "s": "chicken bog",
+  "zh": "鸡肉焖饭"
+ },
+ {
+  "s": "tomato pie",
+  "zh": "番茄派"
+ },
+ {
+  "s": "fried pickles",
+  "zh": "炸酸黄瓜"
+ },
+ {
+  "s": "hot honey",
+  "zh": "辣蜂蜜"
+ },
+ {
+  "s": "comeback sauce",
+  "zh": "密西西比蘸酱（辣蛋黄酱）"
+ },
+ {
+  "s": "come back sauce",
+  "zh": "密西西比蘸酱（辣蛋黄酱）"
+ },
+ {
+  "s": "fried bologna sandwich",
+  "zh": "煎博洛尼亚肠三明治"
+ },
+ {
+  "s": "seafood gumbo",
+  "zh": "海鲜秋葵浓汤"
+ },
+ {
+  "s": "chicken and andouille gumbo",
+  "zh": "鸡肉熏肠秋葵浓汤"
+ },
+ {
+  "s": "gumbo z'herbes",
+  "zh": "绿叶菜秋葵浓汤"
+ },
+ {
+  "s": "étouffée",
+  "zh": "海鲜浓汁焖（埃图菲）"
+ },
+ {
+  "s": "etouffee",
+  "zh": "海鲜浓汁焖（埃图菲）"
+ },
+ {
+  "s": "crawfish étouffée",
+  "zh": "小龙虾浓汁焖饭"
+ },
+ {
+  "s": "crawfish etouffee",
+  "zh": "小龙虾浓汁焖饭"
+ },
+ {
+  "s": "crawfish boil",
+  "zh": "水煮小龙虾"
+ },
+ {
+  "s": "crawdads",
+  "zh": "小龙虾"
+ },
+ {
+  "s": "mudbugs",
+  "zh": "小龙虾"
+ },
+ {
+  "s": "boudin",
+  "zh": "布丹（猪肉米饭肠）"
+ },
+ {
+  "s": "boudin balls",
+  "zh": "炸布丹丸（猪肉米饭丸）"
+ },
+ {
+  "s": "andouille",
+  "zh": "安杜耶熏香肠"
+ },
+ {
+  "s": "tasso",
+  "zh": "塔索熏火腿"
+ },
+ {
+  "s": "red beans and rice",
+  "zh": "红豆饭"
+ },
+ {
+  "s": "dirty rice",
+  "zh": "杂碎饭（鸡肝碎炒饭）"
+ },
+ {
+  "s": "maque choux",
+  "zh": "卡津炒玉米"
+ },
+ {
+  "s": "po-boy",
+  "zh": "穷小子（路易斯安那法棍三明治）"
+ },
+ {
+  "s": "shrimp po' boy",
+  "zh": "炸虾法棍三明治"
+ },
+ {
+  "s": "oyster po' boy",
+  "zh": "炸生蚝法棍三明治"
+ },
+ {
+  "s": "roast beef po' boy",
+  "zh": "烤牛肉肉汁法棍三明治"
+ },
+ {
+  "s": "muffuletta",
+  "zh": "木法列塔（橄榄肉肠大圆面包三明治）"
+ },
+ {
+  "s": "muffaletta",
+  "zh": "木法列塔（橄榄肉肠大圆面包三明治）"
+ },
+ {
+  "s": "beignets",
+  "zh": "贝涅饼（法式炸糖粉方块）"
+ },
+ {
+  "s": "beignet",
+  "zh": "贝涅饼（法式炸糖粉方块）"
+ },
+ {
+  "s": "café au lait",
+  "zh": "牛奶咖啡"
+ },
+ {
+  "s": "chicory coffee",
+  "zh": "菊苣咖啡"
+ },
+ {
+  "s": "bananas foster",
+  "zh": "火焰香蕉"
+ },
+ {
+  "s": "king cake",
+  "zh": "国王蛋糕（狂欢节彩色面包）"
+ },
+ {
+  "s": "pralines",
+  "zh": "胡桃糖（新奥尔良焦糖胡桃）"
+ },
+ {
+  "s": "praline",
+  "zh": "胡桃糖（新奥尔良焦糖胡桃）"
+ },
+ {
+  "s": "bread pudding",
+  "zh": "面包布丁"
+ },
+ {
+  "s": "whiskey sauce",
+  "zh": "威士忌酱"
+ },
+ {
+  "s": "turtle soup",
+  "zh": "甲鱼汤"
+ },
+ {
+  "s": "shrimp creole",
+  "zh": "克里奥尔番茄虾"
+ },
+ {
+  "s": "barbecue shrimp",
+  "zh": "新奥尔良黄油胡椒虾"
+ },
+ {
+  "s": "blackened redfish",
+  "zh": "焦香香料煎红鼓鱼"
+ },
+ {
+  "s": "redfish",
+  "zh": "红鼓鱼"
+ },
+ {
+  "s": "grillades and grits",
+  "zh": "番茄肉汁焖牛排配玉米粥"
+ },
+ {
+  "s": "cochon de lait",
+  "zh": "烤乳猪"
+ },
+ {
+  "s": "couche couche",
+  "zh": "玉米糊早餐"
+ },
+ {
+  "s": "pain perdu",
+  "zh": "法式吐司"
+ },
+ {
+  "s": "boudin noir",
+  "zh": "血肠"
+ },
+ {
+  "s": "cracklin",
+  "zh": "猪油渣"
+ },
+ {
+  "s": "remoulade",
+  "zh": "蛋黄芥末酱（雷莫拉德）"
+ },
+ {
+  "s": "holy trinity",
+  "zh": "三宝（洋葱芹菜青椒）"
+ },
+ {
+  "s": "roux",
+  "zh": "油面糊"
+ },
+ {
+  "s": "file powder",
+  "zh": "檫树叶粉"
+ },
+ {
+  "s": "filé",
+  "zh": "檫树叶粉"
+ },
+ {
+  "s": "ramos gin fizz",
+  "zh": "拉莫斯金菲士（奶油蛋白金酒）"
+ },
+ {
+  "s": "vieux carré",
+  "zh": "老广场（黑麦干邑鸡尾酒）"
+ },
+ {
+  "s": "vieux carre",
+  "zh": "老广场（黑麦干邑鸡尾酒）"
+ },
+ {
+  "s": "brandy milk punch",
+  "zh": "白兰地牛奶潘趣"
+ },
+ {
+  "s": "snoball",
+  "zh": "新奥尔良刨冰"
+ },
+ {
+  "s": "sno-ball",
+  "zh": "新奥尔良刨冰"
+ },
+ {
+  "s": "chili con carne",
+  "zh": "辣肉酱（墨西哥风味）"
+ },
+ {
+  "s": "texas chili",
+  "zh": "德州辣肉（不加豆）"
+ },
+ {
+  "s": "bowl of red",
+  "zh": "一碗德州辣肉"
+ },
+ {
+  "s": "frito pie",
+  "zh": "玉米片辣肉派"
+ },
+ {
+  "s": "queso",
+  "zh": "芝士蘸酱"
+ },
+ {
+  "s": "chile con queso",
+  "zh": "辣椒芝士蘸酱"
+ },
+ {
+  "s": "queso dip",
+  "zh": "芝士蘸酱"
+ },
+ {
+  "s": "beef fajitas",
+  "zh": "铁板牛肉法士达"
+ },
+ {
+  "s": "chicken fajitas",
+  "zh": "铁板鸡肉法士达"
+ },
+ {
+  "s": "sizzling fajitas",
+  "zh": "铁板滋滋法士达"
+ },
+ {
+  "s": "breakfast tacos",
+  "zh": "早餐塔可"
+ },
+ {
+  "s": "breakfast taco",
+  "zh": "早餐塔可"
+ },
+ {
+  "s": "migas",
+  "zh": "米加斯（玉米片炒蛋）"
+ },
+ {
+  "s": "chilaquiles",
+  "zh": "玉米片辣酱烩"
+ },
+ {
+  "s": "cheese enchiladas",
+  "zh": "芝士酱焗卷饼"
+ },
+ {
+  "s": "enchiladas suizas",
+  "zh": "奶油青酱焗卷饼"
+ },
+ {
+  "s": "flautas",
+  "zh": "炸长卷饼（笛子卷）"
+ },
+ {
+  "s": "taquitos",
+  "zh": "炸小卷饼"
+ },
+ {
+  "s": "puffy tacos",
+  "zh": "膨化塔可"
+ },
+ {
+  "s": "crispy tacos",
+  "zh": "硬壳塔可"
+ },
+ {
+  "s": "soft tacos",
+  "zh": "软饼塔可"
+ },
+ {
+  "s": "street tacos",
+  "zh": "街头小塔可"
+ },
+ {
+  "s": "al pastor",
+  "zh": "墨式烤猪肉（菠萝腌）"
+ },
+ {
+  "s": "carne asada",
+  "zh": "烤牛肉（墨式）"
+ },
+ {
+  "s": "carnitas",
+  "zh": "墨式手撕炸猪肉"
+ },
+ {
+  "s": "barbacoa",
+  "zh": "墨式慢炖牛肉"
+ },
+ {
+  "s": "lengua",
+  "zh": "牛舌"
+ },
+ {
+  "s": "tripas",
+  "zh": "牛肠"
+ },
+ {
+  "s": "cabeza",
+  "zh": "牛头肉"
+ },
+ {
+  "s": "birria",
+  "zh": "比里亚（墨式辣炖羊/牛肉）"
+ },
+ {
+  "s": "quesabirria",
+  "zh": "芝士比里亚塔可（蘸汤）"
+ },
+ {
+  "s": "consomé",
+  "zh": "炖肉清汤"
+ },
+ {
+  "s": "tamales",
+  "zh": "墨西哥粽（玉米粽）"
+ },
+ {
+  "s": "tamale",
+  "zh": "墨西哥粽（玉米粽）"
+ },
+ {
+  "s": "sopapillas",
+  "zh": "炸蓬松面饼（配蜂蜜）"
+ },
+ {
+  "s": "sopaipillas",
+  "zh": "炸蓬松面饼（配蜂蜜）"
+ },
+ {
+  "s": "navajo taco",
+  "zh": "印第安炸饼塔可"
+ },
+ {
+  "s": "fry bread",
+  "zh": "印第安炸面饼"
+ },
+ {
+  "s": "green chile",
+  "zh": "新墨西哥青辣椒"
+ },
+ {
+  "s": "red or green",
+  "zh": "红辣椒酱还是青辣椒酱"
+ },
+ {
+  "s": "green chile stew",
+  "zh": "青辣椒炖肉"
+ },
+ {
+  "s": "posole",
+  "zh": "玉米炖肉汤（波索莱）"
+ },
+ {
+  "s": "pozole",
+  "zh": "玉米炖肉汤（波索莱）"
+ },
+ {
+  "s": "menudo",
+  "zh": "牛肚辣汤"
+ },
+ {
+  "s": "calabacitas",
+  "zh": "墨式炒西葫芦"
+ },
+ {
+  "s": "carne adovada",
+  "zh": "红辣椒腌炖猪肉"
+ },
+ {
+  "s": "smothered burrito",
+  "zh": "酱汁浇淋卷饼"
+ },
+ {
+  "s": "wet burrito",
+  "zh": "酱汁浇淋卷饼"
+ },
+ {
+  "s": "mission burrito",
+  "zh": "旧金山大卷饼"
+ },
+ {
+  "s": "california burrito",
+  "zh": "加州卷饼（内含薯条）"
+ },
+ {
+  "s": "baja fish tacos",
+  "zh": "下加州炸鱼塔可"
+ },
+ {
+  "s": "esquites",
+  "zh": "墨式玉米杯"
+ },
+ {
+  "s": "salsa verde",
+  "zh": "青莎莎酱"
+ },
+ {
+  "s": "charro beans",
+  "zh": "牛仔豆（猪肉炖豆）"
+ },
+ {
+  "s": "borracho beans",
+  "zh": "啤酒炖豆"
+ },
+ {
+  "s": "refried beans",
+  "zh": "豆泥（炒豆泥）"
+ },
+ {
+  "s": "mexican rice",
+  "zh": "墨西哥番茄饭"
+ },
+ {
+  "s": "spanish rice",
+  "zh": "西班牙番茄饭"
+ },
+ {
+  "s": "tres leches",
+  "zh": "三奶蛋糕"
+ },
+ {
+  "s": "tres leches cake",
+  "zh": "三奶蛋糕"
+ },
+ {
+  "s": "horchata",
+  "zh": "奥恰塔（米浆肉桂饮）"
+ },
+ {
+  "s": "agua fresca",
+  "zh": "墨式鲜果水"
+ },
+ {
+  "s": "jamaica",
+  "zh": "洛神花茶"
+ },
+ {
+  "s": "michelada",
+  "zh": "米切拉达（辣味番茄啤酒）"
+ },
+ {
+  "s": "chelada",
+  "zh": "青柠盐边啤酒"
+ },
+ {
+  "s": "ranch water",
+  "zh": "牧场水（龙舌兰青柠苏打）"
+ },
+ {
+  "s": "margarita on the rocks",
+  "zh": "加冰玛格丽特"
+ },
+ {
+  "s": "top shelf margarita",
+  "zh": "高档玛格丽特"
+ },
+ {
+  "s": "skinny margarita",
+  "zh": "低糖玛格丽特"
+ },
+ {
+  "s": "kolaches",
+  "zh": "捷克馅饼（德州早餐面包）"
+ },
+ {
+  "s": "kolache",
+  "zh": "捷克馅饼（德州早餐面包）"
+ },
+ {
+  "s": "klobasnek",
+  "zh": "香肠面包卷"
+ },
+ {
+  "s": "chicken fried bacon",
+  "zh": "裹粉炸培根"
+ },
+ {
+  "s": "texas toast",
+  "zh": "德州厚吐司"
+ },
+ {
+  "s": "king ranch chicken",
+  "zh": "国王牧场鸡（芝士辣酱焗鸡）"
+ },
+ {
+  "s": "manhattan clam chowder",
+  "zh": "曼哈顿番茄蛤蜊汤"
+ },
+ {
+  "s": "clam cakes",
+  "zh": "炸蛤蜊丸"
+ },
+ {
+  "s": "clam strips",
+  "zh": "炸蛤蜊条"
+ },
+ {
+  "s": "fried clams",
+  "zh": "炸蛤蜊"
+ },
+ {
+  "s": "fried whole belly clams",
+  "zh": "炸整只蛤蜊（带肚）"
+ },
+ {
+  "s": "steamers",
+  "zh": "蒸软壳蛤"
+ },
+ {
+  "s": "quahogs",
+  "zh": "圆蛤"
+ },
+ {
+  "s": "stuffies",
+  "zh": "焗酿圆蛤"
+ },
+ {
+  "s": "stuffed quahogs",
+  "zh": "焗酿圆蛤"
+ },
+ {
+  "s": "clambake",
+  "zh": "海边蒸海鲜宴"
+ },
+ {
+  "s": "lobster bake",
+  "zh": "龙虾大餐"
+ },
+ {
+  "s": "baked stuffed lobster",
+  "zh": "焗酿龙虾"
+ },
+ {
+  "s": "boiled dinner",
+  "zh": "新英格兰炖咸牛肉蔬菜"
+ },
+ {
+  "s": "new england boiled dinner",
+  "zh": "新英格兰炖咸牛肉蔬菜"
+ },
+ {
+  "s": "boston baked beans",
+  "zh": "波士顿焗豆"
+ },
+ {
+  "s": "brown bread",
+  "zh": "黑面包（糖蜜蒸面包）"
+ },
+ {
+  "s": "boston cream pie",
+  "zh": "波士顿奶油派（巧克力奶油蛋糕）"
+ },
+ {
+  "s": "whoopie pie",
+  "zh": "乌比派（夹心软饼）"
+ },
+ {
+  "s": "indian pudding",
+  "zh": "玉米糖蜜布丁"
+ },
+ {
+  "s": "apple cider donuts",
+  "zh": "苹果酒甜甜圈"
+ },
+ {
+  "s": "cider donuts",
+  "zh": "苹果酒甜甜圈"
+ },
+ {
+  "s": "fluffernutter",
+  "zh": "棉花糖花生酱三明治"
+ },
+ {
+  "s": "frappe",
+  "zh": "奶昔（新英格兰叫法）"
+ },
+ {
+  "s": "coffee milk",
+  "zh": "咖啡牛奶"
+ },
+ {
+  "s": "del's lemonade",
+  "zh": "罗德岛冰沙柠檬水"
+ },
+ {
+  "s": "grinder",
+  "zh": "潜艇三明治"
+ },
+ {
+  "s": "italian hoagie",
+  "zh": "意式冷肉长棍三明治"
+ },
+ {
+  "s": "whiz wit",
+  "zh": "芝士酱加洋葱"
+ },
+ {
+  "s": "roast pork sandwich",
+  "zh": "烤猪肉三明治（费城）"
+ },
+ {
+  "s": "scrapple",
+  "zh": "猪杂玉米糕"
+ },
+ {
+  "s": "pork roll",
+  "zh": "泽西猪肉卷"
+ },
+ {
+  "s": "taylor ham",
+  "zh": "泰勒火腿（泽西猪肉卷）"
+ },
+ {
+  "s": "pork roll egg and cheese",
+  "zh": "猪肉卷鸡蛋芝士三明治"
+ },
+ {
+  "s": "soft pretzel",
+  "zh": "软椒盐卷饼"
+ },
+ {
+  "s": "water ice",
+  "zh": "意式冰沙"
+ },
+ {
+  "s": "italian ice",
+  "zh": "意式冰沙"
+ },
+ {
+  "s": "bagel with lox",
+  "zh": "三文鱼贝果"
+ },
+ {
+  "s": "lox",
+  "zh": "腌三文鱼"
+ },
+ {
+  "s": "schmear",
+  "zh": "涂抹奶酪"
+ },
+ {
+  "s": "bacon egg and cheese",
+  "zh": "培根鸡蛋芝士三明治"
+ },
+ {
+  "s": "chopped cheese",
+  "zh": "碎肉芝士三明治（纽约）"
+ },
+ {
+  "s": "black and white cookie",
+  "zh": "黑白饼干"
+ },
+ {
+  "s": "egg cream",
+  "zh": "蛋奶苏打（无蛋无奶油）"
+ },
+ {
+  "s": "knish",
+  "zh": "土豆馅饼（犹太）"
+ },
+ {
+  "s": "dollar slice",
+  "zh": "一美元披萨片"
+ },
+ {
+  "s": "garbage plate",
+  "zh": "垃圾盘（罗彻斯特杂烩）"
+ },
+ {
+  "s": "beef on weck",
+  "zh": "盐籽面包烤牛肉三明治"
+ },
+ {
+  "s": "half-smoke",
+  "zh": "半烟熏香肠（华盛顿）"
+ },
+ {
+  "s": "old bay",
+  "zh": "老湾海鲜香料"
+ },
+ {
+  "s": "maryland crab cakes",
+  "zh": "马里兰蟹饼"
+ },
+ {
+  "s": "steamed blue crabs",
+  "zh": "蒸蓝蟹"
+ },
+ {
+  "s": "crab feast",
+  "zh": "吃蟹大餐"
+ },
+ {
+  "s": "soft shell crab sandwich",
+  "zh": "软壳蟹三明治"
+ },
+ {
+  "s": "smith island cake",
+  "zh": "史密斯岛多层蛋糕"
+ },
+ {
+  "s": "deep dish pizza",
+  "zh": "芝加哥深盘披萨"
+ },
+ {
+  "s": "italian beef",
+  "zh": "意式牛肉三明治（芝加哥）"
+ },
+ {
+  "s": "italian beef dipped",
+  "zh": "蘸汁意式牛肉三明治"
+ },
+ {
+  "s": "giardiniera",
+  "zh": "意式腌菜"
+ },
+ {
+  "s": "juicy lucy",
+  "zh": "夹心芝士汉堡"
+ },
+ {
+  "s": "jucy lucy",
+  "zh": "夹心芝士汉堡"
+ },
+ {
+  "s": "hotdish",
+  "zh": "焗烤砂锅菜"
+ },
+ {
+  "s": "tater tot hotdish",
+  "zh": "土豆块焗烤砂锅"
+ },
+ {
+  "s": "walleye",
+  "zh": "大眼梭鲈"
+ },
+ {
+  "s": "fried walleye",
+  "zh": "炸大眼梭鲈"
+ },
+ {
+  "s": "wild rice soup",
+  "zh": "菰米汤"
+ },
+ {
+  "s": "cheese curds",
+  "zh": "奶酪豆（炸奶酪块）"
+ },
+ {
+  "s": "fried cheese curds",
+  "zh": "炸奶酪豆"
+ },
+ {
+  "s": "fish fry",
+  "zh": "周五炸鱼餐"
+ },
+ {
+  "s": "friday fish fry",
+  "zh": "周五炸鱼餐"
+ },
+ {
+  "s": "brandy old fashioned",
+  "zh": "白兰地古典鸡尾酒"
+ },
+ {
+  "s": "supper club",
+  "zh": "晚餐俱乐部"
+ },
+ {
+  "s": "relish tray",
+  "zh": "腌菜拼盘"
+ },
+ {
+  "s": "butter burger",
+  "zh": "黄油汉堡"
+ },
+ {
+  "s": "brats",
+  "zh": "德式烤肠"
+ },
+ {
+  "s": "beer brats",
+  "zh": "啤酒煮德式烤肠"
+ },
+ {
+  "s": "booyah",
+  "zh": "大锅杂炖汤"
+ },
+ {
+  "s": "cincinnati chili",
+  "zh": "辛辛那提辣肉酱（配意面）"
+ },
+ {
+  "s": "3-way",
+  "zh": "三层（意面+辣肉酱+芝士）"
+ },
+ {
+  "s": "4-way",
+  "zh": "四层（加洋葱或豆）"
+ },
+ {
+  "s": "5-way",
+  "zh": "五层（意面辣肉酱芝士洋葱豆）"
+ },
+ {
+  "s": "three-way",
+  "zh": "三层（意面+辣肉酱+芝士）"
+ },
+ {
+  "s": "coney",
+  "zh": "科尼热狗（辣肉酱热狗）"
+ },
+ {
+  "s": "coney dog",
+  "zh": "科尼热狗（辣肉酱热狗）"
+ },
+ {
+  "s": "goetta",
+  "zh": "燕麦猪肉糕"
+ },
+ {
+  "s": "loose meat sandwich",
+  "zh": "散碎牛肉汉堡"
+ },
+ {
+  "s": "maid-rite",
+  "zh": "散碎牛肉汉堡"
+ },
+ {
+  "s": "pork tenderloin sandwich",
+  "zh": "炸猪排大汉堡"
+ },
+ {
+  "s": "breaded tenderloin",
+  "zh": "裹粉炸猪排"
+ },
+ {
+  "s": "runza",
+  "zh": "酸菜牛肉面包"
+ },
+ {
+  "s": "st. louis-style pizza",
+  "zh": "圣路易斯薄脆披萨"
+ },
+ {
+  "s": "toasted ravioli",
+  "zh": "炸意式饺子"
+ },
+ {
+  "s": "gooey butter cake",
+  "zh": "黏黄油蛋糕"
+ },
+ {
+  "s": "pasties",
+  "zh": "康沃尔馅饼（肉菜馅饼）"
+ },
+ {
+  "s": "pierogi",
+  "zh": "波兰饺子"
+ },
+ {
+  "s": "paczki",
+  "zh": "波兰甜甜圈"
+ },
+ {
+  "s": "kringle",
+  "zh": "丹麦圈饼"
+ },
+ {
+  "s": "sugar cream pie",
+  "zh": "糖奶油派"
+ },
+ {
+  "s": "buckeyes",
+  "zh": "花生酱巧克力球"
+ },
+ {
+  "s": "puppy chow",
+  "zh": "巧克力花生酱谷物脆"
+ },
+ {
+  "s": "burnt ends sandwich",
+  "zh": "烤牛胸焦边三明治"
+ },
+ {
+  "s": "kansas city ribs",
+  "zh": "堪萨斯城烤肋排"
+ },
+ {
+  "s": "detroit-style pizza",
+  "zh": "底特律方形披萨"
+ },
+ {
+  "s": "olive burger",
+  "zh": "橄榄汉堡"
+ },
+ {
+  "s": "fish taco",
+  "zh": "炸鱼塔可"
+ },
+ {
+  "s": "sourdough bread bowl",
+  "zh": "酸面包碗（装浓汤）"
+ },
+ {
+  "s": "clam chowder bread bowl",
+  "zh": "酸面包碗蛤蜊浓汤"
+ },
+ {
+  "s": "it's-it",
+  "zh": "冰淇淋夹心饼"
+ },
+ {
+  "s": "dungeness crab",
+  "zh": "珍宝蟹"
+ },
+ {
+  "s": "geoduck",
+  "zh": "象拔蚌"
+ },
+ {
+  "s": "marionberry pie",
+  "zh": "马里恩黑莓派"
+ },
+ {
+  "s": "rocky mountain oysters",
+  "zh": "落基山“生蚝”（炸牛睾丸）"
+ },
+ {
+  "s": "prairie oysters",
+  "zh": "草原“生蚝”（炸牛睾丸）"
+ },
+ {
+  "s": "fry sauce",
+  "zh": "薯条酱（番茄酱兑蛋黄酱）"
+ },
+ {
+  "s": "funeral potatoes",
+  "zh": "焗芝士土豆"
+ },
+ {
+  "s": "green chile cheeseburger",
+  "zh": "青辣椒芝士汉堡"
+ },
+ {
+  "s": "bison burger",
+  "zh": "野牛肉汉堡"
+ },
+ {
+  "s": "elk burger",
+  "zh": "麋鹿肉汉堡"
+ },
+ {
+  "s": "huckleberry pie",
+  "zh": "越橘派"
+ },
+ {
+  "s": "ahi poke",
+  "zh": "金枪鱼波奇"
+ },
+ {
+  "s": "shoyu poke",
+  "zh": "酱油拌生鱼"
+ },
+ {
+  "s": "limu poke",
+  "zh": "海藻拌生鱼"
+ },
+ {
+  "s": "spicy ahi",
+  "zh": "辣味金枪鱼"
+ },
+ {
+  "s": "loco moco",
+  "zh": "洛可摩可（米饭汉堡肉煎蛋肉汁）"
+ },
+ {
+  "s": "spam musubi",
+  "zh": "午餐肉饭团"
+ },
+ {
+  "s": "plate lunch",
+  "zh": "夏威夷盒饭（一肉两饭一沙拉）"
+ },
+ {
+  "s": "mixed plate",
+  "zh": "夏威夷混合盒饭"
+ },
+ {
+  "s": "two scoop rice",
+  "zh": "两勺米饭"
+ },
+ {
+  "s": "mac salad",
+  "zh": "通心粉沙拉"
+ },
+ {
+  "s": "kalua pig",
+  "zh": "卡鲁阿烤猪（地窑手撕猪肉）"
+ },
+ {
+  "s": "kalua pork",
+  "zh": "卡鲁阿烤猪（地窑手撕猪肉）"
+ },
+ {
+  "s": "laulau",
+  "zh": "芋叶包肉"
+ },
+ {
+  "s": "lau lau",
+  "zh": "芋叶包肉"
+ },
+ {
+  "s": "lomi salmon",
+  "zh": "番茄洋葱拌咸三文鱼"
+ },
+ {
+  "s": "lomi lomi salmon",
+  "zh": "番茄洋葱拌咸三文鱼"
+ },
+ {
+  "s": "poi",
+  "zh": "芋泥"
+ },
+ {
+  "s": "haupia",
+  "zh": "椰奶布丁"
+ },
+ {
+  "s": "huli huli chicken",
+  "zh": "夏威夷烤鸡（翻转烤鸡）"
+ },
+ {
+  "s": "chicken katsu",
+  "zh": "日式炸鸡排"
+ },
+ {
+  "s": "garlic shrimp",
+  "zh": "蒜蓉虾（北岸）"
+ },
+ {
+  "s": "saimin",
+  "zh": "夏威夷汤面"
+ },
+ {
+  "s": "malasadas",
+  "zh": "葡式甜甜圈"
+ },
+ {
+  "s": "malasada",
+  "zh": "葡式甜甜圈"
+ },
+ {
+  "s": "shave ice",
+  "zh": "夏威夷刨冰"
+ },
+ {
+  "s": "manapua",
+  "zh": "夏威夷叉烧包"
+ },
+ {
+  "s": "butter mochi",
+  "zh": "黄油麻糬糕"
+ },
+ {
+  "s": "li hing mui",
+  "zh": "话梅粉"
+ },
+ {
+  "s": "loco moco bowl",
+  "zh": "洛可摩可饭"
+ },
+ {
+  "s": "portuguese sausage",
+  "zh": "葡式香肠"
+ },
+ {
+  "s": "spam and eggs",
+  "zh": "午餐肉煎蛋"
+ },
+ {
+  "s": "kona coffee",
+  "zh": "科纳咖啡"
+ },
+ {
+  "s": "lilikoi",
+  "zh": "百香果"
+ },
+ {
+  "s": "liliko'i",
+  "zh": "百香果"
+ },
+ {
+  "s": "pupu",
+  "zh": "下酒小菜"
+ },
+ {
+  "s": "pupu platter",
+  "zh": "下酒小菜拼盘"
+ },
+ {
+  "s": "blue hawaii",
+  "zh": "蓝色夏威夷（鸡尾酒）"
+ },
+ {
+  "s": "lava flow",
+  "zh": "熔岩流（草莓椰子鸡尾酒）"
+ },
+ {
+  "s": "pog",
+  "zh": "百香果橙子番石榴汁"
+ },
+ {
+  "s": "full irish",
+  "zh": "全套爱尔兰早餐"
+ },
+ {
+  "s": "full scottish",
+  "zh": "全套苏格兰早餐"
+ },
+ {
+  "s": "full breakfast",
+  "zh": "全套早餐"
+ },
+ {
+  "s": "bubble & squeak",
+  "zh": "煎土豆卷心菜饼"
+ },
+ {
+  "s": "baked beans on toast",
+  "zh": "吐司焗豆"
+ },
+ {
+  "s": "welsh rabbit",
+  "zh": "威尔士芝士吐司"
+ },
+ {
+  "s": "steak and kidney pudding",
+  "zh": "牛排腰子布丁"
+ },
+ {
+  "s": "pie & mash",
+  "zh": "肉派配土豆泥"
+ },
+ {
+  "s": "jellied eels",
+  "zh": "鳗鱼冻"
+ },
+ {
+  "s": "bangers & mash",
+  "zh": "香肠土豆泥"
+ },
+ {
+  "s": "carvery",
+  "zh": "现切烤肉自助"
+ },
+ {
+  "s": "gammon egg and chips",
+  "zh": "猪腿排鸡蛋薯条"
+ },
+ {
+  "s": "bacon bap",
+  "zh": "培根面包"
+ },
+ {
+  "s": "sausage bap",
+  "zh": "香肠面包"
+ },
+ {
+  "s": "chip shop",
+  "zh": "炸鱼薯条店"
+ },
+ {
+  "s": "battered sausage",
+  "zh": "裹面糊炸香肠"
+ },
+ {
+  "s": "saveloy",
+  "zh": "萨维洛伊红肠"
+ },
+ {
+  "s": "pickled egg",
+  "zh": "腌鸡蛋"
+ },
+ {
+  "s": "pickled onion",
+  "zh": "腌洋葱"
+ },
+ {
+  "s": "curry sauce",
+  "zh": "咖喱酱（薯条店）"
+ },
+ {
+  "s": "chips and gravy",
+  "zh": "薯条配肉汁"
+ },
+ {
+  "s": "chippy tea",
+  "zh": "炸鱼薯条晚餐"
+ },
+ {
+  "s": "devonshire tea",
+  "zh": "德文郡茶点（司康配果酱奶油）"
+ },
+ {
+  "s": "eccles cake",
+  "zh": "埃克尔斯葡萄干酥饼"
+ },
+ {
+  "s": "bakewell tart",
+  "zh": "贝克韦尔杏仁塔"
+ },
+ {
+  "s": "millionaire's shortbread",
+  "zh": "百万富翁酥饼（焦糖巧克力酥饼）"
+ },
+ {
+  "s": "flapjack",
+  "zh": "燕麦糖浆块"
+ },
+ {
+  "s": "haggis neeps and tatties",
+  "zh": "哈吉斯配芜菁土豆泥"
+ },
+ {
+  "s": "cullen skink",
+  "zh": "烟熏黑线鳕浓汤"
+ },
+ {
+  "s": "cock-a-leekie",
+  "zh": "鸡肉韭葱汤"
+ },
+ {
+  "s": "scotch broth",
+  "zh": "苏格兰大麦羊肉汤"
+ },
+ {
+  "s": "stovies",
+  "zh": "土豆炖肉"
+ },
+ {
+  "s": "arbroath smokie",
+  "zh": "烟熏黑线鳕"
+ },
+ {
+  "s": "cranachan",
+  "zh": "燕麦覆盆子奶油甜点"
+ },
+ {
+  "s": "deep-fried mars bar",
+  "zh": "炸玛氏巧克力棒"
+ },
+ {
+  "s": "coddle",
+  "zh": "都柏林香肠土豆炖"
+ },
+ {
+  "s": "dublin coddle",
+  "zh": "都柏林香肠土豆炖"
+ },
+ {
+  "s": "colcannon",
+  "zh": "卷心菜土豆泥"
+ },
+ {
+  "s": "boxty",
+  "zh": "土豆煎饼"
+ },
+ {
+  "s": "soda bread",
+  "zh": "苏打面包"
+ },
+ {
+  "s": "guinness stew",
+  "zh": "健力士黑啤炖牛肉"
+ },
+ {
+  "s": "beef and guinness pie",
+  "zh": "黑啤牛肉派"
+ },
+ {
+  "s": "smoked salmon on brown bread",
+  "zh": "黑面包配烟熏三文鱼"
+ },
+ {
+  "s": "barmbrack",
+  "zh": "葡萄干茶面包"
+ },
+ {
+  "s": "cawl",
+  "zh": "威尔士羊肉炖菜"
+ },
+ {
+  "s": "laverbread",
+  "zh": "紫菜糊"
+ },
+ {
+  "s": "bara brith",
+  "zh": "威尔士水果茶面包"
+ },
+ {
+  "s": "ulster fry",
+  "zh": "阿尔斯特煎炸早餐"
+ },
+ {
+  "s": "soda farl",
+  "zh": "苏打面饼"
+ },
+ {
+  "s": "potato farl",
+  "zh": "土豆煎饼"
+ },
+ {
+  "s": "pint of bitter",
+  "zh": "一品脱苦啤"
+ },
+ {
+  "s": "on cask",
+  "zh": "桶装"
+ },
+ {
+  "s": "guest ale",
+  "zh": "客座麦芽酒（限期供应）"
+ },
+ {
+  "s": "scrumpy",
+  "zh": "农家苹果酒"
+ },
+ {
+  "s": "lager top",
+  "zh": "拉格加一点柠檬汽水"
+ },
+ {
+  "s": "snakebite and black",
+  "zh": "蛇咬加黑醋栗"
+ },
+ {
+  "s": "black velvet",
+  "zh": "黑丝绒（黑啤兑香槟）"
+ },
+ {
+  "s": "black and tan",
+  "zh": "黑与棕（黑啤叠淡啤）"
+ },
+ {
+  "s": "half and half",
+  "zh": "半黑半淡啤酒"
+ },
+ {
+  "s": "squash",
+  "zh": "果味浓缩饮料（兑水）"
+ },
+ {
+  "s": "orange squash",
+  "zh": "橙味浓缩饮料"
+ },
+ {
+  "s": "blackcurrant",
+  "zh": "黑醋栗汁"
+ },
+ {
+  "s": "lime and soda",
+  "zh": "青柠苏打"
+ },
+ {
+  "s": "pint of guinness",
+  "zh": "一品脱健力士"
+ },
+ {
+  "s": "mulled cider",
+  "zh": "热苹果酒"
+ },
+ {
+  "s": "long mac",
+  "zh": "长玛奇朵"
+ },
+ {
+  "s": "short mac",
+  "zh": "短玛奇朵"
+ },
+ {
+  "s": "avo on toast",
+  "zh": "牛油果吐司"
+ },
+ {
+  "s": "eggs bene",
+  "zh": "班尼迪克蛋"
+ },
+ {
+  "s": "vegemite toast",
+  "zh": "维吉麦酱吐司"
+ },
+ {
+  "s": "vegemite",
+  "zh": "维吉麦酱（咸酵母酱）"
+ },
+ {
+  "s": "marmite",
+  "zh": "马麦酱（咸酵母酱）"
+ },
+ {
+  "s": "snag",
+  "zh": "香肠（澳）"
+ },
+ {
+  "s": "sausage sizzle",
+  "zh": "烤香肠面包（澳）"
+ },
+ {
+  "s": "snag in bread",
+  "zh": "面包夹香肠"
+ },
+ {
+  "s": "pie floater",
+  "zh": "汤浮肉派（豌豆汤）"
+ },
+ {
+  "s": "chicken parmy",
+  "zh": "帕尔马鸡排（芝士番茄焗鸡排）"
+ },
+ {
+  "s": "schnitty",
+  "zh": "炸鸡排"
+ },
+ {
+  "s": "parma night",
+  "zh": "鸡排之夜（特价）"
+ },
+ {
+  "s": "pub feed",
+  "zh": "酒吧简餐"
+ },
+ {
+  "s": "counter meal",
+  "zh": "酒吧柜台餐"
+ },
+ {
+  "s": "steak sanga",
+  "zh": "牛排三明治"
+ },
+ {
+  "s": "sanga",
+  "zh": "三明治（澳）"
+ },
+ {
+  "s": "sanger",
+  "zh": "三明治（澳）"
+ },
+ {
+  "s": "potato cakes",
+  "zh": "炸土豆片饼"
+ },
+ {
+  "s": "dim sim",
+  "zh": "点心卷（澳式烧卖）"
+ },
+ {
+  "s": "dimmies",
+  "zh": "点心卷（澳式烧卖）"
+ },
+ {
+  "s": "chiko roll",
+  "zh": "澳式春卷"
+ },
+ {
+  "s": "barra",
+  "zh": "澳洲肺鱼（尖吻鲈）"
+ },
+ {
+  "s": "pav",
+  "zh": "帕夫洛娃（蛋白酥水果奶油）"
+ },
+ {
+  "s": "fairy bread",
+  "zh": "仙女面包（彩糖吐司）"
+ },
+ {
+  "s": "neenish tart",
+  "zh": "黑白糖霜塔"
+ },
+ {
+  "s": "hokey pokey",
+  "zh": "蜂巢糖冰淇淋"
+ },
+ {
+  "s": "hokey pokey ice cream",
+  "zh": "蜂巢糖冰淇淋"
+ },
+ {
+  "s": "afghan biscuit",
+  "zh": "阿富汗饼（巧克力玉米片饼干）"
+ },
+ {
+  "s": "louise slice",
+  "zh": "路易斯方块（覆盆子椰丝）"
+ },
+ {
+  "s": "kumara",
+  "zh": "红薯（新西兰）"
+ },
+ {
+  "s": "kumara chips",
+  "zh": "红薯条"
+ },
+ {
+  "s": "hangi",
+  "zh": "地窑烤肉（毛利）"
+ },
+ {
+  "s": "whitebait fritter",
+  "zh": "银鱼煎蛋饼"
+ },
+ {
+  "s": "pāua",
+  "zh": "鲍鱼（新西兰）"
+ },
+ {
+  "s": "paua",
+  "zh": "鲍鱼（新西兰）"
+ },
+ {
+  "s": "green-lipped mussels",
+  "zh": "青口贝（绿唇贻贝）"
+ },
+ {
+  "s": "bluff oysters",
+  "zh": "布拉夫生蚝"
+ },
+ {
+  "s": "mince and cheese pie",
+  "zh": "肉末芝士派"
+ },
+ {
+  "s": "steak and cheese pie",
+  "zh": "牛排芝士派"
+ },
+ {
+  "s": "l&p",
+  "zh": "L&P 柠檬汽水"
+ },
+ {
+  "s": "stubby",
+  "zh": "小瓶啤酒"
+ },
+ {
+  "s": "tinnie",
+  "zh": "罐装啤酒"
+ },
+ {
+  "s": "tinny",
+  "zh": "罐装啤酒"
+ },
+ {
+  "s": "longneck",
+  "zh": "长颈瓶啤酒（750毫升）"
+ },
+ {
+  "s": "goon",
+  "zh": "盒装廉价葡萄酒"
+ },
+ {
+  "s": "bundy and coke",
+  "zh": "本德堡朗姆兑可乐"
+ },
+ {
+  "s": "bundy",
+  "zh": "本德堡朗姆"
+ },
+ {
+  "s": "classic poutine",
+  "zh": "经典普丁（薯条奶酪块肉汁）"
+ },
+ {
+  "s": "butter tart",
+  "zh": "黄油塔"
+ },
+ {
+  "s": "butter tarts",
+  "zh": "黄油塔"
+ },
+ {
+  "s": "nanaimo bar",
+  "zh": "纳奈莫条（三层巧克力方块）"
+ },
+ {
+  "s": "nanaimo bars",
+  "zh": "纳奈莫条（三层巧克力方块）"
+ },
+ {
+  "s": "beavertails",
+  "zh": "海狸尾（炸面饼）"
+ },
+ {
+  "s": "peameal bacon",
+  "zh": "玉米粉腌背培根"
+ },
+ {
+  "s": "peameal bacon sandwich",
+  "zh": "玉米粉背培根三明治"
+ },
+ {
+  "s": "montreal smoked meat",
+  "zh": "蒙特利尔烟熏牛肉"
+ },
+ {
+  "s": "smoked meat sandwich",
+  "zh": "烟熏牛肉三明治"
+ },
+ {
+  "s": "montreal bagel",
+  "zh": "蒙特利尔贝果"
+ },
+ {
+  "s": "tourtière",
+  "zh": "魁北克肉派"
+ },
+ {
+  "s": "tourtiere",
+  "zh": "魁北克肉派"
+ },
+ {
+  "s": "pâté chinois",
+  "zh": "魁北克牧羊人派（肉玉米土豆泥）"
+ },
+ {
+  "s": "pate chinois",
+  "zh": "魁北克牧羊人派（肉玉米土豆泥）"
+ },
+ {
+  "s": "pea soup",
+  "zh": "豌豆汤"
+ },
+ {
+  "s": "split pea soup",
+  "zh": "豌豆汤"
+ },
+ {
+  "s": "sugar pie",
+  "zh": "糖派"
+ },
+ {
+  "s": "tarte au sucre",
+  "zh": "糖派"
+ },
+ {
+  "s": "pouding chômeur",
+  "zh": "失业者布丁（枫糖蛋糕）"
+ },
+ {
+  "s": "maple taffy",
+  "zh": "枫糖太妃（雪上拉糖）"
+ },
+ {
+  "s": "tire sur la neige",
+  "zh": "雪上枫糖"
+ },
+ {
+  "s": "bloody caesar",
+  "zh": "血腥凯撒（番茄蛤蜊汁鸡尾酒）"
+ },
+ {
+  "s": "double double",
+  "zh": "两份奶两份糖咖啡"
+ },
+ {
+  "s": "double-double",
+  "zh": "两份奶两份糖咖啡"
+ },
+ {
+  "s": "timbits",
+  "zh": "甜甜圈球"
+ },
+ {
+  "s": "ketchup chips",
+  "zh": "番茄酱味薯片"
+ },
+ {
+  "s": "all dressed chips",
+  "zh": "全味薯片"
+ },
+ {
+  "s": "donair",
+  "zh": "多纳尔烤肉卷（哈利法克斯）"
+ },
+ {
+  "s": "garlic fingers",
+  "zh": "蒜香芝士面包条"
+ },
+ {
+  "s": "fiddleheads",
+  "zh": "蕨菜芽"
+ },
+ {
+  "s": "jiggs dinner",
+  "zh": "纽芬兰咸牛肉炖菜"
+ },
+ {
+  "s": "toutons",
+  "zh": "纽芬兰炸面饼"
+ },
+ {
+  "s": "cod tongues",
+  "zh": "鳕鱼舌"
+ },
+ {
+  "s": "screech",
+  "zh": "纽芬兰朗姆"
+ },
+ {
+  "s": "bannock",
+  "zh": "班诺克面包（原住民烤饼）"
+ },
+ {
+  "s": "saskatoon berry pie",
+  "zh": "萨斯卡通浆果派"
+ },
+ {
+  "s": "ginger beef",
+  "zh": "姜丝牛肉（加西式中餐）"
+ },
+ {
+  "s": "chaser",
+  "zh": "解酒饮料（跟在烈酒后喝）"
+ },
+ {
+  "s": "pickleback",
+  "zh": "威士忌配酸黄瓜汁"
+ },
+ {
+  "s": "boilermaker",
+  "zh": "锅炉工（啤酒配一杯威士忌）"
+ },
+ {
+  "s": "shot and a beer",
+  "zh": "一杯烈酒加一瓶啤酒"
+ },
+ {
+  "s": "beer and a shot",
+  "zh": "一瓶啤酒加一杯烈酒"
+ },
+ {
+  "s": "citywide",
+  "zh": "城市特价（啤酒加烈酒套餐）"
+ },
+ {
+  "s": "citywide special",
+  "zh": "城市特价（啤酒加烈酒套餐）"
+ },
+ {
+  "s": "jager bomb",
+  "zh": "野格炸弹（野格兑能量饮料）"
+ },
+ {
+  "s": "irish car bomb",
+  "zh": "爱尔兰汽车炸弹（黑啤加百利甜威士忌）"
+ },
+ {
+  "s": "irish slammer",
+  "zh": "爱尔兰汽车炸弹（黑啤加百利甜威士忌）"
+ },
+ {
+  "s": "lemon drop shot",
+  "zh": "柠檬糖一口酒"
+ },
+ {
+  "s": "b52",
+  "zh": "B-52（三层利口酒）"
+ },
+ {
+  "s": "buttery nipple",
+  "zh": "奶油乳头（黄油糖利口酒加百利甜）"
+ },
+ {
+  "s": "fireball",
+  "zh": "火球肉桂威士忌"
+ },
+ {
+  "s": "mind eraser",
+  "zh": "忘忧草（咖啡利口酒伏特加苏打）"
+ },
+ {
+  "s": "washington apple",
+  "zh": "华盛顿苹果"
+ },
+ {
+  "s": "green tea shot",
+  "zh": "绿茶一口酒（威士忌桃子酸）"
+ },
+ {
+  "s": "vegas bomb",
+  "zh": "拉斯维加斯炸弹"
+ },
+ {
+  "s": "red headed slut",
+  "zh": "红发女郎（野格桃子蔓越莓）"
+ },
+ {
+  "s": "redheaded slut",
+  "zh": "红发女郎（野格桃子蔓越莓）"
+ },
+ {
+  "s": "slippery nipple",
+  "zh": "滑溜乳头（茴香酒加百利甜）"
+ },
+ {
+  "s": "body shot",
+  "zh": "人体酒（从身上喝的一口酒）"
+ },
+ {
+  "s": "tequila shot",
+  "zh": "龙舌兰一口闷"
+ },
+ {
+  "s": "salt lime tequila",
+  "zh": "盐、龙舌兰、青柠"
+ },
+ {
+  "s": "lick sip suck",
+  "zh": "舔盐、喝酒、咬青柠"
+ },
+ {
+  "s": "car bomb",
+  "zh": "汽车炸弹（黑啤加百利甜威士忌）"
+ },
+ {
+  "s": "flaming shot",
+  "zh": "火焰一口酒"
+ },
+ {
+  "s": "long island",
+  "zh": "长岛冰茶"
+ },
+ {
+  "s": "adios motherfucker",
+  "zh": "再见混蛋（蓝色长岛冰茶）"
+ },
+ {
+  "s": "amf",
+  "zh": "再见混蛋（蓝色长岛冰茶）"
+ },
+ {
+  "s": "fuzzy navel",
+  "zh": "毛肚脐（桃子酒橙汁）"
+ },
+ {
+  "s": "cape codder",
+  "zh": "鳕鱼角（伏特加蔓越莓）"
+ },
+ {
+  "s": "vodka cran",
+  "zh": "伏特加蔓越莓"
+ },
+ {
+  "s": "vodka red bull",
+  "zh": "伏特加红牛"
+ },
+ {
+  "s": "whiskey ginger",
+  "zh": "威士忌姜汁汽水"
+ },
+ {
+  "s": "seven and seven",
+  "zh": "七七（施格兰7兑七喜）"
+ },
+ {
+  "s": "7 and 7",
+  "zh": "七七（施格兰7兑七喜）"
+ },
+ {
+  "s": "kentucky mule",
+  "zh": "肯塔基骡子（波本姜汁啤酒）"
+ },
+ {
+  "s": "painkiller",
+  "zh": "止痛药（朗姆菠萝椰子橙汁）"
+ },
+ {
+  "s": "bushwacker",
+  "zh": "丛林人（朗姆巧克力奶昔）"
+ },
+ {
+  "s": "rum runner",
+  "zh": "朗姆走私者"
+ },
+ {
+  "s": "extra dirty",
+  "zh": "多加橄榄汁"
+ },
+ {
+  "s": "with a twist",
+  "zh": "加柠檬皮"
+ },
+ {
+  "s": "water back",
+  "zh": "附一杯水"
+ },
+ {
+  "s": "well drink",
+  "zh": "基酒调酒（便宜款）"
+ },
+ {
+  "s": "call drink",
+  "zh": "指定品牌调酒"
+ },
+ {
+  "s": "make it a double",
+  "zh": "改双份"
+ },
+ {
+  "s": "tallboy",
+  "zh": "大罐啤酒（约473毫升）"
+ },
+ {
+  "s": "tall boy",
+  "zh": "大罐啤酒（约473毫升）"
+ },
+ {
+  "s": "pounder",
+  "zh": "一品脱罐啤酒（16盎司）"
+ },
+ {
+  "s": "forty",
+  "zh": "40盎司大瓶啤酒"
+ },
+ {
+  "s": "growler",
+  "zh": "外带啤酒壶"
+ },
+ {
+  "s": "crowler",
+  "zh": "外带罐装啤酒（现场封罐）"
+ },
+ {
+  "s": "taster",
+  "zh": "试饮小杯"
+ },
+ {
+  "s": "draft",
+  "zh": "生啤"
+ },
+ {
+  "s": "nitro",
+  "zh": "氮气啤酒"
+ },
+ {
+  "s": "neipa",
+  "zh": "新英格兰浑浊IPA"
+ },
+ {
+  "s": "dipa",
+  "zh": "双倍IPA（酒精更高）"
+ },
+ {
+  "s": "west coast ipa",
+  "zh": "西海岸IPA（清澈偏苦）"
+ },
+ {
+  "s": "apa",
+  "zh": "美式淡色艾尔"
+ },
+ {
+  "s": "irish red",
+  "zh": "爱尔兰红艾尔"
+ },
+ {
+  "s": "milk stout",
+  "zh": "牛奶世涛"
+ },
+ {
+  "s": "pastry stout",
+  "zh": "甜点世涛"
+ },
+ {
+  "s": "kettle sour",
+  "zh": "快速酸啤"
+ },
+ {
+  "s": "saison",
+  "zh": "塞松（农家啤酒）"
+ },
+ {
+  "s": "kölsch",
+  "zh": "科隆啤酒"
+ },
+ {
+  "s": "kolsch",
+  "zh": "科隆啤酒"
+ },
+ {
+  "s": "helles",
+  "zh": "慕尼黑清亮啤酒"
+ },
+ {
+  "s": "dunkel",
+  "zh": "德式黑啤"
+ },
+ {
+  "s": "bock",
+  "zh": "博克烈性啤酒"
+ },
+ {
+  "s": "doppelbock",
+  "zh": "双料博克"
+ },
+ {
+  "s": "märzen",
+  "zh": "三月啤酒（啤酒节啤酒）"
+ },
+ {
+  "s": "oktoberfest",
+  "zh": "啤酒节啤酒"
+ },
+ {
+  "s": "barleywine",
+  "zh": "大麦酒（高度艾尔）"
+ },
+ {
+  "s": "tripel",
+  "zh": "三料（比利时修道院啤酒）"
+ },
+ {
+  "s": "dubbel",
+  "zh": "双料（比利时修道院啤酒）"
+ },
+ {
+  "s": "ibu",
+  "zh": "苦度"
+ },
+ {
+  "s": "hard cider",
+  "zh": "苹果酒（含酒精）"
+ },
+ {
+  "s": "hard lemonade",
+  "zh": "含酒精柠檬水"
+ },
+ {
+  "s": "spiked",
+  "zh": "加了酒的"
+ },
+ {
+  "s": "zero proof",
+  "zh": "无酒精"
+ },
+ {
+  "s": "na beer",
+  "zh": "无醇啤酒"
+ },
+ {
+  "s": "2-for-1",
+  "zh": "买一送一"
+ },
+ {
+  "s": "close out",
+  "zh": "结账"
+ },
+ {
+  "s": "21+",
+  "zh": "21岁以上"
+ },
+ {
+  "s": "we card",
+  "zh": "查验年龄证件"
+ }
+]

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">オフライン会話翻訳</string>
+    <string name="widget_description">タップで会話を開始、文字入力で翻訳、よく使うフレーズを開く</string>
+    <string name="tile_label">会話翻訳を開始</string>
+    <string name="process_text_label">オフライン翻訳</string>
+    <string name="shortcut_listen">会話を開始</string>
+    <string name="shortcut_listen_long">開いたらすぐ聞き取り開始</string>
+    <string name="shortcut_type">入力して翻訳</string>
+    <string name="shortcut_type_long">文字を入力・貼り付けて翻訳</string>
+    <string name="shortcut_phrases">定型フレーズ</string>
+    <string name="shortcut_phrases_long">定型フレーズを開く</string>
+    <string name="widget_listen">会話を開始</string>
+    <string name="widget_type">入力</string>
+    <string name="share_av_label">録音・動画を翻訳</string>
+</resources>

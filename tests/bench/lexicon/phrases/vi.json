@@ -1,0 +1,1097 @@
+{
+ "_说明": "第三轮越南语：真实床上口语（称呼/指令/反应/dirty talk）。@=只在成人语境触发。越南语按音节整词匹配，单音节 ~ 说法会命中复合词（sản xuất、khách sạn、bao giờ），所以 ctx_exclude 较长。南部口语 vô=vào 一并收录。",
+ "concepts": [
+  {
+   "id": "vi_suck_cock",
+   "cat": "dirty talk",
+   "zh_gloss": "吃鸡巴（越南语 bú cặc，命令/描述）",
+   "en_gloss": "suck cock",
+   "forms": {
+    "vi": [
+     "bú cặc",
+     "bú buồi",
+     "mút cặc",
+     "ngậm cặc",
+     "mút buồi",
+     "ngậm buồi",
+     "bú cặc cho anh",
+     "bú cặc anh"
+    ]
+   },
+   "target": {
+    "vi": "bú cặc",
+    "zh": "吃鸡巴",
+    "en": "suck cock"
+   }
+  },
+  {
+   "id": "vi_suck_tits",
+   "cat": "dirty talk",
+   "zh_gloss": "吃奶子、吸奶头",
+   "en_gloss": "suck tits",
+   "forms": {
+    "vi": [
+     "bú vú em",
+     "mút vú em",
+     "liếm vú",
+     "liếm vú em",
+     "liếm đầu vú",
+     "mút đầu vú",
+     "bú vếu",
+     "mút vếu",
+     "bú vú cho em",
+     "mút vú cho em"
+    ],
+    "zh": [
+     "吃奶子",
+     "吸奶子",
+     "舔奶子",
+     "吃我奶子",
+     "舔我奶子",
+     "吸我奶子"
+    ],
+    "en": [
+     "suck my tits",
+     "suck my nipples",
+     "suck on my tits",
+     "suck on my nipples",
+     "suck her tits",
+     "suck your tits"
+    ]
+   },
+   "target": {
+    "vi": "bú vú",
+    "zh": "吃奶子",
+    "en": "suck tits"
+   }
+  },
+  {
+   "id": "vi_fuck_me",
+   "cat": "dirty talk",
+   "zh_gloss": "操我（祈使，越南语只收带 đi 的祈使句，避免 anh địt em=我操你 被译反）",
+   "en_gloss": "fuck me",
+   "forms": {
+    "vi": [
+     "địt em đi",
+     "đụ em đi",
+     "chịch em đi",
+     "nện em đi",
+     "phang em đi",
+     "xoạc em đi",
+     "địt tao đi",
+     "đụ tao đi",
+     "chịch tao đi",
+     "địt em luôn đi",
+     "chịch em luôn đi"
+    ],
+    "en": [
+     "fuck me"
+    ]
+   },
+   "target": {
+    "vi": "địt em đi",
+    "zh": "操我",
+    "en": "fuck me"
+   }
+  },
+  {
+   "id": "vi_ride_cock",
+   "cat": "指令",
+   "zh_gloss": "骑我鸡巴",
+   "en_gloss": "ride my cock",
+   "forms": {
+    "vi": [
+     "cưỡi lên cặc anh",
+     "cưỡi cặc anh",
+     "ngồi lên cặc anh",
+     "cưỡi lên cặc",
+     "ngồi lên cặc",
+     "nhún lên cặc",
+     "cưỡi cặc"
+    ],
+    "en": [
+     "ride my cock",
+     "ride my dick",
+     "riding my cock",
+     "riding my dick"
+    ]
+   },
+   "target": {
+    "vi": "cưỡi lên cặc anh",
+    "zh": "骑我鸡巴",
+    "en": "ride my cock"
+   }
+  },
+  {
+   "id": "vi_thrust",
+   "cat": "指令",
+   "zh_gloss": "（腰）动、抽插（越南语 nhấp/nắc）",
+   "en_gloss": "thrust / move your hips",
+   "forms": {
+    "vi": [
+     "@nhấp",
+     "@nhấp đi",
+     "@nhấp mạnh lên",
+     "@nhấp mạnh vào",
+     "@nhấp nhanh lên",
+     "@nắc",
+     "@nắc đi",
+     "@nắc mạnh vào",
+     "@thúc mạnh vào",
+     "@thúc mạnh lên",
+     "@thúc sâu vào"
+    ]
+   },
+   "target": {
+    "vi": "nhấp",
+    "zh": "抽插",
+    "en": "thrust"
+   }
+  },
+  {
+   "id": "vi_addr_hubby",
+   "cat": "称呼",
+   "zh_gloss": "老公（床上叫男方 anh ơi/chồng ơi）",
+   "en_gloss": "babe (to male partner)",
+   "forms": {
+    "vi": [
+     "@chồng ơi",
+     "@chồng yêu",
+     "@ông xã",
+     "@anh ơi",
+     "@anh yêu"
+    ]
+   },
+   "target": {
+    "vi": "chồng ơi",
+    "zh": "老公",
+    "en": "babe"
+   }
+  },
+  {
+   "id": "vi_addr_wifey",
+   "cat": "称呼",
+   "zh_gloss": "老婆（床上叫女方）",
+   "en_gloss": "babe (to wife/girlfriend)",
+   "forms": {
+    "vi": [
+     "@vợ ơi",
+     "@vợ yêu",
+     "@bà xã"
+    ]
+   },
+   "target": {
+    "vi": "vợ ơi",
+    "zh": "老婆",
+    "en": "babe"
+   }
+  },
+  {
+   "id": "vi_addr_baby",
+   "cat": "称呼",
+   "zh_gloss": "宝贝（床上叫 em ơi/cưng ơi）",
+   "en_gloss": "baby",
+   "forms": {
+    "vi": [
+     "@em ơi",
+     "@em yêu",
+     "@cưng ơi",
+     "@cưng à"
+    ]
+   },
+   "target": {
+    "vi": "em ơi",
+    "zh": "宝贝",
+    "en": "baby"
+   }
+  }
+ ],
+ "remove": {
+  "blowjob": {
+   "vi": [
+    "bú cặc",
+    "bú buồi",
+    "mút cặc",
+    "ngậm cặc"
+   ]
+  },
+  "bend_over": {
+   "vi": [
+    "chổng mông lên",
+    "chổng đít lên",
+    "chổng mông",
+    "chổng đít",
+    "vểnh mông lên",
+    "quỳ xuống chổng mông"
+   ]
+  },
+  "orgasm": {
+   "vi": [
+    "~sướng",
+    "~phê"
+   ]
+  },
+  "im_coming": {
+   "vi": [
+    "sắp lên đỉnh rồi",
+    "em sắp lên đỉnh",
+    "anh sắp bắn",
+    "~sắp ra rồi",
+    "~anh sắp ra",
+    "~em sắp ra",
+    "~anh ra đây",
+    "~em ra đây"
+   ]
+  },
+  "slutty": {
+   "vi": [
+    "dâm quá"
+   ],
+   "zh": [
+    "~好骚"
+   ]
+  },
+  "wet": {
+   "vi": [
+    "~ướt sũng"
+   ],
+   "en": [
+    "~so wet",
+    "~dripping wet",
+    "~soaking wet",
+    "~soaked"
+   ]
+  },
+  "itchy_down": {
+   "vi": [
+    "ngứa lồn"
+   ]
+  },
+  "suck": {
+   "vi": [
+    "bú cho anh",
+    "mút"
+   ]
+  },
+  "bitch": {
+   "vi": [
+    "~con chó cái"
+   ]
+  },
+  "sugar_daddy": {
+   "vi": [
+    "~daddy"
+   ]
+  },
+  "fuck": {
+   "en": [
+    "fuck me"
+   ]
+  },
+  "ride": {
+   "en": [
+    "ride my cock",
+    "ride my dick",
+    "riding my cock",
+    "riding my dick"
+   ]
+  },
+  "hot_person": {
+   "zh": [
+    "~好骚"
+   ]
+  }
+ },
+ "add": {
+  "addr_little_slut": {
+   "vi": [
+    "con đĩ này",
+    "con đĩ dâm",
+    "con đĩ dâm này",
+    "đồ đĩ này",
+    "đồ đĩ dâm",
+    "con điếm này",
+    "con dâm này",
+    "con đĩ nhỏ",
+    "con đĩ dâm đãng",
+    "đĩ dâm"
+   ]
+  },
+  "addr_little_bitch": {
+   "vi": [
+    "con chó cái này",
+    "chó cái của anh",
+    "con chó cái của anh",
+    "@con chó cái",
+    "@chó cái"
+   ]
+  },
+  "addr_daddy": {
+   "vi": [
+    "@daddy",
+    "@daddy ơi",
+    "@ba ơi",
+    "gọi anh là daddy"
+   ]
+  },
+  "addr_good_girl": {
+   "vi": [
+    "@ngoan lắm",
+    "@ngoan quá",
+    "@ngoan ghê",
+    "@ngoan nào",
+    "@em ngoan lắm",
+    "@giỏi lắm em"
+   ]
+  },
+  "cmd_ass_up": {
+   "vi": [
+    "chổng mông lên",
+    "chổng đít lên",
+    "chổng mông",
+    "chổng đít",
+    "vểnh mông lên",
+    "quỳ xuống chổng mông",
+    "nhổng mông lên",
+    "nhổng đít lên",
+    "chổng mông cao lên",
+    "chổng mông lên cao",
+    "@nâng mông lên",
+    "@đưa mông lên",
+    "@mông cao lên",
+    "@cong mông lên"
+   ]
+  },
+  "cmd_arch_back": {
+   "vi": [
+    "@võng lưng xuống",
+    "@võng lưng",
+    "@ép lưng xuống",
+    "@hạ lưng xuống",
+    "@hạ eo xuống",
+    "@ép eo xuống",
+    "@ưỡn lưng",
+    "@uốn cong lưng"
+   ]
+  },
+  "cmd_spread_legs": {
+   "vi": [
+    "banh rộng chân ra",
+    "dạng rộng chân ra",
+    "banh chân rộng ra",
+    "banh chân ra",
+    "banh chân",
+    "dạng chân",
+    "@mở rộng chân ra"
+   ]
+  },
+  "cmd_all_fours": {
+   "vi": [
+    "@quỳ bò",
+    "@quỳ bò ra",
+    "@quỳ bò xuống",
+    "@chống tay chống gối",
+    "@chống tay quỳ gối",
+    "@bò ra giường"
+   ]
+  },
+  "cmd_open_mouth": {
+   "vi": [
+    "@há miệng ra",
+    "@há mồm ra",
+    "@há to ra",
+    "@há miệng",
+    "@há mồm",
+    "@mở miệng ra"
+   ]
+  },
+  "cmd_take_it_all": {
+   "vi": [
+    "ngậm hết cặc",
+    "ngậm trọn cặc",
+    "ngậm trọn cây",
+    "ngậm hết cây",
+    "@ngậm hết vào",
+    "@ngậm hết",
+    "@ngậm trọn",
+    "@ngậm sâu vào",
+    "@ngậm vào đi"
+   ]
+  },
+  "cmd_touch_yourself": {
+   "vi": [
+    "tự sờ cho anh xem",
+    "tự sờ cho em xem",
+    "tự sướng cho anh xem",
+    "tự sướng cho em xem",
+    "tự móc cho anh xem",
+    "tự chơi cho anh xem",
+    "thủ dâm cho anh xem",
+    "thủ dâm cho em xem",
+    "@tự sờ mình",
+    "@tự sờ đi"
+   ]
+  },
+  "cmd_cum_mouth": {
+   "vi": [
+    "bắn vô miệng",
+    "xuất vô miệng",
+    "bắn vô mồm",
+    "xuất vô mồm",
+    "xuất vào mồm",
+    "bắn vào miệng em",
+    "bắn vô miệng em",
+    "ra vô miệng em",
+    "ra vào miệng em",
+    "bắn vào họng",
+    "bắn vô họng",
+    "ra trong miệng em"
+   ]
+  },
+  "cmd_cum_inside": {
+   "vi": [
+    "xuất vô trong",
+    "xuất vào trong",
+    "bắn vô trong",
+    "ra vô trong",
+    "ra vào trong",
+    "bắn vô trong em",
+    "xuất trong em",
+    "bắn trong em",
+    "ra trong em",
+    "xuất vô lồn",
+    "bắn vô lồn",
+    "bắn vào lồn",
+    "xuất vào lồn",
+    "bắn đầy lồn em"
+   ]
+  },
+  "cmd_cum_verb": {
+   "vi": [
+    "@bắn đi",
+    "@xuất đi",
+    "@bắn cho em",
+    "@ra cho em",
+    "@bắn hết",
+    "@bắn hết đi",
+    "@bắn hết vào",
+    "@xả hết vào",
+    "@ra cho anh"
+   ]
+  },
+  "dt_fuck_you_hard": {
+   "vi": [
+    "anh địt chết em",
+    "anh địt nát lồn em",
+    "địt nát lồn mày",
+    "địt cho em khóc",
+    "địt cho mày khóc",
+    "địt em tới sáng",
+    "anh địt em banh lồn"
+   ]
+  },
+  "dt_fuck_me_hard": {
+   "vi": [
+    "địt em mạnh vào",
+    "địt em mạnh lên",
+    "địt em mạnh nữa",
+    "đụ em mạnh vào",
+    "đụ em mạnh lên",
+    "chịch em mạnh vào",
+    "địt chết em đi",
+    "đụ chết em đi",
+    "địt nát lồn em đi",
+    "địt em mạnh nữa đi",
+    "địt em sâu vào"
+   ]
+  },
+  "dt_need_fucking": {
+   "vi": [
+    "thèm bị địt",
+    "thèm địt",
+    "thèm cặc",
+    "ngứa lồn",
+    "đáng bị địt",
+    "muốn bị địt",
+    "thiếu cặc",
+    "thèm bị đụ",
+    "thèm bị chịch"
+   ]
+  },
+  "dt_nasty_pussy": {
+   "vi": [
+    "lồn dâm",
+    "lồn thối",
+    "lồn đĩ",
+    "cái lồn dâm",
+    "lồn dâm đãng"
+   ]
+  },
+  "dt_so_wet": {
+   "vi": [
+    "@ướt nhẹp",
+    "@ướt nhẹp rồi",
+    "@ướt sũng",
+    "@ướt quá",
+    "@ướt dữ vậy",
+    "@ướt đẫm",
+    "@nhiều nước quá",
+    "@ra nhiều nước quá",
+    "@nước nhiều quá",
+    "@chảy nước lênh láng",
+    "@ướt nhem"
+   ]
+  },
+  "dt_so_slutty": {
+   "vi": [
+    "dâm quá",
+    "dâm ghê",
+    "dâm thế",
+    "dâm vãi",
+    "dâm vl",
+    "dâm dữ vậy",
+    "dâm dữ",
+    "lẳng lơ quá"
+   ]
+  },
+  "dt_eat_you_out": {
+   "vi": [
+    "liếm lồn em",
+    "liếm lồn cho em",
+    "bú lồn em",
+    "liếm bướm em",
+    "bú bướm em",
+    "liếm bướm cho em",
+    "để anh liếm lồn",
+    "@liếm dưới cho em",
+    "@liếm bên dưới cho em",
+    "@liếm cho em"
+   ]
+  },
+  "dt_give_head": {
+   "vi": [
+    "bú cho anh",
+    "bú cu cho anh",
+    "thổi kèn cho anh",
+    "bú chim cho anh",
+    "@bú anh đi",
+    "@bú giùm anh",
+    "@thổi kèn đi"
+   ]
+  },
+  "dt_hitting_spot": {
+   "vi": [
+    "@đúng chỗ đó",
+    "@chỗ đó đó",
+    "@ngay chỗ đó",
+    "@trúng chỗ đó",
+    "@đâm trúng rồi",
+    "@chạm đáy rồi",
+    "@thúc trúng rồi"
+   ]
+  },
+  "dt_feels_good": {
+   "vi": [
+    "@sướng",
+    "@sướng quá",
+    "@phê quá",
+    "@phê vãi",
+    "@sướng vãi",
+    "@sướng vl",
+    "@sướng chết mất",
+    "@sướng chết đi được",
+    "@sướng điên lên",
+    "@sướng ghê",
+    "@sướng thế",
+    "@đã quá",
+    "@đã ghê"
+   ]
+  },
+  "dt_so_deep": {
+   "vi": [
+    "@sâu quá",
+    "@sâu thế",
+    "@sâu ghê",
+    "@ngập cán",
+    "@vào sâu quá"
+   ]
+  },
+  "dt_good_at": {
+   "vi": [
+    "@giỏi quá",
+    "@giỏi ghê",
+    "@bú giỏi quá",
+    "@liếm giỏi quá",
+    "@biết chiều quá",
+    "@chơi giỏi quá"
+   ]
+  },
+  "dt_im_hard": {
+   "vi": [
+    "@anh cứng rồi",
+    "@cứng ngắc",
+    "@cứng quá",
+    "@cứng như đá",
+    "@làm anh cứng",
+    "@cứng hết rồi"
+   ]
+  },
+  "dt_cum_soon": {
+   "vi": [
+    "em ra mất",
+    "anh ra mất",
+    "sắp lên đỉnh rồi",
+    "em sắp lên đỉnh",
+    "@ra mất",
+    "@sắp ra",
+    "@sắp ra rồi",
+    "@em sắp ra",
+    "@anh sắp ra",
+    "@em ra đây",
+    "@anh ra đây",
+    "@sắp bắn",
+    "@anh sắp bắn",
+    "@sắp bắn rồi",
+    "@sắp tới rồi",
+    "@sắp lên đỉnh",
+    "@cho em ra"
+   ]
+  },
+  "im_coming": {
+   "vi": [
+    "@em ra rồi",
+    "@anh ra rồi",
+    "@em lên đỉnh rồi"
+   ]
+  },
+  "ctx_condom": {
+   "vi": [
+    "đeo bao vô",
+    "đeo bao vào",
+    "mang bao vô",
+    "mang bao vào",
+    "đeo bao cao su",
+    "mang bao cao su",
+    "đeo áo mưa",
+    "@đeo bao",
+    "@mang bao",
+    "@đeo bao đi",
+    "@nhớ đeo bao",
+    "@có bao không",
+    "@có bao chưa",
+    "@mang áo mưa",
+    "@không có bao thì",
+    "@không có bao là",
+    "@không có bao em",
+    "@không có bao anh",
+    "@không bao thì"
+   ]
+  },
+  "ctx_come_over": {
+   "vi": [
+    "@qua với anh",
+    "@qua với em",
+    "@qua nhà anh",
+    "@qua nhà em",
+    "@qua chỗ anh",
+    "@qua chỗ em",
+    "@sang nhà anh",
+    "@sang nhà em",
+    "@qua đây với anh"
+   ]
+  },
+  "vi:new_get_a_room": {
+   "vi": [
+    "@vô nhà nghỉ",
+    "@ra nhà nghỉ",
+    "@đi nhà nghỉ không"
+   ]
+  },
+  "penetrate": {
+   "vi": [
+    "đút vô",
+    "đút cặc vô",
+    "nhét cặc vô",
+    "cho cặc vô",
+    "đút buồi vô",
+    "@cho vô",
+    "@nhét vô",
+    "@đâm vô",
+    "@thọc vô",
+    "@cắm vô",
+    "@cho vào đi",
+    "@cho vô đi"
+   ]
+  },
+  "ride": {
+   "vi": [
+    "@lên trên đi",
+    "@em lên trên",
+    "@lên trên nhún"
+   ]
+  },
+  "suck": {
+   "vi": [
+    "~mút"
+   ]
+  },
+  "harder": {
+   "vi": [
+    "@mạnh nữa",
+    "@mạnh nữa anh",
+    "@mạnh nữa em",
+    "@mạnh thêm nữa"
+   ]
+  }
+ },
+ "prefer": {
+  "addr_little_slut": {
+   "vi": "con đĩ dâm"
+  },
+  "addr_little_bitch": {
+   "vi": "con chó cái"
+  },
+  "addr_daddy": {
+   "vi": "daddy"
+  },
+  "addr_good_girl": {
+   "vi": "ngoan lắm"
+  },
+  "cmd_ass_up": {
+   "vi": "chổng mông lên"
+  },
+  "cmd_arch_back": {
+   "vi": "võng lưng xuống"
+  },
+  "cmd_spread_legs": {
+   "vi": "banh chân ra"
+  },
+  "cmd_all_fours": {
+   "vi": "quỳ bò xuống"
+  },
+  "cmd_open_mouth": {
+   "vi": "há miệng ra"
+  },
+  "cmd_take_it_all": {
+   "vi": "ngậm hết vào"
+  },
+  "cmd_touch_yourself": {
+   "vi": "tự sờ mình đi"
+  },
+  "cmd_cum_mouth": {
+   "vi": "bắn vào miệng"
+  },
+  "cmd_cum_inside": {
+   "vi": "bắn vào trong"
+  },
+  "cmd_cum_verb": {
+   "vi": "bắn"
+  },
+  "dt_fuck_you_hard": {
+   "vi": "địt chết em"
+  },
+  "dt_fuck_me_hard": {
+   "vi": "địt em mạnh vào"
+  },
+  "dt_need_fucking": {
+   "vi": "thèm bị địt"
+  },
+  "dt_nasty_pussy": {
+   "vi": "lồn dâm"
+  },
+  "dt_so_wet": {
+   "vi": "ướt nhẹp"
+  },
+  "dt_so_slutty": {
+   "vi": "dâm quá"
+  },
+  "dt_eat_you_out": {
+   "vi": "liếm bướm em"
+  },
+  "dt_give_head": {
+   "vi": "bú cho anh"
+  },
+  "dt_hitting_spot": {
+   "vi": "đúng chỗ đó"
+  },
+  "dt_feels_good": {
+   "vi": "sướng quá"
+  },
+  "dt_so_deep": {
+   "vi": "sâu quá"
+  },
+  "dt_good_at": {
+   "vi": "giỏi quá"
+  },
+  "dt_im_hard": {
+   "vi": "cứng rồi"
+  },
+  "dt_cum_soon": {
+   "vi": "sắp ra rồi"
+  },
+  "ctx_condom": {
+   "vi": "đeo bao"
+  },
+  "ctx_come_over": {
+   "vi": "qua nhà"
+  },
+  "vi:new_get_a_room": {
+   "zh": "去开房",
+   "en": "get a room"
+  },
+  "im_coming": {
+   "vi": "ra mất"
+  },
+  "ejaculate": {
+   "vi": "bắn tinh"
+  },
+  "creampie": {
+   "vi": "bắn vào trong"
+  },
+  "ride": {
+   "vi": "cưỡi lên"
+  },
+  "doggy": {
+   "vi": "từ phía sau"
+  },
+  "wet": {
+   "vi": "ướt rồi"
+  },
+  "turned_on": {
+   "vi": "nứng lên"
+  },
+  "tits": {
+   "vi": "vú"
+  },
+  "ass": {
+   "vi": "mông"
+  },
+  "suck": {
+   "vi": "bú"
+  }
+ },
+ "ctx_exclude": {
+  "vi": [
+   "quan hệ",
+   "gần gũi",
+   "chơi",
+   "dập",
+   "xơi",
+   "húp",
+   "yêu",
+   "yêu nhau",
+   "âu yếm",
+   "gần gũi nhau",
+   "chiều chuộng nhau",
+   "ngủ cùng",
+   "ngủ chung",
+   "hẹn hò",
+   "màn khởi động",
+   "khởi động",
+   "vuốt ve",
+   "dùng tay",
+   "dùng chân",
+   "móc",
+   "cửa sau",
+   "ra trong",
+   "ra",
+   "ra rồi",
+   "xuất",
+   "xả",
+   "rút ra",
+   "ra ngoài",
+   "cao trào",
+   "em tới rồi",
+   "tự sướng",
+   "tự an ủi",
+   "tự giải quyết",
+   "cương",
+   "cứng",
+   "dựng",
+   "dựng đứng",
+   "lên rồi",
+   "hứng",
+   "thèm",
+   "nổi hứng",
+   "có hứng",
+   "lên cơn",
+   "cho vào",
+   "đưa vào",
+   "cắm vào",
+   "nhanh lên",
+   "ngồi lên",
+   "ngồi lên đi",
+   "lên trên",
+   "nằm nghiêng",
+   "luân phiên",
+   "thay phiên nhau",
+   "lần đầu",
+   "lần đầu tiên",
+   "qua đêm",
+   "dâu tây",
+   "mò mẫm",
+   "sờ",
+   "bóp",
+   "nắn",
+   "cọ xát",
+   "trần trụi",
+   "nói tục",
+   "kêu",
+   "la hét",
+   "sinh lý",
+   "không có hứng",
+   "lãnh đạm",
+   "lạnh nhạt",
+   "bất lực",
+   "ra sớm",
+   "ra nhanh",
+   "nhanh ra",
+   "không bao",
+   "hàng",
+   "thằng nhỏ",
+   "cậu bé",
+   "trứng",
+   "bi",
+   "cô bé",
+   "mu",
+   "hạt đậu",
+   "cạo sạch",
+   "bưởi",
+   "ti",
+   "màn hình phẳng",
+   "sân bay",
+   "ở dưới",
+   "phía dưới",
+   "bên dưới",
+   "tinh",
+   "ngon quá",
+   "ngon",
+   "ngon lành",
+   "hấp dẫn",
+   "thính",
+   "tán",
+   "bắt chuyện",
+   "làm quen",
+   "cua",
+   "dụ",
+   "trêu ghẹo",
+   "chọc ghẹo",
+   "trêu",
+   "khiêu khích",
+   "nhử",
+   "đại gia",
+   "bố nuôi",
+   "bồ",
+   "người thứ ba",
+   "kẻ thứ ba",
+   "ăn vụng",
+   "ăn phở",
+   "phản bội",
+   "sở thích",
+   "gu",
+   "sự đồng thuận",
+   "sự đồng ý",
+   "đồng ý",
+   "đồng thuận",
+   "tự nguyện",
+   "ưng thuận",
+   "làm nhục",
+   "gà",
+   "chân dài",
+   "tiệm massage",
+   "quán massage",
+   "tiệm mát xa",
+   "mát xa",
+   "massage",
+   "quán tẩm quất",
+   "tẩm quất",
+   "gội đầu thư giãn",
+   "full",
+   "dịch vụ trọn gói",
+   "động",
+   "đèn đỏ",
+   "mami",
+   "mama",
+   "khách",
+   "đi tàu",
+   "đi mát xa",
+   "tàu suốt",
+   "đi tàu suốt",
+   "đi qua đêm",
+   "ngủ qua đêm",
+   "tàu nhanh",
+   "đi tàu nhanh",
+   "một shot",
+   "shot",
+   "một lần",
+   "một phát",
+   "vũ trường",
+   "hộp đêm",
+   "câu lạc bộ đêm",
+   "quán bar",
+   "tiếp viên",
+   "bóng",
+   "đồng cô",
+   "búp bê",
+   "gel",
+   "bao",
+   "áo mưa",
+   "cao su",
+   "nội y",
+   "đồ lót",
+   "đồ ngủ",
+   "váy ngủ",
+   "clip",
+   "không che",
+   "không bị che",
+   "không làm mờ",
+   "không kiểm duyệt",
+   "trói buộc",
+   "thống trị",
+   "sub",
+   "đóng vai",
+   "vòng",
+   "ngày ấy",
+   "bầu",
+   "an toàn",
+   "lậu",
+   "mào gà",
+   "mồng gà",
+   "nấm",
+   "thế giới thứ ba",
+   "đi Thái",
+   "công",
+   "chủ động",
+   "thụ",
+   "bị động",
+   "công khai",
+   "óc chó",
+   "ăn chơi",
+   "vãi",
+   "trời đất ơi",
+   "hút",
+   "nút",
+   "cúi xuống",
+   "cúi người xuống",
+   "chật quá",
+   "chặt",
+   "nữa đi",
+   "tiếp đi",
+   "tiếp tục đi",
+   "tư thế",
+   "tiếp khách",
+   "bán hoa",
+   "phi công",
+   "máy bay",
+   "lái máy bay",
+   "rộng",
+   "lỏng",
+   "thẳng",
+   "chuốc say",
+   "thuê phòng",
+   "xuất trong",
+   "đi cửa sau",
+   "hai quả trứng"
+  ]
+ }
+}

@@ -1,0 +1,55 @@
+name: 界面显示全面检查
+
+# 每个页面 × 不同屏宽、系统字体、深浅色、分屏、七种界面语言：截图 + 自动量挤扁/重叠/截断（不需要模型，约 20 分钟）
+on:
+  pull_request:
+    paths:
+      - 'app/src/main/java/com/offlinetranslator/app/ui/**'
+      - 'app/src/main/java/com/offlinetranslator/app/media/CaptionOverlay.kt'
+      - 'app/src/main/assets/i18n/**'
+      - 'app/src/androidTest/java/com/offlinetranslator/app/LayoutSweepDeviceTest.kt'
+      - 'tests/ci/run_layout_sweep.sh'
+      - '.github/workflows/layout-sweep.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: layout-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    name: 逐页截图检查
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 打开 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: ./scripts/fetch-deps.sh
+      - name: 编译模拟器版（x86_64）
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=x86_64
+      - name: 逐页截图
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6G
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: ./tests/ci/run_layout_sweep.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-sweep
+          path: layout/

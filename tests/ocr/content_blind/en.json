@@ -1,0 +1,113 @@
+{
+  "lang": "en",
+  "menus": [
+    {
+      "id": "en-bmenu-1", "scene": "restaurant",
+      "title": "Magnolia Porch - Lowcountry Kitchen", "refs": {"zh": "木兰门廊——美国南方低地菜"},
+      "sections": [
+        {"name": "Starters", "refs": {"zh": "前菜"},
+         "items": [
+           {"name": "Fried Green Tomatoes", "desc": "pimento cheese, pepper jelly", "price": "$11",
+            "refs": {"zh": "炸青番茄"}, "desc_refs": {"zh": "配甜椒奶酪酱、辣椒果冻"}},
+           {"name": "Hush Puppies", "desc": "honey butter", "price": "$8",
+            "refs": {"zh": "炸玉米球"}, "desc_refs": {"zh": "配蜂蜜黄油"}},
+           {"name": "Boiled Peanuts", "price": "$6", "refs": {"zh": "盐水煮花生"}},
+           {"name": "Deviled Eggs (4)", "price": "$9", "refs": {"zh": "魔鬼蛋（蛋黄酱酿鸡蛋，4个）"}},
+           {"name": "She-Crab Soup", "desc": "cup / bowl", "price": "$9 / $14",
+            "refs": {"zh": "蟹黄奶油浓汤"}, "desc_refs": {"zh": "小杯/大碗"}},
+           {"name": "Fried Okra", "price": "$7", "refs": {"zh": "炸秋葵"}}
+         ]},
+        {"name": "Mains", "refs": {"zh": "主菜"},
+         "items": [
+           {"name": "Shrimp & Grits", "desc": "stone-ground grits, tasso gravy", "price": "$24",
+            "refs": {"zh": "虾配玉米粥"}, "desc_refs": {"zh": "石磨玉米粥，烟熏火腿肉汁"}},
+           {"name": "Buttermilk Fried Chicken", "desc": "half bird, hot honey", "price": "$22",
+            "refs": {"zh": "酪乳炸鸡"}, "desc_refs": {"zh": "半只鸡，配辣蜂蜜"}},
+           {"name": "Chicken-Fried Steak", "desc": "country gravy", "price": "$21",
+            "refs": {"zh": "炸鸡式牛排（裹粉炸牛排）"}, "desc_refs": {"zh": "配乡村白肉汁"}},
+           {"name": "Frogmore Stew", "desc": "shrimp, sausage, corn, potatoes", "price": "$26",
+            "refs": {"zh": "低地海鲜什锦煮"}, "desc_refs": {"zh": "虾、香肠、玉米、土豆"}},
+           {"name": "Blackened Catfish", "price": "$20", "refs": {"zh": "香料焦煎鲶鱼"}},
+           {"name": "Smothered Pork Chop", "price": "$23", "refs": {"zh": "洋葱肉汁焖猪排"}},
+           {"name": "Chicken Bog", "price": "$18", "refs": {"zh": "南卡鸡肉香肠烩饭"}}
+         ]},
+        {"name": "Sides", "refs": {"zh": "配菜"},
+         "items": [
+           {"name": "Collard Greens", "price": "$5", "refs": {"zh": "烟熏肉煨羽衣甘蓝"}},
+           {"name": "Hoppin' John", "price": "$5", "refs": {"zh": "黑眼豆米饭"}},
+           {"name": "Mac & Cheese", "price": "$6", "refs": {"zh": "芝士通心粉"}},
+           {"name": "Red Rice", "price": "$5", "refs": {"zh": "番茄红米饭"}},
+           {"name": "Buttermilk Biscuit", "price": "$3", "refs": {"zh": "酪乳司康饼（美式饼干面包）"}}
+         ]},
+        {"name": "Desserts", "refs": {"zh": "甜点"},
+         "items": [
+           {"name": "Banana Pudding", "price": "$9", "refs": {"zh": "香蕉布丁"}},
+           {"name": "Pecan Pie à la Mode", "price": "$10", "refs": {"zh": "碧根果派配冰淇淋"}},
+           {"name": "Peach Cobbler", "price": "$9", "refs": {"zh": "桃子酥皮烤布丁"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "An 18% gratuity will be added to parties of 6 or more.", "refs": {"zh": "6人及以上的客人将加收18%小费。"}},
+        {"text": "Consuming raw or undercooked shellfish may increase your risk of foodborne illness.", "refs": {"zh": "食用生的或未熟透的贝类可能增加食源性疾病风险。"}}
+      ]
+    },
+    {
+      "id": "en-bmenu-2", "scene": "cafe",
+      "title": "Sunny Side Diner - Breakfast All Day", "refs": {"zh": "阳光煎蛋小馆——全天早餐"},
+      "sections": [
+        {"name": "Griddle & Eggs", "refs": {"zh": "铁板与蛋类"},
+         "items": [
+           {"name": "Biscuits & Sausage Gravy", "price": "$9.50", "refs": {"zh": "司康饼配香肠白肉汁"}},
+           {"name": "Two Eggs Any Style", "desc": "hash browns, toast, bacon or sausage", "price": "$11.95",
+            "refs": {"zh": "两个蛋（做法任选）"}, "desc_refs": {"zh": "配薯饼、吐司，培根或香肠"}},
+           {"name": "Short Stack Buttermilk Pancakes", "price": "$8.25", "refs": {"zh": "酪乳松饼（小份三片）"}},
+           {"name": "Chicken & Waffles", "price": "$14.50", "refs": {"zh": "炸鸡配华夫饼"}},
+           {"name": "Huevos Rancheros", "price": "$12.75", "refs": {"zh": "墨西哥牧场煎蛋"}}
+         ]},
+        {"name": "Coffee & Drinks", "refs": {"zh": "咖啡与饮品"},
+         "items": [
+           {"name": "Bottomless Drip Coffee", "price": "$3.25", "refs": {"zh": "滴滤咖啡（无限续杯）"}},
+           {"name": "Cold Brew", "price": "16 oz $4.50 / 24 oz $5.50", "refs": {"zh": "冷萃咖啡（16盎司4.50美元/24盎司5.50美元）"}},
+           {"name": "Sweet Tea", "price": "$2.95", "refs": {"zh": "甜冰红茶"}},
+           {"name": "Chocolate Malt", "price": "$6.50", "refs": {"zh": "巧克力麦芽奶昔"}},
+           {"name": "Fresh-Squeezed OJ", "price": "small $3.95 / large $5.25", "refs": {"zh": "鲜榨橙汁（小杯/大杯）"}}
+         ]},
+        {"name": "Add-Ons", "refs": {"zh": "加料"},
+         "items": [
+           {"name": "Sub egg whites", "price": "+$1.50", "refs": {"zh": "换成蛋白"}},
+           {"name": "Add blueberries or chocolate chips", "price": "+$1.75", "refs": {"zh": "加蓝莓或巧克力豆"}},
+           {"name": "Oat or almond milk", "price": "+$0.75", "refs": {"zh": "换燕麦奶或杏仁奶"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "No substitutions on weekends before 11 a.m.", "refs": {"zh": "周末上午11点前不接受换菜。"}}
+      ]
+    },
+    {
+      "id": "en-bmenu-3", "scene": "nightlife",
+      "title": "The Rusty Anchor - Bar Menu", "refs": {"zh": "锈锚酒吧——酒水单"},
+      "sections": [
+        {"name": "Cocktails", "refs": {"zh": "鸡尾酒"},
+         "items": [
+           {"name": "Sazerac", "price": "$14", "refs": {"zh": "萨泽拉克"}},
+           {"name": "Paloma", "price": "$12", "refs": {"zh": "帕洛玛（龙舌兰西柚汽水）"}},
+           {"name": "Hurricane", "price": "$13", "refs": {"zh": "飓风（朗姆果汁鸡尾酒）"}},
+           {"name": "Sex on the Beach", "price": "$12", "refs": {"zh": "性感沙滩"}},
+           {"name": "Espresso Martini", "price": "$15", "refs": {"zh": "浓缩咖啡马天尼"}}
+         ]},
+        {"name": "Beer & Shots", "refs": {"zh": "啤酒与一口杯"},
+         "items": [
+           {"name": "Draft IPA", "price": "pint $8 / pitcher $26", "refs": {"zh": "生啤IPA（品脱8美元/扎壶26美元）"}},
+           {"name": "PBR Tallboy", "price": "$4", "refs": {"zh": "蓝带啤酒大罐"}},
+           {"name": "Boilermaker (beer + whiskey shot)", "price": "$9", "refs": {"zh": "深水炸弹（啤酒加一口杯威士忌）"}},
+           {"name": "Pickleback", "price": "$7", "refs": {"zh": "威士忌配酸黄瓜汁"}},
+           {"name": "Bucket of 5 Domestics", "price": "$22", "refs": {"zh": "国产啤酒5瓶桶装"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Happy Hour Mon–Fri 4–7 PM: $2 off drafts and wells", "refs": {"zh": "欢乐时光周一至周五下午4–7点：生啤和基酒调酒减2美元"}},
+        {"text": "Must be 21+ with valid ID. Cash only.", "refs": {"zh": "须年满21岁并出示有效证件。仅收现金。"}}
+      ]
+    }
+  ]
+}

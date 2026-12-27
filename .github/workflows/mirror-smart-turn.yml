@@ -1,0 +1,43 @@
+name: 镜像“这句说完了吗”小模型（Smart Turn v3）到 model-mirror
+
+# 改 tests/speech_e2e/run-turn.txt 并推送就会跑（D-010 第 1 项“先量再定”）。
+# 从 HF pipecat-ai/smart-turn-v3（BSD-2）取 v3.2/v3.1 的 cpu（int8，约 8 MB）和 gpu（fp32，约 32 MB）版，
+# 存成 model-mirror/smart-turn-v3.x-{cpu,gpu}.onnx。只是镜像，App 还没接。
+on:
+  push:
+    branches: ['claude/**', 'main']
+    paths: ['tests/speech_e2e/run-turn.txt', '.github/workflows/mirror-smart-turn.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载并上传
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          R=https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main
+          curl -fsSL https://huggingface.co/api/models/pipecat-ai/smart-turn-v3 | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['sha'], d['lastModified']); [print(s['rfilename']) for s in d['siblings']]" | tee hf-files.txt
+          mkdir -p st
+          for f in smart-turn-v3.2-cpu.onnx smart-turn-v3.2-gpu.onnx smart-turn-v3.1-cpu.onnx smart-turn-v3.1-gpu.onnx; do
+            curl -fsSL --retry 5 -o st/$f $R/$f
+            # ONNX 是 protobuf，开头不该是 HTML/文本
+            python3 - st/$f <<'PY'
+          import sys
+          b = open(sys.argv[1], 'rb').read(64)
+          assert not b.lstrip().startswith(b'<'), 'looks like HTML'
+          assert len(open(sys.argv[1], 'rb').read()) > 1_000_000, 'too small'
+          PY
+          done
+          ls -l st; (cd st && sha256sum *.onnx) | tee sha.txt
+          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
+          gh release upload model-mirror st/*.onnx --clobber
+          echo "已放进 model-mirror（HF pipecat-ai/smart-turn-v3，BSD-2）：" >> $GITHUB_STEP_SUMMARY
+          head -1 hf-files.txt >> $GITHUB_STEP_SUMMARY
+          cat sha.txt >> $GITHUB_STEP_SUMMARY

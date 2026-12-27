@@ -1,0 +1,94 @@
+name: Qwen3-ASR 1.7B vs 0.6B 中英识别（D-001Q）
+# D-001Q（同类差距调研 C3）：同运行时（官方 qwen-asr，CPU float32）比 1.7B 和 0.6B，
+# 声学条件与整链路相同（acoustics 按句子 id 定种子），报告按 (id, cond) 对上 App 现用模型的整链路明细。
+# 推送 tests/speech_e2e/run-qwen17.txt 触发（langs / shards / per_corpus / synth / conds / e2e_labels）。
+on:
+  workflow_dispatch:
+  push:
+    branches: [ claude/project-thread-yk1hva ]
+    paths: [ 'tests/speech_e2e/run-qwen17.txt' ]
+permissions: { contents: write, actions: read }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      args: ${{ steps.p.outputs.args }}
+      e2e: ${{ steps.p.outputs.e2e }}
+      label: ${{ steps.p.outputs.label }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-qwen17.txt 2>/dev/null || true; }
+          LANGS="$(get langs)"; SH="$(get shards)"; SH=${SH:-6}
+          python3 -c "import json,sys;l=sys.argv[1].split();n=int(sys.argv[2]);print('matrix='+json.dumps({'include':[{'lang':x,'shard':f'{k}/{n}','k':k} for x in l for k in range(1,n+1)]}))" "$LANGS" "$SH" >> $GITHUB_OUTPUT
+          M="$(get models)"; echo "args=--per-corpus $(get per_corpus) --synth $(get synth) --conds $(get conds) --models ${M:-q06,q17} $(get extra)" >> $GITHUB_OUTPUT
+          echo "e2e=$(get e2e_labels)" >> $GITHUB_OUTPUT
+          echo "label=$(get label)" >> $GITHUB_OUTPUT
+  bench:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-asr sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载数据和噪声库
+        run: |
+          mkdir -p data/real data/synth
+          gh release download $REL -R ${{ github.repository }} -p "real-${{ matrix.lang }}.tar.gz" -D data && tar xzf data/real-${{ matrix.lang }}.tar.gz -C data/real && rm data/real-*.tar.gz
+          gh release download $REL -R ${{ github.repository }} -p "synth-${{ matrix.lang }}.tar.gz" -D data && tar xzf data/synth-${{ matrix.lang }}.tar.gz -C data/synth && rm data/synth-*.tar.gz
+          gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+          if gh release download $REL -R ${{ github.repository }} -p scene-bank.tar.gz -D .; then tar xzf scene-bank.tar.gz && rm scene-bank.tar.gz; fi
+          curl -fsSL -o silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+          # s06i8 = App 普通话高质量档用的 sherpa int8 包（app_chain.M_QWEN3_ASR）
+          if echo "${{ needs.plan.outputs.args }}" | grep -q s06i8; then
+            mkdir -p models && curl -fsSL "$(python3 -c 'import sys;sys.path.insert(0,"tests/speech_e2e");import app_chain as a;print(a.model_url(a.M_QWEN3_ASR))')" | tar xj -C models
+          fi
+      - name: 识别
+        timeout-minutes: 320
+        env: { NOISE_BANK: noise, SCENE_BANK: scene }
+        run: |
+          python3 tests/speech_e2e/qwen17_bench.py bench --lang ${{ matrix.lang }} --data data --vad silero_vad.onnx \
+            --shard ${{ matrix.shard }} ${{ needs.plan.outputs.args }} --out q-${{ matrix.lang }}-${{ matrix.k }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'q-${{ matrix.lang }}-${{ matrix.k }}', path: 'q-*.jsonl', retention-days: 14 }
+  report:
+    needs: [ plan, bench ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy scipy soundfile whisper-normalizer
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'q-*', merge-multiple: true, path: res }
+      - name: 取整链路明细（App 现用模型同一批句子）
+        run: |
+          mkdir -p e2e
+          for L in ${{ needs.plan.outputs.e2e }}; do
+            gh release download $REL -R ${{ github.repository }} -p "bench-$L-detail.tar.gz" -D e2e/$L && tar xzf e2e/$L/*.tar.gz -C e2e/$L || echo "::warning::没有 $L"
+          done
+          find e2e -name detail-asr.jsonl
+      - name: 报告
+        run: |
+          python3 tests/speech_e2e/qwen17_bench.py report --out-dir rep --e2e $(find e2e -name detail-asr.jsonl) -- res/*.jsonl
+          L=${{ needs.plan.outputs.label }}; cp rep/report.md qwen17-$L-report.md; cp rep/summary.json qwen17-$L-summary.json
+          tar czf qwen17-$L-detail.tar.gz res
+          for i in 1 2 3; do gh release upload $REL qwen17-$L-report.md qwen17-$L-summary.json qwen17-$L-detail.tar.gz -R ${{ github.repository }} --clobber && break; sleep 10; done
+          cat rep/report.md >> $GITHUB_STEP_SUMMARY

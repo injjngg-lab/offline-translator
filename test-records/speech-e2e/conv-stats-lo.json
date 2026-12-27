@@ -1,0 +1,45 @@
+{
+ "lang": "lo",
+ "total": 863,
+ "hours": 1.78,
+ "voices": 16,
+ "voice_genders": {
+  "male": 16
+ },
+ "errors": {},
+ "corpora": {
+  "yodas3_lo": {
+   "n": 464,
+   "minutes": 28.2,
+   "styles": {
+    "spontaneous": 464
+   },
+   "speakers": 19,
+   "genders": {
+    "?": 464
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "shunya_lo": {
+   "n": 399,
+   "minutes": 78.8,
+   "styles": {
+    "read": 399
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 399
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "yodas3_lo": "espnet/yodas3 — YODAS3 老挝语 YouTube 视频（vlog/访谈/广播类，按字幕时间戳切句，弱参考）",
+  "shunya_lo": "shunyalabs/lao-speech-dataset — shunyalabs 老挝语语音测试集（朗读句子，补说话人；来源未写明）"
+ }
+}

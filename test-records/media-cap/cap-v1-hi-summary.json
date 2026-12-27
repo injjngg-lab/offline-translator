@@ -1,0 +1,200 @@
+{
+ "en/dialog/roll": {
+  "streams": 10,
+  "minutes": 13.6,
+  "err": 21.22,
+  "show_p50": 0.554,
+  "show_p90": 1.266,
+  "fin_p50": 2.202,
+  "fin_p90": 4.533,
+  "erasure": 0.992,
+  "rtf": 0.229
+ },
+ "en/dialog/rollH": {
+  "streams": 10,
+  "minutes": 13.6,
+  "err": 20.9,
+  "show_p50": 0.567,
+  "show_p90": 1.342,
+  "fin_p50": 2.377,
+  "fin_p90": 4.74,
+  "erasure": 1.19,
+  "rtf": 0.26
+ },
+ "en/music/roll": {
+  "streams": 10,
+  "minutes": 13.6,
+  "err": 33.65,
+  "show_p50": 0.561,
+  "show_p90": 1.209,
+  "fin_p50": 2.392,
+  "fin_p90": 4.789,
+  "erasure": 0.88,
+  "rtf": 0.386
+ },
+ "en/music/rollH": {
+  "streams": 10,
+  "minutes": 13.6,
+  "err": 33.65,
+  "show_p50": 0.559,
+  "show_p90": 1.22,
+  "fin_p50": 2.4,
+  "fin_p90": 4.817,
+  "erasure": 0.878,
+  "rtf": 0.39
+ },
+ "en/voicemsg/roll": {
+  "streams": 10,
+  "minutes": 13.6,
+  "err": 21.94,
+  "show_p50": 0.505,
+  "show_p90": 1.204,
+  "fin_p50": 1.849,
+  "fin_p90": 4.546,
+  "erasure": 1.057,
+  "rtf": 0.247
+ },
+ "en/voicemsg/rollH": {
+  "streams": 10,
+  "minutes": 13.6,
+  "err": 21.26,
+  "show_p50": 0.532,
+  "show_p90": 1.268,
+  "fin_p50": 1.98,
+  "fin_p90": 4.716,
+  "erasure": 1.256,
+  "rtf": 0.271
+ },
+ "zh/dialog/roll": {
+  "streams": 10,
+  "minutes": 13.8,
+  "err": 16.96,
+  "show_p50": 0.461,
+  "show_p90": 1.037,
+  "fin_p50": 1.644,
+  "fin_p90": 4.497,
+  "erasure": 0.965,
+  "rtf": 0.255
+ },
+ "zh/dialog/rollH": {
+  "streams": 10,
+  "minutes": 13.8,
+  "err": 16.77,
+  "show_p50": 0.628,
+  "show_p90": 1.813,
+  "fin_p50": 2.677,
+  "fin_p90": 4.939,
+  "erasure": 0.939,
+  "rtf": 0.488
+ },
+ "zh/music/roll": {
+  "streams": 10,
+  "minutes": 13.8,
+  "err": 23.88,
+  "show_p50": 0.493,
+  "show_p90": 1.119,
+  "fin_p50": 1.762,
+  "fin_p90": 4.395,
+  "erasure": 1.411,
+  "rtf": 0.248
+ },
+ "zh/music/rollH": {
+  "streams": 10,
+  "minutes": 13.8,
+  "err": 23.54,
+  "show_p50": 1.32,
+  "show_p90": 3.867,
+  "fin_p50": 4.197,
+  "fin_p90": 6.679,
+  "erasure": 1.284,
+  "rtf": 0.68
+ },
+ "zh/voicemsg/roll": {
+  "streams": 10,
+  "minutes": 13.8,
+  "err": 18.72,
+  "show_p50": 0.475,
+  "show_p90": 1.058,
+  "fin_p50": 1.138,
+  "fin_p90": 4.106,
+  "erasure": 1.047,
+  "rtf": 0.237
+ },
+ "zh/voicemsg/rollH": {
+  "streams": 10,
+  "minutes": 13.8,
+  "err": 18.32,
+  "show_p50": 0.655,
+  "show_p90": 1.821,
+  "fin_p50": 2.442,
+  "fin_p90": 4.659,
+  "erasure": 1.005,
+  "rtf": 0.485
+ },
+ "全部/dialog/roll": {
+  "streams": 20,
+  "minutes": 27.3,
+  "err": 18.69,
+  "show_p50": 0.493,
+  "show_p90": 1.143,
+  "fin_p50": 2.1,
+  "fin_p90": 4.518,
+  "erasure": 0.978,
+  "rtf": 0.242
+ },
+ "全部/dialog/rollH": {
+  "streams": 20,
+  "minutes": 27.3,
+  "err": 18.45,
+  "show_p50": 0.602,
+  "show_p90": 1.579,
+  "fin_p50": 2.473,
+  "fin_p90": 4.834,
+  "erasure": 1.064,
+  "rtf": 0.375
+ },
+ "全部/music/roll": {
+  "streams": 20,
+  "minutes": 27.3,
+  "err": 27.85,
+  "show_p50": 0.519,
+  "show_p90": 1.155,
+  "fin_p50": 2.188,
+  "fin_p90": 4.708,
+  "erasure": 1.145,
+  "rtf": 0.316
+ },
+ "全部/music/rollH": {
+  "streams": 20,
+  "minutes": 27.3,
+  "err": 27.65,
+  "show_p50": 0.849,
+  "show_p90": 3.357,
+  "fin_p50": 3.291,
+  "fin_p90": 5.845,
+  "erasure": 1.081,
+  "rtf": 0.536
+ },
+ "全部/voicemsg/roll": {
+  "streams": 20,
+  "minutes": 27.3,
+  "err": 20.03,
+  "show_p50": 0.487,
+  "show_p90": 1.124,
+  "fin_p50": 1.614,
+  "fin_p90": 4.415,
+  "erasure": 1.052,
+  "rtf": 0.242
+ },
+ "全部/voicemsg/rollH": {
+  "streams": 20,
+  "minutes": 27.3,
+  "err": 19.52,
+  "show_p50": 0.604,
+  "show_p90": 1.573,
+  "fin_p50": 2.188,
+  "fin_p90": 4.714,
+  "erasure": 1.13,
+  "rtf": 0.378
+ }
+}

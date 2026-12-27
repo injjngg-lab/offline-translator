@@ -1,0 +1,184 @@
+[
+ {
+  "id": "vst-vi-00001-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "làm tình"
+  ],
+  "tr": {
+   "zh": "做爱"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00003-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "quan hệ tình dục"
+  ],
+  "tr": {
+   "zh": "性行为"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00007-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "thủ dâm"
+  ],
+  "tr": {
+   "zh": "自慰"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00009-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "xuất tinh"
+  ],
+  "tr": {
+   "zh": "射精"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00011-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "xuất trong"
+  ],
+  "tr": {
+   "zh": "内射"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00013-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "cực khoái"
+  ],
+  "tr": {
+   "zh": "高潮"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00022-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "dương vật"
+  ],
+  "tr": {
+   "zh": "阴茎"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00024-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "lồn"
+  ],
+  "tr": {
+   "zh": "逼"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00030-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "bao cao su"
+  ],
+  "tr": {
+   "zh": "避孕套"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00034-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "có thai"
+  ],
+  "tr": {
+   "zh": "怀孕"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00038-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "mại dâm"
+  ],
+  "tr": {
+   "zh": "卖淫"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00040-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "ngoại tình"
+  ],
+  "tr": {
+   "zh": "出轨"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-vi-00048-c0",
+  "src": "vi",
+  "cat": "成人用语",
+  "forms": [
+   "dừng lại"
+  ],
+  "tr": {
+   "zh": "停下"
+  },
+  "context": "(?<![\\w])(?:trần\\ truồng|bao\\ cao\\ su|khỏa\\ thân|chịch\\ dạo|làm\\ tình|phim\\ sex|phim\\ đen|bóc\\ bánh|gái\\ gọi|chịch|nứng|buồi|sex|địt|cặc|lồn|đụ)(?![\\w])",
+  "adult": true,
+  "ex": []
+ }
+]

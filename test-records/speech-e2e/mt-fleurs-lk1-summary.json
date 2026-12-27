@@ -1,0 +1,126 @@
+{
+ "q4g-ctx": {
+  "hi2zh@dlg": {
+   "comet": 82.03,
+   "chrf": 25.26,
+   "ms": 1680.21,
+   "n_gen": 20.05,
+   "decode_ms": 712.56,
+   "prefill_ms": 958.71,
+   "n": 120,
+   "ms_per_tok": 35.5
+  },
+  "zh2hi@dlg": {
+   "comet": 71.15,
+   "chrf": 34.71,
+   "ms": 2496.3,
+   "n_gen": 60.07,
+   "decode_ms": 2044.5,
+   "prefill_ms": 425.09,
+   "n": 120,
+   "ms_per_tok": 34.0
+  },
+  "lo2zh@dlg": {
+   "comet": 78.41,
+   "chrf": 23.82,
+   "ms": 3058.95,
+   "n_gen": 11.63,
+   "decode_ms": 660.52,
+   "prefill_ms": 2387.98,
+   "n": 120,
+   "ms_per_tok": 56.8
+  },
+  "zh2lo@dlg": {
+   "comet": 68.34,
+   "chrf": 26.89,
+   "ms": 6187.39,
+   "n_gen": 91.48,
+   "decode_ms": 5481.57,
+   "prefill_ms": 615.3,
+   "n": 120,
+   "ms_per_tok": 59.9
+  },
+  "th2zh@dlg": {
+   "comet": 86.68,
+   "chrf": 34.84,
+   "ms": 1809.8,
+   "n_gen": 12.94,
+   "decode_ms": 534.14,
+   "prefill_ms": 1267.67,
+   "n": 120,
+   "ms_per_tok": 41.3
+  },
+  "zh2th@dlg": {
+   "comet": 85.28,
+   "chrf": 45.44,
+   "ms": 1961.23,
+   "n_gen": 26.65,
+   "decode_ms": 1111.02,
+   "prefill_ms": 833.62,
+   "n": 120,
+   "ms_per_tok": 41.7
+  }
+ },
+ "q4g-ctxlk": {
+  "hi2zh@dlg": {
+   "comet": 81.98,
+   "chrf": 25.2,
+   "ms": 3622.23,
+   "n_gen": 19.99,
+   "decode_ms": 818.08,
+   "prefill_ms": 2790.46,
+   "n": 120,
+   "ms_per_tok": 40.9
+  },
+  "zh2hi@dlg": {
+   "comet": 71.28,
+   "chrf": 34.92,
+   "ms": 4102.08,
+   "n_gen": 60.0,
+   "decode_ms": 2817.8,
+   "prefill_ms": 1241.86,
+   "n": 120,
+   "ms_per_tok": 47.0
+  },
+  "lo2zh@dlg": {
+   "comet": 78.38,
+   "chrf": 24.55,
+   "ms": 1591.95,
+   "n_gen": 11.62,
+   "decode_ms": 627.77,
+   "prefill_ms": 956.64,
+   "n": 120,
+   "ms_per_tok": 54.0
+  },
+  "zh2lo@dlg": {
+   "comet": 69.1,
+   "chrf": 27.19,
+   "ms": 4715.02,
+   "n_gen": 93.79,
+   "decode_ms": 4413.77,
+   "prefill_ms": 235.67,
+   "n": 120,
+   "ms_per_tok": 47.1
+  },
+  "th2zh@dlg": {
+   "comet": 86.69,
+   "chrf": 34.91,
+   "ms": 1795.98,
+   "n_gen": 12.94,
+   "decode_ms": 512.87,
+   "prefill_ms": 1275.12,
+   "n": 120,
+   "ms_per_tok": 39.6
+  },
+  "zh2th@dlg": {
+   "comet": 85.54,
+   "chrf": 45.83,
+   "ms": 2011.62,
+   "n_gen": 26.68,
+   "decode_ms": 1158.48,
+   "prefill_ms": 836.4,
+   "n": 120,
+   "ms_per_tok": 43.4
+  }
+ }
+}

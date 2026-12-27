@@ -1,0 +1,475 @@
+{
+  "lang": "ms",
+  "menus": [
+    {
+      "id": "ms-b2menu-1",
+      "scene": "restaurant",
+      "title": "Restoran Kak Yah — Masakan Kelantan",
+      "refs": {
+        "zh": "雅姐吉兰丹菜馆"
+      },
+      "sections": [
+        {
+          "name": "Nasi",
+          "refs": {
+            "zh": "饭类"
+          },
+          "items": [
+            {
+              "name": "Nasi Kerabu",
+              "price": "RM9.00",
+              "refs": {
+                "zh": "蓝花香草拌饭（Nasi Kerabu）"
+              }
+            },
+            {
+              "name": "Nasi Kerabu + Ayam Percik",
+              "price": "RM14.00",
+              "refs": {
+                "zh": "蓝花饭配椰浆烤鸡"
+              }
+            },
+            {
+              "name": "Nasi Dagang",
+              "price": "RM8.00",
+              "refs": {
+                "zh": "椰浆糯米饭配咖喱鱼（Nasi Dagang）"
+              }
+            },
+            {
+              "name": "Nasi Tumpang",
+              "price": "RM6.00",
+              "refs": {
+                "zh": "锥形叠层饭（Nasi Tumpang）"
+              }
+            },
+            {
+              "name": "Laksam",
+              "price": "RM6.00",
+              "refs": {
+                "zh": "卷粉配椰浆鱼汤（Laksam）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lauk",
+          "refs": {
+            "zh": "配菜"
+          },
+          "items": [
+            {
+              "name": "Ayam Percik",
+              "price": "RM10.00",
+              "refs": {
+                "zh": "椰浆香料烤鸡（Ayam Percik）"
+              }
+            },
+            {
+              "name": "Gulai Ikan Tongkol",
+              "price": "RM8.00",
+              "refs": {
+                "zh": "黄咖喱炖鲔鱼"
+              }
+            },
+            {
+              "name": "Solok Lada",
+              "price": "RM2.50/biji",
+              "refs": {
+                "zh": "鱼浆椰丝酿青辣椒（每个）"
+              }
+            },
+            {
+              "name": "Telur Masin",
+              "price": "RM2.00",
+              "refs": {
+                "zh": "咸鸭蛋"
+              }
+            },
+            {
+              "name": "Keropok Lekor",
+              "price": "RM6.00",
+              "refs": {
+                "zh": "东海岸鱼肉条（Keropok Lekor）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kuih",
+          "refs": {
+            "zh": "糕点"
+          },
+          "items": [
+            {
+              "name": "Akok",
+              "price": "RM1.00/biji",
+              "refs": {
+                "zh": "阿柯蛋糕（吉兰丹焦糖鸡蛋小糕，每个）"
+              }
+            },
+            {
+              "name": "Jala Emas",
+              "price": "RM5.00",
+              "refs": {
+                "zh": "金丝蛋网甜点"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Minuman",
+          "refs": {
+            "zh": "饮料"
+          },
+          "items": [
+            {
+              "name": "Teh O Ais",
+              "price": "RM2.00",
+              "refs": {
+                "zh": "冰红茶（不加奶）"
+              }
+            },
+            {
+              "name": "Sirap Bandung",
+              "price": "RM3.00",
+              "refs": {
+                "zh": "玫瑰糖浆牛奶（Bandung）"
+              }
+            },
+            {
+              "name": "Air Kelapa",
+              "price": "RM4.00",
+              "refs": {
+                "zh": "椰子水"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambahan",
+          "refs": {
+            "zh": "加点"
+          },
+          "items": [
+            {
+              "name": "Tambah Nasi",
+              "price": "RM1.50",
+              "refs": {
+                "zh": "加饭"
+              }
+            },
+            {
+              "name": "Bungkus",
+              "price": "+RM0.20",
+              "refs": {
+                "zh": "打包"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：马来西亚吉兰丹哥打巴鲁；店型：东海岸马来菜馆"
+    },
+    {
+      "id": "ms-b2menu-2",
+      "scene": "street",
+      "title": "Restoran Pelita Nasi Kandar",
+      "refs": {
+        "zh": "灯火嘛嘛咖喱饭"
+      },
+      "sections": [
+        {
+          "name": "Roti",
+          "refs": {
+            "zh": "印度煎饼类"
+          },
+          "items": [
+            {
+              "name": "Roti Canai",
+              "price": "RM1.50",
+              "refs": {
+                "zh": "印度煎饼（Roti Canai）"
+              }
+            },
+            {
+              "name": "Roti Telur",
+              "price": "RM2.50",
+              "refs": {
+                "zh": "鸡蛋煎饼"
+              }
+            },
+            {
+              "name": "Roti Tisu",
+              "price": "RM5.00",
+              "refs": {
+                "zh": "纸巾煎饼（塔状甜脆薄饼）"
+              }
+            },
+            {
+              "name": "Thosai Masala",
+              "price": "RM3.50",
+              "refs": {
+                "zh": "马萨拉多萨（土豆馅发酵米饼）"
+              }
+            },
+            {
+              "name": "Murtabak Ayam",
+              "price": "RM8.00",
+              "refs": {
+                "zh": "鸡肉馅煎饼（Murtabak）"
+              }
+            },
+            {
+              "name": "Capati",
+              "price": "RM2.00",
+              "refs": {
+                "zh": "印度全麦薄饼（恰巴提）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nasi & Mee",
+          "refs": {
+            "zh": "饭与面"
+          },
+          "items": [
+            {
+              "name": "Nasi Kandar Ayam Goreng (kuah campur)",
+              "price": "RM12.00",
+              "refs": {
+                "zh": "槟城咖喱饭配炸鸡（混合咖喱汁）"
+              }
+            },
+            {
+              "name": "Nasi Lemak Biasa",
+              "price": "RM3.00",
+              "refs": {
+                "zh": "椰浆饭（普通）"
+              }
+            },
+            {
+              "name": "Mee Goreng Mamak",
+              "price": "RM7.00",
+              "refs": {
+                "zh": "嘛嘛炒面"
+              }
+            },
+            {
+              "name": "Maggi Goreng",
+              "price": "RM7.00",
+              "refs": {
+                "zh": "炒美极面"
+              }
+            },
+            {
+              "name": "Nasi Goreng Kampung",
+              "price": "RM8.00",
+              "refs": {
+                "zh": "乡村炒饭（江鱼仔辣炒饭）"
+              }
+            },
+            {
+              "name": "Tambah Telur Mata",
+              "price": "RM1.50",
+              "refs": {
+                "zh": "加荷包蛋"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Minuman",
+          "refs": {
+            "zh": "饮料"
+          },
+          "items": [
+            {
+              "name": "Teh Tarik",
+              "price": "RM2.00",
+              "refs": {
+                "zh": "拉茶"
+              }
+            },
+            {
+              "name": "Teh Halia",
+              "price": "RM2.50",
+              "refs": {
+                "zh": "姜汁拉茶"
+              }
+            },
+            {
+              "name": "Kopi O Kosong Ais",
+              "price": "RM2.00",
+              "refs": {
+                "zh": "冰黑咖啡（无糖）"
+              }
+            },
+            {
+              "name": "Milo Dinosaur",
+              "price": "RM6.00",
+              "refs": {
+                "zh": "恐龙美禄（冰美禄上铺满美禄粉）"
+              }
+            },
+            {
+              "name": "Limau Ais",
+              "price": "RM2.50",
+              "refs": {
+                "zh": "冰青柠汁"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：马来西亚槟城/吉隆坡；店型：嘛嘛档（Mamak）"
+    },
+    {
+      "id": "ms-b2menu-3",
+      "scene": "hotel",
+      "title": "Menu Servis Bilik — Hotel Pantai Kota Kinabalu",
+      "refs": {
+        "zh": "客房送餐菜单——亚庇海滨酒店"
+      },
+      "sections": [
+        {
+          "name": "Sarapan (6pg–11pg)",
+          "refs": {
+            "zh": "早餐（早6点至11点）"
+          },
+          "items": [
+            {
+              "name": "Nasi Lemak Istimewa",
+              "price": "RM22.00",
+              "refs": {
+                "zh": "特制椰浆饭"
+              }
+            },
+            {
+              "name": "Bubur Ayam",
+              "price": "RM15.00",
+              "refs": {
+                "zh": "鸡肉粥"
+              }
+            },
+            {
+              "name": "Roti Bakar Kaya",
+              "price": "RM10.00",
+              "refs": {
+                "zh": "咖椰吐司"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hidangan Utama",
+          "refs": {
+            "zh": "主菜"
+          },
+          "items": [
+            {
+              "name": "Hinava",
+              "price": "RM18.00",
+              "refs": {
+                "zh": "生鱼片青柠腌拌（沙巴卡达山族 Hinava）"
+              }
+            },
+            {
+              "name": "Mee Tuaran",
+              "price": "RM16.00",
+              "refs": {
+                "zh": "斗亚兰炒蛋面（沙巴 Tuaran Mee）"
+              }
+            },
+            {
+              "name": "Ngiu Chap",
+              "price": "RM18.00",
+              "refs": {
+                "zh": "沙巴牛杂面汤（Ngiu Chap）"
+              }
+            },
+            {
+              "name": "Sayur Manis Goreng Belacan",
+              "price": "RM14.00",
+              "refs": {
+                "zh": "马来盏炒沙巴树仔菜"
+              }
+            },
+            {
+              "name": "Satay Ayam (10 cucuk)",
+              "price": "RM20.00",
+              "refs": {
+                "zh": "鸡肉沙爹（10串）"
+              }
+            },
+            {
+              "name": "Club Sandwich",
+              "price": "RM25.00",
+              "refs": {
+                "zh": "总汇三明治"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pencuci Mulut & Minuman",
+          "refs": {
+            "zh": "甜点与饮品"
+          },
+          "items": [
+            {
+              "name": "Pisang Goreng",
+              "price": "RM10.00",
+              "refs": {
+                "zh": "炸香蕉"
+              }
+            },
+            {
+              "name": "Cendol",
+              "price": "RM10.00",
+              "refs": {
+                "zh": "煎蕊（椰奶椰糖绿色粉条刨冰）"
+              }
+            },
+            {
+              "name": "Kopi Tenom",
+              "price": "RM8.00",
+              "refs": {
+                "zh": "丹南咖啡（沙巴丹南产）"
+              }
+            },
+            {
+              "name": "Teh Tarik",
+              "price": "RM7.00",
+              "refs": {
+                "zh": "拉茶"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Caj",
+          "refs": {
+            "zh": "附加费用"
+          },
+          "items": [
+            {
+              "name": "Caj perkhidmatan 10%",
+              "refs": {
+                "zh": "服务费10%"
+              }
+            },
+            {
+              "name": "SST 8%",
+              "refs": {
+                "zh": "销售与服务税8%"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：马来西亚沙巴亚庇；店型：酒店客房送餐"
+    }
+  ]
+}

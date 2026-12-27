@@ -1,0 +1,40 @@
+{
+ "gold": {
+  "comet": 85.17,
+  "n": 100
+ },
+ "omni300-laoft": {
+  "clean": {
+   "comet": 75.17,
+   "chrf": 20.0,
+   "n": 100
+  },
+  "phone": {
+   "comet": 57.71,
+   "chrf": 8.9,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 50.23,
+   "chrf": 6.4,
+   "n": 100
+  }
+ },
+ "omni300-laoft@泰写": {
+  "clean": {
+   "comet": 54.59,
+   "chrf": 9.8,
+   "n": 100
+  },
+  "phone": {
+   "comet": 42.95,
+   "chrf": 5.4,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 41.94,
+   "chrf": 3.9,
+   "n": 98
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "gold": {
+  "comet": 86.96,
+  "n": 149
+ },
+ "funasr-nano": {
+  "clean": {
+   "comet": 82.4,
+   "chrf": 23.0,
+   "n": 149
+  },
+  "phone": {
+   "comet": 73.52,
+   "chrf": 18.8,
+   "n": 149
+  },
+  "noisy": {
+   "comet": 68.98,
+   "chrf": 16.3,
+   "n": 149
+  }
+ }
+}

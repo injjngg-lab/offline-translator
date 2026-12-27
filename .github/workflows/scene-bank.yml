@@ -1,0 +1,27 @@
+name: 场景噪声库（R61：机场/商场/车站/公交/地铁）
+# D-001Q / R61：scene_bank.py 从 TUT Urban Acoustic Scenes 2018（HF 转存）取实录，打包 scene-bank.tar.gz 传 release speech-e2e。
+on:
+  workflow_dispatch:
+  push:
+    branches: [ claude/project-thread-yk1hva ]
+    paths: [ 'tests/speech_e2e/scene_bank.py' ]
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q huggingface_hub pyarrow soundfile scipy numpy
+      - name: 生成
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: python3 tests/speech_e2e/scene_bank.py --out scene && du -sh scene
+      - name: 上传
+        run: |
+          tar czf scene-bank.tar.gz scene
+          cat scene/stats.md >> $GITHUB_STEP_SUMMARY
+          for i in 1 2 3; do gh release upload speech-e2e scene-bank.tar.gz -R ${{ github.repository }} --clobber && break; sleep 10; done

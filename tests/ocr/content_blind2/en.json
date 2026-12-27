@@ -1,0 +1,456 @@
+{
+  "lang": "en",
+  "menus": [
+    {
+      "id": "en-b2menu-1",
+      "scene": "cafe",
+      "title": "Banksia & Co. — Melbourne Café",
+      "refs": {
+        "zh": "班克西亚咖啡馆——墨尔本咖啡店"
+      },
+      "sections": [
+        {
+          "name": "Coffee",
+          "refs": {
+            "zh": "咖啡"
+          },
+          "items": [
+            {
+              "name": "Flat White",
+              "price": "$5.20",
+              "refs": {
+                "zh": "馥芮白（澳式小白咖啡）"
+              }
+            },
+            {
+              "name": "Long Black",
+              "price": "$4.80",
+              "refs": {
+                "zh": "澳式黑咖啡（长黑）"
+              }
+            },
+            {
+              "name": "Magic",
+              "price": "$5.50",
+              "desc": "double ristretto, steamed milk, 5oz cup",
+              "refs": {
+                "zh": "魔力咖啡（墨尔本特色）"
+              },
+              "desc_refs": {
+                "zh": "双份短萃浓缩加热牛奶，5盎司杯"
+              }
+            },
+            {
+              "name": "Piccolo Latte",
+              "price": "$4.60",
+              "refs": {
+                "zh": "短笛拿铁（小杯拿铁）"
+              }
+            },
+            {
+              "name": "Dirty Chai",
+              "price": "$6.00",
+              "refs": {
+                "zh": "脏柴（印度香料奶茶加一份浓缩咖啡）"
+              }
+            },
+            {
+              "name": "Oat / Almond Milk",
+              "price": "+$0.80",
+              "refs": {
+                "zh": "换燕麦奶/杏仁奶"
+              }
+            },
+            {
+              "name": "Extra Shot",
+              "price": "+$0.60",
+              "refs": {
+                "zh": "加一份浓缩"
+              }
+            }
+          ]
+        },
+        {
+          "name": "All Day Brunch",
+          "refs": {
+            "zh": "全天早午餐"
+          },
+          "items": [
+            {
+              "name": "Smashed Avo",
+              "price": "$19.50",
+              "desc": "on sourdough, feta, dukkah, poached egg",
+              "refs": {
+                "zh": "牛油果泥酸种面包"
+              },
+              "desc_refs": {
+                "zh": "酸种面包配菲达奶酪、杜卡香料碎、水波蛋"
+              }
+            },
+            {
+              "name": "The Big Brekkie",
+              "price": "$26.00",
+              "refs": {
+                "zh": "澳式全套大早餐"
+              }
+            },
+            {
+              "name": "Eggs Benny w/ Bacon",
+              "price": "$23.00",
+              "refs": {
+                "zh": "培根班尼迪克蛋"
+              }
+            },
+            {
+              "name": "Bacon & Egg Roll",
+              "price": "$12.00",
+              "refs": {
+                "zh": "培根煎蛋面包卷"
+              }
+            },
+            {
+              "name": "Vegemite on Toast",
+              "price": "$7.00",
+              "refs": {
+                "zh": "维吉麦酱吐司（澳洲咸味酵母酱）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sweets",
+          "refs": {
+            "zh": "甜点"
+          },
+          "items": [
+            {
+              "name": "Lamington",
+              "price": "$5.50",
+              "refs": {
+                "zh": "拉明顿蛋糕（巧克力椰丝方块海绵蛋糕）"
+              }
+            },
+            {
+              "name": "Anzac Biscuit",
+              "price": "$3.50",
+              "refs": {
+                "zh": "澳新军团饼干（燕麦椰丝饼干）"
+              }
+            },
+            {
+              "name": "Caramel Slice",
+              "price": "$6.00",
+              "refs": {
+                "zh": "焦糖酥饼方块（饼底+焦糖+巧克力）"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：澳大利亚墨尔本；店型：早午餐咖啡馆"
+    },
+    {
+      "id": "en-b2menu-2",
+      "scene": "bar",
+      "title": "The Red Lion — Pub & Kitchen",
+      "refs": {
+        "zh": "红狮酒馆——英式酒吧餐厅"
+      },
+      "sections": [
+        {
+          "name": "Pub Classics",
+          "refs": {
+            "zh": "酒馆经典"
+          },
+          "items": [
+            {
+              "name": "Fish & Chips",
+              "price": "£16.50",
+              "desc": "beer-battered haddock, mushy peas, tartare sauce",
+              "refs": {
+                "zh": "炸鱼薯条"
+              },
+              "desc_refs": {
+                "zh": "啤酒面糊炸黑线鳕，配豌豆泥、塔塔酱"
+              }
+            },
+            {
+              "name": "Bangers & Mash",
+              "price": "£14.00",
+              "refs": {
+                "zh": "香肠配土豆泥"
+              }
+            },
+            {
+              "name": "Steak & Ale Pie",
+              "price": "£15.50",
+              "refs": {
+                "zh": "牛肉艾尔啤酒派"
+              }
+            },
+            {
+              "name": "Shepherd's Pie",
+              "price": "£14.00",
+              "refs": {
+                "zh": "牧羊人派（羊肉末土豆泥焗派）"
+              }
+            },
+            {
+              "name": "Ploughman's Lunch",
+              "price": "£12.00",
+              "refs": {
+                "zh": "农夫午餐拼盘（奶酪、火腿、面包、腌菜）"
+              }
+            },
+            {
+              "name": "Scotch Egg",
+              "price": "£6.50",
+              "refs": {
+                "zh": "苏格兰蛋（香肠肉包鸡蛋裹粉炸）"
+              }
+            },
+            {
+              "name": "Toad in the Hole",
+              "price": "£13.50",
+              "refs": {
+                "zh": "约克郡布丁烤香肠（洞中蟾蜍）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sunday Roast",
+          "refs": {
+            "zh": "周日烤肉"
+          },
+          "items": [
+            {
+              "name": "Roast Beef w/ Yorkshire Pud",
+              "price": "£19.00",
+              "refs": {
+                "zh": "烤牛肉配约克郡布丁"
+              }
+            },
+            {
+              "name": "Nut Roast (V)",
+              "price": "£16.00",
+              "refs": {
+                "zh": "坚果烤糕（素食）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Puddings",
+          "refs": {
+            "zh": "甜点"
+          },
+          "items": [
+            {
+              "name": "Sticky Toffee Pudding",
+              "price": "£7.00",
+              "refs": {
+                "zh": "太妃糖椰枣布丁"
+              }
+            },
+            {
+              "name": "Eton Mess",
+              "price": "£6.50",
+              "refs": {
+                "zh": "伊顿麦斯（蛋白霜奶油草莓杯）"
+              }
+            },
+            {
+              "name": "Bread & Butter Pudding",
+              "price": "£6.50",
+              "refs": {
+                "zh": "面包黄油布丁"
+              }
+            }
+          ]
+        },
+        {
+          "name": "On Tap",
+          "refs": {
+            "zh": "生啤"
+          },
+          "items": [
+            {
+              "name": "Pint of Bitter",
+              "price": "£5.20",
+              "refs": {
+                "zh": "一品脱英式苦啤"
+              }
+            },
+            {
+              "name": "Guinness (pint)",
+              "price": "£5.80",
+              "refs": {
+                "zh": "健力士黑啤（一品脱）"
+              }
+            },
+            {
+              "name": "Half Cider",
+              "price": "£3.20",
+              "refs": {
+                "zh": "半品脱苹果酒"
+              }
+            },
+            {
+              "name": "Pimm's & Lemonade",
+              "price": "£7.00",
+              "refs": {
+                "zh": "飘仙一号配柠檬汽水"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：英国英格兰；店型：传统酒馆（pub）"
+    },
+    {
+      "id": "en-b2menu-3",
+      "scene": "street",
+      "title": "Aloha Grindz Plate Lunch",
+      "refs": {
+        "zh": "阿罗哈简餐——夏威夷盘饭"
+      },
+      "sections": [
+        {
+          "name": "Plate Lunch (2 scoops rice & mac salad)",
+          "refs": {
+            "zh": "盘饭（配两勺米饭和通心粉沙拉）"
+          },
+          "items": [
+            {
+              "name": "Loco Moco",
+              "price": "$14.95",
+              "refs": {
+                "zh": "洛可摩可（米饭+汉堡肉+煎蛋浇肉汁）"
+              }
+            },
+            {
+              "name": "Kalua Pig & Cabbage",
+              "price": "$15.50",
+              "refs": {
+                "zh": "卡鲁瓦烟熏手撕猪肉配卷心菜"
+              }
+            },
+            {
+              "name": "Chicken Katsu",
+              "price": "$13.95",
+              "refs": {
+                "zh": "日式炸鸡排"
+              }
+            },
+            {
+              "name": "Mochiko Chicken",
+              "price": "$13.95",
+              "refs": {
+                "zh": "糯米粉炸鸡块"
+              }
+            },
+            {
+              "name": "Garlic Shrimp",
+              "price": "$17.95",
+              "refs": {
+                "zh": "蒜香虾"
+              }
+            },
+            {
+              "name": "Lau Lau",
+              "price": "$16.50",
+              "refs": {
+                "zh": "劳劳（芋叶包猪肉蒸）"
+              }
+            },
+            {
+              "name": "Mixed Plate",
+              "price": "$18.95",
+              "desc": "BBQ beef, BBQ chicken, kalbi",
+              "refs": {
+                "zh": "综合盘饭"
+              },
+              "desc_refs": {
+                "zh": "烤牛肉、烤鸡肉、韩式牛小排"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poke & Snacks",
+          "refs": {
+            "zh": "波奇与小吃"
+          },
+          "items": [
+            {
+              "name": "Ahi Shoyu Poke (1/2 lb)",
+              "price": "$12.00",
+              "refs": {
+                "zh": "酱油金枪鱼波奇（半磅）"
+              }
+            },
+            {
+              "name": "Spam Musubi",
+              "price": "$3.50",
+              "refs": {
+                "zh": "午餐肉饭团"
+              }
+            },
+            {
+              "name": "Lomi Salmon",
+              "price": "$5.00",
+              "refs": {
+                "zh": "番茄洋葱拌咸三文鱼丁"
+              }
+            },
+            {
+              "name": "Poi",
+              "price": "$4.00",
+              "refs": {
+                "zh": "芋泥（夏威夷芋头糊）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sides & Sweets",
+          "refs": {
+            "zh": "配菜与甜点"
+          },
+          "items": [
+            {
+              "name": "Shave Ice",
+              "price": "$5.50",
+              "refs": {
+                "zh": "夏威夷刨冰"
+              }
+            },
+            {
+              "name": "Haupia",
+              "price": "$3.00",
+              "refs": {
+                "zh": "椰奶冻（豪皮亚）"
+              }
+            },
+            {
+              "name": "Malasadas (2)",
+              "price": "$4.00",
+              "refs": {
+                "zh": "葡式炸甜甜圈（2个）"
+              }
+            },
+            {
+              "name": "POG Juice",
+              "price": "$3.50",
+              "refs": {
+                "zh": "百香果橙子番石榴混合果汁"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：美国夏威夷；店型：盘饭外卖摊（plate lunch）"
+    }
+  ]
+}

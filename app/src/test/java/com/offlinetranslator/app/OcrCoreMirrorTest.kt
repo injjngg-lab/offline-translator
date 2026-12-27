@@ -1,0 +1,153 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.ocr.AsterPrep
+import com.offlinetranslator.app.ocr.Ctc
+import com.offlinetranslator.app.ocr.DbPost
+import com.offlinetranslator.app.ocr.Flatten
+import com.offlinetranslator.app.ocr.OcrFix
+import com.offlinetranslator.app.ocr.OcrLayout
+import com.offlinetranslator.app.ocr.Quad
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+/**
+ * 拍照翻译（D-001P）纯计算部分和 Python 对照实现逐项一致（G-mirror）：
+ * 期望值 app/src/test/resources/ocr_expected.json 由 tests/ocr/gen_ocr_expected.py 生成。
+ */
+class OcrCoreMirrorTest {
+    private val exp: JSONObject by lazy {
+        JSONObject(javaClass.classLoader!!.getResource("ocr_expected.json")!!.readText())
+    }
+
+    private fun quad(a: JSONArray) = Quad((0 until 4).map { a.getJSONArray(it).let { p -> p.getDouble(0).toFloat() to p.getDouble(1).toFloat() } })
+
+    @Test
+    fun layoutBlocksMatchPython() {
+        val cases = exp.getJSONArray("layout")
+        assertTrue(cases.length() > 0)
+        for (k in 0 until cases.length()) {
+            val c = cases.getJSONObject(k)
+            val qs = c.getJSONArray("quads").let { a -> (0 until a.length()).map { quad(a.getJSONArray(it)) } }
+            val ts = c.getJSONArray("texts").let { a -> (0 until a.length()).map { a.getString(it) } }
+            val got = OcrLayout.blocks(qs, ts)
+            val want = c.getJSONArray("blocks")
+            assertEquals("${c.getString("name")} 块数", want.length(), got.size)
+            for (i in got.indices) {
+                val w = want.getJSONObject(i)
+                val name = "${c.getString("name")} 块 $i"
+                assertEquals(name, w.getString("text"), got[i].text)
+                assertEquals(name, w.getBoolean("price"), got[i].price)
+                val wl = w.getJSONArray("lines").let { a -> (0 until a.length()).map { a.getInt(it) } }
+                assertEquals(name, wl, got[i].lines)
+                val lo = if (w.isNull("label_of")) null else w.getInt("label_of")
+                assertEquals(name, lo, got[i].labelOf)
+            }
+            if (c.has("fragments")) {
+                val wf = c.getJSONArray("fragments").let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() }
+                val fr = OcrLayout.fragments(got)
+                assertEquals("${c.getString("name")} 碎片", wf, fr)
+                val wd = c.getJSONArray("draw_boxes")
+                val gd = OcrLayout.drawBoxes(got, fr)
+                assertEquals(wd.length(), gd.size)
+                for (i in gd.indices) {
+                    val name = "${c.getString("name")} 画框 $i"
+                    if (wd.isNull(i)) { assertTrue(name, gd[i] == null); continue }
+                    val w = wd.getJSONArray(i)
+                    val g = gd[i]!!
+                    for (j in 0 until 4) assertTrue("$name ${g[j]} vs ${w.getDouble(j)}", abs(g[j] - w.getDouble(j).toFloat()) < 0.5f)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun cleanAndPriceMatchPython() {
+        val cl = exp.getJSONArray("clean")
+        for (i in 0 until cl.length()) cl.getJSONObject(i).let { assertEquals(it.getString("out"), OcrLayout.clean(it.getString("in"))) }
+        val pr = exp.getJSONArray("price")
+        for (i in 0 until pr.length()) pr.getJSONObject(i).let { assertEquals(it.getString("in"), it.getBoolean("out"), OcrLayout.isPrice(it.getString("in"))) }
+    }
+
+    @Test
+    fun dbPostMatchesPython() {
+        val db = exp.getJSONArray("dbpost")
+        for (k in 0 until db.length()) {
+            val c = db.getJSONObject(k)
+            val pa = c.getJSONArray("prob")
+            val prob = FloatArray(pa.length()) { pa.getDouble(it).toFloat() }
+            val got = DbPost.boxes(prob, c.getInt("w"), c.getInt("h"), c.getDouble("thresh").toFloat(), c.getDouble("box_thresh").toFloat(),
+                c.getDouble("unclip").toFloat(), c.getDouble("sx").toFloat(), c.getDouble("sy").toFloat())
+            val want = c.getJSONArray("boxes")
+            assertEquals("图 $k 框数", want.length(), got.size)
+            for (i in got.indices) {
+                val w = quad(want.getJSONArray(i))
+                for (j in 0 until 4) {
+                    assertTrue("图 $k 框 $i 角 $j ${got[i].pts[j]} vs ${w.pts[j]}",
+                        abs(got[i].pts[j].first - w.pts[j].first) < 0.6f && abs(got[i].pts[j].second - w.pts[j].second) < 0.6f)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun ctcMatchesPython() {
+        val chars = exp.getJSONArray("ctc_chars").let { a -> (0 until a.length()).map { a.getString(it) } }
+        val cs = exp.getJSONArray("ctc")
+        for (k in 0 until cs.length()) {
+            val c = cs.getJSONObject(k)
+            val d = c.getJSONArray("data")
+            val data = FloatArray(d.length()) { d.getDouble(it).toFloat() }
+            val (t, s) = Ctc.decode(data, 0, c.getInt("t"), c.getInt("c"), chars)
+            assertEquals(c.getString("text"), t)
+            assertEquals(c.getDouble("score"), s.toDouble(), 1e-3)
+        }
+    }
+
+    @Test
+    fun asterPrepMatchesPython() {
+        val inv = exp.getJSONArray("aster_invert")
+        for (k in 0 until inv.length()) {
+            val c = inv.getJSONObject(k)
+            val g = c.getJSONArray("gray")
+            val gray = FloatArray(g.length()) { g.getDouble(it).toFloat() }
+            assertEquals("反色判断第 $k 组", c.getBoolean("out"), AsterPrep.shouldInvert(gray, c.getInt("w"), c.getInt("h")))
+        }
+        val cuts = exp.getJSONArray("aster_cuts")
+        for (k in 0 until cuts.length()) {
+            val c = cuts.getJSONObject(k)
+            val a = c.getJSONArray("ink")
+            val ink = FloatArray(a.length()) { a.getDouble(it).toFloat() }
+            val want = c.getJSONArray("out").let { o -> (0 until o.length()).map { o.getJSONArray(it).let { p -> p.getInt(0) to p.getInt(1) } } }
+            assertEquals("切段第 $k 组", want, AsterPrep.cuts(ink))
+        }
+    }
+
+    @Test
+    fun flattenMatchesPython() {
+        val fl = exp.getJSONArray("flatten")
+        assertTrue(fl.length() > 0)
+        for (k in 0 until fl.length()) {
+            val c = fl.getJSONObject(k)
+            val pa = c.getJSONArray("px")
+            val px = IntArray(pa.length()) { pa.getInt(it) }
+            val want = c.getJSONArray("out")
+            val got = Flatten.apply(Flatten.gray(px), c.getInt("w"), c.getInt("h"))
+            var bad = 0
+            for (i in got.indices) if (got[i] != want.getInt(i)) bad++
+            assertEquals("拉平第 $k 组不同像素数", 0, bad)
+        }
+    }
+
+    @Test
+    fun postFixMatchesPython() {
+        val cs = exp.getJSONArray("post_fix")
+        for (k in 0 until cs.length()) {
+            val c = cs.getJSONObject(k)
+            assertEquals("${c.getString("lang")} ${c.getString("in")}", c.getString("out"), OcrFix.apply(c.getString("in"), c.getString("lang")))
+        }
+    }
+}

@@ -1,0 +1,274 @@
+name: 整链路测试：真人+合成语音 → App 识别+翻译
+# 真人录音（release speech-e2e 的 real-{lang}.tar.gz）+ 合成补缺（synth-{lang}.tar.gz）→ 声学模拟（clean/phone/noisy）
+# → App 方式切段 + App 识别模型（标准档/高质量档）+ 后处理 + 自动模式语种判断 → Hy-MT3-1.8B（mt_cli，同 App 提示词/上文）→ COMET/chrF/关键信息。
+# 报告上传到 release speech-e2e：bench-{label}-report.md、bench-{label}-summary.json、bench-{label}-detail.tar.gz。
+# 回归：tests/speech_e2e/compare.py 拿 summary.json 和 tests/speech_e2e/baseline.json 比。
+on:
+  workflow_dispatch:
+    inputs:
+      langs: { description: '语言（空格分隔）', default: 'zh en ja ko vi th lo' }
+      label: { description: '这次结果的标签（如 base、after-fix1）', default: 'base' }
+      shards: { description: '每语识别分几片并行', default: '3' }
+      limit_real: { description: '每个真人语料最多多少句（0 = 全部；-1 = 不测真人录音，只测合成台词）', default: '0' }
+      comet: { description: '算 COMET（慢，约每语半小时）', type: boolean, default: true }
+      asr_run: { description: '复用某次运行的识别结果（填 run id，跳过识别，只重跑翻译和打分）', default: '' }
+      synth_pkg: { description: '合成包前缀（synth = 现有 OmniVoice；synth2 = D-011 换引擎合成的）', default: '' }
+      conds: { description: '声学条件（空 = clean,phone,noisy；卧室三种 close,muffled,room 要点名，只加在合成台词上）', default: '' }
+      mt_groups: { description: '翻译按声学条件分成几个作业并行（合成台词多、条件多时用）：空格分组、组内逗号，如 clean phone noisy close,muffled,room；空 = 一个作业翻全部', default: '' }
+      mt_rates: { description: '翻译只翻合成台词的这几档语速（如 n；空 = 全部）。识别照样各档都跑', default: '' }
+      smart_cut: { description: '中文、英语按意思切段（1 = 同 App；0 = 原来按停顿切，做对照）', default: '1' }
+  push:
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0, claude/project-thread-1t385t ]
+    paths: [ 'tests/speech_e2e/run-bench.txt' ]
+permissions: { contents: write, actions: read }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      langs: ${{ steps.p.outputs.langs }}
+      label: ${{ steps.p.outputs.label }}
+      limit: ${{ steps.p.outputs.limit }}
+      comet: ${{ steps.p.outputs.comet }}
+      asr_run: ${{ steps.p.outputs.asr_run }}
+      asr_override: ${{ steps.p.outputs.asr_override }}
+      asr_tiers: ${{ steps.p.outputs.asr_tiers }}
+      ft_tag: ${{ steps.p.outputs.ft_tag }}
+      quiet_sweep: ${{ steps.p.outputs.quiet_sweep }}
+      quiet: ${{ steps.p.outputs.quiet }}
+      ensemble: ${{ steps.p.outputs.ensemble }}
+      zh_num: ${{ steps.p.outputs.zh_num }}
+      synth_pkg: ${{ steps.p.outputs.synth_pkg }}
+      conds: ${{ steps.p.outputs.conds }}
+      mt_matrix: ${{ steps.p.outputs.mt_matrix }}
+      mt_rates: ${{ steps.p.outputs.mt_rates }}
+      mt_tiers: ${{ steps.p.outputs.mt_tiers }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          # push 触发时从 tests/speech_e2e/run-bench.txt 读参数（langs=… label=… shards=… limit_real=… comet=…）
+          # 手动触发不读这个文件：里面常留着别的线的实验配置（换模型等），会悄悄混进来
+          get() { [ "${{ github.event_name }}" = workflow_dispatch ] && return 0; grep -oP "^$1=\K.*" tests/speech_e2e/run-bench.txt 2>/dev/null || true; }
+          LANGS="${{ inputs.langs }}"; LABEL="${{ inputs.label }}"; SH="${{ inputs.shards }}"; LIM="${{ inputs.limit_real }}"; CO="${{ inputs.comet }}"
+          [ -z "$LANGS" ] && LANGS="$(get langs)"; [ -z "$LANGS" ] && LANGS="zh en ja ko vi th lo"
+          [ -z "$LABEL" ] && LABEL="$(get label)"; [ -z "$LABEL" ] && LABEL=base
+          [ -z "$SH" ] && SH="$(get shards)"; [ -z "$SH" ] && SH=3
+          [ -z "$LIM" ] && LIM="$(get limit_real)"; [ -z "$LIM" ] && LIM=0
+          [ -z "$CO" ] && CO="$(get comet)"; [ -z "$CO" ] && CO=true
+          AR="${{ inputs.asr_run }}"; [ -z "$AR" ] && AR="$(get asr_run)"; echo "asr_run=$AR" >> $GITHUB_OUTPUT
+          echo "asr_override=$(get asr_override)" >> $GITHUB_OUTPUT
+          echo "asr_tiers=$(get asr_tiers)" >> $GITHUB_OUTPUT   # D-035L：如 standard——只跑快速档识别，省一半以上机器时间
+          echo "ft_tag=$(get ft_tag)" >> $GITHUB_OUTPUT   # D-012L W5：asr_override 用了 sv-* 这类自己微调的包时，从 release kaggle-ft 下 <ft_tag>-<包名>.tar.bz2
+          echo "quiet=$(get quiet)" >> $GITHUB_OUTPUT   # D-011L：按信噪比换模型的实验（app_chain E2E_QUIET，如 zh:high=<包名>@20：录音安静时用这个包）
+          echo "ensemble=$(get ensemble)" >> $GITHUB_OUTPUT   # D-016L：几个快模型互相裁判（app_chain E2E_ENSEMBLE，如 zh:standard=voxnexus-zh|<裁判包>@25）
+          echo "zh_num=$(get zh_num)" >> $GITHUB_OUTPUT   # D-017L：Qwen3 汉字数字改阿拉伯数字的实验开关（app_chain E2E_ZH_NUM=1）
+          echo "quiet_sweep=$(get quiet_sweep)" >> $GITHUB_OUTPUT   # D-010L：=1 时英语标准档每段两个模型都识别、记信噪比，离线扫自动切换门槛
+          SP="${{ inputs.synth_pkg }}"; [ -z "$SP" ] && SP="$(get synth_pkg)"; echo "synth_pkg=${SP:-synth}" >> $GITHUB_OUTPUT   # D-011：换一套合成包（如 synth2 = 新引擎合成的英语）   # 实验：如 lo:omni300-laoft（见 app_chain.py E2E_ASR_OVERRIDE）
+          CD="${{ inputs.conds }}"; [ -z "$CD" ] && CD="$(get conds)"; echo "conds=${CD:-clean,phone,noisy}" >> $GITHUB_OUTPUT   # D-011 第 6 项：close,muffled,room 点名才跑
+          # D-011 第 6 项：台词多、条件多时翻译一个作业跑不完（6 小时上限），按声学条件分组并行；语速只翻点名的几档
+          MG="${{ inputs.mt_groups }}"; [ -z "$MG" ] && MG="$(get mt_groups)"
+          MR="${{ inputs.mt_rates }}"; [ -z "$MR" ] && MR="$(get mt_rates)"; echo "mt_rates=$MR" >> $GITHUB_OUTPUT
+          echo "mt_tiers=$(get mt_tiers)" >> $GITHUB_OUTPUT   # D-010L：如 high 或 standard,high——高质量档识别结果也拿去翻（同一个 1.8B），比识别带来的差别
+          echo "mt_matrix=$(python3 -c "import json,sys;g=sys.argv[1].split();print(json.dumps([{'g':'-'+str(i+1),'conds':c} for i,c in enumerate(g)] if g else [{'g':'','conds':''}]))" "$MG")" >> $GITHUB_OUTPUT
+          python3 - "$LANGS" "$SH" > m.json <<'EOF'
+          import json, sys
+          langs, n = sys.argv[1].split(), int(sys.argv[2])
+          print(json.dumps({"include": [{"lang": l, "shard": f"{k}/{n}", "k": k} for l in langs for k in range(1, n + 1)]}))
+          EOF
+          echo "matrix=$(cat m.json)" >> $GITHUB_OUTPUT
+          echo "langs=$(python3 -c "import json,sys;print(json.dumps(sys.argv[1].split()))" "$LANGS")" >> $GITHUB_OUTPUT
+          echo "label=$LABEL" >> $GITHUB_OUTPUT; echo "limit=$LIM" >> $GITHUB_OUTPUT; echo "comet=$CO" >> $GITHUB_OUTPUT
+          cat m.json
+
+  asr:
+    needs: plan
+    if: needs.plan.outputs.asr_run == ''
+    env: { E2E_ASR_OVERRIDE: '${{ needs.plan.outputs.asr_override }}', E2E_QUIET_SWEEP: '${{ needs.plan.outputs.quiet_sweep }}', E2E_QUIET: '${{ needs.plan.outputs.quiet }}', E2E_ENSEMBLE: '${{ needs.plan.outputs.ensemble }}', E2E_ZH_NUM: '${{ needs.plan.outputs.zh_num }}', E2E_FT_TAG: '${{ needs.plan.outputs.ft_tag }}' }
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载数据（真人 + 合成）
+        run: |
+          mkdir -p data/real data/synth
+          gh release download $REL -R ${{ github.repository }} -p "real-${{ matrix.lang }}.tar.gz" -D data
+          tar xzf data/real-${{ matrix.lang }}.tar.gz -C data/real && rm data/real-${{ matrix.lang }}.tar.gz
+          SP=${{ needs.plan.outputs.synth_pkg || 'synth' }}
+          if gh release download $REL -R ${{ github.repository }} -p "$SP-${{ matrix.lang }}.tar.gz" -D data; then
+            tar xzf data/$SP-${{ matrix.lang }}.tar.gz -C data/synth && rm data/$SP-${{ matrix.lang }}.tar.gz
+          else echo "::warning::还没有 $SP-${{ matrix.lang }}.tar.gz，只测真人录音"; fi
+          ls data/real data/synth; du -sh data
+      - name: 下载真实噪声/背景声库（noise-bank）
+        run: |
+          gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+          wc -l noise/manifest.jsonl
+          # R61 场景库（scene_bank.py，TUT 2018：机场/商场/地铁站/公交/地铁…），没有就跳过（scene_* 条件退回人声嘈杂并在报告里注明）
+          if gh release download $REL -R ${{ github.repository }} -p scene-bank.tar.gz -D .; then tar xzf scene-bank.tar.gz && rm scene-bank.tar.gz && wc -l scene/manifest.jsonl; fi
+      - name: 下载 App 用的识别模型
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          mkdir -p models && cd models
+          curl -fsSL -o silero_vad.onnx "$B/silero_vad.onnx"
+          for m in $(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(' '.join(a.models_needed('${{ matrix.lang }}')))"); do
+            u=$(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
+            echo "下载 $m ← $u"
+            case "$u" in
+              hf:*)   # D-010L：HF 门控候选（VoxNexus），用仓库 secret HF_TOKEN
+                pip install -q huggingface_hub onnx onnxruntime
+                (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'));a.finish_pack('$m','models/$m')") ;;
+              *) curl -fsSL "$u" | tar xj ;;
+            esac
+          done
+          if ls -d asr-tiny-* > /dev/null 2>&1; then   # D-001Y：TinyASR 不走 sherpa，要它自己的库
+            curl -fsSL "https://github.com/${{ github.repository }}/releases/download/model-mirror/tinyasr-39021c5-linux-x64.tar.bz2" | tar xj
+            echo "TINYASR_LIB=$PWD/tinyasr-linux-x64/libtinyasr.so" >> "$GITHUB_ENV"
+          fi
+          find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
+      - name: 识别
+        timeout-minutes: 300
+        env: { NOISE_BANK: noise, SCENE_BANK: scene, E2E_SMART_CUT: '${{ inputs.smart_cut }}' }
+        run: |
+          python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models \
+            --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit }} --conds "${{ needs.plan.outputs.conds || 'clean,phone,noisy' }}" \
+            --tiers "${{ needs.plan.outputs.asr_tiers || 'standard,high' }}" \
+            --out asr-${{ matrix.lang }}-${{ matrix.k }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: 'asr-${{ matrix.lang }}-${{ matrix.k }}', path: 'asr-${{ matrix.lang }}-${{ matrix.k }}.jsonl', retention-days: 14 }
+
+  mt:
+    needs: [ plan, asr ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+        mtg: ${{ fromJson(needs.plan.outputs.mt_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy pypinyin jieba
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: asr, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
+      - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
+        run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
+      - name: 中文/老挝语：下载老挝语专用翻译模型（App 的 ModelCatalog.MT_LO，MiLMMT-46-4B；老挝→中、1.8B 档中→老挝用它；run-bench.txt 写 molo=0 关掉做对照）
+        if: matrix.lang == 'zh' || matrix.lang == 'lo'
+        run: |
+          [ "$(grep -oP '^molo=\K.*' tests/speech_e2e/run-bench.txt 2>/dev/null)" = 0 ] && { echo "关掉"; exit 0; }
+          U=$(grep -oP 'https://huggingface\.co/[^"]*MiLMMT[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
+          echo "老挝语专用：$U"
+          curl -fsSL --retry 5 -o lo.gguf "$U" && ls -lh lo.gguf
+      - uses: actions/cache@v4
+        with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          # 缓存的 mt_cli 按编译机 CPU 指令集优化（GGML_NATIVE），换到指令集更少的机器会一启动就崩（无输出）：先试跑，崩了重编
+          ok=$( (echo 'Translate the following segment into Chinese, without additional explanation.\n\nhello' | build-host/mt_cli model.gguf 2 2>/dev/null || true) | grep -c '"out"' || true)
+          if [ "$ok" != 1 ]; then
+            echo "缓存的 mt_cli 在本机跑不起来，重新编译"; rm -rf build-host
+            ABIS="" ./scripts/fetch-deps.sh
+            cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+          fi
+      - name: 翻译
+        run: |
+          python3 tests/speech_e2e/e2e_bench.py mt --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf \
+            $([ -f lo.gguf ] && echo --model-lo lo.gguf) \
+            $([ -n "${{ matrix.mtg.conds }}" ] && echo --mt-conds "${{ matrix.mtg.conds }}") $([ -n "${{ needs.plan.outputs.mt_rates }}" ] && echo --mt-rates "${{ needs.plan.outputs.mt_rates }}") $([ -n "${{ needs.plan.outputs.mt_tiers }}" ] && echo --mt-tiers "${{ needs.plan.outputs.mt_tiers }}") \
+            --out mt-${{ matrix.lang }}${{ matrix.mtg.g }}.jsonl asr/*.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: 'mt-${{ matrix.lang }}${{ matrix.mtg.g }}', path: 'mt-${{ matrix.lang }}${{ matrix.mtg.g }}.jsonl', retention-days: 14 }
+
+  score:
+    needs: [ plan, mt ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet whisper-normalizer --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: in, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { pattern: 'mt-${{ matrix.lang }}*', merge-multiple: true, path: in }   # 翻译分组并行时有 mt-<语言>-1、-2…
+      - name: 准备手机同款的看上下文打分模型（从录音进入要用；只给 ft-meta.json 接了打分模型的语言）
+        # D-013：不设 INTIMACY_CLI 时识别结果只有字面分，“从录音进入”比手机偏低（英语干净 59% vs 手机同款 87%）
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          FILES=$(python3 -c "
+          import json; m=json.load(open('app/src/main/assets/intimacy/ft-meta.json')); l=m.get('langs',{}).get('${{ matrix.lang }}')
+          print('' if l is None else (m['models'][l['model']]['file'] if l.get('model') else m['model']))")
+          if [ -z "$FILES" ]; then echo "这个语言没接打分模型，跳过"; exit 0; fi
+          mkdir -p /tmp/ftm
+          for f in $FILES; do gh release download model-mirror -R ${{ github.repository }} -p "$f" -D /tmp/ftm; done
+          ABIS="" ./scripts/fetch-deps.sh > /dev/null
+          cmake -S tests/host -B build-ft -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-ft -j$(nproc) --target intimacy_cli > /dev/null
+          ls -lh /tmp/ftm build-ft/intimacy_cli
+          echo "INTIMACY_CLI=$PWD/build-ft/intimacy_cli" >> "$GITHUB_ENV"
+          echo "INTIMACY_MODELS_DIR=/tmp/ftm" >> "$GITHUB_ENV"
+      - name: 打分
+        run: |
+          python3 tests/speech_e2e/e2e_bench.py score --out-dir out-${{ matrix.lang }} $([ "${{ needs.plan.outputs.comet }}" = true ] && echo --comet) in/*.jsonl > /dev/null
+          cat out-${{ matrix.lang }}/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'score-${{ matrix.lang }}', path: 'out-${{ matrix.lang }}', retention-days: 30 }
+
+  report:
+    needs: [ plan, score ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'score-*', path: s }
+      - name: 合并报告、对比基线、上传
+        run: |
+          L=${{ needs.plan.outputs.label }}
+          python3 tests/speech_e2e/compare.py merge s bench-$L-report.md bench-$L-summary.json
+          python3 tests/speech_e2e/compare.py diff tests/speech_e2e/baseline.json bench-$L-summary.json >> bench-$L-report.md || true
+          tar czf bench-$L-detail.tar.gz -C s .
+          cat bench-$L-report.md >> "$GITHUB_STEP_SUMMARY"
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || gh release create $REL -R ${{ github.repository }} --prerelease --title "整链路语音测试数据与报告" --notes "真人录音、合成补缺语音、整链路测试报告" || true
+          for i in 1 2 3; do gh release upload $REL bench-$L-report.md bench-$L-summary.json bench-$L-detail.tar.gz -R ${{ github.repository }} --clobber && break; sleep 10; done
+
+  # 失败自动重跑（用户 12-25 同意）：只在失败时调起 auto-retry.yml，被取消的不重跑；最多一共跑 3 次
+  retry:
+    needs: [plan, asr, mt, score, report]
+    if: failure() && github.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - name: 调起失败自动重跑
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/auto-retry.yml/dispatches" \
+            -f ref="${{ github.head_ref || github.ref_name }}" -f "inputs[run_id]=${{ github.run_id }}" -f "inputs[max_attempts]=3" \
+            || echo "这个分支还没有 auto-retry.yml（同步主开发分支后才有），这次不自动重跑"

@@ -1,0 +1,143 @@
+name: 新语言实测（老挝/印地/马来：识别、语种判断、朗读、翻译）
+
+on:
+  push:
+    branches: [ claude/project-thread-wj8y5u ]
+    paths: [ '.github/workflows/newlang-bench.yml', 'tests/bench/newlang_*.py', 'tests/bench/mt_bench.py' ]
+  workflow_dispatch:
+
+permissions: { contents: write }
+
+env:
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download
+
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install sherpa-onnx==2.0.4 numpy soundfile pyarrow
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载候选识别模型
+        run: |
+          mkdir -p models && cd models
+          for m in \
+            sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 \
+            sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 \
+            sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05 \
+            sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05 \
+            sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02 \
+            sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02 \
+            sherpa-onnx-whisper-tiny sherpa-onnx-whisper-base sherpa-onnx-whisper-small sherpa-onnx-whisper-turbo ; do
+            echo "下载 $m"; curl -fsSL "$B/asr-models/$m.tar.bz2" | tar xj || echo "下载失败 $m"
+          done
+          find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *; df -h /
+          for d in */; do echo "== $d"; find "$d" -maxdepth 2 | head -12; done
+      - name: 下载 FLEURS 录音
+        run: |
+          mkdir -p data
+          for c in hi_in ms_my lo_la en_us cmn_hans_cn th_th vi_vn id_id; do
+            curl -fsSL -o data/$c.parquet "https://huggingface.co/api/datasets/google/fleurs/parquet/$c/test/0.parquet" || echo "失败 $c"
+          done
+          ls -lh data
+      - name: 测试
+        env: { N: '30', NL: '20' }
+        run: |
+          python3 tests/bench/newlang_asr.py data models report-asr.md
+          { echo; echo "CPU：$(nproc) 核 $(lscpu | grep 'Model name' | cut -d: -f2)"; } >> report-asr.md
+          cat report-asr.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload newlang-bench report-asr.md --clobber
+
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install sherpa-onnx==2.0.4 numpy soundfile
+      - name: 下载朗读模型和回听用识别模型
+        run: |
+          mkdir -p models && cd models
+          for m in sherpa-onnx-supertonic-3-tts-int8-2026-05-11 vits-piper-hi_IN-pratham-medium-int8 vits-piper-hi_IN-rohan-medium-int8 vits-piper-id_ID-news_tts-medium-int8; do
+            curl -fsSL "$B/tts-models/$m.tar.bz2" | tar xj || echo "下载失败 $m"
+          done
+          for m in sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05; do
+            curl -fsSL "$B/asr-models/$m.tar.bz2" | tar xj || echo "下载失败 $m"
+          done
+          R=willwade/mms-tts-multilingual-models-onnx
+          for l in hin zlm lao ind; do
+            mkdir -p mms-$l
+            for fn in $(curl -fsSL "https://huggingface.co/api/models/$R/tree/main/$l" | jq -r '.[] | select(.type=="file") | .path'); do
+              echo "  $fn"; curl -fsSL -o mms-$l/$(basename $fn) "https://huggingface.co/$R/resolve/main/$fn"
+            done
+            ls -la mms-$l
+          done
+      - name: 测试
+        run: |
+          python3 tests/bench/newlang_tts.py models tts-wav report-tts.md
+          cat report-tts.md >> "$GITHUB_STEP_SUMMARY"
+          cd tts-wav && zip -q ../tts-wav-newlang.zip *.wav
+      - name: 上传结果
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload newlang-bench report-tts.md tts-wav-newlang.zip --clobber
+
+  mt-gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Hy-MT3-1.8B Q4_K_M", repo: tencent/Hy-MT3-1.8B-GGUF, q: q4_k_m, id: mt3-18-q4 }
+          - { name: "Hy-MT3-7B Q4_K_M", repo: tencent/Hy-MT3-7B-GGUF, q: q4_k_m, id: mt3-7-q4 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install fsspec aiohttp pyarrow sacrebleu
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型
+        run: |
+          f=$(curl -fsSL https://huggingface.co/api/models/${{ matrix.repo }} | python3 -c "import sys,json;print([s['rfilename'] for s in json.load(sys.stdin)['siblings'] if '${{ matrix.q }}' in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')][0])")
+          echo "$f"; curl -fsSL -o model.gguf "https://huggingface.co/${{ matrix.repo }}/resolve/main/$f"; ls -lh model.gguf
+      - name: 生成译文
+        env: { N: '10', MT_LANGS: 'zh,en,hi,ms,lo', NEW_LANGS: 'hi,ms,lo' }
+        run: python3 tests/bench/mt_bench.py gen build-host/mt_cli $(nproc) out-${{ matrix.id }}.json "${{ matrix.name }}" model.gguf
+      - uses: actions/upload-artifact@v4
+        with: { name: "mt-${{ matrix.id }}", path: "out-${{ matrix.id }}.json" }
+
+  mt-score:
+    needs: mt-gen
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install "setuptools<70" fsspec aiohttp "pyarrow<17" sacrebleu unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: { pattern: "mt-*", merge-multiple: true, path: res }
+      - name: 评分
+        env: { N: '10', MT_LANGS: 'zh,en,hi,ms,lo', NEW_LANGS: 'hi,ms,lo' }
+        run: |
+          ls res
+          python3 tests/bench/mt_bench.py score report-mt.md res/out-mt3-18-q4.json $(ls res/*.json | grep -v mt3-18-q4)
+          cat report-mt.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload newlang-bench report-mt.md --clobber

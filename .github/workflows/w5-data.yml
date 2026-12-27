@@ -1,0 +1,35 @@
+name: W5 耳语微调数据准备（AISHELL6 → Kaggle 私有数据集）
+
+# D-012L W5：在这里（有 HF_TOKEN）下 AISHELL6-Whisper train/valid，整理成 16k flac + 带标点参考，传成 Kaggle 私有数据集 ot-aishell6-w5，
+# 训练笔记本（kaggle-train-zh.yml）挂载它，HF 令牌不进笔记本。改 tests/kaggle/run-w5data.txt 触发（键：train_max=冒烟时每种说法条数，0=全部）。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/kaggle/run-w5data.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile huggingface_hub requests kaggle six
+      - name: 原版 SenseVoice（标点搬运用）
+        run: curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2 | tar xj
+      - name: 整理数据
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          TM=$(grep -oP '^train_max=\K\d+' tests/kaggle/run-w5data.txt || echo 0)
+          VM=$(grep -oP '^valid_max=\K\d+' tests/kaggle/run-w5data.txt || echo 800)
+          python3 tests/kaggle/w5_prep.py --out w5data --model sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 --train-max $TM --valid-max $VM
+          rm -rf w5data/wav; du -sh w5data_pkg; ls -la w5data_pkg
+          head -c 1500 w5data_pkg/manifest.jsonl
+      - name: 传到 Kaggle
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME }}
+        run: python3 tests/kaggle/push_dataset.py --dir w5data_pkg --slug ot-aishell6-w5 --title "ot aishell6 whisper w5"

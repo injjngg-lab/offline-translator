@@ -1,0 +1,220 @@
+{"id": "ctx-c0", "s": "en", "t": "zh", "ctx": ["Do you want to come to the movies with us tonight?", "We're leaving at seven."], "src": "I'll pass, thanks. I'm beat.", "note": "婉拒，累坏了"}
+{"id": "ctx-c1", "s": "en", "t": "zh", "ctx": ["How was the interview?", "I think it went well."], "src": "I'll keep my fingers crossed for you.", "note": "祝你好运/帮你祈祷"}
+{"id": "ctx-c2", "s": "en", "t": "zh", "ctx": ["This is my first time here.", "What do you recommend?"], "src": "You can't go wrong with the fish tacos.", "note": "选鱼肉塔可准没错"}
+{"id": "ctx-c3", "s": "en", "t": "zh", "ctx": ["The check is here.", "Let me pay."], "src": "Put your wallet away. It's on me.", "note": "我请客"}
+{"id": "ctx-c4", "s": "en", "t": "zh", "ctx": ["I'm running late.", "The traffic is terrible."], "src": "Take your time, no rush.", "note": "不着急慢慢来"}
+{"id": "ctx-c5", "s": "en", "t": "zh", "ctx": ["Did you talk to the manager?", "Yes, this morning."], "src": "He wouldn't budge.", "note": "他不肯让步"}
+{"id": "ctx-c6", "s": "en", "t": "zh", "ctx": ["What time does the train leave?", "At nine fifteen."], "src": "We're cutting it close.", "note": "时间很紧了"}
+{"id": "ctx-c7", "s": "en", "t": "zh", "ctx": ["I dropped my phone in the pool.", "Is it broken?"], "src": "It's toast.", "note": "彻底坏了"}
+{"id": "ctx-c8", "s": "en", "t": "zh", "ctx": ["Can you give me a discount?", "I'm buying three."], "src": "That's the best I can do.", "note": "最低价了"}
+{"id": "ctx-c9", "s": "en", "t": "zh", "ctx": ["Is this seat free?", "I'm waiting for a friend."], "src": "It's taken, sorry.", "note": "有人了"}
+{"id": "ctx-c10", "s": "en", "t": "zh", "ctx": ["My stomach has been hurting.", "Since when?"], "src": "It comes and goes.", "note": "时好时坏/一阵一阵"}
+{"id": "ctx-c11", "s": "en", "t": "zh", "ctx": ["Would you like a bag?", "No, I have one."], "src": "You're all set.", "note": "好了/都办好了"}
+{"id": "ctx-c12", "s": "en", "t": "zh", "ctx": ["How do you like your steak?", "What are the choices?"], "src": "Rare, medium, or well done?", "note": "几分熟"}
+{"id": "ctx-c13", "s": "en", "t": "zh", "ctx": ["I got the job!", "I start on Monday."], "src": "Get out of here! That's huge!", "note": "真的假的！太好了"}
+{"id": "ctx-c14", "s": "en", "t": "zh", "ctx": ["Can I try this on?", "Sure, what size are you?"], "src": "I'm a medium.", "note": "我穿中号"}
+{"id": "ctx-c15", "s": "en", "t": "zh", "ctx": ["Do you have this in black?", "Let me check."], "src": "We're out, but we're getting more in on Friday.", "note": "没货了，周五到"}
+{"id": "ctx-c16", "s": "en", "t": "zh", "ctx": ["We broke up last week.", "I'm sorry to hear that."], "src": "It is what it is.", "note": "就这样吧/没办法"}
+{"id": "ctx-c17", "s": "en", "t": "zh", "ctx": ["Can we meet tomorrow?", "What time?"], "src": "Let's play it by ear.", "note": "到时候再说"}
+{"id": "ctx-c18", "s": "en", "t": "zh", "ctx": ["He's always late.", "I know, it's annoying."], "src": "Tell me about it.", "note": "可不是嘛"}
+{"id": "ctx-c19", "s": "en", "t": "zh", "ctx": ["I need to see a doctor.", "Do you have an appointment?"], "src": "No, can you squeeze me in?", "note": "能不能加个号"}
+{"id": "ctx-c20", "s": "en", "t": "zh", "ctx": ["How much is the ride to the airport?", "About forty dollars."], "src": "That's a rip-off.", "note": "太坑了"}
+{"id": "ctx-c21", "s": "en", "t": "zh", "ctx": ["Do you want sugar in your coffee?", "How much?"], "src": "Just a touch.", "note": "一点点"}
+{"id": "ctx-c22", "s": "en", "t": "zh", "ctx": ["The kids are finally asleep.", "Great."], "src": "I could use a drink.", "note": "想喝一杯"}
+{"id": "ctx-c23", "s": "en", "t": "zh", "ctx": ["My flight got cancelled.", "What are you going to do?"], "src": "They're putting me up for the night.", "note": "他们给我安排住宿"}
+{"id": "ctx-c24", "s": "en", "t": "zh", "ctx": ["How's your mom?", "She had surgery last month."], "src": "She's back on her feet now.", "note": "已经恢复了"}
+{"id": "ctx-c25", "s": "en", "t": "zh", "ctx": ["I like your jacket.", "Thank you."], "src": "Where did you get it, if you don't mind me asking?", "note": "方便问在哪买的"}
+{"id": "ctx-c26", "s": "en", "t": "zh", "ctx": ["We should invite Tom.", "Really?"], "src": "He's not really my cup of tea.", "note": "不太喜欢他"}
+{"id": "ctx-c27", "s": "en", "t": "zh", "ctx": ["Excuse me, is there a pharmacy near here?", "Yes."], "src": "It's a five-minute walk. You can't miss it.", "note": "很好找"}
+{"id": "ctx-c28", "s": "en", "t": "zh", "ctx": ["I finished the whole report last night.", "Wow."], "src": "You really went above and beyond.", "note": "太尽心了"}
+{"id": "ctx-c29", "s": "en", "t": "zh", "ctx": ["The hotel says we can't check in until three.", "It's only noon."], "src": "Can we at least drop our bags off?", "note": "先寄存行李"}
+{"id": "ctx-c30", "s": "zh", "t": "en", "ctx": ["明天一起吃饭吧？", "我知道一家火锅店。"], "src": "行啊，到时候叫我。", "note": "call me / let me know"}
+{"id": "ctx-c31", "s": "zh", "t": "vi", "ctx": ["明天一起吃饭吧？", "我知道一家火锅店。"], "src": "行啊，到时候叫我。", "note": "call me / let me know"}
+{"id": "ctx-c32", "s": "zh", "t": "th", "ctx": ["明天一起吃饭吧？", "我知道一家火锅店。"], "src": "行啊，到时候叫我。", "note": "call me / let me know"}
+{"id": "ctx-c33", "s": "zh", "t": "ja", "ctx": ["明天一起吃饭吧？", "我知道一家火锅店。"], "src": "行啊，到时候叫我。", "note": "call me / let me know"}
+{"id": "ctx-c34", "s": "zh", "t": "ko", "ctx": ["明天一起吃饭吧？", "我知道一家火锅店。"], "src": "行啊，到时候叫我。", "note": "call me / let me know"}
+{"id": "ctx-c35", "s": "zh", "t": "en", "ctx": ["这件衣服多少钱？", "三百八。"], "src": "能不能便宜点？太贵了。", "note": "Can you come down a bit"}
+{"id": "ctx-c36", "s": "zh", "t": "vi", "ctx": ["这件衣服多少钱？", "三百八。"], "src": "能不能便宜点？太贵了。", "note": "Can you come down a bit"}
+{"id": "ctx-c37", "s": "zh", "t": "th", "ctx": ["这件衣服多少钱？", "三百八。"], "src": "能不能便宜点？太贵了。", "note": "Can you come down a bit"}
+{"id": "ctx-c38", "s": "zh", "t": "ja", "ctx": ["这件衣服多少钱？", "三百八。"], "src": "能不能便宜点？太贵了。", "note": "Can you come down a bit"}
+{"id": "ctx-c39", "s": "zh", "t": "ko", "ctx": ["这件衣服多少钱？", "三百八。"], "src": "能不能便宜点？太贵了。", "note": "Can you come down a bit"}
+{"id": "ctx-c40", "s": "zh", "t": "en", "ctx": ["我胃有点不舒服。", "吃药了吗？"], "src": "吃了，不管用。", "note": "didn't help"}
+{"id": "ctx-c41", "s": "zh", "t": "vi", "ctx": ["我胃有点不舒服。", "吃药了吗？"], "src": "吃了，不管用。", "note": "didn't help"}
+{"id": "ctx-c42", "s": "zh", "t": "th", "ctx": ["我胃有点不舒服。", "吃药了吗？"], "src": "吃了，不管用。", "note": "didn't help"}
+{"id": "ctx-c43", "s": "zh", "t": "ja", "ctx": ["我胃有点不舒服。", "吃药了吗？"], "src": "吃了，不管用。", "note": "didn't help"}
+{"id": "ctx-c44", "s": "zh", "t": "ko", "ctx": ["我胃有点不舒服。", "吃药了吗？"], "src": "吃了，不管用。", "note": "didn't help"}
+{"id": "ctx-c45", "s": "zh", "t": "en", "ctx": ["今天真是麻烦你了。", "没事。"], "src": "改天请你吃饭。", "note": "treat you to dinner"}
+{"id": "ctx-c46", "s": "zh", "t": "vi", "ctx": ["今天真是麻烦你了。", "没事。"], "src": "改天请你吃饭。", "note": "treat you to dinner"}
+{"id": "ctx-c47", "s": "zh", "t": "th", "ctx": ["今天真是麻烦你了。", "没事。"], "src": "改天请你吃饭。", "note": "treat you to dinner"}
+{"id": "ctx-c48", "s": "zh", "t": "ja", "ctx": ["今天真是麻烦你了。", "没事。"], "src": "改天请你吃饭。", "note": "treat you to dinner"}
+{"id": "ctx-c49", "s": "zh", "t": "ko", "ctx": ["今天真是麻烦你了。", "没事。"], "src": "改天请你吃饭。", "note": "treat you to dinner"}
+{"id": "ctx-c50", "s": "zh", "t": "en", "ctx": ["老王辞职了。", "真的吗？"], "src": "可不是嘛，我也刚听说。", "note": "Yeah, just heard"}
+{"id": "ctx-c51", "s": "zh", "t": "vi", "ctx": ["老王辞职了。", "真的吗？"], "src": "可不是嘛，我也刚听说。", "note": "Yeah, just heard"}
+{"id": "ctx-c52", "s": "zh", "t": "th", "ctx": ["老王辞职了。", "真的吗？"], "src": "可不是嘛，我也刚听说。", "note": "Yeah, just heard"}
+{"id": "ctx-c53", "s": "zh", "t": "ja", "ctx": ["老王辞职了。", "真的吗？"], "src": "可不是嘛，我也刚听说。", "note": "Yeah, just heard"}
+{"id": "ctx-c54", "s": "zh", "t": "ko", "ctx": ["老王辞职了。", "真的吗？"], "src": "可不是嘛，我也刚听说。", "note": "Yeah, just heard"}
+{"id": "ctx-c55", "s": "zh", "t": "en", "ctx": ["你会说英语吗？", "会一点。"], "src": "太好了，我还怕说不明白呢。", "note": "worried I couldn't get across"}
+{"id": "ctx-c56", "s": "zh", "t": "vi", "ctx": ["你会说英语吗？", "会一点。"], "src": "太好了，我还怕说不明白呢。", "note": "worried I couldn't get across"}
+{"id": "ctx-c57", "s": "zh", "t": "th", "ctx": ["你会说英语吗？", "会一点。"], "src": "太好了，我还怕说不明白呢。", "note": "worried I couldn't get across"}
+{"id": "ctx-c58", "s": "zh", "t": "ja", "ctx": ["你会说英语吗？", "会一点。"], "src": "太好了，我还怕说不明白呢。", "note": "worried I couldn't get across"}
+{"id": "ctx-c59", "s": "zh", "t": "ko", "ctx": ["你会说英语吗？", "会一点。"], "src": "太好了，我还怕说不明白呢。", "note": "worried I couldn't get across"}
+{"id": "ctx-c60", "s": "zh", "t": "en", "ctx": ["吃辣吗？", "可以。"], "src": "那我就不客气了，多放点。", "note": "go ahead and add more"}
+{"id": "ctx-c61", "s": "zh", "t": "vi", "ctx": ["吃辣吗？", "可以。"], "src": "那我就不客气了，多放点。", "note": "go ahead and add more"}
+{"id": "ctx-c62", "s": "zh", "t": "th", "ctx": ["吃辣吗？", "可以。"], "src": "那我就不客气了，多放点。", "note": "go ahead and add more"}
+{"id": "ctx-c63", "s": "zh", "t": "ja", "ctx": ["吃辣吗？", "可以。"], "src": "那我就不客气了，多放点。", "note": "go ahead and add more"}
+{"id": "ctx-c64", "s": "zh", "t": "ko", "ctx": ["吃辣吗？", "可以。"], "src": "那我就不客气了，多放点。", "note": "go ahead and add more"}
+{"id": "ctx-c65", "s": "zh", "t": "en", "ctx": ["这个房间有窗户吗？", "没有。"], "src": "那算了，我再看看别的。", "note": "never mind, I'll look around"}
+{"id": "ctx-c66", "s": "zh", "t": "vi", "ctx": ["这个房间有窗户吗？", "没有。"], "src": "那算了，我再看看别的。", "note": "never mind, I'll look around"}
+{"id": "ctx-c67", "s": "zh", "t": "th", "ctx": ["这个房间有窗户吗？", "没有。"], "src": "那算了，我再看看别的。", "note": "never mind, I'll look around"}
+{"id": "ctx-c68", "s": "zh", "t": "ja", "ctx": ["这个房间有窗户吗？", "没有。"], "src": "那算了，我再看看别的。", "note": "never mind, I'll look around"}
+{"id": "ctx-c69", "s": "zh", "t": "ko", "ctx": ["这个房间有窗户吗？", "没有。"], "src": "那算了，我再看看别的。", "note": "never mind, I'll look around"}
+{"id": "ctx-c70", "s": "zh", "t": "en", "ctx": ["你怎么才来？", "对不起。"], "src": "路上堵死了。", "note": "traffic was terrible"}
+{"id": "ctx-c71", "s": "zh", "t": "vi", "ctx": ["你怎么才来？", "对不起。"], "src": "路上堵死了。", "note": "traffic was terrible"}
+{"id": "ctx-c72", "s": "zh", "t": "th", "ctx": ["你怎么才来？", "对不起。"], "src": "路上堵死了。", "note": "traffic was terrible"}
+{"id": "ctx-c73", "s": "zh", "t": "ja", "ctx": ["你怎么才来？", "对不起。"], "src": "路上堵死了。", "note": "traffic was terrible"}
+{"id": "ctx-c74", "s": "zh", "t": "ko", "ctx": ["你怎么才来？", "对不起。"], "src": "路上堵死了。", "note": "traffic was terrible"}
+{"id": "ctx-c75", "s": "zh", "t": "en", "ctx": ["孩子考上大学了。", "恭喜恭喜！"], "src": "哪里哪里，运气好。", "note": "Oh, just lucky"}
+{"id": "ctx-c76", "s": "zh", "t": "vi", "ctx": ["孩子考上大学了。", "恭喜恭喜！"], "src": "哪里哪里，运气好。", "note": "Oh, just lucky"}
+{"id": "ctx-c77", "s": "zh", "t": "th", "ctx": ["孩子考上大学了。", "恭喜恭喜！"], "src": "哪里哪里，运气好。", "note": "Oh, just lucky"}
+{"id": "ctx-c78", "s": "zh", "t": "ja", "ctx": ["孩子考上大学了。", "恭喜恭喜！"], "src": "哪里哪里，运气好。", "note": "Oh, just lucky"}
+{"id": "ctx-c79", "s": "zh", "t": "ko", "ctx": ["孩子考上大学了。", "恭喜恭喜！"], "src": "哪里哪里，运气好。", "note": "Oh, just lucky"}
+{"id": "ctx-c80", "s": "zh", "t": "en", "ctx": ["今晚加班吗？", "又要加。"], "src": "辛苦了，早点休息。", "note": "you've been working hard"}
+{"id": "ctx-c81", "s": "zh", "t": "vi", "ctx": ["今晚加班吗？", "又要加。"], "src": "辛苦了，早点休息。", "note": "you've been working hard"}
+{"id": "ctx-c82", "s": "zh", "t": "th", "ctx": ["今晚加班吗？", "又要加。"], "src": "辛苦了，早点休息。", "note": "you've been working hard"}
+{"id": "ctx-c83", "s": "zh", "t": "ja", "ctx": ["今晚加班吗？", "又要加。"], "src": "辛苦了，早点休息。", "note": "you've been working hard"}
+{"id": "ctx-c84", "s": "zh", "t": "ko", "ctx": ["今晚加班吗？", "又要加。"], "src": "辛苦了，早点休息。", "note": "you've been working hard"}
+{"id": "ctx-c85", "s": "zh", "t": "en", "ctx": ["服务员，我们等了四十分钟了。", "不好意思。"], "src": "能不能催一下？", "note": "check on our order"}
+{"id": "ctx-c86", "s": "zh", "t": "vi", "ctx": ["服务员，我们等了四十分钟了。", "不好意思。"], "src": "能不能催一下？", "note": "check on our order"}
+{"id": "ctx-c87", "s": "zh", "t": "th", "ctx": ["服务员，我们等了四十分钟了。", "不好意思。"], "src": "能不能催一下？", "note": "check on our order"}
+{"id": "ctx-c88", "s": "zh", "t": "ja", "ctx": ["服务员，我们等了四十分钟了。", "不好意思。"], "src": "能不能催一下？", "note": "check on our order"}
+{"id": "ctx-c89", "s": "zh", "t": "ko", "ctx": ["服务员，我们等了四十分钟了。", "不好意思。"], "src": "能不能催一下？", "note": "check on our order"}
+{"id": "ctx-c90", "s": "zh", "t": "en", "ctx": ["他说明天还钱。", "你信吗？"], "src": "信他个鬼。", "note": "Yeah right"}
+{"id": "ctx-c91", "s": "zh", "t": "vi", "ctx": ["他说明天还钱。", "你信吗？"], "src": "信他个鬼。", "note": "Yeah right"}
+{"id": "ctx-c92", "s": "zh", "t": "th", "ctx": ["他说明天还钱。", "你信吗？"], "src": "信他个鬼。", "note": "Yeah right"}
+{"id": "ctx-c93", "s": "zh", "t": "ja", "ctx": ["他说明天还钱。", "你信吗？"], "src": "信他个鬼。", "note": "Yeah right"}
+{"id": "ctx-c94", "s": "zh", "t": "ko", "ctx": ["他说明天还钱。", "你信吗？"], "src": "信他个鬼。", "note": "Yeah right"}
+{"id": "ctx-c95", "s": "zh", "t": "en", "ctx": ["这菜怎么样？", "不错。"], "src": "就是有点咸。", "note": "just a bit salty"}
+{"id": "ctx-c96", "s": "zh", "t": "vi", "ctx": ["这菜怎么样？", "不错。"], "src": "就是有点咸。", "note": "just a bit salty"}
+{"id": "ctx-c97", "s": "zh", "t": "th", "ctx": ["这菜怎么样？", "不错。"], "src": "就是有点咸。", "note": "just a bit salty"}
+{"id": "ctx-c98", "s": "zh", "t": "ja", "ctx": ["这菜怎么样？", "不错。"], "src": "就是有点咸。", "note": "just a bit salty"}
+{"id": "ctx-c99", "s": "zh", "t": "ko", "ctx": ["这菜怎么样？", "不错。"], "src": "就是有点咸。", "note": "just a bit salty"}
+{"id": "ctx-c100", "s": "zh", "t": "en", "ctx": ["你女朋友漂亮。", "谢谢。"], "src": "别打她主意啊。", "note": "don't get any ideas"}
+{"id": "ctx-c101", "s": "zh", "t": "vi", "ctx": ["你女朋友漂亮。", "谢谢。"], "src": "别打她主意啊。", "note": "don't get any ideas"}
+{"id": "ctx-c102", "s": "zh", "t": "th", "ctx": ["你女朋友漂亮。", "谢谢。"], "src": "别打她主意啊。", "note": "don't get any ideas"}
+{"id": "ctx-c103", "s": "zh", "t": "ja", "ctx": ["你女朋友漂亮。", "谢谢。"], "src": "别打她主意啊。", "note": "don't get any ideas"}
+{"id": "ctx-c104", "s": "zh", "t": "ko", "ctx": ["你女朋友漂亮。", "谢谢。"], "src": "别打她主意啊。", "note": "don't get any ideas"}
+{"id": "ctx-c105", "s": "zh", "t": "en", "ctx": ["手机多少钱买的？", "五千。"], "src": "被坑了吧你。", "note": "got ripped off"}
+{"id": "ctx-c106", "s": "zh", "t": "vi", "ctx": ["手机多少钱买的？", "五千。"], "src": "被坑了吧你。", "note": "got ripped off"}
+{"id": "ctx-c107", "s": "zh", "t": "th", "ctx": ["手机多少钱买的？", "五千。"], "src": "被坑了吧你。", "note": "got ripped off"}
+{"id": "ctx-c108", "s": "zh", "t": "ja", "ctx": ["手机多少钱买的？", "五千。"], "src": "被坑了吧你。", "note": "got ripped off"}
+{"id": "ctx-c109", "s": "zh", "t": "ko", "ctx": ["手机多少钱买的？", "五千。"], "src": "被坑了吧你。", "note": "got ripped off"}
+{"id": "ctx-c110", "s": "zh", "t": "en", "ctx": ["要不要再来一碗？", "不用了。"], "src": "我吃饱了，你慢慢吃。", "note": "I'm full, take your time"}
+{"id": "ctx-c111", "s": "zh", "t": "vi", "ctx": ["要不要再来一碗？", "不用了。"], "src": "我吃饱了，你慢慢吃。", "note": "I'm full, take your time"}
+{"id": "ctx-c112", "s": "zh", "t": "th", "ctx": ["要不要再来一碗？", "不用了。"], "src": "我吃饱了，你慢慢吃。", "note": "I'm full, take your time"}
+{"id": "ctx-c113", "s": "zh", "t": "ja", "ctx": ["要不要再来一碗？", "不用了。"], "src": "我吃饱了，你慢慢吃。", "note": "I'm full, take your time"}
+{"id": "ctx-c114", "s": "zh", "t": "ko", "ctx": ["要不要再来一碗？", "不用了。"], "src": "我吃饱了，你慢慢吃。", "note": "I'm full, take your time"}
+{"id": "ctx-c115", "s": "zh", "t": "en", "ctx": ["师傅，去机场。", "几点的飞机？"], "src": "来得及吗？", "note": "Will we make it"}
+{"id": "ctx-c116", "s": "zh", "t": "vi", "ctx": ["师傅，去机场。", "几点的飞机？"], "src": "来得及吗？", "note": "Will we make it"}
+{"id": "ctx-c117", "s": "zh", "t": "th", "ctx": ["师傅，去机场。", "几点的飞机？"], "src": "来得及吗？", "note": "Will we make it"}
+{"id": "ctx-c118", "s": "zh", "t": "ja", "ctx": ["师傅，去机场。", "几点的飞机？"], "src": "来得及吗？", "note": "Will we make it"}
+{"id": "ctx-c119", "s": "zh", "t": "ko", "ctx": ["师傅，去机场。", "几点的飞机？"], "src": "来得及吗？", "note": "Will we make it"}
+{"id": "ctx-c120", "s": "zh", "t": "en", "ctx": ["喝点什么？", "有什么？"], "src": "随便，你看着办。", "note": "Whatever, you decide"}
+{"id": "ctx-c121", "s": "zh", "t": "vi", "ctx": ["喝点什么？", "有什么？"], "src": "随便，你看着办。", "note": "Whatever, you decide"}
+{"id": "ctx-c122", "s": "zh", "t": "th", "ctx": ["喝点什么？", "有什么？"], "src": "随便，你看着办。", "note": "Whatever, you decide"}
+{"id": "ctx-c123", "s": "zh", "t": "ja", "ctx": ["喝点什么？", "有什么？"], "src": "随便，你看着办。", "note": "Whatever, you decide"}
+{"id": "ctx-c124", "s": "zh", "t": "ko", "ctx": ["喝点什么？", "有什么？"], "src": "随便，你看着办。", "note": "Whatever, you decide"}
+{"id": "ctx-c125", "s": "zh", "t": "en", "ctx": ["她最近怎么样？", "不太好。"], "src": "跟老公闹别扭呢。", "note": "fighting with husband"}
+{"id": "ctx-c126", "s": "zh", "t": "vi", "ctx": ["她最近怎么样？", "不太好。"], "src": "跟老公闹别扭呢。", "note": "fighting with husband"}
+{"id": "ctx-c127", "s": "zh", "t": "th", "ctx": ["她最近怎么样？", "不太好。"], "src": "跟老公闹别扭呢。", "note": "fighting with husband"}
+{"id": "ctx-c128", "s": "zh", "t": "ja", "ctx": ["她最近怎么样？", "不太好。"], "src": "跟老公闹别扭呢。", "note": "fighting with husband"}
+{"id": "ctx-c129", "s": "zh", "t": "ko", "ctx": ["她最近怎么样？", "不太好。"], "src": "跟老公闹别扭呢。", "note": "fighting with husband"}
+{"id": "ctx-c130", "s": "zh", "t": "en", "ctx": ["这个能退吗？", "有小票吗？"], "src": "没有，扔了。", "note": "threw it away"}
+{"id": "ctx-c131", "s": "zh", "t": "vi", "ctx": ["这个能退吗？", "有小票吗？"], "src": "没有，扔了。", "note": "threw it away"}
+{"id": "ctx-c132", "s": "zh", "t": "th", "ctx": ["这个能退吗？", "有小票吗？"], "src": "没有，扔了。", "note": "threw it away"}
+{"id": "ctx-c133", "s": "zh", "t": "ja", "ctx": ["这个能退吗？", "有小票吗？"], "src": "没有，扔了。", "note": "threw it away"}
+{"id": "ctx-c134", "s": "zh", "t": "ko", "ctx": ["这个能退吗？", "有小票吗？"], "src": "没有，扔了。", "note": "threw it away"}
+{"id": "ctx-c135", "s": "zh", "t": "en", "ctx": ["我明天就走了。", "这么快？"], "src": "舍不得啊。", "note": "I'll miss you"}
+{"id": "ctx-c136", "s": "zh", "t": "vi", "ctx": ["我明天就走了。", "这么快？"], "src": "舍不得啊。", "note": "I'll miss you"}
+{"id": "ctx-c137", "s": "zh", "t": "th", "ctx": ["我明天就走了。", "这么快？"], "src": "舍不得啊。", "note": "I'll miss you"}
+{"id": "ctx-c138", "s": "zh", "t": "ja", "ctx": ["我明天就走了。", "这么快？"], "src": "舍不得啊。", "note": "I'll miss you"}
+{"id": "ctx-c139", "s": "zh", "t": "ko", "ctx": ["我明天就走了。", "这么快？"], "src": "舍不得啊。", "note": "I'll miss you"}
+{"id": "ctx-c140", "s": "zh", "t": "en", "ctx": ["一共八十六。", "能刷卡吗？"], "src": "不好意思，机器坏了。", "note": "machine's down"}
+{"id": "ctx-c141", "s": "zh", "t": "vi", "ctx": ["一共八十六。", "能刷卡吗？"], "src": "不好意思，机器坏了。", "note": "machine's down"}
+{"id": "ctx-c142", "s": "zh", "t": "th", "ctx": ["一共八十六。", "能刷卡吗？"], "src": "不好意思，机器坏了。", "note": "machine's down"}
+{"id": "ctx-c143", "s": "zh", "t": "ja", "ctx": ["一共八十六。", "能刷卡吗？"], "src": "不好意思，机器坏了。", "note": "machine's down"}
+{"id": "ctx-c144", "s": "zh", "t": "ko", "ctx": ["一共八十六。", "能刷卡吗？"], "src": "不好意思，机器坏了。", "note": "machine's down"}
+{"id": "ctx-c145", "s": "zh", "t": "en", "ctx": ["你们几位？", "四位。"], "src": "里面请，稍等，我收拾一下桌子。", "note": "right this way"}
+{"id": "ctx-c146", "s": "zh", "t": "vi", "ctx": ["你们几位？", "四位。"], "src": "里面请，稍等，我收拾一下桌子。", "note": "right this way"}
+{"id": "ctx-c147", "s": "zh", "t": "th", "ctx": ["你们几位？", "四位。"], "src": "里面请，稍等，我收拾一下桌子。", "note": "right this way"}
+{"id": "ctx-c148", "s": "zh", "t": "ja", "ctx": ["你们几位？", "四位。"], "src": "里面请，稍等，我收拾一下桌子。", "note": "right this way"}
+{"id": "ctx-c149", "s": "zh", "t": "ko", "ctx": ["你们几位？", "四位。"], "src": "里面请，稍等，我收拾一下桌子。", "note": "right this way"}
+{"id": "ctx-c150", "s": "zh", "t": "en", "ctx": ["你男朋友做什么的？", "做生意的。"], "src": "混口饭吃而已。", "note": "just making a living"}
+{"id": "ctx-c151", "s": "zh", "t": "vi", "ctx": ["你男朋友做什么的？", "做生意的。"], "src": "混口饭吃而已。", "note": "just making a living"}
+{"id": "ctx-c152", "s": "zh", "t": "th", "ctx": ["你男朋友做什么的？", "做生意的。"], "src": "混口饭吃而已。", "note": "just making a living"}
+{"id": "ctx-c153", "s": "zh", "t": "ja", "ctx": ["你男朋友做什么的？", "做生意的。"], "src": "混口饭吃而已。", "note": "just making a living"}
+{"id": "ctx-c154", "s": "zh", "t": "ko", "ctx": ["你男朋友做什么的？", "做生意的。"], "src": "混口饭吃而已。", "note": "just making a living"}
+{"id": "ctx-c155", "s": "zh", "t": "en", "ctx": ["周末去爬山吗？", "看天气。"], "src": "下雨就泡汤了。", "note": "it's off if it rains"}
+{"id": "ctx-c156", "s": "zh", "t": "vi", "ctx": ["周末去爬山吗？", "看天气。"], "src": "下雨就泡汤了。", "note": "it's off if it rains"}
+{"id": "ctx-c157", "s": "zh", "t": "th", "ctx": ["周末去爬山吗？", "看天气。"], "src": "下雨就泡汤了。", "note": "it's off if it rains"}
+{"id": "ctx-c158", "s": "zh", "t": "ja", "ctx": ["周末去爬山吗？", "看天气。"], "src": "下雨就泡汤了。", "note": "it's off if it rains"}
+{"id": "ctx-c159", "s": "zh", "t": "ko", "ctx": ["周末去爬山吗？", "看天气。"], "src": "下雨就泡汤了。", "note": "it's off if it rains"}
+{"id": "ctx-c160", "s": "zh", "t": "en", "ctx": ["我想问一下。", "您说。"], "src": "洗手间怎么走？", "note": "where's the restroom"}
+{"id": "ctx-c161", "s": "zh", "t": "vi", "ctx": ["我想问一下。", "您说。"], "src": "洗手间怎么走？", "note": "where's the restroom"}
+{"id": "ctx-c162", "s": "zh", "t": "th", "ctx": ["我想问一下。", "您说。"], "src": "洗手间怎么走？", "note": "where's the restroom"}
+{"id": "ctx-c163", "s": "zh", "t": "ja", "ctx": ["我想问一下。", "您说。"], "src": "洗手间怎么走？", "note": "where's the restroom"}
+{"id": "ctx-c164", "s": "zh", "t": "ko", "ctx": ["我想问一下。", "您说。"], "src": "洗手间怎么走？", "note": "where's the restroom"}
+{"id": "ctx-c165", "s": "zh", "t": "en", "ctx": ["这题你会吗？", "不会。"], "src": "我也是一头雾水。", "note": "no clue either"}
+{"id": "ctx-c166", "s": "zh", "t": "vi", "ctx": ["这题你会吗？", "不会。"], "src": "我也是一头雾水。", "note": "no clue either"}
+{"id": "ctx-c167", "s": "zh", "t": "th", "ctx": ["这题你会吗？", "不会。"], "src": "我也是一头雾水。", "note": "no clue either"}
+{"id": "ctx-c168", "s": "zh", "t": "ja", "ctx": ["这题你会吗？", "不会。"], "src": "我也是一头雾水。", "note": "no clue either"}
+{"id": "ctx-c169", "s": "zh", "t": "ko", "ctx": ["这题你会吗？", "不会。"], "src": "我也是一头雾水。", "note": "no clue either"}
+{"id": "ctx-c170", "s": "zh", "t": "en", "ctx": ["他升职了。", "凭什么？"], "src": "人家有关系呗。", "note": "he has connections"}
+{"id": "ctx-c171", "s": "zh", "t": "vi", "ctx": ["他升职了。", "凭什么？"], "src": "人家有关系呗。", "note": "he has connections"}
+{"id": "ctx-c172", "s": "zh", "t": "th", "ctx": ["他升职了。", "凭什么？"], "src": "人家有关系呗。", "note": "he has connections"}
+{"id": "ctx-c173", "s": "zh", "t": "ja", "ctx": ["他升职了。", "凭什么？"], "src": "人家有关系呗。", "note": "he has connections"}
+{"id": "ctx-c174", "s": "zh", "t": "ko", "ctx": ["他升职了。", "凭什么？"], "src": "人家有关系呗。", "note": "he has connections"}
+{"id": "ctx-c175", "s": "zh", "t": "en", "ctx": ["空调开着吗？", "开着。"], "src": "怎么一点都不凉？", "note": "why isn't it cool"}
+{"id": "ctx-c176", "s": "zh", "t": "vi", "ctx": ["空调开着吗？", "开着。"], "src": "怎么一点都不凉？", "note": "why isn't it cool"}
+{"id": "ctx-c177", "s": "zh", "t": "th", "ctx": ["空调开着吗？", "开着。"], "src": "怎么一点都不凉？", "note": "why isn't it cool"}
+{"id": "ctx-c178", "s": "zh", "t": "ja", "ctx": ["空调开着吗？", "开着。"], "src": "怎么一点都不凉？", "note": "why isn't it cool"}
+{"id": "ctx-c179", "s": "zh", "t": "ko", "ctx": ["空调开着吗？", "开着。"], "src": "怎么一点都不凉？", "note": "why isn't it cool"}
+{"id": "ctx-c180", "s": "ja", "t": "zh", "ctx": ["明日の飲み会、来る？", "7時からだよ。"], "src": "明日はちょっと…。", "note": "明天不太方便（婉拒）"}
+{"id": "ctx-c181", "s": "ja", "t": "zh", "ctx": ["このかばん、いくらですか？", "三万円です。"], "src": "もう少し何とかなりませんか？", "note": "能不能再便宜点"}
+{"id": "ctx-c182", "s": "ja", "t": "zh", "ctx": ["仕事終わった？", "今終わった。"], "src": "お疲れ様。", "note": "辛苦了"}
+{"id": "ctx-c183", "s": "ja", "t": "zh", "ctx": ["コーヒーおかわりいかがですか？", "ありがとうございます。"], "src": "もう大丈夫です。", "note": "不用了"}
+{"id": "ctx-c184", "s": "ja", "t": "zh", "ctx": ["田中さんはどこ？", "さっき見たよ。"], "src": "もう帰ったんじゃない？", "note": "已经回去了吧"}
+{"id": "ctx-c185", "s": "ja", "t": "zh", "ctx": ["駅まで歩けますか？", "はい。"], "src": "歩けなくはないけど、結構ありますよ。", "note": "能走但挺远"}
+{"id": "ctx-c186", "s": "ja", "t": "zh", "ctx": ["お腹すいた。", "何食べたい？"], "src": "何でもいいよ、任せる。", "note": "都行你定"}
+{"id": "ctx-c187", "s": "ja", "t": "zh", "ctx": ["遅れてごめん。", "どうしたの？"], "src": "電車が止まっちゃって。", "note": "电车停运了"}
+{"id": "ctx-c188", "s": "ja", "t": "zh", "ctx": ["この席、空いてますか？", "えっと。"], "src": "すみません、人が来るんです。", "note": "有人要来"}
+{"id": "ctx-c189", "s": "ja", "t": "zh", "ctx": ["試験どうだった？", "難しかった。"], "src": "ダメ元で受けたからいいんだ。", "note": "本来就没抱希望"}
+{"id": "ctx-c190", "s": "ko", "t": "zh", "ctx": ["오늘 저녁에 뭐 해?", "별일 없어."], "src": "그럼 밥이나 같이 먹을래?", "note": "那一起吃个饭？"}
+{"id": "ctx-c191", "s": "ko", "t": "zh", "ctx": ["이거 얼마예요?", "오만 원이에요."], "src": "좀 깎아 주세요.", "note": "便宜点"}
+{"id": "ctx-c192", "s": "ko", "t": "zh", "ctx": ["시험 잘 봤어?", "아니."], "src": "완전 망했어.", "note": "考砸了"}
+{"id": "ctx-c193", "s": "ko", "t": "zh", "ctx": ["제가 살게요.", "아니에요."], "src": "그럼 다음엔 제가 쏠게요.", "note": "下次我请"}
+{"id": "ctx-c194", "s": "ko", "t": "zh", "ctx": ["늦어서 미안해.", "괜찮아."], "src": "나도 방금 왔어.", "note": "我也刚到"}
+{"id": "ctx-c195", "s": "ko", "t": "zh", "ctx": ["이 옷 어때?", "예쁘다."], "src": "너한테 딱이야.", "note": "很适合你"}
+{"id": "ctx-c196", "s": "ko", "t": "zh", "ctx": ["회사 어때?", "힘들어."], "src": "눈치 보느라 죽겠어.", "note": "整天看人脸色累死了"}
+{"id": "ctx-c197", "s": "ko", "t": "zh", "ctx": ["커피 더 드릴까요?", "감사합니다."], "src": "아니요, 됐어요.", "note": "不用了"}
+{"id": "ctx-c198", "s": "ko", "t": "zh", "ctx": ["민수 여자친구 생겼대.", "진짜?"], "src": "대박, 언제부터?", "note": "天哪什么时候"}
+{"id": "ctx-c199", "s": "ko", "t": "zh", "ctx": ["길이 막혀요.", "얼마나 걸려요?"], "src": "한 삼십 분은 더 걸릴 것 같아요.", "note": "还要三十分钟左右"}
+{"id": "ctx-c200", "s": "vi", "t": "zh", "ctx": ["Chị ơi, cái này bao nhiêu?", "Hai trăm nghìn."], "src": "Đắt thế, bớt chút đi chị.", "note": "便宜点吧大姐"}
+{"id": "ctx-c201", "s": "vi", "t": "zh", "ctx": ["Tối nay đi nhậu không?", "Mấy giờ?"], "src": "Thôi, để hôm khác nhé.", "note": "算了改天吧"}
+{"id": "ctx-c202", "s": "vi", "t": "zh", "ctx": ["Anh ăn cơm chưa?", "Chưa."], "src": "Vậy đi ăn luôn đi, em mời.", "note": "走去吃，我请"}
+{"id": "ctx-c203", "s": "vi", "t": "zh", "ctx": ["Xe bị hỏng rồi.", "Sửa được không?"], "src": "Chắc phải bó tay thôi.", "note": "没办法了"}
+{"id": "ctx-c204", "s": "vi", "t": "zh", "ctx": ["Em làm việc ở đây lâu chưa?", "Ba năm rồi."], "src": "Hèn gì nói tiếng Trung giỏi thế.", "note": "难怪中文这么好"}
+{"id": "ctx-c205", "s": "vi", "t": "zh", "ctx": ["Trời mưa to quá.", "Ừ."], "src": "Đợi tạnh rồi hẵng về.", "note": "等雨停再走"}
+{"id": "ctx-c206", "s": "vi", "t": "zh", "ctx": ["Phòng còn trống không?", "Còn một phòng."], "src": "Để em xem phòng trước đã.", "note": "我先看看房"}
+{"id": "ctx-c207", "s": "vi", "t": "zh", "ctx": ["Hôm qua sao không đến?", "Bận quá."], "src": "Lần sau đừng cho anh leo cây nữa nhé.", "note": "别再放我鸽子"}
+{"id": "ctx-c208", "s": "vi", "t": "zh", "ctx": ["Bác sĩ ơi, con em bị sốt.", "Từ khi nào?"], "src": "Từ tối qua, uống thuốc mà không đỡ.", "note": "吃药不见好"}
+{"id": "ctx-c209", "s": "vi", "t": "zh", "ctx": ["Món này cay không?", "Hơi cay."], "src": "Đừng cho ớt giúp em nhé.", "note": "请别放辣椒"}
+{"id": "ctx-c210", "s": "th", "t": "zh", "ctx": ["อันนี้เท่าไหร่", "สามร้อยบาท"], "src": "ลดหน่อยได้ไหมคะ", "note": "能便宜点吗"}
+{"id": "ctx-c211", "s": "th", "t": "zh", "ctx": ["ไปกินข้าวกันไหม", "ร้านไหนดี"], "src": "แล้วแต่เลย", "note": "随你"}
+{"id": "ctx-c212", "s": "th", "t": "zh", "ctx": ["ขอโทษที่มาช้า", "ไม่เป็นไร"], "src": "รถติดมากเลย", "note": "堵车很厉害"}
+{"id": "ctx-c213", "s": "th", "t": "zh", "ctx": ["เผ็ดไหม", "นิดหน่อย"], "src": "ไม่เอาเผ็ดนะ กินไม่ได้", "note": "不要辣"}
+{"id": "ctx-c214", "s": "th", "t": "zh", "ctx": ["เขาจะคืนเงินพรุ่งนี้", "จริงเหรอ"], "src": "อย่าไปหวังเลย", "note": "别指望了"}
+{"id": "ctx-c215", "s": "th", "t": "zh", "ctx": ["ห้องว่างไหมคะ", "เต็มแล้วค่ะ"], "src": "งั้นไม่เป็นไรค่ะ", "note": "那算了没关系"}
+{"id": "ctx-c216", "s": "th", "t": "zh", "ctx": ["เมื่อวานทำงานถึงเที่ยงคืน", "โห"], "src": "เหนื่อยแย่เลยสิ", "note": "累坏了吧"}
+{"id": "ctx-c217", "s": "th", "t": "zh", "ctx": ["ปวดท้องตั้งแต่เมื่อวาน", "กินยาหรือยัง"], "src": "กินแล้วแต่ไม่หายสักที", "note": "吃了一直不好"}
+{"id": "ctx-c218", "s": "th", "t": "zh", "ctx": ["เสื้อตัวนี้มีไซซ์ใหญ่กว่านี้ไหม", "รอแป๊บนะคะ"], "src": "หมดแล้วค่ะ เหลือแค่ตัวที่โชว์", "note": "卖完了只剩样衣"}
+{"id": "ctx-c219", "s": "th", "t": "zh", "ctx": ["เขาไม่มาอีกแล้ว", "อีกแล้วเหรอ"], "src": "เซ็งเลย", "note": "真扫兴/郁闷"}

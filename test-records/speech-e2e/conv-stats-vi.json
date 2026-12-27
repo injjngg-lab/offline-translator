@@ -1,0 +1,32 @@
+{
+ "lang": "vi",
+ "total": 400,
+ "hours": 2.08,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "vimd": {
+   "n": 400,
+   "minutes": 124.8,
+   "styles": {
+    "accented": 400
+   },
+   "speakers": 286,
+   "genders": {
+    "male": 296,
+    "female": 104
+   },
+   "accents": 20,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "vimd": "nguyendv02/ViMD_Dataset — ViMD：63 省电视台新闻/采访（各省口音，人工转写）"
+ }
+}
