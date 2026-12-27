@@ -418,7 +418,9 @@ class SpeechRecognizer(
         if (ghostZh(pack, r.text, x)) return ""
         // I3：越南语快速档只出一个没意思的语气词、又占了很长一段 → 多半是噪声（见 [VnGhost]）
         if (pack.id == ModelCatalog.ASR_VI.id && VnGhost.isGhost(r.text, x.size.toDouble() / AudioCapture.SAMPLE_RATE)) return ""
-        return fixZh(cleanup(r.text, lang), lang, pack)
+        // G2：泰语识别不出空格，按录音里的停顿补上，翻译才断得开句（见 [ThaiSpacer]）
+        val text = if (pack.id == ModelCatalog.ASR_TH.id) ThaiSpacer.spaced(r.tokens, r.timestamps, x) ?: r.text else r.text
+        return fixZh(cleanup(text, lang), lang, pack)
     }
 
     /**

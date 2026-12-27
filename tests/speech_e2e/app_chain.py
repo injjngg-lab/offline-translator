@@ -306,11 +306,45 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     if d.name == M_ZIP_VI:
         _split.add(id(rec))
         _vn_check.add(id(rec))
+    if d.name == M_CHAOPHRAYA_TH and TH_SPACE_ON:
+        _th_space.add(id(rec))
     return rec
 
 
 _vn_check = set()   # 越南语快速档识别器（App: recognizeGated 里 pack == ASR_VI 才查 VnGhost）
 VN_FILLERS = {"đây", "đấy", "ờ", "ừm", "à", "em", "ơ"}
+
+
+_th_space = set()   # 泰语 Chao Phraya（App: recognizeGated 里 pack == ASR_TH 才按停顿补空格）
+TH_SPACE_ON = os.environ.get("E2E_TH_SPACE", "1") != "0"   # 对照：E2E_TH_SPACE=0 = 改之前
+TH_PAUSE_MS, TH_TOKEN_MIN = 250, 0.08
+
+
+def th_spaced(tokens, times, wav):
+    """ThaiSpacer.spaced（G2，12-27）：两个词元之间录音里停了 ≥250 ms 就补一个空格；对不上时返回 None 用原文"""
+    if not len(tokens) or len(tokens) != len(times):
+        return None
+    n = len(wav) // 160
+    if n < 10:
+        return None
+    x = np.asarray(wav[:n * 160], dtype=np.float64).reshape(n, 160)
+    e = 10 * np.log10((x ** 2).mean(axis=1) + 1e-10)
+    floor, peak = np.percentile(e, 10), np.percentile(e, 95)
+    quiet = e < floor + (peak - floor) * 0.25
+    need, out = TH_PAUSE_MS // 10, ""
+    for i, t in enumerate(tokens):
+        tok = t.replace("\u2581", " ")
+        if i > 0 and out and not out.endswith(" ") and not tok.startswith(" "):
+            a = min(max(int((times[i - 1] + TH_TOKEN_MIN) / 0.01), 0), n)
+            b = min(max(int(times[i] / 0.01), 0), n)
+            run = best = 0
+            for f in range(a, b):
+                run = run + 1 if quiet[f] else 0
+                best = max(best, run)
+            if best >= need:
+                out += " "
+        out += tok
+    return re.sub(" {2,}", " ", out).strip()
 
 
 def vn_ghost(text, seconds):
@@ -506,6 +540,12 @@ def decode(rec, wav):
     if id(rec) in _split and len(wav) > 16 * SR:
         rs = [_decode(rec, wav[a:b]) for a, b in split_pieces(wav)]
         return " ".join(t.strip() for t, _ in rs if t.strip()), rs[0][1]
+    if id(rec) in _th_space:
+        s = rec.create_stream()
+        s.accept_waveform(SR, wav)
+        rec.decode_stream(s)
+        r = s.result
+        return (th_spaced(list(r.tokens), list(r.timestamps), wav) or r.text), ""
     text, code = _decode(rec, wav)
     if id(rec) in _vn_check and vn_ghost(text, len(wav) / SR):
         return "", code

@@ -1099,7 +1099,7 @@ D-005 做完后的缺口分三块，排序按它们来：
 
 **六语线第五批 G2/G6/I3/D4（12-27）资料与取舍**：
 - I3 越南语乱出字：参考英语线两模型一致性（asr/EnGhost.kt）。越南语没有第二个合适的小模型：SenseVoice 不认越南语，对纯噪声段一次“没人声”都没判（0/46）；Whisper base 越南语太弱，词重合为 0 就挡会误挡真话 8～16%，每段还要多花约 0.55 秒。逐词置信度 sherpa C++ 有（ys_log_probs），安卓接口没传，要打补丁，先不做。采用最保守的“整段只有没意思的语气词且一个词占很长一段”（纯噪声出字少约三成，真话误挡 3/653）。数字 test-records/i3-vi-ghost/report.md。
-- G2 识别没标点：先例是越南语（无标点 65%→44%，补标点模型 pcs47 没拉回，规则补问号几乎没用）。泰语/老挝可选的断句工具：PyThaiNLP CRFCut、wtpsplit SaT（85 语，模型 100 MB 级），都还没测；先量影响多大再决定要不要接（老挝原文里起断句作用的是空格，不是标点）。
+- G2 识别没标点：先例是越南语（无标点 65%→44%，补标点模型 pcs47 没拉回，规则补问号几乎没用）。泰语/老挝可选的断句工具：PyThaiNLP CRFCut、wtpsplit SaT（85 语，模型 100 MB 级），都还没测；先量影响多大再决定要不要接（老挝原文里起断句作用的是空格，不是标点）。 **12-27 结果**：盲评掉得多（泰对话 −19、韩 −30、老挝 −22 点），但韩语现用 TinyASR 自带问号（真人问句 96%），真正要补的是泰语空格——CRFCut 对短句一刀不切，改用识别器自带的词元时刻 + 录音停顿补空格（chrF +3.6），老挝待 TinyASR 能给时刻。句尾音高判问句（参考 Text Matters but Speech Influences, arXiv 1910.09275）单用误加 18%，不用。
 - G6 中日/中韩语种：自动模式只看 SenseVoice 标签，吵时中文常被标成英语，不在这一对里就落到对方语言。这一对不下 Whisper 语种模型，候选二只用 SenseVoice 自己写出来的文字（有没有假名/韩文）判，不多花时间。
 - D4 双麦克风：App 用 VOICE_RECOGNITION 单声道（厂商按规范基本不做降噪）。安卓 10 起有 MicrophoneDirection（setPreferredMicrophoneDirection 朝向/背离用户、setPreferredMicrophoneFieldDimension），只是给厂商的提示，很多机型不实现；AudioRecord 可以要 CHANNEL_IN_STEREO 拿两路原始麦（底麦和顶麦约 15 cm），部分机型在 CAMCORDER 源才给立体声；VOICE_COMMUNICATION 源走厂商双麦降噪加回声消除，通话友好但降噪伪影伤识别（耳语调研也记过“降噪伤耳语”）。CHiME-4（平板 6 麦）文献里多麦波束形成相对词错降 15～30%，只有两麦时收益小得多，还得知道说话人方向；面对面时对方在一米外、方向随手持变化。取舍：不做自研双麦波束形成（云端没有手机双麦真录音、没法验证，收益估计小，机型差异大）。可做而且便宜的两件：①真机录音源对比（同一句话分别用 VOICE_RECOGNITION / VOICE_COMMUNICATION / CAMCORDER 录，诊断上传后离线比识别），要用户配合录一次，等用户有空再提；②按模式设 setPreferredMicrophoneDirection（面对面背离用户、自己用朝向用户），没副作用，但效果只能真机看。排在最后。
 
