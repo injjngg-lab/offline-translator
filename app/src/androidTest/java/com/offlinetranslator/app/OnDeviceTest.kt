@@ -67,7 +67,7 @@ class OnDeviceTest {
             s.onlineEnabled = false
             s.threads = 4
             s.onboarded = true
-            // CI 只准备标准档模型（越南语 Zipformer 30M、中文 Matcha 在内；高质量档大模型和可选的泰语 MMS 不进 CI）
+            // CI 只准备标准档模型（越南语 Zipformer 30M、中文小雅在内；高质量档大模型和可选的泰语 MMS 不进 CI）
             s.qualityTier = QualityTier.STANDARD
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
@@ -308,7 +308,7 @@ class OnDeviceTest {
 
     @Test
     fun d_synthesizeAllOfflineVoices() {
-        // 泰语默认用系统朗读（CI 不放可选的 MMS 泰语包）；中文用 Matcha zh-en，英/日/越用 Supertonic
+        // 泰语默认用系统朗读（CI 不放可选的 MMS 泰语包）；中文用 Piper 小雅，英/日/越用 Supertonic
         for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI, Lang.KO)) {
             val t = System.currentTimeMillis()
             val n = app.controller.speaker.synthesize(

@@ -622,17 +622,17 @@ object ModelCatalog {
     )
 
     /**
-     * 中文朗读（两档相同）：Matcha zh-en（中英混读，16 kHz）+ 声码器 vocos-16khz-univ。
-     * 朗读回听实测（CI 2 线程）：错误率 0%、实时率 0.12，比 Kokoro v1.1（实时率约 2，每句要等 7 秒左右）快得多。
-     * 包内：model-steps-3.onnx、lexicon.txt、tokens.txt、phone-zh.fst、date-zh.fst、number-zh.fst、espeak-ng-data/；
-     * 声码器是单独的 .onnx 文件，下载到同一目录。包 id 沿用旧版的 "tts-zh"，旧版用户已下载的目录可直接复用。
+     * 中文朗读（两档相同）：Piper 小雅（vits-piper-zh_CN-xiao_ya-medium-int8，22 kHz，sherpa-onnx 直接能跑）。
+     * D-001R（用户 12-27 听过盲听样本后选的）：同一批 200 句回听字错 3.6%（原 Matcha 4.5%），模型 21 MB（原 149 MB），
+     * 2 线程实时率 0.18（原 0.04，仍远快于实时）。
+     * ★发音表只有拼音：译文里的英文词、拉丁字母（iPhone、CA123 的 CA）不念，屏幕照常显示——用户在卡片上知情后选“只用小雅”。
+     * 包内：zh_CN-xiao_ya-medium.onnx、lexicon.txt、tokens.txt、phone.fst、date.fst、number.fst。
+     * 包 id 换成新的，旧的 Matcha 目录 "tts-zh" 进 [OBSOLETE_PACK_IDS]，启动时清掉（省约 150 MB）。
      */
     val TTS_ZH = ModelPack(
-        "tts-zh", trKey("朗读：中文（Matcha）"), 130,
-        listOf(
-            gh("tts-models", "matcha-icefall-zh-en.tar.bz2", true),
-            gh("vocoder-models", "vocos-16khz-univ.onnx", false),
-        ),
+        "tts-zh-xiaoya", trKey("朗读：中文（小雅）"), 14,
+        listOf(gh("tts-models", "vits-piper-zh_CN-xiao_ya-medium-int8.tar.bz2", true)),
+        noteZh = trKey("训练数据许可为非商业使用，仅供个人非商业使用"),
     )
 
     /**
@@ -992,7 +992,7 @@ object ModelCatalog {
 
     /**
      * 各语言的离线朗读模型（标准、高质量两档相同）；返回 null 表示使用手机系统朗读：
-     * - 中文：Matcha zh-en（未下载或加载失败时退回系统朗读）；
+     * - 中文：Piper 小雅（未下载或加载失败时退回系统朗读）；
      * - 泰语：默认系统朗读；手机没有泰语语音时，若已下载可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
      */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
@@ -1021,7 +1021,8 @@ object ModelCatalog {
 
     val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet", "asr-ko-moonshine",
         "asr-en-parakeet-0.6b",   // D-002E：高质量档英语 Parakeet TDT 0.6B v2 换成 Parakeet Unified 0.6B
-        "asr-ja-haas")            // D-013L：日语 HAAS v1.0 换成 v1.5
+        "asr-ja-haas",            // D-013L：日语 HAAS v1.0 换成 v1.5
+        "tts-zh")                 // D-001R：中文朗读 Matcha zh-en 换成 Piper 小雅（tts-zh-xiaoya）
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =
         packsFor(langs, mtUrl, QualityTier.STANDARD)

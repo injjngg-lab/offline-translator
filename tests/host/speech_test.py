@@ -124,24 +124,18 @@ asr_ja = sherpa_onnx.OfflineRecognizer.from_transducer(
     feature_dim=128 if "v1.5" in ja_dir.name else 80)
 asr_load = time.time() - t
 
-# 中文朗读：Matcha zh-en + vocos-16khz-univ 声码器，配置与 App 的 Speaker.engineFor 一致。
-# 若模型目录里没有 Matcha（例如只准备了部分模型），跳过中文朗读相关测试。
+# 中文朗读：Piper 小雅（VITS），配置与 App 的 Speaker.engineFor 一致（D-001R：发音表只有拼音，英文词和字母不念）。
+# 若模型目录里没有小雅（例如只准备了部分模型），跳过中文朗读相关测试。
 t = time.time()
 tts_zh = None
 try:
-    mdir = find("matcha-icefall-zh-en/lexicon.txt").parent
-    # 识别库 2.x 没有 eSpeak：英文词靠 App 附带的英文发音词典（assets/tts/lexicon-en.txt.gz.dat）
-    import gzip, tempfile
-    en_lex = Path(tempfile.gettempdir()) / "lexicon-en.txt"
-    en_lex.write_bytes(gzip.decompress((Path(__file__).resolve().parents[2] /
-                                        "app/src/main/assets/tts/lexicon-en.txt.gz.dat").read_bytes()))
+    mdir = find("vits-piper-zh_CN-xiao_ya-medium-int8/lexicon.txt").parent
     tts_zh = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
         model=sherpa_onnx.OfflineTtsModelConfig(
-            matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
-                acoustic_model=str(mdir / "model-steps-3.onnx"), vocoder=str(find("vocos-16khz-univ.onnx")),
-                lexicon=f"{mdir / 'lexicon.txt'},{en_lex}", tokens=str(mdir / "tokens.txt")),
+            vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                model=str(mdir / "zh_CN-xiao_ya-medium.onnx"), lexicon=str(mdir / "lexicon.txt"), tokens=str(mdir / "tokens.txt")),
             num_threads=THREADS),
-        rule_fsts=",".join(str(mdir / f) for f in ["phone-zh.fst", "date-zh.fst", "number-zh.fst"])))
+        rule_fsts=",".join(str(mdir / f) for f in ["phone.fst", "date.fst", "number.fst"])))
 except FileNotFoundError:
     pass
 sdir = "sherpa-onnx-supertonic-3*"
@@ -168,7 +162,7 @@ def speak(lang: str, text: str):
     t = time.time()
     if lang == "zh":
         if tts_zh is None:
-            raise RuntimeError("电脑上没有中文离线朗读模型（Matcha）")
+            raise RuntimeError("电脑上没有中文离线朗读模型（小雅）")
         audio = tts_zh.generate(text, sid=0, speed=1.0)
     else:
         cfg = sherpa_onnx.GenerationConfig()

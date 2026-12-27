@@ -39,6 +39,8 @@ object StorageJanitor {
     /** 启动时调用（后台线程） */
     fun runAtStartup(ctx: Context, installedCode: Long) {
         runCatching { cleanStaleParts(File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "models"), System.currentTimeMillis()) }
+        // D-001R：中文朗读换成小雅后，旧版解压出来的英文发音词典（约 2 MB）没用了
+        runCatching { File(ctx.filesDir, "tts").deleteRecursively() }
         runCatching { cleanPhotos(File(ctx.cacheDir, PHOTO_DIR), System.currentTimeMillis(), PHOTO_KEEP_MS) }
         runCatching { cleanUpdates(File(ctx.cacheDir, UPDATE_DIR), installedCode) }
     }

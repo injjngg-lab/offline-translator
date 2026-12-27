@@ -10,7 +10,6 @@ import android.speech.tts.UtteranceProgressListener
 import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
-import com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
@@ -46,10 +45,9 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /** 解压后的英文发音词典文件名（词典内容变了就改版本号） */
-private const val EN_LEXICON_FILE = "lexicon-en-v1.txt"
 
 /**
- * 朗读：英/日/越用 Supertonic 3、中文用 Matcha zh-en（sherpa-onnx 离线模型）边生成边播放；
+ * 朗读：英/日/越用 Supertonic 3、中文用 Piper 小雅（sherpa-onnx 离线模型）边生成边播放；
  * 离线模型未下载、加载失败时，改用手机系统自带的朗读引擎。
  * 泰语默认用系统朗读；手机没有泰语语音、且下载了可选的 MMS 泰语模型（[ModelCatalog.TTS_TH_MMS]）时改用该模型。
  *
@@ -409,22 +407,6 @@ class Speaker(
         onlineVoice?.cancelCurrent()
     }
 
-    /**
-     * 中文朗读的英文发音词典：assets/tts/lexicon-en.txt.gz.dat（scripts/gen_lexicon_en.py 生成，约 5.9 万词）
-     * 解压到应用私有目录，返回文件路径。文件名带版本号，词典更新时改版本号即可重新解压。
-     */
-    private fun englishLexicon(): String {
-        val f = java.io.File(context.filesDir, "tts/$EN_LEXICON_FILE")
-        if (f.length() > 0) return f.path
-        f.parentFile?.mkdirs()
-        val tmp = java.io.File(f.path + ".tmp")
-        java.util.zip.GZIPInputStream(context.assets.open("tts/lexicon-en.txt.gz.dat")).use { input ->
-            tmp.outputStream().use { input.copyTo(it) }
-        }
-        if (!tmp.renameTo(f)) throw IOException(tr("无法写入 {0}", f.path))
-        return f.path
-    }
-
     @Synchronized
     private fun engineFor(pack: ModelPack): OfflineTts {
         engines[pack.id]?.let { return it }
@@ -432,25 +414,17 @@ class Speaker(
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("朗读模型缺少 {0}", prefix))
         val cfg = when (pack.id) {
             ModelCatalog.TTS_ZH.id -> {
-                // Matcha zh-en：声学模型 + 单独下载的 vocos 声码器；lexicon/tokens/规则 FST 在压缩包解出的目录里
+                // Piper 小雅（VITS）：model + lexicon + tokens；中文电话号码、日期、数字的读法靠包里的规则 FST，缺哪个就不传哪个
                 val dir = models.findFile(pack) { it.name == "lexicon.txt" }?.parentFile ?: throw IOException(tr("朗读模型不完整"))
-                val acoustic = models.findFile(pack) { it.name.startsWith("model-steps") && it.name.endsWith(".onnx") }
+                val model = models.findFile(pack) { it.name.startsWith("zh_CN") && it.name.endsWith(".onnx") }
                     ?: throw IOException(tr("朗读模型不完整"))
-                val vocoder = models.findFile(pack) { it.name.startsWith("vocos") && it.name.endsWith(".onnx") }
-                    ?: throw IOException(tr("缺少声码器文件"))
-                // 中文电话号码、日期、数字的读法；缺哪个就不传哪个
-                val fsts = listOf("phone-zh.fst", "date-zh.fst", "number-zh.fst")
+                val fsts = listOf("phone.fst", "date.fst", "number.fst")
                     .map { java.io.File(dir, it) }.filter { it.exists() }.joinToString(",") { it.path }
                 OfflineTtsConfig(
                     model = OfflineTtsModelConfig(
-                        matcha = OfflineTtsMatchaModelConfig(
-                            acousticModel = acoustic.path,
-                            vocoder = vocoder.path,
-                            // 识别库 2.x 没有 eSpeak 了，英文词靠附带的英文发音词典（没有它英文单词会被跳过不念）
-                            lexicon = (listOf(java.io.File(dir, "lexicon.txt").path) +
-                                listOfNotNull(runCatching { englishLexicon() }
-                                    .onFailure { android.util.Log.w("Speaker", "英文发音词典准备失败", it) }.getOrNull())
-                                ).joinToString(","),
+                        vits = OfflineTtsVitsModelConfig(
+                            model = model.path,
+                            lexicon = java.io.File(dir, "lexicon.txt").path,
                             tokens = java.io.File(dir, "tokens.txt").path,
                         ),
                         numThreads = threads(),
@@ -501,7 +475,7 @@ class Speaker(
     /**
      * 各模型的生成参数：
      * - Supertonic：单一音色 sid=0，用 extra["lang"] 指定语言；
-     * - Matcha（中文）、MMS（泰语）：单说话人 sid=0，不需要 lang。
+     * - Piper 小雅（中文）、MMS（泰语、老挝语）：单说话人 sid=0，不需要 lang。
      */
     /** 交给离线模型念的文字：阿拉伯语先把数字、编号里的字母展开成读法（Supertonic 念阿拉伯数字几乎全错，见 [ArabicSpoken]） */
     private fun spoken(text: String, lang: Lang): String = when (lang) {
