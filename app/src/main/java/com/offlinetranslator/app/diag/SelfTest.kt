@@ -236,8 +236,8 @@ object SelfTest {
             .put("pss_mb", android.os.Debug.getPss() / 1024)
             .put("threads", File("/proc/self/task").list()?.size ?: 0)
             .put("loaded_models", runCatching { c.loadedModels() }.getOrDefault(""))
-            // N3：快速翻译小模型用的是哪一版运算库（i8mm 新芯片版 / dotprod 通用版）
-            .put("mt_fast_lib", runCatching { com.offlinetranslator.app.mt.VnxBridge.variant }.getOrDefault(""))
+            // 快速翻译小模型运算库能不能用（N3 新芯片版在 arm 机器上反而慢约 10%，只留通用 dotprod 版）
+            .put("mt_fast_lib", if (runCatching { com.offlinetranslator.app.mt.VnxBridge.available }.getOrDefault(false)) "dotprod" else "")
         // 测完把自测这段对话记录删掉，屏幕清空
         withContext(Dispatchers.Main) { c.clear() }
         runCatching {

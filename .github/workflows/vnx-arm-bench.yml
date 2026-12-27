@@ -1,8 +1,7 @@
 name: 快速翻译小模型 新芯片指令测速（N3）
 # 排查清单第十一节 N3：快速翻译小模型（VoxNexus-MT-0.6B，Q4_0）的运算库原来只编 armv8.2+dotprod 一版；
-# App 现在多编一版 armv8.6+i8mm（libvnx_jni_i8mm.so，手机 cpuinfo 有 i8mm 时加载）。
+# 试过多编一版 armv8.6+i8mm：云端运行 52066927494 里新芯片版反而慢约 10%（2 线程 169→192 ms，4 线程 109→120 ms，译文 100/100 一样），App 只留通用版；这个工作流留着给以后换运算库版本时复测。
 # 这里在 GitHub 的 arm64 机器（Neoverse，带 i8mm）上把两种编法的命令行各编一份，同一批句子交替跑，比每句耗时、核对译文逐字一样。
-# 手机上实际快多少要真机（设置 → 问题反馈 → 一键自测，结果里有“快速翻译运算库”和翻译每次耗时）。
 on:
   push:
     branches: [ claude/project-thread-xbkmba ]
