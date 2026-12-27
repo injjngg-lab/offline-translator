@@ -132,6 +132,20 @@ class SmartCutMirrorTest {
         assertEquals("对不上不切", 0, sentences(true))
     }
 
+    /** 切口补字：带着前一段一起听漏了开头几个字，单独再听一遍补回来（12-27 真机中文包） */
+    @Test
+    fun refillMatchesPython() {
+        for (c in root.getJSONArray("refill").objects())
+            assertEquals(c.toString(), c.getString("out"), Heard.refill(c.getString("kept"), c.getString("alone"), c.getString("prev")))
+        for (c in root.getJSONArray("suspect").objects())
+            assertEquals(c.toString(), c.getBoolean("out"),
+                Heard.suspect(c.getJSONArray("tokens").strings().toTypedArray(), c.getJSONArray("times").floats(), c.getDouble("lo"), c.getDouble("hi")))
+        assertEquals("快走别动", Heard.refill("", "快走别动", "他来了"))
+        assertEquals("到底干什么呀", Heard.refill("底干什么呀", "到你干什么呀", "你别管我"))
+        assertEquals("后成绩又不好", Heard.refill("后成绩又不好", "然后成绩又不好", "才能坐前面嘛然"))   // 切口上的“然”前一段有了，不重复
+        assertEquals("肚子打了你的吃了干什么", Heard.refill("你的吃了干什么", "肚子打了你的吃了干什么", "快一好是什么呀"))
+    }
+
     @Test
     fun cutsMatchPython() {
         for (c in root.getJSONArray("cuts").objects()) {

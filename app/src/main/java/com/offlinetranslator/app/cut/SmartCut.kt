@@ -54,6 +54,50 @@ class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?
             return from
         }
 
+        /** 连着前一段一起听，这一段 [lo, hi) 的开头像是被模型跳过了：空了 0.3 秒以上才出字，或者每秒不到 2.5 个字 */
+        fun suspect(tokens: Array<String>, times: FloatArray, lo: Double, hi: Double): Boolean {
+            val at = (0 until min(tokens.size, times.size)).filter { times[it] >= lo && times[it] < hi && letters(tokens[it]).isNotEmpty() }.map { times[it].toDouble() }
+            return at.isEmpty() || at[0] - lo >= 0.3 || at.size / (hi - lo) < 2.5
+        }
+
+        /**
+         * 中文：[kept] = 连着前一段一起听、按时刻留下的字（[within]）；[alone] = 只听这一段得到的字；[prev] = 前一段的文字。
+         * 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过，两段都不算就丢了（12-27 真机中文包 30 段里 7 段）：
+         * 两份比一下，把跳过的字补回来。单独听的开头常把切口上那个字又认一遍，先和 [prev] 的末尾去重。
+         */
+        fun refill(kept: String, alone: String, prev: String): String {
+            val p = letters(prev)
+            val h = letters(kept)
+            val all = letters(alone)
+            val n = (min(4, min(all.length - 1, p.length)) downTo 1).firstOrNull { p.endsWith(all.take(it)) } ?: 0
+            val u = all.drop(n)
+            val own = drop(alone, n)
+            if (h.isEmpty()) return own
+            val a = solid(u)
+            val b = solid(h)
+            if (a - b >= max(2.0, 0.15 * b)) return own
+            // 只少了开头一两个字；连着听的头一个字也可能认错了（“到底干什么”→“底干什么”）
+            for (off in 0..1) {
+                if (h.length < off + 2) break
+                val x = u.indexOf(h.substring(off, off + 2)) - off
+                if (x !in 1..2) continue
+                if (solid(u.take(x)) == 0 || p.lastOrNull() == u[x - 1]) return kept
+                return own.dropLast(drop(own, x).length) + drop(kept, 0)
+            }
+            return kept
+        }
+
+        private fun letters(t: String) = t.filter { it in '\u4e00'..'\u9fff' || it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' }
+        /** 语气字不算数：多一个“嗯”不值得换 */
+        private fun solid(t: String) = t.count { it !in "嗯啊哦呃额唉哎" }
+        /** 去掉前 [n] 个字（标点不算字），再去掉露在最前面的标点 */
+        private fun drop(t: String, n: Int): String {
+            var left = n
+            var i = 0
+            while (left > 0 && i < t.length) if (letters(t[i++].toString()).isNotEmpty()) left--
+            return t.drop(i).trimStart { it in PUNCT || it == ' ' }
+        }
+
         private const val END = "。？！?!."
 
         private val SPACES = Regex("\\s+")

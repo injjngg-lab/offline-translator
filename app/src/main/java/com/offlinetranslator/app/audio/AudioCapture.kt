@@ -130,7 +130,7 @@ class AudioCapture(private val vadModelPath: String) {
     /** 回声消除器跟着本对象，换说话方、重新开始收音都接着用（回声路径基本不变，学好了就一直好） */
     private val canceller = EchoCanceller()
     /** 录音太小声时自动放大（见 [AutoGain]）；跟着本对象，换说话方、重新开始收音接着用 */
-    private val autoGain = AutoGain()
+    private val autoGain = AutoGain(keepHead = true)
     private val lowCut = LowCut()
     /** 现在录音放大了几倍（1 = 没放大），诊断记录用 */
     val inputGain: Float get() = autoGain.gain
@@ -414,7 +414,7 @@ class AudioCapture(private val vadModelPath: String) {
                 },
                 onClosed = { speaking = false; onSpeechEnd() },
                 onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
-                fromStart = holdStart, turn = turn)
+                fromStart = holdStart, turn = turn, head = autoGain::head)
         }
         try {
             if (record != null && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) record.startRecording()
@@ -455,6 +455,7 @@ class AudioCapture(private val vadModelPath: String) {
                     lastEnd = -1L
                     preRoll.reset()
                     line?.reset()
+                    autoGain.dropHead()
                     ev?.reset()
                     history?.reset()
                     force?.reset()

@@ -22,7 +22,8 @@ import kotlin.math.sqrt
  *
  * 和 tests/speech_e2e/app_chain.py 的 AutoGain 同一套规则（AutoGainTest 用同样的例子核对）。
  */
-class AutoGain {
+/** [keepHead] = 记住开头几秒没放大的录音，[head] 用 */
+class AutoGain(private val keepHead: Boolean = false) {
     companion object {
         /** [need] 到这么多算“很小声”（约 −60 dBFS 以下，团播真机通道模拟 −58 dB 中位 72、−61 dB 中位 96），切段说话检测换更低门槛（CutKit） */
         const val FAINT_NEED = 80f
@@ -52,9 +53,44 @@ class AutoGain {
         const val SKIP = 8
         /** 单窗放大后的均方根上限（约 −20 dBFS，比“说话那么响”高 6 dB）：D-031L 从 0.25 降下来，短响放大后不再比人声响 14 dB 把说话检测带偏 */
         const val LIMIT = 0.10f
+        /** 开头这一截最多记这么久（[head]）：倍数从 1 涨到 [MAX] 约 3 秒 */
+        private const val HEAD_WINDOWS = 160
     }
 
     private val band = VoiceBand()
+
+    /** 开始收音以来没放大的录音（只记 [HEAD_WINDOWS] 窗）；[late] = 记满那一刻补平好的，等 [head] 来取 */
+    private var raw: FloatArray? = null
+    private var rawN = 0
+    private var late: FloatArray? = null
+    private var want = 1f
+
+    /**
+     * 开始收音以来的录音按现在该有的倍数一样大地放大（D-002D，12-27 真机“八月初八”没出）：倍数要攒 1 秒、再爬 2 秒才到位，
+     * 开头几个字比后面轻 20～30 dB，稍有一点杂音识别就整个跳过它们。说话检测照旧听逐窗放大的，送识别的换成这一份。
+     * 模拟很小声时开麦就说：英语 212 句词错 29.7 → 26.7%、一个字没出 8 → 1 句，中文 204 句开头 5 个字错 6.2 → 4.5%。
+     * 前 5 秒里随时能取，之后只能再取一次；不用放大时是 null。
+     */
+    fun head(): FloatArray? {
+        val x = raw ?: return late.also { late = null }
+        val k = want
+        if (k <= 1f) return null
+        val out = x.copyOf(rawN)
+        for (a in 0 until rawN step 512) {
+            val b = minOf(a + 512, rawN)
+            var sum = 0.0
+            for (i in a until b) sum += out[i].toDouble() * out[i]
+            val g = minOf(k, LIMIT / maxOf(sqrt(sum / (b - a)).toFloat(), 1e-7f)).coerceAtLeast(1f)
+            for (i in a until b) out[i] = (out[i] * g).coerceIn(-1f, 1f)
+        }
+        return out
+    }
+
+    /** 收音暂停过：前面的录音不接着算，倍数也早到位了 */
+    fun dropHead() {
+        raw = null
+        late = null
+    }
 
     private val rms = FloatArray(SPAN)
     private val ordered = FloatArray(SPAN)
@@ -82,6 +118,9 @@ class AutoGain {
     /** 处理一窗（原地改 [x] 的前 [n] 个采样），返回这一窗结束时的放大倍数 */
     fun push(x: FloatArray, n: Int = x.size): Float {
         if (n <= 0) return gain
+        raw?.let {
+            if (rawN + n <= it.size) { System.arraycopy(x, 0, it, rawN, n); rawN += n } else { late = head(); raw = null }
+        }
         var sum = 0.0
         for (i in 0 until n) sum += x[i].toDouble() * x[i]
         val full = sqrt(sum / n).toFloat()
@@ -98,7 +137,7 @@ class AutoGain {
         java.util.Arrays.sort(ordered, 0, count)
         val top = ordered[count - 1 - count / SKIP]
         val low = ordered[0]
-        var want = 1f
+        want = 1f
         if (count >= MIN_WINDOWS && top > 0f) {
             need = TARGET / top
             want = minOf(need, MAX, NOISE_CEIL / maxOf(low, 1e-7f)).coerceAtLeast(1f)
@@ -108,6 +147,7 @@ class AutoGain {
         boost = if (want >= boost) minOf(want, boost * RISE) else want
         if (hush > HUSH) {
             x.fill(0f, 0, n)
+            raw?.fill(0f, rawN - n, rawN)
             gain = 1f
             return 1f
         }
@@ -128,6 +168,10 @@ class AutoGain {
     }
 
     fun reset() {
+        raw = if (keepHead) FloatArray(HEAD_WINDOWS * 512) else null
+        rawN = 0
+        late = null
+        want = 1f
         count = 0
         pos = 0
         quiet = 0

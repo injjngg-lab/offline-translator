@@ -62,7 +62,7 @@ def scene(lang, text, rng):
 
 def main():
     rng = random.Random(20261225)
-    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": [], "turn": []}
+    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": [], "turn": [], "refill": [], "suspect": []}
     for lang, texts in SCRIPT.items():
         rule = sc.CutRule(lang)
         for i, text in enumerate(texts):
@@ -94,6 +94,21 @@ def main():
         n = 16000 * (1 + 4 * seed) + 777
         f = sc.TurnSense().features(tone(n, seed))
         res["turn"].append({"seed": seed, "samples": n, "frames": len(f), "every": 97, "v": [round(float(v), 4) for v in f.reshape(-1)[::97]]})
+    # 切口补字：一句话切成两段，第二段两种听法各丢、各错几个字
+    for k in range(120):
+        text = rng.choice(["今天到底干什么呀，我们快走别动。", "他说的那个地方，其实我也没去过吧。", "嗯好的，那就明天上午再过来看看。", "你先把门打开然后再说话呀！"])
+        cut = rng.randrange(1, len(text) - 1)
+        prev, own = text[:cut], text[cut:]
+
+        def spoil(t):
+            return "".join(rng.choice("底你我是") if rng.random() < 0.08 else c for c in t if rng.random() > 0.05)
+        kept = "" if rng.random() < 0.1 else spoil(own[rng.choice([0, 0, 1, 2, 3]):])
+        alone = spoil(prev[len(prev) - min(len(prev), rng.choice([0, 0, 1, 2])):] + own)
+        res["refill"].append({"kept": kept, "alone": alone, "prev": prev, "out": sc.Heard.refill(kept, alone, prev)})
+        lo, n = rng.choice([1.0, 3.0]), rng.randrange(0, 9)
+        times = sorted(round(rng.uniform(0, lo + 3), 2) for _ in range(n))
+        tokens = [rng.choice(["好", "吧", "，", "▁", "a"]) for _ in times]
+        res["suspect"].append({"tokens": tokens, "times": times, "lo": lo, "hi": lo + 2, "out": sc.Heard.suspect(tokens, times, lo, lo + 2)})
     assert all(math.isfinite(v) for r in res["vad"] for v in r)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))

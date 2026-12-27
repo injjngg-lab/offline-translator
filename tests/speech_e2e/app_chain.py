@@ -743,6 +743,7 @@ class AutoGain:
         self.z1, self.z2 = np.zeros(2), np.zeros(2)
         # AutoGain.snrDb（D-032L）：放大前、人声频段里最近 8 秒“说话那么响”的窗比最轻的窗高多少 dB；攒不够 1 秒时 None
         self.snr_db = None
+        self.want = 1.0   # 现在该有的倍数（AutoGain.head 用）
         self.need = 1.0   # AutoGain.need：说话那么响的窗要放大多少倍（不封顶）
 
     def push(self, x):
@@ -768,6 +769,7 @@ class AutoGain:
             want = max(min(self.need, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
             self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
+        self.want = want
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
         if self.hush > self.HUSH:
             self.gain = 1.0
@@ -828,7 +830,26 @@ def low_cut(x):
     return y.astype(np.float32)
 
 
-def auto_gain(x, boosts=None, needs=None):
+HEAD_WINDOWS = 160   # AutoGain.HEAD_WINDOWS
+
+
+def level_head(raw, x, wants, now):
+    """AutoGain.head + SampleHistory.rewriteHead：切出一段时（[now] 采样），把开头 5 秒按那时该有的倍数一样大地放大，返回换好开头的 x"""
+    k = min(now // 512, HEAD_WINDOWS, len(wants))
+    want = wants[k - 1] if k else 1.0
+    if want <= 1:
+        return x
+    x = np.array(x, dtype=np.float32)
+    for i in range(0, k * 512, 512):
+        w = raw[i:i + 512]
+        if not x[i:i + 512].any():   # 当成没有声音、已经清零的窗
+            continue
+        g = max(min(want, AutoGain.LIMIT / max(float(np.sqrt(np.mean(w.astype(np.float64) ** 2))), 1e-7)), 1.0)
+        x[i:i + 512] = np.clip(w * g, -1, 1)
+    return x
+
+
+def auto_gain(x, boosts=None, needs=None, wants=None):
     """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身。
     boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。"""
     ag, out = AutoGain(), None
@@ -839,6 +860,8 @@ def auto_gain(x, boosts=None, needs=None):
             boosts.append(ag.base)
             if needs is not None:
                 needs.append(ag.need)
+        if wants is not None:
+            wants.append(ag.want)
         if y is not w:
             if out is None:
                 out = np.array(x, dtype=np.float32)
@@ -933,10 +956,11 @@ def smart_segments(x, lang, rec, ends=None):
     if lang not in _smart:
         _smart[lang] = (sc.TenVad(), sc.CutRule(lang))
     vad, rule = _smart[lang]
-    boosts, needs = [], []
+    boosts, needs, wants = [], [], []
     if LOW_CUT:
         x = low_cut(x)
-    x = np.asarray(auto_gain(x, boosts, needs), dtype=np.float32)
+    raw = np.asarray(x, dtype=np.float32)
+    x = np.asarray(auto_gain(x, boosts, needs, wants), dtype=np.float32)
     if not boosts:
         return []
     usual = 0.42 if lang == "zh" else 0.5
@@ -957,6 +981,8 @@ def smart_segments(x, lang, rec, ends=None):
             continue
         near = last >= 0 and a - last < SR // 20
         lead = a if near or lang != "zh" else max(a - SR * 7 // 10, last, 0)   # 中文句子前面多带 0.7 秒（SmartLine.LEAD_TENTHS）
+        if a < HEAD_WINDOWS * 512 + 3 * SR:
+            x = level_head(raw, x, wants, int(now * SR))
         out.append({"core": x[lead:b], "before": x[max(a - 3 * SR, 0):a] if near else none,
                     "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why})
         last = b
@@ -986,6 +1012,9 @@ def decode_piece(rec, pack, lang, p, prev=""):
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
     t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev)
+    # 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过（两边都不算）：看着像漏了就单独再听一遍，补回来
+    if lang == "zh" and (sc.Heard.suspect(tokens, times, lo, lo + len(core) / SR) if len(before) else not t):
+        t = sc.Heard.refill(t, decode(rec, core)[0], prev if len(before) else "")
     return "" if xm_ghost(rec, t, core) else t
 
 

@@ -295,8 +295,12 @@ class SpeechRecognizer(
         // 英语模型给的时刻比真实晚约 0.27 秒
         val lag = if (lang == Lang.EN) 0.27 else 0.0
         val from = before.size / 16000.0
-        val text = Heard.within(r.tokens, r.timestamps, if (before.isEmpty()) -1.0 else from + lag,
+        var text = Heard.within(r.tokens, r.timestamps, if (before.isEmpty()) -1.0 else from + lag,
             if (after.isEmpty()) Double.MAX_VALUE else from + core.size / 16000.0 + lag, lang == Lang.ZH, prev)
+        // 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过：看着像漏了就单独再听一遍，补回来（约一成多的段）
+        if (lang == Lang.ZH && (if (before.isEmpty()) text.isBlank() else Heard.suspect(r.tokens, r.timestamps, from, from + core.size / 16000.0))) {
+            text = Heard.refill(text, decode(pack, core, lang).text, if (before.isEmpty()) "" else prev)
+        }
         if (ghostZh(pack, text, core)) return ""
         return fixZh(cleanup(text, lang), lang, pack)
     }

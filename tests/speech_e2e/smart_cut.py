@@ -174,6 +174,54 @@ class Heard:
             return first - 1
         return first
 
+    @staticmethod
+    def suspect(tokens, times, lo, hi):
+        """连着前一段一起听，这一段 [lo, hi) 的开头像是被模型跳过了：空了 0.3 秒以上才出字，或者每秒不到 2.5 个字"""
+        at = [t for k, t in zip(tokens, times) if lo <= t < hi and _letters(k)]
+        return not at or at[0] - lo >= 0.3 or len(at) / (hi - lo) < 2.5
+
+    @staticmethod
+    def refill(kept, alone, prev):
+        """中文：[kept] = 连着前一段一起听、按时刻留下的字；[alone] = 只听这一段得到的字；[prev] = 前一段的文字。
+        两份比一下，把被跳过的字补回来。单独听的开头常把切口上那个字又认一遍，先和 prev 的末尾去重"""
+        u, p, h = _letters(alone), _letters(prev), _letters(kept)
+        n = next((n for n in range(min(4, len(u) - 1, len(p)), 0, -1) if p.endswith(u[:n])), 0)
+        u, alone = u[n:], _drop(alone, n)
+        if not h:
+            return alone
+        a, b = len(_solid(u)), len(_solid(h))
+        if a - b >= max(2, 0.15 * b):
+            return alone
+        for off in (0, 1):   # 只少了开头一两个字；连着听的头一个字也可能认错了（“到底干什么”→“底干什么”）
+            run = h[off:off + 2]
+            x = u.find(run) - off
+            if len(run) == 2 and 1 <= x <= 2:
+                if _solid(u[:x]) and p[-1:] != u[x - 1]:
+                    return alone[:len(alone) - len(_drop(alone, x))] + _drop(kept, 0)
+                return kept
+        return kept
+
+
+_SOFT = "嗯啊哦呃额唉哎"
+_CUT_PUNCT = "。？！?!，,、；：;.… "
+
+
+def _letters(t):
+    return re.sub(r"[^\u4e00-\u9fffa-zA-Z0-9]", "", t)
+
+
+def _solid(t):
+    return "".join(c for c in t if c not in _SOFT)
+
+
+def _drop(t, n):
+    """去掉前 n 个字（标点不算字），再去掉露在最前面的标点"""
+    i = 0
+    while n > 0 and i < len(t):
+        n -= 1 if _letters(t[i]) else 0
+        i += 1
+    return t[i:].lstrip(_CUT_PUNCT)
+
 
 def joins(rule, tail, after):
     """SentenceJoin.joins：前一段最后一片和紧接着的一段是不是一句话"""
