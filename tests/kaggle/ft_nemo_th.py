@@ -360,6 +360,8 @@ with open_dict(model.cfg):
         if model.cfg.get(k) is None:   # 12-26 冒烟：这个泰语底子发布时去掉了 train_ds/validation_ds（是 None），自己补一份
             model.cfg[k] = OmegaConf.create({"sample_rate": int(model.cfg.get("sample_rate", 16000)), "trim_silence": False})
         c = model.cfg[k]
+        if c.get("sample_rate") is None:   # 冒烟 2：validation_ds 在但缺 sample_rate，NeMo 建数据集时报错
+            c.sample_rate = int(model.cfg.get("sample_rate", 16000))
         c.manifest_filepath = str(mf)
         c.batch_size = BATCH
         c.shuffle = sh_

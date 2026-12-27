@@ -45,3 +45,11 @@ args={"smoke": true, "name": "th-far-smoke2"}
 # 泰语冒烟 2 又排了 1 小时队，长等取回
 mode=fetch
 wait=300
+# 12-27 冒烟 2 跑到建验证集报错（validation_ds 缺 sample_rate），脚本已补，重跑冒烟
+script=tests/kaggle/ft_nemo_th.py
+slug=ot-ft-th
+tag=th-far-smoke3
+datasets=
+mode=run
+wait=240
+args={"smoke": true, "name": "th-far-smoke3"}
