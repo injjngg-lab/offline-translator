@@ -455,7 +455,10 @@ class SmartCut:
     # 听出换了语言就在停顿处切：又说了 SWITCH_AFTER 秒先听一遍，像是换了，说到 SWITCH_SURE 秒（或又停下）再听一遍，两遍都是才切（SmartCut.SWITCH_*）
     SWITCH_AFTER, SWITCH_SURE, SWITCH_GAP, SWITCH_HEAD = 1.0, 1.7, 0.15, 1.0
 
-    def __init__(self, rule, ask, cut, quiet, score, from_start=False, two_way=False):
+    CAPTION = {"HARD": 8.0, "WAIT_SLOW": 0.8, "TOP_ZH": 0.7}   # 实时字幕（中文）切得快一些：CutPace.CAPTION
+
+    def __init__(self, rule, ask, cut, quiet, score, from_start=False, two_way=False, pace=None):
+        self.__dict__.update(pace or {})   # 切得快慢（CutPace）：盖住同名的默认值
         self.from_start, self.two_way = from_start, two_way
         self.rule, self.ask, self.cut, self.quiet, self.score = rule, ask, cut, quiet, score
         self.pre_roll = self.PRE_ROLL if rule.lang == "zh" or two_way else self.PRE_ROLL_EN
@@ -682,12 +685,12 @@ class SmartCut:
         return out
 
 
-def run(x, probs, lang, recognize, rule=None, turn=None):
-    """整段录音从头跑到尾，识别当作马上出结果。turn = 停顿处只听声音打分（[TurnSense.score]，不识别）。返回 [(从, 到, 下刀时刻, 原因)]（秒）"""
+def run(x, probs, lang, recognize, rule=None, turn=None, pace=None):
+    """整段录音从头跑到尾，识别当作马上出结果。turn = 停顿处只听声音打分（[TurnSense.score]，不识别）；pace = 切得快慢（SmartCut.CAPTION）。返回 [(从, 到, 下刀时刻, 原因)]（秒）"""
     rule = rule or CutRule(lang)
     scorer, todo, cuts = PauseScorer(rule), deque(), []
     c = SmartCut(rule, todo.append, lambda b, e, keep, why: cuts.append((b, e, c.now, why)), lambda lo, hi, w: quietest(x, lo, hi, w),
-                 lambda h, o, e: scorer.score(h, o, e, lambda: x[max(0, int((e - 4) * RATE)):int(e * RATE)]))
+                 lambda h, o, e: scorer.score(h, o, e, lambda: x[max(0, int((e - 4) * RATE)):int(e * RATE)]), pace=pace)
     for p in probs:
         c.window(p)
         while todo:

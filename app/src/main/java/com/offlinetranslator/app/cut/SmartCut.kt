@@ -126,6 +126,15 @@ class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?
 }
 
 /**
+ * 切得快慢（D-006D）：[hard] = 到这么长必须切；[waitSlow] = 像没说完时等多久；[topZh] = 中文句末要多像才回头切。默认是对话用的。
+ * [CAPTION] 实时字幕（只有中文用）：说的人不会停下来等，字幕要跟上。真人视频 60 段对白、60 段带配乐（按停顿切 → 对话的快慢 → 这一组）：
+ * 对白识别错误 18.9 → 17.7 → 17.6%，说完到出字 1.57 → 2.63 → 1.89 秒；配乐 32.1 → 29.6 → 29.8%，2.18 → 4.00 → 2.85 秒。
+ */
+class CutPace(val hard: Double = SmartCut.HARD, val waitSlow: Double = SmartCut.WAIT_SLOW, val topZh: Double = SmartCut.TOP_ZH) {
+    companion object { val CAPTION = CutPace(8.0, 0.8, 0.7) }
+}
+
+/**
  * 按意思切段（D-001D）：说话停下来时先看这句话说完没有，再决定等多久；一直不停地说时，每隔半秒看一眼草稿，
  * 找已经说完的那句的句末回头切；下刀前把左半截单独再认一遍，停在“的、因为、because、the…”上就不切。
  *
@@ -149,6 +158,7 @@ class SmartCut(
     private val fromStart: Boolean = false,
     /** 两种语言轮流说、不知道是谁：停顿前后语种不同就切在停顿处（问法见 [Kind.SWITCH]），[rule] 跟着换（[speak]） */
     private val twoWay: Boolean = false,
+    private val pace: CutPace = CutPace(),
 ) {
     /** [TEXT] = 停顿处只听声音说“没说完”，再认一遍看文字；[SWITCH] = 停顿（[Ask.at]～[Ask.end]）前后是不是换了语言，用 [replySwitch] 交回 */
     enum class Kind { PAUSE, TEXT, SWITCH, DRAFT, LONG, CHECK }
@@ -171,7 +181,7 @@ class SmartCut(
         private set
     private val preRoll = if (rule.lang == "zh" || twoWay) PRE_ROLL_ZH else PRE_ROLL
     /** 段刚开头时回头切要多像句末（中文放低：12-27 真机句末刀从段尾到下刀中位 2.1 秒，回放 24 段对话 0.95→0.8 中位 2.15→1.28 秒，多出的刀盲评切坏率和原来一样） */
-    private val top get() = if (rule.lang == "zh") TOP_ZH else TOP
+    private val top get() = if (rule.lang == "zh") pace.topZh else TOP
     /** 这段里最近一次停顿：停在 [gapEnd]，[gapBegan] 又开口；到 [gapNext] 秒时第 [gapLook] 遍问前后是不是一种语言（无穷大 = 不用问） */
     private var gapEnd = 0.0
     private var gapBegan = 0.0
@@ -289,7 +299,7 @@ class SmartCut(
             ask(Ask(Kind.DRAFT, openFrom, now, epoch))
             if (openFrom < 0) return
         }
-        if (now - openFrom >= HARD) {
+        if (now - openFrom >= pace.hard) {
             if (longAsked < 0) {
                 longAsked = now
                 longSpots = emptyList()
@@ -313,14 +323,14 @@ class SmartCut(
             return true
         }
         if (silence < wait) return false
-        deliver(min(speechEnd + 0.1, now), false, if (wait == WAIT_FAST) "pause-fast" else if (wait == WAIT_SLOW) "pause-slow" else "pause-mid")
+        deliver(min(speechEnd + 0.1, now), false, if (wait == WAIT_FAST) "pause-fast" else if (wait == pace.waitSlow) "pause-slow" else "pause-mid")
         return true
     }
 
     private fun waitFor(kind: Kind, heard: Heard?, end: Double): Double {
-        if (kind == Kind.TEXT) return if (heard != null && rule.finished(heard.text) && score(heard, openFrom, end) >= SCORE_TEXT) WAIT_MID else WAIT_SLOW
+        if (kind == Kind.TEXT) return if (heard != null && rule.finished(heard.text) && score(heard, openFrom, end) >= SCORE_TEXT) WAIT_MID else pace.waitSlow
         val s = if (heard == null) 0.5 else heard.turn?.let { TurnSense.chance(it) } ?: if (heard.text.isBlank()) 0.0 else score(heard, openFrom, end)
-        return if (s >= SCORE_DONE) WAIT_FAST else if (s < SCORE_OPEN) WAIT_SLOW else WAIT_MID
+        return if (s >= SCORE_DONE) WAIT_FAST else if (s < SCORE_OPEN) pace.waitSlow else WAIT_MID
     }
 
     /**

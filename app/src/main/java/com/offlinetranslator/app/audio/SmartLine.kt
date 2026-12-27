@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.audio
 
 import com.offlinetranslator.app.cut.CutKit
+import com.offlinetranslator.app.cut.CutPace
 import com.offlinetranslator.app.cut.FaintGate
 import com.offlinetranslator.app.cut.Heard
 import com.offlinetranslator.app.cut.Quiet
@@ -67,6 +68,8 @@ class SmartLine(
     private val two: TwoWay? = null,
     /** 开始收音以来的录音，前后放大到一样响（[AutoGain.head]）；不用补时是 null */
     private val head: () -> FloatArray? = { null },
+    /** 切得快慢；实时字幕比对话快 */
+    private val pace: CutPace = CutPace(),
 ) {
     private val history = SampleHistory(RATE * HISTORY_SECONDS)
     private val vad: TenVad = kit.newVad()
@@ -96,7 +99,7 @@ class SmartLine(
     var detected = false
         private set
 
-    private val cutter = SmartCut(kit.rule, ::ask, ::cut, ::quietest, { h, open, end -> scorer(h, open, end) }, fromStart, two != null)
+    private val cutter = SmartCut(kit.rule, ::ask, ::cut, ::quietest, { h, open, end -> scorer(h, open, end) }, fromStart, two != null, pace)
 
     private fun kitOf(lang: String?) = two?.kits?.get(lang) ?: kit
     private fun scorer(h: Heard, open: Double, end: Double): Double =
@@ -257,7 +260,7 @@ class SmartLine(
         sinceDraft = if (cutter.open >= 0) minOf(history.fed - b, RATE / 2L).toInt() else 0
         onPiece(SmartPiece(x, before, after, keepOpen, when (why) {
             "pause-fast" -> SmartCut.WAIT_FAST
-            "pause-slow" -> SmartCut.WAIT_SLOW
+            "pause-slow" -> pace.waitSlow
             "pause-mid", "pause-late", "pause-back" -> SmartCut.WAIT_MID
             else -> 0.0
         }.toFloat(), why, now - (history.fed - a) * 1000 / RATE, now - (history.fed - b) * 1000 / RATE, (history.fed - b).toInt(), cutter.said, lang, near))
@@ -275,6 +278,11 @@ class SmartLine(
         drain()
         cutter.finish()
         closeIfDone()
+        release()
+    }
+
+    /** 不要了：停掉后台线程，没切的不交 */
+    fun release() {
         worker.shutdown()
         listener?.shutdown()
     }

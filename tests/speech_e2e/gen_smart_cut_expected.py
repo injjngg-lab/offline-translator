@@ -74,8 +74,10 @@ def main():
                 return "".join(w for w, _ in k).replace("▁", " ").strip(), [w for w, _ in k], [t - b / 16000 for _, t in k]
 
             cuts = sc.run(x, np.array(probs, np.float32), lang, rec, rule)
+            fast = sc.run(x, np.array(probs, np.float32), lang, rec, rule, pace=sc.SmartCut.CAPTION)   # 实时字幕的快慢
             res["cuts"].append({"lang": lang, "seed": i, "tokens": [w for w, _ in toks], "times": [t for _, t in toks], "probs": probs,
-                                "cuts": [{"from": round(b, 4), "to": round(e, 4), "at": round(a, 4), "why": why} for b, e, a, why in cuts]})
+                                "cuts": [{"from": round(b, 4), "to": round(e, 4), "at": round(a, 4), "why": why} for b, e, a, why in cuts],
+                                "caption": [{"from": round(b, 4), "to": round(e, 4), "at": round(a, 4), "why": why} for b, e, a, why in fast]})
             words = [u for w in text.replace("|", " ").split() for u in rule.units(w)]
             for k in range(2, min(len(words), 60), 7):
                 p = rule.model.probs(words[:k], words[k:k + 2])

@@ -1,5 +1,6 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.cut.CutPace
 import com.offlinetranslator.app.cut.CutRule
 import com.offlinetranslator.app.cut.Heard
 import com.offlinetranslator.app.cut.PauseScorer
@@ -147,7 +148,13 @@ class SmartCutMirrorTest {
     }
 
     @Test
-    fun cutsMatchPython() {
+    fun cutsMatchPython() = cutsMatch("cuts", CutPace())
+
+    /** 实时字幕切得快一些（D-006D） */
+    @Test
+    fun captionCutsMatchPython() = cutsMatch("caption", CutPace.CAPTION)
+
+    private fun cutsMatch(key: String, pace: CutPace) {
         for (c in root.getJSONArray("cuts").objects()) {
             val probs = c.getJSONArray("probs").floats()
             val x = tone(probs.size * SmartCut.WINDOW, c.getInt("seed"))
@@ -155,7 +162,7 @@ class SmartCutMirrorTest {
             val todo = ArrayDeque<SmartCut.Ask>()
             val got = ArrayList<Triple<Double, Double, String>>()
             val s = SmartCut(rule(c.getString("lang")), { todo.addLast(it) }, { f, t, _, w -> got.add(Triple(f, t, w)) }, { lo, hi, w -> Quiet.at(x, lo, hi, w) },
-                { h, o, e -> scorer.score(h, o, e) { x.copyOfRange(max(0, ((e - 4) * 16000).toInt()), min(x.size, (e * 16000).toInt())) } })
+                { h, o, e -> scorer.score(h, o, e) { x.copyOfRange(max(0, ((e - 4) * 16000).toInt()), min(x.size, (e * 16000).toInt())) } }, pace = pace)
             for (p in probs) {
                 s.window(p)
                 while (todo.isNotEmpty()) todo.removeFirst().let {
@@ -168,7 +175,7 @@ class SmartCutMirrorTest {
                 }
             }
             s.finish()
-            val want = c.getJSONArray("cuts").objects()
+            val want = c.getJSONArray(key).objects()
             assertEquals("${c.getString("lang")} ${c.getInt("seed")}：$got", want.map { it.getString("why") }, got.map { it.third })
             want.forEachIndexed { i, w ->
                 assertEquals(w.getDouble("from"), got[i].first, 0.002)

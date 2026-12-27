@@ -8,6 +8,9 @@ import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.history.HistoryStore
 import com.offlinetranslator.app.audio.AudioCapture
+import com.offlinetranslator.app.audio.SmartLine
+import com.offlinetranslator.app.audio.SmartPiece
+import com.offlinetranslator.app.cut.CutPace
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelManager
 import com.offlinetranslator.app.mt.AdultContext
@@ -2303,10 +2306,14 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * F6 文件翻译的一句识别：[lang] 给定就按它识别；null 表示两种语言都可能，自动判断（和对话自动模式一样）。
+     * [piece] = 按意思切出来的那一段（[samples] 是它的声音），[prev] = 前一段的原文。
      * 文件翻译时不收音，识别模型和对话共用。声音小时先把 [samples] 原地放大到正常音量（[com.offlinetranslator.app.audio.ClipGain]）。
      */
-    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false, pair: Pair<Lang, Lang>? = null): Pair<Lang, String> {
-        com.offlinetranslator.app.audio.ClipGain.apply(samples)
+    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false, pair: Pair<Lang, Lang>? = null,
+        piece: SmartPiece? = null, prev: String = ""): Pair<Lang, String> {
+        val k = com.offlinetranslator.app.audio.ClipGain.apply(samples)
+        // 两侧多带的声音放大同样多，不然切口处忽大忽小
+        if (piece != null && k > 1f) for (y in listOf(piece.before, piece.after)) for (i in y.indices) y[i] *= k
         // 录音/视频/字幕不是当前这场对话：识别后的纠错也按“文档”规则，不跟对话的亲密语境走（审查 C2，和翻译那半一致）
         var r = AdultContext.documentBlocking {
             var x = if (lang != null) lang to (if (accurate) recognizer.recognizeAccurate(lang, samples) else recognizer.recognize(lang, samples))
@@ -2314,6 +2321,10 @@ class ConversationController(context: Context, val settings: Settings, val model
             // 两种都有（自动判断）：先判断出语言，准确优先时再用这种语言的高质量识别模型重识别一遍
             if (lang == null && accurate && x.second.isNotBlank() && recognizer.hasAccurateModel(x.first)) {
                 x = x.first to recognizer.recognizeAccurate(x.first, samples).ifBlank { x.second }
+            }
+            // 按意思切出来的（字幕，[captionLine]）：切口两侧多带声音一起听再按时刻剪，切口上的字不丢
+            if (piece != null && !accurate && x.first == Lang.ZH && x.second.isNotBlank() && (piece.before.isNotEmpty() || piece.after.isNotEmpty())) {
+                x = x.first to recognizer.recognizePiece(x.first, piece.before, piece.samples, piece.after, prev).ifBlank { x.second }
             }
             x
         }
@@ -2505,6 +2516,21 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 实时字幕、文件翻译用的说话检测（TEN，安装包里带的，不分语言） */
     fun newVad() = com.offlinetranslator.app.cut.CutKit.vad(::cutAsset)
+
+    /**
+     * 实时字幕按意思切段（D-006D）：只有中文用——英语同样量过，准确没好处（20.0 对 19.5%）还慢一点，照旧按停顿切。
+     * 模型没下载、读不出来返回 null，照旧按停顿切。
+     */
+    fun captionLine(lang: Lang, onOpen: () -> Unit, onPiece: (SmartPiece) -> Unit, onClosed: () -> Unit, onDraft: (FloatArray) -> Unit): SmartLine? {
+        if (lang != Lang.ZH || !SMART_CUT || !recognizer.canHearWords(lang)) return null
+        val kit = cutKit(lang) ?: return null
+        recognizer.cutting = true
+        return SmartLine(kit, { x, enough, alive -> recognizer.hearWords(lang, x, enough, alive) }, onOpen, onPiece, onClosed, onDraft, fromStart = false,
+            turn = recognizer.turnScorer(lang) { cutAsset("turn-mvn.bin") }, pace = CutPace.CAPTION)
+    }
+
+    /** 实时字幕正在说的这段（按意思切段时）：和切段共用一次识别 */
+    fun captionDraft(lang: Lang, samples: FloatArray): String = AdultContext.documentBlocking { recognizer.recognizeDraft(lang, samples) }
 
     /** 按意思切段的模型（D-001D，安装包里带的）；读不出来返回 null，照旧按停顿切 */
     private fun cutKit(lang: Lang) = runCatching {

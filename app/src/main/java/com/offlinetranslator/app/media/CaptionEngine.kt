@@ -3,7 +3,10 @@ package com.offlinetranslator.app.media
 import com.offlinetranslator.app.i18n.tr
 
 import android.util.Log
+import com.offlinetranslator.app.audio.AudioCapture
 import com.offlinetranslator.app.audio.AutoGain
+import com.offlinetranslator.app.audio.SmartLine
+import com.offlinetranslator.app.audio.SmartPiece
 import com.offlinetranslator.app.cut.SpeechGate
 import com.offlinetranslator.app.core.CaptionCut
 import com.offlinetranslator.app.core.ConversationController
@@ -27,6 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 实时字幕引擎（R55 V1）：内录到的声音 → 说话检测 → 边听边识别（灰字）→ 停顿或满 6 秒定稿 → 翻译。
  *
  * - 节奏和 caption_bench 的 roll 做法一样（[CaptionCut]）：云端基线出字中位 0.3–0.7 秒。
+ * - 中文改按意思切段（D-006D，[SmartLine]，和对话页同一套，切得快一些）：句子说完才定稿，一直不停地说时在句末回头切。
  * - 灰字用 [LiveCaption.GrayAgreement]：连续两次一致的部分正常显示，新尾巴淡色（不跳，又不多等一拍）。
  * - 识别只有一个“工人”：上一次没识别完，这一拍灰字就跳过；定稿排队，不会丢。
  * - 翻译走 [ConversationController.translateDetached]：按“文档”规则，不进亲密语境（R52★，普通视频不外溢），
@@ -118,6 +122,19 @@ class CaptionEngine(
     private var prePos = 0
     private var preFull = false
 
+    /** 中文按意思切段用的那条路（D-006D）；不是中文、模型没下载时是 null，照旧按停顿切。[feed] 和 [close] 不在一个线程，用 [lineLock] */
+    private var line: SmartLine? = null
+    /** 上次给哪种语言试过建 [line]：建不出来不用每窗都试 */
+    private var lineFor: Lang? = null
+    private val lineLock = Any()
+    /** 按意思切段时有没有人正在说 */
+    @Volatile private var lineOpen = false
+    /** 前一段定稿的原文：紧接着切开的下一段拿它对切口上的字 */
+    private var lastFinal = ""
+
+    /** 等着定稿的一段；[piece] = 按意思切出来的 */
+    private class Clip(val samples: FloatArray, val piece: SmartPiece? = null)
+
     /** 没定稿的这段 */
     private var open = FloatArray(CaptionCut.RATE * 8)
     private var openN = 0
@@ -136,7 +153,7 @@ class CaptionEngine(
     private val trLock = kotlinx.coroutines.sync.Mutex()
     @Volatile private var skipped = 0
     @Volatile private var keptAll = 0
-    private val finals = Channel<FloatArray>(Channel.UNLIMITED)
+    private val finals = Channel<Clip>(Channel.UNLIMITED)
     private var agree = LiveCaption.GrayAgreement(spoken.code)
     /** 正在说的这段的译文草稿（R68 同传式：说到半句就出译文，出了不再改）；和对话页共用 [LiveDraft]。每段一个，定稿时收尾换新 */
     private var draft: LiveDraft? = null
@@ -154,11 +171,11 @@ class CaptionEngine(
 
     init {
         scope.launch {
-            for (seg in finals) {
+            for (clip in finals) {
                 val times = segTimes.poll() ?: System.currentTimeMillis().let { longArrayOf(it, it) }
                 // 识别跟不上、后面已经又排了两段以上（手机慢，或拖了进度条后一下子换了内容）：
                 // 放下最旧的这段，先做新的——实时字幕宁可少一句，也不能越落越远
-                if (seg.isNotEmpty() && pendingFinals > MAX_WAITING_FINALS) {
+                if (clip.samples.isNotEmpty() && pendingFinals > MAX_WAITING_FINALS) {
                     finalDone()
                     droppedFinals++
                     synchronized(draftLock) { draft = null }
@@ -167,7 +184,7 @@ class CaptionEngine(
                 }
                 // 一段出了意外不能让后面的都停：记下来，接着做下一段
                 val before = pendingFinals
-                runCatching { finalize(seg, times) }.onFailure {
+                runCatching { finalize(clip, times) }.onFailure {
                     if (it is kotlinx.coroutines.CancellationException) throw it
                     Log.w(TAG, "字幕这一段处理出错，跳过", it)
                     if (pendingFinals >= before) finalDone()
@@ -187,7 +204,41 @@ class CaptionEngine(
         }
     }
 
+    /** 语言变了就换切段的路：中文按意思切，其他照旧。返回 true = 这一窗已经交给按意思切的那条路 */
+    private fun smart(w: FloatArray): Boolean = synchronized(lineLock) {
+        if (closed) return true
+        val lang = spoken
+        if (lineFor != lang) {
+            lineFor = lang
+            line?.finish()
+            line = null
+            lineOpen = false
+            val next = controller.captionLine(lang,
+                onOpen = { lineOpen = true; segOpenAt = System.currentTimeMillis() - 500 },
+                onPiece = { p ->
+                    val now = System.nanoTime() / 1_000_000
+                    segOpenAt = System.currentTimeMillis() - (now - p.startMs)
+                    submitFinal(p.samples, p)
+                    segOpenAt = System.currentTimeMillis() - (now - p.endMs)
+                },
+                onClosed = { lineOpen = false },
+                onDraft = { x -> if (busy.compareAndSet(false, true)) gray(x, smart = true) })
+            if (next != null) {
+                // 按停顿切的那条路没说完的先交出去，状态清掉
+                if (speaking && openN > CaptionCut.MIN_FINAL_MS * CaptionCut.RATE / 1000) submitFinal(open.copyOf(openN))
+                openN = 0; speaking = false; highSeen = false; tailOnly = false; prePos = 0; preFull = false
+                gateHigh.reset(); gateLow.reset()
+                line = next
+            }
+        }
+        val l = line ?: return false
+        autoGain.push(w)
+        l.push(w, w.size, autoGain.boost >= AudioCapture.QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED)
+        true
+    }
+
     private fun onWindow(w: FloatArray) {
+        if (smart(w)) return
         val p = ten.window(w.copyOf().also { autoGain.push(it) })
         gateHigh.push(p) // 只用“有没有在说话”，段落自己切
         gateLow.push(p)
@@ -239,25 +290,31 @@ class CaptionEngine(
         if (sinceTick >= CaptionCut.TICK_MS * CaptionCut.RATE / 1000) {
             if (openN >= CaptionCut.MIN_GRAY_MS * CaptionCut.RATE / 1000 && busy.compareAndSet(false, true)) {
                 sinceTick = 0
-                val clip = open.copyOf(openN)
-                scope.launch {
-                    try {
-                        val lang = spoken
-                        val t0 = System.currentTimeMillis()
-                        // 喘息、尖叫这类没有内容的声音：当成什么都没听到（不显示、不送翻译）
-                        val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
-                            .let { if (LiveCaption.isNoise(it, lang.code)) "" else it }
-                        grayAsrMs = System.currentTimeMillis() - t0
-                        if (!closed) {
-                            val (s0, t) = synchronized(agreeLock) { agree.feed(text) }
-                            val s = withHeld(s0)
-                            _view.value = _view.value.copy(grayStable = s, grayTail = t, status = "")
-                            maybeDraft(text, lang)
-                        }
-                    } finally {
-                        busy.set(false)
-                    }
+                gray(open.copyOf(openN), smart = false)
+            }
+        }
+    }
+
+    /** 正在说的这段出一次灰字（调用方已经占住 [busy]，做完放开）；[smart] = 按意思切段，和切段共用一次识别 */
+    private fun gray(clip: FloatArray, smart: Boolean) {
+        val no = segCount
+        scope.launch {
+            try {
+                val lang = spoken
+                val t0 = System.currentTimeMillis()
+                // 喘息、尖叫这类没有内容的声音：当成什么都没听到（不显示、不送翻译）
+                val text = LiveCaption.dropFillers(runCatching { if (smart) controller.captionDraft(lang, clip) else controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
+                    .let { if (LiveCaption.isNoise(it, lang.code)) "" else it }
+                grayAsrMs = System.currentTimeMillis() - t0
+                // 按意思切段是回头切的：认到一半这段切走了，这次的灰字里有已经定稿的字，不要了
+                if (!closed && !(smart && no != segCount)) {
+                    val (s0, t) = synchronized(agreeLock) { agree.feed(text) }
+                    val s = withHeld(s0)
+                    _view.value = _view.value.copy(grayStable = s, grayTail = t, status = "")
+                    maybeDraft(text, lang)
                 }
+            } finally {
+                busy.set(false)
             }
         }
     }
@@ -267,11 +324,15 @@ class CaptionEngine(
         open[openN++] = x
     }
 
-    private fun submitFinal(seg: FloatArray) {
+    /** 交出去过几段 */
+    @Volatile private var segCount = 0
+
+    private fun submitFinal(seg: FloatArray, piece: SmartPiece? = null) {
+        segCount++
         val now = System.currentTimeMillis()
         segTimes.add(longArrayOf(if (seg.isEmpty() || segOpenAt == 0L) now else segOpenAt, now))
         pendingFinalsN.incrementAndGet()
-        finals.trySend(seg)
+        finals.trySend(Clip(seg, piece))
     }
 
     /**
@@ -348,7 +409,8 @@ class CaptionEngine(
     }
 
     /** [times] = 这段话开始、排进队列（说完/强制切）的时间，诊断记录用 */
-    private suspend fun finalize(seg: FloatArray, times: LongArray = longArrayOf(0, 0)) {
+    private suspend fun finalize(clip: Clip, times: LongArray) {
+        val seg = clip.samples
         val startAt = System.currentTimeMillis()
         // 定稿要等灰字那次识别做完（识别器同一时间只做一件事）
         // 空段 = 碎句等不到下一句，直接把它上屏
@@ -357,9 +419,10 @@ class CaptionEngine(
             try {
                 // 自动判断语言：传 null = 在我的语言和对方语言之间判（ConversationController.recognizeClip）
                 val t0 = System.currentTimeMillis()
-                val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal) }
+                val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal, piece = clip.piece, prev = lastFinal) }
                     .getOrDefault(spoken to "")
                 finalAsrMs = System.currentTimeMillis() - t0
+                lastFinal = heard
                 if (lang != spoken && heard.isNotBlank()) switchLang(lang)
                 LiveCaption.dropFillers(heard.trim(), lang.code).let { if (LiveCaption.isNoise(it, lang.code)) { noiseDropped++; "" } else it }
             } finally {
@@ -394,7 +457,7 @@ class CaptionEngine(
                 // 正在说下一句就等它定稿时一起上；最多再等 8 秒
                 repeat(16) {
                     if (heldFragment != text) return@launch
-                    if (pendingFinals == 0 && openN == 0) { submitFinal(FloatArray(0)); return@launch }
+                    if (pendingFinals == 0 && openN == 0 && !lineOpen) { submitFinal(FloatArray(0)); return@launch }
                     kotlinx.coroutines.delay(500)
                 }
                 if (heldFragment == text) submitFinal(FloatArray(0))
@@ -557,6 +620,7 @@ class CaptionEngine(
             "segErrors" to segErrors, "skipped" to skipped, "keptAll" to keptAll, "polished" to polished, "polishSkipped" to polishSkipped, "polishLate" to polishLate,
         ))
         closed = true
+        synchronized(lineLock) { line?.release(); line = null }
         finals.close()
         scope.cancel()
     }

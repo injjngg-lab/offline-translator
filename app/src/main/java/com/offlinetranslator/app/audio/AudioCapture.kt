@@ -36,7 +36,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         private const val WINDOW = 512
 
         /** 录音自动放大到这么多倍以上算很小声：说话检测放低门槛（[SpeechTracks]，按意思切段时 [com.offlinetranslator.app.cut.CutKit.threshold]） */
-        private const val QUIET_GAIN = 4f
+        const val QUIET_GAIN = 4f
         /** 交给说话检测和识别前先滤掉 120 Hz 以下（见 [LowCut]）；音量条仍按原始声音画 */
         @Volatile var LOW_CUT = true
 
