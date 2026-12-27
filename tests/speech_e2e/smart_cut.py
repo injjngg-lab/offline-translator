@@ -494,6 +494,7 @@ class SmartCut:
                 self.draft_busy = False
                 return
             best = max(sp, key=lambda z: z[1])
+            self.tail = best[2] if self.rule.lang == "zh" else None   # 英语没量过，不查
             self.ask(("check", self.open, best[0], self.epoch, best[0]))
         elif kind == "long":
             words = heard.words if heard else []
@@ -510,6 +511,8 @@ class SmartCut:
                 self._deliver(self.quiet(to - 4, to - 0.2, 0.096), True, "long-gap")
         else:
             whole = heard is not None and self.rule.finished(heard.text)
+            if whole and not self.long_spots and self.tail and self.rule.units(heard.text)[-1] != self.tail:
+                whole = False   # 草稿和单独听左半句，句尾的字对不上：多半漏字、听错了，先不切
             if self.long_spots:
                 self.long_next += 1
                 if whole:
@@ -571,7 +574,7 @@ class SmartCut:
             s += self.DIP * (0.5 - min([1.0] + self.recent[max(a, self.frames - 1024):b]))
             if s < need or (not must and any(abs(at - z) < 0.2 for z in self.rejected)):
                 continue
-            out.append((at, s))
+            out.append((at, s, left[-1] if left else ""))
         return out
 
 

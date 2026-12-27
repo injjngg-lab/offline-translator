@@ -114,7 +114,8 @@ class SmartCut(
     /** 打分还没回来、人又接着说了的那次停顿：停在 [end]，停了 [gap] 秒，[began] 又开口，那时这段说了 [said] 秒 */
     private class Missed(val end: Double, val gap: Double, val began: Double, val said: Double)
 
-    private class Spot(val at: Double, val score: Double)
+    /** [tail] = 刀左边最后一个字（词） */
+    private class Spot(val at: Double, val score: Double, val tail: String)
 
     private val preRoll = if (rule.lang == "zh") PRE_ROLL_ZH else PRE_ROLL
     /** 段刚开头时回头切要多像句末（中文放低：12-27 真机句末刀从段尾到下刀中位 2.1 秒，回放 24 段对话 0.95→0.8 中位 2.15→1.28 秒，多出的刀盲评切坏率和原来一样） */
@@ -132,6 +133,8 @@ class SmartCut(
     @Volatile private var epoch = 0
     private var draftBusy = false
     private var longAsked = -1.0
+    /** 正在复核的那一刀，草稿里左边最后一个字；null = 不查 */
+    private var tail: String? = null
     private val rejected = ArrayDeque<Double>()
     private var longSpots: List<Spot> = emptyList()
     private var longNext = 0
@@ -260,6 +263,7 @@ class SmartCut(
             Kind.DRAFT -> {
                 val best = heard?.let { h -> spots(h.words, a.to, false).maxByOrNull { it.score } }
                 if (best == null) { draftBusy = false; return }
+                tail = best.tail.takeIf { rule.lang == "zh" }   // 英语没量过，不查
                 ask(Ask(Kind.CHECK, openFrom, best.at, epoch, best.at))
             }
             Kind.LONG -> {
@@ -274,7 +278,9 @@ class SmartCut(
                 } else ask(Ask(Kind.CHECK, openFrom, longSpots[0].at, epoch, longSpots[0].at))
             }
             Kind.CHECK -> {
-                val whole = heard != null && rule.finished(heard.text)
+                // 草稿和单独听左半句，句尾的字对不上：多半漏字、听错了，先不切（吵的时候草稿换小米后切坏 26%，加这条 23%；安静 13.6→11.7%，等待多 0.1～0.3 秒）
+                val whole = heard != null && rule.finished(heard.text) &&
+                    (longSpots.isNotEmpty() || tail == null || rule.units(heard.text).last() == tail)
                 if (whole) said = heard!!.text
                 if (longSpots.isNotEmpty()) {
                     if (longNext == 0) longSaid = heard?.text.orEmpty()
@@ -357,7 +363,7 @@ class SmartCut(
             if (s < need) continue
             // 必须切时，否掉过的位置也留着备用
             if (!any && rejected.any { abs(at - it) < 0.2 }) continue
-            out.add(Spot(at, s))
+            out.add(Spot(at, s, units[k].lastOrNull().orEmpty()))
         }
         return out
     }
