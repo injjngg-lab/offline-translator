@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LANGS = ["zh", "en", "vi", "th", "lo", "ja", "ko"]
-KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult", "sound", "scene", "acr", "sound_max", "asr_scene", "ph", "mis"]
+KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult", "sound", "scene", "acr", "sound_max", "asr_scene", "ph", "mis", "pl"]
 
 
 def main():
@@ -21,6 +21,7 @@ def main():
     entries, cases = [], []
     seen_forms = {}
     ph = json.loads((HERE / "ph.json").read_text(encoding="utf-8")) if (HERE / "ph.json").exists() else {}
+    pl = json.loads((HERE / "plain_pick.json").read_text(encoding="utf-8")) if (HERE / "plain_pick.json").exists() else {}
     # 删掉过的写法不许再加回同一条（用户 12-23“以前删掉的词也不会再被收回来”）；要换个意思收，另开一条带对的译文
     removed = {(r["src"], r["form"].lower(), r["id"]) for r in json.loads((HERE / "removed.json").read_text(encoding="utf-8"))}
     sys.path.insert(0, str(HERE.parent))
@@ -49,6 +50,9 @@ def main():
                 seen_forms[k] = e["id"]
             if ph.get(e["id"]):   # D-008W：译成这些语言时快模型用占位符（pick_ph.py 按实测定）
                 ent["ph"] = ph[e["id"]]
+            pls = [t for t in pl.get(e["id"], ()) if t not in ent.get("ph", ()) and ent.get("plain")]
+            if pls:   # D-010W：译成这些语言时不用占位符的换成中文普通说法（pick_plain.py 按 API 盲评定）
+                ent["pl"] = pls
             if ent["forms"]:
                 entries.append(ent)
             tgts = [t for t in LANGS if t != lang and t in e["tr"]] if lang == "zh" else ["zh"]

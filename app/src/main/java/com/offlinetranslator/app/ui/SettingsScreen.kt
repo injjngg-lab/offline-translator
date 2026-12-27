@@ -81,6 +81,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -145,6 +146,7 @@ fun SettingsScreen(
     var silence by remember { mutableFloatStateOf(s.silenceFor(listOf(s.myLang, s.partnerLang))) }
     var pttTail by remember { mutableFloatStateOf(s.pttTailSeconds) }
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
+    var readAuto by remember { mutableStateOf(s.readAuto) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
@@ -162,7 +164,8 @@ fun SettingsScreen(
     var enNoisyFast by remember { mutableStateOf(s.enNoisyFast) }
     var enNoisyMenu by remember { mutableStateOf(false) }
     var uiLangMenu by remember { mutableStateOf(false) }
-    var useContext by remember { mutableStateOf(s.translateWithContext) }
+    var ctxTurns by remember { mutableIntStateOf(s.contextTurns) }
+    var ctxMenu by remember { mutableStateOf(false) }
     var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var showDraftGray by remember { mutableStateOf(s.showDraftGray) }
@@ -231,6 +234,7 @@ fun SettingsScreen(
         w.put(if (silenceAuto) null else silence, s.silenceCustom) { s.silenceCustom = it }
         w.put(pttTail, s.pttTailSeconds) { s.pttTailSeconds = it }
         w.put(speed, s.ttsSpeed) { s.ttsSpeed = it }
+        w.put(readAuto, s.readAuto) { s.readAuto = it }
         // 和对话页的“朗读”一样：打开时先把朗读模型加载好，关掉时停掉正在念的
         w.put(speak, s.speakEnabled) { controller.setSpeakEnabled(it) }
         w.put(autoSwitch, s.autoSwitch) { s.autoSwitch = it }
@@ -245,7 +249,7 @@ fun SettingsScreen(
         w.put(fastShort, s.fastShortInHigh) { s.fastShortInHigh = it }
         w.put(enAsr, s.enAsrMode) { s.enAsrMode = it }
         w.put(enNoisyFast, s.enNoisyFast) { s.enNoisyFast = it }
-        w.put(useContext, s.translateWithContext) { s.translateWithContext = it }
+        w.put(ctxTurns, s.contextTurns) { s.contextTurns = it }
         w.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
         w.put(showTiming, s.showTiming) { s.showTiming = it }
         w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
@@ -565,6 +569,15 @@ fun SettingsScreen(
                                 valueRange = 0.6f..1.6f,
                                 valueText = "%.1f×".format(speed),
                             )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("朗读落后时自动加快"),
+                                subtitle = if (readAuto) tr("前面还有没念完的就念快一点，最快 1.5 倍，不删内容；重播、常用句不加速")
+                                    else tr("一直按上面的朗读语速念，话多时会越落越多"),
+                                icon = Icons.Outlined.Speed,
+                                checked = readAuto,
+                                onCheckedChange = { readAuto = it },
+                            )
                         }
                         // 耳机同传（R89）：旁听时戴耳机，对方一边说、耳机里一边念
                         SettingsGroup(tr("耳机同传（旁听时）")) {
@@ -615,14 +628,19 @@ fun SettingsScreen(
                                 onCheckedChange = { intimateMode = it },
                             )
                             RowDivider()
-                            SwitchRow(
-                                title = tr("翻译时参考前两句"),
-                                subtitle = if (useContext) tr("结合刚说过的两句来翻，整句意思更准，每句只多花一点点时间")
-                                else tr("每句单独翻译，最快"),
+                            // 用户 12-26“设置里可选前文几句结合”
+                            SettingRow(
+                                title = tr("翻译时参考前文"),
+                                subtitle = when {
+                                    ctxTurns == com.offlinetranslator.app.core.Settings.CONTEXT_AUTO -> tr("快速档带前 2 句、高质量档带前 5 句：各自测下来最准")
+                                    ctxTurns > 0 -> tr("结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点")
+                                    else -> tr("每句单独翻译，最快")
+                                },
                                 icon = Icons.Outlined.Speed,
-                                checked = useContext,
-                                onCheckedChange = { useContext = it },
-                            )
+                                onClick = { ctxMenu = true },
+                            ) {
+                                Text(ctxTurnsName(ctxTurns), color = AppColors.Primary, fontSize = AppType.body)
+                            }
                             RowDivider()
                             // 我的词表（R70，用户 12-22“也可以手动添加”）
                             var myWordsOpen by remember { mutableStateOf(false) }
@@ -1241,6 +1259,33 @@ fun SettingsScreen(
         )
     }
 
+    if (ctxMenu) {
+        AlertDialog(
+            onDismissRequest = { ctxMenu = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(tr("翻译时参考前文")) },
+            text = {
+                Column {
+                    com.offlinetranslator.app.core.Settings.CONTEXT_CHOICES.forEach { v ->
+                        val sel = v == ctxTurns
+                        Row(
+                            Modifier.fillMaxWidth().clickable { ctxTurns = v; ctxMenu = false }
+                                .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(ctxTurnsName(v) + if (v == com.offlinetranslator.app.core.Settings.CONTEXT_DEFAULT) tr("（推荐）") else "",
+                                Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text)
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { ctxMenu = false }) { Text(tr("关闭")) } },
+        )
+    }
+
     if (earSpeedMenu) {
         AlertDialog(
             onDismissRequest = { earSpeedMenu = false },
@@ -1686,4 +1731,11 @@ private fun CaptionSettings(context: android.content.Context) {
             )
         }
     }
+}
+
+/** 带前文几句的显示名 */
+private fun ctxTurnsName(n: Int): String = when {
+    n == com.offlinetranslator.app.core.Settings.CONTEXT_AUTO -> tr("自动")
+    n == 0 -> tr("不参考")
+    else -> tr("前 {0} 句", n)
 }

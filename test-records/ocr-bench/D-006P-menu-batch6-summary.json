@@ -1,0 +1,72 @@
+{
+ "zh": {
+  "items": 152,
+  "exact_hits": 79,
+  "groups": 16,
+  "fallback_groups": 0,
+  "chrf_single": 41.37,
+  "chrf_batch": 41.21,
+  "ms_single": 827,
+  "ms_batch": 812
+ },
+ "en": {
+  "items": 148,
+  "exact_hits": 83,
+  "groups": 14,
+  "fallback_groups": 0,
+  "chrf_single": 38.01,
+  "chrf_batch": 38.59,
+  "ms_single": 659,
+  "ms_batch": 779
+ },
+ "ja": {
+  "items": 152,
+  "exact_hits": 69,
+  "groups": 16,
+  "fallback_groups": 0,
+  "chrf_single": 39.97,
+  "chrf_batch": 38.66,
+  "ms_single": 1097,
+  "ms_batch": 1190
+ },
+ "vi": {
+  "items": 151,
+  "exact_hits": 96,
+  "groups": 12,
+  "fallback_groups": 0,
+  "chrf_single": 41.56,
+  "chrf_batch": 44.46,
+  "ms_single": 1055,
+  "ms_batch": 1071
+ },
+ "ko": {
+  "items": 151,
+  "exact_hits": 75,
+  "groups": 15,
+  "fallback_groups": 0,
+  "chrf_single": 47.52,
+  "chrf_batch": 39.87,
+  "ms_single": 988,
+  "ms_batch": 1132
+ },
+ "th": {
+  "items": 150,
+  "exact_hits": 85,
+  "groups": 14,
+  "fallback_groups": 0,
+  "chrf_single": 36.18,
+  "chrf_batch": 31.17,
+  "ms_single": 1338,
+  "ms_batch": 1341
+ },
+ "lo": {
+  "items": 147,
+  "exact_hits": 72,
+  "groups": 16,
+  "fallback_groups": 0,
+  "chrf_single": 37.93,
+  "chrf_batch": 35.46,
+  "ms_single": 1655,
+  "ms_batch": 1415
+ }
+}

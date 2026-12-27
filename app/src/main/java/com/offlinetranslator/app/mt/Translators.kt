@@ -139,6 +139,9 @@ class OfflineTranslator(
     /** R60 文件翻译“准确优先”：这期间不交给 VoxNexus 快速小模型，一律混元（带上文）。调用方在 mtLock 里设、用完复位 */
     @Volatile var preferQuality = false
 
+    /** 对话气泡“换个译法”：高质量档的短句平常交给 1.8B，这时也换成 7B（不然换来换去还是同一个模型）。调用方在 mtLock 里设、用完复位 */
+    @Volatile var preferBig = false
+
     /** 实时字幕“速度优先”（用户 12-22 真机“太慢了”）：高质量档也交给留着的 1.8B（加载了的话），不等 7B。调用方在 mtLock 里设、用完复位 */
     @Volatile var preferFast = false
 
@@ -338,7 +341,7 @@ class OfflineTranslator(
      */
     private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean, menu: Boolean = false, photo: Boolean = false): Long {
         val fast = fastHandle
-        val useFast = fast != 0L && (preferFast || !adult && (photo && PHOTO_FAST || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS))
+        val useFast = fast != 0L && !preferBig && (preferFast || !adult && (photo && PHOTO_FAST || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS))
         // 老挝语专用模型（D-009L 第 2 批实测，口语对话 COMET，裸跑）：
         // 老挝→中 MiLMMT-4B 87.2 / 1.8B 77.0 / 7B 82.9（亲密台词 77.0 / 67.3 / 72.1）→ 不分档位、不分语境都用它；
         // 中→老挝 MiLMMT-4B 83.4 / 1.8B 69.5 / 7B 84.4（亲密 75.2 / 64.0 / 77.6）→ 本来由 1.8B 翻时（标准档、高质量档的短句）用它，7B 照旧
@@ -373,7 +376,7 @@ class OfflineTranslator(
     /** 不按老挝语专用模型时本来该用的混元模型（高质量档短句给 1.8B，其余给主模型） */
     private fun mainFor(piece: String, from: Lang, adult: Boolean): Long {
         val fast = fastHandle
-        val useFast = fast != 0L && (preferFast || !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
+        val useFast = fast != 0L && !preferBig && (preferFast || !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         lastModel = (if (useFast) fastPath else loadedPath)?.let { File(it).name.removeSuffix(".gguf") }
         return if (useFast) fast else handle
     }
@@ -555,7 +558,7 @@ class OfflineTranslator(
             NewWords.phUsed++
             if (out == null && !cancelRequested) {
                 NewWords.phLost++   // 重翻多花一句的时间，次数进诊断记录
-                out = vnxRun(v, NewWords.mixFor(piece, from, to), emptyList(), from, to, adult, ctx, onText)
+                out = vnxRun(v, NewWords.mixPlFor(piece, from, to), emptyList(), from, to, adult, ctx, onText)
             }
         }
         if (out == null || unusable(out, piece)) return null
@@ -616,7 +619,7 @@ class OfflineTranslator(
         if (h != 0L && h == loHandle) return emptyList()   // MiLMMT 只按模型卡的格式测过，不带上文
         if (from != Lang.ZH && to != Lang.ZH) return emptyList()
         val big = h == handle && h != fastHandle && (loadedPath?.let { File(it).length() } ?: 0L) > BIG_MODEL_BYTES
-        val lines = if (big || history.isEmpty()) emptyList() else contextLines(history, from, adult)
+        val lines = if (big || history.isEmpty()) emptyList() else contextLines(history, from, adult, settings.hqContextTurns)
         // 同一轮话前面已定稿的部分（D-015，见 TurnWindow）：7B 也带——这句话的前半截，不带就是把半句话单独翻
         return lines + leadLines(lead, from, adult)
     }
@@ -899,7 +902,7 @@ class OfflineTranslator(
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
                 // D-002N：对话里新起的一句带上前两句一起翻（长段后面几段有 lead / seam，走各自的办法）
                 val vctx = if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
-                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from) else null
+                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns) else null
                 val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult, vctx) { part0 ->
                     val part = part0.trimStart()
                     if (part.isNotEmpty()) {
@@ -1144,7 +1147,7 @@ class OfflineTranslator(
         private fun contextPrompt(text: String, to: Lang, context: List<String>): String =
             context.joinToString("\n") + "\n参考上面的信息，把下面的文本翻译成${to.chineseName}，注意不需要翻译上文，也不要额外解释：\n" + text
 
-        /** 带几句上文 */
+        /** 默认带几句上文（设置里可改，[com.offlinetranslator.app.core.Settings.contextTurns]） */
         const val CONTEXT_TURNS = 2
         /** 每句上文最多多少个字（英文等按 3 个字母算 1），太长的截掉开头，省得读提示词变慢 */
         const val CONTEXT_MAX_UNITS = 40
@@ -1154,7 +1157,7 @@ class OfflineTranslator(
          * 这句不按成人语境翻（[adult] 为 false）时，带成人说法的上文不要：免得亲密语气被带进普通对话（真机出过成人对话后念机场广播被译成“情侣们”）。
          * 同一句话分成几段翻时，每段带同样的上文（不把前面的分段当上文）。
          */
-        fun contextLines(history: List<Turn>, from: Lang, adult: Boolean): List<String> {
+        fun contextLines(history: List<Turn>, from: Lang, adult: Boolean, turns: Int = CONTEXT_TURNS): List<String> {
             val g = TermGlossary.current
             return history.mapNotNull { t ->
                 val line = when {
@@ -1164,7 +1167,7 @@ class OfflineTranslator(
                 }?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
                 val isAdult = g != null && (g.isAdult(t.source, t.from) || g.isAdult(line, from))
                 if (!adult && isAdult) null else line
-            }.takeLast(CONTEXT_TURNS).map { tail(it, from) }
+            }.takeLast(turns.coerceAtLeast(0)).map { tail(it, from) }
         }
 
         /** 同一轮话已定稿部分当上文：普通对话里不带成人说法的（同 [contextLines] 的规则），空的不带 */

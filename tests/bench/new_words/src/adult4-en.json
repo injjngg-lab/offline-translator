@@ -1508,7 +1508,8 @@
    "zh": "别停"
   },
   "adult": true,
-  "ex": []
+  "ex": [],
+  "context": "\\b(faster|harder|deeper|baby|fuck(ing)?|cock|pussy|cum|come|feels? (so )?good|right there|keep going|moan(ing)?)\\b"
  },
  {
   "id": "vst-en-00146",
@@ -5799,7 +5800,8 @@
   "ex": []
  },
  {
-  "id": "vst-en-00575", "drop": true,
+  "id": "vst-en-00575",
+  "drop": true,
   "src": "en",
   "cat": "直播交友性工作与网络用语补充",
   "forms": [
