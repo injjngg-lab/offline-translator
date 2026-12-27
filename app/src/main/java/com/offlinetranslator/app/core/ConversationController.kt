@@ -2666,12 +2666,12 @@ class ConversationController(context: Context, val settings: Settings, val model
                 turn = merged.turn
                 val committedNow = synchronized(holdLock) {
                     turn.admit(samples, ov, cut = openEnded(seg, from, heard), next = heard, gapMs = seg.smart?.let { it.startMs - turn.endMs } ?: 0L)
-                        .also { seg.smart?.let { p -> turn.endMs = p.endMs } }
+                        .also { seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen } }
                 }
                 keepChunks = if (committedNow) merged.committed + DraftRules.dropCarried(merged.openChunks, turn.carryOut) else merged.committed
             } else {
                 turn = TurnWindow(from, to, ends = if (seg.smart != null) joiner(from) else null)
-                seg.smart?.let { p -> turn.endMs = p.endMs }
+                seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen }
                 // 紧接着上一个气泡的必切点：上一个气泡的原文留给切口去重用
                 if (ov > 0) lastSource?.takeIf { it.first == side }?.let { turn.seamTail = it.second; turn.tailCut = true }
                 if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(samples, ov, cut = openEnded(seg, from, heard)) }

@@ -168,7 +168,7 @@ def smart_steps(pieces, texts, rule, lang, carry_old=False):
     carry_old：D-037L 之前的接法（中文没句号整段当半句、上限 60 字、可连环接），做对照用"""
     import seam_merge
     import smart_cut as sc
-    steps, committed, tail, end, carry = [], [], "", -10 * SR, ""
+    steps, committed, tail, end, carry, why = [], [], "", -10 * SR, "", ""
     for i, (p, (t, dt)) in enumerate(zip(pieces, texts)):
         t = t.strip()
         if tail and t:
@@ -176,7 +176,9 @@ def smart_steps(pieces, texts, rule, lang, carry_old=False):
             chained = bool(carry) and half.startswith(carry) and not carry_old   # 接上来的半句整片还没说完：不再往下接（D-037L）
             carry = ""
             zh_max = 60 if carry_old else 20
-            if not chained and (p["b"] - end) / SR < 2 and sc.joins(rule, tail, t) and (len(half) <= zh_max if lang == "zh" else len(half.split()) <= 40):
+            # 中文上一段在真停顿处切的（pause-*，人至少停了 0.45 秒）、半句又收得住：不接（TurnWindow.endPaused，12-27 真机 cb24401）
+            paused = lang == "zh" and not carry_old and why.startswith("pause") and rule.finished(half)
+            if not chained and not paused and (p["b"] - end) / SR < 2 and sc.joins(rule, tail, t) and (len(half) <= zh_max if lang == "zh" else len(half.split()) <= 40):
                 if head:
                     committed.append(head)
                 half = half.rstrip(". ?!…,。！？，、")
@@ -190,7 +192,7 @@ def smart_steps(pieces, texts, rule, lang, carry_old=False):
                     t = half + " " + " ".join(w)
             else:
                 committed.append(tail)
-        tail, end = t or tail, p["e"]
+        tail, end, why = t or tail, p["e"], p.get("why", "")
         steps.append((list(committed), tail, dt, [i]))
     return steps
 

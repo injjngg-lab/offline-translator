@@ -325,6 +325,13 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
 
     /** 最近一段话说到什么时候（毫秒）；按意思切的段用它算和下一段隔了多久 */
     var endMs = 0L
+    /**
+     * 最近一段是在真停顿处切的（按意思切段的 pause-* 那几种：人至少停了 0.45 秒才下刀），不是话说到一半硬切的。
+     * 中文这种段最后那片不留给下一段接（12-27 真机 cb24401：36 句接了 10 次，大多前一句已说完、中间停了 0.4～2.7 秒，
+     * “就这这么多。”接上“这边还给你”后译文只剩后半句）。停在“还/不/然后”、主语代词这类收不住的字上的照样接（“…抱着回来还｜给我家亲戚了”）。
+     * 回放两个真机包：cb24401 接 10 次→2 次（剩下两次都是真半句），3f091bd 中文 51 次→31 次。英语靠识别打的标点大小写判断，量过并上 84%，不动。
+     */
+    var endPaused = false
 
     /** 这一轮（一个气泡）已经并进来几段录音、一共多少采样 */
     var segments = 0
@@ -355,7 +362,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      */
     fun admit(samples: FloatArray, overlap: Int = 0, cut: Boolean = false, next: String = "", gapMs: Long = 0): Boolean {
         if (ends != null && openCut.isNotEmpty())
-            openCut[openCut.size - 1] = gapMs in -200 until SentenceJoin.MAX_GAP_MS && ends.joins(openPieces.lastOrNull().orEmpty(), next)
+            openCut[openCut.size - 1] = (openPieces.lastOrNull().orEmpty().let { last -> !(tight(from) && endPaused && ends.finished(last)) }) &&
+                gapMs in -200 until SentenceJoin.MAX_GAP_MS && ends.joins(openPieces.lastOrNull().orEmpty(), next)
         val ov = overlap.coerceIn(0, samples.size)
         val c = wouldCommit(samples.size - ov)
         if (c) commit()
