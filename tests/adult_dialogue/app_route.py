@@ -128,8 +128,9 @@ class VnxRunner:
             return fixed, None
         return None, (None if info["nw"] else "names_mixed")
 
-    def _group(self, gguf, texts, s, t, adult, orig=None, raw=False):
-        """orig：送进来的是场景术语已写进原文的再翻（N1），自检和换回都按原句"""
+    def _group(self, gguf, texts, s, t, adult, orig=None, retry=False):
+        """orig：送进来的是场景术语已写进原文的再翻（N1），自检和换回都按原句；retry=True 时只返回自检后的译文、不做最后的换回
+        （原来叫 raw，和下面循环里的 raw 撞名，循环后总是真 → 普通句也提前返回、漏了 vnx_plain / fix_copied，12-27 查出）"""
         n = len(texts)
         orig = orig or texts
         preps = [self._prep(x, s, t, adult) for x in texts]
@@ -174,14 +175,14 @@ class VnxRunner:
         # N1：命中的场景术语（机场 gate→登机口）译文里没有 → 术语直接写进原文再翻一次；还没有 → 交混元（App vnxTranslate 同）
         miss = [k for k in range(n) if res[k] is not None and scene_terms.missing(res[k], orig[k], s, t)]
         if miss and texts is orig:
-            again, ms4 = self._group(gguf, [scene_terms.mix(orig[k], s, t) for k in miss], s, t, adult, orig=[orig[k] for k in miss], raw=True)
+            again, ms4 = self._group(gguf, [scene_terms.mix(orig[k], s, t) for k in miss], s, t, adult, orig=[orig[k] for k in miss], retry=True)
             for k, y in zip(miss, again):
                 res[k] = y if y is not None and not scene_terms.missing(y, orig[k], s, t) else None
             ms += ms4[0] * len(miss) / n
         elif miss:
             for k in miss:
                 res[k] = None
-        if raw:
+        if retry:
             return res, [ms] * n
         res = [None if y is None else new_words.fix_copied(prompts.vnx_plain(y, s, t, adult, orig[k]), orig[k], s, t) for k, y in enumerate(res)]
         return res, [ms] * n
