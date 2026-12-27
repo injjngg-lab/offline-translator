@@ -135,7 +135,8 @@ ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "
 def load_items(data: Path, lang, limit_real=0, seed=20261214):
     items = []
     rdir = data / "real" / lang
-    real = read_jsonl(rdir / "manifest.jsonl")
+    import text_fix   # E5：文字和录音配错的句子按修正表改，修不了的先不打分
+    real = text_fix.apply(read_jsonl(rdir / "manifest.jsonl"))
     if limit_real < 0:   # 只测合成台词（真人录音照样要在 data 里：人声嘈杂、room 条件拿它当素材）
         real = []
     if limit_real > 0:
