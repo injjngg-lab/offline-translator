@@ -4,9 +4,12 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-27 13:21 | hims-asr（本机） | [d001t-report.md](hims-asr/d001t-report.md) | 报告 | 4 KB |
-| 2026-12-27 13:21 | hims-asr（本机） | [d001t-q.jsonl.gz](hims-asr/d001t-q.jsonl.gz) | 记录 | 377 KB |
+| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-detail.tar.gz](speech-e2e/bench-d001t-lo-rescue-detail.tar.gz) | 逐条结果 | 1979 KB |
+| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-report.md](speech-e2e/bench-d001t-lo-rescue-report.md) | 报告 | 23 KB |
+| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-summary.json](speech-e2e/bench-d001t-lo-rescue-summary.json) | 汇总 | 13 KB |
 | 2026-12-27 13:21 | hims-asr（本机） | [d001t-big.jsonl.gz](hims-asr/d001t-big.jsonl.gz) | 记录 | 2394 KB |
+| 2026-12-27 13:21 | hims-asr（本机） | [d001t-q.jsonl.gz](hims-asr/d001t-q.jsonl.gz) | 记录 | 377 KB |
+| 2026-12-27 13:21 | hims-asr（本机） | [d001t-report.md](hims-asr/d001t-report.md) | 报告 | 4 KB |
 | 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-ledger.json](lexicon-judge-d009w-r3/lexicon-judge-r3-ledger.json) | 记录 | 0 KB |
 | 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-report.json](lexicon-judge-d009w-r3/lexicon-judge-r3-report.json) | 报告 | 36 KB |
 | 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-verdicts.jsonl.gz](lexicon-judge-d009w-r3/lexicon-judge-r3-verdicts.jsonl.gz) | 记录 | 1380 KB |

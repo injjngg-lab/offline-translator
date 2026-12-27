@@ -2165,6 +2165,24 @@
   "size": 47970,
   "updated_at": "2026-12-21T23:51:22Z"
  },
+ "speech-e2e/bench-d001t-lo-rescue-detail.tar.gz": {
+  "file": "bench-d001t-lo-rescue-detail.tar.gz",
+  "local": true,
+  "size": 1979029,
+  "updated_at": "2026-12-27T22:49:15Z"
+ },
+ "speech-e2e/bench-d001t-lo-rescue-report.md": {
+  "file": "bench-d001t-lo-rescue-report.md",
+  "local": true,
+  "size": 23275,
+  "updated_at": "2026-12-27T22:49:14Z"
+ },
+ "speech-e2e/bench-d001t-lo-rescue-summary.json": {
+  "file": "bench-d001t-lo-rescue-summary.json",
+  "local": true,
+  "size": 13609,
+  "updated_at": "2026-12-27T22:49:14Z"
+ },
  "speech-e2e/bench-d001y-tiny-report.md": {
   "file": "bench-d001y-tiny-report.md",
   "size": 3492,
