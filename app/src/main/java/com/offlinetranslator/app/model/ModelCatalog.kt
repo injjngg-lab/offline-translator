@@ -163,6 +163,17 @@ object ModelCatalog {
     )
 
     /**
+     * 中文停顿处“说完没有”（D-001D 12-27，[com.offlinetranslator.app.cut.TurnSense]）：TurnSense 1.0 int8（brgroup/TurnSense）。
+     * 只让断句更快更准，缺了照旧看文字判断，所以不进必需清单，说中文的跟着默认模型一起下（[defaultExtrasFor]）。
+     * 许可：模型页写 Apache-2.0“另有限制”，但没有给出限制全文，只记录。
+     */
+    val TURN_ZH = ModelPack(
+        "turn-zh", trKey("中文断句（TurnSense，听语气判断说完没有）"), 50,
+        listOf(RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/turn-zh-1/turnsense-v1.int8.onnx", false, "turnsense-v1.int8.onnx")),
+        noteZh = trKey("模型许可 Apache-2.0"),
+    )
+
+    /**
      * 日语（两档，D-013L 12-21）：HAAS 日语 v1.5（third-intelligence/Haas-ja-v1.5，629M，FastConformer + TDT；
      * 第三方 sakurasui 转成 sherpa int8，转存 model-mirror）。真人日常口语同集（hims run 50854088788）比 v1.0：
      * 日常 21.4→20.2%、安静 19.4→18.3%、外放 31.8→25.5%、嘈杂 43.9→37.1%，实时率 0.084→0.040（快一倍）。
@@ -1015,7 +1026,7 @@ object ModelCatalog {
      * 有 SenseVoice 顶上的识别模型（[asrExtrasFor]）同样处理。
      */
     fun defaultExtrasFor(diarize: Boolean, langs: Collection<Lang>, tier: QualityTier, installed: (ModelPack) -> Boolean): List<ModelPack> =
-        (if (diarize) listOf(SPEAKER) else emptyList()) + asrExtrasFor(langs, tier) + upgradesFor(langs, tier, installed)
+        (if (diarize) listOf(SPEAKER) else emptyList()) + (if (Lang.ZH in langs) listOf(TURN_ZH) else emptyList()) + asrExtrasFor(langs, tier) + upgradesFor(langs, tier, installed)
 
     /**
      * 必需清单里还没装、但手机上有旧模型顶着的包（D-001Y）：韩语、老挝语换成 TinyASR 后，老用户更新完先用旧模型照常说话，
@@ -1043,5 +1054,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER)
+        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER, TURN_ZH)
 }

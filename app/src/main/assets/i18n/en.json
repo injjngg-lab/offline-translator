@@ -161,6 +161,7 @@
  "语音识别：日语（NeMo HAAS 日语）": "Speech recognition: Japanese (NeMo HAAS Japanese)",
  "语音识别：日语（HAAS 日语 v1.5）": "Speech recognition: Japanese (HAAS Japanese v1.5)",
  "语音识别：韩语（Cohere Transcribe 2.0 Nano）": "Speech recognition: Korean (Cohere Transcribe 2.0 Nano)",
+ "中文断句（TurnSense，听语气判断说完没有）": "Chinese sentence breaks (TurnSense, listens for whether you've finished)",
  "模型许可 Apache-2.0": "Model license Apache-2.0",
  "语音识别：普通话（小米 Zipformer）": "Speech recognition: Mandarin (Xiaomi Zipformer)",
  "小米 Zipformer 普通话": "Xiaomi Zipformer Mandarin",

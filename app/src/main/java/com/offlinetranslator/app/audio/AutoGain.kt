@@ -24,6 +24,8 @@ import kotlin.math.sqrt
  */
 class AutoGain {
     companion object {
+        /** [need] 到这么多算“很小声”（约 −60 dBFS 以下，团播真机通道模拟 −58 dB 中位 72、−61 dB 中位 96），切段说话检测换更低门槛（CutKit） */
+        const val FAINT_NEED = 80f
         /** 看最近多少窗（250 窗 = 8 秒） */
         const val SPAN = 250
         /** 攒够这么多窗（1 秒）才开始放大 */
@@ -74,6 +76,10 @@ class AutoGain {
     @Volatile var snrDb = Float.NaN
         private set
 
+    /** 说话那么响的窗要放大多少倍才到目标音量（不封顶；[boost] 封顶在 MAX，分不出“小声”和“很小声”）；攒不够时 1 */
+    @Volatile var need = 1f
+        private set
+
     /** 现在的放大倍数（1 = 没放大） */
     @Volatile var gain = 1f
         private set
@@ -108,7 +114,8 @@ class AutoGain {
         val low = ordered[0]
         var want = 1f
         if (count >= MIN_WINDOWS && top > 0f) {
-            want = minOf(TARGET / top, MAX, NOISE_CEIL / maxOf(low, 1e-7f)).coerceAtLeast(1f)
+            need = TARGET / top
+            want = minOf(need, MAX, NOISE_CEIL / maxOf(low, 1e-7f)).coerceAtLeast(1f)
             quiet = if (r < low * GATE) quiet + 1 else 0
             snrDb = if (low > 0f) (20.0 * kotlin.math.log10((top / low).toDouble())).toFloat() else Float.NaN
         }
@@ -137,6 +144,7 @@ class AutoGain {
         boost = 1f
         gain = 1f
         snrDb = Float.NaN
+        need = 1f
     }
 }
 

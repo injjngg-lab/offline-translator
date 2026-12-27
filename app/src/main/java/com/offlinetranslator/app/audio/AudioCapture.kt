@@ -281,6 +281,8 @@ class AudioCapture(private val vadModelPath: String) {
          */
         smart: (() -> com.offlinetranslator.app.cut.CutKit?)? = null,
         hear: (FloatArray, alive: () -> Boolean) -> RawHeard? = { _, _ -> null },
+        /** 停顿处只听声音判断说完没有（见 [SmartLine]）；null = 看文字 */
+        turn: ((FloatArray) -> Float?)? = null,
     ) {
         synchronized(lock) {
             if (released || job?.isActive == true) return
@@ -291,7 +293,7 @@ class AudioCapture(private val vadModelPath: String) {
             val j = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
                 try {
                     withContext(NonCancellable) { prev?.join() }
-                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft, smart, hear)
+                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft, smart, hear, turn)
                 } finally {
                     runCatching { onStopped() }
                 }
@@ -315,6 +317,7 @@ class AudioCapture(private val vadModelPath: String) {
         onDraft: ((FloatArray) -> Unit)?,
         smartKit: (() -> com.offlinetranslator.app.cut.CutKit?)?,
         hear: (FloatArray, alive: () -> Boolean) -> RawHeard?,
+        turn: ((FloatArray) -> Float?)?,
     ) {
         val feed = testFeed
         val record: AudioRecord? = if (feed != null) null else try {
@@ -411,7 +414,7 @@ class AudioCapture(private val vadModelPath: String) {
                 },
                 onClosed = { speaking = false; onSpeechEnd() },
                 onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
-                fromStart = holdStart)
+                fromStart = holdStart, turn = turn)
         }
         try {
             if (record != null && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) record.startRecording()
@@ -478,7 +481,7 @@ class AudioCapture(private val vadModelPath: String) {
                 if (LOW_CUT) lowCut.push(floats, n)
                 autoGain.push(floats, n)
                 if (line != null) {
-                    line.push(floats, n, QUIET_VAD && autoGain.boost >= QUIET_GAIN)
+                    line.push(floats, n, QUIET_VAD && autoGain.boost >= QUIET_GAIN, QUIET_VAD && autoGain.need >= AutoGain.FAINT_NEED)
                     diag.window(n, autoGain.gain, line.detected, null)
                     continue
                 }

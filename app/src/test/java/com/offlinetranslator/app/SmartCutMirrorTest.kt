@@ -7,6 +7,7 @@ import com.offlinetranslator.app.cut.Quiet
 import com.offlinetranslator.app.cut.SentenceEnd
 import com.offlinetranslator.app.cut.SmartCut
 import com.offlinetranslator.app.cut.TenVad
+import com.offlinetranslator.app.cut.TurnSense
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -48,6 +49,36 @@ class SmartCutMirrorTest {
         val k = tokens.indices.filter { times.getDouble(it) * 16000 >= from && times.getDouble(it) * 16000 < to }
         return Heard.of(k.joinToString("") { tokens[it] }.replace("▁", " ").trim(), k.map { tokens[it] }.toTypedArray(),
             FloatArray(k.size) { (times.getDouble(k[it]) - from / 16000.0).toFloat() }, from / 16000.0, c.getString("lang") == "zh")
+    }
+
+    /** “说完没有”的声音特征和 Python 对照一致（后者和训练用的 kaldi 算法核对过，差 0.0007 以内） */
+    @Test
+    fun turnFeaturesMatchPython() {
+        val front = TurnSense.Front.read(asset("turn-mvn.bin").readBytes())
+        for (c in root.getJSONArray("turn").objects()) {
+            val f = front.features(tone(c.getInt("samples"), c.getInt("seed")))!!
+            assertEquals(c.getInt("frames") * TurnSense.DIM, f.size)
+            val v = c.getJSONArray("v")
+            for (i in 0 until v.length()) assertEquals("第 $i 个", v.getDouble(i), f[i * c.getInt("every")].toDouble(), 0.01)
+        }
+        assertEquals("太短", null, front.features(FloatArray(300)))
+    }
+
+    /** 停顿处只听声音：没有文字也能定等多久，说完了马上切、没说完多等 */
+    @Test
+    fun turnScoreDecidesTheWait() {
+        fun waited(z: Float): Double {
+            var at = 0.0
+            var now = 0.0
+            lateinit var c: SmartCut
+            c = SmartCut(rule("zh"), { a -> if (a.kind == SmartCut.Kind.PAUSE) c.reply(a, Heard.byTurn(z)) }, { _, _, _, _ -> at = now },
+                { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> error("有声音打分就不该再看文字") })
+            for (i in 0 until 140) { now = (i + 1) * SmartCut.FRAME; if (at == 0.0) c.window(if (i < 60) 0.9f else 0.1f) }
+            return at - 60 * SmartCut.FRAME
+        }
+        assertEquals(SmartCut.WAIT_FAST, waited(0.8f), 0.05)
+        assertEquals(SmartCut.WAIT_MID, waited(0f), 0.05)
+        assertEquals(SmartCut.WAIT_SLOW, waited(-0.5f), 0.05)
     }
 
     @Test
@@ -163,5 +194,14 @@ class SmartCutMirrorTest {
         assertEquals("晚到的打分要切在同一处", prompt.first().second, late.first().second, 0.04)
         assertEquals("后一段从又开口的地方算起", prompt[1].first, late[1].first, 0.04)
         assertEquals("停得不够长、话没说完的不补切", 1, run(1.0, 0.6, 0.1).size)
+    }
+
+    /** 12-27 真机包：切在句中代词后面（“两款车型我。｜觉得”）；带宾语的“谢谢你、告诉我”照样算说完 */
+    @Test
+    fun zhPronounEnds() {
+        for (t in listOf("但具体到单一品牌同级别两款车型我。", "那未来选择先去做大改，那我。", "没有显的优势。我。", "之后呢，我。", "这个时候关键了，这。", "你这个汽车的市场，你。", "我留个借条干什么这。"))
+            assertTrue("没说完：$t", CutRule.zhPronounOpen(t))
+        for (t in listOf("谢谢你。", "我爱你。", "我明天告诉你。", "开放时间早上9点至下午5点。", "他们之间有什么利益往来吗？"))
+            assertFalse("说完了：$t", CutRule.zhPronounOpen(t))
     }
 }

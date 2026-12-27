@@ -225,6 +225,25 @@ class SpeechRecognizer(
         return RawHeard(r.text, r.tokens, r.timestamps)
     }
 
+    private val turnLock = Any()
+    private var turnSense: com.offlinetranslator.app.cut.TurnSense? = null
+    private var turnBroken = false
+
+    /** 中文停顿处只听声音判断说完没有（D-001D）；其他语言、模型没下载时是 null，切段照旧看文字。[norm] = 读 assets/cut/turn-mvn.bin */
+    fun turnScorer(lang: Lang, norm: () -> ByteArray): ((FloatArray) -> Float?)? {
+        if (lang != Lang.ZH || !models.isInstalled(ModelCatalog.TURN_ZH)) return null
+        return { x -> synchronized(turnLock) { turnModel(norm)?.let { m -> com.offlinetranslator.app.core.CpuShare.recognizing(1) { m.score(x) } } } }
+    }
+
+    private fun turnModel(norm: () -> ByteArray): com.offlinetranslator.app.cut.TurnSense? {
+        turnSense?.let { return it }
+        if (turnBroken) return null
+        val f = models.findFile(ModelCatalog.TURN_ZH) { it.name.endsWith(".onnx") } ?: return null
+        com.offlinetranslator.app.diag.LastUsed.step("加载 ${ModelCatalog.TURN_ZH.id}", sync = true)
+        val front = com.offlinetranslator.app.cut.TurnSense.Front.read(norm())
+        return com.offlinetranslator.app.cut.TurnSense.load(f.path, front).also { turnSense = it; turnBroken = it == null }
+    }
+
     /**
      * 屏幕草稿直接用切段刚认过的结果（调用方拿着 [draftLock]）：一直说话时切段每 0.5 秒从段首认一遍，屏幕草稿也从段首认一遍，
      * 同一截录音在同一份识别器上认两次，一段越长越慢（7 秒的段一次 3 秒），模拟器中文原文贴着 6 秒门槛停住（D-001D）。
@@ -297,8 +316,17 @@ class SpeechRecognizer(
 
     private inline fun <T> screenFirst(block: () -> T): T {
         screenWaiting.incrementAndGet()
-        try { return block() } finally { screenWaiting.decrementAndGet() }
+        // 屏幕草稿识别时把这个线程调高一档：草稿那份识别器只用 1 个线程、就在调用的线程上算，混元同时在翻时
+        // （中译英一段 6～7 秒）大家平分处理器，草稿一次从 0.7 秒拖到 3 秒（D-001D 模拟器）。调高后系统先让它算，混元只慢一点点
+        val before = runCatching { android.os.Process.getThreadPriority(android.os.Process.myTid()) }.getOrDefault(0)
+        runCatching { android.os.Process.setThreadPriority(SCREEN_PRIORITY) }
+        try { return block() } finally {
+            screenWaiting.decrementAndGet()
+            runCatching { android.os.Process.setThreadPriority(before) }
+        }
     }
+    /** 屏幕草稿识别时的线程优先级（比一般后台线程高，比收音、界面低） */
+    private val SCREEN_PRIORITY = android.os.Process.THREAD_PRIORITY_DISPLAY
     private val NOISY_DRAFT_THREADS = 2
     /** 吵的时候出草稿的 Nano 单独一把锁：它一次 0.4～0.9 秒、半秒一拍，和切段共用一把锁时切段的识别排不上，只能拖到 16 秒硬切（D-001D） */
     private val noisyDraftLock = Any()
@@ -589,6 +617,7 @@ class SpeechRecognizer(
         synchronized(noisyDraftLock) { noisyDraftCache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { noisyDraftCache.remove(it)?.release() } }
         enRoute.reset()   // 上一对语言时“吵不吵”的判断不带过来
         if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
+        if (Lang.ZH !in langs) synchronized(turnLock) { turnSense?.close(); turnSense = null }
         if (cache.keys.none { it == ModelCatalog.ASR_ZH_XM.id }) { zhPunct?.close(); zhPunct = null }
     }
 
@@ -1184,5 +1213,6 @@ class SpeechRecognizer(
         lid = null
         zhPunct?.close()
         zhPunct = null
+        synchronized(turnLock) { turnSense?.close(); turnSense = null }
     }
 }
