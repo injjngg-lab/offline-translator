@@ -42,3 +42,6 @@ datasets=
 mode=run
 wait=60
 args={"smoke": true, "name": "th-far-smoke2"}
+# 泰语冒烟 2 又排了 1 小时队，长等取回
+mode=fetch
+wait=300
