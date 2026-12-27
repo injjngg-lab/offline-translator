@@ -352,7 +352,7 @@ private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean, onRetry: ()
         PhotoSession.Stage.TRANSLATING -> tr("正在翻译 {0}/{1}", page.translated, page.toTranslate)
         PhotoSession.Stage.REFINING -> tr("已可查看，正在用高质量模型润色 {0}/{1}", page.refined, page.refineTotal)
         PhotoSession.Stage.DONE -> tr("已翻译 {0} 处文字", page.toTranslate)
-        PhotoSession.Stage.FAILED -> page.error ?: tr("出错了")
+        PhotoSession.Stage.FAILED -> page.error ?: tr("出错了，点“重试”；还不行就重拍一张")
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         when (page.stage) {

@@ -131,7 +131,7 @@ object AppUpdater {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                state = if (manual) UpdateState.Failed(tr("检查更新失败：{0}", DownloadErrors.friendly(e))) else UpdateState.Idle
+                state = if (manual) UpdateState.Failed(tr("检查更新失败：{0}", DownloadErrors.withNext(e))) else UpdateState.Idle
             }
         }
     }
@@ -191,7 +191,7 @@ object AppUpdater {
             } catch (e: CancellationException) {
                 state = UpdateState.Available(info, false)
             } catch (e: Exception) {
-                state = UpdateState.Failed(e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.friendly(e))
+                state = UpdateState.Failed(e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.withNext(e))
             }
         }
     }

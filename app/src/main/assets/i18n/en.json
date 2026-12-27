@@ -1078,5 +1078,17 @@
  "（推荐）": " (recommended)",
  "不参考": "Off",
  "前 {0} 句": "Last {0}",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests"
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
+ "请把 App 更新到最新版再下载": "Please update the app to the latest version, then download again",
+ "换个网络（比如从手机流量换到 Wi‑Fi）后点“重试”": "Switch networks (e.g. from mobile data to Wi‑Fi), then tap \"Retry\"",
+ "点“重试”重新下载": "Tap \"Retry\" to download again",
+ "过几分钟再点“重试”": "Wait a few minutes, then tap \"Retry\"",
+ "点“重试”；还不行就换个网络再试": "Tap \"Retry\"; if it still fails, try another network",
+ "检查网络后点“重试”，已下载的部分会保留": "Check your connection, then tap \"Retry\". What's already downloaded is kept",
+ "{0}。{1}": "{0}. {1}",
+ "联网朗读失败，请检查网络和密钥；没网时会自动用离线朗读": "Online read-aloud failed. Check your network and key; without a connection the offline voice is used automatically",
+ "朗读失败，下一句会接着念；总是失败可到设置 → 朗读里换个声音或重新下载朗读模型": "Read-aloud failed; the next sentence will still be read. If it keeps failing, pick another voice or re-download the voice model in Settings → Read aloud",
+ "系统朗读失败，请在手机设置里检查“文字转语音”引擎是否装好": "System read-aloud failed. Check that a text-to-speech engine is installed in your phone settings",
+ "出错了，点“重试”；还不行就重拍一张": "Something went wrong. Tap \"Retry\"; if it still fails, take another photo",
+ "未知错误，请检查网址、模型名和密钥后再试": "Unknown error. Check the URL, model name and key, then try again"
 }

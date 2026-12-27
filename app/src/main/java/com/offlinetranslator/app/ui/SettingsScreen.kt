@@ -894,7 +894,7 @@ fun SettingsScreen(
                                                 scope.launch {
                                                     runCatching { controller.testOnline() }
                                                         .onSuccess { testOk = true; testResult = "“Hello, nice to meet you.” → $it" }
-                                                        .onFailure { testOk = false; testResult = it.message ?: tr("未知错误") }
+                                                        .onFailure { testOk = false; testResult = it.message ?: tr("未知错误，请检查网址、模型名和密钥后再试") }
                                                     testing = false
                                                 }
                                             },

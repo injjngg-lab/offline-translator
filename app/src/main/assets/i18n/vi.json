@@ -1078,5 +1078,17 @@
  "（推荐）": " (khuyên dùng)",
  "不参考": "Không",
  "前 {0} 句": "{0} câu trước",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm"
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm",
+ "请把 App 更新到最新版再下载": "Hãy cập nhật ứng dụng lên bản mới nhất rồi tải lại",
+ "换个网络（比如从手机流量换到 Wi‑Fi）后点“重试”": "Đổi mạng (ví dụ từ dữ liệu di động sang Wi‑Fi) rồi bấm \"Thử lại\"",
+ "点“重试”重新下载": "Bấm \"Thử lại\" để tải lại",
+ "过几分钟再点“重试”": "Đợi vài phút rồi bấm \"Thử lại\"",
+ "点“重试”；还不行就换个网络再试": "Bấm \"Thử lại\"; nếu vẫn lỗi, hãy thử mạng khác",
+ "检查网络后点“重试”，已下载的部分会保留": "Kiểm tra mạng rồi bấm \"Thử lại\". Phần đã tải được giữ lại",
+ "{0}。{1}": "{0}. {1}",
+ "联网朗读失败，请检查网络和密钥；没网时会自动用离线朗读": "Đọc trực tuyến thất bại. Hãy kiểm tra mạng và khóa; khi không có mạng sẽ tự dùng giọng ngoại tuyến",
+ "朗读失败，下一句会接着念；总是失败可到设置 → 朗读里换个声音或重新下载朗读模型": "Đọc to thất bại; câu tiếp theo vẫn sẽ được đọc. Nếu lỗi liên tục, hãy đổi giọng hoặc tải lại mô hình giọng trong Cài đặt → Đọc to",
+ "系统朗读失败，请在手机设置里检查“文字转语音”引擎是否装好": "Đọc to của hệ thống thất bại. Hãy kiểm tra trong cài đặt điện thoại đã cài công cụ chuyển văn bản thành giọng nói chưa",
+ "出错了，点“重试”；还不行就重拍一张": "Đã xảy ra lỗi. Bấm \"Thử lại\"; nếu vẫn lỗi, hãy chụp lại ảnh khác",
+ "未知错误，请检查网址、模型名和密钥后再试": "Lỗi không xác định. Hãy kiểm tra địa chỉ, tên mô hình và khóa rồi thử lại"
 }
