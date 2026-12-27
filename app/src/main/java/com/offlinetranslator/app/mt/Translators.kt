@@ -987,21 +987,22 @@ class OfflineTranslator(
                 if (gate?.wrong != true && h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
                 // C4（K1）：混元/老挝专用模型译成了别的语言、漏了半句或编多了 → 换另一个模型重翻，新译文过了自检才用
                 // （快模型的译文在 vnxTranslate 里已查过，不过就已经换成混元了）
-                if (gate?.wrong != true && !cancelRequested && (fastOut == null || refined)) OutputCheck.check(raw, piece, from.code, to.code)?.let { why ->
+                // 调用方已喊停（协程取消）时 raw 是半截的，不自检（会当成“漏了半句”整句重翻，模拟器上取消多等 1 秒多）
+                if (gate?.wrong != true && !cancelRequested && job?.isActive != false && (fastOut == null || refined)) OutputCheck.check(raw, piece, from.code, to.code)?.let { why ->
                     OutputCheck.note(why)
                     val alt = when {
                         refined && fastOut != null -> fastOut
                         h != 0L && h == loHandle -> null
-                        else -> vnxTranslate(piece, from, to, adult) { !cancelRequested }
+                        else -> vnxTranslate(piece, from, to, adult) { !cancelRequested && job?.isActive != false }
                     } ?: run {
                         val h2 = if (h != 0L && h == loHandle) mainFor(piece, from, adult) else if (h != 0L) h else pick(piece, from, to, adult)
-                        if (h2 == 0L || cancelRequested) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
+                        if (h2 == 0L || cancelRequested || job?.isActive == false) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
                     }
                     if (alt.isNotEmpty() && !unusable(alt, piece) && OutputCheck.check(alt, piece, from.code, to.code) == null) { raw = alt; refined = true }
                 }
                 // R60（用户 12-21 截图“下午跟你一搞就完了”→“I'll fuck you this afternoon”）：不在成人语境时，
                 // 译文冒出原文里没有的粗话/性词（OutputSpill，同 added toxicity 检查）→ 换另一个模型再翻一遍，挑外溢少的
-                if (!adult && gate?.wrong != true && !cancelRequested &&
+                if (!adult && gate?.wrong != true && !cancelRequested && job?.isActive != false &&
                     OutputSpill.spilled(raw, piece, from.code, to.code, TermGlossary.current?.isAdult(piece, from) == true)
                 ) {
                     spillRetries++
