@@ -224,7 +224,10 @@ for lang, texts in SENTENCES.items():
     if avg >= 0.25:
         failures.append(f"{lang} 往返平均误差 {avg:.2f}")
 
-# ---------- 1a. 中文朗读里夹英文单词（识别库 2.x 去掉 eSpeak 后靠英文发音词典，以前英文词会被跳过不念） ----------
+# ---------- 1a. 中文朗读里夹英文单词 ----------
+# 12-27 起中文朗读换成 Piper 小雅：它的发音表只有拼音，英文词和字母不念（屏幕照常显示）。
+# 用户看过说明后在卡片上选了“只用小雅”（D-002R），所以英文词念没念出来只记录、不算失败；
+# 改成查：夹了英文词，前后的中文照样要念清楚，不能整句没声或念乱。
 if tts_zh is not None:
     for text, words in [("我今天去了Starbucks，买了一杯coffee。", ["starbucks", "coffee"]),
                         ("帮我打开WiFi，然后发一个message给他。", ["wifi", "message"])]:
@@ -232,10 +235,14 @@ if tts_zh is not None:
         hyp, _ = recognize(sense, resample(wav, sr))
         flat = re.sub(r"[^a-z]", "", hyp.lower())
         got = [w for w in words if w in flat]
-        ok = len(got) >= 1
-        results.append(dict(test="中文朗读夹英文单词", ok=ok, ref=text, hyp=hyp, english_heard=got))
+        zh_ref = "".join(c for c in text if "\u4e00" <= c <= "\u9fff")
+        zh_hyp = "".join(c for c in hyp if "\u4e00" <= c <= "\u9fff")
+        e = cer(zh_ref, zh_hyp)
+        ok = e < 0.35
+        results.append(dict(test="中文朗读夹英文单词（中文部分要念清楚；英文词只记录）", ok=ok, ref=text, hyp=hyp,
+                            zh_cer=round(e, 3), english_heard=got))
         if not ok:
-            failures.append(f"中文朗读没念出英文单词：{text}")
+            failures.append(f"中文朗读夹英文词时中文部分没念清楚：{text} → {hyp}")
 
 # ---------- 1b. 中文识别（中文没有离线朗读，用 SenseVoice 自带的测试录音） ----------
 if tts_zh is None:
