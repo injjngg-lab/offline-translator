@@ -1157,7 +1157,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 longCutSeconds = AudioCapture.longTurnCutSeconds(
                     if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)),
                 smart = if (smart) ({ cutKit(spoken!!) }) else null,
-                hear = { x, alive -> spoken?.let { recognizer.hearWords(it, x, alive) } },
+                hear = { x, enough, alive -> spoken?.let { recognizer.hearWords(it, x, enough, alive) } },
                 turn = if (smart) recognizer.turnScorer(spoken!!) { appContext.assets.open("cut/turn-mvn.bin").use { it.readBytes() } } else null,
                 onSpeechEnd = {
                     if (session == listenSession) {
@@ -1410,7 +1410,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val translating = java.util.concurrent.atomic.AtomicBoolean(false)
     }
     @Volatile private var draft: Draft? = null
-    private val drafting = java.util.concurrent.atomic.AtomicBoolean(false)
+    /** 正在出草稿的是哪一段（[draftEpoch]）；-1 = 没在出 */
+    private val drafting = AtomicInteger(-1)
     private val draftEpoch = AtomicInteger(0)
     /** 停顿时提前识别接手了：正在做的这一拍草稿作废（不盖掉更准的提前结果），接着说还接着用同一份草稿 */
     private val draftHalt = AtomicInteger(0)
@@ -1426,9 +1427,13 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun onDraftAudio(side: Side?, samples: FloatArray) {
         if (!draftsOpen) { diagDraftSkip("closed"); return }   // 收音已经停了：晚到的草稿没有准确版来收，不能上屏
-        if (!DraftRules.mayStart(drafting.get(), queued.get(), processingId != null)) { diagDraftSkip(if (drafting.get()) "draftBusy" else "accurateBusy"); return }
-        if (!drafting.compareAndSet(false, true)) { diagDraftSkip("draftBusy"); return }
         val epoch = draftEpoch.get()
+        // 上一段的草稿还占着位置（多半在排队等识别器，轮到时发现那段已经切走就不认了）：不挡这一段的第一拍（D-005D）。
+        // 自动判断语种那条路轮到时不会放弃，照旧等它做完
+        val busy = drafting.get()
+        val blocked = busy == epoch || side == null && busy >= 0
+        if (!DraftRules.mayStart(blocked, queued.get(), processingId != null)) { diagDraftSkip(if (blocked) "draftBusy" else "accurateBusy"); return }
+        if (!drafting.compareAndSet(busy, epoch)) { diagDraftSkip("draftBusy"); return }
         val halt = draftHalt.get()
         // 第一拍来的时候这段话已经说了 samples 这么长
         draftStats.getOrPut(epoch) { DraftStat(System.nanoTime() / 1_000_000 - samples.size * 1000L / AudioCapture.SAMPLE_RATE, speechStartMs) }.tries++
@@ -1438,7 +1443,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             } catch (e: Throwable) {
                 rethrowIfStopped(e)   // 草稿出错不影响正式流程
             } finally {
-                drafting.set(false)
+                drafting.compareAndSet(epoch, -1)
             }
         }
     }
@@ -1989,7 +1994,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         withTimeoutOrNull(WIPE_WAIT_MS) { c?.awaitStopped() }
         withContext(Dispatchers.Main) { clear() }
         withTimeoutOrNull(WIPE_WAIT_MS) {
-            while (queued.get() > 0 || processingId != null || drafting.get() || typing.get() > 0) delay(50)
+            while (queued.get() > 0 || processingId != null || drafting.get() >= 0 || typing.get() > 0) delay(50)
         }
         // 排在前面还没写完的记录先写完再清，清完不会再冒出来
         val wiped = CompletableDeferred<Unit>()

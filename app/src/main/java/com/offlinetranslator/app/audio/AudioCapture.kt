@@ -280,7 +280,7 @@ class AudioCapture(private val vadModelPath: String) {
          * 切段要的快识别由 [hear] 做（在切段自己的线程里调）。每段照样走 [onSegment]，两侧多带的声音在 [smartPiece] 里。
          */
         smart: (() -> com.offlinetranslator.app.cut.CutKit?)? = null,
-        hear: (FloatArray, alive: () -> Boolean) -> RawHeard? = { _, _ -> null },
+        hear: (FloatArray, enough: Int, alive: () -> Boolean) -> RawHeard? = { _, _, _ -> null },
         /** 停顿处只听声音判断说完没有（见 [SmartLine]）；null = 看文字 */
         turn: ((FloatArray) -> Float?)? = null,
     ) {
@@ -316,7 +316,7 @@ class AudioCapture(private val vadModelPath: String) {
         longCutSeconds: Float,
         onDraft: ((FloatArray) -> Unit)?,
         smartKit: (() -> com.offlinetranslator.app.cut.CutKit?)?,
-        hear: (FloatArray, alive: () -> Boolean) -> RawHeard?,
+        hear: (FloatArray, enough: Int, alive: () -> Boolean) -> RawHeard?,
         turn: ((FloatArray) -> Float?)?,
     ) {
         val feed = testFeed

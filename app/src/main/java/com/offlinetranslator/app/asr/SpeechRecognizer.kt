@@ -216,17 +216,19 @@ class SpeechRecognizer(
     /** 上一次给切段认的录音和结果 */
     private var heardAudio: FloatArray? = null
     private var heardResult: OfflineRecognizerResult? = null
+    /** 那次识别用了多久，折成采样数 */
+    private var heardCost = 0
 
     /** 切段用的快识别（D-001D）：草稿那份识别器，返回没加工过的文字、词元和时刻 */
-    fun hearWords(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): RawHeard? =
-        com.offlinetranslator.app.core.PowerStats.track("切段识别（按意思切）", samples.size) { hearWordsImpl(lang, samples, alive) }
+    fun hearWords(lang: Lang, samples: FloatArray, enough: Int = samples.size, alive: () -> Boolean = { true }): RawHeard? =
+        com.offlinetranslator.app.core.PowerStats.track("切段识别（按意思切）", samples.size) { hearWordsImpl(lang, samples, enough, alive) }
 
-    private fun hearWordsImpl(lang: Lang, samples: FloatArray, alive: () -> Boolean): RawHeard? {
+    private fun hearWordsImpl(lang: Lang, samples: FloatArray, enough: Int, alive: () -> Boolean): RawHeard? {
         val pack = wordPackFor(lang) ?: return null
         // 屏幕草稿在等这份识别器时，切段先让一让（最多 1.5 秒）：切段的识别晚一点只是晚一点下刀，屏幕上的字停住用户马上看得见
         var waited = 0
         while (screenWaiting.get() > 0 && waited < 1500) { Thread.sleep(20); waited += 20 }
-        val r = draftLock.withLock { if (!alive()) return null; heard(pack, lang, samples) }
+        val r = draftLock.withLock { if (!alive()) return null; heardOf(samples, enough, samples.size) ?: heard(pack, lang, samples) }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return RawHeard("", emptyArray(), FloatArray(0))
         return RawHeard(r.text, r.tokens, r.timestamps)
     }
@@ -255,20 +257,31 @@ class SpeechRecognizer(
      * 同一截录音在同一份识别器上认两次，一段越长越慢（7 秒的段一次 3 秒），模拟器中文原文贴着 6 秒门槛停住（D-001D）。
      * 两边从同一处开始、切段那次最多短 0.4 秒时就拿来用，草稿晚 0.4 秒以内。开头不同（中文段首多带了录音等）就自己认。
      */
-    private fun sameCut(samples: FloatArray): OfflineRecognizerResult? {
+    private fun sameCut(samples: FloatArray): OfflineRecognizerResult? =
+        // 慢机器放宽：重认一次要多久，就允许旧结果短多久（最多 1 秒）——等重认完，屏幕上照样晚这么久，还多占一次识别器
+        heardOf(samples, samples.size - maxOf(SHARE_SHORT, minOf(heardCost, AudioCapture.SAMPLE_RATE)), samples.size + AudioCapture.SAMPLE_RATE)
+
+    /** 上一次认的录音和 [samples] 从同一处开头、长度在 [least]～[most] 采样之间，就把那次的结果拿来用 */
+    private fun heardOf(samples: FloatArray, least: Int, most: Int): OfflineRecognizerResult? {
         val a = heardAudio ?: return null
         val r = heardResult ?: return null
-        if (a.size < samples.size - SHARE_SHORT || a.size > samples.size + AudioCapture.SAMPLE_RATE) return null
-        val n = minOf(SHARE_CHECK, a.size, samples.size)
-        if (n == 0) return null
-        for (i in 0 until n) if (a[i] != samples[i]) return null
+        if (a.size < least || a.size > most) return null
+        val both = minOf(a.size, samples.size)
+        if (both == 0) return null
+        // 头尾各看 0.1 秒：开头可能都是没声音的 0，只看开头会把别的段认成同一段
+        for (i in 0 until minOf(SHARE_CHECK, both)) if (a[i] != samples[i] || a[both - 1 - i] != samples[both - 1 - i]) return null
         return r
     }
 
     /** 调用方拿着 [draftLock] */
     private fun heard(pack: ModelPack, lang: Lang, samples: FloatArray): OfflineRecognizerResult {
         heardResult?.let { if (heardAudio === samples) return it }
-        return decodeWith(pack, draftRecognizer(pack, lang), samples).also { heardAudio = samples; heardResult = it }
+        val engine = draftRecognizer(pack, lang)
+        val t0 = System.nanoTime()
+        return decodeWith(pack, engine, samples).also {
+            heardAudio = samples; heardResult = it
+            heardCost = ((System.nanoTime() - t0) / 1e9 * AudioCapture.SAMPLE_RATE).toInt()
+        }
     }
 
     /**

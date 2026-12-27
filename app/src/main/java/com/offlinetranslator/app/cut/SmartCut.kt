@@ -178,6 +178,11 @@ class SmartCut(
     private var doubt = false
     /** 正在等哪次停顿的文字；-1 = 没在等 */
     @Volatile private var textOf = -1.0
+    /**
+     * 文字还没轮到认、中间只响了不到 [BLIP] 秒（换气、杂音）就又停下来的那次停顿：不用认了，新的这次停顿自己会问，
+     * 而且包着它。慢机器上两次都认，译文要多等一秒多（D-005D）
+     */
+    @Volatile private var outdone = -1.0
     private var nextDraft = 0.0
     @Volatile private var epoch = 0
     private var draftBusy = false
@@ -192,7 +197,10 @@ class SmartCut(
     private val missed = HashMap<Int, Missed>()
 
     /** 这个请求问的那段话已经切掉了，不用再识别（识别线程可以调） */
-    fun stale(a: Ask) = a.epoch != epoch || a.kind == Kind.TEXT && a.at != textOf
+    fun stale(a: Ask) = a.epoch != epoch || a.kind == Kind.TEXT && (a.at != textOf || a.at == outdone)
+
+    /** 停顿处正等着看文字（[Kind.TEXT] 还没回来） */
+    val texting: Boolean get() = openFrom >= 0 && textOf >= 0
 
     /** 切段自己正在看草稿（说满 [DRAFT_AFTER] 之后） */
     val drafting: Boolean get() = openFrom >= 0 && now - openFrom >= DRAFT_AFTER
@@ -243,6 +251,7 @@ class SmartCut(
                 pauseAsked = true
                 if (speech < MIN_SPEECH) wait = WAIT_MID
                 else {
+                    if (textOf >= 0 && missed[textOf.toInt()]?.let { speechEnd - it.began < BLIP } == true) outdone = textOf
                     pauseEpoch = ++pauseCount
                     ask(Ask(Kind.PAUSE, max(openFrom, now - SCORE_SPAN), now, epoch, pauseEpoch.toDouble(), speechEnd))
                 }
@@ -473,6 +482,7 @@ class SmartCut(
          */
         const val TEXT_AFTER = 0.35
         const val SCORE_TEXT = 0.4
+        const val BLIP = 0.5
         const val SCORE_SPAN = 12.0
         const val MIN_SPEECH = 0.25
         /** 连着说满这么久才开始找句末回头切；之后每隔 [DRAFT_EVERY] 看一次 */
