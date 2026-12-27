@@ -64,6 +64,9 @@
 
 | 指标 | 数值 | 轮次 | 日期 |
 |---|---|---|---|
+| ocr_ko_menu_ms | 1350 ms | D-008P | 2026-12-27 |
+| ocr_ja_receipt_ms | 843 ms | D-008P | 2026-12-27 |
+| menu_mt_calls_per600 | 486 次 | D-008P | 2026-12-27 |
 | load_asr_zh_ms | 3564 ms | D-035L | 2026-12-25 |
 | live_zh_tr_first | 7.3 s | D-035L | 2026-12-25 |
 | live_zh_src_first | 1.6 s | D-035L | 2026-12-25 |
@@ -180,29 +183,6 @@
 | adult_judge_merge_prescored_ms | 5.6 ms | D-002E | 2026-12-21 |
 | adult_judge_merge_cold_ms | 112.3 ms | D-002E | 2026-12-21 |
 | adult_judge_cold_ms | 23.3 ms | D-002E | 2026-12-21 |
-| typed_first_token_prepared_ms | 236.9 ms | D-017F | 2026-12-20 |
-| typed_first_token_cold_ms | 764.9 ms | D-017F | 2026-12-20 |
-| ocr_mt_block_ms | 984 ms | D-001P | 2026-12-20 |
-| mt_zh2ar_before_ms | 1655 ms | D-001A | 2026-12-20 |
-| mt_zh2ar_after_ms | 165 ms | D-001A | 2026-12-20 |
-| mt_ar2zh_before_ms | 1528 ms | D-001A | 2026-12-20 |
-| mt_ar2zh_after_ms | 139 ms | D-001A | 2026-12-20 |
-| menu_item_mt_ms_terms | 781 ms | D-001P-菜名 | 2026-12-20 |
-| menu_item_mt_ms_base | 601 ms | D-001P-菜名 | 2026-12-20 |
-| menu_item_mt_ms_app | 434 ms | D-001P-菜名 | 2026-12-20 |
-| lid_ar_whisper_base_acc | 96 % | D-001A | 2026-12-20 |
-| gloss_zh_us | 9.4 us | D-017 | 2026-12-20 |
-| gloss_vi_us | 13.7 us | D-017 | 2026-12-20 |
-| gloss_th_us | 26.4 us | D-017 | 2026-12-20 |
-| gloss_lo_us | 58.1 us | D-017 | 2026-12-20 |
-| gloss_ko_us | 12 us | D-017 | 2026-12-20 |
-| gloss_ja_us | 8.2 us | D-017 | 2026-12-20 |
-| gloss_hi_us | 40.2 us | D-017 | 2026-12-20 |
-| gloss_en_us | 18.6 us | D-017 | 2026-12-20 |
-| file_decode_ms_per_s | 31.8 ms | D-017F | 2026-12-20 |
-| asr_ar_rtf_fixed_old | 0.651 rtf | D-001A | 2026-12-20 |
-| asr_ar_rtf_after | 0.431 rtf | D-001A | 2026-12-20 |
-| asr_ar_rtf | 0.365 rtf | D-001A | 2026-12-20 |
 
 ## 五、每次必过的小测试集基线
 

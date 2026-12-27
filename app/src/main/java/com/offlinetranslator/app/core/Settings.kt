@@ -475,6 +475,14 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("diagKeepAudio", v).apply()
 
     /**
+     * R110 保存对话录音（用户 12-27 同意：默认存最近几次对话，设置里能关、能一键删，占空间自动清）：
+     * 用完可在对话记录里点“生成精确记录”，用整段录音重新识别、按声音分人、带上下文重翻。只在本机。
+     */
+    var saveConvAudio: Boolean
+        get() = prefs.getBoolean("saveConvAudio", true)
+        set(v) = prefs.edit().putBoolean("saveConvAudio", v).apply()
+
+    /**
      * 亲密模式（R52，用户 12-21：“软件默认普通场景不进入成人向，打开亲密模式才优先成人向”；同日同意并成一个开关）：默认关。
      * 关：不自动进入成人语境，只有对方这句话本身说了明确的成人说法才按原意忠实翻（多义词一律按普通意思）；
      * 开：从第一句起就按亲密/成人对话翻（原来的“始终按亲密对话翻译”），不等自动判断。

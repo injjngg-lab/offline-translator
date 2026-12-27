@@ -158,15 +158,18 @@ def smart_steps(pieces, texts, rule, lang):
     """按意思切段（D-001D）的每一步：每段单独定稿，停在半句上的半句留到下一段（TurnWindow + SentenceJoin）。格式同 window_steps"""
     import seam_merge
     import smart_cut as sc
-    steps, committed, tail, end = [], [], "", -10 * SR
+    steps, committed, tail, end, carry = [], [], "", -10 * SR, ""
     for i, (p, (t, dt)) in enumerate(zip(pieces, texts)):
         t = t.strip()
         if tail and t:
             head, half = sc.split_tail(tail, lang)
-            if (p["b"] - end) / SR < 2 and sc.joins(rule, tail, t) and (len(half) <= 60 if lang == "zh" else len(half.split()) <= 40):
+            chained = bool(carry) and half.startswith(carry)   # 接上来的半句整片还没说完：不再往下接（D-037L）
+            carry = ""
+            if not chained and (p["b"] - end) / SR < 2 and sc.joins(rule, tail, t) and (len(half) <= 20 if lang == "zh" else len(half.split()) <= 40):
                 if head:
                     committed.append(head)
                 half = half.rstrip(". ?!…,。！？，、")
+                carry = half
                 if lang == "zh":
                     t = half + t
                 else:

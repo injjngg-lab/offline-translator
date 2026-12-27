@@ -40,7 +40,7 @@ class TenVad private constructor(private val w: List<FloatArray>) {
     }
 
     /** 一窗 512 个采样（两步）的概率：取大的那个 */
-    fun window(x: FloatArray): Float = max(step(x, 0), step(x, HOP))
+    fun window(x: FloatArray): Float = com.offlinetranslator.app.core.PowerStats.track("说话检测（TEN）") { max(step(x, 0), step(x, HOP)) }
 
     /** 喂 [x] 从 [at] 起的 256 个采样 */
     fun step(x: FloatArray, at: Int): Float {
@@ -54,10 +54,9 @@ class TenVad private constructor(private val w: List<FloatArray>) {
         System.arraycopy(feats, DIM, feats, 0, 2 * DIM)
         for (b in 0 until MEL) {
             val l = EDGES[b]
-            val c = EDGES[b + 1]
-            val r = EDGES[b + 2]
+            val tri = TRI[b]
             var s = 0f
-            for (i in l + 1 until r) s += (re[i] * re[i] + im[i] * im[i]) * (if (i <= c) (i - l) / (c - l).toFloat() else (r - i) / (r - c).toFloat())
+            for (q in tri.indices) { val i = l + 1 + q; s += (re[i] * re[i] + im[i] * im[i]) * tri[q] }
             feats[2 * DIM + b] = (ln(s + 1e-10f) - LOG_FULL - mean[b]) * scale[b]
         }
         feats[2 * DIM + MEL] = -mean[MEL] * scale[MEL]
@@ -90,7 +89,8 @@ class TenVad private constructor(private val w: List<FloatArray>) {
 
     private fun conv(x: Array<FloatArray>, k: FloatArray, p: FloatArray, bias: FloatArray, padL: Int, padR: Int): Array<FloatArray> {
         val n = (x[0].size + padL + padR - 3) / 2 + 1
-        val d = Array(CH) { ch -> FloatArray(n) { i -> var s = 0f; for (t in 0 until 3) s += (x[ch].getOrNull(2 * i + t - padL) ?: 0f) * k[ch * 3 + t]; s } }
+        // 越界当 0（原来用 getOrNull，每次都装箱成 Float 对象，每秒十几万个，D-005S 耗电）
+        val d = Array(CH) { ch -> val xc = x[ch]; FloatArray(n) { i -> var s = 0f; for (t in 0 until 3) { val j = 2 * i + t - padL; s += (if (j >= 0 && j < xc.size) xc[j] else 0f) * k[ch * 3 + t] }; s } }
         return Array(CH) { o -> FloatArray(n) { i -> var s = bias[o]; for (ch in 0 until CH) s += p[o * CH + ch] * d[ch][i]; if (s > 0) s else 0f } }
     }
 
@@ -124,6 +124,11 @@ class TenVad private constructor(private val w: List<FloatArray>) {
         private val EDGES = IntArray(MEL + 2).also { e ->
             val top = 2595 * log10(1 + 8000 / 700.0)
             for (i in e.indices) e[i] = (700 * (10.0.pow(top * i / (MEL + 1) / 2595) - 1) * (FFT + 1) / 16000).toInt()
+        }
+        /** 每个梅尔带的三角权重（下标从 EDGES[b]+1 起），算法和原来逐个现算一样，只是先算好 */
+        private val TRI = Array(MEL) { b ->
+            val l = EDGES[b]; val c = EDGES[b + 1]; val r = EDGES[b + 2]
+            FloatArray(maxOf(0, r - l - 1)) { q -> val i = l + 1 + q; if (i <= c) (i - l) / (c - l).toFloat() else (r - i) / (r - c).toFloat() }
         }
         private val COS = FloatArray(FFT / 2) { cos(2 * PI * it / FFT).toFloat() }
         private val SIN = FloatArray(FFT / 2) { sin(2 * PI * it / FFT).toFloat() }
