@@ -1036,7 +1036,24 @@ object ModelCatalog {
      * 有 SenseVoice 顶上的识别模型（[asrExtrasFor]）同样处理。
      */
     fun defaultExtrasFor(diarize: Boolean, langs: Collection<Lang>, tier: QualityTier, installed: (ModelPack) -> Boolean): List<ModelPack> =
-        (if (diarize) listOf(SPEAKER) else emptyList()) + asrExtrasFor(langs, tier) + upgradesFor(langs, tier, installed)
+        ((if (diarize) listOf(SPEAKER) else emptyList()) + asrExtrasFor(langs, tier) + upgradesFor(langs, tier, installed) + laterPacksFor(langs, tier)).distinctBy { it.id }
+
+    /**
+     * 快速档里缺了照样能对话、先用起来再在后台补下的大件（清单第二轮 E9：先下最小的一套就能用）。
+     * 中英快速档原来第一次要下约 5 GB 才能开始，挪出这些后约 2 GB：
+     * - 英语/韩语吵时换的抗噪识别（Cohere Nano 约 0.5 GB、大号约 2.1 GB）：没下载时吵时也用快模型（[SpeechRecognizer] routed 已判断装没装）；
+     * - 成人口语微调版翻译小模型：没下载时那些句子照旧交给混元；
+     * - 离线朗读：朗读默认关，没下载时用系统朗读。
+     * 某种语言的主识别模型本身就是它们（阿拉伯语主模型是大号 Cohere）时不挪。只管快速档，高质量档照旧。
+     */
+    fun laterPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
+        if (tier != QualityTier.STANDARD) return emptyList()
+        val primary = langs.map { asrPackFor(it, tier).id }.toSet()
+        val asr = asrPacksFor(langs, tier).filter { (it.id == ASR_EN_COHERE_NANO.id || it.id == ASR_EN_COHERE.id) && it.id !in primary }
+        val mt = mtExtraPacksFor(langs).filter { it.id == MT_VNX.id }
+        val tts = langs.mapNotNull { ttsPackFor(it) }
+        return (asr + mt + tts).distinctBy { it.id }
+    }
 
     /**
      * 必需清单里还没装、但手机上有旧模型顶着的包（D-001Y）：韩语、老挝语换成 TinyASR 后，老用户更新完先用旧模型照常说话，
@@ -1049,8 +1066,27 @@ object ModelCatalog {
 
     /** 缺了就没法对话的包：[packsFor] 里没装的，去掉有旧模型顶着的（[upgradesFor]） */
     fun missingFor(langs: Collection<Lang>, mtUrl: String, tier: QualityTier, installed: (ModelPack) -> Boolean): List<ModelPack> {
-        val later = upgradesFor(langs, tier, installed).map { it.id }.toSet()
+        val later = (upgradesFor(langs, tier, installed) + laterPacksFor(langs, tier)).map { it.id }.toSet()
         return packsFor(langs, mtUrl, tier).filterNot { installed(it) || it.id in later }
+    }
+
+    /**
+     * 换语言后用不到的模型（清单第十节 M9，一键清理）：[candidates] 里已经下载、但当前这对语言两个档位都用不上的。
+     * 留下的：两档的必需包和默认一起下的包（含旁听分人）、TinyASR 等用不了时顶上的旧模型、草稿模型、拍照认字包；
+     * SenseVoice 和说话检测什么语言都要用（语种判断、韩语补听、中文漏字复核），一律不删。
+     */
+    fun unusedInstalled(candidates: List<ModelPack>, langs: Collection<Lang>, mtUrlFor: (QualityTier) -> String,
+                        installed: (ModelPack) -> Boolean): List<ModelPack> {
+        val keep = HashSet<String>()
+        keep += VAD.id; keep += ASR_SENSEVOICE.id
+        for (t in QualityTier.entries) {
+            packsFor(langs, mtUrlFor(t), t).forEach { keep += it.id }
+            defaultExtrasFor(true, langs, t, installed).forEach { keep += it.id }
+            langs.forEach { l -> keep += usableAsrPackFor(l, t, installed).id }
+        }
+        langs.forEach { l -> keep += draftAsrPackFor(l, installed).id }
+        photoPacksFor(langs).forEach { keep += it.id }
+        return candidates.distinctBy { it.id }.filter { it.id !in keep && installed(it) }
     }
 
     /** 已被 TinyASR 代替、平时不再下载的老挝语旧模型：手机里还有就列在模型页，用户能自己删（不自动删：TinyASR 用不了时还要靠它们） */

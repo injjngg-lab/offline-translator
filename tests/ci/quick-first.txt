@@ -3,3 +3,11 @@
 MicInterruptDeviceTest
 DiagCaptureDeviceTest
 OnDeviceTest
+SelfTestDeviceTest
+PerfBenchmarkTest
+LiveSpeechTimelineDeviceTest
+EarInterpDeviceTest
+SmoothnessTest
+StreamingFlickerTest
+LongConversationSmoothnessTest
+PowerProfileDeviceTest

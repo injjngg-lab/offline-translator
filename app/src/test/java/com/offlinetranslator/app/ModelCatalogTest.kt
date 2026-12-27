@@ -502,6 +502,41 @@ class ModelCatalogTest {
         assertFalse("关了区分说话人就不用下", ModelCatalog.SPEAKER in ModelCatalog.defaultExtrasFor(diarize = false, listOf(Lang.ZH, Lang.EN), QualityTier.STANDARD) { true })
     }
 
+    /** 清单第二轮 E9：快速档先下最小的一套就能对话，抗噪识别、成人微调翻译、朗读放后台补下 */
+    @Test
+    fun fastTierStartsWithSmallestSet() {
+        val pair = listOf(Lang.ZH, Lang.EN)
+        val tier = QualityTier.STANDARD
+        val first = ModelCatalog.missingFor(pair, "u", tier) { false }
+        val later = ModelCatalog.laterPacksFor(pair, tier)
+        val all = ModelCatalog.packsFor(pair, "u", tier)
+        val ids = first.map { it.id }.toSet()
+        assertTrue("大号英语抗噪识别不挡对话", ModelCatalog.ASR_EN_COHERE.id !in ids && ModelCatalog.ASR_EN_COHERE_NANO.id !in ids)
+        assertTrue("朗读不挡对话", ModelCatalog.TTS_ZH.id !in ids && ModelCatalog.TTS_SUPERTONIC.id !in ids)
+        assertTrue("识别、翻译、说话检测还在", ModelCatalog.VAD.id in ids && ModelCatalog.ASR_EN_VNX.id in ids && ModelCatalog.mtPackFor(tier, "u").id in ids)
+        assertEquals("先下的 + 后下的 = 原来的全部", all.map { it.id }.toSet(), (first + later).map { it.id }.toSet())
+        assertTrue("后下的都会自动补下", later.all { p -> ModelCatalog.defaultExtrasFor(false, pair, tier) { false }.any { it.id == p.id } })
+        assertTrue("中英先下的不到 2.5 GB（原来约 5 GB）：${first.sumOf { it.approxMb }} MB", first.sumOf { it.approxMb } < 2500)
+        // 阿拉伯语主识别就是大号 Cohere，不能挪走
+        assertTrue(ModelCatalog.asrPackFor(Lang.AR, tier).id in ModelCatalog.missingFor(listOf(Lang.ZH, Lang.AR), "u", tier) { false }.map { it.id })
+        assertTrue("高质量档照旧", ModelCatalog.laterPacksFor(pair, QualityTier.HIGH).isEmpty())
+    }
+
+    /** M9 一键清理：从中-日换成中-英后，日语模型算用不到；中英两档要用的、SenseVoice、说话检测都不删 */
+    @Test
+    fun cleanupListsOnlyModelsThisPairNeverUses() {
+        val zhJa = listOf(Lang.ZH, Lang.JA)
+        val zhEn = listOf(Lang.ZH, Lang.EN)
+        val everything = QualityTier.entries.flatMap { ModelCatalog.allPacks("u", it) + ModelCatalog.packsFor(zhJa, "u", it) }.distinctBy { it.id }
+        val unused = ModelCatalog.unusedInstalled(everything, zhEn, { "u" }) { true }.map { it.id }.toSet()
+        val jaOnly = QualityTier.entries.flatMap { ModelCatalog.asrPacksFor(listOf(Lang.JA), it) }.map { it.id }.toSet() -
+            QualityTier.entries.flatMap { ModelCatalog.packsFor(zhEn, "u", it) + ModelCatalog.defaultExtrasFor(true, zhEn, it) { true } }.map { it.id }.toSet()
+        assertTrue("日语专用识别模型算用不到：$jaOnly vs $unused", jaOnly.isNotEmpty() && jaOnly.all { it in unused })
+        for (t in QualityTier.entries) ModelCatalog.packsFor(zhEn, "u", t).forEach { assertTrue("中英 ${t} 要用的 ${it.id} 不删", it.id !in unused) }
+        assertTrue(ModelCatalog.ASR_SENSEVOICE.id !in unused && ModelCatalog.VAD.id !in unused)
+        assertTrue("没下载的不列", ModelCatalog.unusedInstalled(everything, zhEn, { "u" }) { false }.isEmpty())
+    }
+
     /** 高质量档英语边说边出的小模型（22 MB）也默认补下，但不进必需清单；模型页列得出来，“全部下载”才会带上它 */
     @Test
     fun highTierEnglishDraftModelDownloadsByDefault() {

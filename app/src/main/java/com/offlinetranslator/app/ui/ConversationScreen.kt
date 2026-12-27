@@ -522,6 +522,9 @@ fun ConversationScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp),
             )
         }
+        // 清单第二轮 E2：第一次进对话页的 3 步引导（设置 → 使用说明里可以再看一遍）
+        var tourOpen by remember { mutableStateOf(!Guide.tourDone(context)) }
+        if (tourOpen && noMessages && listenKey == null) FirstTour(onDone = { tourOpen = false; Guide.setTourDone(context, true) })
     }
 
     cardFor?.let { m -> LiveShowCard(controller, m, flip, onDismiss = { cardFor = null }) }
@@ -829,16 +832,8 @@ private fun ControlBar(
                             description = tr("更多"), onClick = { menu = true },
                         )
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            // 按现在实际走哪条路显示：开关开着但没填密钥、没网时其实是离线；点它直接到“联网增强”
-                            val onlineNow = remember { online() }
-                            DropdownMenuItem(
-                                text = { Text(if (onlineNow) tr("翻译方式：联网优先") else tr("翻译方式：离线"), color = AppColors.TextDim, fontSize = AppType.body) },
-                                leadingIcon = {
-                                    Icon(if (onlineNow) Icons.Filled.Cloud else Icons.Filled.CloudOff, null, tint = AppColors.TextDim)
-                                },
-                                onClick = { menu = false; onOpenOnline() },
-                            )
-                            HorizontalDivider(color = AppColors.SurfaceHigh)
+                            // 顺序按用的多少排（用户 12-27“顺序调整符合用户使用”）：顶栏放不下的模式按钮 → 常用功能 → 设置类 → 清空（不可撤销，单独放最后、和常用项隔开防误点）；
+                            // 拍照翻译已经在顶栏上时菜单里不再重复
                             // 顶栏放不下的按钮放在菜单最上面
                             if (!listenOn && BarItem.MODE !in shown) DropdownMenuItem(
                                 text = { Text(if (autoOn) tr("按住说话") else tr("连续对话")) },
@@ -851,24 +846,36 @@ private fun ControlBar(
                             if (BarItem.LISTEN !in shown) DropdownMenuItem(
                                 text = { Text(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
                                 onClick = { menu = false; onListen(!listenOn) })
-                            DropdownMenuItem(text = { Text(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
-                                onClick = { menu = false; onPair() })
-                            DropdownMenuItem(text = { Text(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
-                                onClick = { menu = false; onClear() })
                             DropdownMenuItem(text = { Text(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
                                 onClick = { menu = false; onOpenHistory() })
-                            DropdownMenuItem(text = { Text(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
+                            if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { Text(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
                                 onClick = { menu = false; onOpenPhoto() })
-                            DropdownMenuItem(text = { Text(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
-                                onClick = { menu = false; onSummary() })
-                            DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
-                                onClick = { menu = false; onOpenFile() })
                             DropdownMenuItem(text = { Text(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
                                 onClick = { menu = false; onOpenCaption() })
-                            DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
-                                onClick = { menu = false; onOpenModels() })
+                            DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
+                                onClick = { menu = false; onOpenFile() })
+                            DropdownMenuItem(text = { Text(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
+                                onClick = { menu = false; onSummary() })
+                            DropdownMenuItem(text = { Text(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
+                                onClick = { menu = false; onPair() })
+                            HorizontalDivider(color = AppColors.SurfaceHigh)
                             DropdownMenuItem(text = { Text(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
                                 onClick = { menu = false; onOpenSettings() })
+                            DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
+                                onClick = { menu = false; onOpenModels() })
+                            HorizontalDivider(color = AppColors.SurfaceHigh)
+                            DropdownMenuItem(text = { Text(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                                onClick = { menu = false; onClear() })
+                            HorizontalDivider(color = AppColors.SurfaceHigh)
+                            // 当前翻译方式（只是提示），放最底下；按现在实际走哪条路显示：开关开着但没填密钥、没网时其实是离线；点它直接到“联网增强”
+                            val onlineNow = remember { online() }
+                            DropdownMenuItem(
+                                text = { Text(if (onlineNow) tr("翻译方式：联网优先") else tr("翻译方式：离线"), color = AppColors.TextDim, fontSize = AppType.body) },
+                                leadingIcon = {
+                                    Icon(if (onlineNow) Icons.Filled.Cloud else Icons.Filled.CloudOff, null, tint = AppColors.TextDim)
+                                },
+                                onClick = { menu = false; onOpenOnline() },
+                            )
                         }
                     }
                 }

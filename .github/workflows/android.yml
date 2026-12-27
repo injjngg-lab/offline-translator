@@ -197,7 +197,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    timeout-minutes: 120
+    timeout-minutes: 170   # E6 连续使用 30 分钟测试另加约 32 分钟（tests/ci/long-run-minutes.txt 设 0 即不跑）
     steps:
       - name: 清理磁盘空间（模拟器需要，须在安装 Java 之前）
         run: |
@@ -255,6 +255,8 @@ jobs:
             release-smoke.txt
             release-smoke-log.txt
             perf-power.json
+            perf-longrun.json
+            selftest.json
             baseline-prof-candidate.txt
             profile-raw.txt.gz
             shots/*.png

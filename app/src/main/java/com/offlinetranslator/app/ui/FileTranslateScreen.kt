@@ -214,6 +214,7 @@ fun FileTranslateScreen(
                 if (name.isNotEmpty()) Text(name, fontSize = AppType.caption, color = AppColors.TextDim, maxLines = 1)
             }
         }
+        FirstUseTip("file", tr("选一个录音或视频文件，离线整段翻译出来，带上下文更准"))
         // 分屏、大字体时这一块自己能滚动（以前“选择文件”按钮被压扁）；有结果后最多占不到一半，留给译文
         val half = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.45f).dp
         Column(

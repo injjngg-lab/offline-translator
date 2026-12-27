@@ -225,6 +225,24 @@ def bad_case(e, i):
     return {"id": f"user-marked-{e.get('t', 0)}-{i}", "scene": "user-marked", "src_lang": e.get("from"), "tgt_lang": e.get("to"),
             "src": e.get("src", ""), "bad_output": e.get("dst", ""), "mt_model": e.get("mtModel"), "asr_model": e.get("asrModel"),
             "tier": e.get("tier")}
+def selftest_section(r) -> str:
+    o = r.get("result", {})
+    L = [f"## 一键真机自测（{r.get('pair')} {r.get('tier')}，{r.get('when')}，App {r.get('app')}）\n"]
+    idle, talk = o.get("idle", {}), o.get("talk", {})
+    L.append("| | 每分钟处理器秒 | 电池电流 mA | 充电中 |\n|---|---|---|---|")
+    L.append(f"| 空闲 20 秒 | {idle.get('cpu_s_per_min')} | {idle.get('battery_mA_avg')} | {idle.get('charging')} |")
+    L.append(f"| 对话 {talk.get('turns')} 句 | {talk.get('cpu_s_per_min')} | {talk.get('battery_mA_avg')} | {talk.get('charging')} |\n")
+    L.append(f"译完 {o.get('sentences_done')} 句；电池温度 {o.get('battery_temp_c')}；发热档 {o.get('thermal_status')}；内存 {o.get('pss_mb')} MB；线程 {o.get('threads')}；快速翻译运算库 {o.get('mt_fast_lib')}\n")
+    st = o.get("stages", {})
+    if st:
+        L.append("| 环节 | 次数 | 平均毫秒 |\n|---|---|---|")
+        for k, v in sorted(st.items(), key=lambda kv: -kv[1].get("calls", 0) * kv[1].get("avg_ms", 0)):
+            L.append(f"| {k} | {v.get('calls')} | {v.get('avg_ms')} |")
+        L.append("")
+    tm = o.get("sentence_timings", [])
+    if tm:
+        L.append("每句耗时行：\n```\n" + "\n".join(f"{t.get('from')}→{t.get('to')} {t.get('model')} {t.get('timing')}" for t in tm) + "\n```\n")
+    return "\n".join(L)
 
 
 def report(d) -> str:
@@ -236,6 +254,9 @@ def report(d) -> str:
         L.append("## 和上一包不同的设置（对比前先看）\n" + "\n".join(prev) + "\n")
     if os.path.exists(info):
         L.append("## 设备与版本\n```\n" + open(info, encoding="utf-8").read().strip() + "\n```\n")
+    st = os.path.join(d, "selftest.json")
+    if os.path.exists(st):   # 一键真机自测（M1，mtest-*.otdiag）：只有结果，没有对话记录
+        L.append(selftest_section(json.load(open(st, encoding="utf-8"))))
     cr = os.path.join(d, "crashes.txt")
     if os.path.exists(cr):
         txt = open(cr, encoding="utf-8").read().strip()

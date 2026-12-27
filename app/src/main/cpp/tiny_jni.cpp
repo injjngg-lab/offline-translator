@@ -4,6 +4,7 @@
 // 下载到 tinyasr/（.github/workflows/mirror-tinyasr.yml 编），整套链进本库、符号隐藏，只导出下面几个 JNI 函数。
 #include <jni.h>
 #include <android/log.h>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -64,6 +65,36 @@ Java_com_offlinetranslator_app_asr_TinyBridge_nativeDecode(JNIEnv * env, jobject
     jbyteArray bytes = env->NewByteArray((jsize) out.size());
     if (bytes) env->SetByteArrayRegion(bytes, 0, (jsize) out.size(), reinterpret_cast<const jbyte *>(out.data()));
     return bytes;
+}
+
+/**
+ * 流式会话（D-005S 清单 D1：草稿只推新来的录音，不再每 0.5 秒整段重认）。和模型句柄一样不能两个线程同时用一个会话。
+ * 返回会话句柄，失败为 0。
+ */
+JNIEXPORT jlong JNICALL
+Java_com_offlinetranslator_app_asr_TinyBridge_nativeSessionNew(JNIEnv * env, jobject, jlong handle, jstring lang) {
+    char err[512] = {0};
+    tinyasr_session * s = tinyasr_session_new(reinterpret_cast<tinyasr_models *>(handle), jstr(env, lang).c_str(), nullptr, 0, 0, err, sizeof err);
+    if (!s) LOGE("流式会话失败：%s", err);
+    return reinterpret_cast<jlong>(s);
+}
+
+/** 推一段新录音，返回这次的事件 JSON 数组（commit / partial / eou，UTF-8 字节）；没有事件或出错为 null */
+JNIEXPORT jbyteArray JNICALL
+Java_com_offlinetranslator_app_asr_TinyBridge_nativeSessionPush(JNIEnv * env, jobject, jlong session, jfloatArray samples) {
+    std::vector<float> pcm((size_t) env->GetArrayLength(samples));
+    env->GetFloatArrayRegion(samples, 0, (jsize) pcm.size(), pcm.data());
+    const char * r = tinyasr_session_push(reinterpret_cast<tinyasr_session *>(session), pcm.data(), pcm.size());
+    if (!r || !*r) return nullptr;
+    size_t n = strlen(r);
+    jbyteArray bytes = env->NewByteArray((jsize) n);
+    if (bytes) env->SetByteArrayRegion(bytes, 0, (jsize) n, reinterpret_cast<const jbyte *>(r));
+    return bytes;
+}
+
+JNIEXPORT void JNICALL
+Java_com_offlinetranslator_app_asr_TinyBridge_nativeSessionFree(JNIEnv *, jobject, jlong session) {
+    if (session) tinyasr_session_free(reinterpret_cast<tinyasr_session *>(session));
 }
 
 JNIEXPORT void JNICALL

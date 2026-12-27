@@ -92,7 +92,7 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
                 } catch (e: MeteredNetworkException) {
                     // 不算失败也不算用户暂停：连上 Wi‑Fi 后下次自动补下时接着下
                 } catch (e: Exception) {
-                    errors[pack.id] = e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.friendly(e)
+                    errors[pack.id] = e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.withNext(e)
                 } finally {
                     progress.remove(pack.id)
                     status.remove(pack.id)

@@ -306,7 +306,7 @@ class Speaker(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _errors.tryEmit(e.message ?: tr("朗读失败"))
+            _errors.tryEmit(e.message ?: tr("朗读失败，下一句会接着念；总是失败可到设置 → 朗读里换个声音或重新下载朗读模型"))
         } finally {
             if (queue.isEmpty) { _isSpeaking.value = false; dropFocus() }
         }
@@ -664,7 +664,7 @@ class Speaker(
         })
         if (stopRequested) return
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) {
-            throw IOException(tr("系统朗读失败"))
+            throw IOException(tr("系统朗读失败，请在手机设置里检查“文字转语音”引擎是否装好"))
         }
         // 与 stopNow 竞争：若刚好在调用 speak 前后被要求停止，这里补一次停止
         if (stopRequested) { runCatching { tts.stop() }; return }

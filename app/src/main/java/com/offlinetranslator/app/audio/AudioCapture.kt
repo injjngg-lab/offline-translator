@@ -119,6 +119,8 @@ class AudioCapture(private val vadModelPath: String) {
         /** 最多试多久；超过就停下来提示用户再点一次（一直占着的情况，比如一直在打电话） */
         const val MIC_RETRY_MAX_MS = 30 * 60_000L
         private const val DRAFT_STEP_SAMPLES = SAMPLE_RATE / 2
+        /** 草稿间隔（采样数）：手机热到中等起放慢一倍（D2，见 [com.offlinetranslator.app.core.ThermalGuard]） */
+        private fun draftStep(): Int = DRAFT_STEP_SAMPLES * com.offlinetranslator.app.core.ThermalGuard.draftStepFactor()
         private const val DRAFT_PRE_SAMPLES = SAMPLE_RATE * 3 / 4
 
         /** 把 AudioRecord.read 的错误码转成用户看得懂的话 */
@@ -664,7 +666,7 @@ class AudioCapture(private val vadModelPath: String) {
                             segmentOverlap = (from - from1).toInt()
                             draftFrom = end
                             // 提速（D-033L）：切点常常在一两秒之前，切点之后已经有半秒以上的话了就马上出下一小段的草稿，不再等满 0.5 秒
-                            sinceDraft = if (history.fed - end >= DRAFT_STEP_SAMPLES) DRAFT_STEP_SAMPLES else 0
+                            sinceDraft = if (history.fed - end >= draftStep()) draftStep() else 0
                             early.reset()
                             diag.cut("force", from, it.size)
                             runCatching { onSegment(it) }
@@ -674,7 +676,7 @@ class AudioCapture(private val vadModelPath: String) {
                 // 小声那一路在用时不看提前那路（它门槛 0.5，小声时常常认为没人说话，真机上约三成草稿节拍因此没打，D-032L）
                 if (onDraft != null && history != null && detected && (ev == null || v === quiet || ev.isSpeechDetected())) {
                     sinceDraft += n
-                    if (sinceDraft >= DRAFT_STEP_SAMPLES) {
+                    if (sinceDraft >= draftStep()) {
                         sinceDraft = 0
                         history.slice(draftFrom, history.fed)?.let { diag.draft(true); runCatching { onDraft(it) } }
                     }

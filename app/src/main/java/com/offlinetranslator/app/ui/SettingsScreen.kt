@@ -391,47 +391,36 @@ fun SettingsScreen(
                             RowDivider()
                             NavRow(tr("翻译与词表"), tr("亲密模式、参考上文、我的词表、热词更新"), Icons.Outlined.Description) { go("translate") }
                             RowDivider()
-                            NavRow(tr("速度与模型"), tr("识别模型、快慢取舍、提前识别、模型下载"), Icons.Outlined.Speed) { go("speed") }
-                            RowDivider()
                             NavRow(tr("实时字幕"), tr("看视频、听语音消息时浮在上面的字幕"), Icons.Outlined.Layers) { go("caption") }
+                            RowDivider()
+                            NavRow(tr("速度与模型"), tr("识别模型、快慢取舍、提前识别、模型下载"), Icons.Outlined.Speed) { go("speed") }
                             RowDivider()
                             NavRow(tr("联网增强"), tr("有网时用在线大模型翻译、朗读（可选）"), Icons.Outlined.Cloud, if (online || onlineTts) tr("开") else tr("关")) { go("online") }
                         }
                         SettingsGroup(null) {
+                            NavRow(tr("使用说明"), tr("每个功能在哪、怎么用"), Icons.Outlined.Info) { go("guide") }
+                            RowDivider()
                             NavRow(tr("问题反馈"), tr("闪退或翻得不对时，把诊断信息发给开发者"), Icons.Outlined.BugReport) { go("feedback") }
                             RowDivider()
                             NavRow(tr("关于"), tr("版本、检查更新、隐私、开源许可"), Icons.Outlined.Info, version.substringAfterLast('-').ifBlank { null }) { go("about") }
                         }
                     }
                     "talk" -> {
-                        SettingsGroup(tr("说话方式")) {
-                            SwitchRow(
-                                title = tr("手动结束录音"),
-                                subtitle = if (manualStop) tr("短按一下按钮开始录，中间停顿不会断句；再点一下结束，整段一起翻译朗读（按住说话照旧松开就结束）")
-                                else tr("短按一下按钮时自动断句：停顿一下就开始翻译。打开后改为再点一下才结束（按住说话不受影响）"),
-                                icon = Icons.Outlined.TouchApp,
-                                checked = manualStop,
-                                onCheckedChange = { manualStop = it },
+                        // 界面顺序（用户 12-27“顺序调整符合用户使用”）：默认是按住说话，它唯一要调的“松手后多录”放最前；
+                        // 连续对话、短按才用得到的停顿和切换放第二组；只调顺序和分组，不改默认值
+                        SettingsGroup(tr("按住说话")) {
+                            SliderRow(
+                                title = tr("松手后多录"),
+                                subtitle = tr("按住说话松开后再录一小会儿，防止最后一个字没录上；越长出结果越晚"),
+                                icon = Icons.Outlined.Timer,
+                                value = pttTail,
+                                onValueChange = { pttTail = (it * 10).roundToInt() / 10f },
+                                valueRange = 0f..1f,
+                                steps = 9,
+                                valueText = tr("%.1f 秒").format(pttTail),
                             )
-                            RowDivider()
-                            SwitchRow(
-                                title = tr("自动切换说话方"),
-                                subtitle = if (autoSwitch && !ControlRules.autoSwitchWorks(speak, manualStop)) tr("现在不起作用：要打开“朗读译文”、关掉“手动结束录音”才会切换")
-                                else tr("短按说话时，一方说完并朗读后，自动开始听另一方；按住说话不受影响"),
-                                icon = Icons.Outlined.SwapHoriz,
-                                checked = autoSwitch,
-                                onCheckedChange = { autoSwitch = it },
-                            )
-                            RowDivider()
-                            SwitchRow(
-                                title = tr("朗读时继续听"),
-                                subtitle = if (listenWhileSpeaking) tr("朗读期间也在听，自动消掉朗读的回声，对方抢着开口也不丢话（系统朗读、自动切换说话方时除外）")
-                                else tr("朗读期间暂停收音，念完才接着听"),
-                                icon = Icons.Outlined.SwapHoriz,
-                                checked = listenWhileSpeaking,
-                                onCheckedChange = { listenWhileSpeaking = it },
-                            )
-                            RowDivider()
+                        }
+                        SettingsGroup(tr("连续对话和短按说话")) {
                             SwitchRow(
                                 title = tr("停顿时间按语言自动定"),
                                 subtitle = if (silenceAuto) tr("按母语者说话的习惯：{0} {1} 秒，{2} {3} 秒",
@@ -455,18 +444,33 @@ fun SettingsScreen(
                                 )
                             }
                             RowDivider()
-                            SliderRow(
-                                title = tr("松手后多录"),
-                                subtitle = tr("按住说话松开后再录一小会儿，防止最后一个字没录上；越长出结果越晚"),
-                                icon = Icons.Outlined.Timer,
-                                value = pttTail,
-                                onValueChange = { pttTail = (it * 10).roundToInt() / 10f },
-                                valueRange = 0f..1f,
-                                steps = 9,
-                                valueText = tr("%.1f 秒").format(pttTail),
+                            SwitchRow(
+                                title = tr("朗读时继续听"),
+                                subtitle = if (listenWhileSpeaking) tr("朗读期间也在听，自动消掉朗读的回声，对方抢着开口也不丢话（系统朗读、自动切换说话方时除外）")
+                                else tr("朗读期间暂停收音，念完才接着听"),
+                                icon = Icons.Outlined.SwapHoriz,
+                                checked = listenWhileSpeaking,
+                                onCheckedChange = { listenWhileSpeaking = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("手动结束录音"),
+                                subtitle = if (manualStop) tr("短按一下按钮开始录，中间停顿不会断句；再点一下结束，整段一起翻译朗读（按住说话照旧松开就结束）")
+                                else tr("短按一下按钮时自动断句：停顿一下就开始翻译。打开后改为再点一下才结束（按住说话不受影响）"),
+                                icon = Icons.Outlined.TouchApp,
+                                checked = manualStop,
+                                onCheckedChange = { manualStop = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("自动切换说话方"),
+                                subtitle = if (autoSwitch && !ControlRules.autoSwitchWorks(speak, manualStop)) tr("现在不起作用：要打开“朗读译文”、关掉“手动结束录音”才会切换")
+                                else tr("短按说话时，一方说完并朗读后，自动开始听另一方；按住说话不受影响"),
+                                icon = Icons.Outlined.SwapHoriz,
+                                checked = autoSwitch,
+                                onCheckedChange = { autoSwitch = it },
                             )
                         }
-
                         SettingsGroup(tr("后台")) {
                             SwitchRow(
                                 title = tr("切到其他应用时继续听"),
@@ -553,6 +557,16 @@ fun SettingsScreen(
                                 onCheckedChange = { longParas = it },
                             )
                             RowDivider()
+                            // 总开关放在它管的两项前面（用户 12-27 顺序调整）
+                            SwitchRow(
+                                title = tr("边说边出字"),
+                                subtitle = if (earlyPreview) tr("话还没说完就先显示已经听到的原文和译文，说完再换成准确版")
+                                else tr("说完一句才显示；下面两项“边说边出”也跟着不起作用"),
+                                icon = Icons.Outlined.Speed,
+                                checked = earlyPreview,
+                                onCheckedChange = { earlyPreview = it },
+                            )
+                            RowDivider()
                             SwitchRow(
                                 title = tr("边说边出：原文显示还会变的字"),
                                 subtitle = if (showDraftLiveSource) tr("刚识别出的字马上显示，出字更早，但末尾几个字会跟着改")
@@ -569,15 +583,6 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.Speed,
                                 checked = showDraftGray,
                                 onCheckedChange = { showDraftGray = it },
-                            )
-                            RowDivider()
-                            SwitchRow(
-                                title = tr("边说边出字"),
-                                subtitle = if (earlyPreview) tr("话还没说完就先显示已经听到的原文和译文，说完再换成准确版")
-                                else tr("说完一句才显示；上面两项“边说边出”也跟着不起作用"),
-                                icon = Icons.Outlined.Speed,
-                                checked = earlyPreview,
-                                onCheckedChange = { earlyPreview = it },
                             )
                             RowDivider()
                             SwitchRow(
@@ -667,20 +672,6 @@ fun SettingsScreen(
                                 onCheckedChange = { intimateMode = it },
                             )
                             RowDivider()
-                            // 用户 12-26“设置里可选前文几句结合”
-                            SettingRow(
-                                title = tr("翻译时参考前文"),
-                                subtitle = when {
-                                    ctxTurns == com.offlinetranslator.app.core.Settings.CONTEXT_AUTO -> tr("快速档带前 2 句、高质量档带前 5 句：各自测下来最准")
-                                    ctxTurns > 0 -> tr("结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点")
-                                    else -> tr("每句单独翻译，最快")
-                                },
-                                icon = Icons.Outlined.Speed,
-                                onClick = { ctxMenu = true },
-                            ) {
-                                Text(ctxTurnsName(ctxTurns), color = AppColors.Primary, fontSize = AppType.body)
-                            }
-                            RowDivider()
                             // 我的词表（R70，用户 12-22“也可以手动添加”）
                             var myWordsOpen by remember { mutableStateOf(false) }
                             var myWordsCount by remember { mutableStateOf(com.offlinetranslator.app.mt.UserWords.all.size) }
@@ -697,6 +688,20 @@ fun SettingsScreen(
                                     myWordsOpen = false
                                     myWordsCount = com.offlinetranslator.app.mt.UserWords.all.size
                                 }
+                            }
+                            RowDivider()
+                            // 用户 12-26“设置里可选前文几句结合”
+                            SettingRow(
+                                title = tr("翻译时参考前文"),
+                                subtitle = when {
+                                    ctxTurns == com.offlinetranslator.app.core.Settings.CONTEXT_AUTO -> tr("快速档带前 2 句、高质量档带前 5 句：各自测下来最准")
+                                    ctxTurns > 0 -> tr("结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点")
+                                    else -> tr("每句单独翻译，最快")
+                                },
+                                icon = Icons.Outlined.Speed,
+                                onClick = { ctxMenu = true },
+                            ) {
+                                Text(ctxTurnsName(ctxTurns), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
                             // 热词自动更新（R70，用户 12-23：每周查一次、默认关、设置里可开）
@@ -933,7 +938,7 @@ fun SettingsScreen(
                                                 scope.launch {
                                                     runCatching { controller.testOnline() }
                                                         .onSuccess { testOk = true; testResult = "“Hello, nice to meet you.” → $it" }
-                                                        .onFailure { testOk = false; testResult = it.message ?: tr("未知错误") }
+                                                        .onFailure { testOk = false; testResult = it.message ?: tr("未知错误，请检查网址、模型名和密钥后再试") }
                                                     testing = false
                                                 }
                                             },
@@ -1058,6 +1063,9 @@ fun SettingsScreen(
                             // R71：一键上传诊断数据 / 附带录音 / 分享诊断包
                             DiagUploadRows(context, s, controller)
                             RowDivider()
+                            // M1：一键真机自测（速度、发热、耗电）
+                            SelfTestRows(context, s, controller)
+                            RowDivider()
                             SettingRow(
                                 title = tr("复制诊断信息"),
                                 subtitle = tr("遇到闪退或异常时，复制后发给开发者"),
@@ -1073,6 +1081,21 @@ fun SettingsScreen(
                                     Icon(Icons.Outlined.ContentCopy, tr("复制"), tint = AppColors.TextDim, modifier = Modifier.size(20.dp))
                                 }
                             }
+                        }
+                    }
+                    "guide" -> {
+                        // 清单第二轮 E2：使用说明（每个功能一行），可重新看一遍第一次进对话页的 3 步引导
+                        SettingsGroup(tr("使用说明")) {
+                            guideItems().forEachIndexed { i, (t, d) ->
+                                if (i > 0) RowDivider()
+                                SettingRow(title = t, subtitle = d)
+                            }
+                        }
+                        SettingsGroup(null) {
+                            SettingRow(title = tr("再看一遍入门引导"), subtitle = tr("回到对话页时重新显示 3 步引导"), icon = Icons.Outlined.Info, onClick = {
+                                Guide.setTourDone(context, false)
+                                android.widget.Toast.makeText(context, tr("回到对话页就能看到"), android.widget.Toast.LENGTH_SHORT).show()
+                            })
                         }
                     }
                     "about" -> {
@@ -1402,6 +1425,7 @@ private fun settingsPageTitle(p: String) = when (p) {
     "online" -> tr("联网增强")
     "feedback" -> tr("问题反馈")
     "about" -> tr("关于")
+    "guide" -> tr("使用说明")
     else -> tr("设置")
 }
 
