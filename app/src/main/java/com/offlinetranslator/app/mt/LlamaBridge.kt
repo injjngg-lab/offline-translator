@@ -4,6 +4,14 @@ fun interface TokenCallback {
     fun onPartial(textSoFar: String)
 }
 
+/**
+ * 逐 token 回调：bytes 是这个 token 新增的原始 UTF-8 字节（可能为空，也可能是半个字符，用 [Utf8StreamDecoder] 拼接）。
+ * 返回 false 表示取消生成，C++ 每生成一个 token 都会检查。
+ */
+fun interface TokenBytesCallback {
+    fun onBytes(bytes: ByteArray): Boolean
+}
+
 /** llama.cpp 的 JNI 接口（见 app/src/main/cpp/llama_jni.cpp） */
 object LlamaBridge {
     init {
@@ -19,12 +27,32 @@ object LlamaBridge {
 
     @Synchronized
     fun ensureInit() {
-        if (backendInfo.isEmpty()) backendInfo = nativeInit(nativeLibDir)
+        if (backendInfo.isEmpty()) {
+            backendInfo = nativeInit(nativeLibDir)
+            com.offlinetranslator.app.core.CpuShare.attach { nativeSetBusyThreads(it) }
+        }
     }
 
     private external fun nativeInit(libDir: String): String
-    external fun nativeLoad(path: String, nThreads: Int, nCtx: Int): Long
+    /** nThreads：生成用的线程数；nThreadsBatch：读提示词用的线程数（吃算力，可以用上全部大核） */
+    external fun nativeLoad(path: String, nThreads: Int, nThreadsBatch: Int, nCtx: Int): Long
     external fun nativeGenerate(handle: Long, prompt: String, maxTokens: Int, callback: TokenCallback?): String
+    /** 流式生成：每个 token 回调一次新增字节；返回完整译文。调用前须先 [ensureInit] 并 [nativeLoad] */
+    external fun nativeGenerateStream(handle: Long, prompt: String, maxTokens: Int, callback: TokenBytesCallback?): String
     external fun nativeCancel(handle: Long)
+    /** 识别正在用几个线程（0 = 没在识别）：全部翻译引擎从下一个词元起让出这些核，见 [com.offlinetranslator.app.core.CpuShare] */
+    private external fun nativeSetBusyThreads(threads: Int)
+    /**
+     * 投机解码：[handle]（高质量档 7B）借 [draftHandle]（已加载的 1.8B）的模型当草稿，每轮猜 [nDraft] 个词元。
+     * 只在贪心解码时生效（输出和不投机逐字相同），采样时不起作用。词表不一致等返回 false。
+     * 释放 [draftHandle] 之前要先 [nativeDetachDraft]。
+     */
+    external fun nativeAttachDraft(handle: Long, draftHandle: Long, nDraft: Int): Boolean
+    external fun nativeDetachDraft(handle: Long)
+    /**
+     * 查表投机（D-008L）：[text] 是目标语言文字（每行一句）。老挝文在模型词表里几乎按字节切、一个字要 2–3 个词元，
+     * 用这张表接着猜几个词元、主模型一次批量验证，输出和不查表逐字相同（只在贪心解码时生效）。返回表里条目数。
+     */
+    external fun nativeSetLookupCorpus(handle: Long, text: String, nDraft: Int): Int
     external fun nativeFree(handle: Long)
 }

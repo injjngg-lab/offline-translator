@@ -1,0 +1,1 @@
+only=th:Hy-MT3-1.8B ko:Hy-MT3-7B

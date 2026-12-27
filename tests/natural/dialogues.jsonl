@@ -1,0 +1,96 @@
+{"id": "nat-01-1", "dlg": "nat-01", "scene": "餐厅点菜，中国客人和英国服务员", "n": 1, "s": "en", "t": "zh", "src": "You guys ready, or do you need a sec?"}
+{"id": "nat-01-2", "dlg": "nat-01", "scene": "餐厅点菜，中国客人和英国服务员", "n": 2, "s": "zh", "t": "en", "src": "再等一下，还有一个人没到。"}
+{"id": "nat-01-3", "dlg": "nat-01", "scene": "餐厅点菜，中国客人和英国服务员", "n": 3, "s": "en", "t": "zh", "src": "No worries, give me a shout when you're set."}
+{"id": "nat-01-4", "dlg": "nat-01", "scene": "餐厅点菜，中国客人和英国服务员", "n": 4, "s": "zh", "t": "en", "src": "这个辣吗？我不太能吃辣。"}
+{"id": "nat-01-5", "dlg": "nat-01", "scene": "餐厅点菜，中国客人和英国服务员", "n": 5, "s": "en", "t": "zh", "src": "It's got a bit of a kick, but I can have them go easy on it."}
+{"id": "nat-01-6", "dlg": "nat-01", "scene": "餐厅点菜，中国客人和英国服务员", "n": 6, "s": "zh", "t": "en", "src": "那就来这个，再来两杯冰的。"}
+{"id": "nat-02-1", "dlg": "nat-02", "scene": "打车，司机说英语", "n": 1, "s": "zh", "t": "en", "src": "师傅，去机场，有点赶。"}
+{"id": "nat-02-2", "dlg": "nat-02", "scene": "打车，司机说英语", "n": 2, "s": "en", "t": "zh", "src": "You got it. Which terminal?"}
+{"id": "nat-02-3", "dlg": "nat-02", "scene": "打车，司机说英语", "n": 3, "s": "zh", "t": "en", "src": "二号，十点的飞机。"}
+{"id": "nat-02-4", "dlg": "nat-02", "scene": "打车，司机说英语", "n": 4, "s": "en", "t": "zh", "src": "Cutting it close, huh? I'll see what I can do."}
+{"id": "nat-02-5", "dlg": "nat-02", "scene": "打车，司机说英语", "n": 5, "s": "zh", "t": "en", "src": "走高速会不会堵啊？"}
+{"id": "nat-02-6", "dlg": "nat-02", "scene": "打车，司机说英语", "n": 6, "s": "en", "t": "zh", "src": "It's usually a nightmare this time of day. Let's take the back way."}
+{"id": "nat-03-1", "dlg": "nat-03", "scene": "租房看房", "n": 1, "s": "en", "t": "zh", "src": "So this is it. It's a little on the small side, but it gets great light."}
+{"id": "nat-03-2", "dlg": "nat-03", "scene": "租房看房", "n": 2, "s": "zh", "t": "en", "src": "暖气怎么样？冬天冷不冷？"}
+{"id": "nat-03-3", "dlg": "nat-03", "scene": "租房看房", "n": 3, "s": "en", "t": "zh", "src": "It's all included, and trust me, it gets toasty in here."}
+{"id": "nat-03-4", "dlg": "nat-03", "scene": "租房看房", "n": 4, "s": "zh", "t": "en", "src": "能便宜点吗？我打算长住。"}
+{"id": "nat-03-5", "dlg": "nat-03", "scene": "租房看房", "n": 5, "s": "en", "t": "zh", "src": "I've got a bit of wiggle room. What did you have in mind?"}
+{"id": "nat-03-6", "dlg": "nat-03", "scene": "租房看房", "n": 6, "s": "zh", "t": "en", "src": "押一付一行不行？"}
+{"id": "nat-04-1", "dlg": "nat-04", "scene": "新同事第一天", "n": 1, "s": "en", "t": "zh", "src": "First day, right? Don't worry, everyone's pretty laid back here."}
+{"id": "nat-04-2", "dlg": "nat-04", "scene": "新同事第一天", "n": 2, "s": "zh", "t": "en", "src": "有什么不懂的我能来问你吗？"}
+{"id": "nat-04-3", "dlg": "nat-04", "scene": "新同事第一天", "n": 3, "s": "en", "t": "zh", "src": "Anytime. My door's always open."}
+{"id": "nat-04-4", "dlg": "nat-04", "scene": "新同事第一天", "n": 4, "s": "zh", "t": "en", "src": "中午大家一般去哪儿吃？"}
+{"id": "nat-04-5", "dlg": "nat-04", "scene": "新同事第一天", "n": 5, "s": "en", "t": "zh", "src": "There's a decent place around the corner. We usually head down around twelve."}
+{"id": "nat-04-6", "dlg": "nat-04", "scene": "新同事第一天", "n": 6, "s": "zh", "t": "en", "src": "那带上我一个。"}
+{"id": "nat-05-1", "dlg": "nat-05", "scene": "看病", "n": 1, "s": "en", "t": "zh", "src": "What seems to be the trouble?"}
+{"id": "nat-05-2", "dlg": "nat-05", "scene": "看病", "n": 2, "s": "zh", "t": "en", "src": "这两天一直拉肚子，浑身没劲。"}
+{"id": "nat-05-3", "dlg": "nat-05", "scene": "看病", "n": 3, "s": "en", "t": "zh", "src": "Any fever? Have you been able to keep anything down?"}
+{"id": "nat-05-4", "dlg": "nat-05", "scene": "看病", "n": 4, "s": "zh", "t": "en", "src": "昨晚有点烧，喝水都吐。"}
+{"id": "nat-05-5", "dlg": "nat-05", "scene": "看病", "n": 5, "s": "en", "t": "zh", "src": "Okay, sounds like you picked up a bug. Let's get some fluids in you."}
+{"id": "nat-05-6", "dlg": "nat-05", "scene": "看病", "n": 6, "s": "zh", "t": "en", "src": "严重吗？要不要住院？"}
+{"id": "nat-06-1", "dlg": "nat-06", "scene": "朋友分手后", "n": 1, "s": "en", "t": "zh", "src": "Hey, you holding up okay?"}
+{"id": "nat-06-2", "dlg": "nat-06", "scene": "朋友分手后", "n": 2, "s": "zh", "t": "en", "src": "还行吧，就是有点缓不过来。"}
+{"id": "nat-06-3", "dlg": "nat-06", "scene": "朋友分手后", "n": 3, "s": "en", "t": "zh", "src": "I never thought he was right for you, to be honest."}
+{"id": "nat-06-4", "dlg": "nat-06", "scene": "朋友分手后", "n": 4, "s": "zh", "t": "en", "src": "你怎么不早说啊！"}
+{"id": "nat-06-5", "dlg": "nat-06", "scene": "朋友分手后", "n": 5, "s": "en", "t": "zh", "src": "Would you have listened?"}
+{"id": "nat-06-6", "dlg": "nat-06", "scene": "朋友分手后", "n": 6, "s": "zh", "t": "en", "src": "也是，我那会儿正上头呢。"}
+{"id": "nat-07-1", "dlg": "nat-07", "scene": "买衣服退换", "n": 1, "s": "en", "t": "zh", "src": "Hi there, are you being looked after?"}
+{"id": "nat-07-2", "dlg": "nat-07", "scene": "买衣服退换", "n": 2, "s": "zh", "t": "en", "src": "我昨天买的这件，回家一试有点紧。"}
+{"id": "nat-07-3", "dlg": "nat-07", "scene": "买衣服退换", "n": 3, "s": "en", "t": "zh", "src": "Not a problem. Do you want to swap it for the next size up?"}
+{"id": "nat-07-4", "dlg": "nat-07", "scene": "买衣服退换", "n": 4, "s": "zh", "t": "en", "src": "没有大一号的就给我退了吧。"}
+{"id": "nat-07-5", "dlg": "nat-07", "scene": "买衣服退换", "n": 5, "s": "en", "t": "zh", "src": "We're all out, I'm afraid. I'll pop it back on your card."}
+{"id": "nat-07-6", "dlg": "nat-07", "scene": "买衣服退换", "n": 6, "s": "zh", "t": "en", "src": "几天能到账？"}
+{"id": "nat-08-1", "dlg": "nat-08", "scene": "约周末", "n": 1, "s": "en", "t": "zh", "src": "You doing anything this weekend?"}
+{"id": "nat-08-2", "dlg": "nat-08", "scene": "约周末", "n": 2, "s": "zh", "t": "en", "src": "没什么事，在家躺着。"}
+{"id": "nat-08-3", "dlg": "nat-08", "scene": "约周末", "n": 3, "s": "en", "t": "zh", "src": "A few of us are going hiking. You should come."}
+{"id": "nat-08-4", "dlg": "nat-08", "scene": "约周末", "n": 4, "s": "zh", "t": "en", "src": "我体力不行，会不会拖你们后腿？"}
+{"id": "nat-08-5", "dlg": "nat-08", "scene": "约周末", "n": 5, "s": "en", "t": "zh", "src": "Nah, it's an easy one. We'll take it slow."}
+{"id": "nat-08-6", "dlg": "nat-08", "scene": "约周末", "n": 6, "s": "zh", "t": "en", "src": "行，那算我一个。"}
+{"id": "nat-09-1", "dlg": "nat-09", "scene": "手机坏了去修", "n": 1, "s": "zh", "t": "en", "src": "手机进水了，开不了机。"}
+{"id": "nat-09-2", "dlg": "nat-09", "scene": "手机坏了去修", "n": 2, "s": "en", "t": "zh", "src": "Ouch. How long was it under for?"}
+{"id": "nat-09-3", "dlg": "nat-09", "scene": "手机坏了去修", "n": 3, "s": "zh", "t": "en", "src": "没多久，掉洗手池里马上就捞上来了。"}
+{"id": "nat-09-4", "dlg": "nat-09", "scene": "手机坏了去修", "n": 4, "s": "en", "t": "zh", "src": "Leave it with me. I can't promise anything, though."}
+{"id": "nat-09-5", "dlg": "nat-09", "scene": "手机坏了去修", "n": 5, "s": "zh", "t": "en", "src": "修不好也收钱吗？"}
+{"id": "nat-09-6", "dlg": "nat-09", "scene": "手机坏了去修", "n": 6, "s": "en", "t": "zh", "src": "If I can't get it going, you don't pay a thing."}
+{"id": "nat-10-1", "dlg": "nat-10", "scene": "邻居噪音", "n": 1, "s": "en", "t": "zh", "src": "Sorry to bother you, but could you turn it down a notch?"}
+{"id": "nat-10-2", "dlg": "nat-10", "scene": "邻居噪音", "n": 2, "s": "zh", "t": "en", "src": "哎呀不好意思，没注意都这么晚了。"}
+{"id": "nat-10-3", "dlg": "nat-10", "scene": "邻居噪音", "n": 3, "s": "en", "t": "zh", "src": "It's fine, it's just I've got an early start tomorrow."}
+{"id": "nat-10-4", "dlg": "nat-10", "scene": "邻居噪音", "n": 4, "s": "zh", "t": "en", "src": "我们马上就散了。"}
+{"id": "nat-10-5", "dlg": "nat-10", "scene": "邻居噪音", "n": 5, "s": "en", "t": "zh", "src": "Appreciate it. Have a good one."}
+{"id": "nat-10-6", "dlg": "nat-10", "scene": "邻居噪音", "n": 6, "s": "zh", "t": "en", "src": "改天过来一起坐坐啊。"}
+{"id": "nat-11-1", "dlg": "nat-11", "scene": "机场转机", "n": 1, "s": "zh", "t": "en", "src": "我上一班晚点了，后面那班还赶得上吗？"}
+{"id": "nat-11-2", "dlg": "nat-11", "scene": "机场转机", "n": 2, "s": "en", "t": "zh", "src": "You've got twenty minutes. They're holding the gate, but you'll have to run."}
+{"id": "nat-11-3", "dlg": "nat-11", "scene": "机场转机", "n": 3, "s": "zh", "t": "en", "src": "那我的行李呢？"}
+{"id": "nat-11-4", "dlg": "nat-11", "scene": "机场转机", "n": 4, "s": "en", "t": "zh", "src": "It might not make it. If it doesn't, we'll send it on to your hotel."}
+{"id": "nat-11-5", "dlg": "nat-11", "scene": "机场转机", "n": 5, "s": "zh", "t": "en", "src": "往哪边走？"}
+{"id": "nat-11-6", "dlg": "nat-11", "scene": "机场转机", "n": 6, "s": "en", "t": "zh", "src": "Straight down, hang a left, you can't miss it."}
+{"id": "nat-12-1", "dlg": "nat-12", "scene": "谈生意", "n": 1, "s": "en", "t": "zh", "src": "I'll level with you, we're looking at two other suppliers."}
+{"id": "nat-12-2", "dlg": "nat-12", "scene": "谈生意", "n": 2, "s": "zh", "t": "en", "src": "价格好商量，关键看你们要多少。"}
+{"id": "nat-12-3", "dlg": "nat-12", "scene": "谈生意", "n": 3, "s": "en", "t": "zh", "src": "If it goes well, we'd be talking about ten thousand a month."}
+{"id": "nat-12-4", "dlg": "nat-12", "scene": "谈生意", "n": 4, "s": "zh", "t": "en", "src": "这个量我得回去跟老板说一声。"}
+{"id": "nat-12-5", "dlg": "nat-12", "scene": "谈生意", "n": 5, "s": "en", "t": "zh", "src": "Fair enough. Can you get back to me by Friday?"}
+{"id": "nat-12-6", "dlg": "nat-12", "scene": "谈生意", "n": 6, "s": "zh", "t": "en", "src": "没问题，最晚周四给你准信。"}
+{"id": "nat-13-1", "dlg": "nat-13", "scene": "带孩子", "n": 1, "s": "en", "t": "zh", "src": "He's a handful, isn't he?"}
+{"id": "nat-13-2", "dlg": "nat-13", "scene": "带孩子", "n": 2, "s": "zh", "t": "en", "src": "可不是嘛，一刻都闲不下来。"}
+{"id": "nat-13-3", "dlg": "nat-13", "scene": "带孩子", "n": 3, "s": "en", "t": "zh", "src": "Mine was the same at that age. It's just a phase."}
+{"id": "nat-13-4", "dlg": "nat-13", "scene": "带孩子", "n": 4, "s": "zh", "t": "en", "src": "晚上还老不肯睡，我都快熬不住了。"}
+{"id": "nat-13-5", "dlg": "nat-13", "scene": "带孩子", "n": 5, "s": "en", "t": "zh", "src": "Hang in there. It gets easier, I swear."}
+{"id": "nat-13-6", "dlg": "nat-13", "scene": "带孩子", "n": 6, "s": "zh", "t": "en", "src": "借你吉言。"}
+{"id": "nat-14-1", "dlg": "nat-14", "scene": "初次约会吃完饭", "n": 1, "s": "en", "t": "zh", "src": "I had a really nice time tonight."}
+{"id": "nat-14-2", "dlg": "nat-14", "scene": "初次约会吃完饭", "n": 2, "s": "zh", "t": "en", "src": "我也是，好久没这么开心了。"}
+{"id": "nat-14-3", "dlg": "nat-14", "scene": "初次约会吃完饭", "n": 3, "s": "en", "t": "zh", "src": "Can I walk you home?"}
+{"id": "nat-14-4", "dlg": "nat-14", "scene": "初次约会吃完饭", "n": 4, "s": "zh", "t": "en", "src": "好啊，反正也不远。"}
+{"id": "nat-14-5", "dlg": "nat-14", "scene": "初次约会吃完饭", "n": 5, "s": "en", "t": "zh", "src": "So, are we doing this again?"}
+{"id": "nat-14-6", "dlg": "nat-14", "scene": "初次约会吃完饭", "n": 6, "s": "zh", "t": "en", "src": "看你表现喽。"}
+{"id": "nat-15-1", "dlg": "nat-15", "scene": "健身房", "n": 1, "s": "en", "t": "zh", "src": "Are you using this?"}
+{"id": "nat-15-2", "dlg": "nat-15", "scene": "健身房", "n": 2, "s": "zh", "t": "en", "src": "还有两组，要不咱俩换着来？"}
+{"id": "nat-15-3", "dlg": "nat-15", "scene": "健身房", "n": 3, "s": "en", "t": "zh", "src": "Sure, I'll jump in. How much are you putting on?"}
+{"id": "nat-15-4", "dlg": "nat-15", "scene": "健身房", "n": 4, "s": "zh", "t": "en", "src": "先来个四十公斤热热身。"}
+{"id": "nat-15-5", "dlg": "nat-15", "scene": "健身房", "n": 5, "s": "en", "t": "zh", "src": "Want me to spot you?"}
+{"id": "nat-15-6", "dlg": "nat-15", "scene": "健身房", "n": 6, "s": "zh", "t": "en", "src": "行，我说起你再搭把手。"}
+{"id": "nat-16-1", "dlg": "nat-16", "scene": "和房东沟通漏水", "n": 1, "s": "zh", "t": "en", "src": "厨房水管又漏了，地上全是水。"}
+{"id": "nat-16-2", "dlg": "nat-16", "scene": "和房东沟通漏水", "n": 2, "s": "en", "t": "zh", "src": "Again? I thought we'd sorted that out."}
+{"id": "nat-16-3", "dlg": "nat-16", "scene": "和房东沟通漏水", "n": 3, "s": "zh", "t": "en", "src": "上次那师傅就随便糊弄了一下。"}
+{"id": "nat-16-4", "dlg": "nat-16", "scene": "和房东沟通漏水", "n": 4, "s": "en", "t": "zh", "src": "Alright, I'll get someone round first thing."}
+{"id": "nat-16-5", "dlg": "nat-16", "scene": "和房东沟通漏水", "n": 5, "s": "zh", "t": "en", "src": "能不能今天就来？总不能让它一直漏着吧。"}
+{"id": "nat-16-6", "dlg": "nat-16", "scene": "和房东沟通漏水", "n": 6, "s": "en", "t": "zh", "src": "Let me make a few calls and see who's around."}

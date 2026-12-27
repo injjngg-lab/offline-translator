@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,8 +37,10 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.RecordVoiceOver
@@ -44,6 +48,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -54,6 +59,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -72,6 +78,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinetranslator.app.core.ConversationController
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelPack
 import kotlinx.coroutines.CancellationException
@@ -81,44 +88,80 @@ import kotlinx.coroutines.launch
 @Composable
 fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val settings = controller.settings
+    val context = androidx.compose.ui.platform.LocalContext.current
     val models = controller.models
     val scope = rememberCoroutineScope()
-    val progress = remember { mutableStateMapOf<String, Float>() }
-    val errors = remember { mutableStateMapOf<String, String>() }
+    // 下载由全 App 共用的 DownloadCenter 管理：离开本页、切后台、锁屏都继续下载（通知栏显示进度）
+    val center = (context.applicationContext as com.offlinetranslator.app.TranslatorApp).downloads
+    val progress = center.progress
+    val errors = center.errors
     /** 用户点了“暂停”的模型，记住暂停时的进度；再点下载会断点续传 */
-    val paused = remember { mutableStateMapOf<String, Float>() }
-    val jobs = remember { HashMap<String, Job>() }
-    var refresh by remember { mutableIntStateOf(0) }
+    val paused = center.paused
+    val statusText = center.status
+    /** 导入翻译模型仍在本页进行 */
+    val importJobs = remember { HashMap<String, Job>() }
+    var localRefresh by remember { mutableIntStateOf(0) }
+    val refresh = localRefresh + center.finished.intValue
+    // Android 13+ 需要通知权限才能在通知栏显示下载进度（拒绝也不影响下载）
+    val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    fun askNotificationOnce() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            val prefs = context.getSharedPreferences("ui_hints", android.content.Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("asked_notif", false)) {
+                prefs.edit().putBoolean("asked_notif", true).apply()
+                notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+    var tier by remember { mutableStateOf(settings.qualityTier) }
+    val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
+    val recommended = remember { com.offlinetranslator.app.core.recommendedTier(context) }
     var importing by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<ModelPack?>(null) }
 
     val needed = remember(refresh) {
-        ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl).map { it.id }.toSet()
+        val pair = listOf(settings.myLang, settings.partnerLang)
+        ModelCatalog.packsFor(pair, settings.mtModelUrl, settings.qualityTier).map { it.id }.toSet() -
+            ModelCatalog.upgradesFor(pair, settings.qualityTier, models::isInstalled).map { it.id }.toSet()
     }
-    val all = remember(refresh) { ModelCatalog.allPacks(settings.mtModelUrl) }
-    val mtPack = all.first { it.id == "mt" }
+    /** 默认一起下的（旁听/耳机同传用）：算进“全部下载”，但没有它也能对话；用户自己删过就不再算 */
+    val photoPacks = remember(refresh) { ModelCatalog.photoPacksFor(listOf(settings.myLang, settings.partnerLang)) }
+    val extras = remember(refresh) {
+        // 拍照认字的包也是自动下的（MainActivity onPairReady），以前模型页没列出来，看不到也删不了（审查遗留）
+        (controller.defaultExtras() + photoPacks).map { it.id }.toSet() - center.removed
+    }
+    // 当前档位的全部模型，加上另一档位已下载、或下了一半的模型（方便删除腾空间）
+    val all = remember(refresh) {
+        val tier = settings.qualityTier
+        val current = ModelCatalog.allPacks(settings.mtModelUrl, tier) + photoPacks
+        val others = QualityTier.entries.filter { it != tier }
+            .flatMap { ModelCatalog.allAsrPacks(it) + ModelCatalog.asrExtrasFor(com.offlinetranslator.app.core.Lang.entries, it) + ModelCatalog.mtPackFor(it, settings.mtModelUrlFor(it)) }
+            .plus(ModelCatalog.REPLACED_PACKS)
+            .plus(ModelCatalog.OCR_REC_PACKS)   // 换过语言后，别的语言的认字包下过的也列出来，方便删
+            .filter { p -> current.none { it.id == p.id } && (models.isInstalled(p) || models.unfinishedMb(p) > 0) }
+        (current + others).distinctBy { it.id }
+    }
+    val mtPack = all.first { ModelCatalog.isMtPack(it) }
     val installedIds = remember(refresh) { all.filter { models.isInstalled(it) }.map { it.id }.toSet() }
-    val neededPacks = all.filter { it.id in needed }
-    val optionalPacks = all.filter { it.id !in needed }
+    val neededPacks = all.filter { it.id in needed || it.id in extras }
+    val optionalPacks = all.filter { it.id !in needed && it.id !in extras }
 
     fun start(pack: ModelPack) {
-        if (jobs[pack.id]?.isActive == true) return
-        errors.remove(pack.id)
-        progress[pack.id] = paused.remove(pack.id) ?: 0f
-        jobs[pack.id] = scope.launch {
-            try {
-                models.install(pack) { p -> progress[pack.id] = p }
-            } catch (e: CancellationException) {
-                // 用户暂停（或离开页面）：不是错误，记住进度，下次断点续传
-                paused[pack.id] = progress[pack.id] ?: 0f
-                throw e
-            } catch (e: Exception) {
-                errors[pack.id] = e.message ?: "下载失败"
-            } finally {
-                progress.remove(pack.id)
-                refresh++
-            }
-        }
+        askNotificationOnce()
+        center.start(pack)
+    }
+    // 用移动数据手动下大文件前先问一句（审查遗留；自动补下本来就不走移动数据）
+    var askMetered by remember { mutableStateOf<List<ModelPack>?>(null) }
+    fun startChecked(packs: List<ModelPack>) {
+        val mb = packs.sumOf { (it.approxMb - models.unfinishedMb(it)).coerceAtLeast(0L) }
+        if (mb >= METERED_ASK_MB && com.offlinetranslator.app.model.DownloadErrors.isMetered(context)) askMetered = packs
+        else packs.forEach { start(it) }
+    }
+    fun pause(id: String) {
+        importJobs[id]?.takeIf { it.isActive }?.cancel() ?: center.pause(id)
     }
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -127,16 +170,16 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             paused.remove(mtPack.id)
             progress[mtPack.id] = 0f
             importing = true
-            jobs[mtPack.id] = scope.launch {
+            importJobs[mtPack.id] = scope.launch {
                 try {
                     models.importMtModel(uri, mtPack) { p -> progress[mtPack.id] = p }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    errors[mtPack.id] = e.message ?: "导入失败"
+                    errors[mtPack.id] = e.message ?: tr("导入失败")
                 } finally {
                     importing = false
-                    progress.remove(mtPack.id); refresh++
+                    progress.remove(mtPack.id); localRefresh++
                 }
             }
         }
@@ -146,7 +189,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val downloadingNeeded = missingNeeded.filter { progress.containsKey(it.id) }
 
     Column(Modifier.fillMaxSize().background(AppColors.Background)) {
-        ScreenHeader("模型管理", onBack = onBack)
+        ScreenHeader(tr("模型管理"), onBack = onBack)
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
@@ -161,32 +204,51 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     remainingMb = missingNeeded.sumOf { it.approxMb.toLong() },
                     inFlight = downloadingNeeded.sumOf { (progress[it.id] ?: 0f).toDouble() }.toFloat(),
                     downloading = downloadingNeeded.isNotEmpty(),
-                    onDownloadAll = { missingNeeded.forEach { start(it) } },
-                    onPauseAll = { downloadingNeeded.forEach { jobs[it.id]?.cancel() } },
+                    onDownloadAll = { startChecked(missingNeeded) },
+                    onPauseAll = { downloadingNeeded.forEach { pause(it.id) } },
                     onDone = onBack,
                 )
             }
 
-            item(key = "h-needed") { ListHeader("当前语言需要") }
+            item(key = "tier") {
+                TierPicker(
+                    current = tier,
+                    recommended = recommended,
+                    status = mtStatus,
+                    onRetry = { controller.retryHighTier() },
+                    onPick = { t ->
+                        if (t != tier) {
+                            settings.qualityTier = t
+                            tier = t
+                            controller.onQualityTierChanged()
+                            localRefresh++
+                        }
+                    },
+                )
+            }
+
+            item(key = "h-needed") { ListHeader(tr("当前语言需要")) }
             items(neededPacks, key = { it.id }) { pack ->
                 ModelCard(
                     pack = pack,
-                    needed = true,
+                    needed = pack.id in needed,
                     installed = pack.id in installedIds,
                     installedMb = if (pack.id in installedIds) remember(refresh) { models.installedSizeMb(pack) } else 0L,
                     progress = progress[pack.id],
                     pausedAt = paused[pack.id],
                     error = errors[pack.id],
+                    statusText = statusText[pack.id],
                     importing = importing && pack.id == mtPack.id,
-                    onDownload = { start(pack) },
-                    onPause = { jobs[pack.id]?.cancel() },
+                    unfinishedMb = remember(refresh) { models.unfinishedMb(pack) },
+                    onDownload = { startChecked(listOf(pack)) },
+                    onPause = { pause(pack.id) },
                     onDelete = { confirmDelete = pack },
                     onImport = { importer.launch(arrayOf("*/*")) },
                 )
             }
 
             if (optionalPacks.isNotEmpty()) {
-                item(key = "h-optional") { ListHeader("其他语言（可选）") }
+                item(key = "h-optional") { ListHeader(tr("其他语言（可选）")) }
                 items(optionalPacks, key = { it.id }) { pack ->
                     ModelCard(
                         pack = pack,
@@ -196,9 +258,11 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                         progress = progress[pack.id],
                         pausedAt = paused[pack.id],
                         error = errors[pack.id],
+                    statusText = statusText[pack.id],
                         importing = importing && pack.id == mtPack.id,
-                        onDownload = { start(pack) },
-                        onPause = { jobs[pack.id]?.cancel() },
+                    unfinishedMb = remember(refresh) { models.unfinishedMb(pack) },
+                        onDownload = { startChecked(listOf(pack)) },
+                        onPause = { pause(pack.id) },
                         onDelete = { confirmDelete = pack },
                         onImport = { importer.launch(arrayOf("*/*")) },
                     )
@@ -207,10 +271,27 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
 
             item(key = "thai-tip") {
                 InfoNote(
-                    "泰语朗读使用手机系统自带的朗读引擎。如果泰语念不出来，请在手机设置里搜索“文字转语音”，下载泰语语音包。",
+                    tr("泰语朗读使用手机系统自带的朗读引擎。如果泰语念不出来，请在手机设置里搜索“文字转语音”，下载泰语语音包。"),
                 )
             }
         }
+    }
+
+    askMetered?.let { packs ->
+        val mb = packs.sumOf { (it.approxMb - models.unfinishedMb(it)).coerceAtLeast(0L) }
+        AlertDialog(
+            onDismissRequest = { askMetered = null },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.TextDim,
+            icon = { Icon(Icons.Outlined.CloudDownload, null, tint = AppColors.Primary) },
+            title = { Text(tr("正在用移动数据")) },
+            text = { Text(tr("这次要下载约 {0}，会用掉手机流量。连上 Wi‑Fi 再下更省钱。", formatMb(mb)), fontSize = AppType.body) },
+            confirmButton = {
+                TextButton(onClick = { askMetered = null; packs.forEach { start(it) } }) { Text(tr("用流量下载"), fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = { TextButton(onClick = { askMetered = null }) { Text(tr("等连上 Wi‑Fi")) } },
+        )
     }
 
     confirmDelete?.let { pack ->
@@ -221,14 +302,18 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             titleContentColor = AppColors.Text,
             textContentColor = AppColors.TextDim,
             icon = { Icon(Icons.Outlined.DeleteOutline, null, tint = AppColors.Danger) },
-            title = { Text("删除这个模型？") },
+            title = { Text(if (pack.id in installedIds) tr("删除这个模型？") else tr("清除没下完的文件？")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(pack.title, fontWeight = FontWeight.SemiBold, color = AppColors.Text, fontSize = AppType.body)
-                    Text("将释放约 ${formatMb(sizeMb)} 空间，之后需要重新下载才能使用。", fontSize = AppType.body)
-                    if (pack.id in needed) {
+                    Text(
+                        if (pack.id in installedIds) tr("将释放约 {0} 空间，之后需要重新下载才能使用。", formatMb(sizeMb))
+                        else tr("将释放约 {0} 空间，下次要从头开始下载。", formatMb(sizeMb)),
+                        fontSize = AppType.body,
+                    )
+                    if (pack.id in needed && pack.id in installedIds) {
                         Text(
-                            "当前语言对需要它，删除后将无法离线对话。",
+                            tr("当前语言对需要它，删除后将无法离线对话。"),
                             fontSize = AppType.body,
                             color = AppColors.Danger,
                         )
@@ -238,13 +323,12 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     models.delete(pack)
-                    errors.remove(pack.id)
-                    paused.remove(pack.id)
+                    center.markRemoved(pack.id)
                     confirmDelete = null
-                    refresh++
-                }) { Text("删除", color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
+                    localRefresh++
+                }) { Text(if (pack.id in installedIds) tr("删除") else tr("清除"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(tr("取消")) } },
         )
     }
 }
@@ -284,9 +368,9 @@ private fun OverviewCard(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         when {
-                            allReady -> "全部就绪"
-                            downloading -> "正在下载"
-                            else -> "还需下载 ${formatMb(remainingMb)}"
+                            allReady -> tr("全部就绪")
+                            downloading -> tr("正在下载")
+                            else -> tr("还需下载 {0}", formatMb(remainingMb))
                         },
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -308,13 +392,13 @@ private fun OverviewCard(
             Spacer(Modifier.height(8.dp))
             Row {
                 Text(
-                    "已就绪 $ready / $total",
+                    tr("已就绪 {0} / {1}", ready, total),
                     fontSize = AppType.caption,
                     color = AppColors.TextDim,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    if (downloading) "${(fraction * 100).toInt()}%" else "共约 ${formatMb(totalMb)}",
+                    if (downloading) "${(fraction * 100).toInt()}%" else tr("共约 {0}", formatMb(totalMb)),
                     fontSize = AppType.caption,
                     color = AppColors.TextDim,
                 )
@@ -322,8 +406,8 @@ private fun OverviewCard(
 
             Spacer(Modifier.height(16.dp))
             Text(
-                if (allReady) "已可完全离线对话，语音只在本机处理。"
-                else "建议连接 Wi-Fi。下载时请停留在本页，离开会暂停，回来可从断点继续。",
+                if (allReady) tr("已可完全离线对话，语音只在本机处理。")
+                else tr("建议连接 Wi-Fi。离开本页也会在后台继续下载，中断了可从断点继续。"),
                 fontSize = AppType.body,
                 lineHeight = 20.sp,
                 color = AppColors.TextDim,
@@ -334,7 +418,7 @@ private fun OverviewCard(
                     onClick = onDone,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success, contentColor = Color.White),
-                ) { Text("开始对话", fontSize = AppType.source, fontWeight = FontWeight.SemiBold) }
+                ) { Text(tr("开始对话"), fontSize = AppType.source, fontWeight = FontWeight.SemiBold) }
 
                 downloading -> OutlinedButton(
                     onClick = onPauseAll,
@@ -342,7 +426,7 @@ private fun OverviewCard(
                 ) {
                     Icon(Icons.Outlined.Pause, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("全部暂停", fontSize = AppType.source)
+                    Text(tr("全部暂停"), fontSize = AppType.source)
                 }
 
                 else -> Button(
@@ -352,7 +436,7 @@ private fun OverviewCard(
                 ) {
                     Icon(Icons.Outlined.Download, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("一键下载所需模型", fontSize = AppType.source, fontWeight = FontWeight.SemiBold)
+                    Text(tr("一键下载所需模型"), fontSize = AppType.source, fontWeight = FontWeight.SemiBold)
                 }
             }
             if (!allReady) {
@@ -364,7 +448,7 @@ private fun OverviewCard(
                 ) {
                     Icon(Icons.Outlined.Wifi, null, tint = AppColors.TextDim, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("支持断点续传", fontSize = AppType.caption, color = AppColors.TextDim)
+                    Text(tr("支持断点续传"), fontSize = AppType.caption, color = AppColors.TextDim)
                 }
             }
         }
@@ -383,11 +467,16 @@ private fun ListHeader(text: String) {
     )
 }
 
+/** 移动数据下手动点的下载超过这么多 MB 才问（小文件不打扰） */
+private const val METERED_ASK_MB = 200L
+
 private fun iconFor(pack: ModelPack): ImageVector = when {
     pack.id == "vad" -> Icons.Outlined.GraphicEq
     pack.id.startsWith("asr") -> Icons.Outlined.Mic
-    pack.id == "mt" -> Icons.Outlined.Translate
+    ModelCatalog.isMtPack(pack) -> Icons.Outlined.Translate
     pack.id.startsWith("tts") -> Icons.Outlined.RecordVoiceOver
+    pack.id.startsWith("ocr") -> Icons.Outlined.PhotoCamera
+    ModelCatalog.INTIMACY_PACKS.any { it.id == pack.id } -> Icons.Outlined.Forum
     else -> Icons.Outlined.Download
 }
 
@@ -400,7 +489,9 @@ private fun ModelCard(
     progress: Float?,
     pausedAt: Float?,
     error: String?,
+    statusText: String? = null,
     importing: Boolean,
+    unfinishedMb: Long,
     onDownload: () -> Unit,
     onPause: () -> Unit,
     onDelete: () -> Unit,
@@ -423,9 +514,9 @@ private fun ModelCard(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         when {
-                            installed -> "已安装 · ${formatMb(installedMb)}"
-                            importing -> "正在从手机导入"
-                            else -> "约 ${formatMb(pack.approxMb.toLong())}"
+                            installed -> tr("已安装 · {0}", formatMb(installedMb))
+                            importing -> tr("正在从手机导入")
+                            else -> tr("约 {0}", formatMb(pack.approxMb.toLong()))
                         },
                         fontSize = AppType.caption,
                         color = AppColors.TextDim,
@@ -433,9 +524,9 @@ private fun ModelCard(
                 }
                 Spacer(Modifier.width(8.dp))
                 when {
-                    installed -> StatusBadge("已就绪", AppColors.Success, Icons.Outlined.CheckCircle)
-                    needed -> StatusBadge("需要", AppColors.Warning)
-                    else -> StatusBadge("可选", AppColors.TextDim)
+                    installed -> StatusBadge(tr("已就绪"), AppColors.Success, Icons.Outlined.CheckCircle)
+                    needed -> StatusBadge(tr("需要"), AppColors.Warning)
+                    else -> StatusBadge(tr("可选"), AppColors.TextDim)
                 }
             }
 
@@ -470,10 +561,15 @@ private fun ModelCard(
                     Spacer(Modifier.height(6.dp))
                     Row {
                         Text(
-                            (if (active) (if (importing) "导入中 " else "下载中 ") else "已暂停 ") + "${(p * 100).toInt()}%",
+                            if (active && statusText != null) statusText
+                            else (if (active) (if (importing) tr("导入中 ") else tr("下载中 ")) else tr("已暂停 ")) + "${(p * 100).toInt()}%",
                             fontSize = AppType.caption,
                             fontWeight = FontWeight.Medium,
-                            color = if (active) AppColors.Primary else AppColors.TextDim,
+                            color = when {
+                                active && statusText != null -> AppColors.Warning
+                                active -> AppColors.Primary
+                                else -> AppColors.TextDim
+                            },
                             modifier = Modifier.weight(1f),
                         )
                         Text(
@@ -511,9 +607,18 @@ private fun ModelCard(
                         TextButton(onClick = onDownload) {
                             Icon(Icons.Outlined.Refresh, null, Modifier.size(16.dp), tint = AppColors.Danger)
                             Spacer(Modifier.width(4.dp))
-                            Text("重试", color = AppColors.Danger, fontWeight = FontWeight.SemiBold)
+                            Text(tr("重试"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold)
                         }
                     }
+                }
+            }
+
+            // 没下完的文件也占空间：给个清除入口（原来只有装好的才能删）
+            if (unfinishedMb > 0 && !installed && !active) {
+                TextButton(onClick = onDelete, modifier = Modifier.padding(start = 36.dp, top = 4.dp)) {
+                    Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(16.dp), tint = AppColors.TextDim)
+                    Spacer(Modifier.width(4.dp))
+                    Text(tr("清除没下完的文件（{0}）", formatMb(unfinishedMb)), fontSize = AppType.caption, color = AppColors.TextDim)
                 }
             }
 
@@ -524,18 +629,18 @@ private fun ModelCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (pack.id == "mt" && !active && !installed) {
+                if (ModelCatalog.isMtPack(pack) && !active && !installed) {
                     OutlinedButton(onClick = onImport, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                         Icon(Icons.Outlined.FolderOpen, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("从手机导入")
+                        Text(tr("从手机导入"))
                     }
                 }
                 when {
                     active -> OutlinedButton(onClick = onPause, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                         Icon(Icons.Outlined.Pause, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(if (importing) "取消" else "暂停")
+                        Text(if (importing) tr("取消") else tr("暂停"))
                     }
 
                     !installed -> FilledTonalButton(
@@ -548,13 +653,13 @@ private fun ModelCard(
                     ) {
                         Icon(Icons.Outlined.Download, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(if (pausedAt != null) "继续下载" else "下载")
+                        Text(if (pausedAt != null) tr("继续下载") else tr("下载"))
                     }
 
                     else -> TextButton(onClick = onDelete) {
                         Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(18.dp), tint = AppColors.Danger)
                         Spacer(Modifier.width(4.dp))
-                        Text("删除", color = AppColors.Danger)
+                        Text(tr("删除"), color = AppColors.Danger)
                     }
                 }
             }
@@ -574,6 +679,122 @@ private fun InfoNote(text: String) {
             Icon(Icons.Outlined.Info, null, Modifier.size(18.dp))
             Spacer(Modifier.width(12.dp))
             Text(text, fontSize = AppType.caption, lineHeight = 18.sp)
+        }
+    }
+}
+
+
+/** 离线模型档位选择：标准（小而快）/ 高质量（更大更准） */
+@Composable
+private fun TierPicker(
+    current: QualityTier,
+    recommended: QualityTier,
+    status: com.offlinetranslator.app.mt.MtStatus.State,
+    onRetry: () -> Unit,
+    onPick: (QualityTier) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ListHeader(tr("模型档位"))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TierOption(
+                Modifier.weight(1f), tr("标准"), tr("体积小、速度快\n翻译约 1.5GB"),
+                selected = current == QualityTier.STANDARD,
+                recommended = recommended == QualityTier.STANDARD,
+            ) { onPick(QualityTier.STANDARD) }
+            TierOption(
+                Modifier.weight(1f), tr("高质量"), tr("识别、翻译更准\n翻译约 4.6GB，需 12GB 内存"),
+                selected = current == QualityTier.HIGH,
+                recommended = recommended == QualityTier.HIGH,
+            ) { onPick(QualityTier.HIGH) }
+        }
+        // 正在使用的模型：固定显示在档位下面。高质量档可能因为内存不够退回标准翻译模型、
+        // 专用识别模型出错会退回 SenseVoice，这里说清楚；这次打开后还没用过时显示上一次的
+        val asr by com.offlinetranslator.app.asr.AsrStatus.state.collectAsState()
+        val lastMt = remember(status) { com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.MT) }
+        val lastAsr = remember(asr) { com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.ASR) }
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(tr("正在使用的模型"), style = MaterialTheme.typography.labelLarge)
+                val name = status.model
+                val fallback = status.fallback
+                when {
+                    name != null && fallback != null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr("翻译：{0}。高质量翻译没启用：{1}", name, fallback),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppColors.Warning,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = onRetry) { Text(tr("重试")) }
+                    }
+                    name != null -> StatusLine(tr("翻译：{0}", name))
+                    else -> StatusLine(
+                        tr("翻译：这次打开后还没翻译过") +
+                            (lastMt?.let { (t, at) -> tr("；上次（{0}）用的是 {1}", at, t) } ?: tr("，翻译第一句时加载")),
+                    )
+                }
+                val m = asr.model
+                if (m != null) {
+                    Text(
+                        tr("识别（{0}）：{1}", asr.lang, m) + (asr.fallback?.let { tr("。专用模型未启用：{0}", it) } ?: ""),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (asr.fallback != null) AppColors.Warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    StatusLine(
+                        tr("识别：这次打开后还没识别过") + (lastAsr?.let { (t, at) -> tr("；上次（{0}）{1}", at, t) } ?: ""),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusLine(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun TierOption(
+    modifier: Modifier,
+    title: String,
+    desc: String,
+    selected: Boolean,
+    recommended: Boolean,
+    onClick: () -> Unit,
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) accent.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) accent else MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            // 外语界面标题长，徽标放不下就换到下一行，不挤成一个字一行
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                if (recommended) {
+                    Text(
+                        tr("推荐"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accent,
+                        modifier = Modifier
+                            .background(accent.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+            }
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

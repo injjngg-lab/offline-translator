@@ -1,0 +1,9 @@
+langs=zh
+n=20
+limit=400
+noise=15,10
+loud=0
+# D-012L W1：普通话 AISHELL6-Whisper（用户 12-20 已在 HF 申请）真耳语 vs 正常，叠话筒底噪 15/10 dB + GTCRN 降噪对照；英语见 7ffe45b 那次
+# 重跑：叠底噪时也保留伪耳语
+# W5 评测（12-21）：Kaggle 微调 SenseVoice（svzh-ft1）和原版 SenseVoice/Qwen3 同测 AISHELL6 测试集真耳语/正常 × 原样/15 dB/10 dB（噪声来自 noise-bank，训练没用过）
+ft=svzh-ft1

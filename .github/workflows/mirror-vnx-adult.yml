@@ -1,0 +1,43 @@
+name: 转存成人微调版 VoxNexus 翻译小模型到 model-mirror
+# D-021，用户 12-21 卡片选“发布并让 App 换用”（成人微调后的快速翻译小模型公开放到模型下载页）。
+# 来源：Kaggle 正式训练 vnxadult-r1（GitHub run 50693235556 的 artifact vnxadult-r1-gguf，Q4_0 格点感知微调，第 4 轮）。
+# 上传为 VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf（ModelCatalog.MT_VNX），附说明文件；sha256 必须和本机评测的那份一致。
+# 许可：VoxNexus MT 社区许可 1.0 + Gemma 条款（衍生模型，照原许可）。
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/mirror-vnx-adult.yml']
+  workflow_dispatch:
+permissions: { contents: write, actions: read }
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ART: "17395165432"
+      WANT: "ba1d362aae0a128e2b9aefe7b48279a0aca4bfc6029c6107156df2b2bb3c904c"
+      DEST: VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf
+    steps:
+      - name: 取 artifact、核对
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/artifacts/$ART/zip" > a.zip
+          unzip -o -q a.zip vnx-ft-q4_0.gguf
+          rm a.zip
+          test "$(head -c 4 vnx-ft-q4_0.gguf)" = "GGUF"
+          got=$(sha256sum vnx-ft-q4_0.gguf | cut -d' ' -f1)
+          test "$got" = "$WANT" || { echo "sha256 不符：$got"; exit 1; }
+          mv vnx-ft-q4_0.gguf "$DEST"
+          ls -l "$DEST"
+          cat > VoxNexus-MT-0.6B-adult-r1.README.txt <<'TXT'
+          VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf
+          在 VoxNexus-MT-0.6B（voxnexusai/VoxNexus-MT-0.6B-GGUF 的 Q4_0）基础上，用成人/日常口语对话平行语料做了 Q4_0 格点感知微调（offline-translator D-021）。
+          方向：英↔中、越→中、中→泰为主。许可沿用原模型：VoxNexus MT Community License 1.0 及 Gemma 使用条款。
+          sha256: ba1d362aae0a128e2b9aefe7b48279a0aca4bfc6029c6107156df2b2bb3c904c
+          TXT
+      - name: 上传
+        run: |
+          gh release view model-mirror -R "$REPO" >/dev/null 2>&1 || gh release create model-mirror -R "$REPO" --title "模型镜像" --notes "模型镜像" --prerelease
+          for i in 1 2 3 4; do gh release upload model-mirror "$DEST" VoxNexus-MT-0.6B-adult-r1.README.txt --clobber -R "$REPO" && break; sleep $((i*20)); done
+          echo "已放进 model-mirror：$DEST" >> $GITHUB_STEP_SUMMARY

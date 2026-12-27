@@ -1,0 +1,1312 @@
+{
+  "lang": "vi",
+  "menus": [
+    {
+      "id": "vi-menu-1",
+      "scene": "street",
+      "title": "QUÁN ĂN SÁNG CÔ LAN",
+      "refs": {
+        "zh": "兰姐早餐店"
+      },
+      "sections": [
+        {
+          "name": "Món ăn",
+          "refs": {
+            "zh": "吃的"
+          },
+          "items": [
+            {
+              "name": "Phở bò tái",
+              "price": "45.000đ",
+              "refs": {
+                "zh": "生牛肉河粉"
+              }
+            },
+            {
+              "name": "Phở bò chín",
+              "price": "45.000đ",
+              "refs": {
+                "zh": "熟牛肉河粉"
+              }
+            },
+            {
+              "name": "Phở bò tái lăn",
+              "price": "50.000đ",
+              "refs": {
+                "zh": "爆炒牛肉河粉"
+              }
+            },
+            {
+              "name": "Bún chả suất thường",
+              "price": "40.000đ",
+              "refs": {
+                "zh": "烤肉米线（普通份）"
+              }
+            },
+            {
+              "name": "Bún chả suất đặc biệt",
+              "price": "55.000đ",
+              "refs": {
+                "zh": "烤肉米线（特别份）"
+              }
+            },
+            {
+              "name": "Nem rán (1 cái)",
+              "price": "10.000đ",
+              "refs": {
+                "zh": "炸春卷（1个）"
+              }
+            },
+            {
+              "name": "Bánh mì pate trứng",
+              "price": "25.000đ",
+              "refs": {
+                "zh": "肝酱煎蛋法棍"
+              }
+            },
+            {
+              "name": "Bánh mì thịt nướng",
+              "price": "30.000đ",
+              "refs": {
+                "zh": "烤肉法棍"
+              }
+            },
+            {
+              "name": "Xôi xéo",
+              "price": "20.000đ",
+              "refs": {
+                "zh": "绿豆糯米饭（配炸葱）"
+              }
+            },
+            {
+              "name": "Quẩy",
+              "price": "5.000đ",
+              "refs": {
+                "zh": "油条"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đồ uống",
+          "refs": {
+            "zh": "饮品"
+          },
+          "items": [
+            {
+              "name": "Trà đá",
+              "price": "5.000đ",
+              "refs": {
+                "zh": "冰茶"
+              }
+            },
+            {
+              "name": "Nước mía",
+              "price": "15.000đ",
+              "refs": {
+                "zh": "甘蔗汁"
+              }
+            },
+            {
+              "name": "Cà phê sữa đá",
+              "price": "25.000đ",
+              "refs": {
+                "zh": "越南冰奶咖啡"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "text": "Bán từ 6h đến 13h hằng ngày",
+          "refs": {
+            "zh": "每天6点至13点营业"
+          }
+        },
+        {
+          "text": "Có bán mang về – Nhận chuyển khoản, quét mã QR",
+          "refs": {
+            "zh": "可外带，可转账、扫二维码付款"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vi-menu-2",
+      "scene": "restaurant",
+      "title": "NHÀ HÀNG CƠM VIỆT – THỰC ĐƠN",
+      "refs": {
+        "zh": "越式家常菜餐厅——菜单"
+      },
+      "sections": [
+        {
+          "name": "Khai vị",
+          "refs": {
+            "zh": "开胃菜"
+          },
+          "items": [
+            {
+              "name": "Gỏi cuốn tôm thịt (2 cuốn)",
+              "desc": "Ăn kèm tương đậu phộng",
+              "price": "65.000đ",
+              "refs": {
+                "zh": "鲜虾猪肉米纸卷（2卷）"
+              },
+              "desc_refs": {
+                "zh": "配花生酱"
+              }
+            },
+            {
+              "name": "Chả giò hải sản",
+              "price": "85.000đ",
+              "refs": {
+                "zh": "海鲜炸春卷"
+              }
+            },
+            {
+              "name": "Gỏi ngó sen tôm thịt",
+              "price": "120.000đ",
+              "refs": {
+                "zh": "虾肉莲藕沙拉"
+              }
+            },
+            {
+              "name": "Mực chiên nước mắm",
+              "price": "145.000đ",
+              "refs": {
+                "zh": "鱼露炸鱿鱼"
+              }
+            },
+            {
+              "name": "Đậu hũ chiên sả ớt",
+              "price": "70.000đ",
+              "refs": {
+                "zh": "香茅辣椒炸豆腐"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Món chính",
+          "refs": {
+            "zh": "主菜"
+          },
+          "items": [
+            {
+              "name": "Cá kho tộ",
+              "desc": "Cá basa kho nước dừa, tiêu xanh",
+              "price": "135.000đ",
+              "refs": {
+                "zh": "砂锅焖鱼"
+              },
+              "desc_refs": {
+                "zh": "巴沙鱼用椰子水、青胡椒焖制"
+              }
+            },
+            {
+              "name": "Thịt kho trứng",
+              "price": "115.000đ",
+              "refs": {
+                "zh": "椰汁卤肉卤蛋"
+              }
+            },
+            {
+              "name": "Bò lúc lắc",
+              "desc": "Thăn bò Úc, ăn kèm khoai tây chiên",
+              "price": "185.000đ",
+              "refs": {
+                "zh": "骰子牛肉"
+              },
+              "desc_refs": {
+                "zh": "澳洲牛里脊，配炸薯条"
+              }
+            },
+            {
+              "name": "Gà nướng mật ong (nửa con)",
+              "price": "160.000đ",
+              "refs": {
+                "zh": "蜜汁烤鸡（半只）"
+              }
+            },
+            {
+              "name": "Tôm rang muối",
+              "price": "210.000đ",
+              "refs": {
+                "zh": "椒盐虾"
+              }
+            },
+            {
+              "name": "Rau muống xào tỏi",
+              "price": "60.000đ",
+              "refs": {
+                "zh": "蒜蓉炒空心菜"
+              }
+            },
+            {
+              "name": "Cơm chiên Dương Châu",
+              "price": "90.000đ",
+              "refs": {
+                "zh": "扬州炒饭"
+              }
+            },
+            {
+              "name": "Cơm trắng",
+              "price": "15.000đ",
+              "refs": {
+                "zh": "白米饭"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lẩu & Canh",
+          "refs": {
+            "zh": "火锅与汤"
+          },
+          "items": [
+            {
+              "name": "Lẩu Thái hải sản (2–3 người)",
+              "price": "390.000đ",
+              "refs": {
+                "zh": "泰式海鲜火锅（2–3人）"
+              }
+            },
+            {
+              "name": "Lẩu gà lá é",
+              "desc": "Đặc sản Đà Lạt",
+              "price": "350.000đ",
+              "refs": {
+                "zh": "罗勒叶鸡肉火锅"
+              },
+              "desc_refs": {
+                "zh": "大叻特色"
+              }
+            },
+            {
+              "name": "Canh chua cá lóc",
+              "price": "125.000đ",
+              "refs": {
+                "zh": "黑鱼酸汤"
+              }
+            },
+            {
+              "name": "Canh rau ngót thịt băm",
+              "price": "55.000đ",
+              "refs": {
+                "zh": "守宫木肉末汤"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tráng miệng",
+          "refs": {
+            "zh": "甜品"
+          },
+          "items": [
+            {
+              "name": "Chè khúc bạch",
+              "price": "45.000đ",
+              "refs": {
+                "zh": "杏仁奶冻甜汤（Chè khúc bạch）"
+              }
+            },
+            {
+              "name": "Bánh flan",
+              "price": "30.000đ",
+              "refs": {
+                "zh": "焦糖布丁"
+              }
+            },
+            {
+              "name": "Trái cây thập cẩm",
+              "price": "80.000đ",
+              "refs": {
+                "zh": "什锦水果拼盘"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "text": "Giá chưa bao gồm 8% VAT",
+          "refs": {
+            "zh": "价格未含8%增值税"
+          }
+        },
+        {
+          "text": "Phụ thu 5% phí phục vụ",
+          "refs": {
+            "zh": "另收5%服务费"
+          }
+        },
+        {
+          "text": "Món ăn có thể thay đổi theo mùa",
+          "refs": {
+            "zh": "菜品可能随季节调整"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vi-menu-3",
+      "scene": "cafe",
+      "title": "CÀ PHÊ MUỐI & TRÀ SỮA",
+      "refs": {
+        "zh": "海盐咖啡与奶茶"
+      },
+      "sections": [
+        {
+          "name": "Cà phê",
+          "refs": {
+            "zh": "咖啡"
+          },
+          "items": [
+            {
+              "name": "Cà phê đen đá",
+              "price": "25.000đ",
+              "refs": {
+                "zh": "冰黑咖啡"
+              }
+            },
+            {
+              "name": "Cà phê sữa đá",
+              "price": "29.000đ",
+              "refs": {
+                "zh": "越南冰奶咖啡（加炼乳）"
+              }
+            },
+            {
+              "name": "Bạc xỉu",
+              "price": "35.000đ",
+              "refs": {
+                "zh": "白咖啡（奶多咖啡少）"
+              }
+            },
+            {
+              "name": "Cà phê muối",
+              "price": "39.000đ",
+              "refs": {
+                "zh": "海盐咖啡（咸奶盖咖啡）"
+              }
+            },
+            {
+              "name": "Cà phê trứng",
+              "price": "45.000đ",
+              "refs": {
+                "zh": "鸡蛋咖啡"
+              }
+            },
+            {
+              "name": "Cà phê cốt dừa",
+              "price": "45.000đ",
+              "refs": {
+                "zh": "椰浆咖啡"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trà & Trà sữa",
+          "refs": {
+            "zh": "茶与奶茶"
+          },
+          "items": [
+            {
+              "name": "Trà đào cam sả",
+              "price": "M 45.000đ / L 55.000đ",
+              "refs": {
+                "zh": "桃子橙子香茅茶"
+              }
+            },
+            {
+              "name": "Trà sữa trân châu đường đen",
+              "price": "M 39.000đ / L 49.000đ",
+              "refs": {
+                "zh": "黑糖珍珠奶茶"
+              }
+            },
+            {
+              "name": "Trà vải",
+              "price": "M 42.000đ / L 52.000đ",
+              "refs": {
+                "zh": "荔枝茶"
+              }
+            },
+            {
+              "name": "Sinh tố bơ",
+              "price": "50.000đ",
+              "refs": {
+                "zh": "牛油果奶昔"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Topping",
+          "refs": {
+            "zh": "加料"
+          },
+          "items": [
+            {
+              "name": "Thêm trân châu",
+              "price": "+8.000đ",
+              "refs": {
+                "zh": "加珍珠"
+              }
+            },
+            {
+              "name": "Thêm thạch phô mai",
+              "price": "+10.000đ",
+              "refs": {
+                "zh": "加芝士冻"
+              }
+            },
+            {
+              "name": "Thêm 1 shot espresso",
+              "price": "+15.000đ",
+              "refs": {
+                "zh": "加一份浓缩咖啡"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "text": "Size M: ly vừa – Size L: ly lớn",
+          "refs": {
+            "zh": "M：中杯；L：大杯"
+          }
+        },
+        {
+          "text": "Chọn mức đường: 0% – 30% – 50% – 70% – 100%",
+          "refs": {
+            "zh": "可选糖度：0%、30%、50%、70%、100%"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vi-menu-4",
+      "scene": "nightlife",
+      "title": "KARAOKE & BIA ÁNH SAO – BẢNG GIÁ",
+      "refs": {
+        "zh": "星光卡拉OK啤酒屋——价目表"
+      },
+      "sections": [
+        {
+          "name": "Giờ hát",
+          "refs": {
+            "zh": "唱歌包间"
+          },
+          "items": [
+            {
+              "name": "Phòng thường (tối đa 8 khách)",
+              "price": "180.000đ/giờ",
+              "refs": {
+                "zh": "普通包间（最多8人）"
+              }
+            },
+            {
+              "name": "Phòng VIP (tối đa 15 khách)",
+              "price": "350.000đ/giờ",
+              "refs": {
+                "zh": "VIP包间（最多15人）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bia & Rượu",
+          "refs": {
+            "zh": "啤酒与酒"
+          },
+          "items": [
+            {
+              "name": "Bia Tiger (lon)",
+              "price": "30.000đ",
+              "refs": {
+                "zh": "虎牌啤酒（罐装）"
+              }
+            },
+            {
+              "name": "Bia Heineken (lon)",
+              "price": "35.000đ",
+              "refs": {
+                "zh": "喜力啤酒（罐装）"
+              }
+            },
+            {
+              "name": "Bia Sài Gòn Special (thùng 24 lon)",
+              "price": "480.000đ",
+              "refs": {
+                "zh": "西贡特级啤酒（整箱24罐）"
+              }
+            },
+            {
+              "name": "Bia hơi Hà Nội (ca 1 lít)",
+              "price": "40.000đ",
+              "refs": {
+                "zh": "河内鲜啤（1升扎）"
+              }
+            },
+            {
+              "name": "Rượu Chivas 12 (chai 700ml)",
+              "price": "1.450.000đ",
+              "refs": {
+                "zh": "芝华士12年威士忌（700毫升瓶）"
+              }
+            },
+            {
+              "name": "Rượu nếp cái hoa vàng (chai 500ml)",
+              "price": "120.000đ",
+              "refs": {
+                "zh": "黄花糯米酒（500毫升瓶）"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đồ nhắm",
+          "refs": {
+            "zh": "下酒菜"
+          },
+          "items": [
+            {
+              "name": "Khô mực nướng",
+              "price": "150.000đ",
+              "refs": {
+                "zh": "烤鱿鱼干"
+              }
+            },
+            {
+              "name": "Đậu phộng rang",
+              "price": "30.000đ",
+              "refs": {
+                "zh": "炒花生"
+              }
+            },
+            {
+              "name": "Trái cây dĩa lớn",
+              "price": "200.000đ",
+              "refs": {
+                "zh": "大果盘"
+              }
+            },
+            {
+              "name": "Khăn lạnh",
+              "price": "3.000đ",
+              "refs": {
+                "zh": "湿毛巾"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "text": "Mở cửa 14h – 24h",
+          "refs": {
+            "zh": "营业时间14点至24点"
+          }
+        },
+        {
+          "text": "Tính tiền phòng tối thiểu 1 giờ, sau đó tính theo block 15 phút",
+          "refs": {
+            "zh": "包间最低按1小时计费，之后每15分钟计费一次"
+          }
+        },
+        {
+          "text": "Không mang đồ ăn, thức uống từ bên ngoài vào",
+          "refs": {
+            "zh": "禁止外带食品和饮料入内"
+          }
+        }
+      ]
+    }
+  ],
+  "docs": [
+    {
+      "id": "vi-doc-1",
+      "kind": "notice",
+      "pages": [
+        [
+          {
+            "type": "heading",
+            "text": "THÔNG BÁO",
+            "refs": {
+              "zh": "通知"
+            }
+          },
+          {
+            "type": "heading",
+            "text": "V/v tạm ngừng cung cấp điện để bảo trì hệ thống",
+            "refs": {
+              "zh": "关于暂停供电以进行系统维护的事宜"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Ban Quản lý Chung cư An Phú Riverside trân trọng thông báo tới Quý cư dân như sau:",
+            "refs": {
+              "zh": "安富河畔公寓管理处谨向各位住户通知如下："
+            }
+          },
+          {
+            "type": "list",
+            "text": "Thời gian: từ 8h00 đến 16h00, thứ Bảy ngày 15/03/2025.",
+            "refs": {
+              "zh": "时间：2025年3月15日（星期六）8:00至16:00。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Phạm vi: toàn bộ căn hộ từ tầng 2 đến tầng 18, tòa A và tòa B.",
+            "refs": {
+              "zh": "范围：A栋和B栋2楼至18楼全部住户。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Thang máy và máy bơm nước ngừng hoạt động trong thời gian trên.",
+            "refs": {
+              "zh": "上述时间内电梯和水泵停止运行。"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Đề nghị Quý cư dân chủ động tích trữ nước, rút phích cắm các thiết bị điện. Mọi thắc mắc xin liên hệ hotline 0909 123 456. Trân trọng cảm ơn!",
+            "refs": {
+              "zh": "请各位住户提前储水，并拔下电器插头。如有疑问，请拨打热线0909 123 456。衷心感谢！"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "vi-doc-2",
+      "kind": "manual",
+      "pages": [
+        [
+          {
+            "type": "heading",
+            "text": "HƯỚNG DẪN SỬ DỤNG NỒI CƠM ĐIỆN TỬ",
+            "refs": {
+              "zh": "电子电饭煲使用说明书"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Model: NC-18D | Dung tích: 1,8 lít | Công suất: 860W | Điện áp: 220V~50Hz",
+            "refs": {
+              "zh": "型号：NC-18D | 容量：1.8升 | 功率：860W | 电压：220V~50Hz"
+            }
+          },
+          {
+            "type": "heading",
+            "text": "Lưu ý an toàn",
+            "refs": {
+              "zh": "安全注意事项"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Không nhúng thân nồi, dây điện hoặc phích cắm vào nước.",
+            "refs": {
+              "zh": "切勿将锅身、电源线或插头浸入水中。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Không dùng tay che van thoát hơi khi nồi đang nấu.",
+            "refs": {
+              "zh": "烹饪过程中请勿用手遮挡排气阀。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Để xa tầm tay trẻ em. Không đặt nồi gần nguồn nhiệt hoặc nơi ẩm ướt.",
+            "refs": {
+              "zh": "请放在儿童接触不到的地方。勿将电饭煲放在热源附近或潮湿处。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Rút phích cắm khi không sử dụng hoặc trước khi vệ sinh.",
+            "refs": {
+              "zh": "不使用时或清洁前请拔下插头。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Chỉ sử dụng lòng nồi đi kèm theo máy.",
+            "refs": {
+              "zh": "仅可使用本机随附的内锅。"
+            }
+          }
+        ],
+        [
+          {
+            "type": "heading",
+            "text": "Cách nấu cơm",
+            "refs": {
+              "zh": "煮饭方法"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 1: Đong gạo bằng cốc đong đi kèm (1 cốc ≈ 160g gạo).",
+            "refs": {
+              "zh": "第1步：用随附量杯量米（1杯≈160克米）。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 2: Vo gạo sạch, cho vào lòng nồi, đổ nước đến vạch tương ứng với số cốc gạo.",
+            "refs": {
+              "zh": "第2步：将米淘洗干净后放入内锅，加水至与米杯数对应的刻度线。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 3: Lau khô mặt ngoài lòng nồi, đặt vào thân nồi và đóng nắp.",
+            "refs": {
+              "zh": "第3步：擦干内锅外壁，放入锅身并盖好锅盖。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 4: Nhấn nút \"Menu\" để chọn chế độ \"Nấu nhanh\" hoặc \"Gạo thường\", sau đó nhấn \"Bắt đầu\".",
+            "refs": {
+              "zh": "第4步：按“菜单”键选择“快煮”或“普通米”模式，然后按“开始”。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 5: Khi nấu xong, nồi tự chuyển sang chế độ \"Ủ ấm\". Nên ủ thêm 10–15 phút trước khi mở nắp.",
+            "refs": {
+              "zh": "第5步：煮好后自动转入“保温”模式。建议再焖10–15分钟后开盖。"
+            }
+          },
+          {
+            "type": "heading",
+            "text": "Bảo hành",
+            "refs": {
+              "zh": "保修"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Sản phẩm được bảo hành 12 tháng kể từ ngày mua. Không bảo hành đối với hư hỏng do rơi vỡ, vào nước hoặc sử dụng sai điện áp.",
+            "refs": {
+              "zh": "本产品自购买之日起保修12个月。因摔落、进水或使用错误电压造成的损坏不在保修范围内。"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Tổng đài chăm sóc khách hàng: 1800 6868 (miễn phí).",
+            "refs": {
+              "zh": "客服热线：1800 6868（免费）。"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "vi-doc-3",
+      "kind": "notice",
+      "pages": [
+        [
+          {
+            "type": "heading",
+            "text": "BỆNH VIỆN ĐA KHOA TÂM AN – QUY TRÌNH KHÁM BỆNH NGOẠI TRÚ",
+            "refs": {
+              "zh": "心安综合医院——门诊就诊流程"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 1: Lấy số thứ tự tại quầy tiếp đón (tầng 1). Xuất trình CCCD và thẻ BHYT (nếu có).",
+            "refs": {
+              "zh": "第1步：在接待台（1楼）取号。出示公民身份证及医保卡（如有）。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 2: Đóng tiền khám tại quầy thu ngân số 3. Phí khám thường: 150.000đ; khám dịch vụ: 300.000đ.",
+            "refs": {
+              "zh": "第2步：在3号收费窗口缴纳诊费。普通门诊：150,000越南盾；特需门诊：300,000越南盾。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 3: Chờ gọi số trước phòng khám chuyên khoa ghi trên phiếu.",
+            "refs": {
+              "zh": "第3步：在单据所示专科诊室门前等候叫号。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 4: Làm xét nghiệm, chụp chiếu (nếu bác sĩ chỉ định), sau đó quay lại phòng khám để bác sĩ đọc kết quả.",
+            "refs": {
+              "zh": "第4步：进行化验、影像检查（如医生开具），然后返回诊室由医生解读结果。"
+            }
+          },
+          {
+            "type": "list",
+            "text": "Bước 5: Nhận đơn thuốc và mua thuốc tại nhà thuốc bệnh viện (tầng 1, cạnh cổng số 2).",
+            "refs": {
+              "zh": "第5步：领取处方，到医院药房（1楼，2号门旁）购药。"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Giờ làm việc: Thứ Hai – Thứ Sáu 7h00–16h30; Thứ Bảy 7h00–11h30. Cấp cứu 24/7, gọi 115.",
+            "refs": {
+              "zh": "工作时间：周一至周五7:00–16:30；周六7:00–11:30。急诊24小时开放，请拨打115。"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Người bệnh có chỉ định xét nghiệm máu vui lòng nhịn ăn sáng.",
+            "refs": {
+              "zh": "需抽血化验的患者请勿吃早餐。"
+            }
+          }
+        ]
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "id": "vi-contract-1",
+      "kind": "lease",
+      "pages": [
+        [
+          {
+            "type": "para",
+            "text": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM – Độc lập – Tự do – Hạnh phúc",
+            "refs": {
+              "zh": "越南社会主义共和国——独立—自由—幸福"
+            }
+          },
+          {
+            "type": "title",
+            "text": "HỢP ĐỒNG THUÊ NHÀ Ở",
+            "refs": {
+              "zh": "住房租赁合同"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Hôm nay, ngày 05 tháng 01 năm 2025, tại số 12 đường Nguyễn Trãi, phường Bến Thành, Quận 1, TP. Hồ Chí Minh, chúng tôi gồm:",
+            "refs": {
+              "zh": "今天，2025年1月5日，在胡志明市第一郡滨城坊阮廌路12号，双方为："
+            }
+          },
+          {
+            "type": "para",
+            "text": "BÊN CHO THUÊ (Bên A): Ông Nguyễn Văn Hùng, sinh năm 1975, CCCD số 079075001234, cấp ngày 10/05/2021.",
+            "refs": {
+              "zh": "出租方（甲方）：阮文雄先生，1975年生，公民身份证号079075001234，2021年5月10日签发。"
+            }
+          },
+          {
+            "type": "para",
+            "text": "BÊN THUÊ (Bên B): Bà Trần Thị Mai, sinh năm 1990, CCCD số 001190005678, cấp ngày 22/08/2021.",
+            "refs": {
+              "zh": "承租方（乙方）：陈氏梅女士，1990年生，公民身份证号001190005678，2021年8月22日签发。"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Hai bên thống nhất ký kết hợp đồng thuê nhà với các điều khoản sau:",
+            "refs": {
+              "zh": "双方一致同意按以下条款签订租房合同："
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 1",
+            "text": "Điều 1. Đối tượng hợp đồng",
+            "refs": {
+              "zh": "第1条 合同标的"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 1",
+            "text": "Bên A đồng ý cho Bên B thuê căn hộ số 1205, tầng 12, diện tích sử dụng 68 m², gồm 02 phòng ngủ, 02 phòng vệ sinh, kèm theo nội thất theo biên bản bàn giao.",
+            "refs": {
+              "zh": "甲方同意将12楼1205号公寓出租给乙方，使用面积68平方米，含2间卧室、2间卫生间，附带交接清单所列家具。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 2",
+            "text": "Điều 2. Thời hạn thuê",
+            "refs": {
+              "zh": "第2条 租赁期限"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 2",
+            "text": "Thời hạn thuê là 12 (mười hai) tháng, kể từ ngày 15/01/2025 đến hết ngày 14/01/2026. Khi hết hạn, nếu Bên B có nhu cầu thuê tiếp thì được ưu tiên gia hạn.",
+            "refs": {
+              "zh": "租期为12（十二）个月，自2025年1月15日起至2026年1月14日止。期满后乙方如需续租，享有优先续租权。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 3",
+            "text": "Điều 3. Giá thuê và phương thức thanh toán",
+            "refs": {
+              "zh": "第3条 租金及支付方式"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 3",
+            "text": "Giá thuê: 12.000.000đ/tháng (Mười hai triệu đồng một tháng), chưa bao gồm tiền điện, nước, internet và phí quản lý.",
+            "refs": {
+              "zh": "租金：每月12,000,000越南盾（每月一千二百万盾），不含电费、水费、网费和物业管理费。"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 3",
+            "text": "Bên B thanh toán 03 tháng/lần, chậm nhất vào ngày 05 của tháng đầu kỳ, bằng tiền mặt hoặc chuyển khoản vào tài khoản của Bên A.",
+            "refs": {
+              "zh": "乙方每3个月支付一次，最迟于每期首月5日前以现金或转账至甲方账户的方式支付。"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 3",
+            "text": "Tiền đặt cọc: 24.000.000đ (tương đương 02 tháng tiền thuê), được hoàn trả khi kết thúc hợp đồng sau khi trừ các khoản thiệt hại (nếu có).",
+            "refs": {
+              "zh": "押金：24,000,000越南盾（相当于2个月租金），合同终止时扣除损失（如有）后退还。"
+            }
+          }
+        ],
+        [
+          {
+            "type": "heading",
+            "num": "Điều 4",
+            "text": "Điều 4. Quyền và nghĩa vụ của Bên A",
+            "refs": {
+              "zh": "第4条 甲方的权利和义务"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 4",
+            "text": "Bàn giao căn hộ đúng thời hạn, bảo đảm điện, nước hoạt động bình thường. Sửa chữa các hư hỏng về kết cấu không do lỗi của Bên B.",
+            "refs": {
+              "zh": "按期交付公寓，保证水电正常使用。负责修缮非因乙方过错造成的结构性损坏。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 5",
+            "text": "Điều 5. Quyền và nghĩa vụ của Bên B",
+            "refs": {
+              "zh": "第5条 乙方的权利和义务"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 5",
+            "text": "Sử dụng căn hộ đúng mục đích để ở; không tự ý sửa chữa, cải tạo khi chưa có sự đồng ý bằng văn bản của Bên A; không cho thuê lại.",
+            "refs": {
+              "zh": "按居住用途使用公寓；未经甲方书面同意不得擅自修缮、改造；不得转租。"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 5",
+            "text": "Thanh toán tiền thuê và các chi phí phát sinh đúng hạn; chấp hành nội quy chung cư.",
+            "refs": {
+              "zh": "按时支付租金及其他产生的费用；遵守公寓管理规定。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 6",
+            "text": "Điều 6. Chấm dứt hợp đồng và trách nhiệm do vi phạm",
+            "refs": {
+              "zh": "第6条 合同终止及违约责任"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 6",
+            "text": "Bên nào muốn chấm dứt hợp đồng trước thời hạn phải thông báo bằng văn bản cho bên kia trước ít nhất 30 ngày.",
+            "refs": {
+              "zh": "任何一方如欲提前终止合同，须至少提前30天书面通知对方。"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 6",
+            "text": "Nếu Bên B đơn phương chấm dứt hợp đồng trái quy định thì mất toàn bộ tiền đặt cọc. Nếu Bên A vi phạm thì phải hoàn trả tiền cọc và bồi thường thêm một khoản bằng tiền đặt cọc.",
+            "refs": {
+              "zh": "若乙方违约单方终止合同，押金全部不予退还。若甲方违约，须退还押金并另行赔偿与押金等额的款项。"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 6",
+            "text": "Bên B chậm thanh toán quá 10 ngày phải chịu lãi chậm trả 0,05%/ngày trên số tiền chậm trả.",
+            "refs": {
+              "zh": "乙方逾期付款超过10天的，须按逾期金额每日0.05%支付滞纳金。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 7",
+            "text": "Điều 7. Điều khoản chung",
+            "refs": {
+              "zh": "第7条 一般条款"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 7",
+            "text": "Hợp đồng được lập thành 02 bản có giá trị pháp lý như nhau, mỗi bên giữ 01 bản. Tranh chấp phát sinh được giải quyết bằng thương lượng; nếu không thành thì đưa ra Tòa án có thẩm quyền.",
+            "refs": {
+              "zh": "本合同一式两份，具有同等法律效力，双方各执一份。发生争议应协商解决；协商不成的，提交有管辖权的法院处理。"
+            }
+          },
+          {
+            "type": "sign",
+            "text": "BÊN CHO THUÊ (Bên A) – Ký và ghi rõ họ tên",
+            "refs": {
+              "zh": "出租方（甲方）——签字并写明姓名"
+            }
+          },
+          {
+            "type": "sign",
+            "text": "BÊN THUÊ (Bên B) – Ký và ghi rõ họ tên",
+            "refs": {
+              "zh": "承租方（乙方）——签字并写明姓名"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "vi-contract-2",
+      "kind": "employment",
+      "pages": [
+        [
+          {
+            "type": "para",
+            "text": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ MINH PHÁT – Số: 25/2025/HĐLĐ",
+            "refs": {
+              "zh": "明发贸易服务有限责任公司——编号：25/2025/HĐLĐ"
+            }
+          },
+          {
+            "type": "para",
+            "text": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM – Độc lập – Tự do – Hạnh phúc",
+            "refs": {
+              "zh": "越南社会主义共和国——独立—自由—幸福"
+            }
+          },
+          {
+            "type": "title",
+            "text": "HỢP ĐỒNG LAO ĐỘNG",
+            "refs": {
+              "zh": "劳动合同"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Căn cứ Bộ luật Lao động số 45/2019/QH14 ngày 20/11/2019;",
+            "refs": {
+              "zh": "根据2019年11月20日第45/2019/QH14号《劳动法》；"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Hôm nay, ngày 02/06/2025, tại trụ sở Công ty TNHH Thương mại Dịch vụ Minh Phát, chúng tôi gồm:",
+            "refs": {
+              "zh": "今天，2025年6月2日，在明发贸易服务有限责任公司总部，双方为："
+            }
+          },
+          {
+            "type": "para",
+            "text": "Người sử dụng lao động: Ông Lê Quang Minh – Chức vụ: Giám đốc.",
+            "refs": {
+              "zh": "用人单位代表：黎光明先生——职务：经理。"
+            }
+          },
+          {
+            "type": "para",
+            "text": "Người lao động: Bà Phạm Thu Hà, sinh ngày 14/09/1996, CCCD số 001196012345.",
+            "refs": {
+              "zh": "劳动者：范秋河女士，1996年9月14日出生，公民身份证号001196012345。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 1",
+            "text": "Điều 1. Công việc và địa điểm làm việc",
+            "refs": {
+              "zh": "第1条 工作内容及工作地点"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 1",
+            "text": "Chức danh: Nhân viên kế toán. Địa điểm làm việc: Tầng 5, số 88 Láng Hạ, quận Đống Đa, Hà Nội.",
+            "refs": {
+              "zh": "职位：会计。工作地点：河内市栋多郡廊下路88号5楼。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 2",
+            "text": "Điều 2. Loại hợp đồng và thời hạn",
+            "refs": {
+              "zh": "第2条 合同类型及期限"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 2",
+            "text": "Hợp đồng lao động xác định thời hạn 24 tháng, từ ngày 02/06/2025 đến ngày 01/06/2027. Thời gian thử việc: 02 tháng, hưởng 85% mức lương chính thức.",
+            "refs": {
+              "zh": "固定期限劳动合同，期限24个月，自2025年6月2日至2027年6月1日。试用期2个月，享受正式工资的85%。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 3",
+            "text": "Điều 3. Thời giờ làm việc",
+            "refs": {
+              "zh": "第3条 工作时间"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 3",
+            "text": "Làm việc 08 giờ/ngày từ thứ Hai đến thứ Sáu (8h00–17h00, nghỉ trưa 1 giờ) và sáng thứ Bảy cách tuần. Làm thêm giờ được trả lương theo quy định của pháp luật.",
+            "refs": {
+              "zh": "周一至周五每天工作8小时（8:00–17:00，午休1小时），隔周周六上午上班。加班按法律规定支付工资。"
+            }
+          }
+        ],
+        [
+          {
+            "type": "heading",
+            "num": "Điều 4",
+            "text": "Điều 4. Tiền lương và chế độ",
+            "refs": {
+              "zh": "第4条 工资及待遇"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 4",
+            "text": "Mức lương chính: 15.000.000đ/tháng. Phụ cấp ăn trưa: 730.000đ/tháng; phụ cấp đi lại: 500.000đ/tháng.",
+            "refs": {
+              "zh": "基本工资：每月15,000,000越南盾。午餐补贴：每月730,000越南盾；交通补贴：每月500,000越南盾。"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 4",
+            "text": "Lương được trả vào ngày 10 hằng tháng bằng chuyển khoản. Thưởng tháng lương thứ 13 tùy theo kết quả kinh doanh.",
+            "refs": {
+              "zh": "工资于每月10日以转账方式发放。第13个月工资奖金视经营业绩而定。"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 4",
+            "text": "Người lao động được đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp theo quy định và được nghỉ phép năm 12 ngày hưởng nguyên lương.",
+            "refs": {
+              "zh": "劳动者依法参加社会保险、医疗保险和失业保险，每年享有12天带薪年假。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 5",
+            "text": "Điều 5. Nghĩa vụ của người lao động",
+            "refs": {
+              "zh": "第5条 劳动者的义务"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 5",
+            "text": "Hoàn thành công việc được giao; chấp hành nội quy lao động; giữ bí mật thông tin kinh doanh và dữ liệu tài chính của Công ty trong và sau khi chấm dứt hợp đồng.",
+            "refs": {
+              "zh": "完成所分配的工作；遵守劳动纪律；在合同期内及终止后均须对公司的商业信息和财务数据保密。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 6",
+            "text": "Điều 6. Chấm dứt hợp đồng và bồi thường",
+            "refs": {
+              "zh": "第6条 合同终止及赔偿"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 6",
+            "text": "Người lao động đơn phương chấm dứt hợp đồng phải báo trước ít nhất 30 ngày. Vi phạm thời hạn báo trước phải bồi thường khoản tiền lương tương ứng với những ngày không báo trước.",
+            "refs": {
+              "zh": "劳动者单方解除合同须至少提前30天通知。违反预告期限的，须赔偿与未提前通知天数相对应的工资。"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 6",
+            "text": "Người lao động gây thiệt hại tài sản của Công ty do lỗi cố ý hoặc vô ý phải bồi thường theo quy định của pháp luật và nội quy lao động.",
+            "refs": {
+              "zh": "劳动者因故意或过失造成公司财产损失的，须依照法律规定及劳动纪律予以赔偿。"
+            }
+          },
+          {
+            "type": "heading",
+            "num": "Điều 7",
+            "text": "Điều 7. Điều khoản thi hành",
+            "refs": {
+              "zh": "第7条 执行条款"
+            }
+          },
+          {
+            "type": "clause",
+            "num": "Điều 7",
+            "text": "Hợp đồng có hiệu lực kể từ ngày ký, được lập thành 02 bản, mỗi bên giữ 01 bản.",
+            "refs": {
+              "zh": "本合同自签字之日起生效，一式两份，双方各执一份。"
+            }
+          },
+          {
+            "type": "sign",
+            "text": "NGƯỜI LAO ĐỘNG – Ký và ghi rõ họ tên",
+            "refs": {
+              "zh": "劳动者——签字并写明姓名"
+            }
+          },
+          {
+            "type": "sign",
+            "text": "NGƯỜI SỬ DỤNG LAO ĐỘNG – Ký tên, đóng dấu",
+            "refs": {
+              "zh": "用人单位——签字并盖章"
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

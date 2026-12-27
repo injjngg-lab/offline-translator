@@ -1,0 +1,40 @@
+{
+ "gold": {
+  "comet": 83.82,
+  "n": 100
+ },
+ "indicconf-hi": {
+  "clean": {
+   "comet": 79.35,
+   "chrf": 21.1,
+   "n": 100
+  },
+  "phone": {
+   "comet": 72.74,
+   "chrf": 16.8,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 59.73,
+   "chrf": 12.2,
+   "n": 100
+  }
+ },
+ "qwen3-asr-x": {
+  "clean": {
+   "comet": 74.54,
+   "chrf": 18.0,
+   "n": 100
+  },
+  "phone": {
+   "comet": 64.69,
+   "chrf": 13.4,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 51.48,
+   "chrf": 9.7,
+   "n": 100
+  }
+ }
+}

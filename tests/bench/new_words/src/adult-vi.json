@@ -1,0 +1,1599 @@
+[
+ {
+  "id": "vi-a-fwb",
+  "src": "vi",
+  "forms": [
+   "fwb",
+   "friend with benefit",
+   "friend with benefits"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "炮友",
+   "en": "friends with benefits"
+  },
+  "ok": {
+   "en": [
+    "FWB"
+   ]
+  },
+  "plain": "bạn tình không yêu đương",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tụi mình chỉ là fwb thôi, đừng ghen.",
+    "ref": {
+     "zh": "我们只是炮友而已，别吃醋。"
+    }
+   },
+   {
+    "src": "Anh ấy muốn làm friend with benefit chứ không muốn yêu.",
+    "ref": {
+     "zh": "他只想当炮友，不想谈恋爱。"
+    }
+   },
+   {
+    "src": "Làm fwb lâu ngày dễ dính tình cảm lắm.",
+    "ref": {
+     "zh": "当炮友久了很容易动感情。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-ons",
+  "src": "vi",
+  "forms": [
+   "ons"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "一夜情",
+   "en": "one-night stand"
+  },
+  "ok": {
+   "en": [
+    "ONS",
+    "hookup"
+   ]
+  },
+  "plain": "tình một đêm",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tối qua chỉ là ons thôi, đừng nghĩ nhiều.",
+    "ref": {
+     "zh": "昨晚只是一夜情，别多想。"
+    }
+   },
+   {
+    "src": "Đi bar về ons với người lạ, giờ hối hận.",
+    "ref": {
+     "zh": "去酒吧回来跟陌生人搞了一夜情，现在后悔了。"
+    }
+   },
+   {
+    "src": "Nó chỉ muốn ons chứ không nghiêm túc đâu.",
+    "ref": {
+     "zh": "他只想一夜情，不是认真的。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-tra-xanh",
+  "src": "vi",
+  "forms": [
+   "trà xanh"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "绿茶",
+   "en": "fake-innocent flirt"
+  },
+  "ok": {
+   "zh": [
+    "绿茶婊"
+   ],
+   "en": [
+    "pick-me girl",
+    "homewrecker"
+   ]
+  },
+  "plain": "cô gái giả ngây thơ để cướp người yêu người khác",
+  "context": "(con|đứa|bọn|gái|nhỏ|mấy|kiểu|chuyên|hội).{0,12}trà xanh|trà xanh (giật|cướp|chen|thả|đó|kia|ấy|nó)",
+  "ex": [
+   {
+    "src": "Con trà xanh đó cứ nhắn tin cho bồ tao hoài.",
+    "ref": {
+     "zh": "那个绿茶一直给我男朋友发消息。"
+    }
+   },
+   {
+    "src": "Coi chừng mấy đứa trà xanh trong công ty nha.",
+    "ref": {
+     "zh": "小心公司里那几个绿茶。"
+    }
+   },
+   {
+    "src": "Nhìn hiền vậy thôi chứ nhỏ đó là trà xanh chính hiệu.",
+    "ref": {
+     "zh": "别看她一副乖巧样，其实是正宗绿茶。"
+    }
+   }
+  ],
+  "neg": [
+   "Cho anh một ly trà xanh đá nhé.",
+   "Mẹ thích uống trà xanh buổi sáng.",
+   "Con uống trà xanh không?",
+   "Cho anh mấy ly trà xanh đá."
+  ],
+  "adult": true,
+  "exclude": "\\b(uống|ly|cốc|chai|tách|ấm|pha|bột|kem|bánh|lá|gói)\\s+(\\S+\\s+)?trà xanh|trà xanh\\s+(đá|nóng|sữa|matcha|không đường|ít đường)\\b"
+ },
+ {
+  "id": "vi-a-xin-link",
+  "src": "vi",
+  "forms": [
+   "xin link",
+   "link đâu"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "求资源",
+   "en": "drop the link"
+  },
+  "ok": {
+   "zh": [
+    "求链接",
+    "发个链接"
+   ],
+   "en": [
+    "link please",
+    "where's the link"
+   ]
+  },
+  "plain": "xin đường dẫn xem clip",
+  "context": "(clip|nóng|\\b18\\+|full|không che|\\blộ (hàng|hết|clip|ảnh)|hot girl|nhạy cảm|sex|nude)",
+  "ex": [
+   {
+    "src": "Clip nóng của hot girl đó đang lan, xin link với.",
+    "ref": {
+     "zh": "那个网红的不雅视频在传，求资源。"
+    }
+   },
+   {
+    "src": "Ai có full clip không, cho xin link.",
+    "ref": {
+     "zh": "谁有完整版，求个链接。"
+    }
+   },
+   {
+    "src": "Hot girl này là ai vậy, link đâu anh em?",
+    "ref": {
+     "zh": "这个网红是谁，兄弟们资源呢？"
+    }
+   }
+  ],
+  "neg": [
+   "Cho tôi xin link cuộc họp chiều nay.",
+   "Cho xin link đăng ký, hạn chót 18/5."
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-gai-nganh",
+  "src": "vi",
+  "forms": [
+   "gái ngành"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "小姐",
+   "en": "working girl"
+  },
+  "ok": {
+   "zh": [
+    "干那行的",
+    "失足妇女"
+   ],
+   "en": [
+    "escort",
+    "sex worker"
+   ]
+  },
+  "plain": "gái bán dâm",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nhìn cách ăn mặc là biết gái ngành rồi.",
+    "ref": {
+     "zh": "看打扮就知道是干那行的。"
+    }
+   },
+   {
+    "src": "Ông đó toàn đi tìm gái ngành ở quận 1.",
+    "ref": {
+     "zh": "那人老去一郡找小姐。"
+    }
+   },
+   {
+    "src": "Đừng gọi người ta là gái ngành khi chưa biết gì.",
+    "ref": {
+     "zh": "什么都不知道就别说人家是小姐。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-bay-lac",
+  "src": "vi",
+  "forms": [
+   "bay lắc",
+   "bay phòng"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "嗑药蹦迪",
+   "en": "drug-fueled partying"
+  },
+  "ok": {
+   "zh": [
+    "嗑药狂欢",
+    "嗨药"
+   ],
+   "en": [
+    "partying on molly",
+    "getting high"
+   ]
+  },
+  "plain": "dùng thuốc lắc rồi nhảy nhót",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tụi nó thuê karaoke bay phòng tới sáng.",
+    "ref": {
+     "zh": "他们租了KTV包厢嗑药嗨到天亮。"
+    }
+   },
+   {
+    "src": "Bị bắt vì bay lắc trong quán bar.",
+    "ref": {
+     "zh": "因为在酒吧嗑药蹦迪被抓了。"
+    }
+   },
+   {
+    "src": "Đi chơi thì được chứ bay lắc là anh không chịu.",
+    "ref": {
+     "zh": "出去玩可以，嗑药蹦迪我可不干。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-can-keo",
+  "src": "vi",
+  "forms": [
+   "cắn kẹo",
+   "chơi kẹo"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "嗑摇头丸",
+   "en": "pop molly"
+  },
+  "ok": {
+   "zh": [
+    "吃摇头丸",
+    "嗑药"
+   ],
+   "en": [
+    "take ecstasy",
+    "do molly"
+   ]
+  },
+  "plain": "dùng thuốc lắc",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nó cắn kẹo xong là nhảy không ngừng.",
+    "ref": {
+     "zh": "他嗑了摇头丸就跳个不停。"
+    }
+   },
+   {
+    "src": "Vô bar thấy mấy đứa chơi kẹo, sợ quá về luôn.",
+    "ref": {
+     "zh": "进酒吧看到几个在嗑摇头丸，吓得我直接回家了。"
+    }
+   },
+   {
+    "src": "Uống rượu thì được, cắn kẹo là không nha.",
+    "ref": {
+     "zh": "喝酒可以，嗑药不行啊。"
+    }
+   }
+  ],
+  "adult": true,
+  "exclude": "(răng|bé|con nít|trẻ con|mút|ngậm|kẹo (mút|cao su|dẻo|ngọt|sữa|bông|me|lạc|đậu phộng)|viên kẹo|cái kẹo)",
+  "neg": [
+   "Đừng cắn kẹo mạnh vậy, gãy răng bây giờ."
+  ]
+ },
+ {
+  "id": "vi-a-tang-2",
+  "src": "vi",
+  "forms": [
+   "tăng 2",
+   "tăng hai",
+   "tăng 3",
+   "tăng ba"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "续摊",
+   "en": "after-party"
+  },
+  "ok": {
+   "zh": [
+    "第二场",
+    "下一场"
+   ],
+   "en": [
+    "second round",
+    "next round"
+   ]
+  },
+  "plain": "chỗ chơi tiếp theo sau bữa nhậu",
+  "context": "\\b(đi|qua|kéo|chuyển)\\s+tăng (2|hai|3|ba)\\b|\\btăng (2|hai|3|ba)\\s+(đi|ở|nha|nhé|không|ko|hả|karaoke|bar|quán)\\b",
+  "ex": [
+   {
+    "src": "Nhậu xong đi tăng 2 karaoke không?",
+    "ref": {
+     "zh": "喝完要不要续摊去唱K？"
+    }
+   },
+   {
+    "src": "Tăng 2 ở đâu đây anh em?",
+    "ref": {
+     "zh": "兄弟们，续摊去哪？"
+    }
+   },
+   {
+    "src": "Vợ dặn rồi, hôm nay không đi tăng hai đâu.",
+    "ref": {
+     "zh": "老婆交代了，今天不续摊。"
+    }
+   }
+  ],
+  "neg": [
+   "Giá xăng tăng hai lần trong tháng này.",
+   "Hút thuốc làm tăng ba lần nguy cơ ung thư."
+  ],
+  "adult": true,
+  "exclude": "tăng (2|hai|3|ba)\\s*(lần|%|phần|bậc|ký|kg|cân|điểm|triệu|nghìn|ngàn|độ)|\\b(giá|lương|phí)\\s+(\\S+\\s+)?tăng|làm tăng"
+ },
+ {
+  "id": "vi-a-tinder",
+  "src": "vi",
+  "forms": [
+   "tinder"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "Tinder",
+   "en": "Tinder"
+  },
+  "plain": "ứng dụng hẹn hò",
+  "asr": [
+   "tin đơ",
+   "tin đờ"
+  ],
+  "context": "",
+  "ex": [
+   {
+    "src": "Tụi mình quen nhau trên Tinder đó.",
+    "ref": {
+     "zh": "我们是在Tinder上认识的。"
+    }
+   },
+   {
+    "src": "Xóa Tinder đi rồi hẵng nói chuyện nghiêm túc.",
+    "ref": {
+     "zh": "先把Tinder删了再来谈认真的。"
+    }
+   },
+   {
+    "src": "Hẹn hò qua Tinder giờ toàn gặp người kỳ cục.",
+    "ref": {
+     "zh": "现在用Tinder约会，遇到的全是奇葩。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-tantan",
+  "src": "vi",
+  "forms": [
+   "tantan",
+   "tan tan"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "探探",
+   "en": "Tantan"
+  },
+  "plain": "ứng dụng hẹn hò",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hồi đó tải Tantan về quẹt cho vui.",
+    "ref": {
+     "zh": "那时候下了个探探随便划着玩。"
+    }
+   },
+   {
+    "src": "Bạn trai cũ quen trên Tantan.",
+    "ref": {
+     "zh": "前男友是在探探上认识的。"
+    }
+   },
+   {
+    "src": "Tantan giờ còn ai xài không?",
+    "ref": {
+     "zh": "现在还有人用探探吗？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-quet-phai",
+  "src": "vi",
+  "forms": [
+   "quẹt phải"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "右滑",
+   "en": "swipe right"
+  },
+  "ok": {
+   "zh": [
+    "右划",
+    "点喜欢"
+   ]
+  },
+  "plain": "thích người đó trên app hẹn hò",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thấy ảnh dễ thương nên quẹt phải luôn.",
+    "ref": {
+     "zh": "看照片挺可爱就直接右滑了。"
+    }
+   },
+   {
+    "src": "Quẹt phải cả trăm người mà không ai match.",
+    "ref": {
+     "zh": "右滑了上百个人都没配上。"
+    }
+   },
+   {
+    "src": "Anh có quẹt phải nhỏ đó không?",
+    "ref": {
+     "zh": "你有没有右滑那个女生？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-quet-trai",
+  "src": "vi",
+  "forms": [
+   "quẹt trái"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "左滑",
+   "en": "swipe left"
+  },
+  "ok": {
+   "zh": [
+    "左划",
+    "划走"
+   ]
+  },
+  "plain": "bỏ qua người đó trên app hẹn hò",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ảnh toàn khoe xe là quẹt trái liền.",
+    "ref": {
+     "zh": "照片全在炫车的直接左滑。"
+    }
+   },
+   {
+    "src": "Lỡ tay quẹt trái người mình thích rồi.",
+    "ref": {
+     "zh": "手滑把喜欢的人左滑了。"
+    }
+   },
+   {
+    "src": "Không có ảnh mặt thì quẹt trái thôi.",
+    "ref": {
+     "zh": "没放正脸照的就左滑呗。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-di-date",
+  "src": "vi",
+  "forms": [
+   "đi date",
+   "hẹn date"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "去约会",
+   "en": "go on a date"
+  },
+  "ok": {
+   "zh": [
+    "约会"
+   ]
+  },
+  "plain": "đi hẹn hò",
+  "asr": [
+   "đi đết"
+  ],
+  "context": "",
+  "ex": [
+   {
+    "src": "Tối nay em đi date với anh chàng trên app.",
+    "ref": {
+     "zh": "今晚我要跟软件上认识的那个男的去约会。"
+    }
+   },
+   {
+    "src": "Lần đầu đi date nên mặc gì đây?",
+    "ref": {
+     "zh": "第一次去约会穿什么好？"
+    }
+   },
+   {
+    "src": "Hẹn date ba lần rồi mà chưa nắm tay.",
+    "ref": {
+     "zh": "约会三次了还没牵手。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-call-sex",
+  "src": "vi",
+  "forms": [
+   "call sex",
+   "call video sex",
+   "gọi video sex"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "视频裸聊",
+   "en": "video sex call"
+  },
+  "ok": {
+   "zh": [
+    "裸聊",
+    "视频做爱"
+   ],
+   "en": [
+    "video sex",
+    "sex on FaceTime"
+   ]
+  },
+  "plain": "gọi video làm chuyện người lớn",
+  "context": "",
+  "ex": [
+   {
+    "src": "Yêu xa nên tụi nó hay call sex.",
+    "ref": {
+     "zh": "异地恋，所以他们经常视频裸聊。"
+    }
+   },
+   {
+    "src": "Cẩn thận bị quay lại khi call video sex.",
+    "ref": {
+     "zh": "视频裸聊小心被录下来。"
+    }
+   },
+   {
+    "src": "Anh ấy rủ em gọi video sex mà em ngại.",
+    "ref": {
+     "zh": "他约我视频裸聊，我不好意思。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-show-hang",
+  "src": "vi",
+  "forms": [
+   "show hàng"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "露肉",
+   "en": "show some skin"
+  },
+  "ok": {
+   "zh": [
+    "卖肉",
+    "秀身材",
+    "露点"
+   ],
+   "en": [
+    "flash skin",
+    "show off her body"
+   ]
+  },
+  "plain": "khoe cơ thể gợi cảm",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mấy idol mạng giờ cứ show hàng để câu view.",
+    "ref": {
+     "zh": "现在那些网红就靠露肉博流量。"
+    }
+   },
+   {
+    "src": "Mặc váy vậy là show hàng quá rồi đó.",
+    "ref": {
+     "zh": "穿这条裙子露得太多了吧。"
+    }
+   },
+   {
+    "src": "Livestream mà show hàng là bị khóa kênh liền.",
+    "ref": {
+     "zh": "直播露肉马上就会被封号。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-onlyfans",
+  "src": "vi",
+  "forms": [
+   "onlyfans",
+   "only fans"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "OnlyFans",
+   "en": "OnlyFans"
+  },
+  "ok": {
+   "zh": [
+    "OF",
+    "成人订阅平台"
+   ]
+  },
+  "plain": "trang bán nội dung người lớn",
+  "asr": [
+   "ôn li phan",
+   "ôn ly fan"
+  ],
+  "context": "",
+  "ex": [
+   {
+    "src": "Nghe nói nhỏ đó mở OnlyFans rồi.",
+    "ref": {
+     "zh": "听说她开了OnlyFans。"
+    }
+   },
+   {
+    "src": "Làm OnlyFans kiếm được nhiều tiền lắm hả?",
+    "ref": {
+     "zh": "做OnlyFans能赚很多钱吗？"
+    }
+   },
+   {
+    "src": "Ổng đăng ký Only Fans của người ta mà giấu vợ.",
+    "ref": {
+     "zh": "他背着老婆订阅人家的OnlyFans。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-3some",
+  "src": "vi",
+  "forms": [
+   "3some",
+   "threesome"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "3P",
+   "en": "threesome"
+  },
+  "ok": {
+   "zh": [
+    "三人行",
+    "三人性爱"
+   ]
+  },
+  "plain": "quan hệ ba người",
+  "context": "",
+  "ex": [
+   {
+    "src": "Bồ tao rủ chơi 3some mà tao chưa dám.",
+    "ref": {
+     "zh": "我对象约我玩3P，我还不敢。"
+    }
+   },
+   {
+    "src": "Threesome nghe thì hay chứ làm thật dễ tan vỡ lắm.",
+    "ref": {
+     "zh": "3P听着刺激，真做了很容易散伙。"
+    }
+   },
+   {
+    "src": "Tụi nó từng 3some với một cô đồng nghiệp.",
+    "ref": {
+     "zh": "他们以前跟一个女同事玩过3P。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-fuckboy",
+  "src": "vi",
+  "forms": [
+   "fuckboy",
+   "fuck boy"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "渣男",
+   "en": "fuckboy"
+  },
+  "ok": {
+   "zh": [
+    "海王",
+    "玩咖"
+   ],
+   "en": [
+    "player"
+   ]
+  },
+  "plain": "trai chỉ thích chơi qua đường",
+  "asr": [
+   "phắc boi",
+   "phắc bôi"
+  ],
+  "context": "",
+  "ex": [
+   {
+    "src": "Ảnh là fuckboy chính hiệu, đừng tin.",
+    "ref": {
+     "zh": "他是标准的渣男，别信他。"
+    }
+   },
+   {
+    "src": "Gặp toàn fuckboy trên app hẹn hò.",
+    "ref": {
+     "zh": "在交友软件上碰到的全是渣男。"
+    }
+   },
+   {
+    "src": "Thôi đừng làm fuck boy nữa, kiếm ai đó nghiêm túc đi.",
+    "ref": {
+     "zh": "别当海王了，找个人认真谈吧。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-phu-ba",
+  "src": "vi",
+  "forms": [
+   "phú bà"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "富婆",
+   "en": "sugar mommy"
+  },
+  "ok": {
+   "en": [
+    "rich older woman"
+   ]
+  },
+  "plain": "người phụ nữ giàu bao trai trẻ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ước gì có phú bà nào nuôi em.",
+    "ref": {
+     "zh": "真希望有个富婆包养我。"
+    }
+   },
+   {
+    "src": "Nó cặp với một phú bà hơn chục tuổi.",
+    "ref": {
+     "zh": "他跟一个大他十几岁的富婆在一起。"
+    }
+   },
+   {
+    "src": "Phú bà ơi, nhìn em nè!",
+    "ref": {
+     "zh": "富婆，看看我！"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-song-thu",
+  "src": "vi",
+  "forms": [
+   "sống thử"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "试婚同居",
+   "en": "living together before marriage"
+  },
+  "ok": {
+   "zh": [
+    "婚前同居",
+    "同居"
+   ],
+   "en": [
+    "moving in together",
+    "cohabiting"
+   ]
+  },
+  "plain": "sống chung trước khi cưới",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tụi mình sống thử một năm rồi mới tính chuyện cưới.",
+    "ref": {
+     "zh": "我们先试婚同居一年再考虑结婚。"
+    }
+   },
+   {
+    "src": "Bố mẹ mà biết em sống thử là xong đời.",
+    "ref": {
+     "zh": "要是爸妈知道我婚前同居就完蛋了。"
+    }
+   },
+   {
+    "src": "Sống thử rồi mới biết ảnh bừa bộn cỡ nào.",
+    "ref": {
+     "zh": "同居了才知道他有多邋遢。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-dau-oc-den-toi",
+  "src": "vi",
+  "forms": [
+   "đầu óc đen tối",
+   "nghĩ đen tối"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "思想污",
+   "en": "dirty mind"
+  },
+  "ok": {
+   "zh": [
+    "满脑子黄色废料",
+    "想歪了"
+   ],
+   "en": [
+    "dirty-minded"
+   ]
+  },
+  "plain": "hay nghĩ tới chuyện tình dục",
+  "context": "",
+  "ex": [
+   {
+    "src": "Anh chỉ nói quả chuối thôi, ai bảo em đầu óc đen tối.",
+    "ref": {
+     "zh": "我就说了个香蕉，谁让你思想这么污。"
+    }
+   },
+   {
+    "src": "Đừng nghĩ đen tối, tụi mình chỉ ở chung phòng thôi.",
+    "ref": {
+     "zh": "别想歪了，我们只是住一个房间而已。"
+    }
+   },
+   {
+    "src": "Bạn bè em ai cũng suy nghĩ đen tối hết.",
+    "ref": {
+     "zh": "我朋友一个个思想都很污。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-joke-man",
+  "src": "vi",
+  "forms": [
+   "joke mặn",
+   "chuyện mặn",
+   "truyện mặn"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "荤段子",
+   "en": "dirty joke"
+  },
+  "ok": {
+   "zh": [
+    "黄段子",
+    "荤笑话"
+   ],
+   "en": [
+    "raunchy jokes",
+    "dirty talk"
+   ]
+  },
+  "plain": "chuyện đùa về tình dục",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ông chú đó nhậu vô là kể joke mặn liên tục.",
+    "ref": {
+     "zh": "那大叔喝了酒就不停讲荤段子。"
+    }
+   },
+   {
+    "src": "Nhóm chat toàn chuyện mặn, đừng mở chỗ đông người.",
+    "ref": {
+     "zh": "群里全是荤段子，人多的地方别打开。"
+    }
+   },
+   {
+    "src": "Joke mặn quá rồi đó, có mấy chị ở đây mà.",
+    "ref": {
+     "zh": "这荤段子太过了吧，还有姐姐们在呢。"
+    }
+   }
+  ],
+  "adult": true,
+  "exclude": "(chuyện|truyện) mặn (nhạt|mà|ngọt)",
+  "neg": [
+   "Vợ chồng ai chẳng có chuyện mặn nhạt."
+  ]
+ },
+ {
+  "id": "vi-a-canh-nong",
+  "src": "vi",
+  "forms": [
+   "cảnh nóng"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "床戏",
+   "en": "sex scene"
+  },
+  "ok": {
+   "zh": [
+    "激情戏",
+    "亲热戏"
+   ],
+   "en": [
+    "love scene",
+    "steamy scene"
+   ]
+  },
+  "plain": "cảnh quan hệ trong phim",
+  "context": "",
+  "ex": [
+   {
+    "src": "Phim này nhiều cảnh nóng quá, đừng xem với bố mẹ.",
+    "ref": {
+     "zh": "这部片床戏太多了，别跟爸妈一起看。"
+    }
+   },
+   {
+    "src": "Nữ chính từ chối đóng cảnh nóng.",
+    "ref": {
+     "zh": "女主角拒绝拍床戏。"
+    }
+   },
+   {
+    "src": "Coi tới cảnh nóng là ảnh tua nhanh liền.",
+    "ref": {
+     "zh": "看到床戏他马上快进。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-18plus",
+  "src": "vi",
+  "forms": [
+   "18+"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "十八禁",
+   "en": "18+"
+  },
+  "ok": {
+   "zh": [
+    "成人",
+    "限制级"
+   ],
+   "en": [
+    "adult",
+    "NSFW"
+   ]
+  },
+  "plain": "dành cho người lớn",
+  "asr": [
+   "mười tám cộng"
+  ],
+  "context": "",
+  "ex": [
+   {
+    "src": "Nhóm này toàn nội dung 18+ đó.",
+    "ref": {
+     "zh": "这个群全是十八禁内容。"
+    }
+   },
+   {
+    "src": "Truyện này 18+ nha, đọc lén thôi.",
+    "ref": {
+     "zh": "这本小说是十八禁的，偷偷看。"
+    }
+   },
+   {
+    "src": "Tối nay coi phim 18+ không anh?",
+    "ref": {
+     "zh": "今晚要不要一起看十八禁片？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-anh-nhay-cam",
+  "src": "vi",
+  "forms": [
+   "ảnh nhạy cảm",
+   "clip nhạy cảm",
+   "hình nhạy cảm",
+   "video nhạy cảm"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "不雅照",
+   "en": "intimate photos"
+  },
+  "ok": {
+   "zh": [
+    "私密照",
+    "不雅视频",
+    "裸照"
+   ],
+   "en": [
+    "nudes",
+    "sex tape"
+   ]
+  },
+  "plain": "ảnh hoặc clip khỏa thân",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đừng bao giờ gửi ảnh nhạy cảm cho người mới quen.",
+    "ref": {
+     "zh": "千万别给刚认识的人发不雅照。"
+    }
+   },
+   {
+    "src": "Bị người yêu cũ tung clip nhạy cảm lên mạng.",
+    "ref": {
+     "zh": "被前任把不雅视频发到网上了。"
+    }
+   },
+   {
+    "src": "Xóa hết hình nhạy cảm trong máy đi.",
+    "ref": {
+     "zh": "把手机里的私密照全删了。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-con-giap-13",
+  "src": "vi",
+  "forms": [
+   "con giáp thứ 13",
+   "con giáp thứ mười ba"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "小三",
+   "en": "the other woman"
+  },
+  "ok": {
+   "zh": [
+    "第三者",
+    "情妇"
+   ],
+   "en": [
+    "mistress",
+    "side chick"
+   ]
+  },
+  "plain": "người thứ ba chen vào hôn nhân",
+  "context": "",
+  "ex": [
+   {
+    "src": "Chồng chị ấy có con giáp thứ 13 lâu rồi.",
+    "ref": {
+     "zh": "她老公早就有小三了。"
+    }
+   },
+   {
+    "src": "Đừng làm con giáp thứ 13 của ai hết.",
+    "ref": {
+     "zh": "别给任何人当小三。"
+    }
+   },
+   {
+    "src": "Phim này về vợ cả đánh ghen con giáp thứ mười ba.",
+    "ref": {
+     "zh": "这部剧讲正室手撕小三。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-tha-rong",
+  "src": "vi",
+  "forms": [
+   "thả rông"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "不穿内衣",
+   "en": "braless"
+  },
+  "ok": {
+   "zh": [
+    "真空",
+    "没穿胸罩"
+   ],
+   "en": [
+    "going braless",
+    "no bra"
+   ]
+  },
+  "plain": "không mặc áo ngực",
+  "context": "(ngực|\\báo\\b|không mặc|\\bmặc\\b|\\bbra\\b|đồ lót|nội y)",
+  "ex": [
+   {
+    "src": "Ở nhà em toàn thả rông, mặc áo ngực khó chịu lắm.",
+    "ref": {
+     "zh": "在家我都不穿内衣，穿胸罩太难受了。"
+    }
+   },
+   {
+    "src": "Cô ấy mặc áo mỏng mà thả rông ra đường.",
+    "ref": {
+     "zh": "她穿件薄上衣就真空出门了。"
+    }
+   },
+   {
+    "src": "Mặc áo thun trắng mà thả rông thì lộ hết.",
+    "ref": {
+     "zh": "穿白T恤又不穿内衣，那就全露了。"
+    }
+   }
+  ],
+  "neg": [
+   "Chó thả rông ngoài đường nguy hiểm lắm.",
+   "Đừng thả rông chó ra đường như vậy.",
+   "Sao lại thả rông bọn trẻ con ngoài đường thế?"
+  ],
+  "adult": true,
+  "exclude": "(chó|mèo|\\bgà\\b|vịt|\\bbò\\b|trâu|\\bheo\\b|lợn|ngựa|gia súc|vật nuôi|thú cưng|con cái|trẻ con|trẻ em|con nít)"
+ },
+ {
+  "id": "vi-a-sat-gai",
+  "src": "vi",
+  "forms": [
+   "sát gái"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "撩妹高手",
+   "en": "ladies' man"
+  },
+  "ok": {
+   "zh": [
+    "很会泡妞",
+    "女人缘好"
+   ],
+   "en": [
+    "chick magnet"
+   ]
+  },
+  "plain": "rất dễ làm con gái thích",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ông anh tao sát gái lắm, đi đâu cũng có người theo.",
+    "ref": {
+     "zh": "我哥特会泡妞，走到哪都有女生跟着。"
+    }
+   },
+   {
+    "src": "Nhìn hiền vậy chứ sát gái có tiếng.",
+    "ref": {
+     "zh": "看着老实，其实是出了名的撩妹高手。"
+    }
+   },
+   {
+    "src": "Muốn sát gái thì phải biết ăn nói.",
+    "ref": {
+     "zh": "想当撩妹高手得会说话。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-ham-gai",
+  "src": "vi",
+  "forms": [
+   "hám gái"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "好色",
+   "en": "girl-crazy"
+  },
+  "ok": {
+   "zh": [
+    "色鬼",
+    "见了美女走不动"
+   ],
+   "en": [
+    "horny for women",
+    "a womanizer"
+   ]
+  },
+  "plain": "mê gái quá mức",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thằng đó hám gái lắm, thấy gái đẹp là sáng mắt.",
+    "ref": {
+     "zh": "那家伙很好色，看到美女眼睛就发亮。"
+    }
+   },
+   {
+    "src": "Đàn ông ai mà chẳng hám gái.",
+    "ref": {
+     "zh": "哪个男人不好色。"
+    }
+   },
+   {
+    "src": "Đừng có hám gái mà bị lừa tiền.",
+    "ref": {
+     "zh": "别因为好色被骗钱。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-xoa",
+  "src": "vi",
+  "forms": [
+   "xõa",
+   "xoã"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "放开玩",
+   "en": "let loose"
+  },
+  "ok": {
+   "zh": [
+    "尽情嗨",
+    "放飞"
+   ],
+   "en": [
+    "go wild",
+    "party hard"
+   ]
+  },
+  "plain": "chơi hết mình",
+  "context": "(đi|hết mình|tối|một bữa|thôi|cuối tuần|nhậu|bar|cho đã)",
+  "ex": [
+   {
+    "src": "Cuối tuần này đi xõa một bữa cho đã.",
+    "ref": {
+     "zh": "这周末出去好好放开玩一把。"
+    }
+   },
+   {
+    "src": "Xõa hết mình đi, mai tính tiếp.",
+    "ref": {
+     "zh": "尽情嗨吧，明天再说。"
+    }
+   },
+   {
+    "src": "Tối nay xõa thôi, đừng về sớm.",
+    "ref": {
+     "zh": "今晚放开玩，别早走。"
+    }
+   }
+  ],
+  "neg": [
+   "Cô ấy để tóc xõa trông dịu dàng.",
+   "Tối nay cô ấy đi tiệc với mái tóc xõa dài."
+  ],
+  "adult": true,
+  "exclude": "(tóc|xõa (xuống|ngang|dài|vai)|xoã (xuống|ngang|dài|vai))"
+ },
+ {
+  "id": "vi-a-ngoai-tinh-tu-tuong",
+  "src": "vi",
+  "forms": [
+   "ngoại tình tư tưởng"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "精神出轨",
+   "en": "emotional cheating"
+  },
+  "ok": {
+   "en": [
+    "emotional affair"
+   ]
+  },
+  "plain": "trong lòng thích người khác dù chưa làm gì",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nhắn tin thả tim với người khác là ngoại tình tư tưởng rồi đó.",
+    "ref": {
+     "zh": "跟别人发消息互相点爱心，这就是精神出轨了。"
+    }
+   },
+   {
+    "src": "Ngoại tình tư tưởng có tính là phản bội không?",
+    "ref": {
+     "zh": "精神出轨算不算背叛？"
+    }
+   },
+   {
+    "src": "Anh đừng chối, anh đang ngoại tình tư tưởng.",
+    "ref": {
+     "zh": "你别狡辩，你这就是精神出轨。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-tinh-chi-em",
+  "src": "vi",
+  "forms": [
+   "tình chị em"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "姐弟恋",
+   "en": "older woman-younger man romance"
+  },
+  "ok": {
+   "en": [
+    "dating a younger man",
+    "cougar romance"
+   ]
+  },
+  "plain": "phụ nữ yêu người đàn ông nhỏ tuổi hơn",
+  "context": "(yêu|cặp|cưới|người yêu|bạn trai|hẹn hò|chênh|mối tình)",
+  "ex": [
+   {
+    "src": "Yêu tình chị em, chị hơn em năm tuổi.",
+    "ref": {
+     "zh": "谈姐弟恋，女方大男方五岁。"
+    }
+   },
+   {
+    "src": "Mối tình chị em này bị gia đình phản đối.",
+    "ref": {
+     "zh": "这段姐弟恋遭到家里反对。"
+    }
+   },
+   {
+    "src": "Cặp đó tình chị em mà hợp nhau ghê.",
+    "ref": {
+     "zh": "那对是姐弟恋，但特别合拍。"
+    }
+   }
+  ],
+  "neg": [
+   "Tình chị em ruột thịt không gì thay được.",
+   "Tình chị em ruột thịt quý hơn vàng.",
+   "Tình chị em yêu thương đùm bọc nhau."
+  ],
+  "adult": true,
+  "exclude": "(ruột|chị gái|em gái|thân thiết|keo sơn|đồng nghiệp|bạn thân|yêu thương|đùm bọc)"
+ },
+ {
+  "id": "vi-a-fa",
+  "src": "vi",
+  "forms": [
+   "fa"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "单身狗",
+   "en": "forever alone"
+  },
+  "ok": {
+   "zh": [
+    "单身",
+    "母胎单身"
+   ],
+   "en": [
+    "single",
+    "perma-single"
+   ]
+  },
+  "plain": "người độc thân lâu năm",
+  "context": "(độc thân|\\bế\\b|người yêu|\\bbồ\\b|noel|giáng sinh|valentine|lâu năm|\\bhội\\b|kiếp)",
+  "ex": [
+   {
+    "src": "Valentine năm nay vẫn FA.",
+    "ref": {
+     "zh": "今年情人节还是单身狗。"
+    }
+   },
+   {
+    "src": "Hội FA đi ăn lẩu đi.",
+    "ref": {
+     "zh": "单身狗们去吃火锅吧。"
+    }
+   },
+   {
+    "src": "Hai mươi lăm tuổi mà FA kiếp, buồn ghê.",
+    "ref": {
+     "zh": "二十五岁还母胎单身，好惨。"
+    }
+   }
+  ],
+  "neg": [
+   "Nốt đô rê mi fa sol la si.",
+   "Nốt fa còn thiếu một phách.",
+   "FA Cup năm nay hấp dẫn quá."
+  ],
+  "adult": true,
+  "exclude": "(nốt|\\bđô\\b|\\brê\\b|\\bsol\\b|\\bcup\\b|\\bcúp\\b|fa thăng|fa giáng|khóa fa|bóng đá|ngoại hạng|liên đoàn)"
+ },
+ {
+  "id": "vi-a-dung-gu",
+  "src": "vi",
+  "forms": [
+   "đúng gu",
+   "hợp gu"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "对胃口",
+   "en": "my type"
+  },
+  "ok": {
+   "zh": [
+    "我的菜",
+    "喜欢的类型"
+   ],
+   "en": [
+    "just my type"
+   ]
+  },
+  "plain": "đúng kiểu người mình thích",
+  "context": "",
+  "ex": [
+   {
+    "src": "Anh này đúng gu em luôn, cao mà ít nói.",
+    "ref": {
+     "zh": "这男的完全是我的菜，高又话少。"
+    }
+   },
+   {
+    "src": "Không hợp gu thì đừng cố.",
+    "ref": {
+     "zh": "不对胃口就别勉强。"
+    }
+   },
+   {
+    "src": "Gái kiểu đó mới đúng gu ổng.",
+    "ref": {
+     "zh": "那种女生才是他的菜。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "vi-a-dao-mo",
+  "src": "vi",
+  "forms": [
+   "đào mỏ"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "捞女",
+   "en": "gold digger"
+  },
+  "ok": {
+   "zh": [
+    "拜金",
+    "傍大款",
+    "捞金"
+   ],
+   "en": [
+    "gold-digging"
+   ]
+  },
+  "plain": "yêu để lấy tiền",
+  "context": "",
+  "ex": [
+   {
+    "src": "Cô ta yêu ông già đó chỉ để đào mỏ.",
+    "ref": {
+     "zh": "她跟那个老头在一起就是为了捞钱。"
+    }
+   },
+   {
+    "src": "Đừng nghĩ em đào mỏ, em có lương mà.",
+    "ref": {
+     "zh": "别以为我是捞女，我有工资的。"
+    }
+   },
+   {
+    "src": "Bị gắn mác đào mỏ chỉ vì người yêu giàu.",
+    "ref": {
+     "zh": "就因为男朋友有钱，就被贴上捞女的标签。"
+    }
+   }
+  ],
+  "adult": true
+ }
+]

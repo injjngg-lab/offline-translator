@@ -1,0 +1,45 @@
+# D-011E 周六（Kaggle 显卡额度 UTC 周六 0 点重置）开跑清单。本文件不触发任何工作流：
+# 开跑时把下面一组（script/slug/tag/mode/wait/args）原样追加到 tests/kaggle/run-train.txt 末尾推送（工作流取每个键的最后一行）。
+# Kaggle 和六语线、成人线共用，开跑前后经协调者说一声；一次只跑一个。先冒烟、通了再正式。
+#
+# ① VoxNexus-MT 识别容错（普通句用的原版）：起点原版 Q4_0，语料 tests/kaggle/vnx_asr/base（不含亲密/约会台词）
+#    冒烟
+script=tests/kaggle/ft_vnx_mt.py
+slug=ot-vnx-asr
+tag=vnxasr-base-smoke
+mode=run
+wait=60
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/base", "smoke": true, "beam_probe": true}
+#    正式（约 1.36 万行 → 3 轮、上限 2.7 小时；每轮末评验证集留最好的一轮）
+tag=vnxasr-base-r1
+wait=220
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/base", "epochs": 3, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 2.7, "beam_probe": true}
+#    12-25 语料换过：字幕和机器翻的译文全部不用，改成逐句重写的地道口语（用户“翻译要地道，自然，流畅，符合语境”，R100★）
+#    先看盲评（主要条件）：kout/val_hyp.json 里 cat=natural 的 96 句（带前文），用 tests/natural/blind.py 和原版混在一起打分，
+#    先看整句意思对的比例，英→中、中→英都不能低于原版（62% / 67%）；再看又对又地道的比例，要比原版高（17% / 35%）；chrF 只当参考
+#    D-018E：val_hyp.json 里这 96 句还有带前两句的译文（base_ctx / ft_ctx，和 App 一样的输入），两种都打分，都不能低于原版；
+#    report.json 的“前文不相干”栏不能低于原版；普通句小模型管 12 个方向，mt-big 普通句每个方向都不低于原版才换
+#    通过条件（再接 App 前）：mt-big 普通句英↔中 COMET 不低于原版、外溢字幕不升；整链路从录音 COMET 外放/嘈杂 +≥0.5；专名词表句（d006e-names）不降
+#
+# ② VoxNexus-MT 识别容错（成人口语版）：起点改用原版（现用的 adult-r1 是拿那批机器翻的台词训出来的），语料 vnx_asr/adult。中→泰亲密句没有好译文，这个方向先留用 adult-r1
+tag=vnxasr-adult-r1
+wait=230
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/93bb0d613744df59bd26934b0f879111ee61cf8a/tests/kaggle/vnx_asr/adult", "epochs": 4, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 3.0}
+#
+# ③ Cohere Nano 英语：以母语者远讲、嘈杂日常对话为主（用户 12-25“还是以英语母语为主”，D-014E）。大号 2B 当老师，只训编码器 + L2-SP。
+#    料：CHiME-6 训练集（母语家庭聚餐，近讲 + 真远讲）为主，AMI、People's Speech 补，亚洲口音几小时只当补充；VoxPopuli（议会、多为非母语）不用了
+#    第一次冒烟要看：HF 模型要不要同意条款（要就请用户在 Kaggle 密钥里加 HF_TOKEN）、对话模板带转写能不能出 labels、编码器参数名、
+#    sherpa v2.0.4 里有没有 Cohere 导出脚本。冒烟用小包（conv-fetch.yml mode=train-smoke 打的）
+script=tests/kaggle/ft_cohere_nano_en.py
+slug=ot-ft-nano-en
+tag=nanoen-smoke
+mode=run
+wait=60
+args={"smoke": true, "hours": {"ami": 0.2, "ps": 0.2, "vp": 0}, "packs": {"native": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-native-v1-smoke-close.tar", "https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-native-v1-smoke-far.tar"], "accent": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-accent-v1-smoke.tar"]}}
+#    正式（训 3.5 小时）
+tag=nanoen-r1
+wait=330
+args={"hours": {"ami": 8, "ps": 12, "vp": 0}, "packs": {"native": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-native-v1-close.tar", "https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-native-v1-far.tar"], "accent": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-accent-v1.tar"]}, "train_minutes": 210, "lr": 3e-5, "l2sp": 1e-3, "batch": 8, "accum": 4}
+#    通过条件（先看母语者）：hims 真人 chime6、edacc 母语口音（美/英/苏格兰/爱尔兰/南非）嘈杂各降 ≥2 点，安静一句不许变差（>0.3 点就不用）；
+#    其他口音只报数、不许明显变差（>1 点）；整链路 scene_far/scene_near 降；导出 int8 后先过 cohere-arm.yml 加载
+#    范围：Nano 只用在“吵的时候英语识别 = 更快”和韩语；默认吵时用 2B、安静用 VoxNexus，这次训不到它们

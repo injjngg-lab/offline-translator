@@ -1,0 +1,22 @@
+# 改这个文件就触发“大规模翻译评测”（.github/workflows/mt-big-eval.yml）。每行 key=value。
+# models：hy18（混元 1.8B，App 现用）、hy7bh（混元 7B 去审查版 heresy，App 高质量档）、milmmt（小米 MiLMMT-46-4B，App 老挝/印地专用）、
+#         vnxft（VoxNexus 成人微调 r1，App 现用快模型）、vnxbase（VoxNexus 原版）；快模型只跑它支持的方向，MiLMMT 只跑涉及中文的方向
+# subset：full（全量）或 fixed（每方向成人/普通各 250 句的固定小子集，先筛候选用）
+# comet=1：每片翻完再算 COMET（多约 10–20 分钟/片）
+# pick：只跑这些 方向:类别（如 en-zh:normal,lo-zh:adult）；pick_<模型> 给某个模型单独指定，空=全部
+# shards：混元 1.8B / MiLMMT 分几片并行；shards7：7B 分几片；快模型固定 4 片
+# r4：1.8B（App 现用）固定小子集，本机 4 核两次都跑不完被杀，上云分 8 片。
+# r1、r2 排队太久取消（全仓库云端只能同时跑 1–2 个任务）；1.8B 和快模型改在本机跑。r3：云端只跑本机跑不动的 7B 去审查版和 MiLMMT，固定小子集。
+# r5：r4 五模型固定子集后的全量复核（第一批，按语言顺序英/越/泰/老挝）：MiLMMT 普通字幕句 X→中 chrF 比 1.8B、7B 都高 1–5，
+#     老挝↔中 MiLMMT/7B 分成人普通各有胜负 → MiLMMT 全量；1.8B 只补标准档现用它的 th-zh、zh-vi 普通。7B 全量另排 r6（太慢，别和其他线程抢云端）。
+# d006e（12-23，英语线）：用户同意“英中互译快速档普通句子默认小模型”→ 全量比混元 1.8B 和原版快模型在英↔中普通句（原创 200 + 字幕 5000）上的合格率/chrF/COMET。
+# d006e 第二版：加 vnxlex（原版快模型 + 专名词表：英→中专名换占位符、中→英换英文标准译法）和名字测试集 gen/*/normal-names（中→英 757、英→中 745）。
+models=hy18 vnxbase vnxlex
+subset=full
+shards=16
+shards7=6
+shards_vnx=6
+dirs=
+pick=zh-en:normal,en-zh:normal
+comet=1
+tag=d006e-names

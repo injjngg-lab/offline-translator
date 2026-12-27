@@ -1,0 +1,132 @@
+name: 噪声/背景声矩阵（一对一对话 + 8 类噪声 × 4 档信噪比）
+# D-006L：12-15 用户“增加有噪音、背景声的测试集”“主要是一对一对话，真实场景会有噪音、干扰、背景音”。
+# 同一批真人句 × 每类噪声 × 每档信噪比，按 App 方式切段识别 + 翻译打分；报告 release speech-e2e：noise-matrix-<label>-*（含逐条明细）
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/speech_e2e/run-noise.txt' ]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: 'noise-matrix-${{ github.sha }}', cancel-in-progress: true }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+  HF_HUB_DISABLE_PROGRESS_BARS: '1'
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      langs: ${{ steps.p.outputs.langs }}
+      label: ${{ steps.p.outputs.label }}
+      limit: ${{ steps.p.outputs.limit }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-noise.txt; }
+          echo "label=$(get label)" >> $GITHUB_OUTPUT; echo "limit=$(get limit)" >> $GITHUB_OUTPUT
+          python3 - "$(get runs)" "$(get corpora)" >> $GITHUB_OUTPUT <<'PY'
+          import json, sys
+          corp = dict(x.split(":") for x in sys.argv[2].split(","))
+          inc = [{"lang": l, "cand": c, "corpora": corp.get(l, "fleurs").replace("+", ",")}
+                 for l, c in (r.split(":") for r in sys.argv[1].split(","))]
+          print("matrix=" + json.dumps({"include": inc}))
+          print("langs=" + json.dumps(sorted({x["lang"] for x in inc})))
+          PY
+          cat $GITHUB_OUTPUT
+
+  bench:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env: { L: '${{ matrix.lang }}', CAND: '${{ matrix.cand }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 依赖
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile huggingface_hub rapidfuzz onnx onnxruntime pypinyin jieba
+          NEED=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;print(int(h.C['$CAND']['src'].startswith(('whisper-hf:','w2v-hf:'))))")
+          if [ "$NEED" = 1 ]; then
+            pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+            pip install -q "transformers==4.46.3" openai-whisper "onnxruntime==1.20.1" safetensors sentencepiece
+          fi
+      - name: 数据、噪声库、模型
+        run: |
+          mkdir -p data/real models
+          gh release download $REL -R ${{ github.repository }} -p "real-$L.tar.gz" -D data && tar xzf data/real-$L.tar.gz -C data/real && rm data/real-$L.tar.gz && { gh release download $REL -R ${{ github.repository }} -p "conv-$L.tar.gz" -D data 2>/dev/null && mkdir -p data/conv && tar xzf data/conv-$L.tar.gz -C data/conv && rm data/conv-$L.tar.gz && python3 tests/speech_e2e/merge_conv.py data/real data/conv $L || echo "没有 conv-$L（口语对话补充录音），跳过"; }
+          gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+          python3 -c "import json,collections;print(collections.Counter(json.loads(l)['corpus'] for l in open('data/real/$L/manifest.jsonl')))"
+          curl -fsSL --retry 3 -o models/silero_vad.onnx "$B/silero_vad.onnx"
+          python3 tests/speech_e2e/hims_asr.py fetch --lang $L --group $CAND --cands $CAND --models models --log fetch.jsonl
+      - name: 识别（干净 + 32 种噪声条件）
+        env: { NOISE_BANK: noise }
+        run: |
+          python3 tests/speech_e2e/hims_asr.py bench --lang $L --group $CAND --cands $CAND --data data --models models \
+            --limit ${{ needs.plan.outputs.limit }} --corpora ${{ matrix.corpora }} --conds clean,matrix --budget-min 170 --out nm-$L-$CAND.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'nm-${{ matrix.lang }}-${{ matrix.cand }}', path: 'nm-*.jsonl', retention-days: 30 }
+
+  mt:
+    needs: [ plan, bench ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'nm-${{ matrix.lang }}-*', merge-multiple: true, path: in }
+      - run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf
+      - uses: actions/cache@v4
+        with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
+      - name: 编译 mt_cli
+        run: |
+          ok=$( (echo 'Translate the following segment into Chinese, without additional explanation.\n\nhello' | build-host/mt_cli model.gguf 2 2>/dev/null || true) | grep -c '"out"' || true)
+          if [ "$ok" != 1 ]; then
+            rm -rf build-host; ABIS="" ./scripts/fetch-deps.sh
+            cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+          fi
+      - name: 翻译打分
+        run: |
+          python3 tests/speech_e2e/cand_mt.py --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf \
+            --silver --out-md m.md --out-json m.json --out-rows nmmt-${{ matrix.lang }}.jsonl in/nm-*.jsonl > /dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: 'nmmt-${{ matrix.lang }}', path: 'nmmt-*.jsonl', retention-days: 30 }
+
+  report:
+    needs: [ plan, mt ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy scipy
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'nm*', merge-multiple: true, path: in }
+      - name: 汇总、上传
+        run: |
+          L=${{ needs.plan.outputs.label }}
+          python3 tests/speech_e2e/noise_matrix.py --out-md noise-matrix-$L-report.md --out-json noise-matrix-$L-summary.json \
+            --out-items noise-matrix-$L-items.jsonl in/*.jsonl > /dev/null
+          { echo; echo "工作流运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> noise-matrix-$L-report.md
+          cat noise-matrix-$L-report.md >> "$GITHUB_STEP_SUMMARY"
+          for i in 1 2 3; do gh release upload $REL noise-matrix-$L-report.md noise-matrix-$L-summary.json noise-matrix-$L-items.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done

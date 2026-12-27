@@ -1,0 +1,405 @@
+{
+ "_说明": [
+  "D-022（用户 12-22 真机截图，第 2 次说成人翻译不地道，RW）：“你真是个小骚货，看你的淫水都流出来了”1.8B 译成 “so wet is dripping out of you”。",
+  "病根：dt_so_wet 里的 @水都流 是半句，给模型的参考是“水都流 翻译成 so wet”，模型硬塞进句子，语法就坏了。",
+  "改法：按句式整块给译法，最长的先匹配；译法要能直接放进句子（实测“you're dripping”接在 Your pussy is 后面会变成 is you're，所以分三种）：",
+  "  看你（的）…水都流出来了 → look how wet you are；（逼/下面）都流出水 → dripping；不带“看你”的 水都流出来了 → you're dripping wet。半句 @水都流 从 dt_so_wet 去掉。",
+  "第二批（同日）：按句式给能直接嵌进句子的译法——把我塞得满满的→fills me up、被我操到高潮→cum while I fuck you、听你在我耳边喘→hear you moaning in my ear、那个位置→that spot（都只在成人语境生效）。",
+  "第二批只给中文说法（只为中→英给译法）：英文 right there/that spot 等在按摩、健身对话里很常见，加成英文说法会把普通对话判成人话。",
+  "去掉“大声点”“那个点”：太常见，会算成成人证据（家长对孩子说“叫爸爸，大声点”在亲密模式关时也被判成人话）；1.8B 本来就会译 Louder。"
+ ],
+ "concepts": [
+  {
+   "id": "dt_look_how_wet",
+   "cat": "dirty talk",
+   "zh_gloss": "看你（的淫水）都流出来了",
+   "en_gloss": "look how wet you are",
+   "forms": {
+    "zh": [
+     "@看你的淫水都流出来了",
+     "@看你的淫水都流出来",
+     "@看你淫水都流出来了",
+     "@看你淫水都流出来",
+     "@看你的骚水都流出来了",
+     "@看你的骚水都流出来",
+     "@看你的水都流出来了",
+     "@看你的水都流出来",
+     "@看你水都流出来了",
+     "@看你下面水都流出来了",
+     "@看你下面都流水了",
+     "@看你都流水了"
+    ],
+    "en": [
+     "@look how wet you are",
+     "@look how wet you're"
+    ]
+   },
+   "target": {
+    "zh": "看你都湿成什么样了",
+    "en": "look how wet you are"
+   }
+  },
+  {
+   "id": "dt_dripping",
+   "cat": "dirty talk",
+   "zh_gloss": "都流出水（了）",
+   "en_gloss": "dripping",
+   "forms": {
+    "zh": [
+     "@都流出水来了",
+     "@都流出水了",
+     "@都流出水",
+     "@流出水来了",
+     "@流出水了",
+     "@在流水",
+     "@一直流水"
+    ],
+    "en": [
+     "@dripping",
+     "@it's dripping"
+    ]
+   },
+   "target": {
+    "zh": "流水了",
+    "en": "dripping"
+   }
+  },
+  {
+   "id": "dt_dripping_wet",
+   "cat": "dirty talk",
+   "zh_gloss": "（淫）水都流出来了",
+   "en_gloss": "you're dripping wet",
+   "forms": {
+    "zh": [
+     "@淫水都流出来了",
+     "@淫水都流出来",
+     "@淫水流出来了",
+     "@骚水都流出来了",
+     "@水都流出来了",
+     "@水都流出来",
+     "@水都流到"
+    ],
+    "en": [
+     "@dripping wet",
+     "@you're dripping wet",
+     "@you're soaking wet"
+    ]
+   },
+   "target": {
+    "zh": "水都流出来了",
+    "en": "you're dripping wet"
+   }
+  },
+  {
+   "id": "dt_cum_on_face",
+   "cat": "dirty talk",
+   "zh_gloss": "射我脸上",
+   "en_gloss": "cum on my face",
+   "forms": {
+    "zh": [
+     "@射我脸上",
+     "@射在我脸上",
+     "@射到我脸上",
+     "@射在脸上",
+     "颜射我"
+    ]
+   },
+   "target": {
+    "zh": "射我脸上",
+    "en": "cum on my face"
+   }
+  },
+  {
+   "id": "dt_cum_on_me",
+   "cat": "dirty talk",
+   "zh_gloss": "射我身上",
+   "en_gloss": "cum on me",
+   "forms": {
+    "zh": [
+     "@射我身上",
+     "@射在我身上",
+     "@射到我身上"
+    ]
+   },
+   "target": {
+    "zh": "射我身上",
+    "en": "cum on me"
+   }
+  },
+  {
+   "id": "dt_throbbing",
+   "cat": "dirty talk",
+   "zh_gloss": "在里面跳",
+   "en_gloss": "throbbing inside me",
+   "forms": {
+    "zh": [
+     "@在里面跳",
+     "@在我里面跳",
+     "@在里面一跳一跳",
+     "@一跳一跳的"
+    ]
+   },
+   "target": {
+    "zh": "在里面跳",
+    "en": "throbbing inside me"
+   }
+  },
+  {
+   "id": "dt_panting_ear",
+   "cat": "dirty talk",
+   "zh_gloss": "在耳边喘",
+   "en_gloss": "moaning in my ear",
+   "forms": {
+    "zh": [
+     "@在我耳边喘",
+     "@在耳边喘"
+    ]
+   },
+   "target": {
+    "zh": "在我耳边喘",
+    "en": "moaning in my ear"
+   }
+  },
+  {
+   "id": "dt_right_spot",
+   "cat": "dirty talk",
+   "zh_gloss": "就是那个位置",
+   "en_gloss": "right there",
+   "forms": {
+    "zh": [
+     "@就是那个位置",
+     "@就是那个地方",
+     "@对就是那",
+     "@对就是这"
+    ]
+   },
+   "target": {
+    "zh": "就是那个位置",
+    "en": "right there"
+   }
+  },
+  {
+   "id": "dt_filled_up",
+   "cat": "dirty talk",
+   "zh_gloss": "塞得满满的",
+   "en_gloss": "stuffing me full",
+   "forms": {
+    "zh": [
+     "@塞得满满的",
+     "@塞得满满",
+     "@撑得满满的"
+    ]
+   },
+   "target": {
+    "zh": "塞得满满的",
+    "en": "stuffing me full"
+   }
+  },
+  {
+   "id": "dt_fuck_to_orgasm",
+   "cat": "dirty talk",
+   "zh_gloss": "操到高潮",
+   "en_gloss": "fuck you till you cum",
+   "forms": {
+    "zh": [
+     "@操到高潮",
+     "@干到高潮",
+     "@操到你高潮"
+    ]
+   },
+   "target": {
+    "zh": "操到高潮",
+    "en": "fuck you till you cum"
+   }
+  },
+  {
+   "id": "dt_teasing",
+   "cat": "dirty talk",
+   "zh_gloss": "吊我胃口",
+   "en_gloss": "teasing me",
+   "forms": {
+    "zh": [
+     "@吊我胃口",
+     "@故意吊我胃口",
+     "@吊着我"
+    ]
+   },
+   "target": {
+    "zh": "吊我胃口",
+    "en": "teasing me"
+   }
+  },
+  {
+   "id": "dt_dirty_mind",
+   "cat": "dirty talk",
+   "zh_gloss": "想歪了",
+   "en_gloss": "think dirty thoughts",
+   "forms": {
+    "zh": [
+     "@想歪了",
+     "@想歪",
+     "@往歪处想"
+    ]
+   },
+   "target": {
+    "zh": "想歪了",
+    "en": "think dirty thoughts"
+   }
+  },
+  {
+   "id": "dt_through_panties",
+   "cat": "dirty talk",
+   "zh_gloss": "隔着内裤",
+   "en_gloss": "through your panties",
+   "forms": {
+    "zh": [
+     "@隔着内裤",
+     "@隔着内裤摸"
+    ]
+   },
+   "target": {
+    "zh": "隔着内裤",
+    "en": "through your panties"
+   }
+  },
+  {
+   "id": "dt_lick_clean",
+   "cat": "dirty talk",
+   "zh_gloss": "舔干净",
+   "en_gloss": "lick it clean",
+   "forms": {
+    "zh": [
+     "@舔干净",
+     "@给我舔干净",
+     "@舔得干干净净"
+    ]
+   },
+   "target": {
+    "zh": "舔干净",
+    "en": "lick it clean"
+   }
+  },
+  {
+   "id": "dt_fills_me_up",
+   "cat": "dirty talk",
+   "zh_gloss": "把我塞得满满的",
+   "en_gloss": "fills me up",
+   "forms": {
+    "zh": [
+     "@把我塞得满满的",
+     "@把我塞得满满",
+     "@把我撑得满满的",
+     "@把我塞满了",
+     "@把我塞满"
+    ]
+   },
+   "target": {
+    "zh": "把我塞得满满的",
+    "en": "fills me up"
+   }
+  },
+  {
+   "id": "dt_cum_while_fucked",
+   "cat": "dirty talk",
+   "zh_gloss": "被我操到高潮",
+   "en_gloss": "cum while I fuck you",
+   "forms": {
+    "zh": [
+     "@被我操到高潮",
+     "@被我干到高潮",
+     "@被我操高潮"
+    ]
+   },
+   "target": {
+    "zh": "被我操到高潮",
+    "en": "cum while I fuck you"
+   }
+  },
+  {
+   "id": "dt_hear_you_moan_ear",
+   "cat": "dirty talk",
+   "zh_gloss": "听你在我耳边喘",
+   "en_gloss": "hear you moaning in my ear",
+   "forms": {
+    "zh": [
+     "@听你在我耳边喘",
+     "@听你在耳边喘"
+    ]
+   },
+   "target": {
+    "zh": "听你在我耳边喘",
+    "en": "hear you moaning in my ear"
+   }
+  },
+  {
+   "id": "dt_hear_you_moan",
+   "cat": "dirty talk",
+   "zh_gloss": "听你喘",
+   "en_gloss": "hear you moan",
+   "forms": {
+    "zh": [
+     "@听你喘",
+     "@听你叫"
+    ]
+   },
+   "target": {
+    "zh": "听你喘",
+    "en": "hear you moan"
+   }
+  },
+  {
+   "id": "dt_that_spot",
+   "cat": "dirty talk",
+   "zh_gloss": "那个位置",
+   "en_gloss": "that spot",
+   "forms": {
+    "zh": [
+     "@那个位置"
+    ]
+   },
+   "target": {
+    "zh": "那个位置",
+    "en": "that spot"
+   }
+  },
+  {
+   "id": "dt_want_hear_moan_ear",
+   "cat": "dirty talk",
+   "zh_gloss": "想听你在我耳边喘",
+   "en_gloss": "want to hear you moaning in my ear",
+   "forms": {
+    "zh": [
+     "@想听你在我耳边喘",
+     "@想听你在耳边喘"
+    ]
+   },
+   "target": {
+    "zh": "想听你在我耳边喘",
+    "en": "want to hear you moaning in my ear"
+   }
+  },
+  {
+   "id": "dt_want_hear_moan",
+   "cat": "dirty talk",
+   "zh_gloss": "想听你喘",
+   "en_gloss": "want to hear you moan",
+   "forms": {
+    "zh": [
+     "@想听你喘",
+     "@想听你叫"
+    ]
+   },
+   "target": {
+    "zh": "想听你喘",
+    "en": "want to hear you moan"
+   }
+  }
+ ],
+ "remove": {
+  "dt_so_wet": {
+   "zh": [
+    "@水都流"
+   ]
+  }
+ }
+}

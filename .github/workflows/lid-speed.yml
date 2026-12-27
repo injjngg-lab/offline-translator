@@ -1,0 +1,58 @@
+name: 自动模式语种判断提速（只听开头几秒）
+# D-006L：Whisper 语种判断（老挝/印地自动模式每句都跑，越南/泰 + 中文时复核）只听开头 2/3/4/6 秒，比判对率和耗时。
+# 推送 tests/speech_e2e/run-lid.txt 触发；报告上传 release speech-e2e：lid-speed-report.md / lid-speed.json
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/speech_e2e/run-lid.txt' ]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: 'lid-speed-${{ github.sha }}', cancel-in-progress: true }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        lang: [ zh, vi, th, lo, hi ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile
+      - name: 数据、噪声库、模型
+        run: |
+          L=${{ matrix.lang }}
+          mkdir -p data/real data/synth models
+          gh release download $REL -R ${{ github.repository }} -p "real-$L.tar.gz" -D data && tar xzf data/real-$L.tar.gz -C data/real && rm data/real-$L.tar.gz
+          if gh release download $REL -R ${{ github.repository }} -p "synth-$L.tar.gz" -D data; then tar xzf data/synth-$L.tar.gz -C data/synth && rm data/synth-$L.tar.gz; fi
+          gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+          curl -fsSL --retry 3 -o models/silero_vad.onnx "$B/silero_vad.onnx"
+          for m in sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 sherpa-onnx-whisper-base; do curl -fsSL --retry 3 "$B/$m.tar.bz2" | tar xj -C models; done
+          du -sh models/*
+      - name: 跑
+        env: { NOISE_BANK: noise }
+        run: python3 tests/speech_e2e/lid_bench.py run --lang ${{ matrix.lang }} --data data --models models --n 200 --n-synth 60 --out lid-${{ matrix.lang }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: 'lid-${{ matrix.lang }}', path: 'lid-${{ matrix.lang }}.jsonl', retention-days: 30 }
+  report:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy scipy
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'lid-*', merge-multiple: true, path: in }
+      - run: |
+          python3 tests/speech_e2e/lid_bench.py report --json lid-speed.json in/*.jsonl > lid-speed-report.md
+          cat lid-speed-report.md >> "$GITHUB_STEP_SUMMARY"
+          for i in 1 2 3; do gh release upload $REL lid-speed-report.md lid-speed.json in/lid-*.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done

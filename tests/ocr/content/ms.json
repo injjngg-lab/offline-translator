@@ -1,0 +1,176 @@
+{
+  "lang": "ms",
+  "menus": [
+    {
+      "id": "ms-menu-1", "scene": "street",
+      "title": "Gerai Nasi Lemak & Roti Canai Mak Jah", "refs": {"zh": "嘉阿姨椰浆饭与印度煎饼摊"},
+      "sections": [
+        {"name": "Menu", "refs": {"zh": "菜单"},
+         "items": [
+           {"name": "Nasi Lemak Biasa", "price": "RM2.50", "refs": {"zh": "原味椰浆饭"}},
+           {"name": "Nasi Lemak Ayam Goreng", "price": "RM7.50", "refs": {"zh": "炸鸡椰浆饭"}},
+           {"name": "Nasi Lemak Sotong", "price": "RM8.00", "refs": {"zh": "参巴鱿鱼椰浆饭"}},
+           {"name": "Nasi Lemak Rendang Daging", "price": "RM9.00", "refs": {"zh": "仁当牛肉椰浆饭"}},
+           {"name": "Tambah Telur Mata", "price": "RM1.50", "refs": {"zh": "加荷包蛋"}},
+           {"name": "Roti Canai Kosong", "price": "RM1.50", "refs": {"zh": "原味印度煎饼"}},
+           {"name": "Roti Telur", "price": "RM2.50", "refs": {"zh": "鸡蛋印度煎饼"}},
+           {"name": "Roti Planta", "price": "RM2.80", "refs": {"zh": "牛油印度煎饼"}},
+           {"name": "Mee Goreng Mamak", "price": "RM7.00", "refs": {"zh": "嘛嘛炒面"}},
+           {"name": "Teh Tarik", "price": "RM2.20", "refs": {"zh": "拉茶"}},
+           {"name": "Kopi O", "price": "RM1.80", "refs": {"zh": "黑咖啡（加糖）"}},
+           {"name": "Milo Ais", "price": "RM3.00", "refs": {"zh": "冰美禄"}},
+           {"name": "Teh O Ais Limau", "price": "RM2.50", "refs": {"zh": "冰酸柑红茶"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Air sejuk tambah 20 sen", "refs": {"zh": "冷饮加20仙"}},
+        {"text": "Boleh bungkus", "refs": {"zh": "可以打包"}},
+        {"text": "Buka 6.30 pagi - 11.00 pagi, tutup hari Isnin", "refs": {"zh": "营业时间早上6:30至上午11:00，星期一休息"}}
+      ]
+    },
+    {
+      "id": "ms-menu-2", "scene": "restaurant",
+      "title": "Restoran Selera Kampung", "refs": {"zh": "乡村风味餐厅"},
+      "sections": [
+        {"name": "Nasi & Mee", "refs": {"zh": "饭类和面类"},
+         "items": [
+           {"name": "Nasi Goreng Kampung", "desc": "Dengan ikan bilis dan kangkung", "price": "RM8.50", "refs": {"zh": "乡村炒饭"}, "desc_refs": {"zh": "配江鱼仔和空心菜"}},
+           {"name": "Nasi Goreng Pattaya", "desc": "Nasi goreng dibalut telur dadar", "price": "RM9.00", "refs": {"zh": "芭堤雅炒饭"}, "desc_refs": {"zh": "蛋皮包裹的炒饭"}},
+           {"name": "Nasi Ayam Penyet", "desc": "Dihidang dengan sambal belacan, tempe dan tauhu", "price": "RM11.90", "refs": {"zh": "印尼压扁炸鸡饭"}, "desc_refs": {"zh": "配峇拉煎辣椒酱、天贝和豆腐"}},
+           {"name": "Nasi Kerabu", "price": "RM10.00", "refs": {"zh": "蓝花饭（吉兰丹香草拌饭）"}},
+           {"name": "Mee Bandung Muar", "price": "RM9.50", "refs": {"zh": "麻坡万隆面"}},
+           {"name": "Kuey Teow Goreng", "price": "RM8.00", "refs": {"zh": "炒粿条"}}
+         ]},
+        {"name": "Lauk-pauk", "refs": {"zh": "配菜"},
+         "items": [
+           {"name": "Ayam Masak Merah", "price": "RM8.00", "refs": {"zh": "红烧辣酱鸡"}},
+           {"name": "Rendang Tok", "price": "RM12.00", "refs": {"zh": "霹雳传统仁当牛肉"}},
+           {"name": "Gulai Ikan Patin Tempoyak", "price": "RM15.00", "refs": {"zh": "榴莲酱咖喱巴丁鱼"}},
+           {"name": "Ikan Bakar", "desc": "Harga ikut timbang", "price": "Harga semasa", "refs": {"zh": "烤鱼"}, "desc_refs": {"zh": "按重量计价"}},
+           {"name": "Sotong Goreng Tepung", "price": "RM14.00", "refs": {"zh": "酥炸鱿鱼"}},
+           {"name": "Kangkung Goreng Belacan", "price": "RM7.00", "refs": {"zh": "马拉盏炒空心菜"}},
+           {"name": "Telur Dadar", "price": "RM4.00", "refs": {"zh": "煎蛋饼"}}
+         ]},
+        {"name": "Sup & Tomyam", "refs": {"zh": "汤和冬阴功"},
+         "items": [
+           {"name": "Tomyam Campur", "desc": "Ayam, udang dan sotong", "price": "RM15.00", "refs": {"zh": "什锦冬阴功（酸辣汤）"}, "desc_refs": {"zh": "鸡肉、虾和鱿鱼"}},
+           {"name": "Sup Ekor", "price": "RM18.00", "refs": {"zh": "牛尾汤"}},
+           {"name": "Sup Tulang", "price": "RM12.00", "refs": {"zh": "牛骨汤"}}
+         ]},
+        {"name": "Minuman & Pencuci Mulut", "refs": {"zh": "饮料和甜品"},
+         "items": [
+           {"name": "Sirap Bandung", "price": "RM3.50", "refs": {"zh": "玫瑰糖浆奶"}},
+           {"name": "Air Kelapa Muda", "price": "RM5.00", "refs": {"zh": "嫩椰子水"}},
+           {"name": "Cendol", "price": "RM5.00", "refs": {"zh": "煎蕊（椰奶椰糖绿粉条冰）"}},
+           {"name": "Ais Kacang (ABC)", "price": "RM5.50", "refs": {"zh": "红豆冰（ABC刨冰）"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Restoran ini disahkan halal oleh JAKIM.", "refs": {"zh": "本餐厅已获马来西亚伊斯兰发展局（JAKIM）清真认证。"}},
+        {"text": "Harga termasuk SST.", "refs": {"zh": "价格已含销售与服务税。"}},
+        {"text": "Nasi putih tambah RM1.50", "refs": {"zh": "加白饭RM1.50"}}
+      ]
+    },
+    {
+      "id": "ms-menu-3", "scene": "cafe",
+      "title": "Kafe Sudut Santai", "refs": {"zh": "悠闲角落咖啡馆"},
+      "sections": [
+        {"name": "Kopi (Biasa / Besar)", "refs": {"zh": "咖啡（常规杯/大杯）"},
+         "items": [
+           {"name": "Americano (Panas / Ais)", "price": "RM8.90 / RM10.90", "refs": {"zh": "美式咖啡（热/冰）"}},
+           {"name": "Latte", "price": "RM10.90 / RM12.90", "refs": {"zh": "拿铁"}},
+           {"name": "Spanish Latte", "price": "RM11.90 / RM13.90", "refs": {"zh": "西班牙拿铁（炼乳拿铁）"}},
+           {"name": "Kopi Gula Apong", "price": "RM12.90 / RM14.90", "refs": {"zh": "亚答糖咖啡"}}
+         ]},
+        {"name": "Bukan Kopi", "refs": {"zh": "非咖啡饮品"},
+         "items": [
+           {"name": "Teh Tarik Ais", "price": "RM6.90 / RM8.90", "refs": {"zh": "冰拉茶"}},
+           {"name": "Matcha Latte", "price": "RM12.90 / RM14.90", "refs": {"zh": "抹茶拿铁"}},
+           {"name": "Milo Dinosaur", "price": "RM9.90", "refs": {"zh": "美禄恐龙（冰美禄顶上加满美禄粉）"}}
+         ]},
+        {"name": "Pencuci Mulut", "refs": {"zh": "甜品"},
+         "items": [
+           {"name": "Kek Pandan Gula Melaka (sepotong)", "price": "RM9.50", "refs": {"zh": "椰糖班兰蛋糕（一块）"}},
+           {"name": "Burnt Cheesecake (sepotong)", "price": "RM13.90", "refs": {"zh": "巴斯克烤芝士蛋糕（一块）"}},
+           {"name": "Kuih Seri Muka (2 keping)", "price": "RM4.00", "refs": {"zh": "班兰糯米糕（2块）"}}
+         ]},
+        {"name": "Tambahan", "refs": {"zh": "加料"},
+         "items": [
+           {"name": "Tambah 1 shot espresso", "price": "+RM2.00", "refs": {"zh": "加一份浓缩咖啡"}},
+           {"name": "Tukar susu oat", "price": "+RM2.50", "refs": {"zh": "换燕麦奶"}},
+           {"name": "Kurang manis / Tanpa gula", "price": "Percuma", "refs": {"zh": "少糖/无糖"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "Kurang manis / tanpa gula: percuma", "refs": {"zh": "少糖/无糖：免费"}},
+        {"text": "Wi-Fi percuma - kata laluan di kaunter", "refs": {"zh": "免费Wi-Fi，密码见柜台"}},
+        {"text": "Sila bayar di kaunter. Kami terima DuitNow QR dan kad.", "refs": {"zh": "请在柜台付款。接受DuitNow二维码和刷卡。"}}
+      ]
+    }
+  ],
+  "docs": [
+    {"id": "ms-doc-1", "kind": "notice",
+     "pages": [[
+       {"type": "heading", "text": "NOTIS GANGGUAN BEKALAN AIR BERJADUAL", "refs": {"zh": "计划停水通知"}},
+       {"type": "para", "text": "Para penduduk Kondominium Seri Mutiara dimaklumkan bahawa kerja-kerja pembersihan tangki air utama akan dijalankan seperti berikut:", "refs": {"zh": "敬告珍珠苑公寓各位住户：主水箱清洗工程将按以下安排进行："}},
+       {"type": "list", "text": "Tarikh: 16 Januari 2027 (Sabtu)", "refs": {"zh": "日期：2027年1月16日（星期六）"}},
+       {"type": "list", "text": "Masa: 9.00 pagi hingga 5.00 petang", "refs": {"zh": "时间：上午9:00至下午5:00"}},
+       {"type": "list", "text": "Kawasan terlibat: Blok A dan Blok B (semua tingkat)", "refs": {"zh": "受影响区域：A座和B座（所有楼层）"}},
+       {"type": "para", "text": "Penduduk dinasihatkan untuk menyimpan air secukupnya. Sebarang pertanyaan, sila hubungi Pejabat Pengurusan di talian 03-8912 3456. Kerjasama anda amatlah dihargai.", "refs": {"zh": "请住户储存足够的用水。如有任何疑问，请致电管理处03-8912 3456。非常感谢您的配合。"}},
+       {"type": "para", "text": "Badan Pengurusan Bersama (JMB), 8 Januari 2027", "refs": {"zh": "联合管理机构（JMB），2027年1月8日"}}
+     ]]},
+    {"id": "ms-doc-2", "kind": "manual",
+     "pages": [
+       [
+         {"type": "heading", "text": "Panduan Tetamu - Homestay Teratai, Melaka", "refs": {"zh": "住客须知——马六甲莲花民宿"}},
+         {"type": "para", "text": "Selamat datang! Untuk keselesaan semua tetamu, sila patuhi peraturan berikut sepanjang penginapan anda.", "refs": {"zh": "欢迎光临！为了所有住客的舒适，入住期间请遵守以下规定。"}},
+         {"type": "list", "text": "1. Daftar masuk: 3.00 petang. Daftar keluar: 12.00 tengah hari. Lewat daftar keluar dikenakan RM20 sejam.", "refs": {"zh": "1. 入住时间：下午3:00。退房时间：中午12:00。延迟退房每小时收取RM20。"}},
+         {"type": "list", "text": "2. Deposit keselamatan RM100 perlu dibayar semasa daftar masuk dan akan dipulangkan selepas pemeriksaan rumah.", "refs": {"zh": "2. 入住时须支付安全押金RM100，查房后退还。"}},
+         {"type": "list", "text": "3. Dilarang merokok di dalam rumah. Denda RM200 akan dikenakan.", "refs": {"zh": "3. 室内禁止吸烟，违者罚款RM200。"}},
+         {"type": "list", "text": "4. Haiwan peliharaan tidak dibenarkan.", "refs": {"zh": "4. 不允许携带宠物。"}},
+         {"type": "list", "text": "5. Bilangan tetamu maksimum: 8 orang. Tetamu luar tidak dibenarkan bermalam.", "refs": {"zh": "5. 最多入住8人。外来访客不得留宿。"}},
+         {"type": "list", "text": "6. Sila jaga kebersihan dan elakkan bising selepas 11.00 malam.", "refs": {"zh": "6. 请保持清洁，晚上11:00后请勿喧哗。"}}
+       ],
+       [
+         {"type": "heading", "text": "Kemudahan Rumah", "refs": {"zh": "房屋设施"}},
+         {"type": "list", "text": "Wi-Fi: Teratai_Guest / Kata laluan: teratai2027", "refs": {"zh": "Wi-Fi：Teratai_Guest／密码：teratai2027"}},
+         {"type": "list", "text": "Penyaman udara: Sila tutup apabila keluar rumah. Suhu disyorkan 24°C.", "refs": {"zh": "空调：外出时请关闭。建议温度24°C。"}},
+         {"type": "list", "text": "Pemanas air: Tekan suis merah di luar bilik air 10 minit sebelum mandi.", "refs": {"zh": "热水器：洗澡前10分钟按下浴室外的红色开关。"}},
+         {"type": "list", "text": "Dapur: Peralatan memasak boleh digunakan. Sila basuh selepas guna. Daging babi dan arak tidak dibenarkan.", "refs": {"zh": "厨房：可以使用炊具，用后请清洗。不允许猪肉和酒类。"}},
+         {"type": "list", "text": "Sampah: Sila asingkan dan buang ke dalam tong di luar pagar.", "refs": {"zh": "垃圾：请分类后丢进围栏外的垃圾桶。"}},
+         {"type": "heading", "text": "Semasa Daftar Keluar", "refs": {"zh": "退房时"}},
+         {"type": "list", "text": "Matikan semua lampu dan penyaman udara, kunci pintu dan masukkan kunci ke dalam peti surat.", "refs": {"zh": "关闭所有电灯和空调，锁好门，把钥匙放进信箱。"}},
+         {"type": "para", "text": "Kecemasan / tuan rumah: En. Hafiz 012-345 6789 | Balai Polis terdekat: 06-282 2222", "refs": {"zh": "紧急情况／房东：哈菲兹先生 012-345 6789｜最近警察局：06-282 2222"}}
+       ]
+     ]}
+  ],
+  "contracts": [
+    {"id": "ms-contract-1", "kind": "employment",
+     "pages": [
+       [
+         {"type": "title", "text": "KONTRAK PERKHIDMATAN PEKERJAAN", "refs": {"zh": "雇佣服务合同"}},
+         {"type": "para", "text": "Kontrak ini dibuat pada 4 Januari 2027 antara Syarikat Maju Jaya Sdn. Bhd. (No. Syarikat: 201901012345), beralamat di No. 18, Jalan Perindustrian 3, 47100 Puchong, Selangor (\"Majikan\")", "refs": {"zh": "本合同于2027年1月4日由马朱再也私人有限公司（公司编号：201901012345，地址：雪兰莪州47100蒲种工业路3号18号，下称“雇主”）"}},
+         {"type": "para", "text": "dan Nur Aisyah binti Ahmad (No. K/P: 950312-10-5566) (\"Pekerja\").", "refs": {"zh": "与努尔·艾西亚·宾蒂·艾哈迈德（身份证号：950312-10-5566，下称“雇员”）签订。"}},
+         {"type": "clause", "num": "Fasal 1", "text": "Jawatan: Pekerja dilantik sebagai Eksekutif Akaun dan akan melapor kepada Pengurus Kewangan.", "refs": {"zh": "第1条 职位：雇员受聘为会计专员，向财务经理汇报。"}},
+         {"type": "clause", "num": "Fasal 2", "text": "Tarikh mula bertugas: 1 Februari 2027. Pekerja tertakluk kepada tempoh percubaan selama 3 bulan.", "refs": {"zh": "第2条 入职日期：2027年2月1日。雇员须经过3个月试用期。"}},
+         {"type": "clause", "num": "Fasal 2", "text": "Dalam tempoh percubaan, mana-mana pihak boleh menamatkan kontrak ini dengan memberi notis bertulis selama 2 minggu.", "refs": {"zh": "试用期内，任何一方可提前2周书面通知终止本合同。"}},
+         {"type": "clause", "num": "Fasal 3", "text": "Gaji: Gaji pokok RM3,800.00 sebulan, dibayar sebelum atau pada 7 haribulan setiap bulan ke akaun bank Pekerja.", "refs": {"zh": "第3条 工资：基本工资每月RM3,800.00，于每月7日或之前转入雇员银行账户。"}},
+         {"type": "clause", "num": "Fasal 3", "text": "Elaun pengangkutan RM200.00 sebulan turut dibayar. Caruman KWSP, PERKESO dan SIP akan dipotong mengikut kadar undang-undang.", "refs": {"zh": "另发交通津贴每月RM200.00。公积金（KWSP）、社险（PERKESO）及就业保险（SIP）缴款按法定比例扣除。"}},
+         {"type": "clause", "num": "Fasal 4", "text": "Waktu bekerja: Isnin hingga Jumaat, 8.30 pagi hingga 5.30 petang, termasuk rehat 1 jam.", "refs": {"zh": "第4条 工作时间：星期一至星期五，上午8:30至下午5:30，含休息1小时。"}},
+         {"type": "clause", "num": "Fasal 4", "text": "Kerja lebih masa akan dibayar 1.5 kali kadar gaji sejam pada hari biasa, dan 2 kali pada hari rehat, tertakluk kepada Akta Kerja 1955.", "refs": {"zh": "加班费按平日小时工资的1.5倍、休息日的2倍支付，依照《1955年雇佣法》执行。"}}
+       ],
+       [
+         {"type": "clause", "num": "Fasal 5", "text": "Cuti: Pekerja berhak mendapat cuti tahunan 14 hari dan cuti sakit 14 hari setahun. Cuti umum mengikut senarai negeri Selangor.", "refs": {"zh": "第5条 假期：雇员每年享有年假14天、病假14天。公共假期按雪兰莪州假期表执行。"}},
+         {"type": "clause", "num": "Fasal 6", "text": "Kerahsiaan: Pekerja tidak boleh mendedahkan sebarang maklumat sulit Majikan semasa dan selepas tempoh perkhidmatan.", "refs": {"zh": "第6条 保密：雇员在任职期间及离职后均不得泄露雇主的任何机密信息。"}},
+         {"type": "clause", "num": "Fasal 7", "text": "Penamatan: Selepas pengesahan jawatan, mana-mana pihak boleh menamatkan kontrak ini dengan notis bertulis 1 bulan atau bayaran gaji 1 bulan sebagai ganti notis.", "refs": {"zh": "第7条 终止：转正后，任何一方可提前1个月书面通知，或支付1个月工资代替通知，以终止本合同。"}},
+         {"type": "clause", "num": "Fasal 8", "text": "Ganti rugi latihan: Jika Pekerja meletak jawatan dalam tempoh 12 bulan selepas menamatkan latihan tajaan Majikan, Pekerja perlu membayar balik kos latihan sehingga RM5,000.00.", "refs": {"zh": "第8条 培训赔偿：雇员在完成雇主资助的培训后12个月内辞职的，须退还培训费用，最高RM5,000.00。"}},
+         {"type": "clause", "num": "Fasal 9", "text": "Salah laku: Majikan berhak menamatkan perkhidmatan tanpa notis sekiranya Pekerja didapati bersalah atas salah laku serius selepas siasatan dalaman.", "refs": {"zh": "第9条 不当行为：经内部调查认定雇员有严重不当行为的，雇主有权不经通知终止雇佣。"}},
+         {"type": "clause", "num": "Fasal 10", "text": "Undang-undang: Kontrak ini tertakluk kepada undang-undang Malaysia.", "refs": {"zh": "第10条 法律适用：本合同受马来西亚法律管辖。"}},
+         {"type": "para", "text": "Dengan menandatangani di bawah, kedua-dua pihak bersetuju dengan semua terma dan syarat kontrak ini.", "refs": {"zh": "双方在下方签字，即表示同意本合同的全部条款与条件。"}},
+         {"type": "sign", "text": "Bagi pihak Majikan: ____________  Nama: Lim Chee Keong  Jawatan: Pengarah  Tarikh: ________", "refs": {"zh": "雇主代表：____________ 姓名：林志强 职务：董事 日期：________"}},
+         {"type": "sign", "text": "Pekerja: ____________  Nama: Nur Aisyah binti Ahmad  Tarikh: ________", "refs": {"zh": "雇员：____________ 姓名：努尔·艾西亚·宾蒂·艾哈迈德 日期：________"}},
+         {"type": "sign", "text": "Saksi: ____________  Nama: ____________  No. K/P: ____________", "refs": {"zh": "见证人：____________ 姓名：____________ 身份证号：____________"}}
+       ]
+     ]}
+  ]
+}

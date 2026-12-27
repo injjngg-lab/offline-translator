@@ -1,0 +1,217 @@
+name: 识别候选实测（sherpa-onnx 2.0.4，可测外放/嘈杂）
+# 候选模型（IndicConformer、印地语 Whisper、Shruti、indic-lekhan、Scicom 马来西亚 Zipformer、mesolitica 马来西亚 Whisper、
+# 泰语 Typhoon ASR Edge/Realtime、OpenThai2.1 Edge、Pathumma RNNT（NeMo 导出，只对这些候选装 nemo_toolkit）……）
+# 下载 / 转换成 sherpa-onnx int8 → release speech-e2e 的 real-hi / real-ms 真人录音（每个语料最多 limit 句，固定种子，干净录音）
+# → App 方式切段识别 → 词错误率/字错误率/各语料/实时率/大小，和 App 现用 Omnilingual 300M/1B 对照。
+# 结果上传 release speech-e2e：hims-asr-report.md、hims-asr-summary.json、hims-asr-detail.jsonl；pack 里的候选打包 asr-<名字>.tar.bz2。
+# 候选清单与 push 默认参数在 tests/speech_e2e/hims_asr.py（C / PUSH_DEFAULTS）。
+# 12-14 用户：印地语/马来语暂时不管。push 触发只看 tests/speech_e2e/run-cands.txt（langs=… cands=… conds=… limit=… budget=…）
+on:
+  push:
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
+    paths: [ 'tests/speech_e2e/run-cands.txt' ]
+  workflow_dispatch:
+    inputs:
+      langs: { description: '语言（空格分隔）', default: 'hi ms' }
+      cands: { description: '候选（逗号分隔，空 = 全部）', default: '' }
+      limit: { description: '每个语料最多多少句', default: '' }
+      pack: { description: '测完后打包上传的候选（逗号分隔）', default: '' }
+      budget: { description: '每个候选最多跑多少分钟', default: '' }
+      conds: { description: '条件 clean,phone,noisy', default: '' }
+      concat: { description: '每 N 句连成一条测长段（0 = 不连）', default: '0' }
+      corpora: { description: '只测这些语料（逗号分隔，空 = 全部）', default: '' }
+permissions: { contents: write }
+concurrency: { group: 'hims-asr-${{ github.sha }}', cancel-in-progress: true }
+env:
+  GH_TOKEN: ${{ github.token }}
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  REL: speech-e2e
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+  HF_HUB_DISABLE_PROGRESS_BARS: '1'
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      cands: ${{ steps.p.outputs.cands }}
+      pack: ${{ steps.p.outputs.pack }}
+      limit: ${{ steps.p.outputs.limit }}
+      budget: ${{ steps.p.outputs.budget }}
+      conds: ${{ steps.p.outputs.conds }}
+      concat: ${{ steps.p.outputs.concat }}
+      longdlg: ${{ steps.p.outputs.longdlg }}
+      silver: ${{ steps.p.outputs.silver }}
+      corpora: ${{ steps.p.outputs.corpora }}
+      langs: ${{ steps.p.outputs.langs }}
+      par: ${{ steps.p.outputs.par }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - id: p
+        run: |
+          pip install -q numpy
+          eval "$(python3 tests/speech_e2e/hims_asr.py plan --defaults)"
+          [ -n "${{ inputs.cands }}" ] && cands="${{ inputs.cands }}"
+          [ -n "${{ inputs.pack }}" ] && pack="${{ inputs.pack }}"
+          [ -n "${{ inputs.limit }}" ] && limit="${{ inputs.limit }}"
+          [ -n "${{ inputs.budget }}" ] && budget="${{ inputs.budget }}"
+          get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-cands.txt 2>/dev/null || true; }
+          conds="${{ inputs.conds }}"; LANGS="${{ inputs.langs }}"; concat="${{ inputs.concat }}"
+          if [ "${{ github.event_name }}" = push ]; then
+            LANGS="$(get langs)"; cands="$(get cands)"; conds="$(get conds)"; concat="$(get concat)"; longdlg="$(get longdlg)"
+            [ -n "$(get limit)" ] && limit="$(get limit)"; [ -n "$(get budget)" ] && budget="$(get budget)"; [ -n "$(get pack)" ] && pack="$(get pack)"
+          fi
+          corpora="${{ inputs.corpora }}"; [ "${{ github.event_name }}" = push ] && corpora="$(get corpora)"
+          echo "corpora=$corpora" >> $GITHUB_OUTPUT
+          [ -n "$LANGS" ] || LANGS="hi ms"; [ -n "$conds" ] || conds=clean
+          par="$(get par)"; echo "par=${par:-3}" >> $GITHUB_OUTPUT   # D-001E：同时跑几个作业（默认 3，别占满账号 20 个并发）
+          echo "conds=$conds" >> $GITHUB_OUTPUT; echo "concat=${concat:-0}" >> $GITHUB_OUTPUT; echo "longdlg=${longdlg:-0}" >> $GITHUB_OUTPUT; echo "silver=$(get silver)" >> $GITHUB_OUTPUT
+          M=$(python3 tests/speech_e2e/hims_asr.py plan --langs "$LANGS" --cands "$cands")
+          [ -n "$M" ] || { echo "::error::没算出作业组"; exit 1; }
+          echo "matrix=$M" >> $GITHUB_OUTPUT
+          echo "langs=$(python3 -c "import json,sys;print(json.dumps(sys.argv[1].split()))" "$LANGS")" >> $GITHUB_OUTPUT
+          { echo "cands=$cands"; echo "pack=$pack"; echo "limit=$limit"; echo "budget=$budget"; } >> $GITHUB_OUTPUT
+          cat $GITHUB_OUTPUT
+
+  bench:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJson(needs.plan.outputs.par) }}
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      L: ${{ matrix.lang }}
+      G: ${{ matrix.group }}
+      CANDS: ${{ needs.plan.outputs.cands }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 释放磁盘、安装依赖
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+          pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile huggingface_hub rapidfuzz onnx onnxruntime pypinyin jieba whisper-normalizer
+          NEED=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith(('whisper-hf:','w2v-hf:')) for c in h.cands_for('$L',k,'$G'))))")
+          if [ "$NEED" = 1 ]; then
+            echo "要转换 Whisper：装 torch 等；加 16 GB 交换空间（medium/turbo 全精度导出内存紧，上次作业被系统杀掉）"
+            sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2 || true
+            free -g
+            pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+            pip install -q "transformers==4.46.3" openai-whisper "onnxruntime==1.20.1" safetensors sentencepiece
+          fi
+          MOON=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith('moonshine:') for c in h.cands_for('$L',k,'$G'))))")
+          [ "$MOON" = 1 ] && pip install -q moonshine-voice
+          NEMO=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith(('nemo-hf:','nemo-rel:')) for c in h.cands_for('$L',k,'$G'))))")
+          if [ "$NEMO" = 1 ]; then
+            echo "要用 NeMo 把 .nemo 导出成 sherpa（Typhoon / OpenThai / Pathumma）：装 CPU 版 torch + nemo_toolkit[asr]"
+            pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+            pip install -q "nemo_toolkit[asr]==2.7.3" sentencepiece
+            pip install -q sherpa-onnx==2.0.4 onnx onnxruntime   # NeMo 依赖可能改了 onnx 版本，再确认一遍
+          fi
+          pip list 2>/dev/null | grep -iE "sherpa|onnx|torch|transformers|whisper|numpy|nemo" || true
+      - name: 下载真人录音 real-${{ matrix.lang }}
+        run: |
+          mkdir -p data/real
+          gh release download $REL -R ${{ github.repository }} -p "real-$L.tar.gz" -D data
+          tar xzf data/real-$L.tar.gz -C data/real && rm data/real-$L.tar.gz && { gh release download $REL -R ${{ github.repository }} -p "conv-$L.tar.gz" -D data 2>/dev/null && mkdir -p data/conv && tar xzf data/conv-$L.tar.gz -C data/conv && rm data/conv-$L.tar.gz && python3 tests/speech_e2e/merge_conv.py data/real data/conv $L || echo "没有 conv-$L（口语对话补充录音），跳过"; }
+          wc -l data/real/$L/manifest.jsonl; du -sh data
+      - name: 下载真实噪声/背景声库（测外放/嘈杂时）
+        if: needs.plan.outputs.conds != 'clean'
+        run: gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+      - name: 下载 / 转换候选模型
+        run: |
+          mkdir -p models
+          curl -fsSL --retry 3 -o models/silero_vad.onnx "$B/silero_vad.onnx"
+          python3 tests/speech_e2e/hims_asr.py fetch --lang $L --group $G --cands "$CANDS" --models models --log fetch-$L-$G.jsonl
+          du -sh models/* ; df -h /
+      - name: 识别打分
+        env: { NOISE_BANK: noise }
+        run: |
+          python3 tests/speech_e2e/hims_asr.py bench --lang $L --group $G --cands "$CANDS" --data data --models models \
+            --limit ${{ needs.plan.outputs.limit }} --budget-min ${{ needs.plan.outputs.budget }} --conds ${{ needs.plan.outputs.conds }} --concat ${{ needs.plan.outputs.concat }} --long-dlg ${{ needs.plan.outputs.longdlg || 0 }} --corpora "${{ needs.plan.outputs.corpora }}" --out bench-$L-$G.jsonl
+          python3 tests/speech_e2e/hims_asr.py report --limit ${{ needs.plan.outputs.limit }} --out-md r.md --out-json r.json \
+            bench-$L-$G.jsonl fetch-$L-$G.jsonl > /dev/null
+          cat r.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 'hims-${{ matrix.lang }}-${{ matrix.group }}'
+          retention-days: 30
+          path: |
+            bench-*.jsonl
+            fetch-*.jsonl
+      - name: 打包选中的模型上传到 release ${{ env.REL }}
+        if: needs.plan.outputs.pack != ''
+        run: |
+          python3 tests/speech_e2e/hims_asr.py pack --models models --cands "${{ needs.plan.outputs.pack }}" --out-dir .
+          for f in asr-*.tar.bz2; do
+            [ -f "$f" ] || continue
+            for i in 1 2 3; do gh release upload $REL "$f" -R ${{ github.repository }} --clobber && break; sleep 15; done
+          done
+
+  mt:
+    # 识别结果翻成中文的质量（有人工中文参考的句子）：老挝语等按这个选型，不只看字错误率
+    needs: [ plan, bench ]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.corpora == ''   # 只测部分语料时不翻译
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'hims-${{ matrix.lang }}-*', merge-multiple: true, path: in }
+      - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
+        run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf
+      - uses: actions/cache@v4
+        with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
+      - name: 编译 mt_cli
+        run: |
+          ok=$( (echo 'Translate the following segment into Chinese, without additional explanation.\n\nhello' | build-host/mt_cli model.gguf 2 2>/dev/null || true) | grep -c '"out"' || true)
+          if [ "$ok" != 1 ]; then
+            rm -rf build-host; ABIS="" ./scripts/fetch-deps.sh
+            cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+          fi
+      - name: 翻译打分
+        run: |
+          ls in
+          python3 tests/speech_e2e/cand_mt.py --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf --lo-th ${{ needs.plan.outputs.silver == '1' && '--silver' || '' }} \
+            --out-md cand-mt-${{ matrix.lang }}.md --out-json cand-mt-${{ matrix.lang }}.json --out-rows cand-mt-rows-${{ matrix.lang }}.jsonl in/bench-*.jsonl
+          cat cand-mt-${{ matrix.lang }}.md >> "$GITHUB_STEP_SUMMARY"
+          for i in 1 2 3; do gh release upload $REL cand-mt-${{ matrix.lang }}.md cand-mt-${{ matrix.lang }}.json cand-mt-rows-${{ matrix.lang }}.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done
+
+  report:
+    needs: [ plan, bench ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy rapidfuzz whisper-normalizer
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'hims-*', merge-multiple: true, path: in }
+      - name: 合并报告（和 release 里上次的明细合并：这次重跑的候选用新结果）、上传
+        run: |
+          ls -la in
+          mkdir -p prev; PART="${{ needs.plan.outputs.corpora }}"   # 只测部分语料：不并进总明细（会把同一候选以前全部语料的结果整组顶掉），只存带运行号的报告
+          [ -n "$PART" ] || gh release download $REL -R ${{ github.repository }} -p hims-asr-detail.jsonl -D prev || true
+          python3 tests/speech_e2e/hims_asr.py report --limit ${{ needs.plan.outputs.limit }} \
+            --out-md hims-asr-report.md --out-json hims-asr-summary.json --merged-out hims-asr-detail.jsonl \
+            $(ls prev/*.jsonl 2>/dev/null) in/*.jsonl > /dev/null
+          { echo; echo "工作流运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> hims-asr-report.md
+          cat hims-asr-report.md >> "$GITHUB_STEP_SUMMARY"
+          [ -n "$PART" ] || for i in 1 2 3; do gh release upload $REL hims-asr-report.md hims-asr-summary.json hims-asr-detail.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done
+          # 每次运行的报告另存一份带运行号的（用户 12-17：所有测试记录都要留，tests/acceptance/sync_records.py 同步进仓库 test-records/）
+          cp hims-asr-report.md hims-asr-r${{ github.run_id }}-report.md; cp hims-asr-summary.json hims-asr-r${{ github.run_id }}-summary.json
+          gh release upload $REL hims-asr-r${{ github.run_id }}-report.md hims-asr-r${{ github.run_id }}-summary.json -R ${{ github.repository }} --clobber || true

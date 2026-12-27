@@ -1,0 +1,226 @@
+[
+ {
+  "lang": "zh",
+  "clips": 16,
+  "准确版错字率%": 44.3,
+  "草稿原文被改掉%": 0.8,
+  "草稿译文被换掉%": 38.0,
+  "分开翻和整段翻相似度chrF": 68.3,
+  "samples": [
+   {
+    "draft_src": "行下来吧，下下班了，就",
+    "final_src": "行下来吧，下下班了，就好玩嗯。",
+    "draft_tr": "Let's go down; it's time to finish work. ",
+    "final_tr": "Let's go down now; it's time to have fun after work."
+   },
+   {
+    "draft_src": "对啊，都都是上次几年呀，2020年还是2020年吧，20年那时候不是运动会，是那个出去玩的那一次，那时候还没有到春天呢",
+    "final_src": "对啊，都都是上次几年呀，2020年还是2020年吧，20年那时候不是运动会，是那个出去玩的那一次，那时候还没有到春天呢，那时候还是下冬天。",
+    "draft_tr": "Yeah, it was all from the previous years. It's still 2020, right? It wasn't a sports day back then in 20 years. It was that time when we went out to have fun. It wasn't spring yet at that time.",
+    "final_tr": "Yeah, it was all in the previous years. It was 2020, right? In 2020, there were no sports events at that time; it was just a time when we went out to have fun. It wasn’t spring yet; it was still winter at that time."
+   },
+   {
+    "draft_src": "他自己",
+    "final_src": "他自己付出努力，他他自。",
+    "draft_tr": "",
+    "final_tr": "He puts in effort himself, on his own."
+   },
+   {
+    "draft_src": "那天咱",
+    "final_src": "那天咱们那个加油站那块。",
+    "draft_tr": "",
+    "final_tr": "That day, it was in that area of our gas station."
+   },
+   {
+    "draft_src": "就属于这种场景，我在那那个",
+    "final_src": "就属于这种场景，我在那那个婆儿那个婆儿一直在那。",
+    "draft_tr": "It belongs to this kind of scenario; I’m there.",
+    "final_tr": "It belongs to this kind of scenario; I was there with that woman, her husband, all the time."
+   },
+   {
+    "draft_src": "说我，然后我就下去，那时候不是",
+    "final_src": "说我，然后我就下去，那时候不是排了可多车了。",
+    "draft_tr": "Talk about me, and then I'll go down. It wasn't that time back then.",
+    "final_tr": "Say me, and then I went down; there were quite a few cars waiting at that time."
+   },
+   {
+    "draft_src": "嗯，四班不是我我们这个陈老师不是也四班陈老师数学老师吗？然后我上次上次我们陈老师给我们班买了一一人买了个糖，然后让后",
+    "final_src": "嗯，四班不是我我们这个陈老师不是也四班陈老师数学老师吗？然后我上次上次我们陈老师给我们班买了一一人买了个糖，然后让羡班让后四班羡慕的不行了。",
+    "draft_tr": "Well, Class 4 isn’t mine. Isn’t Teacher Chen also the math teacher for Class 4? Then last time, Teacher Chen bought candies for our class, one person at a time. Then let it happen later.",
+    "final_tr": "Well, Class 4 isn’t mine. Isn’t Teacher Chen also the math teacher for Class 4? Then last time, Teacher Chen bought candies for our class, and that made the class jealous so much that the Class 4 was extremely envious."
+   },
+   {
+    "draft_src": "大学走就是这个点，比如说你考体育体你学练体育的吧，你考",
+    "final_src": "大学走就是这个点，比如说你考体育体你学练体育的吧，你考了以后有可能是说是体育大、河北体大这种体育学院考试体育学院。你要是走美术的，就是走美高啊。",
+    "draft_tr": "University is at this point. For example, if you take a physical education exam, you learn how to practice sports. ",
+    "final_tr": "University is about this. For example, if you take an exam in physical education, you’ll study sports. After passing the exam, you might be admitted to sports colleges like Sports University or Hebei Sports University. If you choose art, then you’ll go to a art college."
+   },
+   {
+    "draft_src": "就是说逆神经了一方面呢以后先走个道路，比如说美术、音乐这一系列的体育啊之类的，你以后考的话就考了就是这一",
+    "final_src": "就是说逆神经了一方面呢以后先走个道路，比如说美术、音乐这一系列的体育啊之类的。你以后考的话就考了就是这一类的艺术学院。",
+    "draft_tr": "That is, a reversal of one aspect has been determined. For example, art, music, and various sports like that. If you take the exam in the future, just take it that way.",
+    "final_tr": "In other words, first follow a path in terms of reversing the process, such as art, music, and sports. If you decide to take exams in the future, you’ll go to such art colleges."
+   },
+   {
+    "draft_src": "",
+    "final_src": "No was.",
+    "draft_tr": "",
+    "final_tr": "No, it wasn't."
+   },
+   {
+    "draft_src": "哎呀，你你比好比如说你枪毙你的时候，快枪毙了，你",
+    "final_src": "哎呀，你比好比说你枪毙你的时候，快枪毙了，你到跟家说别枪毙我了，我有事跟你说了，我问问这事，那那那哪有谁给你问这样，你不提前。",
+    "draft_tr": "Oh, you’re better than, for example, when you executed you. You're about to be executed.",
+    "final_tr": "Oh no, you said you were going to execute me right away. Then you went and told your family not to shoot me, that I had something to tell you. I wanted to ask you about this matter. But no one would ask you such a question if you didn’t do it in advance."
+   },
+   {
+    "draft_src": "就这样的，咱这种花钱多一些，你像美术的话和美术和音乐的话，花费还是高一些的，比普通高中要多个一倍吧，得",
+    "final_src": "就这样的，咱这种花钱多一些，你像美术的话和美术和音乐的话，花费还是高一些的，比普通高中要多个一倍吧，得多一倍是肯定要的。",
+    "draft_tr": "That’s it, but it costs more money. You like art, as well as art and music. The cost is still higher. It's probably twice as many as in regular high schools. ",
+    "final_tr": "That’s how it is. We spend more money on things like fine arts, art, and music – the costs are definitely twice as high as in regular high schools. Of course, twice as much is necessary."
+   },
+   {
+    "draft_src": "反正给你说了，你觉得你看你自己怎么想的，反正我觉得吧孩子的前途现在还小一些，你不要这么",
+    "final_src": "反正给你说了，你觉得你看你自己怎么想的，反正我觉得吧孩子的前途现在还小一些，你不要这么草草了，就那么计划掉。",
+    "draft_tr": "Anyway, I already told you. You decide what you think. Anyway, I think the child's future is still a bit narrower right now. Don't do this.",
+    "final_tr": "Anyway, I’ve already told you. You decide what to think. I think the child’s future is still a bit short, so don’t just make plans like that."
+   },
+   {
+    "draft_src": "然啊然后对然后那个那嗯",
+    "final_src": "然啊然后对然后那个那呃那个然后然后我说那那我那我也这样，然后他说哪样，我说河道微心。",
+    "draft_tr": "Well, then that's it.",
+    "final_tr": "Well then, and then that… uh, then I said, “Well, I do the same thing too.” Then he said something else, and I said, “River channel is too weak.”"
+   },
+   {
+    "draft_src": "上回我再想想啊，上回我就咱俩去",
+    "final_src": "上回我再想想啊，上回我就咱俩去那个试的那个车。",
+    "draft_tr": "I'll think about it again next time. Last time, we just went together.",
+    "final_tr": "I'll think about it again next time. Last time, we just went to that car place to try it out."
+   },
+   {
+    "draft_src": "那是什么车？小鹏汽车，他",
+    "final_src": "那是什么车？小鹏汽车，他给我发那个消息。",
+    "draft_tr": "What kind of car is that? Xpeng Motors. ",
+    "final_tr": "What kind of car is that? Xpeng Auto. He sent me that message."
+   },
+   {
+    "draft_src": "",
+    "final_src": "反学费又贵，2万多。",
+    "draft_tr": "",
+    "final_tr": "The tuition fees are also expensive, over 20,000."
+   },
+   {
+    "draft_src": "",
+    "final_src": "呗那也定上啊。",
+    "draft_tr": "",
+    "final_tr": "Well, that's also certain."
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "clips": 16,
+  "准确版错字率%": 32.0,
+  "草稿原文被改掉%": 0.0,
+  "草稿译文被换掉%": 45.3,
+  "分开翻和整段翻相似度chrF": 100.0,
+  "samples": [
+   {
+    "draft_src": "I don't",
+    "final_src": "I don't want to always gonna stay in any.",
+    "draft_tr": "我不。",
+    "final_tr": "我不想一直待在某个地方。"
+   },
+   {
+    "draft_src": "I don't",
+    "final_src": "I don't want to always gonna stay in any.",
+    "draft_tr": "我不。",
+    "final_tr": "我不想一直待在某个地方。"
+   },
+   {
+    "draft_src": "",
+    "final_src": "I have a lot of these needle bites.",
+    "draft_tr": "",
+    "final_tr": "我有很多次被针扎的经历。"
+   },
+   {
+    "draft_src": "",
+    "final_src": "I have a lot of these needle bites.",
+    "draft_tr": "",
+    "final_tr": "我有很多次被针扎的经历。"
+   },
+   {
+    "draft_src": "I don't",
+    "final_src": "I don't want to stay in any.",
+    "draft_tr": "我不。",
+    "final_tr": "我不想待在任何地方。"
+   },
+   {
+    "draft_src": "",
+    "final_src": "They just become handbooks.",
+    "draft_tr": "",
+    "final_tr": "它们就变成了手册。"
+   },
+   {
+    "draft_src": "",
+    "final_src": "They just become handbooks.",
+    "draft_tr": "",
+    "final_tr": "它们就变成了手册。"
+   },
+   {
+    "draft_src": "I",
+    "final_src": "I come up with my own ideas about that stuff.",
+    "draft_tr": "",
+    "final_tr": "关于那些事情,我会自己想出一些想法。"
+   },
+   {
+    "draft_src": "I",
+    "final_src": "I come up with my own ideas about that stuff.",
+    "draft_tr": "",
+    "final_tr": "关于那些事情,我会自己想出一些想法。"
+   },
+   {
+    "draft_src": "They do not appear reconcilable",
+    "final_src": "They do not appear reconcilable with the dignity.",
+    "draft_tr": "它们似乎无法调和。",
+    "final_tr": "它们似乎与尊严不相容。"
+   },
+   {
+    "draft_src": "They do not appear reconcilable",
+    "final_src": "They do not appear reconcilable with the dignity.",
+    "draft_tr": "它们似乎无法调和。",
+    "final_tr": "它们似乎与尊严不相容。"
+   },
+   {
+    "draft_src": "They do not appear reconcilable",
+    "final_src": "They do not appear reconcilable with the dignity.",
+    "draft_tr": "它们似乎无法调和。",
+    "final_tr": "它们似乎与尊严不相容。"
+   },
+   {
+    "draft_src": "and may be acceptable within an",
+    "final_src": "and may be acceptable within an exclusively theological system.",
+    "draft_tr": "并且在一定范围内可能是可以接受的。",
+    "final_tr": "在纯粹的神学体系中,它或许是可以被接受的。"
+   },
+   {
+    "draft_src": "While all of Bolforbs",
+    "final_src": "While all of Bolforb's races up to this point had been sprints.",
+    "draft_tr": "而所有的博尔福布斯",
+    "final_tr": "而到目前为止,博尔福布参加的所有比赛都是短距离比赛。"
+   },
+   {
+    "draft_src": "While all of Bolforbs",
+    "final_src": "While all of Bolforb's races up to this point had been sprints.",
+    "draft_tr": "而所有的博尔福布斯",
+    "final_tr": "而到目前为止,博尔福布参加的所有比赛都是短距离比赛。"
+   },
+   {
+    "draft_src": "",
+    "final_src": "I don't know if my dad really fucked out.",
+    "draft_tr": "",
+    "final_tr": "我不知道我爸爸是不是真的疯了。"
+   }
+  ]
+ }
+]

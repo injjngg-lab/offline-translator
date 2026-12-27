@@ -1,0 +1,40 @@
+{
+ "gold": {
+  "comet": 86.97,
+  "n": 149
+ },
+ "app-ja": {
+  "clean": {
+   "comet": 84.73,
+   "chrf": 24.6,
+   "n": 149
+  },
+  "phone": {
+   "comet": 79.82,
+   "chrf": 21.7,
+   "n": 149
+  },
+  "noisy": {
+   "comet": 73.69,
+   "chrf": 18.1,
+   "n": 149
+  }
+ },
+ "kanaria-ja": {
+  "clean": {
+   "comet": 84.29,
+   "chrf": 23.2,
+   "n": 149
+  },
+  "phone": {
+   "comet": 77.81,
+   "chrf": 20.6,
+   "n": 149
+  },
+  "noisy": {
+   "comet": 72.73,
+   "chrf": 16.9,
+   "n": 149
+  }
+ }
+}

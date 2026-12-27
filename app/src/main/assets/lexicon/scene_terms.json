@@ -1,0 +1,19 @@
+{
+ "_comment": "场景术语表（普通对话用，和成人词表并列）。match/context 是不分大小写的正则（Python re 与 Java Regex 通用写法）；context 为空表示不要求场景。命中后按混元术语干预格式“X 翻译成 Y”加进提示词。App：mt/SceneTerms.kt；评测对照：tests/bench/scene_terms.py；期望值 app/src/test/resources/scene_terms_expected.json 由 tests/bench/gen_scene_terms_expected.py 生成。",
+ "_comment_ctx": "D-009W（用户 12-25“词表不能影响这个要求”）：场合要有明确的机场说法才算；gate+数字、connection+minutes 单独不算（球场、火车站、网络连接也这么说），句子里有火车站/体育场/网络等词时一律不用",
+ "version": 2,
+ "contexts": {"air": "^(?![\\s\\S]*\\b(trains?|stations?|platform|rail\\w*|subway|metro|bus(es)?|stadium|football|concert|park|zoo|garden|school|farm|yard|castle|temple|palace|internet|wi-?fi|network|signal)\\b)[\\s\\S]*\\b(flights?|boarding|airplanes?|planes?|airport|airlines?|check-?in|baggage|bag tag|gates changed|layover|jfk|o'hare|newark|heathrow|pushed back)\\b"},
+ "rules": [
+  {"id": "boarding_pass", "src": "en", "match": "\\bboarding pass(es)?\\b", "context": "", "target": {"zh": "登机牌", "ja": "搭乗券", "ko": "탑승권"}},
+  {"id": "standby_traveler", "src": "en", "match": "\\bstandby (travell?ers?|passengers?)\\b", "context": "", "target": {"zh": "候补旅客", "ja": "キャンセル待ちのお客様", "ko": "대기 승객"}},
+  {"id": "standby", "src": "en", "match": "\\bstandby\\b", "context": "air", "target": {"zh": "候补", "ja": "キャンセル待ち", "ko": "대기"}},
+  {"id": "clearance", "src": "en", "match": "\\b(received clearance|been cleared)\\b", "context": "\\bstandby\\b", "target": {"zh": "获准登机", "ja": "搭乗が許可された", "ko": "탑승 허가를 받은"}},
+  {"id": "gate", "src": "en", "match": "\\bgates?\\b", "context": "air", "target": {"zh": "登机口", "ja": "搭乗口", "ko": "탑승구"}},
+  {"id": "connection", "src": "en", "match": "\\bconnections?\\b", "context": "^(?![\\s\\S]*\\b(trains?|stations?|platform|rail\\w*|subway|metro|bus(es)?|stadium|football|concert|park|zoo|garden|school|farm|yard|castle|temple|palace|internet|wi-?fi|network|signal)\\b)[\\s\\S]*\\b(flights?|layover|airport|boarding|transfer desk|(miss|missed|make|made|catch) (my|our|your|his|her|their|the) (next )?connection)\\b", "target": {"zh": "转机", "ja": "乗り継ぎ", "ko": "환승"}},
+  {"id": "transfer_desk", "src": "en", "match": "\\btransfer desk\\b", "context": "", "target": {"zh": "中转柜台", "ja": "乗り継ぎカウンター", "ko": "환승 카운터"}},
+  {"id": "passes", "src": "en", "match": "\\bpasses\\b", "context": "\\b(boarding|transfer desk|flights?)\\b", "target": {"zh": "登机牌", "ja": "搭乗券", "ko": "탑승권"}},
+  {"id": "customers", "src": "en", "match": "\\bcustomers\\b", "context": "\\b(boarding|flight|standby|groups? \\d)\\b", "target": {"zh": "乘客", "ja": "お客様", "ko": "승객"}},
+  {"id": "bag_tag", "src": "en", "match": "\\bbag tag\\b", "context": "", "target": {"zh": "行李牌", "ja": "手荷物タグ", "ko": "수하물 태그"}},
+  {"id": "photo_id", "src": "en", "match": "\\bphoto (id|identification)\\b", "context": "", "target": {"zh": "带照片的身份证件", "ja": "写真付き身分証明書", "ko": "사진이 있는 신분증"}}
+ ]
+}

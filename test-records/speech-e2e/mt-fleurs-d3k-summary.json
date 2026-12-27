@@ -1,0 +1,68 @@
+{
+ "30bg-ctx": {
+  "ko2zh@dlg": {
+   "comet": 89.73,
+   "chrf": 45.16,
+   "ms": 3828.89,
+   "n_gen": 12.59,
+   "decode_ms": 1296.43,
+   "prefill_ms": 2515.11,
+   "n": 120,
+   "ms_per_tok": 103.0
+  },
+  "zh2ko@dlg": {
+   "comet": 90.68,
+   "chrf": 41.09,
+   "ms": 3992.92,
+   "n_gen": 20.52,
+   "decode_ms": 2118.32,
+   "prefill_ms": 1853.07,
+   "n": 120,
+   "ms_per_tok": 103.2
+  }
+ },
+ "7bg-ctx": {
+  "ko2zh@dlg": {
+   "comet": 89.83,
+   "chrf": 43.17,
+   "ms": 7366.37,
+   "n_gen": 11.28,
+   "decode_ms": 1786.72,
+   "prefill_ms": 5572.57,
+   "n": 120,
+   "ms_per_tok": 158.5
+  },
+  "zh2ko@dlg": {
+   "comet": 90.76,
+   "chrf": 39.34,
+   "ms": 7623.18,
+   "n_gen": 24.17,
+   "decode_ms": 3979.94,
+   "prefill_ms": 3627.36,
+   "n": 120,
+   "ms_per_tok": 164.7
+  }
+ },
+ "q4g-ctx": {
+  "ko2zh@dlg": {
+   "comet": 88.09,
+   "chrf": 36.77,
+   "ms": 701.92,
+   "n_gen": 10.96,
+   "decode_ms": 332.42,
+   "prefill_ms": 365.21,
+   "n": 120,
+   "ms_per_tok": 30.3
+  },
+  "zh2ko@dlg": {
+   "comet": 89.49,
+   "chrf": 30.76,
+   "ms": 942.71,
+   "n_gen": 19.52,
+   "decode_ms": 642.67,
+   "prefill_ms": 291.95,
+   "n": 120,
+   "ms_per_tok": 32.9
+  }
+ }
+}

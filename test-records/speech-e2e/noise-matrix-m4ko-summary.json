@@ -1,0 +1,241 @@
+{
+ "ko": {
+  "sv2024-ko": {
+   "clean": {
+    "err": 17.6,
+    "ins": 0.8,
+    "comet": 85.3,
+    "comet_silver": 62.9,
+    "n": 90
+   },
+   "nz:restaurant:20": {
+    "err": 22.2,
+    "ins": 1.8,
+    "comet": 81.2,
+    "comet_silver": 61.2,
+    "n": 90
+   },
+   "nz:restaurant:10": {
+    "err": 29.6,
+    "ins": 1.6,
+    "comet": 73.3,
+    "comet_silver": 58.3,
+    "n": 90
+   },
+   "nz:restaurant:5": {
+    "err": 42.9,
+    "ins": 1.6,
+    "comet": 65.4,
+    "comet_silver": 49.9,
+    "n": 90
+   },
+   "nz:restaurant:0": {
+    "err": 71.5,
+    "ins": 0.8,
+    "comet": 46.6,
+    "comet_silver": 37.0,
+    "n": 90
+   },
+   "nz:street:20": {
+    "err": 21.6,
+    "ins": 1.2,
+    "comet": 82.2,
+    "comet_silver": 61.3,
+    "n": 90
+   },
+   "nz:street:10": {
+    "err": 26.2,
+    "ins": 1.5,
+    "comet": 78.5,
+    "comet_silver": 60.0,
+    "n": 90
+   },
+   "nz:street:5": {
+    "err": 34.7,
+    "ins": 1.5,
+    "comet": 68.9,
+    "comet_silver": 55.0,
+    "n": 90
+   },
+   "nz:street:0": {
+    "err": 47.6,
+    "ins": 1.5,
+    "comet": 64.3,
+    "comet_silver": 43.1,
+    "n": 90
+   },
+   "nz:transport:20": {
+    "err": 21.3,
+    "ins": 1.2,
+    "comet": 80.4,
+    "comet_silver": 63.2,
+    "n": 90
+   },
+   "nz:transport:10": {
+    "err": 23.3,
+    "ins": 1.1,
+    "comet": 81.4,
+    "comet_silver": 61.2,
+    "n": 90
+   },
+   "nz:transport:5": {
+    "err": 28.7,
+    "ins": 1.2,
+    "comet": 76.5,
+    "comet_silver": 56.5,
+    "n": 90
+   },
+   "nz:transport:0": {
+    "err": 37.4,
+    "ins": 1.5,
+    "comet": 68.4,
+    "comet_silver": 51.5,
+    "n": 90
+   },
+   "nz:music_tv:20": {
+    "err": 23.8,
+    "ins": 3.1,
+    "comet": 80.6,
+    "comet_silver": 63.9,
+    "n": 90
+   },
+   "nz:music_tv:10": {
+    "err": 33.8,
+    "ins": 3.6,
+    "comet": 70.8,
+    "comet_silver": 59.3,
+    "n": 90
+   },
+   "nz:music_tv:5": {
+    "err": 71.0,
+    "ins": 12.4,
+    "comet": 54.0,
+    "comet_silver": 48.5,
+    "n": 90
+   },
+   "nz:music_tv:0": {
+    "err": 99.1,
+    "ins": 21.8,
+    "comet": 47.8,
+    "comet_silver": 39.9,
+    "n": 90
+   },
+   "nz:wind_rain:20": {
+    "err": 20.5,
+    "ins": 1.1,
+    "comet": 83.1,
+    "comet_silver": 60.1,
+    "n": 90
+   },
+   "nz:wind_rain:10": {
+    "err": 26.1,
+    "ins": 1.6,
+    "comet": 77.6,
+    "comet_silver": 57.1,
+    "n": 90
+   },
+   "nz:wind_rain:5": {
+    "err": 30.7,
+    "ins": 1.0,
+    "comet": 73.4,
+    "comet_silver": 56.1,
+    "n": 90
+   },
+   "nz:wind_rain:0": {
+    "err": 45.2,
+    "ins": 1.1,
+    "comet": 64.9,
+    "comet_silver": 47.0,
+    "n": 90
+   },
+   "nz:indoor:20": {
+    "err": 20.9,
+    "ins": 1.1,
+    "comet": 82.4,
+    "comet_silver": 64.4,
+    "n": 90
+   },
+   "nz:indoor:10": {
+    "err": 24.5,
+    "ins": 1.2,
+    "comet": 79.4,
+    "comet_silver": 59.9,
+    "n": 90
+   },
+   "nz:indoor:5": {
+    "err": 31.8,
+    "ins": 2.3,
+    "comet": 71.3,
+    "comet_silver": 57.3,
+    "n": 90
+   },
+   "nz:indoor:0": {
+    "err": 39.4,
+    "ins": 1.4,
+    "comet": 64.9,
+    "comet_silver": 52.5,
+    "n": 90
+   },
+   "nz:babble:20": {
+    "err": 21.7,
+    "ins": 1.2,
+    "comet": 81.7,
+    "comet_silver": 60.4,
+    "n": 90
+   },
+   "nz:babble:10": {
+    "err": 26.9,
+    "ins": 1.6,
+    "comet": 75.1,
+    "comet_silver": 62.6,
+    "n": 90
+   },
+   "nz:babble:5": {
+    "err": 41.4,
+    "ins": 1.8,
+    "comet": 67.1,
+    "comet_silver": 51.2,
+    "n": 90
+   },
+   "nz:babble:0": {
+    "err": 74.9,
+    "ins": 0.9,
+    "comet": 46.3,
+    "comet_silver": 39.8,
+    "n": 90
+   },
+   "nz:talker:20": {
+    "err": 32.3,
+    "ins": 10.0,
+    "comet": 75.4,
+    "comet_silver": 63.6,
+    "n": 90
+   },
+   "nz:talker:10": {
+    "err": 53.8,
+    "ins": 14.2,
+    "comet": 64.2,
+    "comet_silver": 52.6,
+    "n": 90
+   },
+   "nz:talker:5": {
+    "err": 80.4,
+    "ins": 15.6,
+    "comet": 48.0,
+    "comet_silver": 47.1,
+    "n": 90
+   },
+   "nz:talker:0": {
+    "err": 102.4,
+    "ins": 18.2,
+    "comet": 41.2,
+    "comet_silver": 43.6,
+    "n": 90
+   },
+   "matrix_avg": {
+    "err": 40.9,
+    "comet_silver": 54.5
+   }
+  }
+ }
+}

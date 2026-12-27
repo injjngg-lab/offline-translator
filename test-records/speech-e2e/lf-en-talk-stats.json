@@ -1,0 +1,9 @@
+{
+ "n": 160,
+ "minutes": 279.8,
+ "by_corpus": {
+  "acl6060": 36,
+  "voxpopuli": 124
+ },
+ "with_human_ref": 36
+}

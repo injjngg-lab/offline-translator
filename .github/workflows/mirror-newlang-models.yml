@@ -1,0 +1,27 @@
+name: 镜像新语言模型（老挝语 MMS 朗读）到 model-mirror
+
+on:
+  push:
+    branches: [ claude/project-thread-wj8y5u ]
+    paths: [ '.github/workflows/mirror-newlang-models.yml' ]
+  workflow_dispatch:
+
+permissions: { contents: write }
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 打包上传 vits-mms-lao.tar.bz2（sherpa-onnx 格式：model.onnx + tokens.txt）
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          R=https://huggingface.co/willwade/mms-tts-multilingual-models-onnx/resolve/main
+          mkdir -p vits-mms-lao
+          curl -fsSL --retry 5 -o vits-mms-lao/model.onnx $R/lao/model.onnx
+          curl -fsSL --retry 5 -o vits-mms-lao/tokens.txt $R/lao/tokens.txt
+          cat vits-mms-lao/tokens.txt | head -50
+          tar cjf vits-mms-lao.tar.bz2 vits-mms-lao
+          ls -l vits-mms-lao.tar.bz2; sha256sum vits-mms-lao.tar.bz2
+          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
+          gh release upload model-mirror vits-mms-lao.tar.bz2 --clobber

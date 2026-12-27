@@ -1,0 +1,50 @@
+name: VoxNexus 翻译小模型和混元同进程测试
+# D-010L：App 里 VoxNexus（libvnx_jni.so，分叉 llama.cpp 静态编译、符号隐藏）和混元（App 版 llama.cpp 共享库）在同一进程。
+# 这里用同样编法在电脑上交替翻译：两边都要出译文、VoxNexus 前后两次逐字相同，并且和官方命令行 voxnexus-mt-cli 的结果逐字相同。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/host/vnx/**', '.github/workflows/vnx-coexist.yml' ]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  coexist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载源码（App 版 llama.cpp + voxnexus-mt.cpp 固定提交）
+        run: ABIS="" ./scripts/fetch-deps.sh
+      - name: 编译
+        run: |
+          cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-vnx -j$(nproc) --target coexist > /dev/null
+          echo "libvnx_host.so 导出的符号："; nm -D --defined-only build-vnx/libvnx_host.so | grep -v ' _' | awk '{print $3}'
+          n=$(nm -D --defined-only build-vnx/libvnx_host.so | grep -ci 'ggml\|llama' || true); echo "导出的 ggml/llama 符号：$n"; [ "$n" = 0 ]
+      - name: 下载模型
+        run: |
+          curl -fsSL --retry 5 -o hy.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf
+          curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o vnx.gguf \
+            https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf
+          ls -lh *.gguf
+      - name: 同进程交替翻译
+        run: |
+          build-vnx/coexist hy.gguf vnx.gguf 4 < tests/host/vnx/lines.tsv | tee coexist.jsonl
+      - name: 和官方命令行逐字比对
+        run: |
+          CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1)
+          python3 - "$CLI" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, subprocess, sys
+          cli = sys.argv[1]; bad = 0
+          print("| 方向 | 原文 | VoxNexus（同进程） | 官方命令行 | 混元 1.8B | 一致 |\n|---|---|---|---|---|---|")
+          for r in map(json.loads, open("coexist.jsonl")):
+              ref = subprocess.run([cli, "-m", "vnx.gguf", "-s", r["src"], "-t", r["tgt"], "--text", r["text"]],
+                                   capture_output=True, text=True).stdout.strip()
+              ok = ref == r["vnx"] and r["vnx_stable"] and r["vnx"] and r["hy"]
+              bad += not ok
+              print(f"| {r['src']}→{r['tgt']} | {r['text']} | {r['vnx']} | {ref} | {r['hy']} | {'✓' if ok else '✗'} |")
+          print(f"\n不一致 {bad} 句")
+          sys.exit(1 if bad else 0)
+          PY

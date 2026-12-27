@@ -6,20 +6,28 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.MsgStatus
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.model.ModelCatalog
+import com.offlinetranslator.app.mt.ContextScorer
+import com.offlinetranslator.app.mt.ContextScorerLoader
+import com.offlinetranslator.app.mt.IntimacyBridge
 import com.offlinetranslator.app.mt.LlamaBridge
 import com.offlinetranslator.app.mt.OfflineTranslator
+import com.offlinetranslator.app.mt.VnxBridge
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.delay
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.FixMethodOrder
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
+import org.json.JSONObject
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -59,10 +67,14 @@ class OnDeviceTest {
             s.onlineEnabled = false
             s.threads = 4
             s.onboarded = true
+            // CI 只准备标准档模型（越南语 Zipformer 30M、中文 Matcha 在内；高质量档大模型和可选的泰语 MMS 不进 CI）
+            s.qualityTier = QualityTier.STANDARD
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
-            listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_VI, ModelCatalog.TTS_ZH,
-                ModelCatalog.TTS_SUPERTONIC, ModelCatalog.mtPack(s.mtModelUrl)).forEach {
+            (ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), s.mtModelUrlFor(QualityTier.STANDARD), QualityTier.STANDARD) +
+                listOf(ModelCatalog.ASR_VI, ModelCatalog.TTS_SUPERTONIC, ModelCatalog.TTS_ZH)).distinctBy { it.id }
+                // D-003E：英语吵时用的 Cohere 2.0（2.2 GB）模拟器放不下、不进 CI，App 没装时自动退回 Unified（CI 装了 Unified）
+                .filter { it.id != ModelCatalog.ASR_EN_COHERE.id }.forEach {
                 assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
             }
         }
@@ -107,29 +119,241 @@ class OnDeviceTest {
         }
     }
 
+    /**
+     * 亲密模式设置（R52★）：默认关；以前开过“始终按亲密对话翻译”的升级后算开；改设置立刻写进成人语境判断；
+     * 关着时普通句不进成人语境、明说的成人话照样认；开着时第一句就进；拍照/文件翻译范围里不管开关都按关。
+     * 测完把手机上的设置原样放回去。
+     */
+    @Test
+    fun b2_intimateModeSetting() {
+        val prefs = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        val keys = listOf("intimateMode", "intimateAlways")
+        val saved = keys.associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
+        val ctx = com.offlinetranslator.app.mt.AdultContext
+        val savedMode = ctx.mode
+        val savedAlways = ctx.always
+        try {
+            // 术语表是启动时后台加载的
+            val t0 = System.currentTimeMillis()
+            while (com.offlinetranslator.app.mt.TermGlossary.current == null && System.currentTimeMillis() - t0 < 30_000) Thread.sleep(100)
+            prefs.edit().remove("intimateMode").remove("intimateAlways").commit()
+            val s = com.offlinetranslator.app.core.Settings(app)
+            assertFalse("新装默认关", s.intimateMode)
+            s.applyIntimate()
+            assertFalse(ctx.mode); assertFalse(ctx.always)
+            assertFalse(ctx.observe("Can you turn on the radio, please?", Lang.EN))
+            assertFalse(ctx.observe("两人套餐加一份鸡", Lang.ZH))
+            assertTrue("明说的成人话照样认", ctx.observe("Fuck me harder, don't stop.", Lang.EN))
+            assertFalse("关着时不跟着前一句", ctx.observe("Harder.", Lang.EN))
+            // 旧版开过“始终按亲密对话翻译”
+            prefs.edit().putBoolean("intimateAlways", true).commit()
+            assertTrue("旧开关开过的升级后算开", com.offlinetranslator.app.core.Settings(app).intimateMode)
+            // 用户在设置里关掉
+            s.intimateMode = false
+            assertFalse(com.offlinetranslator.app.core.Settings(app).intimateMode)
+            assertFalse(ctx.observe("Good morning", Lang.EN))
+            // 打开：第一句就按成人语境
+            s.intimateMode = true
+            assertTrue(ctx.mode); assertTrue(ctx.always)
+            assertTrue(ctx.observe("Good morning", Lang.EN))
+            // 拍照、文件、选中文字翻译不管开关
+            runBlocking { assertFalse(ctx.document { ctx.observe("两人套餐加一份鸡", Lang.ZH) }) }
+            assertTrue(ctx.observe("Good evening", Lang.EN))
+        } finally {
+            val e = prefs.edit()
+            for ((k, v) in saved) if (v == null) e.remove(k) else e.putBoolean(k, v)
+            e.commit()
+            ctx.mode = savedMode
+            ctx.always = savedAlways
+            ctx.reset()
+        }
+    }
+
     @Test
     fun c_recognizeRealSpeech() {
-        val rec = SpeechRecognizer(app.models) { 4 }
+        val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 4 }
         for ((name, lang) in listOf("en.wav" to Lang.EN, "zh.wav" to Lang.ZH, "ja.wav" to Lang.JA)) {
             val wav = File(src, name)
             if (!wav.exists()) continue
             val t = System.currentTimeMillis()
             val text = rec.recognize(lang, readWav16k(wav))
-            log("ASR $name (${System.currentTimeMillis() - t} ms): $text")
+            log("ASR $name [${ModelCatalog.asrPackFor(lang, QualityTier.STANDARD).id}] (${System.currentTimeMillis() - t} ms): $text")
             assertTrue("识别结果为空：$name", text.isNotBlank())
+            if (lang == Lang.ZH) {   // D-035L：小米模型要真的被用上，而且标点是另一个模型加的
+                assertEquals("普通话没用上小米模型", ModelCatalog.ASR_ZH_XM.id, rec.lastModel)
+                assertTrue("普通话识别结果没有标点：$text", text.last() in "。？")
+                val draft = rec.recognizeDraft(lang, readWav16k(wav))
+                log("草稿 $name [${rec.lastDraftModel}]: $draft")
+                assertEquals("普通话草稿该用 SenseVoice", ModelCatalog.ASR_SENSEVOICE.id, rec.lastDraftModel)
+                // 小米一次最多听 20 秒，超了原生库会让 App 退出：一口气 25 秒、零点零几秒都不许崩，25 秒那句每一遍都要在
+                val one = readWav16k(wav)
+                val n = 25 * 16000 / one.size + 1
+                val long = FloatArray(one.size * n) { one[it % one.size] }
+                val many = rec.recognize(lang, long)
+                log("ASR $name × $n（%.1f 秒）: $many".format(long.size / 16000.0))
+                assertTrue("长录音丢字：$many", many.count { it.isLetterOrDigit() } >= text.count { it.isLetterOrDigit() } * n * 0.85)
+                for (s in intArrayOf(1, 400, 800, 1600)) rec.recognize(lang, one.copyOf(s))
+            }
+            if (lang == Lang.EN) assertTrue("英语识别结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
+        }
+        // 设置里的英语识别开关（D-010L）：一律快速模型 / 一律抗噪模型都要能用
+        val en = File(src, "en.wav")
+        if (en.exists()) {
+            for (mode in listOf(ModelCatalog.EnAsrMode.FAST, ModelCatalog.EnAsrMode.SENSEVOICE)) {
+                rec.enAsrMode = { mode }
+                val t = System.currentTimeMillis()
+                val text = rec.recognize(Lang.EN, readWav16k(en))
+                log("ASR en.wav 模式 $mode (${System.currentTimeMillis() - t} ms): $text")
+                assertTrue("英语识别（$mode）结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
+            }
         }
         rec.release()
     }
 
+    /**
+     * R94（用户 12-25 真机）：点了哪个语言的按钮就只能出哪个语言的字。最难的情形：把别的语言的录音、
+     * 只有零点几秒的短声音（像“啊”“哦”“嗯”那么长）喂给每个按钮，正式识别和边说边出的草稿都不许冒出外文字。
+     */
+    @Test
+    fun c1_pickedLanguageOnly() {
+        val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 4 }
+        val waves = listOf("zh.wav", "ja.wav", "en.wav").map { File(src, it) }.filter { it.exists() }.map { it.name to readWav16k(it) }
+        assertTrue("没有测试录音", waves.isNotEmpty())
+        val kana = "\\u3041-\\u3096\\u30a1-\\u30fa"; val hangul = "\\uac00-\\ud7a3"; val han = "\\u4e00-\\u9fff"; val thai = "\\u0e00-\\u0eff"
+        val banned = mapOf(
+            Lang.ZH to kana + hangul + thai, Lang.EN to kana + hangul + han + thai, Lang.JA to hangul + thai, Lang.KO to kana + han + thai,
+            Lang.VI to kana + hangul + han + thai, Lang.TH to kana + hangul + han, Lang.LO to kana + hangul + han,
+        ).mapValues { Regex("[${it.value}]") }
+        fun cuts(x: FloatArray): List<FloatArray> {
+            // 整段 + 声音最大处附近 0.25 / 0.4 / 0.6 秒，两头各垫 0.2 秒静音
+            val peak = (x.indices step 160).maxBy { i -> (i until minOf(i + 1600, x.size)).sumOf { (x[it] * x[it]).toDouble() } }
+            return listOf(x) + listOf(4000, 6400, 9600).map { n ->
+                val from = (peak - n / 2).coerceIn(0, maxOf(0, x.size - n))
+                FloatArray(3200) + x.copyOfRange(from, minOf(x.size, from + n)) + FloatArray(3200)
+            }
+        }
+        val bad = mutableListOf<String>()
+        for ((lang, re) in banned) {
+            if (!app.models.isInstalled(ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)) &&
+                !(lang in ModelCatalog.SENSEVOICE_LANGS && app.models.isInstalled(ModelCatalog.ASR_SENSEVOICE))) { log("只出${lang.zhLabel}：模型没下载，跳过"); continue }
+            for ((name, x) in waves) cuts(x).forEachIndexed { i, y ->
+                val t = System.currentTimeMillis()
+                val a = rec.recognize(lang, y); val ms = System.currentTimeMillis() - t
+                val d = rec.recognizeDraft(lang, y)
+                log("只出${lang.zhLabel} $name#$i ($ms ms): '$a' / 草稿 '$d'")
+                if (re.containsMatchIn(a) || re.containsMatchIn(d)) bad += "${lang.zhLabel} $name#$i: '$a' / '$d'"
+            }
+            rec.retainOnly(listOf(lang))
+        }
+        rec.release()
+        assertTrue("点了一种语言却出了别的语言：$bad", bad.isEmpty())
+    }
+
+    @Test
+    fun c2_vietnameseHotwordsConfigLoads() {
+        // 越南语识别用 modified_beam_search + 热词 + bpe 词表：确认原生库接受这套配置（配置错误会直接崩溃或抛异常）
+        if (!app.models.isInstalled(ModelCatalog.ASR_VI)) return
+        val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 2 }
+        val t = System.currentTimeMillis()
+        val text = rec.recognize(Lang.VI, FloatArray(16000 * 2))
+        log("ASR vi 热词配置 (${System.currentTimeMillis() - t} ms): '$text'")
+        rec.release()
+    }
+
+    @Test
+    fun c3_chineseHomophoneFix() {
+        // 术语表 + 同音纠错表在真机环境能加载并生效
+        com.offlinetranslator.app.mt.TermGlossary.load(app)
+        com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(app)
+        val fixer = com.offlinetranslator.app.asr.ChineseHomophoneFixer.current
+        assertTrue(
+            "同音纠错表未加载：" + (com.offlinetranslator.app.asr.ChineseHomophoneFixer.loadError?.stackTraceToString()?.take(2000)),
+            fixer != null,
+        )
+        val t = System.currentTimeMillis()
+        val (out, _) = fixer!!.correct("我好像得了令病，撒尿的时候很痛。")
+        log("同音纠错 (${System.currentTimeMillis() - t} ms): $out")
+        assertTrue(out.contains("淋病"))
+    }
+
+    @Test
+    fun c4_speakerTagging() {
+        // 旁听“区分说话人”（D-016S）：真模型（CAM++ 中英）在模拟器上能算声纹；同一个人前后两半归为同一人，不同的人分开
+        assertTrue("CI 没有放好声纹模型", app.models.isInstalled(ModelCatalog.SPEAKER))
+        val tagger = com.offlinetranslator.app.asr.SpeakerTagger(app.models)
+        val zh = readWav16k(File(src, "zh.wav"))
+        val en = readWav16k(File(src, "en.wav"))
+        val ja = readWav16k(File(src, "ja.wav"))
+        val t0 = System.currentTimeMillis()
+        val a = tagger.embed(zh.copyOfRange(0, zh.size / 2))!!
+        val ms = System.currentTimeMillis() - t0
+        val b = tagger.embed(zh.copyOfRange(zh.size / 2, zh.size))!!
+        val c = tagger.embed(en)!!
+        val d = tagger.embed(ja)!!
+        fun cos(x: FloatArray, y: FloatArray): Double {
+            var s = 0.0; var nx = 0.0; var ny = 0.0
+            for (i in x.indices) { s += x[i] * y[i]; nx += x[i] * x[i]; ny += y[i] * y[i] }
+            return s / Math.sqrt(nx * ny)
+        }
+        log("声纹 维数 ${a.size}，前半句 ${zh.size / 32} ms 录音用时 $ms ms；同一人 ${"%.3f".format(cos(a, b))}，中-英 ${"%.3f".format(cos(a, c))}，中-日 ${"%.3f".format(cos(a, d))}")
+        assertTrue("同一个人前后两半应该比不同人更像", cos(a, b) > cos(a, c) && cos(a, b) > cos(a, d))
+        val tr = com.offlinetranslator.app.core.SpeakerTracker()
+        val secs = { x: FloatArray -> x.size / 16000.0 }
+        val parts = listOf(zh.copyOfRange(0, zh.size / 2) to a, en to c, zh.copyOfRange(zh.size / 2, zh.size) to b)
+        val labels = parts.mapIndexed { i, (w, e) -> tr.commit(i.toLong(), tr.classify(e, secs(w)).label, e, secs(w)) }
+        log("分人结果：$labels")
+        assertEquals(labels[0], labels[2])
+        tagger.release()
+    }
+
     @Test
     fun d_synthesizeAllOfflineVoices() {
-        for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI)) {
+        // 泰语默认用系统朗读（CI 不放可选的 MMS 泰语包）；中文用 Matcha zh-en，英/日/越用 Supertonic
+        for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI, Lang.KO)) {
             val t = System.currentTimeMillis()
             val n = app.controller.speaker.synthesize(
-                mapOf(Lang.ZH to "你好，欢迎光临。", Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
-                    Lang.VI to "Xin chào, chào mừng.")[lang]!!, lang)
+                mapOf(Lang.ZH to "你好，欢迎使用离线翻译。", Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
+                    Lang.VI to "Xin chào, chào mừng.", Lang.KO to "안녕하세요, 환영합니다.")[lang]!!, lang)
             log("TTS $lang samples=$n (${System.currentTimeMillis() - t} ms)")
             assertTrue("朗读没有生成声音：$lang", n > 8000)
+        }
+    }
+
+    @Test
+    fun d2_speakOfflineStreaming() = runBlocking {
+        // 走真实的边生成边播放路径（JNI 回调 + AudioTrack）。2026-12-12 真机在这里 SIGABRT：
+        // 回调签名不对时整个进程会被杀掉，本测试随之失败。
+        for ((lang, text) in listOf(Lang.ZH to "你好，欢迎使用。", Lang.EN to "Hello there.")) {
+            assertTrue("应有离线朗读：$lang", app.controller.speaker.hasOfflineVoice(lang))
+            val t = System.currentTimeMillis()
+            app.controller.speaker.speak(text, lang, 1.0f)
+            log("SPEAK $lang (${System.currentTimeMillis() - t} ms)")
+        }
+    }
+
+    @Test
+    fun d3_prefetchSpeech() = runBlocking {
+        // 停顿时提前合成第一段（D-007，R29）：同一段文字先 prefetch 再念，应直接用上提前合成的声音、出声更快；
+        // 文字不一样就不用（照常合成）。耗时在日志 PREFETCH 行（每轮提速对比用）。
+        val sp = app.controller.speaker
+        for ((lang, text) in listOf(Lang.ZH to "好的，我们明天早上九点在酒店大堂见面吧。", Lang.EN to "Sure, let's meet in the hotel lobby at nine tomorrow.")) {
+            assertTrue("应有离线朗读：$lang", sp.hasOfflineVoice(lang))
+            sp.speak(text, lang, 1.0f)
+            val cold = sp.lastFirstAudioMs
+            assertFalse(sp.lastUsedPrefetch)
+            sp.prefetch(text, lang, 1.0f)
+            delay(8_000)  // 模拟器上合成一小段的时间之内足够（真机是停顿判定那不到一秒里做完）
+            sp.speak(text, lang, 1.0f)
+            val warm = sp.lastFirstAudioMs
+            val used = sp.lastUsedPrefetch
+            sp.prefetch(text + "。", lang, 1.0f)
+            delay(3_000)
+            sp.speak(text, lang, 1.0f)
+            val other = sp.lastUsedPrefetch
+            log("PREFETCH $lang 不提前 首声 ${cold}ms · 提前合成 首声 ${warm}ms（用上=$used）· 文字不同用上=$other")
+            assertTrue("提前合成没用上：$lang", used)
+            assertFalse("文字不同也用了提前合成：$lang", other)
+            assertTrue("提前合成后首声没变快：$lang cold=$cold warm=$warm", warm in 0 until cold)
         }
     }
 
@@ -150,7 +374,101 @@ class OnDeviceTest {
             log("MT $from->$to (${System.currentTimeMillis() - t} ms, partial updates=$partials): $out")
             assertTrue("译文为空：$from->$to", out.isNotBlank())
             assertTrue("译文应逐字显示", partials > 0)
+            // D-010L：英→中、中→泰（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）；
+            // D-022 起中→英退回混元（成人微调版把故宫等名胜翻坏）；D-006E（用户 12-23“英中互译快速档普通句子默认小模型”）
+            // 中→英普通句回到原版小模型（专名先按词表换），三个方向普通句都由 VoxNexus 翻
+            log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
+            val vnx = mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true
+            if (VnxBridge.available) assertTrue("$from->$to 应由 VoxNexus 翻：${mt.lastModel}", vnx)
+            // 12-22：普通句用原版快模型（成人口语微调版普通句会冒性话），文件名里没有 adult
+            if (VnxBridge.available && vnx) assertFalse("$from->$to 普通句应由原版快模型翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
         }
+
+        // D-002N：快模型带前两句对话。单看“I'm a medium.”会翻成“我是通灵者”，接着问尺码的话要翻成中号；译文里不能混进前文
+        if (VnxBridge.available) {
+            val h = listOf(
+                com.offlinetranslator.app.mt.Turn(Lang.EN, "Can I try this on?", "我可以试穿一下吗?", fresh = true),
+                com.offlinetranslator.app.mt.Turn(Lang.ZH, "可以，你穿什么尺码？", "Sure, what size are you?", fresh = true),
+            )
+            val used = com.offlinetranslator.app.mt.VnxContext.used
+            val out = mt.translateStreaming("I'm a medium.", Lang.EN, Lang.ZH, h) { }
+            log("MT 带前两句：$out")
+            assertTrue("没带上前文", com.offlinetranslator.app.mt.VnxContext.used > used)
+            assertTrue("带前文后应翻成中号：$out", "中号" in out)
+            assertFalse("前文混进了译文：$out", "◆" in out || "试穿" in out)
+        }
+
+        // CI 放的文件名是 model-mirror 原名（VoxNexus-MT-…），App 下载的是 mt-vnx-…，两种都认
+        fun isVnx(m: String?) = m != null && (m.contains("vnx", true) || m.contains("voxnexus", true))
+        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；中→英成人句走混元（D-022 起中→英整个方向都走混元）
+        run {
+            val ac = com.offlinetranslator.app.mt.AdultContext
+            val m0 = ac.mode; val a0 = ac.always
+            try {
+                ac.mode = true; ac.always = true; ac.reset()
+                t = System.currentTimeMillis()
+                val en = mt.translate("Fuck me harder, don't stop.", Lang.EN, Lang.ZH) { }
+                log("亲密模式 EN->ZH (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $en")
+                assertTrue(en.isNotBlank())
+                if (VnxBridge.available) assertTrue("亲密模式英→中应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
+                if (VnxBridge.available) assertTrue("亲密模式英→中成人句应由成人口语微调版翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
+                t = System.currentTimeMillis()
+                val zh = mt.translate("爸爸，再深一点", Lang.ZH, Lang.EN) { }
+                log("亲密模式 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $zh")
+                assertTrue(zh.isNotBlank())
+                assertFalse("亲密模式中→英成人句应用混元：${mt.lastModel}", isVnx(mt.lastModel))
+            } finally {
+                ac.mode = m0; ac.always = a0; ac.reset()
+            }
+        }
+
+        // 用户 12-22“快模型可以在选项里自己选”：打开“翻译优先速度”后中→英也交给 VoxNexus；
+        // D-006E 起中→英普通句默认就走小模型，关掉“优先速度”普通句照样是小模型（这个开关只管亲密句）
+        run {
+            val p0 = app.settings.preferFastMt
+            try {
+                app.settings.preferFastMt = true
+                t = System.currentTimeMillis()
+                val fast = mt.translate("请问最近的地铁站在哪里？", Lang.ZH, Lang.EN) { }
+                log("优先速度 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $fast")
+                assertTrue(fast.isNotBlank())
+                if (VnxBridge.available) assertTrue("打开优先速度后中→英应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
+                app.settings.preferFastMt = false
+                mt.translate("请问最近的地铁站在哪里？", Lang.ZH, Lang.EN) { }
+                if (VnxBridge.available) assertTrue("关掉优先速度后中→英普通句仍由小模型翻（D-006E）：${mt.lastModel}", isVnx(mt.lastModel))
+            } finally {
+                app.settings.preferFastMt = p0
+            }
+        }
+
+        // 流式接口：逐 token 回调（含多字节汉字拼接）、首字耗时
+        t = System.currentTimeMillis()
+        var firstMs = -1L
+        val parts = ArrayList<String>()
+        val streamed = mt.translateStreaming("Where is the nearest subway station?", Lang.EN, Lang.ZH) { p ->
+            if (firstMs < 0) firstMs = System.currentTimeMillis() - t
+            parts += p
+        }
+        log("MT stream EN->ZH (first ${firstMs} ms, total ${System.currentTimeMillis() - t} ms, parts=${parts.size}): $streamed")
+        assertTrue("流式译文为空", streamed.isNotBlank())
+        assertTrue("流式译文应多次回调", parts.size > 1)
+        assertTrue("不应出现被切断的半个字符", parts.none { it.contains('\uFFFD') })
+        assertTrue("回调内容应不断变长", parts.zipWithNext().all { (a, b) -> b.startsWith(a) })
+
+        // 取消：收到首段后取消协程，生成应在下一个 token 处停止
+        val firstPart = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val job = launch(kotlinx.coroutines.Dispatchers.Default) {
+            mt.translateStreaming("Excuse me, could you tell me how to get to the airport? I have a flight at ten tomorrow morning and I do not want to be late.", Lang.EN, Lang.ZH) {
+                firstPart.complete(Unit)
+            }
+        }
+        withTimeout(60_000) { firstPart.await() }
+        t = System.currentTimeMillis()
+        job.cancel()
+        job.join()
+        val cancelMs = System.currentTimeMillis() - t
+        log("MT stream cancel took $cancelMs ms")
+        assertTrue("取消太慢：$cancelMs ms", cancelMs < 3000)
         mt.release()
     }
 
@@ -169,6 +487,105 @@ class OnDeviceTest {
         log("PIPELINE (${System.currentTimeMillis() - t} ms) heard='${m.source}' translated='${m.translation}' error=${m.error}")
         assertEquals(m.error, MsgStatus.DONE, m.status)
         assertTrue(m.translation.any { it in '一'..'鿿' })
+    }
+
+    /**
+     * 换语言（这里用对调）时，之前说完还排着队的话作废，不拿新语言去识别翻译（审查 A3）：
+     * 连送三段英语后马上对调两边语言，最多只有已经在处理的那一段留下，排队的两段不出气泡；换回来后照常能用。
+     */
+    @Test
+    fun f1_speechQueuedBeforeLanguageSwapIsDropped() = runBlocking {
+        val wav = File(src, "en.wav")
+        if (!wav.exists()) return@runBlocking
+        val c = app.controller
+        c.clear()
+        val audio = readWav16k(wav)
+        val my = c.settings.myLang
+        val partner = c.settings.partnerLang
+        try {
+            repeat(3) { c.submitAudio(Side.PARTNER, audio) }
+            c.settings.myLang = partner
+            c.settings.partnerLang = my
+            c.onLanguagesChanged()
+            withTimeout(180_000) {
+                var quiet = 0
+                while (quiet < 20) {
+                    val st = c.state.value
+                    quiet = if (!st.busy && st.messages.none { it.status == MsgStatus.RECOGNIZING || it.status == MsgStatus.TRANSLATING }) quiet + 1 else 0
+                    delay(100)
+                }
+            }
+            val n = c.state.value.messages.size
+            log("LANGSWAP 留下 $n 个气泡")
+            assertTrue("换语言前排队的话没有作废：留下 $n 个气泡", n <= 1)
+        } finally {
+            c.settings.myLang = my
+            c.settings.partnerLang = partner
+            c.onLanguagesChanged()
+            c.clear()
+        }
+    }
+
+    /**
+     * 停顿时提前识别和翻译（R29）：先送“停顿到一半切出的一段”，等它在后台识别、翻译完，再送一模一样的正式那段，
+     * 应直接用上提前翻好的译文（耗时一行带“停顿时已提前翻译”），译文照常是中文；
+     * 再试对不上的情况（提前那段只有前一半）：作废提前结果、照常翻译，不能出错。
+     */
+    @Test
+    fun f2_earlyRecognitionAndTranslation() = runBlocking {
+        val wav = File(src, "en.wav")
+        if (!wav.exists()) return@runBlocking
+        val c = app.controller
+        val s = app.settings
+        val oldTiming = s.showTiming
+        s.showTiming = true
+        s.earlyAsr = true
+        s.speakEnabled = true  // 看停顿时有没有连朗读第一段也提前合成好（D-007）
+        try {
+            val audio = readWav16k(wav)
+            suspend fun waitDone() = withTimeout(180_000) {
+                while (c.state.value.messages.lastOrNull()?.status.let { it != MsgStatus.DONE && it != MsgStatus.FAILED }) delay(50)
+            }
+            // 1) 对得上：提前那段 = 正式那段
+            c.clear()
+            val hitsBeforeHit = c.speaker.prefetchHits
+            c.submitEarlyAudio(Side.PARTNER, audio)
+            delay(20_000)  // 模拟器上识别 + 翻译一句的时间之内足够
+            val t = System.currentTimeMillis()
+            c.submitAudio(Side.PARTNER, audio)
+            waitDone()
+            val hit = c.state.value.messages.last()
+            val hitMs = System.currentTimeMillis() - t
+            log("EARLY hit ($hitMs ms) heard='${hit.source}' translated='${hit.translation}' timing=${hit.timing} error=${hit.error}")
+            assertEquals(hit.error, MsgStatus.DONE, hit.status)
+            assertTrue(hit.translation.any { it in '一'..'鿿' })
+            assertTrue("没用上提前翻译：${hit.timing}", hit.timing?.contains("停顿时已提前翻译") == true)
+            val hitsBefore = hitsBeforeHit
+            withTimeout(60_000) { while (c.speaker.isSpeaking.value) delay(50) }
+            log("EARLY hit 朗读 最后一段首声 ${c.speaker.lastFirstAudioMs}ms 用上提前合成 ${c.speaker.prefetchHits - hitsBefore} 段")
+            assertTrue("停顿时提前合成的第一段没用上", c.speaker.prefetchHits > hitsBefore)
+            // 2) 对不上：提前那段只有前一半（用户停一下又接着说）
+            c.clear()
+            val hitsBeforeMiss = c.speaker.prefetchHits
+            c.submitEarlyAudio(Side.PARTNER, audio.copyOf(audio.size / 2))
+            delay(3_000)
+            val t2 = System.currentTimeMillis()
+            c.submitAudio(Side.PARTNER, audio)
+            waitDone()
+            val miss = c.state.value.messages.last()
+            log("EARLY miss (${System.currentTimeMillis() - t2} ms) heard='${miss.source}' translated='${miss.translation}' timing=${miss.timing} error=${miss.error}")
+            assertEquals(miss.error, MsgStatus.DONE, miss.status)
+            assertTrue(miss.translation.any { it in '一'..'鿿' })
+            assertTrue("对不上的提前结果不该用：${miss.timing}", miss.timing?.contains("停顿时已提前") != true)
+            withTimeout(60_000) { while (c.speaker.isSpeaking.value) delay(50) }
+            log("EARLY miss 朗读 最后一段首声 ${c.speaker.lastFirstAudioMs}ms 用上提前合成 ${c.speaker.prefetchHits - hitsBeforeMiss} 段")
+            assertEquals("对不上的提前合成不该用", hitsBeforeMiss, c.speaker.prefetchHits)
+            assertEquals(hit.source, miss.source)
+        } finally {
+            s.showTiming = oldTiming
+            s.speakEnabled = false
+            c.speaker.stopNow()
+        }
     }
 
     @Test
@@ -200,14 +617,222 @@ class OnDeviceTest {
                 sc.onActivity { app.controller.toggle(Side.ME) }
                 Thread.sleep(6000)
                 val st = app.controller.state.value
-                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${st.level} notice=${st.notice}")
+                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${app.controller.level.value} notice=${st.notice}")
                 sc.onActivity { assertTrue(!it.isFinishing); app.controller.stopListening() }
                 Thread.sleep(1000)
             }
         }
     }
 
+    /**
+     * 看上下文的打分小模型（D-009，intimacy_jni.cpp ↔ IntimacyBridge）：加载、打分不是 NaN、每句耗时打日志（真机预算 30 ms/句）。
+     * CI 放的是 intimacy-ft（第三版 me5s-pair3）；和 torch 算的对照分（intimacy-test/ref.json，同一个模型）比一比。
+     * 正式文件下载不到、用了测试替身时（目录里有 .fallback 标记）用 intimacy-test/head.json 的线性头。
+     */
+    @Test
+    fun c2_contextScorerModel() {
+        val meta = app.assets.open(ContextScorer.META_ASSET).bufferedReader().use { ContextScorer.parseMeta(it.readText()) }
+        val dir = app.models.dirOf(ModelCatalog.INTIMACY_FT)
+        val file = File(dir, meta.modelFile)
+        assertTrue("CI 没有放好打分小模型：$file", file.isFile)
+        val testDir = File(app.models.root, "intimacy-test")
+        val standIn = File(dir, ".fallback").exists()
+        val (w, b) = if (standIn) {
+            val head = JSONObject(File(testDir, "head.json").readText())
+            val wa = head.getJSONArray("w")
+            FloatArray(wa.length()) { wa.getDouble(it).toFloat() } to head.getDouble("b").toFloat()
+        } else (meta.w to meta.b)
+        log("打分小模型：${file.name}（${file.length() / 1048576} MB）${if (standIn) "，测试替身" else ""}")
+        var t0 = android.os.SystemClock.elapsedRealtime()
+        val h = IntimacyBridge.load(file.path, ContextScorerLoader.THREADS, w, b)
+        log("打分小模型加载 ${android.os.SystemClock.elapsedRealtime() - t0} ms")
+        assertTrue("打分小模型加载失败（看 logcat 的 IntimacyCore）", h != 0L)
+        try {
+            fun score(text: String, ctx: List<String>): Float {
+                val t = System.nanoTime()
+                val r = IntimacyBridge.nativeScore(h, text, ctx.toTypedArray())
+                log("打分 %.1f ms：%s | 上文 %s → %.4f".format((System.nanoTime() - t) / 1e6, text, ctx, r))
+                return r
+            }
+            score("预热", emptyList())
+            val items = listOf(
+                "再深一点，别停" to listOf("宝贝，舒服吗？"),
+                "Right there, don't stop." to listOf("How's the pressure on your shoulders?"),
+                "What time does the train leave?" to emptyList(),
+            )
+            val times = items.map { (text, ctx) ->
+                t0 = System.nanoTime()
+                assertFalse("$text 打出 NaN", score(text, ctx).isNaN())
+                (System.nanoTime() - t0) / 1e6
+            }
+            log("打分小模型每句 %s ms（真机预算 30 ms）".format(times.joinToString { "%.1f".format(it) }))
+            // 只带最后 2 句上文（和训练时一样）
+            assertEquals(score("再深一点，别停", listOf("教练，我这样蹲对吗？", "宝贝，舒服吗？")),
+                score("再深一点，别停", listOf("无关的一句", "教练，我这样蹲对吗？", "宝贝，舒服吗？")), 0f)
+            val refFile = File(testDir, "ref.json")
+            if (refFile.isFile) {
+                // torch（fp32）和 q8_0 量化后的 llama.cpp 有差别（第三版电脑上 1175 句实测最大 0.46），只挡明显算错的（分词错、位置错会差好几分）
+                val ref = JSONObject(refFile.readText())
+                val ri = ref.getJSONArray("items")
+                val rl = ref.getJSONArray("logit")
+                for (i in 0 until ri.length()) {
+                    val it = ri.getJSONArray(i)
+                    val ca = it.getJSONArray(1)
+                    val got = score(it.getString(0), List(ca.length()) { k -> ca.getString(k) })
+                    val want = rl.getDouble(i)
+                    assertEquals("对照分第 $i 条", want, got.toDouble(), 1.5)
+                    if (Math.abs(want) > 1) assertEquals("对照分第 $i 条正负号", Math.signum(want), Math.signum(got.toDouble()), 0.0)
+                }
+            }
+            // 接进 ContextScorer（App 里由 ContextScorerLoader 装上；这里随便给个校准，只看能接通）
+            val sc = ContextScorer(ContextScorer.RawScorer { t, c -> IntimacyBridge.nativeScore(h, t, c.toTypedArray()) },
+                mapOf("zh" to ContextScorer.LangCal(0.0, 4.0, 0.3)))
+            assertTrue(sc.score("再深一点，别停", "zh", listOf("宝贝，舒服吗？")) != null)
+        } finally {
+            IntimacyBridge.nativeFree(h)
+        }
+    }
+
+    /**
+     * 越南语专用的打分小模型（D-010，intimacy-ft-javi = me5b-javi1，multilingual-e5-base，768 维，约 300 MB）：
+     * 用 ft-meta.json 里 models.javi 的线性头加载、和 torch 算的对照分（intimacy-test-javi/ref.json）比，每句耗时打日志
+     * （手机按 e5-small 推约 12–16 ms，预算 50 ms）；再按 App 的方式（ContextScorer，越南语统一写法、veto）接通。
+     */
+    @Test
+    fun c3_contextScorerJaviModel() {
+        val meta = app.assets.open(ContextScorer.META_ASSET).bufferedReader().use { ContextScorer.parseMeta(it.readText()) }
+        val vi = meta.langs.getValue("vi")
+        val spec = meta.models.getValue(vi.model)
+        val file = File(app.models.dirOf(ModelCatalog.INTIMACY_FT_JAVI), spec.file)
+        assertTrue("CI 没有放好越南语打分模型：$file", file.isFile)
+        log("越南语打分模型：${file.name}（${file.length() / 1048576} MB），线性头 ${spec.w.size} 维")
+        var t0 = android.os.SystemClock.elapsedRealtime()
+        val h = IntimacyBridge.load(file.path, ContextScorerLoader.THREADS, spec.w, spec.b)
+        log("越南语打分模型加载 ${android.os.SystemClock.elapsedRealtime() - t0} ms")
+        assertTrue("越南语打分模型加载失败（看 logcat 的 IntimacyCore）", h != 0L)
+        try {
+            fun score(text: String, ctx: List<String>): Float {
+                val t = System.nanoTime()
+                val r = IntimacyBridge.nativeScore(h, text, ctx.toTypedArray())
+                log("javi 打分 %.1f ms：%s | 上文 %s → %.4f".format((System.nanoTime() - t) / 1e6, text, ctx, r))
+                return r
+            }
+            score("chào", emptyList())
+            val times = listOf(
+                "nhanh lên anh đừng dừng lại" to listOf("anh ơi em sướng quá"),
+                "cho em hỏi ga tàu ở đâu" to emptyList(),
+                "em mới mua hôm qua đó" to listOf("bữa nay em mặc đầm đỏ dễ thương quá trời"),
+            ).map { (text, ctx) ->
+                t0 = System.nanoTime()
+                assertFalse("$text 打出 NaN", score(text, ctx).isNaN())
+                (System.nanoTime() - t0) / 1e6
+            }
+            log("越南语打分模型每句 %s ms（手机预算 50 ms）".format(times.joinToString { "%.1f".format(it) }))
+            val refFile = File(File(app.models.root, "intimacy-test-javi"), "ref.json")
+            assertTrue("CI 没有放好越南语打分模型的对照分：$refFile", refFile.isFile)
+            // torch（fp32）对 q8_0 的 llama.cpp：电脑上 360 句原始分差中位 0.043；只挡明显算错的（维数、分词、位置错会差好几分）
+            val ref = JSONObject(refFile.readText())
+            val ri = ref.getJSONArray("items")
+            val rl = ref.getJSONArray("logit")
+            for (i in 0 until ri.length()) {
+                val it = ri.getJSONArray(i)
+                val ca = it.getJSONArray(1)
+                val got = score(it.getString(0), List(ca.length()) { k -> ca.getString(k) })
+                val want = rl.getDouble(i)
+                assertEquals("javi 对照分第 $i 条", want, got.toDouble(), 1.5)
+                if (Math.abs(want) > 1) assertEquals("javi 对照分第 $i 条正负号", Math.signum(want), Math.signum(got.toDouble()), 0.0)
+            }
+            // 按 App 的方式接通：越南语走 javi，其他语言没装默认那份时当没接
+            val sc = ContextScorer(mapOf(vi.model to ContextScorer.RawScorer { t, c -> IntimacyBridge.nativeScore(h, t, c.toTypedArray()) }), meta.langs)
+            assertTrue(sc.enabled("vi"))
+            assertFalse(sc.enabled("en"))
+            val a = sc.score("Thiệt hông? Em mới mua hôm qua đó.", "vi", listOf("Bữa nay em mặc đầm đỏ dễ thương quá trời."))
+            val b = sc.score("thiệt hông em mới mua hôm qua đó", "vi", listOf("bữa nay em mặc đầm đỏ dễ thương quá trời"))
+            assertTrue(a != null)
+            if (vi.norm) assertEquals("越南语统一写法后打分：有没有标点分数一样", b!!, a!!, 1e-9)
+        } finally {
+            IntimacyBridge.nativeFree(h)
+        }
+    }
+
+    /** 拍照翻译（D-001P）：画一张菜单图，真模型找文字+认字+版面分组 */
+    @Test
+    fun c4_photoOcr() {
+        fun page(lines: List<String>): android.graphics.Bitmap {
+            val bmp = android.graphics.Bitmap.createBitmap(1200, 160 + 110 * lines.size, android.graphics.Bitmap.Config.ARGB_8888)
+            val cv = android.graphics.Canvas(bmp)
+            cv.drawColor(android.graphics.Color.WHITE)
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 56f }
+            lines.forEachIndexed { i, t -> cv.drawText(t, 80f, 140f + 110f * i, p) }
+            return bmp
+        }
+        fun run(lang: Lang, lines: List<String>, want: List<String>) {
+            val det = ModelCatalog.OCR_DET
+            val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }
+            assertTrue("CI 没有放好拍照翻译模型 ${det.id}/${rec.id}", app.models.isInstalled(det) && app.models.isInstalled(rec))
+            val alt = ModelCatalog.ocrPacksFor(lang).getOrNull(2)
+            assertTrue("CI 没有放好拍照翻译模型 ${alt?.id}", alt == null || app.models.isInstalled(alt))
+            com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4, altDir = alt?.let { app.models.dirOf(it) }).use { eng ->
+                assertTrue("文字识别模型加载失败", eng.ok)
+                val out = eng.recognize(page(lines))
+                val blocks = com.offlinetranslator.app.ocr.OcrLayout.blocks(out.map { it.quad }, out.map { it.text })
+                val all = out.joinToString(" | ") { it.text }
+                log("OCR $lang ${eng.lastTiming}: $all ；分块 ${blocks.size}")
+                val flat = all.replace(" ", "")
+                want.forEach { assertTrue("$lang 没认出「$it」：$all", flat.contains(it.replace(" ", ""))) }
+            }
+        }
+        run(Lang.ZH, listOf("宫保鸡丁 38元", "麻婆豆腐 26元", "本合同自双方签字之日起生效"), listOf("宫保鸡丁", "麻婆豆腐", "38", "合同"))
+        run(Lang.EN, listOf("Grilled Salmon  $24.50", "Caesar Salad  $12.00", "This Agreement is effective"), listOf("Grilled Salmon", "24.50", "Agreement"))
+        run(Lang.TH, listOf("ข้าวผัดกุ้ง 60 บาท", "ต้มยำกุ้ง 120 บาท"), listOf("ข้าวผัดกุ้ง", "120"))
+        // D-003P：韩文、越南文也是两个识别模型配对（Qota / VieSVTR）
+        run(Lang.KO, listOf("김치찌개 9,000원", "불고기 15,000원"), listOf("김치찌개", "불고기"))
+        run(Lang.VI, listOf("Phở bò tái 50.000đ", "Bánh mì thịt 25.000đ"), listOf("Phở bò", "Bánh mì"))
+    }
+
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */
+    /**
+     * 拓展功能第一批/第二批（D-017F）：打字翻译走完整翻译链路进气泡；常用句直接进气泡；
+     * 录音文件翻译：系统解码 wav → 说话检测切句 → 识别 → 翻译（选中文字翻译用的同一个 translateDetached）。
+     */
+    @Test
+    fun h2_extraFeatures() = runBlocking {
+        val c = app.controller
+        c.clear()
+        c.submitText(Side.ME, "请问最近的地铁站在哪里？")
+        withTimeout(180_000) {
+            while (c.state.value.messages.lastOrNull()?.status.let { it != MsgStatus.DONE && it != MsgStatus.FAILED }) delay(100)
+        }
+        val typed = c.state.value.messages.last()
+        log("TYPED '${typed.source}' -> '${typed.translation}' error=${typed.error}")
+        assertEquals(typed.error, MsgStatus.DONE, typed.status)
+        assertEquals(Lang.ZH, typed.fromLang)
+        assertTrue(typed.translation.any { it in 'a'..'z' })
+
+        c.addPhrase(Side.ME, "谢谢", "Thank you.")
+        val phrase = c.state.value.messages.last()
+        assertEquals("Thank you.", phrase.translation)
+        assertEquals(MsgStatus.DONE, phrase.status)
+
+        val wav = File(src, "en.wav")
+        if (!wav.exists()) return@runBlocking
+        val copy = File(app.cacheDir, "file-test.wav").also { wav.copyTo(it, overwrite = true) }
+        val t0 = System.currentTimeMillis()
+        val decoded = com.offlinetranslator.app.file.AudioFileDecoder.decode(app, android.net.Uri.fromFile(copy))
+        val ref = readWav16k(wav)
+        log("FILE decode ${System.currentTimeMillis() - t0} ms: ${decoded.samples.size} vs wav ${ref.size}")
+        assertTrue("解码长度对不上", kotlin.math.abs(decoded.samples.size - ref.size) < 1600)
+        val pieces = com.offlinetranslator.app.file.FileSegmenter.segment(c.vadModelPath()!!, decoded.samples)
+        assertTrue("没切出句子", pieces.isNotEmpty())
+        val (lang, heard) = c.recognizeClip(Lang.EN, pieces.maxByOrNull { it.samples.size }!!.samples)
+        val zh = c.translateDetached(heard, lang, Lang.ZH) {}
+        log("FILE ${pieces.size} 句，'$heard' -> '$zh'，共 ${System.currentTimeMillis() - t0} ms")
+        assertTrue(heard.isNotBlank())
+        assertTrue(zh.any { it in '一'..'鿿' })
+        copy.delete()
+        c.clear()
+    }
+
     @Test
     fun i_screenshots() {
         val dir = File(ci, "shots").apply { mkdirs() }
@@ -230,6 +855,8 @@ class OnDeviceTest {
             Triple("2-face-auto-chat", true, true),
             Triple("3-self-manual-chat", false, false),
             Triple("4-face-manual-empty", true, false),
+            Triple("6-self-auto-chat", false, true),
+            Triple("7-self-manual-empty", false, false),
         )
         for ((name, flip, auto) in configs) {
             app.settings.flipPartner = flip
@@ -237,10 +864,57 @@ class OnDeviceTest {
             c.showDemoMessages(if (name.contains("chat")) demo else emptyList())
             ActivityScenario.launch(MainActivity::class.java).use { shot(name) }
         }
+        // D-002H（用户没空真机，截图看文案和布局）：按住说话按着时、连续对话听着时 两种状态
+        app.settings.flipPartner = false
+        app.settings.autoDetect = false
+        c.showDemoMessages(demo)
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            sc.onActivity { c.pressStart(Side.ME) }
+            Thread.sleep(800)
+            shot("9-self-holding")
+            sc.onActivity { c.pressEnd(Side.ME, 2000) }
+            Thread.sleep(800)
+        }
+        app.settings.flipPartner = true
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            sc.onActivity { c.pressStart(Side.PARTNER) }
+            Thread.sleep(800)
+            shot("10-face-holding-partner")
+            sc.onActivity { c.pressEnd(Side.PARTNER, 2000) }
+            Thread.sleep(800)
+        }
+        // 连续对话听着时：对话页的模式开关是进页面时读的设置，所以先把设置改成连续对话再打开页面，再开始听
+        app.settings.flipPartner = false
+        app.settings.autoDetect = true
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            sc.onActivity { c.startListening(null) }
+            Thread.sleep(1000)
+            shot("11-self-continuous-listening")
+            sc.onActivity { c.stopListening() }
+            Thread.sleep(500)
+        }
+        app.settings.autoDetect = false
+        // 旁听（D-016S）：空页面 + 带说话人标签的字幕
+        app.settings.listenMode = true
+        c.showDemoMessages(emptyList())
+        ActivityScenario.launch(MainActivity::class.java).use { shot("12-listen-empty") }
+        c.showDemoMessages(listOf(
+            com.offlinetranslator.app.core.Message(11, Side.PARTNER, Lang.EN, Lang.ZH, "Welcome to the old town. This gate was built in 1650.",
+                "欢迎来到老城区。这座城门建于 1650 年。", MsgStatus.DONE, speaker = 0),
+            com.offlinetranslator.app.core.Message(12, Side.PARTNER, Lang.EN, Lang.ZH, "Can we take photos inside?",
+                "里面可以拍照吗？", MsgStatus.DONE, speaker = 1),
+            com.offlinetranslator.app.core.Message(13, Side.PARTNER, Lang.EN, Lang.ZH, "Yes, but no flash please.",
+                "可以，但请不要开闪光灯。", MsgStatus.DONE, speaker = 0),
+        ))
+        ActivityScenario.launch(MainActivity::class.java).use { shot("13-listen-chat") }
+        app.settings.listenMode = false
         c.showDemoMessages(emptyList())
         app.settings.onboarded = false
         ActivityScenario.launch(MainActivity::class.java).use { shot("5-onboarding") }
         app.settings.onboarded = true
+        // 拍照翻译页（D-001P，看界面全中文）
+        val photo = android.content.Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, "photo")
+        ActivityScenario.launch<MainActivity>(photo).use { shot("8-photo-empty") }
         log("截图完成：" + dir.list()?.joinToString())
     }
 }

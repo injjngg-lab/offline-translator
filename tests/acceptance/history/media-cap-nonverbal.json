@@ -1,0 +1,3831 @@
+{
+"cases": {
+"en/coughing/2AV8_4_1_0_44_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/2AV8_4_9_0_44_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/5MSY_4_4_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/60GO_4_14_0_36_0_0_0.wav": {
+"D-013V": 0
+},
+"en/coughing/79S3_4_3_1_37_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/85OQ_4_11_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/8DUG_4_15_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/8HN8_4_9_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/8QH3_4_15_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/8QH3_4_5_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/9UPQ_4_1_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/9UPQ_4_9_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/AZVZ_4_10_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/BYGU_4_1_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/CI0H_4_12_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/CMRM_4_2_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/DQV0_4_10_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/F3E6_4_13_0_50_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/F3E6_4_5_0_50_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/G5T1_4_12_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/G5T1_4_3_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/GUAK_4_7_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/HQ1C_4_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/I64U_4_2_0_32_0_0_0.wav": {
+"D-013V": 0
+},
+"en/coughing/J6PG_4_13_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/J8B5_4_5_0_49_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/KD21_4_14_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/KW7F_4_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/L933_4_11_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/LFB3_4_13_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/LJXO_4_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/ODB7_4_7_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/OXPA_4_15_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/OXPA_4_7_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/P7KH_4_2_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/QFDQ_4_11_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/S6WK_4_11_1_18_0_0_0.wav": {
+"D-013V": 0
+},
+"en/coughing/UYJP_4_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/UYJU_4_9_1_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/X1FD_4_8_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/XA5W_4_3_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/XXY7_4_13_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/XXY7_4_1_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/XXY7_4_9_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/coughing/YJWG_4_2_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/71OW_11_8_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/7IOA_11_10_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/7IOA_11_9_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/80EY_11_10_0_48_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/8M8F_11_2_1_50_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/8QBK_11_10_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/A8AF_11_5_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/BYGU_11_4_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/F3E6_11_8_0_50_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/FHER_11_1_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/FVVF_11_9_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/G5T1_11_6_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/GZAE_11_7_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/HOXM_11_9_1_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/I64U_11_7_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/KW7F_11_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/MU5F_11_10_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/NILB_11_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/ODB7_11_2_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/OH83_11_2_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/TKSZ_11_2_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/UVMU_11_7_0_24_1_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/X4DU_11_5_0_47_0_0_0.wav": {
+"D-013V": 1
+},
+"en/crying/YDV9_11_6_0_45_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/6HOK_12_3_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/82GZ_12_7_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/87LX_12_7_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/BYYM_12_6_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/CGFR_12_10_0_46_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/D6RI_12_3_1_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/GETF_12_5_1_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/H68F_12_7_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/I4S9_12_10_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/I7I0_12_1_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/KD21_12_1_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/MF7V_12_8_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/NBMB_12_3_0_58_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/O5E1_12_7_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/PZ73_12_3_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/Q8PL_12_4_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/RX2O_12_7_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/UO1B_12_7_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/XRFV_12_6_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/Y2TI_12_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/laughing/Z69Q_12_9_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/0V9J_14_2_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/1IYE_14_3_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/3EFH_14_1_0_41_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/3J00_14_3_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/3YAQ_14_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/5QDM_14_1_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"en/moaning/7WFA_14_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/7ZZV_14_3_1_36_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/ANLG_14_2_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/G5T1_14_10_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/G5T1_14_5_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/G89B_14_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/HEVI_14_4_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/HH81_14_7_0_53_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/IIOV_14_3_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/IPBF_14_3_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/K3CA_14_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/K3CA_14_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/KYBZ_14_4_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/L7T0_14_4_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/LFB3_14_4_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/LLBK_14_9_1_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/LQAV_14_10_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"en/moaning/M487_14_10_1_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/OXQ6_14_5_1_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/PBW0_14_7_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/PZ73_14_1_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/PZ73_14_9_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/QQU7_14_5_1_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/RFPG_14_3_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/TP1C_14_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/U96F_14_7_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/W7XA_14_8_1_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/WKON_14_8_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/X2OC_14_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/X6SW_14_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/XXY7_14_4_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/YDAX_14_1_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/ZHTH_14_10_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/ZXH4_14_2_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/moaning/ZXH4_14_4_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/2PCD_3_9_1_41_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/5XSI_3_11_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/5XSI_3_12_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/5XSI_3_5_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/5XSI_3_6_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/612M_3_15_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/7K3Y_3_13_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/7K3Y_3_15_0_40_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/8QBK_3_13_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/9V1B_3_14_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/9V1B_3_5_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/ABXU_3_15_0_43_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/CGFR_3_2_0_46_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/CS0M_3_10_0_57_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/EINE_3_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/F1SJ_3_2_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/HKXC_3_13_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/J96S_3_13_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/J96S_3_6_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/L2IE_3_3_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/PBW0_3_8_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/PBWN_3_14_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/PZHN_3_6_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/QLQX_3_12_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/RO2F_3_8_1_30_0_0_0.wav": {
+"D-013V": 0
+},
+"en/nose-blowing/SDIP_3_8_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/TCAJ_3_11_1_34_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/TFA0_3_15_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/TKSZ_3_12_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/VTPR_3_15_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/VTPR_3_1_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/VTPR_3_9_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/X1FD_3_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/XFVW_3_9_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"en/nose-blowing/XNUL_3_12_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"en/nose-blowing/XP9E_3_8_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/YRG3_3_9_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/ZHTH_3_12_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/ZHTH_3_2_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/ZP5P_3_8_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"en/nose-blowing/ZQYD_3_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/1IYE_10_2_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/2FYX_10_8_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/5TGS_10_9_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/5X5N_10_5_1_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/93XU_10_9_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/A8AF_10_1_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/A8AF_10_6_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/AZVZ_10_2_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/BFWF_10_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/BMSR_10_2_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/CKN0_10_6_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/DQV0_10_6_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/FMZ1_10_8_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/FOO6_10_2_1_37_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/FOO6_10_5_1_37_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/HEVI_10_2_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/HEVI_10_5_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/HH81_10_1_0_53_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/HQ1C_10_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/J2RI_10_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/MD7Y_10_1_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/MD7Y_10_9_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/PBW0_10_1_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/PBW0_10_6_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/Q9W3_10_8_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/QZXV_10_4_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/SDIP_10_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/TP1C_10_3_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/TP1C_10_4_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/U3C2_10_7_1_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/W27V_10_10_1_42_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/XMTK_10_2_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/XMTK_10_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/YDAX_10_7_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/panting/YDAX_10_8_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/2G2F_15_13_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/2G2F_15_9_0_27_0_0_0.wav": {
+"D-013V": 0
+},
+"en/screaming/3R4N_15_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/5QDM_15_12_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/5QDM_15_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/77AY_15_7_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/7IOA_15_11_1_33_0_0_0.wav": {
+"D-013V": 0
+},
+"en/screaming/8QBK_15_15_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/A8AF_15_3_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/AR80_15_13_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/AR80_15_14_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/GZAE_15_6_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/GZAE_15_9_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/H68F_15_7_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/H68F_15_8_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/I850_15_7_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/IFJ0_15_10_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/IPBF_15_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/IPBF_15_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/KW7F_15_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/KW7F_15_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/MEK8_15_1_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/MEK8_15_6_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/OZDT_15_12_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/OZDT_15_15_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/PPH8_15_15_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/PPH8_15_6_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/PPH8_15_9_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/PZ73_15_2_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/QLQX_15_15_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/QZXV_15_10_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/QZXV_15_2_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/RDB6_15_2_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/SDIP_15_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/SDIP_15_1_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/SDIP_15_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/UDVO_15_1_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"en/screaming/UDVO_15_6_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"en/screaming/W268_15_11_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/W268_15_2_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/X2OC_15_3_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/ZQYD_15_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/screaming/ZQYD_15_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/36OW_7_4_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/39HV_7_12_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/5RU4_7_10_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/854Y_7_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/8ZJP_7_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/9V1B_7_2_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/A4SA_7_2_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sighing/A9YF_7_3_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/ABXU_7_3_0_43_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/C4DX_7_9_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/CMRM_7_1_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/COQR_7_12_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/COQR_7_7_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/EMRF_7_10_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/ENPS_7_9_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/FX0X_7_9_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/H9PV_7_8_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/HKXC_7_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/JCS7_7_2_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/KBWI_7_12_0_35_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/LJXO_7_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/LS5X_7_4_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/LZSY_7_1_1_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/NSAW_7_1_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/O5QY_7_8_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sighing/P7KH_7_6_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/PBWN_7_2_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/PTNA_7_14_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/PTNA_7_8_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/Q8PL_7_12_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/Q8PL_7_1_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/RAX5_7_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/S3A1_7_7_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/S3O5_7_6_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/SJ5T_7_2_0_26_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sighing/TPL4_7_14_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/U2LU_7_8_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/VOAV_7_4_0_49_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/XFVW_7_11_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/XMTK_7_13_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/YDV9_7_8_0_46_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/YDW5_7_7_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/YI3M_7_3_0_18_1_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/ZHTH_7_15_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sighing/ZXH4_7_13_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/086N_13_6_1_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/3R4N_13_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/612M_13_10_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/612M_13_8_0_18_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/6WFF_13_5_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/70W1_13_6_0_21_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/7IOA_13_11_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/A8AF_13_6_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/A8AF_13_9_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/BYGU_13_14_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/BYGU_13_7_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/G16I_13_12_0_19_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/G16I_13_15_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/GF5B_13_2_1_46_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/GF5B_13_5_1_46_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/HH81_13_6_0_53_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/HH81_13_9_0_53_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/HKXC_13_11_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/IFJ0_13_12_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/IFJ0_13_15_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/IFJ0_13_2_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/IFJ0_13_5_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/IPBF_13_6_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/IPBF_13_9_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/L7T0_13_3_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/L7T0_13_4_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/LHCB_13_13_1_44_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/LHCB_13_14_1_44_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/LHCB_13_7_1_44_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/O3JC_13_1_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/O3JC_13_6_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/ODB7_13_1_0_28_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/ODB7_13_6_0_28_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/ODB7_13_9_0_28_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/PBWN_13_11_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/PBWN_13_4_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/RDB6_13_1_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/RDB6_13_6_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/RDB6_13_9_1_30_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/SGFN_13_15_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/X2OC_13_5_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"en/sneezing/XFYG_13_14_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/XFYG_13_6_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/sneezing/XFYG_13_9_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/0DYI_6_11_1_45_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/0V9J_6_14_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/365V_6_2_1_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/3JO1_6_10_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/5T1Q_6_4_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/5XSI_6_15_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/5XSI_6_4_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/612M_6_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/71BK_6_5_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/71OW_6_8_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/7BCZ_6_10_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/7IOA_6_14_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/8HZZ_6_12_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/8HZZ_6_3_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/8QBK_6_6_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/9NVL_6_13_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/BK01_6_13_1_38_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/CMRM_6_10_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/CMRM_6_2_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/ENPS_6_2_0_37_0_0_0.wav": {
+"D-013V": 0
+},
+"en/throat-clearing/FQDI_6_6_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/G8LD_6_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/GF5B_6_14_1_46_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/GUAK_6_13_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/HKXC_6_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/HPEK_6_9_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/IHT4_6_15_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/IHT4_6_4_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/NSAW_6_2_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/O3JC_6_13_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/O5V5_6_15_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/OLO9_6_5_1_53_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/PBWN_6_1_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/PPH8_6_10_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/Q19E_6_15_1_18_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/QHOC_6_13_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/QHOC_6_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/RX3H_6_11_0_28_1_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/RX3H_6_7_0_28_1_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/S3A1_6_4_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/TKSZ_6_13_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/TLPA_6_4_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/VOAV_6_7_0_49_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/WVQW_6_11_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"en/throat-clearing/YYLP_6_8_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/throat-clearing/Z4K3_6_3_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"en/yawning/3JO1_5_12_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/3JO1_5_13_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/3JO1_5_1_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/3JO1_5_3_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/3JO1_5_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/3JO1_5_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/3JO1_5_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/3JO1_5_9_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/5VVY_5_3_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/5VVY_5_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/5VVY_5_6_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/5VVY_5_7_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/5VVY_5_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/82GZ_5_10_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/82GZ_5_12_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/91D1_5_13_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/91D1_5_8_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/HEVI_5_13_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/HEVI_5_14_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/HEVI_5_15_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/HEVI_5_1_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/HEVI_5_2_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/HEVI_5_7_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/LDC5_5_1_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/LDC5_5_4_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/PZHN_5_12_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/PZHN_5_13_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/PZHN_5_14_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/PZHN_5_1_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/PZHN_5_3_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/PZHN_5_4_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/PZHN_5_5_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/QHOC_5_11_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/QHOC_5_13_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/QHOC_5_14_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/QHOC_5_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/QHOC_5_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/QHOC_5_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"en/yawning/QHOC_5_9_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/2AV8_4_1_0_44_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/2AV8_4_9_0_44_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/coughing/5MSY_4_4_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/60GO_4_14_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/79S3_4_3_1_37_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/85OQ_4_11_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/coughing/8DUG_4_15_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/8HN8_4_9_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/8QH3_4_15_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/coughing/8QH3_4_5_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/9UPQ_4_1_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/9UPQ_4_9_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/AZVZ_4_10_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/BYGU_4_1_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/CI0H_4_12_0_34_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/coughing/CMRM_4_2_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/DQV0_4_10_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/F3E6_4_13_0_50_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/F3E6_4_5_0_50_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/G5T1_4_12_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/G5T1_4_3_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/GUAK_4_7_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/HQ1C_4_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/I64U_4_2_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/J6PG_4_13_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/J8B5_4_5_0_49_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/KD21_4_14_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/KW7F_4_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/L933_4_11_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/LFB3_4_13_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/LJXO_4_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/ODB7_4_7_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/OXPA_4_15_0_27_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/coughing/OXPA_4_7_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/P7KH_4_2_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/QFDQ_4_11_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/S6WK_4_11_1_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/UYJP_4_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/UYJU_4_9_1_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/X1FD_4_8_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/XA5W_4_3_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/XXY7_4_13_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/XXY7_4_1_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/XXY7_4_9_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/coughing/YJWG_4_2_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/71OW_11_8_0_22_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/crying/7IOA_11_10_1_33_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/crying/7IOA_11_9_1_33_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/crying/80EY_11_10_0_48_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/crying/8M8F_11_2_1_50_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/crying/8QBK_11_10_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/A8AF_11_5_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/BYGU_11_4_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/F3E6_11_8_0_50_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/FHER_11_1_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/FVVF_11_9_1_40_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/crying/G5T1_11_6_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/GZAE_11_7_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/HOXM_11_9_1_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/I64U_11_7_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/KW7F_11_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/MU5F_11_10_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/NILB_11_5_0_19_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/crying/ODB7_11_2_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/OH83_11_2_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/TKSZ_11_2_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/UVMU_11_7_0_24_1_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/X4DU_11_5_0_47_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/crying/YDV9_11_6_0_45_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/6HOK_12_3_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/82GZ_12_7_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/87LX_12_7_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/BYYM_12_6_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/CGFR_12_10_0_46_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/D6RI_12_3_1_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/GETF_12_5_1_39_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/H68F_12_7_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/I4S9_12_10_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/I7I0_12_1_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/KD21_12_1_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/MF7V_12_8_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/NBMB_12_3_0_58_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/O5E1_12_7_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/PZ73_12_3_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/Q8PL_12_4_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/RX2O_12_7_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/UO1B_12_7_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/XRFV_12_6_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/Y2TI_12_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/laughing/Z69Q_12_9_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/0V9J_14_2_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/1IYE_14_3_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/3EFH_14_1_0_41_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/3J00_14_3_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/3YAQ_14_7_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/5QDM_14_1_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/7WFA_14_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/7ZZV_14_3_1_36_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/ANLG_14_2_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/G5T1_14_10_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/G5T1_14_5_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/G89B_14_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/HEVI_14_4_0_39_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/HH81_14_7_0_53_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/IIOV_14_3_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/IPBF_14_3_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/K3CA_14_10_0_22_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/K3CA_14_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/KYBZ_14_4_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/L7T0_14_4_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/LFB3_14_4_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/LLBK_14_9_1_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/LQAV_14_10_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/M487_14_10_1_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/OXQ6_14_5_1_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/PBW0_14_7_0_37_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/PZ73_14_1_1_33_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/PZ73_14_9_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/QQU7_14_5_1_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/RFPG_14_3_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/TP1C_14_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/U96F_14_7_0_32_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/W7XA_14_8_1_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/WKON_14_8_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/X2OC_14_8_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/X6SW_14_7_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/XXY7_14_4_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/YDAX_14_1_0_33_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/ZHTH_14_10_0_24_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/moaning/ZXH4_14_2_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/moaning/ZXH4_14_4_0_27_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/nose-blowing/2PCD_3_9_1_41_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/5XSI_3_11_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/5XSI_3_12_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/5XSI_3_5_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/5XSI_3_6_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/612M_3_15_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/7K3Y_3_13_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/7K3Y_3_15_0_40_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/8QBK_3_13_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/9V1B_3_14_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/9V1B_3_5_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/ABXU_3_15_0_43_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/nose-blowing/CGFR_3_2_0_46_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/CS0M_3_10_0_57_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/EINE_3_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/F1SJ_3_2_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/HKXC_3_13_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/J96S_3_13_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/J96S_3_6_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/L2IE_3_3_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/PBW0_3_8_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/PBWN_3_14_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/PZHN_3_6_0_29_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/nose-blowing/QLQX_3_12_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/RO2F_3_8_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/SDIP_3_8_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/TCAJ_3_11_1_34_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/TFA0_3_15_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/TKSZ_3_12_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/VTPR_3_15_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/VTPR_3_1_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/VTPR_3_9_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/nose-blowing/X1FD_3_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/XFVW_3_9_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/XNUL_3_12_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/XP9E_3_8_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/YRG3_3_9_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/ZHTH_3_12_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/ZHTH_3_2_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/ZP5P_3_8_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/nose-blowing/ZQYD_3_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/1IYE_10_2_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/2FYX_10_8_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/5TGS_10_9_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/5X5N_10_5_1_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/93XU_10_9_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/A8AF_10_1_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/panting/A8AF_10_6_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/AZVZ_10_2_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/BFWF_10_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/BMSR_10_2_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/CKN0_10_6_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/DQV0_10_6_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/FMZ1_10_8_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/FOO6_10_2_1_37_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/FOO6_10_5_1_37_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/HEVI_10_2_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/HEVI_10_5_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/HH81_10_1_0_53_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/HQ1C_10_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/J2RI_10_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/MD7Y_10_1_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/MD7Y_10_9_0_21_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/panting/PBW0_10_1_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/PBW0_10_6_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/Q9W3_10_8_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/QZXV_10_4_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/SDIP_10_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/TP1C_10_3_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/TP1C_10_4_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/U3C2_10_7_1_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/W27V_10_10_1_42_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/XMTK_10_2_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/XMTK_10_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/YDAX_10_7_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/panting/YDAX_10_8_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/2G2F_15_13_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/2G2F_15_9_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/3R4N_15_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/5QDM_15_12_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/5QDM_15_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/77AY_15_7_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/7IOA_15_11_1_33_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/screaming/8QBK_15_15_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/A8AF_15_3_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/AR80_15_13_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/AR80_15_14_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/GZAE_15_6_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/GZAE_15_9_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/H68F_15_7_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/H68F_15_8_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/I850_15_7_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/IFJ0_15_10_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/IPBF_15_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/IPBF_15_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/KW7F_15_7_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/screaming/KW7F_15_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/MEK8_15_1_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/MEK8_15_6_0_33_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/screaming/OZDT_15_12_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/OZDT_15_15_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/PPH8_15_15_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/PPH8_15_6_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/PPH8_15_9_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/PZ73_15_2_1_33_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/screaming/QLQX_15_15_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/QZXV_15_10_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/QZXV_15_2_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/RDB6_15_2_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/SDIP_15_10_0_22_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/screaming/SDIP_15_1_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/SDIP_15_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/UDVO_15_1_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/UDVO_15_6_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/W268_15_11_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/W268_15_2_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/X2OC_15_3_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/ZQYD_15_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/screaming/ZQYD_15_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/36OW_7_4_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/39HV_7_12_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/5RU4_7_10_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/854Y_7_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/8ZJP_7_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/9V1B_7_2_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/A4SA_7_2_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/A9YF_7_3_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/ABXU_7_3_0_43_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/C4DX_7_9_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/CMRM_7_1_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/COQR_7_12_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/COQR_7_7_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/EMRF_7_10_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/ENPS_7_9_0_37_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sighing/FX0X_7_9_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/H9PV_7_8_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/HKXC_7_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/JCS7_7_2_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/KBWI_7_12_0_35_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/LJXO_7_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/LS5X_7_4_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/LZSY_7_1_1_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/NSAW_7_1_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/O5QY_7_8_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/P7KH_7_6_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/PBWN_7_2_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/PTNA_7_14_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/PTNA_7_8_1_30_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sighing/Q8PL_7_12_0_24_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sighing/Q8PL_7_1_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/RAX5_7_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/S3A1_7_7_0_21_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sighing/S3O5_7_6_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/SJ5T_7_2_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/TPL4_7_14_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/U2LU_7_8_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/VOAV_7_4_0_49_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sighing/XFVW_7_11_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/XMTK_7_13_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/YDV9_7_8_0_46_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/YDW5_7_7_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/YI3M_7_3_0_18_1_0_0.wav": {
+"D-013V": 1
+},
+"ja/sighing/ZHTH_7_15_0_24_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sighing/ZXH4_7_13_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/086N_13_6_1_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/3R4N_13_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/612M_13_10_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/612M_13_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/6WFF_13_5_0_37_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/70W1_13_6_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/7IOA_13_11_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/A8AF_13_6_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/A8AF_13_9_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/BYGU_13_14_0_28_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/BYGU_13_7_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/G16I_13_12_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/G16I_13_15_0_19_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/GF5B_13_2_1_46_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/GF5B_13_5_1_46_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/HH81_13_6_0_53_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/HH81_13_9_0_53_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/HKXC_13_11_0_22_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/IFJ0_13_12_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/IFJ0_13_15_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/IFJ0_13_2_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/IFJ0_13_5_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/IPBF_13_6_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/IPBF_13_9_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/L7T0_13_3_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/L7T0_13_4_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/LHCB_13_13_1_44_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/LHCB_13_14_1_44_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/LHCB_13_7_1_44_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/O3JC_13_1_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/O3JC_13_6_1_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/ODB7_13_1_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/ODB7_13_6_0_28_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/ODB7_13_9_0_28_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/PBWN_13_11_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/PBWN_13_4_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/RDB6_13_1_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/RDB6_13_6_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/RDB6_13_9_1_30_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/SGFN_13_15_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/X2OC_13_5_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/XFYG_13_14_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/sneezing/XFYG_13_6_1_28_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/sneezing/XFYG_13_9_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/0DYI_6_11_1_45_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/0V9J_6_14_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/365V_6_2_1_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/3JO1_6_10_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/5T1Q_6_4_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/5XSI_6_15_1_33_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/5XSI_6_4_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/612M_6_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/71BK_6_5_0_24_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/71OW_6_8_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/7BCZ_6_10_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/7IOA_6_14_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/8HZZ_6_12_1_29_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/8HZZ_6_3_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/8QBK_6_6_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/9NVL_6_13_0_18_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/BK01_6_13_1_38_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/CMRM_6_10_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/CMRM_6_2_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/ENPS_6_2_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/FQDI_6_6_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/G8LD_6_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/GF5B_6_14_1_46_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/GUAK_6_13_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/HKXC_6_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/HPEK_6_9_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/IHT4_6_15_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/IHT4_6_4_0_34_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/NSAW_6_2_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/O3JC_6_13_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/O5V5_6_15_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/OLO9_6_5_1_53_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/PBWN_6_1_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/PPH8_6_10_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/Q19E_6_15_1_18_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/QHOC_6_13_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/QHOC_6_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/RX3H_6_11_0_28_1_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/RX3H_6_7_0_28_1_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/S3A1_6_4_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/TKSZ_6_13_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/TLPA_6_4_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/VOAV_6_7_0_49_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/WVQW_6_11_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/throat-clearing/YYLP_6_8_1_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/throat-clearing/Z4K3_6_3_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/yawning/3JO1_5_12_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/3JO1_5_13_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/yawning/3JO1_5_1_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/3JO1_5_3_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/3JO1_5_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/3JO1_5_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/3JO1_5_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/3JO1_5_9_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/5VVY_5_3_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/5VVY_5_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/5VVY_5_6_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/5VVY_5_7_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/5VVY_5_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/82GZ_5_10_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/82GZ_5_12_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/91D1_5_13_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/91D1_5_8_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/yawning/HEVI_5_13_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/HEVI_5_14_0_39_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/yawning/HEVI_5_15_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/HEVI_5_1_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/HEVI_5_2_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/HEVI_5_7_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/LDC5_5_1_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/LDC5_5_4_1_40_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/yawning/PZHN_5_12_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/PZHN_5_13_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/PZHN_5_14_0_29_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/yawning/PZHN_5_1_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/PZHN_5_3_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/PZHN_5_4_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/PZHN_5_5_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/QHOC_5_11_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"ja/yawning/QHOC_5_13_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/QHOC_5_14_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/QHOC_5_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/QHOC_5_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/QHOC_5_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"ja/yawning/QHOC_5_9_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/2AV8_4_1_0_44_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/2AV8_4_9_0_44_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/5MSY_4_4_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/60GO_4_14_0_36_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/coughing/79S3_4_3_1_37_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/85OQ_4_11_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/8DUG_4_15_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/8HN8_4_9_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/8QH3_4_15_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/8QH3_4_5_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/9UPQ_4_1_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/9UPQ_4_9_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/AZVZ_4_10_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/BYGU_4_1_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/CI0H_4_12_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/CMRM_4_2_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/DQV0_4_10_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/F3E6_4_13_0_50_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/F3E6_4_5_0_50_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/G5T1_4_12_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/G5T1_4_3_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/GUAK_4_7_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/HQ1C_4_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/I64U_4_2_0_32_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/coughing/J6PG_4_13_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/J8B5_4_5_0_49_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/KD21_4_14_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/KW7F_4_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/L933_4_11_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/LFB3_4_13_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/LJXO_4_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/ODB7_4_7_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/OXPA_4_15_0_27_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/coughing/OXPA_4_7_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/P7KH_4_2_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/QFDQ_4_11_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/S6WK_4_11_1_18_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/coughing/UYJP_4_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/UYJU_4_9_1_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/X1FD_4_8_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/XA5W_4_3_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/XXY7_4_13_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/XXY7_4_1_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/XXY7_4_9_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/coughing/YJWG_4_2_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/71OW_11_8_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/7IOA_11_10_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/7IOA_11_9_1_33_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/crying/80EY_11_10_0_48_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/8M8F_11_2_1_50_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/8QBK_11_10_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/A8AF_11_5_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/BYGU_11_4_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/F3E6_11_8_0_50_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/FHER_11_1_0_29_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/crying/FVVF_11_9_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/G5T1_11_6_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/GZAE_11_7_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/HOXM_11_9_1_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/I64U_11_7_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/KW7F_11_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/MU5F_11_10_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/NILB_11_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/ODB7_11_2_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/OH83_11_2_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/TKSZ_11_2_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/UVMU_11_7_0_24_1_0_0.wav": {
+"D-013V": 1
+},
+"zh/crying/X4DU_11_5_0_47_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/crying/YDV9_11_6_0_45_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/6HOK_12_3_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/82GZ_12_7_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/87LX_12_7_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/BYYM_12_6_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/CGFR_12_10_0_46_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/D6RI_12_3_1_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/GETF_12_5_1_39_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/H68F_12_7_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/I4S9_12_10_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/I7I0_12_1_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/KD21_12_1_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/MF7V_12_8_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/NBMB_12_3_0_58_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/O5E1_12_7_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/PZ73_12_3_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/Q8PL_12_4_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/RX2O_12_7_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/laughing/UO1B_12_7_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/XRFV_12_6_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/Y2TI_12_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/laughing/Z69Q_12_9_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/0V9J_14_2_1_26_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/moaning/1IYE_14_3_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/3EFH_14_1_0_41_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/3J00_14_3_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/3YAQ_14_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/5QDM_14_1_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/moaning/7WFA_14_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/7ZZV_14_3_1_36_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/moaning/ANLG_14_2_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/G5T1_14_10_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/G5T1_14_5_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/G89B_14_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/HEVI_14_4_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/HH81_14_7_0_53_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/IIOV_14_3_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/IPBF_14_3_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/moaning/K3CA_14_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/K3CA_14_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/KYBZ_14_4_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/L7T0_14_4_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/LFB3_14_4_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/LLBK_14_9_1_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/LQAV_14_10_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/M487_14_10_1_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/OXQ6_14_5_1_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/PBW0_14_7_0_37_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/moaning/PZ73_14_1_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/PZ73_14_9_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/QQU7_14_5_1_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/RFPG_14_3_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/TP1C_14_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/U96F_14_7_0_32_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/moaning/W7XA_14_8_1_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/WKON_14_8_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/X2OC_14_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/X6SW_14_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/XXY7_14_4_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/YDAX_14_1_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/ZHTH_14_10_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/ZXH4_14_2_1_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/moaning/ZXH4_14_4_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/2PCD_3_9_1_41_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/5XSI_3_11_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/5XSI_3_12_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/5XSI_3_5_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/5XSI_3_6_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/612M_3_15_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/7K3Y_3_13_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/7K3Y_3_15_0_40_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/8QBK_3_13_1_55_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/nose-blowing/9V1B_3_14_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/9V1B_3_5_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/ABXU_3_15_0_43_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/CGFR_3_2_0_46_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/CS0M_3_10_0_57_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/EINE_3_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/F1SJ_3_2_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/HKXC_3_13_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/J96S_3_13_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/J96S_3_6_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/L2IE_3_3_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/PBW0_3_8_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/PBWN_3_14_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/PZHN_3_6_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/QLQX_3_12_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/RO2F_3_8_1_30_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/nose-blowing/SDIP_3_8_0_22_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/nose-blowing/TCAJ_3_11_1_34_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/TFA0_3_15_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/TKSZ_3_12_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/VTPR_3_15_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/VTPR_3_1_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/VTPR_3_9_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/X1FD_3_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/XFVW_3_9_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/XNUL_3_12_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/XP9E_3_8_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/YRG3_3_9_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/ZHTH_3_12_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/ZHTH_3_2_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/ZP5P_3_8_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/nose-blowing/ZQYD_3_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/1IYE_10_2_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/2FYX_10_8_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/5TGS_10_9_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/5X5N_10_5_1_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/93XU_10_9_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/A8AF_10_1_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/A8AF_10_6_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/AZVZ_10_2_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/BFWF_10_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/BMSR_10_2_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/CKN0_10_6_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/DQV0_10_6_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/FMZ1_10_8_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/FOO6_10_2_1_37_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/FOO6_10_5_1_37_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/HEVI_10_2_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/HEVI_10_5_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/HH81_10_1_0_53_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/HQ1C_10_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/J2RI_10_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/MD7Y_10_1_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/MD7Y_10_9_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/PBW0_10_1_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/PBW0_10_6_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/Q9W3_10_8_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/QZXV_10_4_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/SDIP_10_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/TP1C_10_3_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/TP1C_10_4_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/U3C2_10_7_1_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/W27V_10_10_1_42_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/XMTK_10_2_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/XMTK_10_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/YDAX_10_7_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/panting/YDAX_10_8_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/2G2F_15_13_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/2G2F_15_9_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/3R4N_15_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/5QDM_15_12_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/5QDM_15_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/77AY_15_7_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/7IOA_15_11_1_33_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/screaming/8QBK_15_15_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/A8AF_15_3_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/AR80_15_13_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/AR80_15_14_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/GZAE_15_6_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/GZAE_15_9_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/H68F_15_7_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/H68F_15_8_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/I850_15_7_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/IFJ0_15_10_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/IPBF_15_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/IPBF_15_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/KW7F_15_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/KW7F_15_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/MEK8_15_1_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/MEK8_15_6_0_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/OZDT_15_12_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/OZDT_15_15_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/PPH8_15_15_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/PPH8_15_6_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/PPH8_15_9_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/PZ73_15_2_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/QLQX_15_15_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/QZXV_15_10_1_23_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/screaming/QZXV_15_2_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/RDB6_15_2_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/SDIP_15_10_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/SDIP_15_1_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/SDIP_15_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/UDVO_15_1_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/screaming/UDVO_15_6_0_25_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/screaming/W268_15_11_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/W268_15_2_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/X2OC_15_3_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/ZQYD_15_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/screaming/ZQYD_15_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/36OW_7_4_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/39HV_7_12_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/5RU4_7_10_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/854Y_7_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/8ZJP_7_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/9V1B_7_2_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/A4SA_7_2_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/A9YF_7_3_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/ABXU_7_3_0_43_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/C4DX_7_9_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/CMRM_7_1_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/COQR_7_12_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/COQR_7_7_0_19_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sighing/EMRF_7_10_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/ENPS_7_9_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/FX0X_7_9_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/H9PV_7_8_0_22_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sighing/HKXC_7_5_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/JCS7_7_2_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/KBWI_7_12_0_35_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/LJXO_7_8_0_19_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sighing/LS5X_7_4_0_31_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/LZSY_7_1_1_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/NSAW_7_1_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/O5QY_7_8_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/P7KH_7_6_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/PBWN_7_2_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/PTNA_7_14_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/PTNA_7_8_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/Q8PL_7_12_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/Q8PL_7_1_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/RAX5_7_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/S3A1_7_7_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/S3O5_7_6_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/SJ5T_7_2_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/TPL4_7_14_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/U2LU_7_8_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/VOAV_7_4_0_49_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/XFVW_7_11_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/XMTK_7_13_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/YDV9_7_8_0_46_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/YDW5_7_7_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/YI3M_7_3_0_18_1_0_0.wav": {
+"D-013V": 1
+},
+"zh/sighing/ZHTH_7_15_0_24_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sighing/ZXH4_7_13_0_27_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/086N_13_6_1_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/3R4N_13_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/612M_13_10_0_18_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/612M_13_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/6WFF_13_5_0_37_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/70W1_13_6_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/7IOA_13_11_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/A8AF_13_6_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/A8AF_13_9_0_20_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/BYGU_13_14_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/BYGU_13_7_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/G16I_13_12_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/G16I_13_15_0_19_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/GF5B_13_2_1_46_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/GF5B_13_5_1_46_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/HH81_13_6_0_53_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/HH81_13_9_0_53_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/HKXC_13_11_0_22_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/IFJ0_13_12_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/IFJ0_13_15_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/IFJ0_13_2_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/IFJ0_13_5_0_30_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/IPBF_13_6_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/IPBF_13_9_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/L7T0_13_3_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/L7T0_13_4_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/LHCB_13_13_1_44_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/LHCB_13_14_1_44_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/LHCB_13_7_1_44_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/O3JC_13_1_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/O3JC_13_6_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/ODB7_13_1_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/ODB7_13_6_0_28_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/sneezing/ODB7_13_9_0_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/PBWN_13_11_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/PBWN_13_4_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/RDB6_13_1_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/RDB6_13_6_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/RDB6_13_9_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/SGFN_13_15_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/X2OC_13_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/XFYG_13_14_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/XFYG_13_6_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/sneezing/XFYG_13_9_1_28_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/0DYI_6_11_1_45_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/0V9J_6_14_1_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/365V_6_2_1_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/3JO1_6_10_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/5T1Q_6_4_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/5XSI_6_15_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/5XSI_6_4_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/612M_6_8_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/71BK_6_5_0_24_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/71OW_6_8_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/7BCZ_6_10_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/7IOA_6_14_1_33_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/8HZZ_6_12_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/8HZZ_6_3_1_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/8QBK_6_6_1_55_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/9NVL_6_13_0_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/BK01_6_13_1_38_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/CMRM_6_10_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/CMRM_6_2_0_26_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/ENPS_6_2_0_37_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/FQDI_6_6_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/G8LD_6_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/GF5B_6_14_1_46_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/GUAK_6_13_1_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/HKXC_6_6_0_22_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/HPEK_6_9_0_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/IHT4_6_15_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/IHT4_6_4_0_34_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/NSAW_6_2_1_32_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/O3JC_6_13_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/O5V5_6_15_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/OLO9_6_5_1_53_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/PBWN_6_1_0_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/PPH8_6_10_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/Q19E_6_15_1_18_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/QHOC_6_13_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/QHOC_6_5_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/RX3H_6_11_0_28_1_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/RX3H_6_7_0_28_1_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/S3A1_6_4_0_21_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/TKSZ_6_13_1_30_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/TLPA_6_4_1_35_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/VOAV_6_7_0_49_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/WVQW_6_11_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/YYLP_6_8_1_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/throat-clearing/Z4K3_6_3_0_20_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/3JO1_5_12_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/3JO1_5_13_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/3JO1_5_1_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/3JO1_5_3_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/3JO1_5_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/3JO1_5_7_0_23_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/yawning/3JO1_5_8_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/3JO1_5_9_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/5VVY_5_3_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/5VVY_5_5_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/5VVY_5_6_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/5VVY_5_7_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/5VVY_5_8_0_19_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/82GZ_5_10_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/82GZ_5_12_0_36_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/91D1_5_13_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/91D1_5_8_0_25_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/HEVI_5_13_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/HEVI_5_14_0_39_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/yawning/HEVI_5_15_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/HEVI_5_1_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/HEVI_5_2_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/HEVI_5_7_0_39_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/LDC5_5_1_1_40_0_0_0.wav": {
+"D-013V": 0
+},
+"zh/yawning/LDC5_5_4_1_40_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/PZHN_5_12_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/PZHN_5_13_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/PZHN_5_14_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/PZHN_5_1_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/PZHN_5_3_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/PZHN_5_4_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/PZHN_5_5_0_29_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/QHOC_5_11_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/QHOC_5_13_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/QHOC_5_14_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/QHOC_5_2_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/QHOC_5_4_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/QHOC_5_7_0_23_0_0_0.wav": {
+"D-013V": 1
+},
+"zh/yawning/QHOC_5_9_0_23_0_0_0.wav": {
+"D-013V": 1
+}
+},
+"rounds": [
+{
+"commit": "3adbf758",
+"date": "2026-12-24",
+"n": 1272,
+"note": "",
+"pass": 1114,
+"round": "D-013V"
+}
+],
+"suite": "media-cap-nonverbal"
+}

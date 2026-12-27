@@ -1,0 +1,359 @@
+# 名胜、景点、地标、机场车站、街区（中文名<TAB>英文通行写法[<TAB>其他英文写法…]）。D-006E 手写，另并入 tests/kaggle/vnx/add_landmarks.py 的 ZH/EN 表
+# 中国大陆
+# 常用简称
+加州	California
+德州	Texas
+佛州	Florida
+麻省	Massachusetts
+宾州	Pennsylvania
+华府	Washington, D.C.
+华盛顿	Washington
+旧金山	San Francisco
+三藩市	San Francisco
+湾区	the Bay Area
+洛城	Los Angeles
+纽约	New York
+东京	Tokyo
+大阪	Osaka
+京都	Kyoto
+首尔	Seoul
+汉城	Seoul
+曼谷	Bangkok
+河内	Hanoi
+苏州	Suzhou
+福州	Fuzhou
+泰州	Taizhou
+台州	Taizhou
+故宫博物院	the Palace Museum
+八达岭	Badaling
+慕田峪长城	the Mutianyu Great Wall
+慕田峪	Mutianyu
+司马台长城	the Simatai Great Wall
+居庸关	Juyongguan Pass
+山海关	Shanhaiguan Pass
+嘉峪关	Jiayuguan Pass
+国家博物馆	the National Museum of China
+中国国家博物馆	the National Museum of China
+人民大会堂	the Great Hall of the People
+毛主席纪念堂	the Mausoleum of Mao Zedong
+前门大街	Qianmen Street
+大栅栏	Dashilan
+国贸	Guomao
+中关村	Zhongguancun
+望京	Wangjing
+奥林匹克公园	the Olympic Park
+环球影城	Universal Studios
+北京环球影城	Universal Beijing Resort
+上海迪士尼	Shanghai Disneyland
+上海迪士尼乐园	Shanghai Disneyland
+香港迪士尼	Hong Kong Disneyland
+陆家嘴	Lujiazui
+上海中心大厦	the Shanghai Tower
+上海中心	the Shanghai Tower
+金茂大厦	the Jin Mao Tower
+环球金融中心	the Shanghai World Financial Center
+城隍庙	the City God Temple
+田子坊	Tianzifang
+新天地	Xintiandi
+静安寺	Jing'an Temple
+徐家汇	Xujiahui
+朱家角	Zhujiajiao
+七宝古镇	Qibao Ancient Town
+人民广场	People's Square
+虹桥火车站	Shanghai Hongqiao Railway Station
+虹桥站	Hongqiao Station
+虹桥机场	Hongqiao Airport
+浦东机场	Pudong Airport
+首都机场	Beijing Capital Airport
+大兴机场	Daxing Airport
+白云机场	Baiyun Airport
+宝安机场	Bao'an Airport
+双流机场	Shuangliu Airport
+天府机场	Tianfu Airport
+萧山机场	Xiaoshan Airport
+禄口机场	Lukou Airport
+咸阳机场	Xianyang Airport
+江北机场	Jiangbei Airport
+长水机场	Changshui Airport
+凤凰机场	Phoenix Airport
+赤鱲角机场	Hong Kong International Airport
+桃园机场	Taoyuan Airport
+北京南站	Beijing South Railway Station
+北京西站	Beijing West Railway Station
+广州南站	Guangzhou South Railway Station
+深圳北站	Shenzhen North Railway Station
+灵隐寺	Lingyin Temple
+雷峰塔	Leifeng Pagoda
+苏堤	the Su Causeway
+千岛湖	Qiandao Lake
+西溪湿地	Xixi Wetland
+留园	the Lingering Garden
+狮子林	the Lion Grove Garden
+虎丘	Tiger Hill
+同里	Tongli
+西塘	Xitang
+平遥古城	the Ancient City of Pingyao
+平遥	Pingyao
+云冈石窟	the Yungang Grottoes
+五台山	Mount Wutai
+悬空寺	the Hanging Temple
+秦始皇陵	the Mausoleum of Qin Shi Huang
+华清池	Huaqing Palace
+西安城墙	the Xi'an City Wall
+大唐不夜城	Datang Everbright City
+黄鹤楼	the Yellow Crane Tower
+岳阳楼	Yueyang Tower
+滕王阁	the Pavilion of Prince Teng
+庐山	Mount Lu
+武当山	Mount Wudang
+三峡	the Three Gorges
+长江三峡	the Three Gorges
+三峡大坝	the Three Gorges Dam
+青城山	Mount Qingcheng
+锦里	Jinli
+春熙路	Chunxi Road
+太古里	Taikoo Li
+大熊猫基地	the Giant Panda Base
+成都大熊猫繁育研究基地	the Chengdu Research Base of Giant Panda Breeding
+解放碑	Jiefangbei
+磁器口	Ciqikou
+武隆	Wulong
+黄果树瀑布	Huangguoshu Waterfall
+石林	the Stone Forest
+泸沽湖	Lugu Lake
+香格里拉	Shangri-La
+梅里雪山	Meili Snow Mountain
+纳木错	Namtso
+大昭寺	the Jokhang Temple
+珠穆朗玛峰	Mount Everest
+珠峰	Everest
+青海湖	Qinghai Lake
+茶卡盐湖	Chaka Salt Lake
+月牙泉	Crescent Lake
+鸣沙山	Mingsha Mountain
+天山天池	Tianchi Lake
+喀纳斯	Kanas
+阳朔	Yangshuo
+龙脊梯田	the Longji Rice Terraces
+亚龙湾	Yalong Bay
+蜈支洲岛	Wuzhizhou Island
+天涯海角	Tianya Haijiao
+长白山	Changbai Mountain
+雪乡	Snow Town
+冰雪大世界	Harbin Ice and Snow World
+圣索菲亚大教堂	Saint Sophia Cathedral
+避暑山庄	the Mountain Resort
+承德避暑山庄	the Chengde Mountain Resort
+北戴河	Beidaihe
+蓬莱阁	Penglai Pavilion
+崂山	Mount Lao
+八大关	Badaguan
+曲阜	Qufu
+孔庙	the Temple of Confucius
+武夷山	Mount Wuyi
+土楼	the Tulou
+福建土楼	the Fujian Tulou
+南普陀寺	Nanputuo Temple
+普陀山	Mount Putuo
+九华山	Mount Jiuhua
+婺源	Wuyuan
+宏村	Hongcun
+西递	Xidi
+凤凰古城	Fenghuang Ancient Town
+天门山	Tianmen Mountain
+橘子洲	Orange Isle
+岳麓山	Mount Yuelu
+世界之窗	Window of the World
+欢乐谷	Happy Valley
+长隆	Chimelong
+广州塔	the Canton Tower
+小蛮腰	the Canton Tower
+沙面	Shamian Island
+珠江	the Pearl River
+长江	the Yangtze River
+黄河	the Yellow River
+雅鲁藏布江	the Yarlung Tsangpo River
+塔克拉玛干沙漠	the Taklamakan Desert
+戈壁滩	the Gobi Desert
+# 港澳台
+尖沙咀	Tsim Sha Tsui
+铜锣湾	Causeway Bay
+旺角	Mong Kok
+兰桂坊	Lan Kwai Fong
+星光大道	the Avenue of Stars
+天坛大佛	the Tian Tan Buddha
+大屿山	Lantau Island
+天星小轮	the Star Ferry
+威尼斯人	the Venetian
+澳门威尼斯人	the Venetian Macao
+议事亭前地	Senado Square
+妈阁庙	A-Ma Temple
+台北故宫	the National Palace Museum
+故宫南院	the National Palace Museum Southern Branch
+西门町	Ximending
+士林夜市	Shilin Night Market
+九份	Jiufen
+垦丁	Kenting
+太鲁阁	Taroko Gorge
+# 日本
+东京塔	Tokyo Tower
+东京晴空塔	Tokyo Skytree
+晴空塔	Tokyo Skytree
+浅草寺	Sensoji Temple	Senso-ji
+涩谷	Shibuya
+新宿	Shinjuku
+银座	Ginza
+秋叶原	Akihabara
+原宿	Harajuku
+六本木	Roppongi
+池袋	Ikebukuro
+上野公园	Ueno Park
+明治神宫	Meiji Shrine
+东京迪士尼	Tokyo Disneyland
+迪士尼海洋	Tokyo DisneySea
+伏见稻荷大社	Fushimi Inari Shrine
+清水寺	Kiyomizu-dera
+金阁寺	Kinkaku-ji	the Golden Pavilion
+岚山	Arashiyama
+奈良公园	Nara Park
+东大寺	Todai-ji
+大阪城	Osaka Castle
+道顿堀	Dotonbori
+心斋桥	Shinsaibashi
+环球影城日本	Universal Studios Japan
+姬路城	Himeji Castle
+箱根	Hakone
+镰仓	Kamakura
+富士急乐园	Fuji-Q Highland
+成田机场	Narita Airport
+羽田机场	Haneda Airport
+关西机场	Kansai Airport
+北海道	Hokkaido
+冲绳	Okinawa
+# 韩国、东南亚
+景福宫	Gyeongbokgung Palace
+明洞	Myeongdong
+弘大	Hongdae
+江南区	Gangnam
+南山塔	N Seoul Tower
+首尔塔	N Seoul Tower
+济州岛	Jeju Island
+仁川机场	Incheon Airport
+海云台	Haeundae
+下龙湾	Ha Long Bay
+还剑湖	Hoan Kiem Lake
+会安	Hoi An
+会安古镇	Hoi An Ancient Town
+岘港	Da Nang
+芽庄	Nha Trang
+富国岛	Phu Quoc
+胡志明市	Ho Chi Minh City
+西贡	Saigon
+湄公河	the Mekong River
+大皇宫	the Grand Palace
+玉佛寺	the Temple of the Emerald Buddha	Wat Phra Kaew
+卧佛寺	Wat Pho
+郑王庙	Wat Arun
+考山路	Khao San Road
+普吉岛	Phuket
+芭提雅	Pattaya
+苏梅岛	Koh Samui
+清迈	Chiang Mai
+清莱	Chiang Rai
+素万那普机场	Suvarnabhumi Airport
+琅勃拉邦	Luang Prabang
+万象	Vientiane
+塔銮	Pha That Luang
+万荣	Vang Vieng
+光西瀑布	Kuang Si Falls
+吴哥窟	Angkor Wat
+暹粒	Siem Reap
+金边	Phnom Penh
+蒲甘	Bagan
+仰光大金塔	the Shwedagon Pagoda
+滨海湾金沙	Marina Bay Sands
+鱼尾狮	the Merlion
+圣淘沙	Sentosa
+牛车水	!Chinatown
+樟宜机场	Changi Airport
+巴厘岛	Bali
+长滩岛	Boracay
+# 世界其他
+自由女神	the Statue of Liberty
+白宫	the White House
+五角大楼	the Pentagon
+华尔街	Wall Street
+百老汇	Broadway
+第五大道	Fifth Avenue
+大都会博物馆	the Met	the Metropolitan Museum of Art
+硅谷	Silicon Valley
+拉斯维加斯	Las Vegas
+迪士尼乐园	Disneyland
+迪士尼世界	Disney World
+环球影城好莱坞	Universal Studios Hollywood
+吉萨金字塔	the Pyramids of Giza
+狮身人面像	the Great Sphinx	the Sphinx
+比萨斜塔	the Leaning Tower of Pisa
+威尼斯	Venice
+圣马可广场	St. Mark's Square
+梵蒂冈	the Vatican	Vatican City
+圣彼得大教堂	St. Peter's Basilica
+许愿池	the Trevi Fountain
+特雷维喷泉	the Trevi Fountain
+凯旋门	the Arc de Triomphe
+巴黎圣母院	Notre-Dame	Notre Dame
+凡尔赛宫	the Palace of Versailles	Versailles
+香榭丽舍大街	the Champs-Élysées	Champs-Elysees
+蒙马特	Montmartre
+塞纳河	the Seine
+伦敦眼	the London Eye
+伦敦塔桥	Tower Bridge
+塔桥	Tower Bridge
+大英博物馆	the British Museum
+威斯敏斯特教堂	Westminster Abbey
+巨石阵	Stonehenge
+新天鹅堡	Neuschwanstein Castle
+勃兰登堡门	the Brandenburg Gate
+柏林墙	the Berlin Wall
+圣家堂	the Sagrada Família	Sagrada Familia
+阿尔罕布拉宫	the Alhambra
+红场	Red Square
+克里姆林宫	the Kremlin
+圣托里尼	Santorini
+帕特农神庙	the Parthenon
+少女峰	the Jungfrau
+马丘比丘	Machu Picchu
+基督像	Christ the Redeemer
+复活节岛	Easter Island
+迪拜塔	the Burj Khalifa
+哈利法塔	the Burj Khalifa
+帆船酒店	the Burj Al Arab
+佩特拉	Petra
+马尔代夫	the Maldives
+大溪地	Tahiti
+夏威夷	Hawaii
+黄金海岸	the Gold Coast
+悉尼歌剧院	the Sydney Opera House
+悉尼海港大桥	the Sydney Harbour Bridge
+乌鲁鲁	Uluru
+艾尔斯岩	Ayers Rock
+大洋路	the Great Ocean Road
+皇后镇	Queenstown
+米尔福德峡湾	Milford Sound
+落基山脉	the Rocky Mountains
+班夫	Banff
+尼亚加拉瀑布	Niagara Falls
+维多利亚瀑布	Victoria Falls
+乞力马扎罗山	Mount Kilimanjaro
+撒哈拉沙漠	the Sahara	the Sahara Desert
+亚马逊雨林	the Amazon rainforest
+阿尔卑斯山	the Alps
+喜马拉雅山	the Himalayas
+喜马拉雅山脉	the Himalayas
+地中海	the Mediterranean
+太平洋	the Pacific Ocean	the Pacific
+大西洋	the Atlantic Ocean	the Atlantic
+印度洋	the Indian Ocean
+北极	the Arctic	the North Pole
+南极	Antarctica	the South Pole
+
