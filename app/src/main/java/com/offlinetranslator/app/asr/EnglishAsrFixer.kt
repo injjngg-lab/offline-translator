@@ -94,12 +94,38 @@ object EnglishAsrFixer {
         return "$h:${m.toString().padStart(2, '0')}"
     }
 
+    // G5（12-27）：字母加数字的型号被念成单词（ET five T、MU five seven three five、SU seven Pro）→ ET5T、MU5735、SU7 Pro。
+    // 只改三种：① 字母 + 一个数字词 + 单个大写字母；② 两到四个大写字母 + 两个以上数字词；③ 两到四个大写字母 + 一个数字词，
+    // 后面是句末/标点或 Pro/Max/Plus 这类型号后缀。AD、PM、OK、TV、US 这类本身是词或缩写的不算（AD one 不改）。和 app_chain.py 同步
+    private val MW = mapOf("zero" to "0", "oh" to "0", "one" to "1", "two" to "2", "three" to "3", "four" to "4", "five" to "5",
+        "six" to "6", "seven" to "7", "eight" to "8", "nine" to "9")
+    private const val MW1 = "(?:one|two|three|four|five|six|seven|eight|nine)"
+    private const val MWN = "(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
+    private val MODEL_STOP = setOf("AD", "BC", "AM", "PM", "OK", "TV", "US", "UK", "EU", "UN", "ID", "IT", "OR", "IN", "ON", "AT", "NO",
+        "SO", "UP", "IS", "AS", "BY", "OF", "TO", "DO", "GO", "ME", "MY", "WE", "HE", "BE", "HI", "AN", "IF", "OH")
+    private val MODEL_EN = Regex(
+        "\\b([A-Z]{1,4})[ -]($MW1)[ -]([B-HJ-Z])\\b(?!['’]\\w)" +
+            "|\\b([A-Z]{2,4})[ -]($MW1(?:[ -]$MWN){1,15})\\b" +
+            "|\\b([A-Z]{2,4})[ -]($MW1)(?=\\s*(?:[.,!?;:]|$)|[ -](?:Pro|Max|Plus|Ultra|Mini|Lite|Turbo)\\b)"
+    )
+
+    internal fun modelsEn(t: String): String = MODEL_EN.replace(t) { m ->
+        val g = m.groupValues
+        if (g[1].isNotEmpty()) {
+            if (g[1] == "I" || g[1] == "A" || g[1] in MODEL_STOP) m.value else g[1] + MW[g[2].lowercase()] + g[3]
+        } else {
+            val k = if (g[4].isNotEmpty()) 4 else 6
+            if (g[k] in MODEL_STOP) m.value else g[k] + g[k + 1].split(' ', '-').joinToString("") { MW[it.lowercase()]!! }
+        }
+    }
+
     fun fix(text: String): String {
         if (text.isEmpty()) return text
         var t = text
         for ((re, rep) in NAME_RULES) t = re.replace(t, rep)
         for ((re, rep) in MISHEARD) t = re.replace(t, rep)
         t = dropEchoes(t)
+        t = modelsEn(t)
         if (!t.any { it.isDigit() }) return t
         val times = LinkedHashSet<String>()
         for (re in TIME_RULES) {

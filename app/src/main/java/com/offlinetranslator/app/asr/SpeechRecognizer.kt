@@ -610,10 +610,19 @@ class SpeechRecognizer(
     /** 每个识别器开了几个线程，解码时报给 [com.offlinetranslator.app.core.CpuShare]，翻译让出这些核（TinyASR 也一样） */
     private val recThreads = java.util.Collections.synchronizedMap(java.util.WeakHashMap<AsrEngine, Int>())
 
+    /**
+     * B4（12-27）：认“我的词表”的识别器 → 它认的语言（英语 VoxNexus、越南语 Zipformer 当热词；韩语、老挝 TinyASR 当上下文偏向）。
+     * 整张新词表不给（英语 782 条时普通录音错字 12.79→13.01%，还冒出 Rome→room），只给用户自己加的这种语言的词，最多 [USER_HOT_MAX] 个。
+     */
+    private val userHotLang = java.util.Collections.synchronizedMap(java.util.WeakHashMap<AsrEngine, Lang>())
+
     private fun decodeOnce(rec: AsrEngine, samples: FloatArray): OfflineRecognizerResult =
         com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）", samples.size) {
             com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[rec] ?: 2) {
-                rec.decode(samples, if (AdultContext.forced) intimateHotwords[rec] else null)
+                val intimate = AdultContext.forced
+                val user = userHotLang[rec]?.let { userHotwords(com.offlinetranslator.app.mt.UserWords.all, it, intimate) }
+                val hot = listOfNotNull(if (intimate) intimateHotwords[rec] else null, user).filter { it.isNotEmpty() }.joinToString("/")
+                rec.decode(samples, hot.ifEmpty { null })
             }
         }
 
@@ -848,11 +857,20 @@ class SpeechRecognizer(
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)
         if (pack.id in ModelCatalog.NEMO_FEAT128) config.featConfig = FeatureConfig(featureDim = 128)   // D-013L：HAAS 日语 v1.5
         if (pack.id in ModelCatalog.NEMO_FEAT64) config.featConfig = FeatureConfig(featureDim = 64)   // D-001R：GigaAM 多语 v2（俄语高质量档）
+        var userHot: Lang? = null
         if (pack.id == ModelCatalog.ASR_EN_VNX.id) {
             // D-001E（12-20 英语专项，快速档）：VoxNexus 英语改束搜索（贪心→束宽 [ModelCatalog.EN_VNX_BEAM]）。
             // 真人 1000 句 安静/外放/嘈杂 18.1/34.2/47.1 → 17.5/33.3/44.8%，日常口语 22.3→21.0%；24M 小模型，多花的时间很少
             config.decodingMethod = "modified_beam_search"
             config.maxActivePaths = ModelCatalog.EN_VNX_BEAM
+            // B4（12-27）：我的词表当热词。词表文件按模型 tokens.txt 生成（tests/bench/gen_vnx_bpe_vocab.py）；没有热词时结果和原来逐句一样
+            runCatching {
+                val vocab = models.assetFile("asr/voxnexus-en-24m.bpe.vocab")
+                modelConfig.modelingUnit = "bpe"
+                modelConfig.bpeVocab = vocab.path
+                config.hotwordsScore = 2.0f
+                userHot = Lang.EN
+            }.onFailure { android.util.Log.w("SpeechRecognizer", "英语热词词表加载失败，我的词表不进识别", it) }
         }
         var viHot: String? = null
         if (pack.id == ModelCatalog.ASR_VI.id) {
@@ -870,6 +888,7 @@ class SpeechRecognizer(
                 modelConfig.modelingUnit = "bpe"
                 modelConfig.bpeVocab = vocab.path
                 viHot = hotwordsArg(hot.readLines())
+                userHot = Lang.VI
             }.onFailure { android.util.Log.w("SpeechRecognizer", "越南语热词加载失败，使用普通解码", it) }
         }
         com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
@@ -896,6 +915,7 @@ class SpeechRecognizer(
         }
         recThreads[rec] = nThreads
         viHot?.let { intimateHotwords[rec] = it }
+        userHot?.let { userHotLang[rec] = it }
         return rec
     }
 
@@ -919,6 +939,7 @@ class SpeechRecognizer(
         }
         tinyGuard.worked()
         recThreads[e] = threads
+        userHotLang[e] = lang ?: if (pack.id == ModelCatalog.ASR_LO_TINY.id) Lang.LO else Lang.KO
         com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 ${pack.id}", "ms" to (System.nanoTime() - t0) / 1_000_000))
         return e
     }
@@ -979,6 +1000,17 @@ class SpeechRecognizer(
         /** Qwen3-ASR 没听出话时会漏出提示词残片（整段只有 user / assistant，或开头带 language Chinese） */
         private val PROMPT_ONLY = Regex("(?i)^[^\\p{L}\\p{N}]*(user|assistant|system)[^\\p{L}\\p{N}]*$")
         private val PROMPT_HEAD = Regex("(?i)^language (none|chinese|cantonese|english|japanese|korean)(?![A-Za-z])\\s*")
+
+        const val USER_HOT_MAX = 40
+
+        /**
+         * 我的词表里这种语言的词 → 识别热词参数（/ 分隔）。只在亲密模式用的词，亲密模式开时才给；越南语模型输出大写，词也转大写；英语只给纯英文字母的（带 é 这类字母词表编不了，整批热词会失效）；
+         * 最多 [USER_HOT_MAX] 个（实测 40 个普通录音不变差，几百个开始变差）。没有就返回 null
+         */
+        fun userHotwords(words: List<com.offlinetranslator.app.mt.UserWords.Word>, lang: Lang, intimate: Boolean): String? =
+            words.asSequence().filter { it.src == lang && (intimate || !it.adult) }
+                .map { it.form.trim().replace('/', ' ') }.filter { it.isNotEmpty() && (lang != Lang.EN || it.all { c -> c.code < 128 }) }
+                .map { if (lang == Lang.VI) it.uppercase() else it }.distinct().take(USER_HOT_MAX).joinToString("/").ifEmpty { null }
 
         /** 热词文件的行 → createStream(hotwords) 的参数（sherpa 用 / 分隔多条；空行、注释去掉） */
         fun hotwordsArg(lines: List<String>): String =

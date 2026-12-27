@@ -11,6 +11,28 @@ import zh_numbers  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CASES = """
+小鹏S九T开起来怎么样
+蔚来ET五T和ET五不是一款车
+我要iPhone十五Pro
+坐K九次列车
+理想L九。
+航班号MU五七三五
+航班号三U八八八五
+登机口在C零九
+A三登机口
+五G网络
+去四S店保养
+三D打印
+HSK三级
+买一件T恤
+DIY一批纪念品
+领先FBI一步
+AI一键生成
+OK一下
+DuitNow二维码
+iPad三个
+GPT四写的
+X一代
 平均价百分之五十一般就这样
 降了百分之五十一
 百分之三点五

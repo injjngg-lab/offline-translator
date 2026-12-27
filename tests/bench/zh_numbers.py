@@ -33,6 +33,19 @@ _YEAR = re.compile(r"(?<![" + _DIG + r"幺])([" + _DIG + r"]{4})(?=年)")
 _CODE = re.compile(r"(?<![" + _DIG + r"十百千万亿第幺点])([零〇幺一二三四五六七八九]{3,})(?![" + _DIG + r"十百千万亿幺])")
 _RUNS = {"一二三四五六七八九"[i:j] for i in range(9) for j in range(i + 3, 10)}
 _RUNS |= {w[::-1] for w in _RUNS}   # 挨着数（三四五个、三二一开始）：约数、数数，不是号码
+# G5（12-27 真机 S九T、ET五T）：字母加数字的型号（车型、手机、航班、座位）。和 ZhNumbers.kt 同步。
+# ① 两边都是字母：一律改（S九T、ET五T、iPhone十五Pro）。
+# ② 只有前面是字母：两位或带“十”的（iPhone十五、MU五七三五）后面不接数字、“十百千万”、量词就改；单独一位要前面是大写字母，
+#    后面只能是结尾、标点、字母或“号型款”（“一”）；二～九只要后面不接数字、“十百千万”、量词，免得 DIY一批、FBI一步、AI一键 被改。
+# ③ 只有后面是单个大写字母（五G、四S店、三D、六E）：前面不能是数字或字母，T恤不算。
+_MD = "零〇幺一二三四五六七八九"
+_MP = r"[\s，。！？、；：,.!?;:）)」』\"'…~-]"
+_MULTI = "(十[一二三四五六七八九]?|[二三四五六七八九]十[一二三四五六七八九]?|[" + _MD + "]{2})"
+_MODEL_BOTH = re.compile(r"(?<=[A-Za-z])(十[一二三四五六七八九]?|[二三四五六七八九]十[一二三四五六七八九]?|[" + _MD + "]{1,2})(?=[A-Za-z])")
+_MODEL_PRE = re.compile(r"(?<=[A-Z])([二三四五六七八九])(?![" + _DIG + r"十百千万亿幺点个只件台部张块元岁天年月倍层位人分维日回腰又])"
+                        r"|(?<=[A-Z])([一幺零〇])(?=" + _MP + r"|$|[A-Za-z号型款])"
+                        r"|(?<=[A-Za-z])" + _MULTI + r"(?![" + _DIG + r"十百千万亿幺点个只件台部张块元岁天年月倍层位人分维腰又])")
+_MODEL_POST = re.compile(r"(?<![" + _DIG + r"十百千万亿幺第点0-9A-Za-z])([一二三四五六七八九])(?=[A-Z](?![A-Za-z]))(?!T恤)")
 _DEC_UNIT = (r"(?:倍|万|亿|公斤|公里|公分|千克|千米|厘米|毫米|毫升|平米|平方|英寸|英里|斤|米|克|吨|升|寸|元|块钱|级|折|度|赫兹|个百分点|G|g|K|k|M|%)")
 _PCT = re.compile(r"百分之([" + _DIG + r"十百]+?)(?:点([" + _DIG + r"]+?))?(?=(?:一[般些样下直起定点旦共])|[^" + _DIG + r"十百千万亿几多]|$)")
 # 小数：零点几、几点几几（钟点的“零五”“四十”先归钟点）、几点几 + 单位
@@ -120,6 +133,20 @@ def _clock_hour(h):
     return str(D[h]) if h in D else str(_sect(h))
 
 
+def models(text):
+    """只做字母加数字型号（S九T → S9T）；日语识别结果也用（M十六ライフル → M16ライフル）"""
+    def code(s):
+        return "".join("1" if c == "幺" else str(D[c]) for c in s)
+
+    def model(m):
+        g = m.group(1) or m.group(2) or m.group(3)
+        return str(_sect(g)) if "十" in g else code(g)
+
+    text = _MODEL_BOTH.sub(model, text)
+    text = _MODEL_PRE.sub(model, text)
+    return _MODEL_POST.sub(lambda m: code(m.group(1)), text)
+
+
 def normalize(text):
     if not text or not re.search(_NUM + "|幺", text):
         return text
@@ -149,6 +176,8 @@ def stream_safe(partial):
 def _normalize(text):
     def code(s):
         return "".join("1" if c == "幺" else str(D[c]) for c in s)
+
+    text = models(text)
 
     def num(s):
         """整数部分：二十三 → 23、八零二 → 802；说不准的返回 None"""
