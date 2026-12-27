@@ -111,6 +111,8 @@ class SmartCut(
     private class Spot(val at: Double, val score: Double)
 
     private val preRoll = if (rule.lang == "zh") PRE_ROLL_ZH else PRE_ROLL
+    /** 段刚开头时回头切要多像句末（中文放低：12-27 真机句末刀从段尾到下刀中位 2.1 秒，回放 24 段对话 0.95→0.8 中位 2.15→1.28 秒，多出的刀盲评切坏率和原来一样） */
+    private val top = if (rule.lang == "zh") TOP_ZH else TOP
     private var frames = 0L
     private var now = 0.0
     private var openFrom = -1.0
@@ -329,7 +331,7 @@ class SmartCut(
         val after = if (any) 1 else rule.wordsAfter
         val units = words.map { rule.units(it.text) }
         val dur = heardTo - openFrom
-        val need = if (any) 0.0 else TOP - (TOP - LOW) * min(max((dur - 4) / 7, 0.0), 1.0)
+        val need = if (any) 0.0 else top - (top - LOW) * min(max((dur - 4) / 7, 0.0), 1.0)
         val out = ArrayList<Spot>()
         for (k in 1 until words.size - after) {
             val next = words[k + 1].start
@@ -391,6 +393,7 @@ class SmartCut(
         const val DRAFT_EVERY = 0.5
         /** 句末把握的门槛：刚开始要很有把握，越长越放宽 */
         const val TOP = 0.95
+        const val TOP_ZH = 0.8
         const val LOW = 0.65
         const val DIP = 0.3
         /** 到这么长必须切 */

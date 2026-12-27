@@ -336,6 +336,7 @@ class SmartCut:
     """逐窗喂说话概率；回调和常数的含义见 SmartCut.kt"""
     PRE_ROLL, CHECK, WAIT_FAST, WAIT_MID, WAIT_SLOW, SCORE_DONE, SCORE_OPEN, SCORE_SPAN = 0.3, 0.2, 0.25, 0.55, 1.3, 0.6, 0.3, 12.0
     HOLD_PRE_ROLL, PAUSE_PATIENCE = 2.0, 0.9
+    TOP_ZH = 0.8
     PRE_ROLL_EN = 1.0   # SmartCut.PRE_ROLL（英语等；中文 PRE_ROLL_ZH = 0.3，另在 SmartLine 多带 0.7 秒）
     MIN_SPEECH, DRAFT_AFTER, DRAFT_EVERY, TOP, LOW, DIP, HARD, LONG_PATIENCE = 0.25, 3.5, 0.5, 0.95, 0.65, 0.3, 16.0, 2.5
 
@@ -343,6 +344,7 @@ class SmartCut:
         self.from_start = from_start
         self.rule, self.ask, self.cut, self.quiet, self.score = rule, ask, cut, quiet, score
         self.pre_roll = self.PRE_ROLL if rule.lang == "zh" else self.PRE_ROLL_EN
+        self.top = self.TOP_ZH if rule.lang == "zh" else self.TOP   # SmartCut.TOP_ZH
         self.frames, self.now, self.open, self.last_cut, self.silence, self.speech_end, self.speech = 0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0
         self.wait, self.pause_asked, self.pause_no, self.next_draft, self.epoch, self.draft_busy, self.long_asked = -1.0, False, 0, 0.0, 0, False, -1.0
         self.rejected, self.long_spots, self.long_next, self.recent = deque(maxlen=32), [], 0, []
@@ -490,7 +492,7 @@ class SmartCut:
         r, out = self.rule, []
         after = 1 if must else r.words_after
         units = [r.units(w[0]) for w in words]
-        need = 0.0 if must else self.TOP - (self.TOP - self.LOW) * min(max((heard_to - self.open - 4) / 7, 0.0), 1.0)
+        need = 0.0 if must else self.top - (self.top - self.LOW) * min(max((heard_to - self.open - 4) / 7, 0.0), 1.0)
         for k in range(1, len(words) - after):
             nxt = words[k + 1][1]
             if nxt - self.open < r.min_seconds or heard_to - nxt < 0.4:
