@@ -30,8 +30,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - 节奏和 caption_bench 的 roll 做法一样（[CaptionCut]）：云端基线出字中位 0.3–0.7 秒。
  * - 灰字用 [LiveCaption.GrayAgreement]：连续两次一致的部分正常显示，新尾巴淡色（不跳，又不多等一拍）。
  * - 识别只有一个“工人”：上一次没识别完，这一拍灰字就跳过；定稿排队，不会丢。
- * - 翻译走 [ConversationController.translateDetached]：按“文档”规则，不进亲密语境（R52★，普通视频不外溢），
- *   也不进对话记录。
+ * - 翻译走 [ConversationController.translateLive] / [ConversationController.translatePolish]，亲密语境跟随亲密模式开关
+ *   （R55，用户 12-24“实时字幕跟随亲密模式开关”，见 ConversationController.captionScope）：开着从第一句起按成人语境，
+ *   关着按“文档”规则（只认这句自己的明确成人说法，普通视频不外溢，R52★）；都不进对话记录。
  * - 声音只在内存里：没定稿的这段最长约 6 秒 + 0.5 秒前置，定稿完就丢（不落盘，用户 12-21）。
  *
  * 线程：[feed] 在内录线程调用；识别、翻译在后台协程；结果通过 [view] 给悬浮窗。
