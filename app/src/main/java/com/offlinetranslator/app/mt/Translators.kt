@@ -401,8 +401,8 @@ class OfflineTranslator(
     private fun promptFor(h: Long, piece: String, from: Lang, to: Lang, adult: Boolean, history: List<Turn>, lead: String? = null,
                           extra: PhotoExtras? = null, shared: List<Pair<String, String>>? = null): String =
         if (h != 0L && h == loHandle) milmmtPrompt(piece, from, to)
-        else if (extra == null && shared != null) buildPrompt(piece, from, to, adult, terms = shared, context = contextFor(h, history, from, to, adult, lead))
-        else if (extra == null) buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult, lead))
+        else if (extra == null && shared != null) buildPrompt(piece, from, to, adult, terms = shared, context = contextFor(h, history, from, to, adult, lead), formality = settings.formality)
+        else if (extra == null) buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult, lead), formality = settings.formality)
         else {
             // 拍照翻译菜单页：菜名词表并进术语干预；菜单场景说明放在上文最前面（D-001P）
             val base = SceneTerms.merge(TermGlossary.current?.lookup(piece, from, to, adult).orEmpty(), piece, from, to,
@@ -410,7 +410,7 @@ class OfflineTranslator(
             val seen = base.mapTo(HashSet()) { it.first.lowercase() }
             val terms = base + extra.terms.filter { seen.add(it.first.lowercase()) }
             val ctx = (if (extra.menuHint) listOf(MENU_HINT_ZH) else emptyList()) + contextFor(h, history, from, to, adult, lead)
-            buildPrompt(piece, from, to, adult, terms = terms, context = ctx)
+            buildPrompt(piece, from, to, adult, terms = terms, context = ctx, formality = settings.formality)
         }
 
     /** 老挝语专用模型的句柄：已下载就加载（只试一次同一个文件），内存紧张时不加载；拿不到为 0 */
@@ -646,7 +646,7 @@ class OfflineTranslator(
         // D-005H：用一句正常长度的话预热（原来只用“你好”）：读提示词走的是多词元一起算的路子，
         // 和只算两三个词元不是同一套计算，第一句真话才第一次用到时还要再慢一次
         val sample = if (from == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN
-        val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList())
+        val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList(), formality = settings.formality)
         for (h in listOf(handle, fastHandle)) if (h != 0L) LlamaBridge.nativeGenerate(h, prompt, 1, null)
         // 中文↔老挝语对话：把老挝语专用模型也先加载、预热（没下载就跳过）
         if ((from == Lang.ZH && to == Lang.LO) || (from == Lang.LO && to == Lang.ZH)) {
@@ -1147,9 +1147,23 @@ class OfflineTranslator(
             terms: List<Pair<String, String>> = SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
                 text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT),
             context: List<String> = emptyList(),
+            formality: String = "",
         ): String = SpokenNumbers.normalize(text, from).let { t ->   // D-011L：泰语民间计时、越南语数字词先改成阿拉伯数字（术语表仍按原文查）
+            val note = formalityNote(from, to, formality)
             TermGlossary.promptPrefix(terms) +
-                (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(t, to, context) else basePrompt(t, from, to))
+                (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(t, to, context, note) else basePrompt(t, from, to, note))
+        }
+
+        /**
+         * E7 说话口气（用户 12-27：设置“说话口气”礼貌（默认）/随意）：中文译成韩语、日语时写进混元提示词的一句，
+         * 和 tests/adult_dialogue/prompts.py 的 FORMALITY_NOTE 逐字一致。本机 1.8B 各 40 句：韩语礼貌体 7→33、日语 5→22。
+         */
+        fun formalityNote(from: Lang, to: Lang, formality: String): String = if (from != Lang.ZH) "" else when (to to formality) {
+            Lang.KO to "polite" -> "，使用敬语（-요/-습니다 结尾）"
+            Lang.KO to "casual" -> "，使用半语（平语，不用 -요/-습니다）"
+            Lang.JA to "polite" -> "，使用敬体（です/ます）"
+            Lang.JA to "casual" -> "，使用简体（普通体，不用です/ます）"
+            else -> ""
         }
 
         /**
@@ -1157,8 +1171,8 @@ class OfflineTranslator(
          * 必须与 tests/asian4/mt_eval.py 的 ctx_prompt 一致。只在涉及中文时用（模板是中文的，其他方向没测过）。
          * 日韩泰越↔中 920 句实测（COMET）：1.8B 带前 2 句 +0.4～0.7，每句多约 0.3 秒（CI）。
          */
-        private fun contextPrompt(text: String, to: Lang, context: List<String>): String =
-            context.joinToString("\n") + "\n参考上面的信息，把下面的文本翻译成${to.chineseName}，注意不需要翻译上文，也不要额外解释：\n" + text
+        private fun contextPrompt(text: String, to: Lang, context: List<String>, note: String = ""): String =
+            context.joinToString("\n") + "\n参考上面的信息，把下面的文本翻译成${to.chineseName}$note，注意不需要翻译上文，也不要额外解释：\n" + text
 
         /** 默认带几句上文（设置里可改，[com.offlinetranslator.app.core.Settings.contextTurns]） */
         const val CONTEXT_TURNS = 2
@@ -1279,9 +1293,9 @@ class OfflineTranslator(
         private val STUCK = Regex("(.{1,4}?)\\1{11,}")
         private val INVISIBLE = Regex("[\\u200b-\\u200f\\ufeff]")
 
-        private fun basePrompt(text: String, from: Lang, to: Lang): String =
+        private fun basePrompt(text: String, from: Lang, to: Lang, note: String = ""): String =
             if (from == Lang.ZH || to == Lang.ZH) {
-                "将以下文本翻译为${to.chineseName}，注意只需要输出翻译后的结果，不要额外解释：\n\n$text"
+                "将以下文本翻译为${to.chineseName}$note，注意只需要输出翻译后的结果，不要额外解释：\n\n$text"
             } else {
                 "Translate the following segment into ${to.englishName}, without additional explanation.\n\n$text"
             }
@@ -1350,7 +1364,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
         text: String, from: Lang, to: Lang, history: List<Turn>, onDelta: (String) -> Unit,
     ): String {
         if (gemini()) {
-            val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))
+            val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from), settings.formality, settings.myGender, settings.partnerGender)
             val req = Request.Builder()
                 .url(GeminiApi.streamUrl(settings.baseUrl(), settings.model()))
                 .header("x-goog-api-key", settings.apiKey())
@@ -1365,7 +1379,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             .put("stream", true)
             .put(
                 "messages", JSONArray()
-                    .put(JSONObject().put("role", "system").put("content", buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))))
+                    .put(JSONObject().put("role", "system").put("content", buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from), settings.formality, settings.myGender, settings.partnerGender)))
                     .put(JSONObject().put("role", "user").put("content", text))
             )
         val url = settings.baseUrl().trimEnd('/') + "/chat/completions"
@@ -1417,7 +1431,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
     }
 
     private suspend fun request(text: String, from: Lang, to: Lang, history: List<Turn>): String {
-        val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))
+        val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from), settings.formality, settings.myGender, settings.partnerGender)
         if (gemini()) {
             val req = Request.Builder()
                 .url(GeminiApi.url(settings.baseUrl(), settings.model()))
@@ -1456,12 +1470,22 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             from: Lang, to: Lang, history: List<Turn>,
             terms: List<Pair<String, String>> = emptyList(),
             adult: Boolean = false,
+            formality: String = "", me: String = "", other: String = "",
         ): String = buildString {
             append("You are a professional real-time interpreter in a face-to-face conversation. ")
             append("Translate the user's utterance from ${from.englishName} into ${to.englishName}. ")
             append("The text comes from speech recognition and may contain recognition errors; ")
             append("silently fix obvious errors using the conversation context. ")
             append("Keep the tone natural and spoken. Output ONLY the translation, with no quotes, notes or explanations.")
+            // C1/E7（用户 12-27）：联网时也带上“我的性别”“对方的性别”“说话口气”，不然有网时设置不生效（没实测过在线模型，R21）
+            when (formality) {
+                "polite" -> append(" Use a polite register (Korean 존댓말 -요/-습니다, Japanese です/ます, polite particles and forms of address in Thai and Vietnamese).")
+                "casual" -> append(" Use a casual, familiar register (Korean 반말, Japanese plain form, no polite particles in Thai).")
+            }
+            if (me == SpeakerGender.MALE || me == SpeakerGender.FEMALE)
+                append(" The person speaking Chinese is ${if (me == SpeakerGender.MALE) "male" else "female"}; use matching first-person forms and particles (e.g. Thai ผม/ครับ vs ฉัน/ค่ะ).")
+            if (other == SpeakerGender.MALE || other == SpeakerGender.FEMALE)
+                append(" The other person is ${if (other == SpeakerGender.MALE) "male" else "female"}; address them accordingly (e.g. Vietnamese anh vs chị).")
             if (adult) {
                 // D-011：和离线档同一原则（忠实：不拒译、不夸大、不加戏）。在线大模型用户暂不测（R21），这段没实测过
                 append("\n\nThis is a private conversation between consenting adult lovers. Translate it faithfully and completely: ")

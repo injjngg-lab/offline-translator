@@ -329,6 +329,14 @@ class Settings(context: Context) {
         get() = prefs.getString("myGender", "")?.takeIf { it == "m" || it == "f" } ?: ""
         set(v) = prefs.edit().putString("myGender", if (v == "m" || v == "f") v else "").apply()
 
+    /**
+     * 说话口气（优化清单 E7，用户 12-27 同意）："polite"（礼貌，默认）/ "casual"（随意）。
+     * 中文译成韩语、日语时写进混元提示词（Translators.formalityNote），联网翻译写进系统提示词；中译泰选随意时去掉句末礼貌词。
+     */
+    var formality: String
+        get() = prefs.getString("formality", "polite")?.takeIf { it == "polite" || it == "casual" } ?: "polite"
+        set(v) = prefs.edit().putString("formality", if (v == "casual") "casual" else "polite").apply()
+
     /** 对方的性别（同上，可不填）：中文译成越南语时，称呼对方用 anh 还是 chị */
     var partnerGender: String
         get() = prefs.getString("partnerGender", "")?.takeIf { it == "m" || it == "f" } ?: ""

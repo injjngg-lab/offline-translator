@@ -170,6 +170,7 @@ fun SettingsScreen(
     var myGender by remember { mutableStateOf(s.myGender) }
     var partnerGender by remember { mutableStateOf(s.partnerGender) }
     var genderMenu by remember { mutableIntStateOf(0) }   // 1 = 我的性别，2 = 对方性别
+    var formality by remember { mutableStateOf(s.formality) }
     var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var showDraftGray by remember { mutableStateOf(s.showDraftGray) }
@@ -256,6 +257,7 @@ fun SettingsScreen(
         w.put(ctxTurns, s.contextTurns) { s.contextTurns = it }
         w.put(myGender, s.myGender) { s.myGender = it }
         w.put(partnerGender, s.partnerGender) { s.partnerGender = it }
+        w.put(formality, s.formality) { s.formality = it }
         w.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
         w.put(showTiming, s.showTiming) { s.showTiming = it }
         w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
@@ -665,6 +667,17 @@ fun SettingsScreen(
                                 onClick = { genderMenu = 2 },
                             ) {
                                 Text(genderName(partnerGender), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            // E7（用户 12-27：说话口气 礼貌（默认）/ 随意）
+                            SettingRow(
+                                title = tr("说话口气"),
+                                subtitle = if (formality == "casual") tr("随意：译成韩语、日语用平语，像跟朋友说话")
+                                    else tr("礼貌：译成韩语、日语用敬语，适合跟陌生人、长辈说话"),
+                                icon = Icons.Outlined.Person,
+                                onClick = { genderMenu = 3 },
+                            ) {
+                                Text(if (formality == "casual") tr("随意") else tr("礼貌"), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
                             // 我的词表（R70，用户 12-22“也可以手动添加”）
@@ -1311,7 +1324,34 @@ fun SettingsScreen(
         )
     }
 
-    if (genderMenu != 0) {
+    if (genderMenu == 3) {
+        AlertDialog(
+            onDismissRequest = { genderMenu = 0 },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(tr("说话口气")) },
+            text = {
+                Column {
+                    listOf("polite", "casual").forEach { v ->
+                        val sel = v == formality
+                        Row(
+                            Modifier.fillMaxWidth().clickable { formality = v; genderMenu = 0 }
+                                .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(if (v == "casual") tr("随意") else tr("礼貌") + tr("（推荐）"), Modifier.weight(1f),
+                                color = if (sel) AppColors.Primary else AppColors.Text)
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { genderMenu = 0 }) { Text(tr("关闭")) } },
+        )
+    }
+
+    if (genderMenu == 1 || genderMenu == 2) {
         val cur = if (genderMenu == 1) myGender else partnerGender
         AlertDialog(
             onDismissRequest = { genderMenu = 0 },

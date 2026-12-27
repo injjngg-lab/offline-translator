@@ -1085,5 +1085,10 @@
  "译成越南语时称呼对方用 anh（男）还是 chị（女）；不填就和以前一样": "Khi dịch sang tiếng Việt, gọi người kia là anh (nam) hay chị (nữ). Để trống thì giữ như cũ",
  "男": "Nam",
  "女": "Nữ",
- "不填": "Không chọn"
+ "不填": "Không chọn",
+ "说话口气": "Giọng điệu",
+ "随意：译成韩语、日语用平语，像跟朋友说话": "Thân mật: dịch sang tiếng Hàn, tiếng Nhật dùng lối nói thường, như nói với bạn bè",
+ "礼貌：译成韩语、日语用敬语，适合跟陌生人、长辈说话": "Lịch sự: dịch sang tiếng Hàn, tiếng Nhật dùng kính ngữ, hợp khi nói với người lạ, người lớn tuổi",
+ "随意": "Thân mật",
+ "礼貌": "Lịch sự"
 }

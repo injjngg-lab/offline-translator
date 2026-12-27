@@ -1,4 +1,5 @@
 """评测用提示词方案。"prod" 必须与 App 当前的 OfflineTranslator.buildPrompt 一致。"""
+import os
 import re
 import sys
 from pathlib import Path
@@ -41,9 +42,26 @@ LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日�
          "ar": ("阿拉伯语", "Arabic")}
 
 
+# E7 说话口气（用户 12-27：设置“说话口气”礼貌（默认）/随意）：中文译成韩语、日语时写进混元提示词，
+# 和 App Translators.formalityNote 逐字一致。本机 1.8B 各 40 句：韩语礼貌体 7→33、日语 5→22（test-records/e7-formality）。
+# 评测里用环境变量 MT_FORMALITY=polite/casual 打开（默认不加，和现在的提示词一样）。
+FORMALITY = os.environ.get("MT_FORMALITY", "")
+FORMALITY_NOTE = {
+    ("ko", "polite"): "，使用敬语（-요/-습니다 结尾）",
+    ("ko", "casual"): "，使用半语（平语，不用 -요/-습니다）",
+    ("ja", "polite"): "，使用敬体（です/ます）",
+    ("ja", "casual"): "，使用简体（普通体，不用です/ます）",
+}
+
+
+def formality_note(s, t, formality=None):
+    f = FORMALITY if formality is None else formality
+    return FORMALITY_NOTE.get((t, f), "") if s == "zh" else ""
+
+
 def base(text, s, t):
     if s == "zh" or t == "zh":
-        return f"将以下文本翻译为{LANGS[t][0]}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
+        return f"将以下文本翻译为{LANGS[t][0]}{formality_note(s, t)}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
     return f"Translate the following segment into {LANGS[t][1]}, without additional explanation.\n\n{text}"
 
 
