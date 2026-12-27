@@ -145,6 +145,7 @@ fun SettingsScreen(
     var silenceAuto by remember { mutableStateOf(s.silenceCustom == null) }
     var silence by remember { mutableFloatStateOf(s.silenceFor(listOf(s.myLang, s.partnerLang))) }
     var pttTail by remember { mutableFloatStateOf(s.pttTailSeconds) }
+    var headsetKey by remember { mutableStateOf(s.headsetKey) }
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
     var readAuto by remember { mutableStateOf(s.readAuto) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
@@ -233,6 +234,7 @@ fun SettingsScreen(
         w.put(voiceEn, s.mimoVoiceEn) { s.mimoVoiceEn = it }
         w.put(if (silenceAuto) null else silence, s.silenceCustom) { s.silenceCustom = it }
         w.put(pttTail, s.pttTailSeconds) { s.pttTailSeconds = it }
+        w.put(headsetKey, s.headsetKey) { s.headsetKey = it; com.offlinetranslator.app.audio.HeadsetButton.onSettingChanged() }
         w.put(speed, s.ttsSpeed) { s.ttsSpeed = it }
         w.put(readAuto, s.readAuto) { s.readAuto = it }
         // 和对话页的“朗读”一样：打开时先把朗读模型加载好，关掉时停掉正在念的
@@ -438,6 +440,15 @@ fun SettingsScreen(
                                 valueRange = 0f..1f,
                                 steps = 9,
                                 valueText = tr("%.1f 秒").format(pttTail),
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("耳机按键开始/停止说话"),
+                                subtitle = if (headsetKey) tr("有线耳机中间键、蓝牙耳机播放键按一下开始听，再按一下停止；离开对话页后按键照旧控制音乐")
+                                else tr("耳机按键不管收音，只能在手机上点按钮"),
+                                icon = Icons.Outlined.Headphones,
+                                checked = headsetKey,
+                                onCheckedChange = { headsetKey = it },
                             )
                         }
 

@@ -972,6 +972,26 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /** 普通对话（两个按钮）上次听的是哪一方：耳机按键开始时接着听这一方（[headsetPress]） */
+    @Volatile private var lastSide: Side? = null
+
+    /**
+     * 耳机按一下（E8，R104）：正在听就停止，没在听就开始（听哪一方见 [HeadsetKey.startSide]）。
+     * 返回 true = 开始听，false = 停止。按住说话的“按住”状态不归耳机管，这里只做点一下开/关。
+     */
+    fun headsetPress(): Boolean {
+        val s = _state.value
+        val listening = s.activeSide != null || s.autoListening
+        if (listening) {
+            stopListening()
+            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("headset", mapOf("action" to "stop")) }
+            return false
+        }
+        startListening(HeadsetKey.startSide(listenMode, autoMode, lastSide))
+        runCatching { com.offlinetranslator.app.diag.DiagJournal.record("headset", mapOf("action" to "start")) }
+        return true
+    }
+
     /** 按住说话进行中（R54）：手指按着按钮。只在收音线程外读写，[userSpeaking] 用它决定压着朗读、并句 */
     @Volatile private var pushToTalk = false
     /** 按住说话松手后结束收音的那一轮（[pressEnd]）；它收音彻底结束时置 [pttEnded] */
@@ -1076,6 +1096,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             androidx.core.content.ContextCompat.checkSelfPermission(appContext, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
             onNeedMic?.invoke() == true
         ) return
+        if (side != null && !listenMode) lastSide = side
         if (warmedAt == 0L) rewarm()
         refreshEar()
         // 耳机同传：正在听时重新开始（换语言等）不打断还没念完的（每句都要念完，用户 12-24“旧的跳过不行”）

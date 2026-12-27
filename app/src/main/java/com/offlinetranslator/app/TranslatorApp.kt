@@ -36,6 +36,8 @@ class TranslatorApp : Application() {
         models = ModelManager(this, settings)
         downloads = DownloadCenter(this, models)
         controller = ConversationController(this, settings, models)
+        // 耳机按键开始/停止说话（E8）
+        com.offlinetranslator.app.audio.HeadsetButton.init(this, settings, controller)
         // 切到其他应用、锁屏时继续听和翻译（R48）：开始听时启动前台服务
         controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
         // 加密库界面线程也可能用到（懒加载带锁），保持普通优先级，免得界面线程反过来等低优先级线程

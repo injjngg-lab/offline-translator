@@ -1078,5 +1078,8 @@
  "（推荐）": " (recommended)",
  "不参考": "Off",
  "前 {0} 句": "Last {0}",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests"
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
+ "耳机按键开始/停止说话": "Start/stop with headset button",
+ "有线耳机中间键、蓝牙耳机播放键按一下开始听，再按一下停止；离开对话页后按键照旧控制音乐": "Press the middle button on wired earphones or play on Bluetooth earphones to start listening, press again to stop; outside the conversation page the button controls music as usual",
+ "耳机按键不管收音，只能在手机上点按钮": "The headset button doesn't control listening; tap the buttons on the phone"
 }
