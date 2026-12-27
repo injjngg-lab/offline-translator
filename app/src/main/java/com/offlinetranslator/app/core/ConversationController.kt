@@ -235,6 +235,13 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private fun saveHistory(job: suspend () -> Unit) { historyQueue.trySend(job) }
 
+    /** 等排在前面的记录写完（整机测试用：clear() 另起一段是排队异步做的，测试直接往记录里写之前先等它做完，免得新的一段插到中间） */
+    internal suspend fun awaitHistory() {
+        val done = CompletableDeferred<Unit>()
+        historyQueue.trySend { done.complete(Unit) }
+        withTimeoutOrNull(10_000) { done.await() }
+    }
+
     // 识别可能和翻译同时跑：大编码器最多 4 线程，小转写器最多 2 线程（按模型分，见 SpeechRecognizer.threadsFor）
     private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { SpeechRecognizer.threadCap(settings.threads) }
         .apply { enAsrMode = { settings.enAsrMode }; enNoisyFast = { settings.enNoisyFast }; inputGain = { capture?.takeIf { it.isRunning }?.inputBoost ?: 1f }; inputSnrRaw = { capture?.takeIf { it.isRunning }?.segmentSnrRaw ?: Float.NaN } }
