@@ -158,13 +158,17 @@ class NewWords:
             return text, []
         if _PH.search(text):
             return self._mix_pl(text, src, tgt, intimate, rest), []
-        out, last, ins = [], 0, []
+        out, last, ins, prev_ph = [], 0, [], False
         for a, b, e in hs:
             if a < last:   # 被前一个词条带上的中心名词（见下）
                 continue
             t = e["tr"].get(tgt)
             out.append(text[last:a])
-            if t and (force or tgt in e.get("ph", ())):
+            # N1（12-27）：紧挨着上一个占位符的（“these Z1 Z2 go live”）不再用占位符、直接写译法：两个占位符连着小模型没有中心词，
+            # 会自己补一个（团播直播间→“8000 台 Z1 设备”）；写成“Z1 直播间”就对了。force（评测全用占位符）不管
+            adj = prev_ph and not text[last:a].strip()
+            prev_ph = bool(t and (force or tgt in e.get("ph", ())) and (force or not adj))
+            if prev_ph:
                 ins.append((f"Z{len(ins) + 1}", t))
                 if a > 0 and text[a - 1].isascii() and text[a - 1].isalnum():   # 别和前后的拉丁字母、数字连成一个词
                     out.append(" ")

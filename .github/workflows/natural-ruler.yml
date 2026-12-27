@@ -1,0 +1,135 @@
+name: 地道尺子：每方向几百句的整句意思对和又对又地道（G1）
+
+# 用户 12-27 同意清单第三轮（“分下去”）G1：译文“又对又地道”每轮固定量、大样本、逐方向，记进逐条历史，
+# 以后地道微调就拿它判断有没有变好。工具 tests/natural/ruler.py，题目说明在它开头。
+# 改 tests/natural/ruler/run.txt 触发（只在英语线分支），取最后一行：
+#   <轮次> langs=<en,ja,…> systems=<名字=引擎[@kaggle-ft 里的模型文件]>,…   例：G1-1 langs=en systems=vnx=vnx,hy=hy
+#   引擎 vnx = 快速档小模型（默认 model-mirror 原版），hy = 混元 1.8B；第一个系统是配对比的基准。
+# 密钥用仓库密钥 ANTHROPIC_API_KEY；打分前先估花费，超过 MAX_USD 就停；接口报错就停、不重试。
+# 结果提交到 test-records/natural-context/ruler/<轮次>/ 和 tests/acceptance/history/natural_ruler.*。
+on:
+  push:
+    branches: [ 'claude/project-thread-cqnfm0' ]
+    paths: [ 'tests/natural/ruler/run.txt' ]
+permissions: { contents: write }
+concurrency: { group: natural-ruler, cancel-in-progress: false }
+env: { MAX_USD: '25' }
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      round: ${{ steps.p.outputs.round }}
+      langs: ${{ steps.p.outputs.langs }}
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'E' >> "$GITHUB_OUTPUT"
+          import json
+          ln = [l for l in open("tests/natural/ruler/run.txt", encoding="utf-8").read().splitlines() if l.strip() and not l.startswith("#")][-1]
+          parts = ln.split(); kv = dict(p.split("=", 1) for p in parts[1:])
+          langs = kv.get("langs", "en").split(",")
+          inc = []
+          for spec in kv["systems"].split(","):
+              name, eng = spec.split("=", 1)
+              eng, _, asset = eng.partition("@")
+              for l in langs:
+                  inc.append({"name": name, "engine": eng, "asset": asset, "lang": l})
+          print("round=" + parts[0]); print("langs=" + ",".join(langs))
+          print("matrix=" + json.dumps({"include": inc}, ensure_ascii=False))
+          E
+
+  gen:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 中↔英多加 100 段新对话（已有就跳过）
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: |
+          d=tests/natural/ruler/more
+          if ! echo ",${{ needs.plan.outputs.langs }}," | grep -q ",en,"; then exit 0; fi
+          if [ -s $d/en.jsonl ]; then echo "已有，跳过"; exit 0; fi
+          python3 tests/natural/make_dialogues.py $d --langs en --per-lang 100 --start 10 --budget 2
+          R=test-records/natural-context/ruler; mkdir -p $R && cp $d/spend.jsonl $R/gen-spend-en.jsonl && rm $d/spend.jsonl
+          python3 tests/natural/ruler.py check
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $d $R; git commit -qm "地道尺子：中↔英新写的 100 段两人日常对话（云端运行 ${{ github.run_id }}）[skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done
+      - uses: actions/upload-artifact@v4
+        with: { name: more, path: tests/natural/ruler/more/, if-no-files-found: ignore }
+
+  tr:
+    needs: [ plan, gen ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: more, path: tests/natural/ruler/more/ }
+        continue-on-error: true
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译（与 App 相同的推理代码）、取模型
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          if [ "${{ matrix.engine }}" = hy ]; then
+            cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+            gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf
+          else
+            cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null
+            if [ -n "${{ matrix.asset }}" ]; then gh release download kaggle-ft -R ${{ github.repository }} -p "${{ matrix.asset }}" -O model.gguf
+            else gh release download model-mirror -R ${{ github.repository }} -p VoxNexus-MT-0.6B-Q4_0.gguf -O model.gguf; fi
+          fi
+      - name: 翻译（照 App 默认带前文：小模型 2 句、混元 5 句）
+        run: |
+          if [ "${{ matrix.engine }}" = hy ]; then CLI=build-host/mt_cli; else CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1); fi
+          python3 tests/natural/ruler.py tr ${{ matrix.engine }} "$CLI" model.gguf "out/${{ matrix.name }}/${{ matrix.lang }}" --langs ${{ matrix.lang }} --threads $(nproc)
+      - uses: actions/upload-artifact@v4
+        with: { name: "tr-${{ matrix.name }}-${{ matrix.lang }}", path: out/ }
+
+  judge:
+    needs: [ plan, tr ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q anthropic
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'tr-*', path: parts/, merge-multiple: true }
+      - name: 出卷子、估花费、API 盲评、出报告、记逐条历史
+        env: { ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: |
+          set -o pipefail
+          R=test-records/natural-context/ruler/${{ needs.plan.outputs.round }}; mkdir -p $R
+          python3 - "$R" <<'E'
+          import json, subprocess, sys
+          ln = [l for l in open("tests/natural/ruler/run.txt", encoding="utf-8").read().splitlines() if l.strip() and not l.startswith("#")][-1]
+          kv = dict(p.split("=", 1) for p in ln.split()[1:])
+          specs = [f"{s.split('=', 1)[0]}=parts/{s.split('=', 1)[0]}" for s in kv["systems"].split(",")]
+          sys.exit(subprocess.call(["python3", "tests/natural/ruler.py", "paper", sys.argv[1], *specs]))
+          E
+          est=$(python3 tests/natural/api_judge.py $R/paper.txt $R/scores.json --dry | tee -a "$GITHUB_STEP_SUMMARY" | sed -n 's/.*约 \$\([0-9.]*\).*/\1/p')
+          python3 -c "import sys; sys.exit(0 if float('${est:-999}') <= float('${MAX_USD}') else '预计花费超过上限，停')"
+          python3 tests/natural/api_judge.py $R/paper.txt $R/scores.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tests/natural/ruler.py report $R "地道尺子 ${{ needs.plan.outputs.round }}（云端运行 ${{ github.run_id }}）" --record ${{ needs.plan.outputs.round }} | tee -a "$GITHUB_STEP_SUMMARY"
+          for d in parts/*; do mkdir -p $R/tr/$(basename $d) && find $d \( -name hyp.jsonl -o -name timing.json \) | while read f; do cp "$f" "$R/tr/$(basename $d)/$(basename $(dirname $f))-$(basename $f)"; done; done
+      - name: 结果提交进测试记录
+        if: always()
+        run: |
+          python3 tests/acceptance/redact.py --fix >/dev/null 2>&1 || true
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-records/natural-context/ruler tests/acceptance/history; git diff --cached --quiet && exit 0
+          git commit -qm "地道尺子 ${{ needs.plan.outputs.round }} 结果（云端运行 ${{ github.run_id }}）[skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done

@@ -2207,6 +2207,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         wiped.await()
         lastSource = null
         draftStats.clear()
+        com.offlinetranslator.app.asr.EnGhost.clear()   // I3：最近一次“当没听清”的两边原话也是对话内容
         // 等的时候可能又冒出来的（翻译出错的气泡等）一并收掉
         clearPreview()
         _state.update { it.copy(messages = emptyList(), preview = null, busy = false) }
@@ -2266,6 +2267,23 @@ class ConversationController(context: Context, val settings: Settings, val model
         val m = _state.value.messages.firstOrNull { it.id == id } ?: return
         if (m.status != MsgStatus.DONE || m.source.isBlank()) return
         redoTranslation(m, m.source.trim(), another = true)
+    }
+
+    /**
+     * 翻回去看看（E1）：气泡 [id] 的译文用快速档小模型翻回说话人的语言，只给界面显示：不改气泡、不进对话记录、不朗读。
+     * 和别的翻译一样排在 [mtLock] 里（同一时间只跑一句）。没翻出来返回空。
+     */
+    suspend fun backTranslate(id: Long): String {
+        val m = _state.value.messages.firstOrNull { it.id == id } ?: return ""
+        val text = m.translation.trim()
+        if (m.status != MsgStatus.DONE || text.isEmpty()) return ""
+        return try {
+            mtLock.withLock { offline.backTranslate(text, m.toLang, m.fromLang) }.trim()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            ""
+        }
     }
 
     /** 气泡 [m] 按原文 [text] 重翻；[another] = 换大一号的模型（换个译法），否则照平常的走 */

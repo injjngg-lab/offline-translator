@@ -1,0 +1,3 @@
+# 改这个文件就跑 .github/workflows/natural-ruler.yml（地道尺子，G1）。取最后一行：<轮次> langs=<语言> systems=<名字=引擎[@kaggle-ft 模型文件]>,…
+# 2026-12-27 第一次：中↔英，现用小模型（基准）、混元 1.8B、翻译小模型第二版第 1、2 轮
+G1-1 langs=en systems=vnx=vnx,hy=hy,v2ep1=vnx@vnxasr-base-r2-vnx-ft-ep1-q4_0.gguf,v2ep2=vnx@vnxasr-base-r2-vnx-ft-ep2-q4_0.gguf

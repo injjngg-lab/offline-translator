@@ -221,10 +221,19 @@ def en_has_unlisted_name(text):
     return en_has_name(proper_names.shared().covered_caps(text))
 
 
-def vnx_plain(out, src_lang, tgt_lang, adult):
+_VI_EM_OI = re.compile(r"^\W*(?:(?:dạ|ờ|ừ|alo|a lô)\W+)?em ơi(?![^\W\d_])", re.I)
+_VI_LOVE = re.compile(r"(?<![^\W\d_])(?:yêu|thương|nhớ|hôn|ôm|cưng|vợ|chồng|người yêu|bé yêu)(?![^\W\d_])", re.I)
+
+
+def vnx_plain(out, src_lang, tgt_lang, adult, src=None):
     """D-022：快速档成人微调版不在成人语境时，中→英译文里独立的 daddy 改回 dad（普通句“我爸”被翻成 daddy 是成人向外溢，R52★）。
+    N1（12-27）：越南语开口叫人“Em ơi”（叫服务员、快递员）小模型译成“亲爱的”：原文（src）没有谈情说爱的词时句首“亲爱的”改成“你好”。
     和 App OfflineTranslator.plainVnx 一致。"""
-    if adult or src_lang != "zh" or tgt_lang != "en":
+    if adult:
+        return out
+    if src_lang == "vi" and tgt_lang == "zh" and src is not None and _VI_EM_OI.search(src) and not _VI_LOVE.search(src):
+        return re.sub(r"^亲爱的", "你好", out)
+    if src_lang != "zh" or tgt_lang != "en":
         return out
     return _DADDY.sub(lambda m: "Dad" if m.group(0)[0] == "D" else "dad", out)
 

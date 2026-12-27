@@ -556,8 +556,11 @@ class OfflineTranslator(
     }
 
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
-    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText: (String) -> Boolean): String? {
+    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText0: (String) -> Boolean): String? {
         if (!vnxEligible(piece, from, to, adult)) return null
+        // 调用方喊停（协程取消、换了语种）时译文是半截的：不再自检、不再重翻（自检会把半截当“漏了半句”交混元，白等几秒）
+        var stopped = false
+        val onText: (String) -> Boolean = { p -> onText0(p).also { if (!it) stopped = true } }
         val v = vnxModel(adult)
         if (v == 0L) return null
         // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
@@ -578,8 +581,26 @@ class OfflineTranslator(
             }
         }
         if (out == null || unusable(out, piece)) return null
+        if (stopped || cancelRequested) return plainVnx(out, from, to, adult, piece)
+        // C4：译成了别的语言、漏了半句或编多了 → 不用这份，调用方换混元
+        OutputCheck.check(out, piece, from.code, to.code)?.let { OutputCheck.note("快模型 $it"); return null }
+        // N1：小模型不认术语表，机场 gate→“门”、connection→“连接”。命中的场景术语译法译文里没有 → 术语直接写进原文再翻一次，
+        // 还没有就交混元；没少的句子不动（每句都写进原文反而弄坏长句）。与 tests/adult_dialogue/app_route.py 一致
+        val scene = SceneTerms.current
+        if (scene != null && !cancelRequested && scene.missing(out, piece, from, to).isNotEmpty()) {
+            SceneTerms.vnxRetried++
+            val mixed = scene.mix(piece, from, to)
+            val (w2, nw2) = if (NewWords.MIX_FOR_VNX && !NewWords.PLAIN_FOR_UNGLOSSED) NewWords.mixPhFor(mixed, from, to) else mixed to emptyList()
+            var o2 = vnxRun(v, w2, nw2, from, to, adult, ctx, onText)
+            if (o2 == null && nw2.isNotEmpty() && !cancelRequested) o2 = vnxRun(v, NewWords.mixPlFor(mixed, from, to), emptyList(), from, to, adult, ctx, onText)
+            if (o2 == null || unusable(o2, piece) || OutputCheck.check(o2, piece, from.code, to.code) != null || scene.missing(o2, piece, from, to).isNotEmpty()) {
+                SceneTerms.vnxToHy++
+                return null
+            }
+            out = o2
+        }
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
-        return plainVnx(out, from, to, adult)
+        return plainVnx(out, from, to, adult, piece)
     }
 
     /**
@@ -769,6 +790,15 @@ class OfflineTranslator(
                         if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     }.trim()
                 }
+                // C4：混元/老挝专用模型译成了别的语言、漏了半句或编多了 → 换另一个模型重翻，新译文过了自检才用
+                if (fastOut == null) OutputCheck.check(raw, piece, from.code, to.code)?.let { why ->
+                    OutputCheck.note(why)
+                    val alt = (if (ex == null && h != loHandle) vnxTranslate(piece, from, to, adult) { true } else null) ?: run {
+                        val h2 = if (h == loHandle) mainFor(piece, from, adult) else h
+                        if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, extra = ex), maxTokens, null).trim()
+                    }
+                    if (alt.isNotEmpty() && !unusable(alt, piece) && OutputCheck.check(alt, piece, from.code, to.code) == null) raw = alt
+                }
                 ensureActive()
                 // 审查 U10（R60“所有翻译都做译文外溢自检”）：拍照、文档这条非流式的路原来没有——不在成人语境时译文冒出原文没有的
                 // 粗话/性词，换另一个模型再翻一遍，挑外溢少的（和流式那条路同一规则）
@@ -791,6 +821,29 @@ class OfflineTranslator(
         }
 
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to) {}
+
+    /**
+     * 翻回去看看（E1，用户 12-27 同意）：把译文 [text]（[from] 是译文的语言）再翻回说话人的语言 [to]，给看不懂译文的人确认整句意思。
+     * 先用快速档小模型；小模型不管这个方向或没过自检时用平常选的模型。不带上文、不碰亲密语境的状态（不进热度、不清前文）。
+     */
+    suspend fun backTranslate(text: String, from: Lang, to: Lang): String = withContext(Dispatchers.Default) {
+        ensureLoaded()
+        val adult = AdultContext.forced || (TermGlossary.current?.isAdult(text, from) ?: false)
+        val out = StringBuilder()
+        val sep = SpeechSegmenter.joiner(to.code)
+        for (piece in chunksFor(text, from, to)) {
+            ensureActive()
+            val raw = vnxTranslate(piece, from, to, adult) { true } ?: run {
+                val h = pick(piece, from, to, adult)
+                if (h == 0L) "" else LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, emptyList()), GenBudget.maxTokens(piece, from, to), null).trim()
+            }
+            if (raw.isNotEmpty()) {
+                if (out.isNotEmpty()) out.append(sep)
+                out.append(raw)
+            }
+        }
+        ZhOut.finish(to, out.toString())
+    }
 
     /**
      * 印地语识别结果被写成了乌尔都文（Omnilingual 不能指定语种，印地语和乌尔都语口语相同、文字不同）时，
@@ -989,9 +1042,24 @@ class OfflineTranslator(
                 }
                 // 老挝语专用模型偶尔给空/原样返回（第 2 批复测 2766 句里 5 句）：换混元重翻
                 if (gate?.wrong != true && h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
+                // C4（K1）：混元/老挝专用模型译成了别的语言、漏了半句或编多了 → 换另一个模型重翻，新译文过了自检才用
+                // （快模型的译文在 vnxTranslate 里已查过，不过就已经换成混元了）
+                // 调用方已喊停（协程取消）时 raw 是半截的，不自检（会当成“漏了半句”整句重翻，模拟器上取消多等 1 秒多）
+                if (gate?.wrong != true && !cancelRequested && job?.isActive != false && (fastOut == null || refined)) OutputCheck.check(raw, piece, from.code, to.code)?.let { why ->
+                    OutputCheck.note(why)
+                    val alt = when {
+                        refined && fastOut != null -> fastOut
+                        h != 0L && h == loHandle -> null
+                        else -> vnxTranslate(piece, from, to, adult) { !cancelRequested && job?.isActive != false }
+                    } ?: run {
+                        val h2 = if (h != 0L && h == loHandle) mainFor(piece, from, adult) else if (h != 0L) h else pick(piece, from, to, adult)
+                        if (h2 == 0L || cancelRequested || job?.isActive == false) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
+                    }
+                    if (alt.isNotEmpty() && !unusable(alt, piece) && OutputCheck.check(alt, piece, from.code, to.code) == null) { raw = alt; refined = true }
+                }
                 // R60（用户 12-21 截图“下午跟你一搞就完了”→“I'll fuck you this afternoon”）：不在成人语境时，
                 // 译文冒出原文里没有的粗话/性词（OutputSpill，同 added toxicity 检查）→ 换另一个模型再翻一遍，挑外溢少的
-                if (!adult && gate?.wrong != true && !cancelRequested &&
+                if (!adult && gate?.wrong != true && !cancelRequested && job?.isActive != false &&
                     OutputSpill.spilled(raw, piece, from.code, to.code, TermGlossary.current?.isAdult(piece, from) == true)
                 ) {
                     spillRetries++
@@ -1312,10 +1380,19 @@ class OfflineTranslator(
          * 这是成人向外溢（R52★ 非亲密模式普通句不进成人向）。不在成人语境时，中→英译文里独立的 daddy 改回 dad；
          * 成人语境（情侣昵称）照旧。和 tests/adult_dialogue/prompts.py 的 vnx_plain 一致。
          */
-        fun plainVnx(out: String, from: Lang, to: Lang, adult: Boolean): String {
-            if (adult || from != Lang.ZH || to != Lang.EN) return out
+        fun plainVnx(out: String, from: Lang, to: Lang, adult: Boolean, src: String? = null): String {
+            if (adult) return out
+            // N1（12-27）：越南语开口叫人“Em ơi”（叫服务员、快递员、年纪小的）小模型一律译成“亲爱的”，普通对话 200 句里 3 句。
+            // 原文没有谈情说爱的词时句首“亲爱的”改成“你好”（只改称呼，后面不动）。与 prompts.vnx_plain 一致
+            if (from == Lang.VI && to == Lang.ZH && src != null && VI_EM_OI.containsMatchIn(src) && !VI_LOVE.containsMatchIn(src))
+                return VNX_DEAR.replace(out, "你好")
+            if (from != Lang.ZH || to != Lang.EN) return out
             return DADDY.replace(out) { m -> if (m.value[0] == 'D') "Dad" else "dad" }
         }
+
+        private val VI_EM_OI = Regex("^\\W*(?:(?:dạ|ờ|ừ|alo|a lô)\\W+)?em ơi(?!\\p{L})", RegexOption.IGNORE_CASE)
+        private val VI_LOVE = Regex("(?<!\\p{L})(?:yêu|thương|nhớ|hôn|ôm|cưng|vợ|chồng|người yêu|bé yêu)(?!\\p{L})", RegexOption.IGNORE_CASE)
+        private val VNX_DEAR = Regex("^亲爱的")
 
         private val DADDY = Regex("(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
 

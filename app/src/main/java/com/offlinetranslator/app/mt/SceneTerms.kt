@@ -11,7 +11,8 @@ import org.json.JSONObject
  * 12-14 实测（Hy-MT3-1.8B，普通对话回归集）：机场 11 条 3/11 → 11/11，约会/闲聊不触发。
  */
 class SceneTerms private constructor(private val rules: List<Rule>) {
-    private class Rule(val src: String, val match: Regex, val context: Regex?, val target: Map<String, String>)
+    private class Rule(val src: String, val match: Regex, val context: Regex?, val target: Map<String, String>,
+                       val accept: Map<String, Regex> = emptyMap())
 
     /** 返回 (原文说法, 译法)：每条规则最多一次，按表里的顺序；同一处文字只给第一条命中的规则 */
     fun lookup(text: String, from: Lang, to: Lang): List<Pair<String, String>> {
@@ -31,7 +32,48 @@ class SceneTerms private constructor(private val rules: List<Rule>) {
         return found
     }
 
+    /** 命中的规则和它在原文里的每一处（同一处只给第一条命中的规则）。与 scene_terms.py _hit_rules 一致 */
+    private fun hitRules(text: String, from: Lang, to: Lang): List<Pair<Rule, List<MatchResult>>> {
+        val hits = ArrayList<Pair<Rule, List<MatchResult>>>()
+        val taken = ArrayList<IntRange>()
+        for (r in rules) {
+            if (r.src != from.code || r.target[to.code] == null) continue
+            if (r.context != null && !r.context.containsMatchIn(text)) continue
+            val ms = r.match.findAll(text).filter { m -> taken.none { m.range.first <= it.last && it.first <= m.range.last } }.toList()
+            if (ms.isEmpty()) continue
+            ms.forEach { taken += it.range }
+            hits += r to ms
+        }
+        return hits
+    }
+
+    /**
+     * N1（12-27）：快速档小模型不认术语表（机场 gate→“门”、connection→“连接”）。译完查命中的场景术语译法在不在译文里
+     * （规则的 accept 是可接受的别的说法），返回少了的原文说法。与 scene_terms.py missing 一致
+     */
+    fun missing(out: String, text: String, from: Lang, to: Lang): List<String> {
+        val low = out.lowercase()
+        return hitRules(text, from, to).mapNotNull { (r, ms) ->
+            val want = r.target.getValue(to.code)
+            if (low.contains(want.lowercase()) || r.accept[to.code]?.containsMatchIn(out) == true) null else ms[0].value.lowercase()
+        }
+    }
+
+    /** 命中的场景术语在原文里全部换成目标语言译法（gate 12 → 登机口 12），给小模型再翻一次用。与 scene_terms.py mix 一致 */
+    fun mix(text: String, from: Lang, to: Lang): String {
+        val spans = hitRules(text, from, to).flatMap { (r, ms) -> ms.map { Triple(it.range.first, it.range.last + 1, r.target.getValue(to.code)) } }
+            .sortedBy { it.first }
+        if (spans.isEmpty()) return text
+        val sb = StringBuilder()
+        var last = 0
+        for ((a, b, t) in spans) { sb.append(text, last, a).append(t); last = b }
+        return sb.append(text.substring(last)).toString()
+    }
+
     companion object {
+        /** 诊断记录：快速档译文少了场景术语、写进原文再翻的句数，和再翻还少、交混元的句数 */
+        @Volatile var vnxRetried = 0
+        @Volatile var vnxToHy = 0
         @Volatile private var shared: SceneTerms? = null
         val current: SceneTerms? get() = shared
 
@@ -52,8 +94,9 @@ class SceneTerms private constructor(private val rules: List<Rule>) {
                 val o = arr.getJSONObject(i)
                 val c = o.optString("context", "")
                 val tgt = o.getJSONObject("target").let { t -> t.keys().asSequence().associateWith { t.getString(it) } }
+                val acc = o.optJSONObject("accept")?.let { a -> a.keys().asSequence().associateWith { Regex(a.getString(it), RegexOption.IGNORE_CASE) } }
                 Rule(o.getString("src"), Regex(o.getString("match"), RegexOption.IGNORE_CASE),
-                    ctx[c] ?: if (c.isEmpty()) null else Regex(c, RegexOption.IGNORE_CASE), tgt)
+                    ctx[c] ?: if (c.isEmpty()) null else Regex(c, RegexOption.IGNORE_CASE), tgt, acc ?: emptyMap())
             }
             return SceneTerms(rules)
         }

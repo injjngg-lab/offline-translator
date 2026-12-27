@@ -37,3 +37,7 @@ jobs:
         run: |
           python3 tests/bench/gen_dialogue_entry_expected.py
           git diff --exit-code --stat -- app/src/test/resources/dialogue_entry_expected.json || { echo "::error::dialogue_entry_expected.json 不是最新的：改了打分模型、词表、入口规则或测试台词后要重新跑 tests/bench/gen_dialogue_entry_expected.py 并提交"; exit 1; }
+      - name: 识别后处理不误改（N1：本来就对的中英文句子两千多句，纠错不许改；G-asrfix）
+        run: |
+          pip install -q numpy jieba pypinyin 2>/dev/null || true
+          python3 tests/asr_correct/nochange.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}

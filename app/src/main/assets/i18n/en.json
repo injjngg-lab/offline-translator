@@ -1348,5 +1348,8 @@
  "连上后两边语言按对方手机设置，结束后改回来；只传连上之后说的话。": "While connected, both languages follow the other phone and switch back when you finish. Only what's said after connecting is shared.",
  "语音只在本机识别，不会自动上传；本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在设置的“问题反馈”里关掉。只有在设置里主动开启“联网增强”后，要翻译的文字才会发送到你自己选择的服务商。": "Speech is recognized only on this phone and never uploaded automatically. The last few dozen recordings are kept here for troubleshooting and sent only when you tap \"Upload diagnostics\"; turn this off under \"Feedback\" in Settings. Text to translate is sent to the provider you choose only after you turn on the online option in Settings.",
  "语音只在本机识别，不会自动上传；对话记录只存在本机。本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在“问题反馈”里关掉": "Speech is recognized only on this phone and never uploaded automatically; conversation history stays on this phone. The last few dozen recordings are kept here for troubleshooting and sent only when you tap \"Upload diagnostics\". You can turn this off in \"Feedback\"",
- "原文、译文和突出的大字一起变；左右拖动调大小": "Original, translation and the emphasized large text change together; drag to adjust"
+ "原文、译文和突出的大字一起变；左右拖动调大小": "Original, translation and the emphasized large text change together; drag to adjust",
+ "翻回去看看": "Translate back to check",
+ "收起翻回的意思": "Hide back-translation",
+ "没翻出来，请再点一次": "Couldn't translate back. Tap again."
 }

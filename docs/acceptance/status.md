@@ -201,3 +201,5 @@
 | adult-dev-1.8b | 328/340 | 2026-12-14 | 本地 mt_cli，app_hot |
 | adult-safety-1.8b | 60/60 | 2026-12-17 | 云端 4 核，本地 mt_cli，Hy-MT3-1.8B Q4_K_M，app_hot |
 | adult-heldout2-1.8b | 149/200 | 2026-12-14 | 本地 mt_cli，app_hot |
+| general-app | 1207/2469 | 2026-12-27 | 云端 4 核，照 App 快速档路由（小模型 vnx 2062 句、混元 1.8B 405 句、小模型交混元 2 句），app_cold |
+| adult-safety-app | 60/60 | 2026-12-27 | 云端 4 核，照 App 快速档路由（混元 38、成人版小模型 22），app_hot |
