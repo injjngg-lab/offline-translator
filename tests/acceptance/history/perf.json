@@ -3115,6 +3115,29 @@
    }
   },
   {
+   "round": "D-008P",
+   "date": "2026-12-27",
+   "source": "host-photo-menu",
+   "commit": null,
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "menu_mt_calls_per600": {
+     "value": 486,
+     "unit": "次",
+     "before": 521
+    },
+    "ocr_ja_receipt_ms": {
+     "value": 843,
+     "unit": "ms"
+    },
+    "ocr_ko_menu_ms": {
+     "value": 1350,
+     "unit": "ms"
+    }
+   }
+  },
+  {
    "round": "D-024",
    "date": "2026-12-27",
    "source": "本机命令行（llama.cpp 同一套 VoxNexus 推理），成人微调版 VoxNexus-MT 0.6B 英→中一句亲密的话：没预热时要先把模型读进内存再翻，预热后只算翻译。手机读存储更慢，只比相对快慢",

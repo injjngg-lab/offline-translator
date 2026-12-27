@@ -513,8 +513,12 @@ def main():
                              "forms": {l: ["@" + f for f in dict.fromkeys(forms)]}, "target": {}})
     term_only, ctx_only, weak, pair_terms = everyday_levels(concepts)
     # D-001K：亲密模式里本句另有成人说法才给成人译法的日常常用撞车词（everyday.json intimate_gate，gen_intimate_gate.py 按 Tatoeba 生成）
-    gate = {l: sorted(dict.fromkeys(f.lower() for f in forms)) for l, forms in sorted(
-        json.load(open(D / "everyday.json", encoding="utf-8")).get("intimate_gate", {}).items()) if l in LANGS}
+    # D-010W：再加上词表评审判“要加语境”的（everyday.json intimate_gate_judged），规则相同
+    _ev = json.load(open(D / "everyday.json", encoding="utf-8"))
+    _g = {l: list(v) for l, v in _ev.get("intimate_gate", {}).items()}
+    for l, forms in _ev.get("intimate_gate_judged", {}).items():
+        _g.setdefault(l, []).extend(forms)
+    gate = {l: sorted(dict.fromkeys(f.lower() for f in forms)) for l, forms in sorted(_g.items()) if l in LANGS}
     nvar = add_asr_variants(concepts, term_only, ctx_only, weak, pair_terms, gate)
     blockers = {l: list(ws) for l, ws in BLOCKERS.items()}
     if (D / "asr_variants.json").exists() and not os.environ.get("LEX_NO_ASR_VARIANTS"):  # D-008：给识别听错变体让路的普通词（见 gen_asr_variants.py 的 BLOCK）
