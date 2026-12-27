@@ -36,9 +36,11 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         val mis: Map<String, List<String>> = emptyMap(),
         /** D-010W：译成这些语言时，不用占位符的话先换成中文普通说法 [plain] 再交快模型（混写目标语言译法会被连起来译乱），见 [mixPh] */
         val pl: Set<String> = emptySet(),
+        /** 12-27：“修饰词+中心名词”的词条后面还跟着名词时（[phNext] 匹配后文），占位符只盖修饰词 [phMod]、留下中心词，见 [mixPh] */
+        val phMod: Regex? = null, val phNext: Regex? = null,
     ) {
         /** 换一组写法（去重、停用时用），其他照旧 */
-        fun withForms(fs: List<String>) = Entry(id, src, fs, tr, plain, asr, context, exclude, nofix, adult, sound, scene, acr, soundMax, asrScene, ph, mis, pl)
+        fun withForms(fs: List<String>) = Entry(id, src, fs, tr, plain, asr, context, exclude, nofix, adult, sound, scene, acr, soundMax, asrScene, ph, mis, pl, phMod, phNext)
     }
 
     /** [key]：先用普通子串查一下（泰/老挝去掉空白后查），没有就不跑正则——词表 5000 多条时每句查词从几十毫秒降到 1 毫秒以内（R29） */
@@ -196,16 +198,26 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         var last = 0
         fun latin(i: Int) = text.getOrNull(i)?.let { it.code < 128 && it.isLetterOrDigit() } ?: false
         for (h in hs) {
+            if (h.start < last) continue   // 被前一个词条带上的中心名词（见下）
             val t = h.entry.tr[to.code]
             sb.append(text, last, h.start)
+            var end = h.end
             if (t != null && to.code in h.entry.ph) {
                 val ph = "Z${ins.size + 1}"
                 if (latin(h.start - 1)) sb.append(' ')   // 别和前后的拉丁字母、数字连成一个词
                 sb.append(ph)
-                if (latin(h.end)) sb.append(' ')
+                // 12-27 真机：“修饰词+中心名词”后面还跟着名词（group live stream rooms），占位符只盖修饰词、留下中心词（小模型把 Z1 rooms 猜成客房/设备）
+                val mod = h.entry.phMod
+                val nx = if (mod != null) h.entry.phNext?.find(text.substring(h.end)) else null
+                val mm = if (nx != null) mod!!.find(text.substring(h.start, h.end)) else null
+                if (mm != null && nx != null) {   // 后面的中心名词原样带上，不再当新词换（rooms 本身是“直播间”词条）
+                    sb.append(' ').append(text.substring(h.start + mm.range.last + 1, h.end).trim(' ', '-').replace('-', ' ')).append(nx.value)
+                    end = h.end + nx.value.length
+                }
+                if (latin(end)) sb.append(' ')
                 ins += ph to t
             } else sb.append(plOr(h, to, t ?: text.substring(h.start, h.end)))
-            last = h.end
+            last = end
         }
         return sb.append(text, last, text.length).toString() to ins
     }
@@ -331,6 +343,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                     strs("ph").toSet(),
                     o.optJSONObject("mis")?.let { m -> m.keys().asSequence().associateWith { k -> m.getJSONArray(k).let { a -> (0 until a.length()).map(a::getString) } } }.orEmpty(),
                     strs("pl").toSet(),
+                    o.optString("ph_mod", "").takeIf { it.isNotEmpty() }?.let { ci("^(?:$it)") },
+                    o.optString("ph_next", "").takeIf { it.isNotEmpty() }?.let { ci("^(?:$it)") },
                 )
             }
             return NewWords(root.getInt("version"), dedupe(list))

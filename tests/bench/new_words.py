@@ -160,6 +160,8 @@ class NewWords:
             return self._mix_pl(text, src, tgt, intimate, rest), []
         out, last, ins = [], 0, []
         for a, b, e in hs:
+            if a < last:   # 被前一个词条带上的中心名词（见下）
+                continue
             t = e["tr"].get(tgt)
             out.append(text[last:a])
             if t and (force or tgt in e.get("ph", ())):
@@ -167,6 +169,13 @@ class NewWords:
                 if a > 0 and text[a - 1].isascii() and text[a - 1].isalnum():   # 别和前后的拉丁字母、数字连成一个词
                     out.append(" ")
                 out.append(ins[-1][0])
+                # 12-27 真机：“修饰词+中心名词”的词条后面还跟着名词（group live stream rooms）时，占位符只盖修饰词、留下中心词，
+                # 不然小模型把不认识的 Z1 rooms 猜成“客房/设备”（与 NewWords.mixPh 一致）
+                mm = e.get("ph_mod") and e.get("ph_next") and re.match(e["ph_next"], text[b:], re.I) and re.match(e["ph_mod"], text[a:b], re.I)
+                if mm:   # 后面的中心名词原样带上，不再当新词换（rooms 本身是“直播间”词条）
+                    nx = re.match(e["ph_next"], text[b:], re.I)
+                    out.append(" " + text[a + mm.end():b].strip(" -").replace("-", " ") + nx.group(0))
+                    b += nx.end()
                 if b < len(text) and text[b].isascii() and text[b].isalnum():
                     out.append(" ")
             else:
