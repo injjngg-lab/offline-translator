@@ -1048,6 +1048,25 @@ object ModelCatalog {
         return packsFor(langs, mtUrl, tier).filterNot { installed(it) || it.id in later }
     }
 
+    /**
+     * 换语言后用不到的模型（清单第十节 M9，一键清理）：[candidates] 里已经下载、但当前这对语言两个档位都用不上的。
+     * 留下的：两档的必需包和默认一起下的包（含旁听分人）、TinyASR 等用不了时顶上的旧模型、草稿模型、拍照认字包；
+     * SenseVoice 和说话检测什么语言都要用（语种判断、韩语补听、中文漏字复核），一律不删。
+     */
+    fun unusedInstalled(candidates: List<ModelPack>, langs: Collection<Lang>, mtUrlFor: (QualityTier) -> String,
+                        installed: (ModelPack) -> Boolean): List<ModelPack> {
+        val keep = HashSet<String>()
+        keep += VAD.id; keep += ASR_SENSEVOICE.id
+        for (t in QualityTier.entries) {
+            packsFor(langs, mtUrlFor(t), t).forEach { keep += it.id }
+            defaultExtrasFor(true, langs, t, installed).forEach { keep += it.id }
+            langs.forEach { l -> keep += usableAsrPackFor(l, t, installed).id }
+        }
+        langs.forEach { l -> keep += draftAsrPackFor(l, installed).id }
+        photoPacksFor(langs).forEach { keep += it.id }
+        return candidates.distinctBy { it.id }.filter { it.id !in keep && installed(it) }
+    }
+
     /** 已被 TinyASR 代替、平时不再下载的老挝语旧模型：手机里还有就列在模型页，用户能自己删（不自动删：TinyASR 用不了时还要靠它们） */
     val REPLACED_PACKS: List<ModelPack> get() = listOf(ASR_LO, ASR_LO_QUIET, ASR_LO_FC)
 

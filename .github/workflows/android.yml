@@ -254,6 +254,7 @@ jobs:
             release-smoke-log.txt
             perf-power.json
             perf-longrun.json
+            selftest.json
             baseline-prof-candidate.txt
             profile-raw.txt.gz
             shots/*.png

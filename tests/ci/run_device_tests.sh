@@ -91,6 +91,8 @@ run_class CaptionDeviceTest
 run_class PushToTalkDeviceTest
 # RW14：录音按真实速度从“麦克风”进来连着说 1 分钟，逐 0.1 秒记屏幕上原文、译文字数，证明是随着说话一直出字
 run_class LiveSpeechTimelineDeviceTest
+# 一键真机自测（M1）：内置录音一来一回、结果有数字、自测记录删掉
+run_class SelfTestDeviceTest
 # 耳机同传（R82，D-001J）：旁听+当作戴耳机，对方连着说 1 分钟，说话中途就开始念、念出的覆盖全部译文（不跳过）
 run_class EarInterpDeviceTest
 # 使用流畅度（R66，D-001S）：音量变化不许让对话页整页重组，光圈仍跟着音量变
@@ -123,6 +125,8 @@ adb exec-out run-as $PKG cat files/ci/perf-power.json > perf-power.json 2>/dev/n
 [ -s perf-power.json ] || rm -f perf-power.json
 adb exec-out run-as $PKG cat files/ci/perf-longrun.json > perf-longrun.json 2>/dev/null || true
 [ -s perf-longrun.json ] || rm -f perf-longrun.json
+adb exec-out run-as $PKG cat files/ci/selftest.json > selftest.json 2>/dev/null || true
+[ -s selftest.json ] || rm -f selftest.json
 adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 kill_records >> device-log.txt
 cat device-log.txt

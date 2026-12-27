@@ -1021,6 +1021,9 @@ fun SettingsScreen(
                             // R71：一键上传诊断数据 / 附带录音 / 分享诊断包
                             DiagUploadRows(context, s, controller)
                             RowDivider()
+                            // M1：一键真机自测（速度、发热、耗电）
+                            SelfTestRows(context, s, controller)
+                            RowDivider()
                             SettingRow(
                                 title = tr("复制诊断信息"),
                                 subtitle = tr("遇到闪退或异常时，复制后发给开发者"),

@@ -525,6 +525,21 @@ class ModelCatalogTest {
         assertTrue("高质量档照旧", ModelCatalog.laterPacksFor(pair, QualityTier.HIGH).isEmpty())
     }
 
+    /** M9 一键清理：从中-日换成中-英后，日语模型算用不到；中英两档要用的、SenseVoice、说话检测都不删 */
+    @Test
+    fun cleanupListsOnlyModelsThisPairNeverUses() {
+        val zhJa = listOf(Lang.ZH, Lang.JA)
+        val zhEn = listOf(Lang.ZH, Lang.EN)
+        val everything = QualityTier.entries.flatMap { ModelCatalog.allPacks("u", it) + ModelCatalog.packsFor(zhJa, "u", it) }.distinctBy { it.id }
+        val unused = ModelCatalog.unusedInstalled(everything, zhEn, { "u" }) { true }.map { it.id }.toSet()
+        val jaOnly = QualityTier.entries.flatMap { ModelCatalog.asrPacksFor(listOf(Lang.JA), it) }.map { it.id }.toSet() -
+            QualityTier.entries.flatMap { ModelCatalog.packsFor(zhEn, "u", it) + ModelCatalog.defaultExtrasFor(true, zhEn, it) { true } }.map { it.id }.toSet()
+        assertTrue("日语专用识别模型算用不到：$jaOnly vs $unused", jaOnly.isNotEmpty() && jaOnly.all { it in unused })
+        for (t in QualityTier.entries) ModelCatalog.packsFor(zhEn, "u", t).forEach { assertTrue("中英 ${t} 要用的 ${it.id} 不删", it.id !in unused) }
+        assertTrue(ModelCatalog.ASR_SENSEVOICE.id !in unused && ModelCatalog.VAD.id !in unused)
+        assertTrue("没下载的不列", ModelCatalog.unusedInstalled(everything, zhEn, { "u" }) { false }.isEmpty())
+    }
+
     /** 高质量档英语边说边出的小模型（22 MB）也默认补下，但不进必需清单；模型页列得出来，“全部下载”才会带上它 */
     @Test
     fun highTierEnglishDraftModelDownloadsByDefault() {
