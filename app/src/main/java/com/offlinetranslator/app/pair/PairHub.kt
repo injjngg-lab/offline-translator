@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -45,6 +46,14 @@ object PairHub {
         val langsRev: Int = 0,
     )
 
+    /** 点了别人页面上的“用 App 说话”带进来、还没确认的连接（主机地址:端口 和口令）；对话页弹框问用户 */
+    private val _pendingJoin = MutableStateFlow<Pair<String, String>?>(null)
+    val pendingJoin: StateFlow<Pair<String, String>?> = _pendingJoin
+
+    /** 链接进来时只记下，不直接连：要用户在对话页点“连接”（引导没走完时对话页不出现，也就不会连） */
+    fun requestJoin(hostPort: String, key: String) { _pendingJoin.value = hostPort to key }
+    fun dismissJoin() { _pendingJoin.value = null }
+
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state
 
@@ -72,6 +81,8 @@ object PairHub {
             }
             server = srv
             tokenPort = token to port
+            // 打开双机之前屏幕上的话不发给对方：对方只看到从现在开始说的
+            diff.startAfter(c.state.value.messages.map { it.id })
             DiagJournal.record("pair", mapOf("event" to "start", "port" to port))
             watch = scope.launch { watchConversation(c) }
         }
@@ -108,7 +119,8 @@ object PairHub {
         server?.stop(); server = null
         tokenPort = null
         PairNet.stopHotspot()
-        diff.reset()
+        diff.forget()
+        typedAt.clear()
         _state.value = State()
         DiagJournal.record("pair", mapOf("event" to "stop"))
     }
@@ -151,6 +163,8 @@ object PairHub {
         for (msg in diff.update(bubbles)) srv.broadcast(msg)
     }
 
+    private val typedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
     private class Listener : PairServer.Listener {
         override fun onOpen(peer: PairServer.Peer) {
             val c = controller
@@ -174,6 +188,11 @@ object PairHub {
                 return
             }
             val typed = PairProtocol.parseTyped(text) ?: return
+            // 打字每台最多 1 秒一句：每句都要占翻译模型，狂发会把本机的对话拖慢
+            val now = System.currentTimeMillis()
+            val last = typedAt[peer.address] ?: 0L
+            if (now - last < TYPED_GAP_MS) return
+            typedAt[peer.address] = now
             // 对方在页面里打字：当成“对方说”的话翻译，两边都出
             c.submitText(Side.PARTNER, typed)
         }
@@ -198,46 +217,44 @@ object PairHub {
     }
 
 
-    private var client: okhttp3.WebSocket? = null
+    @Volatile private var client: PairClient? = null
     private var clientJob: Job? = null
-    private val okhttp by lazy {
-        okhttp3.OkHttpClient.Builder()
-            .pingInterval(5, java.util.concurrent.TimeUnit.SECONDS)   // 和主机互相探活，锁屏走远能及时发现
-            .connectTimeout(4, java.util.concurrent.TimeUnit.SECONDS)
-            .build()
-    }
     private val saidSent = HashMap<Long, String>()
+    /** 加入之前本机屏幕上已有的话：不发给主机 */
+    private val ownBefore = HashSet<Long>()
+    /** 加入前本机的两种语言：结束双机时改回来（连接时按主机临时改的） */
+    private var savedLangs: Pair<Lang, Lang>? = null
 
     /**
-     * 扫了别人的码、在页面上点了“用 App 说话”：连过去，两边语言照主机的定（这台的“我”= 主机的对方语言），
+     * 用户在确认框里点了“连接”：连过去，两边语言照主机的定（这台的“我”= 主机的对方语言），
      * 之后这台的人按自己语言的按钮说，在这台识别翻译，再传过去；主机那边说的传过来显示。
+     * 不走 OkHttp：系统默认不许明文 ws，见 [PairClient]。
      */
     @Synchronized
     fun join(ctx: Context, c: ConversationController, hostPort: String, key: String) {
+        _pendingJoin.value = null
         if (server != null) stop()
         leave()
         controller = c
         appCtx = ctx.applicationContext
+        synchronized(saidSent) { ownBefore.clear(); ownBefore.addAll(c.state.value.messages.map { it.id }) }
         _state.value = State(joined = true)
         DiagJournal.record("pair", mapOf("event" to "join"))
-        val url = "ws://$hostPort/ws?k=${java.net.URLEncoder.encode(key, "UTF-8")}&app=1"
-        clientJob = scope.launch {
+        clientJob = scope.launch(Dispatchers.IO) {
             var wait = 400L
             launch { watchOwn(c) }
-            while (true) {
-                val closed = kotlinx.coroutines.CompletableDeferred<Unit>()
-                val req = okhttp3.Request.Builder().url(url).build()
-                client = okhttp.newWebSocket(req, object : okhttp3.WebSocketListener() {
-                    override fun onOpen(webSocket: okhttp3.WebSocket, response: okhttp3.Response) {
+            while (isActive) {
+                val cl = PairClient(hostPort, key,
+                    onOpen = {
                         wait = 400L
                         synchronized(saidSent) { saidSent.clear() }   // 重连后自己的句子全部再发一遍
                         _state.update { it.copy(joinedUp = true) }
-                    }
-                    override fun onMessage(webSocket: okhttp3.WebSocket, text: String) = onHostText(c, text)
-                    override fun onClosed(webSocket: okhttp3.WebSocket, code: Int, reason: String) { closed.complete(Unit) }
-                    override fun onFailure(webSocket: okhttp3.WebSocket, t: Throwable, response: okhttp3.Response?) { closed.complete(Unit) }
-                })
-                closed.await()
+                    },
+                    onText = { onHostText(c, it) })
+                client = cl
+                if (!isActive) break   // 刚好结束了：别再连
+                cl.connect()   // 一直阻塞到断开（结束时 leave() 关掉 Socket，这里就返回）
+                client = null
                 _state.update { it.copy(joinedUp = false) }
                 delay(wait); wait = (wait * 2).coerceAtMost(3_000L)
             }
@@ -248,9 +265,22 @@ object PairHub {
     @Synchronized
     fun leave() {
         clientJob?.cancel(); clientJob = null
-        client?.close(1000, null); client = null
-        synchronized(saidSent) { saidSent.clear() }
-        if (_state.value.joined) _state.value = State()
+        client?.close(); client = null
+        synchronized(saidSent) { saidSent.clear(); ownBefore.clear() }
+        val c = controller
+        val was = _state.value.joined
+        if (was && c != null) {
+            // 说完的留在屏幕上（记录里也有），只去掉断开时还没说完的半句
+            c.clearRemote(keepDone = true)
+            savedLangs?.let { (me, other) ->
+                if (c.settings.myLang != me || c.settings.partnerLang != other) {
+                    c.settings.myLang = me; c.settings.partnerLang = other
+                    c.onLanguagesChanged()
+                }
+            }
+        }
+        savedLangs = null
+        if (was) _state.value = State(langsRev = _state.value.langsRev + 1)
     }
 
     private fun onHostText(c: ConversationController, text: String) {
@@ -259,12 +289,15 @@ object PairHub {
             val theirs = Lang.fromCode(h.host) ?: return
             guestLang = h.guest; hostLang = h.host
             if (c.settings.myLang != mine || c.settings.partnerLang != theirs) {
+                if (savedLangs == null) savedLangs = c.settings.myLang to c.settings.partnerLang
                 c.settings.myLang = mine; c.settings.partnerLang = theirs
                 c.onLanguagesChanged()
                 _state.update { it.copy(langsRev = it.langsRev + 1) }
             }
             return
         }
+        PairProtocol.parseDel(text)?.let { id -> c.removeRemote("host#$id"); return }
+        if (PairProtocol.isClear(text)) { c.clearRemote(); return }
         val line = PairProtocol.parseLine(text) ?: return
         // 主机那边的人说的才显示；这台的人自己说的，本机已经有了
         if (!line.byHost) return
@@ -275,15 +308,16 @@ object PairHub {
 
     private suspend fun watchOwn(c: ConversationController) {
         c.state.collect { st ->
-            val ws = client
-            if (ws != null && _state.value.joinedUp) {
+            val cl = client
+            if (cl != null && cl.isOpen && _state.value.joinedUp) {
                 for (m in st.shown) {
                     if (m.side != Side.ME || c.isRemote(m.id)) continue
+                    if (synchronized(saidSent) { m.id in ownBefore }) continue
                     if (m.status == MsgStatus.UNCLEAR || m.status == MsgStatus.FAILED) continue
                     val done = m.status == MsgStatus.DONE && !m.draft && m.tailSource.isEmpty() && m.tailTranslation.isEmpty()
                     val msg = PairProtocol.say(PairProtocol.Said(m.id, m.fromLang.code, m.toLang.code, m.fullSource, m.fullTranslation, done))
                     val changed = synchronized(saidSent) { if (saidSent[m.id] == msg) false else { saidSent[m.id] = msg; true } }
-                    if (changed && !ws.send(msg)) synchronized(saidSent) { saidSent.remove(m.id) }
+                    if (changed && !cl.send(msg)) synchronized(saidSent) { saidSent.remove(m.id) }
                 }
             }
             delay(SEND_EVERY_MS)
@@ -298,4 +332,5 @@ object PairHub {
 
     const val SEND_EVERY_MS = 80L
     const val IDLE_STOP_MS = 10 * 60_000L
+    const val TYPED_GAP_MS = 1_000L
 }

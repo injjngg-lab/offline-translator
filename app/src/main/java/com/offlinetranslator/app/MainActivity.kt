@@ -338,11 +338,15 @@ class MainActivity : ComponentActivity() {
         joinPair(intent)
     }
 
-    /** 双机对话（R105）：对方页面上点了“用 App 说话” */
+    /**
+     * 双机对话（R105）：对方页面上点了“用 App 说话”。只记下来，对话页弹框问过用户才连；
+     * 引导还没走完（语言、模型都没定）时不理。
+     */
     private fun joinPair(intent: android.content.Intent?) {
         val (h, k) = com.offlinetranslator.app.pair.PairHub.parseJoin(intent?.data) ?: return
         val app = application as TranslatorApp
-        com.offlinetranslator.app.pair.PairHub.join(this, app.controller, h, k)
+        if (!app.controller.settings.onboarded) return
+        com.offlinetranslator.app.pair.PairHub.requestJoin(h, k)
     }
 
     /** 分享进来的是录音或视频文件就返回它 */

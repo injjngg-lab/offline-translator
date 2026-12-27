@@ -3339,7 +3339,28 @@ class ConversationController(context: Context, val settings: Settings, val model
         } else {
             updateMessage(id) { it.copy(source = source, translation = translation, status = status) }
         }
-        if (done && translation.isNotBlank() && remoteDone.add(id) && speakAllowed()) speak(translation, to, side)
+        if (done && translation.isNotBlank() && remoteDone.add(id)) {
+            // 双机对话里对方手机传来的定稿：也存进这台的对话记录（和本机说的一样，可在记录里翻看、导出、删除）
+            val since = historyStore.epoch
+            saveHistory { historyStore.append(side, from, to, source, translation, since = since) }
+            if (speakAllowed()) speak(translation, to, side)
+        }
+    }
+
+    /** 另一台手机删了这句（没听清自动消失等）：这边也去掉 */
+    fun removeRemote(key: String) {
+        val id = remoteIds.remove(key) ?: return
+        remoteDone.remove(id)
+        removeMessage(id)
+    }
+
+    /** 另一台手机清空了对话、或双机对话结束：去掉所有传来的、还没定下来的句子（定下来的留着，记录里也有） */
+    fun clearRemote(keepDone: Boolean = false) {
+        val gone = remoteIds.values.toHashSet()
+        val drop = if (keepDone) gone.filterNot { it in remoteDone }.toHashSet() else gone
+        remoteIds.entries.removeIf { it.value in drop }
+        remoteDone.removeAll(drop)
+        _state.update { s -> s.copy(messages = s.messages.filterNot { it.id in drop }) }
     }
 
     private fun addMessage(m0: Message) {
