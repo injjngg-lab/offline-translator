@@ -187,7 +187,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             // （团播直播间→“8000 台 Z1 设备”），写成“Z1 直播间”就对了。与 new_words.py mix_ph 一致
             val adj = prevPh && text.substring(last, h.start).isBlank()
             prevPh = t != null && to.code in h.entry.ph && !adj
-            if (prevPh) {
+            if (t != null && prevPh) {
                 val ph = "Z${ins.size + 1}"
                 if (latin(h.start - 1)) sb.append(' ')   // 别和前后的拉丁字母、数字连成一个词
                 sb.append(ph)
