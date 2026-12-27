@@ -330,6 +330,15 @@ class LiveDraft(
         /** I2：原文至少多少字/词才开始问（太短小模型常停在第一个词前，白算） */
         const val ALIGN_MIN = 2
 
+        /** I2：只出一截的英文等译文最后一个词可能是半个（没有标点收尾就去掉）；中文等按字的不用 */
+        fun alignSafe(out: String, to: Lang): String {
+            val t = out.trim()
+            if (t.isEmpty() || to.code in LiveCaption.CHAR_LANGS) return t
+            if (t.last() in ".,?!;:") return t
+            val i = t.lastIndexOf(' ')
+            return if (i < 0) "" else t.substring(0, i).trimEnd()
+        }
+
         /** 最近一次识别比已显示的短时，已显示的最多留几拍 */
         const val HOLD = 2
 

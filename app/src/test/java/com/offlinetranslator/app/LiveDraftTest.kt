@@ -270,9 +270,9 @@ class LiveDraftTest {
 
     @Test
     fun alignSafeDropsHalfWord() {
-        assertEquals("I think", com.offlinetranslator.app.mt.Translators.alignSafe("I think we", Lang.EN))
-        assertEquals("I think,", com.offlinetranslator.app.mt.Translators.alignSafe("I think,", Lang.EN))
-        assertEquals("", com.offlinetranslator.app.mt.Translators.alignSafe("Well", Lang.EN))
-        assertEquals("我们今天", com.offlinetranslator.app.mt.Translators.alignSafe("我们今天", Lang.ZH))
+        assertEquals("I think", LiveDraft.alignSafe("I think we", Lang.EN))
+        assertEquals("I think,", LiveDraft.alignSafe("I think,", Lang.EN))
+        assertEquals("", LiveDraft.alignSafe("Well", Lang.EN))
+        assertEquals("我们今天", LiveDraft.alignSafe("我们今天", Lang.ZH))
     }
 }

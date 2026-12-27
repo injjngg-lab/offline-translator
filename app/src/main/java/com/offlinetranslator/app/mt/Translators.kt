@@ -584,7 +584,7 @@ class OfflineTranslator(
         val input = SpokenNumbers.normalize(named, from)
         val raw = VnxBridge.nativeTranslateAligned(v, input, from.code, to.code, prefix.trim().ifEmpty { null }, ALIGN_FRAMES)?.trim() ?: return null
         alignCalls++
-        val out = (if (raw.isEmpty()) raw else ProperNames.fixOutput(raw, inserted, from, to) ?: return null).let { alignSafe(it, to) }
+        val out = (if (raw.isEmpty()) raw else ProperNames.fixOutput(raw, inserted, from, to) ?: return null).let { com.offlinetranslator.app.core.LiveDraft.alignSafe(it, to) }
         if (out.isNotEmpty() && unusable(out, text)) return null
         return plainVnx(out, from, to, adult = false)
     }
@@ -822,7 +822,7 @@ class OfflineTranslator(
             var plan0 = guess ?: timedPlan(text, from, to)
             while (true) {
                 val gate = if (planned != null && plan0 === guess) SpecGate(guess, planned) else null
-                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial, seam)
+                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial, seam, follow)
                 if (out != null) return@withContext out
                 plan0 = gate!!.real()   // 猜错了：按真正的方案重翻（前面没往外送过任何字）
             }
@@ -894,7 +894,7 @@ class OfflineTranslator(
     /** 按方案逐段流式翻译；[gate] 不为空时第一段先扣住译文，猜错返回 null（调用方按真正的方案重翻） */
     private fun streamPieces(
         plan0: Pair<Boolean, List<String>>, from: Lang, to: Lang, history: List<Turn>, lead: String?, job: Job?, gate: SpecGate?,
-        onPartial0: (String) -> Unit, seam: String? = null,
+        onPartial0: (String) -> Unit, seam: String? = null, follow: VnxContext? = null,
     ): String? {
             val (adult, pieces0) = plan0
             // D-007E 拼接再截：硬切后的这段，第一句单独拿出来和上一段最后一句接着翻（[seamTranslate]），剩下的照常
@@ -1306,15 +1306,6 @@ class OfflineTranslator(
         val ALIGN_DIRECTIONS = setOf("zh-en")
         /** 某个词主要看的是原文最后几个词元就停（回放比过 1/2/3，3 最稳：草稿出现得一样早、改得最少） */
         const val ALIGN_FRAMES = 3
-
-        /** 只出一截的英文译文：最后一个词可能是半个（没有标点收尾就去掉）；中文等按字的不用 */
-        fun alignSafe(out: String, to: Lang): String {
-            val t = out.trim()
-            if (t.isEmpty() || to.code in com.offlinetranslator.app.core.LiveCaption.CHAR_LANGS) return t
-            if (t.last() in ".,?!;:") return t
-            val i = t.lastIndexOf(' ')
-            return if (i < 0) "" else t.substring(0, i).trimEnd()
-        }
 
         fun hasUnlistedEnName(text: String, to: Lang): Boolean = hasEnName(if (to == Lang.ZH) ProperNames.coveredFor(text) else text)
 
