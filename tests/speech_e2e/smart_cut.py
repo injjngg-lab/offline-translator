@@ -63,7 +63,7 @@ EN_OPEN = set("a an the and but or nor so because if that which who whose where 
               "isn't aren't wasn't weren't don't doesn't didn't won't can't couldn't wouldn't shouldn't i'm you're we're they're he's she's it's that's there's i've you've we've "
               "my your his her our their its very really actually just basically not no".split())
 ZH_OPEN = tuple("和 跟 把 被 在 就 也 都 很 因为 所以 但是 如果 而且 或者 以及 对于 关于 然后 那个 这个 就是 不 没 一个 比如 比如说 可能 还 又 再 最 太 更 从 向 给 让 与 而 并 且 "
-                "虽然 不过 只 才 每 其实 的话 的话呢 就是说 呃 同时 同时呢 的时候 一般来讲 一般来说 什么什么 代表着是 是因为".split())
+                "虽然 不过 只 才 每 其实 的话 的话呢 就是说 呃 嗯 同时 同时呢 的时候 一般来讲 一般来说 什么什么 代表着是 是因为".split())
 FUNCTION_WORDS = set("a an the to of in on at for with from by and but or so because that which who if when while as than is are was were be been am do does did have has had will would can could "
                      "should may might must i you he she we they it my your his her our their this these those not no very just like um uh well".split())
 
