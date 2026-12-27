@@ -36,6 +36,7 @@ if not user:
     user = api.get_config_value("username") or getattr(api, "config_values", {}).get("username", "")
 if not user:
     sys.exit("取不到 Kaggle 用户名（设 KAGGLE_USERNAME 变量）")
+print(f"::add-mask::{user}", flush=True)   # 隐私：账号名不进公开日志，之后输出里显示 ***
 
 
 def run(*a):
@@ -57,4 +58,4 @@ else:
 low = (r.stdout + r.stderr).lower()
 if r.returncode != 0 or "error" in low:
     sys.exit("传数据集失败")
-print("已传", f"{user}/{o.slug}")
+print("已传", o.slug)

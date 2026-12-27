@@ -1,0 +1,32 @@
+[   0.0 分] 参数 {"smoke": true, "hours": {"ami": 0.2, "ps": 0.2, "vp": 0}, "packs": {"native": ["本仓库（offline-translator）/releases/download/kaggle-ft/en-native-v1-smoke-close.tar", "本仓库（offline-translator）/releases/download/kaggle-ft/en-native-v1-smoke-far.tar"], "accent": ["本仓库（offline-translator）/releases/download/kaggle-ft/en-accent-v1-smoke.tar"]}}
+[   0.0 分] $ nvidia-smi --query-gpu=name,memory.total --format=csv
+[   0.0 分] name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+
+[   0.0 分] $ pip install -q 'transformers==5.27.1' soundfile librosa 'datasets>=3' 2>&1 | tail -3
+[   0.4 分] litellm 1.109.1 requires huggingface-hub<2.0,>=0.34.0, but you have huggingface-hub 2.8.0 which is incompatible.
+cudf-cu13 26.6.0 requires pyarrow<24,>=19.0.0, but you have pyarrow 27.0.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+
+[   0.9 分] ps: 50 句 0.2 小时
+[   0.9 分] ami: 160 句 0.2 小时
+[   0.9 分] $ cd /kaggle/tmp && curl -fsSL --retry 5 -o p.tar '本仓库（offline-translator）/releases/download/kaggle-ft/en-native-v1-smoke-close.tar' && tar xf p.tar -C native && rm p.tar
+[   1.0 分] 
+[   1.0 分] $ cd /kaggle/tmp && curl -fsSL --retry 5 -o p.tar '本仓库（offline-translator）/releases/download/kaggle-ft/en-native-v1-smoke-far.tar' && tar xf p.tar -C native && rm p.tar
+[   1.0 分] 
+[   1.0 分] native：400 句 0.3 小时
+[   1.0 分] $ cd /kaggle/tmp && curl -fsSL --retry 5 -o p.tar '本仓库（offline-translator）/releases/download/kaggle-ft/en-accent-v1-smoke.tar' && tar xf p.tar -C accent && rm p.tar
+[   1.0 分] 
+[   1.0 分] accent：216 句 0.5 小时
+[   3.0 分] 老师标注：826 句，和参考差 ≤25% 留下 757；例： [('Still, the Taliban maintain a significant psycholo', 'Still, the Taliban maintain a significant psycholo'), ("Can't cook for shit. All right let's put some thym", "Can't cook for shit. All right, let's put some thy"), ('Yeah. Just leave the potatoes until like six or ni', 'Okay, just leave the potatoes until like six oh th')]
+[   3.0 分] chime6：留下 363 句 0.3 小时（有真远讲 258 句），老师平均差 10.6%；例： [("Can't cook for shit. All right let's put some thyme in.", "Can't cook for shit. All right, let's put some thyme in."), ("Cuz they don't like changes and whenever you do a change it'", "Cuz they don't like changes, and whenever you do a change, i")]
+[   3.0 分] cv：留下 119 句 0.2 小时（有真远讲 0 句），老师平均差 3.1%；例： [('Still, the Taliban maintain a significant psychological and ', 'Still, the Taliban maintain a significant psychological and '), ('I feel almost a convert to your nonsense myself.', 'I feel almost a convert to your nonsense myself.')]
+[   3.0 分] nsc5：留下 23 句 0.1 小时（有真远讲 0 句），老师平均差 12.3%；例： [("Seeing as we're actually in the woods, but ya, that was, tha", "Seeing as we're actually in the woods, but yeah, that was, t"), ('They, because they really gave me a sense of normalcy, cause', 'They because, they really gave me a sense of normalcy. Um, b')]
+[   3.0 分] nsc6：留下 25 句 0.1 小时（有真远讲 0 句），老师平均差 15.0%；例： [('Okay, so for the student and Nsf plan, it will be for two ye', 'Okay, so for the student and NSF plan, it will be for two ye'), ('And then apply using the Singpass account. The other way of ', 'And then apply using the SingPass account. The other way of ')]
+[   3.0 分] so：留下 28 句 0.0 小时（有真远讲 0 句），老师平均差 11.9%；例： [("oh he's a nice man is your father", "Oh, he's a nice man. Is your father?"), ('you have to leave the house please', 'You have to leave the house, please.')]
+[   3.0 分] $ cd /kaggle/tmp && unzip -q rirs.zip && rm rirs.zip
+[   3.7 分] 
+[   3.7 分] OpenSLR 28：冲激响应 60218（真实 218），点声源噪声 843
+[   3.9 分] 可训练参数 357.8M / 总 455.9M
+[   4.2 分] 验证（训练前） {'干净': 2.82, '吵/远': 8.98, '母语近': 9.8, '母语远': 24.49, '亚洲口音': 5.96}
