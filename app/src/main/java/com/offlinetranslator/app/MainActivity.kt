@@ -170,6 +170,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             pendingLaunch = LaunchAction.of(intent)
             sharedMedia = mediaOf(intent)
+            joinPair(intent)
         }
 
         setContent {
@@ -298,6 +299,14 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         LaunchAction.of(intent)?.let { pendingLaunch = it }
         mediaOf(intent)?.let { sharedMedia = it }
+        joinPair(intent)
+    }
+
+    /** 双机对话（R105）：对方页面上点了“用 App 说话” */
+    private fun joinPair(intent: android.content.Intent?) {
+        val (h, k) = com.offlinetranslator.app.pair.PairHub.parseJoin(intent?.data) ?: return
+        val app = application as TranslatorApp
+        com.offlinetranslator.app.pair.PairHub.join(this, app.controller, h, k)
     }
 
     /** 分享进来的是录音或视频文件就返回它 */

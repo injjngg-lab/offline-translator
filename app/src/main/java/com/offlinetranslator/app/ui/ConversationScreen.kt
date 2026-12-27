@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.ui
 
 import com.offlinetranslator.app.i18n.tr
+import com.offlinetranslator.app.pair.PairHub
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -61,6 +62,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Subtitles
@@ -248,6 +251,8 @@ fun ConversationScreen(
     var typeWith by remember { mutableStateOf<String?>(null) }
     var phrasesOpen by remember { mutableStateOf(false) }
     var summaryOpen by remember { mutableStateOf(false) }
+    // 双机对话（R105）：扫码给对方看
+    var pairOpen by rememberSaveable { mutableStateOf(false) }
     // 后台下完模型后也要重算（审查 B5：黄条不消失、一键开始仍判缺模型）
     val downloadsDone = (androidx.compose.ui.platform.LocalContext.current.applicationContext as? com.offlinetranslator.app.TranslatorApp)?.downloads?.finished?.intValue ?: 0
     val missing = remember(myLang, partnerLang, downloadsDone) { controller.missingPacks() }
@@ -270,6 +275,11 @@ fun ConversationScreen(
     val pressStart: (Side) -> Boolean = { side -> controller.pressStart(side) }
     val pressEnd: (Side, Long) -> Unit = { side, ms -> controller.pressEnd(side, ms) }
 
+    // 双机对话（R105）：扫码连到别人手机时，两边语言照对方定，这里跟着刷新
+    val pairLangsRev by remember { PairHub.state.map { it.langsRev }.distinctUntilChanged() }.collectAsState(0)
+    LaunchedEffect(pairLangsRev) {
+        if (pairLangsRev > 0) { myLang = controller.settings.myLang; partnerLang = controller.settings.partnerLang }
+    }
     fun langsChanged() {
         controller.settings.myLang = myLang
         controller.settings.partnerLang = partnerLang
@@ -369,6 +379,7 @@ fun ConversationScreen(
 
 
     val controlBar: @Composable () -> Unit = {
+        Column {
         ControlBar(
             myLang = myLang, partnerLang = partnerLang, autoOn = autoOn, flip = flip,
             online = { controller.onlineAvailable() },
@@ -405,7 +416,10 @@ fun ConversationScreen(
             onOpenHistory = onOpenHistory,
             onOpenPhoto = onOpenPhoto,
             onOpenCaption = onOpenCaption,
+            onPair = { pairOpen = true },
         )
+        PairBanner(onClick = { pairOpen = true })
+        }
     }
 
     val quickTools = remember { QuickTools(onType = { typeWith = "" }, onPhrases = { phrasesOpen = true }) }
@@ -507,6 +521,9 @@ fun ConversationScreen(
             onSend = { side, text -> typeWith = null; controller.submitText(side, text) },
             onDismiss = { typeWith = null },
         )
+    }
+    if (pairOpen) {
+        PairDialog(controller, onDismiss = { pairOpen = false })
     }
     if (summaryOpen) {
         SummaryDialog(controller, onDismiss = { summaryOpen = false })
@@ -727,6 +744,7 @@ private fun ControlBar(
     onOpenHistory: () -> Unit = {},
     onOpenPhoto: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
+    onPair: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     val hairline = AppColors.TextDim.copy(alpha = 0.12f)
@@ -814,6 +832,8 @@ private fun ControlBar(
                             if (BarItem.LISTEN !in shown) DropdownMenuItem(
                                 text = { Text(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
                                 onClick = { menu = false; onListen(!listenOn) })
+                            DropdownMenuItem(text = { Text(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
+                                onClick = { menu = false; onPair() })
                             DropdownMenuItem(text = { Text(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
                                 onClick = { menu = false; onClear() })
                             DropdownMenuItem(text = { Text(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
