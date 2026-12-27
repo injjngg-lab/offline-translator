@@ -475,6 +475,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("idlePause", true)
         set(v) = prefs.edit().putBoolean("idlePause", v).apply()
 
+    /**
+     * 耳机按键开始/停止说话（E8，R104，用户 12-27 同意第二轮清单）：有线耳机中间键、蓝牙耳机播放/暂停键按一下开始或停止收音。
+     * 默认开；只在对话页开着或正在听时接管按键，离开对话页按键还给音乐等应用。
+     */
+    var headsetKey: Boolean
+        get() = prefs.getBoolean("headsetKey", true)
+        set(v) = prefs.edit().putBoolean("headsetKey", v).apply()
+
     var earlyAsr: Boolean
         get() = prefs.getBoolean("earlyAsr", true)
         set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()

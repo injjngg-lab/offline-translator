@@ -1315,5 +1315,11 @@
  "开：亲密模式里说的话照常存进对话记录": "Bật: lời nói ở chế độ thân mật vẫn được lưu vào lịch sử",
  "关：亲密模式里说的话不存记录、不留录音，也不会进诊断数据；亲密模式时不能截屏": "Tắt: lời nói ở chế độ thân mật không lưu lịch sử, không ghi âm, không vào dữ liệu chẩn đoán; không chụp màn hình được khi ở chế độ thân mật",
  "记录页上锁": "Khóa trang lịch sử",
- "打开对话记录前先验证指纹、面容或锁屏密码；手机没设锁屏时不起作用": "Xác minh bằng vân tay, khuôn mặt hoặc mật khẩu khóa màn hình trước khi mở lịch sử; không có tác dụng nếu điện thoại chưa đặt khóa màn hình"
+ "打开对话记录前先验证指纹、面容或锁屏密码；手机没设锁屏时不起作用": "Xác minh bằng vân tay, khuôn mặt hoặc mật khẩu khóa màn hình trước khi mở lịch sử; không có tác dụng nếu điện thoại chưa đặt khóa màn hình",
+ "耳机按键开始/停止说话": "Bắt đầu/dừng bằng nút tai nghe",
+ "有线耳机中间键、蓝牙耳机播放键按一下开始听，再按一下停止；离开对话页后按键照旧控制音乐": "Nhấn nút giữa trên tai nghe có dây hoặc nút phát trên tai nghe Bluetooth một lần để bắt đầu nghe, nhấn lần nữa để dừng; khi rời trang hội thoại, nút vẫn điều khiển nhạc như bình thường",
+ "耳机按键不管收音，只能在手机上点按钮": "Nút tai nghe không điều khiển việc nghe; hãy chạm các nút trên điện thoại",
+ "手机没有泰语朗读语音，泰语念不出来。点这里去系统“文字转语音”下载泰语语音包；也可以在模型页下载可选的离线泰语朗读模型": "Điện thoại chưa có giọng đọc tiếng Thái nên không đọc được tiếng Thái. Chạm vào đây để tải giọng tiếng Thái trong cài đặt Chuyển văn bản thành giọng nói, hoặc tải giọng đọc tiếng Thái ngoại tuyến tùy chọn ở trang Mô hình",
+ "手机没有{0}朗读语音，{0}念不出来。点这里去系统“文字转语音”下载{0}语音包": "Điện thoại chưa có giọng đọc {0} nên không đọc được {0}. Chạm vào đây để tải giọng {0} trong cài đặt Chuyển văn bản thành giọng nói",
+ "打开文字转语音设置": "Mở cài đặt Chuyển văn bản thành giọng nói"
 }

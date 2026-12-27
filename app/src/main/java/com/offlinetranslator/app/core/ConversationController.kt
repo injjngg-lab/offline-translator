@@ -200,6 +200,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         private const val EAR_TICK_MS = 150L
         /** 剩下那截原文最多等翻译多久，过了就按比例对位接着念 */
         private const val EAR_REST_WAIT_MS = 4000L
+        /** 单独翻好的半截最多留多少条（一句话念到一半才用得上，几十条足够） */
+        private const val EAR_REST_KEEP = 64
 
         /** 手动结束方式下，比“停顿多久算说完”再多停这么久，就当作换了一句（另起一个气泡） */
         const val TURN_PAUSE_EXTRA_SECONDS = 1.0f
@@ -239,7 +241,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
     private val appContext: Context = context.applicationContext
     private val online = OnlineTranslator(settings)
-    val speaker = Speaker(context.applicationContext, models, threads = { 2 }, onlineVoice = OnlineVoice(settings, appContext))
+    val speaker = Speaker(
+        context.applicationContext, models, threads = { 2 }, onlineVoice = OnlineVoice(settings, appContext),
+        // M7：念给对方听的语言跟“我的性别”。设置项 myGender 由排查线（优化清单 C1）加在同一份 settings 里，这里直接读键，
+        // 两边谁先合并都能编译；没填（默认）是 ""，声音和原来一样
+        voiceGender = { lang ->
+            val g = appContext.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("myGender", "") ?: ""
+            com.offlinetranslator.app.tts.TtsVoice.genderFor(lang.code, settings.myLang.code, g)
+        },
+    )
     /** 对话记录（仅存本机） */
     val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
@@ -965,6 +975,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val now = System.nanoTime() / 1_000_000
         val since = earRestSince.putIfAbsent(raw, now)
         if (since != null) return if (now - since > EAR_REST_WAIT_MS) "" else null
+        trimEarRest()
         val from = settings.partnerLang
         val to = settings.myLang
         scope.launch(Dispatchers.Default) {
@@ -974,6 +985,16 @@ class ConversationController(context: Context, val settings: Settings, val model
             earRest[raw] = t
         }
         return null
+    }
+
+    /**
+     * 单独翻好的半截只在刚念到那几句时有用；一场连着听几个小时两张表会一直涨（全方位再审查第 16 条）。
+     * 超过 [EAR_REST_KEEP] 条就按开始翻的先后去掉最旧的一半；已被去掉、后台才翻完写回来的也一起清。
+     */
+    private fun trimEarRest() {
+        if (earRestSince.size <= EAR_REST_KEEP) return
+        earRestSince.entries.sortedBy { it.value }.take(earRestSince.size - EAR_REST_KEEP / 2).forEach { earRestSince.remove(it.key) }
+        earRest.keys.retainAll(earRestSince.keys)
     }
 
     /** 旁听时区分说话人：开着、但声纹模型还没下载 */
@@ -1005,6 +1026,26 @@ class ConversationController(context: Context, val settings: Settings, val model
         } else {
             if (s.activeSide == side && !s.speaking) stopListening() else startListening(side)
         }
+    }
+
+    /** 普通对话（两个按钮）上次听的是哪一方：耳机按键开始时接着听这一方（[headsetPress]） */
+    @Volatile private var lastSide: Side? = null
+
+    /**
+     * 耳机按一下（E8，R104）：正在听就停止，没在听就开始（听哪一方见 [HeadsetKey.startSide]）。
+     * 返回 true = 开始听，false = 停止。按住说话的“按住”状态不归耳机管，这里只做点一下开/关。
+     */
+    fun headsetPress(): Boolean {
+        val s = _state.value
+        val listening = s.activeSide != null || s.autoListening
+        if (listening) {
+            stopListening()
+            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("headset", mapOf("action" to "stop")) }
+            return false
+        }
+        startListening(HeadsetKey.startSide(listenMode, autoMode, lastSide))
+        runCatching { com.offlinetranslator.app.diag.DiagJournal.record("headset", mapOf("action" to "start")) }
+        return true
     }
 
     /** 按住说话进行中（R54）：手指按着按钮。只在收音线程外读写，[userSpeaking] 用它决定压着朗读、并句 */
@@ -1111,6 +1152,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             androidx.core.content.ContextCompat.checkSelfPermission(appContext, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
             onNeedMic?.invoke() == true
         ) return
+        if (side != null && !listenMode) lastSide = side
         if (warmedAt == 0L) rewarm()
         refreshEar()
         // 耳机同传：正在听时重新开始（换语言等）不打断还没念完的（每句都要念完，用户 12-24“旧的跳过不行”）

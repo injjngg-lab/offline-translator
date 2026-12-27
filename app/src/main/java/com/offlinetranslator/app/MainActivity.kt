@@ -391,7 +391,12 @@ class MainActivity : ComponentActivity() {
         com.offlinetranslator.app.media.CaptionLauncher.resumePending(this)
         ContinueNotice.cancel(this)
         (application as TranslatorApp).controller.uiVisible = true
+        com.offlinetranslator.app.audio.HeadsetButton.onUiVisible(true)
     }
+
+    /** 耳机按键（E8）：页面在前台时按键先到这里 */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        com.offlinetranslator.app.audio.HeadsetButton.onKeyEvent(event) || super.dispatchKeyEvent(event)
 
     override fun onDestroy() {
         val c = (application as TranslatorApp).controller
@@ -406,6 +411,7 @@ class MainActivity : ComponentActivity() {
         val app = application as TranslatorApp
         val controller = app.controller
         controller.uiVisible = false
+        com.offlinetranslator.app.audio.HeadsetButton.onUiVisible(false)
         // R48：设置里“切到其他应用时继续听”打开、且对话前台服务在跑，就接着听和翻译（通知栏能看译文、能停）；
         // 否则照旧：切到后台时停止收音，回来再点按钮继续
         if (app.settings.backgroundListen && com.offlinetranslator.app.bg.ListenService.running) return

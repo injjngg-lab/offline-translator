@@ -6,6 +6,7 @@ BackgroundListenDeviceTest
 CaptionDeviceTest
 OnDeviceTest
 SelfTestDeviceTest
+HeadsetKeyDeviceTest
 PerfBenchmarkTest
 LiveSpeechTimelineDeviceTest
 EarInterpDeviceTest

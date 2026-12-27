@@ -45,6 +45,7 @@
   ],
 
   "mirrors": [
+    {"id": "number-spoken", "label": "朗读前数字读法（number_spoken.py ↔ NumberSpoken，D-008J）", "python": ["tests/bench/number_spoken.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/tts/NumberSpoken.kt"], "expected": "app/src/test/resources/number_spoken_expected.json（tests/bench/gen_number_spoken_expected.py 生成，NumberSpokenTest 逐句核对）"},
     {"id": "segment",  "label": "分句规则", "python": ["tests/adult_dialogue/segment.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/SpeechSegmenter.kt"], "expected": "app/src/test/resources/segment_expected.json（tests/adult_dialogue/gen_segment_expected.py 生成）"},
     {"id": "context", "label": "亲密语境判断（dialogue_entry.Ctx / eval.app_plan ↔ AdultContext）", "python": ["tests/bench/dialogue_entry.py", "tests/adult_dialogue/eval.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/AdultContext.kt"], "expected": "app/src/test/resources/dialogue_entry_expected.json（tests/bench/gen_dialogue_entry_expected.py 生成，AdultContextEntryTest 逐句核对）"},
     {"id": "intimacy", "label": "亲密程度打分模型（intimacy_score.py ↔ IntimacyScorer）", "python": ["tests/bench/intimacy_score.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/IntimacyScorer.kt"], "expected": "app/src/test/resources/dialogue_entry_expected.json（tests/bench/gen_dialogue_entry_expected.py 生成，AdultContextEntryTest 逐句核对）"},
