@@ -40,7 +40,9 @@ MIN_DUR = 1.0      # 太短的（"嗯""yeah"）对翻译测试没意义
 STYLES = {"read", "conversational", "spontaneous", "accented", "noisy", "phone", "adult"}
 
 FLEURS_CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn",
-              "th": "th_th", "hi": "hi_in", "ko": "ko_kr", "ms": "ms_my", "lo": "lo_la", "ru": "ru_ru"}
+              "th": "th_th", "hi": "hi_in", "ko": "ko_kr", "ms": "ms_my", "lo": "lo_la", "ru": "ru_ru",
+              # 12-27 七种新语言（只备测试集，没接进 App）：西班牙语用拉美西语、葡萄牙语用巴西、阿拉伯语用埃及
+              "es": "es_419", "pt": "pt_br", "fr": "fr_fr", "de": "de_de", "ar": "ar_eg", "id": "id_id", "tl": "fil_ph"}
 # 中文源句要译成的外语（FLEURS 跨语言平行，各语人工译文都能当参考；12-14 用户：产品重心是各语言↔中文）
 ZH_TARGETS = ("en", "ja", "ko", "vi", "th", "lo")
 # FLEURS 用哪些切分：老挝语真人语料少，测试集外把验证集、训练集也用上（App 的老挝语识别不是用 FLEURS 训练的）
@@ -289,6 +291,12 @@ def cv(lang_cfg, corpus, n, **kw):
              note="Common Voice 17 众包朗读（fixie-ai 转存，非 gated）", **kw)
 
 
+def _not_chant(t):
+    """念白/节奏声（“دوم تتك دوم تتك”）：不同的词不到一半就不要"""
+    w = str(t or "").split()
+    return len(w) >= 3 and len(set(w)) / len(w) >= 0.5
+
+
 def shrutilipi_text(v):
     m = re.search(r":\n(.*)\nTransliteration", v or "", re.S)
     return m.group(1) if m else ""
@@ -408,6 +416,54 @@ SOURCES = {
           env="farfield", note="Golos 远讲：离智能音箱几米说话（真实房间混响）"),
         cv("ru", "commonvoice", 300),
     ],
+    # ---- 12-27 七种新语言（西葡法德阿印尼菲，只备测试集，没接进 App）。和其他语言同一套：FLEURS 朗读 + 母语者口音朗读
+    #      （Common Voice 按口音轮转）+ 母语者日常/自发说话；连续对话（带 dlg/t0）放 SOURCES_CONV。参考文字统一走
+    #      ref_clean 多模型交叉核对（见 tests/speech_e2e/NEWLANG-STANDARD.md）。
+    "es": [
+        cv("es", "commonvoice", 450, balance="accent"),
+        dict(corpus="ciempiess", kind="tar_tsv", repo="ciempiess/ciempiess_test", tsv="corpus/files/metadata_test.tsv",
+             tar="corpus/speech/test.tar.gz", text="normalized_text", n=500, style="spontaneous", accent_const="México",
+             env="radio", note="CIEMPIESS 测试集：墨西哥电台节目里的自发对话（人工转写，无标点小写），CC BY-SA 4.0"),
+    ],
+    "pt": [
+        cv("pt", "commonvoice", 400, balance="accent"),
+        S("coraa_mupe", "nilc-nlp/CORAA-MUPE-ASR", "default", "test", 600, "spontaneous", "original_text",
+          speaker="speaker_code", gender="speaker_gender", gender_map={"M": "male", "F": "female"}, accent="birth_state",
+          balance="birth_state", max_shards=4, where=lambda r: r.get("speaker_type") == "R",
+          note="CORAA-MUPE：巴西各州出生的普通人口述访谈（只取受访者，按出生州轮转），人工转写"),
+    ],
+    "fr": [
+        cv("fr", "commonvoice", 600, balance="accent"),
+    ],
+    "de": [
+        cv("de", "commonvoice", 600, balance="accent"),
+    ],
+    "ar": [
+        cv("ar", "commonvoice", 400, balance="accent"),
+    ] + [S(f"casa_{c.lower()}", "UBC-NLP/Casablanca", c, "test", 100, "accented", "transcription", gender="gender",
+           gender_map={"M": "male", "F": "female"}, accent_const=c, max_shards=1,
+           note=f"Casablanca：{c} 电视剧/节目里的方言对白（人工转写，方言单列，不算口音）")
+         for c in ("Egypt", "Jordan", "Palestine", "UAE", "Morocco", "Algeria", "Yemen", "Mauritania")] + [
+        S("sada", "MohamedRashad/SADA22", "default", "test", 400, "accented", "cleaned_text", gender="speaker_gender",
+          accent="speaker_dialect", balance="speaker_dialect", max_shards=2,
+          where=lambda r: "Adult" in str(r.get("speaker_age")) and _not_chant(r.get("cleaned_text")),
+          note="SADA：沙特电视节目对白（海湾/汉志/纳季德等方言，按方言轮转；只要成年人；去掉“咚咚哒”节奏念白）"),
+    ],
+    "id": [
+        S("shunya_id", "shunyalabs/indonesian-speech-dataset", "default", "test", 500, "read", "transcript",
+          note="shunyalabs 印尼语语音测试集（朗读句子，补说话人；来源未写明）"),
+    ],
+    "tl": [
+        S("fsc_spont", "sapinsapin/filipinospeechcorpus", "default", "test", 600, "spontaneous", "sentence",
+          speaker="speaker_id", gender="gender", max_shards=16, where=lambda r: r.get("speech_type") == "spontaneous",
+          note="FSC 菲律宾语语料：录音室里自由说话（人工转写），MIT"),
+        S("fsc_read", "sapinsapin/filipinospeechcorpus", "default", "test", 300, "read", "sentence",
+          speaker="speaker_id", gender="gender", max_shards=16, where=lambda r: r.get("speech_type") == "read",
+          note="FSC 菲律宾语语料：朗读句子"),
+        S("magichub_tl", "keeve101/magic-hub-ms-tl-datasets", "tl", "test", 400, "read", "sentence",
+          speaker="speaker_id", gender="gender", gender_map={"M": "male", "F": "female"}, accent="region_city",
+          note="MagicHub 菲律宾语：照着聊天短信式的口语句子念（各地区说话人，人工转写）"),
+    ],
     "ms": [
         S("malay_conv", "malaysia-ai/malay-conversational-speech-corpus", "default", "train", 800,
           "conversational", "Y", speaker="id", gender="gender", accent_fn="malay_conv",
@@ -482,6 +538,28 @@ SOURCES_CONV = {
                 style="spontaneous", note="YODAS3 老挝语 YouTube 视频（vlog/访谈/广播类，按字幕时间戳切句，弱参考）"),
            S("shunya_lo", "shunyalabs/lao-speech-dataset", "default", "test", 405, "read", "transcript",
              note="shunyalabs 老挝语语音测试集（朗读句子，补说话人；来源未写明）")],
+    # 12-27 七种新语言的连续对话 / 视频口语。YODAS3.1 的字幕带逐词时刻，多半是 YouTube 自动字幕 → 弱参考，必须经
+    # ref_clean 多模型交叉核对后才进主表（德语、菲律宾语没有公开的日常对话录音，主要靠它）。CallHome 只有一部分是短段。
+    "es": [S("callhome_es", "BrunoHays/callhome-telephony", "es", "test", 300, "conversational", "transcription",
+             dlg_col="call_id", env="telephone", where=lambda r: float(r.get("dur") or 99) <= MAX_DUR,
+             note="CallHome 西语：亲友国际长途电话（8 kHz；original_transcription 和音频对不上，用 transcription）"),
+           dict(corpus="yodas_es", kind="yodas3", repo="espnet/yodas3.1", cfg="es_metadata", n=600, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 西语 YouTube 视频口语（按字幕时刻切句，弱参考）")],
+    "pt": [dict(corpus="yodas_pt", kind="yodas3", repo="espnet/yodas3.1", cfg="pt_metadata", n=600, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 葡语 YouTube 视频口语（弱参考）")],
+    "fr": [dict(corpus="yodas_fr", kind="yodas3", repo="espnet/yodas3.1", cfg="fr_metadata", n=700, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 法语 YouTube 视频口语（弱参考）")],
+    "de": [S("callhome_de", "BrunoHays/callhome-telephony", "de", "test", 300, "conversational", "transcription",
+             dlg_col="call_id", env="telephone", where=lambda r: float(r.get("dur") or 99) <= MAX_DUR,
+             note="CallHome 德语：亲友国际长途电话（8 kHz；只有约 100 段是 30 秒内的短段）"),
+           dict(corpus="yodas_de", kind="yodas3", repo="espnet/yodas3.1", cfg="de_metadata", n=900, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 德语 YouTube 视频口语（弱参考，德语日常口语主要靠它）")],
+    "ar": [dict(corpus="yodas_ar", kind="yodas3", repo="espnet/yodas3.1", cfg="ar_metadata", n=600, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 阿语 YouTube 视频口语（弱参考，标准语和方言混杂）")],
+    "id": [dict(corpus="yodas_id", kind="yodas3", repo="espnet/yodas3.1", cfg="id_metadata", n=900, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 印尼语 YouTube 视频口语（弱参考，印尼语日常口语主要靠它）")],
+    "tl": [dict(corpus="yodas_tl", kind="yodas3", repo="espnet/yodas3.1", cfg="fil_metadata", n=900, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 菲律宾语 YouTube 视频口语（弱参考，常夹英语）")],
     "hi": [S("conv_hindi", "equal-ai/conversational_hindi", "default", "validation", 600, "conversational", "sentence",
              speaker="speaker_id", gender="gender", dlg_col="episode_id", t0_col="start_time", episodes=True,
              per_episode=30, env="telephone", max_shards=3, note="印地语客服/调查电话两人对话（按通话顺序取连续句）")],
@@ -611,6 +689,8 @@ class Builder:
             meta_cols = [c for c in names if c != audio_col and not str(f.schema_arrow.field(c).type).startswith(("list", "large_list"))]
             t = f.read(columns=meta_cols).to_pylist()
             for ri, r in enumerate(t):
+                if s.get("where") and not s["where"](r):   # 只要某些行（如 FSC 只要自发说话、CallHome 只要短段）
+                    continue
                 raw = r.get(s["text"])
                 if s.get("text_fn"):
                     raw = s["text_fn"](raw)
@@ -960,7 +1040,9 @@ class Builder:
         import numpy as np
         import pyarrow.parquet as pq
         rng = rng_for(f"{self.lang}/{s['corpus']}")
-        script = {"lo": (0x0E80, 0x0EFF)}.get(self.lang)
+        script = {"lo": (0x0E80, 0x0EFF), "ar": (0x0600, 0x06FF)}.get(self.lang)
+        if self.lang in ("es", "pt", "fr", "de", "id", "tl"):   # 拉丁字母语言：拉丁字母（含带符号字母）占比
+            script = (0x41, 0x24F)
 
         def ratio(t):
             letters = [c for c in t if c.isalpha()]
@@ -968,7 +1050,10 @@ class Builder:
                 return 1.0 if letters else 0.0
             return sum(script[0] <= ord(c) <= script[1] for c in letters) / len(letters)
         plan = collections.defaultdict(dict)   # 分片号 → {视频 id: 句子列表}
-        for i, u in enumerate(shard_urls(s["repo"], s["cfg"], "train")):
+        metas = shard_urls(s["repo"], s["cfg"], "train")
+        if s.get("max_meta"):   # 大语种元数据几百个分片，只读前几个（每个分片对应同号音频包，音频包 8 GB 左右）
+            metas = metas[: s["max_meta"]]
+        for i, u in enumerate(metas):
             pth = download(u, os.path.join(self.cache, f"{s['corpus']}_meta_{i}.parquet"))
             f = pq.ParquetFile(pth)
             cols = [c for c in ("id", "shard", "transcript") if c in f.schema_arrow.names]
@@ -1023,6 +1108,45 @@ class Builder:
         print(f"  {s['corpus']}: {ok} 句（视频 {vids} 段）", flush=True)
         if ok == 0:
             raise RuntimeError("YODAS3 没切出句子")
+
+    # ---------------- 元数据 tsv + 一个大 tar.gz（CIEMPIESS 这类老式 HF 脚本数据集，没有 parquet）
+    def tar_tsv(self, s):
+        """tsv 列：audio_id / speaker_id / gender / duration / 文字列；音频在 tar.gz 里，成员名去掉扩展名 = audio_id。
+        先按说话人轮转选好，再边下边解只取选中的。"""
+        import csv
+        import io
+        rng = rng_for(f"{self.lang}/{s['corpus']}")
+        tsv = download(f"{HF}/datasets/{s['repo']}/resolve/main/{s['tsv']}", os.path.join(self.cache, s["corpus"] + ".tsv"))
+        cands = []
+        with open(tsv, encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                text = clean_text(r.get(s["text"]), self.lang)
+                try:
+                    dur = float(r.get("duration") or 0)
+                except ValueError:
+                    dur = 0
+                if not text_ok(text, self.lang) or not (MIN_DUR <= dur <= MAX_DUR):
+                    continue
+                cands.append({"id": r["audio_id"], "text": text, "speaker": r.get("speaker_id"),
+                              "gender": norm_gender(r.get("gender"))})
+        chosen = pick_balanced(cands, int(s["n"] * 1.25) + 20, rng, lambda c: c["speaker"] or c["id"])
+        want = {c["id"]: c for c in chosen}
+        ok = 0
+        proc = subprocess.Popen(["curl", "-fsSL", "--retry", "5", f"{HF}/datasets/{s['repo']}/resolve/main/{s['tar']}"],
+                                stdout=subprocess.PIPE)
+        with tarfile.open(fileobj=proc.stdout, mode="r|gz") as tf:
+            for m in tf:
+                if ok >= s["n"]:
+                    break
+                c = want.get(os.path.splitext(os.path.basename(m.name))[0])
+                if not m.isfile() or c is None:
+                    continue
+                ok += self.add(s["corpus"], s["style"], c["text"], tf.extractfile(m).read(), speaker=c["speaker"],
+                               gender=c["gender"], accent=s.get("accent_const"), env=s.get("env"))
+        proc.kill()
+        print(f"  {s['corpus']}: {ok} 句（候选 {len(cands)}）", flush=True)
+        if ok == 0:
+            raise RuntimeError("tar 里没取到选中的音频")
 
     # ---------------- 整段对话录音 + 带时间戳转写（MagicHub/Nexdata 样例：仓库里直接放 wav + txt）
     def dialog_files(self, s):
@@ -1169,6 +1293,8 @@ class Builder:
                     self.stm_parquet(s)
                 elif s.get("kind") == "zip_csv":
                     self.zip_csv(s)
+                elif s.get("kind") == "tar_tsv":
+                    self.tar_tsv(s)
                 else:
                     self.parquet_source(s)
             except Exception as e:  # noqa  一个来源失败不影响其他来源
@@ -1206,7 +1332,8 @@ class Builder:
 
 
 # ---------------------------------------------------------------- 汇总
-LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ko": "韩语", "ms": "马来语", "lo": "老挝语"}
+LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ko": "韩语", "ms": "马来语", "lo": "老挝语",
+           "ru": "俄语", "es": "西班牙语", "pt": "葡萄牙语", "fr": "法语", "de": "德语", "ar": "阿拉伯语", "id": "印尼语", "tl": "菲律宾语"}
 
 
 def summary(stats_dir, out_md):
