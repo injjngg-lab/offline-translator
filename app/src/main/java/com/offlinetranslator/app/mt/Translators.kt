@@ -1032,8 +1032,12 @@ class OfflineTranslator(
     }
 
     companion object {
-        /** D-016：长段（同一轮第 2 段起）VoxNexus 草稿再用混元带前文重翻替换（见 streamPieces） */
-        const val LONG_TURN_REFINE = true
+        /**
+         * D-016：长段（同一轮第 2 段起）VoxNexus 草稿再用混元带前文重翻替换（见 streamPieces）。只在快速档起作用（高质量档本来就走混元）。
+         * D-037L 关掉（用户 12-27 卡片选“快速档不再重翻”）：按意思切段后长段测评中→英 COMET 只高 0.8（79.18→79.99，有人工参考的 120 段），
+         * 翻译处理器时间多 6～7 倍（每分钟录音约 3.4→22 秒），真机每段多等 0.9～4 秒、整句替换，还编出过原文没有的车型。
+         */
+        const val LONG_TURN_REFINE = false
         /** D-007E 拼接再截开关；只对英语说话做（回放只量了英→中，其他语言切口的样子没量） */
         const val SEAM_SPLICE = true
         val SEAM_FROM = setOf(Lang.EN)
