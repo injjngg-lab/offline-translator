@@ -80,6 +80,14 @@ fun LanguageManager(controller: ConversationController) {
 
     val my = s.myLang
     val partner = s.partnerLang
+    // 这页不换语言对；但在这里补下了当前这对缺的模型时，要让对话重新加载（离开设置页不再统一重载，审查线 PR 197）。
+    // 只在“这对缺的变少了”时调，别的语言下载/删除不碰正在用的模型，不必重载（重载会清掉亲密语境）
+    val pairMissing = remember { intArrayOf(controller.missingPacks().size) }
+    androidx.compose.runtime.LaunchedEffect(center.finished.intValue) {
+        val now = withContext(Dispatchers.IO) { controller.missingPacks().size }
+        if (now < pairMissing[0]) controller.onLanguagesChanged()
+        pairMissing[0] = now
+    }
     val rows by produceState(emptyList<LangRow>(), common, refresh, my, partner) {
         value = withContext(Dispatchers.IO) {
             val tier = s.qualityTier
