@@ -50,11 +50,11 @@ class SentenceJoinTest {
         say("这边还给你。", paused = true, gapMs = 1044)
         assertEquals("", t.carrySource)
         assertTrue(t.committedSource.startsWith("就这这么多"))
-        // 停在收不住的字上：照样接
-        say("然后气东来不", paused = true)
-        say("欢迎。", paused = false, gapMs = 17)
-        assertEquals("然后气东来不", t.carrySource)
-        assertEquals("然后气东来不欢迎。", t.openSource)
+        // 停在收不住的字上（“的时候”）：停了也照样接
+        say("我觉得这台车的动力很够用，尤其是在高速上超车的时候", paused = true)
+        say("特别轻松而且很稳", paused = false)
+        assertEquals("尤其是在高速上超车的时候", t.carrySource)
+        assertEquals("尤其是在高速上超车的时候特别轻松而且很稳", t.openSource)
     }
 
     /** D-037L（12-27 真机中→英 30 段接了 16 次、一连三段、最长 50 字）：中文没有句号时只把最后一个不超过 20 字的小句留给下一段；接上来的整片还没说完就不再往下接 */
