@@ -1173,6 +1173,24 @@
   "size": 12735,
   "updated_at": "2026-12-25T04:36:21Z"
  },
+ "hims-asr/d001t-big.jsonl.gz": {
+  "file": "d001t-big.jsonl.gz",
+  "local": true,
+  "size": 2394538,
+  "updated_at": "2026-12-27T13:07:24Z"
+ },
+ "hims-asr/d001t-q.jsonl.gz": {
+  "file": "d001t-q.jsonl.gz",
+  "local": true,
+  "size": 377757,
+  "updated_at": "2026-12-27T13:07:22Z"
+ },
+ "hims-asr/d001t-report.md": {
+  "file": "d001t-report.md",
+  "local": true,
+  "size": 3459,
+  "updated_at": "2026-12-27T13:07:22Z"
+ },
  "hims-asr/d001y-report.md": {
   "file": "d001y-report.md",
   "local": true,
