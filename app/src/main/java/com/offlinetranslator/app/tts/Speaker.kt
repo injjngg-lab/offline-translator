@@ -175,10 +175,13 @@ class Speaker(
     }
 
     /** 耳机同传：语速轮到念时再算（[speedOf]），念的声音去掉头尾空白 */
-    fun enqueueEar(text: String, lang: Lang, speedOf: () -> Float) {
+    fun enqueueEar(text: String, lang: Lang, speedOf: () -> Float) = enqueuePaced(text, lang, trim = true, speedOf = speedOf)
+
+    /** 语速轮到念时再算（[speedOf]：用户中途改了语速，排着的也马上按新的念）；[trim] 去掉头尾空白 */
+    fun enqueuePaced(text: String, lang: Lang, trim: Boolean = false, speedOf: () -> Float) {
         if (text.isBlank()) return
         _isSpeaking.value = true
-        queue.trySend(QueueItem(text, lang, 1.0f, generation, speedOf, trim = true))
+        queue.trySend(QueueItem(text, lang, 1.0f, generation, speedOf, trim))
     }
 
     /** 这一句念的时候去不去头尾空白（念的队列一次只念一句） */

@@ -95,6 +95,8 @@ run_class LiveSpeechTimelineDeviceTest
 run_class EarInterpDeviceTest
 # 使用流畅度（R66，D-001S）：音量变化不许让对话页整页重组，光圈仍跟着音量变
 run_class SmoothnessTest
+# 长对话流畅度（R66，D-004S）：300 条记录里逐字更新只重组那一个气泡；上下滑的逐帧耗时记录（只记不卡）
+run_class LongConversationSmoothnessTest
 # 诊断录屏（R71 第二批，D-002G）：只截本 App 窗口编码成 mp4，能播放、时长对、有画面
 run_class DiagScreenDeviceTest
 # 新词表、英语读音纠错在手机（ICU 正则）上能加载、能纠错（D-004W：电脑单测过、手机上 (?U) 编不过的教训）

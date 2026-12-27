@@ -27,7 +27,7 @@ if [ $need = 1 ]; then
   else
     url="https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-${SHERPA_VERSION}-ort${SHERPA_ORT}${SHERPA_SUFFIX}-android.tar.bz2"
   fi
-  curl -fSL -o "$tmp/sherpa.tar.bz2" "$url"
+  curl -fSL --retry 5 --retry-delay 10 --retry-all-errors -o "$tmp/sherpa.tar.bz2" "$url"
   tar xjf "$tmp/sherpa.tar.bz2" -C "$tmp"
   for abi in $ABIS; do
     mkdir -p "$JNI_DIR/$abi"
@@ -58,15 +58,18 @@ ORT_VER="${ORT_VER:-$SHERPA_ORT}"
 ORT_INC=app/src/main/cpp/ort
 mkdir -p "$ORT_INC"
 for f in onnxruntime_c_api.h onnxruntime_error_code.h onnxruntime_ep_c_api.h; do
-  [ -f "$ORT_INC/$f" ] || curl -fsSL -o "$ORT_INC/$f" \
-    "https://raw.githubusercontent.com/microsoft/onnxruntime/v${ORT_VER}/include/onnxruntime/core/session/$f"
+  # raw.githubusercontent.com 在云端偶尔连着回 503（12-26 两次整轮失败）：先重试，再改走 GitHub 接口取同一文件
+  [ -f "$ORT_INC/$f" ] || curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$ORT_INC/$f" \
+    "https://raw.githubusercontent.com/microsoft/onnxruntime/v${ORT_VER}/include/onnxruntime/core/session/$f" \
+    || curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -H "Accept: application/vnd.github.raw" -o "$ORT_INC/$f" \
+    "https://api.github.com/repos/microsoft/onnxruntime/contents/include/onnxruntime/core/session/$f?ref=v${ORT_VER}"
 done
 # D-001Y 韩语、老挝语识别 TinyASR 的静态库（.github/workflows/mirror-tinyasr.yml 从固定提交编好）
 TINY_SHA="${TINY_SHA:-39021c5}"
 TINY_DIR=app/src/main/cpp/tinyasr
 if [ -n "$ABIS" ] && [ ! -f "$TINY_DIR/tinyasr.h" ]; then
   tmp=$(mktemp -d)
-  curl -fSL -o "$tmp/t.tar.bz2" "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/tinyasr-${TINY_SHA}-android.tar.bz2"
+  curl -fSL --retry 5 --retry-delay 10 --retry-all-errors -o "$tmp/t.tar.bz2" "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/tinyasr-${TINY_SHA}-android.tar.bz2"
   tar xjf "$tmp/t.tar.bz2" -C "$tmp"
   mkdir -p "$TINY_DIR" && cp -r "$tmp"/tinyasr-android/* "$TINY_DIR/"
   rm -rf "$tmp"

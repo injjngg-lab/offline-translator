@@ -6,3 +6,4 @@ LiveSpeechTimelineDeviceTest
 EarInterpDeviceTest
 SmoothnessTest
 StreamingFlickerTest
+LongConversationSmoothnessTest
