@@ -537,8 +537,11 @@ class OfflineTranslator(
     }
 
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
-    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText: (String) -> Boolean): String? {
+    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText0: (String) -> Boolean): String? {
         if (!vnxEligible(piece, from, to, adult)) return null
+        // 调用方喊停（协程取消、换了语种）时译文是半截的：不再自检、不再重翻（自检会把半截当“漏了半句”交混元，白等几秒）
+        var stopped = false
+        val onText: (String) -> Boolean = { p -> onText0(p).also { if (!it) stopped = true } }
         val v = vnxModel(adult)
         if (v == 0L) return null
         // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
@@ -559,6 +562,7 @@ class OfflineTranslator(
             }
         }
         if (out == null || unusable(out, piece)) return null
+        if (stopped || cancelRequested) return plainVnx(out, from, to, adult)
         // C4：译成了别的语言、漏了半句或编多了 → 不用这份，调用方换混元
         OutputCheck.check(out, piece, from.code, to.code)?.let { OutputCheck.note("快模型 $it"); return null }
         // N1：小模型不认术语表，机场 gate→“门”、connection→“连接”。命中的场景术语译法译文里没有 → 术语直接写进原文再翻一次，

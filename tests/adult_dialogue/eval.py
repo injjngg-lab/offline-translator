@@ -169,7 +169,7 @@ def run(cli, model, threads, variant, cases):
 def run_cli(cli, model, threads, lines):
     if not lines:
         return []
-    p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=7200)
+    p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace", timeout=7200)   # 混元偶尔吐出半个汉字（多字节截断），别让整轮崩
     raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
     if len(raw) != len(lines):
         sys.exit(f"输出条数不对：{len(raw)}/{len(lines)}\n{p.stderr[-2000:]}")

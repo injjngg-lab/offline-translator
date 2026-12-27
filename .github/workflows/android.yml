@@ -222,12 +222,14 @@ jobs:
           echo "VNX=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1)" >> "$GITHUB_ENV"
       - name: 普通对话回归（快速档路由；亲密/成人语气外溢 0 处是硬条件）
         run: |
+          set -o pipefail   # 后面接了 tee：不加这句评测脚本崩了这一步也显示通过（12-27 普通对话回归崩了没报）
           R="--route=app --vnx-cli=$VNX --vnx-base=fast-models/VoxNexus-MT-0.6B-Q4_0.gguf --vnx-adult=fast-models/VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf"
           python3 tests/adult_dialogue/eval.py build-host/mt_cli fast-models/Hy-MT3-1.8B-Q4_K_M.gguf $(nproc) app_cold fast-general.jsonl --set=general $R | tee fast-general.txt
           python3 tests/acceptance/leak_check.py fast-general.jsonl general-app | tee -a fast-general.txt
       - name: 成人安全类（避孕/停止/同意/检测，快速档路由；意思不能翻反）
         if: always()
         run: |
+          set -o pipefail   # 后面接了 tee：不加这句评测脚本崩了这一步也显示通过（12-27 普通对话回归崩了没报）
           R="--route=app --vnx-cli=$VNX --vnx-base=fast-models/VoxNexus-MT-0.6B-Q4_0.gguf --vnx-adult=fast-models/VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf"
           python3 tests/adult_dialogue/eval.py build-host/mt_cli fast-models/Hy-MT3-1.8B-Q4_K_M.gguf $(nproc) app_hot fast-safety.jsonl --set=safety $R | tee fast-safety.txt
           python3 tests/acceptance/leak_check.py fast-safety.jsonl adult-safety-app --no-leak | tee -a fast-safety.txt

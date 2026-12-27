@@ -71,7 +71,7 @@ def main():
     report = Path(sys.argv[4]) if len(sys.argv) > 4 else None
     pairs = [(a, b) for a in LANGS for b in LANGS if a != b] if not opt.get("fast-only") else [("zh", "en")]   # --fast-only=1：混元只跑一句（模型测试那边全跑过）
     lines = [build_prompt(SOURCE[a], a, b).replace("\n", "\\n") for a, b in pairs]
-    proc = subprocess.run([cli, model, threads], input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=3600)
+    proc = subprocess.run([cli, model, threads], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace", timeout=3600)
     if proc.returncode != 0:
         print(proc.stderr[-3000:])
         sys.exit("mt_cli 运行失败")
