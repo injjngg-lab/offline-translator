@@ -39,6 +39,13 @@ class AutoGain {
         const val RISE = 1.06f
         const val GATE = 1.6f
         const val HANG = 6
+        /**
+         * 人声频段连着 [HUSH] 窗都不到这么响（约 −86 dBFS，差不多 1 个最小刻度）= 没有声音，交出全 0（D-001D 12-27）。
+         * 几乎静音的麦克风（模拟器、被静音）偶尔跳一下的杂音放大 32 倍后被当成有人说话，切出一段，后面的话并了进去；
+         * 最小声的真机录音说话也有 −67 dBFS，差得远
+         */
+        const val SILENT = 5e-5f
+        const val HUSH = 10
         /** 最响的 1/SKIP（八分之一，约 1 秒）不算数：D-031L 从 5% 加大，现场每隔一两秒一声 0.2 秒的短响也不压低倍数 */
         const val SKIP = 8
         /** 单窗放大后的均方根上限（约 −20 dBFS，比“说话那么响”高 6 dB）：D-031L 从 0.25 降下来，短响放大后不再比人声响 14 dB 把说话检测带偏 */
@@ -68,6 +75,7 @@ class AutoGain {
     private var count = 0
     private var pos = 0
     private var quiet = 0
+    private var hush = HUSH
     /** 记着的放大倍数（停顿里实际不放大，这个值不掉）：≥ 某个数说明录音整体很小声 */
     @Volatile var boost = 1f
         private set
@@ -91,7 +99,7 @@ class AutoGain {
         for (i in 0 until n) sum += x[i].toDouble() * x[i]
         val full = sqrt(sum / n).toFloat()
         // 全是 0 的窗（刚开麦头几十毫秒，D-029L）不算数：算进去“底噪”就成了 0，停顿判断 8 秒内都不灵
-        if (full == 0f) return gain
+        if (full == 0f) { hush++; return gain }
         // 音量只在人声频段量（D-029L）：低频杂音、高频嘶声不算“说话有多响”，也不算“底噪有多响”
         var bs = 0.0
         for (i in 0 until n) {
@@ -105,6 +113,7 @@ class AutoGain {
             bs += y2 * y2
         }
         val r = sqrt(bs / n).toFloat()
+        hush = if (r < SILENT) hush + 1 else 0
         rms[pos] = r
         pos = (pos + 1) % SPAN
         if (count < SPAN) count++
@@ -120,6 +129,11 @@ class AutoGain {
             snrDb = if (low > 0f) (20.0 * kotlin.math.log10((top / low).toDouble())).toFloat() else Float.NaN
         }
         boost = if (want >= boost) minOf(want, boost * RISE) else want
+        if (hush > HUSH) {
+            x.fill(0f, 0, n)
+            gain = 1f
+            return 1f
+        }
         var g = if (quiet > HANG) 1f else boost
         // 这一窗太响被压下来时整窗直接用压低后的倍数（D-031L）：从旧倍数慢慢过渡的话，窗的前半截还是按旧倍数放大，一声响照样冲到很响
         val limited = full * g > LIMIT
@@ -140,6 +154,7 @@ class AutoGain {
         count = 0
         pos = 0
         quiet = 0
+        hush = HUSH
         h1 = 0.0; h2 = 0.0; l1 = 0.0; l2 = 0.0
         boost = 1f
         gain = 1f

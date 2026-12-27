@@ -33,6 +33,16 @@ class AutoGainTest {
     }
 
     @Test
+    fun nearSilenceIsZeroedAndTheNextWordIsNotLost() {
+        val g = AutoGain()
+        repeat(60) { assertEquals(0f, win(0.00002f).also { g.push(it) }.maxOf { v -> Math.abs(v) }, 0f) }
+        // 一开口就照常放大
+        assertTrue(rms(win(0.001f).also { g.push(it) }) >= 0.001f)
+        // 说话中间的短停顿（不到 0.3 秒）不动
+        repeat(8) { assertTrue(rms(win(0.00002f).also { g.push(it) }) > 0f) }
+    }
+
+    @Test
     fun quietSpeechIsRaisedPausesAreNotAndLoudSoundIsLimited() {
         val g = AutoGain()
         val seq = List(35) { 0.003f } + List(10) { 0.0003f } + List(3) { 0.003f } + List(2) { 0.2f }
