@@ -155,6 +155,8 @@ class MicInterruptDeviceTest {
         val store = c.historyStore
         // setup 里 clear() 另起一段是排队异步做的：等它做完再写，不然新的一段会插在这三句中间（第八批完整测试遇到过）
         c.awaitHistory()
+        // 前面两个测试留下的记录比这三句“更新”（记录按最后一句的时间排），不清掉的话最近一段是它们，不是这三句
+        store.clearAll()
         // 清空后另起一段；模拟“被回收前”刚说过三句（同一对语言，1 分钟前）
         val now = System.currentTimeMillis()
         val texts = listOf("我们明天几点出发？" to "What time do we leave tomorrow?", "九点在酒店门口见。" to "Meet at the hotel entrance at nine.", "好的，别迟到。" to "Okay, don't be late.")
