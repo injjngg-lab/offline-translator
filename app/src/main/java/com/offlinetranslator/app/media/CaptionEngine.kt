@@ -513,7 +513,7 @@ class CaptionEngine(
                 missed = Missed(seg, text, from, to)
                 return@withLock -1L to "skipped"
             }
-            val hist = ls.takeWhile { it.seg != seg }.takeLast(2)
+            val hist = ls.takeWhile { it.seg != seg }.takeLast(5)   // 真正带几句由设置“翻译时参考前文”定（翻译那边再截）
                 .filter { it.original.isNotBlank() && it.translation.isNotBlank() && !it.translation.startsWith("（") }
                 .map { Turn(from, it.original, it.translation) }
             val t0 = System.currentTimeMillis()

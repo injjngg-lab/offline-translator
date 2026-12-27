@@ -1,20 +1,30 @@
 zh-removed	马龙	Ma Long
+zh-removed	哈里斯	Kamala Harris
 zh-removed	方济各	Pope Francis
 zh-removed	赫本	Audrey Hepburn
 zh-removed	贝利	Pelé
+zh-removed	乔丹	Michael Jordan
 zh-removed	奥尼尔	Shaquille O'Neal
 zh-removed	小鹏	XPeng
 en-removed	Midea	美的集团
 zh-removed	青岛啤酒	Tsingtao
 en-removed	Apple	苹果公司
+en-removed	Instagram	照片墙
 en-removed	Marvel	漫威
 zh-removed	开放人工智能	OpenAI
+en-removed	ANA	全日空
 en-removed	Los Angeles	洛城
 zh-removed	新天地	Xintiandi
+en-removed	Phoenix Airport	凤凰机场
 en-removed	Hong Kong International Airport	赤鱲角机场
 en-removed	Crescent Lake	月牙泉
+en-removed	Tianchi Lake	天山天池
+zh-removed	天涯海角	Tianya Haijiao
+en-removed	the Gobi Desert	戈壁滩
 zh-removed	威尼斯人	the Venetian
 zh-removed	玉佛寺	the Temple of the Emerald Buddha
+en-removed	the Trevi Fountain	许愿池
+en-removed	the Trevi Fountain	特雷维喷泉
 zh-removed	北极	the Arctic
 zh	中国	China
 zh-removed	多米尼克	Dominica
@@ -22,6 +32,7 @@ en-amb	Georgia	格鲁吉亚	['佐治亚']
 en-amb	Canary Islands	加纳利群岛	['加那利群岛']
 zh-amb	海得拉巴	Hyderabad
 en-removed	Los Angeles	洛杉矶
+en-removed	Busan	釜山广域市
 zh	大同	Datong
 zh	海防	Haiphong	350	n
 zh	卡利	Cali
@@ -34,6 +45,7 @@ zh	开封	Kaifeng
 zh-amb	圣地牙哥	San Diego
 zh	天水	Tianshui	148	n
 zh-amb	圣地牙哥	Santiago de los Caballeros
+zh-removed	瑞安	Rui'an
 zh-amb	圣荷西	San Jose
 en-common	San Jose	圣荷西
 en-common	Lviv	利沃夫
@@ -1535,6 +1547,7 @@ zh-short	卢扎	Ludza
 zh-short	塞瓦	Ceiba
 zh-amb	皮尔	Peel
 en-common	Peel	皮尔
+zh-removed	布莱德	Bled
 en-common	Bled	布莱德
 zh-short	莫卡	Moca
 en-common	Toa Alta	上托阿
@@ -1557,6 +1570,8 @@ en-removed	Scotland	苏格兰
 en-removed	Eastern	东部省
 zh-removed	罗斯托夫	Rostov Oblast
 en-removed	Eastern	东部省
+en-removed	Normandy	诺曼底大区
+en-removed	Busan	釜山广域市
 en-removed	Centre	中央大区
 en-removed	Southern	南部省
 en-removed	Western	西部省
@@ -1573,6 +1588,7 @@ en-removed	Northern	北方省
 en-removed	Meru	梅鲁郡
 en-removed	Midlands	中部省
 en-removed	Eastern	东部省
+zh-removed	卢克索	Luxor Governorate
 en-removed	Western	西方省
 en-removed	Northern	北方省
 zh	草原区	Savanes Region	50	n
@@ -1845,6 +1861,7 @@ en-common	Sabha District	塞卜哈
 en-common	Grand Cape Mount County	大角山
 en-common	Herrera	埃雷拉
 en-common	Herrera Province	埃雷拉
+zh-removed	圣何塞	San José Department
 en-common	San José Department	圣何塞
 zh-short	布城	Putrajaya
 en-common	South Sinai	南西奈
@@ -1988,8 +2005,10 @@ en-common	West Grand Bahama	西大巴哈马岛区
 en-common	West Grand Bahama District	西大巴哈马岛区
 en-common	East Grand Bahama	东大巴哈马区
 en-common	East Grand Bahama District	东大巴哈马区
+zh-removed	香港国际机场	Chek Lap Kok Airport
 zh-removed	新桥	Pont Neuf
 zh	良策	Ryangch'aeg-yŏk	173	n
+zh-removed	艺术宫	Palacio de Bellas Artes
 zh	画廊	Gemäldegalerie	235	n
 zh-removed	玉佛寺	Wat Phra Kaew
 zh-removed	新桥	Puente Nuevo
@@ -2002,3 +2021,4 @@ zh-removed	高加索	Caucasus Mountains
 zh	珊瑚岛	Pattle Island	83	n
 zh-removed	克里	Keri
 zh	塞尔	Cère
+zh-removed	中岛	Middle Island
