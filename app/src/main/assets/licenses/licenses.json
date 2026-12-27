@@ -126,6 +126,13 @@
     "file": "okhttp.txt"
   },
   {
+    "name": "ZXing core",
+    "usage": "双机对话：生成二维码",
+    "license": "Apache License 2.0",
+    "url": "https://github.com/zxing/zxing",
+    "file": "zxing.txt"
+  },
+  {
     "name": "Apache Commons Compress",
     "usage": "解压下载的模型包",
     "license": "Apache License 2.0",

@@ -1,0 +1,92 @@
+package com.offlinetranslator.app.pair
+
+import org.json.JSONObject
+
+/**
+ * 双机对话（R105）传什么：主机（开二维码这台）把每个气泡换成“对方的语言在前”的样子发过去。
+ *
+ * 主机 → 对方：
+ * - `hello`：{t, guest: 对方语言代码, host: 主机语言代码, v: 协议版本}
+ * - `msg`：{t, id, who: "host"/"guest"（谁说的）, mine: 对方语言的那句, other: 另一种语言的那句, done: 定下来没有}
+ * - `del`：{t, id}（没听清自动消失、出错）；`clear`：清空对话
+ * 对方 → 主机：
+ * - `text`：{t, text}（对方在页面里打字，主机按“对方说”翻译）
+ *
+ * 只是一条条小 JSON，浏览器和 App 都能直接读；和界面、安卓类无关，单元测试直接测。
+ */
+object PairProtocol {
+    const val VERSION = 1
+
+    /** 一个气泡在对方手机上的样子 */
+    data class Bubble(
+        val id: Long,
+        /** true = 主机这边的人说的；false = 对方说的 */
+        val byHost: Boolean,
+        val fromLang: String,
+        val toLang: String,
+        val source: String,
+        val translation: String,
+        val done: Boolean,
+    )
+
+    fun hello(guestLang: String, hostLang: String): String = JSONObject()
+        .put("t", "hello").put("v", VERSION).put("guest", guestLang).put("host", hostLang).toString()
+
+    /**
+     * 对方手机上大字显示对方自己的语言：主机的人说的 → 大字是译文；对方说的 → 大字是原文。
+     * 按语言判断而不是按谁说的：主机按错了按钮（用对方语言说），也还是对方看得懂的那句在前。
+     */
+    fun msg(b: Bubble, guestLang: String): String {
+        val sourceIsGuests = b.fromLang == guestLang
+        val mine = if (sourceIsGuests) b.source else b.translation
+        val other = if (sourceIsGuests) b.translation else b.source
+        return JSONObject().put("t", "msg").put("id", b.id).put("who", if (b.byHost) "host" else "guest")
+            .put("mine", mine).put("other", other).put("done", b.done).toString()
+    }
+
+    fun del(id: Long): String = JSONObject().put("t", "del").put("id", id).toString()
+    fun clear(): String = JSONObject().put("t", "clear").toString()
+
+    /** 对方发来的打字；不是打字或是空的返回 null */
+    fun parseTyped(raw: String): String? = try {
+        val o = JSONObject(raw)
+        if (o.optString("t") == "text") o.optString("text").trim().take(MAX_TYPED).ifEmpty { null } else null
+    } catch (e: Exception) { null }
+
+    const val MAX_TYPED = 500
+}
+
+/**
+ * 只发变了的：每次对话状态变化时传入当前全部气泡，返回要发的消息（新的、改了的、没了的）。
+ * 边说边出时同一个气泡会改很多次，一样的不重发，省流量也省电。
+ */
+class PairDiff(private val guestLang: () -> String) {
+    private val sent = LinkedHashMap<Long, String>()
+
+    @Synchronized
+    fun update(bubbles: List<PairProtocol.Bubble>): List<String> {
+        val out = ArrayList<String>()
+        val now = HashSet<Long>(bubbles.size * 2)
+        val g = guestLang()
+        for (b in bubbles) {
+            now += b.id
+            if (b.source.isBlank() && b.translation.isBlank()) continue
+            val m = PairProtocol.msg(b, g)
+            if (sent[b.id] != m) { sent[b.id] = m; out += m }
+        }
+        val gone = sent.keys.filter { it !in now }
+        if (gone.isNotEmpty() && now.isEmpty()) {
+            gone.forEach { sent.remove(it) }
+            out += PairProtocol.clear()
+        } else for (id in gone) { sent.remove(id); out += PairProtocol.del(id) }
+        return out
+    }
+
+    /** 新连上的对方：现有的全部发一遍 */
+    @Synchronized
+    fun snapshot(): List<String> = sent.values.toList()
+
+    /** 换了语言：大字小字要对调，下一次 [update] 全部重发 */
+    @Synchronized
+    fun reset() = sent.clear()
+}
