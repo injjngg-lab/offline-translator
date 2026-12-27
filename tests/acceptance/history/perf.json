@@ -3172,6 +3172,28 @@
      "before": 99.52
     }
    }
+  },
+  {
+   "round": "D-024",
+   "date": "2026-12-27",
+   "source": "本机命令行（llama.cpp 同一套 VoxNexus 推理），成人微调版 VoxNexus-MT 0.6B 英→中一句亲密的话：没预热时要先把模型读进内存再翻，预热后只算翻译。手机读存储更慢，只比相对快慢",
+   "commit": null,
+   "ref": "delivery-log D-024",
+   "wavs": null,
+   "metrics": {
+    "intimate_first_vnx_adult_cold_ms": {
+     "value": 760,
+     "unit": "ms"
+    },
+    "intimate_first_vnx_adult_cached_file_ms": {
+     "value": 350,
+     "unit": "ms"
+    },
+    "intimate_first_vnx_adult_warmed_ms": {
+     "value": 30,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

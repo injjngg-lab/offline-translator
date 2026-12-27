@@ -3,6 +3,8 @@ package com.offlinetranslator.app
 import com.offlinetranslator.app.i18n.tr
 
 import android.Manifest
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.WindowManager
@@ -51,6 +53,7 @@ import androidx.core.content.ContextCompat
 import com.offlinetranslator.app.ui.ConversationScreen
 import com.offlinetranslator.app.ui.FileTranslateScreen
 import com.offlinetranslator.app.ui.HistoryScreen
+import com.offlinetranslator.app.ui.HistoryLockGate
 import com.offlinetranslator.app.ui.LicensesScreen
 import com.offlinetranslator.app.ui.ModelsScreen
 import com.offlinetranslator.app.ui.OnboardingScreen
@@ -95,6 +98,16 @@ class MainActivity : ComponentActivity() {
         else android.widget.Toast.makeText(this, tr("实时字幕要“麦克风”权限才能录到其他软件的声音，请在系统设置里打开"), android.widget.Toast.LENGTH_LONG).show()
     }
     private var micAskedAt = 0L
+    /** M6：安卓 9 以下没有系统验证框，用确认锁屏页解锁记录页 */
+    private val confirmLegacy = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == RESULT_OK) com.offlinetranslator.app.core.IntimatePrivacy.unlocked.value = true
+    }
+    private fun legacyUnlock() {
+        val km = getSystemService(KEYGUARD_SERVICE) as? android.app.KeyguardManager
+        @Suppress("DEPRECATION")
+        val i = km?.createConfirmDeviceCredentialIntent(tr("验证后查看对话记录"), tr("用指纹、面容或锁屏密码"))
+        if (i != null) runCatching { confirmLegacy.launch(i) } else com.offlinetranslator.app.core.IntimatePrivacy.unlocked.value = true
+    }
     /** 点说话时缺麦克风权限：当场申请；系统不再弹框（之前选过“不再询问”）时会立刻返回，这时直接带去系统设置里本应用那一页 */
     private val requestMicForTalk = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (!ok && android.os.SystemClock.elapsedRealtime() - micAskedAt < 600 && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
@@ -141,6 +154,8 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        // M6：亲密模式开着时不让截屏/录屏，最近任务缩略图也空白；开关一改马上跟着变
+        lifecycleScope.launch { com.offlinetranslator.app.core.IntimatePrivacy.on.collect { com.offlinetranslator.app.core.IntimatePrivacy.secure(window, it) } }
         val app = application as TranslatorApp
         app.controller.onNeedMic = needMic
         com.offlinetranslator.app.update.AppUpdater.isBusy = { app.controller.state.value.let { it.activeSide != null || it.autoListening || it.holding || it.speaking || it.busy } }
@@ -279,12 +294,15 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         Screen.HISTORY -> Box(pageInsets) {
-                            HistoryScreen(
-                                store = app.controller.historyStore,
-                                onBack = { screen = Screen.CONVERSATION },
-                                onReplay = { u -> app.controller.replayText(u.dstText, u.dstLang, u.side) },
-                                controller = app.controller,
-                            )
+                            // M6：记录页上锁（指纹/锁屏密码）
+                            HistoryLockGate(app.controller.settings.historyLock, onBack = { screen = Screen.CONVERSATION }, legacyConfirm = ::legacyUnlock) {
+                                HistoryScreen(
+                                    store = app.controller.historyStore,
+                                    onBack = { screen = Screen.CONVERSATION },
+                                    onReplay = { u -> app.controller.replayText(u.dstText, u.dstLang, u.side) },
+                                    controller = app.controller,
+                                )
+                            }
                         }
                         Screen.PHOTO -> Box(pageInsets) {
                             PhotoScreen(app.controller, app.models, app.downloads, onBack = { screen = Screen.CONVERSATION })
@@ -383,6 +401,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        // M6：退到后台（或锁屏）后记录页重新上锁
+        com.offlinetranslator.app.core.IntimatePrivacy.unlocked.value = false
         val app = application as TranslatorApp
         val controller = app.controller
         controller.uiVisible = false

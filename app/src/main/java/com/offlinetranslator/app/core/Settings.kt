@@ -575,7 +575,28 @@ class Settings(context: Context) {
         com.offlinetranslator.app.mt.AdultContext.mode = on
         com.offlinetranslator.app.mt.AdultContext.always = on
         com.offlinetranslator.app.mt.AdultContext.reset()
+        IntimatePrivacy.keepHistory = intimateKeepHistory
+        IntimatePrivacy.lockHistory = historyLock
+        IntimatePrivacy.on.value = on
     }
+
+    /** M6（用户 12-27 同意）：亲密模式下也保存对话记录。默认关 = 亲密模式开着时说的话不进记录页 */
+    var intimateKeepHistory: Boolean
+        get() = prefs.getBoolean("intimateKeepHistory", false)
+        set(v) {
+            prefs.edit().putBoolean("intimateKeepHistory", v).apply()
+            IntimatePrivacy.keepHistory = v
+        }
+
+    /** M6：打开记录页先验证指纹/锁屏密码。没单独设过时跟着亲密模式（开了亲密模式就上锁） */
+    var historyLock: Boolean
+        get() = if (prefs.contains("historyLock")) prefs.getBoolean("historyLock", false) else intimateMode
+        set(v) {
+            prefs.edit().putBoolean("historyLock", v).apply()
+            IntimatePrivacy.lockHistory = v
+        }
+    /** 用户单独设过“记录页上锁”（没设过就跟着亲密模式） */
+    val historyLockSet: Boolean get() = prefs.contains("historyLock")
 
     /** GitHub 下载加速前缀，例如 https://ghfast.top/ ，留空表示直连 */
     var githubMirror: String

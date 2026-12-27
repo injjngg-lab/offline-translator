@@ -1305,5 +1305,15 @@
  "另外 {0} 种常用语言约 {1}，这两种下完后接着在后台下": "{0} more languages, about {1}, download in the background after these two",
  "语言管理": "Languages",
  "常用语言、下载或删除各语言的模型": "Your languages, download or delete each language's models",
- "{0} 种": "{0}"
+ "{0} 种": "{0}",
+ "验证后查看对话记录": "Verify to view conversation history",
+ "用指纹、面容或锁屏密码": "Use fingerprint, face or screen lock",
+ "对话记录已上锁": "Conversation history is locked",
+ "可在设置的“翻译”里关掉“记录页上锁”": "You can turn off \"Lock history\" in Settings > Translation",
+ "解锁": "Unlock",
+ "亲密模式下也保存对话记录": "Save history in intimate mode",
+ "开：亲密模式里说的话照常存进对话记录": "On: what's said in intimate mode is saved to history as usual",
+ "关：亲密模式里说的话不存记录、不留录音，也不会进诊断数据；亲密模式时不能截屏": "Off: nothing said in intimate mode is saved, recorded or put in diagnostics; screenshots are blocked in intimate mode",
+ "记录页上锁": "Lock history",
+ "打开对话记录前先验证指纹、面容或锁屏密码；手机没设锁屏时不起作用": "Verify with fingerprint, face or screen lock before opening history; has no effect if the phone has no screen lock"
 }

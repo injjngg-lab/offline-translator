@@ -72,6 +72,9 @@
 | ocr_ar_scene_ms | 347 ms | D-010P | 2026-12-27 |
 | ocr_ar_scene_cer | 7.83 % | D-010P | 2026-12-27 |
 | menu_mt_calls_per600 | 486 次 | D-008P | 2026-12-27 |
+| intimate_first_vnx_adult_warmed_ms | 30 ms | D-024 | 2026-12-27 |
+| intimate_first_vnx_adult_cold_ms | 760 ms | D-024 | 2026-12-27 |
+| intimate_first_vnx_adult_cached_file_ms | 350 ms | D-024 | 2026-12-27 |
 | load_asr_zh_ms | 3564 ms | D-035L | 2026-12-25 |
 | live_zh_tr_first | 7.3 s | D-035L | 2026-12-25 |
 | live_zh_src_first | 1.6 s | D-035L | 2026-12-25 |

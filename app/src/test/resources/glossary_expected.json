@@ -10764,12 +10764,7 @@
   "tgt": "zh",
   "adult": true,
   "is_adult": false,
-  "terms": [
-   [
-    "오빠",
-    "哥哥"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "아 더 세게 박아줘",
@@ -13819,12 +13814,7 @@
   "tgt": "zh",
   "adult": true,
   "is_adult": false,
-  "terms": [
-   [
-    "자기야",
-    "宝贝"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "자기야, 빨래 좀 돌려 줘. 수건 다 젖었어.",
@@ -14278,7 +14268,7 @@
   "is_adult": false,
   "terms": [
    [
-    "rên rỉ",
+    "rên",
     "叫床"
    ]
   ]
@@ -14657,12 +14647,7 @@
   "tgt": "zh",
   "adult": true,
   "is_adult": false,
-  "terms": [
-   [
-    "ທອມ",
-    "帅T"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "ແຟນຂ້ອຍເປັນປະຈຳເດືອນ",
@@ -14700,12 +14685,7 @@
   "tgt": "zh",
   "adult": true,
   "is_adult": false,
-  "terms": [
-   [
-    "ກົ້ນ",
-    "屁股"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "ຢ່າຢຸດຢູ່ນີ້",
@@ -15244,16 +15224,7 @@
   "tgt": "zh",
   "adult": true,
   "is_adult": false,
-  "terms": [
-   [
-    "흠뻑 젖었",
-    "好湿"
-   ],
-   [
-    "보지",
-    "逼"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "오빠, 큰 오빠는 화도 안나?",
@@ -15267,16 +15238,7 @@
   "tgt": "zh",
   "adult": true,
   "is_adult": false,
-  "terms": [
-   [
-    "빠는",
-    "吸"
-   ],
-   [
-    "오빠",
-    "哥哥"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "도망가야해요!",
@@ -21257,5 +21219,19 @@
     "小母狗"
    ]
   ]
+ },
+ {
+  "text": "ພວກເຮົາໄປທ່ຽວທົ່ງໄຫຫີນ",
+  "src": "lo",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "ພວກເຮົາໄປທ່ຽວທົ່ງໄຫຫີນ",
+  "src": "lo",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": []
  }
 ]

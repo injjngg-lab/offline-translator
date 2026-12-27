@@ -123,6 +123,8 @@ class HistoryStore(
         since: Int? = null,
     ): Utterance? {
         if (srcText.isBlank() && dstText.isBlank()) return null
+        // M6：亲密模式开着、没选“亲密模式下也保存”：这句不进记录
+        if (com.offlinetranslator.app.core.IntimatePrivacy.skipHistory) return null
         ensureLoaded()
         return mutex.withLock {
             if (since != null && since != epoch) return@withLock null
@@ -165,6 +167,8 @@ class HistoryStore(
         since: Int? = null,
     ): Utterance? {
         if (srcText.isBlank() && dstText.isBlank()) return null
+        // M6：亲密模式开着、没选“亲密模式下也保存”：改过的这句也不写进记录（原来那句本来也没记）
+        if (com.offlinetranslator.app.core.IntimatePrivacy.skipHistory) return null
         ensureLoaded()
         val replaced = mutex.withLock {
             if (since != null && since != epoch) return@withLock null

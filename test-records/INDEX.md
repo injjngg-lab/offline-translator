@@ -4,6 +4,12 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-adult.md](adult-eval/d024-rep-adult.md) | 记录 | 1 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-adult.jsonl.gz](adult-eval/d024-rep-adult.jsonl.gz) | 记录 | 423 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-zhen.md](adult-eval/d024-rep-zhen.md) | 记录 | 1 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-zhen.jsonl.gz](adult-eval/d024-rep-zhen.jsonl.gz) | 记录 | 141 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-c5-blind.jsonl.gz](adult-eval/d024-c5-blind.jsonl.gz) | 记录 | 11 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-c5-context.md](adult-eval/d024-c5-context.md) | 记录 | 1 KB |
 | 2026-12-27 02:54 | mt-big（本机） | [report-mtbig-ru-big1.md](mt-big/report-mtbig-ru-big1.md) | 报告 | 1 KB |
 | 2026-12-27 02:54 | mt-big（本机） | [report-mtbig-ru-big1.jsonl.gz](mt-big/report-mtbig-ru-big1.jsonl.gz) | 报告 | 9937 KB |
 | 2026-12-26 20:59 | speech-e2e（本机） | [mt-fleurs-ru1-items.jsonl.gz](speech-e2e/mt-fleurs-ru1-items.jsonl.gz) | 逐条结果 | 513 KB |

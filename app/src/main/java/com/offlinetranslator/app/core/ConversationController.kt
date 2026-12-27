@@ -2561,6 +2561,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private fun langsInUse() = listOf(settings.myLang, settings.partnerLang)
 
+    /** 设置里刚打开亲密模式又没走换语言流程时补热：成人句的翻译小模型（微调版）提前读进内存（D-024） */
+    fun prewarmTranslator() {
+        if (missingPacks().isNotEmpty()) return
+        scope.launch(Dispatchers.Default) { warmTranslator() }
+    }
+
     /** 预热翻译模型（在 [mtLock] 里排队）；已经有一次在热就不重复 */
     private suspend fun warmTranslator() {
         if (!warming.compareAndSet(false, true)) return
