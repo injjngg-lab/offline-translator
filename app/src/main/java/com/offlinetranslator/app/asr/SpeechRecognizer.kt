@@ -297,8 +297,17 @@ class SpeechRecognizer(
 
     private inline fun <T> screenFirst(block: () -> T): T {
         screenWaiting.incrementAndGet()
-        try { return block() } finally { screenWaiting.decrementAndGet() }
+        // 屏幕草稿识别时把这个线程调高一档：草稿那份识别器只用 1 个线程、就在调用的线程上算，混元同时在翻时
+        // （中译英一段 6～7 秒）大家平分处理器，草稿一次从 0.7 秒拖到 3 秒（D-001D 模拟器）。调高后系统先让它算，混元只慢一点点
+        val before = runCatching { android.os.Process.getThreadPriority(android.os.Process.myTid()) }.getOrDefault(0)
+        runCatching { android.os.Process.setThreadPriority(SCREEN_PRIORITY) }
+        try { return block() } finally {
+            screenWaiting.decrementAndGet()
+            runCatching { android.os.Process.setThreadPriority(before) }
+        }
     }
+    /** 屏幕草稿识别时的线程优先级（比一般后台线程高，比收音、界面低） */
+    private val SCREEN_PRIORITY = android.os.Process.THREAD_PRIORITY_DISPLAY
     private val NOISY_DRAFT_THREADS = 2
     /** 吵的时候出草稿的 Nano 单独一把锁：它一次 0.4～0.9 秒、半秒一拍，和切段共用一把锁时切段的识别排不上，只能拖到 16 秒硬切（D-001D） */
     private val noisyDraftLock = Any()
