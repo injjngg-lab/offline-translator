@@ -1078,5 +1078,7 @@
  "（推荐）": " (khuyên dùng)",
  "不参考": "Không",
  "前 {0} 句": "{0} câu trước",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm"
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm",
+ "语音识别：老挝语没听出字时再听一遍用": "Nhận dạng giọng nói: tiếng Lào (nghe lại khi không nhận ra chữ)",
+ "模型许可见作者页面（Phonepadith/stt_laos_fastconformer_transducer_large），仅记录": "Giấy phép mô hình xem trang tác giả (Phonepadith/stt_laos_fastconformer_transducer_large), chỉ ghi nhận"
 }

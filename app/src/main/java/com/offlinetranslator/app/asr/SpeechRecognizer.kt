@@ -541,6 +541,15 @@ class SpeechRecognizer(
                 return sv
             }
         }
+        // D-001T：老挝语 TinyASR 吵时常整段不出字，换老挝语 FastConformer 再听一遍（见 [TinyText.loNeedsRescue]）；同样只在正式识别这条路补
+        if (pack.id == ModelCatalog.ASR_LO_TINY.id && TinyText.loNeedsRescue(r.text) && models.isInstalled(ModelCatalog.ASR_LO_RESCUE)) {
+            val fc = runCatching { decodeOnce(recognizerFor(ModelCatalog.ASR_LO_RESCUE, lang), samples) }
+                .onFailure { Log.w("SpeechRecognizer", "老挝语再听出错，用原来的结果", it) }.getOrNull()
+            if (fc != null && TinyText.loRescueBetter(fc.text)) {
+                lastModel = ModelCatalog.ASR_LO_RESCUE.id
+                return fc
+            }
+        }
         return r
     }
 
@@ -653,6 +662,8 @@ class SpeechRecognizer(
         if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
         // D-001Y：韩语耳语时补听用的（[TinyText.koNeedsRescue]）；换成 TinyASR 前它本来就是主模型，内存不比原来多
         if (p.id == ModelCatalog.ASR_KO_TINY.id) out += ModelCatalog.ASR_SENSEVOICE
+        // D-001T：老挝语没出字时再听用的（[TinyText.loNeedsRescue]）
+        if (p.id == ModelCatalog.ASR_LO_TINY.id) out += ModelCatalog.ASR_LO_RESCUE
         ModelCatalog.noisyAsrPackFor(lang, tier(), p)?.let { out += it }   // D-014L 韩/越吵时用的 Cohere
         return out.filter { models.isInstalled(it) }
     }

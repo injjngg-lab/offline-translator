@@ -1078,5 +1078,7 @@
  "（推荐）": " (recommended)",
  "不参考": "Off",
  "前 {0} 句": "Last {0}",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests"
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
+ "语音识别：老挝语没听出字时再听一遍用": "Speech recognition: Lao, second listen when nothing was heard",
+ "模型许可见作者页面（Phonepadith/stt_laos_fastconformer_transducer_large），仅记录": "Model license: see the author's page (Phonepadith/stt_laos_fastconformer_transducer_large); recorded only"
 }

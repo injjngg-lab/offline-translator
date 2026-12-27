@@ -240,6 +240,9 @@ def cmd_asr(a):
     ko_sv = None   # D-001Y 韩语补听用的 SenseVoice（固定听韩语，和自动判断语种的那份分开，同 App recognizerKey）
     if ac.M_TINY_KO in recs and (models / ac.M_SENSEVOICE).exists():
         ko_sv = recs.get(ac.M_SENSEVOICE) or ac.build_recognizer(models / ac.M_SENSEVOICE, "ko", a.threads)
+    lo_fc = None   # D-001T 老挝语没出字时再听用的 FastConformer（没有这个模型包就不再听，同 App）
+    if lang == "lo" and ac.M_TINY_LO in recs and (models / ac.M_LO_RESCUE).exists():
+        lo_fc = recs.get(ac.M_LO_RESCUE) or ac.build_recognizer(models / ac.M_LO_RESCUE, "lo", a.threads)
     # 人声嘈杂用的真人录音（固定挑 40 条）
     real_paths = [x["wav_path"] for x in load_items(Path(a.data), lang) if x["source"] == "real"]
     rng = random.Random(7)
@@ -311,6 +314,8 @@ def cmd_asr(a):
                     raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
                 if lang == "ko":   # D-001Y：耳语时 TinyASR 常不出字，换 SenseVoice 补听（App: SpeechRecognizer.decode）
                     raws = [ac.ko_rescue(r, s, ko_sv) if u == ac.M_TINY_KO else r for r, u, s in zip(raws, used, segs)]
+                if lang == "lo":   # D-001T：TinyASR 整段没出字时换老挝语 FastConformer 再听（App: SpeechRecognizer.decode）
+                    raws = [ac.lo_rescue(r, s, lo_fc) if u == ac.M_TINY_LO else r for r, u, s in zip(raws, used, segs)]
                 ens = None
                 if (lang, t) in ac.ENSEMBLE:
                     ens = {"snr": [], "main": [], "alt": [], "judge": [], "pick": []}
