@@ -372,6 +372,8 @@ fun SettingsScreen(
                             NavRow(tr("联网增强"), tr("有网时用在线大模型翻译、朗读（可选）"), Icons.Outlined.Cloud, if (online || onlineTts) tr("开") else tr("关")) { go("online") }
                         }
                         SettingsGroup(null) {
+                            NavRow(tr("使用说明"), tr("每个功能在哪、怎么用"), Icons.Outlined.Info) { go("guide") }
+                            RowDivider()
                             NavRow(tr("问题反馈"), tr("闪退或翻得不对时，把诊断信息发给开发者"), Icons.Outlined.BugReport) { go("feedback") }
                             RowDivider()
                             NavRow(tr("关于"), tr("版本、检查更新、隐私、开源许可"), Icons.Outlined.Info, version.substringAfterLast('-').ifBlank { null }) { go("about") }
@@ -1036,6 +1038,21 @@ fun SettingsScreen(
                             }
                         }
                     }
+                    "guide" -> {
+                        // 清单第二轮 E2：使用说明（每个功能一行），可重新看一遍第一次进对话页的 3 步引导
+                        SettingsGroup(tr("使用说明")) {
+                            guideItems().forEachIndexed { i, (t, d) ->
+                                if (i > 0) RowDivider()
+                                SettingRow(title = t, subtitle = d)
+                            }
+                        }
+                        SettingsGroup(null) {
+                            SettingRow(title = tr("再看一遍入门引导"), subtitle = tr("回到对话页时重新显示 3 步引导"), icon = Icons.Outlined.Info, onClick = {
+                                Guide.setTourDone(context, false)
+                                android.widget.Toast.makeText(context, tr("回到对话页就能看到"), android.widget.Toast.LENGTH_SHORT).show()
+                            })
+                        }
+                    }
                     "about" -> {
                         SettingsGroup(tr("关于")) {
                             SettingRow(title = tr("版本"), icon = Icons.Outlined.Info) {
@@ -1363,6 +1380,7 @@ private fun settingsPageTitle(p: String) = when (p) {
     "online" -> tr("联网增强")
     "feedback" -> tr("问题反馈")
     "about" -> tr("关于")
+    "guide" -> tr("使用说明")
     else -> tr("设置")
 }
 

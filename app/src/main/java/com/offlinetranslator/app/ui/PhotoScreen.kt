@@ -183,6 +183,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             LangPicker(session.to, tr("译成")) { if (it != session.to) { session.to = it; if (it == session.from) session.from = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll() } }
             Spacer(Modifier.width(4.dp))
         }
+        FirstUseTip("photo", tr("拍菜单、文件、路牌都行：对准文字拍一张，离线认字并翻译；上方箭头可以换翻译方向"))
 
         // 模型没下载：提示下载（找文字 + 认这种字两个包，合计几十 MB）
         val missing = session.missingPacks().filter { downloads.finished.intValue >= 0 }

@@ -497,6 +497,9 @@ fun ConversationScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp),
             )
         }
+        // 清单第二轮 E2：第一次进对话页的 3 步引导（设置 → 使用说明里可以再看一遍）
+        var tourOpen by remember { mutableStateOf(!Guide.tourDone(context)) }
+        if (tourOpen && noMessages && listenKey == null) FirstTour(onDone = { tourOpen = false; Guide.setTourDone(context, true) })
     }
 
     cardFor?.let { m -> LiveShowCard(controller, m, flip, onDismiss = { cardFor = null }) }
