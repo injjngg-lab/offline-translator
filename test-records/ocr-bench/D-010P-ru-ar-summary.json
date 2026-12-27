@@ -1,0 +1,369 @@
+{
+ "round": "D-010P",
+ "date": "2026-12-27",
+ "note": "俄文/阿拉伯文拍照认字，电脑 4 线程；工具 tests/ocr/ru_ar_eval.py",
+ "lines": [
+  {
+   "set": "ru",
+   "model": "PP-OCRv6_small_rec_onnx",
+   "rev": false,
+   "n": 3182,
+   "cer_strict": 88.34,
+   "cer_loose": 90.29,
+   "line_acc": 2.83,
+   "ms_per_line": 16.2
+  },
+  {
+   "set": "ru",
+   "model": "eslav_rec",
+   "rev": false,
+   "n": 3182,
+   "cer_strict": 16.89,
+   "cer_loose": 16.71,
+   "line_acc": 37.84,
+   "ms_per_line": 20.6
+  },
+  {
+   "set": "ru",
+   "model": "cyrillic_rec",
+   "rev": false,
+   "n": 3182,
+   "cer_strict": 16.39,
+   "cer_loose": 16.27,
+   "line_acc": 38.47,
+   "ms_per_line": 20.9
+  },
+  {
+   "set": "ru",
+   "model": "cyr6_tiny",
+   "rev": false,
+   "n": 3182,
+   "cer_strict": 9.85,
+   "cer_loose": 10.11,
+   "line_acc": 47.99,
+   "ms_per_line": 4.8
+  },
+  {
+   "set": "ru",
+   "model": "cyr6_small",
+   "rev": false,
+   "n": 3182,
+   "cer_strict": 6.06,
+   "cer_loose": 6.14,
+   "line_acc": 64.83,
+   "ms_per_line": 17.7
+  },
+  {
+   "set": "ru",
+   "model": "cyr6_medium",
+   "rev": false,
+   "n": 3182,
+   "cer_strict": 15.08,
+   "cer_loose": 13.96,
+   "line_acc": 66.66,
+   "ms_per_line": 92.2
+  },
+  {
+   "set": "ar_evarest",
+   "model": "PP-OCRv6_small_rec_onnx",
+   "rev": false,
+   "n": 1717,
+   "cer_strict": 99.64,
+   "cer_loose": 99.7,
+   "line_acc": 0.0,
+   "ms_per_line": 8.9
+  },
+  {
+   "set": "ar_evarest",
+   "model": "arabic_rec",
+   "rev": true,
+   "n": 1717,
+   "cer_strict": 17.36,
+   "cer_loose": 12.77,
+   "line_acc": 58.53,
+   "ms_per_line": 29.1
+  },
+  {
+   "set": "ar_kitab",
+   "model": "PP-OCRv6_small_rec_onnx",
+   "rev": false,
+   "n": 800,
+   "cer_strict": 77.95,
+   "cer_loose": 77.89,
+   "line_acc": 22.62,
+   "ms_per_line": 9.2
+  },
+  {
+   "set": "ar_evarest",
+   "model": "ar6",
+   "rev": true,
+   "n": 1717,
+   "cer_strict": 48.57,
+   "cer_loose": 44.49,
+   "line_acc": 12.93,
+   "ms_per_line": 7.5
+  },
+  {
+   "set": "ar_kitab",
+   "model": "ar6",
+   "rev": false,
+   "n": 800,
+   "cer_strict": 85.0,
+   "cer_loose": 82.46,
+   "line_acc": 4.5,
+   "ms_per_line": 7.7
+  },
+  {
+   "set": "ar_kitab",
+   "model": "ar6",
+   "rev": true,
+   "n": 800,
+   "cer_strict": 49.09,
+   "cer_loose": 46.28,
+   "line_acc": 24.75,
+   "ms_per_line": 7.3
+  },
+  {
+   "set": "ar_kitab",
+   "model": "arabic_rec",
+   "rev": false,
+   "n": 800,
+   "cer_strict": 68.57,
+   "cer_loose": 67.65,
+   "line_acc": 22.38,
+   "ms_per_line": 27.3
+  },
+  {
+   "set": "ar_kitab",
+   "model": "arabic_rec",
+   "rev": true,
+   "n": 800,
+   "cer_strict": 12.03,
+   "cer_loose": 11.15,
+   "line_acc": 82.75,
+   "ms_per_line": 28.7
+  }
+ ],
+ "pages": {
+  "ar_scene": {
+   "v6": {
+    "all": {
+     "cer": 99.52,
+     "imgs": 132,
+     "chars": 5849,
+     "ms": 282
+    },
+    "scene": {
+     "cer": 99.52,
+     "imgs": 132,
+     "chars": 5849,
+     "ms": 282
+    },
+    "blur": {
+     "cer": 99.58,
+     "imgs": 24,
+     "chars": 471,
+     "ms": 251
+    },
+    "clean": {
+     "cer": 99.45,
+     "imgs": 59,
+     "chars": 3296,
+     "ms": 286
+    },
+    "skew": {
+     "cer": 99.2,
+     "imgs": 26,
+     "chars": 997,
+     "ms": 262
+    },
+    "glare": {
+     "cer": 99.21,
+     "imgs": 28,
+     "chars": 1271,
+     "ms": 316
+    },
+    "dark": {
+     "cer": 100.0,
+     "imgs": 8,
+     "chars": 317,
+     "ms": 264
+    }
+   },
+   "ar5": {
+    "all": {
+     "cer": 7.83,
+     "imgs": 132,
+     "chars": 5849,
+     "ms": 347
+    },
+    "scene": {
+     "cer": 7.83,
+     "imgs": 132,
+     "chars": 5849,
+     "ms": 347
+    },
+    "blur": {
+     "cer": 8.92,
+     "imgs": 24,
+     "chars": 471,
+     "ms": 282
+    },
+    "clean": {
+     "cer": 8.04,
+     "imgs": 59,
+     "chars": 3296,
+     "ms": 366
+    },
+    "skew": {
+     "cer": 6.42,
+     "imgs": 26,
+     "chars": 997,
+     "ms": 306
+    },
+    "glare": {
+     "cer": 8.58,
+     "imgs": 28,
+     "chars": 1271,
+     "ms": 400
+    },
+    "dark": {
+     "cer": 1.89,
+     "imgs": 8,
+     "chars": 317,
+     "ms": 321
+    }
+   }
+  },
+  "ru_pages": {
+   "cyr5": {
+    "all": {
+     "cer": 11.48,
+     "imgs": 145,
+     "chars": 332520,
+     "ms": 1897
+    },
+    "originals": {
+     "cer": 1.73,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 2037
+    },
+    "glare": {
+     "cer": 11.27,
+     "imgs": 134,
+     "chars": 305911,
+     "ms": 1897
+    },
+    "scan": {
+     "cer": 2.88,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 2061
+    },
+    "low_quality": {
+     "cer": 6.0,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 1968
+    },
+    "print_defects": {
+     "cer": 13.13,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 1880
+    },
+    "clean": {
+     "cer": 13.81,
+     "imgs": 11,
+     "chars": 26609,
+     "ms": 1902
+    },
+    "distortions": {
+     "cer": 33.64,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 1542
+    }
+   },
+   "cyr6s": {
+    "all": {
+     "cer": 10.92,
+     "imgs": 145,
+     "chars": 332520,
+     "ms": 1464
+    },
+    "originals": {
+     "cer": 1.3,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 1530
+    },
+    "glare": {
+     "cer": 10.56,
+     "imgs": 134,
+     "chars": 305911,
+     "ms": 1464
+    },
+    "scan": {
+     "cer": 1.85,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 1551
+    },
+    "low_quality": {
+     "cer": 3.36,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 1475
+    },
+    "print_defects": {
+     "cer": 10.55,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 1509
+    },
+    "clean": {
+     "cer": 15.01,
+     "imgs": 11,
+     "chars": 26609,
+     "ms": 1457
+    },
+    "distortions": {
+     "cer": 37.53,
+     "imgs": 29,
+     "chars": 66504,
+     "ms": 1254
+    }
+   }
+  },
+  "ru_rc": {
+   "pairru": {
+    "all": {
+     "cer": 11.88,
+     "imgs": 151,
+     "chars": 12202,
+     "ms": 1204
+    },
+    "receipt": {
+     "cer": 11.88,
+     "imgs": 151,
+     "chars": 12202,
+     "ms": 1204
+    },
+    "clean": {
+     "cer": 11.87,
+     "imgs": 148,
+     "chars": 12135,
+     "ms": 1197
+    },
+    "glare": {
+     "cer": 13.43,
+     "imgs": 3,
+     "chars": 67,
+     "ms": 1527
+    }
+   }
+  }
+ }
+}

@@ -257,6 +257,29 @@ object OcrFix {
     }
 }
 
+/**
+ * 从右往左的文字（阿拉伯文）：PP-OCR 阿拉伯文模型按画面从左到右出字，整串倒过来才是阅读顺序；
+ * 拉丁字母、数字（含阿拉伯-印度数字）、常见符号连成的一段本来就是从左到右写，段内保持原序。
+ * 和 PaddleOCR 的 pred_reverse 同一做法，多保留了阿拉伯-印度数字和千分号（D-010P）。与 ocr_engine.rtl_logical 相同。
+ */
+object Rtl {
+    private fun keep(c: Char) = c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in " :*./%+-,،٫" ||
+        c in '\u0660'..'\u0669' || c in '\u06F0'..'\u06F9'
+
+    fun logical(pred: String): String {
+        val out = ArrayList<String>()
+        val cur = StringBuilder()
+        for (c in pred) {
+            if (!keep(c)) {
+                if (cur.isNotEmpty()) { out.add(cur.toString()); cur.clear() }
+                out.add(c.toString())
+            } else cur.append(c)
+        }
+        if (cur.isNotEmpty()) out.add(cur.toString())
+        return out.asReversed().joinToString("")
+    }
+}
+
 /** 越南文识别模型 AsterNet 的前处理：深底浅字反色、超长行切段（模型最长 1024 像素） */
 object AsterPrep {
     const val HEIGHT = 32
@@ -365,7 +388,7 @@ object OcrLayout {
     private val LEADER = Regex("[.·…‥・_]{2,}|(?:[.·] ){2,}")
     private val EDGE = Regex("^[\\s\\p{Z}.·…]+|[\\s\\p{Z}.·…]+$")
     private val SPACES = Regex("[\\s\\p{Z}]{2,}")
-    private val CURRENCY = Regex("RM|Rp|VND|vnd|บาท|ກີບ|[Kk]ip|[$€£¥￥₩₫₭฿₹đĐ円元원]")
+    private val CURRENCY = Regex("RM|Rp|VND|vnd|SAR|AED|EGP|RUB|บาท|ກີບ|[Kk]ip|руб|ر\\.س|د\\.إ|ج\\.م|ريال|درهم|جنيه|[$€£¥￥₩₫₭฿₹₽đĐ円元원]")
     private val NON_PRICE = Regex("[\\p{Nd}\\s\\p{Z}.,:/\\-~～+%()（）×*]")
     private val LIST_START = Regex(
         "^[\\s\\p{Z}]*(?:[0-9０-９]{1,2}[.)、．）]|[(（][0-9一二三四五六七八九十]{1,3}[)）]|第[一二三四五六七八九十百0-9]+[条章款]|" +
@@ -409,7 +432,8 @@ object OcrLayout {
 
     private class Row(var y0: Double, var y1: Double, val items: MutableList<Item>)
 
-    fun blocks(quads: List<Quad>, texts: List<String>): List<OcrBlock> {
+    /** rtl=从右往左的文字（阿拉伯文）：横坐标镜像后同一套规则（右边对齐才并段、同一行从右往左、价格挂右边的菜名），框再镜像回来 */
+    fun blocks(quads: List<Quad>, texts: List<String>, rtl: Boolean = false): List<OcrBlock> {
         val a = pageAngle(quads)
         val ca = cos(-a)
         val sa = sin(-a)
@@ -418,7 +442,9 @@ object OcrLayout {
             val t = clean(texts[i])
             if (t.isEmpty()) continue
             val q = quads[i].pts.map { (x, y) -> (x * ca - y * sa) to (x * sa + y * ca) }
-            items.add(Item(i, t, q.minOf { it.first }, q.minOf { it.second }, q.maxOf { it.first }, q.maxOf { it.second }, isPrice(t)))
+            val x0 = q.minOf { it.first }
+            val x1 = q.maxOf { it.first }
+            items.add(Item(i, t, if (rtl) -x1 else x0, q.minOf { it.second }, if (rtl) -x0 else x1, q.maxOf { it.second }, isPrice(t)))
         }
         if (items.isEmpty()) return emptyList()
         val rows = ArrayList<Row>()
@@ -489,7 +515,10 @@ object OcrLayout {
             }
             b.labelOf = best
         }
-        return out.map { OcrBlock(it.lines.toList(), it.text, it.price, it.box.map { v -> v.toFloat() }, it.labelOf, it.row) }
+        return out.map {
+            val bx = if (rtl) doubleArrayOf(-it.box[2], it.box[1], -it.box[0], it.box[3]) else it.box
+            OcrBlock(it.lines.toList(), it.text, it.price, bx.map { v -> v.toFloat() }, it.labelOf, it.row)
+        }
     }
 
     /**
