@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 拍照翻译的实时取景（E10）；没有相机的设备也能装 -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- R63：App 内更新，下载新版后调起系统安装页（第一次要用户在系统里允许） -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

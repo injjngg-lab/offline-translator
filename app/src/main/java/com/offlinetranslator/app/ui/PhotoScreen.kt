@@ -35,6 +35,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Cloud
@@ -117,8 +118,12 @@ import kotlin.math.min
 fun PhotoScreen(controller: ConversationController, models: ModelManager, downloads: DownloadCenter, onBack: () -> Unit) {
     val context = LocalContext.current
     val session = remember { PhotoSession(context.applicationContext, controller, models) }
+    // 实时取景（E10）：另加的入口，借用本页的识别引擎和翻译缓存；照片模式不变
+    val live = remember { com.offlinetranslator.app.ocr.LiveSession(context.applicationContext, session) }
+    var liveMode by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         onDispose {
+            live.close()
             session.close()
             // 离开拍照翻译页：这一页用相机拍的照片（每张几 MB）都不再用了，删掉
             Thread({ com.offlinetranslator.app.diag.StorageJanitor.clearPhotos(context.applicationContext) }, "cleanup-photos").start()
@@ -132,7 +137,8 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
     var copied by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
 
-    // 拍照：系统相机拍好存到本 App 缓存目录（不需要相机权限）
+    // 拍照：系统相机拍好存到本 App 缓存目录。
+    // 实时取景要相机权限；App 声明了相机权限以后，系统规定叫系统相机拍照也要先有这个权限，所以“拍照”没权限时也先请求（E10）
     // rememberSaveable：拍照时本 App 进程被系统回收，回来仍能接住这张照片（审查 B1）
     var pending by rememberSaveable { mutableStateOf<Uri?>(null) }
     var pendingFile by rememberSaveable { mutableStateOf<File?>(null) }
@@ -151,7 +157,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
         if (uris.isNotEmpty()) current = session.pages.size
         uris.forEach { session.addImage(it) }
     }
-    fun shoot() {
+    fun launchShoot() {
         val dir = File(context.cacheDir, "photos").apply { mkdirs() }
         val f = File(dir, "photo-${System.currentTimeMillis()}.jpg")
         val uri = FileProvider.getUriForFile(context, context.packageName + ".photos", f)
@@ -159,9 +165,26 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
         pendingFile = f
         runCatching { takePicture.launch(uri) }.onFailure { session.lastNotice = tr("打不开相机，请从相册选图") }
     }
+    var afterGrant by remember { mutableStateOf("") }
+    val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        when {
+            !ok -> session.lastNotice = if (afterGrant == "live") tr("没有相机权限，开不了实时取景") else tr("没有相机权限，请从相册选图")
+            afterGrant == "live" -> liveMode = true
+            else -> launchShoot()
+        }
+    }
+    fun hasCamera() = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) ==
+        android.content.pm.PackageManager.PERMISSION_GRANTED
+    fun shoot() {
+        if (hasCamera()) launchShoot() else { afterGrant = "shoot"; askCamera.launch(android.Manifest.permission.CAMERA) }
+    }
+    fun startLive() {
+        if (hasCamera()) liveMode = true else { afterGrant = "live"; askCamera.launch(android.Manifest.permission.CAMERA) }
+    }
     fun fromAlbum() = pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 
     BackHandler(onBack = onBack)
+    BackHandler(enabled = liveMode) { liveMode = false }
 
     Column(Modifier.fillMaxSize().background(AppColors.Background)) {
         // 顶栏：返回、标题、语言方向
@@ -173,14 +196,15 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             // 标题让位给语言选择：放不下就换行，不切字
             Text(tr("拍照翻译"), Modifier.weight(1f).padding(end = 4.dp), fontSize = AppType.body, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
                 color = AppColors.Text, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            LangPicker(session.from, tr("原文")) { if (it != session.from) { session.from = it; if (it == session.to) session.to = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll() } }
+            LangPicker(session.from, tr("原文")) { if (it != session.from) { session.from = it; if (it == session.to) session.to = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll(); live.clearResults() } }
             IconButton(onClick = {
                 val f = session.from
                 session.from = session.to
                 session.to = f
                 session.redoAll()
+                live.clearResults()
             }, Modifier.size(36.dp)) { Icon(Icons.Filled.SwapHoriz, tr("交换原文和译文语言"), tint = AppColors.TextDim) }
-            LangPicker(session.to, tr("译成")) { if (it != session.to) { session.to = it; if (it == session.from) session.from = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll() } }
+            LangPicker(session.to, tr("译成")) { if (it != session.to) { session.to = it; if (it == session.from) session.from = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll(); live.clearResults() } }
             Spacer(Modifier.width(4.dp))
         }
 
@@ -221,8 +245,16 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
         }
 
         val pages = session.pages
-        if (pages.isEmpty()) {
-            EmptyPhotoState(onShoot = ::shoot, onAlbum = ::fromAlbum, modifier = Modifier.weight(1f))
+        if (liveMode) {
+            com.offlinetranslator.app.ui.LiveCameraView(live, onClose = { liveMode = false; live.unfreeze() }, onCapture = { bmp ->
+                // 拍下来细看：最近认字那一帧交给照片模式（取景时翻过的直接出），回到照片模式
+                session.addBitmap(bmp)
+                current = session.pages.size - 1
+                liveMode = false
+                live.unfreeze()
+            }, modifier = Modifier.weight(1f))
+        } else if (pages.isEmpty()) {
+            EmptyPhotoState(onShoot = ::shoot, onAlbum = ::fromAlbum, onLive = ::startLive, modifier = Modifier.weight(1f))
         } else {
             val idx = current.coerceIn(0, pages.size - 1)
             val page = pages[idx]
@@ -266,6 +298,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             ) {
                 BarAction(Icons.Filled.PhotoCamera, tr("再拍一页")) { shoot() }
                 BarAction(Icons.Filled.PhotoLibrary, tr("从相册加")) { fromAlbum() }
+                BarAction(Icons.Filled.CenterFocusStrong, tr("实时取景")) { startLive() }
                 BarAction(if (listMode) Icons.Filled.Image else Icons.Filled.ViewList, if (listMode) tr("原图上看") else tr("对照列表")) { listMode = !listMode }
                 if (!listMode) BarAction(if (showOriginal) Icons.Filled.Translate else Icons.Filled.Image, if (showOriginal) tr("看译文") else tr("看原图")) { showOriginal = !showOriginal }
                 BarAction(if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy, if (copied) tr("已复制") else tr("复制全部")) {
@@ -310,7 +343,7 @@ private fun LangPicker(lang: Lang, label: String, onPick: (Lang) -> Unit) {
 }
 
 @Composable
-private fun EmptyPhotoState(onShoot: () -> Unit, onAlbum: () -> Unit, modifier: Modifier) {
+private fun EmptyPhotoState(onShoot: () -> Unit, onAlbum: () -> Unit, onLive: () -> Unit, modifier: Modifier) {
     // 分屏、大字体时放不下就能往下滑，不把“从相册选”压扁
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Filled.PhotoCamera, null, Modifier.size(56.dp), tint = AppColors.Primary)
@@ -330,11 +363,17 @@ private fun EmptyPhotoState(onShoot: () -> Unit, onAlbum: () -> Unit, modifier: 
             Spacer(Modifier.width(8.dp))
             Text(tr("从相册选"))
         }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = onLive, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Icon(Icons.Filled.CenterFocusStrong, null)
+            Spacer(Modifier.width(8.dp))
+            Text(tr("实时取景（对着看，不用拍）"))
+        }
     }
 }
 
 @Composable
-private fun BarAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+internal fun BarAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Column(
         Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = label, onClick = onClick).padding(horizontal = 6.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -517,7 +556,7 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
  * 找一个字号让译文在 w×h 的框里放得下（像素单位；从“每行一样高”开始往小缩，最小到 minPx）。
  * 到最小还放不下就按框高截断、末尾加省略号（完整译文点框看，或切“对照列表”）。
  */
-private fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: String, w: Float, h: Float, lines: Int, fontScale: Float, density: Float, minPx: Float): TextLayoutResult {
+internal fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: String, w: Float, h: Float, lines: Int, fontScale: Float, density: Float, minPx: Float): TextLayoutResult {
     var px = (h / max(1, lines)) * 0.72f
     val floor = min(minPx, px)
     while (true) {

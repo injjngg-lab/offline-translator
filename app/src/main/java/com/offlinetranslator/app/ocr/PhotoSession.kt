@@ -206,6 +206,56 @@ class PhotoSession(private val context: Context, private val controller: Convers
     }
 
     /**
+     * 实时取景（E10）认一帧：和拍照用同一个识别引擎、同一把锁；返回 (文字行, 分块)，模型没下载好返回 null。
+     * 碎片小块（OcrLayout.fragments）在这里就去掉，取景画面上不画也不翻。
+     */
+    suspend fun recognizeFrame(bmp: Bitmap): Pair<List<OcrLine>, List<OcrBlock>>? {
+        val lang = from
+        val lines = ocrLock.withLock {
+            val eng = engineFor(lang) ?: return null
+            withContext(Dispatchers.Default) {
+                eng.recognize(bmp).mapNotNull { l -> OcrFix.apply(l.text, lang.code).takeIf { it.isNotBlank() }?.let { l.copy(text = it) } }
+            }
+        }
+        val blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text })
+        val frags = OcrLayout.fragments(blocks)
+        return lines to blocks.filterIndexed { i, _ -> i !in frags }
+    }
+
+    /** 取景画面上已经翻过的（同一原文直接出，不调模型） */
+    fun cachedLive(text: String): String? = cache["${from.code}>${to.code}:$text"]
+
+    /**
+     * 实时取景翻一块：和拍照同一个缓存（取景时翻过的，拍下来细看不用再翻）、同样的菜单词表/货币修正、同样和对话隔开亲密语境；
+     * 一律走快模型（PhotoExtras.quick），取景时要的是快。
+     */
+    suspend fun translateLive(text: String, menu: Boolean): String {
+        val f = from
+        val t = to
+        val key = "${f.code}>${t.code}:$text"
+        cache[key]?.let { return it }
+        val terms = if (menu) MenuTerms.current else null
+        terms?.exact(text, f.code, t.code)?.let { cache[key] = it; return it }
+        terms?.exactTail(text, f.code, t.code)?.let { cache[key] = it; return it }
+        val extra = if (!menu) com.offlinetranslator.app.mt.PhotoExtras(emptyList(), false, menu = false)
+        else com.offlinetranslator.app.mt.PhotoExtras(terms?.lookup(text, f.code, t.code).orEmpty(), f.code in MenuTerms.HINT_LANGS)
+        val out = mtPageLock.withLock {
+            AdultContext.document {
+                val conv = AdultContext.snapshot()
+                adultState?.let { AdultContext.restore(it) } ?: AdultContext.reset()
+                try {
+                    MenuTerms.fixCurrency(text, controller.translateBlock(text, f, t, emptyList(), extra) { }.first, f.code, t.code)
+                } finally {
+                    adultState = AdultContext.snapshot()
+                    AdultContext.restore(conv)
+                }
+            }
+        }
+        if (out.isNotBlank() && f == from && t == to) cache[key] = out
+        return out
+    }
+
+    /**
      * 一进拍照页（和换了源语言时）就在后台把文字识别模型加载好、翻译模型预热，
      * 第一张照片不用再等加载（12-21 真机“拍照翻译有点慢”）。没下载好就什么也不做。
      */

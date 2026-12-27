@@ -790,6 +790,83 @@ class OnDeviceTest {
         run(Lang.VI, listOf("Phở bò tái 50.000đ", "Bánh mì thịt 25.000đ"), listOf("Phở bò", "Bánh mì"))
     }
 
+    /**
+     * 实时取景翻译（E10）耗电量尺：用户“先量手机耗电和发热，再定认的频率”。模拟器没有相机，直接喂画好的菜单帧（1280×960）和它的小图，
+     * 每秒 10 次（同 LiveSession.THUMBS_PER_SECOND），按每分钟处理器秒数比：
+     * ① 一直对着同一张菜单（应只认 1–2 次，几乎不耗电）；② 每 1.2 秒换一张菜单（最坏情况），认字间隔 0.5 / 1 / 2 秒各 20 秒。
+     * 只量认字（翻译换成原样返回：取景时同一行只翻一次，翻译耗电和拍照一样）。结果打 LIVE_POWER 一行进 device-log。
+     */
+    @Test
+    fun c5_photoLivePower() {
+        fun menu(seed: Int): android.graphics.Bitmap {
+            val dishes = listOf("Grilled Salmon", "Caesar Salad", "Beef Burger", "Fish and Chips", "Tomato Soup", "Apple Pie",
+                "Chicken Wings", "Pasta Carbonara", "Iced Latte", "Green Tea", "Lemon Tart", "Club Sandwich")
+            val bmp = android.graphics.Bitmap.createBitmap(1280, 960, android.graphics.Bitmap.Config.ARGB_8888)
+            val cv = android.graphics.Canvas(bmp)
+            cv.drawColor(android.graphics.Color.rgb(250 - seed * 7, 246, 236))
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 54f }
+            for (k in 0 until 7) {
+                val d = dishes[(seed * 5 + k) % dishes.size]
+                cv.drawText("$d  ${8 + (seed * 3 + k) % 20}.50", 90f + seed * 13, 150f + 110f * k, p)
+            }
+            return bmp
+        }
+        fun thumb(b: android.graphics.Bitmap): IntArray {
+            val px = IntArray(b.width * b.height)
+            b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
+            return com.offlinetranslator.app.ocr.LiveGate.thumbFromY({ c -> ((c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)) / 10 }, b.width, b.height, b.width)
+        }
+        val det = ModelCatalog.OCR_DET
+        val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(Lang.EN) }
+        assertTrue("CI 没有放好拍照翻译模型", app.models.isInstalled(det) && app.models.isInstalled(rec))
+        val frames = (0 until 4).map { menu(it) }
+        val thumbs = frames.map { thumb(it) }
+        val photo = com.offlinetranslator.app.ocr.PhotoSession(app, app.controller, app.models).apply { from = Lang.EN; to = Lang.ZH }
+        val out = org.json.JSONObject()
+        fun scenario(name: String, interval: Long, seconds: Int, sceneMs: Long) {
+            val live = com.offlinetranslator.app.ocr.LiveSession(app, photo) { t, _ -> t }
+            live.gate.intervalMs = interval
+            // 先认一次，把识别模型加载好（加载不算进量尺）
+            if (name == "warm") { runBlocking { photo.recognizeFrame(frames[0]) } }
+            val cpu0 = android.os.Process.getElapsedCpuTime()
+            val t0 = android.os.SystemClock.uptimeMillis()
+            var now = t0
+            while (now - t0 < seconds * 1000L) {
+                val k = (((now - t0) / sceneMs) % frames.size).toInt()
+                live.onThumb({ thumbs[k] }, now) { frames[k] }
+                Thread.sleep(100)
+                now = android.os.SystemClock.uptimeMillis()
+            }
+            // 等最后一次认字做完
+            var w = 0
+            while (w++ < 100 && live.recognitions > 0 && live.blocks.isEmpty()) Thread.sleep(50)
+            Thread.sleep(1500)
+            val cpuMs = android.os.Process.getElapsedCpuTime() - cpu0
+            val wall = android.os.SystemClock.uptimeMillis() - t0
+            val o = org.json.JSONObject()
+                .put("interval_ms", interval).put("scene_ms", sceneMs).put("seconds", wall / 1000.0)
+                .put("recognitions", live.recognitions)
+                .put("ms_per_recognition", if (live.recognitions > 0) live.recognizeMs / live.recognitions else 0)
+                .put("gate_us_per_call", if (live.gateCalls > 0) live.gateNs / live.gateCalls / 1000 else 0)
+                .put("cpu_s_per_min", cpuMs / 1000.0 * 60000.0 / wall)
+                .put("blocks", live.blocks.size)
+            out.put(name, o)
+            log("LIVE_POWER $name $o")
+            live.close()
+        }
+        scenario("warm", 1000, 5, 1_000_000)
+        scenario("still", 1000, 20, 1_000_000)
+        scenario("change_500", 500, 20, 1200)
+        scenario("change_1000", 1000, 20, 1200)
+        scenario("change_2000", 2000, 20, 1200)
+        photo.close()
+        log("LIVE_POWER_JSON $out")
+        // 对着同一张菜单：只该认 1–2 次（不重复认，省电的关键）
+        val still = out.getJSONObject("still")
+        assertTrue("对着同一画面认了 ${still.getInt("recognitions")} 次，应 ≤2", still.getInt("recognitions") <= 2)
+        assertTrue("取景没认出菜单的字", still.getInt("blocks") > 0)
+    }
+
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */
     /**
      * 拓展功能第一批/第二批（D-017F）：打字翻译走完整翻译链路进气泡；常用句直接进气泡；
