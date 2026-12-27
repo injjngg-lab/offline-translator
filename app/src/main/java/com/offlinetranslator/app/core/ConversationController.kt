@@ -1136,6 +1136,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 com.offlinetranslator.app.cut.CutKit.supports(spoken.code) && recognizer.canHearWords(spoken)
             recognizer.cutting = smart
             com.offlinetranslator.app.audio.CaptureDiag.rawEnabled = settings.diagKeepAudio
+            com.offlinetranslator.app.refine.ConvAudio.enabled = settings.saveConvAudio
             c.start(
                 scope = scope,
                 silence = silence,
@@ -2232,6 +2233,13 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /**
+     * R110 精确记录的一行翻译：准确优先（不用快速小模型，混元带前面几行当上文；联网增强开着时联网优先）。
+     * 是两个人的对话，亲密语境跟随开关（和实时字幕一样，见 [captionScope]）；翻完退回原来的语境状态。
+     */
+    suspend fun translateRefine(text: String, from: Lang, to: Lang, history: List<Turn>): String =
+        captionScope { translateDetachedInDocument(text, from, to, history, true, { }) }
+
     /** F7 对话摘要能不能用（要联网增强填了密钥、且现在有网） */
     fun canSummarize(): Boolean = settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)
 
@@ -2257,11 +2265,11 @@ class ConversationController(context: Context, val settings: Settings, val model
      * F6 文件翻译的一句识别：[lang] 给定就按它识别；null 表示两种语言都可能，自动判断（和对话自动模式一样）。
      * 文件翻译时不收音，识别模型和对话共用。
      */
-    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false): Pair<Lang, String> {
+    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false, pair: Pair<Lang, Lang>? = null): Pair<Lang, String> {
         // 录音/视频/字幕不是当前这场对话：识别后的纠错也按“文档”规则，不跟对话的亲密语境走（审查 C2，和翻译那半一致）
         var r = AdultContext.documentBlocking {
             var x = if (lang != null) lang to (if (accurate) recognizer.recognizeAccurate(lang, samples) else recognizer.recognize(lang, samples))
-            else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, null)
+            else recognizer.recognizeAuto(pair?.first ?: settings.myLang, pair?.second ?: settings.partnerLang, samples, null)
             // 两种都有（自动判断）：先判断出语言，准确优先时再用这种语言的高质量识别模型重识别一遍
             if (lang == null && accurate && x.second.isNotBlank() && recognizer.hasAccurateModel(x.first)) {
                 x = x.first to recognizer.recognizeAccurate(x.first, samples).ifBlank { x.second }
@@ -2273,6 +2281,18 @@ class ConversationController(context: Context, val settings: Settings, val model
         val clean = if (r.first == Lang.ZH) com.offlinetranslator.app.asr.ZhDisfluency.clean(heard) else heard
         return r.first to clean
     }
+
+    /** R110 精确记录：这两种语言能不能自动判断是哪种（不能时按对话记录里的时间对上） */
+    fun canAutoDetect(a: Lang, b: Lang) = SpeechRecognizer.canAutoDetect(a, b)
+
+    /** R110 精确记录：这段声音的声纹（区分说话人模型没下载、太短时 null） */
+    fun speakerEmbedding(samples: FloatArray): FloatArray? = tagger.embed(samples)
+
+    /** R110 精确记录：区分说话人模型下载了没有 */
+    fun hasSpeakerModel(): Boolean = tagger.installed
+
+    /** 麦克风正在收音（对话进行中）：精确记录整理时先等一等，不和对话抢识别、翻译 */
+    fun micActive(): Boolean = capture?.isRunning == true
 
     /** 这种语言现在有没有能用的识别模型（实时字幕选语言时用） */
     fun canHear(lang: Lang): Boolean = recognizer.canHear(lang)

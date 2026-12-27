@@ -74,10 +74,13 @@ class CaptureDiag {
         lastSeg = null
         DiagJournal.record("mic", mapOf("on" to true, "micWall" to micWall))
         if (rawEnabled) RawAudio.begin(micWall)
+        com.offlinetranslator.app.refine.ConvAudio.begin(micWall)
     }
 
     /** 放大前的一窗（也就是送去放大的同一窗） */
-    fun raw(x: FloatArray, n: Int) = guard {
+    fun raw(x: FloatArray, n: Int, paused: Boolean = false) = guard {
+        // R110 保存对话录音：朗读暂停中的那几窗写静音（不把自己念的译文录进去）
+        com.offlinetranslator.app.refine.ConvAudio.feed(x, n, silent = paused)
         var s = 0.0
         for (i in 0 until n) s += x[i] * x[i]
         pendingRaw = sqrt(s / maxOf(n, 1)).toFloat()
@@ -90,7 +93,7 @@ class CaptureDiag {
     /** 朗读暂停中读到的一窗：不做检测，但收音时钟照走、原始录音照录 */
     fun paused(buf: ShortArray, n: Int) = guard {
         val x = FloatArray(n) { buf[it] / 32768f }
-        raw(x, n)
+        raw(x, n, paused = true)
         pausedWins++
         push(n, 1f, false, null)
     }
@@ -171,6 +174,7 @@ class CaptureDiag {
         on = false
         DiagJournal.record("mic", mapOf("on" to false, "micWall" to micWall, "micMs" to fed * 1000 / SR))
         RawAudio.end()
+        com.offlinetranslator.app.refine.ConvAudio.end()
     }
 
     private fun emitSec() {
