@@ -25,6 +25,9 @@ import kotlin.coroutines.coroutineContext
 /** 负责模型的下载、解压、导入、删除，以及在目录里按文件名规则查找模型文件 */
 class ModelManager(private val context: Context, private val settings: Settings) {
 
+    /** App 私有文件目录（放小配置文件用） */
+    fun filesDir(): java.io.File = context.filesDir
+
     companion object {
         /** 连续失败（期间没有任何进展）多少次后放弃 */
         const val MAX_RETRIES = 8
