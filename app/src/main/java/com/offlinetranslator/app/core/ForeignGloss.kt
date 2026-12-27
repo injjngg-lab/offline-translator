@@ -31,6 +31,7 @@ object ForeignGloss {
     private val HAN = Regex("[\\u4e00-\\u9fff]+")
     private val DEVANAGARI = Regex("[\\u0900-\\u097f]+(?:\\s+[\\u0900-\\u097f]+)*")
     private val ARABIC = Regex("[\\u0600-\\u06ff]+(?:\\s+[\\u0600-\\u06ff]+)*")
+    private val CYRILLIC = Regex("[\\u0400-\\u04ff]+(?:\\s+[\\u0400-\\u04ff]+)*")
     private val LATIN = Regex("[A-Za-zÀ-ỹ]+(?:['’-][A-Za-zÀ-ỹ]+)*(?:\\s+[A-Za-zÀ-ỹ]+(?:['’-][A-Za-zÀ-ỹ]+)*)*")
 
     private fun latin(l: Lang) = l == Lang.EN || l == Lang.VI || l == Lang.MS
@@ -45,6 +46,7 @@ object ForeignGloss {
         from == Lang.LO -> LAO
         from == Lang.HI -> DEVANAGARI
         from == Lang.AR -> ARABIC
+        from == Lang.RU -> CYRILLIC
         latin(from) -> if (latin(to)) null else LATIN
         else -> null
     }

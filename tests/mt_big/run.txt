@@ -11,12 +11,13 @@
 #     老挝↔中 MiLMMT/7B 分成人普通各有胜负 → MiLMMT 全量；1.8B 只补标准档现用它的 th-zh、zh-vi 普通。7B 全量另排 r6（太慢，别和其他线程抢云端）。
 # d006e（12-23，英语线）：用户同意“英中互译快速档普通句子默认小模型”→ 全量比混元 1.8B 和原版快模型在英↔中普通句（原创 200 + 字幕 5000）上的合格率/chrF/COMET。
 # d006e 第二版：加 vnxlex（原版快模型 + 专名词表：英→中专名换占位符、中→英换英文标准译法）和名字测试集 gen/*/normal-names（中→英 757、英→中 745）。
-models=hy18 vnxbase vnxlex
+# ru-big1（12-27，俄语线 D-002R）：俄↔中 每方向成人约 5400、普通 5500（字幕对照 + 原创，含撞车句）全量，比 App 快速档普通句的 VoxNexus 原版和标准档成人句的混元 1.8B；7B 去审查版另排固定子集。
+models=hy18 vnxbase
 subset=full
 shards=16
 shards7=6
 shards_vnx=6
-dirs=
-pick=zh-en:normal,en-zh:normal
+dirs=ru-zh,zh-ru
+pick=
 comet=1
-tag=d006e-names
+tag=ru-big1

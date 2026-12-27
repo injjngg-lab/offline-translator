@@ -124,14 +124,21 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             return t.substring(0, m.range.last + 1).trim() to t.substring(m.range.last + 1).trim()
         }
 
-        /** 中文那半句最多多少个字 */
-        const val TAIL_MAX_CHARS = 60
+        /**
+         * 中文那半句最多多少个字。12-27 真机中→英 30 段接了 16 次、接上去的半句最长 50 字，每接一次屏幕上的英文整句换掉：
+         * 60 → 20，只留最后一个小句（D-037L）
+         */
+        const val TAIL_MAX_CHARS = 20
         private val TIGHT_END = Regex("[。！？?!](?=.)")
+        private val TIGHT_CLAUSE = Regex("[，,、；;：:](?=.)")
 
-        /** [splitTail] 的中文版：在最后一个后面还有话的句号处拆 */
+        /**
+         * [splitTail] 的中文版：在最后一个后面还有话的句号处拆；段里没有句号时在最后一个逗号处拆，只把最后那个小句当半句
+         * （12-27 真机：按意思切的中文段常常整段没有句号，原来整段都当半句留给下一段）
+         */
         fun splitTailTight(piece: String): Pair<String, String> {
             val t = piece.trim()
-            val m = TIGHT_END.findAll(t).lastOrNull() ?: return "" to t
+            val m = TIGHT_END.findAll(t).lastOrNull() ?: TIGHT_CLAUSE.findAll(t).lastOrNull() ?: return "" to t
             return t.substring(0, m.range.last + 1) to t.substring(m.range.last + 1).trim()
         }
 
@@ -382,8 +389,10 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     fun commit() {
         // 最后一段是硬切的、最后一片是没说完的半句（[splitOpen] 已经把它单独拆成一片）：这半句先不定稿，留给下一段
         val tail = openPieces.lastOrNull()?.trim().orEmpty()
+        // 留着的半句接上来以后整片还是没说完，不再往下接（12-27 真机一连接了三段，越接越长、译文换了又换）
+        val chained = carrySource.isNotEmpty() && tail.startsWith(carrySource)
         val hold = holds && openCut.lastOrNull() == true && tail.isNotEmpty() && openPieces.size == openOuts.size &&
-            tailOf(tail).first.isEmpty() && shortTail(tail)
+            tailOf(tail).first.isEmpty() && shortTail(tail) && !chained
         val keepPieces = if (hold) openPieces.dropLast(1) else openPieces
         val keepOuts = if (hold) openOuts.dropLast(1) else openOuts
         committedPieces.addAll(keepPieces.filter { it.isNotBlank() }.ifEmpty { if (hold) emptyList() else listOfNotNull(openSource.takeIf { it.isNotBlank() }) })

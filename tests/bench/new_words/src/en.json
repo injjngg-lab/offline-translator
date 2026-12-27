@@ -6872,7 +6872,9 @@
   ],
   "neg": [
    "Our church group live stream starts at ten."
-  ]
+  ],
+  "ph_mod": "group[- ]?",
+  "ph_next": "\\s+(rooms?|studios?|industry|industries|economy|boom|craze|trend|platforms?|apps?|companies|company|agenc(y|ies)|business(es)?|channels?|sessions?|shows?|market|stars?|streamers?|performers?|dancers?|viewers?|audiences?|fans?|culture|scene|space|format|model|teams?|operators?|guilds?|bases?)\\b"
  },
  {
   "id": "en-big-tipper",

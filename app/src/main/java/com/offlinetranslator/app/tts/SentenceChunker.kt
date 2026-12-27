@@ -143,7 +143,7 @@ class SentenceChunker(
             Lang.JA -> 7
             Lang.TH, Lang.LO -> 10
             Lang.KO -> 8
-            Lang.EN, Lang.VI, Lang.MS, Lang.HI, Lang.AR -> 12
+            Lang.EN, Lang.VI, Lang.MS, Lang.HI, Lang.AR, Lang.RU -> 12
             null -> 6
         }
     }
