@@ -225,8 +225,15 @@ fun SettingsScreen(
     val leftBySave = remember { booleanArrayOf(false) }
     // 这次进设置改过东西没有（中途已经写过盘的也算）：离开时据此决定要不要重新加载
     val touched = remember { booleanArrayOf(false) }
+    // 全方位再审查 12-27：以前改任何一项离开都停收音、清亲密语境、重新加载预热。现在分三类记：
+    // [0] 要换/重载模型或重开录音的（英语识别方式、吵时英语识别、高质量档短句用快模型、翻译优先速度、自定义翻译模型地址、耳机麦克风收音）；
+    // [1] 耳机同传开关（只重来耳机同传，不停收音）；[2] 亲密模式（只清亲密语境）。其余（字号、显示、朗读速度等）随用随读，不打断。
+    val heavyTouched = remember { booleanArrayOf(false, false, false) }
     fun persist(stopAndReload: Boolean = true) {
         val w = ControlRules.Saver()
+        val reload = ControlRules.Saver()
+        val ear = ControlRules.Saver()
+        val adult = ControlRules.Saver()
         saveProvider(w)
         w.put(online, s.onlineEnabled) { s.onlineEnabled = it }
         w.put((timeout * 1000).roundToInt().toLong(), s.onlineTimeoutMs) { s.onlineTimeoutMs = it }
@@ -242,19 +249,19 @@ fun SettingsScreen(
         w.put(speak, s.speakEnabled) { controller.setSpeakEnabled(it) }
         w.put(autoSwitch, s.autoSwitch) { s.autoSwitch = it }
         w.put(listenWhileSpeaking, s.listenWhileSpeaking) { s.listenWhileSpeaking = it }
-        w.put(earInterp, s.earInterp) { s.earInterp = it }
-        w.put(earMic, s.earMic) { s.earMic = it }
+        ear.put(earInterp, s.earInterp) { s.earInterp = it }
+        reload.put(earMic, s.earMic) { s.earMic = it }   // 换收音麦克风要重开录音
         w.put(earSpeed, s.earSpeed) { s.earSpeed = it }
         w.put(earAuto, s.earAuto) { s.earAuto = it }
         w.put(backgroundListen, s.backgroundListen) { s.backgroundListen = it }
         w.put(idlePause, s.idlePause) { s.idlePause = it }
-        w.put(intimateMode, s.intimateMode) { s.intimateMode = it }
+        adult.put(intimateMode, s.intimateMode) { s.intimateMode = it }
         w.put(manualStop, s.manualStop) { s.manualStop = it }
-        w.put(fastShort, s.fastShortInHigh) { s.fastShortInHigh = it }
-        w.put(enAsr, s.enAsrMode) { s.enAsrMode = it }
-        w.put(enNoisyFast, s.enNoisyFast) { s.enNoisyFast = it }
+        reload.put(fastShort, s.fastShortInHigh) { s.fastShortInHigh = it }
+        reload.put(enAsr, s.enAsrMode) { s.enAsrMode = it }
+        reload.put(enNoisyFast, s.enNoisyFast) { s.enNoisyFast = it }
         w.put(ctxTurns, s.contextTurns) { s.contextTurns = it }
-        w.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
+        reload.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
         w.put(showTiming, s.showTiming) { s.showTiming = it }
         w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
         w.put(showDraftLiveSource, s.showDraftLiveSource) { s.showDraftLiveSource = it }
@@ -268,13 +275,28 @@ fun SettingsScreen(
         w.put(earlyAsr, s.earlyAsr) { s.earlyAsr = it }
         w.put(earlyPreview, s.earlyPreview) { s.earlyPreview = it }
         w.put(mirror, s.githubMirror) { s.githubMirror = it }
-        w.put(mtUrl, s.mtModelUrl) { s.mtModelUrl = it }
+        reload.put(mtUrl, s.mtModelUrl) { s.mtModelUrl = it }
         w.put(threads.roundToInt(), s.threads) { s.threads = it; controller.onThreadsChanged() }
-        if (w.changed) touched[0] = true
+        if (reload.changed) heavyTouched[0] = true
+        if (ear.changed) heavyTouched[1] = true
+        if (adult.changed) heavyTouched[2] = true
+        if (w.changed || reload.changed || ear.changed || adult.changed) touched[0] = true
         if (!touched[0]) return
-        // 被带离设置页时（旧页面在切页动画后才销毁）对话可能已经开始听了：不停收音，只把亲密语境清掉
-        if (stopAndReload) { controller.onLanguagesChanged(); touched[0] = false }
-        else if (w.changed) controller.resetAdultContext()
+        if (stopAndReload) {
+            when {
+                heavyTouched[0] -> controller.onLanguagesChanged()
+                else -> {
+                    if (heavyTouched[1]) controller.refreshEar(rebuild = true)
+                    if (heavyTouched[2]) controller.resetAdultContext()
+                }
+            }
+            touched[0] = false; heavyTouched.fill(false)
+        } else {
+            // 被带离设置页时（旧页面在切页动画后才销毁）对话可能已经开始听了：不停收音；
+            // 改了亲密模式或要换模型的项，先把亲密语境清掉（模型下次用到时按新设置加载），耳机同传按新设置重来
+            if (adult.changed || reload.changed) controller.resetAdultContext()
+            if (ear.changed) controller.refreshEar(rebuild = true)
+        }
     }
 
     fun saveAll() {
@@ -1096,7 +1118,7 @@ fun SettingsScreen(
                             RowDivider()
                             SettingRow(
                                 title = tr("隐私"),
-                                subtitle = tr("语音只在本机识别，不会自动上传；对话记录只存在本机。本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在“问题反馈”里关掉"),
+                                subtitle = tr("语音只在本机识别，不会自动上传；对话记录只存在本机。为了生成精确记录，默认会存最近 10 段对话的整段录音，可在“对话与录音”里关掉或一键删除。为了查问题，默认还会留最近 30 句录音、最近约 30 分钟的连续录音和对话页最近约 10 分钟的录屏，只在你点“上传诊断数据”时才发出，可在“问题反馈”里关掉"),
                                 icon = Icons.Outlined.Lock,
                                 iconTint = AppColors.Success,
                             )

@@ -57,10 +57,30 @@ class SpeechRecognizer(
     /** 放大前、人声频段的信噪比（AudioCapture.segmentSnrRaw，还量不出时 NaN；ConversationController 接上）：D-009E 英语选模型看它 */
     var inputSnrRaw: () -> Float = { Float.NaN }
 
-    /** D-009E：英语标准档自动选模型（记着上一段的结果给草稿用） */
-    private val enRoute = ModelCatalog.EnFastRoute()
+    /** D-009E：英语标准档自动选模型（记着上一段的结果给草稿用）；这是对话收音用的那份 */
+    private val talkRoute = ModelCatalog.EnFastRoute()
 
-    private fun rawSnr(): Double? = inputSnrRaw().takeIf { !it.isNaN() }?.toDouble()
+    /**
+     * 全方位再审查 12-27（上轮 S6）：实时字幕、文件翻译、精确记录也用这个识别器，以前它们读的是对话话筒的放大倍数/信噪比、
+     * 和对话共用“上一段吵不吵”的记忆，互相带偏。现在这些来源各记各的：在 [asSource] 里识别时不看话筒，只按这段声音自己估的信噪比。
+     */
+    private val sourceRoutes = java.util.concurrent.ConcurrentHashMap<String, ModelCatalog.EnFastRoute>()
+    private val currentSource = ThreadLocal<String?>()
+
+    /** 在 [block] 里（同一线程、阻塞执行）的识别算 [source] 这个来源的：不读对话话筒的放大倍数和信噪比，“吵不吵”单独记 */
+    fun <T> asSource(source: String, block: () -> T): T {
+        val was = currentSource.get()
+        currentSource.set(source)
+        try { return block() } finally { currentSource.set(was) }
+    }
+
+    private val enRoute: ModelCatalog.EnFastRoute
+        get() = currentSource.get()?.let { sourceRoutes.getOrPut(it) { ModelCatalog.EnFastRoute() } } ?: talkRoute
+
+    private fun rawSnr(): Double? =
+        if (currentSource.get() != null) null else inputSnrRaw().takeIf { !it.isNaN() }?.toDouble()
+
+    private fun gainNow(): Double = if (currentSource.get() != null) 1.0 else inputGain().toDouble()
 
     private val cache = HashMap<String, AsrEngine>()
 
@@ -124,7 +144,7 @@ class SpeechRecognizer(
 
     /** 韩/越/老挝：这段录音算不算安静，放大前和整段两个信噪比都要够（D-017L，见 [ModelCatalog.quietEnough]） */
     private fun quietEnough(samples: FloatArray, minSnr: Double): Boolean =
-        ModelCatalog.quietEnough(rawSnr(), inputGain().toDouble(), AudioSnr.estimate(samples), minSnr)
+        ModelCatalog.quietEnough(rawSnr(), gainNow(), AudioSnr.estimate(samples), minSnr)
 
     /** 这种语言现在听不听得了：当前档位的模型，或者没下时会用的兜底模型，有一个装好就行 */
     fun canHear(lang: Lang): Boolean = models.isInstalled(effectivePackFor(lang))
@@ -326,7 +346,7 @@ class SpeechRecognizer(
         val nano = ModelCatalog.ASR_EN_COHERE_NANO
         if (!models.isInstalled(nano)) return null
         val noisy = (std && !enRoute.lastFast) ||
-            !ModelCatalog.EnFastRoute.decide(rawSnr(), inputGain().toDouble(), AudioSnr.estimate(samples))
+            !ModelCatalog.EnFastRoute.decide(rawSnr(), gainNow(), AudioSnr.estimate(samples))
         return if (noisy) nano else null
     }
 
@@ -389,7 +409,7 @@ class SpeechRecognizer(
         val mode = enAsrMode()
         if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) pack else noisy
         // D-009E（真机诊断 4e3b1e7）：看放大前的信噪比 + 放大 ≥8 倍算吵，不再有迟滞
-        val raw = rawSnr(); val gain = inputGain().toDouble(); val snr = AudioSnr.estimate(orig)
+        val raw = rawSnr(); val gain = gainNow(); val snr = AudioSnr.estimate(orig)
         val was = enRoute.lastFast
         val fast = enRoute.useFast(raw, gain, snr)
         if (fast != was) Log.i("EnRoute", "英语选模型 → ${if (fast) "快模型" else "抗噪模型"}：放大前信噪比=$raw 放大=$gain 整段信噪比=$snr")
@@ -604,7 +624,7 @@ class SpeechRecognizer(
         // R96：草稿那份和语种判断模型原来不管，换了语言还占着内存（Nano 约 500 MB、Whisper 约 200 MB）
         draftLock.withLock { draftPacks.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { dropDraft(it) } }
         synchronized(noisyDraftLock) { noisyDraftCache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { noisyDraftCache.remove(it)?.release() } }
-        enRoute.reset()   // 上一对语言时“吵不吵”的判断不带过来
+        talkRoute.reset(); sourceRoutes.clear()   // 上一对语言时“吵不吵”的判断不带过来
         if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
         if (cache.keys.none { it == ModelCatalog.ASR_ZH_XM.id }) { zhPunct?.close(); zhPunct = null }
     }

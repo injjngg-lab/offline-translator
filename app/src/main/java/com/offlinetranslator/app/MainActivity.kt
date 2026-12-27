@@ -141,8 +141,6 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        // 对话期间保持亮屏，避免被系统休眠打断
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val app = application as TranslatorApp
         app.controller.onNeedMic = needMic
         com.offlinetranslator.app.update.AppUpdater.isBusy = { app.controller.state.value.let { it.activeSide != null || it.autoListening || it.holding || it.speaking || it.busy } }
@@ -179,6 +177,17 @@ class MainActivity : ComponentActivity() {
                     withFrameNanos { }   // 第一帧
                     withFrameNanos { }   // 第二帧开始时第一帧已经画完上屏
                     app.controller.warmUp()
+                }
+                // 只在正在听、正在念、有句子在处理时保持亮屏（全方位再审查 12-27：以前 App 一打开就一直常亮，
+                // 停在设置、记录页也不息屏，费电）。这几样都停了，屏幕按系统设置的时间自己灭。
+                LaunchedEffect(Unit) {
+                    app.controller.state
+                        .map { it.activeSide != null || it.autoListening || it.holding || it.speaking || it.busy }
+                        .distinctUntilChanged()
+                        .collect { on ->
+                            if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        }
                 }
                 Surface(color = MaterialTheme.colorScheme.background) {
                     // rememberSaveable：去系统相机拍照、切出去时进程被回收，回来还在原来那一页（审查 B1）

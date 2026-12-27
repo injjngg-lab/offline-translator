@@ -257,7 +257,7 @@ class CaptionEngine(
                         val lang = spoken
                         val t0 = System.currentTimeMillis()
                         // 喘息、尖叫这类没有内容的声音：当成什么都没听到（不显示、不送翻译）
-                        val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
+                        val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip, source = ConversationController.CLIP_CAPTION).second }.getOrDefault(""), lang.code)
                             .let { if (LiveCaption.isNoise(it, lang.code)) "" else it }
                         grayAsrMs = System.currentTimeMillis() - t0
                         if (!closed) {
@@ -369,7 +369,7 @@ class CaptionEngine(
             try {
                 // 自动判断语言：传 null = 在我的语言和对方语言之间判（ConversationController.recognizeClip）
                 val t0 = System.currentTimeMillis()
-                val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal) }
+                val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal, source = ConversationController.CLIP_CAPTION) }
                     .getOrDefault(spoken to "")
                 finalAsrMs = System.currentTimeMillis() - t0
                 if (lang != spoken && heard.isNotBlank()) switchLang(lang)

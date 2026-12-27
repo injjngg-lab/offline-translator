@@ -119,6 +119,8 @@ jobs:
               "sha256": hashlib.sha256(open(apk, "rb").read()).hexdigest(),
               "certSha256": sys.argv[1].lower(),
               "apk": apk,
+              # 联网翻译各家默认模型名（服务商改名时只改这个文件，App 查更新时取回，不用等发版）
+              "llmModels": json.load(open("config/llm-models.json")) if os.path.exists("config/llm-models.json") else {},
           }, open("update.json", "w"), ensure_ascii=False, indent=1)
           PY
           cat update.json

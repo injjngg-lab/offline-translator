@@ -149,6 +149,43 @@ class HistoryStore(
         }
     }
 
+    /**
+     * 改原文 / 换个译法之后：把对话记录里原来那句（同一边、同一语言对、原文译文都等于 [oldSrc]/[oldDst] 的最近一句）
+     * 换成新原文、新译文，时间和收藏不变；找不到（比如那句还没记进去、已删掉）就照常新记一句。
+     * 全方位再审查 12-27：以前重翻成功后新记一句，旧的还在，记录里同一句出现两次。
+     */
+    suspend fun replaceOrAppend(
+        side: Side,
+        srcLang: Lang,
+        dstLang: Lang,
+        oldSrc: String,
+        oldDst: String,
+        srcText: String,
+        dstText: String,
+        since: Int? = null,
+    ): Utterance? {
+        if (srcText.isBlank() && dstText.isBlank()) return null
+        ensureLoaded()
+        val replaced = mutex.withLock {
+            if (since != null && since != epoch) return@withLock null
+            val os = oldSrc.trim()
+            val od = oldDst.trim()
+            // 先找当前会话，再找最近的其他会话（跨了 30 分钟、开了新会话也能找到原来那句）
+            val sessions = listOfNotNull(currentSessionLocked()) +
+                all.value.values.sortedByDescending { it.lastActiveAt }.take(3)
+            for (sess in sessions.distinctBy { it.id }) {
+                val u = sess.utterances.lastOrNull {
+                    it.side == side && it.srcLang == srcLang && it.dstLang == dstLang && it.srcText == os && it.dstText == od
+                } ?: continue
+                val nu = u.copy(srcText = srcText.trim(), dstText = dstText.trim())
+                saveLocked(sess.copy(utterances = sess.utterances.map { if (it.id == u.id) nu else it }))
+                return@withLock nu
+            }
+            null
+        }
+        return replaced ?: append(side, srcLang, dstLang, srcText, dstText, since = since)
+    }
+
     /** M3：把 [id] 这段设成当前会话，之后的句子续写在它后面（重新打开 App 时把最近一段放回对话页用）；找不到返回 null */
     suspend fun resume(id: String): Session? {
         ensureLoaded()

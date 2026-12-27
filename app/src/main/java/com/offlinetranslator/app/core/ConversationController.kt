@@ -154,6 +154,10 @@ data class UiState(
  */
 class ConversationController(context: Context, val settings: Settings, val models: ModelManager) {
     companion object {
+        /** [recognizeClip] 的来源：各记各的“吵不吵” */
+        const val CLIP_FILE = "file"
+        const val CLIP_CAPTION = "caption"
+        const val CLIP_REFINE = "refine"
         /** 按意思切段的总开关（D-001D；整机测试对比用） */
         @Volatile var SMART_CUT = true
         /** 多久以内说的话算“刚说过”，快模型翻下一句时带上（D-002N） */
@@ -2165,7 +2169,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                 if (out.isNotBlank()) updateMessage(id) { it.copy(online = false) }
                 if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
                 updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE) }
-                runCatching { historyStore.append(m.side, from, to, text, out, since = since) }
+                // 对话记录里换掉原来那句（不再新记一句、旧的留着）；排进记录队列，和别的句子按先后写
+                val oldSrc = m.source
+                saveHistory { historyStore.replaceOrAppend(m.side, from, to, oldSrc, old, text, out, since = since) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 // 重翻失败：原文留着改过的，译文退回旧的，提示一下
@@ -2387,9 +2393,11 @@ class ConversationController(context: Context, val settings: Settings, val model
      * F6 文件翻译的一句识别：[lang] 给定就按它识别；null 表示两种语言都可能，自动判断（和对话自动模式一样）。
      * 文件翻译时不收音，识别模型和对话共用。
      */
-    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false, pair: Pair<Lang, Lang>? = null): Pair<Lang, String> {
+    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false, pair: Pair<Lang, Lang>? = null,
+                      source: String = CLIP_FILE): Pair<Lang, String> {
         // 录音/视频/字幕不是当前这场对话：识别后的纠错也按“文档”规则，不跟对话的亲密语境走（审查 C2，和翻译那半一致）
-        var r = AdultContext.documentBlocking {
+        // 选模型也不看对话话筒的放大倍数/信噪比，“吵不吵”按来源各记各的（全方位再审查 12-27）
+        var r = recognizer.asSource(source) { AdultContext.documentBlocking {
             var x = if (lang != null) lang to (if (accurate) recognizer.recognizeAccurate(lang, samples) else recognizer.recognize(lang, samples))
             else recognizer.recognizeAuto(pair?.first ?: settings.myLang, pair?.second ?: settings.partnerLang, samples, null)
             // 两种都有（自动判断）：先判断出语言，准确优先时再用这种语言的高质量识别模型重识别一遍
@@ -2397,7 +2405,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 x = x.first to recognizer.recognizeAccurate(x.first, samples).ifBlank { x.second }
             }
             x
-        }
+        } }
         val heard = if (SpeechRecognizer.isUnclear(r.second)) "" else r.second
         // R60：电话录音、口语里的口吃重复（交交交、跟跟你、明天上午明天上午）先清掉再翻译
         val clean = if (r.first == Lang.ZH) com.offlinetranslator.app.asr.ZhDisfluency.clean(heard) else heard

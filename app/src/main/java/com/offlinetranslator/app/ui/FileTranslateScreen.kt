@@ -103,6 +103,12 @@ fun FileTranslateScreen(
     var progress by remember { mutableStateOf<Float?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var running by remember { mutableStateOf(false) }
+    // 正在识别翻译时屏幕不灭（长录音要十几分钟；App 不再全程常亮，见 MainActivity）
+    val hostView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(running) {
+        hostView.keepScreenOn = running
+        onDispose { hostView.keepScreenOn = false }
+    }
     var job by remember { mutableStateOf<Job?>(null) }
     val listState = rememberLazyListState()
 

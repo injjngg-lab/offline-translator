@@ -36,11 +36,13 @@ object LlmProviders {
             note = trKey("免费档每天约 1000 句，出字极快；小语种略弱于 Gemini"),
             keyUrl = "https://console.groq.com/keys",
         ),
-        LlmProvider("deepseek", "DeepSeek", trKey("国内"), "https://api.deepseek.com/v1", "deepseek-chat"),
+        // 12-27 核对：deepseek-chat 旧名 2026-07-24 已停用，现名 deepseek-flash；智谱免费的是 glm-4.7-flash（glm-4.5-flash 已下线）。
+        // 以后改名不用发版：CI 把 config/llm-models.json 写进 update.json，App 查更新时取回（见 LlmRemoteDefaults）
+        LlmProvider("deepseek", "DeepSeek", trKey("国内"), "https://api.deepseek.com/v1", "deepseek-flash"),
         LlmProvider("qwen", trKey("通义千问"), trKey("国内"), "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
         LlmProvider("doubao", trKey("豆包（火山方舟）"), trKey("国内"), "https://ark.cn-beijing.volces.com/api/v3", ""),
         LlmProvider("kimi", "Kimi", trKey("国内"), "https://api.moonshot.cn/v1", ""),
-        LlmProvider("zhipu", trKey("智谱 GLM"), trKey("国内"), "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
+        LlmProvider("zhipu", trKey("智谱 GLM"), trKey("国内"), "https://open.bigmodel.cn/api/paas/v4", "glm-4.7-flash"),
         LlmProvider("openai", "OpenAI", trKey("国外"), "https://api.openai.com/v1", ""),
         LlmProvider("claude", "Anthropic Claude", trKey("国外"), "https://api.anthropic.com/v1", "claude-haiku-5-5"),
         LlmProvider("custom", trKey("自定义（OpenAI 兼容）"), trKey("自定义"), "", ""),
@@ -64,6 +66,20 @@ object LlmProviders {
 
     /** 旧版 Gemini 预设用的是 OpenAI 兼容地址且没填模型：读到这个地址按“未自定义”处理，换成原生接口 */
     const val OLD_GEMINI_COMPAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+}
+
+/**
+ * 联网翻译各家的默认模型名在线更新（全方位再审查 12-27：以前写死在安装包里，服务商改名后要等发新版）。
+ * 纯逻辑，单元测试直接测。
+ */
+object LlmRemoteDefaults {
+    const val KEY_PREFIX = "remoteModel_"
+    private val NAME = Regex("^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,79}$")
+
+    /** 只留认识的服务商（自定义不管）、长相像模型名的 */
+    fun sanitize(models: Map<String, String>): Map<String, String> = models
+        .mapValues { it.value.trim() }
+        .filter { (id, m) -> id != "custom" && LlmProviders.all.any { it.id == id } && NAME.matches(m) }
 }
 
 /** 联网朗读（小米 MiMo-V2.5-TTS，限时免费，只有中文、英文音色） */
@@ -167,8 +183,20 @@ class Settings(context: Context) {
 
     fun setBaseUrl(providerId: String, v: String) = prefs.edit().putString("baseUrl_$providerId", v.trim()).apply()
 
+    /** 用户自己填的 → 在线更新下来的默认名 → 安装包里写的默认名 */
     fun model(providerId: String = this.providerId): String =
-        prefs.getString("model_$providerId", null)?.takeIf { it.isNotBlank() } ?: LlmProviders.byId(providerId).defaultModel
+        prefs.getString("model_$providerId", null)?.takeIf { it.isNotBlank() }
+            ?: prefs.getString(LlmRemoteDefaults.KEY_PREFIX + providerId, null)?.takeIf { it.isNotBlank() }
+            ?: LlmProviders.byId(providerId).defaultModel
+
+    /** 查更新时取回的各家默认模型名（只认识的服务商、名字合法才存；空表不动旧值） */
+    fun setRemoteModels(models: Map<String, String>) {
+        val clean = LlmRemoteDefaults.sanitize(models)
+        if (clean.isEmpty()) return
+        val e = prefs.edit()
+        clean.forEach { (id, m) -> e.putString(LlmRemoteDefaults.KEY_PREFIX + id, m) }
+        e.apply()
+    }
 
     fun setModel(providerId: String, v: String) = prefs.edit().putString("model_$providerId", v.trim()).apply()
 
