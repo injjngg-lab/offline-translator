@@ -34,7 +34,7 @@ class AutoModelTest {
         val vi = "asr-vi-30m"; val th = "asr-th-chaophraya"; val ja = "asr-ja-haas15"; val q = "asr-ko-qwen3"
         val koT = "asr-ko-tiny"; val loT = "asr-lo-tiny"
         val table = mapOf(
-            (Lang.ZH to std) to listOf("asr-zh-xiaomi", null, null, sv),
+            (Lang.ZH to std) to listOf("asr-zh-xiaomi", null, null, "asr-zh-xiaomi"),
             (Lang.ZH to high) to listOf(q, null, null, sv),
             (Lang.EN to std) to listOf(vnx, null, null, vnx),   // 吵时换大号走 noisyEnPack，见 ModelCatalogTest
             (Lang.EN to high) to listOf(big, null, null, vnx),
@@ -87,7 +87,7 @@ class AutoModelTest {
                 val main = ModelCatalog.asrPackFor(x, t)
                 val used = listOfNotNull(main, ModelCatalog.quietAsrPackFor(x), ModelCatalog.noisyAsrPackFor(x, t, main),
                     // 普通话高质量档草稿用 SenseVoice；英语高质量档草稿用 VoxNexus，以前不在高质量档清单里 → 整段没有草稿
-                    ModelCatalog.draftAsrPackFor(x) { true })
+                    ModelCatalog.draftAsrPackFor(x, has))
                 for (p in used) assertTrue("$x（中↔$l $t）用到 ${p.id} 但不会下载", has(p))
             }
         }
