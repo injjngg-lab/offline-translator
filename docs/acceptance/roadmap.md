@@ -169,7 +169,7 @@ D-008 之后（老挝/泰从录音的识别容错）：亲密台词从录音进�
 按用户要求暂停、不主动做：印地语/马来语（候选 indicconf-hi、scicom-tdt 已测好，恢复时直接换）；完整版（R19）；在线大模型实测（R21）。
 
 ## 三之〇J、朗读念数字和泰语离线朗读（D-008J/D-009J，12-27）之后的先后
-1. **泰语离线朗读换 VachanaTTS（下一轮先做）**：12-27 用户同意后在云端试跑，比现用 MMS（CC-BY-NC）明显好：200 句日常话回听整句字错 MMS 28.2% → 女声 15.6～19.2%（逐句好 134 差 52）；数字句写成读法后数字全对 42% → 75%（女声）；模型卡 MIT、每音色 63 MB、比 MMS 不慢。要做：把它的泰语读音转换（Python：音节切分+三元组+词典）搬成 Kotlin、Python 逐条对照，用 onnxruntime 直接跑 Piper 格式模型；接好后整机再量一次，男女声跟“我的性别”走。其他候选：MaKokTTS v1（Qwen3-TTS 0.6B，CPU 实时率 6.1 太慢）、PyThaiNLP thaitts-onnx（Tacotron2 168 MB）、ThonburianTTS / F5-TTS-THAI（太重）；Supertonic 3 不含泰语。数字见 test-records/tts-numbers/d008j-report.md。
+1. **泰语离线朗读换新模型（已交朗读模型对比线 PR 198 做）**：用户听完盲听样本定了女声 MakHam、男声 Vachana（“我的性别”选男时用），MakHam 已在 PR 198 接好，Vachana 男声也由该线接着搬（复用它的 ThaiG2p）；本线不再重复做。原始记录：12-27 用户同意后在云端试跑，比现用 MMS（CC-BY-NC）明显好：200 句日常话回听整句字错 MMS 28.2% → 女声 15.6～19.2%（逐句好 134 差 52）；数字句写成读法后数字全对 42% → 75%（女声）；模型卡 MIT、每音色 63 MB、比 MMS 不慢。要做：把它的泰语读音转换（Python：音节切分+三元组+词典）搬成 Kotlin、Python 逐条对照，用 onnxruntime 直接跑 Piper 格式模型；接好后整机再量一次，男女声跟“我的性别”走。朗读模型对比线（PR 198，test-records/tts-compare/）同批 200 句另测：MakHam（pythainlp/MakHamTTS paradee_thai int8，8 MB，Apache-2.0，只有女声，读音转换是 FastThaiG2P）11.1%、Rangsiman 11.5%、Vachana 男 13.4% / 女 18.2%、MMS 29.4%；女声可能改用 MakHam、男声用 Vachana，等用户听盲听样本定，再决定先搬哪套读音转换。其他候选：MaKokTTS v1（Qwen3-TTS 0.6B，CPU 实时率 6.1 太慢）、PyThaiNLP thaitts-onnx（Tacotron2 168 MB）、ThonburianTTS / F5-TTS-THAI（太重）；Supertonic 3 不含泰语。数字见 test-records/tts-numbers/d008j-report.md。
 2. 泰语 ๆ（重复上一个词）MMS 不认，现在直接丢；要按泰语分词把前一个词重复一遍。
 3. 中文朗读只有 Matcha 一个女声，“对方的性别”要男声得另找中文离线朗读（如带多音色的中文 VITS / Kokoro 中文版），量回听再定。
 4. 老挝语写成读法后回听数字全对只有 32%，大头是识别（TinyASR 把念对的数字听成别的），要换更准的老挝回听器（fastconf-lao）再确认是不是朗读的问题。
