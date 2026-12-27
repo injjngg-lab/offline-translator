@@ -1,0 +1,1187 @@
+{
+"zh-35suiweiji": [
+"ko"
+],
+"zh-aidou": [
+"ko",
+"th",
+"vi"
+],
+"zh-aihuanlian": [
+"ko",
+"th",
+"vi"
+],
+"zh-anli": [
+"ko",
+"vi"
+],
+"zh-bailan": [
+"ko",
+"th",
+"vi"
+],
+"zh-baohuo": [
+"ko",
+"vi"
+],
+"zh-baoma": [
+"ko"
+],
+"zh-bawangchaji": [
+"vi"
+],
+"zh-beiguo": [
+"ko",
+"th",
+"vi"
+],
+"zh-beiyouhua": [
+"ko",
+"vi"
+],
+"zh-caiji": [
+"vi"
+],
+"zh-cengredu": [
+"ja",
+"ko",
+"vi"
+],
+"zh-chigua": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-chiji": [
+"ja"
+],
+"zh-chongdianzhuang": [
+"ko"
+],
+"zh-chouka": [
+"ko",
+"vi"
+],
+"zh-chupian": [
+"ja",
+"ko",
+"vi"
+],
+"zh-chuquan": [
+"ko",
+"vi"
+],
+"zh-dachang": [
+"vi"
+],
+"zh-dagongren": [
+"ko"
+],
+"zh-daifei": [
+"ko",
+"th",
+"vi"
+],
+"zh-daihuo": [
+"ja",
+"ko",
+"vi"
+],
+"zh-daijia": [
+"ko",
+"vi"
+],
+"zh-daka": [
+"ko",
+"vi"
+],
+"zh-danshengou": [
+"vi"
+],
+"zh-dashang": [
+"ko",
+"th",
+"vi"
+],
+"zh-dashujushashu": [
+"ja",
+"ko",
+"vi"
+],
+"zh-dazhongdianping": [
+"vi"
+],
+"zh-dewu": [
+"vi"
+],
+"zh-didi": [
+"ko",
+"vi"
+],
+"zh-dingding": [
+"vi"
+],
+"zh-dongdongxie": [
+"ko"
+],
+"zh-duansheli": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-eleme": [
+"vi"
+],
+"zh-emo": [
+"ja",
+"ko",
+"vi"
+],
+"zh-erciyuan": [
+"ko"
+],
+"zh-eren": [
+"vi"
+],
+"zh-fanquan": [
+"ko",
+"vi"
+],
+"zh-feishu": [
+"ko"
+],
+"zh-feizhu": [
+"vi"
+],
+"zh-foxi": [
+"ja",
+"ko",
+"vi"
+],
+"zh-ganfan": [
+"ko",
+"vi"
+],
+"zh-gejiucai": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-geng": [
+"ko",
+"vi"
+],
+"zh-guanxuan": [
+"ko",
+"vi"
+],
+"zh-haluo": [
+"vi"
+],
+"zh-haoyangmao": [
+"ko",
+"th",
+"vi"
+],
+"zh-hema": [
+"ko",
+"vi"
+],
+"zh-hongmeng": [
+"vi"
+],
+"zh-huabei": [
+"th",
+"vi"
+],
+"zh-huadabing": [
+"ja",
+"ko",
+"vi"
+],
+"zh-huolala": [
+"ja",
+"vi"
+],
+"zh-jialiu": [
+"ko"
+],
+"zh-jingshenneihao": [
+"vi"
+],
+"zh-jintuikuan": [
+"ja",
+"ko",
+"vi"
+],
+"zh-jiwa": [
+"ko",
+"th",
+"vi"
+],
+"zh-jubensha": [
+"ko"
+],
+"zh-juejuezi": [
+"ko",
+"vi"
+],
+"zh-kaibo": [
+"ja",
+"ko",
+"vi"
+],
+"zh-kaihei": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-kaishike": [
+"ko",
+"vi"
+],
+"zh-kanyidao": [
+"ja",
+"ko",
+"th"
+],
+"zh-kaobian": [
+"vi"
+],
+"zh-kaogong": [
+"ja",
+"ko",
+"vi"
+],
+"zh-kecp": [
+"ja",
+"ko",
+"vi"
+],
+"zh-kejin": [
+"ko"
+],
+"zh-kimi": [
+"vi"
+],
+"zh-kongtang": [
+"ja",
+"ko",
+"vi"
+],
+"zh-labubu": [
+"ko",
+"vi"
+],
+"zh-lahei": [
+"vi"
+],
+"zh-laotie": [
+"vi"
+],
+"zh-lengbaoli": [
+"ko"
+],
+"zh-lianmai": [
+"ko",
+"vi"
+],
+"zh-liaomei": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-lijingtuishui": [
+"ja",
+"ko",
+"vi"
+],
+"zh-liuliuliu": [
+"ko",
+"th",
+"vi"
+],
+"zh-liuwa": [
+"ja",
+"ko",
+"vi"
+],
+"zh-luobokuaipao": [
+"ja",
+"th",
+"vi"
+],
+"zh-luoci": [
+"vi"
+],
+"zh-mabaonan": [
+"ko"
+],
+"zh-miaohui": [
+"ko",
+"vi"
+],
+"zh-mingchuang": [
+"vi"
+],
+"zh-mixuebingcheng": [
+"vi"
+],
+"zh-moyu": [
+"ja",
+"vi"
+],
+"zh-neijuan": [
+"ko",
+"vi"
+],
+"zh-neitui": [
+"ko",
+"vi"
+],
+"zh-neiyu": [
+"vi"
+],
+"zh-nplus1": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-a4yao": [
+"ja",
+"vi"
+],
+"zh-p2-aizhule": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-aoligei": [
+"ko",
+"vi"
+],
+"zh-p2-babiq": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-bacao": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-baiyoushou": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-banzhuan": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-baofuxingaoye": [
+"ko",
+"vi"
+],
+"zh-p2-baowenbei": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-beibiye": [
+"ko",
+"vi"
+],
+"zh-p2-beisu": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-bianxian": [
+"ko",
+"vi"
+],
+"zh-p2-biaoqingbao": [
+"ko"
+],
+"zh-p2-bilei": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-biyanru": [
+"ko",
+"vi"
+],
+"zh-p2-caishang": [
+"vi"
+],
+"zh-p2-chetilizi": [
+"vi"
+],
+"zh-p2-chibo": [
+"vi"
+],
+"zh-p2-chitu": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-chongfen": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-chuhai": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-citybucity": [
+"ko",
+"vi"
+],
+"zh-p2-coudan": [
+"ko",
+"vi"
+],
+"zh-p2-cuihun": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-cuipi": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-dabang": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-daijiezou": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-dalian": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-dama": [
+"ko"
+],
+"zh-p2-diaocheng": [
+"ko",
+"vi"
+],
+"zh-p2-diaofen": [
+"vi"
+],
+"zh-p2-diewei": [
+"vi"
+],
+"zh-p2-dongdedoudong": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-doutu": [
+"ko",
+"vi"
+],
+"zh-p2-duanqin": [
+"ko",
+"vi"
+],
+"zh-p2-duiqi": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-dunyige": [
+"ko",
+"vi"
+],
+"zh-p2-duoshou": [
+"ko",
+"vi"
+],
+"zh-p2-ershua": [
+"ko",
+"vi"
+],
+"zh-p2-fanche": [
+"ko",
+"vi"
+],
+"zh-p2-fatang": [
+"ko",
+"vi"
+],
+"zh-p2-fenghao": [
+"ko",
+"vi"
+],
+"zh-p2-fengshen": [
+"ja",
+"ko"
+],
+"zh-p2-fenweigan": [
+"ko"
+],
+"zh-p2-fenzhuanhei": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-funeng": [
+"ko",
+"vi"
+],
+"zh-p2-fupan": [
+"ko",
+"vi"
+],
+"zh-p2-ganjiuwanle": [
+"ko",
+"vi"
+],
+"zh-p2-ganliao": [
+"vi"
+],
+"zh-p2-gaochouxiang": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-gaojigan": [
+"th",
+"vi"
+],
+"zh-p2-gouxue": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-guichu": [
+"ko"
+],
+"zh-p2-haopingfanxian": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-huguan": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-huixie": [
+"ja",
+"vi"
+],
+"zh-p2-jiangbenzengxiao": [
+"ko"
+],
+"zh-p2-jiangxiangnatie": [
+"ko"
+],
+"zh-p2-juanbudong": [
+"ko",
+"vi"
+],
+"zh-p2-jutou": [
+"ko",
+"vi"
+],
+"zh-p2-kedaole": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-konghun": [
+"ko",
+"vi"
+],
+"zh-p2-kongping": [
+"ko",
+"vi"
+],
+"zh-p2-lamang": [
+"ja",
+"ko"
+],
+"zh-p2-lanwei": [
+"ko"
+],
+"zh-p2-lingka": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-lutie": [
+"ko",
+"vi"
+],
+"zh-p2-luzhuanfen": [
+"ko"
+],
+"zh-p2-lvjing": [
+"ko",
+"vi"
+],
+"zh-p2-maliesu": [
+"ko",
+"vi"
+],
+"zh-p2-malou": [
+"ko"
+],
+"zh-p2-meiyan": [
+"ko"
+],
+"zh-p2-mengxin": [
+"ko",
+"vi"
+],
+"zh-p2-nanie": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-naodong": [
+"ko"
+],
+"zh-p2-nazenle": [
+"ko",
+"vi"
+],
+"zh-p2-neiwei": [
+"ko",
+"vi"
+],
+"zh-p2-nipinxipin": [
+"ko",
+"vi"
+],
+"zh-p2-nuegou": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-pinhaofan": [
+"vi"
+],
+"zh-p2-ptu": [
+"ko",
+"vi"
+],
+"zh-p2-qianfanggaoneng": [
+"th",
+"vi"
+],
+"zh-p2-qiangshafa": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-qihao": [
+"ko",
+"vi"
+],
+"zh-p2-qiongyou": [
+"ko",
+"vi"
+],
+"zh-p2-quguan": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-renchongzhong": [
+"ko",
+"vi"
+],
+"zh-p2-renjianqingxing": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-renjianzhide": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-saidao": [
+"ko",
+"vi"
+],
+"zh-p2-sanfentang": [
+"ko"
+],
+"zh-p2-shangbanrushangfen": [
+"ko",
+"vi"
+],
+"zh-p2-shaobing": [
+"th"
+],
+"zh-p2-shequtuangou": [
+"ko"
+],
+"zh-p2-shichui": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-shuadan": [
+"vi"
+],
+"zh-p2-shuaju": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-shuangbiao": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-shuanq": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-shuaping": [
+"ko",
+"vi"
+],
+"zh-p2-shuashipin": [
+"ko",
+"vi"
+],
+"zh-p2-shuilingling": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-siwo": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-taikula": [
+"ko",
+"vi"
+],
+"zh-p2-tanxian": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-tianxuan": [
+"vi"
+],
+"zh-p2-tingquan": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-tingquan-neg": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-vwo50": [
+"ja",
+"ko",
+"th"
+],
+"zh-p2-wosuanle": [
+"ko",
+"vi"
+],
+"zh-p2-wotainanle": [
+"ko",
+"vi"
+],
+"zh-p2-wuxianhuigou": [
+"vi"
+],
+"zh-p2-xiangshangguanli": [
+"th"
+],
+"zh-p2-xianhao": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-xianliu": [
+"ko",
+"vi"
+],
+"zh-p2-xiaochou": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-xiaofeijiangji": [
+"vi"
+],
+"zh-p2-xibai": [
+"ja",
+"th",
+"vi"
+],
+"zh-p2-ximao": [
+"ko"
+],
+"zh-p2-xisijikong": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-xuming": [
+"ko",
+"th",
+"vi"
+],
+"zh-p2-yanghao": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-yaoyaolingxian": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-yeqinghui": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-yijiansanlian": [
+"ko"
+],
+"zh-p2-yilaoshi": [
+"ko",
+"vi"
+],
+"zh-p2-yinanping": [
+"ko"
+],
+"zh-p2-yinghe": [
+"ko",
+"vi"
+],
+"zh-p2-yingyuan": [
+"ko",
+"vi"
+],
+"zh-p2-yizhengge": [
+"ko",
+"vi"
+],
+"zh-p2-yuanxiangji": [
+"ko"
+],
+"zh-p2-zaocwana": [
+"ko",
+"vi"
+],
+"zh-p2-zhangcao": [
+"ko",
+"vi"
+],
+"zh-p2-zhangfen": [
+"vi"
+],
+"zh-p2-zhaxin": [
+"ja",
+"ko",
+"vi"
+],
+"zh-p2-zhengdunzhichang": [
+"ko",
+"vi"
+],
+"zh-p2-zhenghuo": [
+"ko",
+"vi"
+],
+"zh-p2-zhenxiang": [
+"ko",
+"vi"
+],
+"zh-p2-zhinan": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-p2-zhinv": [
+"ko",
+"vi"
+],
+"zh-p2-zhiyuxi": [
+"ko",
+"vi"
+],
+"zh-p2-zhudayige": [
+"ja",
+"ko"
+],
+"zh-p2-zundujiadu": [
+"ko",
+"vi"
+],
+"zh-p2-zuogonglue": [
+"ko"
+],
+"zh-pengyixia": [
+"ko",
+"vi"
+],
+"zh-pindan": [
+"ko",
+"vi"
+],
+"zh-pinduoduo": [
+"vi"
+],
+"zh-pofang": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-pua": [
+"ja",
+"ko"
+],
+"zh-qiangpiao": [
+"ko",
+"vi"
+],
+"zh-qiyeweixin": [
+"ko"
+],
+"zh-sagouliang": [
+"ko",
+"vi"
+],
+"zh-sagouliang-chi": [
+"ja",
+"ko",
+"vi"
+],
+"zh-saoma": [
+"ko",
+"vi"
+],
+"zh-saomadiancan": [
+"ko",
+"th",
+"vi"
+],
+"zh-shangan": [
+"ko",
+"vi"
+],
+"zh-shanglianjie": [
+"ko"
+],
+"zh-shengyenatie": [
+"ko",
+"vi"
+],
+"zh-shesi": [
+"ja",
+"vi"
+],
+"zh-shipinhao": [
+"ko"
+],
+"zh-shuaiguo": [
+"ko",
+"vi"
+],
+"zh-shualian": [
+"ko",
+"vi"
+],
+"zh-shualiwu": [
+"ko"
+],
+"zh-shuangshiyi": [
+"ko",
+"vi"
+],
+"zh-shuangxiangbenfu": [
+"ja",
+"ko",
+"vi"
+],
+"zh-shuziyoumin": [
+"ko"
+],
+"zh-tafang": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-tangqiang": [
+"ja",
+"ko",
+"vi"
+],
+"zh-tangshi": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-tangying": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-tishici": [
+"ko"
+],
+"zh-tongyiqianwen": [
+"ja",
+"ko",
+"vi"
+],
+"zh-tuihuobaoyunfei": [
+"ko"
+],
+"zh-tuodan": [
+"ko",
+"th",
+"vi"
+],
+"zh-upzhu": [
+"ko",
+"vi"
+],
+"zh-wangbao": [
+"vi"
+],
+"zh-wanghong": [
+"ko"
+],
+"zh-weixinzhifu": [
+"vi"
+],
+"zh-wenjie": [
+"vi"
+],
+"zh-wenxinyiyan": [
+"vi"
+],
+"zh-wurenchuzuche": [
+"ko"
+],
+"zh-xiabo": [
+"ko"
+],
+"zh-xianyonghoufu": [
+"ja",
+"ko",
+"vi"
+],
+"zh-xianyu": [
+"vi"
+],
+"zh-xiaochengxu": [
+"ja",
+"ko"
+],
+"zh-xiatou": [
+"ko",
+"vi"
+],
+"zh-xinnengyuanche": [
+"ko",
+"vi"
+],
+"zh-yanzhi": [
+"ko"
+],
+"zh-yiduobuhui": [
+"ja",
+"ko",
+"vi"
+],
+"zh-yingkong": [
+"ko",
+"th",
+"vi"
+],
+"zh-yunshanfu": [
+"ko",
+"vi"
+],
+"zh-yyds": [
+"ja",
+"ko",
+"vi"
+],
+"zh-zhinengkefu": [
+"ja",
+"ko"
+],
+"zh-zhinengti": [
+"ko"
+],
+"zh-zhongcao": [
+"ko",
+"vi"
+],
+"zh-zhuanrengong": [
+"ko"
+],
+"zh-zhubo": [
+"vi"
+],
+"zh-zhuduiyou": [
+"ko"
+],
+"zh-zhuixing": [
+"ja",
+"ko",
+"th",
+"vi"
+],
+"zh-ziti": [
+"vi"
+],
+"zh-zuiti": [
+"vi"
+]
+}

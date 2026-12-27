@@ -56,5 +56,40 @@ json.dump({'schema': 1, 'source': 'am start -W', 'metrics': {'cold_start_ms': {
   cat perf-coldstart.json; echo
 fi
 
+# R66（D-004S）：刚打开 App（后台正在加载、预热模型）时界面掉不掉帧。
+# 冷启动 → 等 6 秒（预热正在跑）→ 在对话区上下滑几下 → 读系统的逐帧统计（gfxinfo），写 perf-jank.json。
+# 模拟器是软件画图（swiftshader），数字只和本项目之前几轮比、看趋势，不和真机比。
+rm -f perf-jank.json
+adb shell am force-stop $PKG; sleep 2
+adb shell am start -W -n $PKG/.MainActivity > /dev/null
+adb shell dumpsys gfxinfo $PKG reset > /dev/null
+sleep 6
+sz=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${sz%x*}; H=${sz#*x}
+for k in 1 2 3; do
+  adb shell input swipe $((W/2)) $((H*45/100)) $((W/2)) $((H*25/100)) 250; sleep 0.6
+  adb shell input swipe $((W/2)) $((H*25/100)) $((W/2)) $((H*45/100)) 250; sleep 0.6
+done
+adb shell dumpsys gfxinfo $PKG > perf-gfxinfo.txt
+python3 - <<'PY2'
+import json, re
+t = open('perf-gfxinfo.txt', errors='replace').read()
+def num(pat, cast=float):
+    m = re.search(pat, t)
+    return cast(m.group(1)) if m else None
+out = {
+    'frames': num(r'Total frames rendered:\s*(\d+)', int),
+    'janky_frames': num(r'Janky frames:\s*(\d+)', int),
+    'janky_pct': num(r'Janky frames:\s*\d+\s*\(([\d.]+)%\)'),
+    'p50_ms': num(r'50th percentile:\s*(\d+)ms'),
+    'p90_ms': num(r'90th percentile:\s*(\d+)ms'),
+    'p99_ms': num(r'99th percentile:\s*(\d+)ms'),
+    'slow_ui_thread': num(r'Number Slow UI thread:\s*(\d+)', int),
+    'note': '冷启动后 6 秒内（后台加载预热模型时）+ 上下滑 6 次，调试包，模拟器软件画图；只看趋势',
+}
+json.dump(out, open('perf-jank.json', 'w'), ensure_ascii=False, indent=1)
+print('掉帧统计：', json.dumps(out, ensure_ascii=False))
+PY2
+adb shell am force-stop $PKG
+
 [ -s perf-results.json ] || { echo "性能基准没有产出结果"; exit 1; }
 grep -q "OK (" perf-test.txt || { echo "性能基准测试有失败项（已产出部分结果）"; exit 1; }

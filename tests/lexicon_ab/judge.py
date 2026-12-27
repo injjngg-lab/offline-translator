@@ -260,6 +260,16 @@ BLAME_SYS = (
     "'keep': the errors come from the translation model itself (word order, pronouns, tense, misspelling), not from the entry. "
     "Everyday conversation matters most. Return JSON only; reason in one Chinese sentence."
 )
+# D-010W：成人词表只在亲密模式用，亲密模式按产品规则从第一句起成人意思优先（R52★）。只在“亲密模式下说普通话”误触发的成人译法，
+# 换这个提示词复核：词条在成人对话里本身译对的留，在成人对话里也译错、译偏、生硬的才删
+BLAME_SYS_INTIMATE = (
+    "You audit entries of an ADULT lexicon used by a phone translator only when the user has switched on intimate mode; "
+    "in that mode the product deliberately prefers the sexual/adult reading from the first sentence. Reviewers ran ordinary sentences with intimate mode forced on "
+    "and found the entry changed their meaning. That alone is by design, not a fault. Decide: 'delete' only if the entry is wrong even inside a real adult/sexual "
+    "conversation (wrong sense, wrong or awkward rendering, wrong register, a fixed phrase forced onto a fragment, an everyday word whose adult sense is rare even in sex talk); "
+    "'context': right in sex talk but its form is so common in everyday speech that it needs a context rule even in intimate mode; "
+    "'keep': right in sex talk, the errors only come from ordinary sentences or from the translation model. Return JSON only; reason in one Chinese sentence."
+)
 BLAME_SCHEMA = {
     "type": "object",
     "properties": {"action": {"type": "string", "enum": ["delete", "context", "keep"]}, "reason": {"type": "string"}},
@@ -275,6 +285,10 @@ def blame(argv):
     budget = float(argv[argv.index("--budget") + 1]) if "--budget" in argv else 6.0
     rep = json.loads((outd / "report.json").read_text())
     harm = rep["harmful_entries"]
+    sys_txt = BLAME_SYS_INTIMATE if "--intimate" in argv else BLAME_SYS
+    if "--only" in argv:   # 只复核这些词条（每行：方向\t写法\t译法）
+        only = {l.rstrip("\n") for l in open(argv[argv.index("--only") + 1], encoding="utf-8") if l.strip()}
+        harm = {k: v for k, v in harm.items() if k in only}
     ex = collections.defaultdict(lambda: {"worse": [], "better": []})
     for line in open(outd / "verdicts.jsonl", encoding="utf-8"):
         x = json.loads(line)
@@ -295,13 +309,13 @@ def blame(argv):
         txt = (f"Entry ({LANG[s]} -> {LANG[t]}): {form} -> {to}\nSentences judged worse with the entry: {v['worse']}, better: {v['better']}, no change in meaning: {v['same']}\n\n"
                "Worse examples:\n" + "\n\n".join(ex[k]["worse"]) + ("\n\nBetter examples:\n" + "\n\n".join(ex[k]["better"]) if ex[k]["better"] else ""))
         msgs[f"e{i}"] = txt
-    est = (sum(len((BLAME_SYS + m).encode()) // 3 for m in msgs.values()) * PRICE[ARBITER][0] + len(msgs) * 300 * PRICE[ARBITER][1]) / 1e6
+    est = (sum(len((sys_txt + m).encode()) // 3 for m in msgs.values()) * PRICE[ARBITER][0] + len(msgs) * 300 * PRICE[ARBITER][1]) / 1e6
     print(f"[blame] {len(msgs)} 条，估计 ${est:.2f}，上限 ${budget:.2f}", flush=True)
     if est > budget:
         sys.exit("估计会超过上限，不提交")
     client = anthropic.Anthropic(api_key=__import__("os").environ["ANTHROPIC_API_KEY"].strip())
     b = client.messages.batches.create(requests=[Request(custom_id=c, params=MessageCreateParamsNonStreaming(
-        model=ARBITER, max_tokens=3000, system=BLAME_SYS,
+        model=ARBITER, max_tokens=3000, system=sys_txt,
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": BLAME_SCHEMA}},
         messages=[{"role": "user", "content": m}])) for c, m in msgs.items()])
     print(f"[blame] 批次 {b.id}", flush=True)

@@ -37,6 +37,19 @@ def base_entries(base):
         return {}
 
 
+def narrowed(old, new):
+    """只是收窄了认词范围（D-010W 给误触发的词条加条件）：exclude 在原来后面追加“|…”、原来没有 context 的加上 context、写法只删不加，其余一样。
+    只会少命中、不会多命中，不用再看普通句子"""
+    if not old:
+        return False
+    rest = lambda e: {k: v for k, v in e.items() if k not in ("pl", "exclude", "context", "forms")}
+    if rest(old) != rest(new) or not set(new["forms"]) <= set(old["forms"]):   # 写法只删不加（交叉评审删掉的写法）也算收窄
+        return False
+    oe, ne = old.get("exclude") or "", new.get("exclude") or ""
+    oc, nc = old.get("context") or "", new.get("context") or ""
+    return (ne == oe or (ne.startswith(oe + "|") if oe else bool(ne))) and (nc == oc or not oc)
+
+
 def check(base):
     sys.path.insert(0, str(HERE / "long_words"))
     import build as LB   # tests/bench/long_words/build.py
@@ -57,7 +70,9 @@ def check(base):
             if led.get(key(e, f), {}).get("verdict") == "drop":
                 errs.append(f"结论是会带偏整句的写法还在词表里：{f}（{e['id']}）——删掉并记进 removed.json")
     old = base_entries(base)
-    changed = [e for e in cfg["entries"] if old.get(e["id"]) != e]
+    # pl（D-010W：快模型前换普通说法还是混写）不改认词，只改喂给模型的写法，由 pick_plain.py 的 API 盲评定，不算“改过”
+    strip = lambda e: e and {k: v for k, v in e.items() if k != "pl"}
+    changed = [e for e in cfg["entries"] if strip(old.get(e["id"])) != strip(e) and not narrowed(old.get(e["id"]), e)]
     if changed:
         import run as R   # tests/lexicon_ab/run.py：仓库普通句子
         corp = R.corpus()
