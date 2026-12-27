@@ -43,6 +43,8 @@ class SmartLine(
     fromStart: Boolean,
     /** 停顿处只听声音判断说完没有（中文，[com.offlinetranslator.app.cut.TurnSense]）：不用识别。null = 没下载，照旧看文字 */
     private val turn: ((FloatArray) -> Float?)? = null,
+    /** 开始收音以来的录音，前后放大到一样响（[AutoGain.head]）；不用补时是 null */
+    private val head: () -> FloatArray? = { null },
 ) {
     private val history = SampleHistory(RATE * HISTORY_SECONDS)
     private val vad: TenVad = kit.newVad()
@@ -131,7 +133,7 @@ class SmartLine(
             val heard = h?.let { Heard.of(it.text, it.tokens, it.times, k.from, kit.lang == "zh") }
             if (heard != null) runCatching {
                 cutter.prepare(k, heard)
-                if (k.kind == SmartCut.Kind.PAUSE) kit.scorer.prepare(heard) {
+                if (k.kind == SmartCut.Kind.PAUSE || k.kind == SmartCut.Kind.TEXT) kit.scorer.prepare(heard) {
                     val skip = (at0(maxOf(k.from, k.end - 4)) - at0(k.from)).toInt()
                     y.copyOfRange(skip.coerceIn(0, y.size), (at0(k.end) - at0(k.from)).toInt().coerceIn(0, y.size))
                 }
@@ -148,6 +150,7 @@ class SmartLine(
     }
 
     private fun cut(from: Double, to: Double, keepOpen: Boolean, why: String) {
+        head()?.let { history.rewriteHead(it) }
         val a = at(from)
         val b = at(to)
         val near = lastEnd >= 0 && a - lastEnd < RATE / 20

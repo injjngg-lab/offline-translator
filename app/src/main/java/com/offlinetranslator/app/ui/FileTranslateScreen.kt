@@ -111,7 +111,7 @@ fun FileTranslateScreen(
             val me = coroutineContext[Job]
             val t0 = System.currentTimeMillis()
             try {
-                val vad = controller.vadModelPath() ?: throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
+                if (controller.vadModelPath() == null) throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
                 // 没有翻译模型、也没开联网：先说清楚，别等每句都“没翻译成功”
                 if (!controller.canTranslateOffline() && !controller.settings.onlineEnabled) {
                     throw java.io.IOException(tr("还没下载离线翻译模型，请先打开 App 到“模型管理”下载"))
@@ -127,7 +127,7 @@ fun FileTranslateScreen(
                     audioSec = decoded.samples.size / AudioFileDecoder.TARGET_RATE.toDouble()
                     truncated = decoded.truncated
                     phase = tr("正在切分句子…")
-                    withContext(Dispatchers.Default) { FileSegmenter.segment(vad, decoded.samples, cancelled = { me?.isActive == false }) }
+                    withContext(Dispatchers.Default) { FileSegmenter.segment(controller.newVad(), decoded.samples, cancelled = { me?.isActive == false }) }
                 }
                 if (pieces.isEmpty()) throw java.io.IOException(tr("文件里没有听到说话声"))
                 // R60（用户 12-21“做成两个选项好了”）：准确 = 高质量识别 + 混元带前几句上文；快速 = 当前档位的快识别和翻译（能带上文的模型照样带）。

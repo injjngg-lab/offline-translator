@@ -174,6 +174,54 @@ class Heard:
             return first - 1
         return first
 
+    @staticmethod
+    def suspect(tokens, times, lo, hi):
+        """连着前一段一起听，这一段 [lo, hi) 的开头像是被模型跳过了：空了 0.3 秒以上才出字，或者每秒不到 2.5 个字"""
+        at = [t for k, t in zip(tokens, times) if lo <= t < hi and _letters(k)]
+        return not at or at[0] - lo >= 0.3 or len(at) / (hi - lo) < 2.5
+
+    @staticmethod
+    def refill(kept, alone, prev):
+        """中文：[kept] = 连着前一段一起听、按时刻留下的字；[alone] = 只听这一段得到的字；[prev] = 前一段的文字。
+        两份比一下，把被跳过的字补回来。单独听的开头常把切口上那个字又认一遍，先和 prev 的末尾去重"""
+        u, p, h = _letters(alone), _letters(prev), _letters(kept)
+        n = next((n for n in range(min(4, len(u) - 1, len(p)), 0, -1) if p.endswith(u[:n])), 0)
+        u, alone = u[n:], _drop(alone, n)
+        if not h:
+            return alone
+        a, b = len(_solid(u)), len(_solid(h))
+        if a - b >= max(2, 0.15 * b):
+            return alone
+        for off in (0, 1):   # 只少了开头一两个字；连着听的头一个字也可能认错了（“到底干什么”→“底干什么”）
+            run = h[off:off + 2]
+            x = u.find(run) - off
+            if len(run) == 2 and 1 <= x <= 2:
+                if _solid(u[:x]) and p[-1:] != u[x - 1]:
+                    return alone[:len(alone) - len(_drop(alone, x))] + _drop(kept, 0)
+                return kept
+        return kept
+
+
+_SOFT = "嗯啊哦呃额唉哎"
+_CUT_PUNCT = "。？！?!，,、；：;.… "
+
+
+def _letters(t):
+    return re.sub(r"[^\u4e00-\u9fffa-zA-Z0-9]", "", t)
+
+
+def _solid(t):
+    return "".join(c for c in t if c not in _SOFT)
+
+
+def _drop(t, n):
+    """去掉前 n 个字（标点不算字），再去掉露在最前面的标点"""
+    i = 0
+    while n > 0 and i < len(t):
+        n -= 1 if _letters(t[i]) else 0
+        i += 1
+    return t[i:].lstrip(_CUT_PUNCT)
+
 
 def joins(rule, tail, after):
     """SentenceJoin.joins：前一段最后一片和紧接着的一段是不是一句话"""
@@ -395,6 +443,7 @@ class SmartCut:
     PRE_ROLL, CHECK, WAIT_FAST, WAIT_MID, WAIT_SLOW, SCORE_DONE, SCORE_OPEN, SCORE_SPAN = 0.3, 0.2, 0.25, 0.55, 1.3, 0.6, 0.3, 12.0
     HOLD_PRE_ROLL, PAUSE_PATIENCE = 2.0, 0.9
     TOP_ZH = 0.8
+    TEXT_AFTER, SCORE_TEXT = 0.35, 0.4   # 只听声音说“没说完”时再看文字（SmartCut.TEXT_AFTER / SCORE_TEXT）
     PRE_ROLL_EN = 1.0   # SmartCut.PRE_ROLL（英语等；中文 PRE_ROLL_ZH = 0.3，另在 SmartLine 多带 0.7 秒）
     MIN_SPEECH, DRAFT_AFTER, DRAFT_EVERY, TOP, LOW, DIP, HARD, LONG_PATIENCE = 0.25, 3.5, 0.5, 0.95, 0.65, 0.3, 16.0, 2.5
 
@@ -406,6 +455,7 @@ class SmartCut:
         self.frames, self.now, self.open, self.last_cut, self.silence, self.speech_end, self.speech = 0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0
         self.wait, self.pause_asked, self.pause_no, self.next_draft, self.epoch, self.draft_busy, self.long_asked = -1.0, False, 0, 0.0, 0, False, -1.0
         self.rejected, self.long_spots, self.long_next, self.recent = deque(maxlen=32), [], 0, []
+        self.doubt, self.text_of = False, -1
         self.missed = {}   # 打分还没回来就又开口的停顿：编号 → (停在哪, 停了多久, 又开口的时刻, 那时说了多少)
 
     def window(self, prob):
@@ -419,12 +469,16 @@ class SmartCut:
                 self.open = max(self.last_cut, began - (self.HOLD_PRE_ROLL if self.from_start and self.last_cut == 0 else self.pre_roll))
                 self.speech, self.next_draft, self.draft_busy, self.long_asked = 0.0, self.open + self.DRAFT_AFTER, False, -1.0
                 self.epoch += 1
-            if self.pause_asked and self.wait < 0 and self.silence >= self.WAIT_FAST:
+            texting = self.text_of == self.pause_no
+            if self.pause_asked and (self.wait < 0 and self.silence >= self.WAIT_FAST or texting and self.silence >= self.WAIT_MID):
                 self.missed[self.pause_no] = (self.speech_end, self.silence, began, self.speech)
+            elif self.pause_asked and texting:
+                self.text_of = -1
             self.speech += FRAME
             self.speech_end, self.silence = now, 0.0
             if self.pause_asked:
                 self.pause_asked, self.wait = False, -1.0
+            self.doubt = False
         else:
             self.silence += FRAME
         if self.open < 0:
@@ -437,6 +491,9 @@ class SmartCut:
                 else:
                     self.pause_no += 1
                     self.ask(("pause", max(self.open, now - self.SCORE_SPAN), now, self.epoch, self.pause_no))
+            if self.doubt and self.silence >= self.TEXT_AFTER:
+                self.doubt, self.text_of = False, self.pause_no
+                self.ask(("text", max(self.open, now - self.SCORE_SPAN), now, self.epoch, self.pause_no))
             if self._cut_at_pause():
                 return
         if self.long_asked < 0 and not self.draft_busy and now >= self.next_draft and now - self.open >= self.DRAFT_AFTER and (speaking or self.silence < self.CHECK):
@@ -464,17 +521,20 @@ class SmartCut:
         self._deliver(min(self.speech_end + 0.1, self.now), False, {self.WAIT_FAST: "pause-fast", self.WAIT_SLOW: "pause-slow"}.get(self.wait, "pause-mid"))
         return True
 
-    def _wait_for(self, heard, end):
+    def _wait_for(self, kind, heard, end):
+        if kind == "text":
+            done = heard is not None and self.rule.finished(heard.text) and self.score(heard, self.open, end) >= self.SCORE_TEXT
+            return self.WAIT_MID if done else self.WAIT_SLOW
         s = (0.5 if heard is None else TurnSense.chance(heard.turn) if heard.turn is not None
              else 0.0 if not heard.text.strip() else self.score(heard, self.open, end))
         return self.WAIT_FAST if s >= self.SCORE_DONE else self.WAIT_SLOW if s < self.SCORE_OPEN else self.WAIT_MID
 
-    def _cut_late(self, at, heard):
+    def _cut_late(self, kind, at, heard):
         """打分回来晚了、人已经接着说了：那次停顿够长就补切在那里，和识别没有延迟时一样"""
         if at not in self.missed:
             return
         end, gap, began, said = self.missed.pop(at)
-        if gap < self._wait_for(heard, end):
+        if gap < self._wait_for(kind, heard, end):
             return
         after, self.speech = self.speech - said, said
         self._deliver(min(end + 0.1, self.now), False, "pause-back")
@@ -487,9 +547,19 @@ class SmartCut:
             return
         if kind == "pause":
             if not self.pause_asked or at != self.pause_no:
-                self._cut_late(at, heard)
+                self._cut_late(kind, at, heard)
                 return
-            self.wait = self._wait_for(heard, self.speech_end)
+            self.wait = self._wait_for(kind, heard, self.speech_end)
+            self.doubt = heard is not None and heard.turn is not None and heard.turn < TurnSense.OPEN
+            self._cut_at_pause()
+        elif kind == "text":
+            if at != self.text_of:
+                return
+            self.text_of = -1
+            if not self.pause_asked or at != self.pause_no:
+                self._cut_late(kind, at, heard)
+                return
+            self.wait = min(self.wait, self._wait_for(kind, heard, self.speech_end))
             self._cut_at_pause()
         elif kind == "draft":
             sp = self._spots(heard.words, to, False) if heard else []
@@ -544,6 +614,7 @@ class SmartCut:
         self.last_cut = at
         self.epoch += 1
         self.wait, self.pause_asked, self.draft_busy, self.long_asked, self.long_spots = -1.0, False, False, -1.0, []
+        self.doubt, self.text_of = False, -1
         self.missed.clear()
         if keep:
             self.open, self.speech, self.next_draft = at, max(0.3, self.now - at), self.now + self.DRAFT_EVERY

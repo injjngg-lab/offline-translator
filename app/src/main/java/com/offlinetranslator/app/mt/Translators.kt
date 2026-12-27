@@ -593,7 +593,10 @@ class OfflineTranslator(
     @Volatile var alignCalls = 0
 
     /** 快模型翻一次；有 [ctx] 就把前文和它的译文一起给它，只取本句的译文（D-002N）。带前文没翻出来（太长等）就单独翻 */
-    private fun vnxCall(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? {
+    private fun vnxCall(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? =
+        com.offlinetranslator.app.core.PowerStats.track("翻译（快速档小模型）") { vnxCallImpl(v, input, from, to, ctx, onText) }
+
+    private fun vnxCallImpl(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? {
         if (ctx != null) {
             val o = VnxBridge.nativeTranslate(v, ctx.source + input, from.code, to.code, ctx.target) { onText(VnxContext.own(it)) }?.let { VnxContext.own(it) }
             if (!o.isNullOrBlank() || cancelRequested) return o
@@ -739,13 +742,13 @@ class OfflineTranslator(
                     true
                 }
                 var h = if (fastOut != null) 0L else pick(piece, from, to, adult, menu = extra?.menu == true, photo = photo)
-                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = ex, shared = shared.takeIf { index > 0 }), maxTokens) {
+                var raw = fastOut ?: LlamaBridge.generate(h, promptFor(h, piece, from, to, adult, history, extra = ex, shared = shared.takeIf { index > 0 }), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
                 if (h != 0L && h == loHandle && unusable(raw, piece)) {   // 老挝语专用模型偶尔给空/原样返回：换混元重翻
                     h = mainFor(piece, from, adult)
-                    raw = LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = ex), maxTokens) {
+                    raw = LlamaBridge.generate(h, promptFor(h, piece, from, to, adult, history, extra = ex), maxTokens) {
                         val cur = it.trim()
                         if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     }.trim()
@@ -757,7 +760,7 @@ class OfflineTranslator(
                     spillRetries++
                     val alt = (if (fastOut == null && ex == null) vnxTranslate(piece, from, to, adult) { true } else null) ?: run {
                         val h2 = if (fastOut != null) pick(piece, from, to, adult, menu = extra?.menu == true, photo = photo) else mainFor(piece, from, adult)
-                        if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, extra = ex), maxTokens, null).trim()
+                        if (h2 == 0L) "" else LlamaBridge.generate(h2, promptFor(h2, piece, from, to, adult, history, extra = ex), maxTokens, null).trim()
                     }
                     ensureActive()
                     if (alt.isNotEmpty() && !unusable(alt, piece)) raw = OutputSpill.better(raw, alt, to.code)
@@ -780,7 +783,7 @@ class OfflineTranslator(
     suspend fun urduToHindi(text: String): String = withContext(Dispatchers.Default) {
         ensureLoaded()
         val prompt = "Translate the following segment into Hindi, without additional explanation.\n\n$text"
-        LlamaBridge.nativeGenerate(handle, prompt, (text.length * 3).coerceIn(64, 400)) {}.trim().ifEmpty { text }
+        LlamaBridge.generate(handle, prompt, (text.length * 3).coerceIn(64, 400)) {}.trim().ifEmpty { text }
     }
 
     /**
@@ -914,7 +917,7 @@ class OfflineTranslator(
                 val maxTokens = GenBudget.maxTokens(piece, from, to)
                 fun stream(h: Long): String {
                     val decoder = Utf8StreamDecoder()
-                    return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history, lead, shared = shared.takeIf { index > 0 }), maxTokens) { bytes ->
+                    return LlamaBridge.generateStream(h, promptFor(h, piece, from, to, adult, history, lead, shared = shared.takeIf { index > 0 }), maxTokens) { bytes ->
                         if (decoder.feed(bytes).isNotEmpty()) {
                             // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
                             val part = decoder.text.trimStart()
@@ -962,7 +965,7 @@ class OfflineTranslator(
                 var refined = false
                 if (LONG_TURN_REFINE && !draftRough && from in LONG_TURN_REFINE_FROM && fastOut != null && !lead.isNullOrBlank() && gate?.wrong != true && !cancelRequested && job?.isActive != false) {
                     val h2 = pick(piece, from, to, adult)
-                    val better = if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
+                    val better = if (h2 == 0L) "" else LlamaBridge.generate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
                     if (better.isNotEmpty() && !cancelRequested && !unusable(better, piece)) {
                         raw = better
                         refined = true
@@ -979,7 +982,7 @@ class OfflineTranslator(
                     val viaVnx = if (fastOut == null && !refined) vnxTranslate(piece, from, to, adult) { !cancelRequested } else null
                     val alt = viaVnx ?: run {
                         val h2 = if (fastOut != null || refined) pick(piece, from, to, adult) else (if (h != 0L) h else pick(piece, from, to, adult))
-                        if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
+                        if (h2 == 0L) "" else LlamaBridge.generate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
                     }
                     if (alt.isNotEmpty() && !unusable(alt, piece)) {
                         val chosen = OutputSpill.better(raw, alt, to.code)
@@ -993,7 +996,7 @@ class OfflineTranslator(
                         if (pairs.isNotEmpty()) {
                             val viaMask = vnxTranslate(masked, from, to, adult) { !cancelRequested } ?: run {
                                 val h3 = pick(masked, from, to, adult)
-                                if (h3 == 0L) null else LlamaBridge.nativeGenerate(h3, promptFor(h3, masked, from, to, adult, history, lead), maxTokens, null).trim()
+                                if (h3 == 0L) null else LlamaBridge.generate(h3, promptFor(h3, masked, from, to, adult, history, lead), maxTokens, null).trim()
                             }
                             val kept = viaMask?.let { OutputSpill.unmask(it, pairs) }
                             if (kept != null && kept.isNotEmpty() && !OutputSpill.spilled(kept, piece, from.code, to.code)) { raw = kept; refined = true }
@@ -1052,6 +1055,15 @@ class OfflineTranslator(
      * 以后又要用会自动再加载。调用方占着翻译锁。
      */
     @Synchronized
+    /** 现在内存里有哪些翻译模型（R103 资源使用；诊断用） */
+    fun loadedSummary(): String = listOfNotNull(
+        loadedPath?.takeIf { handle != 0L }?.let { File(it).name },
+        if (fastHandle != 0L) "fast" else null,
+        if (loHandle != 0L) "lo" else null,
+        vnxPath?.takeIf { vnxHandle != 0L }?.let { File(it).name },
+        vnxBasePath?.takeIf { vnxBaseHandle != 0L }?.let { File(it).name },
+    ).joinToString(",")
+
     fun retainOnly(langs: Collection<Lang>) {
         val keep = ModelCatalog.mtExtraPacksFor(langs).map { it.id }
         if (ModelCatalog.MT_LO.id !in keep) releaseLo()

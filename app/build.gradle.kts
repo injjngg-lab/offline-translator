@@ -130,6 +130,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.apache.commons:commons-compress:1.27.1")
+    // 双机对话（R105）的二维码：只用纯 Java 的编码部分，约 500KB，不带扫码相机
+    implementation("com.google.zxing:core:3.5.3")
 
     testImplementation("junit:junit:4.13.2")
     // 界面逐帧测试（防闪烁回归，见 androidTest/StreamingFlickerTest）

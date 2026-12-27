@@ -23,6 +23,11 @@ class CutKit private constructor(val lang: String, val rule: CutRule, val scorer
         const val FAINT = 0.3f
         private val LANGS = setOf("en", "zh")
         private val kits = HashMap<String, CutKit>()
+        private var vadBytes: ByteArray? = null
+
+        /** 只要说话检测（实时字幕、文件翻译；和语言无关）。[asset] 同 [of] */
+        @Synchronized
+        fun vad(asset: (String) -> ByteArray): TenVad = TenVad.read(vadBytes ?: asset("ten-vad.bin").also { vadBytes = it })
 
         fun supports(lang: String) = lang in LANGS
 
@@ -33,7 +38,7 @@ class CutKit private constructor(val lang: String, val rule: CutRule, val scorer
             return kits.getOrPut(lang) {
                 val rule = CutRule.of(lang, SentenceEnd.read(asset("end-$lang.bin"))) ?: return null
                 val trees = if (lang == "en") PauseScorer.Trees.read(asset("pause-en.txt").toString(Charsets.UTF_8)) else null
-                CutKit(lang, rule, PauseScorer(rule, trees), asset("ten-vad.bin"))
+                CutKit(lang, rule, PauseScorer(rule, trees), vadBytes ?: asset("ten-vad.bin").also { vadBytes = it })
             }
         }
     }

@@ -81,6 +81,34 @@ class SmartCutMirrorTest {
         assertEquals(SmartCut.WAIT_SLOW, waited(-0.5f), 0.05)
     }
 
+    /** 声音说没说完时再看文字：文字像说完了就按中等停顿切；停得太短、文字也没说完就不切；文字回来晚了补切 */
+    @Test
+    fun textHasASayWhenTheSoundSaysOpen() {
+        fun cutAt(gap: Double, chance: Double, delay: Double): Pair<Double, String>? {
+            var got: Pair<Double, String>? = null
+            var now = 0.0
+            var said = 0
+            val texts = ArrayList<Pair<Double, SmartCut.Ask>>()
+            lateinit var c: SmartCut
+            c = SmartCut(rule("zh"), { a ->
+                if (a.kind == SmartCut.Kind.PAUSE) c.reply(a, Heard.byTurn(-0.5f))
+                if (a.kind == SmartCut.Kind.TEXT) { said++; texts.add(now + delay to a) }
+            }, { _, to, _, w -> if (got == null) got = to to w }, { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> chance })
+            for (i in 0 until 100) {
+                now = (i + 1) * SmartCut.FRAME
+                texts.filter { it.first <= now }.forEach { texts.remove(it); if (!c.stale(it.second)) c.reply(it.second, Heard("好了。", emptyList(), null)) }
+                c.window(if (now < 2 || now > 2 + gap) 0.9f else 0.1f)
+            }
+            assertEquals("停得够久才认一次", 1, said)
+            return got
+        }
+        assertEquals("pause-mid", cutAt(0.8, 0.5, 0.1)?.second)
+        assertEquals("pause-back", cutAt(0.7, 0.5, 0.6)?.second)
+        assertEquals(2.1, cutAt(0.7, 0.5, 0.6)!!.first, 0.05)
+        assertEquals("文字也没说完", null, cutAt(0.8, 0.2, 0.1))
+        assertEquals("停得太短", null, cutAt(0.45, 0.5, 0.6))
+    }
+
     /** 中文回头切：单独听左半句，句尾的字和草稿对不上（漏字、听错）就先不切 */
     @Test
     fun zhSentenceCutNeedsTheSameEnding() {
@@ -102,6 +130,20 @@ class SmartCutMirrorTest {
         }
         assertTrue("对得上照切", sentences(false) > 0)
         assertEquals("对不上不切", 0, sentences(true))
+    }
+
+    /** 切口补字：带着前一段一起听漏了开头几个字，单独再听一遍补回来（12-27 真机中文包） */
+    @Test
+    fun refillMatchesPython() {
+        for (c in root.getJSONArray("refill").objects())
+            assertEquals(c.toString(), c.getString("out"), Heard.refill(c.getString("kept"), c.getString("alone"), c.getString("prev")))
+        for (c in root.getJSONArray("suspect").objects())
+            assertEquals(c.toString(), c.getBoolean("out"),
+                Heard.suspect(c.getJSONArray("tokens").strings().toTypedArray(), c.getJSONArray("times").floats(), c.getDouble("lo"), c.getDouble("hi")))
+        assertEquals("快走别动", Heard.refill("", "快走别动", "他来了"))
+        assertEquals("到底干什么呀", Heard.refill("底干什么呀", "到你干什么呀", "你别管我"))
+        assertEquals("后成绩又不好", Heard.refill("后成绩又不好", "然后成绩又不好", "才能坐前面嘛然"))   // 切口上的“然”前一段有了，不重复
+        assertEquals("肚子打了你的吃了干什么", Heard.refill("你的吃了干什么", "肚子打了你的吃了干什么", "快一好是什么呀"))
     }
 
     @Test
