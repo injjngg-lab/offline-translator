@@ -161,6 +161,7 @@
  "语音识别：日语（NeMo HAAS 日语）": "音声認識：日本語（NeMo HAAS 日本語）",
  "语音识别：日语（HAAS 日语 v1.5）": "音声認識：日本語（HAAS 日本語 v1.5）",
  "语音识别：韩语（Cohere Transcribe 2.0 Nano）": "音声認識：韓国語（Cohere Transcribe 2.0 Nano）",
+ "中文断句（TurnSense，听语气判断说完没有）": "中国語の区切り（TurnSense、話し終えたかを声で判断）",
  "模型许可 Apache-2.0": "モデルライセンス Apache-2.0",
  "语音识别：普通话（小米 Zipformer）": "音声認識：中国語（標準語）（Xiaomi Zipformer）",
  "小米 Zipformer 普通话": "Xiaomi Zipformer 中国語（標準語）",

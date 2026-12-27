@@ -231,6 +231,25 @@ class SpeechRecognizer(
         return RawHeard(r.text, r.tokens, r.timestamps)
     }
 
+    private val turnLock = Any()
+    private var turnSense: com.offlinetranslator.app.cut.TurnSense? = null
+    private var turnBroken = false
+
+    /** 中文停顿处只听声音判断说完没有（D-001D）；其他语言、模型没下载时是 null，切段照旧看文字。[norm] = 读 assets/cut/turn-mvn.bin */
+    fun turnScorer(lang: Lang, norm: () -> ByteArray): ((FloatArray) -> Float?)? {
+        if (lang != Lang.ZH || !models.isInstalled(ModelCatalog.TURN_ZH)) return null
+        return { x -> synchronized(turnLock) { turnModel(norm)?.let { m -> com.offlinetranslator.app.core.CpuShare.recognizing(1) { m.score(x) } } } }
+    }
+
+    private fun turnModel(norm: () -> ByteArray): com.offlinetranslator.app.cut.TurnSense? {
+        turnSense?.let { return it }
+        if (turnBroken) return null
+        val f = models.findFile(ModelCatalog.TURN_ZH) { it.name.endsWith(".onnx") } ?: return null
+        com.offlinetranslator.app.diag.LastUsed.step("加载 ${ModelCatalog.TURN_ZH.id}", sync = true)
+        val front = com.offlinetranslator.app.cut.TurnSense.Front.read(norm())
+        return com.offlinetranslator.app.cut.TurnSense.load(f.path, front).also { turnSense = it; turnBroken = it == null }
+    }
+
     /**
      * 屏幕草稿直接用切段刚认过的结果（调用方拿着 [draftLock]）：一直说话时切段每 0.5 秒从段首认一遍，屏幕草稿也从段首认一遍，
      * 同一截录音在同一份识别器上认两次，一段越长越慢（7 秒的段一次 3 秒），模拟器中文原文贴着 6 秒门槛停住（D-001D）。
@@ -615,6 +634,7 @@ class SpeechRecognizer(
         synchronized(noisyDraftLock) { noisyDraftCache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { noisyDraftCache.remove(it)?.release() } }
         enRoute.reset()   // 上一对语言时“吵不吵”的判断不带过来
         if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
+        if (Lang.ZH !in langs) synchronized(turnLock) { turnSense?.close(); turnSense = null }
         if (cache.keys.none { it == ModelCatalog.ASR_ZH_XM.id }) { zhPunct?.close(); zhPunct = null }
     }
 
@@ -1223,5 +1243,6 @@ class SpeechRecognizer(
         lid = null
         zhPunct?.close()
         zhPunct = null
+        synchronized(turnLock) { turnSense?.close(); turnSense = null }
     }
 }

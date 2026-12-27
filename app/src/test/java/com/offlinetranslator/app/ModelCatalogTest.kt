@@ -523,7 +523,10 @@ class ModelCatalogTest {
         val vnx = "asr-en-voxnexus"
         assertTrue(vnx in ModelCatalog.defaultExtrasFor(false, pair, QualityTier.HIGH) { true }.map { it.id })
         assertFalse(vnx in ModelCatalog.packsFor(pair, "u", QualityTier.HIGH).map { it.id })
-        assertTrue("没选英语不下", ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.VI), QualityTier.HIGH) { true }.isEmpty())
+        assertEquals("没选英语不下", listOf("turn-zh"), ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.VI), QualityTier.HIGH) { true }.map { it.id })
+        // 中文断句的小模型只给说中文的下，缺了不挡对话（D-001D）
+        assertFalse("turn-zh" in ModelCatalog.defaultExtrasFor(false, listOf(Lang.EN, Lang.VI), QualityTier.HIGH) { true }.map { it.id })
+        for (tier in QualityTier.entries) assertFalse("turn-zh" in ModelCatalog.packsFor(pair, "u", tier).map { it.id })
         for (tier in QualityTier.entries) {
             val all = ModelCatalog.allPacks("u", tier).map { it.id }.toSet()
             ModelCatalog.defaultExtrasFor(true, pair, tier) { true }.forEach { assertTrue("模型页（$tier）缺 ${it.id}", it.id in all) }

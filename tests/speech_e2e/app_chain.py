@@ -732,13 +732,14 @@ class AutoGain:
     某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
     SPAN, MIN_WINDOWS = 250, 31
     TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 32.0, 0.011, 1.06, 1.6, 6
+    SILENT_START, SILENT, HUSH = 5e-5, 3e-5, 10   # 人声频段连着 HUSH 窗都不到这么响 = 没有声音，交出全 0（D-001D 12-27：模拟器麦克风的零星杂音放大 32 倍后被当成有人说话）；没听到过声音前按 SILENT_START，之后按 SILENT，免得误伤特别小声的话
     SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
     # 量音量只看人声频段（300–3400 Hz，两个二阶巴特沃斯，D-029L）：手机外放录到的低频杂音不该算成“说话有这么响”
     HP = ([0.9200661584291678, -1.8401323168583357, 0.9200661584291678], [1.0, -1.8337326589246477, 0.8465319747920235])
     LP = ([0.22711796393486466, 0.45423592786972933, 0.22711796393486466], [1.0, -0.2766646145182034, 0.185136470257662])
 
     def __init__(self):
-        self.rms, self.gain, self.quiet, self.base = [], 1.0, 0, 1.0
+        self.rms, self.gain, self.quiet, self.base, self.hush, self.heard = [], 1.0, 0, 1.0, self.HUSH, False
         self.z1, self.z2 = np.zeros(2), np.zeros(2)
         # AutoGain.snrDb（D-032L）：放大前、人声频段里最近 8 秒“说话那么响”的窗比最轻的窗高多少 dB；攒不够 1 秒时 None
         self.snr_db = None
@@ -749,10 +750,13 @@ class AutoGain:
         x = np.asarray(x, dtype=np.float32)
         full = float(np.float32(np.sqrt(np.mean(x.astype(np.float64) ** 2))))
         if full == 0.0:   # 全是 0 的窗（刚开麦）不算数
+            self.hush += 1
             return x
         y, self.z1 = _biquad(self.HP, x.astype(np.float64), self.z1)
         y, self.z2 = _biquad(self.LP, y, self.z2)
         r = float(np.float32(np.sqrt(np.mean(y ** 2))))
+        self.heard = self.heard or r >= self.SILENT_START
+        self.hush = self.hush + 1 if r < (self.SILENT if self.heard else self.SILENT_START) else 0
         self.rms.append(r)
         if len(self.rms) > self.SPAN:
             self.rms.pop(0)
@@ -765,6 +769,9 @@ class AutoGain:
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
             self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
+        if self.hush > self.HUSH:
+            self.gain = 1.0
+            return np.zeros_like(x)
         g = 1.0 if self.quiet > self.HANG else self.base
         limited = full * g > self.LIMIT
         if limited:
@@ -933,8 +940,8 @@ def smart_segments(x, lang, rec, ends=None):
     if not boosts:
         return []
     usual = 0.42 if lang == "zh" else 0.5
-    probs = vad.windows(x, np.array([SMART_FAINT_THRESHOLD if QUIET_VAD and nd >= FAINT_NEED else
-                                     SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b, nd in zip(boosts, needs)]))
+    probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD)
 
     def hear(b, e):
         if e - b < SR // 10:

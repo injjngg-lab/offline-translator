@@ -277,6 +277,27 @@ class OnDeviceTest {
     }
 
     @Test
+    fun c5_zhTurnSense() {
+        // 中文停顿处听语气判断说完没有（D-001D）：真模型在模拟器上的分和电脑上的 Python 对照一致（zh.wav 前几秒都在话中间，-0.9 上下；
+        // int8 模型对很小的误差也敏感，同一段录音分数会差几个百分点）
+        assertTrue("CI 没有放好断句模型", app.models.isInstalled(ModelCatalog.TURN_ZH))
+        val rec = com.offlinetranslator.app.asr.SpeechRecognizer(app.models) { 2 }
+        try {
+            val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+            val score = rec.turnScorer(Lang.ZH) { ctx.assets.open("cut/turn-mvn.bin").use { it.readBytes() } }!!
+            assertEquals("只给中文用", null, rec.turnScorer(Lang.EN) { ByteArray(0) })
+            val zh = readWav16k(File(src, "zh.wav"))
+            score(zh)
+            val t0 = System.currentTimeMillis()
+            val z = listOf(1.5, 2.0, 2.5, 3.5).associateWith { score(zh.copyOf((it * 16000).toInt()))!! }
+            log("断句打分 $z，每次 ${(System.currentTimeMillis() - t0) / z.size} ms")
+            z.forEach { (at, v) -> assertEquals("$at 秒处", -0.95f, v, 0.1f) }
+        } finally {
+            rec.release()
+        }
+    }
+
+    @Test
     fun c4_speakerTagging() {
         // 旁听“区分说话人”（D-016S）：真模型（CAM++ 中英）在模拟器上能算声纹；同一个人前后两半归为同一人，不同的人分开
         assertTrue("CI 没有放好声纹模型", app.models.isInstalled(ModelCatalog.SPEAKER))
@@ -822,7 +843,7 @@ class OnDeviceTest {
         val ref = readWav16k(wav)
         log("FILE decode ${System.currentTimeMillis() - t0} ms: ${decoded.samples.size} vs wav ${ref.size}")
         assertTrue("解码长度对不上", kotlin.math.abs(decoded.samples.size - ref.size) < 1600)
-        val pieces = com.offlinetranslator.app.file.FileSegmenter.segment(c.vadModelPath()!!, decoded.samples)
+        val pieces = com.offlinetranslator.app.file.FileSegmenter.segment(c.newVad(), decoded.samples)
         assertTrue("没切出句子", pieces.isNotEmpty())
         val (lang, heard) = c.recognizeClip(Lang.EN, pieces.maxByOrNull { it.samples.size }!!.samples)
         val zh = c.translateDetached(heard, lang, Lang.ZH) {}

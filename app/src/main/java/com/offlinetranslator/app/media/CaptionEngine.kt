@@ -3,9 +3,8 @@ package com.offlinetranslator.app.media
 import com.offlinetranslator.app.i18n.tr
 
 import android.util.Log
-import com.k2fsa.sherpa.onnx.SileroVadModelConfig
-import com.k2fsa.sherpa.onnx.Vad
-import com.k2fsa.sherpa.onnx.VadModelConfig
+import com.offlinetranslator.app.audio.AutoGain
+import com.offlinetranslator.app.cut.SpeechGate
 import com.offlinetranslator.app.core.CaptionCut
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
@@ -38,7 +37,6 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class CaptionEngine(
     private val controller: ConversationController,
-    vadModelPath: String,
     /** 视频里说的语言（默认对方语言）；[autoLang] 时只是开头的猜测，之后每句定稿时自动判断 */
     spoken: Lang,
     /** 翻成什么（默认自己的语言；字幕开着时可换，见 [setTarget]） */
@@ -101,23 +99,15 @@ class CaptionEngine(
     fun setNotice(text: String) { _view.value = _view.value.copy(notice = text) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private fun makeVad(model: String, threshold: Float) = Vad(
-        assetManager = null,
-        config = VadModelConfig(
-            sileroVadModelConfig = SileroVadModelConfig(
-                model = model, threshold = threshold, minSilenceDuration = 0.5f,
-                minSpeechDuration = 0.25f, windowSize = WINDOW, maxSpeechDuration = 25f,
-            ),
-            sampleRate = CaptionCut.RATE, numThreads = 1,
-        ),
-    )
     /**
-     * 双门槛说话检测（D-011V）：高门槛（0.5）判“说完了”，停顿照常 0.5 秒就定稿；
-     * 低门槛（0.2）判“开始有人说话”，小声、压在背景音乐下的话也能抓到（门槛 0.5 时英语带音乐视频约六分之一的句子大半没被当成说话）。
-     * 量尺 tests/media_cap/caption_bench.py CAPTION_VAD="0.5/0.2" 同一套规则。
+     * 说话检测（H3，D-002D 从两只 Silero 换成一只 TEN + 自动放大）：[AutoGain] 逐窗放大过的声音给检测听，识别用原声
+     * （[ConversationController.recognizeClip] 里整段乘一个倍数）。双门槛照旧（D-011V）：高门槛判“说完了”，低门槛判“开始有人说话”，
+     * 压在背景音乐下的话也能抓到。量尺 tests/media_cap/front_bench.py 同一套规则。
      */
-    private val vad = makeVad(vadModelPath, CaptionCut.VAD_HIGH)
-    private val vadLow = makeVad(vadModelPath, CaptionCut.VAD_LOW)
+    private val ten = controller.newVad()
+    private val autoGain = AutoGain()
+    private val gateHigh = SpeechGate(CaptionCut.VAD_HIGH, 0.5f)
+    private val gateLow = SpeechGate(CaptionCut.VAD_LOW, 0.5f)
     /** 这段里高门槛认出过说话（之后高门槛一停就定稿） */
     private var highSeen = false
     private val vadBuf = FloatArray(WINDOW)
@@ -198,12 +188,11 @@ class CaptionEngine(
     }
 
     private fun onWindow(w: FloatArray) {
-        vad.acceptWaveform(w.copyOf())
-        while (!vad.empty()) vad.pop() // 只用“有没有在说话”，段落自己切
-        vadLow.acceptWaveform(w.copyOf())
-        while (!vadLow.empty()) vadLow.pop()
-        val high = vad.isSpeechDetected()
-        val low = vadLow.isSpeechDetected() || high
+        val p = ten.window(w.copyOf().also { autoGain.push(it) })
+        gateHigh.push(p) // 只用“有没有在说话”，段落自己切
+        gateLow.push(p)
+        val high = gateHigh.speaking
+        val low = gateLow.speaking || high
         // 高门槛这段说完了（高门槛停顿满 0.5 秒）：定稿，哪怕低门槛还觉得有声（背景音乐常让低门槛一直亮着）
         if (speaking && highSeen && !high) {
             if (openN > CaptionCut.MIN_FINAL_MS * CaptionCut.RATE / 1000) submitFinal(open.copyOf(openN))
@@ -570,8 +559,6 @@ class CaptionEngine(
         closed = true
         finals.close()
         scope.cancel()
-        runCatching { vad.release() }
-        runCatching { vadLow.release() }
     }
 
     companion object {
