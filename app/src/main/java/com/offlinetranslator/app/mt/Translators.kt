@@ -453,7 +453,9 @@ class OfflineTranslator(
         plamoPath = f.path
         if (context?.let { DeviceProfile.lowMemory(it) } == true) { plamoPath = null; return 0L }   // 内存紧张时不加载，照旧用 VoxNexus（同老挝语专用模型）
         LlamaBridge.ensureInit()
-        val h = LlamaBridge.nativeLoad(f.path, settings.threads, promptThreads(), 1024)
+        // 线程数跟 VoxNexus 小模型一样少给（D-012E 的教训）：它翻译时正式识别、草稿识别都在跑，线程总数一超过核数就互相干等。
+        // 12-28 模拟器（4 核）上按设置的线程数加载时一句 7～11 秒（VoxNexus 约 3 秒）、识别也被拖慢一倍多，越排越长。
+        val h = LlamaBridge.nativeLoad(f.path, vnxThreads(), vnxPromptThreads(), 1024)
         if (h != 0L) plamoHandle = h   // 查表投机的表是按混元词表做的，不挂
         return plamoHandle
     }

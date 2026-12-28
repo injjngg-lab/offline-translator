@@ -292,6 +292,20 @@ jobs:
           path: models
           key: models-${{ hashFiles('tests/model_urls.txt', 'tests/ci/prepare_models.sh') }}
       - run: ./tests/ci/prepare_models.sh models
+      # D-002JP：日→中专用小模型。不预先放好的话 App 会在测试中途自己后台去下（573 MB），
+      # 下载和校验拖慢同时在跑的中英测试，日语那几条还会测到“下到一半”的状态。单独缓存，不动上面的大缓存。
+      - name: 缓存日语专用翻译小模型
+        uses: actions/cache@v4
+        with:
+          path: plamo-cache
+          key: plamo-3-translate-0.8b-q4km-v1
+      - name: 放好日语专用翻译小模型（文件名用 App 下载时的名字）
+        run: |
+          mkdir -p plamo-cache models/mt-plamo
+          f=plamo-cache/mt-plamo3-0.8b-q4km.gguf
+          U=$(grep -oP 'https://huggingface\.co/pfnet/plamo[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
+          [ -s "$f" ] || curl -fsSL --retry 5 -o "$f" "$U" || rm -f "$f"
+          if [ -s "$f" ] && [ "$(head -c 4 "$f")" = "GGUF" ]; then cp "$f" models/mt-plamo/; ls -l models/mt-plamo; else rmdir models/mt-plamo; echo "::warning::日语专用小模型没取到，模拟器里日→中按没下载它跑"; fi
       - name: 模拟器测试不需要泰语识别模型，删掉省空间
         run: rm -rf models/asr-th && df -h /
       - run: ./scripts/fetch-deps.sh
