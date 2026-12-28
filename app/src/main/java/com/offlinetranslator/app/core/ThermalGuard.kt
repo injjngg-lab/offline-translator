@@ -35,8 +35,15 @@ object ThermalGuard {
 
     private fun now(): Int = forced ?: status
 
-    /** 草稿间隔放大几倍：中等发热起 2 倍（0.5 秒 → 1 秒） */
-    fun draftStepFactor(): Int = if (now() >= MODERATE) 2 else 1
+    /**
+     * 草稿正在用大一号的识别模型（英语录音很小声/吵时的 Cohere Nano，一次 0.3～0.5 秒、占 2 个核）：
+     * 用户 12-28 真机 b70b46e 英语视频 8 分钟，草稿识别连轴转 270 秒（正式识别才 57 秒），手机发热耗电快。
+     * 这时草稿每 1 秒一次（不影响正式识别和译文准确，只是边说边出的字 1 秒刷新一次）。SpeechRecognizer 每次出草稿时更新。
+     */
+    @Volatile var heavyDraft: Boolean = false
+
+    /** 草稿间隔放大几倍：中等发热起、或草稿在用大模型时 2 倍（0.5 秒 → 1 秒） */
+    fun draftStepFactor(): Int = if (now() >= MODERATE || heavyDraft) 2 else 1
 
     /** 是不是在降档 */
     fun throttling(): Boolean = now() >= MODERATE
