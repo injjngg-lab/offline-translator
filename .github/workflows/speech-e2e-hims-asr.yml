@@ -117,6 +117,10 @@ jobs:
           mkdir -p data/real
           gh release download $REL -R ${{ github.repository }} -p "real-$L.tar.gz" -D data
           tar xzf data/real-$L.tar.gz -C data/real && rm data/real-$L.tar.gz && { gh release download $REL -R ${{ github.repository }} -p "conv-$L.tar.gz" -D data 2>/dev/null && mkdir -p data/conv && tar xzf data/conv-$L.tar.gz -C data/conv && rm data/conv-$L.tar.gz && python3 tests/speech_e2e/merge_conv.py data/real data/conv $L || echo "没有 conv-$L（口语对话补充录音），跳过"; }
+          if grep -q '^accent=1' tests/speech_e2e/run-cands.txt 2>/dev/null && [ "${{ github.event_name }}" = push ]; then
+            # 口音专项（R115 印度口音英语等）：accent-$L.tar.gz 并进来，用 corpora= 只测这几个语料
+            gh release download $REL -R ${{ github.repository }} -p "accent-$L.tar.gz" -D data && mkdir -p data/acc && tar xzf data/accent-$L.tar.gz -C data/acc && rm data/accent-$L.tar.gz && python3 tests/speech_e2e/merge_conv.py data/real data/acc $L
+          fi
           wc -l data/real/$L/manifest.jsonl; du -sh data
       - name: 下载真实噪声/背景声库（测外放/嘈杂时）
         if: needs.plan.outputs.conds != 'clean'
