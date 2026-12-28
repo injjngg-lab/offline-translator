@@ -4,8 +4,10 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-28 18:26 | vi-chain（本机） | [vi-chain-2026-12-28.md](vi-chain/vi-chain-2026-12-28.md) | 记录 | 4 KB |
+| 2026-12-28 19:16 | vi-chain（本机） | [vi-zh2vi-1000-2026-12-28.md](vi-chain/vi-zh2vi-1000-2026-12-28.md) | 记录 | 2 KB |
+| 2026-12-28 19:16 | vi-chain（本机） | [vi-zh2vi-1000-2026-12-28.jsonl.gz](vi-chain/vi-zh2vi-1000-2026-12-28.jsonl.gz) | 记录 | 103 KB |
 | 2026-12-28 18:26 | vi-chain（本机） | [vi-blind-2026-12-28.jsonl.gz](vi-chain/vi-blind-2026-12-28.jsonl.gz) | 记录 | 46 KB |
+| 2026-12-28 18:26 | vi-chain（本机） | [vi-chain-2026-12-28.md](vi-chain/vi-chain-2026-12-28.md) | 记录 | 4 KB |
 | 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.jsonl.gz](tts-compare/tts-compare-number-reading.jsonl.gz) | 记录 | 154 KB |
 | 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.md](tts-compare/tts-compare-number-reading.md) | 记录 | 3 KB |
 | 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-detail.tar.gz](speech-e2e/bench-d001t-lo-rescue-detail.tar.gz) | 逐条结果 | 1979 KB |
