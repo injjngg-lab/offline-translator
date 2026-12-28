@@ -179,6 +179,9 @@
   - PK battle→点球比赛、tips→建议、Big Tippers→大预测者：词条有，但 context 只看这一句 → 新增 Scene：同一语言最近 400 字的识别原文也算场景（exclude 仍只看这一句，停 5 分钟或清除历史就清），所有语言通用；PK 赛改占位符（小模型见到 PK 自己改成点球）；新增 tips→打赏（只在直播场景，旅游/做饭/餐厅小费等排除）；big dipper 加进 Big Tippers 的听错变体。Python 对照 hits(prev=) 同步。单测 sceneContextCarriesAcrossSentences。
   - 中文包（中→英）：“最后一手消息”→“最新消息”、梭哈→play poker、救市没译对 → 新词表加 最后一手消息（old news）、梭哈（go all in）、救市（prop up the market，听错“就市”纠回）、信息差（information gap），本机小模型复现后都译对。没加的：底牌→地盘、梭哈→说谎（“地盘”“说谎”都是常用词，纠回会改坏别的句子，按词表规则不加）。没修：“第一投资是有信息差的”是识别结果在“第一”后缺逗号，小模型读成“第一笔投资”；加逗号的规则在测试句里误伤面太大（第一次/第一天/第一修…），要靠标点模型，记入下一轮。
   - 新词表 v12（11380 条），lexicon_guard 通过（和主开发分支比改了 7 条），期望值重生成。
+- 印度英语常见说法（④，本机小模型 20 句对照，先量后加，只加译错的）：
+  - lakh / crore（数字 + lakh/crore → 5 million / 500,000 再翻，SpokenNumbers 英语，Python 对照同步、期望值重生成）：fifty lakhs 原来译成“五千万”（应是 500 万），改后“500 万”；two crore → 2000 万。
+  - 新词表加 10 条（cat 印度英语）：do the needful（帮忙处理一下）、out of station（不在本地，原来“不在岗”）、your good name（大名，占位符；原来“名号”）、cousin brother/sister（表兄弟/表姐妹，原来“表弟哥哥”）、timepass（打发时间，原来原样留英文）、kindly adjust（挤一挤，占位符；adjust the 音量之类排除）、batchmate（同届同学，原来留英文）、updation（更新）、co-brother（连襟）。prepone、kindly revert、passed out from、tiffin、hill station 小模型本来就对，不加。普通对话回归里这些写法 0 句出现，外溢 0。
   - 没说完的半句被补出原文没有的话：识别给半句打了句号、切段认定停在半句上（smart:sentence，mid），小模型见句号就把话补完 → 新增 OpenTail：按意思切段、最后一片停在半句上时，送翻译的原文末尾句号换省略号，译文末尾省略号去掉（下一段来了照旧整句重翻替换）；提前翻好的那份是带句号的，这种情况不沿用。所有语言都走这一处。本机小模型对照 7 组英中、中英半句：带句号 5 组补话或意思错（“你就必须这么做”“So I think that's the most important thing”），换省略号后 0 组。单测 OpenTailTest。
 
 ## D-026E 2026-12-27 · 每次必过的翻译检查改成按 App 快速档实际路由翻；普通对话回归、识别后处理不误改扩大样本（N1，专项提升英语识别与翻译 / claude/project-thread-cqnfm0）

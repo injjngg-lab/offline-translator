@@ -37493,6 +37493,501 @@
 ]
 },
 {
+"mix": "Please 帮忙处理一下 and send the documents.",
+"ph": [],
+"text": "Please do the needful and send the documents.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"do the needful",
+"帮忙处理一下"
+]
+],
+"plain": "Please Indian English: please take care of it and send the documents.",
+"terms_i": [
+[
+"do the needful",
+"帮忙处理一下"
+]
+],
+"plain_i": "Please Indian English: please take care of it and send the documents.",
+"merged": [
+[
+"do the needful",
+"帮忙处理一下"
+]
+]
+},
+{
+"mix": "Kindly 帮忙处理一下 at the earliest.",
+"ph": [],
+"text": "Kindly do the needful at the earliest.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"do the needful",
+"帮忙处理一下"
+]
+],
+"plain": "Kindly Indian English: please take care of it at the earliest.",
+"terms_i": [
+[
+"do the needful",
+"帮忙处理一下"
+]
+],
+"plain_i": "Kindly Indian English: please take care of it at the earliest.",
+"merged": [
+[
+"do the needful",
+"帮忙处理一下"
+]
+]
+},
+{
+"mix": "Sorry, I am 不在本地 this week.",
+"ph": [],
+"text": "Sorry, I am out of station this week.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"out of station",
+"不在本地"
+]
+],
+"plain": "Sorry, I am Indian English: away from one's home town this week.",
+"terms_i": [
+[
+"out of station",
+"不在本地"
+]
+],
+"plain_i": "Sorry, I am Indian English: away from one's home town this week.",
+"merged": [
+[
+"out of station",
+"不在本地"
+]
+]
+},
+{
+"mix": "He is 不在本地 till Monday.",
+"ph": [],
+"text": "He is out of station till Monday.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"out of station",
+"不在本地"
+]
+],
+"plain": "He is Indian English: away from one's home town till Monday.",
+"terms_i": [
+[
+"out of station",
+"不在本地"
+]
+],
+"plain_i": "He is Indian English: away from one's home town till Monday.",
+"merged": [
+[
+"out of station",
+"不在本地"
+]
+]
+},
+{
+"mix": "What is your Z1, sir?",
+"ph": [
+[
+"Z1",
+"大名"
+]
+],
+"text": "What is your good name, sir?",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"good name",
+"大名"
+]
+],
+"plain": "What is your Indian English: polite way to ask someone's name, sir?",
+"terms_i": [
+[
+"good name",
+"大名"
+]
+],
+"plain_i": "What is your Indian English: polite way to ask someone's name, sir?",
+"merged": [
+[
+"good name",
+"大名"
+]
+]
+},
+{
+"mix": "May I know your Z1?",
+"ph": [
+[
+"Z1",
+"大名"
+]
+],
+"text": "May I know your good name?",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"good name",
+"大名"
+]
+],
+"plain": "May I know your Indian English: polite way to ask someone's name?",
+"terms_i": [
+[
+"good name",
+"大名"
+]
+],
+"plain_i": "May I know your Indian English: polite way to ask someone's name?",
+"merged": [
+[
+"good name",
+"大名"
+]
+]
+},
+{
+"mix": "That's a good name for a dog.",
+"ph": [],
+"text": "That's a good name for a dog.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "That's a good name for a dog.",
+"terms_i": [],
+"plain_i": "That's a good name for a dog.",
+"merged": []
+},
+{
+"mix": "He has a good name in the industry.",
+"ph": [],
+"text": "He has a good name in the industry.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "He has a good name in the industry.",
+"terms_i": [],
+"plain_i": "He has a good name in the industry.",
+"merged": []
+},
+{
+"mix": "My 表兄弟 is coming tomorrow.",
+"ph": [],
+"text": "My cousin brother is coming tomorrow.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"cousin brother",
+"表兄弟"
+]
+],
+"plain": "My Indian English: male cousin is coming tomorrow.",
+"terms_i": [
+[
+"cousin brother",
+"表兄弟"
+]
+],
+"plain_i": "My Indian English: male cousin is coming tomorrow.",
+"merged": [
+[
+"cousin brother",
+"表兄弟"
+]
+]
+},
+{
+"mix": "All my 表兄弟 live in Delhi.",
+"ph": [],
+"text": "All my cousin brothers live in Delhi.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"cousin brothers",
+"表兄弟"
+]
+],
+"plain": "All my Indian English: male cousin live in Delhi.",
+"terms_i": [
+[
+"cousin brothers",
+"表兄弟"
+]
+],
+"plain_i": "All my Indian English: male cousin live in Delhi.",
+"merged": [
+[
+"cousin brothers",
+"表兄弟"
+]
+]
+},
+{
+"mix": "My 表姐妹 is getting married.",
+"ph": [],
+"text": "My cousin sister is getting married.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"cousin sister",
+"表姐妹"
+]
+],
+"plain": "My Indian English: female cousin is getting married.",
+"terms_i": [
+[
+"cousin sister",
+"表姐妹"
+]
+],
+"plain_i": "My Indian English: female cousin is getting married.",
+"merged": [
+[
+"cousin sister",
+"表姐妹"
+]
+]
+},
+{
+"mix": "I was just doing 打发时间 on my phone.",
+"ph": [],
+"text": "I was just doing timepass on my phone.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"timepass",
+"打发时间"
+]
+],
+"plain": "I was just doing Indian English: something done just to pass the time on my phone.",
+"terms_i": [
+[
+"timepass",
+"打发时间"
+]
+],
+"plain_i": "I was just doing Indian English: something done just to pass the time on my phone.",
+"merged": [
+[
+"timepass",
+"打发时间"
+]
+]
+},
+{
+"mix": "This movie is pure 打发时间.",
+"ph": [],
+"text": "This movie is pure timepass.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"timepass",
+"打发时间"
+]
+],
+"plain": "This movie is pure Indian English: something done just to pass the time.",
+"terms_i": [
+[
+"timepass",
+"打发时间"
+]
+],
+"plain_i": "This movie is pure Indian English: something done just to pass the time.",
+"merged": [
+[
+"timepass",
+"打发时间"
+]
+]
+},
+{
+"mix": "Z1, sir, the bus is full.",
+"ph": [
+[
+"Z1",
+"挤一挤"
+]
+],
+"text": "Kindly adjust, sir, the bus is full.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"kindly adjust",
+"挤一挤"
+]
+],
+"plain": "Indian English: please make room / bear with it, sir, the bus is full.",
+"terms_i": [
+[
+"kindly adjust",
+"挤一挤"
+]
+],
+"plain_i": "Indian English: please make room / bear with it, sir, the bus is full.",
+"merged": [
+[
+"kindly adjust",
+"挤一挤"
+]
+]
+},
+{
+"mix": "Kindly adjust the volume.",
+"ph": [],
+"text": "Kindly adjust the volume.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Kindly adjust the volume.",
+"terms_i": [],
+"plain_i": "Kindly adjust the volume.",
+"merged": []
+},
+{
+"mix": "Please adjust the settings.",
+"ph": [],
+"text": "Please adjust the settings.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Please adjust the settings.",
+"terms_i": [],
+"plain_i": "Please adjust the settings.",
+"merged": []
+},
+{
+"mix": "She is my 同届同学 from college.",
+"ph": [],
+"text": "She is my batchmate from college.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"batchmate",
+"同届同学"
+]
+],
+"plain": "She is my Indian English: classmate from the same year from college.",
+"terms_i": [
+[
+"batchmate",
+"同届同学"
+]
+],
+"plain_i": "She is my Indian English: classmate from the same year from college.",
+"merged": [
+[
+"batchmate",
+"同届同学"
+]
+]
+},
+{
+"mix": "I met my 同届同学 after ten years.",
+"ph": [],
+"text": "I met my batchmates after ten years.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"batchmates",
+"同届同学"
+]
+],
+"plain": "I met my Indian English: classmate from the same year after ten years.",
+"terms_i": [
+[
+"batchmates",
+"同届同学"
+]
+],
+"plain_i": "I met my Indian English: classmate from the same year after ten years.",
+"merged": [
+[
+"batchmates",
+"同届同学"
+]
+]
+},
+{
+"mix": "Please do the 更新 of your address.",
+"ph": [],
+"text": "Please do the updation of your address.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"updation",
+"更新"
+]
+],
+"plain": "Please do the Indian English: updating of your address.",
+"terms_i": [
+[
+"updation",
+"更新"
+]
+],
+"plain_i": "Please do the Indian English: updating of your address.",
+"merged": [
+[
+"updation",
+"更新"
+]
+]
+},
+{
+"mix": "My 连襟 works in Bangalore.",
+"ph": [],
+"text": "My co-brother works in Bangalore.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"co-brother",
+"连襟"
+]
+],
+"plain": "My Indian English: husband of one's wife's sister works in Bangalore.",
+"terms_i": [
+[
+"co-brother",
+"连襟"
+]
+],
+"plain_i": "My Indian English: husband of one's wife's sister works in Bangalore.",
+"merged": [
+[
+"co-brother",
+"连襟"
+]
+]
+},
+{
 "mix": "Mới mua iPhone mới là lên mạng 炫耀 liền.",
 "ph": [],
 "text": "Mới mua iPhone mới là lên mạng flex liền.",
