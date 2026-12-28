@@ -4,6 +4,14 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-28 23:17 | lo-d001lo-big（本机） | [lo-big-report.md](lo-d001lo-big/lo-big-report.md) | 报告 | 4 KB |
+| 2026-12-28 23:17 | lo-d001lo-big（本机） | [lo-big-judge-h7-d.json](lo-d001lo-big/lo-big-judge-h7-d.json) | 记录 | 1 KB |
+| 2026-12-28 23:17 | lo-d001lo-big（本机） | [lo-big-judge-h7-s.json](lo-d001lo-big/lo-big-judge-h7-s.json) | 记录 | 0 KB |
+| 2026-12-28 23:17 | lo-d001lo-big（本机） | [lo-big-key-h7-d.json](lo-d001lo-big/lo-big-key-h7-d.json) | 记录 | 25 KB |
+| 2026-12-28 23:17 | lo-d001lo-big（本机） | [lo-big-key-h7-s.json](lo-d001lo-big/lo-big-key-h7-s.json) | 记录 | 17 KB |
+| 2026-12-28 23:17 | lo-d001lo-big（本机） | [lo-big-paper-h7-d.txt.gz](lo-d001lo-big/lo-big-paper-h7-d.txt.gz) | 记录 | 129 KB |
+| 2026-12-28 23:17 | lo-d001lo-big（本机） | [lo-big-paper-h7-s.txt.gz](lo-d001lo-big/lo-big-paper-h7-s.txt.gz) | 记录 | 89 KB |
+| 2026-12-28 23:17 | lo-d001lo-big（本机） | [lo-big-tally-h7-d.json](lo-d001lo-big/lo-big-tally-h7-d.json) | 记录 | 0 KB |
 | 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-judge-d-lo2zh.json](lo-d001lo-big/lo-big-judge-d-lo2zh.json) | 记录 | 5 KB |
 | 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-judge-d-zh2lo.json](lo-d001lo-big/lo-big-judge-d-zh2lo.json) | 记录 | 3 KB |
 | 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-judge-s-lo2zh-adult.json](lo-d001lo-big/lo-big-judge-s-lo2zh-adult.json) | 记录 | 2 KB |
@@ -22,9 +30,9 @@
 | 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-paper-s-lo2zh-normal.txt.gz](lo-d001lo-big/lo-big-paper-s-lo2zh-normal.txt.gz) | 记录 | 49 KB |
 | 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-paper-s-zh2lo-adult.txt.gz](lo-d001lo-big/lo-big-paper-s-zh2lo-adult.txt.gz) | 记录 | 64 KB |
 | 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-paper-s-zh2lo-normal.txt.gz](lo-d001lo-big/lo-big-paper-s-zh2lo-normal.txt.gz) | 记录 | 56 KB |
-| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-report.md](lo-d001lo-big/lo-big-report.md) | 报告 | 3 KB |
 | 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-tally-d-lo2zh.json](lo-d001lo-big/lo-big-tally-d-lo2zh.json) | 记录 | 1 KB |
 | 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-tally-d-zh2lo.json](lo-d001lo-big/lo-big-tally-d-zh2lo.json) | 记录 | 0 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-report.md@20261228T2033](lo-d001lo-big/lo-big-report.md@20261228T2033)（旧版本） | 报告 | 3 KB |
 | 2026-12-28 19:10 | lo-d001lo（本机） | [d001lo-report.md](lo-d001lo/d001lo-report.md) | 报告 | 3 KB |
 | 2026-12-28 19:08 | lo-d001lo（本机） | [d001lo-mt-probe.jsonl.gz](lo-d001lo/d001lo-mt-probe.jsonl.gz) | 记录 | 111 KB |
 | 2026-12-28 19:08 | lo-d001lo（本机） | [d001lo-norm-vs-raw-mt.jsonl.gz](lo-d001lo/d001lo-norm-vs-raw-mt.jsonl.gz) | 记录 | 83 KB |

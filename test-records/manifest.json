@@ -1566,6 +1566,18 @@
   "size": 3644,
   "updated_at": "2026-12-28T20:33:03Z"
  },
+ "lo-d001lo-big/lo-big-judge-h7-d.json": {
+  "file": "lo-big-judge-h7-d.json",
+  "local": true,
+  "size": 1831,
+  "updated_at": "2026-12-28T23:17:58Z"
+ },
+ "lo-d001lo-big/lo-big-judge-h7-s.json": {
+  "file": "lo-big-judge-h7-s.json",
+  "local": true,
+  "size": 940,
+  "updated_at": "2026-12-28T23:17:58Z"
+ },
  "lo-d001lo-big/lo-big-judge-s-lo2zh-adult.json": {
   "file": "lo-big-judge-s-lo2zh-adult.json",
   "local": true,
@@ -1601,6 +1613,18 @@
   "local": true,
   "size": 45485,
   "updated_at": "2026-12-28T20:33:03Z"
+ },
+ "lo-d001lo-big/lo-big-key-h7-d.json": {
+  "file": "lo-big-key-h7-d.json",
+  "local": true,
+  "size": 25033,
+  "updated_at": "2026-12-28T23:17:58Z"
+ },
+ "lo-d001lo-big/lo-big-key-h7-s.json": {
+  "file": "lo-big-key-h7-s.json",
+  "local": true,
+  "size": 17390,
+  "updated_at": "2026-12-28T23:17:58Z"
  },
  "lo-d001lo-big/lo-big-key-s-lo2zh-adult.json": {
   "file": "lo-big-key-s-lo2zh-adult.json",
@@ -1638,6 +1662,18 @@
   "size": 209984,
   "updated_at": "2026-12-28T20:33:03Z"
  },
+ "lo-d001lo-big/lo-big-paper-h7-d.txt": {
+  "file": "lo-big-paper-h7-d.txt.gz",
+  "local": true,
+  "size": 129439,
+  "updated_at": "2026-12-28T23:17:58Z"
+ },
+ "lo-d001lo-big/lo-big-paper-h7-s.txt": {
+  "file": "lo-big-paper-h7-s.txt.gz",
+  "local": true,
+  "size": 89273,
+  "updated_at": "2026-12-28T23:17:58Z"
+ },
  "lo-d001lo-big/lo-big-paper-s-lo2zh-adult.txt": {
   "file": "lo-big-paper-s-lo2zh-adult.txt.gz",
   "local": true,
@@ -1665,7 +1701,14 @@
  "lo-d001lo-big/lo-big-report.md": {
   "file": "lo-big-report.md",
   "local": true,
+  "size": 4869,
+  "updated_at": "2026-12-28T23:17:59Z"
+ },
+ "lo-d001lo-big/lo-big-report.md@20261228T2033": {
+  "file": "lo-big-report.md@20261228T2033",
+  "local": true,
   "size": 3273,
+  "superseded": true,
   "updated_at": "2026-12-28T20:33:03Z"
  },
  "lo-d001lo-big/lo-big-tally-d-lo2zh.json": {
@@ -1679,6 +1722,12 @@
   "local": true,
   "size": 799,
   "updated_at": "2026-12-28T20:33:03Z"
+ },
+ "lo-d001lo-big/lo-big-tally-h7-d.json": {
+  "file": "lo-big-tally-h7-d.json",
+  "local": true,
+  "size": 209,
+  "updated_at": "2026-12-28T23:17:58Z"
  },
  "lo-d001lo/d001lo-mt-probe.jsonl": {
   "file": "d001lo-mt-probe.jsonl.gz",
