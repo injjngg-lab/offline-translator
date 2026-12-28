@@ -1019,16 +1019,16 @@ private fun LangHalf(
                 if (i > 0 && !mine && list[i - 1].second) androidx.compose.material3.HorizontalDivider(color = AppColors.SurfaceHigh)
                 DropdownMenuItem(
                     text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(l.label, fontWeight = if (l == lang) FontWeight.SemiBold else FontWeight.Normal)
-                            if (l.nativeName != l.label) {
-                                Spacer(Modifier.width(8.dp))
-                                Text(l.nativeName, color = AppColors.TextDim, fontSize = AppType.body)
+                        // “需下载”放在语言名下面一行：放同一行时窄屏、大字号、英泰老挝日文界面下被挤成竖排（逐页截图检查）
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(l.label, fontWeight = if (l == lang) FontWeight.SemiBold else FontWeight.Normal)
+                                if (l.nativeName != l.label) {
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(l.nativeName, color = AppColors.TextDim, fontSize = AppType.body)
+                                }
                             }
-                            if (!mine) {
-                                Spacer(Modifier.width(8.dp))
-                                Text(tr("需下载"), color = AppColors.TextDim, fontSize = AppType.caption)
-                            }
+                            if (!mine) Text(tr("需下载"), color = AppColors.TextDim, fontSize = AppType.caption)
                         }
                     },
                     trailingIcon = { if (l == lang) Icon(Icons.Filled.Check, tr("已选"), tint = dot) },
