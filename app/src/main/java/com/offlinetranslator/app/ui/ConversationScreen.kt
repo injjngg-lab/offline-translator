@@ -681,7 +681,7 @@ private val LocalRetranslate = compositionLocalOf<((Message) -> Unit)?> { null }
 /** 翻回去看看（E1）：把气泡的译文（第二个参数给了就只翻这一小段）翻回说话人的语言，返回空表示没翻出来 */
 private val LocalBackTranslate = compositionLocalOf<(suspend (Message, String?) -> String)?> { null }
 
-/** 气泡长按菜单里“这句译错了”用（第二轮排查 E4）：由对话页顶层提供，记进诊断数据 */
+/** 气泡长按菜单“这句有问题…”里的“翻译错了”用（第二轮排查 E4；R115 起和另外三类并进一个小菜单）：由对话页顶层提供，记进诊断数据 */
 private val LocalReportBad = compositionLocalOf<((Message) -> Unit)?> { null }
 
 /** 旁听“区分说话人”（D-016S）：长按改说话人（消息, 新编号）和可选的人数上限；只在旁听页提供 */
@@ -2133,6 +2133,7 @@ private fun Bubble(
     val backOk = onBack != null && viewer == Side.ME && status == "DONE" && !live && showTr
     val canShow = status == "DONE" && m.translation.isNotBlank()
     var menu by remember { mutableStateOf(false) }
+    var flagMenu by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val haptics = rememberHaptics()
     // 长文字稍微缩小字号、放宽行距，一屏能看完整句，不用来回滑
@@ -2288,11 +2289,6 @@ private fun Bubble(
                 text = { Text(tr("换个译法")) }, leadingIcon = { Icon(Icons.Filled.Refresh, null) },
                 onClick = { menu = false; onRetranslate(m) },
             )
-            val onReportBad = LocalReportBad.current
-            if (onReportBad != null && status == "DONE" && m.translation.isNotBlank()) DropdownMenuItem(
-                text = { Text(tr("这句译错了")) }, leadingIcon = { Icon(Icons.Filled.Flag, null) },
-                onClick = { menu = false; onReportBad(m) },
-            )
             val onEdit = LocalEditSource.current
             if (onEdit != null && status == "DONE" && m.source.isNotBlank()) DropdownMenuItem(
                 text = { Text(tr("改原文（人名等）")) }, leadingIcon = { Icon(Icons.Filled.Edit, null) },
@@ -2308,6 +2304,28 @@ private fun Bubble(
                     onClick = { menu = false; spk.onSet(m, n) },
                 )
             }
+            // 诊断（R115）：标一下这句哪里不对，上传诊断数据时带上，分析时能对上是哪一句
+            if (status == "DONE" && !problem) DropdownMenuItem(
+                text = { Text(tr("这句有问题…")) }, leadingIcon = { Icon(Icons.Filled.Flag, null) },
+                onClick = { menu = false; flagMenu = true },
+            )
+        }
+        DropdownMenu(expanded = flagMenu, onDismissRequest = { flagMenu = false }) {
+            val ctx = LocalContext.current
+            val noted = tr("记下了，上传诊断数据时会一起带上")
+            val onReportBad = LocalReportBad.current
+            for ((type, label) in listOf("asr" to tr("识别错了"), "mt" to tr("翻译错了"), "missed" to tr("漏了话"), "slow" to tr("太慢了"))) DropdownMenuItem(
+                text = { Text(label) },
+                onClick = {
+                    flagMenu = false
+                    // “翻译错了”走原来“这句译错了”那条记录（第二轮排查 E4：带当时用的模型，可直接转回归用例，自己会提示）；其余三类记 flag 行
+                    if (type == "mt" && onReportBad != null && m.translation.isNotBlank()) onReportBad(m)
+                    else {
+                        com.offlinetranslator.app.diag.DiagFlag.mark(m.id, type, m.fromLang.code, m.toLang.code, m.source, m.translation)
+                        android.widget.Toast.makeText(ctx, noted, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                },
+            )
         }
     }
 }

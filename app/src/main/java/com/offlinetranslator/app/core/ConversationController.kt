@@ -3335,7 +3335,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun diagDraft(stage: String, epoch: Int, n: Int, d: Draft, t0: Long) = runCatching {
         val (tl, _) = synchronized(d) { d.live.translation() }
         com.offlinetranslator.app.diag.DiagJournal.record("draft", mapOf("stage" to stage, "epoch" to epoch, "n" to n,
-            "srcLen" to draftSource(d).length, "dstLen" to tl.length, "ms" to (System.nanoTime() - t0) / 1_000_000,
+            "srcLen" to draftSource(d).length, "dstLen" to tl.length,
+            // R115：每一拍草稿的文字本身（以前只有长度，看不出草稿和定稿差在哪）
+            "src" to draftSource(d).takeLast(400), "latest" to synchronized(d) { d.live.latest }.takeLast(400), "dst" to tl.takeLast(400), "ms" to (System.nanoTime() - t0) / 1_000_000,
             "sinceStartMs" to draftStats[epoch]?.let { System.nanoTime() / 1_000_000 - it.t0 }))
     }
 
