@@ -2473,22 +2473,35 @@ private fun rememberFollowLatest(
     }
     // 用户 12-28 真机：对方还在说时往上翻看前面，最新那条一边长、一边把看着的内容顶上去。倒序布局以最新一条的底边为基准，
     // 用户往上翻了但最新那条还露着一截（长段话一个气泡就有一屏多，很常见）时，它每长一截，上面的内容就被推上去一截。
-    // 没在跟随时：露着一截的最底下那条（倒序布局的“第一个可见项”）长高或变矮多少，就把滚动位置往它里面挪多少，上面看着的内容原地不动。
-    // 按 key 认这一条，不按位置：新气泡进来时它从第 0 条变成第 1 条，同时定稿把草稿译文换成正式译文常会变矮，也要补（ScrollHoldTest）。
-    // 跟随时不动（倒序布局自己贴底，StreamingFlickerTest 管不闪）。
+    // 没在跟随时：盯住屏幕上最上面那条（用户正在看的那几句里最靠上的，不是还在长的最新那条），它被挤动多少就把滚动位置反着挪回多少。
+    // 第一版盯最新那条的高度变化：最新那条变长时管用，但来新气泡、同时定稿把长草稿译文换成短的正式译文时，最新那条变矮到比藏在下面的那截还短，
+    // 第一个可见项直接换了，补不回来（ScrollHoldTest 第二步被顶走 537 像素）。盯最上面那条就不管下面怎么变。
+    // 跟随时、手指在拖时不动（倒序布局自己贴底，StreamingFlickerTest 管不闪）。
     LaunchedEffect(listState) {
-        var prevKey: Any? = null
-        var prevSize = 0
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.firstOrNull()?.let { Triple(it.key, it.size, it.index) } }
-            .collect { p ->
-                if (p == null) { prevKey = null; return@collect }
-                val (k, sz, idx) = p
-                if (k == prevKey && !follow && !listState.isScrollInProgress && listState.firstVisibleItemIndex == idx) {
-                    val grow = sz - prevSize
-                    if (grow != 0) listState.requestScrollToItem(idx, (listState.firstVisibleItemScrollOffset + grow).coerceAtLeast(0))
-                }
-                prevKey = k; prevSize = sz
+        // 上一帧（或挪回去要回到的）各条的位置：key → 位置数字
+        var seen: Map<Any, Int> = emptyMap()
+        snapshotFlow {
+            val vis = listState.layoutInfo.visibleItemsInfo
+            if (vis.size < 2) null else {
+                // 位置数字的方向：编号大的（更早的）在上面；看它比编号小的数大还是小，就知道往上是加还是减
+                val up = if (vis.maxBy { it.index }.offset > vis.minBy { it.index }.offset) 1 else -1
+                vis.sortedByDescending { it.index }.map { it.key to it.offset } to up
             }
+        }.collect { p ->
+            if (p == null) { seen = emptyMap(); return@collect }
+            val (now, up) = p
+            if (!follow && !listState.isScrollInProgress) {
+                // 两帧都在屏幕上的、最靠上的那条：它往上被挤了多少（像素）
+                val ref = now.firstOrNull { it.first in seen }
+                val moved = ref?.let { (it.second - seen.getValue(it.first)) * up } ?: 0
+                if (moved != 0) {
+                    // 可以是负数：往回挪超过第一个可见项藏着的那截时，列表自己往前补
+                    listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset + moved)
+                    return@collect   // 记的位置不变：挪回去后下一帧应当回到原处
+                }
+            }
+            seen = now.toMap()
+        }
     }
     val away = !follow && !dragged && listState.canScrollBackward
     return FollowLatest(away) {

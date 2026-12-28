@@ -3,5 +3,6 @@
 ScrollHoldTest
 StreamingFlickerTest
 LongConversationSmoothnessTest
-LiveSpeechTimelineDeviceTest
 PowerProfileDeviceTest
+# 时间线测试别紧跟着开机跑：上一轮排第 4、开机后 6 分钟就跑，英中两种语言的识别都比主分支慢 1.5～3 倍（中文那条路这次没改代码），疑是开机后台任务抢核
+LiveSpeechTimelineDeviceTest
