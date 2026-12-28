@@ -2215,6 +2215,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         lastSource = null
         draftStats.clear()
         com.offlinetranslator.app.asr.EnGhost.clear()   // I3：最近一次“当没听清”的两边原话也是对话内容
+        com.offlinetranslator.app.mt.NewWords.Scene.reset()   // 新词场景判断用的“刚说过的话”也是对话内容
         // 等的时候可能又冒出来的（翻译出错的气泡等）一并收掉
         clearPreview()
         _state.update { it.copy(messages = emptyList(), preview = null, busy = false) }

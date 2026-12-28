@@ -101,6 +101,9 @@
 "en-karen": [
 "zh"
 ],
+"en-leaderboard-live": [
+"zh"
+],
 "en-left-on-read": [
 "zh"
 ],
@@ -614,6 +617,9 @@
 "en-pickleball": [
 "zh"
 ],
+"en-pk-battle": [
+"zh"
+],
 "en-plant-based": [
 "zh"
 ],
@@ -633,6 +639,12 @@
 "zh"
 ],
 "en-rizz": [
+"zh"
+],
+"en-room-live": [
+"zh"
+],
+"en-scam-compound": [
 "zh"
 ],
 "en-shadowban": [
@@ -669,6 +681,9 @@
 "zh"
 ],
 "en-tipping-leaderboard": [
+"zh"
+],
+"en-tips-live": [
 "zh"
 ],
 "en-touch-grass": [
@@ -3975,14 +3990,5 @@
 "ja",
 "ko",
 "th"
-],
-"en-room-live": [
-"zh"
-],
-"en-leaderboard-live": [
-"zh"
-],
-"en-scam-compound": [
-"zh"
 ]
 }

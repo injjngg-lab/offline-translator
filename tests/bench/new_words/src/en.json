@@ -6820,11 +6820,11 @@
   ],
   "cat": "直播电商",
   "tr": {
-   "zh": "PK"
+   "zh": "PK赛"
   },
   "ok": {
    "zh": [
-    "PK赛",
+    "PK",
     "PK对战"
    ]
   },
@@ -6835,7 +6835,16 @@
     "ref": {
      "zh": "他们打高额PK争夺虚拟礼物。"
     }
+   },
+   {
+    "src": "One streamer said if he lost a PK battle against a gay streamer, the punishment was a striptease.",
+    "ref": {
+     "zh": "有个主播说，如果他在PK赛里输给一个同性恋主播，惩罚就是跳脱衣舞。"
+    }
    }
+  ],
+  "neg": [
+   "He scored in the penalty shootout."
   ]
  },
  {
@@ -6911,12 +6920,60 @@
     "ref": {
      "zh": "他是那个直播间的榜一大哥。"
     }
+   },
+   {
+    "src": "His only fear was that his big tipper would get bored and leave his room.",
+    "ref": {
+     "zh": "他唯一怕的是榜一大哥看腻了离开他的直播间。"
+    }
    }
   ],
   "neg": [
    "My dad is a big tipper at restaurants."
   ],
-  "exclude": "\\b(restaurants?|waiters?|waitress\\w*|servers?|bars?|hotels?|taxi|drivers?|room service|bartenders?)\\b"
+  "exclude": "\\b(restaurants?|waiters?|waitress\\w*|servers?|bars?|hotels?|taxi|drivers?|room service|bartenders?)\\b",
+  "asr": [
+   "big dipper",
+   "big dippers"
+  ]
+ },
+ {
+  "id": "en-tips-live",
+  "src": "en",
+  "forms": [
+   "tips"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "打赏"
+  },
+  "ok": {
+   "zh": [
+    "礼物",
+    "小费"
+   ]
+  },
+  "plain": "money or gifts viewers send to a streamer",
+  "context": "\\b(live ?-?streams?|live ?-?streamers?|live ?-?streaming|livestreams?|streamers?|streaming|viewers?|tippers?|tipping|douyin|tiktok|virtual gifts?|PK|tuanbo)\\b",
+  "exclude": "\\b(tips? (on|for|about|and tricks)|travel|cooking|helpful|useful|safety|top tips|pro tips|beauty|health|advice|tip-?offs?|tipped off|finger ?tips|q-?tips|restaurants?|waiters?|waitress\\w*|servers?|bars?|hotels?|taxi|drivers?|bartenders?|delivery)\\b",
+  "ex": [
+   {
+    "src": "Her managers pressured her to send private photos to her viewers just to get more tips.",
+    "ref": {
+     "zh": "她的经纪人逼她给观众发私密照片，就为了多拿点打赏。"
+    }
+   },
+   {
+    "src": "Streamers on Douyin live off the tips their fans send.",
+    "ref": {
+     "zh": "抖音主播靠粉丝的打赏过活。"
+    }
+   }
+  ],
+  "neg": [
+   "Any tips for my trip to Japan?",
+   "The streamer shared some cooking tips."
+  ]
  },
  {
   "id": "en-virtual-gift",

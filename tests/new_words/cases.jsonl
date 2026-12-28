@@ -4881,6 +4881,48 @@
 {"id": "zh-zhiyuanti-2-lo", "entry": "zh-zhiyuanti", "src_lang": "zh", "tgt_lang": "lo", "src": "支原体肺炎要打阿奇霉素。", "ref": "", "want": ["ປອດອັກເສບໄມໂຄພລາສມາ"], "adult": false}
 {"id": "zh-zhiyuanti-2-ja", "entry": "zh-zhiyuanti", "src_lang": "zh", "tgt_lang": "ja", "src": "支原体肺炎要打阿奇霉素。", "ref": "", "want": ["マイコプラズマ肺炎"], "adult": false}
 {"id": "zh-zhiyuanti-2-ko", "entry": "zh-zhiyuanti", "src_lang": "zh", "tgt_lang": "ko", "src": "支原体肺炎要打阿奇霉素。", "ref": "", "want": ["마이코플라스마 폐렴"], "adult": false}
+{"id": "zh-jiushi-0-en", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "en", "src": "国家这次又出手救市了。", "ref": "The government stepped in to prop up the market again.", "want": ["prop up the market", "rescue the market", "bail out the market", "market rescue"], "adult": false}
+{"id": "zh-jiushi-0-vi", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "vi", "src": "国家这次又出手救市了。", "ref": "", "want": ["giải cứu thị trường"], "adult": false}
+{"id": "zh-jiushi-0-th", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "th", "src": "国家这次又出手救市了。", "ref": "", "want": ["อุ้มตลาด"], "adult": false}
+{"id": "zh-jiushi-0-lo", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "lo", "src": "国家这次又出手救市了。", "ref": "", "want": ["ກູ້ຕະຫຼາດ"], "adult": false}
+{"id": "zh-jiushi-0-ja", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "ja", "src": "国家这次又出手救市了。", "ref": "", "want": ["市場てこ入れ"], "adult": false}
+{"id": "zh-jiushi-0-ko", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "ko", "src": "国家这次又出手救市了。", "ref": "", "want": ["증시 부양"], "adult": false}
+{"id": "zh-jiushi-1-en", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "en", "src": "救市政策一出来，大盘就涨了。", "ref": "As soon as the market rescue policy came out, the index went up.", "want": ["prop up the market", "rescue the market", "bail out the market", "market rescue"], "adult": false}
+{"id": "zh-jiushi-1-vi", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "vi", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["giải cứu thị trường"], "adult": false}
+{"id": "zh-jiushi-1-th", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "th", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["อุ้มตลาด"], "adult": false}
+{"id": "zh-jiushi-1-lo", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "lo", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["ກູ້ຕະຫຼາດ"], "adult": false}
+{"id": "zh-jiushi-1-ja", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "ja", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["市場てこ入れ"], "adult": false}
+{"id": "zh-jiushi-1-ko", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "ko", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["증시 부양"], "adult": false}
+{"id": "zh-suoha-0-en", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "en", "src": "很多新手一看到利好就满仓梭哈。", "ref": "Many beginners go all in the moment they see good news.", "want": ["go all in", "bet everything", "all in"], "adult": false}
+{"id": "zh-suoha-0-vi", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "vi", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["tất tay"], "adult": false}
+{"id": "zh-suoha-0-th", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "th", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["ทุ่มหมดหน้าตัก"], "adult": false}
+{"id": "zh-suoha-0-lo", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "lo", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["ທຸ່ມໝົດໂຕ"], "adult": false}
+{"id": "zh-suoha-0-ja", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "ja", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["全額突っ込む"], "adult": false}
+{"id": "zh-suoha-0-ko", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "ko", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["올인"], "adult": false}
+{"id": "zh-suoha-1-en", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "en", "src": "别把工资全梭哈进去。", "ref": "Don't go all in with your whole salary.", "want": ["go all in", "bet everything", "all in"], "adult": false}
+{"id": "zh-suoha-1-vi", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "vi", "src": "别把工资全梭哈进去。", "ref": "", "want": ["tất tay"], "adult": false}
+{"id": "zh-suoha-1-th", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "th", "src": "别把工资全梭哈进去。", "ref": "", "want": ["ทุ่มหมดหน้าตัก"], "adult": false}
+{"id": "zh-suoha-1-lo", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "lo", "src": "别把工资全梭哈进去。", "ref": "", "want": ["ທຸ່ມໝົດໂຕ"], "adult": false}
+{"id": "zh-suoha-1-ja", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "ja", "src": "别把工资全梭哈进去。", "ref": "", "want": ["全額突っ込む"], "adult": false}
+{"id": "zh-suoha-1-ko", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "ko", "src": "别把工资全梭哈进去。", "ref": "", "want": ["올인"], "adult": false}
+{"id": "zh-zuihouyishou-0-en", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "en", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "By the time we see a policy in the official media, it's basically old news.", "want": ["old news", "the last to know", "news that reaches us last", "stale news"], "adult": false}
+{"id": "zh-zuihouyishou-0-vi", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "vi", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["tin đến tay sau cùng"], "adult": false}
+{"id": "zh-zuihouyishou-0-th", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "th", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["ข่าวที่รู้เป็นคนสุดท้าย"], "adult": false}
+{"id": "zh-zuihouyishou-0-lo", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "lo", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["ຂ່າວທີ່ຮູ້ເປັນຄົນສຸດທ້າຍ"], "adult": false}
+{"id": "zh-zuihouyishou-0-ja", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "ja", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["最後に回ってくる情報"], "adult": false}
+{"id": "zh-zuihouyishou-0-ko", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "ko", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["가장 늦게 듣는 소식"], "adult": false}
+{"id": "zh-xinxicha-0-en", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "en", "src": "做生意赚的就是信息差。", "ref": "In business, you profit from the information gap.", "want": ["information gap", "information asymmetry", "asymmetric information"], "adult": false}
+{"id": "zh-xinxicha-0-vi", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "vi", "src": "做生意赚的就是信息差。", "ref": "", "want": ["chênh lệch thông tin"], "adult": false}
+{"id": "zh-xinxicha-0-th", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "th", "src": "做生意赚的就是信息差。", "ref": "", "want": ["ช่องว่างข้อมูล"], "adult": false}
+{"id": "zh-xinxicha-0-lo", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "lo", "src": "做生意赚的就是信息差。", "ref": "", "want": ["ຊ່ອງຫວ່າງຂໍ້ມູນ"], "adult": false}
+{"id": "zh-xinxicha-0-ja", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "ja", "src": "做生意赚的就是信息差。", "ref": "", "want": ["情報格差"], "adult": false}
+{"id": "zh-xinxicha-0-ko", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "ko", "src": "做生意赚的就是信息差。", "ref": "", "want": ["정보 격차"], "adult": false}
+{"id": "zh-xinxicha-1-en", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "en", "src": "投资是有信息差的。", "ref": "Investing involves an information gap.", "want": ["information gap", "information asymmetry", "asymmetric information"], "adult": false}
+{"id": "zh-xinxicha-1-vi", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "vi", "src": "投资是有信息差的。", "ref": "", "want": ["chênh lệch thông tin"], "adult": false}
+{"id": "zh-xinxicha-1-th", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "th", "src": "投资是有信息差的。", "ref": "", "want": ["ช่องว่างข้อมูล"], "adult": false}
+{"id": "zh-xinxicha-1-lo", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "lo", "src": "投资是有信息差的。", "ref": "", "want": ["ຊ່ອງຫວ່າງຂໍ້ມູນ"], "adult": false}
+{"id": "zh-xinxicha-1-ja", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "ja", "src": "投资是有信息差的。", "ref": "", "want": ["情報格差"], "adult": false}
+{"id": "zh-xinxicha-1-ko", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "ko", "src": "投资是有信息差的。", "ref": "", "want": ["정보 격차"], "adult": false}
 {"id": "en-rizz-0-zh", "entry": "en-rizz", "src_lang": "en", "tgt_lang": "zh", "src": "Bro has zero rizz, he just stared at her.", "ref": "这哥们一点都不会撩，就光盯着人家看。", "want": ["撩人魅力", "会撩", "撩妹技能", "魅力"], "adult": false}
 {"id": "en-rizz-1-zh", "entry": "en-rizz", "src_lang": "en", "tgt_lang": "zh", "src": "How did you get her number? That's crazy rizz.", "ref": "你怎么要到她电话的？你也太会撩了。", "want": ["撩人魅力", "会撩", "撩妹技能", "魅力"], "adult": false}
 {"id": "en-rizz-2-zh", "entry": "en-rizz-f1", "src_lang": "en", "tgt_lang": "zh", "src": "He rizzed up the barista and got a free coffee.", "ref": "他把咖啡店小姐姐撩到了，还白得一杯咖啡。", "want": ["撩到了"], "adult": false}
@@ -5398,13 +5440,20 @@
 {"id": "en-scam-compound-0-zh", "entry": "en-scam-compound", "src_lang": "en", "tgt_lang": "zh", "src": "They're referencing the infamous cyber scam compounds across the border.", "ref": "他们指的是边境那边臭名昭著的电信诈骗园区。", "want": ["诈骗园区"], "adult": false}
 {"id": "en-northern-myanmar-0-zh", "entry": "en-northern-myanmar", "src_lang": "en", "tgt_lang": "zh", "src": "The industry is being compared to a new era northern Myanmar.", "ref": "这个行业被比作新时代的缅北。", "want": ["缅北"], "adult": false}
 {"id": "en-fine-print-0-zh", "entry": "en-fine-print", "src_lang": "en", "tgt_lang": "zh", "src": "The penalties are buried right in the fine print.", "ref": "违约金就藏在细则里。", "want": ["细则", "小字", "条款细则"], "adult": false}
-{"id": "en-pk-battle-0-zh", "entry": "en-pk-battle", "src_lang": "en", "tgt_lang": "zh", "src": "They compete in high stakes PK battles for virtual gifts.", "ref": "他们打高额PK争夺虚拟礼物。", "want": ["PK", "PK赛", "PK对战"], "adult": false}
+{"id": "en-pk-battle-0-zh", "entry": "en-pk-battle", "src_lang": "en", "tgt_lang": "zh", "src": "They compete in high stakes PK battles for virtual gifts.", "ref": "他们打高额PK争夺虚拟礼物。", "want": ["PK赛", "PK", "PK对战"], "adult": false}
+{"id": "en-pk-battle-1-zh", "entry": "en-pk-battle", "src_lang": "en", "tgt_lang": "zh", "src": "One streamer said if he lost a PK battle against a gay streamer, the punishment was a striptease.", "ref": "有个主播说，如果他在PK赛里输给一个同性恋主播，惩罚就是跳脱衣舞。", "want": ["PK赛", "PK", "PK对战"], "adult": false}
+{"id": "en-pk-battle-neg0", "entry": "en-pk-battle", "src_lang": "en", "tgt_lang": "zh", "src": "He scored in the penalty shootout.", "neg": true, "adult": false}
 {"id": "en-group-livestream-0-zh", "entry": "en-group-livestream", "src_lang": "en", "tgt_lang": "zh", "src": "The girls joined a group live stream and danced all night.", "ref": "女孩们参加团播，跳了一整晚。", "want": ["团播"], "adult": false}
 {"id": "en-group-livestream-1-zh", "entry": "en-group-livestream", "src_lang": "en", "tgt_lang": "zh", "src": "Group live streams are huge on Douyin right now.", "ref": "团播现在在抖音上特别火。", "want": ["团播"], "adult": false}
 {"id": "en-group-livestream-neg0", "entry": "en-group-livestream", "src_lang": "en", "tgt_lang": "zh", "src": "Our church group live stream starts at ten.", "neg": true, "adult": false}
 {"id": "en-big-tipper-0-zh", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "The streamer thanked her top tipper by name.", "ref": "主播点名感谢了榜一大哥。", "want": ["榜一大哥", "大额打赏者", "打赏大哥"], "adult": false}
 {"id": "en-big-tipper-1-zh", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "He's the top gifter in that live room.", "ref": "他是那个直播间的榜一大哥。", "want": ["榜一大哥", "大额打赏者", "打赏大哥"], "adult": false}
+{"id": "en-big-tipper-2-zh", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "His only fear was that his big tipper would get bored and leave his room.", "ref": "他唯一怕的是榜一大哥看腻了离开他的直播间。", "want": ["榜一大哥", "大额打赏者", "打赏大哥"], "adult": false}
 {"id": "en-big-tipper-neg0", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "My dad is a big tipper at restaurants.", "neg": true, "adult": false}
+{"id": "en-tips-live-0-zh", "entry": "en-tips-live", "src_lang": "en", "tgt_lang": "zh", "src": "Her managers pressured her to send private photos to her viewers just to get more tips.", "ref": "她的经纪人逼她给观众发私密照片，就为了多拿点打赏。", "want": ["打赏", "礼物", "小费"], "adult": false}
+{"id": "en-tips-live-1-zh", "entry": "en-tips-live", "src_lang": "en", "tgt_lang": "zh", "src": "Streamers on Douyin live off the tips their fans send.", "ref": "抖音主播靠粉丝的打赏过活。", "want": ["打赏", "礼物", "小费"], "adult": false}
+{"id": "en-tips-live-neg0", "entry": "en-tips-live", "src_lang": "en", "tgt_lang": "zh", "src": "Any tips for my trip to Japan?", "neg": true, "adult": false}
+{"id": "en-tips-live-neg1", "entry": "en-tips-live", "src_lang": "en", "tgt_lang": "zh", "src": "The streamer shared some cooking tips.", "neg": true, "adult": false}
 {"id": "en-virtual-gift-0-zh", "entry": "en-virtual-gift", "src_lang": "en", "tgt_lang": "zh", "src": "Fans send virtual gifts during the live stream.", "ref": "粉丝在直播时送虚拟礼物。", "want": ["虚拟礼物"], "adult": false}
 {"id": "en-guild-live-0-zh", "entry": "en-guild-live", "src_lang": "en", "tgt_lang": "zh", "src": "The streamer signed a contract with a guild.", "ref": "这个主播和公会签了合同。", "want": ["公会"], "adult": false}
 {"id": "en-guild-live-neg0", "entry": "en-guild-live", "src_lang": "en", "tgt_lang": "zh", "src": "The writers guild is on strike.", "neg": true, "adult": false}
