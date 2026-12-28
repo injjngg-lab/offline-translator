@@ -119,8 +119,10 @@ object PairHub {
         server?.stop(); server = null
         tokenPort = null
         PairNet.stopHotspot()
+        DiagJournal.record("pair", mapOf("event" to "stop_stats", "done_sent" to doneAt.size, "alone_done" to doneAlone.size))
         diff.forget()
         typedAt.clear()
+        doneAt.clear(); doneAlone.clear(); acks.clear()
         _state.value = State()
         DiagJournal.record("pair", mapOf("event" to "stop"))
     }
@@ -159,9 +161,26 @@ object PairHub {
                 done = m.status == MsgStatus.DONE && !m.draft && m.tailSource.isEmpty() && m.tailTranslation.isEmpty(),
             )
         }
-        if (srv.connected.isEmpty()) { diff.update(bubbles); return }
-        for (msg in diff.update(bubbles)) srv.broadcast(msg)
+        val alone = srv.connected.isEmpty()
+        val out = diff.update(bubbles)
+        if (!alone) for (msg in out) srv.broadcast(msg)
+        // 诊断：每句定稿第一次发出的时刻（对方回执时算送达用了多久）；没人连着时定下来的句子数
+        if (out.isNotEmpty()) {
+            val now = System.currentTimeMillis()
+            val skip = diff.skipped
+            for (b in bubbles) {
+                if (!b.done || doneAt.containsKey(b.id) || b.id in doneAlone || b.id in skip) continue
+                if (alone) doneAlone += b.id else doneAt[b.id] = now
+            }
+        }
     }
+
+    /** 诊断：定稿 id → 第一次发出的时刻 */
+    private val doneAt = java.util.concurrent.ConcurrentHashMap<Long, Long>()
+    /** 诊断：没有对方连着时定下来的句子（对方断开期间说的话） */
+    private val doneAlone = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Long, Boolean>())
+    /** 诊断：每条连接收到的回执数 */
+    private val acks = java.util.concurrent.ConcurrentHashMap<PairServer.Peer, Int>()
 
     private val typedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
@@ -175,10 +194,23 @@ object PairHub {
             for (m in diff.snapshot()) peer.send(m)
             idleStop?.cancel()
             _state.update { it.copy(peers = server?.connected?.size ?: 1, everConnected = true) }
-            DiagJournal.record("pair", mapOf("event" to "open", "peers" to (server?.connected?.size ?: 0)))
+            DiagJournal.record("pair", mapOf("event" to "open", "peers" to (server?.connected?.size ?: 0),
+                "client" to if (peer.isApp) "app" else "browser", "alone_done" to doneAlone.size))
         }
 
         override fun onText(peer: PairServer.Peer, text: String) {
+            PairProtocol.parseAck(text)?.let { id ->
+                acks.merge(peer, 1, Int::plus)
+                val at = doneAt[id] ?: return
+                DiagJournal.record("pair", mapOf("event" to "deliver", "id" to id,
+                    "ms" to System.currentTimeMillis() - at, "client" to if (peer.isApp) "app" else "browser"))
+                return
+            }
+            PairProtocol.parseVis(text)?.let { hidden ->
+                DiagJournal.record("pair", mapOf("event" to "peer_vis", "hidden" to hidden,
+                    "client" to if (peer.isApp) "app" else "browser"))
+                return
+            }
             val c = controller ?: return
             PairProtocol.parseSay(text)?.let { b ->
                 // 对方也装了 App：他自己手机识别翻译好的，这边只显示（按朗读开关念译文）
@@ -201,7 +233,15 @@ object PairHub {
             val n = server?.connected?.size ?: 0
             _state.update { it.copy(peers = n) }
             if (n == 0) armIdleStop()
-            DiagJournal.record("pair", mapOf("event" to "close", "peers" to n))
+            val now = System.currentTimeMillis()
+            DiagJournal.record("pair", mapOf("event" to "close", "peers" to n,
+                "client" to if (peer.isApp) "app" else "browser",
+                "reason" to peer.closeReason,
+                "secs" to (now - peer.openedAt) / 1000,
+                "quiet_ms" to now - peer.lastSeen,
+                "sent" to peer.sentCount,
+                "done_sent" to doneAt.values.count { it >= peer.openedAt },
+                "acked" to (acks.remove(peer) ?: 0)))
         }
     }
 
@@ -218,6 +258,7 @@ object PairHub {
 
 
     @Volatile private var client: PairClient? = null
+    private val ackedHost = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Long, Boolean>())
     private var clientJob: Job? = null
     private val saidSent = HashMap<Long, String>()
     /** 加入之前本机屏幕上已有的话：不发给主机 */
@@ -246,6 +287,7 @@ object PairHub {
             while (isActive) {
                 val cl = PairClient(hostPort, key,
                     onOpen = {
+                        DiagJournal.record("pair", mapOf("event" to "join_open"))
                         wait = 400L
                         synchronized(saidSent) { saidSent.clear() }   // 重连后自己的句子全部再发一遍
                         _state.update { it.copy(joinedUp = true) }
@@ -254,6 +296,7 @@ object PairHub {
                 client = cl
                 if (!isActive) break   // 刚好结束了：别再连
                 cl.connect()   // 一直阻塞到断开（结束时 leave() 关掉 Socket，这里就返回）
+                DiagJournal.record("pair", mapOf("event" to "join_close", "reason" to cl.closeReason, "up" to _state.value.joinedUp))
                 client = null
                 _state.update { it.copy(joinedUp = false) }
                 delay(wait); wait = (wait * 2).coerceAtMost(3_000L)
@@ -267,6 +310,7 @@ object PairHub {
         clientJob?.cancel(); clientJob = null
         client?.close(); client = null
         synchronized(saidSent) { saidSent.clear(); ownBefore.clear() }
+        ackedHost.clear()
         val c = controller
         val was = _state.value.joined
         if (was && c != null) {
@@ -299,6 +343,8 @@ object PairHub {
         PairProtocol.parseDel(text)?.let { id -> c.removeRemote("host#$id"); return }
         if (PairProtocol.isClear(text)) { c.clearRemote(); return }
         val line = PairProtocol.parseLine(text) ?: return
+        // 定稿回个回执（诊断用：主机据此记送达用了多久），每句一次
+        if (line.done && ackedHost.add(line.id)) client?.send(PairProtocol.ack(line.id))
         // 主机那边的人说的才显示；这台的人自己说的，本机已经有了
         if (!line.byHost) return
         val g = Lang.fromCode(guestLang) ?: return

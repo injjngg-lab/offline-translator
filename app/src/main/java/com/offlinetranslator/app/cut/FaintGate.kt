@@ -6,13 +6,13 @@ package com.offlinetranslator.app.cut
  * （白噪、粉噪、低频噪 −60～−80 dB 平均 29% 的时间误报，最高 90%）；底噪的分到不了 0.5，人声隔一会儿就会到。
  * 加上这一条误报回到 0.3%，团播真机通道模拟 −61 / −64 dB 照样盖住 99.7 / 96.2%（一直降是 99.7 / 96.6，不降是 97.9 / 86.9）。
  */
-class FaintGate {
+class FaintGate(private val threshold: Float = SURE) {
     private var run = 0
     private var since = Int.MAX_VALUE
 
     /** 来一窗：[p] = 说话检测的原始分。返回这一窗要不要用更低的门槛 */
     fun allow(p: Float, faint: Boolean): Boolean {
-        run = if (p >= SURE) run + 1 else 0
+        run = if (p >= threshold) run + 1 else 0
         if (run >= SURE_WINDOWS) since = 0 else if (since < Int.MAX_VALUE) since++
         return faint && since <= KEEP * SmartCut.RATE / SmartCut.WINDOW
     }

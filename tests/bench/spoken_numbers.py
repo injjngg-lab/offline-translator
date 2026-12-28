@@ -388,8 +388,40 @@ def _lo(text):
     rep(_LO_AFTER, lambda m: f"{m.group(1)} {_lo_value(m.group(2))} " if len(_LO_TOK.findall(m.group(2))) >= 2 or m.group(1) in ("ຊັ້ນ", "ເບີ", "ສາຍ") else m.group(0))
     return re.sub(r" {2,}", " ", text).strip()
 
+# D-027E（R115 印度英语）：lakh = 10 万、crore = 1000 万。快模型把 fifty lakhs 译成“五千万”（应是 500 万）；
+# 改写成 5 million / 500,000 再翻就对。只改“数字 + lakh/crore”，没带数字的（lakhs of people）不动。
+_EN_ONES = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+_EN_TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if w != "_"}
+_EN_SCALE = re.compile(r"(?i)\b(\d+(?:\.\d+)?|a|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)\s+(lakhs?|lacs?|crores?)\b")
+
+
+def _en_num(w):
+    w = w.lower()
+    if w == "a":
+        return 1.0
+    if re.fullmatch(r"\d+(?:\.\d+)?", w):
+        return float(w)
+    ps = re.split(r"[- ]", w)
+    return float(sum(_EN_TENS.get(x, _EN_ONES.get(x, 0)) for x in ps))
+
+
+def _en_fmt(v):
+    def short(x):
+        return ("%.2f" % x).rstrip("0").rstrip(".")
+    if v >= 1e9:
+        return short(v / 1e9) + " billion"
+    if v >= 1e6:
+        return short(v / 1e6) + " million"
+    return "{:,}".format(int(round(v)))
+
+
+def _en(text):
+    return _EN_SCALE.sub(lambda m: _en_fmt(_en_num(m.group(1)) * (1e7 if m.group(2).lower().startswith("c") else 1e5)), text)
+
 
 def normalize(text, lang):
+    if lang == "en":
+        return _en(text)
     if lang == "ru":
         return _ru(text)
     if lang == "th":
@@ -406,6 +438,9 @@ def normalize(text, lang):
 
 
 CASES = [
+    ("en", "The flat costs around fifty lakhs."), ("en", "The company made two crore in profit."), ("en", "He paid 2.5 lakh rupees."),
+    ("en", "It is a lakh per month."), ("en", "Twenty-five lakhs is too much."), ("en", "They spent 1500 crore on it."),
+    ("en", "Lakhs of people came."), ("en", "Three crores, yaar!"), ("en", "I have two lakh questions."), ("en", "He lives near Lakhimpur."),
     ("th", "หนึ่งทุ่มครึ่งร้านปิดแล้ว"), ("th", "ตีสองแล้ว ยังไม่นอนอีกเหรอ"), ("th", "เจอกันตอนห้าโมงเย็นนะ"),
     ("th", "บ่ายโมงตรงเจอกัน"), ("th", "บ่ายสามโมงครึ่ง"), ("th", "สองทุ่ม"), ("th", "5 ทุ่มแล้ว"), ("th", "ทุ่มหนึ่งค่อยมา"),
     ("th", "เจ็ดโมงเช้าออกเดินทาง"), ("th", "เที่ยงคืนแล้ว"), ("th", "เที่ยงวันกินข้าว"),

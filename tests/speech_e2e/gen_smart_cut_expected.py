@@ -62,7 +62,7 @@ def scene(lang, text, rng):
 
 def main():
     rng = random.Random(20261225)
-    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": [], "turn": [], "refill": [], "suspect": []}
+    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": [], "turn": [], "two": [], "refill": [], "suspect": [], "tail": []}
     for lang, texts in SCRIPT.items():
         rule = sc.CutRule(lang)
         for i, text in enumerate(texts):
@@ -74,8 +74,10 @@ def main():
                 return "".join(w for w, _ in k).replace("▁", " ").strip(), [w for w, _ in k], [t - b / 16000 for _, t in k]
 
             cuts = sc.run(x, np.array(probs, np.float32), lang, rec, rule)
+            fast = sc.run(x, np.array(probs, np.float32), lang, rec, rule, pace=sc.SmartCut.CAPTION)   # 实时字幕的快慢
             res["cuts"].append({"lang": lang, "seed": i, "tokens": [w for w, _ in toks], "times": [t for _, t in toks], "probs": probs,
-                                "cuts": [{"from": round(b, 4), "to": round(e, 4), "at": round(a, 4), "why": why} for b, e, a, why in cuts]})
+                                "cuts": [{"from": round(b, 4), "to": round(e, 4), "at": round(a, 4), "why": why} for b, e, a, why in cuts],
+                                "caption": [{"from": round(b, 4), "to": round(e, 4), "at": round(a, 4), "why": why} for b, e, a, why in fast]})
             words = [u for w in text.replace("|", " ").split() for u in rule.units(w)]
             for k in range(2, min(len(words), 60), 7):
                 p = rule.model.probs(words[:k], words[k:k + 2])
@@ -85,6 +87,36 @@ def main():
                 h = sc.Heard.of(*rec(0, int(e * 16000)), 0.0, lang == "zh")
                 s = sc.PauseScorer(rule).score(h, 0.0, e, lambda: x[max(0, int((e - 4) * 16000)):int(e * 16000)])
                 res["pause"].append({"lang": lang, "seed": i, "samples": len(x), "to": round(e, 3), "scene": len(res["cuts"]) - 1, "score": round(float(s), 5)})
+    # 中英轮流说、中间只隔 0.3～0.5 秒：边听边认语种，换了语言就切开
+    rules = {k: sc.CutRule(k) for k in SCRIPT}
+    for i in range(3):
+        toks, probs = [], []
+        for lang, k in (("zh", 0), ("en", 0), ("zh", 1), ("en", 1)):
+            part = SCRIPT[lang][k].split("|")
+            t, p = scene(lang, "|".join(part[i:i + 2]), rng)
+            head = int(0.5 / sc.FRAME) if probs else 0
+            end = max(j for j, v in enumerate(p) if v > 0.5) + 1 + int(rng.uniform(0.2, 0.4) / sc.FRAME)
+            at = len(probs) * sc.FRAME - head * sc.FRAME
+            toks += [(w, round(at + s, 3), lang) for w, s in t]
+            probs += p[head:end]
+        probs += [0.1] * 60
+        x = tone(len(probs) * sc.WINDOW, i)
+
+        def among(b, e, lang=None):
+            return [(w, t, z) for w, t, z in toks if b <= t * 16000 < e and lang in (None, z)]
+
+        def tell(b, e, last):
+            k = [z for _, _, z in among(b, e)]
+            return None if not k else max(("en", "zh"), key=lambda z: (k.count(z), z == last))
+
+        def hear(lang, b, e):
+            k = among(b, e, lang)
+            return "".join(w for w, *_ in k).replace("▁", " ").strip(), [w for w, *_ in k], [t - b / 16000 for _, t, _ in k]
+
+        cuts = sc.run_two(x, probs, rules, hear, tell, "zh")
+        res["two"].append({"seed": i, "tokens": [w for w, *_ in toks], "times": [t for _, t, _ in toks], "langs": [z for *_, z in toks], "probs": probs,
+                           "cuts": [{"from": round(b, 4), "to": round(e, 4), "why": why, "lang": z} for b, e, _, why, z in cuts]})
+    assert sum(c["why"] == "switch" for r in res["two"] for c in r["cuts"]) >= 3
     vad = sc.TenVad()
     for seed in range(3):
         x = tone(16000 * 4, seed)
@@ -109,10 +141,25 @@ def main():
         times = sorted(round(rng.uniform(0, lo + 3), 2) for _ in range(n))
         tokens = [rng.choice(["好", "吧", "，", "▁", "a"]) for _ in times]
         res["suspect"].append({"tokens": tokens, "times": times, "lo": lo, "hi": lo + 2, "out": sc.Heard.suspect(tokens, times, lo, lo + 2)})
+    # 段尾停在哪个字：刀和识别时刻差一格、连着听漏了句尾一个字
+    for k in range(160):
+        text = rng.choice(["店要关门了你快点走吧", "你是新来的吗第二件事", "谢谢你先走吧我等等", "he left early. You can go now", "he left early today. You can go"])
+        zh = " " not in text
+        words = list(text) if zh else text.split()
+        cut = rng.randrange(2, len(words) - 1)
+        times = [round(0.25 * i, 3) for i in range(len(words))]
+        said, hi = ("" if zh else " ").join(words[:cut]), round(times[cut] + rng.choice([-0.3, -0.14, -0.06, -0.02, 0.02, 0.06, 0.14]), 3)
+        if rng.random() < 0.3:
+            del words[cut - 1], times[cut - 1]
+        tokens, sure = words if zh else ["▁" + w for w in words], rng.random() < 0.7
+        prev = rng.choice(["", said[:1]])
+        res["tail"].append({"zh": zh, "tokens": tokens, "times": times, "hi": hi, "prev": prev, "said": said, "sure": sure,
+                            "out": sc.Heard.within(tokens, times, -1.0, hi, zh, prev, said, sure)})
     assert all(math.isfinite(v) for r in res["vad"] for v in r)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
-    print({k: len(v) for k, v in res.items()}, [(c["lang"], [(z["from"], z["to"], z["why"]) for z in c["cuts"]]) for c in res["cuts"]])
+    print({k: len(v) for k, v in res.items()}, [(c["lang"], [(z["from"], z["to"], z["why"]) for z in c["cuts"]]) for c in res["cuts"]],
+          [[(z["from"], z["to"], z["why"], z["lang"]) for z in c["cuts"]] for c in res["two"]])
 
 
 if __name__ == "__main__":

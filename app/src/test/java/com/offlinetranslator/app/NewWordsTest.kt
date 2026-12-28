@@ -32,6 +32,7 @@ class NewWordsTest {
     /** D-004W：英语读音纠错、生词保留要词频表 */
     @Before
     fun setUp() {
+        NewWords.Scene.reset()
         if (!EnSound.loaded) EnSound.install(File(assets, "lexicon/en_freq.tsv").readText(), File(assets, "lexicon/adult_lexicon.json").readText())
     }
 
@@ -146,6 +147,25 @@ class NewWordsTest {
         assertEquals(emptyList<Pair<String, String>>(), EnSound.oovMask("she is such a cumslut and cocktease").second)
         // 混元：生词补“X 翻译成 X”已关（D-009W 交叉评审：英→中 46 句整句意思变差、1 句变好）
         assertTrue(!NewWords.merge(emptyList(), "The pornogium livestream had big tips.", Lang.EN, Lang.ZH, intimate = false).contains("pornogium" to "pornogium"))
+    }
+
+    /** 12-28 真机 b70b46e：前几句一直在说直播，这句只有 tips / the Big Tippers 也按直播译；exclude 仍只看这一句；停 5 分钟清掉 */
+    @Test
+    fun sceneContextCarriesAcrossSentences() {
+        val s = "Thanks for all the tips tonight."
+        assertTrue(nw.hits(s, Lang.EN).none { it.entry.id == "en-tips-live" })
+        NewWords.Scene.note(Lang.EN, "Welcome back to the live stream, everyone.", 1_000L)
+        assertEquals("Welcome back to the live stream, everyone.", NewWords.Scene.prev(Lang.EN, s, 2_000L))
+        assertTrue(nw.hits(s, Lang.EN, prev = NewWords.Scene.prev(Lang.EN, s, 2_000L)).any { it.entry.id == "en-tips-live" })
+        // 同一段话的草稿/定稿不算前文
+        NewWords.Scene.note(Lang.EN, "Thanks for all the", 3_000L)
+        NewWords.Scene.note(Lang.EN, s, 3_500L)
+        assertEquals("Welcome back to the live stream, everyone.", NewWords.Scene.prev(Lang.EN, s, 4_000L))
+        // exclude 只看这一句：前文是直播，这句说旅游小贴士，不换
+        assertTrue(nw.hits("Any travel tips for Bali?", Lang.EN, prev = "Welcome back to the live stream, everyone.").none { it.entry.id == "en-tips-live" })
+        assertEquals("", NewWords.Scene.prev(Lang.EN, s, 3_500L + NewWords.IDLE_MS + 1))
+        NewWords.Scene.reset()
+        assertEquals("", NewWords.Scene.prev(Lang.EN, s, 4_000L))
     }
 
     /** 英语前文和人名：草稿再定稿不重复记；停 5 分钟算新的一段 */

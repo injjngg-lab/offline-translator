@@ -186,6 +186,22 @@ object TinyText {
         return n >= 2 && n > tiny.count { it.isLetterOrDigit() } && sense.count { it in '\uac00'..'\ud7a3' } * 2 >= n
     }
 
+    /** 老挝语再听一遍的结果至少要有这么多个老挝文字符才用（只有噪声时另一个模型冒出来的多是几个字的短句） */
+    const val LO_RESCUE_MIN_CHARS = 16
+
+    private fun laoChars(s: String) = s.count { it in '\u0e80'..'\u0eff' }
+
+    /**
+     * D-001T 老挝语再听一遍（用户 12-27 选“加上，默认开”）：TinyASR 在吵的即兴说话里两到四成整段不出字，这时换老挝语
+     * FastConformer（[com.offlinetranslator.app.model.ModelCatalog.ASR_LO_RESCUE]）再听。每份语料 400 句（安静/外放/嘈杂）：
+     * 视频即兴说话 31.5/51.2/62.8% → 30.2/45.3/56.5%，电话口语 12.4/27.7/38.5 → 12.4/26.6/37.1，朗读不变差；
+     * 只有噪声的 60 段里出字的段 7 → 10。按估出的信噪比设门槛分不开，所以只看字数。
+     * 和 tests/speech_e2e/app_chain.py 的 lo_needs_rescue / lo_rescue_better 一致。
+     */
+    fun loNeedsRescue(text: String): Boolean = laoChars(text) == 0
+
+    fun loRescueBetter(alt: String): Boolean = laoChars(alt) >= LO_RESCUE_MIN_CHARS
+
     /** 偏小声的段放大到的峰值（平常录音的中位水平）、最多放大几倍 */
     const val LOUD_PEAK = 0.5f
     const val LOUD_MAX = 8f

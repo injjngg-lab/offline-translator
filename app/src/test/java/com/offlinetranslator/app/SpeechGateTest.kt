@@ -41,7 +41,9 @@ class SpeechGateTest {
     fun quietClipIsRaisedAsAWholeNormalOneIsNot() {
         assertEquals(10.0589f, ClipGain.of(tone(0.005f)), 0.001f)
         val loud = tone(0.1f)
-        assertArrayEquals(loud.copyOf(), ClipGain.apply(loud), 0f)
+        val before = loud.copyOf()
+        assertEquals(1f, ClipGain.apply(loud), 0f)
+        assertArrayEquals(before, loud, 0f)
         // 里面有一下很响的：最响的采样不超过 0.7
         assertEquals(3.5f, ClipGain.of(tone(0.005f).also { it[100] = 0.2f }), 0.001f)
     }
