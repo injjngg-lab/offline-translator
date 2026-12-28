@@ -2482,6 +2482,19 @@ private fun rememberFollowLatest(
     // 第一版盯最新那条的高度变化：最新那条变长时管用，但来新气泡、同时定稿把长草稿译文换成短的正式译文时，最新那条变矮到比藏在下面的那截还短，
     // 第一个可见项直接换了，补不回来（ScrollHoldTest 第二步被顶走 537 像素）。盯最上面那条就不管下面怎么变。
     // 跟随时、手指在拖时不动（倒序布局自己贴底，StreamingFlickerTest 管不闪）。
+    if (SCROLL_HOLD_ON) ScrollHold(listState) { follow }
+    val away = !follow && !dragged && listState.canScrollBackward
+    return FollowLatest(away) {
+        follow = true
+        scope.launch { if (count > 0) listState.animateScrollToItem(0) }
+    }
+}
+
+/** 实验开关：查模拟器中文时间线变慢是不是它（PR 206） */
+internal var SCROLL_HOLD_ON = false
+
+@Composable
+private fun ScrollHold(listState: androidx.compose.foundation.lazy.LazyListState, following: () -> Boolean) {
     LaunchedEffect(listState) {
         // 上一帧（或挪回去要回到的）各条的位置：key → 位置数字
         var seen: Map<Any, Int> = emptyMap()
@@ -2495,7 +2508,7 @@ private fun rememberFollowLatest(
         }.collect { p ->
             if (p == null) { seen = emptyMap(); return@collect }
             val (now, up) = p
-            if (!follow && !listState.isScrollInProgress) {
+            if (!following() && !listState.isScrollInProgress) {
                 // 两帧都在屏幕上的、最靠上的那条：它往上被挤了多少（像素）
                 val ref = now.firstOrNull { it.first in seen }
                 val moved = ref?.let { (it.second - seen.getValue(it.first)) * up } ?: 0
@@ -2507,11 +2520,6 @@ private fun rememberFollowLatest(
             }
             seen = now.toMap()
         }
-    }
-    val away = !follow && !dragged && listState.canScrollBackward
-    return FollowLatest(away) {
-        follow = true
-        scope.launch { if (count > 0) listState.animateScrollToItem(0) }
     }
 }
 
