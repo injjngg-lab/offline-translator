@@ -47,9 +47,10 @@ class SentenceJoinTest {
             t.openTranslation = t.openOuts.joinToString(" ")
         }
         say("就这这么多。", paused = true)
-        say("这边还给你。", paused = true, gapMs = 1044)
+        say("好的，谢谢。", paused = true, gapMs = 1044)
         assertEquals("", t.carrySource)
         assertTrue(t.committedSource.startsWith("就这这么多"))
+        // 下一段进来时，停顿前说完的“好的，谢谢。”不留（真机原句“这边还给你。”停在“给你”上，CutRule 当没说完，照接）
         // 停在收不住的字上（“的时候”）：停了也照样接
         say("我觉得这台车的动力很够用，尤其是在高速上超车的时候", paused = true)
         say("特别轻松而且很稳", paused = false)

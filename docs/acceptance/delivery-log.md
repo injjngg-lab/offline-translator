@@ -427,7 +427,7 @@
   1. TurnWindow.splitTailTight 没句号时整片当半句，TAIL_MAX_CHARS 20 → 60；“接过的不再接”和停顿后能收住不接照旧。单元测试改写（chineseHoldsTheWholePieceWithoutFullStopAndNeverChains 等）全过。
   2. Python 镜像（smart_cut.split_tail、longform_scale.smart_steps）同步，长段测评中文 COMET 不低于 D-037L 之前（80.2）。
 - 必须过的门禁：G-unit、G-mirror、G-apk（check_gates.py）
-- 证据：第 2 项见上 nochain 80.60（> 80.23）。第 1 项待云端编译和单元测试。
+- 证据：第 2 项见上 nochain 80.60（> 80.23）。第 1 项：本机编核心代码跑 SentenceJoinTest 11 项、TurnWindowTest 15 项、ParagraphsTest 4 项全过；云端第一次单元测试没过一条（停顿规则那条例句）：真机原句“这边还给你。”停在“给你”上，CutRule 当没说完照样接，原来只留小句时碰巧没暴露，例句换成“好的，谢谢。”（“给你”这类要不要当说完归切段线的 CutRule）。
 - 速度（R29）：末段出译文 VP 平均 361 → 214 毫秒（同一份 120 段，云端）；接续次数比 D-037L 之前少（不连环接、停顿后不接），每次省一次整句重翻。
 - 待真机确认：中文长段说话时英文译文整句换掉的次数仍比 3f091bd 少；一句话不再被拆成两段翻。
 - 用户验收：待反馈
