@@ -1,0 +1,21 @@
+MakHam (มะขาม) Thai Text-to-Speech — paradee_thai (int8 ONNX)
+Copyright PyThaiNLP. Licensed under the Apache License, Version 2.0.
+https://huggingface.co/pythainlp/MakHamTTS
+
+Built on the Kokoro-82M architecture (Apache License 2.0) with the Paradee single-voice distillation framework.
+
+Thai pronunciation dictionary (assets/tts/th-g2p.tsv.gz.dat) and the text normalization rules in tts/ThaiG2p are
+derived from FastThaiG2P:
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+Licensed under the Apache License, Version 2.0.
+https://github.com/awslabs/FastThaiG2P
+
+The word tokenizer follows the "newmm" algorithm and Thai Character Cluster rules of PyThaiNLP
+(Apache License 2.0, https://github.com/PyThaiNLP/pythainlp).
+
+You may obtain a copy of the Apache License, Version 2.0 at
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed
+on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and limitations under the License.

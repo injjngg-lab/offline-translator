@@ -26,4 +26,18 @@ class TtsVoiceTest {
         assertEquals("", TtsVoice.genderFor("zh", "zh", "m"))
         assertEquals("", TtsVoice.genderFor("en", "zh", ""))
     }
+
+    @Test
+    fun newVoicesFollowGender() {
+        assertEquals("af_heart", TtsVoice.nanoEdgeVoice(""))
+        assertEquals("af_heart", TtsVoice.nanoEdgeVoice("f"))
+        assertEquals("am_michael", TtsVoice.nanoEdgeVoice("m"))
+        assertEquals("hai_dang", TtsVoice.vietTinyVoice(""))
+        assertEquals("hai_dang", TtsVoice.vietTinyVoice("m"))
+        assertEquals("ngoc_huyen", TtsVoice.vietTinyVoice("f"))
+        assertEquals(true, TtsVoice.thaiUsesMale("m", true))
+        assertEquals(false, TtsVoice.thaiUsesMale("m", false))   // 没下载男声包：照旧女声
+        assertEquals(false, TtsVoice.thaiUsesMale("", true))
+        assertEquals(false, TtsVoice.thaiUsesMale("f", true))
+    }
 }

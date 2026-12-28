@@ -41,7 +41,7 @@ struct Sess {
 };
 
 // 输出张量 → Java 数组，形状写进 jout（最多 4 维，不足补 0）；用完就放掉 out
-jfloatArray toFloats(JNIEnv* je, OrtValue* out, jlongArray jout) {
+jfloatArray toFloats(JNIEnv* je, OrtValue* out, jlongArray jout, size_t maxDims = 4) {
     const OrtApi* a = api();
     OrtTensorTypeAndShapeInfo* info = nullptr;
     ok(a->GetTensorTypeAndShape(out, &info), "GetTensorTypeAndShape");
@@ -50,14 +50,24 @@ jfloatArray toFloats(JNIEnv* je, OrtValue* out, jlongArray jout) {
     std::vector<int64_t> os(dims);
     ok(a->GetDimensions(info, os.data(), dims), "GetDimensions");
     ok(a->GetTensorShapeElementCount(info, &count), "GetTensorShapeElementCount");
+    ONNXTensorElementDataType type = ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT;
+    ok(a->GetTensorElementType(info, &type), "GetTensorElementType");
     a->ReleaseTensorTypeAndShapeInfo(info);
-    jlong o4[4] = {0, 0, 0, 0};
-    for (size_t i = 0; i < dims && i < 4; ++i) o4[i] = os[i];
-    je->SetLongArrayRegion(jout, 0, 4, o4);
-    float* data = nullptr;
-    ok(a->GetTensorMutableData(out, reinterpret_cast<void**>(&data)), "GetTensorMutableData");
+    jlong o8[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    for (size_t i = 0; i < dims && i < maxDims && i < 8; ++i) o8[i] = os[i];
+    je->SetLongArrayRegion(jout, 0, static_cast<jsize>(maxDims < 8 ? maxDims : 8), o8);
+    void* raw = nullptr;
+    ok(a->GetTensorMutableData(out, &raw), "GetTensorMutableData");
     jfloatArray res = je->NewFloatArray(static_cast<jsize>(count));
-    if (res) je->SetFloatArrayRegion(res, 0, static_cast<jsize>(count), data);
+    if (res && raw && type == ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64) {
+        // 整数输出（朗读模型的每个音的帧数）也按 float 交回去，数值都很小，不丢精度
+        const auto* src = static_cast<const int64_t*>(raw);
+        std::vector<float> tmp(count);
+        for (size_t i = 0; i < count; ++i) tmp[i] = static_cast<float>(src[i]);
+        je->SetFloatArrayRegion(res, 0, static_cast<jsize>(count), tmp.data());
+    } else if (res && raw) {
+        je->SetFloatArrayRegion(res, 0, static_cast<jsize>(count), static_cast<const float*>(raw));
+    }
     a->ReleaseValue(out);
     return res;
 }
@@ -154,6 +164,123 @@ Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunTokens(JNIEnv* je, jclass,
     if (good) good = ok(a->Run(ss->s, nullptr, inNames, in, 2, outNames, 1, &out), "Run");
     for (auto* v : in) if (v) a->ReleaseValue(v);
     return good ? toFloats(je, out, jout) : nullptr;
+}
+
+namespace {
+
+// 按名字喂输入、按名字取若干个输出；成功时 outs 里每个都要调用方放掉（toFloats 会放）
+bool runByName(JNIEnv* je, jlong h, jobjectArray jnames, jintArray jkinds, jobjectArray jdatas, jobjectArray jshapes,
+               const std::vector<std::string>& outNamesIn, std::vector<OrtValue*>& outs) {
+    auto* ss = reinterpret_cast<Sess*>(h);
+    if (!ss || !ss->s) return false;
+    const OrtApi* a = api();
+    const jsize n = je->GetArrayLength(jnames);
+    if (n <= 0 || je->GetArrayLength(jkinds) != n || je->GetArrayLength(jdatas) != n || je->GetArrayLength(jshapes) != n) return false;
+    std::vector<jint> kinds(n);
+    je->GetIntArrayRegion(jkinds, 0, n, kinds.data());
+    std::vector<std::string> names(n);
+    std::vector<std::vector<float>> fbuf(n);
+    std::vector<std::vector<int64_t>> ibuf(n), shapes(n);
+    for (jsize i = 0; i < n; ++i) {
+        auto js = static_cast<jstring>(je->GetObjectArrayElement(jnames, i));
+        const char* c = je->GetStringUTFChars(js, nullptr);
+        names[i] = c ? c : "";
+        if (c) je->ReleaseStringUTFChars(js, c);
+        je->DeleteLocalRef(js);
+        auto jsh = static_cast<jlongArray>(je->GetObjectArrayElement(jshapes, i));
+        const jsize nd = je->GetArrayLength(jsh);
+        shapes[i].resize(nd);
+        je->GetLongArrayRegion(jsh, 0, nd, reinterpret_cast<jlong*>(shapes[i].data()));
+        je->DeleteLocalRef(jsh);
+        jobject jd = je->GetObjectArrayElement(jdatas, i);
+        if (kinds[i] == 1) {
+            auto arr = static_cast<jlongArray>(jd);
+            const jsize len = je->GetArrayLength(arr);
+            ibuf[i].resize(len);
+            je->GetLongArrayRegion(arr, 0, len, reinterpret_cast<jlong*>(ibuf[i].data()));
+        } else {
+            auto arr = static_cast<jfloatArray>(jd);
+            const jsize len = je->GetArrayLength(arr);
+            fbuf[i].resize(len);
+            je->GetFloatArrayRegion(arr, 0, len, fbuf[i].data());
+        }
+        je->DeleteLocalRef(jd);
+    }
+    std::vector<std::string> outNameStr = outNamesIn;
+    for (auto& o : outNameStr) if (o.empty()) o = ss->out;
+    std::lock_guard<std::mutex> lk(ss->mu);
+    OrtMemoryInfo* mi = nullptr;
+    if (!ok(a->CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &mi), "MemInfo")) return false;
+    std::vector<OrtValue*> in(n, nullptr);
+    std::vector<const char*> inNames(n);
+    bool good = true;
+    for (jsize i = 0; i < n && good; ++i) {
+        inNames[i] = names[i].c_str();
+        good = kinds[i] == 1
+            ? ok(a->CreateTensorWithDataAsOrtValue(mi, ibuf[i].data(), ibuf[i].size() * sizeof(int64_t), shapes[i].data(),
+                                                   shapes[i].size(), ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64, &in[i]), "CreateTensor int64")
+            : ok(a->CreateTensorWithDataAsOrtValue(mi, fbuf[i].data(), fbuf[i].size() * sizeof(float), shapes[i].data(),
+                                                   shapes[i].size(), ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &in[i]), "CreateTensor float");
+    }
+    a->ReleaseMemoryInfo(mi);
+    std::vector<const char*> outNames(outNameStr.size());
+    for (size_t i = 0; i < outNameStr.size(); ++i) outNames[i] = outNameStr[i].c_str();
+    outs.assign(outNameStr.size(), nullptr);
+    if (good) good = ok(a->Run(ss->s, nullptr, inNames.data(), in.data(), static_cast<size_t>(n), outNames.data(), outNames.size(), outs.data()), "Run");
+    for (auto* v : in) if (v) a->ReleaseValue(v);
+    if (!good) for (auto*& v : outs) if (v) { a->ReleaseValue(v); v = nullptr; }
+    return good;
+}
+
+std::string jstr(JNIEnv* je, jstring s) {
+    if (!s) return "";
+    const char* c = je->GetStringUTFChars(s, nullptr);
+    std::string r = c ? c : "";
+    if (c) je->ReleaseStringUTFChars(s, c);
+    return r;
+}
+
+}  // namespace
+
+// 朗读模型（D-002R，tts/Voice.kt）：输入个数、名字、类型各模型不同，按名字喂。
+// kinds[i]：0 = float（datas[i] 是 float[]），1 = int64（datas[i] 是 long[]）。outName 为空取第一个输出。
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunNamed(JNIEnv* je, jclass, jlong h, jobjectArray jnames, jintArray jkinds,
+                                                             jobjectArray jdatas, jobjectArray jshapes, jstring joutName,
+                                                             jlongArray jout) {
+    std::vector<OrtValue*> outs;
+    if (!runByName(je, h, jnames, jkinds, jdatas, jshapes, {jstr(je, joutName)}, outs)) return nullptr;
+    return toFloats(je, outs[0], jout);
+}
+
+// 同上，一次取多个输出（英语 nano-edge 的三个小模型各有两三个输出；越南语 VietTiny 一段段合成，每次带回十来个状态）。
+// jout 长度 = 8 × 输出个数，依次放每个输出的形状（最多 8 维，不足的补 0）。
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunMulti(JNIEnv* je, jclass, jlong h, jobjectArray jnames, jintArray jkinds,
+                                                             jobjectArray jdatas, jobjectArray jshapes, jobjectArray joutNames,
+                                                             jlongArray jout) {
+    const jsize no = joutNames ? je->GetArrayLength(joutNames) : 0;
+    if (no <= 0 || je->GetArrayLength(jout) < no * 8) return nullptr;
+    std::vector<std::string> names(no);
+    for (jsize i = 0; i < no; ++i) {
+        auto js = static_cast<jstring>(je->GetObjectArrayElement(joutNames, i));
+        names[i] = jstr(je, js);
+        je->DeleteLocalRef(js);
+    }
+    std::vector<OrtValue*> outs;
+    if (!runByName(je, h, jnames, jkinds, jdatas, jshapes, names, outs)) return nullptr;
+    jobjectArray res = je->NewObjectArray(no, je->FindClass("[F"), nullptr);
+    jlongArray one = je->NewLongArray(8);
+    for (jsize i = 0; i < no; ++i) {
+        jfloatArray f = toFloats(je, outs[i], one, 8);
+        jlong o8[8];
+        je->GetLongArrayRegion(one, 0, 8, o8);
+        je->SetLongArrayRegion(jout, i * 8, 8, o8);
+        if (res && f) je->SetObjectArrayElement(res, i, f);
+        if (f) je->DeleteLocalRef(f);
+    }
+    je->DeleteLocalRef(one);
+    return res;
 }
 
 // 声音特征类模型（“说完没有”）：输入 float 的 [1, 帧数, dim] 特征和 int64 的 [1] 帧数，输出 float。

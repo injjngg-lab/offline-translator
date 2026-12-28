@@ -456,7 +456,7 @@ fun ConversationScreen(
     val quickTools = remember { QuickTools(onType = { typeWith = "" }, onPhrases = { phrasesOpen = true }) }
     CompositionLocalProvider(
         LocalEditSource provides { m: Message -> editFor = m }, LocalRetranslate provides { m: Message -> controller.retranslate(m.id) },
-        LocalBackTranslate provides { m: Message -> controller.backTranslate(m.id) },
+        LocalBackTranslate provides { m: Message, part: String? -> controller.backTranslate(m.id, part) },
         LocalReportBad provides { m: Message -> controller.reportBadTranslation(m.id) }, LocalQuickTools provides quickTools,
         LocalMicLevel provides controller.level, LocalUiFlow provides controller.state,
     ) {
@@ -674,8 +674,8 @@ private val LocalEditSource = compositionLocalOf<((Message) -> Unit)?> { null }
 
 /** 气泡长按菜单里“换个译法”用（D-003N）：由对话页顶层提供 */
 private val LocalRetranslate = compositionLocalOf<((Message) -> Unit)?> { null }
-/** 翻回去看看（E1）：把气泡的译文翻回说话人的语言，返回空表示没翻出来 */
-private val LocalBackTranslate = compositionLocalOf<(suspend (Message) -> String)?> { null }
+/** 翻回去看看（E1）：把气泡的译文（第二个参数给了就只翻这一小段）翻回说话人的语言，返回空表示没翻出来 */
+private val LocalBackTranslate = compositionLocalOf<(suspend (Message, String?) -> String)?> { null }
 
 /** 气泡长按菜单里“这句译错了”用（第二轮排查 E4）：由对话页顶层提供，记进诊断数据 */
 private val LocalReportBad = compositionLocalOf<((Message) -> Unit)?> { null }
@@ -2127,6 +2127,9 @@ private fun Bubble(
         else paras.map { it.copy(translation = com.offlinetranslator.app.core.ForeignGloss.apply(it.translation, m.fromLang, m.toLang)) }
     }
     val canReplay = m.translation.isNotBlank() && !problem
+    // 翻回去看看（E1）：只在自己这半屏（单屏就是整屏）出，说完、显示译文时才有
+    val onBack = LocalBackTranslate.current
+    val backOk = onBack != null && viewer == Side.ME && status == "DONE" && !live && showTr
     val canShow = status == "DONE" && m.translation.isNotBlank()
     var menu by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
@@ -2214,6 +2217,9 @@ private fun Bubble(
                                 }
                                 if (showSrc) FreshText(p.source, AppType.source, 22.sp, FontWeight.Normal, AppColors.TextDim, live && newest && !reduceMotion)
                             }
+                            // 每一小段各自一个“翻回去看看”，点哪段只翻那段、紧挨着它显示（用户 12-28：一大段翻回去在手机上对不上）
+                            val raw = paras.getOrNull(i)?.translation.orEmpty()
+                            if (backOk && onBack != null && raw.isNotBlank()) BackTranslateLine(m, raw, onBack, reduceMotion)
                         }
                     }
                 }
@@ -2240,10 +2246,9 @@ private fun Bubble(
                     if (showSrc && source.isNotBlank()) FreshText(source, AppType.source, 22.sp, FontWeight.Normal, AppColors.TextDim, live && !reduceMotion)
                 }
             }
-            // 翻回去看看（E1）：默认只有一行小字，点了才翻；只在自己这半屏（单屏就是整屏）出，界面文字走界面语言
-            val onBack = LocalBackTranslate.current
-            if (onBack != null && viewer == Side.ME && status == "DONE" && !live && showTr && m.translation.isNotBlank()) {
-                BackTranslateLine(m, onBack, reduceMotion)
+            // 翻回去看看（E1）：默认只有一行小字，点了才翻；分了小段的在每段下面各有一个（上面），没分段的整句一个
+            if (backOk && onBack != null && shownParas.isEmpty() && m.translation.isNotBlank()) {
+                BackTranslateLine(m, null, onBack, reduceMotion)
             }
           }
             if (m.online && viewer == Side.ME && status == "DONE") {
@@ -2311,12 +2316,12 @@ private fun Bubble(
  * 显示在下面，让看不懂泰语、越南语等译文的人确认整句意思对不对。结果只在这里显示：不改气泡、不进对话记录、不朗读。
  */
 @Composable
-private fun BackTranslateLine(m: Message, onBack: suspend (Message) -> String, reduceMotion: Boolean) {
-    // 译文换了（换个译法、改原文）就收起重来
-    var open by remember(m.id, m.translation) { mutableStateOf(false) }
-    var back by remember(m.id, m.translation) { mutableStateOf<String?>(null) }
-    var failed by remember(m.id, m.translation) { mutableStateOf(false) }
-    var busy by remember(m.id, m.translation) { mutableStateOf(false) }
+private fun BackTranslateLine(m: Message, part: String?, onBack: suspend (Message, String?) -> String, reduceMotion: Boolean) {
+    // 译文换了（换个译法、改原文）就收起重来；[part] = 只翻这一小段（null = 整句）
+    var open by remember(m.id, m.translation, part) { mutableStateOf(false) }
+    var back by remember(m.id, m.translation, part) { mutableStateOf<String?>(null) }
+    var failed by remember(m.id, m.translation, part) { mutableStateOf(false) }
+    var busy by remember(m.id, m.translation, part) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Text(
         if (open) tr("收起翻回的意思") else tr("翻回去看看"),
@@ -2328,7 +2333,7 @@ private fun BackTranslateLine(m: Message, onBack: suspend (Message) -> String, r
                     busy = true
                     failed = false
                     scope.launch {
-                        val r = try { onBack(m) } finally { busy = false }
+                        val r = try { onBack(m, part) } finally { busy = false }
                         if (r.isBlank()) failed = true else back = r
                     }
                 }

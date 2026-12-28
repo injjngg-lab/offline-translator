@@ -45,9 +45,14 @@ class LanguagePacksTest {
 
     @Test
     fun deletingJapaneseKeepsSharedTts() {
-        val rm = ids(LanguagePacks.removablePacks(Lang.JA, listOf(Lang.ZH, Lang.EN, Lang.JA), url, true, all))
+        // D-002R 起英语、越南语有自己的朗读模型（nano-edge、VietTiny），和日语共用 Supertonic 的是韩语等
+        val rm = ids(LanguagePacks.removablePacks(Lang.JA, listOf(Lang.ZH, Lang.KO, Lang.JA), url, true, all))
         assertTrue(ModelCatalog.asrPackFor(Lang.JA, QualityTier.STANDARD).id in rm)
-        assertFalse("英语也用 Supertonic 朗读", ModelCatalog.TTS_SUPERTONIC.id in rm)
+        assertFalse("韩语也用 Supertonic 朗读", ModelCatalog.TTS_SUPERTONIC.id in rm)
+        // 剩下的语言都不用 Supertonic 了，它才可以跟着删；英语自己的朗读模型不能删
+        val rm2 = ids(LanguagePacks.removablePacks(Lang.JA, listOf(Lang.ZH, Lang.EN, Lang.JA), url, true, all))
+        assertTrue("没有语言再用 Supertonic，可以删", ModelCatalog.TTS_SUPERTONIC.id in rm2)
+        assertFalse("英语朗读模型还要用", ModelCatalog.TTS_EN.id in rm2)
     }
 
     /** 删任何一种别的常用语言，都不会删到当前这对（两档）要用的模型 */

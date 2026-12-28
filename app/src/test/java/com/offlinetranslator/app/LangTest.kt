@@ -1,8 +1,11 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.core.Lang
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LangTest {
@@ -303,5 +306,22 @@ class ArabicLangTest {
     fun arabicHalvesJoinWithArabicComma() {
         assertEquals("لو سمحت، وين المترو", com.offlinetranslator.app.core.SpeechHold.join("لو سمحت", "وين المترو", Lang.AR))
         assertEquals("وين أنت؟ تعال", com.offlinetranslator.app.core.SpeechHold.join("وين أنت؟", "تعال", Lang.AR))
+    }
+
+    /** 中英轮流说（D-004D）：含糊、很短的英语被 SenseVoice 判成中文时，用英语的快模型核对；正常的中文不多听 */
+    @Test
+    fun shortEnglishToldAsChineseIsCheckedAgain() {
+        assertFalse(SpeechRecognizer.fewHan("<|zh|>", "我觉得有些地区高三的学生是可以复读的", 4f))
+        assertTrue(SpeechRecognizer.fewHan("<|zh|>", "嗯", 0.6f))
+        assertTrue(SpeechRecognizer.fewHan("<|zh|>", "他说好", 2.4f))
+        assertTrue(SpeechRecognizer.fewHan("<|ko|>", "그래", 1f))
+        assertTrue(SpeechRecognizer.latinOnly("yeah right"))
+        assertFalse(SpeechRecognizer.latinOnly("OK 好"))
+        assertFalse(SpeechRecognizer.latinOnly("OK"))
+        // 真的是“嗯”“好的”，英语模型没出字：还是中文
+        assertFalse(SpeechRecognizer.moreEnglish("<|zh|>", "好的", ""))
+        assertTrue(SpeechRecognizer.moreEnglish("<|zh|>", "嗯", "Yeah."))
+        assertTrue(SpeechRecognizer.moreEnglish("<|zh|>", "他说好的", "I said it was all right."))
+        assertFalse(SpeechRecognizer.moreEnglish("<|zh|>", "他说好的", "Tess how the."))
     }
 }

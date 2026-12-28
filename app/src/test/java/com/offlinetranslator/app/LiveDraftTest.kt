@@ -248,6 +248,20 @@ class LiveDraftTest {
         assertEquals(null, d.finish("开放时间早上9点至下午5点。").last().second)
     }
 
+    /** 12-28 真机 b70b46e：草稿多一个逗号翻成“他不是，只是个年轻的舞者”，定稿没逗号——句中标点不同就不沿用、重翻；句末标点、小数点不算 */
+    @Test
+    fun finishRetranslatesWhenInnerPunctuationDiffers() {
+        val d = LiveDraft(Lang.EN, Lang.ZH, eager = true, steady = true)
+        d.feed("because he isn't, a young dancer")
+        d.putTail("因为他不是，只是个年轻的舞者", "because he isn't, a young dancer")
+        assertEquals(null, d.finish("because he isn't a young dancer.", withTail = true).last().second)
+        assertEquals("因为他不是，只是个年轻的舞者", d.finish("Because he isn't, a young dancer.", withTail = true).last().second)
+        assertEquals(",", LiveDraft.innerPunct("because he isn't, a young dancer."))
+        assertEquals("", LiveDraft.innerPunct("It costs 9.5 dollars, 1,000 times!".substringBefore(",")))
+        assertEquals("", LiveDraft.innerPunct("开放时间早上9点至下午5点。"))
+        assertEquals(",", LiveDraft.innerPunct("好的，我们走吧。"))
+    }
+
     @Test
     fun alignHandsWholeStableSourceAndKeepsWhatIsShown() {
         // I2（D-038L）：按注意力定译文时，两次一致的全部原文整段交出去，不等标点；定下的译文接着往后长，不回头改

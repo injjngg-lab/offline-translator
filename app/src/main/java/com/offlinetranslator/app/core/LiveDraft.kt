@@ -265,7 +265,7 @@ class LiveDraft(
         val all = if (tail.isEmpty()) done else done + tail
         var same = true
         val out = all.mapIndexed { i, c ->
-            same = same && i < fixedSource.size && bare(fixedSource[i]) == bare(c)
+            same = same && i < fixedSource.size && sameText(fixedSource[i], c)
             c to if (same) fixedTranslation[i].ifEmpty { null } else null
         }
         // [withTail]：沿用的小半句后面剩下的，和草稿最后翻过的那截尾巴原文一样（不计标点）：尾巴译文也沿用（D-001D，
@@ -273,11 +273,14 @@ class LiveDraft(
         val kept = out.takeWhile { it.second != null }.size
         if (!withTail || kept == out.size || tailSource.isEmpty() || tailTranslation.isEmpty()) return out
         val rest = out.drop(kept).map { it.first }
-        if (rest.flatMap { bare(it) } != bare(tailSource)) return out
+        if (rest.flatMap { bare(it) } != bare(tailSource) || innerPunct(rest.joinToString(" ")) != innerPunct(tailSource)) return out
         return out.take(kept) + (rest.joinToString(if (from.code in LiveCaption.CHAR_LANGS) "" else " ") to tailTranslation)
     }
 
     private fun bare(t: String) = LiveCaption.tokens(t, from.code).map { LiveCaption.key(it) }.filter { it.isNotEmpty() }
+
+    /** 字一样、句中的标点也一样（句末的不算）才沿用草稿译文 */
+    private fun sameText(a: String, b: String) = bare(a) == bare(b) && innerPunct(a) == innerPunct(b)
 
     /**
      * I1（12-27）：接着已上屏的草稿译文往下翻。返回（已固定的原文，已固定的译文）：调用方把它当固定开头交给小模型，
@@ -322,6 +325,18 @@ class LiveDraft(
     private fun units(t: String) = LiveCaption.tokens(t, from.code).count { LiveCaption.key(it).isNotEmpty() }
 
     companion object {
+        private val PUNCT = Regex("[,，、;；:：.。!！?？]")
+        private val END = Regex("[\\s,，、;；:：.。!！?？…\"'”’」』）)]+$")
+        private val DECIMAL = Regex("(?<=\\d)[.,](?=\\d)")
+        /**
+         * 句中的标点（全角半角算同一个，句末的、数字里的小数点/千分位不算）。12-28 真机 b70b46e：草稿听成
+         * “because he isn't, a young dancer”（多一个逗号）翻成“他不是，只是个年轻的舞者”，准确版去掉了逗号，
+         * 可字一样就沿用了草稿译文，否定被翻反。逗号会改意思（D-012E 同类），标点不同就重翻。
+         */
+        fun innerPunct(t: String): String = PUNCT.findAll(DECIMAL.replace(END.replace(t.trim(), ""), "")).joinToString("") {
+            when (it.value) { "，", "、" -> ","; "；" -> ";"; "：" -> ":"; "。" -> "."; "！" -> "!"; "？" -> "?"; else -> it.value }
+        }
+
         /** 小半句至少多少字（按字算的语言）/词 */
         fun minUnits(lang: Lang): Int = if (lang.code in LiveCaption.CHAR_LANGS) 8 else 4
 

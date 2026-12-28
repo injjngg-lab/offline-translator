@@ -12846,5 +12846,163 @@
     }
    }
   ]
+ },
+ {
+  "id": "zh-jiushi",
+  "src": "zh",
+  "forms": [
+   "救市"
+  ],
+  "cat": "财经",
+  "tr": {
+   "en": "prop up the market",
+   "vi": "giải cứu thị trường",
+   "th": "อุ้มตลาด",
+   "lo": "ກູ້ຕະຫຼາດ",
+   "ja": "市場てこ入れ",
+   "ko": "증시 부양"
+  },
+  "ok": {
+   "en": [
+    "rescue the market",
+    "bail out the market",
+    "market rescue"
+   ]
+  },
+  "plain": "政府出手稳住股市楼市",
+  "context": "",
+  "ex": [
+   {
+    "src": "国家这次又出手救市了。",
+    "ref": {
+     "en": "The government stepped in to prop up the market again."
+    }
+   },
+   {
+    "src": "救市政策一出来，大盘就涨了。",
+    "ref": {
+     "en": "As soon as the market rescue policy came out, the index went up."
+    }
+   }
+  ],
+  "asr": [
+   "就市"
+  ],
+  "exclude": "就市论市|就市场"
+ },
+ {
+  "id": "zh-suoha",
+  "src": "zh",
+  "forms": [
+   "梭哈"
+  ],
+  "cat": "财经",
+  "tr": {
+   "en": "go all in",
+   "vi": "tất tay",
+   "th": "ทุ่มหมดหน้าตัก",
+   "lo": "ທຸ່ມໝົດໂຕ",
+   "ja": "全額突っ込む",
+   "ko": "올인"
+  },
+  "ok": {
+   "en": [
+    "bet everything",
+    "all in"
+   ]
+  },
+  "plain": "把钱全部押上",
+  "context": "",
+  "asr": [
+   "缩哈",
+   "嗦哈",
+   "唆哈"
+  ],
+  "ex": [
+   {
+    "src": "很多新手一看到利好就满仓梭哈。",
+    "ref": {
+     "en": "Many beginners go all in the moment they see good news."
+    }
+   },
+   {
+    "src": "别把工资全梭哈进去。",
+    "ref": {
+     "en": "Don't go all in with your whole salary."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-zuihouyishou",
+  "src": "zh",
+  "forms": [
+   "最后一手消息",
+   "最后一手信息"
+  ],
+  "cat": "财经",
+  "tr": {
+   "en": "old news",
+   "vi": "tin đến tay sau cùng",
+   "th": "ข่าวที่รู้เป็นคนสุดท้าย",
+   "lo": "ຂ່າວທີ່ຮູ້ເປັນຄົນສຸດທ້າຍ",
+   "ja": "最後に回ってくる情報",
+   "ko": "가장 늦게 듣는 소식"
+  },
+  "ok": {
+   "en": [
+    "the last to know",
+    "news that reaches us last",
+    "stale news"
+   ]
+  },
+  "plain": "别人早就知道、最后才传到自己这里的消息",
+  "context": "",
+  "ex": [
+   {
+    "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。",
+    "ref": {
+     "en": "By the time we see a policy in the official media, it's basically old news."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-xinxicha",
+  "src": "zh",
+  "forms": [
+   "信息差"
+  ],
+  "cat": "财经",
+  "tr": {
+   "en": "information gap",
+   "vi": "chênh lệch thông tin",
+   "th": "ช่องว่างข้อมูล",
+   "lo": "ຊ່ອງຫວ່າງຂໍ້ມູນ",
+   "ja": "情報格差",
+   "ko": "정보 격차"
+  },
+  "ok": {
+   "en": [
+    "information asymmetry",
+    "asymmetric information"
+   ]
+  },
+  "plain": "别人知道的比你多、比你早",
+  "context": "",
+  "ex": [
+   {
+    "src": "做生意赚的就是信息差。",
+    "ref": {
+     "en": "In business, you profit from the information gap."
+    }
+   },
+   {
+    "src": "投资是有信息差的。",
+    "ref": {
+     "en": "Investing involves an information gap."
+    }
+   }
+  ]
  }
 ]
