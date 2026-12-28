@@ -846,7 +846,7 @@ class OnDeviceTest {
         fun thumb(b: android.graphics.Bitmap): IntArray {
             val px = IntArray(b.width * b.height)
             b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
-            return com.offlinetranslator.app.ocr.LiveGate.thumbFromY({ c -> ((c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)) / 10 }, b.width, b.height, b.width)
+            return com.offlinetranslator.app.ocr.LiveGate.thumbFromY({ i -> val c = px[i]; ((c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)) / 10 }, b.width, b.height, b.width)
         }
         val det = ModelCatalog.OCR_DET
         val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(Lang.EN) }
