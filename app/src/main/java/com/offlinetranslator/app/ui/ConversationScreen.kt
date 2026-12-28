@@ -2491,7 +2491,7 @@ private fun rememberFollowLatest(
 }
 
 /** 实验开关：查模拟器中文时间线变慢是不是它（PR 206） */
-internal var SCROLL_HOLD_ON = true
+internal var SCROLL_HOLD_ON = false
 
 @Composable
 private fun ScrollHold(listState: androidx.compose.foundation.lazy.LazyListState, following: () -> Boolean) {
