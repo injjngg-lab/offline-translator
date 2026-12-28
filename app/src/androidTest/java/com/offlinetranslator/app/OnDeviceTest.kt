@@ -886,6 +886,9 @@ class OnDeviceTest {
         scenario("change_1000", 1000, 20, 1200)
         scenario("change_2000", 2000, 20, 1200)
         photo.close()
+        // 拍照翻译借对话页的翻译模型翻菜单，测完放掉：后面 c_recognizeRealSpeech 自己再建一份识别器，
+        // 模拟器只有 6 GB，翻译模型还占着时那一项会被系统按内存杀掉（第八批完整测试连续三次）
+        app.controller.releaseTranslators()
         log("LIVE_POWER_JSON $out")
         // 对着同一张菜单：只该认 1–2 次（不重复认，省电的关键）
         val still = out.getJSONObject("still")
