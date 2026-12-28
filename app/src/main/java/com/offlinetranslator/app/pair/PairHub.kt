@@ -169,7 +169,7 @@ object PairHub {
             val now = System.currentTimeMillis()
             val skip = diff.skipped
             for (b in bubbles) {
-                if (!b.done || b.id in doneAt || b.id in doneAlone || b.id in skip) continue
+                if (!b.done || doneAt.containsKey(b.id) || b.id in doneAlone || b.id in skip) continue
                 if (alone) doneAlone += b.id else doneAt[b.id] = now
             }
         }
