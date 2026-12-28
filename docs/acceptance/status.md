@@ -64,6 +64,7 @@
 
 | 指标 | 数值 | 轮次 | 日期 |
 |---|---|---|---|
+| live_gate_us_per_call | 56 us | D-011P | 2026-12-28 |
 | ocr_ru_receipt_ms | 820 ms | D-010P | 2026-12-27 |
 | ocr_ru_receipt_cer | 11.97 % | D-010P | 2026-12-27 |
 | ocr_ru_doc_page_ms | 1464 ms | D-010P | 2026-12-27 |
@@ -142,55 +143,6 @@
 | ko_std_noisy_asr_rtf | 0.059 rtf | D-014L | 2026-12-22 |
 | ko_high_asr_rtf | 0.059 rtf | D-014L | 2026-12-22 |
 | aec_ms_per_audio_s_after | 20.57 ms | D-016A | 2026-12-22 |
-| tts_rtf | 0.155 x | D-002E | 2026-12-21 |
-| tts_full_ms | 885 ms | D-002E | 2026-12-21 |
-| tts_first_call_ms | 308.1 ms | D-002E | 2026-12-21 |
-| tts_first_audio_ms | 884.7 ms | D-002E | 2026-12-21 |
-| pss_peak_mb | 2974.7 MB | D-002E | 2026-12-21 |
-| mt_spec_on_total_ms | 1910.9 ms | D-002E | 2026-12-21 |
-| mt_spec_on_first_token_ms | 1029.4 ms | D-002E | 2026-12-21 |
-| mt_spec_off_total_ms | 1917.6 ms | D-002E | 2026-12-21 |
-| mt_spec_off_first_token_ms | 1038.7 ms | D-002E | 2026-12-21 |
-| mt_short_total_ms | 1299.3 ms | D-002E | 2026-12-21 |
-| mt_medium_total_ms | 5932.2 ms | D-002E | 2026-12-21 |
-| mt_first_token_ms | 236.6 ms | D-002E | 2026-12-21 |
-| mt_first_token_medium_ms | 1138.1 ms | D-002E | 2026-12-21 |
-| mt_first_call_ms | 1351.6 ms | D-002E | 2026-12-21 |
-| mt_adult_pieces_on_total_ms | 7423.6 ms | D-002E | 2026-12-21 |
-| mt_adult_pieces_on_first_token_ms | 1509.8 ms | D-002E | 2026-12-21 |
-| mt_adult_pieces_off_total_ms | 8918.2 ms | D-002E | 2026-12-21 |
-| mt_adult_pieces_off_first_token_ms | 1548.3 ms | D-002E | 2026-12-21 |
-| menu_item_mt_ms_single | 631 ms | D-002P | 2026-12-21 |
-| menu_item_mt_ms_batch6 | 526 ms | D-002P | 2026-12-21 |
-| load_vad_ms | 9.2 ms | D-002E | 2026-12-21 |
-| load_tts_en_ms | 487.1 ms | D-002E | 2026-12-21 |
-| load_mt_ms | 188.8 ms | D-002E | 2026-12-21 |
-| load_asr_vi_ms | 933.3 ms | D-002E | 2026-12-21 |
-| load_asr_sensevoice_ms | 1080.6 ms | D-002E | 2026-12-21 |
-| lf_zh_final_last_ms | 3636 ms | D-016 | 2026-12-21 |
-| lf_zh_draft_last_ms | 412 ms | D-016 | 2026-12-21 |
-| lf_zh_asr_last_step_ms_win10 | 4231 ms | D-016 | 2026-12-21 |
-| lf_en_draft_last_ms | 376 ms | D-016 | 2026-12-21 |
-| e2e_speak_start_est_ms | 1464.4 ms | D-002E | 2026-12-21 |
-| e2e_first_translation_est_ms | 383.2 ms | D-002E | 2026-12-21 |
-| doc_block_mt_ms_fast_first_pass | 1524 ms | D-002P | 2026-12-21 |
-| doc_block_mt_ms_7b | 7355 ms | D-002P | 2026-12-21 |
-| asr_rtf | 0.02 x | D-002E | 2026-12-21 |
-| asr_parakeet_ms | 3199.4 ms | D-013L | 2026-12-21 |
-| asr_ja_rtf | 0.04 rtf | D-013L | 2026-12-21 |
-| asr_haas_ms | 914.8 ms | D-013L | 2026-12-21 |
-| asr_en_noisy_first_ms | 1102 ms | D-002E | 2026-12-21 |
-| asr_decode_zh_ms | 359.3 ms | D-002E | 2026-12-21 |
-| asr_decode_ms | 146.6 ms | D-002E | 2026-12-21 |
-| asr_decode_ja_ms | 912.8 ms | D-002E | 2026-12-21 |
-| app_launch_resumed_ms | 405.3 ms | D-002E | 2026-12-21 |
-| app_launch_first_frame_ms | 271.8 ms | D-002E | 2026-12-21 |
-| adult_prescore_ms | 23.7 ms | D-002E | 2026-12-21 |
-| adult_judge_prescored_ms | 2.4 ms | D-002E | 2026-12-21 |
-| adult_judge_off_ms | 0.8 ms | D-002E | 2026-12-21 |
-| adult_judge_merge_prescored_ms | 5.6 ms | D-002E | 2026-12-21 |
-| adult_judge_merge_cold_ms | 112.3 ms | D-002E | 2026-12-21 |
-| adult_judge_cold_ms | 23.3 ms | D-002E | 2026-12-21 |
 
 ## 五、每次必过的小测试集基线
 
