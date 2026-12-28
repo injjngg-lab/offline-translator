@@ -166,18 +166,18 @@ def run_pieces(tr, steps, src, tgt, ctx_n=2):
 def smart_steps(pieces, texts, rule, lang, carry_old=False, mode="new"):
     """按意思切段（D-001D）的每一步：每段单独定稿，停在半句上的半句留到下一段（TurnWindow + SentenceJoin）。格式同 window_steps
     carry_old：D-037L 之前的接法（中文没句号整段当半句、上限 60 字、可连环接），做对照用
-    mode（只看中文，找 D-037L 后 COMET 低 2 点的原因）：new = App 现在；nochain = 中文没句号整段当半句、上限 60 字，只保留“不连环接”和停顿规则；
-    nopause = App 现在但不用停顿规则"""
+    mode（只看中文）：new = App 现在（没句号整片当半句、上限 60 字、接过的不再接、停顿规则）；clause = D-037L 试过的只留最后一个 ≤20 字小句
+    （12-28 长段 COMET 78.0 对 new 80.6）；nopause = 不用停顿规则；nochain 同 new（12-28 对照时的名字）"""
     import seam_merge
     import smart_cut as sc
     steps, committed, tail, end, carry, why = [], [], "", -10 * SR, "", ""
     for i, (p, (t, dt)) in enumerate(zip(pieces, texts)):
         t = t.strip()
         if tail and t:
-            head, half = sc.split_tail(tail, lang, old=carry_old or mode == "nochain")
+            head, half = sc.split_tail(tail, lang, clause=mode == "clause" and not carry_old)
             chained = bool(carry) and half.startswith(carry) and not carry_old   # 接上来的半句整片还没说完：不再往下接（D-037L）
             carry = ""
-            zh_max = 60 if carry_old or mode == "nochain" else 20
+            zh_max = 20 if mode == "clause" and not carry_old else 60
             # 中文上一段在真停顿处切的（pause-*，人至少停了 0.45 秒）、半句又收得住：不接（TurnWindow.endPaused，12-27 真机 cb24401）
             paused = lang == "zh" and not carry_old and mode != "nopause" and why.startswith("pause") and rule.finished(half)
             if not chained and not paused and (p["b"] - end) / SR < 2 and sc.joins(rule, tail, t) and (len(half) <= zh_max if lang == "zh" else len(half.split()) <= 40):
@@ -594,7 +594,7 @@ def main():
     p.add_argument("--extra-win", help="另外再算这些整轮窗口秒数的识别（逗号分隔），对照 App 现用窗口")
     p.add_argument("--asr-only", action="store_true", help="只测识别，不翻译")
     p.add_argument("--carry-old", action="store_true", help="半句接续用 D-037L 之前的接法（对照）")
-    p.add_argument("--carry-mode", default="new", choices=["new", "nochain", "nopause"], help="中文半句接续的几种对照（见 smart_steps）")
+    p.add_argument("--carry-mode", default="new", choices=["new", "nochain", "clause", "nopause"], help="中文半句接续的几种对照（见 smart_steps）")
     p.add_argument("--runs", help="只跑这几种翻译做法（逗号分隔，如 VP,VH）；空为全部")
     p.add_argument("--mt-all-packs", action="store_true", help="高质量档识别结果也跑混元的 M0/M4p（默认只跑第一个识别模型）")
     p = sub.add_parser("score")
