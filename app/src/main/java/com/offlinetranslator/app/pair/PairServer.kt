@@ -177,6 +177,9 @@ class PairServer(
                     val peer = Peer(c, isApp = Http.query(req.path)["app"] == "1")
                     peers.add(peer)
                     listener.onOpen(peer)
+                    // 101 已发出、对方已算连上，但这时主机可能正好 stop()：stop 先置 running=false 再关 peers，
+                    // 晚一步才加进来的这条它关不到（线程池 shutdownNow 打断不了阻塞读），对方要等 15 秒超时才发现 → 这里补关
+                    if (!running) { peer.close("server_stop"); return }
                     readLoop(peer, input)
                 }
                 path == "/" || path == "/index.html" ->
