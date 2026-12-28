@@ -115,6 +115,13 @@ data class Message(
     fun foldDraft(src: String, tr: String, ps: List<Para>): Message = if (src.isEmpty() && tr.isEmpty()) this
         else copy(source = SpeechHold.join(source, src, fromLang), translation = TurnWindow.joinTranslation(translation, tr, toLang),
             paras = copy(tailSource = "", tailTranslation = "").rawParas() + ps.ifEmpty { listOf(Para(src, tr)) })
+    /**
+     * 这一段另起一个气泡时：它的草稿原来挂在上一个气泡后面，整个搬过来当灰字，等准确版来换。
+     * 以前是先从上一个气泡收掉、过一会儿（标点、复用检查等做完）新气泡才有字，屏幕上这一段先整截没了再出来（D-009D，模拟器英文时间线 38.1 秒）。
+     */
+    fun takeDraft(src: String, tr: String, ps: List<Para>): Message =
+        if (src.isEmpty() || source.isNotEmpty() || translation.isNotEmpty()) this
+        else copy(source = src, translation = tr, paras = ps.takeIf { it.size > 1 }.orEmpty(), status = MsgStatus.TRANSLATING, draft = true, faint = 0)
     fun dropTail(): Message = if (tailSource.isEmpty() && tailTranslation.isEmpty()) this
         else copy(tailSource = "", tailTranslation = "", faint = 0, tailParas = emptyList())
 }
@@ -2962,9 +2969,17 @@ class ConversationController(context: Context, val settings: Settings, val model
                 Triple(a, b, pendingParas(e, side, from, emptyList()))
             }
             // 没并进上一句：自己画一个气泡，接在上一句后面的草稿收掉
-            if (merge == null) clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
+            // 收掉和搬进新气泡是同一次界面更新，中间没有空档（D-009D）
             val alone = merge == null
-            updateMessage(seg.id) { it.copy(side = side, fromLang = from, toLang = to, attachedTo = if (alone) null else it.attachedTo) }
+            _state.update { st ->
+                st.copy(messages = st.messages.map { m ->
+                    val x = if (alone && DraftRules.folds(m.tailEpoch, seg.epoch)) m.dropTail() else m
+                    if (x.id != seg.id) x
+                    else x.copy(side = side, fromLang = from, toLang = to, attachedTo = if (alone) null else x.attachedTo)
+                        .let { if (alone) it.takeDraft(heldS, heldT, heldP) else it }
+                })
+            }
+            if (alone) settlePending(upTo = seg.epoch)
             // 印地语被识别模型（整句或部分）写成乌尔都文：用翻译模型改写成天城文（出错就保留原样，翻译模型照样能翻乌尔都文）
             val heardHi = if (from == Lang.HI && SpeechRecognizer.hasArabicScript(heardRaw)) {
                 runCatching { offline.urduToHindi(heardRaw) }.onFailure { rethrowIfStopped(it) }.getOrDefault(heardRaw)
