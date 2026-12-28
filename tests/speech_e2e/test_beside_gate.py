@@ -1,0 +1,37 @@
+"""BesideGate（旁边小声的人声要求更严，连续听得很清楚就放行）：和 BesideGateTest.kt 同一组数"""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+import smart_cut as sc  # noqa: E402
+
+
+def gate(parts, usual=0.4):
+    """parts = [(窗数, 说话检测的分, 音量)]"""
+    p = np.concatenate([np.full(n, v) for n, v, _ in parts])
+    x = np.concatenate([np.full(n * 512, a) for n, _, a in parts])
+    return sc.beside_gate(p, x, usual)
+
+
+def strict(th):
+    return int((th > 0.79).sum())
+
+
+def test_side_talk_needs_more():
+    # 说话的人 0.1，停下后旁边 0.01（低 20 dB）含糊的人声：头 5 窗还算说话人的余音，之后要求更严
+    th = gate([(30, 0.9, 0.1), (40, 0.6, 0.01)])
+    assert strict(th[:34]) == 0 and strict(th[34:]) == 36
+
+
+def test_clear_partner_is_let_through():
+    # 隔着桌子的另一位也低 20 dB，但听得很清楚：放行，中间轻一点的音节也不再卡；停够 0.6 秒后重新算
+    th = gate([(30, 0.9, 0.1), (20, 0.1, 0.0001), (4, 0.95, 0.01), (30, 0.5, 0.01), (19, 0.1, 0.0001), (5, 0.5, 0.01)])
+    assert strict(th[34:50]) == 16 and strict(th[50:53]) == 3
+    assert strict(th[53:101]) == 0 and strict(th[102:]) == 6
+
+
+def test_a_bit_softer_or_alone_is_normal():
+    assert strict(gate([(30, 0.9, 0.1), (40, 0.6, 0.03)])) == 0   # 只低 10 dB
+    assert strict(gate([(200, 0.6, 0.001)])) == 0                 # 一直这么小声，没有更响的人

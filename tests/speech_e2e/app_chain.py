@@ -1097,7 +1097,9 @@ def ten_tracks(x, boosts):
     p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
     quiet = np.asarray(boosts)[:len(p)] >= QUIET_GAIN
     th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
-    return sc.scaled(p, th), sc.scaled(p, TEN_EARLY)
+    if sc.BESIDE:
+        th = sc.beside_gate(p, x, th)
+    return sc.scaled(p, th), sc.scaled(p, np.maximum(th, TEN_EARLY))
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -1151,7 +1153,7 @@ def smart_segments(x, lang, rec, ends=None):
         return []
     usual = 0.42 if lang == "zh" else 0.5
     probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
-                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD)
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE)
 
     def hear(b, e):
         if e - b < SR // 10:

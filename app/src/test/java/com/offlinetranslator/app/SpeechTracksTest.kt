@@ -74,6 +74,16 @@ class SpeechTracksTest {
     }
 
     @Test
+    fun sideTalkIsNotTheSpeaker() {
+        // 说完以后旁边有人低 14 dB 含糊地接话：不当成对方在说（没有这道要求时会多切出 89184～103040）；一样响就照常切
+        val said = voice(-0.6, 1.2, -0.55, 1.0, -1.0)
+        val next = voice(0.8, -0.3, 0.9, -1.0)
+        fun cuts(gain: Float) = run(SpeechTracks(TenVad.read(weights), 0.6f, 0.4f), said + FloatArray(next.size) { next[it] * gain }, quiet = false, step = 512).first
+        same(listOf(8800 to 58240), cuts(0.1995f))
+        assertEquals(2, cuts(1f).size)
+    }
+
+    @Test
     fun quietRoomNoiseIsNotSpeech() {
         val r = java.util.Random(1)
         val x = FloatArray(16000 * 60) { (r.nextGaussian() * 0.02 * minOf(1.0, it / 80000.0)).toFloat() }   // 自动放大是慢慢升上去的

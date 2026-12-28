@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.audio
 
+import com.offlinetranslator.app.cut.BesideGate
 import com.offlinetranslator.app.cut.CutKit
 import com.offlinetranslator.app.cut.CutPace
 import com.offlinetranslator.app.cut.FaintGate
@@ -77,6 +78,7 @@ class SmartLine(
     private val history = SampleHistory(RATE * HISTORY_SECONDS)
     private val vad: TenVad = kit.newVad()
     private val faintGate = FaintGate()
+    private val beside = BesideGate()
     private val win = FloatArray(SmartCut.WINDOW)
     private var filled = 0
     private val done = ConcurrentLinkedQueue<Answer>()
@@ -120,7 +122,7 @@ class SmartLine(
             if (filled < win.size) continue
             filled = 0
             val raw = vad.window(win)
-            val p = TenVad.scaled(raw, kit.threshold(quiet || two != null, faintGate.allow(raw, faint)))
+            val p = TenVad.scaled(raw, beside.threshold(raw, win, kit.threshold(quiet || two != null, faintGate.allow(raw, faint))))
             detected = p >= 0.5f
             drain()
             cutter.window(p)
