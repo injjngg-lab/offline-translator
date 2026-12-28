@@ -833,10 +833,13 @@ class OnDeviceTest {
             val bmp = android.graphics.Bitmap.createBitmap(1280, 960, android.graphics.Bitmap.Config.ARGB_8888)
             val cv = android.graphics.Canvas(bmp)
             cv.drawColor(android.graphics.Color.rgb(250 - seed * 7, 246, 236))
-            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 54f }
-            for (k in 0 until 7) {
+            // 四页排版各不相同（行数、字号、行距、缩进），像翻到另一页菜单
+            val size = floatArrayOf(54f, 64f, 46f, 72f)[seed % 4]
+            val rows = intArrayOf(7, 5, 9, 4)[seed % 4]
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = size }
+            for (k in 0 until rows) {
                 val d = dishes[(seed * 5 + k) % dishes.size]
-                cv.drawText("$d  ${8 + (seed * 3 + k) % 20}.50", 90f + seed * 13, 150f + 110f * k, p)
+                cv.drawText("$d  ${8 + (seed * 3 + k) % 20}.50", 90f + seed * 60, 130f + seed * 25 + size * 2f * k, p)
             }
             return bmp
         }
@@ -897,6 +900,9 @@ class OnDeviceTest {
         val still = out.getJSONObject("still")
         assertTrue("对着同一画面认了 ${still.getInt("recognitions")} 次，应 ≤2", still.getInt("recognitions") <= 2)
         assertTrue("取景没认出菜单的字", still.getInt("blocks") > 0)
+        // 每 1.2 秒换一页：20 秒里应重新认好几次（以前小图只取中心点，换页认不出来，只认了 2 次）
+        val ch = out.getJSONObject("change_1000")
+        assertTrue("换画面 20 秒只认了 ${ch.getInt("recognitions")} 次", ch.getInt("recognitions") >= 4)
     }
 
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */

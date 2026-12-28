@@ -3194,6 +3194,27 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-011P",
+   "date": "2026-12-28",
+   "source": "host-live-gate",
+   "commit": null,
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "live_gate_us_per_call": {
+     "value": 56,
+     "unit": "us",
+     "before": 793,
+     "note": "取景判断（对齐 ±8 + ±3），电脑单线程 300 对小图，结果逐个一致"
+    },
+    "live_gate_emu_us_per_call_before": {
+     "value": 5093,
+     "unit": "us",
+     "note": "模拟器 c5 量尺旧版（对着同一张菜单），新版数字待这次模拟器跑完"
+    }
+   }
   }
  ]
 }
