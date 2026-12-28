@@ -60,6 +60,12 @@
 | 2026-12-27 06:58 | tts-numbers（本机） | [d009j-vi-sid9.jsonl.gz](tts-numbers/d009j-vi-sid9.jsonl.gz) | 记录 | 8 KB |
 | 2026-12-27 02:54 | mt-big（本机） | [report-mtbig-ru-big1.md](mt-big/report-mtbig-ru-big1.md) | 报告 | 1 KB |
 | 2026-12-27 18:12 | fast-tier-d026e（本机） | [fast-tier-report.md](fast-tier-d026e/fast-tier-report.md) | 报告 | 4 KB |
+| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-detail.tar.gz](speech-e2e/bench-d001t-lo-rescue-detail.tar.gz) | 逐条结果 | 1979 KB |
+| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-report.md](speech-e2e/bench-d001t-lo-rescue-report.md) | 报告 | 23 KB |
+| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-summary.json](speech-e2e/bench-d001t-lo-rescue-summary.json) | 汇总 | 13 KB |
+| 2026-12-27 13:21 | hims-asr（本机） | [d001t-big.jsonl.gz](hims-asr/d001t-big.jsonl.gz) | 记录 | 2394 KB |
+| 2026-12-27 13:21 | hims-asr（本机） | [d001t-q.jsonl.gz](hims-asr/d001t-q.jsonl.gz) | 记录 | 377 KB |
+| 2026-12-27 13:21 | hims-asr（本机） | [d001t-report.md](hims-asr/d001t-report.md) | 报告 | 4 KB |
 | 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-ledger.json](lexicon-judge-d009w-r3/lexicon-judge-r3-ledger.json) | 记录 | 0 KB |
 | 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-report.json](lexicon-judge-d009w-r3/lexicon-judge-r3-report.json) | 报告 | 36 KB |
 | 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-verdicts.jsonl.gz](lexicon-judge-d009w-r3/lexicon-judge-r3-verdicts.jsonl.gz) | 记录 | 1380 KB |

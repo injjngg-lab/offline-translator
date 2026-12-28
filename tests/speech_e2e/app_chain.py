@@ -93,7 +93,8 @@ OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 # D-016L：老挝 FastConformer（hims_asr.py pack 打的 NeMo 转写器包，release speech-e2e 的 asr-fastconf-lao.tar.bz2）。
 # 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测 → d016l-lo-fc 过关，已是老挝语不够安静那一路的默认
 # （App: ModelCatalog.ASR_LO_FC / noisyAsrPackFor；安静那路由 QUIET_PACKS 管）。回到旧的泰语 Zipformer：E2E_ASR_OVERRIDE="lo:sherpa-onnx-zipformer-thai-2024-06-20"。
-REL_NEMO_CANDS = {"fastconf-lao"}
+M_LO_RESCUE = "phon-fc-lao"   # App: ModelCatalog.ASR_LO_RESCUE（D-001T 老挝语没出字时再听用）
+REL_NEMO_CANDS = {"fastconf-lao", M_LO_RESCUE}
 # D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
 EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM 同值）
@@ -274,6 +275,8 @@ def models_needed(lang, tiers=("standard", "high"), auto=True):
             s.update((alt, judge))
     if M_XM_ZH in s:
         s.add(M_SENSEVOICE)   # 只听出一两个字时复核用（ZhRescue）
+    if M_TINY_LO in s and lang == "lo":
+        s.add(M_LO_RESCUE)   # 没出字时再听用（TinyText.loNeedsRescue）
     if auto:
         partner = "en" if lang == "zh" else "zh"
         if lang in WHISPER_LID_LANGS:
@@ -588,6 +591,30 @@ def ko_rescue_better(tiny, sense):
     """App: TinyText.koRescueBetter：补听结果比原来字多、至少两个字、一半以上是韩文才用"""
     n = sum(c.isalnum() for c in sense)
     return n >= 2 and n > sum(c.isalnum() for c in tiny) and sum("\uac00" <= c <= "\ud7a3" for c in sense) * 2 >= n
+
+
+LO_RESCUE_MIN_CHARS = 16
+
+
+def _lao_chars(s):
+    return sum("\u0e80" <= c <= "\u0eff" for c in s)
+
+
+def lo_needs_rescue(text):
+    """D-001T 老挝语再听（App: TinyText.loNeedsRescue）：TinyASR 整段没出老挝文时换老挝语 FastConformer 再听"""
+    return _lao_chars(text) == 0
+
+
+def lo_rescue_better(alt):
+    """App: TinyText.loRescueBetter：再听的结果至少 16 个老挝文字符才用（只有噪声时冒出来的多是短句）"""
+    return _lao_chars(alt) >= LO_RESCUE_MIN_CHARS
+
+
+def lo_rescue(text, wav, fc):
+    if fc is None or not lo_needs_rescue(text):
+        return text
+    alt, _ = decode(fc, wav)
+    return alt if lo_rescue_better(alt) else text
 
 
 def ko_rescue(text, wav, sv):

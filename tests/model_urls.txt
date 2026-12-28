@@ -28,6 +28,7 @@ asr-lid-whisper-base	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr
 tts-lo-mms	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/vits-mms-lao.tar.bz2
 asr-lo-omni300	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-omni300-laoft.tar.bz2
 asr-lo-fastconf	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-fastconf-lao.tar.bz2
+asr-lo-phon	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-phon-fc-lao.tar.bz2
 asr-ko-tiny	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/asr-tiny-ko.tar.bz2
 asr-lo-tiny	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/asr-tiny-thlo.tar.bz2
 asr-ru-gigaam4	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-ru-gigaam4.tar.bz2

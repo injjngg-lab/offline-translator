@@ -407,6 +407,17 @@ object ModelCatalog {
         noteZh = trKey("许可 GPL-3.0（dkaraush/tinyasr）"),
     )
 
+    /**
+     * D-001T 老挝语“没出字时再听一遍”用的识别模型（用户 12-27 选“加上，默认开”）：Phonepadith 老挝语 FastConformer 转写器
+     * （stt_laos_fastconformer_transducer_large，114M，NeMo 导出 int8，和 [ASR_LO_FC] 同一种结构）。只在 [ASR_LO_TINY]
+     * 整段不出字时用（见 asr/TinyText.loNeedsRescue），平时不跑。默认在后台补下（[asrExtrasFor]），没下载就和原来一样。
+     */
+    val ASR_LO_RESCUE = ModelPack(
+        "asr-lo-phon", trKey("语音识别：老挝语没听出字时再听一遍用"), 110,
+        listOf(e2e("asr-phon-fc-lao.tar.bz2")),
+        noteZh = trKey("模型许可见作者页面（Phonepadith/stt_laos_fastconformer_transducer_large），仅记录"),
+    )
+
     /** TinyASR 在这台手机上用不了（库加载不了、模型读不出来，或上次加载时崩过）：韩语、老挝语退回原来的模型 */
     @Volatile var tinyBroken = false
 
@@ -620,7 +631,7 @@ object ModelCatalog {
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_ZH_XM.id -> AsrKind.ZIPFORMER_CTC
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_RU_HQ.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id, ASR_RU.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
@@ -972,6 +983,7 @@ object ModelCatalog {
         if (Lang.EN in langs && tier == QualityTier.HIGH) add(ASR_EN_VNX)
         // D-035L 收尾：高质量档普通话录音安静时也用小米（SpeechRecognizer.routed），两档都默认一起下
         if (Lang.ZH in langs) add(ASR_ZH_XM)
+        if (Lang.LO in langs && !tinyBroken) add(ASR_LO_RESCUE)   // D-001T：老挝语没出字时再听用，两档都下
     }
 
     /**

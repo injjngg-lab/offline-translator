@@ -171,14 +171,14 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        // D-001Y：韩语、老挝语用 TinyASR；老挝语原来的三个包（asr-th、asr-lo-omni300、asr-lo-fastconf）只作兜底，不再默认下载
-        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base", "asr-ru-gigaam4").toSet(),
+        // D-001Y：韩语、老挝语用 TinyASR；老挝语原来的三个包（asr-th、asr-lo-omni300、asr-lo-fastconf）只作兜底，不再默认下载；D-001T：asr-lo-phon = 老挝语没出字时再听用
+        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ru-gigaam4").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
         // asr-zh-xiaomi：高质量档普通话录音安静时用它（D-035L 收尾）
         assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {
