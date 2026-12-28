@@ -4,18 +4,31 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-adult.md](adult-eval/d024-rep-adult.md) | 记录 | 1 KB |
-| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-adult.jsonl.gz](adult-eval/d024-rep-adult.jsonl.gz) | 记录 | 423 KB |
-| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-zhen.md](adult-eval/d024-rep-zhen.md) | 记录 | 1 KB |
-| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-zhen.jsonl.gz](adult-eval/d024-rep-zhen.jsonl.gz) | 记录 | 141 KB |
-| 2026-12-27 06:59 | adult-eval（本机） | [d024-c5-blind.jsonl.gz](adult-eval/d024-c5-blind.jsonl.gz) | 记录 | 11 KB |
-| 2026-12-27 06:59 | adult-eval（本机） | [d024-c5-context.md](adult-eval/d024-c5-context.md) | 记录 | 1 KB |
+| 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.md](tts-compare/tts-compare-number-reading.md) | 记录 | 3 KB |
+| 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.jsonl.gz](tts-compare/tts-compare-number-reading.jsonl.gz) | 记录 | 154 KB |
+| 2026-12-27 18:12 | fast-tier-d026e（本机） | [fast-tier-report.md](fast-tier-d026e/fast-tier-report.md) | 报告 | 4 KB |
+| 2026-12-27 17:04 | tts-compare（本机） | [tts-port-emulator-perf.json](tts-compare/tts-port-emulator-perf.json) | 耗时 | 9 KB |
+| 2026-12-27 12:01 | tts-compare（本机） | [tts-compare-app-port.md](tts-compare/tts-compare-app-port.md) | 记录 | 3 KB |
+| 2026-12-27 10:50 | tts-compare（本机） | [tts-compare-thai-app-g2p-rows.jsonl.gz](tts-compare/tts-compare-thai-app-g2p-rows.jsonl.gz) | 记录 | 196 KB |
+| 2026-12-27 10:50 | tts-compare（本机） | [tts-compare-thai-app-g2p.md](tts-compare/tts-compare-thai-app-g2p.md) | 记录 | 1 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-full-200-rows.jsonl.gz](tts-compare/tts-compare-full-200-rows.jsonl.gz) | 记录 | 1054 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-full-200-summary.json](tts-compare/tts-compare-full-200-summary.json) | 汇总 | 299 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-full-200.md](tts-compare/tts-compare-full-200.md) | 记录 | 3 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-quick-30-rows.jsonl.gz](tts-compare/tts-compare-quick-30-rows.jsonl.gz) | 记录 | 127 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-quick-30-summary.json](tts-compare/tts-compare-quick-30-summary.json) | 汇总 | 51 KB |
+| 2026-12-27 09:45 | tts-compare（本机） | [tts-compare-quick-30.md](tts-compare/tts-compare-quick-30.md) | 记录 | 3 KB |
 | 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-f1-normal200.jsonl.gz](tts-numbers/d008j-th-vachana-f1-normal200.jsonl.gz) | 记录 | 48 KB |
 | 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-m1-normal200.jsonl.gz](tts-numbers/d008j-th-vachana-m1-normal200.jsonl.gz) | 记录 | 49 KB |
 | 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-num_f_1-raw.jsonl.gz](tts-numbers/d008j-th-vachana-num_f_1-raw.jsonl.gz) | 记录 | 15 KB |
 | 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-num_f_1-sp.jsonl.gz](tts-numbers/d008j-th-vachana-num_f_1-sp.jsonl.gz) | 记录 | 15 KB |
 | 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-num_m_1-raw.jsonl.gz](tts-numbers/d008j-th-vachana-num_m_1-raw.jsonl.gz) | 记录 | 15 KB |
 | 2026-12-27 07:47 | tts-numbers（本机） | [d008j-th-vachana-num_m_1-sp.jsonl.gz](tts-numbers/d008j-th-vachana-num_m_1-sp.jsonl.gz) | 记录 | 15 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-adult.jsonl.gz](adult-eval/d024-rep-adult.jsonl.gz) | 记录 | 423 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-adult.md](adult-eval/d024-rep-adult.md) | 记录 | 1 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-zhen.jsonl.gz](adult-eval/d024-rep-zhen.jsonl.gz) | 记录 | 141 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-rep-zhen.md](adult-eval/d024-rep-zhen.md) | 记录 | 1 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-c5-blind.jsonl.gz](adult-eval/d024-c5-blind.jsonl.gz) | 记录 | 11 KB |
+| 2026-12-27 06:59 | adult-eval（本机） | [d024-c5-context.md](adult-eval/d024-c5-context.md) | 记录 | 1 KB |
 | 2026-12-27 06:58 | tts-numbers（本机） | [d008j-report.md](tts-numbers/d008j-report.md) | 报告 | 3 KB |
 | 2026-12-27 06:58 | tts-numbers（本机） | [d008j-en-raw.jsonl.gz](tts-numbers/d008j-en-raw.jsonl.gz) | 记录 | 14 KB |
 | 2026-12-27 06:58 | tts-numbers（本机） | [d008j-en-spoken.jsonl.gz](tts-numbers/d008j-en-spoken.jsonl.gz) | 记录 | 15 KB |

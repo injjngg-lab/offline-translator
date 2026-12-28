@@ -67,7 +67,7 @@ class OnDeviceTest {
             s.onlineEnabled = false
             s.threads = 4
             s.onboarded = true
-            // CI 只准备标准档模型（越南语 Zipformer 30M、中文 Matcha 在内；高质量档大模型和可选的泰语 MMS 不进 CI）
+            // CI 只准备标准档模型（越南语 Zipformer 30M、中文小雅在内；高质量档大模型和可选的泰语 MMS 不进 CI）
             s.qualityTier = QualityTier.STANDARD
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
@@ -332,7 +332,7 @@ class OnDeviceTest {
 
     @Test
     fun d_synthesizeAllOfflineVoices() {
-        // 泰语默认用系统朗读（CI 不放可选的 MMS 泰语包）；中文用 Matcha zh-en，英/日/越用 Supertonic
+        // 泰语 MakHam 单独在 d1 里测；中文用 Piper 小雅，英/日/越用 Supertonic
         for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI, Lang.KO)) {
             val t = System.currentTimeMillis()
             val n = app.controller.speaker.synthesize(
@@ -340,6 +340,137 @@ class OnDeviceTest {
                     Lang.VI to "Xin chào, chào mừng.", Lang.KO to "안녕하세요, 환영합니다.")[lang]!!, lang)
             log("TTS $lang samples=$n (${System.currentTimeMillis() - t} ms)")
             assertTrue("朗读没有生成声音：$lang", n > 8000)
+        }
+    }
+
+    @Test
+    fun d1_thaiMakhamVoice() {
+        // D-002R 泰语 MakHam：手机上的正则引擎和电脑上的不是同一个，先核对读音转换和电脑对照版（tests/bench/thai_g2p.py）一致，
+        // 再真合成（模型直接用 onnxruntime 跑，不经 sherpa）
+        val g = app.assets.open("tts/th-g2p.tsv.gz.dat").use { com.offlinetranslator.app.tts.ThaiG2p(it) }
+        assertEquals(
+            "raː→.kʰaː→ nɯŋ↓ pʰan→ sɔːŋ↗ rɔːj↑.haː↘.sip↓ baːt↓ lot↑ jiː↘.sip↓ pɤː→.sen→ tʰiaw↘.bin→ siː→ ʔeː→ nɯŋ↓ sɔːŋ↗ saːm↗ " +
+                "weː→.laː→ sip↓ siː↓ naː→.li↑.kaː→ saːm↗.sip↓ naː→.tʰiː→",
+            g.phonemes("ราคา 1,250 บาท ลด 20% เที่ยวบิน CA123 เวลา 14:30 น."),
+        )
+        assertEquals("dek↓ dek↓ paj→ roːŋ→.rian→ kap↓ kʰun→ ʨɛk↓", g.phonemes("เด็กๆ ไปโรงเรียนกับคุณแจ็ค"))
+        assertTrue("泰语应有离线朗读（MakHam）", app.controller.speaker.hasOfflineVoice(Lang.TH))
+        for (text in listOf("สวัสดีครับ ยินดีต้อนรับ", "ราคา 250 บาท เที่ยวบิน CA123 ออกเวลา 14:30 น.")) {
+            val t = System.currentTimeMillis()
+            val n = app.controller.speaker.synthesize(text, Lang.TH)
+            log("TTS TH MakHam samples=$n (${System.currentTimeMillis() - t} ms) $text")
+            assertTrue("泰语朗读没有生成声音", n > 24000)
+        }
+        // 可选的男声 Vachana：同一套读音转换，另一种符号写法
+        val male = ModelCatalog.TTS_TH_M
+        assertTrue("CI 没有放好模型：${male.id}", app.models.isInstalled(male))
+        assertEquals("sa\u0300wa\u0300tdiː kʰra\u0301p", g.vachanaSymbols("สวัสดีครับ"))
+        val voice = com.offlinetranslator.app.tts.VachanaVoice(app.models.findFile(male) { it.name.endsWith(".onnx") }!!.path, 2, g)
+        try {
+            val t = System.currentTimeMillis()
+            val n = voice.generate("สวัสดีครับ ยินดีต้อนรับ ราคา 250 บาท", com.k2fsa.sherpa.onnx.GenerationConfig(sid = 0, speed = 1f), null)
+            log("TTS TH Vachana samples=$n (${System.currentTimeMillis() - t} ms)")
+            assertTrue("泰语男声没有生成声音", n > 22050)
+        } finally {
+            voice.release()
+        }
+    }
+
+    @Test
+    fun d1_englishNanoEdgeVoice() {
+        // D-002R 英语 nano-edge：切词规则是几十条正则，手机上的正则引擎和电脑上的不是同一个，
+        // 先核对读音符号和词性跟电脑对照版（tests/bench/en_g2p.py --expected 的同一批句子）一致，再真合成
+        val pack = ModelCatalog.TTS_EN
+        assertTrue("CI 没有放好模型：${pack.id}", app.models.isInstalled(pack))
+        val dir = app.models.findFile(pack) { it.name == "text_encoder.onnx" }!!.parentFile!!
+        val t0 = System.currentTimeMillis()
+        val voice = com.offlinetranslator.app.tts.NanoEdgeVoice(dir, dir, 2) { "af_heart" }
+        log("TTS EN nano-edge 加载 ${System.currentTimeMillis() - t0} ms")
+        try {
+            val expected = listOf(
+            "Hello there. How are you?" to
+                "həlˈO ðˈɛɹ. hˌW ɑɹ ju? ## UH RB . WRB VBP PRP .",
+            "I read the book yesterday, and I will read it again." to
+                "ˌI ɹˈɛd ðə bˈʊk jˈɛstəɹdˌA, ænd ˌI wɪl ɹˈid ɪt əɡˈɛn. ## PRP VBP DT NN NN , CC PRP MD VB PRP RB .",
+            "The flight CA123 leaves at 7:45 from gate B12." to
+                "ðə flˈIt sˌiˈA wˈʌn twˈɛnti θɹˈi lˈivz æt sˈɛvən:fˈɔɹTi fˈIv fɹʌm ɡˈAt bˈi twˈɛlv. ## DT NN NNS VBZ IN CD IN NNP NNP .",
+            "It costs \$12.50, about 20% off." to
+                "ˌɪt kˈɔsts twˈɛlv dˈɑləɹz ænd fˈɪfti sˈɛnts, əbˈWt twˈɛnti pəɹsˈɛnt ˈɔf. ## PRP VBZ \$ CD , RB CD RB .",
+            "She's used to it, but he used a knife." to
+                "ʃˌiz jˈuzd tʊ ɪt, bˌʌt hi jˈuzd ɐ nˈIf. ## PRP VBN IN PRP , CC PRP VBD DT NN .",
+            "Dr. Smith moved to the U.S. in 1998." to
+                "dˈɑktəɹ smˈɪθ mˈuvd tə ðə jˌuˈɛs ɪn nˌIntˈin nˈIndi ˈAt. ## NNP NNP VBD IN DT NNP IN CD .",
+            "Wi-Fi isn't working on my iPhone." to
+                "wˈIfˌI ˈɪzᵊnt wˈɜɹkɪŋ ˌɔn mI ˈIfˌOn. ## NNP RB VBG IN PRP\$ NNP .",
+            "McDonald's is on the 3rd floor." to
+                "məkdˈɑnəldz ɪz ˌɔn ðə θˈɜɹd flˈɔɹ. ## NNP VBZ IN DT JJ NN .",
+            )
+            for ((text, want) in expected) assertEquals(text, want, voice.describe(text))
+        } finally {
+            voice.release()
+        }
+        assertTrue("英语应有离线朗读（nano-edge）", app.controller.speaker.hasOfflineVoice(Lang.EN))
+        for (text in listOf("Hello, welcome.", "The flight CA123 leaves at 7:45 from gate B12. It costs \$12.50, about 20% off.")) {
+            val t = System.currentTimeMillis()
+            val n = app.controller.speaker.synthesize(text, Lang.EN)
+            log("TTS EN nano-edge samples=$n (${System.currentTimeMillis() - t} ms) $text")
+            // 24 kHz：短句至少半秒，长句至少 3 秒
+            assertTrue("英语朗读没有生成声音", n > if (text.length < 20) 12000 else 72000)
+        }
+    }
+
+    @Test
+    fun d1_vietnameseVietTinyVoice() {
+        // D-002R 越南语 VietTiny：读音转换里上百条正则，手机上的正则引擎和电脑上的不是同一个，
+        // 先核对“写成词之后的样子”和读音符号跟电脑对照版（tests/bench/vi_g2p.py --expected 的前 10 句）一致，再真合成
+        val pack = ModelCatalog.TTS_VI
+        assertTrue("CI 没有放好模型：${pack.id}", app.models.isInstalled(pack))
+        val dir = app.models.findFile(pack) { it.name == "viettiny_int8.onnx" }!!.parentFile!!
+        val t0 = System.currentTimeMillis()
+        val voice = com.offlinetranslator.app.tts.VietTinyVoice(dir, 2) { "hai_dang" }
+        log("TTS VI VietTiny 加载 ${System.currentTimeMillis() - t0} ms")
+        try {
+            val expected = listOf(
+            "Xin chào, rất vui được gặp bạn." to
+                "xin chào, rất vui được gặp bạn. ## sˈin tʃˈaː2w, ɹˈəɜt̪ vˈuj ɗˌyə6c ɣˈa6p bˈaː6n.",
+            "Giá vé là 1.250.000 đồng, giảm 20%." to
+                "giá vé là một triệu hai trăm năm mươi nghìn đồng, giảm hai mươi phần trăm. ## zˈaːɜ vˈɛɜ lˌaː2 mˈo6t̪ tʃˈiɛ6w hˈaːj tʃˈam nˈam mˈyəj ŋˈi2n ɗˈo2ŋ, zˈaː4m hˈaːj mˈyəj fˈə2n tʃˈam.",
+            "Chuyến bay VN123 cất cánh lúc 14:30 ngày 25/12/2026." to
+                "chuyến bay việt nam một trăm hai mươi ba cất cánh lúc mười bốn giờ ba mươi phút ngày hai mươi lăm tháng mười hai năm hai nghìn không trăm hai mươi sáu. ## tʃwˈiɛɜn bˈaj vˈiɛ6t̪ nˈaːm mˈo6t̪ tʃˈam hˈaːj mˈyəj bˈaː kˈəɜt̪ kˈe-ɜɲ lˌuɜc mˈyə2j bˈoɜn zˈəː2 bˈaː mˈyəj fˈuɜt̪ ŋˈa2j hˈaːj mˈyəj lˈam tˈaːɜŋ mˈyə2j hˈaːj nˈam hˈaːj ŋˈi2n xˌoŋ tʃˈam hˈaːj mˈyəj sˈaɜw.",
+            "Số điện thoại của tôi là 0912 345 678." to
+                "số điện thoại của tôi là không chín một hai ba trăm bốn mươi lăm sáu trăm bảy mươi tám. ## sˈoɜ ɗˈiɛ6n twˈaː6j kˌuə4 t̪ˈoj lˌaː2 xˌoŋ tʃˈiɜn mˈo6t̪ hˈaːj bˈaː tʃˈam bˈoɜn mˈyəj lˈam sˈaɜw tʃˈam bˈa4j mˈyəj t̪ˈaːɜm.",
+            "Tôi dùng iPhone và Wi-Fi ở khách sạn." to
+                "tôi dùng i phone và wi fi ở khách sạn. ## t̪ˈoj zˈu2ŋ ˈaɪ fˈoʊn vˌaː2 wˈaɪ fˌaɪ ˈəː4 xˈe-ɜc sˈaː6n.",
+            "TP. HCM cách Hà Nội khoảng 1.700 km." to
+                "thành phố hồ chí minh cách hà nội khoảng một nghìn bảy trăm ki lô mét. ## tˈe-2ɲ fˈoɜ hˈo2 tʃˈiɜ mˈiɲ kˈe-ɜc hˈaː2 nˈo6j xwˌaː4ŋ mˈo6t̪ ŋˈi2n bˈa4j tʃˈam kˈi lˈo mˈɛɜt̪.",
+            "Học sinh lớp 5 học máy in 3D." to
+                "học sinh lớp năm học máy in ba đê. ## hˈɔ6k sˈiɲ lˈəːɜp nˈam hˈɔ6k mˈaɜj ˈin bˈaː ɗˈe.",
+            "I read the book yesterday. It costs \$12.50." to
+                "i read the book yesterday. it costs mười hai chấm năm không §usd. ## ˈaɪ ɹˈɛd ðə bˈʊk jˈɛstɚdˌeɪ. | ɪt kˈɔsts mˈyə2j hˈaːj tʃˈəɜm nˈam xˌoŋ jˈuː ˈɛs dˈiː.",
+            "Nhiệt độ hôm nay là 32°C, độ ẩm 75%." to
+                "nhiệt độ hôm nay là ba mươi hai độ xê, độ ẩm bảy mươi lăm phần trăm. ## ɲˈiɛ6t̪ ɗˈo6 hˈom nˈaj lˌaː2 bˈaː mˈyəj hˈaːj ɗˈo6 sˈe, ɗˈo6 ˈə4m bˈa4j mˈyəj lˈam fˈə2n tʃˈam.",
+            "Anh ấy cao 1m75, nặng 68kg." to
+                "anh ấy cao một mét bảy mươi lăm, nặng sáu mươi tám ki lô gam. ## ˈe-ɲ ˈəɪɜ kˈaːw mˈo6t̪ mˈɛɜt̪ bˈa4j mˈyəj lˈam, nˈa6ŋ sˈaɜw mˈyəj t̪ˈaːɜm kˈi lˈo ɣˈaːm.",
+            )
+            for ((text, want) in expected) assertEquals(text, want, voice.describe(text))
+            // 词典里没有的词交给按字母猜读音的小模型（电脑上同一个模型给的是这两个结果）
+            assertTrue(voice.describe("Tôi xem tivi ở Vincom.").endsWith("## t̪ˈoj sˈɛm tˈɪvi ˈəː4 vˈɪŋkɑːm."))
+            // 语速：1.5 倍出来的声音明显短
+            val cfg = { speed: Float -> com.k2fsa.sherpa.onnx.GenerationConfig(sid = 0, speed = speed) }
+            val normal = voice.generate("Xin chào, rất vui được gặp bạn.", cfg(1f), null)
+            val fast = voice.generate("Xin chào, rất vui được gặp bạn.", cfg(1.5f), null)
+            log("TTS VI VietTiny 语速 1.0=$normal 1.5=$fast")
+            assertTrue("越南语 1.5 倍语速没有变快：$normal → $fast", fast < normal * 0.85)
+        } finally {
+            voice.release()
+        }
+        assertTrue("越南语应有离线朗读（VietTiny）", app.controller.speaker.hasOfflineVoice(Lang.VI))
+        for (text in listOf("Xin chào, rất vui được gặp bạn.", "Chuyến bay VN123 cất cánh lúc 14:30. Giá vé là 1.250.000 đồng, giảm 20%.")) {
+            val t = System.currentTimeMillis()
+            val n = app.controller.speaker.synthesize(text, Lang.VI)
+            log("TTS VI VietTiny samples=$n (${System.currentTimeMillis() - t} ms) $text")
+            // 24 kHz：短句至少 1 秒，长句至少 5 秒
+            assertTrue("越南语朗读没有生成声音", n > if (text.length < 40) 24000 else 120000)
         }
     }
 
