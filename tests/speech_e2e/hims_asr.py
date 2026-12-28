@@ -1360,12 +1360,17 @@ def pct(a, b):
 
 def cmd_report(a):
     """输入按时间先后排：同一语言+候选只用最后出现它的那个文件里的结果（重跑的候选整组替换）"""
+    import text_fix
     recs = []
     for fi, f in enumerate(a.inputs):
         for l in open(f, encoding="utf-8"):
             if l.strip():
                 r = json.loads(l)
                 if "cand" in r and "lang" in r:
+                    if r.get("type") == "row":   # E5：旧结果也按修正表换参考文字重算，修不了的跳过
+                        r = text_fix.fix_row(r)
+                        if r is None:
+                            continue
                     recs.append((fi, r))
     # 只看识别结果（row/meta）决定用哪个文件；下载日志（fetch-*.jsonl）总排在后面，以前把识别结果整组顶掉了（报告全是“没有结果”）
     latest = {}
@@ -1452,10 +1457,12 @@ def cmd_report(a):
                "“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），"
                "**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。", ""]
         crow = [r for r in all_rows if r["lang"] == lang]
-        conds = [cd for cd in ("clean", "phone", "noisy") if any(r.get("cond", "clean") == cd for r in crow)]
+        # G7（12-27）：小声两栏 quiet6 / quiet12 跑了就一起列（小米普通话这类对音量敏感的模型选型时要看）
+        conds = [cd for cd in ("clean", "phone", "noisy", "quiet6", "quiet12") if any(r.get("cond", "clean") == cd for r in crow)]
         if len(conds) > 1:
             snrs = sorted({r["snr"] for r in crow if r.get("cond") == "noisy" and r.get("snr") is not None}, reverse=True)
-            md += ["### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）", "",
+            md += ["### 各种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换；"
+                   "quiet6 / quiet12 = 人声压低 6 / 12 dB、话筒本底噪声不变，不放大）", "",
                    "| 候选 | " + " | ".join(conds) + " | " + " | ".join(f"noisy {x} dB" for x in snrs) + " | 实时率（含降噪） |",
                    "|" + "---|" * (len(conds) + len(snrs) + 2)]
             summary.setdefault(lang + "_conds", {})

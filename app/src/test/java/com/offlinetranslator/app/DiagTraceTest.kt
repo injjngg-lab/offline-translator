@@ -91,6 +91,23 @@ class DiagTraceTest {
         root.deleteRecursively()
     }
 
+    /** 亲密模式下（M6）新加的记录也不留原话：识别原样的字、切口留字、送进翻译模型和出来的内容都只剩字数 */
+    @Test fun intimateModeScrubsNewTextFields() {
+        val p = com.offlinetranslator.app.core.IntimatePrivacy
+        val rows = listOf(
+            AsrTrace.decoded(1, "m", "zh", 16000, "你好", arrayOf("你", "好"), floatArrayOf(0.1f, 0.2f), 5),
+            AsrTrace.piece(1, arrayOf("你", "好"), floatArrayOf(0.1f, 3.2f), 3.0, 6.0, 3.0, 3.0, 0.0, "好", "你"),
+            MtTrace.promptFields("把这句翻成英文：你好", "").first,
+            mapOf("input" to "你好", "ctxSource" to "前文", "ctxTarget" to "context", "out" to "hello", "latest" to "你好", "promptTail" to "你好"),
+            DiagFlag.row(1, "asr", "zh", "en", "你好", "hello"),
+        )
+        try {
+            p.on.value = true
+            for (r in rows) for ((k, v) in p.scrub(r)) if (v is String && k !in setOf("model", "lang", "type", "from", "to"))
+                assertTrue("$k 没去掉原话：$v", v.startsWith(p.SCRUBBED) || v.isEmpty())
+        } finally { p.on.value = false }
+    }
+
     @Test fun flagRowAndTypes() {
         assertEquals(listOf("asr", "mt", "missed", "slow"), DiagFlag.TYPES)
         val m = DiagFlag.row(12, "missed", "zh", "en", "原文", "译文")

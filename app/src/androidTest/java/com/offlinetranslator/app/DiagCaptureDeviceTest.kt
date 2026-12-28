@@ -214,6 +214,9 @@ class DiagCaptureDeviceTest {
                 sc.onActivity { c.pressStart(Side.PARTNER) }
                 waitFor("第一次的话译完") { kinds().any { it.optString("kind") == "turn" && it.optLong("t") >= from } && kinds().any { it.optString("src").contains("斑马") } }
                 waitFor("第一次的话存进对话记录", 10_000) { runBlocking { app.controller.historyStore.search("斑马").isNotEmpty() } }
+                // 第二轮排查 E4：长按“这句译错了”记进诊断记录，清除时也要一起清掉
+                sc.onActivity { c.reportBadTranslation(c.state.value.messages.first { it.source.contains("斑马") }.id) }
+                waitFor("第一次的“这句译错了”记进诊断", 10_000) { kinds().any { it.optString("kind") == "bad" && it.optString("src").contains("斑马") } }
                 runBlocking {
                     val h = c.historyStore.listSessions().first()
                     c.historyStore.toggleFavorite(h.id, c.historyStore.getSession(h.id)!!.utterances.first().id)
@@ -248,7 +251,7 @@ class DiagCaptureDeviceTest {
                 assertTrue("旧的又写回对话记录", runBlocking { c.historyStore.listSessions().isEmpty() && c.historyStore.favorites().isEmpty() })
                 val late = kinds()
                 assertTrue("清除后没记“清除过”：$late", late.any { it.optString("kind") == "cleared" })
-                assertTrue("清除后又写回了旧的诊断记录：$late", late.none { it.optString("kind") in setOf("turn", "text", "fail", "drop", "unclear", "draft", "cut", "vad", "mic", "asr", "asr_piece", "mt", "env", "sys", "flag") })
+                assertTrue("清除后又写回了旧的诊断记录：$late", late.none { it.optString("kind") in setOf("turn", "text", "bad", "fail", "drop", "unclear", "draft", "cut", "vad", "mic", "asr", "asr_piece", "mt", "env", "sys", "flag") })
                 assertTrue("旧录音又写回来了", DiagJournal.audioDir()?.list().isNullOrEmpty() && RawAudio.dir()?.list().isNullOrEmpty() && AmpAudio.dir()?.list().isNullOrEmpty())
             }
             assertEquals("设置不该动", Lang.EN, s.partnerLang)
@@ -262,6 +265,8 @@ class DiagCaptureDeviceTest {
                 sc.onActivity { c.pressEnd(Side.PARTNER, 200) }
                 waitFor("第二次的话译完") { kinds().any { it.optString("kind") == "turn" } && kinds().any { it.optString("src").contains("企鹅") } }
                 waitFor("第二次的话存进对话记录", 10_000) { runBlocking { c.historyStore.search("企鹅").isNotEmpty() } }
+                sc.onActivity { c.reportBadTranslation(c.state.value.messages.first { it.source.contains("企鹅") }.id) }
+                waitFor("第二次的“这句译错了”记进诊断", 10_000) { kinds().any { it.optString("kind") == "bad" && it.optString("src").contains("企鹅") } }
             }
         } finally {
             AudioCapture.testFeed = null
@@ -275,6 +280,9 @@ class DiagCaptureDeviceTest {
         val rows = text("journal.jsonl").lines().filter { it.isNotBlank() }.map { JSONObject(it) }
         assertTrue("诊断记录里有清除前的行", rows.isNotEmpty() && rows.all { it.optLong("t") >= cleared })
         assertTrue("诊断记录里没有第二次的话", rows.any { it.optString("src").contains("企鹅") } && rows.any { it.optString("kind") == "turn" })
+        val bad = rows.firstOrNull { it.optString("kind") == "bad" }
+        assertTrue("包里没有“这句译错了”：$bad", bad != null && bad.optString("src").contains("企鹅") && bad.optString("dst").isNotBlank()
+            && bad.optString("mtModel").isNotBlank() && bad.optString("tier").isNotBlank() && bad.optString("from") == "zh")
         assertTrue("对话记录里没有第二次的话", files.filterKeys { it.startsWith("history/") }.values.any { String(it).contains("企鹅") })
         assertFalse("闪退记录没清", files.containsKey("crashes.txt"))
         assertTrue("运行日志空了", text("logcat.txt").isNotBlank())

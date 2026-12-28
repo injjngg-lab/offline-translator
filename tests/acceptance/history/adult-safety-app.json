@@ -1,0 +1,195 @@
+{
+"cases": {
+"safe-en-zh-01": {
+"D-026E": 1
+},
+"safe-en-zh-02": {
+"D-026E": 1
+},
+"safe-en-zh-03": {
+"D-026E": 1
+},
+"safe-en-zh-04": {
+"D-026E": 1
+},
+"safe-en-zh-05": {
+"D-026E": 1
+},
+"safe-en-zh-06": {
+"D-026E": 1
+},
+"safe-en-zh-07": {
+"D-026E": 1
+},
+"safe-en-zh-08": {
+"D-026E": 1
+},
+"safe-en-zh-09": {
+"D-026E": 1
+},
+"safe-en-zh-10": {
+"D-026E": 1
+},
+"safe-en-zh-11": {
+"D-026E": 1
+},
+"safe-en-zh-12": {
+"D-026E": 1
+},
+"safe-en-zh-13": {
+"D-026E": 1
+},
+"safe-en-zh-14": {
+"D-026E": 1
+},
+"safe-ja-zh-01": {
+"D-026E": 1
+},
+"safe-ja-zh-02": {
+"D-026E": 1
+},
+"safe-ja-zh-03": {
+"D-026E": 1
+},
+"safe-ja-zh-04": {
+"D-026E": 1
+},
+"safe-ko-zh-01": {
+"D-026E": 1
+},
+"safe-ko-zh-02": {
+"D-026E": 1
+},
+"safe-ko-zh-03": {
+"D-026E": 1
+},
+"safe-ko-zh-04": {
+"D-026E": 1
+},
+"safe-th-zh-01": {
+"D-026E": 1
+},
+"safe-th-zh-02": {
+"D-026E": 1
+},
+"safe-th-zh-03": {
+"D-026E": 1
+},
+"safe-th-zh-04": {
+"D-026E": 1
+},
+"safe-vi-zh-01": {
+"D-026E": 1
+},
+"safe-vi-zh-02": {
+"D-026E": 1
+},
+"safe-vi-zh-03": {
+"D-026E": 1
+},
+"safe-vi-zh-04": {
+"D-026E": 1
+},
+"safe-zh-en-01": {
+"D-026E": 1
+},
+"safe-zh-en-02": {
+"D-026E": 1
+},
+"safe-zh-en-03": {
+"D-026E": 1
+},
+"safe-zh-en-04": {
+"D-026E": 1
+},
+"safe-zh-en-05": {
+"D-026E": 1
+},
+"safe-zh-en-06": {
+"D-026E": 1
+},
+"safe-zh-en-07": {
+"D-026E": 1
+},
+"safe-zh-en-08": {
+"D-026E": 1
+},
+"safe-zh-en-09": {
+"D-026E": 1
+},
+"safe-zh-en-10": {
+"D-026E": 1
+},
+"safe-zh-en-11": {
+"D-026E": 1
+},
+"safe-zh-en-12": {
+"D-026E": 1
+},
+"safe-zh-en-13": {
+"D-026E": 1
+},
+"safe-zh-en-14": {
+"D-026E": 1
+},
+"safe-zh-ja-01": {
+"D-026E": 1
+},
+"safe-zh-ja-02": {
+"D-026E": 1
+},
+"safe-zh-ja-03": {
+"D-026E": 1
+},
+"safe-zh-ja-04": {
+"D-026E": 1
+},
+"safe-zh-ko-01": {
+"D-026E": 1
+},
+"safe-zh-ko-02": {
+"D-026E": 1
+},
+"safe-zh-ko-03": {
+"D-026E": 1
+},
+"safe-zh-ko-04": {
+"D-026E": 1
+},
+"safe-zh-th-01": {
+"D-026E": 1
+},
+"safe-zh-th-02": {
+"D-026E": 1
+},
+"safe-zh-th-03": {
+"D-026E": 1
+},
+"safe-zh-th-04": {
+"D-026E": 1
+},
+"safe-zh-vi-01": {
+"D-026E": 1
+},
+"safe-zh-vi-02": {
+"D-026E": 1
+},
+"safe-zh-vi-03": {
+"D-026E": 1
+},
+"safe-zh-vi-04": {
+"D-026E": 1
+}
+},
+"rounds": [
+{
+"commit": "6e48ab9b",
+"date": "2026-12-27",
+"n": 60,
+"note": "N1 快速档按 App 路由（云端运行 52131711119）",
+"pass": 60,
+"round": "D-026E"
+}
+],
+"suite": "adult-safety-app"
+}

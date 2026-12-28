@@ -131,6 +131,10 @@ data class UiState(
     val preview: Message? = null,
     /** 耳机同传正在生效（旁听 + 开关开 + 戴着耳机，R89） */
     val earInterp: Boolean = false,
+    /** 排查清单第十节 M2：麦克风被来电或别的软件占用，暂时听不到（收音没停，放开后自动接着听） */
+    val micInterrupted: Boolean = false,
+    /** M8：连续对话很久没人说话，自动暂停了（点一下继续） */
+    val idlePaused: Boolean = false,
 ) {
     /** 界面要画的气泡：正式的加上灰字那条 */
     val shown: List<Message> get() {
@@ -150,6 +154,10 @@ data class UiState(
  */
 class ConversationController(context: Context, val settings: Settings, val models: ModelManager) {
     companion object {
+        /** [recognizeClip] 的来源：各记各的“吵不吵” */
+        const val CLIP_FILE = "file"
+        const val CLIP_CAPTION = "caption"
+        const val CLIP_REFINE = "refine"
         /** 按意思切段的总开关（D-001D；整机测试对比用） */
         @Volatile var SMART_CUT = true
         /** 多久以内说的话算“刚说过”，快模型翻下一句时带上（D-002N） */
@@ -166,6 +174,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         const val UNCLEAR_DISMISS_MS = 4000L
         /** 清除历史和诊断数据时，等收音收尾、等手上那句算完各最多等多久 */
         const val WIPE_WAIT_MS = 20_000L
+
+        /** M8：连续对话多久没人说话就自动暂停（省电、免得忘了关一直开着麦克风；设置里可关） */
+        const val IDLE_PAUSE_MS = 15 * 60_000L
+        /** M8：多久看一次有没有人说话 */
+        const val IDLE_CHECK_MS = 30_000L
+        /** 整机测试用：把 15 分钟、30 秒改短 */
+        @Volatile var idlePauseMs = IDLE_PAUSE_MS
+        @Volatile var idleCheckMs = IDLE_CHECK_MS
 
         /** 比这更短的声音段当作噪声直接丢弃（不显示“没听清”，避免满屏提示） */
         const val MIN_SEGMENT_SECONDS = 0.4f
@@ -184,12 +200,16 @@ class ConversationController(context: Context, val settings: Settings, val model
         private const val EAR_TICK_MS = 150L
         /** 剩下那截原文最多等翻译多久，过了就按比例对位接着念 */
         private const val EAR_REST_WAIT_MS = 4000L
+        /** 单独翻好的半截最多留多少条（一句话念到一半才用得上，几十条足够） */
+        private const val EAR_REST_KEEP = 64
 
         /** 手动结束方式下，比“停顿多久算说完”再多停这么久，就当作换了一句（另起一个气泡） */
         const val TURN_PAUSE_EXTRA_SECONDS = 1.0f
 
         /** 译文逐字显示时，最快多久刷新一次界面（太频繁会让整个列表反复重画、画面发闪） */
         private const val PARTIAL_UI_MS = 50L
+        /** 定稿时沿用草稿里原文没变的小半句译文（D-001D 跳动修法二，见 reusePlan） */
+        private const val REUSE_DRAFT_CLAUSES = true
 
         /** 停顿时提前识别：提前那路的停顿判断比正式的短多少秒（实测见 tests/speech_e2e/early_asr_bench.py） */
         const val EARLY_ASR_LEAD_SECONDS = 0.5f
@@ -212,7 +232,15 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private val historyQueue = Channel<suspend () -> Unit>(Channel.UNLIMITED)
     init { scope.launch { for (job in historyQueue) runCatching { job() } } }
+
     private fun saveHistory(job: suspend () -> Unit) { historyQueue.trySend(job) }
+
+    /** 等排在前面的记录写完（整机测试用：clear() 另起一段是排队异步做的，测试直接往记录里写之前先等它做完，免得新的一段插到中间） */
+    internal suspend fun awaitHistory() {
+        val done = CompletableDeferred<Unit>()
+        historyQueue.trySend { done.complete(Unit) }
+        withTimeoutOrNull(10_000) { done.await() }
+    }
 
     // 识别可能和翻译同时跑：大编码器最多 4 线程，小转写器最多 2 线程（按模型分，见 SpeechRecognizer.threadsFor）
     private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { SpeechRecognizer.threadCap(settings.threads) }
@@ -221,7 +249,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
     private val appContext: Context = context.applicationContext
     private val online = OnlineTranslator(settings)
-    val speaker = Speaker(context.applicationContext, models, threads = { 2 }, onlineVoice = OnlineVoice(settings, appContext))
+    val speaker = Speaker(
+        context.applicationContext, models, threads = { 2 }, onlineVoice = OnlineVoice(settings, appContext),
+        // M7：念给对方听的语言跟“我的性别”。设置项 myGender 由排查线（优化清单 C1）加在同一份 settings 里，这里直接读键，
+        // 两边谁先合并都能编译；没填（默认）是 ""，声音和原来一样
+        voiceGender = { lang ->
+            val g = appContext.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("myGender", "") ?: ""
+            com.offlinetranslator.app.tts.TtsVoice.genderFor(lang.code, settings.myLang.code, g)
+        },
+    )
     /** 对话记录（仅存本机） */
     val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
@@ -267,6 +303,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun voidQueued() = synchronized(langGenLock) { langGenCount++ }
 
     private val _state = MutableStateFlow(UiState())
+    // M3：被系统回收后重新打开，把最近一段对话放回来（排在对话记录队列里，和之后的写入有先后；要在 historyStore、_state 之后）
+    // 整机测试（仪器测试）里不自动放回：各测试类按“对话页是空的”写；要测时测试里直接调 restoreRecent
+    init { if (runCatching { Class.forName("androidx.test.platform.app.InstrumentationRegistry") }.isFailure) restoreRecent() }
     val state: StateFlow<UiState> = _state
 
     /**
@@ -482,6 +521,33 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val queued = AtomicInteger(0)
     /** 正在处理（识别/翻译）的消息；合并进上一句后是上一句的 id */
     @Volatile private var processingId: Long? = null
+
+    /** G4（12-27）：译文跟不上原文超过 5 秒时在诊断里记下当时在等什么（[StallWatch]），只记不改行为 */
+    private val stallWatch = StallWatch { k, f -> com.offlinetranslator.app.diag.DiagJournal.record(k, f) }
+    init {
+        scope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(500)
+                runCatching {
+                    val st = _state.value
+                    val active = st.hearingSpeech || st.autoListening || st.activeSide != null || st.holding ||
+                        processingId != null || queued.get() > 0
+                    if (!active) { stallWatch.reset(); return@runCatching }
+                    val shown = st.shown
+                    stallWatch.sample(System.currentTimeMillis(),
+                        shown.joinToString("\n") { it.source + it.tailSource }, shown.joinToString("\n") { it.translation + it.tailTranslation }, stallReason())
+                }
+            }
+        }
+    }
+
+    private fun stallReason(): String = when {
+        queued.get() > 0 -> StallWatch.QUEUE
+        mtLock.isLocked -> StallWatch.TRANSLATE
+        processingId != null -> StallWatch.RECOGNIZE
+        synchronized(holdLock) { turns.values.lastOrNull()?.carrySource?.isNotEmpty() == true } -> StallWatch.CARRY
+        else -> StallWatch.CUT
+    }
     /** 正在处理的这句开始时对话记录的清除版本（见 [HistoryStore.wipe]）：中途清除过就不写回去 */
     @Volatile private var processEpoch = 0
     /** 正在翻译的打字、改原文有几句（清除时要等它们完） */
@@ -810,12 +876,26 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun missingPacks() =
         ModelCatalog.missingFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier, models::isInstalled)
 
+    /** 快速档先用起来、后台再补下的大件里还没装的（E9，见 [ModelCatalog.laterPacksFor]） */
+    fun missingLater() = ModelCatalog.laterPacksFor(listOf(settings.myLang, settings.partnerLang), settings.qualityTier).filterNot { models.isInstalled(it) }
+
     /** 默认一起下载、缺了不挡对话的包里还没装的 */
     fun missingExtras() = defaultExtras().filterNot { models.isInstalled(it) }
 
     /** 当前语言对、档位默认一起下载、缺了不挡对话的包（声纹模型、草稿小模型） */
     fun defaultExtras() =
         ModelCatalog.defaultExtrasFor(settings.listenDiarize, listOf(settings.myLang, settings.partnerLang), settings.qualityTier, models::isInstalled)
+
+    /** 当前这对、这一档要的全部模型（必需 + 默认一起下 + 拍照认字），R114 */
+    fun pairAllPacks() = com.offlinetranslator.app.model.LanguagePacks.forLangs(
+        listOf(settings.myLang, settings.partnerLang), settings.qualityTier, settings.mtModelUrl, settings.listenDiarize, models::isInstalled,
+    )
+
+    /** 全部常用语言这一档要的模型，当前这对排前面（后台排队下载用），R114 */
+    fun commonAllPacks() = com.offlinetranslator.app.model.LanguagePacks.orderForDownload(
+        pairAllPacks(),
+        com.offlinetranslator.app.model.LanguagePacks.forLangs(settings.commonLangs, settings.qualityTier, settings.mtModelUrl, settings.listenDiarize, models::isInstalled),
+    )
 
     /** 当前语言组合能否用自动模式 */
     fun canAutoDetect() = SpeechRecognizer.canAutoDetect(settings.myLang, settings.partnerLang)
@@ -930,6 +1010,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val now = System.nanoTime() / 1_000_000
         val since = earRestSince.putIfAbsent(raw, now)
         if (since != null) return if (now - since > EAR_REST_WAIT_MS) "" else null
+        trimEarRest()
         val from = settings.partnerLang
         val to = settings.myLang
         scope.launch(Dispatchers.Default) {
@@ -939,6 +1020,16 @@ class ConversationController(context: Context, val settings: Settings, val model
             earRest[raw] = t
         }
         return null
+    }
+
+    /**
+     * 单独翻好的半截只在刚念到那几句时有用；一场连着听几个小时两张表会一直涨（全方位再审查第 16 条）。
+     * 超过 [EAR_REST_KEEP] 条就按开始翻的先后去掉最旧的一半；已被去掉、后台才翻完写回来的也一起清。
+     */
+    private fun trimEarRest() {
+        if (earRestSince.size <= EAR_REST_KEEP) return
+        earRestSince.entries.sortedBy { it.value }.take(earRestSince.size - EAR_REST_KEEP / 2).forEach { earRestSince.remove(it.key) }
+        earRest.keys.retainAll(earRestSince.keys)
     }
 
     /** 旁听时区分说话人：开着、但声纹模型还没下载 */
@@ -970,6 +1061,26 @@ class ConversationController(context: Context, val settings: Settings, val model
         } else {
             if (s.activeSide == side && !s.speaking) stopListening() else startListening(side)
         }
+    }
+
+    /** 普通对话（两个按钮）上次听的是哪一方：耳机按键开始时接着听这一方（[headsetPress]） */
+    @Volatile private var lastSide: Side? = null
+
+    /**
+     * 耳机按一下（E8，R104）：正在听就停止，没在听就开始（听哪一方见 [HeadsetKey.startSide]）。
+     * 返回 true = 开始听，false = 停止。按住说话的“按住”状态不归耳机管，这里只做点一下开/关。
+     */
+    fun headsetPress(): Boolean {
+        val s = _state.value
+        val listening = s.activeSide != null || s.autoListening
+        if (listening) {
+            stopListening()
+            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("headset", mapOf("action" to "stop")) }
+            return false
+        }
+        startListening(HeadsetKey.startSide(listenMode, autoMode, lastSide))
+        runCatching { com.offlinetranslator.app.diag.DiagJournal.record("headset", mapOf("action" to "start")) }
+        return true
     }
 
     /** 按住说话进行中（R54）：手指按着按钮。只在收音线程外读写，[userSpeaking] 用它决定压着朗读、并句 */
@@ -1076,6 +1187,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             androidx.core.content.ContextCompat.checkSelfPermission(appContext, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
             onNeedMic?.invoke() == true
         ) return
+        if (side != null && !listenMode) lastSide = side
         if (warmedAt == 0L) rewarm()
         refreshEar()
         // 耳机同传：正在听时重新开始（换语言等）不打断还没念完的（每句都要念完，用户 12-24“旧的跳过不行”）
@@ -1094,6 +1206,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val vadFile = models.findFile(vadPack) { it.name.endsWith(".onnx") }
                 if (vadFile == null) null else AudioCapture(vadFile.path).also {
                     capture = it
+                    it.audioManager = appContext.getSystemService(android.media.AudioManager::class.java)
                     it.echo = speaker.echo
                     it.echoStore = java.io.File(appContext.filesDir, "echo_filter.bin")
                 }
@@ -1118,8 +1231,11 @@ class ConversationController(context: Context, val settings: Settings, val model
             val take = if (ControlRules.holdUntilTap(settings.manualStop, ptt, listenMode, side == null)) ManualTake(side, session) else null
             _state.update {
                 it.copy(activeSide = side, autoListening = side == null, manualRecording = take != null, holding = ptt,
-                    hearingSpeech = false)
+                    hearingSpeech = false, micInterrupted = false, idlePaused = false)
             }
+            lastHeardMs = System.currentTimeMillis()
+            // M8：连续对话（不是旁听、不是按住/短按）很久没人说话就自动暂停
+            if (side == null && !listenMode && settings.idlePause) watchIdle(session)
             _level.value = 0f
             c.paused = false
             // 耳机同传：默认手机麦克风收对方（连着蓝牙耳机也不切过去）；设置里改用耳机麦克风时指定它（蓝牙要切通话模式）
@@ -1142,7 +1258,14 @@ class ConversationController(context: Context, val settings: Settings, val model
                 silence = silence,
                 // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
                 onLevel = { lv -> if (session == listenSession && uiVisible) { _level.value = lv } },
-                onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000 - DraftRules.SPEECH_CONFIRM_MS; if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
+                onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000 - DraftRules.SPEECH_CONFIRM_MS; lastHeardMs = System.currentTimeMillis(); if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
+                onInterrupted = { v ->
+                    if (session == listenSession) {
+                        _state.update { it.copy(micInterrupted = v, hearingSpeech = if (v) false else it.hearingSpeech) }
+                        if (v) { _level.value = 0f; notice(tr("麦克风被来电或其他应用占用，暂时听不到；放开后会自动接着听")) }
+                        else lastHeardMs = System.currentTimeMillis()
+                    }
+                },
                 onSegment = { samples ->
                     if (take != null) onManualSegment(take, samples)
                     else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L, gen = gen)
@@ -1155,7 +1278,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                 longCutSeconds = AudioCapture.longTurnCutSeconds(
                     if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)),
                 smart = if (smart) ({ cutKit(spoken!!) }) else null,
-                hear = { x, alive -> spoken?.let { recognizer.hearWords(it, x, alive) } },
+                hear = { x, enough, alive -> spoken?.let { recognizer.hearWords(it, x, enough, alive) } },
+                turn = if (smart) recognizer.turnScorer(spoken!!) { appContext.assets.open("cut/turn-mvn.bin").use { it.readBytes() } } else null,
                 onSpeechEnd = {
                     if (session == listenSession) {
                         settleUntilMs = System.nanoTime() / 1_000_000 +
@@ -1169,7 +1293,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                     if (session == listenSession) {
                         pushToTalk = false
                         _state.update {
-                            it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false)
+                            it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false,
+                                micInterrupted = false)
                         }
                         _level.value = 0f
                     }
@@ -1335,15 +1460,27 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         val to = langOf(other(who))
         val m = EarlyMt(text, from, to)
+        // 停顿时提前翻（之后多半直接当准确版用）：屏幕草稿里原文没变的小半句、尾巴也沿用已显示的译文（D-001D 跳动修法二，见 reusePlan）
+        val reuse = if (mayReuse()) draft?.takeIf { it.who == who && it.live.from == from && it.live.to == to }
+            .let { d -> if (d == null) reuseSkip("early", "noDraft") else planReuse({ t -> synchronized(d) { d.live.finish(t, withTail = true) } }, 0, text, from, to, "early") } else null
         m.job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
             val r = mtLock.withLock {
                 m.before = AdultContext.snapshot()
-                offline.translateStreaming(text, from, to, history(from, to)) { p ->
+                val show: (String) -> Unit = { p ->
                     synchronized(m) {
                         m.partial = p
                         m.listener?.invoke(p)
                     }
                     previewTranslation(e, p, done = false)
+                }
+                if (reuse == null) offline.translateStreaming(text, from, to, history(from, to), onPartial = show) else {
+                    val head = reuse.keptTr.fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
+                    if (reuse.rest.isBlank()) head.also(show) else {
+                        val rest = offline.translateStreaming(reuse.rest, from, to, history(from, to), lead = reuse.keptSrc.joinToString("\n")) { p ->
+                            show(TurnWindow.joinTranslation(head, p, to))
+                        }
+                        if (rest.isBlank()) "" else TurnWindow.joinTranslation(head, rest, to)
+                    }
                 }
             }
             previewTranslation(e, r, done = true)
@@ -1392,10 +1529,13 @@ class ConversationController(context: Context, val settings: Settings, val model
         /** 等着翻的：新说完的小半句（按顺序）、最新的尾巴（只留最新一份）。读写、以及动 [live] 都要锁住这个对象 */
         val fixedTodo = ArrayDeque<String>()
         var tailTodo: String? = null
+        /** I2：最新一份两次一致的全部原文，按注意力定译文（只留最新一份） */
+        var alignTodo: String? = null
         val translating = java.util.concurrent.atomic.AtomicBoolean(false)
     }
     @Volatile private var draft: Draft? = null
-    private val drafting = java.util.concurrent.atomic.AtomicBoolean(false)
+    /** 正在出草稿的是哪一段（[draftEpoch]）；-1 = 没在出 */
+    private val drafting = AtomicInteger(-1)
     private val draftEpoch = AtomicInteger(0)
     /** 停顿时提前识别接手了：正在做的这一拍草稿作废（不盖掉更准的提前结果），接着说还接着用同一份草稿 */
     private val draftHalt = AtomicInteger(0)
@@ -1411,9 +1551,13 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun onDraftAudio(side: Side?, samples: FloatArray) {
         if (!draftsOpen) { diagDraftSkip("closed"); return }   // 收音已经停了：晚到的草稿没有准确版来收，不能上屏
-        if (!DraftRules.mayStart(drafting.get(), queued.get(), processingId != null)) { diagDraftSkip(if (drafting.get()) "draftBusy" else "accurateBusy"); return }
-        if (!drafting.compareAndSet(false, true)) { diagDraftSkip("draftBusy"); return }
         val epoch = draftEpoch.get()
+        // 上一段的草稿还占着位置（多半在排队等识别器，轮到时发现那段已经切走就不认了）：不挡这一段的第一拍（D-005D）。
+        // 自动判断语种那条路轮到时不会放弃，照旧等它做完
+        val busy = drafting.get()
+        val blocked = busy == epoch || side == null && busy >= 0
+        if (!DraftRules.mayStart(blocked, queued.get(), processingId != null)) { diagDraftSkip(if (blocked) "draftBusy" else "accurateBusy"); return }
+        if (!drafting.compareAndSet(busy, epoch)) { diagDraftSkip("draftBusy"); return }
         val halt = draftHalt.get()
         // 第一拍来的时候这段话已经说了 samples 这么长
         draftStats.getOrPut(epoch) { DraftStat(System.nanoTime() / 1_000_000 - samples.size * 1000L / AudioCapture.SAMPLE_RATE, speechStartMs) }.tries++
@@ -1423,7 +1567,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             } catch (e: Throwable) {
                 rethrowIfStopped(e)   // 草稿出错不影响正式流程
             } finally {
-                drafting.set(false)
+                drafting.compareAndSet(epoch, -1)
             }
         }
     }
@@ -1461,18 +1605,21 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private class PendingTail(val who: Side, val from: Lang, val source: String, val translation: String, val paras: List<Para> = emptyList(),
         /** 回头切的段：没裁过的草稿原文、切口左边单独认出来的字（见 [DraftRules.keepSaid]）；不是就都是空 */
-        val whole: String = source, val said: String = "")
+        val whole: String = source, val said: String = "",
+        /** 定稿原文按这份草稿的小半句切开，开头没变的沿用草稿译文（[LiveDraft.finish]，D-001D 跳动修法二） */
+        val finish: ((String) -> List<Pair<String, String?>>)? = null)
 
     /** 切出去的这段草稿记成什么样；[said] 不空时裁到切口 */
     private fun pend(d: Draft, src: String, said: String): PendingTail = synchronized(d) {
+        val fin: (String) -> List<Pair<String, String?>> = { t -> synchronized(d) { d.live.finish(t, withTail = true) } }
         val all = d.live.paras(src)
         val tr = d.live.translation().first
-        if (said.isBlank()) return@synchronized PendingTail(d.who, d.live.from, src, tr, all)
+        if (said.isBlank()) return@synchronized PendingTail(d.who, d.live.from, src, tr, all, finish = fin)
         val full = all.ifEmpty { listOf(Para(src, tr)) }
         val kept = DraftRules.keepSaid(full, said)
-        if (kept == full) return@synchronized PendingTail(d.who, d.live.from, src, tr, all)
+        if (kept == full) return@synchronized PendingTail(d.who, d.live.from, src, tr, all, finish = fin)
         PendingTail(d.who, d.live.from, kept.fold("") { a, p -> SpeechHold.join(a, p.source, d.live.from) },
-            kept.fold("") { a, p -> TurnWindow.joinTranslation(a, p.translation, d.live.to) }, kept, src, said)
+            kept.fold("") { a, p -> TurnWindow.joinTranslation(a, p.translation, d.live.to) }, kept, src, said, fin)
     }
 
     /** 前面还在等准确版的几段草稿的小段，接上 [cur]（正在说的这段的小段） */
@@ -1570,7 +1717,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         val to = langOf(other(who))
         if (from != lang) return
         val d = draft?.takeIf { it.epoch == epoch && it.who == who && it.live.from == from && it.live.to == to }
-            ?: Draft(epoch, who, LiveDraft(from, to, eager = true, steady = !settings.showDraftGray)).also { draft = it }
+            ?: Draft(epoch, who, LiveDraft(from, to, eager = true, steady = !settings.showDraftGray,
+                align = com.offlinetranslator.app.mt.OfflineTranslator.ALIGN && !settings.intimateMode &&
+                    "${from.code}-${to.code}" in com.offlinetranslator.app.mt.OfflineTranslator.ALIGN_DIRECTIONS)).also { draft = it }
         // 只有小模型能翻的方向才出译文草稿（老挝语等只出原文）：慢模型翻草稿会占着翻译器、拖慢准确版
         val dir = "${from.code}-${to.code}"
         val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
@@ -1580,6 +1729,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (quick) {
                 d.fixedTodo.addAll(todo.fixed)
                 if (todo.tail.isNotEmpty()) d.tailTodo = todo.tail
+                if (todo.aligned.isNotEmpty()) d.alignTodo = todo.aligned
             }
         }
         if (draftSource(d).isBlank()) return
@@ -1606,28 +1756,52 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 这段话已经切出去、但准确版还在排队（[pendingTails] 里还挂着它）时，草稿译文接着翻、接着显示：
         // 以前一切出去就不翻了，准确版落后十几秒时这段的译文就空着十几秒（D-022L 时间线：中文说话译文最长 12 秒不动）
         fun waiting() = d.epoch < draftEpoch.get() && synchronized(specLock) { pendingTails.containsKey(d.epoch) }
+        // 翻完一截：还在说就上屏；已经切出去、在等准确版就把挂着的草稿按新译文重排；都不是返回 false（不用再翻）
+        fun shown(): Boolean {
+            if (draftAlive(d.epoch, halt)) { showDraft(d, side, halt); return true }
+            val still = synchronized(specLock) {
+                val p = pendingTails[d.epoch] ?: return@synchronized false
+                pendingTails[d.epoch] = pend(d, p.whole, p.said)
+                true
+            }
+            if (still) settlePending()
+            return still
+        }
         while (draftAlive(d.epoch, halt) || waiting()) {
+            val aligned = synchronized(d) { d.alignTodo.also { d.alignTodo = null } }
+            if (aligned != null) {
+                // I2（D-038L）：两次一致的全部原文交给小模型，接着已上屏的草稿译文，只定原文撑得住的那截
+                val tA = System.nanoTime()
+                val prefix = synchronized(d) { d.live.alignedSoFar() }
+                val more = withMtOrAsGuest {
+                    val before = AdultContext.snapshot()
+                    try { offline.translateAligned(aligned, from, to, prefix) } finally { AdultContext.restore(before) }
+                }
+                synchronized(d) {
+                    if (more == null) {
+                        // 翻不了（成人语境、专名要占位符等）：这段改回按小半句翻，下一拍识别起按老办法交
+                        d.live.dropAlign()
+                        diagDraftSkip("align_off")
+                    } else d.live.putAligned(more)
+                }
+                diagDraft("mt", d.epoch, aligned.length, d, tA)
+                if (!shown()) return
+                continue
+            }
             val fixed = synchronized(d) { d.fixedTodo.removeFirstOrNull() }
             val tail = if (fixed != null) null else synchronized(d) { d.tailTodo.also { d.tailTodo = null } }
             val text = fixed ?: tail ?: return
             val tD = System.nanoTime()
-            val t = AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, { }, fast = true, rough = true) }
+            // I1（12-27）：接着已上屏的草稿译文续翻，已上屏的不再因为单独翻小半句而前后不接
+            val follow = synchronized(d) { d.live.follow() }?.let { (s, t) -> com.offlinetranslator.app.mt.VnxContext(s, t) }
+            val t = AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, { }, fast = true, rough = true, follow = follow) }
             synchronized(d) {
                 if (fixed != null) d.live.putFixed(fixed, t)
                 // 尾巴翻完时已经有新说完的小半句在等：这份尾巴过时了，不显示
-                else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t)
+                else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t, text)
             }
             diagDraft("mt", d.epoch, text.length, d, tD)
-            if (draftAlive(d.epoch, halt)) showDraft(d, side, halt)
-            else {
-                val still = synchronized(specLock) {
-                    val p = pendingTails[d.epoch] ?: return@synchronized false
-                    pendingTails[d.epoch] = pend(d, p.whole, p.said)
-                    true
-                }
-                if (!still) return
-                settlePending()   // 把挂着的草稿按新的译文重排一遍
-            }
+            if (!shown()) return   // 切出去后：把挂着的草稿按新的译文重排一遍
         }
     }
 
@@ -1911,9 +2085,44 @@ class ConversationController(context: Context, val settings: Settings, val model
             speaker.stopNow()
             earClock.reset()
         }
-        _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false) }
+        _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false,
+            micInterrupted = false) }
         _level.value = 0f
     }
+
+    /** M8：上次听到有人说话（或刚开始听、刚念完、麦克风刚恢复）的时刻 */
+    @Volatile private var lastHeardMs = 0L
+
+    /**
+     * M8（排查清单第十节，用户 12-27 同意）：连续对话 [IDLE_PAUSE_MS] 没人说话就暂停收音，对话页提示“点一下继续”。
+     * 正在念、还有句子在处理、麦克风被占用时不算闲着。设置里“很久没人说话自动暂停”可关（[Settings.idlePause]）。
+     */
+    private fun watchIdle(session: Long) {
+        scope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(idleCheckMs)
+                if (session != listenSession || !settings.idlePause) return@launch
+                val st = _state.value
+                if (!st.autoListening) return@launch
+                if (st.speaking || st.busy || st.hearingSpeech || st.micInterrupted) { lastHeardMs = System.currentTimeMillis(); continue }
+                if (System.currentTimeMillis() - lastHeardMs >= idlePauseMs) {
+                    stopListening()
+                    _state.update { it.copy(idlePaused = true) }
+                    runCatching { com.offlinetranslator.app.diag.DiagJournal.record("event", mapOf("what" to "idle_pause", "sec" to idlePauseMs / 1000)) }
+                    return@launch
+                }
+            }
+        }
+    }
+
+    /** M8：对话页“点一下继续”：接着连续对话 */
+    fun resumeAfterIdle() {
+        _state.update { it.copy(idlePaused = false) }
+        startListening(null)
+    }
+
+    /** M8：用户手动关掉暂停提示（不继续） */
+    fun dismissIdlePause() = _state.update { it.copy(idlePaused = false) }
 
     /** 打断正在进行和排队中的朗读 */
     fun interruptSpeaking() {
@@ -1957,8 +2166,34 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 清空对话就是另起话题：不把前面的亲密语境带过来
         resetAdultContext()
         _state.update { it.copy(messages = emptyList()) }
+        settings.convClearedAt = System.currentTimeMillis()
         // 清空屏幕后另起一段对话记录
         saveHistory { historyStore.startSession(settings.myLang, settings.partnerLang) }
+    }
+
+    /**
+     * 排查清单第十节 M3（用户 12-27 同意）：App 在后台被系统回收（内存紧张）后再打开，对话页原来是空的、上文也没了。
+     * 启动时看最近一段对话：还算同一段（30 分钟内）、语言对没变、之后没清空过，就把最近 [SessionRules.RESTORE_MAX] 句放回对话页，
+     * 翻译照常拿它们当上文，之后的句子也续写在同一段记录里。用户已经开始说话（对话页不空）就不动。
+     */
+    internal fun restoreRecent() {
+        saveHistory {
+            val last = historyStore.listSessions().firstOrNull()
+            val now = System.currentTimeMillis()
+            if (!com.offlinetranslator.app.history.SessionRules.shouldRestore(last, now, settings.myLang, settings.partnerLang, settings.convClearedAt)) return@saveHistory
+            if (_state.value.messages.isNotEmpty()) return@saveHistory
+            val s = historyStore.getSession(last!!.id) ?: return@saveHistory
+            val msgs = s.utterances.takeLast(com.offlinetranslator.app.history.SessionRules.RESTORE_MAX).map { u ->
+                Message(ids.getAndIncrement(), u.side, u.srcLang, u.dstLang, u.srcText, u.dstText, MsgStatus.DONE, at = u.timestamp)
+            }
+            if (msgs.isEmpty()) return@saveHistory
+            var put = false
+            _state.update { if (it.messages.isEmpty()) { put = true; it.copy(messages = msgs) } else it }
+            if (put) {
+                historyStore.resume(s.id)
+                runCatching { com.offlinetranslator.app.diag.DiagJournal.record("event", mapOf("what" to "restore", "n" to msgs.size, "agoSec" to (now - last.lastActiveAt) / 1000)) }
+            }
+        }
     }
 
     /**
@@ -1971,7 +2206,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         withTimeoutOrNull(WIPE_WAIT_MS) { c?.awaitStopped() }
         withContext(Dispatchers.Main) { clear() }
         withTimeoutOrNull(WIPE_WAIT_MS) {
-            while (queued.get() > 0 || processingId != null || drafting.get() || typing.get() > 0) delay(50)
+            while (queued.get() > 0 || processingId != null || drafting.get() >= 0 || typing.get() > 0) delay(50)
         }
         // 排在前面还没写完的记录先写完再清，清完不会再冒出来
         val wiped = CompletableDeferred<Unit>()
@@ -1979,6 +2214,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         wiped.await()
         lastSource = null
         draftStats.clear()
+        com.offlinetranslator.app.asr.EnGhost.clear()   // I3：最近一次“当没听清”的两边原话也是对话内容
         // 等的时候可能又冒出来的（翻译出错的气泡等）一并收掉
         clearPreview()
         _state.update { it.copy(messages = emptyList(), preview = null, busy = false) }
@@ -2000,10 +2236,61 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 换个译法（D-003N）：原文没听错、但译文意思不对或看不懂时，不用快速小模型，换大一号的模型带着前两句重翻。
      * 译文原地换掉，不自动朗读；换了模型译出来还是一样就提示一句。
      */
+    /**
+     * 第二轮排查 E4：长按译文点“这句译错了”。把原文、译文、方向、档位、当时用的识别和翻译模型记进诊断记录（kind=bad），
+     * 上传诊断时一起带回，diag_report.py 单列一节并给出能直接放进回归集的一行。记在诊断记录里，清除诊断数据时一起清掉（D-004G）。
+     */
+    fun reportBadTranslation(id: Long) {
+        val m = _state.value.messages.firstOrNull { it.id == id } ?: return
+        if (m.translation.isBlank() && m.source.isBlank()) return
+        val since = historyStore.epoch
+        val tier = settings.qualityTier.name
+        scope.launch(Dispatchers.IO) {
+            // 这句处理时记下的那几行（可能并进过几段）：取用的模型、识别原样、录音文件名
+            val mine = com.offlinetranslator.app.diag.DiagJournal.snapshot().mapNotNull { line ->
+                runCatching { org.json.JSONObject(line) }.getOrNull()?.takeIf { o ->
+                    o.optLong("msg", -1L) == id && o.optString("kind") in setOf("turn", "text")
+                }
+            }
+            fun all(key: String) = mine.mapNotNull { o -> o.opt(key)?.toString()?.takeIf { it.isNotBlank() && it != "null" } }.distinct()
+            if (since != historyStore.epoch) return@launch   // 点完马上清除过：不写回去
+            com.offlinetranslator.app.diag.DiagJournal.record("bad", mapOf(
+                "msg" to id, "side" to m.side.name, "from" to m.fromLang.code, "to" to m.toLang.code,
+                "src" to m.source, "dst" to m.translation, "online" to m.online, "tier" to tier,
+                "heard" to all("heard").joinToString(" / ").ifBlank { null },
+                "asrModel" to (all("asrModel").joinToString(" / ").ifBlank { null }
+                    ?: com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.ASR)?.first),
+                "mtModel" to (all("model").joinToString(" / ").ifBlank { null }
+                    ?: com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.MT)?.first),
+                "typed" to mine.any { it.optString("kind") == "text" },
+                "audio" to all("audio").joinToString(" ").ifBlank { null },
+                "turnT" to mine.firstOrNull()?.optLong("t"),
+            ))
+            notice(tr("已记下这句，上传诊断数据时会一起带上"))
+        }
+    }
+
     fun retranslate(id: Long) {
         val m = _state.value.messages.firstOrNull { it.id == id } ?: return
         if (m.status != MsgStatus.DONE || m.source.isBlank()) return
         redoTranslation(m, m.source.trim(), another = true)
+    }
+
+    /**
+     * 翻回去看看（E1）：气泡 [id] 的译文用快速档小模型翻回说话人的语言，只给界面显示：不改气泡、不进对话记录、不朗读。
+     * 和别的翻译一样排在 [mtLock] 里（同一时间只跑一句）。没翻出来返回空。
+     */
+    suspend fun backTranslate(id: Long): String {
+        val m = _state.value.messages.firstOrNull { it.id == id } ?: return ""
+        val text = m.translation.trim()
+        if (m.status != MsgStatus.DONE || text.isEmpty()) return ""
+        return try {
+            mtLock.withLock { offline.backTranslate(text, m.toLang, m.fromLang) }.trim()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            ""
+        }
     }
 
     /** 气泡 [m] 按原文 [text] 重翻；[another] = 换大一号的模型（换个译法），否则照平常的走 */
@@ -2043,7 +2330,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                 if (out.isNotBlank()) updateMessage(id) { it.copy(online = false) }
                 if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
                 updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE) }
-                runCatching { historyStore.append(m.side, from, to, text, out, since = since) }
+                // 对话记录里换掉原来那句（不再新记一句、旧的留着）；排进记录队列，和别的句子按先后写
+                val oldSrc = m.source
+                saveHistory { historyStore.replaceOrAppend(m.side, from, to, oldSrc, old, text, out, since = since) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 // 重翻失败：原文留着改过的，译文退回旧的，提示一下
@@ -2191,6 +2480,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     private suspend fun translateDetachedInDocument(
         text: String, from: Lang, to: Lang, history: List<Turn>, accurate: Boolean, onPartial: (String) -> Unit,
         fast: Boolean = false, rough: Boolean = false, offlineOnly: Boolean = false,
+        follow: com.offlinetranslator.app.mt.VnxContext? = null,
     ): String {
         val turn = TurnWindow(from, to)
         turn.openSource = text
@@ -2206,7 +2496,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     val outs = ArrayList<String>()
                     for (i in pieces.indices) {
                         val lead = turn.contextFor(pieces, i).joinToString("\n").ifEmpty { null }
-                        val t = offline.translateStreaming(pieces[i], from, to, history, lead = lead) { p ->
+                        val t = offline.translateStreaming(pieces[i], from, to, history, lead = lead, follow = if (i == 0) follow else null) { p ->
                             cb((outs + p).fold("") { acc, s -> TurnWindow.joinTranslation(acc, s, to) })
                         }
                         outs.add(t)
@@ -2263,11 +2553,14 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * F6 文件翻译的一句识别：[lang] 给定就按它识别；null 表示两种语言都可能，自动判断（和对话自动模式一样）。
-     * 文件翻译时不收音，识别模型和对话共用。
+     * 文件翻译时不收音，识别模型和对话共用。声音小时先把 [samples] 原地放大到正常音量（[com.offlinetranslator.app.audio.ClipGain]）。
      */
-    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false, pair: Pair<Lang, Lang>? = null): Pair<Lang, String> {
+    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false, pair: Pair<Lang, Lang>? = null,
+                      source: String = CLIP_FILE): Pair<Lang, String> {
+        com.offlinetranslator.app.audio.ClipGain.apply(samples)
         // 录音/视频/字幕不是当前这场对话：识别后的纠错也按“文档”规则，不跟对话的亲密语境走（审查 C2，和翻译那半一致）
-        var r = AdultContext.documentBlocking {
+        // 选模型也不看对话话筒的放大倍数/信噪比，“吵不吵”按来源各记各的（全方位再审查 12-27）
+        var r = recognizer.asSource(source) { AdultContext.documentBlocking {
             var x = if (lang != null) lang to (if (accurate) recognizer.recognizeAccurate(lang, samples) else recognizer.recognize(lang, samples))
             else recognizer.recognizeAuto(pair?.first ?: settings.myLang, pair?.second ?: settings.partnerLang, samples, null)
             // 两种都有（自动判断）：先判断出语言，准确优先时再用这种语言的高质量识别模型重识别一遍
@@ -2275,7 +2568,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 x = x.first to recognizer.recognizeAccurate(x.first, samples).ifBlank { x.second }
             }
             x
-        }
+        } }
         val heard = if (SpeechRecognizer.isUnclear(r.second)) "" else r.second
         // R60：电话录音、口语里的口吃重复（交交交、跟跟你、明天上午明天上午）先清掉再翻译
         val clean = if (r.first == Lang.ZH) com.offlinetranslator.app.asr.ZhDisfluency.clean(heard) else heard
@@ -2393,6 +2686,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private fun langsInUse() = listOf(settings.myLang, settings.partnerLang)
 
+    /** 设置里刚打开亲密模式又没走换语言流程时补热：成人句的翻译小模型（微调版）提前读进内存（D-024） */
+    fun prewarmTranslator() {
+        if (missingPacks().isNotEmpty()) return
+        scope.launch(Dispatchers.Default) { warmTranslator() }
+    }
+
     /** 预热翻译模型（在 [mtLock] 里排队）；已经有一次在热就不重复 */
     private suspend fun warmTranslator() {
         if (!warming.compareAndSet(false, true)) return
@@ -2460,9 +2759,14 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 最近处理完的一段话：谁说的、整轮原文（下一段紧接着必切点另起气泡时，切口去重用，D-033L） */
     @Volatile private var lastSource: Pair<Side, String>? = null
 
+    private fun cutAsset(name: String): ByteArray = appContext.assets.open("cut/$name").use { it.readBytes() }
+
+    /** 实时字幕、文件翻译用的说话检测（TEN，安装包里带的，不分语言） */
+    fun newVad() = com.offlinetranslator.app.cut.CutKit.vad(::cutAsset)
+
     /** 按意思切段的模型（D-001D，安装包里带的）；读不出来返回 null，照旧按停顿切 */
     private fun cutKit(lang: Lang) = runCatching {
-        com.offlinetranslator.app.cut.CutKit.of(lang.code) { name -> appContext.assets.open("cut/$name").use { it.readBytes() } }
+        com.offlinetranslator.app.cut.CutKit.of(lang.code, ::cutAsset)
     }.onFailure { android.util.Log.w("SmartCut", "切段模型读不出来，照旧按停顿切", it) }.getOrNull()
 
     private fun joiner(lang: Lang): SentenceJoin? = cutKit(lang)?.let { SentenceJoin(it.rule) }
@@ -2616,12 +2920,12 @@ class ConversationController(context: Context, val settings: Settings, val model
                 turn = merged.turn
                 val committedNow = synchronized(holdLock) {
                     turn.admit(samples, ov, cut = openEnded(seg, from, heard), next = heard, gapMs = seg.smart?.let { it.startMs - turn.endMs } ?: 0L)
-                        .also { seg.smart?.let { p -> turn.endMs = p.endMs } }
+                        .also { seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen } }
                 }
                 keepChunks = if (committedNow) merged.committed + DraftRules.dropCarried(merged.openChunks, turn.carryOut) else merged.committed
             } else {
                 turn = TurnWindow(from, to, ends = if (seg.smart != null) joiner(from) else null)
-                seg.smart?.let { p -> turn.endMs = p.endMs }
+                seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen }
                 // 紧接着上一个气泡的必切点：上一个气泡的原文留给切口去重用
                 if (ov > 0) lastSource?.takeIf { it.first == side }?.let { turn.seamTail = it.second; turn.tailCut = true }
                 if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(samples, ov, cut = openEnded(seg, from, heard)) }
@@ -2650,6 +2954,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val gen = speakGeneration
             // 离线按段增量翻（D-015 M4，见 TurnWindow）：每段带前 2 段原文当上文，没变的段直接用上次的译文
             val pieces = turn.splitOpen(text)
+            val reuse = reusePlan(seg.epoch, turn, pieces, from, to)
             // 并句时每小段各显示各的译文（R69）：没翻到的先留着上次的（新来的那段先用草稿）；联网是整段翻的，不分
             var live: MutableList<String>? = null
             if (merged != null) {
@@ -2736,7 +3041,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val tAsk = System.nanoTime()
                 mtLock.withLock {
                     waits.lock = System.nanoTime() - tAsk
-                    translatePieces(turn, pieces, from, to, cb, waits, onPiece).also {
+                    translatePieces(turn, pieces, from, to, cb, waits, onPiece, reuse).also {
                         // D-007E：硬切的一段，趁下一段还在说先把最后一句单独翻好（下一段拼接再截用）
                         // 半句会留给下一段接着翻（长段线 D-034L）就不用先翻（同一气泡里不再拼接再截）；另起气泡时 seamFor 照旧现翻
                         if (seg.forcedCut && !turn.wouldHoldTail(pieces)) runCatching { offline.prepareSeam(pieces.lastOrNull(), from, to) }
@@ -2982,7 +3287,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 每段带前 [TurnWindow.CONTEXT_PIECES] 段原文当上文；上文不够两段时再带最近几句对话（原来的上文规则）。
      */
     private suspend fun translatePieces(turn: TurnWindow, pieces: List<String>, from: Lang, to: Lang, onPartial: (String) -> Unit,
-                                        waits: MtWaits? = null, onPiece: (Int, String, Boolean) -> Unit = { _, _, _ -> }): String {
+                                        waits: MtWaits? = null, onPiece: (Int, String, Boolean) -> Unit = { _, _, _ -> }, reuse: Reuse? = null): String {
         fun joined(parts: List<String>) = parts.fold("") { acc, t -> TurnWindow.joinTranslation(acc, t, to) }
         val outs = ArrayList<String>()
         waits?.pieces = pieces.size
@@ -2993,7 +3298,21 @@ class ConversationController(context: Context, val settings: Settings, val model
             val hit = turn.cached(piece, ctx)
             if (hit == null && waits != null) waits.fresh++
             val tp = System.nanoTime()
-            val t = hit ?: run {
+            val r = reuse?.takeIf { it.idx == i && hit == null }
+            val t = hit ?: if (r != null) {
+                // 草稿里已经显示、原文没变的小半句沿用原译文，只翻后面新说的和识别改了的（前面那几句当上文带上）
+                val head = joined(r.keptTr)
+                if (r.rest.isBlank()) head else {
+                    val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history(from, to)
+                    val rest = offline.translateStreaming(r.rest, from, to, hist, lead = (ctx + r.keptSrc).joinToString("\n")) { p ->
+                        val now = TurnWindow.joinTranslation(head, p, to)
+                        onPiece(i, now, false)
+                        onPartial(joined(outs + now))
+                    }
+                    if (waits != null && !waits.taken) { waits.load = offline.lastLoadNs; waits.judge = offline.lastJudgeNs; waits.taken = true }
+                    if (rest.isBlank()) "" else TurnWindow.joinTranslation(head, rest, to)
+                }
+            } else run {
                 val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history(from, to)
                 offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }, seam = turn.seamFor(pieces, i)) { p ->
                     onPiece(i, p, false)
@@ -3015,6 +3334,48 @@ class ConversationController(context: Context, val settings: Settings, val model
             onPartial(joined(outs))
         }
         return joined(outs)
+    }
+
+    /** 定稿时沿用草稿译文的计划：第 [idx] 片开头 [keptSrc] 这几个小半句用草稿译文 [keptTr]，只翻 [rest] */
+    private class Reuse(val idx: Int, val keptSrc: List<String>, val keptTr: List<String>, val rest: String)
+
+    /**
+     * D-001D 跳动修法二（用户 12-26“说完一段段落跳动都太影响用户使用了”）：模拟器逐下记录里，中文译文跳动的大头是
+     * 准确版把措辞不同但意思一样的草稿译文整段换掉。草稿已经把这一整句一次翻过、原文一字没变（不计标点）时，沿用屏幕上的译文。
+     * 只沿用前几个小半句、后面另翻再拼的做法盲评明显更差（见 planReuse），不用。
+     * 只在标准档、没开亲密语境、没联网时用：这时草稿和准确版走的是同一类快模型；高质量档、亲密语境的准确版用的模型更好，整段重翻。
+     * 接着上一段半句、硬切切口重翻的那片不沿用（开头和草稿看到的不是同一段录音）。
+     */
+    private fun reusePlan(epoch: Int, turn: TurnWindow, pieces: List<String>, from: Lang, to: Lang): Reuse? {
+        if (pieces.isEmpty()) return null
+        if (!mayReuse()) return reuseSkip("final", "off tier=${settings.qualityTier} adult=${AdultContext.mode} online=${onlineActive()}")
+        val fin = synchronized(specLock) { pendingTails[epoch]?.takeIf { it.from == from }?.finish } ?: return reuseSkip("final", "noDraft")
+        val i = pieces.lastIndex
+        if (turn.tailJoined(i) || turn.seamFor(pieces, i) != null) return reuseSkip("final", "seam")
+        return planReuse(fin, i, pieces[i], from, to, "final")
+    }
+
+    /** 没沿用草稿译文的原因记进诊断（模拟器时间线测试打出来，查跳动用） */
+    private fun reuseSkip(at: String, why: String, clauses: Int = 0): Reuse? {
+        runCatching { com.offlinetranslator.app.diag.DiagJournal.record("reuse_skip", mapOf("at" to at, "why" to why, "clauses" to clauses)) }
+        return null
+    }
+
+    private fun mayReuse(): Boolean = REUSE_DRAFT_CLAUSES && settings.qualityTier == QualityTier.STANDARD && !AdultContext.mode && !onlineActive()
+
+    private fun planReuse(fin: (String) -> List<Pair<String, String?>>, i: Int, text: String, from: Lang, to: Lang, at: String): Reuse? {
+        val plan = runCatching { fin(text) }.getOrNull() ?: return reuseSkip(at, "error")
+        val kept = plan.takeWhile { it.second != null }
+        if (kept.isEmpty()) return reuseSkip(at, "changed", plan.size)
+        // 只沿用“草稿把这整句一次翻过、原文一字没变、准确版也用同一个快模型”的：12-26 盲评（英 322 / 中 204 条译文不同的句子），
+        // 前几个小半句各翻各的再拼起来，比整句一起翻差很多（整句好 166/127、拼的好 53/20，让人误解 24/11 → 43/30 条），整句意思第一，不拼
+        if (kept.size != 1 || plan.size != 1) return reuseSkip(at, "notWhole", plan.size)
+        if (!offline.finalUsesDraftModel(text, from, to)) return reuseSkip(at, "model")
+        val rest = plan.drop(kept.size).fold("") { a, c -> SpeechHold.join(a, c.first, from) }
+        runCatching {
+            com.offlinetranslator.app.diag.DiagJournal.record("reuse", mapOf("at" to at, "kept" to kept.size, "clauses" to plan.size, "restLen" to rest.length, "to" to to.code))
+        }
+        return Reuse(i, kept.map { it.first }, kept.map { it.second!! }, rest)
     }
 
     /**
@@ -3063,7 +3424,28 @@ class ConversationController(context: Context, val settings: Settings, val model
         } else {
             updateMessage(id) { it.copy(source = source, translation = translation, status = status) }
         }
-        if (done && translation.isNotBlank() && remoteDone.add(id) && speakAllowed()) speak(translation, to, side)
+        if (done && translation.isNotBlank() && remoteDone.add(id)) {
+            // 双机对话里对方手机传来的定稿：也存进这台的对话记录（和本机说的一样，可在记录里翻看、导出、删除）
+            val since = historyStore.epoch
+            saveHistory { historyStore.append(side, from, to, source, translation, since = since) }
+            if (speakAllowed()) speak(translation, to, side)
+        }
+    }
+
+    /** 另一台手机删了这句（没听清自动消失等）：这边也去掉 */
+    fun removeRemote(key: String) {
+        val id = remoteIds.remove(key) ?: return
+        remoteDone.remove(id)
+        removeMessage(id)
+    }
+
+    /** 另一台手机清空了对话、或双机对话结束：去掉所有传来的、还没定下来的句子（定下来的留着，记录里也有） */
+    fun clearRemote(keepDone: Boolean = false) {
+        val gone = remoteIds.values.toHashSet()
+        val drop = if (keepDone) gone.filterNot { it in remoteDone }.toHashSet() else gone
+        remoteIds.entries.removeIf { it.value in drop }
+        remoteDone.removeAll(drop)
+        _state.update { s -> s.copy(messages = s.messages.filterNot { it.id in drop }) }
     }
 
     private fun addMessage(m0: Message) {
@@ -3138,6 +3520,9 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 供自动化截图使用：直接显示一组示例对话 */
     fun showDemoMessages(list: List<Message>) = _state.update { it.copy(messages = list) }
+
+    /** 整机测试用：放掉已加载的翻译模型（下次翻译时照常重新加载），给只测识别的测试腾内存（模拟器只有 6 GB） */
+    internal fun releaseTranslators() = offline.release()
 
     fun release() {
         stopListening()

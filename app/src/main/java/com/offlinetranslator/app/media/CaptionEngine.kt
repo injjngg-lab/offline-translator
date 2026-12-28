@@ -3,9 +3,8 @@ package com.offlinetranslator.app.media
 import com.offlinetranslator.app.i18n.tr
 
 import android.util.Log
-import com.k2fsa.sherpa.onnx.SileroVadModelConfig
-import com.k2fsa.sherpa.onnx.Vad
-import com.k2fsa.sherpa.onnx.VadModelConfig
+import com.offlinetranslator.app.audio.AutoGain
+import com.offlinetranslator.app.cut.SpeechGate
 import com.offlinetranslator.app.core.CaptionCut
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
@@ -30,15 +29,15 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - 节奏和 caption_bench 的 roll 做法一样（[CaptionCut]）：云端基线出字中位 0.3–0.7 秒。
  * - 灰字用 [LiveCaption.GrayAgreement]：连续两次一致的部分正常显示，新尾巴淡色（不跳，又不多等一拍）。
  * - 识别只有一个“工人”：上一次没识别完，这一拍灰字就跳过；定稿排队，不会丢。
- * - 翻译走 [ConversationController.translateDetached]：按“文档”规则，不进亲密语境（R52★，普通视频不外溢），
- *   也不进对话记录。
+ * - 翻译走 [ConversationController.translateLive] / [ConversationController.translatePolish]，亲密语境跟随亲密模式开关
+ *   （R55，用户 12-24“实时字幕跟随亲密模式开关”，见 ConversationController.captionScope）：开着从第一句起按成人语境，
+ *   关着按“文档”规则（只认这句自己的明确成人说法，普通视频不外溢，R52★）；都不进对话记录。
  * - 声音只在内存里：没定稿的这段最长约 6 秒 + 0.5 秒前置，定稿完就丢（不落盘，用户 12-21）。
  *
  * 线程：[feed] 在内录线程调用；识别、翻译在后台协程；结果通过 [view] 给悬浮窗。
  */
 class CaptionEngine(
     private val controller: ConversationController,
-    vadModelPath: String,
     /** 视频里说的语言（默认对方语言）；[autoLang] 时只是开头的猜测，之后每句定稿时自动判断 */
     spoken: Lang,
     /** 翻成什么（默认自己的语言；字幕开着时可换，见 [setTarget]） */
@@ -101,23 +100,15 @@ class CaptionEngine(
     fun setNotice(text: String) { _view.value = _view.value.copy(notice = text) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private fun makeVad(model: String, threshold: Float) = Vad(
-        assetManager = null,
-        config = VadModelConfig(
-            sileroVadModelConfig = SileroVadModelConfig(
-                model = model, threshold = threshold, minSilenceDuration = 0.5f,
-                minSpeechDuration = 0.25f, windowSize = WINDOW, maxSpeechDuration = 25f,
-            ),
-            sampleRate = CaptionCut.RATE, numThreads = 1,
-        ),
-    )
     /**
-     * 双门槛说话检测（D-011V）：高门槛（0.5）判“说完了”，停顿照常 0.5 秒就定稿；
-     * 低门槛（0.2）判“开始有人说话”，小声、压在背景音乐下的话也能抓到（门槛 0.5 时英语带音乐视频约六分之一的句子大半没被当成说话）。
-     * 量尺 tests/media_cap/caption_bench.py CAPTION_VAD="0.5/0.2" 同一套规则。
+     * 说话检测（H3，D-002D 从两只 Silero 换成一只 TEN + 自动放大）：[AutoGain] 逐窗放大过的声音给检测听，识别用原声
+     * （[ConversationController.recognizeClip] 里整段乘一个倍数）。双门槛照旧（D-011V）：高门槛判“说完了”，低门槛判“开始有人说话”，
+     * 压在背景音乐下的话也能抓到。量尺 tests/media_cap/front_bench.py 同一套规则。
      */
-    private val vad = makeVad(vadModelPath, CaptionCut.VAD_HIGH)
-    private val vadLow = makeVad(vadModelPath, CaptionCut.VAD_LOW)
+    private val ten = controller.newVad()
+    private val autoGain = AutoGain()
+    private val gateHigh = SpeechGate(CaptionCut.VAD_HIGH, 0.5f)
+    private val gateLow = SpeechGate(CaptionCut.VAD_LOW, 0.5f)
     /** 这段里高门槛认出过说话（之后高门槛一停就定稿） */
     private var highSeen = false
     private val vadBuf = FloatArray(WINDOW)
@@ -198,12 +189,11 @@ class CaptionEngine(
     }
 
     private fun onWindow(w: FloatArray) {
-        vad.acceptWaveform(w.copyOf())
-        while (!vad.empty()) vad.pop() // 只用“有没有在说话”，段落自己切
-        vadLow.acceptWaveform(w.copyOf())
-        while (!vadLow.empty()) vadLow.pop()
-        val high = vad.isSpeechDetected()
-        val low = vadLow.isSpeechDetected() || high
+        val p = ten.window(w.copyOf().also { autoGain.push(it) })
+        gateHigh.push(p) // 只用“有没有在说话”，段落自己切
+        gateLow.push(p)
+        val high = gateHigh.speaking
+        val low = gateLow.speaking || high
         // 高门槛这段说完了（高门槛停顿满 0.5 秒）：定稿，哪怕低门槛还觉得有声（背景音乐常让低门槛一直亮着）
         if (speaking && highSeen && !high) {
             if (openN > CaptionCut.MIN_FINAL_MS * CaptionCut.RATE / 1000) submitFinal(open.copyOf(openN))
@@ -256,7 +246,7 @@ class CaptionEngine(
                         val lang = spoken
                         val t0 = System.currentTimeMillis()
                         // 喘息、尖叫这类没有内容的声音：当成什么都没听到（不显示、不送翻译）
-                        val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
+                        val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip, source = ConversationController.CLIP_CAPTION).second }.getOrDefault(""), lang.code)
                             .let { if (LiveCaption.isNoise(it, lang.code)) "" else it }
                         grayAsrMs = System.currentTimeMillis() - t0
                         if (!closed) {
@@ -368,7 +358,7 @@ class CaptionEngine(
             try {
                 // 自动判断语言：传 null = 在我的语言和对方语言之间判（ConversationController.recognizeClip）
                 val t0 = System.currentTimeMillis()
-                val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal) }
+                val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal, source = ConversationController.CLIP_CAPTION) }
                     .getOrDefault(spoken to "")
                 finalAsrMs = System.currentTimeMillis() - t0
                 if (lang != spoken && heard.isNotBlank()) switchLang(lang)
@@ -506,6 +496,8 @@ class CaptionEngine(
     /** 返回（用了多少毫秒，-1 = 没修；结果：none/skipped/same/changed/empty） */
     private suspend fun polish(seg: Int, text: String, from: Lang, to: Lang, late: Boolean = false): Pair<Long, String> {
         if (from == to || !translateOn || closed) return -1L to "none"
+        // C2（12-27）：英→中快的那份是 VoxNexus，混元带前文重翻不比它好（长段测评人工参考 COMET 81.66 对 81.16），处理器时间多约 4 倍，不修
+        if (from to to in NO_POLISH) return -1L to "none"
         return trLock.withLock {
             val ls = _view.value.lines
             if (pendingFinals > 0 || (!late && ls.lastOrNull()?.seg != seg)) {
@@ -570,11 +562,11 @@ class CaptionEngine(
         closed = true
         finals.close()
         scope.cancel()
-        runCatching { vad.release() }
-        runCatching { vadLow.release() }
     }
 
     companion object {
+        /** 不再用混元重翻修正的方向（C2，12-27 量过不值） */
+        val NO_POLISH = setOf(Lang.EN to Lang.ZH)
         /** 最近一句字幕翻译的情况（方向、耗时、出错原因），放进“复制诊断信息” */
         @Volatile var lastDiag: String = ""
 

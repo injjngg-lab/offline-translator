@@ -1,0 +1,16 @@
+{"t": "2026-12-27T04:43:57Z", "model": "claude-sonnet-5-6", "dlg": "nat-01", "in": 1080, "out": 750, "usd_est": 0.0145}
+{"t": "2026-12-27T04:44:03Z", "model": "claude-sonnet-5-6", "dlg": "nat-02", "in": 1042, "out": 806, "usd_est": 0.0152}
+{"t": "2026-12-27T04:44:09Z", "model": "claude-sonnet-5-6", "dlg": "nat-03", "in": 1070, "out": 824, "usd_est": 0.0156}
+{"t": "2026-12-27T04:44:14Z", "model": "claude-sonnet-5-6", "dlg": "nat-04", "in": 1053, "out": 689, "usd_est": 0.0135}
+{"t": "2026-12-27T04:44:20Z", "model": "claude-sonnet-5-6", "dlg": "nat-05", "in": 1103, "out": 819, "usd_est": 0.0156}
+{"t": "2026-12-27T04:44:27Z", "model": "claude-sonnet-5-6", "dlg": "nat-06", "in": 913, "out": 948, "usd_est": 0.017}
+{"t": "2026-12-27T04:44:34Z", "model": "claude-sonnet-5-6", "dlg": "nat-07", "in": 1069, "out": 887, "usd_est": 0.0165}
+{"t": "2026-12-27T04:44:40Z", "model": "claude-sonnet-5-6", "dlg": "nat-08", "in": 983, "out": 742, "usd_est": 0.0141}
+{"t": "2026-12-27T04:44:46Z", "model": "claude-sonnet-5-6", "dlg": "nat-09", "in": 1041, "out": 792, "usd_est": 0.015}
+{"t": "2026-12-27T04:44:53Z", "model": "claude-sonnet-5-6", "dlg": "nat-10", "in": 1007, "out": 941, "usd_est": 0.0171}
+{"t": "2026-12-27T04:45:00Z", "model": "claude-sonnet-5-6", "dlg": "nat-11", "in": 1069, "out": 1023, "usd_est": 0.0186}
+{"t": "2026-12-27T04:45:07Z", "model": "claude-sonnet-5-6", "dlg": "nat-12", "in": 1092, "out": 893, "usd_est": 0.0167}
+{"t": "2026-12-27T04:45:16Z", "model": "claude-sonnet-5-6", "dlg": "nat-13", "in": 1015, "out": 1170, "usd_est": 0.0206}
+{"t": "2026-12-27T04:45:21Z", "model": "claude-sonnet-5-6", "dlg": "nat-14", "in": 903, "out": 606, "usd_est": 0.0118}
+{"t": "2026-12-27T04:45:26Z", "model": "claude-sonnet-5-6", "dlg": "nat-15", "in": 944, "out": 769, "usd_est": 0.0144}
+{"t": "2026-12-27T04:45:33Z", "model": "claude-sonnet-5-6", "dlg": "nat-16", "in": 1062, "out": 856, "usd_est": 0.016}

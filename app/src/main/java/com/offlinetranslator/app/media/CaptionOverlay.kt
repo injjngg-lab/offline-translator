@@ -118,7 +118,9 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         params = WindowManager.LayoutParams(
             widthFor(), WindowManager.LayoutParams.WRAP_CONTENT, type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                // M6：字幕跟着亲密模式开关（12-24），亲密模式开着时悬浮字幕也不让截屏/录屏
+                (if (com.offlinetranslator.app.core.IntimatePrivacy.on.value) WindowManager.LayoutParams.FLAG_SECURE else 0),
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL

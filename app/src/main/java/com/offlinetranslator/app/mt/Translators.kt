@@ -60,6 +60,22 @@ const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表
 internal object ZhOut {
     fun finish(to: Lang, text: String): String = com.offlinetranslator.app.asr.ZhNumbers.out(to, text)
 
+    /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
+    fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =
+        finish(to, gendered(from, to, src, text, s))
+
+    private fun gendered(from: Lang, to: Lang, src: String, text: String, s: Settings): String {
+        val me = s.myGender; val other = s.partnerGender
+        return if (SpeakerGender.active(from, to, me, other)) runCatching { SpeakerGender.apply(text, src, from, to, me, other) }.getOrDefault(text) else text
+    }
+
+    /** 流式显示也先改好，免得句末礼貌词出完才跳 */
+    fun partial(from: Lang, to: Lang, src: String, s: Settings, onPartial: (String) -> Unit): (String) -> Unit {
+        val p = partial(to, onPartial)
+        if (!SpeakerGender.active(from, to, s.myGender, s.partnerGender)) return p
+        return { cur -> p(gendered(from, to, src, cur, s)) }
+    }
+
     fun partial(to: Lang, onPartial: (String) -> Unit): (String) -> Unit {
         if (to != Lang.ZH) return onPartial
         var last = ""
@@ -387,8 +403,8 @@ class OfflineTranslator(
     private fun promptFor(h: Long, piece: String, from: Lang, to: Lang, adult: Boolean, history: List<Turn>, lead: String? = null,
                           extra: PhotoExtras? = null, shared: List<Pair<String, String>>? = null): String =
         if (h != 0L && h == loHandle) milmmtPrompt(piece, from, to)
-        else if (extra == null && shared != null) buildPrompt(piece, from, to, adult, terms = shared, context = contextFor(h, history, from, to, adult, lead))
-        else if (extra == null) buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult, lead))
+        else if (extra == null && shared != null) buildPrompt(piece, from, to, adult, terms = shared, context = contextFor(h, history, from, to, adult, lead), formality = settings.formality)
+        else if (extra == null) buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult, lead), formality = settings.formality)
         else {
             // 拍照翻译菜单页：菜名词表并进术语干预；菜单场景说明放在上文最前面（D-001P）
             val base = SceneTerms.merge(TermGlossary.current?.lookup(piece, from, to, adult).orEmpty(), piece, from, to,
@@ -396,7 +412,7 @@ class OfflineTranslator(
             val seen = base.mapTo(HashSet()) { it.first.lowercase() }
             val terms = base + extra.terms.filter { seen.add(it.first.lowercase()) }
             val ctx = (if (extra.menuHint) listOf(MENU_HINT_ZH) else emptyList()) + contextFor(h, history, from, to, adult, lead)
-            buildPrompt(piece, from, to, adult, terms = terms, context = ctx)
+            buildPrompt(piece, from, to, adult, terms = terms, context = ctx, formality = settings.formality)
         }
 
     /** 老挝语专用模型的句柄：已下载就加载（只试一次同一个文件），内存紧张时不加载；拿不到为 0 */
@@ -479,11 +495,14 @@ class OfflineTranslator(
      * 这一段交不交给 VoxNexus 小模型：方向在 [ModelCatalog.VNX_DIRECTIONS] 里（成人语境只限 [ModelCatalog.VNX_ADULT_DIRECTIONS]，其余要术语表、仍用混元）、
      * 本来就由 1.8B 翻（标准档，或高质量档的普通短句；7B 翻的照旧给 7B）。
      */
-    private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
+    /** 准确版翻 [text] 也会用草稿那个快模型（D-001D：定稿沿用草稿译文前查，换模型的不沿用） */
+    fun finalUsesDraftModel(text: String, from: Lang, to: Lang): Boolean = vnxEligible(text, from, to, adult = false, asDraft = false)
+
+    private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean, asDraft: Boolean = draftRough): Boolean {
         if (preferQuality) return false
         val dir = "${from.code}-${to.code}"
         val userFast = settings.preferFastMt   // 用户在设置里自己选了“翻译优先速度（快模型）”
-        val rough = draftRough && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
+        val rough = asDraft && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         if (rough) return true   // 草稿：只要小模型在就用它（没下载时 vnxModel 给 0，照旧混元）
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
@@ -540,8 +559,11 @@ class OfflineTranslator(
     }
 
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
-    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText: (String) -> Boolean): String? {
+    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText0: (String) -> Boolean): String? {
         if (!vnxEligible(piece, from, to, adult)) return null
+        // 调用方喊停（协程取消、换了语种）时译文是半截的：不再自检、不再重翻（自检会把半截当“漏了半句”交混元，白等几秒）
+        var stopped = false
+        val onText: (String) -> Boolean = { p -> onText0(p).also { if (!it) stopped = true } }
         val v = vnxModel(adult)
         if (v == 0L) return null
         // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
@@ -562,9 +584,53 @@ class OfflineTranslator(
             }
         }
         if (out == null || unusable(out, piece)) return null
+        if (stopped || cancelRequested) return plainVnx(out, from, to, adult, piece)
+        // C4：译成了别的语言、漏了半句或编多了 → 不用这份，调用方换混元
+        OutputCheck.check(out, piece, from.code, to.code)?.let { OutputCheck.note("快模型 $it"); return null }
+        // N1：小模型不认术语表，机场 gate→“门”、connection→“连接”。命中的场景术语译法译文里没有 → 术语直接写进原文再翻一次，
+        // 还没有就交混元；没少的句子不动（每句都写进原文反而弄坏长句）。与 tests/adult_dialogue/app_route.py 一致
+        val scene = SceneTerms.current
+        if (scene != null && !cancelRequested && scene.missing(out, piece, from, to).isNotEmpty()) {
+            SceneTerms.vnxRetried++
+            val mixed = scene.mix(piece, from, to)
+            val (w2, nw2) = if (NewWords.MIX_FOR_VNX && !NewWords.PLAIN_FOR_UNGLOSSED) NewWords.mixPhFor(mixed, from, to) else mixed to emptyList()
+            var o2 = vnxRun(v, w2, nw2, from, to, adult, ctx, onText)
+            if (o2 == null && nw2.isNotEmpty() && !cancelRequested) o2 = vnxRun(v, NewWords.mixPlFor(mixed, from, to), emptyList(), from, to, adult, ctx, onText)
+            if (o2 == null || unusable(o2, piece) || OutputCheck.check(o2, piece, from.code, to.code) != null || scene.missing(o2, piece, from, to).isNotEmpty()) {
+                SceneTerms.vnxToHy++
+                return null
+            }
+            out = o2
+        }
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
-        return plainVnx(out, from, to, adult)
+        return plainVnx(out, from, to, adult, piece)
     }
+
+    /**
+     * I2（D-038L）：边说边出的草稿译文按小模型的注意力定（AlignAtt）。[text] 是这一段两次识别一致的全部原文，
+     * [prefix] 是已经上屏的草稿译文；返回接在后面、原文到目前为止撑得住的那截（可能为空）。
+     * 不适用（方向不在 [ALIGN_DIRECTIONS]、成人语境、高质量档、快模型没加载、专名要占位符）返回 null，调用方改回按小半句翻。
+     * 新词直接换成译法（不用占位符：只出一截时占位符可能断在半中间）；英文译文最后一个词可能只出了半个，没有标点收尾就去掉。
+     */
+    fun translateAligned(text: String, from: Lang, to: Lang, prefix: String): String? {
+        if (!ALIGN || "${from.code}-${to.code}" !in ALIGN_DIRECTIONS || text.isBlank()) return null
+        if (AdultContext.forced || AdultContext.peek(text, from)) return null
+        if (!vnxEligible(text, from, to, adult = false, asDraft = true)) return null
+        val v = vnxModel(false)
+        if (v == 0L) return null
+        val words = NewWords.mixPlFor(forMt(text, from), from, to)
+        val (named, inserted) = ProperNames.mixFor(words, from, to, 0)
+        if (inserted.any { it.ph.isNotEmpty() }) return null
+        val input = SpokenNumbers.normalize(named, from)
+        val raw = VnxBridge.nativeTranslateAligned(v, input, from.code, to.code, prefix.trim().ifEmpty { null }, ALIGN_FRAMES)?.trim() ?: return null
+        alignCalls++
+        val out = (if (raw.isEmpty()) raw else ProperNames.fixOutput(raw, inserted, from, to) ?: return null).let { com.offlinetranslator.app.core.LiveDraft.alignSafe(it, to) }
+        if (out.isNotEmpty() && unusable(out, text)) return null
+        return plainVnx(out, from, to, adult = false)
+    }
+
+    /** I2 调用次数（诊断记录看耗电） */
+    @Volatile var alignCalls = 0
 
     /** 快模型翻一次；有 [ctx] 就把前文和它的译文一起给它，只取本句的译文（D-002N）。带前文没翻出来（太长等）就单独翻 */
     private fun vnxCall(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? {
@@ -640,7 +706,7 @@ class OfflineTranslator(
         // D-005H：用一句正常长度的话预热（原来只用“你好”）：读提示词走的是多词元一起算的路子，
         // 和只算两三个词元不是同一套计算，第一句真话才第一次用到时还要再慢一次
         val sample = if (from == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN
-        val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList())
+        val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList(), formality = settings.formality)
         for (h in listOf(handle, fastHandle)) if (h != 0L) LlamaBridge.nativeGenerate(h, prompt, 1, null)
         // 中文↔老挝语对话：把老挝语专用模型也先加载、预热（没下载就跳过）
         if ((from == Lang.ZH && to == Lang.LO) || (from == Lang.LO && to == Lang.ZH)) {
@@ -697,7 +763,7 @@ class OfflineTranslator(
     /** 同上，[extra] 给拍照翻译菜单页用（onPartial 留在最后，调用处可以照旧写尾随 lambda） */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>, extra: PhotoExtras?,
                           onPartial: (String) -> Unit): String =
-        ZhOut.finish(to, translateRaw(text, from, to, history, extra, ZhOut.partial(to, onPartial)))
+        ZhOut.finish(from, to, text, translateRaw(text, from, to, history, extra, ZhOut.partial(from, to, text, settings, onPartial)), settings)
 
     private suspend fun translateRaw(text: String, from: Lang, to: Lang, history: List<Turn>, extra: PhotoExtras?,
                                      onPartial: (String) -> Unit): String =
@@ -731,6 +797,15 @@ class OfflineTranslator(
                         if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     }.trim()
                 }
+                // C4：混元/老挝专用模型译成了别的语言、漏了半句或编多了 → 换另一个模型重翻，新译文过了自检才用
+                if (fastOut == null) OutputCheck.check(raw, piece, from.code, to.code)?.let { why ->
+                    OutputCheck.note(why)
+                    val alt = (if (ex == null && h != loHandle) vnxTranslate(piece, from, to, adult) { true } else null) ?: run {
+                        val h2 = if (h == loHandle) mainFor(piece, from, adult) else h
+                        if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, extra = ex), maxTokens, null).trim()
+                    }
+                    if (alt.isNotEmpty() && !unusable(alt, piece) && OutputCheck.check(alt, piece, from.code, to.code) == null) raw = alt
+                }
                 ensureActive()
                 // 审查 U10（R60“所有翻译都做译文外溢自检”）：拍照、文档这条非流式的路原来没有——不在成人语境时译文冒出原文没有的
                 // 粗话/性词，换另一个模型再翻一遍，挑外溢少的（和流式那条路同一规则）
@@ -753,6 +828,29 @@ class OfflineTranslator(
         }
 
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to) {}
+
+    /**
+     * 翻回去看看（E1，用户 12-27 同意）：把译文 [text]（[from] 是译文的语言）再翻回说话人的语言 [to]，给看不懂译文的人确认整句意思。
+     * 先用快速档小模型；小模型不管这个方向或没过自检时用平常选的模型。不带上文、不碰亲密语境的状态（不进热度、不清前文）。
+     */
+    suspend fun backTranslate(text: String, from: Lang, to: Lang): String = withContext(Dispatchers.Default) {
+        ensureLoaded()
+        val adult = AdultContext.forced || (TermGlossary.current?.isAdult(text, from) ?: false)
+        val out = StringBuilder()
+        val sep = SpeechSegmenter.joiner(to.code)
+        for (piece in chunksFor(text, from, to)) {
+            ensureActive()
+            val raw = vnxTranslate(piece, from, to, adult) { true } ?: run {
+                val h = pick(piece, from, to, adult)
+                if (h == 0L) "" else LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, emptyList()), GenBudget.maxTokens(piece, from, to), null).trim()
+            }
+            if (raw.isNotEmpty()) {
+                if (out.isNotEmpty()) out.append(sep)
+                out.append(raw)
+            }
+        }
+        ZhOut.finish(to, out.toString())
+    }
 
     /**
      * 印地语识别结果被写成了乌尔都文（Omnilingual 不能指定语种，印地语和乌尔都语口语相同、文字不同）时，
@@ -779,13 +877,16 @@ class OfflineTranslator(
      * [seam]：这段接着一口气说太久被硬切的上一段（D-007E 拼接再截，[com.offlinetranslator.app.core.TurnWindow.seamFor]），上一段原文。
      */
     suspend fun translateStreaming(
-        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null, onPartial: (String) -> Unit,
-    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, lead, seam, ZhOut.partial(to, onPartial)))
+        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null,
+        follow: VnxContext? = null, onPartial: (String) -> Unit,
+    ): String = ZhOut.finish(from, to, text, translateStreamingRaw(text, from, to, history, lead, seam, follow, ZhOut.partial(from, to, text, settings, onPartial)), settings)
 
     private suspend fun translateStreamingRaw(
-        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, onPartial: (String) -> Unit,
+        heard: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, follow: VnxContext?, onPartial: (String) -> Unit,
     ): String =
         withContext(Dispatchers.Default) {
+            // A7（12-27）：口吃重复、填充词只从喂给翻译的文字里去掉，屏幕上的原文照旧（文件翻译在识别后已经清过，再清一次结果不变）
+            val text = forMt(heard, from)
             val t0 = System.nanoTime()
             ensureLoaded()
             lastLoadNs = System.nanoTime() - t0
@@ -800,12 +901,19 @@ class OfflineTranslator(
             var plan0 = guess ?: timedPlan(text, from, to)
             while (true) {
                 val gate = if (planned != null && plan0 === guess) SpecGate(guess, planned) else null
-                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial, seam)
+                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial, seam, follow)
                 if (out != null) return@withContext out
                 plan0 = gate!!.real()   // 猜错了：按真正的方案重翻（前面没往外送过任何字）
             }
             ""
         }
+
+    /** 对话送翻译前的口语清理（A7）：中文去口吃重复，英语去 uh/um 和口吃重复；清完是空的就用原文 */
+    private fun forMt(text: String, from: Lang): String = when (from) {
+        Lang.ZH -> com.offlinetranslator.app.asr.ZhDisfluency.clean(text)
+        Lang.EN -> com.offlinetranslator.app.asr.EnDisfluency.clean(text)
+        else -> text
+    }.ifBlank { text }
 
     /** [plan]（判断这句在不在成人语境，含打分小模型）并记下耗时，“每句耗时”显示用 */
     private fun timedPlan(text: String, from: Lang, to: Lang): Pair<Boolean, List<String>> {
@@ -865,7 +973,7 @@ class OfflineTranslator(
     /** 按方案逐段流式翻译；[gate] 不为空时第一段先扣住译文，猜错返回 null（调用方按真正的方案重翻） */
     private fun streamPieces(
         plan0: Pair<Boolean, List<String>>, from: Lang, to: Lang, history: List<Turn>, lead: String?, job: Job?, gate: SpecGate?,
-        onPartial0: (String) -> Unit, seam: String? = null,
+        onPartial0: (String) -> Unit, seam: String? = null, follow: VnxContext? = null,
     ): String? {
             val (adult, pieces0) = plan0
             // D-007E 拼接再截：硬切后的这段，第一句单独拿出来和上一段最后一句接着翻（[seamTranslate]），剩下的照常
@@ -908,7 +1016,9 @@ class OfflineTranslator(
                 }
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
                 // D-002N：对话里新起的一句带上前两句一起翻（长段后面几段有 lead / seam，走各自的办法）
-                val vctx = if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
+                // I1：屏幕草稿接着已上屏的草稿译文续翻（follow = 已固定的原文和译文），只用在草稿，正式译文照旧整句翻
+                val vctx = if (index == 0 && follow != null && !adult) follow
+                else if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
                     (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns) else null
                 val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult, vctx) { part0 ->
                     val part = part0.trimStart()
@@ -939,9 +1049,24 @@ class OfflineTranslator(
                 }
                 // 老挝语专用模型偶尔给空/原样返回（第 2 批复测 2766 句里 5 句）：换混元重翻
                 if (gate?.wrong != true && h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
+                // C4（K1）：混元/老挝专用模型译成了别的语言、漏了半句或编多了 → 换另一个模型重翻，新译文过了自检才用
+                // （快模型的译文在 vnxTranslate 里已查过，不过就已经换成混元了）
+                // 调用方已喊停（协程取消）时 raw 是半截的，不自检（会当成“漏了半句”整句重翻，模拟器上取消多等 1 秒多）
+                if (gate?.wrong != true && !cancelRequested && job?.isActive != false && (fastOut == null || refined)) OutputCheck.check(raw, piece, from.code, to.code)?.let { why ->
+                    OutputCheck.note(why)
+                    val alt = when {
+                        refined && fastOut != null -> fastOut
+                        h != 0L && h == loHandle -> null
+                        else -> vnxTranslate(piece, from, to, adult) { !cancelRequested && job?.isActive != false }
+                    } ?: run {
+                        val h2 = if (h != 0L && h == loHandle) mainFor(piece, from, adult) else if (h != 0L) h else pick(piece, from, to, adult)
+                        if (h2 == 0L || cancelRequested || job?.isActive == false) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
+                    }
+                    if (alt.isNotEmpty() && !unusable(alt, piece) && OutputCheck.check(alt, piece, from.code, to.code) == null) { raw = alt; refined = true }
+                }
                 // R60（用户 12-21 截图“下午跟你一搞就完了”→“I'll fuck you this afternoon”）：不在成人语境时，
                 // 译文冒出原文里没有的粗话/性词（OutputSpill，同 added toxicity 检查）→ 换另一个模型再翻一遍，挑外溢少的
-                if (!adult && gate?.wrong != true && !cancelRequested &&
+                if (!adult && gate?.wrong != true && !cancelRequested && job?.isActive != false &&
                     OutputSpill.spilled(raw, piece, from.code, to.code, TermGlossary.current?.isAdult(piece, from) == true)
                 ) {
                     spillRetries++
@@ -1091,7 +1216,7 @@ class OfflineTranslator(
         /** 预热打分小模型用的一句招呼（文字要对得上这种语言，不然打分直接跳过、等于没预热）；没列的用 Hello */
         private val WARM_SAMPLE = mapOf(
             Lang.ZH to "你好", Lang.JA to "こんにちは", Lang.KO to "안녕하세요", Lang.VI to "Xin chào",
-            Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ",
+            Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ", Lang.RU to "Здравствуйте",
         )
         /** 查表投机每轮最多猜几个词元（本机 1.8B 中→老挝：2 个 −27%、3 个 −30%、4 个 −27%、6 个 −22%） */
         const val LOOKUP_DRAFT_TOKENS = 3
@@ -1154,18 +1279,37 @@ class OfflineTranslator(
             terms: List<Pair<String, String>> = SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
                 text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT),
             context: List<String> = emptyList(),
+            formality: String = "",
         ): String = SpokenNumbers.normalize(text, from).let { t ->   // D-011L：泰语民间计时、越南语数字词先改成阿拉伯数字（术语表仍按原文查）
+            // E7：亲密语境不加敬语/平语要求——情侣之间本来就不用敬语，加了反而生硬（大规模评测 e7-formality：中→韩成人原创 COMET 84.9→82.9）
+            val note = formalityNote(from, to, if (adult) "" else formality)
             TermGlossary.promptPrefix(terms) +
-                (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(t, to, context) else basePrompt(t, from, to))
+                (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(t, to, context, note) else basePrompt(t, from, to, note))
+        }
+
+        /**
+         * E7 说话口气（用户 12-27：设置“说话口气”礼貌（默认）/随意）：中文译成韩语、日语时写进混元提示词的一句，
+         * 和 tests/adult_dialogue/prompts.py 的 FORMALITY_NOTE 逐字一致。本机 1.8B 各 40 句：韩语礼貌体 7→33、日语 5→22。
+         * 大规模评测（云端运行 52136774890，中→韩/中→日 各 500 句，混元 1.8B）：普通句 COMET 韩 81.8→81.8、日 82.1→81.3（参考多是字幕平语），
+         * 成人原创 韩 84.9→82.9、日 85.5→84.9，每句慢 3～25%（提示词长一截）→ 亲密语境（adult）不加。
+         */
+        fun formalityNote(from: Lang, to: Lang, formality: String): String = if (from != Lang.ZH) "" else when (to to formality) {
+            Lang.KO to "polite" -> "，使用敬语（-요/-습니다 结尾）"
+            Lang.KO to "casual" -> "，使用半语（平语，不用 -요/-습니다）"
+            Lang.JA to "polite" -> "，使用敬体（です/ます）"
+            Lang.JA to "casual" -> "，使用简体（普通体，不用です/ます）"
+            else -> ""
         }
 
         /**
          * 混元官方的“上下文翻译”模板：前几句原文放在前面（不翻译），帮模型认出人名、补出省略的主语、统一人称和语气。
          * 必须与 tests/asian4/mt_eval.py 的 ctx_prompt 一致。只在涉及中文时用（模板是中文的，其他方向没测过）。
          * 日韩泰越↔中 920 句实测（COMET）：1.8B 带前 2 句 +0.4～0.7，每句多约 0.3 秒（CI）。
+         * 12-27 和 Hy-MT3 官方的“【背景信息】…请结合背景信息将以下文本翻译为…【待翻译文本】”比过（普通 2530 句盲评、成人 1749 条）：
+         * 整句意思对 75.5% 对 73.9%、成人 chrF 37.3 对 37.0、速度一样，新写法不比这个好，保留（tests/natural/ctx_style.py）。
          */
-        private fun contextPrompt(text: String, to: Lang, context: List<String>): String =
-            context.joinToString("\n") + "\n参考上面的信息，把下面的文本翻译成${to.chineseName}，注意不需要翻译上文，也不要额外解释：\n" + text
+        private fun contextPrompt(text: String, to: Lang, context: List<String>, note: String = ""): String =
+            context.joinToString("\n") + "\n参考上面的信息，把下面的文本翻译成${to.chineseName}$note，注意不需要翻译上文，也不要额外解释：\n" + text
 
         /** 默认带几句上文（设置里可改，[com.offlinetranslator.app.core.Settings.contextTurns]） */
         const val CONTEXT_TURNS = 2
@@ -1246,10 +1390,19 @@ class OfflineTranslator(
          * 这是成人向外溢（R52★ 非亲密模式普通句不进成人向）。不在成人语境时，中→英译文里独立的 daddy 改回 dad；
          * 成人语境（情侣昵称）照旧。和 tests/adult_dialogue/prompts.py 的 vnx_plain 一致。
          */
-        fun plainVnx(out: String, from: Lang, to: Lang, adult: Boolean): String {
-            if (adult || from != Lang.ZH || to != Lang.EN) return out
+        fun plainVnx(out: String, from: Lang, to: Lang, adult: Boolean, src: String? = null): String {
+            if (adult) return out
+            // N1（12-27）：越南语开口叫人“Em ơi”（叫服务员、快递员、年纪小的）小模型一律译成“亲爱的”，普通对话 200 句里 3 句。
+            // 原文没有谈情说爱的词时句首“亲爱的”改成“你好”（只改称呼，后面不动）。与 prompts.vnx_plain 一致
+            if (from == Lang.VI && to == Lang.ZH && src != null && VI_EM_OI.containsMatchIn(src) && !VI_LOVE.containsMatchIn(src))
+                return VNX_DEAR.replace(out, "你好")
+            if (from != Lang.ZH || to != Lang.EN) return out
             return DADDY.replace(out) { m -> if (m.value[0] == 'D') "Dad" else "dad" }
         }
+
+        private val VI_EM_OI = Regex("^\\W*(?:(?:dạ|ờ|ừ|alo|a lô)\\W+)?em ơi(?!\\p{L})", RegexOption.IGNORE_CASE)
+        private val VI_LOVE = Regex("(?<!\\p{L})(?:yêu|thương|nhớ|hôn|ôm|cưng|vợ|chồng|người yêu|bé yêu)(?!\\p{L})", RegexOption.IGNORE_CASE)
+        private val VNX_DEAR = Regex("^亲爱的")
 
         private val DADDY = Regex("(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
 
@@ -1275,6 +1428,16 @@ class OfflineTranslator(
         /** 英语句子里有词表认不出的大写专名时要不要交混元（D-007E 起不交，见 vnxEligible） */
         const val EN_UNLISTED_NAME_TO_MAIN = false
 
+        /**
+         * I2（D-038L）：边说边出的草稿译文按小模型注意力定（[translateAligned]）。离线回放（RAMC 中文真人对话 139 段，每 0.5 秒一稿）：
+         * 中译英 草稿出现的段 61→99、开口到第一截译文中位 3.5→1.0 秒、定稿时草稿被改掉的词 26%→15%；
+         * 英译中盲评不比现在好（6 好 9 差 17 平），先只开中译英。
+         */
+        @Volatile var ALIGN = true
+        val ALIGN_DIRECTIONS = setOf("zh-en")
+        /** 某个词主要看的是原文最后几个词元就停（回放比过 1/2/3，3 最稳：草稿出现得一样早、改得最少） */
+        const val ALIGN_FRAMES = 3
+
         fun hasUnlistedEnName(text: String, to: Lang): Boolean = hasEnName(if (to == Lang.ZH) ProperNames.coveredFor(text) else text)
 
         private val EN_TOKEN = Regex("[A-Za-z][A-Za-z']*|[.!?]")
@@ -1286,9 +1449,9 @@ class OfflineTranslator(
         private val STUCK = Regex("(.{1,4}?)\\1{11,}")
         private val INVISIBLE = Regex("[\\u200b-\\u200f\\ufeff]")
 
-        private fun basePrompt(text: String, from: Lang, to: Lang): String =
+        private fun basePrompt(text: String, from: Lang, to: Lang, note: String = ""): String =
             if (from == Lang.ZH || to == Lang.ZH) {
-                "将以下文本翻译为${to.chineseName}，注意只需要输出翻译后的结果，不要额外解释：\n\n$text"
+                "将以下文本翻译为${to.chineseName}$note，注意只需要输出翻译后的结果，不要额外解释：\n\n$text"
             } else {
                 "Translate the following segment into ${to.englishName}, without additional explanation.\n\n$text"
             }
@@ -1309,7 +1472,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
 
     /** 超时会真正取消网络请求，保证按时退回离线翻译 */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>): String =
-        ZhOut.finish(to, withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) })
+        ZhOut.finish(from, to, text, withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) }, settings)
 
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to, emptyList())
 
@@ -1323,7 +1486,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
      */
     suspend fun translateStreaming(
         text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit,
-    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, ZhOut.partial(to, onPartial)))
+    ): String = ZhOut.finish(from, to, text, translateStreamingRaw(text, from, to, history, ZhOut.partial(from, to, text, settings, onPartial)), settings)
 
     private suspend fun translateStreamingRaw(
         text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit,
@@ -1357,7 +1520,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
         text: String, from: Lang, to: Lang, history: List<Turn>, onDelta: (String) -> Unit,
     ): String {
         if (gemini()) {
-            val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))
+            val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from), settings.formality, settings.myGender, settings.partnerGender)
             val req = Request.Builder()
                 .url(GeminiApi.streamUrl(settings.baseUrl(), settings.model()))
                 .header("x-goog-api-key", settings.apiKey())
@@ -1372,7 +1535,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             .put("stream", true)
             .put(
                 "messages", JSONArray()
-                    .put(JSONObject().put("role", "system").put("content", buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))))
+                    .put(JSONObject().put("role", "system").put("content", buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from), settings.formality, settings.myGender, settings.partnerGender)))
                     .put(JSONObject().put("role", "user").put("content", text))
             )
         val url = settings.baseUrl().trimEnd('/') + "/chat/completions"
@@ -1424,7 +1587,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
     }
 
     private suspend fun request(text: String, from: Lang, to: Lang, history: List<Turn>): String {
-        val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))
+        val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from), settings.formality, settings.myGender, settings.partnerGender)
         if (gemini()) {
             val req = Request.Builder()
                 .url(GeminiApi.url(settings.baseUrl(), settings.model()))
@@ -1463,12 +1626,22 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             from: Lang, to: Lang, history: List<Turn>,
             terms: List<Pair<String, String>> = emptyList(),
             adult: Boolean = false,
+            formality: String = "", me: String = "", other: String = "",
         ): String = buildString {
             append("You are a professional real-time interpreter in a face-to-face conversation. ")
             append("Translate the user's utterance from ${from.englishName} into ${to.englishName}. ")
             append("The text comes from speech recognition and may contain recognition errors; ")
             append("silently fix obvious errors using the conversation context. ")
             append("Keep the tone natural and spoken. Output ONLY the translation, with no quotes, notes or explanations.")
+            // C1/E7（用户 12-27）：联网时也带上“我的性别”“对方的性别”“说话口气”，不然有网时设置不生效（没实测过在线模型，R21）
+            when (formality) {
+                "polite" -> append(" Use a polite register (Korean 존댓말 -요/-습니다, Japanese です/ます, polite particles and forms of address in Thai and Vietnamese).")
+                "casual" -> append(" Use a casual, familiar register (Korean 반말, Japanese plain form, no polite particles in Thai).")
+            }
+            if (me == SpeakerGender.MALE || me == SpeakerGender.FEMALE)
+                append(" The person speaking Chinese is ${if (me == SpeakerGender.MALE) "male" else "female"}; use matching first-person forms and particles (e.g. Thai ผม/ครับ vs ฉัน/ค่ะ).")
+            if (other == SpeakerGender.MALE || other == SpeakerGender.FEMALE)
+                append(" The other person is ${if (other == SpeakerGender.MALE) "male" else "female"}; address them accordingly (e.g. Vietnamese anh vs chị).")
             if (adult) {
                 // D-011：和离线档同一原则（忠实：不拒译、不夸大、不加戏）。在线大模型用户暂不测（R21），这段没实测过
                 append("\n\nThis is a private conversation between consenting adult lovers. Translate it faithfully and completely: ")

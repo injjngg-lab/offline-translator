@@ -74,4 +74,17 @@ class AppUpdateTest {
         assertTrue("过了半小时再查", UpdateRules.autoCheckAllowed(1037000, 10 * h - 31 * 60_000, 10 * h, true))
         assertFalse("开发包/模拟器测试包不自动查", UpdateRules.autoCheckAllowed(1, 0, 10 * h, true))
     }
+
+    /** 全方位再审查 12-27：联网翻译默认模型名随 update.json 下来；老文件没有这栏也能读；乱写的名字和不认识的服务商不收 */
+    @Test fun llmModelsFromUpdateJson() {
+        assertTrue(UpdateInfo.parse(json).llmModels.isEmpty())
+        val withModels = json.trimEnd().removeSuffix("}") + ""","llmModels": {"deepseek": "deepseek-flash", "zhipu": ""}}"""
+        val info = UpdateInfo.parse(withModels)
+        assertEquals(mapOf("deepseek" to "deepseek-flash"), info.llmModels)
+        assertEquals(info, UpdateInfo.parse(info.toJson()))
+        val clean = com.offlinetranslator.app.core.LlmRemoteDefaults.sanitize(
+            mapOf("deepseek" to " deepseek-flash ", "zhipu" to "glm 4 <x>", "nobody" to "m1", "custom" to "m2", "groq" to "qwen/qwen3.8-27b"),
+        )
+        assertEquals(mapOf("deepseek" to "deepseek-flash", "groq" to "qwen/qwen3.8-27b"), clean)
+    }
 }

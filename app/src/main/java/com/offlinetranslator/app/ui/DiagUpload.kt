@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -23,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -240,6 +242,64 @@ private fun ClearDataRow(context: Context, controller: ConversationController, e
                 }
             },
             dismissButton = { TextButton(onClick = { ask = false }, enabled = !clearing) { Text(tr("取消")) } },
+        )
+    }
+}
+
+/**
+ * 设置 → 问题反馈：一键真机自测（排查清单第十节 M1）。用内置录音按当前这对语言你一句我一句说约 1 分半，
+ * 量这台手机上的速度、发热、耗电；结果显示在这里，可一键上传（只带结果和机型、系统、芯片，不带对话、录音、设置）。
+ */
+@Composable
+fun SelfTestRows(context: Context, s: Settings, controller: ConversationController) {
+    val st by com.offlinetranslator.app.diag.SelfTest.state.collectAsState()
+    val ok = remember(s.myLang, s.partnerLang) { com.offlinetranslator.app.diag.SelfTest.available(context, s.myLang, s.partnerLang) }
+    var ask by remember { mutableStateOf(false) }
+    when (val v = st) {
+        is com.offlinetranslator.app.diag.SelfTest.State.Running -> SettingRow(
+            title = tr("一键自测（进行中）"),
+            subtitle = v.text + "  " + (v.frac * 100).toInt() + "%",
+            icon = Icons.Outlined.Speed,
+            onClick = { com.offlinetranslator.app.diag.SelfTest.cancel() },
+        ) { Text(tr("停止"), color = AppColors.Danger) }
+        is com.offlinetranslator.app.diag.SelfTest.State.Done -> {
+            SettingRow(
+                title = tr("一键自测结果"),
+                subtitle = com.offlinetranslator.app.diag.SelfTest.summary(v.result).joinToString("\n"),
+                icon = Icons.Outlined.Speed,
+                onClick = { if (ok) ask = true },
+            ) { Text(tr("再测"), color = AppColors.Primary) }
+            RowDivider()
+            SettingRow(
+                title = tr("上传自测结果"),
+                subtitle = v.upload ?: tr("只传这次的数字和机型、系统版本，不带对话、录音和设置"),
+                icon = Icons.Outlined.CloudUpload,
+                onClick = { com.offlinetranslator.app.diag.SelfTest.upload(context) },
+            ) {
+                if (v.upload != null && !v.uploadFailed && v.upload != tr("正在上传…")) StatusBadge(tr("已上传"), AppColors.Success, Icons.Outlined.Check)
+            }
+        }
+        else -> SettingRow(
+            title = tr("一键自测"),
+            subtitle = (v as? com.offlinetranslator.app.diag.SelfTest.State.Failed)?.reason
+                ?: if (ok) tr("用内置录音模拟对话约 2 分钟，量这台手机上的速度、发热和耗电") else tr("当前这两种语言还没有内置录音"),
+            icon = Icons.Outlined.Speed,
+            enabled = ok,
+            onClick = { ask = true },
+        )
+    }
+    if (ask) {
+        AlertDialog(
+            onDismissRequest = { ask = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.TextDim,
+            title = { Text(tr("开始一键自测？")) },
+            text = { Text(tr("约 2 分钟。会清空当前对话页（已有记录照常保存），用内置录音你一句我一句地说，测完自动删掉这段测试记录。耗电数字拔掉充电器测才准。"), fontSize = AppType.body) },
+            confirmButton = {
+                TextButton(onClick = { ask = false; com.offlinetranslator.app.diag.SelfTest.start(context, controller, s) }) { Text(tr("开始")) }
+            },
+            dismissButton = { TextButton(onClick = { ask = false }) { Text(tr("取消")) } },
         )
     }
 }

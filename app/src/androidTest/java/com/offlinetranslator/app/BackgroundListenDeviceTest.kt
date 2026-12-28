@@ -11,6 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.offlinetranslator.app.bg.ListenService
 import com.offlinetranslator.app.core.MsgStatus
 import com.offlinetranslator.app.core.Side
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -55,12 +56,18 @@ class BackgroundListenDeviceTest {
         val before = c.state.value.messages.size
         val t = System.currentTimeMillis()
         c.submitAudio(Side.PARTNER, OnDeviceTest.readWav16k(wav))
-        withTimeout(180_000) {
-            while (true) {
-                val m = c.state.value.messages.drop(before).lastOrNull()
-                if (m != null && (m.status == MsgStatus.DONE || m.status == MsgStatus.FAILED)) break
-                delay(50)
+        try {
+            withTimeout(180_000) {
+                while (true) {
+                    val m = c.state.value.messages.drop(before).lastOrNull()
+                    if (m != null && (m.status == MsgStatus.DONE || m.status == MsgStatus.FAILED)) break
+                    delay(50)
+                }
             }
+        } catch (e: TimeoutCancellationException) {
+            // 多半是麦克风自己先切出了一段（没人说话却当成有人说），送进去的录音并进了那一段，没有新的一条
+            throw AssertionError("$tag 等了 180 秒没有新的一条译文；送录音前 $before 条，现在：" +
+                c.state.value.messages.joinToString(" | ") { "#${it.id} ${it.status} ${it.source}→${it.translation}" }, e)
         }
         val ms = System.currentTimeMillis() - t
         val m = c.state.value.messages.last()

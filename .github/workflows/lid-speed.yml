@@ -6,6 +6,8 @@ on:
     branches: [ claude/project-thread-t4vosp ]
     paths: [ 'tests/speech_e2e/run-lid.txt' ]
   workflow_dispatch:
+    inputs:
+      langs: { description: '语言（JSON 数组，中文必带）', default: '["zh","vi","th","lo","hi"]' }
 permissions: { contents: write }
 concurrency: { group: 'lid-speed-${{ github.sha }}', cancel-in-progress: true }
 env:
@@ -20,7 +22,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        lang: [ zh, vi, th, lo, hi ]
+        lang: ${{ fromJSON(inputs.langs || '["zh","vi","th","lo","hi"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

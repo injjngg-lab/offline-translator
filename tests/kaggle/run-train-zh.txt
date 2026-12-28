@@ -31,3 +31,33 @@ datasets=
 mode=run
 wait=60
 args={"smoke": true, "name": "th-far-smoke1"}
+# 12-26 Kaggle 周额度重置后重新触发泰语远讲冒烟
+mode=fetch
+# 英语训练完再取
+# 12-26 泰语冒烟 1 在 Kaggle 上跑到微调前报错（底子没带 train_ds 配置），脚本已补，重跑冒烟
+script=tests/kaggle/ft_nemo_th.py
+slug=ot-ft-th
+tag=th-far-smoke2
+datasets=
+mode=run
+wait=60
+args={"smoke": true, "name": "th-far-smoke2"}
+# 泰语冒烟 2 又排了 1 小时队，长等取回
+mode=fetch
+wait=300
+# 12-27 冒烟 2 跑到建验证集报错（validation_ds 缺 sample_rate），脚本已补，重跑冒烟
+script=tests/kaggle/ft_nemo_th.py
+slug=ot-ft-th
+tag=th-far-smoke3
+datasets=
+mode=run
+wait=240
+args={"smoke": true, "name": "th-far-smoke3"}
+# 12-27 冒烟 3 全流程跑通（th-far-smoke3）→ 正式训练：40 小时远讲 + 14 小时近讲，限时 150 分钟，学习率 2e-5
+script=tests/kaggle/ft_nemo_th.py
+slug=ot-ft-th
+tag=th-far1
+datasets=
+mode=run
+wait=340
+args={"name": "th-far1", "hours": {"lotus": 40, "cv": 14}, "train_minutes": 150, "lr": 2e-5}

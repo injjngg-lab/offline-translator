@@ -7,7 +7,7 @@ import org.json.JSONArray
 
 /** 一个加载好的识别模型：大多数走 sherpa-onnx，韩语、老挝语走 TinyASR（D-001Y）。SpeechRecognizer 只认这个接口 */
 interface AsrEngine {
-    /** 识别一段 16 kHz 单声道录音；[hotwords] 只有 sherpa 的转写器模型认，其他忽略 */
+    /** 识别一段 16 kHz 单声道录音；[hotwords]（/ 分隔）sherpa 的转写器模型当热词，TinyASR 当上下文偏向，其他忽略 */
     fun decode(samples: FloatArray, hotwords: String?): OfflineRecognizerResult
     fun release()
 }
@@ -43,14 +43,78 @@ class SherpaEngine(private val rec: OfflineRecognizer, private val split: Boolea
 
 class TinyEngine private constructor(private var handle: Long, private val lang: String) : AsrEngine {
     override fun decode(samples: FloatArray, hotwords: String?): OfflineRecognizerResult {
-        val raw = if (handle == 0L) null else TinyBridge.nativeDecode(handle, TinyText.louder(samples), lang)
+        // B4（12-27）：我的词表当上下文偏向（TinyASR 自己最多取 32 个）；韩语 1811 句普通录音错字 5.95→5.97%，用户加了的词纠回 59/150
+        val ctx = hotwords?.split('/')?.map { it.trim() }?.filter { it.isNotEmpty() }?.joinToString(", ")?.ifEmpty { null }
+        val raw = if (handle == 0L) null else TinyBridge.nativeDecode(handle, TinyText.louder(samples), lang, ctx)
         val text = raw?.let { TinyText.join(pieces(it.decodeToString())) }.orEmpty()
         return OfflineRecognizerResult(text, emptyArray(), FloatArray(0), lang, "", "", FloatArray(0))
     }
 
     override fun release() {
+        endStream()
         if (handle != 0L) TinyBridge.nativeFree(handle)
         handle = 0L
+    }
+
+    // ---- 草稿用流式会话（D-005S 清单 D1）----
+    // 原来草稿每 0.5 秒把“从这段开头到现在”整段重认一遍，段越长越慢（20 秒的段每秒录音要 1.7 秒处理器）。
+    // 流式会话每次只推新来的那截，已定的词不再重算。真人录音对比（tests/speech_e2e/tiny_stream_bench.py）：
+    // 韩语单句（约 7 秒）处理器一样、草稿字错率 8.3%→8.6%；三句连说（约 21 秒）处理器 1.70→0.77 秒/每秒录音、字错率 19.3%→11.6%。
+    private var session = 0L
+    private var pushed = 0
+    private var head: FloatArray? = null
+    private var peak = 0f
+    private val committed = ArrayList<TinyText.Piece>()
+    private var partial: List<TinyText.Piece> = emptyList()
+
+    /**
+     * 草稿识别：[samples] 是这段从开头到现在的录音（每次比上次长）。和上次同一段（开头一样、只变长）就只推新来的；
+     * 换了一段就重开会话。只给草稿用，正式识别照旧走 [decode]（整段、束搜索，最准）。
+     */
+    fun draft(samples: FloatArray): OfflineRecognizerResult {
+        if (handle == 0L) return decode(samples, null)
+        val n = minOf(HEAD, samples.size)
+        val h = head
+        val same = session != 0L && h != null && samples.size >= pushed && n >= minOf(HEAD, h.size) &&
+            (0 until minOf(n, h.size)).all { samples[it] == h[it] }
+        if (!same) {
+            endStream()
+            session = TinyBridge.nativeSessionNew(handle, lang)
+            if (session == 0L) return decode(samples, null)
+            head = samples.copyOf(n)
+        } else if (h!!.size < HEAD && n > h.size) head = samples.copyOf(n)
+        if (samples.size > pushed) {
+            val chunk = samples.copyOfRange(pushed, samples.size)
+            // 和整段识别一样补小声（[TinyText.louder]）：按这段到目前为止的最大峰值算倍数
+            for (v in chunk) { val a = kotlin.math.abs(v); if (a > peak) peak = a }
+            val gain = TinyText.loudGain(peak)
+            if (gain != 1f) for (i in chunk.indices) chunk[i] = (chunk[i] * gain).coerceIn(-1f, 1f)
+            TinyBridge.nativeSessionPush(session, chunk)?.let { events(it.decodeToString()) }
+            pushed = samples.size
+        }
+        val text = TinyText.join(committed + partial)
+        return OfflineRecognizerResult(text, emptyArray(), FloatArray(0), lang, "", "", FloatArray(0))
+    }
+
+    private fun events(json: String) = runCatching {
+        val a = JSONArray(json)
+        for (i in 0 until a.length()) {
+            val e = a.getJSONObject(i)
+            when (e.optString("type")) {
+                "commit" -> { committed += words(e.optJSONArray("words")); partial = emptyList() }
+                "partial" -> partial = words(e.optJSONArray("open")) + words(e.optJSONArray("tail"))
+                "replace" -> { committed.clear(); committed += words(e.optJSONArray("words")); partial = emptyList() }
+            }
+        }
+    }
+
+    private fun words(a: JSONArray?): List<TinyText.Piece> =
+        if (a == null) emptyList() else (0 until a.length()).map { a.getJSONObject(it) }.map { TinyText.Piece(it.getString("text"), it.optBoolean("join")) }
+
+    private fun endStream() {
+        if (session != 0L) TinyBridge.nativeSessionFree(session)
+        session = 0L; pushed = 0; head = null; peak = 0f
+        committed.clear(); partial = emptyList()
     }
 
     private fun pieces(lines: String): List<TinyText.Piece> = lines.lineSequence().filter { it.isNotBlank() }.flatMap { line ->
@@ -59,6 +123,8 @@ class TinyEngine private constructor(private var handle: Long, private val lang:
     }.toList()
 
     companion object {
+        /** 认“同一段”看开头多少个采样（0.1 秒） */
+        private const val HEAD = AudioCapture.SAMPLE_RATE / 10
         /** 加载不了（库不在、模型坏了）返回 null */
         fun load(model: String, vad: String, lang: String, threads: Int): TinyEngine? {
             if (!TinyBridge.available) return null
@@ -137,6 +203,9 @@ object TinyText {
         val g = minOf(LOUD_MAX, LOUD_PEAK / peak)
         return FloatArray(x.size) { x[it] * g }
     }
+
+    /** 峰值 [peak] 时 [louder] 乘的倍数（流式草稿按到目前为止的最大峰值算，只会越来越小） */
+    fun loudGain(peak: Float): Float = if (peak <= 1e-4f || peak >= LOUD_PEAK) 1f else minOf(LOUD_MAX, LOUD_PEAK / peak)
 
     /** [join] = 和前一片连着写（不看它韩语会变成逐字空格） */
     data class Piece(val text: String, val join: Boolean)

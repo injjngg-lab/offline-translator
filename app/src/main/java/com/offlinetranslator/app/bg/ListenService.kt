@@ -113,7 +113,7 @@ class ListenService : Service() {
                 Log.i(TAG, "对话已停止，结束前台服务")
                 stopNicely(); return
             }
-            val n = BackgroundListen.noticeText(s, app.settings.myLang, app.settings.partnerLang, micBlocked)
+            val n = BackgroundListen.noticeText(s, app.settings.myLang, app.settings.partnerLang, micBlocked || s.micInterrupted)
             if (n != lastPosted) {
                 lastPosted = n
                 runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, build(n)) }

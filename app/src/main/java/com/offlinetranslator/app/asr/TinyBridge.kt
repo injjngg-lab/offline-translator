@@ -7,7 +7,12 @@ object TinyBridge {
 
     /** 返回句柄，失败为 0 */
     external fun nativeLoad(model: String, vad: String, threads: Int): Long
-    /** 每行一个片段数组的 JSON（UTF-8），失败为 null */
-    external fun nativeDecode(handle: Long, samples: FloatArray, lang: String): ByteArray?
+    /** 每行一个片段数组的 JSON（UTF-8），失败为 null；[context] = 逗号隔开的偏向词（我的词表），null 不偏向 */
+    external fun nativeDecode(handle: Long, samples: FloatArray, lang: String, context: String?): ByteArray?
     external fun nativeFree(handle: Long)
+    /** 流式会话（草稿用，D-005S 清单 D1）：失败为 0 */
+    external fun nativeSessionNew(handle: Long, lang: String): Long
+    /** 推新录音，返回事件 JSON 数组（UTF-8），没有事件为 null */
+    external fun nativeSessionPush(session: Long, samples: FloatArray): ByteArray?
+    external fun nativeSessionFree(session: Long)
 }

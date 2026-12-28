@@ -36,11 +36,13 @@ object LlmProviders {
             note = trKey("免费档每天约 1000 句，出字极快；小语种略弱于 Gemini"),
             keyUrl = "https://console.groq.com/keys",
         ),
-        LlmProvider("deepseek", "DeepSeek", trKey("国内"), "https://api.deepseek.com/v1", "deepseek-chat"),
+        // 12-27 核对：deepseek-chat 旧名 2026-07-24 已停用，现名 deepseek-flash；智谱免费的是 glm-4.7-flash（glm-4.5-flash 已下线）。
+        // 以后改名不用发版：CI 把 config/llm-models.json 写进 update.json，App 查更新时取回（见 LlmRemoteDefaults）
+        LlmProvider("deepseek", "DeepSeek", trKey("国内"), "https://api.deepseek.com/v1", "deepseek-flash"),
         LlmProvider("qwen", trKey("通义千问"), trKey("国内"), "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
         LlmProvider("doubao", trKey("豆包（火山方舟）"), trKey("国内"), "https://ark.cn-beijing.volces.com/api/v3", ""),
         LlmProvider("kimi", "Kimi", trKey("国内"), "https://api.moonshot.cn/v1", ""),
-        LlmProvider("zhipu", trKey("智谱 GLM"), trKey("国内"), "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
+        LlmProvider("zhipu", trKey("智谱 GLM"), trKey("国内"), "https://open.bigmodel.cn/api/paas/v4", "glm-4.7-flash"),
         LlmProvider("openai", "OpenAI", trKey("国外"), "https://api.openai.com/v1", ""),
         LlmProvider("claude", "Anthropic Claude", trKey("国外"), "https://api.anthropic.com/v1", "claude-haiku-5-5"),
         LlmProvider("custom", trKey("自定义（OpenAI 兼容）"), trKey("自定义"), "", ""),
@@ -64,6 +66,20 @@ object LlmProviders {
 
     /** 旧版 Gemini 预设用的是 OpenAI 兼容地址且没填模型：读到这个地址按“未自定义”处理，换成原生接口 */
     const val OLD_GEMINI_COMPAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+}
+
+/**
+ * 联网翻译各家的默认模型名在线更新（全方位再审查 12-27：以前写死在安装包里，服务商改名后要等发新版）。
+ * 纯逻辑，单元测试直接测。
+ */
+object LlmRemoteDefaults {
+    const val KEY_PREFIX = "remoteModel_"
+    private val NAME = Regex("^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,79}$")
+
+    /** 只留认识的服务商（自定义不管）、长相像模型名的 */
+    fun sanitize(models: Map<String, String>): Map<String, String> = models
+        .mapValues { it.value.trim() }
+        .filter { (id, m) -> id != "custom" && LlmProviders.all.any { it.id == id } && NAME.matches(m) }
 }
 
 /** 联网朗读（小米 MiMo-V2.5-TTS，限时免费，只有中文、英文音色） */
@@ -112,6 +128,21 @@ class Settings(context: Context) {
     var partnerLang: Lang
         get() = Lang.fromCode(prefs.getString("partnerLang", null)) ?: Lang.EN
         set(v) { if (v != partnerLang) diagSetting("partnerLang", v.code); prefs.edit().putString("partnerLang", v.code).apply() }
+
+    /**
+     * 常用语言（R114，用户 12-27）：首次打开时勾选、设置→语言管理里增删；这些语言的模型自动下载，对话页选语言只列它们。
+     * 没存过（老用户）= 当前这对，行为和以前一样。读出来总带上当前这对（这对的模型一定要留着）。
+     */
+    var commonLangs: Set<Lang>
+        get() = (com.offlinetranslator.app.model.LanguagePacks.decode(prefs.getString("commonLangs", null)) + myLang + partnerLang)
+        set(v) {
+            val s = com.offlinetranslator.app.model.LanguagePacks.encode(v + myLang + partnerLang)
+            if (s != prefs.getString("commonLangs", null)) diagSetting("commonLangs", s)
+            prefs.edit().putString("commonLangs", s).apply()
+        }
+
+    /** 存过常用语言没有（首次引导页据此决定默认只勾中文） */
+    val commonLangsChosen: Boolean get() = prefs.contains("commonLangs")
 
     /**
      * 离线模型档位：STANDARD 体积小、速度快；HIGH 用更大更准的模型（识别、翻译、朗读按语种各自选择）。
@@ -167,8 +198,20 @@ class Settings(context: Context) {
 
     fun setBaseUrl(providerId: String, v: String) = prefs.edit().putString("baseUrl_$providerId", v.trim()).apply()
 
+    /** 用户自己填的 → 在线更新下来的默认名 → 安装包里写的默认名 */
     fun model(providerId: String = this.providerId): String =
-        prefs.getString("model_$providerId", null)?.takeIf { it.isNotBlank() } ?: LlmProviders.byId(providerId).defaultModel
+        prefs.getString("model_$providerId", null)?.takeIf { it.isNotBlank() }
+            ?: prefs.getString(LlmRemoteDefaults.KEY_PREFIX + providerId, null)?.takeIf { it.isNotBlank() }
+            ?: LlmProviders.byId(providerId).defaultModel
+
+    /** 查更新时取回的各家默认模型名（只认识的服务商、名字合法才存；空表不动旧值） */
+    fun setRemoteModels(models: Map<String, String>) {
+        val clean = LlmRemoteDefaults.sanitize(models)
+        if (clean.isEmpty()) return
+        val e = prefs.edit()
+        clean.forEach { (id, m) -> e.putString(LlmRemoteDefaults.KEY_PREFIX + id, m) }
+        e.apply()
+    }
 
     fun setModel(providerId: String, v: String) = prefs.edit().putString("model_$providerId", v.trim()).apply()
 
@@ -321,6 +364,27 @@ class Settings(context: Context) {
             else if (!prefs.getBoolean("translateWithContext", true)) 0 else CONTEXT_DEFAULT
         set(v) = prefs.edit().putInt("contextTurns", v.coerceIn(CONTEXT_AUTO, CONTEXT_CHOICES.last())).apply()
 
+    /**
+     * 我的性别（优化清单 C1，用户 12-27 同意）：""（不填，默认，和以前一样）/ "m" / "f"。
+     * 中文译成泰语时按它选句末 ครับ/ค่ะ 和“我”的说法，译成越南语时按它选自称 anh/chị（见 mt/SpeakerGender）。
+     */
+    var myGender: String
+        get() = prefs.getString("myGender", "")?.takeIf { it == "m" || it == "f" } ?: ""
+        set(v) = prefs.edit().putString("myGender", if (v == "m" || v == "f") v else "").apply()
+
+    /**
+     * 说话口气（优化清单 E7，用户 12-27 同意）："polite"（礼貌，默认）/ "casual"（随意）。
+     * 中文译成韩语、日语时写进混元提示词（Translators.formalityNote），联网翻译写进系统提示词；中译泰选随意时去掉句末礼貌词。
+     */
+    var formality: String
+        get() = prefs.getString("formality", "polite")?.takeIf { it == "polite" || it == "casual" } ?: "polite"
+        set(v) = prefs.edit().putString("formality", if (v == "casual") "casual" else "polite").apply()
+
+    /** 对方的性别（同上，可不填）：中文译成越南语时，称呼对方用 anh 还是 chị */
+    var partnerGender: String
+        get() = prefs.getString("partnerGender", "")?.takeIf { it == "m" || it == "f" } ?: ""
+        set(v) = prefs.edit().putString("partnerGender", if (v == "m" || v == "f") v else "").apply()
+
     /** 快速小模型实际带几句：自动 = [FAST_AUTO_TURNS] */
     val fastContextTurns: Int get() = turnsFor(contextTurns, fast = true)
     /** 混元（高质量档等）实际带几句：自动 = [HQ_AUTO_TURNS] */
@@ -401,6 +465,24 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("backgroundListen", true)
         set(v) = prefs.edit().putBoolean("backgroundListen", v).apply()
 
+    /** M3：上次清空对话的时刻（清空过的那段不再在重新打开时放回对话页） */
+    var convClearedAt: Long
+        get() = prefs.getLong("convClearedAt", 0L)
+        set(v) = prefs.edit().putLong("convClearedAt", v).apply()
+
+    /** M8（排查清单第十节）：连续对话 15 分钟没人说话就自动暂停收音，对话页点一下继续（默认开） */
+    var idlePause: Boolean
+        get() = prefs.getBoolean("idlePause", true)
+        set(v) = prefs.edit().putBoolean("idlePause", v).apply()
+
+    /**
+     * 耳机按键开始/停止说话（E8，R104，用户 12-27 同意第二轮清单）：有线耳机中间键、蓝牙耳机播放/暂停键按一下开始或停止收音。
+     * 默认开；只在对话页开着或正在听时接管按键，离开对话页按键还给音乐等应用。
+     */
+    var headsetKey: Boolean
+        get() = prefs.getBoolean("headsetKey", true)
+        set(v) = prefs.edit().putBoolean("headsetKey", v).apply()
+
     var earlyAsr: Boolean
         get() = prefs.getBoolean("earlyAsr", true)
         set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()
@@ -449,11 +531,21 @@ class Settings(context: Context) {
         get() = prefs.getInt("bubbleViewV2", 2).coerceIn(0, 4)
         set(v) = prefs.edit().putInt("bubbleViewV2", v).apply()
 
+    /** 对话页顶栏放哪些按钮、什么顺序（ui/BarLayout parseBar；没设过=默认四个） */
+    var topBar: String?
+        get() = prefs.getString("topBar", null)
+        set(v) = prefs.edit().putString("topBar", v).apply()
+
     /** 对话文字大小（R75，用户 12-23：“字号选择小，但高亮的文字还是非常大”）“字号现在选到最小，可能还是有点大…调整的范围”）：
-     * 0 特小、1 小、2 标准、3 大、4 特大；原文、译文、突出的大字一起变 */
+     * 按百分比存（[BUBBLE_FONT_MIN]～[BUBBLE_FONT_MAX]，每 [BUBBLE_FONT_STEP] 一档），原文、译文、突出的大字一起变。
+     * 用户 12-27“当前的字体选项档还是太少了”→ 原来 5 档（72/85/100/120/140%）改成拖动条，两头都放宽，默认仍是最小。
+     * 老设置：自己挑过 小～特大 的照原来的大小换算；没挑过（特小，也是原来的默认）跟着新的最小 */
     var bubbleFont: Int
-        get() = prefs.getInt("bubbleFontV2", 0).coerceIn(0, 4)   // 默认 0：用户 12-23“然后字体默认是最小”
-        set(v) = prefs.edit().putInt("bubbleFontV2", v).apply()
+        get() {
+            if (prefs.contains("bubbleFontPct")) return prefs.getInt("bubbleFontPct", BUBBLE_FONT_MIN).coerceIn(BUBBLE_FONT_MIN, BUBBLE_FONT_MAX)
+            return when (prefs.getInt("bubbleFontV2", 0)) { 1 -> 85; 2 -> 100; 3 -> 120; 4 -> 140; else -> BUBBLE_FONT_MIN }
+        }
+        set(v) = prefs.edit().putInt("bubbleFontPct", v.coerceIn(BUBBLE_FONT_MIN, BUBBLE_FONT_MAX)).apply()
 
     /** 长段话不分小段、整段显示（R74，用户 12-23：“默认是这种短的，然后可以选择长的”）；默认关 = 分成短小段，原文挨着译文 */
     var longParas: Boolean
@@ -501,7 +593,28 @@ class Settings(context: Context) {
         com.offlinetranslator.app.mt.AdultContext.mode = on
         com.offlinetranslator.app.mt.AdultContext.always = on
         com.offlinetranslator.app.mt.AdultContext.reset()
+        IntimatePrivacy.keepHistory = intimateKeepHistory
+        IntimatePrivacy.lockHistory = historyLock
+        IntimatePrivacy.on.value = on
     }
+
+    /** M6（用户 12-27 同意）：亲密模式下也保存对话记录。默认关 = 亲密模式开着时说的话不进记录页 */
+    var intimateKeepHistory: Boolean
+        get() = prefs.getBoolean("intimateKeepHistory", false)
+        set(v) {
+            prefs.edit().putBoolean("intimateKeepHistory", v).apply()
+            IntimatePrivacy.keepHistory = v
+        }
+
+    /** M6：打开记录页先验证指纹/锁屏密码。没单独设过时跟着亲密模式（开了亲密模式就上锁） */
+    var historyLock: Boolean
+        get() = if (prefs.contains("historyLock")) prefs.getBoolean("historyLock", false) else intimateMode
+        set(v) {
+            prefs.edit().putBoolean("historyLock", v).apply()
+            IntimatePrivacy.lockHistory = v
+        }
+    /** 用户单独设过“记录页上锁”（没设过就跟着亲密模式） */
+    val historyLockSet: Boolean get() = prefs.contains("historyLock")
 
     /** GitHub 下载加速前缀，例如 https://ghfast.top/ ，留空表示直连 */
     var githubMirror: String
@@ -549,6 +662,10 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     companion object {
+        /** 对话文字大小范围（百分比）：原来最小 72%（原文约 11.5sp），最大 140% */
+        const val BUBBLE_FONT_MIN = 60
+        const val BUBBLE_FONT_MAX = 180
+        const val BUBBLE_FONT_STEP = 5
         /** 自动：每种模型用测下来最准的句数（[FAST_AUTO_TURNS] / [HQ_AUTO_TURNS]） */
         const val CONTEXT_AUTO = -1
         /** 翻译带前文几句的可选档（设置 → 翻译），第一项是自动 */

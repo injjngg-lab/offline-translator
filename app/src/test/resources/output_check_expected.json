@@ -1,0 +1,330 @@
+{
+ "EXPECT": {
+  "zh": [
+   "han"
+  ],
+  "ja": [
+   "han",
+   "kana"
+  ],
+  "ko": [
+   "hangul"
+  ],
+  "th": [
+   "thai"
+  ],
+  "lo": [
+   "lao"
+  ],
+  "hi": [
+   "deva"
+  ],
+  "en": [
+   "latin"
+  ],
+  "vi": [
+   "latin"
+  ],
+  "ms": [
+   "latin"
+  ],
+  "ar": [
+   "arabic"
+  ],
+  "ru": [
+   "cyr"
+  ]
+ },
+ "LEN_LIMITS": {
+  "en-zh": [
+   -0.71,
+   1.99
+  ],
+  "zh-en": [
+   -1.4,
+   1.41
+  ],
+  "ja-zh": [
+   -1.3,
+   1.41
+  ],
+  "zh-ja": [
+   -0.77,
+   1.97
+  ],
+  "ko-zh": [
+   -1.17,
+   1.47
+  ],
+  "zh-ko": [
+   -0.81,
+   1.83
+  ],
+  "th-zh": [
+   -0.94,
+   1.63
+  ],
+  "zh-th": [
+   -0.99,
+   1.6
+  ],
+  "vi-zh": [
+   -0.81,
+   1.74
+  ],
+  "zh-vi": [
+   -1.1,
+   1.46
+  ],
+  "lo-zh": [
+   -0.8,
+   1.54
+  ],
+  "zh-lo": [
+   -1.16,
+   1.41
+  ],
+  "hi-zh": [
+   -0.95,
+   1.69
+  ],
+  "zh-hi": [
+   -1.04,
+   1.61
+  ]
+ },
+ "MIN_UNITS": 6,
+ "cases": [
+  {
+   "src": "这条裙子有点紧，有没有宽松一点的？",
+   "out": "សំពត់នេះតឹងបន្តិច មានទេដែលធំទូលាយជាងបន្តិច?",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": "other-script",
+   "units_src": 15.0,
+   "units_out": 0.0,
+   "length": "short",
+   "check": "other-script"
+  },
+  {
+   "src": "呃附近有便利店吗",
+   "out": "ເອ ຢູ່ໃກ້ນີ້ມີร้านขายของจำกัดບໍ?",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": "other-script",
+   "units_src": 8.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "这条裙子有点紧，有没有宽松一点的？",
+   "out": "ສິ້ນນີ້ຄັບໜ້ອຍໜຶ່ງ, ມີທີ່ຫຼວມກວ່ານີ້ບໍ?",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": null,
+   "units_src": 15.0,
+   "units_out": 12.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "淫荡小护士 淫荡图书馆员 淫荡食堂大妈",
+   "out": "淫荡小护士 淫荡图书馆员 淫荡食堂大妈",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": "other-script",
+   "units_src": 17.0,
+   "units_out": 3.0,
+   "length": "short",
+   "check": "other-script"
+  },
+  {
+   "src": "第二个\"我的鸡鸡\"用疑问句语气",
+   "out": "第二個「我的雞雞」是用疑問句的語氣。",
+   "from": "zh",
+   "to": "ja",
+   "wrong_lang": "ja-no-kana",
+   "units_src": 13.0,
+   "units_out": 15.0,
+   "length": null,
+   "check": "ja-no-kana"
+  },
+  {
+   "src": "数学专业学生",
+   "out": "数学専攻学生",
+   "from": "zh",
+   "to": "ja",
+   "wrong_lang": null,
+   "units_src": 6.0,
+   "units_out": 6.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "デリヘルなんて呼ばないでよ。私がいるでしょ。",
+   "out": "请不要叫它“德里ヘル”。我就在这里。",
+   "from": "ja",
+   "to": "zh",
+   "wrong_lang": "zh-has-kana",
+   "units_src": 20.0,
+   "units_out": 14.0,
+   "length": null,
+   "check": "zh-has-kana"
+  },
+  {
+   "src": "Mr. Mikkel, who are you running this land for, Bj Stork?",
+   "out": "米克尔先生 你替谁管这块地 Bj・斯托克？",
+   "from": "en",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 11.0,
+   "units_out": 16.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Là vị hoàng đế tàn ác nhất trong lịch sử nước Anh,",
+   "out": "我心中最想的，",
+   "from": "vi",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 12.0,
+   "units_out": 6.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Là vị hoàng đế tàn ác nhất trong lịch sử nước Anh,",
+   "out": "英格兰有史以来最残暴的皇帝，",
+   "from": "vi",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 12.0,
+   "units_out": 13.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们今天下午三点在公司门口见面吧",
+   "out": "Hẹn gặp nhau ở cổng công ty lúc ba giờ chiều nay nhé",
+   "from": "zh",
+   "to": "vi",
+   "wrong_lang": null,
+   "units_src": 16.0,
+   "units_out": 13.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们今天下午三点在公司门口见面吧",
+   "out": "Let's meet at the company gate at three this afternoon",
+   "from": "zh",
+   "to": "vi",
+   "wrong_lang": "vi-no-marks",
+   "units_src": 16.0,
+   "units_out": 11.0,
+   "length": null,
+   "check": "vi-no-marks"
+  },
+  {
+   "src": "我们今天下午三点在公司门口见面吧",
+   "out": "Let's meet at the company gate at three this afternoon.",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": null,
+   "units_src": 16.0,
+   "units_out": 11.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们今天下午三点在公司门口见面吧",
+   "out": "Hẹn gặp nhau ở cổng công ty lúc ba giờ chiều nay nhé",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": "en-has-vi",
+   "units_src": 16.0,
+   "units_out": 13.0,
+   "length": null,
+   "check": "en-has-vi"
+  },
+  {
+   "src": "所以SO -2号是在 一架不可思议的过山车上．",
+   "out": "So, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": null,
+   "units_src": 17.0,
+   "units_out": 22.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Every single day in China, 8,000 of these group live stream rooms go live.",
+   "out": "在中国，每天都有8,000个这样的团播直播间开播。",
+   "from": "en",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 13.0,
+   "units_out": 18.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Every single day in China, 8,000 of these group live stream rooms go live.",
+   "out": "每天。",
+   "from": "en",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 13.0,
+   "units_out": 2.0,
+   "length": "short",
+   "check": "short"
+  },
+  {
+   "src": "I bought a new iPhone at the Apple Store yesterday.",
+   "out": "我昨天在 Apple Store 买了一部新 iPhone。",
+   "from": "en",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 10.0,
+   "units_out": 12.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "오늘 날씨가 정말 좋네요",
+   "from": "zh",
+   "to": "ko",
+   "wrong_lang": null,
+   "units_src": 6.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "今日はいい天気ですね",
+   "from": "zh",
+   "to": "ko",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "你好",
+   "out": "Hello",
+   "from": "zh",
+   "to": "ar",
+   "wrong_lang": null,
+   "units_src": 2.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": null
+  }
+ ]
+}

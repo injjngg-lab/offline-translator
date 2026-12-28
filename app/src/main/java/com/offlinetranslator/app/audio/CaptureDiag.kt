@@ -74,7 +74,8 @@ class CaptureDiag {
         on = true
         lastSeg = null
         DiagJournal.record("mic", mapOf("on" to true, "micWall" to micWall))
-        if (rawEnabled) { RawAudio.begin(micWall); AmpAudio.begin(micWall) }
+        // M6：亲密模式下不录连续原始录音（对话录音由 ConvAudio 自己按 IntimatePrivacy 判断）
+        if (rawEnabled && !com.offlinetranslator.app.core.IntimatePrivacy.diagOff) { RawAudio.begin(micWall); AmpAudio.begin(micWall) }
         com.offlinetranslator.app.refine.ConvAudio.begin(micWall)
     }
 
@@ -91,17 +92,17 @@ class CaptureDiag {
         var b = 0.0
         for (i in 0 until n) { val y = lp.step(hp.step(x[i].toDouble())); b += y * y }
         pendingBand = sqrt(b / maxOf(n, 1)).toFloat()
-        if (rawEnabled) RawAudio.feed(x, n)
+        if (rawEnabled && !com.offlinetranslator.app.core.IntimatePrivacy.diagOff) RawAudio.feed(x, n)
     }
 
     /** 放大、去低频之后的一窗（说话检测和识别实际听到的）：整场压成 amp-*.m4a（R115） */
-    fun amp(x: FloatArray, n: Int) = guard { if (rawEnabled) AmpAudio.feed(x, n) }
+    fun amp(x: FloatArray, n: Int) = guard { if (rawEnabled && !com.offlinetranslator.app.core.IntimatePrivacy.diagOff) AmpAudio.feed(x, n) }
 
     /** 朗读暂停中读到的一窗：不做检测，但收音时钟照走、原始录音照录 */
     fun paused(buf: ShortArray, n: Int) = guard {
         val x = FloatArray(n) { buf[it] / 32768f }
         raw(x, n, paused = true)
-        if (rawEnabled) AmpAudio.feed(x, n)   // 暂停中没有放大这一步，照原样写，收音时钟不断
+        if (rawEnabled && !com.offlinetranslator.app.core.IntimatePrivacy.diagOff) AmpAudio.feed(x, n)   // 暂停中没有放大这一步，照原样写，收音时钟不断
         pausedWins++
         push(n, 1f, false, null)
     }

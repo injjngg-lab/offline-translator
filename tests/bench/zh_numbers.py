@@ -12,6 +12,9 @@ sherpa 自带的中文数字规则太激进（“一下子”→“1下子”）
    一位一位念的号码三位以上（幺六幺八房 → 1618房、二零零五 → 2005），“三四五个”这种挨着数的约数不动；
    百分之几（→ 20%，“百分之百”“百分之八九十”不动）；几点几的小数（六点五级、零点五、三点一四）；
    日期（八月十五日 → 8月15日，“八月”单独说不动）；几号会议室/楼/线。
+5. 12-27 真机包 3f091bd：型号里紧挨英文字母的汉字数字（S九T → S9T、ET五T → ET5T、一T五 → 1T5、A四纸 → A4纸）。
+   字母在前、数字在句中时，后面是量词（个/下/些/点/次/步/代……）不改；单个“一”后面接汉字一律不改（FBI一步、X一代、Sam一起）；
+   数字在字母前时，只在前面不是汉字（句首、空格、标点）或“数字-字母-数字”时改（“唯一ID”不动）。
 """
 import os
 import re
@@ -33,6 +36,19 @@ _YEAR = re.compile(r"(?<![" + _DIG + r"幺])([" + _DIG + r"]{4})(?=年)")
 _CODE = re.compile(r"(?<![" + _DIG + r"十百千万亿第幺点])([零〇幺一二三四五六七八九]{3,})(?![" + _DIG + r"十百千万亿幺])")
 _RUNS = {"一二三四五六七八九"[i:j] for i in range(9) for j in range(i + 3, 10)}
 _RUNS |= {w[::-1] for w in _RUNS}   # 挨着数（三四五个、三二一开始）：约数、数数，不是号码
+# G5（12-27 真机 S九T、ET五T）：字母加数字的型号（车型、手机、航班、座位）。和 ZhNumbers.kt 同步。
+# ① 两边都是字母：一律改（S九T、ET五T、iPhone十五Pro）。
+# ② 只有前面是字母：两位或带“十”的（iPhone十五、MU五七三五）后面不接数字、“十百千万”、量词就改；单独一位要前面是大写字母，
+#    后面只能是结尾、标点、字母或“号型款”（“一”）；二～九只要后面不接数字、“十百千万”、量词，免得 DIY一批、FBI一步、AI一键 被改。
+# ③ 只有后面是单个大写字母（五G、四S店、三D、六E）：前面不能是数字或字母，T恤不算。
+_MD = "零〇幺一二三四五六七八九"
+_MP = r"[\s，。！？、；：,.!?;:）)」』\"'…~-]"
+_MULTI = "(十[一二三四五六七八九]?|[二三四五六七八九]十[一二三四五六七八九]?|[" + _MD + "]{2})"
+_MODEL_BOTH = re.compile(r"(?<=[A-Za-z])(十[一二三四五六七八九]?|[二三四五六七八九]十[一二三四五六七八九]?|[" + _MD + "]{1,2})(?=[A-Za-z])")
+_MODEL_PRE = re.compile(r"(?<=[A-Z])([二三四五六七八九])(?![" + _DIG + r"十百千万亿幺点个只件台部张块元岁天年月倍层位人分维日回腰又])"
+                        r"|(?<=[A-Z])([一幺零〇])(?=" + _MP + r"|$|[A-Za-z号型款])"
+                        r"|(?<=[A-Za-z])" + _MULTI + r"(?![" + _DIG + r"十百千万亿幺点个只件台部张块元岁天年月倍层位人分维腰又])")
+_MODEL_POST = re.compile(r"(?<![" + _DIG + r"十百千万亿幺第点0-9A-Za-z])([一二三四五六七八九])(?=[A-Z](?![A-Za-z]))(?!T恤)")
 _DEC_UNIT = (r"(?:倍|万|亿|公斤|公里|公分|千克|千米|厘米|毫米|毫升|平米|平方|英寸|英里|斤|米|克|吨|升|寸|元|块钱|级|折|度|赫兹|个百分点|G|g|K|k|M|%)")
 _PCT = re.compile(r"百分之([" + _DIG + r"十百]+?)(?:点([" + _DIG + r"]+?))?(?=(?:一[般些样下直起定点旦共])|[^" + _DIG + r"十百千万亿几多]|$)")
 # 小数：零点几、几点几几（钟点的“零五”“四十”先归钟点）、几点几 + 单位
@@ -120,6 +136,20 @@ def _clock_hour(h):
     return str(D[h]) if h in D else str(_sect(h))
 
 
+def models(text):
+    """只做字母加数字型号（S九T → S9T）；日语识别结果也用（M十六ライフル → M16ライフル）"""
+    def code(s):
+        return "".join("1" if c == "幺" else str(D[c]) for c in s)
+
+    def model(m):
+        g = m.group(1) or m.group(2) or m.group(3)
+        return str(_sect(g)) if "十" in g else code(g)
+
+    text = _MODEL_BOTH.sub(model, text)
+    text = _MODEL_PRE.sub(model, text)
+    return _MODEL_POST.sub(lambda m: code(m.group(1)), text)
+
+
 def normalize(text):
     if not text or not re.search(_NUM + "|幺", text):
         return text
@@ -146,9 +176,46 @@ def stream_safe(partial):
     return normalize(partial[:m.start()])
 
 
+_CJK = re.compile(r"[\u4e00-\u9fff]")
+_MODEL = re.compile(r"(?<![" + _DIG + r"十百千万亿第幺])([零〇一二三四五六七八九]{1,3})(?![" + _DIG + r"十百千万亿幺])")
+_MODEL_MEASURE = "个下些点样次种件位只条张句遍把份会天周起直定般共倍岁步代分人口年月号维"
+
+
+def _is_lat(c):
+    return c.isascii() and c.isalpha()
+
+
+def _model(text):
+    """型号里紧挨英文字母的汉字数字 → 阿拉伯数字（S九T → S9T、ET五 → ET5、一T五 → 1T5）"""
+    def rep(m):
+        a, b = m.start(), m.end()
+        prev = text[a - 1] if a > 0 else ""
+        nxt = text[b] if b < len(text) else ""
+        left, right = _is_lat(prev), _is_lat(nxt)
+        ok = False
+        if left and (right or (nxt != "" and nxt in "0123456789")):
+            ok = True
+        elif left:
+            # “一”后面多半是词（FBI一步、X一代、Sam一起），只在句末/标点/空格前改；其他数字后面不是量词就改
+            if m.group(1) == "一":
+                ok = nxt == "" or not _CJK.match(nxt)
+            else:
+                ok = nxt == "" or nxt not in _MODEL_MEASURE
+        elif right:
+            k = b
+            while k < len(text) and _is_lat(text[k]):
+                k += 1
+            after = text[k] if k < len(text) else ""
+            ok = (prev != "" and prev in "0123456789") or not _CJK.match(prev or " ") or (after != "" and (after in "0123456789" or after in D))
+        return "".join(str(D[c]) for c in m.group(1)) if ok else m.group(1)
+    return _MODEL.sub(rep, text)
+
+
 def _normalize(text):
     def code(s):
         return "".join("1" if c == "幺" else str(D[c]) for c in s)
+
+    text = models(text)
 
     def num(s):
         """整数部分：二十三 → 23、八零二 → 802；说不准的返回 None"""
@@ -220,4 +287,4 @@ def _normalize(text):
     out = _COMPOUND.sub(comp, out)
     out = re.sub(r"(?<![" + _DIG + r"十百千万亿第幺有\d])([一二两三四五六七八九])(?=点(?:\d|半))", lambda m: str(D[m.group(1)]), out)
     out = _SINGLE.sub(lambda m: str(D[m.group(1) or m.group(2)]), out)
-    return out
+    return _model(out)

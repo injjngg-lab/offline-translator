@@ -7,6 +7,7 @@ import com.offlinetranslator.app.cut.Quiet
 import com.offlinetranslator.app.cut.SentenceEnd
 import com.offlinetranslator.app.cut.SmartCut
 import com.offlinetranslator.app.cut.TenVad
+import com.offlinetranslator.app.cut.TurnSense
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -48,6 +49,101 @@ class SmartCutMirrorTest {
         val k = tokens.indices.filter { times.getDouble(it) * 16000 >= from && times.getDouble(it) * 16000 < to }
         return Heard.of(k.joinToString("") { tokens[it] }.replace("▁", " ").trim(), k.map { tokens[it] }.toTypedArray(),
             FloatArray(k.size) { (times.getDouble(k[it]) - from / 16000.0).toFloat() }, from / 16000.0, c.getString("lang") == "zh")
+    }
+
+    /** “说完没有”的声音特征和 Python 对照一致（后者和训练用的 kaldi 算法核对过，差 0.0007 以内） */
+    @Test
+    fun turnFeaturesMatchPython() {
+        val front = TurnSense.Front.read(asset("turn-mvn.bin").readBytes())
+        for (c in root.getJSONArray("turn").objects()) {
+            val f = front.features(tone(c.getInt("samples"), c.getInt("seed")))!!
+            assertEquals(c.getInt("frames") * TurnSense.DIM, f.size)
+            val v = c.getJSONArray("v")
+            for (i in 0 until v.length()) assertEquals("第 $i 个", v.getDouble(i), f[i * c.getInt("every")].toDouble(), 0.01)
+        }
+        assertEquals("太短", null, front.features(FloatArray(300)))
+    }
+
+    /** 停顿处只听声音：没有文字也能定等多久，说完了马上切、没说完多等 */
+    @Test
+    fun turnScoreDecidesTheWait() {
+        fun waited(z: Float): Double {
+            var at = 0.0
+            var now = 0.0
+            lateinit var c: SmartCut
+            c = SmartCut(rule("zh"), { a -> if (a.kind == SmartCut.Kind.PAUSE) c.reply(a, Heard.byTurn(z)) }, { _, _, _, _ -> at = now },
+                { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> error("有声音打分就不该再看文字") })
+            for (i in 0 until 140) { now = (i + 1) * SmartCut.FRAME; if (at == 0.0) c.window(if (i < 60) 0.9f else 0.1f) }
+            return at - 60 * SmartCut.FRAME
+        }
+        assertEquals(SmartCut.WAIT_FAST, waited(0.8f), 0.05)
+        assertEquals(SmartCut.WAIT_MID, waited(0f), 0.05)
+        assertEquals(SmartCut.WAIT_SLOW, waited(-0.5f), 0.05)
+    }
+
+    /** 声音说没说完时再看文字：文字像说完了就按中等停顿切；停得太短、文字也没说完就不切；文字回来晚了补切 */
+    @Test
+    fun textHasASayWhenTheSoundSaysOpen() {
+        fun cutAt(gap: Double, chance: Double, delay: Double): Pair<Double, String>? {
+            var got: Pair<Double, String>? = null
+            var now = 0.0
+            var said = 0
+            val texts = ArrayList<Pair<Double, SmartCut.Ask>>()
+            lateinit var c: SmartCut
+            c = SmartCut(rule("zh"), { a ->
+                if (a.kind == SmartCut.Kind.PAUSE) c.reply(a, Heard.byTurn(-0.5f))
+                if (a.kind == SmartCut.Kind.TEXT) { said++; texts.add(now + delay to a) }
+            }, { _, to, _, w -> if (got == null) got = to to w }, { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> chance })
+            for (i in 0 until 100) {
+                now = (i + 1) * SmartCut.FRAME
+                texts.filter { it.first <= now }.forEach { texts.remove(it); if (!c.stale(it.second)) c.reply(it.second, Heard("好了。", emptyList(), null)) }
+                c.window(if (now < 2 || now > 2 + gap) 0.9f else 0.1f)
+            }
+            assertEquals("停得够久才认一次", 1, said)
+            return got
+        }
+        assertEquals("pause-mid", cutAt(0.8, 0.5, 0.1)?.second)
+        assertEquals("pause-back", cutAt(0.7, 0.5, 0.6)?.second)
+        assertEquals(2.1, cutAt(0.7, 0.5, 0.6)!!.first, 0.05)
+        assertEquals("文字也没说完", null, cutAt(0.8, 0.2, 0.1))
+        assertEquals("停得太短", null, cutAt(0.45, 0.5, 0.6))
+    }
+
+    /** 中文回头切：单独听左半句，句尾的字和草稿对不上（漏字、听错）就先不切 */
+    @Test
+    fun zhSentenceCutNeedsTheSameEnding() {
+        fun sentences(garble: Boolean): Int {
+            var n = 0
+            for (c in root.getJSONArray("cuts").objects().filter { it.getString("lang") == "zh" }) {
+                val probs = c.getJSONArray("probs").floats()
+                val todo = ArrayDeque<SmartCut.Ask>()
+                val s = SmartCut(rule("zh"), { todo.addLast(it) }, { _, _, _, w -> if (w == "sentence") n++ }, { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> 0.5 })
+                for (p in probs) {
+                    s.window(p)
+                    while (todo.isNotEmpty()) todo.removeFirst().let {
+                        val h = heard(c, (it.from * 16000).toInt(), (it.to * 16000).toInt())
+                        s.reply(it, if (garble && it.kind == SmartCut.Kind.CHECK) Heard(h.text + "好", h.words, h.lastSound) else h)
+                    }
+                }
+            }
+            return n
+        }
+        assertTrue("对得上照切", sentences(false) > 0)
+        assertEquals("对不上不切", 0, sentences(true))
+    }
+
+    /** 切口补字：带着前一段一起听漏了开头几个字，单独再听一遍补回来（12-27 真机中文包） */
+    @Test
+    fun refillMatchesPython() {
+        for (c in root.getJSONArray("refill").objects())
+            assertEquals(c.toString(), c.getString("out"), Heard.refill(c.getString("kept"), c.getString("alone"), c.getString("prev")))
+        for (c in root.getJSONArray("suspect").objects())
+            assertEquals(c.toString(), c.getBoolean("out"),
+                Heard.suspect(c.getJSONArray("tokens").strings().toTypedArray(), c.getJSONArray("times").floats(), c.getDouble("lo"), c.getDouble("hi")))
+        assertEquals("快走别动", Heard.refill("", "快走别动", "他来了"))
+        assertEquals("到底干什么呀", Heard.refill("底干什么呀", "到你干什么呀", "你别管我"))
+        assertEquals("后成绩又不好", Heard.refill("后成绩又不好", "然后成绩又不好", "才能坐前面嘛然"))   // 切口上的“然”前一段有了，不重复
+        assertEquals("肚子打了你的吃了干什么", Heard.refill("你的吃了干什么", "肚子打了你的吃了干什么", "快一好是什么呀"))
     }
 
     @Test
@@ -163,5 +259,14 @@ class SmartCutMirrorTest {
         assertEquals("晚到的打分要切在同一处", prompt.first().second, late.first().second, 0.04)
         assertEquals("后一段从又开口的地方算起", prompt[1].first, late[1].first, 0.04)
         assertEquals("停得不够长、话没说完的不补切", 1, run(1.0, 0.6, 0.1).size)
+    }
+
+    /** 12-27 真机包：切在句中代词后面（“两款车型我。｜觉得”）；带宾语的“谢谢你、告诉我”照样算说完 */
+    @Test
+    fun zhPronounEnds() {
+        for (t in listOf("但具体到单一品牌同级别两款车型我。", "那未来选择先去做大改，那我。", "没有显的优势。我。", "之后呢，我。", "这个时候关键了，这。", "你这个汽车的市场，你。", "我留个借条干什么这。"))
+            assertTrue("没说完：$t", CutRule.zhPronounOpen(t))
+        for (t in listOf("谢谢你。", "我爱你。", "我明天告诉你。", "开放时间早上9点至下午5点。", "他们之间有什么利益往来吗？"))
+            assertFalse("说完了：$t", CutRule.zhPronounOpen(t))
     }
 }

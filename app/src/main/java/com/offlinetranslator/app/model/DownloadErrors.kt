@@ -52,6 +52,29 @@ object DownloadErrors {
         }
     }
 
+    /**
+     * 出错后用户接下来该做什么（清单第二轮 E3：出错提示要告诉用户怎么办）。界面上另有“重试”按钮的地方用 [withNext]。
+     * 空间不足的说法本身已经写了怎么办，这里不再加。
+     */
+    fun nextStep(e: Throwable): String {
+        if (isNoSpace(e)) return ""
+        return when (e) {
+            is HttpStatusException -> when (e.code) {
+                404, 410 -> tr("请把 App 更新到最新版再下载")
+                401, 403, 451 -> tr("换个网络（比如从手机流量换到 Wi‑Fi）后点“重试”")
+                416 -> tr("点“重试”重新下载")
+                else -> if (e.code == 429 || e.code >= 500) tr("过几分钟再点“重试”") else tr("点“重试”；还不行就换个网络再试")
+            }
+            is UnknownHostException, is ConnectException, is NoRouteToHostException, is SocketTimeoutException,
+            is InterruptedIOException, is SSLException, is SocketException, is EOFException ->
+                tr("检查网络后点“重试”，已下载的部分会保留")
+            else -> e.cause?.let { nextStep(it) } ?: tr("点“重试”；还不行就换个网络再试")
+        }
+    }
+
+    /** 出错原因 + 接下来怎么办 */
+    fun withNext(e: Throwable): String = friendly(e).let { f -> nextStep(e).let { n -> if (n.isEmpty()) f else tr("{0}。{1}", f, n) } }
+
     /** 解压出错是不是压缩包本身坏了：是的话要删掉重下（留着的话每次重试都接着解同一个坏包，永远装不上）。空间不够、被取消不算 */
     fun badArchive(e: Throwable): Boolean =
         e is Exception && e !is kotlinx.coroutines.CancellationException && !isNoSpace(e)

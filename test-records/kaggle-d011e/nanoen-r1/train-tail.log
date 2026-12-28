@@ -1,0 +1,74 @@
+[   0.0 分] 参数 {"hours": {"ami": 8, "ps": 12, "vp": 0}, "packs": {"native": ["本仓库（offline-translator）/releases/download/kaggle-ft/en-native-v1-close.tar", "本仓库（offline-translator）/releases/download/kaggle-ft/en-native-v1-far.tar"], "accent": ["本仓库（offline-translator）/releases/download/kaggle-ft/en-accent-v1.tar"]}, "train_minutes": 210, "lr": 3e-05, "l2sp": 0.001, "batch": 8, "accum": 4}
+[   0.0 分] $ nvidia-smi --query-gpu=name,memory.total --format=csv
+[   0.0 分] name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+
+[   0.0 分] $ pip install -q 'transformers==5.27.1' soundfile librosa 'datasets>=3' 2>&1 | tail -3
+[   0.4 分] litellm 1.109.1 requires huggingface-hub<2.0,>=0.34.0, but you have huggingface-hub 2.8.0 which is incompatible.
+cudf-cu13 26.6.0 requires pyarrow<24,>=19.0.0, but you have pyarrow 27.0.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+
+[   2.0 分] ps: 3095 句 12.0 小时
+[   2.5 分] ami: 6475 句 8.0 小时
+[   2.5 分] $ cd /kaggle/tmp && curl -fsSL --retry 5 -o p.tar '本仓库（offline-translator）/releases/download/kaggle-ft/en-native-v1-close.tar' && tar xf p.tar -C native && rm p.tar
+[   2.8 分] 
+[   2.8 分] $ cd /kaggle/tmp && curl -fsSL --retry 5 -o p.tar '本仓库（offline-translator）/releases/download/kaggle-ft/en-native-v1-far.tar' && tar xf p.tar -C native && rm p.tar
+[   3.0 分] 
+[   3.0 分] native：12907 句 11.7 小时
+[   3.0 分] $ cd /kaggle/tmp && curl -fsSL --retry 5 -o p.tar '本仓库（offline-translator）/releases/download/kaggle-ft/en-accent-v1.tar' && tar xf p.tar -C accent && rm p.tar
+[   3.0 分] 
+[   3.0 分] accent：2019 句 4.3 小时
+[  42.9 分] 老师标注：24496 句，和参考差 ≤25% 留下 22769；例： [('I think so.', 'I think so.'), ("WELL THAT WOULD BE IN THE SAME FILE WOULDN'T IT", "Well, that would be in the same file, wouldn't it?"), ('i had a great day', 'I had a great day.')]
+[  42.9 分] chime6：留下 12052 句 11.0 小时（有真远讲 7918 句），老师平均差 9.1%；例： [('I think so.', 'I think so.'), ("Oh, so no, this one means that you can take someone's card s", "Oh, so no, this one means that you can take someone's card, ")]
+[  42.9 分] cv：留下 997 句 1.5 小时（有真远讲 0 句），老师平均差 4.4%；例： [('This letter, however, was written, and sealed, and sent.', 'This letter, however, was written and sealed and sent.'), ("Walker's works would have significant impact on later womani", "Walker's works would have significant impact on later womani")]
+[  42.9 分] nsc5：留下 147 句 0.7 小时（有真远讲 0 句），老师平均差 13.1%；例： [('and you know, after eating at it, it always like sets the mo', 'Um, and, um, you know, after eating that, it, it always like'), ("Ya, I know lah but I mean as I think that if I like, I've if", "Yeah, I know lah, but I mean, as I think that if I like I've")]
+[  42.9 分] nsc6：留下 127 句 0.6 小时（有真远讲 0 句），老师平均差 14.4%；例： [('Okay, from your description, it seems like it was Mary, and ', 'Okay, um, from your description, it seems like it was, uh, M'), ('Okay, so unfortunately, under the Msf rules, okay, this cann', "That's right. Okay, so unfortunately, under the MSF rules, o")]
+[  42.9 分] so：留下 519 句 0.6 小时（有真远讲 0 句），老师平均差 7.3%；例： [('i had a great day', 'I had a great day.'), ('lost an hour of sleep', 'Lost an hour of sleep.')]
+[  42.9 分] $ cd /kaggle/tmp && unzip -q rirs.zip && rm rirs.zip
+[  43.6 分] 
+[  43.6 分] OpenSLR 28：冲激响应 60218（真实 218），点声源噪声 843
+[  44.0 分] 可训练参数 357.8M / 总 455.9M
+[  45.7 分] 验证（训练前） {'干净': 2.51, '吵/远': 8.3, '母语近': 9.32, '母语远': 18.23, '亚洲口音': 5.53}
+[  45.7 分] 训练标签核对通过，例： Oh, I don't drive, so I can't. I can't answer that.
+[  46.6 分] 第 20/647 步 loss 0.401 L2SP 0.0001 加噪分布 {'noisy': 157, 'far': 138, 'clean': 166, 'real_far': 102, 'phone': 77}
+[  47.4 分] 第 40/647 步 loss 0.343 L2SP 0.0005 加噪分布 {'noisy': 317, 'far': 262, 'clean': 326, 'real_far': 225, 'phone': 150}
+[  48.1 分] 第 60/647 步 loss 0.225 L2SP 0.0019 加噪分布 {'noisy': 487, 'far': 385, 'clean': 481, 'real_far': 343, 'phone': 224}
+[  48.9 分] 第 80/647 步 loss 0.137 L2SP 0.0045 加噪分布 {'noisy': 656, 'far': 504, 'clean': 640, 'real_far': 461, 'phone': 299}
+[  49.6 分] 第 100/647 步 loss 0.207 L2SP 0.0083 加噪分布 {'noisy': 808, 'far': 634, 'clean': 814, 'real_far': 556, 'phone': 388}
+[  51.7 分] 验证（第 107 步） {'干净': 3.69, '吵/远': 10.66, '母语近': 11.7, '母语远': 27.55, '亚洲口音': 8.91}
+[  52.2 分] 第 120/647 步 loss 0.539 L2SP 0.0131 加噪分布 {'noisy': 957, 'far': 771, 'clean': 972, 'real_far': 665, 'phone': 475}
+[  52.9 分] 第 140/647 步 loss 0.684 L2SP 0.0173 加噪分布 {'noisy': 1109, 'far': 918, 'clean': 1133, 'real_far': 759, 'phone': 561}
+[  53.6 分] 第 160/647 步 loss 0.297 L2SP 0.0209 加噪分布 {'noisy': 1278, 'far': 1039, 'clean': 1292, 'real_far': 875, 'phone': 636}
+[  54.3 分] 第 180/647 步 loss 0.428 L2SP 0.0239 加噪分布 {'noisy': 1434, 'far': 1168, 'clean': 1469, 'real_far': 975, 'phone': 714}
+[  55.1 分] 第 200/647 步 loss 0.564 L2SP 0.0263 加噪分布 {'noisy': 1583, 'far': 1308, 'clean': 1614, 'real_far': 1087, 'phone': 808}
+[  57.5 分] 验证（第 214 步） {'干净': 4.02, '吵/远': 10.91, '母语近': 12.18, '母语远': 29.16, '亚洲口音': 9.0}
+[  57.7 分] 第 220/647 步 loss 0.255 L2SP 0.0282 加噪分布 {'noisy': 1740, 'far': 1452, 'clean': 1770, 'real_far': 1185, 'phone': 893}
+[  58.4 分] 第 240/647 步 loss 0.487 L2SP 0.0296 加噪分布 {'noisy': 1908, 'far': 1578, 'clean': 1930, 'real_far': 1273, 'phone': 991}
+[  59.1 分] 第 260/647 步 loss 0.267 L2SP 0.0307 加噪分布 {'noisy': 2066, 'far': 1725, 'clean': 2077, 'real_far': 1395, 'phone': 1057}
+[  59.9 分] 第 280/647 步 loss 0.378 L2SP 0.0315 加噪分布 {'noisy': 2237, 'far': 1856, 'clean': 2247, 'real_far': 1497, 'phone': 1123}
+[  60.6 分] 第 300/647 步 loss 0.234 L2SP 0.0320 加噪分布 {'noisy': 2398, 'far': 1984, 'clean': 2408, 'real_far': 1604, 'phone': 1206}
+[  61.3 分] 第 320/647 步 loss 0.517 L2SP 0.0323 加噪分布 {'noisy': 2552, 'far': 2131, 'clean': 2557, 'real_far': 1724, 'phone': 1276}
+[  63.2 分] 验证（第 321 步） {'干净': 3.59, '吵/远': 11.46, '母语近': 12.91, '母语远': 26.7, '亚洲口音': 9.0}
+[  63.9 分] 第 340/647 步 loss 0.205 L2SP 0.0325 加噪分布 {'noisy': 2706, 'far': 2285, 'clean': 2711, 'real_far': 1833, 'phone': 1345}
+[  64.6 分] 第 360/647 步 loss 0.629 L2SP 0.0326 加噪分布 {'noisy': 2883, 'far': 2423, 'clean': 2867, 'real_far': 1922, 'phone': 1425}
+[  65.3 分] 第 380/647 步 loss 0.342 L2SP 0.0326 加噪分布 {'noisy': 3044, 'far': 2557, 'clean': 3033, 'real_far': 2016, 'phone': 1510}
+[  66.0 分] 第 400/647 步 loss 0.555 L2SP 0.0325 加噪分布 {'noisy': 3215, 'far': 2694, 'clean': 3194, 'real_far': 2119, 'phone': 1578}
+[  66.7 分] 第 420/647 步 loss 0.741 L2SP 0.0324 加噪分布 {'noisy': 3371, 'far': 2836, 'clean': 3357, 'real_far': 2217, 'phone': 1659}
+[  68.9 分] 验证（第 428 步） {'干净': 3.44, '吵/远': 8.36, '母语近': 12.42, '母语远': 30.21, '亚洲口音': 7.84}
+[  69.3 分] 第 440/647 步 loss 0.212 L2SP 0.0322 加噪分布 {'noisy': 3531, 'far': 2974, 'clean': 3521, 'real_far': 2321, 'phone': 1733}
+[  70.0 分] 第 460/647 步 loss 0.446 L2SP 0.0320 加噪分布 {'noisy': 3684, 'far': 3108, 'clean': 3685, 'real_far': 2422, 'phone': 1821}
+[  70.7 分] 第 480/647 步 loss 0.561 L2SP 0.0318 加噪分布 {'noisy': 3841, 'far': 3240, 'clean': 3858, 'real_far': 2529, 'phone': 1892}
+[  71.4 分] 第 500/647 步 loss 0.233 L2SP 0.0316 加噪分布 {'noisy': 4017, 'far': 3394, 'clean': 4008, 'real_far': 2607, 'phone': 1974}
+[  72.1 分] 第 520/647 步 loss 0.486 L2SP 0.0315 加噪分布 {'noisy': 4169, 'far': 3531, 'clean': 4159, 'real_far': 2727, 'phone': 2054}
+[  74.5 分] 验证（第 535 步） {'干净': 2.89, '吵/远': 7.8, '母语近': 10.89, '母语远': 20.69, '亚洲口音': 7.4}
+[  74.7 分] 第 540/647 步 loss 0.523 L2SP 0.0314 加噪分布 {'noisy': 4330, 'far': 3664, 'clean': 4317, 'real_far': 2833, 'phone': 2136}
+[  75.4 分] 第 560/647 步 loss 0.531 L2SP 0.0313 加噪分布 {'noisy': 4488, 'far': 3792, 'clean': 4479, 'real_far': 2950, 'phone': 2211}
+[  76.0 分] 第 580/647 步 loss 0.833 L2SP 0.0312 加噪分布 {'noisy': 4620, 'far': 3931, 'clean': 4649, 'real_far': 3063, 'phone': 2297}
+[  76.7 分] 第 600/647 步 loss 0.277 L2SP 0.0311 加噪分布 {'noisy': 4768, 'far': 4069, 'clean': 4809, 'real_far': 3181, 'phone': 2373}
+[  77.4 分] 第 620/647 步 loss 0.311 L2SP 0.0311 加噪分布 {'noisy': 4922, 'far': 4212, 'clean': 4973, 'real_far': 3292, 'phone': 2441}
+[  78.1 分] 第 640/647 步 loss 0.131 L2SP 0.0311 加噪分布 {'noisy': 5060, 'far': 4328, 'clean': 5150, 'real_far': 3410, 'phone': 2532}
+[  80.0 分] 验证（第 642 步） {'干净': 2.79, '吵/远': 7.7, '母语近': 10.65, '母语远': 20.65, '亚洲口音': 7.09}
+[  82.0 分] 验证（第 647 步） {'干净': 2.72, '吵/远': 7.53, '母语近': 10.77, '母语远': 20.65, '亚洲口音': 7.13}
+[  82.0 分] 没有一轮在“干净不退步”的前提下让吵/远、母语远讲变好 → 不出新模型
+[  82.0 分] 完成 {"base": {"干净": 2.51, "吵/远": 8.3, "母语近": 9.32, "母语远": 18.23, "亚洲口音": 5.53}, "best": {"干净": 2.51, "吵/远": 8.3, "母语近": 9.32, "母语远": 18.23, "亚洲口音": 5.53}, "best_step": -1, "minutes": 82.0}

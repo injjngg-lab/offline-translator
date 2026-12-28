@@ -24,6 +24,8 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
     private val titles = HashMap<String, String>()
     /** 正在自动补下（不是用户点的）的包：不用移动数据；用户自己点了下载就从这里去掉 */
     private val autoIds: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    /** 后台排队等下载的包（见 [enqueue]），第二项 = 是不是自动的 */
+    private val queue = ArrayList<Pair<ModelPack, Boolean>>()
 
     /** 正在下载的包 → 进度 0..1 */
     val progress = mutableStateMapOf<String, Float>()
@@ -56,6 +58,51 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
     fun autoStart(packs: List<ModelPack>) {
         if (DownloadErrors.isMetered(context)) return
         ModelCatalog.autoPicks(packs, models::isInstalled, removed, paused.keys.toSet()).forEach { start(it, auto = true) }
+    }
+
+    /**
+     * 后台排队下载（R114 常用语言）：一组语言的模型可能十几个包、好几 GB，同时开太多会让当前这对迟迟下不完，
+     * 所以排队、最多同时 [MAX_QUEUE_PARALLEL] 个（用户点的下载不占这个限制，只是排队的会等它们）。
+     * auto = true：没经用户点（Wi‑Fi 才下，计费网络时停在队里，下次有 Wi‑Fi 再叫一次 [pump] 接着下）；用户自己删掉的、暂停的不下。
+     * auto = false：用户点的（语言管理里点“下载”），移动数据也下（界面先问过）。
+     */
+    fun enqueue(packs: List<ModelPack>, auto: Boolean = true) {
+        synchronized(queue) {
+            packs.distinctBy { it.id }.forEach { p ->
+                val old = queue.indexOfFirst { it.first.id == p.id }
+                if (old >= 0) { if (!auto) queue[old] = p to false } else queue += p to auto
+            }
+        }
+        pump()
+    }
+
+    /** 队里还有多少个没开始的（界面显示“排队中”用） */
+    fun isQueued(id: String) = synchronized(queue) { queue.any { it.first.id == id } }
+
+    /** 从队里拿掉（用户删语言时，别把刚删的又下回来） */
+    fun dequeue(ids: Set<String>) { synchronized(queue) { queue.removeAll { it.first.id in ids } } }
+
+    /** 按顺序把排队的包开起来，直到同时在下的满了；计费网络时自动的那些先停在队里 */
+    fun pump() {
+        while (true) {
+            val next = synchronized(jobs) {
+                if (jobs.values.count { it.isActive } >= MAX_QUEUE_PARALLEL) return
+                synchronized(queue) {
+                    val metered = DownloadErrors.isMetered(context)
+                    var pick: Pair<ModelPack, Boolean>? = null
+                    val iter = queue.iterator()
+                    while (iter.hasNext()) {
+                        val e = iter.next()
+                        val (p, auto) = e
+                        if (models.isInstalled(p) || jobs[p.id] != null || (auto && (p.id in removed || p.id in paused))) { iter.remove(); continue }
+                        if (auto && metered) continue
+                        iter.remove(); pick = e; break
+                    }
+                    pick
+                }
+            } ?: return
+            start(next.first, auto = next.second)
+        }
     }
 
     /** 用户在模型页删了这个包 */
@@ -92,13 +139,15 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
                 } catch (e: MeteredNetworkException) {
                     // 不算失败也不算用户暂停：连上 Wi‑Fi 后下次自动补下时接着下
                 } catch (e: Exception) {
-                    errors[pack.id] = e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.friendly(e)
+                    errors[pack.id] = e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.withNext(e)
                 } finally {
                     progress.remove(pack.id)
                     status.remove(pack.id)
                     synchronized(jobs) { jobs.remove(pack.id); autoIds.remove(pack.id) }
                     finished.intValue++
                     DownloadService.refresh(context)
+                    // 腾出位子了：接着下排队的（另起协程，这里还在收尾）
+                    scope.launch { pump() }
                 }
             }
         }
@@ -130,5 +179,7 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
     private companion object {
         const val KEY_REMOVED = "removed_by_user"
         const val KEY_PAUSED = "paused_by_user"
+        /** 排队下载最多同时几个：一个大的翻译模型 + 一个小的，当前这对不至于被别的语言拖慢 */
+        const val MAX_QUEUE_PARALLEL = 2
     }
 }

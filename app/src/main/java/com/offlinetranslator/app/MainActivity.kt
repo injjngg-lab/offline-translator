@@ -3,6 +3,8 @@ package com.offlinetranslator.app
 import com.offlinetranslator.app.i18n.tr
 
 import android.Manifest
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.WindowManager
@@ -51,6 +53,7 @@ import androidx.core.content.ContextCompat
 import com.offlinetranslator.app.ui.ConversationScreen
 import com.offlinetranslator.app.ui.FileTranslateScreen
 import com.offlinetranslator.app.ui.HistoryScreen
+import com.offlinetranslator.app.ui.HistoryLockGate
 import com.offlinetranslator.app.ui.LicensesScreen
 import com.offlinetranslator.app.ui.ModelsScreen
 import com.offlinetranslator.app.ui.OnboardingScreen
@@ -95,6 +98,16 @@ class MainActivity : ComponentActivity() {
         else android.widget.Toast.makeText(this, tr("实时字幕要“麦克风”权限才能录到其他软件的声音，请在系统设置里打开"), android.widget.Toast.LENGTH_LONG).show()
     }
     private var micAskedAt = 0L
+    /** M6：安卓 9 以下没有系统验证框，用确认锁屏页解锁记录页 */
+    private val confirmLegacy = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == RESULT_OK) com.offlinetranslator.app.core.IntimatePrivacy.unlocked.value = true
+    }
+    private fun legacyUnlock() {
+        val km = getSystemService(KEYGUARD_SERVICE) as? android.app.KeyguardManager
+        @Suppress("DEPRECATION")
+        val i = km?.createConfirmDeviceCredentialIntent(tr("验证后查看对话记录"), tr("用指纹、面容或锁屏密码"))
+        if (i != null) runCatching { confirmLegacy.launch(i) } else com.offlinetranslator.app.core.IntimatePrivacy.unlocked.value = true
+    }
     /** 点说话时缺麦克风权限：当场申请；系统不再弹框（之前选过“不再询问”）时会立刻返回，这时直接带去系统设置里本应用那一页 */
     private val requestMicForTalk = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (!ok && android.os.SystemClock.elapsedRealtime() - micAskedAt < 600 && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
@@ -141,8 +154,8 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        // 对话期间保持亮屏，避免被系统休眠打断
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // M6：亲密模式开着时不让截屏/录屏，最近任务缩略图也空白；开关一改马上跟着变
+        lifecycleScope.launch { com.offlinetranslator.app.core.IntimatePrivacy.on.collect { com.offlinetranslator.app.core.IntimatePrivacy.secure(window, it) } }
         val app = application as TranslatorApp
         app.controller.onNeedMic = needMic
         com.offlinetranslator.app.update.AppUpdater.isBusy = { app.controller.state.value.let { it.activeSide != null || it.autoListening || it.holding || it.speaking || it.busy } }
@@ -179,6 +192,17 @@ class MainActivity : ComponentActivity() {
                     withFrameNanos { }   // 第一帧
                     withFrameNanos { }   // 第二帧开始时第一帧已经画完上屏
                     app.controller.warmUp()
+                }
+                // 只在正在听、正在念、有句子在处理时保持亮屏（全方位再审查 12-27：以前 App 一打开就一直常亮，
+                // 停在设置、记录页也不息屏，费电）。这几样都停了，屏幕按系统设置的时间自己灭。
+                LaunchedEffect(Unit) {
+                    app.controller.state
+                        .map { it.activeSide != null || it.autoListening || it.holding || it.speaking || it.busy }
+                        .distinctUntilChanged()
+                        .collect { on ->
+                            if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        }
                 }
                 Surface(color = MaterialTheme.colorScheme.background) {
                     // rememberSaveable：去系统相机拍照、切出去时进程被回收，回来还在原来那一页（审查 B1）
@@ -223,6 +247,10 @@ class MainActivity : ComponentActivity() {
                     ) { page ->
                     when (page) {
                         Screen.ONBOARDING -> OnboardingScreen(app.controller, onFinish = {
+                            // R114：选完常用语言就在后台自动下载（Wi‑Fi 下）：当前这对马上全开，其余常用语言排队；
+                            // 用移动数据时不自动下，模型页照旧让用户点（点之前会问一句）
+                            app.downloads.autoStart(app.controller.pairAllPacks())
+                            app.downloads.enqueue(app.controller.commonAllPacks())
                             if (app.controller.missingPacks().isEmpty()) {
                                 app.controller.warmUp(); screen = Screen.CONVERSATION
                             } else {
@@ -234,6 +262,8 @@ class MainActivity : ComponentActivity() {
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
                             onOpenSettings = { app.controller.stopListening(); settingsPage = ""; screen = Screen.SETTINGS },
                             onOpenOnline = { app.controller.stopListening(); settingsPage = "online"; screen = Screen.SETTINGS },
+                            onOpenLanguages = { app.controller.stopListening(); settingsPage = "languages"; screen = Screen.SETTINGS },
+                            onOpenToolbar = { app.controller.stopListening(); settingsPage = "toolbar"; screen = Screen.SETTINGS },
                             onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
                             onOpenPhoto = { app.controller.stopListening(); screen = Screen.PHOTO },
                             launch = pendingLaunch,
@@ -246,6 +276,8 @@ class MainActivity : ComponentActivity() {
                                     app.controller.defaultExtras() +
                                         com.offlinetranslator.app.model.ModelCatalog.photoPacksFor(listOf(a, b)),
                                 )
+                                // R114：别的常用语言的模型在后台排队补下（Wi‑Fi 才下，最多同时两个，不和这对抢）
+                                app.downloads.enqueue(app.controller.commonAllPacks())
                             },
                         )
                         Screen.MODELS -> Box(pageInsets) {
@@ -263,12 +295,15 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         Screen.HISTORY -> Box(pageInsets) {
-                            HistoryScreen(
-                                store = app.controller.historyStore,
-                                onBack = { screen = Screen.CONVERSATION },
-                                onReplay = { u -> app.controller.replayText(u.dstText, u.dstLang, u.side) },
-                                controller = app.controller,
-                            )
+                            // M6：记录页上锁（指纹/锁屏密码）
+                            HistoryLockGate(app.controller.settings.historyLock, onBack = { screen = Screen.CONVERSATION }, legacyConfirm = ::legacyUnlock) {
+                                HistoryScreen(
+                                    store = app.controller.historyStore,
+                                    onBack = { screen = Screen.CONVERSATION },
+                                    onReplay = { u -> app.controller.replayText(u.dstText, u.dstLang, u.side) },
+                                    controller = app.controller,
+                                )
+                            }
                         }
                         Screen.PHOTO -> Box(pageInsets) {
                             PhotoScreen(app.controller, app.models, app.downloads, onBack = { screen = Screen.CONVERSATION })
@@ -303,11 +338,15 @@ class MainActivity : ComponentActivity() {
         joinPair(intent)
     }
 
-    /** 双机对话（R105）：对方页面上点了“用 App 说话” */
+    /**
+     * 双机对话（R105）：对方页面上点了“用 App 说话”。只记下来，对话页弹框问过用户才连；
+     * 引导还没走完（语言、模型都没定）时不理。
+     */
     private fun joinPair(intent: android.content.Intent?) {
         val (h, k) = com.offlinetranslator.app.pair.PairHub.parseJoin(intent?.data) ?: return
         val app = application as TranslatorApp
-        com.offlinetranslator.app.pair.PairHub.join(this, app.controller, h, k)
+        if (!app.controller.settings.onboarded) return
+        com.offlinetranslator.app.pair.PairHub.requestJoin(h, k)
     }
 
     /** 分享进来的是录音或视频文件就返回它 */
@@ -357,7 +396,12 @@ class MainActivity : ComponentActivity() {
         com.offlinetranslator.app.media.CaptionLauncher.resumePending(this)
         ContinueNotice.cancel(this)
         (application as TranslatorApp).controller.uiVisible = true
+        com.offlinetranslator.app.audio.HeadsetButton.onUiVisible(true)
     }
+
+    /** 耳机按键（E8）：页面在前台时按键先到这里 */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        com.offlinetranslator.app.audio.HeadsetButton.onKeyEvent(event) || super.dispatchKeyEvent(event)
 
     override fun onDestroy() {
         val c = (application as TranslatorApp).controller
@@ -367,9 +411,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        // M6：退到后台（或锁屏）后记录页重新上锁
+        com.offlinetranslator.app.core.IntimatePrivacy.unlocked.value = false
         val app = application as TranslatorApp
         val controller = app.controller
         controller.uiVisible = false
+        com.offlinetranslator.app.audio.HeadsetButton.onUiVisible(false)
         // R48：设置里“切到其他应用时继续听”打开、且对话前台服务在跑，就接着听和翻译（通知栏能看译文、能停）；
         // 否则照旧：切到后台时停止收音，回来再点按钮继续
         if (app.settings.backgroundListen && com.offlinetranslator.app.bg.ListenService.running) return
