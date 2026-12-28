@@ -328,6 +328,20 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("enNoisyFast", false)
         set(v) = prefs.edit().putBoolean("enNoisyFast", v).apply()
 
+    /**
+     * R115（12-28）选了“英语（印度）”（选语言时和“英语”并排的一项，见 ui/EnVariant），默认不选（英语母语为主，R101★）。选了后标准档安静时也用 Cohere Nano：
+     * 印度口音实测（云端运行 52284543248）安静词错 电话对话 31.3→28.0、Svarah 14.8→9.2、CV 朗读 15.0→7.2；每段识别慢一些（实时率 0.035→0.13）。
+     * 用户 12-28：“一成也是好啊，先上更好的”。吵时照旧（大号 / 更快 Nano）。
+     */
+    var enIndianAccent: Boolean
+        get() = prefs.getBoolean("enIndianAccent", false)
+        set(v) { if (v != enIndianAccent) diagSetting("enIndianAccent", v.toString()); prefs.edit().putBoolean("enIndianAccent", v).apply() }
+
+    /** 常用语言里有没有“英语（印度）”（[com.offlinetranslator.app.ui.EnVariant]；模型和英语共用） */
+    var commonEnIndian: Boolean
+        get() = prefs.getBoolean("commonEnIndian", false)
+        set(v) = prefs.edit().putBoolean("commonEnIndian", v).apply()
+
     /** 英语识别（标准档）：自动 / 一律 VoxNexus / 一律 SenseVoice，见 [ModelCatalog.EnAsrMode]。默认自动 */
     var enAsrMode: ModelCatalog.EnAsrMode
         get() = prefs.getString("enAsrMode", null)?.let { runCatching { ModelCatalog.EnAsrMode.valueOf(it) }.getOrNull() }

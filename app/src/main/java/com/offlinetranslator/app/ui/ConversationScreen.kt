@@ -1004,7 +1004,7 @@ private fun LangHalf(
             Modifier.clip(RoundedCornerShape(50))
                 .clickable(onClickLabel = tr("更换语言")) { open = true }
                 .semantics(mergeDescendants = true) {
-                    contentDescription = "$caption：${lang.label}"
+                    contentDescription = "$caption：${EnVariant.labelOf(lang)}"
                     role = Role.Button
                 }
                 .padding(inner).padding(vertical = 4.dp),
@@ -1015,26 +1015,36 @@ private fun LangHalf(
             Column {
                 Text(caption, fontSize = 10.sp, color = AppColors.TextDim, lineHeight = 12.sp,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                Text(shortLangName(lang.label), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp, color = AppColors.Text,
+                Text(shortLangName(EnVariant.labelOf(lang)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp, color = AppColors.Text,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             // R114：只列常用语言（模型已下或在下），别的语言去“管理语言”里下载
-            Lang.entries.filter { it in commonLangs || it == lang }.forEach { l ->
-                DropdownMenuItem(
-                    text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(l.label, fontWeight = if (l == lang) FontWeight.SemiBold else FontWeight.Normal)
-                            if (l.nativeName != l.label) {
-                                Spacer(Modifier.width(8.dp))
-                                Text(l.nativeName, color = AppColors.TextDim, fontSize = AppType.body)
-                            }
+            // R115：“英语（印度）”和“英语”并排当两种语言选（EnVariant），底下都是英语，识别按口音选模型
+            val indian = EnVariant.indian.value
+            @Composable
+            fun item(name: String, native: String, sel: Boolean, pick: () -> Unit) = DropdownMenuItem(
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(name, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                        if (native != name) {
+                            Spacer(Modifier.width(8.dp))
+                            Text(native, color = AppColors.TextDim, fontSize = AppType.body)
                         }
-                    },
-                    trailingIcon = { if (l == lang) Icon(Icons.Filled.Check, tr("已选"), tint = dot) },
-                    onClick = { open = false; if (l != lang) onPick(l) },
-                )
+                    }
+                },
+                trailingIcon = { if (sel) Icon(Icons.Filled.Check, tr("已选"), tint = dot) },
+                onClick = { open = false; if (!sel) pick() },
+            )
+            Lang.entries.filter { it in commonLangs || it == lang }.forEach { l ->
+                if (l != Lang.EN) {
+                    item(l.label, l.nativeName, l == lang) { onPick(l) }
+                    return@forEach
+                }
+                item(l.label, l.nativeName, lang == Lang.EN && !indian) { EnVariant.pick(false); if (lang != Lang.EN) onPick(l) }
+                if (EnVariant.listed.value || (lang == Lang.EN && indian))
+                    item(EnVariant.label(), EnVariant.NATIVE, lang == Lang.EN && indian) { EnVariant.pick(true); if (lang != Lang.EN) onPick(l) }
             }
             if (onManageLangs != null) {
                 androidx.compose.material3.HorizontalDivider(color = AppColors.SurfaceHigh)
