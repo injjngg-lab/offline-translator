@@ -422,7 +422,8 @@
 - 原因：中文识别几乎只打逗号。没句号时只留最后一个小句，前面几个小句先定稿翻掉，一句话被拆到两段翻（例：“在船只完全停稳之前，请您留在座位上并系好安全带｜今天下午，海面风浪较大”翻成 “…fasten your seatbelt this afternoon; there are strong winds”）。
 - 对照（只跑中文有参考的 120 段，沿用同一份参考）：
   - 整片留、上限 60 字，保留“接过的不再接”和停顿规则（nochain，云端运行 52264196786）：COMET 80.60、chrF 61.29、末段出译文 214 毫秒
-  - 不用停顿规则（nopause，52264208318）、新接法重跑基线（52264220501）：结果出来后补
+  - D-037L 小句接法但不用停顿规则（nopause，52264208318）：COMET 77.95、chrF 59.15，和 D-037L 一样 → 停顿规则不影响，差在只留小句
+  - D-037L 接法重跑基线（52264220501）：结果出来后补
 - 通过条件：
   1. TurnWindow.splitTailTight 没句号时整片当半句，TAIL_MAX_CHARS 20 → 60；“接过的不再接”和停顿后能收住不接照旧。单元测试改写（chineseHoldsTheWholePieceWithoutFullStopAndNeverChains 等）全过。
   2. Python 镜像（smart_cut.split_tail、longform_scale.smart_steps）同步，长段测评中文 COMET 不低于 D-037L 之前（80.2）。
