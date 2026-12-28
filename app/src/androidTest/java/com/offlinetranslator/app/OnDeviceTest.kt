@@ -965,12 +965,13 @@ class OnDeviceTest {
             val bmp = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
             File(dir, "$name.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
+        // 编号用大数：每条测试单独一个进程后正式消息从 1 编起，按住说话那步模拟器杂音出了一句真消息就和示例撞号，列表闪退
         val demo = listOf(
-            com.offlinetranslator.app.core.Message(1, Side.ME, Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？",
+            com.offlinetranslator.app.core.Message(900001L, Side.ME, Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？",
                 "Excuse me, where is the nearest subway station?", MsgStatus.DONE),
-            com.offlinetranslator.app.core.Message(2, Side.PARTNER, Lang.EN, Lang.ZH, "Go straight and turn left at the second corner.",
+            com.offlinetranslator.app.core.Message(900002L, Side.PARTNER, Lang.EN, Lang.ZH, "Go straight and turn left at the second corner.",
                 "直走，在第二个路口左转。", MsgStatus.DONE),
-            com.offlinetranslator.app.core.Message(3, Side.PARTNER, Lang.EN, Lang.ZH, "It's about five minutes on foot.",
+            com.offlinetranslator.app.core.Message(900003L, Side.PARTNER, Lang.EN, Lang.ZH, "It's about five minutes on foot.",
                 "步行大约五分钟。", MsgStatus.DONE),
         )
         val configs = listOf(
