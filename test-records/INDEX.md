@@ -4,12 +4,33 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-judge-d-lo2zh.json](lo-d001lo-big/lo-big-judge-d-lo2zh.json) | 记录 | 5 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-judge-d-zh2lo.json](lo-d001lo-big/lo-big-judge-d-zh2lo.json) | 记录 | 3 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-judge-s-lo2zh-adult.json](lo-d001lo-big/lo-big-judge-s-lo2zh-adult.json) | 记录 | 2 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-judge-s-lo2zh-normal.json](lo-d001lo-big/lo-big-judge-s-lo2zh-normal.json) | 记录 | 1 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-judge-s-zh2lo-adult.json](lo-d001lo-big/lo-big-judge-s-zh2lo-adult.json) | 记录 | 0 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-judge-s-zh2lo-normal.json](lo-d001lo-big/lo-big-judge-s-zh2lo-normal.json) | 记录 | 0 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-key-d-lo2zh.json](lo-d001lo-big/lo-big-key-d-lo2zh.json) | 记录 | 63 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-key-d-zh2lo.json](lo-d001lo-big/lo-big-key-d-zh2lo.json) | 记录 | 45 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-key-s-lo2zh-adult.json](lo-d001lo-big/lo-big-key-s-lo2zh-adult.json) | 记录 | 21 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-key-s-lo2zh-normal.json](lo-d001lo-big/lo-big-key-s-lo2zh-normal.json) | 记录 | 20 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-key-s-zh2lo-adult.json](lo-d001lo-big/lo-big-key-s-zh2lo-adult.json) | 记录 | 17 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-key-s-zh2lo-normal.json](lo-d001lo-big/lo-big-key-s-zh2lo-normal.json) | 记录 | 17 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-paper-d-lo2zh.txt.gz](lo-d001lo-big/lo-big-paper-d-lo2zh.txt.gz) | 记录 | 139 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-paper-d-zh2lo.txt.gz](lo-d001lo-big/lo-big-paper-d-zh2lo.txt.gz) | 记录 | 209 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-paper-s-lo2zh-adult.txt.gz](lo-d001lo-big/lo-big-paper-s-lo2zh-adult.txt.gz) | 记录 | 61 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-paper-s-lo2zh-normal.txt.gz](lo-d001lo-big/lo-big-paper-s-lo2zh-normal.txt.gz) | 记录 | 49 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-paper-s-zh2lo-adult.txt.gz](lo-d001lo-big/lo-big-paper-s-zh2lo-adult.txt.gz) | 记录 | 64 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-paper-s-zh2lo-normal.txt.gz](lo-d001lo-big/lo-big-paper-s-zh2lo-normal.txt.gz) | 记录 | 56 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-report.md](lo-d001lo-big/lo-big-report.md) | 报告 | 3 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-tally-d-lo2zh.json](lo-d001lo-big/lo-big-tally-d-lo2zh.json) | 记录 | 1 KB |
+| 2026-12-28 20:33 | lo-d001lo-big（本机） | [lo-big-tally-d-zh2lo.json](lo-d001lo-big/lo-big-tally-d-zh2lo.json) | 记录 | 0 KB |
 | 2026-12-28 19:10 | lo-d001lo（本机） | [d001lo-report.md](lo-d001lo/d001lo-report.md) | 报告 | 3 KB |
 | 2026-12-28 19:08 | lo-d001lo（本机） | [d001lo-mt-probe.jsonl.gz](lo-d001lo/d001lo-mt-probe.jsonl.gz) | 记录 | 111 KB |
 | 2026-12-28 19:08 | lo-d001lo（本机） | [d001lo-norm-vs-raw-mt.jsonl.gz](lo-d001lo/d001lo-norm-vs-raw-mt.jsonl.gz) | 记录 | 83 KB |
+| 2026-12-28 19:08 | lo-d001lo（本机） | [d001lo-report.md@20261228T1908](lo-d001lo/d001lo-report.md@20261228T1908)（旧版本） | 报告 | 3 KB |
 | 2026-12-28 19:08 | lo-d001lo（本机） | [d001lo-stream-draft-long3.json](lo-d001lo/d001lo-stream-draft-long3.json) | 记录 | 33 KB |
 | 2026-12-28 19:08 | lo-d001lo（本机） | [d001lo-stream-draft-single.json](lo-d001lo/d001lo-stream-draft-single.json) | 记录 | 51 KB |
-| 2026-12-28 19:08 | lo-d001lo（本机） | [d001lo-report.md@20261228T1908](lo-d001lo/d001lo-report.md@20261228T1908)（旧版本） | 报告 | 3 KB |
 | 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.jsonl.gz](tts-compare/tts-compare-number-reading.jsonl.gz) | 记录 | 154 KB |
 | 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.md](tts-compare/tts-compare-number-reading.md) | 记录 | 3 KB |
 | 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-detail.tar.gz](speech-e2e/bench-d001t-lo-rescue-detail.tar.gz) | 逐条结果 | 1979 KB |

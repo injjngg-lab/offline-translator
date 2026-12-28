@@ -16,9 +16,10 @@ jobs:
       matrix:
         include:
           # 第一批（d001lo-big1）：s-mi-lo2zh / s-mi-zh2lo / s-hy-lo2zh（single）和 d-mi-lo2zh(0,2) / d-mi-zh2lo-0 / d-mi-zh2lo-2 / d-hy-lo2zh(0,5)
-          # 第二批（d001lo-big2）：只补带前 1 句
-          - { name: d-mi-lo2zh-1, model: milmmt, kind: dlg, arg: 'mi:lo-zh:1' }
-          - { name: d-mi-zh2lo-1, model: milmmt, kind: dlg, arg: 'mi:zh-lo:1' }
+          # 第二批（d001lo-big2）：d-mi-lo2zh-1 / d-mi-zh2lo-1，只补带前 1 句
+          # 第三批（d001lo-big3）：中→老挝亲密句，混元 7B 用现在的提示词重跑（单句 250 + 对话题 449 句里的亲密 266 句），和 MiLMMT 同卷比
+          - { name: s-hy7-zh2lo-adult, model: hy7b, kind: single, arg: zh-lo, pick: 'zh-lo:adult' }
+          - { name: d-hy7-zh2lo-0, model: hy7b, kind: dlg, arg: 'hy:zh-lo:0' }
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -34,6 +35,7 @@ jobs:
         run: |
           case "${{ matrix.model }}" in
             hy18) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            hy7b) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf ;;
             milmmt) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf ;;
           esac
           ls -lh model.gguf
@@ -42,7 +44,7 @@ jobs:
           pip install -q pypinyin jieba 2>/dev/null || true
           if [ "${{ matrix.kind }}" = single ]; then
             eng=hy; [ "${{ matrix.model }}" = milmmt ] && eng=milmmt
-            python3 tests/mt_big/run_eval.py run $eng build-host/mt_cli model.gguf "out-${{ matrix.name }}.jsonl" --subset fixed --dirs ${{ matrix.arg }} --threads $(nproc)
+            python3 tests/mt_big/run_eval.py run $eng build-host/mt_cli model.gguf "out-${{ matrix.name }}.jsonl" --subset fixed --dirs ${{ matrix.arg }} ${{ matrix.pick && format('--pick {0}', matrix.pick) || '' }} --threads $(nproc)
           else
             python3 tests/natural/lao_dialogue_ctx.py build-host/mt_cli model.gguf "out-${{ matrix.name }}.json" '${{ matrix.arg }}' --threads $(nproc)
           fi
