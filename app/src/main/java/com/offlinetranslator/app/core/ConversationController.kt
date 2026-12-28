@@ -2278,11 +2278,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * 翻回去看看（E1）：气泡 [id] 的译文用快速档小模型翻回说话人的语言，只给界面显示：不改气泡、不进对话记录、不朗读。
-     * 和别的翻译一样排在 [mtLock] 里（同一时间只跑一句）。没翻出来返回空。
+     * [part] 给了就只翻这一小段（长段分小段时每段各自翻回去，用户 12-28），要是这句译文里没有这段就不翻。
+     * 和别的翻译一样排在 [mtLock] 里（同一时间只跑一句）。没翻出来返回空。只在用户点的时候跑，平时不占处理器。
      */
-    suspend fun backTranslate(id: Long): String {
+    suspend fun backTranslate(id: Long, part: String? = null): String {
         val m = _state.value.messages.firstOrNull { it.id == id } ?: return ""
-        val text = m.translation.trim()
+        val text = if (part == null) m.translation.trim() else part.trim().takeIf { t -> t in m.fullTranslation || m.shownParas().any { it.translation.trim() == t } }.orEmpty()
         if (m.status != MsgStatus.DONE || text.isEmpty()) return ""
         return try {
             mtLock.withLock { offline.backTranslate(text, m.toLang, m.fromLang) }.trim()
