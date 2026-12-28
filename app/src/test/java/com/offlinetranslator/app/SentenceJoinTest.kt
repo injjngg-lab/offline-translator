@@ -34,6 +34,29 @@ class SentenceJoinTest {
         return openPieces
     }
 
+    /** 12-27 真机 cb24401：中文上一段在真停顿处切的、说完了的短句不再粘到下一段；停在“不/还”上的照接，话说到一半硬切的照接 */
+    @Test
+    fun chineseDoesNotHoldAFinishedSentenceAfterARealPause() {
+        val t = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
+        fun say(text: String, paused: Boolean, gapMs: Long = 100) {
+            t.admit(sec(2.0), cut = zh.open(text), next = text, gapMs = gapMs)
+            t.endPaused = paused
+            t.openSource = t.withCarry(text)
+            t.openPieces = t.splitOpen(t.openSource)
+            t.openOuts = t.openPieces.map { "<$it>" }
+            t.openTranslation = t.openOuts.joinToString(" ")
+        }
+        say("就这这么多。", paused = true)
+        say("这边还给你。", paused = true, gapMs = 1044)
+        assertEquals("", t.carrySource)
+        assertTrue(t.committedSource.startsWith("就这这么多"))
+        // 停在收不住的字上（“的时候”）：停了也照样接
+        say("我觉得这台车的动力很够用，尤其是在高速上超车的时候", paused = true)
+        say("特别轻松而且很稳", paused = false)
+        assertEquals("尤其是在高速上超车的时候", t.carrySource)
+        assertEquals("尤其是在高速上超车的时候特别轻松而且很稳", t.openSource)
+    }
+
     /** D-037L（12-27 真机中→英 30 段接了 16 次、一连三段、最长 50 字）：中文没有句号时只把最后一个不超过 20 字的小句留给下一段；接上来的整片还没说完就不再往下接 */
     @Test
     fun chineseHoldsOnlyTheLastShortClauseAndNeverChains() {
@@ -168,13 +191,13 @@ class SentenceJoinTest {
         fun run(fromStart: Boolean): Double {
             var from = -1.0
             val s = SmartCut(rule, { }, { f, _, _, w -> from = f; why.add(w) }, { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> 0.0 }, fromStart)
-            repeat((1.0 / SmartCut.FRAME).toInt()) { s.window(0f) }
+            repeat((2.0 / SmartCut.FRAME).toInt()) { s.window(0f) }
             repeat((1.5 / SmartCut.FRAME).toInt()) { s.window(0.9f) }
             repeat((2.0 / SmartCut.FRAME).toInt()) { s.window(0f) }
             return from
         }
         assertEquals("按住说话：第一句从录音开头补起", 0.0, run(true), 1e-6)
-        assertEquals(1.0 - SmartCut.PRE_ROLL, run(false), 0.05)
+        assertEquals("英语开口前往回带 PRE_ROLL", 2.0 - SmartCut.PRE_ROLL, run(false), 0.05)
         assertEquals(listOf("pause-late", "pause-late"), why)
     }
 

@@ -119,6 +119,8 @@ object AppUpdater {
             try {
                 val info = fetchInfo(models)
                 prefs(ctx).edit().putLong("lastCheck", System.currentTimeMillis()).apply()
+                // 联网翻译默认模型名随更新说明下来（不管有没有新版都存）
+                runCatching { com.offlinetranslator.app.core.Settings(ctx).setRemoteModels(info.llmModels) }
                 val newer = UpdateRules.isNewer(info, installedCode(ctx), UpdateRules.shaOf(installedName(ctx)))
                 lastRemote = info
                 if (!newer) {
@@ -131,7 +133,7 @@ object AppUpdater {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                state = if (manual) UpdateState.Failed(tr("检查更新失败：{0}", DownloadErrors.friendly(e))) else UpdateState.Idle
+                state = if (manual) UpdateState.Failed(tr("检查更新失败：{0}", DownloadErrors.withNext(e))) else UpdateState.Idle
             }
         }
     }
@@ -157,6 +159,8 @@ object AppUpdater {
     /** “现在更新”：下载（已下好就直接装） */
     fun startUpdate(c: Context, models: ModelManager) {
         val ctx = c.applicationContext
+        // 签名不同要卸载重装的标记：取消下载回到“有新版本”时要带回来（全方位再审查 12-27：以前丢了，弹窗不再提示要卸载）
+        val mismatch = (state as? UpdateState.Available)?.mismatch ?: false
         val info = when (val s = state) {
             is UpdateState.Available -> s.info
             is UpdateState.Ready -> { install(ctx, s.info, s.file); return }
@@ -189,9 +193,9 @@ object AppUpdater {
                 dialogVisible = true
                 if (installWhenReady && !isBusy()) install(ctx, info, target)
             } catch (e: CancellationException) {
-                state = UpdateState.Available(info, false)
+                state = UpdateState.Available(info, mismatch)
             } catch (e: Exception) {
-                state = UpdateState.Failed(e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.friendly(e))
+                state = UpdateState.Failed(e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.withNext(e))
             }
         }
     }

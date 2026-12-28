@@ -23,6 +23,9 @@ class SentenceJoin(private val rule: CutRule) {
         return rule.model.probs(l, r)[2] < OPEN
     }
 
+    /** [text] 结尾是不是能收住的地方（没停在“把/就/然后/不”、“这/那”、主语代词上） */
+    fun finished(text: String): Boolean = rule.finished(text)
+
     /** 只看 [text] 自己，像不像停在半句上 */
     fun open(text: String): Boolean {
         val l = rule.units(text)

@@ -17422,7 +17422,6 @@ PLcom/offlinetranslator/app/model/ModelCatalog;->getVNX_DIRECTIONS()Ljava/util/S
 PLcom/offlinetranslator/app/model/ModelCatalog;->getVNX_DRAFT_DIRECTIONS()Ljava/util/Set;
 PLcom/offlinetranslator/app/model/ModelCatalog;->getWHISPER_LID_LANGS()Ljava/util/Set;
 HSPLcom/offlinetranslator/app/model/ModelCatalog;->gh(Ljava/lang/String;Ljava/lang/String;Z)Lcom/offlinetranslator/app/model/RemoteFile;
-HSPLcom/offlinetranslator/app/model/ModelCatalog;->intimacyPacksFor(Ljava/util/Collection;)Ljava/util/List;
 HSPLcom/offlinetranslator/app/model/ModelCatalog;->isMtPack(Lcom/offlinetranslator/app/model/ModelPack;)Z
 HSPLcom/offlinetranslator/app/model/ModelCatalog;->keepPacksFor(Ljava/util/Collection;Lcom/offlinetranslator/app/core/QualityTier;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
 PLcom/offlinetranslator/app/model/ModelCatalog;->keepRecognizer(Ljava/lang/String;Ljava/util/Set;Ljava/util/Collection;)Z

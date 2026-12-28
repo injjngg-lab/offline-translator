@@ -30,6 +30,9 @@ object OrtBridge {
         handle: Long, names: Array<String>, kinds: IntArray, datas: Array<Any>, shapes: Array<LongArray>, outNames: Array<String>, outShapes: LongArray,
     ): Array<FloatArray>?
 
+    /** 声音特征类模型（“说完没有”）：输入 float 的 [1, 帧数, dim] 特征和 int64 的 [1] 帧数，输出 float；其余同 [nativeRun] */
+    external fun nativeRunFeats(handle: Long, feats: FloatArray, dim: Int, outShape: LongArray): FloatArray?
+
     external fun nativeRelease(handle: Long)
 }
 
@@ -80,6 +83,15 @@ class OrtModel(path: String, threads: Int) : AutoCloseable {
         ) ?: return null
         if (out.size != outNames.size) return null
         return out.indices.map { out[it] to os.copyOfRange(it * 8, it * 8 + 8) }
+    }
+
+    /** 声音特征进（每帧 [dim] 个数，一帧接一帧），返回 (数据, 形状) */
+    @Synchronized
+    fun runFeats(feats: FloatArray, dim: Int): Pair<FloatArray, LongArray>? {
+        if (h == 0L || feats.size < dim) return null
+        val os = LongArray(4)
+        val out = OrtBridge.nativeRunFeats(h, feats, dim, os) ?: return null
+        return out to os
     }
 
     @Synchronized

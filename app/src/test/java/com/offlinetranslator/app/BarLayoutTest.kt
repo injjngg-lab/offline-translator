@@ -6,6 +6,9 @@ import com.offlinetranslator.app.ui.barButtonsWidth
 import com.offlinetranslator.app.ui.barItems
 import com.offlinetranslator.app.ui.PaneFit
 import com.offlinetranslator.app.ui.barSlots
+import com.offlinetranslator.app.ui.DEFAULT_BAR
+import com.offlinetranslator.app.ui.parseBar
+import com.offlinetranslator.app.ui.barToString
 import com.offlinetranslator.app.ui.listenShort
 import com.offlinetranslator.app.ui.paneFit
 import com.offlinetranslator.app.ui.shortLangName
@@ -34,6 +37,23 @@ class BarLayoutTest {
     fun activeModeStays() {
         assertTrue(BarItem.LISTEN in barItems(1, listenOn = true, flip = false))
         assertTrue(BarItem.FLIP in barItems(1, listenOn = false, flip = true))
+    }
+
+    /** 顶栏自定义（用户 12-27）：照用户排的顺序放，放不下的从后面收；没设过=默认；存取来回一样 */
+    @Test
+    fun customBarOrder() {
+        val mine = listOf(BarItem.SPEAK, BarItem.PHOTO, BarItem.CAPTION, BarItem.MODE)
+        assertEquals(listOf(BarItem.SPEAK, BarItem.PHOTO, BarItem.CAPTION), barItems(3, false, false, mine).toList())
+        // 面对面开着但用户没挑它：仍排最前，方便退出
+        assertEquals(listOf(BarItem.FLIP, BarItem.SPEAK), barItems(2, false, true, mine).toList())
+        // 旁听时说话方式、面对面不起作用，不占位置
+        assertEquals(listOf(BarItem.LISTEN, BarItem.SPEAK, BarItem.PHOTO, BarItem.CAPTION), barItems(9, true, false, mine).toList())
+        assertEquals(DEFAULT_BAR, parseBar(null))
+        assertEquals(emptyList<BarItem>(), parseBar(""))
+        assertEquals(listOf(BarItem.PHOTO, BarItem.MODE), parseBar("PHOTO,OLD_GONE,MODE,PHOTO"))
+        assertEquals(mine, parseBar(barToString(mine)))
+        // 默认和以前一样：说话方式、拍照、旁听、面对面
+        assertEquals(listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP), barItems(9, false, false).toList())
     }
 
     @Test

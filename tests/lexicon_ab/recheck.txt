@@ -1,0 +1,2 @@
+# 改最后一行触发 known-recheck.yml（N1：专名“本来就会”名单用出行句复查）
+round=1

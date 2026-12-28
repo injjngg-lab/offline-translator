@@ -1,0 +1,90 @@
+{"id": "spnum-ko-01", "lang": "ko", "model": "VoxNexus", "src": "내일 아침 일곱 시 반에 만나요", "norm": "내일 아침 7시 반에 만나요", "out_before": "明天早上七点半见。", "ok_before": 1, "out_after": "明天早上7点半见。", "ok_after": 1}
+{"id": "spnum-ko-02", "lang": "ko", "model": "VoxNexus", "src": "오후 세 시에 회의가 있어요", "norm": "오후 3시에 회의가 있어요", "out_before": "下午三点有会议。", "ok_before": 1, "out_after": "下午3点有会议。", "ok_after": 1}
+{"id": "spnum-ko-03", "lang": "ko", "model": "VoxNexus", "src": "이거 삼만 오천 원이에요", "norm": "이거 35000원이에요", "out_before": "这是三万五千韩元。", "ok_before": 1, "out_after": "这个是35000韩元。", "ok_after": 1}
+{"id": "spnum-ko-04", "lang": "ko", "model": "VoxNexus", "src": "열두 시까지 와 주세요", "norm": "12시까지 와 주세요", "out_before": "请在十二点之前过来。", "ok_before": 1, "out_after": "请在12点前过来。", "ok_after": 1}
+{"id": "spnum-ko-05", "lang": "ko", "model": "VoxNexus", "src": "이십 분만 기다려 주세요", "norm": "20분만 기다려 주세요", "out_before": "请稍等二十分钟。", "ok_before": 1, "out_after": "请稍等20分钟。", "ok_after": 1}
+{"id": "spnum-ko-06", "lang": "ko", "model": "VoxNexus", "src": "버스는 십오 분마다 와요", "norm": "버스는 15분마다 와요", "out_before": "公交车每十五分钟一班。", "ok_before": 1, "out_after": "公交车每15分钟一班。", "ok_after": 1}
+{"id": "spnum-ko-07", "lang": "ko", "model": "VoxNexus", "src": "우리 다섯 명이에요", "norm": "우리 다섯 명이에요", "out_before": "我们五个人。", "ok_before": 1, "out_after": "我们五个人。", "ok_after": 1}
+{"id": "spnum-ko-08", "lang": "ko", "model": "VoxNexus", "src": "사과 세 개 주세요", "norm": "사과 세 개 주세요", "out_before": "请给我三个苹果。", "ok_before": 1, "out_after": "请给我三个苹果。", "ok_after": 1}
+{"id": "spnum-ko-09", "lang": "ko", "model": "VoxNexus", "src": "방 번호는 칠백이 호예요", "norm": "방 번호는 702호예요", "out_before": "房间号是七百号。", "ok_before": 0, "out_after": "房间号是702号。", "ok_after": 1}
+{"id": "spnum-ko-10", "lang": "ko", "model": "VoxNexus", "src": "비행기가 밤 열한 시 사십 분에 도착해요", "norm": "비행기가 밤 11시 40분에 도착해요", "out_before": "飞机将在晚上十一点四十分到达。", "ok_before": 1, "out_after": "飞机将于晚上11点40分抵达。", "ok_after": 1}
+{"id": "spnum-ko-11", "lang": "ko", "model": "VoxNexus", "src": "이 셔츠 만 이천 원이에요", "norm": "이 셔츠 12000원이에요", "out_before": "这件衬衫只要两千韩元。", "ok_before": 0, "out_after": "这件衬衫的价格是12000韩元。", "ok_after": 1}
+{"id": "spnum-ko-12", "lang": "ko", "model": "VoxNexus", "src": "오월 십육 일에 출발해요", "norm": "오월 16일에 출발해요", "out_before": "5月16日出发。", "ok_before": 1, "out_after": "我们将在5月16日出发。", "ok_after": 1}
+{"id": "spnum-ko-13", "lang": "ko", "model": "VoxNexus", "src": "표 두 장 주세요", "norm": "표 두 장 주세요", "out_before": "请给我两张表格。", "ok_before": 1, "out_after": "请给我两张表格。", "ok_after": 1}
+{"id": "spnum-ko-14", "lang": "ko", "model": "VoxNexus", "src": "새벽 두 시에 일어났어요", "norm": "새벽 2시에 일어났어요", "out_before": "我在凌晨两点醒来。", "ok_before": 1, "out_after": "我在凌晨2点醒了。", "ok_after": 1}
+{"id": "spnum-ko-15", "lang": "ko", "model": "VoxNexus", "src": "백오십 미터 직진하세요", "norm": "150미터 직진하세요", "out_before": "请直行150米。", "ok_before": 1, "out_after": "请直行150米。", "ok_after": 1}
+{"id": "spnum-ko-16", "lang": "ko", "model": "VoxNexus", "src": "하루에 세 번 드세요", "norm": "하루에 세 번 드세요", "out_before": "每天食用三次。", "ok_before": 1, "out_after": "每天食用三次。", "ok_after": 1}
+{"id": "spnum-ko-17", "lang": "ko", "model": "VoxNexus", "src": "지금 아홉 시 십 분이에요", "norm": "지금 9시 10분이에요", "out_before": "现在是九点十分。", "ok_before": 1, "out_after": "现在是9点10分。", "ok_after": 1}
+{"id": "spnum-ko-18", "lang": "ko", "model": "VoxNexus", "src": "체크아웃은 열한 시예요", "norm": "체크아웃은 11시예요", "out_before": "退房时间是十一点。", "ok_before": 1, "out_after": "退房时间是11点。", "ok_after": 1}
+{"id": "spnum-ko-19", "lang": "ko", "model": "VoxNexus", "src": "이 호텔 하룻밤에 십이만 원이에요", "norm": "이 호텔 하룻밤에 120000원이에요", "out_before": "这家酒店一晚的费用是10万韩元。", "ok_before": 0, "out_after": "这家酒店每晚的费用是120000韩元。", "ok_after": 1}
+{"id": "spnum-ko-20", "lang": "ko", "model": "VoxNexus", "src": "사십오 번 버스 타세요", "norm": "45번 버스 타세요", "out_before": "请乘坐十四五路公交车。", "ok_before": 0, "out_after": "请乘坐45路公交车。", "ok_after": 1}
+{"id": "spnum-ko-21", "lang": "ko", "model": "VoxNexus", "src": "저는 스물아홉 살이에요", "norm": "저는 스물아홉 살이에요", "out_before": "我29岁。", "ok_before": 1, "out_after": "我29岁。", "ok_after": 1}
+{"id": "spnum-ko-22", "lang": "ko", "model": "VoxNexus", "src": "한 시간 반 걸려요", "norm": "한 시간 반 걸려요", "out_before": "需要一个半小时。", "ok_before": 1, "out_after": "需要一个半小时。", "ok_after": 1}
+{"id": "spnum-ko-23", "lang": "ko", "model": "VoxNexus", "src": "이천이십육 년에 왔어요", "norm": "2026년에 왔어요", "out_before": "我是在2020年来到利川的。", "ok_before": 0, "out_after": "我是在2026年来的。", "ok_after": 1}
+{"id": "spnum-ko-24", "lang": "ko", "model": "VoxNexus", "src": "육 층으로 올라가세요", "norm": "6층으로 올라가세요", "out_before": "请上到六层楼。", "ok_before": 1, "out_after": "请上到6楼。", "ok_after": 1}
+{"id": "spnum-ko-25", "lang": "ko", "model": "VoxNexus", "src": "커피 두 잔하고 케이크 한 조각이요", "norm": "커피 두 잔하고 케이크 한 조각이요", "out_before": "两杯咖啡,还有一块蛋糕。", "ok_before": 1, "out_after": "两杯咖啡,还有一块蛋糕。", "ok_after": 1}
+{"id": "spnum-ko-26", "lang": "ko", "model": "VoxNexus", "src": "할인해서 구천구백 원이에요", "norm": "할인해서 9900원이에요", "out_before": "打折后,价格简直便宜到离谱。", "ok_before": 0, "out_after": "打折后就是9900韩元。", "ok_after": 1}
+{"id": "spnum-ko-27", "lang": "ko", "model": "VoxNexus", "src": "오전 열 시 반에 체크인 가능해요", "norm": "오전 10시 반에 체크인 가능해요", "out_before": "上午十点半可以办理入住。", "ok_before": 1, "out_after": "上午10点30分可以办理入住。", "ok_after": 1}
+{"id": "spnum-ko-28", "lang": "ko", "model": "VoxNexus", "src": "삼 일 동안 머물 거예요", "norm": "3일 동안 머물 거예요", "out_before": "我会停留三天。", "ok_before": 1, "out_after": "我会停留3天。", "ok_after": 1}
+{"id": "spnum-ko-29", "lang": "ko", "model": "VoxNexus", "src": "기차는 여덟 시 오 분에 떠나요", "norm": "기차는 8시 5분에 떠나요", "out_before": "火车在八点五十分出发。", "ok_before": 0, "out_after": "火车在8点05分出发。", "ok_after": 1}
+{"id": "spnum-ko-30", "lang": "ko", "model": "VoxNexus", "src": "밤 열 시에 문을 닫아요", "norm": "밤 10시에 문을 닫아요", "out_before": "晚上十点会关门。", "ok_before": 1, "out_after": "晚上10点会关门。", "ok_after": 1}
+{"id": "spnum-ja-01", "lang": "ja", "model": "VoxNexus", "src": "明日の朝七時半に出発します", "norm": "明日の朝7時半に出発します", "out_before": "明天早上七点半出发。", "ok_before": 1, "out_after": "明天早上7点半出发。", "ok_after": 1}
+{"id": "spnum-ja-02", "lang": "ja", "model": "VoxNexus", "src": "午後三時に会議があります", "norm": "午後3時に会議があります", "out_before": "下午三点有会议。", "ok_before": 1, "out_after": "下午3点有会议。", "ok_after": 1}
+{"id": "spnum-ja-03", "lang": "ja", "model": "VoxNexus", "src": "これは三千五百円です", "norm": "これは3500円です", "out_before": "这是三千五百日元。", "ok_before": 1, "out_after": "这是3500日元。", "ok_after": 1}
+{"id": "spnum-ja-04", "lang": "ja", "model": "VoxNexus", "src": "十二時までに来てください", "norm": "12時までに来てください", "out_before": "请在十二点之前到来。", "ok_before": 1, "out_after": "请在12点前到来。", "ok_after": 1}
+{"id": "spnum-ja-05", "lang": "ja", "model": "VoxNexus", "src": "二十分だけ待ってください", "norm": "20分だけ待ってください", "out_before": "请等待二十分钟。", "ok_before": 1, "out_after": "请等待20分钟。", "ok_after": 1}
+{"id": "spnum-ja-06", "lang": "ja", "model": "VoxNexus", "src": "バスは十五分おきに来ます", "norm": "バスは15分おきに来ます", "out_before": "公交车每十五分钟一班。", "ok_before": 1, "out_after": "公交车每15分钟一班。", "ok_after": 1}
+{"id": "spnum-ja-07", "lang": "ja", "model": "VoxNexus", "src": "五人です", "norm": "五人です", "out_before": "五个人。", "ok_before": 1, "out_after": "五个人。", "ok_after": 1}
+{"id": "spnum-ja-08", "lang": "ja", "model": "VoxNexus", "src": "りんごを三つください", "norm": "りんごを三つください", "out_before": "请给我三个苹果。", "ok_before": 1, "out_after": "请给我三个苹果。", "ok_after": 1}
+{"id": "spnum-ja-09", "lang": "ja", "model": "VoxNexus", "src": "部屋番号は七百二号室です", "norm": "部屋番号は702号室です", "out_before": "房间编号是七百二号房。", "ok_before": 0, "out_after": "房间编号是702号。", "ok_after": 1}
+{"id": "spnum-ja-10", "lang": "ja", "model": "VoxNexus", "src": "飛行機は夜十一時四十分に着きます", "norm": "飛行機は夜11時40分に着きます", "out_before": "飞机将在晚上11点40分到达。", "ok_before": 1, "out_after": "飞机将于晚上11点40分抵达。", "ok_after": 1}
+{"id": "spnum-ja-11", "lang": "ja", "model": "VoxNexus", "src": "このシャツは一万二千円です", "norm": "このシャツは12000円です", "out_before": "这件衬衫的价格是一万二千日元。", "ok_before": 1, "out_after": "这件衬衫的价格是12000日元。", "ok_after": 1}
+{"id": "spnum-ja-12", "lang": "ja", "model": "VoxNexus", "src": "五月十六日に出発します", "norm": "五月16日に出発します", "out_before": "我们将于5月16日出发。", "ok_before": 1, "out_after": "将于5月16日出发。", "ok_after": 1}
+{"id": "spnum-ja-13", "lang": "ja", "model": "VoxNexus", "src": "チケットを二枚ください", "norm": "チケットを二枚ください", "out_before": "请给我两张票。", "ok_before": 1, "out_after": "请给我两张票。", "ok_after": 1}
+{"id": "spnum-ja-14", "lang": "ja", "model": "VoxNexus", "src": "朝四時に起きました", "norm": "朝4時に起きました", "out_before": "凌晨四点起床了", "ok_before": 1, "out_after": "凌晨4点起床了。", "ok_after": 1}
+{"id": "spnum-ja-15", "lang": "ja", "model": "VoxNexus", "src": "百五十メートルまっすぐ行ってください", "norm": "150メートルまっすぐ行ってください", "out_before": "请沿直线前行150米。", "ok_before": 1, "out_after": "请直走150米。", "ok_after": 1}
+{"id": "spnum-ja-16", "lang": "ja", "model": "VoxNexus", "src": "一日三回飲んでください", "norm": "一日三回飲んでください", "out_before": "请每天饮用三次。", "ok_before": 1, "out_after": "请每天饮用三次。", "ok_after": 1}
+{"id": "spnum-ja-17", "lang": "ja", "model": "VoxNexus", "src": "今九時十分です", "norm": "今9時10分です", "out_before": "现在九点刚好。", "ok_before": 0, "out_after": "现在是9点10分。", "ok_after": 1}
+{"id": "spnum-ja-18", "lang": "ja", "model": "VoxNexus", "src": "チェックアウトは十一時です", "norm": "チェックアウトは11時です", "out_before": "退房时间为十一点。", "ok_before": 1, "out_after": "退房时间为11点。", "ok_after": 1}
+{"id": "spnum-ja-19", "lang": "ja", "model": "VoxNexus", "src": "このホテルは一泊二万八千円です", "norm": "このホテルは一泊28000円です", "out_before": "这家酒店每晚的费用为2万8千日元。", "ok_before": 1, "out_after": "这家酒店每晚的费用为28000日元。", "ok_after": 1}
+{"id": "spnum-ja-20", "lang": "ja", "model": "VoxNexus", "src": "四十五番のバスに乗ってください", "norm": "45番のバスに乗ってください", "out_before": "请乘坐四十五号公交车。", "ok_before": 1, "out_after": "请乘坐45号公交车。", "ok_after": 1}
+{"id": "spnum-ja-21", "lang": "ja", "model": "VoxNexus", "src": "私は二十九歳です", "norm": "私は29歳です", "out_before": "我29岁。", "ok_before": 1, "out_after": "我29岁。", "ok_after": 1}
+{"id": "spnum-ja-22", "lang": "ja", "model": "VoxNexus", "src": "一時間半かかります", "norm": "一時間半かかります", "out_before": "需要一个半小时。", "ok_before": 1, "out_after": "需要一个半小时。", "ok_after": 1}
+{"id": "spnum-ja-23", "lang": "ja", "model": "VoxNexus", "src": "二〇二六年に来ました", "norm": "2026年に来ました", "out_before": "2026年来到这里。", "ok_before": 1, "out_after": "2026年到了。", "ok_after": 1}
+{"id": "spnum-ja-24", "lang": "ja", "model": "VoxNexus", "src": "六階に上がってください", "norm": "六階に上がってください", "out_before": "请上到六楼。", "ok_before": 1, "out_after": "请上到六楼。", "ok_after": 1}
+{"id": "spnum-ja-25", "lang": "ja", "model": "VoxNexus", "src": "コーヒー二杯とケーキ一つ", "norm": "コーヒー二杯とケーキ一つ", "out_before": "两杯咖啡和一个蛋糕", "ok_before": 1, "out_after": "两杯咖啡和一个蛋糕", "ok_after": 1}
+{"id": "spnum-ja-26", "lang": "ja", "model": "VoxNexus", "src": "割引で九百八十円です", "norm": "割引で980円です", "out_before": "打折后是九百八十日元。", "ok_before": 1, "out_after": "优惠后为980日元。", "ok_after": 1}
+{"id": "spnum-ja-27", "lang": "ja", "model": "VoxNexus", "src": "午前十時半からチェックインできます", "norm": "午前10時半からチェックインできます", "out_before": "上午10点30分可以办理入住。", "ok_before": 1, "out_after": "上午10点30分起可以办理入住。", "ok_after": 1}
+{"id": "spnum-ja-28", "lang": "ja", "model": "VoxNexus", "src": "三日間泊まります", "norm": "三日間泊まります", "out_before": "将停留三天", "ok_before": 1, "out_after": "将停留三天", "ok_after": 1}
+{"id": "spnum-ja-29", "lang": "ja", "model": "VoxNexus", "src": "電車は八時五分に出ます", "norm": "電車は8時05分に出ます", "out_before": "火车在八点五十分出发。", "ok_before": 0, "out_after": "火车在8点05分出发。", "ok_after": 1}
+{"id": "spnum-ja-30", "lang": "ja", "model": "VoxNexus", "src": "夜十時に閉まります", "norm": "夜10時に閉まります", "out_before": "晚上十点关闭。", "ok_before": 1, "out_after": "晚上10点关闭。", "ok_after": 1}
+{"id": "spnum-lo-01", "lang": "lo", "model": "MiLMMT-4B", "src": "ມື້ອື່ນເຈັດໂມງເຊົ້າເຄິ່ງພົບກັນ", "norm": "ມື້ອື່ນ 07:30 ພົບກັນ", "out_before": "明天早上七点半见", "ok_before": 1, "out_after": "明天早上7点30分见", "ok_after": 1}
+{"id": "spnum-lo-02", "lang": "lo", "model": "MiLMMT-4B", "src": "ບ່າຍສາມໂມງມີປະຊຸມ", "norm": "15:00 ມີປະຊຸມ", "out_before": "下午三点有会议。", "ok_before": 1, "out_after": "15:00 召开会议", "ok_after": 1}
+{"id": "spnum-lo-03", "lang": "lo", "model": "MiLMMT-4B", "src": "ອັນນີ້ສາມສິບຫ້າພັນກີບ", "norm": "ອັນນີ້ 35000 ກີບ", "out_before": "这个是三万五千基普。", "ok_before": 1, "out_after": "这个35000基普", "ok_after": 1}
+{"id": "spnum-lo-04", "lang": "lo", "model": "MiLMMT-4B", "src": "ລໍຖ້າຊາວນາທີ", "norm": "ລໍຖ້າ 20 ນາທີ", "out_before": "请稍候几分钟", "ok_before": 0, "out_after": "等待 20 分钟", "ok_after": 1}
+{"id": "spnum-lo-05", "lang": "lo", "model": "MiLMMT-4B", "src": "ລົດເມມາທຸກໆສິບຫ້ານາທີ", "norm": "ລົດເມມາທຸກໆ 15 ນາທີ", "out_before": "公交车每隔十五分钟一班。", "ok_before": 1, "out_after": "巴士每隔15分钟一班。", "ok_after": 1}
+{"id": "spnum-lo-06", "lang": "lo", "model": "MiLMMT-4B", "src": "ພວກເຮົາມີຫ້າຄົນ", "norm": "ພວກເຮົາມີຫ້າຄົນ", "out_before": "我们有五个人。", "ok_before": 1, "out_after": "我们有五个人。", "ok_after": 1}
+{"id": "spnum-lo-07", "lang": "lo", "model": "MiLMMT-4B", "src": "ຂໍໝາກໂປມສາມໜ່ວຍ", "norm": "ຂໍໝາກໂປມສາມໜ່ວຍ", "out_before": "请给我三个苹果。", "ok_before": 1, "out_after": "请给我三个苹果。", "ok_after": 1}
+{"id": "spnum-lo-08", "lang": "lo", "model": "MiLMMT-4B", "src": "ຫ້ອງເບີເຈັດຮ້ອຍສອງ", "norm": "ຫ້ອງເບີ 702", "out_before": "七百零二号房间", "ok_before": 1, "out_after": "702号房间", "ok_after": 1}
+{"id": "spnum-lo-09", "lang": "lo", "model": "MiLMMT-4B", "src": "ຍົນຈະຮອດສີ່ທຸ່ມສີ່ສິບນາທີ", "norm": "ຍົນຈະຮອດ 22:40", "out_before": "飞机将在四十分钟后抵达。", "ok_before": 0, "out_after": "飞机将于22:40抵达。", "ok_after": 1}
+{"id": "spnum-lo-10", "lang": "lo", "model": "MiLMMT-4B", "src": "ເສື້ອໂຕນີ້ແສນສອງໝື່ນກີບ", "norm": "ເສື້ອໂຕນີ້ 120000 ກີບ", "out_before": "这件衬衫两万几千块钱。", "ok_before": 0, "out_after": "这件衬衫12万基普", "ok_after": 1}
+{"id": "spnum-lo-11", "lang": "lo", "model": "MiLMMT-4B", "src": "ຂໍປີ້ສອງໃບ", "norm": "ຂໍປີ້ສອງໃບ", "out_before": "请给我两张票", "ok_before": 1, "out_after": "请给我两张票", "ok_after": 1}
+{"id": "spnum-lo-12", "lang": "lo", "model": "MiLMMT-4B", "src": "ຕື່ນຕີຫ້າ", "norm": "ຕື່ນ 05:00", "out_before": "清晨五点", "ok_before": 1, "out_after": "05:00起床", "ok_after": 1}
+{"id": "spnum-lo-13", "lang": "lo", "model": "MiLMMT-4B", "src": "ຍ່າງຊື່ໄປໜຶ່ງຮ້ອຍຫ້າສິບແມັດ", "norm": "ຍ່າງຊື່ໄປ 150 ແມັດ", "out_before": "往前走一百五十米", "ok_before": 1, "out_after": "走150米就到了", "ok_after": 1}
+{"id": "spnum-lo-14", "lang": "lo", "model": "MiLMMT-4B", "src": "ກິນມື້ລະສາມເທື່ອ", "norm": "ກິນມື້ລະສາມເທື່ອ", "out_before": "一天三次", "ok_before": 1, "out_after": "一天三次", "ok_after": 1}
+{"id": "spnum-lo-15", "lang": "lo", "model": "MiLMMT-4B", "src": "ຕອນນີ້ເກົ້າໂມງສິບນາທີ", "norm": "ຕອນນີ້ 09:10", "out_before": "现在是九点十分。", "ok_before": 1, "out_after": "现在是09:10", "ok_after": 1}
+{"id": "spnum-lo-16", "lang": "lo", "model": "MiLMMT-4B", "src": "ເຊັກເອົ້າສິບເອັດໂມງ", "norm": "ເຊັກເອົ້າ 11:00", "out_before": "十一点检查", "ok_before": 1, "out_after": "上午11点退房", "ok_after": 1}
+{"id": "spnum-lo-17", "lang": "lo", "model": "MiLMMT-4B", "src": "ໂຮງແຮມນີ້ຄືນລະສາມແສນກີບ", "norm": "ໂຮງແຮມນີ້ຄືນລະ 300000 ກີບ", "out_before": "这家酒店每晚收费30万基普", "ok_before": 1, "out_after": "这家酒店每晚30万基普", "ok_after": 1}
+{"id": "spnum-lo-18", "lang": "lo", "model": "MiLMMT-4B", "src": "ຂີ່ລົດເມສາຍສີ່ສິບຫ້າ", "norm": "ຂີ່ລົດເມສາຍ 45", "out_before": "乘坐四十五路公交车", "ok_before": 1, "out_after": "乘坐45路公交车", "ok_after": 1}
+{"id": "spnum-lo-19", "lang": "lo", "model": "MiLMMT-4B", "src": "ຂ້ອຍອາຍຸຊາວເກົ້າປີ", "norm": "ຂ້ອຍອາຍຸ 29 ປີ", "out_before": "我九岁了", "ok_before": 0, "out_after": "我29岁了", "ok_after": 1}
+{"id": "spnum-lo-20", "lang": "lo", "model": "MiLMMT-4B", "src": "ໃຊ້ເວລາໜຶ່ງຊົ່ວໂມງເຄິ່ງ", "norm": "ໃຊ້ເວລາໜຶ່ງຊົ່ວໂມງເຄິ່ງ", "out_before": "耗时一个半小时", "ok_before": 1, "out_after": "用时一个半小时", "ok_after": 1}
+{"id": "spnum-lo-21", "lang": "lo", "model": "MiLMMT-4B", "src": "ຂ້ອຍມາປີສອງພັນຊາວຫົກ", "norm": "ຂ້ອຍມາປີ 2026", "out_before": "我是2026年来的", "ok_before": 1, "out_after": "我来自2026年", "ok_after": 1}
+{"id": "spnum-lo-22", "lang": "lo", "model": "MiLMMT-4B", "src": "ຂຶ້ນໄປຊັ້ນຫົກ", "norm": "ຂຶ້ນໄປຊັ້ນ 6", "out_before": "升到第六层", "ok_before": 1, "out_after": "升到6级", "ok_after": 0}
+{"id": "spnum-lo-23", "lang": "lo", "model": "MiLMMT-4B", "src": "ກາເຟສອງຈອກ", "norm": "ກາເຟສອງຈອກ", "out_before": "两杯咖啡", "ok_before": 1, "out_after": "两杯咖啡", "ok_after": 1}
+{"id": "spnum-lo-24", "lang": "lo", "model": "MiLMMT-4B", "src": "ຫຼຸດລາຄາແລ້ວເຫຼືອເກົ້າພັນເກົ້າຮ້ອຍກີບ", "norm": "ຫຼຸດລາຄາແລ້ວເຫຼືອ 9900 ກີບ", "out_before": "降价后只剩九千九百铢了", "ok_before": 1, "out_after": "已降价，现仅售9900基普", "ok_after": 1}
+{"id": "spnum-lo-25", "lang": "lo", "model": "MiLMMT-4B", "src": "ເຊັກອິນໄດ້ສິບໂມງເຄິ່ງ", "norm": "ເຊັກອິນໄດ້ 10:30", "out_before": "入住时间为上午10点半", "ok_before": 1, "out_after": "入住时间为10:30", "ok_after": 1}
+{"id": "spnum-lo-26", "lang": "lo", "model": "MiLMMT-4B", "src": "ຈະພັກສາມມື້", "norm": "ຈະພັກສາມມື້", "out_before": "将休息三天", "ok_before": 1, "out_after": "将休息三天", "ok_after": 1}
+{"id": "spnum-lo-27", "lang": "lo", "model": "MiLMMT-4B", "src": "ລົດໄຟອອກແປດໂມງຫ້ານາທີ", "norm": "ລົດໄຟອອກ 08:05", "out_before": "火车八点五分发车。", "ok_before": 1, "out_after": "火车08:05发车", "ok_after": 1}
+{"id": "spnum-lo-28", "lang": "lo", "model": "MiLMMT-4B", "src": "ສອງທຸ່ມເຄິ່ງໄປກິນເຂົ້າ", "norm": "20:30 ໄປກິນເຂົ້າ", "out_before": "两人各吃了一半。", "ok_before": 0, "out_after": "20:30 去吃饭", "ok_after": 1}
+{"id": "spnum-lo-29", "lang": "lo", "model": "MiLMMT-4B", "src": "ຕີສອງແລ້ວຍັງບໍ່ນອນ", "norm": "02:00 ແລ້ວຍັງບໍ່ນອນ", "out_before": "打了两次还不会睡觉", "ok_before": 0, "out_after": "02:00了，还没睡", "ok_after": 1}
+{"id": "spnum-lo-30", "lang": "lo", "model": "MiLMMT-4B", "src": "ຫົກໂມງແລງກັບບ້ານ", "norm": "18:00 ກັບບ້ານ", "out_before": "下午六点回家", "ok_before": 1, "out_after": "18:00 回家", "ok_after": 1}

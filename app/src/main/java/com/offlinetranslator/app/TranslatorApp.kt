@@ -20,6 +20,7 @@ class TranslatorApp : Application() {
         com.offlinetranslator.app.diag.RawAudio.init(java.io.File(cacheDir, com.offlinetranslator.app.diag.RawAudio.DIR))
         com.offlinetranslator.app.refine.ConvAudio.init(java.io.File(filesDir, com.offlinetranslator.app.refine.ConvAudio.DIR))
         com.offlinetranslator.app.diag.LastUsed.init(this)
+        com.offlinetranslator.app.core.ThermalGuard.start(this)
         com.offlinetranslator.app.diag.DiagJournal.record("launch", mapOf(
             "version" to runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull(),
             "lastStep" to com.offlinetranslator.app.diag.LastUsed.previousStep))
@@ -37,6 +38,8 @@ class TranslatorApp : Application() {
         models = ModelManager(this, settings)
         downloads = DownloadCenter(this, models)
         controller = ConversationController(this, settings, models)
+        // 耳机按键开始/停止说话（E8）
+        com.offlinetranslator.app.audio.HeadsetButton.init(this, settings, controller)
         // R110 保存对话录音：开关跟设置；清理旧录音按对话记录的时间范围（对话记录读完前不清），对话删了的精确记录一起删
         com.offlinetranslator.app.refine.ConvAudio.enabled = settings.saveConvAudio
         com.offlinetranslator.app.refine.ConvAudio.spans = {
@@ -78,11 +81,7 @@ class TranslatorApp : Application() {
             // 越泰老日韩↔中专名词表（D-007N：快模型前先换地名人名的标准译法；约 2.4 万条，后台加载）
             com.offlinetranslator.app.mt.ProperNamesAsia.load(this)
         }, "load-glossary").start()
-        // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）。
-        // D-022：亲密模式两档都不用它，默认不加载（省内存和启动时间）；只有自动档开着时才在启动时加载。手动下载完仍由 DownloadCenter 触发加载。
-        if (com.offlinetranslator.app.model.ModelCatalog.AUTO_INTIMACY_TIER) {
-            Thread({ lowPriority(); com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(this, models) }, "load-context-scorer").start()
-        }
+        // 看上下文的打分小模型：D-022 起亲密模式两档都不用它，启动时不加载（省内存和启动时间）；手动下载完由 DownloadCenter 触发加载。
     }
 
     /**

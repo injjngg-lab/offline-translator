@@ -1,0 +1,383 @@
+{
+"cases": {
+"spnum-ja-01": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-02": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-03": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-04": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-05": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-06": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-07": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-08": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-09": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ja-10": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-11": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-12": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-13": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-14": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-15": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-16": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-17": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ja-18": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-19": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-20": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-21": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-22": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-23": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-24": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-25": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-26": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-27": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-28": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ja-29": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ja-30": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-01": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-02": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-03": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-04": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-05": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-06": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-07": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-08": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-09": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ko-10": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-11": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ko-12": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-13": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-14": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-15": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-16": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-17": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-18": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-19": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ko-20": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ko-21": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-22": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-23": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ko-24": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-25": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-26": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ko-27": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-28": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-ko-29": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-ko-30": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-01": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-02": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-03": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-04": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-lo-05": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-06": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-07": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-08": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-09": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-lo-10": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-lo-11": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-12": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-13": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-14": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-15": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-16": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-17": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-18": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-19": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-lo-20": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-21": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-22": {
+"B2": 0,
+"B2-before": 1
+},
+"spnum-lo-23": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-24": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-25": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-26": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-27": {
+"B2": 1,
+"B2-before": 1
+},
+"spnum-lo-28": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-lo-29": {
+"B2": 1,
+"B2-before": 0
+},
+"spnum-lo-30": {
+"B2": 1,
+"B2-before": 1
+}
+},
+"rounds": [
+{
+"commit": "60dd4d7e",
+"date": "2026-12-27",
+"n": 90,
+"note": "改写前（ko/ja VoxNexus，lo MiLMMT-4B）",
+"pass": 74,
+"round": "B2-before"
+},
+{
+"commit": "60dd4d7e",
+"date": "2026-12-27",
+"n": 90,
+"note": "韩日老挝口语数字先改写",
+"pass": 89,
+"round": "B2"
+}
+],
+"suite": "general_spoken_num"
+}

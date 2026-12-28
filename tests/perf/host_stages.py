@@ -20,6 +20,9 @@
   mt_alt_fresh_tokens 其中接不上缓存、要现读的词元数（越少越快；mt_alt_reused_tokens 随提示词长短变，只作参考）
   mt_adult_enter_first_ms 普通对话说着说着进入亲密对话：进入后头两句（两个方向各一句）的译文首字
                       （带引导时这两句要先把引导读一遍；不带时提示词开头和普通对话一样，直接接上缓存）
+  mt_fast_short_ms    N1：快速档主力（快速小模型 VoxNexus-MT-0.6B，App 普通句默认走它）一个短句的翻译耗时（不含加载）
+  mt_fast_medium_ms   同上，中等长度句子；给了 --vnx-cli/--vnx-model 才量
+  fast_text_ready_est_ms 估算：快速档说完到整句译文出完 = 停顿判断 + 识别 + 快速小模型一个短句（扣掉提前识别省下的）
   text_ready_est_ms   估算：说完到整句译文出完 = 停顿判断 + 识别（提前识别命中时省掉，最多省 0.5 秒）+ 一个短句翻译
   source_shown_est_ms 估算：说完到屏幕上出现原文（D-010 起：提前识别命中时“停顿时先显示灰字”，提前那路切出 + 识别就显示）
   first_shown_est_ms  估算：说完到屏幕上出现译文第一个字（同上，灰字也算；--no-preview 是关掉灰字时的口径）
@@ -87,6 +90,24 @@ def style_prefix(tgt):
             "保留原文的粗俗程度和语气，称呼译成对应的亲密称呼，不要逐字直译。\n")
 
 
+def vnx_ms(cli, model, items, threads, reps):
+    """快速小模型每句耗时：命令行工具每次要先加载模型、不报每句时间，所以同一组句子各跑 1 遍和 1+reps 遍，
+    差值 ÷ 多跑的句数 = 每句耗时（不含加载）。items 同一方向。返回每个句子的毫秒数列表（重复 reps 次的平均）"""
+    import tempfile
+    s, t = items[0][1], items[0][2]
+    def run(n):
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
+            f.write("\n".join(x for _ in range(n) for x, _, _ in items) + "\n")
+            tmp = f.name
+        t0 = time.perf_counter()
+        subprocess.run([cli, "-m", model, "-s", s, "-t", t, "-f", tmp, "--output-nul", "-th", str(threads), "-tb", str(threads)],
+                       capture_output=True, timeout=3600)
+        Path(tmp).unlink(missing_ok=True)
+        return (time.perf_counter() - t0) * 1000
+    one, many = run(1), run(1 + reps)
+    return [(many - one) / (reps * len(items))]
+
+
 def metric(unit, samples, note=""):
     return {"value": round(statistics.median(samples), 3), "unit": unit, "samples": [round(s, 3) for s in samples], "note": note}
 
@@ -98,6 +119,8 @@ def main():
     ap.add_argument("--mt-cli")
     ap.add_argument("--mt-model")
     ap.add_argument("--threads", default="4")
+    ap.add_argument("--vnx-cli", help="voxnexus-mt-cli（tests/host/vnx 的 vnx_ext 编出来的）")
+    ap.add_argument("--vnx-model", help="快速小模型原版 VoxNexus-MT-0.6B-Q4_0.gguf")
     ap.add_argument("--silence", type=float, default=1.0)
     ap.add_argument("--early-hit", type=float, default=0.0, help="提前识别命中率（0 = 没有这个功能）")
     ap.add_argument("--early-lead", type=float, default=0.5, help="提前那路比正式的停顿判断早多少秒（App 里 EARLY_ASR_LEAD_SECONDS：D-005 0.4，D-006 起 0.5）")
@@ -198,6 +221,18 @@ def main():
                                               f"普通对话进入亲密对话后头两句的译文首字（{how}）")
         asr = m["asr_zh_ms"]["value"]
         lead = a.early_lead * 1000
+        if a.vnx_cli and a.vnx_model:
+            # N1：快速档普通句实际走快速小模型；按方向分组量（命令行工具一次只翻一个方向）
+            def per_dir(group):
+                out = []
+                for d in sorted({(f, t) for _, f, t in group}):
+                    out += vnx_ms(a.vnx_cli, a.vnx_model, [g for g in group if (g[1], g[2]) == d], a.threads, max(a.reps, 3) * 2)
+                return out
+            m["mt_fast_short_ms"] = metric("ms", per_dir(SHORT), f"快速档主力：快速小模型一个短句（不含加载，{a.threads} 线程）")
+            m["mt_fast_medium_ms"] = metric("ms", per_dir(MEDIUM), "快速小模型一个中等长度句子")
+            fs = m["mt_fast_short_ms"]["value"]
+            m["fast_text_ready_est_ms"] = metric("ms", [round(a.silence * 1000 + asr + fs - a.early_hit * min(asr + (fs if a.early_mt else 0), lead), 1)],
+                                                 "估算：快速档说完到整句译文出完 = 停顿判断 + 识别 + 快速小模型一个短句")
         short, first = m["mt_short_ms"]["value"], m["mt_first_token_ms"]["value"]
         # 提前识别命中时，停顿判断最后那 lead 毫秒里已经在识别（提前翻译时连翻译也在做），这部分不用等
         saved = a.early_hit * min(asr + (short if a.early_mt else 0), lead)

@@ -16,12 +16,33 @@ import java.nio.ByteOrder
 object AudioFileDecoder {
     const val TARGET_RATE = 16_000
 
-    /** 最长解码多少秒（再长的文件只取前面这些，免得内存爆掉：60 分钟 ≈ 230 MB 浮点） */
+    /** 整段解码到内存（[decode]）最长多少秒：60 分钟 ≈ 230 MB 浮点。文件翻译走 [stream]，用 [STREAM_MAX_SECONDS] */
     const val MAX_SECONDS = 60 * 60
+
+    /** 边解码边切句（[stream]）最长多少秒：整段声音不落在内存里，R60 的 1–2 小时录音都能翻，留到 3 小时 */
+    const val STREAM_MAX_SECONDS = 3 * 60 * 60
 
     class Decoded(val samples: FloatArray, val truncated: Boolean, val sourceSeconds: Double)
 
+    /** [stream] 的结果：解了多少秒、是不是超长被截掉、文件本身多长 */
+    class Streamed(val decodedSeconds: Double, val truncated: Boolean, val sourceSeconds: Double)
+
     fun decode(context: Context, uri: Uri, onProgress: (Float) -> Unit = {}, cancelled: () -> Boolean = { false }): Decoded {
+        val all = Resampler(TARGET_RATE)
+        val r = stream(context, uri, MAX_SECONDS, onProgress, cancelled) { all.push(it, TARGET_RATE) }
+        val samples = all.take(MAX_SECONDS * TARGET_RATE)
+        return Decoded(samples, r.truncated, r.sourceSeconds)
+    }
+
+    /**
+     * 边解码边交出 16 kHz 单声道样本（每块就是解码器吐的一块，几十毫秒），整段声音不落在内存里（审查遗留 C8：
+     * 以前 1–2 小时的录音要先整段解完，占几百 MB、要等解完才开始切句）。[onPcm] 在调用线程里同步调用，
+     * 它慢下来（比如后面识别排队满了）解码也跟着慢下来。
+     */
+    fun stream(
+        context: Context, uri: Uri, maxSeconds: Int = STREAM_MAX_SECONDS,
+        onProgress: (Float) -> Unit = {}, cancelled: () -> Boolean = { false }, onPcm: (FloatArray) -> Unit,
+    ): Streamed {
         val ex = MediaExtractor()
         try {
             ex.setDataSource(context, uri, null)
@@ -44,7 +65,8 @@ object AudioFileDecoder {
                 val info = MediaCodec.BufferInfo()
                 var inputDone = false
                 var outputDone = false
-                val maxOut = MAX_SECONDS.toLong() * TARGET_RATE
+                val maxOut = maxSeconds.toLong() * TARGET_RATE
+                var given = 0L
                 var truncated = false
                 while (!outputDone) {
                     if (cancelled()) throw java.util.concurrent.CancellationException()
@@ -84,13 +106,18 @@ object AudioFileDecoder {
                             }
                             out.push(mono, rate)
                             codec.releaseOutputBuffer(o, false)
-                            if (out.size >= maxOut) { truncated = true; outputDone = true }
+                            var chunk = out.drain()
+                            if (given + chunk.size >= maxOut) {
+                                chunk = chunk.copyOf((maxOut - given).toInt().coerceAtLeast(0))
+                                truncated = true; outputDone = true
+                            }
+                            if (chunk.isNotEmpty()) { given += chunk.size; onPcm(chunk) }
                             if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
                         }
                     }
                 }
-                val samples = out.take(maxOut.toInt())
-                return Decoded(samples, truncated, if (durationUs > 0) durationUs / 1e6 else samples.size / TARGET_RATE.toDouble())
+                val secs = given / TARGET_RATE.toDouble()
+                return Streamed(secs, truncated, if (durationUs > 0) durationUs / 1e6 else secs)
             } finally {
                 runCatching { codec.stop() }
                 runCatching { codec.release() }

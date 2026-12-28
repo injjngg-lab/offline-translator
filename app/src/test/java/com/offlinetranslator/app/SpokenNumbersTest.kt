@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * 口语时间数字改写（D-011L J5）必须与 tests/bench/spoken_numbers.py 逐句一致。
- * spoken_numbers_expected.json 由 tests/bench/gen_spoken_numbers_expected.py 生成：边界句 + 仓库测试集里会被改写的全部泰语/越南语句子 + 不改写的样本。
+ * spoken_numbers_expected.json 由 tests/bench/gen_spoken_numbers_expected.py 生成：边界句 + 仓库测试集里会被改写的全部泰/越/韩/日/老挝语句子 + 不改写的样本。
  */
 class SpokenNumbersTest {
     @Test
@@ -31,5 +31,15 @@ class SpokenNumbersTest {
         assertEquals("350.000 một đêm.", SpokenNumbers.normalize("Ba trăm năm mươi nghìn một đêm.", Lang.VI))
         assertEquals("50 năm rồi", SpokenNumbers.normalize("năm mươi năm rồi", Lang.VI))
         assertEquals("seven thirty", SpokenNumbers.normalize("seven thirty", Lang.EN))
+        assertEquals("Встретимся в 7:30 у метро.", SpokenNumbers.normalize("Встретимся в полвосьмого у метро.", Lang.RU))
+        assertEquals("7:45 буду дома.", SpokenNumbers.normalize("Без четверти восемь буду дома.", Lang.RU))
+        assertEquals("половина второго урока прошла", SpokenNumbers.normalize("половина второго урока прошла", Lang.RU))
+        // B2（12-27）韩/日/老挝
+        assertEquals("방 번호는 702호예요", SpokenNumbers.normalize("방 번호는 칠백이 호예요", Lang.KO))
+        assertEquals("이 분이 선생님이에요", SpokenNumbers.normalize("이 분이 선생님이에요", Lang.KO))
+        assertEquals("電車は8時05分に出ます", SpokenNumbers.normalize("電車は八時五分に出ます", Lang.JA))
+        assertEquals("十分です", SpokenNumbers.normalize("十分です", Lang.JA))
+        assertEquals("ຄືນນີ້ 20:00 ພົບກັນ", SpokenNumbers.normalize("ຄືນນີ້ແປດໂມງ ພົບກັນ", Lang.LO))
+        assertEquals("ຂ້ອຍສາມາດໄປໄດ້", SpokenNumbers.normalize("ຂ້ອຍສາມາດໄປໄດ້", Lang.LO))
     }
 }

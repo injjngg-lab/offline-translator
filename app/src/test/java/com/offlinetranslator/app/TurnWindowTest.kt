@@ -302,6 +302,8 @@ class TurnWindowTest {
         same(Lang.KO, "거기 가지 마세요 위험해요", "거기 가지 위험해요")
         same(Lang.KO, "저는 못해요 그런 일", "저는 해요 그런 일")
         same(Lang.VI, "hôm nay tôi không đi làm", "hôm nay tôi đi làm")
+        same(Lang.RU, "я сегодня не пойду на работу", "я сегодня пойду на работу")
+        same(Lang.RU, "Туда нельзя ходить вечером", "Туда можно ходить вечером")
         // 没有丢否定词的改动照用新的；안녕、안에 不当成否定
         val fixed = "저는 안녕히 잘 지냈어요 정말"
         assertEquals("저는 아주 잘 지냈어요 정말", TurnWindow.keepStable("저는 아주 잘 지냈어요 정말", listOf(fixed), Lang.KO))

@@ -5,7 +5,8 @@
 （省略主语、代词、“那个”“也是”这类接话），也有一部分单独看也懂的。不写亲密/成人内容。
 用 Claude API 写（密钥只从环境变量 ANTHROPIC_API_KEY 读），每次请求记进 spend.jsonl；超预算或接口报错就停，不重试。
 
-用法：python3 tests/natural/make_dialogues.py 输出目录 [--per-lang 100] [--langs en,ja,ko,vi,th] [--budget 4]
+用法：python3 tests/natural/make_dialogues.py 输出目录 [--per-lang 100] [--langs en,ja,ko,vi,th] [--budget 4] [--start 0]
+  --start N：从第 N 批编号起写（段号 g<语言>-<批><序>，不和已有的撞），N>0 时提示换情节（地道尺子加题用，G1）
 输出：<输出目录>/<语言>.jsonl（每行一句：dlg scene n s t src）、spend.jsonl
 """
 import argparse
@@ -35,8 +36,8 @@ def ask(key, model, prompt):
         return json.loads(r.read())
 
 
-def prompt(lang, scenes):
-    return (f"请写 {len(scenes)} 段两人当面对话，用来测试翻译软件。A 说{NAME[lang]}（母语者的自然口语），B 说中文普通话（自然口语），"
+def prompt(lang, scenes, fresh=False):
+    return (("这是第二批：同样的场景请换成和常见写法不同的情节、人物关系和说法。\n" if fresh else "") +f"请写 {len(scenes)} 段两人当面对话，用来测试翻译软件。A 说{NAME[lang]}（母语者的自然口语），B 说中文普通话（自然口语），"
             "A 先说，两人轮流，每段正好 6 句。场景依次是：" + "、".join(scenes) + "。\n"
             "要求：\n- 像真人说话：短句、接话、省略主语、用代词和“那个”“也是”“行啊”这类回应，大约一半的句子离开前面几句就容易翻错，"
             "另一些单独看也懂；有的地方前面三四句前提到的东西后面才用到。\n- 每句不超过 25 个字（英语不超过 18 个词）。\n"
@@ -51,6 +52,7 @@ def main():
     ap.add_argument("--langs", default="en,ja,ko,vi,th")
     ap.add_argument("--model", default="claude-sonnet-5-6")
     ap.add_argument("--budget", type=float, default=4.0)
+    ap.add_argument("--start", type=int, default=0)
     a = ap.parse_args()
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not key:
@@ -60,13 +62,13 @@ def main():
     spent = 0.0
     spend = open(out / "spend.jsonl", "a")
     for lang in a.langs.split(","):
-        rows, k = [], 0
-        while k * 10 < a.per_lang:
+        rows, k = [], a.start
+        while (k - a.start) * 10 < a.per_lang:
             sc = [SCENES[(k * 10 + i) % len(SCENES)] for i in range(10)]
             if spent > a.budget:
                 print(f"花费 {spent:.2f} 美元超过上限 {a.budget}，停"); break
             try:
-                res = ask(key, a.model, prompt(lang, sc))
+                res = ask(key, a.model, prompt(lang, sc, a.start > 0))
             except urllib.error.HTTPError as e:
                 print("接口报错，停：", e.code, e.read()[:300].decode("utf-8", "replace")); return 1
             u = res.get("usage", {})

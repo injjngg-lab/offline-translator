@@ -167,7 +167,7 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
     /** 设置页“测试朗读”：念一句，返回出错原因（null = 成功） */
     fun test(lang: Lang): String? {
         val ok = speak(if (lang == Lang.ZH) "你好，很高兴认识你。" else "Hi, nice to meet you.", lang, 1f, { false }) {}
-        return if (ok) null else (lastError ?: tr("联网朗读失败"))
+        return if (ok) null else (lastError ?: tr("联网朗读失败，请检查网络和密钥；没网时会自动用离线朗读"))
     }
 
     companion object {

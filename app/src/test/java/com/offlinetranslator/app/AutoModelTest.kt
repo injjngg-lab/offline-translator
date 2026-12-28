@@ -34,8 +34,8 @@ class AutoModelTest {
         val vi = "asr-vi-30m"; val th = "asr-th-chaophraya"; val ja = "asr-ja-haas15"; val q = "asr-ko-qwen3"
         val koT = "asr-ko-tiny"; val loT = "asr-lo-tiny"
         val table = mapOf(
-            (Lang.ZH to std) to listOf("asr-zh-xiaomi", null, null, sv),
-            (Lang.ZH to high) to listOf(q, null, null, sv),
+            (Lang.ZH to std) to listOf("asr-zh-xiaomi", null, null, "asr-zh-xiaomi"),
+            (Lang.ZH to high) to listOf(q, null, null, "asr-zh-xiaomi"),   // 高质量档也默认下小米（D-035L 收尾），草稿跟着用（A3）
             (Lang.EN to std) to listOf(vnx, null, null, vnx),   // 吵时换大号走 noisyEnPack，见 ModelCatalogTest
             (Lang.EN to high) to listOf(big, null, null, vnx),
             (Lang.VI to std) to listOf(vi, null, null, vi),
@@ -87,7 +87,7 @@ class AutoModelTest {
                 val main = ModelCatalog.asrPackFor(x, t)
                 val used = listOfNotNull(main, ModelCatalog.quietAsrPackFor(x), ModelCatalog.noisyAsrPackFor(x, t, main),
                     // 普通话高质量档草稿用 SenseVoice；英语高质量档草稿用 VoxNexus，以前不在高质量档清单里 → 整段没有草稿
-                    ModelCatalog.draftAsrPackFor(x) { true })
+                    ModelCatalog.draftAsrPackFor(x, has))
                 for (p in used) assertTrue("$x（中↔$l $t）用到 ${p.id} 但不会下载", has(p))
             }
         }
@@ -97,7 +97,9 @@ class AutoModelTest {
     fun extrasAreNotRequired() {
         // 放进必需清单的话，高质量档老用户更新后一打开就被带去模型页
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", high).any { it.id == "asr-en-voxnexus" })
-        assertEquals(listOf("asr-en-voxnexus"), ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.EN), high).map { it.id })
+        assertEquals(listOf("asr-en-voxnexus", "asr-zh-xiaomi"), ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.EN), high).map { it.id })
+        // D-035L 收尾：高质量档普通话安静时用小米，也不进必需清单
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", high).any { it.id == "asr-zh-xiaomi" })
         // 普通话标准档的小米模型同理：没下完之前 SenseVoice 顶上，不挡对话
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", std).any { it.id == "asr-zh-xiaomi" })
         assertTrue(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", std).any { it.id == "asr-sensevoice" })

@@ -1,0 +1,263 @@
+diff --git a/tools/voxnexus-mt/voxnexus-mt-cli.cpp b/tools/voxnexus-mt/voxnexus-mt-cli.cpp
+index 9f3dfa5..2ac9afd 100644
+--- a/tools/voxnexus-mt/voxnexus-mt-cli.cpp
++++ b/tools/voxnexus-mt/voxnexus-mt-cli.cpp
+@@ -33,6 +33,7 @@ static void print_usage(const char * prog) {
+         "        --max-output-tokens N     generation limit (default: 512)\n"
+         "        --repetition-penalty F    > 1.0 discourages repeats (default: 1.0, off)\n"
+         "        --output-nul              terminate each translation with a NUL byte\n"
++        "        --align N                 simultaneous mode: only output what the source so far supports (AlignAtt, N source tokens)\n"
+         "        --stats                   print token counts and timings to stderr\n"
+         "  -v,   --verbose                 print the llama.cpp log\n"
+         "        --version                 print the library version and exit\n"
+@@ -64,13 +65,17 @@ static void write_translation(const char * text, bool output_nul) {
+     fflush(stdout);
+ }
+ 
++static int g_align = 0;
++
+ static int translate_one(voxnexus_mt_context * ctx, const std::string & text, const std::string & src, const std::string & tgt, bool stats, bool output_nul) {
+     voxnexus_mt_result res;
+     // an input record can be "TARGET_PREFIX\x1fTEXT"
+     const size_t sep = text.find('\x1f');
+     const std::string prefix = sep == std::string::npos ? "" : text.substr(0, sep);
+     const std::string body   = sep == std::string::npos ? text : text.substr(sep + 1);
+-    const voxnexus_mt_status st = voxnexus_mt_translate_prefix(ctx, body.c_str(), src.c_str(), tgt.c_str(), prefix.c_str(), nullptr, nullptr, &res);
++    const voxnexus_mt_status st = g_align > 0
++        ? voxnexus_mt_translate_aligned(ctx, body.c_str(), src.c_str(), tgt.c_str(), prefix.c_str(), g_align, &res)
++        : voxnexus_mt_translate_prefix(ctx, body.c_str(), src.c_str(), tgt.c_str(), prefix.c_str(), nullptr, nullptr, &res);
+     if (st != VOXNEXUS_MT_OK) {
+         fprintf(stderr, "error: %s: %s\n", voxnexus_mt_status_str(st), voxnexus_mt_last_error());
+         return 1;
+@@ -135,6 +140,7 @@ int main(int argc, char ** argv) {
+             }
+         }
+         else if (arg == "--output-nul")            { output_nul = true; }
++        else if (arg == "--align" && i + 1 < argc) { g_align = atoi(argv[++i]); }
+         else if (arg == "--stats")                 { stats = true; }
+         else if (arg == "-v" || arg == "--verbose") { verbose = true; }
+         else if (arg == "-h" || arg == "--help")   { print_usage(argv[0]); return 0; }
+diff --git a/tools/voxnexus-mt/voxnexus-mt.cpp b/tools/voxnexus-mt/voxnexus-mt.cpp
+index e80cc00..22a9dd1 100644
+--- a/tools/voxnexus-mt/voxnexus-mt.cpp
++++ b/tools/voxnexus-mt/voxnexus-mt.cpp
+@@ -480,7 +480,23 @@ struct voxnexus_mt_context {
+     // set by voxnexus_mt_cancel, also checked by the graph computation (abort callback)
+     std::atomic<bool> cancel{false};
+ 
++    // voxnexus_mt_translate_aligned: a second inference context without flash attention (created on first use),
++    // its eval callback sums the decoder's attention over the encoder output in layer att_layer
++    llama_context_params cparams_att = {};
++    llama_context   * lctx_att  = nullptr;
++    llama_batch_ext * batch_att = nullptr;
++    bool              att_on    = false;
++    int32_t           att_layer = 2;
++    int32_t           att_nenc  = 0;
++    std::vector<float> att_sum;
++
+     ~voxnexus_mt_context() {
++        if (batch_att) {
++            llama_batch_ext_free(batch_att);
++        }
++        if (lctx_att) {
++            llama_free(lctx_att);
++        }
+         llama_batch_ext_free(batch);
+         llama_free(lctx);
+         if (tp_free) {
+@@ -748,6 +764,7 @@ enum voxnexus_mt_status voxnexus_mt_init(
+         cparams.op_offload  = false;
+     }
+ 
++    ctx->cparams_att = cparams;
+     ctx->lctx = llama_init_from_model(ctx->model, cparams);
+     if (!ctx->lctx) {
+         delete ctx;
+@@ -808,6 +825,49 @@ void voxnexus_mt_free(voxnexus_mt_context * ctx) {
+     delete ctx;
+ }
+ 
++// eval callback of lctx_att: adds the last query row of kq_soft_max-<att_layer> over the encoder positions to att_sum.
++// The decoder attends to its own cache and the encoder output in one softmax, the encoder part is the last att_nenc columns.
++static bool att_eval(struct ggml_tensor * t, bool ask, void * user_data) {
++    auto * c = (voxnexus_mt_context *) user_data;
++    char want[32];
++    snprintf(want, sizeof(want), "kq_soft_max-%d", c->att_layer);
++    const bool mine = c->att_on && strcmp(t->name, want) == 0;
++    if (ask || !mine) {
++        return ask ? mine : true;
++    }
++    const int64_t nenc = c->att_nenc;
++    if (t->type != GGML_TYPE_F32 || t->ne[0] < nenc || (int64_t) c->att_sum.size() != nenc) {
++        return true;
++    }
++    const int64_t off = t->ne[0] - nenc;
++    for (int64_t h = 0; h < t->ne[2]; ++h) {
++        const float * row = (const float *) ((const char *) t->data + (t->ne[1] - 1) * t->nb[1] + h * t->nb[2]);
++        for (int64_t k = 0; k < nenc; ++k) {
++            c->att_sum[k] += row[off + k];
++        }
++    }
++    return true;
++}
++
++static bool ensure_att_context(voxnexus_mt_context * ctx) {
++    if (ctx->lctx_att) {
++        return true;
++    }
++    llama_context_params cp = ctx->cparams_att;
++    cp.flash_attn_type   = LLAMA_FLASH_ATTN_TYPE_DISABLED;
++    cp.cb_eval           = att_eval;
++    cp.cb_eval_user_data = ctx;
++    ctx->lctx_att = llama_init_from_model(ctx->model, cp);
++    if (!ctx->lctx_att) {
++        return false;
++    }
++    if (ctx->tp) {
++        llama_attach_threadpool(ctx->lctx_att, ctx->tp, ctx->tp_batch);
++    }
++    ctx->batch_att = llama_batch_ext_init(ctx->lctx_att);
++    return ctx->batch_att != nullptr;
++}
++
+ static enum voxnexus_mt_status translate_impl(
+         voxnexus_mt_context           * ctx,
+         const char                    * text,
+@@ -816,7 +876,8 @@ static enum voxnexus_mt_status translate_impl(
+         const char                    * target_prefix,
+         voxnexus_mt_progress_callback   callback,
+         void                          * user_data,
+-        struct voxnexus_mt_result     * out) {
++        struct voxnexus_mt_result     * out,
++        int32_t                         align_frames = 0) {
+     if (out) {
+         memset(out, 0, sizeof(*out));
+     }
+@@ -894,9 +955,25 @@ static enum voxnexus_mt_status translate_impl(
+     }
+     const int32_t n_forced = (int32_t) forced.size();
+ 
+-    llama_memory_clear(llama_get_memory(ctx->lctx), true);
+-
++    llama_context   * lctx  = ctx->lctx;
+     llama_batch_ext * batch = ctx->batch;
++    if (align_frames > 0) {
++        if (!ensure_att_context(ctx)) {
++            set_error("failed to create the attention context (out of memory?)");
++            return VOXNEXUS_MT_ERROR_INFERENCE;
++        }
++        lctx  = ctx->lctx_att;
++        batch = ctx->batch_att;
++    }
++    // positions of the source text in the encoder input: [BOS] <src> <tgt> text EOS
++    const int32_t n_body  = (int32_t) prompt.size() - (llama_vocab_get_add_bos(vocab) ? 1 : 0) - 3;
++    const int32_t body0   = (int32_t) prompt.size() - 1 - n_body;
++    struct att_guard {
++        voxnexus_mt_context * c;
++        ~att_guard() { c->att_on = false; }
++    } att_off{ctx};
++
++    llama_memory_clear(llama_get_memory(lctx), true);
+ 
+     // the encoder outputs every token
+     llama_batch_ext_clear(batch);
+@@ -911,7 +988,7 @@ static enum voxnexus_mt_status translate_impl(
+         llama_batch_ext_set_output_embd(batch, idx, true);
+     }
+ 
+-    if (llama_process(ctx->lctx, LLAMA_PROCESS_TYPE_ENCODE, batch) != 0) {
++    if (llama_process(lctx, LLAMA_PROCESS_TYPE_ENCODE, batch) != 0) {
+         if (ctx->cancel.load()) {
+             set_error("cancelled");
+             return VOXNEXUS_MT_ERROR_CANCELLED;
+@@ -959,7 +1036,12 @@ static enum voxnexus_mt_status translate_impl(
+             llama_batch_ext_set_output_logits(batch, fidx, i == n_forced - 1);
+         }
+ 
+-        if (llama_process(ctx->lctx, LLAMA_PROCESS_TYPE_DECODE, batch) != 0) {
++        if (align_frames > 0) {
++            ctx->att_nenc = (int32_t) prompt.size();
++            ctx->att_sum.assign(prompt.size(), 0.0f);
++            ctx->att_on = true;
++        }
++        if (llama_process(lctx, LLAMA_PROCESS_TYPE_DECODE, batch) != 0) {
+             if (ctx->cancel.load()) {
+                 set_error("cancelled");
+                 return VOXNEXUS_MT_ERROR_CANCELLED;
+@@ -968,7 +1050,8 @@ static enum voxnexus_mt_status translate_impl(
+             return VOXNEXUS_MT_ERROR_INFERENCE;
+         }
+ 
+-        float * logits = llama_get_logits_ith(ctx->lctx, -1);
++        ctx->att_on = false;
++        float * logits = llama_get_logits_ith(lctx, -1);
+ 
+         // each generated token is penalized once, independent of its count
+         if (p.repetition_penalty != 1.0f) {
+@@ -1001,6 +1084,20 @@ static enum voxnexus_mt_status translate_impl(
+             break;
+         }
+ 
++        // AlignAtt: stop before a token whose prediction mostly looked at the last align_frames source tokens,
++        // the source that follows may still change it (the control tokens and EOS are not counted)
++        if (align_frames > 0 && n_body > 0) {
++            int32_t am = 0;
++            for (int32_t k = 1; k < n_body; ++k) {
++                if (ctx->att_sum[body0 + k] > ctx->att_sum[body0 + am]) {
++                    am = k;
++                }
++            }
++            if (am >= n_body - align_frames) {
++                break;
++            }
++        }
++
+         generated.push_back(best);
+         utf8.append(ctx->tokens[best]);
+         if (!is_seen[best]) {
+@@ -1078,6 +1175,21 @@ enum voxnexus_mt_status voxnexus_mt_translate_prefix(
+     return translate_impl(ctx, text, source, target, target_prefix, callback, user_data, out);
+ }
+ 
++enum voxnexus_mt_status voxnexus_mt_translate_aligned(
++        voxnexus_mt_context           * ctx,
++        const char                    * text,
++        const char                    * source,
++        const char                    * target,
++        const char                    * target_prefix,
++        int32_t                         frames,
++        struct voxnexus_mt_result     * out) {
++    if (frames <= 0) {
++        set_error("frames must be at least 1");
++        return VOXNEXUS_MT_ERROR_INVALID_ARGUMENT;
++    }
++    return translate_impl(ctx, text, source, target, target_prefix, nullptr, nullptr, out, frames);
++}
++
+ void voxnexus_mt_cancel(voxnexus_mt_context * ctx) {
+     if (ctx) {
+         ctx->cancel.store(true);
+diff --git a/tools/voxnexus-mt/voxnexus-mt.h b/tools/voxnexus-mt/voxnexus-mt.h
+index 91605e2..c290c86 100644
+--- a/tools/voxnexus-mt/voxnexus-mt.h
++++ b/tools/voxnexus-mt/voxnexus-mt.h
+@@ -125,6 +125,19 @@ VOXNEXUS_MT_API enum voxnexus_mt_status voxnexus_mt_translate_prefix(
+         void                          * user_data,
+         struct voxnexus_mt_result     * out);
+ 
++// simultaneous translation of a source that is still being spoken (AlignAtt, Papi et al. 2023): like voxnexus_mt_translate_prefix,
++// but stops before the first output token whose decoder attention (layer 2, summed over heads) is highest on one of the last
++// frames source tokens; the result is only the part supported by the source so far. Uses a second inference context without
++// flash attention, created on the first call (a few MB)
++VOXNEXUS_MT_API enum voxnexus_mt_status voxnexus_mt_translate_aligned(
++        voxnexus_mt_context           * ctx,
++        const char                    * text,
++        const char                    * source,
++        const char                    * target,
++        const char                    * target_prefix,
++        int32_t                         frames,
++        struct voxnexus_mt_result     * out);
++
+ // makes the call running on ctx return VOXNEXUS_MT_ERROR_CANCELLED soon, can be called from any thread
+ // it has no effect on calls that start later
+ VOXNEXUS_MT_API void voxnexus_mt_cancel(voxnexus_mt_context * ctx);

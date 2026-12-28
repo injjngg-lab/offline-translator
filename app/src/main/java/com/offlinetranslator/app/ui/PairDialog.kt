@@ -164,6 +164,38 @@ fun PairDialog(controller: ConversationController, onDismiss: () -> Unit) {
     }
 }
 
+/**
+ * 别人页面上点了“用 App 说话”跳进来：先问一句再连（链接谁都能做，不能一点就连上、改语言、被念话）。
+ * 连上后两边语言临时按对方手机的来，结束双机对话时改回原来的；只传连上之后说的话。
+ */
+@Composable
+fun PairJoinConfirm(controller: ConversationController, onJoined: () -> Unit) {
+    val pending by PairHub.pendingJoin.collectAsState()
+    val p = pending ?: return
+    val ctx = LocalContext.current
+    Dialog(onDismissRequest = { PairHub.dismissJoin() }) {
+        Column(
+            Modifier.clip(RoundedCornerShape(24.dp)).background(AppColors.Surface).padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(tr("连接对方手机？"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
+            Spacer(Modifier.height(12.dp))
+            Text(tr("和 {0} 上的双机对话连起来：你说的话会显示在对方手机上，对方说的显示在这里。", p.first.substringBefore(':')),
+                fontSize = AppType.body, color = AppColors.Text, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text(tr("连上后两边语言按对方手机设置，结束后改回来；只传连上之后说的话。"),
+                fontSize = AppType.caption, color = AppColors.TextDim, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { PairHub.dismissJoin() }) { Text(tr("取消")) }
+                TextButton(onClick = { PairHub.join(ctx, controller, p.first, p.second); onJoined() }) {
+                    Text(tr("连接"), fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
 /** 这台是扫码连过去的“对方”：只显示连接状态和结束 */
 @Composable
 private fun JoinedDialog(st: PairHub.State, onDismiss: () -> Unit) {

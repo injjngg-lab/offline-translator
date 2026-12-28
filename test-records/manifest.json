@@ -139,6 +139,42 @@
   "size": 589,
   "updated_at": "2026-12-13T15:10:18Z"
  },
+ "adult-eval/d024-c5-blind.jsonl": {
+  "file": "d024-c5-blind.jsonl.gz",
+  "local": true,
+  "size": 11117,
+  "updated_at": "2026-12-27T06:59:18Z"
+ },
+ "adult-eval/d024-c5-context.md": {
+  "file": "d024-c5-context.md",
+  "local": true,
+  "size": 1612,
+  "updated_at": "2026-12-27T06:59:18Z"
+ },
+ "adult-eval/d024-rep-adult.jsonl": {
+  "file": "d024-rep-adult.jsonl.gz",
+  "local": true,
+  "size": 423975,
+  "updated_at": "2026-12-27T06:59:27Z"
+ },
+ "adult-eval/d024-rep-adult.md": {
+  "file": "d024-rep-adult.md",
+  "local": true,
+  "size": 1850,
+  "updated_at": "2026-12-27T06:59:27Z"
+ },
+ "adult-eval/d024-rep-zhen.jsonl": {
+  "file": "d024-rep-zhen.jsonl.gz",
+  "local": true,
+  "size": 141419,
+  "updated_at": "2026-12-27T06:59:27Z"
+ },
+ "adult-eval/d024-rep-zhen.md": {
+  "file": "d024-rep-zhen.md",
+  "local": true,
+  "size": 1094,
+  "updated_at": "2026-12-27T06:59:27Z"
+ },
  "adult-eval/faithful-hy-mt3-7b-faithful-cases.jsonl": {
   "file": "faithful-hy-mt3-7b-faithful-cases.jsonl.gz",
   "size": 72769,
@@ -1172,6 +1208,12 @@
   "local": true,
   "size": 12735,
   "updated_at": "2026-12-25T04:36:21Z"
+ },
+ "fast-tier-d026e/fast-tier-report.md": {
+  "file": "fast-tier-report.md",
+  "local": true,
+  "size": 4049,
+  "updated_at": "2026-12-27T18:12:21Z"
  },
  "hims-asr/d001y-report.md": {
   "file": "d001y-report.md",
@@ -5137,6 +5179,18 @@
   "size": 3202,
   "updated_at": "2026-12-27T09:45:11Z"
  },
+ "tts-compare/tts-compare-number-reading.jsonl": {
+  "file": "tts-compare-number-reading.jsonl.gz",
+  "local": true,
+  "size": 154826,
+  "updated_at": "2026-12-28T09:12:57Z"
+ },
+ "tts-compare/tts-compare-number-reading.md": {
+  "file": "tts-compare-number-reading.md",
+  "local": true,
+  "size": 3511,
+  "updated_at": "2026-12-28T09:12:57Z"
+ },
  "tts-compare/tts-compare-quick-30-rows.jsonl": {
   "file": "tts-compare-quick-30-rows.jsonl.gz",
   "local": true,
@@ -5172,5 +5226,293 @@
   "local": true,
   "size": 9876,
   "updated_at": "2026-12-27T17:04:53Z"
+ },
+ "tts-numbers/d008j-en-raw.jsonl": {
+  "file": "d008j-en-raw.jsonl.gz",
+  "local": true,
+  "size": 14273,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-en-spoken.jsonl": {
+  "file": "d008j-en-spoken.jsonl.gz",
+  "local": true,
+  "size": 15963,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-ja-raw.jsonl": {
+  "file": "d008j-ja-raw.jsonl.gz",
+  "local": true,
+  "size": 16662,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-ja-spoken.jsonl": {
+  "file": "d008j-ja-spoken.jsonl.gz",
+  "local": true,
+  "size": 18910,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-ko-raw.jsonl": {
+  "file": "d008j-ko-raw.jsonl.gz",
+  "local": true,
+  "size": 15538,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-ko-spoken.jsonl": {
+  "file": "d008j-ko-spoken.jsonl.gz",
+  "local": true,
+  "size": 16439,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-lo-raw.jsonl": {
+  "file": "d008j-lo-raw.jsonl.gz",
+  "local": true,
+  "size": 18276,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-lo-spoken.jsonl": {
+  "file": "d008j-lo-spoken.jsonl.gz",
+  "local": true,
+  "size": 24863,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-report.md": {
+  "file": "d008j-report.md",
+  "local": true,
+  "size": 3875,
+  "updated_at": "2026-12-27T06:58:41Z"
+ },
+ "tts-numbers/d008j-th-mms-normal200-before.jsonl": {
+  "file": "d008j-th-mms-normal200-before.jsonl.gz",
+  "local": true,
+  "size": 50338,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-th-mms-normal200.jsonl": {
+  "file": "d008j-th-mms-normal200.jsonl.gz",
+  "local": true,
+  "size": 50068,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-th-raw.jsonl": {
+  "file": "d008j-th-raw.jsonl.gz",
+  "local": true,
+  "size": 21508,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-th-spoken-nfkc.jsonl": {
+  "file": "d008j-th-spoken-nfkc.jsonl.gz",
+  "local": true,
+  "size": 27647,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-th-spoken.jsonl": {
+  "file": "d008j-th-spoken.jsonl.gz",
+  "local": true,
+  "size": 27885,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-th-vachana-f1-normal200.jsonl": {
+  "file": "d008j-th-vachana-f1-normal200.jsonl.gz",
+  "local": true,
+  "size": 48488,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-m1-normal200.jsonl": {
+  "file": "d008j-th-vachana-m1-normal200.jsonl.gz",
+  "local": true,
+  "size": 49107,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-num_f_1-raw.jsonl": {
+  "file": "d008j-th-vachana-num_f_1-raw.jsonl.gz",
+  "local": true,
+  "size": 15048,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-num_f_1-sp.jsonl": {
+  "file": "d008j-th-vachana-num_f_1-sp.jsonl.gz",
+  "local": true,
+  "size": 15053,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-num_m_1-raw.jsonl": {
+  "file": "d008j-th-vachana-num_m_1-raw.jsonl.gz",
+  "local": true,
+  "size": 15214,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-th-vachana-num_m_1-sp.jsonl": {
+  "file": "d008j-th-vachana-num_m_1-sp.jsonl.gz",
+  "local": true,
+  "size": 15897,
+  "updated_at": "2026-12-27T07:47:31Z"
+ },
+ "tts-numbers/d008j-vi-raw.jsonl": {
+  "file": "d008j-vi-raw.jsonl.gz",
+  "local": true,
+  "size": 15206,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-vi-spoken.jsonl": {
+  "file": "d008j-vi-spoken.jsonl.gz",
+  "local": true,
+  "size": 17107,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-zh-raw.jsonl": {
+  "file": "d008j-zh-raw.jsonl.gz",
+  "local": true,
+  "size": 13132,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d008j-zh-spoken.jsonl": {
+  "file": "d008j-zh-spoken.jsonl.gz",
+  "local": true,
+  "size": 13494,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-en-male-m5.jsonl": {
+  "file": "d009j-en-male-m5.jsonl.gz",
+  "local": true,
+  "size": 15979,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-en-sid5.jsonl": {
+  "file": "d009j-en-sid5.jsonl.gz",
+  "local": true,
+  "size": 15967,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-en-sid6.jsonl": {
+  "file": "d009j-en-sid6.jsonl.gz",
+  "local": true,
+  "size": 8081,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-en-sid7.jsonl": {
+  "file": "d009j-en-sid7.jsonl.gz",
+  "local": true,
+  "size": 8085,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-en-sid8.jsonl": {
+  "file": "d009j-en-sid8.jsonl.gz",
+  "local": true,
+  "size": 8097,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-en-sid9.jsonl": {
+  "file": "d009j-en-sid9.jsonl.gz",
+  "local": true,
+  "size": 8093,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ja-male-m5.jsonl": {
+  "file": "d009j-ja-male-m5.jsonl.gz",
+  "local": true,
+  "size": 18953,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ja-sid5.jsonl": {
+  "file": "d009j-ja-sid5.jsonl.gz",
+  "local": true,
+  "size": 19028,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ja-sid6.jsonl": {
+  "file": "d009j-ja-sid6.jsonl.gz",
+  "local": true,
+  "size": 9983,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ja-sid7.jsonl": {
+  "file": "d009j-ja-sid7.jsonl.gz",
+  "local": true,
+  "size": 9539,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ja-sid8.jsonl": {
+  "file": "d009j-ja-sid8.jsonl.gz",
+  "local": true,
+  "size": 9960,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ja-sid9.jsonl": {
+  "file": "d009j-ja-sid9.jsonl.gz",
+  "local": true,
+  "size": 9571,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ko-male-m5.jsonl": {
+  "file": "d009j-ko-male-m5.jsonl.gz",
+  "local": true,
+  "size": 16428,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ko-sid5.jsonl": {
+  "file": "d009j-ko-sid5.jsonl.gz",
+  "local": true,
+  "size": 16779,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ko-sid6.jsonl": {
+  "file": "d009j-ko-sid6.jsonl.gz",
+  "local": true,
+  "size": 9203,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ko-sid7.jsonl": {
+  "file": "d009j-ko-sid7.jsonl.gz",
+  "local": true,
+  "size": 8607,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ko-sid8.jsonl": {
+  "file": "d009j-ko-sid8.jsonl.gz",
+  "local": true,
+  "size": 8524,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-ko-sid9.jsonl": {
+  "file": "d009j-ko-sid9.jsonl.gz",
+  "local": true,
+  "size": 8636,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-vi-male-m5.jsonl": {
+  "file": "d009j-vi-male-m5.jsonl.gz",
+  "local": true,
+  "size": 17152,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-vi-sid5.jsonl": {
+  "file": "d009j-vi-sid5.jsonl.gz",
+  "local": true,
+  "size": 17207,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-vi-sid6.jsonl": {
+  "file": "d009j-vi-sid6.jsonl.gz",
+  "local": true,
+  "size": 8667,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-vi-sid7.jsonl": {
+  "file": "d009j-vi-sid7.jsonl.gz",
+  "local": true,
+  "size": 8652,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-vi-sid8.jsonl": {
+  "file": "d009j-vi-sid8.jsonl.gz",
+  "local": true,
+  "size": 8620,
+  "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "tts-numbers/d009j-vi-sid9.jsonl": {
+  "file": "d009j-vi-sid9.jsonl.gz",
+  "local": true,
+  "size": 8657,
+  "updated_at": "2026-12-27T06:58:19Z"
  }
 }

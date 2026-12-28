@@ -263,7 +263,8 @@ internal fun PhrasebookDialog(
     val cats = remember { runCatching { Phrasebook.categories(context) }.getOrDefault(emptyList()) }
     var favs by remember { mutableStateOf(Phrasebook.favorites(context)) }
     val historyFavs by produceState(initialValue = emptyList<com.offlinetranslator.app.history.SearchHit>()) {
-        value = runCatching { history.favorites() }.getOrDefault(emptyList())
+        // M6：记录页上了锁、还没解锁时，记录里的收藏也不在常用句里露出来
+        value = if (com.offlinetranslator.app.core.IntimatePrivacy.historyHidden) emptyList() else runCatching { history.favorites() }.getOrDefault(emptyList())
     }
     var tab by remember { mutableStateOf(if (favs.isNotEmpty()) TAB_FAV else cats.firstOrNull()?.id.orEmpty()) }
     var query by remember { mutableStateOf("") }

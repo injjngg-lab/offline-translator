@@ -21,6 +21,16 @@ class DownloadErrorsTest {
     }
 
     @Test
+    fun failureSaysWhatToDoNext() {
+        // 清单第二轮 E3：出错提示要告诉用户接下来怎么办
+        assertEquals("网络连接中断。检查网络后点“重试”，已下载的部分会保留", DownloadErrors.withNext(SocketException("reset")))
+        assertTrue(DownloadErrors.withNext(HttpStatusException(404)).contains("更新到最新版"))
+        assertTrue(DownloadErrors.withNext(HttpStatusException(503)).contains("过几分钟"))
+        assertTrue(DownloadErrors.withNext(HttpStatusException(403)).contains("换个网络"))
+        assertTrue(DownloadErrors.withNext(IOException("x")).contains("重试"))
+    }
+
+    @Test
     fun httpErrors() {
         assertFalse(DownloadErrors.retryable(HttpStatusException(404)))
         assertTrue(DownloadErrors.friendly(HttpStatusException(404)).contains("失效"))

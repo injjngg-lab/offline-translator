@@ -283,6 +283,35 @@ Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunMulti(JNIEnv* je, jclass, 
     return res;
 }
 
+// 声音特征类模型（“说完没有”）：输入 float 的 [1, 帧数, dim] 特征和 int64 的 [1] 帧数，输出 float。
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunFeats(JNIEnv* je, jclass, jlong h, jfloatArray jx, jint dim, jlongArray jout) {
+    auto* ss = reinterpret_cast<Sess*>(h);
+    if (!ss || !ss->s || ss->in2.empty() || dim <= 0) return nullptr;
+    const OrtApi* a = api();
+    int64_t len = je->GetArrayLength(jx) / dim;
+    std::vector<float> x(static_cast<size_t>(len) * dim);
+    je->GetFloatArrayRegion(jx, 0, static_cast<jsize>(x.size()), x.data());
+    const int64_t xShape[] = {1, len, dim};
+    const int64_t lenShape[] = {1};
+
+    std::lock_guard<std::mutex> lk(ss->mu);
+    OrtMemoryInfo* mi = nullptr;
+    if (!ok(a->CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &mi), "MemInfo")) return nullptr;
+    OrtValue* in[2] = {nullptr, nullptr};
+    bool good = ok(a->CreateTensorWithDataAsOrtValue(mi, x.data(), x.size() * sizeof(float), xShape, 3,
+                                                     ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &in[0]), "CreateTensor") &&
+                ok(a->CreateTensorWithDataAsOrtValue(mi, &len, sizeof(len), lenShape, 1,
+                                                     ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64, &in[1]), "CreateTensor");
+    a->ReleaseMemoryInfo(mi);
+    const char* inNames[] = {ss->in.c_str(), ss->in2.c_str()};
+    const char* outNames[] = {ss->out.c_str()};
+    OrtValue* out = nullptr;
+    if (good) good = ok(a->Run(ss->s, nullptr, inNames, in, 2, outNames, 1, &out), "Run");
+    for (auto* v : in) if (v) a->ReleaseValue(v);
+    return good ? toFloats(je, out, jout) : nullptr;
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRelease(JNIEnv*, jclass, jlong h) {
     auto* ss = reinterpret_cast<Sess*>(h);
