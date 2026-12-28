@@ -964,6 +964,9 @@ class OnDeviceTest {
 
     @Test
     fun i_screenshots() {
+        // 示例气泡用很大的编号：每项测试单独一个进程后，对话自己的编号又从 1 开始，
+        // 截图时麦克风开着听到一点声音就会加一条编号 1 的真气泡，和示例撞号，列表崩（Key "1" was already used）
+        val DEMO_ID = 9_000_000L
         val dir = File(ci, "shots").apply { mkdirs() }
         val c = app.controller
         fun shot(name: String) {
@@ -972,11 +975,11 @@ class OnDeviceTest {
             File(dir, "$name.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
         val demo = listOf(
-            com.offlinetranslator.app.core.Message(1, Side.ME, Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 1, Side.ME, Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？",
                 "Excuse me, where is the nearest subway station?", MsgStatus.DONE),
-            com.offlinetranslator.app.core.Message(2, Side.PARTNER, Lang.EN, Lang.ZH, "Go straight and turn left at the second corner.",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 2, Side.PARTNER, Lang.EN, Lang.ZH, "Go straight and turn left at the second corner.",
                 "直走，在第二个路口左转。", MsgStatus.DONE),
-            com.offlinetranslator.app.core.Message(3, Side.PARTNER, Lang.EN, Lang.ZH, "It's about five minutes on foot.",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 3, Side.PARTNER, Lang.EN, Lang.ZH, "It's about five minutes on foot.",
                 "步行大约五分钟。", MsgStatus.DONE),
         )
         val configs = listOf(
@@ -1028,11 +1031,11 @@ class OnDeviceTest {
         c.showDemoMessages(emptyList())
         ActivityScenario.launch(MainActivity::class.java).use { shot("12-listen-empty") }
         c.showDemoMessages(listOf(
-            com.offlinetranslator.app.core.Message(11, Side.PARTNER, Lang.EN, Lang.ZH, "Welcome to the old town. This gate was built in 1650.",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 11, Side.PARTNER, Lang.EN, Lang.ZH, "Welcome to the old town. This gate was built in 1650.",
                 "欢迎来到老城区。这座城门建于 1650 年。", MsgStatus.DONE, speaker = 0),
-            com.offlinetranslator.app.core.Message(12, Side.PARTNER, Lang.EN, Lang.ZH, "Can we take photos inside?",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 12, Side.PARTNER, Lang.EN, Lang.ZH, "Can we take photos inside?",
                 "里面可以拍照吗？", MsgStatus.DONE, speaker = 1),
-            com.offlinetranslator.app.core.Message(13, Side.PARTNER, Lang.EN, Lang.ZH, "Yes, but no flash please.",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 13, Side.PARTNER, Lang.EN, Lang.ZH, "Yes, but no flash please.",
                 "可以，但请不要开闪光灯。", MsgStatus.DONE, speaker = 0),
         ))
         ActivityScenario.launch(MainActivity::class.java).use { shot("13-listen-chat") }
