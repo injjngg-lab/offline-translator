@@ -2471,6 +2471,24 @@ private fun rememberFollowLatest(
             listState.scrollToItem(0)
         }
     }
+    // 用户 12-28 真机：对方还在说时往上翻看前面，最新那条一边长、一边把看着的内容顶上去。倒序布局以最新一条的底边为基准，
+    // 用户往上翻了但最新那条还露着一截（长段话一个气泡就有一屏多，很常见）时，它每长一截，上面的内容就被推上去一截。
+    // 没在跟随时：最新那条长高多少，就把滚动位置往它里面多挪多少，上面看着的内容原地不动；新气泡进来时列表本来就按 key 停住。
+    // 跟随时不动（倒序布局自己贴底，StreamingFlickerTest 管不闪）。
+    LaunchedEffect(listState) {
+        var prevKey: Any? = null
+        var prevSize = 0
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == 0 }?.let { it.key to it.size } }
+            .collect { p ->
+                if (p == null) { prevKey = null; return@collect }
+                val (k, sz) = p
+                if (k == prevKey && !follow && !listState.isScrollInProgress && listState.firstVisibleItemIndex == 0) {
+                    val grow = sz - prevSize
+                    if (grow != 0) listState.requestScrollToItem(0, (listState.firstVisibleItemScrollOffset + grow).coerceAtLeast(0))
+                }
+                prevKey = k; prevSize = sz
+            }
+    }
     val away = !follow && !dragged && listState.canScrollBackward
     return FollowLatest(away) {
         follow = true
