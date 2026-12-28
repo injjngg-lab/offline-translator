@@ -292,6 +292,12 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             splitTail(tail).first.isEmpty() && words(tail) <= TAIL_MAX_WORDS
     }
 
+    /**
+     * 未定稿部分最后一片停在半句上（按意思切段、[SentenceJoin.open] 认定后面还有话）。翻这片时原文末尾换成省略号（[OpenTail]），
+     * 不然识别给半句打的句号会让翻译模型自己把话补完（12-28 真机 b70b46e：“you have to.”→“你就必须这么做。”）。
+     */
+    fun endsOpen(): Boolean = ends != null && openCut.lastOrNull() == true
+
     /** 未定稿部分的文字 [text] 前面接上留着的半句（没有就原样）。要在 [admit]、[trimSeam] 之后调 */
     fun withCarry(text: String): String {
         if (carrySource.isEmpty()) return text

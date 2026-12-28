@@ -6820,11 +6820,11 @@
   ],
   "cat": "直播电商",
   "tr": {
-   "zh": "PK"
+   "zh": "PK赛"
   },
   "ok": {
    "zh": [
-    "PK赛",
+    "PK",
     "PK对战"
    ]
   },
@@ -6835,7 +6835,16 @@
     "ref": {
      "zh": "他们打高额PK争夺虚拟礼物。"
     }
+   },
+   {
+    "src": "One streamer said if he lost a PK battle against a gay streamer, the punishment was a striptease.",
+    "ref": {
+     "zh": "有个主播说，如果他在PK赛里输给一个同性恋主播，惩罚就是跳脱衣舞。"
+    }
    }
+  ],
+  "neg": [
+   "He scored in the penalty shootout."
   ]
  },
  {
@@ -6911,12 +6920,60 @@
     "ref": {
      "zh": "他是那个直播间的榜一大哥。"
     }
+   },
+   {
+    "src": "His only fear was that his big tipper would get bored and leave his room.",
+    "ref": {
+     "zh": "他唯一怕的是榜一大哥看腻了离开他的直播间。"
+    }
    }
   ],
   "neg": [
    "My dad is a big tipper at restaurants."
   ],
-  "exclude": "\\b(restaurants?|waiters?|waitress\\w*|servers?|bars?|hotels?|taxi|drivers?|room service|bartenders?)\\b"
+  "exclude": "\\b(restaurants?|waiters?|waitress\\w*|servers?|bars?|hotels?|taxi|drivers?|room service|bartenders?)\\b",
+  "asr": [
+   "big dipper",
+   "big dippers"
+  ]
+ },
+ {
+  "id": "en-tips-live",
+  "src": "en",
+  "forms": [
+   "tips"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "打赏"
+  },
+  "ok": {
+   "zh": [
+    "礼物",
+    "小费"
+   ]
+  },
+  "plain": "money or gifts viewers send to a streamer",
+  "context": "\\b(live ?-?streams?|live ?-?streamers?|live ?-?streaming|livestreams?|streamers?|streaming|viewers?|tippers?|tipping|douyin|tiktok|virtual gifts?|PK|tuanbo)\\b",
+  "exclude": "\\b(tips? (on|for|about|and tricks)|travel|cooking|helpful|useful|safety|top tips|pro tips|beauty|health|advice|tip-?offs?|tipped off|finger ?tips|q-?tips|restaurants?|waiters?|waitress\\w*|servers?|bars?|hotels?|taxi|drivers?|bartenders?|delivery)\\b",
+  "ex": [
+   {
+    "src": "Her managers pressured her to send private photos to her viewers just to get more tips.",
+    "ref": {
+     "zh": "她的经纪人逼她给观众发私密照片，就为了多拿点打赏。"
+    }
+   },
+   {
+    "src": "Streamers on Douyin live off the tips their fans send.",
+    "ref": {
+     "zh": "抖音主播靠粉丝的打赏过活。"
+    }
+   }
+  ],
+  "neg": [
+   "Any tips for my trip to Japan?",
+   "The streamer shared some cooking tips."
+  ]
  },
  {
   "id": "en-virtual-gift",
@@ -7076,6 +7133,328 @@
     "src": "He quit his job to join an MCN agency.",
     "ref": {
      "zh": "他辞了工作进了一家MCN机构。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-in-needful",
+  "src": "en",
+  "forms": [
+   "do the needful"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "帮忙处理一下"
+  },
+  "ok": {
+   "zh": [
+    "处理一下",
+    "办一下",
+    "帮忙办一下"
+   ]
+  },
+  "plain": "Indian English: please take care of it",
+  "ex": [
+   {
+    "src": "Please do the needful and send the documents.",
+    "ref": {
+     "zh": "请帮忙处理一下，把文件发过来。"
+    }
+   },
+   {
+    "src": "Kindly do the needful at the earliest.",
+    "ref": {
+     "zh": "请尽快帮忙处理一下。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-in-out-of-station",
+  "src": "en",
+  "forms": [
+   "out of station"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "不在本地"
+  },
+  "ok": {
+   "zh": [
+    "出差在外",
+    "不在城里",
+    "在外地"
+   ]
+  },
+  "plain": "Indian English: away from one's home town",
+  "ex": [
+   {
+    "src": "Sorry, I am out of station this week.",
+    "ref": {
+     "zh": "抱歉，我这周不在本地。"
+    }
+   },
+   {
+    "src": "He is out of station till Monday.",
+    "ref": {
+     "zh": "他周一前都在外地。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-in-good-name",
+  "src": "en",
+  "forms": [
+   "good name"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "大名"
+  },
+  "ok": {
+   "zh": [
+    "尊姓大名",
+    "贵姓"
+   ]
+  },
+  "plain": "Indian English: polite way to ask someone's name",
+  "context": "\\b(your|his|her|their)\\s+good\\s+name\\b",
+  "ex": [
+   {
+    "src": "What is your good name, sir?",
+    "ref": {
+     "zh": "先生，请问您的大名是？"
+    }
+   },
+   {
+    "src": "May I know your good name?",
+    "ref": {
+     "zh": "请问您贵姓？"
+    }
+   }
+  ],
+  "neg": [
+   "That's a good name for a dog.",
+   "He has a good name in the industry."
+  ]
+ },
+ {
+  "id": "en-in-cousin-brother",
+  "src": "en",
+  "forms": [
+   "cousin brother",
+   "cousin brothers"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "表兄弟"
+  },
+  "ok": {
+   "zh": [
+    "堂兄弟",
+    "表哥",
+    "表弟",
+    "堂哥",
+    "堂弟"
+   ]
+  },
+  "plain": "Indian English: male cousin",
+  "ex": [
+   {
+    "src": "My cousin brother is coming tomorrow.",
+    "ref": {
+     "zh": "我表哥明天要来。"
+    }
+   },
+   {
+    "src": "All my cousin brothers live in Delhi.",
+    "ref": {
+     "zh": "我的表兄弟们都住在德里。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-in-cousin-sister",
+  "src": "en",
+  "forms": [
+   "cousin sister",
+   "cousin sisters"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "表姐妹"
+  },
+  "ok": {
+   "zh": [
+    "堂姐妹",
+    "表姐",
+    "表妹",
+    "堂姐",
+    "堂妹"
+   ]
+  },
+  "plain": "Indian English: female cousin",
+  "ex": [
+   {
+    "src": "My cousin sister is getting married.",
+    "ref": {
+     "zh": "我表姐要结婚了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-in-timepass",
+  "src": "en",
+  "forms": [
+   "timepass"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "打发时间"
+  },
+  "ok": {
+   "zh": [
+    "消磨时间",
+    "消遣",
+    "打发时间的"
+   ]
+  },
+  "plain": "Indian English: something done just to pass the time",
+  "ex": [
+   {
+    "src": "I was just doing timepass on my phone.",
+    "ref": {
+     "zh": "我就是在手机上打发时间。"
+    }
+   },
+   {
+    "src": "This movie is pure timepass.",
+    "ref": {
+     "zh": "这部电影纯属消遣。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-in-kindly-adjust",
+  "src": "en",
+  "forms": [
+   "kindly adjust",
+   "please adjust a little"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "挤一挤"
+  },
+  "ok": {
+   "zh": [
+    "将就一下",
+    "通融一下",
+    "让一让"
+   ]
+  },
+  "plain": "Indian English: please make room / bear with it",
+  "exclude": "\\badjust\\s+(the|your|it|this|that|these|those|my)\\b",
+  "ex": [
+   {
+    "src": "Kindly adjust, sir, the bus is full.",
+    "ref": {
+     "zh": "先生，挤一挤吧，公交车满了。"
+    }
+   }
+  ],
+  "neg": [
+   "Kindly adjust the volume.",
+   "Please adjust the settings."
+  ]
+ },
+ {
+  "id": "en-in-batchmate",
+  "src": "en",
+  "forms": [
+   "batchmate",
+   "batchmates",
+   "batch mate",
+   "batch mates"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "同届同学"
+  },
+  "ok": {
+   "zh": [
+    "同学",
+    "同届的",
+    "同一届"
+   ]
+  },
+  "plain": "Indian English: classmate from the same year",
+  "ex": [
+   {
+    "src": "She is my batchmate from college.",
+    "ref": {
+     "zh": "她是我大学的同届同学。"
+    }
+   },
+   {
+    "src": "I met my batchmates after ten years.",
+    "ref": {
+     "zh": "十年后我见到了同届的同学们。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-in-updation",
+  "src": "en",
+  "forms": [
+   "updation"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "更新"
+  },
+  "ok": {
+   "zh": [
+    "更新一下"
+   ]
+  },
+  "plain": "Indian English: updating",
+  "ex": [
+   {
+    "src": "Please do the updation of your address.",
+    "ref": {
+     "zh": "请更新一下您的地址。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-in-co-brother",
+  "src": "en",
+  "forms": [
+   "co-brother",
+   "co brother"
+  ],
+  "cat": "印度英语",
+  "tr": {
+   "zh": "连襟"
+  },
+  "ok": {
+   "zh": [
+    "妻子姐妹的丈夫"
+   ]
+  },
+  "plain": "Indian English: husband of one's wife's sister",
+  "ex": [
+   {
+    "src": "My co-brother works in Bangalore.",
+    "ref": {
+     "zh": "我连襟在班加罗尔工作。"
     }
    }
   ]

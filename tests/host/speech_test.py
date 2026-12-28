@@ -124,24 +124,18 @@ asr_ja = sherpa_onnx.OfflineRecognizer.from_transducer(
     feature_dim=128 if "v1.5" in ja_dir.name else 80)
 asr_load = time.time() - t
 
-# 中文朗读：Matcha zh-en + vocos-16khz-univ 声码器，配置与 App 的 Speaker.engineFor 一致。
-# 若模型目录里没有 Matcha（例如只准备了部分模型），跳过中文朗读相关测试。
+# 中文朗读：Piper 小雅（VITS），配置与 App 的 Speaker.engineFor 一致（D-001R：发音表只有拼音，英文词和字母不念）。
+# 若模型目录里没有小雅（例如只准备了部分模型），跳过中文朗读相关测试。
 t = time.time()
 tts_zh = None
 try:
-    mdir = find("matcha-icefall-zh-en/lexicon.txt").parent
-    # 识别库 2.x 没有 eSpeak：英文词靠 App 附带的英文发音词典（assets/tts/lexicon-en.txt.gz.dat）
-    import gzip, tempfile
-    en_lex = Path(tempfile.gettempdir()) / "lexicon-en.txt"
-    en_lex.write_bytes(gzip.decompress((Path(__file__).resolve().parents[2] /
-                                        "app/src/main/assets/tts/lexicon-en.txt.gz.dat").read_bytes()))
+    mdir = find("vits-piper-zh_CN-xiao_ya-medium-int8/lexicon.txt").parent
     tts_zh = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
         model=sherpa_onnx.OfflineTtsModelConfig(
-            matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
-                acoustic_model=str(mdir / "model-steps-3.onnx"), vocoder=str(find("vocos-16khz-univ.onnx")),
-                lexicon=f"{mdir / 'lexicon.txt'},{en_lex}", tokens=str(mdir / "tokens.txt")),
+            vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                model=str(mdir / "zh_CN-xiao_ya-medium.onnx"), lexicon=str(mdir / "lexicon.txt"), tokens=str(mdir / "tokens.txt")),
             num_threads=THREADS),
-        rule_fsts=",".join(str(mdir / f) for f in ["phone-zh.fst", "date-zh.fst", "number-zh.fst"])))
+        rule_fsts=",".join(str(mdir / f) for f in ["phone.fst", "date.fst", "number.fst"])))
 except FileNotFoundError:
     pass
 sdir = "sherpa-onnx-supertonic-3*"
@@ -168,7 +162,7 @@ def speak(lang: str, text: str):
     t = time.time()
     if lang == "zh":
         if tts_zh is None:
-            raise RuntimeError("电脑上没有中文离线朗读模型（Matcha）")
+            raise RuntimeError("电脑上没有中文离线朗读模型（小雅）")
         audio = tts_zh.generate(text, sid=0, speed=1.0)
     else:
         cfg = sherpa_onnx.GenerationConfig()
@@ -230,7 +224,10 @@ for lang, texts in SENTENCES.items():
     if avg >= 0.25:
         failures.append(f"{lang} 往返平均误差 {avg:.2f}")
 
-# ---------- 1a. 中文朗读里夹英文单词（识别库 2.x 去掉 eSpeak 后靠英文发音词典，以前英文词会被跳过不念） ----------
+# ---------- 1a. 中文朗读里夹英文单词 ----------
+# 12-27 起中文朗读换成 Piper 小雅：它的发音表只有拼音，英文词和字母不念（屏幕照常显示）。
+# 用户看过说明后在卡片上选了“只用小雅”（D-002R），所以英文词念没念出来只记录、不算失败；
+# 改成查：夹了英文词，前后的中文照样要念清楚，不能整句没声或念乱。
 if tts_zh is not None:
     for text, words in [("我今天去了Starbucks，买了一杯coffee。", ["starbucks", "coffee"]),
                         ("帮我打开WiFi，然后发一个message给他。", ["wifi", "message"])]:
@@ -238,10 +235,14 @@ if tts_zh is not None:
         hyp, _ = recognize(sense, resample(wav, sr))
         flat = re.sub(r"[^a-z]", "", hyp.lower())
         got = [w for w in words if w in flat]
-        ok = len(got) >= 1
-        results.append(dict(test="中文朗读夹英文单词", ok=ok, ref=text, hyp=hyp, english_heard=got))
+        zh_ref = "".join(c for c in text if "\u4e00" <= c <= "\u9fff")
+        zh_hyp = "".join(c for c in hyp if "\u4e00" <= c <= "\u9fff")
+        e = cer(zh_ref, zh_hyp)
+        ok = e < 0.35
+        results.append(dict(test="中文朗读夹英文单词（中文部分要念清楚；英文词只记录）", ok=ok, ref=text, hyp=hyp,
+                            zh_cer=round(e, 3), english_heard=got))
         if not ok:
-            failures.append(f"中文朗读没念出英文单词：{text}")
+            failures.append(f"中文朗读夹英文词时中文部分没念清楚：{text} → {hyp}")
 
 # ---------- 1b. 中文识别（中文没有离线朗读，用 SenseVoice 自带的测试录音） ----------
 if tts_zh is None:

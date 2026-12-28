@@ -95,5 +95,12 @@ class TinyTextTest {
         assertFalse("噪声里常冒出的单字不要", TinyText.koRescueBetter("", "그."))
         assertFalse("写成别的语言不要", TinyText.koRescueBetter("", "嗯那个什么"))
         assertFalse("没比原来多", TinyText.koRescueBetter("네 알겠어요", "네"))
+        // D-001T 老挝语再听一遍
+        assertTrue("整段没出字：再听", TinyText.loNeedsRescue(""))
+        assertTrue("只出了标点也算没出字", TinyText.loNeedsRescue(" . "))
+        assertFalse("出了字就不再听", TinyText.loNeedsRescue("ສະບາຍດີ"))
+        assertTrue(TinyText.loRescueBetter("ມື້ນີ້ຂ້ອຍຈະໄປຕະຫຼາດກັບແມ່"))
+        assertFalse("噪声里冒出来的短句不要", TinyText.loRescueBetter("ທຸກຄົນທີ່"))
+        assertFalse("不是老挝文不要", TinyText.loRescueBetter("this is some english text here"))
     }
 }
