@@ -1,0 +1,30 @@
+Piper 中文朗读模型“小雅”（zh_CN-xiao_ya-medium）
+
+本 App 使用的版本：sherpa-onnx 项目转换发布的 vits-piper-zh_CN-xiao_ya-medium-int8.tar.bz2，下载地址：
+  https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-zh_CN-xiao_ya-medium-int8.tar.bz2
+来源：Piper 语音库（https://huggingface.co/rhasspy/piper-voices）的 zh_CN-xiao_ya-medium。
+
+许可情况：模型发布页没有单独的许可文件；模型卡写明训练数据为标贝中文标准女声音库（BZNSYP），
+数据许可为“非商业使用”（见 https://www.data-baker.com/data/index/TNtts/）。因此本模型只应作个人、非商业使用。
+
+以下为随模型发布的模型卡原文：
+
+# Model card for 小雅 (Xiǎo Yǎ) (medium)
+
+* Language: zh_CN (Chinese, China)
+* Speakers: 1
+* Quality: medium
+* Samplerate: 22,050Hz
+
+## Notes
+
+Only works on the Python version of Piper 1.4+ due to a dependency on [g2pW](https://github.com/GitYCC/g2pW/)
+
+## Dataset
+
+* URL: https://huggingface.co/openspeech/BZNSYP
+* License: Non-commercial use (see https://www.data-baker.com/data/index/TNtts/)
+
+## Training
+
+Trained from scratch

@@ -424,6 +424,26 @@ def callhome(lang, n):
              note="CallHome：亲友之间的国际长途电话自由聊天（LDC，CC BY-NC-SA 转存）")
 
 
+# 印度口音英语（R115，用户 12-28：“印度口音英语最难听出来翻译了”→ 以识别为主，补几百段真人测试）。
+# 打包成 accent-{lang}.tar.gz，只在 run-cands.txt 写 accent=1 时并进识别测试，不动 real-/conv- 两个包（别的线程基线不变）。
+# 来源都在 Hugging Face、不用登录：
+#   equal-ai/conversational_english 验证集：印度人两人电话对话（客服/订票/银行等情景，33 段对话、约 3 小时，人工转写），
+#     训练集（48k 句、约 43 小时）留给微调，测试只用验证集；language 列是说话人母语（Hindi/English_India），全是英语
+#   Svarah（ai4bharat，印度 19 个邦 117 人：朗读 + 即兴回答 + 日常情景），公开转存全量 6656 句里抽
+#   Common Voice 印度口音子集（WillHeld/india_accent_cv，众包朗读 9 万句）：只当朗读对照，句数少放
+SOURCES_ACCENT = {
+    "en": [
+        S("inen_call", "equal-ai/conversational_english", "default", "validation", 900, "conversational", "sentence",
+          speaker="episode_id", gender="gender", accent_const="Indian English", max_shards=1, env="mobile-phone",
+          note="印度人两人电话情景对话（验证集，人工转写；训练集留作微调）"),
+        S("inen_svarah", "Bhargav0044/svarah1", "default", "train", 900, "accented", "text", accent_const="Indian English",
+          max_shards=3, note="Svarah 全量里抽（印度 19 邦 117 人，朗读+即兴+日常情景）"),
+        S("inen_cv", "WillHeld/india_accent_cv", "default", "train", 400, "read", "sentence", speaker="client_id",
+          gender="gender", accent_const="Indian English", max_shards=2, note="Common Voice 印度口音众包朗读（对照）"),
+    ],
+}
+
+
 SOURCES_CONV = {
     # D-009L（12-17 用户：软件主要是日常交流，包括成人场景/话题，“不是用来学术，论文之类的”）：英语日常对聊以前只有
     # CHiME-6 聚会 + EDACC → 加 Santa Barbara 美式英语口语语料（60 段真实生活录音：家里聊天、打电话、吃饭、吵架、
@@ -512,12 +532,16 @@ def pick_balanced(cands, n, rng, key):
     return out
 
 
+def _sources(set_):
+    return {"conv": SOURCES_CONV, "accent": SOURCES_ACCENT}.get(set_, SOURCES)
+
+
 class Builder:
     def __init__(self, lang, out, cache, set_="real"):
         self.lang, self.out, self.cache, self.set = lang, out, cache, set_
 
     def sources(self):
-        return (SOURCES_CONV if self.set == "conv" else SOURCES).get(self.lang, [])
+        return _sources(self.set).get(self.lang, [])
 
     def _init_dirs(self):
         self.rows, self.errors, self.ids = [], {}, set()
@@ -1153,7 +1177,7 @@ class Builder:
         self._init_dirs()
         print(f"== {self.lang}（{self.set}）", flush=True)
         srcs = self.sources()
-        jobs = ([] if self.set == "conv" else [("fleurs", None)]) + [(s["corpus"], s) for s in srcs]
+        jobs = ([] if self.set in ("conv", "accent") else [("fleurs", None)]) + [(s["corpus"], s) for s in srcs]
         for name, s in jobs:
             t0 = time.time()
             try:
@@ -1258,14 +1282,15 @@ def main():
     ap.add_argument("--out", default="real")
     ap.add_argument("--cache", default="hf-cache")
     ap.add_argument("--summary", nargs=2, metavar=("STATS_DIR", "OUT_MD"))
-    ap.add_argument("--set", default="real", choices=["real", "conv"],
-                    help="conv = 补充的日常口语对话录音（SOURCES_CONV），打包成 conv-{lang}.tar.gz，不动 real-{lang}")
+    ap.add_argument("--set", default="real", choices=["real", "conv", "accent"],
+                    help="conv = 补充的日常口语对话录音（SOURCES_CONV），打包成 conv-{lang}.tar.gz，不动 real-{lang}；"
+                         "accent = 口音专项（SOURCES_ACCENT，accent-{lang}.tar.gz）")
     a = ap.parse_args()
     if a.summary:
         summary(*a.summary)
         return
-    if a.lang not in (SOURCES_CONV if a.set == "conv" else SOURCES):
-        sys.exit(f"--lang 取 {sorted(SOURCES_CONV if a.set == 'conv' else SOURCES)}")
+    if a.lang not in _sources(a.set):
+        sys.exit(f"--lang 取 {sorted(_sources(a.set))}")
     st = Builder(a.lang, a.out, a.cache, a.set).run()
     shutil.rmtree(a.cache, ignore_errors=True)
     if st["total"] < 1000 and a.set == "real":

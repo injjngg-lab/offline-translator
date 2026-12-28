@@ -112,10 +112,13 @@ function speak(text){
     speechSynthesis.speak(u);
   } catch (e) {}
 }
+// 诊断回执：收到一句定稿回 ack、页面切后台/回前台回 vis（都不带文字），主机记进诊断数据
+var acked = {};
+function tell(o){ try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) {} }
 function onMsg(ev){
   var o; try { o = JSON.parse(ev.data); } catch (e) { return; }
   if (o.t === "hello") { if (T[o.guest]) { lang = o.guest; } applyLang(); }
-  else if (o.t === "msg") draw(o);
+  else if (o.t === "msg") { draw(o); if (o.done && !acked[o.id]) { acked[o.id] = 1; tell({t:"ack", id:o.id}); } }
   else if (o.t === "del") { var r = rows[o.id]; if (r) { r.remove(); delete rows[o.id]; } }
   else if (o.t === "clear") { for (var k in rows) rows[k].remove(); rows = {}; list.appendChild(empty); }
 }
@@ -131,6 +134,7 @@ var timer = 0;
 function retry(){ clearTimeout(timer); timer = setTimeout(connect, wait); wait = Math.min(wait * 2, 3000); }
 // 切回这个页面（手机解锁、从别的 App 回来）时马上重连，不等退避
 document.addEventListener("visibilitychange", function(){
+  tell({t:"vis", hidden: document.hidden});
   if (!document.hidden && (!ws || ws.readyState > 1)) { wait = 400; clearTimeout(timer); connect(); }
 });
 document.getElementById("bar").addEventListener("submit", function(e){

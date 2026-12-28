@@ -19,7 +19,7 @@
 | 越南语 | 快速档 | 7.8%（350 句） | 10.2%（900 句） | 10.3% | 22.2% | 34.5% | 1250 | 0.04 秒 | 10 倍 | d017l-replay（2026-12-24，最新） |
 | 越南语 | 高质量档 | 6.5%（350 句） | 10.1%（900 句） | 9.9% | 16.9% | 27.7% | 1250 | 0.12 秒 | 10 倍 | d017l-replay（2026-12-24，最新） |
 | 泰语 | 快速档 | 21.8%（550 句） | 61.2%（350 句） | 25.5% | 41.6% | 45.3% | 900 | 0.04 秒 | 26 倍 | d017l-replay（2026-12-24，最新） |
-| 老挝语 | 快速档 | 7.9%（200 句） | 1.9%（480 句） | 4.3% | 12.0% | 24.3% | 680 | 0.06 秒 | 4 倍 | d001y-tiny2（2026-12-24，最新） |
+| 老挝语 | 快速档 | 7.0%（2382 句） | 2.5%（880 句） | 6.1% | 16.0% | 27.3% | 3262 | 0.07 秒 | 6 倍 | d001t-lo-rescue（2026-12-27，最新） |
 | 日语 | 快速档 | 3.7%（550 句） | 18.3%（249 句） | 7.5% | 14.8% | 20.6% | 799 | 0.08 秒 | 8 倍 | d017l-replay（2026-12-24，最新） |
 | 韩语 | 快速档 | 5.2%（524 句） | 7.8%（400 句） | 6.1% | 18.7% | 29.4% | 924 | 0.04 秒 | 6 倍 | d001y-tiny4（2026-12-24，最新） |
 | 韩语 | 高质量档 | 5.2%（524 句） | 7.8%（400 句） | 6.1% | 15.9% | 24.0% | 924 | 0.10 秒 | 6 倍 | d001y-tiny4（2026-12-24，最新） |
@@ -41,7 +41,7 @@
 | 英语 | 84.2 | 77.9 | 76.8 | 89.2 | 10.8 | 932 毫秒 | 283 | d001d-cut1（2026-12-25） |
 | 越南语 | 79.0 | 71.8 | 没量 | 86.9 | 16.0 | 1536 毫秒 | 163 | d017l-replay（2026-12-24） |
 | 泰语 | 80.3 | 75.0 | 没量 | 85.3 | 14.7 | 2141 毫秒 | 166 | d017l-replay（2026-12-24） |
-| 老挝语 | 84.2 | 79.6 | 没量 | 86.9 | 10.8 | 2294 毫秒 | 193 | d001y-tiny2（2026-12-24） |
+| 老挝语 | 84.1 | 79.2 | 73.1 | 86.6 | 10.9 | 4960 毫秒 | 400 | d001t-lo-rescue（2026-12-27） |
 | 日语 | 85.8 | 80.8 | 没量 | 87.1 | 9.2 | 1406 毫秒 | 157 | d017l-replay（2026-12-24） |
 | 韩语 | 85.0 | 76.6 | 70.1 | 86.7 | 10.0 | 1910 毫秒 | 168 | d001y-tiny4（2026-12-24） |
 | 印地语（暂缓） | 80.9 | 74.7 | 62.8 | 84.6 | 14.1 | 2080 毫秒 | 263 | d006l（2026-12-16） |
@@ -64,6 +64,20 @@
 
 | 指标 | 数值 | 轮次 | 日期 |
 |---|---|---|---|
+| tts_vi_viettiny_rtf | 0.045 x | D-002R | 2026-12-27 |
+| tts_vi_viettiny_load_ms | 461.6 ms | D-002R | 2026-12-27 |
+| tts_vi_viettiny_full_ms | 233.4 ms | D-002R | 2026-12-27 |
+| tts_vi_viettiny_first_audio_ms | 29.5 ms | D-002R | 2026-12-27 |
+| tts_rtf | 0.225 x | D-002R | 2026-12-27 |
+| tts_full_ms | 1288.8 ms | D-002R | 2026-12-27 |
+| tts_first_call_ms | 507.6 ms | D-002R | 2026-12-27 |
+| tts_first_audio_ms | 1288.5 ms | D-002R | 2026-12-27 |
+| tts_en_nano_rtf | 0.059 x | D-002R | 2026-12-27 |
+| tts_en_nano_load_ms | 282.8 ms | D-002R | 2026-12-27 |
+| tts_en_nano_full_ms | 315.7 ms | D-002R | 2026-12-27 |
+| tts_en_nano_first_call_ms | 135.6 ms | D-002R | 2026-12-27 |
+| tts_en_nano_first_audio_ms | 174.3 ms | D-002R | 2026-12-27 |
+| pss_peak_mb | 2948.8 MB | D-002R | 2026-12-27 |
 | ocr_ru_receipt_ms | 820 ms | D-010P | 2026-12-27 |
 | ocr_ru_receipt_cer | 11.97 % | D-010P | 2026-12-27 |
 | ocr_ru_doc_page_ms | 1464 ms | D-010P | 2026-12-27 |
@@ -71,11 +85,44 @@
 | ocr_ja_receipt_ms | 843 ms | D-008P | 2026-12-27 |
 | ocr_ar_scene_ms | 347 ms | D-010P | 2026-12-27 |
 | ocr_ar_scene_cer | 7.83 % | D-010P | 2026-12-27 |
+| mt_spec_on_total_ms | 456.8 ms | D-002R | 2026-12-27 |
+| mt_spec_on_first_token_ms | 254.7 ms | D-002R | 2026-12-27 |
+| mt_spec_off_total_ms | 455.7 ms | D-002R | 2026-12-27 |
+| mt_spec_off_first_token_ms | 256.8 ms | D-002R | 2026-12-27 |
+| mt_short_total_ms | 528.7 ms | D-002R | 2026-12-27 |
+| mt_medium_total_ms | 1497.2 ms | D-002R | 2026-12-27 |
+| mt_first_token_ms | 124.4 ms | D-002R | 2026-12-27 |
+| mt_first_token_medium_ms | 265.5 ms | D-002R | 2026-12-27 |
+| mt_first_call_ms | 389.3 ms | D-002R | 2026-12-27 |
+| mt_adult_pieces_on_total_ms | 7397.4 ms | D-002R | 2026-12-27 |
+| mt_adult_pieces_on_first_token_ms | 1576.1 ms | D-002R | 2026-12-27 |
+| mt_adult_pieces_off_total_ms | 9379.2 ms | D-002R | 2026-12-27 |
+| mt_adult_pieces_off_first_token_ms | 1569.8 ms | D-002R | 2026-12-27 |
 | menu_mt_calls_per600 | 486 次 | D-008P | 2026-12-27 |
+| load_vad_ms | 6.6 ms | D-002R | 2026-12-27 |
+| load_tts_en_ms | 459.9 ms | D-002R | 2026-12-27 |
+| load_mt_ms | 183 ms | D-002R | 2026-12-27 |
+| load_asr_zh_ms | 3143.7 ms | D-002R | 2026-12-27 |
+| load_asr_vi_ms | 1501.4 ms | D-002R | 2026-12-27 |
+| load_asr_sensevoice_ms | 1099.9 ms | D-002R | 2026-12-27 |
 | intimate_first_vnx_adult_warmed_ms | 30 ms | D-024 | 2026-12-27 |
 | intimate_first_vnx_adult_cold_ms | 760 ms | D-024 | 2026-12-27 |
 | intimate_first_vnx_adult_cached_file_ms | 350 ms | D-024 | 2026-12-27 |
-| load_asr_zh_ms | 3564 ms | D-035L | 2026-12-25 |
+| e2e_speak_start_est_ms | 534.6 ms | D-002R | 2026-12-27 |
+| e2e_first_translation_est_ms | 308.5 ms | D-002R | 2026-12-27 |
+| asr_rtf | 0.026 x | D-002R | 2026-12-27 |
+| asr_en_noisy_first_ms | 1552.4 ms | D-002R | 2026-12-27 |
+| asr_decode_zh_ms | 501.9 ms | D-002R | 2026-12-27 |
+| asr_decode_ms | 184.1 ms | D-002R | 2026-12-27 |
+| asr_decode_ja_ms | 1346.8 ms | D-002R | 2026-12-27 |
+| app_launch_resumed_ms | 498.7 ms | D-002R | 2026-12-27 |
+| app_launch_first_frame_ms | 406.3 ms | D-002R | 2026-12-27 |
+| adult_prescore_ms | 28.8 ms | D-002R | 2026-12-27 |
+| adult_judge_prescored_ms | 2.1 ms | D-002R | 2026-12-27 |
+| adult_judge_off_ms | 0.7 ms | D-002R | 2026-12-27 |
+| adult_judge_merge_prescored_ms | 5 ms | D-002R | 2026-12-27 |
+| adult_judge_merge_cold_ms | 100.9 ms | D-002R | 2026-12-27 |
+| adult_judge_cold_ms | 34.7 ms | D-002R | 2026-12-27 |
 | live_zh_tr_first | 7.3 s | D-035L | 2026-12-25 |
 | live_zh_src_first | 1.6 s | D-035L | 2026-12-25 |
 | live_zh_pss_mb | 3329 MB | D-035L | 2026-12-25 |
@@ -142,55 +189,17 @@
 | ko_std_noisy_asr_rtf | 0.059 rtf | D-014L | 2026-12-22 |
 | ko_high_asr_rtf | 0.059 rtf | D-014L | 2026-12-22 |
 | aec_ms_per_audio_s_after | 20.57 ms | D-016A | 2026-12-22 |
-| tts_rtf | 0.155 x | D-002E | 2026-12-21 |
-| tts_full_ms | 885 ms | D-002E | 2026-12-21 |
-| tts_first_call_ms | 308.1 ms | D-002E | 2026-12-21 |
-| tts_first_audio_ms | 884.7 ms | D-002E | 2026-12-21 |
-| pss_peak_mb | 2974.7 MB | D-002E | 2026-12-21 |
-| mt_spec_on_total_ms | 1910.9 ms | D-002E | 2026-12-21 |
-| mt_spec_on_first_token_ms | 1029.4 ms | D-002E | 2026-12-21 |
-| mt_spec_off_total_ms | 1917.6 ms | D-002E | 2026-12-21 |
-| mt_spec_off_first_token_ms | 1038.7 ms | D-002E | 2026-12-21 |
-| mt_short_total_ms | 1299.3 ms | D-002E | 2026-12-21 |
-| mt_medium_total_ms | 5932.2 ms | D-002E | 2026-12-21 |
-| mt_first_token_ms | 236.6 ms | D-002E | 2026-12-21 |
-| mt_first_token_medium_ms | 1138.1 ms | D-002E | 2026-12-21 |
-| mt_first_call_ms | 1351.6 ms | D-002E | 2026-12-21 |
-| mt_adult_pieces_on_total_ms | 7423.6 ms | D-002E | 2026-12-21 |
-| mt_adult_pieces_on_first_token_ms | 1509.8 ms | D-002E | 2026-12-21 |
-| mt_adult_pieces_off_total_ms | 8918.2 ms | D-002E | 2026-12-21 |
-| mt_adult_pieces_off_first_token_ms | 1548.3 ms | D-002E | 2026-12-21 |
 | menu_item_mt_ms_single | 631 ms | D-002P | 2026-12-21 |
 | menu_item_mt_ms_batch6 | 526 ms | D-002P | 2026-12-21 |
-| load_vad_ms | 9.2 ms | D-002E | 2026-12-21 |
-| load_tts_en_ms | 487.1 ms | D-002E | 2026-12-21 |
-| load_mt_ms | 188.8 ms | D-002E | 2026-12-21 |
-| load_asr_vi_ms | 933.3 ms | D-002E | 2026-12-21 |
-| load_asr_sensevoice_ms | 1080.6 ms | D-002E | 2026-12-21 |
 | lf_zh_final_last_ms | 3636 ms | D-016 | 2026-12-21 |
 | lf_zh_draft_last_ms | 412 ms | D-016 | 2026-12-21 |
 | lf_zh_asr_last_step_ms_win10 | 4231 ms | D-016 | 2026-12-21 |
 | lf_en_draft_last_ms | 376 ms | D-016 | 2026-12-21 |
-| e2e_speak_start_est_ms | 1464.4 ms | D-002E | 2026-12-21 |
-| e2e_first_translation_est_ms | 383.2 ms | D-002E | 2026-12-21 |
 | doc_block_mt_ms_fast_first_pass | 1524 ms | D-002P | 2026-12-21 |
 | doc_block_mt_ms_7b | 7355 ms | D-002P | 2026-12-21 |
-| asr_rtf | 0.02 x | D-002E | 2026-12-21 |
 | asr_parakeet_ms | 3199.4 ms | D-013L | 2026-12-21 |
 | asr_ja_rtf | 0.04 rtf | D-013L | 2026-12-21 |
 | asr_haas_ms | 914.8 ms | D-013L | 2026-12-21 |
-| asr_en_noisy_first_ms | 1102 ms | D-002E | 2026-12-21 |
-| asr_decode_zh_ms | 359.3 ms | D-002E | 2026-12-21 |
-| asr_decode_ms | 146.6 ms | D-002E | 2026-12-21 |
-| asr_decode_ja_ms | 912.8 ms | D-002E | 2026-12-21 |
-| app_launch_resumed_ms | 405.3 ms | D-002E | 2026-12-21 |
-| app_launch_first_frame_ms | 271.8 ms | D-002E | 2026-12-21 |
-| adult_prescore_ms | 23.7 ms | D-002E | 2026-12-21 |
-| adult_judge_prescored_ms | 2.4 ms | D-002E | 2026-12-21 |
-| adult_judge_off_ms | 0.8 ms | D-002E | 2026-12-21 |
-| adult_judge_merge_prescored_ms | 5.6 ms | D-002E | 2026-12-21 |
-| adult_judge_merge_cold_ms | 112.3 ms | D-002E | 2026-12-21 |
-| adult_judge_cold_ms | 23.3 ms | D-002E | 2026-12-21 |
 
 ## 五、每次必过的小测试集基线
 

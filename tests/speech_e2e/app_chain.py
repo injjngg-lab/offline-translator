@@ -93,7 +93,8 @@ OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 # D-016L：老挝 FastConformer（hims_asr.py pack 打的 NeMo 转写器包，release speech-e2e 的 asr-fastconf-lao.tar.bz2）。
 # 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测 → d016l-lo-fc 过关，已是老挝语不够安静那一路的默认
 # （App: ModelCatalog.ASR_LO_FC / noisyAsrPackFor；安静那路由 QUIET_PACKS 管）。回到旧的泰语 Zipformer：E2E_ASR_OVERRIDE="lo:sherpa-onnx-zipformer-thai-2024-06-20"。
-REL_NEMO_CANDS = {"fastconf-lao"}
+M_LO_RESCUE = "phon-fc-lao"   # App: ModelCatalog.ASR_LO_RESCUE（D-001T 老挝语没出字时再听用）
+REL_NEMO_CANDS = {"fastconf-lao", M_LO_RESCUE}
 # D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
 EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM 同值）
@@ -274,6 +275,8 @@ def models_needed(lang, tiers=("standard", "high"), auto=True):
             s.update((alt, judge))
     if M_XM_ZH in s:
         s.add(M_SENSEVOICE)   # 只听出一两个字时复核用（ZhRescue）
+    if M_TINY_LO in s and lang == "lo":
+        s.add(M_LO_RESCUE)   # 没出字时再听用（TinyText.loNeedsRescue）
     if auto:
         partner = "en" if lang == "zh" else "zh"
         if lang in WHISPER_LID_LANGS:
@@ -590,6 +593,30 @@ def ko_rescue_better(tiny, sense):
     return n >= 2 and n > sum(c.isalnum() for c in tiny) and sum("\uac00" <= c <= "\ud7a3" for c in sense) * 2 >= n
 
 
+LO_RESCUE_MIN_CHARS = 16
+
+
+def _lao_chars(s):
+    return sum("\u0e80" <= c <= "\u0eff" for c in s)
+
+
+def lo_needs_rescue(text):
+    """D-001T 老挝语再听（App: TinyText.loNeedsRescue）：TinyASR 整段没出老挝文时换老挝语 FastConformer 再听"""
+    return _lao_chars(text) == 0
+
+
+def lo_rescue_better(alt):
+    """App: TinyText.loRescueBetter：再听的结果至少 16 个老挝文字符才用（只有噪声时冒出来的多是短句）"""
+    return _lao_chars(alt) >= LO_RESCUE_MIN_CHARS
+
+
+def lo_rescue(text, wav, fc):
+    if fc is None or not lo_needs_rescue(text):
+        return text
+    alt, _ = decode(fc, wav)
+    return alt if lo_rescue_better(alt) else text
+
+
 def ko_rescue(text, wav, sv):
     if sv is None or not ko_needs_rescue(text, wav):
         return text
@@ -891,6 +918,7 @@ def low_cut(x):
 
 
 HEAD_WINDOWS = 160   # AutoGain.HEAD_WINDOWS
+HEAD_ON = os.environ.get("E2E_HEAD", "1") != "0"   # =0 按停顿切的那条路不补开头（对照用）
 
 
 def level_head(raw, x, wants, now):
@@ -968,10 +996,108 @@ def after_cut(st, sm, cut_until):
     return sm[skip:]
 
 
-QUIET_VAD = True            # AudioCapture.QUIET_VAD
-QUIET_VAD_THRESHOLD = 0.15   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
+QUIET_VAD = True
+QUIET_VAD_THRESHOLD = 0.15   # 只有 E2E_TEN=0 对照用：录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
 QUIET_GAIN = 4.0
 SEAM_OVERLAP_SECONDS = 2    # AudioCapture.SEAM_OVERLAP_SECONDS（D-033L）
+
+
+TEN_ON = os.environ.get("E2E_TEN", "1") != "0"   # D-003D 对话按停顿切也用 TEN；=0 用原来的三路 Silero 做对照
+
+
+class _Seg:
+    def __init__(self, start, samples):
+        self.start, self.samples = start, samples
+
+
+class SpeechGate:
+    """cut/SpeechGate.kt：逐窗概率 → 有人在说 / 说完了。长成 sherpa 说话检测的样子，vad_segments 两种都能用"""
+
+    def __init__(self, probs, x, silence, threshold=0.5, min_speech=0.25, max_speech=25):
+        self.p, self.x, self.th = probs, x, threshold
+        self.level = None
+        self.silence, self.min, self.max = int(silence * SR), int(min_speech * SR), int(max_speech * SR)
+        self.k = self.fed = self.rise = self.fall = 0
+        self.speaking, self.start, self.done = False, -1, []
+        self.early = self.main = None   # SpeechTracks：两路对齐（见 _keep）
+        self.end, self.cut = -1, False
+
+    def accept_waveform(self, w):
+        p = self.p[self.k]
+        self.k += 1
+        self.fed += 512
+        long = self.start >= 0 and self.fed - self.start > self.max
+        th, wait, before = 0.9 if long else self.th, SR // 10 if long else self.silence, self.speaking
+        if p > th:
+            self.fall = 0
+            if self.rise == 0:
+                self.rise = self.fed
+            elif not self.speaking and self.fed - self.rise >= self.min:
+                self.speaking = True
+        elif not self.speaking:
+            self.rise = 0
+        elif p <= th - 0.15:
+            if self.fall == 0:
+                self.fall = self.fed
+            if self.fed - self.fall >= wait:
+                self.rise = self.fall = 0
+                self.speaking = False
+        if self.speaking and not before:
+            self.start = max(self.fed - 1024 - self.min, 0)
+        if not self.speaking and self.start >= 0:
+            end = self.fed - wait
+            if self.early and self.early.end >= 0 and abs(self.early.end - end) <= SR * 2 // 5:
+                end = self.early.end   # 停在同一处：终点取提前那路的，两段逐个采样一样
+            if self.main:
+                self.end = end = min(end + SR // 5, self.fed)
+                if self.main.speaking and not self.main.cut:
+                    self.start = min(self.start, self.main.start)
+                self.main.cut = self.main.speaking
+            self._keep(end)
+        if self.early and not self.speaking:
+            self.cut = False
+        if self.main and self.speaking:
+            self.end = -1
+
+    def _keep(self, end):
+        if self.level:
+            self.level(self.fed)
+        a = max(self.start, self.fed - 30 * SR)
+        self.done.append(_Seg(a, self.x[a:end]))
+        self.start = -1
+
+    def flush(self):
+        if self.start >= 0:
+            self._keep(self.fed)
+            self.speaking = False
+
+    def is_speech_detected(self):
+        return self.speaking
+
+    def empty(self):
+        return not self.done
+
+    @property
+    def front(self):
+        return self.done[0]
+
+    def pop(self):
+        self.done.pop(0)
+
+
+TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY = 0.4, 0.42, 0.2, 0.45, 0.5   # audio/SpeechTracks.kt
+
+
+def ten_tracks(x, boosts):
+    """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路)，都已按各自门槛换算到 0.5"""
+    import smart_cut as sc
+    if "ten" not in _smart:
+        _smart["ten"] = sc.TenVad()
+    p = _smart["ten"].steps(x)
+    p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
+    quiet = np.asarray(boosts)[:len(p)] >= QUIET_GAIN
+    th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
+    return sc.scaled(p, th), sc.scaled(p, TEN_EARLY)
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -1033,9 +1159,9 @@ def smart_segments(x, lang, rec, ends=None):
         text, tokens, times, tag = _words(rec, x[b:e])
         return ("", [], []) if "nospeech" in tag else (text, tokens, times)
 
-    out, last = [], -1
+    out, last, saids = [], -1, []
     none = np.zeros(0, np.float32)
-    for f, t, now, why in sc.run(x, probs, lang, hear, rule):
+    for n, (f, t, now, why) in enumerate(sc.run(x, probs, lang, hear, rule, saids=saids)):
         a, b, keep = max(int(f * SR), 0), min(int(t * SR), len(x)), why == "sentence" or why.startswith("long")
         if b <= a:
             continue
@@ -1044,7 +1170,7 @@ def smart_segments(x, lang, rec, ends=None):
         if a < HEAD_WINDOWS * 512 + 3 * SR:
             x = level_head(raw, x, wants, int(now * SR))
         out.append({"core": x[lead:b], "before": x[max(a - 3 * SR, 0):a] if near else none,
-                    "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why})
+                    "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why, "said": saids[n]})
         last = b
         if ends is not None:
             ends.append(int(now * SR))
@@ -1071,7 +1197,8 @@ def decode_piece(rec, pack, lang, p, prev=""):
     if "nospeech" in tag:
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
-    t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev)
+    t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev,
+                        p.get("said", ""), p.get("why") == "sentence")
     # 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过（两边都不算）：看着像漏了就单独再听一遍，补回来
     if lang == "zh" and (sc.Heard.suspect(tokens, times, lo, lo + len(core) / SR) if len(before) else not t):
         t = sc.Heard.refill(t, decode(rec, core)[0], prev if len(before) else "")
@@ -1095,14 +1222,37 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         cut_pause = LONG_TURN_PAUSE_EN if lang == "en" else LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
-    boosts = []
+    boosts, wants = [], []
     if LOW_CUT:
         x = low_cut(x)
-    x = auto_gain(x, boosts)   # D-026L：太小声的录音先放大（正常音量不变）
-    normal = vad = _make_vad(vad_model, silence)
-    # 小声时用的那一路（门槛更低，D-029L）：两路同时听，现在这一路没在说话时才换
-    quiet = _make_vad(vad_model, silence, QUIET_VAD_THRESHOLD) if QUIET_VAD else None
-    ev = _make_vad(vad_model, cut_pause) if long_cut and silence > cut_pause else None
+    raw = np.asarray(x, dtype=np.float32)
+    x = auto_gain(x, boosts, None, wants)   # D-026L：太小声的录音先放大（正常音量不变）
+    early = long_cut and silence > cut_pause
+
+    def level(upto):
+        """AudioCapture.level：交出一段前把开麦头 5 秒补到和后面一样响（满 5 秒后只再补一次）"""
+        n = HEAD_WINDOWS * 512
+        if not done[0]:
+            done[0] = upto >= n
+            x[:n] = level_head(raw[:n], x[:n], wants, upto)
+
+    done = [False]
+    if TEN_ON:
+        x = np.array(x, dtype=np.float32)
+        p_main, p_early = ten_tracks(x, boosts)
+        normal = vad = SpeechGate(p_main, x, silence)
+        quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
+        if early:
+            normal.early, ev.main = ev, normal
+        if HEAD_ON:
+            normal.level = level
+            if early:
+                ev.level = level
+    else:
+        normal = vad = _make_vad(vad_model, silence)
+        # 小声时用的那一路（门槛更低，D-029L）：两路同时听，现在这一路没在说话时才换
+        quiet = _make_vad(vad_model, silence, QUIET_VAD_THRESHOLD) if QUIET_VAD else None
+        ev = _make_vad(vad_model, cut_pause) if early else None
     segs, prev_end = [], 0
     cut_until, chain, last_end = -1, -1, -1
     hard_end = [-1]   # 上一刀是 12 秒必切时它切在哪（AudioCapture.hardEnd）
@@ -1209,6 +1359,8 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             fr = max(cut_until, min(open_from, open_back), last_end)
             end = force.cut_at(fr, now[0])
             if end > fr:
+                if TEN_ON and HEAD_ON:
+                    level(now[0])
                 segs.append(np.asarray(x[seam_from(fr):end], dtype=np.float32))
                 if overlaps is not None:
                     overlaps.append(fr - seam_from(fr))
@@ -1538,6 +1690,22 @@ def is_unclear(text):
     # Python 的 \w 不含泰文、老挝文的上下元音和声调（属于 M 类），先按字符分类切词，和 Kotlin 的 \p{L}\p{M}\p{N} 一致
     words = "".join(ch if ch == "\u30fc" or unicodedata.category(ch)[0] in "LMN" else " " for ch in t.lower()).split()
     return bool(words) and all(w in _FILLERS for w in words)
+
+
+def few_han(tag, text, seconds):
+    """中英轮流说时，SenseVoice 判成中文但字少得可疑：含糊、很短的英语常这样（SpeechRecognizer.fewHan）"""
+    return "ja" in tag or "ko" in tag or len(re.findall("[\u4e00-\u9fff]", text)) <= max(2, 2.5 * seconds)
+
+
+def latin_only(text):
+    """判成中文，出的却全是英文（SpeechRecognizer.latinOnly）"""
+    return not re.search("[\u4e00-\u9fff]", text) and len(re.findall("[A-Za-z]{2,}", text)) >= 2
+
+
+def more_english(tag, text, english):
+    """英语的快模型认出的词比汉字多：算英语（SpeechRecognizer.moreEnglish）"""
+    han, words = len(re.findall("[\u4e00-\u9fff]", text)), len(re.findall("[a-z']+", english.lower()))
+    return words >= 1 and ("ja" in tag or "ko" in tag or han <= 2 or han < words)
 
 
 def pick_lang(code, text, a, b, last=None):
