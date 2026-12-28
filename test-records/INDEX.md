@@ -4,9 +4,10 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-report.md](ja-chain-d001jp/d001jp-report.md) | 报告 | 3 KB |
+| 2026-12-28 18:10 | ja-chain-d001jp（本机） | [d001jp-ja-mt-screen.jsonl.gz](ja-chain-d001jp/d001jp-ja-mt-screen.jsonl.gz) | 记录 | 196 KB |
 | 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-ja-plain-blind.jsonl.gz](ja-chain-d001jp/d001jp-ja-plain-blind.jsonl.gz) | 记录 | 31 KB |
 | 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-ja-window.jsonl.gz](ja-chain-d001jp/d001jp-ja-window.jsonl.gz) | 记录 | 21 KB |
+| 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-report.md](ja-chain-d001jp/d001jp-report.md) | 报告 | 3 KB |
 | 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.jsonl.gz](tts-compare/tts-compare-number-reading.jsonl.gz) | 记录 | 154 KB |
 | 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.md](tts-compare/tts-compare-number-reading.md) | 记录 | 3 KB |
 | 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-detail.tar.gz](speech-e2e/bench-d001t-lo-rescue-detail.tar.gz) | 逐条结果 | 1979 KB |
