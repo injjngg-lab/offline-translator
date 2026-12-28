@@ -80,6 +80,9 @@ def norm_tokens(s, lang):
             from th2lo import th2lo as _f  # noqa
             _TH2LO = _f
         s = _TH2LO(s)
+    if lang == "lo" and s:
+        # D-001LO：ນ້ໍາ / ນໍ້າ / ນ້ຳ 是同一个字的三种打法，声调符号前后顺序不同会被算成错字，先统一
+        s = ac.lo_norm(s)
     s = unicodedata.normalize("NFKC", s or "").lower()
     s = "".join(c if not unicodedata.category(c).startswith(("P", "S")) else " " for c in s)
     s = re.sub(r"\s+", " ", s).strip()

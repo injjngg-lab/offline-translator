@@ -1432,6 +1432,8 @@ class SpeechRecognizer(
          */
         fun cleanup(text: String, lang: Lang): String {
             var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
+            // D-001LO：TinyASR 出的老挝文是拆开写的（ໍາ、ຫນ、ຫມ），先统一成标准写法，词表、数字规则、专名表才对得上
+            if (lang == Lang.LO) t = com.offlinetranslator.app.core.LaoText.norm(t)
             if (lang == Lang.ZH || lang == Lang.KO) t = PROMPT_HEAD.replace(t, "").let { if (PROMPT_ONLY.matches(it)) "" else it }
             t = dropForeign(t, lang)
             if (lang == Lang.RU && ruNoiseOnly(t)) return ""

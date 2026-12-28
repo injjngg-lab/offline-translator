@@ -58,7 +58,9 @@ const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表
  * 边出边显示的译文用 streamSafe：末尾没出完的数字先压着不送，已经显示的字不回头改；整句出完再统一一遍。
  */
 internal object ZhOut {
-    fun finish(to: Lang, text: String): String = com.offlinetranslator.app.asr.ZhNumbers.out(to, text)
+    fun finish(to: Lang, text: String): String =
+        // D-001LO：老挝语译文里夹的泰文词/泰文符号换写成老挝文（朗读模型不认泰文）
+        if (to == Lang.LO) com.offlinetranslator.app.core.LaoText.out(text) else com.offlinetranslator.app.asr.ZhNumbers.out(to, text)
 
     /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
     fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =

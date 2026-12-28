@@ -14938,7 +14938,7 @@
 {"id": "lo-p2-ev-neg0", "entry": "lo-p2-ev", "src_lang": "lo", "tgt_lang": "zh", "src": "ໄປບາງກອກ ນັ່ງລົດໄຟຟ້າບີທີເອສສະດວກດີ", "neg": true, "adult": false}
 {"id": "lo-p2-ev-neg1", "entry": "lo-p2-ev", "src_lang": "lo", "tgt_lang": "zh", "src": "ນັ່ງລົດໄຟຟ້າລາວ-ຈີນໄປຫຼວງພະບາງ", "neg": true, "adult": false}
 {"id": "lo-p2-charging-0-zh", "entry": "lo-p2-charging", "src_lang": "lo", "tgt_lang": "zh", "src": "ແຖວນີ້ມີສະຖານີສາກບໍ?", "ref": "这附近有充电站吗？", "want": ["充电站", "充电桩"], "adult": false}
-{"id": "lo-p2-charging-1-zh", "entry": "lo-p2-charging", "src_lang": "lo", "tgt_lang": "zh", "src": "ໄປຫຼວງພະບາງຕ້ອງແວະປໍ້າສາກ", "ref": "去琅勃拉邦得在充电站停一下。", "want": ["充电站", "充电桩"], "adult": false}
+{"id": "lo-p2-charging-1-zh", "entry": "lo-p2-charging", "src_lang": "lo", "tgt_lang": "zh", "src": "ໄປຫຼວງພະບາງຕ້ອງແວະປ້ຳສາກ", "ref": "去琅勃拉邦得在充电站停一下。", "want": ["充电站", "充电桩"], "adult": false}
 {"id": "lo-p2-charging-2-zh", "entry": "lo-p2-charging", "src_lang": "lo", "tgt_lang": "zh", "src": "ຈຸດສາກລົດຢູ່ຫ້າງເຕັມໝົດ", "ref": "商场的充电位都满了。", "want": ["充电站", "充电桩"], "adult": false}
 {"id": "lo-p2-byd-0-zh", "entry": "lo-p2-byd", "src_lang": "lo", "tgt_lang": "zh", "src": "ຊື້ບີວາຍດີມາໃໝ່", "ref": "新买了辆比亚迪。", "want": ["比亚迪"], "adult": false}
 {"id": "lo-p2-byd-1-zh", "entry": "lo-p2-byd", "src_lang": "lo", "tgt_lang": "zh", "src": "ບີວາຍດີລຸ້ນນີ້ແລ່ນໄດ້ຈັກກິໂລ?", "ref": "这款比亚迪能跑多少公里？", "want": ["比亚迪"], "adult": false}
