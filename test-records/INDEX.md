@@ -4,8 +4,10 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-28 19:28 | vi-chain（本机） | [vi-zh2vi-context-2026-12-28.md](vi-chain/vi-zh2vi-context-2026-12-28.md) | 记录 | 1 KB |
+| 2026-12-28 22:38 | speech-e2e（本机） | [bench-d001vn-vi-report.md](speech-e2e/bench-d001vn-vi-report.md) | 报告 | 23 KB |
+| 2026-12-28 22:38 | speech-e2e（本机） | [bench-d001vn-vi-summary.json](speech-e2e/bench-d001vn-vi-summary.json) | 汇总 | 25 KB |
 | 2026-12-28 19:28 | vi-chain（本机） | [vi-zh2vi-context-2026-12-28.jsonl.gz](vi-chain/vi-zh2vi-context-2026-12-28.jsonl.gz) | 记录 | 11 KB |
+| 2026-12-28 19:28 | vi-chain（本机） | [vi-zh2vi-context-2026-12-28.md](vi-chain/vi-zh2vi-context-2026-12-28.md) | 记录 | 1 KB |
 | 2026-12-28 19:16 | vi-chain（本机） | [vi-zh2vi-1000-2026-12-28.jsonl.gz](vi-chain/vi-zh2vi-1000-2026-12-28.jsonl.gz) | 记录 | 103 KB |
 | 2026-12-28 19:16 | vi-chain（本机） | [vi-zh2vi-1000-2026-12-28.md](vi-chain/vi-zh2vi-1000-2026-12-28.md) | 记录 | 2 KB |
 | 2026-12-28 18:26 | vi-chain（本机） | [vi-blind-2026-12-28.jsonl.gz](vi-chain/vi-blind-2026-12-28.jsonl.gz) | 记录 | 46 KB |

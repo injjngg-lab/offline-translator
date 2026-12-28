@@ -2225,6 +2225,18 @@
   "size": 13609,
   "updated_at": "2026-12-27T22:49:14Z"
  },
+ "speech-e2e/bench-d001vn-vi-report.md": {
+  "file": "bench-d001vn-vi-report.md",
+  "local": true,
+  "size": 23142,
+  "updated_at": "2026-12-28T22:38:49Z"
+ },
+ "speech-e2e/bench-d001vn-vi-summary.json": {
+  "file": "bench-d001vn-vi-summary.json",
+  "local": true,
+  "size": 25496,
+  "updated_at": "2026-12-28T22:38:48Z"
+ },
  "speech-e2e/bench-d001y-tiny-report.md": {
   "file": "bench-d001y-tiny-report.md",
   "size": 3492,
