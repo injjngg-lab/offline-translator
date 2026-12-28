@@ -61,6 +61,16 @@ RAN=" "
 run_class() {
   [[ "$RAN" == *" $1 "* ]] && return 0
   RAN="$RAN$1 "
+  # OnDeviceTest 有二十几项、各自加载不同语言的模型，同一个进程里越攒越多：第八批起到后几项时 App 约 4 GB，
+  # 模拟器上被系统按内存杀掉（不是闪退）。这个类改成每项单独一个进程跑，顺序不变（和 NAME_ASCENDING 一样按名字排）
+  if [ "$1" = OnDeviceTest ]; then
+    local m
+    for m in $(awk '/@Test/{t=1;next} t&&/fun /{match($0,/fun [A-Za-z0-9_]+/); print substr($0,RSTART+4,RLENGTH-4); t=0}' \
+        app/src/androidTest/java/com/offlinetranslator/app/OnDeviceTest.kt | LC_ALL=C sort); do
+      adb shell am instrument -w -r -e class "$PKG.OnDeviceTest#$m" $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+    done
+    return 0
+  fi
   adb shell am instrument -w -r -e class "$PKG.$1" $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 }
 # 快测（用户 12-24：“之后都先快速测试一下没问题再测试”）：这次改动影响到的测试类写在 tests/ci/quick-first.txt，先跑它们，
