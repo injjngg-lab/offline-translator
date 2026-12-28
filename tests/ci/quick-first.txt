@@ -1,8 +1,19 @@
 # 这次改动影响到的整机测试类，一行一个：模拟器里先跑它们，没过就停（用户 12-24 定的“先快测再慢测”）
 # 每轮按自己的改动改这里；留空就按原来的顺序全跑
+# PR 206：中文时间线测试排在 OnDeviceTest 之前跑时三次都切不开段（一段拖到 14～17 秒），排在它后面（主开发分支的顺序）时正常；
+# 中文那条路本 PR 没改代码，先恢复主开发分支的顺序核实是不是测试顺序的影响，ScrollHoldTest 放最前
 ScrollHoldTest
+MicInterruptDeviceTest
+DiagCaptureDeviceTest
+BackgroundListenDeviceTest
+CaptionDeviceTest
+OnDeviceTest
+SelfTestDeviceTest
+HeadsetKeyDeviceTest
+PerfBenchmarkTest
+LiveSpeechTimelineDeviceTest
+EarInterpDeviceTest
+SmoothnessTest
 StreamingFlickerTest
 LongConversationSmoothnessTest
 PowerProfileDeviceTest
-# 时间线测试别紧跟着开机跑：上一轮排第 4、开机后 6 分钟就跑，英中两种语言的识别都比主分支慢 1.5～3 倍（中文那条路这次没改代码），疑是开机后台任务抢核
-LiveSpeechTimelineDeviceTest
