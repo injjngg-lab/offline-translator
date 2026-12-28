@@ -30,6 +30,43 @@ import context_turns as ct  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 TURNS = {"vnx": 2, "hy": 5}   # 同 Settings.FAST_AUTO_TURNS / HQ_AUTO_TURNS（App 默认“自动”）
+# 候选模型筛查（D-001KO）：tr cand:<名字>，提示词照各自模型卡，先不带前文（最不利的条件；过了筛再按它支持的写法加）
+EN_NAMES = {"zh": "Chinese", "en": "English", "ja": "Japanese", "ko": "Korean", "vi": "Vietnamese", "th": "Thai"}
+EN_CODES = {"zh": "zh-Hans"}
+
+
+def cand_prompt(name, text, s, t):
+    """返回 (提示词, 是否原样喂)。index2b：B 站 Index-Translate 模型卡的中文模板；mini2b：MiniTranslator 模型卡；
+    tgemma4b：TranslateGemma 对话模板渲染出来的文字；rosetta4b：模型卡的 instruction/source/translation 三段（角色名不是通用的，自己拼）"""
+    sn, tn = EN_NAMES[s], EN_NAMES[t]
+    if name.startswith("index"):
+        return f"请将以下{ct.HY_NAMES[s]}文本翻译为{ct.HY_NAMES[t]}，直接输出翻译结果，不要进行任何解释。\n\n{text}", False
+    if name.startswith("mini"):
+        return f"Translate the following text into {tn}. Output only the translation:\n{text}", False
+    if name.startswith("tgemma"):
+        sc, tc = EN_CODES.get(s, s), EN_CODES.get(t, t)
+        return (f"You are a professional {sn} ({sc}) to {tn} ({tc}) translator. Your goal is to accurately convey the meaning and nuances of the "
+                f"original {sn} text while adhering to {tn} grammar, vocabulary, and cultural sensitivities.\nProduce only the {tn} translation, "
+                f"without any additional explanations or commentary. Please translate the following {sn} text into {tn}:\n\n\n{text}"), False
+    if name.startswith("rosetta"):
+        src = json.dumps({"text": text}, ensure_ascii=False)
+        return (f"<start_of_turn>instruction\nTranslate the user's text to {tn}.\nOutput format: JSON\n"
+                f"Provide the final translation immediately without any other text.<end_of_turn>\n<start_of_turn>source\n{src}<end_of_turn>\n"
+                f"<start_of_turn>translation\n"), True
+    raise SystemExit(f"不认识的候选：{name}")
+
+
+def cand_clean(name, out):
+    out = re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()
+    if name.startswith("rosetta"):
+        m = re.search(r"\{.*\}", out, re.S)
+        try:
+            out = json.loads(m.group(0))["text"]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            m2 = re.search(r'"text"\s*:\s*"(.*)', out, re.S)
+            out = m2.group(1).rstrip('"} \n') if m2 else out
+    return " ".join(str(out).split())
+
 SOURCES = [ROOT / "tests/natural/ctx_dialogues", ROOT / "tests/natural/ruler/more"]
 TRAIN = [ROOT / "tests/kaggle"]   # 微调料都在这下面
 
@@ -77,10 +114,24 @@ def check():
 def tr(a):
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     dls = dialogues(set(a.langs.split(",")))
-    n = TURNS[a.engine]
+    n = TURNS.get(a.engine, 0)
     res = [[dict(r, hyp="") for r in d] for d in dls]
     ms, cnt = 0.0, 0
-    if a.engine == "hy":
+    if a.engine.startswith("cand:"):
+        import os
+        name = a.engine[5:]
+        raw = cand_prompt(name, "x", "ko", "zh")[1]
+        if raw:
+            os.environ["MT_RAW_PROMPT"] = "1"
+        hy = ct.Hy(a.cli, a.gguf, a.threads)
+        for di, d in enumerate(res):
+            for r in d:
+                h, t = hy(cand_prompt(name, r["src"], r["s"], r["t"])[0])
+                r["hyp"] = cand_clean(name, h); ms += t; cnt += 1
+            if di % 20 == 19:
+                print("对话", di + 1, "/", len(res), flush=True)
+        n = 0
+    elif a.engine == "hy":
         hy = ct.Hy(a.cli, a.gguf, a.threads)
         for di, d in enumerate(res):
             for k, r in enumerate(d):
@@ -229,7 +280,7 @@ def main():
         a = ap.parse_args()
         return report(a.out, a.title, a.record)
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tr"]); ap.add_argument("engine", choices=["vnx", "hy"])
+    ap.add_argument("cmd", choices=["tr"]); ap.add_argument("engine", help="vnx | hy | cand:<候选名>")
     ap.add_argument("cli"); ap.add_argument("gguf"); ap.add_argument("out")
     ap.add_argument("--langs", default="en"); ap.add_argument("--threads", type=int, default=4)
     t0 = time.time()
