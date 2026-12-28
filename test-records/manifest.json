@@ -1322,8 +1322,21 @@
  "ja-chain-d001jp/d001jp-report.md": {
   "file": "d001jp-report.md",
   "local": true,
+  "size": 10769,
+  "updated_at": "2026-12-28T20:42:21Z"
+ },
+ "ja-chain-d001jp/d001jp-report.md@20261228T1743": {
+  "file": "d001jp-report.md@20261228T1743",
+  "local": true,
   "size": 3116,
+  "superseded": true,
   "updated_at": "2026-12-28T17:43:26Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-mt-plamo-context-full159.jsonl": {
+  "file": "d002jp-ja-mt-plamo-context-full159.jsonl.gz",
+  "local": true,
+  "size": 41351,
+  "updated_at": "2026-12-28T20:42:17Z"
  },
  "ja-chain-d001jp/d002jp-ja-mt-plamo-context.jsonl.gz": {
   "file": "d002jp-ja-mt-plamo-context.jsonl.gz",

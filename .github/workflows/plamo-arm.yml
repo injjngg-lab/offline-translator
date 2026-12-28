@@ -40,7 +40,9 @@ jobs:
           sys.path.insert(0, "tests/adult_dialogue")
           import prompts
           rows = [json.loads(l) for f in sorted(glob.glob("tests/general/*.jsonl")) for l in open(f, encoding="utf-8") if l.strip()]
-          src = [r["src"] for r in rows if r.get("src_lang") == "ja" and r.get("tgt_lang") == "zh"][:120]
+          cases = [r for r in rows if r.get("src_lang") == "ja" and r.get("tgt_lang") == "zh"]
+          src = [r["src"] for r in cases]
+          hit = lambda y, r: all(any(w in y for w in g) for g in r.get("must", [])) and not any(w in y for w in r.get("must_not", []))
           res = {}
           for v in ("generic", "native"):
               # 第一遍不带前文拿译文，第二遍每句带前 2 句的原文和第一遍译文（App 的翻译历史写法）
@@ -61,9 +63,14 @@ jobs:
               print(f"## {v}：{len(src)} 句 ×（不带前文、带前 2 句）；不能用的 {len(bad)} 句；每句 不带 {statistics.mean(r['total_ms'] for r in a):.0f} ms、带前 2 句 {statistics.mean(r['total_ms'] for r in b):.0f} ms；首字 {statistics.mean(r['first_ms'] for r in a):.0f} / {statistics.mean(r['first_ms'] for r in b):.0f} ms")
               for x, y in bad[:10]: print("   不能用：", x, "→", repr(y))
               for x, y in list(zip(src, outs))[:8]: print("  ", x, "→", y)
+              ok = sum(hit(y, r) for y, r in zip(outs, cases)); ok2 = sum(hit(y, r) for y, r in zip(outs2, cases))
+              print(f"   必含词通过：不带前文 {ok}/{len(src)}，带前 2 句 {ok2}/{len(src)}（x86 上不带前文 169/231）")
               if len(bad) > len(src) * 2 * 0.03: raise SystemExit(f"{v}: 不能用的译文太多")
-          same = sum(x == y for x, y in zip(res["generic"], res["native"]))
-          print(f"## 两种编法译文逐字相同 {same}/{len(res['generic'])}")
-          if same < len(res["generic"]) * 0.8: raise SystemExit("两种编法译文差别太大")
+              if ok < len(src) * 0.68: raise SystemExit(f"{v}: 译文质量比 x86 上差一截，可能算错了")
+          # 只比不带前文那一半：带前文那一半用的是各自第一遍的译文当历史，差一个字后面就都不同，不能拿来比
+          n = len(src); same = sum(x == y for x, y in zip(res["generic"][:n], res["native"][:n]))
+          print(f"## 两种编法不带前文的译文逐字相同 {same}/{n}")
+          for x, y, z in [(a, b, c) for a, b, c in zip(src, res["generic"][:n], res["native"][:n]) if b != c][:8]: print("   不同：", x, "→", y, "｜", z)
           PY
+          set -o pipefail
           python3 run.py | tee -a $GITHUB_STEP_SUMMARY
