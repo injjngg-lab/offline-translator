@@ -249,6 +249,11 @@ class LiveDraftTest {
         assertEquals("", LiveDraft.innerPunct("It costs 9.5 dollars, 1,000 times!".substringBefore(",")))
         assertEquals("", LiveDraft.innerPunct("开放时间早上9点至下午5点。"))
         assertEquals(",", LiveDraft.innerPunct("好的，我们走吧。"))
+        // D-001VN：句末一边是问号一边不是，不能沿用草稿译文
+        assertTrue(LiveDraft.asks("Mai đi Đà Nẵng còn vé không chị?"))
+        assertTrue(LiveDraft.asks("他说“还有吗？”"))
+        assertFalse(LiveDraft.asks("Mai đi Đà Nẵng còn vé không chị"))
+        assertFalse(LiveDraft.asks("What? No."))
     }
 
     @Test

@@ -63,6 +63,19 @@ object ModelCatalog {
         noteZh = trKey("模型许可 CC-BY-NC-ND（禁止商用），仅供个人非商业使用"),
     )
 
+    /**
+     * 越南语补标点、补大写（D-001VN，12-28）：[ASR_VI] 出的字没有标点、全小写，翻译分不清问句和陈述句（日常对话 300 句逐句盲评：
+     * 补上以后 49 句由错变对、6 句由对变错）。CunCAPU v1.3.0（约 10 MB，权重 CC BY-SA 4.0），见 [com.offlinetranslator.app.asr.ViPunct]。
+     * 缺了不挡对话（只是没有标点），所以放在 [asrExtrasFor]，不进必需清单。
+     */
+    val PUNCT_VI = ModelPack(
+        "punct-vi", trKey("标点：越南语（CunCAPU）"), 11,
+        listOf(
+            RemoteFile("https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b/cun-capu.onnx", false, "cun-capu.onnx"),
+            RemoteFile("https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b/vocab.json", false, "vocab.json"),
+        ),
+    )
+
     /** 本仓库 release speech-e2e 里打包好的识别模型（tests/speech_e2e/hims_asr.py pack，CI 上传） */
     private fun e2e(name: String) =
         RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/$name", true, name)
@@ -1040,6 +1053,7 @@ object ModelCatalog {
         // D-035L 收尾：高质量档普通话录音安静时也用小米（SpeechRecognizer.routed），两档都默认一起下
         if (Lang.ZH in langs) add(ASR_ZH_XM)
         if (Lang.LO in langs && !tinyBroken) add(ASR_LO_RESCUE)   // D-001T：老挝语没出字时再听用，两档都下
+        if (Lang.VI in langs) add(PUNCT_VI)   // D-001VN：越南语识别结果补标点，两档都下
     }
 
     /**

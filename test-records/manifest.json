@@ -5550,5 +5550,17 @@
   "local": true,
   "size": 8657,
   "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "vi-chain/vi-blind-2026-12-28.jsonl.gz": {
+  "file": "vi-blind-2026-12-28.jsonl.gz",
+  "local": true,
+  "size": 46692,
+  "updated_at": "2026-12-28T18:26:38Z"
+ },
+ "vi-chain/vi-chain-2026-12-28.md": {
+  "file": "vi-chain-2026-12-28.md",
+  "local": true,
+  "size": 4030,
+  "updated_at": "2026-12-28T18:26:38Z"
  }
 }
