@@ -2608,6 +2608,9 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 语言改变后释放用不到的模型，节省内存 */
     /** 现在内存里有哪些识别、翻译模型（R103 资源使用核对；诊断用） */
+    /** 一键自测：正式识别各线程数的用时（见 [SpeechRecognizer.threadSweep]） */
+    fun asrThreadSweep(lang: Lang, samples: FloatArray, counts: List<Int>) = recognizer.threadSweep(lang, samples, counts)
+
     fun loadedModels(): String = recognizer.loadedSummary() + " 翻译=" + offline.loadedSummary()
 
     /** 放掉所有识别模型，下次用时重新加载（耗电量尺换识别设置后做对比用；不在听时调用） */

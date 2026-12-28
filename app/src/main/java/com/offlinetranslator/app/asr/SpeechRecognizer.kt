@@ -410,7 +410,11 @@ class SpeechRecognizer(
     }
     /** 屏幕草稿识别时的线程优先级（比一般后台线程高，比收音、界面低） */
     private val SCREEN_PRIORITY = android.os.Process.THREAD_PRIORITY_DISPLAY
-    private val NOISY_DRAFT_THREADS = 2
+    /**
+     * 吵时草稿 Nano 核对用几个线程：原来 2 个（每拍都跑，要快）；方案 A 后不是每拍跑了，改 1 个（发热下一批第 1 条，用户 12-28“可以就这样”）。
+     * 云端同机 5 秒录音：2 线程快 27%，但处理器时间多 33%。真机单次多久看一键自测的 asr_threads 和诊断包。
+     */
+    private val NOISY_DRAFT_THREADS = 1
     /** 吵的时候出草稿的 Nano 单独一把锁：它一次 0.4～0.9 秒、半秒一拍，和切段共用一把锁时切段的识别排不上，只能拖到 16 秒硬切（D-001D） */
     private val noisyDraftLock = Any()
     private val noisyDraftCache = HashMap<String, AsrEngine>()
@@ -430,6 +434,8 @@ class SpeechRecognizer(
         if (std && enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
         val nano = ModelCatalog.ASR_EN_COHERE_NANO
         if (!models.isInstalled(nano)) return null
+        // 提前防热（发热下一批第 3 条）：手机快热了，草稿只用小模型（正式识别照旧按吵不吵选）
+        if (com.offlinetranslator.app.core.ThermalGuard.warm()) return null
         val noisy = (std && !enRoute.lastFast) ||
             !ModelCatalog.EnFastRoute.decide(rawSnr(), gainNow(), AudioSnr.estimate(samples))
         return if (noisy) nano else null
@@ -523,7 +529,7 @@ class SpeechRecognizer(
         if (ghostZh(pack, r.text, x)) return ""
         // I3：越南语快速档只出一个没意思的语气词、又占了很长一段 → 多半是噪声（见 [VnGhost]）
         if (pack.id == ModelCatalog.ASR_VI.id && VnGhost.isGhost(r.text, x.size.toDouble() / AudioCapture.SAMPLE_RATE)) return ""
-        if (ghostEn(lang, pack, r.text, x)) return ""
+        if (ghostEn(lang, pack, r.text, x, orig)) return ""
         // G2：泰语识别不出空格，按录音里的停顿补上，翻译才断得开句（见 [ThaiSpacer]）
         val text = if (pack.id == ModelCatalog.ASR_TH.id) ThaiSpacer.spaced(r.tokens, r.timestamps, x) ?: r.text else r.text
         return fixZh(cleanup(text, lang), lang, pack)
@@ -534,18 +540,40 @@ class SpeechRecognizer(
      * 多半是背景人声、电视被编成了通顺英文 → 当没听清（不翻译、气泡显示“没听清”几秒，诊断记一行）。
      * 小模型 24M，一段几十毫秒，平时就是英语主模型、已经加载好；没下载或出错时不复核、保留原结果。
      */
-    private fun ghostEn(lang: Lang, pack: ModelPack, text: String, x: FloatArray): Boolean {
+    private fun ghostEn(lang: Lang, pack: ModelPack, text: String, x: FloatArray, orig: FloatArray = x): Boolean {
         val vnx = ModelCatalog.ASR_EN_VNX
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || ModelCatalog.asrKind(pack) != ModelCatalog.AsrKind.COHERE_TRANSCRIBE) return false
         if (EnGhost.words(text).isEmpty() || packFor(Lang.EN).id != vnx.id || !models.isInstalled(vnx)) return false
         return runCatching {
             val check = decode(vnx, x, Lang.EN).text
             val g = EnGhost.ghost(text, check)
+            ghostReuseProbe(text, check, g, orig)
             EnGhost.note(text, check, g)
             if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, check))}")
             g
         }.getOrDefault(false)
     }
+
+    /**
+     * 发热下一批第 2 条（用户 12-28“可以就这样”）：正式识别里小模型复核想直接用切段刚认过的同一截录音的结果，不再认一遍。
+     * 协调者要求“先比对复用的结果和现在正式识别出的结果，两边一样才上”：这一版只比对、不替换——
+     * 切段那份结果和这段录音同一个开头、长短差不到 0.4 秒时，记一行 ghost_reuse（两份文字一不一样、当不当没听清一不一样，不记内容），
+     * 结果照旧用刚认的。诊断包和时间线测试里两边一致了，再改成直接用切段那份。
+     */
+    private fun ghostReuseProbe(text: String, check: String, verdict: Boolean, audio: FloatArray) {
+        if (!separateDraft || !draftLock.tryLock()) return
+        val hit = try { heardOf(audio, audio.size - SHARE_SHORT, audio.size + SHARE_SHORT) } finally { draftLock.unlock() }
+        val r = hit ?: return
+        val reused = r.text
+        val sameText = EnGhost.words(reused) == EnGhost.words(check)
+        val sameVerdict = EnGhost.ghost(text, reused) == verdict
+        ghostReuseStats.let { synchronized(it) { it[0]++; if (sameText) it[1]++; if (sameVerdict) it[2]++ } }
+        com.offlinetranslator.app.diag.DiagJournal.record("ghost_reuse", mapOf("sameText" to sameText, "sameVerdict" to sameVerdict,
+            "agree" to "%.2f".format(EnGhost.agree(check, reused))))
+    }
+
+    /** ghost_reuse 比对计数：[次数, 文字一样, 结论一样]（时间线测试读） */
+    val ghostReuseStats = IntArray(3)
 
     /**
      * 小米普通话模型只听出一两个字时让 SenseVoice 复核（见 [ZhRescue]）：它也没听到字就当没人说话。
@@ -723,6 +751,35 @@ class SpeechRecognizer(
                 rec.decode(samples, hot.ifEmpty { null })
             }
         }
+
+    /**
+     * 一键自测用（发热下一批第 1 条）：这种语言正式识别会用的模型（英语再加吵时的 Nano），各开 [counts] 个线程认同一段录音，
+     * 记每次用时和整个进程的处理器时间（先认一遍预热，再取两遍平均）。只量不改设置：真机数字回来再定正式识别用几个线程。
+     * 每份临时识别器量完就放掉。返回每行：模型、线程数、现在默认的线程数、每次毫秒、每次处理器毫秒。
+     */
+    @Synchronized
+    fun threadSweep(lang: Lang, samples: FloatArray, counts: List<Int>): List<Map<String, Any>> {
+        val packs = listOfNotNull(effectivePackFor(lang), if (lang == Lang.EN) ModelCatalog.ASR_EN_COHERE_NANO else null)
+            .filter { models.isInstalled(it) }.distinctBy { it.id }
+        val out = ArrayList<Map<String, Any>>()
+        val x = AudioGate.trim(samples)
+        for (pack in packs) for (n in counts) {
+            val tmp = HashMap<String, AsrEngine>()
+            runCatching {
+                val rec = recognizerFor(pack, lang, tmp, n)
+                decodeWith(pack, rec, x)
+                val c0 = android.os.Process.getElapsedCpuTime()
+                val t0 = System.nanoTime()
+                repeat(2) { decodeWith(pack, rec, x) }
+                val wall = (System.nanoTime() - t0) / 2_000_000
+                val cpu = (android.os.Process.getElapsedCpuTime() - c0) / 2
+                out.add(mapOf("model" to pack.id, "threads" to n, "default" to threadsFor(ModelCatalog.asrKind(pack)),
+                    "ms" to wall, "cpu_ms" to cpu, "audio_s" to x.size / AudioCapture.SAMPLE_RATE.toDouble()))
+            }.onFailure { Log.w("SpeechRecognizer", "自测量线程数出错 ${pack.id} $n", it) }
+            tmp.values.forEach { it.release() }
+        }
+        return out
+    }
 
     /** 现在内存里有哪些识别模型（R103 资源使用：换语言后核对旧的放没放掉；诊断用） */
     @Synchronized

@@ -239,6 +239,12 @@ def selftest_section(r) -> str:
         for k, v in sorted(st.items(), key=lambda kv: -kv[1].get("calls", 0) * kv[1].get("avg_ms", 0)):
             L.append(f"| {k} | {v.get('calls')} | {v.get('avg_ms')} |")
         L.append("")
+    sw = o.get("asr_threads", [])
+    if sw:   # 发热下一批第 1 条：正式识别各线程数一次多久、花多少处理器时间
+        L.append("识别线程数实测（同一段内置录音，每次平均）：\n\n| 语言 | 模型 | 线程 | 现在默认 | 每次毫秒 | 处理器毫秒 | 录音秒 |\n|---|---|---|---|---|---|---|")
+        for t in sw:
+            L.append(f"| {t.get('lang')} | {t.get('model')} | {t.get('threads')} | {t.get('default')} | {t.get('ms')} | {t.get('cpu_ms')} | {round(t.get('audio_s', 0), 1)} |")
+        L.append("")
     tm = o.get("sentence_timings", [])
     if tm:
         L.append("每句耗时行：\n```\n" + "\n".join(f"{t.get('from')}→{t.get('to')} {t.get('model')} {t.get('timing')}" for t in tm) + "\n```\n")

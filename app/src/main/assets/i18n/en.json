@@ -1352,5 +1352,6 @@
  "翻回去看看": "Translate back to check",
  "收起翻回的意思": "Hide back-translation",
  "没翻出来，请再点一次": "Couldn't translate back. Tap again.",
- "需下载": "Needs download"
+ "需下载": "Needs download",
+ "量识别用几个线程最省电…": "Measuring the most efficient number of recognition threads…"
 }
