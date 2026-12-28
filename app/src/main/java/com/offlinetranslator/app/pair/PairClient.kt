@@ -35,6 +35,11 @@ class PairClient(
 
     val isOpen: Boolean get() = out != null && !closed.get()
 
+    /** 怎么断的（诊断用）：connect_fail 连不上、handshake 口令错或握手失败、timeout 15 秒没收到主机任何东西、peer_close 主机关的、eof/io 连接断了、local 本机结束 */
+    @Volatile var closeReason: String = ""
+        private set
+    private fun why(r: String) { if (closeReason.isEmpty()) closeReason = r }
+
     /** 连上并一直读到断开；连不上或断开都正常返回（不抛异常），由调用方决定要不要重连 */
     fun connect() {
         val host = hostPort.substringBeforeLast(':')
@@ -42,7 +47,7 @@ class PairClient(
         val s = Socket()
         socket = s
         try {
-            s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
+            try { s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS) } catch (e: IOException) { why("connect_fail"); throw e }
             s.tcpNoDelay = true
             s.soTimeout = HANDSHAKE_TIMEOUT_MS
             val o = s.getOutputStream()
@@ -52,14 +57,16 @@ class PairClient(
             o.write(("GET $q HTTP/1.1\r\nHost: $hostPort\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
                 "Sec-WebSocket-Key: $wsKey\r\nSec-WebSocket-Version: 13\r\n\r\n").toByteArray())
             o.flush()
-            if (!handshakeOk(input, wsKey)) return
+            if (!handshakeOk(input, wsKey)) { why("handshake"); return }
             s.soTimeout = PairServer.READ_TIMEOUT_MS
             out = o
             if (closed.get()) return
             onOpen()
             readLoop(input)
         } catch (_: IOException) {
+            why("io")
         } finally {
+            why("eof")
             close()
         }
     }
@@ -78,9 +85,9 @@ class PairClient(
         while (!closed.get()) {
             val now = System.currentTimeMillis()
             // 主机每 5 秒 ping 一次；15 秒什么都没收到 = 主机锁屏走远了，断开让外面重连
-            if (now - lastSeen > PairServer.DEAD_MS) return
+            if (now - lastSeen > PairServer.DEAD_MS) { why("timeout"); return }
             if (now - lastPing > PairServer.PING_MS) { lastPing = now; sendFrame(WsFrames.OP_PING, ByteArray(0)) }
-            val f = try { WsFrames.read(input) } catch (e: SocketTimeoutException) { continue } ?: return
+            val f = try { WsFrames.read(input) } catch (e: SocketTimeoutException) { continue } ?: run { why("eof"); return }
             lastSeen = System.currentTimeMillis()
             when (f.op) {
                 WsFrames.OP_TEXT, WsFrames.OP_CONT -> {
@@ -92,7 +99,7 @@ class PairClient(
                     }
                 }
                 WsFrames.OP_PING -> sendFrame(WsFrames.OP_PONG, f.payload)
-                WsFrames.OP_CLOSE -> return
+                WsFrames.OP_CLOSE -> { why("peer_close"); return }
                 else -> {}
             }
         }
@@ -114,6 +121,7 @@ class PairClient(
     }
 
     fun close() {
+        why("local")
         if (!closed.compareAndSet(false, true)) return
         out?.let { o -> try { synchronized(o) { o.write(WsFrames.encode(WsFrames.OP_CLOSE, ByteArray(0), ByteArray(4))); o.flush() } } catch (_: IOException) {} }
         try { socket?.close() } catch (_: IOException) {}

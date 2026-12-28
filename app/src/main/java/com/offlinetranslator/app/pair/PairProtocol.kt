@@ -99,6 +99,23 @@ object PairProtocol {
 
     const val MAX_SAID = 4000
 
+    /**
+     * 诊断用回执（不带任何文字）：对方收到一句定稿后回 ack，主机据此记“这句从发出到对方收到用了多久”；
+     * 对方页面切到后台/切回来时发 vis，断开时能看出是不是对方锁屏、切走了。
+     */
+    fun ack(id: Long): String = JSONObject().put("t", "ack").put("id", id).toString()
+
+    fun parseAck(raw: String): Long? = try {
+        val o = JSONObject(raw)
+        if (o.optString("t") == "ack") o.getLong("id") else null
+    } catch (e: Exception) { null }
+
+    /** 对方页面是否在后台：返回 true=切到后台、false=回到前台；不是 vis 返回 null */
+    fun parseVis(raw: String): Boolean? = try {
+        val o = JSONObject(raw)
+        if (o.optString("t") == "vis") o.optBoolean("hidden") else null
+    } catch (e: Exception) { null }
+
     /** “用 App 说话”链接里的主机地址和口令：只认局域网地址，口令只许字母数字 */
     fun validJoin(h: String?, k: String?): Pair<String, String>? {
         if (h.isNullOrEmpty() || k.isNullOrEmpty() || k.length > 64 || !k.all { it.isLetterOrDigit() }) return null
@@ -150,6 +167,9 @@ class PairDiff(private val guestLang: () -> String) {
     /** 换了语言：大字小字要对调，下一次 [update] 全部重发 */
     @Synchronized
     fun reset() = sent.clear()
+
+    /** 开双机之前就有的气泡 id（不发、也不算进诊断） */
+    val skipped: Set<Long> @Synchronized get() = before.toSet()
 
     /** 结束双机：连“之前的”记录也清掉 */
     @Synchronized
