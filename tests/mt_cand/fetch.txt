@@ -1,0 +1,7 @@
+# 改这个文件就跑 .github/workflows/fetch-mt-cand.yml：把候选翻译模型的 GGUF 取到 artifact（只做选型筛查，不进 model-mirror、不进 App）。
+# 每行：名字 HuggingFace仓库 文件名里要含的字样（取第一个匹配的 .gguf）
+# 2026-12-28 D-001KO：韩↔中快速档候选（现用小模型和混元 1.8B 日常话各约三成整句意思错）
+index2b IndexTeam/Index-Translate-2B-GGUF Q4_K_M
+mini2b Caldalis/MiniTranslator-2B Q4_K_M
+rosetta4b mradermacher/YanoljaNEXT-Rosetta-4B-2511-GGUF Q4_K_M
+tgemma4b 42ailab/TranslateGemma-4B-GGUF Q4_K_M
