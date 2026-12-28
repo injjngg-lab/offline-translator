@@ -173,7 +173,9 @@ class Heard:
         p = split_units(said, by_char)
         if not p or unit(end - 1) == p[-1]:
             return end, ""
-        if unit(end - 2) == p[-1] and hi - words[end - 1][1] < 0.1:
+        # 句号打在这个词后面、前面没有（“…the feet today.”，单独听漏了 today）：词是这一句的，不挪
+        ends = lambda i: words[i][0].strip()[-1:] in tuple("。？！?!.")
+        if unit(end - 2) == p[-1] and hi - words[end - 1][1] < 0.1 and (not ends(end - 1) or ends(end - 2)):
             return end - 1, ""
         if unit(end) == p[-1] and words[end][1] - hi < 0.1:
             return end + 1, ""

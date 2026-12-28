@@ -51,7 +51,9 @@ class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?
             val p = CutRule.split(said, byChar)
             val last = p.lastOrNull() ?: return to to ""
             if (unit(to - 1) == last) return to to ""
-            if (to >= 2 && unit(to - 2) == last && hi - words[to - 1].second < NEAR) return to - 1 to ""
+            // 句号打在这个词后面、前面没有（英语“…the feet today.”，单独听漏了 today）：词是这一句的，不挪
+            fun ends(i: Int) = words[i].first.trim().last() in END
+            if (to >= 2 && unit(to - 2) == last && hi - words[to - 1].second < NEAR && (!ends(to - 1) || ends(to - 2))) return to - 1 to ""
             if (to < words.size && unit(to) == last && words[to].second - hi < NEAR) return to + 1 to ""
             if (byChar && sure && p.size >= 2 && unit(to - 1) == p[p.size - 2]) return to to last
             return to to ""

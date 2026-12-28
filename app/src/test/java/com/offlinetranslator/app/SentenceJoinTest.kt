@@ -199,6 +199,8 @@ class SentenceJoinTest {
         assertEquals("没单独听过照旧", "店要关门了你", end("店要关门了你快点走", 0.2, 1.02, ""))
         assertEquals("The shop is closing.", Heard.within(arrayOf("▁The", "▁shop", "▁is", "▁closing", ".", "▁You", "▁can"),
             floatArrayOf(0f, 0.3f, 0.6f, 0.9f, 1.2f, 1.28f, 1.5f), -1.0, 1.3, false, "", "The shop is closing."))
+        assertEquals("单独听漏了句尾的词，不赶到下一段", "The shop is closing now.", Heard.within(arrayOf("▁The", "▁shop", "▁is", "▁closing", "▁now", ".", "▁You"),
+            floatArrayOf(0f, 0.3f, 0.6f, 0.9f, 1.28f, 1.3f, 1.5f), -1.0, 1.32, false, "", "The shop is closing."))
     }
 
     @Test

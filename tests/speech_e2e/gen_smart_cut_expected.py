@@ -143,7 +143,7 @@ def main():
         res["suspect"].append({"tokens": tokens, "times": times, "lo": lo, "hi": lo + 2, "out": sc.Heard.suspect(tokens, times, lo, lo + 2)})
     # 段尾停在哪个字：刀和识别时刻差一格、连着听漏了句尾一个字
     for k in range(160):
-        text = rng.choice(["店要关门了你快点走吧", "你是新来的吗第二件事", "谢谢你先走吧我等等", "he left early. You can go now"])
+        text = rng.choice(["店要关门了你快点走吧", "你是新来的吗第二件事", "谢谢你先走吧我等等", "he left early. You can go now", "he left early today. You can go"])
         zh = " " not in text
         words = list(text) if zh else text.split()
         cut = rng.randrange(2, len(words) - 1)
