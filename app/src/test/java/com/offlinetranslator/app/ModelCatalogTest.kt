@@ -73,7 +73,7 @@ class ModelCatalogTest {
     fun highTierRecognizers() {
         val h = QualityTier.HIGH
         // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换小米 Zipformer、没下载用 SenseVoice，门槛 25 dB，D-035L 收尾）
-        assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
+        assertEquals(ModelCatalog.ASR_ZH_XM, ModelCatalog.asrPackFor(Lang.ZH, h))   // 12-28 高质量档普通话也用小米
         assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
         assertEquals(25.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-017L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
         // D-004E：识别库改配 onnxruntime 1.32 后 2B 在 arm64 不崩 → 英语高质量档/吵时重新用 2B；加载时崩过（cohere2bBroken）退回 Nano
@@ -178,10 +178,10 @@ class ModelCatalogTest {
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
         // asr-zh-xiaomi：高质量档普通话录音安静时用它（D-035L 收尾）
         assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base", "asr-ru-gigaml2").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
-        for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {
+        for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet", "asr-ko-qwen3")) {
             assertFalse(old in std || old in high)
             assertTrue(old in ModelCatalog.OBSOLETE_PACK_IDS)
         }

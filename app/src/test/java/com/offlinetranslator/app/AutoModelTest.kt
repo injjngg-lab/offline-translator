@@ -31,11 +31,11 @@ class AutoModelTest {
     fun recognizerPerLanguageAndTier() {
         // 语言 to（快速档, 高质量档），每档：主模型 / 安静换 / 吵时换 / 边说边出草稿
         val sv = "asr-sensevoice"; val vnx = "asr-en-voxnexus"; val nano = "asr-cohere2-nano"; val big = "asr-ar-cohere2"
-        val vi = "asr-vi-30m"; val th = "asr-th-chaophraya"; val ja = "asr-ja-haas15"; val q = "asr-ko-qwen3"
+        val vi = "asr-vi-30m"; val th = "asr-th-chaophraya"; val ja = "asr-ja-haas15"
         val koT = "asr-ko-tiny"; val loT = "asr-lo-tiny"
         val table = mapOf(
             (Lang.ZH to std) to listOf("asr-zh-xiaomi", null, null, "asr-zh-xiaomi"),
-            (Lang.ZH to high) to listOf(q, null, null, "asr-zh-xiaomi"),   // 高质量档也默认下小米（D-035L 收尾），草稿跟着用（A3）
+            (Lang.ZH to high) to listOf("asr-zh-xiaomi", null, null, "asr-zh-xiaomi"),   // 12-28 起高质量档也全程用小米
             (Lang.EN to std) to listOf(vnx, null, null, vnx),   // 吵时换大号走 noisyEnPack，见 ModelCatalogTest
             (Lang.EN to high) to listOf(big, null, null, vnx),
             (Lang.VI to std) to listOf(vi, null, null, vi),
