@@ -1219,6 +1219,9 @@ def cmd_bench(a):
         d = models / c["opts"].get("dir", c["key"])
         k = c["key"] + (f"@连说{a.concat}句" if a.concat > 1 else "") + (f"@长对话{a.long_dlg}句" if a.long_dlg else "")   # 连说结果另记一个名字，不顶掉单句结果
         todo = [(x, cd) for x in items for cd in conds if (x["id"], cd) not in done[k]]
+        if a.budget_min:   # D-027E：有时间预算时打散语料顺序，超时停下也是各语料各条件按比例都有，不会整份语料没测
+            import zlib
+            todo.sort(key=lambda t: zlib.crc32(f'{t[0]["id"]}|{t[1]}'.encode()))
         if not todo:
             print(f"== {k} 已测完", flush=True)
             continue

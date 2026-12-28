@@ -208,6 +208,8 @@ class ConversationController(context: Context, val settings: Settings, val model
 
         /** 译文逐字显示时，最快多久刷新一次界面（太频繁会让整个列表反复重画、画面发闪） */
         private const val PARTIAL_UI_MS = 50L
+        /** 半句按省略号翻的译文在缓存里另记一份（和整句的分开） */
+        private const val OPEN_KEY = "\u2026open"
         /** 定稿时沿用草稿里原文没变的小半句译文（D-001D 跳动修法二，见 reusePlan） */
         private const val REUSE_DRAFT_CLAUSES = true
 
@@ -3054,7 +3056,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             val onlineHistory = { history(from, to) + listOfNotNull(lead?.let { Turn(from, turn.committedSource, turn.committedTranslation) }) }
             // 停顿时已经提前翻好（或正在翻）这一句：接着用；对不上就作废、退回亲密语境
             val spec = specMt?.also { specMt = null }
-            val useSpec = spec != null && merged == null && spec.text == text && spec.from == from && spec.to == to && !onlineActive()
+            val useSpec = spec != null && merged == null && spec.text == text && spec.from == from && spec.to == to && !onlineActive() &&
+                !(turn.endsOpen() && OpenTail.mark(pieces.lastOrNull().orEmpty(), from) != pieces.lastOrNull().orEmpty())   // 停在半句上：提前翻的是带句号的原文，按省略号重翻（D-027E）
             var specText: String? = null
             if (spec != null && useSpec) {
                 synchronized(spec) {
@@ -3295,10 +3298,14 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (i > 0) serveMtGuests()   // 两小段之间：先把等着的草稿译文翻掉（调用方都占着 mtLock）
             val piece = pieces[i]
             val ctx = turn.contextFor(pieces, i)
-            val hit = turn.cached(piece, ctx)
+            // 最后一片停在半句上：原文末尾换成省略号再翻，不让模型自己补完（D-027E，[OpenTail]）；缓存另记一份，不沿用草稿译文
+            val openEnd = i == pieces.lastIndex && turn.endsOpen()
+            val src = if (openEnd) OpenTail.mark(piece, from) else piece
+            val key = if (src != piece) piece + OPEN_KEY else piece
+            val hit = turn.cached(key, ctx)
             if (hit == null && waits != null) waits.fresh++
             val tp = System.nanoTime()
-            val r = reuse?.takeIf { it.idx == i && hit == null }
+            val r = reuse?.takeIf { it.idx == i && hit == null && src == piece }
             val t = hit ?: if (r != null) {
                 // 草稿里已经显示、原文没变的小半句沿用原译文，只翻后面新说的和识别改了的（前面那几句当上文带上）
                 val head = joined(r.keptTr)
@@ -3314,15 +3321,16 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             } else run {
                 val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history(from, to)
-                offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }, seam = turn.seamFor(pieces, i)) { p ->
+                offline.translateStreaming(src, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }, seam = turn.seamFor(pieces, i)) { p0 ->
+                    val p = if (src != piece) OpenTail.unmark(p0) else p0
                     onPiece(i, p, false)
                     onPartial(joined(outs + p))
-                }.also {
+                }.let { if (src != piece) OpenTail.unmark(it) else it }.also {
                     // 第一段真正翻的：记下它等加载、判断语境的时间（首字出在它身上）
                     if (waits != null && !waits.taken) { waits.load = offline.lastLoadNs; waits.judge = offline.lastJudgeNs; waits.taken = true }
                 }
             }
-            if (hit == null && t.isNotBlank()) turn.remember(piece, ctx, t)
+            if (hit == null && t.isNotBlank()) turn.remember(key, ctx, t)
             // D-008E 验收用：上一段留下的半句接上这一段开头整句翻好了，记下半句原来的译文和整句新译文（替换前后比）
             if (turn.tailJoined(i)) runCatching {
                 com.offlinetranslator.app.diag.DiagJournal.record("carry", mapOf("src" to turn.carrySource, "old" to turn.carryOut,
