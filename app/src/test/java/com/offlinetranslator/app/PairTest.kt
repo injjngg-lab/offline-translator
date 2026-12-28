@@ -249,8 +249,9 @@ class PairTest {
 
         val closed = CountDownLatch(1)
         val seen = CopyOnWriteArrayList<PairServer.Peer>()
+        val joined = CountDownLatch(1)
         val srv = PairServer("d1", page = { ByteArray(0) }, listener = object : PairServer.Listener {
-            override fun onOpen(peer: PairServer.Peer) { seen += peer; peer.send(PairProtocol.hello("en", "zh")) }
+            override fun onOpen(peer: PairServer.Peer) { seen += peer; peer.send(PairProtocol.hello("en", "zh")); joined.countDown() }
             override fun onText(peer: PairServer.Peer, text: String) {}
             override fun onClose(peer: PairServer.Peer) { closed.countDown() }
         })
@@ -260,6 +261,7 @@ class PairTest {
         val cl = PairClient("127.0.0.1:$port", "d1", onOpen = { opened.countDown() }, onText = {})
         val t = Thread { cl.connect() }.apply { isDaemon = true; start() }
         assertTrue(opened.await(3, TimeUnit.SECONDS))
+        assertTrue(joined.await(3, TimeUnit.SECONDS))   // 客户端握手完时服务端可能还没登记完，等它
         assertTrue(seen.single().isApp)
         cl.close()   // 对方（App）主动结束
         assertTrue(closed.await(3, TimeUnit.SECONDS))
@@ -280,6 +282,26 @@ class PairTest {
         val cl3 = PairClient("127.0.0.1:$port", "d1", onOpen = {}, onText = {})
         cl3.connect()
         assertEquals("connect_fail", cl3.closeReason)
+    }
+
+    /** 对方刚连上、主机正好结束：每次都要关掉，不能留一条没人管的连接（改之前约百分之一会挂着，PR 210 云端碰到） */
+    @Test fun stopWhileJoiningClosesPeer() {
+        repeat(300) {
+            val srv = PairServer("d1", page = { ByteArray(0) }, listener = object : PairServer.Listener {
+                override fun onOpen(peer: PairServer.Peer) {}
+                override fun onText(peer: PairServer.Peer, text: String) {}
+                override fun onClose(peer: PairServer.Peer) {}
+            })
+            server = srv
+            val port = srv.start(0)
+            val opened = CountDownLatch(1)
+            val cl = PairClient("127.0.0.1:$port", "d1", onOpen = { opened.countDown() }, onText = {})
+            val t = Thread { cl.connect() }.apply { isDaemon = true; start() }
+            assertTrue(opened.await(3, TimeUnit.SECONDS))
+            srv.stop(); server = null
+            t.join(3000)
+            assertTrue("第 $it 次没断开", !t.isAlive)
+        }
     }
 
     private fun acceptOf(key: String): String = Base64.getEncoder().encodeToString(

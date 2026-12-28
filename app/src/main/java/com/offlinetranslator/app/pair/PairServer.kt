@@ -176,6 +176,8 @@ class PairServer(
                     c.soTimeout = READ_TIMEOUT_MS
                     val peer = Peer(c, isApp = Http.query(req.path)["app"] == "1")
                     peers.add(peer)
+                    // 握手刚回完、还没进名单时本机正好结束：stop() 关名单里的连接时看不到它，得自己关，不然对方一直挂着
+                    if (!running) { peer.close("server_stop"); return }
                     listener.onOpen(peer)
                     readLoop(peer, input)
                 }
