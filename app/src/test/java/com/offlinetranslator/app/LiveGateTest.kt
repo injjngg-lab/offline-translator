@@ -91,4 +91,43 @@ class LiveGateTest {
         val t180 = LiveGate.thumbFromY({ px[it] }, w, h, w, 1, 180)
         assertEquals(80, t180[0])
     }
+    /** 两页排版不同的“菜单”（细笔画的字）：换页后不能被当成同一画面（c5 量尺发现的问题） */
+    @Test fun differentMenuPagesAreNotSame() {
+        val w = 1280; val h = 960
+        fun page(lines: List<Pair<Int, Int>>): IntArray {
+            val px = IntArray(w * h) { 245 }
+            // 每行字：高 40 像素，笔画是每 7 像素一条 2 像素宽的竖线
+            for ((y0, len) in lines) for (y in y0 until y0 + 40) for (x in 90 until 90 + len) if (x % 7 < 2) px[y * w + x] = 20
+            return LiveGate.thumbFromY({ px[it] }, w, h, w)
+        }
+        val a = page((0 until 7).map { 150 + 110 * it to 900 })
+        val b = page((0 until 5).map { 210 + 140 * it to 600 + 70 * it })
+        val (_, _, d) = LiveGate.align(a, b, LiveGate.MAX_SHIFT)
+        assertTrue("两页菜单小图差 $d，应明显大于同一画面门槛", d > LiveGate.SAME_DIFF)
+        val g = LiveGate(intervalMs = 1000, settleMs = 0, maxRepeat = 0)
+        assertEquals(LiveGate.Action.PROCESS, g.decide(a, 0, false).action)
+        g.decide(b, 100, false)
+        assertEquals(LiveGate.Action.PROCESS, g.decide(b, 1200, false).action)
+    }
+    /** 翻到排版一样的下一页：中间手挡住/翻页出现过完全不同的画面，停稳后要重认 */
+    @Test fun pageTurnWithSameLayoutReRecognizes() {
+        val w = 1280; val h = 960
+        val px = IntArray(w * h) { 245 }
+        for (k in 0 until 7) for (y in 150 + 110 * k until 190 + 110 * k) for (x in 90 until 990) if (x % 7 < 2) px[y * w + x] = 20
+        val page = LiveGate.thumbFromY({ px[it] }, w, h, w)
+        val hand = IntArray(LiveGate.W * LiveGate.H) { if (it % LiveGate.W < 40) 90 else 200 }
+        val g = LiveGate(intervalMs = 1000, settleMs = 300, maxRepeat = 0)
+        g.decide(page, 0, false)
+        assertEquals(LiveGate.Action.PROCESS, g.decide(page, 400, false).action)
+        // 没翻页：一直对着同一页，不再认
+        assertEquals(LiveGate.Action.SKIP, g.decide(page, 2000, false).action)
+        // 翻页：手挡住一下，再回到（排版一样的）新一页
+        g.decide(hand, 2100, false)
+        g.decide(hand, 2200, false)
+        g.decide(page, 2300, false)
+        assertEquals(LiveGate.Action.SKIP, g.decide(page, 2400, false).action)  // 还没停稳
+        assertEquals(LiveGate.Action.PROCESS, g.decide(page, 2700, false).action)
+        // 认完以后又回到“同一画面不重认”
+        assertEquals(LiveGate.Action.SKIP, g.decide(page, 4000, false).action)
+    }
 }
