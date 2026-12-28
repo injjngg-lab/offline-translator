@@ -248,11 +248,11 @@ object ClipGain {
         return minOf(AutoGain.TARGET / maxOf(rms[n - 1 - n / AutoGain.SKIP], 1e-6f), AutoGain.MAX, PEAK / maxOf(peak, 1e-6f)).coerceAtLeast(1f)
     }
 
-    /** 原地放大，返回 [x] */
-    fun apply(x: FloatArray): FloatArray {
+    /** 原地放大，返回放大了多少倍 */
+    fun apply(x: FloatArray): Float {
         val k = of(x)
         if (k > 1f) for (i in x.indices) x[i] *= k
-        return x
+        return k
     }
 }
 

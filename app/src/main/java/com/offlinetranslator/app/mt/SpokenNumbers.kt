@@ -314,7 +314,36 @@ object SpokenNumbers {
         return t.replace(Regex(" {2,}"), " ").trim()
     }
 
+    // D-027E（R115 印度英语）：lakh = 10 万、crore = 1000 万。快模型把 fifty lakhs 译成“五千万”（应是 500 万）；
+    // 改写成 5 million / 500,000 再翻就对。只改“数字 + lakh/crore”，没带数字的（lakhs of people）不动。
+    private val EN_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
+        .split(" ").withIndex().associate { (i, w) -> w to i }
+    private val EN_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ").withIndex().filter { it.value != "_" }.associate { (i, w) -> w to 10 * i }
+    private val EN_SCALE = Regex("(?i)\\b(\\d+(?:\\.\\d+)?|a|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)\\s+(lakhs?|lacs?|crores?)\\b")
+    private val EN_DEC = Regex("\\d+(?:\\.\\d+)?")
+
+    private fun enNum(w0: String): Double {
+        val w = w0.lowercase()
+        if (w == "a") return 1.0
+        if (EN_DEC.matches(w)) return w.toDouble()
+        return w.split('-', ' ').sumOf { EN_TENS[it] ?: EN_ONES[it] ?: 0 }.toDouble()
+    }
+
+    private fun enFmt(v: Double): String {
+        fun short(x: Double) = "%.2f".format(java.util.Locale.ROOT, x).trimEnd('0').trimEnd('.')
+        return when {
+            v >= 1e9 -> short(v / 1e9) + " billion"
+            v >= 1e6 -> short(v / 1e6) + " million"
+            else -> "%,d".format(java.util.Locale.ROOT, Math.round(v))
+        }
+    }
+
+    private fun en(text: String): String = EN_SCALE.replace(text) { m ->
+        enFmt(enNum(m.groupValues[1]) * if (m.groupValues[2].lowercase().startsWith("c")) 1e7 else 1e5)
+    }
+
     fun normalize(text: String, lang: Lang): String = when (lang) {
+        Lang.EN -> en(text)
         Lang.RU -> ru(text)
         Lang.TH -> th(text)
         Lang.VI -> vi(text)

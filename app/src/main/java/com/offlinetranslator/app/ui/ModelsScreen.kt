@@ -284,11 +284,6 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                 }
             }
 
-            item(key = "thai-tip") {
-                InfoNote(
-                    tr("泰语朗读使用手机系统自带的朗读引擎。如果泰语念不出来，请在手机设置里搜索“文字转语音”，下载泰语语音包。"),
-                )
-            }
         }
     }
 

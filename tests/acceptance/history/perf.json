@@ -3196,6 +3196,208 @@
    }
   },
   {
+   "round": "D-002R",
+   "date": "2026-12-27",
+   "source": "emulator",
+   "commit": "e4036a2",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "load_vad_ms": {
+     "value": 6.6,
+     "unit": "ms"
+    },
+    "load_asr_zh_ms": {
+     "value": 3143.7,
+     "unit": "ms"
+    },
+    "load_asr_sensevoice_ms": {
+     "value": 1099.9,
+     "unit": "ms"
+    },
+    "load_asr_vi_ms": {
+     "value": 1501.4,
+     "unit": "ms"
+    },
+    "load_tts_en_ms": {
+     "value": 459.9,
+     "unit": "ms"
+    },
+    "load_mt_ms": {
+     "value": 183,
+     "unit": "ms"
+    },
+    "asr_decode_ms": {
+     "value": 184.1,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.026,
+     "unit": "x"
+    },
+    "asr_decode_zh_ms": {
+     "value": 501.9,
+     "unit": "ms"
+    },
+    "asr_decode_ja_ms": {
+     "value": 1346.8,
+     "unit": "ms"
+    },
+    "asr_en_noisy_first_ms": {
+     "value": 1552.4,
+     "unit": "ms"
+    },
+    "mt_spec_off_first_token_ms": {
+     "value": 256.8,
+     "unit": "ms"
+    },
+    "mt_spec_off_total_ms": {
+     "value": 455.7,
+     "unit": "ms"
+    },
+    "mt_spec_on_first_token_ms": {
+     "value": 254.7,
+     "unit": "ms"
+    },
+    "mt_spec_on_total_ms": {
+     "value": 456.8,
+     "unit": "ms"
+    },
+    "adult_judge_cold_ms": {
+     "value": 34.7,
+     "unit": "ms"
+    },
+    "adult_judge_prescored_ms": {
+     "value": 2.1,
+     "unit": "ms"
+    },
+    "adult_prescore_ms": {
+     "value": 28.8,
+     "unit": "ms"
+    },
+    "adult_judge_merge_cold_ms": {
+     "value": 100.9,
+     "unit": "ms"
+    },
+    "adult_judge_merge_prescored_ms": {
+     "value": 5,
+     "unit": "ms"
+    },
+    "adult_judge_off_ms": {
+     "value": 0.7,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_first_token_ms": {
+     "value": 1569.8,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_total_ms": {
+     "value": 9379.2,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_first_token_ms": {
+     "value": 1576.1,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_total_ms": {
+     "value": 7397.4,
+     "unit": "ms"
+    },
+    "mt_first_call_ms": {
+     "value": 389.3,
+     "unit": "ms"
+    },
+    "mt_short_total_ms": {
+     "value": 528.7,
+     "unit": "ms"
+    },
+    "mt_medium_total_ms": {
+     "value": 1497.2,
+     "unit": "ms"
+    },
+    "mt_first_token_ms": {
+     "value": 124.4,
+     "unit": "ms"
+    },
+    "mt_first_token_medium_ms": {
+     "value": 265.5,
+     "unit": "ms"
+    },
+    "tts_first_call_ms": {
+     "value": 507.6,
+     "unit": "ms"
+    },
+    "tts_first_audio_ms": {
+     "value": 1288.5,
+     "unit": "ms"
+    },
+    "tts_full_ms": {
+     "value": 1288.8,
+     "unit": "ms"
+    },
+    "tts_rtf": {
+     "value": 0.225,
+     "unit": "x"
+    },
+    "tts_en_nano_load_ms": {
+     "value": 282.8,
+     "unit": "ms"
+    },
+    "tts_en_nano_first_call_ms": {
+     "value": 135.6,
+     "unit": "ms"
+    },
+    "tts_en_nano_first_audio_ms": {
+     "value": 174.3,
+     "unit": "ms"
+    },
+    "tts_en_nano_full_ms": {
+     "value": 315.7,
+     "unit": "ms"
+    },
+    "tts_en_nano_rtf": {
+     "value": 0.059,
+     "unit": "x"
+    },
+    "tts_vi_viettiny_load_ms": {
+     "value": 461.6,
+     "unit": "ms"
+    },
+    "tts_vi_viettiny_first_audio_ms": {
+     "value": 29.5,
+     "unit": "ms"
+    },
+    "tts_vi_viettiny_full_ms": {
+     "value": 233.4,
+     "unit": "ms"
+    },
+    "tts_vi_viettiny_rtf": {
+     "value": 0.045,
+     "unit": "x"
+    },
+    "e2e_first_translation_est_ms": {
+     "value": 308.5,
+     "unit": "ms"
+    },
+    "e2e_speak_start_est_ms": {
+     "value": 534.6,
+     "unit": "ms"
+    },
+    "app_launch_first_frame_ms": {
+     "value": 406.3,
+     "unit": "ms"
+    },
+    "app_launch_resumed_ms": {
+     "value": 498.7,
+     "unit": "ms"
+    },
+    "pss_peak_mb": {
+     "value": 2948.8,
+     "unit": "MB"
+    }
+   }
+  },
+  {
    "round": "D-011P",
    "date": "2026-12-28",
    "source": "host-live-gate",

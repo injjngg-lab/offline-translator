@@ -1,0 +1,1 @@
+# D-001T（12-27）：老挝语再听用的 FastConformer（asr-phon-fc-lao.tar.bz2）在 arm64 上加载识别一遍

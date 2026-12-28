@@ -9,6 +9,20 @@ adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell settings put global hide_error_dialogs 1
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
 adb shell am force-stop com.google.android.apps.nexuslauncher || true
+# 停用桌面的通知可能过半分钟才送到系统界面（SystemUI），它收到就会崩一次再重启，那几秒整个屏幕是黑的，
+# 赶上截图就报“没打开”。先等通知发完，再等系统界面连续 10 秒是同一个进程、状态栏也回来了才开始
+sysui() { adb shell pidof com.android.systemui | tr -d '\r'; }
+echo "停用桌面后系统界面进程：$(sysui)"
+timeout 180 adb shell am wait-for-broadcast-idle | tail -1 || true
+last=""; same=0
+for _ in $(seq 60); do
+  now=$(sysui)
+  if [ -n "$now" ] && [ "$now" = "$last" ] && adb shell dumpsys window windows | grep -q "StatusBar"; then same=$((same + 1)); else same=0; fi
+  last=$now
+  [ "$same" -ge 5 ] && break
+  sleep 2
+done
+echo "开始截图前系统界面进程：$last（稳定 $same 次）"
 adb logcat -c
 mkdir -p layout
 adb shell am instrument -w -r -e class $PKG.LayoutSweepDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee layout/test.txt

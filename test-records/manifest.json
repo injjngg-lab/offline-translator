@@ -1215,6 +1215,24 @@
   "size": 4049,
   "updated_at": "2026-12-27T18:12:21Z"
  },
+ "hims-asr/d001t-big.jsonl.gz": {
+  "file": "d001t-big.jsonl.gz",
+  "local": true,
+  "size": 2394538,
+  "updated_at": "2026-12-27T13:21:20Z"
+ },
+ "hims-asr/d001t-q.jsonl.gz": {
+  "file": "d001t-q.jsonl.gz",
+  "local": true,
+  "size": 377757,
+  "updated_at": "2026-12-27T13:21:20Z"
+ },
+ "hims-asr/d001t-report.md": {
+  "file": "d001t-report.md",
+  "local": true,
+  "size": 4421,
+  "updated_at": "2026-12-27T13:21:20Z"
+ },
  "hims-asr/d001y-report.md": {
   "file": "d001y-report.md",
   "local": true,
@@ -2188,6 +2206,24 @@
   "file": "bench-d001q-usage-summary.json",
   "size": 47970,
   "updated_at": "2026-12-21T23:51:22Z"
+ },
+ "speech-e2e/bench-d001t-lo-rescue-detail.tar.gz": {
+  "file": "bench-d001t-lo-rescue-detail.tar.gz",
+  "local": true,
+  "size": 1979029,
+  "updated_at": "2026-12-27T22:49:15Z"
+ },
+ "speech-e2e/bench-d001t-lo-rescue-report.md": {
+  "file": "bench-d001t-lo-rescue-report.md",
+  "local": true,
+  "size": 23275,
+  "updated_at": "2026-12-27T22:49:14Z"
+ },
+ "speech-e2e/bench-d001t-lo-rescue-summary.json": {
+  "file": "bench-d001t-lo-rescue-summary.json",
+  "local": true,
+  "size": 13609,
+  "updated_at": "2026-12-27T22:49:14Z"
  },
  "speech-e2e/bench-d001y-tiny-report.md": {
   "file": "bench-d001y-tiny-report.md",
@@ -5154,6 +5190,78 @@
   "size": 10643,
   "superseded": true,
   "updated_at": "2026-12-17T22:20:18Z"
+ },
+ "tts-compare/tts-compare-app-port.md": {
+  "file": "tts-compare-app-port.md",
+  "local": true,
+  "size": 3445,
+  "updated_at": "2026-12-27T12:01:39Z"
+ },
+ "tts-compare/tts-compare-full-200-rows.jsonl": {
+  "file": "tts-compare-full-200-rows.jsonl.gz",
+  "local": true,
+  "size": 1054214,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-full-200-summary.json": {
+  "file": "tts-compare-full-200-summary.json",
+  "local": true,
+  "size": 299386,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-full-200.md": {
+  "file": "tts-compare-full-200.md",
+  "local": true,
+  "size": 3202,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-number-reading.jsonl": {
+  "file": "tts-compare-number-reading.jsonl.gz",
+  "local": true,
+  "size": 154826,
+  "updated_at": "2026-12-28T09:12:57Z"
+ },
+ "tts-compare/tts-compare-number-reading.md": {
+  "file": "tts-compare-number-reading.md",
+  "local": true,
+  "size": 3511,
+  "updated_at": "2026-12-28T09:12:57Z"
+ },
+ "tts-compare/tts-compare-quick-30-rows.jsonl": {
+  "file": "tts-compare-quick-30-rows.jsonl.gz",
+  "local": true,
+  "size": 127361,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-quick-30-summary.json": {
+  "file": "tts-compare-quick-30-summary.json",
+  "local": true,
+  "size": 51371,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-quick-30.md": {
+  "file": "tts-compare-quick-30.md",
+  "local": true,
+  "size": 3005,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-thai-app-g2p-rows.jsonl": {
+  "file": "tts-compare-thai-app-g2p-rows.jsonl.gz",
+  "local": true,
+  "size": 196768,
+  "updated_at": "2026-12-27T10:50:24Z"
+ },
+ "tts-compare/tts-compare-thai-app-g2p.md": {
+  "file": "tts-compare-thai-app-g2p.md",
+  "local": true,
+  "size": 1144,
+  "updated_at": "2026-12-27T10:50:24Z"
+ },
+ "tts-compare/tts-port-emulator-perf.json": {
+  "file": "tts-port-emulator-perf.json",
+  "local": true,
+  "size": 9876,
+  "updated_at": "2026-12-27T17:04:53Z"
  },
  "tts-numbers/d008j-en-raw.jsonl": {
   "file": "d008j-en-raw.jsonl.gz",

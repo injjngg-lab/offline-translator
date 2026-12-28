@@ -1,0 +1,36 @@
+name: 泰语候选 PoopeyASR（D-001T）
+# 模型仓库要登录同意才能下，本机没有令牌，只能在云端取。第一步：只取说明和作者推理脚本看接口（不含模型权重）。
+on:
+  push:
+    branches: [ claude/project-thread-2q75rd ]
+    paths: [ 'tests/ci/run-thai-poopey.txt' ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 取说明和推理脚本
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install -q huggingface_hub
+          python3 - <<'PY'
+          import os
+          from huggingface_hub import HfApi, hf_hub_download
+          repo = "paxalabs/paxa-poopeyasr-50m"
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          info = api.model_info(repo, files_metadata=True)
+          os.makedirs("peek", exist_ok=True)
+          with open("peek/files.txt", "w") as f:
+              for s in info.siblings:
+                  f.write(f"{s.rfilename}\t{s.size}\n")
+          for s in info.siblings:
+              if s.rfilename.endswith((".md", ".py", ".json", "LICENSE", "NOTICE", "LICENSE-APACHE")) and (s.size or 0) < 2_000_000:
+                  hf_hub_download(repo, s.rfilename, local_dir="peek", token=os.environ["HF_TOKEN"])
+          PY
+          rm -rf peek/.cache; ls -R peek
+      - uses: actions/upload-artifact@v4
+        with: { name: poopey-peek, path: peek, retention-days: 3 }
