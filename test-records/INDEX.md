@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-28 19:32 | ja-chain-d001jp（本机） | [d001jp-ja-mt-plamo-general.jsonl.gz](ja-chain-d001jp/d001jp-ja-mt-plamo-general.jsonl.gz) | 记录 | 41 KB |
+| 2026-12-28 19:32 | ja-chain-d001jp（本机） | [d001jp-ja-mt-plamo-dialogue.jsonl.gz](ja-chain-d001jp/d001jp-ja-mt-plamo-dialogue.jsonl.gz) | 记录 | 40 KB |
 | 2026-12-28 18:10 | ja-chain-d001jp（本机） | [d001jp-ja-mt-screen.jsonl.gz](ja-chain-d001jp/d001jp-ja-mt-screen.jsonl.gz) | 记录 | 196 KB |
 | 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-ja-plain-blind.jsonl.gz](ja-chain-d001jp/d001jp-ja-plain-blind.jsonl.gz) | 记录 | 31 KB |
 | 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-ja-window.jsonl.gz](ja-chain-d001jp/d001jp-ja-window.jsonl.gz) | 记录 | 21 KB |
