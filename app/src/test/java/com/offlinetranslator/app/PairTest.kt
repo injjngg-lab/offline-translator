@@ -240,6 +240,48 @@ class PairTest {
             assertFalse(s, PairServer.isLocal(a(s)))
     }
 
+    /** 诊断：回执/切后台消息能认出来；服务端知道对方是 App 还是浏览器、怎么断的；客户端知道怎么断的 */
+    @Test fun diagnosticsReasons() {
+        assertEquals(12L, PairProtocol.parseAck(PairProtocol.ack(12)))
+        assertNull(PairProtocol.parseAck(PairProtocol.del(12)))
+        assertEquals(true, PairProtocol.parseVis("""{"t":"vis","hidden":true}"""))
+        assertNull(PairProtocol.parseVis(PairProtocol.ack(1)))
+
+        val closed = CountDownLatch(1)
+        val seen = CopyOnWriteArrayList<PairServer.Peer>()
+        val srv = PairServer("d1", page = { ByteArray(0) }, listener = object : PairServer.Listener {
+            override fun onOpen(peer: PairServer.Peer) { seen += peer; peer.send(PairProtocol.hello("en", "zh")) }
+            override fun onText(peer: PairServer.Peer, text: String) {}
+            override fun onClose(peer: PairServer.Peer) { closed.countDown() }
+        })
+        server = srv
+        val port = srv.start(0)
+        val opened = CountDownLatch(1)
+        val cl = PairClient("127.0.0.1:$port", "d1", onOpen = { opened.countDown() }, onText = {})
+        val t = Thread { cl.connect() }.apply { isDaemon = true; start() }
+        assertTrue(opened.await(3, TimeUnit.SECONDS))
+        assertTrue(seen.single().isApp)
+        cl.close()   // 对方（App）主动结束
+        assertTrue(closed.await(3, TimeUnit.SECONDS))
+        assertEquals("peer_close", seen.single().closeReason)
+        assertEquals(1, seen.single().sentCount)
+        t.join(3000)
+        assertEquals("local", cl.closeReason)
+
+        // 主机结束：客户端看到 peer_close
+        val opened2 = CountDownLatch(1)
+        val cl2 = PairClient("127.0.0.1:$port", "d1", onOpen = { opened2.countDown() }, onText = {})
+        val t2 = Thread { cl2.connect() }.apply { isDaemon = true; start() }
+        assertTrue(opened2.await(3, TimeUnit.SECONDS))
+        srv.stop(); server = null
+        t2.join(5000)
+        assertTrue(cl2.closeReason, cl2.closeReason in setOf("peer_close", "eof", "io"))
+        // 连不上
+        val cl3 = PairClient("127.0.0.1:$port", "d1", onOpen = {}, onText = {})
+        cl3.connect()
+        assertEquals("connect_fail", cl3.closeReason)
+    }
+
     private fun acceptOf(key: String): String = Base64.getEncoder().encodeToString(
         java.security.MessageDigest.getInstance("SHA-1").digest((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").toByteArray()))
 

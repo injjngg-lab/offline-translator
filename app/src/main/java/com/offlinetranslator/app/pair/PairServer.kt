@@ -40,10 +40,17 @@ class PairServer(
     }
 
     /** 一条连上的对方。发消息线程安全，可以从任何线程调 */
-    inner class Peer internal constructor(private val socket: Socket) {
+    inner class Peer internal constructor(private val socket: Socket, /** 对方是 App（不是浏览器页面） */ val isApp: Boolean = false) {
         private val out: OutputStream = socket.getOutputStream()
         private val closed = AtomicBoolean(false)
         val address: String = socket.inetAddress?.hostAddress ?: ""
+        val openedAt: Long = System.currentTimeMillis()
+        /** 发出去几条文字（诊断用） */
+        @Volatile var sentCount: Int = 0
+            private set
+        /** 怎么断的（诊断用）：peer_close 对方关的、timeout 15 秒没回音、eof 连接断了、io 读写出错、server_stop 本机结束、too_big 消息太大 */
+        @Volatile var closeReason: String = ""
+            private set
         @Volatile var lastSeen: Long = System.currentTimeMillis()
             internal set
         /** 收消息的限速桶（[MSG_RATE] 条/秒，最多攒 [MSG_BURST] 条）：防止有人狂发把手机拖慢 */
@@ -62,20 +69,21 @@ class PairServer(
             if (closed.get()) return false
             return try {
                 val frame = WsFrames.encodeText(text)
-                synchronized(out) { out.write(frame); out.flush() }
+                synchronized(out) { out.write(frame); out.flush(); sentCount++ }
                 true
             } catch (e: IOException) {
-                close(); false
+                close("io"); false
             }
         }
 
         internal fun sendRaw(bytes: ByteArray) {
             if (closed.get()) return
-            try { synchronized(out) { out.write(bytes); out.flush() } } catch (e: IOException) { close() }
+            try { synchronized(out) { out.write(bytes); out.flush() } } catch (e: IOException) { close("io") }
         }
 
-        fun close() {
+        fun close(reason: String = "local") {
             if (!closed.compareAndSet(false, true)) return
+            closeReason = reason
             try { synchronized(out) { out.write(WsFrames.encode(WsFrames.OP_CLOSE, ByteArray(0))); out.flush() } } catch (_: IOException) {}
             try { socket.close() } catch (_: IOException) {}
             peers.remove(this)
@@ -113,7 +121,7 @@ class PairServer(
         pinger.scheduleWithFixedDelay({
             val now = System.currentTimeMillis()
             for (p in peers) {
-                if (now - p.lastSeen > DEAD_MS) p.close() else p.sendRaw(WsFrames.encode(WsFrames.OP_PING, ByteArray(0)))
+                if (now - p.lastSeen > DEAD_MS) p.close("timeout") else p.sendRaw(WsFrames.encode(WsFrames.OP_PING, ByteArray(0)))
             }
         }, PING_MS, PING_MS, TimeUnit.MILLISECONDS)
         return s.localPort
@@ -124,7 +132,7 @@ class PairServer(
     fun stop() {
         running = false
         try { server?.close() } catch (_: IOException) {}
-        for (p in peers) p.close()
+        for (p in peers) p.close("server_stop")
         pinger.shutdownNow()
         pool.shutdownNow()
     }
@@ -166,7 +174,7 @@ class PairServer(
                         "Sec-WebSocket-Accept: $accept\r\n\r\n").toByteArray())
                     out.flush()
                     c.soTimeout = READ_TIMEOUT_MS
-                    val peer = Peer(c)
+                    val peer = Peer(c, isApp = Http.query(req.path)["app"] == "1")
                     peers.add(peer)
                     listener.onOpen(peer)
                     readLoop(peer, input)
@@ -183,13 +191,16 @@ class PairServer(
     private fun readLoop(peer: Peer, input: InputStream) {
         val parts = ByteArrayOutputStream()
         while (peer.isOpen) {
-            val f = try { WsFrames.read(input) } catch (e: SocketTimeoutException) { continue } catch (e: IOException) { null }
-            if (f == null) { peer.close(); return }
+            var why = "eof"
+            val f = try { WsFrames.read(input) } catch (e: SocketTimeoutException) { continue } catch (e: IOException) {
+                why = if (e.message == "frame too big") "too_big" else "io"; null
+            }
+            if (f == null) { peer.close(why); return }
             peer.lastSeen = System.currentTimeMillis()
             when (f.op) {
                 WsFrames.OP_TEXT, WsFrames.OP_CONT -> {
                     parts.write(f.payload)
-                    if (parts.size() > MAX_MSG) { peer.close(); return }
+                    if (parts.size() > MAX_MSG) { peer.close("too_big"); return }
                     if (f.fin) {
                         val text = parts.toString(Charsets.UTF_8.name()); parts.reset()
                         // 超过限速的直接丢（边说边出的中间稿丢一条没关系，下一条会带上全句）
@@ -198,7 +209,7 @@ class PairServer(
                 }
                 WsFrames.OP_PING -> peer.sendRaw(WsFrames.encode(WsFrames.OP_PONG, f.payload))
                 WsFrames.OP_PONG -> {}
-                WsFrames.OP_CLOSE -> { peer.close(); return }
+                WsFrames.OP_CLOSE -> { peer.close("peer_close"); return }
                 else -> {}
             }
         }

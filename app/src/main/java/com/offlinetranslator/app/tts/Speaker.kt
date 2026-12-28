@@ -10,7 +10,6 @@ import android.speech.tts.UtteranceProgressListener
 import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
-import com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
@@ -46,10 +45,9 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /** 解压后的英文发音词典文件名（词典内容变了就改版本号） */
-private const val EN_LEXICON_FILE = "lexicon-en-v1.txt"
 
 /**
- * 朗读：英/日/越用 Supertonic 3、中文用 Matcha zh-en（sherpa-onnx 离线模型）边生成边播放；
+ * 朗读：英/日/越用 Supertonic 3、中文用 Piper 小雅（sherpa-onnx 离线模型）边生成边播放；
  * 离线模型未下载、加载失败时，改用手机系统自带的朗读引擎。
  * 泰语默认用系统朗读；手机没有泰语语音、且下载了可选的 MMS 泰语模型（[ModelCatalog.TTS_TH_MMS]）时改用该模型。
  *
@@ -67,7 +65,7 @@ class Speaker(
     /** M7：念某种语言时用的性别（""=原来的声音，"m"/"f"），见 [TtsVoice]；轮到念时再取，改设置马上生效 */
     private val voiceGender: (Lang) -> String = { "" },
 ) {
-    private val engines = HashMap<String, OfflineTts>()
+    private val engines = HashMap<String, Voice>()
     /** 加载失败的离线模型包（文件损坏等）：本次运行内改用系统朗读，不再反复尝试；重新下载后可再试 */
     private val brokenPacks = java.util.Collections.synchronizedMap(HashMap<String, Long>())
     @Volatile private var stopRequested = false
@@ -217,7 +215,7 @@ class Speaker(
                             true
                         }
                     }
-                    if (engines[pack.id] === tts) tts.generateWithConfigAndCallback(spoken(text, lang), generationConfig(pack, lang, speed), callback)
+                    if (engines[pack.id] === tts) tts.generate(spoken(text, lang), generationConfig(pack, lang, speed), callback)
                 } finally {
                     genLock.unlock()
                 }
@@ -326,11 +324,22 @@ class Speaker(
     /**
      * 该语言当前要用的离线朗读模型包，null 表示用系统朗读：
      * - 有主模型（[ModelCatalog.ttsPackFor]）且已下载、没有加载失败过 → 主模型；
+     * - 英语、越南语：主模型不能用、但装着 Supertonic → Supertonic；
      * - 泰语：系统没有泰语语音、且已下载可选的 MMS 泰语模型 → MMS；否则系统朗读。
      */
     private fun offlinePackFor(lang: Lang): ModelPack? {
+        if (lang == Lang.TH) {
+            // 填了“我的性别=男”、念给对方听、并且下载了可选的泰语男声包 → 男声；否则照旧女声
+            val male = ModelCatalog.TTS_TH_M
+            if (TtsVoice.thaiUsesMale(genderOf(lang), models.isInstalled(male) && !isBroken(male))) return male
+        }
         ModelCatalog.ttsPackFor(lang)?.let { pack ->
             if (models.isInstalled(pack) && !isBroken(pack)) return pack
+        }
+        if (lang == Lang.EN || lang == Lang.VI) {
+            // 英语、越南语的新包（nano-edge、VietTiny）还没下载或加载不了：老用户手里的 Supertonic 照样能念，不退回系统朗读
+            val old = ModelCatalog.TTS_SUPERTONIC
+            if (models.isInstalled(old) && !isBroken(old)) return old
         }
         if (lang == Lang.TH && lang in systemLacking) {
             val mms = ModelCatalog.TTS_TH_MMS
@@ -338,6 +347,8 @@ class Speaker(
         }
         return null
     }
+
+    private fun genderOf(lang: Lang): String = runCatching { voiceGender(lang) }.getOrDefault("")
 
     /** 加载失败过的模型包：若之后重新下载过（.done 时间变了），允许再试一次 */
     private fun isBroken(pack: ModelPack): Boolean {
@@ -411,48 +422,47 @@ class Speaker(
         onlineVoice?.cancelCurrent()
     }
 
-    /**
-     * 中文朗读的英文发音词典：assets/tts/lexicon-en.txt.gz.dat（scripts/gen_lexicon_en.py 生成，约 5.9 万词）
-     * 解压到应用私有目录，返回文件路径。文件名带版本号，词典更新时改版本号即可重新解压。
-     */
-    private fun englishLexicon(): String {
-        val f = java.io.File(context.filesDir, "tts/$EN_LEXICON_FILE")
-        if (f.length() > 0) return f.path
-        f.parentFile?.mkdirs()
-        val tmp = java.io.File(f.path + ".tmp")
-        java.util.zip.GZIPInputStream(context.assets.open("tts/lexicon-en.txt.gz.dat")).use { input ->
-            tmp.outputStream().use { input.copyTo(it) }
-        }
-        if (!tmp.renameTo(f)) throw IOException(tr("无法写入 {0}", f.path))
-        return f.path
-    }
+    private var thaiG2p: ThaiG2p? = null
 
     @Synchronized
-    private fun engineFor(pack: ModelPack): OfflineTts {
+    private fun engineFor(pack: ModelPack): Voice {
         engines[pack.id]?.let { return it }
+        if (pack.id == ModelCatalog.TTS_TH.id || pack.id == ModelCatalog.TTS_TH_M.id) {
+            // 泰语 MakHam（女声）/ Vachana（男声，可选）（D-002R）：sherpa 不认，读音转换（ThaiG2p，读音表在安装包里，两个共用一份）
+            // + 直接用 onnxruntime 跑
+            val model = models.findFile(pack) { it.name.endsWith(".onnx") }?.path ?: throw IOException(tr("朗读模型不完整"))
+            com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
+            val g2p = thaiG2p ?: context.assets.open(THAI_G2P_ASSET).use { ThaiG2p(it) }.also { thaiG2p = it }
+            val voice = if (pack.id == ModelCatalog.TTS_TH.id) MakhamVoice(model, threads(), g2p) else VachanaVoice(model, threads(), g2p)
+            return voice.also { engines[pack.id] = it }
+        }
+        if (pack.id == ModelCatalog.TTS_EN.id) {
+            // 英语 nano-edge（D-002R）：读音转换（EnG2p，数据在模型包里）+ 三个小模型直接用 onnxruntime 跑
+            val dir = models.findFile(pack) { it.name == "text_encoder.onnx" }?.parentFile ?: throw IOException(tr("朗读模型不完整"))
+            com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
+            return NanoEdgeVoice(dir, dir, threads()) { TtsVoice.nanoEdgeVoice(genderOf(Lang.EN)) }.also { engines[pack.id] = it }
+        }
+        if (pack.id == ModelCatalog.TTS_VI.id) {
+            // 越南语 VietTiny（D-002R）：读音转换（ViG2p，词典在模型包里）+ 两个小模型直接用 onnxruntime 跑
+            val dir = models.findFile(pack) { it.name == "viettiny_int8.onnx" }?.parentFile ?: throw IOException(tr("朗读模型不完整"))
+            com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
+            return VietTinyVoice(dir, threads()) { TtsVoice.vietTinyVoice(genderOf(Lang.VI)) }.also { engines[pack.id] = it }
+        }
         fun f(name: String) = models.findFile(pack) { it.name == name }?.path ?: throw IOException(tr("朗读模型缺少 {0}", name))
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("朗读模型缺少 {0}", prefix))
         val cfg = when (pack.id) {
             ModelCatalog.TTS_ZH.id -> {
-                // Matcha zh-en：声学模型 + 单独下载的 vocos 声码器；lexicon/tokens/规则 FST 在压缩包解出的目录里
+                // Piper 小雅（VITS）：model + lexicon + tokens；中文电话号码、日期、数字的读法靠包里的规则 FST，缺哪个就不传哪个
                 val dir = models.findFile(pack) { it.name == "lexicon.txt" }?.parentFile ?: throw IOException(tr("朗读模型不完整"))
-                val acoustic = models.findFile(pack) { it.name.startsWith("model-steps") && it.name.endsWith(".onnx") }
+                val model = models.findFile(pack) { it.name.startsWith("zh_CN") && it.name.endsWith(".onnx") }
                     ?: throw IOException(tr("朗读模型不完整"))
-                val vocoder = models.findFile(pack) { it.name.startsWith("vocos") && it.name.endsWith(".onnx") }
-                    ?: throw IOException(tr("缺少声码器文件"))
-                // 中文电话号码、日期、数字的读法；缺哪个就不传哪个
-                val fsts = listOf("phone-zh.fst", "date-zh.fst", "number-zh.fst")
+                val fsts = listOf("phone.fst", "date.fst", "number.fst")
                     .map { java.io.File(dir, it) }.filter { it.exists() }.joinToString(",") { it.path }
                 OfflineTtsConfig(
                     model = OfflineTtsModelConfig(
-                        matcha = OfflineTtsMatchaModelConfig(
-                            acousticModel = acoustic.path,
-                            vocoder = vocoder.path,
-                            // 识别库 2.x 没有 eSpeak 了，英文词靠附带的英文发音词典（没有它英文单词会被跳过不念）
-                            lexicon = (listOf(java.io.File(dir, "lexicon.txt").path) +
-                                listOfNotNull(runCatching { englishLexicon() }
-                                    .onFailure { android.util.Log.w("Speaker", "英文发音词典准备失败", it) }.getOrNull())
-                                ).joinToString(","),
+                        vits = OfflineTtsVitsModelConfig(
+                            model = model.path,
+                            lexicon = java.io.File(dir, "lexicon.txt").path,
                             tokens = java.io.File(dir, "tokens.txt").path,
                         ),
                         numThreads = threads(),
@@ -488,7 +498,7 @@ class Speaker(
             )
         }
         com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
-        val tts = OfflineTts(assetManager = null, config = cfg)
+        val tts = SherpaVoice(OfflineTts(assetManager = null, config = cfg))
         engines[pack.id] = tts
         return tts
     }
@@ -497,13 +507,13 @@ class Speaker(
     fun synthesize(text: String, lang: Lang): Int {
         val pack = offlinePackFor(lang) ?: throw IOException(tr("该语言没有可用的离线朗读模型"))
         val tts = engineFor(pack)
-        return genLock.withLock { tts.generateWithConfig(spoken(text, lang), generationConfig(pack, lang, 1.0f)).samples.size }
+        return genLock.withLock { tts.generate(spoken(text, lang), generationConfig(pack, lang, 1.0f), null) }
     }
 
     /**
      * 各模型的生成参数：
      * - Supertonic：单一音色 sid=0，用 extra["lang"] 指定语言；
-     * - Matcha（中文）、MMS（泰语）：单说话人 sid=0，不需要 lang。
+     * - Piper 小雅（中文）、MMS（泰语、老挝语）：单说话人 sid=0，不需要 lang。
      */
     /** 交给离线模型念的文字：阿拉伯语先把数字、编号里的字母展开成读法（Supertonic 念阿拉伯数字几乎全错，见 [ArabicSpoken]） */
     private fun spoken(text: String, lang: Lang): String = when {
@@ -521,14 +531,14 @@ class Speaker(
         if (pack.id == ModelCatalog.TTS_SUPERTONIC.id) {
             GenerationConfig(
                 speed = speed,
-                sid = TtsVoice.supertonicSid(runCatching { voiceGender(lang) }.getOrDefault("")),
+                sid = TtsVoice.supertonicSid(genderOf(lang)),
                 extra = mapOf("lang" to supertonicLang(lang)),
             )
         } else {
             GenerationConfig(speed = speed, sid = 0)
         }
 
-    private fun speakOffline(tts: OfflineTts, pack: ModelPack, text: String, lang: Lang, speed: Float) {
+    private fun speakOffline(tts: Voice, pack: ModelPack, text: String, lang: Lang, speed: Float) {
         val t0 = System.nanoTime()
         val rate = tts.sampleRate()
         val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
@@ -615,7 +625,7 @@ class Speaker(
                 try {
                     // 审查 A7：换语言时 retainOnly 可能刚把这个模型放掉（它在同一把锁里放）——拿到锁后确认模型还在表里再合成，
                     // 不在就不念这一句（原来会在已释放的原生对象上合成，闪退）
-                    genLock.withLock { if (engines[pack.id] === tts) tts.generateWithConfigAndCallback(spoken(text, lang), gen, callback) }
+                    genLock.withLock { if (engines[pack.id] === tts) tts.generate(spoken(text, lang), gen, callback) }
                 } finally {
                     chunks.put(end)
                 }
@@ -709,5 +719,8 @@ class Speaker(
     private companion object {
         /** 声音队列的结束标记（提前合成和正式合成共用） */
         val PREFETCH_END = FloatArray(0)
+
+        /** 泰语读音表（6.2 万词 + 模型符号表，gzip；后缀 .dat 防止打包时被再压一遍） */
+        const val THAI_G2P_ASSET = "tts/th-g2p.tsv.gz.dat"
     }
 }

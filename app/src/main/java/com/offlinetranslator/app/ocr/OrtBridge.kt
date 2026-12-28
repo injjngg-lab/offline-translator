@@ -17,6 +17,19 @@ object OrtBridge {
     /** 词元类模型：输入 int32 的 [1, n] 词元编号和 [1] 长度，输出 float；其余同 [nativeRun] */
     external fun nativeRunTokens(handle: Long, ids: IntArray, outShape: LongArray): FloatArray?
 
+    /**
+     * 朗读模型（tts/OrtTts）：按名字喂多个输入。kinds 里 0 = float（datas 放 FloatArray），1 = int64（datas 放 LongArray）；
+     * outName 为空取第一个输出，输出必须是 float；其余同 [nativeRun]
+     */
+    external fun nativeRunNamed(
+        handle: Long, names: Array<String>, kinds: IntArray, datas: Array<Any>, shapes: Array<LongArray>, outName: String?, outShape: LongArray,
+    ): FloatArray?
+
+    /** 同 [nativeRunNamed]，一次取多个输出；outShapes 长度 = 4 × 输出个数 */
+    external fun nativeRunMulti(
+        handle: Long, names: Array<String>, kinds: IntArray, datas: Array<Any>, shapes: Array<LongArray>, outNames: Array<String>, outShapes: LongArray,
+    ): Array<FloatArray>?
+
     /** 声音特征类模型（“说完没有”）：输入 float 的 [1, 帧数, dim] 特征和 int64 的 [1] 帧数，输出 float；其余同 [nativeRun] */
     external fun nativeRunFeats(handle: Long, feats: FloatArray, dim: Int, outShape: LongArray): FloatArray?
 
@@ -45,6 +58,31 @@ class OrtModel(path: String, threads: Int) : AutoCloseable {
         val os = LongArray(4)
         val out = OrtBridge.nativeRunTokens(h, ids, os) ?: return null
         return out to os
+    }
+
+    /** 按名字喂多个输入（FloatArray 或 LongArray），返回 (数据, 形状)；朗读模型用 */
+    @Synchronized
+    fun runNamed(inputs: List<Triple<String, Any, LongArray>>, outName: String? = null): Pair<FloatArray, LongArray>? {
+        if (h == 0L || inputs.isEmpty()) return null
+        val os = LongArray(4)
+        val out = OrtBridge.nativeRunNamed(
+            h, Array(inputs.size) { inputs[it].first }, IntArray(inputs.size) { if (inputs[it].second is LongArray) 1 else 0 },
+            Array(inputs.size) { inputs[it].second }, Array(inputs.size) { inputs[it].third }, outName, os,
+        ) ?: return null
+        return out to os
+    }
+
+    /** 按名字喂多个输入、取多个输出；返回每个输出的 (数据, 形状)。形状固定给 8 格，不足的补 0；整数输出也按 float 交回 */
+    @Synchronized
+    fun runMulti(inputs: List<Triple<String, Any, LongArray>>, outNames: List<String>): List<Pair<FloatArray, LongArray>>? {
+        if (h == 0L || inputs.isEmpty() || outNames.isEmpty()) return null
+        val os = LongArray(8 * outNames.size)
+        val out = OrtBridge.nativeRunMulti(
+            h, Array(inputs.size) { inputs[it].first }, IntArray(inputs.size) { if (inputs[it].second is LongArray) 1 else 0 },
+            Array(inputs.size) { inputs[it].second }, Array(inputs.size) { inputs[it].third }, outNames.toTypedArray(), os,
+        ) ?: return null
+        if (out.size != outNames.size) return null
+        return out.indices.map { out[it] to os.copyOfRange(it * 8, it * 8 + 8) }
     }
 
     /** 声音特征进（每帧 [dim] 个数，一帧接一帧），返回 (数据, 形状) */
