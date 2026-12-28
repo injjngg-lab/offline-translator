@@ -1084,7 +1084,7 @@
  "（推荐）": " (recommended)",
  "不参考": "Off",
  "前 {0} 句": "Last {0}",
- "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
+ "按语言和档位用测下来最合适的句数（快速档多为前 2 句，高质量档前 5 句）": "Uses whatever tested best for each language and mode (fast mode mostly the last 2 lines, high quality the last 5)",
  "识别{0}文字需要先下载模型": "Download the model to recognize {0} text first",
  "已定住，可以慢慢看；点“继续”接着取景": "Frozen — take your time. Tap “Resume” to keep scanning",
  "拿稳一点…": "Hold steady…",

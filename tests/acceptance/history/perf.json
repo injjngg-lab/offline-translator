@@ -3396,6 +3396,25 @@
      "unit": "MB"
     }
    }
+  },
+  {
+   "round": "D-001VN",
+   "date": "2026-12-28",
+   "source": "cloud-record",
+   "commit": null,
+   "ref": "云端运行 51992905620（test-records/natural-context/context-turns-big/vnx/timing.json）",
+   "wavs": null,
+   "metrics": {
+    "mt_vnx_vi_ctx2_ms": {
+     "value": 324.3,
+     "unit": "ms"
+    },
+    "mt_vnx_vi_ctx0_ms": {
+     "value": 192.6,
+     "unit": "ms"
+    }
+   },
+   "note": "越↔中快速档自动不带前文：每句翻译 324→193 毫秒，整句意思对不降"
   }
  ]
 }
