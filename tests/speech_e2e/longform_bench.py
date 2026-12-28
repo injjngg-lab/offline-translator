@@ -201,8 +201,8 @@ class Asr:
 
 
 def open_seconds(lang):
-    """App TurnWindow.openSecondsFor：未定稿窗口几秒（D-016 提速：中文/越南语 10 秒，D-017L 英语也 10 秒，其他 20 秒）"""
-    return 10 if lang in ("zh", "vi", "en") else 20
+    """App TurnWindow.openSecondsFor：未定稿窗口几秒（D-016 提速：中文/越南语 10 秒，D-017L 英语也 10 秒，D-001JP 日语也 10 秒，其他 20 秒）"""
+    return 10 if lang in ("zh", "vi", "en", "ja") else 20
 
 
 def window_steps(segs, asr, w_sec):
@@ -642,7 +642,7 @@ def chrf(hyp, ref):
 
 
 # ---------------------------------------------------------------- 主流程
-ASR_FOR = {"zh": [ac.M_SENSEVOICE], "en": ["voxnexus-en", ac.M_PARAKEET_EN], "ja": [ac.M_HAAS_JA], "vi": [ac.M_ZIP_VI]}
+ASR_FOR = {"zh": [ac.M_SENSEVOICE], "en": ["voxnexus-en", ac.M_PARAKEET_EN], "ja": [ac.M_HAAS15_JA], "vi": [ac.M_ZIP_VI]}
 
 
 def main():

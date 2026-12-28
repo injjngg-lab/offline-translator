@@ -36,6 +36,7 @@ import spoken_numbers  # noqa: E402
 import en_sound  # noqa: E402
 import output_check  # noqa: E402
 import scene_terms  # noqa: E402
+import ja_plain  # noqa: E402
 
 CATALOG = ROOT / "app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt"
 
@@ -132,6 +133,8 @@ class VnxRunner:
         """orig：送进来的是场景术语已写进原文的再翻（N1），自检和换回都按原句；retry=True 时只返回自检后的译文、不做最后的换回
         （原来叫 raw，和下面循环里的 raw 撞名，循环后总是真 → 普通句也提前返回、漏了 vnx_plain / fix_copied，12-27 查出）"""
         n = len(texts)
+        if s == "ja" and not adult:   # D-001JP：关西话先换成标准说法再翻（App: vnxTranslate 开头的 JaPlain.plain）
+            texts = [ja_plain.plain(x) for x in texts]
         orig = orig or texts
         preps = [self._prep(x, s, t, adult) for x in texts]
         raws, ms = self._run(gguf, s, t, [p[0] for p in preps])

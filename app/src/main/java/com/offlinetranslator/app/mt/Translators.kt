@@ -556,8 +556,11 @@ class OfflineTranslator(
     }
 
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
-    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText0: (String) -> Boolean): String? {
-        if (!vnxEligible(piece, from, to, adult)) return null
+    private fun vnxTranslate(piece0: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText0: (String) -> Boolean): String? {
+        if (!vnxEligible(piece0, from, to, adult)) return null
+        // D-001JP：日语关西话小模型常翻反（通てんねん→“没去过”），先换成标准说法再翻；只改送翻译的文字，屏幕原文不动。
+        // 只在普通句用（亲密语境的微调版没量过）；与 tests/adult_dialogue/app_route.py 的 _group 一致
+        val piece = if (from == Lang.JA && !adult) JaPlain.plain(piece0) else piece0
         // 调用方喊停（协程取消、换了语种）时译文是半截的：不再自检、不再重翻（自检会把半截当“漏了半句”交混元，白等几秒）
         var stopped = false
         val onText: (String) -> Boolean = { p -> onText0(p).also { if (!it) stopped = true } }

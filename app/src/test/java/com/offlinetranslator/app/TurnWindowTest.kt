@@ -142,21 +142,23 @@ class TurnWindowTest {
         assertEquals(0f, j[a.size], 0f)
         assertEquals(-0.5f, j[a.size + TurnWindow.GAP_SAMPLES], 0f)
         assertEquals(null, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.ZH))
-        // 日语窗口 20 秒，同样长度能并
-        assertEquals(true, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.JA) != null)
+        // 韩语窗口 20 秒，同样长度能并；日语 D-001JP 起也是 10 秒
+        assertEquals(true, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.KO) != null)
+        assertEquals(null, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.JA))
     }
 
-    /** D-016/D-017L 提速：中文/越南语/英语未定稿窗口 10 秒，其他语言 20 秒（和 longform_bench.open_seconds 同） */
+    /** D-016/D-017L/D-001JP 提速：中文/越南语/英语/日语未定稿窗口 10 秒，其他语言 20 秒（和 longform_bench.open_seconds 同） */
     @Test
     fun openWindowPerLanguage() {
         assertEquals(10, TurnWindow.openSecondsFor(Lang.ZH))
         assertEquals(10, TurnWindow.openSecondsFor(Lang.VI))
         assertEquals(10, TurnWindow.openSecondsFor(Lang.EN))
-        assertEquals(20, TurnWindow.openSecondsFor(Lang.JA))
+        assertEquals(10, TurnWindow.openSecondsFor(Lang.JA))
+        assertEquals(20, TurnWindow.openSecondsFor(Lang.KO))
         val z = TurnWindow(Lang.ZH, Lang.EN)
         assertFalse(z.admit(sec(6f)))
         assertTrue(z.admit(sec(5f)))      // 6+0.2+5 > 10 秒 → 前面定稿
-        val e = TurnWindow(Lang.JA, Lang.ZH)
+        val e = TurnWindow(Lang.KO, Lang.ZH)
         assertFalse(e.admit(sec(6f)))
         assertFalse(e.admit(sec(5f)))
     }

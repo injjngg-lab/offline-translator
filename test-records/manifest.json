@@ -1289,6 +1289,24 @@
   "size": 956238,
   "updated_at": "2026-12-24T16:41:08Z"
  },
+ "ja-chain-d001jp/d001jp-ja-plain-blind.jsonl": {
+  "file": "d001jp-ja-plain-blind.jsonl.gz",
+  "local": true,
+  "size": 31369,
+  "updated_at": "2026-12-28T17:43:26Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-window.jsonl": {
+  "file": "d001jp-ja-window.jsonl.gz",
+  "local": true,
+  "size": 21044,
+  "updated_at": "2026-12-28T17:43:26Z"
+ },
+ "ja-chain-d001jp/d001jp-report.md": {
+  "file": "d001jp-report.md",
+  "local": true,
+  "size": 3116,
+  "updated_at": "2026-12-28T17:43:26Z"
+ },
  "lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-blame.json": {
   "file": "lexicon-judge-d009w-r2-blame-blame.json",
   "local": true,

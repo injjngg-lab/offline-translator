@@ -3396,6 +3396,32 @@
      "unit": "MB"
     }
    }
+  },
+  {
+   "round": "D-001JP",
+   "date": "2026-12-28",
+   "source": "本机长段测评（longform_bench，日语真人对话 36 条 + 长播报等共 41 条，HAAS v1.5，4 核）：整轮重识别窗口 20 秒改 10 秒前后，只比相对快慢",
+   "commit": null,
+   "ref": "test-records/ja-chain-d001jp/d001jp-report.md",
+   "wavs": 41,
+   "metrics": {
+    "ja_turn_reasr_last_win20_ms": {
+     "value": 395,
+     "unit": "ms"
+    },
+    "ja_turn_reasr_last_win10_ms": {
+     "value": 216,
+     "unit": "ms"
+    },
+    "ja_turn_reasr_total_win20_ms": {
+     "value": 2408,
+     "unit": "ms"
+    },
+    "ja_turn_reasr_total_win10_ms": {
+     "value": 1538,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }
