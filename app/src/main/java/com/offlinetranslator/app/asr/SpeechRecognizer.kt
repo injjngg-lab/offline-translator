@@ -207,9 +207,7 @@ class SpeechRecognizer(
         if (separateDraft) {
             // D-007E（长段线查 4e3b1e7 真机：开口到出字 1.0→2.1 秒）：小声/吵时快模型草稿认不出字（段前 4 秒仍为空 30%），
             // 英语放大超过 4 倍或正式识别正走抗噪模型时，草稿改用 Cohere Nano（2 线程；云端 4 秒录音 0.4 秒、8 秒 0.9 秒，2B 太慢不用）
-            val nanoDraft = noisyEnDraftPack(lang, samples)
-            com.offlinetranslator.app.core.ThermalGuard.heavyDraft = nanoDraft != null
-            nanoDraft?.let { nano ->
+            noisyEnDraftPack(lang, samples)?.let { nano ->
                 lastDraftModel = nano.id
                 val r = synchronized(noisyDraftLock) { if (!alive()) return ""; decodeOnce(recognizerFor(nano, lang, noisyDraftCache, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
                 return cleanup(r.text, lang)
@@ -718,7 +716,6 @@ class SpeechRecognizer(
         draftLock.withLock { draftPacks.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { dropDraft(it) } }
         synchronized(noisyDraftLock) { noisyDraftCache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { noisyDraftCache.remove(it)?.release() } }
         talkRoute.reset(); sourceRoutes.clear()   // 上一对语言时“吵不吵”的判断不带过来
-        com.offlinetranslator.app.core.ThermalGuard.heavyDraft = false   // 换了语言，草稿节拍回到 0.5 秒，等下一次草稿再定
         if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
         if (Lang.ZH !in langs) synchronized(turnLock) { turnSense?.close(); turnSense = null }
         if (cache.keys.none { it == ModelCatalog.ASR_ZH_XM.id }) { zhPunct?.close(); zhPunct = null }
