@@ -24,7 +24,7 @@ def clean(text):
     return re.sub(r"\s{2,}", " ", t).strip()
 
 
-CURRENCY_RE = re.compile(r"RM|Rp|VND|vnd|บาท|ກີບ|[Kk]ip|[$€£¥￥₩₫₭฿₹đĐ円元원]")
+CURRENCY_RE = re.compile(r"RM|Rp|VND|vnd|SAR|AED|EGP|RUB|บาท|ກີບ|[Kk]ip|руб|ر\.س|د\.إ|ج\.م|ريال|درهم|جنيه|[$€£¥￥₩₫₭฿₹₽đĐ円元원]")
 
 
 def is_price(text):
@@ -56,9 +56,10 @@ def page_angle(lines):
     return angs[len(angs) // 2]
 
 
-def blocks(lines):
+def blocks(lines, rtl=False):
     """lines: [{"quad": [[x,y]*4], "text": str}] → [{"lines": [行号], "text", "price": bool, "box", "label_of": 块号|None}]
-    box 是转正后的坐标（只用于排序和合并判断）。"""
+    box 是转正后的坐标（只用于排序和合并判断）。
+    rtl=从右往左的文字（阿拉伯文）：横坐标镜像后同一套规则（右边对齐才并段、同一行从右往左、价格挂右边的菜名），框再镜像回来（D-010P）。"""
     items = []
     a = page_angle(lines)
     ca, sa = math.cos(-a), math.sin(-a)
@@ -68,6 +69,8 @@ def blocks(lines):
             continue
         q = [(x * ca - y * sa, x * sa + y * ca) for x, y in l["quad"]]
         x0, y0, x1, y1 = box_of(q)
+        if rtl:
+            x0, x1 = -x1, -x0
         items.append({"i": i, "text": t, "x0": x0, "y0": y0, "x1": x1, "y1": y1, "h": y1 - y0, "price": is_price(t)})
     if not items:
         return []
@@ -143,6 +146,8 @@ def blocks(lines):
             b["label_of"] = best
     for b in out:
         b.pop("last", None)
+        if rtl:
+            b["box"] = [-b["box"][2], b["box"][1], -b["box"][0], b["box"][3]]
     return out
 
 

@@ -108,6 +108,10 @@ def main():
         "oh hare international", "the managerger said exactlyly that", "somewhere where it's warm", "bringing the thing",
         "pushed back to 1015 tonight", "on the 640 train", "Jo or not?", "Whyd you ask", "maps, apps",
         "it costs 640 dollars at 640", "Room 1208 at 945 sharp", "until 1260 and", "at 0745",
+        # G5 型号念成单词
+        "The ET five T is a wagon, not the ET five.", "My flight is MU five seven three five.", "I want the SU seven Pro.",
+        "Is the SU seven faster?", "It was AD one.", "Gate A one", "PM two", "We have OK two people", "He said HI five",
+        "I bought an S nine T.", "Take the CA nine eight one flight", "my MU five-oh-seven is late", "It's an ET five T's battery",
     ]
     cleanup = []
     for lang in ("zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar", "ru"):
@@ -156,7 +160,9 @@ def main():
                                      "out": ac.pick_lang_assisted(c, t, w, a, b, last)})
     unclear = ["", "。", "嗯", "好", "a", "え", "um uh", "hmm.", "ok", "嗯嗯，啊", "5", "Yes", "ครับ", "ก", "<|en|>",
                # R94 同类问题：各语言的单字回答不能当没听清，各语言的语气词要当没听清
-               "네.", "왜?", "응", "그.", "어", "음…", "3", "ừ", "Ừm.", "ờ", "อืม", "เอ่อ", "ไม่", "ອືມ", "ບໍ່", "はい", "は", "아 어", "ดี", "มี", "जी", "्"]
+               "네.", "왜?", "응", "그.", "어", "음…", "3", "ừ", "Ừm.", "ờ", "อืม", "เอ่อ", "ไม่", "ອືມ", "ບໍ່", "はい", "は", "아 어", "ดี", "มี", "जी", "्",
+               # H4 俄语：拉长的语气词算没听清；“Да/Нет/Ну да”是回答；单个字母（噪声最常出的）算没听清
+               "Ээ…", "Хм.", "мм", "Да", "Нет.", "Ну да", "я"]
     unclear = [{"text": t, "out": ac.is_unclear(t)} for t in unclear]
     joins = []
     for lang, a, b in [("en", "manager", "ger and I left"), ("en", "tonight", "night we go"), ("en", "Hello.", "how are you"),

@@ -3136,6 +3136,64 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-010P",
+   "date": "2026-12-27",
+   "source": "host-photo-ru-ar",
+   "commit": null,
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "ocr_ru_doc_page_ms": {
+     "value": 1464,
+     "unit": "ms",
+     "before": 1897,
+     "note": "v6 西里尔小号 vs v5 西里尔，145 页"
+    },
+    "ocr_ru_receipt_ms": {
+     "value": 820,
+     "unit": "ms",
+     "note": "151 张实拍小票"
+    },
+    "ocr_ar_scene_ms": {
+     "value": 347,
+     "unit": "ms",
+     "note": "132 张街景"
+    },
+    "ocr_ru_receipt_cer": {
+     "value": 11.97,
+     "unit": "%",
+     "before": 87.56
+    },
+    "ocr_ar_scene_cer": {
+     "value": 7.83,
+     "unit": "%",
+     "before": 99.52
+    }
+   }
+  },
+  {
+   "round": "D-024",
+   "date": "2026-12-27",
+   "source": "本机命令行（llama.cpp 同一套 VoxNexus 推理），成人微调版 VoxNexus-MT 0.6B 英→中一句亲密的话：没预热时要先把模型读进内存再翻，预热后只算翻译。手机读存储更慢，只比相对快慢",
+   "commit": null,
+   "ref": "delivery-log D-024",
+   "wavs": null,
+   "metrics": {
+    "intimate_first_vnx_adult_cold_ms": {
+     "value": 760,
+     "unit": "ms"
+    },
+    "intimate_first_vnx_adult_cached_file_ms": {
+     "value": 350,
+     "unit": "ms"
+    },
+    "intimate_first_vnx_adult_warmed_ms": {
+     "value": 30,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

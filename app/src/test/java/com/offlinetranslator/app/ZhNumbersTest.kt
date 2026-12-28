@@ -45,7 +45,7 @@ class ZhNumbersTest {
 
     /** 边出边显示：已经显示的字不回头改（每一步都是下一步的开头），最后一步是整句的开头 */
     @Test fun streamSafeOnlyGrows() {
-        for (full in listOf("票价是三百块钱，明天八点四十出发，一共二十来个人。", "他是五十岚先生，今年三十五岁，住在八千代市十五年了")) {
+        for (full in listOf("票价是三百块钱，明天八点四十出发，一共二十来个人。", "他是五十岚先生，今年三十五岁，住在八千代市十五年了", "小鹏S九T和蔚来ET五T，航班MU五七三五")) {
             var prev = ""
             for (n in 1..full.length) {
                 val cur = ZhNumbers.streamSafe(full.substring(0, n))
@@ -54,5 +54,12 @@ class ZhNumbersTest {
             }
             assertTrue(ZhNumbers.normalize(full).startsWith(prev))
         }
+    }
+
+    /** G5：日语识别结果只改字母加数字型号，其他汉字数字不动 */
+    @Test fun japaneseModelsOnly() {
+        assertEquals("M16ライフルで三人", ZhNumbers.out(com.offlinetranslator.app.core.Lang.JA, "M十六ライフルで三人"))
+        assertEquals("小鹏S9T", ZhNumbers.out(com.offlinetranslator.app.core.Lang.ZH, "小鹏S九T"))
+        assertEquals("S九T", ZhNumbers.out(com.offlinetranslator.app.core.Lang.EN, "S九T"))
     }
 }

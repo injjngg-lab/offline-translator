@@ -59,7 +59,8 @@ object ConvAudio {
     fun dir(): File? = root
 
     fun begin(wall: Long) {
-        on = enabled
+        // M6（用户 12-27 同意）：亲密模式开着、又没选“亲密模式下也保存对话记录”时不存对话录音
+        on = enabled && !com.offlinetranslator.app.core.IntimatePrivacy.skipHistory
         if (!on) return
         pendN = 0
         runCatching { worker.execute { closeFile(); micWall = wall; micSamples = 0; fileStart = 0 } }

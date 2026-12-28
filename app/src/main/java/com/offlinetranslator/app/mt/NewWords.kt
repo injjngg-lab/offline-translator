@@ -196,13 +196,18 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         val sb = StringBuilder()
         val ins = ArrayList<Pair<String, String>>()
         var last = 0
+        var prevPh = false
         fun latin(i: Int) = text.getOrNull(i)?.let { it.code < 128 && it.isLetterOrDigit() } ?: false
         for (h in hs) {
             if (h.start < last) continue   // 被前一个词条带上的中心名词（见下）
             val t = h.entry.tr[to.code]
             sb.append(text, last, h.start)
+            // N1（12-27）：紧挨着上一个占位符的不再用占位符、直接写译法：“these Z1 Z2 go live”小模型没有中心词会自己补一个
+            // （团播直播间→“8000 台 Z1 设备”），写成“Z1 直播间”就对了。与 new_words.py mix_ph 一致
+            val adj = prevPh && text.substring(last, h.start).isBlank()
+            prevPh = t != null && to.code in h.entry.ph && !adj
             var end = h.end
-            if (t != null && to.code in h.entry.ph) {
+            if (t != null && prevPh) {
                 val ph = "Z${ins.size + 1}"
                 if (latin(h.start - 1)) sb.append(' ')   // 别和前后的拉丁字母、数字连成一个词
                 sb.append(ph)
@@ -438,7 +443,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
          */
         fun merge(terms: List<Pair<String, String>>, text: String, from: Lang, to: Lang,
                   intimate: Boolean = AdultContext.forced): List<Pair<String, String>> {
-            val extra = current?.lookup(text, from, to, intimate).orEmpty() + keepTerms(text, from, to, intimate)
+            val extra = current?.lookup(text, from, to, intimate).orEmpty()
             if (extra.isEmpty()) return terms
             val out = terms.toMutableList()
             val seen = terms.mapTo(HashSet()) { it.first.lowercase() }
@@ -450,14 +455,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             return out
         }
 
-        /** D-009W 交叉评审：生词原样保留让英→中整句意思变差 46 句、变好 1 句，关掉（与 new_words.KEEP_OOV 一致） */
-        const val KEEP_OOV = false
-
-        /** 英语生词原样保留的术语（X 翻译成 X） */
-        fun keepTerms(text: String, from: Lang, to: Lang, intimate: Boolean): List<Pair<String, String>> {
-            if (!KEEP_OOV || from != Lang.EN || to == Lang.EN || intimate || !EnSound.loaded) return emptyList()
-            return runCatching { EnSound.oovMask(text, enKeep()).second.map { it.second to it.second } }.getOrDefault(emptyList())
-        }
+        // 英语生词“X 翻译成 X”原样保留（KEEP_OOV）D-009W 交叉评审整句意思变差 46 句、变好 1 句，一直关着，第三轮排查 G8 删掉（与 new_words.py 一致）
 
         /** 不认术语表的模型用：新词换成普通说法 */
         /** 这段原文里有没有要按术语翻的新词（亲密模式关时成人向不算）：有就不交给不认术语表的快模型（与 new_words.has_hit 一致） */

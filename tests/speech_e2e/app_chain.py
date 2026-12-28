@@ -173,7 +173,9 @@ if os.environ.get("E2E_EN_FAST", "auto") == "auto":
 # （d011l-zh-noisy 扫门槛：真人 9.47/23.27/36.61 vs 全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。App: ModelCatalog.ZH_HIGH_QUIET_SNR_DB
 # D-014L 试过 float("inf")（一直 Qwen3，d014l-zh-high）：真人干净 10.2→8.7，但合成干净关键信息 85→81%（成人词同音错、数字写汉字）→ 保留 25
 ZH_HIGH_QUIET_SNR_DB = 25.0
-QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
+# D-035L 收尾（d035l-zh-high-quiet，7797 句）：安静时用的模型 SenseVoice → 小米 Zipformer，门槛仍 25 dB。
+# 真人 干净/外放/嘈杂：全 Qwen3 8.78/27.72/39.99 → 25 dB 换小米 8.08/27.54/39.60；合成 6.05/16.14/30.89 → 4.75/17.04/30.40。App: SpeechRecognizer.routed
+QUIET_TIER[("zh", "high")] = (M_XM_ZH, ZH_HIGH_QUIET_SNR_DB)
 # D-014L：韩语标准档安静时用 SenseVoice（快）、吵时 Cohere Nano；越南语两档安静时用 Zipformer（安静时它更准也更快）、吵时 Cohere。
 # App: ModelCatalog.KO_FAST_MIN_SNR_DB / VI_FAST_MIN_SNR_DB（门槛按 quiet_sweep 定）
 # 用户 12-23“吵的判定条件高一点”：30 → 25（数字见 ModelCatalog.KO_FAST_MIN_SNR_DB 注释）
@@ -303,7 +305,56 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     rec = _build_recognizer(d, lang, threads, assets, lid)
     if d.name == M_ZIP_VI:
         _split.add(id(rec))
+        _vn_check.add(id(rec))
+    if d.name == M_CHAOPHRAYA_TH and TH_SPACE_ON:
+        _th_space.add(id(rec))
     return rec
+
+
+_vn_check = set()   # 越南语快速档识别器（App: recognizeGated 里 pack == ASR_VI 才查 VnGhost）
+VN_FILLERS = {"đây", "đấy", "ờ", "ừm", "à", "em", "ơ"}
+
+
+_th_space = set()   # 泰语 Chao Phraya（App: recognizeGated 里 pack == ASR_TH 才按停顿补空格）
+TH_SPACE_ON = os.environ.get("E2E_TH_SPACE", "1") != "0"   # 对照：E2E_TH_SPACE=0 = 改之前
+TH_PAUSE_MS, TH_TOKEN_MIN = 250, 0.08
+
+
+def th_spaced(tokens, times, wav):
+    """ThaiSpacer.spaced（G2，12-27）：两个词元之间录音里停了 ≥250 ms 就补一个空格；对不上时返回 None 用原文"""
+    if not len(tokens) or len(tokens) != len(times):
+        return None
+    n = len(wav) // 160
+    if n < 10:
+        return None
+    x = np.asarray(wav[:n * 160], dtype=np.float64).reshape(n, 160)
+    e = 10 * np.log10((x ** 2).mean(axis=1) + 1e-10)
+    floor, peak = np.percentile(e, 10), np.percentile(e, 95)
+    quiet = e < floor + (peak - floor) * 0.25
+    need, out = TH_PAUSE_MS // 10, ""
+    for i, t in enumerate(tokens):
+        tok = t.replace("\u2581", " ")
+        if i > 0 and out and not out.endswith(" ") and not tok.startswith(" "):
+            a = min(max(int((times[i - 1] + TH_TOKEN_MIN) / 0.01), 0), n)
+            b = min(max(int(times[i] / 0.01), 0), n)
+            run = best = 0
+            for f in range(a, b):
+                run = run + 1 if quiet[f] else 0
+                best = max(best, run)
+            if best >= need:
+                out += " "
+        out += tok
+    return re.sub(" {2,}", " ", out).strip()
+
+
+def vn_ghost(text, seconds):
+    """VnGhost.isGhost（I3，12-27）：整段只有没意思的语气词（或只有符号），而且每秒不到 1.5 个词 → 当没人说话"""
+    if not text.strip():
+        return False
+    words = re.findall(r"[^\W_]+", unicodedata.normalize("NFC", text).lower())
+    if not all(w in VN_FILLERS for w in words):
+        return False
+    return len(words) / max(seconds, 0.3) < 1.5
 
 
 def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
@@ -489,7 +540,16 @@ def decode(rec, wav):
     if id(rec) in _split and len(wav) > 16 * SR:
         rs = [_decode(rec, wav[a:b]) for a, b in split_pieces(wav)]
         return " ".join(t.strip() for t, _ in rs if t.strip()), rs[0][1]
-    return _decode(rec, wav)
+    if id(rec) in _th_space:
+        s = rec.create_stream()
+        s.accept_waveform(SR, wav)
+        rec.decode_stream(s)
+        r = s.result
+        return (th_spaced(list(r.tokens), list(r.timestamps), wav) or r.text), ""
+    text, code = _decode(rec, wav)
+    if id(rec) in _vn_check and vn_ghost(text, len(wav) / SR):
+        return "", code
+    return text, code
 
 
 def _decode(rec, wav):
@@ -631,7 +691,7 @@ def quiet_pack(lang, x, tier="standard", raw=None, gain=1.0):
     q = QUIET_TIER.get((lang, tier))
     if q is None:
         return None
-    if lang in ("zh", "en"):   # 普通话高质量档仍只看整段信噪比（D-035L 定下新模型后一起重扫）；英语有自己的 EnFastRoute
+    if lang == "en":   # 英语有自己的 EnFastRoute；普通话高质量档 12-27 起（C6）和韩/越/老挝一样也看放大前
         raw, gain = None, 1.0
     return q[0] if quiet_enough(raw, gain, estimate_snr(x), q[1]) else None
 
@@ -732,26 +792,32 @@ class AutoGain:
     某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
     SPAN, MIN_WINDOWS = 250, 31
     TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 32.0, 0.011, 1.06, 1.6, 6
+    SILENT_START, SILENT, HUSH = 5e-5, 3e-5, 10   # 人声频段连着 HUSH 窗都不到这么响 = 没有声音，交出全 0（D-001D 12-27：模拟器麦克风的零星杂音放大 32 倍后被当成有人说话）；没听到过声音前按 SILENT_START，之后按 SILENT，免得误伤特别小声的话
     SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
     # 量音量只看人声频段（300–3400 Hz，两个二阶巴特沃斯，D-029L）：手机外放录到的低频杂音不该算成“说话有这么响”
     HP = ([0.9200661584291678, -1.8401323168583357, 0.9200661584291678], [1.0, -1.8337326589246477, 0.8465319747920235])
     LP = ([0.22711796393486466, 0.45423592786972933, 0.22711796393486466], [1.0, -0.2766646145182034, 0.185136470257662])
 
     def __init__(self):
-        self.rms, self.gain, self.quiet, self.base = [], 1.0, 0, 1.0
+        self.rms, self.gain, self.quiet, self.base, self.hush, self.heard = [], 1.0, 0, 1.0, self.HUSH, False
         self.z1, self.z2 = np.zeros(2), np.zeros(2)
         # AutoGain.snrDb（D-032L）：放大前、人声频段里最近 8 秒“说话那么响”的窗比最轻的窗高多少 dB；攒不够 1 秒时 None
         self.snr_db = None
+        self.want = 1.0   # 现在该有的倍数（AutoGain.head 用）
+        self.need = 1.0   # AutoGain.need：说话那么响的窗要放大多少倍（不封顶）
 
     def push(self, x):
         """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
         x = np.asarray(x, dtype=np.float32)
         full = float(np.float32(np.sqrt(np.mean(x.astype(np.float64) ** 2))))
         if full == 0.0:   # 全是 0 的窗（刚开麦）不算数
+            self.hush += 1
             return x
         y, self.z1 = _biquad(self.HP, x.astype(np.float64), self.z1)
         y, self.z2 = _biquad(self.LP, y, self.z2)
         r = float(np.float32(np.sqrt(np.mean(y ** 2))))
+        self.heard = self.heard or r >= self.SILENT_START
+        self.hush = self.hush + 1 if r < (self.SILENT if self.heard else self.SILENT_START) else 0
         self.rms.append(r)
         if len(self.rms) > self.SPAN:
             self.rms.pop(0)
@@ -759,10 +825,15 @@ class AutoGain:
         top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
         want = 1.0
         if len(self.rms) >= self.MIN_WINDOWS and top > 0:
-            want = max(min(self.TARGET / top, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+            self.need = self.TARGET / top
+            want = max(min(self.need, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
             self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
+        self.want = want
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
+        if self.hush > self.HUSH:
+            self.gain = 1.0
+            return np.zeros_like(x)
         g = 1.0 if self.quiet > self.HANG else self.base
         limited = full * g > self.LIMIT
         if limited:
@@ -819,7 +890,26 @@ def low_cut(x):
     return y.astype(np.float32)
 
 
-def auto_gain(x, boosts=None):
+HEAD_WINDOWS = 160   # AutoGain.HEAD_WINDOWS
+
+
+def level_head(raw, x, wants, now):
+    """AutoGain.head + SampleHistory.rewriteHead：切出一段时（[now] 采样），把开头 5 秒按那时该有的倍数一样大地放大，返回换好开头的 x"""
+    k = min(now // 512, HEAD_WINDOWS, len(wants))
+    want = wants[k - 1] if k else 1.0
+    if want <= 1:
+        return x
+    x = np.array(x, dtype=np.float32)
+    for i in range(0, k * 512, 512):
+        w = raw[i:i + 512]
+        if not x[i:i + 512].any():   # 当成没有声音、已经清零的窗
+            continue
+        g = max(min(want, AutoGain.LIMIT / max(float(np.sqrt(np.mean(w.astype(np.float64) ** 2))), 1e-7)), 1.0)
+        x[i:i + 512] = np.clip(w * g, -1, 1)
+    return x
+
+
+def auto_gain(x, boosts=None, needs=None, wants=None):
     """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身。
     boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。"""
     ag, out = AutoGain(), None
@@ -828,6 +918,10 @@ def auto_gain(x, boosts=None):
         y = ag.push(w)
         if boosts is not None:
             boosts.append(ag.base)
+            if needs is not None:
+                needs.append(ag.need)
+        if wants is not None:
+            wants.append(ag.want)
         if y is not w:
             if out is None:
                 out = np.array(x, dtype=np.float32)
@@ -897,6 +991,8 @@ def _make_vad(vad_model, silence, threshold=None):
 SMART_CUT = os.environ.get("E2E_SMART_CUT", "1") != "0"   # ConversationController.SMART_CUT（D-001D 按意思切段；=0 用原来按停顿切的做对照）
 SMART_LANGS = ("en", "zh")          # CutKit.supports
 SMART_QUIET_THRESHOLD = 0.42        # CutKit.threshold：小声录音、中文
+SMART_FAINT_THRESHOLD = 0.3         # CutKit.FAINT：很小声（AutoGain.need ≥ FAINT_NEED）
+FAINT_NEED = 80.0                   # AutoGain.FAINT_NEED
 _smart = {}
 
 
@@ -920,14 +1016,16 @@ def smart_segments(x, lang, rec, ends=None):
     if lang not in _smart:
         _smart[lang] = (sc.TenVad(), sc.CutRule(lang))
     vad, rule = _smart[lang]
-    boosts = []
+    boosts, needs, wants = [], [], []
     if LOW_CUT:
         x = low_cut(x)
-    x = np.asarray(auto_gain(x, boosts), dtype=np.float32)
+    raw = np.asarray(x, dtype=np.float32)
+    x = np.asarray(auto_gain(x, boosts, needs, wants), dtype=np.float32)
     if not boosts:
         return []
     usual = 0.42 if lang == "zh" else 0.5
-    probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]))
+    probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD)
 
     def hear(b, e):
         if e - b < SR // 10:
@@ -943,6 +1041,8 @@ def smart_segments(x, lang, rec, ends=None):
             continue
         near = last >= 0 and a - last < SR // 20
         lead = a if near or lang != "zh" else max(a - SR * 7 // 10, last, 0)   # 中文句子前面多带 0.7 秒（SmartLine.LEAD_TENTHS）
+        if a < HEAD_WINDOWS * 512 + 3 * SR:
+            x = level_head(raw, x, wants, int(now * SR))
         out.append({"core": x[lead:b], "before": x[max(a - 3 * SR, 0):a] if near else none,
                     "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why})
         last = b
@@ -972,6 +1072,9 @@ def decode_piece(rec, pack, lang, p, prev=""):
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
     t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev)
+    # 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过（两边都不算）：看着像漏了就单独再听一遍，补回来
+    if lang == "zh" and (sc.Heard.suspect(tokens, times, lo, lo + len(core) / SR) if len(before) else not t):
+        t = sc.Heard.refill(t, decode(rec, core)[0], prev if len(before) else "")
     return "" if xm_ghost(rec, t, core) else t
 
 
@@ -1263,6 +1366,34 @@ def _as_time(digits):
     return f"{h}:{m:02d}"
 
 
+# G5（12-27）：字母加数字的型号被念成单词（ET five T、MU five seven three five、SU seven Pro）→ ET5T、MU5735、SU7 Pro。
+# 只改三种：① 字母 + 一个数字词 + 单个大写字母；② 两到四个大写字母 + 两个以上数字词；③ 两到四个大写字母 + 一个数字词，
+# 后面是句末/标点或 Pro/Max/Plus 这类型号后缀。AD、PM、OK、TV、US 这类本身是词或缩写的不算（AD one 不改）。
+_MW = {"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+       "eight": "8", "nine": "9"}
+_MW1 = "(?:one|two|three|four|five|six|seven|eight|nine)"
+_MWN = "(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
+_MODEL_STOP_EN = {"AD", "BC", "AM", "PM", "OK", "TV", "US", "UK", "EU", "UN", "ID", "IT", "OR", "IN", "ON", "AT", "NO", "SO",
+                  "UP", "IS", "AS", "BY", "OF", "TO", "DO", "GO", "ME", "MY", "WE", "HE", "BE", "HI", "AN", "IF", "OH"}
+_MODEL_EN = re.compile(r"\b([A-Z]{1,4})[ -](" + _MW1 + r")[ -]([B-HJ-Z])\b(?!['’]\w)"
+                       r"|\b([A-Z]{2,4})[ -](" + _MW1 + r"(?:[ -]" + _MWN + r"){1,15})\b"
+                       r"|\b([A-Z]{2,4})[ -](" + _MW1 + r")(?=\s*(?:[.,!?;:]|$)|[ -](?:Pro|Max|Plus|Ultra|Mini|Lite|Turbo)\b)")
+
+
+def _models_en(t):
+    def rep(m):
+        g = m.groups()
+        if g[0]:
+            if g[0] in ("I", "A") or g[0] in _MODEL_STOP_EN:
+                return m.group(0)
+            return g[0] + _MW[g[1].lower()] + g[2]
+        k = 3 if g[3] else 5
+        if g[k] in _MODEL_STOP_EN:
+            return m.group(0)
+        return g[k] + "".join(_MW[w.lower()] for w in re.split(r"[ -]", g[k + 1]))
+    return _MODEL_EN.sub(rep, t)
+
+
 def english_fix(text):
     if not text:
         return text
@@ -1272,6 +1403,7 @@ def english_fix(text):
     for rx, rep in _MISHEARD:
         t = rx.sub(rep, t)
     t = _drop_echoes(t)
+    t = _models_en(t)
     if not any(c.isdigit() for c in t):
         return t
     times = []
@@ -1375,6 +1507,8 @@ def _post(text, lang, pack, ctx_hot=False):
     if lang == "zh" and t:
         # R87（用户 12-24）：中文里的数字统一显示成阿拉伯数字，各模型、两档都做（SpeechRecognizer.fixZh 最后一步，asr/ZhNumbers.kt）
         t = zh_numbers.normalize(t)
+    if lang == "ja" and t:
+        t = zh_numbers.models(t)   # G5：日语识别结果里的字母加汉字数字型号（M十六 → M16），ZhNumbers.out 同步
     return t
 
 
@@ -1385,7 +1519,8 @@ def is_no_speech(code):
 
 _FILLERS = {"嗯", "呃", "额", "唔", "恩", "啊", "哼", "嗯嗯", "啊啊", "呃呃", "え", "あ", "ん", "う", "えー", "あー", "うー", "んー",
             "ええと", "um", "uh", "hmm", "hm", "mm", "mhm", "erm", "er", "ah",
-            "그", "아", "어", "음", "으", "오", "흠", "에", "아아", "어어", "으음", "ừm", "ờm", "อืม", "เอ่อ", "อ่า", "ອືມ", "ເອີ"}
+            "그", "아", "어", "음", "으", "오", "흠", "에", "아아", "어어", "으음", "ừm", "ờm", "อืม", "เอ่อ", "อ่า", "ອືມ", "ເອີ",
+            "ээ", "эээ", "эм", "мм", "ммм", "хм", "гм"}
 
 
 def is_unclear(text):

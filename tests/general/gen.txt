@@ -1,0 +1,2 @@
+# 普通对话回归集加题（N1）：最后一行 = <文件名> per=<每方向句数> [dirs=…]，推送即跑 general-gen.yml
+cases_n1_daily per=200

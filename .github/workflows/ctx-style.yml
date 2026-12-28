@@ -1,0 +1,63 @@
+name: 混元带前文提示词 新旧写法对比（全方位再审查第 10 条）
+
+# App 的混元带前文用的是 HY-MT1.5 的写法（“参考上面的信息…”），模型是 Hy-MT3，官方写法是“【背景信息】…”。
+# 普通对话约 4100 句按 App 做法一句句翻（带前 2 句），两种写法译文不同的句子出盲评卷（不走 API，线程自己评，评完写 scores.json 再出报告）；
+# 成人用 tests/mt_big 两句以上的条目一句句翻，和参考比 chrF / 关键词（不送 API）；同时量每句耗时。
+# 改 tests/natural/ctx_style_run.txt 触发。结果提交到 test-records/natural-context/ctx-style/。
+on:
+  push:
+    branches: [ 'claude/project-thread-8xeymh' ]
+    paths: [ 'tests/natural/ctx_style_run.txt' ]
+permissions: { contents: write }
+concurrency: { group: ctx-style, cancel-in-progress: false }
+
+jobs:
+  tr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ en, ja, ko, vi, th ]
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+          gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf
+      - name: 翻译（两种写法）
+        run: python3 tests/natural/ctx_style.py run build-host/mt_cli model.gguf out/${{ matrix.lang }} --threads $(nproc) --langs ${{ matrix.lang }} --adult-max 200
+      - uses: actions/upload-artifact@v4
+        with: { name: "tr-${{ matrix.lang }}", path: out/ }
+
+  judge:
+    needs: tr
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sacrebleu
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'tr-*', path: parts/ }
+      - name: 合并、出卷子、出报告（盲评不走 API：用户 12-27 API 合计已超 182 美元，卷子由线程自己评）
+        run: |
+          R=test-records/natural-context/ctx-style; mkdir -p $R
+          python3 tests/natural/ctx_style.py merge $R parts/tr-*/*
+          python3 tests/natural/ctx_style.py report $R "混元带前文提示词新旧写法（云端运行 ${{ github.run_id }}）" | tee -a "$GITHUB_STEP_SUMMARY"
+          # 成人译文不进公开仓库，只留汇总
+          rm -f $R/adult.jsonl
+      - name: 结果提交进测试记录
+        if: always()
+        run: |
+          python3 tests/acceptance/redact.py --fix >/dev/null 2>&1 || true
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-records/natural-context/ctx-style; git diff --cached --quiet && exit 0
+          git commit -qm "混元带前文提示词新旧写法对比结果（云端运行 ${{ github.run_id }}）[skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*10)); done

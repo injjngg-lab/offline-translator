@@ -25,8 +25,8 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
     private val det = OrtModel(File(detDir, "model.onnx").path, threads)
     private val detMeta = runCatching { JSONObject(File(detDir, "meta.json").readText()) }.getOrDefault(JSONObject())
 
-    /** 一个识别模型：kind=pp（PP-OCR 格式，高 48，可先拉平）| lao | aster | vie */
-    private class Rec(val model: OrtModel, val kind: String, val chars: List<String>, val minW: Int, val flat: Boolean)
+    /** 一个识别模型：kind=pp（PP-OCR 格式，高 48，可先拉平）| lao | aster | vie；rtl=从右往左的文字（阿拉伯文，模型按画面从左到右出字，要倒回阅读顺序） */
+    private class Rec(val model: OrtModel, val kind: String, val chars: List<String>, val minW: Int, val flat: Boolean, val rtl: Boolean = false)
 
     private fun loadRec(d: File): Rec {
         val m = OrtModel(File(d, "model.onnx").path, threads)
@@ -37,7 +37,7 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
             File(d, "keys.txt").readLines().forEach { add(it) }
             if (kind == "pp") add(" ")   // PP-OCR 字表最后一类是空格
         }
-        return Rec(m, kind, ch, meta.optInt("min_w", 320), meta.optBoolean("flatten"))
+        return Rec(m, kind, ch, meta.optInt("min_w", 320), meta.optBoolean("flatten"), meta.optBoolean("rtl"))
     }
 
     private val main: Rec = loadRec(recDir)
@@ -200,7 +200,10 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
             val r = m.model.run(x, longArrayOf(n.toLong(), 3, 48, maxW.toLong())) ?: continue
             val t = r.second[1].toInt()
             val c = r.second[2].toInt()
-            idx.forEachIndexed { k, i -> res[i] = Ctc.decode(r.first, k * t * c, t, c, m.chars) }
+            idx.forEachIndexed { k, i ->
+                val d = Ctc.decode(r.first, k * t * c, t, c, m.chars)
+                res[i] = if (m.rtl) Rtl.logical(d.first) to d.second else d
+            }
             done += n
             onProgress?.invoke(done, crops.size)
         }
@@ -265,7 +268,10 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
             Lang.HI -> "ocr-rec-hi"
             Lang.LO -> "ocr-rec-lo"
             Lang.VI -> "ocr-rec-vi"  // 越南文：AsterNet（PP-OCRv6 字表缺一半带声调的越南字母）
-            else -> "ocr-rec-v6"   // 中、日、英、马来：PP-OCRv6 多语一体
+            // 阿拉伯文：PP-OCRv5 阿拉伯文（多语一体版没有阿拉伯字母；实拍街景 132 张字错 99.5%→7.8%，D-010P）
+            Lang.AR -> "ocr-rec-ar"
+            // 俄文按语言代码认（俄语线加的 Lang.RU）：PP-OCRv6 西里尔文小号（实拍小票 151 张 87.6%→12.0%，D-010P）
+            else -> if (lang.code == "ru") "ocr-rec-ru" else "ocr-rec-v6"   // 中、日、英、马来：PP-OCRv6 多语一体
         }
 
         /**

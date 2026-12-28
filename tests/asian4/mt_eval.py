@@ -32,7 +32,7 @@ def ctx_prompt(body_prefix, text, s, t, ctx_lines):
     if not ctx_lines:
         return body_prefix + prompts.base(text, s, t)
     return (body_prefix + "\n".join(ctx_lines) +
-            f"\n参考上面的信息，把下面的文本翻译成{prompts.LANGS[t][0]}，注意不需要翻译上文，也不要额外解释：\n{text}")
+            f"\n参考上面的信息，把下面的文本翻译成{prompts.LANGS[t][0]}{prompts.formality_note(s, t)}，注意不需要翻译上文，也不要额外解释：\n{text}")
 
 
 def plan_rows(lang):

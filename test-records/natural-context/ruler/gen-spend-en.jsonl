@@ -1,0 +1,10 @@
+{"t": "2026-12-27T05:38:37Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 10, "in": 420, "out": 1523, "usd_est": 0.0241}
+{"t": "2026-12-27T05:38:51Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 11, "in": 415, "out": 1479, "usd_est": 0.0234}
+{"t": "2026-12-27T05:39:04Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 12, "in": 409, "out": 1462, "usd_est": 0.0232}
+{"t": "2026-12-27T05:39:18Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 13, "in": 416, "out": 1518, "usd_est": 0.024}
+{"t": "2026-12-27T05:39:33Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 14, "in": 420, "out": 1655, "usd_est": 0.0261}
+{"t": "2026-12-27T05:39:49Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 15, "in": 415, "out": 1827, "usd_est": 0.0287}
+{"t": "2026-12-27T05:40:03Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 16, "in": 409, "out": 1430, "usd_est": 0.0227}
+{"t": "2026-12-27T05:40:15Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 17, "in": 416, "out": 1367, "usd_est": 0.0218}
+{"t": "2026-12-27T05:40:29Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 18, "in": 420, "out": 1464, "usd_est": 0.0232}
+{"t": "2026-12-27T05:40:44Z", "model": "claude-sonnet-5-6", "lang": "en", "batch": 19, "in": 415, "out": 1596, "usd_est": 0.0252}

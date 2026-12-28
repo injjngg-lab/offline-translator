@@ -27,7 +27,12 @@ jobs:
             sleep 60
           done
           echo "运行 $ID（$name）：$st / $concl，第 $att 次" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$st" = completed ] && [ "$concl" = failure ] && [ "$att" -lt "$MAX" ]; then
+          # 等的这会儿分支又推了新提交：旧的不用重跑，重跑还会把新提交的测试顶掉（同一分支只留最后启动的一次，12-27 PR 170 就这么被取消过）
+          read -r wf br num < <(gh api "repos/$R/actions/runs/$ID" --jq '"\(.workflow_id) \(.head_branch) \(.run_number)"')
+          newer=$(gh api -X GET "repos/$R/actions/workflows/$wf/runs" -f branch="$br" -f per_page=20 --jq "[.workflow_runs[] | select(.run_number > $num)] | length" || echo 0)
+          if [ "${newer:-0}" -gt 0 ]; then
+            echo "不重跑（分支上已有更新的 $newer 次运行）" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "$st" = completed ] && [ "$concl" = failure ] && [ "$att" -lt "$MAX" ]; then
             gh api -X POST "repos/$R/actions/runs/$ID/rerun-failed-jobs" && echo "已重跑失败的作业（第 $((att+1)) 次）" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "不重跑（没失败、被取消或已到次数上限）" | tee -a "$GITHUB_STEP_SUMMARY"

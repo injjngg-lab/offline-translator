@@ -1,0 +1,67 @@
+name: 专名“小模型本来就会”名单复查（N1）
+# rw12 出行句“明天去天坛”小模型译成 Tian Tan，而天坛在名单里不换。名单里的名字放进第三句出行说法再翻一遍，
+# 没译对的移出名单（改回按词表换）。改 tests/lexicon_ab/recheck.txt 触发；结果是产物 known-recheck（逐条结果 + 合并后的 lexicon_known.json），
+# 由会话取回后重建 proper_names.json / proper_names_asia.json（不自动改仓库）。
+on:
+  push:
+    paths: [ 'tests/lexicon_ab/recheck.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency:
+  group: known-recheck-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/12, 2/12, 3/12, 4/12, 5/12, 6/12, 7/12, 8/12, 9/12, 10/12, 11/12, 12/12]
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译快速小模型（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null
+      - name: 下载模型
+        run: gh release download model-mirror -R ${{ github.repository }} -p VoxNexus-MT-0.6B-Q4_0.gguf -O model.gguf
+      - name: 复查
+        run: |
+          s=$(echo "${{ matrix.shard }}" | tr / _)
+          VNX=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1)
+          python3 tests/lexicon_ab/run.py recheck "$VNX" model.gguf "rk-$s.jsonl" --shard ${{ matrix.shard }} --threads $(nproc)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "rk-${{ strategy.job-index }}", path: "rk-*.jsonl" }
+  merge:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'rk-*', path: rk, merge-multiple: true }
+      - name: 合并
+        run: |
+          python3 tests/lexicon_ab/run.py merge rk/*.jsonl | tee merge.txt
+          python3 - <<'P' | tee -a merge.txt >> "$GITHUB_STEP_SUMMARY"
+          import json, glob, collections
+          c = collections.Counter(); bad = collections.Counter()
+          for f in glob.glob("rk/*.jsonl"):
+              for l in open(f, encoding="utf-8"):
+                  r = json.loads(l); c[r["d"]] += 1; bad[r["d"]] += not r["ok"]
+          print("| 方向 | 复查 | 没译对（移出名单） |\n|---|---|---|")
+          for d in sorted(c): print(f"| {d} | {c[d]} | {bad[d]} ({100*bad[d]/c[d]:.1f}%) |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: known-recheck
+          path: |
+            rk/
+            merge.txt
+            tests/bench/lexicon_known.json

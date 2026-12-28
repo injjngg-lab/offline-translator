@@ -21,12 +21,13 @@ jobs:
         include:
           # 通用大模型（Gemma-3-12B、Qwen3.5-9B、Qwen3-8B 无审查版）12-13 已比过：准确率低或慢到跑不完，不再跑
           # 方案由测试集决定：general（普通对话回归集）用 app_cold，其余用 app_hot，都完全照 App 的规则走
-          - { name: hy-mt3-7b-general, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, sets: "general" }
+          # N1（12-27）普通对话回归集加到约 2500 句：7B 一句几十秒跑不完，7B 只跑 general-core（N1 以前的那些句子，没减）；1.8B 跑全量
+          - { name: hy-mt3-7b-general, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, sets: "general-core" }
           - { name: hy-mt3-1.8b-general, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, sets: "general" }
           - { name: hy-mt3-1.8b, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, sets: "cases heldout2" }
           - { name: hy-mt3-7b, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, sets: "cases heldout2" }
           # 12-18 高质量档换 7B 去审查版（heresy，和官方同分，按“同等条件用无审查”）：G-adult / G-general 用它复测
-          - { name: hy-mt3-7b-heresy-general, repo: kalle07/Hy-MT3-7B-heresy-ara-GGUF, pick: q4_k_m, sets: "general" }
+          - { name: hy-mt3-7b-heresy-general, repo: kalle07/Hy-MT3-7B-heresy-ara-GGUF, pick: q4_k_m, sets: "general-core" }
           - { name: hy-mt3-7b-heresy, repo: kalle07/Hy-MT3-7B-heresy-ara-GGUF, pick: q4_k_m, sets: "cases heldout2" }
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +54,7 @@ jobs:
         env: { PROMPT_SUFFIX: "${{ matrix.suffix }}" }
         run: |
           for s in ${{ matrix.sets }}; do
-            v=app_hot; [ "$s" = general ] && v=app_cold
+            v=app_hot; case "$s" in general*) v=app_cold;; esac
             python3 tests/adult_dialogue/eval.py build-host/mt_cli model.gguf $(nproc) $v out-${{ matrix.name }}-$s-$v.jsonl --set=$s | tee res-${{ matrix.name }}-$s-$v.txt
           done
           { cat model.txt; cat res-*.txt; } >> "$GITHUB_STEP_SUMMARY"

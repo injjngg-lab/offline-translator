@@ -21,11 +21,14 @@ data class UpdateInfo(
     val certSha256: String,
     /** APK 文件名（和 update.json 在同一个 release 下） */
     val apkName: String,
+    /** 联网翻译各家默认模型名（服务商 id → 模型名）；老的 update.json 没有就是空 */
+    val llmModels: Map<String, String> = emptyMap(),
 ) {
     /** 存到本地，进程被系统重启后还能认出“等着装的是哪个包”；[parse] 能原样读回 */
     fun toJson(): String = JSONObject()
         .put("versionCode", versionCode).put("versionName", versionName).put("sha", sha).put("builtAt", builtAt)
-        .put("size", size).put("sha256", sha256).put("certSha256", certSha256).put("apk", apkName).toString()
+        .put("size", size).put("sha256", sha256).put("certSha256", certSha256).put("apk", apkName)
+        .put("llmModels", JSONObject(llmModels as Map<*, *>)).toString()
 
     companion object {
         fun parse(json: String): UpdateInfo {
@@ -39,6 +42,9 @@ data class UpdateInfo(
                 sha256 = o.optString("sha256").lowercase(),
                 certSha256 = normalizeCert(o.optString("certSha256")),
                 apkName = o.optString("apk").ifBlank { "offline-translator.apk" },
+                llmModels = o.optJSONObject("llmModels")?.let { m ->
+                    m.keys().asSequence().mapNotNull { k -> m.optString(k).takeIf { it.isNotBlank() }?.let { k to it } }.toMap()
+                }.orEmpty(),
             )
         }
 

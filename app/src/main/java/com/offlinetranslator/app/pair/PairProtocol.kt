@@ -64,10 +64,22 @@ object PairProtocol {
 
     fun parseSay(raw: String): Said? = try {
         val o = JSONObject(raw)
-        if (o.optString("t") != "say") null
-        else Said(o.getLong("id"), o.getString("from"), o.getString("to"),
+        val from = o.optString("from"); val to = o.optString("to")
+        // 语言代码只许“zh”“en”“zh-TW”这种短写法：别的一律不认，免得怪字符串流进设置和朗读
+        if (o.optString("t") != "say" || !LANG_CODE.matches(from) || !LANG_CODE.matches(to)) null
+        else Said(o.getLong("id"), from, to,
             o.optString("src").take(MAX_SAID), o.optString("tr").take(MAX_SAID), o.optBoolean("done"))
     } catch (e: Exception) { null }
+
+    private val LANG_CODE = Regex("""^[a-z]{2,3}(-[A-Za-z]{2,4})?$""")
+
+    /** 主机发来的删除（没听清自动消失等）：返回那句的 id；不是删除返回 null */
+    fun parseDel(raw: String): Long? = try {
+        val o = JSONObject(raw)
+        if (o.optString("t") == "del") o.getLong("id") else null
+    } catch (e: Exception) { null }
+
+    fun isClear(raw: String): Boolean = try { JSONObject(raw).optString("t") == "clear" } catch (e: Exception) { false }
 
     /** 主机发来的（App 当对方时读）：hello 里的两种语言、msg 里的一句 */
     data class Hello(val guest: String, val host: String)
@@ -75,7 +87,8 @@ object PairProtocol {
 
     fun parseHello(raw: String): Hello? = try {
         val o = JSONObject(raw)
-        if (o.optString("t") == "hello") Hello(o.getString("guest"), o.getString("host")) else null
+        val g = o.optString("guest"); val h = o.optString("host")
+        if (o.optString("t") == "hello" && LANG_CODE.matches(g) && LANG_CODE.matches(h)) Hello(g, h) else null
     } catch (e: Exception) { null }
 
     fun parseLine(raw: String): Line? = try {
@@ -103,6 +116,12 @@ object PairProtocol {
  */
 class PairDiff(private val guestLang: () -> String) {
     private val sent = LinkedHashMap<Long, String>()
+    /** 开双机之前就有的气泡：一概不发（对方只看连上之后说的话） */
+    private val before = HashSet<Long>()
+
+    /** 开双机时调：把屏幕上已有的这些气泡记成“之前的”，之后 [update] 不发它们 */
+    @Synchronized
+    fun startAfter(existing: Collection<Long>) { sent.clear(); before.clear(); before.addAll(existing) }
 
     @Synchronized
     fun update(bubbles: List<PairProtocol.Bubble>): List<String> {
@@ -110,13 +129,14 @@ class PairDiff(private val guestLang: () -> String) {
         val now = HashSet<Long>(bubbles.size * 2)
         val g = guestLang()
         for (b in bubbles) {
+            if (b.id in before) continue
             now += b.id
             if (b.source.isBlank() && b.translation.isBlank()) continue
             val m = PairProtocol.msg(b, g)
             if (sent[b.id] != m) { sent[b.id] = m; out += m }
         }
         val gone = sent.keys.filter { it !in now }
-        if (gone.isNotEmpty() && now.isEmpty()) {
+        if (gone.isNotEmpty() && now.isEmpty() && bubbles.none { it.id in before }) {
             gone.forEach { sent.remove(it) }
             out += PairProtocol.clear()
         } else for (id in gone) { sent.remove(id); out += PairProtocol.del(id) }
@@ -130,4 +150,8 @@ class PairDiff(private val guestLang: () -> String) {
     /** 换了语言：大字小字要对调，下一次 [update] 全部重发 */
     @Synchronized
     fun reset() = sent.clear()
+
+    /** 结束双机：连“之前的”记录也清掉 */
+    @Synchronized
+    fun forget() { sent.clear(); before.clear() }
 }

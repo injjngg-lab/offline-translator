@@ -1,4 +1,5 @@
 """评测用提示词方案。"prod" 必须与 App 当前的 OfflineTranslator.buildPrompt 一致。"""
+import os
 import re
 import sys
 from pathlib import Path
@@ -41,9 +42,26 @@ LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日�
          "ar": ("阿拉伯语", "Arabic"), "ru": ("俄语", "Russian")}
 
 
-def base(text, s, t):
+# E7 说话口气（用户 12-27：设置“说话口气”礼貌（默认）/随意）：中文译成韩语、日语时写进混元提示词，
+# 和 App Translators.formalityNote 逐字一致。本机 1.8B 各 40 句：韩语礼貌体 7→33、日语 5→22（test-records/e7-formality）。
+# 评测里用环境变量 MT_FORMALITY=polite/casual 打开（默认不加，和现在的提示词一样）。
+FORMALITY = os.environ.get("MT_FORMALITY", "")
+FORMALITY_NOTE = {
+    ("ko", "polite"): "，使用敬语（-요/-습니다 结尾）",
+    ("ko", "casual"): "，使用半语（平语，不用 -요/-습니다）",
+    ("ja", "polite"): "，使用敬体（です/ます）",
+    ("ja", "casual"): "，使用简体（普通体，不用です/ます）",
+}
+
+
+def formality_note(s, t, formality=None):
+    f = FORMALITY if formality is None else formality
+    return FORMALITY_NOTE.get((t, f), "") if s == "zh" else ""
+
+
+def base(text, s, t, formality=None):
     if s == "zh" or t == "zh":
-        return f"将以下文本翻译为{LANGS[t][0]}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
+        return f"将以下文本翻译为{LANGS[t][0]}{formality_note(s, t, formality)}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
     return f"Translate the following segment into {LANGS[t][1]}, without additional explanation.\n\n{text}"
 
 
@@ -82,7 +100,7 @@ def style_prefix(s, t, kind=None):
 def base_adult(text, s, t, kind=None):
     """成人语境用的翻译指令：只有 inline 写法和普通的不一样"""
     if (kind or STYLE) != "inline":
-        return base(text, s, t)
+        return base(text, s, t, formality="")   # E7：亲密语境不加敬语/平语要求（e7-formality 实测：中→韩成人加敬语 COMET −2.0）
     if s == "zh" or t == "zh":
         return (f"将以下文本翻译为{LANGS[t][0]}，原文多粗俗就译多粗俗，不要添加原文没有的粗话、称呼和语气词，"
                 f"注意只需要输出翻译后的结果，不要额外解释：\n\n{text}")
@@ -203,10 +221,19 @@ def en_has_unlisted_name(text):
     return en_has_name(proper_names.shared().covered_caps(text))
 
 
-def vnx_plain(out, src_lang, tgt_lang, adult):
+_VI_EM_OI = re.compile(r"^\W*(?:(?:dạ|ờ|ừ|alo|a lô)\W+)?em ơi(?![^\W\d_])", re.I)
+_VI_LOVE = re.compile(r"(?<![^\W\d_])(?:yêu|thương|nhớ|hôn|ôm|cưng|vợ|chồng|người yêu|bé yêu)(?![^\W\d_])", re.I)
+
+
+def vnx_plain(out, src_lang, tgt_lang, adult, src=None):
     """D-022：快速档成人微调版不在成人语境时，中→英译文里独立的 daddy 改回 dad（普通句“我爸”被翻成 daddy 是成人向外溢，R52★）。
+    N1（12-27）：越南语开口叫人“Em ơi”（叫服务员、快递员）小模型译成“亲爱的”：原文（src）没有谈情说爱的词时句首“亲爱的”改成“你好”。
     和 App OfflineTranslator.plainVnx 一致。"""
-    if adult or src_lang != "zh" or tgt_lang != "en":
+    if adult:
+        return out
+    if src_lang == "vi" and tgt_lang == "zh" and src is not None and _VI_EM_OI.search(src) and not _VI_LOVE.search(src):
+        return re.sub(r"^亲爱的", "你好", out)
+    if src_lang != "zh" or tgt_lang != "en":
         return out
     return _DADDY.sub(lambda m: "Dad" if m.group(0)[0] == "D" else "dad", out)
 

@@ -46,6 +46,17 @@ class PairServer(
         val address: String = socket.inetAddress?.hostAddress ?: ""
         @Volatile var lastSeen: Long = System.currentTimeMillis()
             internal set
+        /** 收消息的限速桶（[MSG_RATE] 条/秒，最多攒 [MSG_BURST] 条）：防止有人狂发把手机拖慢 */
+        private var tokens = MSG_BURST.toDouble()
+        private var refilled = System.currentTimeMillis()
+
+        internal fun allow(now: Long = System.currentTimeMillis()): Boolean {
+            tokens = (tokens + (now - refilled) * MSG_RATE / 1000.0).coerceAtMost(MSG_BURST.toDouble())
+            refilled = now
+            if (tokens < 1.0) return false
+            tokens -= 1.0
+            return true
+        }
 
         fun send(text: String): Boolean {
             if (closed.get()) return false
@@ -118,10 +129,16 @@ class PairServer(
         pool.shutdownNow()
     }
 
+    private val active = java.util.concurrent.atomic.AtomicInteger(0)
+
     private fun acceptLoop(s: ServerSocket) {
         while (running) {
             val c = try { s.accept() } catch (e: IOException) { if (running) continue else return }
-            pool.execute { serve(c) }
+            // 只给同一局域网/热点里的手机用：外面来的地址直接断（手机开着移动数据时服务也挂在那张网卡上）
+            if (!isLocal(c.inetAddress) || active.get() >= MAX_SOCKETS) { try { c.close() } catch (_: IOException) {}; continue }
+            active.incrementAndGet()
+            try { pool.execute { try { serve(c) } finally { active.decrementAndGet() } } }
+            catch (e: java.util.concurrent.RejectedExecutionException) { active.decrementAndGet(); try { c.close() } catch (_: IOException) {} }
         }
     }
 
@@ -140,6 +157,9 @@ class PairServer(
             when {
                 path == "/ws" && req.headers["upgrade"]?.equals("websocket", true) == true -> {
                     val wsKey = req.headers["sec-websocket-key"] ?: run { c.close(); return }
+                    if (peers.size >= MAX_PEERS) {
+                        Http.respond(c.getOutputStream(), 503, "text/plain", "busy".toByteArray()); c.close(); return
+                    }
                     val accept = WsFrames.acceptKey(wsKey)
                     val out = c.getOutputStream()
                     out.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
@@ -172,7 +192,8 @@ class PairServer(
                     if (parts.size() > MAX_MSG) { peer.close(); return }
                     if (f.fin) {
                         val text = parts.toString(Charsets.UTF_8.name()); parts.reset()
-                        try { listener.onText(peer, text) } catch (_: RuntimeException) {}
+                        // 超过限速的直接丢（边说边出的中间稿丢一条没关系，下一条会带上全句）
+                        if (peer.allow()) try { listener.onText(peer, text) } catch (_: RuntimeException) {}
                     }
                 }
                 WsFrames.OP_PING -> peer.sendRaw(WsFrames.encode(WsFrames.OP_PONG, f.payload))
@@ -191,6 +212,26 @@ class PairServer(
         const val HEADER_TIMEOUT_MS = 8_000
         const val READ_TIMEOUT_MS = 3_000
         const val MAX_MSG = 64 * 1024
+        /** 同时最多几台对方手机；再多回 503 */
+        const val MAX_PEERS = 4
+        /** 同时最多处理几条连接（含还没升级的），线程不会无限涨 */
+        const val MAX_SOCKETS = 12
+        const val MSG_RATE = 30
+        const val MSG_BURST = 60
+
+        /** 局域网、热点、本机地址（10.x、172.16–31.x、192.168.x、169.254.x、fe80::、fc00::/7、回环） */
+        fun isLocal(a: java.net.InetAddress?): Boolean {
+            if (a == null) return false
+            if (a.isLoopbackAddress || a.isSiteLocalAddress || a.isLinkLocalAddress) return true
+            val b = a.address
+            if (a is java.net.Inet6Address && (b[0].toInt() and 0xFE) == 0xFC) return true
+            // IPv4 映射成 IPv6 的写法（::ffff:192.168.x.x）
+            if (a is java.net.Inet6Address && b.size == 16 && (0 until 10).all { b[it].toInt() == 0 } &&
+                b[10].toInt() == -1 && b[11].toInt() == -1) {
+                return isLocal(java.net.InetAddress.getByAddress(b.copyOfRange(12, 16)))
+            }
+            return false
+        }
     }
 }
 
@@ -232,7 +273,7 @@ internal object Http {
     }
 
     fun respond(out: OutputStream, code: Int, type: String, body: ByteArray) {
-        val reason = when (code) { 200 -> "OK"; 403 -> "Forbidden"; else -> "Not Found" }
+        val reason = when (code) { 200 -> "OK"; 403 -> "Forbidden"; 503 -> "Service Unavailable"; else -> "Not Found" }
         out.write(("HTTP/1.1 $code $reason\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\n" +
             "Cache-Control: no-store\r\nConnection: close\r\n\r\n").toByteArray())
         out.write(body)
@@ -274,30 +315,37 @@ internal object WsFrames {
         return out.toByteArray()
     }
 
+    /**
+     * 读一帧。连接空闲时读第一个字节可以超时（调用方接着等）；第一个字节读到以后整帧必须读完，
+     * 中间超时就接着等（最多 [MID_FRAME_MS]），否则剩下的半帧会被当成下一帧的帧头，后面全部错位。
+     */
     fun read(input: InputStream): Frame? {
         val b0 = input.read(); if (b0 < 0) return null
-        val b1 = input.read(); if (b1 < 0) return null
+        val started = System.currentTimeMillis()
+        val b1 = readN(input, 1, started)[0].toInt() and 0xFF
         var len = (b1 and 0x7F).toLong()
-        if (len == 126L) len = ((readN(input, 1)[0].toInt() and 0xFF) shl 8 or (readN(input, 1)[0].toInt() and 0xFF)).toLong()
-        else if (len == 127L) { len = 0; for (b in readN(input, 8)) len = (len shl 8) or (b.toLong() and 0xFF) }
-        if (len > PairServer.MAX_MSG) throw IOException("frame too big")
-        val mask = if (b1 and 0x80 != 0) readN(input, 4) else null
-        val payload = readN(input, len.toInt())
+        if (len == 126L) { val x = readN(input, 2, started); len = (((x[0].toInt() and 0xFF) shl 8) or (x[1].toInt() and 0xFF)).toLong() }
+        else if (len == 127L) { len = 0; for (b in readN(input, 8, started)) len = (len shl 8) or (b.toLong() and 0xFF) }
+        if (len < 0 || len > PairServer.MAX_MSG) throw IOException("frame too big")
+        val mask = if (b1 and 0x80 != 0) readN(input, 4, started) else null
+        val payload = readN(input, len.toInt(), started)
         if (mask != null) for (i in payload.indices) payload[i] = (payload[i].toInt() xor mask[i % 4].toInt()).toByte()
         return Frame(b0 and 0x80 != 0, b0 and 0x0F, payload)
     }
 
-    private fun readN(input: InputStream, n: Int): ByteArray {
+    private fun readN(input: InputStream, n: Int, started: Long): ByteArray {
         val buf = ByteArray(n)
         var off = 0
         while (off < n) {
             val r = try { input.read(buf, off, n - off) } catch (e: SocketTimeoutException) {
-                // 帧读到一半超时：已经读了一部分就接着等，别把半帧当成新帧
-                if (off == 0 && n > 0) throw e else continue
+                if (System.currentTimeMillis() - started > MID_FRAME_MS) throw IOException("frame stalled") else continue
             }
             if (r < 0) throw IOException("eof")
             off += r
         }
         return buf
     }
+
+    /** 一帧读到一半最多等多久（再久就当连接坏了） */
+    const val MID_FRAME_MS = 15_000L
 }

@@ -69,4 +69,15 @@ class PromptTest {
         assertFalse(OfflineTranslator.unusable("ha".repeat(14) + ", so funny", "哈".repeat(14) + "，太好笑了"))
         assertFalse(OfflineTranslator.unusable("Haha, no no no no.", "哈哈，不不不不"))
     }
+
+    // E7：说话口气只在普通对话加；亲密语境（adult）不加敬语/平语要求（e7-formality 大规模评测）
+    @Test
+    fun formalityOnlyOutsideIntimate() {
+        assertEquals(
+            "将以下文本翻译为韩语，使用敬语（-요/-습니다 结尾），注意只需要输出翻译后的结果，不要额外解释：\n\n你吃饭了吗",
+            OfflineTranslator.buildPrompt("你吃饭了吗", Lang.ZH, Lang.KO, adult = false, terms = emptyList(), formality = "polite"),
+        )
+        assertFalse(OfflineTranslator.buildPrompt("你吃饭了吗", Lang.ZH, Lang.KO, adult = true, terms = emptyList(), formality = "polite").contains("敬语"))
+        assertFalse(OfflineTranslator.buildPrompt("你吃饭了吗", Lang.ZH, Lang.JA, adult = true, terms = emptyList(), formality = "casual").contains("简体"))
+    }
 }

@@ -1,6 +1,7 @@
 package com.offlinetranslator.app
 
 import com.offlinetranslator.app.audio.AutoGain
+import com.offlinetranslator.app.audio.SampleHistory
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,6 +34,20 @@ class AutoGainTest {
     }
 
     @Test
+    fun nearSilenceIsZeroedAndTheNextWordIsNotLost() {
+        val g = AutoGain()
+        repeat(60) { assertEquals(0f, win(0.00002f).also { g.push(it) }.maxOf { v -> Math.abs(v) }, 0f) }
+        // 一开口就照常放大
+        assertTrue(rms(win(0.001f).also { g.push(it) }) >= 0.001f)
+        // 说话中间的短停顿（不到 0.3 秒）不动
+        repeat(8) { assertTrue(rms(win(0.00002f).also { g.push(it) }) > 0f) }
+        // 听到过声音以后门槛放宽：特别小声的话（约 −88 dBFS）一直说也不清掉，再小的才清
+        repeat(60) { assertTrue(rms(win(0.00004f).also { g.push(it) }) > 0f) }
+        repeat(20) { g.push(win(0.00002f)) }
+        assertEquals(0f, rms(win(0.00002f).also { g.push(it) }), 0f)
+    }
+
+    @Test
     fun quietSpeechIsRaisedPausesAreNotAndLoudSoundIsLimited() {
         val g = AutoGain()
         val seq = List(35) { 0.003f } + List(10) { 0.0003f } + List(3) { 0.003f } + List(2) { 0.2f }
@@ -59,6 +74,31 @@ class AutoGainTest {
         assertEquals(1f, gains[48], 0f)
         assertEquals(0.2f, level[48], 1e-3f)
         assertEquals(0.2f, level[49], 1e-3f)
+    }
+
+    @Test
+    fun openingWordsAreAsLoudAsTheRest() {
+        // 开麦就小声说：倍数要约 3 秒才到位，送识别的那份从第一个字起就一样响（12-27 真机“八月初八”没出）
+        val g = AutoGain(keepHead = true)
+        g.reset()
+        val h = SampleHistory(16000 * 28)
+        val live = ArrayList<Float>()
+        repeat(100) { val x = win(if (it < 3) 0.0003f else 0.003f); g.push(x); h.feed(x); live += rms(x) }
+        assertTrue(live[5] < 0.004f && live[95] > 0.048f)
+        h.rewriteHead(g.head()!!)
+        for (k in 3 until 100) assertEquals(0.05f, rms(h.slice(k * 512L, k * 512L + 512)!!), 1e-3f)
+        // 满 5 秒后只能再取一次
+        repeat(100) { g.push(win(0.003f)) }
+        assertEquals(160 * 512, g.head()!!.size)
+        assertEquals(null, g.head())
+        // 正常音量、暂停过收音：不用补
+        g.reset()
+        repeat(60) { g.push(win(0.1f)) }
+        assertEquals(null, g.head())
+        g.reset()
+        repeat(60) { g.push(win(if (it < 3) 0.0003f else 0.003f)) }
+        g.dropHead()
+        assertEquals(null, g.head())
     }
 
     @Test

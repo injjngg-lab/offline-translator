@@ -1,0 +1,542 @@
+{
+ "app（App 现在的选法）": {
+  "ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 99.5,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 100.0
+   }
+  },
+  "zh|ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 97.0,
+    "noisy": 88.9
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 96.7,
+    "noisy": 88.3
+   }
+  },
+  "ko": {
+   "real": {
+    "clean": 98.5,
+    "phone": 99.5,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 98.3,
+    "noisy": 98.3
+   }
+  },
+  "zh|ko": {
+   "real": {
+    "clean": 100.0,
+    "phone": 97.0,
+    "noisy": 88.9
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 96.7,
+    "noisy": 88.3
+   }
+  }
+ },
+ "app+whisper（G6 候选一）": {
+  "ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 99.0,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 98.3,
+    "noisy": 96.7
+   }
+  },
+  "zh|ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 98.5,
+    "noisy": 91.9
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 98.3,
+    "noisy": 91.7
+   }
+  },
+  "ko": {
+   "real": {
+    "clean": 99.0,
+    "phone": 100.0,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 98.3,
+    "noisy": 100.0
+   }
+  },
+  "zh|ko": {
+   "real": {
+    "clean": 100.0,
+    "phone": 97.0,
+    "noisy": 90.9
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 96.7,
+    "noisy": 90.0
+   }
+  }
+ },
+ "第三种标签算中文（G6 候选二）": {
+  "ja": {
+   "real": {
+    "clean": 99.5,
+    "phone": 96.5,
+    "noisy": 94.0
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 95.0,
+    "noisy": 88.3
+   }
+  },
+  "zh|ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 100.0
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 98.3
+   }
+  },
+  "ko": {
+   "real": {
+    "clean": 98.0,
+    "phone": 98.0,
+    "noisy": 98.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 96.7,
+    "noisy": 87.9
+   }
+  },
+  "zh|ko": {
+   "real": {
+    "clean": 100.0,
+    "phone": 97.0,
+    "noisy": 98.0
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 96.7,
+    "noisy": 95.0
+   }
+  }
+ },
+ "sv（改之前）": {
+  "ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 100.0
+   }
+  },
+  "zh|ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 96.5,
+    "noisy": 88.4
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 96.7,
+    "noisy": 85.0
+   }
+  },
+  "ko": {
+   "real": {
+    "clean": 99.0,
+    "phone": 100.0,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 98.3,
+    "noisy": 100.0
+   }
+  },
+  "zh|ko": {
+   "real": {
+    "clean": 100.0,
+    "phone": 96.5,
+    "noisy": 88.4
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 96.7,
+    "noisy": 85.0
+   }
+  }
+ },
+ "assisted（App 采用）": {
+  "ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 99.5,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 100.0
+   }
+  },
+  "zh|ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 97.0,
+    "noisy": 88.9
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 96.7,
+    "noisy": 88.3
+   }
+  },
+  "ko": {
+   "real": {
+    "clean": 98.5,
+    "phone": 99.5,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 98.3,
+    "noisy": 98.3
+   }
+  },
+  "zh|ko": {
+   "real": {
+    "clean": 100.0,
+    "phone": 97.0,
+    "noisy": 88.9
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 96.7,
+    "noisy": 88.3
+   }
+  }
+ },
+ "whisper": {
+  "ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 99.5,
+    "noisy": 100.0
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 98.3,
+    "noisy": 93.3
+   }
+  },
+  "zh|ja": {
+   "real": {
+    "clean": 97.5,
+    "phone": 88.0,
+    "noisy": 82.8
+   },
+   "synth": {
+    "clean": 90.0,
+    "phone": 85.0,
+    "noisy": 68.3
+   }
+  },
+  "ko": {
+   "real": {
+    "clean": 99.5,
+    "phone": 97.0,
+    "noisy": 92.8
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 95.0,
+    "noisy": 91.4
+   }
+  },
+  "zh|ko": {
+   "real": {
+    "clean": 97.5,
+    "phone": 88.0,
+    "noisy": 82.8
+   },
+   "synth": {
+    "clean": 90.0,
+    "phone": 85.0,
+    "noisy": 68.3
+   }
+  }
+ },
+ "whisper_strict": {
+  "ja": {
+   "real": {
+    "clean": 99.0,
+    "phone": 92.4,
+    "noisy": 89.9
+   },
+   "synth": {
+    "clean": 98.3,
+    "phone": 91.7,
+    "noisy": 81.7
+   }
+  },
+  "zh|ja": {
+   "real": {
+    "clean": 99.5,
+    "phone": 99.0,
+    "noisy": 97.5
+   },
+   "synth": {
+    "clean": 98.3,
+    "phone": 98.3,
+    "noisy": 93.3
+   }
+  },
+  "ko": {
+   "real": {
+    "clean": 97.5,
+    "phone": 85.4,
+    "noisy": 77.9
+   },
+   "synth": {
+    "clean": 93.3,
+    "phone": 71.7,
+    "noisy": 50.0
+   }
+  },
+  "zh|ko": {
+   "real": {
+    "clean": 100.0,
+    "phone": 99.0,
+    "noisy": 98.5
+   },
+   "synth": {
+    "clean": 98.3,
+    "phone": 100.0,
+    "noisy": 100.0
+   }
+  }
+ },
+ "hybrid": {
+  "ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 100.0
+   }
+  },
+  "zh|ja": {
+   "real": {
+    "clean": 99.5,
+    "phone": 95.5,
+    "noisy": 86.9
+   },
+   "synth": {
+    "clean": 98.3,
+    "phone": 95.0,
+    "noisy": 81.7
+   }
+  },
+  "ko": {
+   "real": {
+    "clean": 99.5,
+    "phone": 100.0,
+    "noisy": 99.5
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 98.3,
+    "noisy": 100.0
+   }
+  },
+  "zh|ko": {
+   "real": {
+    "clean": 100.0,
+    "phone": 96.0,
+    "noisy": 86.9
+   },
+   "synth": {
+    "clean": 98.3,
+    "phone": 96.7,
+    "noisy": 85.0
+   }
+  }
+ },
+ "hybrid_loose": {
+  "ja": {
+   "real": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 100.0
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 100.0
+   }
+  },
+  "zh|ja": {
+   "real": {
+    "clean": 97.5,
+    "phone": 86.5,
+    "noisy": 79.3
+   },
+   "synth": {
+    "clean": 90.0,
+    "phone": 83.3,
+    "noisy": 63.3
+   }
+  },
+  "ko": {
+   "real": {
+    "clean": 100.0,
+    "phone": 100.0,
+    "noisy": 100.0
+   },
+   "synth": {
+    "clean": 100.0,
+    "phone": 98.3,
+    "noisy": 100.0
+   }
+  },
+  "zh|ko": {
+   "real": {
+    "clean": 97.5,
+    "phone": 86.5,
+    "noisy": 79.3
+   },
+   "synth": {
+    "clean": 90.0,
+    "phone": 83.3,
+    "noisy": 63.3
+   }
+  }
+ },
+ "crop": {
+  "日语": {
+   "full": [
+    99.2,
+    200
+   ],
+   "2": [
+    95.5,
+    127
+   ],
+   "3": [
+    97.4,
+    141
+   ],
+   "4": [
+    98.6,
+    153
+   ],
+   "6": [
+    99.2,
+    172
+   ]
+  },
+  "中文（对日语）": {
+   "full": [
+    87.5,
+    207
+   ],
+   "2": [
+    60.0,
+    165
+   ],
+   "3": [
+    75.9,
+    173
+   ],
+   "4": [
+    83.1,
+    180
+   ],
+   "6": [
+    86.5,
+    188
+   ]
+  },
+  "韩语": {
+   "full": [
+    96.2,
+    194
+   ],
+   "2": [
+    93.3,
+    128
+   ],
+   "3": [
+    93.9,
+    141
+   ],
+   "4": [
+    95.7,
+    151
+   ],
+   "6": [
+    95.9,
+    169
+   ]
+  },
+  "中文（对韩语）": {
+   "full": [
+    87.5,
+    207
+   ],
+   "2": [
+    60.0,
+    165
+   ],
+   "3": [
+    75.9,
+    173
+   ],
+   "4": [
+    83.1,
+    180
+   ],
+   "6": [
+    86.5,
+    188
+   ]
+  }
+ }
+}
