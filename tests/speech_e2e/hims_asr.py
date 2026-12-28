@@ -417,6 +417,15 @@ cand("cohere2nano-en", ["en"], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcrib
 cand("cohere2nano-en-cap", ["en"], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {"en": "en"},
      "Cohere Transcribe 2.0 Nano int8 + App 的补长重解", dir="cohere2-nano", cap="app",
      inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"])
+# R115 印度口音英语（12-28）：现成的印度口音英语模型。①流式 Zipformer 66M（NPTEL 讲课 277 小时、Whisper 打的字幕微调，
+# 作者报 Svarah 28.0%（int8 贪心），Apache-2.0，sherpa 直接能跑）；②Whisper large-v3-turbo 印度口音微调（Common Voice
+# 印度口音，MIT，0.8B，手机上慢，只当“微调能好多少”的参照）。对照：同一批跑 App 现用的 voxnexus-en / cohere2-en-cap / cohere2nano-en-cap
+cand("zip-indian-en", ["en"], "online_zip", "hf:Akshatkasera007/STT-streaming-zipformer-indian-en", {"en": "en"},
+     "流式 Zipformer 66M 印度口音英语微调（NPTEL，chunk-64 int8）",
+     inc=[r"^encoder-.*chunk-64-.*\.int8\.onnx$", r"^decoder-.*chunk-64-.*\.int8\.onnx$",
+          r"^joiner-.*chunk-64-.*\.int8\.onnx$", r"^tokens\.txt$"])
+cand("whisper-turbo-inen", ["en"], "whisper", "whisper-hf:Tejveer12/Indian-Accent-English-Whisper-Finetuned", {"en": "en"},
+     "Whisper large-v3-turbo 印度口音微调（参照，手机慢）")
 # D-002E 快项：Unified 加英语成人词热词（束宽 4；包里没 bpe.vocab，用 fake_bpe_vocab 造）。看普通句错误率退多少、成人词听对多少
 cand("pk-unified-beam-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
      "Parakeet Unified 0.6B 束宽 4（热词对照）", dir="pk-unified-en", inc=ZIP_INC, beam=4)
@@ -1225,6 +1234,9 @@ def cmd_bench(a):
         d = models / c["opts"].get("dir", c["key"])
         k = c["key"] + (f"@连说{a.concat}句" if a.concat > 1 else "") + (f"@长对话{a.long_dlg}句" if a.long_dlg else "")   # 连说结果另记一个名字，不顶掉单句结果
         todo = [(x, cd) for x in items for cd in conds if (x["id"], cd) not in done[k]]
+        if a.budget_min:   # D-027E：有时间预算时打散语料顺序，超时停下也是各语料各条件按比例都有，不会整份语料没测
+            import zlib
+            todo.sort(key=lambda t: zlib.crc32(f'{t[0]["id"]}|{t[1]}'.encode()))
         if not todo:
             print(f"== {k} 已测完", flush=True)
             continue
