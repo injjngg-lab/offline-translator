@@ -199,6 +199,9 @@ class OnDeviceTest {
         // 设置里的英语识别开关（D-010L）：一律快速模型 / 一律抗噪模型都要能用
         val en = File(src, "en.wav")
         if (en.exists()) {
+            // 上面中日英三种识别模型都还在内存里，抗噪档再加载大号英语模型，6 GB 模拟器会被系统按内存杀掉（第八批连续四次）；
+            // App 里一次只留当前这对语言的模型，这里也先放掉再测两种模式
+            rec.release()
             for (mode in listOf(ModelCatalog.EnAsrMode.FAST, ModelCatalog.EnAsrMode.SENSEVOICE)) {
                 rec.enAsrMode = { mode }
                 val t = System.currentTimeMillis()
