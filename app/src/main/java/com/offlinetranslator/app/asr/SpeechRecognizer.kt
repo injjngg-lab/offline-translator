@@ -419,6 +419,8 @@ class SpeechRecognizer(
         if (lang == Lang.ZH && (if (before.isEmpty()) text.isBlank() else Heard.suspect(r.tokens, r.timestamps, from, from + core.size / 16000.0))) {
             text = Heard.refill(text, decode(pack, core, lang).text, if (before.isEmpty()) "" else prev)
         }
+        com.offlinetranslator.app.diag.AsrTrace.pieceCut(r.tokens, r.timestamps, if (before.isEmpty()) -1.0 else from + lag,   // 诊断记录（R115），只读
+            if (after.isEmpty()) Double.MAX_VALUE else from + core.size / 16000.0 + lag, before.size, core.size, after.size, text, prev)
         if (ghostZh(pack, text, core)) return ""
         return fixZh(cleanup(text, lang), lang, pack)
     }
@@ -767,7 +769,9 @@ class SpeechRecognizer(
         val rec = recognizerFor(pack, lang)
         lastModel = pack.id
         com.offlinetranslator.app.diag.LastUsed.step("识别 ${pack.id}${lang?.let { "@" + it.name } ?: ""}")
+        val t0 = System.nanoTime()
         val r = decodeWith(pack, rec, samples)
+        com.offlinetranslator.app.diag.AsrTrace.onDecoded(pack.id, lang?.code, samples.size, r.text, r.tokens, r.timestamps, t0)   // 诊断记录（R115），只读
         // D-001Y：韩语耳语 TinyASR 常整段不出字，换 SenseVoice 补听一遍；只在正式识别这条路补，草稿不拿识别锁、不能动共用的识别器（见 [TinyText.koNeedsRescue]）
         if (pack.id == ModelCatalog.ASR_KO_TINY.id && models.isInstalled(ModelCatalog.ASR_SENSEVOICE) &&
             TinyText.koNeedsRescue(r.text, samples.size.toDouble() / AudioCapture.SAMPLE_RATE, AudioSnr.estimate(samples))
