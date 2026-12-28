@@ -49,11 +49,39 @@
     "file": "supertonic-3.txt"
   },
   {
-    "name": "Matcha-TTS 中英文朗读模型（matcha-icefall-zh-en）+ Vocos 声码器",
-    "usage": "朗读：中文",
-    "license": "上游未声明许可",
-    "url": "https://modelscope.cn/models/dengcunqin/matcha_tts_zh_en_20251010",
-    "file": "matcha-zh-en.txt"
+    "name": "Piper 中文朗读模型小雅（zh_CN-xiao_ya-medium）",
+    "usage": "朗读：中文（训练数据仅限非商业使用）",
+    "license": "模型未单独声明许可；训练数据 BZNSYP 仅限非商业使用",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-xiao_ya-medium-int8",
+    "file": "piper-zh-xiaoya.txt"
+  },
+  {
+    "name": "MakHam 泰语朗读模型（PyThaiNLP）与 FastThaiG2P 读音词典",
+    "usage": "朗读：泰语",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/pythainlp/MakHamTTS",
+    "file": "makham-thai.txt"
+  },
+  {
+    "name": "VachanaTTS 泰语男声（th_m_1）",
+    "usage": "朗读：泰语男声（可选）",
+    "license": "MIT",
+    "url": "https://huggingface.co/VIZINTZOR/VachanaTTS",
+    "file": "vachana-thai.txt"
+  },
+  {
+    "name": "nano-edge-tts-standalone 英语朗读模型与读音转换数据",
+    "usage": "朗读：英语",
+    "license": "Apache-2.0（含 MIT、BSD-2 来源的数据）",
+    "url": "https://huggingface.co/drmhse/nano-edge-tts-standalone",
+    "file": "nano-edge-en.txt"
+  },
+  {
+    "name": "VietTiny-TTS 越南语朗读模型与读音词典",
+    "usage": "朗读：越南语",
+    "license": "Apache-2.0",
+    "url": "https://github.com/quzanh1130/VietTiny-TTS",
+    "file": "viettiny-vi.txt"
   },
   {
     "name": "Meta MMS 泰语朗读模型（MMS-TTS tha）",

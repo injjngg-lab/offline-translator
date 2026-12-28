@@ -121,4 +121,16 @@ class PreRollTest {
         p.onSpeechStart()
         assertEquals(5800L, p.fromFor(6200, 800))
     }
+
+    @Test
+    fun openingIsReplacedBeforeItIsHandedOver() {
+        val p = PreRoll(1000)
+        p.feed(FloatArray(1500) { 1f })
+        p.onSpeechStart()
+        p.feed(FloatArray(500) { 1f })
+        p.rewriteHead(FloatArray(1200) { 2f })
+        val out = p.extend(1400, FloatArray(600) { 1f })
+        assertEquals(1600, out.size)
+        for (i in out.indices) assertEquals(if (400 + i < 1200) 2f else 1f, out[i], 0f)
+    }
 }

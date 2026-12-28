@@ -129,6 +129,14 @@ jobs:
         run: |
           mkdir -p models
           curl -fsSL --retry 3 -o models/silero_vad.onnx "$B/silero_vad.onnx"
+          # TinyASR 不走 sherpa：用 App 同一份模型包和它自己的库（release model-mirror），同整链路测试
+          if echo ",$CANDS," | grep -q ",tiny-"; then
+            MM="https://github.com/${{ github.repository }}/releases/download/model-mirror"
+            mkdir -p models/tiny
+            for p in asr-tiny-thlo asr-tiny-ko; do curl -fsSL --retry 3 "$MM/$p.tar.bz2" | tar xj -C models && cp -n models/$p/* models/tiny/ && rm -rf models/$p; done
+            curl -fsSL --retry 3 "$MM/tinyasr-39021c5-linux-x64.tar.bz2" | tar xj
+            echo "TINYASR_LIB=$PWD/tinyasr-linux-x64/libtinyasr.so" >> "$GITHUB_ENV"
+          fi
           python3 tests/speech_e2e/hims_asr.py fetch --lang $L --group $G --cands "$CANDS" --models models --log fetch-$L-$G.jsonl
           du -sh models/* ; df -h /
       - name: 识别打分
