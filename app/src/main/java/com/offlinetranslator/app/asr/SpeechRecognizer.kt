@@ -220,8 +220,10 @@ class SpeechRecognizer(
                     if (cutting) (sameCut(samples) ?: heard(pack, lang, samples))
                     else when (val eng = draftRecognizer(pack, lang)) {
                         // D-005S 清单 D1：韩语、老挝语 TinyASR 草稿走流式会话，只推新来的录音（不裁头尾，开头要和上次对得上）
-                        // D1：流式草稿先只给韩语（本地真人录音量过：长段省 55%、错字更少）；老挝语还没量完，照旧整段重认
-                        is TinyEngine -> if (lang == Lang.KO) com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）") {
+                        // D1：流式草稿先给韩语（本地真人录音量过：长段省 55%、错字更少）；
+                        // D-001LO：老挝语也量了（真人录音 24 句三句连说，每段约 29 秒）：草稿用的处理器时间省 68%、最慢一拍 4.4→1.3 秒，
+                        // 说完那一刻草稿字错率 2.6→3.3%（只是草稿，正式识别不变）；单句（约 9 秒）省不到两成。泰语没量，照旧整段重认
+                        is TinyEngine -> if (lang == Lang.KO || lang == Lang.LO) com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）") {
                             com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[eng] ?: 1) { eng.draft(samples) }
                         } else decodeWith(pack, eng, AudioGate.trim(samples))
                         else -> decodeWith(pack, eng, AudioGate.trim(samples))
