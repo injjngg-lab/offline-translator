@@ -1,0 +1,54 @@
+name: 老挝语翻译扩大量（单句固定子集 + 对话题带前文）
+# D-001LO：老挝↔中两个方向，单句（tests/mt_big 固定小子集，普通/亲密各 250）和对话题（tests/natural/lao_dialogue_ctx.py，449 句）
+# 用现在的提示词重新翻一遍，译文逐条存成 artifact，再逐句看“整句意思对不对”。改 tests/natural/lao_meaning_run.txt 触发。
+on:
+  push:
+    branches: [ claude/project-thread-pfblih ]
+    paths: [ 'tests/natural/lao_meaning_run.txt' ]
+permissions: { contents: read }
+concurrency: { group: lao-meaning, cancel-in-progress: true }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: s-mi-lo2zh, model: milmmt, kind: single, arg: lo-zh }
+          - { name: s-mi-zh2lo, model: milmmt, kind: single, arg: zh-lo }
+          - { name: s-hy-lo2zh, model: hy18, kind: single, arg: lo-zh }
+          - { name: d-mi-lo2zh, model: milmmt, kind: dlg, arg: 'mi:lo-zh:0,mi:lo-zh:2' }
+          - { name: d-mi-zh2lo-0, model: milmmt, kind: dlg, arg: 'mi:zh-lo:0' }
+          - { name: d-mi-zh2lo-2, model: milmmt, kind: dlg, arg: 'mi:zh-lo:2' }
+          - { name: d-hy-lo2zh, model: hy18, kind: dlg, arg: 'hy:lo-zh:0,hy:lo-zh:5' }
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型
+        run: |
+          case "${{ matrix.model }}" in
+            hy18) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            milmmt) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf ;;
+          esac
+          ls -lh model.gguf
+      - name: 翻译
+        run: |
+          pip install -q pypinyin jieba 2>/dev/null || true
+          if [ "${{ matrix.kind }}" = single ]; then
+            eng=hy; [ "${{ matrix.model }}" = milmmt ] && eng=milmmt
+            python3 tests/mt_big/run_eval.py run $eng build-host/mt_cli model.gguf "out-${{ matrix.name }}.jsonl" --subset fixed --dirs ${{ matrix.arg }} --threads $(nproc)
+          else
+            python3 tests/natural/lao_dialogue_ctx.py build-host/mt_cli model.gguf "out-${{ matrix.name }}.json" '${{ matrix.arg }}' --threads $(nproc)
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "lao-meaning-${{ matrix.name }}", path: "out-*" }
