@@ -42,7 +42,9 @@ def cand_prompt(name, text, s, t):
     if name.startswith("index"):
         return f"请将以下{ct.HY_NAMES[s]}文本翻译为{ct.HY_NAMES[t]}，直接输出翻译结果，不要进行任何解释。\n\n{text}", False
     if name.startswith("mini"):
-        return f"Translate the following text into {tn}. Output only the translation:\n{text}", False
+        # 对话模板要带 enable_thinking=False（模型卡），llama.cpp 的简化模板带不上，自己拼：不然先“思考”几十秒还答错
+        return (f"<|im_start|>user\nTranslate the following text into {tn}. Output only the translation:\n{text}<|im_end|>\n"
+                f"<|im_start|>assistant\n<think>\n\n</think>\n\n"), True
     if name.startswith("tgemma"):
         sc, tc = EN_CODES.get(s, s), EN_CODES.get(t, t)
         return (f"You are a professional {sn} ({sc}) to {tn} ({tc}) translator. Your goal is to accurately convey the meaning and nuances of the "
@@ -53,11 +55,17 @@ def cand_prompt(name, text, s, t):
         return (f"<start_of_turn>instruction\nTranslate the user's text to {tn}.\nOutput format: JSON\n"
                 f"Provide the final translation immediately without any other text.<end_of_turn>\n<start_of_turn>source\n{src}<end_of_turn>\n"
                 f"<start_of_turn>translation\n"), True
+    if name.startswith("plamo"):   # PLaMo 3 Translate：和 tests/mt_big/run_eval.py 的 plamo 引擎同一个提示词（带普通术语）
+        sys.path.insert(0, str(ROOT / "tests/adult_dialogue"))
+        import prompts
+        return prompts.plamo_prompt(text, s, t, False), False
     raise SystemExit(f"不认识的候选：{name}")
 
 
 def cand_clean(name, out):
     out = re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()
+    if name.startswith("plamo"):   # 偶尔在开头带出标记残片
+        out = out.lstrip(">").lstrip()
     if name.startswith("rosetta"):
         m = re.search(r"\{.*\}", out, re.S)
         try:
@@ -114,7 +122,7 @@ def check():
 def tr(a):
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     dls = dialogues(set(a.langs.split(",")))
-    n = TURNS.get(a.engine, 0)
+    n = TURNS.get(a.engine, 0) if a.turns is None else a.turns   # --turns：量带几句前文合适（D-001KO）
     res = [[dict(r, hyp="") for r in d] for d in dls]
     ms, cnt = 0.0, 0
     if a.engine.startswith("cand:"):
@@ -283,6 +291,7 @@ def main():
     ap.add_argument("cmd", choices=["tr"]); ap.add_argument("engine", help="vnx | hy | cand:<候选名>")
     ap.add_argument("cli"); ap.add_argument("gguf"); ap.add_argument("out")
     ap.add_argument("--langs", default="en"); ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--turns", type=int, default=None)
     t0 = time.time()
     tr(ap.parse_args())
     print("用时", round(time.time() - t0), "秒")
