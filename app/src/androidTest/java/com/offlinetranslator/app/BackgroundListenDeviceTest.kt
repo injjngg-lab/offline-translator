@@ -15,6 +15,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -50,23 +51,40 @@ class BackgroundListenDeviceTest {
         }
     }
 
-    /** 送一段录音进对话流程，等译文出来，返回耗时（毫秒） */
+    /**
+     * 送一段录音进对话流程，等译文出来，返回耗时（毫秒）。
+     * 模拟器麦克风偶尔有杂音被当成“还有人在说”，这时送进去的录音按设计会并进上一个气泡，没有新的一条：
+     * 上一个气泡的原文、译文都变长了也算翻出来了（要的是后台识别、翻译都还在跑）。[hearing] 记下什么时候以为有人在说，查杂音用。
+     */
     private fun translateOnce(tag: String): Long = runBlocking {
         val c = app.controller
         val before = c.state.value.messages.size
+        val last = c.state.value.messages.lastOrNull()
+        val hearing = ArrayList<String>()
+        var heard = c.state.value.hearingSpeech
+        if (heard) hearing.add("0 开始前就是")
         val t = System.currentTimeMillis()
         c.submitAudio(Side.PARTNER, OnDeviceTest.readWav16k(wav))
         try {
             withTimeout(180_000) {
                 while (true) {
-                    val m = c.state.value.messages.drop(before).lastOrNull()
+                    val st = c.state.value
+                    if (st.hearingSpeech != heard) {
+                        heard = st.hearingSpeech
+                        hearing.add("${System.currentTimeMillis() - t} ${if (heard) "以为有人说" else "安静"}")
+                    }
+                    val m = st.messages.drop(before).lastOrNull()
                     if (m != null && (m.status == MsgStatus.DONE || m.status == MsgStatus.FAILED)) break
+                    val joined = st.messages.lastOrNull()?.takeIf { last != null && it.id == last.id && it.status == MsgStatus.DONE }
+                    if (joined != null && joined.source.length > last!!.source.length * 3 / 2 && joined.translation.length > last.translation.length * 3 / 2) {
+                        log("$tag 并进了上一个气泡（麦克风杂音：$hearing）")
+                        break
+                    }
                     delay(50)
                 }
             }
         } catch (e: TimeoutCancellationException) {
-            // 多半是麦克风自己先切出了一段（没人说话却当成有人说），送进去的录音并进了那一段，没有新的一条
-            throw AssertionError("$tag 等了 180 秒没有新的一条译文；送录音前 $before 条，现在：" +
+            throw AssertionError("$tag 等了 180 秒没有译文；送录音前 $before 条，以为有人在说：$hearing，现在：" +
                 c.state.value.messages.joinToString(" | ") { "#${it.id} ${it.status} ${it.source}→${it.translation}" }, e)
         }
         val ms = System.currentTimeMillis() - t
@@ -75,6 +93,14 @@ class BackgroundListenDeviceTest {
         assertEquals(m.error, MsgStatus.DONE, m.status)
         assertTrue("$tag 没译成中文：${m.translation}", m.translation.any { it in '一'..'鿿' })
         ms
+    }
+
+    /** 一条没过时收音还开着，前台服务会留到下一条测试，把下一条也带倒 */
+    @After
+    fun stopAfterEach() {
+        app.controller.stopListening()
+        val end = System.currentTimeMillis() + 15_000
+        while (ListenService.running && System.currentTimeMillis() < end) Thread.sleep(100)
     }
 
     private fun silencedNow(): Boolean? {

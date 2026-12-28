@@ -813,12 +813,15 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
-    /** 必须在 holdLock 里调用：按顺序念出压着的分句，并补存对话记录 */
-    private fun flushLocked(h: Hold) {
+    /**
+     * 必须在 holdLock 里调用：按顺序念出压着的分句，并补存对话记录。
+     * [takenBy] = 正要处理、会另起一个气泡的是第几段：它的草稿还挂在这个气泡后面，留给它识别完一次搬走（见 process，D-009D）
+     */
+    private fun flushLocked(h: Hold, takenBy: Int? = null) {
         if (h.committed.isNotEmpty() || h.chunks.isNotEmpty()) speechStartedId = h.msgId
         // 这一轮说完了（或下一段不并进来）：还接在后面的旧草稿收掉，免得留一截没人换的灰字
         val now = draftEpoch.get()
-        updateMessage(h.msgId) { if (DraftRules.staleOnRelease(it.tailEpoch, now)) it.dropTail() else it }
+        updateMessage(h.msgId) { if (DraftRules.staleOnRelease(it.tailEpoch, now, takenBy)) it.dropTail() else it }
         h.committed.forEach { speak(it, h.to, h.side, h.gen) }
         h.chunks.forEach { speak(it, h.to, h.side, h.gen) }
         h.committed.clear()
@@ -851,9 +854,9 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 新的一段话来了，取走压着的上一句（D-015 起在识别之前调用，好把前面几段的录音一起识别）：
      * 能合并（同一个人接着说的、期间没被打断、上一句已经译完、录音还留着）就返回 [Merge]，上一句压着的未定稿分句作废，
      * 由调用方把整轮重识别、重译；不能合并就把上一句的朗读放行，返回 null。没有压着的话也返回 null。
-     * [unclear] 为 true（这一段没听清）时一律不合并。
+     * [unclear] 为 true（这一段没听清）时一律不合并。[epoch] = 这是第几段话。
      */
-    private fun takeMergeable(side: Side, from: Lang, unclear: Boolean = false, speaker: Int? = null): Merge? =
+    private fun takeMergeable(side: Side, from: Lang, epoch: Int, unclear: Boolean = false, speaker: Int? = null): Merge? =
         synchronized(holdLock) {
             val h = hold
             if (h == null) {
@@ -869,7 +872,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 ) {
                     Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending)
                 } else {
-                    flushLocked(h)
+                    flushLocked(h, takenBy = epoch)
                     null
                 }
             }
@@ -2889,7 +2892,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     // 旁听区分说话人：先看这段是谁说的，换了人就不并进上一个气泡
                     voiceEmb = seg.voice?.let { runCatching { it.await() }.onFailure { e -> rethrowIfStopped(e) }.getOrNull() }
                     voiceDecision = voiceEmb?.let { speakers.classify(it, seg.samples.size / AudioCapture.SAMPLE_RATE.toDouble()) }
-                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang, speaker = voiceDecision?.label) else { releaseHold(); null }
+                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang, seg.epoch, speaker = voiceDecision?.label) else { releaseHold(); null }
                     val e = takeEarly(seg, null)
                     val m = merge
                     if (m != null) {
@@ -2934,7 +2937,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     val who = if (lang == settings.myLang) Side.ME else Side.PARTNER
                     val single = SpeechHold.joinRecognized(texts, lang) { SpeechRecognizer.isUnclear(it) }
                     // 判断出是谁、听清了，再看能不能并进压着的上一句；能并就整轮重识别
-                    val m = if (seg.more.isEmpty()) takeMergeable(who, lang, SpeechRecognizer.isUnclear(single)) else { releaseHold(); null }
+                    val m = if (seg.more.isEmpty()) takeMergeable(who, lang, seg.epoch, SpeechRecognizer.isUnclear(single)) else { releaseHold(); null }
                     merge = m
                     if (m != null) {
                         val window = synchronized(holdLock) { m.turn.peekWindow(samples, ov) }
@@ -2950,6 +2953,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                 // 上一句已经被取来准备并句（hold 取走了）：它译好、显示过的内容照常存进对话记录，不跟着这次识别出错一起丢（审查 A9）
                 saveMergedPending(merge)
                 releaseHold()
+                // 这段的草稿可能还挂在上一个气泡后面等着搬过来：没人来换了，收掉
+                clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
                 markFailed(seg.id, e, tr("识别失败，请再说一遍"))
                 return
             }
