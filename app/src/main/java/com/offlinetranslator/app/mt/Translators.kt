@@ -58,7 +58,8 @@ const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表
  * 边出边显示的译文用 streamSafe：末尾没出完的数字先压着不送，已经显示的字不回头改；整句出完再统一一遍。
  */
 internal object ZhOut {
-    fun finish(to: Lang, text: String): String = com.offlinetranslator.app.asr.ZhNumbers.out(to, text)
+    /** 译文收尾：中文数字统一写法（R87）；中文、日文译文里的半角标点换全角（D-001JP，[CjkPunct]） */
+    fun finish(to: Lang, text: String): String = CjkPunct.fix(to, com.offlinetranslator.app.asr.ZhNumbers.out(to, text))
 
     /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
     fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =
@@ -77,10 +78,11 @@ internal object ZhOut {
     }
 
     fun partial(to: Lang, onPartial: (String) -> Unit): (String) -> Unit {
+        if (to == Lang.JA) return { cur -> onPartial(CjkPunct.fix(to, cur)) }   // 草稿和定稿同一种标点，免得说完再跳
         if (to != Lang.ZH) return onPartial
         var last = ""
         return { cur ->
-            val shown = runCatching { com.offlinetranslator.app.asr.ZhNumbers.streamSafe(cur) }.getOrDefault(cur)
+            val shown = CjkPunct.fix(to, runCatching { com.offlinetranslator.app.asr.ZhNumbers.streamSafe(cur) }.getOrDefault(cur))
             if (shown.isNotEmpty() && shown != last) { last = shown; onPartial(shown) }
         }
     }

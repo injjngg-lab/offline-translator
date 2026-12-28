@@ -192,8 +192,9 @@ class VnxRunner:
 
 
 def finish(out, tgt):
-    """App ZhOut.finish：中文译文里的数字统一成阿拉伯数字（R87）"""
+    """App ZhOut.finish：中文译文里的数字统一成阿拉伯数字（R87）；中文、日文译文半角标点换全角（D-001JP，CjkPunct）"""
+    import cjk_punct
     if tgt != "zh":
-        return out
+        return cjk_punct.fix(out, tgt)
     import zh_numbers
-    return zh_numbers.normalize(out)
+    return cjk_punct.fix(zh_numbers.normalize(out), tgt)
