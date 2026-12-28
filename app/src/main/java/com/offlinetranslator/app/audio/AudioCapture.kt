@@ -631,7 +631,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                         onSegment(if (head != null) head + full else full)
                     }
                 }
-                v.reset()
+                tracks.reset()
             }
             diag.end()
             if (speaking) runCatching { onSpeechEnd() }

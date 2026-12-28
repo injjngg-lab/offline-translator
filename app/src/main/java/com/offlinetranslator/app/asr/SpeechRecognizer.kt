@@ -1170,7 +1170,7 @@ class SpeechRecognizer(
                 a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS
         }
 
-        private val HAN = Regex("[\\u4e00-\\u9fff]")
+        private val HAN_CHAR = Regex("[\\u4e00-\\u9fff]")
         private val EN_WORD = Regex("[a-z']+")
         private fun asianTag(code: String) = "ja" in code || "ko" in code
 
@@ -1179,14 +1179,14 @@ class SpeechRecognizer(
          * Python 对照：tests/speech_e2e/app_chain.py 的 few_han / latin_only / more_english
          */
         fun fewHan(code: String, text: String, seconds: Float): Boolean =
-            asianTag(code) || HAN.findAll(text).count() <= maxOf(2f, 2.5f * seconds)
+            asianTag(code) || HAN_CHAR.findAll(text).count() <= maxOf(2f, 2.5f * seconds)
 
         /** 判成中文，出的却全是英文（两个词以上） */
-        fun latinOnly(text: String): Boolean = !HAN.containsMatchIn(text) && Regex("[A-Za-z]{2,}").findAll(text).count() >= 2
+        fun latinOnly(text: String): Boolean = !HAN_CHAR.containsMatchIn(text) && Regex("[A-Za-z]{2,}").findAll(text).count() >= 2
 
         /** 英语的快模型认出的词比汉字多：算英语 */
         fun moreEnglish(code: String, text: String, english: String): Boolean {
-            val han = HAN.findAll(text).count()
+            val han = HAN_CHAR.findAll(text).count()
             val words = EN_WORD.findAll(english.lowercase()).count()
             return words >= 1 && (asianTag(code) || han <= 2 || han < words)
         }
