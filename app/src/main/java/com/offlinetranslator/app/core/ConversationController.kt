@@ -3562,6 +3562,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 供自动化截图使用：直接显示一组示例对话 */
     fun showDemoMessages(list: List<Message>) = _state.update { it.copy(messages = list) }
 
+    /** 整机测试用：放掉已加载的翻译模型（下次翻译时照常重新加载），给只测识别的测试腾内存（模拟器只有 6 GB） */
+    internal fun releaseTranslators() = offline.release()
+
     fun release() {
         stopListening()
         earRoute.unwatch()

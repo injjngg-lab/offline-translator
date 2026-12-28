@@ -199,6 +199,9 @@ class OnDeviceTest {
         // 设置里的英语识别开关（D-010L）：一律快速模型 / 一律抗噪模型都要能用
         val en = File(src, "en.wav")
         if (en.exists()) {
+            // 上面中日英三种识别模型都还在内存里，抗噪档再加载大号英语模型，6 GB 模拟器会被系统按内存杀掉（第八批连续四次）；
+            // App 里一次只留当前这对语言的模型，这里也先放掉再测两种模式
+            rec.release()
             for (mode in listOf(ModelCatalog.EnAsrMode.FAST, ModelCatalog.EnAsrMode.SENSEVOICE)) {
                 rec.enAsrMode = { mode }
                 val t = System.currentTimeMillis()
@@ -886,6 +889,9 @@ class OnDeviceTest {
         scenario("change_1000", 1000, 20, 1200)
         scenario("change_2000", 2000, 20, 1200)
         photo.close()
+        // 拍照翻译借对话页的翻译模型翻菜单，测完放掉：后面 c_recognizeRealSpeech 自己再建一份识别器，
+        // 模拟器只有 6 GB，翻译模型还占着时那一项会被系统按内存杀掉（第八批完整测试连续三次）
+        app.controller.releaseTranslators()
         log("LIVE_POWER_JSON $out")
         // 对着同一张菜单：只该认 1–2 次（不重复认，省电的关键）
         val still = out.getJSONObject("still")
