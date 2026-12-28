@@ -501,6 +501,8 @@ class OfflineTranslator(
         val userFast = settings.preferFastMt   // 用户在设置里自己选了“翻译优先速度（快模型）”
         val rough = asDraft && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         if (rough) return true   // 草稿：只要小模型在就用它（没下载时 vnxModel 给 0，照旧混元）
+        // D-001KO：说话口气选了“随意”，中→韩、中→日的定稿交混元——口气只写得进混元提示词，小模型一律出敬语，等于设置没生效；草稿照旧小模型
+        if (casualNeedsMain(from, to, settings.formality, adult)) return false
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
         if (adult && !userFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
@@ -1286,6 +1288,10 @@ class OfflineTranslator(
          * 大规模评测（云端运行 52136774890，中→韩/中→日 各 500 句，混元 1.8B）：普通句 COMET 韩 81.8→81.8、日 82.1→81.3（参考多是字幕平语），
          * 成人原创 韩 84.9→82.9、日 85.5→84.9，每句慢 3～25%（提示词长一截）→ 亲密语境（adult）不加。
          */
+        /** D-001KO：选了“随意”时这句定稿要不要交混元（[formalityNote] 有话可写的方向；亲密语境本来就不加口气要求，不改道） */
+        fun casualNeedsMain(from: Lang, to: Lang, formality: String, adult: Boolean): Boolean =
+            !adult && formality == "casual" && formalityNote(from, to, formality).isNotEmpty()
+
         fun formalityNote(from: Lang, to: Lang, formality: String): String = if (from != Lang.ZH) "" else when (to to formality) {
             Lang.KO to "polite" -> "，使用敬语（-요/-습니다 结尾）"
             Lang.KO to "casual" -> "，使用半语（平语，不用 -요/-습니다）"
