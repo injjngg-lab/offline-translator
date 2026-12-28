@@ -1711,6 +1711,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint(), draft = true)
         // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
         draftStats[epoch]?.model = if (side != null) recognizer.lastDraftModel else recognizer.lastModel
+        // 发热方案 A（D-009S）：吵时英语草稿只有 Nano 核过的那截拿去翻，小模型补的尾巴只显示
+        val settled = if (side != null) recognizer.draftVerified else null
         if (lang == Lang.HI || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
@@ -1725,7 +1727,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
         else dir in ModelCatalog.VNX_DIRECTIONS || dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         synchronized(d) {
-            val todo = d.live.feed(names.apply(raw, from))
+            val shownRaw = names.apply(raw, from)
+            val todo = d.live.feed(shownRaw, settled?.let { names.apply(it, from) } ?: shownRaw)
             if (quick) {
                 d.fixedTodo.addAll(todo.fixed)
                 if (todo.tail.isNotEmpty()) d.tailTodo = todo.tail

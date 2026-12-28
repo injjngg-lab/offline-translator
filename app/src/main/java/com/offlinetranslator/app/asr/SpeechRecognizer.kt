@@ -201,18 +201,37 @@ class SpeechRecognizer(
         com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, alive) }
 
     private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, alive: () -> Boolean): String {
+        draftVerified = null
         // 草稿用自己的一份识别器（1 个线程）和自己的锁：准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。
         // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
         // 说完后全部定稿 日 18→12 秒、中 10～12→3～5 秒；D-025L 起默认打开。
         if (separateDraft) {
             // D-007E（长段线查 4e3b1e7 真机：开口到出字 1.0→2.1 秒）：小声/吵时快模型草稿认不出字（段前 4 秒仍为空 30%），
             // 英语放大超过 4 倍或正式识别正走抗噪模型时，草稿改用 Cohere Nano（2 线程；云端 4 秒录音 0.4 秒、8 秒 0.9 秒，2B 太慢不用）
-            noisyEnDraftPack(lang, samples)?.let { nano ->
-                lastDraftModel = nano.id
-                val r = synchronized(noisyDraftLock) { if (!alive()) return ""; decodeOnce(recognizerFor(nano, lang, noisyDraftCache, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
-                return cleanup(r.text, lang)
-            }
+            val nanoPack = noisyEnDraftPack(lang, samples)
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
+            if (nanoPack != null) {
+                // 发热方案 A（用户 12-28 同意，D-009S）：小模型那份（切段刚认过）每拍照出字，Nano 只在说完小半句或每 1.5 秒核一遍。
+                // 小模型没下载、给不出字（太小声认不出）时照旧每拍用 Nano
+                val vnx = if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE)
+                    screenFirst { draftLock.withLock {
+                        if (!alive()) return ""
+                        if (cutting) (sameCut(samples) ?: heard(pack, lang, samples)) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples))
+                    } }.let { cleanup(it.text, lang) }
+                else ""
+                val mix = noisyMix
+                synchronized(mix) { mix.begin(samples) }
+                val check = vnx.isBlank() || synchronized(mix) { mix.shouldCheck(samples, vnx) }
+                if (!check) {
+                    lastDraftModel = pack.id + "+Nano核过"
+                    return synchronized(mix) { draftVerified = mix.verified; mix.compose(vnx) }
+                }
+                lastDraftModel = nanoPack.id
+                val r = synchronized(noisyDraftLock) { if (!alive()) return ""; decodeOnce(recognizerFor(nanoPack, lang, noisyDraftCache, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
+                val nano = cleanup(r.text, lang)
+                if (vnx.isBlank()) { draftVerified = null; return nano }
+                return synchronized(mix) { mix.checked(samples, nano, vnx); draftVerified = mix.verified; mix.compose(vnx) }
+            }
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
                 val r = screenFirst { draftLock.withLock {
@@ -356,6 +375,14 @@ class SpeechRecognizer(
         private set
     @Volatile var lastDraftModel: String? = null
         private set
+    /**
+     * 最近一次草稿里 Nano 核过的那截（发热方案 A，D-009S）：不是 null 时，草稿译文只翻这截，后面小模型的尾巴只显示不翻。
+     * null = 这次草稿整段都由同一个模型认（照旧）。同一时间只做一拍草稿，调用方认完马上读。
+     */
+    @Volatile var draftVerified: String? = null
+        private set
+    /** 吵时英语草稿“小模型出字 + Nano 核”的这一段状态 */
+    private val noisyMix = NoisyDraftMix()
 
     /**
      * 草稿和切段共用这一份快识别器，锁按先来后到（公平锁）：普通锁不排队，切段在后台一连串地认（停顿打分、看草稿、下刀前复核），
