@@ -62,7 +62,7 @@ def scene(lang, text, rng):
 
 def main():
     rng = random.Random(20261225)
-    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": [], "turn": [], "two": [], "refill": [], "suspect": []}
+    res = {"cuts": [], "end": [], "pause": [], "prosody": [], "vad": [], "turn": [], "two": [], "refill": [], "suspect": [], "tail": []}
     for lang, texts in SCRIPT.items():
         rule = sc.CutRule(lang)
         for i, text in enumerate(texts):
@@ -141,6 +141,20 @@ def main():
         times = sorted(round(rng.uniform(0, lo + 3), 2) for _ in range(n))
         tokens = [rng.choice(["好", "吧", "，", "▁", "a"]) for _ in times]
         res["suspect"].append({"tokens": tokens, "times": times, "lo": lo, "hi": lo + 2, "out": sc.Heard.suspect(tokens, times, lo, lo + 2)})
+    # 段尾停在哪个字：刀和识别时刻差一格、连着听漏了句尾一个字
+    for k in range(160):
+        text = rng.choice(["店要关门了你快点走吧", "你是新来的吗第二件事", "谢谢你先走吧我等等", "he left early. You can go now"])
+        zh = " " not in text
+        words = list(text) if zh else text.split()
+        cut = rng.randrange(2, len(words) - 1)
+        times = [round(0.25 * i, 3) for i in range(len(words))]
+        said, hi = ("" if zh else " ").join(words[:cut]), round(times[cut] + rng.choice([-0.3, -0.14, -0.06, -0.02, 0.02, 0.06, 0.14]), 3)
+        if rng.random() < 0.3:
+            del words[cut - 1], times[cut - 1]
+        tokens, sure = words if zh else ["▁" + w for w in words], rng.random() < 0.7
+        prev = rng.choice(["", said[:1]])
+        res["tail"].append({"zh": zh, "tokens": tokens, "times": times, "hi": hi, "prev": prev, "said": said, "sure": sure,
+                            "out": sc.Heard.within(tokens, times, -1.0, hi, zh, prev, said, sure)})
     assert all(math.isfinite(v) for r in res["vad"] for v in r)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))

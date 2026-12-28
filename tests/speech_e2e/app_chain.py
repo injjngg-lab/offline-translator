@@ -1132,9 +1132,9 @@ def smart_segments(x, lang, rec, ends=None):
         text, tokens, times, tag = _words(rec, x[b:e])
         return ("", [], []) if "nospeech" in tag else (text, tokens, times)
 
-    out, last = [], -1
+    out, last, saids = [], -1, []
     none = np.zeros(0, np.float32)
-    for f, t, now, why in sc.run(x, probs, lang, hear, rule):
+    for n, (f, t, now, why) in enumerate(sc.run(x, probs, lang, hear, rule, saids=saids)):
         a, b, keep = max(int(f * SR), 0), min(int(t * SR), len(x)), why == "sentence" or why.startswith("long")
         if b <= a:
             continue
@@ -1143,7 +1143,7 @@ def smart_segments(x, lang, rec, ends=None):
         if a < HEAD_WINDOWS * 512 + 3 * SR:
             x = level_head(raw, x, wants, int(now * SR))
         out.append({"core": x[lead:b], "before": x[max(a - 3 * SR, 0):a] if near else none,
-                    "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why})
+                    "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why, "said": saids[n]})
         last = b
         if ends is not None:
             ends.append(int(now * SR))
@@ -1170,7 +1170,8 @@ def decode_piece(rec, pack, lang, p, prev=""):
     if "nospeech" in tag:
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
-    t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev)
+    t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev,
+                        p.get("said", ""), p.get("why") == "sentence")
     # 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过（两边都不算）：看着像漏了就单独再听一遍，补回来
     if lang == "zh" and (sc.Heard.suspect(tokens, times, lo, lo + len(core) / SR) if len(before) else not t):
         t = sc.Heard.refill(t, decode(rec, core)[0], prev if len(before) else "")

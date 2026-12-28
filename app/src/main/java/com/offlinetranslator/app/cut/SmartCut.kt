@@ -21,8 +21,9 @@ class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?
 
         /**
          * 只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字。[byChar] = 中文按字；
-         * [prev] = 紧挨着的前一段已经认出来的文字：切口上的词两边各认一次，时刻差一点就会两边都留或两边都剪，拿它对一下 */
-        fun within(tokens: Array<String>, times: FloatArray, lo: Double, hi: Double, byChar: Boolean, prev: String = ""): String {
+         * [prev] = 紧挨着的前一段已经认出来的文字：切口上的词两边各认一次，时刻差一点就会两边都留或两边都剪，拿它对一下；
+         * [said] = 下刀前这一段单独认出来的文字，段尾停在哪个字按它对（[tail]）；[sure] = 草稿和它的最后一个字是一样的 */
+        fun within(tokens: Array<String>, times: FloatArray, lo: Double, hi: Double, byChar: Boolean, prev: String = "", said: String = "", sure: Boolean = false): String {
             val words = ArrayList<Pair<StringBuilder, Double>>()
             for (i in 0 until min(tokens.size, times.size)) {
                 val raw = tokens[i].replace('▁', ' ')
@@ -31,10 +32,32 @@ class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?
                 if (glue && words.isNotEmpty()) words.last().first.append(raw) else words.add(StringBuilder(raw) to times[i].toDouble())
             }
             var from = words.indexOfFirst { it.second >= lo }.let { if (it < 0) words.size else it }
-            val to = words.indexOfFirst { it.second >= hi }.let { if (it < 0) words.size else it }
+            var to = words.indexOfFirst { it.second >= hi }.let { if (it < 0) words.size else it }
+            var more = ""
+            if (from < to && said.isNotBlank()) tail(words, to, hi, byChar, said, sure).let { to = it.first; more = it.second }
             if (from in 1 until to && prev.isNotBlank()) from = seam(words.map { it.first.toString() }, from, to, byChar, prev)
-            return words.subList(minOf(from, to), to).joinToString("") { it.first }.replace(SPACES, " ").trim()
+            val text = words.subList(minOf(from, to), to).joinToString("") { it.first }.replace(SPACES, " ").trim()
+            return if (more.isEmpty() || text.isEmpty()) text else text.trimEnd { it in PUNCT } + more
         }
+
+        /**
+         * 这段到第几个词为止。一直说着话切开时，刀离下一句第一个字常常只有 0.02 秒，而识别给的时刻一格是 0.04 秒，
+         * 换一截录音再认差一格，下一句的头一个字就算进这一段（12-28 真机中文包 18 刀里 4 刀：“收摊了你。｜你莽撞的…”）。
+         * 下刀前这一段单独认过一遍，它停在哪个字就到哪个字：只挪紧贴着刀的那一个。
+         * 后一半 = 连着听时漏掉、单独听和草稿都有的最后一个字（“接盘侠吗”的“吗”），只有中文补。
+         */
+        private fun tail(words: List<Pair<StringBuilder, Double>>, to: Int, hi: Double, byChar: Boolean, said: String, sure: Boolean): Pair<Int, String> {
+            fun unit(i: Int) = words.getOrNull(i)?.let { CutRule.split(it.first.toString(), byChar).joinToString("") }.orEmpty()
+            val p = CutRule.split(said, byChar)
+            val last = p.lastOrNull() ?: return to to ""
+            if (unit(to - 1) == last) return to to ""
+            if (to >= 2 && unit(to - 2) == last && hi - words[to - 1].second < NEAR) return to - 1 to ""
+            if (to < words.size && unit(to) == last && words[to].second - hi < NEAR) return to + 1 to ""
+            if (byChar && sure && p.size >= 2 && unit(to - 1) == p[p.size - 2]) return to to last
+            return to to ""
+        }
+        /** 离刀不到这么近（秒）的字才挪 */
+        private const val NEAR = 0.1
 
         /**
          * 这段从第几个词开始：开头的词前一段末尾已经有了、而录音里只说了一遍 → 去掉；前一段到不了这里、中间漏了一个词 → 补上。

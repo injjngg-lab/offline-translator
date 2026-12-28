@@ -2619,7 +2619,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
             // 按意思切出来的（字幕，[captionLine]）：切口两侧多带声音一起听再按时刻剪，切口上的字不丢
             if (piece != null && !accurate && x.first == Lang.ZH && x.second.isNotBlank() && (piece.before.isNotEmpty() || piece.after.isNotEmpty())) {
-                x = x.first to recognizer.recognizePiece(x.first, piece.before, piece.samples, piece.after, prev).ifBlank { x.second }
+                x = x.first to recognizer.recognizePiece(x.first, piece.before, piece.samples, piece.after, prev, piece.said, piece.sure).ifBlank { x.second }
             }
             x
         } }
@@ -2843,7 +2843,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 识别一段话：按意思切的段连同两侧多带的声音一起听（[prev] = 前面已经显示的原文，个别模型去重用） */
     private fun recognizeSegment(lang: Lang, seg: Segment, prev: String): String =
-        seg.smart?.let { recognizer.recognizePiece(lang, it.before, seg.samples, it.after, prev) } ?: recognizer.recognize(lang, seg.samples)
+        seg.smart?.let { recognizer.recognizePiece(lang, it.before, seg.samples, it.after, prev, it.said, it.sure) } ?: recognizer.recognize(lang, seg.samples)
 
     /** 这段的结尾像不像停在半句上（是就把最后半句单独分一片，下一段来了好接着一起翻） */
     private fun openEnded(seg: Segment, lang: Lang, heard: String): Boolean =

@@ -238,6 +238,15 @@ class SmartCutMirrorTest {
     }
 
     @Test
+    fun pieceTailMatchesPython() {
+        for (c in root.getJSONArray("tail").objects()) {
+            val got = Heard.within(c.getJSONArray("tokens").strings().toTypedArray(), c.getJSONArray("times").floats(), -1.0, c.getDouble("hi"),
+                c.getBoolean("zh"), c.getString("prev"), c.getString("said"), c.getBoolean("sure"))
+            assertEquals(c.toString(), c.getString("out"), got)
+        }
+    }
+
+    @Test
     fun sentenceEndModelMatchesPython() {
         for (c in root.getJSONArray("end").objects()) {
             val p = rule(c.getString("lang")).model.probs(c.getJSONArray("before").strings(), c.getJSONArray("after").strings())

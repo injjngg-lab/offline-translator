@@ -144,8 +144,9 @@ class Heard:
         return Heard(text, [w for w in out if w[0]], sound)
 
     @staticmethod
-    def within(tokens, times, lo, hi, by_char, prev=""):
-        """只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字；prev = 紧挨着的前一段的文字，切口上的词拿它对一下"""
+    def within(tokens, times, lo, hi, by_char, prev="", said="", sure=False):
+        """只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字；prev = 紧挨着的前一段的文字，切口上的词拿它对一下；
+        said = 下刀前这一段单独认出来的文字，段尾按它对；sure = 它的最后一个字和草稿一样"""
         words = []
         for k, at in zip(tokens, times):
             raw = k.replace("▁", " ")
@@ -156,9 +157,29 @@ class Heard:
                 words.append([raw, at])
         first = next((i for i, w in enumerate(words) if w[1] >= lo), len(words))
         end = next((i for i, w in enumerate(words) if w[1] >= hi), len(words))
+        more = ""
+        if first < end and said.strip():
+            end, more = Heard._tail(words, end, hi, by_char, said, sure)
         if 0 < first < end and prev.strip():
             first = Heard._seam([w for w, _ in words], first, end, by_char, prev)
-        return re.sub(r"\s+", " ", "".join(w for w, _ in words[first:end])).strip()
+        text = re.sub(r"\s+", " ", "".join(w for w, _ in words[first:end])).strip()
+        return text.rstrip("。？！?!，,、；：;.…") + more if more and text else text
+
+    @staticmethod
+    def _tail(words, end, hi, by_char, said, sure):
+        """这段到第几个词为止、末尾要补哪个字：刀离下一句第一个字常常不到识别时刻的一格，按单独听这一段停在哪个字对（Heard.tail）"""
+        def unit(i):
+            return "".join(split_units(words[i][0], by_char)) if 0 <= i < len(words) else ""
+        p = split_units(said, by_char)
+        if not p or unit(end - 1) == p[-1]:
+            return end, ""
+        if unit(end - 2) == p[-1] and hi - words[end - 1][1] < 0.1:
+            return end - 1, ""
+        if unit(end) == p[-1] and words[end][1] - hi < 0.1:
+            return end + 1, ""
+        if by_char and sure and len(p) >= 2 and unit(end - 1) == p[-2]:
+            return end, p[-1]
+        return end, ""
 
     @staticmethod
     def _seam(words, first, end, by_char, prev):
@@ -467,6 +488,7 @@ class SmartCut:
         self.wait, self.pause_asked, self.pause_no, self.next_draft, self.epoch, self.draft_busy, self.long_asked = -1.0, False, 0, 0.0, 0, False, -1.0
         self.rejected, self.long_spots, self.long_next, self.recent = deque(maxlen=32), [], 0, []
         self.doubt, self.text_of = False, -1
+        self.said, self.long_said = "", ""   # 回头切的这一刀左边单独认出来是什么字；只在 cut 回调里有意义
         self.missed = {}   # 打分还没回来就又开口的停顿：编号 → (停在哪, 停了多久, 又开口的时刻, 那时说了多少)
 
     def window(self, prob):
@@ -616,7 +638,11 @@ class SmartCut:
             whole = heard is not None and self.rule.finished(heard.text)
             if whole and not self.long_spots and self.tail and self.rule.units(heard.text)[-1] != self.tail:
                 whole = False   # 草稿和单独听左半句，句尾的字对不上：多半漏字、听错了，先不切
+            if whole:
+                self.said = heard.text
             if self.long_spots:
+                if self.long_next == 0:
+                    self.long_said = heard.text if heard else ""
                 self.long_next += 1
                 if whole:
                     self._deliver(at, True, "long-sentence")
@@ -624,6 +650,7 @@ class SmartCut:
                     n = self.long_spots[self.long_next][0]
                     self.ask(("check", self.open, n, self.epoch, n))
                 else:
+                    self.said = self.long_said
                     self._deliver(self.long_spots[0][0], True, "long-sentence")
             elif whole:
                 self._deliver(at, True, "sentence")
@@ -654,6 +681,7 @@ class SmartCut:
             self.open = -1.0
         if (had >= self.MIN_SPEECH or keep) and at - start >= 0.25:
             self.cut(start, at, keep, why)
+        self.said = ""
 
     def _spots(self, words, heard_to, must):
         r, out = self.rule, []
@@ -685,11 +713,12 @@ class SmartCut:
         return out
 
 
-def run(x, probs, lang, recognize, rule=None, turn=None, pace=None):
-    """整段录音从头跑到尾，识别当作马上出结果。turn = 停顿处只听声音打分（[TurnSense.score]，不识别）；pace = 切得快慢（SmartCut.CAPTION）。返回 [(从, 到, 下刀时刻, 原因)]（秒）"""
+def run(x, probs, lang, recognize, rule=None, turn=None, pace=None, saids=None):
+    """整段录音从头跑到尾，识别当作马上出结果。turn = 停顿处只听声音打分（[TurnSense.score]，不识别）；pace = 切得快慢（SmartCut.CAPTION）。返回 [(从, 到, 下刀时刻, 原因)]（秒）；
+    saids 给一个列表时依次记下每段下刀前单独认出来的文字（没有就是空）"""
     rule = rule or CutRule(lang)
     scorer, todo, cuts = PauseScorer(rule), deque(), []
-    c = SmartCut(rule, todo.append, lambda b, e, keep, why: cuts.append((b, e, c.now, why)), lambda lo, hi, w: quietest(x, lo, hi, w),
+    c = SmartCut(rule, todo.append, lambda b, e, keep, why: (cuts.append((b, e, c.now, why)), saids.append(c.said) if saids is not None else None), lambda lo, hi, w: quietest(x, lo, hi, w),
                  lambda h, o, e: scorer.score(h, o, e, lambda: x[max(0, int((e - 4) * RATE)):int(e * RATE)]), pace=pace)
     for p in probs:
         c.window(p)

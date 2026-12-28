@@ -184,6 +184,23 @@ class SentenceJoinTest {
         assertEquals("没有前文照旧", "we have two", cut("on the bright side, we have two", 4.0, ""))
     }
 
+    /** 真机中文包 12-28：下一句第一个字粘在段尾、“吗”掉到下一段。时刻是真录音里量出来的（句子换成自己编的） */
+    @Test
+    fun pieceEndsWhereItWasHeardAlone() {
+        fun end(text: String, gap: Double, hi: Double, said: String, sure: Boolean = true) =
+            Heard.within(text.map { it.toString() }.toTypedArray(), FloatArray(text.length) { (it * gap).toFloat() }, -1.0, hi, true, "", said, sure)
+        // “你”的时刻只比刀早 0.02 秒
+        assertEquals("店要关门了", end("店要关门了你快点走", 0.2, 1.02, "店要关门了"))
+        assertEquals("离刀远的不动", "店要关门了你", end("店要关门了你快点走", 0.2, 1.15, "店要关门了"))
+        assertEquals("时刻晚了一格的补回来", "店要关门了", end("店要关门了你快点走", 0.2, 0.78, "店要关门了"))
+        assertEquals("连着听漏了句尾的字", "你是新来的吗", end("你是新来的第二件事", 0.2, 1.0, "你是新来的吗"))
+        assertEquals("和草稿对不上的不补", "你是新来的", end("你是新来的第二件事", 0.2, 1.0, "你是新来的吗", sure = false))
+        assertEquals("叠字不动", "谢谢", end("谢谢你先走吧", 0.2, 0.38, "谢谢"))
+        assertEquals("没单独听过照旧", "店要关门了你", end("店要关门了你快点走", 0.2, 1.02, ""))
+        assertEquals("The shop is closing.", Heard.within(arrayOf("▁The", "▁shop", "▁is", "▁closing", ".", "▁You", "▁can"),
+            floatArrayOf(0f, 0.3f, 0.6f, 0.9f, 1.2f, 1.28f, 1.5f), -1.0, 1.3, false, "", "The shop is closing."))
+    }
+
     @Test
     fun missingPauseScoreStillCuts() {
         val why = ArrayList<String>()

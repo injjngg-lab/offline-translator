@@ -33,7 +33,10 @@ class SmartPiece(
     val lang: String? = null,
     /** 开头紧挨着上一段（[before] 也可能是隔了一小会儿、同一种语言的上一段） */
     val near: Boolean = before.isNotEmpty(),
-)
+) {
+    /** [said] 的最后一个字和草稿对过，是一样的（[SmartCut.Kind.CHECK]） */
+    val sure: Boolean get() = why == "sentence"
+}
 
 /**
  * 两种语言轮流说、不知道是谁在说（连续对话）：边听边认语种，用那种语言的切段规则；停顿前后换了语言就切开（[SmartCut.Kind.SWITCH]）。

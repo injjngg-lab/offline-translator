@@ -366,10 +366,10 @@ class SpeechRecognizer(
     /**
      * 按意思切出来的一段的正式识别（D-001D）：模型照平时的规则选。模型给得出词的时刻时，连同两侧多带的声音 [before]、[after] 一起听，
      * 再按时刻只留这一段的字，切口上的词拿前面的文字 [prev] 对一下——不丢半个，也不重复；给不出时刻的（Cohere 等）：按空格分词的语言带上切口前 2 秒，
-     * 和前面的文字 [prev] 比着去掉重复的词；其余只听这一段。
+     * 和前面的文字 [prev] 比着去掉重复的词；其余只听这一段。[said]、[sure] 见 [Heard.within]。
      */
     @Synchronized
-    fun recognizePiece(lang: Lang, before: FloatArray, core: FloatArray, after: FloatArray, prev: String): String {
+    fun recognizePiece(lang: Lang, before: FloatArray, core: FloatArray, after: FloatArray, prev: String, said: String = "", sure: Boolean = false): String {
         if (before.isEmpty() && after.isEmpty()) return recognize(lang, core)
         val pack = quietPackFor(lang, core) ?: routed(lang, core, effectivePackFor(lang))
         if (ModelCatalog.asrKind(pack) !in WORD_TIME_KINDS) {
@@ -390,7 +390,7 @@ class SpeechRecognizer(
         val lag = if (lang == Lang.EN) 0.27 else 0.0
         val from = before.size / 16000.0
         var text = Heard.within(r.tokens, r.timestamps, if (before.isEmpty()) -1.0 else from + lag,
-            if (after.isEmpty()) Double.MAX_VALUE else from + core.size / 16000.0 + lag, lang == Lang.ZH, prev)
+            if (after.isEmpty()) Double.MAX_VALUE else from + core.size / 16000.0 + lag, lang == Lang.ZH, prev, said, sure)
         // 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过：看着像漏了就单独再听一遍，补回来（约一成多的段）
         if (lang == Lang.ZH && (if (before.isEmpty()) text.isBlank() else Heard.suspect(r.tokens, r.timestamps, from, from + core.size / 16000.0))) {
             text = Heard.refill(text, decode(pack, core, lang).text, if (before.isEmpty()) "" else prev)
