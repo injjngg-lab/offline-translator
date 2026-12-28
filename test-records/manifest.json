@@ -1325,6 +1325,24 @@
   "size": 3116,
   "updated_at": "2026-12-28T17:43:26Z"
  },
+ "ja-chain-d001jp/d002jp-ja-mt-plamo-context.jsonl.gz": {
+  "file": "d002jp-ja-mt-plamo-context.jsonl.gz",
+  "local": true,
+  "size": 57075,
+  "updated_at": "2026-12-28T20:24:34Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-mt-plamo-kansai.jsonl": {
+  "file": "d002jp-ja-mt-plamo-kansai.jsonl.gz",
+  "local": true,
+  "size": 28441,
+  "updated_at": "2026-12-28T20:24:34Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-zh-general-app-route.jsonl": {
+  "file": "d002jp-ja-zh-general-app-route.jsonl.gz",
+  "local": true,
+  "size": 78738,
+  "updated_at": "2026-12-28T20:24:34Z"
+ },
  "lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-blame.json": {
   "file": "lexicon-judge-d009w-r2-blame-blame.json",
   "local": true,

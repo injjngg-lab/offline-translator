@@ -64,6 +64,9 @@
 
 | 指标 | 数值 | 轮次 | 日期 |
 |---|---|---|---|
+| ja_zh_fast_mt_vnx_ctx2_ms | 291 ms | D-002JP | 2026-12-28 |
+| ja_zh_fast_mt_plamo_ctx2_ms | 447 ms | D-002JP | 2026-12-28 |
+| ja_zh_fast_mt_plamo_ctx0_ms | 372 ms | D-002JP | 2026-12-28 |
 | ja_turn_reasr_total_win20_ms | 2408 ms | D-001JP | 2026-12-28 |
 | ja_turn_reasr_total_win10_ms | 1538 ms | D-001JP | 2026-12-28 |
 | ja_turn_reasr_last_win20_ms | 395 ms | D-001JP | 2026-12-28 |

@@ -205,7 +205,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: fast-models
-          key: fast-models-v1
+          key: fast-models-v2
       - name: 下载混元 1.8B 和快速小模型（原版 + 成人口语微调版，都是 App 下载的那几份）
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -213,6 +213,10 @@ jobs:
           for f in Hy-MT3-1.8B-Q4_K_M.gguf VoxNexus-MT-0.6B-Q4_0.gguf VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf; do
             [ -s "$f" ] || gh release download model-mirror -R ${{ github.repository }} -p "$f"
           done
+          # D-002JP：日→中专用小模型（App 的 ModelCatalog.MT_PLAMO，同一个下载地址）；取不到就按“App 没下载它”跑（照旧走小模型），报告里会写用没用上
+          f=plamo-3-translate-0.8b-Q4_K_M.gguf
+          [ -s "$f" ] || curl -fsSL --retry 5 -o "$f" "https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/resolve/main/$f" || rm -f "$f"
+          if [ -s "$f" ] && [ "$(head -c 4 "$f")" = "GGUF" ]; then echo "APP_PLAMO=build-host/mt_cli:fast-models/$f" >> "$GITHUB_ENV"; else echo "::warning::日语专用小模型没取到，日→中按没下载它跑"; fi
           ls -lh
       - name: 编译 mt_cli（混元，和 App 同一份推理代码）和 voxnexus-mt-cli（快速小模型）
         run: |

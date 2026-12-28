@@ -3422,6 +3422,27 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-002JP",
+   "date": "2026-12-28",
+   "source": "本机（4 核，mt_cli / voxnexus-mt-cli，贪心）100 段日中对话 600 句：日→中快速档普通句从 VoxNexus 0.6B 带前 2 句换成 PLaMo 3 Translate 0.8B 带前 2 句，只比相对快慢；这一项是为准确率换模型，每句变慢约 1.5 倍（在快速档 3 倍线内），本轮提速项是 D-001JP 的整轮重识别窗口",
+   "commit": null,
+   "ref": "test-records/ja-chain-d001jp/d001jp-report.md",
+   "metrics": {
+    "ja_zh_fast_mt_vnx_ctx2_ms": {
+     "value": 291,
+     "unit": "ms"
+    },
+    "ja_zh_fast_mt_plamo_ctx0_ms": {
+     "value": 372,
+     "unit": "ms"
+    },
+    "ja_zh_fast_mt_plamo_ctx2_ms": {
+     "value": 447,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }
