@@ -1151,14 +1151,16 @@ object ModelCatalog {
      * 中英快速档原来第一次要下约 5 GB 才能开始，挪出这些后约 2 GB：
      * - 英语/韩语吵时换的抗噪识别（Cohere Nano 约 0.5 GB、大号约 2.1 GB）：没下载时吵时也用快模型（[SpeechRecognizer] routed 已判断装没装）；
      * - 成人口语微调版翻译小模型：没下载时那些句子照旧交给混元；
+     * - 日→中专用翻译小模型（D-002JP，两档都算）：没下载时日→中照旧用原来的小模型；
      * - 离线朗读：朗读默认关，没下载时用系统朗读。
      * 某种语言的主识别模型本身就是它们（阿拉伯语主模型是大号 Cohere）时不挪。只管快速档，高质量档照旧。
      */
     fun laterPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
-        if (tier != QualityTier.STANDARD) return emptyList()
+        // D-002JP：日→中专用小模型缺了照旧用原来的小模型翻，两档都不挡对话（老用户更新后不会被带去模型页），后台补下
+        if (tier != QualityTier.STANDARD) return mtExtraPacksFor(langs).filter { it.id == MT_PLAMO.id }
         val primary = langs.map { asrPackFor(it, tier).id }.toSet()
         val asr = asrPacksFor(langs, tier).filter { (it.id == ASR_EN_COHERE_NANO.id || it.id == ASR_EN_COHERE.id) && it.id !in primary }
-        val mt = mtExtraPacksFor(langs).filter { it.id == MT_VNX.id }
+        val mt = mtExtraPacksFor(langs).filter { it.id == MT_VNX.id || it.id == MT_PLAMO.id }
         val tts = langs.mapNotNull { ttsPackFor(it) }
         return (asr + mt + tts).distinctBy { it.id }
     }

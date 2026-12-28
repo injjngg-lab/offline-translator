@@ -62,6 +62,19 @@ class PlamoRouteTest {
     }
 
     @Test
+    fun missingModelDoesNotBlockConversation() {
+        // 老用户更新后、新用户第一次：日语专用小模型还没下时照样能对话（先用原来的小模型），后台补下；语言管理的下载和删除清单里有它
+        val pair = listOf(Lang.ZH, Lang.JA)
+        for (tier in com.offlinetranslator.app.core.QualityTier.entries) {
+            assertTrue("$tier 后台补下", ModelCatalog.MT_PLAMO.id in ModelCatalog.laterPacksFor(pair, tier).map { it.id })
+            assertFalse("$tier 不算必需", ModelCatalog.MT_PLAMO.id in ModelCatalog.missingFor(pair, "https://example.com/m.gguf", tier) { false }.map { it.id })
+            assertTrue("$tier 清单里有", ModelCatalog.MT_PLAMO.id in ModelCatalog.packsFor(pair, "https://example.com/m.gguf", tier).map { it.id })
+        }
+        val rm = com.offlinetranslator.app.model.LanguagePacks.removablePacks(Lang.JA, listOf(Lang.ZH, Lang.EN, Lang.JA), { "https://example.com/m.gguf" }, false) { true }
+        assertTrue("删日语时一起删", ModelCatalog.MT_PLAMO.id in rm.map { it.id })
+    }
+
+    @Test
     fun contextKeepsPairsForHistory() {
         val c = VnxContext("a ◆ ", "b ◆", listOf("a" to "b"))
         assertEquals(listOf("a" to "b"), c.pairs)
