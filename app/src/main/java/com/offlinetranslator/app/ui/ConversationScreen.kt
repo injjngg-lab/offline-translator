@@ -118,7 +118,6 @@ import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Summarize
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -200,8 +199,6 @@ fun ConversationScreen(
     onOpenSettings: () -> Unit,
     /** 设置里的“联网增强”那一页 */
     onOpenOnline: () -> Unit = onOpenSettings,
-    /** 设置里“顶栏按钮”那一页 */
-    onOpenToolbar: () -> Unit = onOpenSettings,
     onOpenHistory: () -> Unit = {},
     onOpenPhoto: () -> Unit = {},
     launch: com.offlinetranslator.app.launch.LaunchAction? = null,
@@ -445,7 +442,6 @@ fun ConversationScreen(
                 if (intimateOn) controller.prewarmTranslator()
                 toast = if (intimateOn) tr("亲密模式已打开：从第一句起按亲密对话翻") else tr("亲密模式已关闭：按普通对话翻")
             },
-            onCustomizeBar = onOpenToolbar,
         )
         PairBanner(onClick = { pairOpen = true })
         ListenStateBanner(
@@ -803,7 +799,6 @@ private fun ControlBar(
     onSpeakToggle: () -> Unit = {},
     intimateOn: Boolean = false,
     onIntimate: () -> Unit = {},
-    onCustomizeBar: () -> Unit = onOpenSettings,
 ) {
     var menu by remember { mutableStateOf(false) }
     val hairline = AppColors.TextDim.copy(alpha = 0.12f)
@@ -908,7 +903,7 @@ private fun ControlBar(
                             description = tr("更多"), onClick = { menu = true },
                         )
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            // 顺序按用的多少排（用户 12-27“顺序调整符合用户使用”）：顶栏放不下的模式按钮 → 常用功能 → 设置类 → 清空（不可撤销，单独放最后、和常用项隔开防误点）；
+                            // 顺序按用的多少排（用户 12-27“顺序调整符合用户使用”，12-28 改：实时字幕往后、设置放最后）：顶栏放不下的模式按钮 → 常用功能 → 实时字幕 → 清空（不可撤销，前后用线隔开防误点）→ 模型管理、翻译方式 → 设置；
                             // 拍照翻译已经在顶栏上时菜单里不再重复
                             // 顶栏放不下的按钮放在菜单最上面
                             if (!listenOn && BarItem.MODE !in shown) DropdownMenuItem(
@@ -926,26 +921,21 @@ private fun ControlBar(
                                 onClick = { menu = false; onOpenHistory() })
                             if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { Text(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
                                 onClick = { menu = false; onOpenPhoto() })
-                            if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { Text(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
-                                onClick = { menu = false; onOpenCaption() })
                             if (BarItem.FILE !in shown) DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
                                 onClick = { menu = false; onOpenFile() })
                             if (BarItem.SUMMARY !in shown) DropdownMenuItem(text = { Text(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
                                 onClick = { menu = false; onSummary() })
                             if (BarItem.PAIR !in shown) DropdownMenuItem(text = { Text(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
                                 onClick = { menu = false; onPair() })
-                            HorizontalDivider(color = AppColors.SurfaceHigh)
-                            if (BarItem.SETTINGS !in shown) DropdownMenuItem(text = { Text(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
-                                onClick = { menu = false; onOpenSettings() })
-                            DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
-                                onClick = { menu = false; onOpenModels() })
-                            DropdownMenuItem(text = { Text(tr("自定义顶栏按钮")) }, leadingIcon = { Icon(Icons.Filled.Tune, null) },
-                                onClick = { menu = false; onCustomizeBar() })
+                            if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { Text(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                                onClick = { menu = false; onOpenCaption() })
                             HorizontalDivider(color = AppColors.SurfaceHigh)
                             DropdownMenuItem(text = { Text(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
                                 onClick = { menu = false; onClear() })
                             HorizontalDivider(color = AppColors.SurfaceHigh)
-                            // 当前翻译方式（只是提示），放最底下；按现在实际走哪条路显示：开关开着但没填密钥、没网时其实是离线；点它直接到“联网增强”
+                            DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
+                                onClick = { menu = false; onOpenModels() })
+                            // 当前翻译方式（只是提示）；按现在实际走哪条路显示：开关开着但没填密钥、没网时其实是离线；点它直接到“联网增强”
                             val onlineNow = remember { online() }
                             DropdownMenuItem(
                                 text = { Text(if (onlineNow) tr("翻译方式：联网优先") else tr("翻译方式：离线"), color = AppColors.TextDim, fontSize = AppType.body) },
@@ -954,6 +944,9 @@ private fun ControlBar(
                                 },
                                 onClick = { menu = false; onOpenOnline() },
                             )
+                            // 用户 12-28：设置放最后一项；“自定义顶栏按钮”只留在设置→显示里，菜单里不再放
+                            if (BarItem.SETTINGS !in shown) DropdownMenuItem(text = { Text(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
+                                onClick = { menu = false; onOpenSettings() })
                         }
                     }
                 }
@@ -1020,8 +1013,10 @@ private fun LangHalf(
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            // R114：只列常用语言（模型已下或在下），别的语言去“管理语言”里下载
-            Lang.entries.filter { it in commonLangs || it == lang }.forEach { l ->
+            // R114：先列常用语言（模型已下或在下）；用户 12-28：再补几种最常用的（可能还没下模型，标“需下载”），全部的去“管理语言”
+            val list = dropdownLangs(commonLangs, lang)
+            list.forEachIndexed { i, (l, mine) ->
+                if (i > 0 && !mine && list[i - 1].second) androidx.compose.material3.HorizontalDivider(color = AppColors.SurfaceHigh)
                 DropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1029,6 +1024,10 @@ private fun LangHalf(
                             if (l.nativeName != l.label) {
                                 Spacer(Modifier.width(8.dp))
                                 Text(l.nativeName, color = AppColors.TextDim, fontSize = AppType.body)
+                            }
+                            if (!mine) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(tr("需下载"), color = AppColors.TextDim, fontSize = AppType.caption)
                             }
                         }
                     },
