@@ -64,7 +64,10 @@
 
 | 指标 | 数值 | 轮次 | 日期 |
 |---|---|---|---|
+| live_still_cpu_s_per_min | 38.1 s/min | D-011P | 2026-12-28 |
 | live_gate_us_per_call | 56 us | D-011P | 2026-12-28 |
+| live_gate_emu_us_per_call | 269 us | D-011P | 2026-12-28 |
+| live_change_cpu_s_per_min | 163.1 s/min | D-011P | 2026-12-28 |
 | ocr_ru_receipt_ms | 820 ms | D-010P | 2026-12-27 |
 | ocr_ru_receipt_cer | 11.97 % | D-010P | 2026-12-27 |
 | ocr_ru_doc_page_ms | 1464 ms | D-010P | 2026-12-27 |
