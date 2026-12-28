@@ -34,7 +34,7 @@ class NoisyDraftMix {
             nanoText = ""
             vnxAtCheck = ""
             breaksAtCheck = 0
-        } else if (h!!.size < n) head = samples.copyOf(n)
+        } else if (h.size < n) head = samples.copyOf(n)
     }
 
     /** 这一拍要不要让 Nano 核一遍：小模型多认出一个说完的小半句，或者离上次核对多了 1.5 秒录音（第一次从段首算） */
