@@ -40,7 +40,8 @@ class NoisyDraftMixTest {
         val b = audio(2.0)
         m.begin(b)
         // 小模型这拍把前面又认得不一样（preached），后面多了两个词：前面用 Nano 的，只接新尾巴
-        assertEquals("The lawsuit was breached and sued", m.compose("the lawsuit was preached and sued"))
+        // 新尾巴最后一个词（sued）先不显示
+        assertEquals("The lawsuit was breached and", m.compose("the lawsuit was preached and sued"))
         assertEquals("The lawsuit was breached", m.verified)
     }
 

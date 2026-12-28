@@ -7,6 +7,7 @@ package com.offlinetranslator.app.asr
  *  - 屏幕上的字每拍照出，用小模型那份（切段刚认过，等于不花钱）；
  *  - Nano 只在小模型认出一个说完的小半句（多了一个句中/句末标点）时、或离上次核对已多了 [CHECK_SAMPLES]（1.5 秒）录音时认一次，
  *    核过的这截换成 Nano 的字；之后小模型新出的尾巴按词对齐接在后面（[compose]）；
+ *    小模型新尾巴的最后一个词先不显示（最常被改，少跳）；
  *  - 草稿译文只翻 Nano 核过的那截（[verified]），不拿小模型的错词去翻。
  * 纯逻辑，不碰模型：调用方（SpeechRecognizer）负责认，单元测试 NoisyDraftMixTest。
  */
@@ -55,7 +56,9 @@ class NoisyDraftMix {
     /** 屏幕上显示的草稿：Nano 核过的字 + 小模型在那之后新认出的尾巴；还没核过就是小模型的字 */
     fun compose(vnx: String): String {
         if (checkedAt < 0) return vnx.trim()
-        val rest = tail(words(vnx), words(vnxAtCheck))
+        // 小模型新尾巴的最后一个词先不显示（下一拍或 Nano 核对时自然出来）：小模型最后一个词最常被改。
+        // 方案线三组真机录音重放：被改掉的词 229/125/159 → 146/83/120（比原来每拍 Nano 还少），每拍显示的词数是原来的 96～98%
+        val rest = tail(words(vnx), words(vnxAtCheck)).dropLast(1)
         return (listOf(nanoText) + rest).filter { it.isNotEmpty() }.joinToString(" ")
     }
 
