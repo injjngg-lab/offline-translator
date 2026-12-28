@@ -8,8 +8,6 @@ import com.offlinetranslator.app.ui.PaneFit
 import com.offlinetranslator.app.ui.barSlots
 import com.offlinetranslator.app.ui.DEFAULT_BAR
 import com.offlinetranslator.app.ui.parseBar
-import com.offlinetranslator.app.ui.dropdownLangs
-import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.ui.barToString
 import com.offlinetranslator.app.ui.listenShort
 import com.offlinetranslator.app.ui.paneFit
@@ -56,15 +54,6 @@ class BarLayoutTest {
         assertEquals(mine, parseBar(barToString(mine)))
         // 默认和以前一样：说话方式、拍照、旁听、面对面
         assertEquals(listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP), barItems(9, false, false).toList())
-    }
-
-    /** 顶上语言列表（用户 12-28）：常用的在前，再补最常用的几种（中英越泰老挝日韩）里没勾的，不重复 */
-    @Test
-    fun langDropdown() {
-        val l = dropdownLangs(setOf(Lang.ZH, Lang.EN, Lang.AR), Lang.EN)
-        assertEquals(listOf(Lang.ZH, Lang.EN, Lang.AR), l.filter { it.second }.map { it.first })
-        assertEquals(listOf(Lang.VI, Lang.TH, Lang.LO, Lang.JA, Lang.KO), l.filter { !it.second }.map { it.first })
-        assertEquals(l.size, l.map { it.first }.toSet().size)
     }
 
     @Test

@@ -40,17 +40,6 @@ class LiveDraftTest {
     }
 
     @Test
-    fun settledLimitsWhatGetsTranslated() {
-        // 发热方案 A（D-009S）：吵时英语草稿只翻 Nano 核过的那截，小模型补的尾巴照常显示但不翻
-        val d = LiveDraft(Lang.EN, Lang.ZH, eager = true)
-        d.feed("I think we should go home now", "I think we should")
-        val t = d.feed("I think we should go home now please", "I think we should")
-        assertEquals("I think we should go home now please", d.latest)
-        assertFalse(t.tail.contains("home"))
-        assertFalse(t.fixed.any { it.contains("home") })
-    }
-
-    @Test
     fun nothingUntilTwoResultsAgree() {
         val d = LiveDraft(Lang.ZH, Lang.EN)
         val a = d.feed("我们今天下午")

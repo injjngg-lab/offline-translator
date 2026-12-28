@@ -21,21 +21,6 @@ internal fun parseBar(s: String?): List<BarItem> {
     return s.split(',').mapNotNull { n -> BarItem.entries.firstOrNull { it.name == n.trim() } }.distinct()
 }
 
-/**
- * 顶上点语言弹出的列表（用户 12-28“这个语言选项列出几种常用的，详细的点击管理语言查看”）：
- * 先是用户勾的常用语言（和正在用的），再补上最常用的几种（中英越泰老挝日韩，按项目重点排）里还没勾的；其余的去“管理语言”看全部。
- * 返回 (语言, 是不是常用语言)，补上的那几种可能还没下模型，界面上标一下。
- */
-internal val POPULAR_LANGS = listOf(com.offlinetranslator.app.core.Lang.ZH, com.offlinetranslator.app.core.Lang.EN,
-    com.offlinetranslator.app.core.Lang.VI, com.offlinetranslator.app.core.Lang.TH, com.offlinetranslator.app.core.Lang.LO,
-    com.offlinetranslator.app.core.Lang.JA, com.offlinetranslator.app.core.Lang.KO)
-
-internal fun dropdownLangs(common: Set<com.offlinetranslator.app.core.Lang>, current: com.offlinetranslator.app.core.Lang):
-    List<Pair<com.offlinetranslator.app.core.Lang, Boolean>> {
-    val mine = com.offlinetranslator.app.core.Lang.entries.filter { it in common || it == current }
-    return mine.map { it to true } + POPULAR_LANGS.filter { it !in mine }.map { it to false }
-}
-
 internal fun barToString(items: List<BarItem>): String = items.distinct().joinToString(",") { it.name }
 
 internal val BAR_BUTTON = 40.dp
