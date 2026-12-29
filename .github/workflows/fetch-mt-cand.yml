@@ -1,0 +1,44 @@
+name: 取候选翻译模型（GGUF，选型筛查用）
+# D-001KO（12-28）：候选只做固定卷子筛查，放 artifact（7 天），不进 model-mirror、不进 App。清单在 tests/mt_cand/fetch.txt。
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tests/mt_cand/fetch.txt']
+permissions: { contents: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          rows = [l.split() for l in open("tests/mt_cand/fetch.txt", encoding="utf-8") if l.strip() and not l.startswith("#")]
+          print("matrix=" + json.dumps({"include": [{"name": r[0], "repo": r[1], "pat": r[2]} for r in rows]}))
+          PY
+  fetch:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - name: 下载并核对
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 "https://huggingface.co/api/models/${{ matrix.repo }}" -o info.json
+          F=$(python3 -c "import json;s=[x['rfilename'] for x in json.load(open('info.json'))['siblings']];c=[x for x in s if x.endswith('.gguf') and '${{ matrix.pat }}' in x and 'mmproj' not in x];print(c[0] if c else '')")
+          python3 -c "import json;d=json.load(open('info.json'));print('许可', d.get('cardData',{}).get('license'), '文件', [x['rfilename'] for x in d['siblings']])"
+          test -n "$F"
+          curl -fsSL --retry 5 -o "${{ matrix.name }}.gguf" "https://huggingface.co/${{ matrix.repo }}/resolve/main/$F"
+          test "$(head -c 4 "${{ matrix.name }}.gguf")" = "GGUF"
+          echo "$F" > "${{ matrix.name }}.src.txt"; ls -l; sha256sum "${{ matrix.name }}.gguf"
+          for t in chat_template.jinja tokenizer_config.json; do curl -fsSL --retry 2 -o "${{ matrix.name }}.$t" "https://huggingface.co/${{ matrix.repo }}/resolve/main/$t" || true; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mtcand-${{ matrix.name }}
+          path: ${{ matrix.name }}.*
+          retention-days: 7
+          compression-level: 0

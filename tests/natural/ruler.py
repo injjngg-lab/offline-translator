@@ -3,7 +3,7 @@
 “整句意思对”（2、3 分）和“又对又地道”（3 分），逐条记进 tests/acceptance/history/，以后地道微调就拿它判断有没有变好。
 
 和 context_turns.py 的区别：那边只评几档译文不一样的句子（比哪档前文好）；这把尺子每句都评，数字能跨轮比。
-翻法照 App：快速档小模型带前 2 句（Settings.FAST_AUTO_TURNS），混元带前 5 句（HQ_AUTO_TURNS），前文的译文用模型自己刚翻的。
+翻法照 App：快速档小模型带前 2 句（Settings.FAST_AUTO_TURNS；越↔中不带，FAST_AUTO_TURNS_BY_DIR），混元带前 5 句（HQ_AUTO_TURNS），前文的译文用模型自己刚翻的。
 
 题目（都是两人轮流说、一方说中文、普通日常内容、没进过任何训练料，check 子命令会查）：
   - tests/natural/ctx_dialogues/<语言>.jsonl：英日韩越泰各 100 段 × 6 句（D-021E 写的）
@@ -30,6 +30,52 @@ import context_turns as ct  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 TURNS = {"vnx": 2, "hy": 5}   # 同 Settings.FAST_AUTO_TURNS / HQ_AUTO_TURNS（App 默认“自动”）
+VNX_TURNS_BY_DIR = {("vi", "zh"): 0, ("zh", "vi"): 0}   # 同 Settings.FAST_AUTO_TURNS_BY_DIR（D-001VN：越↔中快速档不带前文）
+# 候选模型筛查（D-001KO）：tr cand:<名字>，提示词照各自模型卡，先不带前文（最不利的条件；过了筛再按它支持的写法加）
+EN_NAMES = {"zh": "Chinese", "en": "English", "ja": "Japanese", "ko": "Korean", "vi": "Vietnamese", "th": "Thai"}
+EN_CODES = {"zh": "zh-Hans"}
+
+
+def cand_prompt(name, text, s, t):
+    """返回 (提示词, 是否原样喂)。index2b：B 站 Index-Translate 模型卡的中文模板；mini2b：MiniTranslator 模型卡；
+    tgemma4b：TranslateGemma 对话模板渲染出来的文字；rosetta4b：模型卡的 instruction/source/translation 三段（角色名不是通用的，自己拼）"""
+    sn, tn = EN_NAMES[s], EN_NAMES[t]
+    if name.startswith("index"):
+        return f"请将以下{ct.HY_NAMES[s]}文本翻译为{ct.HY_NAMES[t]}，直接输出翻译结果，不要进行任何解释。\n\n{text}", False
+    if name.startswith("mini"):
+        # 对话模板要带 enable_thinking=False（模型卡），llama.cpp 的简化模板带不上，自己拼：不然先“思考”几十秒还答错
+        return (f"<|im_start|>user\nTranslate the following text into {tn}. Output only the translation:\n{text}<|im_end|>\n"
+                f"<|im_start|>assistant\n<think>\n\n</think>\n\n"), True
+    if name.startswith("tgemma"):
+        sc, tc = EN_CODES.get(s, s), EN_CODES.get(t, t)
+        return (f"You are a professional {sn} ({sc}) to {tn} ({tc}) translator. Your goal is to accurately convey the meaning and nuances of the "
+                f"original {sn} text while adhering to {tn} grammar, vocabulary, and cultural sensitivities.\nProduce only the {tn} translation, "
+                f"without any additional explanations or commentary. Please translate the following {sn} text into {tn}:\n\n\n{text}"), False
+    if name.startswith("rosetta"):
+        src = json.dumps({"text": text}, ensure_ascii=False)
+        return (f"<start_of_turn>instruction\nTranslate the user's text to {tn}.\nOutput format: JSON\n"
+                f"Provide the final translation immediately without any other text.<end_of_turn>\n<start_of_turn>source\n{src}<end_of_turn>\n"
+                f"<start_of_turn>translation\n"), True
+    if name.startswith("plamo"):   # PLaMo 3 Translate：和 tests/mt_big/run_eval.py 的 plamo 引擎同一个提示词（带普通术语）
+        sys.path.insert(0, str(ROOT / "tests/adult_dialogue"))
+        import prompts
+        return prompts.plamo_prompt(text, s, t, False), False
+    raise SystemExit(f"不认识的候选：{name}")
+
+
+def cand_clean(name, out):
+    out = re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()
+    if name.startswith("plamo"):   # 偶尔在开头带出标记残片
+        out = out.lstrip(">").lstrip()
+    if name.startswith("rosetta"):
+        m = re.search(r"\{.*\}", out, re.S)
+        try:
+            out = json.loads(m.group(0))["text"]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            m2 = re.search(r'"text"\s*:\s*"(.*)', out, re.S)
+            out = m2.group(1).rstrip('"} \n') if m2 else out
+    return " ".join(str(out).split())
+
 SOURCES = [ROOT / "tests/natural/ctx_dialogues", ROOT / "tests/natural/ruler/more"]
 TRAIN = [ROOT / "tests/kaggle"]   # 微调料都在这下面
 
@@ -77,10 +123,24 @@ def check():
 def tr(a):
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     dls = dialogues(set(a.langs.split(",")))
-    n = TURNS[a.engine]
+    n = TURNS.get(a.engine, 0) if a.turns is None else a.turns   # --turns：量带几句前文合适（D-001KO）
     res = [[dict(r, hyp="") for r in d] for d in dls]
     ms, cnt = 0.0, 0
-    if a.engine == "hy":
+    if a.engine.startswith("cand:"):
+        import os
+        name = a.engine[5:]
+        raw = cand_prompt(name, "x", "ko", "zh")[1]
+        if raw:
+            os.environ["MT_RAW_PROMPT"] = "1"
+        hy = ct.Hy(a.cli, a.gguf, a.threads)
+        for di, d in enumerate(res):
+            for r in d:
+                h, t = hy(cand_prompt(name, r["src"], r["s"], r["t"])[0])
+                r["hyp"] = cand_clean(name, h); ms += t; cnt += 1
+            if di % 20 == 19:
+                print("对话", di + 1, "/", len(res), flush=True)
+        n = 0
+    elif a.engine == "hy":
         hy = ct.Hy(a.cli, a.gguf, a.threads)
         for di, d in enumerate(res):
             for k, r in enumerate(d):
@@ -98,7 +158,7 @@ def tr(a):
             for (s, t), dis in by.items():
                 lines = []
                 for di in dis:
-                    src, pre = ct.vnx_ctx(res[di][:k], s, n)
+                    src, pre = ct.vnx_ctx(res[di][:k], s, VNX_TURNS_BY_DIR.get((s, t), n))
                     lines.append(f"{pre}\x1f{src}{res[di][k]['src']}" if pre else res[di][k]["src"])
                 hyps, dt = ct.run_vnx(a.cli, a.gguf, a.threads, s, t, lines)
                 for di, h in zip(dis, hyps):
@@ -229,9 +289,10 @@ def main():
         a = ap.parse_args()
         return report(a.out, a.title, a.record)
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tr"]); ap.add_argument("engine", choices=["vnx", "hy"])
+    ap.add_argument("cmd", choices=["tr"]); ap.add_argument("engine", help="vnx | hy | cand:<候选名>")
     ap.add_argument("cli"); ap.add_argument("gguf"); ap.add_argument("out")
     ap.add_argument("--langs", default="en"); ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--turns", type=int, default=None)
     t0 = time.time()
     tr(ap.parse_args())
     print("用时", round(time.time() - t0), "秒")

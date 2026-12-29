@@ -394,6 +394,9 @@ def quietest(x, lo, hi, win):
     return (a + int(at[np.argmin(s[at + n] - s[at])]) + n / 2) / RATE
 
 
+BESIDE = os.environ.get("E2E_BESIDE", "1") != "0"   # D-010D 旁边小声的人声要求更严；=0 做对照
+
+
 def faint_gate(p, faint, sure=0.5, windows=2, keep=10.0):
     """FaintGate.kt：很小声的窗里，最近 keep 秒内连着 windows 窗到过 sure（真有人说话）的才放宽门槛"""
     out, run, since = np.zeros(len(p), bool), 0, None
@@ -401,6 +404,28 @@ def faint_gate(p, faint, sure=0.5, windows=2, keep=10.0):
         run = run + 1 if v >= sure else 0
         since = 0 if run >= windows else None if since is None else since + 1
         out[i] = bool(faint[i]) and since is not None and since * 512 <= keep * 16000
+    return out
+
+
+def beside_gate(p, x, usual, gap=12.0, strict=0.8, clear=4, fade=0.032, capped=None):
+    """BesideGate.kt（capped = 每窗放大是不是封顶还不够，这些窗不管）：比刚才说话的人小声 gap dB 以上的窗，门槛提到 strict；连着 clear 窗都过了就放行到他说完。返回每窗的门槛"""
+    level = 10 * np.log10((np.asarray(x[:len(p) * 512], np.float64).reshape(-1, 512) ** 2).mean(1) + 1e-10)
+    out = np.broadcast_to(np.asarray(usual, np.float32), len(p)).copy()
+    voice, run, low, ok, recent = -200.0, 0, 0, False, deque([-200.0] * 5, maxlen=5)
+    for i, v in enumerate(p):
+        recent.append(level[i])
+        voice -= fade
+        far = max(recent) < voice - gap
+        run = run + 1 if v >= strict else 0
+        low = low + 1 if v < 0.3 else 0
+        if low >= 19 or not far:
+            ok = False
+        elif run >= clear:
+            ok = True
+        if v >= 0.5 and level[i] > voice:
+            voice = level[i]
+        if far and not ok and not (capped is not None and capped[i]):
+            out[i] = max(out[i], strict)
     return out
 
 
@@ -458,13 +483,14 @@ class TenVad:
             out[t] = _sig(np.maximum(np.concatenate([s[2], s[0]]) @ self.d1 + self.d1b, 0) @ self.d2 + self.d2b)
         return out
 
-    def windows(self, x, threshold=0.5, faint=None, faint_threshold=0.3):
-        """faint：每一窗是不是很小声；是、而且最近确实听到过人说话（faint_gate）才用 faint_threshold"""
+    def windows(self, x, threshold=0.5, faint=None, faint_threshold=0.3, beside=False, capped=None):
+        """faint：每一窗是不是很小声；是、而且最近确实听到过人说话（faint_gate）才用 faint_threshold；
+        beside：比刚才说话的人小声很多的窗要求更严（beside_gate）"""
         p = self.steps(x)
         p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
         if faint is not None:
             threshold = np.where(faint_gate(p, faint), faint_threshold, threshold)
-        return scaled(p, threshold)
+        return scaled(p, beside_gate(p, x, threshold, capped=capped) if beside else threshold)
 
 
 class SmartCut:

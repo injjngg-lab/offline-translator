@@ -88,10 +88,10 @@ def _vi_ok_next(prev, w, nxt):
     """这个词能不能接在 prev 后面，组成同一个数（nxt 是再下一个词，没有为 None）"""
     if (prev == "trăm" or prev in VI_SCALE) and w in VI_DIGIT and nxt not in ("mươi", "trăm", *VI_SCALE):
         return False   # “nghìn một đêm”= 一千……一晚；百/千后面单独的数字词口语里是省略说法（một trăm hai），有歧义，不并
-    if prev == "mươi" and w in ("một", "năm", "bốn"):
-        return False   # 二十以上的 1/5/4 说 mốt/lăm/tư；“năm mươi năm”= 五十年
-    if prev == "mười" and w in ("năm", "mốt", "bốn"):
-        return False   # 十五是 mười lăm；“mười năm”= 十年
+    if prev == "mươi" and w in ("một", "năm"):
+        return False   # 二十以上的 1/5 说 mốt/lăm；“năm mươi năm”= 五十年。4 两种说法都有（hai mươi bốn / hai mươi tư）
+    if prev == "mười" and w in ("năm", "mốt"):
+        return False   # 十五是 mười lăm；“mười năm”= 十年。十四只有 mười bốn 一种说法
     if prev in VI_DIGIT and w in VI_DIGIT:
         return False   # 两个数字词直接相连（“hai ba”）不是一个数
     if w in ("mốt", "lăm", "tư") and prev not in ("mươi", "mười"):
@@ -99,26 +99,91 @@ def _vi_ok_next(prev, w, nxt):
     return True
 
 
+VI_PLAIN = {k: v for k, v in VI_DIGIT.items() if k not in ("mốt", "lăm", "tư")}   # 一个一个报数字时用的词
+VI_AFTER = ("mươi", "trăm", "mười", *VI_SCALE)   # 数字词后面跟着这些，说明它属于一个“几十几百”的数，不是报号码
+VI_CODE_BEFORE = {"số", "phòng", "mã", "thoại", "khoản"}   # 号码、房号、代码、电话、账号：后面三个以上数字词就是一串号
+
+
+def _vi_digits(low, i):
+    """从第 i 个词起一个一个报的数字串（电话、房号）：返回 (结束位置, 数字串)；不是就 (i, "")。
+    整串至少 8 个词，或以 không 开头至少 4 个，或紧跟在 số/phòng/mã/thoại/khoản 后面至少 3 个才算——
+    “hai ba ngày”（两三天）、“một hai ba”（数数）不动。号码里的 lẻ/linh 是 0（phòng ba lẻ năm = 305），只在有前面那几个词时认。"""
+    coded = i > 0 and low[i - 1] in VI_CODE_BEFORE
+    j, ds = i, []
+    while j < len(low):
+        w = low[j]
+        if w in VI_PLAIN:
+            ds.append(str(VI_PLAIN[w]))
+        elif coded and ds and w in ("lẻ", "linh") and j + 1 < len(low) and low[j + 1] in VI_PLAIN:
+            ds.append("0")
+        else:
+            break
+        j += 1
+    if j < len(low) and low[j] in VI_AFTER and ds:   # “… hai trăm”：最后一个数字词是后面那个数的开头
+        j -= 1
+        ds.pop()
+    n = len(ds)
+    if n >= 8 or (n >= 4 and ds[0] == "0") or (coded and n >= 3):
+        return j, "".join(ds)
+    return i, ""
+
+
+def _vi_year(low, i):
+    """“năm” 后面按位报的年份：năm hai không hai lăm = năm 2025，năm hai nghìn hai ba = năm 2023，sinh năm chín tám = sinh năm 98。返回 (结束位置, 年份)。"""
+    if low[i] != "năm":
+        return i, ""
+    nx = low[i + 1:i + 6]
+    if len(nx) >= 4 and (nx[0], nx[1]) in (("một", "chín"), ("hai", "không")) and nx[2] in VI_PLAIN and nx[3] in VI_DIGIT \
+            and (len(nx) < 5 or (nx[4] not in VI_WORDS)):
+        return i + 5, "".join(str(VI_DIGIT[w]) for w in nx[:4])
+    if len(nx) >= 4 and nx[:2] == ["hai", "nghìn"] and nx[2] in ("không", "một", "hai", "ba") and nx[3] in VI_DIGIT \
+            and (len(nx) < 5 or nx[4] not in VI_WORDS):   # năm hai nghìn hai ba = năm 2023（口语省掉“mươi”）
+        return i + 5, "20" + "".join(str(VI_DIGIT[w]) for w in nx[2:4])
+    if i > 0 and low[i - 1] == "sinh" and len(nx) >= 2 and nx[0] in VI_PLAIN and nx[1] in VI_DIGIT \
+            and (len(nx) < 3 or nx[2] not in VI_WORDS):
+        return i + 3, "".join(str(VI_DIGIT[w]) for w in nx[:2])
+    return i, ""
+
+
 def _vi(text):
     toks = [(m.start(), m.end(), m.group(0)) for m in _VI_TOKEN.finditer(text)]
+    low = [t[2].lower() for t in toks]
     out, last, i = [], 0, 0
     while i < len(toks):
-        w = toks[i][2].lower()
+        w = low[i]
         if w not in VI_DIGIT and w != "mười":
             i += 1
             continue
+        j, year = _vi_year(low, i)
+        if year:   # “năm” 这个词留着，只换后面的数字
+            out.append(text[last:toks[i + 1][0]])
+            out.append(year)
+            last = toks[j - 1][1]
+            i = j
+            continue
+        j, digits = _vi_digits(low, i)
+        if digits:
+            out.append(text[last:toks[i][0]])
+            out.append(digits)
+            last = toks[j - 1][1]
+            i = j
+            continue
         j = i + 1
-        while j < len(toks) and toks[j][2].lower() in VI_WORDS and _vi_ok_next(
-                toks[j - 1][2].lower(), toks[j][2].lower(), toks[j + 1][2].lower() if j + 1 < len(toks) else None):
+        while j < len(toks) and low[j] in VI_WORDS and _vi_ok_next(low[j - 1], low[j], low[j + 1] if j + 1 < len(toks) else None):
             j += 1
-        ws = [t[2].lower() for t in toks[i:j]]
+        ws = low[i:j]
         while ws and ws[-1] in ("linh", "lẻ"):
             ws.pop()
             j -= 1
         if len(ws) >= 2 and any(w in ("mươi", "trăm") or w in VI_SCALE for w in ws) or (len(ws) >= 2 and ws[0] == "mười"):
             v = _vi_value(ws)
+            unit = 100 if ws[-1] == "trăm" else VI_SCALE.get(ws[-1], 0)
+            if unit and j < len(toks) and low[j] == "rưỡi":   # một triệu rưỡi = 1.500.000（“一百万半”小模型会译成“一个月半”）
+                v += unit // 2
+                j += 1
+            is_year = i > 0 and low[i - 1] == "năm" and 1900 <= v <= 2099   # 年份不加千位点：năm 2025，不是 2.025
             out.append(text[last:toks[i][0]])
-            out.append(f"{v:,}".replace(",", "."))
+            out.append(str(v) if is_year else f"{v:,}".replace(",", "."))
             last = toks[j - 1][1]
             i = j
         else:
@@ -304,10 +369,20 @@ _LO_BIG = re.compile("((?:" + _LO_TOK.pattern + ")+)" + _LO_UNIT)
 _LO_AFTER = re.compile("(ເບີ|ສາຍ|ປີ|ຊັ້ນ|ຫ້ອງ|ອາຍຸ)\\s?((?:" + _LO_TOK.pattern + ")+)")
 
 
-def _lo_value(t):
+_LO_BIGSCALE = ("ພັນ", "ໝື່ນ", "ແສນ", "ລ້ານ")
+# D-001LO：讲价时常不带“基普”（ສາມແສນ ຕ່ຳສຸດແລ້ວ = 三十万最低了，模型翻成“三万”）：数字字开头、带 千/万/十万/百万 的一串也改
+_LO_PRICE = re.compile("(?:" + _LO_TOK.pattern + ")+")
+
+
+def _lo_value(t, short=True):
+    """short：末尾省掉单位的口语说法 ສາມແສນຫ້າ = 35 万、ພັນຫ້າ = 1500（年份、房号不这么读，传 False）"""
     toks = _LO_TOK.findall(t)
     if len(toks) >= 2 and all(w in LO_DIG for w in toks):
         return int("".join(str(LO_DIG[w]) for w in toks))   # ສອງສູນຫ້າ = 205（房号、门牌逐位念）
+    if len(toks) == 2 and toks[0] in _LO_BIGSCALE and toks[1] in ("ໜຶ່ງ", "ນຶ່ງ"):
+        return LO_SCALE[toks[0]]   # ແສນໜຶ່ງ = 十万（“一”放在后面），不是 100001
+    if short and len(toks) >= 2 and toks[-1] in LO_DIG and toks[-1] != "ສູນ" and toks[-2] in _LO_BIGSCALE:
+        return _lo_value("".join(toks[:-1]), False) + LO_DIG[toks[-1]] * LO_SCALE[toks[-2]] // 10
     total = section = cur = 0
     for w in toks:
         if w in LO_DIG:
@@ -322,7 +397,10 @@ def _lo_value(t):
             cur = 0
         else:
             k = LO_SCALE[w]
-            total += ((section + cur) or 1) * k
+            if section + cur == 0 and 0 < total < k:
+                total *= k   # ພັນລ້ານ = 十亿、ສາມພັນລ້ານ = 三十亿（小单位在大单位前面是相乘）
+            else:
+                total += ((section + cur) or 1) * k
             section = cur = 0
     return total + section + cur
 
@@ -382,10 +460,27 @@ def _lo(text):
         toks = _LO_TOK.findall(m.group(1))
         if all(w in LO_DIG for w in toks):
             return m.group(0)   # ຫ້າຫົກເທື່ອ = 五六次、ສອງສາມມື້ = 两三天，是约数不是 56
+        if any(a in LO_DIG and b in LO_DIG for a, b in zip(toks, toks[1:])):
+            return m.group(0)   # ສອງສາມພັນກີບ = 两三千基普，也是约数
         return f" {_lo_value(m.group(1))} " if len(toks) >= 2 or m.group(1) in LO_SCALE or m.group(1) == "ຊາວ" else m.group(0)
 
     rep(_LO_BIG, big)
-    rep(_LO_AFTER, lambda m: f"{m.group(1)} {_lo_value(m.group(2))} " if len(_LO_TOK.findall(m.group(2))) >= 2 or m.group(1) in ("ຊັ້ນ", "ເບີ", "ສາຍ") else m.group(0))
+    rep(_LO_AFTER, lambda m: f"{m.group(1)} {_lo_value(m.group(2), False)} " if len(_LO_TOK.findall(m.group(2))) >= 2 or m.group(1) in ("ຊັ້ນ", "ເບີ", "ສາຍ") else m.group(0))
+
+    def price(m):
+        toks = _LO_TOK.findall(m.group(0))
+        before = m.string[max(0, m.start() - 4):m.start()]
+        if len(toks) < 2 or toks[0] in _LO_BIGSCALE or toks[0] == "ສູນ" or not any(w in _LO_BIGSCALE for w in toks):
+            return m.group(0)   # ສູນພັນ = 灭绝，不是数字
+        if re.match(" ?[0-9]", m.string[m.end():]):
+            return m.group(0)   # 后面还接着阿拉伯数字（识别把一个数写成两半）：不动，免得更乱
+        if any(a in LO_DIG and b in LO_DIG for a, b in zip(toks, toks[1:])):
+            return m.group(0)   # ສອງສາມພັນ = 两三千，是约数
+        if re.search("[0-9] ?$", before) or before.endswith(("ຫຼາຍ", "ຫລາຍ")):
+            return m.group(0)
+        return f" {_lo_value(m.group(0))} "
+
+    rep(_LO_PRICE, price)
     return re.sub(r" {2,}", " ", text).strip()
 
 # D-027E（R115 印度英语）：lakh = 10 万、crore = 1000 万。快模型把 fifty lakhs 译成“五千万”（应是 500 万）；
@@ -448,12 +543,23 @@ CASES = [
     ("vi", "Ba trăm năm mươi nghìn một đêm."), ("vi", "năm mươi năm rồi"), ("vi", "hai mươi mốt tuổi"), ("vi", "mười lăm phút"),
     ("vi", "mười năm trước"), ("vi", "một trăm linh năm"), ("vi", "hai triệu ba trăm nghìn đồng"), ("vi", "hai người"),
     ("vi", "trăm năm"), ("vi", "ba mươi phút nữa"), ("vi", "Một nghìn"), ("vi", "mười một giờ"), ("vi", "hai ba ngày"),
+    # 越南语线 12-28：一百五十万、报号码、房号、年份、十四
+    ("vi", "Một triệu rưỡi một tháng"), ("vi", "hai trăm rưỡi"), ("vi", "hai nghìn rưỡi một cân"), ("vi", "ba tiếng rưỡi"),
+    ("vi", "Số điện thoại của em là không chín một hai ba bốn năm sáu bảy tám"), ("vi", "Không chín ba, bảy bảy tám"),
+    ("vi", "phòng ba lẻ năm"), ("vi", "Phòng hai không một ở tầng hai"), ("vi", "mã số bốn năm sáu bảy"), ("vi", "một hai ba"),
+    ("vi", "giai đoạn là hai hai một hai hai năm."), ("vi", "không chín một hai trăm"),
+    ("vi", "năm hai nghìn không trăm hai mươi lăm"), ("vi", "năm hai không hai lăm anh sang Trung Quốc"), ("vi", "năm một chín chín tám"),
+    ("vi", "năm hai nghìn hai ba"), ("vi", "năm hai nghìn hai người"), ("vi", "Em sinh năm chín tám"), ("vi", "sinh năm hai không không một"),
+    ("vi", "năm năm trước"), ("vi", "năm hai nghìn hai trăm"), ("vi", "mười bốn người"), ("vi", "hai mươi bốn giờ"), ("vi", "mười bốn năm"),
     ("ko", "방 번호는 칠백이 호예요"), ("ko", "이 셔츠 만 이천 원이에요"), ("ko", "기차는 여덟 시 오 분에 떠나요"), ("ko", "이 분이 선생님이에요"),
     ("ko", "여덟 시간 남았네"), ("ko", "1 박 에 3 만원 추가"), ("ko", "이것만 주세요"), ("ko", "이천이십육 년에 왔어요"), ("ko", "사과 세 개"),
     ("ja", "電車は八時五分に出ます"), ("ja", "部屋番号は七百二号室です"), ("ja", "十分です"), ("ja", "一時停止"), ("ja", "一時は心配した"),
     ("ja", "一時から会議"), ("ja", "何百万人も"), ("ja", "５百万ドル"), ("ja", "二〇二六年"), ("ja", "一番好き"), ("ja", "九時十分"),
     ("lo", "ຄືນນີ້ແປດໂມງ ພົບກັນ"), ("lo", "ຫ້ອງສອງສູນຫ້າ"), ("lo", "ມື້ລະຫ້າຫົກເທື່ອ"), ("lo", "ດຽວນີ້ສີ່ໂມງເຄິ່ງ"), ("lo", "ສິບເອັດໂມງເຄິ່ງ"),
     ("lo", "ຍົນຈະຮອດສີ່ທຸ່ມສີ່ສິບນາທີ"), ("lo", "ຂ້ອຍສາມາດໄປໄດ້"), ("lo", "ລາວແສນດີ"), ("lo", "ມາຫຼາຍສິບປີແລ້ວ"), ("lo", "20 ລ້ານໂດລາ"),
+    ("lo", "ສາມແສນຫ້າ ຫຼານ, ຜ້າໄໝແທ້ທໍມືເດີ້."), ("lo", "ບໍ່ໄດ້ດອກຫຼານ, ສາມແສນ ຕ່ຳສຸດແລ້ວ."), ("lo", "ສອງແສນໄດ້ບໍ່?"), ("lo", "ຫົກສິບພັນໄດ້ບໍ?"),
+    ("lo", "ໃຊ້ເງິນເປັນພັນລ້ານກີບ"), ("lo", "ສາມພັນລ້ານກີບ"), ("lo", "ຢືມກ່ອນ ຮ້ອຍພັນ"), ("lo", "ປີສອງພັນຫ້າ"), ("lo", "ສອງສາມພັນກີບ"), ("lo", "ສອງສາມພັນ"),
+    ("lo", "ຫຼາຍພັນຄົນ"), ("lo", "ພັນຫ້າກີບ"), ("lo", "ສາມລ້ານແປດແສນກີບ"), ("lo", "ຫ້າພັນ"), ("lo", "ລາວຫົວລ້ານ"), ("lo", "ພັນແຜ"), ("lo", "ສອງພັນຫ້າຮ້ອຍ"), ("lo", "ປາສອງຊະນິດໄດ້ສູນພັນໄປແລ້ວ"), ("lo", "ສາມລ້ານ 8 ແສນກີບ"), ("lo", "ຄ່າຫ້ອງແສນໜຶ່ງ"), ("lo", "ສອງແສນໜຶ່ງກີບ"),
     ("lo", "ຫຼັງ 10 ໂມງກາງຄືນ"), ("lo", "ເສື້ອໂຕນີ້ແສນສອງໝື່ນກີບ"), ("lo", "ບ່າຍສາມໂມງມີປະຊຸມ"), ("lo", "ຕີສອງແລ້ວ"),
     ("en", "seven thirty"),
     ("ru", "Встретимся в полвосьмого у метро."), ("ru", "Давай в половине девятого?"), ("ru", "Уже половина первого ночи"),

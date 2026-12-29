@@ -39,6 +39,14 @@ jobs:
         run: ./scripts/fetch-deps.sh
       - name: 单元测试
         run: ./gradlew --no-daemon testDebugUnitTest
+      - name: 传出各语言行为快照（LangSnapshotTest 算的；重录用 tests/lang/fetch_snapshot.py，docs/lang/ADD-A-LANGUAGE.md）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lang-snapshot
+          path: app/build/lang-snapshot/
+          retention-days: 14
+          if-no-files-found: ignore
       - name: 设备测试代码能编译（免得慢测试开起来才发现编不过）
         run: ./gradlew --no-daemon compileDebugAndroidTestKotlin
       - name: 诊断上传自检（R71：凭据能写收件箱、不能写本仓库；单元测试加密的样例包传上去供开发者用私钥核对）
@@ -205,7 +213,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: fast-models
-          key: fast-models-v1
+          key: fast-models-v2
       - name: 下载混元 1.8B 和快速小模型（原版 + 成人口语微调版，都是 App 下载的那几份）
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -213,6 +221,10 @@ jobs:
           for f in Hy-MT3-1.8B-Q4_K_M.gguf VoxNexus-MT-0.6B-Q4_0.gguf VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf; do
             [ -s "$f" ] || gh release download model-mirror -R ${{ github.repository }} -p "$f"
           done
+          # D-002JP：日→中专用小模型（App 的 ModelCatalog.MT_PLAMO，同一个下载地址）；取不到就按“App 没下载它”跑（照旧走小模型），报告里会写用没用上
+          f=plamo-3-translate-0.8b-Q4_K_M.gguf
+          [ -s "$f" ] || curl -fsSL --retry 5 -o "$f" "https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/resolve/main/$f" || rm -f "$f"
+          if [ -s "$f" ] && [ "$(head -c 4 "$f")" = "GGUF" ]; then echo "APP_PLAMO=build-host/mt_cli:fast-models/$f" >> "$GITHUB_ENV"; else echo "::warning::日语专用小模型没取到，日→中按没下载它跑"; fi
           ls -lh
       - name: 编译 mt_cli（混元，和 App 同一份推理代码）和 voxnexus-mt-cli（快速小模型）
         run: |
@@ -288,6 +300,20 @@ jobs:
           path: models
           key: models-${{ hashFiles('tests/model_urls.txt', 'tests/ci/prepare_models.sh') }}
       - run: ./tests/ci/prepare_models.sh models
+      # D-002JP：日→中专用小模型。不预先放好的话 App 会在测试中途自己后台去下（573 MB），
+      # 下载和校验拖慢同时在跑的中英测试，日语那几条还会测到“下到一半”的状态。单独缓存，不动上面的大缓存。
+      - name: 缓存日语专用翻译小模型
+        uses: actions/cache@v4
+        with:
+          path: plamo-cache
+          key: plamo-3-translate-0.8b-q4km-v1
+      - name: 放好日语专用翻译小模型（文件名用 App 下载时的名字）
+        run: |
+          mkdir -p plamo-cache models/mt-plamo
+          f=plamo-cache/mt-plamo3-0.8b-q4km.gguf
+          U=$(grep -oP 'https://huggingface\.co/pfnet/plamo[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
+          [ -s "$f" ] || curl -fsSL --retry 5 -o "$f" "$U" || rm -f "$f"
+          if [ -s "$f" ] && [ "$(head -c 4 "$f")" = "GGUF" ]; then cp "$f" models/mt-plamo/; ls -l models/mt-plamo; else rmdir models/mt-plamo; echo "::warning::日语专用小模型没取到，模拟器里日→中按没下载它跑"; fi
       - name: 模拟器测试不需要泰语识别模型，删掉省空间
         run: rm -rf models/asr-th && df -h /
       - run: ./scripts/fetch-deps.sh
@@ -320,7 +346,7 @@ jobs:
           arch: x86_64
           cores: 4
           ram-size: 8192M  # 第八批起中英、日语阶段 App 约 4–5 GB，6 GB 时不同测试轮流被系统按内存杀掉（不是闪退）
-          disk-size: 16G  # D-004E 加英语 Cohere Nano（518 MB，两份）。D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
+          disk-size: 18G  # D-002JP 加日语专用翻译小模型（573 MB，两份），16G 时复制到一半就满了。D-004E 加英语 Cohere Nano（518 MB，两份）。D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
@@ -368,7 +394,12 @@ jobs:
           ls shots/*.png > /dev/null 2>&1 || exit 0
           gh release view ci-screenshots > /dev/null 2>&1 || \
             gh release create ci-screenshots --prerelease --title "CI 界面截图" --notes "模拟器自动截图，每次测试覆盖"
-          gh release upload ci-screenshots shots/*.png --clobber
+          # 几条线同时传同名截图会撞车（ReleaseAsset.name already exists）：隔一会儿再传，四次都不行才算失败
+          for i in 1 2 3 4; do
+            gh release upload ci-screenshots shots/*.png --clobber && exit 0
+            sleep $((i * 15))
+          done
+          exit 1
       - name: 性能报告脚本自测
         if: always()
         run: python3 tests/ci/test_perf_report.py

@@ -125,7 +125,7 @@ def run_hy(cli, gguf, cases, threads, milmmt=False, plamo=False):
         a, sg = plan(c)
         for k, x in enumerate(sg):
             if milmmt:
-                pr = prompts.milmmt_prompt(x, c["src_lang"], c["tgt_lang"])
+                pr = prompts.milmmt_prompt(x, c["src_lang"], c["tgt_lang"], adult=a)   # D-002LO：亲密句中→老挝换进成人词表译法（App 同款）
             elif plamo:
                 sh = prompts.shared_terms(sg, c["src_lang"], c["tgt_lang"]) if a and len(sg) > 2 else None
                 pr = prompts.plamo_prompt(x, c["src_lang"], c["tgt_lang"], a, shared=sh if k > 0 else None)
@@ -210,7 +210,7 @@ def run_vnx(cli, gguf, cases, threads):
     return out, items
 
 
-VNX_DIRS = {"en-zh", "zh-en", "zh-th", "vi-zh", "zh-ar", "ar-zh", "ru-zh", "zh-ru"}   # 快模型能翻的方向（评测用；App 实际交给它的见 ModelCatalog.VNX_DIRECTIONS，D-022 起不含 zh-en）
+VNX_DIRS = {"en-zh", "zh-en", "ja-zh", "zh-ja", "zh-th", "vi-zh", "zh-ar", "ar-zh", "ru-zh", "zh-ru"}   # 快模型能翻的方向（评测用；App 实际交给它的见 ModelCatalog.VNX_DIRECTIONS，D-022 起不含 zh-en）
 
 
 def cmd_run(argv):

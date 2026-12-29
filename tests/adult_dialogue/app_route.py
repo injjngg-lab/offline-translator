@@ -9,6 +9,8 @@ N1（用户 12-27 同意清单第七轮）：以前每次必过的翻译检查�
   → 英→外 普通句不认识的词换占位符（EnSound.oovMask）；中↔越泰日韩冷门专名换占位符（ProperNamesAsia.mixPhFor）；
 - 小模型后：占位符换回（丢了：新词改直接换译法再翻一次，其余这句交混元）；译文不能用（unusable）或没过译文自检（OutputCheck，C4）→ 交混元；
   中→英普通句 daddy→dad（plainVnx）；新词原样抄进译文的换回词条译法（fixCopiedText）。
+- D-002JP：ModelCatalog.PLAMO_DIRECTIONS（日→中）的普通句 App 改交日语专用小模型 PLaMo 3 Translate 0.8B（plamoTranslate）：给了它的模型
+  （VnxRunner(plamo=…) 或环境变量 APP_PLAMO）就照样交它，没给时等于 App 没下载这个模型，照旧走小模型；
 不做的（和 App 有差别的地方，在报告里写明）：小模型带前文（VnxContext，要按对话先后一句句翻，各检查各自决定要不要接）；
 老挝语方向 App 用 MiLMMT，这里没给老挝模型时交混元。
 
@@ -18,6 +20,7 @@ N1（用户 12-27 同意清单第七轮）：以前每次必过的翻译检查�
     app_route.eligible(src, tgt, adult) → 这句 App 会不会先交小模型
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -36,6 +39,7 @@ import spoken_numbers  # noqa: E402
 import en_sound  # noqa: E402
 import output_check  # noqa: E402
 import scene_terms  # noqa: E402
+import ja_plain  # noqa: E402
 
 CATALOG = ROOT / "app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt"
 
@@ -49,6 +53,7 @@ def _kt_set(name):
 
 VNX_DIRECTIONS = _kt_set("VNX_DIRECTIONS")
 VNX_ADULT_DIRECTIONS = _kt_set("VNX_ADULT_DIRECTIONS")
+PLAMO_DIRECTIONS = _kt_set("PLAMO_DIRECTIONS")   # D-002JP：这些方向的普通句改由日语专用小模型（PLaMo 3 Translate 0.8B）翻
 
 
 def eligible(src, tgt, adult):
@@ -62,9 +67,14 @@ def eligible(src, tgt, adult):
 class VnxRunner:
     """voxnexus-mt-cli（tests/host/vnx 的 vnx_ext 编出来的）一批一批地翻；base = 原版（普通句），adult = 成人口语微调版"""
 
-    def __init__(self, cli, base, adult=None, threads=4):
+    def __init__(self, cli, base, adult=None, threads=4, plamo=None):
+        """plamo = (mt_cli 路径, PLaMo 的 gguf)：给了就照 App 把 PLAMO_DIRECTIONS 的普通句交给它；不给时也认环境变量 APP_PLAMO="mt_cli路径:gguf路径"
+        （各检查脚本不用逐个加参数）。都没有 = App 里这个模型没下载的情形，照旧走 VoxNexus。"""
         self.cli, self.base, self.adult, self.threads = cli, base, adult or base, int(threads)
         self.calls = 0
+        env = os.environ.get("APP_PLAMO", "")
+        self.plamo = plamo or (tuple(env.split(":", 1)) if ":" in env else None)
+        self.plamo_calls = 0
 
     def _run(self, gguf, s, t, lines):
         """lines：要翻的原文（已做完前处理）；返回同样多条译文和每句毫秒数"""
@@ -91,10 +101,33 @@ class VnxRunner:
             if eligible(s, t, adult):
                 groups.setdefault((s, t, bool(adult)), []).append(i)
         for (s, t, adult), idx in groups.items():
+            if self.plamo and not adult and f"{s}-{t}" in PLAMO_DIRECTIONS:
+                for i, y, ms in zip(idx, *self._plamo_group([items[i][0] for i in idx], s, t)):
+                    out[i] = (y, ms)
+                continue
             gguf = self.adult if adult else self.base
             for i, y, ms in zip(idx, *self._group(gguf, [items[i][0] for i in idx], s, t, adult)):
                 out[i] = (y, ms)
         return out
+
+    def _plamo_group(self, texts, s, t, histories=None):
+        """App plamoTranslate：模型卡格式（术语表原生给，histories[k] = 这句的前文 [(原文, 译文)]，不给就不带）→ 清开头残片 → 不能用/没过自检的交混元。
+        关西话不先换标准说法。mt_cli 一行一个提示词，贪心解码。"""
+        cli, gguf = self.plamo
+        ps = [prompts.plamo_prompt(x, s, t, False, history=(histories[k] if histories else ())) for k, x in enumerate(texts)]
+        t0 = time.time()
+        p = subprocess.run([cli, gguf, str(self.threads)], input="\n".join(x.replace("\n", "\\n") for x in ps) + "\n",
+                           capture_output=True, text=True, errors="replace", env=dict(os.environ, MT_TEMP="0"))
+        raws = [json.loads(l)["out"] for l in p.stdout.splitlines() if l.startswith('{"out"')]
+        if len(raws) != len(texts):
+            raise SystemExit(f"日语专用模型输出条数不对 {s}->{t}：{len(raws)}/{len(texts)}\n{p.stderr[-2000:]}")
+        self.plamo_calls += len(texts)
+        ms = (time.time() - t0) * 1000 / len(texts)
+        res = []
+        for src, raw in zip(texts, raws):
+            y = prompts.plamo_clean(raw)
+            res.append(None if prompts.unusable(y, src) or output_check.check(y, src, s, t) else new_words.fix_copied(y, src, s, t))
+        return res, [ms] * len(texts)
 
     def _prep(self, text, s, t, adult, nw_text=None):
         """vnxTranslate + vnxRun 的前处理：返回 (送进模型的文字, 换回用的东西)"""
@@ -132,6 +165,8 @@ class VnxRunner:
         """orig：送进来的是场景术语已写进原文的再翻（N1），自检和换回都按原句；retry=True 时只返回自检后的译文、不做最后的换回
         （原来叫 raw，和下面循环里的 raw 撞名，循环后总是真 → 普通句也提前返回、漏了 vnx_plain / fix_copied，12-27 查出）"""
         n = len(texts)
+        if s == "ja" and not adult:   # D-001JP：关西话先换成标准说法再翻（App: vnxTranslate 开头的 JaPlain.plain）
+            texts = [ja_plain.plain(x) for x in texts]
         orig = orig or texts
         preps = [self._prep(x, s, t, adult) for x in texts]
         raws, ms = self._run(gguf, s, t, [p[0] for p in preps])
@@ -189,8 +224,9 @@ class VnxRunner:
 
 
 def finish(out, tgt):
-    """App ZhOut.finish：中文译文里的数字统一成阿拉伯数字（R87）"""
+    """App ZhOut.finish：中文译文里的数字统一成阿拉伯数字（R87）；中文、日文译文半角标点换全角（D-001JP，CjkPunct）"""
+    import cjk_punct
     if tgt != "zh":
-        return out
+        return cjk_punct.fix(out, tgt)
     import zh_numbers
-    return zh_numbers.normalize(out)
+    return cjk_punct.fix(zh_numbers.normalize(out), tgt)

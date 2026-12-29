@@ -111,6 +111,9 @@ class AutoGain(private val keepHead: Boolean = false) {
     @Volatile var need = 1f
         private set
 
+    /** 放大到 [MAX] 倍还不够响：说话人自己的轻重差别也留在录音里，不能再拿音量判断是不是旁人（BesideGate、BesideTail） */
+    val capped: Boolean get() = need > MAX
+
     /** 现在的放大倍数（1 = 没放大） */
     @Volatile var gain = 1f
         private set
