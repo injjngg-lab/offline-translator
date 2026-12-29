@@ -150,4 +150,14 @@ class SpeechHoldTest {
         // 正式那段更短：不截
         assertNull(SpeechHold.trimToEarly(early.copyOf(1000), early, speechSinceEarly = false, maxExtraSamples = 1000))
     }
+
+    /** D-012D：杂音让上一句一直压着时，隔很久才说的不并进去；几秒内接着说的照并 */
+    @Test
+    fun farApartSentencesDoNotMerge() {
+        assertFalse(SpeechHold.farApart(10_000, 12_500))
+        assertFalse(SpeechHold.farApart(10_000, 15_000))
+        assertTrue(SpeechHold.farApart(10_000, 17_000))
+        assertFalse(SpeechHold.farApart(10_000, 9_000))   // 排着队一起来的
+        assertFalse(SpeechHold.farApart(0, 99_000))       // 不知道上一句什么时候说完
+    }
 }

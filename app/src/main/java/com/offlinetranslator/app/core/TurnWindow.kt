@@ -330,6 +330,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
 
     /** 最近一段话说到什么时候（毫秒）；按意思切的段用它算和下一段隔了多久 */
     var endMs = 0L
+    /** 最近并进来的那段话说完的时刻（毫秒，nanoTime 口径；0 = 还没有），看新一句隔了多久用（D-012D） */
+    @Volatile var heardToMs = 0L
     /**
      * 最近一段是在真停顿处切的（按意思切段的 pause-* 那几种：人至少停了 0.45 秒才下刀），不是话说到一半硬切的。
      * 中文这种段最后那片不留给下一段接（12-27 真机 cb24401：36 句接了 10 次，大多前一句已说完、中间停了 0.4～2.7 秒，

@@ -361,13 +361,19 @@ class ConversationController(context: Context, val settings: Settings, val model
         val voice: Deferred<FloatArray?>? = null,
         /** 按意思切出来的段（D-001D）：两侧多带的声音、起止时刻 */
         val smart: com.offlinetranslator.app.audio.SmartPiece? = null,
+        /** 排队时手指还按着（按住说话）：中间停多久都算同一轮 */
+        val held: Boolean = false,
+        /** 这段话说完的时刻（毫秒，nanoTime 口径）：切出来的时刻减去等的那段停顿 */
+        val endMs: Long = smart?.endMs ?: (queuedAt / 1_000_000 - (pause * 1000).toLong()),
+        /** 这段话开口的时刻，看和上一句隔了多久用（D-012D） */
+        val startMs: Long = smart?.startMs ?: (endMs - (samples.size - overlap) * 1000L / AudioCapture.SAMPLE_RATE),
     ) {
         /** 一口气说太久被硬切的（不是停顿切的，切口多在句中；D-008E 拼接再截）。收音记了切段原因（"force"）就按它认，没记时退回“停顿 0 秒” */
         val forcedCut: Boolean get() = !byStop && more.isEmpty() && smart == null &&
             (cuts.lastOrNull()?.get("cut")?.let { it == "force" } ?: (pause == 0f))
         /** 去掉开头重叠那截的同一段（按字写的语言不做文字去重，直接不要重叠） */
         fun stripped() = Segment(id, side, samples.copyOfRange(overlap.coerceIn(0, samples.size), samples.size), more, duringTts, byStop, stopTailMs,
-            queuedAt, parts, pause, epoch, cuts, 0, langGen, voice, smart)
+            queuedAt, parts, pause, epoch, cuts, 0, langGen, voice, smart, held, endMs, startMs)
     }
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
@@ -844,9 +850,9 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 新的一段话来了，取走压着的上一句（D-015 起在识别之前调用，好把前面几段的录音一起识别）：
      * 能合并（同一个人接着说的、期间没被打断、上一句已经译完、录音还留着）就返回 [Merge]，上一句压着的未定稿分句作废，
      * 由调用方把整轮重识别、重译；不能合并就把上一句的朗读放行，返回 null。没有压着的话也返回 null。
-     * [unclear] 为 true（这一段没听清）时一律不合并。
+     * [unclear] 为 true（这一段没听清）时一律不合并。[seg] = 新来的这段话。
      */
-    private fun takeMergeable(side: Side, from: Lang, unclear: Boolean = false, speaker: Int? = null): Merge? =
+    private fun takeMergeable(side: Side, from: Lang, seg: Segment, unclear: Boolean = false, speaker: Int? = null): Merge? =
         synchronized(holdLock) {
             val h = hold
             if (h == null) {
@@ -857,7 +863,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val turn = turns[h.msgId]
                 // 旁听区分说话人：换了一个人说就不并进上一个人的气泡（有一边没分出人时照旧）
                 val sameVoice = speaker == null || prev?.speaker == null || prev.speaker == speaker
-                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && !turn.full &&
+                // 杂音让说话检测一直以为“还在说”时，上一句会一直压着；真隔了很久才说的不并进去（D-012D）
+                val far = turn != null && !seg.held && !seg.byStop && SpeechHold.farApart(turn.heardToMs, seg.startMs)
+                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && !turn.full && !far &&
                     SpeechHold.canMerge(h.side == side && h.from == from && sameVoice, unclear, h.gen == speakGeneration)
                 ) {
                     Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending)
@@ -2041,7 +2049,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val tts = capture?.cancelEcho == true && speaker.echo.active()
         // 旁听区分说话人：声纹排队时就开始算（CAM++ 每句约 30 ms），处理到这句时多半已经好了，不拖慢出字
         val voice = if (diarizing(side) && more.isEmpty()) scope.async(Dispatchers.Default) { tagger.embed(samples) } else null
-        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts, overlap = overlap, langGen = gen, voice = voice, smart = smart)).isFailure) queued.decrementAndGet()
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts, overlap = overlap, langGen = gen, voice = voice, smart = smart, held = pushToTalk)).isFailure) queued.decrementAndGet()
     }
 
     /**
@@ -2065,6 +2073,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         removeMessage(b.id)
         return Segment(a.id, side, out, duringTts = a.duringTts || b.duringTts, byStop = b.byStop, stopTailMs = b.stopTailMs,
             queuedAt = a.queuedAt, parts = a.parts + b.parts, pause = b.pause, epoch = b.epoch, cuts = a.cuts + b.cuts, overlap = a.overlap, langGen = a.langGen,
+            held = a.held || b.held, startMs = a.startMs, endMs = b.endMs,
             smart = if (a.smart != null && b.smart != null) com.offlinetranslator.app.audio.SmartPiece(out, a.smart.before, b.smart.after, b.smart.keepOpen,
                 b.smart.waited, b.smart.why, a.smart.startMs, b.smart.endMs, b.smart.behind, near = a.smart.near) else null)
     }
@@ -2888,7 +2897,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     // 旁听区分说话人：先看这段是谁说的，换了人就不并进上一个气泡
                     voiceEmb = seg.voice?.let { runCatching { it.await() }.onFailure { e -> rethrowIfStopped(e) }.getOrNull() }
                     voiceDecision = voiceEmb?.let { speakers.classify(it, seg.samples.size / AudioCapture.SAMPLE_RATE.toDouble()) }
-                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang, speaker = voiceDecision?.label) else { releaseHold(); null }
+                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang, seg, speaker = voiceDecision?.label) else { releaseHold(); null }
                     val e = takeEarly(seg, null)
                     val m = merge
                     if (m != null) {
@@ -2933,7 +2942,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     val who = if (lang == settings.myLang) Side.ME else Side.PARTNER
                     val single = SpeechHold.joinRecognized(texts, lang) { SpeechRecognizer.isUnclear(it) }
                     // 判断出是谁、听清了，再看能不能并进压着的上一句；能并就整轮重识别
-                    val m = if (seg.more.isEmpty()) takeMergeable(who, lang, SpeechRecognizer.isUnclear(single)) else { releaseHold(); null }
+                    val m = if (seg.more.isEmpty()) takeMergeable(who, lang, seg, SpeechRecognizer.isUnclear(single)) else { releaseHold(); null }
                     merge = m
                     if (m != null) {
                         val window = synchronized(holdLock) { m.turn.peekWindow(samples, ov) }
@@ -3017,6 +3026,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(samples, ov, cut = openEnded(seg, from, heard)) }
                 keepChunks = emptyList()
             }
+            turn.heardToMs = seg.endMs
             // 切口重叠（D-033L）：这段开头带着切口前的录音，识别出来的重复词按前面已显示的原文去掉
             val deduped = synchronized(holdLock) { turn.trimSeam(heard) }
             // 上一段硬切留下的半句接在前面（D-033L 第 3 步），和这一段开头当同一片翻
