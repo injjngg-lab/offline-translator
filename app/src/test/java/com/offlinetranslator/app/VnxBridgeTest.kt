@@ -32,6 +32,10 @@ class VnxBridgeTest {
         assertFalse("ja-zh" in ModelCatalog.VNX_ADULT_DIRECTIONS)   // 成人句日→中明显差，照旧混元
         assertTrue(listOf("es-zh", "zh-es", "pt-zh", "zh-pt").all { it in ModelCatalog.VNX_DIRECTIONS })   // D-001SP 西葡↔中小模型不低于 1.8B
         assertFalse("es-zh" in ModelCatalog.VNX_ADULT_DIRECTIONS || "zh-pt" in ModelCatalog.VNX_ADULT_DIRECTIONS)   // 成人句照旧混元
+        // D-001FD 中→法/德交小模型；法/德→中正式译文照旧混元，只给草稿
+        assertTrue("zh-fr" in ModelCatalog.VNX_DIRECTIONS && "zh-de" in ModelCatalog.VNX_DIRECTIONS)
+        assertFalse("fr-zh" in ModelCatalog.VNX_DIRECTIONS || "de-zh" in ModelCatalog.VNX_DIRECTIONS)
+        assertTrue("fr-zh" in ModelCatalog.VNX_DRAFT_DIRECTIONS && "de-zh" in ModelCatalog.VNX_DRAFT_DIRECTIONS)
         assertFalse(ModelCatalog.VNX_DIRECTIONS.any { "lo" in it })   // 不含老挝语
         val packs = ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).map { it.id }
         assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX.id in packs)

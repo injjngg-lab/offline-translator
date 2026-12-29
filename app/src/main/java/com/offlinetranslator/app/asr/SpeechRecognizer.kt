@@ -1022,8 +1022,12 @@ class SpeechRecognizer(
         Lang.EN -> "en"
         Lang.KO -> "ko"
         Lang.VI -> "vi"
-        else -> "ar"
+        // 12-29 同类排查：Cohere 必须指定语言（不指定 sherpa 直接不出字），以后哪种语言接 Cohere 忘了在模块里写 cohereLang，
+        // 也按它自己的代码传（Cohere 2.0 支持的 14 种），不再一律当阿拉伯语；不知道语种时才按阿拉伯语
+        else -> lang?.code?.takeIf { it in COHERE_LANGS } ?: "ar"
     }
+
+    private val COHERE_LANGS = setOf("en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko")
 
     /**
      * 识别器缓存的键：同一个模型包、语种参数不同要各建一份（sherpa 只能在建识别器时定语种，每段传 language 对 SenseVoice 不生效）。

@@ -868,7 +868,13 @@ object ModelCatalog {
     // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
     // D-006E（用户 12-23“英中互译快速档普通句子默认小模型”，同意“做个专有名词词表，结合小模型”）：普通句交原版快模型（不是成人微调版），
     // 专名先按词表换标准译法（[com.offlinetranslator.app.mt.ProperNames]）→ 中→英回到小模型（成人句照旧混元，见 [VNX_ADULT_DIRECTIONS]）。
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "ru-zh", "zh-ru", "es-zh", "zh-es", "pt-zh", "zh-pt")
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "ru-zh", "zh-ru",
+        // D-001FD 法/德（mt-fleurs fd1/fd1v，口语对话每方向 78 句 + FLEURS 200 句）：中→法 83.5 vs 1.8B 81.9、中→德 84.3 vs 83.9，FLEURS 也高 0.7–1.1，
+        // 每句约 0.1–0.2 秒对 1.2–1.8 秒 → 中→法/德交小模型；法/德→中口语低 1.6–2.0 分、整句意思错得多（青霉素过敏→反对青霉素、U2 线→U2 乐队），
+        // 正式译文仍交混元 1.8B，只给边说边出的草稿用（见 [VNX_DRAFT_DIRECTIONS]）
+        "zh-fr", "zh-de",
+        // D-001SP 西/葡↔中四个方向都交小模型（见上面注释）
+        "es-zh", "zh-es", "pt-zh", "zh-pt")
 
     /**
      * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），
@@ -881,7 +887,7 @@ object ModelCatalog {
      * 所以以前中文说话时草稿只出原文、译文要等停顿（一分钟连续说话整链路测：开口后 6.4 秒才出第一句译文，最长 8.1 秒不动）。
      * 草稿是淡色的、停顿处一定会被混元带前文的准确版换掉，先用小模型给个大概不影响最终准确率。亲密模式开着时不用（照旧只出原文）。
      */
-    val VNX_DRAFT_DIRECTIONS = setOf("zh-en")
+    val VNX_DRAFT_DIRECTIONS = setOf("zh-en", "fr-zh", "de-zh")
 
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
