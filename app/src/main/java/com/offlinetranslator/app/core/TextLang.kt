@@ -15,6 +15,8 @@ object TextLang {
     private val MS_WORDS = setOf(
         "saya", "awak", "anda", "boleh", "tidak", "tak", "ini", "itu", "dan", "yang", "untuk", "dengan", "ada",
         "apa", "mana", "terima", "kasih", "sila", "berapa", "nak", "mahu", "pergi", "makan", "sudah", "belum",
+        // 印尼语也有的介词同样算马来语（不然“Di mana tandas”会因为 di 多一分被判成印尼语）；tandas/kereta/macam 是马来语才这么说
+        "di", "ke", "dari", "tandas", "kereta", "macam", "cik", "encik",
     )
     private val EN_WORDS = setOf(
         "the", "is", "are", "you", "i", "a", "to", "and", "of", "it", "what", "where", "how", "can", "please",
