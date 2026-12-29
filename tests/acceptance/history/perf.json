@@ -3430,6 +3430,23 @@
      "unit": "ratio"
     }
    }
+  },
+  {
+   "round": "D-002LO",
+   "date": "2026-12-29",
+   "source": "本机实验台 4 线程，MiLMMT 中→老挝亲密句 182 句（亲密模式下换进成人词表译法前/后，同一批句子）",
+   "commit": null,
+   "ref": "delivery-log D-002LO",
+   "metrics": {
+    "lo_mil_zh2lo_adult_p50_ms_before": {
+     "value": 4329,
+     "unit": "ms"
+    },
+    "lo_mil_zh2lo_adult_p50_ms": {
+     "value": 4240,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

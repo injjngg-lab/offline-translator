@@ -39,8 +39,8 @@ class Cli:
                 return r["out"].strip(), r.get("total_ms", 0)
 
 
-def mil(text, s, t, hist):
-    base = prompts.milmmt_prompt(text, s, t)
+def mil(text, s, t, hist, adult=False):
+    base = prompts.milmmt_prompt(text, s, t, adult=adult)   # D-002LO：亲密段和 App 一样换进成人词表译法
     if not hist:
         return base
     sn, tn = prompts.milmmt_name(s), prompts.milmmt_name(t)
@@ -48,7 +48,7 @@ def mil(text, s, t, hist):
     return head + "\n" + "".join(f"{sn}: {a}\n{tn}: {b}\n" for a, b in hist) + tail
 
 
-def hy(text, s, t, hist):
+def hy(text, s, t, hist, adult=False):
     if not hist:
         return f"将以下文本翻译为{HYN[t]}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
     return "\n".join(a for a, _ in hist) + f"\n参考上面的信息，把下面的文本翻译成{HYN[t]}，注意不需要翻译上文，也不要额外解释：\n{text}"
@@ -78,7 +78,7 @@ def main():
             hist = []
             for r in rs:
                 src = r["text"] if s == "lo" else r["zh"]
-                out, ms = cli(build(src, s, t, hist[-n:] if n else []))
+                out, ms = cli(build(src, s, t, hist[-n:] if n else [], adult=r.get("cat") == "intimate"))
                 out = out.split("\n")[0].strip()
                 got[r["id"]] = dict(out=out, ms=ms)
                 hist.append((src, out))
