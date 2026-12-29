@@ -220,7 +220,7 @@ object ModelCatalog {
      * 官方 FLEURS 词错：西 3.45、葡 4.76、法 5.15、德 5.04。哪种语言有明显更好的专用模型，就在 [asrPackFor] 里单独换。
      */
     val ASR_PARAKEET_V3 = ModelPack(
-        "asr-parakeet-v3", trKey("语音识别：西班牙语 / 葡萄牙语 / 法语 / 德语（NVIDIA Parakeet TDT 0.6B v3）"), 640,
+        "asr-parakeet-v3", trKey("语音识别：多语言（NVIDIA Parakeet TDT 0.6B v3）"), 640,
         listOf(gh("asr-models", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", true)),
         noteZh = trKey("模型许可 CC-BY-4.0"),
     )
