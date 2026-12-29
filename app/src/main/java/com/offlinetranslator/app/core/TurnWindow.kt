@@ -148,7 +148,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         /** 按字对齐的语言里不能拆开的否定词：拆成单字对齐时，“できません”→“できます”只剩“せん”被改，认不出否定词丢了（日泰老都会） */
         private val TIGHT_NEGATION = mapOf(
             Lang.JA to "ません|なかっ|ない",
-            Lang.TH to "ไม่|อย่า",
+            Lang.TH to "ไม่|อย่า|ห้าม|มิได้|เปล่า",   // D-002T：ห้าม（不许）、มิได้（没有，较正式）、เปล่า（没有 / 句尾“是不是”）丢了意思也反
             Lang.LO to "ບໍ່|ຢ່າ",
         )
         private val TIGHT_TOKEN = TIGHT_NEGATION.mapValues { Regex("(?:${it.value})|\\S") }

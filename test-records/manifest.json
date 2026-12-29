@@ -2447,6 +2447,24 @@
   "size": 27841,
   "updated_at": "2026-12-21T15:40:43Z"
  },
+ "speech-e2e/bench-d002t-th-base-detail.tar.gz": {
+  "file": "bench-d002t-th-base-detail.tar.gz",
+  "local": true,
+  "size": 1018727,
+  "updated_at": "2026-12-28T18:33:20Z"
+ },
+ "speech-e2e/bench-d002t-th-base-report.md": {
+  "file": "bench-d002t-th-base-report.md",
+  "local": true,
+  "size": 22662,
+  "updated_at": "2026-12-28T18:33:21Z"
+ },
+ "speech-e2e/bench-d002t-th-base-summary.json": {
+  "file": "bench-d002t-th-base-summary.json",
+  "local": true,
+  "size": 15142,
+  "updated_at": "2026-12-28T18:33:21Z"
+ },
  "speech-e2e/bench-d004e-nano-report.md": {
   "file": "bench-d004e-nano-report.md",
   "size": 17965,
