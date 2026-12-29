@@ -83,6 +83,9 @@ class JapaneseCleanupTest {
         assertEquals(0, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "zh", to = "vi"))
         assertEquals(0, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "vi", to = "zh"))
         assertEquals(2, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "zh", to = "en"))
+        // D-002T：泰→中不带，中→泰仍带 2 句
+        assertEquals(0, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "th", to = "zh"))
+        assertEquals(2, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "zh", to = "th"))
         assertEquals(2, S.turnsFor(2, fast = true, from = "zh", to = "vi"))
         assertEquals(5, S.turnsFor(S.CONTEXT_AUTO, fast = false, from = "zh", to = "vi"))
         assertEquals(3, S.turnsFor(3, fast = true))

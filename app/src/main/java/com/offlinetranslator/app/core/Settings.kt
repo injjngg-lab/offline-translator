@@ -683,8 +683,10 @@ class Settings(context: Context) {
          * 快速小模型“自动”时按方向带几句（语言代码）。没单独量过的方向用 [FAST_AUTO_TURNS]。
          * D-001VN：越↔中不带——D-021E 大样本 API 盲评里这两个方向带不带前文整句意思对、地道都打平
          * （中→越 63.5 对 62.1%，越→中 57.7 对 57.2%），不带每句快四成（193 对 324 毫秒）。
+         * D-002T：泰→中不带——600 句两位评分员同卷判，带 0/1/2 句整句意思对 74.2/75.7/75.3%，分不开，不带每句快约 16%（204 对 242 毫秒）；
+         * 中→泰带 0 句地道掉 5 点（擦边），仍带 2 句。
          */
-        val FAST_AUTO_TURNS_BY_DIR = mapOf("vi>zh" to 0, "zh>vi" to 0)
+        val FAST_AUTO_TURNS_BY_DIR = mapOf("vi>zh" to 0, "zh>vi" to 0, "th>zh" to 0)
         fun fastAutoTurns(from: String, to: String): Int = FAST_AUTO_TURNS_BY_DIR["$from>$to"] ?: FAST_AUTO_TURNS
 
         /** 设置值 [setting]（自动或 0～5）→ 这个模型实际带几句 */
