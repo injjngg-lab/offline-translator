@@ -259,7 +259,7 @@ object ModelCatalog {
      * 马来语 29.6%（按字 7.1%），实时率 0.12（CI 4 线程）。输出全小写、不带标点。
      */
     val ASR_OMNI_300M = ModelPack(
-        "asr-omni-300m", trKey("语音识别：阿拉伯语（Meta Omnilingual 300M）"), 292,
+        "asr-omni-300m", trKey("语音识别：印地语 / 马来语（Meta Omnilingual 300M）"), 292,
         listOf(gh("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2", true)),
         noteZh = trKey("模型许可 Apache-2.0"),
     )
@@ -269,7 +269,7 @@ object ModelCatalog {
      * 实时率 0.32。比 Qwen3-ASR（印地 23.3%、马来 29.9%，慢一倍）和 Whisper turbo（印地 65%）都好。
      */
     val ASR_OMNI_1B = ModelPack(
-        "asr-omni-1b", trKey("语音识别：阿拉伯语 · 高质量（Meta Omnilingual 1B）"), 787,
+        "asr-omni-1b", trKey("语音识别：印地语 / 马来语 · 高质量（Meta Omnilingual 1B）"), 787,
         listOf(gh("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05.tar.bz2", true)),
         noteZh = trKey("模型许可 Apache-2.0"),
     )
