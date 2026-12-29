@@ -63,6 +63,19 @@ object ModelCatalog {
         noteZh = trKey("模型许可 CC-BY-NC-ND（禁止商用），仅供个人非商业使用"),
     )
 
+    /**
+     * 越南语补标点、补大写（D-001VN，12-28）：[ASR_VI] 出的字没有标点、全小写，翻译分不清问句和陈述句（日常对话 300 句逐句盲评：
+     * 补上以后 49 句由错变对、6 句由对变错）。CunCAPU v1.3.0（约 10 MB，权重 CC BY-SA 4.0），见 [com.offlinetranslator.app.asr.ViPunct]。
+     * 缺了不挡对话（只是没有标点），所以放在 [asrExtrasFor]，不进必需清单。
+     */
+    val PUNCT_VI = ModelPack(
+        "punct-vi", trKey("标点：越南语（CunCAPU）"), 11,
+        listOf(
+            RemoteFile("https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b/cun-capu.onnx", false, "cun-capu.onnx"),
+            RemoteFile("https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b/vocab.json", false, "vocab.json"),
+        ),
+    )
+
     /** 本仓库 release speech-e2e 里打包好的识别模型（tests/speech_e2e/hims_asr.py pack，CI 上传） */
     private fun e2e(name: String) =
         RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/$name", true, name)
@@ -785,6 +798,23 @@ object ModelCatalog {
      */
     val MILMMT_ZH_TARGETS = setOf(Lang.LO, Lang.HI)
 
+    /**
+     * 日→中快速档专用翻译小模型（D-002JP，12-28）：Preferred Networks PLaMo 3 Translate 0.8B（官方 GGUF Q4_K_M，573 MB，
+     * 和混元同一套 llama.cpp 推理，提示词是模型卡的 PFML3 格式，认术语表、能带前几句的原文和译文）。
+     * 大样本（记录 test-records/ja-chain-d001jp/d001jp-report.md 第五、六节）：日常对话 231 句必含词通过 73.2%（VoxNexus 原版 59.3%、混元 1.8B 69.7%），
+     * 两边判分不同的 54 句打乱盲评它好 31、VoxNexus 好 5；100 段对话里对“VoxNexus 带前 2 句”仍是 14 对 6；每句慢 1.5～2.3 倍（在 3 倍线内）。
+     * 中→日放回对话里分不出高低（10 对 16）→ 不换；韩、越量过都不如现用 → 只用在 [PLAMO_DIRECTIONS]。亲密语境没量过，照旧。
+     * 没有去审查版（查过）。许可 PLaMo Community License（只记录）。选了日语才下载；没下载、加载失败时照旧用 VoxNexus。见 OfflineTranslator.plamoTranslate。
+     */
+    val MT_PLAMO = ModelPack(
+        "mt-plamo", trKey("离线翻译：日语专用小模型（PLaMo 3 Translate 0.8B）"), 573,
+        listOf(RemoteFile("https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/resolve/main/plamo-3-translate-0.8b-Q4_K_M.gguf", false, "mt-plamo3-0.8b-q4km.gguf")),
+        noteZh = trKey("Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）"),
+    )
+
+    /** 快速档普通句改由 [MT_PLAMO] 翻的方向（本来交 VoxNexus 小模型的那些句子；见上） */
+    val PLAMO_DIRECTIONS = setOf("ja-zh")
+
     /** 已不用的老挝语专用模型目录（12-17 的中译老挝微调 1.8B），启动时删掉 */
     const val OBSOLETE_MT_ZH2LO_ID = "mt-zh2lo"
 
@@ -872,9 +902,10 @@ object ModelCatalog {
      */
     val VNX_DRAFT_DIRECTIONS = setOf("zh-en")
 
-    /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
+    /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有日语和中文时加 PLaMo；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
         if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)
+        if (langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in PLAMO_DIRECTIONS } }) add(MT_PLAMO)
         if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX_BASE)
         // 成人口语微调版只翻成人句：只有含成人句交给它的方向（或用户可打开的中→英快模型）时才下载
         if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}".let { it in VNX_ADULT_DIRECTIONS || it in VNX_OPT_IN_DIRECTIONS } } }) add(MT_VNX)
@@ -1064,6 +1095,7 @@ object ModelCatalog {
                 if (d.id !in mains && d.id != ASR_SENSEVOICE.id && none { it.id == d.id }) add(d)
             }
         }
+        if (Lang.VI in langs) add(PUNCT_VI)   // D-001VN：越南语识别结果补标点，两档都下
     }
 
     /**
@@ -1157,14 +1189,16 @@ object ModelCatalog {
      * 中英快速档原来第一次要下约 5 GB 才能开始，挪出这些后约 2 GB：
      * - 英语/韩语吵时换的抗噪识别（Cohere Nano 约 0.5 GB、大号约 2.1 GB）：没下载时吵时也用快模型（[SpeechRecognizer] routed 已判断装没装）；
      * - 成人口语微调版翻译小模型：没下载时那些句子照旧交给混元；
+     * - 日→中专用翻译小模型（D-002JP，两档都算）：没下载时日→中照旧用原来的小模型；
      * - 离线朗读：朗读默认关，没下载时用系统朗读。
      * 某种语言的主识别模型本身就是它们（阿拉伯语主模型是大号 Cohere）时不挪。只管快速档，高质量档照旧。
      */
     fun laterPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
-        if (tier != QualityTier.STANDARD) return emptyList()
+        // D-002JP：日→中专用小模型缺了照旧用原来的小模型翻，两档都不挡对话（老用户更新后不会被带去模型页），后台补下
+        if (tier != QualityTier.STANDARD) return mtExtraPacksFor(langs).filter { it.id == MT_PLAMO.id }
         val primary = langs.map { asrPackFor(it, tier).id }.toSet()
         val asr = asrPacksFor(langs, tier).filter { (it.id == ASR_EN_COHERE_NANO.id || it.id == ASR_EN_COHERE.id) && it.id !in primary }
-        val mt = mtExtraPacksFor(langs).filter { it.id == MT_VNX.id }
+        val mt = mtExtraPacksFor(langs).filter { it.id == MT_VNX.id || it.id == MT_PLAMO.id }
         val tts = langs.mapNotNull { ttsPackFor(it) }
         return (asr + mt + tts).distinctBy { it.id }
     }
@@ -1212,7 +1246,7 @@ object ModelCatalog {
 
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 
-    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS]、[TTS_TH_M] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
+    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS]、[TTS_TH_M] 是可选下载；[MT_LO] 约 2.5 GB、[MT_PLAMO] 约 0.6 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER, TURN_ZH)
+        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_PLAMO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER, TURN_ZH)
 }

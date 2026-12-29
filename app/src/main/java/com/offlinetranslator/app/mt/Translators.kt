@@ -58,7 +58,8 @@ const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表
  * 边出边显示的译文用 streamSafe：末尾没出完的数字先压着不送，已经显示的字不回头改；整句出完再统一一遍。
  */
 internal object ZhOut {
-    fun finish(to: Lang, text: String): String = com.offlinetranslator.app.asr.ZhNumbers.out(to, text)
+    /** 译文收尾：中文数字统一写法（R87）；中文、日文译文里的半角标点换全角（D-001JP，[CjkPunct]） */
+    fun finish(to: Lang, text: String): String = CjkPunct.fix(to, com.offlinetranslator.app.asr.ZhNumbers.out(to, text))
 
     /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
     fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =
@@ -77,10 +78,11 @@ internal object ZhOut {
     }
 
     fun partial(to: Lang, onPartial: (String) -> Unit): (String) -> Unit {
+        if (to == Lang.JA) return { cur -> onPartial(CjkPunct.fix(to, cur)) }   // 草稿和定稿同一种标点，免得说完再跳
         if (to != Lang.ZH) return onPartial
         var last = ""
         return { cur ->
-            val shown = runCatching { com.offlinetranslator.app.asr.ZhNumbers.streamSafe(cur) }.getOrDefault(cur)
+            val shown = CjkPunct.fix(to, runCatching { com.offlinetranslator.app.asr.ZhNumbers.streamSafe(cur) }.getOrDefault(cur))
             if (shown.isNotEmpty() && shown != last) { last = shown; onPartial(shown) }
         }
     }
@@ -132,6 +134,12 @@ class OfflineTranslator(
      */
     private var loHandle = 0L
     private var loPath: String? = null
+    /**
+     * 日→中快速档专用小模型（[ModelCatalog.MT_PLAMO]，PLaMo 3 Translate 0.8B，D-002JP）：第一次要翻 [ModelCatalog.PLAMO_DIRECTIONS] 的普通句时加载。
+     * 没下载或加载失败时为 0，照旧用 VoxNexus（见 [plamoTranslate]）。
+     */
+    private var plamoHandle = 0L
+    private var plamoPath: String? = null
     /**
      * 普通对话加速用的翻译小模型（[ModelCatalog.MT_VNX]，VoxNexus-MT-0.6B，D-010L）：本来由 1.8B 翻的普通句、
      * 方向在 [ModelCatalog.VNX_DIRECTIONS] 里时用它（快约 7 倍、分数持平）。没下载、CPU 不支持或加载失败时为 0。
@@ -438,6 +446,54 @@ class OfflineTranslator(
         loPath = null
     }
 
+    /** 日→中专用小模型的句柄：已下载就加载（同一个文件只试一次），内存紧张时不加载；拿不到为 0 */
+    @Synchronized
+    private fun plamoModel(): Long {
+        val f = ggufOf(ModelCatalog.MT_PLAMO) ?: return 0L
+        if (plamoHandle != 0L && plamoPath == f.path) return plamoHandle
+        if (plamoPath == f.path) return 0L   // 这个文件加载失败过，不再反复试
+        releasePlamo()
+        plamoPath = f.path
+        if (context?.let { DeviceProfile.lowMemory(it) } == true) { plamoPath = null; return 0L }   // 内存紧张时不加载，照旧用 VoxNexus（同老挝语专用模型）
+        LlamaBridge.ensureInit()
+        // 线程数跟 VoxNexus 小模型一样少给（D-012E 的教训）：它翻译时正式识别、草稿识别都在跑，线程总数一超过核数就互相干等。
+        // 12-28 模拟器（4 核）上按设置的线程数加载时一句 7～11 秒（VoxNexus 约 3 秒）、识别也被拖慢一倍多，越排越长。
+        val h = LlamaBridge.nativeLoad(f.path, vnxThreads(), vnxPromptThreads(), 1024)
+        if (h != 0L) plamoHandle = h   // 查表投机的表是按混元词表做的，不挂
+        return plamoHandle
+    }
+
+    @Synchronized
+    private fun releasePlamo() {
+        if (plamoHandle != 0L) LlamaBridge.nativeFree(plamoHandle)
+        plamoHandle = 0L
+        plamoPath = null
+    }
+
+    /**
+     * D-002JP：[ModelCatalog.PLAMO_DIRECTIONS]（日→中）的普通句，本来交 VoxNexus 的改由 PLaMo 翻（[vnxTranslate] 开头调，资格判断已过）。
+     * 用模型卡的格式（[plamoPrompt]）：术语表和混元同一份（它原生认），前文用 [ctx] 里那几句的原文和译文（它原生的翻译历史写法）。
+     * 关西话不用先换标准说法（它自己认得：留出集 43 句有差别的里换了好 4、不换好 3）。
+     * 返回 null：模型没下载/加载失败（[missing] 置真，调用方接着用 VoxNexus），或译文没过自检（调用方交混元，同 VoxNexus 的做法）。
+     * 与 tests/adult_dialogue/app_route.py 的 _plamo_group 一致。
+     */
+    private fun plamoTranslate(piece: String, from: Lang, to: Lang, ctx: VnxContext?, missing: BooleanArray, onText0: (String) -> Boolean): String? {
+        val h = plamoModel()
+        if (h == 0L) { missing[0] = true; return null }
+        var stopped = false
+        val terms = SceneTerms.merge(TermGlossary.current?.lookup(piece, from, to, false).orEmpty(), piece, from, to, TermGlossary.LIMIT)
+        val prompt = plamoPrompt(piece, from, to, terms, ctx?.pairs.orEmpty())
+        if (ctx != null) VnxContext.used++
+        val out = plamoClean(LlamaBridge.generate(h, prompt, GenBudget.maxTokens(piece, from, to)) { part ->
+            if (!stopped && !onText0(plamoClean(part))) { stopped = true; LlamaBridge.nativeCancel(h) }
+        })
+        if (unusable(out, piece)) return null
+        if (stopped || cancelRequested) return out   // 喊停时译文是半截的，不自检（同 vnxTranslate）
+        OutputCheck.check(out, piece, from.code, to.code)?.let { OutputCheck.note("日语专用模型 $it"); return null }
+        lastModel = plamoPath?.let { File(it).name.removeSuffix(".gguf") }
+        return out
+    }
+
     /**
      * VoxNexus 小模型的句柄：已下载、CPU 支持就加载（同一个文件只试一次）；拿不到为 0。
      * [adult] 为真用成人口语微调版，否则用原版（[ModelCatalog.vnxPackFor]：微调版普通句会冒性话）；
@@ -504,6 +560,8 @@ class OfflineTranslator(
         val userFast = settings.preferFastMt   // 用户在设置里自己选了“翻译优先速度（快模型）”
         val rough = asDraft && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         if (rough) return true   // 草稿：只要小模型在就用它（没下载时 vnxModel 给 0，照旧混元）
+        // D-001KO：说话口气选了“随意”，中→韩、中→日的定稿交混元——口气只写得进混元提示词，小模型一律出敬语，等于设置没生效；草稿照旧小模型
+        if (casualNeedsMain(from, to, settings.formality, adult)) return false
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
         if (adult && !userFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
@@ -559,8 +617,17 @@ class OfflineTranslator(
     }
 
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
-    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText0: (String) -> Boolean): String? {
-        if (!vnxEligible(piece, from, to, adult)) return null
+    private fun vnxTranslate(piece0: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText0: (String) -> Boolean): String? {
+        if (!vnxEligible(piece0, from, to, adult)) return null
+        // D-002JP：日→中普通句改由日语专用小模型翻（大样本明显更准，见 ModelCatalog.MT_PLAMO）；它没下载时接着走下面的 VoxNexus
+        if (!adult && "${from.code}-${to.code}" in ModelCatalog.PLAMO_DIRECTIONS) {
+            val missing = BooleanArray(1)
+            val viaPlamo = plamoTranslate(piece0, from, to, ctx, missing, onText0)
+            if (!missing[0]) return viaPlamo
+        }
+        // D-001JP：日语关西话小模型常翻反（通てんねん→“没去过”），先换成标准说法再翻；只改送翻译的文字，屏幕原文不动。
+        // 只在普通句用（亲密语境的微调版没量过）；与 tests/adult_dialogue/app_route.py 的 _group 一致
+        val piece = if (from == Lang.JA && !adult) JaPlain.plain(piece0) else piece0
         // 调用方喊停（协程取消、换了语种）时译文是半截的：不再自检、不再重翻（自检会把半截当“漏了半句”交混元，白等几秒）
         var stopped = false
         val onText: (String) -> Boolean = { p -> onText0(p).also { if (!it) stopped = true } }
@@ -712,6 +779,11 @@ class OfflineTranslator(
         if ((from == Lang.ZH && to == Lang.LO) || (from == Lang.LO && to == Lang.ZH)) {
             val lo = loModel()
             if (lo != 0L) LlamaBridge.nativeGenerate(lo, milmmtPrompt("你好", Lang.ZH, Lang.LO), 1, null)
+        }
+        // 日→中专用小模型（D-002JP）：有这个方向就先加载、预热（没下载就跳过）
+        for ((a, b) in listOf(from to to, to to from)) if ("${a.code}-${b.code}" in ModelCatalog.PLAMO_DIRECTIONS) {
+            val pl = plamoModel()
+            if (pl != 0L) LlamaBridge.nativeGenerate(pl, plamoPrompt(WARM_SENTENCE_JA, a, b, emptyList()), 1, null)
         }
         // 有 VoxNexus 小模型能翻的方向：先加载、预热（没下载/CPU 不支持就跳过）
         val dirs = listOf(from to to, to to from).filter { (a, b) ->
@@ -1019,7 +1091,7 @@ class OfflineTranslator(
                 // I1：屏幕草稿接着已上屏的草稿译文续翻（follow = 已固定的原文和译文），只用在草稿，正式译文照旧整句翻
                 val vctx = if (index == 0 && follow != null && !adult) follow
                 else if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
-                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns) else null
+                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns(from.code, to.code)) else null
                 val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult, vctx) { part0 ->
                     val part = part0.trimStart()
                     if (part.isNotEmpty()) {
@@ -1133,6 +1205,8 @@ class OfflineTranslator(
         releaseFast()
         if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
         releaseLo()
+        if (plamoHandle != 0L) LlamaBridge.nativeCancel(plamoHandle)
+        releasePlamo()
         if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
         if (vnxBaseHandle != 0L) VnxBridge.nativeCancel(vnxBaseHandle)
         releaseVnx()
@@ -1151,6 +1225,7 @@ class OfflineTranslator(
         loadedPath?.takeIf { handle != 0L }?.let { File(it).name },
         if (fastHandle != 0L) "fast" else null,
         if (loHandle != 0L) "lo" else null,
+        if (plamoHandle != 0L) "plamo" else null,
         vnxPath?.takeIf { vnxHandle != 0L }?.let { File(it).name },
         vnxBasePath?.takeIf { vnxBaseHandle != 0L }?.let { File(it).name },
     ).joinToString(",")
@@ -1158,6 +1233,7 @@ class OfflineTranslator(
     fun retainOnly(langs: Collection<Lang>) {
         val keep = ModelCatalog.mtExtraPacksFor(langs).map { it.id }
         if (ModelCatalog.MT_LO.id !in keep) releaseLo()
+        if (ModelCatalog.MT_PLAMO.id !in keep) releasePlamo()
         if (ModelCatalog.MT_VNX.id !in keep) releaseVnxAdult()
         if (ModelCatalog.MT_VNX_BASE.id !in keep) releaseVnxBase()
     }
@@ -1212,6 +1288,7 @@ class OfflineTranslator(
         @Volatile var SPECULATE_PLAN = false
         /** 预热翻译模型用的一句正常长度的话（D-005H） */
         private const val WARM_SENTENCE_ZH = "我想明天上午去博物馆看看，需要先买票吗？大概多少钱？"
+        private const val WARM_SENTENCE_JA = "明日の午前中に博物館へ行きたいんですが、先にチケットを買う必要がありますか。いくらぐらいですか。"
         private const val WARM_SENTENCE_EN = "I'd like to visit the museum tomorrow morning. Do I need to buy tickets first, and how much are they?"
         /** 预热打分小模型用的一句招呼（文字要对得上这种语言，不然打分直接跳过、等于没预热）；没列的用 Hello */
         private val WARM_SAMPLE = mapOf(
@@ -1293,6 +1370,10 @@ class OfflineTranslator(
          * 大规模评测（云端运行 52136774890，中→韩/中→日 各 500 句，混元 1.8B）：普通句 COMET 韩 81.8→81.8、日 82.1→81.3（参考多是字幕平语），
          * 成人原创 韩 84.9→82.9、日 85.5→84.9，每句慢 3～25%（提示词长一截）→ 亲密语境（adult）不加。
          */
+        /** D-001KO：选了“随意”时这句定稿要不要交混元（[formalityNote] 有话可写的方向；亲密语境本来就不加口气要求，不改道） */
+        fun casualNeedsMain(from: Lang, to: Lang, formality: String, adult: Boolean): Boolean =
+            !adult && formality == "casual" && formalityNote(from, to, formality).isNotEmpty()
+
         fun formalityNote(from: Lang, to: Lang, formality: String): String = if (from != Lang.ZH) "" else when (to to formality) {
             Lang.KO to "polite" -> "，使用敬语（-요/-습니다 结尾）"
             Lang.KO to "casual" -> "，使用半语（平语，不用 -요/-습니다）"
@@ -1370,6 +1451,30 @@ class OfflineTranslator(
          * MiLMMT 模型卡的语言名（“Please use the language name specified above”）：中文要写 “Chinese (Simplified)”，其余和英文名相同。
          * D-001M：以前写 “Chinese”；本机老挝↔中 167 句，老挝→中成人合格 42.9→52.4%、普通 73.8→76.2%，中→老挝持平（±1 句）。
          */
+        /**
+         * PLaMo 3 Translate（日→中专用小模型，D-002JP）模型卡的 PFML3 格式，和 tests/adult_dialogue/prompts.py 的 plamo_prompt 逐字一致：
+         * 固定开头 → 前文（[history]：前几句的原文和译文，一对对按先后排）→ 术语表（紧挨本句前）→ 本句 → 空的译文位。BOS 由推理代码加。
+         */
+        fun plamoPrompt(text: String, from: Lang, to: Lang, terms: List<Pair<String, String>>, history: List<Pair<String, String>> = emptyList()): String {
+            val out = "<|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>" + plamoLang(to) + "<|plamo:msg|>"
+            val sb = StringBuilder("<|plamo:tag|>dataset<|plamo:msg|>translation")
+            for ((a, b) in history) sb.append("<|plamo:tag|>input<|plamo:msg|>").append(plamoText(a)).append(out).append(plamoText(b))
+            if (terms.isNotEmpty()) {
+                sb.append("<|plamo:tag|>glossary")
+                for ((a, b) in terms) sb.append("<|plamo:index|>").append(plamoText(a)).append("<|plamo:item|>").append(plamoText(b))
+            }
+            return sb.append("<|plamo:tag|>input<|plamo:msg|>").append(plamoText(SpokenNumbers.normalize(text, from))).append(out).toString()
+        }
+
+        /** 模型卡的语言代码：中文要写 zh-hans，其余就是两个字母的代码 */
+        fun plamoLang(l: Lang): String = if (l == Lang.ZH) "zh-hans" else l.code
+
+        /** 说的话里万一带着它的格式记号（<|plamo:…|>），拆开，不让它当成格式 */
+        fun plamoText(s: String): String = s.replace("<|plamo:", "<| plamo:")
+
+        /** 译文开头偶尔带出格式记号的残片（“>”）或换行，去掉 */
+        fun plamoClean(out: String): String = out.trim().trimStart('>').trim()
+
         fun milmmtName(l: Lang): String = if (l == Lang.ZH) "Chinese (Simplified)" else l.englishName
 
         /**

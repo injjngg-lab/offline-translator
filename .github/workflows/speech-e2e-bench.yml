@@ -198,6 +198,11 @@ jobs:
           cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
           cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null
           echo "ROUTE=--route app --vnx-cli $(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1) --vnx-base VoxNexus-MT-0.6B-Q4_0.gguf --vnx-adult VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf" >> "$GITHUB_ENV"
+          # D-002JP：日语的日→中普通句 App 交日语专用小模型（ModelCatalog.MT_PLAMO，同一个下载地址）；取不到就按“App 没下载它”跑
+          if [ "${{ matrix.lang }}" = ja ]; then
+            U=$(grep -oP 'https://huggingface\.co/pfnet/plamo[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
+            if curl -fsSL --retry 5 -o plamo.gguf "$U" && [ "$(head -c 4 plamo.gguf)" = "GGUF" ]; then echo "APP_PLAMO=build-host/mt_cli:plamo.gguf" >> "$GITHUB_ENV"; else echo "::warning::日语专用小模型没取到"; fi
+          fi
       - name: 翻译
         run: |
           python3 tests/speech_e2e/e2e_bench.py mt --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf $ROUTE \
