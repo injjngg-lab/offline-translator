@@ -34,7 +34,7 @@ object ForeignGloss {
     private val CYRILLIC = Regex("[\\u0400-\\u04ff]+(?:\\s+[\\u0400-\\u04ff]+)*")
     private val LATIN = Regex("[A-Za-zÀ-ỹ]+(?:['’-][A-Za-zÀ-ỹ]+)*(?:\\s+[A-Za-zÀ-ỹ]+(?:['’-][A-Za-zÀ-ỹ]+)*)*")
 
-    private fun latin(l: Lang) = l == Lang.EN || l == Lang.VI || l == Lang.MS || l == Lang.ES || l == Lang.PT || l == Lang.FR || l == Lang.DE
+    private fun latin(l: Lang) = l == Lang.EN || l == Lang.VI || l == Lang.MS || l == Lang.ES || l == Lang.PT || l == Lang.FR || l == Lang.DE || l == Lang.ID || l == Lang.TL
 
     /** 原文这种语言的文字，在译文里出现就是“没翻的词”；两种语言同一套文字时不查（看不出来） */
     private fun scriptOf(from: Lang, to: Lang): Regex? = when {

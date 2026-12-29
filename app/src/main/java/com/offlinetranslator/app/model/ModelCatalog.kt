@@ -225,6 +225,17 @@ object ModelCatalog {
         noteZh = trKey("模型许可 CC-BY-4.0"),
     )
 
+    /**
+     * 菲律宾语（两档相同，D-001IT 12-29）：NCSpeech FastConformer 混合大号（115M，转写器支：encoder / decoder / joiner，
+     * 第三方转成 sherpa-onnx；本仓库 mirror-idtl-models.yml 只把编码器量化成 int8 后转存，三份都量化会坏）。
+     * 输出全小写、不带标点。选型数字见 tests/lang/tl/README.md。
+     */
+    val ASR_TL_FC = ModelPack(
+        "asr-tl-fastconf", trKey("语音识别：菲律宾语（FastConformer 菲律宾语）"), 185,
+        listOf(mirror("asr-fastconf-tl.tar.bz2")),
+        noteZh = trKey("模型许可 CC-BY-4.0"),
+    )
+
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
      * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
@@ -625,7 +636,7 @@ object ModelCatalog {
     )
 
     /** 老挝/印地/马来/阿拉伯语：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
-    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE)
+    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE, Lang.ID, Lang.TL)
 
     /**
      * 越南语、泰语：SenseVoice 也不认识，而且常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60% 被当成中文）。
@@ -642,7 +653,7 @@ object ModelCatalog {
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_ZH_XM.id -> AsrKind.ZIPFORMER_CTC
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id, ASR_PARAKEET_V3.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id, ASR_PARAKEET_V3.id, ASR_TL_FC.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id, ASR_RU.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
@@ -750,6 +761,16 @@ object ModelCatalog {
     val TTS_LO_MMS = ModelPack(
         "tts-lo-mms", trKey("朗读：老挝语（Meta MMS）"), 100,
         listOf(RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/vits-mms-lao.tar.bz2", true, "vits-mms-lao.tar.bz2")),
+        noteZh = trKey("模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用"),
+    )
+
+    /**
+     * 菲律宾语朗读（两档相同，D-001IT）：Meta MMS 他加禄语 VITS（model.onnx + tokens.txt），mirror-idtl-models.yml 打包到 model-mirror。
+     * Supertonic 3 没有菲律宾语。遇到阿拉伯数字不念，所以先由语言模块写成读法（lang/tl/TlSpoken）。
+     */
+    val TTS_TL_MMS = ModelPack(
+        "tts-tl-mms", trKey("朗读：菲律宾语（Meta MMS）"), 105,
+        listOf(mirror("vits-mms-tgl.tar.bz2")),
         noteZh = trKey("模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用"),
     )
 
@@ -1009,6 +1030,7 @@ object ModelCatalog {
      * - D-001Y：韩语、老挝语两档主模型都是 TinyASR（韩语高质量档吵时仍换大号 Cohere）。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
      * - 西班牙语、葡萄牙语、法语、德语（12-29）两档先都用 [ASR_PARAKEET_V3]。
+     * - 印尼语（12-29）和马来语共用 Omnilingual 两档；菲律宾语两档都用 [ASR_TL_FC]。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
      * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
@@ -1027,6 +1049,8 @@ object ModelCatalog {
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
             Lang.RU -> ASR_RU
             Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
+            Lang.ID -> ASR_OMNI_300M
+            Lang.TL -> ASR_TL_FC
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
@@ -1041,6 +1065,8 @@ object ModelCatalog {
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
             Lang.RU -> ASR_RU_HQ
             Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
+            Lang.ID -> ASR_OMNI_1B
+            Lang.TL -> ASR_TL_FC
         }
     }
 
@@ -1094,10 +1120,11 @@ object ModelCatalog {
         // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
         Lang.EN -> TTS_EN
         Lang.VI -> TTS_VI
-        Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE -> TTS_SUPERTONIC
+        Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE, Lang.ID -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
         Lang.TH -> TTS_TH
         Lang.LO -> TTS_LO_MMS
+        Lang.TL -> TTS_TL_MMS
     }
 
     /**
@@ -1204,5 +1231,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS]、[TTS_TH_M] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER, TURN_ZH)
+        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TL_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER, TURN_ZH)
 }

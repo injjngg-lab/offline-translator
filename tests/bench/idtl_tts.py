@@ -2,7 +2,7 @@
 回听错误率 = 合成后用识别模型听回来和原文比的词错误率（印尼语用 Whisper turbo，菲律宾语用 NCSpeech FastConformer），另报带数字句、每句耗时、实时率。
 
 候选：Supertonic 3（App 现有，支持印尼语，不支持菲律宾语——菲律宾语试借印尼语、西班牙语音色）、Meta MMS 印尼语 / 他加禄语；
-每个候选再测“数字先写成读法”（tests/bench/idtl_spoken.py，App: IndonesianSpoken / TagalogSpoken）。
+每个候选再测“数字先写成读法”（tests/lang/id/id_spoken.py、tests/lang/tl/tl_spoken.py，App: lang/id/IdSpoken、lang/tl/TlSpoken）。
 用法：python3 tests/bench/idtl_tts.py <id|tl> 朗读模型目录 识别模型目录 FLEURS清单.jsonl 输出目录 报告.md [线程数]
 """
 import json
@@ -19,7 +19,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/speech_e2e"))
 sys.path.insert(0, str(ROOT / "tests/bench"))
 from hims_asr import norm_text, ops  # noqa: E402
-from idtl_spoken import verbalize  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lang/id"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lang/tl"))
+import id_spoken  # noqa: E402
+import tl_spoken  # noqa: E402
+
+
+def verbalize(text, lang):
+    return id_spoken.verbalize(text) if lang == "id" else tl_spoken.verbalize(text) if lang == "tl" else text
 
 LANG = sys.argv[1]
 MODELS, ASR, FLEURS, OUT, REPORT = map(Path, sys.argv[2:7])

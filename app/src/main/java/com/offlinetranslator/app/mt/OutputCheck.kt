@@ -19,8 +19,9 @@ object OutputCheck {
         "hi" to setOf("deva"), "en" to setOf("latin"), "vi" to setOf("latin"), "ms" to setOf("latin"), "ar" to setOf("arabic"),
         "ru" to setOf("cyr"),
         "es" to setOf("latin"), "pt" to setOf("latin"), "fr" to setOf("latin"), "de" to setOf("latin"),
+        "id" to setOf("latin"), "tl" to setOf("latin"),
     )
-    private val LATIN_TARGETS = setOf("en", "vi", "ms", "es", "pt", "fr", "de")
+    private val LATIN_TARGETS = setOf("en", "vi", "ms", "es", "pt", "fr", "de", "id", "tl")
     private const val VI_MARKS = "ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ"
 
     /** 按方向的长度门槛（log(译文单位/原文单位)）：太短, 太长 */

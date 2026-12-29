@@ -54,6 +54,8 @@ def model_url(name):
     HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
     if name in HF_CANDS:
         return "hf:" + HF_CANDS[name]
+    if name == M_TL_FC:
+        return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/asr-{name}.tar.bz2"
     if name in (M_TINY_KO, M_TINY_LO):
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/{name}.tar.bz2"
     if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
@@ -82,10 +84,12 @@ TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU,
-                 "es": M_PARAKEET_V3, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3},
+                 "es": M_PARAKEET_V3, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3,
+                 "id": M_OMNI_300M, "tl": "fastconf-tl"},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ,
-             "es": M_PARAKEET_V3, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3},
+             "es": M_PARAKEET_V3, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3,
+             "id": M_OMNI_1B, "tl": "fastconf-tl"},
 }
 if TINY_ON:   # 韩语高质量档主模型仍写大号 Cohere（吵时用），安静时 TinyASR 在下面 QUIET_TIER
     ASR_PACKS["standard"].update(ko=M_TINY_KO, lo=M_TINY_LO)
@@ -97,7 +101,8 @@ OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 # 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测 → d016l-lo-fc 过关，已是老挝语不够安静那一路的默认
 # （App: ModelCatalog.ASR_LO_FC / noisyAsrPackFor；安静那路由 QUIET_PACKS 管）。回到旧的泰语 Zipformer：E2E_ASR_OVERRIDE="lo:sherpa-onnx-zipformer-thai-2024-06-20"。
 M_LO_RESCUE = "phon-fc-lao"   # App: ModelCatalog.ASR_LO_RESCUE（D-001T 老挝语没出字时再听用）
-REL_NEMO_CANDS = {"fastconf-lao", M_LO_RESCUE}
+M_TL_FC = "fastconf-tl"   # D-001IT 菲律宾语（App: ModelCatalog.ASR_TL_FC，model-mirror 的 asr-fastconf-tl.tar.bz2，只有编码器是 int8）
+REL_NEMO_CANDS = {"fastconf-lao", M_LO_RESCUE, M_TL_FC}
 # D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
 EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM 同值）
@@ -259,7 +264,7 @@ def ensemble_for(lang, x, tier="standard"):
 
 
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
-WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de"}
+WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
 
 
@@ -1754,6 +1759,13 @@ def pick_lang_whisper(code, a, b, last=None):
               "yue": "zh", "zh": "zh"}.get(c)
     if c == "th":
         mapped = "th" if "th" in pair else "lo"
+    # 12-29 印尼语、菲律宾语（SpeechRecognizer.pickLangWhisper 同一段）
+    if c == "ms":
+        mapped = "ms" if ("ms" in pair or "id" not in pair) else "id"
+    elif c in ("id", "jw", "jv", "su"):
+        mapped = "id" if "id" in pair else "ms"
+    elif c in ("tl", "fil"):
+        mapped = "tl"
     # 12-29 西葡法德：近亲语种归回去（SpeechRecognizer.pickLangWhisper 同一段）
     if c == "gl":
         mapped = "pt" if "pt" in pair and "es" not in pair else "es" if "es" in pair and "pt" not in pair else None
@@ -1776,7 +1788,8 @@ def pick_lang_whisper(code, a, b, last=None):
 
 WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"},
                   "es": {"es", "gl", "ca", "pt", "it"}, "pt": {"pt", "gl", "es", "it"},
-                  "fr": {"fr", "oc", "br", "ht", "ca"}, "de": {"de", "lb", "nl", "yi", "af"}}
+                  "fr": {"fr", "oc", "br", "ht", "ca"}, "de": {"de", "lb", "nl", "yi", "af"},
+                  "id": {"id", "ms", "jw", "jv", "su"}, "tl": {"tl", "fil", "id", "ms", "jw"}}
 
 
 _ASIAN_TAGS = ("zh", "ja", "ko")

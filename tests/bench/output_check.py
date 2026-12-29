@@ -23,8 +23,9 @@ EXPECT = {
     "zh": {"han"}, "ja": {"han", "kana"}, "ko": {"hangul"}, "th": {"thai"}, "lo": {"lao"}, "hi": {"deva"},
     "en": {"latin"}, "vi": {"latin"}, "ms": {"latin"}, "ar": {"arabic"}, "ru": {"cyr"},
     "es": {"latin"}, "pt": {"latin"}, "fr": {"latin"}, "de": {"latin"},
+    "id": {"latin"}, "tl": {"latin"},
 }
-LATIN_TARGETS = {"en", "vi", "ms", "es", "pt", "fr", "de"}
+LATIN_TARGETS = {"en", "vi", "ms", "es", "pt", "fr", "de", "id", "tl"}
 VI_MARKS = set("ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ")
 
 # 按方向的长度门槛（log(译文单位/原文单位)）：(太短, 太长)
@@ -170,6 +171,13 @@ CASES = [
     ("请问洗手间在哪里？", "Perdone, ¿dónde está el baño?", "zh", "es"),
     ("我们明天早上八点出发", "我们明天早上八点出发", "zh", "pt"),
     ("Où sont les toilettes, s'il vous plaît ?", "请问洗手间在哪里？", "fr", "zh"),
+    # 12-29 印尼语、菲律宾语：同上
+    ("请问洗手间在哪里？", "Permisi, toilet di mana ya?", "zh", "id"),
+    ("今天天气很好", "今天天气很好", "zh", "id"),
+    ("请问洗手间在哪里？", "Excuse me po, nasaan ang CR?", "zh", "tl"),
+    ("我们明天早上八点出发", "我们明天早上八点出发", "zh", "tl"),
+    ("Magkano ito?", "这个多少钱？", "tl", "zh"),
+    ("Berapa harganya?", "Berapa harganya?", "id", "zh"),
 ]
 
 

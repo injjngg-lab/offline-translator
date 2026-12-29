@@ -46,6 +46,8 @@
   ],
 
   "mirrors": [
+    {"id": "id-spoken", "label": "印尼语朗读前数字读法（id_spoken.py ↔ IdSpoken，D-001IT）", "python": ["tests/lang/id/id_spoken.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/lang/id/IdSpoken.kt"], "expected": "app/src/test/resources/lang/id/spoken_expected.json（python3 tests/lang/id/id_spoken.py --gen 生成，IdModuleTest 逐句核对）"},
+    {"id": "tl-spoken", "label": "菲律宾语朗读前数字读法（tl_spoken.py ↔ TlSpoken，D-001IT）", "python": ["tests/lang/tl/tl_spoken.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/lang/tl/TlSpoken.kt"], "expected": "app/src/test/resources/lang/tl/spoken_expected.json（python3 tests/lang/tl/tl_spoken.py --gen 生成，TlModuleTest 逐句核对）"},
     {"id": "number-spoken", "label": "朗读前数字读法（number_spoken.py ↔ NumberSpoken，D-008J）", "python": ["tests/bench/number_spoken.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/tts/NumberSpoken.kt"], "expected": "app/src/test/resources/number_spoken_expected.json（tests/bench/gen_number_spoken_expected.py 生成，NumberSpokenTest 逐句核对）"},
     {"id": "segment",  "label": "分句规则", "python": ["tests/adult_dialogue/segment.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/SpeechSegmenter.kt"], "expected": "app/src/test/resources/segment_expected.json（tests/adult_dialogue/gen_segment_expected.py 生成）"},
     {"id": "context", "label": "亲密语境判断（dialogue_entry.Ctx / eval.app_plan ↔ AdultContext）", "python": ["tests/bench/dialogue_entry.py", "tests/adult_dialogue/eval.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/AdultContext.kt"], "expected": "app/src/test/resources/dialogue_entry_expected.json（tests/bench/gen_dialogue_entry_expected.py 生成，AdultContextEntryTest 逐句核对）"},

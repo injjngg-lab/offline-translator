@@ -71,6 +71,19 @@ class ModelCatalogTest {
             assertTrue(l in ModelCatalog.WHISPER_LID_LANGS)
         }
         assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_PARAKEET_V3))
+        // 12-29 印尼语、菲律宾语（D-001IT）：印尼语和马来语共用 Omnilingual、Supertonic（不另起一份包）；菲律宾语专用识别 + MMS 朗读
+        assertEquals(ModelCatalog.asrPackFor(Lang.MS, QualityTier.STANDARD), ModelCatalog.asrPackFor(Lang.ID, QualityTier.STANDARD))
+        assertEquals(ModelCatalog.asrPackFor(Lang.MS, QualityTier.HIGH), ModelCatalog.asrPackFor(Lang.ID, QualityTier.HIGH))
+        assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.ID))
+        assertEquals(ModelCatalog.ASR_TL_FC, ModelCatalog.asrPackFor(Lang.TL, QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_TL_FC, ModelCatalog.asrPackFor(Lang.TL, QualityTier.HIGH))
+        assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_TL_FC))
+        assertEquals(ModelCatalog.TTS_TL_MMS, ModelCatalog.ttsPackFor(Lang.TL))
+        assertTrue(Lang.ID in ModelCatalog.WHISPER_LID_LANGS && Lang.TL in ModelCatalog.WHISPER_LID_LANGS)
+        val zhTl = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TL), "u").map { it.id }
+        assertTrue("中文+菲律宾语：识别、Whisper 判语种、朗读都要下", zhTl.containsAll(listOf("asr-tl-fastconf", "asr-lid-whisper-base", "tts-tl-mms")))
+        val zhId = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.ID), "u").map { it.id }
+        assertTrue("中文+印尼语：识别、Whisper 判语种、朗读都要下", zhId.containsAll(listOf("asr-omni-300m", "asr-lid-whisper-base", "tts-supertonic")))
         assertTrue(ModelCatalog.ASR_PARAKEET_V3.id in ModelCatalog.packsFor(listOf(Lang.ZH, Lang.FR), "u").map { it.id })
         val zhRu = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.RU), "u").map { it.id }
         assertTrue("中文+俄语：俄语识别、Whisper 判语种、VoxNexus 翻译、Supertonic 朗读都要下",

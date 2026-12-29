@@ -1235,7 +1235,11 @@ class SpeechRecognizer(
             val c = code.trim().lowercase()
             val mapped = when (c) {
                 "hi", "ur" -> Lang.HI
-                "ms", "id", "jw", "jv", "su" -> Lang.MS
+                // 12-29 印尼语：这一对里是印尼语就归印尼语（爪哇语、巽他语也归它）；马来语和印尼语同时选时各认各的代码
+                "ms" -> if (Lang.MS in pair || Lang.ID !in pair) Lang.MS else Lang.ID
+                "id", "jw", "jv", "su" -> if (Lang.ID in pair) Lang.ID else Lang.MS
+                // 菲律宾语：Whisper 的代码是 tl；宿务语等它没有单独代码
+                "tl", "fil" -> Lang.TL
                 "lo" -> Lang.LO
                 "th" -> if (Lang.TH in pair) Lang.TH else Lang.LO
                 "yue", "zh" -> Lang.ZH
@@ -1268,6 +1272,8 @@ class SpeechRecognizer(
             Lang.PT -> setOf("pt", "gl", "es", "it")
             Lang.FR -> setOf("fr", "oc", "br", "ht", "ca")
             Lang.DE -> setOf("de", "lb", "nl", "yi", "af")
+            Lang.ID -> setOf("id", "ms", "jw", "jv", "su")
+            Lang.TL -> setOf("tl", "fil", "id", "ms", "jw")
             else -> setOf(l.code)
         }
 
