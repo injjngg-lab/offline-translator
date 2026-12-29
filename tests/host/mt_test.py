@@ -12,7 +12,7 @@ from pathlib import Path
 
 LANGS = {  # code: (中文名, 英文名)
     "zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
-    "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),
+    "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"), "ru": ("俄语", "Russian"),
 }
 SOURCE = {
     "zh": "你好，请问附近有便宜一点的酒店吗？",
@@ -21,6 +21,7 @@ SOURCE = {
     "vi": "Xin chào, gần đây có khách sạn nào rẻ hơn không?",
     "th": "สวัสดีครับ แถวนี้มีโรงแรมที่ราคาถูกกว่านี้ไหมครับ",
     "ko": "안녕하세요, 이 근처에 좀 더 싼 호텔이 있나요?",
+    "ru": "Здравствуйте, здесь поблизости есть гостиница подешевле?",
 }
 
 
@@ -45,6 +46,7 @@ def script_ok(lang: str, s: str) -> bool:
         "vi": viet,
         "th": thai,
         "ko": hangul and not kana,
+        "ru": sum("\u0400" <= c <= "\u04ff" for c in s) >= 5 and not cjk,
     }[lang]
 
 
