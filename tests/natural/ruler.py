@@ -3,7 +3,7 @@
 “整句意思对”（2、3 分）和“又对又地道”（3 分），逐条记进 tests/acceptance/history/，以后地道微调就拿它判断有没有变好。
 
 和 context_turns.py 的区别：那边只评几档译文不一样的句子（比哪档前文好）；这把尺子每句都评，数字能跨轮比。
-翻法照 App：快速档小模型带前 2 句（Settings.FAST_AUTO_TURNS），混元带前 5 句（HQ_AUTO_TURNS），前文的译文用模型自己刚翻的。
+翻法照 App：快速档小模型带前 2 句（Settings.FAST_AUTO_TURNS；越↔中不带，FAST_AUTO_TURNS_BY_DIR），混元带前 5 句（HQ_AUTO_TURNS），前文的译文用模型自己刚翻的。
 
 题目（都是两人轮流说、一方说中文、普通日常内容、没进过任何训练料，check 子命令会查）：
   - tests/natural/ctx_dialogues/<语言>.jsonl：英日韩越泰各 100 段 × 6 句（D-021E 写的）
@@ -30,6 +30,7 @@ import context_turns as ct  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 TURNS = {"vnx": 2, "hy": 5}   # 同 Settings.FAST_AUTO_TURNS / HQ_AUTO_TURNS（App 默认“自动”）
+VNX_TURNS_BY_DIR = {("vi", "zh"): 0, ("zh", "vi"): 0}   # 同 Settings.FAST_AUTO_TURNS_BY_DIR（D-001VN：越↔中快速档不带前文）
 # 候选模型筛查（D-001KO）：tr cand:<名字>，提示词照各自模型卡，先不带前文（最不利的条件；过了筛再按它支持的写法加）
 EN_NAMES = {"zh": "Chinese", "en": "English", "ja": "Japanese", "ko": "Korean", "vi": "Vietnamese", "th": "Thai"}
 EN_CODES = {"zh": "zh-Hans"}
@@ -157,7 +158,7 @@ def tr(a):
             for (s, t), dis in by.items():
                 lines = []
                 for di in dis:
-                    src, pre = ct.vnx_ctx(res[di][:k], s, n)
+                    src, pre = ct.vnx_ctx(res[di][:k], s, VNX_TURNS_BY_DIR.get((s, t), n))
                     lines.append(f"{pre}\x1f{src}{res[di][k]['src']}" if pre else res[di][k]["src"])
                 hyps, dt = ct.run_vnx(a.cli, a.gguf, a.threads, s, t, lines)
                 for di, h in zip(dis, hyps):

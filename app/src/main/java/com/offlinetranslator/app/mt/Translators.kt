@@ -1091,7 +1091,7 @@ class OfflineTranslator(
                 // I1：屏幕草稿接着已上屏的草稿译文续翻（follow = 已固定的原文和译文），只用在草稿，正式译文照旧整句翻
                 val vctx = if (index == 0 && follow != null && !adult) follow
                 else if (index == 0 && !adult && lead.isNullOrBlank() && seam == null && settings.translateWithContext &&
-                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns) else null
+                    (from == Lang.ZH || to == Lang.ZH)) VnxContext.of(history, from, settings.fastContextTurns(from.code, to.code)) else null
                 val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult, vctx) { part0 ->
                     val part = part0.trimStart()
                     if (part.isNotEmpty()) {

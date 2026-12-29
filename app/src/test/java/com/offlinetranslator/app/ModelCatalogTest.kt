@@ -557,7 +557,7 @@ class ModelCatalogTest {
         val vnx = "asr-en-voxnexus"
         assertTrue(vnx in ModelCatalog.defaultExtrasFor(false, pair, QualityTier.HIGH) { true }.map { it.id })
         assertFalse(vnx in ModelCatalog.packsFor(pair, "u", QualityTier.HIGH).map { it.id })
-        assertEquals("没选英语不下（只剩普通话安静时用的小米，D-035L 收尾；中文断句小模型 D-001D）", listOf("turn-zh", "asr-zh-xiaomi"),
+        assertEquals("没选英语不下（只剩普通话安静时用的小米，D-035L 收尾；中文断句小模型 D-001D；越南语补标点 D-001VN）", listOf("turn-zh", "asr-zh-xiaomi", "punct-vi"),
             ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.VI), QualityTier.HIGH) { true }.map { it.id })
         // 中文断句的小模型只给说中文的下，缺了不挡对话（D-001D）
         assertFalse("turn-zh" in ModelCatalog.defaultExtrasFor(false, listOf(Lang.EN, Lang.VI), QualityTier.HIGH) { true }.map { it.id })

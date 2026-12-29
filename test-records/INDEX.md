@@ -17,6 +17,14 @@
 | 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-ja-plain-blind.jsonl.gz](ja-chain-d001jp/d001jp-ja-plain-blind.jsonl.gz) | 记录 | 31 KB |
 | 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-ja-window.jsonl.gz](ja-chain-d001jp/d001jp-ja-window.jsonl.gz) | 记录 | 21 KB |
 | 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-report.md@20261228T1743](ja-chain-d001jp/d001jp-report.md@20261228T1743)（旧版本） | 报告 | 3 KB |
+| 2026-12-28 22:38 | speech-e2e（本机） | [bench-d001vn-vi-report.md](speech-e2e/bench-d001vn-vi-report.md) | 报告 | 23 KB |
+| 2026-12-28 22:38 | speech-e2e（本机） | [bench-d001vn-vi-summary.json](speech-e2e/bench-d001vn-vi-summary.json) | 汇总 | 25 KB |
+| 2026-12-28 19:28 | vi-chain（本机） | [vi-zh2vi-context-2026-12-28.jsonl.gz](vi-chain/vi-zh2vi-context-2026-12-28.jsonl.gz) | 记录 | 11 KB |
+| 2026-12-28 19:28 | vi-chain（本机） | [vi-zh2vi-context-2026-12-28.md](vi-chain/vi-zh2vi-context-2026-12-28.md) | 记录 | 1 KB |
+| 2026-12-28 19:16 | vi-chain（本机） | [vi-zh2vi-1000-2026-12-28.jsonl.gz](vi-chain/vi-zh2vi-1000-2026-12-28.jsonl.gz) | 记录 | 103 KB |
+| 2026-12-28 19:16 | vi-chain（本机） | [vi-zh2vi-1000-2026-12-28.md](vi-chain/vi-zh2vi-1000-2026-12-28.md) | 记录 | 2 KB |
+| 2026-12-28 18:26 | vi-chain（本机） | [vi-blind-2026-12-28.jsonl.gz](vi-chain/vi-blind-2026-12-28.jsonl.gz) | 记录 | 46 KB |
+| 2026-12-28 18:26 | vi-chain（本机） | [vi-chain-2026-12-28.md](vi-chain/vi-chain-2026-12-28.md) | 记录 | 4 KB |
 | 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.jsonl.gz](tts-compare/tts-compare-number-reading.jsonl.gz) | 记录 | 154 KB |
 | 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.md](tts-compare/tts-compare-number-reading.md) | 记录 | 3 KB |
 | 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-detail.tar.gz](speech-e2e/bench-d001t-lo-rescue-detail.tar.gz) | 逐条结果 | 1979 KB |
