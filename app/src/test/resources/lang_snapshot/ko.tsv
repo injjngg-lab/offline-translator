@@ -4,7 +4,7 @@ pauseSeconds	0.7
 ttsLangCode	ko
 senseVoiceLang	ko
 isSenseVoice	true
-autoDetectWith	zh,en,ja,vi,th,lo,hi,ms,ar,ru,es,pt,fr,de
+autoDetectWith	zh,en,ja,vi,th,lo,hi,ms,ar,ru,es,pt,fr,de,id,tl
 asr.STANDARD	asr-ko-tiny
 asr.STANDARD.usableAll	asr-ko-tiny
 asr.STANDARD.usableNone	asr-ko-tiny

@@ -4,7 +4,7 @@ pauseSeconds	0.8
 ttsLangCode	fr
 senseVoiceLang	auto
 isSenseVoice	false
-autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,de
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,de,id,tl
 asr.STANDARD	asr-cohere2-nano
 asr.STANDARD.usableAll	asr-cohere2-nano
 asr.STANDARD.usableNone	asr-cohere2-nano

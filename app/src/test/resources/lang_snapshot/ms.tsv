@@ -4,7 +4,7 @@ pauseSeconds	0.8
 ttsLangCode	id
 senseVoiceLang	auto
 isSenseVoice	false
-autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ar,ru,es,pt,fr,de
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ar,ru,es,pt,fr,de,id,tl
 asr.STANDARD	asr-omni-300m
 asr.STANDARD.usableAll	asr-omni-300m
 asr.STANDARD.usableNone	asr-omni-300m

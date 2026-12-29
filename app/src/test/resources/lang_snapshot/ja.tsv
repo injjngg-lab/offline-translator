@@ -4,7 +4,7 @@ pauseSeconds	0.6
 ttsLangCode	ja
 senseVoiceLang	ja
 isSenseVoice	true
-autoDetectWith	zh,en,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de
+autoDetectWith	zh,en,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id,tl
 asr.STANDARD	asr-ja-haas15
 asr.STANDARD.usableAll	asr-ja-haas15
 asr.STANDARD.usableNone	asr-ja-haas15
