@@ -389,6 +389,14 @@ if not params:
     sys.exit("没找到编码器参数，参数名变了，停（看 train.log 里的模型结构）")
 
 
+def train_mode():
+    """BatchNorm 保持原版统计量（12-29 印度口音冒烟查到：跟着训练批次改统计量会让没训到的录音大幅变差，见 ft_cohere_nano_inen.train_mode）"""
+    model.train()
+    for m in model.modules():
+        if isinstance(m, torch.nn.modules.batchnorm._BatchNorm):
+            m.eval()
+
+
 def dev_wer(tag):
     model.eval()
     rep = {}
@@ -397,7 +405,7 @@ def dev_wer(tag):
         e = sum(wer(t, h) * len(words(t)) for (_, t), h in zip(rows, hy))
         rep[nm] = round(100 * e / max(1, sum(len(words(t)) for _, t in rows)), 2)
     log(f"验证（{tag}）", rep)
-    model.train()
+    train_mode()
     return rep
 
 
@@ -425,7 +433,7 @@ opt = torch.optim.AdamW(params, lr=LR, weight_decay=0.0)
 steps_total = int(A["steps"]) if A.get("steps") else 40 if SMOKE else max(50, int(len(data) * 1.0 / (BATCH * ACCUM)))
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 100) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps_total))))
 scaler = torch.amp.GradScaler(dev.type, enabled=dev.type == "cuda")
-model.train()
+train_mode()
 deadline = T0 + (TRAIN_MIN + 25) * 60 if not SMOKE else time.time() + 900
 best = (None, report["base"], -1)
 step, i, tags = 0, 0, {}

@@ -301,11 +301,15 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      */
     fun endsOpen(): Boolean = ends != null && openCut.lastOrNull() == true
 
+    private fun endsStop(t: String) = t.trimEnd().lastOrNull()?.let { it in "。！？?!" } == true
+    /** 留着的半句原来用句号收住、结尾又收得住（去掉了句号）：接上时中间留个逗号，别让两截话直接粘在一起 */
+    private var carryStop = false
+
     /** 未定稿部分的文字 [text] 前面接上留着的半句（没有就原样）。要在 [admit]、[trimSeam] 之后调 */
     fun withCarry(text: String): String {
         if (carrySource.isEmpty()) return text
         val t = text.trimStart()
-        if (tight(from)) return carrySource + t
+        if (tight(from)) return carrySource + (if (carryStop) "，" else "") + t
         val first = t.takeWhile { !it.isWhitespace() }
         // 句子中间接上来的第一个词：只有常见虚词才改小写（专名不能改）
         val head = if (first.isNotEmpty() && first[0].isUpperCase() && first.drop(1).none { it.isUpperCase() } && SeamMerge.isFunctionWord(first))
@@ -342,6 +346,13 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      * 回放两个真机包：cb24401 接 10 次→2 次（剩下两次都是真半句），3f091bd 中文 51 次→31 次。英语靠识别打的标点大小写判断，量过并上 84%，不动。
      */
     var endPaused = false
+    /**
+     * 最近一段是按意思切段判了句末才切的（SmartCut 的 sentence：句末小模型看草稿认定说完了）。中文这种段片尾用句号收住、
+     * 结尾又收得住的不留给下一段（和 [endPaused] 一样）。12-29 真机 92d7847：31 段接了 9 次，8 次前一段是这样的整句，
+     * “…这期我就来吐吐槽。”接上“那我们现在…”，句号被去掉、两句硬连着重翻，原来对的译文被换掉，等接续还卡了 12 秒。
+     * 起因是切段时句末模型看的是带后文的草稿，接不接时 [SentenceJoin.joins] 只看定稿文字，两边说法不一；切段那边证据更足。
+     */
+    var endSentence = false
 
     /** 这一轮（一个气泡）已经并进来几段录音、一共多少采样 */
     var segments = 0
@@ -372,7 +383,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      */
     fun admit(samples: FloatArray, overlap: Int = 0, cut: Boolean = false, next: String = "", gapMs: Long = 0): Boolean {
         if (ends != null && openCut.isNotEmpty())
-            openCut[openCut.size - 1] = (openPieces.lastOrNull().orEmpty().let { last -> !(tight(from) && endPaused && ends.finished(last)) }) &&
+            openCut[openCut.size - 1] = (openPieces.lastOrNull().orEmpty().let { last -> !(tight(from) && ends.finished(last) && (endPaused || endSentence && endsStop(last))) }) &&
                 gapMs in -200 until SentenceJoin.MAX_GAP_MS && ends.joins(openPieces.lastOrNull().orEmpty(), next)
         val ov = overlap.coerceIn(0, samples.size)
         val c = wouldCommit(samples.size - ov)
@@ -422,6 +433,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             if (src.isNotEmpty()) { committedSource = joinSource(committedSource, src); realStop = true }
             committedTranslation = keepOuts.fold(committedTranslation) { acc, t -> joinTranslation(acc, t, to) }
             carrySource = if (ends != null) tail.trimEnd('.', ' ', '?', '!', '…', ',', '。', '！', '？', '，', '、') else tail.trimEnd('.', ' ')
+            carryStop = tight(from) && ends != null && endsStop(tail) && ends.finished(tail)
             carryOut = openOuts.last()
         } else {
             committedParas.addAll(openParas(openPieces, openOuts))
@@ -430,6 +442,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
             carrySource = ""
             carryOut = ""
+            carryStop = false
         }
         openPieces = emptyList()
         openOuts = emptyList()
@@ -460,7 +473,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     fun steady(text: String): String {
         // 第一片前面接着上一段留下的半句时，那半句不在这次重识别的录音里：比对前先去掉
         val prev = if (carrySource.isNotEmpty() && openPieces.isNotEmpty())
-            listOf(openPieces[0].removePrefix(carrySource).trimStart()) + openPieces.drop(1) else openPieces
+            listOf(openPieces[0].removePrefix(carrySource).trimStart().removePrefix("，")) + openPieces.drop(1) else openPieces
         return keepStable(text, prev, from)
     }
 

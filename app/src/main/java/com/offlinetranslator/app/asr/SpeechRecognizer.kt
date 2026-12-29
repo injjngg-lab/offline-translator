@@ -50,6 +50,8 @@ class SpeechRecognizer(
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
     /** 设置“吵的时候英语识别”选了“更快”：吵时用 Nano 不用大号（D-010E） */
     var enNoisyFast: () -> Boolean = { false }
+    /** R115 印度口音档（[com.offlinetranslator.app.core.Settings.enIndianAccent]）：标准档安静时也用 Cohere Nano */
+    var enIndianAccent: () -> Boolean = { false }
 
     /** 话筒自动放大倍数（AudioCapture.inputBoost：记着的倍数、停顿里不掉回 1；ConversationController 接上）：D-009E 放大 ≥8 倍的录音英语一律用抗噪模型 */
     var inputGain: () -> Float = { 1f }
@@ -198,10 +200,11 @@ class SpeechRecognizer(
      * [alive] 排到识别器时再问一次还要不要：等的时候这段已经切走了就不认（返回空）。白认一次要占着识别器一秒上下（慢机器），
      * 下一句的草稿和切段都得等它，中文原文会十几秒不动（D-001D 模拟器查到）。
      */
-    fun recognizeDraft(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): String =
-        com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, alive) }
+    fun recognizeDraft(lang: Lang, samples: FloatArray, fresh: (Int) -> Unit = {}, alive: () -> Boolean = { true }): String =
+        com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, fresh, alive) }
 
-    private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, alive: () -> Boolean): String {
+    /** [fresh]：末尾有几个字/词刚说出口、多半还会改（[FreshTail]），认出字时告诉调用方一次；不知道就不叫 */
+    private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, fresh: (Int) -> Unit, alive: () -> Boolean): String {
         draftVerified = null
         // 草稿用自己的一份识别器（1 个线程）和自己的锁：准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。
         // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
@@ -237,14 +240,25 @@ class SpeechRecognizer(
                 lastDraftModel = pack.id
                 val r = screenFirst { draftLock.withLock {
                     if (!alive()) return ""
-                    if (cutting) (sameCut(samples) ?: heard(pack, lang, samples))
+                    // heardAudio = 这次结果实际听的那截（可能比 samples 短一点），离结尾多远按它算
+                    if (cutting) (sameCut(samples) ?: heard(pack, lang, samples)).also { r ->
+                        fresh(FreshTail.count(r.tokens, r.timestamps, (heardAudio ?: samples).size / AudioCapture.SAMPLE_RATE.toFloat(), lang))
+                    }
                     else when (val eng = draftRecognizer(pack, lang)) {
                         // D-005S 清单 D1：韩语、老挝语 TinyASR 草稿走流式会话，只推新来的录音（不裁头尾，开头要和上次对得上）
-                        // D1：流式草稿先只给韩语（本地真人录音量过：长段省 55%、错字更少）；老挝语还没量完，照旧整段重认
-                        is TinyEngine -> if (lang == Lang.KO) com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）") {
+                        // D1：流式草稿先给韩语（本地真人录音量过：长段省 55%、错字更少）；
+                        // D-001LO：老挝语也量了（真人录音 24 句三句连说，每段约 29 秒）：草稿用的处理器时间省 68%、最慢一拍 4.4→1.3 秒，
+                        // 说完那一刻草稿字错率 2.6→3.3%（只是草稿，正式识别不变）；单句（约 9 秒）省不到两成。泰语没量，照旧整段重认
+                        is TinyEngine -> if (lang == Lang.KO || lang == Lang.LO) com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）") {
                             com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[eng] ?: 1) { eng.draft(samples) }
                         } else decodeWith(pack, eng, AudioGate.trim(samples))
-                        else -> decodeWith(pack, eng, AudioGate.trim(samples))
+                        else -> {
+                            val x = AudioGate.trim(samples)
+                            decodeWith(pack, eng, x).also { r ->
+                                // 尾巴裁过 = 话已经停了，最后一个字不算新；只裁了头也分不清，一样照旧全显示
+                                if (x.size == samples.size) fresh(FreshTail.count(r.tokens, r.timestamps, x.size / AudioCapture.SAMPLE_RATE.toFloat(), lang))
+                            }
+                        }
                     }
                 } }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
@@ -324,11 +338,12 @@ class SpeechRecognizer(
     }
 
     /** 屏幕草稿：先听是哪种语言，中文直接用这次的字，英语再用英语的快模型认 */
-    fun recognizeDraftEither(a: Lang, b: Lang, samples: FloatArray, hint: Lang?, alive: () -> Boolean): Pair<Lang, String>? {
+    fun recognizeDraftEither(a: Lang, b: Lang, samples: FloatArray, hint: Lang?, fresh: (Int) -> Unit = {}, alive: () -> Boolean): Pair<Lang, String>? {
         val (lang, r) = screenFirst { draftLock.withLock { if (!alive()) return null; val r = told(samples); tellLang(r, a, b, samples, hint) to r } }
         if (isNoSpeechTag(r.lang) || r.text.isBlank()) return null
-        if (lang != Lang.ZH) return lang to recognizeDraft(lang, samples, alive)
+        if (lang != Lang.ZH) return lang to recognizeDraft(lang, samples, fresh, alive)
         lastDraftModel = ModelCatalog.ASR_SENSEVOICE.id
+        fresh(FreshTail.count(r.tokens, r.timestamps, samples.size / AudioCapture.SAMPLE_RATE.toFloat(), lang))
         return lang to fixZh(cleanup(r.text, lang), lang, ModelCatalog.ASR_SENSEVOICE)
     }
 
@@ -560,14 +575,16 @@ class SpeechRecognizer(
         // D-004E：很吵时换 Cohere Nano（2B 在 arm64 崩，见 ModelCatalog.ASR_EN_COHERE_NANO），没下载就 Unified / SenseVoice
         val noisy = ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
         if (!models.isInstalled(noisy)) return pack
+        // R115 印度口音档：安静时用的“快模型”换成 Nano（没下载就照旧小模型）
+        val quiet = ModelCatalog.ASR_EN_COHERE_NANO.takeIf { enIndianAccent() && models.isInstalled(it) } ?: pack
         val mode = enAsrMode()
-        if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) pack else noisy
+        if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) quiet else noisy
         // D-009E（真机诊断 4e3b1e7）：看放大前的信噪比 + 放大 ≥8 倍算吵，不再有迟滞
         val raw = rawSnr(); val gain = gainNow(); val snr = AudioSnr.estimate(orig)
         val was = enRoute.lastFast
         val fast = enRoute.useFast(raw, gain, snr)
         if (fast != was) Log.i("EnRoute", "英语选模型 → ${if (fast) "快模型" else "抗噪模型"}：放大前信噪比=$raw 放大=$gain 整段信噪比=$snr")
-        return if (fast) pack else noisy
+        return if (fast) quiet else noisy
     }
 
     /** 这个模型刚才加载不了、已经记下不用（TinyASR / 大 Cohere）：再选一次就会选到替补 */
@@ -612,12 +629,25 @@ class SpeechRecognizer(
         if (EnGhost.words(text).isEmpty()) { check.cancel(true); return false }
         return runCatching {
             val heard = check.get(5, java.util.concurrent.TimeUnit.SECONDS)
-            val g = EnGhost.ghost(text, heard)
-            if (orig != null) ghostReuseProbe(text, heard, g, orig)
+            // D-028E：对不上时再让 SenseVoice 判语种，说是英语就留下（很小声时小模型常整段认不出，真话被丢）
+            val lid = if (EnGhost.ghost(text, heard) && orig != null) ghostLid(orig) else null
+            val g = EnGhost.ghost(text, heard, lid)
+            if (orig != null) ghostReuseProbe(text, heard, EnGhost.ghost(text, heard), orig)
             EnGhost.note(text, heard, g)
-            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, heard))}")
+            if (!g && EnGhost.ghost(text, heard)) { EnGhost.kept++; Log.i("EnGhost", "小模型对不上（${"%.2f".format(EnGhost.agree(text, heard))}），SenseVoice 判 ${lid ?: "不出"}，留下") }
+            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, heard))}，SenseVoice 判 $lid")
             g
         }.getOrDefault(false)
+    }
+
+    /** SenseVoice 判这段是什么语言（不限定语种那份，草稿和判语种本来就用它）；没下载或出错返回 null（拿不准，留下） */
+    private fun ghostLid(x: FloatArray): String? {
+        val sv = ModelCatalog.ASR_SENSEVOICE
+        if (!models.isInstalled(sv)) return null
+        return runCatching {
+            val r = if (separateDraft) draftLock.withLock { decodeOnce(draftRecognizer(sv, null), x) } else decodeOnce(recognizerFor(sv, null), x)
+            r.lang.ifBlank { null }   // “没有人声”也照样交回去：两个模型都说没人说话才算确定是噪声
+        }.getOrNull()
     }
 
     /** 要复核就先在主线程拿好小模型识别器（识别器缓存不是线程安全的），再交给后台线程解码；不用复核返回 null */
@@ -953,7 +983,10 @@ class SpeechRecognizer(
         ModelCatalog.quietAsrPackFor(lang, p)?.let { out += it }
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
         // D-004E：英语标准档吵时换 Cohere Nano（没下载就 Unified / SenseVoice），也提前加载
-        if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
+        if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) {
+            out += ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
+            if (enIndianAccent()) out += ModelCatalog.ASR_EN_COHERE_NANO   // R115 印度口音档安静时也用它
+        }
         // D-001Y：韩语耳语时补听用的（[TinyText.koNeedsRescue]）；换成 TinyASR 前它本来就是主模型，内存不比原来多
         if (p.id == ModelCatalog.ASR_KO_TINY.id) out += ModelCatalog.ASR_SENSEVOICE
         // D-001T：老挝语没出字时再听用的（[TinyText.loNeedsRescue]）
@@ -1549,6 +1582,8 @@ class SpeechRecognizer(
          */
         fun cleanup(text: String, lang: Lang): String {
             var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
+            // D-001LO：TinyASR 出的老挝文是拆开写的（ໍາ、ຫນ、ຫມ），先统一成标准写法，词表、数字规则、专名表才对得上
+            if (lang == Lang.LO) t = com.offlinetranslator.app.core.LaoText.norm(t)
             if (lang == Lang.ZH || lang == Lang.KO) t = PROMPT_HEAD.replace(t, "").let { if (PROMPT_ONLY.matches(it)) "" else it }
             t = dropForeign(t, lang)
             if (lang == Lang.RU && ruNoiseOnly(t)) return ""

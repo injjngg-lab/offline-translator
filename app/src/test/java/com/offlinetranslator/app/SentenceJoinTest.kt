@@ -59,6 +59,38 @@ class SentenceJoinTest {
     }
 
     /**
+     * 中文按句末切（SmartCut 的 sentence）、句号收住的整句不留给下一段（12-29 真机 92d7847：31 段接了 9 次，8 次是这种整句，
+     * 句号被去掉硬连着重翻）；不是按句末切的、句号收住还是接了的，接上时中间留逗号。真机原句
+     */
+    @Test
+    fun chineseDoesNotHoldASentenceCutAtFullStop() {
+        val t = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
+        fun say(text: String, sentence: Boolean, gapMs: Long = 100) {
+            t.admit(sec(2.0), cut = true, next = text, gapMs = gapMs)
+            t.endPaused = false
+            t.endSentence = sentence
+            t.openSource = t.withCarry(text)
+            t.openPieces = t.splitOpen(t.openSource)
+            t.openOuts = t.openPieces.map { "<$it>" }
+            t.openTranslation = t.openOuts.joinToString(" ")
+        }
+        say("在房车上连续住了九个月，这期我就来吐吐槽。", sentence = true)
+        say("那我们现在给每个观众七颗星。", sentence = true)
+        assertEquals("", t.carrySource)
+        assertEquals("那我们现在给每个观众七颗星。", t.openSource)
+        say("而且有的地方甚至不允接水。", sentence = true)
+        say("那我们现在很多时候也会问AI。", sentence = true)
+        assertEquals("", t.carrySource)
+        // 一口气说太久硬切的（不是按句末切的）照旧可能接；接了就留逗号
+        val u = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
+        u.admit(sec(2.0), cut = true, next = "x")
+        u.openSource = "现在车里感觉是挺安静的。"; u.openPieces = listOf(u.openSource); u.openOuts = listOf("<a>"); u.openTranslation = "<a>"
+        u.admit(sec(2.0), cut = true, next = "那如果我们把房车停到那么", gapMs = 100)
+        assertEquals("现在车里感觉是挺安静的", u.carrySource)
+        assertEquals("现在车里感觉是挺安静的，那如果我们把房车停到那么", u.withCarry("那如果我们把房车停到那么"))
+    }
+
+    /**
      * 中文没有句号时整片当半句留给下一段（上限 60 字）；接上来的整片还没说完就不再往下接（D-037L）。
      * D-037L 曾只留最后一个小句，12-28 长段测评中文 COMET 80.2→78.0（一句话被拆到两段翻），改回整片留
      */

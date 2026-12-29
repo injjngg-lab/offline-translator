@@ -310,9 +310,20 @@ object SpokenNumbers {
 
     private fun loToks(t: String) = LO_TOK.findAll(t).map { it.value }.toList()
 
-    private fun loValue(t: String): Long {
+    private val LO_BIGSCALE = setOf("ພັນ", "ໝື່ນ", "ແສນ", "ລ້ານ")
+    // D-001LO：讲价时常不带“基普”（ສາມແສນ ຕ່ຳສຸດແລ້ວ = 三十万最低了，模型翻成“三万”）：数字字开头、带 千/万/十万/百万 的一串也改
+    private val LO_PRICE = Regex("(?:$LO_TOK_P)+")
+    private val LO_DIGIT_NEXT = Regex("^ ?[0-9]")
+    private fun loApprox(toks: List<String>) = toks.zipWithNext().any { (a, b) -> a in LO_DIG && b in LO_DIG }
+
+    /** [short]：末尾省掉单位的口语说法 ສາມແສນຫ້າ = 35 万、ພັນຫ້າ = 1500（年份、房号不这么读，传 false） */
+    private fun loValue(t: String, short: Boolean = true): Long {
         val toks = loToks(t)
         if (toks.size >= 2 && toks.all { it in LO_DIG }) return toks.joinToString("") { LO_DIG.getValue(it).toString() }.toLong()
+        // ແສນໜຶ່ງ = 十万（“一”放在后面），不是 100001
+        if (toks.size == 2 && toks[0] in LO_BIGSCALE && (toks[1] == "ໜຶ່ງ" || toks[1] == "ນຶ່ງ")) return LO_SCALE.getValue(toks[0])
+        if (short && toks.size >= 2 && toks.last() in LO_DIG && toks.last() != "ສູນ" && toks[toks.size - 2] in LO_BIGSCALE)
+            return loValue(toks.dropLast(1).joinToString(""), false) + LO_DIG.getValue(toks.last()) * LO_SCALE.getValue(toks[toks.size - 2]) / 10
         var total = 0L; var section = 0L; var cur = 0L
         for (w in toks) {
             when (w) {
@@ -320,7 +331,13 @@ object SpokenNumbers {
                 "ຊາວ" -> section += 20
                 "ສິບ" -> { section += (if (cur == 0L) 1L else cur) * 10; cur = 0 }
                 "ຮ້ອຍ" -> { section += (if (cur == 0L) 1L else cur) * 100; cur = 0 }
-                else -> { total += (if (section + cur == 0L) 1L else section + cur) * LO_SCALE.getValue(w); section = 0; cur = 0 }
+                else -> {
+                    val k = LO_SCALE.getValue(w)
+                    // ພັນລ້ານ = 十亿、ສາມພັນລ້ານ = 三十亿（小单位在大单位前面是相乘）
+                    if (section + cur == 0L && total > 0 && total < k) total *= k
+                    else total += (if (section + cur == 0L) 1L else section + cur) * k
+                    section = 0; cur = 0
+                }
             }
         }
         return total + section + cur
@@ -357,12 +374,26 @@ object SpokenNumbers {
             when {
                 DIGIT_BEFORE.containsMatchIn(before) || before.endsWith("ຫຼາຍ") || before.endsWith("ຫລາຍ") -> m.value
                 toks.all { it in LO_DIG } -> m.value
+                loApprox(toks) -> m.value   // ສອງສາມພັນກີບ = 两三千基普，是约数
                 toks.size >= 2 || m.groupValues[1] in LO_SCALE || m.groupValues[1] == "ຊາວ" -> " ${loValue(m.groupValues[1])} "
                 else -> m.value
             }
         },
         LO_AFTER to { m, _ ->
-            if (loToks(m.groupValues[2]).size >= 2 || m.groupValues[1] in setOf("ຊັ້ນ", "ເບີ", "ສາຍ")) "${m.groupValues[1]} ${loValue(m.groupValues[2])} " else m.value
+            if (loToks(m.groupValues[2]).size >= 2 || m.groupValues[1] in setOf("ຊັ້ນ", "ເບີ", "ສາຍ")) "${m.groupValues[1]} ${loValue(m.groupValues[2], false)} " else m.value
+        },
+        LO_PRICE to { m, s ->
+            val toks = loToks(m.value)
+            val before = s.substring(maxOf(0, m.range.first - 4), m.range.first)
+            when {
+                // ສູນພັນ = 灭绝，不是数字
+                toks.size < 2 || toks[0] in LO_BIGSCALE || toks[0] == "ສູນ" || toks.none { it in LO_BIGSCALE } -> m.value
+                // 后面还接着阿拉伯数字（识别把一个数写成两半）：不动，免得更乱
+                LO_DIGIT_NEXT.containsMatchIn(s.substring(m.range.last + 1, minOf(s.length, m.range.last + 3))) -> m.value
+                loApprox(toks) -> m.value
+                DIGIT_BEFORE.containsMatchIn(before) || before.endsWith("ຫຼາຍ") || before.endsWith("ຫລາຍ") -> m.value
+                else -> " ${loValue(m.value)} "
+            }
         },
     )
 

@@ -47,6 +47,7 @@ object NumberSpoken {
         val tenk: String?, val hundredk: String?, val million: String,
         val hour: String, val minute: String, val month: String, val point: String, val percent: String,
         val letters: List<String>,
+        val words: Map<String, String> = emptyMap(),
     )
 
     private val LO = TL(
@@ -55,6 +56,9 @@ object NumberSpoken {
         hour = "ໂມງ", minute = "ນາທີ", month = "ເດືອນ", point = "ຈຸດ", percent = "ເປີເຊັນ",
         letters = listOf("ເອ", "ບີ", "ຊີ", "ດີ", "ອີ", "ເອັຟ", "ຈີ", "ເອັຊ", "ໄອ", "ເຈ", "ເຄ", "ແອລ", "ເອັມ", "ເອັນ", "ໂອ",
             "ພີ", "ຄິວ", "ອາ", "ເອັສ", "ທີ", "ຢູ", "ວີ", "ດັບເບິລຢູ", "ເອັກ", "ວາຍ", "ແຊັດ"),
+        // D-002LO：MMS 老挝语不认拉丁字母，译文里夹的英文词（WeChat、WiFi、Facebook……）整个跳过不念；常见的写成老挝语读法，
+        // 不在表里的 4 个字母以上按字母念；与 number_spoken.py 的 words 一致
+        words = mapOf("wechat" to "ວີແຊັດ", "wifi" to "ວາຍຟາຍ", "facebook" to "ເຟສບຸກ", "whatsapp" to "ວັອດແອັບ", "line" to "ລາຍ", "tiktok" to "ຕິກຕັອກ", "youtube" to "ຢູທູບ", "google" to "ກູໂກ", "taxi" to "ແທັກຊີ", "karaoke" to "ຄາລາໂອເກະ", "email" to "ອີເມວ", "online" to "ອອນລາຍ", "internet" to "ອິນເຕີເນັດ", "check" to "ເຊັກ", "out" to "ເອົ້າ", "in" to "ອິນ", "apple" to "ແອັບເປິ້ນ", "iphone" to "ໄອໂຟນ", "android" to "ແອນດອຍ", "sexy" to "ເຊັກຊີ", "visa" to "ວີຊາ", "shopping" to "ຊັອບປິ້ງ", "pizza" to "ພິດຊ່າ", "menu" to "ເມນູ", "grab" to "ແກັບ", "loca" to "ໂລກ້າ", "bluetooth" to "ບລູທູດ", "selfie" to "ເຊວຟີ", "video" to "ວິດີໂອ", "live" to "ລາຍ", "zoom" to "ຊູມ", "orgasm" to "ຈຸດສຸດຍອດ", "ok" to "ໂອເຄ", "okay" to "ໂອເຄ", "bye" to "ບາຍ", "app" to "ແອັບ", "sim" to "ຊິມ", "bar" to "ບາ", "spa" to "ສະປາ", "gym" to "ຍິມ", "hi" to "ຮາຍ", "hello" to "ເຮລໂລ", "sorry" to "ຊໍລີ", "happy" to "ແຮັບປີ້", "party" to "ປາຕີ້", "free" to "ຟລີ", "sale" to "ເຊວ", "size" to "ໄຊສ", "code" to "ໂຄດ", "qr" to "ຄິວອາ"),
     )
     private val TH = TL(
         d = listOf("ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"),
@@ -107,6 +111,7 @@ object NumberSpoken {
     private const val LOCAL_DIGITS = "໐໑໒໓໔໕໖໗໘໙๐๑๒๓๔๕๖๗๘๙"
     private val TL_CLOCK = rx("""(?<![\d.])(\d{1,2}):(\d{2})(?!\d)""")
     private val TL_DATE = rx("""(?<![\d./])(\d{1,2})/(\d{1,2})(?![\d/])""")
+    private val TL_WORD = rx("""(?<![A-Za-z])[A-Za-z]{2,}(?![A-Za-z])""")
     private val TL_CODE = rx("""(?<![A-Za-z])([A-Za-z]{1,3})[ \-]?(\d*)(?![A-Za-z])""")
     private val TL_PERCENT = rx("""\s*%""")
     private val NON_DIGIT = rx("""\D""")
@@ -130,6 +135,13 @@ object NumberSpoken {
             val s = m.value
             val dig = NON_DIGIT.replace(s, "")
             if (s.startsWith("0") && dig.length >= 2 || dig.length >= 7) " ${tlDigitwise(dig, w)} " else s
+        }
+        if (w.words.isNotEmpty()) {
+            t = TL_WORD.replace(t) { m ->
+                val x = m.value.lowercase()
+                w.words[x]?.let { " $it " }
+                    ?: if (x.length >= 4) " " + x.map { w.letters[it - 'a'] }.joinToString(" ") + " " else m.value
+            }
         }
         t = TL_CODE.replace(t) { m ->
             val letters = m.groupValues[1].lowercase().map { w.letters[it - 'a'] }.joinToString(" ")

@@ -21,6 +21,9 @@ _W = {
         hour="ໂມງ", minute="ນາທີ", month="ເດືອນ", point="ຈຸດ", percent="ເປີເຊັນ",
         letters=["ເອ", "ບີ", "ຊີ", "ດີ", "ອີ", "ເອັຟ", "ຈີ", "ເອັຊ", "ໄອ", "ເຈ", "ເຄ", "ແອລ", "ເອັມ", "ເອັນ", "ໂອ",
                  "ພີ", "ຄິວ", "ອາ", "ເອັສ", "ທີ", "ຢູ", "ວີ", "ດັບເບິລຢູ", "ເອັກ", "ວາຍ", "ແຊັດ"],
+        # D-002LO：MMS 老挝语不认拉丁字母，译文里夹的英文词（WeChat、WiFi、Facebook……中→老挝约 2% 的句子有）整个跳过不念；
+        # 常见的写成老挝语读法，不在表里的 4 个字母以上按字母念（总比没声强）；1～3 个字母照旧按编号念。只管老挝语（App: NumberSpoken.LO.words）
+        words={"wechat": "ວີແຊັດ", "wifi": "ວາຍຟາຍ", "facebook": "ເຟສບຸກ", "whatsapp": "ວັອດແອັບ", "line": "ລາຍ", "tiktok": "ຕິກຕັອກ", "youtube": "ຢູທູບ", "google": "ກູໂກ", "taxi": "ແທັກຊີ", "karaoke": "ຄາລາໂອເກະ", "email": "ອີເມວ", "online": "ອອນລາຍ", "internet": "ອິນເຕີເນັດ", "check": "ເຊັກ", "out": "ເອົ້າ", "in": "ອິນ", "apple": "ແອັບເປິ້ນ", "iphone": "ໄອໂຟນ", "android": "ແອນດອຍ", "sexy": "ເຊັກຊີ", "visa": "ວີຊາ", "shopping": "ຊັອບປິ້ງ", "pizza": "ພິດຊ່າ", "menu": "ເມນູ", "grab": "ແກັບ", "loca": "ໂລກ້າ", "bluetooth": "ບລູທູດ", "selfie": "ເຊວຟີ", "video": "ວິດີໂອ", "live": "ລາຍ", "zoom": "ຊູມ", "orgasm": "ຈຸດສຸດຍອດ", "ok": "ໂອເຄ", "okay": "ໂອເຄ", "bye": "ບາຍ", "app": "ແອັບ", "sim": "ຊິມ", "bar": "ບາ", "spa": "ສະປາ", "gym": "ຍິມ", "hi": "ຮາຍ", "hello": "ເຮລໂລ", "sorry": "ຊໍລີ", "happy": "ແຮັບປີ້", "party": "ປາຕີ້", "free": "ຟລີ", "sale": "ເຊວ", "size": "ໄຊສ", "code": "ໂຄດ", "qr": "ຄິວອາ"},
     ),
     "th": dict(
         d=["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"],
@@ -84,6 +87,7 @@ _THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
 _CLOCK = re.compile(r"(?<![\d.])(\d{1,2}):(\d{2})(?!\d)")
 _DATE = re.compile(r"(?<![\d./])(\d{1,2})/(\d{1,2})(?![\d/])")
 _PHONE = re.compile(r"(?<![\d.])(?:0\d+(?:[ \-]\d+)*|\d+(?:[ \-]\d+)+)(?!\d|\.\d)")
+_WORD = re.compile(r"(?<![A-Za-z])[A-Za-z]{2,}(?![A-Za-z])")
 _CODE = re.compile(r"(?<![A-Za-z])([A-Za-z]{1,3})[ \-]?(\d*)(?![A-Za-z])")
 _DECIMAL = re.compile(r"(\d+)\.(\d+)")
 _PERCENT = re.compile(r"\s*%")
@@ -128,6 +132,15 @@ def verbalize(text, lang):
         if not num:
             return f" {letters} "
         return f" {letters} {_digitwise(num, lang) if len(num) >= 3 else _n(num, lang)} "
+    if w.get("words"):
+        def word(m):
+            x = m.group().lower()
+            if x in w["words"]:
+                return f" {w['words'][x]} "
+            if len(x) >= 4:
+                return " " + " ".join(w["letters"][ord(c) - 97] for c in x) + " "
+            return m.group()
+        t = _WORD.sub(word, t)
     t = _CODE.sub(code, t)
     t = _DECIMAL.sub(lambda m: f"{_n(m[1], lang)} {w['point']} {_digitwise(m[2], lang)}", t)
     t = _PERCENT.sub(f" {w['percent']}", t)
