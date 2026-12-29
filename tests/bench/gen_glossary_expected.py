@@ -38,7 +38,7 @@ for line in (ROOT / "tests/bench/lexicon/everyday_probe.jsonl").read_text(encodi
         items.append(k)
         seen.add(k)
 # 12-29 新语言（ru es pt fr de id tl）：独立出题的测试句每类前 8 句 + 屏蔽词组句，App 的整词屏蔽（BLOCK_WORD_LANGS）也要一致
-for p in sorted((ROOT / "tests/bench/lexicon/testset_new8").glob("*.jsonl")):
+for p in sorted((ROOT / "tests/bench/lexicon/adult_testset_new8").glob("*.jsonl")):
     per_kind = {}
     for line in p.read_text(encoding="utf-8").splitlines():
         c = json.loads(line)
