@@ -56,6 +56,13 @@
     "file": "piper-zh-xiaoya.txt"
   },
   {
+    "name": "CunCAPU 越南语标点模型（Nguyễn Trung Nhẫn，Cún Research）",
+    "usage": "语音识别：越南语结果补标点和大写",
+    "license": "CC BY-SA 4.0",
+    "url": "https://huggingface.co/cun-research/CunCAPU",
+    "file": "cuncapu-vi.txt"
+  },
+  {
     "name": "MakHam 泰语朗读模型（PyThaiNLP）与 FastThaiG2P 读音词典",
     "usage": "朗读：泰语",
     "license": "Apache-2.0",

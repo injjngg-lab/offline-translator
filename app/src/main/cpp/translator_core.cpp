@@ -286,6 +286,7 @@ void TranslatorEngine::clear_all_slots() {
 static bool contains(const std::string &s, const char *x) { return s.find(x) != std::string::npos; }
 
 std::string TranslatorEngine::formatted_prompt(const std::string &user) const {
+    if (raw_prompt_) return user;
     if (!legacy_template_ && !tmpl_.empty()) {
         if (contains(tmpl_, "<｜hy_User｜>") && contains(tmpl_, "<｜hy_Assistant｜>") && contains(tmpl_, "<｜hy_begin▁of▁sentence｜>")
             && contains(tmpl_, "hy_place▁holder▁no▁2")) {
