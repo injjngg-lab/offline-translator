@@ -242,7 +242,8 @@ def cmd_gen(a):
 
 
 NLLB_CODE = {"zh": "zho_Hans", "en": "eng_Latn", "ja": "jpn_Jpan", "vi": "vie_Latn", "th": "tha_Thai", "lo": "lao_Laoo",
-             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn", "ar": "arb_Arab", "ru": "rus_Cyrl"}
+             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn", "ar": "arb_Arab", "ru": "rus_Cyrl",
+             "tr": "tur_Latn", "it": "ita_Latn", "fa": "pes_Arab", "bn": "ben_Beng", "ur": "urd_Arab"}   # 12-30 第一拨再扩充
 
 
 def ct2_translate(a, meta):

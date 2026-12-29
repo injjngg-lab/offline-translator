@@ -192,8 +192,9 @@
 # + OpenSubtitles 字幕对照（subs_<语言>.jsonl，普通 300 句，参考是字幕译文、偏松，看意思）。两个方向各集最多 150 句。
 # 候选：App 标准档混元 1.8B、高质量档候选混元 7B 去审查版（R36）、小米 MiLMMT-46-4B（官方 46 语含这五种）、VoxNexus 快模型（看支不支持）。贪心、不带上文。
 # 低优先（用户 12-30：这些语言排在现有十六种之后）：par=2 少占云端任务位
-label=nl1
+# label=nl1（云端运行 52619745232；VoxNexus 4 个作业因语言代码表缺这几种失败，下面 nl1v 补跑）
+label=nl1v
 data=all
 langs=tr,it,fa,bn,ur
 par=2
-cfgs=q4g:150:base,hf-MiLMMT-46-4Bg:150:milmmt,vnx-0.6bg:150:base,hf-Hy-MT3-7B-heresyg:150:base
+cfgs=vnx-0.6bg:150:base
