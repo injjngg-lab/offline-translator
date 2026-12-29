@@ -1,8 +1,8 @@
-"""西班牙语、葡萄牙语朗读前把数字写成词（App: tts/SpanishSpoken.kt、tts/PortugueseSpoken.kt 的对照实现，D-001SP）。
+"""西班牙语、葡萄牙语朗读前把数字写成词（App: lang/es/EsSpoken.kt、lang/pt/PtSpoken.kt 的对照实现，D-001SP）。
 
 规则：钟点 7:40 → 西 «siete cuarenta» / 葡 «sete e quarenta»（整点只念小时）；千位分隔 1.250 / 1,250 → 1250；字母后紧跟的数字（航班号 AM583）一个一个念；
 小数 38,5 → «treinta y ocho coma cinco» / «trinta e oito vírgula cinco»；% → «por ciento» / «por cento»；其余整数按基数词。
-自检：python3 tests/bench/es_pt_spoken.py（和 num2words 逐个比 0–10 万 + 抽样到 10 亿）
+自检：python3 tests/lang/shared/es_pt_spoken.py（和 num2words 逐个比 0–10 万 + 抽样到 10 亿）
 """
 import re
 

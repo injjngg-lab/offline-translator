@@ -1,13 +1,13 @@
-package com.offlinetranslator.app.tts
+package com.offlinetranslator.app.lang.pt
 
 /**
- * 葡萄牙语（巴西写法）朗读前把数字写成葡语词（D-001SP，思路同 [RussianSpoken]）。只影响念的声音，屏幕上的译文不变。
+ * 葡萄牙语（巴西写法）朗读前把数字写成葡语词（D-001SP，思路同 俄语 RussianSpoken）。只影响念的声音，屏幕上的译文不变。
  *
- * 规则和对照实现 tests/bench/es_pt_spoken.py 一样（那边和 num2words pt_BR 逐个比过 0–10 万）：
+ * 规则和对照实现 tests/lang/shared/es_pt_spoken.py 一样（那边和 num2words pt_BR 逐个比过 0–10 万）：
  * 钟点 7:40 → «sete e quarenta»（整点只念小时）；千位分隔 1.250 → 1250；小数 38,5 → «trinta e oito vírgula cinco»
  * （写点的念 ponto）；% → «por cento»；整数：mil e um、mil e cem、mil duzentos e cinquenta、dois milhões e quinhentos mil。
  */
-object PortugueseSpoken {
+object PtSpoken {
     private val ONES = arrayOf(
         "zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze",
         "catorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove",

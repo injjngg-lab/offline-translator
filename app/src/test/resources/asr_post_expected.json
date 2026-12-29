@@ -9186,6 +9186,456 @@
 },
 {
 "lang": "es",
+"text": "Disculpe, ¿dónde está el mostrador de facturación para el vuelo a Pekín? Sale a las siete y cuarenta.",
+"out": "Disculpe, ¿dónde está el mostrador de facturación para el vuelo a Pekín? Sale a las siete y cuarenta."
+},
+{
+"lang": "es",
+"text": "Está en la terminal dos, tercer piso. ¿Va a facturar equipaje?",
+"out": "Está en la terminal dos, tercer piso. ¿Va a facturar equipaje?"
+},
+{
+"lang": "es",
+"text": "Sí, una maleta. Se pueden llevar veintitrés kilos, ¿verdad?",
+"out": "Sí, una maleta. Se pueden llevar veintitrés kilos, ¿verdad?"
+},
+{
+"lang": "es",
+"text": "Así es. Y recuerde que los líquidos de más de cien mililitros no pasan el control.",
+"out": "Así es. Y recuerde que los líquidos de más de cien mililitros no pasan el control."
+},
+{
+"lang": "es",
+"text": "Buenas tardes, tengo una reserva a nombre de Li Wei, dos noches.",
+"out": "Buenas tardes, tengo una reserva a nombre de Li Wei, dos noches."
+},
+{
+"lang": "es",
+"text": "Un momento, por favor. Sí, aquí está: habitación doble con desayuno incluido.",
+"out": "Un momento, por favor. Sí, aquí está: habitación doble con desayuno incluido."
+},
+{
+"lang": "es",
+"text": "¿A qué hora es el desayuno? ¿Y hay wifi en la habitación?",
+"out": "¿A qué hora es el desayuno? ¿Y hay wifi en la habitación?"
+},
+{
+"lang": "es",
+"text": "De siete a diez y media en la planta baja. La contraseña del wifi está en la tarjeta.",
+"out": "De siete a diez y media en la planta baja. La contraseña del wifi está en la tarjeta."
+},
+{
+"lang": "es",
+"text": "Perfecto. ¿Podría dejar la maleta aquí mañana después de salir?",
+"out": "Perfecto. ¿Podría dejar la maleta aquí mañana después de salir?"
+},
+{
+"lang": "es",
+"text": "¿Me puede llevar a esta dirección? Tengo un poco de prisa.",
+"out": "¿Me puede llevar a esta dirección? Tengo un poco de prisa."
+},
+{
+"lang": "es",
+"text": "Claro. A esta hora hay tráfico, serán unos veinticinco minutos.",
+"out": "Claro. A esta hora hay tráfico, serán unos veinticinco minutos."
+},
+{
+"lang": "es",
+"text": "¿Cuánto costará más o menos? ¿Puedo pagar con tarjeta?",
+"out": "¿Cuánto costará más o menos? ¿Puedo pagar con tarjeta?"
+},
+{
+"lang": "es",
+"text": "Unos ciento ochenta pesos. Sí, acepto tarjeta, no se preocupe.",
+"out": "Unos ciento ochenta pesos. Sí, acepto tarjeta, no se preocupe."
+},
+{
+"lang": "es",
+"text": "Una mesa para dos, por favor. ¿Tienen carta en inglés o en chino?",
+"out": "Una mesa para dos, por favor. ¿Tienen carta en inglés o en chino?"
+},
+{
+"lang": "es",
+"text": "Solo en español e inglés. ¿Qué les traigo de beber?",
+"out": "Solo en español e inglés. ¿Qué les traigo de beber?"
+},
+{
+"lang": "es",
+"text": "Dos aguas sin gas. ¿Qué nos recomienda? No comemos picante.",
+"out": "Dos aguas sin gas. ¿Qué nos recomienda? No comemos picante."
+},
+{
+"lang": "es",
+"text": "El pescado a la plancha está muy bueno hoy, y la paella es para dos personas.",
+"out": "El pescado a la plancha está muy bueno hoy, y la paella es para dos personas."
+},
+{
+"lang": "es",
+"text": "Entonces una paella. Y la cuenta cuando pueda, por favor.",
+"out": "Entonces una paella. Y la cuenta cuando pueda, por favor."
+},
+{
+"lang": "es",
+"text": "Perdone, ¿este autobús va al centro histórico?",
+"out": "Perdone, ¿este autobús va al centro histórico?"
+},
+{
+"lang": "es",
+"text": "No, tiene que tomar el número doce en la parada de enfrente.",
+"out": "No, tiene que tomar el número doce en la parada de enfrente."
+},
+{
+"lang": "es",
+"text": "¿Cada cuánto pasa? ¿Y dónde compro el billete?",
+"out": "¿Cada cuánto pasa? ¿Y dónde compro el billete?"
+},
+{
+"lang": "es",
+"text": "Cada diez minutos. Se paga al subir, cuesta un euro con cincuenta.",
+"out": "Cada diez minutos. Se paga al subir, cuesta un euro con cincuenta."
+},
+{
+"lang": "es",
+"text": "Me duele mucho el estómago desde anoche y tengo un poco de fiebre.",
+"out": "Me duele mucho el estómago desde anoche y tengo un poco de fiebre."
+},
+{
+"lang": "es",
+"text": "¿Ha vomitado? ¿Es alérgico a algún medicamento?",
+"out": "¿Ha vomitado? ¿Es alérgico a algún medicamento?"
+},
+{
+"lang": "es",
+"text": "Vomité dos veces. Soy alérgico a la penicilina.",
+"out": "Vomité dos veces. Soy alérgico a la penicilina."
+},
+{
+"lang": "es",
+"text": "Tome esta pastilla cada ocho horas, después de comer, y beba mucha agua.",
+"out": "Tome esta pastilla cada ocho horas, después de comer, y beba mucha agua."
+},
+{
+"lang": "es",
+"text": "Quería cambiar quinientos dólares. ¿A cuánto está el cambio hoy?",
+"out": "Quería cambiar quinientos dólares. ¿A cuánto está el cambio hoy?"
+},
+{
+"lang": "es",
+"text": "Necesito su pasaporte. Firme aquí, por favor.",
+"out": "Necesito su pasaporte. Firme aquí, por favor."
+},
+{
+"lang": "es",
+"text": "Creo que perdí mi pasaporte en el metro. ¿Dónde puedo denunciarlo?",
+"out": "Creo que perdí mi pasaporte en el metro. ¿Dónde puedo denunciarlo?"
+},
+{
+"lang": "es",
+"text": "La comisaría está a dos calles. Después tiene que ir a su embajada.",
+"out": "La comisaría está a dos calles. Después tiene que ir a su embajada."
+},
+{
+"lang": "es",
+"text": "Oye, ¿ya comiste? Voy a pedir algo, ¿quieres?",
+"out": "Oye, ¿ya comiste? Voy a pedir algo, ¿quieres?"
+},
+{
+"lang": "es",
+"text": "Todavía no. Pídeme lo mismo que tú, pero sin cebolla.",
+"out": "Todavía no. Pídeme lo mismo que tú, pero sin cebolla."
+},
+{
+"lang": "es",
+"text": "Vale. Llega en media hora, más o menos.",
+"out": "Vale. Llega en media hora, más o menos."
+},
+{
+"lang": "es",
+"text": "¿Qué tal el trabajo nuevo? ¿Ya te acostumbraste?",
+"out": "¿Qué tal el trabajo nuevo? ¿Ya te acostumbraste?"
+},
+{
+"lang": "es",
+"text": "Más o menos. El jefe es buena gente, pero salgo tardísimo todos los días.",
+"out": "Más o menos. El jefe es buena gente, pero salgo tardísimo todos los días."
+},
+{
+"lang": "es",
+"text": "No te pases, que la salud es lo primero.",
+"out": "No te pases, que la salud es lo primero."
+},
+{
+"lang": "es",
+"text": "Mamá, este fin de semana no puedo ir, tengo que hacer horas extra.",
+"out": "Mamá, este fin de semana no puedo ir, tengo que hacer horas extra."
+},
+{
+"lang": "es",
+"text": "Bueno, hijo. Abrígate, que dicen que va a hacer frío.",
+"out": "Bueno, hijo. Abrígate, que dicen que va a hacer frío."
+},
+{
+"lang": "es",
+"text": "¿Me prestas el cargador? Me quedé sin batería.",
+"out": "¿Me prestas el cargador? Me quedé sin batería."
+},
+{
+"lang": "es",
+"text": "Está en el cajón de la mesa. Devuélvemelo luego, ¿eh?",
+"out": "Está en el cajón de la mesa. Devuélvemelo luego, ¿eh?"
+},
+{
+"lang": "es",
+"text": "No me encuentro bien, creo que me resfrié. Hoy no voy a clase.",
+"out": "No me encuentro bien, creo que me resfrié. Hoy no voy a clase."
+},
+{
+"lang": "es",
+"text": "Descansa. Si quieres, te paso los apuntes por la tarde.",
+"out": "Descansa. Si quieres, te paso los apuntes por la tarde."
+},
+{
+"lang": "es",
+"text": "¿Cuánto pagas de alquiler? Estoy buscando piso por tu zona.",
+"out": "¿Cuánto pagas de alquiler? Estoy buscando piso por tu zona."
+},
+{
+"lang": "es",
+"text": "Ochocientos al mes, sin gastos. Está caro, pero queda cerca del metro.",
+"out": "Ochocientos al mes, sin gastos. Está caro, pero queda cerca del metro."
+},
+{
+"lang": "es",
+"text": "Se me olvidó por completo que hoy era tu cumpleaños. ¡Perdóname!",
+"out": "Se me olvidó por completo que hoy era tu cumpleaños. ¡Perdóname!"
+},
+{
+"lang": "es",
+"text": "No pasa nada, tonto. Pero me debes una cena.",
+"out": "No pasa nada, tonto. Pero me debes una cena."
+},
+{
+"lang": "es",
+"text": "¿Viste el partido de anoche? No me lo podía creer.",
+"out": "¿Viste el partido de anoche? No me lo podía creer."
+},
+{
+"lang": "es",
+"text": "Qué va, me quedé dormido en el sofá. ¿Quién ganó?",
+"out": "Qué va, me quedé dormido en el sofá. ¿Quién ganó?"
+},
+{
+"lang": "es",
+"text": "Ya no aguanto más a mi vecino, pone la música a todo volumen hasta la madrugada.",
+"out": "Ya no aguanto más a mi vecino, pone la música a todo volumen hasta la madrugada."
+},
+{
+"lang": "es",
+"text": "Habla con él primero. Si no te hace caso, llama al casero.",
+"out": "Habla con él primero. Si no te hace caso, llama al casero."
+},
+{
+"lang": "es",
+"text": "Espérame abajo, bajo en dos minutos.",
+"out": "Espérame abajo, bajo en dos minutos."
+},
+{
+"lang": "es",
+"text": "Date prisa, que ya llegó el taxi.",
+"out": "Date prisa, que ya llegó el taxi."
+},
+{
+"lang": "es",
+"text": "¿Qué dijiste? No te oigo nada, hay mucho ruido.",
+"out": "¿Qué dijiste? No te oigo nada, hay mucho ruido."
+},
+{
+"lang": "es",
+"text": "Que te llamo luego, ahora no puedo hablar.",
+"out": "Que te llamo luego, ahora no puedo hablar."
+},
+{
+"lang": "es",
+"text": "No, no, así no es. Déjame, yo lo hago.",
+"out": "No, no, así no es. Déjame, yo lo hago."
+},
+{
+"lang": "es",
+"text": "Ni se te ocurra tocar eso, que todavía está caliente.",
+"out": "Ni se te ocurra tocar eso, que todavía está caliente."
+},
+{
+"lang": "es",
+"text": "A ver, o sea, no es que no quiera ir, es que no tengo dinero.",
+"out": "A ver, o sea, no es que no quiera ir, es que no tengo dinero."
+},
+{
+"lang": "es",
+"text": "Pues nada, ya lo dejamos para otro día.",
+"out": "Pues nada, ya lo dejamos para otro día."
+},
+{
+"lang": "es",
+"text": "Nunca he dicho que no te ayudaría.",
+"out": "Nunca he dicho que no te ayudaría."
+},
+{
+"lang": "es",
+"text": "No hace falta que vengas mañana, nadie va a estar.",
+"out": "No hace falta que vengas mañana, nadie va a estar."
+},
+{
+"lang": "es",
+"text": "DISCULPE, ¿DÓNDE ESTÁ EL MOSTRADOR DE FACTURACIÓN PARA EL VUELO A PEKÍN? SALE A LAS SIETE Y CUARENTA.",
+"out": "Disculpe, ¿dónde está el mostrador de facturación para el vuelo a pekín? sale a las siete y cuarenta."
+},
+{
+"lang": "es",
+"text": "ESTÁ EN LA TERMINAL DOS, TERCER PISO. ¿VA A FACTURAR EQUIPAJE?",
+"out": "Está en la terminal dos, tercer piso. ¿va a facturar equipaje?"
+},
+{
+"lang": "es",
+"text": "SÍ, UNA MALETA. SE PUEDEN LLEVAR VEINTITRÉS KILOS, ¿VERDAD?",
+"out": "Sí, una maleta. se pueden llevar veintitrés kilos, ¿verdad?"
+},
+{
+"lang": "es",
+"text": "ASÍ ES. Y RECUERDE QUE LOS LÍQUIDOS DE MÁS DE CIEN MILILITROS NO PASAN EL CONTROL.",
+"out": "Así es. y recuerde que los líquidos de más de cien mililitros no pasan el control."
+},
+{
+"lang": "es",
+"text": "BUENAS TARDES, TENGO UNA RESERVA A NOMBRE DE LI WEI, DOS NOCHES.",
+"out": "Buenas tardes, tengo una reserva a nombre de li wei, dos noches."
+},
+{
+"lang": "es",
+"text": "UN MOMENTO, POR FAVOR. SÍ, AQUÍ ESTÁ: HABITACIÓN DOBLE CON DESAYUNO INCLUIDO.",
+"out": "Un momento, por favor. sí, aquí está: habitación doble con desayuno incluido."
+},
+{
+"lang": "es",
+"text": "¿A QUÉ HORA ES EL DESAYUNO? ¿Y HAY WIFI EN LA HABITACIÓN?",
+"out": "¿a qué hora es el desayuno? ¿y hay wifi en la habitación?"
+},
+{
+"lang": "es",
+"text": "DE SIETE A DIEZ Y MEDIA EN LA PLANTA BAJA. LA CONTRASEÑA DEL WIFI ESTÁ EN LA TARJETA.",
+"out": "De siete a diez y media en la planta baja. la contraseña del wifi está en la tarjeta."
+},
+{
+"lang": "es",
+"text": "PERFECTO. ¿PODRÍA DEJAR LA MALETA AQUÍ MAÑANA DESPUÉS DE SALIR?",
+"out": "Perfecto. ¿podría dejar la maleta aquí mañana después de salir?"
+},
+{
+"lang": "es",
+"text": "¿ME PUEDE LLEVAR A ESTA DIRECCIÓN? TENGO UN POCO DE PRISA.",
+"out": "¿me puede llevar a esta dirección? tengo un poco de prisa."
+},
+{
+"lang": "es",
+"text": "CLARO. A ESTA HORA HAY TRÁFICO, SERÁN UNOS VEINTICINCO MINUTOS.",
+"out": "Claro. a esta hora hay tráfico, serán unos veinticinco minutos."
+},
+{
+"lang": "es",
+"text": "¿CUÁNTO COSTARÁ MÁS O MENOS? ¿PUEDO PAGAR CON TARJETA?",
+"out": "¿cuánto costará más o menos? ¿puedo pagar con tarjeta?"
+},
+{
+"lang": "es",
+"text": "UNOS CIENTO OCHENTA PESOS. SÍ, ACEPTO TARJETA, NO SE PREOCUPE.",
+"out": "Unos ciento ochenta pesos. sí, acepto tarjeta, no se preocupe."
+},
+{
+"lang": "es",
+"text": "UNA MESA PARA DOS, POR FAVOR. ¿TIENEN CARTA EN INGLÉS O EN CHINO?",
+"out": "Una mesa para dos, por favor. ¿tienen carta en inglés o en chino?"
+},
+{
+"lang": "es",
+"text": "SOLO EN ESPAÑOL E INGLÉS. ¿QUÉ LES TRAIGO DE BEBER?",
+"out": "Solo en español e inglés. ¿qué les traigo de beber?"
+},
+{
+"lang": "es",
+"text": "DOS AGUAS SIN GAS. ¿QUÉ NOS RECOMIENDA? NO COMEMOS PICANTE.",
+"out": "Dos aguas sin gas. ¿qué nos recomienda? no comemos picante."
+},
+{
+"lang": "es",
+"text": "EL PESCADO A LA PLANCHA ESTÁ MUY BUENO HOY, Y LA PAELLA ES PARA DOS PERSONAS.",
+"out": "El pescado a la plancha está muy bueno hoy, y la paella es para dos personas."
+},
+{
+"lang": "es",
+"text": "ENTONCES UNA PAELLA. Y LA CUENTA CUANDO PUEDA, POR FAVOR.",
+"out": "Entonces una paella. y la cuenta cuando pueda, por favor."
+},
+{
+"lang": "es",
+"text": "PERDONE, ¿ESTE AUTOBÚS VA AL CENTRO HISTÓRICO?",
+"out": "Perdone, ¿este autobús va al centro histórico?"
+},
+{
+"lang": "es",
+"text": "NO, TIENE QUE TOMAR EL NÚMERO DOCE EN LA PARADA DE ENFRENTE.",
+"out": "No, tiene que tomar el número doce en la parada de enfrente."
+},
+{
+"lang": "es",
+"text": "disculpe, ¿dónde está el mostrador de facturación para el vuelo a pekín? sale a las siete y cuarenta.",
+"out": "disculpe, ¿dónde está el mostrador de facturación para el vuelo a pekín? sale a las siete y cuarenta."
+},
+{
+"lang": "es",
+"text": "está en la terminal dos, tercer piso. ¿va a facturar equipaje?",
+"out": "está en la terminal dos, tercer piso. ¿va a facturar equipaje?"
+},
+{
+"lang": "es",
+"text": "sí, una maleta. se pueden llevar veintitrés kilos, ¿verdad?",
+"out": "sí, una maleta. se pueden llevar veintitrés kilos, ¿verdad?"
+},
+{
+"lang": "es",
+"text": "así es. y recuerde que los líquidos de más de cien mililitros no pasan el control.",
+"out": "así es. y recuerde que los líquidos de más de cien mililitros no pasan el control."
+},
+{
+"lang": "es",
+"text": "buenas tardes, tengo una reserva a nombre de li wei, dos noches.",
+"out": "buenas tardes, tengo una reserva a nombre de li wei, dos noches."
+},
+{
+"lang": "es",
+"text": "un momento, por favor. sí, aquí está: habitación doble con desayuno incluido.",
+"out": "un momento, por favor. sí, aquí está: habitación doble con desayuno incluido."
+},
+{
+"lang": "es",
+"text": "¿a qué hora es el desayuno? ¿y hay wifi en la habitación?",
+"out": "¿a qué hora es el desayuno? ¿y hay wifi en la habitación?"
+},
+{
+"lang": "es",
+"text": "de siete a diez y media en la planta baja. la contraseña del wifi está en la tarjeta.",
+"out": "de siete a diez y media en la planta baja. la contraseña del wifi está en la tarjeta."
+},
+{
+"lang": "es",
+"text": "perfecto. ¿podría dejar la maleta aquí mañana después de salir?",
+"out": "perfecto. ¿podría dejar la maleta aquí mañana después de salir?"
+},
+{
+"lang": "es",
+"text": "¿me puede llevar a esta dirección? tengo un poco de prisa.",
+"out": "¿me puede llevar a esta dirección? tengo un poco de prisa."
+},
+{
+"lang": "es",
 "text": "<|en|><|NEUTRAL|>HELLO THERE<unk>",
 "out": "Hello there"
 },
@@ -9363,6 +9813,456 @@
 "lang": "es",
 "text": "Ok",
 "out": "Ok"
+},
+{
+"lang": "pt",
+"text": "Com licença, onde fica o balcão de check-in do voo para Pequim? Ele sai às sete e quarenta.",
+"out": "Com licença, onde fica o balcão de check-in do voo para Pequim? Ele sai às sete e quarenta."
+},
+{
+"lang": "pt",
+"text": "Fica no terminal dois, terceiro andar. O senhor vai despachar bagagem?",
+"out": "Fica no terminal dois, terceiro andar. O senhor vai despachar bagagem?"
+},
+{
+"lang": "pt",
+"text": "Vou, uma mala. Pode levar vinte e três quilos, né?",
+"out": "Vou, uma mala. Pode levar vinte e três quilos, né?"
+},
+{
+"lang": "pt",
+"text": "Isso. E lembre que líquidos acima de cem mililitros não passam no raio-x.",
+"out": "Isso. E lembre que líquidos acima de cem mililitros não passam no raio-x."
+},
+{
+"lang": "pt",
+"text": "Boa tarde, tenho uma reserva no nome de Li Wei, duas diárias.",
+"out": "Boa tarde, tenho uma reserva no nome de Li Wei, duas diárias."
+},
+{
+"lang": "pt",
+"text": "Só um minutinho. Achei: quarto de casal com café da manhã incluso.",
+"out": "Só um minutinho. Achei: quarto de casal com café da manhã incluso."
+},
+{
+"lang": "pt",
+"text": "Que horas é o café da manhã? E tem wi-fi no quarto?",
+"out": "Que horas é o café da manhã? E tem wi-fi no quarto?"
+},
+{
+"lang": "pt",
+"text": "Das seis e meia às dez, no térreo. A senha do wi-fi está no cartão.",
+"out": "Das seis e meia às dez, no térreo. A senha do wi-fi está no cartão."
+},
+{
+"lang": "pt",
+"text": "Ótimo. Posso deixar a mala aqui amanhã depois do check-out?",
+"out": "Ótimo. Posso deixar a mala aqui amanhã depois do check-out?"
+},
+{
+"lang": "pt",
+"text": "O senhor pode me levar nesse endereço? Estou com um pouco de pressa.",
+"out": "O senhor pode me levar nesse endereço? Estou com um pouco de pressa."
+},
+{
+"lang": "pt",
+"text": "Claro. Nesse horário tem trânsito, vai dar uns vinte e cinco minutos.",
+"out": "Claro. Nesse horário tem trânsito, vai dar uns vinte e cinco minutos."
+},
+{
+"lang": "pt",
+"text": "Quanto fica mais ou menos? Posso pagar no cartão?",
+"out": "Quanto fica mais ou menos? Posso pagar no cartão?"
+},
+{
+"lang": "pt",
+"text": "Uns quarenta e cinco reais. Aceito cartão e Pix, fica tranquilo.",
+"out": "Uns quarenta e cinco reais. Aceito cartão e Pix, fica tranquilo."
+},
+{
+"lang": "pt",
+"text": "Mesa para dois, por favor. Vocês têm cardápio em inglês ou em chinês?",
+"out": "Mesa para dois, por favor. Vocês têm cardápio em inglês ou em chinês?"
+},
+{
+"lang": "pt",
+"text": "Só em português e inglês. O que vocês vão querer beber?",
+"out": "Só em português e inglês. O que vocês vão querer beber?"
+},
+{
+"lang": "pt",
+"text": "Duas águas sem gás. O que você recomenda? A gente não come pimenta.",
+"out": "Duas águas sem gás. O que você recomenda? A gente não come pimenta."
+},
+{
+"lang": "pt",
+"text": "A picanha na chapa está ótima hoje, e a moqueca serve duas pessoas.",
+"out": "A picanha na chapa está ótima hoje, e a moqueca serve duas pessoas."
+},
+{
+"lang": "pt",
+"text": "Então uma moqueca. E a conta quando puder, por favor.",
+"out": "Então uma moqueca. E a conta quando puder, por favor."
+},
+{
+"lang": "pt",
+"text": "Moço, esse ônibus passa no centro histórico?",
+"out": "Moço, esse ônibus passa no centro histórico?"
+},
+{
+"lang": "pt",
+"text": "Não, você tem que pegar o cento e doze no ponto do outro lado da rua.",
+"out": "Não, você tem que pegar o cento e doze no ponto do outro lado da rua."
+},
+{
+"lang": "pt",
+"text": "De quanto em quanto tempo ele passa? E onde eu compro a passagem?",
+"out": "De quanto em quanto tempo ele passa? E onde eu compro a passagem?"
+},
+{
+"lang": "pt",
+"text": "De dez em dez minutos. Paga na hora, custa quatro e cinquenta.",
+"out": "De dez em dez minutos. Paga na hora, custa quatro e cinquenta."
+},
+{
+"lang": "pt",
+"text": "Estou com muita dor de estômago desde ontem à noite e um pouco de febre.",
+"out": "Estou com muita dor de estômago desde ontem à noite e um pouco de febre."
+},
+{
+"lang": "pt",
+"text": "Você vomitou? Tem alergia a algum remédio?",
+"out": "Você vomitou? Tem alergia a algum remédio?"
+},
+{
+"lang": "pt",
+"text": "Vomitei duas vezes. Tenho alergia a penicilina.",
+"out": "Vomitei duas vezes. Tenho alergia a penicilina."
+},
+{
+"lang": "pt",
+"text": "Tome esse comprimido de oito em oito horas, depois de comer, e beba bastante água.",
+"out": "Tome esse comprimido de oito em oito horas, depois de comer, e beba bastante água."
+},
+{
+"lang": "pt",
+"text": "Eu queria trocar quinhentos dólares. Quanto está o câmbio hoje?",
+"out": "Eu queria trocar quinhentos dólares. Quanto está o câmbio hoje?"
+},
+{
+"lang": "pt",
+"text": "Preciso do seu passaporte. Assine aqui, por favor.",
+"out": "Preciso do seu passaporte. Assine aqui, por favor."
+},
+{
+"lang": "pt",
+"text": "Acho que perdi meu passaporte no metrô. Onde eu faço o boletim de ocorrência?",
+"out": "Acho que perdi meu passaporte no metrô. Onde eu faço o boletim de ocorrência?"
+},
+{
+"lang": "pt",
+"text": "A delegacia fica a duas quadras. Depois você precisa ir à sua embaixada.",
+"out": "A delegacia fica a duas quadras. Depois você precisa ir à sua embaixada."
+},
+{
+"lang": "pt",
+"text": "E aí, já almoçou? Vou pedir alguma coisa, quer?",
+"out": "E aí, já almoçou? Vou pedir alguma coisa, quer?"
+},
+{
+"lang": "pt",
+"text": "Ainda não. Pede pra mim o mesmo que o seu, mas sem cebola.",
+"out": "Ainda não. Pede pra mim o mesmo que o seu, mas sem cebola."
+},
+{
+"lang": "pt",
+"text": "Beleza. Chega em meia hora, mais ou menos.",
+"out": "Beleza. Chega em meia hora, mais ou menos."
+},
+{
+"lang": "pt",
+"text": "E o emprego novo, como está? Já se acostumou?",
+"out": "E o emprego novo, como está? Já se acostumou?"
+},
+{
+"lang": "pt",
+"text": "Mais ou menos. O chefe é gente boa, mas eu saio tarde pra caramba todo dia.",
+"out": "Mais ou menos. O chefe é gente boa, mas eu saio tarde pra caramba todo dia."
+},
+{
+"lang": "pt",
+"text": "Não exagera, não. Saúde em primeiro lugar.",
+"out": "Não exagera, não. Saúde em primeiro lugar."
+},
+{
+"lang": "pt",
+"text": "Mãe, esse fim de semana não vou poder ir, tenho que fazer hora extra.",
+"out": "Mãe, esse fim de semana não vou poder ir, tenho que fazer hora extra."
+},
+{
+"lang": "pt",
+"text": "Tudo bem, filho. Leva um casaco, que disseram que vai esfriar.",
+"out": "Tudo bem, filho. Leva um casaco, que disseram que vai esfriar."
+},
+{
+"lang": "pt",
+"text": "Me empresta o carregador? Meu celular acabou a bateria.",
+"out": "Me empresta o carregador? Meu celular acabou a bateria."
+},
+{
+"lang": "pt",
+"text": "Está na gaveta da mesa. Me devolve depois, hein?",
+"out": "Está na gaveta da mesa. Me devolve depois, hein?"
+},
+{
+"lang": "pt",
+"text": "Não estou me sentindo bem, acho que peguei um resfriado. Hoje não vou pra aula.",
+"out": "Não estou me sentindo bem, acho que peguei um resfriado. Hoje não vou pra aula."
+},
+{
+"lang": "pt",
+"text": "Descansa. Se quiser, te mando as anotações à tarde.",
+"out": "Descansa. Se quiser, te mando as anotações à tarde."
+},
+{
+"lang": "pt",
+"text": "Quanto você paga de aluguel? Estou procurando apartamento no seu bairro.",
+"out": "Quanto você paga de aluguel? Estou procurando apartamento no seu bairro."
+},
+{
+"lang": "pt",
+"text": "Dois mil e duzentos por mês, fora o condomínio. É caro, mas fica perto do metrô.",
+"out": "Dois mil e duzentos por mês, fora o condomínio. É caro, mas fica perto do metrô."
+},
+{
+"lang": "pt",
+"text": "Esqueci completamente que hoje era seu aniversário. Me desculpa!",
+"out": "Esqueci completamente que hoje era seu aniversário. Me desculpa!"
+},
+{
+"lang": "pt",
+"text": "Relaxa, bobo. Mas você me deve um jantar.",
+"out": "Relaxa, bobo. Mas você me deve um jantar."
+},
+{
+"lang": "pt",
+"text": "Você viu o jogo ontem à noite? Eu não acreditei.",
+"out": "Você viu o jogo ontem à noite? Eu não acreditei."
+},
+{
+"lang": "pt",
+"text": "Que nada, dormi no sofá. Quem ganhou?",
+"out": "Que nada, dormi no sofá. Quem ganhou?"
+},
+{
+"lang": "pt",
+"text": "Não aguento mais meu vizinho, ele coloca som alto até de madrugada.",
+"out": "Não aguento mais meu vizinho, ele coloca som alto até de madrugada."
+},
+{
+"lang": "pt",
+"text": "Conversa com ele primeiro. Se não adiantar, liga pro proprietário.",
+"out": "Conversa com ele primeiro. Se não adiantar, liga pro proprietário."
+},
+{
+"lang": "pt",
+"text": "Me espera lá embaixo, desço em dois minutos.",
+"out": "Me espera lá embaixo, desço em dois minutos."
+},
+{
+"lang": "pt",
+"text": "Anda logo, que o táxi já chegou.",
+"out": "Anda logo, que o táxi já chegou."
+},
+{
+"lang": "pt",
+"text": "O que você falou? Não estou ouvindo nada, tá muito barulho.",
+"out": "O que você falou? Não estou ouvindo nada, tá muito barulho."
+},
+{
+"lang": "pt",
+"text": "Falei que te ligo depois, agora não dá pra falar.",
+"out": "Falei que te ligo depois, agora não dá pra falar."
+},
+{
+"lang": "pt",
+"text": "Não, não, não é assim. Deixa que eu faço.",
+"out": "Não, não, não é assim. Deixa que eu faço."
+},
+{
+"lang": "pt",
+"text": "Nem pensa em encostar nisso, que ainda está quente.",
+"out": "Nem pensa em encostar nisso, que ainda está quente."
+},
+{
+"lang": "pt",
+"text": "Olha, tipo, não é que eu não queira ir, é que eu tô sem dinheiro.",
+"out": "Olha, tipo, não é que eu não queira ir, é que eu tô sem dinheiro."
+},
+{
+"lang": "pt",
+"text": "Então tá, a gente deixa pra outro dia.",
+"out": "Então tá, a gente deixa pra outro dia."
+},
+{
+"lang": "pt",
+"text": "Eu nunca disse que não ia te ajudar.",
+"out": "Eu nunca disse que não ia te ajudar."
+},
+{
+"lang": "pt",
+"text": "Não precisa vir amanhã, não vai ter ninguém.",
+"out": "Não precisa vir amanhã, não vai ter ninguém."
+},
+{
+"lang": "pt",
+"text": "COM LICENÇA, ONDE FICA O BALCÃO DE CHECK-IN DO VOO PARA PEQUIM? ELE SAI ÀS SETE E QUARENTA.",
+"out": "Com licença, onde fica o balcão de check-in do voo para pequim? ele sai às sete e quarenta."
+},
+{
+"lang": "pt",
+"text": "FICA NO TERMINAL DOIS, TERCEIRO ANDAR. O SENHOR VAI DESPACHAR BAGAGEM?",
+"out": "Fica no terminal dois, terceiro andar. o senhor vai despachar bagagem?"
+},
+{
+"lang": "pt",
+"text": "VOU, UMA MALA. PODE LEVAR VINTE E TRÊS QUILOS, NÉ?",
+"out": "Vou, uma mala. pode levar vinte e três quilos, né?"
+},
+{
+"lang": "pt",
+"text": "ISSO. E LEMBRE QUE LÍQUIDOS ACIMA DE CEM MILILITROS NÃO PASSAM NO RAIO-X.",
+"out": "Isso. e lembre que líquidos acima de cem mililitros não passam no raio-x."
+},
+{
+"lang": "pt",
+"text": "BOA TARDE, TENHO UMA RESERVA NO NOME DE LI WEI, DUAS DIÁRIAS.",
+"out": "Boa tarde, tenho uma reserva no nome de li wei, duas diárias."
+},
+{
+"lang": "pt",
+"text": "SÓ UM MINUTINHO. ACHEI: QUARTO DE CASAL COM CAFÉ DA MANHÃ INCLUSO.",
+"out": "Só um minutinho. achei: quarto de casal com café da manhã incluso."
+},
+{
+"lang": "pt",
+"text": "QUE HORAS É O CAFÉ DA MANHÃ? E TEM WI-FI NO QUARTO?",
+"out": "Que horas é o café da manhã? e tem wi-fi no quarto?"
+},
+{
+"lang": "pt",
+"text": "DAS SEIS E MEIA ÀS DEZ, NO TÉRREO. A SENHA DO WI-FI ESTÁ NO CARTÃO.",
+"out": "Das seis e meia às dez, no térreo. a senha do wi-fi está no cartão."
+},
+{
+"lang": "pt",
+"text": "ÓTIMO. POSSO DEIXAR A MALA AQUI AMANHÃ DEPOIS DO CHECK-OUT?",
+"out": "Ótimo. posso deixar a mala aqui amanhã depois do check-out?"
+},
+{
+"lang": "pt",
+"text": "O SENHOR PODE ME LEVAR NESSE ENDEREÇO? ESTOU COM UM POUCO DE PRESSA.",
+"out": "O senhor pode me levar nesse endereço? estou com um pouco de pressa."
+},
+{
+"lang": "pt",
+"text": "CLARO. NESSE HORÁRIO TEM TRÂNSITO, VAI DAR UNS VINTE E CINCO MINUTOS.",
+"out": "Claro. nesse horário tem trânsito, vai dar uns vinte e cinco minutos."
+},
+{
+"lang": "pt",
+"text": "QUANTO FICA MAIS OU MENOS? POSSO PAGAR NO CARTÃO?",
+"out": "Quanto fica mais ou menos? posso pagar no cartão?"
+},
+{
+"lang": "pt",
+"text": "UNS QUARENTA E CINCO REAIS. ACEITO CARTÃO E PIX, FICA TRANQUILO.",
+"out": "Uns quarenta e cinco reais. aceito cartão e pix, fica tranquilo."
+},
+{
+"lang": "pt",
+"text": "MESA PARA DOIS, POR FAVOR. VOCÊS TÊM CARDÁPIO EM INGLÊS OU EM CHINÊS?",
+"out": "Mesa para dois, por favor. vocês têm cardápio em inglês ou em chinês?"
+},
+{
+"lang": "pt",
+"text": "SÓ EM PORTUGUÊS E INGLÊS. O QUE VOCÊS VÃO QUERER BEBER?",
+"out": "Só em português e inglês. o que vocês vão querer beber?"
+},
+{
+"lang": "pt",
+"text": "DUAS ÁGUAS SEM GÁS. O QUE VOCÊ RECOMENDA? A GENTE NÃO COME PIMENTA.",
+"out": "Duas águas sem gás. o que você recomenda? a gente não come pimenta."
+},
+{
+"lang": "pt",
+"text": "A PICANHA NA CHAPA ESTÁ ÓTIMA HOJE, E A MOQUECA SERVE DUAS PESSOAS.",
+"out": "A picanha na chapa está ótima hoje, e a moqueca serve duas pessoas."
+},
+{
+"lang": "pt",
+"text": "ENTÃO UMA MOQUECA. E A CONTA QUANDO PUDER, POR FAVOR.",
+"out": "Então uma moqueca. e a conta quando puder, por favor."
+},
+{
+"lang": "pt",
+"text": "MOÇO, ESSE ÔNIBUS PASSA NO CENTRO HISTÓRICO?",
+"out": "Moço, esse ônibus passa no centro histórico?"
+},
+{
+"lang": "pt",
+"text": "NÃO, VOCÊ TEM QUE PEGAR O CENTO E DOZE NO PONTO DO OUTRO LADO DA RUA.",
+"out": "Não, você tem que pegar o cento e doze no ponto do outro lado da rua."
+},
+{
+"lang": "pt",
+"text": "com licença, onde fica o balcão de check-in do voo para pequim? ele sai às sete e quarenta.",
+"out": "com licença, onde fica o balcão de check-in do voo para pequim? ele sai às sete e quarenta."
+},
+{
+"lang": "pt",
+"text": "fica no terminal dois, terceiro andar. o senhor vai despachar bagagem?",
+"out": "fica no terminal dois, terceiro andar. o senhor vai despachar bagagem?"
+},
+{
+"lang": "pt",
+"text": "vou, uma mala. pode levar vinte e três quilos, né?",
+"out": "vou, uma mala. pode levar vinte e três quilos, né?"
+},
+{
+"lang": "pt",
+"text": "isso. e lembre que líquidos acima de cem mililitros não passam no raio-x.",
+"out": "isso. e lembre que líquidos acima de cem mililitros não passam no raio-x."
+},
+{
+"lang": "pt",
+"text": "boa tarde, tenho uma reserva no nome de li wei, duas diárias.",
+"out": "boa tarde, tenho uma reserva no nome de li wei, duas diárias."
+},
+{
+"lang": "pt",
+"text": "só um minutinho. achei: quarto de casal com café da manhã incluso.",
+"out": "só um minutinho. achei: quarto de casal com café da manhã incluso."
+},
+{
+"lang": "pt",
+"text": "que horas é o café da manhã? e tem wi-fi no quarto?",
+"out": "que horas é o café da manhã? e tem wi-fi no quarto?"
+},
+{
+"lang": "pt",
+"text": "das seis e meia às dez, no térreo. a senha do wi-fi está no cartão.",
+"out": "das seis e meia às dez, no térreo. a senha do wi-fi está no cartão."
+},
+{
+"lang": "pt",
+"text": "ótimo. posso deixar a mala aqui amanhã depois do check-out?",
+"out": "ótimo. posso deixar a mala aqui amanhã depois do check-out?"
+},
+{
+"lang": "pt",
+"text": "o senhor pode me levar nesse endereço? estou com um pouco de pressa.",
+"out": "o senhor pode me levar nesse endereço? estou com um pouco de pressa."
 },
 {
 "lang": "pt",

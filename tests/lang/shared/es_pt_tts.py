@@ -2,7 +2,7 @@
 
 指标：回听错误率（合成后用 Parakeet TDT 0.6B v3 识别回来，按 hims_asr 的统一写法算词错误率）、带数字句单列、每句耗时、实时率。
 句子：tests/speech_e2e/scripts/{es,pt}.jsonl 全部台词 + 带阿拉伯数字、钟点、价格、航班号的句子。
-用法：python3 tests/bench/es_pt_tts.py <es|pt> <Supertonic 目录> <Parakeet v3 目录> <输出目录> <报告.md> [线程数]
+用法：python3 tests/lang/shared/es_pt_tts.py <es|pt> <Supertonic 目录> <Parakeet v3 目录> <输出目录> <报告.md> [线程数]
 """
 import json
 import sys
@@ -14,9 +14,9 @@ import sherpa_onnx
 import soundfile as sf
 from scipy.signal import resample_poly
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tests/speech_e2e"))
-sys.path.insert(0, str(ROOT / "tests/bench"))
+sys.path.insert(0, str(ROOT / "tests/lang/shared"))
 from hims_asr import norm_text, ops  # noqa: E402
 import es_pt_spoken  # noqa: E402
 

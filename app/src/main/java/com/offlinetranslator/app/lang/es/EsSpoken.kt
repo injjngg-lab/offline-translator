@@ -1,14 +1,14 @@
-package com.offlinetranslator.app.tts
+package com.offlinetranslator.app.lang.es
 
 /**
- * 西班牙语朗读前把数字写成西语词（D-001SP，思路同 [RussianSpoken]）。只影响念的声音，屏幕上的译文不变。
+ * 西班牙语朗读前把数字写成西语词（D-001SP，思路同 俄语 RussianSpoken）。只影响念的声音，屏幕上的译文不变。
  *
- * 规则和对照实现 tests/bench/es_pt_spoken.py 一样（那边和 num2words 逐个比过 0–10 万）：
+ * 规则和对照实现 tests/lang/shared/es_pt_spoken.py 一样（那边和 num2words 逐个比过 0–10 万）：
  * 钟点 7:40 → «siete cuarenta»、9:05 → «nueve cero cinco»（整点只念小时）；千位分隔 1.250 / 1,250 → 1250；
  * 小数 38,5 → «treinta y ocho coma cinco»（写点的念 punto）；% → «por ciento»；
  * 其余整数按基数词，mil / millones 前 uno 缩成 un（veintiún mil、treinta y un mil）。
  */
-object SpanishSpoken {
+object EsSpoken {
     private val ONES = arrayOf(
         "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece",
         "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós",

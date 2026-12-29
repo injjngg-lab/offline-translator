@@ -9,4 +9,7 @@ import com.offlinetranslator.app.lang.LangModule
 object EsModule : LangModule {
     override val lang = Lang.ES
     override val ui = ES_UI
+
+    /** 朗读前数字写成词（D-001SP：Supertonic 直接念数字句回听错三成，写成词后约 4%） */
+    override fun ttsText(text: String) = EsSpoken.verbalize(text)
 }
