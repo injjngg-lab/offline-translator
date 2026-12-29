@@ -17,6 +17,9 @@
 | 2026-12-29 02:05 | ar-d001ar（本机） | [mt-keys95-after.json](ar-d001ar/mt-keys95-after.json) | 记录 | 37 KB |
 | 2026-12-29 02:05 | ar-d001ar（本机） | [mt-keys95-before.json](ar-d001ar/mt-keys95-before.json) | 记录 | 37 KB |
 | 2026-12-29 02:05 | ar-d001ar（本机） | [report-mt-ar-d001ar.md](ar-d001ar/report-mt-ar-d001ar.md) | 报告 | 2 KB |
+| 2026-12-29 05:25 | speech-e2e（本机） | [bench-d004r-ru-base-summary.json](speech-e2e/bench-d004r-ru-base-summary.json) | 汇总 | 12 KB |
+| 2026-12-29 05:25 | speech-e2e（本机） | [bench-d004r-ru-base-report.md](speech-e2e/bench-d004r-ru-base-report.md) | 报告 | 11 KB |
+| 2026-12-29 05:25 | speech-e2e（本机） | [bench-d004r-ru-base-detail.tar.gz](speech-e2e/bench-d004r-ru-base-detail.tar.gz) | 逐条结果 | 946 KB |
 | 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d001jp-report.md](ja-chain-d001jp/d001jp-report.md) | 报告 | 12 KB |
 | 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d002jp-ja-e2e-phone-route.jsonl.gz](ja-chain-d001jp/d002jp-ja-e2e-phone-route.jsonl.gz) | 记录 | 157 KB |
 | 2026-12-28 20:42 | ja-chain-d001jp（本机） | [d001jp-report.md@20261228T2042](ja-chain-d001jp/d001jp-report.md@20261228T2042)（旧版本） | 报告 | 10 KB |

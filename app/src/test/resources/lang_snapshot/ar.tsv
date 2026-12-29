@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-omni-1b
 asr.HIGH.usableNone	asr-omni-1b
 asr.HIGH.noisy	null
 keep.HIGH	asr-lid-whisper-base,asr-omni-1b,asr-omni-300m
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-omni-1b,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-omni-1b,asr-omni-300m,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-omni-300m
 tts	tts-supertonic
