@@ -964,17 +964,20 @@ class OnDeviceTest {
             val bmp = android.graphics.Bitmap.createBitmap(1280, 960, android.graphics.Bitmap.Config.ARGB_8888)
             val cv = android.graphics.Canvas(bmp)
             cv.drawColor(android.graphics.Color.rgb(250 - seed * 7, 246, 236))
-            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 54f }
-            for (k in 0 until 7) {
+            // 四页排版各不相同（行数、字号、行距、缩进），像翻到另一页菜单
+            val size = floatArrayOf(54f, 64f, 46f, 72f)[seed % 4]
+            val rows = intArrayOf(7, 5, 9, 4)[seed % 4]
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = size }
+            for (k in 0 until rows) {
                 val d = dishes[(seed * 5 + k) % dishes.size]
-                cv.drawText("$d  ${8 + (seed * 3 + k) % 20}.50", 90f + seed * 13, 150f + 110f * k, p)
+                cv.drawText("$d  ${8 + (seed * 3 + k) % 20}.50", 90f + seed * 60, 130f + seed * 25 + size * 2f * k, p)
             }
             return bmp
         }
         fun thumb(b: android.graphics.Bitmap): IntArray {
             val px = IntArray(b.width * b.height)
             b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
-            return com.offlinetranslator.app.ocr.LiveGate.thumbFromY({ c -> ((c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)) / 10 }, b.width, b.height, b.width)
+            return com.offlinetranslator.app.ocr.LiveGate.thumbFromY({ i -> val c = px[i]; ((c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)) / 10 }, b.width, b.height, b.width)
         }
         val det = ModelCatalog.OCR_DET
         val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(Lang.EN) }
@@ -1028,6 +1031,9 @@ class OnDeviceTest {
         val still = out.getJSONObject("still")
         assertTrue("对着同一画面认了 ${still.getInt("recognitions")} 次，应 ≤2", still.getInt("recognitions") <= 2)
         assertTrue("取景没认出菜单的字", still.getInt("blocks") > 0)
+        // 每 1.2 秒换一页：20 秒里应重新认好几次（以前小图只取中心点，换页认不出来，只认了 2 次）
+        val ch = out.getJSONObject("change_1000")
+        assertTrue("换画面 20 秒只认了 ${ch.getInt("recognitions")} 次", ch.getInt("recognitions") >= 4)
     }
 
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */
@@ -1089,6 +1095,9 @@ class OnDeviceTest {
 
     @Test
     fun i_screenshots() {
+        // 示例气泡用很大的编号：每项测试单独一个进程后，对话自己的编号又从 1 开始，
+        // 截图时麦克风开着听到一点声音就会加一条编号 1 的真气泡，和示例撞号，列表崩（Key "1" was already used）
+        val DEMO_ID = 9_000_000L
         val dir = File(ci, "shots").apply { mkdirs() }
         val c = app.controller
         fun shot(name: String) {
@@ -1097,11 +1106,11 @@ class OnDeviceTest {
             File(dir, "$name.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
         val demo = listOf(
-            com.offlinetranslator.app.core.Message(1, Side.ME, Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 1, Side.ME, Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？",
                 "Excuse me, where is the nearest subway station?", MsgStatus.DONE),
-            com.offlinetranslator.app.core.Message(2, Side.PARTNER, Lang.EN, Lang.ZH, "Go straight and turn left at the second corner.",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 2, Side.PARTNER, Lang.EN, Lang.ZH, "Go straight and turn left at the second corner.",
                 "直走，在第二个路口左转。", MsgStatus.DONE),
-            com.offlinetranslator.app.core.Message(3, Side.PARTNER, Lang.EN, Lang.ZH, "It's about five minutes on foot.",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 3, Side.PARTNER, Lang.EN, Lang.ZH, "It's about five minutes on foot.",
                 "步行大约五分钟。", MsgStatus.DONE),
         )
         val configs = listOf(
@@ -1153,11 +1162,11 @@ class OnDeviceTest {
         c.showDemoMessages(emptyList())
         ActivityScenario.launch(MainActivity::class.java).use { shot("12-listen-empty") }
         c.showDemoMessages(listOf(
-            com.offlinetranslator.app.core.Message(11, Side.PARTNER, Lang.EN, Lang.ZH, "Welcome to the old town. This gate was built in 1650.",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 11, Side.PARTNER, Lang.EN, Lang.ZH, "Welcome to the old town. This gate was built in 1650.",
                 "欢迎来到老城区。这座城门建于 1650 年。", MsgStatus.DONE, speaker = 0),
-            com.offlinetranslator.app.core.Message(12, Side.PARTNER, Lang.EN, Lang.ZH, "Can we take photos inside?",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 12, Side.PARTNER, Lang.EN, Lang.ZH, "Can we take photos inside?",
                 "里面可以拍照吗？", MsgStatus.DONE, speaker = 1),
-            com.offlinetranslator.app.core.Message(13, Side.PARTNER, Lang.EN, Lang.ZH, "Yes, but no flash please.",
+            com.offlinetranslator.app.core.Message(DEMO_ID + 13, Side.PARTNER, Lang.EN, Lang.ZH, "Yes, but no flash please.",
                 "可以，但请不要开闪光灯。", MsgStatus.DONE, speaker = 0),
         ))
         ActivityScenario.launch(MainActivity::class.java).use { shot("13-listen-chat") }
