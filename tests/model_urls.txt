@@ -20,6 +20,7 @@ asr-vi-30m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sh
 asr-th	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2
 asr-th-chaophraya	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-chaophraya-th.tar.bz2
 asr-hi-indicconf	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-indicconf-hi.tar.bz2
+asr-ms-scicom	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-ms-scicom.tar.bz2
 tts-supertonic	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
 tts-zh-xiaoya	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-zh_CN-xiao_ya-medium-int8.tar.bz2
 asr-omni-300m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2

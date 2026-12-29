@@ -43,6 +43,7 @@ M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog
 # 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
+M_MS = "ms-scicom"   # D-001HM 马来语两档（App: ModelCatalog.ASR_MS，release speech-e2e 的 asr-ms-scicom.tar.bz2，Zipformer 转写器）
 M_RU, M_RU_HQ = "ru-gigaam4", "ru-gigaml2"   # D-001R 俄语两档（App: ModelCatalog.ASR_RU / ASR_RU_HQ，release speech-e2e 的 asr-<名字>.tar.bz2）
 E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
 K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
@@ -57,7 +58,7 @@ def model_url(name):
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/{name}.tar.bz2"
     if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_RU_HQ) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_RU_HQ, M_MS) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
 
@@ -80,9 +81,9 @@ M_TINY_KO, M_TINY_LO = "asr-tiny-ko", "asr-tiny-thlo"
 TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
-                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU},
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
-             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ},
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU_HQ},
 }
 if TINY_ON:   # 韩语高质量档主模型仍写大号 Cohere（吵时用），安静时 TinyASR 在下面 QUIET_TIER
     ASR_PACKS["standard"].update(ko=M_TINY_KO, lo=M_TINY_LO)
@@ -427,7 +428,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
         return so.OfflineRecognizer.from_cohere_transcribe(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
                                                            tokens=tok, language=name.rsplit("-", 1)[1], use_punct=True, use_itn=True,
                                                            num_threads=threads)
-    if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
+    if name in (M_ZIP_VI, M_ZIP_TH, M_MS) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="transducer")

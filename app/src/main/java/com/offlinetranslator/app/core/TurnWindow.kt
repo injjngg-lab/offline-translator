@@ -163,6 +163,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             Lang.LO to Regex(TIGHT_NEGATION.getValue(Lang.LO)),
             // H4：俄语否定词（не 可写作独立词；нет/ни/нельзя/никогда/никто/ничего 都是整词）
             Lang.RU to Regex("(?<![\\p{L}])(?:не|нет|ни|нельзя|никогда|никто|ничего)(?![\\p{L}])", RegexOption.IGNORE_CASE),
+            // D-001HM：印地语（नहीं/नही/मत；句尾反问的 ना 不算否定）、马来语（口语 tak/takde、书面 tidak/bukan/jangan/belum/tiada）
+            Lang.HI to Regex("(?<![\\p{L}\\p{M}])(?:नहीं|नही|मत)(?![\\p{L}\\p{M}])"),
+            Lang.MS to Regex("(?<![\\p{L}])(?:tidak|tak|takde|tiada|bukan|jangan|belum)(?![\\p{L}])", RegexOption.IGNORE_CASE),
         )
 
         private fun tokens(s: String, lang: Lang): List<String> =

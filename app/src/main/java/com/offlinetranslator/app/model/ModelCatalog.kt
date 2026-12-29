@@ -89,6 +89,17 @@ object ModelCatalog {
         noteZh = trKey("模型许可 MIT"),
     )
 
+    /**
+     * 马来语（两档，D-001HM 12-29）：Scicom Tiny Malaysian STT（Zipformer 转写器 42M，int8，Apache-2.0；马来西亚口语、电话音、夹英语都训过，
+     * 自带大小写和标点）。固定在上游的一个提交、转存成一个包（.github/workflows/mirror-ms-asr.yml）。
+     * 实测数字见 test-records/hi-ms-d001hm/；原来两档用的 Omnilingual 300M / 1B 日常对话错得多（见同一份记录）。
+     */
+    val ASR_MS = ModelPack(
+        "asr-ms-scicom", trKey("语音识别：马来语（Scicom Tiny）"), 48,
+        listOf(e2e("asr-ms-scicom.tar.bz2")),
+        noteZh = trKey("模型许可 Apache-2.0"),
+    )
+
     /** 兼容旧引用：越南语 30M 现在就是 [ASR_VI] */
     val ASR_VI_30M = ASR_VI
 
@@ -244,21 +255,21 @@ object ModelCatalog {
     // ---------- 老挝语 / 印地语 / 马来语（2026-12-13 新增，FLEURS 真人录音各 30 句实测，见 tests/bench/newlang_asr.py） ----------
 
     /**
-     * 印地语、马来语标准档：Meta Omnilingual ASR 300M（CTC，int8）。印地语词错误率 29.8%（按字 12.7%）、
+     * 阿拉伯语标准档在用（印地语 D-006L、马来语 D-001HM 起换成各自的专用模型）：Meta Omnilingual ASR 300M（CTC，int8）。印地语词错误率 29.8%（按字 12.7%）、
      * 马来语 29.6%（按字 7.1%），实时率 0.12（CI 4 线程）。输出全小写、不带标点。
      */
     val ASR_OMNI_300M = ModelPack(
-        "asr-omni-300m", trKey("语音识别：印地语 / 马来语（Meta Omnilingual 300M）"), 292,
+        "asr-omni-300m", trKey("语音识别：阿拉伯语（Meta Omnilingual 300M）"), 292,
         listOf(gh("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2", true)),
         noteZh = trKey("模型许可 Apache-2.0"),
     )
 
     /**
-     * 印地语、马来语高质量档：Omnilingual ASR 1B（int8）。印地语 18.0%（按字 7.8%）、马来语 17.6%（按字 4.0%），
+     * 阿拉伯语高质量档在用（印地语、马来语已换专用模型）：Omnilingual ASR 1B（int8）。印地语 18.0%（按字 7.8%）、马来语 17.6%（按字 4.0%），
      * 实时率 0.32。比 Qwen3-ASR（印地 23.3%、马来 29.9%，慢一倍）和 Whisper turbo（印地 65%）都好。
      */
     val ASR_OMNI_1B = ModelPack(
-        "asr-omni-1b", trKey("语音识别：印地语 / 马来语 · 高质量（Meta Omnilingual 1B）"), 787,
+        "asr-omni-1b", trKey("语音识别：阿拉伯语 · 高质量（Meta Omnilingual 1B）"), 787,
         listOf(gh("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05.tar.bz2", true)),
         noteZh = trKey("模型许可 Apache-2.0"),
     )
@@ -632,7 +643,7 @@ object ModelCatalog {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_ZH_XM.id -> AsrKind.ZIPFORMER_CTC
         ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id -> AsrKind.NEMO_TRANSDUCER
-        ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
+        ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id, ASR_MS.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id, ASR_RU.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
@@ -1010,7 +1021,7 @@ object ModelCatalog {
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
-            Lang.MS -> ASR_OMNI_300M
+            Lang.MS -> ASR_MS
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
             Lang.RU -> ASR_RU
@@ -1023,7 +1034,7 @@ object ModelCatalog {
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
-            Lang.MS -> ASR_OMNI_1B
+            Lang.MS -> ASR_MS
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
             Lang.RU -> ASR_RU_HQ
