@@ -232,7 +232,7 @@ class SpeechRecognizer(
                 lastDraftModel = nanoPack.id
                 val r = synchronized(noisyDraftLock) { if (!alive()) return ""; decodeOnce(recognizerFor(nanoPack, lang, noisyDraftCache, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
                 val nano = cleanup(r.text, lang)
-                if (vnx.isBlank()) { draftVerified = null; return nano }
+                if (vnx.isBlank()) { draftVerified = null; return NoisyDraftMix.settled(nano) }
                 return synchronized(mix) { mix.checked(samples, nano, vnx); draftVerified = mix.verified; mix.compose(vnx) }
             }
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
