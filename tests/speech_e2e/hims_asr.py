@@ -474,6 +474,17 @@ cand("ru-wturbo", ["ru"], "whisper", "hf:btolfa/sherpa-onnx-whisper-large-v3-tur
 cand("ru-omni300", ["ru"], "omni", "k2:" + ac.M_OMNI_300M, {"ru": "ru-omni300"},
      "Meta Omnilingual 300M（App 现有通用模型，对照）", dir="omni300")
 
+# D-001AR（12-29 阿拉伯语走通）：App 现用 Omnilingual 300M / 1B 和 Cohere 2.0 Nano / 2B 同一批题对一次
+# （arabic-lang 记 Cohere 最准，App 因 12-22 闪退关着 AR_USE_COHERE 用 Omni，两边没同题比过）。Cohere 两个都带 App 的补长重解。
+cand("ar-omni300", ["ar"], "omni", "k2:" + ac.M_OMNI_300M, {"ar": "ar1"},
+     "App 现用标准档：Meta Omnilingual 300M（不出标点）", ctrl=True, dir="omni300")
+cand("ar-omni1b", ["ar"], "omni", "k2:" + ac.M_OMNI_1B, {"ar": "ar2"},
+     "App 现用高质量档：Meta Omnilingual 1B（不出标点）", ctrl=True, dir="omni1b")
+cand("ar-cohere2nano", ["ar"], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {"ar": "ar1"},
+     "Cohere Transcribe 2.0 Nano int8 + 补长重解（韩语、英语已在用的同一份包，带标点）", dir="cohere2-nano", cap="app", inc=COH_INC)
+cand("ar-cohere2", ["ar"], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {"ar": "ar2"},
+     "Cohere Transcribe 2.0（2B int8）+ 补长重解（英语吵时 / 高质量档已在用的同一份包，带标点）", dir="cohere2", cap="app", inc=COH_INC)
+
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
 PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=60)
 

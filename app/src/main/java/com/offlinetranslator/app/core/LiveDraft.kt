@@ -368,7 +368,7 @@ class LiveDraft(
         const val FORCE = 2   // 3 时英语译文最长 7.6～8.5 秒不动（12 个词没标点才交），改 2（8 个词 / 16 个字）
 
         /** 只在句末断 */
-        const val SENTENCE_BREAKS = "。？！?!"
+        const val SENTENCE_BREAKS = "。？！?!؟"   // ؟ 是阿拉伯文问号
 
         /**
          * 日语、韩语动词在句尾，逗号处的半句单独翻会把主语宾语弄反：日语真人媒体流 294 句，按逗号断有 85 句定稿译文和整句翻的不一样，
@@ -376,7 +376,7 @@ class LiveDraft(
          */
         fun breaksFor(lang: Lang): String = if (lang == Lang.JA || lang == Lang.KO) SENTENCE_BREAKS else BREAKS
 
-        const val BREAKS = "，。？！；、,.?!;:"
+        const val BREAKS = "，。？！；、,.?!;:؟،؛"   // 后三个是阿拉伯文问号、逗号、分号
 
         /**
          * 稳定原文切成（说完的小半句…，没说完的尾巴），同 draft_bench.clauses：遇到标点、这截够长、

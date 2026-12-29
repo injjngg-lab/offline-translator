@@ -721,7 +721,7 @@ class OfflineTranslator(
         }
         // 看上下文的打分小模型（D-014 和翻译第一段并行，结果出来前译文扣住不显示）也先跑一次：
         // 第一次跑要把它的权重读进内存，不预热时第一句的译文要多扣一会儿（D-005H）
-        for (l in listOf(from, to).distinct()) runCatching { ContextScorer.current?.score(WARM_SAMPLE[l] ?: "Hello", l.code, emptyList()) }
+        for (l in listOf(from, to).distinct()) runCatching { ContextScorer.current?.score(WARM_SAMPLE[l] ?: com.offlinetranslator.app.lang.Langs.of(l).warmSample, l.code, emptyList()) }
     }
 
     private fun loadOrThrow(file: File) {

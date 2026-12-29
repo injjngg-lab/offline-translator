@@ -67,7 +67,7 @@ class Mt:
         return self.cache[text]
 
 
-BREAKS = "，。？！；、,.?!;:"
+BREAKS = "，。？！；、,.?!;:؟،؛"
 ENDS = "。？！?!."
 
 
