@@ -69,3 +69,14 @@ datasets=
 mode=run
 wait=120
 args={"smoke": true, "name": "zipzh-quiet-smoke1", "quiet_p": 0.2}
+# 冒烟结果（zipzh-quiet-smoke1，云端运行 52632547033，34.7 分钟）：装包、边下边切 RAMC、训练、导出、四栏验证都通（每步 1.3 秒）。
+#   但 1.6 小时料训 15 分钟后四栏都变差（字错率 干净 3.06→4.55、远处 3.58→5.44、嘈杂 5.14→6.11、极小声 6.78→7.97）；int8 在 Kaggle 上量出 100% 以上
+#   是那台机器没有 VNNI（同一份 int8 拿到有 VNNI 的机器上识别正常），不是导出坏了。
+# 第 2 次（中等规模探方向，先别直接上 6 小时）：学习率 0.002→0.0005、20 段对话（约 10 小时料）、训 60 分钟；四栏不变差、极小声变好才上正式
+script=tests/kaggle/ft_zip_zh.py
+slug=ot-ft-zipzh
+tag=zipzh-quiet-mid1
+datasets=
+mode=run
+wait=150
+args={"name": "zipzh-quiet-mid1", "quiet_p": 0.2, "lr": 0.0005, "convs": 20, "train_minutes": 60, "dev_n": 300, "scene_zips": 1}

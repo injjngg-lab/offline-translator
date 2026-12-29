@@ -506,6 +506,10 @@ import sherpa_onnx  # noqa: E402
 
 shutil.copy(TOKENS_F, OUT / f"{NAME}-tokens.txt")
 LOG["sherpa"] = {}
+_flags = open("/proc/cpuinfo").read() if os.path.exists("/proc/cpuinfo") else ""
+LOG["cpu_vnni"] = ("avx512_vnni" in _flags) or ("avx_vnni" in _flags)
+if not LOG["cpu_vnni"]:   # D-040L 坑：int8 识别模型在只有 AVX2、没有 VNNI 的机器上整句出错（手机和有 VNNI 的电脑正常），这里量出的 int8 不作数，回仓库本机再量
+    log("这台机器没有 VNNI，int8 结果不作数")
 for tag, f in (("fp32", F32), ("int8", I8)):   # 官方提醒 CTC 量化后可能掉准确率，两份都量
     rec = sherpa_onnx.OfflineRecognizer.from_zipformer_ctc(model=str(f), tokens=str(TOKENS_F), num_threads=os.cpu_count() or 2)
     res = {}
