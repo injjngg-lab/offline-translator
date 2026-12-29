@@ -170,17 +170,29 @@ def milmmt_prompt(text, src, tgt):
 PLAMO_LANG = {"zh": "zh-hans"}
 
 
-def plamo_prompt(text, src, tgt, adult, shared=None):
-    """PLaMo 3 Translate（候选，D-023 筛查）：模型卡 PFML3 格式，术语表放进它原生的 glossary 字段（和混元同一份术语，成人语境带成人术语）。
-    BOS 由推理程序加。"""
+def plamo_text(s):
+    """说的话里万一带着它的格式记号（<|plamo:…|>），拆开（App: OfflineTranslator.plamoText）"""
+    return s.replace("<|plamo:", "<| plamo:")
+
+
+def plamo_clean(out):
+    """译文开头偶尔带出格式记号的残片（“>”）或换行，去掉（App: OfflineTranslator.plamoClean）"""
+    return out.strip().lstrip(">").strip()
+
+
+def plamo_prompt(text, src, tgt, adult, shared=None, history=()):
+    """PLaMo 3 Translate（D-023 筛查；D-002JP 起是 App 日→中快速档的专用小模型，和 OfflineTranslator.plamoPrompt 逐字一致）：
+    模型卡 PFML3 格式，术语表放进它原生的 glossary 字段（和混元同一份术语，成人语境带成人术语）；
+    history = 前几句的 (原文, 译文)，按先后排在最前（模型卡的翻译历史写法）。BOS 由推理程序加。"""
     if adult:
         terms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, src, tgt, adult=True), text, src, tgt, 8)
     else:
         terms = scene_terms.merge(adult_lexicon.glossary(text, src, tgt), text, src, tgt, 6)
-    g = "".join(f"<|plamo:index|>{a}<|plamo:item|>{b}" for a, b in terms)
-    tl = PLAMO_LANG.get(tgt, tgt)
-    return ("<|plamo:tag|>dataset<|plamo:msg|>translation" + (f"<|plamo:tag|>glossary{g}" if g else "")
-            + f"<|plamo:tag|>input<|plamo:msg|>{spoken_numbers.normalize(text, src)}<|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>{tl}<|plamo:msg|>")
+    g = "".join(f"<|plamo:index|>{plamo_text(a)}<|plamo:item|>{plamo_text(b)}" for a, b in terms)
+    out = f"<|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>{PLAMO_LANG.get(tgt, tgt)}<|plamo:msg|>"
+    h = "".join(f"<|plamo:tag|>input<|plamo:msg|>{plamo_text(a)}{out}{plamo_text(b)}" for a, b in history)
+    return ("<|plamo:tag|>dataset<|plamo:msg|>translation" + h + (f"<|plamo:tag|>glossary{g}" if g else "")
+            + f"<|plamo:tag|>input<|plamo:msg|>{plamo_text(spoken_numbers.normalize(text, src))}{out}")
 
 
 _DADDY = re.compile(r"(?<![A-Za-z])[Dd]addy(?![A-Za-z])")

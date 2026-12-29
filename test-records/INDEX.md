@@ -4,10 +4,40 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.md](tts-compare/tts-compare-number-reading.md) | 记录 | 3 KB |
+| 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d001jp-report.md](ja-chain-d001jp/d001jp-report.md) | 报告 | 12 KB |
+| 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d002jp-ja-e2e-phone-route.jsonl.gz](ja-chain-d001jp/d002jp-ja-e2e-phone-route.jsonl.gz) | 记录 | 157 KB |
+| 2026-12-28 20:42 | ja-chain-d001jp（本机） | [d001jp-report.md@20261228T2042](ja-chain-d001jp/d001jp-report.md@20261228T2042)（旧版本） | 报告 | 10 KB |
+| 2026-12-28 20:42 | ja-chain-d001jp（本机） | [d002jp-ja-mt-plamo-context-full159.jsonl.gz](ja-chain-d001jp/d002jp-ja-mt-plamo-context-full159.jsonl.gz) | 记录 | 41 KB |
+| 2026-12-28 20:24 | ja-chain-d001jp（本机） | [d002jp-ja-mt-plamo-context.jsonl.gz](ja-chain-d001jp/d002jp-ja-mt-plamo-context.jsonl.gz) | 记录 | 57 KB |
+| 2026-12-28 20:24 | ja-chain-d001jp（本机） | [d002jp-ja-mt-plamo-kansai.jsonl.gz](ja-chain-d001jp/d002jp-ja-mt-plamo-kansai.jsonl.gz) | 记录 | 28 KB |
+| 2026-12-28 20:24 | ja-chain-d001jp（本机） | [d002jp-ja-zh-general-app-route.jsonl.gz](ja-chain-d001jp/d002jp-ja-zh-general-app-route.jsonl.gz) | 记录 | 78 KB |
+| 2026-12-28 19:32 | ja-chain-d001jp（本机） | [d001jp-ja-mt-plamo-dialogue.jsonl.gz](ja-chain-d001jp/d001jp-ja-mt-plamo-dialogue.jsonl.gz) | 记录 | 40 KB |
+| 2026-12-28 19:32 | ja-chain-d001jp（本机） | [d001jp-ja-mt-plamo-general.jsonl.gz](ja-chain-d001jp/d001jp-ja-mt-plamo-general.jsonl.gz) | 记录 | 41 KB |
+| 2026-12-28 18:10 | ja-chain-d001jp（本机） | [d001jp-ja-mt-screen.jsonl.gz](ja-chain-d001jp/d001jp-ja-mt-screen.jsonl.gz) | 记录 | 196 KB |
+| 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-ja-plain-blind.jsonl.gz](ja-chain-d001jp/d001jp-ja-plain-blind.jsonl.gz) | 记录 | 31 KB |
+| 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-ja-window.jsonl.gz](ja-chain-d001jp/d001jp-ja-window.jsonl.gz) | 记录 | 21 KB |
+| 2026-12-28 17:43 | ja-chain-d001jp（本机） | [d001jp-report.md@20261228T1743](ja-chain-d001jp/d001jp-report.md@20261228T1743)（旧版本） | 报告 | 3 KB |
+| 2026-12-28 22:38 | speech-e2e（本机） | [bench-d001vn-vi-report.md](speech-e2e/bench-d001vn-vi-report.md) | 报告 | 23 KB |
+| 2026-12-28 22:38 | speech-e2e（本机） | [bench-d001vn-vi-summary.json](speech-e2e/bench-d001vn-vi-summary.json) | 汇总 | 25 KB |
+| 2026-12-28 19:28 | vi-chain（本机） | [vi-zh2vi-context-2026-12-28.jsonl.gz](vi-chain/vi-zh2vi-context-2026-12-28.jsonl.gz) | 记录 | 11 KB |
+| 2026-12-28 19:28 | vi-chain（本机） | [vi-zh2vi-context-2026-12-28.md](vi-chain/vi-zh2vi-context-2026-12-28.md) | 记录 | 1 KB |
+| 2026-12-28 19:16 | vi-chain（本机） | [vi-zh2vi-1000-2026-12-28.jsonl.gz](vi-chain/vi-zh2vi-1000-2026-12-28.jsonl.gz) | 记录 | 103 KB |
+| 2026-12-28 19:16 | vi-chain（本机） | [vi-zh2vi-1000-2026-12-28.md](vi-chain/vi-zh2vi-1000-2026-12-28.md) | 记录 | 2 KB |
+| 2026-12-28 18:26 | vi-chain（本机） | [vi-blind-2026-12-28.jsonl.gz](vi-chain/vi-blind-2026-12-28.jsonl.gz) | 记录 | 46 KB |
+| 2026-12-28 18:26 | vi-chain（本机） | [vi-chain-2026-12-28.md](vi-chain/vi-chain-2026-12-28.md) | 记录 | 4 KB |
+| 2026-12-28 18:33 | speech-e2e（本机） | [bench-d002t-th-base-report.md](speech-e2e/bench-d002t-th-base-report.md) | 报告 | 22 KB |
+| 2026-12-28 18:33 | speech-e2e（本机） | [bench-d002t-th-base-summary.json](speech-e2e/bench-d002t-th-base-summary.json) | 汇总 | 15 KB |
+| 2026-12-28 18:33 | speech-e2e（本机） | [bench-d002t-th-base-detail.tar.gz](speech-e2e/bench-d002t-th-base-detail.tar.gz) | 逐条结果 | 1018 KB |
 | 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.jsonl.gz](tts-compare/tts-compare-number-reading.jsonl.gz) | 记录 | 154 KB |
+| 2026-12-28 09:12 | tts-compare（本机） | [tts-compare-number-reading.md](tts-compare/tts-compare-number-reading.md) | 记录 | 3 KB |
+| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-detail.tar.gz](speech-e2e/bench-d001t-lo-rescue-detail.tar.gz) | 逐条结果 | 1979 KB |
+| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-report.md](speech-e2e/bench-d001t-lo-rescue-report.md) | 报告 | 23 KB |
+| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-summary.json](speech-e2e/bench-d001t-lo-rescue-summary.json) | 汇总 | 13 KB |
 | 2026-12-27 18:12 | fast-tier-d026e（本机） | [fast-tier-report.md](fast-tier-d026e/fast-tier-report.md) | 报告 | 4 KB |
 | 2026-12-27 17:04 | tts-compare（本机） | [tts-port-emulator-perf.json](tts-compare/tts-port-emulator-perf.json) | 耗时 | 9 KB |
+| 2026-12-27 13:21 | hims-asr（本机） | [d001t-big.jsonl.gz](hims-asr/d001t-big.jsonl.gz) | 记录 | 2394 KB |
+| 2026-12-27 13:21 | hims-asr（本机） | [d001t-q.jsonl.gz](hims-asr/d001t-q.jsonl.gz) | 记录 | 377 KB |
+| 2026-12-27 13:21 | hims-asr（本机） | [d001t-report.md](hims-asr/d001t-report.md) | 报告 | 4 KB |
 | 2026-12-27 12:01 | tts-compare（本机） | [tts-compare-app-port.md](tts-compare/tts-compare-app-port.md) | 记录 | 3 KB |
 | 2026-12-27 10:50 | tts-compare（本机） | [tts-compare-thai-app-g2p-rows.jsonl.gz](tts-compare/tts-compare-thai-app-g2p-rows.jsonl.gz) | 记录 | 196 KB |
 | 2026-12-27 10:50 | tts-compare（本机） | [tts-compare-thai-app-g2p.md](tts-compare/tts-compare-thai-app-g2p.md) | 记录 | 1 KB |
@@ -71,14 +101,6 @@
 | 2026-12-27 06:58 | tts-numbers（本机） | [d009j-vi-sid7.jsonl.gz](tts-numbers/d009j-vi-sid7.jsonl.gz) | 记录 | 8 KB |
 | 2026-12-27 06:58 | tts-numbers（本机） | [d009j-vi-sid8.jsonl.gz](tts-numbers/d009j-vi-sid8.jsonl.gz) | 记录 | 8 KB |
 | 2026-12-27 06:58 | tts-numbers（本机） | [d009j-vi-sid9.jsonl.gz](tts-numbers/d009j-vi-sid9.jsonl.gz) | 记录 | 8 KB |
-| 2026-12-27 02:54 | mt-big（本机） | [report-mtbig-ru-big1.md](mt-big/report-mtbig-ru-big1.md) | 报告 | 1 KB |
-| 2026-12-27 18:12 | fast-tier-d026e（本机） | [fast-tier-report.md](fast-tier-d026e/fast-tier-report.md) | 报告 | 4 KB |
-| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-detail.tar.gz](speech-e2e/bench-d001t-lo-rescue-detail.tar.gz) | 逐条结果 | 1979 KB |
-| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-report.md](speech-e2e/bench-d001t-lo-rescue-report.md) | 报告 | 23 KB |
-| 2026-12-27 22:49 | speech-e2e（本机） | [bench-d001t-lo-rescue-summary.json](speech-e2e/bench-d001t-lo-rescue-summary.json) | 汇总 | 13 KB |
-| 2026-12-27 13:21 | hims-asr（本机） | [d001t-big.jsonl.gz](hims-asr/d001t-big.jsonl.gz) | 记录 | 2394 KB |
-| 2026-12-27 13:21 | hims-asr（本机） | [d001t-q.jsonl.gz](hims-asr/d001t-q.jsonl.gz) | 记录 | 377 KB |
-| 2026-12-27 13:21 | hims-asr（本机） | [d001t-report.md](hims-asr/d001t-report.md) | 报告 | 4 KB |
 | 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-ledger.json](lexicon-judge-d009w-r3/lexicon-judge-r3-ledger.json) | 记录 | 0 KB |
 | 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-report.json](lexicon-judge-d009w-r3/lexicon-judge-r3-report.json) | 报告 | 36 KB |
 | 2026-12-27 03:25 | lexicon-judge-d009w-r3（本机） | [lexicon-judge-r3-verdicts.jsonl.gz](lexicon-judge-d009w-r3/lexicon-judge-r3-verdicts.jsonl.gz) | 记录 | 1380 KB |

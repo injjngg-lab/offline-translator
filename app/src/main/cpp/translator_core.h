@@ -47,6 +47,8 @@ public:
     void set_reuse_prefix(bool on) { reuse_prefix_ = on; }
     /** 只给对比测试：true = 按 D-001M 以前的做法套对话模板（见 formatted_prompt） */
     void set_legacy_template(bool on) { legacy_template_ = on; }
+    // 只给 tests/host/mt_cli 筛候选模型用：提示词已经自己按模型卡拼好（含角色记号），不再套对话模板。App 不开。
+    void set_raw_prompt(bool on) { raw_prompt_ = on; }
     // 采样方式（对照测试用；App 默认用混元官方推荐参数）：temperature<=0 = 贪心（每步取概率最大的词，结果固定）
     void set_sampling(float temperature, int top_k, float top_p) { temp_ = temperature; top_k_ = top_k; top_p_ = top_p; }
     // 只用前 n 份提示词缓存（对照测试用：1 = 只留一份的老做法）
@@ -82,6 +84,7 @@ private:
     const llama_vocab *vocab_ = nullptr;
     std::string tmpl_;
     bool legacy_template_ = false;
+    bool raw_prompt_ = false;
     int n_ctx_ = 0;
     std::atomic<bool> cancel_{false};
     std::mutex mu_;

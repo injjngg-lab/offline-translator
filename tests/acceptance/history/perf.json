@@ -3430,6 +3430,72 @@
    }
   },
   {
+   "round": "D-001JP",
+   "date": "2026-12-28",
+   "source": "本机长段测评（longform_bench，日语真人对话 36 条 + 长播报等共 41 条，HAAS v1.5，4 核）：整轮重识别窗口 20 秒改 10 秒前后，只比相对快慢",
+   "commit": null,
+   "ref": "test-records/ja-chain-d001jp/d001jp-report.md",
+   "wavs": 41,
+   "metrics": {
+    "ja_turn_reasr_last_win20_ms": {
+     "value": 395,
+     "unit": "ms"
+    },
+    "ja_turn_reasr_last_win10_ms": {
+     "value": 216,
+     "unit": "ms"
+    },
+    "ja_turn_reasr_total_win20_ms": {
+     "value": 2408,
+     "unit": "ms"
+    },
+    "ja_turn_reasr_total_win10_ms": {
+     "value": 1538,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-002JP",
+   "date": "2026-12-28",
+   "source": "本机（4 核，mt_cli / voxnexus-mt-cli，贪心）100 段日中对话 600 句：日→中快速档普通句从 VoxNexus 0.6B 带前 2 句换成 PLaMo 3 Translate 0.8B 带前 2 句，只比相对快慢；这一项是为准确率换模型，每句变慢约 1.5 倍（在快速档 3 倍线内），本轮提速项是 D-001JP 的整轮重识别窗口",
+   "commit": null,
+   "ref": "test-records/ja-chain-d001jp/d001jp-report.md",
+   "metrics": {
+    "ja_zh_fast_mt_vnx_ctx2_ms": {
+     "value": 291,
+     "unit": "ms"
+    },
+    "ja_zh_fast_mt_plamo_ctx0_ms": {
+     "value": 372,
+     "unit": "ms"
+    },
+    "ja_zh_fast_mt_plamo_ctx2_ms": {
+     "value": 447,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-001VN",
+   "date": "2026-12-28",
+   "source": "cloud-record",
+   "commit": null,
+   "ref": "云端运行 51992905620（test-records/natural-context/context-turns-big/vnx/timing.json）",
+   "wavs": null,
+   "metrics": {
+    "mt_vnx_vi_ctx2_ms": {
+     "value": 324.3,
+     "unit": "ms"
+    },
+    "mt_vnx_vi_ctx0_ms": {
+     "value": 192.6,
+     "unit": "ms"
+    }
+   },
+   "note": "越↔中快速档自动不带前文：每句翻译 324→193 毫秒，整句意思对不降"
+  },
+  {
    "round": "D-001FD",
    "date": "2026-12-29",
    "source": "本机 lid_bench / hims_asr（同机同程序；Whisper base 语种判断 2 线程，中文/法语/德语真人录音各 600 段；识别 4 线程，每语料 250 句）。before = 整段都听 / Parakeet v3；识别实时率是 CPU 空闲时同机先后各跑 80 句",
