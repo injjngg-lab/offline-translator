@@ -36,7 +36,7 @@
 - 通过条件：改字至少少三成，草稿错字不变差（差 0.3 点以内），译文出来的时间不变；G-unit、G-device（含三种语言出字时间线）过。
 - 必须过的门禁：G-unit、G-device、G-mirror、G-perf、G-speech-e2e、G-apk、G-realdevice
 - 本轮提速（R29）：没有提速；原文每个字平均晚约 0.2 秒，换来改字少约一半。
-- 证据：本机 FreshTailTest、LiveDraftTest、LiveCaptionTest 过，核心代码能编过；记录 test-records/vad-bench/2026-12-29-fresh-tail.json。云端（待补）。
+- 证据：本机 FreshTailTest、LiveDraftTest、LiveCaptionTest 过，核心代码能编过；记录 test-records/vad-bench/2026-12-29-fresh-tail.json。云端运行 52457560727（提交 5ccec051）：编译和单元测试、真实模型、快速档翻译回归、模拟器全过。模拟器出字时间线（每种语言一句话反复念，和上一版运行 52433113542 比）：原文改动次数 中 27→15、英 20→17、日 15→10；开口到出原文 中 1.4→1.5 秒、英 1.7、日 1.4 秒不变；出译文 中 5.6 秒不变、英 4.9→5.1、日 8.5→8.6 秒（这次机器慢两成）。英语剩下的多是同一个词 chief then / chieftain 每遍都来回认，少得没有回放多。
 - **待真机确认**：边说边看原文，末尾几个字是不是不怎么来回改了；会不会觉得出字变慢。
 
 ## D-012D 2026-12-29 · 隔了好几秒才说的新一句，不再并进上一个气泡（研究更好的说话切段办法 / claude/project-thread-qj7r0w）
