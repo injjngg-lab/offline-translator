@@ -14,3 +14,10 @@ mode=run
 wait=300
 # 正式第 1 次 en110-r1（run 50664918799）：真人测试反而变差（被 AMI 带偏）→ 第 2 次自蒸馏标签、AMI 降到 10 小时、学习率 2e-5、训 2 小时
 args={"name": "en110-r2", "train_minutes": 120, "label": "self", "lr": 2e-5, "hours": {"ami": 10, "ps": 20, "vp": 15}}
+# 12-29 R115 印度口音：Nano 只训编码器，人工转写当标签（equal-ai 电话对话训练集 46 小时，conv-fetch inen-build 打包），按留出的印度对话挑、母语朗读当护栏；先冒烟
+script=tests/kaggle/ft_cohere_nano_inen.py
+slug=ot-ft-nano-inen
+tag=nanoinen-smoke
+mode=run
+wait=60
+args={"smoke": true, "packs": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part0.tar"], "test_pack": "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/accent-en.tar.gz"}
