@@ -1,6 +1,6 @@
 # 离线识别候选实测（sherpa-onnx 2.0.4，App 方式切段）
 
-数据：release speech-e2e 的 real-{lang} 真人录音，每个语料最多 100 句（固定种子），干净录音（另测外放/嘈杂时单列一表），Silero 切段（门槛 0.5、停顿 1 秒、往前补 1 秒，同 App）后逐段识别、清理、拼接。
+数据：release speech-e2e 的 real-{lang} 真人录音，每个语料最多 400 句（固定种子），干净录音（另测外放/嘈杂时单列一表），Silero 切段（门槛 0.5、停顿 1 秒、往前补 1 秒，同 App）后逐段识别、清理、拼接。
 指标：词错误率 WER（字错误率 CER，去空格按字符）；印地语两边都去 nukta、ँ→ं、去 ZWJ/ZWNJ；去标点、小写。实时率 = 识别耗时 / 切出的录音时长（CI 4 线程 CPU）。大小 = 模型文件合计（int8）。
 
 ## 印地语（hi）
@@ -184,12 +184,14 @@
 | 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | lao_stt | lao_thesis | lao_thesis_dev | shunya_lo | yodas3_lo | 实时率 | 大小 MB | 句数 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | omni300-laoft-qc | 6.2 | 8.7（8.7） | 8.3 | 11.7（11.7） | 6.2（6.2） | 8.2（8.2） | 6.9（6.9） | — | — | 0.242 | 328.2 | 380 |
+| omni300-laoft | 20.1 | 11.6（11.6） | 13.7 | 12.3（12.3） | 6.1（6.1） | 7.9（7.9） | 6.9（6.9） | 14.7（14.7） | 34.0（34.0） | 0.148 | 366.0 | 545 |
 | chanpaai-sherpa | 11.1 | 12.3（12.3） | 12.1 | 12.8（12.8） | 11.1（11.1） | 12.7（12.7） | 12.0（12.0） | — | — | 0.015 | 21.8 | 380 |
+| fastconf-lao | 30.3 | 13.1（13.1） | 16.7 | 16.6（16.6） | 9.5（9.5） | 2.8（2.8） | 1.4（1.4） | 18.9（18.9） | 51.0（51.0） | 0.030 | 136.7 | 545 |
+| fastconf-lao-ctc | 35.6 | 17.6（17.6） | 21.4 | 20.6（20.6） | 15.7（15.7） | 8.0（8.0） | 6.0（6.0） | 22.5（22.5） | 55.6（55.6） | 0.029 | 131.9 | 545 |
 | **omni1b** | 24.6 | 20.9（20.9） | 21.0 | 24.2（24.2） | 24.6（24.6） | 17.6（17.6） | 17.7（17.7） | — | — | 0.387 | 1032.3 | 380 |
-| omni300-laoft | 46.6 | 21.5（21.5） | 22.5 | 12.3（12.3） | 6.1（6.1） | 7.9（7.9） | 6.9（6.9） | 14.7（14.7） | 87.2（87.2） | 0.148 | 366.0 | 580 |
-| fastconf-lao | 49.7 | 22.4（22.4） | 23.2 | 16.6（16.6） | 9.5（9.5） | 2.8（2.8） | 1.4（1.4） | 18.9（18.9） | 89.9（89.9） | 0.030 | 136.7 | 580 |
+| tiny-lo | 45.0 | 22.1（22.1） | 19.0 | 7.6（7.6） | 1.1（1.1） | 3.4（3.4） | 0.4（0.4） | 12.4（12.4） | 89.0（89.0） | 0.049 | 85.7 | 1879 |
 | **omni300** | 26.4 | 23.3（23.3） | 23.3 | 26.4（26.4） | 26.4（26.4） | 20.8（20.8） | 19.6（19.6） | — | — | 0.124 | 365.9 | 380 |
-| fastconf-lao-ctc | 53.3 | 26.4（26.4） | 27.3 | 20.6（20.6） | 15.7（15.7） | 8.0（8.0） | 6.0（6.0） | 22.5（22.5） | 90.8（90.8） | 0.029 | 131.9 | 580 |
+| phon-fc-lao | 48.1 | 25.6（25.6） | 22.9 | 12.1（12.1） | 6.7（6.7） | 6.5（6.5） | 6.4（6.4） | 16.2（16.2） | 89.4（89.4） | 0.042 | 136.5 | 1879 |
 | **zipth** | 28.3 | 29.0（29.0） | 28.8 | 31.3（31.3） | 28.3（28.3） | 28.7（28.7） | 26.7（26.7） | — | — | 0.030 | 759.0 | 380 |
 | whisper-turbo-lao | — | 67.2（67.2） | 67.0 | 67.4（67.4） | — | 67.7（67.7） | 65.8（65.8） | — | — | 0.815 | 1036.5 | 256（截断 768） |
 | whisper-turbo | 89.9 | 90.2（90.2） | 88.3 | 109.2（109.2） | 89.9（89.9） | 73.8（73.8） | 80.2（80.2） | — | — | 0.426 | 1036.6 | 530 |
@@ -197,6 +199,7 @@
 | whisper-lo-medium | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | | | |
 | chanpaai-v2-nolm | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | | | |
 | chanpaai-v2 | 失败：sherpa-onnx 2.0.4 加载失败：ModuleNotFoundError: No module named 'lao_asr' | | | | | | | | | | |
+| tiny | 失败：FileNotFoundError: TelegramMessenger/TinyASR/models/th-lo.tzf.gz 里没有 ^th-lo\.tzf\.gz$ | | | | | | | | | | |
 
 每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
@@ -205,12 +208,14 @@
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
 | omni300-laoft-qc | 8.7（380） | 27.0（380） | 44.0（380） | 23.6 | 36.4 | 49.1 | 67.9 | 0.243 |
+| omni300-laoft | 11.6（545） | 31.6（545） | 45.4（545） | 29.0 | 38.0 | 48.1 | 69.7 | 0.150 |
 | chanpaai-sherpa | 12.3（380） | 34.1（380） | 51.6（380） | 32.9 | 46.3 | 57.0 | 71.0 | 0.015 |
+| fastconf-lao | 13.1（545） | 26.8（545） | 44.5（545） | 26.3 | 35.8 | 47.2 | 72.0 | 0.029 |
+| fastconf-lao-ctc | 17.6（545） | 29.9（545） | 45.1（545） | 28.6 | 37.0 | 46.8 | 70.9 | 0.029 |
 | **omni1b** | 20.9（380） | 30.6（380） | 46.7（380） | 30.4 | 37.2 | 50.6 | 70.3 | 0.390 |
-| omni300-laoft | 21.5（580） | 39.0（580） | 51.2（580） | 35.7 | 42.1 | 53.5 | 74.7 | 0.150 |
-| fastconf-lao | 22.4（580） | 34.6（580） | 50.1（580） | 33.2 | 40.0 | 52.1 | 76.2 | 0.029 |
+| tiny-lo | 22.1（1879） | 31.8（1879） | 42.0（1879） | 25.0 | 29.3 | 50.1 | 66.9 | 0.048 |
 | **omni300** | 23.3（380） | 36.3（380） | 52.3（380） | 36.2 | 42.8 | 58.0 | 73.9 | 0.125 |
-| fastconf-lao-ctc | 26.4（580） | 37.3（580） | 50.7（580） | 35.4 | 41.2 | 52.1 | 75.2 | 0.029 |
+| phon-fc-lao | 25.6（1879） | 37.6（1879） | 49.5（1879） | 32.4 | 40.1 | 56.8 | 71.6 | 0.040 |
 | **zipth** | 29.0（380） | 40.3（380） | 51.6（380） | 38.9 | 46.3 | 53.0 | 69.2 | 0.030 |
 | whisper-turbo-lao | 67.2（256） | 66.9（256） | 72.3（256） | 66.2 | 70.1 | 72.9 | 78.9 | 0.812 |
 | whisper-turbo | 90.2（530） | nan（0） | nan（0） | nan | nan | nan | nan | 0.426 |
@@ -218,28 +223,25 @@
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
 | omni300-laoft-qc | 2.9% | 1.4% | 0 | 0 | 1.15 | 同上，卷积特征提取层也量化成 int8（提速试验：原版 int8 只量化了矩阵乘） |
+| omni300-laoft | 3.9% | 2.5% | 0 | 0 | 0.98 | Omnilingual 300M v2 老挝语微调（补了原版缺的 8 个老挝声调/元音符号；作者自测字错误率 8.2%），本工作流转 sherpa int8 |
 | chanpaai-sherpa | 3.8% | 1.9% | 0 | 0 | 0.21 | chanpaai v2 转成 sherpa omnilingual 格式（作者的梅尔前端写进 ONNX 图，贪心、不带拼写模型）——App 现有识别引擎能直接加载的版本 |
+| fastconf-lao | 4.3% | 3.5% | 0 | 0 | 0.76 | FastConformer 老挝语（114M，流式结构，训练含电话口语；转写器支贪心），本工作流 NeMo 导出 int8 |
+| fastconf-lao-ctc | 8.8% | 3.4% | 0 | 0 | 0.95 | FastConformer 老挝语的 CTC 头（如果是混合模型），本工作流 NeMo 导出 int8 |
 | omni1b | 13.7% | 1.4% | 0 | 0 | 2.81 | App 现用高质量档：Omnilingual 1B CTC v2 int8 |
-| omni300-laoft | 12.3% | 3.0% | 1 | 0 | 0.98 | Omnilingual 300M v2 老挝语微调（补了原版缺的 8 个老挝声调/元音符号；作者自测字错误率 8.2%），本工作流转 sherpa int8 |
-| fastconf-lao | 12.6% | 3.6% | 1 | 0 | 0.76 | FastConformer 老挝语（114M，流式结构，训练含电话口语；转写器支贪心），本工作流 NeMo 导出 int8 |
+| tiny-lo | 16.0% | 2.0% | 94 | 0 | 0.21 | TinyASR（约 37 MB，4 位量化，自带 Rust 推理库，不走 onnxruntime；GPL-3.0） |
 | omni300 | 14.4% | 1.6% | 0 | 0 | 0.96 | App 现用标准档：Meta Omnilingual ASR 300M CTC v2 int8（1600 语） |
-| fastconf-lao-ctc | 16.8% | 3.6% | 1 | 0 | 0.95 | FastConformer 老挝语的 CTC 头（如果是混合模型），本工作流 NeMo 导出 int8 |
+| phon-fc-lao | 16.3% | 3.1% | 5 | 0 | 1.01 | Phonepadith 老挝语 FastConformer 114M 转写器（自报字错误率 8.4%），NeMo 导出 int8 |
 | zipth | 8.8% | 4.1% | 0 | 0 | 1.28 | App 现用：泰语 Zipformer 转写器直接识别老挝语（输出泰文） |
 | whisper-turbo-lao | 51.1% | 3.2% | 0 | 0 | 3.5 | Whisper large-v3-turbo 老挝语微调（AIDC-LAOS，0.8B，慢，只当上限参考），本工作流转换 int8 |
 | whisper-turbo | 9.3% | 33.7% | 0 | 0 | 2.25 | OpenAI Whisper large-v3-turbo（k2 官方 int8；以前 FLEURS 马来语最好；印地语以前被 sherpa 每秒 6 词元上限截断，这次放开） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
-- **fleurs** 参考：ອີງຕາມຂໍ້ມູນຂອງ ອົງການນິວເຄຼຍຂອງປະເທດຍີ່ປຸ່ນ, ທາດກຳມັນຕະພາບລັງສີ ແຄຊຽມ (radioactive caesium) ແລະ ທາດໄອໂອດິນ ໄດ້ຖືກພົບເຫັນຢູ່ໃນໂຮງງານ.
-  - omni300-laoft-qc（27%）：ອີງຕາມຂໍ້ມູນຂອງອົງການ ນິວເຄລຍຂອງປະເທດຍູ່ປຸ່ນ ທາດກັບມັນຕາລະ ຕະພາບລັງສີ ແຄຊຽມ ແລະ ທາດ ໄອໂອຸດີນ ໄດ້ຖືກພໍເພັນນີຢູ່ໃນໂຮງງານ
-  - chanpaai-sherpa（37%）：ອີງຕາມ ຂໍ້ມູນ ຂອງອົງການ ນິວເຂວ ຂອງ ປະເທດ ຢີ່ປຸ່ນ ທາດ ກຳມັນຕະລາງ ຕະພາບ ລັງຊີ ແຂສຽມ ແລະ ຖ້າ ໄດ້ ອໍດີນ ໄດ້ ຖື ພວກເພັນ ໃນ ຢູ່ ໃນ ໂງນານ
-  - omni1b（36%）：องตามขอมูลขององค์การ ນວເຄລຍ ຂອງ ປະເທດ ຍີ່ປ່ນ ຖາດ ກາມນຕະລຕະພາບ ລງສີ ແຄຊiມ ແລະ ຖາດ ໄອໂອດີນ ໄດ ຖືກ ໂພເພນນ ຢູ່ໃນ ໂຮງງານ
-  - omni300（43%）：องตาม เขอมูลขององค์การ ນວເຄລຍ ຂອງ ປະເທດ ຢີ່ປນ ຖາດ ກບ ມນຕະຫລງຕະພາບ ຫລງຊີ ແຄສຽມ ແລະ ຖາດ ໄອໂອດີນ ໄດ ຖກ ພບເຫນໃນຢູ່ ໃນຮົງງານ
-  - zipth（39%）：อิงตามข้อมูลขององค์การ นิวเคลียร์ของประเทศญี่ปุ่นถาดกําลังตภาพรังสีแคเซียมและถาดไอโอดีนได้ที่พบเห็นได้อยู่ในโรงงาน
-- **fleurs** 参考：ມັນບໍ່ມີຄຳຈຳກັດຄວາມໃນລະດັບສາກົນວ່າ ສິ່ງຂອງຕ່າງໆທີ່ມາຈາກການຜະລິດແບບໃດ ແມ່ນວັດຖຸບູຮານ. ມີບາງໜ່ວຍງານບໍລິການດ້ານພາສີ ໄດ້ກຳນົດສິນຄ້າທີ່ມີອາຍຸຫຼາຍກວ່າ 100 ປີ ເປັນວັດຖຸບູຮານ.
+- **fleurs** 参考：ນອກຈາກນີ້ມັນຍັງອາດຈະເປັນປະໂຫຍດສຳລັບຜູ້ທີ່ຊື້ ວາຍດ໌ ຄາດ (Wild Card), ຊຶ່ງຈະໃຫ້ສິດໃນການເຂົ້າໄປໃນສວນອຸດທະຍານທີ່ທ່ານເລືອກໃນອາຟຼິກກາໃຕ້ ແລະ ສວນອຸດທະຍານແຫ່ງຊາດທັງໝົດໃນອາຟຼິກກາໃຕ້.
+- **fleurs** 参考：ສະພາ Congress ເລີ່ມໃຫ້ເງິນສະໜັບສະໜູນໂຄງການກ່ຽວກັບການເຮັດລາມົກອານາຈານໃນງົບປະມານປີ 2005 ແລະ ລະບຸວ່າ FBI ຈະຕ້ອງອຸທິດ 10 ຕົວແທນໃຫ້ກັບສື່ລາມົກສຳລັບຜູ້ໃຫຍ່.
 - **lao_stt** 参考：ເປັນໄປໄດ້ຈັ່ງໃດ
   - omni300-laoft-qc（20%）：ເປັນໄປໄດ້ຈຳໃດ
-  - chanpaai-sherpa（0%）：ເປັນ ໄປ ໄດ້ ຈັ່ງໃດ
+  - omni300-laoft（20%）：ເປັນໄປໄດ້ຈຳໃດ
   - omni1b（20%）：เป็นไปได้จําไใด
   - omni300（20%）：เป็นไปได้จําไใด
   - zipth（40%）：จะเป็นไปได้จังไหน
@@ -248,20 +250,21 @@
 - **lao_thesis** 参考：ເຊິ່ງເປັນຜູ້ໜຶ່ງທີ່ໄດ້ເຂົ້າຮ່ວມໃນຂະບວນການຕໍ່ສູ້ນັ້ນ ເຮັດໃຫ້ຮູ້ວ່າ ໃນຂະນະນັ້ນສະຫາຍພ້ອມດ້ວຍຄະນະຜູ້ແທນແຂວງສະຫວັນນະເຂດ
 - **lao_thesis_dev** 参考：ຄົ້ນຄວ້າຜັນຂະຫຍາຍແຜນນະໂຍບາຍຂອງພັກ ມະຕິ ຄໍາສັ່ງ ແລະ ຂໍ້ກຳນົດຕ່າງໆ ທີ່ພັກລັດ ຂັ້ນເທິງວາງອອກໃຫ້ເປັນອັນລະອຽດ
   - omni300-laoft-qc（0%）：ຄົ້ນຄວ້າຜັນຂະຫຍາຍແຜນນະໂຍບາຍຂອງພັກ ມະຕິຄຳສັ່ງ ແລະ ຂໍ້ກຳນົດຕ່າງໆທີ່ພັກ ລັດຂັ້ນເທິງວາງອອກໃຫ້ເປັນອັນລະອຽດ
-  - chanpaai-sherpa（7%）：ຄົນກວ່າ ພັນຂະຫຍາຍ ແຜນນະໂຍບາຍ ຂອງ ພັກ ມາຕິ ຄຳສັ່ງ ແລະ ຂໍ້ ກຳນົດ ຕ່າງ ທີ່ ພັກລັດ ຂັ້ນເຖິງ ວາງອອກ ໃຫ້ ເປັນ ອັນລະອຽດ
+  - omni300-laoft（0%）：ຄົ້ນຄວ້າຜັນຂະຫຍາຍແຜນນະໂຍບາຍຂອງພັກມະຕິ ຄຳສັ່ງ ແລະ ຂໍ້ກຳນົດຕ່າງໆທີ່ພັກ ລັດຂັ້ນເທິງວາງອອກໃຫ້ເປັນອັນລະອຽດ
   - omni1b（19%）：ຄົນຄວາ ຜນຂະຫຍາຍ ແຜນ ນະໂຍບາຍ ຂອງ ພກ ມະຕ ຄາສ່ງ ແລະ ຂການົດ ຕ່າງ ທີ່ ພກລດ ຂນເທງ ວາງອອກ ໃຫ ເປນ ອນລະອຽດ
   - omni300（20%）：ຄົນຄົວາຜນຂະຫຍາຍ ແຜນນະໂຍບາຍ ຂອງພກ ມະຕ ຄາສ່ງ ແລະ ຂການົດ ຕ່າງ ທີ່ ພກລດ ຂນເທງ ວາງອອກ ໃຫເປນອນລະອຽດ
   - zipth（34%）：กลัวพันขยายเปลี่ยนนโยบายของพักมติคําสั่งและข้อกําหนดต่างที่พักรัฐถึงวางออกให้เป็นอันละเอียด
 - **lao_thesis_dev** 参考：ສືບຕໍ່ປັບປຸງຄະນະກຳມະການໂພຊະນາການຂັ້ນແຂວງ ແລະ ເມືອງ ຕາມຂໍ້ຕົກລົງຂອງນາຍົກລັດຖະມົນຕີ
   - omni300-laoft-qc（3%）：ສືບຕໍ່ປັບປຸງຄະນະກຳມະການໂພຊະນະການຂັ້ນແຂວງແລະ ເມືອງ ຕາມຂໍຕົກລົງຂອງນາຍົກລັດຖະມົນຕີ
-  - chanpaai-sherpa（6%）：ຖືກຕໍ່ປັບປຸງ ຄະນະ ກຳມະການໂຜສະນາການຂັ້ນແຂວງ ແລະ ເມືອງ ຕາມຂໍ້ຕົກລົງຄອງນາຍົກລັດຖະມົນຕີ
+  - omni300-laoft（1%）：ສືບຕໍ່ປັບປຸງຄະນະກຳມະການໂພຊະນາການຂັ້ນແຂວງແລະ ເມືອງ ຕາມຂໍຕົກລົງຂອງນາຍົກລັດຖະມົນຕີ
   - omni1b（15%）：ສືບຕ່ປບປງຄະณະກາรມະກາรໂภษະນາການຄ้ນแຂວງແລະເມືອງ ຕາມຂຕົກลົງຂອງນາຍົກລດฐະມົນຕີ
   - omni300（19%）：ສືບຕ່ປບປງຂະນະກມະການໂພສະນາການຄນແຂວງ ແລະ ເມືອງ ຕາມຄຕົກລົງຂອງນຍົກລດຖະມົນຕີ
   - zipth（32%）：ต่อปรับปรุงคณะกรรมการโภชนาการคันแคร่งและเมืองตามข้อตกลงของนายกรัฐมนตรี
+- **shunya_lo** 参考：mitchell gourley ຂອງປະເທດອົດສະຕາລີໄດ້ອັນດັບທີສິບເອັດໃນການແຂ່ງຂັນ super-g ຂອງປະເພດຊາຍ. oldrich jelinek ທີ່ເປັນຄຸ່ແຊ່ງຈາກປະເທດເຊັກ czech ຈົບການແຂ່ງຂັນດ້ວຍອັນດັບທີສິບຫົກຂອງປະເພດຊາຍໃນການແຂ່ງຂັນ super-g
 - **shunya_lo** 参考：ສໍານັກງານຈັດການເຫດສຸກເສີນທາງພາກເໜືອຂອງ marianas ກ່າວວ່າບໍ່ມີລາຍງານຄວາມເສຍຫາຍໃດໆເກີດຂຶ້ນໃນປະເທດ
-- **shunya_lo** 参考：ດັ່ງນັ້ນ ສໍດໍາເປັນເພື່ອນທີ່ດີຂອງຄົນຫຼາຍຄົນເມື່ອມັນອອກມາ
-- **yodas3_lo** 参考：ຂັ້ນເນາະມື້ນີ້ເຮົາຈະໄປເບິ່ງລາຍລະອຽດເຖິງສອງປະເດັນເນາະດຽວເຮົາໄປເລີ່ມກັນທີ່ຈະມີປະເດັນທຳອິດກັນກ່ອນເນາະໄປເບິ່ງອັນດັບໂລກຂອງທີມຊາດລາວລ້າສຸດເນາະລ້າສຸດເນາະທາງສະຫະພັນບາເຕະຊາດຫຼືວ່າຟາເພິ່ນກໍມີການປະກາດອັບເດດອັນດັບໂລກຂອງທີມບາເຕະຊາຍເນາະກະຄືເພິ່ນມີການປະກາດຢາມບັນຍາການໃນວັນທີ
-- **yodas3_lo** 参考：ຂອງໂລກມາຢູ່ທີ່ 190
+  - omni300-laoft（13%）：ສໍນັກງານຈັດການເຫັດສຸກເສີນທາງພາກເໜືອຂອງມາເລນ້າ ກ່າວວ່າບໍ່ມີລາຍງານຄວາມເສຍຫາດໆເກີດຂຶ້ນໃນປະເທດ
+- **yodas3_lo** 参考：ຂອງໂລກໃນປະດຈຸບັນເນາະຖືກທາງດ້ານບູນແສງຢ່າງເປັນທາງການກໍແລ້ວເນາະລາວເຮົາກໍຕົກຕາມຫຼັງບູນກັນແລ້ວເຊິ່ງມື້ນີ້ເຮົາຈະໄປເບິ່ງກັນນເງື່ອນໄຂເນາະໄປເບິ່ງວິທີການນັບຄະແນນກັນລະອຽດກັນເລີຍເນາະວ່າເປັນຫຍັງທີມຊາດລາວເຮົາຈຶ່ງຜົນງານ
+- **yodas3_lo** 参考：2ສນັດທີ່ຜ່ານມາແຕ່ວ່າຄະແນນແມ່ນເສຍເນາະເຮັດໃຫ້ຄະແນນຕົກຕ່ຳຫຼາຍເນາະເຮັດໃຫ້ຫຼຸດອັນດັບໂລກເປັນເທິງ
 
 </details>
 
@@ -371,9 +374,9 @@
 
 | 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | ami_ihm | chime6 | covost_en_zh | earnings22 | edacc | nigerian_en | peoples_speech | sbcsae | svarah | 实时率 | 大小 MB | 句数 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cohere2-en-cap | 18.3 | 11.3（6.9） | 12.4 | 3.8（1.7） | — | — | — | — | 21.0（15.7） | — | — | — | — | 0.200 | 2148.2 | 177 |
 | cohere2 | 14.3 | 13.9（8.8） | 13.6 | 3.4（1.6） | 15.6（9.0） | 15.8（12.1） | 7.2（4.7） | 14.9（9.3） | 20.9（16.1） | 18.6（11.5） | 15.7（10.6） | 13.6（8.9） | 10.4（5.6） | 0.128 | 2148.2 | 1000 |
-| cohere2-en-cap | 14.1 | 14.2（8.9） | 13.8 | 3.8（1.7） | 16.5（9.3） | 15.5（11.6） | 6.0（3.6） | 15.3（9.9） | 21.5（16.2） | 18.8（11.5） | 15.7（10.6） | 12.6（8.2） | 12.0（6.9） | 0.142 | 2148.2 | 1000 |
-| cohere2-en | 14.6 | 14.4（9.1） | 13.9 | 3.9（1.8） | 16.4（9.6） | 15.9（11.9） | 6.2（3.9） | 15.5（10.0） | 22.5（17.0） | 18.9（11.6） | 15.6（10.5） | 12.3（7.5） | 12.0（6.9） | 0.215 | 2148.2 | 1000 |
+| cohere2-en | 19.2 | 14.0（8.8） | 15.4 | 3.9（1.8） | 16.4（9.6） | — | — | 18.6（12.2） | 22.5（17.0） | — | — | — | — | 0.084 | 2148.2 | 316 |
 | cohere2-nano | 16.4 | 14.9（9.5） | 14.8 | 4.7（2.6） | 16.6（9.1） | 18.0（13.5） | 7.7（5.0） | 15.2（9.7） | 21.9（17.0） | 20.4（12.7） | 15.6（10.6） | 16.8（11.0） | 10.6（5.7） | 0.125 | 518.0 | 1000 |
 | cohere2nano-en-cap | 16.7 | 15.5（9.8） | 15.2 | 5.3（2.8） | 16.9（9.6） | 17.5（13.0） | 7.0（4.3） | 15.9（10.0） | 22.9（17.0） | 21.4（13.3） | 15.2（10.5） | 17.1（12.0） | 13.1（7.9） | 0.044 | 518.0 | 1000 |
 | cohere2nano-en | 17.0 | 15.5（9.9） | 15.3 | 5.4（2.8） | 17.3（10.2） | 17.8（13.1） | 7.0（4.3） | 15.9（9.9） | 23.1（17.1） | 21.6（13.4） | 14.9（10.3） | 17.2（11.8） | 13.1（7.9） | 0.062 | 518.0 | 1000 |
@@ -432,9 +435,9 @@
 
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
+| cohere2-en-cap | 11.3（177） | 17.6（177） | 26.4（176） | 12.2 | 27.6 | 19.1 | 50.4 | 0.195 |
 | cohere2 | 13.9（1000） | 20.6（1000） | 32.7（1000） | 15.6 | 28.2 | 33.5 | 54.9 | 0.124 |
-| cohere2-en-cap | 14.2（1000） | 25.3（1000） | 35.7（1000） | 18.1 | 30.5 | 38.1 | 57.6 | 0.142 |
-| cohere2-en | 14.4（1000） | 26.1（1000） | 36.7（1000） | 19.4 | 30.9 | 38.5 | 59.6 | 0.210 |
+| cohere2-en | 14.0（316） | 22.7（316） | 33.7（315） | 16.9 | 29.3 | 33.7 | 58.0 | 0.082 |
 | cohere2-nano | 14.9（1000） | 25.6（1000） | 38.3（1000） | 19.1 | 31.9 | 40.9 | 62.9 | 0.121 |
 | cohere2nano-en-cap | 15.5（1000） | 30.5（1000） | 41.2（1000） | 22.6 | 35.1 | 43.4 | 65.1 | 0.045 |
 | cohere2nano-en | 15.5（1000） | 31.1（1000） | 42.3（1000） | 23.0 | 36.2 | 44.6 | 66.9 | 0.062 |
@@ -483,9 +486,9 @@
 
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
+| cohere2-en-cap | 4.5% | 3.0% | 0 | 0 | 8.62 | Cohere Transcribe 2.0 int8 + App 的补长重解 |
 | cohere2 | 5.8% | 2.9% | 2 | 0 | 10.82 | Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0） |
-| cohere2-en-cap | 5.8% | 3.0% | 1 | 0 | 10.61 | Cohere Transcribe 2.0 int8 + App 的补长重解 |
-| cohere2-en | 5.8% | 3.2% | 1 | 0 | 8.57 | Cohere Transcribe 2.0 int8（2B，高质量档参照） |
+| cohere2-en | 6.6% | 3.0% | 0 | 0 | 6.57 | Cohere Transcribe 2.0 int8（2B，高质量档参照） |
 | cohere2-nano | 6.0% | 3.0% | 2 | 0 | 1.68 | Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包） |
 | cohere2nano-en-cap | 5.8% | 3.1% | 1 | 0 | 1.29 | Cohere Transcribe 2.0 Nano int8 + App 的补长重解 |
 | cohere2nano-en | 5.8% | 3.2% | 1 | 0 | 1.56 | Cohere Transcribe 2.0 Nano int8（不补长） |
@@ -535,35 +538,31 @@
 <details><summary>示例（每个语料前 2 句）</summary>
 
 - **fleurs** 参考：Cochamó Valley - Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite big walls and crags.
-  - cohere2（9%）：Cochamo Valley, Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite brick, big walls, and crags.
   - cohere2-en-cap（9%）：Cochamo Valley, Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite brick, big walls, and crags.
+  - cohere2（9%）：Cochamo Valley, Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite brick, big walls, and crags.
   - app-en（9%）：Cachimo Valley, Chile's premier climbing destination, known as the yosmite of South America, with a variety of granite big walls and crags.
   - sv2024-en（13%）：Cachimo Valley, Chile's premier climbing destination, known as the Yosite of South America, with a variety of gra big walls and crags.
 - **fleurs** 参考：Be careful not to allow fabric to become too hot (which can cause shrinkage, or in extreme cases, scorch).
-  - cohere2（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or, in extreme cases, scorch.
   - cohere2-en-cap（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or, in extreme cases, scorch.
+  - cohere2（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or, in extreme cases, scorch.
   - app-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or in extreme cases scorch.
   - sv2024-en（5%）：Be careful not to allow fabric to become too high, which can cause shrinkage or in extreme cases, scorch.
   - app2-en（5%）：Be careful not to allow fabric to become too high, which can cause shrinkage or in extreme cases, scorch.
 - **ami_ihm** 参考：It's probably best and do as you said
   - cohere2（33%）：It's probably the best thing to do, as you said,
-  - cohere2-en-cap（11%）：It's probably best to do as you said,
   - app-en（22%）：It's probably best in two, as you said.
   - sv2024-en（11%）：It's probably best in do, as you said.
 - **ami_ihm** 参考：So so the remote control have to um lay in your hand
   - cohere2（17%）：So, so the remote control have to, lay in your hands,
-  - cohere2-en-cap（25%）：So, so the remote control I have to, Lay in your hands.
   - app-en（25%）：So so the remote control I have to uh lay in your hands.
   - sv2024-en（17%）：So, so the remote control have to lay in your hands.
 - **chime6** 参考：I have a bag going.
   - cohere2（80%）：How's everybody going?
-  - cohere2-en-cap（80%）：How's the bird going?
   - app-en（80%）：How's your bike going?
   - sv2024-en（80%）：How about going.
   - app2-en（80%）：How about going.
 - **chime6** 参考：Yeah I guess this is, yeah sure.
   - cohere2（71%）：Yeah, if you can open it. Yeah, sure.
-  - cohere2-en-cap（71%）：Yeah, if you can open it. Yeah, sure.
   - app-en（29%）：Yeah, I guess. Yeah, sure.
   - sv2024-en（57%）：Yeah, you yeah, sure.
 - **covost_en_zh** 参考：You guys wanna play some more poker?
@@ -572,60 +571,50 @@
   - app2-en（0%）：May I ask any questions?
 - **earnings22** 参考：At this time, we'll pause momentarily to assemble our roster.
   - cohere2（9%）：At this time, we will pause momentarily to assemble our roster.
-  - cohere2-en-cap（0%）：At this time, we'll pause momentarily to assemble our roster.
   - app-en（18%）：At this time we'll pausearily to assemble our roster.
   - sv2024-en（18%）：At this time, well pause momentarily to assemble our roster.
 - **earnings22** 参考：When can we expect next milestone there?
   - cohere2（14%）：What can we expect next milestone there?
-  - cohere2-en-cap（14%）：What can we expect next milestone there?
   - app-en（43%）：What can we expect the next milestone then?
   - sv2024-en（29%）：Where can we expect next milestone day?
 - **edacc** 参考：Wow that's nice
   - app2-en（100%）：No, I preferred both.
 - **edacc** 参考：Mm hmm I think pottery is more like my thing working with soil earth and a spinning that's very it looks very magnificent too
-  - cohere2（28%）：I think pottery is more like my thing. Working with soil, earth, And the spinning, I think it looks very meditative, too.
   - cohere2-en-cap（28%）：I think pottery is more like my thing, Working with soil, earth, And the spinning, I think, It looks very meditative too.
+  - cohere2（28%）：I think pottery is more like my thing. Working with soil, earth, And the spinning, I think it looks very meditative, too.
   - app-en（24%）：I think pottery is more like my thing. Working with soil, earth, And the spinning that's like it looks very much pretty too.
   - sv2024-en（28%）：I think pot is more like my thing, working with soil, earth, And the spinning, let's say, it looks very me too.
 - **nigerian_en** 参考：Calls to emergency services are not available.
   - cohere2（29%）：Coast emergency services are not available.
-  - cohere2-en-cap（0%）：Calls to emergency services are not available.
   - app-en（29%）：Cost emergency services are not available.
   - sv2024-en（29%）：Cost emergency services are not available.
 - **nigerian_en** 参考：Ndidi Dike first became interested in art as a very young child taking art classes in primary school.
   - cohere2（11%）：Indidike first became interested in art as a very young child, taking art classes in primary school.
-  - cohere2-en-cap（11%）：Indididike first became interested in art as a very young child, taking art classes in primary school.
   - app-en（11%）：Indiddy Cave first became interested in art as a very young child taking art classes in primary school.
   - sv2024-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
   - app2-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
 - **peoples_speech** 参考：if i moved what out of the track moved the pole vaulting and that on the other side of that track that would be an independent system out there which would not then in the future potentially affect the football field
   - cohere2（24%）：Move the pole vaulting in that on the other side of that track. That would be an independent system out there, which would not then in the future potentially affect the football field.
-  - cohere2-en-cap（24%）：Move the, pole vaulting in that on the other side of that track, That would be an independent system out there which would not then in the future potentially affect the football field.
   - app-en（24%）：If you move the pole vaulting on the other side of that track, that would be an independent system out there which would not then in the future potentially affect the football field.
   - sv2024-en（24%）：move to the pole vaulting in that on the other side of that track, that would be an independent system out there which would not then in the future potentially affect the football field.
 - **peoples_speech** 参考：in due time we will respond appropriately
   - cohere2（0%）：In due time, we will respond appropriately.
-  - cohere2-en-cap（0%）：In due time, we will respond appropriately.
   - app-en（0%）：In due time, we will respond appropriately.
   - sv2024-en（0%）：In due time, we will respond appropriately.
 - **sbcsae** 参考：i- if they make an issue out of it,
   - cohere2（29%）：What made it interesting in this case?
-  - cohere2-en-cap（29%）：What made it interesting in this case?
   - app-en（22%）：If they make an issue out of the
   - sv2024-en（11%）：If they make an issue out of it.
 - **sbcsae** 参考：a tower of Babel type of thing,
   - cohere2（0%）：Maybe the gate will open.
-  - cohere2-en-cap（0%）：Maybe the gate will open.
   - app-en（0%）：a Tower of Babel type of thing.
   - sv2024-en（0%）：A tower of babel type of thing.
 - **svarah** 参考：disable autopay for my broadband
   - cohere2（40%）：Disable auto pay for my broadband.
-  - cohere2-en-cap（40%）：Disable auto pay for my broadband.
   - app-en（0%）：Disable autopay for my broadband
   - sv2024-en（20%）：Disable autoy for my broadband.
 - **svarah** 参考：and as a means of emphasis on the issues
   - cohere2（11%）：As a means of emphasis on the issues.
-  - cohere2-en-cap（11%）：As a means of emphasis on the issues.
   - app-en（11%）：As a means of emphasis on the issues.
   - sv2024-en（11%）：As a means of emphasis on the issues.
   - app2-en（11%）：As a means of emphasis on the issues.
@@ -934,22 +923,23 @@
 
 | 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | commonvoice | gowajee | isan | lotusdis | lotusdis_val | nexdata_th | porjai_korat | thai_elderly | tvspeech | 实时率 | 大小 MB | 句数 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| chaophraya-th | 24.8 | 17.2（17.2） | 30.0 | 9.5（9.5） | 2.9（2.9） | 66.3（66.3） | 7.6（7.6） | 32.5（32.5） | 30.3（30.3） | 30.1（30.1） | 21.0（21.0） | 93.6（93.6） | 6.3（6.3） | 0.022 | 176.0 | 400 |
-| app2-th-gtcrnm3 | 24.4 | 17.2（17.2） | 29.8 | 9.5（9.5） | 2.4（2.4） | 66.3（66.3） | 7.8（7.8） | 31.1（31.1） | 31.7（31.7） | 28.6（28.6） | 20.8（20.8） | 93.6（93.6） | 6.4（6.4） | 0.127 | 176.0 | 400 |
-| app2-th-gtcrnm6 | 24.0 | 17.2（17.2） | 29.7 | 9.9（9.9） | 2.5（2.5） | 66.3（66.3） | 8.0（8.0） | 31.7（31.7） | 30.6（30.6） | 27.5（27.5） | 20.8（20.8） | 93.4（93.4） | 6.5（6.5） | 0.097 | 176.0 | 400 |
-| **app2-th** | 25.4 | 17.5（17.5） | 28.1 | 9.5（9.5） | 5.1（5.1） | 57.5（57.5） | 7.5（7.5） | 34.8（34.8） | 25.3（25.3） | 32.1（32.1） | 11.4（11.4） | 88.3（88.3） | 9.4（9.4） | 0.022 | 176.0 | 1000 |
-| openthai21-hw | 28.2 | 18.9（18.9） | 30.7 | 10.4（10.4） | 3.9（3.9） | 55.5（55.5） | 8.3（8.3） | 39.6（39.6） | 32.5（32.5） | 31.7（31.7） | 27.4（27.4） | 88.3（88.3） | 9.1（9.1） | 0.032 | 44.4 | 1000 |
-| openthai21 | 28.4 | 20.0（20.0） | 33.1 | 11.4（11.4） | 2.0（2.0） | 64.5（64.5） | 10.5（10.5） | 38.5（38.5） | 35.5（35.5） | 30.5（30.5） | 35.7（35.7） | 93.4（93.4） | 9.1（9.1） | 0.018 | 44.4 | 400 |
-| typhoon-edge | 30.5 | 21.2（21.2） | 33.9 | 12.6（12.6） | 6.0（6.0） | 57.0（57.0） | — | 43.9（43.9） | 37.8（37.8） | 31.0（31.0） | 19.1（19.1） | 88.2（88.2） | 9.3（9.3） | 0.016 | 44.4 | 900 |
-| typhoon-rt-hw | 29.9 | 21.2（21.2） | 34.7 | 12.0（12.0） | 5.2（5.2） | 57.2（57.2） | — | 43.4（43.4） | 38.7（38.7） | 29.0（29.0） | 29.8（29.8） | 88.1（88.1） | 8.7（8.7） | 0.163 | 137.9 | 900 |
-| typhoon-edge-hw | 31.1 | 21.2（21.2） | 33.9 | 12.1（12.1） | 5.1（5.1） | 57.1（57.1） | — | 44.3（44.3） | 38.5（38.5） | 32.1（32.1） | 18.4（18.4） | 88.2（88.2） | 9.4（9.4） | 0.021 | 44.4 | 900 |
-| **app-th** | 27.4 | 21.9（21.9） | 33.8 | 9.1（9.1） | 3.3（3.3） | 64.0（64.0） | 23.5（23.5） | 35.6（35.6） | 40.1（40.1） | 22.5（22.5） | 35.4（35.4） | 92.5（92.5） | 11.6（11.6） | 0.050 | 759.0 | 400 |
-| typhoon-rt | 31.6 | 22.1（22.1） | 35.6 | 12.0（12.0） | 5.4（5.4） | 57.5（57.5） | — | 44.7（44.7） | 40.5（40.5） | 31.3（31.3） | 30.8（30.8） | 88.1（88.1） | 9.8（9.8） | 0.028 | 137.9 | 900 |
-| typhoon-edge-k42 | 31.2 | 22.2（22.2） | 35.0 | 13.2（13.2） | 7.2（7.2） | 59.2（59.2） | — | 43.2（43.2） | 38.3（38.3） | 33.0（33.0） | 23.3（23.3） | 87.6（87.6） | 10.3（10.3） | 0.006 | 49.7 | 900 |
-| pathumma-rnnt | 36.2 | 24.8（24.8） | 34.5 | 11.9（11.9） | 4.8（4.8） | 55.6（55.6） | 19.4（19.4） | 50.2（50.2） | 39.7（39.7） | 37.1（37.1） | 21.1（21.1） | 87.7（87.7） | 17.7（17.7） | 0.035 | 137.9 | 1000 |
-| distil-th | 36.0 | 29.2（29.2） | 36.5 | 8.9（8.9） | 4.1（4.1） | 55.1（55.1） | — | 42.6（42.6） | 42.1（42.1） | 33.5（33.5） | 28.2（28.2） | 88.0（88.0） | 25.8（25.8） | 0.619 | 1036.5 | 836（截断 2507） |
-| typhoon-whisper-turbo | 34.5 | 29.4（29.4） | 36.6 | 11.8（11.8） | 4.5（4.5） | 58.0（58.0） | — | 38.8（38.8） | 34.6（34.6） | 30.2（30.2） | 26.8（26.8） | 88.2（88.2） | — | 0.699 | 1036.5 | 795（截断 2384） |
-| qwen3-asr-x | 47.2 | 40.6（40.6） | 46.2 | 12.1（12.1） | 27.3（27.3） | 65.9（65.9） | 37.2（37.2） | 49.2（49.2） | 45.4（45.4） | 49.4（49.4） | 38.3（38.3） | 92.1（92.1） | 44.9（44.9） | 0.324 | 984.2 | 1000 |
+| app2-th-gtcrnm3 | 24.4 | 13.5（13.5） | 20.6 | 9.5（9.5） | 2.4（2.4） | 66.3（66.3） | 7.8（7.8） | 31.1（31.1） | 31.7（31.7） | 28.6（28.6） | 20.8（20.8） | 1.2（1.2） | 6.4（6.4） | 0.127 | 176.0 | 396 |
+| app2-th-gtcrnm6 | 24.0 | 13.5（13.5） | 20.5 | 9.9（9.9） | 2.5（2.5） | 66.3（66.3） | 8.0（8.0） | 31.7（31.7） | 30.6（30.6） | 27.5（27.5） | 20.8（20.8） | 1.1（1.1） | 6.5（6.5） | 0.097 | 176.0 | 396 |
+| chaophraya-th | 26.5 | 13.8（13.8） | 29.3 | 9.7（9.7） | 4.6（4.6） | 58.3（58.3） | 7.7（7.7） | 37.2（37.2） | 28.2（28.2） | 33.1（33.1） | 13.3（13.3） | 93.3（93.3） | 7.6（7.6） | 0.010 | 176.0 | 2900 |
+| poopey-th | 23.3 | 13.9（13.9） | 30.0 | 11.0（11.0） | 5.0（5.0） | 60.5（60.5） | 8.8（8.8） | 35.6（35.6） | 28.4（28.4） | 22.8（22.8） | 28.0（28.0） | 93.2（93.2） | 6.2（6.2） | 0.014 | 114.0 | 2900 |
+| **app2-th** | 25.4 | 14.0（14.0） | 19.5 | 9.5（9.5） | 5.1（5.1） | 57.5（57.5） | 7.5（7.5） | 34.8（34.8） | 25.3（25.3） | 32.1（32.1） | 11.4（11.4） | 2.0（2.0） | 9.4（9.4） | 0.022 | 176.0 | 991 |
+| openthai21-hw | 28.2 | 15.4（15.4） | 22.0 | 10.4（10.4） | 3.9（3.9） | 55.5（55.5） | 8.3（8.3） | 39.6（39.6） | 32.5（32.5） | 31.7（31.7） | 27.4（27.4） | 1.7（1.7） | 9.1（9.1） | 0.032 | 44.4 | 991 |
+| openthai21 | 28.4 | 16.4（16.4） | 23.9 | 11.4（11.4） | 2.0（2.0） | 64.5（64.5） | 10.5（10.5） | 38.5（38.5） | 35.5（35.5） | 30.5（30.5） | 35.7（35.7） | 1.1（1.1） | 9.1（9.1） | 0.018 | 44.4 | 396 |
+| typhoon-edge | 30.5 | 17.2（17.2） | 24.4 | 12.6（12.6） | 6.0（6.0） | 57.0（57.0） | — | 43.9（43.9） | 37.8（37.8） | 31.0（31.0） | 19.1（19.1） | 2.6（2.6） | 9.3（9.3） | 0.016 | 44.4 | 891 |
+| typhoon-rt-hw | 29.9 | 17.3（17.3） | 25.2 | 12.0（12.0） | 5.2（5.2） | 57.2（57.2） | — | 43.4（43.4） | 38.7（38.7） | 29.0（29.0） | 29.8（29.8） | 2.5（2.5） | 8.7（8.7） | 0.163 | 137.9 | 891 |
+| typhoon-edge-hw | 31.1 | 17.3（17.3） | 24.4 | 12.1（12.1） | 5.1（5.1） | 57.1（57.1） | — | 44.3（44.3） | 38.5（38.5） | 32.1（32.1） | 18.4（18.4） | 2.5（2.5） | 9.4（9.4） | 0.021 | 44.4 | 891 |
+| typhoon-rt | 31.6 | 18.2（18.2） | 26.0 | 12.0（12.0） | 5.4（5.4） | 57.5（57.5） | — | 44.7（44.7） | 40.5（40.5） | 31.3（31.3） | 30.8（30.8） | 2.3（2.3） | 9.8（9.8） | 0.028 | 137.9 | 891 |
+| typhoon-edge-k42 | 31.2 | 18.4（18.4） | 25.8 | 13.2（13.2） | 7.2（7.2） | 59.2（59.2） | — | 43.2（43.2） | 38.3（38.3） | 33.0（33.0） | 23.3（23.3） | 4.1（4.1） | 10.3（10.3） | 0.006 | 49.7 | 891 |
+| **app-th** | 27.4 | 18.6（18.6） | 25.3 | 9.1（9.1） | 3.3（3.3） | 64.0（64.0） | 23.5（23.5） | 35.6（35.6） | 40.1（40.1） | 22.5（22.5） | 35.4（35.4） | 8.2（8.2） | 11.6（11.6） | 0.050 | 759.0 | 396 |
+| pathumma-rnnt | 36.2 | 21.3（21.3） | 25.8 | 11.9（11.9） | 4.8（4.8） | 55.6（55.6） | 19.4（19.4） | 50.2（50.2） | 39.7（39.7） | 37.1（37.1） | 21.1（21.1） | 0.7（0.7） | 17.7（17.7） | 0.035 | 137.9 | 991 |
+| typhoon-whisper-turbo | 34.5 | 22.5（22.5） | 25.8 | 11.8（11.8） | 4.5（4.5） | 58.0（58.0） | — | 38.8（38.8） | 34.6（34.6） | 30.2（30.2） | 26.8（26.8） | 1.9（1.9） | — | 0.700 | 1036.5 | 786（截断 2384） |
+| distil-th | 36.0 | 23.8（23.8） | 26.8 | 8.9（8.9） | 4.1（4.1） | 55.1（55.1） | — | 42.6（42.6） | 42.1（42.1） | 33.5（33.5） | 28.2（28.2） | 1.4（1.4） | 25.8（25.8） | 0.619 | 1036.5 | 827（截断 2507） |
+| qwen3-asr-x | 47.2 | 37.8（37.8） | 39.4 | 12.1（12.1） | 27.3（27.3） | 65.9（65.9） | 37.2（37.2） | 49.2（49.2） | 45.4（45.4） | 49.4（49.4） | 38.3（38.3） | 24.4（24.4） | 44.9（44.9） | 0.324 | 984.2 | 991 |
 | whisper-turbo-x | 79.0 | 86.6（86.6） | 79.2 | 96.6（96.6） | 58.2（58.2） | 83.0（83.0） | — | 79.0（79.0） | — | — | — | — | — | 1.326 | 1036.6 | 374（截断 1122） |
 | openthai21-ort | 失败：sherpa-onnx 2.0.4 加载失败：ModuleNotFoundError: No module named 'sentencepiece' | | | | | | | | | | | | | | |
 | sherpa-onnx-zipformer-thai-2024-06-20 | 失败：没有结果 | | | | | | | | | | | | | | |
@@ -962,103 +952,143 @@
 
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
-| chaophraya-th | 17.2（400） | 32.9（400） | 39.3（400） | 25.9 | 31.8 | 44.8 | 54.1 | 0.022 |
-| app2-th-gtcrnm3 | 17.2（400） | 32.9（400） | 38.3（400） | 25.1 | 31.5 | 43.8 | 52.1 | 0.121 |
-| app2-th-gtcrnm6 | 17.2（400） | 33.3（400） | 37.5（400） | 24.1 | 31.7 | 42.2 | 51.4 | 0.091 |
-| **app2-th** | 17.5（1000） | 34.1（1000） | 40.7（1000） | 24.0 | 36.2 | 48.7 | 55.0 | 0.022 |
-| openthai21-hw | 18.9（1000） | 39.9（1000） | 47.0（1000） | 26.9 | 42.2 | 58.3 | 62.2 | 0.031 |
-| openthai21 | 20.0（400） | 42.5（400） | 48.8（400） | 36.6 | 40.5 | 54.9 | 62.7 | 0.018 |
-| typhoon-edge | 21.2（900） | 40.8（900） | 49.2（900） | 29.4 | 44.3 | 60.9 | 64.4 | 0.016 |
-| typhoon-rt-hw | 21.2（900） | 43.3（900） | 52.6（900） | 30.3 | 48.7 | 65.7 | 68.0 | 0.161 |
-| typhoon-edge-hw | 21.2（900） | 40.1（900） | 49.0（900） | 29.0 | 43.4 | 60.8 | 64.9 | 0.021 |
-| **app-th** | 21.9（400） | 40.3（400） | 47.7（400） | 36.0 | 37.9 | 54.8 | 61.4 | 0.051 |
-| typhoon-rt | 22.1（900） | 42.4（900） | 52.1（900） | 30.0 | 48.0 | 64.9 | 67.9 | 0.027 |
-| typhoon-edge-k42 | 22.2（900） | 41.9（900） | 49.8（900） | 31.0 | 44.4 | 61.5 | 64.4 | 0.006 |
-| pathumma-rnnt | 24.8（1000） | 41.3（1000） | 51.0（1000） | 32.5 | 46.1 | 61.7 | 65.1 | 0.035 |
-| distil-th | 29.2（836） | 43.9（836） | 56.5（835） | 39.6 | 46.5 | 63.5 | 70.5 | 0.580 |
-| typhoon-whisper-turbo | 29.4（795） | 58.7（795） | 61.0（794） | 43.5 | 51.6 | 67.5 | 74.9 | 0.698 |
-| qwen3-asr-x | 40.6（1000） | 59.6（1000） | 66.0（1000） | 52.1 | 59.7 | 76.0 | 77.6 | 0.310 |
+| app2-th-gtcrnm3 | 13.5（396） | 29.8（396） | 35.4（396） | 21.7 | 28.4 | 41.4 | 49.4 | 0.121 |
+| app2-th-gtcrnm6 | 13.5（396） | 30.2（396） | 34.6（396） | 20.8 | 28.6 | 40.0 | 48.5 | 0.091 |
+| chaophraya-th | 13.8（2900） | 29.0（2900） | 37.1（2900） | 20.2 | 29.0 | 42.6 | 56.5 | 0.010 |
+| poopey-th | 13.9（2900） | 30.4（2900） | 38.5（2900） | 21.2 | 30.3 | 43.9 | 58.2 | 0.014 |
+| **app2-th** | 14.0（991） | 31.2（991） | 38.2（991） | 20.8 | 33.5 | 45.9 | 53.8 | 0.022 |
+| openthai21-hw | 15.4（991） | 37.1（991） | 44.6（991） | 23.7 | 39.5 | 55.6 | 61.1 | 0.031 |
+| openthai21 | 16.4（396） | 39.7（396） | 46.3（396） | 33.6 | 37.5 | 52.9 | 60.3 | 0.018 |
+| typhoon-edge | 17.2（891） | 37.8（891） | 46.7（891） | 26.0 | 41.5 | 58.3 | 63.2 | 0.016 |
+| typhoon-rt-hw | 17.3（891） | 40.4（891） | 50.2（891） | 26.8 | 45.9 | 63.4 | 67.0 | 0.161 |
+| typhoon-edge-hw | 17.3（891） | 37.2（891） | 46.6（891） | 25.6 | 40.6 | 58.4 | 63.8 | 0.021 |
+| typhoon-rt | 18.2（891） | 39.6（891） | 49.7（891） | 26.6 | 45.1 | 62.3 | 66.9 | 0.027 |
+| typhoon-edge-k42 | 18.4（891） | 39.1（891） | 47.3（891） | 27.6 | 41.7 | 59.0 | 63.2 | 0.006 |
+| **app-th** | 18.6（396） | 37.7（396） | 45.2（396） | 33.0 | 35.1 | 52.8 | 59.0 | 0.051 |
+| pathumma-rnnt | 21.3（991） | 38.4（991） | 48.4（991） | 29.2 | 43.3 | 58.4 | 64.0 | 0.035 |
+| typhoon-whisper-turbo | 22.5（786） | 53.3（786） | 56.3（785） | 35.3 | 46.0 | 63.4 | 72.5 | 0.699 |
+| distil-th | 23.8（827） | 39.3（827） | 52.7（826） | 33.2 | 42.3 | 59.4 | 68.8 | 0.580 |
+| qwen3-asr-x | 37.8（991） | 57.6（991） | 64.3（991） | 49.8 | 58.0 | 73.5 | 77.0 | 0.310 |
 | whisper-turbo-x | 86.6（374） | 123.7（374） | 121.9（374） | 102.8 | 112.8 | 134.0 | 129.4 | 1.309 |
+
+### 日常口语分栏（新日常栏 = 视频日常口语、会议近麦 的平均；其余单列，不混进平均）
+
+| 候选 | 条件 | 新日常栏 | 视频日常口语 | 会议近麦 | 会议 10 米远麦 | 单人方言口音对话 | 朗读 |
+|---|---|---|---|---|---|---|---|
+| app2-th-gtcrnm3 | clean | 6.4 | 6.4（40） | — | — | 28.6（40） | 16.9（120） |
+| app2-th-gtcrnm3 | phone | 19.7 | 19.7（40） | — | — | 77.3（40） | 25.0（120） |
+| app2-th-gtcrnm3 | noisy | 25.9 | 25.9（40） | — | — | 71.7（40） | 33.2（120） |
+| app2-th-gtcrnm6 | clean | 6.5 | 6.5（40） | — | — | 27.5（40） | 17.2（120） |
+| app2-th-gtcrnm6 | phone | 20.2 | 20.2（40） | — | — | 73.8（40） | 25.1（120） |
+| app2-th-gtcrnm6 | noisy | 24.7 | 24.7（40） | — | — | 72.5（40） | 32.9（120） |
+| chaophraya-th | clean | 16.8 | 7.6（400） | 26.0（603） | 58.0（97） | 33.1（150） | 11.8（800） |
+| chaophraya-th | phone | 34.7 | 19.3（400） | 50.0（603） | 77.4（97） | 71.7（150） | 21.5（800） |
+| chaophraya-th | noisy | 43.8 | 29.2（400） | 58.5（603） | 81.2（97） | 68.3（150） | 31.0（800） |
+| poopey-th | clean | 16.3 | 6.2（400） | 26.3（603） | 53.7（97） | 22.8（150） | 13.1（800） |
+| poopey-th | phone | 33.3 | 16.1（400） | 50.4（603） | 77.5（97） | 64.2（150） | 25.3（800） |
+| poopey-th | noisy | 43.9 | 27.4（400） | 60.5（603） | 82.6（97） | 65.6（150） | 33.0（800） |
+| **app2-th** | clean | 9.4 | 9.4（100） | — | — | 32.1（100） | 15.1（300） |
+| **app2-th** | phone | 23.8 | 23.8（100） | — | — | 72.2（100） | 24.5（300） |
+| **app2-th** | noisy | 31.4 | 31.4（100） | — | — | 71.7（100） | 34.6（300） |
+| openthai21-hw | clean | 9.1 | 9.1（100） | — | — | 31.7（100） | 15.2（300） |
+| openthai21-hw | phone | 24.5 | 24.5（100） | — | — | 75.7（100） | 29.5（300） |
+| openthai21-hw | noisy | 33.1 | 33.1（100） | — | — | 70.0（100） | 42.2（300） |
+| openthai21 | clean | 9.1 | 9.1（40） | — | — | 30.5（40） | 17.8（120） |
+| openthai21 | phone | 27.3 | 27.3（40） | — | — | 80.2（40） | 30.9（120） |
+| openthai21 | noisy | 34.5 | 34.5（40） | — | — | 75.8（40） | 42.2（120） |
+| typhoon-edge | clean | 9.3 | 9.3（100） | — | — | 31.0（100） | 17.3（300） |
+| typhoon-edge | phone | 26.9 | 26.9（100） | — | — | 72.7（100） | 32.5（300） |
+| typhoon-edge | noisy | 36.5 | 36.5（100） | — | — | 73.9（100） | 44.5（300） |
+| typhoon-rt-hw | clean | 8.7 | 8.7（100） | — | — | 29.0（100） | 16.8（300） |
+| typhoon-rt-hw | phone | 27.0 | 27.0（100） | — | — | 78.2（100） | 33.1（300） |
+| typhoon-rt-hw | noisy | 38.6 | 38.6（100） | — | — | 79.5（100） | 47.0（300） |
+| typhoon-edge-hw | clean | 9.4 | 9.4（100） | — | — | 32.1（100） | 16.8（300） |
+| typhoon-edge-hw | phone | 26.4 | 26.4（100） | — | — | 73.3（100） | 31.4（300） |
+| typhoon-edge-hw | noisy | 36.1 | 36.1（100） | — | — | 73.8（100） | 44.0（300） |
+| typhoon-rt | clean | 9.8 | 9.8（100） | — | — | 31.3（100） | 16.9（300） |
+| typhoon-rt | phone | 26.7 | 26.7（100） | — | — | 75.1（100） | 32.6（300） |
+| typhoon-rt | noisy | 38.8 | 38.8（100） | — | — | 78.9（100） | 46.2（300） |
+| typhoon-edge-k42 | clean | 10.3 | 10.3（100） | — | — | 33.0（100） | 18.2（300） |
+| typhoon-edge-k42 | phone | 28.0 | 28.0（100） | — | — | 73.4（100） | 34.0（300） |
+| typhoon-edge-k42 | noisy | 36.9 | 36.9（100） | — | — | 73.3（100） | 45.2（300） |
+| **app-th** | clean | 11.6 | 11.6（40） | — | — | 22.5（40） | 16.4（120） |
+| **app-th** | phone | 24.0 | 24.0（40） | — | — | 81.4（40） | 26.8（120） |
+| **app-th** | noisy | 35.6 | 35.6（40） | — | — | 71.9（40） | 37.0（120） |
+| pathumma-rnnt | clean | 17.7 | 17.7（100） | — | — | 37.1（100） | 16.4（300） |
+| pathumma-rnnt | phone | 33.3 | 33.3（100） | — | — | 73.2（100） | 23.7（300） |
+| pathumma-rnnt | noisy | 42.4 | 42.4（100） | — | — | 79.9（100） | 39.1（300） |
+| typhoon-whisper-turbo | clean | — | — | — | — | 30.2（95） | 16.6（300） |
+| typhoon-whisper-turbo | phone | — | — | — | — | 86.1（95） | 32.6（300） |
+| typhoon-whisper-turbo | noisy | — | — | — | — | 82.4（94） | 43.2（300） |
+| distil-th | clean | 25.8 | 25.8（36） | — | — | 33.5（100） | 14.2（300） |
+| distil-th | phone | 34.2 | 34.2（36） | — | — | 75.6（100） | 21.6（300） |
+| distil-th | noisy | 46.2 | 46.2（35） | — | — | 85.2（100） | 39.9（300） |
+| qwen3-asr-x | clean | 44.9 | 44.9（100） | — | — | 49.5（100） | 22.1（300） |
+| qwen3-asr-x | phone | 51.5 | 51.5（100） | — | — | 98.0（100） | 39.8（300） |
+| qwen3-asr-x | noisy | 61.3 | 61.3（100） | — | — | 89.8（100） | 51.1（300） |
+| whisper-turbo-x | clean | — | — | — | — | — | 87.9（274） |
+| whisper-turbo-x | phone | — | — | — | — | — | 123.9（274） |
+| whisper-turbo-x | noisy | — | — | — | — | — | 123.0（274） |
+
+每格：字错误率 %（句数）。会议 10 米远麦、单人方言口音对话照测照留，只是不再和日常口语算在一个平均里。
 
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
-| chaophraya-th | 7.0% | 3.5% | 3 | 0 | 0.69 | Chao Phraya ASR th-edge（FastConformer 110M CTC，int8 176 MB，作者 FLEURS 6.3% / LOTUSDIS 近讲 18.4%），CC BY-NC-SA |
-| app2-th-gtcrnm3 | 7.2% | 3.5% | 4 | 0 | 0.82 | App 现用标准档（D-006L）：Chao Phraya 泰语 + 降噪 gtcrn 与原声混合（降噪占 0.3） |
-| app2-th-gtcrnm6 | 7.1% | 3.6% | 5 | 0 | 0.58 | App 现用标准档（D-006L）：Chao Phraya 泰语 + 降噪 gtcrn 与原声混合（降噪占 0.6） |
-| app2-th | 6.2% | 4.5% | 5 | 0 | 0.84 | App 现用标准档（D-006L）：Chao Phraya 泰语 |
-| openthai21-hw | 6.9% | 3.9% | 6 | 0 | 0.9 | OpenThai2.1 ASR Edge TDT 束搜索 + 热词（泰语成人词表核心说法） |
-| openthai21 | 7.4% | 4.1% | 4 | 0 | 0.79 | OpenThai2.1 ASR Edge（iApp，FastConformer 33M，TDT+CTC 混合，TDT 支；作者榜单 CER 16.5% vs Typhoon Edge 22.7%；本工作流 NeMo 导出 int8），OpenThai Community License 1.1（年收入 1000 万美元以下可商用） |
-| typhoon-edge | 8.3% | 4.1% | 14 | 0 | 0.73 | Typhoon ASR Edge（SCB10X，FastConformer 33M，TDT+CTC 混合，这里用 TDT 支贪心；本工作流 NeMo 导出 int8），CC BY-SA 4.0 |
-| typhoon-rt-hw | 9.4% | 3.9% | 26 | 0 | 0.95 | Typhoon ASR Realtime 束搜索 + 热词（泰语成人词表核心说法，hotwords_score 1.5） |
-| typhoon-edge-hw | 8.7% | 4.0% | 19 | 0 | 0.59 | Typhoon ASR Edge TDT 束搜索 + 热词（默认：泰语成人词表每个意思前两个说法，hotwords_score 1.5） |
-| app-th | 9.7% | 3.5% | 5 | 0 | 1.15 | App 现用标准档：Zipformer 泰语 |
-| typhoon-rt | 10.0% | 4.1% | 24 | 0 | 0.82 | Typhoon ASR Realtime（SCB10X，FastConformer-Transducer 114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
-| typhoon-edge-k42 | 9.2% | 4.5% | 8 | 0 | 0.43 | Typhoon ASR Edge CTC 头的第三方 sherpa int8 转换（krut42，50 MB，不用装 NeMo；和 typhoon-edge-ctc 应该差不多），CC BY-SA 4.0 |
-| pathumma-rnnt | 16.9% | 2.2% | 12 | 0 | 1.06 | Pathumma STT FastConformer-RNNT large（NECTEC，114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
-| distil-th | 12.7% | 4.8% | 3 | 0 | 3.5 | biodatlab 泰语 distil-large-v3（Thonburian Whisper 蒸馏），本工作流转换 int8 |
-| typhoon-whisper-turbo | 9.7% | 6.9% | 3 | 0 | 4.06 | Typhoon Whisper turbo（SCB10X 泰语微调 large-v3-turbo，0.8B，慢，高质量档候选），本工作流转换 int8 |
-| qwen3-asr-x | 21.8% | 4.2% | 10 | 0 | 3.09 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
+| app2-th-gtcrnm3 | 6.1% | 2.8% | 4 | 0 | 0.82 | App 现用标准档（D-006L）：Chao Phraya 泰语 + 降噪 gtcrn 与原声混合（降噪占 0.3） |
+| app2-th-gtcrnm6 | 6.1% | 2.9% | 5 | 0 | 0.58 | App 现用标准档（D-006L）：Chao Phraya 泰语 + 降噪 gtcrn 与原声混合（降噪占 0.6） |
+| chaophraya-th | 5.4% | 3.4% | 8 | 0 | 0.47 | Chao Phraya ASR th-edge（FastConformer 110M CTC，int8 176 MB，作者 FLEURS 6.3% / LOTUSDIS 近讲 18.4%），CC BY-NC-SA |
+| poopey-th | 4.8% | 3.6% | 4 | 0 | 0.48 | Paxa PoopeyASR 50.5M（泰英，音节级 CTC，int8 三个图共约 114 MB；公开榜 16.2 对现用 17.7），作者自带 onnxruntime 脚本整段识别，CC BY-SA 4.0 |
+| app2-th | 5.3% | 3.8% | 5 | 0 | 0.84 | App 现用标准档（D-006L）：Chao Phraya 泰语 |
+| openthai21-hw | 6.0% | 3.2% | 6 | 0 | 0.9 | OpenThai2.1 ASR Edge TDT 束搜索 + 热词（泰语成人词表核心说法） |
+| openthai21 | 6.4% | 3.4% | 4 | 0 | 0.79 | OpenThai2.1 ASR Edge（iApp，FastConformer 33M，TDT+CTC 混合，TDT 支；作者榜单 CER 16.5% vs Typhoon Edge 22.7%；本工作流 NeMo 导出 int8），OpenThai Community License 1.1（年收入 1000 万美元以下可商用） |
+| typhoon-edge | 7.3% | 3.3% | 14 | 0 | 0.73 | Typhoon ASR Edge（SCB10X，FastConformer 33M，TDT+CTC 混合，这里用 TDT 支贪心；本工作流 NeMo 导出 int8），CC BY-SA 4.0 |
+| typhoon-rt-hw | 8.4% | 3.1% | 26 | 0 | 0.95 | Typhoon ASR Realtime 束搜索 + 热词（泰语成人词表核心说法，hotwords_score 1.5） |
+| typhoon-edge-hw | 7.7% | 3.2% | 19 | 0 | 0.59 | Typhoon ASR Edge TDT 束搜索 + 热词（默认：泰语成人词表每个意思前两个说法，hotwords_score 1.5） |
+| typhoon-rt | 9.0% | 3.2% | 24 | 0 | 0.82 | Typhoon ASR Realtime（SCB10X，FastConformer-Transducer 114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
+| typhoon-edge-k42 | 8.2% | 3.7% | 8 | 0 | 0.43 | Typhoon ASR Edge CTC 头的第三方 sherpa int8 转换（krut42，50 MB，不用装 NeMo；和 typhoon-edge-ctc 应该差不多），CC BY-SA 4.0 |
+| app-th | 8.8% | 2.9% | 5 | 0 | 1.15 | App 现用标准档：Zipformer 泰语 |
+| pathumma-rnnt | 16.0% | 1.4% | 12 | 0 | 1.06 | Pathumma STT FastConformer-RNNT large（NECTEC，114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
+| typhoon-whisper-turbo | 8.0% | 5.5% | 3 | 0 | 4.06 | Typhoon Whisper turbo（SCB10X 泰语微调 large-v3-turbo，0.8B，慢，高质量档候选），本工作流转换 int8 |
+| distil-th | 11.4% | 3.7% | 3 | 0 | 3.5 | biodatlab 泰语 distil-large-v3（Thonburian Whisper 蒸馏），本工作流转换 int8 |
+| qwen3-asr-x | 21.1% | 3.6% | 10 | 0 | 3.09 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
 | whisper-turbo-x | 10.5% | 27.1% | 1 | 0 | 5.71 | Whisper large-v3-turbo int8（原版，对照） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
-- **fleurs** 参考：Chandra Shekhar Solanki ผู้กำกับการตำรวจกล่าวว่า ผู้ต้องหาปรากฏตัวในศาลโดยปิดบังใบหน้าของตนเอง
-  - chaophraya-th（32%）：ชาานด้าเช็คคาโซลกิผู้กํากับการตํารวจกล่าวว่าผู้ต้องหาปรากฏตัวในสัตว์โดยปิดบังใบหน้าของตน
-  - app2-th-gtcrnm3（32%）：ชาานด้าเช็คคาโซลกิผู้กํากับการตํารวจกล่าวว่าผู้ต้องหาปรากฏตัวในสัตว์โดยปิดบังใบหน้าของตน
-  - app2-th（32%）：ชาานด้าเช็คคาโซลกิผู้กํากับการตํารวจกล่าวว่าผู้ต้องหาปรากฏตัวในสัตว์โดยปิดบังใบหน้าของตน
-  - app-th（32%）：ชานด้าเช็คคาโซลากิผู้กํากับการตํารวจกล่าวว่าผู้ต้องหาปรากฏตัวในสัตว์โดยปิดบังใบหน้าของตน
-- **fleurs** 参考：ระวังอย่าให้ผ้าร้อนเกินไป (ซึ่งอาจทำให้เกิดการหดตัวหรือไหม้เกรียมในกรณีที่รุนแรง)
-  - chaophraya-th（5%）：ระวังอย่าให้ผ้าร้อนเกินไปซึ่งอาจทําให้เกิดการหดตัวหรือไม่้เกรี่ยในกรณีที่รุนแรง
-  - app2-th-gtcrnm3（5%）：ระวังอย่าให้ผ้าร้อนเกินไปซึ่งอาจทําให้เกิดการหดตัวหรือไม่เกรี่ยในกรณีที่รุนแรง
-  - app2-th（5%）：ระวังอย่าให้ผ้าร้อนเกินไปซึ่งอาจทําให้เกิดการหดตัวหรือไม่้เกรี่ยในกรณีที่รุนแรง
-  - app-th（3%）：ระวังอย่าให้ผ้าร้อนเกินไปซึ่งอาจทําให้เกิดการหดตัวหรือไม่เกรียมในกรณีที่รุนแรง
-- **commonvoice** 参考：นี่เป็นประสบการณ์ที่พบได้ทั่วไปกับพวกเราทุกคน
-  - app2-th（0%）：นี่เป็นประสบการณ์ที่พบได้ทั่วไปกับพวกเราทุกคน
-- **commonvoice** 参考：ฉันมีความสุขกับการดื่มด่ำสุขภาพเขา
-  - app2-th（3%）：ฉันมีความสุขกับการดื่มดําสุขภาพเขา
+- **fleurs** 参考：เขาไม่ได้กำหนดตัวเลขสำหรับการตัดงบประมาณ โดยกล่าวว่าการกำหนดจะขึ้นอยู่กับผลผลิตทางเศรษฐกิจของจีน
+- **fleurs** 参考：เขาไม่ได้กำหนดตัวเลขสำหรับการตัดงบประมาณ โดยกล่าวว่าการกำหนดจะขึ้นอยู่กับผลผลิตทางเศรษฐกิจของจีน
+- **commonvoice** 参考：เขามีเครื่องดนตรีเครื่องเดียว
+- **commonvoice** 参考：ในขณะที่เจนนิเฟอร์เดินลงไปตามทางเดิน เธอหวังว่าเธอจะไม่ได้ทำพลาด
 - **gowajee** 参考：เครป หอ ใน สอง ไส้ กี่ บาท
   - app2-th（15%）：เคมห่อในสองไส้กี่บาท
 - **gowajee** 参考：ลด ความแรง น้ำ
   - app2-th（0%）：ลดความแรงน้ํา
+- **isan** 参考：เฮาสิกู้ไปเฮ็ดหยัง และเฮาสิกู้เท่าใด และเฮาคิดว่าเฮาส่งไหวบ่
 - **isan** 参考：ข้อยคิดว่ากู้เงินกับคนฮู้จักบ่ดีเลย เพราะว่าหยัง เพราะว่าเลาเป็นหมู่ ซั่วบางเที่ยฮู้ ยืมเงินเพิ่นแล้วฮู้บ่สามารถฮู้หนี้เลาได้ แล้วบัดนี้บ่กล้าสิไปหาเขาเดะ เสีย เสียหมู่อีก เดี๋ยวเขาสิ ห่าเขาเจ้าอยากได้เงิน โอ๊ย มา มาถามเงินนำฮู้ ฮู้บ่มีฮู้หนี้เพิ่นอีก โอ๊ย เสียหมู่อย่าไปยืม
-  - chaophraya-th（13%）：ข้อยคิดว่า กู้เงินกับคนรู้จักบ่ดีเลยเพราะว่าหเพราะว่าเลาเป็นหมู่ซ่วบางเที่ยเรายืมเงินเพิ่นแล้วเราบ่สามารถใช้หนี้เลาได้แล้วบัดนี้บ่กล้าสิไปหาเขาที่เสียเสียหมู่อีกเดี๋ยวเราจั่งสิห่าเขาเจ้าอยากได้เงินโอ๊ยมามาถามเงินนําเราเราบ่มีใช้หนี้ปานนี้โอ๊ยเสียหมู่อย่าไปยืม
   - app2-th-gtcrnm3（14%）：ข้อยคิดว่า กู้เงินกับคนรู้จักบ่ดีเลยเพราะว่าหเพราะว่าัวเลาเป็นหมู่ซ่วบางเที่ยเรายืมเงินเพิ่นแล้วเราบ่สามารถใช้หนี้เลาได้แล้วบัดนี้บ่กล้าสิไปหาเขานี้เสียเสียหมู่อีกเดี๋ยวเราจั่งสิห่าเขาเจ้าอยากได้เงินโอ๊ยมามาถามเงินนําเราเราบ่มีใช้หนี้ปานนี้โอ๊ยเสียหมู่อย่าไปยืม
+  - app2-th-gtcrnm6（17%）：ข้อยคิดว่า กู้เงินกับคนรู้จักบ่ดีเลยเพราะว่าหเพราะว่าัวเลาเป็นหมู่ซ่วบางเที่ยเรายืมเงินเพิ่นแล้วเราบ่สามารถใช้หนี้เลาได้แล้วบัดนี้บ่กล้าสิไปหาเขาานนี้เสียเสียหมู่อีกเดี๋ยวเราจั่งสิห่าเขาเจ้าอยากได้เงินโอ้ยยมามาถามเงินนําเราเราบ่มีใช้หนี้ปานนี้โอ้ยยเสียหมู่อย่าไปยืม
   - app-th（37%）：คอยคิดว่า ก็กู้เงินกับคนหูจากบ่อดีเลยผัวยังผัวเราเป็นมูซัวบางทีเขายืมเงินไปแล้วเขาก็สามารถใส่หนีเราได้เราบ่ดีบอกกล้าสิไปหาเขาที่เสียเสียมูอีกเดี๋ยวเขาจะข้าเจ้าอยากได้เงินมามาถามเงินนําห้องเขาบอกมีเสนีปณีโอ๊ยเสียมูอย่าไปยืม
-- **isan** 参考：ผู้ใดที่เปิดบัญชีธนาคาร กะย่อมเป็นลูกค้าของธนาคารกันทั้งนั้นล่ะ
-  - app2-th（3%）：ผู้ใดที่เปิดบัญชีธนาคารก็ย่อมเป็นลูกค้าของธนาคารกันทั้งนั้นน่ะ
-- **lotusdis** 参考：อื๊มอะไรอย่างนี้ครับผม
-  - chaophraya-th（18%）：อะไรอย่างนี้ครับผม
-  - app2-th-gtcrnm3（18%）：อะไรอย่างนี้ครับผม
-  - app2-th（18%）：อะไรอย่างนี้ครับผม
-  - app-th（18%）：อะไรอย่างนี้ครับผม
-- **lotusdis** 参考：เออเราก็เลย
-  - app2-th（27%）：อืมเราก็เลย
+- **lotusdis** 参考：แต่แสดง เป็นคนชอบชอบ
+- **lotusdis** 参考：เป็นเหมือนแบบ
+- **lotusdis_val** 参考：นะครับอือฮื้มไปกับเพื่อน
 - **lotusdis_val** 参考：ไม่ได้เป็น Buffet นะ Buffet อ๋อเป็น Buffet ติ่มซำตอนเช้าใช่ใช่อื๋มก็กินอย่างละสองสามลูกครับ
   - app2-th（22%）：ไม่ถ้าเป็น buffet นะ buffet ก็เป็น buffet ติตําตอนเช้าใช่ใช่แล้วกินอย่างนะสองสามลูกครับ อืม
-- **lotusdis_val** 参考：อื๋มเพราะว่ามีพี่ที่รู้จักอะเค้าทำไข่เค็มมาให้เป็นของขวัญปีใหม่
-  - chaophraya-th（9%）：เพราะว่ามีพี่ที่รู้จักอะเค้าทําไขเคมมาให้เป็นของขวัญปีใหม่
-  - app2-th-gtcrnm3（11%）：เพราะว่ามีพี่ที่รู้จักอะเค้าทําใส่เคมมาให้เป็นของขวัญปีใหม่
-  - app-th（12%）：เพราะว่ามีพี่ที่รู้จักเขาทําไข่เค็มมาให้เป็นของขวัญปีใหม่
 - **nexdata_th** 参考：ฮัลโหลสวัสดีครับ
-  - chaophraya-th（6%）：ฮัโหลสวัสดีครับ
   - app2-th-gtcrnm3（19%）：ฮัโสวัสดีครับ
+  - app2-th-gtcrnm6（25%）：ฮัo สวัสดีครับ
   - app-th（38%）：สวัสดีครับ
 - **nexdata_th** 参考：เออมันมีเรื่องความที่มีร้านขายเยอะด้วยเลยแล้วเศรษฐกิจแบบนี้คนเขาก็ต้องซื้อแบบ
   - app2-th（17%）：เออมันมีด้วยความที่มีร้านขายเยอะด้วยเลยเศรษฐกิจแบบนี้คนก็ต้องซื้อแบบ
+- **porjai_korat** 参考：ท่าน มา โดย รถยนต์ หรือ เครื่องบิน
 - **porjai_korat** 参考：สินค่า นี่ ชื่ออะไร๋ ครับ
   - app2-th（0%）：สินค่านี่ชื่ออะไร๋ครับ
-- **porjai_korat** 参考：ท่าน ลด ราคา ลง ได้ไหม
-  - app2-th（0%）：ท่านลดราคาลงได้ไหม
-- **thai_elderly** 参考：เปิดพัดลมให้ส่ายหน้าหันมาหาฉันหน่อย
-  - app2-th（83%）：ฉันพบปัญหาผิวหนังตรงรักแร้
-- **thai_elderly** 参考：ปิดไฟในอีกสามสิบห้านาที
-  - app2-th（78%）：ปิดแอร์ในห้องอาหารในอีกยี่สิบห้านาที
-- **tvspeech** 参考：ตัวสั้นนี่ที่ผมเชียร์ที่สุดคือ skill program
-  - app2-th（17%）：ตัวสร้างนี้ที่ถูกเชียร์ที่สุดคือ skill program
-- **tvspeech** 参考：ThaiPublica Podcast สนับสนุนโดย EXIM Bank ธนาคารเพื่อการส่งออกและนำเข้าแห่งประเทศไทย และ OR บริษัท ปตท. น้ำมันและการค้าปลีก จำกัด มหาชน สวัสดีครับ นี่คือพอดแคสต์ความยั่งยืน ThaiPublica sustainability จากไทยพับลิก้า
-  - app2-th（36%）：ไทยพับลิก้าพอดแคสต์สนับสนุนโดยเอ็กซ์ซิมแบงค์ธนาคารเพื่อการส่งออกและนําเข้าแห่งประเทศไทยและโออาร์บริษัทปตทน้ํามันและการค้าปลีกจํากัดมหาชน ที่ทุก สวัสดีครับนี่คือพอดแคสต์ความยั่งยืนไทยพับลิก้าซัสสเตนเนบิตตี้จากไทยพับลิก้า
+- **thai_elderly** 参考：ฉันพบปัญหาผิวหนังตรงรักแร้
+  - app2-th（0%）：ฉันพบปัญหาผิวหนังตรงรักแร้
+- **thai_elderly** 参考：เพิ่มเสียง
+- **tvspeech** 参考：จะแตกต่างกับกรุงเทพมหานคร ผมจะยกตัวอย่าง ผมว่ากรุงเทพมหานครเป็นเมืองเดียวใน ในประเทศไทยที่มีระบบการสูบน้ำดีที่สุด ผมกล้าพูดได้ว่า ดีเทียบเท่ามหานครอื่นอื่นของโลกนี้ เพราะระดับที่เรา เรา control เราคือระดับติดลบเลย ระดับศูนย์ศูนย์ ระดับลบได้ คือเราจะเห็นเลยว่า เมื่อเวลาฝนเข้า ปัจจุบันนี้กรุงเทพฯ เนี่ย เวลากดน้ำทีเราเห็นได้ถึงก้นคลอง กดจนแห้งสนิทได้ เพราะว่าเราได้ปรับปรุงตัว
+- **tvspeech** 参考：สถานีเราเนี่ย ให้สามารถกดน้ำได้ในระดับนั้น เพราะเราไม่จำเป็นต้องเอาน้ำไว้ ไม่เหมือนกรมชล กรมชลต้องเอาน้ำไว้ ต้องเลี้ยงน้ำเพื่อการเกษตร แต่เรานี่คือเราเอาน้ำออกหมด เพราะฉะนั้นการพร่องน้ำรอของเราเนี่ย มีประสิทธิภาพมากกว่ากรมชลประทาน และเมืองอื่นอื่น ต้องเรียนอย่างนี้ก่อน แต่พอผ่านมาสิบสามปีจากปีห้าสี่ กรมชลเขาก็พัฒนา นะครับ ในเขตเมืองทั้งหมดเนี่ย เขาก็ทำเรื่องการพัฒนาสถานีสูบน้ำให้สามารถกดน้ำ
 
 </details>
 
 
-工作流运行：云端运行 51582306548（提交 fa91847）
+工作流运行：云端运行 52099830445（提交 8faf453）
