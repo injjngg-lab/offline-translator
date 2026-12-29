@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 2   # 低优先（用户 12-30：重点仍是中文和英越泰老日韩互译），少占云端并发
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4

@@ -31,6 +31,7 @@ SCRIPT = {"tr": r"[a-zçğıöşü]", "it": r"[a-zàèéìòù]", "fa": r"[\u060
           "bn": r"[\u0980-\u09ff]", "uk": r"[\u0400-\u04ff]", "pl": r"[a-ząćęłńóśźż]", "nl": r"[a-z]",
           "my": r"[\u1000-\u109f]", "km": r"[\u1780-\u17ff]"}
 NO_SPACE = {"my", "km"}
+NON_LATIN = {"fa", "ur", "bn", "uk", "my", "km"}
 # 未成年/亲属字眼（中文一侧查；外语侧各语言词表做好后再补）
 ZH_MINOR = ["孩子", "小孩", "儿子", "女儿", "宝宝", "婴", "学生", "妹妹", "弟弟", "侄", "外甥", "未成年", "岁的", "小朋友", "少女", "少年"]
 
@@ -70,6 +71,8 @@ def ok_pair(lang, x, z):
     if not x or not z or re.search(r"[A-Za-z]", z) or re.search(r"[♪#*\[\]()（）]", x + z):
         return False
     if not re.search(SCRIPT.get(lang, r"\w"), x.lower()):
+        return False
+    if lang in NON_LATIN and re.search(r"[A-Za-z]", x):   # 非拉丁文字的语言夹英文词（字幕机翻残留，如 swarming）
         return False
     nz = len(re.sub(r"[\s\W]", "", z))
     if lang in NO_SPACE:
