@@ -34,7 +34,7 @@ object ModelCatalog {
     )
 
     val ASR_SENSEVOICE = ModelPack(
-        "asr-sensevoice", trKey("语音识别：中文 / 英语 / 日语（SenseVoice）"), 230,
+        "asr-sensevoice", trKey("语音识别：多语言（SenseVoice）"), 230,
         listOf(gh("asr-models", "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2", true)),
     )
 
@@ -261,7 +261,7 @@ object ModelCatalog {
      * 马来语 29.6%（按字 7.1%），实时率 0.12（CI 4 线程）。输出全小写、不带标点。
      */
     val ASR_OMNI_300M = ModelPack(
-        "asr-omni-300m", trKey("语音识别：印地语 / 马来语（Meta Omnilingual 300M）"), 292,
+        "asr-omni-300m", trKey("语音识别：多语言（Meta Omnilingual 300M）"), 292,
         listOf(gh("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2", true)),
         noteZh = trKey("模型许可 Apache-2.0"),
     )
@@ -271,7 +271,7 @@ object ModelCatalog {
      * 实时率 0.32。比 Qwen3-ASR（印地 23.3%、马来 29.9%，慢一倍）和 Whisper turbo（印地 65%）都好。
      */
     val ASR_OMNI_1B = ModelPack(
-        "asr-omni-1b", trKey("语音识别：印地语 / 马来语 · 高质量（Meta Omnilingual 1B）"), 787,
+        "asr-omni-1b", trKey("语音识别：多语言 · 高质量（Meta Omnilingual 1B）"), 787,
         listOf(gh("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05.tar.bz2", true)),
         noteZh = trKey("模型许可 Apache-2.0"),
     )
@@ -288,7 +288,7 @@ object ModelCatalog {
      */
     private const val HF_COHERE2 = "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/"
     val ASR_AR_COHERE = ModelPack(
-        "asr-ar-cohere2", trKey("语音识别：英语 / 韩语 · 吵时和高质量档（Cohere Transcribe 2.0）"), 2150,
+        "asr-ar-cohere2", trKey("语音识别：多语言 · 吵时和高质量档（Cohere Transcribe 2.0）"), 2150,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2 + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）"),
@@ -325,7 +325,7 @@ object ModelCatalog {
      */
     private const val HF_COHERE2_NANO = "https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/"
     val ASR_KO_COHERE_NANO = ModelPack(
-        "asr-cohere2-nano", trKey("语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）"), 520,
+        "asr-cohere2-nano", trKey("语音识别：多语言 · 抗噪（Cohere Transcribe 2.0 Nano）"), 520,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2_NANO + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0-nano，sherpa 格式由 Sporer 转换）"),
@@ -621,7 +621,7 @@ object ModelCatalog {
      * Whisper base 实测（每种 20 句）：印地 100%、马来 100%（标成 ms 或 id）、老挝 100%（标成 th）、中英泰越 100%，每句约 0.5 秒。
      */
     val LID_WHISPER = ModelPack(
-        "asr-lid-whisper-base", trKey("语种判断：越南语 / 泰语 / 老挝语 / 印地语 / 马来语自动模式用（Whisper base）"), 208,
+        "asr-lid-whisper-base", trKey("语种判断：自动模式用（Whisper base）"), 208,
         listOf(gh("asr-models", "sherpa-onnx-whisper-base.tar.bz2", true)),
         noteZh = trKey("模型许可 MIT；下载包含未压缩版本，解压后会自动删掉用不到的文件"),
     )
@@ -659,7 +659,7 @@ object ModelCatalog {
     val SENSEVOICE_LANGS = setOf(Lang.ZH, Lang.EN, Lang.JA, Lang.KO)
 
     val TTS_SUPERTONIC = ModelPack(
-        "tts-supertonic", trKey("朗读：英语 / 日语 / 越南语 / 韩语 / 印地语 / 马来语 / 阿拉伯语（Supertonic 3）"), 100,
+        "tts-supertonic", trKey("朗读：多语言（Supertonic 3）"), 100,
         listOf(gh("tts-models", "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2", true)),
     )
 

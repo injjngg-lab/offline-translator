@@ -96,6 +96,16 @@ class DraftRulesTest {
         assertEquals("A", b.shown)
     }
 
+    /** 一轮话太长、下一段另起气泡时放行上一个气泡：正要处理的那段的草稿先留着，等它一次搬走；再后面的和没人接手的照旧收（D-009D） */
+    @Test
+    fun releaseForANewBubbleKeepsTheDraftBeingMoved() {
+        assertFalse(DraftRules.staleOnRelease(tailEpoch = 7, currentEpoch = 8, takenBy = 7))
+        assertFalse(DraftRules.staleOnRelease(tailEpoch = 6, currentEpoch = 8, takenBy = 7))
+        assertTrue(DraftRules.staleOnRelease(tailEpoch = 8, currentEpoch = 9, takenBy = 7))
+        assertTrue(DraftRules.staleOnRelease(tailEpoch = 7, currentEpoch = 8))
+        assertFalse(DraftRules.staleOnRelease(tailEpoch = 8, currentEpoch = 8, takenBy = 7))
+    }
+
     /** b62bc61 真机包：一直没停顿，“开口到出字”记成了 47 秒 */
     @Test fun firstFromSpeechOnlyWhenSpeechStartsInThisSegment() {
         assertEquals(900L, DraftRules.firstFromSpeech(now = 10_900, segStart = 9_000, speechStart = 10_000))   // 段起点往前补了 1 秒
