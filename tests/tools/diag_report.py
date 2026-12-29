@@ -67,10 +67,15 @@ def capture_sections(d, j):
     rows = []
     gaps_out = []
     suspects = []
+    # 整场都很小声时“比底噪响 10 dB”认不出漏段（12-29 92d7847 中文包：认出的说话只比没人说处响 2～3 dB，
+    # 95–101 秒约 6 秒的话没开段也没标出来）：放大顶格、空白里有和已认出的最小声说话差不多响的秒数，另列“太小声没法判断”
+    faint_gaps = []
     for wall, ss in sorted(sessions.items(), key=lambda kv: kv[0] or 0):
         vv = sorted(ss["vad"], key=lambda e: e.get("micMs", 0))
         cc = sorted(ss["cut"], key=lambda e: e.get("segStartMs", 0))
         floor = pct([e.get("rawDb", -120) for e in vv if not e.get("paused")], 0.1) if vv else None
+        heard_db = [e.get("rawDb") for e in vv if not e.get("paused") and (e.get("speech") or 0) >= 0.5 and e.get("rawDb") is not None]
+        faint_speech = pct(heard_db, 0.1) if len(heard_db) >= 10 else None
         for e in vv:
             rows.append((wall, e.get("micMs", 0), e.get("rawDb"), e.get("rawMaxDb"), e.get("gainMin"), e.get("gainMax"),
                          e.get("speech"), e.get("early"), e.get("paused")))
@@ -94,6 +99,10 @@ def capture_sections(d, j):
                 gaps_out.append(row)
                 if len(loud) >= 2 and not (sp == 0 and ea == 0 and len(loud) < 3):
                     suspects.append(row)
+                elif gap >= 3000 and faint_speech is not None and g and max(g) >= 32:
+                    like = sum(1 for e in act if e.get("rawDb", -120) >= faint_speech - 3)
+                    if like >= 3:
+                        faint_gaps.append(row + (like, faint_speech))
             prev_end = max(prev_end, e0)
     # 同一段声音交出两次：同一次开麦里，后一段的开始早于前一段的结束（重叠 ≥1.5 秒；每段往前补的最多 1 秒不算）
     overlaps = []
@@ -166,8 +175,11 @@ def capture_sections(d, j):
     if suspects:
         for r in suspects:
             L.append(f"- 开麦 {r[0]} 的第 {r[1]:.1f}–{r[2]:.1f} 秒：{r[5]} 秒比底噪响 10 dB 以上（最响 {r[4]} dB），检测最大 {r[6]}、提前那路 {r[7]}，放大 {r[8]}，没有切出段")
-    else:
+    elif not faint_gaps:
         L.append("- 没发现（空白期间没有明显比底噪响的声音）")
+    for r in faint_gaps:
+        L.append(f"- 开麦 {r[0]} 的第 {r[1]:.1f}–{r[2]:.1f} 秒（{r[3]:.1f} 秒）：**太小声没法判断**。放大已到 {r[8]}，"
+                 f"其中 {r[10]} 秒和别处认出来的最小声说话（约 {r[11]:.0f} dB）差不多响，检测最大 {r[6]}；请对照 raw/ 同一时刻听，或用别的模型再认")
     L.append("")
     if rows:
         tsv = os.path.join(d, "timeline.tsv")
@@ -246,6 +258,12 @@ def selftest_section(r) -> str:
         L.append("识别线程数实测（同一段内置录音，每次平均）：\n\n| 语言 | 模型 | 线程 | 现在默认 | 每次毫秒 | 处理器毫秒 | 录音秒 |\n|---|---|---|---|---|---|---|")
         for t in sw:
             L.append(f"| {t.get('lang')} | {t.get('model')} | {t.get('threads')} | {t.get('default')} | {t.get('ms')} | {t.get('cpu_ms')} | {round(t.get('audio_s', 0), 1)} |")
+        L.append("")
+    ms = o.get("mic_sources", [])
+    if ms:   # 12-29：几种收音源轮流录扬声器放的同一段内置录音
+        L.append("收音源对比（扬声器放同一段内置录音，dBFS，越接近 0 越响；信噪比=人声比底噪高多少）：\n\n| 收音源 | 人声 | 峰值 | 底噪 | 信噪比 | 麦克风 | 媒体音量 | 出错 |\n|---|---|---|---|---|---|---|---|")
+        for m in ms:
+            L.append(f"| {m.get('source', '')} | {m.get('speech_db', '')} | {m.get('peak_db', '')} | {m.get('noise_db', '')} | {m.get('snr_db', '')} | {m.get('device', '')} | {m.get('music_volume', '')}/{m.get('music_volume_max', '')} | {m.get('error', '')} |")
         L.append("")
     tm = o.get("sentence_timings", [])
     if tm:
