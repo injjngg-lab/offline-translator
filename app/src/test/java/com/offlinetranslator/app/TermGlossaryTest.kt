@@ -65,6 +65,32 @@ class TermGlossaryTest {
         assertEquals(emptyList<String>(), glossary.lookup("我们一起去吃饭吧。", Lang.ZH, Lang.EN, adult = false, warm = true))
     }
 
+    /**
+     * D-002LO：亲密模式下中→老挝给老挝语专用模型（MiLMMT）的原文，成人词表命中的说法直接换成老挝语译法；
+     * 必须和 tests/adult_dialogue/prompts.py 的 mil_adult_mix 逐句一致（期望值由 tests/bench/gen_mil_adult_mix_expected.py 生成）。
+     * 没命中的句子、别的方向必须原样不动；亲密模式关着（adult=false）提示词和以前一样。
+     */
+    @Test
+    fun milAdultMixMatchesPython() {
+        val cases = JSONArray(javaClass.classLoader!!.getResource("mil_adult_mix_expected.json")!!.readText())
+        val failures = mutableListOf<String>()
+        var changed = 0
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val text = c.getString("text")
+            val src = Lang.fromCode(c.getString("src"))!!
+            val tgt = Lang.fromCode(c.getString("tgt"))!!
+            val got = OfflineTranslator.milAdultMix(text, src, tgt, glossary.lookup(text, src, tgt, adult = true, warm = false))
+            if (got != c.getString("mixed")) failures += "$text [$src→$tgt] 期望 ${c.getString("mixed")} 实际 $got"
+            if (got != text) changed++
+        }
+        assertTrue("与 Python 参考实现不一致：\n" + failures.joinToString("\n"), failures.isEmpty())
+        assertTrue("换过的句子太少（$changed），词表没读到？", changed >= 50)
+        val t = "哥要射了，能射里面吗？"
+        assertEquals(t, OfflineTranslator.milAdultMix(t, Lang.ZH, Lang.TH, glossary.lookup(t, Lang.ZH, Lang.TH, adult = true, warm = false)))
+        assertEquals("今天天气不错。", OfflineTranslator.milAdultMix("今天天气不错。", Lang.ZH, Lang.LO, emptyList()))
+    }
+
     @Test
     fun promptFormat() {
         val terms = glossary.lookup("我昨晚和她做爱了", Lang.ZH, Lang.EN)

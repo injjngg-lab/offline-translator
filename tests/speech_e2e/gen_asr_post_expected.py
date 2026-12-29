@@ -127,6 +127,8 @@ def main():
                   "สวัสดี", "ສະບາຍດີ", "user", "User。", "language Chinese你好", "language Chinese", "３０ｶﾞ", "ー", "."]
         # D-001R：俄语纯噪声常出的单个字母、背景英语（ru 才去掉）
         texts += ["Д.", "П", "Yа", "Да.", "So who has some other useless matter", "Wi-Fi есть?", "Окей, Wi-Fi", "Ok"]
+        # D-001LO：老挝文拆开写的 ໍາ、ຫນ、ຫມ、ຫລ 统一成合写（只有 lo 改）
+        texts += ["ສໍາຄັນ", "ນ້ໍາ", "ນໍ້າ", "ຊັ້ນຫນຶ່ງ", "ຫມູ່ ເພື່ອນ", "ຫລາຍ ຫຼາຍ", "ກິນເຂົ້າ ຫນ້ອຍຫນຶ່ງ ທໍາມະ", "ສຳຄັນ ໜຶ່ງ ໝູ່", "ทำ น้ำ"]
         cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
     pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
     codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]

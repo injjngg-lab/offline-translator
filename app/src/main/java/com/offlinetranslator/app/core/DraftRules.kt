@@ -25,11 +25,13 @@ object DraftRules {
      * - 草稿只写气泡后面那截（tail）和灰字气泡，从不碰正文；准确版只写正文。
      * - 每截草稿记着是第几段话的。准确版处理第 [segEpoch] 段时，只把这一段和更早的草稿并进正文再换掉（[folds]），
      *   后面正在说的那段的草稿原样留着——所以准确版晚回来也不会把新草稿当成自己的，草稿先回来也不会被重复显示。
-     * - 一轮话放行（说完了）时，比当前编号旧的草稿没人会来换了，收掉（[staleOnRelease]）。
+     * - 一轮话放行（说完了）时，比当前编号旧的草稿没人会来换了，收掉（[staleOnRelease]）；
+     *   但因为下一段要另起气泡才放行时，那一段（takenBy）的草稿留着，等它识别完整个搬进新气泡，不然屏幕上先没了再出来。
      */
     fun folds(tailEpoch: Int, segEpoch: Int): Boolean = tailEpoch <= segEpoch
 
-    fun staleOnRelease(tailEpoch: Int, currentEpoch: Int): Boolean = tailEpoch < currentEpoch
+    fun staleOnRelease(tailEpoch: Int, currentEpoch: Int, takenBy: Int? = null): Boolean =
+        tailEpoch < currentEpoch && (takenBy == null || !folds(tailEpoch, takenBy))
 
     /**
      * 回头切（D-001D）：下刀时人已经说到下一句了，这段的草稿 [paras] 里带着下一句的开头，不裁的话下一段的草稿又出一遍——

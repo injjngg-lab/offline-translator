@@ -369,10 +369,20 @@ _LO_BIG = re.compile("((?:" + _LO_TOK.pattern + ")+)" + _LO_UNIT)
 _LO_AFTER = re.compile("(ເບີ|ສາຍ|ປີ|ຊັ້ນ|ຫ້ອງ|ອາຍຸ)\\s?((?:" + _LO_TOK.pattern + ")+)")
 
 
-def _lo_value(t):
+_LO_BIGSCALE = ("ພັນ", "ໝື່ນ", "ແສນ", "ລ້ານ")
+# D-001LO：讲价时常不带“基普”（ສາມແສນ ຕ່ຳສຸດແລ້ວ = 三十万最低了，模型翻成“三万”）：数字字开头、带 千/万/十万/百万 的一串也改
+_LO_PRICE = re.compile("(?:" + _LO_TOK.pattern + ")+")
+
+
+def _lo_value(t, short=True):
+    """short：末尾省掉单位的口语说法 ສາມແສນຫ້າ = 35 万、ພັນຫ້າ = 1500（年份、房号不这么读，传 False）"""
     toks = _LO_TOK.findall(t)
     if len(toks) >= 2 and all(w in LO_DIG for w in toks):
         return int("".join(str(LO_DIG[w]) for w in toks))   # ສອງສູນຫ້າ = 205（房号、门牌逐位念）
+    if len(toks) == 2 and toks[0] in _LO_BIGSCALE and toks[1] in ("ໜຶ່ງ", "ນຶ່ງ"):
+        return LO_SCALE[toks[0]]   # ແສນໜຶ່ງ = 十万（“一”放在后面），不是 100001
+    if short and len(toks) >= 2 and toks[-1] in LO_DIG and toks[-1] != "ສູນ" and toks[-2] in _LO_BIGSCALE:
+        return _lo_value("".join(toks[:-1]), False) + LO_DIG[toks[-1]] * LO_SCALE[toks[-2]] // 10
     total = section = cur = 0
     for w in toks:
         if w in LO_DIG:
@@ -387,7 +397,10 @@ def _lo_value(t):
             cur = 0
         else:
             k = LO_SCALE[w]
-            total += ((section + cur) or 1) * k
+            if section + cur == 0 and 0 < total < k:
+                total *= k   # ພັນລ້ານ = 十亿、ສາມພັນລ້ານ = 三十亿（小单位在大单位前面是相乘）
+            else:
+                total += ((section + cur) or 1) * k
             section = cur = 0
     return total + section + cur
 
@@ -447,10 +460,27 @@ def _lo(text):
         toks = _LO_TOK.findall(m.group(1))
         if all(w in LO_DIG for w in toks):
             return m.group(0)   # ຫ້າຫົກເທື່ອ = 五六次、ສອງສາມມື້ = 两三天，是约数不是 56
+        if any(a in LO_DIG and b in LO_DIG for a, b in zip(toks, toks[1:])):
+            return m.group(0)   # ສອງສາມພັນກີບ = 两三千基普，也是约数
         return f" {_lo_value(m.group(1))} " if len(toks) >= 2 or m.group(1) in LO_SCALE or m.group(1) == "ຊາວ" else m.group(0)
 
     rep(_LO_BIG, big)
-    rep(_LO_AFTER, lambda m: f"{m.group(1)} {_lo_value(m.group(2))} " if len(_LO_TOK.findall(m.group(2))) >= 2 or m.group(1) in ("ຊັ້ນ", "ເບີ", "ສາຍ") else m.group(0))
+    rep(_LO_AFTER, lambda m: f"{m.group(1)} {_lo_value(m.group(2), False)} " if len(_LO_TOK.findall(m.group(2))) >= 2 or m.group(1) in ("ຊັ້ນ", "ເບີ", "ສາຍ") else m.group(0))
+
+    def price(m):
+        toks = _LO_TOK.findall(m.group(0))
+        before = m.string[max(0, m.start() - 4):m.start()]
+        if len(toks) < 2 or toks[0] in _LO_BIGSCALE or toks[0] == "ສູນ" or not any(w in _LO_BIGSCALE for w in toks):
+            return m.group(0)   # ສູນພັນ = 灭绝，不是数字
+        if re.match(" ?[0-9]", m.string[m.end():]):
+            return m.group(0)   # 后面还接着阿拉伯数字（识别把一个数写成两半）：不动，免得更乱
+        if any(a in LO_DIG and b in LO_DIG for a, b in zip(toks, toks[1:])):
+            return m.group(0)   # ສອງສາມພັນ = 两三千，是约数
+        if re.search("[0-9] ?$", before) or before.endswith(("ຫຼາຍ", "ຫລາຍ")):
+            return m.group(0)
+        return f" {_lo_value(m.group(0))} "
+
+    rep(_LO_PRICE, price)
     return re.sub(r" {2,}", " ", text).strip()
 
 # D-027E（R115 印度英语）：lakh = 10 万、crore = 1000 万。快模型把 fifty lakhs 译成“五千万”（应是 500 万）；
@@ -527,6 +557,9 @@ CASES = [
     ("ja", "一時から会議"), ("ja", "何百万人も"), ("ja", "５百万ドル"), ("ja", "二〇二六年"), ("ja", "一番好き"), ("ja", "九時十分"),
     ("lo", "ຄືນນີ້ແປດໂມງ ພົບກັນ"), ("lo", "ຫ້ອງສອງສູນຫ້າ"), ("lo", "ມື້ລະຫ້າຫົກເທື່ອ"), ("lo", "ດຽວນີ້ສີ່ໂມງເຄິ່ງ"), ("lo", "ສິບເອັດໂມງເຄິ່ງ"),
     ("lo", "ຍົນຈະຮອດສີ່ທຸ່ມສີ່ສິບນາທີ"), ("lo", "ຂ້ອຍສາມາດໄປໄດ້"), ("lo", "ລາວແສນດີ"), ("lo", "ມາຫຼາຍສິບປີແລ້ວ"), ("lo", "20 ລ້ານໂດລາ"),
+    ("lo", "ສາມແສນຫ້າ ຫຼານ, ຜ້າໄໝແທ້ທໍມືເດີ້."), ("lo", "ບໍ່ໄດ້ດອກຫຼານ, ສາມແສນ ຕ່ຳສຸດແລ້ວ."), ("lo", "ສອງແສນໄດ້ບໍ່?"), ("lo", "ຫົກສິບພັນໄດ້ບໍ?"),
+    ("lo", "ໃຊ້ເງິນເປັນພັນລ້ານກີບ"), ("lo", "ສາມພັນລ້ານກີບ"), ("lo", "ຢືມກ່ອນ ຮ້ອຍພັນ"), ("lo", "ປີສອງພັນຫ້າ"), ("lo", "ສອງສາມພັນກີບ"), ("lo", "ສອງສາມພັນ"),
+    ("lo", "ຫຼາຍພັນຄົນ"), ("lo", "ພັນຫ້າກີບ"), ("lo", "ສາມລ້ານແປດແສນກີບ"), ("lo", "ຫ້າພັນ"), ("lo", "ລາວຫົວລ້ານ"), ("lo", "ພັນແຜ"), ("lo", "ສອງພັນຫ້າຮ້ອຍ"), ("lo", "ປາສອງຊະນິດໄດ້ສູນພັນໄປແລ້ວ"), ("lo", "ສາມລ້ານ 8 ແສນກີບ"), ("lo", "ຄ່າຫ້ອງແສນໜຶ່ງ"), ("lo", "ສອງແສນໜຶ່ງກີບ"),
     ("lo", "ຫຼັງ 10 ໂມງກາງຄືນ"), ("lo", "ເສື້ອໂຕນີ້ແສນສອງໝື່ນກີບ"), ("lo", "ບ່າຍສາມໂມງມີປະຊຸມ"), ("lo", "ຕີສອງແລ້ວ"),
     ("en", "seven thirty"),
     ("ru", "Встретимся в полвосьмого у метро."), ("ru", "Давай в половине девятого?"), ("ru", "Уже половина первого ночи"),
