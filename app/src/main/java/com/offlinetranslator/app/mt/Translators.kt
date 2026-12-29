@@ -62,7 +62,7 @@ internal object ZhOut {
 
     /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
     fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =
-        finish(to, gendered(from, to, src, text, s))
+        finish(to, gendered(from, to, src, com.offlinetranslator.app.lang.Langs.of(to).afterMt(text, src, from), s))
 
     private fun gendered(from: Lang, to: Lang, src: String, text: String, s: Settings): String {
         val me = s.myGender; val other = s.partnerGender
@@ -901,12 +901,9 @@ class OfflineTranslator(
             ""
         }
 
-    /** 对话送翻译前的口语清理（A7）：中文去口吃重复，英语去 uh/um 和口吃重复；清完是空的就用原文 */
-    private fun forMt(text: String, from: Lang): String = when (from) {
-        Lang.ZH -> com.offlinetranslator.app.asr.ZhDisfluency.clean(text)
-        Lang.EN -> com.offlinetranslator.app.asr.EnDisfluency.clean(text)
-        else -> text
-    }.ifBlank { text }
+    /** 对话送翻译前的口语清理（A7，中文去口吃重复、英语去 uh/um 等，规则在各语言模块 beforeMt）；清完是空的就用原文 */
+    private fun forMt(text: String, from: Lang): String =
+        com.offlinetranslator.app.lang.Langs.of(from).beforeMt(text).ifBlank { text }   // 各语言自己的清理写在语言模块里
 
     /** [plan]（判断这句在不在成人语境，含打分小模型）并记下耗时，“每句耗时”显示用 */
     private fun timedPlan(text: String, from: Lang, to: Lang): Pair<Boolean, List<String>> {
