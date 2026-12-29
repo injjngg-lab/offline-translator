@@ -187,14 +187,21 @@
 
 
 # D-035L 续（12-26）：普通话高质量档安静时用的模型从 SenseVoice 换成小米要不要、门槛多少——每段 Qwen3 和小米都认，事后 quiet_sweep.py 扫
-langs=zh
-label=d035l-zh-high-quiet
-shards=3
-limit_real=200
+# langs=zh
+# label=d035l-zh-high-quiet
+# shards=3
+# limit_real=200
+# comet=false
+# conds=clean,phone,noisy
+# asr_tiers=high
+# mt_tiers=high
+# mt_groups=clean
+# quiet_sweep=1
+# quiet=zh:high=xm-zip-xlarge-b1@25
+
+# D-004R（12-29）俄语整链路第一次跑：先每个语料 30 句快测，通了再全量
+langs=ru
+label=d004r-ru-quick
+shards=1
+limit_real=30
 comet=false
-conds=clean,phone,noisy
-asr_tiers=high
-mt_tiers=high
-mt_groups=clean
-quiet_sweep=1
-quiet=zh:high=xm-zip-xlarge-b1@25

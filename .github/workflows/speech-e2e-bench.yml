@@ -18,7 +18,7 @@ on:
       mt_rates: { description: '翻译只翻合成台词的这几档语速（如 n；空 = 全部）。识别照样各档都跑', default: '' }
       smart_cut: { description: '中文、英语按意思切段（1 = 同 App；0 = 原来按停顿切，做对照）', default: '1' }
   push:
-    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0, claude/project-thread-1t385t ]
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0, claude/project-thread-1t385t, claude/project-thread-vhbwuo ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
 permissions: { contents: write, actions: read }
 env:
@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba num2words
       - name: 释放磁盘空间
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
       - name: 下载数据（真人 + 合成）
@@ -164,7 +164,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q numpy pypinyin jieba
+      - run: pip install -q numpy pypinyin jieba num2words
       - uses: actions/download-artifact@v4
         with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: asr, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
       - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
@@ -220,7 +220,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet whisper-normalizer --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet whisper-normalizer num2words --extra-index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
         with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: in, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
       - uses: actions/download-artifact@v4
