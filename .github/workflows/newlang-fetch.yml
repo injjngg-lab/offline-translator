@@ -1,0 +1,65 @@
+name: 新语言测试集取数（real + conv）
+# 12-30 起加新语言通用（第一拨：土耳其、意大利、波斯、孟加拉、乌尔都）。改 tests/speech_e2e/run-newlang.txt 触发：
+#   langs=tr it fa bn ur     要取的语言（fetch_real.py 的 SOURCES / SOURCES_CONV 里得有）
+#   sets=real conv           句子集 real-<语言>.tar.gz、连续对话 conv-<语言>.tar.gz，上传 release speech-e2e
+# 带 HF_TOKEN 仓库密钥：不带令牌 HF 按 IP 限流（429），本机取数慢且常断。别的语言的包不动。
+on:
+  push:
+    branches: [ claude/project-thread-8nao5w ]
+    paths: [ 'tests/speech_e2e/run-newlang.txt' ]
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  REL: speech-e2e
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'EOF' >> $GITHUB_OUTPUT
+          import json, re
+          kv = dict(re.findall(r"^(\w+)=(.*)$", open("tests/speech_e2e/run-newlang.txt", encoding="utf-8").read(), re.M))
+          inc = [{"lang": l, "set": s} for l in kv["langs"].split() for s in kv.get("sets", "real conv").split()]
+          print("matrix=" + json.dumps({"include": inc}))
+          EOF
+  fetch:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 安装依赖、释放磁盘
+        run: |
+          pip install -q pyarrow numpy
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 取数 ${{ matrix.set }}-${{ matrix.lang }}
+        run: python3 tests/speech_e2e/fetch_real.py --set ${{ matrix.set }} --lang ${{ matrix.lang }} --out out --cache hf-cache
+      - name: 打包上传
+        run: |
+          S=${{ matrix.set }}; L=${{ matrix.lang }}
+          tar czf $S-$L.tar.gz -C out $L
+          cp out/$L/stats.json $S-stats-$L.json
+          ls -lh $S-$L.tar.gz
+          for i in 1 2 3 4 5; do
+            gh release upload $REL $S-$L.tar.gz $S-stats-$L.json -R ${{ github.repository }} --clobber && break
+            echo "上传失败，重试 $i"; sleep $((i * 20))
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stats-${{ matrix.set }}-${{ matrix.lang }}
+          path: out/${{ matrix.lang }}/stats.json
+          retention-days: 30

@@ -34,7 +34,8 @@ SR = 16000
 K2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
 LANG_ZH = {"hi": "印地语", "ms": "马来语", "lo": "老挝语", "zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语",
            "vi": "越南语", "th": "泰语", "ru": "俄语", "es": "西班牙语", "pt": "葡萄牙语", "fr": "法语", "de": "德语",
-           "ar": "阿拉伯语", "id": "印尼语", "tl": "菲律宾语"}
+           "ar": "阿拉伯语", "id": "印尼语", "tl": "菲律宾语",
+           "tr": "土耳其语", "it": "意大利语", "fa": "波斯语", "bn": "孟加拉语", "ur": "乌尔都语"}
 CHAR_LANGS = ("zh", "ja", "ko", "th", "lo")   # 按字算错误率（同 e2e_bench）
 DENOISE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models"
 # 降噪前端（sherpa-onnx OfflineSpeechDenoiser，16k）：名字 → 模型文件
@@ -474,6 +475,44 @@ cand("ru-wturbo", ["ru"], "whisper", "hf:btolfa/sherpa-onnx-whisper-large-v3-tur
 cand("ru-omni300", ["ru"], "omni", "k2:" + ac.M_OMNI_300M, {"ru": "ru-omni300"},
      "Meta Omnilingual 300M（App 现有通用模型，对照）", dir="omni300")
 
+# ---- 12-30 第一拨再扩充（土耳其、意大利、波斯、孟加拉、乌尔都）选型。调研见共享目录 newlang-wave1/research/；
+#      每语都带 App 现有的 Omnilingual 300M/1B 当对照（不用新下）。快速档候选比现用慢 3 倍以上不考虑（ADD-A-LANGUAGE 第 2 步）
+for _l in ("tr", "it", "fa", "bn", "ur"):
+    cand(f"{_l}-omni300", [_l], "omni", "k2:" + ac.M_OMNI_300M, {_l: f"{_l}-omni"},
+         "Meta Omnilingual 300M（App 现有通用模型，对照）", dir="omni300")
+    cand(f"{_l}-omni1b", [_l], "omni", "k2:" + ac.M_OMNI_1B, {_l: f"{_l}-omni"},
+         "Meta Omnilingual 1B（App 现有高质量档通用模型，对照）", dir="omni1b")
+cand("tr-kulak-ctc", ["tr"], "nemo_ctc", "hf:ufakai/ufakzeka-kulak/sherpa-onnx-ctc", {"tr": "tr-kulak"},
+     "ufakzeka-kulak 土耳其语 FastConformer 31.6M CTC（作者给的 sherpa 包，int8），许可见模型卡", dir="tr-kulak-ctc",
+     inc=[r"^model\.int8\.onnx$", r"^tokens\.txt$"])
+cand("tr-kulak-tdt", ["tr"], "nemo_tdt", "hf:ufakai/ufakzeka-kulak/sherpa-onnx-tdt", {"tr": "tr-kulak"},
+     "ufakzeka-kulak 土耳其语 TDT 支（同一模型，作者给的 sherpa 包，int8）", dir="tr-kulak-tdt",
+     inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
+cand("tr-seda", ["tr"], "online_zip", "hf:atasoglu/seda-v0.2-tiny/c16", {"tr": "tr-seda"},
+     "seda v0.2 tiny 土耳其语流式 Zipformer（约 7 MB，小写无标点；可当边说边出草稿），许可见模型卡", dir="tr-seda",
+     inc=[r"^encoder\.int8\.onnx$", r"^decoder\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])   # tokens.txt 在仓库根目录
+cand("tr-duxx", ["tr"], "online_zip", "hf:duxx/turkish-stt-zipformer", {"tr": "tr-seda"},
+     "duxx 土耳其语流式 Zipformer（int8 约 27 MB），许可见模型卡", dir="tr-duxx",
+     inc=[r"^encoder.*\.int8\.onnx$", r"^decoder.*\.int8\.onnx$", r"^joiner.*\.int8\.onnx$", r"^tokens\.txt$"])
+cand("it-parakeet3", ["it"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", {"it": "it-parakeet3"},
+     "NVIDIA Parakeet TDT 0.6B v3（欧洲 25 语含意大利语，int8；和西葡法德俄共用一份），CC-BY-4.0", dir="parakeet3",
+     inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+cand("it-fastconf", ["it"], "nemo_tdt", "nemo-hf:nvidia/stt_it_fastconformer_hybrid_large_pc", {"it": "it-fastconf"},
+     "NVIDIA FastConformer 意大利语 RNN-T 带标点（115M，NeMo 导出），CC-BY-4.0")
+cand("fa-rizeh", ["fa"], "nemo_ctc", "hf:Reza2kn/Shenava-Rizeh-Pizeh-v1.0-sherpa-onnx", {"fa": "fa-shenava"},
+     "Shenava Rizeh-Pizeh 波斯语 32M CTC（作者 sherpa 包），Apache-2.0", dir="fa-rizeh", inc=[r"^model\.onnx$", r"^tokens\.txt$"])
+cand("fa-koochik15", ["fa"], "nemo_ctc", "nemo-hf:Reza2kn/Shenava-Koochik-v1.5", {"fa": "fa-shenava"},
+     "Shenava-Koochik v1.5 波斯语 114M FastConformer（NeMo 导出），Apache-2.0；口语集 PSRB 公开 22.5%")
+cand("fa-nvidia", ["fa"], "nemo_tdt", "nemo-hf:nvidia/stt_fa_fastconformer_hybrid_large", {"fa": "fa-nvidia"},
+     "NVIDIA FastConformer 波斯语（115M，NeMo 导出），CC-BY-4.0；对照")
+cand("bn-shruti", ["bn"], "moonshine", "hf:udgamlabs/Shruti-ONNX/bn/sherpa-onnx", {"bn": "bn-shruti"},
+     "UDGAM Shruti 孟加拉语（Moonshine 结构 55M，4-bit 权重），Apache-2.0", inc=[r"\.onnx$", r"tokens\.txt$"])
+cand("ur-shruti", ["ur"], "moonshine", "hf:udgamlabs/Shruti-ONNX/ur/sherpa-onnx", {"ur": "ur-shruti"},
+     "UDGAM Shruti 乌尔都语（Moonshine 结构 55M，4-bit 权重），Apache-2.0", inc=[r"\.onnx$", r"tokens\.txt$"])
+cand("ur-lekhan", ["ur"], "online_tdt", "hf:Henil1/indic-lekhan/640ms", {"ur": "ur-lekhan"},
+     "indic-lekhan 流式 Zipformer 26M（乌尔都语专用 joiner，640ms 块；可当草稿），CC-BY-4.0", dir="lekhan",
+     inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner-ur\.int8\.onnx$", r"^tokens\.txt$"])
+
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
 PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=60)
 
@@ -498,7 +537,14 @@ def cands_for(lang, keys=None, group=None):
 # - 数字：两边都把阿拉伯数字写成该语言的词再比（参考有的写数字有的写词；带标点模型常直接出数字）。菲律宾语
 #   口语数字西班牙语/他加禄语/英语混用，num2words 也没有，数字原样比，报告里单列“含数字句”
 NEW7 = ("es", "pt", "fr", "de", "ar", "id", "tl")
-N2W_LANG = {"es": "es", "pt": "pt_BR", "fr": "fr", "de": "de", "ar": "ar", "id": "id"}
+N2W_LANG = {"es": "es", "pt": "pt_BR", "fr": "fr", "de": "de", "ar": "ar", "id": "id",
+            "tr": "tr", "it": "it", "fa": "fa", "bn": "bn"}   # num2words 没有乌尔都语：数字原样比，报告里“含数字句”单列
+# 12-30 第一拨再扩充（只备测试集）。打分统一写法见 NEWLANG-STANDARD.md 二.1
+WAVE1 = ("tr", "it", "fa", "bn", "ur")
+# 土耳其语数字词：正字法分开写（bin iki yüz），num2words 出连写（binikiyüz）→ 两边都把相邻数字词连起来再比
+TR_NUM = ("bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on", "yirmi", "otuz", "kırk", "elli",
+          "altmış", "yetmiş", "seksen", "doksan", "yüz", "bin", "milyon", "milyar")
+_TR_NUM_RE = re.compile(r"\b(?:%s)(?:\s+(?:%s))+\b" % ("|".join(TR_NUM), "|".join(TR_NUM)))
 AR_DIAC = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
 # 口头语（宽松分一栏去掉；主分不去）：参考里有的写“äh/euh/eh”有的不写，识别模型多数不出
 NEW7_FILLERS = {"es": {"eh", "em", "ehm", "mm", "mhm", "ah", "uh", "um", "este"},
@@ -507,7 +553,12 @@ NEW7_FILLERS = {"es": {"eh", "em", "ehm", "mm", "mhm", "ah", "uh", "um", "este"}
                 "de": {"äh", "ähm", "öh", "hm", "hmm", "mhm", "ah", "eh", "uh", "na"},
                 "ar": {"اه", "ااه", "امم", "مم", "يعني"},
                 "id": {"eh", "em", "hmm", "ehm", "ah", "nah", "kan", "sih", "deh", "dong"},
-                "tl": {"eh", "ah", "uh", "um", "hmm", "ano", "po", "ay"}}
+                "tl": {"eh", "ah", "uh", "um", "hmm", "ano", "po", "ay"},
+                "tr": {"ee", "eee", "ıı", "ııı", "hı", "hım", "mm", "hmm", "ah", "eh", "yani"},
+                "it": {"eh", "ehm", "uhm", "mh", "mm", "hmm", "ah", "boh", "beh", "cioè"},
+                "fa": {"اِم", "ام", "امم", "اوم", "آ", "اه", "خب"},
+                "bn": {"উম", "আ", "এ", "হুম", "মানে"},
+                "ur": {"ام", "اں", "ہاں", "آ", "یعنی"}}
 
 
 def norm_new7(s, lang):
@@ -527,6 +578,33 @@ def norm_new7(s, lang):
     if lang == "ar":   # 数字转成词之后再统一字母写法（num2words 出的词也带 ة/أ）
         s = AR_DIAC.sub("", s)
         s = re.sub("[أإآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه")
+    return s
+
+
+def norm_wave1(s, lang):
+    """土耳其、意大利、波斯、孟加拉、乌尔都：先统一字母变体和数字，再交给 norm_new7 的数字转词。"""
+    s = s.replace("’", "'").replace("‘", "'").replace("`", "'")
+    if lang == "tr":   # I→ı、İ→i（Python lower 不认土耳其语规则）；撇号后缀拆开（2023'te / İstanbul'a）
+        s = s.replace("I", "ı").replace("İ", "i").replace("'", " ")
+    if lang == "it":   # 撇号缩写统一拆开（l'acqua → l acqua，识别有的出 l acqua）；e' / perche' 这类撇号代重音不改
+        s = re.sub(r"(?<=\w)'(?=\w)", "' ", s)
+    if lang in ("fa", "ur"):
+        s = s.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+        s = AR_DIAC.sub("", s).replace("ي", "ی").replace("ى", "ی").replace("ك", "ک")
+        s = s.replace("\u200c", "").replace("\u200d", "")   # 半空格：می‌خوام / میخوام 同一个词（主分）
+        if lang == "fa":
+            s = s.replace("ة", "ه").replace("ۀ", "ه").replace("أ", "ا").replace("إ", "ا")
+        else:   # 乌尔都语：heh 的几种写法统一成 heh goal；ۂ（带 hamza）同 ہ
+            s = s.replace("ۂ", "ہ").replace("ە", "ہ").replace("ه", "ہ").replace("ة", "ہ")
+    if lang == "bn":
+        s = s.translate(str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")).replace("\u200c", "").replace("\u200d", "")
+        s = s.replace("।", " ")
+    if lang == "ur":
+        return s
+    s = norm_new7(s, lang)
+    if lang == "tr":
+        s = s.replace("I", "ı").replace("İ", "i")
+        s = _TR_NUM_RE.sub(lambda m: m.group().replace(" ", ""), s.lower())
     return s
 
 
@@ -553,6 +631,8 @@ def norm_text(s, lang):
         s = s.replace("़", "").replace("ँ", "ं").replace("‌", "").replace("‍", "")
     if lang in NEW7:
         s = norm_new7(s, lang)
+    if lang in WAVE1:
+        s = norm_wave1(s, lang)
     s = s.lower()
     s = "".join(c if not unicodedata.category(c).startswith(("P", "S")) else " " for c in s)
     return re.sub(r"\s+", " ", s).strip()
@@ -1431,7 +1511,7 @@ def score_rows(rows, lang):
         d, i, s = ops(rw, hw)
         cd, ci, cs = ops(rc, hc)
         ws = wrong_script(r["hyp"]) if lang == "hi" else ""
-        if lang in ("ms", "en") or lang in NEW7:
+        if lang in ("ms", "en") or lang in NEW7 or lang in WAVE1:
             rr, hh = ((relax_ms(rw), relax_ms(hw)) if lang == "ms" else relax_en_pair(r["text"], r["hyp"]) if lang == "en"
                       else (relax_new7(rw, lang), relax_new7(hw, lang)))
             xd, xi, xs = ops(rr, hh)
