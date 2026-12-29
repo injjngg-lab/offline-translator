@@ -201,7 +201,7 @@
 
 # D-004R（12-29）俄语整链路第一次跑：先每个语料 30 句快测，通了再全量
 langs=ru
-label=d004r-ru-quick
-shards=1
-limit_real=30
-comet=false
+label=d004r-ru-base
+shards=3
+limit_real=0
+comet=true
