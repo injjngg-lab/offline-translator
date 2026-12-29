@@ -4,7 +4,7 @@ pauseSeconds	0.6
 ttsLangCode	lo
 senseVoiceLang	auto
 isSenseVoice	false
-autoDetectWith	zh,en,ja,vi,ko,hi,ms,ar,ru
+autoDetectWith	zh,en,ja,vi,ko,hi,ms,ar,ru,es,pt,fr,de,id,tl
 asr.STANDARD	asr-lo-tiny
 asr.STANDARD.usableAll	asr-lo-tiny
 asr.STANDARD.usableNone	asr-lo-tiny

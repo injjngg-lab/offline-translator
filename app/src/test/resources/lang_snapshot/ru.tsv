@@ -4,7 +4,7 @@ pauseSeconds	0.8
 ttsLangCode	ru
 senseVoiceLang	auto
 isSenseVoice	false
-autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,es,pt,fr,de,id,tl
 asr.STANDARD	asr-ru-gigaam4
 asr.STANDARD.usableAll	asr-ru-gigaam4
 asr.STANDARD.usableNone	asr-ru-gigaam4
