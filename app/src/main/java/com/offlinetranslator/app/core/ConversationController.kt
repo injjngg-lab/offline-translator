@@ -1626,6 +1626,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun endDraft(said: String = ""): Int = synchronized(specLock) {
         // 这段切出去了，但准确版可能还要排一会儿队：草稿先记下，后面几段的草稿接在它后面显示（RW14），准确版出来再销掉
         draft?.let { d ->
+            synchronized(d) { d.live.reveal() }
             val src = draftSource(d)
             if (src.isNotBlank()) {
                 val t = pend(d, src, said)
@@ -1768,8 +1769,9 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private suspend fun runDraft(side: Side?, samples: FloatArray, epoch: Int, halt: Int) {
         val tD = System.nanoTime()
-        val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples) { draftAlive(epoch, halt) } }
-        else if (telling) recognizer.recognizeDraftEither(settings.myLang, settings.partnerLang, samples, autoHint()) { draftAlive(epoch, halt) } ?: return
+        var fresh = 0
+        val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples, { n -> fresh = n }) { draftAlive(epoch, halt) } }
+        else if (telling) recognizer.recognizeDraftEither(settings.myLang, settings.partnerLang, samples, autoHint(), { n -> fresh = n }) { draftAlive(epoch, halt) } ?: return
         else if (settings.qualityTier == QualityTier.HIGH) return   // 自动判断语种要用正式模型，高质量档太慢，不出草稿
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint(), draft = true)
         // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
@@ -1788,7 +1790,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
         else dir in ModelCatalog.VNX_DIRECTIONS || dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         synchronized(d) {
-            val todo = d.live.feed(names.apply(raw, from))
+            val todo = d.live.feed(names.apply(raw, from), fresh)
             if (quick) {
                 d.fixedTodo.addAll(todo.fixed)
                 if (todo.tail.isNotEmpty()) d.tailTodo = todo.tail

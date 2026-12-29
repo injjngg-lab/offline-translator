@@ -69,7 +69,9 @@ class LiveDraft(
         val cur = LiveCaption.tokens(now, from.code)
         val keep = (shownToks.size - softTail).coerceAtLeast(0)
         fun take(): String { shownToks = cur; return now }
-        if (keep == 0 || cur.isEmpty() || LiveCaption.key(cur[0]) != LiveCaption.key(shownToks[0])) return take()
+        if (keep == 0 || cur.isEmpty()) return take()
+        // 只是开头那个字换了认法（啊熊出没 → 哦熊出没，中文 278 段里 80 次）：后面大半还一样就照旧钉住，不整段重来（D-013D）
+        if (LiveCaption.key(cur[0]) != LiveCaption.key(shownToks[0]) && !alike(shownToks, cur)) return take()
         if (cur.size < keep) return take()   // 明显变短：照这次的，缩不缩交给下面 feed 里的 HOLD（短一拍先不缩）
         // 已显示部分（去掉软尾巴）在这次识别里接到哪：先找它最后两块，找不到找最后一块，几处都有取离预期位置最近的；都没有按块数对齐
         val head = shownToks.subList(0, keep)
@@ -84,6 +86,43 @@ class LiveDraft(
         return shownToks.joinToString("").trim()
     }
 
+    /** 按顺序对得上的字占屏幕上的一半以上 */
+    private fun alike(a: List<String>, b: List<String>): Boolean {
+        val x = a.map { LiveCaption.key(it) }
+        val y = b.map { LiveCaption.key(it) }
+        val row = IntArray(y.size + 1)
+        for (k in x) {
+            var diag = 0
+            for (j in y.indices) {
+                val up = row[j + 1]
+                row[j + 1] = if (k == y[j]) diag + 1 else maxOf(up, row[j])
+                diag = up
+            }
+        }
+        return row[y.size] * 2 >= x.size
+    }
+
+    /** 这一拍还藏着末尾几个字的识别全文；没藏就空 */
+    private var hidden = ""
+
+    /** 这段切出去了、不会再有下一拍：藏着的末尾几个字也显示出来，免得和下一段之间缺一两个字，等准确版才补上 */
+    fun reveal() {
+        if (hidden.isEmpty()) return
+        val all = pin(hidden)
+        if (units(all) >= units(latest)) latest = all
+        hidden = ""
+    }
+
+    /** 去掉末尾 [n] 个字/词（[com.offlinetranslator.app.asr.FreshTail]） */
+    private fun hideFresh(text: String, n: Int): String {
+        if (n <= 0) return text
+        val toks = LiveCaption.tokens(text, from.code)
+        var left = n
+        var end = toks.size
+        while (end > 0 && left > 0) if (LiveCaption.key(toks[--end]).isNotEmpty()) left--
+        return toks.subList(0, end).joinToString("").trim()
+    }
+
     /** 最后多少块还能跟着识别变：按字算的语言一块一个字，留多几块 */
     private val softTail = if (from.code in LiveCaption.CHAR_LANGS) 4 else 2
     private val alignStep = if (from.code in LiveCaption.CHAR_LANGS) 2 else 1
@@ -91,12 +130,13 @@ class LiveDraft(
     /** 下一步要翻的：[fixed] = 新说完的小半句（翻完用 [putFixed]），[tail] = 没说完的尾巴（用 [putTail]）；没有就空 */
     class Todo(val fixed: List<String>, val tail: String, val aligned: String = "")
 
-    /** 喂一次重识别结果；返回要翻什么。原文没变长、也没有新小半句时尾巴为空（不白翻） */
-    fun feed(text: String): Todo {
+    /** 喂一次重识别结果；[fresh] = 末尾几个字/词刚说出口，先不显示（只管显示的原文 [latest]，不管翻译）；返回要翻什么。原文没变长、也没有新小半句时尾巴为空（不白翻） */
+    fun feed(text: String, fresh: Int = 0): Todo {
         source = agree.feed(text).first
         // 只涨不缩（D-030L，真机录屏 172 秒里已显示的字缩回去 25 次）：这次识别比屏幕上的短（常是末尾几个词这一拍没认出来），
         // 先留着上一次的，最多留 [HOLD] 拍（约 1 秒）；还是短就认它（说话人确实改口了，或上一次多认了）
-        val now = pin(text.trim())
+        hidden = if (fresh > 0) text.trim() else ""
+        val now = hideFresh(text.trim(), fresh).let { if (it.isEmpty()) latest else pin(it) }
         if (units(now) < units(latest) && held < HOLD) {
             held++
         } else {
