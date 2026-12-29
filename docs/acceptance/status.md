@@ -63,8 +63,12 @@
 
 | 指标 | 数值 | 轮次 | 日期 |
 |---|---|---|---|
+| lo_mil_zh2lo_adult_p50_ms | 4240 ms | D-002LO | 2026-12-29 |
 | mt_vnx_vi_ctx2_ms | 324.3 ms | D-001VN | 2026-12-28 |
 | mt_vnx_vi_ctx0_ms | 192.6 ms | D-001VN | 2026-12-28 |
+| lo_draft_long_worst_tick_p90_s | 1.338 s | D-001LO | 2026-12-28 |
+| lo_draft_long_cpu_per_audio_s | 0.8666 x | D-001LO | 2026-12-28 |
+| lo_draft_long_cer | 0.0329 ratio | D-001LO | 2026-12-28 |
 | live_still_cpu_s_per_min | 38.1 s/min | D-011P | 2026-12-28 |
 | live_gate_us_per_call | 56 us | D-011P | 2026-12-28 |
 | live_gate_emu_us_per_call | 269 us | D-011P | 2026-12-28 |
@@ -186,21 +190,6 @@
 | idle_asr_zh_6s | 462 ms | D-024L | 2026-12-23 |
 | idle_asr_ja_7s | 1060 ms | D-024L | 2026-12-23 |
 | idle_asr_en_7s | 190 ms | D-024L | 2026-12-23 |
-| ocr_rec_ms | 869 ms | D-005P | 2026-12-22 |
-| ocr_det_ms | 377 ms | D-005P | 2026-12-22 |
-| live_ja_first_mt | 3.6 s | D-022L | 2026-12-22 |
-| lf_zh_src_wait | 3.4 s | D-020L | 2026-12-22 |
-| lf_zh_mt_wait | 3.9 s | D-020L | 2026-12-22 |
-| lf_en_src_wait | 1.8 s | D-020L | 2026-12-22 |
-| lf_en_mt_wait | 3 s | D-020L | 2026-12-22 |
-| lf_en_final_last_ms | 376 ms | D-016B | 2026-12-22 |
-| lf_en_asr_last_step_ms_vnx_win20 | 272 ms | D-017L | 2026-12-22 |
-| lf_en_asr_last_step_ms_vnx_win10 | 226 ms | D-017L | 2026-12-22 |
-| lf_en_asr_last_step_ms_parakeet_win20 | 819 ms | D-017L | 2026-12-22 |
-| lf_en_asr_last_step_ms_parakeet_win10 | 646 ms | D-017L | 2026-12-22 |
-| ko_std_noisy_asr_rtf | 0.059 rtf | D-014L | 2026-12-22 |
-| ko_high_asr_rtf | 0.059 rtf | D-014L | 2026-12-22 |
-| aec_ms_per_audio_s_after | 20.57 ms | D-016A | 2026-12-22 |
 
 ## 五、每次必过的小测试集基线
 

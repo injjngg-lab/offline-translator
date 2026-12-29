@@ -8,7 +8,7 @@ on:
     paths: [ '.github/workflows/conv-fetch.yml', 'tests/speech_e2e/run-conv.txt' ]
   workflow_dispatch:
     inputs:
-      mode: { description: '空 = 取口语录音；accent-probe = 看亚洲口音英语训练语料；train-build = 备英语训练料（母语远讲 + 少量亚洲口音）；train-smoke = 同上只做一小点', default: '' }
+      mode: { description: '空 = 取口语录音；accent-probe = 看亚洲口音英语训练语料；train-build = 备英语训练料（母语远讲 + 少量亚洲口音）；train-smoke = 同上只做一小点；inen-build = 印度口音电话对话训练集（R115）；inen-smoke = 同上只取一片', default: '' }
 permissions: { contents: write }
 env:
   GH_TOKEN: ${{ github.token }}
@@ -84,3 +84,26 @@ jobs:
           else tar cf $N.tar -C pack manifest.jsonl SOURCES.txt wav; fi
           ls -lh $N*
           for i in 1 2 3; do gh release upload kaggle-ft $N*.tar $N-manifest.jsonl -R ${{ github.repository }} --clobber && break; sleep 20; done
+
+  # R115 印度口音（12-29）：equal-ai 电话对话训练集约 43 小时 → release kaggle-ft 的 en-inen-v1-part{0,1}.tar（每份 < 2 GB）
+  inen-build:
+    if: ${{ startsWith(inputs.mode, 'inen-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      SMOKE: ${{ inputs.mode == 'inen-smoke' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q pyarrow numpy scipy soundfile huggingface_hub
+      - name: 切句子
+        run: |
+          python3 tests/kaggle/accent_en/build_inen.py pack ${SMOKE:+1}
+          cat pack/stats.json; du -sh pack/*; wc -l pack/*/manifest.jsonl
+      - name: 打包上传到 release kaggle-ft
+        run: |
+          N=en-inen-v1${SMOKE:+-smoke}
+          for d in pack/part*; do b=$(basename $d); tar cf $N-$b.tar -C $d manifest.jsonl wav; cp $d/manifest.jsonl $N-$b-manifest.jsonl; done
+          cp pack/stats.json $N-stats.json; ls -lh $N*
+          for i in 1 2 3; do gh release upload kaggle-ft $N-*.tar $N-*manifest.jsonl $N-stats.json -R ${{ github.repository }} --clobber && break; sleep 20; done

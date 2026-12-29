@@ -40,6 +40,7 @@ class TranslatorApp : Application() {
         models = ModelManager(this, settings)
         downloads = DownloadCenter(this, models)
         controller = ConversationController(this, settings, models)
+        com.offlinetranslator.app.ui.EnVariant.bind(settings)   // R115 “英语（印度）”当单独一种语言选
         // 耳机按键开始/停止说话（E8）
         com.offlinetranslator.app.audio.HeadsetButton.init(this, settings, controller)
         // R110 保存对话录音：开关跟设置；清理旧录音按对话记录的时间范围（对话记录读完前不清），对话删了的精确记录一起删

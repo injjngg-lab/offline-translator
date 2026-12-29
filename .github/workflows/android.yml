@@ -39,6 +39,14 @@ jobs:
         run: ./scripts/fetch-deps.sh
       - name: 单元测试
         run: ./gradlew --no-daemon testDebugUnitTest
+      - name: 传出各语言行为快照（LangSnapshotTest 算的；重录用 tests/lang/fetch_snapshot.py，docs/lang/ADD-A-LANGUAGE.md）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lang-snapshot
+          path: app/build/lang-snapshot/
+          retention-days: 14
+          if-no-files-found: ignore
       - name: 设备测试代码能编译（免得慢测试开起来才发现编不过）
         run: ./gradlew --no-daemon compileDebugAndroidTestKotlin
       - name: 诊断上传自检（R71：凭据能写收件箱、不能写本仓库；单元测试加密的样例包传上去供开发者用私钥核对）
@@ -386,7 +394,12 @@ jobs:
           ls shots/*.png > /dev/null 2>&1 || exit 0
           gh release view ci-screenshots > /dev/null 2>&1 || \
             gh release create ci-screenshots --prerelease --title "CI 界面截图" --notes "模拟器自动截图，每次测试覆盖"
-          gh release upload ci-screenshots shots/*.png --clobber
+          # 几条线同时传同名截图会撞车（ReleaseAsset.name already exists）：隔一会儿再传，四次都不行才算失败
+          for i in 1 2 3 4; do
+            gh release upload ci-screenshots shots/*.png --clobber && exit 0
+            sleep $((i * 15))
+          done
+          exit 1
       - name: 性能报告脚本自测
         if: always()
         run: python3 tests/ci/test_perf_report.py

@@ -475,6 +475,50 @@
    "units_out": 2.0,
    "length": null,
    "check": "all-latin"
+  },
+  {
+   "src": "泼水节期间预计有十多万游客来琅勃拉邦，酒店大部分都满了。",
+   "out": "ລະຫວ່າງງານບຸນພົ່ນນ້ຳ ຄາດວ່າຈະມີນັກທ່ອງທ່ຽວຫຼາຍກວ່າໜຶ່ງແສນຄົນມາທີ່ນະຄອນຫຼວງ琅勃拉邦, ແລະໂຮງແຮມສ່ວນໃຫຍ່ແມ່ນເຕັມໝົດ.",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": "lo-has-han",
+   "units_src": 26.0,
+   "units_out": 33.666666666666664,
+   "length": null,
+   "check": "lo-has-han"
+  },
+  {
+   "src": "我明天早上八点来取车。",
+   "out": "ຂ້ອຍຈະມາເອົາລົດໃນມື້ອື່ນເວລາ 8 โมงเช้า",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": null,
+   "units_src": 10.0,
+   "units_out": 11.666666666666666,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "这个“福”字是什么意思？",
+   "out": "ຕົວໜັງສື “福” ນີ້ໝາຍຄວາມວ່າແນວໃດ?",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": null,
+   "units_src": 9.0,
+   "units_out": 8.666666666666666,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "修好了多少钱？",
+   "out": "修好了多少錢？",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 0.0,
+   "length": "short",
+   "check": "other-script"
   }
  ]
 }
