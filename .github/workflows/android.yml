@@ -346,7 +346,7 @@ jobs:
           arch: x86_64
           cores: 4
           ram-size: 8192M  # 第八批起中英、日语阶段 App 约 4–5 GB，6 GB 时不同测试轮流被系统按内存杀掉（不是闪退）
-          disk-size: 20G  # D-001FD 西葡法德共用 Parakeet v3（673 MB，两份）撑满 16G，D-002JP 日语翻译小模型（573 MB，两份）后 18G 也不够（印尼菲线 PR 223 同样改 20G）。 D-004E 加英语 Cohere Nano（518 MB，两份）。D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
+          disk-size: 22G  # D-002JP 日语翻译小模型（573 MB，两份，主线 18G）+ D-001FD 西葡法德共用 Parakeet v3（673 MB，两份）撑满 16G（印尼菲线 PR 223 同样改 20G）。 D-004E 加英语 Cohere Nano（518 MB，两份）。D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true

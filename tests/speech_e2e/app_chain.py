@@ -43,6 +43,7 @@ M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog
 # 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
+M_FASTCONF_ES = "sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8"   # D-001SP 西语草稿/切段（App: ModelCatalog.ASR_ES_FASTCONF）
 M_PARAKEET_V3 = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"   # 12-29 西葡法德共用（App: ModelCatalog.ASR_PARAKEET_V3，sherpa 官方 int8 包）
 M_RU, M_RU_HQ = "ru-gigaam4", "ru-gigaml2"   # D-001R 俄语两档（App: ModelCatalog.ASR_RU / ASR_RU_HQ，release speech-e2e 的 asr-<名字>.tar.bz2）
 E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
@@ -414,7 +415,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
                                                     model_type="nemo_transducer", decoding_method="modified_beam_search",
                                                     max_active_paths=4, hotwords_file=h.hotwords_file("adult-core", d, "en"),
                                                     hotwords_score=1.0, modeling_unit="bpe", bpe_vocab=h.fake_bpe_vocab(d))
-    if name in (M_PARAKEET_EN, M_PARAKEET_V3, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_PARAKEET_EN, M_PARAKEET_V3, M_FASTCONF_ES, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer",
@@ -1172,7 +1173,8 @@ def draft_pack(lang):
     """ModelCatalog.draftAsrPackFor（切段要的快识别用它）"""
     # 英语标准档这里登记的是吵时用的大号，草稿一直是小的；中文草稿固定用 SenseVoice，不跟着正式识别换（PR 166 要换小米模型）
     # 葡法德正式识别是 Cohere Nano（给不出词的时刻），草稿用 Parakeet v3（PtModule / FrModule / DeModule.draftAsrPack）
-    return {"en": "voxnexus-en", "zh": M_SENSEVOICE, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3}.get(lang) or pack_for(lang, "standard")
+    # 西语草稿 FastConformer 西语（EsModule.draftAsrPack）
+    return {"en": "voxnexus-en", "zh": M_SENSEVOICE, "es": M_FASTCONF_ES, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3}.get(lang) or pack_for(lang, "standard")
 
 
 def _words(rec, wav):

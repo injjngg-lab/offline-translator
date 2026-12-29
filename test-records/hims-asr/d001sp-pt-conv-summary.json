@@ -1,0 +1,215 @@
+{
+ "pt": {
+  "pt-cohere2nano-cap": {
+   "daily": 19.64,
+   "daily_corpora": [
+    "yodas_pt"
+   ],
+   "wer": 19.64,
+   "cer": 12.07,
+   "macro_wer": 19.64,
+   "rtf": 0.1703,
+   "size_mb": 518.0,
+   "load_s": 2.63,
+   "n": 300,
+   "per_corpus": {
+    "yodas_pt": {
+     "wer": 19.64,
+     "cer": 12.07
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 4.45,
+   "ins_rate": 5.2,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-parakeet3": {
+   "daily": 22.18,
+   "daily_corpora": [
+    "yodas_pt"
+   ],
+   "wer": 22.18,
+   "cer": 13.75,
+   "macro_wer": 22.18,
+   "rtf": 0.1607,
+   "size_mb": 671.6,
+   "load_s": 2.6,
+   "n": 300,
+   "per_corpus": {
+    "yodas_pt": {
+     "wer": 22.18,
+     "cer": 13.75
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 6,
+   "del_rate": 6.28,
+   "ins_rate": 5.41,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-psy2-06b": {
+   "daily": 22.22,
+   "daily_corpora": [
+    "yodas_pt"
+   ],
+   "wer": 22.22,
+   "cer": 13.84,
+   "macro_wer": 22.22,
+   "rtf": 0.127,
+   "size_mb": 670.6,
+   "load_s": 2.2,
+   "n": 300,
+   "per_corpus": {
+    "yodas_pt": {
+     "wer": 22.22,
+     "cer": 13.84
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 9,
+   "del_rate": 7.28,
+   "ins_rate": 4.33,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-parakeet3-br": {
+   "daily": 22.43,
+   "daily_corpora": [
+    "yodas_pt"
+   ],
+   "wer": 22.43,
+   "cer": 14.96,
+   "macro_wer": 22.43,
+   "rtf": 0.1779,
+   "size_mb": 670.6,
+   "load_s": 2.72,
+   "n": 300,
+   "per_corpus": {
+    "yodas_pt": {
+     "wer": 22.43,
+     "cer": 14.96
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 2,
+   "del_rate": 6.24,
+   "ins_rate": 5.91,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-parakeet3-br30": {
+   "daily": 22.51,
+   "daily_corpora": [
+    "yodas_pt"
+   ],
+   "wer": 22.51,
+   "cer": 13.79,
+   "macro_wer": 22.51,
+   "rtf": 0.1566,
+   "size_mb": 672.7,
+   "load_s": 3.1,
+   "n": 300,
+   "per_corpus": {
+    "yodas_pt": {
+     "wer": 22.51,
+     "cer": 13.79
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 6.12,
+   "ins_rate": 5.87,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-parakeet06-yv": {
+   "daily": 24.97,
+   "daily_corpora": [
+    "yodas_pt"
+   ],
+   "wer": 24.97,
+   "cer": 15.59,
+   "macro_wer": 24.97,
+   "rtf": 0.0736,
+   "size_mb": 899.9,
+   "load_s": 2.6,
+   "n": 300,
+   "per_corpus": {
+    "yodas_pt": {
+     "wer": 24.97,
+     "cer": 15.59
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 5,
+   "del_rate": 8.16,
+   "ins_rate": 5.45,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-fastconf": {
+   "daily": 30.17,
+   "daily_corpora": [
+    "yodas_pt"
+   ],
+   "wer": 30.17,
+   "cer": 15.48,
+   "macro_wer": 30.17,
+   "rtf": 0.0574,
+   "size_mb": 135.4,
+   "load_s": 1.23,
+   "n": 300,
+   "per_corpus": {
+    "yodas_pt": {
+     "wer": 30.17,
+     "cer": 15.48
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 8.07,
+   "ins_rate": 4.91,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-psy250": {
+   "daily": 32.33,
+   "daily_corpora": [
+    "yodas_pt"
+   ],
+   "wer": 32.33,
+   "cer": 19.91,
+   "macro_wer": 32.33,
+   "rtf": 0.0714,
+   "size_mb": 282.7,
+   "load_s": 2.01,
+   "n": 300,
+   "per_corpus": {
+    "yodas_pt": {
+     "wer": 32.33,
+     "cer": 19.91
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 2,
+   "del_rate": 7.12,
+   "ins_rate": 9.11,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-cohere2-cap": {
+   "error": "模型没有下载/转换成功（看 fetch 日志）"
+  }
+ }
+}

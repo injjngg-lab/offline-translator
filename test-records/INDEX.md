@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-29 06:36 | mt-fleurs（本机） | [mt-fleurs-sp1f-report.md](mt-fleurs/mt-fleurs-sp1f-report.md) | 报告 | 24 KB |
+| 2026-12-29 06:36 | mt-fleurs（本机） | [mt-fleurs-sp1f-summary.json](mt-fleurs/mt-fleurs-sp1f-summary.json) | 汇总 | 5 KB |
 | 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d001jp-report.md](ja-chain-d001jp/d001jp-report.md) | 报告 | 12 KB |
 | 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d002jp-ja-e2e-phone-route.jsonl.gz](ja-chain-d001jp/d002jp-ja-e2e-phone-route.jsonl.gz) | 记录 | 157 KB |
 | 2026-12-28 20:42 | ja-chain-d001jp（本机） | [d001jp-report.md@20261228T2042](ja-chain-d001jp/d001jp-report.md@20261228T2042)（旧版本） | 报告 | 10 KB |

@@ -1,0 +1,22 @@
+ui	LangUi(tapToSpeak=Toca para hablar, listening=Escuchando…, tapToFinish=Grabando… toca otra vez para terminar, tapToFinishShort=Toca para terminar, tapToStartAuto=Toca una vez para iniciar la traducción automática, speakingLabel=Leyendo en voz alta…, speakingInterrupt=Leyendo · toca para interrumpir y hablar, speakingInterruptShort=Toca para interrumpir, emptyHintManual=Mantén pulsado el botón de abajo y habla en español; suelta para traducir.\nLo que diga la otra persona aparecerá aquí en español., holdToSpeak=Mantén pulsado para hablar, releaseToFinish=Escuchando · suelta para terminar, emptyHintAuto=Una vez iniciado, simplemente habla en español.\nLo que diga la otra persona aparecerá aquí en español., flipNote=La mitad superior está invertida para que la lea la persona de enfrente, unclearHint=Perdón, no se ha entendido bien. Repítelo, por favor., failedHint=No se pudo traducir esta frase. Inténtalo de nuevo., replayLabel=Repetir, copyLabel=Copiar, copiedLabel=Copiado, closeLabel=Cerrar, tapToReplayHint=Toca el texto para volver a escucharlo)
+rtl	false
+pauseSeconds	0.8
+ttsLangCode	es
+senseVoiceLang	auto
+isSenseVoice	false
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,pt,fr,de
+asr.STANDARD	asr-cohere2-nano
+asr.STANDARD.usableAll	asr-cohere2-nano
+asr.STANDARD.usableNone	asr-cohere2-nano
+asr.STANDARD.noisy	null
+keep.STANDARD	asr-cohere2-nano,asr-es-fastconf,asr-lid-whisper-base
+download.STANDARD	asr-cohere2-nano,asr-es-fastconf,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.HIGH	asr-cohere2-nano
+asr.HIGH.usableAll	asr-cohere2-nano
+asr.HIGH.usableNone	asr-cohere2-nano
+asr.HIGH.noisy	null
+keep.HIGH	asr-cohere2-nano,asr-es-fastconf,asr-lid-whisper-base
+download.HIGH	asr-cohere2-nano,asr-es-fastconf,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.quiet	null
+asr.draft	asr-es-fastconf
+tts	tts-supertonic

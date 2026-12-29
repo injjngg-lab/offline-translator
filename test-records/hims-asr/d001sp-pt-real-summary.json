@@ -1,0 +1,279 @@
+{
+ "pt": {
+  "pt-cohere2nano-cap": {
+   "daily": 15.67,
+   "daily_corpora": [
+    "coraa_mupe"
+   ],
+   "wer": 7.22,
+   "cer": 3.29,
+   "macro_wer": 8.2,
+   "rtf": 0.1987,
+   "size_mb": 518.0,
+   "load_s": 3.62,
+   "n": 750,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 3.43,
+     "cer": 1.37
+    },
+    "commonvoice": {
+     "wer": 5.48,
+     "cer": 2.12
+    },
+    "coraa_mupe": {
+     "wer": 15.67,
+     "cer": 8.66
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 2.08,
+   "ins_rate": 0.91,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-parakeet3": {
+   "daily": 19.67,
+   "daily_corpora": [
+    "coraa_mupe"
+   ],
+   "wer": 8.16,
+   "cer": 4.0,
+   "macro_wer": 11.52,
+   "rtf": 0.1968,
+   "size_mb": 671.6,
+   "load_s": 3.25,
+   "n": 1121,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 5.56,
+     "cer": 2.52
+    },
+    "commonvoice": {
+     "wer": 9.33,
+     "cer": 4.06
+    },
+    "coraa_mupe": {
+     "wer": 19.67,
+     "cer": 12.3
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 4,
+   "del_rate": 2.07,
+   "ins_rate": 1.51,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-parakeet3-br": {
+   "daily": 14.44,
+   "daily_corpora": [
+    "coraa_mupe"
+   ],
+   "wer": 8.32,
+   "cer": 4.56,
+   "macro_wer": 9.19,
+   "rtf": 0.1477,
+   "size_mb": 670.6,
+   "load_s": 3.1,
+   "n": 750,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 5.32,
+     "cer": 2.82
+    },
+    "commonvoice": {
+     "wer": 7.82,
+     "cer": 3.85
+    },
+    "coraa_mupe": {
+     "wer": 14.44,
+     "cer": 9.17
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 1,
+   "del_rate": 2.01,
+   "ins_rate": 1.97,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-parakeet3-br30": {
+   "daily": 15.14,
+   "daily_corpora": [
+    "coraa_mupe"
+   ],
+   "wer": 8.33,
+   "cer": 4.53,
+   "macro_wer": 9.22,
+   "rtf": 0.1739,
+   "size_mb": 672.7,
+   "load_s": 15.24,
+   "n": 750,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 5.12,
+     "cer": 2.73
+    },
+    "commonvoice": {
+     "wer": 7.4,
+     "cer": 4.0
+    },
+    "coraa_mupe": {
+     "wer": 15.14,
+     "cer": 9.13
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 1,
+   "del_rate": 1.93,
+   "ins_rate": 1.9,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-psy2-06b": {
+   "daily": 18.64,
+   "daily_corpora": [
+    "coraa_mupe"
+   ],
+   "wer": 9.3,
+   "cer": 4.43,
+   "macro_wer": 10.8,
+   "rtf": 0.1156,
+   "size_mb": 670.6,
+   "load_s": 10.93,
+   "n": 750,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 4.5,
+     "cer": 1.86
+    },
+    "commonvoice": {
+     "wer": 9.26,
+     "cer": 3.82
+    },
+    "coraa_mupe": {
+     "wer": 18.64,
+     "cer": 10.88
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 6,
+   "del_rate": 2.7,
+   "ins_rate": 1.09,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-parakeet06-yv": {
+   "daily": 19.71,
+   "daily_corpora": [
+    "coraa_mupe"
+   ],
+   "wer": 9.36,
+   "cer": 4.48,
+   "macro_wer": 10.39,
+   "rtf": 0.0596,
+   "size_mb": 899.9,
+   "load_s": 17.45,
+   "n": 750,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 4.96,
+     "cer": 1.99
+    },
+    "commonvoice": {
+     "wer": 6.49,
+     "cer": 2.49
+    },
+    "coraa_mupe": {
+     "wer": 19.71,
+     "cer": 11.77
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 1,
+   "del_rate": 3.33,
+   "ins_rate": 1.03,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-fastconf": {
+   "daily": 24.41,
+   "daily_corpora": [
+    "coraa_mupe"
+   ],
+   "wer": 12.22,
+   "cer": 5.08,
+   "macro_wer": 13.32,
+   "rtf": 0.065,
+   "size_mb": 135.4,
+   "load_s": 1.88,
+   "n": 750,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 7.19,
+     "cer": 3.03
+    },
+    "commonvoice": {
+     "wer": 8.36,
+     "cer": 2.93
+    },
+    "coraa_mupe": {
+     "wer": 24.41,
+     "cer": 11.47
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 1,
+   "del_rate": 2.89,
+   "ins_rate": 1.25,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-psy250": {
+   "daily": 32.38,
+   "daily_corpora": [
+    "coraa_mupe"
+   ],
+   "wer": 17.42,
+   "cer": 8.41,
+   "macro_wer": 18.93,
+   "rtf": 0.0652,
+   "size_mb": 282.7,
+   "load_s": 6.71,
+   "n": 750,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 11.01,
+     "cer": 4.46
+    },
+    "commonvoice": {
+     "wer": 13.41,
+     "cer": 6.05
+    },
+    "coraa_mupe": {
+     "wer": 32.38,
+     "cer": 19.39
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 3,
+   "del_rate": 3.92,
+   "ins_rate": 3.38,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pt-cohere2-cap": {
+   "error": "模型没有下载/转换成功（看 fetch 日志）"
+  }
+ }
+}
