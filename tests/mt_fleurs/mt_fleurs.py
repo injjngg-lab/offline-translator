@@ -30,11 +30,22 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 sys.path.insert(0, str(HERE.parent / "speech_e2e"))
+# 12-30 第一拨再扩充语言（土意波孟乌）：App 还没接，prompts.LANGS 里没有，这里只给本工具补上语言名（接 App 时挪进 prompts.py）
+WAVE1_LANGS = {"tr": ("土耳其语", "Turkish"), "it": ("意大利语", "Italian"), "fa": ("波斯语", "Persian"),
+               "bn": ("孟加拉语", "Bengali"), "ur": ("乌尔都语", "Urdu")}
+try:
+    import prompts as _prompts
+    for _k, _v in WAVE1_LANGS.items():
+        _prompts.LANGS.setdefault(_k, _v)
+except Exception:  # noqa  取数作业不装翻译依赖时也能跑
+    pass
 
 FLEURS = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "th": "th_th", "lo": "lo_la", "hi": "hi_in",
-          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg", "ru": "ru_ru"}
+          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg", "ru": "ru_ru",
+          "tr": "tr_tr", "it": "it_it", "fa": "fa_ir", "bn": "bn_in", "ur": "ur_pk"}   # 12-30 第一拨再扩充（土意波孟乌）
 LANGS_DEFAULT = ["en", "ja", "th", "lo", "hi"]
-NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯", "ru": "俄"}
+NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯", "ru": "俄",
+         "tr": "土耳其", "it": "意大利", "fa": "波斯", "bn": "孟加拉", "ur": "乌尔都"}
 
 
 def read_jsonl(p):
@@ -96,7 +107,7 @@ def cmd_dlg(a):
                                          [(f, "en", True) for f in [ROOT / "tests/speech_e2e/scripts/zh.jsonl"]]:
                 rows += _dlg_rows(r, lang, x_field, zh_is_src, a.intimate)
         else:
-            for f in DLG_FILES[lang]:
+            for f in DLG_FILES.get(lang, []):
                 if f.exists():
                     rows += _dlg_rows(f, lang, "text", False, a.intimate)
             sub = HERE / f"subs_{lang}.jsonl"   # 12-26 俄语：OpenSubtitles 字幕对照句（人工字幕译文当参考，只看分数参考，不作唯一依据）
