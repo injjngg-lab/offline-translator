@@ -57,7 +57,9 @@ class BackgroundListenDeviceTest {
      */
     private fun translateOnce(tag: String): Long = runBlocking {
         val c = app.controller
-        val before = c.state.value.messages.size
+        // 按编号认新的一条，不按条数：杂音会临时占一个气泡、听不清又撤掉，条数就对不上（云端运行 52420734115）
+        val old = c.state.value.messages.filter { it.status == MsgStatus.DONE }.map { it.id }.toSet()
+        val before = old.size
         val hearing = ArrayList<String>()
         var heard = c.state.value.hearingSpeech
         if (heard) hearing.add("0 开始前就是")
@@ -71,8 +73,8 @@ class BackgroundListenDeviceTest {
                         heard = st.hearingSpeech
                         hearing.add("${System.currentTimeMillis() - t} ${if (heard) "以为有人说" else "安静"}")
                     }
-                    val m = st.messages.drop(before).lastOrNull()
-                    if (m != null && (m.status == MsgStatus.DONE || m.status == MsgStatus.FAILED)) break
+                    val m = st.messages.lastOrNull { it.id !in old && (it.status == MsgStatus.DONE || it.status == MsgStatus.FAILED) }
+                    if (m != null) break
                     delay(50)
                 }
             }
@@ -81,7 +83,7 @@ class BackgroundListenDeviceTest {
                 c.state.value.messages.joinToString(" | ") { "#${it.id} ${it.status} ${it.source}→${it.translation}" }, e)
         }
         val ms = System.currentTimeMillis() - t
-        val m = c.state.value.messages.last()
+        val m = c.state.value.messages.last { it.id !in old && (it.status == MsgStatus.DONE || it.status == MsgStatus.FAILED) }
         log("$tag 整句 $ms ms heard='${m.source}' translated='${m.translation}' error=${m.error} 以为有人在说：$hearing")
         assertEquals(m.error, MsgStatus.DONE, m.status)
         assertTrue("$tag 没译成中文：${m.translation}", m.translation.any { it in '一'..'鿿' })
