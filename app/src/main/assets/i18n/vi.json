@@ -1384,5 +1384,7 @@
  "不再提示": "Không nhắc lại",
  "吵的时候提示拿近一点说": "Nhắc đưa máy lại gần khi ồn",
  "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "Khi rất ồn, nhắc đưa điện thoại lại gần, tối đa một lần mỗi lần dùng. Chỉ là gợi ý, không ảnh hưởng nhận dạng.",
- "比较几种收音方式的音量（会放一小段录音）…": "Đang so sánh âm lượng các nguồn thu âm (sẽ phát một đoạn ghi âm ngắn)…"
+ "比较几种收音方式的音量（会放一小段录音）…": "Đang so sánh âm lượng các nguồn thu âm (sẽ phát một đoạn ghi âm ngắn)…",
+ "语音识别：菲律宾语（FastConformer 菲律宾语）": "Nhận dạng giọng nói: tiếng Philippines (FastConformer tiếng Philippines)",
+ "朗读：菲律宾语（Meta MMS）": "Đọc to: tiếng Philippines (Meta MMS)"
 }

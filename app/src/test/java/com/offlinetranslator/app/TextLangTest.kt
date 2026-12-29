@@ -53,6 +53,20 @@ class TextLangTest {
         assertEquals(Lang.DE to Lang.ZH, TextLang.directionFor("Wie viel kostet das?", Lang.ZH, Lang.DE))
     }
 
+    @Test fun indonesianAndFilipino() {
+        // 12-29 印尼语、菲律宾语
+        assertEquals(Lang.TL, TextLang.guess("Magkano po ito?"))
+        assertEquals(Lang.TL, TextLang.guess("Saan ang CR? Salamat po"))
+        assertEquals(Lang.ID, TextLang.guess("Kamu bisa bahasa Mandarin nggak?"))
+        assertEquals(Lang.ID, TextLang.guess("Permisi, toilet di mana ya?", listOf(Lang.ID, Lang.ZH)))
+        // 印尼语和马来语共有的句子：跟这次对话选的语言
+        assertEquals(Lang.ID, TextLang.guess("Terima kasih", listOf(Lang.ID, Lang.ZH)))
+        assertEquals(Lang.MS, TextLang.guess("Terima kasih", listOf(Lang.MS, Lang.ZH)))
+        assertEquals(Lang.MS, TextLang.guess("Awak boleh cakap bahasa Cina tak?"))
+        assertEquals(Lang.EN, TextLang.guess("Where is the restroom, please?", listOf(Lang.TL, Lang.ZH)))
+        assertEquals(Lang.TL to Lang.ZH, TextLang.directionFor("Magkano ito?", Lang.ZH, Lang.TL))
+    }
+
     @Test fun mixedChineseWithEnglishWordIsChinese() {
         assertEquals(Lang.ZH, TextLang.guess("我在 Hilton 酒店等你"))
     }

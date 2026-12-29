@@ -33,10 +33,10 @@ sys.path.insert(0, str(HERE.parent / "speech_e2e"))
 
 FLEURS = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "th": "th_th", "lo": "lo_la", "hi": "hi_in",
           "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg", "ru": "ru_ru",
-          "fr": "fr_fr", "de": "de_de", "es": "es_419", "pt": "pt_br"}
+          "fr": "fr_fr", "de": "de_de", "es": "es_419", "pt": "pt_br", "id": "id_id", "tl": "fil_ph"}
 LANGS_DEFAULT = ["en", "ja", "th", "lo", "hi"]
 NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯", "ru": "俄",
-         "fr": "法", "de": "德", "es": "西", "pt": "葡"}
+         "fr": "法", "de": "德", "es": "西", "pt": "葡", "id": "印尼", "tl": "菲律宾"}
 
 
 def read_jsonl(p):
@@ -86,7 +86,7 @@ def cmd_fetch(a):
 # ---------------------------------------------------------------- dlg（日常口语对话）
 ROOT = HERE.parents[1]
 DLG_FILES = {l: [ROOT / f"tests/speech_e2e/scripts/{l}.jsonl", ROOT / f"tests/asian4/scripts/{l}.jsonl"]
-             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar", "ru", "fr", "de", "es", "pt"]}
+             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar", "ru", "fr", "de", "es", "pt", "id", "tl"]}
 
 
 def cmd_dlg(a):
@@ -105,7 +105,7 @@ def cmd_dlg(a):
             if sub.exists():
                 for r in read_jsonl(sub):
                     if (r["kind"] == "adult") == bool(a.intimate):
-                        rows.append(dict(id=r["id"], lang=lang, zh=r["zh"], x=r[lang], set="subs-adult" if a.intimate else "subs",
+                        rows.append(dict(id=r["id"], lang=lang, zh=r["zh"], x=r.get("x") or r[lang], set="subs-adult" if a.intimate else "subs",
                                          cat=None, dlg=None, only=None, zh_prev=[], x_prev=[]))
         print(f"  {NAMES[lang]}：{len(rows) - n0} 句", flush=True)
     with open(a.out, "w", encoding="utf-8") as fo:
@@ -234,7 +234,8 @@ def cmd_gen(a):
 
 NLLB_CODE = {"zh": "zho_Hans", "en": "eng_Latn", "ja": "jpn_Jpan", "vi": "vie_Latn", "th": "tha_Thai", "lo": "lao_Laoo",
              "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn", "ar": "arb_Arab", "ru": "rus_Cyrl",
-             "fr": "fra_Latn", "de": "deu_Latn", "es": "spa_Latn", "pt": "por_Latn"}
+             "fr": "fra_Latn", "de": "deu_Latn", "es": "spa_Latn", "pt": "por_Latn",
+             "id": "ind_Latn", "tl": "tgl_Latn"}
 
 
 def ct2_translate(a, meta):

@@ -4,7 +4,7 @@ package com.offlinetranslator.app.core
  * 打字/粘贴/选中文字时猜是哪种语言（F1、F2，12-20）。只看文字用的字母表，不跑模型，瞬间出结果：
  * - 泰文、老挝文、天城文（印地）、韩文、阿拉伯文各有自己的字母，一看就知道；
  * - 有假名的是日语；只有汉字的是中文（日语纯汉字短句会当成中文，界面上可以一点改方向）；
- * - 拉丁字母：带越南语特有声调字母的是越南语；其余（英、马来、西、葡、法、德）看各语言的特有字母和常用小词，
+ * - 拉丁字母：带越南语特有声调字母的是越南语；其余（英、马来、西、葡、法、德、印尼、菲律宾）看各语言的特有字母和常用小词，
  *   分不出时按 [prefer] 里排在前面的那个（通常是当前对方语言）。
  * 猜不出（全是数字、符号）返回 null。
  */
@@ -15,6 +15,8 @@ object TextLang {
     private val MS_WORDS = setOf(
         "saya", "awak", "anda", "boleh", "tidak", "tak", "ini", "itu", "dan", "yang", "untuk", "dengan", "ada",
         "apa", "mana", "terima", "kasih", "sila", "berapa", "nak", "mahu", "pergi", "makan", "sudah", "belum",
+        // 印尼语也有的介词同样算马来语（不然“Di mana tandas”会因为 di 多一分被判成印尼语）；tandas/kereta/macam 是马来语才这么说
+        "di", "ke", "dari", "tandas", "kereta", "macam", "cik", "encik",
     )
     private val EN_WORDS = setOf(
         "the", "is", "are", "you", "i", "a", "to", "and", "of", "it", "what", "where", "how", "can", "please",
@@ -43,8 +45,23 @@ object TextLang {
         "für", "nicht", "ja", "nein", "auch", "hier", "es", "gibt", "zu", "auf", "den", "dem", "im", "bin", "sind",
         "wiedersehen", "herr", "frau", "entschuldigung",
     )
+    // 12-29 印尼语、菲律宾语。印尼语和马来语大部分小词一样（两边都算），靠各自特有的说法（kamu/bisa/nggak 对 awak/boleh/tak）
+    // 和这次对话选的语言来分
+    private val ID_WORDS = setOf(
+        "saya", "tidak", "ini", "itu", "dan", "yang", "untuk", "dengan", "ada", "apa", "mana", "terima", "kasih", "berapa",
+        "pergi", "makan", "sudah", "belum", "kamu", "aku", "bisa", "nggak", "gak", "enggak", "mau", "bagaimana", "gimana",
+        "kalau", "sekali", "banget", "tolong", "permisi", "kapan", "karena", "juga", "lagi", "saja", "aja", "udah", "dong",
+        "sih", "bapak", "ibu", "mas", "mbak", "kamar", "mobil", "bisakah", "harganya", "di", "ke", "dari",
+    )
+    private val TL_WORDS = setOf(
+        "ang", "ng", "mga", "sa", "ako", "ka", "ko", "mo", "siya", "kami", "tayo", "po", "opo", "hindi", "oo", "salamat",
+        "magkano", "saan", "nasaan", "ano", "paano", "kailan", "bakit", "ito", "iyan", "na", "pa", "ba", "lang", "naman",
+        "din", "rin", "may", "wala", "gusto", "puwede", "pwede", "kumusta", "magandang", "at", "kung", "si", "ni", "ay",
+        "dito", "doon", "ikaw", "namin", "natin", "yung", "nang", "kayo", "ninyo", "paki", "sige",
+    )
     private val LATIN_WORDS: List<Pair<Lang, Set<String>>> = listOf(
         Lang.EN to EN_WORDS, Lang.MS to MS_WORDS, Lang.ES to ES_WORDS, Lang.PT to PT_WORDS, Lang.FR to FR_WORDS, Lang.DE to DE_WORDS,
+        Lang.ID to ID_WORDS, Lang.TL to TL_WORDS,
     )
     private val LATIN_MARKS: List<Pair<Lang, Regex>> = listOf(
         Lang.ES to Regex("[ñÑ¿¡]"), Lang.PT to Regex("[ãõÃÕ]"), Lang.FR to Regex("[œŒùÙèÈëËîÎïÏ]"), Lang.DE to Regex("[äöüÄÖÜß]"),

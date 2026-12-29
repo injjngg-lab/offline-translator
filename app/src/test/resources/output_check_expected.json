@@ -45,6 +45,12 @@
   ],
   "de": [
    "latin"
+  ],
+  "id": [
+   "latin"
+  ],
+  "tl": [
+   "latin"
   ]
  },
  "LEN_LIMITS": {
@@ -403,6 +409,72 @@
    "units_out": 8.0,
    "length": null,
    "check": null
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Permisi, toilet di mana ya?",
+   "from": "zh",
+   "to": "id",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "今天天气很好",
+   "from": "zh",
+   "to": "id",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Excuse me po, nasaan ang CR?",
+   "from": "zh",
+   "to": "tl",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 6.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们明天早上八点出发",
+   "out": "我们明天早上八点出发",
+   "from": "zh",
+   "to": "tl",
+   "wrong_lang": "other-script",
+   "units_src": 10.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "Magkano ito?",
+   "out": "这个多少钱？",
+   "from": "tl",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 2.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Berapa harganya?",
+   "out": "Berapa harganya?",
+   "from": "id",
+   "to": "zh",
+   "wrong_lang": "all-latin",
+   "units_src": 2.0,
+   "units_out": 2.0,
+   "length": null,
+   "check": "all-latin"
   },
   {
    "src": "泼水节期间预计有十多万游客来琅勃拉邦，酒店大部分都满了。",

@@ -13,6 +13,14 @@
 | 韩语 ko | 1406 | 3.03 | 16（female:8, male:8） | read 806, conversational 350, spontaneous 250 |
 | 马来语 ms | 1549 | 3.07 | 16（female:8, male:8） | conversational 800, read 749 |
 | 老挝语 lo | 3262 | 11.18 | 16（female:13, male:3） | read 2382, accented 680, spontaneous 200 |
+| 俄语 ru | 缺 | | | |
+| 西班牙语 es | 1857 | 5.02 | 16（female:8, male:8） | read 1357, spontaneous 500 |
+| 葡萄牙语 pt | 1914 | 4.46 | 16（female:8, male:8） | read 1314, spontaneous 600 |
+| 法语 fr | 缺 | | | |
+| 德语 de | 缺 | | | |
+| 阿拉伯语 ar | 缺 | | | |
+| 印尼语 id | 缺 | | | |
+| 菲律宾语 tl | 缺 | | | |
 
 ## 中文（zh）
 
@@ -169,6 +177,30 @@
 - `lao_thesis`：SiangLao/lao-asr-thesis-dataset — SiangLao 老挝语 ASR 数据集测试集：南/中/北口音、说话人标注、人工转写
 - `lao_thesis_dev`：SiangLao/lao-asr-thesis-dataset — SiangLao 老挝语 ASR 数据集 dev 集
 - `lao_stt`：KitTzk/lao_stt_training_data — KitTzk 老挝语 STT 数据（口语句子，来源未说明，弱参考）
+
+## 西班牙语（es）
+
+| 来源 | 句数 | 分钟 | 风格 | 说话人 | 性别 | 口音种类 | 有中文参考 | 有英文参考 |
+|---|---|---|---|---|---|---|---|---|
+| fleurs | 907 | 184.9 | read 907 | — | male 604, female 303 | — | 905 | 907 |
+| commonvoice | 450 | 44.4 | read 450 | 388 | female 73, male 265, ? 112 | 49 | 0 | 0 |
+| ciempiess | 500 | 72.1 | spontaneous 500 | 20 | male 255, female 245 | 1 | 0 | 0 |
+
+- `fleurs`：google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）
+- `commonvoice`：fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）
+- `ciempiess`：ciempiess/ciempiess_test — CIEMPIESS 测试集：墨西哥电台节目里的自发对话（人工转写，无标点小写），CC BY-SA 4.0
+
+## 葡萄牙语（pt）
+
+| 来源 | 句数 | 分钟 | 风格 | 说话人 | 性别 | 口音种类 | 有中文参考 | 有英文参考 |
+|---|---|---|---|---|---|---|---|---|
+| fleurs | 914 | 191.7 | read 914 | — | male 914 | — | 911 | 914 |
+| commonvoice | 400 | 34.2 | read 400 | 317 | male 127, female 10, ? 263 | 54 | 0 | 0 |
+| coraa_mupe | 600 | 41.9 | spontaneous 600 | 18 | female 230, male 370 | 13 | 0 | 0 |
+
+- `fleurs`：google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）
+- `commonvoice`：fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）
+- `coraa_mupe`：nilc-nlp/CORAA-MUPE-ASR — CORAA-MUPE：巴西各州出生的普通人口述访谈（只取受访者，按出生州轮转），人工转写
 
 说话人数“—”表示该来源没有说话人标注（FLEURS 只有性别）。
 成人向真人语料本轮未纳入：唯一可公开下载的成人向带转写语料是动画/美少女游戏配音（joujiboi/japanese-anime-speech-v2 nsfw），角色年龄无法核实，按“拿不准宁可不用”排除；过滤词表 MINOR_TERMS 已写在 fetch_real.py，以后加入成人来源会自动套用。

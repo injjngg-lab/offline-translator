@@ -80,6 +80,19 @@ class ModelCatalogTest {
         // 法德正式识别是 Nano（在必下清单里），草稿用的 Parakeet v3 是一起下、缺了不挡对话的
         assertTrue(ModelCatalog.ASR_KO_COHERE_NANO.id in ModelCatalog.packsFor(listOf(Lang.ZH, Lang.FR), "u").map { it.id })
         assertTrue(ModelCatalog.ASR_PARAKEET_V3 in ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.DE), QualityTier.STANDARD))
+        // 12-29 印尼语、菲律宾语（D-001IT）：印尼语和马来语共用 Omnilingual、Supertonic（不另起一份包）；菲律宾语专用识别 + MMS 朗读
+        assertEquals(ModelCatalog.asrPackFor(Lang.MS, QualityTier.STANDARD), ModelCatalog.asrPackFor(Lang.ID, QualityTier.STANDARD))
+        assertEquals(ModelCatalog.asrPackFor(Lang.MS, QualityTier.HIGH), ModelCatalog.asrPackFor(Lang.ID, QualityTier.HIGH))
+        assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.ID))
+        assertEquals(ModelCatalog.ASR_TL_FC, ModelCatalog.asrPackFor(Lang.TL, QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_TL_FC, ModelCatalog.asrPackFor(Lang.TL, QualityTier.HIGH))
+        assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_TL_FC))
+        assertEquals(ModelCatalog.TTS_TL_MMS, ModelCatalog.ttsPackFor(Lang.TL))
+        assertTrue(Lang.ID in ModelCatalog.WHISPER_LID_LANGS && Lang.TL in ModelCatalog.WHISPER_LID_LANGS)
+        val zhTl = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TL), "u").map { it.id }
+        assertTrue("中文+菲律宾语：识别、Whisper 判语种、朗读都要下", zhTl.containsAll(listOf("asr-tl-fastconf", "asr-lid-whisper-base", "tts-tl-mms")))
+        val zhId = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.ID), "u").map { it.id }
+        assertTrue("中文+印尼语：识别、Whisper 判语种、朗读都要下", zhId.containsAll(listOf("asr-omni-300m", "asr-lid-whisper-base", "tts-supertonic")))
         val zhRu = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.RU), "u").map { it.id }
         assertTrue("中文+俄语：俄语识别、Whisper 判语种、VoxNexus 翻译、Supertonic 朗读都要下",
             zhRu.containsAll(listOf("asr-ru-gigaam4", "asr-lid-whisper-base", "mt-vnx-base", "tts-supertonic")))
@@ -188,13 +201,13 @@ class ModelCatalogTest {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
         // D-001Y：韩语、老挝语用 TinyASR；老挝语原来的三个包（asr-th、asr-lo-omni300、asr-lo-fastconf）只作兜底，不再默认下载；D-001T：asr-lo-phon = 老挝语没出字时再听用
-        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ru-gigaam4", "asr-parakeet-v3", "asr-es-fastconf").toSet(),
+        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ru-gigaam4", "asr-parakeet-v3", "asr-es-fastconf", "asr-tl-fastconf").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
         // asr-zh-xiaomi：高质量档普通话录音安静时用它（D-035L 收尾）
         assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2", "asr-parakeet-v3", "asr-es-fastconf").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2", "asr-parakeet-v3", "asr-es-fastconf", "asr-tl-fastconf").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {

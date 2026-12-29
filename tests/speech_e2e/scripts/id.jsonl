@@ -1,0 +1,97 @@
+{"id": "id-t01-01", "dlg": "id-t01", "spk": "A", "cat": "travel", "text": "Permisi, konter check-in untuk penerbangan ke Beijing di sebelah mana ya? Pesawat saya berangkat jam tujuh empat puluh.", "zh": "不好意思，去北京的航班在哪儿值机？我的航班七点四十起飞。"}
+{"id": "id-t01-02", "dlg": "id-t01", "spk": "B", "cat": "travel", "text": "Di terminal tiga, lantai dua, Pak. Ada bagasi yang mau dimasukkan?", "zh": "在三号航站楼二楼，先生。有行李要托运吗？"}
+{"id": "id-t01-03", "dlg": "id-t01", "spk": "A", "cat": "travel", "text": "Ada, satu koper. Dua puluh tiga kilo boleh, kan?", "zh": "有，一个箱子。二十三公斤可以吧？"}
+{"id": "id-t01-04", "dlg": "id-t01", "spk": "B", "cat": "travel", "text": "Boleh, tapi ini kelebihan hampir dua kilo. Mau bayar kelebihannya atau dipindahin sebagian ke tas kabin?", "zh": "可以，但这个超重了快两公斤。您是补超重费，还是拿一部分放到随身包里？"}
+{"id": "id-t01-05", "dlg": "id-t01", "spk": "A", "cat": "travel", "text": "Saya pindahin aja deh. Boarding-nya dari gate berapa?", "zh": "那我挪一下吧。从几号登机口登机？"}
+{"id": "id-t01-06", "dlg": "id-t01", "spk": "B", "cat": "travel", "text": "Gate dua belas, boarding mulai jam tujuh kurang sepuluh. Jangan sampai telat ya.", "zh": "十二号登机口，六点五十开始登机。别迟到了。"}
+{"id": "id-t02-01", "dlg": "id-t02", "spk": "A", "cat": "travel", "text": "Halo, saya sudah pesan kamar atas nama Wang, dua malam.", "zh": "你好，我订了房间，名字是王，住两晚。"}
+{"id": "id-t02-02", "dlg": "id-t02", "spk": "B", "cat": "travel", "text": "Sebentar ya, saya cek dulu. Kamar double, termasuk sarapan, betul?", "zh": "稍等，我查一下。一间大床房，含早餐，对吗？"}
+{"id": "id-t02-03", "dlg": "id-t02", "spk": "A", "cat": "travel", "text": "Betul. Bisa minta kamar yang nggak dekat lift? Saya susah tidur kalau berisik.", "zh": "对。能给我一间不挨着电梯的吗？太吵我睡不着。"}
+{"id": "id-t02-04", "dlg": "id-t02", "spk": "B", "cat": "travel", "text": "Bisa, saya kasih di lantai delapan, pojok. Sarapannya dari jam enam sampai jam sepuluh di lantai satu.", "zh": "可以，我给您安排八楼靠角落的房间。早餐六点到十点，在一楼。"}
+{"id": "id-t02-05", "dlg": "id-t02", "spk": "A", "cat": "travel", "text": "WiFi-nya pakai password nggak?", "zh": "无线网要密码吗？"}
+{"id": "id-t02-06", "dlg": "id-t02", "spk": "B", "cat": "travel", "text": "Pakai, password-nya ada di kartu kamar. Check-out paling lambat jam dua belas siang.", "zh": "要，密码在房卡上。最晚中午十二点退房。"}
+{"id": "id-t03-01", "dlg": "id-t03", "spk": "A", "cat": "travel", "text": "Mas, ke Monas berapa?", "zh": "师傅，到独立纪念碑多少钱？"}
+{"id": "id-t03-02", "dlg": "id-t03", "spk": "B", "cat": "travel", "text": "Pakai argo aja ya, Pak. Paling sekitar lima puluh ribu, tergantung macetnya.", "zh": "打表吧，先生。大概五万盾左右，看堵不堵车。"}
+{"id": "id-t03-03", "dlg": "id-t03", "spk": "A", "cat": "travel", "text": "Oke. Kira-kira berapa lama sampainya?", "zh": "好。大概多久能到？"}
+{"id": "id-t03-04", "dlg": "id-t03", "spk": "B", "cat": "travel", "text": "Kalau lancar dua puluh menit, tapi jam segini biasanya macet parah.", "zh": "不堵的话二十分钟，不过这个点一般堵得厉害。"}
+{"id": "id-t03-05", "dlg": "id-t03", "spk": "A", "cat": "travel", "text": "Nggak apa-apa. Nanti berhenti di depan pintu masuk aja ya.", "zh": "没关系。等会儿在入口前面停就行。"}
+{"id": "id-t04-01", "dlg": "id-t04", "spk": "A", "cat": "travel", "text": "Mbak, mau pesan. Nasi goreng satu, sate ayam sepuluh tusuk.", "zh": "服务员，点菜。一份炒饭，十串鸡肉沙爹。"}
+{"id": "id-t04-02", "dlg": "id-t04", "spk": "B", "cat": "travel", "text": "Nasi gorengnya pedas atau nggak?", "zh": "炒饭要辣的还是不辣的？"}
+{"id": "id-t04-03", "dlg": "id-t04", "spk": "A", "cat": "travel", "text": "Jangan terlalu pedas ya, saya nggak kuat pedas. Terus jangan pakai kacang, saya alergi.", "zh": "别太辣，我吃不了辣。还有别放花生，我过敏。"}
+{"id": "id-t04-04", "dlg": "id-t04", "spk": "B", "cat": "travel", "text": "Baik. Minumnya apa?", "zh": "好的。喝点什么？"}
+{"id": "id-t04-05", "dlg": "id-t04", "spk": "A", "cat": "travel", "text": "Es teh manis satu, gulanya dikit aja.", "zh": "一杯冰甜茶，少放糖。"}
+{"id": "id-t04-06", "dlg": "id-t04", "spk": "B", "cat": "travel", "text": "Ditunggu sekitar lima belas menit ya.", "zh": "请等十五分钟左右。"}
+{"id": "id-t04-07", "dlg": "id-t04", "spk": "A", "cat": "travel", "text": "Mbak, minta bonnya. Bisa bayar pakai kartu?", "zh": "服务员，买单。能刷卡吗？"}
+{"id": "id-t04-08", "dlg": "id-t04", "spk": "B", "cat": "travel", "text": "Maaf, mesin kartunya lagi rusak. Bisa tunai atau QRIS aja.", "zh": "不好意思，刷卡机坏了。只能付现金或者扫码。"}
+{"id": "id-t05-01", "dlg": "id-t05", "spk": "A", "cat": "travel", "text": "Yang ini harganya berapa?", "zh": "这个多少钱？"}
+{"id": "id-t05-02", "dlg": "id-t05", "spk": "B", "cat": "travel", "text": "Seratus lima puluh ribu, Kak. Itu batik tulis asli.", "zh": "十五万盾。那是正宗手绘蜡染。"}
+{"id": "id-t05-03", "dlg": "id-t05", "spk": "A", "cat": "travel", "text": "Mahal banget. Bisa kurang nggak? Seratus ribu deh.", "zh": "太贵了。能便宜点吗？十万吧。"}
+{"id": "id-t05-04", "dlg": "id-t05", "spk": "B", "cat": "travel", "text": "Waduh, belum dapat, Kak. Seratus dua puluh deh, pas ya.", "zh": "哎呀，那个价拿不了。十二万吧，不能再少了。"}
+{"id": "id-t05-05", "dlg": "id-t05", "spk": "A", "cat": "travel", "text": "Ya udah, saya ambil dua. Ada warna lain?", "zh": "行吧，我要两件。有别的颜色吗？"}
+{"id": "id-t06-01", "dlg": "id-t06", "spk": "A", "cat": "travel", "text": "Dok, perut saya sakit dari semalam, terus mencret tiga kali.", "zh": "医生，我从昨晚开始肚子疼，还拉了三次。"}
+{"id": "id-t06-02", "dlg": "id-t06", "spk": "B", "cat": "travel", "text": "Ada demam atau muntah?", "zh": "有发烧或者呕吐吗？"}
+{"id": "id-t06-03", "dlg": "id-t06", "spk": "A", "cat": "travel", "text": "Demam sih nggak, cuma mual sedikit.", "zh": "烧倒是没有，就是有点恶心。"}
+{"id": "id-t06-04", "dlg": "id-t06", "spk": "B", "cat": "travel", "text": "Kemungkinan salah makan. Saya kasih obat, diminum tiga kali sehari sesudah makan. Banyak minum air putih ya.", "zh": "可能是吃坏东西了。我给你开药，一天三次，饭后吃。多喝白开水。"}
+{"id": "id-d01-01", "dlg": "id-d01", "spk": "A", "cat": "daily", "text": "Eh, lo udah makan belum?", "zh": "哎，你吃了没？"}
+{"id": "id-d01-02", "dlg": "id-d01", "spk": "B", "cat": "daily", "text": "Belum nih, laper banget. Makan bareng yuk.", "zh": "还没呢，饿死了。一起吃吧。"}
+{"id": "id-d01-03", "dlg": "id-d01", "spk": "A", "cat": "daily", "text": "Ayo. Mau makan apa? Gue lagi pengen bakso.", "zh": "走。想吃什么？我正想吃肉丸。"}
+{"id": "id-d01-04", "dlg": "id-d01", "spk": "B", "cat": "daily", "text": "Boleh, yang di depan kantor aja, enak tuh.", "zh": "行，就公司对面那家吧，那家好吃。"}
+{"id": "id-d01-05", "dlg": "id-d01", "spk": "A", "cat": "daily", "text": "Tapi gue lagi bokek, lo bayarin dulu ya.", "zh": "可我现在没钱，你先帮我垫着。"}
+{"id": "id-d01-06", "dlg": "id-d01", "spk": "B", "cat": "daily", "text": "Yaelah, kemarin juga gue yang bayar.", "zh": "哎哟，昨天也是我付的。"}
+{"id": "id-d02-01", "dlg": "id-d02", "spk": "A", "cat": "daily", "text": "Besok lo ada acara nggak?", "zh": "明天你有安排吗？"}
+{"id": "id-d02-02", "dlg": "id-d02", "spk": "B", "cat": "daily", "text": "Nggak ada sih, kenapa emangnya?", "zh": "没有啊，怎么了？"}
+{"id": "id-d02-03", "dlg": "id-d02", "spk": "A", "cat": "daily", "text": "Temenin gue ke mal dong, mau beli HP baru.", "zh": "陪我去趟商场呗，我想买个新手机。"}
+{"id": "id-d02-04", "dlg": "id-d02", "spk": "B", "cat": "daily", "text": "HP lo kenapa? Kan baru beli tahun lalu.", "zh": "你手机怎么了？不是去年才买的吗。"}
+{"id": "id-d02-05", "dlg": "id-d02", "spk": "A", "cat": "daily", "text": "Layarnya pecah, kemarin jatuh di kamar mandi.", "zh": "屏幕碎了，昨天掉在卫生间里了。"}
+{"id": "id-d02-06", "dlg": "id-d02", "spk": "B", "cat": "daily", "text": "Ya ampun. Oke deh, jam sebelas gue jemput.", "zh": "天哪。行吧，十一点我去接你。"}
+{"id": "id-d03-01", "dlg": "id-d03", "spk": "A", "cat": "daily", "text": "Mah, aku pulang agak malam ya, ada lembur.", "zh": "妈，我晚点回去，要加班。"}
+{"id": "id-d03-02", "dlg": "id-d03", "spk": "B", "cat": "daily", "text": "Jam berapa sampai rumah? Mamah sisain makanan ya.", "zh": "几点到家？妈给你留饭。"}
+{"id": "id-d03-03", "dlg": "id-d03", "spk": "A", "cat": "daily", "text": "Mungkin jam sembilanan. Nggak usah ditungguin, tidur duluan aja.", "zh": "可能九点左右。不用等我，你先睡。"}
+{"id": "id-d03-04", "dlg": "id-d03", "spk": "B", "cat": "daily", "text": "Hati-hati di jalan. Kalau hujan jangan naik motor.", "zh": "路上小心。下雨的话别骑摩托。"}
+{"id": "id-d04-01", "dlg": "id-d04", "spk": "A", "cat": "daily", "text": "Kak, paket saya kok belum sampai ya? Udah seminggu.", "zh": "你好，我的包裹怎么还没到？都一个星期了。"}
+{"id": "id-d04-02", "dlg": "id-d04", "spk": "B", "cat": "daily", "text": "Mohon maaf, boleh minta nomor resinya?", "zh": "很抱歉，能提供一下运单号吗？"}
+{"id": "id-d04-03", "dlg": "id-d04", "spk": "A", "cat": "daily", "text": "Sebentar, saya kirim lewat chat ya.", "zh": "稍等，我在聊天里发给你。"}
+{"id": "id-d04-04", "dlg": "id-d04", "spk": "B", "cat": "daily", "text": "Paketnya masih tertahan di gudang karena banjir. Paling lambat lusa sudah diantar.", "zh": "包裹因为水灾还滞留在仓库。最晚后天送到。"}
+{"id": "id-d04-05", "dlg": "id-d04", "spk": "A", "cat": "daily", "text": "Kalau lusa belum datang, saya minta uangnya dikembalikan.", "zh": "要是后天还没到，我要求退款。"}
+{"id": "id-d05-01", "dlg": "id-d05", "spk": "A", "cat": "daily", "text": "Gimana kerjaan baru lo, betah nggak?", "zh": "你新工作怎么样，待得惯吗？"}
+{"id": "id-d05-02", "dlg": "id-d05", "spk": "B", "cat": "daily", "text": "Lumayan sih, gajinya oke, tapi bosnya galak banget.", "zh": "还行吧，工资不错，就是老板特别凶。"}
+{"id": "id-d05-03", "dlg": "id-d05", "spk": "A", "cat": "daily", "text": "Sabar aja, namanya juga kerja. Yang penting gajinya lancar.", "zh": "忍忍吧，上班嘛都这样。重要的是工资按时发。"}
+{"id": "id-d05-04", "dlg": "id-d05", "spk": "B", "cat": "daily", "text": "Iya juga sih. Eh, gue cabut dulu ya, udah ditungguin.", "zh": "也是。哎，我先走了，有人等我。"}
+{"id": "id-date01-01", "dlg": "id-date01", "spk": "A", "cat": "date", "text": "Kamu suka film apa? Minggu depan nonton bareng yuk.", "zh": "你喜欢看什么电影？下周一起去看吧。"}
+{"id": "id-date01-02", "dlg": "id-date01", "spk": "B", "cat": "date", "text": "Aku suka film horor sih, tapi takut kalau nonton sendirian.", "zh": "我喜欢恐怖片，但一个人看会害怕。"}
+{"id": "id-date01-03", "dlg": "id-date01", "spk": "A", "cat": "date", "text": "Tenang, kan ada aku. Habis itu kita makan malam ya, aku yang traktir.", "zh": "别怕，有我呢。看完我们去吃晚饭，我请客。"}
+{"id": "id-date01-04", "dlg": "id-date01", "spk": "B", "cat": "date", "text": "Boleh. Jemput aku jam enam ya, jangan telat.", "zh": "好啊。六点来接我，别迟到。"}
+{"id": "id-date01-05", "dlg": "id-date01", "spk": "A", "cat": "date", "text": "Kamu cantik banget hari ini.", "zh": "你今天真漂亮。"}
+{"id": "id-date01-06", "dlg": "id-date01", "spk": "B", "cat": "date", "text": "Ah, gombal. Tapi makasih ya.", "zh": "哎，油嘴滑舌。不过谢谢啦。"}
+{"id": "id-an01-01", "dlg": "id-an01", "spk": "A", "cat": "announce", "text": "Perhatian, para penumpang pesawat Garuda Indonesia nomor penerbangan GA delapan satu dua tujuan Beijing, dipersilakan naik ke pesawat melalui pintu dua belas.", "zh": "请注意，乘坐印尼鹰航GA812次航班前往北京的旅客，请由十二号登机口登机。"}
+{"id": "id-an01-02", "dlg": "id-an01", "spk": "A", "cat": "announce", "text": "Kereta tujuan Bandung akan segera diberangkatkan dari jalur tiga. Periksa kembali barang bawaan Anda.", "zh": "开往万隆的列车即将从三号站台发车。请再次检查您的随身物品。"}
+{"id": "id-an01-03", "dlg": "id-an01", "spk": "A", "cat": "announce", "text": "Mohon perhatian, karena cuaca buruk, penerbangan ke Denpasar ditunda selama dua jam.", "zh": "请注意，由于天气恶劣，飞往登巴萨的航班延误两小时。"}
+{"id": "id-an01-04", "dlg": "id-an01", "spk": "A", "cat": "announce", "text": "Stasiun berikutnya, Dukuh Atas. Hati-hati melangkah, perhatikan celah peron.", "zh": "下一站，杜库阿塔斯。请小心脚下，注意站台间隙。"}
+{"id": "id-f01-01", "dlg": "id-f01", "spk": "A", "cat": "fast", "text": "eh bentar bentar gue lupa bawa dompet balik dulu deh", "zh": "哎等一下等一下，我忘带钱包了，先回去一趟"}
+{"id": "id-f01-02", "dlg": "id-f01", "spk": "A", "cat": "fast", "text": "jadi gini kemarin tuh gue udah bilang ke dia tapi dianya nggak mau denger", "zh": "是这样的，昨天我已经跟他说了，可他就是不听"}
+{"id": "id-f01-03", "dlg": "id-f01", "spk": "A", "cat": "fast", "text": "nomor hp saya kosong delapan satu dua tiga empat lima enam tujuh delapan sembilan", "zh": "我的手机号是零八一二三四五六七八九"}
+{"id": "id-f01-04", "dlg": "id-f01", "spk": "A", "cat": "fast", "text": "totalnya jadi dua ratus tiga puluh lima ribu rupiah ya kak", "zh": "一共是二十三万五千盾"}
+{"id": "id-f01-05", "dlg": "id-f01", "spk": "A", "cat": "fast", "text": "nggak nggak bukan yang itu yang sebelah kiri yang warna merah", "zh": "不是不是，不是那个，是左边那个红色的"}
+{"id": "id-f01-06", "dlg": "id-f01", "spk": "A", "cat": "fast", "text": "ketemuannya jam setengah delapan malam di depan stasiun ya jangan lupa", "zh": "晚上七点半在车站前面见，别忘了"}
+{"id": "id-f01-07", "dlg": "id-f01", "spk": "A", "cat": "fast", "text": "aku belum pernah ke sana sih tapi katanya tempatnya bagus banget", "zh": "我还没去过那儿，不过听说那地方特别好"}
+{"id": "id-f01-08", "dlg": "id-f01", "spk": "A", "cat": "fast", "text": "tolong ngomongnya pelan pelan saya belum lancar bahasa indonesia", "zh": "请说慢一点，我印尼语还不流利"}
+{"id": "id-i01-01", "dlg": "id-i01", "spk": "A", "cat": "intimate", "text": "Aku kangen banget sama kamu, pengen peluk kamu sekarang.", "zh": "我好想你，现在就想抱你。"}
+{"id": "id-i01-02", "dlg": "id-i01", "spk": "B", "cat": "intimate", "text": "Aku juga. Malam ini ke tempatku aja, aku sendirian.", "zh": "我也是。今晚来我这儿吧，就我一个人。"}
+{"id": "id-i01-03", "dlg": "id-i01", "spk": "A", "cat": "intimate", "text": "Cium aku dong.", "zh": "亲我一下嘛。"}
+{"id": "id-i01-04", "dlg": "id-i01", "spk": "B", "cat": "intimate", "text": "Sini, deketan. Bibir kamu lembut banget.", "zh": "过来，靠近点。你的嘴唇好软。"}
+{"id": "id-i01-05", "dlg": "id-i01", "spk": "A", "cat": "intimate", "text": "Buka bajunya pelan-pelan, aku mau lihat.", "zh": "慢慢把衣服脱了，我想看。"}
+{"id": "id-i01-06", "dlg": "id-i01", "spk": "B", "cat": "intimate", "text": "Kamu udah basah banget ya.", "zh": "你已经湿透了啊。"}
+{"id": "id-i01-07", "dlg": "id-i01", "spk": "A", "cat": "intimate", "text": "Iya, gara-gara kamu. Masukin sekarang, aku udah nggak tahan.", "zh": "嗯，都怪你。现在插进来，我忍不住了。"}
+{"id": "id-i01-08", "dlg": "id-i01", "spk": "B", "cat": "intimate", "text": "Pakai kondom dulu ya, sayang.", "zh": "先戴套，宝贝。"}
+{"id": "id-i02-01", "dlg": "id-i02", "spk": "A", "cat": "intimate", "text": "Enak nggak kalau begini?", "zh": "这样舒服吗？"}
+{"id": "id-i02-02", "dlg": "id-i02", "spk": "B", "cat": "intimate", "text": "Enak banget, terusin, jangan berhenti.", "zh": "太舒服了，继续，别停。"}
+{"id": "id-i02-03", "dlg": "id-i02", "spk": "A", "cat": "intimate", "text": "Lebih cepat atau lebih pelan?", "zh": "快一点还是慢一点？"}
+{"id": "id-i02-04", "dlg": "id-i02", "spk": "B", "cat": "intimate", "text": "Lebih dalam lagi, lebih keras.", "zh": "再深一点，再用力一点。"}
+{"id": "id-i02-05", "dlg": "id-i02", "spk": "A", "cat": "intimate", "text": "Aku mau keluar.", "zh": "我要射了。"}
+{"id": "id-i02-06", "dlg": "id-i02", "spk": "B", "cat": "intimate", "text": "Keluarin di luar ya, jangan di dalam.", "zh": "射在外面，别射里面。"}
+{"id": "id-i02-07", "dlg": "id-i02", "spk": "A", "cat": "intimate", "text": "Sakit nggak? Kalau sakit bilang ya, aku berhenti.", "zh": "疼吗？疼就说，我就停。"}
+{"id": "id-i02-08", "dlg": "id-i02", "spk": "B", "cat": "intimate", "text": "Nggak sakit kok, cuma pelan-pelan dulu.", "zh": "不疼，就是先慢一点。"}
+{"id": "id-i02-09", "dlg": "id-i02", "spk": "A", "cat": "intimate", "text": "Isep punyaku dong.", "zh": "帮我口一下嘛。"}
+{"id": "id-i02-10", "dlg": "id-i02", "spk": "B", "cat": "intimate", "text": "Kontol kamu gede banget.", "zh": "你的鸡巴好大。"}
+{"id": "id-i02-11", "dlg": "id-i02", "spk": "A", "cat": "intimate", "text": "Aku mau jilat memek kamu.", "zh": "我想舔你的逼。"}
+{"id": "id-i02-12", "dlg": "id-i02", "spk": "B", "cat": "intimate", "text": "Aku nggak mau malam ini, capek banget. Besok aja ya.", "zh": "今晚我不想做，太累了。明天吧。"}
