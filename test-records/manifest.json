@@ -1289,6 +1289,86 @@
   "size": 956238,
   "updated_at": "2026-12-24T16:41:08Z"
  },
+ "ja-chain-d001jp/d001jp-ja-mt-plamo-dialogue.jsonl.gz": {
+  "file": "d001jp-ja-mt-plamo-dialogue.jsonl.gz",
+  "local": true,
+  "size": 40401,
+  "updated_at": "2026-12-28T19:32:10Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-mt-plamo-general.jsonl.gz": {
+  "file": "d001jp-ja-mt-plamo-general.jsonl.gz",
+  "local": true,
+  "size": 41526,
+  "updated_at": "2026-12-28T19:32:10Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-mt-screen.jsonl": {
+  "file": "d001jp-ja-mt-screen.jsonl.gz",
+  "local": true,
+  "size": 196534,
+  "updated_at": "2026-12-28T18:10:17Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-plain-blind.jsonl": {
+  "file": "d001jp-ja-plain-blind.jsonl.gz",
+  "local": true,
+  "size": 31369,
+  "updated_at": "2026-12-28T17:43:26Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-window.jsonl": {
+  "file": "d001jp-ja-window.jsonl.gz",
+  "local": true,
+  "size": 21044,
+  "updated_at": "2026-12-28T17:43:26Z"
+ },
+ "ja-chain-d001jp/d001jp-report.md": {
+  "file": "d001jp-report.md",
+  "local": true,
+  "size": 12748,
+  "updated_at": "2026-12-29T03:09:54Z"
+ },
+ "ja-chain-d001jp/d001jp-report.md@20261228T1743": {
+  "file": "d001jp-report.md@20261228T1743",
+  "local": true,
+  "size": 3116,
+  "superseded": true,
+  "updated_at": "2026-12-28T17:43:26Z"
+ },
+ "ja-chain-d001jp/d001jp-report.md@20261228T2042": {
+  "file": "d001jp-report.md@20261228T2042",
+  "local": true,
+  "size": 10769,
+  "superseded": true,
+  "updated_at": "2026-12-28T20:42:21Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-e2e-phone-route.jsonl": {
+  "file": "d002jp-ja-e2e-phone-route.jsonl.gz",
+  "local": true,
+  "size": 157605,
+  "updated_at": "2026-12-29T03:09:54Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-mt-plamo-context-full159.jsonl": {
+  "file": "d002jp-ja-mt-plamo-context-full159.jsonl.gz",
+  "local": true,
+  "size": 41351,
+  "updated_at": "2026-12-28T20:42:17Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-mt-plamo-context.jsonl.gz": {
+  "file": "d002jp-ja-mt-plamo-context.jsonl.gz",
+  "local": true,
+  "size": 57075,
+  "updated_at": "2026-12-28T20:24:34Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-mt-plamo-kansai.jsonl": {
+  "file": "d002jp-ja-mt-plamo-kansai.jsonl.gz",
+  "local": true,
+  "size": 28441,
+  "updated_at": "2026-12-28T20:24:34Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-zh-general-app-route.jsonl": {
+  "file": "d002jp-ja-zh-general-app-route.jsonl.gz",
+  "local": true,
+  "size": 78738,
+  "updated_at": "2026-12-28T20:24:34Z"
+ },
  "lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-blame.json": {
   "file": "lexicon-judge-d009w-r2-blame-blame.json",
   "local": true,

@@ -68,6 +68,13 @@
 | live_gate_us_per_call | 56 us | D-011P | 2026-12-28 |
 | live_gate_emu_us_per_call | 269 us | D-011P | 2026-12-28 |
 | live_change_cpu_s_per_min | 163.1 s/min | D-011P | 2026-12-28 |
+| ja_zh_fast_mt_vnx_ctx2_ms | 291 ms | D-002JP | 2026-12-28 |
+| ja_zh_fast_mt_plamo_ctx2_ms | 447 ms | D-002JP | 2026-12-28 |
+| ja_zh_fast_mt_plamo_ctx0_ms | 372 ms | D-002JP | 2026-12-28 |
+| ja_turn_reasr_total_win20_ms | 2408 ms | D-001JP | 2026-12-28 |
+| ja_turn_reasr_total_win10_ms | 1538 ms | D-001JP | 2026-12-28 |
+| ja_turn_reasr_last_win20_ms | 395 ms | D-001JP | 2026-12-28 |
+| ja_turn_reasr_last_win10_ms | 216 ms | D-001JP | 2026-12-28 |
 | tts_vi_viettiny_rtf | 0.045 x | D-002R | 2026-12-27 |
 | tts_vi_viettiny_load_ms | 461.6 ms | D-002R | 2026-12-27 |
 | tts_vi_viettiny_full_ms | 233.4 ms | D-002R | 2026-12-27 |

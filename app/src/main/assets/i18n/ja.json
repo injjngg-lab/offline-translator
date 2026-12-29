@@ -194,6 +194,8 @@
  "基础模型 multilingual-e5-small，许可 MIT": "ベースモデル multilingual-e5-small、ライセンス MIT",
  "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）": "オフライン翻訳：ラオ語・ヒンディー語専用（Xiaomi MiLMMT-46-4B）",
  "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher": "Xiaomi MiLMMT-46-4B（Gemma 3 ライセンス）、量子化 mradermacher",
+ "离线翻译：日语专用小模型（PLaMo 3 Translate 0.8B）": "オフライン翻訳：日本語専用の小型モデル（PLaMo 3 Translate 0.8B）",
+ "Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）": "Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）",
  "离线翻译：快速小模型（VoxNexus-MT-0.6B 成人口语微调版）": "オフライン翻訳：高速小型モデル（VoxNexus-MT-0.6B 成人向け口語ファインチューニング版）",
  "VoxNexus-MT-0.6B 成人/日常口语微调（D-021，VoxNexus MT 社区许可 1.0 + Gemma 条款）": "VoxNexus-MT-0.6B 成人向け／日常口語ファインチューニング（D-021、VoxNexus MT コミュニティライセンス 1.0 + Gemma 規約）",
  "语音识别：阿拉伯语 / 英语抗噪（Cohere Transcribe 2.0）": "音声認識：アラビア語 / 英語ノイズ対策（Cohere Transcribe 2.0）",
