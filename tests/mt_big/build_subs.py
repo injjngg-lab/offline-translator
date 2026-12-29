@@ -55,7 +55,13 @@ def t2s_fn():
     try:
         import opencc
         cc = opencc.OpenCC("t2s")
-        return cc.convert, True
+        keep = re.compile(r"(著名|著作|显著|著称|土著|原著|名著|巨著|卓著|编著|论著|专著|遗著|著述|著书|昭著)")
+
+        def conv(s):   # opencc t2s 不改“著”（简体也用于“著名”），台湾字幕里的“留著/看著”要改成“着”
+            s = cc.convert(s)
+            parts = keep.split(s)
+            return "".join(t if keep.fullmatch(t) else t.replace("著", "着") for t in parts)
+        return conv, True
     except Exception:  # noqa
         return (lambda s: s), False
 

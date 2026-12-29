@@ -517,6 +517,12 @@ for _l, _nm in (("bn", "孟加拉语"), ("ur", "乌尔都语")):
          f"AI4Bharat IndicConformer {_nm}单语 large（约 120M，混合模型的 CTC 支，NeMo 导出），MIT", head="ctc")
     cand(f"{_l}-indicconf-rnnt", [_l], "nemo_tdt", f"nemo-hf:ai4bharat/indicconformer_stt_{_l}_hybrid_ctc_rnnt_large", {_l: f"{_l}-indicconf"},
          f"AI4Bharat IndicConformer {_nm}单语 large（转写器支，NeMo 导出），MIT")
+for _l, _nm in (("bn", "孟加拉语"), ("ur", "乌尔都语")):   # 官方单语包是门控，用不了；下面两个是公开转存
+    cand(f"{_l}-ic120", [_l], "nemo_ctc", f"onnxasr-nemo:OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-{_l}-onnx", {_l: f"{_l}-indicconf"},
+         f"AI4Bharat IndicConformer {_nm}单语 large CTC（约 120M，OpenVoiceOS 公开转存 int8，补 sherpa 元数据），MIT")
+    cand(f"{_l}-ic600", [_l], "nemo_ctc", "hf:Gowtham-Docglasses-AI/indic-conformer-600m-sherpa-onnx-int8", {_l: f"{_l}-indicconf"},
+         f"AI4Bharat IndicConformer 600M 多语 CTC（第三方 sherpa 转换，{_nm}词表掩码，int8 约 660MB），MIT",
+         dir=f"{_l}-ic600", inc=[rf"^indicconformer-{_l}\.int8\.onnx$", r"tokens\.txt$"])
 cand("bn-shruti", ["bn"], "moonshine", "hf:udgamlabs/Shruti-ONNX/bn/sherpa-onnx", {"bn": "bn-shruti"},
      "UDGAM Shruti 孟加拉语（Moonshine 结构 55M，4-bit 权重），Apache-2.0", inc=[r"\.onnx$", r"tokens\.txt$"])
 cand("ur-shruti", ["ur"], "moonshine", "hf:udgamlabs/Shruti-ONNX/ur/sherpa-onnx", {"ur": "ur-shruti"},
@@ -1293,6 +1299,15 @@ def cmd_fetch(a):
                 import hims_asr_nemo_export
                 hims_asr_nemo_export.convert(str(tmp), d, c["opts"].get("head", "tdt"))
                 tmp.unlink(missing_ok=True)
+            elif src.startswith("onnxasr-nemo:"):   # onnx-asr 格式的 NeMo CTC 导出（OpenVoiceOS 转存）：补 sherpa 要的元数据、vocab.txt 当 tokens.txt
+                import hims_asr_nemo_export
+                fetch_hf(src[len("onnxasr-nemo:"):], [r"^model\.int8\.onnx$", r"^vocab\.txt$", r"^config\.json$"], d)
+                cfg = json.loads((d / "config.json").read_text("utf-8"))
+                (d / "vocab.txt").rename(d / "tokens.txt")
+                nv = sum(1 for l in (d / "tokens.txt").read_text("utf-8").splitlines() if l.strip())
+                print("  元数据：", hims_asr_nemo_export.add_meta(d / "model.int8.onnx", dict(
+                    vocab_size=nv, subsampling_factor=int(cfg.get("subsampling_factor", 4)), normalize_type="per_feature",
+                    model_type="EncDecCTCModelBPE", feat_dim=int(cfg.get("features_size", 80)))), flush=True)
             elif src.startswith("nemo-hf:"):
                 import hims_asr_nemo_export
                 hims_asr_nemo_export.convert(src[len("nemo-hf:"):], d, c["opts"].get("head", "tdt"))
