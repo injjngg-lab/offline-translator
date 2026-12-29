@@ -1015,7 +1015,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val body = m.paras.ifEmpty { if (m.source.isBlank() && m.translation.isBlank()) emptyList() else listOf(Para(m.source, m.translation)) }
                 val tail = if (m.tailSource.isEmpty() && m.tailTranslation.isEmpty()) emptyList() else m.tailParas.ifEmpty { listOf(Para(m.tailSource, m.tailTranslation)) }
                 // 灰字那条（还没切出第一段）整条都是草稿；其他的正文是准确版，草稿小段接在后面
-                EarFollow.Item(m.id, m.translation, m.faint, final, body + tail, draftFrom = if (m === pv || m.draft) 0 else body.size)
+                EarFollow.Item(m.id, m.translation, m.faint, final, body + tail, draftFrom = if (m === pv || m.draft) 0 else body.size,
+                    streaming = m !== pv && m.status == MsgStatus.TRANSLATING)
             }.toList()
         val tick = System.nanoTime() / 1_000_000
         val out = f.update(items, tick, earClock.backlog(tick), earClock.idle(tick))

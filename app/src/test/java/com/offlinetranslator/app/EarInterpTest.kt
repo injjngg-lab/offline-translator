@@ -83,6 +83,32 @@ class EarInterpTest {
         assertTrue(got.length <= finalText.length + 6)
     }
 
+    /**
+     * 正文译文还在逐字流出、中途停了两拍（慢机器）：不能把流到一半的当整段念完、把原文记成念过，后面流出来的要接着念。
+     * 12-29 模拟器 EarInterpDeviceTest 22% 那次：每段只念了“部落”“部落首领叫”，其余全跳过
+     */
+    @Test
+    fun streamingBodyPausedMidwayIsNotTakenAsWhole() {
+        val f = EarFollow(tight = true)
+        val src = "So the chief called the boy and gave him fifty cold pieces of food."
+        val full = "于是，部落首领叫来了那个男孩，然后给了他50块冷冰冰的食物。"
+        val tail = Para("The chief", "")
+        val spoken = StringBuilder()
+        for (n in listOf(2, 2, 2, 5, 5, 5, 14, 14, 14, 22, 22, 22, full.length, full.length)) {
+            val v = Item(1, full.take(n), paras = listOf(Para(src, full.take(n)), tail), draftFrom = 1, streaming = true)
+            f.update(listOf(v)).forEach { spoken.append(it) }
+        }
+        // 翻完了，这条还开着（后面接着说）：剩下的全念
+        f.update(listOf(Item(1, full, paras = listOf(Para(src, full), tail), draftFrom = 1))).forEach { spoken.append(it) }
+        f.update(listOf(Item(1, full, final = true, paras = listOf(Para(src, full))))).forEach { spoken.append(it) }
+        assertEquals(full, spoken.toString())
+        // 不流式时照旧：停两拍的整段（后面跟着草稿尾巴）直接念
+        val g = EarFollow(tight = true)
+        val v = Item(2, full, paras = listOf(Para(src, full), tail), draftFrom = 1)
+        g.update(listOf(v))
+        assertEquals(listOf(full), g.update(listOf(v)))
+    }
+
     /** 第一声提前（用户 12-24 嫌 11 秒太长）：草稿里固定下来的小半句先念，不等停顿切段出准确版 */
     @Test
     fun fixedDraftClausesAreSpokenFirst() {

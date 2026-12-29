@@ -35,6 +35,12 @@ class EarFollow(
         val id: Long, val text: String, val faint: Int = 0, val final: Boolean = false, val paras: List<Para>? = null,
         /** [paras] 里从第几段起是边说边出的草稿（前面是准确版正文）；草稿小半句按 [EarWait] 决定等不等 */
         val draftFrom: Int = Int.MAX_VALUE,
+        /**
+         * 正文（[draftFrom] 以前的小段）的译文还在逐字流出来（翻译没跑完）。这时正文小段停住两拍也不算整段定了：
+         * 只按句读念到稳的地方，原文不记成念完，后面流出来的接着念。12-29 模拟器慢机器：译文一字一字出、两字之间停了 0.3 秒，
+         * “部落”停两拍就被当整段念完、原文记成念过，后面流出来的“首领叫来了那个男孩…”全被跳过，念出字数只有 22%。
+         */
+        val streaming: Boolean = false,
     ) {
         internal fun parts(): List<Para> = paras ?: listOf(Para("", text))
     }
@@ -130,8 +136,10 @@ class EarFollow(
             }
             val start = startIn(p, q, a, b, donePos, hasSrc)
             val stableEnd = (stableJoined - trOff).coerceIn(0, tr.length)
+            // 这一小段的译文已经出全了（正文还在流式翻译时不算，见 [Item.streaming]）
+            val settled = it.final || !(it.streaming && i < it.draftFrom)
             // 整段稳了，又不是开着的消息里最后一段（最后一段还可能接着长；草稿固定的小半句后面总跟着没翻的尾巴）：整段念完，不等句读
-            val whole = stableEnd == tr.length && (it.final || i < parts.lastIndex)
+            val whole = settled && stableEnd == tr.length && (it.final || i < parts.lastIndex)
             // 草稿小半句：等一句说完整（或等到点）再念（D-005J）
             if (wait != null && !it.final && i >= it.draftFrom && start == 0) {
                 val until = gateUntil ?: (i - 1 + gate(parts, i, trOff, stableJoined, p, ranges)).also { u -> gateUntil = u }
@@ -146,7 +154,7 @@ class EarFollow(
             p.at = a
             p.paraSrc = proj(q.source)
             p.tr = tr.substring(0, reached)
-            if (reached >= tr.length) {
+            if (reached >= tr.length && settled) {
                 if (it.final || i < parts.lastIndex) {
                     // 这一小段念完：原文记到它的结尾
                     p.src = S.substring(0, maxOf(b, donePos))
