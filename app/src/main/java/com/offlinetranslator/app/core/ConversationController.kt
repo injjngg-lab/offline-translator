@@ -263,7 +263,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     // 识别可能和翻译同时跑：大编码器最多 4 线程，小转写器最多 2 线程（按模型分，见 SpeechRecognizer.threadsFor）
     private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { SpeechRecognizer.threadCap(settings.threads) }
-        .apply { enAsrMode = { settings.enAsrMode }; enNoisyFast = { settings.enNoisyFast }; inputGain = { capture?.takeIf { it.isRunning }?.inputBoost ?: 1f }; inputSnrRaw = { capture?.takeIf { it.isRunning }?.segmentSnrRaw ?: Float.NaN } }
+        .apply { enAsrMode = { settings.enAsrMode }; enNoisyFast = { settings.enNoisyFast }; enIndianAccent = { settings.enIndianAccent }; inputGain = { capture?.takeIf { it.isRunning }?.inputBoost ?: 1f }; inputSnrRaw = { capture?.takeIf { it.isRunning }?.segmentSnrRaw ?: Float.NaN } }
     // 高质量档内存不足、模型缺失时会退回 1.8B，并通过 notice 告诉用户
     private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
     private val appContext: Context = context.applicationContext
@@ -2682,6 +2682,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
+    /** “周围有点吵”提示上点了“不再提示” */
+    fun muteNearTalk() { settings.nearTalkHint = false; dismissNotice() }
+
+    /** 现在显示的是不是“周围有点吵”提示（界面给它加“不再提示”、多留几秒） */
+    fun isNearTalkNotice(text: String?) = text != null && text == tr(NearTalkHint.TEXT)
+
     /** 对话的两种语言换了（实时字幕开着时由 CaptureService 接上） */
     @Volatile var onPairChanged: (() -> Unit)? = null
 
@@ -3023,7 +3029,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 return
             }
             // D-001Q（C10 近讲引导）：连着几段都吵，提示拿近一点说（朗读期间的段有回声，不算）
-            if (!seg.duringTts) nearTalk.onSegment(AudioSnr.estimate(seg.samples), System.currentTimeMillis())?.let { notice(tr(it)) }
+            if (!seg.duringTts && settings.nearTalkHint) nearTalk.onSegment(AudioSnr.estimate(seg.samples), System.currentTimeMillis())?.let { notice(tr(it)) }
             if (unclear) {
                 // 并进来的整轮反而没听清（几乎不会）：上一句照常放行
                 if (merged != null) restoreHold(merged, side, from, to)
@@ -3037,12 +3043,12 @@ class ConversationController(context: Context, val settings: Settings, val model
                 turn = merged.turn
                 val committedNow = synchronized(holdLock) {
                     turn.admit(samples, ov, cut = openEnded(seg, from, heard), next = heard, gapMs = seg.smart?.let { it.startMs - turn.endMs } ?: 0L)
-                        .also { seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen } }
+                        .also { seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen; turn.endSentence = p.why == "sentence" } }
                 }
                 keepChunks = if (committedNow) merged.committed + DraftRules.dropCarried(merged.openChunks, turn.carryOut) else merged.committed
             } else {
                 turn = TurnWindow(from, to, ends = if (seg.smart != null) joiner(from) else null)
-                seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen }
+                seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen; turn.endSentence = p.why == "sentence" }
                 // 紧接着上一个气泡的必切点：上一个气泡的原文留给切口去重用
                 if (ov > 0) lastSource?.takeIf { it.first == side }?.let { turn.seamTail = it.second; turn.tailCut = true }
                 if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(samples, ov, cut = openEnded(seg, from, heard)) }

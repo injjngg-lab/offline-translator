@@ -328,6 +328,20 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("enNoisyFast", false)
         set(v) = prefs.edit().putBoolean("enNoisyFast", v).apply()
 
+    /**
+     * R115（12-28）选了“英语（印度）”（选语言时和“英语”并排的一项，见 ui/EnVariant），默认不选（英语母语为主，R101★）。选了后标准档安静时也用 Cohere Nano：
+     * 印度口音实测（云端运行 52284543248）安静词错 电话对话 31.3→28.0、Svarah 14.8→9.2、CV 朗读 15.0→7.2；每段识别慢一些（实时率 0.035→0.13）。
+     * 用户 12-28：“一成也是好啊，先上更好的”。吵时照旧（大号 / 更快 Nano）。
+     */
+    var enIndianAccent: Boolean
+        get() = prefs.getBoolean("enIndianAccent", false)
+        set(v) { if (v != enIndianAccent) diagSetting("enIndianAccent", v.toString()); prefs.edit().putBoolean("enIndianAccent", v).apply() }
+
+    /** 常用语言里有没有“英语（印度）”（[com.offlinetranslator.app.ui.EnVariant]；模型和英语共用） */
+    var commonEnIndian: Boolean
+        get() = prefs.getBoolean("commonEnIndian", false)
+        set(v) = prefs.edit().putBoolean("commonEnIndian", v).apply()
+
     /** 英语识别（标准档）：自动 / 一律 VoxNexus / 一律 SenseVoice，见 [ModelCatalog.EnAsrMode]。默认自动 */
     var enAsrMode: ModelCatalog.EnAsrMode
         get() = prefs.getString("enAsrMode", null)?.let { runCatching { ModelCatalog.EnAsrMode.valueOf(it) }.getOrNull() }
@@ -385,8 +399,8 @@ class Settings(context: Context) {
         get() = prefs.getString("partnerGender", "")?.takeIf { it == "m" || it == "f" } ?: ""
         set(v) = prefs.edit().putString("partnerGender", if (v == "m" || v == "f") v else "").apply()
 
-    /** 快速小模型实际带几句：自动 = [FAST_AUTO_TURNS] */
-    val fastContextTurns: Int get() = turnsFor(contextTurns, fast = true)
+    /** 快速小模型翻 [from]→[to] 实际带几句：自动 = [fastAutoTurns]（按方向定），手动选了就按选的 */
+    fun fastContextTurns(from: String, to: String): Int = turnsFor(contextTurns, fast = true, from = from, to = to)
     /** 混元（高质量档等）实际带几句：自动 = [HQ_AUTO_TURNS] */
     val hqContextTurns: Int get() = turnsFor(contextTurns, fast = false)
 
@@ -404,6 +418,11 @@ class Settings(context: Context) {
      * 朗读时继续听（J1，D-015）：朗读期间不再暂停收音，用朗读声当参考消掉回声，对方在朗读时开口也不丢话。
      * 系统朗读引擎（拿不到声音数据）和“自动切换说话方”打开的按钮模式下仍然暂停。
      */
+    /** 吵的时候提示“拿近一点说”（[NearTalkHint]）；提示上点“不再提示”就关掉，设置里可再打开 */
+    var nearTalkHint: Boolean
+        get() = prefs.getBoolean("nearTalkHint", true)
+        set(v) = prefs.edit().putBoolean("nearTalkHint", v).apply()
+
     var listenWhileSpeaking: Boolean
         get() = prefs.getBoolean("listenWhileSpeaking", true)
         set(v) = prefs.edit().putBoolean("listenWhileSpeaking", v).apply()
@@ -679,9 +698,17 @@ class Settings(context: Context) {
         const val FAST_AUTO_TURNS = 2
         const val HQ_AUTO_TURNS = 5
 
+        /**
+         * 快速小模型“自动”时按方向带几句（语言代码）。没单独量过的方向用 [FAST_AUTO_TURNS]。
+         * D-001VN：越↔中不带——D-021E 大样本 API 盲评里这两个方向带不带前文整句意思对、地道都打平
+         * （中→越 63.5 对 62.1%，越→中 57.7 对 57.2%），不带每句快四成（193 对 324 毫秒）。
+         */
+        val FAST_AUTO_TURNS_BY_DIR = mapOf("vi>zh" to 0, "zh>vi" to 0)
+        fun fastAutoTurns(from: String, to: String): Int = FAST_AUTO_TURNS_BY_DIR["$from>$to"] ?: FAST_AUTO_TURNS
+
         /** 设置值 [setting]（自动或 0～5）→ 这个模型实际带几句 */
-        fun turnsFor(setting: Int, fast: Boolean): Int = when {
-            setting == CONTEXT_AUTO -> if (fast) FAST_AUTO_TURNS else HQ_AUTO_TURNS
+        fun turnsFor(setting: Int, fast: Boolean, from: String = "", to: String = ""): Int = when {
+            setting == CONTEXT_AUTO -> if (fast) fastAutoTurns(from, to) else HQ_AUTO_TURNS
             else -> setting.coerceIn(0, CONTEXT_CHOICES.last())
         }
 

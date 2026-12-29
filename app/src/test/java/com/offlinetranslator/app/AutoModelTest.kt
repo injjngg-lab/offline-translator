@@ -125,7 +125,9 @@ class AutoModelTest {
         }
         val extra = { l: Lang -> ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, l)).map { it.id } }
         assertEquals(listOf("mt-lo"), extra(Lang.LO))
-        for (l in listOf(Lang.JA, Lang.KO)) assertEquals("$l 亲密句不用微调版，不下", listOf("mt-vnx-base"), extra(l))
+        assertEquals("韩语亲密句不用微调版，不下", listOf("mt-vnx-base"), extra(Lang.KO))
+        // D-002JP：日→中普通句改由日语专用小模型翻，选了日语多下它；中→日和它没下载时仍用原版小模型
+        assertEquals("日语", listOf("mt-plamo", "mt-vnx-base"), extra(Lang.JA))
         for (l in listOf(Lang.EN, Lang.VI, Lang.TH)) assertEquals("$l", listOf("mt-vnx-base", "mt-vnx"), extra(l))
     }
 

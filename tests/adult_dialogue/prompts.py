@@ -154,9 +154,40 @@ def milmmt_name(lang):
     return "Chinese (Simplified)" if lang == "zh" else LANGS[lang][1]
 
 
-def milmmt_prompt(text, src, tgt):
+# D-002LO：亲密模式（成人语境）下中→老挝，MiLMMT 不认术语表，把成人词表命中的说法直接换成老挝语译法（它多半照抄）。
+# 只开中→老挝：老挝→中本机小试有换坏的（逼→“逼我”），没量过不开。App: OfflineTranslator.MIL_ADULT_MIX / milAdultMix
+MIL_ADULT_MIX = {("zh", "lo")}
+# 词表里这几条的老挝语译法放进句子中间不合适（182 句同卷盲评里弄坏的）：操你→骂人话“去死”、干我/操我→带请求语气的整句、
+# 软了→阳痿、女王大人→音译；这些说法不换，留给模型自己译。另：“要不要停”里的“不要停”不是“别停”。
+MIL_ADULT_SKIP = {"操你", "干我", "操我", "软了", "女王大人"}
+_MIL_PUN = str.maketrans("，。？！：；", ",.?!:;")
+_MIL_GE = re.compile("(?<![帅表堂])哥哥?(?!们)")
+_MIL_PUN_SP = re.compile("[ \u3000]*([，。？！：；])[ \u3000]*")
+
+
+def mil_adult_mix(text, src, tgt):
+    """成人词表命中的说法换成目标语言译法；有换过才动别的：
+    哥/哥哥 换成 ອ້າຍ（夹在老挝文中间模型会音译成 ໂຄ）、全角标点换半角（不然模型把 ，？ 原样抄进老挝文）、空格收成一个。"""
+    if (src, tgt) not in MIL_ADULT_MIX:
+        return text
+    hit = False
+    for a, b in sorted(adult_lexicon.glossary(text, src, tgt, adult=True), key=lambda x: -len(x[0])):
+        if a in MIL_ADULT_SKIP or (a == "不要停" and "要不要停" in text):
+            continue
+        if a and b and a in text:
+            text = text.replace(a, f" {b} ")
+            hit = True
+    if not hit:
+        return text
+    text = _MIL_PUN_SP.sub(r"\1 ", _MIL_GE.sub(" ອ້າຍ ", text)).translate(_MIL_PUN)   # 只动全角标点，“3.5”“8:30”不碰
+    return re.sub("[ \u3000]+", " ", text).strip(" ")
+
+
+def milmmt_prompt(text, src, tgt, adult=False):
     """小米 MiLMMT-46（App 的老挝语专用模型 ModelCatalog.MT_LO）模型卡格式；和 OfflineTranslator.milmmtPrompt 逐字一致。"""
     sn, tn = milmmt_name(src), milmmt_name(tgt)
+    if adult:   # D-002LO（App: OfflineTranslator.milAdultMix）
+        text = mil_adult_mix(text, src, tgt)
     if PLAIN_FOR_UNGLOSSED:   # D-001W：不认术语表，新词先换成普通说法（App: NewWords.PLAIN_FOR_UNGLOSSED）
         text = new_words.shared().plain(text, src, new_words.FORCE_INTIMATE)
     elif MIX_FOR_MIL:   # D-002W（App: NewWords.MIX_FOR_MIL）
@@ -169,17 +200,29 @@ def milmmt_prompt(text, src, tgt):
 PLAMO_LANG = {"zh": "zh-hans"}
 
 
-def plamo_prompt(text, src, tgt, adult, shared=None):
-    """PLaMo 3 Translate（候选，D-023 筛查）：模型卡 PFML3 格式，术语表放进它原生的 glossary 字段（和混元同一份术语，成人语境带成人术语）。
-    BOS 由推理程序加。"""
+def plamo_text(s):
+    """说的话里万一带着它的格式记号（<|plamo:…|>），拆开（App: OfflineTranslator.plamoText）"""
+    return s.replace("<|plamo:", "<| plamo:")
+
+
+def plamo_clean(out):
+    """译文开头偶尔带出格式记号的残片（“>”）或换行，去掉（App: OfflineTranslator.plamoClean）"""
+    return out.strip().lstrip(">").strip()
+
+
+def plamo_prompt(text, src, tgt, adult, shared=None, history=()):
+    """PLaMo 3 Translate（D-023 筛查；D-002JP 起是 App 日→中快速档的专用小模型，和 OfflineTranslator.plamoPrompt 逐字一致）：
+    模型卡 PFML3 格式，术语表放进它原生的 glossary 字段（和混元同一份术语，成人语境带成人术语）；
+    history = 前几句的 (原文, 译文)，按先后排在最前（模型卡的翻译历史写法）。BOS 由推理程序加。"""
     if adult:
         terms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, src, tgt, adult=True), text, src, tgt, 8)
     else:
         terms = scene_terms.merge(adult_lexicon.glossary(text, src, tgt), text, src, tgt, 6)
-    g = "".join(f"<|plamo:index|>{a}<|plamo:item|>{b}" for a, b in terms)
-    tl = PLAMO_LANG.get(tgt, tgt)
-    return ("<|plamo:tag|>dataset<|plamo:msg|>translation" + (f"<|plamo:tag|>glossary{g}" if g else "")
-            + f"<|plamo:tag|>input<|plamo:msg|>{spoken_numbers.normalize(text, src)}<|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>{tl}<|plamo:msg|>")
+    g = "".join(f"<|plamo:index|>{plamo_text(a)}<|plamo:item|>{plamo_text(b)}" for a, b in terms)
+    out = f"<|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>{PLAMO_LANG.get(tgt, tgt)}<|plamo:msg|>"
+    h = "".join(f"<|plamo:tag|>input<|plamo:msg|>{plamo_text(a)}{out}{plamo_text(b)}" for a, b in history)
+    return ("<|plamo:tag|>dataset<|plamo:msg|>translation" + h + (f"<|plamo:tag|>glossary{g}" if g else "")
+            + f"<|plamo:tag|>input<|plamo:msg|>{plamo_text(spoken_numbers.normalize(text, src))}{out}")
 
 
 _DADDY = re.compile(r"(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
