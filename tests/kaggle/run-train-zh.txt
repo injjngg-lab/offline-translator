@@ -61,3 +61,11 @@ datasets=
 mode=run
 wait=340
 args={"name": "th-far1", "hours": {"lotus": 40, "cv": 14}, "train_minutes": 150, "lr": 2e-5}
+# 12-30 D-040L ②：普通话小米 Zipformer 加“极小声”一档（话筒本底里人声只高出 -2～10 dB，干净录音当老师出标签）。ft_zip_zh.py 第一次上显卡，先冒烟（4 段对话、训 15 分钟），看装包/下料/训练/导出/四栏验证集都通
+script=tests/kaggle/ft_zip_zh.py
+slug=ot-ft-zipzh
+tag=zipzh-quiet-smoke1
+datasets=
+mode=run
+wait=120
+args={"smoke": true, "name": "zipzh-quiet-smoke1", "quiet_p": 0.2}
