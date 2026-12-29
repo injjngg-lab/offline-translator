@@ -771,7 +771,7 @@ fun SettingsScreen(
                             // E7（用户 12-27：说话口气 礼貌（默认）/ 随意）
                             SettingRow(
                                 title = tr("说话口气"),
-                                subtitle = if (formality == "casual") tr("随意：译成韩语、日语用平语，像跟朋友说话")
+                                subtitle = if (formality == "casual") tr("随意：译成韩语、日语用平语，像跟朋友说话（快速档正式译文会稍晚）")
                                     else tr("礼貌：译成韩语、日语用敬语，适合跟陌生人、长辈说话"),
                                 icon = Icons.Outlined.Person,
                                 onClick = { genderMenu = 3 },
