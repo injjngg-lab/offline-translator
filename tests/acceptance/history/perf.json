@@ -3396,6 +3396,56 @@
      "unit": "MB"
     }
    }
+  },
+  {
+   "round": "D-001FD",
+   "date": "2026-12-29",
+   "source": "本机 lid_bench / hims_asr（同机同程序；Whisper base 语种判断 2 线程，中文/法语/德语真人录音各 600 段；识别 4 线程，每语料 250 句）。before = 整段都听 / Parakeet v3；识别实时率是 CPU 空闲时同机先后各跑 80 句",
+   "commit": "2667ce66",
+   "ref": "delivery-log D-001FD",
+   "wavs": null,
+   "metrics": {
+    "lid_whisper_fr_zh_before_ms": {
+     "value": 299,
+     "unit": "ms"
+    },
+    "lid_whisper_fr_zh_after_ms": {
+     "value": 250,
+     "unit": "ms"
+    },
+    "lid_whisper_de_zh_before_ms": {
+     "value": 302,
+     "unit": "ms"
+    },
+    "lid_whisper_de_zh_after_ms": {
+     "value": 249,
+     "unit": "ms"
+    },
+    "lid_fr_acc_after_pct": {
+     "value": 99.7,
+     "unit": "%"
+    },
+    "lid_de_acc_after_pct": {
+     "value": 99.7,
+     "unit": "%"
+    },
+    "asr_de_rtf_parakeet_v3": {
+     "value": 0.061,
+     "unit": "x"
+    },
+    "asr_de_rtf_cohere_nano": {
+     "value": 0.063,
+     "unit": "x"
+    },
+    "asr_fr_rtf_parakeet_v3": {
+     "value": 0.067,
+     "unit": "x"
+    },
+    "asr_fr_rtf_cohere_nano": {
+     "value": 0.073,
+     "unit": "x"
+    }
+   }
   }
  ]
 }
