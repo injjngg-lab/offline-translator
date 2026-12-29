@@ -47,7 +47,7 @@
 - 通过条件：BackgroundListenDeviceTest 严格判法过；按住说话两段仍并成一个气泡（PushToTalkDeviceTest）；G-unit、G-device 过。
 - 必须过的门禁：G-unit、G-device、G-perf、G-speech-e2e、G-apk、G-realdevice
 - 本轮提速（R29）：没有提速。
-- 证据：本机 SpeechHoldTest（加一条）、TurnWindowTest 过，核心代码能编过。云端（待补）。
+- 证据：本机 SpeechHoldTest（加一条）、TurnWindowTest 过，核心代码能编过。云端运行 52433113542（提交 9900f6b1）：编译和单元测试、真实模型、快速档翻译回归、模拟器全过，其中 BackgroundListenDeviceTest（严格判法）和 PushToTalkDeviceTest 都过。
 - **待真机确认**：周围吵时，停好几秒再说的新一句会不会另起一个气泡；一口气连着说会不会被拆得太碎。
 
 ## D-011D 2026-12-29 · 长段先切后，剩下的一小截旁人声不再单独写成一串字（研究更好的说话切段办法 / claude/project-thread-qj7r0w）
