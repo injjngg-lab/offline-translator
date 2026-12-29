@@ -56,8 +56,8 @@ class SpeechTracks(
     /** 正式那路现在这段里提前那路已经切过了 */
     private var earlyCut = false
 
-    /** 收到 [n] 个采样（已经去低频、放大过）；[quiet] = 录音很小声，正在放大 */
-    fun push(x: FloatArray, n: Int, quiet: Boolean) {
+    /** 收到 [n] 个采样（已经去低频、放大过）；[quiet] = 录音很小声，正在放大，[capped] = 放大封顶还不够（[AutoGain.capped]） */
+    fun push(x: FloatArray, n: Int, quiet: Boolean, capped: Boolean = false) {
         history.feed(x, n)
         for (i in 0 until n) {
             win[filled++] = x[i]
@@ -65,7 +65,7 @@ class SpeechTracks(
             filled = 0
             val raw = vad.window(win)
             val sure = faint.allow(raw, quiet)
-            val th = beside.threshold(raw, win, if (sure) QUIET_SURE else if (quiet) QUIET else USUAL)
+            val th = beside.threshold(raw, win, if (sure) QUIET_SURE else if (quiet) QUIET else USUAL, capped)
             main.gate.push(TenVad.scaled(raw, th))?.let {
                 // 停在同一处：终点取提前那路的，两段录音逐个采样一样，提前识别的结果才能直接用
                 val end = it.last + 1

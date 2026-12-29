@@ -503,11 +503,11 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 autoGain.push(floats, n)
                 diag.amp(floats, n)
                 if (line != null) {
-                    line.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED)
+                    line.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED, autoGain.capped)
                     diag.window(n, autoGain.gain, line.detected, null)
                     continue
                 }
-                tracks!!.push(floats, n, autoGain.boost >= QUIET_GAIN)
+                tracks!!.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.capped)
                 preRoll.feed(floats, n)
                 history?.feed(floats, n)
                 force?.feed(floats, n)
@@ -535,7 +535,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                     if (rest !== seg) {
                         // 前半已经按长段先切出去了：只交剩下的（不再往前补，前面那段已经交过）
                         // 剩下的只有旁边很轻的人声就不交（D-011D）
-                        if (rest != null && rest.size > SAMPLE_RATE / 4 && !BesideTail.only(seg, rest.size)) {
+                        if (rest != null && rest.size > SAMPLE_RATE / 4 && (autoGain.capped || !BesideTail.only(seg, rest.size))) {
                             val at = front.start + seg.size - rest.size
                             val head = seamFrom(at).takeIf { it < at }?.let { history?.slice(it, at) }
                             segmentOverlap = head?.size ?: 0
@@ -631,7 +631,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                     val front = tracks.main.next() ?: break
                     val seg = front.samples
                     val rest = afterCut(front.start, seg, maxOf(cutUntil, lastEnd))
-                    val full = if (rest !== seg) rest?.takeUnless { BesideTail.only(seg, it.size) } else preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
+                    val full = if (rest !== seg) rest?.takeUnless { !autoGain.capped && BesideTail.only(seg, it.size) } else preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
                     // 和平时切段一样只丢 0.25 秒以下的：按住说话松手立即停（D-004H），最后一句短话（“好的”“Yes”）不能丢
                     if (full != null && (if (rest !== seg) full.size else seg.size) > SAMPLE_RATE / 4) {
                         val at = front.start + seg.size - full.size

@@ -34,6 +34,12 @@ def test_clear_partner_is_let_through():
     assert strict(th[53:101]) == 0 and strict(th[102:]) == 6
 
 
+def test_very_quiet_recording_is_left_alone():
+    # 放大封顶还不够响的窗不管；最后一窗恢复正常音量又管
+    p, x = np.r_[np.full(30, .9), np.full(41, .6)], np.r_[np.full(30 * 512, .1), np.full(41 * 512, .01)]
+    assert strict(sc.beside_gate(p, x, 0.3, capped=np.r_[np.ones(70, bool), False])) == 1
+
+
 def test_a_bit_softer_or_alone_is_normal():
     assert strict(gate([(30, 0.9, 0.1), (40, 0.6, 0.03)])) == 0   # 只低 10 dB
     assert strict(gate([(200, 0.6, 0.001)])) == 0                 # 一直这么小声，没有更响的人

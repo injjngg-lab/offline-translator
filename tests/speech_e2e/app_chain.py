@@ -1088,7 +1088,7 @@ class SpeechGate:
 TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY = 0.4, 0.42, 0.2, 0.45, 0.5   # audio/SpeechTracks.kt
 
 
-def ten_tracks(x, boosts):
+def ten_tracks(x, boosts, needs):
     """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路)，都已按各自门槛换算到 0.5"""
     import smart_cut as sc
     if "ten" not in _smart:
@@ -1098,7 +1098,7 @@ def ten_tracks(x, boosts):
     quiet = np.asarray(boosts)[:len(p)] >= QUIET_GAIN
     th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
     if sc.BESIDE:
-        th = sc.beside_gate(p, x, th)
+        th = sc.beside_gate(p, x, th, capped=np.asarray(needs) > AutoGain.MAX)
     return sc.scaled(p, th), sc.scaled(p, np.maximum(th, TEN_EARLY))
 
 
@@ -1153,7 +1153,7 @@ def smart_segments(x, lang, rec, ends=None):
         return []
     usual = 0.42 if lang == "zh" else 0.5
     probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
-                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE)
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE, np.array(needs) > AutoGain.MAX)
 
     def hear(b, e):
         if e - b < SR // 10:
@@ -1244,11 +1244,11 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         cut_pause = LONG_TURN_PAUSE_EN if lang == "en" else LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
-    boosts, wants = [], []
+    boosts, needs, wants = [], [], []
     if LOW_CUT:
         x = low_cut(x)
     raw = np.asarray(x, dtype=np.float32)
-    x = auto_gain(x, boosts, None, wants)   # D-026L：太小声的录音先放大（正常音量不变）
+    x = auto_gain(x, boosts, needs, wants)   # D-026L：太小声的录音先放大（正常音量不变）
     early = long_cut and silence > cut_pause
 
     def level(upto):
@@ -1261,7 +1261,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     done = [False]
     if TEN_ON:
         x = np.array(x, dtype=np.float32)
-        p_main, p_early = ten_tracks(x, boosts)
+        p_main, p_early = ten_tracks(x, boosts, needs)
         normal = vad = SpeechGate(p_main, x, silence)
         quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
         if early:
@@ -1306,7 +1306,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             rest = after_cut(st, sm, max(cut_until, last_end))   # 已经交出去的声音不再交第二遍（D-030L）
             if rest is not sm:
                 prev_end = max(prev_end, st + len(sm))   # PreRoll.deliveredTo：下一句往前补不越过已交出的地方（D-032L）
-                if rest is not None and len(rest) > min_len and not (TAIL_ON and beside_tail(sm, len(rest))):
+                if rest is not None and len(rest) > min_len and not (TAIL_ON and needs[max(now[0] // 512 - 1, 0)] <= AutoGain.MAX and beside_tail(sm, len(rest))):
                     at = st + len(sm) - len(rest)
                     fr1 = seam_from(at)
                     segs.append(np.concatenate([x[fr1:at], rest]) if fr1 < at else rest)

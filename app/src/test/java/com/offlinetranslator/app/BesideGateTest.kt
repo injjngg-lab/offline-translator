@@ -35,6 +35,15 @@ class BesideGateTest {
     }
 
     @Test
+    fun veryQuietRecordingIsLeftAlone() {
+        // 放大封顶还不够响：说话人自己轻下去 20 dB 也照样听；一恢复正常音量又管
+        val g = BesideGate()
+        repeat(30) { g.threshold(0.9f, FloatArray(512) { 0.1f }, 0.3f, true) }
+        repeat(40) { assertEquals(0.3f, g.threshold(0.6f, FloatArray(512) { 0.01f }, 0.3f, true), 0f) }
+        assertEquals(BesideGate.STRICT, g.threshold(0.6f, FloatArray(512) { 0.01f }, 0.3f), 0f)
+    }
+
+    @Test
     fun softerOrAloneIsNormal() {
         assertEquals(0, strict(Part(30, 0.9f, 0.1f), Part(40, 0.6f, 0.03f)).count { it })
         assertEquals(0, strict(Part(200, 0.6f, 0.001f)).count { it })
