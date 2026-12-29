@@ -318,10 +318,12 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     return rec
 
 
-# 实验：识别前在一段录音前后各补 EDGE_PAD 秒静音（E2E_EDGE_PAD=0.3；E2E_EDGE_PAD_ALL=1 对所有 sherpa 模型）
-EDGE_PAD = float(os.environ.get("E2E_EDGE_PAD", "0"))
-EDGE_PAD_ALL = os.environ.get("E2E_EDGE_PAD_ALL") == "1"
-EDGE_PAD_PACKS = set()
+# D-002HM 识别前在一段录音前后各补 EDGE_PAD 秒静音（App: asr/EdgePad.kt）：印地语 IndicConformer 遇到开头没有静音的录音会整段吐空。
+# 只给量过受影响的模型补；E2E_EDGE_PAD=0 关掉做对照，E2E_EDGE_PAD_ALL=1 对所有 sherpa 模型补（查别的模型受不受影响），
+# E2E_EDGE_PAD_SIDE=head/tail 只补一头（实验）
+EDGE_PAD = float(os.environ.get("E2E_EDGE_PAD") or "0.3")
+EDGE_PAD_ALL = os.environ.get("E2E_EDGE_PAD_ALL") == "1" and bool(os.environ.get("E2E_EDGE_PAD"))
+EDGE_PAD_PACKS = {M_INDIC_HI}
 _edge_pad = set()
 
 
@@ -591,7 +593,8 @@ def decode(rec, wav):
 def _decode(rec, wav):
     if id(rec) in _edge_pad:
         z = np.zeros(int(EDGE_PAD * SR), np.float32)
-        wav = np.concatenate([z, np.asarray(wav, np.float32), z])
+        side = os.environ.get("E2E_EDGE_PAD_SIDE", "both")
+        wav = np.concatenate([z if side != "tail" else z[:0], np.asarray(wav, np.float32), z if side != "head" else z[:0]])
     s = rec.create_stream()
     s.accept_waveform(SR, wav)
     rec.decode_stream(s)
