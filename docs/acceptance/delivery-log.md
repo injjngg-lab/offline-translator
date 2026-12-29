@@ -4889,3 +4889,17 @@
 - 男女声跟“我的性别”（12-28，第八批合入后接；`tts/TtsVoice`，单元测试 `TtsVoiceTest.newVoicesFollowGender`）：只管念给对方听的那一边，和耳机线对 Supertonic 的做法一致。英语：没填/女 af_heart，男 am_michael；越南语：没填/男 hai_dang（盲听时的声音），女 ngoc_huyen；泰语：填了男并且下载了可选男声包才用 Vachana，其余 MakHam 女声。没填性别的用户听到的和之前一样。
 - 数字怎么念（12-28，每语 80 句数字句，`test-records/tts-compare/tts-compare-number-reading.md`）：原样念 → 先用 NumberSpoken 写成读法，数字全对的句子 英语 89→96%、越南语 98→100%、泰语女声 70→76%、泰语男声 59→66%。三种语言都是先写成读法更准，所以新模型也照耳机线的做法先过 NumberSpoken，不跳过（原来以为新模型自带读法就够，量了不是）。泰语数字仍是短板，留下一轮。
 - 状态：四种语言都已接完，已并上最新主开发分支（第八批）；并完后重走检查→快测→完整测试，结果见下。
+
+## D-001DC 2026-12-29 · 各语言代码互相独立：结构约定 + 接口 + 第一批搬迁（让各语言代码互相独立 / claude/project-thread-cn9rfq）
+
+- 起因：用户 12-29“注意各语言直接解耦，考虑之后的更改，维护，免得麻烦”；补充“可以共用的资源，别重复复制，像模型什么的是不是有的能共用”（都确认了协调者的复述）。
+- 对应要求：R120（新）、R32★（按语言选模型）、R114（语言管理：共用模型只下一次、没人用才删）、R91（先检查→快测→完整测）。
+- 现状（开工时量的）：公共代码里写死某种语言的 `Lang.XX` 引用 449 处、38 个文件，大头 SpeechRecognizer 109、Translators、TurnWindow 27、ModelCatalog；新语言要改 core/Lang.kt 里 20 段 `when`。11 条语言线正在并行，其中 5 条的在途 PR 都在改 Translators/SpeechRecognizer/SpokenNumbers/ModelCatalog。
+- 资料与取舍：常见做法是“每种语言一个插件/策略对象 + 一个登记处”，公共流程只调接口（多语语音翻译系统、Firefox 本地翻译的语言包、sherpa-onnx 按模型类型分配置都是这个思路）。不做成每种语言一个 Gradle 子模块：编译慢、CI 时间翻倍，收益只是“编译期隔离”，用目录+检查脚本就能拦住。
+- 交付物与通过条件：
+  1. `lang/LangModule.kt`（接口，每个钩子带默认值）、`lang/Langs.kt`（登记处，没登记的新语言不闪退）、`lang/<代码>/` 11 种语言各一个模块。通过：G-unit 编译 + `LangModulesTest`。
+  2. 第一批搬迁、行为不变：对方按钮文字（原 core/Lang.kt 20 段 when，逐字生成）、停顿默认值（原 PauseDefaults）、送翻译前清理（原 Translators.forMt）、朗读读法和朗读模型语言代码（原 Speaker.spoken/supertonicLang）；新开钩子 afterAsr（识别所有出口最后一道）、afterMt（译文显示前）默认不改。通过：`LangModulesTest` 逐项核对和搬前相同；整机测试、真实模型测试不比合前差。
+  3. 约定文档 `docs/lang/README.md`（目录、接口、共用资源只存一份、新加语言动哪几处、测试一语一套、搬迁节奏）；检查脚本 `tests/acceptance/lang_coupling.py`（基线 `docs/lang/coupling-baseline.json`；现在提醒模式，第一批搬迁合入后改硬拦；同一模型文件定义两次直接失败），接进验收流水线。
+  4. 通知 7 条语言线照新结构放代码；已有语言剩下的分支等在途 PR 合入后分批搬，每批先和在改同一文件的线对好。
+- 本轮提速（R29）：这轮只动结构、不改识别翻译逻辑，没有提速项（如实写）；朗读读法、清理从 `when` 改成查表一次，耗时不变。
+- 门禁证据：待填（草稿 PR 编译+单测后补）。
