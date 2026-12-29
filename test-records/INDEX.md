@@ -4,7 +4,9 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-28 20:42 | ja-chain-d001jp（本机） | [d001jp-report.md](ja-chain-d001jp/d001jp-report.md) | 报告 | 10 KB |
+| 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d001jp-report.md](ja-chain-d001jp/d001jp-report.md) | 报告 | 12 KB |
+| 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d002jp-ja-e2e-phone-route.jsonl.gz](ja-chain-d001jp/d002jp-ja-e2e-phone-route.jsonl.gz) | 记录 | 157 KB |
+| 2026-12-28 20:42 | ja-chain-d001jp（本机） | [d001jp-report.md@20261228T2042](ja-chain-d001jp/d001jp-report.md@20261228T2042)（旧版本） | 报告 | 10 KB |
 | 2026-12-28 20:42 | ja-chain-d001jp（本机） | [d002jp-ja-mt-plamo-context-full159.jsonl.gz](ja-chain-d001jp/d002jp-ja-mt-plamo-context-full159.jsonl.gz) | 记录 | 41 KB |
 | 2026-12-28 20:24 | ja-chain-d001jp（本机） | [d002jp-ja-mt-plamo-context.jsonl.gz](ja-chain-d001jp/d002jp-ja-mt-plamo-context.jsonl.gz) | 记录 | 57 KB |
 | 2026-12-28 20:24 | ja-chain-d001jp（本机） | [d002jp-ja-mt-plamo-kansai.jsonl.gz](ja-chain-d001jp/d002jp-ja-mt-plamo-kansai.jsonl.gz) | 记录 | 28 KB |
