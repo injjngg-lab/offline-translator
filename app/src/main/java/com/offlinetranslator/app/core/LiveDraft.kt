@@ -273,14 +273,18 @@ class LiveDraft(
         val kept = out.takeWhile { it.second != null }.size
         if (!withTail || kept == out.size || tailSource.isEmpty() || tailTranslation.isEmpty()) return out
         val rest = out.drop(kept).map { it.first }
-        if (rest.flatMap { bare(it) } != bare(tailSource) || innerPunct(rest.joinToString(" ")) != innerPunct(tailSource)) return out
+        if (rest.flatMap { bare(it) } != bare(tailSource) || innerPunct(rest.joinToString(" ")) != innerPunct(tailSource) ||
+            asks(rest.joinToString(" ")) != asks(tailSource)) return out
         return out.take(kept) + (rest.joinToString(if (from.code in LiveCaption.CHAR_LANGS) "" else " ") to tailTranslation)
     }
 
     private fun bare(t: String) = LiveCaption.tokens(t, from.code).map { LiveCaption.key(it) }.filter { it.isNotEmpty() }
 
-    /** 字一样、句中的标点也一样（句末的不算）才沿用草稿译文 */
-    private fun sameText(a: String, b: String) = bare(a) == bare(b) && innerPunct(a) == innerPunct(b)
+    /**
+     * 字一样、句中的标点也一样才沿用草稿译文。句末的标点一般不算，但一边是问号、一边不是要算（D-001VN）：
+     * 越南语草稿不带标点、定稿补了标点，“…không”草稿译成陈述句，定稿是“…không?”，沿用就把问句丢了。
+     */
+    private fun sameText(a: String, b: String) = bare(a) == bare(b) && innerPunct(a) == innerPunct(b) && asks(a) == asks(b)
 
     /**
      * I1（12-27）：接着已上屏的草稿译文往下翻。返回（已固定的原文，已固定的译文）：调用方把它当固定开头交给小模型，
@@ -333,6 +337,9 @@ class LiveDraft(
          * “because he isn't, a young dancer”（多一个逗号）翻成“他不是，只是个年轻的舞者”，准确版去掉了逗号，
          * 可字一样就沿用了草稿译文，否定被翻反。逗号会改意思（D-012E 同类），标点不同就重翻。
          */
+        /** 这段话是不是以问号收尾（后面跟着引号、括号也算） */
+        fun asks(t: String): Boolean = t.trim().trimEnd('"', '”', '’', '\'', ')', '）', '」', '』').let { it.endsWith("?") || it.endsWith("？") }
+
         fun innerPunct(t: String): String = PUNCT.findAll(DECIMAL.replace(END.replace(t.trim(), ""), "")).joinToString("") {
             when (it.value) { "，", "、" -> ","; "；" -> ";"; "：" -> ":"; "。" -> "."; "！" -> "!"; "？" -> "?"; else -> it.value }
         }

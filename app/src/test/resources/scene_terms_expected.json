@@ -8326,7 +8326,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "저기요",
+    "打扰一下"
+   ]
+  ],
   "mix": "저기요, 이 근처에 약국 있어요?",
   "probe": "",
   "missing": []
@@ -8356,7 +8361,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "치킨",
+    "炸鸡"
+   ]
+  ],
   "mix": "여기 치킨 세트 하나랑 콜라 두 잔 주세요.",
   "probe": "",
   "missing": []
@@ -8366,7 +8376,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "덜 맵게 해",
+    "做得不那么辣"
+   ]
+  ],
   "mix": "이거 많이 매워요? 제가 매운 걸 잘 못 먹어서요. 덜 맵게 해 주실 수 있어요?",
   "probe": "",
   "missing": []
@@ -8466,7 +8481,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "기사님",
+    "司机师傅"
+   ]
+  ],
   "mix": "기사님, 서울역까지 가 주세요. 좀 급해요.",
   "probe": "",
   "missing": []
@@ -8776,7 +8796,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "원 플러스 원",
+    "买一送一"
+   ]
+  ],
   "mix": "어 이거 이거 원 플러스 원 맞아요 아니 계산이 두 개 다 찍혔는데",
   "probe": "",
   "missing": []
@@ -8876,7 +8901,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "기사님",
+    "司机师傅"
+   ]
+  ],
   "mix": "기사님, 저 편의점 앞에서 세워 주세요.",
   "probe": "",
   "missing": []
@@ -9451,7 +9481,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "원 플러스 원",
+    "买一送一"
+   ]
+  ],
   "mix": "이거 원 플러스 원 맞아요? 계산할 때 하나 값만 나가는 거죠?",
   "probe": "",
   "missing": []
@@ -9491,7 +9526,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "기사님",
+    "司机师傅"
+   ]
+  ],
   "mix": "기사님 저 앞 편의점에서 세워 주세요",
   "probe": "",
   "missing": []
@@ -9741,7 +9781,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "내가 쏠게",
+    "我请客"
+   ]
+  ],
   "mix": "오늘은 내가 쏠게. 저번에 네가 샀잖아.",
   "probe": "",
   "missing": []
@@ -9966,7 +10011,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "기사님",
+    "司机师傅"
+   ]
+  ],
   "mix": "기사님, 저 앞 육교 지나서 세워 주세요.",
   "probe": "",
   "missing": []
@@ -10181,7 +10231,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "기사님",
+    "司机师傅"
+   ]
+  ],
   "mix": "수리 기사님이 내일 오전에 오신대요. 집에 계실 수 있어요?",
   "probe": "",
   "missing": []
@@ -10291,7 +10346,12 @@
   "src": "ko",
   "tgt": "zh",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "덜 맵게 해",
+    "做得不那么辣"
+   ]
+  ],
   "mix": "국물 없이 비벼 먹는 걸로 하나, 덜 맵게 해 주세요.",
   "probe": "",
   "missing": []
@@ -10471,7 +10531,12 @@
   "src": "zh",
   "tgt": "ko",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "师傅",
+    "기사님"
+   ]
+  ],
   "mix": "师傅，前面路口停一下就行，我在那儿下。",
   "probe": "",
   "missing": []
@@ -11466,7 +11531,12 @@
   "src": "zh",
   "tgt": "ko",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "师傅",
+    "기사님"
+   ]
+  ],
   "mix": "师傅，前面堵得厉害，要不从小路绕一下？",
   "probe": "",
   "missing": []
@@ -11961,7 +12031,12 @@
   "src": "zh",
   "tgt": "ko",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "双床房",
+    "트윈룸"
+   ]
+  ],
   "mix": "呃我订的是那个，双床房，对，两张床的那种",
   "probe": "",
   "missing": []
@@ -11971,7 +12046,12 @@
   "src": "zh",
   "tgt": "ko",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "师傅",
+    "기사님"
+   ]
+  ],
   "mix": "师傅，前面那个路口靠边停就行，我在那儿下。",
   "probe": "",
   "missing": []
@@ -12116,7 +12196,12 @@
   "src": "zh",
   "tgt": "ko",
   "scene": [],
-  "merged": [],
+  "merged": [
+   [
+    "师傅",
+    "기사님"
+   ]
+  ],
   "mix": "师傅，卫生间的下水道堵了，水半天下不去。",
   "probe": "",
   "missing": []
@@ -24707,6 +24792,906 @@
   "missing": []
  },
  {
+  "text": "내일 아침 일곱 시 반에 만나요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "내일 아침 일곱 시 반에 만나요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "오후 세 시에 회의가 있어요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "오후 세 시에 회의가 있어요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "이거 삼만 오천 원이에요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "이거 삼만 오천 원이에요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "열두 시까지 와 주세요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "열두 시까지 와 주세요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "이십 분만 기다려 주세요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "이십 분만 기다려 주세요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "버스는 십오 분마다 와요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "버스는 십오 분마다 와요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "우리 다섯 명이에요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "우리 다섯 명이에요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "사과 세 개 주세요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "사과 세 개 주세요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "방 번호는 칠백이 호예요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "방 번호는 칠백이 호예요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "비행기가 밤 열한 시 사십 분에 도착해요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "비행기가 밤 열한 시 사십 분에 도착해요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "이 셔츠 만 이천 원이에요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "이 셔츠 만 이천 원이에요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "오월 십육 일에 출발해요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "오월 십육 일에 출발해요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "표 두 장 주세요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "표 두 장 주세요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "새벽 두 시에 일어났어요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "새벽 두 시에 일어났어요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "백오십 미터 직진하세요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "백오십 미터 직진하세요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "하루에 세 번 드세요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "하루에 세 번 드세요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "지금 아홉 시 십 분이에요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "지금 아홉 시 십 분이에요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "체크아웃은 열한 시예요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "체크아웃은 열한 시예요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "이 호텔 하룻밤에 십이만 원이에요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "이 호텔 하룻밤에 십이만 원이에요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "사십오 번 버스 타세요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "사십오 번 버스 타세요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "저는 스물아홉 살이에요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "저는 스물아홉 살이에요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "한 시간 반 걸려요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "한 시간 반 걸려요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "이천이십육 년에 왔어요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "이천이십육 년에 왔어요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "육 층으로 올라가세요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "육 층으로 올라가세요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "커피 두 잔하고 케이크 한 조각이요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "커피 두 잔하고 케이크 한 조각이요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "할인해서 구천구백 원이에요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "할인해서 구천구백 원이에요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "오전 열 시 반에 체크인 가능해요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "오전 열 시 반에 체크인 가능해요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "삼 일 동안 머물 거예요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "삼 일 동안 머물 거예요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "기차는 여덟 시 오 분에 떠나요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "기차는 여덟 시 오 분에 떠나요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "밤 열 시에 문을 닫아요",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "밤 열 시에 문을 닫아요",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "明日の朝七時半に出発します",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "明日の朝七時半に出発します",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "午後三時に会議があります",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "午後三時に会議があります",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "これは三千五百円です",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "これは三千五百円です",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "十二時までに来てください",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "十二時までに来てください",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "二十分だけ待ってください",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "二十分だけ待ってください",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "バスは十五分おきに来ます",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "バスは十五分おきに来ます",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "五人です",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "五人です",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "りんごを三つください",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "りんごを三つください",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "部屋番号は七百二号室です",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "部屋番号は七百二号室です",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "飛行機は夜十一時四十分に着きます",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "飛行機は夜十一時四十分に着きます",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "このシャツは一万二千円です",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "このシャツは一万二千円です",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "五月十六日に出発します",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "五月十六日に出発します",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "チケットを二枚ください",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "チケットを二枚ください",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "朝四時に起きました",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "朝四時に起きました",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "百五十メートルまっすぐ行ってください",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "百五十メートルまっすぐ行ってください",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "一日三回飲んでください",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "一日三回飲んでください",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "今九時十分です",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "今九時十分です",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "チェックアウトは十一時です",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "チェックアウトは十一時です",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "このホテルは一泊二万八千円です",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "このホテルは一泊二万八千円です",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "四十五番のバスに乗ってください",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "四十五番のバスに乗ってください",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "私は二十九歳です",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "私は二十九歳です",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "一時間半かかります",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "一時間半かかります",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "二〇二六年に来ました",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "二〇二六年に来ました",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "六階に上がってください",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "六階に上がってください",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "コーヒー二杯とケーキ一つ",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "コーヒー二杯とケーキ一つ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "割引で九百八十円です",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "割引で九百八十円です",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "午前十時半からチェックインできます",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "午前十時半からチェックインできます",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "三日間泊まります",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "三日間泊まります",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "電車は八時五分に出ます",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "電車は八時五分に出ます",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "夜十時に閉まります",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "夜十時に閉まります",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ມື້ອື່ນເຈັດໂມງເຊົ້າເຄິ່ງພົບກັນ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ມື້ອື່ນເຈັດໂມງເຊົ້າເຄິ່ງພົບກັນ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ບ່າຍສາມໂມງມີປະຊຸມ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ບ່າຍສາມໂມງມີປະຊຸມ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ອັນນີ້ສາມສິບຫ້າພັນກີບ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ອັນນີ້ສາມສິບຫ້າພັນກີບ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ລໍຖ້າຊາວນາທີ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ລໍຖ້າຊາວນາທີ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ລົດເມມາທຸກໆສິບຫ້ານາທີ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ລົດເມມາທຸກໆສິບຫ້ານາທີ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ພວກເຮົາມີຫ້າຄົນ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ພວກເຮົາມີຫ້າຄົນ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຂໍໝາກໂປມສາມໜ່ວຍ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຂໍໝາກໂປມສາມໜ່ວຍ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຫ້ອງເບີເຈັດຮ້ອຍສອງ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຫ້ອງເບີເຈັດຮ້ອຍສອງ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຍົນຈະຮອດສີ່ທຸ່ມສີ່ສິບນາທີ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຍົນຈະຮອດສີ່ທຸ່ມສີ່ສິບນາທີ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ເສື້ອໂຕນີ້ແສນສອງໝື່ນກີບ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ເສື້ອໂຕນີ້ແສນສອງໝື່ນກີບ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຂໍປີ້ສອງໃບ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຂໍປີ້ສອງໃບ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຕື່ນຕີຫ້າ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຕື່ນຕີຫ້າ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຍ່າງຊື່ໄປໜຶ່ງຮ້ອຍຫ້າສິບແມັດ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຍ່າງຊື່ໄປໜຶ່ງຮ້ອຍຫ້າສິບແມັດ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ກິນມື້ລະສາມເທື່ອ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ກິນມື້ລະສາມເທື່ອ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຕອນນີ້ເກົ້າໂມງສິບນາທີ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຕອນນີ້ເກົ້າໂມງສິບນາທີ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ເຊັກເອົ້າສິບເອັດໂມງ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ເຊັກເອົ້າສິບເອັດໂມງ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ໂຮງແຮມນີ້ຄືນລະສາມແສນກີບ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ໂຮງແຮມນີ້ຄືນລະສາມແສນກີບ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຂີ່ລົດເມສາຍສີ່ສິບຫ້າ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຂີ່ລົດເມສາຍສີ່ສິບຫ້າ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຂ້ອຍອາຍຸຊາວເກົ້າປີ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຂ້ອຍອາຍຸຊາວເກົ້າປີ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ໃຊ້ເວລາໜຶ່ງຊົ່ວໂມງເຄິ່ງ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ໃຊ້ເວລາໜຶ່ງຊົ່ວໂມງເຄິ່ງ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຂ້ອຍມາປີສອງພັນຊາວຫົກ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຂ້ອຍມາປີສອງພັນຊາວຫົກ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຂຶ້ນໄປຊັ້ນຫົກ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຂຶ້ນໄປຊັ້ນຫົກ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ກາເຟສອງຈອກ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ກາເຟສອງຈອກ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຫຼຸດລາຄາແລ້ວເຫຼືອເກົ້າພັນເກົ້າຮ້ອຍກີບ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຫຼຸດລາຄາແລ້ວເຫຼືອເກົ້າພັນເກົ້າຮ້ອຍກີບ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ເຊັກອິນໄດ້ສິບໂມງເຄິ່ງ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ເຊັກອິນໄດ້ສິບໂມງເຄິ່ງ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຈະພັກສາມມື້",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຈະພັກສາມມື້",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ລົດໄຟອອກແປດໂມງຫ້ານາທີ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ລົດໄຟອອກແປດໂມງຫ້ານາທີ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ສອງທຸ່ມເຄິ່ງໄປກິນເຂົ້າ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ສອງທຸ່ມເຄິ່ງໄປກິນເຂົ້າ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຕີສອງແລ້ວຍັງບໍ່ນອນ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຕີສອງແລ້ວຍັງບໍ່ນອນ",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ຫົກໂມງແລງກັບບ້ານ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ຫົກໂມງແລງກັບບ້ານ",
+  "probe": "",
+  "missing": []
+ },
+ {
   "text": "我们下午五点在酒店门口见。",
   "src": "zh",
   "tgt": "en",
@@ -26629,6 +27614,16 @@
   "scene": [],
   "merged": [],
   "mix": "Good girl.",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "ພວກເຮົາໄປທ່ຽວທົ່ງໄຫຫີນ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": [],
+  "mix": "ພວກເຮົາໄປທ່ຽວທົ່ງໄຫຫີນ",
   "probe": "",
   "missing": []
  },
