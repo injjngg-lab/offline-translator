@@ -44,8 +44,14 @@ def agree(main, check):
     return lcs(a, words(check)) / len(a)
 
 
-def ghost(main, check):
-    return agree(main, check) < MIN_AGREE
+def says_english(lid):
+    """SenseVoice 的语种标签（“<|en|>”这种）是不是英语"""
+    return lid is not None and re.sub(r"[<|>]", "", lid).strip().lower() == "en"
+
+
+def ghost(main, check, lid=None):
+    """D-028E：两边对不上、而且 SenseVoice 不说是英语（lid=None 表示没判）才当没听清"""
+    return agree(main, check) < MIN_AGREE and not says_english(lid)
 
 
 CASES = [
@@ -62,13 +68,25 @@ CASES = [
     ("The only people watching were like friends and family.", "Young, highly streamers."),
 ]
 
+# D-028E：带 SenseVoice 语种标签的（12-29 真机 92d7847 小声外放：小模型认不出、SenseVoice 判英语 → 留下；背景中文 → 照旧拦）
+LID_CASES = [
+    ("She quit because her managers were actively pressuring her.", "", "<|en|>"),
+    ("Suggested private photos of herself.", "suggested a result.", "<|en|>"),
+    ("Okay, let me get the time. Let me get the time.", "", "<|zh|>"),
+    ("The big screen is on.", "", "<|zh|>"),
+    ("Wikipedia promising new world in vain.", "Social media process people.", None),
+    ("Figure that out.", "So figure that out.", "<|zh|>"),
+    ("I was about to say something.", "", "<|EN|>"),
+]
+
 
 def gen():
     out = {"MIN_AGREE": MIN_AGREE, "cases": [{"main": m, "check": c, "agree": round(agree(m, c), 6), "ghost": ghost(m, c)}
-                                             for m, c in CASES]}
+                                             for m, c in CASES],
+           "lid_cases": [{"main": m, "check": c, "lid": l, "english": says_english(l), "ghost": ghost(m, c, l)} for m, c, l in LID_CASES]}
     p = Path(__file__).resolve().parents[2] / "app/src/test/resources/en_ghost_expected.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print("写好", p.name, len(CASES), "条")
+    print("写好", p.name, len(CASES) + len(LID_CASES), "条")
 
 
 def wer(r, h):

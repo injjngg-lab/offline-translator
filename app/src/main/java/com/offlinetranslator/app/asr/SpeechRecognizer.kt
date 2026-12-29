@@ -388,7 +388,7 @@ class SpeechRecognizer(
             val (text, how) = SeamMerge.trimHead(prev, fixZh(cleanup(r.text, lang), lang, pack), lead.toFloat() / AudioCapture.SAMPLE_RATE)
             // 对不上：不知道多带的 2 秒里是哪几个词，留着会重复一截，只听这一段再认一次（真机切口约五分之一对不上）
             if (how == "plain") { check?.cancel(true); return recognize(lang, core) }
-            return if (ghostEn(text, check)) "" else text
+            return if (ghostEn(text, check, core)) "" else text
         }
         val r = decode(pack, before + core + after, lang)
         AsrStatus.set(lang.label, pack.title, null)
@@ -562,7 +562,7 @@ class SpeechRecognizer(
         if (ghostZh(pack, r.text, x)) return ""
         // I3：越南语快速档只出一个没意思的语气词、又占了很长一段 → 多半是噪声（见 [VnGhost]）
         if (pack.id == ModelCatalog.ASR_VI.id && VnGhost.isGhost(r.text, x.size.toDouble() / AudioCapture.SAMPLE_RATE)) return ""
-        if (ghostEn(r.text, check)) return ""
+        if (ghostEn(r.text, check, orig)) return ""
         // G2：泰语识别不出空格，按录音里的停顿补上，翻译才断得开句（见 [ThaiSpacer]）
         val text = if (pack.id == ModelCatalog.ASR_TH.id) ThaiSpacer.spaced(r.tokens, r.timestamps, x) ?: r.text else r.text
         return fixZh(cleanup(text, lang), lang, pack)
@@ -575,16 +575,29 @@ class SpeechRecognizer(
      * 真机（12-28 b70b46e）一段 15–30 秒的话小模型要 0.2 秒上下，先后跑会把识别拖慢这么多 → 改成和主模型同时跑（[ghostCheckStart]），
      * 等主模型出完再取小模型的结果，耗时约等于两者里慢的那个（主模型）；也不再把“上一次用的模型”记成小模型（以前耗时行会写错）。
      */
-    private fun ghostEn(text: String, check: java.util.concurrent.Future<String>?): Boolean {
+    private fun ghostEn(text: String, check: java.util.concurrent.Future<String>?, orig: FloatArray? = null): Boolean {
         if (check == null) return false
         if (EnGhost.words(text).isEmpty()) { check.cancel(true); return false }
         return runCatching {
             val heard = check.get(5, java.util.concurrent.TimeUnit.SECONDS)
-            val g = EnGhost.ghost(text, heard)
+            // D-028E：对不上时再让 SenseVoice 判语种，说是英语就留下（很小声时小模型常整段认不出，真话被丢）
+            val lid = if (EnGhost.ghost(text, heard) && orig != null) ghostLid(orig) else null
+            val g = EnGhost.ghost(text, heard, lid)
             EnGhost.note(text, heard, g)
-            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, heard))}")
+            if (!g && lid != null) { EnGhost.kept++; Log.i("EnGhost", "小模型对不上（${"%.2f".format(EnGhost.agree(text, heard))}），SenseVoice 判英语，留下") }
+            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, heard))}，SenseVoice 判 ${lid ?: "没判"}")
             g
         }.getOrDefault(false)
+    }
+
+    /** SenseVoice 判这段是什么语言（不限定语种那份，草稿和判语种本来就用它）；没下载或出错返回 null */
+    private fun ghostLid(x: FloatArray): String? {
+        val sv = ModelCatalog.ASR_SENSEVOICE
+        if (!models.isInstalled(sv)) return null
+        return runCatching {
+            val r = if (separateDraft) draftLock.withLock { decodeOnce(draftRecognizer(sv, null), x) } else decodeOnce(recognizerFor(sv, null), x)
+            if (isNoSpeechTag(r.lang)) null else r.lang
+        }.getOrNull()
     }
 
     /** 要复核就先在主线程拿好小模型识别器（识别器缓存不是线程安全的），再交给后台线程解码；不用复核返回 null */
