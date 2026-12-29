@@ -4,7 +4,7 @@ name: 一种语言 ↔ 中文在 App 里整条链路（模拟器）
 # 改 tests/ci/run-lang-chain.txt 触发（第一行非注释写语言代码，可空格分隔写几种）。别的语言线把自己的分支加进下面的列表就能用。
 on:
   push:
-    branches: [ claude/project-thread-vhbwuo ]
+    branches: [ claude/project-thread-vhbwuo, claude/project-thread-j6urjr ]
     paths: [ 'tests/ci/run-lang-chain.txt' ]
   workflow_dispatch:
     inputs:
