@@ -126,27 +126,27 @@ HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tok
 
 def hf_inc(name):
     """HF 候选要下的文件（Cohere 是 encoder/decoder.onnx + 外置权重 .data，没有 joiner）"""
-    if name == M_XM_ZH:
-        return [r"^ctc\.onnx$", r"^data/tokens\.txt$"]
+    if name == M_XM_ZH:   # 12-29：HF 上游包现在解出来整句只剩“because”，改从 App 同一份 release 取（见 finish_pack），这里只拿说明文件
+        return [r"^README\.md$"]
     return HF_INC_COHERE if name in COHERE_HF_CANDS else HF_INC
 
 
 def finish_pack(name, d):
-    """下完以后还要加工的包（工作流和本地都调）：小米特大压缩 + 减少漏字，再把标点模型放进同一目录"""
+    """下完以后还要加工的包（工作流和本地都调）：小米特大直接取 App 用的同一份（release asr-zh-xiaomi-b1：按通道 int8 +
+    “不出字”减 1 + 标点模型）。12-29 起 HF 上游 pkufool/zipformer-xlarge 自己现压的包整句只出“because”（云端运行 52493383461），
+    不再从 HF 现压，测的也正好是手机上那一份。"""
     d = Path(d)
-    if name != M_XM_ZH or not (d / "ctc.onnx").exists():
+    if name != M_XM_ZH:
         return
-    import io
-    import tarfile
     import urllib.request
-    import ctc_pack
-    ctc_pack.pack(d / "ctc.onnx", d, 1.0)
-    (d / "ctc.onnx").unlink()
-    raw = urllib.request.urlopen(f"{K2_PUNCT}/{PUNCT_ZH}.tar.bz2", timeout=600).read()
-    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:bz2") as t:
-        (d / "punct.int8.onnx").write_bytes(t.extractfile(f"{PUNCT_ZH}/model.int8.onnx").read())
-    import zh_punct
-    zh_punct.write_vocab(d / "punct.int8.onnx", d / "punct-vocab.txt")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "ctc.onnx").unlink(missing_ok=True)
+    base = f"{E2E_RELEASE.rsplit('/', 1)[0]}/asr-zh-xiaomi-b1"
+    for f in ("ctc.int8.onnx", "tokens.txt", "punct.int8.onnx", "punct-vocab.txt"):
+        if not (d / f).exists():
+            with urllib.request.urlopen(f"{base}/{f}", timeout=900) as r, open(d / f, "wb") as o:
+                while chunk := r.read(1 << 20):
+                    o.write(chunk)
 
 
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
