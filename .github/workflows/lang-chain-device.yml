@@ -1,0 +1,86 @@
+name: 一种语言 ↔ 中文在 App 里整条链路（模拟器）
+
+# R116：语言管理下载 → 识别 → 翻译 → 朗读 → 对话流程（含自动判断谁在说）→ 语言管理删除，见 LangChainDeviceTest。
+# 改 tests/ci/run-lang-chain.txt 触发（第一行非注释写语言代码，可空格分隔写几种）。别的语言线把自己的分支加进下面的列表就能用。
+on:
+  push:
+    branches: [ claude/project-thread-vhbwuo ]
+    paths: [ 'tests/ci/run-lang-chain.txt' ]
+  workflow_dispatch:
+    inputs:
+      langs: { description: '语言代码（空格分隔）', default: 'ru' }
+
+jobs:
+  chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - name: 清理磁盘空间
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 启用 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: 缓存第三方依赖
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/jniLibs
+            app/src/main/cpp/llama.cpp
+          key: deps-${{ hashFiles('scripts/fetch-deps.sh') }}
+      - run: ./scripts/fetch-deps.sh
+      - name: 编译模拟器版（x86_64）
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=x86_64
+      - name: 公共模型（和 App 同一个地址；这种语言自己的识别模型留给 App 的下载器去下）+ 真人录音
+        run: |
+          LANGS="${{ inputs.langs }}"; [ -n "$LANGS" ] || LANGS=$(grep -v '^#' tests/ci/run-lang-chain.txt | head -1)
+          echo "LANGS=$LANGS" >> "$GITHUB_ENV"
+          mkdir -p ci/models ci/testdata
+          for id in vad asr-sensevoice asr-zh-xiaomi asr-lid-whisper-base tts-supertonic mt-vnx-base; do
+            grep -P "^$id\t" tests/model_urls.txt | while IFS=$'\t' read -r _ url _; do
+              mkdir -p ci/models/$id; name=$(basename "$url"); echo "下载 $id: $name"
+              if [[ "$name" == *.tar.bz2 ]]; then curl -fsSL --retry 4 --retry-all-errors "$url" | tar xj -C ci/models/$id
+              else curl -fsSL --retry 4 --retry-all-errors -o "ci/models/$id/$name" "$url"; fi
+            done
+            touch ci/models/$id/.done
+          done
+          # App 只认自己下载时用的文件名
+          mv ci/models/mt-vnx-base/VoxNexus-MT-0.6B-Q4_0.gguf ci/models/mt-vnx-base/mt-vnx-0.6b-q4_0.gguf
+          mkdir -p ci/models/mt && gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O ci/models/mt/hy-mt3-1.8b.gguf && touch ci/models/mt/.done
+          # Whisper base 包里的未压缩版用不到，删掉省模拟器空间（App 解压后也会删）
+          find ci/models/asr-lid-whisper-base -name 'base-*.onnx' ! -name '*int8*' -delete; rm -rf ci/models/asr-lid-whisper-base/*/test_wavs
+          sudo apt-get install -y -qq sox > /dev/null
+          cp "$(ls ci/models/asr-sensevoice/*/test_wavs/zh.wav)" ci/testdata/zh.wav
+          for l in $LANGS; do
+            mkdir -p /tmp/real && gh release download speech-e2e -R ${{ github.repository }} -p "real-$l.tar.gz" -O - | tar xz -C /tmp/real
+            python3 tests/ci/lang_chain_clips.py /tmp/real $l ci/testdata 6
+          done
+          du -sh ci/models/* ci/testdata
+      - name: 在模拟器上跑
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 8192M
+          disk-size: 14G
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: for l in $LANGS; do ./tests/ci/run_lang_chain.sh $l || exit 1; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lang-chain-device
+          path: |
+            lang-chain-*.txt
