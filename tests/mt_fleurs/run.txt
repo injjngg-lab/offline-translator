@@ -189,7 +189,8 @@
 
 # fd1（12-29 D-001FD 法语、德语翻译第一轮快筛）：法↔中、德↔中。数据 all = FLEURS 新闻句 + 法/德日常、出行、播报、约会对话（人写，带中文参考）
 # + 亲密台词（成年人自愿）。各集每方向最多 200 句。候选：现用混元 1.8B（带上文）、混元 7B 去审查、VoxNexus 小模型、小米 MiLMMT-4B。贪心。
-label=fd1
+# label=fd1（12-29 已跑：q4g / 7B 去审查 / MiLMMT；vnx 那组因工具少语言代码失败，下面补跑）
+label=fd1v
 data=all
 langs=fr,de
-cfgs=q4g:200:ctx,hf-Hy-MT3-7B-heresyg:200:ctx,vnx-0.6bg:200:base,hf-MiLMMT-46-4Bg:200:milmmt
+cfgs=vnx-0.6bg:200:base
