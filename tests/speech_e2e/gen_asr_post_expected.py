@@ -127,6 +127,8 @@ def main():
                   "สวัสดี", "ສະບາຍດີ", "user", "User。", "language Chinese你好", "language Chinese", "３０ｶﾞ", "ー", "."]
         # D-001R：俄语纯噪声常出的单个字母、背景英语（ru 才去掉）
         texts += ["Д.", "П", "Yа", "Да.", "So who has some other useless matter", "Wi-Fi есть?", "Окей, Wi-Fi", "Ok"]
+        # D-004R：俄语念数字（电话号码、钟点、房间号、价钱）GigaAM 出阿拉伯数字，不能当噪声丢
+        texts += ["314-й кабинет.", "14:00", "0233921839", "500.", "5", "8 916 123-45-67"]
         cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
     pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
     codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]

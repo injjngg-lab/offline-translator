@@ -1418,8 +1418,8 @@ def drop_foreign(text, lang):
 def ru_noise_only(text):
     """D-001R（App: SpeechRecognizer.ruNoiseOnly）：俄语只有不到两个字母、或一半以上是拉丁字母 → 当没听清（GigaAM 纯噪声爱出单个字母/背景英语）"""
     letters = [c for c in text if c.isalpha()]
-    if len(letters) <= 1:
-        return True
+    if len(letters) <= 1:   # D-004R：带阿拉伯数字的（电话号码、钟点、房间号）不算噪声
+        return not any("0" <= c <= "9" for c in text) or any(("a" <= c <= "z") or ("A" <= c <= "Z") for c in letters)
     return sum(("a" <= c <= "z") or ("A" <= c <= "Z") for c in letters) * 2 > len(letters)
 
 

@@ -1151,10 +1151,12 @@ class SpeechRecognizer(
         /**
          * D-001R 俄语 GigaAM 听到纯噪声爱出东西：40 段纯噪声 36 段出字，多是单个字母（«Д»«П.»）或背景电视里的英语。
          * 整段只有不到两个字母、或一半以上字母是拉丁字母，就当没听清；这样 36 段降到 11 段（tests/speech_e2e/app_chain.py ru_noise_only）。
+         * D-004R：GigaAM 把数字直接写成阿拉伯数字，念电话号码、钟点、房间号（«314-й кабинет»«14:00»«0233921839»）字母不到两个，
+         * 以前整句被当成噪声丢掉（俄语整链路 2024 句里这类整句空了十几句）。带数字、又没有拉丁字母的不算噪声（纯噪声 141 段没有出过数字）。
          */
         fun ruNoiseOnly(text: String): Boolean {
             val letters = text.filter { it.isLetter() }
-            if (letters.length <= 1) return true
+            if (letters.length <= 1) return text.none { it in '0'..'9' } || letters.any { it in 'a'..'z' || it in 'A'..'Z' }
             return letters.count { it in 'a'..'z' || it in 'A'..'Z' } * 2 > letters.length
         }
 
