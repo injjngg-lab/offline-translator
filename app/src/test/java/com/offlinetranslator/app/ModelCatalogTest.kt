@@ -51,7 +51,9 @@ class ModelCatalogTest {
         // 阿拉伯语两档都用 Cohere Transcribe 2.0（加截断重解后方言对白、标准语朗读都最准，D-001A）
         // 12-22：Cohere 在 arm64 一加载就崩，阿拉伯语先退回 Omnilingual（AR_USE_COHERE=false）
         assertFalse(ModelCatalog.AR_USE_COHERE)
-        assertEquals(ModelCatalog.ASR_OMNI_300M, ModelCatalog.asrPackFor(Lang.AR, QualityTier.STANDARD))
+        // D-001AR（12-29）：标准档换 Cohere 2.0 Nano（和韩语、英语共用同一份包；同题 2226 句真人录音词错约为 Omnilingual 300M 的一半、还更快）
+        assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.AR, QualityTier.STANDARD))
+        assertEquals("共用的包只定义一次", "asr-cohere2-nano", ModelCatalog.asrPackFor(Lang.AR, QualityTier.STANDARD).id)
         assertEquals(ModelCatalog.ASR_OMNI_1B, ModelCatalog.asrPackFor(Lang.AR, QualityTier.HIGH))
         assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_AR_COHERE))
         assertEquals(listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt"),

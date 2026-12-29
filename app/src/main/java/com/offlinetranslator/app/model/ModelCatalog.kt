@@ -996,7 +996,7 @@ object ModelCatalog {
      * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。
      * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - D-001Y：韩语、老挝语两档主模型都是 TinyASR（韩语高质量档吵时仍换大号 Cohere）。
-     * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
+     * - 阿拉伯语标准档 = Cohere 2.0 Nano（D-001AR，和韩语、英语共用同一份包）；同题 2226 句真人录音词错约为 Omnilingual 300M 的一半、还更快。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
      * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
@@ -1012,7 +1012,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_300M
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
-            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
+            Lang.AR -> ASR_KO_COHERE_NANO   // D-001AR：和韩语、英语同一份 Nano（共用，不重复下载），language="ar"
             Lang.RU -> ASR_RU
         }
         QualityTier.HIGH -> when (lang) {

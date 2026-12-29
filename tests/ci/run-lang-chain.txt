@@ -1,3 +1,3 @@
 # 改这个文件触发 lang-chain-device.yml；第一行非注释是语言代码（可空格分隔）
-ru
-# D-004R 第 1 次
+ar
+# D-001AR 第 1 次：标准档换 Cohere 2.0 Nano 后
