@@ -33,6 +33,18 @@
   ],
   "ru": [
    "cyr"
+  ],
+  "es": [
+   "latin"
+  ],
+  "pt": [
+   "latin"
+  ],
+  "fr": [
+   "latin"
+  ],
+  "de": [
+   "latin"
   ]
  },
  "LEN_LIMITS": {
@@ -323,6 +335,72 @@
    "wrong_lang": null,
    "units_src": 2.0,
    "units_out": 1.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "Il fait très beau aujourd'hui, ça te dit d'aller à la plage ?",
+   "from": "zh",
+   "to": "fr",
+   "wrong_lang": null,
+   "units_src": 6.0,
+   "units_out": 14.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "今天天气很好",
+   "from": "zh",
+   "to": "de",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Entschuldigung, wo ist bitte die Toilette?",
+   "from": "zh",
+   "to": "de",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 6.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Perdone, ¿dónde está el baño?",
+   "from": "zh",
+   "to": "es",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们明天早上八点出发",
+   "out": "我们明天早上八点出发",
+   "from": "zh",
+   "to": "pt",
+   "wrong_lang": "other-script",
+   "units_src": 10.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "Où sont les toilettes, s'il vous plaît ?",
+   "out": "请问洗手间在哪里？",
+   "from": "fr",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 8.0,
    "length": null,
    "check": null
   }

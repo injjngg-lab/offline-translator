@@ -11,9 +11,11 @@ import org.junit.Test
 class LangTest {
     @Test
     fun fiveLanguagesWithUniqueCodes() {
-        assertEquals(listOf("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms", "ar", "ru"), Lang.entries.map { it.code })
+        assertEquals(listOf("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de"), Lang.entries.map { it.code })
         Lang.entries.forEach { assertEquals(it, Lang.fromCode(it.code)) }
-        assertNull(Lang.fromCode("fr"))
+        assertEquals(Lang.FR, Lang.fromCode("fr"))
+        assertEquals(Lang.DE, Lang.fromCode("de"))
+        assertNull(Lang.fromCode("xx"))
     }
 }
 

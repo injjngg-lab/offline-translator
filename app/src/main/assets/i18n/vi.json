@@ -1357,5 +1357,6 @@
  "收起翻回的意思": "Ẩn bản dịch ngược",
  "没翻出来，请再点一次": "Không dịch ngược được, hãy chạm lại",
  "语音识别：老挝语没听出字时再听一遍用": "Nhận dạng giọng nói: tiếng Lào (nghe lại khi không nhận ra chữ)",
- "模型许可见作者页面（Phonepadith/stt_laos_fastconformer_transducer_large），仅记录": "Giấy phép mô hình xem trang tác giả (Phonepadith/stt_laos_fastconformer_transducer_large), chỉ ghi nhận"
+ "模型许可见作者页面（Phonepadith/stt_laos_fastconformer_transducer_large），仅记录": "Giấy phép mô hình xem trang tác giả (Phonepadith/stt_laos_fastconformer_transducer_large), chỉ ghi nhận",
+ "语音识别：西班牙语 / 葡萄牙语 / 法语 / 德语（NVIDIA Parakeet TDT 0.6B v3）": "Nhận dạng giọng nói: tiếng Tây Ban Nha / Bồ Đào Nha / Pháp / Đức (NVIDIA Parakeet TDT 0.6B v3)"
 }

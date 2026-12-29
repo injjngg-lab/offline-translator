@@ -214,6 +214,17 @@ object ModelCatalog {
     /** 用 64 维梅尔特征的 NeMo 转写器包（GigaAM；CTC 版原生库按 is_giga_am 元数据自己设） */
     val NEMO_FEAT64 = setOf("asr-ru-gigaml2")
 
+    /**
+     * 西班牙语、葡萄牙语、法语、德语共用（12-29 四种语言先走通）：NVIDIA Parakeet TDT 0.6B v3（欧洲 25 种语言，int8，
+     * transducer：encoder / decoder / joiner，自带标点和大小写，自己判断是哪种语言，不用传语种）。sherpa-onnx 官方现成包。
+     * 官方 FLEURS 词错：西 3.45、葡 4.76、法 5.15、德 5.04。哪种语言有明显更好的专用模型，就在 [asrPackFor] 里单独换。
+     */
+    val ASR_PARAKEET_V3 = ModelPack(
+        "asr-parakeet-v3", trKey("语音识别：西班牙语 / 葡萄牙语 / 法语 / 德语（NVIDIA Parakeet TDT 0.6B v3）"), 640,
+        listOf(gh("asr-models", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", true)),
+        noteZh = trKey("模型许可 CC-BY-4.0"),
+    )
+
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
      * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
@@ -614,7 +625,7 @@ object ModelCatalog {
     )
 
     /** 老挝/印地/马来/阿拉伯语：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
-    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU)
+    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE)
 
     /**
      * 越南语、泰语：SenseVoice 也不认识，而且常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60% 被当成中文）。
@@ -631,7 +642,7 @@ object ModelCatalog {
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_ZH_XM.id -> AsrKind.ZIPFORMER_CTC
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id, ASR_PARAKEET_V3.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id, ASR_RU.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
@@ -997,6 +1008,7 @@ object ModelCatalog {
      * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - D-001Y：韩语、老挝语两档主模型都是 TinyASR（韩语高质量档吵时仍换大号 Cohere）。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
+     * - 西班牙语、葡萄牙语、法语、德语（12-29）两档先都用 [ASR_PARAKEET_V3]。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
      * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
@@ -1014,6 +1026,7 @@ object ModelCatalog {
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
             Lang.RU -> ASR_RU
+            Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
@@ -1027,6 +1040,7 @@ object ModelCatalog {
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
             Lang.RU -> ASR_RU_HQ
+            Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
         }
     }
 
@@ -1080,7 +1094,7 @@ object ModelCatalog {
         // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
         Lang.EN -> TTS_EN
         Lang.VI -> TTS_VI
-        Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
+        Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
         Lang.TH -> TTS_TH
         Lang.LO -> TTS_LO_MMS
