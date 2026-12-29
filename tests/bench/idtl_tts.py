@@ -6,6 +6,7 @@
 用法：python3 tests/bench/idtl_tts.py <id|tl> 朗读模型目录 识别模型目录 FLEURS清单.jsonl 输出目录 报告.md [线程数]
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -48,6 +49,10 @@ DIGITS = {
            "Ang number ko ay 09171234567.", "Sumakay ka ng bus number 46, bumaba ka pagkatapos ng 5 hinto.", "Sa 2026, 35 taong gulang na ako.",
            "I-download mo muna yung app, tapos mag-login ka gamit ang email.", "Na-move ang meeting sa 10:15 bukas ng umaga."],
 }[LANG]
+# 快测：IDTL_TTS_N=每类取几句（对话、书面各取这么多，数字句全留）；IDTL_TTS_ONLY=只跑名字里含这些字的候选（逗号分隔）
+_N = int(os.environ.get("IDTL_TTS_N", "0"))
+if _N:
+    DLG, READ = DLG[::max(1, len(DLG) // _N)][:_N], READ[::max(1, len(READ) // _N)][:_N]
 SENT = DLG + READ + DIGITS
 
 
@@ -99,6 +104,9 @@ CANDS = {}
 for k, v in BASE.items():
     CANDS[k] = v
     CANDS[k + " + 数字先写成读法"] = with_spoken(v)
+_ONLY = [x for x in os.environ.get("IDTL_TTS_ONLY", "").split(",") if x]
+if _ONLY:
+    CANDS = {k: v for k, v in CANDS.items() if any(x in k for x in _ONLY)}
 
 if LANG == "id":
     asr = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=anyfile(ASR, "*encoder*.onnx"), decoder=anyfile(ASR, "*decoder*.onnx"),
