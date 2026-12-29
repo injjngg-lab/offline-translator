@@ -515,17 +515,12 @@ class Speaker(
      * - Supertonic：单一音色 sid=0，用 extra["lang"] 指定语言；
      * - Piper 小雅（中文）、MMS（泰语、老挝语）：单说话人 sid=0，不需要 lang。
      */
-    /** 交给离线模型念的文字：阿拉伯语先把数字、编号里的字母展开成读法（Supertonic 念阿拉伯数字几乎全错，见 [ArabicSpoken]） */
-    private fun spoken(text: String, lang: Lang): String = when {
-        lang == Lang.AR -> ArabicSpoken.verbalize(text)
-        lang == Lang.RU -> RussianSpoken.verbalize(text)   // D-001R：数字先写成俄语词（数字句回听错 26.8→4.9%）
-        // D-008J：英中日韩越泰老挝先把数字（和编号里的字母）写成读法；老挝/泰 MMS 不写就整个不念（系统朗读不走这里）
-        lang.code in NumberSpoken.LANGS -> NumberSpoken.verbalize(text, lang.code)
-        else -> text
-    }
+    /** 交给离线模型念的文字（阿拉伯语、俄语、英中日韩越泰老挝的读法展开都在各自语言模块） */
+    // D-008J 等：各语言把数字（和编号里的字母）写成读法的规则在语言模块 ttsText 里；老挝/泰 MMS 不写就整个不念（系统朗读不走这里）
+    private fun spoken(text: String, lang: Lang): String = com.offlinetranslator.app.lang.Langs.of(lang).ttsText(text)
 
-    /** Supertonic 3 的语言代码：没有马来语，用发音最接近的印尼语（实测回听错误率 7.5%） */
-    private fun supertonicLang(lang: Lang): String = if (lang == Lang.MS) "id" else lang.code
+    /** Supertonic 3 的语言代码（马来语借印尼语等写在语言模块 ttsLangCode） */
+    private fun supertonicLang(lang: Lang): String = com.offlinetranslator.app.lang.Langs.of(lang).ttsLangCode
 
     private fun generationConfig(pack: ModelPack, lang: Lang, speed: Float): GenerationConfig =
         if (pack.id == ModelCatalog.TTS_SUPERTONIC.id) {
