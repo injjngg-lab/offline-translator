@@ -328,6 +328,20 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("enNoisyFast", false)
         set(v) = prefs.edit().putBoolean("enNoisyFast", v).apply()
 
+    /**
+     * R115（12-28）选了“英语（印度）”（选语言时和“英语”并排的一项，见 ui/EnVariant），默认不选（英语母语为主，R101★）。选了后标准档安静时也用 Cohere Nano：
+     * 印度口音实测（云端运行 52284543248）安静词错 电话对话 31.3→28.0、Svarah 14.8→9.2、CV 朗读 15.0→7.2；每段识别慢一些（实时率 0.035→0.13）。
+     * 用户 12-28：“一成也是好啊，先上更好的”。吵时照旧（大号 / 更快 Nano）。
+     */
+    var enIndianAccent: Boolean
+        get() = prefs.getBoolean("enIndianAccent", false)
+        set(v) { if (v != enIndianAccent) diagSetting("enIndianAccent", v.toString()); prefs.edit().putBoolean("enIndianAccent", v).apply() }
+
+    /** 常用语言里有没有“英语（印度）”（[com.offlinetranslator.app.ui.EnVariant]；模型和英语共用） */
+    var commonEnIndian: Boolean
+        get() = prefs.getBoolean("commonEnIndian", false)
+        set(v) = prefs.edit().putBoolean("commonEnIndian", v).apply()
+
     /** 英语识别（标准档）：自动 / 一律 VoxNexus / 一律 SenseVoice，见 [ModelCatalog.EnAsrMode]。默认自动 */
     var enAsrMode: ModelCatalog.EnAsrMode
         get() = prefs.getString("enAsrMode", null)?.let { runCatching { ModelCatalog.EnAsrMode.valueOf(it) }.getOrNull() }
@@ -404,6 +418,11 @@ class Settings(context: Context) {
      * 朗读时继续听（J1，D-015）：朗读期间不再暂停收音，用朗读声当参考消掉回声，对方在朗读时开口也不丢话。
      * 系统朗读引擎（拿不到声音数据）和“自动切换说话方”打开的按钮模式下仍然暂停。
      */
+    /** 吵的时候提示“拿近一点说”（[NearTalkHint]）；提示上点“不再提示”就关掉，设置里可再打开 */
+    var nearTalkHint: Boolean
+        get() = prefs.getBoolean("nearTalkHint", true)
+        set(v) = prefs.edit().putBoolean("nearTalkHint", v).apply()
+
     var listenWhileSpeaking: Boolean
         get() = prefs.getBoolean("listenWhileSpeaking", true)
         set(v) = prefs.edit().putBoolean("listenWhileSpeaking", v).apply()
