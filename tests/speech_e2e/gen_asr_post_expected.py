@@ -114,11 +114,11 @@ def main():
         "I bought an S nine T.", "Take the CA nine eight one flight", "my MU five-oh-seven is late", "It's an ET five T's battery",
     ]
     cleanup = []
-    for lang in ("zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar", "ru"):
+    for lang in ("zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de"):
         src = HERE / f"scripts/{lang}.jsonl"
         if not src.exists():
             src = ROOT / f"tests/asian4/scripts/{lang}.jsonl"
-        texts = [r["text"] for r in rows(src)][:60]
+        texts = [r["text"] for r in rows(src)][:60] if src.exists() else []   # 还没写台词的新语言只跑下面的通用句
         texts += [t.upper() for t in texts[:20]] + [t.lower() for t in texts[:10]]
         texts += ["<|en|><|NEUTRAL|>HELLO THERE<unk>", "嘘、 そんな した よ 、 OK sure", "  ", "ab",
                   "私のdからリアルミルクもどうぞ", "gは2つのみ!", "a型です、OKですか", "iPhoneとx線"]   # 12-22 真机日语单个小写字母
@@ -139,14 +139,16 @@ def main():
                 for last in (None, a, b):
                     pick.append({"code": c, "text": t, "a": a, "b": b, "last": last, "out": ac.pick_lang(c, t, a, b, last)})
     whisper = []
-    for a, b in [("zh", "hi"), ("zh", "ms"), ("zh", "lo"), ("en", "hi"), ("th", "ms"), ("hi", "ms"), ("zh", "ar"), ("en", "ar"), ("ar", "hi"), ("zh", "ru"), ("en", "ru"), ("ru", "ja")]:
-        for c in ["hi", "ur", "ms", "id", "jw", "lo", "th", "zh", "yue", "en", "ja", "vi", "ko", "fr", "ar", "fa", "he", "ru", "uk", "pl", ""]:
+    for a, b in [("zh", "hi"), ("zh", "ms"), ("zh", "lo"), ("en", "hi"), ("th", "ms"), ("hi", "ms"), ("zh", "ar"), ("en", "ar"), ("ar", "hi"), ("zh", "ru"), ("en", "ru"), ("ru", "ja"),
+                 ("zh", "es"), ("zh", "pt"), ("zh", "fr"), ("zh", "de"), ("es", "pt"), ("fr", "de"), ("en", "fr"), ("es", "fr")]:
+        for c in ["hi", "ur", "ms", "id", "jw", "lo", "th", "zh", "yue", "en", "ja", "vi", "ko", "fr", "ar", "fa", "he", "ru", "uk", "pl", "",
+                  "es", "pt", "de", "gl", "ca", "oc", "br", "ht", "lb", "nl", "yi", "af", "it"]:
             for last in (None, a, b):
                 whisper.append({"code": c, "a": a, "b": b, "last": last, "out": ac.pick_lang_whisper(c, a, b, last)})
     checked = []   # D-006L：中文 + 老挝/印地/马来，Whisper 说别的语言时再问 SenseVoice
-    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms"), ("zh", "ar"), ("ar", "zh"), ("zh", "ru"), ("ru", "zh"),
+    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms"), ("zh", "ar"), ("ar", "zh"), ("zh", "ru"), ("ru", "zh"), ("zh", "fr"), ("de", "zh"), ("zh", "es"), ("pt", "ja"),
                  ("ko", "lo"), ("lo", "ja"), ("en", "lo")]:
-        for c in ["hi", "ur", "lo", "th", "km", "vi", "ms", "id", "zh", "yue", "en", "ja", "ko", "fr", "ar", "fa", ""]:
+        for c in ["hi", "ur", "lo", "th", "km", "vi", "ms", "id", "zh", "yue", "en", "ja", "ko", "fr", "ar", "fa", "", "de", "nl", "es", "ca", "pt", "gl", "it"]:
             for sv in ["<|zh|>", "<|yue|>", "<|en|>", "<|ja|>", "<|ko|>", "<|nospeech|>", ""]:
                 for last in (None, a):
                     checked.append({"code": c, "sv": sv, "a": a, "b": b, "last": last, "need": ac.needs_sv_check(c, a, b),

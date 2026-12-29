@@ -1237,6 +1237,12 @@ class SpeechRecognizer(
                 "lo" -> Lang.LO
                 "th" -> if (Lang.TH in pair) Lang.TH else Lang.LO
                 "yue", "zh" -> Lang.ZH
+                // 12-29 西葡法德：Whisper 偶尔标成的近亲语种归回去（加利西亚语/加泰罗尼亚语、奥克语/布列塔尼语/海地克里奥尔语、卢森堡语/荷兰语等）；
+                // 这一对里本来就有那种语言时不归并（西语 + 葡语时 gl 两边都像，交给后面的规则）
+                "gl" -> if (Lang.PT in pair && Lang.ES !in pair) Lang.PT else if (Lang.ES in pair && Lang.PT !in pair) Lang.ES else null
+                "ca" -> if (Lang.ES in pair) Lang.ES else if (Lang.FR in pair) Lang.FR else null
+                "oc", "br", "ht" -> Lang.FR
+                "lb", "nl", "yi", "af" -> Lang.DE
                 else -> Lang.fromCode(c)
             }
             if (mapped != null && mapped in pair) return mapped
@@ -1256,6 +1262,10 @@ class SpeechRecognizer(
             Lang.HI -> setOf("hi", "ur")
             Lang.LO -> setOf("lo", "th", "km", "vi")
             Lang.MS -> setOf("ms", "id", "jw", "jv", "su")
+            Lang.ES -> setOf("es", "gl", "ca", "pt", "it")
+            Lang.PT -> setOf("pt", "gl", "es", "it")
+            Lang.FR -> setOf("fr", "oc", "br", "ht", "ca")
+            Lang.DE -> setOf("de", "lb", "nl", "yi", "af")
             else -> setOf(l.code)
         }
 

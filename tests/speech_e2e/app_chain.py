@@ -43,6 +43,7 @@ M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog
 # 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
+M_PARAKEET_V3 = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"   # 12-29 西葡法德共用（App: ModelCatalog.ASR_PARAKEET_V3，sherpa 官方 int8 包）
 M_RU, M_RU_HQ = "ru-gigaam4", "ru-gigaml2"   # D-001R 俄语两档（App: ModelCatalog.ASR_RU / ASR_RU_HQ，release speech-e2e 的 asr-<名字>.tar.bz2）
 E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
 K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
@@ -80,9 +81,11 @@ M_TINY_KO, M_TINY_LO = "asr-tiny-ko", "asr-tiny-thlo"
 TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
-                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU},
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU,
+                 "es": M_PARAKEET_V3, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
-             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ},
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ,
+             "es": M_PARAKEET_V3, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3},
 }
 if TINY_ON:   # 韩语高质量档主模型仍写大号 Cohere（吵时用），安静时 TinyASR 在下面 QUIET_TIER
     ASR_PACKS["standard"].update(ko=M_TINY_KO, lo=M_TINY_LO)
@@ -256,7 +259,7 @@ def ensemble_for(lang, x, tier="standard"):
 
 
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
-WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru"}
+WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
 
 
@@ -381,7 +384,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
                                                     model_type="nemo_transducer", decoding_method="modified_beam_search",
                                                     max_active_paths=4, hotwords_file=h.hotwords_file("adult-core", d, "en"),
                                                     hotwords_score=1.0, modeling_unit="bpe", bpe_vocab=h.fake_bpe_vocab(d))
-    if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_PARAKEET_EN, M_PARAKEET_V3, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer",
@@ -1751,7 +1754,16 @@ def pick_lang_whisper(code, a, b, last=None):
               "yue": "zh", "zh": "zh"}.get(c)
     if c == "th":
         mapped = "th" if "th" in pair else "lo"
-    if mapped is None and c in ("en", "ja", "vi", "ko", "ar", "ru"):
+    # 12-29 西葡法德：近亲语种归回去（SpeechRecognizer.pickLangWhisper 同一段）
+    if c == "gl":
+        mapped = "pt" if "pt" in pair and "es" not in pair else "es" if "es" in pair and "pt" not in pair else None
+    elif c == "ca":
+        mapped = "es" if "es" in pair else "fr" if "fr" in pair else None
+    elif c in ("oc", "br", "ht"):
+        mapped = "fr"
+    elif c in ("lb", "nl", "yi", "af"):
+        mapped = "de"
+    if mapped is None and c in ("en", "ja", "vi", "ko", "ar", "ru", "es", "pt", "fr", "de"):
         mapped = c
     if mapped in pair:
         return mapped
@@ -1762,7 +1774,9 @@ def pick_lang_whisper(code, a, b, last=None):
     return b if last == a else a if last == b else b
 
 
-WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"}}
+WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"},
+                  "es": {"es", "gl", "ca", "pt", "it"}, "pt": {"pt", "gl", "es", "it"},
+                  "fr": {"fr", "oc", "br", "ht", "ca"}, "de": {"de", "lb", "nl", "yi", "af"}}
 
 
 _ASIAN_TAGS = ("zh", "ja", "ko")
