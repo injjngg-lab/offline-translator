@@ -569,7 +569,18 @@ def _decode(rec, wav):
     return r.text, getattr(r, "lang", "")
 
 
-def whisper_lang(lid, wav):
+# LangModule.lidHeadSeconds：自动模式 Whisper 判语种只听开头几秒的语言（D-001FD 法德 6 秒）
+LID_HEAD_S = {"fr": 6.0, "de": 6.0}
+
+
+def lid_head(a, b):
+    xs = [LID_HEAD_S[l] for l in (a, b) if l in LID_HEAD_S]
+    return min(xs) if xs else None
+
+
+def whisper_lang(lid, wav, head_s=None):
+    if head_s and len(wav) > int(head_s * SR):
+        wav = wav[:int(head_s * SR)]
     s = lid.create_stream()
     s.accept_waveform(SR, wav)
     return lid.compute(s)

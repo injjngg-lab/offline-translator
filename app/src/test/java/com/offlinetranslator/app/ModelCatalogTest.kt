@@ -77,7 +77,9 @@ class ModelCatalogTest {
             assertTrue(l in ModelCatalog.WHISPER_LID_LANGS)
         }
         assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_PARAKEET_V3))
-        assertTrue(ModelCatalog.ASR_PARAKEET_V3.id in ModelCatalog.packsFor(listOf(Lang.ZH, Lang.FR), "u").map { it.id })
+        // 法德正式识别是 Nano（在必下清单里），草稿用的 Parakeet v3 是一起下、缺了不挡对话的
+        assertTrue(ModelCatalog.ASR_KO_COHERE_NANO.id in ModelCatalog.packsFor(listOf(Lang.ZH, Lang.FR), "u").map { it.id })
+        assertTrue(ModelCatalog.ASR_PARAKEET_V3 in ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.DE), QualityTier.STANDARD))
         val zhRu = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.RU), "u").map { it.id }
         assertTrue("中文+俄语：俄语识别、Whisper 判语种、VoxNexus 翻译、Supertonic 朗读都要下",
             zhRu.containsAll(listOf("asr-ru-gigaam4", "asr-lid-whisper-base", "mt-vnx-base", "tts-supertonic")))
@@ -602,7 +604,8 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_LO, ModelCatalog.draftAsrPackFor(Lang.LO) { noTiny(it) && it.id != ModelCatalog.ASR_LO_FC.id })
         assertEquals("普通话草稿和定稿一样用小米（A3）", ModelCatalog.ASR_ZH_XM, ModelCatalog.draftAsrPackFor(Lang.ZH) { true })
         assertEquals("小米没下（高质量档）：SenseVoice 顶上", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.draftAsrPackFor(Lang.ZH) { it.id != ModelCatalog.ASR_ZH_XM.id })
-        Lang.entries.filter { it != Lang.LO && it != Lang.ZH }.forEach { l ->
+        // 语言模块自己定了草稿模型的（西葡法德：正式识别 Nano 给不出词的时刻）不在此列，见 everyLanguageHasRecognizer
+        Lang.entries.filter { it != Lang.LO && it != Lang.ZH && com.offlinetranslator.app.lang.Langs.of(it).draftAsrPack() == null }.forEach { l ->
             assertEquals(ModelCatalog.asrPackFor(l, QualityTier.STANDARD), ModelCatalog.draftAsrPackFor(l) { true })
         }
     }

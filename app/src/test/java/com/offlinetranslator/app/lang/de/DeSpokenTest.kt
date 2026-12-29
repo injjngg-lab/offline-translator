@@ -42,4 +42,11 @@ class DeSpokenTest {
     fun moduleUsesIt() {
         assertEquals(DeSpoken.verbalize("Gleis 9"), Langs.of(Lang.DE).ttsText("Gleis 9"))
     }
+
+    @Test
+    fun lidHeadAndAsr() {
+        assertEquals(6f, Langs.of(Lang.DE).lidHeadSeconds)
+        assertEquals(null, Langs.of(Lang.ZH).lidHeadSeconds)
+        assertEquals("de", Langs.of(Lang.DE).cohereLang)
+    }
 }

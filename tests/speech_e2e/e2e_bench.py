@@ -317,8 +317,8 @@ def cmd_asr(a):
             if segs and (lid or sv):
                 longest = max(segs, key=len)
                 if lid and not sv:
-                    lid_code = ac.whisper_lang(lid, longest)
                     a_, b_ = ("zh", lang) if lang != "zh" else ("en", "zh")
+                    lid_code = ac.whisper_lang(lid, longest, ac.lid_head(a_, b_))
                     lid_lang = ac.pick_lang_whisper(lid_code, a_, b_)
                     if sv_check is not None and ac.needs_sv_check(lid_code, a_, b_):
                         _, svc = ac.decode(sv_check, longest)

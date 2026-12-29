@@ -2,6 +2,7 @@ package com.offlinetranslator.app.asr
 
 import com.offlinetranslator.app.i18n.tr
 import com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig
+import com.offlinetranslator.app.lang.Langs
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
@@ -632,7 +633,10 @@ class SpeechRecognizer(
         if ((a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS) &&
             (models.isInstalled(ModelCatalog.LID_WHISPER) || !(isSenseVoice(a) || isSenseVoice(b)))
         ) {
-            val code = runCatching { whisperLang(x) }
+            // 只听开头几秒的语言（LangModule.lidHeadSeconds，量过不掉判对率才给）截一下再判，省 Whisper 时间
+            val head = listOfNotNull(Langs.of(a).lidHeadSeconds, Langs.of(b).lidHeadSeconds).minOrNull()
+            val lidIn = if (head != null && x.size > (head * AudioCapture.SAMPLE_RATE).toInt()) x.copyOf((head * AudioCapture.SAMPLE_RATE).toInt()) else x
+            val code = runCatching { whisperLang(lidIn) }
                 .onFailure { android.util.Log.w("SpeechRecognizer", "Whisper 语种判断失败", it) }
                 .getOrDefault("")
             // 中文（12-25 起日语、韩语也是）+ 老挝/印地/马来：Whisper 把中文（尤其外放、嘈杂时）听成英语/日语等别的语言时，以前一律算对方语言，
