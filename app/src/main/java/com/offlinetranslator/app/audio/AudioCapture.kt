@@ -98,8 +98,9 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         /** 最多试多久；超过就停下来提示用户再点一次（一直占着的情况，比如一直在打电话） */
         const val MIC_RETRY_MAX_MS = 30 * 60_000L
         private const val DRAFT_STEP_SAMPLES = SAMPLE_RATE / 2
-        /** 草稿间隔（采样数）：手机热到中等起放慢一倍（D2，见 [com.offlinetranslator.app.core.ThermalGuard]） */
-        private fun draftStep(): Int = DRAFT_STEP_SAMPLES * com.offlinetranslator.app.core.ThermalGuard.draftStepFactor()
+        /** 草稿间隔（采样数）：固定 0.5 秒 */
+        // 发热时不再放慢草稿（用户 12-28 同意：提前防热改成“草稿只用小模型、不放慢刷新”，见 ThermalGuard.warm）
+        private fun draftStep(): Int = DRAFT_STEP_SAMPLES
         private const val DRAFT_PRE_SAMPLES = SAMPLE_RATE * 3 / 4
 
         /** 把 AudioRecord.read 的错误码转成用户看得懂的话 */
@@ -414,6 +415,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 return
             }
             diag.begin()
+            diag.env(record)
             // 耗电记账（D-005S）：两次读录音之间处理这一窗花的时间（说话检测、放大、切段、草稿调度都在里面）
             var loopW = 0L
             var loopC = 0L
@@ -493,6 +495,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 diag.raw(floats, n)
                 if (LOW_CUT) lowCut.push(floats, n)
                 autoGain.push(floats, n)
+                diag.amp(floats, n)
                 if (line != null) {
                     line.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED)
                     diag.window(n, autoGain.gain, line.detected, null)
