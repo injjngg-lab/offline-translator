@@ -50,6 +50,8 @@ class SpeechRecognizer(
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
     /** 设置“吵的时候英语识别”选了“更快”：吵时用 Nano 不用大号（D-010E） */
     var enNoisyFast: () -> Boolean = { false }
+    /** R115 印度口音档（[com.offlinetranslator.app.core.Settings.enIndianAccent]）：标准档安静时也用 Cohere Nano */
+    var enIndianAccent: () -> Boolean = { false }
 
     /** 话筒自动放大倍数（AudioCapture.inputBoost：记着的倍数、停顿里不掉回 1；ConversationController 接上）：D-009E 放大 ≥8 倍的录音英语一律用抗噪模型 */
     var inputGain: () -> Float = { 1f }
@@ -561,14 +563,16 @@ class SpeechRecognizer(
         // D-004E：很吵时换 Cohere Nano（2B 在 arm64 崩，见 ModelCatalog.ASR_EN_COHERE_NANO），没下载就 Unified / SenseVoice
         val noisy = ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
         if (!models.isInstalled(noisy)) return pack
+        // R115 印度口音档：安静时用的“快模型”换成 Nano（没下载就照旧小模型）
+        val quiet = ModelCatalog.ASR_EN_COHERE_NANO.takeIf { enIndianAccent() && models.isInstalled(it) } ?: pack
         val mode = enAsrMode()
-        if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) pack else noisy
+        if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) quiet else noisy
         // D-009E（真机诊断 4e3b1e7）：看放大前的信噪比 + 放大 ≥8 倍算吵，不再有迟滞
         val raw = rawSnr(); val gain = gainNow(); val snr = AudioSnr.estimate(orig)
         val was = enRoute.lastFast
         val fast = enRoute.useFast(raw, gain, snr)
         if (fast != was) Log.i("EnRoute", "英语选模型 → ${if (fast) "快模型" else "抗噪模型"}：放大前信噪比=$raw 放大=$gain 整段信噪比=$snr")
-        return if (fast) pack else noisy
+        return if (fast) quiet else noisy
     }
 
     /** 这个模型刚才加载不了、已经记下不用（TinyASR / 大 Cohere）：再选一次就会选到替补 */
@@ -954,7 +958,10 @@ class SpeechRecognizer(
         ModelCatalog.quietAsrPackFor(lang, p)?.let { out += it }
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
         // D-004E：英语标准档吵时换 Cohere Nano（没下载就 Unified / SenseVoice），也提前加载
-        if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
+        if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) {
+            out += ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
+            if (enIndianAccent()) out += ModelCatalog.ASR_EN_COHERE_NANO   // R115 印度口音档安静时也用它
+        }
         // D-001Y：韩语耳语时补听用的（[TinyText.koNeedsRescue]）；换成 TinyASR 前它本来就是主模型，内存不比原来多
         if (p.id == ModelCatalog.ASR_KO_TINY.id) out += ModelCatalog.ASR_SENSEVOICE
         // D-001T：老挝语没出字时再听用的（[TinyText.loNeedsRescue]）

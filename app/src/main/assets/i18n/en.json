@@ -1368,5 +1368,15 @@
  "识别错了": "Heard it wrong",
  "翻译错了": "Translated it wrong",
  "漏了话": "Missed some speech",
- "太慢了": "Too slow"
+ "太慢了": "Too slow",
+ "语音识别：中文 / 英语 / 日语（SenseVoice）": "Speech recognition: Chinese / English / Japanese (SenseVoice)",
+ "语音识别：印地语 / 马来语（Meta Omnilingual 300M）": "Speech recognition: Hindi / Malay (Meta Omnilingual 300M)",
+ "语音识别：印地语 / 马来语 · 高质量（Meta Omnilingual 1B）": "Speech recognition: Hindi / Malay · High quality (Meta Omnilingual 1B)",
+ "语音识别：英语 / 韩语 · 吵时和高质量档（Cohere Transcribe 2.0）": "Speech recognition: English / Korean · noisy places and High quality (Cohere Transcribe 2.0)",
+ "语种判断：越南语 / 泰语 / 老挝语 / 印地语 / 马来语自动模式用（Whisper base）": "Language detection: for auto mode with Vietnamese / Thai / Lao / Hindi / Malay (Whisper base)",
+ "朗读：英语 / 日语 / 越南语 / 韩语 / 印地语 / 马来语 / 阿拉伯语（Supertonic 3）": "Read aloud: English / Japanese / Vietnamese / Korean / Hindi / Malay / Arabic (Supertonic 3)",
+ "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Speech recognition: English / Korean · noise-robust (Cohere Transcribe 2.0 Nano)",
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
+ "随意：译成韩语、日语用平语，像跟朋友说话": "Casual: Korean and Japanese translations use plain speech, like talking to a friend",
+ "英语（印度）": "English (India)"
 }
