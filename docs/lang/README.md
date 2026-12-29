@@ -73,6 +73,8 @@ docs/lang/<代码>.md                这种语言的选型、数字、坑（可�
 - 单元测试：`app/src/test/.../lang/<代码>/`，只测这语言模块的钩子（例：`ViModuleTest`）。
 - 整链路、翻译、朗读测试集按语言分目录（`tests/lang/<代码>/`），跑的时候能只跑这一种。
 - `LangModulesTest` 查每个 `Lang` 都登记了模块、按钮文字齐全、搬迁前后数值不变。
+- 整机（模拟器）整链路：所有语言共用一套按语言代码传参的测试 `LangChainDeviceTest`（俄语线 PR 219 做的，工作流 `lang-chain-device.yml`）。要测哪门语言就把代码写进 `tests/ci/run-lang-chain.txt`，并把自己的分支加进工作流的 push 分支列表；录音取 release speech-e2e 的 `real-<语言>.tar.gz`。不要每门语言各抄一份整机测试。
+- 模型包的显示名字：多种语言共用的包写“多语言”，不列语言名单（列了每加一门语言都要改、还要补六种界面译文）；只给一门语言用的包才写语言名。
 
 ## 6. 检查和搬迁节奏
 
