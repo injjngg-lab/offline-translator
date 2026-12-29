@@ -128,7 +128,7 @@ def alt_in(alts, text, lang):
 
 
 # 报告里各条件的先后；后三种是 D-011 第 6 项加的“卧室里”的条件（acoustics.EXTRA_CONDITIONS），asr --conds 点名才跑
-ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far", "quiet6", "quiet12")   # G7：小声两栏
+ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far", "quiet6", "quiet12", "quiet24", "quiet32", "quiet40")   # G7：小声两栏；12-29 加真机那种极小声两栏（点名才跑）
 
 
 # ---------------------------------------------------------------- asr
@@ -930,7 +930,7 @@ def main():
     p.add_argument("--shard", default="")
     p.add_argument("--smoke", type=int, default=0, help="快测：每类录音只跑前几条（0 = 不限）")
     p.add_argument("--conds", default="clean,phone,noisy")
-    p.add_argument("--real-conds", default="clean,phone,noisy,near,far,phone_noecho,scene_near,scene_far,quiet6,quiet12", help="真人录音跑哪些条件（12-14 起真人也混真实噪声；D-001Q 加按真实用法的 near/phone_noecho，点名才跑）")
+    p.add_argument("--real-conds", default="clean,phone,noisy,near,far,phone_noecho,scene_near,scene_far,quiet6,quiet12,quiet24,quiet32,quiet40", help="真人录音跑哪些条件（12-14 起真人也混真实噪声；D-001Q 加按真实用法的 near/phone_noecho，点名才跑）")
     p.add_argument("--tiers", default="standard,high")
     p.add_argument("--limit-real", type=int, default=0, help="每个真人语料最多多少句（0 = 全部；-1 = 不测真人录音，只测合成台词）")
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
