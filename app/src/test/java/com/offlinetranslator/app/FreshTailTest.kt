@@ -28,17 +28,17 @@ class FreshTailTest {
     @Test
     fun freshWordIsHeldThenShown() {
         val d = LiveDraft(Lang.ZH, Lang.EN)
-        d.feed("我好像之前也看过", 1)
+        d.feed("我好像之前也看过", fresh = 1)
         assertEquals("我好像之前也看", d.latest)
-        d.feed("我好像之前也看周星驰", 1)
+        d.feed("我好像之前也看周星驰", fresh = 1)
         assertEquals("我好像之前也看周星", d.latest)
         d.feed("我好像之前也看周星驰")
         assertEquals("我好像之前也看周星驰", d.latest)
-        d.feed("我好像之前也看周星驰演的", 1)
+        d.feed("我好像之前也看周星驰演的", fresh = 1)
         d.reveal()   // 切出去：藏着的补上
         assertEquals("我好像之前也看周星驰演的", d.latest)
         val one = LiveDraft(Lang.ZH, Lang.EN)
-        one.feed("我", 1)
+        one.feed("我", fresh = 1)
         assertEquals("", one.latest)
     }
 
@@ -47,7 +47,7 @@ class FreshTailTest {
         val a = LiveDraft(Lang.ZH, Lang.EN)
         val b = LiveDraft(Lang.ZH, Lang.EN)
         for (s in listOf("我们今天下午", "我们今天下午去公园", "我们今天下午去公园散步，然后")) {
-            assertEquals(a.feed(s).tail, b.feed(s, 1).tail)
+            assertEquals(a.feed(s).tail, b.feed(s, fresh = 1).tail)
             assertEquals(a.source, b.source)
         }
     }

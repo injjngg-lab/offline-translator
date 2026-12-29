@@ -1776,6 +1776,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint(), draft = true)
         // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
         draftStats[epoch]?.model = if (side != null || telling) recognizer.lastDraftModel else recognizer.lastModel
+        // 发热方案 A（D-009S）：吵时英语草稿只有 Nano 核过的那截拿去翻，小模型补的尾巴只显示（按了哪边说话时才有；两边自动判断时照旧整段翻）
+        val settled = if (side != null) recognizer.draftVerified else null
         if (lang == Lang.HI || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
@@ -1790,7 +1792,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
         else dir in ModelCatalog.VNX_DIRECTIONS || dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         synchronized(d) {
-            val todo = d.live.feed(names.apply(raw, from), fresh)
+            val shownRaw = names.apply(raw, from)
+            val todo = d.live.feed(shownRaw, settled?.let { names.apply(it, from) } ?: shownRaw, fresh)
             if (quick) {
                 d.fixedTodo.addAll(todo.fixed)
                 if (todo.tail.isNotEmpty()) d.tailTodo = todo.tail
@@ -2684,6 +2687,9 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 语言改变后释放用不到的模型，节省内存 */
     /** 现在内存里有哪些识别、翻译模型（R103 资源使用核对；诊断用） */
+    /** 一键自测：正式识别各线程数的用时（见 [SpeechRecognizer.threadSweep]） */
+    fun asrThreadSweep(lang: Lang, samples: FloatArray, counts: List<Int>) = recognizer.threadSweep(lang, samples, counts)
+
     fun loadedModels(): String = recognizer.loadedSummary() + " 翻译=" + offline.loadedSummary()
 
     /** 放掉所有识别模型，下次用时重新加载（耗电量尺换识别设置后做对比用；不在听时调用） */
@@ -3367,7 +3373,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun diagDraft(stage: String, epoch: Int, n: Int, d: Draft, t0: Long) = runCatching {
         val (tl, _) = synchronized(d) { d.live.translation() }
         com.offlinetranslator.app.diag.DiagJournal.record("draft", mapOf("stage" to stage, "epoch" to epoch, "n" to n,
-            "srcLen" to draftSource(d).length, "dstLen" to tl.length, "ms" to (System.nanoTime() - t0) / 1_000_000,
+            "srcLen" to draftSource(d).length, "dstLen" to tl.length,
+            // R115：每一拍草稿的文字本身（以前只有长度，看不出草稿和定稿差在哪）
+            "src" to draftSource(d).takeLast(400), "latest" to synchronized(d) { d.live.latest }.takeLast(400), "dst" to tl.takeLast(400), "ms" to (System.nanoTime() - t0) / 1_000_000,
             "sinceStartMs" to draftStats[epoch]?.let { System.nanoTime() / 1_000_000 - it.t0 }))
     }
 

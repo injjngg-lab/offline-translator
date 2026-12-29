@@ -12,6 +12,8 @@ import kotlin.math.max
  * - 画面和上次认过的那帧一样（只是轻微抖动）→ 不再认，最多补认 [maxRepeat] 次（第一次可能拍糊了）——对着同一张菜单时几乎不耗电；
  * - 画面平移了一点：算出平移量，叠在画面上的译文跟着挪（不用重新认字也能对得上），平移超过一半才重新认；
  * - 换了画面（和上次认过的对不上）→ 先把译文藏起来，免得旧译文盖在新东西上。
+ * - 翻页：两页菜单排版一样时，翻完的小图和上次认过的那页几乎一样，会被当成“同一画面”。所以中途只要出现过
+ *   和上次认过的那帧完全对不上的画面（手挡住、翻页），停稳后就当新画面重认（模拟器量尺 c5 发现的问题）。
  *
  * 思路参考 TranslatAR（UCSB 2010）：认一次字、之后用画面跟踪挪动译文，画面变了才重认。
  */
@@ -33,9 +35,11 @@ class LiveGate(
     private var refAt = -1L
     private var repeats = 0
     private var stillSince = -1L
+    /** 上次认字以后出现过和那帧完全对不上的画面（翻页、手挡住） */
+    private var changedSinceRef = false
 
     fun reset() {
-        prev = null; ref = null; refAt = -1L; repeats = 0; stillSince = -1L
+        prev = null; ref = null; refAt = -1L; repeats = 0; stillSince = -1L; changedSinceRef = false
     }
 
     /** [thumb]：[W]×[H] 的灰度（0–255）；[busy]：上一次认字/翻译还没做完 */
@@ -49,14 +53,16 @@ class LiveGate(
         val r = ref
         val (dx, dy, d) = if (r != null) align(r, thumb, MAX_SHIFT) else Triple(0, 0, Float.MAX_VALUE)
         val overlay = r != null && d <= STALE_DIFF
+        if (r != null && d > STALE_DIFF) changedSinceRef = true
         if (moving) return Decision(Action.MOVING, dx, dy, overlay)
         val settled = now - stillSince >= settleMs
         val gap = intervalMs * max(1, thermalFactor)
         val due = refAt < 0 || now - refAt >= gap
-        val same = r != null && d <= SAME_DIFF && max(abs(dx), abs(dy)) <= MAX_SHIFT / 2
+        val same = r != null && d <= SAME_DIFF && max(abs(dx), abs(dy)) <= MAX_SHIFT / 2 && !changedSinceRef
         val want = !same || repeats < maxRepeat
         if (!settled || !due || busy || !want) return Decision(Action.SKIP, dx, dy, overlay)
         repeats = if (same) repeats + 1 else 0
+        changedSinceRef = false
         ref = thumb
         refAt = now
         return Decision(Action.PROCESS, 0, 0, true)
@@ -65,6 +71,8 @@ class LiveGate(
     companion object {
         const val W = 64
         const val H = 48
+        /** 小图每格取 SUB×SUB 个点平均 */
+        const val SUB = 4
         /** 先定的默认认字间隔；以模拟器量的耗电为准再调（tests 见 OnDeviceTest.c5_photoLivePower） */
         const val DEFAULT_INTERVAL_MS = 1000L
         /** 对齐时最多找的平移（小图像素，约 1/8 画面宽） */
@@ -74,20 +82,21 @@ class LiveGate(
         const val MOVE_DIFF = 12f
         const val STALE_DIFF = 22f
 
-        /** 找 b 相对 a 平移多少（|dx|,|dy| ≤ [maxShift]）时重叠部分平均灰度差最小；返回 (dx, dy, 平均差) */
+        /**
+         * 找 b 相对 a 平移多少（|dx|,|dy| ≤ [maxShift]）时重叠部分平均灰度差最小；返回 (dx, dy, 平均差)。
+         * 提速（结果和逐点算完全一样）：先算不平移的差当起点，之后每个平移逐行累加，累加值已经超过目前最好的就提前停。
+         * 模拟器量尺里每次判断要 5 毫秒（每秒 10 次），大多花在注定比不过的平移上。
+         */
         fun align(a: IntArray, b: IntArray, maxShift: Int): Triple<Int, Int, Float> {
-            var best = Triple(0, 0, Float.MAX_VALUE)
+            var best = Triple(0, 0, sad(a, b, 0, 0, Long.MAX_VALUE).let { it.toFloat() / (W * H) })
             for (dy in -maxShift..maxShift) for (dx in -maxShift..maxShift) {
-                val x0 = max(0, -dx); val x1 = minOf(W, W - dx)
-                val y0 = max(0, -dy); val y1 = minOf(H, H - dy)
-                val n = (x1 - x0) * (y1 - y0)
+                if (dx == 0 && dy == 0) continue
+                val n = (W - abs(dx)) * (H - abs(dy))
                 if (n < W * H / 3) continue
-                var s = 0L
-                for (y in y0 until y1) {
-                    val ra = y * W
-                    val rb = (y + dy) * W + dx
-                    for (x in x0 until x1) s += abs(a[ra + x] - b[rb + x])
-                }
+                // 平均差要 < best+1e-3 才可能胜出或打平，累加超过这个上限就不用再算了
+                val limit = ((best.third + 1e-3f) * n).toDouble().let { if (it >= Long.MAX_VALUE.toDouble()) Long.MAX_VALUE else it.toLong() + 1 }
+                val s = sad(a, b, dx, dy, limit)
+                if (s < 0) continue
                 val m = s.toFloat() / n
                 // 一样好时取平移小的（不让纯色画面乱跳）
                 if (m < best.third - 1e-3f || (abs(m - best.third) <= 1e-3f && abs(dx) + abs(dy) < abs(best.first) + abs(best.second)))
@@ -96,26 +105,46 @@ class LiveGate(
             return best
         }
 
+        /** 平移 (dx, dy) 后重叠部分的灰度差总和；超过 [limit] 就返回 -1 */
+        private fun sad(a: IntArray, b: IntArray, dx: Int, dy: Int, limit: Long): Long {
+            val x0 = max(0, -dx); val x1 = minOf(W, W - dx)
+            val y0 = max(0, -dy); val y1 = minOf(H, H - dy)
+            var s = 0L
+            for (y in y0 until y1) {
+                val ra = y * W
+                val rb = (y + dy) * W + dx
+                for (x in x0 until x1) s += abs(a[ra + x] - b[rb + x])
+                if (s > limit) return -1
+            }
+            return s
+        }
+
         /**
-         * 从一帧亮度平面（YUV 的 Y，行跨度 [rowStride]）抽出 [W]×[H] 灰度小图：每格取中心点（不求平均，够用且快）。
+         * 从一帧亮度平面（YUV 的 Y，行跨度 [rowStride]）抽出 [W]×[H] 灰度小图：每格均匀取 [SUB]×[SUB] 个点求平均。
+         * 以前每格只取中心一个点，细笔画的字时有时无，小图会跟着闪；取 16 个点平均更稳，仍只要几十微秒。
          * 小图按“转正后”的方向取（[rotation] = 相机帧要顺时针转几度才正），这样算出的平移和画面上的译文方向一致。
          */
         fun thumbFromY(get: (Int) -> Int, width: Int, height: Int, rowStride: Int, pixelStride: Int = 1, rotation: Int = 0): IntArray {
             val out = IntArray(W * H)
+            val rot = ((rotation % 360) + 360) % 360
             for (j in 0 until H) {
-                val v = (j * 2 + 1).toFloat() / (H * 2)
                 for (i in 0 until W) {
-                    val u = (i * 2 + 1).toFloat() / (W * 2)
-                    // 转正后的 (u, v) 对应相机帧里的 (sx, sy)（都是 0–1）
-                    val (sx, sy) = when (((rotation % 360) + 360) % 360) {
-                        90 -> v to 1f - u
-                        180 -> 1f - u to 1f - v
-                        270 -> 1f - v to u
-                        else -> u to v
+                    var sum = 0
+                    for (b in 0 until SUB) for (a in 0 until SUB) {
+                        val u = (i * SUB + a + 0.5f) / (W * SUB)
+                        val v = (j * SUB + b + 0.5f) / (H * SUB)
+                        // 转正后的 (u, v) 对应相机帧里的 (sx, sy)（都是 0–1）
+                        val (sx, sy) = when (rot) {
+                            90 -> v to 1f - u
+                            180 -> 1f - u to 1f - v
+                            270 -> 1f - v to u
+                            else -> u to v
+                        }
+                        val x = (sx * width).toInt().coerceIn(0, width - 1)
+                        val y = (sy * height).toInt().coerceIn(0, height - 1)
+                        sum += get(y * rowStride + x * pixelStride) and 0xFF
                     }
-                    val x = (sx * width).toInt().coerceIn(0, width - 1)
-                    val y = (sy * height).toInt().coerceIn(0, height - 1)
-                    out[j * W + i] = get(y * rowStride + x * pixelStride) and 0xFF
+                    out[j * W + i] = sum / (SUB * SUB)
                 }
             }
             return out

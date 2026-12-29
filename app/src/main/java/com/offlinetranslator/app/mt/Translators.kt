@@ -289,6 +289,7 @@ class OfflineTranslator(
         LlamaBridge.ensureInit()
         // 线程数、上下文长度两档相同；读提示词用上全部大核（吃算力），生成按设置的线程数（吃内存带宽）
         handle = LlamaBridge.nativeLoad(file.path, settings.threads, promptThreads(), 1024)
+        com.offlinetranslator.app.diag.MtTrace.name(handle, file.path)
         if (handle == 0L) return false
         loadedPath = file.path
         setLookup(handle)
@@ -326,6 +327,7 @@ class OfflineTranslator(
         if (fastHandle != 0L && fastPath == std!!.path) { attachDraft(); return }
         releaseFast()
         val h = LlamaBridge.nativeLoad(std!!.path, settings.threads, promptThreads(), 1024)
+        com.offlinetranslator.app.diag.MtTrace.name(h, std.path)
         if (h != 0L) { fastHandle = h; fastPath = std.path; setLookup(h) }
         attachDraft()
     }
@@ -424,6 +426,7 @@ class OfflineTranslator(
         if (context?.let { DeviceProfile.lowMemory(it) } == true) { loPath = null; return 0L }
         LlamaBridge.ensureInit()
         val h = LlamaBridge.nativeLoad(f.path, settings.threads, promptThreads(), 1024)
+        com.offlinetranslator.app.diag.MtTrace.name(h, f.path)
         if (h != 0L) loHandle = h   // 查表投机的表是按混元词表做的，MiLMMT（Gemma 词表）不挂
         return loHandle
     }
@@ -630,8 +633,12 @@ class OfflineTranslator(
     @Volatile var alignCalls = 0
 
     /** 快模型翻一次；有 [ctx] 就把前文和它的译文一起给它，只取本句的译文（D-002N）。带前文没翻出来（太长等）就单独翻 */
-    private fun vnxCall(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? =
-        com.offlinetranslator.app.core.PowerStats.track("翻译（快速档小模型）") { vnxCallImpl(v, input, from, to, ctx, onText) }
+    private fun vnxCall(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? {
+        val t0 = System.nanoTime()
+        return com.offlinetranslator.app.core.PowerStats.track("翻译（快速档小模型）") { vnxCallImpl(v, input, from, to, ctx, onText) }
+            // 诊断记录（R115）：真正送进小模型的句子（换过词/占位符）和带的前文
+            .also { com.offlinetranslator.app.diag.MtTrace.vnx(if (v == vnxBaseHandle) vnxBasePath else vnxPath, from.code, to.code, input, ctx?.source, ctx?.target, it, t0) }
+    }
 
     private fun vnxCallImpl(v: Long, input: String, from: Lang, to: Lang, ctx: VnxContext?, onText: (String) -> Boolean): String? {
         if (ctx != null) {
