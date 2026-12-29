@@ -313,7 +313,16 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
         _load_vi_punct(d)
     if d.name == M_CHAOPHRAYA_TH and TH_SPACE_ON:
         _th_space.add(id(rec))
+    if EDGE_PAD > 0 and (EDGE_PAD_ALL or d.name in EDGE_PAD_PACKS):
+        _edge_pad.add(id(rec))
     return rec
+
+
+# 实验：识别前在一段录音前后各补 EDGE_PAD 秒静音（E2E_EDGE_PAD=0.3；E2E_EDGE_PAD_ALL=1 对所有 sherpa 模型）
+EDGE_PAD = float(os.environ.get("E2E_EDGE_PAD", "0"))
+EDGE_PAD_ALL = os.environ.get("E2E_EDGE_PAD_ALL") == "1"
+EDGE_PAD_PACKS = set()
+_edge_pad = set()
 
 
 # 越南语补标点（D-001VN，App: asr/ViPunct + ModelCatalog.PUNCT_VI）：CunCAPU，和识别模型放同一目录；没有就现下，下不到就不补（和 App 没下载时一样）
@@ -580,6 +589,9 @@ def decode(rec, wav):
 
 
 def _decode(rec, wav):
+    if id(rec) in _edge_pad:
+        z = np.zeros(int(EDGE_PAD * SR), np.float32)
+        wav = np.concatenate([z, np.asarray(wav, np.float32), z])
     s = rec.create_stream()
     s.accept_waveform(SR, wav)
     rec.decode_stream(s)
