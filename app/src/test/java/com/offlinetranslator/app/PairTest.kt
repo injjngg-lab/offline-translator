@@ -249,8 +249,9 @@ class PairTest {
 
         val closed = CountDownLatch(1)
         val seen = CopyOnWriteArrayList<PairServer.Peer>()
+        val srvOpened = CountDownLatch(1)   // 客户端 onOpen 可能先于服务端 onOpen 触发，要等服务端也登记了对方
         val srv = PairServer("d1", page = { ByteArray(0) }, listener = object : PairServer.Listener {
-            override fun onOpen(peer: PairServer.Peer) { seen += peer; peer.send(PairProtocol.hello("en", "zh")) }
+            override fun onOpen(peer: PairServer.Peer) { seen += peer; peer.send(PairProtocol.hello("en", "zh")); srvOpened.countDown() }
             override fun onText(peer: PairServer.Peer, text: String) {}
             override fun onClose(peer: PairServer.Peer) { closed.countDown() }
         })
@@ -260,6 +261,7 @@ class PairTest {
         val cl = PairClient("127.0.0.1:$port", "d1", onOpen = { opened.countDown() }, onText = {})
         val t = Thread { cl.connect() }.apply { isDaemon = true; start() }
         assertTrue(opened.await(3, TimeUnit.SECONDS))
+        assertTrue(srvOpened.await(3, TimeUnit.SECONDS))
         assertTrue(seen.single().isApp)
         cl.close()   // 对方（App）主动结束
         assertTrue(closed.await(3, TimeUnit.SECONDS))

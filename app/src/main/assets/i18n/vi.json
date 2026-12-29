@@ -1371,5 +1371,6 @@
  "太慢了": "Quá chậm",
  "不再提示": "Không nhắc lại",
  "吵的时候提示拿近一点说": "Nhắc đưa máy lại gần khi ồn",
- "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "Khi rất ồn, nhắc đưa điện thoại lại gần, tối đa một lần mỗi lần dùng. Chỉ là gợi ý, không ảnh hưởng nhận dạng."
+ "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "Khi rất ồn, nhắc đưa điện thoại lại gần, tối đa một lần mỗi lần dùng. Chỉ là gợi ý, không ảnh hưởng nhận dạng.",
+ "比较几种收音方式的音量（会放一小段录音）…": "Đang so sánh âm lượng các nguồn thu âm (sẽ phát một đoạn ghi âm ngắn)…"
 }
