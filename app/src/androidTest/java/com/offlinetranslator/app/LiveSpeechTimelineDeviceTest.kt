@@ -53,6 +53,11 @@ class LiveSpeechTimelineDeviceTest {
         var srcTotal = 0; var trTotal = 0
         /** 不分气泡：把所有定稿气泡连成一串比（并段、拆段本身不算改字，只算真改掉的字） */
         var allSrc = 0; var allTr = 0
+        /**
+         * 真正换掉或消失的字：改前改后对齐以后，改前里对不上的字数。上面的“改掉”从第一个不一样的字起全算，
+         * 句子前面换一个词（chief then → chieftain）后面几十个没变的字也算进去，看着比眼睛看到的跳得多
+         */
+        var realSrc = 0; var realTr = 0
         /** 每一下改字（≥2 个字）：什么时候、哪一类、改前改后的尾巴，好看出是哪种机制在跳 */
         val log = ArrayList<String>()
         private var prevDone: List<Pair<String, String>> = emptyList()
@@ -61,6 +66,20 @@ class LiveSpeechTimelineDeviceTest {
             var i = 0
             while (i < a.length && i < b.length && a[i] == b[i]) i++
             return a.length - i
+        }
+        private fun gone(a: String, b: String): Int {
+            val i = a.length - cut(a, b)
+            var e = 0
+            while (e < minOf(a.length, b.length) - i && a[a.length - 1 - e] == b[b.length - 1 - e]) e++
+            val x = a.substring(i, a.length - e); val y = b.substring(i, b.length - e)
+            if (x.isEmpty() || y.isEmpty()) return x.length
+            var row = IntArray(y.length + 1)
+            for (c in x) {
+                val next = IntArray(y.length + 1)
+                for (j in y.indices) next[j + 1] = if (c == y[j]) row[j] + 1 else maxOf(next[j], row[j + 1])
+                row = next
+            }
+            return x.length - row[y.length]
         }
         private fun tail(a: String, b: String): String {
             var i = 0
@@ -75,6 +94,7 @@ class LiveSpeechTimelineDeviceTest {
             val ps = prevDone.joinToString("") { it.first }; val ns = done.joinToString("") { it.first }
             val pt = prevDone.joinToString("") { it.second }; val nt = done.joinToString("") { it.second }
             allSrc += cut(ps, ns); allTr += cut(pt, nt)
+            realSrc += gone(ps, ns); realTr += gone(pt, nt)
             note(t, "定稿原文(连起来)", ps, ns); note(t, "定稿译文(连起来)", pt, nt)
             var changed = false
             if (done.size < prevDone.size) { merges++; changed = true }
@@ -102,7 +122,7 @@ class LiveSpeechTimelineDeviceTest {
             srcTotal = done.sumOf { it.first.length } + draft.first.length
             trTotal = done.sumOf { it.second.length } + draft.second.length
         }
-        override fun toString() = "连起来比 原文改掉=$allSrc 译文改掉=$allTr | 改动次数=$events 草稿原文改掉=$draftSrc 草稿译文改掉=$draftTr 定稿原文改掉=$doneSrc 定稿译文改掉=$doneTr 并段=$merges 最终原文=$srcTotal 译文=$trTotal"
+        override fun toString() = "连起来比 原文改掉=$allSrc 译文改掉=$allTr | 真换掉的字 原文=$realSrc 译文=$realTr | 改动次数=$events 草稿原文改掉=$draftSrc 草稿译文改掉=$draftTr 定稿原文改掉=$doneSrc 定稿译文改掉=$doneTr 并段=$merges 最终原文=$srcTotal 译文=$trTotal"
     }
 
     private fun speak(name: String, side: Side, hold: Boolean, separateDraft: Boolean = true) {

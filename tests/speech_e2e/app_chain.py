@@ -1127,7 +1127,7 @@ class SpeechGate:
 TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY = 0.4, 0.42, 0.2, 0.45, 0.5   # audio/SpeechTracks.kt
 
 
-def ten_tracks(x, boosts):
+def ten_tracks(x, boosts, needs):
     """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路)，都已按各自门槛换算到 0.5"""
     import smart_cut as sc
     if "ten" not in _smart:
@@ -1136,7 +1136,9 @@ def ten_tracks(x, boosts):
     p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
     quiet = np.asarray(boosts)[:len(p)] >= QUIET_GAIN
     th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
-    return sc.scaled(p, th), sc.scaled(p, TEN_EARLY)
+    if sc.BESIDE:
+        th = sc.beside_gate(p, x, th, capped=np.asarray(needs) > AutoGain.MAX)
+    return sc.scaled(p, th), sc.scaled(p, np.maximum(th, TEN_EARLY))
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -1190,7 +1192,7 @@ def smart_segments(x, lang, rec, ends=None):
         return []
     usual = 0.42 if lang == "zh" else 0.5
     probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
-                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD)
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE, np.array(needs) > AutoGain.MAX)
 
     def hear(b, e):
         if e - b < SR // 10:
@@ -1244,6 +1246,26 @@ def decode_piece(rec, pack, lang, p, prev=""):
     return "" if xm_ghost(rec, t, core) else t
 
 
+TAIL_ON = os.environ.get("E2E_TAIL", "1") != "0"   # 对照用：先切后剩下的轻声尾巴照样交
+TAIL_GAP, TAIL_RISE = 12.0, 18.0
+
+
+def beside_tail(seg, rest):
+    """BesideTail.only（D-011D）：前半已经先切出去的一段 seg，后 rest 个采样是不是只有旁边很轻的人声。
+    比前面小声 TAIL_GAP 以上、又不是从安静里冒出来 TAIL_RISE 以上的才算（冒出来的是坐得远的人紧接着回了一句，要留着）"""
+    n = len(seg) - rest
+    if n < 1600 or rest < 1600:
+        return False
+    db = lambda x: 10 * np.log10((np.asarray(x[:len(x) // 400 * 400], np.float64).reshape(-1, 400) ** 2).mean(1) + 1e-10)
+    a, b = db(seg[:n]), db(seg[n:])
+    top = float(np.percentile(b, 90))
+    if top >= float(np.percentile(a, 90)) - TAIL_GAP:
+        return False
+    on = int(np.nonzero(b >= top - 8)[0][0])
+    low = np.convolve(np.concatenate([a[-16:], b[:max(on, 1)]]), np.ones(4) / 4, "valid").min()
+    return bool(top - low < TAIL_RISE)
+
+
 def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None, overlaps=None):
     """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
     本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。
@@ -1261,11 +1283,11 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         cut_pause = LONG_TURN_PAUSE_EN if lang == "en" else LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
-    boosts, wants = [], []
+    boosts, needs, wants = [], [], []
     if LOW_CUT:
         x = low_cut(x)
     raw = np.asarray(x, dtype=np.float32)
-    x = auto_gain(x, boosts, None, wants)   # D-026L：太小声的录音先放大（正常音量不变）
+    x = auto_gain(x, boosts, needs, wants)   # D-026L：太小声的录音先放大（正常音量不变）
     early = long_cut and silence > cut_pause
 
     def level(upto):
@@ -1278,7 +1300,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     done = [False]
     if TEN_ON:
         x = np.array(x, dtype=np.float32)
-        p_main, p_early = ten_tracks(x, boosts)
+        p_main, p_early = ten_tracks(x, boosts, needs)
         normal = vad = SpeechGate(p_main, x, silence)
         quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
         if early:
@@ -1323,7 +1345,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             rest = after_cut(st, sm, max(cut_until, last_end))   # 已经交出去的声音不再交第二遍（D-030L）
             if rest is not sm:
                 prev_end = max(prev_end, st + len(sm))   # PreRoll.deliveredTo：下一句往前补不越过已交出的地方（D-032L）
-                if rest is not None and len(rest) > min_len:
+                if rest is not None and len(rest) > min_len and not (TAIL_ON and needs[max(now[0] // 512 - 1, 0)] <= AutoGain.MAX and beside_tail(sm, len(rest))):
                     at = st + len(sm) - len(rest)
                     fr1 = seam_from(at)
                     segs.append(np.concatenate([x[fr1:at], rest]) if fr1 < at else rest)
@@ -1462,8 +1484,20 @@ def ru_noise_only(text):
     return sum(("a" <= c <= "z") or ("A" <= c <= "Z") for c in letters) * 2 > len(letters)
 
 
+# 老挝文写法统一成标准的合写（App: core/LaoText.norm）。TinyASR 出的老挝文几乎全是拆开写的：ສໍາຄັນ（ໍ+າ）、ຫນຶ່ງ（ຫ+ນ）、ຫມູ່（ຫ+ມ），
+# 词表、数字规则、专名表里写的都是标准写法 ສຳຄັນ、ໜຶ່ງ、ໝູ່，对不上就漏（全量 10187 句识别结果里 6552 句带拆开写的字）。
+_LO_AM = re.compile("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")   # 声调符号可能在 ໍ 前也可能夹在中间：ນ້ໍາ、ນໍ້າ → ນ້ຳ
+
+
+def lo_norm(text):
+    t = _LO_AM.sub("\\1\u0eb3", text)
+    return t.replace("\u0eab\u0e99", "\u0edc").replace("\u0eab\u0ea1", "\u0edd").replace("\u0eab\u0ea5", "\u0eab\u0ebc")
+
+
 def cleanup(text, lang):
     t = _TAG.sub("", text).replace("<unk>", "").strip()
+    if lang == "lo":
+        t = lo_norm(t)
     if lang in ("zh", "ko"):   # Qwen3-ASR 没听出话时漏出的提示词残片
         t = _PROMPT_HEAD.sub("", t)
         t = "" if _PROMPT_ONLY.match(t) else t

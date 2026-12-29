@@ -12,12 +12,8 @@ object PauseDefaults {
     /** 没量过的语言用它（和普通话、英语一样取上限，偏稳） */
     const val FALLBACK = 0.8f
 
-    fun secondsFor(lang: Lang): Float = when (lang) {
-        Lang.ZH, Lang.EN -> 0.8f
-        Lang.KO -> 0.7f
-        Lang.JA, Lang.VI, Lang.TH, Lang.LO -> 0.6f
-        else -> FALLBACK
-    }
+    /** 各语言的值写在自己的模块里（[com.offlinetranslator.app.lang.LangModule.pauseSeconds]），没写的用 [FALLBACK] */
+    fun secondsFor(lang: Lang): Float = com.offlinetranslator.app.lang.Langs.of(lang).pauseSeconds
 
     /** 这一轮可能说好几种语言（自动判断说话方）时取最长的，免得把停顿长的那种切碎 */
     fun secondsFor(langs: Collection<Lang>): Float = langs.maxOfOrNull { secondsFor(it) } ?: FALLBACK

@@ -58,5 +58,15 @@ os.environ.update(FT_LOCAL="1", FT_WORK=str(D / "work"), FT_TMP=str(D / "tmp"))
 # 随机小模型的老师识别是乱码：max_teacher_wer 放到极大，只走流程
 args = dict(smoke=True, steps=4, batch=4, accum=2, student=str(D / "model"), teacher=str(D / "model"), local_data=str(D / "data.json"),
             max_teacher_wer=1e9, pack_max_wer=1e9, **json.loads(os.environ.get("DRY_ARGS", "{}")))
-src = (HERE / "ft_cohere_nano_en.py").read_text(encoding="utf-8")
-exec(compile(src, "ft_cohere_nano_en.py", "exec"), {"FT_ARGS": args, "__name__": "__main__"})
+# DRY_SCRIPT=ft_cohere_nano_inen.py 快测印度口音那份（12-29）：训练料 = 带 spk（对话号）的句子，母语护栏 = 几段波形
+SCRIPT = os.environ.get("DRY_SCRIPT", "ft_cohere_nano_en.py")
+if "inen" in SCRIPT:
+    for i, r in enumerate(rows):
+        r["spk"] = f"ep{i % 6}"
+    (D / "data.json").write_text(json.dumps(rows))
+    sf.write(D / "wav" / "nat.wav", (0.1 * rng.standard_normal(32000)).astype(np.float32), 16000)
+    (D / "native.json").write_text(json.dumps([]))
+    args = dict(smoke=True, steps=4, batch=4, accum=2, student=str(D / "model"), local_data=str(D / "data.json"),
+                dev_episodes=1, max_style_wer=1e9, **json.loads(os.environ.get("DRY_ARGS", "{}")))
+src = (HERE / SCRIPT).read_text(encoding="utf-8")
+exec(compile(src, SCRIPT, "exec"), {"FT_ARGS": args, "__name__": "__main__"})

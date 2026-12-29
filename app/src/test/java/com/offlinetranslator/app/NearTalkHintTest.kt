@@ -25,20 +25,27 @@ class NearTalkHintTest {
     @Test fun twoOfThreeNoisyHintsOnce() {
         val h = NearTalkHint()
         assertNull(h.onSegment(9.0, 0))
-        assertEquals(NearTalkHint.TEXT, h.onSegment(11.0, min))
+        assertEquals(NearTalkHint.TEXT, h.onSegment(8.0, min))
         // 冷却期内继续吵也不再提示
         repeat(5) { assertNull(h.onSegment(5.0, (2 + it) * min)) }
     }
 
-    @Test fun afterCooldownHintsAgainButAtMostThreeTimes() {
+    @Test fun atMostOncePerSession() {
+        // 用户 12-29：一次使用过程中只提示一次
         val h = NearTalkHint()
         var t = 0L
         var n = 0
         repeat(40) {
             if (h.onSegment(6.0, t) != null) n++
-            t += 4 * min
+            t += 15 * min
         }
-        assertEquals(NearTalkHint.MAX_PER_SESSION, n)
+        assertEquals(1, n)
+    }
+
+    @Test fun elevenToThirteenDbNoLongerHints() {
+        // 门槛 13→10 dB：安静房间里离得稍远（估 11～12 dB）不再弹
+        val h = NearTalkHint()
+        repeat(10) { assertNull(h.onSegment(11.5, it * min)) }
     }
 
     @Test fun unknownSnrIgnored() {

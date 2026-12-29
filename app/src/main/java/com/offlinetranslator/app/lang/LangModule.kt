@@ -1,0 +1,64 @@
+package com.offlinetranslator.app.lang
+
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.PauseDefaults
+
+/**
+ * 一种语言自己的那一块（用户 12-29：“注意各语言直接解耦，考虑之后的更改，维护，免得麻烦”）。
+ *
+ * 规矩（详见 docs/lang/README.md）：
+ * - 只跟这一种语言有关的规则、参数、文字都写在 lang/<代码>/ 里，公共代码（core/ asr/ mt/ tts/ cut/ ui/）
+ *   只通过 [Langs.of] 拿到这个接口来用，不再写 `when (lang)`、`lang == Lang.XX`。
+ * - 公共代码需要一个新的“按语言不同”的点时，先在这里加一个带默认值的钩子（默认 = 现在没有特殊处理的语言的行为），
+ *   再让各语言模块覆盖；别在公共代码里加分支。
+ * - 好几种语言共用的东西（模型、读数字的表、同一个文字系统的规则）放 lang/shared/ 或原来的公共位置，只存一份，
+ *   各语言模块引用它，不复制（用户 12-29：“可以共用的资源，别重复复制”）。
+ *
+ * 每个钩子的默认值都等于“这语言没有特殊处理”，所以新语言起步只要填 [lang] 和 [ui]。
+ */
+interface LangModule {
+    val lang: Lang
+
+    /** 给对方看的按钮、提示文字（用这种语言本身写） */
+    val ui: LangUi
+
+    /** 从右往左写（阿拉伯语）：对方半屏和气泡按右到左排版、右对齐 */
+    val rtl: Boolean get() = false
+
+    // ── 切段 / 停顿 ───────────────────────────────────────────────
+
+    /** 停顿多久算说完的默认值（R67，按母语者句内停顿量的；设置里可改） */
+    val pauseSeconds: Float get() = PauseDefaults.FALLBACK
+
+    // ── 识别 ──────────────────────────────────────────────────────
+
+    /** 识别结果最后一道、只属于本语言的后处理（补标点、统一写法、数字写法等）。公共的新词纠回、中文数字统一已在前面做过 */
+    fun afterAsr(text: String): String = text
+
+    /** 本语言的否定词（整轮重识别把关用：重认后少了否定词就换回旧的，见 core/TurnWindow）。null = 用公共表里的（还没搬过来的语言） */
+    val negation: Regex? get() = null
+
+    /** 这段识别结果先别拿去边说边出草稿、提前翻译（等正式那路）：比如印地语识别结果里出现了阿拉伯字母（乌尔都文写法） */
+    fun holdDraft(text: String): Boolean = false
+
+    // ── 翻译 ──────────────────────────────────────────────────────
+
+    /** 本语言作原文、送翻译前的口语清理（去口吃、去语气词）；清完是空的公共代码会退回原文 */
+    fun beforeMt(text: String): String = text
+
+    /** 本语言作译文、翻完显示前的整理（标点、写法、残留外文换写）。src 是原文，from 是原文语言 */
+    fun afterMt(out: String, src: String, from: Lang): String = out
+
+    // ── 朗读 ──────────────────────────────────────────────────────
+
+    /** 交给离线朗读模型前的文字：数字、编号里的字母写成读法（系统自带朗读不走这里） */
+    fun ttsText(text: String): String = text
+
+    /** Supertonic 等多语朗读模型用的语言代码（马来语借印尼语） */
+    val ttsLangCode: String get() = lang.code
+
+    // ── 资源 ──────────────────────────────────────────────────────
+
+    /** 本语言专用的资源文件放 assets/ 下这个目录（几种语言共用的放 assets/ 原位置或 assets/lang/shared/） */
+    val assetDir: String get() = "lang/${lang.code}"
+}

@@ -196,6 +196,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
         ).filter { it.id !in pairIds && !controller.models.isInstalled(it) }
     }
     fun toggle(l: Lang) {
+        if (l == Lang.EN && l in common) EnVariant.list(false)   // 英语拿掉时“英语（印度）”一起拿掉
         val next = if (l in common) common - l else Lang.entries.filter { it in common || it == l }
         common = next
         val (m, p) = com.offlinetranslator.app.model.LanguagePacks.fixPair(next, myLang, partnerLang)
@@ -403,7 +404,14 @@ private fun LanguagePage(
         Spacer(Modifier.height(8.dp))
         PageTitle(tr("你常用哪些语言？"), tr("可多选，选好的语言会自动下载离线模型；之后可在“设置 → 语言管理”里增删"))
         Spacer(Modifier.height(24.dp))
-        LangGrid(selected = common.toSet(), accent = AppColors.Me, multi = true, onPick = onToggle)
+        LangGrid(selected = common.toSet(), accent = AppColors.Me, multi = true, onPick = onToggle,
+            enIndian = EnVariant.listed.value,
+            onEnIndian = {
+                // R115 “英语（印度）”：和英语共用模型，勾它时英语也算常用
+                val on = !EnVariant.listed.value
+                EnVariant.list(on)
+                if (on && Lang.EN !in common) onToggle(Lang.EN)
+            })
 
         Spacer(Modifier.height(24.dp))
         if (common.size < 2) {
@@ -470,14 +478,20 @@ private fun SectionLabel(text: String, color: Color) {
 }
 
 @Composable
-private fun LangGrid(selected: Set<Lang>, accent: Color, multi: Boolean = false, onPick: (Lang) -> Unit) {
+private fun LangGrid(
+    selected: Set<Lang>, accent: Color, multi: Boolean = false, onPick: (Lang) -> Unit,
+    enIndian: Boolean = false, onEnIndian: (() -> Unit)? = null,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // 系统字体很大时一行两个，不然“越南语”只剩“越南”；同一行的格子一样高
         val cols = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f) 2 else 3
-        Lang.entries.chunked(cols).forEach { row ->
+        // R115：“英语（印度）”紧跟在英语后面单独一格（null = 那一格）
+        val cells: List<Lang?> = Lang.entries.flatMap { if (it == Lang.EN && onEnIndian != null) listOf(it, null) else listOf(it) }
+        cells.chunked(cols).forEach { row ->
             Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { lang ->
-                    LangCard(lang, lang in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi) { onPick(lang) }
+                    if (lang == null) LangCard(Lang.EN, enIndian && Lang.EN in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi, variant = true) { onEnIndian?.invoke() }
+                    else LangCard(lang, lang in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi) { onPick(lang) }
                 }
                 repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -486,7 +500,9 @@ private fun LangGrid(selected: Set<Lang>, accent: Color, multi: Boolean = false,
 }
 
 @Composable
-private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Modifier, multi: Boolean = false, onClick: () -> Unit) {
+private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Modifier, multi: Boolean = false, variant: Boolean = false, onClick: () -> Unit) {
+    val name = if (variant) EnVariant.label() else lang.label
+    val native = if (variant) EnVariant.NATIVE else lang.nativeName
     val bg by animateColorAsState(
         if (selected) accent.copy(alpha = 0.12f) else AppColors.Surface, tween(AppMotion.ENTER_MS), label = "bg",
     )
@@ -502,12 +518,12 @@ private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Mod
     ) {
         Column(Modifier.align(Alignment.CenterStart)) {
             Text(
-                shortLangName(lang.label), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                shortLangName(name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                 color = if (selected) accent else AppColors.Text, maxLines = 2,
             )
-            if (lang.nativeName != lang.label) {
+            if (native != name) {
                 Spacer(Modifier.height(2.dp))
-                Text(lang.nativeName, fontSize = AppType.caption, lineHeight = 16.sp, color = AppColors.TextDim, maxLines = 2)
+                Text(native, fontSize = AppType.caption, lineHeight = 16.sp, color = AppColors.TextDim, maxLines = 2)
             }
         }
         if (selected) {
