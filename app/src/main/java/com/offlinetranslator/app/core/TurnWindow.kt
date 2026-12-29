@@ -22,7 +22,7 @@ import com.offlinetranslator.app.mt.SpeechSegmenter
 class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int = openSecondsFor(from) * SAMPLE_RATE,
                  private val ends: SentenceJoin? = null) {
     companion object {
-        /** 未定稿部分最多多少秒录音（再长就把前面定稿）。实测 10/20/30 秒：英语真人对话 10 秒起就有同样的收益，日语 20 秒比 10 秒好 */
+        /** 未定稿部分最多多少秒录音（再长就把前面定稿）。实测 10/20/30 秒：英语真人对话 10 秒起就有同样的收益；各语言实际用几秒见 [openSecondsFor] */
         const val MAX_OPEN_SECONDS = 20
         const val SAMPLE_RATE = 16000
         /** 一个气泡最多并进几段话、多少秒录音（见 [full]） */
@@ -32,10 +32,13 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         /** D-016 提速：中文、越南语窗口 10 秒——D-015 实测 10 秒和 20 秒识别错字一样（中 6.51/6.47、越 8.87/8.51），
          *  最后一步识别耗时少约 20%（中文真人对话合计 5347→4231 ms）；D-016 大规模长段里整轮重识别对中文也只好 0.3 点。日语 20 秒更好（13.3 对 14.3）、
          *  D-017L 英语也 10 秒：长段 300 条（真人 240 + 合成 60）VoxNexus 错字 24.55/24.47、6.79/6.77，Parakeet 23.63/23.24、4.80/5.87，
-         *  都在 0.5 点内；最后一步识别 −17%（272→226 ms）、整轮识别合计 −22%。其他语言没量 → 照旧 20 秒 */
+         *  都在 0.5 点内；最后一步识别 −17%（272→226 ms）、整轮识别合计 −22%。
+         *  D-001JP 日语也 10 秒：“日语 20 秒更好”是旧识别模型时量的；换 HAAS v1.5 后重量（真人对话 36 条 + 长播报等共 41 条、28 分钟）：
+         *  字错 10.80 对 10.69（差 +0.11，95% 区间 −0.35～+0.57），最后一步识别 395→216 ms（−45%）、整轮识别合计 −36%，
+         *  屏幕上已出的原文被改掉的比例 34.8%→6.3%。其他语言没量 → 照旧 20 秒 */
         const val SHORT_OPEN_SECONDS = 10
 
-        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
+        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN || from == Lang.JA) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
         /** 一起重新识别时，段与段之间垫多少静音（采样）：0.2 秒 */
         const val GAP_SAMPLES = SAMPLE_RATE / 5
 
@@ -145,7 +148,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         /** 按字对齐的语言里不能拆开的否定词：拆成单字对齐时，“できません”→“できます”只剩“せん”被改，认不出否定词丢了（日泰老都会） */
         private val TIGHT_NEGATION = mapOf(
             Lang.JA to "ません|なかっ|ない",
-            Lang.TH to "ไม่|อย่า",
+            Lang.TH to "ไม่|อย่า|ห้าม|มิได้|เปล่า",   // D-002T：ห้าม（不许）、มิได้（没有，较正式）、เปล่า（没有 / 句尾“是不是”）丢了意思也反
             Lang.LO to "ບໍ່|ຢ່າ",
         )
         private val TIGHT_TOKEN = TIGHT_NEGATION.mapValues { Regex("(?:${it.value})|\\S") }
@@ -330,6 +333,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
 
     /** 最近一段话说到什么时候（毫秒）；按意思切的段用它算和下一段隔了多久 */
     var endMs = 0L
+    /** 最近并进来的那段话说完的时刻（毫秒，nanoTime 口径；0 = 还没有），看新一句隔了多久用（D-012D） */
+    @Volatile var heardToMs = 0L
     /**
      * 最近一段是在真停顿处切的（按意思切段的 pause-* 那几种：人至少停了 0.45 秒才下刀），不是话说到一半硬切的。
      * 中文这种段最后那片不留给下一段接（12-27 真机 cb24401：36 句接了 10 次，大多前一句已说完、中间停了 0.4～2.7 秒，

@@ -195,6 +195,126 @@
 "norm": "hai ba ngày"
 },
 {
+"lang": "vi",
+"text": "Một triệu rưỡi một tháng",
+"norm": "1.500.000 một tháng"
+},
+{
+"lang": "vi",
+"text": "hai trăm rưỡi",
+"norm": "250"
+},
+{
+"lang": "vi",
+"text": "hai nghìn rưỡi một cân",
+"norm": "2.500 một cân"
+},
+{
+"lang": "vi",
+"text": "ba tiếng rưỡi",
+"norm": "ba tiếng rưỡi"
+},
+{
+"lang": "vi",
+"text": "Số điện thoại của em là không chín một hai ba bốn năm sáu bảy tám",
+"norm": "Số điện thoại của em là 0912345678"
+},
+{
+"lang": "vi",
+"text": "Không chín ba, bảy bảy tám",
+"norm": "093778"
+},
+{
+"lang": "vi",
+"text": "phòng ba lẻ năm",
+"norm": "phòng 305"
+},
+{
+"lang": "vi",
+"text": "Phòng hai không một ở tầng hai",
+"norm": "Phòng 201 ở tầng hai"
+},
+{
+"lang": "vi",
+"text": "mã số bốn năm sáu bảy",
+"norm": "mã số 4567"
+},
+{
+"lang": "vi",
+"text": "một hai ba",
+"norm": "một hai ba"
+},
+{
+"lang": "vi",
+"text": "giai đoạn là hai hai một hai hai năm.",
+"norm": "giai đoạn là hai hai một hai hai năm."
+},
+{
+"lang": "vi",
+"text": "không chín một hai trăm",
+"norm": "không chín một 200"
+},
+{
+"lang": "vi",
+"text": "năm hai nghìn không trăm hai mươi lăm",
+"norm": "năm 2025"
+},
+{
+"lang": "vi",
+"text": "năm hai không hai lăm anh sang Trung Quốc",
+"norm": "năm 2025 anh sang Trung Quốc"
+},
+{
+"lang": "vi",
+"text": "năm một chín chín tám",
+"norm": "năm 1998"
+},
+{
+"lang": "vi",
+"text": "năm hai nghìn hai ba",
+"norm": "năm 2023"
+},
+{
+"lang": "vi",
+"text": "năm hai nghìn hai người",
+"norm": "năm 2000 hai người"
+},
+{
+"lang": "vi",
+"text": "Em sinh năm chín tám",
+"norm": "Em sinh năm 98"
+},
+{
+"lang": "vi",
+"text": "sinh năm hai không không một",
+"norm": "sinh năm 2001"
+},
+{
+"lang": "vi",
+"text": "năm năm trước",
+"norm": "năm năm trước"
+},
+{
+"lang": "vi",
+"text": "năm hai nghìn hai trăm",
+"norm": "năm 2.200"
+},
+{
+"lang": "vi",
+"text": "mười bốn người",
+"norm": "14 người"
+},
+{
+"lang": "vi",
+"text": "hai mươi bốn giờ",
+"norm": "24 giờ"
+},
+{
+"lang": "vi",
+"text": "mười bốn năm",
+"norm": "14 năm"
+},
+{
 "lang": "ko",
 "text": "방 번호는 칠백이 호예요",
 "norm": "방 번호는 702호예요"
@@ -6642,7 +6762,7 @@
 {
 "lang": "vi",
 "text": "Tôi trả một triệu rưỡi, không hơn đâu.",
-"norm": "Tôi trả 1.000.000 rưỡi, không hơn đâu."
+"norm": "Tôi trả 1.500.000, không hơn đâu."
 },
 {
 "lang": "vi",
@@ -6657,7 +6777,7 @@
 {
 "lang": "vi",
 "text": "Chuyến bay VN254 đi Hà Nội sẽ khởi hành lúc mười bốn giờ ba mươi tại cửa số mười hai.",
-"norm": "Chuyến bay VN254 đi Hà Nội sẽ khởi hành lúc mười bốn giờ 30 tại cửa số 12."
+"norm": "Chuyến bay VN254 đi Hà Nội sẽ khởi hành lúc 14 giờ 30 tại cửa số 12."
 },
 {
 "lang": "vi",
@@ -6753,6 +6873,11 @@
 "lang": "vi",
 "text": "Nhà hàng này hết chỗ rồi. Phải đợi bốn mươi phút. Hay mình qua quán bên cạnh?",
 "norm": "Nhà hàng này hết chỗ rồi. Phải đợi 40 phút. Hay mình qua quán bên cạnh?"
+},
+{
+"lang": "vi",
+"text": "mai bảy giờ sáng họp ở phòng ba lẻ hai",
+"norm": "mai bảy giờ sáng họp ở phòng 302"
 },
 {
 "lang": "vi",
@@ -9517,7 +9642,7 @@
 {
 "lang": "vi",
 "text": "Năm mươi bốn mươi lăm năm mươi bốn",
-"norm": "50 45 50 bốn"
+"norm": "95 54"
 },
 {
 "lang": "vi",
@@ -9627,7 +9752,7 @@
 {
 "lang": "vi",
 "text": "Một con máy đắt tiền như thế này mà cái phần bao giá ba trăm rưỡi nhìn vẫn",
-"norm": "Một con máy đắt tiền như thế này mà cái phần bao giá 300 rưỡi nhìn vẫn"
+"norm": "Một con máy đắt tiền như thế này mà cái phần bao giá 350 nhìn vẫn"
 },
 {
 "lang": "vi",
@@ -9752,7 +9877,7 @@
 {
 "lang": "vi",
 "text": "Thôi sáu trăm rưỡi chị lấy gốc thôi đấy",
-"norm": "Thôi 600 rưỡi chị lấy gốc thôi đấy"
+"norm": "Thôi 650 chị lấy gốc thôi đấy"
 },
 {
 "lang": "vi",
@@ -9767,7 +9892,7 @@
 {
 "lang": "vi",
 "text": "Thôi sáu trăm rưỡi chị lấy gốc thôi đây",
-"norm": "Thôi 600 rưỡi chị lấy gốc thôi đây"
+"norm": "Thôi 650 chị lấy gốc thôi đây"
 },
 {
 "lang": "vi",
@@ -9792,7 +9917,7 @@
 {
 "lang": "vi",
 "text": "Thôi sáu trăm rưỡi chỉ lấy gấp thôi đấy",
-"norm": "Thôi 600 rưỡi chỉ lấy gấp thôi đấy"
+"norm": "Thôi 650 chỉ lấy gấp thôi đấy"
 },
 {
 "lang": "vi",
@@ -9807,7 +9932,7 @@
 {
 "lang": "vi",
 "text": "Thôi sáu trăm rưỡi chỉ lấy móc thôi đấy",
-"norm": "Thôi 600 rưỡi chỉ lấy móc thôi đấy"
+"norm": "Thôi 650 chỉ lấy móc thôi đấy"
 },
 {
 "lang": "vi",
@@ -12877,7 +13002,7 @@
 {
 "lang": "vi",
 "text": "Chín mươi phút gói đá nóng là bốn trăm rưỡi nha chị.",
-"norm": "90 phút gói đá nóng là 400 rưỡi nha chị."
+"norm": "90 phút gói đá nóng là 450 nha chị."
 },
 {
 "lang": "vi",
@@ -12898,6 +13023,11 @@
 "lang": "vi",
 "text": "Sốt ba mươi chín độ rưỡi, người nóng hầm hập.",
 "norm": "Sốt 39 độ rưỡi, người nóng hầm hập."
+},
+{
+"lang": "vi",
+"text": "Khám nam khoa lên lầu ba, phòng ba lẻ sáu.",
+"norm": "Khám nam khoa lên lầu ba, phòng 306."
 },
 {
 "lang": "vi",
@@ -12968,6 +13098,11 @@
 "lang": "vi",
 "text": "Quần lót ren này ba cái một trăm hả chị?",
 "norm": "Quần lót ren này ba cái 100 hả chị?"
+},
+{
+"lang": "vi",
+"text": "Dọn phòng giùm, phòng ba lẻ hai.",
+"norm": "Dọn phòng giùm, phòng 302."
 },
 {
 "lang": "vi",
@@ -13116,6 +13251,11 @@
 },
 {
 "lang": "vi",
+"text": "alo lễ tân hả phòng năm lẻ hai hết giấy vệ sinh rồi mang lên giùm",
+"norm": "alo lễ tân hả phòng 502 hết giấy vệ sinh rồi mang lên giùm"
+},
+{
+"lang": "vi",
 "text": "Thử việc hai tháng, lương tám mươi phần trăm",
 "norm": "Thử việc hai tháng, lương 80 phần trăm"
 },
@@ -13171,6 +13311,11 @@
 },
 {
 "lang": "vi",
+"text": "Không chín ba, bảy bảy tám",
+"norm": "093778"
+},
+{
+"lang": "vi",
 "text": "Em đừng thức khuya coi điện thoại nữa, mắt thâm hết rồi kìa, mười một giờ là phải ngủ nha",
 "norm": "Em đừng thức khuya coi điện thoại nữa, mắt thâm hết rồi kìa, 11 giờ là phải ngủ nha"
 },
@@ -13196,6 +13341,11 @@
 },
 {
 "lang": "vi",
+"text": "alo lễ tân ơi cho phòng sáu lẻ ba xin thêm hai cái khăn tắm với một cái mền nữa nha",
+"norm": "alo lễ tân ơi cho phòng 603 xin thêm hai cái khăn tắm với một cái mền nữa nha"
+},
+{
+"lang": "vi",
 "text": "Trả phòng trễ sau mười hai giờ thì bên em tính phụ thu nửa ngày, anh thông cảm giùm em nha",
 "norm": "Trả phòng trễ sau 12 giờ thì bên em tính phụ thu nửa ngày, anh thông cảm giùm em nha"
 },
@@ -13208,6 +13358,16 @@
 "lang": "vi",
 "text": "Giá xăng trong nước được điều chỉnh tăng thêm năm trăm đồng mỗi lít kể từ ba giờ chiều hôm nay",
 "norm": "Giá xăng trong nước được điều chỉnh tăng thêm 500 đồng mỗi lít kể từ ba giờ chiều hôm nay"
+},
+{
+"lang": "vi",
+"text": "Anh đặt phòng rồi, phòng bốn lẻ hai",
+"norm": "Anh đặt phòng rồi, phòng 402"
+},
+{
+"lang": "vi",
+"text": "tối nay mười giờ qua khách sạn nha phòng ba lẻ năm em đợi",
+"norm": "tối nay mười giờ qua khách sạn nha phòng 305 em đợi"
 },
 {
 "lang": "vi",
@@ -13292,7 +13452,7 @@
 {
 "lang": "vi",
 "text": "Một shot một tiếng là tám trăm, hai shot một triệu rưỡi, anh lấy sao?",
-"norm": "Một shot một tiếng là 800, hai shot 1.000.000 rưỡi, anh lấy sao?"
+"norm": "Một shot một tiếng là 800, hai shot 1.500.000, anh lấy sao?"
 },
 {
 "lang": "vi",
@@ -13352,7 +13512,7 @@
 {
 "lang": "vi",
 "text": "tàu nhanh năm trăm qua đêm một triệu rưỡi anh đi cái nào",
-"norm": "tàu nhanh 500 qua đêm 1.000.000 rưỡi anh đi cái nào"
+"norm": "tàu nhanh 500 qua đêm 1.500.000 anh đi cái nào"
 },
 {
 "lang": "vi",
@@ -13362,7 +13522,7 @@
 {
 "lang": "vi",
 "text": "Vé phòng hai trăm rưỡi, lên phòng anh muốn thêm gì thì nói với em kỹ thuật viên, tụi em không biết nha.",
-"norm": "Vé phòng 200 rưỡi, lên phòng anh muốn thêm gì thì nói với em kỹ thuật viên, tụi em không biết nha."
+"norm": "Vé phòng 250, lên phòng anh muốn thêm gì thì nói với em kỹ thuật viên, tụi em không biết nha."
 },
 {
 "lang": "vi",
@@ -13372,7 +13532,7 @@
 {
 "lang": "vi",
 "text": "Qua đêm hai triệu rưỡi, làm tối đa ba lần, có bao hết, anh mà ép làm không bao là em bỏ về.",
-"norm": "Qua đêm 2.000.000 rưỡi, làm tối đa ba lần, có bao hết, anh mà ép làm không bao là em bỏ về."
+"norm": "Qua đêm 2.500.000, làm tối đa ba lần, có bao hết, anh mà ép làm không bao là em bỏ về."
 },
 {
 "lang": "vi",
@@ -13417,7 +13577,7 @@
 {
 "lang": "vi",
 "text": "Sục cu thôi một trăm rưỡi",
-"norm": "Sục cu thôi 100 rưỡi"
+"norm": "Sục cu thôi 150"
 },
 {
 "lang": "vi",
@@ -13437,7 +13597,7 @@
 {
 "lang": "vi",
 "text": "Phò ở đây đi dù một trăm rưỡi thôi hả",
-"norm": "Phò ở đây đi dù 100 rưỡi thôi hả"
+"norm": "Phò ở đây đi dù 150 thôi hả"
 },
 {
 "lang": "vi",
@@ -13468,6 +13628,236 @@
 "lang": "lo",
 "text": "ນອນຫງາຍ ອ້າຂາ ຫຸບຂາ ຢ່າຢຸດ ເຮັດຊ້ຳສິບເທື່ອ",
 "norm": "ນອນຫງາຍ ອ້າຂາ ຫຸບຂາ ຢ່າຢຸດ ເຮັດຊ້ຳ 10 ເທື່ອ"
+},
+{
+"lang": "ja",
+"text": "二階のレストランで、六時半から十時までです。",
+"norm": "二階のレストランで、6時半から10時までです。"
+},
+{
+"lang": "ja",
+"text": "カードキーの袋に書いてあります。お部屋は八百十二号室、チェックアウトは十一時です。",
+"norm": "カードキーの袋に書いてあります。お部屋は812号室、チェックアウトは11時です。"
+},
+{
+"lang": "ja",
+"text": "七十二時間以内なら大丈夫です。早いほど効果が高いですよ。",
+"norm": "72時間以内なら大丈夫です。早いほど効果が高いですよ。"
+},
+{
+"lang": "ja",
+"text": "七時に予約しとくね。ハチ公前で六時半に待ち合わせしよ。",
+"norm": "7時に予約しとくね。ハチ公前で6時半に待ち合わせしよ。"
+},
+{
+"lang": "ja",
+"text": "はい。搭乗口は六十二番、搭乗開始は十時十五分です。",
+"norm": "はい。搭乗口は62番、搭乗開始は10時15分です。"
+},
+{
+"lang": "ja",
+"text": "高速なら二十五分くらい、下道だと四十分くらいですね。",
+"norm": "高速なら25分くらい、下道だと40分くらいですね。"
+},
+{
+"lang": "ja",
+"text": "三十八度二分です。",
+"norm": "38度二分です。"
+},
+{
+"lang": "ja",
+"text": "少し眠くなるので、運転の前は控えてください。千二百八十円です。",
+"norm": "少し眠くなるので、運転の前は控えてください。1280円です。"
+},
+{
+"lang": "ja",
+"text": "うん、六時起き。でももうちょっと話してたいな。",
+"norm": "うん、6時起き。でももうちょっと話してたいな。"
+},
+{
+"lang": "ja",
+"text": "パンケーキ大好きです。十二時でいいですか。",
+"norm": "パンケーキ大好きです。12時でいいですか。"
+},
+{
+"lang": "ja",
+"text": "一つが二十三キロを超えていますので、超過料金が六千円かかります。",
+"norm": "一つが23キロを超えていますので、超過料金が6000円かかります。"
+},
+{
+"lang": "ja",
+"text": "高速代込みで五千円前後です。",
+"norm": "高速代込みで5000円前後です。"
+},
+{
+"lang": "ja",
+"text": "またハロウィンの？もう十二月だよ。",
+"norm": "またハロウィンの？もう12月だよ。"
+},
+{
+"lang": "ja",
+"text": "七時かな。……まだ寝たくないけど。",
+"norm": "7時かな。……まだ寝たくないけど。"
+},
+{
+"lang": "ja",
+"text": "駅前のビジネスホテルです。九十分コースでお願いしたいんですけど。",
+"norm": "駅前のビジネスホテルです。90分コースでお願いしたいんですけど。"
+},
+{
+"lang": "ja",
+"text": "すみません、九十分コースって、どこまでしてもらえるんですか。",
+"norm": "すみません、90分コースって、どこまでしてもらえるんですか。"
+},
+{
+"lang": "ko",
+"text": "다이소에서 오천 원 줬어. 싸고 좋지?",
+"norm": "다이소에서 5000원 줬어. 싸고 좋지?"
+},
+{
+"lang": "ko",
+"text": "한 이십 분 정도요. 요금은 만 오천 원쯤 나올 거예요.",
+"norm": "한 20분 정도요. 요금은 15000원쯤 나올 거예요."
+},
+{
+"lang": "ko",
+"text": "육천오백 원이에요. 물 많이 드세요.",
+"norm": "6500원이에요. 물 많이 드세요."
+},
+{
+"lang": "ko",
+"text": "걸어서 오 분. 괜찮은 위스키 한 병 있고, 침대도 진짜 편해.",
+"norm": "걸어서 5분. 괜찮은 위스키 한 병 있고, 침대도 진짜 편해."
+},
+{
+"lang": "ko",
+"text": "마사지는 팔만 원이고요, 오빠. 추가 서비스는 저한테 따로 주시면 돼요.",
+"norm": "마사지는 80000원이고요, 오빠. 추가 서비스는 저한테 따로 주시면 돼요."
+},
+{
+"lang": "ko",
+"text": "택시 탈게. 삼십 분이면 도착해.",
+"norm": "택시 탈게. 30분이면 도착해."
+},
+{
+"lang": "ko",
+"text": "이 집 십 분 뒤에 문 닫는대. 어디 가서 한잔 더 할래?",
+"norm": "이 집 10분 뒤에 문 닫는대. 어디 가서 한잔 더 할래?"
+},
+{
+"lang": "ko",
+"text": "손으로만, 오만 원 추가요. 저 만지시면 안 되고, 다른 건 없어요.",
+"norm": "손으로만, 50000원 추가요. 저 만지시면 안 되고, 다른 건 없어요."
+},
+{
+"lang": "ko",
+"text": "아로마 마사지 육십 분에 팔만 원 맞죠? 그게 전부예요?",
+"norm": "아로마 마사지 60분에 80000원 맞죠? 그게 전부예요?"
+},
+{
+"lang": "lo",
+"text": "ມີ. ຕ້ອງກິນພາຍໃນເຈັດສິບສອງຊົ່ວໂມງຫຼັງມີເພດສຳພັນ ຍິ່ງໄວຍິ່ງດີ.",
+"norm": "ມີ. ຕ້ອງກິນພາຍໃນ 72 ຊົ່ວໂມງຫຼັງມີເພດສຳພັນ ຍິ່ງໄວຍິ່ງດີ."
+},
+{
+"lang": "lo",
+"text": "ເກັ່ງຫຼາຍ! ພັກສາມສິບວິນາທີ ແລ້ວຕໍ່ອີກເຊັດໜຶ່ງ ອອກແຮງອີກ.",
+"norm": "ເກັ່ງຫຼາຍ! ພັກ 30 ວິນາທີ ແລ້ວຕໍ່ອີກເຊັດໜຶ່ງ ອອກແຮງອີກ."
+},
+{
+"lang": "lo",
+"text": "ແສນກີບ ອ້າຍ.",
+"norm": "100000 ກີບ ອ້າຍ."
+},
+{
+"lang": "lo",
+"text": "ແມ່ນ, ຊື້ມື້ວານນີ້ຢູ່ຕະຫຼາດເຊົ້າ, ສາມລ້ານແປດແສນກີບ.",
+"norm": "ແມ່ນ, ຊື້ມື້ວານນີ້ຢູ່ຕະຫຼາດເຊົ້າ, 3800000 ກີບ."
+},
+{
+"lang": "lo",
+"text": "ເອື້ອຍ ຮູ້ບໍ ງານແຕ່ງນ້ອງສີສຸກ ສອງຮ້ອຍໂຕະ ໃຊ້ເງິນເປັນພັນລ້ານກີບ!",
+"norm": "ເອື້ອຍ ຮູ້ບໍ ງານແຕ່ງນ້ອງສີສຸກ 200 ໂຕະ ໃຊ້ເງິນເປັນ 1001000 ກີບ!"
+},
+{
+"lang": "th",
+"text": "โอเค กินเสร็จค่อยขับต่อ ถึงบ้านคงสักสองทุ่ม",
+"norm": "โอเค กินเสร็จค่อยขับต่อ ถึงบ้านคงสัก 20:00"
+},
+{
+"lang": "th",
+"text": "รอบหนึ่งทุ่มครึ่งที่เซ็นทรัลเวิลด์ โอเคป่ะ",
+"norm": "รอบ 19:30 ที่เซ็นทรัลเวิลด์ โอเคป่ะ"
+},
+{
+"lang": "vi",
+"text": "Một kiện thôi, hai mươi ba cân. Cho tôi ghế cạnh lối đi nhé.",
+"norm": "Một kiện thôi, 23 cân. Cho tôi ghế cạnh lối đi nhé."
+},
+{
+"lang": "vi",
+"text": "Đắt quá, năm trăm nghìn được không chị?",
+"norm": "Đắt quá, 500.000 được không chị?"
+},
+{
+"lang": "vi",
+"text": "Được rồi, cho vào lò nướng hai mươi phút, anh mút nốt cây kem đi kẻo chảy.",
+"norm": "Được rồi, cho vào lò nướng 20 phút, anh mút nốt cây kem đi kẻo chảy."
+},
+{
+"lang": "vi",
+"text": "Có anh ạ, uống trước khi lên xe ba mươi phút, mỗi lần một viên.",
+"norm": "Có anh ạ, uống trước khi lên xe 30 phút, mỗi lần một viên."
+},
+{
+"lang": "vi",
+"text": "Thôi, sáu trăm rưỡi, chị lấy gốc thôi đấy.",
+"norm": "Thôi, 650, chị lấy gốc thôi đấy."
+},
+{
+"lang": "vi",
+"text": "Có em, loại một viên, uống trong vòng bảy mươi hai tiếng sau quan hệ.",
+"norm": "Có em, loại một viên, uống trong vòng 72 tiếng sau quan hệ."
+},
+{
+"lang": "vi",
+"text": "Dạ tám giờ mười lăm, máy bay cất cánh lúc tám giờ bốn lăm ạ.",
+"norm": "Dạ tám giờ 15, máy bay cất cánh lúc tám giờ bốn lăm ạ."
+},
+{
+"lang": "vi",
+"text": "Tám trăm nghìn em ạ, lụa xịn đấy.",
+"norm": "800.000 em ạ, lụa xịn đấy."
+},
+{
+"lang": "vi",
+"text": "Dạ tất cả chín mươi lăm nghìn anh ạ.",
+"norm": "Dạ tất cả 95.000 anh ạ."
+},
+{
+"lang": "vi",
+"text": "Năm mươi nghìn em ạ, ngọt lắm, chị bổ cho em thử.",
+"norm": "50.000 em ạ, ngọt lắm, chị bổ cho em thử."
+},
+{
+"lang": "vi",
+"text": "Đầu phố Hàng Bạc ấy, sáu mươi phút hai trăm năm mươi nghìn.",
+"norm": "Đầu phố Hàng Bạc ấy, 60 phút 250.000."
+},
+{
+"lang": "vi",
+"text": "Tới rồi em, tổng cộng một trăm hai mươi lăm ngàn.",
+"norm": "Tới rồi em, tổng cộng 125.000."
+},
+{
+"lang": "vi",
+"text": "Giờ này kẹt xe, chừng ba mươi phút đó em.",
+"norm": "Giờ này kẹt xe, chừng 30 phút đó em."
+},
+{
+"lang": "vi",
+"text": "Có anh. Đi một lần năm trăm, ở với em hai tiếng thì tám trăm nha.",
+"norm": "Có anh. Đi một lần 500, ở với em hai tiếng thì 800 nha."
 },
 {
 "lang": "ja",
@@ -13712,7 +14102,7 @@
 {
 "lang": "vi",
 "text": "Ba cái áo mà hai trăm rưỡi thì chị lỗ vốn mất. Thôi, hai tám chục, chị gói cho.",
-"norm": "Ba cái áo mà 200 rưỡi thì chị lỗ vốn mất. Thôi, hai tám chục, chị gói cho."
+"norm": "Ba cái áo mà 250 thì chị lỗ vốn mất. Thôi, hai tám chục, chị gói cho."
 },
 {
 "lang": "vi",
@@ -13746,13 +14136,23 @@
 },
 {
 "lang": "vi",
+"text": "Chủ xe máy biển số hai ba năm bảy vui lòng xuống hầm dời xe.",
+"norm": "Chủ xe máy biển số 2357 vui lòng xuống hầm dời xe."
+},
+{
+"lang": "vi",
 "text": "Chuyến tàu đi Đà Nẵng sẽ khởi hành trễ khoảng bốn mươi phút do thời tiết xấu.",
 "norm": "Chuyến tàu đi Đà Nẵng sẽ khởi hành trễ khoảng 40 phút do thời tiết xấu."
 },
 {
 "lang": "vi",
 "text": "Bớt chút đi cô, con mua tới hai ký lận mà. Một trăm rưỡi được không?",
-"norm": "Bớt chút đi cô, con mua tới hai ký lận mà. 100 rưỡi được không?"
+"norm": "Bớt chút đi cô, con mua tới hai ký lận mà. 150 được không?"
+},
+{
+"lang": "vi",
+"text": "Máy lạnh phòng ba lẻ năm chảy nước, ướt hết nệm rồi.",
+"norm": "Máy lạnh phòng 305 chảy nước, ướt hết nệm rồi."
 },
 {
 "lang": "vi",
@@ -13762,7 +14162,7 @@
 {
 "lang": "vi",
 "text": "Đơn này thu hộ ba trăm rưỡi, chị chuyển khoản hay đưa tiền mặt?",
-"norm": "Đơn này thu hộ 300 rưỡi, chị chuyển khoản hay đưa tiền mặt?"
+"norm": "Đơn này thu hộ 350, chị chuyển khoản hay đưa tiền mặt?"
 },
 {
 "lang": "vi",
@@ -20841,6 +21241,11 @@
 },
 {
 "lang": "vi",
+"text": "phòng ba lẻ hai lên đi em đợi trên đó",
+"norm": "phòng 302 lên đi em đợi trên đó"
+},
+{
+"lang": "vi",
 "text": "Uống trong vòng bảy mươi hai tiếng là được, đừng lo quá.",
 "norm": "Uống trong vòng 72 tiếng là được, đừng lo quá."
 },
@@ -20957,7 +21362,7 @@
 {
 "lang": "vi",
 "text": "Hai mươi bốn giờ sau quan hệ thì uống thuốc khẩn cấp vẫn kịp.",
-"norm": "20 bốn giờ sau quan hệ thì uống thuốc khẩn cấp vẫn kịp."
+"norm": "24 giờ sau quan hệ thì uống thuốc khẩn cấp vẫn kịp."
 },
 {
 "lang": "vi",
@@ -26056,6 +26461,11 @@
 },
 {
 "lang": "vi",
+"text": "Ừm cơ bụng anh em đếm thử được không một hai ba bốn năm sáu oa",
+"norm": "Ừm cơ bụng anh em đếm thử được 0123456 oa"
+},
+{
+"lang": "vi",
 "text": "Lần đầu thử, làm ngắn thôi, hai mươi phút",
 "norm": "Lần đầu thử, làm ngắn thôi, 20 phút"
 },
@@ -26213,6 +26623,11 @@
 "lang": "vi",
 "text": "Bé ơi anh vừa xuống máy bay. Ngồi taxi mà cứ nghĩ tới em. Em đi tắm trước đi, đừng mặc đồ, nằm trong chăn đợi anh. Bốn mươi phút nữa anh tới.",
 "norm": "Bé ơi anh vừa xuống máy bay. Ngồi taxi mà cứ nghĩ tới em. Em đi tắm trước đi, đừng mặc đồ, nằm trong chăn đợi anh. 40 phút nữa anh tới."
+},
+{
+"lang": "vi",
+"text": "Anh yêu em tới khách sạn rồi, số phòng một hai không tám. Cửa em không khóa, anh cứ vào thẳng. Đèn em tắt rồi, chỉ để cây đèn đầu giường. Đừng nói gì, cứ tới tìm em.",
+"norm": "Anh yêu em tới khách sạn rồi, số phòng 1208. Cửa em không khóa, anh cứ vào thẳng. Đèn em tắt rồi, chỉ để cây đèn đầu giường. Đừng nói gì, cứ tới tìm em."
 },
 {
 "lang": "vi",
@@ -26457,7 +26872,12 @@
 {
 "lang": "vi",
 "text": "Đó. Em mười lăm tuổi. Mười bốn.",
-"norm": "Đó. Em 15 tuổi. Mười bốn."
+"norm": "Đó. Em 15 tuổi. 14."
+},
+{
+"lang": "vi",
+"text": "Mười bốn? Chúng tôi có hai người độ tuổi đó.",
+"norm": "14? Chúng tôi có hai người độ tuổi đó."
 },
 {
 "lang": "ja",
