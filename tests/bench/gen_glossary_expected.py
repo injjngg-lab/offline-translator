@@ -37,6 +37,23 @@ for line in (ROOT / "tests/bench/lexicon/everyday_probe.jsonl").read_text(encodi
     if k not in seen:
         items.append(k)
         seen.add(k)
+# 12-29 新语言（ru es pt fr de id tl）：独立出题的测试句每类前 8 句 + 屏蔽词组句，App 的整词屏蔽（BLOCK_WORD_LANGS）也要一致
+for p in sorted((ROOT / "tests/bench/lexicon/testset_new8").glob("*.jsonl")):
+    per_kind = {}
+    for line in p.read_text(encoding="utf-8").splitlines():
+        c = json.loads(line)
+        if per_kind.get(c["kind"], 0) >= 8:
+            continue
+        per_kind[c["kind"]] = per_kind.get(c["kind"], 0) + 1
+        k = (c["src"], p.stem, "zh")
+        if k not in seen:
+            items.append(k)
+            seen.add(k)
+for text, s in (("On pourrait faire un pique-nique au parc.", "fr"), ("Il n'arrête pas de pleuvoir.", "fr"), ("Хуй его знает, когда приедет автобус", "ru"),
+                ("Mabar ML yuk, aku butuh tank.", "id"), ("Nafsu makanku hilang gara-gara flu.", "id"), ("Ese concierto estuvo de puta madre.", "es")):
+    if (text, s, "zh") not in seen:
+        items.append((text, s, "zh"))
+        seen.add((text, s, "zh"))
 out = []
 for text, s, t in items:
     out.append({"text": text, "src": s, "tgt": t, "terms": [list(x) for x in a.glossary(text, s, t)]})

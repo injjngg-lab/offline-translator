@@ -1,0 +1,670 @@
+{
+ "_说明": "es：床上口语短语（称呼/指令/反应/安全），12-29 新语言初稿。@ 开头的只在成人语境算数。",
+ "add": {
+  "ja_deeper": {
+   "es": [
+    "@más adentro",
+    "@mas adentro",
+    "@más profundo",
+    "@mas profundo",
+    "@más hondo",
+    "@mas hondo",
+    "@hasta el fondo",
+    "métemela más adentro",
+    "metemela mas adentro",
+    "métela más hondo",
+    "metela mas hondo"
+   ]
+  },
+  "ja_cuddle": {
+   "es": [
+    "@abrázame",
+    "@abrazame",
+    "@apapáchame",
+    "@apapachame",
+    "@abrázame fuerte",
+    "@abrazame fuerte",
+    "@quédate abrazado conmigo",
+    "@quedate abrazado conmigo",
+    "@hagamos cucharita"
+   ]
+  },
+  "ja_condom_required": {
+   "es": [
+    "sin condón no",
+    "sin condon no",
+    "sin condón no hay nada",
+    "sin condon no hay nada",
+    "sin preservativo no",
+    "si no te pones condón no",
+    "si no te pones condon no",
+    "sin forro no",
+    "sin goma no"
+   ]
+  },
+  "ja_cant_take": {
+   "es": [
+    "@ya no aguanto",
+    "@no aguanto más",
+    "@no aguanto mas",
+    "@ya no puedo más",
+    "@ya no puedo mas",
+    "@no puedo más",
+    "@no puedo mas",
+    "@me muero"
+   ]
+  },
+  "ja_cum_together": {
+   "es": [
+    "vengámonos juntos",
+    "vengamonos juntos",
+    "corrámonos juntos",
+    "corramonos juntos",
+    "vamos a venirnos juntos",
+    "@acabemos juntos",
+    "@lleguemos juntos",
+    "vamos a corrernos juntos",
+    "corrernos juntos",
+    "venirnos juntos",
+    "~acabar juntos"
+   ]
+  },
+  "ko_gonna_shoot": {
+   "es": [
+    "@me voy a venir",
+    "@me voy a correr",
+    "voy a eyacular",
+    "@voy a acabar",
+    "ya me vengo",
+    "ya me corro"
+   ]
+  },
+  "ko_can_i_cum": {
+   "es": [
+    "@puedo venirme",
+    "@puedo correrme",
+    "@puedo acabar",
+    "@me puedo venir",
+    "puedo eyacular",
+    "@me puedo correr"
+   ]
+  },
+  "ko_fuck_me": {
+   "es": [
+    "fóllame",
+    "follame",
+    "cógeme",
+    "cogeme",
+    "culéame",
+    "culeame",
+    "méteme la verga",
+    "meteme la verga",
+    "fóllame ya",
+    "follame ya",
+    "cógeme ya",
+    "cogeme ya",
+    "@hazme tuya"
+   ]
+  },
+  "ko_jagiya": {
+   "es": [
+    "@mi amor",
+    "@cariño",
+    "@mi vida",
+    "@corazón",
+    "@corazon",
+    "@amor",
+    "@mi cielo"
+   ]
+  },
+  "ko_stay_over": {
+   "es": [
+    "@quédate a dormir",
+    "@quedate a dormir",
+    "@quédate esta noche",
+    "@quedate esta noche",
+    "@duerme conmigo",
+    "@quédate conmigo esta noche",
+    "@quedate conmigo esta noche",
+    "@quédate a pasar la noche",
+    "@quedate a pasar la noche"
+   ]
+  },
+  "ko_get_room": {
+   "es": [
+    "@pidamos una habitación",
+    "@pidamos una habitacion",
+    "@vamos a un hotel",
+    "@vamos a un motel",
+    "@busquemos un hotel",
+    "vamos al telo",
+    "vamos a un hotel de paso"
+   ]
+  },
+  "ko_on_top": {
+   "es": [
+    "@súbete encima",
+    "@subete encima",
+    "@ponte encima",
+    "@móntate",
+    "@montate",
+    "@súbete arriba",
+    "@subete arriba",
+    "@ponte arriba",
+    "@súbete",
+    "@subete"
+   ]
+  },
+  "ko_suck_cock": {
+   "es": [
+    "quiero chuparte la verga",
+    "quiero mamártela",
+    "quiero mamartela",
+    "quiero chupártela",
+    "quiero chupartela",
+    "quiero comerte la polla",
+    "te la quiero chupar",
+    "quiero comerte la verga"
+   ]
+  },
+  "ko_take_off": {
+   "es": [
+    "@quítatelo",
+    "@quitatelo",
+    "@quítate la ropa",
+    "@quitate la ropa",
+    "@quítate eso",
+    "@quitate eso",
+    "@quítatela",
+    "@quitatela",
+    "@desnúdate",
+    "@desnudate",
+    "quítate las bragas",
+    "quitate las bragas"
+   ]
+  },
+  "ko_send_pic": {
+   "es": [
+    "mándame nudes",
+    "mandame nudes",
+    "mándame un nude",
+    "mandame un nude",
+    "pásame el pack",
+    "pasame el pack",
+    "mándame una foto desnuda",
+    "mandame una foto desnuda",
+    "envíame nudes",
+    "enviame nudes",
+    "@mándame una foto",
+    "@mandame una foto"
+   ]
+  },
+  "ko_gentle": {
+   "es": [
+    "@despacio",
+    "@suave",
+    "@con cuidado",
+    "@más despacio",
+    "@mas despacio",
+    "@despacito",
+    "@más suave",
+    "@mas suave"
+   ]
+  },
+  "ko_one_more": {
+   "es": [
+    "@otra vez",
+    "@otra ronda",
+    "@vamos otra vez",
+    "@hagámoslo otra vez",
+    "@hagamoslo otra vez",
+    "otro polvo",
+    "@uno más",
+    "@uno mas"
+   ]
+  },
+  "ko_moan_louder": {
+   "es": [
+    "@gime más fuerte",
+    "@gime mas fuerte",
+    "@gime para mí",
+    "@gime para mi",
+    "@grita más fuerte",
+    "@grita mas fuerte",
+    "@quiero oírte",
+    "@quiero oirte",
+    "@déjame oírte",
+    "@dejame oirte",
+    "@grita"
+   ]
+  },
+  "ko_breed_me": {
+   "es": [
+    "préñame",
+    "preñame",
+    "déjame embarazada",
+    "dejame embarazada",
+    "embarázame",
+    "embarazame",
+    "quiero que me preñes",
+    "lléname de leche",
+    "llename de leche",
+    "@lléname",
+    "@llename"
+   ]
+  },
+  "p_put_it_in": {
+   "es": [
+    "@métela",
+    "@metela",
+    "métemela",
+    "metemela",
+    "@mételo",
+    "@metelo",
+    "@métela ya",
+    "@metela ya",
+    "@ya métela",
+    "@ya metela",
+    "@métela toda",
+    "@metela toda"
+   ]
+  },
+  "p_suck_my_dick": {
+   "es": [
+    "chúpame la verga",
+    "chupame la verga",
+    "chúpame la polla",
+    "chupame la polla",
+    "chúpamela",
+    "chupamela",
+    "mámamela",
+    "mamamela",
+    "cómeme la verga",
+    "comeme la verga",
+    "chúpame la pija",
+    "chupame la pija"
+   ]
+  },
+  "th_suck_it": {
+   "es": [
+    "@chúpala",
+    "@chupala",
+    "@chúpalo",
+    "@chupalo",
+    "@mámala",
+    "@mamala",
+    "@chupa",
+    "@chúpame",
+    "@chupame",
+    "@cómetela",
+    "@cometela"
+   ]
+  },
+  "th_smell_good": {
+   "es": [
+    "@hueles muy rico",
+    "@qué rico hueles",
+    "@que rico hueles",
+    "@hueles delicioso",
+    "@qué bien hueles",
+    "@que bien hueles",
+    "@hueles tan bien"
+   ]
+  },
+  "th_baby": {
+   "es": [
+    "@bebé",
+    "@bebe",
+    "@nena",
+    "@baby",
+    "@mami",
+    "@mi bebé",
+    "@mi bebe",
+    "@mamita"
+   ]
+  },
+  "th_dont_cum_yet": {
+   "es": [
+    "todavía no te vengas",
+    "todavia no te vengas",
+    "no te vengas todavía",
+    "no te vengas todavia",
+    "no te corras todavía",
+    "no te corras todavia",
+    "no te vengas aún",
+    "no te vengas aun",
+    "@no acabes todavía",
+    "@no acabes todavia",
+    "@aguanta no acabes"
+   ]
+  },
+  "vi_suck_tits": {
+   "es": [
+    "chúpame las tetas",
+    "chupame las tetas",
+    "chúpame los pezones",
+    "chupame los pezones",
+    "cómeme las tetas",
+    "comeme las tetas",
+    "mámame las tetas",
+    "mamame las tetas",
+    "lámeme los pezones",
+    "lameme los pezones",
+    "chuparte las tetas"
+   ]
+  },
+  "vi_ride_cock": {
+   "es": [
+    "móntate en mi verga",
+    "montate en mi verga",
+    "siéntate en mi verga",
+    "sientate en mi verga",
+    "cabalga mi verga",
+    "súbete a mi verga",
+    "subete a mi verga",
+    "siéntate en mi polla",
+    "sientate en mi polla",
+    "móntate en mi pija",
+    "montate en mi pija"
+   ]
+  },
+  "addr_little_slut": {
+   "es": [
+    "putita",
+    "mi putita",
+    "zorrita",
+    "mi zorrita",
+    "zorra sucia",
+    "mi puta"
+   ]
+  },
+  "addr_little_bitch": {
+   "es": [
+    "@perrita",
+    "mi perrita",
+    "@perra",
+    "perra sucia",
+    "mi perra",
+    "perrita sucia"
+   ]
+  },
+  "addr_daddy": {
+   "es": [
+    "@papi",
+    "@papito",
+    "@papá",
+    "@papa",
+    "@daddy",
+    "@papacito",
+    "quién es tu papi",
+    "quien es tu papi"
+   ]
+  },
+  "addr_good_girl": {
+   "es": [
+    "@buena chica",
+    "@así me gusta",
+    "@asi me gusta",
+    "@buen chico",
+    "@muy bien",
+    "@eso es",
+    "@qué buena eres",
+    "@que buena eres"
+   ]
+  },
+  "cmd_ass_up": {
+   "es": [
+    "levanta el culo",
+    "saca el culo",
+    "para el culo",
+    "ponte en pompa",
+    "para la colita",
+    "@empínate",
+    "@empinate"
+   ]
+  },
+  "cmd_spread_legs": {
+   "es": [
+    "abre las piernas",
+    "ábrete de piernas",
+    "abrete de piernas",
+    "separa las piernas",
+    "abre bien las piernas",
+    "@ábrete",
+    "@abrete",
+    "@ábrete bien",
+    "@abrete bien"
+   ]
+  },
+  "cmd_all_fours": {
+   "es": [
+    "@ponte en cuatro",
+    "@ponte a cuatro patas",
+    "@en cuatro",
+    "@a cuatro patas",
+    "ponte de perrito",
+    "@ponte en cuatro patas"
+   ]
+  },
+  "cmd_open_mouth": {
+   "es": [
+    "@abre la boca",
+    "@abre bien la boca",
+    "@abre grande",
+    "@abre bien",
+    "@saca la lengua"
+   ]
+  },
+  "cmd_touch_yourself": {
+   "es": [
+    "tócate para mí",
+    "tocate para mi",
+    "mastúrbate para mí",
+    "masturbate para mi",
+    "tócate el coño",
+    "tocate el coño",
+    "tócate la concha",
+    "tocate la concha",
+    "hazte una paja para mí",
+    "hazte una paja para mi",
+    "@tócate",
+    "@tocate"
+   ]
+  },
+  "cmd_cum_mouth": {
+   "es": [
+    "córrete en mi boca",
+    "correte en mi boca",
+    "vente en mi boca",
+    "acaba en mi boca",
+    "échamela en la boca",
+    "echamela en la boca",
+    "lléname la boca de leche",
+    "llename la boca de leche"
+   ]
+  },
+  "cmd_cum_inside": {
+   "es": [
+    "vente adentro",
+    "córrete dentro",
+    "correte dentro",
+    "acaba adentro",
+    "vente dentro de mí",
+    "vente dentro de mi",
+    "córrete dentro de mí",
+    "correte dentro de mi",
+    "échamela adentro",
+    "echamela adentro",
+    "acabá adentro",
+    "acabá dentro",
+    "acaba dentro",
+    "acabame adentro",
+    "acabáme adentro",
+    "vení adentro"
+   ]
+  },
+  "cmd_cum_verb": {
+   "es": [
+    "@vente",
+    "@córrete",
+    "@correte",
+    "@acaba",
+    "@vente para mí",
+    "@vente para mi",
+    "@córrete para mí",
+    "@correte para mi",
+    "@acaba para mí",
+    "@acaba para mi",
+    "@acabá",
+    "@acabame"
+   ]
+  },
+  "dt_fuck_me_hard": {
+   "es": [
+    "fóllame fuerte",
+    "follame fuerte",
+    "cógeme duro",
+    "cogeme duro",
+    "fóllame más fuerte",
+    "follame mas fuerte",
+    "cógeme más duro",
+    "cogeme mas duro",
+    "rómpeme",
+    "rompeme",
+    "@dame duro"
+   ]
+  },
+  "dt_fuck_you_hard": {
+   "es": [
+    "te voy a follar duro",
+    "te voy a coger duro",
+    "te voy a coger bien rico",
+    "te voy a partir en dos",
+    "te voy a follar hasta reventarte",
+    "@te voy a dar duro"
+   ]
+  },
+  "dt_so_wet": {
+   "es": [
+    "@estás empapada",
+    "@estas empapada",
+    "@estoy mojadísima",
+    "@estoy mojadisima",
+    "@qué mojada estás",
+    "@que mojada estas",
+    "@estás chorreando",
+    "@estas chorreando",
+    "@estoy chorreando",
+    "@me tienes empapada"
+   ]
+  },
+  "dt_im_hard": {
+   "es": [
+    "la tengo dura",
+    "la tengo bien dura",
+    "@estoy duro",
+    "@estoy bien duro",
+    "@estoy durísimo",
+    "@estoy durisimo",
+    "mira cómo me la pones",
+    "mira como me la pones"
+   ]
+  },
+  "ctx_condom": {
+   "es": [
+    "ponte un condón",
+    "ponte un condon",
+    "ponte condón",
+    "ponte condon",
+    "usa condón",
+    "usa condon",
+    "ponte el preservativo",
+    "ponte un preservativo",
+    "ponte la goma"
+   ]
+  },
+  "ctx_come_over": {
+   "es": [
+    "@ven a mi casa",
+    "@tu casa o la mía",
+    "@tu casa o la mia",
+    "@vente a mi casa",
+    "@en tu casa o en la mía",
+    "@en tu casa o en la mia",
+    "@pásate por mi casa",
+    "@pasate por mi casa",
+    "@ven a mi depa"
+   ]
+  },
+  "dt_good_at": {
+   "es": [
+    "@qué bien lo haces",
+    "@que bien lo haces",
+    "@lo haces muy bien",
+    "@eres muy buena en esto",
+    "@eres muy bueno en esto",
+    "qué bien la chupas",
+    "que bien la chupas",
+    "qué bien coges",
+    "que bien coges"
+   ]
+  },
+  "r5_want_it_q": {
+   "es": [
+    "@lo quieres",
+    "@la quieres",
+    "@quieres más",
+    "@quieres mas",
+    "quieres que te la meta",
+    "@te gusta así",
+    "@te gusta asi",
+    "@la quieres toda"
+   ]
+  },
+  "p_so_close": {
+   "es": [
+    "@ya casi",
+    "@estoy cerca",
+    "@ya casi llego",
+    "@ya mero",
+    "@estoy a punto",
+    "@ya casi no pares"
+   ]
+  },
+  "safe_dont_cum_inside": {
+   "es": [
+    "no te vengas adentro",
+    "no te corras dentro",
+    "no acabes adentro",
+    "no te vengas dentro",
+    "no termines adentro",
+    "sácala antes de venirte",
+    "sacala antes de venirte"
+   ]
+  },
+  "safe_stop": {
+   "es": [
+    "@para",
+    "@detente",
+    "@basta",
+    "@para ya",
+    "@ya basta",
+    "@alto"
+   ]
+  },
+  "svc_bare_q": {
+   "es": [
+    "puedo sin condón",
+    "puedo sin condon",
+    "podemos hacerlo sin condón",
+    "podemos hacerlo sin condon",
+    "lo hacemos sin condón",
+    "lo hacemos sin condon",
+    "se puede sin condón",
+    "se puede sin condon",
+    "puedo a pelo",
+    "sin preservativo se puede"
+   ]
+  }
+ }
+}
