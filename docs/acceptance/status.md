@@ -64,6 +64,7 @@
 
 | 指标 | 数值 | 轮次 | 日期 |
 |---|---|---|---|
+| lo_mil_zh2lo_adult_p50_ms | 4240 ms | D-002LO | 2026-12-29 |
 | lid_whisper_fr_zh_before_ms | 299 ms | D-001FD | 2026-12-29 |
 | lid_whisper_fr_zh_after_ms | 250 ms | D-001FD | 2026-12-29 |
 | lid_whisper_de_zh_before_ms | 302 ms | D-001FD | 2026-12-29 |
@@ -76,6 +77,9 @@
 | asr_de_rtf_cohere_nano | 0.063 x | D-001FD | 2026-12-29 |
 | mt_vnx_vi_ctx2_ms | 324.3 ms | D-001VN | 2026-12-28 |
 | mt_vnx_vi_ctx0_ms | 192.6 ms | D-001VN | 2026-12-28 |
+| lo_draft_long_worst_tick_p90_s | 1.338 s | D-001LO | 2026-12-28 |
+| lo_draft_long_cpu_per_audio_s | 0.8666 x | D-001LO | 2026-12-28 |
+| lo_draft_long_cer | 0.0329 ratio | D-001LO | 2026-12-28 |
 | live_still_cpu_s_per_min | 38.1 s/min | D-011P | 2026-12-28 |
 | live_gate_us_per_call | 56 us | D-011P | 2026-12-28 |
 | live_gate_emu_us_per_call | 269 us | D-011P | 2026-12-28 |

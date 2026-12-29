@@ -57,7 +57,12 @@ private data class LangRow(
     val removable: List<ModelPack>,
     /** 删掉能腾出多少 MB */
     val freeMb: Long,
-)
+    /** “英语（印度）”那一行（R115，[EnVariant]）：模型和英语共用，删只是从常用语言里拿掉 */
+    val variant: Boolean = false,
+) {
+    val name: String get() = if (variant) EnVariant.label() else lang.label
+    val native: String get() = if (variant) EnVariant.NATIVE else lang.nativeName
+}
 
 /**
  * 设置 → 语言管理（R114，用户 12-27：“设置界面里也加入语言栏，用户点击后可自动下载需要的模型和资源，也可删除”）。
@@ -88,29 +93,35 @@ fun LanguageManager(controller: ConversationController) {
         if (now < pairMissing[0]) controller.onLanguagesChanged()
         pairMissing[0] = now
     }
-    val rows by produceState(emptyList<LangRow>(), common, refresh, my, partner) {
+    val enListed = EnVariant.listed.value
+    val enIndian = EnVariant.indian.value
+    val rows by produceState(emptyList<LangRow>(), common, refresh, my, partner, enListed, enIndian) {
         value = withContext(Dispatchers.IO) {
             val tier = s.qualityTier
             val url = s.mtModelUrl
             val diarize = s.listenDiarize
             val installed = models::isInstalled
             val present: (ModelPack) -> Boolean = { models.isInstalled(it) || models.unfinishedMb(it) > 0 }
-            Lang.entries.map { l ->
+            Lang.entries.flatMap { l ->
                 val anchor = if (l == my) partner else my
                 val removable = LanguagePacks.removablePacks(l, common, { t: QualityTier -> s.mtModelUrlFor(t) }, diarize, installed).filter(present)
-                LangRow(
+                val useEn = l == Lang.EN && (my == l || partner == l)
+                val row = LangRow(
                     lang = l,
                     common = l in common,
-                    inUse = l == my || l == partner,
+                    inUse = l == my || l == partner,   // 选的是“英语（印度）”时英语的模型也在用，同样不能删
                     toGet = LanguagePacks.toDownload(l, anchor, common, tier, url, diarize, installed),
                     removable = removable,
                     freeMb = removable.sumOf { models.installedSizeMb(it) },
                 )
+                if (l != Lang.EN) listOf(row)
+                else listOf(row, row.copy(common = enListed && l in common, inUse = useEn && enIndian, removable = emptyList(), freeMb = 0, variant = true))
             }
         }
     }
 
     fun download(row: LangRow) {
+        if (row.variant) EnVariant.list(true)
         common = common + row.lang
         s.commonLangs = common
         center.enqueue(row.toGet, auto = false)
@@ -121,6 +132,9 @@ fun LanguageManager(controller: ConversationController) {
         if (mb >= 200 && DownloadErrors.isMetered(context)) askMetered = row else download(row)
     }
     fun remove(row: LangRow) {
+        if (row.variant) { EnVariant.list(false); localRefresh++; return }
+        // 删英语时“英语（印度）”一起拿掉（模型是同一套）
+        if (row.lang == Lang.EN) EnVariant.list(false)
         common = common - row.lang
         s.commonLangs = common
         val ids = row.removable.map { it.id }.toSet()
@@ -142,7 +156,7 @@ fun LanguageManager(controller: ConversationController) {
         tr("当前对话"),
         footer = tr("常用语言的模型会在连着 Wi‑Fi 时自动下载；对话页顶部选语言时只列常用语言。"),
     ) {
-        SettingRow(title = "${my.label} ⇄ ${partner.label}", subtitle = tr("这两种正在使用，不能删；想删先在对话页换成别的语言"))
+        SettingRow(title = "${EnVariant.labelOf(my)} ⇄ ${EnVariant.labelOf(partner)}", subtitle = tr("这两种正在使用，不能删；想删先在对话页换成别的语言"))
     }
 
     val sections = listOf(
@@ -184,6 +198,7 @@ fun LanguageManager(controller: ConversationController) {
                 TextButton(onClick = {
                     askMetered = null
                     // 等 Wi‑Fi：先加进常用语言，连上 Wi‑Fi 后自动下
+                    if (row.variant) EnVariant.list(true)
                     common = common + row.lang; s.commonLangs = common
                     center.enqueue(row.toGet, auto = true); localRefresh++
                 }) { Text(tr("等连上 Wi‑Fi")) }
@@ -198,7 +213,7 @@ fun LanguageManager(controller: ConversationController) {
             titleContentColor = AppColors.Text,
             textContentColor = AppColors.TextDim,
             icon = { Icon(Icons.Outlined.DeleteOutline, null, tint = AppColors.Danger) },
-            title = { Text(tr("删除{0}？", row.lang.label)) },
+            title = { Text(tr("删除{0}？", row.name)) },
             text = {
                 Text(
                     if (row.removable.isEmpty()) tr("从常用语言里拿掉。它用的模型别的语言也在用，所以不删文件。")
@@ -243,10 +258,10 @@ private fun LangManageRow(
         ) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(row.lang.label, fontSize = AppType.source, color = AppColors.Text, fontWeight = if (row.common) FontWeight.SemiBold else FontWeight.Normal)
-                    if (row.lang.nativeName != row.lang.label) {
+                    Text(row.name, fontSize = AppType.source, color = AppColors.Text, fontWeight = if (row.common) FontWeight.SemiBold else FontWeight.Normal)
+                    if (row.native != row.name) {
                         Spacer(Modifier.width(8.dp))
-                        Text(row.lang.nativeName, fontSize = AppType.caption, color = AppColors.TextDim)
+                        Text(row.native, fontSize = AppType.caption, color = AppColors.TextDim)
                     }
                     if (row.inUse) {
                         Spacer(Modifier.width(8.dp))
@@ -266,7 +281,7 @@ private fun LangManageRow(
             }
             if (!row.inUse && !deleting && (row.common || row.removable.isNotEmpty())) {
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Outlined.DeleteOutline, tr("删除{0}", row.lang.label), tint = AppColors.TextDim)
+                    Icon(Icons.Outlined.DeleteOutline, tr("删除{0}", row.name), tint = AppColors.TextDim)
                 }
             }
         }

@@ -82,6 +82,8 @@ object OutputCheck {
         if (good < nonlat * 0.7) return "other-script"
         if (to == "ja" && (c["kana"] ?: 0) == 0 && (c["han"] ?: 0) >= 10) return "ja-no-kana"
         if (to == "zh" && (c["kana"] ?: 0) >= 2) return "zh-has-kana"
+        // D-001LO：中文译老挝语偶尔整词没翻、汉字原样留在译文里（大规模翻译集 5000 句里 30 句）
+        if (to == "lo" && (c["han"] ?: 0) >= 2) return "lo-has-han"
         return null
     }
 

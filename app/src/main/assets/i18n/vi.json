@@ -1370,5 +1370,19 @@
  "识别错了": "Nghe sai",
  "翻译错了": "Dịch sai",
  "漏了话": "Bỏ sót lời nói",
- "太慢了": "Quá chậm"
+ "太慢了": "Quá chậm",
+ "语音识别：中文 / 英语 / 日语（SenseVoice）": "Nhận dạng giọng nói: tiếng Trung / tiếng Anh / tiếng Nhật (SenseVoice)",
+ "语音识别：印地语 / 马来语（Meta Omnilingual 300M）": "Nhận dạng giọng nói: tiếng Hindi / tiếng Mã Lai (Meta Omnilingual 300M)",
+ "语音识别：印地语 / 马来语 · 高质量（Meta Omnilingual 1B）": "Nhận dạng giọng nói: tiếng Hindi / tiếng Mã Lai · Chất lượng cao (Meta Omnilingual 1B)",
+ "语音识别：英语 / 韩语 · 吵时和高质量档（Cohere Transcribe 2.0）": "Nhận dạng giọng nói: tiếng Anh / tiếng Hàn · nơi ồn và chế độ chất lượng cao (Cohere Transcribe 2.0)",
+ "语种判断：越南语 / 泰语 / 老挝语 / 印地语 / 马来语自动模式用（Whisper base）": "Nhận diện ngôn ngữ: dùng cho chế độ tự động tiếng Việt / tiếng Thái / tiếng Lào / tiếng Hindi / tiếng Mã Lai (Whisper base)",
+ "朗读：英语 / 日语 / 越南语 / 韩语 / 印地语 / 马来语 / 阿拉伯语（Supertonic 3）": "Đọc to: tiếng Anh / tiếng Nhật / tiếng Việt / tiếng Hàn / tiếng Hindi / tiếng Mã Lai / tiếng Ả Rập (Supertonic 3)",
+ "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Nhận dạng giọng nói: Tiếng Anh / Tiếng Hàn · chống ồn (Cohere Transcribe 2.0 Nano)",
+ "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Chế độ nhanh dùng 2 câu trước, chất lượng cao dùng 5 câu: chính xác nhất theo thử nghiệm",
+ "随意：译成韩语、日语用平语，像跟朋友说话": "Thân mật: dịch sang tiếng Hàn, tiếng Nhật dùng lối nói thường, như nói với bạn bè",
+ "英语（印度）": "Tiếng Anh (Ấn Độ)",
+ "不再提示": "Không nhắc lại",
+ "吵的时候提示拿近一点说": "Nhắc đưa máy lại gần khi ồn",
+ "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "Khi rất ồn, nhắc đưa điện thoại lại gần, tối đa một lần mỗi lần dùng. Chỉ là gợi ý, không ảnh hưởng nhận dạng.",
+ "比较几种收音方式的音量（会放一小段录音）…": "Đang so sánh âm lượng các nguồn thu âm (sẽ phát một đoạn ghi âm ngắn)…"
 }

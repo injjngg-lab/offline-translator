@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.audio
 
+import com.offlinetranslator.app.cut.BesideGate
 import com.offlinetranslator.app.cut.CutKit
 import com.offlinetranslator.app.cut.CutPace
 import com.offlinetranslator.app.cut.FaintGate
@@ -77,6 +78,7 @@ class SmartLine(
     private val history = SampleHistory(RATE * HISTORY_SECONDS)
     private val vad: TenVad = kit.newVad()
     private val faintGate = FaintGate()
+    private val beside = BesideGate()
     private val win = FloatArray(SmartCut.WINDOW)
     private var filled = 0
     private val done = ConcurrentLinkedQueue<Answer>()
@@ -112,15 +114,15 @@ class SmartLine(
     private fun at(sec: Double) = (sec * RATE).toLong().coerceIn(0, history.fed)
     private fun slice(from: Double, to: Double): FloatArray = history.slice(maxOf(at(from), history.fed - RATE * HISTORY_SECONDS), at(to)) ?: FloatArray(0)
 
-    /** 收到 [n] 个采样（已经去低频、放大过）；[quiet] = 录音很小声，[faint] = 小到要放大 [AutoGain.FAINT_NEED] 倍以上 */
-    fun push(x: FloatArray, n: Int, quiet: Boolean, faint: Boolean = false) {
+    /** 收到 [n] 个采样（已经去低频、放大过）；[quiet] = 录音很小声，[faint] = 小到要放大 [AutoGain.FAINT_NEED] 倍以上，[capped] = [AutoGain.capped] */
+    fun push(x: FloatArray, n: Int, quiet: Boolean, faint: Boolean = false, capped: Boolean = false) {
         history.feed(x, n)
         for (i in 0 until n) {
             win[filled++] = x[i]
             if (filled < win.size) continue
             filled = 0
             val raw = vad.window(win)
-            val p = TenVad.scaled(raw, kit.threshold(quiet || two != null, faintGate.allow(raw, faint)))
+            val p = TenVad.scaled(raw, beside.threshold(raw, win, kit.threshold(quiet || two != null, faintGate.allow(raw, faint)), capped))
             detected = p >= 0.5f
             drain()
             cutter.window(p)
