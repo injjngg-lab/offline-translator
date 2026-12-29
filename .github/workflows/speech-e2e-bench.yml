@@ -132,6 +132,7 @@ jobs:
                 (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'));a.finish_pack('$m','models/$m')") ;;
               *) curl -fsSL "$u" | tar xj ;;
             esac
+            [ -d "asr-$m" ] && [ ! -d "$m" ] && mv "asr-$m" "$m"   # 包里顶层目录叫 asr-<名字>（如 asr-ms-scicom）时改成 app_chain 认的名字
           done
           if ls -d asr-tiny-* > /dev/null 2>&1; then   # D-001Y：TinyASR 不走 sherpa，要它自己的库
             curl -fsSL "https://github.com/${{ github.repository }}/releases/download/model-mirror/tinyasr-39021c5-linux-x64.tar.bz2" | tar xj
