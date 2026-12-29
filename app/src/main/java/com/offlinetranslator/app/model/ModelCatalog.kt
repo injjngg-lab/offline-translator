@@ -1040,6 +1040,16 @@ object ModelCatalog {
         // D-035L 收尾：高质量档普通话录音安静时也用小米（SpeechRecognizer.routed），两档都默认一起下
         if (Lang.ZH in langs) add(ASR_ZH_XM)
         if (Lang.LO in langs && !tinyBroken) add(ASR_LO_RESCUE)   // D-001T：老挝语没出字时再听用，两档都下
+        // D-004R：边说边出草稿一律用快速档那个模型（[draftAsrPackFor]）。高质量档主模型不同的语言（俄语、马来语、阿拉伯语等），
+        // 以前高质量档不下快速档模型 → 草稿没模型、整段不出边说边出的字。按语言通用处理，不写语言名。
+        // SenseVoice、别的语言高质量档主模型本来就在必需清单里，不放进来（放进来会被 [asrPacksFor] 从必需清单里剔掉）。
+        if (tier == QualityTier.HIGH) {
+            val mains = langs.map { asrPackFor(it, QualityTier.HIGH).id }.toSet()
+            langs.forEach { l ->
+                val d = asrPackFor(l, QualityTier.STANDARD)
+                if (d.id !in mains && d.id != ASR_SENSEVOICE.id && none { it.id == d.id }) add(d)
+            }
+        }
     }
 
     /**
