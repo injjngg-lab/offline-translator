@@ -33,6 +33,26 @@ class TextLangTest {
         assertEquals(Lang.EN, TextLang.guess("Ahmad", listOf(Lang.ZH)))
     }
 
+    @Test fun latinLanguagesByWordsAndLetters() {
+        // 12-29 西葡法德：看特有字母和常用小词
+        assertEquals(Lang.FR, TextLang.guess("Où sont les toilettes, s'il vous plaît ?"))
+        assertEquals(Lang.FR, TextLang.guess("Je voudrais un café"))
+        assertEquals(Lang.FR, TextLang.guess("C'est l'hôtel près de la gare"))   // ô 越南语也用，有法语省音写法就算法语
+        assertEquals(Lang.DE, TextLang.guess("Entschuldigung, wo ist die Toilette?"))
+        assertEquals(Lang.DE, TextLang.guess("Ich möchte zwei Bier, bitte"))
+        assertEquals(Lang.ES, TextLang.guess("¿Dónde está el baño?"))
+        assertEquals(Lang.ES, TextLang.guess("Muchas gracias, hasta luego"))
+        assertEquals(Lang.PT, TextLang.guess("Onde fica o banheiro? Muito obrigado"))
+        assertEquals(Lang.PT, TextLang.guess("Você fala inglês?"))            // ê 越南语也用，有葡语小词就算葡语
+        assertEquals(Lang.VI, TextLang.guess("Tôi tên Nam"))                   // 只有 ô ê、没有法语葡语迹象：还是越南语
+        assertEquals(Lang.EN, TextLang.guess("Where is the restroom, please?", listOf(Lang.FR, Lang.ZH)))
+        // 分不出时跟这次对话的语言；英语对话里的 no problem 不被当成西班牙语
+        assertEquals(Lang.DE, TextLang.guess("Berlin", listOf(Lang.DE, Lang.ZH)))
+        assertEquals(Lang.EN, TextLang.guess("no problem", listOf(Lang.EN, Lang.ZH)))
+        assertEquals(Side.PARTNER, TextLang.sideFor("Bonjour, comment ça va ?", Lang.ZH, Lang.FR, Side.ME))
+        assertEquals(Lang.DE to Lang.ZH, TextLang.directionFor("Wie viel kostet das?", Lang.ZH, Lang.DE))
+    }
+
     @Test fun mixedChineseWithEnglishWordIsChinese() {
         assertEquals(Lang.ZH, TextLang.guess("我在 Hilton 酒店等你"))
     }

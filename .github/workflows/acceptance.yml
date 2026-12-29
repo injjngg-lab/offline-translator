@@ -25,6 +25,8 @@ jobs:
         run: python3 tests/acceptance/test_rework_replay.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 界面语言检查（七语译文齐全、占位符一致、界面代码没有漏包的中文，R57）
         run: python3 tests/acceptance/i18n_check.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: 各语言解耦检查（公共代码里按语言写死的分支只许变少；同一模型不许存两份，docs/lang/README.md）
+        run: python3 tests/acceptance/lang_coupling.py --warn | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: 现状总表是最新的（各语言现在的识别、翻译、速度，从测试记录自动汇总）
         run: python3 tests/acceptance/status_table.py --check || { echo "::error::docs/acceptance/status.md 不是最新的：跑 python3 tests/acceptance/status_table.py 后一起提交"; exit 1; }
       - name: 诊断包打分表的小测试

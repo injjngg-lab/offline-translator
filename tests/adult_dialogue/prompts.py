@@ -40,7 +40,7 @@ LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日�
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),
          "lo": ("老挝语", "Lao"), "hi": ("印地语", "Hindi"), "ms": ("马来语", "Malay"),
          "ar": ("阿拉伯语", "Arabic"), "ru": ("俄语", "Russian"),
-         "es": ("西班牙语", "Spanish"), "pt": ("葡萄牙语", "Portuguese")}
+         "es": ("西班牙语", "Spanish"), "pt": ("葡萄牙语", "Portuguese"), "fr": ("法语", "French"), "de": ("德语", "German")}
 
 
 # E7 说话口气（用户 12-27：设置“说话口气”礼貌（默认）/随意）：中文译成韩语、日语时写进混元提示词，

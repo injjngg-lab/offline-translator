@@ -64,6 +64,14 @@ class ModelCatalogTest {
         assertTrue(ModelCatalog.ASR_RU_HQ.id in ModelCatalog.NEMO_FEAT64)
         assertTrue(ModelCatalog.ASR_RU.id.startsWith("asr-") && ModelCatalog.ASR_RU_HQ.id.startsWith("asr-"))
         assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.RU))
+        for (l in listOf(Lang.ES, Lang.PT, Lang.FR, Lang.DE)) {
+            assertEquals(ModelCatalog.ASR_PARAKEET_V3, ModelCatalog.asrPackFor(l, QualityTier.STANDARD))
+            assertEquals(ModelCatalog.ASR_PARAKEET_V3, ModelCatalog.asrPackFor(l, QualityTier.HIGH))
+            assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(l))
+            assertTrue(l in ModelCatalog.WHISPER_LID_LANGS)
+        }
+        assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_PARAKEET_V3))
+        assertTrue(ModelCatalog.ASR_PARAKEET_V3.id in ModelCatalog.packsFor(listOf(Lang.ZH, Lang.FR), "u").map { it.id })
         val zhRu = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.RU), "u").map { it.id }
         assertTrue("中文+俄语：俄语识别、Whisper 判语种、VoxNexus 翻译、Supertonic 朗读都要下",
             zhRu.containsAll(listOf("asr-ru-gigaam4", "asr-lid-whisper-base", "mt-vnx-base", "tts-supertonic")))
