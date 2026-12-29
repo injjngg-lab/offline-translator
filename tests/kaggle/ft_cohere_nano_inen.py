@@ -182,6 +182,15 @@ proc = AutoProcessor.from_pretrained(STUDENT, token=HF_TOKEN)
 model = AutoModelForSpeechSeq2Seq.from_pretrained(STUDENT, dtype=torch.float32, token=HF_TOKEN).to(dev)
 
 
+def train_mode():
+    """训练时编码器卷积模块里的 BatchNorm 仍用原版的均值方差（eval）。12-29 冒烟：BatchNorm 跟着训练批次改了统计量（L2-SP 管不到，
+    印度电话录音频带窄），训 40 步权重几乎没动、母语朗读 1.95→28.7、CV 印度口音 8.9→72.3；12-26 nanoen-r1 一开始就变差多半也是它"""
+    model.train()
+    for m in model.modules():
+        if isinstance(m, torch.nn.modules.batchnorm._BatchNorm):
+            m.eval()
+
+
 @torch.no_grad()
 def transcribe(items, bs=16):
     """items：波形或 wav 路径（路径用到才读）"""
@@ -203,7 +212,7 @@ def transcribe(items, bs=16):
         for j, t in zip(ids, txt):
             out[j] = t.strip()
     if was:
-        model.train()
+        train_mode()
     return out
 
 
@@ -300,7 +309,7 @@ opt = torch.optim.AdamW(params, lr=LR, weight_decay=0.0)
 steps_total = int(A["steps"]) if A.get("steps") else 40 if SMOKE else max(50, int(len(rows) * 1.5 / (BATCH * ACCUM)))
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 100) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps_total))))
 scaler = torch.amp.GradScaler(dev.type, enabled=dev.type == "cuda")
-model.train()
+train_mode()
 deadline = T0 + TRAIN_MIN * 60 if not SMOKE else time.time() + 900
 best = (None, report["base"], -1)
 step, i = 0, 0

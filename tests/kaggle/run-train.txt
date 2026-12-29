@@ -17,7 +17,8 @@ args={"name": "en110-r2", "train_minutes": 120, "label": "self", "lr": 2e-5, "ho
 # 12-29 R115 印度口音：Nano 只训编码器，人工转写当标签（equal-ai 电话对话训练集 46 小时，conv-fetch inen-build 打包），按留出的印度对话挑、母语朗读当护栏；先冒烟
 script=tests/kaggle/ft_cohere_nano_inen.py
 slug=ot-ft-nano-inen
-tag=nanoinen-smoke
+# 冒烟 1（云端运行 52441481888）流程通，但训 40 步权重几乎没动、母语朗读 1.95→28.7、CV 8.9→72.3：BatchNorm 跟着训练批次改了统计量 → 训练时 BatchNorm 固定用原版统计量，再冒烟
+tag=nanoinen-smoke2
 mode=run
 wait=60
 args={"smoke": true, "packs": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part0.tar"], "test_pack": "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/accent-en.tar.gz"}
