@@ -169,6 +169,10 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
      */
     val segmentSnrRaw: Float get() = autoGain.snrDb
 
+    /** 这一拍草稿可以多带的前面一截声音（D-014D，见 [SmartLine]）；没有就是空。回调 onDraft 时读 */
+    @Volatile var draftLead: FloatArray = FloatArray(0)
+        private set
+
     /** 刚交出的这段是按意思切的（D-001D）：两侧多带的声音、为什么切；不是就是 null。回调 onSegment 时读 */
     @Volatile var smartPiece: SmartPiece? = null
         private set
@@ -384,6 +388,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         var wasPaused = false
         var speaking = false
         smartPiece = null
+        draftLead = FloatArray(0)
         val line = smart?.let { kit ->
             SmartLine(kit, hear,
                 onOpen = { speaking = true; speechSinceEarly = true; onSpeechStart() },
@@ -396,6 +401,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 },
                 onClosed = { speaking = false; onSpeechEnd() },
                 onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
+                onLead = { draftLead = it },
                 fromStart = holdStart, turn = turn, two = two, head = autoGain::head)
         }
         var rec: AudioRecord? = record

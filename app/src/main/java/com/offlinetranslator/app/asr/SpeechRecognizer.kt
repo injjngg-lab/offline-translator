@@ -197,11 +197,12 @@ class SpeechRecognizer(
      * [alive] 排到识别器时再问一次还要不要：等的时候这段已经切走了就不认（返回空）。白认一次要占着识别器一秒上下（慢机器），
      * 下一句的草稿和切段都得等它，中文原文会十几秒不动（D-001D 模拟器查到）。
      */
-    fun recognizeDraft(lang: Lang, samples: FloatArray, fresh: (Int) -> Unit = {}, alive: () -> Boolean = { true }): String =
-        com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, fresh, alive) }
+    fun recognizeDraft(lang: Lang, samples: FloatArray, fresh: (Int) -> Unit = {}, lead: FloatArray = FloatArray(0), alive: () -> Boolean = { true }): String =
+        com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, fresh, lead, alive) }
 
-    /** [fresh]：末尾有几个字/词刚说出口、多半还会改（[FreshTail]），认出字时告诉调用方一次；不知道就不叫 */
-    private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, fresh: (Int) -> Unit, alive: () -> Boolean): String {
+    /** [fresh]：末尾有几个字/词刚说出口、多半还会改（[FreshTail]），认出字时告诉调用方一次；不知道就不叫。
+     * [lead]：紧挨在 [samples] 前面的一截声音，一起听、只留 [samples] 里的字（D-014D）；模型给不出时刻时不用 */
+    private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, fresh: (Int) -> Unit, lead: FloatArray, alive: () -> Boolean): String {
         draftVerified = null
         // 草稿用自己的一份识别器（1 个线程）和自己的锁：准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。
         // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
@@ -235,6 +236,12 @@ class SpeechRecognizer(
             }
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
+                if (lead.isNotEmpty() && ModelCatalog.asrKind(pack) in WORD_TIME_KINDS) {
+                    val r = screenFirst { draftLock.withLock { if (!alive()) return ""; decodeWith(pack, draftRecognizer(pack, lang), lead + samples) } }
+                    val rate = AudioCapture.SAMPLE_RATE.toFloat()
+                    fresh(FreshTail.count(r.tokens, r.timestamps, (lead.size + samples.size) / rate, lang))
+                    return fixZh(cleanup(FreshTail.after(r.tokens, r.timestamps, lead.size / rate, lang), lang), lang, pack)
+                }
                 val r = screenFirst { draftLock.withLock {
                     if (!alive()) return ""
                     // heardAudio = 这次结果实际听的那截（可能比 samples 短一点），离结尾多远按它算
@@ -336,7 +343,7 @@ class SpeechRecognizer(
     fun recognizeDraftEither(a: Lang, b: Lang, samples: FloatArray, hint: Lang?, fresh: (Int) -> Unit = {}, alive: () -> Boolean): Pair<Lang, String>? {
         val (lang, r) = screenFirst { draftLock.withLock { if (!alive()) return null; val r = told(samples); tellLang(r, a, b, samples, hint) to r } }
         if (isNoSpeechTag(r.lang) || r.text.isBlank()) return null
-        if (lang != Lang.ZH) return lang to recognizeDraft(lang, samples, fresh, alive)
+        if (lang != Lang.ZH) return lang to recognizeDraft(lang, samples, fresh, alive = alive)
         lastDraftModel = ModelCatalog.ASR_SENSEVOICE.id
         fresh(FreshTail.count(r.tokens, r.timestamps, samples.size / AudioCapture.SAMPLE_RATE.toFloat(), lang))
         return lang to fixZh(cleanup(r.text, lang), lang, ModelCatalog.ASR_SENSEVOICE)

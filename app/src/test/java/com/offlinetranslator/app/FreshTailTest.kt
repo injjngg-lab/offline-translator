@@ -26,6 +26,15 @@ class FreshTailTest {
     }
 
     @Test
+    fun onlyWordsAfterTheCutAreKept() {
+        val k = arrayOf(" the", " tri", "bal", " chief", ".", " Then", " he")
+        val t = floatArrayOf(0.2f, 0.9f, 1.48f, 1.7f, 1.9f, 2.1f, 2.4f)
+        assertEquals("chief. Then he", FreshTail.after(k, t, 1.5f, Lang.EN))   // tribal 从切口前开始：归上一段
+        assertEquals("", FreshTail.after(k, t, 3f, Lang.EN))
+        assertEquals("开放", FreshTail.after(arrayOf("点", "开", "放"), floatArrayOf(1.2f, 1.5f, 1.7f), 1.5f, Lang.ZH))
+    }
+
+    @Test
     fun freshWordIsHeldThenShown() {
         val d = LiveDraft(Lang.ZH, Lang.EN)
         d.feed("我好像之前也看过", fresh = 1)
