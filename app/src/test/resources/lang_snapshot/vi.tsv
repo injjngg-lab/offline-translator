@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-vi-30m
 asr.HIGH.usableNone	asr-vi-30m
 asr.HIGH.noisy	asr-ar-cohere2
 keep.HIGH	asr-ar-cohere2,asr-vi-30m,punct-vi
-download.HIGH	asr-ar-cohere2,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-vi-30m,asr-zh-xiaomi,mt-7b,mt-vnx,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,ocr-rec-vi,ocr-rec-vi2,punct-vi,tts-vi-viettiny,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-ar-cohere2,asr-lid-whisper-base,asr-sensevoice,asr-vi-30m,asr-zh-xiaomi,mt-7b,mt-vnx,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,ocr-rec-vi,ocr-rec-vi2,punct-vi,tts-vi-viettiny,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-vi-30m
 tts	tts-vi-viettiny
