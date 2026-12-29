@@ -125,20 +125,17 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         }
 
         /**
-         * 中文那半句最多多少个字。12-27 真机中→英 30 段接了 16 次、接上去的半句最长 50 字，每接一次屏幕上的英文整句换掉：
-         * 60 → 20，只留最后一个小句（D-037L）
+         * 中文那半句最多多少个字。D-037L 曾改成 20 字、没句号时只留最后一个小句；中文识别几乎只打逗号，只留小句会把
+         * 一句话拆到两段翻。12-28 长段测评（中文 120 段有参考，云端运行 52264220501 / 52264196786）：小句 + 停顿规则
+         * COMET 80.1，改回整片留（60 字）、保留“接过的不再接”和停顿规则 80.6。接得太频繁靠那两条管
          */
-        const val TAIL_MAX_CHARS = 20
+        const val TAIL_MAX_CHARS = 60
         private val TIGHT_END = Regex("[。！？?!](?=.)")
-        private val TIGHT_CLAUSE = Regex("[，,、；;：:](?=.)")
 
-        /**
-         * [splitTail] 的中文版：在最后一个后面还有话的句号处拆；段里没有句号时在最后一个逗号处拆，只把最后那个小句当半句
-         * （12-27 真机：按意思切的中文段常常整段没有句号，原来整段都当半句留给下一段）
-         */
+        /** [splitTail] 的中文版：在最后一个后面还有话的句号处拆；段里没有句号时整片都当半句（逗号处不拆，见 [TAIL_MAX_CHARS]） */
         fun splitTailTight(piece: String): Pair<String, String> {
             val t = piece.trim()
-            val m = TIGHT_END.findAll(t).lastOrNull() ?: TIGHT_CLAUSE.findAll(t).lastOrNull() ?: return "" to t
+            val m = TIGHT_END.findAll(t).lastOrNull() ?: return "" to t
             return t.substring(0, m.range.last + 1) to t.substring(m.range.last + 1).trim()
         }
 
@@ -333,6 +330,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
 
     /** 最近一段话说到什么时候（毫秒）；按意思切的段用它算和下一段隔了多久 */
     var endMs = 0L
+    /** 最近并进来的那段话说完的时刻（毫秒，nanoTime 口径；0 = 还没有），看新一句隔了多久用（D-012D） */
+    @Volatile var heardToMs = 0L
     /**
      * 最近一段是在真停顿处切的（按意思切段的 pause-* 那几种：人至少停了 0.45 秒才下刀），不是话说到一半硬切的。
      * 中文这种段最后那片不留给下一段接（12-27 真机 cb24401：36 句接了 10 次，大多前一句已说完、中间停了 0.4～2.7 秒，

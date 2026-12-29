@@ -1,0 +1,152 @@
+{
+ "lang": "en",
+ "total": 2487,
+ "hours": 4.96,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 647,
+   "minutes": 106.5,
+   "styles": {
+    "read": 647
+   },
+   "speakers": 0,
+   "genders": {
+    "female": 412,
+    "male": 235
+   },
+   "accents": 0,
+   "with_zh": 646,
+   "with_en": 0
+  },
+  "edacc": {
+   "n": 350,
+   "minutes": 43.9,
+   "styles": {
+    "accented": 350
+   },
+   "speakers": 32,
+   "genders": {
+    "female": 217,
+    "male": 133
+   },
+   "accents": 15,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "ami_ihm": {
+   "n": 200,
+   "minutes": 13.1,
+   "styles": {
+    "conversational": 200
+   },
+   "speakers": 12,
+   "genders": {
+    "?": 200
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "earnings22": {
+   "n": 200,
+   "minutes": 26.3,
+   "styles": {
+    "phone": 200
+   },
+   "speakers": 14,
+   "genders": {
+    "?": 200
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "svarah": {
+   "n": 200,
+   "minutes": 22.2,
+   "styles": {
+    "accented": 200
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 200
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "nigerian_en": {
+   "n": 120,
+   "minutes": 17.7,
+   "styles": {
+    "accented": 120
+   },
+   "speakers": 120,
+   "genders": {
+    "?": 120
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "peoples_speech": {
+   "n": 150,
+   "minutes": 15.4,
+   "styles": {
+    "spontaneous": 150
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 150
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "chime6": {
+   "n": 120,
+   "minutes": 4.8,
+   "styles": {
+    "noisy": 120
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 120
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "covost_en_zh": {
+   "n": 500,
+   "minutes": 47.7,
+   "styles": {
+    "read": 500
+   },
+   "speakers": 500,
+   "genders": {
+    "?": 500
+   },
+   "accents": 0,
+   "with_zh": 500,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "edacc": "edinburghcstr/edacc — EdAcc：40+ 种口音英语的自然对话（视频通话）",
+  "ami_ihm": "edinburghcstr/ami — AMI 会议（头戴麦）",
+  "earnings22": "distil-whisper/earnings22 — Earnings-22：全球公司财报电话会，多国口音",
+  "svarah": "Bhargav0044/svarah1 — Svarah（印度 65 地区口音英语；ai4bharat 原版 gated，用公开转存）",
+  "nigerian_en": "benjaminogbonna/nigerian_accented_english_dataset — 尼日利亚口音英语朗读",
+  "peoples_speech": "MLCommons/peoples_speech — People's Speech：公开演讲/访谈录音",
+  "chime6": "addyo07/noisy-hinglish-asr — CHiME-6 家庭聚餐真实噪声对话（addyo07 汇编）",
+  "covost_en_zh": "fixie-ai/covost2 — CoVoST 2 英→中：Common Voice 英语朗读（多口音）+ 专业人工中文译文"
+ }
+}
