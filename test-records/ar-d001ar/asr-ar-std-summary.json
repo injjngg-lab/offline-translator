@@ -1,0 +1,144 @@
+{
+ "ar": {
+  "ar-cohere2nano": {
+   "daily": 11.29,
+   "daily_corpora": [
+    "yodas_ar"
+   ],
+   "wer": 26.24,
+   "cer": 8.9,
+   "macro_wer": 38.04,
+   "rtf": 0.1602,
+   "size_mb": 518.0,
+   "load_s": 17.09,
+   "n": 2226,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 5.34,
+     "cer": 2.35
+    },
+    "casa_algeria": {
+     "wer": 65.12,
+     "cer": 21.1
+    },
+    "casa_egypt": {
+     "wer": 37.62,
+     "cer": 11.42
+    },
+    "casa_jordan": {
+     "wer": 31.54,
+     "cer": 7.5
+    },
+    "casa_mauritania": {
+     "wer": 73.45,
+     "cer": 32.55
+    },
+    "casa_morocco": {
+     "wer": 59.77,
+     "cer": 20.27
+    },
+    "casa_palestine": {
+     "wer": 45.14,
+     "cer": 13.17
+    },
+    "casa_uae": {
+     "wer": 37.32,
+     "cer": 10.33
+    },
+    "casa_yemen": {
+     "wer": 53.95,
+     "cer": 17.66
+    },
+    "commonvoice": {
+     "wer": 7.84,
+     "cer": 2.68
+    },
+    "sada": {
+     "wer": 28.13,
+     "cer": 11.84
+    },
+    "yodas_ar": {
+     "wer": 11.29,
+     "cer": 4.99
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 4.4,
+   "ins_rate": 2.27,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "ar-omni300": {
+   "daily": 37.88,
+   "daily_corpora": [
+    "yodas_ar"
+   ],
+   "wer": 50.25,
+   "cer": 19.31,
+   "macro_wer": 63.3,
+   "rtf": 0.204,
+   "size_mb": 365.9,
+   "load_s": 1.17,
+   "n": 2226,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 24.31,
+     "cer": 7.91
+    },
+    "casa_algeria": {
+     "wer": 88.34,
+     "cer": 40.59
+    },
+    "casa_egypt": {
+     "wer": 71.52,
+     "cer": 29.6
+    },
+    "casa_jordan": {
+     "wer": 59.87,
+     "cer": 18.53
+    },
+    "casa_mauritania": {
+     "wer": 90.92,
+     "cer": 49.93
+    },
+    "casa_morocco": {
+     "wer": 88.45,
+     "cer": 38.46
+    },
+    "casa_palestine": {
+     "wer": 67.06,
+     "cer": 22.77
+    },
+    "casa_uae": {
+     "wer": 63.44,
+     "cer": 20.06
+    },
+    "casa_yemen": {
+     "wer": 76.12,
+     "cer": 30.64
+    },
+    "commonvoice": {
+     "wer": 36.07,
+     "cer": 15.0
+    },
+    "sada": {
+     "wer": 55.64,
+     "cer": 24.07
+    },
+    "yodas_ar": {
+     "wer": 37.88,
+     "cer": 12.84
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 2,
+   "del_rate": 12.28,
+   "ins_rate": 1.32,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  }
+ }
+}

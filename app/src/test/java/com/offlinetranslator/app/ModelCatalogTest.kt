@@ -49,10 +49,17 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH))
         Lang.entries.forEach { assertEquals(ModelCatalog.asrPackFor(it), ModelCatalog.asrPackFor(it, QualityTier.STANDARD)) }
         // 阿拉伯语两档都用 Cohere Transcribe 2.0（加截断重解后方言对白、标准语朗读都最准，D-001A）
-        // 12-22：Cohere 在 arm64 一加载就崩，阿拉伯语先退回 Omnilingual（AR_USE_COHERE=false）
-        assertFalse(ModelCatalog.AR_USE_COHERE)
-        assertEquals(ModelCatalog.ASR_OMNI_300M, ModelCatalog.asrPackFor(Lang.AR, QualityTier.STANDARD))
-        assertEquals(ModelCatalog.ASR_OMNI_1B, ModelCatalog.asrPackFor(Lang.AR, QualityTier.HIGH))
+        // 12-22：Cohere 在 arm64 一加载就崩，阿拉伯语先退回 Omnilingual；onnxruntime 1.32 后不崩，D-001AR 复测后高质量档打开
+        assertTrue(ModelCatalog.AR_USE_COHERE)
+        // D-001AR（12-29）：标准档换 Cohere 2.0 Nano（和韩语、英语共用同一份包；同题 2226 句真人录音词错约为 Omnilingual 300M 的一半、还更快）
+        assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.AR, QualityTier.STANDARD))
+        assertEquals("共用的包只定义一次", "asr-cohere2-nano", ModelCatalog.asrPackFor(Lang.AR, QualityTier.STANDARD).id)
+        // D-001AR：高质量档 Cohere 2B（和英语、韩语同一份）；2B 在这台手机崩过就退回 Nano
+        assertEquals(ModelCatalog.ASR_AR_COHERE, ModelCatalog.asrPackFor(Lang.AR, QualityTier.HIGH))
+        try {
+            ModelCatalog.cohere2bBroken = true
+            assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.AR, QualityTier.HIGH))
+        } finally { ModelCatalog.cohere2bBroken = false }
         assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_AR_COHERE))
         assertEquals(listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt"),
             ModelCatalog.ASR_AR_COHERE.files.map { it.fileName })
@@ -206,8 +213,10 @@ class ModelCatalogTest {
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
         // asr-zh-xiaomi：高质量档普通话录音安静时用它（D-035L 收尾）
+        // asr-omni-300m、asr-ru-gigaam4：马来/阿拉伯语、俄语高质量档边说边出草稿用快速档模型（D-004R），列出来才能下、能删
         assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2", "asr-parakeet-v3", "asr-es-fastconf", "asr-tl-fastconf").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2", "asr-parakeet-v3", "asr-es-fastconf", "asr-tl-fastconf",
+            "asr-omni-300m", "asr-ru-gigaam4").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {

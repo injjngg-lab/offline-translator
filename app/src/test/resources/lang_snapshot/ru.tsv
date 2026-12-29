@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-ru-gigaml2
 asr.HIGH.usableNone	asr-ru-gigaml2
 asr.HIGH.noisy	null
 keep.HIGH	asr-lid-whisper-base,asr-ru-gigaam4,asr-ru-gigaml2
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-ru-gigaml2,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ru,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-ru-gigaam4,asr-ru-gigaml2,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ru,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-ru-gigaam4
 tts	tts-supertonic

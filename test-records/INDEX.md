@@ -6,6 +6,17 @@
 |---|---|---|---|---|
 | 2026-12-29 06:36 | mt-fleurs（本机） | [mt-fleurs-sp1f-report.md](mt-fleurs/mt-fleurs-sp1f-report.md) | 报告 | 24 KB |
 | 2026-12-29 06:36 | mt-fleurs（本机） | [mt-fleurs-sp1f-summary.json](mt-fleurs/mt-fleurs-sp1f-summary.json) | 汇总 | 5 KB |
+| 2026-12-29 03:53 | ar-d001ar（本机） | [report-asr-ar-hq-d001ar.md](ar-d001ar/report-asr-ar-hq-d001ar.md) | 报告 | 18 KB |
+| 2026-12-29 03:53 | ar-d001ar（本机） | [asr-ar-hq-summary.json](ar-d001ar/asr-ar-hq-summary.json) | 汇总 | 4 KB |
+| 2026-12-29 03:27 | ar-d001ar（本机） | [asr-ar-std-summary.json](ar-d001ar/asr-ar-std-summary.json) | 汇总 | 2 KB |
+| 2026-12-29 03:27 | ar-d001ar（本机） | [report-asr-ar-std-d001ar.md](ar-d001ar/report-asr-ar-std-d001ar.md) | 报告 | 10 KB |
+| 2026-12-29 02:05 | ar-d001ar（本机） | [mt-dialogue-after-ctx2.jsonl.gz](ar-d001ar/mt-dialogue-after-ctx2.jsonl.gz) | 记录 | 98 KB |
+| 2026-12-29 02:05 | ar-d001ar（本机） | [mt-dialogue-before-ctx0.jsonl.gz](ar-d001ar/mt-dialogue-before-ctx0.jsonl.gz) | 记录 | 72 KB |
+| 2026-12-29 02:05 | ar-d001ar（本机） | [mt-dialogue-before-ctx2.jsonl.gz](ar-d001ar/mt-dialogue-before-ctx2.jsonl.gz) | 记录 | 73 KB |
+| 2026-12-29 02:05 | ar-d001ar（本机） | [mt-dialogue-judge.json](ar-d001ar/mt-dialogue-judge.json) | 记录 | 1 KB |
+| 2026-12-29 02:05 | ar-d001ar（本机） | [mt-keys95-after.json](ar-d001ar/mt-keys95-after.json) | 记录 | 37 KB |
+| 2026-12-29 02:05 | ar-d001ar（本机） | [mt-keys95-before.json](ar-d001ar/mt-keys95-before.json) | 记录 | 37 KB |
+| 2026-12-29 02:05 | ar-d001ar（本机） | [report-mt-ar-d001ar.md](ar-d001ar/report-mt-ar-d001ar.md) | 报告 | 2 KB |
 | 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d001jp-report.md](ja-chain-d001jp/d001jp-report.md) | 报告 | 12 KB |
 | 2026-12-29 03:09 | ja-chain-d001jp（本机） | [d002jp-ja-e2e-phone-route.jsonl.gz](ja-chain-d001jp/d002jp-ja-e2e-phone-route.jsonl.gz) | 记录 | 157 KB |
 | 2026-12-28 20:42 | ja-chain-d001jp（本机） | [d001jp-report.md@20261228T2042](ja-chain-d001jp/d001jp-report.md@20261228T2042)（旧版本） | 报告 | 10 KB |

@@ -640,9 +640,10 @@ object ModelCatalog {
      * Segmentation fault（x86 正常）→ 手机上阿拉伯语同样会闪退，先退回 Omnilingual（标准档 300M、高质量档 1B；
      * arabic-bench 方言对白按字 30.8% / 28.3%，Cohere 约 31%，FLEURS 按词 24.5% / 14.8%）。
      * 第三轮排查 G8（12-27）：崩溃原因已解除——识别库换 onnxruntime 1.32.0 后，同一份 Cohere 2B 英语、韩语高质量档已重新打开。
-     * 阿拉伯语现在暂缓（用户 12-22），所以先不删也不打开：阿拉伯语恢复调优时复测再决定。
+     * D-001AR（12-29）复测后打开高质量档：同题 600 句真人录音（各语料 50 句）Cohere 2B 词错 34.2%、日常口语 12.0，
+     * Omnilingual 1B 51.6 / 25.3，2B 还更快（实时率 0.24 对 0.32）。2B 加载崩过/报错（[cohere2bBroken]）时退回 Nano（和标准档同一份）。
      */
-    const val AR_USE_COHERE = false
+    const val AR_USE_COHERE = true
 
     /** 主模型是 [primary] 时，这种语言安静时改用的识别模型；没有就 null（老挝语用 TinyASR 时不用切换） */
     fun quietAsrPackFor(lang: Lang, primary: ModelPack = asrPackFor(lang, QualityTier.STANDARD)): ModelPack? =
@@ -1082,7 +1083,7 @@ object ModelCatalog {
      * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。
      * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - D-001Y：韩语、老挝语两档主模型都是 TinyASR（韩语高质量档吵时仍换大号 Cohere）。
-     * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
+     * - 阿拉伯语标准档 = Cohere 2.0 Nano（D-001AR，和韩语、英语共用同一份包）；同题 2226 句真人录音词错约为 Omnilingual 300M 的一半、还更快。
      * - 西班牙语、葡萄牙语、法语、德语（12-29）两档先都用 [ASR_PARAKEET_V3]；语言模块的 asrPack 另选了的以模块为准
      *   （D-001SP：西、葡两档换 Cohere 2.0 Nano，见 lang/es/EsModule、lang/pt/PtModule）。
      * - 印尼语（12-29）和马来语共用 Omnilingual 两档；菲律宾语两档都用 [ASR_TL_FC]。
@@ -1101,7 +1102,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_300M
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
-            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
+            Lang.AR -> ASR_KO_COHERE_NANO   // D-001AR：和韩语、英语同一份 Nano（共用，不重复下载），language="ar"
             Lang.RU -> ASR_RU
             Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
             Lang.ID -> ASR_OMNI_300M
@@ -1117,7 +1118,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_1B
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
-            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
+            Lang.AR -> if (AR_USE_COHERE && !cohere2bBroken) ASR_AR_COHERE else ASR_KO_COHERE_NANO
             Lang.RU -> ASR_RU_HQ
             Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
             Lang.ID -> ASR_OMNI_1B
@@ -1136,6 +1137,16 @@ object ModelCatalog {
         if (Lang.ZH in langs) add(ASR_ZH_XM)
         if (Lang.LO in langs && !tinyBroken) add(ASR_LO_RESCUE)   // D-001T：老挝语没出字时再听用，两档都下
         langs.forEach { l -> com.offlinetranslator.app.lang.Langs.of(l).draftAsrPack()?.let { add(it) } }   // 语言模块自己定的草稿模型
+        // D-004R：边说边出草稿一律用快速档那个模型（[draftAsrPackFor]）。高质量档主模型不同的语言（俄语、马来语、阿拉伯语等），
+        // 以前高质量档不下快速档模型 → 草稿没模型、整段不出边说边出的字。按语言通用处理，不写语言名。
+        // SenseVoice、别的语言高质量档主模型本来就在必需清单里，不放进来（放进来会被 [asrPacksFor] 从必需清单里剔掉）。
+        if (tier == QualityTier.HIGH) {
+            val mains = langs.map { asrPackFor(it, QualityTier.HIGH).id }.toSet()
+            langs.forEach { l ->
+                val d = asrPackFor(l, QualityTier.STANDARD)
+                if (d.id !in mains && d.id != ASR_SENSEVOICE.id && none { it.id == d.id }) add(d)
+            }
+        }
         if (Lang.VI in langs) add(PUNCT_VI)   // D-001VN：越南语识别结果补标点，两档都下
     }
 

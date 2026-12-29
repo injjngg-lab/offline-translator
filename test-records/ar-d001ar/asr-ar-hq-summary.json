@@ -1,0 +1,284 @@
+{
+ "ar": {
+  "ar-cohere2": {
+   "daily": 12.03,
+   "daily_corpora": [
+    "yodas_ar"
+   ],
+   "wer": 34.17,
+   "cer": 10.96,
+   "macro_wer": 34.52,
+   "rtf": 0.2416,
+   "size_mb": 2148.2,
+   "load_s": 74.79,
+   "n": 600,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 5.12,
+     "cer": 2.48
+    },
+    "casa_algeria": {
+     "wer": 62.5,
+     "cer": 20.89
+    },
+    "casa_egypt": {
+     "wer": 28.65,
+     "cer": 7.13
+    },
+    "casa_jordan": {
+     "wer": 29.4,
+     "cer": 6.92
+    },
+    "casa_mauritania": {
+     "wer": 69.76,
+     "cer": 31.16
+    },
+    "casa_morocco": {
+     "wer": 50.18,
+     "cer": 14.69
+    },
+    "casa_palestine": {
+     "wer": 43.55,
+     "cer": 13.42
+    },
+    "casa_uae": {
+     "wer": 31.65,
+     "cer": 8.65
+    },
+    "casa_yemen": {
+     "wer": 51.67,
+     "cer": 16.61
+    },
+    "commonvoice": {
+     "wer": 3.82,
+     "cer": 1.05
+    },
+    "sada": {
+     "wer": 25.87,
+     "cer": 9.71
+    },
+    "yodas_ar": {
+     "wer": 12.03,
+     "cer": 5.07
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 5.83,
+   "ins_rate": 3.53,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "ar-cohere2nano": {
+   "daily": 12.03,
+   "daily_corpora": [
+    "yodas_ar"
+   ],
+   "wer": 37.75,
+   "cer": 12.56,
+   "macro_wer": 37.95,
+   "rtf": 0.1762,
+   "size_mb": 518.0,
+   "load_s": 17.09,
+   "n": 600,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 6.2,
+     "cer": 2.64
+    },
+    "casa_algeria": {
+     "wer": 67.8,
+     "cer": 22.7
+    },
+    "casa_egypt": {
+     "wer": 37.19,
+     "cer": 11.26
+    },
+    "casa_jordan": {
+     "wer": 30.64,
+     "cer": 8.0
+    },
+    "casa_mauritania": {
+     "wer": 71.71,
+     "cer": 30.4
+    },
+    "casa_morocco": {
+     "wer": 60.77,
+     "cer": 20.8
+    },
+    "casa_palestine": {
+     "wer": 44.8,
+     "cer": 13.77
+    },
+    "casa_uae": {
+     "wer": 33.4,
+     "cer": 10.24
+    },
+    "casa_yemen": {
+     "wer": 58.05,
+     "cer": 18.44
+    },
+    "commonvoice": {
+     "wer": 5.21,
+     "cer": 1.87
+    },
+    "sada": {
+     "wer": 27.6,
+     "cer": 11.36
+    },
+    "yodas_ar": {
+     "wer": 12.03,
+     "cer": 5.66
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 6.05,
+   "ins_rate": 3.6,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "ar-omni1b": {
+   "daily": 25.32,
+   "daily_corpora": [
+    "yodas_ar"
+   ],
+   "wer": 51.57,
+   "cer": 20.4,
+   "macro_wer": 52.17,
+   "rtf": 0.324,
+   "size_mb": 1032.3,
+   "load_s": 20.38,
+   "n": 600,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 14.37,
+     "cer": 4.69
+    },
+    "casa_algeria": {
+     "wer": 82.95,
+     "cer": 39.0
+    },
+    "casa_egypt": {
+     "wer": 56.15,
+     "cer": 21.0
+    },
+    "casa_jordan": {
+     "wer": 47.2,
+     "cer": 12.38
+    },
+    "casa_mauritania": {
+     "wer": 82.29,
+     "cer": 48.77
+    },
+    "casa_morocco": {
+     "wer": 83.39,
+     "cer": 37.55
+    },
+    "casa_palestine": {
+     "wer": 57.56,
+     "cer": 20.44
+    },
+    "casa_uae": {
+     "wer": 49.51,
+     "cer": 15.73
+    },
+    "casa_yemen": {
+     "wer": 65.87,
+     "cer": 24.39
+    },
+    "commonvoice": {
+     "wer": 19.79,
+     "cer": 8.35
+    },
+    "sada": {
+     "wer": 41.64,
+     "cer": 16.92
+    },
+    "yodas_ar": {
+     "wer": 25.32,
+     "cer": 8.05
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 13.24,
+   "ins_rate": 1.79,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "ar-omni300": {
+   "daily": 39.24,
+   "daily_corpora": [
+    "yodas_ar"
+   ],
+   "wer": 62.12,
+   "cer": 25.1,
+   "macro_wer": 62.91,
+   "rtf": 0.2028,
+   "size_mb": 365.9,
+   "load_s": 1.17,
+   "n": 600,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 25.39,
+     "cer": 7.55
+    },
+    "casa_algeria": {
+     "wer": 89.77,
+     "cer": 41.38
+    },
+    "casa_egypt": {
+     "wer": 71.49,
+     "cer": 28.7
+    },
+    "casa_jordan": {
+     "wer": 57.76,
+     "cer": 17.14
+    },
+    "casa_mauritania": {
+     "wer": 89.63,
+     "cer": 51.93
+    },
+    "casa_morocco": {
+     "wer": 87.96,
+     "cer": 40.42
+    },
+    "casa_palestine": {
+     "wer": 66.85,
+     "cer": 24.7
+    },
+    "casa_uae": {
+     "wer": 60.19,
+     "cer": 21.64
+    },
+    "casa_yemen": {
+     "wer": 75.92,
+     "cer": 30.58
+    },
+    "commonvoice": {
+     "wer": 36.46,
+     "cer": 15.82
+    },
+    "sada": {
+     "wer": 54.26,
+     "cer": 23.23
+    },
+    "yodas_ar": {
+     "wer": 39.24,
+     "cer": 13.11
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 16.78,
+   "ins_rate": 1.58,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  }
+ }
+}

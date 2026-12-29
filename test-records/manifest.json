@@ -766,6 +766,72 @@
   "superseded": true,
   "updated_at": "2026-12-18T08:21:51Z"
  },
+ "ar-d001ar/asr-ar-hq-summary.json": {
+  "file": "asr-ar-hq-summary.json",
+  "local": true,
+  "size": 4661,
+  "updated_at": "2026-12-29T03:53:49Z"
+ },
+ "ar-d001ar/asr-ar-std-summary.json": {
+  "file": "asr-ar-std-summary.json",
+  "local": true,
+  "size": 2344,
+  "updated_at": "2026-12-29T03:27:15Z"
+ },
+ "ar-d001ar/mt-dialogue-after-ctx2.jsonl": {
+  "file": "mt-dialogue-after-ctx2.jsonl.gz",
+  "local": true,
+  "size": 98594,
+  "updated_at": "2026-12-29T02:05:32Z"
+ },
+ "ar-d001ar/mt-dialogue-before-ctx0.jsonl": {
+  "file": "mt-dialogue-before-ctx0.jsonl.gz",
+  "local": true,
+  "size": 72359,
+  "updated_at": "2026-12-29T02:05:32Z"
+ },
+ "ar-d001ar/mt-dialogue-before-ctx2.jsonl": {
+  "file": "mt-dialogue-before-ctx2.jsonl.gz",
+  "local": true,
+  "size": 73258,
+  "updated_at": "2026-12-29T02:05:32Z"
+ },
+ "ar-d001ar/mt-dialogue-judge.json": {
+  "file": "mt-dialogue-judge.json",
+  "local": true,
+  "size": 1762,
+  "updated_at": "2026-12-29T02:05:32Z"
+ },
+ "ar-d001ar/mt-keys95-after.json": {
+  "file": "mt-keys95-after.json",
+  "local": true,
+  "size": 37118,
+  "updated_at": "2026-12-29T02:05:32Z"
+ },
+ "ar-d001ar/mt-keys95-before.json": {
+  "file": "mt-keys95-before.json",
+  "local": true,
+  "size": 37549,
+  "updated_at": "2026-12-29T02:05:32Z"
+ },
+ "ar-d001ar/report-asr-ar-hq-d001ar.md": {
+  "file": "report-asr-ar-hq-d001ar.md",
+  "local": true,
+  "size": 18198,
+  "updated_at": "2026-12-29T03:53:49Z"
+ },
+ "ar-d001ar/report-asr-ar-std-d001ar.md": {
+  "file": "report-asr-ar-std-d001ar.md",
+  "local": true,
+  "size": 10112,
+  "updated_at": "2026-12-29T03:27:15Z"
+ },
+ "ar-d001ar/report-mt-ar-d001ar.md": {
+  "file": "report-mt-ar-d001ar.md",
+  "local": true,
+  "size": 2737,
+  "updated_at": "2026-12-29T02:05:32Z"
+ },
  "arabic-bench/items-asr-audar-flash.jsonl": {
   "file": "items-asr-audar-flash.jsonl.gz",
   "size": 173837,

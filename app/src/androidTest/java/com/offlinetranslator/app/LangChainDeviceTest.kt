@@ -61,7 +61,10 @@ class LangChainDeviceTest {
     }
 
     private fun words(s: String): List<String> =
-        s.lowercase().replace('ё', 'е').split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+        s.lowercase().replace('ё', 'е')
+            // 阿拉伯文：参考带元音符号、识别结果不带，أ إ آ / ى / ة 写法也不统一，先抹平再比（只动阿拉伯文字符，别的语言不受影响）
+            .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "").replace(Regex("[أإآٱ]"), "ا").replace('ى', 'ي').replace('ة', 'ه')
+            .split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
 
     private fun clips(l: Lang): List<Pair<File, String>> {
         val tsv = File(ci, "testdata/${l.code}.tsv")

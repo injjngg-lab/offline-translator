@@ -546,6 +546,16 @@ cand("fr-nvidia-fc", ["fr"], "nemo_tdt", "nemo-hf:nvidia/stt_fr_fastconformer_hy
      "NVIDIA FastConformer 法语 115M 带标点（LinTO 的底子；NeMo 导出 int8），CC-BY-4.0", head="tdt")
 cand("fr-parakeet-tv", ["fr"], "nemo_tdt", "nemo-hf:Archime/parakeet-tdt-0.6b-v3-fr-tv-media", {"fr": "fr"},
      "Parakeet TDT 0.6B v3 法语电视/电台/播客微调（NeMo 导出 int8），CC-BY-4.0", head="tdt")
+# D-001AR（12-29 阿拉伯语走通）：App 现用 Omnilingual 300M / 1B 和 Cohere 2.0 Nano / 2B 同一批题对一次
+# （arabic-lang 记 Cohere 最准，App 因 12-22 闪退关着 AR_USE_COHERE 用 Omni，两边没同题比过）。Cohere 两个都带 App 的补长重解。
+cand("ar-omni300", ["ar"], "omni", "k2:" + ac.M_OMNI_300M, {"ar": "ar1"},
+     "App 现用标准档：Meta Omnilingual 300M（不出标点）", ctrl=True, dir="omni300")
+cand("ar-omni1b", ["ar"], "omni", "k2:" + ac.M_OMNI_1B, {"ar": "ar2"},
+     "App 现用高质量档：Meta Omnilingual 1B（不出标点）", ctrl=True, dir="omni1b")
+cand("ar-cohere2nano", ["ar"], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {"ar": "ar1"},
+     "Cohere Transcribe 2.0 Nano int8 + 补长重解（韩语、英语已在用的同一份包，带标点）", dir="cohere2-nano", cap="app", inc=COH_INC)
+cand("ar-cohere2", ["ar"], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {"ar": "ar2"},
+     "Cohere Transcribe 2.0（2B int8）+ 补长重解（英语吵时 / 高质量档已在用的同一份包，带标点）", dir="cohere2", cap="app", inc=COH_INC)
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
 PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=60)
@@ -787,6 +797,7 @@ class Rec:
     """统一接口：decode(wav) -> 文本"""
 
     def __init__(self, c, d: Path, lang, threads=4):
+        self._dir = d
         import sherpa_onnx as so
         self.c, self.lang, self.online = c, lang, False
         self.redo, self.redo_s = 0, 0.0
@@ -915,7 +926,7 @@ class Rec:
             # D-010E：照 App 的 CohereCap（asr/CohereCap.kt）——出满“每秒 6 个词元”就补极轻底噪把上限翻倍重解，最多 4 倍长。
             # 记重解次数（redo）和重解多花的时间（redo_s），量“补长重解”在英语里有多常见、多费时
             f, n0 = 1, len(wav)
-            while len(s.result.tokens) >= int(n0 * f / 160 / 100 * 6) - 1 and f < 4:
+            while self._ntok(s) >= int(n0 * f / 160 / 100 * 6) - 1 and f < 4:
                 t0 = time.time()
                 f *= 2
                 x = np.concatenate([wav, (np.random.default_rng(0).standard_normal(n0 * (f - 1)) * 1e-4).astype(np.float32)])
@@ -926,6 +937,33 @@ class Rec:
         self.last_lp = (sum(lp), len(lp))   # D-009L：每个输出词元的对数概率（换模型挑一个时当置信度）
         return s.result.text
 
+
+    def _ntok(self, s):
+        """这次解码出了几个词元。阿拉伯字会被拆成半个字节的词元，Python 取 result.tokens 转字符串会报错（App 的 JNI 只数个数不受影响），
+        这时照 tests/bench/arabic_asr.py 的做法：按 tokens.txt 对识别文字做最长匹配来数"""
+        try:
+            return len(s.result.tokens)
+        except UnicodeDecodeError:
+            if getattr(self, "_vocab", None) is None:
+                self._vocab = set()
+                for tf in sorted(Path(self._dir).rglob("tokens.txt"))[:1]:
+                    for line in open(tf, encoding="utf-8"):
+                        parts = line.rstrip("\n").rsplit(" ", 1)
+                        if len(parts) == 2 and parts[0]:
+                            self._vocab.add(parts[0])
+                self._maxlen = max((len(v) for v in self._vocab), default=1)
+            t = "\u2581" + "\u2581".join(s.result.text.split())
+            i = n = 0
+            while i < len(t):
+                for ln in range(min(self._maxlen, len(t) - i), 0, -1):
+                    if t[i:i + ln] in self._vocab:
+                        i += ln
+                        n += 1
+                        break
+                else:
+                    n += len(t[i].encode("utf-8"))
+                    i += 1
+            return n
 
     def _once(self, wav):
         s = self.r.create_stream()
