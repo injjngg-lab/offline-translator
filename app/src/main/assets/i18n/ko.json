@@ -1358,5 +1358,6 @@
  "没翻出来，请再点一次": "다시 번역하지 못했어요. 한 번 더 눌러 주세요",
  "语音识别：老挝语没听出字时再听一遍用": "음성 인식: 라오스어(인식하지 못했을 때 다시 듣기용)",
  "模型许可见作者页面（Phonepadith/stt_laos_fastconformer_transducer_large），仅记录": "모델 라이선스는 제작자 페이지 참조(Phonepadith/stt_laos_fastconformer_transducer_large), 기록용",
- "语音识别：多语言（NVIDIA Parakeet TDT 0.6B v3）": "음성 인식: 다국어 (NVIDIA Parakeet TDT 0.6B v3)"
+ "语音识别：多语言（NVIDIA Parakeet TDT 0.6B v3）": "음성 인식: 다국어 (NVIDIA Parakeet TDT 0.6B v3)",
+ "语音识别：西班牙语 · 快速草稿（NVIDIA FastConformer）": "음성 인식: 스페인어 · 빠른 초안 (NVIDIA FastConformer)"
 }

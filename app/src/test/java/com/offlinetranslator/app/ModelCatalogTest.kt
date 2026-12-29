@@ -64,9 +64,18 @@ class ModelCatalogTest {
         assertTrue(ModelCatalog.ASR_RU_HQ.id in ModelCatalog.NEMO_FEAT64)
         assertTrue(ModelCatalog.ASR_RU.id.startsWith("asr-") && ModelCatalog.ASR_RU_HQ.id.startsWith("asr-"))
         assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.RU))
+        // D-001SP：西、葡两档换 Cohere 2.0 Nano（和英、韩共用一份）；法、德仍是共用的 Parakeet v3
+        for (l in listOf(Lang.ES, Lang.PT)) for (t in QualityTier.entries)
+            assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(l, t))
+        assertTrue("asr-cohere2-nano" in ModelCatalog.packsFor(listOf(Lang.ZH, Lang.ES), "u").map { it.id })
+        assertEquals(ModelCatalog.ASR_ES_FASTCONF, ModelCatalog.draftAsrPackFor(Lang.ES) { true })
+        assertEquals(ModelCatalog.ASR_PARAKEET_V3, ModelCatalog.draftAsrPackFor(Lang.PT) { true })
+        assertTrue(ModelCatalog.asrExtrasFor(listOf(Lang.ES), QualityTier.STANDARD).contains(ModelCatalog.ASR_ES_FASTCONF))
         for (l in listOf(Lang.ES, Lang.PT, Lang.FR, Lang.DE)) {
-            assertEquals(ModelCatalog.ASR_PARAKEET_V3, ModelCatalog.asrPackFor(l, QualityTier.STANDARD))
-            assertEquals(ModelCatalog.ASR_PARAKEET_V3, ModelCatalog.asrPackFor(l, QualityTier.HIGH))
+            if (l == Lang.FR || l == Lang.DE) {
+                assertEquals(ModelCatalog.ASR_PARAKEET_V3, ModelCatalog.asrPackFor(l, QualityTier.STANDARD))
+                assertEquals(ModelCatalog.ASR_PARAKEET_V3, ModelCatalog.asrPackFor(l, QualityTier.HIGH))
+            }
             assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(l))
             assertTrue(l in ModelCatalog.WHISPER_LID_LANGS)
         }
@@ -180,13 +189,13 @@ class ModelCatalogTest {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
         // D-001Y：韩语、老挝语用 TinyASR；老挝语原来的三个包（asr-th、asr-lo-omni300、asr-lo-fastconf）只作兜底，不再默认下载；D-001T：asr-lo-phon = 老挝语没出字时再听用
-        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ru-gigaam4", "asr-parakeet-v3").toSet(),
+        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ru-gigaam4", "asr-parakeet-v3", "asr-es-fastconf").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
         // asr-zh-xiaomi：高质量档普通话录音安静时用它（D-035L 收尾）
         assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2", "asr-parakeet-v3").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2", "asr-parakeet-v3", "asr-es-fastconf").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {

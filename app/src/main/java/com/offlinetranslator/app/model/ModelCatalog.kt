@@ -225,6 +225,17 @@ object ModelCatalog {
         noteZh = trKey("模型许可 CC-BY-4.0"),
     )
 
+    /**
+     * 西班牙语边说边出草稿、按意思切段用的快模型（D-001SP）：NVIDIA FastConformer 西语 transducer（115M，int8，sherpa 官方包，
+     * 不带标点）。真人录音日常口语 14.6%（Parakeet v3 18.7%、Cohere 2.0 Nano 9.9%），本机实时率 0.035，比 Parakeet v3 快约 5 倍，
+     * 能给每个词的时刻。正式识别用 Nano（见 lang/es/EsModule）。
+     */
+    val ASR_ES_FASTCONF = ModelPack(
+        "asr-es-fastconf", trKey("语音识别：西班牙语 · 快速草稿（NVIDIA FastConformer）"), 136,
+        listOf(gh("asr-models", "sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8.tar.bz2", true)),
+        noteZh = trKey("模型许可 CC-BY-4.0"),
+    )
+
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
      * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
@@ -642,7 +653,7 @@ object ModelCatalog {
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_ZH_XM.id -> AsrKind.ZIPFORMER_CTC
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id, ASR_PARAKEET_V3.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id, ASR_PARAKEET_V3.id, ASR_ES_FASTCONF.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id, ASR_RU.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
@@ -988,7 +999,7 @@ object ModelCatalog {
      * R96：中英日韩的专用快模型没下载（比如只用高质量档）→ SenseVoice 顶上，不至于整段没有草稿。
      */
     fun draftAsrPackFor(lang: Lang, installed: (ModelPack) -> Boolean): ModelPack =
-        usableAsrPackFor(lang, QualityTier.STANDARD, installed)
+        (com.offlinetranslator.app.lang.Langs.of(lang).draftAsrPack() ?: usableAsrPackFor(lang, QualityTier.STANDARD, installed))
             .let { if (!installed(it) && lang in SENSEVOICE_LANGS && installed(ASR_SENSEVOICE)) ASR_SENSEVOICE else it }
 
     /**
@@ -1008,12 +1019,13 @@ object ModelCatalog {
      * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - D-001Y：韩语、老挝语两档主模型都是 TinyASR（韩语高质量档吵时仍换大号 Cohere）。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
-     * - 西班牙语、葡萄牙语、法语、德语（12-29）两档先都用 [ASR_PARAKEET_V3]。
+     * - 西班牙语、葡萄牙语、法语、德语（12-29）两档先都用 [ASR_PARAKEET_V3]；语言模块的 asrPack 另选了的以模块为准
+     *   （D-001SP：西、葡两档换 Cohere 2.0 Nano，见 lang/es/EsModule、lang/pt/PtModule）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
      * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
      */
-    fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = when (tier) {
+    fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = com.offlinetranslator.app.lang.Langs.of(lang).asrPack(tier) ?: when (tier) {
         QualityTier.STANDARD -> when (lang) {
             Lang.ZH -> ASR_ZH_XM
             Lang.EN -> ASR_EN_VNX
@@ -1054,6 +1066,7 @@ object ModelCatalog {
         // D-035L 收尾：高质量档普通话录音安静时也用小米（SpeechRecognizer.routed），两档都默认一起下
         if (Lang.ZH in langs) add(ASR_ZH_XM)
         if (Lang.LO in langs && !tinyBroken) add(ASR_LO_RESCUE)   // D-001T：老挝语没出字时再听用，两档都下
+        langs.forEach { l -> com.offlinetranslator.app.lang.Langs.of(l).draftAsrPack()?.let { add(it) } }   // 语言模块自己定的草稿模型
     }
 
     /**

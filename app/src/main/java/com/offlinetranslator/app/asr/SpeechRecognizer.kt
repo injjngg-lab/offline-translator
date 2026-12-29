@@ -926,7 +926,7 @@ class SpeechRecognizer(
     }
 
     /** Cohere 的语言代码（阿拉伯语、英语，D-014L 起韩语、越南语）；其他模型不按语言区分 */
-    private fun cohereLang(lang: Lang?): String = when (lang) {
+    private fun cohereLang(lang: Lang?): String = lang?.let { com.offlinetranslator.app.lang.Langs.of(it).cohereLang } ?: when (lang) {
         Lang.EN -> "en"
         Lang.KO -> "ko"
         Lang.VI -> "vi"
