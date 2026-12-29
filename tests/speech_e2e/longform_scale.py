@@ -166,8 +166,8 @@ def run_pieces(tr, steps, src, tgt, ctx_n=2):
 def smart_steps(pieces, texts, rule, lang, carry_old=False, mode="new"):
     """按意思切段（D-001D）的每一步：每段单独定稿，停在半句上的半句留到下一段（TurnWindow + SentenceJoin）。格式同 window_steps
     carry_old：D-037L 之前的接法（中文没句号整段当半句、上限 60 字、可连环接），做对照用
-    mode（只看中文）：new = App 现在（没句号整片当半句、上限 60 字、接过的不再接、停顿规则）；clause = D-037L 试过的只留最后一个 ≤20 字小句
-    （12-28 长段 COMET 78.0 对 new 80.6）；nopause = 不用停顿规则；nochain 同 new（12-28 对照时的名字）"""
+    mode（只看中文）：new = App 现在（没句号整片当半句、上限 60 字、接过的不再接、停顿规则、按句末切的整句不接）；clause = D-037L 试过的只留最后一个 ≤20 字小句
+    （12-28 长段 COMET 78.0 对 new 80.6）；nopause = 不用停顿规则；nochain = D-040L（12-29 之前：按句末切的整句照样接、接时不留逗号）"""
     import seam_merge
     import smart_cut as sc
     steps, committed, tail, end, carry, why = [], [], "", -10 * SR, "", ""
@@ -180,13 +180,18 @@ def smart_steps(pieces, texts, rule, lang, carry_old=False, mode="new"):
             zh_max = 20 if mode == "clause" and not carry_old else 60
             # 中文上一段在真停顿处切的（pause-*，人至少停了 0.45 秒）、半句又收得住：不接（TurnWindow.endPaused，12-27 真机 cb24401）
             paused = lang == "zh" and not carry_old and mode != "nopause" and why.startswith("pause") and rule.finished(half)
+            # 中文上一段按句末切的（sentence）、片尾句号收住又收得住：也不接（TurnWindow.endSentence，12-29 真机 92d7847 31 段接 9 次里 8 次是这样）
+            stop = half.rstrip()[-1:] in ("。", "！", "？", "?", "!")
+            if lang == "zh" and mode == "new" and not carry_old and why == "sentence" and stop and rule.finished(half):
+                paused = True
             if not chained and not paused and (p["b"] - end) / SR < 2 and sc.joins(rule, tail, t) and (len(half) <= zh_max if lang == "zh" else len(half.split()) <= 40):
                 if head:
                     committed.append(head)
+                comma = lang == "zh" and mode == "new" and not carry_old and stop and rule.finished(half)
                 half = half.rstrip(". ?!…,。！？，、")
                 carry = half
                 if lang == "zh":
-                    t = half + t
+                    t = half + ("，" if comma else "") + t   # 原来句号收住的：接上时留逗号（TurnWindow.carryStop）
                 else:
                     w = t.split(" ", 1)
                     if w[0][:1].isupper() and w[0][1:] == w[0][1:].lower() and seam_merge.is_function_word(w[0]):
