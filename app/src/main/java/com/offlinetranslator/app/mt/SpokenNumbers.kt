@@ -67,31 +67,89 @@ object SpokenNumbers {
 
     private fun viOkNext(prev: String, w: String, nxt: String?): Boolean {
         if ((prev == "trăm" || prev in VI_SCALE) && w in VI_DIGIT && nxt !in setOf("mươi", "trăm") && nxt !in VI_SCALE) return false
-        if (prev == "mươi" && w in setOf("một", "năm", "bốn")) return false
-        if (prev == "mười" && w in setOf("năm", "mốt", "bốn")) return false
+        if (prev == "mươi" && w in setOf("một", "năm")) return false   // 4 两种说法都有（hai mươi bốn / hai mươi tư）
+        if (prev == "mười" && w in setOf("năm", "mốt")) return false   // 十四只有 mười bốn 一种说法
         if (prev in VI_DIGIT && w in VI_DIGIT) return false
         if (w in setOf("mốt", "lăm", "tư") && prev != "mươi" && prev != "mười") return false
         return true
     }
 
+    /** 一个一个报数字时用的词 */
+    private val VI_PLAIN = VI_DIGIT.filterKeys { it != "mốt" && it != "lăm" && it != "tư" }
+    /** 数字词后面跟着这些，说明它属于一个“几十几百”的数，不是报号码 */
+    private val VI_AFTER = setOf("mươi", "trăm", "mười") + VI_SCALE.keys
+    /** 号码、房号、代码、电话、账号：后面三个以上数字词就是一串号 */
+    private val VI_CODE_BEFORE = setOf("số", "phòng", "mã", "thoại", "khoản")
+
+    /** 一个一个报的数字串（电话、房号）：至少 8 个词，或以 không 开头至少 4 个，或紧跟 số/phòng/mã/thoại/khoản 至少 3 个；
+     *  号码里的 lẻ/linh 是 0（phòng ba lẻ năm = 305）。返回 (结束位置, 数字串)，不是就 (i, "")。和 Python _vi_digits 一致。 */
+    private fun viDigits(low: List<String>, i: Int): Pair<Int, String> {
+        val coded = i > 0 && low[i - 1] in VI_CODE_BEFORE
+        var j = i
+        val ds = StringBuilder()
+        while (j < low.size) {
+            val w = low[j]
+            if (w in VI_PLAIN) ds.append(VI_PLAIN.getValue(w))
+            else if (coded && ds.isNotEmpty() && (w == "lẻ" || w == "linh") && j + 1 < low.size && low[j + 1] in VI_PLAIN) ds.append('0')
+            else break
+            j++
+        }
+        if (j < low.size && low[j] in VI_AFTER && ds.isNotEmpty()) { j--; ds.setLength(ds.length - 1) }
+        val n = ds.length
+        return if (n >= 8 || (n >= 4 && ds[0] == '0') || (coded && n >= 3)) j to ds.toString() else i to ""
+    }
+
+    /** “năm” 后面按位报的年份：năm hai không hai lăm = năm 2025，năm hai nghìn hai ba = năm 2023，sinh năm chín tám = sinh năm 98。 */
+    private fun viYear(low: List<String>, i: Int): Pair<Int, String> {
+        if (low[i] != "năm") return i to ""
+        val nx = low.subList(i + 1, minOf(low.size, i + 6))
+        fun d(ws: List<String>) = ws.joinToString("") { VI_DIGIT.getValue(it).toString() }
+        val free4 = nx.size < 5 || nx[4] !in VI_WORDS
+        if (nx.size >= 4 && ((nx[0] == "một" && nx[1] == "chín") || (nx[0] == "hai" && nx[1] == "không")) &&
+            nx[2] in VI_PLAIN && nx[3] in VI_DIGIT && free4
+        ) return i + 5 to d(nx.subList(0, 4))
+        if (nx.size >= 4 && nx[0] == "hai" && nx[1] == "nghìn" && nx[2] in setOf("không", "một", "hai", "ba") && nx[3] in VI_DIGIT && free4)
+            return i + 5 to "20" + d(nx.subList(2, 4))
+        if (i > 0 && low[i - 1] == "sinh" && nx.size >= 2 && nx[0] in VI_PLAIN && nx[1] in VI_DIGIT && (nx.size < 3 || nx[2] !in VI_WORDS))
+            return i + 3 to d(nx.subList(0, 2))
+        return i to ""
+    }
+
     private fun vi(text: String): String {
         val toks = VI_TOKEN.findAll(text).map { Triple(it.range.first, it.range.last + 1, it.value) }.toList()
+        val low = toks.map { it.third.lowercase() }
         val out = StringBuilder()
         var last = 0
         var i = 0
         while (i < toks.size) {
-            val w = toks[i].third.lowercase()
+            val w = low[i]
             if (w !in VI_DIGIT && w != "mười") { i++; continue }
+            val (yj, year) = viYear(low, i)
+            if (year.isNotEmpty()) {   // “năm” 这个词留着，只换后面的数字
+                out.append(text, last, toks[i + 1].first).append(year)
+                last = toks[yj - 1].second
+                i = yj
+                continue
+            }
+            val (dj, digits) = viDigits(low, i)
+            if (digits.isNotEmpty()) {
+                out.append(text, last, toks[i].first).append(digits)
+                last = toks[dj - 1].second
+                i = dj
+                continue
+            }
             var j = i + 1
-            while (j < toks.size && toks[j].third.lowercase() in VI_WORDS &&
-                viOkNext(toks[j - 1].third.lowercase(), toks[j].third.lowercase(), toks.getOrNull(j + 1)?.third?.lowercase())
-            ) j++
-            val ws = toks.subList(i, j).map { it.third.lowercase() }.toMutableList()
+            while (j < toks.size && low[j] in VI_WORDS && viOkNext(low[j - 1], low[j], low.getOrNull(j + 1))) j++
+            val ws = low.subList(i, j).toMutableList()
             while (ws.isNotEmpty() && (ws.last() == "linh" || ws.last() == "lẻ")) { ws.removeAt(ws.size - 1); j-- }
             val hasScale = ws.any { it == "mươi" || it == "trăm" || it in VI_SCALE }
             if (ws.size >= 2 && (hasScale || ws[0] == "mười")) {
+                var v = viValue(ws)
+                val unit = if (ws.last() == "trăm") 100L else VI_SCALE[ws.last()] ?: 0L
+                if (unit > 0 && j < toks.size && low[j] == "rưỡi") { v += unit / 2; j++ }   // một triệu rưỡi = 1.500.000
+                val isYear = i > 0 && low[i - 1] == "năm" && v in 1900..2099   // 年份不加千位点
                 out.append(text, last, toks[i].first)
-                out.append("%,d".format(java.util.Locale.ROOT, viValue(ws)).replace(',', '.'))
+                out.append(if (isYear) v.toString() else "%,d".format(java.util.Locale.ROOT, v).replace(',', '.'))
                 last = toks[j - 1].second
                 i = j
             } else i++
@@ -314,7 +372,36 @@ object SpokenNumbers {
         return t.replace(Regex(" {2,}"), " ").trim()
     }
 
+    // D-027E（R115 印度英语）：lakh = 10 万、crore = 1000 万。快模型把 fifty lakhs 译成“五千万”（应是 500 万）；
+    // 改写成 5 million / 500,000 再翻就对。只改“数字 + lakh/crore”，没带数字的（lakhs of people）不动。
+    private val EN_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
+        .split(" ").withIndex().associate { (i, w) -> w to i }
+    private val EN_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ").withIndex().filter { it.value != "_" }.associate { (i, w) -> w to 10 * i }
+    private val EN_SCALE = Regex("(?i)\\b(\\d+(?:\\.\\d+)?|a|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)\\s+(lakhs?|lacs?|crores?)\\b")
+    private val EN_DEC = Regex("\\d+(?:\\.\\d+)?")
+
+    private fun enNum(w0: String): Double {
+        val w = w0.lowercase()
+        if (w == "a") return 1.0
+        if (EN_DEC.matches(w)) return w.toDouble()
+        return w.split('-', ' ').sumOf { EN_TENS[it] ?: EN_ONES[it] ?: 0 }.toDouble()
+    }
+
+    private fun enFmt(v: Double): String {
+        fun short(x: Double) = "%.2f".format(java.util.Locale.ROOT, x).trimEnd('0').trimEnd('.')
+        return when {
+            v >= 1e9 -> short(v / 1e9) + " billion"
+            v >= 1e6 -> short(v / 1e6) + " million"
+            else -> "%,d".format(java.util.Locale.ROOT, Math.round(v))
+        }
+    }
+
+    private fun en(text: String): String = EN_SCALE.replace(text) { m ->
+        enFmt(enNum(m.groupValues[1]) * if (m.groupValues[2].lowercase().startsWith("c")) 1e7 else 1e5)
+    }
+
     fun normalize(text: String, lang: Lang): String = when (lang) {
+        Lang.EN -> en(text)
         Lang.RU -> ru(text)
         Lang.TH -> th(text)
         Lang.VI -> vi(text)

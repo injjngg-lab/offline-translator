@@ -96,8 +96,10 @@ class NewWords:
             if e["src"] == "en":   # 本来就是词条写法/错写的不再按读音改（整段比）
                 self.sound_skip.update(f.lower() for f in e["forms"] + e.get("asr", []))
 
-    def hits(self, text, lang, intimate=False):
-        """[(起, 止, 词条)]，按出现位置排序；intimate=False 时成人向词条不算"""
+    def hits(self, text, lang, intimate=False, prev=""):
+        """[(起, 止, 词条)]，按出现位置排序；intimate=False 时成人向词条不算。
+        prev = 这段对话刚说过的话（App NewWords.Scene）：带 context 的词条，场景词在前几句里出现过也算；exclude 只看这一句。
+        单句测试不给 prev，和以前一样。"""
         low = text.lower()
         taken, used = [], set()
         squeezed = re.sub(r"\s+", "", low) if lang in GAPPY else low
@@ -106,7 +108,7 @@ class NewWords:
                 continue
             if key not in squeezed:
                 continue
-            if ctx is not None and not ctx.search(text) or exc is not None and exc.search(text):
+            if ctx is not None and not ctx.search(text) and not (prev and ctx.search(prev)) or exc is not None and exc.search(text):
                 continue
             for m in rx.finditer(low):
                 if any(m.start() < b and a < m.end() for a, b, _ in taken):

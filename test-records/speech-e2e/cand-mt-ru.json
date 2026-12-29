@@ -1,0 +1,40 @@
+{
+ "gold": {
+  "comet": 86.12,
+  "n": 99
+ },
+ "ru-gigaam4s-ctc": {
+  "clean": {
+   "comet": 84.78,
+   "chrf": 27.0,
+   "n": 99
+  },
+  "phone": {
+   "comet": 80.45,
+   "chrf": 25.8,
+   "n": 99
+  },
+  "noisy": {
+   "comet": 73.73,
+   "chrf": 21.0,
+   "n": 99
+  }
+ },
+ "ru-gigaml2s-rnnt": {
+  "clean": {
+   "comet": 85.05,
+   "chrf": 27.3,
+   "n": 99
+  },
+  "phone": {
+   "comet": 80.95,
+   "chrf": 26.1,
+   "n": 99
+  },
+  "noisy": {
+   "comet": 75.51,
+   "chrf": 22.7,
+   "n": 99
+  }
+ }
+}

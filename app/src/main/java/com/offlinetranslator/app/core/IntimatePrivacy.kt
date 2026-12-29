@@ -31,7 +31,9 @@ object IntimatePrivacy {
     val diagOff: Boolean get() = on.value
 
     /** 诊断记录里装着原话/译文的字段：亲密模式下换成字数 */
-    val TEXT_KEYS = setOf("heard", "src", "dst", "fastDst", "piece", "old", "new", "text", "source", "translation")
+    val TEXT_KEYS = setOf("heard", "src", "dst", "fastDst", "piece", "old", "new", "text", "source", "translation",
+        // R115 新加的诊断记录：识别原样的字、切口留字、草稿最新一遍、送进翻译模型和出来的内容
+        "toks", "head", "tail", "byTime", "kept", "prevTail", "latest", "input", "ctxSource", "ctxTarget", "out", "prompt", "promptTail")
     const val SCRUBBED = "(intimate)"
 
     /** 亲密模式下：原话/译文字段只留字数（查切段、出字快慢还用得上长度） */

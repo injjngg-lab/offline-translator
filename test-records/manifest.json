@@ -1215,6 +1215,24 @@
   "size": 4049,
   "updated_at": "2026-12-27T18:12:21Z"
  },
+ "hims-asr/d001t-big.jsonl.gz": {
+  "file": "d001t-big.jsonl.gz",
+  "local": true,
+  "size": 2394538,
+  "updated_at": "2026-12-27T13:21:20Z"
+ },
+ "hims-asr/d001t-q.jsonl.gz": {
+  "file": "d001t-q.jsonl.gz",
+  "local": true,
+  "size": 377757,
+  "updated_at": "2026-12-27T13:21:20Z"
+ },
+ "hims-asr/d001t-report.md": {
+  "file": "d001t-report.md",
+  "local": true,
+  "size": 4421,
+  "updated_at": "2026-12-27T13:21:20Z"
+ },
  "hims-asr/d001y-report.md": {
   "file": "d001y-report.md",
   "local": true,
@@ -1270,6 +1288,86 @@
   "local": true,
   "size": 956238,
   "updated_at": "2026-12-24T16:41:08Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-mt-plamo-dialogue.jsonl.gz": {
+  "file": "d001jp-ja-mt-plamo-dialogue.jsonl.gz",
+  "local": true,
+  "size": 40401,
+  "updated_at": "2026-12-28T19:32:10Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-mt-plamo-general.jsonl.gz": {
+  "file": "d001jp-ja-mt-plamo-general.jsonl.gz",
+  "local": true,
+  "size": 41526,
+  "updated_at": "2026-12-28T19:32:10Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-mt-screen.jsonl": {
+  "file": "d001jp-ja-mt-screen.jsonl.gz",
+  "local": true,
+  "size": 196534,
+  "updated_at": "2026-12-28T18:10:17Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-plain-blind.jsonl": {
+  "file": "d001jp-ja-plain-blind.jsonl.gz",
+  "local": true,
+  "size": 31369,
+  "updated_at": "2026-12-28T17:43:26Z"
+ },
+ "ja-chain-d001jp/d001jp-ja-window.jsonl": {
+  "file": "d001jp-ja-window.jsonl.gz",
+  "local": true,
+  "size": 21044,
+  "updated_at": "2026-12-28T17:43:26Z"
+ },
+ "ja-chain-d001jp/d001jp-report.md": {
+  "file": "d001jp-report.md",
+  "local": true,
+  "size": 12748,
+  "updated_at": "2026-12-29T03:09:54Z"
+ },
+ "ja-chain-d001jp/d001jp-report.md@20261228T1743": {
+  "file": "d001jp-report.md@20261228T1743",
+  "local": true,
+  "size": 3116,
+  "superseded": true,
+  "updated_at": "2026-12-28T17:43:26Z"
+ },
+ "ja-chain-d001jp/d001jp-report.md@20261228T2042": {
+  "file": "d001jp-report.md@20261228T2042",
+  "local": true,
+  "size": 10769,
+  "superseded": true,
+  "updated_at": "2026-12-28T20:42:21Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-e2e-phone-route.jsonl": {
+  "file": "d002jp-ja-e2e-phone-route.jsonl.gz",
+  "local": true,
+  "size": 157605,
+  "updated_at": "2026-12-29T03:09:54Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-mt-plamo-context-full159.jsonl": {
+  "file": "d002jp-ja-mt-plamo-context-full159.jsonl.gz",
+  "local": true,
+  "size": 41351,
+  "updated_at": "2026-12-28T20:42:17Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-mt-plamo-context.jsonl.gz": {
+  "file": "d002jp-ja-mt-plamo-context.jsonl.gz",
+  "local": true,
+  "size": 57075,
+  "updated_at": "2026-12-28T20:24:34Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-mt-plamo-kansai.jsonl": {
+  "file": "d002jp-ja-mt-plamo-kansai.jsonl.gz",
+  "local": true,
+  "size": 28441,
+  "updated_at": "2026-12-28T20:24:34Z"
+ },
+ "ja-chain-d001jp/d002jp-ja-zh-general-app-route.jsonl": {
+  "file": "d002jp-ja-zh-general-app-route.jsonl.gz",
+  "local": true,
+  "size": 78738,
+  "updated_at": "2026-12-28T20:24:34Z"
  },
  "lexicon-judge-d009w-r2-blame/lexicon-judge-d009w-r2-blame-blame.json": {
   "file": "lexicon-judge-d009w-r2-blame-blame.json",
@@ -2189,6 +2287,36 @@
   "size": 47970,
   "updated_at": "2026-12-21T23:51:22Z"
  },
+ "speech-e2e/bench-d001t-lo-rescue-detail.tar.gz": {
+  "file": "bench-d001t-lo-rescue-detail.tar.gz",
+  "local": true,
+  "size": 1979029,
+  "updated_at": "2026-12-27T22:49:15Z"
+ },
+ "speech-e2e/bench-d001t-lo-rescue-report.md": {
+  "file": "bench-d001t-lo-rescue-report.md",
+  "local": true,
+  "size": 23275,
+  "updated_at": "2026-12-27T22:49:14Z"
+ },
+ "speech-e2e/bench-d001t-lo-rescue-summary.json": {
+  "file": "bench-d001t-lo-rescue-summary.json",
+  "local": true,
+  "size": 13609,
+  "updated_at": "2026-12-27T22:49:14Z"
+ },
+ "speech-e2e/bench-d001vn-vi-report.md": {
+  "file": "bench-d001vn-vi-report.md",
+  "local": true,
+  "size": 23142,
+  "updated_at": "2026-12-28T22:38:49Z"
+ },
+ "speech-e2e/bench-d001vn-vi-summary.json": {
+  "file": "bench-d001vn-vi-summary.json",
+  "local": true,
+  "size": 25496,
+  "updated_at": "2026-12-28T22:38:48Z"
+ },
  "speech-e2e/bench-d001y-tiny-report.md": {
   "file": "bench-d001y-tiny-report.md",
   "size": 3492,
@@ -2318,6 +2446,24 @@
   "file": "bench-d002e-unified-summary.json",
   "size": 27841,
   "updated_at": "2026-12-21T15:40:43Z"
+ },
+ "speech-e2e/bench-d002t-th-base-detail.tar.gz": {
+  "file": "bench-d002t-th-base-detail.tar.gz",
+  "local": true,
+  "size": 1018727,
+  "updated_at": "2026-12-28T18:33:20Z"
+ },
+ "speech-e2e/bench-d002t-th-base-report.md": {
+  "file": "bench-d002t-th-base-report.md",
+  "local": true,
+  "size": 22662,
+  "updated_at": "2026-12-28T18:33:21Z"
+ },
+ "speech-e2e/bench-d002t-th-base-summary.json": {
+  "file": "bench-d002t-th-base-summary.json",
+  "local": true,
+  "size": 15142,
+  "updated_at": "2026-12-28T18:33:21Z"
  },
  "speech-e2e/bench-d004e-nano-report.md": {
   "file": "bench-d004e-nano-report.md",
@@ -5155,6 +5301,78 @@
   "superseded": true,
   "updated_at": "2026-12-17T22:20:18Z"
  },
+ "tts-compare/tts-compare-app-port.md": {
+  "file": "tts-compare-app-port.md",
+  "local": true,
+  "size": 3445,
+  "updated_at": "2026-12-27T12:01:39Z"
+ },
+ "tts-compare/tts-compare-full-200-rows.jsonl": {
+  "file": "tts-compare-full-200-rows.jsonl.gz",
+  "local": true,
+  "size": 1054214,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-full-200-summary.json": {
+  "file": "tts-compare-full-200-summary.json",
+  "local": true,
+  "size": 299386,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-full-200.md": {
+  "file": "tts-compare-full-200.md",
+  "local": true,
+  "size": 3202,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-number-reading.jsonl": {
+  "file": "tts-compare-number-reading.jsonl.gz",
+  "local": true,
+  "size": 154826,
+  "updated_at": "2026-12-28T09:12:57Z"
+ },
+ "tts-compare/tts-compare-number-reading.md": {
+  "file": "tts-compare-number-reading.md",
+  "local": true,
+  "size": 3511,
+  "updated_at": "2026-12-28T09:12:57Z"
+ },
+ "tts-compare/tts-compare-quick-30-rows.jsonl": {
+  "file": "tts-compare-quick-30-rows.jsonl.gz",
+  "local": true,
+  "size": 127361,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-quick-30-summary.json": {
+  "file": "tts-compare-quick-30-summary.json",
+  "local": true,
+  "size": 51371,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-quick-30.md": {
+  "file": "tts-compare-quick-30.md",
+  "local": true,
+  "size": 3005,
+  "updated_at": "2026-12-27T09:45:11Z"
+ },
+ "tts-compare/tts-compare-thai-app-g2p-rows.jsonl": {
+  "file": "tts-compare-thai-app-g2p-rows.jsonl.gz",
+  "local": true,
+  "size": 196768,
+  "updated_at": "2026-12-27T10:50:24Z"
+ },
+ "tts-compare/tts-compare-thai-app-g2p.md": {
+  "file": "tts-compare-thai-app-g2p.md",
+  "local": true,
+  "size": 1144,
+  "updated_at": "2026-12-27T10:50:24Z"
+ },
+ "tts-compare/tts-port-emulator-perf.json": {
+  "file": "tts-port-emulator-perf.json",
+  "local": true,
+  "size": 9876,
+  "updated_at": "2026-12-27T17:04:53Z"
+ },
  "tts-numbers/d008j-en-raw.jsonl": {
   "file": "d008j-en-raw.jsonl.gz",
   "local": true,
@@ -5442,5 +5660,41 @@
   "local": true,
   "size": 8657,
   "updated_at": "2026-12-27T06:58:19Z"
+ },
+ "vi-chain/vi-blind-2026-12-28.jsonl.gz": {
+  "file": "vi-blind-2026-12-28.jsonl.gz",
+  "local": true,
+  "size": 46692,
+  "updated_at": "2026-12-28T18:26:38Z"
+ },
+ "vi-chain/vi-chain-2026-12-28.md": {
+  "file": "vi-chain-2026-12-28.md",
+  "local": true,
+  "size": 4030,
+  "updated_at": "2026-12-28T18:26:38Z"
+ },
+ "vi-chain/vi-zh2vi-1000-2026-12-28.jsonl.gz": {
+  "file": "vi-zh2vi-1000-2026-12-28.jsonl.gz",
+  "local": true,
+  "size": 103659,
+  "updated_at": "2026-12-28T19:16:43Z"
+ },
+ "vi-chain/vi-zh2vi-1000-2026-12-28.md": {
+  "file": "vi-zh2vi-1000-2026-12-28.md",
+  "local": true,
+  "size": 2311,
+  "updated_at": "2026-12-28T19:16:43Z"
+ },
+ "vi-chain/vi-zh2vi-context-2026-12-28.jsonl.gz": {
+  "file": "vi-zh2vi-context-2026-12-28.jsonl.gz",
+  "local": true,
+  "size": 11295,
+  "updated_at": "2026-12-28T19:28:51Z"
+ },
+ "vi-chain/vi-zh2vi-context-2026-12-28.md": {
+  "file": "vi-zh2vi-context-2026-12-28.md",
+  "local": true,
+  "size": 1825,
+  "updated_at": "2026-12-28T19:28:51Z"
  }
 }

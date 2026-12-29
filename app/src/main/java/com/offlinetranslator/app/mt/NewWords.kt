@@ -69,8 +69,13 @@ class NewWords private constructor(val version: Int, private val entries: List<E
 
     data class Hit(val start: Int, val end: Int, val entry: Entry)
 
-    /** 这句里的新词（按出现位置）；[intimate] 为假时成人向词条不算 */
-    fun hits(text: String, lang: Lang, intimate: Boolean = false): List<Hit> {
+    /**
+     * 这句里的新词（按出现位置）；[intimate] 为假时成人向词条不算。
+     * [prev] = 这段对话刚说过的话（[Scene]）：带 context 的词条（PK、tips、host 这类本来有普通意思的词），
+     * 场景词在前几句里出现过也算（12-28 真机 b70b46e：前面一直在说直播，这句只有“the Big Tippers”就译成了“大预测者”）；
+     * exclude 仍只看这一句。单句测试时 [Scene] 是空的，和以前一样。
+     */
+    fun hits(text: String, lang: Lang, intimate: Boolean = false, prev: String = Scene.prev(lang, text)): List<Hit> {
         val forms = byLang[lang.code] ?: return emptyList()
         val low = text.lowercase()
         if (low.length != text.length) return emptyList()
@@ -81,7 +86,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             val e = f.entry
             if (e.id in used || e.adult && !intimate) continue
             if (!squeezed.contains(f.key)) continue
-            if (e.context != null && !e.context.containsMatchIn(text)) continue
+            if (e.context != null && !e.context.containsMatchIn(text) && !(prev.isNotEmpty() && e.context.containsMatchIn(prev))) continue
             if (e.exclude != null && e.exclude.containsMatchIn(text)) continue
             for (m in f.re.findAll(low)) {
                 val a = m.range.first
@@ -485,14 +490,50 @@ class NewWords private constructor(val version: Int, private val entries: List<E
          */
         fun fixAsrText(text: String, lang: Lang): String {
             val n = current ?: return text
-            if (lang != Lang.EN) return runCatching { n.fixAsr(text, lang, intimate = AdultContext.forced) }.getOrNull() ?: text
-            return runCatching { EnSession.fix(text) { prev -> n.fixAsr(text, lang, intimate = AdultContext.forced, prev = prev) } }.getOrNull() ?: text
+            val out = if (lang != Lang.EN) runCatching { n.fixAsr(text, lang, intimate = AdultContext.forced) }.getOrNull() ?: text
+            else runCatching { EnSession.fix(text) { prev -> n.fixAsr(text, lang, intimate = AdultContext.forced, prev = prev) } }.getOrNull() ?: text
+            Scene.note(lang, out)
+            return out
         }
 
         /** 英语前文多长（字符） */
         const val PREV_CHARS = 400
         /** 停多久没说英语算新的一段对话（前文、人名都清掉） */
         const val IDLE_MS = 5 * 60_000L
+    }
+
+    /**
+     * 每种语言这段对话刚说过的话（识别出来、纠过新词的原文，最近 [PREV_CHARS] 个字符；停了 [IDLE_MS] 清掉），给 [hits] 判断场景用。
+     * 草稿和定稿会对同一段话先后出好几次：后来的包含前一次（或反过来）就替换。清除历史和诊断数据时清（[reset]）。
+     */
+    object Scene {
+        private val recent = HashMap<String, ArrayDeque<String>>()
+        private val last = HashMap<String, Long>()
+
+        @Synchronized
+        fun note(lang: Lang, text: String, now: Long = System.currentTimeMillis()) {
+            val t = text.trim()
+            if (t.isEmpty()) return
+            val q = recent.getOrPut(lang.code) { ArrayDeque() }
+            if (now - (last[lang.code] ?: 0L) > IDLE_MS) q.clear()
+            last[lang.code] = now
+            val tail = q.lastOrNull()
+            if (tail != null && (t.startsWith(tail) || tail.startsWith(t))) q.removeLast()
+            q.addLast(t)
+            while (q.sumOf { it.length } > PREV_CHARS && q.size > 1) q.removeFirst()
+        }
+
+        /** 不算 [text] 自己（和它是同一段话的草稿/定稿也不算） */
+        @Synchronized
+        fun prev(lang: Lang, text: String, now: Long = System.currentTimeMillis()): String {
+            val q = recent[lang.code] ?: return ""
+            if (q.isEmpty() || now - (last[lang.code] ?: 0L) > IDLE_MS) return ""
+            val t = text.trim()
+            return q.filterNot { it == t || t.startsWith(it) || it.startsWith(t) || t.contains(it) }.joinToString(" ").takeLast(PREV_CHARS)
+        }
+
+        @Synchronized
+        fun reset() { recent.clear(); last.clear() }
     }
 
     /** 英语这一段对话的前文和人名表。识别会对同一段话先出草稿再出定稿：后来的包含前一次（或反过来）就替换，不重复记 */

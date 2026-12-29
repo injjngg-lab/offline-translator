@@ -1,0 +1,21 @@
+nano-edge-tts-standalone — English text-to-speech (3.27M parameters, distilled from Kokoro-82M)
+Copyright drmhse. Licensed under the Apache License, Version 2.0.
+https://huggingface.co/drmhse/nano-edge-tts-standalone
+
+Downloaded with the model (not bundled in the app): the three ONNX graphs, the Kokoro-82M English voice vectors
+(Apache-2.0, hexgrad), and the text front-end data:
+- tokenizer and part-of-speech tagger exported from spaCy en_core_web_sm (MIT, Explosion AI);
+- pronunciation lexicons and rules from misaki 0.9.4 (Apache-2.0, hexgrad);
+- the g2p_en network for unknown words (Apache-2.0, Kyubyong Park & Jongseok Kim);
+- precomputed pronunciations for a word list drawn from CMUdict (BSD-2-Clause) and other public word lists; no
+  espeak-ng code is included.
+
+The app's tts/EnG2p and tts/EnText are a Kotlin port of the repository's nano_frontend.py (which vendors misaki's
+English G2P, Apache-2.0).
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use these files except in compliance with
+the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.

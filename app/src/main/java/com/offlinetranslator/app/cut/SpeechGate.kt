@@ -23,6 +23,8 @@ class SpeechGate(
     private var rise = 0L
     private var fall = 0L
     private var from = -1L
+    /** 正在说的这段从哪个采样开始；没人说是 -1 */
+    val openAt get() = from
 
     /** 喂一窗（512 个采样）的概率；这一窗正好说完一段时返回它的起止（采样点），否则 null */
     fun push(p: Float): LongRange? {
@@ -47,6 +49,8 @@ class SpeechGate(
 
     /** 声音放完了：还没说完的那段（没有是 null） */
     fun finish(): LongRange? = if (from < 0) null else (from until fed).also { from = -1; speaking = false }
+
+    fun reset() { fed = 0; rise = 0; fall = 0; from = -1; speaking = false }
 
     private companion object {
         const val RATE = 16000

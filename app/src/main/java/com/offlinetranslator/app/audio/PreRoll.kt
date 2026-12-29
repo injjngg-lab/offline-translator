@@ -3,7 +3,7 @@ package com.offlinetranslator.app.audio
 /**
  * 给说话检测切出来的每一段话，往前补一小段录音。
  *
- * 为什么要补：声音偏小、离得远、是外放出来的时候，说话检测（Silero）要晚大约 1 秒才认定“有人在说”，
+ * 为什么要补：声音偏小、离得远、是外放出来的时候，说话检测要晚大约 1 秒才认定“有人在说”，
  * 切出来的这段话就少了开头一两个词（实测 “Alright, here we go” 只剩 “Here we go”）。
  * 识别模型不怕开头多一点安静的录音，所以把检测到的起点之前最多 [pre] 个采样补回去。
  *
@@ -35,6 +35,14 @@ class PreRoll(private val pre: Int, keep: Int = pre * 2) {
             ring[((fed + i) % ring.size).toInt()] = x[i]
         }
         fed += n
+    }
+
+    /** 把最开头的一截换成 [x]（开头放大到和后面一样响，[AutoGain.head]），留着备用的那份一起换 */
+    fun rewriteHead(x: FloatArray) {
+        for (i in maxOf(0L, fed - ring.size) until minOf(x.size.toLong(), fed)) ring[(i % ring.size).toInt()] = x[i.toInt()]
+        val s = snap ?: return
+        val from = snapEnd - s.size
+        for (i in from until minOf(x.size.toLong(), snapEnd)) s[(i - from).toInt()] = x[i.toInt()]
     }
 
     /** 说话检测刚认定“有人在说”：把最近的录音留一份，等这段话切出来时用 */

@@ -4881,6 +4881,48 @@
 {"id": "zh-zhiyuanti-2-lo", "entry": "zh-zhiyuanti", "src_lang": "zh", "tgt_lang": "lo", "src": "支原体肺炎要打阿奇霉素。", "ref": "", "want": ["ປອດອັກເສບໄມໂຄພລາສມາ"], "adult": false}
 {"id": "zh-zhiyuanti-2-ja", "entry": "zh-zhiyuanti", "src_lang": "zh", "tgt_lang": "ja", "src": "支原体肺炎要打阿奇霉素。", "ref": "", "want": ["マイコプラズマ肺炎"], "adult": false}
 {"id": "zh-zhiyuanti-2-ko", "entry": "zh-zhiyuanti", "src_lang": "zh", "tgt_lang": "ko", "src": "支原体肺炎要打阿奇霉素。", "ref": "", "want": ["마이코플라스마 폐렴"], "adult": false}
+{"id": "zh-jiushi-0-en", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "en", "src": "国家这次又出手救市了。", "ref": "The government stepped in to prop up the market again.", "want": ["prop up the market", "rescue the market", "bail out the market", "market rescue"], "adult": false}
+{"id": "zh-jiushi-0-vi", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "vi", "src": "国家这次又出手救市了。", "ref": "", "want": ["giải cứu thị trường"], "adult": false}
+{"id": "zh-jiushi-0-th", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "th", "src": "国家这次又出手救市了。", "ref": "", "want": ["อุ้มตลาด"], "adult": false}
+{"id": "zh-jiushi-0-lo", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "lo", "src": "国家这次又出手救市了。", "ref": "", "want": ["ກູ້ຕະຫຼາດ"], "adult": false}
+{"id": "zh-jiushi-0-ja", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "ja", "src": "国家这次又出手救市了。", "ref": "", "want": ["市場てこ入れ"], "adult": false}
+{"id": "zh-jiushi-0-ko", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "ko", "src": "国家这次又出手救市了。", "ref": "", "want": ["증시 부양"], "adult": false}
+{"id": "zh-jiushi-1-en", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "en", "src": "救市政策一出来，大盘就涨了。", "ref": "As soon as the market rescue policy came out, the index went up.", "want": ["prop up the market", "rescue the market", "bail out the market", "market rescue"], "adult": false}
+{"id": "zh-jiushi-1-vi", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "vi", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["giải cứu thị trường"], "adult": false}
+{"id": "zh-jiushi-1-th", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "th", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["อุ้มตลาด"], "adult": false}
+{"id": "zh-jiushi-1-lo", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "lo", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["ກູ້ຕະຫຼາດ"], "adult": false}
+{"id": "zh-jiushi-1-ja", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "ja", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["市場てこ入れ"], "adult": false}
+{"id": "zh-jiushi-1-ko", "entry": "zh-jiushi", "src_lang": "zh", "tgt_lang": "ko", "src": "救市政策一出来，大盘就涨了。", "ref": "", "want": ["증시 부양"], "adult": false}
+{"id": "zh-suoha-0-en", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "en", "src": "很多新手一看到利好就满仓梭哈。", "ref": "Many beginners go all in the moment they see good news.", "want": ["go all in", "bet everything", "all in"], "adult": false}
+{"id": "zh-suoha-0-vi", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "vi", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["tất tay"], "adult": false}
+{"id": "zh-suoha-0-th", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "th", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["ทุ่มหมดหน้าตัก"], "adult": false}
+{"id": "zh-suoha-0-lo", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "lo", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["ທຸ່ມໝົດໂຕ"], "adult": false}
+{"id": "zh-suoha-0-ja", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "ja", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["全額突っ込む"], "adult": false}
+{"id": "zh-suoha-0-ko", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "ko", "src": "很多新手一看到利好就满仓梭哈。", "ref": "", "want": ["올인"], "adult": false}
+{"id": "zh-suoha-1-en", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "en", "src": "别把工资全梭哈进去。", "ref": "Don't go all in with your whole salary.", "want": ["go all in", "bet everything", "all in"], "adult": false}
+{"id": "zh-suoha-1-vi", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "vi", "src": "别把工资全梭哈进去。", "ref": "", "want": ["tất tay"], "adult": false}
+{"id": "zh-suoha-1-th", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "th", "src": "别把工资全梭哈进去。", "ref": "", "want": ["ทุ่มหมดหน้าตัก"], "adult": false}
+{"id": "zh-suoha-1-lo", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "lo", "src": "别把工资全梭哈进去。", "ref": "", "want": ["ທຸ່ມໝົດໂຕ"], "adult": false}
+{"id": "zh-suoha-1-ja", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "ja", "src": "别把工资全梭哈进去。", "ref": "", "want": ["全額突っ込む"], "adult": false}
+{"id": "zh-suoha-1-ko", "entry": "zh-suoha", "src_lang": "zh", "tgt_lang": "ko", "src": "别把工资全梭哈进去。", "ref": "", "want": ["올인"], "adult": false}
+{"id": "zh-zuihouyishou-0-en", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "en", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "By the time we see a policy in the official media, it's basically old news.", "want": ["old news", "the last to know", "news that reaches us last", "stale news"], "adult": false}
+{"id": "zh-zuihouyishou-0-vi", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "vi", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["tin đến tay sau cùng"], "adult": false}
+{"id": "zh-zuihouyishou-0-th", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "th", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["ข่าวที่รู้เป็นคนสุดท้าย"], "adult": false}
+{"id": "zh-zuihouyishou-0-lo", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "lo", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["ຂ່າວທີ່ຮູ້ເປັນຄົນສຸດທ້າຍ"], "adult": false}
+{"id": "zh-zuihouyishou-0-ja", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "ja", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["最後に回ってくる情報"], "adult": false}
+{"id": "zh-zuihouyishou-0-ko", "entry": "zh-zuihouyishou", "src_lang": "zh", "tgt_lang": "ko", "src": "我们在官媒上看到的政策，基本上已经是最后一手消息了。", "ref": "", "want": ["가장 늦게 듣는 소식"], "adult": false}
+{"id": "zh-xinxicha-0-en", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "en", "src": "做生意赚的就是信息差。", "ref": "In business, you profit from the information gap.", "want": ["information gap", "information asymmetry", "asymmetric information"], "adult": false}
+{"id": "zh-xinxicha-0-vi", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "vi", "src": "做生意赚的就是信息差。", "ref": "", "want": ["chênh lệch thông tin"], "adult": false}
+{"id": "zh-xinxicha-0-th", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "th", "src": "做生意赚的就是信息差。", "ref": "", "want": ["ช่องว่างข้อมูล"], "adult": false}
+{"id": "zh-xinxicha-0-lo", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "lo", "src": "做生意赚的就是信息差。", "ref": "", "want": ["ຊ່ອງຫວ່າງຂໍ້ມູນ"], "adult": false}
+{"id": "zh-xinxicha-0-ja", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "ja", "src": "做生意赚的就是信息差。", "ref": "", "want": ["情報格差"], "adult": false}
+{"id": "zh-xinxicha-0-ko", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "ko", "src": "做生意赚的就是信息差。", "ref": "", "want": ["정보 격차"], "adult": false}
+{"id": "zh-xinxicha-1-en", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "en", "src": "投资是有信息差的。", "ref": "Investing involves an information gap.", "want": ["information gap", "information asymmetry", "asymmetric information"], "adult": false}
+{"id": "zh-xinxicha-1-vi", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "vi", "src": "投资是有信息差的。", "ref": "", "want": ["chênh lệch thông tin"], "adult": false}
+{"id": "zh-xinxicha-1-th", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "th", "src": "投资是有信息差的。", "ref": "", "want": ["ช่องว่างข้อมูล"], "adult": false}
+{"id": "zh-xinxicha-1-lo", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "lo", "src": "投资是有信息差的。", "ref": "", "want": ["ຊ່ອງຫວ່າງຂໍ້ມູນ"], "adult": false}
+{"id": "zh-xinxicha-1-ja", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "ja", "src": "投资是有信息差的。", "ref": "", "want": ["情報格差"], "adult": false}
+{"id": "zh-xinxicha-1-ko", "entry": "zh-xinxicha", "src_lang": "zh", "tgt_lang": "ko", "src": "投资是有信息差的。", "ref": "", "want": ["정보 격차"], "adult": false}
 {"id": "en-rizz-0-zh", "entry": "en-rizz", "src_lang": "en", "tgt_lang": "zh", "src": "Bro has zero rizz, he just stared at her.", "ref": "这哥们一点都不会撩，就光盯着人家看。", "want": ["撩人魅力", "会撩", "撩妹技能", "魅力"], "adult": false}
 {"id": "en-rizz-1-zh", "entry": "en-rizz", "src_lang": "en", "tgt_lang": "zh", "src": "How did you get her number? That's crazy rizz.", "ref": "你怎么要到她电话的？你也太会撩了。", "want": ["撩人魅力", "会撩", "撩妹技能", "魅力"], "adult": false}
 {"id": "en-rizz-2-zh", "entry": "en-rizz-f1", "src_lang": "en", "tgt_lang": "zh", "src": "He rizzed up the barista and got a free coffee.", "ref": "他把咖啡店小姐姐撩到了，还白得一杯咖啡。", "want": ["撩到了"], "adult": false}
@@ -5398,13 +5440,20 @@
 {"id": "en-scam-compound-0-zh", "entry": "en-scam-compound", "src_lang": "en", "tgt_lang": "zh", "src": "They're referencing the infamous cyber scam compounds across the border.", "ref": "他们指的是边境那边臭名昭著的电信诈骗园区。", "want": ["诈骗园区"], "adult": false}
 {"id": "en-northern-myanmar-0-zh", "entry": "en-northern-myanmar", "src_lang": "en", "tgt_lang": "zh", "src": "The industry is being compared to a new era northern Myanmar.", "ref": "这个行业被比作新时代的缅北。", "want": ["缅北"], "adult": false}
 {"id": "en-fine-print-0-zh", "entry": "en-fine-print", "src_lang": "en", "tgt_lang": "zh", "src": "The penalties are buried right in the fine print.", "ref": "违约金就藏在细则里。", "want": ["细则", "小字", "条款细则"], "adult": false}
-{"id": "en-pk-battle-0-zh", "entry": "en-pk-battle", "src_lang": "en", "tgt_lang": "zh", "src": "They compete in high stakes PK battles for virtual gifts.", "ref": "他们打高额PK争夺虚拟礼物。", "want": ["PK", "PK赛", "PK对战"], "adult": false}
+{"id": "en-pk-battle-0-zh", "entry": "en-pk-battle", "src_lang": "en", "tgt_lang": "zh", "src": "They compete in high stakes PK battles for virtual gifts.", "ref": "他们打高额PK争夺虚拟礼物。", "want": ["PK赛", "PK", "PK对战"], "adult": false}
+{"id": "en-pk-battle-1-zh", "entry": "en-pk-battle", "src_lang": "en", "tgt_lang": "zh", "src": "One streamer said if he lost a PK battle against a gay streamer, the punishment was a striptease.", "ref": "有个主播说，如果他在PK赛里输给一个同性恋主播，惩罚就是跳脱衣舞。", "want": ["PK赛", "PK", "PK对战"], "adult": false}
+{"id": "en-pk-battle-neg0", "entry": "en-pk-battle", "src_lang": "en", "tgt_lang": "zh", "src": "He scored in the penalty shootout.", "neg": true, "adult": false}
 {"id": "en-group-livestream-0-zh", "entry": "en-group-livestream", "src_lang": "en", "tgt_lang": "zh", "src": "The girls joined a group live stream and danced all night.", "ref": "女孩们参加团播，跳了一整晚。", "want": ["团播"], "adult": false}
 {"id": "en-group-livestream-1-zh", "entry": "en-group-livestream", "src_lang": "en", "tgt_lang": "zh", "src": "Group live streams are huge on Douyin right now.", "ref": "团播现在在抖音上特别火。", "want": ["团播"], "adult": false}
 {"id": "en-group-livestream-neg0", "entry": "en-group-livestream", "src_lang": "en", "tgt_lang": "zh", "src": "Our church group live stream starts at ten.", "neg": true, "adult": false}
 {"id": "en-big-tipper-0-zh", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "The streamer thanked her top tipper by name.", "ref": "主播点名感谢了榜一大哥。", "want": ["榜一大哥", "大额打赏者", "打赏大哥"], "adult": false}
 {"id": "en-big-tipper-1-zh", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "He's the top gifter in that live room.", "ref": "他是那个直播间的榜一大哥。", "want": ["榜一大哥", "大额打赏者", "打赏大哥"], "adult": false}
+{"id": "en-big-tipper-2-zh", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "His only fear was that his big tipper would get bored and leave his room.", "ref": "他唯一怕的是榜一大哥看腻了离开他的直播间。", "want": ["榜一大哥", "大额打赏者", "打赏大哥"], "adult": false}
 {"id": "en-big-tipper-neg0", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "My dad is a big tipper at restaurants.", "neg": true, "adult": false}
+{"id": "en-tips-live-0-zh", "entry": "en-tips-live", "src_lang": "en", "tgt_lang": "zh", "src": "Her managers pressured her to send private photos to her viewers just to get more tips.", "ref": "她的经纪人逼她给观众发私密照片，就为了多拿点打赏。", "want": ["打赏", "礼物", "小费"], "adult": false}
+{"id": "en-tips-live-1-zh", "entry": "en-tips-live", "src_lang": "en", "tgt_lang": "zh", "src": "Streamers on Douyin live off the tips their fans send.", "ref": "抖音主播靠粉丝的打赏过活。", "want": ["打赏", "礼物", "小费"], "adult": false}
+{"id": "en-tips-live-neg0", "entry": "en-tips-live", "src_lang": "en", "tgt_lang": "zh", "src": "Any tips for my trip to Japan?", "neg": true, "adult": false}
+{"id": "en-tips-live-neg1", "entry": "en-tips-live", "src_lang": "en", "tgt_lang": "zh", "src": "The streamer shared some cooking tips.", "neg": true, "adult": false}
 {"id": "en-virtual-gift-0-zh", "entry": "en-virtual-gift", "src_lang": "en", "tgt_lang": "zh", "src": "Fans send virtual gifts during the live stream.", "ref": "粉丝在直播时送虚拟礼物。", "want": ["虚拟礼物"], "adult": false}
 {"id": "en-guild-live-0-zh", "entry": "en-guild-live", "src_lang": "en", "tgt_lang": "zh", "src": "The streamer signed a contract with a guild.", "ref": "这个主播和公会签了合同。", "want": ["公会"], "adult": false}
 {"id": "en-guild-live-neg0", "entry": "en-guild-live", "src_lang": "en", "tgt_lang": "zh", "src": "The writers guild is on strike.", "neg": true, "adult": false}
@@ -5412,6 +5461,26 @@
 {"id": "en-bot-traffic-0-zh", "entry": "en-bot-traffic", "src_lang": "en", "tgt_lang": "zh", "src": "The agency buys bot traffic to make the room look busy.", "ref": "机构买机器人刷量，让直播间显得很热闹。", "want": ["机器人刷量", "刷量", "机器人流量"], "adult": false}
 {"id": "en-tuanbo-room-0-zh", "entry": "en-tuanbo-room", "src_lang": "en", "tgt_lang": "zh", "src": "She scrolled into a tuanbo room by accident.", "ref": "她无意中刷进了一个团播直播间。", "want": ["团播直播间", "团播间"], "adult": false}
 {"id": "en-mcn-agency-0-zh", "entry": "en-mcn-agency", "src_lang": "en", "tgt_lang": "zh", "src": "He quit his job to join an MCN agency.", "ref": "他辞了工作进了一家MCN机构。", "want": ["MCN机构"], "adult": false}
+{"id": "en-in-needful-0-zh", "entry": "en-in-needful", "src_lang": "en", "tgt_lang": "zh", "src": "Please do the needful and send the documents.", "ref": "请帮忙处理一下，把文件发过来。", "want": ["帮忙处理一下", "处理一下", "办一下", "帮忙办一下"], "adult": false}
+{"id": "en-in-needful-1-zh", "entry": "en-in-needful", "src_lang": "en", "tgt_lang": "zh", "src": "Kindly do the needful at the earliest.", "ref": "请尽快帮忙处理一下。", "want": ["帮忙处理一下", "处理一下", "办一下", "帮忙办一下"], "adult": false}
+{"id": "en-in-out-of-station-0-zh", "entry": "en-in-out-of-station", "src_lang": "en", "tgt_lang": "zh", "src": "Sorry, I am out of station this week.", "ref": "抱歉，我这周不在本地。", "want": ["不在本地", "出差在外", "不在城里", "在外地"], "adult": false}
+{"id": "en-in-out-of-station-1-zh", "entry": "en-in-out-of-station", "src_lang": "en", "tgt_lang": "zh", "src": "He is out of station till Monday.", "ref": "他周一前都在外地。", "want": ["不在本地", "出差在外", "不在城里", "在外地"], "adult": false}
+{"id": "en-in-good-name-0-zh", "entry": "en-in-good-name", "src_lang": "en", "tgt_lang": "zh", "src": "What is your good name, sir?", "ref": "先生，请问您的大名是？", "want": ["大名", "尊姓大名", "贵姓"], "adult": false}
+{"id": "en-in-good-name-1-zh", "entry": "en-in-good-name", "src_lang": "en", "tgt_lang": "zh", "src": "May I know your good name?", "ref": "请问您贵姓？", "want": ["大名", "尊姓大名", "贵姓"], "adult": false}
+{"id": "en-in-good-name-neg0", "entry": "en-in-good-name", "src_lang": "en", "tgt_lang": "zh", "src": "That's a good name for a dog.", "neg": true, "adult": false}
+{"id": "en-in-good-name-neg1", "entry": "en-in-good-name", "src_lang": "en", "tgt_lang": "zh", "src": "He has a good name in the industry.", "neg": true, "adult": false}
+{"id": "en-in-cousin-brother-0-zh", "entry": "en-in-cousin-brother", "src_lang": "en", "tgt_lang": "zh", "src": "My cousin brother is coming tomorrow.", "ref": "我表哥明天要来。", "want": ["表兄弟", "堂兄弟", "表哥", "表弟", "堂哥", "堂弟"], "adult": false}
+{"id": "en-in-cousin-brother-1-zh", "entry": "en-in-cousin-brother", "src_lang": "en", "tgt_lang": "zh", "src": "All my cousin brothers live in Delhi.", "ref": "我的表兄弟们都住在德里。", "want": ["表兄弟", "堂兄弟", "表哥", "表弟", "堂哥", "堂弟"], "adult": false}
+{"id": "en-in-cousin-sister-0-zh", "entry": "en-in-cousin-sister", "src_lang": "en", "tgt_lang": "zh", "src": "My cousin sister is getting married.", "ref": "我表姐要结婚了。", "want": ["表姐妹", "堂姐妹", "表姐", "表妹", "堂姐", "堂妹"], "adult": false}
+{"id": "en-in-timepass-0-zh", "entry": "en-in-timepass", "src_lang": "en", "tgt_lang": "zh", "src": "I was just doing timepass on my phone.", "ref": "我就是在手机上打发时间。", "want": ["打发时间", "消磨时间", "消遣", "打发时间的"], "adult": false}
+{"id": "en-in-timepass-1-zh", "entry": "en-in-timepass", "src_lang": "en", "tgt_lang": "zh", "src": "This movie is pure timepass.", "ref": "这部电影纯属消遣。", "want": ["打发时间", "消磨时间", "消遣", "打发时间的"], "adult": false}
+{"id": "en-in-kindly-adjust-0-zh", "entry": "en-in-kindly-adjust", "src_lang": "en", "tgt_lang": "zh", "src": "Kindly adjust, sir, the bus is full.", "ref": "先生，挤一挤吧，公交车满了。", "want": ["挤一挤", "将就一下", "通融一下", "让一让"], "adult": false}
+{"id": "en-in-kindly-adjust-neg0", "entry": "en-in-kindly-adjust", "src_lang": "en", "tgt_lang": "zh", "src": "Kindly adjust the volume.", "neg": true, "adult": false}
+{"id": "en-in-kindly-adjust-neg1", "entry": "en-in-kindly-adjust", "src_lang": "en", "tgt_lang": "zh", "src": "Please adjust the settings.", "neg": true, "adult": false}
+{"id": "en-in-batchmate-0-zh", "entry": "en-in-batchmate", "src_lang": "en", "tgt_lang": "zh", "src": "She is my batchmate from college.", "ref": "她是我大学的同届同学。", "want": ["同届同学", "同学", "同届的", "同一届"], "adult": false}
+{"id": "en-in-batchmate-1-zh", "entry": "en-in-batchmate", "src_lang": "en", "tgt_lang": "zh", "src": "I met my batchmates after ten years.", "ref": "十年后我见到了同届的同学们。", "want": ["同届同学", "同学", "同届的", "同一届"], "adult": false}
+{"id": "en-in-updation-0-zh", "entry": "en-in-updation", "src_lang": "en", "tgt_lang": "zh", "src": "Please do the updation of your address.", "ref": "请更新一下您的地址。", "want": ["更新", "更新一下"], "adult": false}
+{"id": "en-in-co-brother-0-zh", "entry": "en-in-co-brother", "src_lang": "en", "tgt_lang": "zh", "src": "My co-brother works in Bangalore.", "ref": "我连襟在班加罗尔工作。", "want": ["连襟", "妻子姐妹的丈夫"], "adult": false}
 {"id": "vi-flex-0-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Mới mua iPhone mới là lên mạng flex liền.", "ref": "刚买了新iPhone就马上上网炫耀。", "want": ["炫耀", "显摆", "炫"], "adult": false}
 {"id": "vi-flex-1-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Thôi đừng flex nữa, ai cũng biết bà giàu rồi.", "ref": "行了别炫了，谁都知道你有钱。", "want": ["炫耀", "显摆", "炫"], "adult": false}
 {"id": "vi-flex-2-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó flex cái đồng hồ cả buổi.", "ref": "他炫他那块表炫了半天。", "want": ["炫耀", "显摆", "炫"], "adult": false}
@@ -49135,3 +49204,117 @@
 {"id": "ko-a6-B-yakmeokyeo-neg0", "entry": "ko-a6-B-yakmeokyeo", "src_lang": "ko", "tgt_lang": "zh", "src": "애 감기약 먹여서 재웠어.", "neg": true, "adult": true}
 {"id": "ko-a6-B-seongjeoksuchi-0-zh", "entry": "ko-a6-B-seongjeoksuchi", "src_lang": "ko", "tgt_lang": "zh", "src": "그 말에 성적 수치심을 느꼈어.", "ref": "那句话让我感到性羞辱。", "want": ["性羞耻感", "性方面的羞辱感"], "adult": true}
 {"id": "ko-a6-B-seongjeoksuchi-1-zh", "entry": "ko-a6-B-seongjeoksuchi", "src_lang": "ko", "tgt_lang": "zh", "src": "성적 수치심을 주는 농담 하지 마.", "ref": "别开让人感到性羞辱的玩笑。", "want": ["性羞耻感", "性方面的羞辱感"], "adult": true}
+{"id": "zh-day-shifu-0-ko", "entry": "zh-day-shifu", "src_lang": "zh", "tgt_lang": "ko", "src": "师傅，去机场要多久？", "ref": "기사님, 공항까지 얼마나 걸려요?", "want": ["기사님"], "adult": false}
+{"id": "zh-day-shifu-1-ko", "entry": "zh-day-shifu", "src_lang": "zh", "tgt_lang": "ko", "src": "师傅，就在这儿停吧。", "ref": "기사님, 여기서 세워 주세요.", "want": ["기사님"], "adult": false}
+{"id": "zh-day-tteokbokki-0-ko", "entry": "zh-day-tteokbokki", "src_lang": "zh", "tgt_lang": "ko", "src": "这家的炒年糕特别好吃。", "ref": "이 집 떡볶이 진짜 맛있어요.", "want": ["떡볶이"], "adult": false}
+{"id": "zh-day-tteokbokki-1-ko", "entry": "zh-day-tteokbokki", "src_lang": "zh", "tgt_lang": "ko", "src": "来一份辣炒年糕。", "ref": "떡볶이 하나 주세요.", "want": ["떡볶이"], "adult": false}
+{"id": "zh-day-soju-0-ko", "entry": "zh-day-soju", "src_lang": "zh", "tgt_lang": "ko", "src": "四个人。来四人份五花肉和两瓶烧酒。", "ref": "네 명이요. 삼겹살 4인분이랑 소주 두 병 주세요.", "want": ["소주"], "adult": false}
+{"id": "zh-day-soju-1-ko", "entry": "zh-day-soju", "src_lang": "zh", "tgt_lang": "ko", "src": "你能喝几瓶烧酒？", "ref": "소주 몇 병 마실 수 있어요?", "want": ["소주"], "adult": false}
+{"id": "zh-day-kimchijjigae-0-ko", "entry": "zh-day-kimchijjigae", "src_lang": "zh", "tgt_lang": "ko", "src": "来一个泡菜汤，一个大酱汤。", "ref": "김치찌개 하나, 된장찌개 하나 주세요.", "want": ["김치찌개"], "adult": false}
+{"id": "zh-day-kimchijjigae-1-ko", "entry": "zh-day-kimchijjigae", "src_lang": "zh", "tgt_lang": "ko", "src": "泡菜汤辣不辣？", "ref": "김치찌개 매워요?", "want": ["김치찌개"], "adult": false}
+{"id": "zh-day-doenjangjjigae-0-ko", "entry": "zh-day-doenjangjjigae", "src_lang": "zh", "tgt_lang": "ko", "src": "来一个泡菜汤，一个大酱汤。", "ref": "김치찌개 하나, 된장찌개 하나 주세요.", "want": ["된장찌개"], "adult": false}
+{"id": "zh-day-doenjangjjigae-1-ko", "entry": "zh-day-doenjangjjigae", "src_lang": "zh", "tgt_lang": "ko", "src": "我想喝大酱汤。", "ref": "된장찌개 먹고 싶어요.", "want": ["된장찌개"], "adult": false}
+{"id": "zh-day-twin-0-ko", "entry": "zh-day-twin", "src_lang": "zh", "tgt_lang": "ko", "src": "我订的是双床房，不是一张大床的。", "ref": "저는 큰 침대 하나가 아니라 트윈룸을 예약했어요.", "want": ["트윈룸", "침대가 두 개", "2개의 침대", "침대 두 개", "트윈"], "adult": false}
+{"id": "zh-day-twin-1-ko", "entry": "zh-day-twin", "src_lang": "zh", "tgt_lang": "ko", "src": "还有双床房吗？", "ref": "트윈룸 있어요?", "want": ["트윈룸", "침대가 두 개", "2개의 침대", "침대 두 개", "트윈"], "adult": false}
+{"id": "zh-day-chuseok-0-ko", "entry": "zh-day-chuseok", "src_lang": "zh", "tgt_lang": "ko", "src": "中秋节你回老家吗？", "ref": "추석에 고향 가요?", "want": ["추석"], "adult": false}
+{"id": "zh-day-chuseok-1-ko", "entry": "zh-day-chuseok", "src_lang": "zh", "tgt_lang": "ko", "src": "中秋前一天回，妈。", "ref": "추석 전날 내려갈게요, 엄마.", "want": ["추석"], "adult": false}
+{"id": "zh-day-banchan-0-ko", "entry": "zh-day-banchan", "src_lang": "zh", "tgt_lang": "ko", "src": "水和小菜都是自助的。", "ref": "물이랑 반찬은 셀프예요.", "want": ["반찬", "곁들임", "반찬"], "adult": false}
+{"id": "zh-day-banchan-1-ko", "entry": "zh-day-banchan", "src_lang": "zh", "tgt_lang": "ko", "src": "这个小菜可以续吗？", "ref": "이 반찬 리필 돼요?", "want": ["반찬", "곁들임", "반찬"], "adult": false}
+{"id": "zh-day-noraebang-0-ko", "entry": "zh-day-noraebang", "src_lang": "zh", "tgt_lang": "ko", "src": "第二场去KTV吧。", "ref": "2차는 노래방 가요.", "want": ["노래방"], "adult": false}
+{"id": "zh-day-noraebang-1-ko", "entry": "zh-day-noraebang", "src_lang": "zh", "tgt_lang": "ko", "src": "这附近有KTV吗？", "ref": "이 근처에 노래방 있어요?", "want": ["노래방"], "adult": false}
+{"id": "zh-day-dolsot-0-ko", "entry": "zh-day-dolsot", "src_lang": "zh", "tgt_lang": "ko", "src": "我想吃石锅拌饭。", "ref": "돌솥비빔밥 먹고 싶어요.", "want": ["돌솥비빔밥"], "adult": false}
+{"id": "zh-day-dolsot-1-ko", "entry": "zh-day-dolsot", "src_lang": "zh", "tgt_lang": "ko", "src": "来两份石锅拌饭。", "ref": "돌솥비빔밥 두 개 주세요.", "want": ["돌솥비빔밥"], "adult": false}
+{"id": "zh-day-bibimbap-0-ko", "entry": "zh-day-bibimbap", "src_lang": "zh", "tgt_lang": "ko", "src": "来一份拌饭，不要太辣。", "ref": "비빔밥 하나 주세요. 너무 맵지 않게요.", "want": ["비빔밥"], "adult": false}
+{"id": "zh-day-bibimbap-1-ko", "entry": "zh-day-bibimbap", "src_lang": "zh", "tgt_lang": "ko", "src": "全州的拌饭最有名。", "ref": "전주 비빔밥이 제일 유명해요.", "want": ["비빔밥"], "adult": false}
+{"id": "zh-day-gimbap-0-ko", "entry": "zh-day-gimbap", "src_lang": "zh", "tgt_lang": "ko", "src": "来一份紫菜包饭。", "ref": "김밥 한 줄 주세요.", "want": ["김밥"], "adult": false}
+{"id": "zh-day-gimbap-1-ko", "entry": "zh-day-gimbap", "src_lang": "zh", "tgt_lang": "ko", "src": "紫菜包饭里有什么？", "ref": "김밥에 뭐가 들어가요?", "want": ["김밥"], "adult": false}
+{"id": "zh-day-samgyetang-0-ko", "entry": "zh-day-samgyetang", "src_lang": "zh", "tgt_lang": "ko", "src": "我们去喝参鸡汤吧。", "ref": "우리 삼계탕 먹으러 가요.", "want": ["삼계탕"], "adult": false}
+{"id": "zh-day-samgyetang-1-ko", "entry": "zh-day-samgyetang", "src_lang": "zh", "tgt_lang": "ko", "src": "这家的参鸡汤很补。", "ref": "이 집 삼계탕은 몸보신에 좋아요.", "want": ["삼계탕"], "adult": false}
+{"id": "zh-day-budae-0-ko", "entry": "zh-day-budae", "src_lang": "zh", "tgt_lang": "ko", "src": "部队锅两人份。", "ref": "부대찌개 2인분이요.", "want": ["부대찌개"], "adult": false}
+{"id": "zh-day-budae-1-ko", "entry": "zh-day-budae", "src_lang": "zh", "tgt_lang": "ko", "src": "部队锅里可以加拉面吗？", "ref": "부대찌개에 라면 사리 추가돼요?", "want": ["부대찌개"], "adult": false}
+{"id": "zh-day-jjajang-0-ko", "entry": "zh-day-jjajang", "src_lang": "zh", "tgt_lang": "ko", "src": "来一碗炸酱面。", "ref": "짜장면 한 그릇 주세요.", "want": ["짜장면"], "adult": false}
+{"id": "zh-day-jjajang-1-ko", "entry": "zh-day-jjajang", "src_lang": "zh", "tgt_lang": "ko", "src": "搬家那天吃炸酱面。", "ref": "이삿날엔 짜장면이죠.", "want": ["짜장면"], "adult": false}
+{"id": "zh-day-jalmeokget-0-ko", "entry": "zh-day-jalmeokget", "src_lang": "zh", "tgt_lang": "ko", "src": "我开动了。", "ref": "잘 먹겠습니다.", "want": ["잘 먹겠습니다"], "adult": false}
+{"id": "zh-day-jalmeokget-1-ko", "entry": "zh-day-jalmeokget", "src_lang": "zh", "tgt_lang": "ko", "src": "看起来真好吃，我开动了。", "ref": "맛있겠다. 잘 먹겠습니다.", "want": ["잘 먹겠습니다"], "adult": false}
+{"id": "zh-day-jalmeogeot-0-ko", "entry": "zh-day-jalmeogeot", "src_lang": "zh", "tgt_lang": "ko", "src": "我吃好了，谢谢款待。", "ref": "잘 먹었습니다. 감사합니다.", "want": ["잘 먹었습니다"], "adult": false}
+{"id": "zh-day-jalmeogeot-1-ko", "entry": "zh-day-jalmeogeot", "src_lang": "zh", "tgt_lang": "ko", "src": "我吃好了，买单吧。", "ref": "잘 먹었습니다. 계산해 주세요.", "want": ["잘 먹었습니다"], "adult": false}
+{"id": "zh-day-masitge-0-ko", "entry": "zh-day-masitge", "src_lang": "zh", "tgt_lang": "ko", "src": "这个是送的，请慢用。", "ref": "이건 서비스예요. 맛있게 드세요.", "want": ["맛있게 드세요"], "adult": false}
+{"id": "zh-day-masitge-1-ko", "entry": "zh-day-masitge", "src_lang": "zh", "tgt_lang": "ko", "src": "菜上齐了，请慢用。", "ref": "음식 다 나왔습니다. 맛있게 드세요.", "want": ["맛있게 드세요"], "adult": false}
+{"id": "zh-day-dutchpay-0-ko", "entry": "zh-day-dutchpay", "src_lang": "zh", "tgt_lang": "ko", "src": "咱们AA吧。", "ref": "우리 더치페이 해요.", "want": ["더치페이"], "adult": false}
+{"id": "zh-day-dutchpay-1-ko", "entry": "zh-day-dutchpay", "src_lang": "zh", "tgt_lang": "ko", "src": "这顿饭AA制。", "ref": "이번 식사는 더치페이예요.", "want": ["더치페이"], "adult": false}
+{"id": "zh-day-hoesik-0-ko", "entry": "zh-day-hoesik", "src_lang": "zh", "tgt_lang": "ko", "src": "今天公司聚餐，会晚点回。", "ref": "오늘 회사 회식이 있어서 좀 늦어요.", "want": ["회식", "회식", "모임"], "adult": false}
+{"id": "zh-day-hoesik-1-ko", "entry": "zh-day-hoesik", "src_lang": "zh", "tgt_lang": "ko", "src": "部门聚餐你去吗？", "ref": "부서 회식 가요?", "want": ["회식", "회식", "모임"], "adult": false}
+{"id": "zh-day-jagiya-0-ko", "entry": "zh-day-jagiya", "src_lang": "zh", "tgt_lang": "ko", "src": "亲爱的，我想你了。", "ref": "자기야, 보고 싶어.", "want": ["자기야"], "adult": false}
+{"id": "zh-day-jagiya-1-ko", "entry": "zh-day-jagiya", "src_lang": "zh", "tgt_lang": "ko", "src": "亲爱的，今晚想吃什么？", "ref": "자기야, 오늘 저녁 뭐 먹을래?", "want": ["자기야"], "adult": false}
+{"id": "zh-day-eoseo-0-ko", "entry": "zh-day-eoseo", "src_lang": "zh", "tgt_lang": "ko", "src": "欢迎光临，几位？", "ref": "어서 오세요. 몇 분이세요?", "want": ["어서 오세요"], "adult": false}
+{"id": "zh-day-eoseo-1-ko", "entry": "zh-day-eoseo", "src_lang": "zh", "tgt_lang": "ko", "src": "欢迎光临，请随便坐。", "ref": "어서 오세요. 편한 자리에 앉으세요.", "want": ["어서 오세요"], "adult": false}
+{"id": "ko-day-gisanim-0-zh", "entry": "ko-day-gisanim", "src_lang": "ko", "tgt_lang": "zh", "src": "기사님, 여기서 세워 주세요.", "ref": "师傅，请在这儿停一下。", "want": ["司机师傅", "司机", "师傅"], "adult": false}
+{"id": "ko-day-gisanim-1-zh", "entry": "ko-day-gisanim", "src_lang": "ko", "tgt_lang": "zh", "src": "기사님, 명동역까지 가 주세요.", "ref": "师傅，麻烦去明洞站。", "want": ["司机师傅", "司机", "师傅"], "adult": false}
+{"id": "ko-day-bancha-0-zh", "entry": "ko-day-bancha", "src_lang": "ko", "tgt_lang": "zh", "src": "저 오늘 오후에 반차 냈어요.", "ref": "我今天下午请了半天假。", "want": ["半天假", "半天的假", "休息半天", "半天"], "adult": false}
+{"id": "ko-day-bancha-1-zh", "entry": "ko-day-bancha", "src_lang": "ko", "tgt_lang": "zh", "src": "내일 오전 반차 쓰고 병원 가려고요.", "ref": "明天上午我想请半天假去医院。", "want": ["半天假", "半天的假", "休息半天", "半天"], "adult": false}
+{"id": "ko-day-dutch-0-zh", "entry": "ko-day-dutch", "src_lang": "ko", "tgt_lang": "zh", "src": "밥값은 더치로 할까요?", "ref": "饭钱AA吧？", "want": ["AA制", "AA", "各付各的"], "adult": false}
+{"id": "ko-day-dutch-1-zh", "entry": "ko-day-dutch", "src_lang": "ko", "tgt_lang": "zh", "src": "꿈 깨. 더치야.", "ref": "别做梦了，AA。", "want": ["AA制", "AA", "各付各的"], "adult": false}
+{"id": "ko-day-ssolge-0-zh", "entry": "ko-day-ssolge", "src_lang": "ko", "tgt_lang": "zh", "src": "오늘 저녁은 내가 쏠게.", "ref": "今晚我请客。", "want": ["我请客", "我请", "我来请"], "adult": false}
+{"id": "ko-day-ssolge-1-zh", "entry": "ko-day-ssolge", "src_lang": "ko", "tgt_lang": "zh", "src": "걱정 마, 오늘은 내가 쏜다.", "ref": "别担心，今天我请客。", "want": ["我请客", "我请", "我来请"], "adult": false}
+{"id": "ko-day-ssoneun-0-zh", "entry": "ko-day-ssoneun", "src_lang": "ko", "tgt_lang": "zh", "src": "이번엔 니가 쏘는 거다?", "ref": "这次可是你请客啊？", "want": ["你请客", "你请", "你来请"], "adult": false}
+{"id": "ko-day-ssoneun-1-zh", "entry": "ko-day-ssoneun", "src_lang": "ko", "tgt_lang": "zh", "src": "콜. 근데 니가 쏘는 거지?", "ref": "行。不过是你请吧？", "want": ["你请客", "你请", "你来请"], "adult": false}
+{"id": "ko-day-kkaebok-0-zh", "entry": "ko-day-kkaebok", "src_lang": "ko", "tgt_lang": "zh", "src": "걔네 요즘 완전 깨 볶더라.", "ref": "他俩最近可恩爱了。", "want": ["恩爱", "关系非常好", "关系很好", "甜蜜", "腻歪"], "adult": false}
+{"id": "ko-day-kkaebok-1-zh", "entry": "ko-day-kkaebok", "src_lang": "ko", "tgt_lang": "zh", "src": "헐, 진짜? 걔네 완전 깨볶았잖아.", "ref": "啊？真的假的？他俩不是恩爱得很吗。", "want": ["恩爱", "关系非常好", "关系很好", "甜蜜", "腻歪"], "adult": false}
+{"id": "ko-day-chogi-0-zh", "entry": "ko-day-chogi", "src_lang": "ko", "tgt_lang": "zh", "src": "나 촉이 좋잖아. 딱 보면 알아.", "ref": "我直觉准嘛，一看就知道。", "want": ["直觉", "预感", "第六感"], "adult": false}
+{"id": "ko-day-chogi-1-zh", "entry": "ko-day-chogi", "src_lang": "ko", "tgt_lang": "zh", "src": "뭔가 촉이 왔어.", "ref": "我有种直觉。", "want": ["直觉", "预感", "第六感"], "adult": false}
+{"id": "ko-day-chokjota-0-zh", "entry": "ko-day-chokjota", "src_lang": "ko", "tgt_lang": "zh", "src": "맞아, 너 그랬지. 촉 진짜 좋다.", "ref": "对，你说过。你直觉真准。", "want": ["直觉很准", "直觉很好", "直觉真好", "直觉真准"], "adult": false}
+{"id": "ko-day-chokjota-1-zh", "entry": "ko-day-chokjota", "src_lang": "ko", "tgt_lang": "zh", "src": "너 촉 좋다.", "ref": "你直觉真准。", "want": ["直觉很准", "直觉很好", "直觉真好", "直觉真准"], "adult": false}
+{"id": "ko-day-tokhalge-0-zh", "entry": "ko-day-tokhalge", "src_lang": "ko", "tgt_lang": "zh", "src": "이따가 톡할게.", "ref": "待会儿给你发消息。", "want": ["发消息", "发信息", "发个消息"], "adult": false}
+{"id": "ko-day-tokhalge-1-zh", "entry": "ko-day-tokhalge", "src_lang": "ko", "tgt_lang": "zh", "src": "집에 가서 톡 할게.", "ref": "到家给你发消息。", "want": ["发消息", "发信息", "发个消息"], "adult": false}
+{"id": "ko-day-jalnagayo-0-zh", "entry": "ko-day-jalnagayo", "src_lang": "ko", "tgt_lang": "zh", "src": "여기서 뭐가 제일 잘 나가요?", "ref": "这儿什么卖得最好？", "want": ["卖得最好", "最畅销", "最受欢迎"], "adult": false}
+{"id": "ko-day-jalnagayo-1-zh", "entry": "ko-day-jalnagayo", "src_lang": "ko", "tgt_lang": "zh", "src": "네. 뭐가 제일 잘 나가요?", "ref": "对。什么卖得最好？", "want": ["卖得最好", "最畅销", "最受欢迎"], "adult": false}
+{"id": "ko-day-jalnaganeun-0-zh", "entry": "ko-day-jalnaganeun", "src_lang": "ko", "tgt_lang": "zh", "src": "제일 잘 나가는 메뉴가 뭐예요?", "ref": "卖得最好的菜是什么？", "want": ["卖得最好的菜", "最畅销", "最受欢迎"], "adult": false}
+{"id": "ko-day-jalnaganeun-1-zh", "entry": "ko-day-jalnaganeun", "src_lang": "ko", "tgt_lang": "zh", "src": "가장 잘 나가는 메뉴로 주세요.", "ref": "来份卖得最好的。", "want": ["卖得最好的菜", "最畅销", "最受欢迎"], "adult": false}
+{"id": "ko-day-josimhi-0-zh", "entry": "ko-day-josimhi", "src_lang": "ko", "tgt_lang": "zh", "src": "조심히 들어가세요.", "ref": "路上小心。", "want": ["路上小心", "路上要小心", "慢走"], "adult": false}
+{"id": "ko-day-josimhi-1-zh", "entry": "ko-day-josimhi", "src_lang": "ko", "tgt_lang": "zh", "src": "오늘 감사했습니다. 잘 들어가세요.", "ref": "今天谢谢您，路上小心。", "want": ["路上小心", "路上要小心", "慢走"], "adult": false}
+{"id": "ko-day-jaldeureogayo-0-zh", "entry": "ko-day-jaldeureogayo", "src_lang": "ko", "tgt_lang": "zh", "src": "오늘 즐거웠어요. 잘 들어가요.", "ref": "今天很开心，路上小心。", "want": ["路上小心", "路上要小心", "慢走"], "adult": false}
+{"id": "ko-day-jaldeureogayo-1-zh", "entry": "ko-day-jaldeureogayo", "src_lang": "ko", "tgt_lang": "zh", "src": "다음에 또 봐. 잘 들어가.", "ref": "下次见，路上小心。", "want": ["路上小心", "路上要小心", "慢走"], "adult": false}
+{"id": "ko-day-geureogiman-0-zh", "entry": "ko-day-geureogiman", "src_lang": "ko", "tgt_lang": "zh", "src": "너 그러기만 해 봐. 가만 안 둬.", "ref": "你敢试试，饶不了你。", "want": ["你敢", "竟敢", "你敢试试"], "adult": false}
+{"id": "ko-day-geureogiman-1-zh", "entry": "ko-day-geureogiman", "src_lang": "ko", "tgt_lang": "zh", "src": "그러기만 해 봐.", "ref": "你敢试试。", "want": ["你敢", "竟敢", "你敢试试"], "adult": false}
+{"id": "ko-day-gamanandwo-0-zh", "entry": "ko-day-gamanandwo", "src_lang": "ko", "tgt_lang": "zh", "src": "또 거짓말하면 가만 안 둬.", "ref": "再撒谎我可饶不了你。", "want": ["我饶不了你", "不会原谅", "不会放过", "绝不原谅", "不原谅", "饶不了"], "adult": false}
+{"id": "ko-day-gamanandwo-1-zh", "entry": "ko-day-gamanandwo", "src_lang": "ko", "tgt_lang": "zh", "src": "내 동생 건드리면 가만 안 둔다.", "ref": "敢碰我弟弟，我饶不了你。", "want": ["我饶不了你", "不会原谅", "不会放过", "绝不原谅", "不原谅", "饶不了"], "adult": false}
+{"id": "ko-day-jeogiyo-0-zh", "entry": "ko-day-jeogiyo", "src_lang": "ko", "tgt_lang": "zh", "src": "저기요, 주문할게요.", "ref": "你好，我要点餐。", "want": ["打扰一下", "打扰了", "不好意思", "你好"], "adult": false}
+{"id": "ko-day-jeogiyo-1-zh", "entry": "ko-day-jeogiyo", "src_lang": "ko", "tgt_lang": "zh", "src": "저기요, 여기 메뉴판 좀 주세요.", "ref": "你好，麻烦给个菜单。", "want": ["打扰一下", "打扰了", "不好意思", "你好"], "adult": false}
+{"id": "ko-day-chicken-0-zh", "entry": "ko-day-chicken", "src_lang": "ko", "tgt_lang": "zh", "src": "오늘 저녁에 치킨 시켜 먹을까?", "ref": "今晚点炸鸡吃吧？", "want": ["炸鸡"], "adult": false}
+{"id": "ko-day-chicken-1-zh", "entry": "ko-day-chicken", "src_lang": "ko", "tgt_lang": "zh", "src": "저도요. 이따 같이 치킨 시켜 먹어요.", "ref": "我也是。等会儿一起点个炸鸡吃吧。", "want": ["炸鸡"], "adult": false}
+{"id": "ko-day-banban-0-zh", "entry": "ko-day-banban", "src_lang": "ko", "tgt_lang": "zh", "src": "치킨은 양념 반 후라이드 반으로 주세요.", "ref": "炸鸡要半份调味半份原味。", "want": ["半份调味半份原味", "一半调味", "半调味半原味", "一半原味"], "adult": false}
+{"id": "ko-day-banban-1-zh", "entry": "ko-day-banban", "src_lang": "ko", "tgt_lang": "zh", "src": "양념 반 후라이드 반 한 마리요.", "ref": "一只炸鸡，半份调味半份原味。", "want": ["半份调味半份原味", "一半调味", "半调味半原味", "一半原味"], "adult": false}
+{"id": "ko-day-jeyuk-0-zh", "entry": "ko-day-jeyuk", "src_lang": "ko", "tgt_lang": "zh", "src": "제육볶음 하나랑 된장찌개 하나 주세요.", "ref": "来一份辣炒猪肉和一份大酱汤。", "want": ["辣炒猪肉"], "adult": false}
+{"id": "ko-day-jeyuk-1-zh", "entry": "ko-day-jeyuk", "src_lang": "ko", "tgt_lang": "zh", "src": "그럼 김치찌개 하나, 제육 하나 주세요.", "ref": "那来一个泡菜汤、一个辣炒猪肉。", "want": ["辣炒猪肉"], "adult": false}
+{"id": "ko-day-kkumkkae-0-zh", "entry": "ko-day-kkumkkae", "src_lang": "ko", "tgt_lang": "zh", "src": "꿈 깨. 그런 일은 없어.", "ref": "别做梦了，没那回事。", "want": ["别做梦了", "别做梦", "做梦吧", "别想了"], "adult": false}
+{"id": "ko-day-kkumkkae-1-zh", "entry": "ko-day-kkumkkae", "src_lang": "ko", "tgt_lang": "zh", "src": "꿈 깨. 더치야.", "ref": "别做梦了，AA。", "want": ["别做梦了", "别做梦", "做梦吧", "别想了"], "adult": false}
+{"id": "ko-day-gyesaniyo-0-zh", "entry": "ko-day-gyesaniyo", "src_lang": "ko", "tgt_lang": "zh", "src": "잘 먹었습니다. 계산이요.", "ref": "吃好了，买单。", "want": ["买单", "结账", "付款"], "adult": false}
+{"id": "ko-day-gyesaniyo-1-zh", "entry": "ko-day-gyesaniyo", "src_lang": "ko", "tgt_lang": "zh", "src": "여기 계산이요.", "ref": "这边买单。", "want": ["买单", "结账", "付款"], "adult": false}
+{"id": "ko-day-eoseooseyo-0-zh", "entry": "ko-day-eoseooseyo", "src_lang": "ko", "tgt_lang": "zh", "src": "어서 오세요. 몇 분이세요?", "ref": "欢迎光临，几位？", "want": ["欢迎光临", "欢迎"], "adult": false}
+{"id": "ko-day-eoseooseyo-1-zh", "entry": "ko-day-eoseooseyo", "src_lang": "ko", "tgt_lang": "zh", "src": "어서 오세요. 편하신 자리에 앉으세요.", "ref": "欢迎光临，请随便坐。", "want": ["欢迎光临", "欢迎"], "adult": false}
+{"id": "ko-day-myeotbun-0-zh", "entry": "ko-day-myeotbun", "src_lang": "ko", "tgt_lang": "zh", "src": "어서 오세요. 몇 분이세요?", "ref": "欢迎光临，几位？", "want": ["几位", "几个人", "多少人", "几位"], "adult": false}
+{"id": "ko-day-myeotbun-1-zh", "entry": "ko-day-myeotbun", "src_lang": "ko", "tgt_lang": "zh", "src": "몇 분이세요? 이쪽으로 오세요.", "ref": "几位？这边请。", "want": ["几位", "几个人", "多少人", "几位"], "adult": false}
+{"id": "ko-day-pojangiyo-0-zh", "entry": "ko-day-pojangiyo", "src_lang": "ko", "tgt_lang": "zh", "src": "포장이요. 아이스 아메리카노 두 잔이요.", "ref": "打包，两杯冰美式。", "want": ["打包", "打包", "带走", "外带"], "adult": false}
+{"id": "ko-day-pojangiyo-1-zh", "entry": "ko-day-pojangiyo", "src_lang": "ko", "tgt_lang": "zh", "src": "김밥 두 줄 포장이요.", "ref": "两条紫菜包饭，打包。", "want": ["打包", "打包", "带走", "外带"], "adult": false}
+{"id": "ko-day-deusigo-0-zh", "entry": "ko-day-deusigo", "src_lang": "ko", "tgt_lang": "zh", "src": "드시고 가세요, 가져가세요?", "ref": "在这儿吃还是带走？", "want": ["在店里吃", "在这里吃", "在这儿吃", "堂食", "在店内"], "adult": false}
+{"id": "ko-day-deusigo-1-zh", "entry": "ko-day-deusigo", "src_lang": "ko", "tgt_lang": "zh", "src": "드시고 가세요? 포장이세요?", "ref": "在这儿吃还是打包？", "want": ["在店里吃", "在这里吃", "在这儿吃", "堂食", "在店内"], "adult": false}
+{"id": "ko-day-oneplusone-0-zh", "entry": "ko-day-oneplusone", "src_lang": "ko", "tgt_lang": "zh", "src": "이 과자 지금 원 플러스 원이에요.", "ref": "这个饼干现在买一送一。", "want": ["买一送一", "买一个送一个"], "adult": false}
+{"id": "ko-day-oneplusone-1-zh", "entry": "ko-day-oneplusone", "src_lang": "ko", "tgt_lang": "zh", "src": "이 우유 1+1 행사 중이에요.", "ref": "这个牛奶正在搞买一送一。", "want": ["买一送一", "买一个送一个"], "adult": false}
+{"id": "ko-day-service-0-zh", "entry": "ko-day-service", "src_lang": "ko", "tgt_lang": "zh", "src": "이건 서비스예요. 맛있게 드세요.", "ref": "这个是送的，请慢用。", "want": ["免费送的", "免费", "赠送", "送的"], "adult": false}
+{"id": "ko-day-service-1-zh", "entry": "ko-day-service", "src_lang": "ko", "tgt_lang": "zh", "src": "음료수는 서비스예요.", "ref": "饮料是送的。", "want": ["免费送的", "免费", "赠送", "送的"], "adult": false}
+{"id": "ko-day-servicero-0-zh", "entry": "ko-day-servicero", "src_lang": "ko", "tgt_lang": "zh", "src": "이건 서비스로 드릴게요.", "ref": "这个免费送给您。", "want": ["免费送给您", "免费", "赠送", "送"], "adult": false}
+{"id": "ko-day-servicero-1-zh", "entry": "ko-day-servicero", "src_lang": "ko", "tgt_lang": "zh", "src": "계란찜은 서비스로 드려요.", "ref": "鸡蛋羹是送的。", "want": ["免费送给您", "免费", "赠送", "送"], "adult": false}
+{"id": "ko-day-carddwae-0-zh", "entry": "ko-day-carddwae", "src_lang": "ko", "tgt_lang": "zh", "src": "카드 돼요?", "ref": "能刷卡吗？", "want": ["可以刷卡", "刷卡", "用卡支付", "卡片支付", "用卡"], "adult": false}
+{"id": "ko-day-carddwae-1-zh", "entry": "ko-day-carddwae", "src_lang": "ko", "tgt_lang": "zh", "src": "여기 카드 돼요?", "ref": "这儿能刷卡吗？", "want": ["可以刷卡", "刷卡", "用卡支付", "卡片支付", "用卡"], "adult": false}
+{"id": "ko-day-carddoe-0-zh", "entry": "ko-day-carddoe", "src_lang": "ko", "tgt_lang": "zh", "src": "카드 되나요?", "ref": "能刷卡吗？", "want": ["可以刷卡", "刷卡", "用卡支付", "卡片支付", "用卡"], "adult": false}
+{"id": "ko-day-carddoe-1-zh", "entry": "ko-day-carddoe", "src_lang": "ko", "tgt_lang": "zh", "src": "혹시 카드 되죠?", "ref": "能刷卡吧？", "want": ["可以刷卡", "刷卡", "用卡支付", "卡片支付", "用卡"], "adult": false}
+{"id": "ko-day-deolmaepge-0-zh", "entry": "ko-day-deolmaepge", "src_lang": "ko", "tgt_lang": "zh", "src": "덜 맵게 해 주세요.", "ref": "请做得不那么辣。", "want": ["做得不那么辣", "少一些辣", "不太辣", "少辣", "不那么辣", "微辣"], "adult": false}
+{"id": "ko-day-deolmaepge-1-zh", "entry": "ko-day-deolmaepge", "src_lang": "ko", "tgt_lang": "zh", "src": "아이가 먹을 거라 덜 맵게 해 주실 수 있어요?", "ref": "是给孩子吃的，能做得不那么辣吗？", "want": ["做得不那么辣", "少一些辣", "不太辣", "少辣", "不那么辣", "微辣"], "adult": false}
+{"id": "ko-day-yageungak-0-zh", "entry": "ko-day-yageungak", "src_lang": "ko", "tgt_lang": "zh", "src": "오늘도 야근각이다.", "ref": "今天又得加班了。", "want": ["得加班", "加班"], "adult": false}
+{"id": "ko-day-yageungak-1-zh", "entry": "ko-day-yageungak", "src_lang": "ko", "tgt_lang": "zh", "src": "반쯤요. 오늘 야근각이네요.", "ref": "弄了一半吧。今天看来得加班了。", "want": ["得加班", "加班"], "adult": false}
+{"id": "ko-day-eolmanawayo-0-zh", "entry": "ko-day-eolmanawayo", "src_lang": "ko", "tgt_lang": "zh", "src": "괜찮아요. 대충 얼마 나와요?", "ref": "没关系。大概多少钱？", "want": ["多少钱", "多少", "费用"], "adult": false}
+{"id": "ko-day-eolmanawayo-1-zh", "entry": "ko-day-eolmanawayo", "src_lang": "ko", "tgt_lang": "zh", "src": "강남역까지 얼마 나와요?", "ref": "到江南站多少钱？", "want": ["多少钱", "多少", "费用"], "adult": false}
+{"id": "ko-day-meonjeoga-0-zh", "entry": "ko-day-meonjeoga", "src_lang": "ko", "tgt_lang": "zh", "src": "먼저 가 볼게요. 수고하세요.", "ref": "我先走了，您辛苦。", "want": ["我先走了", "先走"], "adult": false}
+{"id": "ko-day-meonjeoga-1-zh", "entry": "ko-day-meonjeoga", "src_lang": "ko", "tgt_lang": "zh", "src": "저 먼저 가 보겠습니다.", "ref": "我先走了。", "want": ["我先走了", "先走"], "adult": false}
+{"id": "ko-day-selfyeyo-0-zh", "entry": "ko-day-selfyeyo", "src_lang": "ko", "tgt_lang": "zh", "src": "물은 셀프예요?", "ref": "水是自助的吗？", "want": ["自助"], "adult": false}
+{"id": "ko-day-selfyeyo-1-zh", "entry": "ko-day-selfyeyo", "src_lang": "ko", "tgt_lang": "zh", "src": "반찬은 셀프예요.", "ref": "小菜是自助的。", "want": ["自助"], "adult": false}

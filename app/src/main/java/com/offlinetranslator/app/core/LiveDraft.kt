@@ -91,9 +91,12 @@ class LiveDraft(
     /** 下一步要翻的：[fixed] = 新说完的小半句（翻完用 [putFixed]），[tail] = 没说完的尾巴（用 [putTail]）；没有就空 */
     class Todo(val fixed: List<String>, val tail: String, val aligned: String = "")
 
-    /** 喂一次重识别结果；返回要翻什么。原文没变长、也没有新小半句时尾巴为空（不白翻） */
-    fun feed(text: String): Todo {
-        source = agree.feed(text).first
+    /**
+     * 喂一次重识别结果；返回要翻什么。原文没变长、也没有新小半句时尾巴为空（不白翻）。
+     * [settled]：拿去翻的只看这截（发热方案 A：吵时英语草稿 Nano 核过的那截，后面小模型的尾巴只显示不翻）；默认整段。
+     */
+    fun feed(text: String, settled: String = text): Todo {
+        source = agree.feed(settled).first
         // 只涨不缩（D-030L，真机录屏 172 秒里已显示的字缩回去 25 次）：这次识别比屏幕上的短（常是末尾几个词这一拍没认出来），
         // 先留着上一次的，最多留 [HOLD] 拍（约 1 秒）；还是短就认它（说话人确实改口了，或上一次多认了）
         val now = pin(text.trim())
@@ -105,7 +108,7 @@ class LiveDraft(
         }
         if (aligning) {
             // I2：原文每多 [ALIGN_STEP] 个字/词才再问一次（没长就不白翻，省电）
-            before = text
+            before = settled
             val n = units(source)
             if (n < ALIGN_MIN || n - alignAsked < alignStep) return Todo(emptyList(), "")
             alignAsked = n
@@ -114,9 +117,9 @@ class LiveDraft(
         if (steady) {
             // 只看已经交出去的话之后的部分，连着两次识别一致的开头才算定下来（D-028L）。原来要整段从头一致：
             // 长段里识别每次都会回头改前面一两个词，“一致的开头”就卡住不长，真机上中文最长 17 秒不动
-            val cur = LiveCaption.tokens(restAfter(text, handed), from.code)
+            val cur = LiveCaption.tokens(restAfter(settled, handed), from.code)
             val n = LiveCaption.agree(LiveCaption.tokens(restAfter(before, handed), from.code), cur).second
-            before = text
+            before = settled
             val piece = steadyPiece(cur.subList(0, n).joinToString("").trim())
             if (piece.isEmpty()) return Todo(emptyList(), "")
             takenUnits += units(piece)
@@ -138,7 +141,7 @@ class LiveDraft(
         takenUnits += fresh.sumOf { units(it) }
         if (eager) {
             // 紧跟：尾巴不等两次一致，直接拿这一次识别里已固定部分之后的话去翻（更早出，但淡色部分更会变）
-            val raw = rawTail(text, fixedSource.sumOf { units(it) } + takenUnits)
+            val raw = rawTail(settled, fixedSource.sumOf { units(it) } + takenUnits)
             val n = units(raw)
             val go = n >= maxOf(1, clauseUnits / 2) && n != tailUnits
             if (fresh.isNotEmpty() || go) tailUnits = if (go) n else 0
@@ -262,7 +265,7 @@ class LiveDraft(
         val all = if (tail.isEmpty()) done else done + tail
         var same = true
         val out = all.mapIndexed { i, c ->
-            same = same && i < fixedSource.size && bare(fixedSource[i]) == bare(c)
+            same = same && i < fixedSource.size && sameText(fixedSource[i], c)
             c to if (same) fixedTranslation[i].ifEmpty { null } else null
         }
         // [withTail]：沿用的小半句后面剩下的，和草稿最后翻过的那截尾巴原文一样（不计标点）：尾巴译文也沿用（D-001D，
@@ -270,11 +273,18 @@ class LiveDraft(
         val kept = out.takeWhile { it.second != null }.size
         if (!withTail || kept == out.size || tailSource.isEmpty() || tailTranslation.isEmpty()) return out
         val rest = out.drop(kept).map { it.first }
-        if (rest.flatMap { bare(it) } != bare(tailSource)) return out
+        if (rest.flatMap { bare(it) } != bare(tailSource) || innerPunct(rest.joinToString(" ")) != innerPunct(tailSource) ||
+            asks(rest.joinToString(" ")) != asks(tailSource)) return out
         return out.take(kept) + (rest.joinToString(if (from.code in LiveCaption.CHAR_LANGS) "" else " ") to tailTranslation)
     }
 
     private fun bare(t: String) = LiveCaption.tokens(t, from.code).map { LiveCaption.key(it) }.filter { it.isNotEmpty() }
+
+    /**
+     * 字一样、句中的标点也一样才沿用草稿译文。句末的标点一般不算，但一边是问号、一边不是要算（D-001VN）：
+     * 越南语草稿不带标点、定稿补了标点，“…không”草稿译成陈述句，定稿是“…không?”，沿用就把问句丢了。
+     */
+    private fun sameText(a: String, b: String) = bare(a) == bare(b) && innerPunct(a) == innerPunct(b) && asks(a) == asks(b)
 
     /**
      * I1（12-27）：接着已上屏的草稿译文往下翻。返回（已固定的原文，已固定的译文）：调用方把它当固定开头交给小模型，
@@ -319,6 +329,21 @@ class LiveDraft(
     private fun units(t: String) = LiveCaption.tokens(t, from.code).count { LiveCaption.key(it).isNotEmpty() }
 
     companion object {
+        private val PUNCT = Regex("[,，、;；:：.。!！?？]")
+        private val END = Regex("[\\s,，、;；:：.。!！?？…\"'”’」』）)]+$")
+        private val DECIMAL = Regex("(?<=\\d)[.,](?=\\d)")
+        /**
+         * 句中的标点（全角半角算同一个，句末的、数字里的小数点/千分位不算）。12-28 真机 b70b46e：草稿听成
+         * “because he isn't, a young dancer”（多一个逗号）翻成“他不是，只是个年轻的舞者”，准确版去掉了逗号，
+         * 可字一样就沿用了草稿译文，否定被翻反。逗号会改意思（D-012E 同类），标点不同就重翻。
+         */
+        /** 这段话是不是以问号收尾（后面跟着引号、括号也算） */
+        fun asks(t: String): Boolean = t.trim().trimEnd('"', '”', '’', '\'', ')', '）', '」', '』').let { it.endsWith("?") || it.endsWith("？") }
+
+        fun innerPunct(t: String): String = PUNCT.findAll(DECIMAL.replace(END.replace(t.trim(), ""), "")).joinToString("") {
+            when (it.value) { "，", "、" -> ","; "；" -> ";"; "：" -> ":"; "。" -> "."; "！" -> "!"; "？" -> "?"; else -> it.value }
+        }
+
         /** 小半句至少多少字（按字算的语言）/词 */
         fun minUnits(lang: Lang): Int = if (lang.code in LiveCaption.CHAR_LANGS) 8 else 4
 

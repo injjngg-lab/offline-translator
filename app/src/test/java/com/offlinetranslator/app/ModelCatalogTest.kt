@@ -26,7 +26,7 @@ class ModelCatalogTest {
         // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里；中译老挝专用翻译模型（1.1 GB）同翻译模型一样不进清单；
         // 阿拉伯语识别 Cohere 2.0（2.2 GB）也不进（模拟器存储放不下，已在 arabic-bench 实测）
         val packs = ModelCatalog.allPacks("https://example.com/m.gguf")
-            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id && it.id != ModelCatalog.ASR_AR_COHERE.id } +   // D-004E：英语/韩语抗噪 Cohere Nano 进 CI（模拟器测英语吵时第一句；盘已加到 16G）
+            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id && it.id != ModelCatalog.MT_PLAMO.id && it.id != ModelCatalog.ASR_AR_COHERE.id } +   // D-004E：英语/韩语抗噪 Cohere Nano 进 CI（模拟器测英语吵时第一句；盘已加到 16G）
             // 拍照翻译的文字识别包（D-001P）不在对话用的 allPacks 里，但也进 CI 清单；
             // 英语 Parakeet Unified（D-002E 换 Cohere 后只作没下载 Cohere 时的兜底，模拟器测速仍用它）也留在清单
             // D-001Y：老挝语原来的三个模型现在只作 TinyASR 用不了时的兜底，也留在清单
@@ -155,7 +155,7 @@ class ModelCatalogTest {
                 ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", t).any { it.id == "asr-sensevoice" })
         }
         val high = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.HIGH).map { it.id }
-        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-cohere2-nano", "asr-ar-cohere2", "mt-7b", "tts-supertonic")))
+        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-cohere2-nano", "asr-ar-cohere2", "mt-7b", "tts-en-nano")))
         assertEquals(high.size, high.toSet().size)
         val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
         // 日语+越南语的自动模式：SenseVoice 判断语种，说是日语时再用 Whisper 复核（越南语常被它标成别的语言）
@@ -171,14 +171,14 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        // D-001Y：韩语、老挝语用 TinyASR；老挝语原来的三个包（asr-th、asr-lo-omni300、asr-lo-fastconf）只作兜底，不再默认下载
-        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base", "asr-ru-gigaam4").toSet(),
+        // D-001Y：韩语、老挝语用 TinyASR；老挝语原来的三个包（asr-th、asr-lo-omni300、asr-lo-fastconf）只作兜底，不再默认下载；D-001T：asr-lo-phon = 老挝语没出字时再听用
+        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ru-gigaam4").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
         // asr-zh-xiaomi：高质量档普通话录音安静时用它（D-035L 收尾）
         assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lid-whisper-base", "asr-ru-gigaml2").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ru-gigaml2").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet", "asr-ko-qwen3")) {
@@ -194,27 +194,38 @@ class ModelCatalogTest {
 
     @Test
     fun ttsMapping() {
-        assertEquals("中文用 Matcha zh-en", ModelCatalog.TTS_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
-        listOf(Lang.EN, Lang.JA, Lang.VI, Lang.KO).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
-        assertNull("泰语默认用系统朗读", ModelCatalog.ttsPackFor(Lang.TH))
+        assertEquals("中文用 Piper 小雅", ModelCatalog.TTS_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
+        assertEquals("英语用 nano-edge（D-002R）", ModelCatalog.TTS_EN, ModelCatalog.ttsPackFor(Lang.EN))
+        assertEquals(14, ModelCatalog.TTS_EN.files.size)
+        assertEquals("文件都平铺在一个目录里，名字不能撞", 14, ModelCatalog.TTS_EN.files.map { it.fileName }.toSet().size)
+        assertTrue(ModelCatalog.TTS_EN.files.none { it.archive })
+        listOf(Lang.JA, Lang.KO).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
+        // D-002R：越南语换成 VietTiny（7 个小文件，直接从原仓库按固定版本下载）
+        assertEquals(ModelCatalog.TTS_VI, ModelCatalog.ttsPackFor(Lang.VI))
+        assertEquals(7, ModelCatalog.TTS_VI.files.size)
+        assertEquals(7, ModelCatalog.TTS_VI.files.map { it.fileName }.toSet().size)
+        assertTrue(ModelCatalog.TTS_VI.files.none { it.archive })
+        assertTrue(ModelCatalog.TTS_VI.files.all { "/340e922c440261f7d7b1432ec64a4a1e8974b5f9/" in it.url })
+        assertFalse("泰语男声是可选包，不进必需清单", ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").any { it.id == ModelCatalog.TTS_TH_M.id })
+        assertEquals("泰语用 MakHam（D-002R）", ModelCatalog.TTS_TH, ModelCatalog.ttsPackFor(Lang.TH))
+        assertEquals("tts-th-makham", ModelCatalog.TTS_TH.id)
+        assertTrue(ModelCatalog.TTS_TH.files.single().url.endsWith("paradee_thai/paradee_thai_int8.onnx"))
+        assertFalse("单个模型文件，不是压缩包", ModelCatalog.TTS_TH.files.single().archive)
     }
 
     @Test
-    fun chineseMatchaPack() {
+    fun chineseXiaoyaPack() {
         val p = ModelCatalog.TTS_ZH
-        // 沿用旧版包 id，旧用户已下载的目录可直接复用；不能出现在启动清理名单里
-        assertEquals("tts-zh", p.id)
+        // D-001R：换成 Piper 小雅后用新包 id；旧的 Matcha 目录 "tts-zh" 启动时清掉
+        assertEquals("tts-zh-xiaoya", p.id)
+        assertTrue("tts-zh" in ModelCatalog.OBSOLETE_PACK_IDS)
         assertTrue(p.id !in ModelCatalog.OBSOLETE_PACK_IDS)
         assertEquals(
-            listOf(
-                "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2",
-                "https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx",
-            ),
+            listOf("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-zh_CN-xiao_ya-medium-int8.tar.bz2"),
             p.files.map { it.url },
         )
-        assertEquals("压缩包要解压，声码器是单个 .onnx 不解压", listOf(true, false), p.files.map { it.archive })
-        assertEquals("vocos-16khz-univ.onnx", p.files[1].fileName)
-        assertEquals("两档相同", listOf("tts-zh"),
+        assertEquals(listOf(true), p.files.map { it.archive })
+        assertEquals("两档相同", listOf("tts-zh-xiaoya"),
             QualityTier.entries.flatMap { t -> ModelCatalog.packsFor(listOf(Lang.ZH), "u", t) }.filter { it.id.startsWith("tts") }.map { it.id }.distinct())
     }
 
@@ -246,10 +257,11 @@ class ModelCatalogTest {
     @Test
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
-        assertEquals("泰语默认用系统朗读，中文需要 Matcha；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
-            listOf("vad", "asr-th-chaophraya", "asr-sensevoice", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh"), ids)   // D-022：打分小模型默认不下载
+        assertEquals("泰语朗读 MakHam、中文小雅；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
+            listOf("vad", "asr-th-chaophraya", "asr-sensevoice", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh-xiaoya", "tts-th-makham"), ids)   // D-022：打分小模型默认不下载
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
-        assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
+        assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-en-nano")))
+        assertFalse("中英不再需要 145 MB 的 Supertonic", "tts-supertonic" in zhEn)
         assertEquals("标准档中文先有 SenseVoice 顶上（也管草稿、自动判断语种，小米模型另外补下）+ 英语 VoxNexus（安静）和 Cohere 2B（吵，D-004E，Nano 兜底）", listOf("asr-ar-cohere2", "asr-cohere2-nano", "asr-en-voxnexus", "asr-sensevoice"),
             zhEn.filter { it.startsWith("asr-") }.sorted())
         assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)
@@ -545,7 +557,7 @@ class ModelCatalogTest {
         val vnx = "asr-en-voxnexus"
         assertTrue(vnx in ModelCatalog.defaultExtrasFor(false, pair, QualityTier.HIGH) { true }.map { it.id })
         assertFalse(vnx in ModelCatalog.packsFor(pair, "u", QualityTier.HIGH).map { it.id })
-        assertEquals("没选英语不下（只剩普通话安静时用的小米，D-035L 收尾；中文断句小模型 D-001D）", listOf("turn-zh", "asr-zh-xiaomi"),
+        assertEquals("没选英语不下（只剩普通话安静时用的小米，D-035L 收尾；中文断句小模型 D-001D；越南语补标点 D-001VN）", listOf("turn-zh", "asr-zh-xiaomi", "punct-vi"),
             ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.VI), QualityTier.HIGH) { true }.map { it.id })
         // 中文断句的小模型只给说中文的下，缺了不挡对话（D-001D）
         assertFalse("turn-zh" in ModelCatalog.defaultExtrasFor(false, listOf(Lang.EN, Lang.VI), QualityTier.HIGH) { true }.map { it.id })

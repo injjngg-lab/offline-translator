@@ -63,6 +63,19 @@ object ModelCatalog {
         noteZh = trKey("模型许可 CC-BY-NC-ND（禁止商用），仅供个人非商业使用"),
     )
 
+    /**
+     * 越南语补标点、补大写（D-001VN，12-28）：[ASR_VI] 出的字没有标点、全小写，翻译分不清问句和陈述句（日常对话 300 句逐句盲评：
+     * 补上以后 49 句由错变对、6 句由对变错）。CunCAPU v1.3.0（约 10 MB，权重 CC BY-SA 4.0），见 [com.offlinetranslator.app.asr.ViPunct]。
+     * 缺了不挡对话（只是没有标点），所以放在 [asrExtrasFor]，不进必需清单。
+     */
+    val PUNCT_VI = ModelPack(
+        "punct-vi", trKey("标点：越南语（CunCAPU）"), 11,
+        listOf(
+            RemoteFile("https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b/cun-capu.onnx", false, "cun-capu.onnx"),
+            RemoteFile("https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b/vocab.json", false, "vocab.json"),
+        ),
+    )
+
     /** 本仓库 release speech-e2e 里打包好的识别模型（tests/speech_e2e/hims_asr.py pack，CI 上传） */
     private fun e2e(name: String) =
         RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/$name", true, name)
@@ -407,6 +420,17 @@ object ModelCatalog {
         noteZh = trKey("许可 GPL-3.0（dkaraush/tinyasr）"),
     )
 
+    /**
+     * D-001T 老挝语“没出字时再听一遍”用的识别模型（用户 12-27 选“加上，默认开”）：Phonepadith 老挝语 FastConformer 转写器
+     * （stt_laos_fastconformer_transducer_large，114M，NeMo 导出 int8，和 [ASR_LO_FC] 同一种结构）。只在 [ASR_LO_TINY]
+     * 整段不出字时用（见 asr/TinyText.loNeedsRescue），平时不跑。默认在后台补下（[asrExtrasFor]），没下载就和原来一样。
+     */
+    val ASR_LO_RESCUE = ModelPack(
+        "asr-lo-phon", trKey("语音识别：老挝语没听出字时再听一遍用"), 110,
+        listOf(e2e("asr-phon-fc-lao.tar.bz2")),
+        noteZh = trKey("模型许可见作者页面（Phonepadith/stt_laos_fastconformer_transducer_large），仅记录"),
+    )
+
     /** TinyASR 在这台手机上用不了（库加载不了、模型读不出来，或上次加载时崩过）：韩语、老挝语退回原来的模型 */
     @Volatile var tinyBroken = false
 
@@ -620,7 +644,7 @@ object ModelCatalog {
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_ZH_XM.id -> AsrKind.ZIPFORMER_CTC
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_RU_HQ.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id, ASR_RU.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
@@ -640,17 +664,73 @@ object ModelCatalog {
     )
 
     /**
-     * 中文朗读（两档相同）：Matcha zh-en（中英混读，16 kHz）+ 声码器 vocos-16khz-univ。
-     * 朗读回听实测（CI 2 线程）：错误率 0%、实时率 0.12，比 Kokoro v1.1（实时率约 2，每句要等 7 秒左右）快得多。
-     * 包内：model-steps-3.onnx、lexicon.txt、tokens.txt、phone-zh.fst、date-zh.fst、number-zh.fst、espeak-ng-data/；
-     * 声码器是单独的 .onnx 文件，下载到同一目录。包 id 沿用旧版的 "tts-zh"，旧版用户已下载的目录可直接复用。
+     * 中文朗读（两档相同）：Piper 小雅（vits-piper-zh_CN-xiao_ya-medium-int8，22 kHz，sherpa-onnx 直接能跑）。
+     * D-001R（用户 12-27 听过盲听样本后选的）：同一批 200 句回听字错 3.6%（原 Matcha 4.5%），模型 21 MB（原 149 MB），
+     * 2 线程实时率 0.18（原 0.04，仍远快于实时）。
+     * ★发音表只有拼音：译文里的英文词、拉丁字母（iPhone、CA123 的 CA）不念，屏幕照常显示——用户在卡片上知情后选“只用小雅”。
+     * 包内：zh_CN-xiao_ya-medium.onnx、lexicon.txt、tokens.txt、phone.fst、date.fst、number.fst。
+     * 包 id 换成新的，旧的 Matcha 目录 "tts-zh" 进 [OBSOLETE_PACK_IDS]，启动时清掉（省约 150 MB）。
      */
     val TTS_ZH = ModelPack(
-        "tts-zh", trKey("朗读：中文（Matcha）"), 130,
+        "tts-zh-xiaoya", trKey("朗读：中文（小雅）"), 14,
+        listOf(gh("tts-models", "vits-piper-zh_CN-xiao_ya-medium-int8.tar.bz2", true)),
+        noteZh = trKey("训练数据许可为非商业使用，仅供个人非商业使用"),
+    )
+
+    /**
+     * 泰语朗读（D-002R，2026-12-27 用户听过盲听样本后选定）：PyThaiNLP 的 MakHam（Kokoro 蒸馏的单音色小模型，女声，int8 约 8 MB，
+     * Apache-2.0）。同批 200 句回听字错 11.6%（MMS 29.4%），合成快 13 倍，自带读音转换能念数字、钟点、字母编号。
+     * sherpa-onnx 不认它：读音转换在 tts/ThaiG2p（读音表在安装包里），模型直接用 onnxruntime 跑（tts/MakhamVoice）。
+     * 没下载或加载失败时照旧退回系统朗读 / 可选的 MMS。
+     */
+    val TTS_TH = ModelPack(
+        "tts-th-makham", trKey("朗读：泰语（MakHam）"), 9,
+        listOf(RemoteFile("https://huggingface.co/pythainlp/MakHamTTS/resolve/cd812941e8848bffe0dcc9182720ba7cc8ddd13e/paradee_thai/paradee_thai_int8.onnx", false, "paradee_thai_int8.onnx")),
+    )
+
+    /**
+     * 泰语男声（D-002R，可选）：VachanaTTS 的 th_m_1（Piper 式 VITS，63 MB，22 kHz，模型卡 MIT）。MakHam 只有女声；
+     * 设置里“我的性别”选男、又下载了本包时，念给对方听的泰语用它。同批 200 句回听字错 13.0%（MakHam 11.6%，MMS 29.4%）。
+     * 读音转换和 MakHam 共用 tts/ThaiG2p，只是换一种音标写法（tts/VachanaVoice）。
+     */
+    val TTS_TH_M = ModelPack(
+        "tts-th-vachana", trKey("朗读：泰语男声 · 可选（Vachana）"), 61,
+        listOf(RemoteFile("https://huggingface.co/VIZINTZOR/VachanaTTS/resolve/6fa5f03a26f8ec0c0e0582e9e6812efa84d38688/voices/th_m_1.onnx", false, "th_m_1.onnx")),
+        noteZh = trKey("设置里“我的性别”选男时，念给对方听的泰语用这个男声；不下载就用女声"),
+    )
+
+    /**
+     * 英语朗读（D-002R）：nano-edge-tts-standalone（Kokoro-82M 蒸馏的 330 万参数小模型，Apache-2.0，24 kHz）。
+     * 同批 200 句回听词错 2.5%（原来的 Supertonic 3 是 3.2%），电脑上合成快约 10 倍，省电省发热；自带男女多个音色。
+     * sherpa-onnx 不认它：读音转换在 tts/EnG2p（数据文件随本包下载），三个小模型直接用 onnxruntime 跑（tts/NanoEdgeVoice）。
+     * 没下载或加载失败时英语照旧用 Supertonic（见 Speaker.offlinePackFor）。
+     */
+    val TTS_EN = ModelPack(
+        "tts-en-nano", trKey("朗读：英语（nano-edge）"), 57,
         listOf(
-            gh("tts-models", "matcha-icefall-zh-en.tar.bz2", true),
-            gh("vocoder-models", "vocos-16khz-univ.onnx", false),
-        ),
+            "onnx/text_encoder.onnx", "onnx/text_encoder.onnx.data", "onnx/text_frames.onnx", "onnx/text_frames.onnx.data",
+            "onnx/decoder.onnx", "onnx/decoder.onnx.data", "voices.safetensors", "config.json",
+            "frontend/tokenizer.json", "frontend/tagger.json", "frontend/tagger.safetensors", "frontend/g2p.safetensors",
+            "frontend/lexicon-us.tsv.gz", "frontend/espeak-us.tsv.gz",
+        ).map {
+            RemoteFile("https://huggingface.co/drmhse/nano-edge-tts-standalone/resolve/4a13cf6c24be11412108a1f31d63da86137ca815/$it", false, it.substringAfterLast('/'))
+        },
+    )
+
+    /**
+     * 越南语朗读（D-002R）：VietTiny-TTS（Apache-2.0，24 kHz，共约 8 MB）。同批 200 句回听字错 8.6%（原来的 Supertonic 3 是 9.3%），
+     * 电脑上合成快约 5 倍，体积小二十倍；第一段只合成两个音就出声。数字、日期、钟点、电话、单位、英文词它自带的读音转换都能念。
+     * sherpa-onnx 不认它：读音转换在 tts/ViG2p（词典随本包下载），模型直接用 onnxruntime 跑（tts/VietTinyVoice）。
+     * 音色只带两个：男声 hai_dang（默认）、女声 ngoc_huyen。没下载或加载失败时越南语照旧用 Supertonic（见 Speaker.offlinePackFor）。
+     */
+    val TTS_VI = ModelPack(
+        "tts-vi-viettiny", trKey("朗读：越南语（VietTiny）"), 8,
+        listOf(
+            "models/viettiny/viettiny_int8.onnx", "models/viettiny/viettiny_rhythm.onnx", "models/viettiny/vocab.json",
+            "models/viettiny/voices/hai_dang.bin", "models/viettiny/voices/ngoc_huyen.bin", "web/lexicon.txt.gz", "web/letters.onnx",
+        ).map {
+            RemoteFile("https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/$it", false, it.substringAfterLast('/'))
+        },
     )
 
     /**
@@ -706,6 +786,23 @@ object ModelCatalog {
      * 印地→中 82.6/81.2 vs 82.0/81.4 分不开（R40 待复测），照旧用混元。
      */
     val MILMMT_ZH_TARGETS = setOf(Lang.LO, Lang.HI)
+
+    /**
+     * 日→中快速档专用翻译小模型（D-002JP，12-28）：Preferred Networks PLaMo 3 Translate 0.8B（官方 GGUF Q4_K_M，573 MB，
+     * 和混元同一套 llama.cpp 推理，提示词是模型卡的 PFML3 格式，认术语表、能带前几句的原文和译文）。
+     * 大样本（记录 test-records/ja-chain-d001jp/d001jp-report.md 第五、六节）：日常对话 231 句必含词通过 73.2%（VoxNexus 原版 59.3%、混元 1.8B 69.7%），
+     * 两边判分不同的 54 句打乱盲评它好 31、VoxNexus 好 5；100 段对话里对“VoxNexus 带前 2 句”仍是 14 对 6；每句慢 1.5～2.3 倍（在 3 倍线内）。
+     * 中→日放回对话里分不出高低（10 对 16）→ 不换；韩、越量过都不如现用 → 只用在 [PLAMO_DIRECTIONS]。亲密语境没量过，照旧。
+     * 没有去审查版（查过）。许可 PLaMo Community License（只记录）。选了日语才下载；没下载、加载失败时照旧用 VoxNexus。见 OfflineTranslator.plamoTranslate。
+     */
+    val MT_PLAMO = ModelPack(
+        "mt-plamo", trKey("离线翻译：日语专用小模型（PLaMo 3 Translate 0.8B）"), 573,
+        listOf(RemoteFile("https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/resolve/main/plamo-3-translate-0.8b-Q4_K_M.gguf", false, "mt-plamo3-0.8b-q4km.gguf")),
+        noteZh = trKey("Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）"),
+    )
+
+    /** 快速档普通句改由 [MT_PLAMO] 翻的方向（本来交 VoxNexus 小模型的那些句子；见上） */
+    val PLAMO_DIRECTIONS = setOf("ja-zh")
 
     /** 已不用的老挝语专用模型目录（12-17 的中译老挝微调 1.8B），启动时删掉 */
     const val OBSOLETE_MT_ZH2LO_ID = "mt-zh2lo"
@@ -791,9 +888,10 @@ object ModelCatalog {
      */
     val VNX_DRAFT_DIRECTIONS = setOf("zh-en")
 
-    /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
+    /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有日语和中文时加 PLaMo；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
         if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)
+        if (langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in PLAMO_DIRECTIONS } }) add(MT_PLAMO)
         if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX_BASE)
         // 成人口语微调版只翻成人句：只有含成人句交给它的方向（或用户可打开的中→英快模型）时才下载
         if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}".let { it in VNX_ADULT_DIRECTIONS || it in VNX_OPT_IN_DIRECTIONS } } }) add(MT_VNX)
@@ -974,6 +1072,8 @@ object ModelCatalog {
         if (Lang.EN in langs && tier == QualityTier.HIGH) add(ASR_EN_VNX)
         // D-035L：两档普通话都用小米（12-28 起高质量档也全程用它），两档都默认一起下
         if (Lang.ZH in langs) add(ASR_ZH_XM)
+        if (Lang.LO in langs && !tinyBroken) add(ASR_LO_RESCUE)   // D-001T：老挝语没出字时再听用，两档都下
+        if (Lang.VI in langs) add(PUNCT_VI)   // D-001VN：越南语识别结果补标点，两档都下
     }
 
     /**
@@ -1006,14 +1106,17 @@ object ModelCatalog {
 
     /**
      * 各语言的离线朗读模型（标准、高质量两档相同）；返回 null 表示使用手机系统朗读：
-     * - 中文：Matcha zh-en（未下载或加载失败时退回系统朗读）；
-     * - 泰语：默认系统朗读；手机没有泰语语音时，若已下载可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
+     * - 中文：Piper 小雅（未下载或加载失败时退回系统朗读）；
+     * - 英语：nano-edge（D-002R）；没下载或加载失败时仍用 Supertonic（见 Speaker）；
+     * - 泰语：MakHam（D-002R）；没下载或加载失败时退回系统朗读，手机没有泰语语音、又下载了可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
      */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
         // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
-        Lang.EN, Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
+        Lang.EN -> TTS_EN
+        Lang.VI -> TTS_VI
+        Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
-        Lang.TH -> null
+        Lang.TH -> TTS_TH
         Lang.LO -> TTS_LO_MMS
     }
 
@@ -1036,7 +1139,8 @@ object ModelCatalog {
     val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet", "asr-ko-moonshine",
         "asr-en-parakeet-0.6b",   // D-002E：高质量档英语 Parakeet TDT 0.6B v2 换成 Parakeet Unified 0.6B
         "asr-ja-haas",            // D-013L：日语 HAAS v1.0 换成 v1.5
-        "asr-ko-qwen3")           // 12-28：普通话高质量档 Qwen3-ASR 换成小米，没有语言再用它（省约 950 MB）
+        "asr-ko-qwen3",           // 12-28：普通话高质量档 Qwen3-ASR 换成小米，没有语言再用它（省约 950 MB）
+        "tts-zh")                 // D-001R：中文朗读 Matcha zh-en 换成 Piper 小雅（tts-zh-xiaoya）
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =
         packsFor(langs, mtUrl, QualityTier.STANDARD)
@@ -1064,14 +1168,16 @@ object ModelCatalog {
      * 中英快速档原来第一次要下约 5 GB 才能开始，挪出这些后约 2 GB：
      * - 英语/韩语吵时换的抗噪识别（Cohere Nano 约 0.5 GB、大号约 2.1 GB）：没下载时吵时也用快模型（[SpeechRecognizer] routed 已判断装没装）；
      * - 成人口语微调版翻译小模型：没下载时那些句子照旧交给混元；
+     * - 日→中专用翻译小模型（D-002JP，两档都算）：没下载时日→中照旧用原来的小模型；
      * - 离线朗读：朗读默认关，没下载时用系统朗读。
      * 某种语言的主识别模型本身就是它们（阿拉伯语主模型是大号 Cohere）时不挪。只管快速档，高质量档照旧。
      */
     fun laterPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
-        if (tier != QualityTier.STANDARD) return emptyList()
+        // D-002JP：日→中专用小模型缺了照旧用原来的小模型翻，两档都不挡对话（老用户更新后不会被带去模型页），后台补下
+        if (tier != QualityTier.STANDARD) return mtExtraPacksFor(langs).filter { it.id == MT_PLAMO.id }
         val primary = langs.map { asrPackFor(it, tier).id }.toSet()
         val asr = asrPacksFor(langs, tier).filter { (it.id == ASR_EN_COHERE_NANO.id || it.id == ASR_EN_COHERE.id) && it.id !in primary }
-        val mt = mtExtraPacksFor(langs).filter { it.id == MT_VNX.id }
+        val mt = mtExtraPacksFor(langs).filter { it.id == MT_VNX.id || it.id == MT_PLAMO.id }
         val tts = langs.mapNotNull { ttsPackFor(it) }
         return (asr + mt + tts).distinctBy { it.id }
     }
@@ -1119,7 +1225,7 @@ object ModelCatalog {
 
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 
-    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
+    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS]、[TTS_TH_M] 是可选下载；[MT_LO] 约 2.5 GB、[MT_PLAMO] 约 0.6 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER, TURN_ZH)
+        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_PLAMO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER, TURN_ZH)
 }

@@ -43,7 +43,7 @@ DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dp
 VOXLOCK_URL = f"{DENOISE_URL}/sherpa-onnx-voxlock-int8.tar.bz2"
 
 # ---------------------------------------------------------------- 候选模型
-# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / moonshine_v2 / moonshine_voice / online_tdt / chanpaai / openthai_ort
+# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / moonshine_v2 / moonshine_voice / online_tdt / chanpaai / openthai_ort / poopey_ort
 # src：k2:<官方包名> | hf:<repo>[/<子目录>] | whisper-hf:<repo>（转换）| w2v-hf:<repo>（转换）| nemo-hf:<repo>（NeMo 导出）
 # group：CI 作业组（同组在一个作业里依次跑）
 C = {}
@@ -239,6 +239,18 @@ cand("vietnote78", ["vi"], "zip_tdt", "hf:Kaisye/VietNote-Zipformer-78M-Streamin
      "VietNote 78M 离线用法 int8（越英夹杂）", inc=_T5)
 cand("cp-large-th", ["th"], "nemo_tdt", "hf:Mahasamut-Lab/chaophraya-asr-th-large/rnnt", {"th": "th"},
      "Chao Phraya th-large（0.6B 转写器 int8 约 880 MB，公开榜 15.28 对现用 edge 17.68）", inc=_T5)
+# D-001T（12-27，泰语专攻线）：现用 edge 同一个编码器的转写器头（App 现在用的是 CTC 头）；速度同档，看头换一下有没有白捡的提升
+cand("cp-edge-tdt", ["th"], "nemo_tdt", "hf:Mahasamut-Lab/chaophraya-asr-th-edge/tdt", {"th": "th"},
+     "Chao Phraya th-edge 的转写器头（TDT，int8 约 190 MB；和现用 CTC 头同一个 110M 编码器）", inc=_T5)
+cand("cp-edge-novad", ["th"], "nemo_ctc", "hf:Mahasamut-Lab/chaophraya-asr-th-edge/ctc", {"th": "th"},
+     "现用泰语模型不经说话检测、整条录音直接识别（量切段损失，不是 App 用法）", inc=[r"model\.int8\.onnx$", r"tokens\.txt$"],
+     dir="chaophraya-th", novad=1)
+_POOPEY = [r"^model\.int8\.onnx$", r"^stream\.int8\.onnx$", r"^read\.int8\.onnx$", r"^onnx_transcribe\.py$"]
+cand("poopey-th", ["th"], "poopey_ort", "hf:paxalabs/paxa-poopeyasr-50m/onnx", {"th": "th"},
+     "Paxa PoopeyASR 50.5M（泰英，音节级 CTC，int8 三个图共约 114 MB；公开榜 16.2 对现用 17.7），作者自带 onnxruntime 脚本整段识别，"
+     "CC BY-SA 4.0", inc=_POOPEY)
+cand("poopey-th-stream", ["th"], "poopey_ort", "hf:paxalabs/paxa-poopeyasr-50m/onnx", {"th": "th"},
+     "PoopeyASR 按流式（640 毫秒一块）读同一段录音（公开榜 17.0）", inc=_POOPEY, dir="poopey-th", stream=True)
 cand("pk-dialogue-ja", ["ja"], "nemo_tdt", "hf:ktat/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-dialogue-int8", {"ja": "ja"},
      "Parakeet 日语 0.6B 对话微调（DeNA）int8", inc=_T5)
 cand("pk-far-ja", ["ja"], "nemo_ctc", "hf:SONATSUKI/parakeet-ctc-0.6b-ja-far-field", {"ja": "ja"},
@@ -405,6 +417,15 @@ cand("cohere2nano-en", ["en"], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcrib
 cand("cohere2nano-en-cap", ["en"], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {"en": "en"},
      "Cohere Transcribe 2.0 Nano int8 + App 的补长重解", dir="cohere2-nano", cap="app",
      inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"])
+# R115 印度口音英语（12-28）：现成的印度口音英语模型。①流式 Zipformer 66M（NPTEL 讲课 277 小时、Whisper 打的字幕微调，
+# 作者报 Svarah 28.0%（int8 贪心），Apache-2.0，sherpa 直接能跑）；②Whisper large-v3-turbo 印度口音微调（Common Voice
+# 印度口音，MIT，0.8B，手机上慢，只当“微调能好多少”的参照）。对照：同一批跑 App 现用的 voxnexus-en / cohere2-en-cap / cohere2nano-en-cap
+cand("zip-indian-en", ["en"], "online_zip", "hf:Akshatkasera007/STT-streaming-zipformer-indian-en", {"en": "en"},
+     "流式 Zipformer 66M 印度口音英语微调（NPTEL，chunk-64 int8）",
+     inc=[r"^encoder-.*chunk-64-.*\.int8\.onnx$", r"^decoder-.*chunk-64-.*\.int8\.onnx$",
+          r"^joiner-.*chunk-64-.*\.int8\.onnx$", r"^tokens\.txt$"])
+cand("whisper-turbo-inen", ["en"], "whisper", "whisper-hf:Tejveer12/Indian-Accent-English-Whisper-Finetuned", {"en": "en"},
+     "Whisper large-v3-turbo 印度口音微调（参照，手机慢）")
 # D-002E 快项：Unified 加英语成人词热词（束宽 4；包里没 bpe.vocab，用 fake_bpe_vocab 造）。看普通句错误率退多少、成人词听对多少
 cand("pk-unified-beam-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
      "Parakeet Unified 0.6B 束宽 4（热词对照）", dir="pk-unified-en", inc=ZIP_INC, beam=4)
@@ -723,6 +744,9 @@ class Rec:
         elif k == "canary":
             self.r = so.OfflineRecognizer.from_nemo_canary(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                            tokens=tok, src_lang=lang, tgt_lang=lang, num_threads=threads)
+        elif k == "poopey_ort":
+            import hims_asr_poopey
+            self.r = hims_asr_poopey.Poopey(d, threads=threads, stream=bool(o.get("stream")))
         elif k == "tone":   # T-one 流式 CTC
             self.online = True
             self.r = so.OnlineRecognizer.from_t_one_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
@@ -749,7 +773,7 @@ class Rec:
             raise ValueError(k)
 
     def decode(self, wav):
-        if self.c["kind"] in ("chanpaai", "openthai_ort", "tinyasr"):
+        if self.c["kind"] in ("chanpaai", "openthai_ort", "tinyasr", "poopey_ort"):
             return self.r.decode(wav)
         if self.c["kind"] == "onnx_asr":
             self.last_lp = (0.0, 0)
@@ -1210,6 +1234,9 @@ def cmd_bench(a):
         d = models / c["opts"].get("dir", c["key"])
         k = c["key"] + (f"@连说{a.concat}句" if a.concat > 1 else "") + (f"@长对话{a.long_dlg}句" if a.long_dlg else "")   # 连说结果另记一个名字，不顶掉单句结果
         todo = [(x, cd) for x in items for cd in conds if (x["id"], cd) not in done[k]]
+        if a.budget_min:   # D-027E：有时间预算时打散语料顺序，超时停下也是各语料各条件按比例都有，不会整份语料没测
+            import zlib
+            todo.sort(key=lambda t: zlib.crc32(f'{t[0]["id"]}|{t[1]}'.encode()))
         if not todo:
             print(f"== {k} 已测完", flush=True)
             continue
@@ -1291,6 +1318,7 @@ def cmd_bench(a):
                 dn_s = 0.0
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
+                                    env=it.get("env"),
                                      text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, snr_est=snr_est, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
                                      lp=round(lps, 3), lpn=lpn, redo=redo, redo_s=round(redo_s, 4),
                                      dur=it.get("dur"), accent=it.get("accent")), ensure_ascii=False) + "\n")
@@ -1313,6 +1341,36 @@ DAILY_EXTRA = {"edacc", "edacc_val"}   # 风格标成“口音”但内容是两
 
 def is_daily(r):
     return r.get("corpus") in DAILY_EXTRA or (r.get("style") in DAILY_STYLES and r.get("corpus") not in NOT_DAILY)
+
+
+# D-001T（12-27）：泰语“日常口语”一栏以前 = 会议录音（含 10 米远麦）+ 一份只有一个说话人、带方言口音的对话的平均，
+# 视频日常口语（tvspeech）反而没算进去，数字被量尺拉高。这里按语言给出分栏：main=True 的几栏平均 = “新日常栏”，
+# 其余单列（用例一条不减，只是不混进同一个平均）。行里要有 env（麦克风，bench 12-27 起写入）。
+_NEAR = {"con123", "jbl", "lav123"}
+DAILY_VIEW = {
+    "th": [("视频日常口语", True, lambda r: r["corpus"] == "tvspeech"),
+           ("会议近麦", True, lambda r: r["corpus"] in ("lotusdis", "lotusdis_val") and r.get("env") in _NEAR),
+           ("会议 10 米远麦", False, lambda r: r["corpus"] in ("lotusdis", "lotusdis_val") and r.get("env") == "bt10m"),
+           ("单人方言口音对话", False, lambda r: r["corpus"] == "nexdata_th"),
+           ("朗读", False, lambda r: r["corpus"] in ("commonvoice", "fleurs", "gowajee"))],
+}
+
+
+def daily_view(rows, lang):
+    """{栏名: (错误率%, 句数)}，外加 "_main" = main 栏的平均；没有分栏定义或没有行时返回 {}"""
+    out, main = {}, []
+    for name, is_main, pred in DAILY_VIEW.get(lang, []):
+        rs = [r for r in rows if pred(r)]
+        if not rs:
+            continue
+        b = score_rows(rs, lang)["_all"]
+        v = pct(b["w_err"], b["w_ref"])
+        out[name] = (round(v, 2), b["n"])
+        if is_main:
+            main.append(v)
+    if main:
+        out["_main"] = (round(sum(main) / len(main), 2), 0)
+    return out
 
 
 def score_rows(rows, lang):
@@ -1488,6 +1546,23 @@ def cmd_report(a):
                 md.append(f"| {name} | " + " | ".join(cells) + f" | {rtf:.3f} |")
                 summary[lang + "_conds"][k] = dict(out, rtf=round(rtf, 4))
             md.append("")
+        if lang in DAILY_VIEW:
+            names = [n for n, _, _ in DAILY_VIEW[lang]]
+            mains = "、".join(n for n, m, _ in DAILY_VIEW[lang] if m)
+            vc = [cd for cd in ("clean", "phone", "noisy") if any(r.get("cond", "clean") == cd for r in crow)]
+            md += [f"### 日常口语分栏（新日常栏 = {mains} 的平均；其余单列，不混进平均）", "",
+                   "| 候选 | 条件 | 新日常栏 | " + " | ".join(names) + " |", "|" + "---|" * (len(names) + 3)]
+            summary.setdefault(lang + "_daily_view", {})
+            for k in order:
+                for cd in vc:
+                    dv = daily_view([r for r in crow if r["cand"] == k and r.get("cond", "clean") == cd], lang)
+                    if not dv:
+                        continue
+                    name = f"**{k}**" if C.get(k, {}).get("ctrl") else k
+                    md.append(f"| {name} | {cd} | " + (f"{dv['_main'][0]:.1f}" if "_main" in dv else "—") + " | " +
+                              " | ".join(f"{dv[n][0]:.1f}（{dv[n][1]}）" if n in dv else "—" for n in names) + " |")
+                    summary[lang + "_daily_view"].setdefault(k, {})[cd] = {n: v[0] for n, v in dv.items()}
+            md += ["", "每格：字错误率 %（句数）。会议 10 米远麦、单人方言口音对话照测照留，只是不再和日常口语算在一个平均里。", ""]
         # 细项
         md += ["| 候选 | 删字率 | 插字率 | 空结果 | " + ("错文字" if lang == "hi" else "宽松 WER（总 / 各语料）") +
                " | 加载 s | 说明 |", "|---|---|---|---|---|---|---|"]

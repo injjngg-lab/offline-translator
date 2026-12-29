@@ -38,6 +38,15 @@ object SpeechHold {
         sameSpeaker && !unclear && sameGeneration
 
     /**
+     * 新一句开口离上一句说完超过这么久（毫秒）就另起一个气泡（D-012D）。安静时压着的上一句最多等约 3 秒就放行，本来就并不进来；
+     * 周围有杂音时说话检测一直以为“还在说”，上一句一直压着，隔十几秒的新一句也会被并进去。
+     */
+    const val MAX_GAP_MS = 5000L
+
+    /** [heardToMs] = 上一句说完的时刻（0 = 不知道，不拦），[startMs] = 新一句开口的时刻 */
+    fun farApart(heardToMs: Long, startMs: Long): Boolean = heardToMs > 0 && startMs - heardToMs > MAX_GAP_MS
+
+    /**
      * 合并后的原文超过这个长度就不再合并（一直说个不停时，避免一句越并越长、反复重译）。
      * D-015 起 App 不再用它拒绝并句：未定稿部分按录音长度定稿（[TurnWindow.MAX_OPEN_SECONDS]），重译的只有未定稿部分。
      */

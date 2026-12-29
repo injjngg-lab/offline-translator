@@ -22,7 +22,7 @@ import com.offlinetranslator.app.mt.SpeechSegmenter
 class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int = openSecondsFor(from) * SAMPLE_RATE,
                  private val ends: SentenceJoin? = null) {
     companion object {
-        /** 未定稿部分最多多少秒录音（再长就把前面定稿）。实测 10/20/30 秒：英语真人对话 10 秒起就有同样的收益，日语 20 秒比 10 秒好 */
+        /** 未定稿部分最多多少秒录音（再长就把前面定稿）。实测 10/20/30 秒：英语真人对话 10 秒起就有同样的收益；各语言实际用几秒见 [openSecondsFor] */
         const val MAX_OPEN_SECONDS = 20
         const val SAMPLE_RATE = 16000
         /** 一个气泡最多并进几段话、多少秒录音（见 [full]） */
@@ -32,10 +32,13 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         /** D-016 提速：中文、越南语窗口 10 秒——D-015 实测 10 秒和 20 秒识别错字一样（中 6.51/6.47、越 8.87/8.51），
          *  最后一步识别耗时少约 20%（中文真人对话合计 5347→4231 ms）；D-016 大规模长段里整轮重识别对中文也只好 0.3 点。日语 20 秒更好（13.3 对 14.3）、
          *  D-017L 英语也 10 秒：长段 300 条（真人 240 + 合成 60）VoxNexus 错字 24.55/24.47、6.79/6.77，Parakeet 23.63/23.24、4.80/5.87，
-         *  都在 0.5 点内；最后一步识别 −17%（272→226 ms）、整轮识别合计 −22%。其他语言没量 → 照旧 20 秒 */
+         *  都在 0.5 点内；最后一步识别 −17%（272→226 ms）、整轮识别合计 −22%。
+         *  D-001JP 日语也 10 秒：“日语 20 秒更好”是旧识别模型时量的；换 HAAS v1.5 后重量（真人对话 36 条 + 长播报等共 41 条、28 分钟）：
+         *  字错 10.80 对 10.69（差 +0.11，95% 区间 −0.35～+0.57），最后一步识别 395→216 ms（−45%）、整轮识别合计 −36%，
+         *  屏幕上已出的原文被改掉的比例 34.8%→6.3%。其他语言没量 → 照旧 20 秒 */
         const val SHORT_OPEN_SECONDS = 10
 
-        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
+        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN || from == Lang.JA) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
         /** 一起重新识别时，段与段之间垫多少静音（采样）：0.2 秒 */
         const val GAP_SAMPLES = SAMPLE_RATE / 5
 
@@ -125,20 +128,17 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         }
 
         /**
-         * 中文那半句最多多少个字。12-27 真机中→英 30 段接了 16 次、接上去的半句最长 50 字，每接一次屏幕上的英文整句换掉：
-         * 60 → 20，只留最后一个小句（D-037L）
+         * 中文那半句最多多少个字。D-037L 曾改成 20 字、没句号时只留最后一个小句；中文识别几乎只打逗号，只留小句会把
+         * 一句话拆到两段翻。12-28 长段测评（中文 120 段有参考，云端运行 52264220501 / 52264196786）：小句 + 停顿规则
+         * COMET 80.1，改回整片留（60 字）、保留“接过的不再接”和停顿规则 80.6。接得太频繁靠那两条管
          */
-        const val TAIL_MAX_CHARS = 20
+        const val TAIL_MAX_CHARS = 60
         private val TIGHT_END = Regex("[。！？?!](?=.)")
-        private val TIGHT_CLAUSE = Regex("[，,、；;：:](?=.)")
 
-        /**
-         * [splitTail] 的中文版：在最后一个后面还有话的句号处拆；段里没有句号时在最后一个逗号处拆，只把最后那个小句当半句
-         * （12-27 真机：按意思切的中文段常常整段没有句号，原来整段都当半句留给下一段）
-         */
+        /** [splitTail] 的中文版：在最后一个后面还有话的句号处拆；段里没有句号时整片都当半句（逗号处不拆，见 [TAIL_MAX_CHARS]） */
         fun splitTailTight(piece: String): Pair<String, String> {
             val t = piece.trim()
-            val m = TIGHT_END.findAll(t).lastOrNull() ?: TIGHT_CLAUSE.findAll(t).lastOrNull() ?: return "" to t
+            val m = TIGHT_END.findAll(t).lastOrNull() ?: return "" to t
             return t.substring(0, m.range.last + 1) to t.substring(m.range.last + 1).trim()
         }
 
@@ -148,7 +148,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         /** 按字对齐的语言里不能拆开的否定词：拆成单字对齐时，“できません”→“できます”只剩“せん”被改，认不出否定词丢了（日泰老都会） */
         private val TIGHT_NEGATION = mapOf(
             Lang.JA to "ません|なかっ|ない",
-            Lang.TH to "ไม่|อย่า",
+            Lang.TH to "ไม่|อย่า|ห้าม|มิได้|เปล่า",   // D-002T：ห้าม（不许）、มิได้（没有，较正式）、เปล่า（没有 / 句尾“是不是”）丢了意思也反
             Lang.LO to "ບໍ່|ຢ່າ",
         )
         private val TIGHT_TOKEN = TIGHT_NEGATION.mapValues { Regex("(?:${it.value})|\\S") }
@@ -295,6 +295,12 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             splitTail(tail).first.isEmpty() && words(tail) <= TAIL_MAX_WORDS
     }
 
+    /**
+     * 未定稿部分最后一片停在半句上（按意思切段、[SentenceJoin.open] 认定后面还有话）。翻这片时原文末尾换成省略号（[OpenTail]），
+     * 不然识别给半句打的句号会让翻译模型自己把话补完（12-28 真机 b70b46e：“you have to.”→“你就必须这么做。”）。
+     */
+    fun endsOpen(): Boolean = ends != null && openCut.lastOrNull() == true
+
     /** 未定稿部分的文字 [text] 前面接上留着的半句（没有就原样）。要在 [admit]、[trimSeam] 之后调 */
     fun withCarry(text: String): String {
         if (carrySource.isEmpty()) return text
@@ -327,6 +333,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
 
     /** 最近一段话说到什么时候（毫秒）；按意思切的段用它算和下一段隔了多久 */
     var endMs = 0L
+    /** 最近并进来的那段话说完的时刻（毫秒，nanoTime 口径；0 = 还没有），看新一句隔了多久用（D-012D） */
+    @Volatile var heardToMs = 0L
     /**
      * 最近一段是在真停顿处切的（按意思切段的 pause-* 那几种：人至少停了 0.45 秒才下刀），不是话说到一半硬切的。
      * 中文这种段最后那片不留给下一段接（12-27 真机 cb24401：36 句接了 10 次，大多前一句已说完、中间停了 0.4～2.7 秒，

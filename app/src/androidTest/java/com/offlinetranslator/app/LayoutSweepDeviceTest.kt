@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -202,11 +201,29 @@ class LayoutSweepDeviceTest {
         return false
     }
 
+    /**
+     * 读界面树（config、children）一律放到主线程：Compose 读这些时会登记“谁读了哪些状态”，
+     * 测试线程读的同时主线程正好在排版，就报 Detected multithreaded access to SnapshotStateObserver（PR 202 云端碰到过）。
+     * 里面抛的错带回测试线程再抛，不能在主线程上直接崩掉 App。
+     */
+    private fun <T> onMain(f: () -> T): T {
+        var r: Result<T>? = null
+        inst.runOnMainSync { r = runCatching(f) }
+        return r!!.getOrThrow()
+    }
+
+    private fun treeRoots() = rule.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()
+
     private fun check(c: Config, page: String) {
+        val roots = treeRoots()
+        onMain { checkNodes(c, page, roots) }
+    }
+
+    private fun checkNodes(c: Config, page: String, roots: List<SemanticsNode>) {
         val dp = c.dpi / 160f
         val seen = HashSet<String>()
         fun once(kind: String, what: String, bad: Boolean) { if (seen.add(kind + what)) note(c, page, kind, what, bad) }
-        rule.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { root ->
+        roots.forEach { root ->
             val nodes = mutableListOf<SemanticsNode>().also { all(root, it) }
                 // 列表滚走后留着备用的旧节点、引导页没显示的那几页也在树里，没真正摆上屏幕的不算
                 .filter { it.layoutInfo.isPlaced && it.boundsInRoot.width > 0 && it.boundsInRoot.height > 0 }
@@ -224,7 +241,7 @@ class LayoutSweepDeviceTest {
             val texts = nodes.mapNotNull { n ->
                 val f = n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action ?: return@mapNotNull null
                 val r = mutableListOf<TextLayoutResult>()
-                rule.runOnIdle { f(r) }
+                f(r)
                 r.firstOrNull()?.let { n to it }
             }
             for ((n, r) in texts) {
@@ -259,6 +276,7 @@ class LayoutSweepDeviceTest {
             go(); shot(c, name); check(c, name)
         } catch (e: Throwable) {
             note(c, name, "没打开", (e.message ?: e.toString()).take(160), true)
+            report.append(e.stackTraceToString().lines().take(25).joinToString("\n", postfix = "\n") { "    $it" })
             runCatching { shot(c, name + "-fail") }
         }
     }
@@ -280,10 +298,15 @@ class LayoutSweepDeviceTest {
         page(c, "12-self-scrolled-up") {
             rule.onNodeWithTag(TAG_LIST).performTouchInput { swipeDown(startY = height * 0.3f, endY = height * 0.7f, durationMillis = 600) }
             rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
-            val jump = rule.onAllNodesWithTag(TAG_JUMP).fetchSemanticsNodes()
-            assertTrue("往回翻后没有出现“回到最新”", jump.isNotEmpty())
-            val list = rule.onNodeWithTag(TAG_LIST).fetchSemanticsNode().boundsInRoot
-            assertTrue("“回到最新”盖住了对话", !jump[0].boundsInRoot.overlaps(list))
+            val roots = treeRoots()
+            val (jump, list) = onMain {
+                val nodes = mutableListOf<SemanticsNode>().also { out -> roots.forEach { all(it, out) } }
+                fun at(tag: String) = nodes.firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == tag }?.boundsInRoot
+                at(TAG_JUMP) to at(TAG_LIST)
+            }
+            assertTrue("往回翻后没有出现“回到最新”", jump != null)
+            assertTrue("找不到对话列表", list != null)
+            assertTrue("“回到最新”盖住了对话", !jump!!.overlaps(list!!))
         }
         page(c, "13-menu") { tapDesc(tr("更多")) }
         // 顶栏自定义（用户 12-27）：换成自己挑的几个按钮、排好顺序后的样子；截完改回默认，不影响后面各页
@@ -326,7 +349,7 @@ class LayoutSweepDeviceTest {
         page(c, "33-photo") { open(page = "photo") }
         page(c, "34-file") { open(); menu(tr("翻译录音/视频")) }
         page(c, "40-settings") { open(); menu(tr("设置")) }
-        page(c, "40b-toolbar") { open(); menu(tr("自定义顶栏按钮")) }
+        page(c, "40b-toolbar") { open(); menu(tr("设置")); tap(tr("显示"), scroll = true); tap(tr("顶栏按钮"), scroll = true) }
         val subs = listOf(
             "语言管理" to "40a-languages", "对话与录音" to "41-talk", "显示" to "42-display", "朗读" to "43-speak", "翻译与词表" to "44-translate",
             "速度与模型" to "45-speed", "实时字幕" to "46-caption", "联网增强" to "47-online", "问题反馈" to "48-feedback", "关于" to "49-about",

@@ -205,7 +205,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: fast-models
-          key: fast-models-v1
+          key: fast-models-v2
       - name: 下载混元 1.8B 和快速小模型（原版 + 成人口语微调版，都是 App 下载的那几份）
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -213,6 +213,10 @@ jobs:
           for f in Hy-MT3-1.8B-Q4_K_M.gguf VoxNexus-MT-0.6B-Q4_0.gguf VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf; do
             [ -s "$f" ] || gh release download model-mirror -R ${{ github.repository }} -p "$f"
           done
+          # D-002JP：日→中专用小模型（App 的 ModelCatalog.MT_PLAMO，同一个下载地址）；取不到就按“App 没下载它”跑（照旧走小模型），报告里会写用没用上
+          f=plamo-3-translate-0.8b-Q4_K_M.gguf
+          [ -s "$f" ] || curl -fsSL --retry 5 -o "$f" "https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/resolve/main/$f" || rm -f "$f"
+          if [ -s "$f" ] && [ "$(head -c 4 "$f")" = "GGUF" ]; then echo "APP_PLAMO=build-host/mt_cli:fast-models/$f" >> "$GITHUB_ENV"; else echo "::warning::日语专用小模型没取到，日→中按没下载它跑"; fi
           ls -lh
       - name: 编译 mt_cli（混元，和 App 同一份推理代码）和 voxnexus-mt-cli（快速小模型）
         run: |
@@ -258,6 +262,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read   # 失败重跑时取上一次留下的“没过清单”
     timeout-minutes: 170   # E6 连续使用 30 分钟测试另加约 32 分钟（tests/ci/long-run-minutes.txt 设 0 即不跑）
     steps:
       - name: 清理磁盘空间（模拟器需要，须在安装 Java 之前）
@@ -287,11 +292,44 @@ jobs:
           path: models
           key: models-${{ hashFiles('tests/model_urls.txt', 'tests/ci/prepare_models.sh') }}
       - run: ./tests/ci/prepare_models.sh models
+      # D-002JP：日→中专用小模型。不预先放好的话 App 会在测试中途自己后台去下（573 MB），
+      # 下载和校验拖慢同时在跑的中英测试，日语那几条还会测到“下到一半”的状态。单独缓存，不动上面的大缓存。
+      - name: 缓存日语专用翻译小模型
+        uses: actions/cache@v4
+        with:
+          path: plamo-cache
+          key: plamo-3-translate-0.8b-q4km-v1
+      - name: 放好日语专用翻译小模型（文件名用 App 下载时的名字）
+        run: |
+          mkdir -p plamo-cache models/mt-plamo
+          f=plamo-cache/mt-plamo3-0.8b-q4km.gguf
+          U=$(grep -oP 'https://huggingface\.co/pfnet/plamo[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
+          [ -s "$f" ] || curl -fsSL --retry 5 -o "$f" "$U" || rm -f "$f"
+          if [ -s "$f" ] && [ "$(head -c 4 "$f")" = "GGUF" ]; then cp "$f" models/mt-plamo/; ls -l models/mt-plamo; else rmdir models/mt-plamo; echo "::warning::日语专用小模型没取到，模拟器里日→中按没下载它跑"; fi
       - name: 模拟器测试不需要泰语识别模型，删掉省空间
         run: rm -rf models/asr-th && df -h /
       - run: ./scripts/fetch-deps.sh
       - name: 编译模拟器版（x86_64）
         run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease -Pabis=x86_64
+      - name: 失败重跑时只跑上一次没过的（用户 12-28：别为一两项偶发把整轮重跑）
+        if: github.run_attempt > 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          ID: ${{ github.run_id }}
+          PREV: ${{ github.run_attempt }}
+        run: |
+          PREV=$((PREV - 1))
+          url=$(gh api "repos/$R/actions/runs/$ID/artifacts?name=device-carry-$PREV" --jq '.artifacts[0].archive_download_url // empty' || true)
+          [ -n "$url" ] || { echo "上一次没留下没过清单（没跑到模拟器），这次全跑"; exit 0; }
+          gh api "$url" > carry.zip && mkdir -p carry && unzip -o -q carry.zip -d carry || { echo "取清单失败，全跑"; rm -rf carry; exit 0; }
+          # 只有上一次跑到了头（最后一行“#完整”）才信这份清单；中途断了的（超时、模拟器挂了）还是全跑
+          if grep -q '^#完整' carry/device-failed.txt 2>/dev/null && grep -qv '^#' carry/device-failed.txt; then
+            grep -v '^#' carry/device-failed.txt > rerun-only.txt
+            echo "只重跑：" | tee -a "$GITHUB_STEP_SUMMARY"; cat rerun-only.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "上一次清单不完整或为空，这次全跑"
+          fi
       - name: 在模拟器上运行
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -300,7 +338,7 @@ jobs:
           arch: x86_64
           cores: 4
           ram-size: 8192M  # 第八批起中英、日语阶段 App 约 4–5 GB，6 GB 时不同测试轮流被系统按内存杀掉（不是闪退）
-          disk-size: 16G  # D-004E 加英语 Cohere Nano（518 MB，两份）。D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
+          disk-size: 18G  # D-002JP 加日语专用翻译小模型（573 MB，两份），16G 时复制到一半就满了。D-004E 加英语 Cohere Nano（518 MB，两份）。D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
@@ -320,6 +358,25 @@ jobs:
             selftest.json
             baseline-prof-candidate.txt
             profile-raw.txt.gz
+            shots/*.png
+      - name: 留给失败重跑用（没过清单 + 这次的报告文件）
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-carry-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: ignore
+          path: |
+            device-failed.txt
+            perf-power.json
+            perf-longrun.json
+            selftest.json
+            perf-results.json
+            perf-coldstart.json
+            perf-jank.json
+            perf-gfxinfo.txt
+            release-smoke.json
+            baseline-prof-candidate.txt
             shots/*.png
       - name: 截图上传到 ci-screenshots 发布页（方便查看界面）
         if: always()
