@@ -33,7 +33,8 @@ import app_chain as ac  # noqa: E402
 SR = 16000
 K2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
 LANG_ZH = {"hi": "印地语", "ms": "马来语", "lo": "老挝语", "zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语",
-           "vi": "越南语", "th": "泰语", "ru": "俄语"}
+           "vi": "越南语", "th": "泰语", "ru": "俄语", "es": "西班牙语", "pt": "葡萄牙语", "fr": "法语", "de": "德语",
+           "ar": "阿拉伯语", "id": "印尼语", "tl": "菲律宾语"}
 CHAR_LANGS = ("zh", "ja", "ko", "th", "lo")   # 按字算错误率（同 e2e_bench）
 DENOISE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models"
 # 降噪前端（sherpa-onnx OfflineSpeechDenoiser，16k）：名字 → 模型文件
@@ -491,6 +492,49 @@ def cands_for(lang, keys=None, group=None):
 
 
 # ---------------------------------------------------------------- 文本规范化 / 打分
+# 12-27 七种新语言（西葡法德阿印尼菲）统一写法，标准见 NEWLANG-STANDARD.md：
+# - 阿拉伯语同 Open Universal Arabic ASR Leaderboard：去元音符号和拉长线、أ إ آ ٱ→ا、ى→ي、ة→ه、阿拉伯-印度数字→0-9
+# - 德语 ß→ss（CallHome 等老转写用旧拼写 muß）；各语言撇号统一成 '
+# - 数字：两边都把阿拉伯数字写成该语言的词再比（参考有的写数字有的写词；带标点模型常直接出数字）。菲律宾语
+#   口语数字西班牙语/他加禄语/英语混用，num2words 也没有，数字原样比，报告里单列“含数字句”
+NEW7 = ("es", "pt", "fr", "de", "ar", "id", "tl")
+N2W_LANG = {"es": "es", "pt": "pt_BR", "fr": "fr", "de": "de", "ar": "ar", "id": "id"}
+AR_DIAC = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
+# 口头语（宽松分一栏去掉；主分不去）：参考里有的写“äh/euh/eh”有的不写，识别模型多数不出
+NEW7_FILLERS = {"es": {"eh", "em", "ehm", "mm", "mhm", "ah", "uh", "um", "este"},
+                "pt": {"é", "hã", "ahn", "eh", "uh", "hum", "hmm", "ah", "né"},
+                "fr": {"euh", "heu", "hum", "hmm", "ben", "bah", "ah", "oh", "eh", "hein"},
+                "de": {"äh", "ähm", "öh", "hm", "hmm", "mhm", "ah", "eh", "uh", "na"},
+                "ar": {"اه", "ااه", "امم", "مم", "يعني"},
+                "id": {"eh", "em", "hmm", "ehm", "ah", "nah", "kan", "sih", "deh", "dong"},
+                "tl": {"eh", "ah", "uh", "um", "hmm", "ano", "po", "ay"}}
+
+
+def norm_new7(s, lang):
+    s = s.replace("’", "'").replace("‘", "'").replace("`", "'")
+    if lang == "ar":
+        s = s.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+    if lang == "de":
+        s = s.replace("ß", "ss").replace("ẞ", "SS")
+    nl = N2W_LANG.get(lang)
+    if nl and re.search(r"\d", s):
+        s = re.sub(r"(\d)[.,](?=\d{3}\b)", r"\1", s)   # 1.000 / 1,000 千位分隔
+        try:
+            from num2words import num2words
+            s = re.sub(r"\d+", lambda m: " " + num2words(int(m.group()), lang=nl) + " ", s)
+        except (ImportError, NotImplementedError, OverflowError):
+            pass
+    if lang == "ar":   # 数字转成词之后再统一字母写法（num2words 出的词也带 ة/أ）
+        s = AR_DIAC.sub("", s)
+        s = re.sub("[أإآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه")
+    return s
+
+
+def relax_new7(words, lang):
+    f = NEW7_FILLERS.get(lang, set())
+    return [w for w in words if w not in f]
+
+
 def norm_text(s, lang):
     s = unicodedata.normalize("NFKC", s or "")
     if lang == "lo" and re.search(r"[\u0e00-\u0e7f]", s):   # 泰文输出按字母对应换写成老挝文再比
@@ -507,6 +551,8 @@ def norm_text(s, lang):
             pass
     if lang == "hi":
         s = s.replace("़", "").replace("ँ", "ं").replace("‌", "").replace("‍", "")
+    if lang in NEW7:
+        s = norm_new7(s, lang)
     s = s.lower()
     s = "".join(c if not unicodedata.category(c).startswith(("P", "S")) else " " for c in s)
     return re.sub(r"\s+", " ", s).strip()
@@ -1385,8 +1431,9 @@ def score_rows(rows, lang):
         d, i, s = ops(rw, hw)
         cd, ci, cs = ops(rc, hc)
         ws = wrong_script(r["hyp"]) if lang == "hi" else ""
-        if lang in ("ms", "en"):
-            rr, hh = (relax_ms(rw), relax_ms(hw)) if lang == "ms" else relax_en_pair(r["text"], r["hyp"])
+        if lang in ("ms", "en") or lang in NEW7:
+            rr, hh = ((relax_ms(rw), relax_ms(hw)) if lang == "ms" else relax_en_pair(r["text"], r["hyp"]) if lang == "en"
+                      else (relax_new7(rw, lang), relax_new7(hw, lang)))
             xd, xi, xs = ops(rr, hh)
             rx_ref, rx_err = len(rr), xd + xi + xs
         else:
