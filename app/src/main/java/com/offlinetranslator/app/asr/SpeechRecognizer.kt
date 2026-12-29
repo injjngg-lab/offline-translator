@@ -990,7 +990,9 @@ class SpeechRecognizer(
     private fun fixZh(text: String, lang: Lang, pack: ModelPack): String =
         // D-001W：各语言最后再纠一遍新词（写好的错写；中文按读音连声调都一样的，团拨→团播）
         // R87（用户 12-24）：中文里的数字最后统一显示成阿拉伯数字（三百块 → 300块），各模型、两档都做
-        ZhNumbers.out(lang, com.offlinetranslator.app.mt.NewWords.fixAsrText(fixBase(text, lang, pack), lang))
+        // 最后是各语言自己的后处理（语言模块 afterAsr，默认不改）
+        com.offlinetranslator.app.lang.Langs.of(lang).afterAsr(
+            ZhNumbers.out(lang, com.offlinetranslator.app.mt.NewWords.fixAsrText(fixBase(text, lang, pack), lang)))
 
     /** 小米普通话模型配的标点模型，和识别模型一起加载、一起放掉；打不开时只是没有标点 */
     private var zhPunct: ZhPunct? = null

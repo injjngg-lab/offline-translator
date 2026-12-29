@@ -39,6 +39,14 @@ jobs:
         run: ./scripts/fetch-deps.sh
       - name: 单元测试
         run: ./gradlew --no-daemon testDebugUnitTest
+      - name: 传出各语言行为快照（LangSnapshotTest 算的；重录用 tests/lang/fetch_snapshot.py，docs/lang/ADD-A-LANGUAGE.md）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lang-snapshot
+          path: app/build/lang-snapshot/
+          retention-days: 14
+          if-no-files-found: ignore
       - name: 设备测试代码能编译（免得慢测试开起来才发现编不过）
         run: ./gradlew --no-daemon compileDebugAndroidTestKotlin
       - name: 诊断上传自检（R71：凭据能写收件箱、不能写本仓库；单元测试加密的样例包传上去供开发者用私钥核对）
