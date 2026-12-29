@@ -891,6 +891,7 @@ class SpeechRecognizer(
         if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
         if (Lang.ZH !in langs) synchronized(turnLock) { turnSense?.close(); turnSense = null }
         if (cache.keys.none { it == ModelCatalog.ASR_ZH_XM.id }) { zhPunct?.close(); zhPunct = null }
+        if (cache.keys.none { it.substringBefore('@') == ModelCatalog.ASR_VI.id }) synchronized(viPunctLock) { viPunct?.close(); viPunct = null }
     }
 
     /** Whisper base 判断这段话是什么语言，返回 Whisper 的语言代码（如 "hi"、"ms"、"id"、"th"） */
@@ -994,7 +995,31 @@ class SpeechRecognizer(
     /** 小米普通话模型配的标点模型，和识别模型一起加载、一起放掉；打不开时只是没有标点 */
     private var zhPunct: ZhPunct? = null
 
+    /** 越南语 Zipformer 配的补标点模型（[ViPunct]），和识别模型一起加载、一起放掉；没下载或打不开时只是没有标点 */
+    private var viPunct: ViPunct? = null
+    /** 这次打开后试过加载、没成（文件坏了）：不再每句重试 */
+    private var viPunctFailed = false
+    private val viPunctLock = Any()
+
+    /** 标点模型下载好了就加载（识别模型先下好、标点包后到也能用上） */
+    private fun viPunctNow(): ViPunct? {
+        synchronized(viPunctLock) {
+            viPunct?.let { return it }
+            if (viPunctFailed || !models.isInstalled(ModelCatalog.PUNCT_VI)) return null
+            val m = models.findFile(ModelCatalog.PUNCT_VI) { it.name == "cun-capu.onnx" }
+            val v = models.findFile(ModelCatalog.PUNCT_VI) { it.name == "vocab.json" }
+            viPunct = if (m != null && v != null) ViPunct.load(m, v) else null
+            if (viPunct == null) {
+                viPunctFailed = true
+                Log.w("SpeechRecognizer", "越南语标点模型打不开，越南语识别结果不带标点")
+            }
+            return viPunct
+        }
+    }
+
     private fun fixBase(raw: String, lang: Lang, pack: ModelPack): String {
+        // D-001VN：越南语 Zipformer 的结果不带标点、全小写，翻译会把问句当陈述句、两句粘成一句
+        if (pack.id == ModelCatalog.ASR_VI.id && lang == Lang.VI && raw.isNotEmpty()) return viPunctNow()?.restore(raw) ?: raw
         // D-035L：小米的结果不带标点、英文全大写
         val text = if (pack.id == ModelCatalog.ASR_ZH_XM.id && raw.isNotEmpty()) ZhPunct.fixCase(raw).let { zhPunct?.punctuate(it) ?: it } else raw
         // 英语：口语钟点（640 → 6:40）、被拆开的常见专名（Chicago or Hare → Chicago O'Hare）
@@ -1164,6 +1189,7 @@ class SpeechRecognizer(
             zhPunct = models.findFile(pack) { it.name == "punct-vocab.txt" }?.let { ZhPunct.load(File(onnx("punct")), it) }
             if (zhPunct == null) Log.w("SpeechRecognizer", "中文标点模型打不开，普通话识别结果不带标点")
         }
+        if (pack.id == ModelCatalog.ASR_VI.id) viPunctNow()   // 趁加载识别模型一起备好，第一句不多等
         recThreads[rec] = nThreads
         viHot?.let { intimateHotwords[rec] = it }
         userHot?.let { userHotLang[rec] = it }
@@ -1567,6 +1593,7 @@ class SpeechRecognizer(
         lid = null
         zhPunct?.close()
         zhPunct = null
+        synchronized(viPunctLock) { viPunct?.close(); viPunct = null; viPunctFailed = false }
         synchronized(turnLock) { turnSense?.close(); turnSense = null }
     }
 }

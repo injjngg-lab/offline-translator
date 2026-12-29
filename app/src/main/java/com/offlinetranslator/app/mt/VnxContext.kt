@@ -10,7 +10,7 @@ import com.offlinetranslator.app.core.Lang
  * 盲评 316 句：整句意思对 +10.6 点；前文不相干时会带偏（−6 点），所以只带刚说过的（[Turn.fresh]）。
  * 与 tests/mt_big/run_eval.py 的 vnx_context 一致。
  */
-class VnxContext(val source: String, val target: String) {
+class VnxContext(val source: String, val target: String, val pairs: List<Pair<String, String>> = emptyList()) {
     companion object {
         const val MARK = "◆"
         /** 带着前文翻了几句（诊断包看） */
@@ -33,7 +33,7 @@ class VnxContext(val source: String, val target: String) {
                 line(s) to line(o)
             }
             if (pairs.isEmpty()) return null
-            return VnxContext(pairs.joinToString("") { it.first + " $MARK " }, pairs.joinToString(" ") { it.second + " $MARK" })
+            return VnxContext(pairs.joinToString("") { it.first + " $MARK " }, pairs.joinToString(" ") { it.second + " $MARK" }, pairs)
         }
 
         /** 只留本句：模型译完本句又接着写分隔符的，后面的不要 */

@@ -43,6 +43,8 @@ int main(int argc, char **argv) {
     if (const char *v = std::getenv("MT_NO_REUSE"); v && *v == '1') e.set_reuse_prefix(false);
     // MT_LEGACY_TEMPLATE=1：按 D-001M 以前的做法套对话模板（新旧对比用）
     if (const char *v = std::getenv("MT_LEGACY_TEMPLATE"); v && *v == '1') e.set_legacy_template(true);
+    // MT_RAW_PROMPT=1：提示词原样喂（候选模型的角色记号不是 llama.cpp 认得的那几家时，自己按模型卡拼）
+    if (const char *v = std::getenv("MT_RAW_PROMPT"); v && *v == '1') e.set_raw_prompt(true);
     // MT_TEMP=0：贪心解码（对照混元推荐的采样参数 temperature 0.7 / top_k 20 / top_p 0.6）
     if (const char *v = std::getenv("MT_TEMP"); v && *v) e.set_sampling(std::stof(v), 20, 0.6f);
     // MT_SLOTS=1：只留一份提示词缓存（对照按方向留两份的效果）
