@@ -1300,7 +1300,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(silence, (if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)).any { it == Lang.EN }) else 0f,
                 onEarlySegment = { samples -> if (session == listenSession) onEarlySegment(side, samples) },
                 // 边说边出草稿（R68）；手动结束方式结束才处理，不出
-                onDraft = if (take == null && settings.earlyPreview) { samples -> if (session == listenSession) onDraftAudio(side, samples, capture?.draftLead ?: FloatArray(0)) } else null,
+                onDraft = if (take == null && settings.earlyPreview) { samples -> if (session == listenSession) onDraftAudio(side, samples) } else null,
                 // 长段先切门槛（D-008H）：知道谁在说就按他的语言，自动判断时两种语言都算
                 longCutSeconds = AudioCapture.longTurnCutSeconds(
                     if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)),
@@ -1593,7 +1593,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 原来前面有话在排队、在识别翻译时草稿一律让路。长段话每几秒切出一段，手机上处理一段（整轮重识别 + 翻译）要好几秒，
      * 于是第二段起草稿几乎总被挡住或做到一半作废，只有第一段边说边出。现在草稿不看前面忙不忙，照出（见 [DraftRules]）。
      */
-    private fun onDraftAudio(side: Side?, samples: FloatArray, lead: FloatArray = FloatArray(0)) {
+    private fun onDraftAudio(side: Side?, samples: FloatArray) {
         if (!draftsOpen) { diagDraftSkip("closed"); return }   // 收音已经停了：晚到的草稿没有准确版来收，不能上屏
         val epoch = draftEpoch.get()
         // 上一段的草稿还占着位置（多半在排队等识别器，轮到时发现那段已经切走就不认了）：不挡这一段的第一拍（D-005D）。
@@ -1607,7 +1607,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         draftStats.getOrPut(epoch) { DraftStat(System.nanoTime() / 1_000_000 - samples.size * 1000L / AudioCapture.SAMPLE_RATE, speechStartMs) }.tries++
         scope.launch(Dispatchers.Default) {
             try {
-                runDraft(side, samples, epoch, halt, lead)
+                runDraft(side, samples, epoch, halt)
             } catch (e: Throwable) {
                 rethrowIfStopped(e)   // 草稿出错不影响正式流程
             } finally {
@@ -1767,10 +1767,10 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private fun draftAlive(epoch: Int, halt: Int) = DraftRules.alive(epoch, draftEpoch.get(), halt, draftHalt.get())
 
-    private suspend fun runDraft(side: Side?, samples: FloatArray, epoch: Int, halt: Int, lead: FloatArray) {
+    private suspend fun runDraft(side: Side?, samples: FloatArray, epoch: Int, halt: Int) {
         val tD = System.nanoTime()
         var fresh = 0
-        val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples, { n -> fresh = n }, lead) { draftAlive(epoch, halt) } }
+        val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples, { n -> fresh = n }) { draftAlive(epoch, halt) } }
         else if (telling) recognizer.recognizeDraftEither(settings.myLang, settings.partnerLang, samples, autoHint(), { n -> fresh = n }) { draftAlive(epoch, halt) } ?: return
         else if (settings.qualityTier == QualityTier.HIGH) return   // 自动判断语种要用正式模型，高质量档太慢，不出草稿
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint(), draft = true)

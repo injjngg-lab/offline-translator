@@ -26,17 +26,6 @@ object FreshTail {
         return units(tokens.asList(), lang) - units(tokens.asList().subList(0, keep), lang)
     }
 
-    /**
-     * 连同前面一截声音一起听的（D-014D）：只留 [from] 秒以后的字。切口上的词按它从哪开始算，开头在前面的归上一段，后半截也不留；
-     * 切口落在静音正中，时刻一格 0.04 秒，放宽一格。
-     */
-    fun after(tokens: Array<String>, times: FloatArray, from: Float, lang: Lang): String {
-        if (times.size != tokens.size) return ""
-        var i = tokens.indices.firstOrNull { times[it] >= from - 0.04f } ?: return ""
-        if (lang.code !in LiveCaption.CHAR_LANGS) while (i > 0 && i < tokens.size && tokens[i].firstOrNull() !in WORD_START) i++
-        return tokens.asList().subList(i, tokens.size).joinToString("").replace('▁', ' ').trim()
-    }
-
     private fun units(tokens: List<String>, lang: Lang): Int =
         LiveCaption.tokens(tokens.joinToString("").replace('▁', ' ').trim(), lang.code).count { LiveCaption.key(it).isNotEmpty() }
 

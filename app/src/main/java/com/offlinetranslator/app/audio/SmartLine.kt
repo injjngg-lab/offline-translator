@@ -64,8 +64,6 @@ class SmartLine(
     private val onOpen: () -> Unit, private val onPiece: (SmartPiece) -> Unit, private val onClosed: () -> Unit,
     /** 正在说的这段到目前为止的录音，每半秒一次 */
     private val onDraft: ((FloatArray) -> Unit)?,
-    /** 紧接着那一拍草稿可以多带的前面一截声音，没有就是空（见 [lead]） */
-    private val onLead: (FloatArray) -> Unit = {},
     /** 按住说话：第一句从录音开头补起 */
     fromStart: Boolean,
     /** 停顿处只听声音判断说完没有（中文，[com.offlinetranslator.app.cut.TurnSense]）：不用识别。null = 没下载，照旧看文字 */
@@ -164,28 +162,13 @@ class SmartLine(
         // 说满 3.5 秒后切段自己每半秒要看一次草稿，和屏幕上的草稿用同一截录音（识别一次、两边用）；它没空时才单独出
         if (cutter.drafting && sinceDraft < RATE) return
         val x = slice(cutter.open, history.fed / RATE.toDouble())
-        if (x.size >= RATE / 2) {
-            sinceDraft = 0
-            onLead(lead(at(cutter.open), history.fed))
-            onDraft.invoke(x)
-        }
-    }
-
-    /**
-     * 这一拍草稿可以多带的前面一截声音（D-014D），先交给 onLead，紧跟着交 onDraft。连着说话切开后，新一段从切口开始听，头几个词没有前文，
-     * 英语常听错、过一会儿又改回来。只给英语（草稿模型小，多花的识别量少）、紧接着上一段的、段头 [LEAD_UNTIL] 秒内；
-     * 再往后和切段共用同一次识别，不带。
-     */
-    private fun lead(open: Long, now: Long): FloatArray {
-        val near = lastEnd >= 0 && kotlin.math.abs(open - lastEnd) < RATE / 20
-        if (kit.lang != "en" || two != null || !near || now - open > RATE * LEAD_UNTIL) return NONE
-        return history.slice(maxOf(open - RATE * DRAFT_LEAD_TENTHS / 10, history.fed - RATE * HISTORY_SECONDS, 0L), open) ?: NONE
+        if (x.size >= RATE / 2) { sinceDraft = 0; onDraft.invoke(x) }
     }
 
     private fun ask(a: SmartCut.Ask) {
         val x = slice(a.from, a.to)
         if (x.size < RATE / 10) { done.add(Answer(a, null)); return }
-        if (a.kind == SmartCut.Kind.DRAFT && onDraft != null) { sinceDraft = 0; onLead(NONE); onDraft.invoke(x) }
+        if (a.kind == SmartCut.Kind.DRAFT && onDraft != null) { sinceDraft = 0; onDraft.invoke(x) }
         if (a.kind == SmartCut.Kind.PAUSE && listener != null) listener.execute {
             if (cutter.stale(a)) { done.add(Answer(a, null)); return@execute }
             val z = runCatching { turn?.invoke(x) }.getOrNull()
@@ -315,9 +298,6 @@ class SmartLine(
         const val BEFORE_SECONDS = 3
         private const val AFTER_SECONDS_X2 = 3
         private const val LEAD_TENTHS = 7
-        private val NONE = FloatArray(0)
-        private const val DRAFT_LEAD_TENTHS = 15
-        private const val LEAD_UNTIL = 3
         private const val TEXT_TAIL = 0.15
         private const val SETTLE_MS = 100
         private const val SURE_SECONDS = 3
