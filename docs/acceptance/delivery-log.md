@@ -5414,3 +5414,11 @@
 - 交付物：一键自测最后加一步（diag/MicSourceProbe）：轮流用 VOICE_RECOGNITION、MIC、UNPROCESSED（手机声明支持才测）、CAMCORDER、VOICE_COMMUNICATION 收音，每种先静 0.6 秒量底噪，再用扬声器放同一段内置录音（最多 4 秒）边放边录，记人声、峰值、底噪、信噪比、实际用的麦克风、媒体音量；写进 selftest.json 的 mic_sources，diag_report.py 出“收音源对比”表。安卓不让普通 App 同一时刻开两路收音，所以是轮流、同一段录音同一音量，彼此可比。只记录，不改 App 正在用的收音源。
 - 对应：R71（诊断）、R103（真机数据定参数）。
 - 通过条件：编译 + 单元测试过（MicSourceProbeTest：人声/底噪/峰值算对、无声给底值、UNPROCESSED 只在支持时测）；i18n_check 过；真机装上后一键自测上传，报告里能看到每种收音源一行数字（待真机确认）。
+
+## D-002DC 2026-12-29 · 各语言代码互相独立：第二批搬迁（越泰老日韩的公共分支进各自模块）（让各语言代码互相独立 / claude/project-thread-cn9rfq）
+
+- 对应需求：R120（各语言解耦、改加删一种不牵动别的；搬完原有语言不变差）。
+- 交付物：LangModule 新增 8 个钩子（openSeconds、noSpaces、joinWithoutSpace、charsPerUnit、negation、atomicNegation、finishMt、formalityNote、greeting），把 core/TurnWindow.kt（整轮窗口、按字对齐、否定词把关、译文拼接、截结尾）和 mt/Translators.kt（译文收尾里的老挝换写、口气提示、预热招呼、翻译上文截断）里写死的越泰老日韩中英俄分支搬进各语言模块；公共代码按语言分支 490 → 446 处（基线随之改小，--force 是因为 PR 218 之后合进来的第九～十一批在别的文件加了分支，不是这批加的）。
+- 通过条件：① 行为不变：LangSnapshotTest 11 种语言快照逐项一致；新加 LangModulesTest.batch2ValuesUnchanged 把搬过去的值和原来写死的逐项比；TurnWindowTest 原有用例（含泰语两条否定词）照过。② 用户 12-29：“弄好以后之前的语言确保没问题，表现没变差”“日英中可以测试高质量档不能出问题”→ 完整测试：快速档翻译回归、真实模型、模拟器全过。
+- 门禁：G-unit、G-lang、G-realmodel、G-emulator、快速档回归、G-ui-zh。
+- 门禁证据：待填。

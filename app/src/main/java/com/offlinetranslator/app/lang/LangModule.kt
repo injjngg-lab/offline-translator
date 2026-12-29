@@ -1,7 +1,10 @@
 package com.offlinetranslator.app.lang
 
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.asr.ZhNumbers
 import com.offlinetranslator.app.core.PauseDefaults
+import com.offlinetranslator.app.core.TurnWindow
+import com.offlinetranslator.app.mt.CjkPunct
 
 /**
  * 一种语言自己的那一块（用户 12-29：“注意各语言直接解耦，考虑之后的更改，维护，免得麻烦”）。
@@ -30,6 +33,26 @@ interface LangModule {
     /** 停顿多久算说完的默认值（R67，按母语者句内停顿量的；设置里可改） */
     val pauseSeconds: Float get() = PauseDefaults.FALLBACK
 
+    /** 整轮重识别的窗口最多几秒（D-001JP 等：量过“短窗更好”的语言用 [TurnWindow.SHORT_OPEN_SECONDS]） */
+    val openSeconds: Int get() = TurnWindow.MAX_OPEN_SECONDS
+
+    // ── 文字写法 ──────────────────────────────────────────────────
+
+    /** 词之间不写空格、按字对齐的语言（中日泰老）：切口文字去重、重识别把关按字比 */
+    val noSpaces: Boolean get() = false
+
+    /** 两段译文直接接、不空格（中日）。泰语虽不写空格，句与句之间仍空一格（R96） */
+    val joinWithoutSpace: Boolean get() = false
+
+    /** 只留结尾若干“单位”时，一个单位按几个字符截（中日泰 1、老挝 3）；null = 按空格分的词截 */
+    val charsPerUnit: Int? get() = null
+
+    /** 否定词（重识别把关：否定词被改掉的地方换回旧的）；null = 不查 */
+    val negation: Regex? get() = null
+
+    /** 按字对齐时不能拆开的否定词（正则里的几个选项，如“ません|ない”）；只对 [noSpaces] 的语言有用 */
+    val atomicNegation: String? get() = null
+
     // ── 识别 ──────────────────────────────────────────────────────
 
     /** 识别结果最后一道、只属于本语言的后处理（补标点、统一写法、数字写法等）。公共的新词纠回、中文数字统一已在前面做过 */
@@ -42,6 +65,15 @@ interface LangModule {
 
     /** 本语言作译文、翻完显示前的整理（标点、写法、残留外文换写）。src 是原文，from 是原文语言 */
     fun afterMt(out: String, src: String, from: Lang): String = out
+
+    /** 本语言作译文的最后一道（整句和逐段都走）：默认中文数字统一（R87）+ 中日全角标点（[CjkPunct]），别的语言两者都不动 */
+    fun finishMt(out: String): String = CjkPunct.fix(lang, ZhNumbers.out(lang, out))
+
+    /** 中文→本语言时，设置里“口气”选礼貌/随意要在提示词里加的一句（日韩有敬体/简体之分），空 = 不加 */
+    fun formalityNote(formality: String): String = ""
+
+    /** 预热打分小模型用的一句招呼（要是本语言的文字），null = 用 Hello */
+    val greeting: String? get() = null
 
     // ── 朗读 ──────────────────────────────────────────────────────
 
