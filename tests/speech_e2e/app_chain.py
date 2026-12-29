@@ -315,9 +315,32 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     if d.name == M_ZIP_VI:
         _split.add(id(rec))
         _vn_check.add(id(rec))
+        _load_vi_punct(d)
     if d.name == M_CHAOPHRAYA_TH and TH_SPACE_ON:
         _th_space.add(id(rec))
     return rec
+
+
+# 越南语补标点（D-001VN，App: asr/ViPunct + ModelCatalog.PUNCT_VI）：CunCAPU，和识别模型放同一目录；没有就现下，下不到就不补（和 App 没下载时一样）
+VI_PUNCT_URL = "https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b"
+VI_PUNCT_ON = os.environ.get("E2E_VI_PUNCT", "1") != "0"   # 设 0 可以量“不补标点”的对照
+_vi_punct = None
+
+
+def _load_vi_punct(d):
+    global _vi_punct
+    if _vi_punct is not None or not VI_PUNCT_ON:
+        return
+    try:
+        import urllib.request
+        for name in ("cun-capu.onnx", "vocab.json"):
+            if not (d / name).exists():
+                (d / name).write_bytes(urllib.request.urlopen(f"{VI_PUNCT_URL}/{name}", timeout=600).read())
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "punct"))
+        import cuncapu
+        _vi_punct = cuncapu.Capu(d)
+    except Exception as e:   # noqa: BLE001
+        print(f"越南语标点模型没取到，越南语结果不补标点：{type(e).__name__}", file=sys.stderr)
 
 
 _vn_check = set()   # 越南语快速档识别器（App: recognizeGated 里 pack == ASR_VI 才查 VnGhost）
@@ -1669,6 +1692,8 @@ def _post(text, lang, pack, ctx_hot=False):
         text = zh_punct.fix_case(text)
         text = _punct.segment(text) if _punct else text
     t = cleanup(text, lang)
+    if lang == "vi" and pack == M_ZIP_VI and t and _vi_punct is not None:   # App: SpeechRecognizer.fixBase → ViPunct.restore
+        return _vi_punct.restore(t.lower())
     if lang == "en":
         return english_fix(t)
     if lang == "zh" and pack == M_XASR_ZH:   # X-ASR 的中文标点后面带空格（“关系， 然后”），中文字和中文标点旁边的空格去掉
