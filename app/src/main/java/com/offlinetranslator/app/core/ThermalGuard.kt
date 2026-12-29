@@ -78,7 +78,4 @@ object ThermalGuard {
 
     /** 是不是在降档 */
     fun throttling(): Boolean = warm()
-
-    /** 实验用（会撤回） */
-    fun draftStepFactor(): Int = if (now() >= 2) 2 else 1
 }
