@@ -492,6 +492,16 @@ cand("pt-fastconf", ["pt"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-transduc
      "NVIDIA FastConformer 葡语 RNN-T（115M，带标点，sherpa 官方转换），CC-BY-4.0", dir="fastconf-pt", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
 cand("pt-parakeet3-br", ["pt"], "nemo_tdt", "hf:joaorura/parakeet-tdt-0.6b-v3-ptBR-sherpa-onnx-int8", {"pt": "pt-a"},
      "Parakeet TDT 0.6B v3 巴西葡语微调（TAGARELA 播客口语，第三方 sherpa int8），CC-BY-4.0", dir="parakeet3-ptbr", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+# 12-29 用户问“没有更好的专有识别模型吗”后补搜到的专用模型（都是 onnx-asr 格式，先比准确率，明显更好再转成 App 能读的格式）
+cand("es-parakeet11b-cv", ["es"], "onnx_asr", "hf:OpenVoiceOS-Model-Exports/parakeet-rnnt-1.1b-cv17-es-ep18-1270h-onnx", {"es": "es-a"},
+     "projecte-aina Parakeet RNN-T 1.1B 西语（Common Voice 17 训 1270 小时，第三方 onnx int8，1.1 GB），CC-BY-4.0", dir="parakeet11b-es",
+     model="nemo-conformer-rnnt", inc=[r"\.int8\.onnx$", r"^vocab\.txt$", r"^config\.json$"])
+cand("pt-parakeet3-br30", ["pt"], "onnx_asr", "hf:alefiury/parakeet-tdt-v3-ptBR-30s-onnx", {"pt": "pt-a"},
+     "Parakeet TDT 0.6B v3 巴西葡语微调 30 秒版（自报 11 个巴西葡语集平均词错 10.8%、口语 12.9%，onnx int8），CC-BY-4.0", dir="parakeet3-br30",
+     model="nemo-conformer-tdt", inc=[r"\.int8\.onnx$", r"^vocab\.txt$", r"^config\.json$"])
+cand("pt-parakeet06-yv", ["pt"], "onnx_asr", "hf:OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx", {"pt": "pt-a"},
+     "Parakeet TDT 0.6B 葡语微调（yuriyvnv，第三方 onnx int8），CC-BY-4.0", dir="parakeet06-pt-yv",
+     model="nemo-conformer-tdt", inc=[r"\.int8\.onnx$", r"^vocab\.txt$", r"^config\.json$"])
 for _l in ("es", "pt"):   # 法德线找到的两个新候选，西葡也在它们支持的语言里，一起比
     cand(f"{_l}-psy250", [_l], "nemo_tdt", "hf:rzrmayur/sherpa-onnx-transcribepsy-250m-eu-sub-int8", {_l: f"{_l}-a"},
          "Tether TranscribePsy 250M EU-sub（Parakeet v3 剪枝蒸馏，8 种欧洲语言，第三方 sherpa int8），Apache-2.0", dir="psy250",
