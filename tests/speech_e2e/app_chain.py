@@ -82,11 +82,11 @@ TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU,
-                 "es": M_PARAKEET_V3, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3},
+                 "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de"},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ,
-             "es": M_PARAKEET_V3, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3},
-}
+             "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de"},
+}   # D-001SP：西、葡两档 Cohere 2.0 Nano（App: lang/es/EsModule.asrPack、lang/pt/PtModule.asrPack）
 if TINY_ON:   # 韩语高质量档主模型仍写大号 Cohere（吵时用），安静时 TinyASR 在下面 QUIET_TIER
     ASR_PACKS["standard"].update(ko=M_TINY_KO, lo=M_TINY_LO)
     ASR_PACKS["high"].update(lo=M_TINY_LO)
@@ -122,7 +122,9 @@ HF_CANDS["cohere2nano-en"] = "Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8
 # 越 Zipformer 10.3/21.4/34.8 → Cohere 10.8/13.1/26.0（安静时不如 Zipformer，所以只在吵时用）
 HF_CANDS["cohere2-ko"] = HF_CANDS["cohere2-vi"] = HF_CANDS["cohere2-en"]
 HF_CANDS["cohere2nano-ko"] = "Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8"
-COHERE_HF_CANDS = {"cohere2-en", "cohere2-ko", "cohere2-vi", "cohere2nano-ko", "cohere2nano-en"}
+HF_CANDS["cohere2nano-es"] = HF_CANDS["cohere2nano-pt"] = HF_CANDS["cohere2nano-ko"]   # D-001SP 西、葡
+HF_CANDS["cohere2nano-fr"] = HF_CANDS["cohere2nano-de"] = HF_CANDS["cohere2nano-ko"]   # D-001FD 法、德
+COHERE_HF_CANDS = {"cohere2-en", "cohere2-ko", "cohere2-vi", "cohere2nano-ko", "cohere2nano-en", "cohere2nano-es", "cohere2nano-pt", "cohere2nano-fr", "cohere2nano-de"}
 HF_INC_COHERE = [r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"]
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
 
@@ -1128,7 +1130,8 @@ _smart = {}
 def draft_pack(lang):
     """ModelCatalog.draftAsrPackFor（切段要的快识别用它）"""
     # 英语标准档这里登记的是吵时用的大号，草稿一直是小的；中文草稿固定用 SenseVoice，不跟着正式识别换（PR 166 要换小米模型）
-    return {"en": "voxnexus-en", "zh": M_SENSEVOICE}.get(lang) or pack_for(lang, "standard")
+    # 葡法德正式识别是 Cohere Nano（给不出词的时刻），草稿用 Parakeet v3（PtModule / FrModule / DeModule.draftAsrPack）
+    return {"en": "voxnexus-en", "zh": M_SENSEVOICE, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3}.get(lang) or pack_for(lang, "standard")
 
 
 def _words(rec, wav):

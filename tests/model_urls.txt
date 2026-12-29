@@ -74,3 +74,4 @@ tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e92
 tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/web/lexicon.txt.gz
 tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/web/letters.onnx
 turn-zh	https://github.com/injjngg-lab/offline-translator/releases/download/turn-zh-1/turnsense-v1.int8.onnx
+asr-es-fastconf	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8.tar.bz2

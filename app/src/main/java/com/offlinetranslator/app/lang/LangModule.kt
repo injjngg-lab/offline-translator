@@ -2,6 +2,8 @@ package com.offlinetranslator.app.lang
 
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.PauseDefaults
+import com.offlinetranslator.app.core.QualityTier
+import com.offlinetranslator.app.model.ModelPack
 
 /**
  * 一种语言自己的那一块（用户 12-29：“注意各语言直接解耦，考虑之后的更改，维护，免得麻烦”）。
@@ -31,6 +33,21 @@ interface LangModule {
     val pauseSeconds: Float get() = PauseDefaults.FALLBACK
 
     // ── 识别 ──────────────────────────────────────────────────────
+
+    /**
+     * 本语言自己选的识别主模型（按档位）；null = 用 ModelCatalog.asrPackFor 的公共表。
+     * 几种语言共用的模型包只在 ModelCatalog 定义一次，这里只引用（用户 12-29：“可以共用的资源，别重复复制”）。
+     */
+    fun asrPack(tier: QualityTier): ModelPack? = null
+
+    /**
+     * 边说边出草稿和按意思切段用的快识别模型；null = 和标准档主模型同一个。主模型给不出每个词的时刻（Cohere 系）时要填一个能给的，
+     * 不然草稿只能排在正式识别后面、按意思切段也用不了。会跟着这种语言一起下载。
+     */
+    fun draftAsrPack(): ModelPack? = null
+
+    /** Cohere Transcribe 系识别模型的 language 参数（本语言在它支持的语言里、又选了它时填）；null = 公共表 */
+    val cohereLang: String? get() = null
 
     /** 识别结果最后一道、只属于本语言的后处理（补标点、统一写法、数字写法等）。公共的新词纠回、中文数字统一已在前面做过 */
     fun afterAsr(text: String): String = text
