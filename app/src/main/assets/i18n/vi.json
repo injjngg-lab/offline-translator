@@ -1356,8 +1356,16 @@
  "翻回去看看": "Dịch ngược để kiểm tra",
  "收起翻回的意思": "Ẩn bản dịch ngược",
  "没翻出来，请再点一次": "Không dịch ngược được, hãy chạm lại",
+ "需下载": "Cần tải",
+ "量识别用几个线程最省电…": "Đang đo số luồng nhận dạng tiết kiệm nhất…",
  "语音识别：老挝语没听出字时再听一遍用": "Nhận dạng giọng nói: tiếng Lào (nghe lại khi không nhận ra chữ)",
  "模型许可见作者页面（Phonepadith/stt_laos_fastconformer_transducer_large），仅记录": "Giấy phép mô hình xem trang tác giả (Phonepadith/stt_laos_fastconformer_transducer_large), chỉ ghi nhận",
  "语音识别：多语言（NVIDIA Parakeet TDT 0.6B v3）": "Nhận dạng giọng nói: đa ngôn ngữ (NVIDIA Parakeet TDT 0.6B v3)",
- "语音识别：西班牙语 · 快速草稿（NVIDIA FastConformer）": "Nhận dạng giọng nói: Tiếng Tây Ban Nha · Bản nháp nhanh (NVIDIA FastConformer)"
+ "语音识别：西班牙语 · 快速草稿（NVIDIA FastConformer）": "Nhận dạng giọng nói: Tiếng Tây Ban Nha · Bản nháp nhanh (NVIDIA FastConformer)",
+ "这句有问题…": "Câu này có vấn đề…",
+ "记下了，上传诊断数据时会一起带上": "Đã ghi lại. Sẽ gửi kèm khi bạn tải dữ liệu chẩn đoán lên.",
+ "识别错了": "Nghe sai",
+ "翻译错了": "Dịch sai",
+ "漏了话": "Bỏ sót lời nói",
+ "太慢了": "Quá chậm"
 }

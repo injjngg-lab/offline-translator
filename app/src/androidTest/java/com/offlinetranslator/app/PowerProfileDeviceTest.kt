@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger
  *  3. 连续对话、两人一来一回说（中文、英语各一句，中间停 2.5 秒）——真正干活时；
  *  3b. 同样说话但关掉诊断录屏和原始录音（正式版应默认关，量它们各占多少）；
  *  3c. 同 3b，但识别线程按改前做法空转等活（OrtTuning.noSpin=false），对比省电和快慢；
- *  3d. 同 3b，但当成手机发热到中等（ThermalGuard.forced=2），草稿 1 秒一次。
+ *  3d. 同 3b，但当成手机快热了（ThermalGuard.forced=2）：12-28 起动作改成英语吵时草稿只用小模型、刷新不放慢（D-010S）。
  * 资源使用（用户 12-27 追加“优化资源使用”）：每段末尾记内存 PSS 和线程数。
  * 结果写到 files/ci/perf-power.json（CI 取回到 perf-power.json），每轮对比；只记录不卡门槛。
  */
@@ -212,13 +212,13 @@ class PowerProfileDeviceTest {
                         c.reloadRecognizers()
                     }
                     Thread.sleep(2000)
-                    // 3d 和 3b 一样，但当成手机热到“中等”：草稿 1 秒一次（D2 发热降档），看省多少
+                    // 3d 和 3b 一样，但当成手机快热了：英语吵时草稿只用小模型（D-010S 提前防热），看省多少
                     com.offlinetranslator.app.core.ThermalGuard.forced = 2
                     try {
                         c.clear()
                         AudioCapture.testFeed = feedOf(talkPcm)
                         sc.onActivity { c.setContinuous(true) }
-                        phases += measure("3d 同 3b、当成手机发热（草稿 1 秒一次）", sc, 120)
+                        phases += measure("3d 同 3b、当成手机发热（草稿只用小模型）", sc, 120)
                         sc.onActivity { c.setContinuous(false) }
                     } finally {
                         com.offlinetranslator.app.core.ThermalGuard.forced = null

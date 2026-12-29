@@ -91,9 +91,12 @@ class LiveDraft(
     /** 下一步要翻的：[fixed] = 新说完的小半句（翻完用 [putFixed]），[tail] = 没说完的尾巴（用 [putTail]）；没有就空 */
     class Todo(val fixed: List<String>, val tail: String, val aligned: String = "")
 
-    /** 喂一次重识别结果；返回要翻什么。原文没变长、也没有新小半句时尾巴为空（不白翻） */
-    fun feed(text: String): Todo {
-        source = agree.feed(text).first
+    /**
+     * 喂一次重识别结果；返回要翻什么。原文没变长、也没有新小半句时尾巴为空（不白翻）。
+     * [settled]：拿去翻的只看这截（发热方案 A：吵时英语草稿 Nano 核过的那截，后面小模型的尾巴只显示不翻）；默认整段。
+     */
+    fun feed(text: String, settled: String = text): Todo {
+        source = agree.feed(settled).first
         // 只涨不缩（D-030L，真机录屏 172 秒里已显示的字缩回去 25 次）：这次识别比屏幕上的短（常是末尾几个词这一拍没认出来），
         // 先留着上一次的，最多留 [HOLD] 拍（约 1 秒）；还是短就认它（说话人确实改口了，或上一次多认了）
         val now = pin(text.trim())
@@ -105,7 +108,7 @@ class LiveDraft(
         }
         if (aligning) {
             // I2：原文每多 [ALIGN_STEP] 个字/词才再问一次（没长就不白翻，省电）
-            before = text
+            before = settled
             val n = units(source)
             if (n < ALIGN_MIN || n - alignAsked < alignStep) return Todo(emptyList(), "")
             alignAsked = n
@@ -114,9 +117,9 @@ class LiveDraft(
         if (steady) {
             // 只看已经交出去的话之后的部分，连着两次识别一致的开头才算定下来（D-028L）。原来要整段从头一致：
             // 长段里识别每次都会回头改前面一两个词，“一致的开头”就卡住不长，真机上中文最长 17 秒不动
-            val cur = LiveCaption.tokens(restAfter(text, handed), from.code)
+            val cur = LiveCaption.tokens(restAfter(settled, handed), from.code)
             val n = LiveCaption.agree(LiveCaption.tokens(restAfter(before, handed), from.code), cur).second
-            before = text
+            before = settled
             val piece = steadyPiece(cur.subList(0, n).joinToString("").trim())
             if (piece.isEmpty()) return Todo(emptyList(), "")
             takenUnits += units(piece)
@@ -138,7 +141,7 @@ class LiveDraft(
         takenUnits += fresh.sumOf { units(it) }
         if (eager) {
             // 紧跟：尾巴不等两次一致，直接拿这一次识别里已固定部分之后的话去翻（更早出，但淡色部分更会变）
-            val raw = rawTail(text, fixedSource.sumOf { units(it) } + takenUnits)
+            val raw = rawTail(settled, fixedSource.sumOf { units(it) } + takenUnits)
             val n = units(raw)
             val go = n >= maxOf(1, clauseUnits / 2) && n != tailUnits
             if (fresh.isNotEmpty() || go) tailUnits = if (go) n else 0
