@@ -4951,3 +4951,15 @@
   5. 核对朗读、语种判断、语言下载删除对阿拉伯语正常（看代码 + 现有单测）。
 - 资料与取舍：见 `roadmap.md`“三之〇AR、阿拉伯语全链路（D-001AR）”一节。
 - 门禁：`check_gates.py` 算出的 G-unit、G-mirror、G-model、G-device、G-general、G-lang、G-perf、G-ui-zh、G-speech-e2e、G-apk（清单里一大半是因为分支里带着“各语言互相独立”PR 218 的改动）。
+- 结果与证据（12-29）：
+  1. 题目 360 句已入库；逐句判读记录 `test-records/ar-d001ar/mt-dialogue-*.jsonl.gz`、`mt-dialogue-judge.json`。
+  2. 改写：95 句台词关键信息 22/35 → 只改数字 30/35 → 加高频词 31/35，没有新改坏的（`mt-keys95-before/after.json`）。360 句阿→中整句意思错 53/180 → 35/180（标准语 0/36 不变；海湾 14/45、埃及 19/54、黎凡特 20/45 → 合计修好 21、前文波动新错 3）；中→阿 27/180（改写不碰这个方向）；不带前文 67/180，保持带前 2 句。Python↔Kotlin：508 句期望值（改写 204 句）和 3448 句真实识别结果/参考本机逐句一致，云端 `ArSpokenTest` 通过（G-mirror arspoken）。报告 `report-mt-ar-d001ar.md`。
+  3. 否定词、预热句、草稿断句标点、我的词表：`ArModuleTest`、`LiveDraft` 相关单测通过（云端“编译安装包 + 单元测试”，提交 731550db）。耦合检查 450（基线 449，多出的一处是我的词表 `WORD_LANGS` 加阿拉伯语，搬迁时由解耦线收走）。
+  4. 识别选型（`report-asr-ar-std-d001ar.md`、`report-asr-ar-hq-d001ar.md`，本机 3 线程，干净录音）：
+     - 标准档 全量 2226 句：Cohere 2.0 Nano 总词错 26.2%（字 8.9）、日常口语 11.3、fleurs 5.3、commonvoice 7.8、空结果 0、实时率 0.160；Omnilingual 300M 50.3%（19.3）/ 37.9 / 24.3 / 36.1、空结果 2、0.204。各语料 Nano 都低 → **标准档换 Nano**（和英语、韩语同一份包，已装的不再下）。
+     - 高质量档 同题 600 句（各语料 50 句）：Cohere 2B 34.2%（11.0）、日常口语 12.0、实时率 0.242；Nano 37.7 / 12.0 / 0.176；Omnilingual 1B 51.6 / 25.3 / 0.324 → **高质量档换 Cohere 2B**（`AR_USE_COHERE=true`，和英/韩高质量档同一份；2B 加载崩过或报错时退回 Nano，没下完时先用 Nano）。
+     - 评测脚本坑：Cohere 解阿拉伯语时 `result.tokens` 报 UnicodeDecodeError 会整句丢（Nano 首跑丢 16 句），`hims_asr.py` 加 `_ntok` 后 0 丢句。
+  5. 朗读（Supertonic + ArabicSpoken 读数字）、语种判断（Whisper）、语言下载/删除：模拟器整链路 `LangChainDeviceTest`（阿拉伯语，fleurs 录音）下载 Nano → 识别 → 翻译 → 朗读 → 对话 → 删除 通过（云端 chain 任务，提交 ae223915）。
+- 本轮提速（R29）：标准档识别实时率 0.204 → 0.160（约快 22%），高质量档 0.324 → 0.242（约快 25%），准确率同时大幅提升（本机 CPU 测，真机待确认）。翻译、朗读本轮没改速度。
+- 无法验证 / 待真机确认：真机上 2B 首次加载耗时和内存（英/韩高质量档已在用同一份，未报闪退）、Cohere 补长重解对长句的真机耗时、阿拉伯语实际出字快慢。看哪里：设置→显示每句耗时；诊断包 asr 行的模型 id（标准档应为 asr-cohere2-nano，高质量档 asr-ar-cohere2）。
+

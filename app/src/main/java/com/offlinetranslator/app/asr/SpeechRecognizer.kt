@@ -129,9 +129,10 @@ class SpeechRecognizer(
      */
     private fun effectivePackFor(lang: Lang): ModelPack {
         val pack = usablePack(lang, tier())
-        // D-016L：大号 Cohere 还没下完时先用已下好的 Nano（韩语 / 英语高质量档），比退回 SenseVoice 准
+        // D-016L：大号 Cohere 还没下完时先用已下好的 Nano（韩语 / 英语高质量档，以及快速档本来就用 Nano 的语言，如阿拉伯语），比退回 SenseVoice 准
         if (pack.id == ModelCatalog.ASR_EN_COHERE.id && !models.isInstalled(pack) &&
-            (lang == Lang.KO || lang == Lang.EN) && models.isInstalled(ModelCatalog.ASR_KO_COHERE_NANO)
+            (lang == Lang.KO || lang == Lang.EN || ModelCatalog.asrPackFor(lang, QualityTier.STANDARD).id == ModelCatalog.ASR_KO_COHERE_NANO.id) &&
+            models.isInstalled(ModelCatalog.ASR_KO_COHERE_NANO)
         ) return ModelCatalog.ASR_KO_COHERE_NANO
         if (pack.id != ModelCatalog.ASR_SENSEVOICE.id && !models.isInstalled(pack) &&
             lang in ModelCatalog.SENSEVOICE_LANGS && models.isInstalled(ModelCatalog.ASR_SENSEVOICE)
