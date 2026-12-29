@@ -22,3 +22,7 @@ tag=nanoinen-smoke2
 mode=run
 wait=60
 args={"smoke": true, "packs": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part0.tar"], "test_pack": "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/accent-en.tar.gz"}
+# 冒烟 2（云端运行 52443825252）：修好了，母语朗读 1.95→1.95；只训 40 步、半小时料，测试包电话 33.5→30.4、Svarah 11.5→12.2、CV 8.9→8.0 → 正式：两份包 46 小时
+tag=nanoinen-r1
+wait=330
+args={"packs": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part0.tar", "https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part1.tar"], "test_pack": "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/accent-en.tar.gz", "train_minutes": 200, "lr": 2e-5, "l2sp": 0.001, "batch": 8, "accum": 4}
