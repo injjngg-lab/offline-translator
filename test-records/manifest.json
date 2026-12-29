@@ -1759,6 +1759,18 @@
   "size": 63272,
   "updated_at": "2026-12-22T04:03:25Z"
  },
+ "mt-fleurs/mt-fleurs-sp1f-report.md": {
+  "file": "mt-fleurs-sp1f-report.md",
+  "local": true,
+  "size": 24358,
+  "updated_at": "2026-12-29T06:36:56Z"
+ },
+ "mt-fleurs/mt-fleurs-sp1f-summary.json": {
+  "file": "mt-fleurs-sp1f-summary.json",
+  "local": true,
+  "size": 5407,
+  "updated_at": "2026-12-29T06:36:54Z"
+ },
  "natural-context/2026-12-25-context.jsonl.gz": {
   "file": "2026-12-25-context.jsonl.gz",
   "local": true,
