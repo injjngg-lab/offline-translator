@@ -201,18 +201,37 @@ class SpeechRecognizer(
         com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, alive) }
 
     private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, alive: () -> Boolean): String {
+        draftVerified = null
         // 草稿用自己的一份识别器（1 个线程）和自己的锁：准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。
         // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
         // 说完后全部定稿 日 18→12 秒、中 10～12→3～5 秒；D-025L 起默认打开。
         if (separateDraft) {
             // D-007E（长段线查 4e3b1e7 真机：开口到出字 1.0→2.1 秒）：小声/吵时快模型草稿认不出字（段前 4 秒仍为空 30%），
             // 英语放大超过 4 倍或正式识别正走抗噪模型时，草稿改用 Cohere Nano（2 线程；云端 4 秒录音 0.4 秒、8 秒 0.9 秒，2B 太慢不用）
-            noisyEnDraftPack(lang, samples)?.let { nano ->
-                lastDraftModel = nano.id
-                val r = synchronized(noisyDraftLock) { if (!alive()) return ""; decodeOnce(recognizerFor(nano, lang, noisyDraftCache, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
-                return cleanup(r.text, lang)
-            }
+            val nanoPack = noisyEnDraftPack(lang, samples)
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
+            if (nanoPack != null) {
+                // 发热方案 A（用户 12-28 同意，D-009S）：小模型那份（切段刚认过）每拍照出字，Nano 只在说完小半句或每 1.5 秒核一遍。
+                // 小模型没下载、给不出字（太小声认不出）时照旧每拍用 Nano
+                val vnx = if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE)
+                    screenFirst { draftLock.withLock {
+                        if (!alive()) return ""
+                        if (cutting) (sameCut(samples) ?: heard(pack, lang, samples)) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples))
+                    } }.let { cleanup(it.text, lang) }
+                else ""
+                val mix = noisyMix
+                synchronized(mix) { mix.begin(samples) }
+                val check = vnx.isBlank() || synchronized(mix) { mix.shouldCheck(samples, vnx) }
+                if (!check) {
+                    lastDraftModel = pack.id + "+Nano核过"
+                    return synchronized(mix) { draftVerified = mix.verified; mix.compose(vnx) }
+                }
+                lastDraftModel = nanoPack.id
+                val r = synchronized(noisyDraftLock) { if (!alive()) return ""; decodeOnce(recognizerFor(nanoPack, lang, noisyDraftCache, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
+                val nano = cleanup(r.text, lang)
+                if (vnx.isBlank()) { draftVerified = null; return nano }
+                return synchronized(mix) { mix.checked(samples, nano, vnx); draftVerified = mix.verified; mix.compose(vnx) }
+            }
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
                 val r = screenFirst { draftLock.withLock {
@@ -388,7 +407,7 @@ class SpeechRecognizer(
             val (text, how) = SeamMerge.trimHead(prev, fixZh(cleanup(r.text, lang), lang, pack), lead.toFloat() / AudioCapture.SAMPLE_RATE)
             // 对不上：不知道多带的 2 秒里是哪几个词，留着会重复一截，只听这一段再认一次（真机切口约五分之一对不上）
             if (how == "plain") { check?.cancel(true); return recognize(lang, core) }
-            return if (ghostEn(text, check)) "" else text
+            return if (ghostEn(text, check, core)) "" else text
         }
         val r = decode(pack, before + core + after, lang)
         AsrStatus.set(lang.label, pack.title, null)
@@ -402,6 +421,8 @@ class SpeechRecognizer(
         if (lang == Lang.ZH && (if (before.isEmpty()) text.isBlank() else Heard.suspect(r.tokens, r.timestamps, from, from + core.size / 16000.0))) {
             text = Heard.refill(text, decode(pack, core, lang).text, if (before.isEmpty()) "" else prev)
         }
+        com.offlinetranslator.app.diag.AsrTrace.pieceCut(r.tokens, r.timestamps, if (before.isEmpty()) -1.0 else from + lag,   // 诊断记录（R115），只读
+            if (after.isEmpty()) Double.MAX_VALUE else from + core.size / 16000.0 + lag, before.size, core.size, after.size, text, prev)
         if (ghostZh(pack, text, core)) return ""
         return fixZh(cleanup(text, lang), lang, pack)
     }
@@ -411,6 +432,14 @@ class SpeechRecognizer(
         private set
     @Volatile var lastDraftModel: String? = null
         private set
+    /**
+     * 最近一次草稿里 Nano 核过的那截（发热方案 A，D-009S）：不是 null 时，草稿译文只翻这截，后面小模型的尾巴只显示不翻。
+     * null = 这次草稿整段都由同一个模型认（照旧）。同一时间只做一拍草稿，调用方认完马上读。
+     */
+    @Volatile var draftVerified: String? = null
+        private set
+    /** 吵时英语草稿“小模型出字 + Nano 核”的这一段状态 */
+    private val noisyMix = NoisyDraftMix()
 
     /**
      * 草稿和切段共用这一份快识别器，锁按先来后到（公平锁）：普通锁不排队，切段在后台一连串地认（停顿打分、看草稿、下刀前复核），
@@ -444,7 +473,11 @@ class SpeechRecognizer(
     }
     /** 屏幕草稿识别时的线程优先级（比一般后台线程高，比收音、界面低） */
     private val SCREEN_PRIORITY = android.os.Process.THREAD_PRIORITY_DISPLAY
-    private val NOISY_DRAFT_THREADS = 2
+    /**
+     * 吵时草稿 Nano 核对用几个线程：原来 2 个（每拍都跑，要快）；方案 A 后不是每拍跑了，改 1 个（发热下一批第 1 条，用户 12-28“可以就这样”）。
+     * 云端同机 5 秒录音：2 线程快 27%，但处理器时间多 33%。真机单次多久看一键自测的 asr_threads 和诊断包。
+     */
+    private val NOISY_DRAFT_THREADS = 1
     /** 吵的时候出草稿的 Nano 单独一把锁：它一次 0.4～0.9 秒、半秒一拍，和切段共用一把锁时切段的识别排不上，只能拖到 16 秒硬切（D-001D） */
     private val noisyDraftLock = Any()
     private val noisyDraftCache = HashMap<String, AsrEngine>()
@@ -464,6 +497,8 @@ class SpeechRecognizer(
         if (std && enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
         val nano = ModelCatalog.ASR_EN_COHERE_NANO
         if (!models.isInstalled(nano)) return null
+        // 提前防热（发热下一批第 3 条）：手机快热了，草稿只用小模型（正式识别照旧按吵不吵选）
+        if (com.offlinetranslator.app.core.ThermalGuard.warm()) return null
         val noisy = (std && !enRoute.lastFast) ||
             !ModelCatalog.EnFastRoute.decide(rawSnr(), gainNow(), AudioSnr.estimate(samples))
         return if (noisy) nano else null
@@ -560,7 +595,7 @@ class SpeechRecognizer(
         if (ghostZh(pack, r.text, x)) return ""
         // I3：越南语快速档只出一个没意思的语气词、又占了很长一段 → 多半是噪声（见 [VnGhost]）
         if (pack.id == ModelCatalog.ASR_VI.id && VnGhost.isGhost(r.text, x.size.toDouble() / AudioCapture.SAMPLE_RATE)) return ""
-        if (ghostEn(r.text, check)) return ""
+        if (ghostEn(r.text, check, orig)) return ""
         // G2：泰语识别不出空格，按录音里的停顿补上，翻译才断得开句（见 [ThaiSpacer]）
         val text = if (pack.id == ModelCatalog.ASR_TH.id) ThaiSpacer.spaced(r.tokens, r.timestamps, x) ?: r.text else r.text
         return fixZh(cleanup(text, lang), lang, pack)
@@ -573,12 +608,13 @@ class SpeechRecognizer(
      * 真机（12-28 b70b46e）一段 15–30 秒的话小模型要 0.2 秒上下，先后跑会把识别拖慢这么多 → 改成和主模型同时跑（[ghostCheckStart]），
      * 等主模型出完再取小模型的结果，耗时约等于两者里慢的那个（主模型）；也不再把“上一次用的模型”记成小模型（以前耗时行会写错）。
      */
-    private fun ghostEn(text: String, check: java.util.concurrent.Future<String>?): Boolean {
+    private fun ghostEn(text: String, check: java.util.concurrent.Future<String>?, orig: FloatArray? = null): Boolean {
         if (check == null) return false
         if (EnGhost.words(text).isEmpty()) { check.cancel(true); return false }
         return runCatching {
             val heard = check.get(5, java.util.concurrent.TimeUnit.SECONDS)
             val g = EnGhost.ghost(text, heard)
+            if (orig != null) ghostReuseProbe(text, heard, g, orig)
             EnGhost.note(text, heard, g)
             if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, heard))}")
             g
@@ -596,6 +632,27 @@ class SpeechRecognizer(
 
     /** 英语复核小模型用的后台线程（一次只复核一段） */
     private val ghostPool = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "en-ghost-check").apply { isDaemon = true } }
+
+    /**
+     * 发热下一批第 2 条（用户 12-28“可以就这样”）：正式识别里小模型复核想直接用切段刚认过的同一截录音的结果，不再认一遍。
+     * 协调者要求“先比对复用的结果和现在正式识别出的结果，两边一样才上”：这一版只比对、不替换——
+     * 切段那份结果和这段录音同一个开头、长短差不到 0.4 秒时，记一行 ghost_reuse（两份文字一不一样、当不当没听清一不一样，不记内容），
+     * 结果照旧用刚认的。诊断包和时间线测试里两边一致了，再改成直接用切段那份。
+     */
+    private fun ghostReuseProbe(text: String, check: String, verdict: Boolean, audio: FloatArray) {
+        if (!separateDraft || !draftLock.tryLock()) return
+        val hit = try { heardOf(audio, audio.size - SHARE_SHORT, audio.size + SHARE_SHORT) } finally { draftLock.unlock() }
+        val r = hit ?: return
+        val reused = r.text
+        val sameText = EnGhost.words(reused) == EnGhost.words(check)
+        val sameVerdict = EnGhost.ghost(text, reused) == verdict
+        ghostReuseStats.let { synchronized(it) { it[0]++; if (sameText) it[1]++; if (sameVerdict) it[2]++ } }
+        com.offlinetranslator.app.diag.DiagJournal.record("ghost_reuse", mapOf("sameText" to sameText, "sameVerdict" to sameVerdict,
+            "agree" to "%.2f".format(EnGhost.agree(check, reused))))
+    }
+
+    /** ghost_reuse 比对计数：[次数, 文字一样, 结论一样]（时间线测试读） */
+    val ghostReuseStats = IntArray(3)
 
     /**
      * 小米普通话模型只听出一两个字时让 SenseVoice 复核（见 [ZhRescue]）：它也没听到字就当没人说话。
@@ -714,7 +771,9 @@ class SpeechRecognizer(
         val rec = recognizerFor(pack, lang)
         lastModel = pack.id
         com.offlinetranslator.app.diag.LastUsed.step("识别 ${pack.id}${lang?.let { "@" + it.name } ?: ""}")
+        val t0 = System.nanoTime()
         val r = decodeWith(pack, rec, samples)
+        com.offlinetranslator.app.diag.AsrTrace.onDecoded(pack.id, lang?.code, samples.size, r.text, r.tokens, r.timestamps, t0)   // 诊断记录（R115），只读
         // D-001Y：韩语耳语 TinyASR 常整段不出字，换 SenseVoice 补听一遍；只在正式识别这条路补，草稿不拿识别锁、不能动共用的识别器（见 [TinyText.koNeedsRescue]）
         if (pack.id == ModelCatalog.ASR_KO_TINY.id && models.isInstalled(ModelCatalog.ASR_SENSEVOICE) &&
             TinyText.koNeedsRescue(r.text, samples.size.toDouble() / AudioCapture.SAMPLE_RATE, AudioSnr.estimate(samples))
@@ -782,6 +841,35 @@ class SpeechRecognizer(
                 rec.decode(samples, hot.ifEmpty { null })
             }
         }
+
+    /**
+     * 一键自测用（发热下一批第 1 条）：这种语言正式识别会用的模型（英语再加吵时的 Nano），各开 [counts] 个线程认同一段录音，
+     * 记每次用时和整个进程的处理器时间（先认一遍预热，再取两遍平均）。只量不改设置：真机数字回来再定正式识别用几个线程。
+     * 每份临时识别器量完就放掉。返回每行：模型、线程数、现在默认的线程数、每次毫秒、每次处理器毫秒。
+     */
+    @Synchronized
+    fun threadSweep(lang: Lang, samples: FloatArray, counts: List<Int>): List<Map<String, Any>> {
+        val packs = listOfNotNull(effectivePackFor(lang), if (lang == Lang.EN) ModelCatalog.ASR_EN_COHERE_NANO else null)
+            .filter { models.isInstalled(it) }.distinctBy { it.id }
+        val out = ArrayList<Map<String, Any>>()
+        val x = AudioGate.trim(samples)
+        for (pack in packs) for (n in counts) {
+            val tmp = HashMap<String, AsrEngine>()
+            runCatching {
+                val rec = recognizerFor(pack, lang, tmp, n)
+                decodeWith(pack, rec, x)
+                val c0 = android.os.Process.getElapsedCpuTime()
+                val t0 = System.nanoTime()
+                repeat(2) { decodeWith(pack, rec, x) }
+                val wall = (System.nanoTime() - t0) / 2_000_000
+                val cpu = (android.os.Process.getElapsedCpuTime() - c0) / 2
+                out.add(mapOf("model" to pack.id, "threads" to n, "default" to threadsFor(ModelCatalog.asrKind(pack)),
+                    "ms" to wall, "cpu_ms" to cpu, "audio_s" to x.size / AudioCapture.SAMPLE_RATE.toDouble()))
+            }.onFailure { Log.w("SpeechRecognizer", "自测量线程数出错 ${pack.id} $n", it) }
+            tmp.values.forEach { it.release() }
+        }
+        return out
+    }
 
     /** 现在内存里有哪些识别模型（R103 资源使用：换语言后核对旧的放没放掉；诊断用） */
     @Synchronized

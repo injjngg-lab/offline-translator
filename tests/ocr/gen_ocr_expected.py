@@ -131,7 +131,7 @@ def main():
              ("ko", ".500원"), ("en", "Hello."), ("en", "..."), ("en", "$5.50"), ("zh", "…宫保鸡丁"), ("ja", "・ラーメン"),
              ("vi", "_Phở bò"), ("ms", "."), ("th", "ก."), ("en", " .. "), ("zh", "……"), ("en", "- -"), ("en", ""), ("lo", "ເຂົ້າ.")]
     rtl = ["ﺔﺒﺣﺮﻣ", "ابحرم 2025", "SAR 45 مالس", "١٢٠ ر.س", "abc", "", " ا ب ", "x-1،٢ ي"]
-    prices += ["350 ₽", "1 200 руб.", "٢٥ ر.س", "45 SAR", "١٢٠", "هاتف 0123"]
+    prices += ["350 ₽", "1 200 руб.", "٢٥ ر.س", "45 SAR", "١٢٠", "هاتف 0123", "25 رس", "30 درهم", "شاورما 25 رس", "درس 5", "مدرسة 12"]
     out = {"rtl": [{"in": t, "out": E.rtl_logical(t)} for t in rtl], "post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes + fixes_ja], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
            "price": [{"in": s, "out": layout.is_price(s)} for s in prices], "dbpost": db, "ctc_chars": chars, "ctc": ctc, "flatten": flat}
     with open(OUT, "w", encoding="utf-8") as f:

@@ -68,6 +68,10 @@
 | lo_draft_long_worst_tick_p90_s | 1.338 s | D-001LO | 2026-12-28 |
 | lo_draft_long_cpu_per_audio_s | 0.8666 x | D-001LO | 2026-12-28 |
 | lo_draft_long_cer | 0.0329 ratio | D-001LO | 2026-12-28 |
+| live_still_cpu_s_per_min | 38.1 s/min | D-011P | 2026-12-28 |
+| live_gate_us_per_call | 56 us | D-011P | 2026-12-28 |
+| live_gate_emu_us_per_call | 269 us | D-011P | 2026-12-28 |
+| live_change_cpu_s_per_min | 163.1 s/min | D-011P | 2026-12-28 |
 | tts_vi_viettiny_rtf | 0.045 x | D-002R | 2026-12-27 |
 | tts_vi_viettiny_load_ms | 461.6 ms | D-002R | 2026-12-27 |
 | tts_vi_viettiny_full_ms | 233.4 ms | D-002R | 2026-12-27 |
