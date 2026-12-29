@@ -29,3 +29,8 @@ args={"packs": ["https://github.com/injjngg-lab/offline-translator/releases/down
 # 正式 r1（云端运行 52445861400，82 分钟 1525 步）：留出印度对话 28.3→23.8（低 16%），但母语朗读 1.93→3.04 超护栏 1 点，没出模型 → r2 混 5 小时母语朗读一起训，护栏没过也存印度对话最好一轮并跑测试包，人看全量再定
 tag=nanoinen-r2
 args={"packs": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part0.tar", "https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part1.tar"], "test_pack": "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/accent-en.tar.gz", "train_minutes": 200, "lr": 2e-5, "l2sp": 0.001, "batch": 8, "accum": 4, "native_hours": 5, "keep_best_any": true}
+# r2（云端运行 52459528252）HF 口径电话 29.9→26.5、Svarah 12.6→11.5、CV 6.6→10.0；转 App int8 逐句比 电话 27.6→27.0、Svarah 9.3→11.4、CV 7.0→10.3 → 不换。料全是窄带电话，往电话音质偏
+# r3：加 TIE_shorts（NPTEL 印度讲课约 55 小时，正常音质）+ 学习率减半、批 4×8（讲课每段 25–30 秒）；挑模型看 电话对话+印度讲课，印度讲课自己也不许变差。先冒烟
+tag=nanoinen-r3-smoke
+wait=60
+args={"smoke": true, "packs": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part0.tar"], "test_pack": "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/accent-en.tar.gz", "batch": 4, "accum": 8, "native_hours": 5, "keep_best_any": true, "hf_extra": [{"name": "tie", "repo": "raianand/TIE_shorts", "split": "train", "dev_split": "validation", "text": "Transcript", "spk": "Speaker_ID", "hours": 55, "max_s": 30}]}
