@@ -13,6 +13,7 @@ import com.offlinetranslator.app.diag.DiagJournal
 import com.offlinetranslator.app.diag.DiagPackage
 import com.offlinetranslator.app.diag.HistoryCleaner
 import com.offlinetranslator.app.diag.RawAudio
+import com.offlinetranslator.app.diag.AmpAudio
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -48,6 +49,7 @@ class DiagCaptureDeviceTest {
         val c = app.controller
         c.clear()
         RawAudio.dir()?.listFiles()?.forEach { it.delete() }
+        AmpAudio.dir()?.listFiles()?.forEach { it.delete() }
         val one = OnDeviceTest.readWav16k(f)
         val rnd = Random(7)
         val pcm = ArrayList<Short>()
@@ -136,6 +138,30 @@ class DiagCaptureDeviceTest {
         log("连续录音 ${raws.size} 个 共 $dur ms，开麦到关麦 $micMs ms，回放 ${(total * 1000).toLong()} ms，${raws.sumOf { it.length() }} 字节")
         assertTrue("收音时长 $micMs ms 应不短于回放 $total 秒", micMs / 1000.0 >= total - 1.0)
         assertTrue("连续录音时长 $dur ms 和收音时长 $micMs ms 对不上", kotlin.math.abs(dur - micMs) <= 1500)
+        // R115：放大后的整场录音，和放大前那份同一个时钟、一样长
+        AmpAudio.sync()
+        val amps = AmpAudio.dir()?.listFiles()?.filter { it.name.startsWith("amp-$wall-") && it.name.endsWith(".m4a") }.orEmpty()
+        assertTrue("没有放大后的连续录音：${AmpAudio.dir()?.list()?.toList()}", amps.isNotEmpty())
+        var ampDur = 0L
+        for (r in amps) {
+            val m = MediaMetadataRetriever()
+            m.setDataSource(r.absolutePath)
+            ampDur += m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            m.release()
+        }
+        assertTrue("放大后录音时长 $ampDur ms 和放大前 $dur ms 对不上", kotlin.math.abs(ampDur - dur) <= 500)
+        // R115：识别器原样出的字和时刻、每拍草稿文字、送进翻译模型的内容、收音环境、手机状态
+        val mine = j.filter { it.optLong("t") >= wall }
+        fun of(kind: String) = mine.filter { it.optString("kind") == kind }
+        for (k in listOf("asr", "mt", "env", "sys")) log("$k ${of(k).size} 行，例：${of(k).firstOrNull()?.toString()?.take(300)}")
+        assertTrue("没有识别原样记录", of("asr").any { it.optString("model").isNotEmpty() && it.optString("text").isNotBlank() })
+        assertTrue("识别原样记录里有词元的要带出来", of("asr").all { it.optInt("n") == 0 || it.optString("toks").isNotEmpty() })
+        assertTrue("没有送进翻译模型的记录", of("mt").any { (it.optString("input").isNotBlank() || it.optString("prompt").isNotBlank() || it.has("promptTail")) && it.has("ms") })
+        assertTrue("翻译记录要写模型", of("mt").all { it.optString("engine").isNotEmpty() })
+        assertTrue("没有收音环境记录", of("env").any { it.optLong("micWall") == wall })
+        assertTrue("没有手机状态记录", of("sys").any { it.optLong("micWall") == wall && it.has("javaMb") })
+        val drafts = of("draft")
+        if (drafts.isNotEmpty()) assertTrue("草稿记录要带文字栏", drafts.all { it.has("src") && it.has("dst") })
     }
 
     /**
@@ -206,6 +232,10 @@ class DiagCaptureDeviceTest {
                 olds.forEach { it.parentFile?.mkdirs(); it.writeText("斑马") }
                 assertTrue("第一次没有逐句录音", DiagJournal.audioDir()?.list().orEmpty().isNotEmpty())
                 assertTrue("第一次没有连续录音", RawAudio.dir()?.list().orEmpty().isNotEmpty())
+                assertTrue("第一次没有放大后的连续录音", AmpAudio.dir()?.list().orEmpty().isNotEmpty())
+                // R115：长按标“这句有问题”
+                com.offlinetranslator.app.diag.DiagFlag.mark(1L, "mt", "zh", "en", "第一次用，斑马在下雨", "zebra")
+                waitFor("标记写进诊断记录", 5_000) { kinds().any { it.optString("kind") == "flag" } }
                 sc.onActivity { c.submitText(Side.ME, "第一次用，这只斑马清除的时候还没有译完") }
                 assertTrue("清除前应该还在听", listening())
                 val t = System.currentTimeMillis()
@@ -221,8 +251,8 @@ class DiagCaptureDeviceTest {
                 assertTrue("旧的又写回对话记录", runBlocking { c.historyStore.listSessions().isEmpty() && c.historyStore.favorites().isEmpty() })
                 val late = kinds()
                 assertTrue("清除后没记“清除过”：$late", late.any { it.optString("kind") == "cleared" })
-                assertTrue("清除后又写回了旧的诊断记录：$late", late.none { it.optString("kind") in setOf("turn", "text", "bad", "fail", "drop", "unclear", "draft", "cut", "vad", "mic") })
-                assertTrue("旧录音又写回来了", DiagJournal.audioDir()?.list().isNullOrEmpty() && RawAudio.dir()?.list().isNullOrEmpty())
+                assertTrue("清除后又写回了旧的诊断记录：$late", late.none { it.optString("kind") in setOf("turn", "text", "bad", "fail", "drop", "unclear", "draft", "cut", "vad", "mic", "asr", "asr_piece", "mt", "env", "sys", "flag") })
+                assertTrue("旧录音又写回来了", DiagJournal.audioDir()?.list().isNullOrEmpty() && RawAudio.dir()?.list().isNullOrEmpty() && AmpAudio.dir()?.list().isNullOrEmpty())
             }
             assertEquals("设置不该动", Lang.EN, s.partnerLang)
             // 第二次用
@@ -244,7 +274,7 @@ class DiagCaptureDeviceTest {
         }
         val files = DiagPackage.collect(app, "", withAudio = true, withScreen = true).files
         log("第二次的包：" + files.map { "${it.key} ${it.value.size}" })
-        for ((n, b) in files) if (!n.startsWith("audio/") && !n.startsWith("raw/") && !n.startsWith("screen/"))
+        for ((n, b) in files) if (!n.startsWith("audio/") && !n.startsWith("raw/") && !n.startsWith("amp/") && !n.startsWith("screen/"))
             assertFalse("$n 里还有第一次的内容", String(b).contains("斑马"))
         fun text(n: String) = String(files[n] ?: ByteArray(0))
         val rows = text("journal.jsonl").lines().filter { it.isNotBlank() }.map { JSONObject(it) }
@@ -258,8 +288,9 @@ class DiagCaptureDeviceTest {
         assertTrue("运行日志空了", text("logcat.txt").isNotBlank())
         assertTrue("包里要写清除时刻", text("info.txt").contains("上次清除历史和诊断数据"))
         fun stamp(n: String) = Regex("\\d{13}").find(n)?.value?.toLong() ?: 0L
-        val clips = files.keys.filter { it.startsWith("audio/") || it.startsWith("raw/") || it.startsWith("screen/") }
-        assertTrue("没有第二次的录音：$clips", clips.any { it.startsWith("audio/") } && clips.any { it.startsWith("raw/") })
+        val clips = files.keys.filter { it.startsWith("audio/") || it.startsWith("raw/") || it.startsWith("amp/") || it.startsWith("screen/") }
+        assertTrue("没有第二次的录音：$clips", clips.any { it.startsWith("audio/") } && clips.any { it.startsWith("raw/") } && clips.any { it.startsWith("amp/") })
+        assertTrue("第二次的包里要有新加的几类记录", listOf("asr", "mt", "env", "sys").all { k -> rows.any { it.optString("kind") == k } })
         assertTrue("有清除前的录音录屏：$clips，清除于 $cleared", clips.all { stamp(it) >= cleared })
         log("录屏目录 ${screenDir.list()?.toList()}")
     }

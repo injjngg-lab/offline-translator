@@ -388,7 +388,7 @@ object OcrLayout {
     private val LEADER = Regex("[.·…‥・_]{2,}|(?:[.·] ){2,}")
     private val EDGE = Regex("^[\\s\\p{Z}.·…]+|[\\s\\p{Z}.·…]+$")
     private val SPACES = Regex("[\\s\\p{Z}]{2,}")
-    private val CURRENCY = Regex("RM|Rp|VND|vnd|SAR|AED|EGP|RUB|บาท|ກີບ|[Kk]ip|руб|ر\\.س|د\\.إ|ج\\.م|ريال|درهم|جنيه|[$€£¥￥₩₫₭฿₹₽đĐ円元원]")
+    private val CURRENCY = Regex("RM|Rp|VND|vnd|SAR|AED|EGP|RUB|บาท|ກີບ|[Kk]ip|руб|ر\\.س|د\\.إ|ج\\.م|(?<![\\u0621-\\u064A])(?:رس|دإ|جم)(?![\\u0621-\\u064A])|ريال|درهم|جنيه|[$€£¥￥₩₫₭฿₹₽đĐ円元원]")
     private val NON_PRICE = Regex("[\\p{Nd}\\s\\p{Z}.,:/\\-~～+%()（）×*]")
     private val LIST_START = Regex(
         "^[\\s\\p{Z}]*(?:[0-9０-９]{1,2}[.)、．）]|[(（][0-9一二三四五六七八九十]{1,3}[)）]|第[一二三四五六七八九十百0-9]+[条章款]|" +

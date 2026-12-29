@@ -67,6 +67,10 @@
 
 | 指标 | 数值 | 轮次 | 日期 |
 |---|---|---|---|
+| live_still_cpu_s_per_min | 38.1 s/min | D-011P | 2026-12-28 |
+| live_gate_us_per_call | 56 us | D-011P | 2026-12-28 |
+| live_gate_emu_us_per_call | 269 us | D-011P | 2026-12-28 |
+| live_change_cpu_s_per_min | 163.1 s/min | D-011P | 2026-12-28 |
 | tts_vi_viettiny_rtf | 0.045 x | D-002R | 2026-12-27 |
 | tts_vi_viettiny_load_ms | 461.6 ms | D-002R | 2026-12-27 |
 | tts_vi_viettiny_full_ms | 233.4 ms | D-002R | 2026-12-27 |
@@ -192,17 +196,6 @@
 | ko_std_noisy_asr_rtf | 0.059 rtf | D-014L | 2026-12-22 |
 | ko_high_asr_rtf | 0.059 rtf | D-014L | 2026-12-22 |
 | aec_ms_per_audio_s_after | 20.57 ms | D-016A | 2026-12-22 |
-| menu_item_mt_ms_single | 631 ms | D-002P | 2026-12-21 |
-| menu_item_mt_ms_batch6 | 526 ms | D-002P | 2026-12-21 |
-| lf_zh_final_last_ms | 3636 ms | D-016 | 2026-12-21 |
-| lf_zh_draft_last_ms | 412 ms | D-016 | 2026-12-21 |
-| lf_zh_asr_last_step_ms_win10 | 4231 ms | D-016 | 2026-12-21 |
-| lf_en_draft_last_ms | 376 ms | D-016 | 2026-12-21 |
-| doc_block_mt_ms_fast_first_pass | 1524 ms | D-002P | 2026-12-21 |
-| doc_block_mt_ms_7b | 7355 ms | D-002P | 2026-12-21 |
-| asr_parakeet_ms | 3199.4 ms | D-013L | 2026-12-21 |
-| asr_ja_rtf | 0.04 rtf | D-013L | 2026-12-21 |
-| asr_haas_ms | 914.8 ms | D-013L | 2026-12-21 |
 
 ## 五、每次必过的小测试集基线
 
