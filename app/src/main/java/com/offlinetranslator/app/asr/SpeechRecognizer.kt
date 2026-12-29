@@ -899,7 +899,9 @@ class SpeechRecognizer(
     private fun fixZh(text: String, lang: Lang, pack: ModelPack): String =
         // D-001W：各语言最后再纠一遍新词（写好的错写；中文按读音连声调都一样的，团拨→团播）
         // R87（用户 12-24）：中文里的数字最后统一显示成阿拉伯数字（三百块 → 300块），各模型、两档都做
-        ZhNumbers.out(lang, com.offlinetranslator.app.mt.NewWords.fixAsrText(fixBase(text, lang, pack), lang))
+        // 最后是各语言自己的后处理（语言模块 afterAsr，默认不改）
+        com.offlinetranslator.app.lang.Langs.of(lang).afterAsr(
+            ZhNumbers.out(lang, com.offlinetranslator.app.mt.NewWords.fixAsrText(fixBase(text, lang, pack), lang)))
 
     /** 小米普通话模型配的标点模型，和识别模型一起加载、一起放掉；打不开时只是没有标点 */
     private var zhPunct: ZhPunct? = null
@@ -1237,6 +1239,12 @@ class SpeechRecognizer(
                 "lo" -> Lang.LO
                 "th" -> if (Lang.TH in pair) Lang.TH else Lang.LO
                 "yue", "zh" -> Lang.ZH
+                // 12-29 西葡法德：Whisper 偶尔标成的近亲语种归回去（加利西亚语/加泰罗尼亚语、奥克语/布列塔尼语/海地克里奥尔语、卢森堡语/荷兰语等）；
+                // 这一对里本来就有那种语言时不归并（西语 + 葡语时 gl 两边都像，交给后面的规则）
+                "gl" -> if (Lang.PT in pair && Lang.ES !in pair) Lang.PT else if (Lang.ES in pair && Lang.PT !in pair) Lang.ES else null
+                "ca" -> if (Lang.ES in pair) Lang.ES else if (Lang.FR in pair) Lang.FR else null
+                "oc", "br", "ht" -> Lang.FR
+                "lb", "nl", "yi", "af" -> Lang.DE
                 else -> Lang.fromCode(c)
             }
             if (mapped != null && mapped in pair) return mapped
@@ -1256,6 +1264,10 @@ class SpeechRecognizer(
             Lang.HI -> setOf("hi", "ur")
             Lang.LO -> setOf("lo", "th", "km", "vi")
             Lang.MS -> setOf("ms", "id", "jw", "jv", "su")
+            Lang.ES -> setOf("es", "gl", "ca", "pt", "it")
+            Lang.PT -> setOf("pt", "gl", "es", "it")
+            Lang.FR -> setOf("fr", "oc", "br", "ht", "ca")
+            Lang.DE -> setOf("de", "lb", "nl", "yi", "af")
             else -> setOf(l.code)
         }
 

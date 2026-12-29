@@ -485,6 +485,23 @@ cand("ru-wturbo", ["ru"], "whisper", "hf:btolfa/sherpa-onnx-whisper-large-v3-tur
 cand("ru-omni300", ["ru"], "omni", "k2:" + ac.M_OMNI_300M, {"ru": "ru-omni300"},
      "Meta Omnilingual 300M（App 现有通用模型，对照）", dir="omni300")
 
+# ---- 法语、德语（12-29 D-001FD，选型）。快速档为主：先看日常口语栏和实时率 ----
+_FD = ["fr", "de"]
+_FDG = {"fr": "fr", "de": "de"}
+cand("fd-parakeet3", _FD, "nemo_tdt", "k2:sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", _FDG,
+     "NVIDIA Parakeet TDT 0.6B v3（欧洲 25 语，int8；App 骨架先用的这个），CC-BY-4.0", dir="parakeet3")
+cand("fd-psy250", _FD, "nemo_tdt", "hf:rzrmayur/sherpa-onnx-transcribepsy-250m-eu-sub-int8", _FDG,
+     "Tether TranscribePsy 250M EU-sub（Parakeet v3 剪枝蒸馏，8 种欧洲语言，第三方 sherpa int8 转换），Apache-2.0", dir="psy250",
+     inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
+cand("fd-psy2-06b", _FD, "nemo_tdt", "hf:mujoosmanovic/sherpa-onnx-transcribepsy2-0.6b-int8", _FDG,
+     "Tether TranscribePsy2 0.6B（2026-12，25 语，第三方 sherpa int8 转换），Apache-2.0", dir="psy2-06b",
+     inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
+cand("fd-cohere2nano", _FD, "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", _FDG,
+     "Cohere Transcribe 2.0 Nano（14 语含法德；App 英语/韩语吵时已在用同一包），Apache-2.0", dir="cohere2-nano")
+cand("de-fastconf", ["de"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-transducer-stt_de_fastconformer_hybrid_large_pc-int8", {"de": "de"},
+     "NVIDIA FastConformer 德语 RNN-T 带标点（115M，sherpa 官方 int8 转换），CC-BY-4.0", dir="de-fc",
+     inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
+
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
 PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=60)
 
