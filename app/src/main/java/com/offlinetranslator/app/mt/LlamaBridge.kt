@@ -42,10 +42,10 @@ object LlamaBridge {
 
     /** 带耗电记账的生成（R103，D-005S）：翻译里一律调这两个，不直接调 native */
     fun generate(handle: Long, prompt: String, maxTokens: Int, callback: TokenCallback?): String =
-        com.offlinetranslator.app.core.PowerStats.track("翻译（混元等大模型）") { nativeGenerate(handle, prompt, maxTokens, callback) }
+        com.offlinetranslator.app.core.PowerStats.track("翻译（混元等大模型）") { com.offlinetranslator.app.diag.MtTrace.llama(handle, prompt, maxTokens) { nativeGenerate(handle, prompt, maxTokens, callback) } }
 
     fun generateStream(handle: Long, prompt: String, maxTokens: Int, callback: TokenBytesCallback?): String =
-        com.offlinetranslator.app.core.PowerStats.track("翻译（混元等大模型）") { nativeGenerateStream(handle, prompt, maxTokens, callback) }
+        com.offlinetranslator.app.core.PowerStats.track("翻译（混元等大模型）") { com.offlinetranslator.app.diag.MtTrace.llama(handle, prompt, maxTokens) { nativeGenerateStream(handle, prompt, maxTokens, callback) } }
     external fun nativeCancel(handle: Long)
     /** 识别正在用几个线程（0 = 没在识别）：全部翻译引擎从下一个词元起让出这些核，见 [com.offlinetranslator.app.core.CpuShare] */
     private external fun nativeSetBusyThreads(threads: Int)

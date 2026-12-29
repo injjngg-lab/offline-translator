@@ -223,6 +223,19 @@ object SelfTest {
             s.speakEnabled = speakWas
             withContext(Dispatchers.Main) { runCatching { c.stopListening() } }
         }
+        // 发热下一批第 1 条：正式识别开几个线程最划算，真机上量（每种语言的内置录音各认一遍，1～4 个线程各认两遍）
+        onProgress(tr("量识别用几个线程最省电…"), 0.99f)
+        val sweep = JSONArray()
+        val cores = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+        val counts = listOf(1, 2, 3, 4).filter { it <= cores }
+        for ((lang, pcm) in listOf(my to myClip, partner to partnerClip)) {
+            if (pcm == null || !coroutineContext.isActive) continue
+            val x = FloatArray(pcm.size) { pcm[it] / 32768f }
+            runCatching { withContext(Dispatchers.Default) { c.asrThreadSweep(lang, x, counts) } }.getOrNull()?.forEach { row ->
+                sweep.put(JSONObject(row).put("lang", lang.code))
+            }
+        }
+        out.put("asr_threads", sweep)
         // 各环节平均耗时
         val stages = JSONObject()
         for ((k, v) in PowerStats.snapshot()) stages.put(k, JSONObject().put("calls", v[0]).put("avg_ms", if (v[0] > 0) v[1] / v[0] else 0).put("cpu_ms", v[2]))
