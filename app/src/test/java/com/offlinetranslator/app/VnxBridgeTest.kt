@@ -30,6 +30,7 @@ class VnxBridgeTest {
         assertTrue("zh-vi" in ModelCatalog.VNX_DIRECTIONS && "th-zh" in ModelCatalog.VNX_DIRECTIONS)   // D-008H 中→越、泰→中普通句不低于 1.8B
         assertFalse("zh-vi" in ModelCatalog.VNX_ADULT_DIRECTIONS || "th-zh" in ModelCatalog.VNX_ADULT_DIRECTIONS)   // 成人句它差，照旧混元
         assertFalse("ja-zh" in ModelCatalog.VNX_ADULT_DIRECTIONS)   // 成人句日→中明显差，照旧混元
+        assertTrue("ms-zh" in ModelCatalog.VNX_DIRECTIONS && "zh-ms" in ModelCatalog.VNX_DIRECTIONS)   // D-001HM 马来语意思对和 1.8B 分不开、快约 5 倍
         assertFalse(ModelCatalog.VNX_DIRECTIONS.any { "lo" in it })   // 不含老挝语
         val packs = ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).map { it.id }
         assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX.id in packs)

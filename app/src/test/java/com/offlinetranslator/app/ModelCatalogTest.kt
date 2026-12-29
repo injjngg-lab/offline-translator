@@ -437,7 +437,7 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.TTS_LO_MMS, ModelCatalog.ttsPackFor(Lang.LO))
         // 有新语言的语言对要下载 Whisper 语种判断模型，没有的不下载
         val zhMs = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.MS), "u", s).map { it.id }
-        assertTrue(zhMs.containsAll(listOf("asr-sensevoice", "asr-ms-scicom", "asr-lid-whisper-base", "tts-supertonic")))
+        assertTrue(zhMs.containsAll(listOf("asr-sensevoice", "asr-ms-scicom", "asr-lid-whisper-base", "mt-vnx-base", "tts-supertonic")))
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", s).any { it.id == "asr-lid-whisper-base" })
         // 越南语/泰语和中英日韩配对：自动模式要 Whisper 复核（SenseVoice 常把它们标成中文）；越南语↔泰语没有自动模式，不下载
         for (pair in listOf(listOf(Lang.ZH, Lang.VI), listOf(Lang.EN, Lang.TH), listOf(Lang.VI, Lang.JA))) {

@@ -848,13 +848,16 @@ object ModelCatalog {
      * 阿→中 84.03 vs 83.77、0.14 vs 1.53 秒 → 两个方向都给它（成人语境照旧混元，它在亲密台词阿→中低 1.8 分）。
      * 俄语（D-001R，mt-fleurs ru1，每方向约 465 句，用户 12-26 卡片选“按推荐接入”）：口语对话 COMET 俄→中 83.5 vs 1.8B 84.5、
      * 中→俄 85.9 vs 86.4，字幕集反而高 1–2 分，每句约 0.15 秒对 0.8–1.2 秒 → 两个方向都给它；亲密台词俄→中低 1.6 分，成人语境照旧混元。
+     * 马来语（D-001HM，地道尺子 tests/natural/ctx_dialogues/ms.jsonl 600 句日常对话同卷双评，报告 test-records/hi-ms-d001hm/）：
+     * 整句意思对 小模型 / 1.8B：马→中 77.5/75.8、中→马 79.2/81.2（配对差区间都含 0，分不开），又对又地道 1.8B 高约 20 点，
+     * 每句 0.56 秒对 2.9 秒（电脑）→ 快速档普通句给小模型（和韩语一样以快为先，高质量档照旧混元）；成人语境照旧混元。
      */
     // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
     // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
     // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
     // D-006E（用户 12-23“英中互译快速档普通句子默认小模型”，同意“做个专有名词词表，结合小模型”）：普通句交原版快模型（不是成人微调版），
     // 专名先按词表换标准译法（[com.offlinetranslator.app.mt.ProperNames]）→ 中→英回到小模型（成人句照旧混元，见 [VNX_ADULT_DIRECTIONS]）。
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "ru-zh", "zh-ru")
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "ru-zh", "zh-ru", "ms-zh", "zh-ms")
 
     /**
      * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），
