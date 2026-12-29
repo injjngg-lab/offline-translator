@@ -1120,7 +1120,9 @@ def ten_tracks(x, boosts):
     p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
     quiet = np.asarray(boosts)[:len(p)] >= QUIET_GAIN
     th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
-    return sc.scaled(p, th), sc.scaled(p, TEN_EARLY)
+    if sc.BESIDE:
+        th = sc.beside_gate(p, x, th)
+    return sc.scaled(p, th), sc.scaled(p, np.maximum(th, TEN_EARLY))
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -1174,7 +1176,7 @@ def smart_segments(x, lang, rec, ends=None):
         return []
     usual = 0.42 if lang == "zh" else 0.5
     probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
-                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD)
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE)
 
     def hear(b, e):
         if e - b < SR // 10:
@@ -1226,6 +1228,26 @@ def decode_piece(rec, pack, lang, p, prev=""):
     if lang == "zh" and (sc.Heard.suspect(tokens, times, lo, lo + len(core) / SR) if len(before) else not t):
         t = sc.Heard.refill(t, decode(rec, core)[0], prev if len(before) else "")
     return "" if xm_ghost(rec, t, core) else t
+
+
+TAIL_ON = os.environ.get("E2E_TAIL", "1") != "0"   # 对照用：先切后剩下的轻声尾巴照样交
+TAIL_GAP, TAIL_RISE = 12.0, 18.0
+
+
+def beside_tail(seg, rest):
+    """BesideTail.only（D-011D）：前半已经先切出去的一段 seg，后 rest 个采样是不是只有旁边很轻的人声。
+    比前面小声 TAIL_GAP 以上、又不是从安静里冒出来 TAIL_RISE 以上的才算（冒出来的是坐得远的人紧接着回了一句，要留着）"""
+    n = len(seg) - rest
+    if n < 1600 or rest < 1600:
+        return False
+    db = lambda x: 10 * np.log10((np.asarray(x[:len(x) // 400 * 400], np.float64).reshape(-1, 400) ** 2).mean(1) + 1e-10)
+    a, b = db(seg[:n]), db(seg[n:])
+    top = float(np.percentile(b, 90))
+    if top >= float(np.percentile(a, 90)) - TAIL_GAP:
+        return False
+    on = int(np.nonzero(b >= top - 8)[0][0])
+    low = np.convolve(np.concatenate([a[-16:], b[:max(on, 1)]]), np.ones(4) / 4, "valid").min()
+    return bool(top - low < TAIL_RISE)
 
 
 def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None, overlaps=None):
@@ -1307,7 +1329,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             rest = after_cut(st, sm, max(cut_until, last_end))   # 已经交出去的声音不再交第二遍（D-030L）
             if rest is not sm:
                 prev_end = max(prev_end, st + len(sm))   # PreRoll.deliveredTo：下一句往前补不越过已交出的地方（D-032L）
-                if rest is not None and len(rest) > min_len:
+                if rest is not None and len(rest) > min_len and not (TAIL_ON and beside_tail(sm, len(rest))):
                     at = st + len(sm) - len(rest)
                     fr1 = seam_from(at)
                     segs.append(np.concatenate([x[fr1:at], rest]) if fr1 < at else rest)

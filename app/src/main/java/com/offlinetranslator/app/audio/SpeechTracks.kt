@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.audio
 
+import com.offlinetranslator.app.cut.BesideGate
 import com.offlinetranslator.app.cut.FaintGate
 import com.offlinetranslator.app.cut.SmartCut
 import com.offlinetranslator.app.cut.SpeechGate
@@ -10,6 +11,7 @@ import kotlin.math.abs
  * 对话按停顿切段用的说话检测（D-003D）：[TenVad] 每窗只算一次，正式那路 [main] 和提前那路 [early] 各按自己的停顿时间切。
  * 原来是三份 Silero 同时算（正常音量、小声、提前），小声和有噪声时漏掉的话多一倍以上，而且小声时正式、提前两路门槛差得远，对不上。
  * 门槛：平常 [USUAL]；录音很小声时，最近 10 秒内听到过人声就用 [QUIET_SURE]，没听到过用 [QUIET]（底噪放大后不会被当成有人说话）。
+ * 比刚才说话的人小声很多的声音要求更严（[BesideGate]），旁人、电视不会被当成对方在说。
  * Python 对照：tests/speech_e2e/app_chain.py 的 ten_tracks 和 SpeechGate。
  */
 class SpeechTracks(
@@ -43,6 +45,7 @@ class SpeechTracks(
 
     private val history = SampleHistory(KEEP)
     private val faint = FaintGate(SURE)
+    private val beside = BesideGate()
     private val win = FloatArray(2 * TenVad.HOP)
     private var filled = 0
 
@@ -62,7 +65,7 @@ class SpeechTracks(
             filled = 0
             val raw = vad.window(win)
             val sure = faint.allow(raw, quiet)
-            val th = if (sure) QUIET_SURE else if (quiet) QUIET else USUAL
+            val th = beside.threshold(raw, win, if (sure) QUIET_SURE else if (quiet) QUIET else USUAL)
             main.gate.push(TenVad.scaled(raw, th))?.let {
                 // 停在同一处：终点取提前那路的，两段录音逐个采样一样，提前识别的结果才能直接用
                 val end = it.last + 1
@@ -71,7 +74,7 @@ class SpeechTracks(
             }
             if (!main.speaking) earlyCut = false
             val e = early ?: continue
-            e.gate.push(TenVad.scaled(raw, EARLY))?.let {
+            e.gate.push(TenVad.scaled(raw, maxOf(th, EARLY)))?.let {
                 // 终点多带 0.2 秒（这时已经停了更久，里面没有新的话），轻声的句尾不会丢
                 earlyEnd = minOf(it.last + 1 + PAD, history.fed)
                 e.keep(if (main.speaking && !earlyCut) minOf(main.gate.openAt, it.first) else it.first, earlyEnd)
@@ -85,7 +88,7 @@ class SpeechTracks(
     fun finish() { main.gate.finish()?.let { main.keep(it.first, it.last + 1) } }
 
     fun reset() {
-        vad.reset(); faint.reset(); history.reset(); filled = 0; earlyEnd = -1; earlyCut = false
+        vad.reset(); faint.reset(); beside.reset(); history.reset(); filled = 0; earlyEnd = -1; earlyCut = false
         main.reset(); early?.reset()
     }
 

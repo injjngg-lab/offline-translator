@@ -199,10 +199,11 @@ class SpeechRecognizer(
      * [alive] 排到识别器时再问一次还要不要：等的时候这段已经切走了就不认（返回空）。白认一次要占着识别器一秒上下（慢机器），
      * 下一句的草稿和切段都得等它，中文原文会十几秒不动（D-001D 模拟器查到）。
      */
-    fun recognizeDraft(lang: Lang, samples: FloatArray, alive: () -> Boolean = { true }): String =
-        com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, alive) }
+    fun recognizeDraft(lang: Lang, samples: FloatArray, fresh: (Int) -> Unit = {}, alive: () -> Boolean = { true }): String =
+        com.offlinetranslator.app.core.PowerStats.track("草稿识别（边说边出）", samples.size) { recognizeDraftImpl(lang, samples, fresh, alive) }
 
-    private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, alive: () -> Boolean): String {
+    /** [fresh]：末尾有几个字/词刚说出口、多半还会改（[FreshTail]），认出字时告诉调用方一次；不知道就不叫 */
+    private fun recognizeDraftImpl(lang: Lang, samples: FloatArray, fresh: (Int) -> Unit, alive: () -> Boolean): String {
         draftVerified = null
         // 草稿用自己的一份识别器（1 个线程）和自己的锁：准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。
         // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
@@ -238,7 +239,10 @@ class SpeechRecognizer(
                 lastDraftModel = pack.id
                 val r = screenFirst { draftLock.withLock {
                     if (!alive()) return ""
-                    if (cutting) (sameCut(samples) ?: heard(pack, lang, samples))
+                    // heardAudio = 这次结果实际听的那截（可能比 samples 短一点），离结尾多远按它算
+                    if (cutting) (sameCut(samples) ?: heard(pack, lang, samples)).also { r ->
+                        fresh(FreshTail.count(r.tokens, r.timestamps, (heardAudio ?: samples).size / AudioCapture.SAMPLE_RATE.toFloat(), lang))
+                    }
                     else when (val eng = draftRecognizer(pack, lang)) {
                         // D-005S 清单 D1：韩语、老挝语 TinyASR 草稿走流式会话，只推新来的录音（不裁头尾，开头要和上次对得上）
                         // D1：流式草稿先给韩语（本地真人录音量过：长段省 55%、错字更少）；
@@ -247,7 +251,13 @@ class SpeechRecognizer(
                         is TinyEngine -> if (lang == Lang.KO || lang == Lang.LO) com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）") {
                             com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[eng] ?: 1) { eng.draft(samples) }
                         } else decodeWith(pack, eng, AudioGate.trim(samples))
-                        else -> decodeWith(pack, eng, AudioGate.trim(samples))
+                        else -> {
+                            val x = AudioGate.trim(samples)
+                            decodeWith(pack, eng, x).also { r ->
+                                // 尾巴裁过 = 话已经停了，最后一个字不算新；只裁了头也分不清，一样照旧全显示
+                                if (x.size == samples.size) fresh(FreshTail.count(r.tokens, r.timestamps, x.size / AudioCapture.SAMPLE_RATE.toFloat(), lang))
+                            }
+                        }
                     }
                 } }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
@@ -327,11 +337,12 @@ class SpeechRecognizer(
     }
 
     /** 屏幕草稿：先听是哪种语言，中文直接用这次的字，英语再用英语的快模型认 */
-    fun recognizeDraftEither(a: Lang, b: Lang, samples: FloatArray, hint: Lang?, alive: () -> Boolean): Pair<Lang, String>? {
+    fun recognizeDraftEither(a: Lang, b: Lang, samples: FloatArray, hint: Lang?, fresh: (Int) -> Unit = {}, alive: () -> Boolean): Pair<Lang, String>? {
         val (lang, r) = screenFirst { draftLock.withLock { if (!alive()) return null; val r = told(samples); tellLang(r, a, b, samples, hint) to r } }
         if (isNoSpeechTag(r.lang) || r.text.isBlank()) return null
-        if (lang != Lang.ZH) return lang to recognizeDraft(lang, samples, alive)
+        if (lang != Lang.ZH) return lang to recognizeDraft(lang, samples, fresh, alive)
         lastDraftModel = ModelCatalog.ASR_SENSEVOICE.id
+        fresh(FreshTail.count(r.tokens, r.timestamps, samples.size / AudioCapture.SAMPLE_RATE.toFloat(), lang))
         return lang to fixZh(cleanup(r.text, lang), lang, ModelCatalog.ASR_SENSEVOICE)
     }
 
