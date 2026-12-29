@@ -491,6 +491,16 @@ cand("de-fastconf", ["de"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-transduc
      "NVIDIA FastConformer 德语 RNN-T 带标点（115M，sherpa 官方 int8 转换），CC-BY-4.0", dir="de-fc",
      inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
 
+# 12-29 用户问“西，葡，法，德没有更好的专有识别模型吗”：法语、德语各自的专用模型同卷比
+cand("de-primeline", ["de"], "nemo_tdt", "hf:soulocarina/sherpa-onnx-parakeet-primeline-de-int8", {"de": "de"},
+     "primeline Parakeet 德语（Parakeet TDT 0.6B 德语微调，第三方 sherpa int8 转换），CC-BY-4.0", dir="de-primeline")
+cand("fr-linto", ["fr"], "nemo_tdt", "nemo-hf:linagora/linto_stt_fr_fastconformer", {"fr": "fr"},
+     "LinTO 法语 FastConformer 115M（9500 小时含对话、会议；NeMo 导出 int8），CC-BY-4.0", head="tdt")
+cand("fr-nvidia-fc", ["fr"], "nemo_tdt", "nemo-hf:nvidia/stt_fr_fastconformer_hybrid_large_pc", {"fr": "fr"},
+     "NVIDIA FastConformer 法语 115M 带标点（LinTO 的底子；NeMo 导出 int8），CC-BY-4.0", head="tdt")
+cand("fr-parakeet-tv", ["fr"], "nemo_tdt", "nemo-hf:Archime/parakeet-tdt-0.6b-v3-fr-tv-media", {"fr": "fr"},
+     "Parakeet TDT 0.6B v3 法语电视/电台/播客微调（NeMo 导出 int8），CC-BY-4.0", head="tdt")
+
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
 PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=60)
 
