@@ -201,14 +201,15 @@
 
 
 # 12-29 真机中文包 92d7847：录音极小声、信噪比 <8 dB 时快速档小米吞字，SenseVoice 字多约两成。
-# 量“8 dB 以下换 SenseVoice”“两个模型取字多的”——每段小米和 SenseVoice 都认，事后 quiet_sweep.py / zh_lowsnr.py 离线拼。
-# 门槛 @999 = 主链路照旧全用小米，只多记一份 SenseVoice 结果。不改 App。
-langs=zh
-label=lowsnr-zh-sv
-shards=4
-limit_real=200
+# ① 普通话：每段小米和 SenseVoice 都认（quiet_sweep），事后离线拼“8 dB 以下换 SenseVoice”“两个取字多的”。门槛 @999 = 主链路照旧全用小米。
+# ② 用户 12-29 定“可能是真话就不能悄悄丢”：各语言每句记下被“当没听清/当噪声”丢掉的字（row["drops"]），
+#    真人小声录音（quiet12、远处、嘈杂）上量丢了多少真话，只有噪声的录音上量拦下多少乱出字。不改 App。
+langs=zh en ja ko vi th lo ru
+label=lowsnr-drops
+shards=3
+limit_real=150
 comet=false
-conds=clean,phone,noisy,far,scene_far,quiet12
+conds=clean,phone,noisy,far,quiet12
 asr_tiers=standard
 mt_tiers=standard
 mt_groups=clean

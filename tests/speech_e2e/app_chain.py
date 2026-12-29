@@ -529,6 +529,16 @@ def xm_letters(text):
     return sum(c.isalnum() for c in text)
 
 
+# 12-29 丢真话排查：每次“当没听清/当噪声”把识别出的字丢掉时记一笔 (规则, 被丢的字)，e2e_bench 每句清零、写进 row["drops"]
+DROPS = []
+
+
+def _drop(reason, text):
+    if text and any(c.isalnum() for c in text):
+        DROPS.append((reason, text[:40]))
+    return True
+
+
 def xm_doubtful(text):
     """ZhRescue.doubtful：只听出一两个字，让 SenseVoice 复核；它也没听到字就当没人说话"""
     return 1 <= xm_letters(text) <= XM_SHORT
@@ -560,7 +570,7 @@ def decode(rec, wav):
     xm = _xm_check.get(id(rec))
     if xm:
         text, code = xm_decode(rec, wav)
-        return ("" if xm_ghost(rec, text, wav) else text), code
+        return ("" if xm_ghost(rec, text, wav) and _drop("zh_ghost", text) else text), code
     if len(wav) < SR // 10:   # App: AsrSplit.MIN_LEN（越南语 Zipformer 收到不到 0.1 秒的录音会报错）
         return "", ""
     if id(rec) in _split and len(wav) > 16 * SR:
@@ -574,6 +584,7 @@ def decode(rec, wav):
         return (th_spaced(list(r.tokens), list(r.timestamps), wav) or r.text), ""
     text, code = _decode(rec, wav)
     if id(rec) in _vn_check and vn_ghost(text, len(wav) / SR):
+        _drop("vn_ghost", text)
         return "", code
     return text, code
 
@@ -1180,7 +1191,7 @@ def smart_segments(x, lang, rec, ends=None):
         if e - b < SR // 10:
             return None
         text, tokens, times, tag = _words(rec, x[b:e])
-        return ("", [], []) if "nospeech" in tag else (text, tokens, times)
+        return ("", [], []) if "nospeech" in tag and _drop("nospeech", text) else (text, tokens, times)
 
     out, last, saids = [], -1, []
     none = np.zeros(0, np.float32)
@@ -1218,6 +1229,7 @@ def decode_piece(rec, pack, lang, p, prev=""):
         return text
     text, tokens, times, tag = (xm_words if id(rec) in _xm_check else _words)(rec, full)
     if "nospeech" in tag:
+        _drop("nospeech", text)
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
     t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev,
@@ -1225,7 +1237,7 @@ def decode_piece(rec, pack, lang, p, prev=""):
     # 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过（两边都不算）：看着像漏了就单独再听一遍，补回来
     if lang == "zh" and (sc.Heard.suspect(tokens, times, lo, lo + len(core) / SR) if len(before) else not t):
         t = sc.Heard.refill(t, decode(rec, core)[0], prev if len(before) else "")
-    return "" if xm_ghost(rec, t, core) else t
+    return "" if xm_ghost(rec, t, core) and _drop("zh_ghost", t) else t
 
 
 def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None, overlaps=None):
@@ -1435,7 +1447,7 @@ def drop_foreign(text, lang):
     if not rx.search(text):
         return text
     t = rx.sub("", text).strip()
-    return t if any(c.isalnum() for c in t) else ""
+    return t if any(c.isalnum() for c in t) else ("" if _drop("foreign", text) else "")
 
 
 def ru_noise_only(text):
@@ -1453,6 +1465,7 @@ def cleanup(text, lang):
         t = "" if _PROMPT_ONLY.match(t) else t
     t = drop_foreign(t, lang)
     if lang == "ru" and ru_noise_only(t):
+        _drop("ru_noise", t)
         return ""
     if lang == "ja":
         t = _JA_INNER_SPACE.sub("", t)
@@ -1907,6 +1920,9 @@ def join_two(a, b, lang):
 
 def join_recognized(texts, lang):
     good = [t for t in texts if not is_unclear(t)]
+    for t in texts:
+        if t and is_unclear(t):
+            _drop("unclear", t)
     if not good:
         return texts[0] if texts else ""
     out = good[0]
