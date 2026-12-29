@@ -14,6 +14,12 @@ for line in open(root / "manifest.jsonl", encoding="utf-8"):
     r = json.loads(line)
     if 3 <= r.get("dur", 0) <= 9 and len(r["text"].split()) >= 4 and (root / r["wav"]).exists():
         by.setdefault(r.get("corpus", ""), []).append(r)
+# 这种语言只想用其中几份语料时（比如阿拉伯语只用标准语朗读的，方言电视剧对白不拿来卡“词对上六成”），
+# 在 tests/lang/<代码>/chain-corpora.txt 里一行写一个语料名
+only = Path(__file__).resolve().parents[1] / "lang" / lang / "chain-corpora.txt"
+if only.exists():
+    keep = {ln.strip() for ln in only.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
+    by = {c: v for c, v in by.items() if c in keep}
 picked, k = [], 0
 while len(picked) < n and any(by.values()):
     for c in sorted(by):
