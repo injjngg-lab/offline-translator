@@ -220,14 +220,14 @@
 # 12-29 真机那种极小声：真机放大前人声约 −60～−67 dBFS、人声频段信噪比 2～9 dB，测试集原来的“很小声”（quiet12，压低 12 dB）
 # 放大前信噪比几乎都在 15 dB 以上，8 dB 以下的句子只有十几句，样本太少。加 quiet32 / quiet40（人声压低 32 / 40 dB、话筒本底 −66 dBFS，
 # 整段信噪比约 11 / 3 dB），六种快速档语言都量漏字；普通话照样每段小米和 SenseVoice 都认，事后拼“换 SenseVoice / 取字多”。
-langs=zh vi th lo ja ko
-label=lowsnr-dev1
-shards=3
-limit_real=150
-comet=false
-conds=clean,quiet32,quiet40
-asr_tiers=standard
-mt_tiers=standard
-mt_groups=clean
-quiet_sweep=1
-quiet=zh:standard=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
+# langs=zh vi th lo ja ko
+# label=lowsnr-dev1
+# shards=3
+# limit_real=150
+# comet=false
+# conds=clean,quiet32,quiet40
+# asr_tiers=standard
+# mt_tiers=standard
+# mt_groups=clean
+# quiet_sweep=1
+# quiet=zh:standard=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
