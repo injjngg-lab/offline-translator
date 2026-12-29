@@ -3398,6 +3398,57 @@
    }
   },
   {
+   "round": "D-001LO",
+   "date": "2026-12-28",
+   "source": "tiny_stream_bench（本机单线程，老挝语真人录音 24 句，三句连成一段约 29 秒；before=每 0.5 秒整段重认，现在=流式只推新来的）",
+   "commit": null,
+   "ref": "delivery-log D-001LO",
+   "wavs": 24,
+   "metrics": {
+    "lo_draft_long_cpu_per_audio_s_before": {
+     "value": 2.7313,
+     "unit": "x"
+    },
+    "lo_draft_long_cpu_per_audio_s": {
+     "value": 0.8666,
+     "unit": "x"
+    },
+    "lo_draft_long_worst_tick_p90_s_before": {
+     "value": 4.41,
+     "unit": "s"
+    },
+    "lo_draft_long_worst_tick_p90_s": {
+     "value": 1.338,
+     "unit": "s"
+    },
+    "lo_draft_long_cer_before": {
+     "value": 0.0255,
+     "unit": "ratio"
+    },
+    "lo_draft_long_cer": {
+     "value": 0.0329,
+     "unit": "ratio"
+    }
+   }
+  },
+  {
+   "round": "D-002LO",
+   "date": "2026-12-29",
+   "source": "本机实验台 4 线程，MiLMMT 中→老挝亲密句 182 句（亲密模式下换进成人词表译法前/后，同一批句子）",
+   "commit": null,
+   "ref": "delivery-log D-002LO",
+   "metrics": {
+    "lo_mil_zh2lo_adult_p50_ms_before": {
+     "value": 4329,
+     "unit": "ms"
+    },
+    "lo_mil_zh2lo_adult_p50_ms": {
+     "value": 4240,
+     "unit": "ms"
+    }
+   }
+  },
+  {
    "round": "D-011P",
    "date": "2026-12-28",
    "source": "host-live-gate",

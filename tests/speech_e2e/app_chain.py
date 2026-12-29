@@ -1446,8 +1446,20 @@ def ru_noise_only(text):
     return sum(("a" <= c <= "z") or ("A" <= c <= "Z") for c in letters) * 2 > len(letters)
 
 
+# 老挝文写法统一成标准的合写（App: core/LaoText.norm）。TinyASR 出的老挝文几乎全是拆开写的：ສໍາຄັນ（ໍ+າ）、ຫນຶ່ງ（ຫ+ນ）、ຫມູ່（ຫ+ມ），
+# 词表、数字规则、专名表里写的都是标准写法 ສຳຄັນ、ໜຶ່ງ、ໝູ່，对不上就漏（全量 10187 句识别结果里 6552 句带拆开写的字）。
+_LO_AM = re.compile("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")   # 声调符号可能在 ໍ 前也可能夹在中间：ນ້ໍາ、ນໍ້າ → ນ້ຳ
+
+
+def lo_norm(text):
+    t = _LO_AM.sub("\\1\u0eb3", text)
+    return t.replace("\u0eab\u0e99", "\u0edc").replace("\u0eab\u0ea1", "\u0edd").replace("\u0eab\u0ea5", "\u0eab\u0ebc")
+
+
 def cleanup(text, lang):
     t = _TAG.sub("", text).replace("<unk>", "").strip()
+    if lang == "lo":
+        t = lo_norm(t)
     if lang in ("zh", "ko"):   # Qwen3-ASR 没听出话时漏出的提示词残片
         t = _PROMPT_HEAD.sub("", t)
         t = "" if _PROMPT_ONLY.match(t) else t

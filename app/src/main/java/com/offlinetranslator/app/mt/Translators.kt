@@ -58,8 +58,11 @@ const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表
  * 边出边显示的译文用 streamSafe：末尾没出完的数字先压着不送，已经显示的字不回头改；整句出完再统一一遍。
  */
 internal object ZhOut {
-    /** 译文收尾：中文数字统一写法（R87）；中文、日文译文里的半角标点换全角（D-001JP，[CjkPunct]） */
-    fun finish(to: Lang, text: String): String = CjkPunct.fix(to, com.offlinetranslator.app.asr.ZhNumbers.out(to, text))
+    /** 译文收尾：中文数字统一写法（R87）；中文、日文译文里的半角标点换全角（D-001JP，[CjkPunct]）；
+     *  D-001LO：老挝语译文里夹的泰文词/泰文符号换写成老挝文（朗读模型不认泰文） */
+    fun finish(to: Lang, text: String): String =
+        if (to == Lang.LO) com.offlinetranslator.app.core.LaoText.out(text)
+        else CjkPunct.fix(to, com.offlinetranslator.app.asr.ZhNumbers.out(to, text))
 
     /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
     fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =
@@ -407,10 +410,10 @@ class OfflineTranslator(
         return if (useFast) fast else handle
     }
 
-    /** 这个模型用哪种提示词：老挝语专用模型（MiLMMT）用它模型卡的格式，不带术语表和上文；其余用混元的 */
+    /** 这个模型用哪种提示词：老挝语专用模型（MiLMMT）用它模型卡的格式，不带术语表和上文（亲密模式中→老挝把成人词表译法直接换进原文，D-002LO）；其余用混元的 */
     private fun promptFor(h: Long, piece: String, from: Lang, to: Lang, adult: Boolean, history: List<Turn>, lead: String? = null,
                           extra: PhotoExtras? = null, shared: List<Pair<String, String>>? = null): String =
-        if (h != 0L && h == loHandle) milmmtPrompt(piece, from, to)
+        if (h != 0L && h == loHandle) milmmtPrompt(piece, from, to, adult)
         else if (extra == null && shared != null) buildPrompt(piece, from, to, adult, terms = shared, context = contextFor(h, history, from, to, adult, lead), formality = settings.formality)
         else if (extra == null) buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult, lead), formality = settings.formality)
         else {
@@ -1435,16 +1438,58 @@ class OfflineTranslator(
          * 小米 MiLMMT-46（老挝语专用模型）模型卡的提示词格式，和 tests/adult_dialogue/prompts.py 的 milmmt_prompt 逐字一致。
          * 外面再由翻译核心套模型自带的对话模板（Gemma 格式）。
          */
-        fun milmmtPrompt(text: String, from: Lang, to: Lang): String {
+        fun milmmtPrompt(text: String, from: Lang, to: Lang, adult: Boolean = false): String {
+            // D-002LO：亲密模式（成人语境）下先把成人词表命中的说法换成目标语言译法（与 prompts.mil_adult_mix 一致）
+            val src = if (adult) milAdultMix(text, from, to) else text
             // D-001W/D-002W：MiLMMT 不认术语表，新词先直接换成目标语言译法（NewWords.MIX_FOR_MIL，与 prompts.milmmt_prompt 一致）
             val t = when {
-                NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(text, from)
-                NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
-                else -> text
+                NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(src, from)
+                NewWords.MIX_FOR_MIL -> NewWords.mixFor(src, from, to)
+                else -> src
             }.let { if (ProperNamesAsia.MIX_FOR_MIL) ProperNamesAsia.mixFor(it, from, to) else it }   // D-007N：中↔老挝专名先换标准译法
             val sn = milmmtName(from)
             val tn = milmmtName(to)
             return "Translate this from $sn to $tn:\n$sn: ${SpokenNumbers.normalize(t, from)}\n$tn:"
+        }
+
+        /**
+         * D-002LO：哪些方向在亲密模式下把成人词表译法直接换进原文给 MiLMMT。只开中→老挝：
+         * 老挝→中本机小试有换坏的（逼→“逼我”），没量过不开。与 prompts.MIL_ADULT_MIX 一致。
+         */
+        val MIL_ADULT_MIX = setOf(Lang.ZH to Lang.LO)
+        /**
+         * 词表里这几条的老挝语译法放进句子中间不合适（182 句同卷盲评里弄坏的）：操你→骂人话“去死”、干我/操我→带请求语气的整句、
+         * 软了→阳痿、女王大人→音译；这些说法不换，留给模型自己译。与 prompts.MIL_ADULT_SKIP 一致。
+         */
+        val MIL_ADULT_SKIP = setOf("操你", "干我", "操我", "软了", "女王大人")
+        private val MIL_GE = Regex("(?<![帅表堂])哥哥?(?!们)")
+        private val MIL_PUN_SP = Regex("[ \u3000]*([，。？！：；])[ \u3000]*")
+        private val MIL_SPACES = Regex("[ \u3000]+")
+        private const val MIL_PUN_FULL = "，。？！：；"
+        private const val MIL_PUN_HALF = ",.?!:;"
+
+        /**
+         * MiLMMT 不认术语表：成人词表命中的说法（[terms]，默认现查）换成目标语言译法，模型多半照抄（射我嘴里、没套不做、鸡巴这类它自己会译错）。
+         * 有换过才动别的：哥/哥哥 换成 ອ້າຍ（夹在老挝文中间模型会音译成 ໂຄ）、全角标点换半角（不然 ，？ 被原样抄进老挝文）、空格收成一个。
+         * 与 tests/adult_dialogue/prompts.py 的 mil_adult_mix 逐字一致（TermGlossaryTest 用 mil_adult_mix_expected.json 核对）。
+         */
+        fun milAdultMix(text: String, from: Lang, to: Lang,
+                        terms: List<Pair<String, String>>? = null): String {
+            if ((from to to) !in MIL_ADULT_MIX) return text
+            val g = terms ?: TermGlossary.current?.lookup(text, from, to, adult = true) ?: return text
+            var t = text
+            var hit = false
+            for ((a, b) in g.sortedByDescending { it.first.length }) {
+                if (a in MIL_ADULT_SKIP || (a == "不要停" && "要不要停" in t)) continue   // “要不要停”里的“不要停”不是“别停”
+                if (a.isNotEmpty() && b.isNotEmpty() && a in t) {
+                    t = t.replace(a, " $b ")
+                    hit = true
+                }
+            }
+            if (!hit) return text
+            t = MIL_PUN_SP.replace(MIL_GE.replace(t, " ອ້າຍ "), "$1 ")
+            t = buildString(t.length) { for (c in t) { val i = MIL_PUN_FULL.indexOf(c); append(if (i >= 0) MIL_PUN_HALF[i] else c) } }
+            return MIL_SPACES.replace(t, " ").trim(' ')
         }
 
         /**
