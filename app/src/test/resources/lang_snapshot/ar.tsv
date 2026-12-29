@@ -5,20 +5,20 @@ ttsLangCode	ar
 senseVoiceLang	auto
 isSenseVoice	false
 autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ru
-asr.STANDARD	asr-omni-300m
-asr.STANDARD.usableAll	asr-omni-300m
-asr.STANDARD.usableNone	asr-omni-300m
+asr.STANDARD	asr-cohere2-nano
+asr.STANDARD.usableAll	asr-cohere2-nano
+asr.STANDARD.usableNone	asr-cohere2-nano
 asr.STANDARD.noisy	null
-keep.STANDARD	asr-lid-whisper-base,asr-omni-300m
-download.STANDARD	asr-lid-whisper-base,asr-omni-300m,asr-sensevoice,asr-zh-xiaomi,mt,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
-asr.HIGH	asr-omni-1b
-asr.HIGH.usableAll	asr-omni-1b
-asr.HIGH.usableNone	asr-omni-1b
+keep.STANDARD	asr-cohere2-nano,asr-lid-whisper-base
+download.STANDARD	asr-cohere2-nano,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.HIGH	asr-ar-cohere2
+asr.HIGH.usableAll	asr-ar-cohere2
+asr.HIGH.usableNone	asr-ar-cohere2
 asr.HIGH.noisy	null
-keep.HIGH	asr-lid-whisper-base,asr-omni-1b,asr-omni-300m
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-omni-1b,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+keep.HIGH	asr-ar-cohere2,asr-cohere2-nano,asr-lid-whisper-base
+download.HIGH	asr-ar-cohere2,asr-cohere2-nano,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
-asr.draft	asr-omni-300m
+asr.draft	asr-cohere2-nano
 tts	tts-supertonic
 0.in	هل تقبلين أن تكوني حبيبتي؟
 0.cleanup	=
@@ -86,7 +86,7 @@ tts	tts-supertonic
 7.in	الطائرة ستقلع بعد عشر دقائق، اربطوا الأحزمة.
 7.cleanup	=
 7.dropForeign	=
-7.spokenNumbers	=
+7.spokenNumbers	الطائرة ستقلع بعد 10 دقائق، اربطوا الأحزمة.
 7.afterAsr	=
 7.beforeMt	=
 7.afterMt	=
@@ -374,7 +374,7 @@ tts	tts-supertonic
 39.in	صار لها ثلاثة أيام.
 39.cleanup	=
 39.dropForeign	=
-39.spokenNumbers	=
+39.spokenNumbers	صار لها 3 أيام.
 39.afterAsr	=
 39.beforeMt	=
 39.afterMt	=
@@ -446,7 +446,7 @@ tts	tts-supertonic
 47.in	الطريق مكسر وفي حفر كتير.
 47.cleanup	=
 47.dropForeign	=
-47.spokenNumbers	=
+47.spokenNumbers	الطريق مكسر وفي حفر كثيرا.
 47.afterAsr	=
 47.beforeMt	=
 47.afterMt	=
@@ -581,7 +581,7 @@ tts	tts-supertonic
 62.in	المكيف ما بيشتغل والغرفة حر كتير.
 62.cleanup	=
 62.dropForeign	=
-62.spokenNumbers	=
+62.spokenNumbers	المكيف ما بيشتغل والغرفة حر كثيرا.
 62.afterAsr	=
 62.beforeMt	=
 62.afterMt	=
@@ -896,7 +896,7 @@ tts	tts-supertonic
 97.in	صدر القرار امبارح عن وزارة الصحة.
 97.cleanup	=
 97.dropForeign	=
-97.spokenNumbers	=
+97.spokenNumbers	صدر القرار أمس عن وزارة الصحة.
 97.afterAsr	=
 97.beforeMt	=
 97.afterMt	=
@@ -941,7 +941,7 @@ tts	tts-supertonic
 102.in	لو سمحت، وين بوابة رقم اثنعش؟ رحلتي بعد ساعة.
 102.cleanup	=
 102.dropForeign	=
-102.spokenNumbers	=
+102.spokenNumbers	لو سمحت، أين بوابة رقم 12؟ رحلتي بعد ساعة.
 102.afterAsr	=
 102.beforeMt	=
 102.afterMt	=
@@ -968,7 +968,7 @@ tts	tts-supertonic
 105.in	عمره حوالي ثلاثين سنة، وكان يلبس ملابس سوداء.
 105.cleanup	=
 105.dropForeign	=
-105.spokenNumbers	=
+105.spokenNumbers	عمره حوالي 30 سنة، وكان يلبس ملابس سوداء.
 105.afterAsr	=
 105.beforeMt	=
 105.afterMt	=
@@ -1391,7 +1391,7 @@ tts	tts-supertonic
 152.in	بدي الحس كسك.
 152.cleanup	=
 152.dropForeign	=
-152.spokenNumbers	=
+152.spokenNumbers	أريد الحس كسك.
 152.afterAsr	=
 152.beforeMt	=
 152.afterMt	=
@@ -1499,7 +1499,7 @@ tts	tts-supertonic
 164.in	هل عندكم جلسة تسعين دقيقة؟
 164.cleanup	=
 164.dropForeign	=
-164.spokenNumbers	=
+164.spokenNumbers	هل عندكم جلسة 90 دقيقة؟
 164.afterAsr	=
 164.beforeMt	=
 164.afterMt	=
@@ -1544,7 +1544,7 @@ tts	tts-supertonic
 169.in	نامي يا بنتي، بكرة عندك مدرسة.
 169.cleanup	=
 169.dropForeign	=
-169.spokenNumbers	=
+169.spokenNumbers	نامي يا بنتي، غدا عندك مدرسة.
 169.afterAsr	=
 169.beforeMt	=
 169.afterMt	=
@@ -1562,7 +1562,7 @@ tts	tts-supertonic
 171.in	عندي حجز باسم أحمد، غرفة لشخصين لمدة ثلاث ليالي.
 171.cleanup	=
 171.dropForeign	=
-171.spokenNumbers	=
+171.spokenNumbers	عندي حجز باسم أحمد، غرفة لشخصين لمدة 3 ليالي.
 171.afterAsr	=
 171.beforeMt	=
 171.afterMt	=
@@ -1805,7 +1805,7 @@ tts	tts-supertonic
 198.in	بدي شاورما دجاج وبطاطا، وعصير ليمون.
 198.cleanup	=
 198.dropForeign	=
-198.spokenNumbers	=
+198.spokenNumbers	أريد شاورما دجاج وبطاطا، وعصير ليمون.
 198.afterAsr	=
 198.beforeMt	=
 198.afterMt	=
@@ -1868,7 +1868,7 @@ tts	tts-supertonic
 205.in	فين أقرب ستار بكس؟ عايز قهوة.
 205.cleanup	=
 205.dropForeign	=
-205.spokenNumbers	=
+205.spokenNumbers	أين أقرب ستار بكس؟ أريد قهوة.
 205.afterAsr	=
 205.beforeMt	=
 205.afterMt	=
@@ -1922,7 +1922,7 @@ tts	tts-supertonic
 211.in	الكرسي الهزاز عند جدي قديم كتير.
 211.cleanup	=
 211.dropForeign	=
-211.spokenNumbers	=
+211.spokenNumbers	الكرسي الهزاز عند جدي قديم كثيرا.
 211.afterAsr	=
 211.beforeMt	=
 211.afterMt	=
@@ -1967,7 +1967,7 @@ tts	tts-supertonic
 216.in	عندي وجع في صدري من امبارح وصعوبة في التنفس.
 216.cleanup	=
 216.dropForeign	=
-216.spokenNumbers	=
+216.spokenNumbers	عندي وجع في صدري من أمس وصعوبة في التنفس.
 216.afterAsr	=
 216.beforeMt	=
 216.afterMt	=
@@ -2057,7 +2057,7 @@ tts	tts-supertonic
 226.in	تعبت كتير، رح نام على السرير شوي.
 226.cleanup	=
 226.dropForeign	=
-226.spokenNumbers	=
+226.spokenNumbers	تعبت كثيرا، رح نام على السرير شوي.
 226.afterAsr	=
 226.beforeMt	=
 226.afterMt	=
@@ -2246,7 +2246,7 @@ tts	tts-supertonic
 247.in	وصلت قبل ثلاثة أيام.
 247.cleanup	=
 247.dropForeign	=
-247.spokenNumbers	=
+247.spokenNumbers	وصلت قبل 3 أيام.
 247.afterAsr	=
 247.beforeMt	=
 247.afterMt	=
@@ -2354,7 +2354,7 @@ tts	tts-supertonic
 259.in	كم سعر باقة الإنترنت غير المحدود لسبعة أيام؟
 259.cleanup	=
 259.dropForeign	=
-259.spokenNumbers	=
+259.spokenNumbers	كم سعر باقة الإنترنت غير المحدود ل 7 أيام؟
 259.afterAsr	=
 259.beforeMt	=
 259.afterMt	=
@@ -2606,7 +2606,7 @@ tts	tts-supertonic
 287.in	هالفيلم نهايته سعيدة كتير.
 287.cleanup	=
 287.dropForeign	=
-287.spokenNumbers	=
+287.spokenNumbers	هالفيلم نهايته سعيدة كثيرا.
 287.afterAsr	=
 287.beforeMt	=
 287.afterMt	=
@@ -2615,7 +2615,7 @@ tts	tts-supertonic
 288.in	بدنا ندخله المستشفى بسرعة.
 288.cleanup	=
 288.dropForeign	=
-288.spokenNumbers	=
+288.spokenNumbers	نريد ندخله المستشفى بسرعة.
 288.afterAsr	=
 288.beforeMt	=
 288.afterMt	=
