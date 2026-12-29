@@ -187,14 +187,30 @@
 
 
 # D-035L 续（12-26）：普通话高质量档安静时用的模型从 SenseVoice 换成小米要不要、门槛多少——每段 Qwen3 和小米都认，事后 quiet_sweep.py 扫
+# langs=zh
+# label=d035l-zh-high-quiet
+# shards=3
+# limit_real=200
+# comet=false
+# conds=clean,phone,noisy
+# asr_tiers=high
+# mt_tiers=high
+# mt_groups=clean
+# quiet_sweep=1
+# quiet=zh:high=xm-zip-xlarge-b1@25
+
+
+# 12-29 真机中文包 92d7847：录音极小声、信噪比 <8 dB 时快速档小米吞字，SenseVoice 字多约两成。
+# 量“8 dB 以下换 SenseVoice”“两个模型取字多的”——每段小米和 SenseVoice 都认，事后 quiet_sweep.py / zh_lowsnr.py 离线拼。
+# 门槛 @999 = 主链路照旧全用小米，只多记一份 SenseVoice 结果。不改 App。
 langs=zh
-label=d035l-zh-high-quiet
-shards=3
+label=lowsnr-zh-sv
+shards=4
 limit_real=200
 comet=false
-conds=clean,phone,noisy
-asr_tiers=high
-mt_tiers=high
+conds=clean,phone,noisy,far,scene_far,quiet12
+asr_tiers=standard
+mt_tiers=standard
 mt_groups=clean
 quiet_sweep=1
-quiet=zh:high=xm-zip-xlarge-b1@25
+quiet=zh:standard=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
