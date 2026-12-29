@@ -276,10 +276,13 @@ class PairTest {
         srv.stop(); server = null
         t2.join(5000)
         assertTrue(cl2.closeReason, cl2.closeReason in setOf("peer_close", "eof", "io"))
-        // 连不上
-        val cl3 = PairClient("127.0.0.1:$port", "d1", onOpen = {}, onText = {})
-        cl3.connect()
-        assertEquals("connect_fail", cl3.closeReason)
+        // 连不上：占住一个端口但不监听（刚关掉的端口可能被同时跑的别的测试拿去监听，连上了就不是 connect_fail）
+        java.net.Socket().use { hold ->
+            hold.bind(java.net.InetSocketAddress("127.0.0.1", 0))
+            val cl3 = PairClient("127.0.0.1:${hold.localPort}", "d1", onOpen = {}, onText = {})
+            cl3.connect()
+            assertEquals("connect_fail", cl3.closeReason)
+        }
     }
 
     private fun acceptOf(key: String): String = Base64.getEncoder().encodeToString(
