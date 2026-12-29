@@ -20,4 +20,15 @@ class EnGhostTest {
             assertEquals("$m ｜ $k", c.getBoolean("ghost"), EnGhost.ghost(m, k))
         }
     }
+
+    /** D-028E：带 SenseVoice 语种标签的判断也和 Python 一致 */
+    @Test fun lidSameAsPython() {
+        val cases = exp.getJSONArray("lid_cases")
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val m = c.getString("main"); val k = c.getString("check"); val l = if (c.isNull("lid")) null else c.getString("lid")
+            assertEquals("$m ｜ $l", c.getBoolean("english"), EnGhost.saysEnglish(l))
+            assertEquals("$m ｜ $k ｜ $l", c.getBoolean("ghost"), EnGhost.ghost(m, k, l))
+        }
+    }
 }

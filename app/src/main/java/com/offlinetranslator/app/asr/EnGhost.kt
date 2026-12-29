@@ -6,6 +6,11 @@ package com.offlinetranslator.app.asr
  * （24M，一段几十毫秒）再听一遍：两边听出来的词对不上（最长公共子序列占主模型词数 < [MIN_AGREE]），就当没听清、不翻译。
  * 本机试点（tests/bench/en_ghost.py --eval）：只有中文背景、Nano 却出了字的段认出 97%，正常英语 Nano 听对的句子误标 0/144（带噪 1–2%）。
  * 对照实现 tests/bench/en_ghost.py（镜像 enghost，EnGhostTest 逐条比 en_ghost_expected.json）。
+ *
+ * D-028E（12-29 真机 92d7847 团播外放，放大前约 −67 dB、放大顶 32 倍）：这么小声时小模型常整段认不出或只出一两个词，
+ * 88 段里 11 段 Nano 听对的真话（“She quit because her managers were actively pressuring her.”）被当成没听清丢掉。
+ * 改成两边对不上时再让 SenseVoice 判一下语种（[lid]）：它说是英语就留下，只有它说是别的语言（背景中文）才当没听清。
+ * 本机重放：这包 14 段对不上的 SenseVoice 全判英语（都留下）；同一台手机外放中文视频、Nano 出了英文的 12 段全判中文（照旧拦下）。
  */
 object EnGhost {
     const val MIN_AGREE = 0.3
@@ -38,9 +43,17 @@ object EnGhost {
 
     fun ghost(main: String, check: String): Boolean = agree(main, check) < MIN_AGREE
 
+    /** SenseVoice 的语种标签（“<|en|>”这种）是不是英语 */
+    fun saysEnglish(lid: String?): Boolean = lid != null && lid.replace(Regex("[<|>]"), "").trim().lowercase() == "en"
+
+    /** 两边对不上、而且 SenseVoice 不说是英语（[lid] 为 null = 没判，按对不上算）才当没听清 */
+    fun ghost(main: String, check: String, lid: String?): Boolean = ghost(main, check) && !saysEnglish(lid)
+
     /** 诊断包里的计数：复核了几段、当没听清几段、最近一次的两边文字 */
     @Volatile var checked = 0
     @Volatile var flagged = 0
+    /** 小模型对不上、SenseVoice 判英语留下的段数（D-028E） */
+    @Volatile var kept = 0
     @Volatile var last: String? = null
         private set
 
@@ -50,5 +63,5 @@ object EnGhost {
     }
 
     /** 清除历史和诊断数据（R92）时一起清 */
-    fun clear() { checked = 0; flagged = 0; last = null }
+    fun clear() { checked = 0; flagged = 0; kept = 0; last = null }
 }

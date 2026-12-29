@@ -67,5 +67,56 @@
    "agree": 0.0,
    "ghost": true
   }
+ ],
+ "lid_cases": [
+  {
+   "main": "She quit because her managers were actively pressuring her.",
+   "check": "",
+   "lid": "<|en|>",
+   "english": true,
+   "ghost": false
+  },
+  {
+   "main": "Suggested private photos of herself.",
+   "check": "suggested a result.",
+   "lid": "<|en|>",
+   "english": true,
+   "ghost": false
+  },
+  {
+   "main": "Okay, let me get the time. Let me get the time.",
+   "check": "",
+   "lid": "<|zh|>",
+   "english": false,
+   "ghost": true
+  },
+  {
+   "main": "The big screen is on.",
+   "check": "",
+   "lid": "<|zh|>",
+   "english": false,
+   "ghost": true
+  },
+  {
+   "main": "Wikipedia promising new world in vain.",
+   "check": "Social media process people.",
+   "lid": null,
+   "english": false,
+   "ghost": true
+  },
+  {
+   "main": "Figure that out.",
+   "check": "So figure that out.",
+   "lid": "<|zh|>",
+   "english": false,
+   "ghost": false
+  },
+  {
+   "main": "I was about to say something.",
+   "check": "",
+   "lid": "<|EN|>",
+   "english": true,
+   "ghost": false
+  }
  ]
 }

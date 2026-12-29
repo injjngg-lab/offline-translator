@@ -628,12 +628,25 @@ class SpeechRecognizer(
         if (EnGhost.words(text).isEmpty()) { check.cancel(true); return false }
         return runCatching {
             val heard = check.get(5, java.util.concurrent.TimeUnit.SECONDS)
-            val g = EnGhost.ghost(text, heard)
-            if (orig != null) ghostReuseProbe(text, heard, g, orig)
+            // D-028E：对不上时再让 SenseVoice 判语种，说是英语就留下（很小声时小模型常整段认不出，真话被丢）
+            val lid = if (EnGhost.ghost(text, heard) && orig != null) ghostLid(orig) else null
+            val g = EnGhost.ghost(text, heard, lid)
+            if (orig != null) ghostReuseProbe(text, heard, EnGhost.ghost(text, heard), orig)
             EnGhost.note(text, heard, g)
-            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, heard))}")
+            if (!g && lid != null) { EnGhost.kept++; Log.i("EnGhost", "小模型对不上（${"%.2f".format(EnGhost.agree(text, heard))}），SenseVoice 判英语，留下") }
+            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, heard))}，SenseVoice 判 ${lid ?: "没判"}")
             g
         }.getOrDefault(false)
+    }
+
+    /** SenseVoice 判这段是什么语言（不限定语种那份，草稿和判语种本来就用它）；没下载或出错返回 null */
+    private fun ghostLid(x: FloatArray): String? {
+        val sv = ModelCatalog.ASR_SENSEVOICE
+        if (!models.isInstalled(sv)) return null
+        return runCatching {
+            val r = if (separateDraft) draftLock.withLock { decodeOnce(draftRecognizer(sv, null), x) } else decodeOnce(recognizerFor(sv, null), x)
+            if (isNoSpeechTag(r.lang)) null else r.lang
+        }.getOrNull()
     }
 
     /** 要复核就先在主线程拿好小模型识别器（识别器缓存不是线程安全的），再交给后台线程解码；不用复核返回 null */
