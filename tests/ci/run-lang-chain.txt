@@ -1,5 +1,6 @@
 # 改这个文件触发 lang-chain-device.yml；第一行非注释是语言代码（可空格分隔）
-fr de
+es pt
 # D-004R 第 1 次
 # D-001SP 西葡第 1 次
 # D-001FD 法德第 1 次
+# D-001SP 西葡第 2 次：识别换 Cohere Nano、西语草稿 FastConformer
