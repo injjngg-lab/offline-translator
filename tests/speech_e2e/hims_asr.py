@@ -55,9 +55,9 @@ def cand(key, langs, kind, src, group, note, ctrl=False, **opts):
 
 
 # 对照：App 现用
-cand("omni300", ["hi", "ms", "lo"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1", "ms": "ms", "lo": "lo"},
+cand("omni300", ["hi", "ms", "lo", "id", "tl"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1", "ms": "ms", "lo": "lo", "id": "id", "tl": "tl"},
      "App 现用标准档：Meta Omnilingual ASR 300M CTC v2 int8（1600 语）", ctrl=True)
-cand("omni1b", ["hi", "ms", "lo"], "omni", "k2:" + ac.M_OMNI_1B, {"hi": "hi1", "ms": "ms", "lo": "lo"},
+cand("omni1b", ["hi", "ms", "lo", "id", "tl"], "omni", "k2:" + ac.M_OMNI_1B, {"hi": "hi1", "ms": "ms", "lo": "lo", "id": "id", "tl": "tl"},
      "App 现用高质量档：Omnilingual 1B CTC v2 int8", ctrl=True)
 cand("omni300-deva", ["hi"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1"},
      "Omnilingual 300M + 输出层加偏置：只许天城文/拉丁字母/标点（压掉乌尔都文、古吉拉特文等）", bias="deva")
@@ -86,12 +86,12 @@ cand("whisper-hi-small-pad30", ["hi"], "whisper", "whisper-hf:vasista22/whisper-
      "同 whisper-hi-small，但每段补静音到 30 秒再识别（和 HF 训练时一致，编码器更慢）", base="small",
      dir="whisper-hi-small", tail=3000)
 # 马来语
-cand("scicom-tdt", ["ms"], "zip_tdt", "hf:Scicom-intl/Tiny-Malaysian-STT-Transducer", {"ms": "ms"},
+cand("scicom-tdt", ["ms", "id"], "zip_tdt", "hf:Scicom-intl/Tiny-Malaysian-STT-Transducer", {"ms": "ms", "id": "id"},
      "Scicom Tiny Malaysian STT：Zipformer 转写器 42M（马来/英/华/淡米尔，含马来西亚口语、电话音），Apache-2.0",
      inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
 cand("scicom-ctc", ["ms"], "zip_ctc", "hf:Scicom-intl/Tiny-Malaysian-STT-CTC", {"ms": "ms"},
      "Scicom Tiny Malaysian STT：Zipformer CTC 37M（同上），Apache-2.0", inc=[r"^model\.int8\.onnx$", r"^tokens\.txt$"])
-cand("whisper-turbo", ["ms", "hi", "lo"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ms": "ms", "hi": "hi1", "lo": "lo"},
+cand("whisper-turbo", ["ms", "hi", "lo", "id", "tl"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ms": "ms", "hi": "hi1", "lo": "lo", "id": "id", "tl": "tl"},
      "OpenAI Whisper large-v3-turbo（k2 官方 int8；以前 FLEURS 马来语最好；印地语以前被 sherpa 每秒 6 词元上限截断，这次放开）")
 for nm, repo, base in [("tiny", "mesolitica/malaysian-whisper-tiny", "tiny"),
                        ("base", "mesolitica/malaysian-whisper-base", "base"),
@@ -102,6 +102,17 @@ for nm, repo, base in [("tiny", "mesolitica/malaysian-whisper-tiny", "tiny"),
          f"mesolitica Malaysian Whisper {nm}（马来西亚口语/混语大规模微调），本工作流转换 int8", base=base)
 cand("mswhisper-small-v3-pad30", ["ms"], "whisper", "whisper-hf:mesolitica/malaysian-whisper-small-v3", {"ms": "ms"},
      "同 mswhisper-small-v3，但每段补静音到 30 秒再识别", base="small", dir="mswhisper-small-v3", tail=3000)
+
+# D-001IT（12-29）：印尼语、菲律宾语（他加禄语）。资料见 roadmap 第六节 D-001IT
+cand("fc-tl", ["tl"], "nemo_tdt", "hf:LukeJacob2023/sherpa-onnx-stt_tl_fastconformer_hybrid_large", {"tl": "tl"},
+     "NCSpeech FastConformer 混合大号 115M 菲律宾语（约 520 小时，自报 FLEURS 9.3%；第三方 sherpa 转换，fp32），CC BY 4.0",
+     inc=[r"^encoder\.onnx$", r"^decoder\.onnx$", r"^joiner\.onnx$", r"^tokens\.txt$"])
+cand("fc-tl-int8", ["tl"], "nemo_tdt", "local:fc-tl-int8", {"tl": "tl"},
+     "同 fc-tl，编码器动态量化 int8（本机转）")
+cand("dolphin-small", ["id", "tl"], "dolphin_ctc", "k2:sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02", {"id": "id", "tl": "tl"},
+     "Dolphin small CTC（东方 40 语，含印尼、他加禄；k2 官方 int8）")
+cand("qwen3-06", ["id", "tl"], "qwen3", "k2:" + ac.M_QWEN3_ASR, {"id": "id", "tl": "tl"},
+     "Qwen3-ASR 0.6B int8（App 普通话高质量档已在用；公开成绩印尼 FLEURS 7.9、口语 17.6，菲律宾 36.1）")
 
 # 老挝语（12-14 用户：老挝语用真人+合成测试优化）。App 现在用泰语 Zipformer 识别老挝语（输出泰文，打分时换写成老挝文）
 # D-007L（12-16 用户：体积不限、各语言可用专用模型）：韩语专用 Zipformer（KsponSpeech 韩语自发口语训练，k2 官方 sherpa 包）

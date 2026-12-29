@@ -1,0 +1,97 @@
+{"id": "tl-t01-01", "dlg": "tl-t01", "spk": "A", "cat": "travel", "text": "Excuse me po, saan po ang check-in counter para sa flight papuntang Beijing? Alas-siyete kuwarenta ang alis ko.", "zh": "不好意思，去北京的航班在哪儿值机？我七点四十起飞。"}
+{"id": "tl-t01-02", "dlg": "tl-t01", "spk": "B", "cat": "travel", "text": "Sa Terminal 3 po, second floor. May ipapa-check-in po ba kayong bagahe?", "zh": "在三号航站楼二楼。您有行李要托运吗？"}
+{"id": "tl-t01-03", "dlg": "tl-t01", "spk": "A", "cat": "travel", "text": "Meron, isang maleta. Puwede naman ang dalawampu't tatlong kilo, di ba?", "zh": "有，一个箱子。二十三公斤可以吧？"}
+{"id": "tl-t01-04", "dlg": "tl-t01", "spk": "B", "cat": "travel", "text": "Puwede po, pero sobra po ito ng halos dalawang kilo. Magbabayad po ba kayo ng excess o ililipat n'yo sa hand-carry?", "zh": "可以，但这个超重了快两公斤。您是付超重费，还是挪到随身行李里？"}
+{"id": "tl-t01-05", "dlg": "tl-t01", "spk": "A", "cat": "travel", "text": "Ililipat ko na lang. Saang gate ang boarding?", "zh": "我挪一下吧。在哪个登机口登机？"}
+{"id": "tl-t01-06", "dlg": "tl-t01", "spk": "B", "cat": "travel", "text": "Gate 12 po, magsisimula ang boarding ng alas-sais singkuwenta. Huwag po kayong male-late.", "zh": "十二号登机口，六点五十开始登机。请别迟到。"}
+{"id": "tl-t02-01", "dlg": "tl-t02", "spk": "A", "cat": "travel", "text": "Hello, may reservation ako, pangalan Wang, dalawang gabi.", "zh": "你好，我有预订，名字是王，住两晚。"}
+{"id": "tl-t02-02", "dlg": "tl-t02", "spk": "B", "cat": "travel", "text": "Sandali lang po, iche-check ko. Isang double room po, kasama ang almusal, tama po ba?", "zh": "请稍等，我查一下。一间大床房，含早餐，对吗？"}
+{"id": "tl-t02-03", "dlg": "tl-t02", "spk": "A", "cat": "travel", "text": "Oo. Puwede bang kuwartong malayo sa elevator? Hirap akong matulog kapag maingay.", "zh": "对。能给我一间离电梯远的房间吗？太吵我睡不着。"}
+{"id": "tl-t02-04", "dlg": "tl-t02", "spk": "B", "cat": "travel", "text": "Sige po, sa eighth floor po kayo, sa dulo. Ang almusal po ay mula alas-sais hanggang alas-diyes sa ground floor.", "zh": "好的，给您安排在八楼最里面。早餐六点到十点，在一楼。"}
+{"id": "tl-t02-05", "dlg": "tl-t02", "spk": "A", "cat": "travel", "text": "May password ba ang WiFi?", "zh": "无线网有密码吗？"}
+{"id": "tl-t02-06", "dlg": "tl-t02", "spk": "B", "cat": "travel", "text": "Meron po, nakasulat sa key card. Hanggang alas-dose ng tanghali po ang check-out.", "zh": "有，写在房卡上。退房最晚到中午十二点。"}
+{"id": "tl-t03-01", "dlg": "tl-t03", "spk": "A", "cat": "travel", "text": "Kuya, magkano hanggang Intramuros?", "zh": "师傅，到王城区多少钱？"}
+{"id": "tl-t03-02", "dlg": "tl-t03", "spk": "B", "cat": "travel", "text": "Metro na lang po tayo, sir. Mga tatlong daan siguro, depende sa traffic.", "zh": "咱们打表吧，先生。大概三百比索，看堵不堵车。"}
+{"id": "tl-t03-03", "dlg": "tl-t03", "spk": "A", "cat": "travel", "text": "Sige. Mga gaano katagal bago makarating?", "zh": "行。大概多久能到？"}
+{"id": "tl-t03-04", "dlg": "tl-t03", "spk": "B", "cat": "travel", "text": "Kung walang traffic, bente minutos lang. Pero ganitong oras, grabe ang traffic sa EDSA.", "zh": "不堵的话就二十分钟。不过这个点，EDSA大道堵得很厉害。"}
+{"id": "tl-t03-05", "dlg": "tl-t03", "spk": "A", "cat": "travel", "text": "Okay lang. Para na lang po sa tapat ng gate mamaya.", "zh": "没事。等会儿在大门对面停就行。"}
+{"id": "tl-t04-01", "dlg": "tl-t04", "spk": "A", "cat": "travel", "text": "Miss, oorder na kami. Isang adobong manok at isang sinigang na baboy.", "zh": "服务员，我们点菜。一份阿多波鸡，一份酸汤猪肉。"}
+{"id": "tl-t04-02", "dlg": "tl-t04", "spk": "B", "cat": "travel", "text": "Ilang kanin po?", "zh": "要几份米饭？"}
+{"id": "tl-t04-03", "dlg": "tl-t04", "spk": "A", "cat": "travel", "text": "Dalawa. Tapos huwag masyadong maalat ha, at walang mani, allergic ako.", "zh": "两份。还有别太咸，不要放花生，我过敏。"}
+{"id": "tl-t04-04", "dlg": "tl-t04", "spk": "B", "cat": "travel", "text": "Sige po. Ano pong inumin n'yo?", "zh": "好的。您喝点什么？"}
+{"id": "tl-t04-05", "dlg": "tl-t04", "spk": "A", "cat": "travel", "text": "Isang iced tea, konting asukal lang.", "zh": "一杯冰茶，少放糖。"}
+{"id": "tl-t04-06", "dlg": "tl-t04", "spk": "B", "cat": "travel", "text": "Mga kinse minutos po ang hintay.", "zh": "大概要等十五分钟。"}
+{"id": "tl-t04-07", "dlg": "tl-t04", "spk": "A", "cat": "travel", "text": "Miss, pa-bill out naman. Tumatanggap ba kayo ng card?", "zh": "服务员，麻烦结账。你们收卡吗？"}
+{"id": "tl-t04-08", "dlg": "tl-t04", "spk": "B", "cat": "travel", "text": "Pasensya na po, sira po ang card machine namin. Cash o GCash lang po.", "zh": "不好意思，我们的刷卡机坏了。只收现金或者GCash。"}
+{"id": "tl-t05-01", "dlg": "tl-t05", "spk": "A", "cat": "travel", "text": "Magkano po ito?", "zh": "这个多少钱？"}
+{"id": "tl-t05-02", "dlg": "tl-t05", "spk": "B", "cat": "travel", "text": "Limang daan po, ma'am. Gawang-kamay po 'yan.", "zh": "五百比索，女士。那是手工做的。"}
+{"id": "tl-t05-03", "dlg": "tl-t05", "spk": "A", "cat": "travel", "text": "Ang mahal naman. Wala na bang tawad? Tatlong daan na lang.", "zh": "太贵了。不能便宜点吗？三百吧。"}
+{"id": "tl-t05-04", "dlg": "tl-t05", "spk": "B", "cat": "travel", "text": "Naku, lugi na po ako diyan. Apat na raan na lang, last price na.", "zh": "哎呀，那我就亏本了。四百吧，最低价了。"}
+{"id": "tl-t05-05", "dlg": "tl-t05", "spk": "A", "cat": "travel", "text": "Sige na nga, kukuha ako ng dalawa. May iba pa bang kulay?", "zh": "好吧，我拿两个。还有别的颜色吗？"}
+{"id": "tl-t06-01", "dlg": "tl-t06", "spk": "A", "cat": "travel", "text": "Dok, masakit po ang tiyan ko mula kagabi, tapos tatlong beses na akong nagtae.", "zh": "医生，我从昨晚开始肚子疼，还拉了三次肚子。"}
+{"id": "tl-t06-02", "dlg": "tl-t06", "spk": "B", "cat": "travel", "text": "May lagnat ka ba o nagsusuka?", "zh": "你发烧或者呕吐吗？"}
+{"id": "tl-t06-03", "dlg": "tl-t06", "spk": "A", "cat": "travel", "text": "Wala naman pong lagnat, medyo nasusuka lang.", "zh": "没有发烧，就是有点想吐。"}
+{"id": "tl-t06-04", "dlg": "tl-t06", "spk": "B", "cat": "travel", "text": "Baka may nakain kang panis. Reresetahan kita ng gamot, tatlong beses isang araw pagkatapos kumain. Uminom ka ng maraming tubig.", "zh": "可能是吃了变质的东西。我给你开药，一天三次，饭后吃。多喝水。"}
+{"id": "tl-d01-01", "dlg": "tl-d01", "spk": "A", "cat": "daily", "text": "Uy, kumain ka na ba?", "zh": "哎，你吃了吗？"}
+{"id": "tl-d01-02", "dlg": "tl-d01", "spk": "B", "cat": "daily", "text": "Hindi pa nga eh, gutom na gutom na ako. Tara, kain tayo.", "zh": "还没呢，我快饿死了。走，一起吃吧。"}
+{"id": "tl-d01-03", "dlg": "tl-d01", "spk": "A", "cat": "daily", "text": "Tara. Anong gusto mo? Nagke-crave ako ng sisig.", "zh": "走。你想吃什么？我正馋铁板猪杂。"}
+{"id": "tl-d01-04", "dlg": "tl-d01", "spk": "B", "cat": "daily", "text": "Sige, doon na lang sa tapat ng office, masarap doon.", "zh": "行，就去公司对面那家吧，那儿好吃。"}
+{"id": "tl-d01-05", "dlg": "tl-d01", "spk": "A", "cat": "daily", "text": "Kaso wala akong pera ngayon, ikaw muna magbayad ha.", "zh": "可我现在没钱，你先付啊。"}
+{"id": "tl-d01-06", "dlg": "tl-d01", "spk": "B", "cat": "daily", "text": "Grabe ka, ako rin nagbayad kahapon.", "zh": "你真行，昨天也是我付的。"}
+{"id": "tl-d02-01", "dlg": "tl-d02", "spk": "A", "cat": "daily", "text": "May lakad ka ba bukas?", "zh": "你明天有安排吗？"}
+{"id": "tl-d02-02", "dlg": "tl-d02", "spk": "B", "cat": "daily", "text": "Wala naman, bakit?", "zh": "没有啊，怎么了？"}
+{"id": "tl-d02-03", "dlg": "tl-d02", "spk": "A", "cat": "daily", "text": "Samahan mo naman ako sa mall, bibili ako ng bagong cellphone.", "zh": "陪我去趟商场吧，我要买个新手机。"}
+{"id": "tl-d02-04", "dlg": "tl-d02", "spk": "B", "cat": "daily", "text": "Anong nangyari sa phone mo? Kabibili mo lang niyan last year ah.", "zh": "你手机怎么了？不是去年才买的吗。"}
+{"id": "tl-d02-05", "dlg": "tl-d02", "spk": "A", "cat": "daily", "text": "Basag ang screen, nahulog kahapon sa banyo.", "zh": "屏幕碎了，昨天掉在卫生间里了。"}
+{"id": "tl-d02-06", "dlg": "tl-d02", "spk": "B", "cat": "daily", "text": "Hala. Sige, susunduin kita ng alas-onse.", "zh": "天哪。行，我十一点去接你。"}
+{"id": "tl-d03-01", "dlg": "tl-d03", "spk": "A", "cat": "daily", "text": "Ma, gagabihin po ako ng uwi, may overtime kami.", "zh": "妈，我会晚点回家，我们要加班。"}
+{"id": "tl-d03-02", "dlg": "tl-d03", "spk": "B", "cat": "daily", "text": "Anong oras ka makakauwi? Ipagtitira kita ng ulam.", "zh": "你几点能到家？我给你留菜。"}
+{"id": "tl-d03-03", "dlg": "tl-d03", "spk": "A", "cat": "daily", "text": "Mga alas-nuwebe siguro. Huwag n'yo na po akong hintayin, matulog na kayo.", "zh": "大概九点吧。不用等我了，您先睡。"}
+{"id": "tl-d03-04", "dlg": "tl-d03", "spk": "B", "cat": "daily", "text": "Mag-ingat ka sa daan. Kapag umulan, huwag kang magmo-motor.", "zh": "路上小心。下雨的话别骑摩托。"}
+{"id": "tl-d04-01", "dlg": "tl-d04", "spk": "A", "cat": "daily", "text": "Hello, bakit hindi pa dumarating ang parcel ko? Isang linggo na.", "zh": "你好，我的包裹怎么还没到？已经一个星期了。"}
+{"id": "tl-d04-02", "dlg": "tl-d04", "spk": "B", "cat": "daily", "text": "Pasensya na po, puwede po bang makuha ang tracking number?", "zh": "很抱歉，能提供一下运单号吗？"}
+{"id": "tl-d04-03", "dlg": "tl-d04", "spk": "A", "cat": "daily", "text": "Sandali, ise-send ko sa chat.", "zh": "稍等，我在聊天里发给你。"}
+{"id": "tl-d04-04", "dlg": "tl-d04", "spk": "B", "cat": "daily", "text": "Naipit po ang parcel sa warehouse dahil sa bagyo. Sa makalawa po, maide-deliver na.", "zh": "包裹因为台风滞留在仓库了。后天能送到。"}
+{"id": "tl-d04-05", "dlg": "tl-d04", "spk": "A", "cat": "daily", "text": "Kapag wala pa rin sa makalawa, magpapa-refund na ako.", "zh": "要是后天还没到，我就要退款了。"}
+{"id": "tl-d05-01", "dlg": "tl-d05", "spk": "A", "cat": "daily", "text": "Kumusta ang bago mong trabaho, okay ka naman ba doon?", "zh": "你新工作怎么样，在那儿还好吗？"}
+{"id": "tl-d05-02", "dlg": "tl-d05", "spk": "B", "cat": "daily", "text": "Okay naman, maganda ang sweldo, kaso ang sungit ng boss.", "zh": "还行，工资不错，就是老板脾气很臭。"}
+{"id": "tl-d05-03", "dlg": "tl-d05", "spk": "A", "cat": "daily", "text": "Tiis-tiis lang, ganyan talaga ang trabaho. Ang importante, hindi delayed ang sahod.", "zh": "忍忍吧，上班就是这样。重要的是工资不拖欠。"}
+{"id": "tl-d05-04", "dlg": "tl-d05", "spk": "B", "cat": "daily", "text": "Sabagay. Uy, mauna na ako ha, may naghihintay sa akin.", "zh": "也是。哎，我先走了，有人在等我。"}
+{"id": "tl-date01-01", "dlg": "tl-date01", "spk": "A", "cat": "date", "text": "Anong klaseng pelikula ang gusto mo? Nood tayo next week.", "zh": "你喜欢什么类型的电影？下周我们去看吧。"}
+{"id": "tl-date01-02", "dlg": "tl-date01", "spk": "B", "cat": "date", "text": "Mahilig ako sa horror, pero takot akong manood mag-isa.", "zh": "我爱看恐怖片，但不敢一个人看。"}
+{"id": "tl-date01-03", "dlg": "tl-date01", "spk": "A", "cat": "date", "text": "Huwag kang mag-alala, kasama mo naman ako. Tapos dinner tayo, libre ko.", "zh": "别担心，有我陪你。看完我们去吃晚饭，我请客。"}
+{"id": "tl-date01-04", "dlg": "tl-date01", "spk": "B", "cat": "date", "text": "Sige. Sunduin mo ako ng alas-sais ha, huwag kang male-late.", "zh": "好啊。六点来接我，别迟到。"}
+{"id": "tl-date01-05", "dlg": "tl-date01", "spk": "A", "cat": "date", "text": "Ang ganda mo ngayon.", "zh": "你今天真好看。"}
+{"id": "tl-date01-06", "dlg": "tl-date01", "spk": "B", "cat": "date", "text": "Bolero ka talaga. Pero salamat ha.", "zh": "你真会哄人。不过谢谢啦。"}
+{"id": "tl-an01-01", "dlg": "tl-an01", "spk": "A", "cat": "announce", "text": "Paalala sa lahat ng pasahero ng Philippine Airlines flight PR 358 papuntang Beijing, maaari na po kayong sumakay sa Gate 12.", "zh": "乘坐菲律宾航空PR358次航班前往北京的各位旅客请注意，现在可以由十二号登机口登机了。"}
+{"id": "tl-an01-02", "dlg": "tl-an01", "spk": "A", "cat": "announce", "text": "Ang susunod na istasyon ay Ayala. Mag-ingat po sa pagbaba at huwag kalimutan ang inyong mga gamit.", "zh": "下一站是阿亚拉。下车请小心，别忘了您的随身物品。"}
+{"id": "tl-an01-03", "dlg": "tl-an01", "spk": "A", "cat": "announce", "text": "Paumanhin po, dahil sa masamang panahon, maaantala ng dalawang oras ang flight papuntang Cebu.", "zh": "很抱歉，由于天气恶劣，飞往宿务的航班将延误两小时。"}
+{"id": "tl-an01-04", "dlg": "tl-an01", "spk": "A", "cat": "announce", "text": "Ang mga pasaherong papuntang Baguio, pakihanda na po ang inyong mga tiket. Aalis ang bus sa loob ng sampung minuto.", "zh": "前往碧瑶的旅客，请准备好车票。大巴将在十分钟内发车。"}
+{"id": "tl-f01-01", "dlg": "tl-f01", "spk": "A", "cat": "fast", "text": "uy teka lang teka lang nakalimutan ko yung wallet ko balik muna ako", "zh": "哎等一下等一下，我忘带钱包了，我先回去一趟"}
+{"id": "tl-f01-02", "dlg": "tl-f01", "spk": "A", "cat": "fast", "text": "ganito kasi yun sinabi ko na sa kanya kahapon pero ayaw niyang makinig", "zh": "是这样的，我昨天已经跟他说了，可他就是不听"}
+{"id": "tl-f01-03", "dlg": "tl-f01", "spk": "A", "cat": "fast", "text": "yung number ko ay zero nine one seven one two three four five six seven", "zh": "我的号码是零九一七一二三四五六七"}
+{"id": "tl-f01-04", "dlg": "tl-f01", "spk": "A", "cat": "fast", "text": "bale two hundred thirty five pesos po lahat", "zh": "一共是两百三十五比索"}
+{"id": "tl-f01-05", "dlg": "tl-f01", "spk": "A", "cat": "fast", "text": "hindi hindi hindi yan yung nasa kaliwa yung kulay pula", "zh": "不是不是，不是那个，是左边那个红色的"}
+{"id": "tl-f01-06", "dlg": "tl-f01", "spk": "A", "cat": "fast", "text": "kita tayo ng seven thirty ng gabi sa harap ng istasyon ha huwag mong kalimutan", "zh": "晚上七点半在车站前面见，别忘了"}
+{"id": "tl-f01-07", "dlg": "tl-f01", "spk": "A", "cat": "fast", "text": "hindi pa ako nakakapunta doon pero sabi nila ang ganda daw ng lugar", "zh": "我还没去过那儿，不过听他们说那地方特别美"}
+{"id": "tl-f01-08", "dlg": "tl-f01", "spk": "A", "cat": "fast", "text": "pakibagalan po ang pagsasalita hindi pa ako masyadong marunong mag tagalog", "zh": "请说慢一点，我他加禄语还不太好"}
+{"id": "tl-i01-01", "dlg": "tl-i01", "spk": "A", "cat": "intimate", "text": "Miss na miss na kita, gusto na kitang yakapin ngayon.", "zh": "我好想你，现在就想抱你。"}
+{"id": "tl-i01-02", "dlg": "tl-i01", "spk": "B", "cat": "intimate", "text": "Ako rin. Punta ka na lang sa bahay mamayang gabi, mag-isa lang ako.", "zh": "我也是。今晚来我家吧，就我一个人。"}
+{"id": "tl-i01-03", "dlg": "tl-i01", "spk": "A", "cat": "intimate", "text": "Halikan mo nga ako.", "zh": "亲我一下。"}
+{"id": "tl-i01-04", "dlg": "tl-i01", "spk": "B", "cat": "intimate", "text": "Halika, lumapit ka. Ang lambot ng labi mo.", "zh": "来，靠近点。你的嘴唇好软。"}
+{"id": "tl-i01-05", "dlg": "tl-i01", "spk": "A", "cat": "intimate", "text": "Dahan-dahan mong hubarin ang damit mo, gusto kong makita.", "zh": "慢慢把衣服脱了，我想看。"}
+{"id": "tl-i01-06", "dlg": "tl-i01", "spk": "B", "cat": "intimate", "text": "Basang-basa ka na ah.", "zh": "你已经湿透了啊。"}
+{"id": "tl-i01-07", "dlg": "tl-i01", "spk": "A", "cat": "intimate", "text": "Oo, dahil sa'yo. Ipasok mo na, hindi ko na kaya.", "zh": "嗯，都是因为你。插进来吧，我受不了了。"}
+{"id": "tl-i01-08", "dlg": "tl-i01", "spk": "B", "cat": "intimate", "text": "Mag-condom muna tayo, mahal.", "zh": "我们先戴套，亲爱的。"}
+{"id": "tl-i02-01", "dlg": "tl-i02", "spk": "A", "cat": "intimate", "text": "Masarap ba kapag ganito?", "zh": "这样舒服吗？"}
+{"id": "tl-i02-02", "dlg": "tl-i02", "spk": "B", "cat": "intimate", "text": "Ang sarap, ituloy mo lang, huwag kang titigil.", "zh": "好舒服，继续，别停。"}
+{"id": "tl-i02-03", "dlg": "tl-i02", "spk": "A", "cat": "intimate", "text": "Bibilisan ko ba o babagalan?", "zh": "要我快一点还是慢一点？"}
+{"id": "tl-i02-04", "dlg": "tl-i02", "spk": "B", "cat": "intimate", "text": "Isagad mo pa, lakasan mo pa.", "zh": "再深一点，再用力一点。"}
+{"id": "tl-i02-05", "dlg": "tl-i02", "spk": "A", "cat": "intimate", "text": "Lalabasan na ako.", "zh": "我要射了。"}
+{"id": "tl-i02-06", "dlg": "tl-i02", "spk": "B", "cat": "intimate", "text": "Sa labas mo iputok ha, huwag sa loob.", "zh": "射在外面，别射里面。"}
+{"id": "tl-i02-07", "dlg": "tl-i02", "spk": "A", "cat": "intimate", "text": "Masakit ba? Sabihin mo lang kung masakit, titigil ako.", "zh": "疼吗？疼就说，我会停。"}
+{"id": "tl-i02-08", "dlg": "tl-i02", "spk": "B", "cat": "intimate", "text": "Hindi naman masakit, dahan-dahan lang muna.", "zh": "不疼，就是先慢一点。"}
+{"id": "tl-i02-09", "dlg": "tl-i02", "spk": "A", "cat": "intimate", "text": "Isubo mo naman 'to.", "zh": "帮我口一下嘛。"}
+{"id": "tl-i02-10", "dlg": "tl-i02", "spk": "B", "cat": "intimate", "text": "Ang laki ng titi mo.", "zh": "你的鸡巴好大。"}
+{"id": "tl-i02-11", "dlg": "tl-i02", "spk": "A", "cat": "intimate", "text": "Gusto kong dilaan ang puke mo.", "zh": "我想舔你的逼。"}
+{"id": "tl-i02-12", "dlg": "tl-i02", "spk": "B", "cat": "intimate", "text": "Ayoko muna ngayong gabi, pagod na pagod ako. Bukas na lang.", "zh": "今晚我不想做，我太累了。明天吧。"}
