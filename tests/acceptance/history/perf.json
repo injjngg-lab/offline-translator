@@ -3398,6 +3398,38 @@
    }
   },
   {
+   "round": "D-011P",
+   "date": "2026-12-28",
+   "source": "host-live-gate",
+   "commit": null,
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "live_gate_us_per_call": {
+     "value": 56,
+     "unit": "us",
+     "before": 793,
+     "note": "取景判断（对齐 ±8 + ±3），电脑单线程 300 对小图，结果逐个一致"
+    },
+    "live_gate_emu_us_per_call": {
+     "value": 269,
+     "unit": "us",
+     "before": 5093,
+     "note": "模拟器 c5 对着同一张菜单那档"
+    },
+    "live_still_cpu_s_per_min": {
+     "value": 38.1,
+     "unit": "s/min",
+     "note": "模拟器，对着同一张菜单 20 秒，认 2 次"
+    },
+    "live_change_cpu_s_per_min": {
+     "value": 163.1,
+     "unit": "s/min",
+     "note": "模拟器，每 1.2 秒换一页，间隔 1 秒，认 17 次（2 秒间隔 90.8）"
+    }
+   }
+  },
+  {
    "round": "D-001FD",
    "date": "2026-12-29",
    "source": "本机 lid_bench / hims_asr（同机同程序；Whisper base 语种判断 2 线程，中文/法语/德语真人录音各 600 段；识别 4 线程，每语料 250 句）。before = 整段都听 / Parakeet v3；识别实时率是 CPU 空闲时同机先后各跑 80 句",

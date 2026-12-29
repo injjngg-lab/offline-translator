@@ -24,7 +24,7 @@ def clean(text):
     return re.sub(r"\s{2,}", " ", t).strip()
 
 
-CURRENCY_RE = re.compile(r"RM|Rp|VND|vnd|SAR|AED|EGP|RUB|บาท|ກີບ|[Kk]ip|руб|ر\.س|د\.إ|ج\.م|ريال|درهم|جنيه|[$€£¥￥₩₫₭฿₹₽đĐ円元원]")
+CURRENCY_RE = re.compile(r"RM|Rp|VND|vnd|SAR|AED|EGP|RUB|บาท|ກີບ|[Kk]ip|руб|ر\.س|د\.إ|ج\.م|(?<![\u0621-\u064A])(?:رس|دإ|جم)(?![\u0621-\u064A])|ريال|درهم|جنيه|[$€£¥￥₩₫₭฿₹₽đĐ円元원]")
 
 
 def is_price(text):
