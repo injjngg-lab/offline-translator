@@ -407,8 +407,8 @@ def faint_gate(p, faint, sure=0.5, windows=2, keep=10.0):
     return out
 
 
-def beside_gate(p, x, usual, gap=12.0, strict=0.8, clear=4, fade=0.032):
-    """BesideGate.kt：比刚才说话的人小声 gap dB 以上的窗，门槛提到 strict；连着 clear 窗都过了就放行到他说完。返回每窗的门槛"""
+def beside_gate(p, x, usual, gap=12.0, strict=0.8, clear=4, fade=0.032, capped=None):
+    """BesideGate.kt（capped = 每窗放大是不是封顶还不够，这些窗不管）：比刚才说话的人小声 gap dB 以上的窗，门槛提到 strict；连着 clear 窗都过了就放行到他说完。返回每窗的门槛"""
     level = 10 * np.log10((np.asarray(x[:len(p) * 512], np.float64).reshape(-1, 512) ** 2).mean(1) + 1e-10)
     out = np.broadcast_to(np.asarray(usual, np.float32), len(p)).copy()
     voice, run, low, ok, recent = -200.0, 0, 0, False, deque([-200.0] * 5, maxlen=5)
@@ -424,7 +424,7 @@ def beside_gate(p, x, usual, gap=12.0, strict=0.8, clear=4, fade=0.032):
             ok = True
         if v >= 0.5 and level[i] > voice:
             voice = level[i]
-        if far and not ok:
+        if far and not ok and not (capped is not None and capped[i]):
             out[i] = max(out[i], strict)
     return out
 
@@ -483,14 +483,14 @@ class TenVad:
             out[t] = _sig(np.maximum(np.concatenate([s[2], s[0]]) @ self.d1 + self.d1b, 0) @ self.d2 + self.d2b)
         return out
 
-    def windows(self, x, threshold=0.5, faint=None, faint_threshold=0.3, beside=False):
+    def windows(self, x, threshold=0.5, faint=None, faint_threshold=0.3, beside=False, capped=None):
         """faint：每一窗是不是很小声；是、而且最近确实听到过人说话（faint_gate）才用 faint_threshold；
         beside：比刚才说话的人小声很多的窗要求更严（beside_gate）"""
         p = self.steps(x)
         p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
         if faint is not None:
             threshold = np.where(faint_gate(p, faint), faint_threshold, threshold)
-        return scaled(p, beside_gate(p, x, threshold) if beside else threshold)
+        return scaled(p, beside_gate(p, x, threshold, capped=capped) if beside else threshold)
 
 
 class SmartCut:
