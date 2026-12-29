@@ -102,7 +102,7 @@
    "check": "Social media process people.",
    "lid": null,
    "english": false,
-   "ghost": true
+   "ghost": false
   },
   {
    "main": "Figure that out.",
@@ -117,6 +117,13 @@
    "lid": "<|EN|>",
    "english": true,
    "ghost": false
+  },
+  {
+   "main": "Thank you for watching.",
+   "check": "",
+   "lid": "<|nospeech|>",
+   "english": false,
+   "ghost": true
   }
  ]
 }

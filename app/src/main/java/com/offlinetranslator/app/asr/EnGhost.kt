@@ -9,7 +9,7 @@ package com.offlinetranslator.app.asr
  *
  * D-028E（12-29 真机 92d7847 团播外放，放大前约 −67 dB、放大顶 32 倍）：这么小声时小模型常整段认不出或只出一两个词，
  * 88 段里 11 段 Nano 听对的真话（“She quit because her managers were actively pressuring her.”）被当成没听清丢掉。
- * 改成两边对不上时再让 SenseVoice 判一下语种（[lid]）：它说是英语就留下，只有它说是别的语言（背景中文）才当没听清。
+ * 改成两边对不上时再让 SenseVoice 判一下语种（[lid]）：它说是英语、或判不出来就留下，只有明确说是别的语言（背景中文）或没有人声才当没听清。
  * 本机重放：这包 14 段对不上的 SenseVoice 全判英语（都留下）；同一台手机外放中文视频、Nano 出了英文的 12 段全判中文（照旧拦下）。
  */
 object EnGhost {
@@ -46,8 +46,11 @@ object EnGhost {
     /** SenseVoice 的语种标签（“<|en|>”这种）是不是英语 */
     fun saysEnglish(lid: String?): Boolean = lid != null && lid.replace(Regex("[<|>]"), "").trim().lowercase() == "en"
 
-    /** 两边对不上、而且 SenseVoice 不说是英语（[lid] 为 null = 没判，按对不上算）才当没听清 */
-    fun ghost(main: String, check: String, lid: String?): Boolean = ghost(main, check) && !saysEnglish(lid)
+    /**
+     * 两边对不上、而且 SenseVoice 明确判成别的语言或“没有人声”才当没听清（用户 12-29：“直接丢掉肯定不行”，拿不准的照样显示和翻译）。
+     * [lid] 为 null = 没判出来（没下载、出错）→ 拿不准 → 留下。
+     */
+    fun ghost(main: String, check: String, lid: String?): Boolean = ghost(main, check) && lid != null && !saysEnglish(lid)
 
     /** 诊断包里的计数：复核了几段、当没听清几段、最近一次的两边文字 */
     @Volatile var checked = 0

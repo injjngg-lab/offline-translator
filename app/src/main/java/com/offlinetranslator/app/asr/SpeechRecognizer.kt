@@ -584,19 +584,19 @@ class SpeechRecognizer(
             val lid = if (EnGhost.ghost(text, heard) && orig != null) ghostLid(orig) else null
             val g = EnGhost.ghost(text, heard, lid)
             EnGhost.note(text, heard, g)
-            if (!g && lid != null) { EnGhost.kept++; Log.i("EnGhost", "小模型对不上（${"%.2f".format(EnGhost.agree(text, heard))}），SenseVoice 判英语，留下") }
-            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, heard))}，SenseVoice 判 ${lid ?: "没判"}")
+            if (!g && EnGhost.ghost(text, heard)) { EnGhost.kept++; Log.i("EnGhost", "小模型对不上（${"%.2f".format(EnGhost.agree(text, heard))}），SenseVoice 判 ${lid ?: "不出"}，留下") }
+            if (g) Log.i("EnGhost", "当没听清：两边对上 ${"%.2f".format(EnGhost.agree(text, heard))}，SenseVoice 判 $lid")
             g
         }.getOrDefault(false)
     }
 
-    /** SenseVoice 判这段是什么语言（不限定语种那份，草稿和判语种本来就用它）；没下载或出错返回 null */
+    /** SenseVoice 判这段是什么语言（不限定语种那份，草稿和判语种本来就用它）；没下载或出错返回 null（拿不准，留下） */
     private fun ghostLid(x: FloatArray): String? {
         val sv = ModelCatalog.ASR_SENSEVOICE
         if (!models.isInstalled(sv)) return null
         return runCatching {
             val r = if (separateDraft) draftLock.withLock { decodeOnce(draftRecognizer(sv, null), x) } else decodeOnce(recognizerFor(sv, null), x)
-            if (isNoSpeechTag(r.lang)) null else r.lang
+            r.lang.ifBlank { null }   // “没有人声”也照样交回去：两个模型都说没人说话才算确定是噪声
         }.getOrNull()
     }
 
