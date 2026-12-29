@@ -16,6 +16,7 @@
 #   test_pack  accent-en.tar.gz 下载地址（release speech-e2e）
 #   smoke      True：每份包抽 600 句、训 40 步、测试包每个语料抽 60 句，验证整条流程
 #   lr / l2sp / batch / accum / train_minutes / dev_episodes / max_style_wer / noisy / native_guard / steps
+#   native_hours  混几小时 LibriSpeech train.clean.100 一起训（防遗忘）；keep_best_any  护栏没过也存印度对话最好的一轮并跑测试包
 import json
 import math
 import os
@@ -164,6 +165,28 @@ else:
     except Exception as e:
         log("母语护栏集读取失败（不挑护栏，只按印度对话挑）：", type(e).__name__, str(e)[:200])
 log(f"留出印度对话 {len(DEV_EPS)} 段 {len(dev_rows)} 句，母语护栏 {len(native)} 句")
+# r1（云端运行 52445861400）：印度对话 28.3→23.8 但母语朗读 1.93→3.04，超护栏没出模型 → 混几小时母语朗读一起训（防遗忘的常规做法），
+# 它们的标签和印度料一样“人工的词 + 原版写法”；母语句和护栏集不重叠（护栏是 validation，这里取 train.clean.100）
+NH = float(A.get("native_hours", 0))
+if NH > 0 and not LOCAL:
+    try:
+        from datasets import Audio, load_dataset
+        ds = load_dataset("openslr/librispeech_asr", "clean", split="train.100", streaming=True).cast_column("audio", Audio(sampling_rate=SR))
+        (TMP / "ls").mkdir(exist_ok=True)
+        tot, n0 = 0.0, len(rows)
+        for i, r in enumerate(ds):
+            a = np.asarray(r["audio"]["array"], dtype=np.float32)
+            if len(a) > 20 * SR:
+                continue
+            f = TMP / "ls" / f"{i:06d}.flac"
+            sf.write(f, a, SR)
+            rows.append(dict(path=str(f), dur=len(a) / SR, ref=r["text"].lower(), spk="librispeech"))
+            tot += len(a) / SR
+            if tot >= (min(NH, 0.1) if SMOKE else NH) * 3600:
+                break
+        log(f"母语朗读一起训：{len(rows) - n0} 句 {tot / 3600:.1f} 小时")
+    except Exception as e:
+        log("母语朗读读取失败（只用印度料训）：", type(e).__name__, str(e)[:200])
 
 test = {}
 if not LOCAL and A.get("test_pack"):
@@ -312,6 +335,7 @@ scaler = torch.amp.GradScaler(dev.type, enabled=dev.type == "cuda")
 train_mode()
 deadline = T0 + TRAIN_MIN * 60 if not SMOKE else time.time() + 900
 best = (None, report["base"], -1)
+loose = (None, report["base"], -1)   # 不看护栏、只看印度对话最好的一轮
 step, i = 0, 0
 random.shuffle(rows)
 eval_every = max(1, steps_total // 2) if SMOKE else max(100, steps_total // 8)
@@ -346,11 +370,18 @@ while step < steps_total and time.time() < deadline:
     if step % eval_every == 0 or step == steps_total:
         rep = dev_wer(f"第 {step} 步")
         report.setdefault("evals", []).append([step, rep])
+        if rep["印度对话"] < loose[1]["印度对话"] and A.get("keep_best_any"):
+            loose = ({n: p.detach().to("cpu", copy=True) for n, p in model.named_parameters() if p.requires_grad}, rep, step)
         if ok(rep) and rep["印度对话"] < best[1]["印度对话"]:
             best = ({n: p.detach().to("cpu", copy=True) for n, p in model.named_parameters() if p.requires_grad}, rep, step)
             log("目前最好", step, rep)
 
 report["best_step"], report["best"] = best[2], best[1]
+if best[0] is None and A.get("keep_best_any") and loose[0] is not None:
+    # 母语护栏没过但印度对话确实变好：也存下来并跑测试包，标 guard_ok=false，由人看全量数字再定（“英语（印度）”只给选了它的人用）
+    best = loose
+    report["best_step"], report["best"], report["guard_ok"] = best[2], best[1], False
+    log("母语护栏没过，按 keep_best_any 存印度对话最好的一轮", best[2], best[1])
 if best[0] is None and SMOKE:
     best = ({n: p.detach().to("cpu", copy=True) for n, p in model.named_parameters() if p.requires_grad}, best[1], step)
     log("冒烟：没变好也存，只为验证保存")

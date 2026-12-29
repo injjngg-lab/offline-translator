@@ -26,3 +26,6 @@ args={"smoke": true, "packs": ["https://github.com/injjngg-lab/offline-translato
 tag=nanoinen-r1
 wait=330
 args={"packs": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part0.tar", "https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part1.tar"], "test_pack": "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/accent-en.tar.gz", "train_minutes": 200, "lr": 2e-5, "l2sp": 0.001, "batch": 8, "accum": 4}
+# 正式 r1（云端运行 52445861400，82 分钟 1525 步）：留出印度对话 28.3→23.8（低 16%），但母语朗读 1.93→3.04 超护栏 1 点，没出模型 → r2 混 5 小时母语朗读一起训，护栏没过也存印度对话最好一轮并跑测试包，人看全量再定
+tag=nanoinen-r2
+args={"packs": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part0.tar", "https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-inen-v1-part1.tar"], "test_pack": "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/accent-en.tar.gz", "train_minutes": 200, "lr": 2e-5, "l2sp": 0.001, "batch": 8, "accum": 4, "native_hours": 5, "keep_best_any": true}
