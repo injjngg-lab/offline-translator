@@ -247,6 +247,12 @@ def selftest_section(r) -> str:
         for t in sw:
             L.append(f"| {t.get('lang')} | {t.get('model')} | {t.get('threads')} | {t.get('default')} | {t.get('ms')} | {t.get('cpu_ms')} | {round(t.get('audio_s', 0), 1)} |")
         L.append("")
+    ms = o.get("mic_sources", [])
+    if ms:   # 12-29：几种收音源轮流录扬声器放的同一段内置录音
+        L.append("收音源对比（扬声器放同一段内置录音，dBFS，越接近 0 越响；信噪比=人声比底噪高多少）：\n\n| 收音源 | 人声 | 峰值 | 底噪 | 信噪比 | 麦克风 | 媒体音量 | 出错 |\n|---|---|---|---|---|---|---|---|")
+        for m in ms:
+            L.append(f"| {m.get('source', '')} | {m.get('speech_db', '')} | {m.get('peak_db', '')} | {m.get('noise_db', '')} | {m.get('snr_db', '')} | {m.get('device', '')} | {m.get('music_volume', '')}/{m.get('music_volume_max', '')} | {m.get('error', '')} |")
+        L.append("")
     tm = o.get("sentence_timings", [])
     if tm:
         L.append("每句耗时行：\n```\n" + "\n".join(f"{t.get('from')}→{t.get('to')} {t.get('model')} {t.get('timing')}" for t in tm) + "\n```\n")

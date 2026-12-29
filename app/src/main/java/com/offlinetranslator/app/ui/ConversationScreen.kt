@@ -321,7 +321,8 @@ fun ConversationScreen(
     }
 
     LaunchedEffect(state.notice) {
-        if (state.notice != null) { delay(3000); controller.dismissNotice() }
+        // “周围有点吵”带“不再提示”按钮，多留几秒让人点得到（用户 12-29）
+        if (state.notice != null) { delay(if (controller.isNearTalkNotice(state.notice)) 6000 else 3000); controller.dismissNotice() }
     }
     // 旁听（D-016S）：正在听时屏幕常亮，一直看字幕不用碰手机
     val view = androidx.compose.ui.platform.LocalView.current
@@ -537,13 +538,24 @@ fun ConversationScreen(
             // 放在偏上的位置（D-031L）：原来在正中间，会盖住正在出字的最新几行
             modifier = Modifier.align(androidx.compose.ui.BiasAlignment(0f, -0.6f)).padding(horizontal = 32.dp),
         ) {
-            Text(
-                toastText ?: lastToast[0],
-                color = AppColors.Background, fontSize = AppType.body, lineHeight = 20.sp,
-                textAlign = TextAlign.Center,
+            val shownText = toastText ?: lastToast[0]
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.clip(RoundedCornerShape(24.dp)).background(AppColors.Text.copy(alpha = 0.92f))
                     .padding(horizontal = 20.dp, vertical = 12.dp),
-            )
+            ) {
+                Text(
+                    shownText,
+                    color = AppColors.Background, fontSize = AppType.body, lineHeight = 20.sp,
+                    textAlign = TextAlign.Center,
+                )
+                // 用户 12-29：“周围有点吵”一次使用只弹一次，并可以不再提示（设置→对话与录音里能再打开）
+                if (controller.isNearTalkNotice(shownText)) {
+                    androidx.compose.material3.TextButton(onClick = { controller.muteNearTalk() }) {
+                        Text(tr("不再提示"), color = AppColors.Primary, fontSize = AppType.body, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
         }
         // 清单第二轮 E2：第一次进对话页的 3 步引导（设置 → 使用说明里可以再看一遍）
         var tourOpen by remember { mutableStateOf(!Guide.tourDone(context)) }

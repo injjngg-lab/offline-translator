@@ -1378,5 +1378,9 @@
  "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Speech recognition: English / Korean · noise-robust (Cohere Transcribe 2.0 Nano)",
  "快速档带前 2 句、高质量档带前 5 句：各自测下来最准": "Fast mode uses the last 2 lines, high quality the last 5: the most accurate for each in tests",
  "随意：译成韩语、日语用平语，像跟朋友说话": "Casual: Korean and Japanese translations use plain speech, like talking to a friend",
- "英语（印度）": "English (India)"
+ "英语（印度）": "English (India)",
+ "不再提示": "Don't show again",
+ "吵的时候提示拿近一点说": "Suggest moving closer when it's noisy",
+ "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "When it's very noisy, suggests holding the phone closer, at most once per session. Only a tip; recognition is not affected.",
+ "比较几种收音方式的音量（会放一小段录音）…": "Comparing loudness of microphone sources (plays a short clip)…"
 }

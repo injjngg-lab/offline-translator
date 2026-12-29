@@ -418,6 +418,11 @@ class Settings(context: Context) {
      * 朗读时继续听（J1，D-015）：朗读期间不再暂停收音，用朗读声当参考消掉回声，对方在朗读时开口也不丢话。
      * 系统朗读引擎（拿不到声音数据）和“自动切换说话方”打开的按钮模式下仍然暂停。
      */
+    /** 吵的时候提示“拿近一点说”（[NearTalkHint]）；提示上点“不再提示”就关掉，设置里可再打开 */
+    var nearTalkHint: Boolean
+        get() = prefs.getBoolean("nearTalkHint", true)
+        set(v) = prefs.edit().putBoolean("nearTalkHint", v).apply()
+
     var listenWhileSpeaking: Boolean
         get() = prefs.getBoolean("listenWhileSpeaking", true)
         set(v) = prefs.edit().putBoolean("listenWhileSpeaking", v).apply()

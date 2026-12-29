@@ -12,6 +12,8 @@ package com.offlinetranslator.app.core
  *    13 dB 约等于真实 8–9 dB：整链路里真实 20 dB 的句子没有一条估到 13 以下，真实 0/5 dB 的八成以上会提示。
  *  - 最近 [WINDOW] 段里有 [MIN_LOW] 段吵才提示，偶尔一声杂音不打扰；
  *  - 两次提示至少隔 [COOLDOWN_MS]，这次开 App 最多提示 [MAX_PER_SESSION] 次（用户不懂技术，不能老弹）。
+ *  - 用户 12-29（第十批真机，安静房间也老弹）：一次使用过程中只提示一次；门槛 13→10 dB，只在真吵时提示；
+ *    提示上有“不再提示”（设置→对话与录音里可再打开）。这个门槛只管弹不弹提示，各语言吵时换抗噪模型另有门槛（ModelCatalog），不受影响。
  * 朗读期间收进来的段不算（回声会让估计偏低），由调用方跳过。
  */
 class NearTalkHint(
@@ -40,11 +42,11 @@ class NearTalkHint(
     }
 
     companion object {
-        const val LOW_SNR_DB = 13.0
+        const val LOW_SNR_DB = 10.0
         const val WINDOW = 3
         const val MIN_LOW = 2
         const val COOLDOWN_MS = 10 * 60 * 1000L
-        const val MAX_PER_SESSION = 3
+        const val MAX_PER_SESSION = 1
         const val TEXT = "周围有点吵：把手机拿近一点（约 20 厘米），对着手机下方说话，会听得更准"
     }
 }
