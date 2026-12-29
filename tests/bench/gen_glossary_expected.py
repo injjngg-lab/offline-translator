@@ -38,7 +38,12 @@ for line in (ROOT / "tests/bench/lexicon/everyday_probe.jsonl").read_text(encodi
         items.append(k)
         seen.add(k)
 # 12-29 新语言（ru es pt fr de id tl）：独立出题的测试句每类前 8 句 + 屏蔽词组句，App 的整词屏蔽（BLOCK_WORD_LANGS）也要一致
+# 只收 App 的 Lang 枚举里已经有的语言（TermGlossaryTest 用 Lang.fromCode 取语言）；西葡法德印尼菲的 Lang 合进来后重跑本脚本就会带上
+import re as _re
+APP_LANGS = set(_re.findall(r'^\s+[A-Z]+\("([a-z]+)"', (ROOT / "app/src/main/java/com/offlinetranslator/app/core/Lang.kt").read_text(encoding="utf-8"), _re.M))
 for p in sorted((ROOT / "tests/bench/lexicon/adult_testset_new8").glob("*.jsonl")):
+    if p.stem not in APP_LANGS:
+        continue
     per_kind = {}
     for line in p.read_text(encoding="utf-8").splitlines():
         c = json.loads(line)
@@ -51,9 +56,10 @@ for p in sorted((ROOT / "tests/bench/lexicon/adult_testset_new8").glob("*.jsonl"
             seen.add(k)
 for text, s in (("On pourrait faire un pique-nique au parc.", "fr"), ("Il n'arrête pas de pleuvoir.", "fr"), ("Хуй его знает, когда приедет автобус", "ru"),
                 ("Mabar ML yuk, aku butuh tank.", "id"), ("Nafsu makanku hilang gara-gara flu.", "id"), ("Ese concierto estuvo de puta madre.", "es")):
-    if (text, s, "zh") not in seen:
+    if s in APP_LANGS and (text, s, "zh") not in seen:
         items.append((text, s, "zh"))
         seen.add((text, s, "zh"))
+items = [x for x in items if x[1] in APP_LANGS and x[2] in APP_LANGS]
 out = []
 for text, s, t in items:
     out.append({"text": text, "src": s, "tgt": t, "terms": [list(x) for x in a.glossary(text, s, t)]})
