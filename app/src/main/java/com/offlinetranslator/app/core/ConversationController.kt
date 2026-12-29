@@ -2670,6 +2670,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
+    /** “周围有点吵”提示上点了“不再提示” */
+    fun muteNearTalk() { settings.nearTalkHint = false; dismissNotice() }
+
+    /** 现在显示的是不是“周围有点吵”提示（界面给它加“不再提示”、多留几秒） */
+    fun isNearTalkNotice(text: String?) = text != null && text == tr(NearTalkHint.TEXT)
+
     /** 对话的两种语言换了（实时字幕开着时由 CaptureService 接上） */
     @Volatile var onPairChanged: (() -> Unit)? = null
 
@@ -3001,7 +3007,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 return
             }
             // D-001Q（C10 近讲引导）：连着几段都吵，提示拿近一点说（朗读期间的段有回声，不算）
-            if (!seg.duringTts) nearTalk.onSegment(AudioSnr.estimate(seg.samples), System.currentTimeMillis())?.let { notice(tr(it)) }
+            if (!seg.duringTts && settings.nearTalkHint) nearTalk.onSegment(AudioSnr.estimate(seg.samples), System.currentTimeMillis())?.let { notice(tr(it)) }
             if (unclear) {
                 // 并进来的整轮反而没听清（几乎不会）：上一句照常放行
                 if (merged != null) restoreHold(merged, side, from, to)

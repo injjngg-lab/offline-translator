@@ -1368,5 +1368,8 @@
  "识别错了": "Nghe sai",
  "翻译错了": "Dịch sai",
  "漏了话": "Bỏ sót lời nói",
- "太慢了": "Quá chậm"
+ "太慢了": "Quá chậm",
+ "不再提示": "Không nhắc lại",
+ "吵的时候提示拿近一点说": "Nhắc đưa máy lại gần khi ồn",
+ "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "Khi rất ồn, nhắc đưa điện thoại lại gần, tối đa một lần mỗi lần dùng. Chỉ là gợi ý, không ảnh hưởng nhận dạng."
 }

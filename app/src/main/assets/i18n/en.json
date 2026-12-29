@@ -1368,5 +1368,8 @@
  "识别错了": "Heard it wrong",
  "翻译错了": "Translated it wrong",
  "漏了话": "Missed some speech",
- "太慢了": "Too slow"
+ "太慢了": "Too slow",
+ "不再提示": "Don't show again",
+ "吵的时候提示拿近一点说": "Suggest moving closer when it's noisy",
+ "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "When it's very noisy, suggests holding the phone closer, at most once per session. Only a tip; recognition is not affected."
 }

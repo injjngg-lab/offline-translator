@@ -168,6 +168,7 @@ fun SettingsScreen(
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
+    var nearTalkHint by remember { mutableStateOf(s.nearTalkHint) }
     var earInterp by remember { mutableStateOf(s.earInterp) }
     var earMic by remember { mutableStateOf(s.earMic) }
     var earSpeed by remember { mutableFloatStateOf(s.earSpeed) }
@@ -276,6 +277,7 @@ fun SettingsScreen(
         w.put(speak, s.speakEnabled) { controller.setSpeakEnabled(it) }
         w.put(autoSwitch, s.autoSwitch) { s.autoSwitch = it }
         w.put(listenWhileSpeaking, s.listenWhileSpeaking) { s.listenWhileSpeaking = it }
+        w.put(nearTalkHint, s.nearTalkHint) { s.nearTalkHint = it }
         ear.put(earInterp, s.earInterp) { s.earInterp = it }
         reload.put(earMic, s.earMic) { s.earMic = it }   // 换收音麦克风要重开录音
         w.put(earSpeed, s.earSpeed) { s.earSpeed = it }
@@ -495,6 +497,14 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.SwapHoriz,
                                 checked = listenWhileSpeaking,
                                 onCheckedChange = { listenWhileSpeaking = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("吵的时候提示拿近一点说"),
+                                subtitle = tr("周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别"),
+                                icon = Icons.Outlined.Info,
+                                checked = nearTalkHint,
+                                onCheckedChange = { nearTalkHint = it },
                             )
                             RowDivider()
                             SwitchRow(
