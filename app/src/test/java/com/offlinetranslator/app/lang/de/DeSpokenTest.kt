@@ -33,6 +33,8 @@ class DeSpokenTest {
         assertEquals("Zwanzig Prozent Rabatt? Nein, zwanzig Prozent.", DeSpoken.verbalize("Zwanzig Prozent Rabatt? Nein, 20 %."))
         assertEquals("Es sind fünfzehntausend Leute.", DeSpoken.verbalize("Es sind 15.000 Leute."))
         assertEquals("Zimmer vierhundertzwölf, Gate B vierundvierzig.", DeSpoken.verbalize("Zimmer 412, Gate B44."))
+        assertEquals("Wir treffen uns am fünfzehnten März um achtzehn Uhr dreißig.", DeSpoken.verbalize("Wir treffen uns am 15. März um 18:30 Uhr."))
+        assertEquals("Am ersten Mai, bis zum einunddreißigsten Mai.", DeSpoken.verbalize("Am 1. Mai, bis zum 31. Mai."))
         assertEquals("Guten Tag, wie geht's?", DeSpoken.verbalize("Guten Tag, wie geht's?"))
     }
 
