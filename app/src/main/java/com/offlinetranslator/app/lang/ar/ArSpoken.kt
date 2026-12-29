@@ -52,7 +52,7 @@ object ArSpoken {
         900 to "تسعمية تسعمئة تسعمائة",
     )
     private val HUNDRED_SURE = keys("مئة مائة")
-    private val HUNDRED_MAYBE = keys("مية ميه")
+    private val HUNDRED_MAYBE = keys("مية ميه ميت")
     private val THOUSAND = keys("ألف آلاف الاف تلاف")
     private val TWO_THOUSAND = keys("ألفين ألفان")
     private val MILLION = keys("مليون ملايين")
@@ -67,7 +67,7 @@ object ArSpoken {
     private val EXCEPT = keys("إلا الا")
     private val POLITE = keys("شكر مبروك سلامة تحية رحمة مرة")
     private val COUNTED = keys(
-        "جنيه دولار ريال درهم دينار ليرة يوان يورو ألف آلاف كيلو متر جرام غرام سنة سنين سنوات يوم أيام ايام ساعة ساعات دقيقة دقايق دقائق " +
+        "جنيه دولار ريال درهم دينار ليرة يوان يورو ألف آلاف مليون كيلو متر جرام غرام سنة سنين سنوات يوم أيام ايام ساعة ساعات دقيقة دقايق دقائق " +
             "شهر شهور أشهر أسبوع أسابيع مرة مرات شخص أشخاص نفر أنفار محطات ليالي ليلة بالمية بالمئة درجة قطعة قطع حبة حبات",
     )
     private val RANGE_LINK = keys("و أو او إلى الى ل لين لحد")
@@ -115,7 +115,7 @@ object ArSpoken {
             if (k.startsWith(p) && k.length > p.length + 1) {
                 val hit = lookup(k.substring(p.length)) ?: continue
                 if ('ب' in p && hit.first in NO_B) continue
-                if ('ل' in p && hit.first !in L_OK) continue
+                if ('ل' in p && (hit.first !in L_OK || hit.second == 6)) continue   // لست / لستة 是“我不是”
                 return Triple(p, hit.first, hit.second)
             }
         }
@@ -134,7 +134,7 @@ object ArSpoken {
         return j
     }
 
-    private class Parsed(val prefix: String, val value: Long, val last: Int, val preK: Long?)
+    private class Parsed(val prefix: String, val value: Long, val last: Int, val preK: Long?, val tail: String)
 
     private val SMALL = setOf("u", "s", "1", "6s")
     private val BIG = setOf("k", "m", "2k", "2m")
@@ -200,13 +200,16 @@ object ArSpoken {
             val pv = prevWord(toks, i)
             val afterHour = pv >= 0 && toks[pv].k == HOUR
             if (kind == "1" && !afterHour) return null
+            if (kind == "k" || kind == "m") return null          // 单独的“千、百万”模型认得，不动
+            val pvk = if (pv >= 0 && toks[pv].word) toks[pv].k else ""
+            if (value == 10L && prefix.isEmpty() && pvk.startsWith("ال") && lookup(pvk.substring(2)) != null) return null   // الثلاث عشرة：带冠词的十几不拆开改
             if ((kind == "6s" || kind == "M") && !afterHour && prefix != "ب" && nxk !in COUNTED) return null
             if (kind == "0") {   // صفر 只在一串单个数字里才改
                 val near = listOf(pv, nx).filter { it >= 0 && toks[it].word }.map { toks[it].k }
                 if (prefix.isNotEmpty() || near.none { (lookup(it)?.first ?: "") in setOf("u", "s", "1", "6s", "0") }) return null
             }
         }
-        return Parsed(prefix, value, last, preK)
+        return Parsed(prefix, value, last, preK, seen.last())
     }
 
     private fun minutes(k: String): Int = when {
@@ -265,10 +268,13 @@ object ArSpoken {
                 continue
             }
             val j = nextWord(toks, r.last)
-            if (j >= 0 && toks[j].word && toks[j].k.startsWith("و") && toks[j].k.substring(1) in HALF && r.value >= 13) {
-                out.add(lead + r.value + ".5")
-                i = j + 1
-                continue
+            if (j >= 0 && toks[j].word && toks[j].k.startsWith("و") && toks[j].k.substring(1) in HALF) {
+                val half = when (r.tail) { "k", "2k" -> 500L; "m", "2m" -> 500000L; else -> 0L }   // 三千半 = 3500、三百万半 = 3500000
+                if (half != 0L || r.value in 13..999) {
+                    out.add(lead + (if (half != 0L) (r.value + half).toString() else r.value.toString() + ".5"))
+                    i = j + 1
+                    continue
+                }
             }
             nums.add(Num(out.size, r.value, r.preK, r.last == i && r.value < 10 && r.prefix.isEmpty()))
             out.add(lead + r.value)

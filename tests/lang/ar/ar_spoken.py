@@ -12,7 +12,7 @@ App 里的同一套是 lang/ar/ArSpoken.kt（ArSpokenTest 用 tests/lang/ar/gen_
     “三个和四个”这种（个位 و 个位）不并。个位 + عشر 两个词的十几（خمسة عشر）并成 15。
   - 连着三个以上单个数字（房号、手机尾号）拼成一串：ثمانية ثلاثة صفر اثنان → 8302。
   - 钟点：前面是 الساعة 才当钟点，认 ونص / وربع / وتلت / إلا ربع / إلا تلت / إلا عشر / إلا خمس / وخمس / وعشر → 9:45 这种写法。
-  - 不是钟点的“ونص”：前面的数 ≥ 13 写成小数（38.5），否则只把 ونص 写成标准语 ونصف（十点半、两公斤半原来就翻得对）。
+  - 不是钟点的“ونص”：前面的数 13～999 写成小数（38.5），几千、几百万后面的算半个千 / 半个百万（3500、3500000），否则只把 ونص 写成标准语 ونصف（十点半、两公斤半原来就翻得对）。
   - 前面粘着的 ب（价钱“卖多少”）、و、ل（“到”）拆开留着：بخمسين → ب 50、لميتين وخمسين → ل 250；
     ل 只拆完整写法的数（لست 是“我不是”，لتلت 之类不动）。
   - 单独的 واحد / وحدة 不改（常当“某个人、一个”用）；单独的 ست 后面是能数的词才改（平时是“女士”）；
@@ -76,7 +76,7 @@ HUNDRED = _tab({
     900: "تسعمية تسعمئة تسعمائة",
 })
 HUNDRED_SURE = {key(w) for w in "مئة مائة".split()}     # 一定是“百”
-HUNDRED_MAYBE = {key(w) for w in "مية ميه".split()}     # 埃及话里也是“水”
+HUNDRED_MAYBE = {key(w) for w in "مية ميه ميت".split()}     # 埃及话里 مية 也是“水”，ميت 也是“死的”
 THOUSAND = {key(w) for w in "ألف آلاف الاف تلاف".split()}
 TWO_THOUSAND = {key(w) for w in "ألفين ألفان".split()}
 MILLION = {key(w) for w in "مليون ملايين".split()}
@@ -91,7 +91,7 @@ EXCEPT = {key("إلا"), key("الا")}
 POLITE = {key(w) for w in "شكر مبروك سلامة تحية رحمة مرة".split()}   # ألف شكر / ألف مبروك / ألف مرة 不改
 # 单独的 ست、مية 后面跟这些才算数字
 COUNTED = {key(w) for w in (
-    "جنيه دولار ريال درهم دينار ليرة يوان يورو ألف آلاف كيلو متر جرام غرام سنة سنين سنوات يوم أيام ايام ساعة ساعات دقيقة دقايق دقائق "
+    "جنيه دولار ريال درهم دينار ليرة يوان يورو ألف آلاف مليون كيلو متر جرام غرام سنة سنين سنوات يوم أيام ايام ساعة ساعات دقيقة دقايق دقائق "
     "شهر شهور أشهر أسبوع أسابيع مرة مرات شخص أشخاص نفر أنفار محطات ليالي ليلة بالمية بالمئة درجة قطعة قطع حبة حبات").split()}
 RANGE_LINK = {key(w) for w in "و أو او إلى الى ل لين لحد".split()}
 POUND = key("جنيه")
@@ -161,7 +161,7 @@ def _split(k):
             hit = _lookup(k[len(p):])
             if not hit or ("ب" in p and hit[0] in ("s", "6s", "1", "0")):
                 continue
-            if "ل" in p and hit[0] not in ("u", "t", "T", "h", "2k"):   # ل 只拆完整写法的数（لست 是“我不是”）
+            if "ل" in p and (hit[0] not in ("u", "t", "T", "h", "2k") or hit[1] == 6):   # ل 只拆完整写法的数；لست / لستة 是“我不是”
                 continue
             return p, hit[0], hit[1]
     return None
@@ -259,13 +259,18 @@ def _parse(toks, i):
         after_hour = pv >= 0 and toks[pv].k == HOUR
         if kind == "1" and not after_hour:
             return None
+        if kind in ("k", "m"):          # 单独的“千、百万”模型认得，不动（也免得 ميت مليون 这种认不全的改一半）
+            return None
+        pvk = toks[pv].k if pv >= 0 and toks[pv].word else ""
+        if value == 10 and not prefix and pvk[:2] == "ال" and _lookup(pvk[2:]):   # الثلاث عشرة：带冠词的十几不拆开改
+            return None
         if kind in ("6s", "M") and not after_hour and prefix != "ب" and nxk not in COUNTED:
             return None
         if kind == "0":   # صفر 只在一串单个数字里才改
             near = [toks[x].k for x in (pv, nx) if x >= 0 and toks[x].word]
             if prefix or not any((_lookup(k) or ("", 0))[0] in ("u", "s", "1", "6s", "0") for k in near):
                 return None
-    return prefix, value, last, pre_k
+    return prefix, value, last, pre_k, seen[-1]
 
 
 def _clock(toks, i, value, last):
@@ -301,7 +306,7 @@ def _numbers(text):
             out.append(t.raw)
             i += 1
             continue
-        prefix, value, last, pre_k = r
+        prefix, value, last, pre_k, tail = r
         lead = (prefix + " ") if prefix else ""
         ck = _clock(toks, i, value, last) if not prefix else None
         if ck:
@@ -312,8 +317,9 @@ def _numbers(text):
         # 不是钟点的“ونص”
         j = _next_word(toks, last)
         if j >= 0 and toks[j].word and toks[j].k[:1] == "و" and toks[j].k[1:] in HALF:
-            if value >= 13:
-                out.append(lead + str(value) + ".5")
+            half = {"k": 500, "2k": 500, "m": 500000, "2m": 500000}.get(tail)   # 三千半 = 3500、三百万半 = 3500000
+            if half or 13 <= value < 1000:
+                out.append(lead + (str(value + half) if half else str(value) + ".5"))
                 i = j + 1
                 continue
         nums.append((len(out), value, pre_k, last == i and value < 10 and not prefix))
@@ -445,7 +451,14 @@ CASES = [
     ("لسه ما وصلش؟ لأ، لسه.", "لسه ما وصلش؟ لأ، لسه."),
     ("تقدر تنزل لميتين وخمسين؟", "تقدر تنزل ل 250؟"),
     ("هل لديكم طاولة لأربعة أشخاص؟", "هل لديكم طاولة ل 4 أشخاص؟"),
-    ("لست أدري، لستة أيام", "لست أدري، ل 6 أيام"),
+    ("لست أدري، أنت لستة يابانيا", "لست أدري، أنت لستة يابانيا"),
+    ("شكلت الولايات الثلاث عشرة أولا حكومة", "شكلت الولايات الثلاث عشرة أولا حكومة"),
+    ("حتى لو بعد مليون سنة", "حتى لو بعد مليون سنة"),
+    ("سرق من البنك ميت مليون دولار", "سرق من البنك 100000000 دولار"),
+    ("الراجل ميت من الجوع", "الراجل ميت من الجوع"),
+    ("فيها بطاقتان بنكيتان وألف يوان نقدًا", "فيها بطاقتان بنكيتان وألف يوان نقدًا"),
+    ("ثلاثة ملايين ونص", "3500000"),
+    ("ألفين ونص", "2500"),
     ("ألو، أبي أطلب توصيل.", "ألو، أريد أن أطلب توصيل."),
     ("ما أبي غرفة داخلية.", "لا أريد غرفة داخلية."),
     ("أبي يشتغل في البنك", "أبي يشتغل في البنك"),
