@@ -2187,6 +2187,30 @@
   "superseded": true,
   "updated_at": "2026-12-20T20:43:02Z"
  },
+ "speech-e2e/bench-d001hm-hims-report.md": {
+  "file": "bench-d001hm-hims-report.md",
+  "local": true,
+  "size": 18001,
+  "updated_at": "2026-12-29T07:03:25Z"
+ },
+ "speech-e2e/bench-d001hm-hims-summary.json": {
+  "file": "bench-d001hm-hims-summary.json",
+  "local": true,
+  "size": 15517,
+  "updated_at": "2026-12-29T07:03:25Z"
+ },
+ "speech-e2e/bench-d001hm-ms-report.md": {
+  "file": "bench-d001hm-ms-report.md",
+  "local": true,
+  "size": 18496,
+  "updated_at": "2026-12-29T07:03:25Z"
+ },
+ "speech-e2e/bench-d001hm-ms-summary.json": {
+  "file": "bench-d001hm-ms-summary.json",
+  "local": true,
+  "size": 12457,
+  "updated_at": "2026-12-29T07:03:25Z"
+ },
  "speech-e2e/bench-d001q-scene-report.md": {
   "file": "bench-d001q-scene-report.md",
   "size": 16419,
