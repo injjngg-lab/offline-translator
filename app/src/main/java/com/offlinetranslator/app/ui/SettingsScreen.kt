@@ -771,7 +771,7 @@ fun SettingsScreen(
                             // E7（用户 12-27：说话口气 礼貌（默认）/ 随意）
                             SettingRow(
                                 title = tr("说话口气"),
-                                subtitle = if (formality == "casual") tr("随意：译成韩语、日语用平语，像跟朋友说话")
+                                subtitle = if (formality == "casual") tr("随意：译成韩语、日语用平语，像跟朋友说话（快速档正式译文会稍晚）")
                                     else tr("礼貌：译成韩语、日语用敬语，适合跟陌生人、长辈说话"),
                                 icon = Icons.Outlined.Person,
                                 onClick = { genderMenu = 3 },
@@ -801,7 +801,7 @@ fun SettingsScreen(
                             SettingRow(
                                 title = tr("翻译时参考前文"),
                                 subtitle = when {
-                                    ctxTurns == com.offlinetranslator.app.core.Settings.CONTEXT_AUTO -> tr("快速档带前 2 句、高质量档带前 5 句：各自测下来最准")
+                                    ctxTurns == com.offlinetranslator.app.core.Settings.CONTEXT_AUTO -> tr("按语言和档位用测下来最合适的句数（快速档多为前 2 句，高质量档前 5 句）")
                                     ctxTurns > 0 -> tr("结合刚说过的几句来翻，代词、省略更容易翻对；带得越多每句越慢一点")
                                     else -> tr("每句单独翻译，最快")
                                 },
