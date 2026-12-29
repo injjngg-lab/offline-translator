@@ -61,15 +61,18 @@ class LangSnapshotTest {
         m["tts"] = v { ModelCatalog.ttsPackFor(lang)?.id }
         val other = if (lang == Lang.ZH) Lang.EN else Lang.ZH
         samples(lang)?.forEachIndexed { i, s ->
-            m["$i.in"] = esc(s)
-            m["$i.cleanup"] = v { SpeechRecognizer.cleanup(s, lang) }
-            m["$i.dropForeign"] = v { SpeechRecognizer.dropForeign(s, lang) }
-            m["$i.spokenNumbers"] = v { com.offlinetranslator.app.mt.SpokenNumbers.normalize(s, lang) }
-            m["$i.afterAsr"] = v { mod.afterAsr(s) }
-            m["$i.beforeMt"] = v { mod.beforeMt(s) }
-            m["$i.afterMt"] = v { mod.afterMt(s, "", other) }
-            m["$i.zhOut"] = v { com.offlinetranslator.app.mt.ZhOut.finish(lang, s) }
-            m["$i.ttsText"] = v { mod.ttsText(s) }
+            val input = esc(s)
+            m["$i.in"] = input
+            // 和原句一样的记成“=”，快照文件小一半，改了的一眼看得出
+            fun put(k: String, block: () -> Any?) { m["$i.$k"] = v(block).let { if (it == input) "=" else it } }
+            put("cleanup") { SpeechRecognizer.cleanup(s, lang) }
+            put("dropForeign") { SpeechRecognizer.dropForeign(s, lang) }
+            put("spokenNumbers") { com.offlinetranslator.app.mt.SpokenNumbers.normalize(s, lang) }
+            put("afterAsr") { mod.afterAsr(s) }
+            put("beforeMt") { mod.beforeMt(s) }
+            put("afterMt") { mod.afterMt(s, "", other) }
+            put("zhOut") { com.offlinetranslator.app.mt.ZhOut.finish(lang, s) }
+            put("ttsText") { mod.ttsText(s) }
         }
         return m
     }
