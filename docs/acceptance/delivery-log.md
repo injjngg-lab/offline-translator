@@ -4970,7 +4970,7 @@
   4. 语种判断（中文 / 西语、中文 / 葡语两选一）、切段停顿默认值、语言选择和语言管理下载删除：云端编译、单测、模拟器走通。
   5. 西葡专属代码都放 `lang/es/`、`lang/pt/`，公共文件不加按语言的判断（实在要加的在 PR 说明列出）。
 - 识别选型结果（本机 sherpa-onnx 2.0.4，2 线程，真人录音每语 750 句 + 视频电话口语 300～400 句，报告 test-records/hims-asr/d001sp-*）：
-  - 西语日常口语（墨西哥电台对话）：Cohere 2.0 Nano 9.9%、FastConformer 西语 14.6%、Canary 180M 18.0%、Parakeet v3 18.7%；口音朗读 3.7 / 4.7 / 8.3 / 5.2。Parakeet 1.1B 西语、TranscribePsy 两个补测中。
+  - 西语日常口语（墨西哥电台对话）：Cohere 2.0 Nano 9.9%、FastConformer 西语 14.6%、Canary 180M 18.0%、Parakeet v3 18.7%；口音朗读 3.7 / 4.7 / 8.3 / 5.2。TranscribePsy2 0.6B 9.3%（朗读和视频、电话口语都不如 Nano）、TranscribePsy 250M 15.4%、Parakeet 1.1B 西语 36.4%（只用 Common Voice 训，口语很差）；视频+电话口语 Nano 21.7% 最好（Psy2 25.6、Parakeet v3 27.1、FastConformer 31.8）。
   - 葡语日常口语（巴西口述访谈）：巴西口语微调 Parakeet 14.4%、30 秒版 15.1%、Cohere 2.0 Nano 15.7%、TranscribePsy2 18.6%、Parakeet v3 19.7%、葡语微调 0.6B 19.7%、FastConformer 24.4%、TranscribePsy 250M 32.4%；口音朗读 Nano 5.5% 最好（微调版 7.4–7.8）；视频口语 Nano 19.6% 最好（其余 22.2–32.3）。
   - 结论：西、葡两档正式识别都换 Cohere 2.0 Nano（和英韩共用一份包，不多下）；Nano 给不出词的时刻，边说边出草稿和按意思切段另用快模型：西语 FastConformer（新包 asr-es-fastconf，136 MB），葡语共用 Parakeet v3。都经语言模块钩子 asrPack / draftAsrPack / cohereLang 接入，公共表没加分支。
 - 语种判断（中文对西/葡两选一，各 300 句，tests/lang/shared/lid_pair.py）：整句全对；只听开头 3 秒外语 ≥99.7%、中文 95.7%。不改。

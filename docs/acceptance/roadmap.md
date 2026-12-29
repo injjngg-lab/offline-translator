@@ -2166,7 +2166,8 @@ D-005 做完后的缺口分三块，排序按它们来：
 - 调研底子：12-27 七种新语言调研文档的西葡候选和语料全部过了一遍；测试集用私有仓库的七语集（真人录音 + 视频电话口语），日常口语栏 = 西 CIEMPIESS（墨西哥电台对话）、葡 CORAA-MUPE（巴西各州口述访谈）。
 - 识别候选：共用的 Parakeet TDT 0.6B v3；Cohere Transcribe 2.0 Nano（英韩已在用，不用多下模型）和大号；Canary 180M Flash；NVIDIA FastConformer 西/葡 115M；巴西葡语 Parakeet v3 微调（TAGARELA 播客、30 秒版）；葡语 Parakeet 0.6B 微调；projecte-aina 西语 Parakeet RNN-T 1.1B；Tether TranscribePsy 250M / TranscribePsy2 0.6B。办法：模型站按“parakeet + 语言名/代码”能搜到各语言再训练版和第三方转换（12-29 用户问“没有更好的专有识别模型吗”后补搜）。
 - 没测：Bem-te-vi（公开 FLEURS 12.1，比 Parakeet v3 差一倍多）；BuzzASR 西语（Whisper large-v3 微调 2B，自报成绩不比原版好，手机上太慢）；大号 Whisper 系（前面各语言都输给快模型、太慢）。
-- 初步结果：Cohere 2.0 Nano 日常口语 西 9.9% / 葡 15.7%，Parakeet v3 18.7% / 19.7%，速度相当；专用候选测完再定（明显更好就按语言换，西葡各选各的）。
+- 结果：正式识别西、葡都换 Cohere 2.0 Nano（日常口语 西 9.9% / 葡 15.7%，Parakeet v3 18.7% / 19.7%，速度相当；Cohere 必须指定语言，没有自动猜）。专用模型都没赢：巴西葡语微调版只在访谈集略好（14.4%）、朗读和视频口语更差；西语 Parakeet 1.1B 只用 Common Voice 训，口语 36%。
+- 下一轮候选：TranscribePsy2 0.6B 当草稿/切段模型（西日常口语 9.3%、葡 18.6%，比 Parakeet v3 快约四成，给得出词的时刻），要先镜像进 model-mirror，和法德一起换。
 - 翻译：现有四个模型（VoxNexus 小模型、混元 1.8B、MiLMMT-4B、混元 7B 去审查）都支持西葡，只有混元 7B 有去审查版；TranslateGemma、Seed-X 在俄语那轮都不如现用且更慢，这次不测。测试集 FLEURS（拉美西语、巴西葡语）+ 新写日常台词 + 亲密台词 + OpenSubtitles 字幕对照（多语言句向量相似度 ≥0.845 筛过）。
 - 朗读：Supertonic 3 原生支持西葡；数字句原样念错三四成，照俄语、法德的做法先把数字/钟点/百分比/价格/航班号写成词（西 32%→4%，葡 39%→14%）。
 - 语种判断：沿用 Whisper base + 近亲语种归并（gl/ca/it），中文对西/葡两选一整句 600 句全对，不用换。
