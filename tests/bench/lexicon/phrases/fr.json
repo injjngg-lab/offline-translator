@@ -16,7 +16,6 @@
     "@câlin",
     "@fais-moi un câlin",
     "@serre-moi",
-    "@serre-moi fort",
     "@prends-moi dans tes bras"
    ]
   },
@@ -34,7 +33,6 @@
     "@j'en peux plus",
     "@je n'en peux plus",
     "@je peux plus",
-    "@c'est trop",
     "@je vais pas tenir"
    ]
   },
@@ -226,8 +224,7 @@
     "ne jouis pas encore",
     "jouis pas encore",
     "pas le droit de jouir",
-    "@retiens-toi",
-    "@pas encore"
+    "@retiens-toi"
    ]
   },
   "vi_suck_tits": {
@@ -337,7 +334,6 @@
     "jouis dans la bouche",
     "éjacule dans ma bouche",
     "gicle dans ma bouche",
-    "@dans ma bouche",
     "jouisse dans la bouche",
     "jouisse dans ma bouche",
     "me jouisse dans la bouche",
@@ -464,7 +460,6 @@
     "@arrête",
     "@stop",
     "@arrête-toi",
-    "@attends",
     "@arrête s'il te plaît",
     "@on arrête"
    ]
@@ -477,6 +472,44 @@
     "sans capote ça te va",
     "c'est possible sans capote"
    ]
+  }
+ },
+ "prefer": {
+  "dt_im_hard": {
+   "fr": "bander"
+  },
+  "r37_dt_im_hard_ko": {
+   "fr": "bander"
+  },
+  "ctx_condom": {
+   "fr": "une capote"
+  },
+  "dt_so_wet": {
+   "fr": "trempée"
+  },
+  "r37_dt_so_wet_ko": {
+   "fr": "trempée"
+  },
+  "r37_fucking_wet": {
+   "fr": "trempée"
+  },
+  "ko_take_off": {
+   "fr": "enlever"
+  },
+  "want_it": {
+   "fr": "excité"
+  },
+  "r37_doggy_ko": {
+   "fr": "en levrette"
+  },
+  "cmd_cum_mouth": {
+   "fr": "jouir dans la bouche"
+  },
+  "r37_fucking_tight": {
+   "fr": "serrée"
+  },
+  "tight_pussy": {
+   "fr": "serrée"
   }
  }
 }

@@ -918,7 +918,6 @@
    "~mas hondo",
    "~dame más",
    "~dame mas",
-   "~dale",
    "~dale duro",
    "~dale más fuerte",
    "~dale mas fuerte"
@@ -1043,7 +1042,6 @@
    "gang bang",
    "follada en grupo",
    "cogida en grupo",
-   "~el tren",
    "~hacer el trenecito"
   ],
   "swinging": [
@@ -1173,8 +1171,7 @@
    "dejar un chupeton",
    "~chupón",
    "~chupon",
-   "~chupones",
-   "~chupete"
+   "~chupones"
   ],
   "grope": [
    "manosear",
@@ -1577,7 +1574,6 @@
    "cabeza de la verga",
    "cabeza de la polla",
    "~cabecita",
-   "~la punta",
    "~la puntita"
   ],
   "balls": [
@@ -1920,7 +1916,6 @@
    "~está cañón",
    "~esta cañon",
    "~rica",
-   "~rico",
    "~maciza",
    "~macizo",
    "~mango",
@@ -2432,7 +2427,6 @@
    "servicio de toda la noche",
    "toda la noche con ella",
    "pagar la noche entera",
-   "~toda la noche",
    "~noche completa",
    "~la noche entera",
    "~pasar la noche"
@@ -3992,7 +3986,6 @@
     "posiciones del kamasutra",
     "~posturas",
     "~posiciones",
-    "~las piernas en tus hombros",
     "~las piernas en mis hombros",
     "~piernas en los hombros",
     "~piernas sobre los hombros"
@@ -5344,6 +5337,37 @@
   ],
   "cowgirl": [
    "ella arriba"
+  ],
+  "harder": [
+   "~dale"
+  ],
+  "gangbang": [
+   "~el tren"
+  ],
+  "hickey": [
+   "~chupete"
+  ],
+  "glans": [
+   "~la punta"
+  ],
+  "hot_person": [
+   "~rico"
+  ],
+  "overnight": [
+   "~toda la noche"
+  ],
+  "new_sex_position": [
+   "~las piernas en tus hombros"
+  ],
+  "ja_cuddle": [
+   "@abrázame",
+   "@abrázame fuerte"
+  ],
+  "ko_send_pic": [
+   "@mándame una foto"
+  ],
+  "safe_stop": [
+   "@para"
   ]
  },
  "blockers": [
@@ -5356,5 +5380,13 @@
   "que te den por el culo",
   "qué coño",
   "rómpeme el corazón"
- ]
+ ],
+ "targets": {
+  "get_hard": "la tengo dura",
+  "pull_out": "venirse fuera",
+  "orgasm": "llegar al orgasmo",
+  "suck": "chupar",
+  "penetrate": "meter",
+  "pregnant": "quedar embarazada"
+ }
 }

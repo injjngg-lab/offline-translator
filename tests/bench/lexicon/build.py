@@ -205,6 +205,9 @@ def split_compounds(concepts):
     return dropped
 
 
+LATE_PREFER = {}
+
+
 def merge_phrases(concepts):
     """第三轮：合并 phrases/*.json（真实对话口语的称呼/指令/反应类说法，各语言分文件）。
     先加所有新意思，再按文件做 remove / add / prefer；@ 开头的说法只在成人语境触发。返回 ctx_exclude。"""
@@ -235,6 +238,9 @@ def merge_phrases(concepts):
             for l, forms in langs.items():
                 c["forms"][l] = list(dict.fromkeys(c["forms"].get(l, []) + forms))
         for cid, langs in doc.get("prefer", {}).items():
+            if cid not in by_id:   # 后面才生成的意思（intensity 等），等全部生成完再改（见 main 末尾）
+                LATE_PREFER.setdefault(cid, {}).update(langs)
+                continue
             by_id[cid]["target"].update(langs)
     # 第三轮及以后的说法优先：同一个说法如果在别的意思里是 ~（只在成人语境触发），去掉那边的，
     # 否则同样长的说法按词表顺序先命中旧意思（母狗→submissive 而不是 little bitch）
@@ -531,7 +537,7 @@ def main():
         for e in data[l].get("extras", []):
             forms = soften(e["id"], list(dict.fromkeys(e["forms"] + ADD.get(f"{l}:{e['id']}", {}).get(l, []))))
             concepts.append({"id": f"{l}:{e['id']}", "cat": "extra", "zh_gloss": e.get("zh", ""), "en_gloss": e.get("en", ""),
-                             "forms": {l: forms}, "target": {l: forms[0].lstrip("~"), **({"zh": e["zh_target"]} if e.get("zh_target") else {})}})
+                             "forms": {l: forms}, "target": {l: e.get("target") or forms[0].lstrip("~"), **({"zh": e["zh_target"]} if e.get("zh_target") else {})}})
     ctx_exclude = merge_phrases(concepts)
     n_split, n_retarget = apply_intensity(concepts)  # R37：首选译法按原文强度对齐（intensity.json）
     n_ft, n_ftdrop = apply_form_targets(concepts)  # 写法级译法（form_targets.json，12-23 和字幕组互审）
@@ -576,6 +582,13 @@ def main():
     sys.path.insert(0, str(D.parent))
     import lexicon_removed
     pair_drop = lexicon_removed.pairs("adult_lexicon")
+    for c in concepts:   # 12-29 整句对比后改的译法里，有的意思在 merge_phrases 之后才生成
+        base = c["id"].split("__ft")[0]
+        if base in LATE_PREFER:
+            c["target"].update({l: t for l, t in LATE_PREFER[base].items() if l in c["forms"]})
+    missing = [k for k in LATE_PREFER if not any(c["id"].split("__ft")[0] == k for c in concepts)]
+    if missing:
+        raise SystemExit(f"prefer 里的意思不存在：{missing}")
     out = {"version": 5, "langs": LANGS, "blockers": blockers, "ctx_exclude": ctx_exclude, **({"pair_drop": pair_drop} if pair_drop else {}),
            "term_only": term_only, "ctx_only": ctx_only, "weak": weak, "pair_terms": pair_terms, "dual_insult": dual, **({"intimate_gate": gate} if gate else {}), "concepts": concepts}
     (Path(os.environ.get("LEX_OUT") or D / "adult_lexicon.json")).write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")

@@ -120,8 +120,6 @@
    "romansahin",
    "niromansa",
    "nirorromansa",
-   "~romansa",
-   "~haplusin",
    "~hinahaplos"
   ],
   "blowjob": [
@@ -216,8 +214,7 @@
    "kinantot sa pwet",
    "kantot sa butas ng puwet",
    "~anal",
-   "~backdoor",
-   "~sa likod"
+   "~backdoor"
   ],
   "rimming": [
    "rimming",
@@ -252,8 +249,7 @@
    "pinutok sa loob",
    "nilabasan sa loob",
    "labasan sa loob",
-   "creampie",
-   "~sa loob"
+   "creampie"
   ],
   "swallow": [
    "lunukin ang tamod",
@@ -390,8 +386,6 @@
    "erection",
    "boner",
    "~paninigas",
-   "~nakatayo",
-   "~tayo",
    "~galit na"
   ],
   "get_hard": [
@@ -493,8 +487,7 @@
    "kinantot nang patuwad",
    "dog style",
    "~doggy",
-   "~patalikod",
-   "~sa likod"
+   "~patalikod"
   ],
   "missionary": [
    "missionary position",
@@ -569,7 +562,6 @@
    "nabinyagan na",
    "~nabinyagan",
    "~binyagan",
-   "~first time",
    "~unang beses"
   ],
   "virgin": [
@@ -717,8 +709,7 @@
    "sex drive",
    "libog",
    "kalibugan",
-   "~pagnanasa",
-   "~nasa"
+   "~pagnanasa"
   ],
   "low_libido": [
    "walang gana sa sex",
@@ -737,8 +728,7 @@
    "erectile dysfunction",
    "~ED",
    "~inutil",
-   "~lupaypay",
-   "~malambot"
+   "~lupaypay"
   ],
   "premature": [
    "mabilis labasan",
@@ -746,7 +736,6 @@
    "mabilis nilabasan",
    "premature ejaculation",
    "premature",
-   "~mabilis",
    "~minuteman"
   ],
   "cant_cum": [
@@ -767,7 +756,6 @@
    "daks",
    "jumbo hotdog",
    "big dick",
-   "~malaki",
    "~kargado",
    "~daks na daks"
   ],
@@ -854,7 +842,6 @@
    "ulo ng tite",
    "ulo ng ari",
    "glans",
-   "~ulo",
    "~kabute"
   ],
   "balls": [
@@ -1058,7 +1045,6 @@
    "sensitibong parte",
    "erogenous zone",
    "sensitive spot",
-   "~kiliti",
    "~sensitibo"
   ],
   "sexy": [
@@ -1319,7 +1305,6 @@
   "massage_parlor": [
    "massage parlor",
    "massage parlour",
-   "~spa",
    "~masahe",
    "~massage",
    "~sauna"
@@ -1374,7 +1359,6 @@
    "nagbabayad sa pokpok",
    "~parokyano",
    "~kostumer",
-   "~customer",
    "~guest"
   ],
   "pay_for_sex": [
@@ -1391,7 +1375,6 @@
    "overnight na booking",
    "~overnight",
    "~magdamag",
-   "~buong gabi",
    "~long time"
   ],
   "short_time": [
@@ -1403,13 +1386,11 @@
   "bar_fine": [
    "bar fine",
    "barfine",
-   "~ilabas",
    "~take out"
   ],
   "gogo_bar": [
    "gogo bar",
    "go-go bar",
-   "~bar",
    "~club",
    "~KTV bar"
   ],
@@ -1556,8 +1537,7 @@
    "pornography",
    "x-rated",
    "~bold",
-   "~bomba",
-   "~video"
+   "~bomba"
   ],
   "porn_site": [
    "porn site",
@@ -1587,7 +1567,6 @@
    "sex video",
    "sex tape",
    "video ng kantutan",
-   "~video",
    "~viral video"
   ],
   "erotica": [
@@ -1608,7 +1587,6 @@
    "hubad na litrato",
    "nude pics",
    "nude photo",
-   "~pics",
    "~send pics"
   ],
   "dick_pic": [
@@ -1689,8 +1667,7 @@
    "sex sa kotse",
    "kantutan sa kotse",
    "car sex",
-   "sex sa sasakyan",
-   "~sa kotse"
+   "sex sa sasakyan"
   ],
   "birth_control": [
    "birth control pills",
@@ -1945,8 +1922,7 @@
    "tomboy",
    "butch",
    "tomboyin",
-   "~boyish",
-   "~T"
+   "~boyish"
   ],
   "slut": [
    "pokpok",
@@ -2059,8 +2035,7 @@
    "didilaan",
    "dumila",
    "dumidila",
-   "lick",
-   "~dila"
+   "lick"
   ],
   "suck": [
    "sipsipin",
@@ -2424,8 +2399,7 @@
    "forms": [
     "sex addict",
     "adik sa sex",
-    "nymphomaniac",
-    "~adik"
+    "nymphomaniac"
    ],
    "zh_target": "性瘾"
   },
@@ -2436,7 +2410,6 @@
    "forms": [
     "lumambot ang titi",
     "lumambot ang tite",
-    "~lumambot",
     "~nanlambot"
    ],
    "zh_target": "做到一半软掉"
@@ -2611,6 +2584,89 @@
   ],
   "hookup": [
    "hook up"
+  ],
+  "foreplay": [
+   "~romansa",
+   "~haplusin"
+  ],
+  "anal_sex": [
+   "~sa likod"
+  ],
+  "creampie": [
+   "~sa loob"
+  ],
+  "erection": [
+   "~nakatayo",
+   "~tayo"
+  ],
+  "doggy": [
+   "~sa likod"
+  ],
+  "lose_virginity": [
+   "~first time"
+  ],
+  "libido": [
+   "~nasa"
+  ],
+  "impotent": [
+   "~malambot"
+  ],
+  "premature": [
+   "~mabilis"
+  ],
+  "big_dick": [
+   "~malaki"
+  ],
+  "glans": [
+   "~ulo"
+  ],
+  "erogenous": [
+   "~kiliti"
+  ],
+  "massage_parlor": [
+   "~spa"
+  ],
+  "john": [
+   "~customer"
+  ],
+  "overnight": [
+   "~buong gabi"
+  ],
+  "bar_fine": [
+   "~ilabas"
+  ],
+  "gogo_bar": [
+   "~bar"
+  ],
+  "porn": [
+   "~video"
+  ],
+  "sex_tape": [
+   "~video"
+  ],
+  "nudes": [
+   "~pics"
+  ],
+  "car_sex": [
+   "~sa kotse"
+  ],
+  "butch": [
+   "~T"
+  ],
+  "lick": [
+   "~dila"
+  ],
+  "new_sex_addict": [
+   "~adik"
+  ],
+  "new_lose_erection": [
+   "~lumambot"
+  ],
+  "cmd_cum_verb": [
+   "@ilabas mo na"
+  ],
+  "ctx_come_over": [
+   "@dito ka na lang"
   ]
  },
  "blockers": [
@@ -2620,5 +2676,16 @@
   "hold on tight",
   "horny goat weed",
   "work smarter not harder"
- ]
+ ],
+ "targets": {
+  "wtf": "tangina",
+  "strip": "hubad na",
+  "harder": "harder pa",
+  "ride": "sakyan mo ako",
+  "penetrate": "ipasok",
+  "choking": "sakalin",
+  "fucking_idiot": "gago",
+  "tight": "ang sikip",
+  "wet": "basa na"
+ }
 }

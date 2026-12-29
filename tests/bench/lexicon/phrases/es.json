@@ -18,11 +18,9 @@
   },
   "ja_cuddle": {
    "es": [
-    "@abrázame",
     "@abrazame",
     "@apapáchame",
     "@apapachame",
-    "@abrázame fuerte",
     "@abrazame fuerte",
     "@quédate abrazado conmigo",
     "@quedate abrazado conmigo",
@@ -195,7 +193,6 @@
     "mandame una foto desnuda",
     "envíame nudes",
     "enviame nudes",
-    "@mándame una foto",
     "@mandame una foto"
    ]
   },
@@ -644,7 +641,6 @@
   },
   "safe_stop": {
    "es": [
-    "@para",
     "@detente",
     "@basta",
     "@para ya",
@@ -665,6 +661,41 @@
     "puedo a pelo",
     "sin preservativo se puede"
    ]
+  }
+ },
+ "prefer": {
+  "ctx_condom": {
+   "es": "condón"
+  },
+  "r37_get_hard_ko": {
+   "es": "la tengo dura"
+  },
+  "r37_get_hard_ja": {
+   "es": "la tengo dura"
+  },
+  "dt_so_wet": {
+   "es": "empapada"
+  },
+  "r37_dt_so_wet_ko": {
+   "es": "empapada"
+  },
+  "r37_fucking_wet": {
+   "es": "empapada"
+  },
+  "r37_penetrate_ko": {
+   "es": "meter"
+  },
+  "r37_penetrate_ja": {
+   "es": "meter"
+  },
+  "r37_penetrate_th": {
+   "es": "meter"
+  },
+  "r37_penetrate_vi": {
+   "es": "meter"
+  },
+  "r37_zh_fuck_in": {
+   "es": "meter"
   }
  }
 }

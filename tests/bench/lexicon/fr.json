@@ -125,7 +125,6 @@
    "preliminaires",
    "les préliminaires",
    "~caresses",
-   "~caresser",
    "~se caresser"
   ],
   "blowjob": [
@@ -185,7 +184,6 @@
    "me doigter",
    "se doigter",
    "~doigté",
-   "~doigts",
    "mets-moi un doigt",
    "mets moi un doigt",
    "mets-moi deux doigts",
@@ -439,7 +437,6 @@
    "~chaude",
    "~en manque",
    "~avoir envie",
-   "~j'ai envie",
    "crinqué",
    "crinquée",
    "crinqués",
@@ -461,8 +458,7 @@
    "~ça m'excite",
    "~tu me chauffes",
    "~me chauffe",
-   "~allumé",
-   "~allumée"
+   "~allumé"
   ],
   "wet": [
    "mouiller",
@@ -481,7 +477,6 @@
   ],
   "penetrate": [
    "pénétration",
-   "mets-la",
    "mets-la-moi",
    "~pénétrer",
    "~penetrer",
@@ -629,7 +624,6 @@
    "dépucelée",
    "dépucelage",
    "se faire dépuceler",
-   "~la première fois",
    "~ma première fois"
   ],
   "virgin": [
@@ -845,8 +839,7 @@
    "jouit trop vite",
    "joui trop vite",
    "venir trop vite",
-   "~précoce",
-   "~trop vite"
+   "~précoce"
   ],
   "cant_cum": [
    "ne pas arriver à jouir",
@@ -1087,8 +1080,7 @@
    "poitrine généreuse",
    "~sein",
    "~poitrine",
-   "~buste",
-   "~gorge"
+   "~buste"
   ],
   "nipples": [
    "tétons",
@@ -1305,7 +1297,6 @@
    "agace",
    "agace-pissette",
    "~allumer",
-   "~allume",
    "~chauffer",
    "~chauffe",
    "~faire languir",
@@ -1378,8 +1369,7 @@
   "booty_call": [
    "booty call",
    "plan cul de dernière minute",
-   "~t'es dispo ce soir",
-   "~tu dors"
+   "~t'es dispo ce soir"
   ],
   "open_relationship": [
    "relation libre",
@@ -1410,8 +1400,7 @@
    "consentement sexuel",
    "non consenti",
    "sans consentement",
-   "~consentir",
-   "~d'accord"
+   "~consentir"
   ],
   "safe_word": [
    "safe word",
@@ -1652,8 +1641,6 @@
   "short_time": [
    "une passe",
    "faire une passe",
-   "~passe",
-   "~une heure",
    "~la demi-heure"
   ],
   "bar_fine": [
@@ -2087,7 +2074,6 @@
    "baiser dans la voiture",
    "baiser dans la caisse",
    "~banquette arrière",
-   "~dans la voiture",
    "~dans la caisse"
   ],
   "birth_control": [
@@ -2152,8 +2138,7 @@
    "règles en retard",
    "pas eu mes règles",
    "~j'ai du retard",
-   "~du retard",
-   "~en retard"
+   "~du retard"
   ],
   "pregnant": [
    "tomber enceinte",
@@ -2622,8 +2607,7 @@
    "~ne t'arrête pas",
    "~t'arrête pas",
    "~continue",
-   "~continue comme ça",
-   "~encore"
+   "~continue comme ça"
   ],
   "sex_slave": [
    "esclave sexuelle",
@@ -2963,7 +2947,6 @@
     "assieds-toi sur ma figure",
     "assieds toi sur mon visage",
     "assise sur ton visage",
-    "sur ta figure jusqu'à ce que je jouisse",
     "m'assoir sur ton visage",
     "m'assoir sur ta face"
    ],
@@ -3778,6 +3761,70 @@
   ],
   "penis_vulgar": [
    "pines"
+  ],
+  "foreplay": [
+   "~caresser"
+  ],
+  "fingering": [
+   "~doigts"
+  ],
+  "horny": [
+   "~j'ai envie"
+  ],
+  "turned_on": [
+   "~allumée"
+  ],
+  "penetrate": [
+   "mets-la"
+  ],
+  "lose_virginity": [
+   "~la première fois"
+  ],
+  "premature": [
+   "~trop vite"
+  ],
+  "breasts": [
+   "~gorge"
+  ],
+  "tease": [
+   "~allume"
+  ],
+  "booty_call": [
+   "~tu dors"
+  ],
+  "consent": [
+   "~d'accord"
+  ],
+  "short_time": [
+   "~passe",
+   "~une heure"
+  ],
+  "car_sex": [
+   "~dans la voiture"
+  ],
+  "period_late": [
+   "~en retard"
+  ],
+  "dont_stop": [
+   "~encore"
+  ],
+  "new_facesitting": [
+   "sur ta figure jusqu'à ce que je jouisse"
+  ],
+  "ja_cuddle": [
+   "@serre-moi fort"
+  ],
+  "ja_cant_take": [
+   "@c'est trop"
+  ],
+  "th_dont_cum_yet": [
+   "@pas encore"
+  ],
+  "cmd_cum_mouth": [
+   "@dans ma bouche"
+  ],
+  "safe_stop": [
+   "@attends"
   ]
  },
  "blockers": [
@@ -3818,5 +3865,15 @@
   "tirer un coup de",
   "tiré un coup de",
   "un bon coup de"
- ]
+ ],
+ "targets": {
+  "orgasm": "jouir",
+  "swallow": "avaler",
+  "horny": "excité",
+  "dick_pic": "photo de bite",
+  "nudes": "nude",
+  "dirty_talk": "cochonneries",
+  "doggy": "en levrette",
+  "tight": "serrée"
+ }
 }

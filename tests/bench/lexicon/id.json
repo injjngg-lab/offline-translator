@@ -364,7 +364,6 @@
    "boner",
    "~tegang",
    "~berdiri",
-   "~bangun",
    "~keras"
   ],
   "get_hard": [
@@ -379,7 +378,6 @@
    "~tegang",
    "~udah tegang",
    "~berdiri",
-   "~bangun",
    "~jadi keras"
   ],
   "horny": [
@@ -394,8 +392,6 @@
    "konak",
    "~nafsu",
    "~lagi pengen",
-   "~pengen",
-   "~kepengen",
    "~gatel"
   ],
   "turned_on": [
@@ -405,7 +401,6 @@
    "nafsu",
    "jadi nafsu",
    "~kepancing",
-   "~panas",
    "~on",
    "~horny"
   ],
@@ -617,9 +612,7 @@
    "dicipok",
    "ciuman panas",
    "ciuman basah",
-   "~ciuman bibir",
-   "~ciuman",
-   "~cium"
+   "~ciuman bibir"
   ],
   "hickey": [
    "kissmark",
@@ -760,7 +753,6 @@
    "nggak bergairah",
    "dingin di ranjang",
    "hilang gairah",
-   "~dingin",
    "~nggak nafsu"
   ],
   "impotent": [
@@ -785,7 +777,6 @@
    "~peltu",
    "~cepet keluar",
    "~cepat keluar",
-   "~keluar duluan",
    "~loyo"
   ],
   "cant_cum": [
@@ -957,8 +948,7 @@
    "tempik",
    "meki",
    "puki",
-   "~apem",
-   "~kue apem"
+   "~apem"
   ],
   "vagina": [
    "vagina",
@@ -1095,7 +1085,6 @@
    "selangkangan",
    "~alat vital",
    "~anu",
-   "~barang",
    "~barangnya",
    "~bawah",
    "~di bawah"
@@ -1165,7 +1154,6 @@
    "cowok hot",
    "menggairahkan",
    "~hot",
-   "~panas",
    "~menggoda"
   ],
   "slutty": [
@@ -1508,9 +1496,7 @@
    "long time",
    "full night",
    "BO semalaman",
-   "~LT",
-   "~semalaman",
-   "~nginep"
+   "~LT"
   ],
   "short_time": [
    "short time",
@@ -1775,8 +1761,7 @@
    "BDSM",
    "sadomasokis",
    "sadomasokisme",
-   "sado",
-   "~SM"
+   "sado"
   ],
   "bondage": [
    "bondage",
@@ -2322,7 +2307,6 @@
    "jangan berenti",
    "jangan udahan",
    "jgn berhenti",
-   "~terus",
    "~terusin",
    "~lanjut",
    "~lanjutin",
@@ -2462,8 +2446,7 @@
    "en": "cougar (older woman with younger man)",
    "forms": [
     "tante girang",
-    "tante-tante girang",
-    "~tante"
+    "tante-tante girang"
    ],
    "zh_target": "老牛吃嫩草的熟女"
   },
@@ -3354,8 +3337,7 @@
    "forms": [
     "loyo di tengah jalan",
     "lemes di tengah ML",
-    "~loyo",
-    "~lemes"
+    "~loyo"
    ],
    "zh_target": "做到一半软掉"
   },
@@ -3878,7 +3860,8 @@
    "belum puas"
   ],
   "turned_on": [
-   "turn on"
+   "turn on",
+   "~panas"
   ],
   "sex": [
    "~ML"
@@ -3888,6 +3871,57 @@
   ],
   "new_id_ngewe_yuk": [
    "ML yuk"
+  ],
+  "erection": [
+   "~bangun"
+  ],
+  "get_hard": [
+   "~bangun"
+  ],
+  "horny": [
+   "~pengen",
+   "~kepengen"
+  ],
+  "french_kiss": [
+   "~ciuman",
+   "~cium"
+  ],
+  "low_libido": [
+   "~dingin"
+  ],
+  "premature": [
+   "~keluar duluan"
+  ],
+  "pussy": [
+   "~kue apem"
+  ],
+  "private_parts": [
+   "~barang"
+  ],
+  "hot_person": [
+   "~panas"
+  ],
+  "overnight": [
+   "~semalaman",
+   "~nginep"
+  ],
+  "bdsm": [
+   "~SM"
+  ],
+  "dont_stop": [
+   "~terus"
+  ],
+  "new_cougar": [
+   "~tante"
+  ],
+  "new_lose_erection": [
+   "~lemes"
+  ],
+  "ko_take_off": [
+   "@lepasin"
+  ],
+  "ko_one_more": [
+   "@sekali lagi"
   ]
  },
  "blockers": [
@@ -3899,5 +3933,15 @@
   "nafsu makanku",
   "nafsu makannya",
   "tai chi"
- ]
+ ],
+ "targets": {
+  "penetrate": "masukin",
+  "moan": "desah",
+  "hpv": "vaksin HPV",
+  "one_night_stand": "ONS",
+  "fleshlight": "fleshlight",
+  "sexy": "seksi",
+  "swallow": "nelen",
+  "sleep_with": "tidur bareng"
+ }
 }

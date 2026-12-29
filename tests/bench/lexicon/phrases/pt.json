@@ -275,8 +275,7 @@
     "@boa menina",
     "@boa garota",
     "@que boa menina",
-    "@bom menino",
-    "@muito bem"
+    "@bom menino"
    ]
   },
   "cmd_ass_up": {
@@ -412,7 +411,6 @@
   },
   "r5_want_it_q": {
    "pt": [
-    "@você quer",
     "@tá querendo",
     "@quer mais",
     "quer meu pau",
@@ -438,7 +436,6 @@
   },
   "safe_stop": {
    "pt": [
-    "@para",
     "@para tudo",
     "@para por favor",
     "@chega",
@@ -453,6 +450,41 @@
     "rola sem camisinha",
     "posso sem camisinha"
    ]
+  }
+ },
+ "prefer": {
+  "dt_im_hard": {
+   "pt": "duro"
+  },
+  "r37_dt_im_hard_ko": {
+   "pt": "duro"
+  },
+  "ctx_condom": {
+   "pt": "camisinha"
+  },
+  "p_put_it_in": {
+   "pt": "mete"
+  },
+  "addr_little_slut": {
+   "pt": "putinha"
+  },
+  "r37_fingering_ko": {
+   "pt": "enfiar o dedo"
+  },
+  "r37_fingering_th": {
+   "pt": "enfiar o dedo"
+  },
+  "r37_fingering_vi": {
+   "pt": "enfiar o dedo"
+  },
+  "r37_zh_finger_pussy": {
+   "pt": "enfiar o dedo"
+  },
+  "r37_finger_fuck": {
+   "pt": "enfiar o dedo"
+  },
+  "ko_one_more": {
+   "pt": "mais uma vez"
   }
  }
 }

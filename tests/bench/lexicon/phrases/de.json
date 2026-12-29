@@ -149,11 +149,8 @@
   },
   "ko_one_more": {
    "de": [
-    "@noch mal",
-    "@nochmal",
     "@noch eine runde",
     "@zweite runde",
-    "@noch einmal",
     "nochmal ficken"
    ]
   },
@@ -181,7 +178,6 @@
    "de": [
     "steck ihn endlich rein",
     "schieb ihn mir rein",
-    "@rein damit",
     "@komm rein",
     "@mach schon rein",
     "@ich will dich in mir"
@@ -361,8 +357,7 @@
     "@komm für mich",
     "@spritz für mich",
     "@lass es raus",
-    "@gib's mir",
-    "@komm schon"
+    "@gib's mir"
    ]
   },
   "dt_fuck_me_hard": {
@@ -463,8 +458,6 @@
   "safe_stop": {
    "de": [
     "@stopp",
-    "@hör auf",
-    "@halt",
     "@aufhören",
     "@stop",
     "@bitte hör auf"
@@ -479,6 +472,23 @@
     "machst du auch ao",
     "geht auch ohne gummi"
    ]
+  }
+ },
+ "prefer": {
+  "ctx_condom": {
+   "de": "Kondom"
+  },
+  "dt_so_wet": {
+   "de": "so nass"
+  },
+  "r37_dt_so_wet_ko": {
+   "de": "so nass"
+  },
+  "r37_fucking_wet": {
+   "de": "so nass"
+  },
+  "ko_take_off": {
+   "de": "ausziehen"
   }
  }
 }

@@ -126,7 +126,6 @@
     "@buka bajunya",
     "@buka celana",
     "@lepas",
-    "@lepasin",
     "@buka BH"
    ]
   },
@@ -151,7 +150,6 @@
   "ko_one_more": {
    "id": [
     "@lagi dong",
-    "@sekali lagi",
     "@ronde kedua",
     "@main lagi",
     "@satu ronde lagi"
@@ -461,6 +459,41 @@
     "boleh gak pake kondom",
     "boleh nggak pake kondom"
    ]
+  }
+ },
+ "prefer": {
+  "ctx_condom": {
+   "id": "kondom"
+  },
+  "dt_im_hard": {
+   "id": "ngaceng"
+  },
+  "r37_dt_im_hard_ko": {
+   "id": "ngaceng"
+  },
+  "r37_penetrate_ko": {
+   "id": "masukin"
+  },
+  "r37_penetrate_ja": {
+   "id": "masukin"
+  },
+  "r37_penetrate_th": {
+   "id": "masukin"
+  },
+  "r37_penetrate_vi": {
+   "id": "masukin"
+  },
+  "r37_zh_fuck_in": {
+   "id": "masukin"
+  },
+  "p_put_it_in": {
+   "id": "masukin"
+  },
+  "ja_cuddle": {
+   "id": "peluk"
+  },
+  "cmd_ass_up": {
+   "id": "nungging"
   }
  }
 }

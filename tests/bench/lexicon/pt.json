@@ -113,7 +113,6 @@
    "queca",
    "dar uma queca",
    "quecas",
-   "~dar uma",
    "~uma rápida"
   ],
   "foreplay": [
@@ -141,7 +140,6 @@
    "~chupa",
    "~mamar",
    "~mamando",
-   "~chupeta",
    "~bico"
   ],
   "cunnilingus": [
@@ -460,8 +458,7 @@
    "~ficou duro",
    "~endurecer",
    "~endureceu",
-   "~tô duro",
-   "~subiu"
+   "~tô duro"
   ],
   "horny": [
    "com tesão",
@@ -530,8 +527,7 @@
    "~enfia",
    "~enfiou",
    "~enfiando",
-   "~entra",
-   "~entrar"
+   "~entra"
   ],
   "harder": [
    "mete com força",
@@ -683,7 +679,6 @@
    "descabaçou",
    "tirar o cabaço",
    "tirou o cabaço",
-   "~primeira vez",
    "~minha primeira vez"
   ],
   "virgin": [
@@ -700,8 +695,7 @@
    "sexo de uma noite",
    "aventura de uma noite",
    "lance de uma noite",
-   "one night stand",
-   "~uma noite"
+   "one night stand"
   ],
   "fuck_buddy": [
    "foda fixa",
@@ -957,8 +951,7 @@
   "foreskin": [
    "prepúcio",
    "pele do pau",
-   "~pelinha",
-   "~pele"
+   "~pelinha"
   ],
   "condom_broke": [
    "camisinha estourou",
@@ -1047,8 +1040,7 @@
    "cabeça da rola",
    "chapeleta",
    "glandes",
-   "~cabecinha",
-   "~cabeça"
+   "~cabecinha"
   ],
   "balls": [
    "culhões",
@@ -1165,8 +1157,7 @@
    "peitos",
    "~peito",
    "~mamas",
-   "~busto",
-   "~colo"
+   "~busto"
   ],
   "nipples": [
    "mamilos",
@@ -1231,7 +1222,6 @@
    "anus",
    "olho do cu",
    "~rosca",
-   "~buraco",
    "~furico",
    "~toba"
   ],
@@ -1333,8 +1323,7 @@
    "~gata",
    "~gato",
    "~um tesão",
-   "~delícia",
-   "~boa"
+   "~delícia"
   ],
   "slutty": [
    "safada",
@@ -1383,7 +1372,6 @@
    "engatatão",
    "~pegar",
    "~cantada",
-   "~chegar",
    "~catar",
    "~conquistar"
   ],
@@ -1437,7 +1425,6 @@
    "amante",
    "amantes",
    "concubina",
-   "~a outra",
    "~caso",
    "~rapariga"
   ],
@@ -1730,7 +1717,6 @@
    "putanheiros",
    "cliente de prostituta",
    "comprador de sexo",
-   "~cliente",
    "~clientes",
    "~freguês"
   ],
@@ -1753,8 +1739,6 @@
    "programa de pernoite",
    "programa a noite toda",
    "~pernoite",
-   "~a noite toda",
-   "~passar a noite",
    "~dormir junto"
   ],
   "short_time": [
@@ -2168,7 +2152,6 @@
    "transar no carro",
    "transou no carro",
    "transa no carro",
-   "~no carro",
    "~dentro do carro"
   ],
   "birth_control": [
@@ -2518,8 +2501,7 @@
    "~vagabunda",
    "~piranha",
    "~escrota",
-   "~desgraçada",
-   "~cabra"
+   "~desgraçada"
   ],
   "motherfucker": [
    "puta que pariu",
@@ -3244,7 +3226,8 @@
    "trepadas"
   ],
   "blowjob": [
-   "broches"
+   "broches",
+   "~chupeta"
   ],
   "hookup": [
    "engates"
@@ -3257,6 +3240,64 @@
   ],
   "fuck": [
    "pinar"
+  ],
+  "quickie": [
+   "~dar uma"
+  ],
+  "get_hard": [
+   "~subiu"
+  ],
+  "penetrate": [
+   "~entrar"
+  ],
+  "lose_virginity": [
+   "~primeira vez"
+  ],
+  "one_night_stand": [
+   "~uma noite"
+  ],
+  "foreskin": [
+   "~pele"
+  ],
+  "glans": [
+   "~cabeça"
+  ],
+  "breasts": [
+   "~colo"
+  ],
+  "asshole": [
+   "~buraco"
+  ],
+  "hot_person": [
+   "~boa"
+  ],
+  "pick_up": [
+   "~chegar"
+  ],
+  "mistress": [
+   "~a outra"
+  ],
+  "john": [
+   "~cliente"
+  ],
+  "overnight": [
+   "~a noite toda",
+   "~passar a noite"
+  ],
+  "car_sex": [
+   "~no carro"
+  ],
+  "bitch": [
+   "~cabra"
+  ],
+  "addr_good_girl": [
+   "@muito bem"
+  ],
+  "r5_want_it_q": [
+   "@você quer"
+  ],
+  "safe_stop": [
+   "@para"
   ]
  },
  "blockers": [
@@ -3278,5 +3319,11 @@
   "vá se foder",
   "vá se fuder",
   "vão se foder"
- ]
+ ],
+ "targets": {
+  "penis_vulgar": "pau",
+  "orgasm": "gozar",
+  "dirty_talk": "putaria",
+  "fingering": "enfiar o dedo"
+ }
 }
