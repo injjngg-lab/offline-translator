@@ -31,7 +31,7 @@ ENGINES = {
     "coqui-bn-female": dict(kind="sherpa", family="vits", langs=["bn"], dir="vits-coqui-bn-custom_female", model="model.onnx"),
 }
 # 回听用的识别模型（hims_asr 候选名，取各语言快测最好、本机有的）
-LISTEN = {"tr": "tr-kulak-tdt", "it": "it-parakeet3", "fa": "fa-omni300", "bn": "bn-omni300", "ur": "ur-omni300"}
+LISTEN = {"tr": "tr-kulak-tdt", "it": "it-parakeet3", "fa": "fa-omni300", "bn": "bn-ic120", "ur": "ur-ic120"}
 
 
 def sentences(lang, real, n):
