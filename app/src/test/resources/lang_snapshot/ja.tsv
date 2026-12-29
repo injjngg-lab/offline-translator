@@ -10,13 +10,13 @@ asr.STANDARD.usableAll	asr-ja-haas15
 asr.STANDARD.usableNone	asr-ja-haas15
 asr.STANDARD.noisy	null
 keep.STANDARD	asr-ja-haas15,asr-sensevoice
-download.STANDARD	asr-ja-haas15,asr-sensevoice,asr-zh-xiaomi,mt,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.STANDARD	asr-ja-haas15,asr-sensevoice,asr-zh-xiaomi,mt,mt-plamo,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.HIGH	asr-ja-haas15
 asr.HIGH.usableAll	asr-ja-haas15
 asr.HIGH.usableNone	asr-ja-haas15
 asr.HIGH.noisy	null
 keep.HIGH	asr-ja-haas15,asr-sensevoice
-download.HIGH	asr-ja-haas15,asr-ko-qwen3,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-ja-haas15,asr-ko-qwen3,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-plamo,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-ja-haas15
 tts	tts-supertonic

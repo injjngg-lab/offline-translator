@@ -46,7 +46,7 @@ tts	tts-lo-mms
 2.beforeMt	=
 2.afterMt	=
 2.zhOut	=
-2.ttsText	=
+2.ttsText	ເຈົ້າ ເຊັກຊີ ທີ່ສຸດ ເວລາເຈົ້າ ເອັມ ໂອ ເອ ເອັນ ຊື່ຂ້ອຍ
 3.in	ຄືນນີ້ເອົາຈັກຍົກບໍ່?
 3.cleanup	=
 3.dropForeign	=
@@ -140,7 +140,7 @@ tts	tts-lo-mms
 13.in	ເກັບເງິນປາຍທາງ, ລວມແປດໝື່ນຫ້າ, ເຈົ້າມີເງິນຍ່ອຍບໍ?
 13.cleanup	=
 13.dropForeign	=
-13.spokenNumbers	=
+13.spokenNumbers	ເກັບເງິນປາຍທາງ, ລວມ 85000 , ເຈົ້າມີເງິນຍ່ອຍບໍ?
 13.afterAsr	=
 13.beforeMt	=
 13.afterMt	=
@@ -959,7 +959,7 @@ tts	tts-lo-mms
 104.in	ລົດຖືກລ໋ອກລໍ້ ໂທເບີປ້າຍ ມາແກ້ ເສຍ ຫ້າໝື່ນ
 104.cleanup	=
 104.dropForeign	=
-104.spokenNumbers	=
+104.spokenNumbers	ລົດຖືກລ໋ອກລໍ້ ໂທເບີປ້າຍ ມາແກ້ ເສຍ 50000
 104.afterAsr	=
 104.beforeMt	=
 104.afterMt	=
@@ -1234,7 +1234,7 @@ tts	tts-lo-mms
 134.beforeMt	=
 134.afterMt	=
 134.zhOut	=
-134.ttsText	ດີ ສູນ ສູນ ເຈັດ 老挝语开“一句两处证据”时查出的日常句(做饭):空 weak 表会凑成两处;真香,现在就放葱和香菜,再拌匀
+134.ttsText	ດີ ສູນ ສູນ ເຈັດ 老挝语开“一句两处证据”时查出的日常句(做饭):空 ດັບເບິລຢູ ອີ ເອ ເຄ 表会凑成两处;真香,现在就放葱和香菜,再拌匀
 135.in	ເມື່ອຍບໍ່? ມາໃຫ້ກອດແມະ.
 135.cleanup	=
 135.dropForeign	=
@@ -2809,7 +2809,7 @@ tts	tts-lo-mms
 309.beforeMt	=
 309.afterMt	=
 309.zhOut	=
-309.ttsText	iPhone ສິບຫ້າ ພີ ອາ ໂອ
+309.ttsText	ໄອໂຟນ ສິບຫ້າ ພີ ອາ ໂອ
 310.in	Wi-Fi
 310.cleanup	=
 310.dropForeign	=
@@ -2827,7 +2827,7 @@ tts	tts-lo-mms
 311.beforeMt	=
 311.afterMt	=
 311.zhOut	=
-311.ttsText	ໂອ ເຄ
+311.ttsText	ໂອເຄ
 312.in	...
 312.cleanup	=
 312.dropForeign	=
