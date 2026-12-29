@@ -23,4 +23,7 @@ object DeModule : LangModule {
 
     /** Nano 给不出每个词的时刻，边说边出草稿和按意思切段另用 Parakeet v3（比德语专用小模型准，和葡语共用） */
     override fun draftAsrPack() = ModelCatalog.ASR_PARAKEET_V3
+
+    /** 自动模式 Whisper 判语种只听开头 6 秒：中文/本语言各 600 段判对率不变（99.7%+ / 98.7%+），每段省约 50 毫秒 */
+    override val lidHeadSeconds = 6f
 }

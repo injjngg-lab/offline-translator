@@ -41,4 +41,11 @@ class FrSpokenTest {
     fun moduleUsesIt() {
         assertEquals(FrSpoken.verbalize("Voie 9"), Langs.of(Lang.FR).ttsText("Voie 9"))
     }
+
+    @Test
+    fun lidHeadAndAsr() {
+        assertEquals(6f, Langs.of(Lang.FR).lidHeadSeconds)
+        assertEquals(null, Langs.of(Lang.ZH).lidHeadSeconds)
+        assertEquals("fr", Langs.of(Lang.FR).cohereLang)
+    }
 }
