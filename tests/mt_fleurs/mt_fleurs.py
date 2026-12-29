@@ -32,9 +32,11 @@ sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 sys.path.insert(0, str(HERE.parent / "speech_e2e"))
 
 FLEURS = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "th": "th_th", "lo": "lo_la", "hi": "hi_in",
-          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg", "ru": "ru_ru"}
+          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg", "ru": "ru_ru",
+          "fr": "fr_fr", "de": "de_de", "es": "es_419", "pt": "pt_br"}
 LANGS_DEFAULT = ["en", "ja", "th", "lo", "hi"]
-NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯", "ru": "俄"}
+NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯", "ru": "俄",
+         "fr": "法", "de": "德", "es": "西", "pt": "葡"}
 
 
 def read_jsonl(p):
@@ -84,7 +86,7 @@ def cmd_fetch(a):
 # ---------------------------------------------------------------- dlg（日常口语对话）
 ROOT = HERE.parents[1]
 DLG_FILES = {l: [ROOT / f"tests/speech_e2e/scripts/{l}.jsonl", ROOT / f"tests/asian4/scripts/{l}.jsonl"]
-             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar", "ru"]}
+             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar", "ru", "fr", "de", "es", "pt"]}
 
 
 def cmd_dlg(a):

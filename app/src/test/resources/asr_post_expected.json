@@ -9546,6 +9546,456 @@
 },
 {
 "lang": "fr",
+"text": "Excusez-moi, où se trouve l'enregistrement pour le vol de Pékin ? Mon avion décolle à sept heures quarante.",
+"out": "Excusez-moi, où se trouve l'enregistrement pour le vol de Pékin ? Mon avion décolle à sept heures quarante."
+},
+{
+"lang": "fr",
+"text": "C'est au terminal 2E, au niveau des départs. Vous avez des bagages à enregistrer ?",
+"out": "C'est au terminal 2E, au niveau des départs. Vous avez des bagages à enregistrer ?"
+},
+{
+"lang": "fr",
+"text": "Oui, une valise. Vingt-trois kilos, ça passe, non ?",
+"out": "Oui, une valise. Vingt-trois kilos, ça passe, non ?"
+},
+{
+"lang": "fr",
+"text": "Oui, c'est la limite. Votre passeport et votre billet, s'il vous plaît.",
+"out": "Oui, c'est la limite. Votre passeport et votre billet, s'il vous plaît."
+},
+{
+"lang": "fr",
+"text": "Les voilà. Est-ce que je peux avoir une place côté hublot ?",
+"out": "Les voilà. Est-ce que je peux avoir une place côté hublot ?"
+},
+{
+"lang": "fr",
+"text": "Il n'en reste plus, désolée. Je vous mets côté couloir, porte K quarante-trois, embarquement à sept heures.",
+"out": "Il n'en reste plus, désolée. Je vous mets côté couloir, porte K quarante-trois, embarquement à sept heures."
+},
+{
+"lang": "fr",
+"text": "Bonjour, j'ai réservé une chambre pour trois nuits au nom de Wang.",
+"out": "Bonjour, j'ai réservé une chambre pour trois nuits au nom de Wang."
+},
+{
+"lang": "fr",
+"text": "Bonsoir monsieur. Oui, une chambre double avec petit-déjeuner. Je peux voir votre passeport ?",
+"out": "Bonsoir monsieur. Oui, une chambre double avec petit-déjeuner. Je peux voir votre passeport ?"
+},
+{
+"lang": "fr",
+"text": "Bien sûr. Le petit-déjeuner, c'est à quelle heure ?",
+"out": "Bien sûr. Le petit-déjeuner, c'est à quelle heure ?"
+},
+{
+"lang": "fr",
+"text": "De sept heures à dix heures et demie, au rez-de-chaussée. Voici votre carte, chambre quatre cent douze.",
+"out": "De sept heures à dix heures et demie, au rez-de-chaussée. Voici votre carte, chambre quatre cent douze."
+},
+{
+"lang": "fr",
+"text": "Merci. Et le code du Wi-Fi, vous pouvez me le donner ?",
+"out": "Merci. Et le code du Wi-Fi, vous pouvez me le donner ?"
+},
+{
+"lang": "fr",
+"text": "Il est écrit sur la pochette de la carte. Si vous avez besoin de quoi que ce soit, appelez le neuf.",
+"out": "Il est écrit sur la pochette de la carte. Si vous avez besoin de quoi que ce soit, appelez le neuf."
+},
+{
+"lang": "fr",
+"text": "Bonsoir, une table pour deux, c'est possible ?",
+"out": "Bonsoir, une table pour deux, c'est possible ?"
+},
+{
+"lang": "fr",
+"text": "Vous avez réservé ? Sinon il faut compter vingt minutes d'attente.",
+"out": "Vous avez réservé ? Sinon il faut compter vingt minutes d'attente."
+},
+{
+"lang": "fr",
+"text": "Non, mais on peut attendre. Qu'est-ce que vous nous conseillez ?",
+"out": "Non, mais on peut attendre. Qu'est-ce que vous nous conseillez ?"
+},
+{
+"lang": "fr",
+"text": "Le magret de canard est très bon, et en entrée la soupe à l'oignon. C'est notre spécialité.",
+"out": "Le magret de canard est très bon, et en entrée la soupe à l'oignon. C'est notre spécialité."
+},
+{
+"lang": "fr",
+"text": "Très bien, on prend ça. Et une carafe d'eau, s'il vous plaît, sans glaçons.",
+"out": "Très bien, on prend ça. Et une carafe d'eau, s'il vous plaît, sans glaçons."
+},
+{
+"lang": "fr",
+"text": "Parfait. Je vous apporte la carte des vins ?",
+"out": "Parfait. Je vous apporte la carte des vins ?"
+},
+{
+"lang": "fr",
+"text": "Pardon, pour aller à la tour Eiffel, c'est quelle ligne de métro ?",
+"out": "Pardon, pour aller à la tour Eiffel, c'est quelle ligne de métro ?"
+},
+{
+"lang": "fr",
+"text": "Prenez la ligne six, direction Charles de Gaulle – Étoile, et descendez à Bir-Hakeim.",
+"out": "Prenez la ligne six, direction Charles de Gaulle – Étoile, et descendez à Bir-Hakeim."
+},
+{
+"lang": "fr",
+"text": "Il faut changer quelque part ?",
+"out": "Il faut changer quelque part ?"
+},
+{
+"lang": "fr",
+"text": "D'ici, oui. Vous prenez d'abord la quatre jusqu'à Montparnasse, puis la six.",
+"out": "D'ici, oui. Vous prenez d'abord la quatre jusqu'à Montparnasse, puis la six."
+},
+{
+"lang": "fr",
+"text": "D'accord. Et un ticket, ça coûte combien ?",
+"out": "D'accord. Et un ticket, ça coûte combien ?"
+},
+{
+"lang": "fr",
+"text": "Deux euros cinquante. Vous pouvez l'acheter à la borne, là-bas, par carte ou en espèces.",
+"out": "Deux euros cinquante. Vous pouvez l'acheter à la borne, là-bas, par carte ou en espèces."
+},
+{
+"lang": "fr",
+"text": "Ça prend combien de temps à peu près ?",
+"out": "Ça prend combien de temps à peu près ?"
+},
+{
+"lang": "fr",
+"text": "Une demi-heure, pas plus. Faites attention à vos affaires dans le métro.",
+"out": "Une demi-heure, pas plus. Faites attention à vos affaires dans le métro."
+},
+{
+"lang": "fr",
+"text": "Bonjour, je cherche une pharmacie. J'ai mal à la gorge et un peu de fièvre depuis hier soir.",
+"out": "Bonjour, je cherche une pharmacie. J'ai mal à la gorge et un peu de fièvre depuis hier soir."
+},
+{
+"lang": "fr",
+"text": "Il y en a une juste au coin de la rue. Vous êtes allergique à un médicament ?",
+"out": "Il y en a une juste au coin de la rue. Vous êtes allergique à un médicament ?"
+},
+{
+"lang": "fr",
+"text": "Oui, à la pénicilline.",
+"out": "Oui, à la pénicilline."
+},
+{
+"lang": "fr",
+"text": "Alors dites-le bien au pharmacien. Prenez du paracétamol, un comprimé toutes les six heures.",
+"out": "Alors dites-le bien au pharmacien. Prenez du paracétamol, un comprimé toutes les six heures."
+},
+{
+"lang": "fr",
+"text": "Merci beaucoup, c'est très gentil.",
+"out": "Merci beaucoup, c'est très gentil."
+},
+{
+"lang": "fr",
+"text": "Tu rentres à quelle heure ce soir ? Je fais des pâtes.",
+"out": "Tu rentres à quelle heure ce soir ? Je fais des pâtes."
+},
+{
+"lang": "fr",
+"text": "Vers huit heures, j'ai une réunion qui risque de traîner.",
+"out": "Vers huit heures, j'ai une réunion qui risque de traîner."
+},
+{
+"lang": "fr",
+"text": "Encore ? C'est la troisième fois cette semaine.",
+"out": "Encore ? C'est la troisième fois cette semaine."
+},
+{
+"lang": "fr",
+"text": "Je sais, j'en ai marre aussi. Tu veux que je prenne du pain en rentrant ?",
+"out": "Je sais, j'en ai marre aussi. Tu veux que je prenne du pain en rentrant ?"
+},
+{
+"lang": "fr",
+"text": "Oui, une baguette, et du fromage si la boutique est encore ouverte.",
+"out": "Oui, une baguette, et du fromage si la boutique est encore ouverte."
+},
+{
+"lang": "fr",
+"text": "Ça marche. Garde-moi une assiette au chaud au cas où.",
+"out": "Ça marche. Garde-moi une assiette au chaud au cas où."
+},
+{
+"lang": "fr",
+"text": "Maman, tu peux me donner vingt euros ? On va au cinéma avec Léa.",
+"out": "Maman, tu peux me donner vingt euros ? On va au cinéma avec Léa."
+},
+{
+"lang": "fr",
+"text": "Prends-les dans mon sac, dans l'entrée. Et tu rentres avant onze heures, d'accord ?",
+"out": "Prends-les dans mon sac, dans l'entrée. Et tu rentres avant onze heures, d'accord ?"
+},
+{
+"lang": "fr",
+"text": "Onze heures et demie ? Le film finit tard.",
+"out": "Onze heures et demie ? Le film finit tard."
+},
+{
+"lang": "fr",
+"text": "Bon, d'accord, mais tu m'envoies un message quand tu sors de la salle.",
+"out": "Bon, d'accord, mais tu m'envoies un message quand tu sors de la salle."
+},
+{
+"lang": "fr",
+"text": "Promis. Merci maman, t'es la meilleure !",
+"out": "Promis. Merci maman, t'es la meilleure !"
+},
+{
+"lang": "fr",
+"text": "Bonjour, je voudrais envoyer ce colis en Chine. Ça met combien de temps ?",
+"out": "Bonjour, je voudrais envoyer ce colis en Chine. Ça met combien de temps ?"
+},
+{
+"lang": "fr",
+"text": "En normal, entre dix et quinze jours. En express, quatre jours, mais c'est plus cher.",
+"out": "En normal, entre dix et quinze jours. En express, quatre jours, mais c'est plus cher."
+},
+{
+"lang": "fr",
+"text": "C'est combien, l'express ?",
+"out": "C'est combien, l'express ?"
+},
+{
+"lang": "fr",
+"text": "Pour deux kilos, cinquante-huit euros. Il faut aussi remplir la déclaration de douane.",
+"out": "Pour deux kilos, cinquante-huit euros. Il faut aussi remplir la déclaration de douane."
+},
+{
+"lang": "fr",
+"text": "Je vais prendre le normal alors. Je peux payer par carte ?",
+"out": "Je vais prendre le normal alors. Je peux payer par carte ?"
+},
+{
+"lang": "fr",
+"text": "Bien sûr. Écrivez l'adresse en majuscules, s'il vous plaît.",
+"out": "Bien sûr. Écrivez l'adresse en majuscules, s'il vous plaît."
+},
+{
+"lang": "fr",
+"text": "Allô, c'est le cabinet du docteur Martin ? Je voudrais prendre rendez-vous.",
+"out": "Allô, c'est le cabinet du docteur Martin ? Je voudrais prendre rendez-vous."
+},
+{
+"lang": "fr",
+"text": "Oui, bonjour. C'est pour quel motif ?",
+"out": "Oui, bonjour. C'est pour quel motif ?"
+},
+{
+"lang": "fr",
+"text": "J'ai mal au dos depuis une semaine, ça ne passe pas.",
+"out": "J'ai mal au dos depuis une semaine, ça ne passe pas."
+},
+{
+"lang": "fr",
+"text": "Je peux vous proposer jeudi à quatorze heures quinze, ou vendredi matin à neuf heures.",
+"out": "Je peux vous proposer jeudi à quatorze heures quinze, ou vendredi matin à neuf heures."
+},
+{
+"lang": "fr",
+"text": "Jeudi, c'est parfait. Je dois apporter quelque chose ?",
+"out": "Jeudi, c'est parfait. Je dois apporter quelque chose ?"
+},
+{
+"lang": "fr",
+"text": "Votre carte Vitale, et vos anciennes radios si vous en avez.",
+"out": "Votre carte Vitale, et vos anciennes radios si vous en avez."
+},
+{
+"lang": "fr",
+"text": "Bon, j'suis à la bourre, j'arrive dans dix minutes, tu bouges pas, hein.",
+"out": "Bon, j'suis à la bourre, j'arrive dans dix minutes, tu bouges pas, hein."
+},
+{
+"lang": "fr",
+"text": "Ça fait une demi-heure que je poireaute, tu te fous de moi ?",
+"out": "Ça fait une demi-heure que je poireaute, tu te fous de moi ?"
+},
+{
+"lang": "fr",
+"text": "Désolé, y a des bouchons de ouf, c'est pas ma faute.",
+"out": "Désolé, y a des bouchons de ouf, c'est pas ma faute."
+},
+{
+"lang": "fr",
+"text": "Ouais, c'est toujours les bouchons. Bon, je t'attends devant, grouille-toi.",
+"out": "Ouais, c'est toujours les bouchons. Bon, je t'attends devant, grouille-toi."
+},
+{
+"lang": "fr",
+"text": "T'es un amour, je te paie un café !",
+"out": "T'es un amour, je te paie un café !"
+},
+{
+"lang": "fr",
+"text": "Attends, t'as vraiment rompu avec lui ? J'hallucine.",
+"out": "Attends, t'as vraiment rompu avec lui ? J'hallucine."
+},
+{
+"lang": "fr",
+"text": "EXCUSEZ-MOI, OÙ SE TROUVE L'ENREGISTREMENT POUR LE VOL DE PÉKIN ? MON AVION DÉCOLLE À SEPT HEURES QUARANTE.",
+"out": "Excusez-moi, où se trouve l'enregistrement pour le vol de pékin ? mon avion décolle à sept heures quarante."
+},
+{
+"lang": "fr",
+"text": "C'EST AU TERMINAL 2E, AU NIVEAU DES DÉPARTS. VOUS AVEZ DES BAGAGES À ENREGISTRER ?",
+"out": "C'est au terminal 2e, au niveau des départs. vous avez des bagages à enregistrer ?"
+},
+{
+"lang": "fr",
+"text": "OUI, UNE VALISE. VINGT-TROIS KILOS, ÇA PASSE, NON ?",
+"out": "Oui, une valise. vingt-trois kilos, ça passe, non ?"
+},
+{
+"lang": "fr",
+"text": "OUI, C'EST LA LIMITE. VOTRE PASSEPORT ET VOTRE BILLET, S'IL VOUS PLAÎT.",
+"out": "Oui, c'est la limite. votre passeport et votre billet, s'il vous plaît."
+},
+{
+"lang": "fr",
+"text": "LES VOILÀ. EST-CE QUE JE PEUX AVOIR UNE PLACE CÔTÉ HUBLOT ?",
+"out": "Les voilà. est-ce que je peux avoir une place côté hublot ?"
+},
+{
+"lang": "fr",
+"text": "IL N'EN RESTE PLUS, DÉSOLÉE. JE VOUS METS CÔTÉ COULOIR, PORTE K QUARANTE-TROIS, EMBARQUEMENT À SEPT HEURES.",
+"out": "Il n'en reste plus, désolée. je vous mets côté couloir, porte k quarante-trois, embarquement à sept heures."
+},
+{
+"lang": "fr",
+"text": "BONJOUR, J'AI RÉSERVÉ UNE CHAMBRE POUR TROIS NUITS AU NOM DE WANG.",
+"out": "Bonjour, j'ai réservé une chambre pour trois nuits au nom de wang."
+},
+{
+"lang": "fr",
+"text": "BONSOIR MONSIEUR. OUI, UNE CHAMBRE DOUBLE AVEC PETIT-DÉJEUNER. JE PEUX VOIR VOTRE PASSEPORT ?",
+"out": "Bonsoir monsieur. oui, une chambre double avec petit-déjeuner. je peux voir votre passeport ?"
+},
+{
+"lang": "fr",
+"text": "BIEN SÛR. LE PETIT-DÉJEUNER, C'EST À QUELLE HEURE ?",
+"out": "Bien sûr. le petit-déjeuner, c'est à quelle heure ?"
+},
+{
+"lang": "fr",
+"text": "DE SEPT HEURES À DIX HEURES ET DEMIE, AU REZ-DE-CHAUSSÉE. VOICI VOTRE CARTE, CHAMBRE QUATRE CENT DOUZE.",
+"out": "De sept heures à dix heures et demie, au rez-de-chaussée. voici votre carte, chambre quatre cent douze."
+},
+{
+"lang": "fr",
+"text": "MERCI. ET LE CODE DU WI-FI, VOUS POUVEZ ME LE DONNER ?",
+"out": "Merci. et le code du wi-fi, vous pouvez me le donner ?"
+},
+{
+"lang": "fr",
+"text": "IL EST ÉCRIT SUR LA POCHETTE DE LA CARTE. SI VOUS AVEZ BESOIN DE QUOI QUE CE SOIT, APPELEZ LE NEUF.",
+"out": "Il est écrit sur la pochette de la carte. si vous avez besoin de quoi que ce soit, appelez le neuf."
+},
+{
+"lang": "fr",
+"text": "BONSOIR, UNE TABLE POUR DEUX, C'EST POSSIBLE ?",
+"out": "Bonsoir, une table pour deux, c'est possible ?"
+},
+{
+"lang": "fr",
+"text": "VOUS AVEZ RÉSERVÉ ? SINON IL FAUT COMPTER VINGT MINUTES D'ATTENTE.",
+"out": "Vous avez réservé ? sinon il faut compter vingt minutes d'attente."
+},
+{
+"lang": "fr",
+"text": "NON, MAIS ON PEUT ATTENDRE. QU'EST-CE QUE VOUS NOUS CONSEILLEZ ?",
+"out": "Non, mais on peut attendre. qu'est-ce que vous nous conseillez ?"
+},
+{
+"lang": "fr",
+"text": "LE MAGRET DE CANARD EST TRÈS BON, ET EN ENTRÉE LA SOUPE À L'OIGNON. C'EST NOTRE SPÉCIALITÉ.",
+"out": "Le magret de canard est très bon, et en entrée la soupe à l'oignon. c'est notre spécialité."
+},
+{
+"lang": "fr",
+"text": "TRÈS BIEN, ON PREND ÇA. ET UNE CARAFE D'EAU, S'IL VOUS PLAÎT, SANS GLAÇONS.",
+"out": "Très bien, on prend ça. et une carafe d'eau, s'il vous plaît, sans glaçons."
+},
+{
+"lang": "fr",
+"text": "PARFAIT. JE VOUS APPORTE LA CARTE DES VINS ?",
+"out": "Parfait. je vous apporte la carte des vins ?"
+},
+{
+"lang": "fr",
+"text": "PARDON, POUR ALLER À LA TOUR EIFFEL, C'EST QUELLE LIGNE DE MÉTRO ?",
+"out": "Pardon, pour aller à la tour eiffel, c'est quelle ligne de métro ?"
+},
+{
+"lang": "fr",
+"text": "PRENEZ LA LIGNE SIX, DIRECTION CHARLES DE GAULLE – ÉTOILE, ET DESCENDEZ À BIR-HAKEIM.",
+"out": "Prenez la ligne six, direction charles de gaulle – étoile, et descendez à bir-hakeim."
+},
+{
+"lang": "fr",
+"text": "excusez-moi, où se trouve l'enregistrement pour le vol de pékin ? mon avion décolle à sept heures quarante.",
+"out": "excusez-moi, où se trouve l'enregistrement pour le vol de pékin ? mon avion décolle à sept heures quarante."
+},
+{
+"lang": "fr",
+"text": "c'est au terminal 2e, au niveau des départs. vous avez des bagages à enregistrer ?",
+"out": "c'est au terminal 2e, au niveau des départs. vous avez des bagages à enregistrer ?"
+},
+{
+"lang": "fr",
+"text": "oui, une valise. vingt-trois kilos, ça passe, non ?",
+"out": "oui, une valise. vingt-trois kilos, ça passe, non ?"
+},
+{
+"lang": "fr",
+"text": "oui, c'est la limite. votre passeport et votre billet, s'il vous plaît.",
+"out": "oui, c'est la limite. votre passeport et votre billet, s'il vous plaît."
+},
+{
+"lang": "fr",
+"text": "les voilà. est-ce que je peux avoir une place côté hublot ?",
+"out": "les voilà. est-ce que je peux avoir une place côté hublot ?"
+},
+{
+"lang": "fr",
+"text": "il n'en reste plus, désolée. je vous mets côté couloir, porte k quarante-trois, embarquement à sept heures.",
+"out": "il n'en reste plus, désolée. je vous mets côté couloir, porte k quarante-trois, embarquement à sept heures."
+},
+{
+"lang": "fr",
+"text": "bonjour, j'ai réservé une chambre pour trois nuits au nom de wang.",
+"out": "bonjour, j'ai réservé une chambre pour trois nuits au nom de wang."
+},
+{
+"lang": "fr",
+"text": "bonsoir monsieur. oui, une chambre double avec petit-déjeuner. je peux voir votre passeport ?",
+"out": "bonsoir monsieur. oui, une chambre double avec petit-déjeuner. je peux voir votre passeport ?"
+},
+{
+"lang": "fr",
+"text": "bien sûr. le petit-déjeuner, c'est à quelle heure ?",
+"out": "bien sûr. le petit-déjeuner, c'est à quelle heure ?"
+},
+{
+"lang": "fr",
+"text": "de sept heures à dix heures et demie, au rez-de-chaussée. voici votre carte, chambre quatre cent douze.",
+"out": "de sept heures à dix heures et demie, au rez-de-chaussée. voici votre carte, chambre quatre cent douze."
+},
+{
+"lang": "fr",
 "text": "<|en|><|NEUTRAL|>HELLO THERE<unk>",
 "out": "Hello there"
 },
@@ -9723,6 +10173,456 @@
 "lang": "fr",
 "text": "Ok",
 "out": "Ok"
+},
+{
+"lang": "de",
+"text": "Entschuldigung, wo ist der Check-in für den Flug nach Peking? Meine Maschine geht um sieben Uhr vierzig.",
+"out": "Entschuldigung, wo ist der Check-in für den Flug nach Peking? Meine Maschine geht um sieben Uhr vierzig."
+},
+{
+"lang": "de",
+"text": "Da müssen Sie zu Terminal 1, Halle B. Haben Sie Gepäck zum Aufgeben?",
+"out": "Da müssen Sie zu Terminal 1, Halle B. Haben Sie Gepäck zum Aufgeben?"
+},
+{
+"lang": "de",
+"text": "Ja, einen Koffer. Dreiundzwanzig Kilo sind doch in Ordnung, oder?",
+"out": "Ja, einen Koffer. Dreiundzwanzig Kilo sind doch in Ordnung, oder?"
+},
+{
+"lang": "de",
+"text": "Ja, das ist genau die Grenze. Ihren Reisepass und das Ticket, bitte.",
+"out": "Ja, das ist genau die Grenze. Ihren Reisepass und das Ticket, bitte."
+},
+{
+"lang": "de",
+"text": "Bitte schön. Könnte ich einen Fensterplatz bekommen?",
+"out": "Bitte schön. Könnte ich einen Fensterplatz bekommen?"
+},
+{
+"lang": "de",
+"text": "Leider ist keiner mehr frei. Ich gebe Ihnen einen Gangplatz. Gate B vierundvierzig, Boarding ist um sieben.",
+"out": "Leider ist keiner mehr frei. Ich gebe Ihnen einen Gangplatz. Gate B vierundvierzig, Boarding ist um sieben."
+},
+{
+"lang": "de",
+"text": "Guten Abend, ich habe ein Zimmer für drei Nächte reserviert, auf den Namen Wang.",
+"out": "Guten Abend, ich habe ein Zimmer für drei Nächte reserviert, auf den Namen Wang."
+},
+{
+"lang": "de",
+"text": "Guten Abend, Herr Wang. Ein Doppelzimmer mit Frühstück, richtig? Dürfte ich Ihren Ausweis sehen?",
+"out": "Guten Abend, Herr Wang. Ein Doppelzimmer mit Frühstück, richtig? Dürfte ich Ihren Ausweis sehen?"
+},
+{
+"lang": "de",
+"text": "Natürlich. Von wann bis wann gibt es Frühstück?",
+"out": "Natürlich. Von wann bis wann gibt es Frühstück?"
+},
+{
+"lang": "de",
+"text": "Von halb sieben bis zehn Uhr im Erdgeschoss. Hier ist Ihre Schlüsselkarte, Zimmer vierhundertzwölf.",
+"out": "Von halb sieben bis zehn Uhr im Erdgeschoss. Hier ist Ihre Schlüsselkarte, Zimmer vierhundertzwölf."
+},
+{
+"lang": "de",
+"text": "Danke. Und wie lautet das WLAN-Passwort?",
+"out": "Danke. Und wie lautet das WLAN-Passwort?"
+},
+{
+"lang": "de",
+"text": "Das steht auf der Kartenhülle. Wenn Sie etwas brauchen, wählen Sie einfach die Neun.",
+"out": "Das steht auf der Kartenhülle. Wenn Sie etwas brauchen, wählen Sie einfach die Neun."
+},
+{
+"lang": "de",
+"text": "Guten Abend, haben Sie noch einen Tisch für zwei?",
+"out": "Guten Abend, haben Sie noch einen Tisch für zwei?"
+},
+{
+"lang": "de",
+"text": "Haben Sie reserviert? Sonst müssten Sie etwa zwanzig Minuten warten.",
+"out": "Haben Sie reserviert? Sonst müssten Sie etwa zwanzig Minuten warten."
+},
+{
+"lang": "de",
+"text": "Nein, aber wir warten gern. Was können Sie uns empfehlen?",
+"out": "Nein, aber wir warten gern. Was können Sie uns empfehlen?"
+},
+{
+"lang": "de",
+"text": "Das Wiener Schnitzel mit Kartoffelsalat ist sehr beliebt, und als Vorspeise die Tagessuppe.",
+"out": "Das Wiener Schnitzel mit Kartoffelsalat ist sehr beliebt, und als Vorspeise die Tagessuppe."
+},
+{
+"lang": "de",
+"text": "Gut, das nehmen wir. Und bitte ein stilles Wasser, ohne Eis.",
+"out": "Gut, das nehmen wir. Und bitte ein stilles Wasser, ohne Eis."
+},
+{
+"lang": "de",
+"text": "Sehr gern. Möchten Sie auch die Weinkarte sehen?",
+"out": "Sehr gern. Möchten Sie auch die Weinkarte sehen?"
+},
+{
+"lang": "de",
+"text": "Entschuldigung, wie komme ich zum Brandenburger Tor? Welche Linie muss ich nehmen?",
+"out": "Entschuldigung, wie komme ich zum Brandenburger Tor? Welche Linie muss ich nehmen?"
+},
+{
+"lang": "de",
+"text": "Nehmen Sie die S-Bahn, Linie S1 Richtung Oranienburg, und steigen Sie an der Station Brandenburger Tor aus.",
+"out": "Nehmen Sie die S-Bahn, Linie S1 Richtung Oranienburg, und steigen Sie an der Station Brandenburger Tor aus."
+},
+{
+"lang": "de",
+"text": "Muss ich irgendwo umsteigen?",
+"out": "Muss ich irgendwo umsteigen?"
+},
+{
+"lang": "de",
+"text": "Von hier aus ja. Erst mit der U2 bis Potsdamer Platz, dann in die S1.",
+"out": "Von hier aus ja. Erst mit der U2 bis Potsdamer Platz, dann in die S1."
+},
+{
+"lang": "de",
+"text": "Alles klar. Und was kostet eine Fahrkarte?",
+"out": "Alles klar. Und was kostet eine Fahrkarte?"
+},
+{
+"lang": "de",
+"text": "Drei Euro achtzig. Die bekommen Sie da drüben am Automaten, mit Karte oder bar.",
+"out": "Drei Euro achtzig. Die bekommen Sie da drüben am Automaten, mit Karte oder bar."
+},
+{
+"lang": "de",
+"text": "Wie lange dauert das ungefähr?",
+"out": "Wie lange dauert das ungefähr?"
+},
+{
+"lang": "de",
+"text": "Etwa zwanzig Minuten. Und vergessen Sie nicht, die Fahrkarte vor der Fahrt zu entwerten.",
+"out": "Etwa zwanzig Minuten. Und vergessen Sie nicht, die Fahrkarte vor der Fahrt zu entwerten."
+},
+{
+"lang": "de",
+"text": "Guten Tag, ich suche eine Apotheke. Ich habe seit gestern Abend Halsschmerzen und etwas Fieber.",
+"out": "Guten Tag, ich suche eine Apotheke. Ich habe seit gestern Abend Halsschmerzen und etwas Fieber."
+},
+{
+"lang": "de",
+"text": "Gleich um die Ecke ist eine. Sind Sie gegen irgendein Medikament allergisch?",
+"out": "Gleich um die Ecke ist eine. Sind Sie gegen irgendein Medikament allergisch?"
+},
+{
+"lang": "de",
+"text": "Ja, gegen Penicillin.",
+"out": "Ja, gegen Penicillin."
+},
+{
+"lang": "de",
+"text": "Dann sagen Sie das unbedingt dem Apotheker. Nehmen Sie Paracetamol, alle sechs Stunden eine Tablette.",
+"out": "Dann sagen Sie das unbedingt dem Apotheker. Nehmen Sie Paracetamol, alle sechs Stunden eine Tablette."
+},
+{
+"lang": "de",
+"text": "Vielen Dank, das ist sehr nett von Ihnen.",
+"out": "Vielen Dank, das ist sehr nett von Ihnen."
+},
+{
+"lang": "de",
+"text": "Wann kommst du heute Abend nach Hause? Ich mache Nudeln.",
+"out": "Wann kommst du heute Abend nach Hause? Ich mache Nudeln."
+},
+{
+"lang": "de",
+"text": "So gegen acht. Ich habe noch eine Besprechung, die sich wahrscheinlich zieht.",
+"out": "So gegen acht. Ich habe noch eine Besprechung, die sich wahrscheinlich zieht."
+},
+{
+"lang": "de",
+"text": "Schon wieder? Das ist das dritte Mal diese Woche.",
+"out": "Schon wieder? Das ist das dritte Mal diese Woche."
+},
+{
+"lang": "de",
+"text": "Ich weiß, mir reicht es auch. Soll ich auf dem Heimweg Brot mitbringen?",
+"out": "Ich weiß, mir reicht es auch. Soll ich auf dem Heimweg Brot mitbringen?"
+},
+{
+"lang": "de",
+"text": "Ja, ein Vollkornbrot, und Käse, falls der Laden noch offen hat.",
+"out": "Ja, ein Vollkornbrot, und Käse, falls der Laden noch offen hat."
+},
+{
+"lang": "de",
+"text": "Mach ich. Stell mir was warm, falls es später wird.",
+"out": "Mach ich. Stell mir was warm, falls es später wird."
+},
+{
+"lang": "de",
+"text": "Mama, kannst du mir zwanzig Euro geben? Ich gehe mit Lena ins Kino.",
+"out": "Mama, kannst du mir zwanzig Euro geben? Ich gehe mit Lena ins Kino."
+},
+{
+"lang": "de",
+"text": "Nimm sie dir aus meiner Tasche im Flur. Aber um elf bist du zu Hause, klar?",
+"out": "Nimm sie dir aus meiner Tasche im Flur. Aber um elf bist du zu Hause, klar?"
+},
+{
+"lang": "de",
+"text": "Halb zwölf? Der Film geht so lange.",
+"out": "Halb zwölf? Der Film geht so lange."
+},
+{
+"lang": "de",
+"text": "Na gut, aber du schreibst mir, sobald ihr aus dem Kino raus seid.",
+"out": "Na gut, aber du schreibst mir, sobald ihr aus dem Kino raus seid."
+},
+{
+"lang": "de",
+"text": "Versprochen. Danke, Mama, du bist die Beste!",
+"out": "Versprochen. Danke, Mama, du bist die Beste!"
+},
+{
+"lang": "de",
+"text": "Guten Tag, ich möchte dieses Paket nach China schicken. Wie lange dauert das?",
+"out": "Guten Tag, ich möchte dieses Paket nach China schicken. Wie lange dauert das?"
+},
+{
+"lang": "de",
+"text": "Normal zehn bis vierzehn Tage. Mit Express vier Tage, das ist aber teurer.",
+"out": "Normal zehn bis vierzehn Tage. Mit Express vier Tage, das ist aber teurer."
+},
+{
+"lang": "de",
+"text": "Was kostet der Expressversand?",
+"out": "Was kostet der Expressversand?"
+},
+{
+"lang": "de",
+"text": "Bei zwei Kilo neunundfünfzig Euro. Sie müssen außerdem die Zollerklärung ausfüllen.",
+"out": "Bei zwei Kilo neunundfünfzig Euro. Sie müssen außerdem die Zollerklärung ausfüllen."
+},
+{
+"lang": "de",
+"text": "Dann nehme ich den normalen Versand. Kann ich mit Karte zahlen?",
+"out": "Dann nehme ich den normalen Versand. Kann ich mit Karte zahlen?"
+},
+{
+"lang": "de",
+"text": "Selbstverständlich. Schreiben Sie die Adresse bitte in Großbuchstaben.",
+"out": "Selbstverständlich. Schreiben Sie die Adresse bitte in Großbuchstaben."
+},
+{
+"lang": "de",
+"text": "Hallo, ist da die Praxis von Doktor Müller? Ich hätte gern einen Termin.",
+"out": "Hallo, ist da die Praxis von Doktor Müller? Ich hätte gern einen Termin."
+},
+{
+"lang": "de",
+"text": "Ja, guten Tag. Worum geht es denn?",
+"out": "Ja, guten Tag. Worum geht es denn?"
+},
+{
+"lang": "de",
+"text": "Ich habe seit einer Woche Rückenschmerzen, und es wird einfach nicht besser.",
+"out": "Ich habe seit einer Woche Rückenschmerzen, und es wird einfach nicht besser."
+},
+{
+"lang": "de",
+"text": "Ich kann Ihnen Donnerstag um Viertel nach zwei anbieten oder Freitag früh um neun.",
+"out": "Ich kann Ihnen Donnerstag um Viertel nach zwei anbieten oder Freitag früh um neun."
+},
+{
+"lang": "de",
+"text": "Donnerstag passt gut. Muss ich etwas mitbringen?",
+"out": "Donnerstag passt gut. Muss ich etwas mitbringen?"
+},
+{
+"lang": "de",
+"text": "Ihre Versichertenkarte, und alte Röntgenbilder, falls Sie welche haben.",
+"out": "Ihre Versichertenkarte, und alte Röntgenbilder, falls Sie welche haben."
+},
+{
+"lang": "de",
+"text": "Du, ich bin spät dran, bin in zehn Minuten da, lauf bloß nicht weg.",
+"out": "Du, ich bin spät dran, bin in zehn Minuten da, lauf bloß nicht weg."
+},
+{
+"lang": "de",
+"text": "Ich steh hier schon 'ne halbe Stunde rum, willst du mich verarschen?",
+"out": "Ich steh hier schon 'ne halbe Stunde rum, willst du mich verarschen?"
+},
+{
+"lang": "de",
+"text": "Sorry, der Stau ist echt krass, ich kann nichts dafür.",
+"out": "Sorry, der Stau ist echt krass, ich kann nichts dafür."
+},
+{
+"lang": "de",
+"text": "Ja klar, immer der Stau. Na gut, ich warte am Eingang, beeil dich.",
+"out": "Ja klar, immer der Stau. Na gut, ich warte am Eingang, beeil dich."
+},
+{
+"lang": "de",
+"text": "Du bist ein Schatz, der Kaffee geht auf mich!",
+"out": "Du bist ein Schatz, der Kaffee geht auf mich!"
+},
+{
+"lang": "de",
+"text": "Warte mal, du hast echt mit ihm Schluss gemacht? Krass.",
+"out": "Warte mal, du hast echt mit ihm Schluss gemacht? Krass."
+},
+{
+"lang": "de",
+"text": "ENTSCHULDIGUNG, WO IST DER CHECK-IN FÜR DEN FLUG NACH PEKING? MEINE MASCHINE GEHT UM SIEBEN UHR VIERZIG.",
+"out": "Entschuldigung, wo ist der check-in für den flug nach peking? meine maschine geht um sieben uhr vierzig."
+},
+{
+"lang": "de",
+"text": "DA MÜSSEN SIE ZU TERMINAL 1, HALLE B. HABEN SIE GEPÄCK ZUM AUFGEBEN?",
+"out": "Da müssen sie zu terminal 1, halle b. haben sie gepäck zum aufgeben?"
+},
+{
+"lang": "de",
+"text": "JA, EINEN KOFFER. DREIUNDZWANZIG KILO SIND DOCH IN ORDNUNG, ODER?",
+"out": "Ja, einen koffer. dreiundzwanzig kilo sind doch in ordnung, oder?"
+},
+{
+"lang": "de",
+"text": "JA, DAS IST GENAU DIE GRENZE. IHREN REISEPASS UND DAS TICKET, BITTE.",
+"out": "Ja, das ist genau die grenze. ihren reisepass und das ticket, bitte."
+},
+{
+"lang": "de",
+"text": "BITTE SCHÖN. KÖNNTE ICH EINEN FENSTERPLATZ BEKOMMEN?",
+"out": "Bitte schön. könnte ich einen fensterplatz bekommen?"
+},
+{
+"lang": "de",
+"text": "LEIDER IST KEINER MEHR FREI. ICH GEBE IHNEN EINEN GANGPLATZ. GATE B VIERUNDVIERZIG, BOARDING IST UM SIEBEN.",
+"out": "Leider ist keiner mehr frei. ich gebe ihnen einen gangplatz. gate b vierundvierzig, boarding ist um sieben."
+},
+{
+"lang": "de",
+"text": "GUTEN ABEND, ICH HABE EIN ZIMMER FÜR DREI NÄCHTE RESERVIERT, AUF DEN NAMEN WANG.",
+"out": "Guten abend, ich habe ein zimmer für drei nächte reserviert, auf den namen wang."
+},
+{
+"lang": "de",
+"text": "GUTEN ABEND, HERR WANG. EIN DOPPELZIMMER MIT FRÜHSTÜCK, RICHTIG? DÜRFTE ICH IHREN AUSWEIS SEHEN?",
+"out": "Guten abend, herr wang. ein doppelzimmer mit frühstück, richtig? dürfte ich ihren ausweis sehen?"
+},
+{
+"lang": "de",
+"text": "NATÜRLICH. VON WANN BIS WANN GIBT ES FRÜHSTÜCK?",
+"out": "Natürlich. von wann bis wann gibt es frühstück?"
+},
+{
+"lang": "de",
+"text": "VON HALB SIEBEN BIS ZEHN UHR IM ERDGESCHOSS. HIER IST IHRE SCHLÜSSELKARTE, ZIMMER VIERHUNDERTZWÖLF.",
+"out": "Von halb sieben bis zehn uhr im erdgeschoss. hier ist ihre schlüsselkarte, zimmer vierhundertzwölf."
+},
+{
+"lang": "de",
+"text": "DANKE. UND WIE LAUTET DAS WLAN-PASSWORT?",
+"out": "Danke. und wie lautet das wlan-passwort?"
+},
+{
+"lang": "de",
+"text": "DAS STEHT AUF DER KARTENHÜLLE. WENN SIE ETWAS BRAUCHEN, WÄHLEN SIE EINFACH DIE NEUN.",
+"out": "Das steht auf der kartenhülle. wenn sie etwas brauchen, wählen sie einfach die neun."
+},
+{
+"lang": "de",
+"text": "GUTEN ABEND, HABEN SIE NOCH EINEN TISCH FÜR ZWEI?",
+"out": "Guten abend, haben sie noch einen tisch für zwei?"
+},
+{
+"lang": "de",
+"text": "HABEN SIE RESERVIERT? SONST MÜSSTEN SIE ETWA ZWANZIG MINUTEN WARTEN.",
+"out": "Haben sie reserviert? sonst müssten sie etwa zwanzig minuten warten."
+},
+{
+"lang": "de",
+"text": "NEIN, ABER WIR WARTEN GERN. WAS KÖNNEN SIE UNS EMPFEHLEN?",
+"out": "Nein, aber wir warten gern. was können sie uns empfehlen?"
+},
+{
+"lang": "de",
+"text": "DAS WIENER SCHNITZEL MIT KARTOFFELSALAT IST SEHR BELIEBT, UND ALS VORSPEISE DIE TAGESSUPPE.",
+"out": "Das wiener schnitzel mit kartoffelsalat ist sehr beliebt, und als vorspeise die tagessuppe."
+},
+{
+"lang": "de",
+"text": "GUT, DAS NEHMEN WIR. UND BITTE EIN STILLES WASSER, OHNE EIS.",
+"out": "Gut, das nehmen wir. und bitte ein stilles wasser, ohne eis."
+},
+{
+"lang": "de",
+"text": "SEHR GERN. MÖCHTEN SIE AUCH DIE WEINKARTE SEHEN?",
+"out": "Sehr gern. möchten sie auch die weinkarte sehen?"
+},
+{
+"lang": "de",
+"text": "ENTSCHULDIGUNG, WIE KOMME ICH ZUM BRANDENBURGER TOR? WELCHE LINIE MUSS ICH NEHMEN?",
+"out": "Entschuldigung, wie komme ich zum brandenburger tor? welche linie muss ich nehmen?"
+},
+{
+"lang": "de",
+"text": "NEHMEN SIE DIE S-BAHN, LINIE S1 RICHTUNG ORANIENBURG, UND STEIGEN SIE AN DER STATION BRANDENBURGER TOR AUS.",
+"out": "Nehmen sie die s-bahn, linie s1 richtung oranienburg, und steigen sie an der station brandenburger tor aus."
+},
+{
+"lang": "de",
+"text": "entschuldigung, wo ist der check-in für den flug nach peking? meine maschine geht um sieben uhr vierzig.",
+"out": "entschuldigung, wo ist der check-in für den flug nach peking? meine maschine geht um sieben uhr vierzig."
+},
+{
+"lang": "de",
+"text": "da müssen sie zu terminal 1, halle b. haben sie gepäck zum aufgeben?",
+"out": "da müssen sie zu terminal 1, halle b. haben sie gepäck zum aufgeben?"
+},
+{
+"lang": "de",
+"text": "ja, einen koffer. dreiundzwanzig kilo sind doch in ordnung, oder?",
+"out": "ja, einen koffer. dreiundzwanzig kilo sind doch in ordnung, oder?"
+},
+{
+"lang": "de",
+"text": "ja, das ist genau die grenze. ihren reisepass und das ticket, bitte.",
+"out": "ja, das ist genau die grenze. ihren reisepass und das ticket, bitte."
+},
+{
+"lang": "de",
+"text": "bitte schön. könnte ich einen fensterplatz bekommen?",
+"out": "bitte schön. könnte ich einen fensterplatz bekommen?"
+},
+{
+"lang": "de",
+"text": "leider ist keiner mehr frei. ich gebe ihnen einen gangplatz. gate b vierundvierzig, boarding ist um sieben.",
+"out": "leider ist keiner mehr frei. ich gebe ihnen einen gangplatz. gate b vierundvierzig, boarding ist um sieben."
+},
+{
+"lang": "de",
+"text": "guten abend, ich habe ein zimmer für drei nächte reserviert, auf den namen wang.",
+"out": "guten abend, ich habe ein zimmer für drei nächte reserviert, auf den namen wang."
+},
+{
+"lang": "de",
+"text": "guten abend, herr wang. ein doppelzimmer mit frühstück, richtig? dürfte ich ihren ausweis sehen?",
+"out": "guten abend, herr wang. ein doppelzimmer mit frühstück, richtig? dürfte ich ihren ausweis sehen?"
+},
+{
+"lang": "de",
+"text": "natürlich. von wann bis wann gibt es frühstück?",
+"out": "natürlich. von wann bis wann gibt es frühstück?"
+},
+{
+"lang": "de",
+"text": "von halb sieben bis zehn uhr im erdgeschoss. hier ist ihre schlüsselkarte, zimmer vierhundertzwölf.",
+"out": "von halb sieben bis zehn uhr im erdgeschoss. hier ist ihre schlüsselkarte, zimmer vierhundertzwölf."
 },
 {
 "lang": "de",

@@ -182,8 +182,14 @@
 # 候选：现用混元 1.8B（带上文）/ 7B 去审查、VoxNexus 小模型、小米 MiLMMT-4B、TranslateGemma-4B、字节 Seed-X-PPO-7B、
 # Sber GigaChat3.1-10B-A1.8B（俄语本土，MoE 每词只算 1.8B）。只有混元 7B 有去审查版。贪心。
 # label=ru1（云端运行 51985743478）
-label=ru1s
-data=all
-langs=ru
-cfgs=hf-Seed-X-PPO-7Bg:120:seedx
+# label=ru1s
+# data=all
+# langs=ru
+# cfgs=hf-Seed-X-PPO-7Bg:120:seedx
 
+# fd1（12-29 D-001FD 法语、德语翻译第一轮快筛）：法↔中、德↔中。数据 all = FLEURS 新闻句 + 法/德日常、出行、播报、约会对话（人写，带中文参考）
+# + 亲密台词（成年人自愿）。各集每方向最多 200 句。候选：现用混元 1.8B（带上文）、混元 7B 去审查、VoxNexus 小模型、小米 MiLMMT-4B。贪心。
+label=fd1
+data=all
+langs=fr,de
+cfgs=q4g:200:ctx,hf-Hy-MT3-7B-heresyg:200:ctx,vnx-0.6bg:200:base,hf-MiLMMT-46-4Bg:200:milmmt
