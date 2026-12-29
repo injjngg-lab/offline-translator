@@ -502,7 +502,7 @@ cand("it-fastconf", ["it"], "nemo_tdt", "nemo-hf:nvidia/stt_it_fastconformer_hyb
 cand("fa-rizeh", ["fa"], "nemo_ctc", "hf:Reza2kn/Shenava-Rizeh-Pizeh-v1.0-sherpa-onnx", {"fa": "fa-shenava"},
      "Shenava Rizeh-Pizeh 波斯语 32M CTC（作者 sherpa 包），Apache-2.0", dir="fa-rizeh", inc=[r"^model\.onnx$", r"^tokens\.txt$"])
 cand("fa-koochik15", ["fa"], "nemo_ctc", "nemo-hf:Reza2kn/Shenava-Koochik-v1.5", {"fa": "fa-shenava"},
-     "Shenava-Koochik v1.5 波斯语 114M FastConformer（NeMo 导出），Apache-2.0；口语集 PSRB 公开 22.5%")
+     "Shenava-Koochik v1.5 波斯语 114M FastConformer（NeMo 导出），Apache-2.0；口语集 PSRB 公开 22.5%", head="ctc")
 cand("fa-nvidia", ["fa"], "nemo_tdt", "nemo-hf:nvidia/stt_fa_fastconformer_hybrid_large", {"fa": "fa-nvidia"},
      "NVIDIA FastConformer 波斯语（115M，NeMo 导出），CC-BY-4.0；对照")
 cand("fa-nava", ["fa"], "whisper", "whisper-hf:Nimruz/Nava", {"fa": "fa-nava"},
@@ -514,7 +514,7 @@ for _l in ("bn", "ur", "tr", "it"):
          "Whisper large-v3-turbo 原版 int8（高质量档对照）", dir="whisper-turbo")
 for _l, _nm in (("bn", "孟加拉语"), ("ur", "乌尔都语")):
     cand(f"{_l}-indicconf-ctc", [_l], "nemo_ctc", f"nemo-hf:ai4bharat/indicconformer_stt_{_l}_hybrid_ctc_rnnt_large", {_l: f"{_l}-indicconf"},
-         f"AI4Bharat IndicConformer {_nm}单语 large（约 120M，混合模型的 CTC 支，NeMo 导出），MIT")
+         f"AI4Bharat IndicConformer {_nm}单语 large（约 120M，混合模型的 CTC 支，NeMo 导出），MIT", head="ctc")
     cand(f"{_l}-indicconf-rnnt", [_l], "nemo_tdt", f"nemo-hf:ai4bharat/indicconformer_stt_{_l}_hybrid_ctc_rnnt_large", {_l: f"{_l}-indicconf"},
          f"AI4Bharat IndicConformer {_nm}单语 large（转写器支，NeMo 导出），MIT")
 cand("bn-shruti", ["bn"], "moonshine", "hf:udgamlabs/Shruti-ONNX/bn/sherpa-onnx", {"bn": "bn-shruti"},
