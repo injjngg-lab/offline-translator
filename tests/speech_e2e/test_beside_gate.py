@@ -1,10 +1,12 @@
-"""BesideGate（旁边小声的人声要求更严，连续听得很清楚就放行）：和 BesideGateTest.kt 同一组数"""
+"""BesideGate（旁边小声的人声要求更严，连续听得很清楚就放行）：和 BesideGateTest.kt 同一组数；
+beside_tail（先切后剩下的轻声尾巴不交）：和 LongTurnCutTest.kt 同一组数"""
 import sys
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+import app_chain as ac  # noqa: E402
 import smart_cut as sc  # noqa: E402
 
 
@@ -35,3 +37,16 @@ def test_clear_partner_is_let_through():
 def test_a_bit_softer_or_alone_is_normal():
     assert strict(gate([(30, 0.9, 0.1), (40, 0.6, 0.03)])) == 0   # 只低 10 dB
     assert strict(gate([(200, 0.6, 0.001)])) == 0                 # 一直这么小声，没有更响的人
+
+
+def tail(rest, *parts):
+    """parts = [(秒, 音量)]，最后 rest 秒是没交出去的"""
+    return ac.beside_tail(np.concatenate([np.full(int(s * 16000), a, np.float32) for s, a in parts]), int(rest * 16000))
+
+
+def test_soft_tail_is_not_another_sentence():
+    assert tail(0.8, (2.0, 0.1), (0.4, 0.01), (0.8, 0.012))          # 停下后一直是低 18 dB 的旁人声
+    assert not tail(0.8, (2.0, 0.1), (0.4, 0.03), (0.8, 0.03))       # 只轻 10 dB：说话的人声音变轻
+    assert not tail(0.8, (2.0, 0.1), (0.4, 0.0005), (0.8, 0.01))     # 从安静里冒出来：远的那位接了一句短话
+    assert not tail(1.2, (2.0, 0.1), (0.4, 0.01), (0.4, 0.0005), (0.8, 0.01))   # 旁人声停了、远的那位才开口
+    assert not tail(0.05, (2.0, 0.1), (0.05, 0.001))                 # 太短不判

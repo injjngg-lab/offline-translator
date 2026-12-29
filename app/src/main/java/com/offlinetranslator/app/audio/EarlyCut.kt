@@ -1,5 +1,7 @@
 package com.offlinetranslator.app.audio
 
+import kotlin.math.log10
+
 /**
  * 最近一段时间收到的全部录音（环形，按“从上次 reset 起第几个采样”取）。和 [PreRoll] 用同一个计数。
  * “停顿时提前识别”从这里截出候选音频。
@@ -99,6 +101,53 @@ fun afterCut(start: Long, seg: FloatArray, cutUntil: Long): FloatArray? {
     val skip = cutUntil - start
     if (skip >= seg.size) return null
     return seg.copyOfRange(skip.toInt(), seg.size)
+}
+
+/**
+ * 前半已经先切出去后剩下的那截，是不是只有旁边很轻的人声（D-011D）。
+ * 说话的人已经停了，旁人、电视或漏回来的朗读声把“还在说”撑着，正式那路就多带出一小截；单独拿去识别会凭空写出一串字。
+ * 比前面交出的声音小声 [GAP] dB 以上、又不是从安静里明显冒出来的才算。冒出来 [RISE] dB 以上的留着：
+ * 那是坐得远的人紧接着回了一句（用户 12-17：可能有好几个人在对话，不能整段丢）。
+ * Python 对照：tests/speech_e2e/app_chain.py 的 beside_tail（E2E_TAIL=0 关）。
+ */
+object BesideTail {
+    const val GAP = 12.0
+    const val RISE = 18.0
+    private const val FRAME = 400
+    /** 前后任一截不到 0.1 秒就不判 */
+    private const val MIN = 1600
+    /** 往前看交出那段的最后 0.4 秒，找停下来时有多安静 */
+    private const val BACK = 16
+    private const val SMOOTH = 4
+
+    /** [seg] = 正式那路切出的整段，后 [rest] 个采样是还没交出去的 */
+    fun only(seg: FloatArray, rest: Int): Boolean {
+        val gone = seg.size - rest
+        if (gone < MIN || rest < MIN) return false
+        val a = levels(seg, 0, gone)
+        val b = levels(seg, gone, rest)
+        val top = loud(b)
+        if (top >= loud(a) - GAP) return false
+        val on = b.indexOfFirst { it >= top - 8 }
+        val near = a.copyOfRange(maxOf(a.size - BACK, 0), a.size) + b.copyOfRange(0, maxOf(on, 1))
+        var low = Double.MAX_VALUE
+        for (i in 0..near.size - SMOOTH) low = minOf(low, (near[i] + near[i + 1] + near[i + 2] + near[i + 3]) / SMOOTH)
+        return top - low < RISE
+    }
+
+    private fun levels(x: FloatArray, from: Int, n: Int) = DoubleArray(n / FRAME) { k ->
+        var s = 0.0
+        for (i in from + k * FRAME until from + (k + 1) * FRAME) s += x[i].toDouble() * x[i]
+        10 * log10(s / FRAME + 1e-10)
+    }
+
+    /** 从小到大排在九成处的音量（和 numpy 的 percentile 一样取中间值） */
+    private fun loud(db: DoubleArray): Double {
+        val v = db.sortedArray()
+        val at = 0.9 * (v.size - 1)
+        val i = at.toInt()
+        return if (i + 1 < v.size) v[i] + (v[i + 1] - v[i]) * (at - i) else v[i]
+    }
 }
 
 /**
