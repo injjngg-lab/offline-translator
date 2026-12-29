@@ -82,6 +82,8 @@ class JapaneseCleanupTest {
         // D-001VN：快速档“自动”按方向定，越↔中不带前文（一样准、快四成）；手动选了的照选的；混元不受影响
         assertEquals(0, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "zh", to = "vi"))
         assertEquals(0, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "vi", to = "zh"))
+        assertEquals(0, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "ko", to = "zh"))   // D-001KO
+        assertEquals(0, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "zh", to = "ko"))
         assertEquals(2, S.turnsFor(S.CONTEXT_AUTO, fast = true, from = "zh", to = "en"))
         assertEquals(2, S.turnsFor(2, fast = true, from = "zh", to = "vi"))
         assertEquals(5, S.turnsFor(S.CONTEXT_AUTO, fast = false, from = "zh", to = "vi"))

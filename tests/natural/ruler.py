@@ -30,7 +30,7 @@ import context_turns as ct  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 TURNS = {"vnx": 2, "hy": 5}   # 同 Settings.FAST_AUTO_TURNS / HQ_AUTO_TURNS（App 默认“自动”）
-VNX_TURNS_BY_DIR = {("vi", "zh"): 0, ("zh", "vi"): 0}   # 同 Settings.FAST_AUTO_TURNS_BY_DIR（D-001VN：越↔中快速档不带前文）
+VNX_TURNS_BY_DIR = {("vi", "zh"): 0, ("zh", "vi"): 0, ("ko", "zh"): 0, ("zh", "ko"): 0}   # 同 Settings.FAST_AUTO_TURNS_BY_DIR（D-001VN 越↔中、D-001KO 韩↔中：快速档不带前文）
 # 候选模型筛查（D-001KO）：tr cand:<名字>，提示词照各自模型卡，先不带前文（最不利的条件；过了筛再按它支持的写法加）
 EN_NAMES = {"zh": "Chinese", "en": "English", "ja": "Japanese", "ko": "Korean", "vi": "Vietnamese", "th": "Thai"}
 EN_CODES = {"zh": "zh-Hans"}
