@@ -474,6 +474,25 @@ cand("ru-wturbo", ["ru"], "whisper", "hf:btolfa/sherpa-onnx-whisper-large-v3-tur
 cand("ru-omni300", ["ru"], "omni", "k2:" + ac.M_OMNI_300M, {"ru": "ru-omni300"},
      "Meta Omnilingual 300M（App 现有通用模型，对照）", dir="omni300")
 
+# ---- 西班牙语、葡萄牙语（12-29 接入，D-001SP）：共用多语模型和各自专用模型放一起比，日常口语栏定选型 ----
+for _l, _n in (("es", "西班牙语"), ("pt", "葡萄牙语")):
+    cand(f"{_l}-parakeet3", [_l], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", {_l: f"{_l}-a"},
+         f"NVIDIA Parakeet TDT 0.6B v3（欧洲 25 语含{_n}，int8，带标点），CC-BY-4.0", dir="parakeet3", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+    cand(f"{_l}-cohere2nano-cap", [_l], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {_l: f"{_l}-b"},
+         "Cohere Transcribe 2.0 Nano int8 + App 的补长重解（App 英、韩已在用）", dir="cohere2-nano", cap="app",
+         inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"^tokens\.txt$"])
+    cand(f"{_l}-cohere2-cap", [_l], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {_l: f"{_l}-c"},
+         "Cohere Transcribe 2.0 大号 int8 + 补长重解（2B，吵时/高质量档候选）", dir="cohere2", cap="app",
+         inc=[r"^encoder.*\.onnx(\.data)?$", r"^decoder.*\.onnx(\.data)?$", r"^tokens\.txt$"])
+cand("es-canary180m", ["es"], "canary", "hf:csukuangfj/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8", {"es": "es-a"},
+     "NVIDIA Canary 180M Flash（英西德法，int8），CC-BY-4.0", dir="canary180m", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+cand("es-fastconf", ["es"], "nemo_tdt", "k2:sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8", {"es": "es-a"},
+     "NVIDIA FastConformer 西语 RNN-T（115M，带标点，sherpa 官方转换），CC-BY-4.0", dir="fastconf-es")
+cand("pt-fastconf", ["pt"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-transducer-stt_pt_fastconformer_hybrid_large_pc-int8", {"pt": "pt-a"},
+     "NVIDIA FastConformer 葡语 RNN-T（115M，带标点，sherpa 官方转换），CC-BY-4.0", dir="fastconf-pt", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+cand("pt-parakeet3-br", ["pt"], "nemo_tdt", "hf:joaorura/parakeet-tdt-0.6b-v3-ptBR-sherpa-onnx-int8", {"pt": "pt-a"},
+     "Parakeet TDT 0.6B v3 巴西葡语微调（TAGARELA 播客口语，第三方 sherpa int8），CC-BY-4.0", dir="parakeet3-ptbr", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
 PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=60)
 
