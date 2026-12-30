@@ -80,3 +80,4 @@ datasets=
 mode=run
 wait=150
 args={"name": "zipzh-quiet-mid1", "quiet_p": 0.2, "lr": 0.0005, "convs": 20, "train_minutes": 60, "dev_n": 300, "scene_zips": 1}
+# 第 2 次结果（zipzh-quiet-mid1，云端运行 52638794854）：干净 3.48→3.98、远处 3.81→4.58、嘈杂 3.52→4.07、极小声 5.11→4.86 → 干净变差超门槛，不上正式跑，停（交付记录 D-041L）
