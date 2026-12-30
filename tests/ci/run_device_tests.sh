@@ -77,7 +77,11 @@ case "${GITHUB_REF_NAME:-}" in claude/project-thread-v3ymza|main) [ "${LONG_MIN:
 run_one() {
   local target="$1" extra=()
   [[ "$target" == LongRunPowerDeviceTest* ]] && extra=(-e minutes "${LONG_MIN:-0}")
-  adb shell am instrument -w -r "${extra[@]}" -e class "$PKG.$target" $PKG.test/androidx.test.runner.AndroidJUnitRunner > one-run.txt
+  # 联网打开真实网页的测试给上限，卡住了不拖垮整轮（超时算没过，日志照样收）
+  local lim=()
+  [[ "$target" == ScreenMenuWebTest* ]] && lim=(timeout 1500)
+  "${lim[@]}" adb shell am instrument -w -r "${extra[@]}" -e class "$PKG.$target" $PKG.test/androidx.test.runner.AndroidJUnitRunner > one-run.txt
+  [ ${#lim[@]} -gt 0 ] && [ -z "$(grep -E '^OK \(|FAILURES' one-run.txt)" ] && { echo "FAILURES!!! $target 超时（25 分钟）" >> one-run.txt; adb shell am force-stop $PKG; }
   tee -a device-test.txt < one-run.txt
   # 整类跑的，没过就整类重跑（类里的测试可能按顺序互相依赖）；OnDeviceTest 本来就是一项一个进程，只重跑那一项
   if [ -n "$(python3 tests/ci/instr_failed.py one-run.txt "$target")" ]; then echo "$target" >> device-failed.txt; fi

@@ -7,10 +7,10 @@
             android:name="com.offlinetranslator.app.ScreenTestActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
-        <!-- 屏幕翻译真实在线菜单测试（R121）：WebView 打开公开菜单网页 -->
+        <!-- 屏幕翻译真实在线菜单测试（R121）：WebView 打开公开菜单网页。exported 只为测试能用 am start 打开（只在调试包里） -->
         <activity
             android:name="com.offlinetranslator.app.WebMenuActivity"
-            android:exported="false"
+            android:exported="true"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
     </application>
 </manifest>

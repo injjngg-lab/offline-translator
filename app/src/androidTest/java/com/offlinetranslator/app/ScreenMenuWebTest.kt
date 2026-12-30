@@ -140,8 +140,8 @@ class ScreenMenuWebTest {
 
     private fun openWeb(): WebMenuActivity {
         WebMenuActivity.current?.let { return it }
-        // 用测试框架的 startActivitySync：App 自己在后台时用 context.startActivity 会被安卓“后台不许开页面”拦掉
-        inst.startActivitySync(Intent(app, WebMenuActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        // 用 shell 的 am start 打开：App 在后台时 context.startActivity 会被拦；startActivitySync 要等主线程空闲，网页一直忙会卡死
+        log("打开网页测试页：" + shell("am start -n ${app.packageName}/${WebMenuActivity::class.java.name}"))
         var focused = waitUntil(10000) { WebMenuActivity.current?.hasWindowFocus() == true }
         if (!focused) {
             // 拿不到焦点多半是系统弹窗（某某没有响应）或锁屏挡着：记下当前焦点窗口，关掉系统弹窗再等一会儿
@@ -171,10 +171,11 @@ class ScreenMenuWebTest {
         val bad = ArrayList<String>()
         for (p in PAGES) {
             if (SystemClock.elapsedRealtime() - tStart > TOTAL_BUDGET_MS) { log("超出总时长，剩下的不测：${p.url}"); break }
+            log("开始 ${p.lang} ${p.url}")
             val r = JSONObject().put("lang", p.lang.name).put("kind", p.kind).put("url", p.url)
             ScreenTranslate.stop()
             app.controller.settings.partnerLang = p.lang
-            inst.runOnMainSync { act.load(p.url) }
+            act.runOnUiThread { act.load(p.url) } // 不用 runOnMainSync：网页把主线程占住时测试线程会跟着卡
             val fin = waitUntil(20000) { act.finishedUrl != null || act.errorCode != 0 }
             Thread.sleep(2500) // 等脚本把菜单画出来
             r.put("http", act.errorCode).put("finished", fin)

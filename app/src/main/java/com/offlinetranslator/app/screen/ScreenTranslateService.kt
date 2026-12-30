@@ -28,6 +28,8 @@ class ScreenTranslateService : AccessibilityService() {
         private const val CHANGE_READ_MS = 250L
         private const val CHANGE_READ_MAX_MS = 1500L
         private const val MAX_NODES = 4000
+        /** 一次读屏最多用多久（毫秒） */
+        private const val READ_BUDGET_MS = 900L
         private val SKIP_PKGS = setOf("com.android.systemui")
     }
 
@@ -137,7 +139,13 @@ class ScreenTranslateService : AccessibilityService() {
         stack.add(root)
         var seen = 0
         val r = Rect()
+        // 大网页（WebView）每个节点都要跨进程问一次，节点多时读一遍会很慢：限时，超时先用已读到的（屏幕上方优先，栈是从上往下）
+        val deadline = t0 + READ_BUDGET_MS
         while (stack.isNotEmpty() && seen < MAX_NODES) {
+            if (SystemClock.elapsedRealtime() > deadline) {
+                android.util.Log.i("ScreenRead", "读屏超时 ${READ_BUDGET_MS}ms：已看 $seen 个节点，读到 ${raw.size} 块，$pkg")
+                break
+            }
             val n = stack.removeLast()
             seen++
             if (!n.isVisibleToUser) continue
