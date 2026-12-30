@@ -12,4 +12,6 @@
     <string name="widget_listen">대화 시작</string>
     <string name="widget_type">입력</string>
     <string name="share_av_label">녹음/동영상 번역</string>
+    <string name="screen_translate_label">화면 번역</string>
+    <string name="screen_translate_desc">다른 앱의 외국어 위에 번역을 그 자리에 겹쳐 보여 주고 스크롤하면 따라갑니다. 터치를 막지 않습니다. 화면 번역을 켠 동안에만 화면을 읽으며 모든 처리는 휴대폰 안에서 이루어지고 업로드하지 않습니다. 비밀번호 칸은 읽지 않습니다.</string>
 </resources>

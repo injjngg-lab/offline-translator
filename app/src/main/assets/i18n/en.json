@@ -1387,5 +1387,20 @@
  "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "When it's very noisy, suggests holding the phone closer, at most once per session. Only a tip; recognition is not affected.",
  "比较几种收音方式的音量（会放一小段录音）…": "Comparing loudness of microphone sources (plays a short clip)…",
  "语音识别：菲律宾语（FastConformer 菲律宾语）": "Speech recognition: Filipino (FastConformer Filipino)",
- "朗读：菲律宾语（Meta MMS）": "Read aloud: Filipino (Meta MMS)"
+ "朗读：菲律宾语（Meta MMS）": "Read aloud: Filipino (Meta MMS)",
+ "屏幕翻译已关闭": "Screen translation off",
+ "屏幕翻译已打开，去别的 App 看看吧": "Screen translation on. Open another app to try it",
+ "译": "Tr",
+ "隐藏或显示屏幕译文": "Hide or show screen translations",
+ "关闭屏幕翻译": "Turn off screen translation",
+ "屏幕翻译": "Screen translation",
+ "屏幕翻译：在别的 App 里把外文就地盖上译文": "Screen translation: cover foreign text in other apps with the translation",
+ "“更多”→“屏幕翻译”：在别的 App 里看菜单、文件时，外文上直接盖译文，滑动跟着走，不挡点击。": "\"More\" → \"Screen translation\": when reading menus or files in other apps, the translation covers the foreign text, follows as you scroll, and does not block taps.",
+ "在别的 App 里看菜单、文件时，外文上直接盖一层译文，滑动时跟着走，点击和滑动照常。全部在手机上离线处理，不上传。": "When you read menus or files in other apps, the translation covers the foreign text in place and follows as you scroll. Taps and scrolling work as usual. Everything is processed offline on your phone; nothing is uploaded.",
+ "点下面“去打开”，在列表里找到“屏幕翻译”（可能在“已下载的应用”里），把开关打开。": "Tap \"Open settings\" below, find \"Screen translation\" in the list (it may be under \"Downloaded apps\"), and turn it on.",
+ "如果开关是灰的、点不动：点“应用信息”，再点右上角 ⋮ →“允许受限设置”，然后回来重新打开。": "If the switch is grayed out: tap \"App info\", then ⋮ in the top-right corner → \"Allow restricted settings\", and come back to turn it on.",
+ "小米等手机建议在应用信息里把省电策略设成“无限制”，免得被系统关掉。": "On Xiaomi and similar phones, set the battery saver for this app to \"No restrictions\" in App info so the system does not turn it off.",
+ "打开后会自动开始：屏幕右边出现蓝色小按钮，点“译”可以临时看原文，点 × 关掉。": "It starts automatically once turned on: a small blue button appears on the right edge. Tap \"Tr\" to see the original for a moment, or × to turn it off.",
+ "去打开": "Open settings",
+ "应用信息": "App info"
 }

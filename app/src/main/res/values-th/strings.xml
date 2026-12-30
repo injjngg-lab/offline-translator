@@ -12,4 +12,6 @@
     <string name="widget_listen">เริ่มสนทนา</string>
     <string name="widget_type">พิมพ์</string>
     <string name="share_av_label">แปลไฟล์เสียง/วิดีโอ</string>
+    <string name="screen_translate_label">แปลหน้าจอ</string>
+    <string name="screen_translate_desc">แสดงคำแปลทับข้อความภาษาต่างประเทศในแอปอื่นตรงตำแหน่งเดิม เลื่อนตามเมื่อคุณเลื่อนหน้าจอ และไม่บังการแตะ อ่านหน้าจอเฉพาะตอนที่เปิดแปลหน้าจอเท่านั้น ประมวลผลทั้งหมดในโทรศัพท์ ไม่อัปโหลด และไม่อ่านช่องรหัสผ่าน</string>
 </resources>

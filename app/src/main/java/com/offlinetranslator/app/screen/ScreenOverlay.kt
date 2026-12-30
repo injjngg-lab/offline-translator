@@ -1,0 +1,182 @@
+package com.offlinetranslator.app.screen
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.offlinetranslator.app.i18n.tr
+
+/**
+ * 屏幕翻译的两个浮层（都用无障碍叠加层 TYPE_ACCESSIBILITY_OVERLAY，系统当作可信窗口）：
+ * 1. 译文层：铺满屏幕、完全不接触摸（点击和滑动都穿过去落到下面的 App），在每块原文的位置上画一块不透明的译文；
+ *    普通悬浮窗安卓 12 起透明度要 ≤0.8 才能点穿，无障碍叠加层不受这个限制，所以译文可以完全不透明、看得清。
+ * 2. 小胶囊：屏幕右边一个小按钮，“译”点一下隐藏/显示译文（想看原文时），“×”关掉屏幕翻译；可以上下拖。
+ */
+class ScreenOverlay(private val ctx: Context, private val onClose: () -> Unit) {
+    private val wm = ctx.getSystemService(WindowManager::class.java)
+    private var layer: Layer? = null
+    private var pill: View? = null
+    private val dp = { v: Float -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics) }
+    var hidden = false
+        private set
+
+    /** 现在盖在屏幕上的块（测试和诊断读） */
+    @Volatile var drawn: List<Pair<Box, String>> = emptyList()
+        private set
+
+    val shown get() = layer != null
+
+    private fun type() = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+
+    fun show() {
+        if (layer != null) return
+        val l = Layer(ctx)
+        val p = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, type(),
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            title = "screen-translate-layer"
+            if (Build.VERSION.SDK_INT >= 28) layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        runCatching { wm.addView(l, p) }.onFailure { return }
+        layer = l
+        showPill()
+    }
+
+    @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
+    private fun showPill() {
+        val toggle = TextView(ctx).apply {
+            text = tr("译")
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            gravity = Gravity.CENTER
+            setPadding(dp(12f).toInt(), dp(8f).toInt(), dp(8f).toInt(), dp(8f).toInt())
+            contentDescription = tr("隐藏或显示屏幕译文")
+        }
+        val close = TextView(ctx).apply {
+            text = "×"
+            setTextColor(0xFFDDDDDD.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            gravity = Gravity.CENTER
+            setPadding(dp(8f).toInt(), dp(6f).toInt(), dp(12f).toInt(), dp(8f).toInt())
+            contentDescription = tr("关闭屏幕翻译")
+            setOnClickListener { onClose() }
+        }
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = GradientDrawable().apply { cornerRadius = dp(20f); setColor(0xCC1A73E8.toInt()) }
+            addView(toggle); addView(close)
+        }
+        val p = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, type(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.END or Gravity.TOP
+            x = dp(6f).toInt()
+            y = (ctx.resources.displayMetrics.heightPixels * 0.42f).toInt()
+            title = "screen-translate-pill"
+        }
+        var downY = 0f; var startY = 0; var moved = false
+        toggle.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { downY = e.rawY; startY = p.y; moved = false; true }
+                MotionEvent.ACTION_MOVE -> {
+                    val dy = (e.rawY - downY).toInt()
+                    if (kotlin.math.abs(dy) > dp(6f)) moved = true
+                    if (moved) { p.y = (startY + dy).coerceAtLeast(0); runCatching { wm.updateViewLayout(row, p) } }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!moved) {
+                        hidden = !hidden
+                        toggle.alpha = if (hidden) 0.55f else 1f
+                        layer?.invalidate()
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+        runCatching { wm.addView(row, p) }.onSuccess { pill = row }
+    }
+
+    fun hide() {
+        layer?.let { runCatching { wm.removeView(it) } }
+        pill?.let { runCatching { wm.removeView(it) } }
+        layer = null; pill = null; drawn = emptyList()
+    }
+
+    /** 收起译文（切到本 App、锁屏、换到不用翻的界面）但胶囊留着 */
+    fun clear() = render(emptyList())
+
+    /** 按屏幕坐标画这些块（原文位置, 译文） */
+    fun render(blocks: List<Pair<Box, String>>) {
+        val l = layer ?: return
+        l.blocks = blocks
+        drawn = blocks
+        l.invalidate()
+    }
+
+    private inner class Layer(c: Context) : View(c) {
+        var blocks: List<Pair<Box, String>> = emptyList()
+        private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xF7FFFFFF.toInt() }
+        private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1A73E8.toInt() }
+        private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF202124.toInt() }
+        private val loc = IntArray(2)
+        private val minPx = dp(9f)
+        private val maxPx = dp(22f)
+
+        override fun onDraw(canvas: Canvas) {
+            if (hidden) return
+            // 原文位置是屏幕坐标；本层若没从屏幕左上角开始（个别机型状态栏），减掉自己的偏移
+            getLocationOnScreen(loc)
+            val r = dp(4f)
+            for ((box, s) in blocks) {
+                val w = box.w.coerceAtLeast(dp(24f).toInt())
+                val size = ScreenItems.fitSize(box, maxPx, minPx, 1.15f) { px -> text.textSize = px; layoutFor(s, w).lineCount }
+                text.textSize = size
+                val lay = layoutFor(s, w)
+                val h = maxOf(box.h.toFloat(), lay.height.toFloat())
+                val left = (box.l - loc[0]).toFloat()
+                val top = (box.t - loc[1]).toFloat()
+                canvas.drawRoundRect(RectF(left, top, left + w, top + h), r, r, bg)
+                canvas.drawRect(left, top, left + dp(2f), top + h, edge)
+                canvas.save()
+                canvas.translate(left + dp(3f), top + (h - lay.height) / 2f)
+                lay.draw(canvas)
+                canvas.restore()
+            }
+        }
+
+        private fun layoutFor(s: String, w: Int): StaticLayout {
+            val width = (w - dp(4f).toInt()).coerceAtLeast(8)
+            return StaticLayout.Builder.obtain(s, 0, s.length, text, width)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setLineSpacing(0f, 1.0f)
+                .setIncludePad(false)
+                .setMaxLines(6)
+                .setEllipsize(TextUtils.TruncateAt.END)
+                .build()
+        }
+    }
+}

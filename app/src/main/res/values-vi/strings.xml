@@ -12,4 +12,6 @@
     <string name="widget_listen">Bắt đầu nói</string>
     <string name="widget_type">Gõ chữ</string>
     <string name="share_av_label">Dịch ghi âm/video</string>
+    <string name="screen_translate_label">Dịch màn hình</string>
+    <string name="screen_translate_desc">Phủ bản dịch lên chữ nước ngoài ngay tại chỗ trong các ứng dụng khác, đi theo khi bạn cuộn, không cản thao tác chạm. Chỉ đọc màn hình khi bạn bật Dịch màn hình; mọi thứ xử lý trên điện thoại, không tải lên, không đọc ô mật khẩu.</string>
 </resources>

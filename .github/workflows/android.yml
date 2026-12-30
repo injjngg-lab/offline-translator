@@ -364,6 +364,7 @@ jobs:
             perf-power.json
             perf-longrun.json
             selftest.json
+            screen-translate.json
             baseline-prof-candidate.txt
             profile-raw.txt.gz
             shots/*.png

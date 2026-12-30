@@ -12,4 +12,6 @@
     <string name="widget_listen">开始对话</string>
     <string name="widget_type">打字</string>
     <string name="share_av_label">翻译录音/视频</string>
+    <string name="screen_translate_label">屏幕翻译</string>
+    <string name="screen_translate_desc">在别的 App 里，把屏幕上的外文就地盖上译文，滑动时跟着走，不挡点击。只在你打开“屏幕翻译”时读屏，全部在手机上处理，不上传；密码框不读。</string>
 </resources>

@@ -1641,6 +1641,7 @@ private fun barItemName(i: BarItem) = when (i) {
     BarItem.SPEAK -> tr("朗读开关")
     BarItem.INTIMATE -> tr("亲密模式")
     BarItem.CAPTION -> tr("视频实时字幕")
+    BarItem.SCREEN -> tr("屏幕翻译")
     BarItem.FILE -> tr("翻译录音/视频")
     BarItem.HISTORY -> tr("对话记录")
     BarItem.SUMMARY -> tr("对话摘要")
@@ -1656,6 +1657,7 @@ private fun barItemIcon(i: BarItem): androidx.compose.ui.graphics.vector.ImageVe
     BarItem.SPEAK -> Icons.Outlined.RecordVoiceOver
     BarItem.INTIMATE -> Icons.Outlined.FavoriteBorder
     BarItem.CAPTION -> Icons.Outlined.Subtitles
+    BarItem.SCREEN -> Icons.Outlined.Translate
     BarItem.FILE -> Icons.Outlined.AudioFile
     BarItem.HISTORY -> Icons.Outlined.History
     BarItem.SUMMARY -> Icons.Outlined.Summarize

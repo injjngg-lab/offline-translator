@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
  * 对话页顶栏放得下几个按钮（12-25 真机截图：加了旁听按钮后，383dp 宽、系统字体放大的手机上顶栏挤坏）。
  * 以前按“屏幕够不够 400dp”猜，没算语言名和系统字体放大占掉多少；现在按语言胶囊排完后实际剩下的宽度算。
  */
-internal enum class BarItem { MODE, FLIP, LISTEN, PHOTO, SPEAK, INTIMATE, CAPTION, FILE, HISTORY, SUMMARY, PAIR, SETTINGS }
+internal enum class BarItem { MODE, FLIP, LISTEN, PHOTO, SPEAK, INTIMATE, CAPTION, SCREEN, FILE, HISTORY, SUMMARY, PAIR, SETTINGS }
 
 /**
  * 顶栏默认放的按钮和顺序（用户 12-27“使用界面最上面一栏用户可以在设置里自定义经常使用的功能，且设置顺序”）：

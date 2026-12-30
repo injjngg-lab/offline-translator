@@ -68,6 +68,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Flag
@@ -205,6 +206,7 @@ fun ConversationScreen(
     onLaunchConsumed: () -> Unit = {},
     onOpenFile: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
+    onOpenScreen: () -> Unit = {},
     /** 设置里的“语言管理”那一页（R114） */
     onOpenLanguages: () -> Unit = onOpenSettings,
     /** 这对语言的对话模型都装好了（进页面、换语言时各调一次）：后台顺带把拍照翻译的认字模型、旁听/耳机同传的声纹模型装上 */
@@ -431,6 +433,7 @@ fun ConversationScreen(
             onOpenHistory = onOpenHistory,
             onOpenPhoto = onOpenPhoto,
             onOpenCaption = onOpenCaption,
+            onOpenScreen = onOpenScreen,
             onPair = { pairOpen = true },
             commonLangs = controller.settings.commonLangs,
             onManageLangs = onOpenLanguages,
@@ -804,6 +807,7 @@ private fun ControlBar(
     onOpenHistory: () -> Unit = {},
     onOpenPhoto: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
+    onOpenScreen: () -> Unit = {},
     onPair: () -> Unit = {},
     commonLangs: Set<Lang> = Lang.entries.toSet(),
     onManageLangs: (() -> Unit)? = null,
@@ -813,6 +817,8 @@ private fun ControlBar(
     onIntimate: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
+    // 屏幕翻译（R121）开着时顶栏按钮高亮、菜单里显示“关闭屏幕翻译”
+    val screenOn = com.offlinetranslator.app.screen.ScreenTranslate.state.collectAsState().value.active
     val hairline = AppColors.TextDim.copy(alpha = 0.12f)
     // 顶栏里的字最多跟着系统字体放大到 1.3 倍：再大就把右边的按钮挤没了（12-25 真机截图）；菜单里的字照系统大小
     val sys = LocalDensity.current
@@ -888,6 +894,10 @@ private fun ControlBar(
                             text = tr("视频实时字幕"), icon = Icons.Filled.Subtitles,
                             highlighted = false, compact = true, description = tr("视频实时字幕"), onClick = onOpenCaption,
                         )
+                        BarItem.SCREEN -> ModeToggle(
+                            text = tr("屏幕翻译"), icon = Icons.Filled.Translate,
+                            highlighted = screenOn, compact = true, description = tr("屏幕翻译：在别的 App 里把外文就地盖上译文"), onClick = onOpenScreen,
+                        )
                         BarItem.FILE -> ModeToggle(
                             text = tr("翻译录音/视频"), icon = Icons.Filled.AudioFile,
                             highlighted = false, compact = true, description = tr("翻译录音/视频"), onClick = onOpenFile,
@@ -941,6 +951,8 @@ private fun ControlBar(
                                 onClick = { menu = false; onPair() })
                             if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { Text(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
                                 onClick = { menu = false; onOpenCaption() })
+                            if (BarItem.SCREEN !in shown) DropdownMenuItem(text = { Text(if (screenOn) tr("关闭屏幕翻译") else tr("屏幕翻译")) }, leadingIcon = { Icon(Icons.Filled.Translate, null) },
+                                onClick = { menu = false; onOpenScreen() })
                             HorizontalDivider(color = AppColors.SurfaceHigh)
                             DropdownMenuItem(text = { Text(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
                                 onClick = { menu = false; onClear() })

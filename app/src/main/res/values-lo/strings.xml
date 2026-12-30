@@ -12,4 +12,6 @@
     <string name="widget_listen">ເລີ່ມສົນທະນາ</string>
     <string name="widget_type">ພິມ</string>
     <string name="share_av_label">ແປໄຟລ໌ສຽງ/ວິດີໂອ</string>
+    <string name="screen_translate_label">ແປໜ້າຈໍ</string>
+    <string name="screen_translate_desc">ສະແດງຄຳແປທັບຂໍ້ຄວາມພາສາຕ່າງປະເທດໃນແອັບອື່ນຢູ່ບ່ອນເດີມ ເລື່ອນຕາມເວລາທ່ານເລື່ອນ ແລະບໍ່ບັງການແຕະ. ອ່ານໜ້າຈໍສະເພາະຕອນເປີດແປໜ້າຈໍເທົ່ານັ້ນ ປະມວນຜົນທັງໝົດໃນໂທລະສັບ ບໍ່ອັບໂຫຼດ ແລະບໍ່ອ່ານຊ່ອງລະຫັດຜ່ານ.</string>
 </resources>

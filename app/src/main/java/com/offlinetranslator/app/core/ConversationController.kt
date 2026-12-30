@@ -2547,6 +2547,13 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 实时字幕一句说完后的修正版：不用快速小模型，用混元 1.8B 带前面几句当上文整句重翻（高质量档也不等 7B，字幕等不起）。
      * 先出的草稿由 [translateLive] 给，这里的结果出来后替换它。
      */
+    /**
+     * 屏幕翻译（R121）：别的 App 屏幕上的一块字（菜名、按钮、段落）。速度优先（快速档小模型、只走离线，滑动时一屏几十块），
+     * 按文档规则（菜单、网页不是对话，不进成人语境，也不改对话的语境状态）。
+     */
+    suspend fun translateScreen(text: String, from: Lang, to: Lang): String =
+        AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, { }, fast = true, offlineOnly = true) }
+
     suspend fun translatePolish(text: String, from: Lang, to: Lang, history: List<Turn>): String =
         captionScope { translateDetachedInDocument(text, from, to, history, true, { }, fast = true) }
 

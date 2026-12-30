@@ -12,4 +12,6 @@
     <string name="widget_listen">Start talking</string>
     <string name="widget_type">Type</string>
     <string name="share_av_label">Translate audio/video</string>
+    <string name="screen_translate_label">Screen translation</string>
+    <string name="screen_translate_desc">Covers foreign text in other apps with the translation in place, follows as you scroll, and does not block taps. Reads the screen only while Screen translation is on; everything stays on the phone and password fields are never read.</string>
 </resources>

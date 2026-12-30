@@ -1387,5 +1387,20 @@
  "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "Khi rất ồn, nhắc đưa điện thoại lại gần, tối đa một lần mỗi lần dùng. Chỉ là gợi ý, không ảnh hưởng nhận dạng.",
  "比较几种收音方式的音量（会放一小段录音）…": "Đang so sánh âm lượng các nguồn thu âm (sẽ phát một đoạn ghi âm ngắn)…",
  "语音识别：菲律宾语（FastConformer 菲律宾语）": "Nhận dạng giọng nói: tiếng Philippines (FastConformer tiếng Philippines)",
- "朗读：菲律宾语（Meta MMS）": "Đọc to: tiếng Philippines (Meta MMS)"
+ "朗读：菲律宾语（Meta MMS）": "Đọc to: tiếng Philippines (Meta MMS)",
+ "屏幕翻译已关闭": "Đã tắt dịch màn hình",
+ "屏幕翻译已打开，去别的 App 看看吧": "Đã bật dịch màn hình, hãy mở ứng dụng khác để thử",
+ "译": "Dịch",
+ "隐藏或显示屏幕译文": "Ẩn hoặc hiện bản dịch trên màn hình",
+ "关闭屏幕翻译": "Tắt dịch màn hình",
+ "屏幕翻译": "Dịch màn hình",
+ "屏幕翻译：在别的 App 里把外文就地盖上译文": "Dịch màn hình: phủ bản dịch lên chữ nước ngoài trong ứng dụng khác",
+ "“更多”→“屏幕翻译”：在别的 App 里看菜单、文件时，外文上直接盖译文，滑动跟着走，不挡点击。": "\"Thêm\" → \"Dịch màn hình\": khi xem thực đơn, tài liệu trong ứng dụng khác, bản dịch phủ ngay lên chữ nước ngoài, đi theo khi cuộn, không cản thao tác chạm.",
+ "在别的 App 里看菜单、文件时，外文上直接盖一层译文，滑动时跟着走，点击和滑动照常。全部在手机上离线处理，不上传。": "Khi xem thực đơn, tài liệu trong ứng dụng khác, bản dịch phủ ngay lên chữ nước ngoài và đi theo khi bạn cuộn. Chạm và cuộn vẫn như bình thường. Mọi thứ xử lý ngoại tuyến trên điện thoại, không tải lên.",
+ "点下面“去打开”，在列表里找到“屏幕翻译”（可能在“已下载的应用”里），把开关打开。": "Nhấn \"Mở cài đặt\" bên dưới, tìm \"Dịch màn hình\" trong danh sách (có thể nằm trong \"Ứng dụng đã tải xuống\") và bật lên.",
+ "如果开关是灰的、点不动：点“应用信息”，再点右上角 ⋮ →“允许受限设置”，然后回来重新打开。": "Nếu công tắc bị mờ, không bấm được: nhấn \"Thông tin ứng dụng\", rồi ⋮ ở góc trên bên phải → \"Cho phép cài đặt bị hạn chế\", sau đó quay lại bật.",
+ "小米等手机建议在应用信息里把省电策略设成“无限制”，免得被系统关掉。": "Trên điện thoại Xiaomi và tương tự, nên đặt chế độ tiết kiệm pin của ứng dụng là \"Không hạn chế\" trong Thông tin ứng dụng để hệ thống không tắt nó.",
+ "打开后会自动开始：屏幕右边出现蓝色小按钮，点“译”可以临时看原文，点 × 关掉。": "Bật xong sẽ tự chạy: một nút nhỏ màu xanh hiện ở mép phải màn hình. Nhấn \"Dịch\" để tạm xem bản gốc, nhấn × để tắt.",
+ "去打开": "Mở cài đặt",
+ "应用信息": "Thông tin ứng dụng"
 }
