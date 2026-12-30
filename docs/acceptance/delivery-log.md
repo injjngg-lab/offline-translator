@@ -5918,3 +5918,9 @@
 - 交付物：LangModule 新增 8 个钩子（openSeconds、noSpaces、joinWithoutSpace、charsPerUnit、negation、atomicNegation、finishMt、formalityNote、greeting），把 core/TurnWindow.kt（整轮窗口、按字对齐、否定词把关、译文拼接、截结尾）和 mt/Translators.kt（译文收尾里的老挝换写、口气提示、预热招呼、翻译上文截断）里写死的越泰老日韩中英俄分支搬进各语言模块；公共代码按语言分支 490 → 446 处（基线随之改小，--force 是因为 PR 218 之后合进来的第九～十一批在别的文件加了分支，不是这批加的）。
 - 通过条件：① 行为不变：LangSnapshotTest 11 种语言快照逐项一致；新加 LangModulesTest.batch2ValuesUnchanged 把搬过去的值和原来写死的逐项比；TurnWindowTest 原有用例（含泰语两条否定词）照过。② 用户 12-29：“弄好以后之前的语言确保没问题，表现没变差”“日英中可以测试高质量档不能出问题”→ 完整测试：快速档翻译回归、真实模型、模拟器全过。
 - 门禁：G-unit、G-lang、G-realmodel、G-emulator、快速档回归、G-ui-zh。
+
+## D-013S 普通“上传诊断”也带上最近一次一键自测结果（12-30）
+
+- 起因：12-29、12-30 用户两次跑完一键自测后走的是普通“上传诊断”（留言“一键检测”），包里没有 selftest.json，识别线程数表和收音方式对比都拿不到（diag-20261230-171929-f6fff1f 只有 selftest 汇总行和 6 条 ghost_reuse）。用户第 2 次遇到同一流程坑，改 App 而不是再让用户记住点哪个按钮。
+- 交付物：DiagPackage 打普通诊断包时，若手机上有最近一次自测结果（filesDir/selftest/last.json），一起放进包里的 selftest.json；diag_report.py 已有“一键真机自测”节，会照常出线程数表和收音源对比表。
+- 通过条件：编译 + 单元测试过；下一次用户普通上传的包里出现 selftest.json（待真机确认）。
