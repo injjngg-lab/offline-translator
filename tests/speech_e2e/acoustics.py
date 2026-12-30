@@ -28,6 +28,7 @@ D-011 第 6 项加的三种“卧室里”的条件（EXTRA_CONDITIONS；默认�
 """
 import json
 import os
+import re
 import zlib
 
 import numpy as np
@@ -270,7 +271,7 @@ def apply_meta(wav, cond, key, pool=None, lead=0.6, trail=1.2):
         return _apply_real(wav, "noisy", key, pool, nb, lead, trail, force=(cat, float(snr)))
     if cond == "pa":
         return _apply_pa(wav, key, pool, nb, lead, trail)
-    if cond in QUIET_CONDITIONS:
+    if cond in QUIET_CONDITIONS or re.fullmatch(r"quiet\d+", cond):   # 12-29：quiet24 / quiet32 = 真机那种极小声（放大前人声约 −60 dBFS）
         return _apply_quiet(wav, cond, key, pool, lead, trail)
     if cond in EXTRA_CONDITIONS:
         return _apply_bedroom(wav, cond, key, pool, lead, trail)

@@ -187,14 +187,47 @@
 
 
 # D-035L 续（12-26）：普通话高质量档安静时用的模型从 SenseVoice 换成小米要不要、门槛多少——每段 Qwen3 和小米都认，事后 quiet_sweep.py 扫
-langs=zh
-label=d035l-zh-high-quiet
-shards=3
-limit_real=200
-comet=false
-conds=clean,phone,noisy
-asr_tiers=high
-mt_tiers=high
-mt_groups=clean
-quiet_sweep=1
-quiet=zh:high=xm-zip-xlarge-b1@25
+# langs=zh
+# label=d035l-zh-high-quiet
+# shards=3
+# limit_real=200
+# comet=false
+# conds=clean,phone,noisy
+# asr_tiers=high
+# mt_tiers=high
+# mt_groups=clean
+# quiet_sweep=1
+# quiet=zh:high=xm-zip-xlarge-b1@25
+
+
+# 12-29 真机中文包 92d7847：录音极小声、信噪比 <8 dB 时快速档小米吞字，SenseVoice 字多约两成。
+# 12-29 重跑普通话：第一次（云端运行 52493383461）3 片里 2 片整句只出“because”——同一份 int8 模型在部分云端机器上认不对（手机不受影响），开跑前加自检 cpu_canary.py，坏机器直接停。
+# ① 普通话：每段小米和 SenseVoice 都认（quiet_sweep），事后离线拼“8 dB 以下换 SenseVoice”“两个取字多的”。门槛 @999 = 主链路照旧全用小米。
+# ② 用户 12-29 定“可能是真话就不能悄悄丢”：各语言每句记下被“当没听清/当噪声”丢掉的字（row["drops"]），
+#    真人小声录音（quiet12、远处、嘈杂）上量丢了多少真话，只有噪声的录音上量拦下多少乱出字。不改 App。
+# langs=zh
+# label=lowsnr-zh3
+# shards=3
+# limit_real=150
+# comet=false
+# conds=clean,phone,noisy,far,quiet12
+# asr_tiers=standard
+# mt_tiers=standard
+# mt_groups=clean
+# quiet_sweep=1
+# quiet=zh:standard=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
+
+# 12-29 真机那种极小声：真机放大前人声约 −60～−67 dBFS、人声频段信噪比 2～9 dB，测试集原来的“很小声”（quiet12，压低 12 dB）
+# 放大前信噪比几乎都在 15 dB 以上，8 dB 以下的句子只有十几句，样本太少。加 quiet32 / quiet40（人声压低 32 / 40 dB、话筒本底 −66 dBFS，
+# 整段信噪比约 11 / 3 dB），六种快速档语言都量漏字；普通话照样每段小米和 SenseVoice 都认，事后拼“换 SenseVoice / 取字多”。
+# langs=zh vi th lo ja ko
+# label=lowsnr-dev1
+# shards=3
+# limit_real=150
+# comet=false
+# conds=clean,quiet32,quiet40
+# asr_tiers=standard
+# mt_tiers=standard
+# mt_groups=clean
+# quiet_sweep=1
+# quiet=zh:standard=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999

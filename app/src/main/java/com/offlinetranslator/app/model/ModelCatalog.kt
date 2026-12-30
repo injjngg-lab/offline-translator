@@ -1123,7 +1123,9 @@ object ModelCatalog {
             Lang.TL -> ASR_TL_FC
         }
         QualityTier.HIGH -> when (lang) {
-            Lang.ZH -> ASR_KO_QWEN3
+            // 用户 12-28 同意：高质量档普通话也全程用小米。吵时 Qwen3-ASR 慢 12～16 倍，同一批 7797 句却不更准
+            // （25 dB 切换 8.1/27.5/39.6 vs 全用小米 8.0/28.1/38.7，云端运行 51983133472）
+            Lang.ZH -> ASR_ZH_XM
             Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
             Lang.JA -> ASR_JA_HAAS15
             Lang.KO -> if (tinyBroken) ASR_KO_COHERE_NANO else ASR_KO_TINY   // 吵时换大号，见 noisyAsrPackFor（用户 12-23：“吵的时候才用大号”）
@@ -1147,7 +1149,7 @@ object ModelCatalog {
      */
     fun asrExtrasFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> = buildList {
         if (Lang.EN in langs && tier == QualityTier.HIGH) add(ASR_EN_VNX)
-        // D-035L 收尾：高质量档普通话录音安静时也用小米（SpeechRecognizer.routed），两档都默认一起下
+        // D-035L：两档普通话都用小米（12-28 起高质量档也全程用它），两档都默认一起下
         if (Lang.ZH in langs) add(ASR_ZH_XM)
         if (Lang.LO in langs && !tinyBroken) add(ASR_LO_RESCUE)   // D-001T：老挝语没出字时再听用，两档都下
         langs.forEach { l -> com.offlinetranslator.app.lang.Langs.of(l).draftAsrPack()?.let { add(it) } }   // 语言模块自己定的草稿模型
@@ -1228,6 +1230,7 @@ object ModelCatalog {
     val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet", "asr-ko-moonshine",
         "asr-en-parakeet-0.6b",   // D-002E：高质量档英语 Parakeet TDT 0.6B v2 换成 Parakeet Unified 0.6B
         "asr-ja-haas",            // D-013L：日语 HAAS v1.0 换成 v1.5
+        "asr-ko-qwen3",           // 12-28：普通话高质量档 Qwen3-ASR 换成小米，没有语言再用它（省约 950 MB）
         "tts-zh")                 // D-001R：中文朗读 Matcha zh-en 换成 Piper 小雅（tts-zh-xiaoya）
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =

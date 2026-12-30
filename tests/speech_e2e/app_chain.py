@@ -88,7 +88,7 @@ ASR_PACKS = {
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU,
                  "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
                  "id": M_OMNI_300M, "tl": "fastconf-tl"},
-    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
+    "high": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU_HQ,
              "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
              "id": M_OMNI_1B, "tl": "fastconf-tl"},
@@ -138,27 +138,27 @@ HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tok
 
 def hf_inc(name):
     """HF 候选要下的文件（Cohere 是 encoder/decoder.onnx + 外置权重 .data，没有 joiner）"""
-    if name == M_XM_ZH:
-        return [r"^ctc\.onnx$", r"^data/tokens\.txt$"]
+    if name == M_XM_ZH:   # 12-29：HF 上游包现在解出来整句只剩“because”，改从 App 同一份 release 取（见 finish_pack），这里只拿说明文件
+        return [r"^README\.md$"]
     return HF_INC_COHERE if name in COHERE_HF_CANDS else HF_INC
 
 
 def finish_pack(name, d):
-    """下完以后还要加工的包（工作流和本地都调）：小米特大压缩 + 减少漏字，再把标点模型放进同一目录"""
+    """下完以后还要加工的包（工作流和本地都调）：小米特大直接取 App 用的同一份（release asr-zh-xiaomi-b1：按通道 int8 +
+    “不出字”减 1 + 标点模型）。12-29 起 HF 上游 pkufool/zipformer-xlarge 自己现压的包整句只出“because”（云端运行 52493383461），
+    不再从 HF 现压，测的也正好是手机上那一份。"""
     d = Path(d)
-    if name != M_XM_ZH or not (d / "ctc.onnx").exists():
+    if name != M_XM_ZH:
         return
-    import io
-    import tarfile
     import urllib.request
-    import ctc_pack
-    ctc_pack.pack(d / "ctc.onnx", d, 1.0)
-    (d / "ctc.onnx").unlink()
-    raw = urllib.request.urlopen(f"{K2_PUNCT}/{PUNCT_ZH}.tar.bz2", timeout=600).read()
-    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:bz2") as t:
-        (d / "punct.int8.onnx").write_bytes(t.extractfile(f"{PUNCT_ZH}/model.int8.onnx").read())
-    import zh_punct
-    zh_punct.write_vocab(d / "punct.int8.onnx", d / "punct-vocab.txt")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "ctc.onnx").unlink(missing_ok=True)
+    base = f"{E2E_RELEASE.rsplit('/', 1)[0]}/asr-zh-xiaomi-b1"
+    for f in ("ctc.int8.onnx", "tokens.txt", "punct.int8.onnx", "punct-vocab.txt"):
+        if not (d / f).exists():
+            with urllib.request.urlopen(f"{base}/{f}", timeout=900) as r, open(d / f, "wb") as o:
+                while chunk := r.read(1 << 20):
+                    o.write(chunk)
 
 
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
@@ -188,7 +188,7 @@ if os.environ.get("E2E_EN_FAST", "auto") == "auto":
 ZH_HIGH_QUIET_SNR_DB = 25.0
 # D-035L 收尾（d035l-zh-high-quiet，7797 句）：安静时用的模型 SenseVoice → 小米 Zipformer，门槛仍 25 dB。
 # 真人 干净/外放/嘈杂：全 Qwen3 8.78/27.72/39.99 → 25 dB 换小米 8.08/27.54/39.60；合成 6.05/16.14/30.89 → 4.75/17.04/30.40。App: SpeechRecognizer.routed
-QUIET_TIER[("zh", "high")] = (M_XM_ZH, ZH_HIGH_QUIET_SNR_DB)
+# 12-28：普通话高质量档也全程用小米（App: ModelCatalog.asrPackFor），不再按噪声切 Qwen3-ASR
 # D-014L：韩语标准档安静时用 SenseVoice（快）、吵时 Cohere Nano；越南语两档安静时用 Zipformer（安静时它更准也更快）、吵时 Cohere。
 # App: ModelCatalog.KO_FAST_MIN_SNR_DB / VI_FAST_MIN_SNR_DB（门槛按 quiet_sweep 定）
 # 用户 12-23“吵的判定条件高一点”：30 → 25（数字见 ModelCatalog.KO_FAST_MIN_SNR_DB 注释）
@@ -552,6 +552,16 @@ def xm_letters(text):
     return sum(c.isalnum() for c in text)
 
 
+# 12-29 丢真话排查：每次“当没听清/当噪声”把识别出的字丢掉时记一笔 (规则, 被丢的字)，e2e_bench 每句清零、写进 row["drops"]
+DROPS = []
+
+
+def _drop(reason, text):
+    if text and any(c.isalnum() for c in text):
+        DROPS.append((reason, text[:40]))
+    return True
+
+
 def xm_doubtful(text):
     """ZhRescue.doubtful：只听出一两个字，让 SenseVoice 复核；它也没听到字就当没人说话"""
     return 1 <= xm_letters(text) <= XM_SHORT
@@ -583,7 +593,7 @@ def decode(rec, wav):
     xm = _xm_check.get(id(rec))
     if xm:
         text, code = xm_decode(rec, wav)
-        return ("" if xm_ghost(rec, text, wav) else text), code
+        return ("" if xm_ghost(rec, text, wav) and _drop("zh_ghost", text) else text), code
     if len(wav) < SR // 10:   # App: AsrSplit.MIN_LEN（越南语 Zipformer 收到不到 0.1 秒的录音会报错）
         return "", ""
     if id(rec) in _split and len(wav) > 16 * SR:
@@ -597,6 +607,7 @@ def decode(rec, wav):
         return (th_spaced(list(r.tokens), list(r.timestamps), wav) or r.text), ""
     text, code = _decode(rec, wav)
     if id(rec) in _vn_check and vn_ghost(text, len(wav) / SR):
+        _drop("vn_ghost", text)
         return "", code
     return text, code
 
@@ -1222,7 +1233,7 @@ def smart_segments(x, lang, rec, ends=None):
         if e - b < SR // 10:
             return None
         text, tokens, times, tag = _words(rec, x[b:e])
-        return ("", [], []) if "nospeech" in tag else (text, tokens, times)
+        return ("", [], []) if "nospeech" in tag and _drop("nospeech", text) else (text, tokens, times)
 
     out, last, saids = [], -1, []
     none = np.zeros(0, np.float32)
@@ -1260,6 +1271,7 @@ def decode_piece(rec, pack, lang, p, prev=""):
         return text
     text, tokens, times, tag = (xm_words if id(rec) in _xm_check else _words)(rec, full)
     if "nospeech" in tag:
+        _drop("nospeech", text)
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
     t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev,
@@ -1267,7 +1279,7 @@ def decode_piece(rec, pack, lang, p, prev=""):
     # 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过（两边都不算）：看着像漏了就单独再听一遍，补回来
     if lang == "zh" and (sc.Heard.suspect(tokens, times, lo, lo + len(core) / SR) if len(before) else not t):
         t = sc.Heard.refill(t, decode(rec, core)[0], prev if len(before) else "")
-    return "" if xm_ghost(rec, t, core) else t
+    return "" if xm_ghost(rec, t, core) and _drop("zh_ghost", t) else t
 
 
 TAIL_ON = os.environ.get("E2E_TAIL", "1") != "0"   # 对照用：先切后剩下的轻声尾巴照样交
@@ -1497,7 +1509,7 @@ def drop_foreign(text, lang):
     if not rx.search(text):
         return text
     t = rx.sub("", text).strip()
-    return t if any(c.isalnum() for c in t) else ""
+    return t if any(c.isalnum() for c in t) else ("" if _drop("foreign", text) else "")
 
 
 def ru_noise_only(text):
@@ -1527,6 +1539,7 @@ def cleanup(text, lang):
         t = "" if _PROMPT_ONLY.match(t) else t
     t = drop_foreign(t, lang)
     if lang == "ru" and ru_noise_only(t):
+        _drop("ru_noise", t)
         return ""
     if lang == "ja":
         t = _JA_INNER_SPACE.sub("", t)
@@ -2000,6 +2013,9 @@ def join_two(a, b, lang):
 
 def join_recognized(texts, lang):
     good = [t for t in texts if not is_unclear(t)]
+    for t in texts:
+        if t and is_unclear(t):
+            _drop("unclear", t)
     if not good:
         return texts[0] if texts else ""
     out = good[0]

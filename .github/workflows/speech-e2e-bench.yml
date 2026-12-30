@@ -140,6 +140,9 @@ jobs:
             echo "TINYASR_LIB=$PWD/tinyasr-linux-x64/libtinyasr.so" >> "$GITHUB_ENV"
           fi
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
+      - name: 开跑前自检（这台机器上模型认得对不对）
+        timeout-minutes: 20
+        run: python3 tests/speech_e2e/cpu_canary.py --lang ${{ matrix.lang }} --data data --models models --tiers "${{ needs.plan.outputs.asr_tiers || 'standard,high' }}"
       - name: 识别
         timeout-minutes: 300
         env: { NOISE_BANK: noise, SCENE_BANK: scene, E2E_SMART_CUT: '${{ inputs.smart_cut }}', E2E_EDGE_PAD: '${{ inputs.edge_pad }}', E2E_EDGE_PAD_ALL: '1' }
