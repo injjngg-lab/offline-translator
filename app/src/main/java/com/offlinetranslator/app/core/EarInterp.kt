@@ -65,6 +65,9 @@ class EarFollow(
     /** 这条消息已经交去念的译文（测试和诊断用） */
     fun spokenOf(id: Long): String = said[id]?.toString() ?: ""
 
+    /** 念到哪（只在测试里打日志用）：原文投影念到第几个字、最近那一小段起点和已念译文 */
+    fun debugOf(id: Long): String = pos[id]?.let { "src=${it.src.length} at=${it.at} tr=${it.tr}" } ?: "-"
+
     /**
      * 按屏幕上的消息（旧→新）算出这次要新念的几小段，按顺序返回。
      * 遇到第一条还没定下来的消息就停：后面的要等它念完（顺序不乱、不跳过）。
@@ -143,6 +146,9 @@ class EarFollow(
                     continue
                 }
             }
+            // 译文还是上回念过的那句、原文却换了或变长了（准确版原文先换上来，译文还没重翻）：念完这句只算念过原来那截原文，
+            // 不能把新原文整段记成念过（12-30 模拟器：两遍并成一个气泡时，后半句“并给了他50块冰块”因此一直没念）
+            val staleTr = hasSrc && p.at == a && p.tr.isNotEmpty() && tr == p.tr && proj(q.source) != p.paraSrc
             val start = startIn(p, q, a, b, donePos, hasSrc)
             val stableEnd = (stableJoined - trOff).coerceIn(0, tr.length)
             // 这一小段的译文已经出全了（正文还在流式翻译时不算，见 [Item.streaming]）
@@ -161,18 +167,26 @@ class EarFollow(
             }
             val reached = maxOf(cut, start)
             p.at = a
-            p.paraSrc = proj(q.source)
+            if (!staleTr) p.paraSrc = proj(q.source)   // 译文没重翻时留着念那句时的原文，下一拍还认得出是旧译文
             p.tr = tr.substring(0, reached)
             if (reached >= tr.length && settled) {
                 if (it.final || i < parts.lastIndex) {
                     // 这一小段念完：原文记到它的结尾
-                    p.src = S.substring(0, maxOf(b, donePos))
+                    p.src = S.substring(0, if (staleTr) maxOf(a, donePos) else maxOf(b, donePos))
                     continue
                 }
                 // 开着的消息里最后一段、译文停在句号上念完了：原文可能已经比译文多说了几个词（还没翻进来），
                 // 原文只记到它最后一个句末标点（原来记到原文结尾，译文换了说法时会把那几个词当成念过，漏掉；
                 // 只记到这段开头又会在准确版换说法时把整句再念一遍，模拟器念出字数到 150%）
-                p.src = S.substring(0, maxOf(a + saidUpTo(q.source), donePos).coerceAtMost(S.length))
+                p.src = S.substring(0, (if (staleTr) maxOf(a, donePos) else maxOf(a + saidUpTo(q.source), donePos)).coerceAtMost(S.length))
+                return false
+            }
+            // 正文还在流式翻译、但这一截译文已经念到句末标点（一整句念完了）：原文记到最后一个句末标点，
+            // 准确版换上来、译文换了说法时只补没念过的那截原文。原来记在这段开头，整句又念一遍（12-30 模拟器 144%：
+            // 先念“于是，部落首领叫来了那个男孩。”，接着整段准确版“部落首领叫来了那个男孩，并送给他50块硬币。”从头再念）。
+            // 停在逗号上的半截照旧不算念过（见 [Item.streaming]）
+            if (reached >= tr.length && tr.trimEnd().lastOrNull()?.let { c -> c in SENTENCE_ENDS } == true) {
+                p.src = S.substring(0, (if (staleTr) maxOf(a, donePos) else maxOf(a + saidUpTo(q.source), donePos)).coerceAtMost(S.length))
                 return false
             }
             // 没念完：原文进度不往回退（后面可能有草稿时已经念过的小段，别再念一遍）
@@ -222,6 +236,9 @@ class EarFollow(
     /** 这一小段的译文从哪接着念 */
     private fun startIn(p: Pos, q: Para, a: Int, b: Int, donePos: Int, hasSrc: Boolean): Int {
         val tr = q.translation
+        // 同一处、译文还是念过的那句（准确版原文换上来了，译文还没重翻好）：念过的不再念。
+        // 原来原文换了说法（chief then → chieftain）就当成另一段，按比例退回句读，把“于是，”后面整句又念一遍（12-30 模拟器 154～178%）
+        if (p.at == a && p.tr.isNotEmpty() && tr.startsWith(p.tr)) return p.tr.length
         val same = p.at == a && p.tr.isNotEmpty() && (!hasSrc || proj(q.source).startsWith(p.paraSrc.take(maxOf(1, minOf(p.paraSrc.length, b - a) / 2))))
         if (same) {
             if (tr.startsWith(p.tr)) return p.tr.length
