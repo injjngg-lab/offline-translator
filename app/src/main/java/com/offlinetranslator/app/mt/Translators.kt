@@ -380,7 +380,7 @@ class OfflineTranslator(
         // 有新词热词的句子在高质量档不用（D-001W 云端评测：老挝→中 MiLMMT 翻对 46.7% / 混元带术语 100%，中→老挝 12.0% / 87.6%）；
         // 标准档照旧用它（用户 12-23“感觉对正常对话影响太大了”）；中→老挝高质量档也照旧用它（换混元每句多约 3 秒，用户 12-23“高质量也不能太影响速度”），
         // 老挝→中换混元反而更快（云端同机 860 ms / MiLMMT 1600 ms）
-        if (!menu && !(preferQuality && from == Lang.LO && NewWords.hasHit(piece, from, to)) && ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to in ModelCatalog.MILMMT_ZH_TARGETS && small))) {
+        if (!menu && !(preferQuality && from == Lang.LO && NewWords.hasHit(piece, from, to)) && ((to == Lang.ZH && (from == Lang.LO || com.offlinetranslator.app.lang.Langs.of(from).milmmtWithZh)) || (from == Lang.ZH && (to in ModelCatalog.MILMMT_ZH_TARGETS || com.offlinetranslator.app.lang.Langs.of(to).milmmtWithZh) && small))) {
             val lo = loModel()
             if (lo != 0L) {
                 lastModel = loPath?.let { File(it).name.removeSuffix(".gguf") }
@@ -398,7 +398,7 @@ class OfflineTranslator(
      */
     fun photoRefines(text: String, from: Lang, to: Lang): Boolean {
         if (!PHOTO_FAST || preferFast || fastHandle == 0L || handle == 0L || handle == fastHandle) return false
-        if (from == Lang.LO && to == Lang.ZH && loHandle != 0L) return false
+        if (to == Lang.ZH && (from == Lang.LO || com.offlinetranslator.app.lang.Langs.of(from).milmmtWithZh) && loHandle != 0L) return false
         return SpeechSegmenter.units(text, from.code) > FAST_MAX_UNITS
     }
 
@@ -779,7 +779,9 @@ class OfflineTranslator(
         val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList(), formality = settings.formality)
         for (h in listOf(handle, fastHandle)) if (h != 0L) LlamaBridge.nativeGenerate(h, prompt, 1, null)
         // 中文↔老挝语对话：把老挝语专用模型也先加载、预热（没下载就跳过）
-        if ((from == Lang.ZH && to == Lang.LO) || (from == Lang.LO && to == Lang.ZH)) {
+        // 波斯语、乌尔都语等和中文互译也交给它的（LangModule.milmmtWithZh）同样先加载
+        if ((from == Lang.ZH && to == Lang.LO) || (from == Lang.LO && to == Lang.ZH) ||
+            (Lang.ZH in setOf(from, to) && (com.offlinetranslator.app.lang.Langs.of(from).milmmtWithZh || com.offlinetranslator.app.lang.Langs.of(to).milmmtWithZh))) {
             val lo = loModel()
             if (lo != 0L) LlamaBridge.nativeGenerate(lo, milmmtPrompt("你好", Lang.ZH, Lang.LO), 1, null)
         }

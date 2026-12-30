@@ -193,7 +193,7 @@
  "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用": "Giấy phép mô hình CC-BY-NC 4.0 (cấm dùng thương mại), chỉ dùng cá nhân phi thương mại",
  "成人语境判断：看上下文的小模型": "Nhận biết ngữ cảnh người lớn: mô hình nhỏ đọc theo ngữ cảnh",
  "基础模型 multilingual-e5-small，许可 MIT": "Mô hình gốc multilingual-e5-small, giấy phép MIT",
- "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）": "Dịch ngoại tuyến: chuyên cho tiếng Lào, tiếng Hindi (Xiaomi MiLMMT-46-4B)",
+ "离线翻译：老挝、印地、波斯、乌尔都语专用（小米 MiLMMT-46-4B）": "Dịch ngoại tuyến: chuyên cho tiếng Lào, Hindi, Ba Tư, Urdu (Xiaomi MiLMMT-46-4B)",
  "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher": "Xiaomi MiLMMT-46-4B (giấy phép Gemma 3), lượng tử hóa bởi mradermacher",
  "离线翻译：日语专用小模型（PLaMo 3 Translate 0.8B）": "Dịch ngoại tuyến: mô hình nhỏ chuyên cho tiếng Nhật (PLaMo 3 Translate 0.8B)",
  "Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）": "Preferred Networks PLaMo 3 Translate 0.8B (PLaMo Community License)",

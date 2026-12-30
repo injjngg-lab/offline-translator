@@ -193,7 +193,7 @@
  "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用": "ໃບອະນຸຍາດໂມເດວ CC-BY-NC 4.0 (ຫ້າມໃຊ້ເພື່ອການຄ້າ) ສະເພາະການໃຊ້ສ່ວນຕົວທີ່ບໍ່ແມ່ນການຄ້າ",
  "成人语境判断：看上下文的小模型": "ກວດບໍລິບົດຜູ້ໃຫຍ່: ໂມເດວນ້ອຍທີ່ອ່ານບໍລິບົດ",
  "基础模型 multilingual-e5-small，许可 MIT": "ໂມເດວພື້ນຖານ multilingual-e5-small, ໃບອະນຸຍາດ MIT",
- "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）": "ແປອອບລາຍ: ສະເພາະພາສາລາວ ແລະ ພາສາຮິນດີ (Xiaomi MiLMMT-46-4B)",
+ "离线翻译：老挝、印地、波斯、乌尔都语专用（小米 MiLMMT-46-4B）": "ແປອອບລາຍ: ສະເພາະພາສາລາວ, ຮິນດີ, ເປີເຊຍ ແລະ ອູຣດູ (Xiaomi MiLMMT-46-4B)",
  "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher": "Xiaomi MiLMMT-46-4B (ໃບອະນຸຍາດ Gemma 3), quantize ໂດຍ mradermacher",
  "离线翻译：日语专用小模型（PLaMo 3 Translate 0.8B）": "ແປອອບລາຍ: ໂມເດວນ້ອຍສະເພາະພາສາຍີ່ປຸ່ນ (PLaMo 3 Translate 0.8B)",
  "Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）": "Preferred Networks PLaMo 3 Translate 0.8B (PLaMo Community License)",

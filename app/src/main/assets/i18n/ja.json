@@ -193,7 +193,7 @@
  "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用": "モデルライセンス CC-BY-NC 4.0（商用利用不可）、個人の非商用利用に限ります",
  "成人语境判断：看上下文的小模型": "成人向け文脈の判定：文脈を見る小型モデル",
  "基础模型 multilingual-e5-small，许可 MIT": "ベースモデル multilingual-e5-small、ライセンス MIT",
- "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）": "オフライン翻訳：ラオ語・ヒンディー語専用（Xiaomi MiLMMT-46-4B）",
+ "离线翻译：老挝、印地、波斯、乌尔都语专用（小米 MiLMMT-46-4B）": "オフライン翻訳：ラオ語・ヒンディー語・ペルシャ語・ウルドゥー語専用（Xiaomi MiLMMT-46-4B）",
  "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher": "Xiaomi MiLMMT-46-4B（Gemma 3 ライセンス）、量子化 mradermacher",
  "离线翻译：日语专用小模型（PLaMo 3 Translate 0.8B）": "オフライン翻訳：日本語専用の小型モデル（PLaMo 3 Translate 0.8B）",
  "Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）": "Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）",

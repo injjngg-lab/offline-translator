@@ -21,6 +21,19 @@ class FaModuleTest {
         assertFalse(FaModule.negation.containsMatchIn("من می‌دانم"))
     }
 
+    @Test fun translatesWithChineseByMilmmt() {
+        // 波斯、乌尔都和中文互译交给 MiLMMT（翻译简单测试外→中高 5～7 分），选了就一起下载；土耳其、意大利、孟加拉照旧用混元
+        val mt = com.offlinetranslator.app.model.ModelCatalog
+        for (l in listOf(Lang.FA, Lang.UR)) {
+            assertTrue(Langs.of(l).milmmtWithZh)
+            assertTrue(mt.MT_LO in mt.mtExtraPacksFor(listOf(Lang.ZH, l)))
+        }
+        for (l in listOf(Lang.TR, Lang.IT, Lang.BN, Lang.EN, Lang.JA)) {
+            assertFalse(Langs.of(l).milmmtWithZh)
+            assertFalse(mt.MT_LO in mt.mtExtraPacksFor(listOf(Lang.ZH, l)))
+        }
+    }
+
     @Test fun spokenExamples() {
         assertEquals("صفر", FaSpoken.number(0))
         assertEquals("بیست و یک", FaSpoken.number(21))

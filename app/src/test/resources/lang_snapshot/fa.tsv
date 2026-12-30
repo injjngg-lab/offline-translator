@@ -10,13 +10,13 @@ asr.STANDARD.usableAll	asr-fa-koochik
 asr.STANDARD.usableNone	asr-fa-koochik
 asr.STANDARD.noisy	null
 keep.STANDARD	asr-fa-koochik,asr-lid-whisper-base
-download.STANDARD	asr-fa-koochik,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-fa-mms,tts-zh-xiaoya,turn-zh,vad
+download.STANDARD	asr-fa-koochik,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt,mt-lo,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-fa-mms,tts-zh-xiaoya,turn-zh,vad
 asr.HIGH	asr-fa-koochik
 asr.HIGH.usableAll	asr-fa-koochik
 asr.HIGH.usableNone	asr-fa-koochik
 asr.HIGH.noisy	null
 keep.HIGH	asr-fa-koochik,asr-lid-whisper-base
-download.HIGH	asr-fa-koochik,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-fa-mms,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-fa-koochik,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-lo,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-fa-mms,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-fa-koochik
 tts	tts-fa-mms

@@ -59,6 +59,12 @@ interface LangModule {
      */
     val whisperCodes: Set<String>? get() = null
 
+    /**
+     * 和中文互译交给 MiLMMT-46-4B（ModelCatalog.MT_LO，和老挝语、印地语共用一份）：外→中一律用它，中→外在本来由 1.8B 翻时用它
+     * （和中→印地同一规则）。选了这种语言会一起下载 MiLMMT。没下载或内存紧张时照旧用混元。
+     */
+    val milmmtWithZh: Boolean get() = false
+
     /** Cohere Transcribe 系识别模型的 language 参数（本语言在它支持的语言里、又选了它时填）；null = 公共表 */
     val cohereLang: String? get() = null
 

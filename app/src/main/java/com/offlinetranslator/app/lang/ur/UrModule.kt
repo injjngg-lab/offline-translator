@@ -26,6 +26,9 @@ object UrModule : LangModule {
      */
     override val whisperCodes = setOf("ur", "hi", "pa", "sd")
 
+    /** 翻译简单测试（12-30，口语对话 150 句/方向，COMET）：乌尔都→中 MiLMMT 74.6 / 混元 1.8B 69.7 / 7B 71.5，中→乌尔都 70.6 / 69.7 / 70.2；外→中差距大，交 MiLMMT */
+    override val milmmtWithZh: Boolean get() = true
+
     /** 否定词：نہیں、نہ、مت、کبھی（都是单独的词） */
     override val negation = Regex("(?<![\\p{L}\\p{M}])(?:نہیں|نہ|مت|کبھی)(?![\\p{L}\\p{M}])")
 

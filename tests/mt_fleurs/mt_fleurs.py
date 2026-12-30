@@ -30,15 +30,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 sys.path.insert(0, str(HERE.parent / "speech_e2e"))
-# 12-30 第一拨再扩充语言（土意波孟乌）：App 还没接，prompts.LANGS 里没有，这里只给本工具补上语言名（接 App 时挪进 prompts.py）
-WAVE1_LANGS = {"tr": ("土耳其语", "Turkish"), "it": ("意大利语", "Italian"), "fa": ("波斯语", "Persian"),
-               "bn": ("孟加拉语", "Bengali"), "ur": ("乌尔都语", "Urdu")}
-try:
-    import prompts as _prompts
-    for _k, _v in WAVE1_LANGS.items():
-        _prompts.LANGS.setdefault(_k, _v)
-except Exception:  # noqa  取数作业不装翻译依赖时也能跑
-    pass
+# 12-30 第一拨再扩充语言（土意波孟乌）的语言名已挪进 prompts.LANGS
 
 FLEURS = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "th": "th_th", "lo": "lo_la", "hi": "hi_in",
           "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg", "ru": "ru_ru",

@@ -41,7 +41,12 @@ LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日�
          "lo": ("老挝语", "Lao"), "hi": ("印地语", "Hindi"), "ms": ("马来语", "Malay"),
          "ar": ("阿拉伯语", "Arabic"), "ru": ("俄语", "Russian"),
          "es": ("西班牙语", "Spanish"), "pt": ("葡萄牙语", "Portuguese"), "fr": ("法语", "French"), "de": ("德语", "German"),
-         "id": ("印尼语", "Indonesian"), "tl": ("菲律宾语", "Filipino")}
+         "id": ("印尼语", "Indonesian"), "tl": ("菲律宾语", "Filipino"),
+         # 12-30 第一拨扩充语言
+         "tr": ("土耳其语", "Turkish"), "it": ("意大利语", "Italian"), "fa": ("波斯语", "Persian"),
+         "bn": ("孟加拉语", "Bengali"), "ur": ("乌尔都语", "Urdu")}
+# 和中文互译交给 MiLMMT-46-4B 的语言（App: LangModule.milmmtWithZh，波斯、乌尔都）：外→中一律用它，中→外在主模型是 1.8B 时用它
+MILMMT_WITH_ZH = ("fa", "ur")
 
 
 # E7 说话口气（用户 12-27：设置“说话口气”礼貌（默认）/随意）：中文译成韩语、日语时写进混元提示词，

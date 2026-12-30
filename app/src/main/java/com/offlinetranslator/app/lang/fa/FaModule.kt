@@ -23,6 +23,9 @@ object FaModule : LangModule {
     /** Whisper 判语种：波斯语偶尔被标成普什图语、塔吉克语 */
     override val whisperCodes = setOf("fa", "ps", "tg")
 
+    /** 翻译简单测试（12-30，口语对话 150 句/方向，COMET）：波斯→中 MiLMMT 77.1 / 混元 1.8B 70.4 / 7B 75.1，中→波斯 76.1 / 74.1 / 75.4；外→中差距大，交 MiLMMT */
+    override val milmmtWithZh: Boolean get() = true
+
     /** 识别结果里的阿拉伯写法 ي ك 统一成波斯写法 ی ک（翻译模型、词表按波斯写法认） */
     override fun afterAsr(text: String): String = text.replace('\u064A', '\u06CC').replace('\u0643', '\u06A9')
 

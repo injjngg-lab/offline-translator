@@ -876,7 +876,7 @@ object ModelCatalog {
      * D-011L 起中→印地也用它（[MILMMT_ZH_TARGETS]），选了印地语同样下载。
      */
     val MT_LO = ModelPack(
-        "mt-lo", trKey("离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）"), 2490,
+        "mt-lo", trKey("离线翻译：老挝、印地、波斯、乌尔都语专用（小米 MiLMMT-46-4B）"), 2490,
         listOf(RemoteFile("https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf", false, "mt-lo-milmmt46-4b-q4km.gguf")),
         noteZh = trKey("小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher"),
     )
@@ -1003,7 +1003,7 @@ object ModelCatalog {
 
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有日语和中文时加 PLaMo；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
-        if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)
+        if (langs.any { it in MILMMT_ZH_TARGETS || com.offlinetranslator.app.lang.Langs.of(it).milmmtWithZh }) add(MT_LO)
         if (langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in PLAMO_DIRECTIONS } }) add(MT_PLAMO)
         if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX_BASE)
         // 成人口语微调版只翻成人句：只有含成人句交给它的方向（或用户可打开的中→英快模型）时才下载
