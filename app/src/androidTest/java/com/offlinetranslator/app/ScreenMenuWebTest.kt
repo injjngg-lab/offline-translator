@@ -92,6 +92,18 @@ class ScreenMenuWebTest {
         return ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }.trim()
     }
 
+    /** 现在系统焦点在哪个窗口（排查测试页拿不到焦点用） */
+    private fun focusInfo(): String = shell("dumpsys window displays").lines()
+        .filter { "mCurrentFocus" in it || "mFocusedApp" in it }.joinToString(" | ") { it.trim() }
+
+    /** 点亮屏幕、解锁、关掉系统弹窗（模拟器刚开机常有“某某没有响应”） */
+    private fun clearSystemDialogs() {
+        shell("input keyevent KEYCODE_WAKEUP")
+        shell("wm dismiss-keyguard")
+        shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
+        Thread.sleep(500)
+    }
+
     private fun waitUntil(ms: Long, cond: () -> Boolean): Boolean {
         val end = SystemClock.elapsedRealtime() + ms
         while (!cond()) {
@@ -108,6 +120,7 @@ class ScreenMenuWebTest {
         prevServices = shell("settings get secure enabled_accessibility_services").let { if (it == "null") "" else it }
         shell("settings put secure enabled_accessibility_services ${app.packageName}/${ScreenTranslateService::class.java.name}")
         shell("settings put secure accessibility_enabled 1")
+        clearSystemDialogs()
         assertTrue("无障碍服务没连上", waitUntil(15000) { ScreenTranslate.state.value.connected })
         // 测试页放在调试包里，包名和本 App 一样，要放开“本 App 不翻”这条
         ScreenTranslate.allowSelf = true
@@ -129,7 +142,14 @@ class ScreenMenuWebTest {
         WebMenuActivity.current?.let { return it }
         // 用测试框架的 startActivitySync：App 自己在后台时用 context.startActivity 会被安卓“后台不许开页面”拦掉
         inst.startActivitySync(Intent(app, WebMenuActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        assertTrue("网页测试页没打开", waitUntil(10000) { WebMenuActivity.current?.hasWindowFocus() == true })
+        var focused = waitUntil(10000) { WebMenuActivity.current?.hasWindowFocus() == true }
+        if (!focused) {
+            // 拿不到焦点多半是系统弹窗（某某没有响应）或锁屏挡着：记下当前焦点窗口，关掉系统弹窗再等一会儿
+            log("测试页没拿到焦点：页面=${WebMenuActivity.current != null}，${focusInfo()}")
+            clearSystemDialogs()
+            focused = waitUntil(8000) { WebMenuActivity.current?.hasWindowFocus() == true }
+        }
+        assertTrue("网页测试页没打开（页面=${WebMenuActivity.current != null}，${focusInfo()}）", focused)
         return WebMenuActivity.current!!
     }
 
