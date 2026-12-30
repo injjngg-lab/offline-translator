@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-30 19:18 | speech-e2e | [bench-nl2-small-mt-report.md](speech-e2e/bench-nl2-small-mt-report.md) | 报告 | 15 KB |
+| 2026-12-30 19:18 | speech-e2e | [bench-nl2-small-mt-summary.json](speech-e2e/bench-nl2-small-mt-summary.json) | 汇总 | 9 KB |
 | 2026-12-30 18:52 | speech-e2e | [cand-mt-rows-th.jsonl.gz](speech-e2e/cand-mt-rows-th.jsonl.gz) | 记录 | 786 KB |
 | 2026-12-30 18:52 | speech-e2e | [cand-mt-th.json](speech-e2e/cand-mt-th.json) | 记录 | 0 KB |
 | 2026-12-30 18:52 | speech-e2e | [cand-mt-th.md](speech-e2e/cand-mt-th.md) | 记录 | 5 KB |
