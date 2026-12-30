@@ -71,3 +71,50 @@ ms grope: raba tetek ⊃ tetek
 ms grope: picit tetek ⊃ tetek
 ar erection: زبي واقف ⊃ زبي
 ar grope: يتحرش باللمس ⊃ يتحرش
+ru get_hard: хуй встал ⊃ хуй
+ru get_hard: встал хуй ⊃ хуй
+ru get_hard: хуй стоит ⊃ хуй
+ru horny: хочу секса ⊃ секса
+ru horny: хочется секса ⊃ секса
+ru horny: хочу трахаться ⊃ трахаться
+ru horny: хочется трахаться ⊃ трахаться
+es doggy: follar a cuatro patas ⊃ follar
+es grope: tocarle las tetas ⊃ tetas
+es grope: tocar las tetas ⊃ tetas
+es grope: agarrarle las tetas ⊃ tetas
+es grope: tocarle los pechos ⊃ pechos
+pt get_hard: ficar de pau duro ⊃ pau duro
+pt get_hard: fiquei de pau duro ⊃ pau duro
+pt get_hard: ficou de pau duro ⊃ pau duro
+pt get_hard: tô de pau duro ⊃ pau duro
+pt get_hard: to de pau duro ⊃ pau duro
+pt get_hard: me deixa de pau duro ⊃ pau duro
+pt get_hard: me deixou de pau duro ⊃ pau duro
+pt doggy: fode de quatro ⊃ fode
+pt grope: pegar nos peitos ⊃ peitos
+pt grope: apertar os peitos ⊃ peitos
+fr lick: lécher la bite ⊃ bite
+de get_hard: einen steifen bekommen ⊃ einen steifen
+de get_hard: einen steifen kriegen ⊃ einen steifen
+de get_hard: hab einen steifen ⊃ einen steifen
+de get_hard: habe einen steifen ⊃ einen steifen
+de doggy: von hinten ficken ⊃ ficken
+de grope: an die titten fassen ⊃ titten
+de grope: an die brüste fassen ⊃ brüste
+id erection: ngaceng banget ⊃ ngaceng
+id get_hard: udah ngaceng ⊃ ngaceng
+id get_hard: jadi ngaceng ⊃ ngaceng
+id get_hard: bikin ngaceng ⊃ ngaceng
+id get_hard: kontolku keras ⊃ kontolku
+id get_hard: kontolnya keras ⊃ kontolnya
+id doggy: gaya anjing ⊃ anjing
+id doggy: gaya nungging ⊃ nungging
+id grope: remas toket ⊃ toket
+id grope: remes toket ⊃ toket
+id grope: diremas toketnya ⊃ toketnya
+tl erection: tigas ng titi ⊃ titi
+tl get_hard: nag-boner ⊃ boner
+tl horny: libog na libog ⊃ libog
+tl doggy: kinantot nang patuwad ⊃ kinantot
+tl grope: lamasin ang suso ⊃ suso
+tl grope: nilamas ang suso ⊃ suso

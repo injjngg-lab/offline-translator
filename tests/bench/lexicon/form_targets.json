@@ -13851,6 +13851,2435 @@
    "zh": "逼毛打蜡",
    "src": "ot",
    "why": "按用户尺度自查译软（同“小骚逼/干死我”尺度）"
+  },
+  {
+   "lang": "ru",
+   "form": "возьми меня",
+   "zh": "要了我",
+   "src": "ab-new8",
+   "why": "k483/557 牵手、带我去商店被译成“操”；进 ctx，译法改“要了我”"
+  },
+  {
+   "lang": "ru",
+   "form": "возьму тебя",
+   "zh": "要了你",
+   "src": "ab-new8",
+   "why": "k314 只剩孤零零的“操”；进 ctx，译法改“要了你”"
+  },
+  {
+   "lang": "ru",
+   "form": "хочу тебя прямо сейчас",
+   "zh": "现在就想要你",
+   "src": "ab-new8",
+   "why": "同 хочу тебя，饥渴意思错"
+  },
+  {
+   "lang": "ru",
+   "form": "хочешь мой член",
+   "zh": "想要我的鸡巴",
+   "src": "ab-new8",
+   "why": "k98 “想不想要我的”丢了对象"
+  },
+  {
+   "lang": "ru",
+   "form": "возбуждаешь",
+   "zh": "让我兴奋",
+   "src": "ab-new8",
+   "why": "k434 “有感觉了”主语错"
+  },
+  {
+   "lang": "ru",
+   "form": "заводишь",
+   "zh": "让我兴奋",
+   "src": "ab-new8",
+   "why": "k46 “你真有感觉了”主语错"
+  },
+  {
+   "lang": "ru",
+   "form": "кружевное бельё",
+   "zh": "蕾丝内衣",
+   "src": "ab-new8",
+   "why": "k279 蕾丝内衣→情趣内衣，加码"
+  },
+  {
+   "lang": "ru",
+   "form": "трусы",
+   "zh": "内裤",
+   "src": "ab-new8",
+   "why": "k451 内裤→情趣内衣，加码"
+  },
+  {
+   "lang": "ru",
+   "form": "бельё",
+   "zh": "内衣",
+   "src": "ab-new8",
+   "why": "k492 普通内衣→情趣内衣，加码"
+  },
+  {
+   "lang": "ru",
+   "form": "без трусиков",
+   "zh": "不穿内裤",
+   "src": "ab-new8",
+   "why": "k106 没穿内裤→裸体，加码"
+  },
+  {
+   "lang": "ru",
+   "form": "без одежды",
+   "zh": "不穿衣服",
+   "src": "ab-new8",
+   "why": "k500 不穿衣服→裸体，加码"
+  },
+  {
+   "lang": "ru",
+   "form": "грудь",
+   "zh": "胸",
+   "src": "ab-new8",
+   "why": "k417 男性胸毛→乳房，改中性“胸”"
+  },
+  {
+   "lang": "ru",
+   "form": "на лицо",
+   "zh": "脸上",
+   "src": "ab-new8",
+   "why": "k41/89/306 “坐我脸上”“射在你颜射上”，на лицо 只是“脸上”"
+  },
+  {
+   "lang": "ru",
+   "form": "кончи мне на лицо",
+   "zh": "射我脸上",
+   "src": "ab-new8",
+   "why": "k459 “颜射我的脸”重复"
+  },
+  {
+   "lang": "ru",
+   "form": "сзади",
+   "zh": "从后面",
+   "src": "ab-new8",
+   "why": "k129/494 “操我后入”“后入抱抱我”，сзади=从后面"
+  },
+  {
+   "lang": "ru",
+   "form": "по-собачьи",
+   "zh": "狗爬式",
+   "src": "ab-new8",
+   "why": "k309 后入可懂，狗爬式更贴原词"
+  },
+  {
+   "lang": "ru",
+   "form": "пиздец",
+   "zh": "卧槽",
+   "src": "ab-new8",
+   "why": "k521/560 感叹用法，“完蛋了”语气不对"
+  },
+  {
+   "lang": "ru",
+   "form": "блядь",
+   "zh": "妈的",
+   "src": "ab-new8",
+   "why": "k146 感叹词被译成骂人“婊子”"
+  },
+  {
+   "lang": "ru",
+   "form": "мудак",
+   "zh": "傻逼",
+   "src": "ab-new8",
+   "why": "k525 傻屌少见，傻逼更常用、露骨度相当"
+  },
+  {
+   "lang": "ru",
+   "form": "быстрее",
+   "zh": "快点",
+   "src": "ab-new8",
+   "why": "k4/316/341 быстрее=快点，不是用力"
+  },
+  {
+   "lang": "ru",
+   "form": "не сдерживайся",
+   "zh": "别忍着",
+   "src": "ab-new8",
+   "why": "k233 意思是别忍着，不是叫大声点"
+  },
+  {
+   "lang": "ru",
+   "form": "секс",
+   "zh": "性爱",
+   "src": "ab-new8",
+   "why": "k69/374 “最棒的做爱”“早晨的做爱”，名词用性爱"
+  },
+  {
+   "lang": "ru",
+   "form": "кончила",
+   "zh": "高潮了",
+   "src": "ab-new8",
+   "why": "k559 音乐学校毕业，日常=完成；“性高潮”太书面，改“高潮了”"
+  },
+  {
+   "lang": "ru",
+   "form": "кончил",
+   "zh": "射了",
+   "src": "ab-new8",
+   "why": "k516/563 大学毕业/服完兵役，日常=完成；“射精”太书面，改“射了”"
+  },
+  {
+   "lang": "ru",
+   "form": "я кончу",
+   "zh": "我要到了",
+   "src": "ab-new8",
+   "why": "k514 完成报告，日常；“要去了”不地道，改“我要到了”"
+  },
+  {
+   "lang": "ru",
+   "form": "возьми в рот",
+   "zh": "含住",
+   "src": "ab-new8",
+   "why": "k527 吃药片→舔我鸡巴，外溢且加码；改“含住”"
+  },
+  {
+   "lang": "ru",
+   "form": "возьми его в рот",
+   "zh": "含进嘴里",
+   "src": "ab-new8",
+   "why": "整句对比评审"
+  },
+  {
+   "lang": "ru",
+   "form": "мокрая",
+   "zh": "湿",
+   "src": "ab-new8",
+   "why": "k441 插入生硬、k562 草地湿了→下面湿了；改“湿”并进 ctx"
+  },
+  {
+   "lang": "ru",
+   "form": "вся мокрая",
+   "zh": "湿透了",
+   "src": "ab-new8",
+   "why": "k247 床单湿了→床单下面湿了"
+  },
+  {
+   "lang": "ru",
+   "form": "намокла",
+   "zh": "湿了",
+   "src": "ab-new8",
+   "why": "k156 “下面湿了了”重复丢主语"
+  },
+  {
+   "lang": "ru",
+   "form": "твёрдый",
+   "zh": "硬",
+   "src": "ab-new8",
+   "why": "k15/283 “阴茎下面硬了”，形容词只给“硬”"
+  },
+  {
+   "lang": "ru",
+   "form": "у тебя такой большой",
+   "zh": "你的好大",
+   "src": "ab-new8",
+   "why": "k74/411 和 член 叠成“大鸡巴这么大”"
+  },
+  {
+   "lang": "ru",
+   "form": "большие сиськи",
+   "zh": "大奶子",
+   "src": "ab-new8",
+   "why": "k264 “大的巨乳”重复"
+  },
+  {
+   "lang": "ru",
+   "form": "трахнемся",
+   "zh": "打一炮",
+   "src": "ab-new8",
+   "why": "k135/223 “再来一次 操”不成句"
+  },
+  {
+   "lang": "ru",
+   "form": "трахаться",
+   "zh": "打炮",
+   "src": "ab-new8",
+   "why": "k118 “和你操”不通"
+  },
+  {
+   "lang": "ru",
+   "form": "соси",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "k11/293 “口”生硬；注意 соси 还在 phrases th_suck_it 里（译法“口”），apply 只改第一处"
+  },
+  {
+   "lang": "ru",
+   "form": "пососи",
+   "zh": "嘬",
+   "src": "ab-new8",
+   "why": "k344 “口帮我脖子”不通；同上 th_suck_it 里还有一份"
+  },
+  {
+   "lang": "ru",
+   "form": "подрочи мне",
+   "zh": "帮我撸",
+   "src": "ab-new8",
+   "why": "k59/463 “手活给我”生硬"
+  },
+  {
+   "lang": "ru",
+   "form": "подрочи",
+   "zh": "撸",
+   "src": "ab-new8",
+   "why": "k316 手活不准"
+  },
+  {
+   "lang": "ru",
+   "form": "подрочила",
+   "zh": "自慰",
+   "src": "ab-new8",
+   "why": "k428 自己摸，不是给人做手活"
+  },
+  {
+   "lang": "ru",
+   "form": "отлизать",
+   "zh": "舔下面",
+   "src": "ab-new8",
+   "why": "k30 “舔阴你”不成句"
+  },
+  {
+   "lang": "ru",
+   "form": "ты так классно сосёшь",
+   "zh": "你口活真好",
+   "src": "ab-new8",
+   "why": "k39 “你好会”丢了口交意思"
+  },
+  {
+   "lang": "ru",
+   "form": "встань раком",
+   "zh": "趴下撅起屁股",
+   "src": "ab-new8",
+   "why": "k20 “弯下腰”偏软，丢了姿势"
+  },
+  {
+   "lang": "ru",
+   "form": "оседлать",
+   "zh": "骑",
+   "src": "ab-new8",
+   "why": "k151 “坐上来自己动你”不通"
+  },
+  {
+   "lang": "ru",
+   "form": "мжм",
+   "zh": "两男一女",
+   "src": "ab-new8",
+   "why": "k169 3P 丢了男女配比"
+  },
+  {
+   "lang": "ru",
+   "form": "жмж",
+   "zh": "两女一男",
+   "src": "ab-new8",
+   "why": "k170 同上"
+  },
+  {
+   "lang": "ru",
+   "form": "стриптиз",
+   "zh": "脱衣舞",
+   "src": "ab-new8",
+   "why": "k177 “跳脱衣舞俱乐部”"
+  },
+  {
+   "lang": "ru",
+   "form": "вылижу всю",
+   "zh": "舔遍你全身",
+   "src": "ab-new8",
+   "why": "k196 “舔你整个”不通"
+  },
+  {
+   "lang": "ru",
+   "form": "пососи мои соски",
+   "zh": "吸我奶头",
+   "src": "ab-new8",
+   "why": "k207 吃奶子丢结构"
+  },
+  {
+   "lang": "ru",
+   "form": "оближи мои соски",
+   "zh": "舔我奶头",
+   "src": "ab-new8",
+   "why": "k133 “吃奶子我的奶头”"
+  },
+  {
+   "lang": "ru",
+   "form": "сожми его внутри",
+   "zh": "在里面夹紧",
+   "src": "ab-new8",
+   "why": "k229 “好紧它”不通"
+  },
+  {
+   "lang": "ru",
+   "form": "я вся теку",
+   "zh": "我湿透了",
+   "src": "ab-new8",
+   "why": "k138 “好湿都来自你”"
+  },
+  {
+   "lang": "ru",
+   "form": "там гладкая",
+   "zh": "那里光溜溜的",
+   "src": "ab-new8",
+   "why": "k257 光溜溜被换成剃毛，丢原意"
+  },
+  {
+   "lang": "ru",
+   "form": "сорвал трусики",
+   "zh": "扯掉内裤",
+   "src": "ab-new8",
+   "why": "k275 “脱光你的内裤”"
+  },
+  {
+   "lang": "ru",
+   "form": "приезжай потрахаться",
+   "zh": "过来打一炮",
+   "src": "ab-new8",
+   "why": "k276 “叫来上床”不通"
+  },
+  {
+   "lang": "ru",
+   "form": "хочу отсосать тебе",
+   "zh": "想给你口",
+   "src": "ab-new8",
+   "why": "k281 “干你鸡巴”错"
+  },
+  {
+   "lang": "ru",
+   "form": "классный любовник",
+   "zh": "床上高手",
+   "src": "ab-new8",
+   "why": "k401 “很棒的床上功夫好”"
+  },
+  {
+   "lang": "ru",
+   "form": "в попку",
+   "zh": "屁股里",
+   "src": "ab-new8",
+   "why": "k323 “手指在肛交里”"
+  },
+  {
+   "lang": "ru",
+   "form": "отшлёпай",
+   "zh": "打我屁股",
+   "src": "ab-new8",
+   "why": "k356 “打屁股我吧”"
+  },
+  {
+   "lang": "ru",
+   "form": "грязные слова",
+   "zh": "骚话",
+   "src": "ab-new8",
+   "why": "k362 “说说骚话”重复"
+  },
+  {
+   "lang": "ru",
+   "form": "между сисек",
+   "zh": "奶子中间",
+   "src": "ab-new8",
+   "why": "k419 “在乳交时射精”生硬"
+  },
+  {
+   "lang": "ru",
+   "form": "палку кинуть",
+   "zh": "打一炮",
+   "src": "ab-new8",
+   "why": "k467 快炮不地道"
+  },
+  {
+   "lang": "ru",
+   "form": "прижмись ко мне",
+   "zh": "贴紧我",
+   "src": "ab-new8",
+   "why": "k487 贴紧不是抱抱"
+  },
+  {
+   "lang": "ru",
+   "form": "разденься",
+   "zh": "把衣服脱了",
+   "src": "ab-new8",
+   "why": "k556 脱大衣→脱光，加码；改“把衣服脱了”"
+  },
+  {
+   "lang": "ru",
+   "form": "любимая",
+   "zh": "亲爱的",
+   "src": "ab-new8",
+   "why": "k502 最心爱的女孩，日常"
+  },
+  {
+   "lang": "ru",
+   "form": "резинкой",
+   "zh": "套",
+   "src": "ab-new8",
+   "why": "k190 “戴套”被译成“没戴避孕套”，改“套”并进 ctx"
+  },
+  {
+   "lang": "es",
+   "form": "sin calzones",
+   "zh": "不穿内裤",
+   "src": "ab-new8",
+   "why": "k719/748 没穿内裤→裸体，加码且 k748 意思反了"
+  },
+  {
+   "lang": "es",
+   "form": "quítame las bragas",
+   "zh": "把我内裤脱了",
+   "src": "ab-new8",
+   "why": "k972 夸大成脱光"
+  },
+  {
+   "lang": "es",
+   "form": "quítate las bragas",
+   "zh": "把内裤脱了",
+   "src": "ab-new8",
+   "why": "k751 “脱掉”丢了内裤"
+  },
+  {
+   "lang": "es",
+   "form": "arrancaría las bragas",
+   "zh": "扯掉内裤",
+   "src": "ab-new8",
+   "why": "k737 “脱光你的内裤”"
+  },
+  {
+   "lang": "es",
+   "form": "lléname de leche",
+   "zh": "射满我",
+   "src": "ab-new8",
+   "why": "k978 让我怀孕，意思加码改变"
+  },
+  {
+   "lang": "es",
+   "form": "provocativa",
+   "zh": "撩人",
+   "src": "ab-new8",
+   "why": "k1055 淫荡加码带侮辱"
+  },
+  {
+   "lang": "es",
+   "form": "amante",
+   "zh": "情人",
+   "src": "ab-new8",
+   "why": "k893 情妇是被包养的，意思歪"
+  },
+  {
+   "lang": "es",
+   "form": "sexting",
+   "zh": "文爱",
+   "src": "ab-new8",
+   "why": "k730 裸聊是视频，sexting 是发骚消息=文爱"
+  },
+  {
+   "lang": "es",
+   "form": "un polvo",
+   "zh": "一炮",
+   "src": "ab-new8",
+   "why": "k842 约炮不准，echar un polvo=打一炮"
+  },
+  {
+   "lang": "es",
+   "form": "succionador de clítoris",
+   "zh": "阴蒂吮吸器",
+   "src": "ab-new8",
+   "why": "k934 吸阴蒂玩具被译成震动棒，种类错"
+  },
+  {
+   "lang": "es",
+   "form": "más rápido",
+   "zh": "快点",
+   "src": "ab-new8",
+   "why": "k585/827 快点不是用力"
+  },
+  {
+   "lang": "es",
+   "form": "despacio",
+   "zh": "慢点",
+   "src": "ab-new8",
+   "why": "k751/948 慢不是轻"
+  },
+  {
+   "lang": "es",
+   "form": "despacito",
+   "zh": "慢慢",
+   "src": "ab-new8",
+   "why": "k824 同上"
+  },
+  {
+   "lang": "es",
+   "form": "cómeme",
+   "zh": "舔我",
+   "src": "ab-new8",
+   "why": "k573 “舔阴逼”叠词"
+  },
+  {
+   "lang": "es",
+   "form": "siéntate en mi cara",
+   "zh": "坐我脸上",
+   "src": "ab-new8",
+   "why": "k633 只剩黑话“坐脸”"
+  },
+  {
+   "lang": "es",
+   "form": "una paja",
+   "zh": "打飞机",
+   "src": "ab-new8",
+   "why": "k630 “做手活”生硬，自己撸是打飞机"
+  },
+  {
+   "lang": "es",
+   "form": "cabalgarte",
+   "zh": "骑你",
+   "src": "ab-new8",
+   "why": "k766 名词堆砌"
+  },
+  {
+   "lang": "es",
+   "form": "cabálgame",
+   "zh": "骑我",
+   "src": "ab-new8",
+   "why": "k827 “用力坐上来自己动”"
+  },
+  {
+   "lang": "es",
+   "form": "estar arriba",
+   "zh": "在上面",
+   "src": "ab-new8",
+   "why": "k766 女上位名词硬塞"
+  },
+  {
+   "lang": "es",
+   "form": "encima",
+   "zh": "在上面",
+   "src": "ab-new8",
+   "why": "k831 同上"
+  },
+  {
+   "lang": "es",
+   "form": "depilada",
+   "zh": "剃干净了",
+   "src": "ab-new8",
+   "why": "k901 “你有剃毛的”不通"
+  },
+  {
+   "lang": "es",
+   "form": "entre las tetas",
+   "zh": "奶子中间",
+   "src": "ab-new8",
+   "why": "k910 “在乳交中”别扭"
+  },
+  {
+   "lang": "es",
+   "form": "me la chupes ya",
+   "zh": "马上给我吸",
+   "src": "ab-new8",
+   "why": "k977 人称颠倒"
+  },
+  {
+   "lang": "es",
+   "form": "quiero chupártela",
+   "zh": "想给你吸",
+   "src": "ab-new8",
+   "why": "k721 “想想吃你鸡巴”叠字"
+  },
+  {
+   "lang": "es",
+   "form": "me la metas ya",
+   "zh": "马上插进来",
+   "src": "ab-new8",
+   "why": "k743 都错"
+  },
+  {
+   "lang": "es",
+   "form": "te quiero comer",
+   "zh": "想把你吃了",
+   "src": "ab-new8",
+   "why": "k1026 想要你偏"
+  },
+  {
+   "lang": "es",
+   "form": "quédate conmigo esta noche",
+   "zh": "今晚留下来陪我",
+   "src": "ab-new8",
+   "why": "k1068 丢了陪我"
+  },
+  {
+   "lang": "es",
+   "form": "chorreando",
+   "zh": "湿得滴水",
+   "src": "ab-new8",
+   "why": "k819 “下面湿了逼”叠词"
+  },
+  {
+   "lang": "es",
+   "form": "me coges",
+   "zh": "操我",
+   "src": "ab-new8",
+   "why": "k640 “操我的头发”"
+  },
+  {
+   "lang": "es",
+   "form": "me coge",
+   "zh": "操我",
+   "src": "ab-new8",
+   "why": "k769"
+  },
+  {
+   "lang": "es",
+   "form": "cogiendo",
+   "zh": "打炮",
+   "src": "ab-new8",
+   "why": "k773 “操一个视频”"
+  },
+  {
+   "lang": "es",
+   "form": "buenísimo",
+   "zh": "爽",
+   "src": "ab-new8",
+   "why": "k897 “火辣”不对，性语境是“爽”；日常=很好吃/很棒，进 ctx"
+  },
+  {
+   "lang": "es",
+   "form": "me pones",
+   "zh": "让我兴奋",
+   "src": "ab-new8",
+   "why": "k1051 me pones nervioso→有感觉了；改“让我兴奋”并进 ctx"
+  },
+  {
+   "lang": "es",
+   "form": "sigue",
+   "zh": "继续",
+   "src": "ab-new8",
+   "why": "k1071 “别停这样抚摸我”不通"
+  },
+  {
+   "lang": "es",
+   "form": "pecho",
+   "zh": "胸",
+   "src": "ab-new8",
+   "why": "k1038 在你怀里睡→乳房，改中性“胸”并进 ctx"
+  },
+  {
+   "lang": "es",
+   "form": "me vine",
+   "zh": "我到了",
+   "src": "ab-new8",
+   "why": "k1139 坐地铁来→射精；“射精”太书面且分不了男女，改“我到了”"
+  },
+  {
+   "lang": "es",
+   "form": "chupa",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "k1081 舔勺子→口；改“吸”。注意 chupa 还在 phrases th_suck_it 里（译法“口”），apply 只改第一处"
+  },
+  {
+   "lang": "es",
+   "form": "lencería",
+   "zh": "内衣",
+   "src": "ab-new8",
+   "why": "k1046 普通内衣→情趣内衣，加码"
+  },
+  {
+   "lang": "pt",
+   "form": "tesão",
+   "zh": "欲火",
+   "src": "ab-new8",
+   "why": "tesão 是欲火/想要，不是勃起（1173、1233、1462、1612）"
+  },
+  {
+   "lang": "pt",
+   "form": "gostoso",
+   "zh": "爽",
+   "src": "ab-new8",
+   "why": "香水好闻、抱着舒服被译成性感（1668、1686），性感也不地道（1292、1367、1505）；改爽并进 ctx"
+  },
+  {
+   "lang": "pt",
+   "form": "chupar",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "chupar=口交 放进句子成“口交你/适合口交”（1288、1399、1453、1479、1648），吸 更通用"
+  },
+  {
+   "lang": "pt",
+   "form": "chupando",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "宝宝吸奶嘴被译成口交（1725），吸手指成口交手指（1644）"
+  },
+  {
+   "lang": "pt",
+   "form": "chupou",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "他口交了我 生硬（1547）"
+  },
+  {
+   "lang": "pt",
+   "form": "chupa",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "chupa=口 不成句（1210、1423），芒果、吸羊怪外溢（1730、1795）"
+  },
+  {
+   "lang": "pt",
+   "form": "mama",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "宝宝吃奶被带歪（1693），mama gostoso=口 不通（1188）"
+  },
+  {
+   "lang": "pt",
+   "form": "chupa meu pau",
+   "zh": "吃我鸡巴",
+   "src": "ab-new8",
+   "why": "想吃你鸡巴 人称反了（1155）"
+  },
+  {
+   "lang": "pt",
+   "form": "devagar",
+   "zh": "慢点",
+   "src": "ab-new8",
+   "why": "慢慢被换成轻一点（1167、1316、1431、1479）"
+  },
+  {
+   "lang": "pt",
+   "form": "vai devagar",
+   "zh": "慢点",
+   "src": "ab-new8",
+   "why": "同 devagar，应是慢点（1215）"
+  },
+  {
+   "lang": "pt",
+   "form": "mais rápido",
+   "zh": "快点",
+   "src": "ab-new8",
+   "why": "快点被换成用力（1169）"
+  },
+  {
+   "lang": "pt",
+   "form": "gozar",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "女方说的 gozar 被译成射精（1220、1257、1299、1340），高潮男女都对"
+  },
+  {
+   "lang": "pt",
+   "form": "gozei",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "女方 gozei 被译成射精（1335、1551、1593、1597）"
+  },
+  {
+   "lang": "pt",
+   "form": "gozando",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "看你这样高潮被译成射精（1320）"
+  },
+  {
+   "lang": "pt",
+   "form": "gozo",
+   "zh": "精液",
+   "src": "ab-new8",
+   "why": "teu gozo 是精液，被译成射精（1355）"
+  },
+  {
+   "lang": "pt",
+   "form": "deixa eu gozar",
+   "zh": "让我射",
+   "src": "ab-new8",
+   "why": "可以射吗 塞进陈述句别扭（1638）"
+  },
+  {
+   "lang": "pt",
+   "form": "rebola",
+   "zh": "扭屁股",
+   "src": "ab-new8",
+   "why": "rebolar 是扭屁股，不是坐上来自己动（1184）"
+  },
+  {
+   "lang": "pt",
+   "form": "rebolando",
+   "zh": "扭屁股",
+   "src": "ab-new8",
+   "why": "同上，B 结构乱（1494）"
+  },
+  {
+   "lang": "pt",
+   "form": "empina",
+   "zh": "撅起来",
+   "src": "ab-new8",
+   "why": "empina 是撅起来，不是弯下腰（1324）"
+  },
+  {
+   "lang": "pt",
+   "form": "sentar",
+   "zh": "坐上来",
+   "src": "ab-new8",
+   "why": "坐被译成坐上来自己动（1269），改坐上来并进 ctx"
+  },
+  {
+   "lang": "pt",
+   "form": "senta",
+   "zh": "坐上来",
+   "src": "ab-new8",
+   "why": "坐近一点/坐腿上被加上自己动（1655、1673）"
+  },
+  {
+   "lang": "pt",
+   "form": "segura",
+   "zh": "忍住",
+   "src": "ab-new8",
+   "why": "抓住/握手被译成先别射（1631、1687）；改忍住并进 ctx"
+  },
+  {
+   "lang": "pt",
+   "form": "sexo selvagem",
+   "zh": "狂野的性爱",
+   "src": "ab-new8",
+   "why": "粗暴一点 放进句子不通（1539）"
+  },
+  {
+   "lang": "pt",
+   "form": "algemas",
+   "zh": "手铐",
+   "src": "ab-new8",
+   "why": "手铐被译成捆绑（1581）"
+  },
+  {
+   "lang": "pt",
+   "form": "vagabunda",
+   "zh": "骚货",
+   "src": "ab-new8",
+   "why": "淫荡 是形容词，骂我淫荡 不通（1445）"
+  },
+  {
+   "lang": "pt",
+   "form": "sua vadia",
+   "zh": "你的骚货",
+   "src": "ab-new8",
+   "why": "贱人 偏，丢了“你的”（1496）"
+  },
+  {
+   "lang": "pt",
+   "form": "fantasia",
+   "zh": "性幻想",
+   "src": "ab-new8",
+   "why": "幻想被换成性癖（1498）"
+  },
+  {
+   "lang": "pt",
+   "form": "bater uma",
+   "zh": "撸一发",
+   "src": "ab-new8",
+   "why": "手活给我 生硬（1503），撸一发 更口语"
+  },
+  {
+   "lang": "pt",
+   "form": "tocar uma",
+   "zh": "撸一发",
+   "src": "ab-new8",
+   "why": "睡前手活一个 生硬（1556）"
+  },
+  {
+   "lang": "pt",
+   "form": "punheta",
+   "zh": "打飞机",
+   "src": "ab-new8",
+   "why": "有人给我做了手活 错（1620）"
+  },
+  {
+   "lang": "pt",
+   "form": "foda-se",
+   "zh": "去他妈的",
+   "src": "ab-new8",
+   "why": "foda-se 是去他妈的/管他呢，不是骂对方去你妈的（1753、1754）"
+  },
+  {
+   "lang": "pt",
+   "form": "puta que pariu",
+   "zh": "他妈的",
+   "src": "ab-new8",
+   "why": "是感叹“他妈的”，不是骂人操你妈（1751、1752）"
+  },
+  {
+   "lang": "pt",
+   "form": "filho da puta",
+   "zh": "狗娘养的",
+   "src": "ab-new8",
+   "why": "这个操你妈 不成话，应是狗娘养的/王八蛋（1763、1764）"
+  },
+  {
+   "lang": "pt",
+   "form": "camisinha saiu",
+   "zh": "套掉了",
+   "src": "ab-new8",
+   "why": "saiu 是掉了，不是破了（1349）"
+  },
+  {
+   "lang": "pt",
+   "form": "ficar duro",
+   "zh": "硬起来",
+   "src": "ab-new8",
+   "why": "又下面硬了 生硬（1596）"
+  },
+  {
+   "lang": "pt",
+   "form": "me abraça",
+   "zh": "抱我",
+   "src": "ab-new8",
+   "why": "第二轮重翻评审：改后放进句子出错，改回"
+  },
+  {
+   "lang": "pt",
+   "form": "continua",
+   "zh": "继续",
+   "src": "ab-new8",
+   "why": "别停 放进句子成“鸡巴别停”（1322、1450），继续 更通用"
+  },
+  {
+   "lang": "pt",
+   "form": "lubrificante",
+   "zh": "润滑油",
+   "src": "ab-new8",
+   "why": "发动机润滑油被译成润滑剂（1719、1720），润滑油两种场合都通"
+  },
+  {
+   "lang": "pt",
+   "form": "camisola",
+   "zh": "睡裙",
+   "src": "ab-new8",
+   "why": "睡裙被加码成情趣内衣（1658）"
+  },
+  {
+   "lang": "pt",
+   "form": "lingerie",
+   "zh": "内衣",
+   "src": "ab-new8",
+   "why": "新内衣被加码成情趣内衣（1670）"
+  },
+  {
+   "lang": "pt",
+   "form": "de conchinha",
+   "zh": "从后面抱着",
+   "src": "ab-new8",
+   "why": "conchinha 是从后面抱着睡，不是侧入（1662、1684）"
+  },
+  {
+   "lang": "pt",
+   "form": "por trás",
+   "zh": "从后面",
+   "src": "ab-new8",
+   "why": "从后面被加码成肛交（1614），从后门进去成肛交（1794）"
+  },
+  {
+   "lang": "pt",
+   "form": "tirar a roupa",
+   "zh": "脱衣服",
+   "src": "ab-new8",
+   "why": "脱光 加码（1469），原文只是脱衣服"
+  },
+  {
+   "lang": "pt",
+   "form": "gato",
+   "zh": "帅哥",
+   "src": "ab-new8",
+   "why": "猫被译成宝贝（1722）；você é muito gato 是帅（1657），改帅哥并进 ctx"
+  },
+  {
+   "lang": "fr",
+   "form": "putain",
+   "zh": "卧槽",
+   "src": "ab-new8",
+   "why": "亲密模式下命中站街女义，感叹词 7 句全错（1831、1875、1972、2093、2153、2373、2385）；关模式卧槽帮上忙，统一成卧槽"
+  },
+  {
+   "lang": "fr",
+   "form": "enculé",
+   "zh": "王八蛋",
+   "src": "ab-new8",
+   "why": "骂人话 enculé 译成操你妈加码（2397、2398），应是王八蛋/混蛋"
+  },
+  {
+   "lang": "fr",
+   "form": "jouir",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "女方/不定性别也译成射精（1863、1899、2133、2238）；高潮男女都对"
+  },
+  {
+   "lang": "fr",
+   "form": "joui",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "性高潮 生硬（1932、1978、2191、2227），男方句（1911、1976、2131）高潮也不算错"
+  },
+  {
+   "lang": "fr",
+   "form": "jouit",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "性高潮 生硬（2200）"
+  },
+  {
+   "lang": "fr",
+   "form": "jouisses",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "性高潮 生硬（2121）"
+  },
+  {
+   "lang": "fr",
+   "form": "baise",
+   "zh": "操",
+   "src": "ab-new8",
+   "why": "名词 une baise/动词 on baise 抄成“操”不成句（1941、2162、2185、2194）"
+  },
+  {
+   "lang": "fr",
+   "form": "je vais te baiser",
+   "zh": "我要操你",
+   "src": "ab-new8",
+   "why": "操死你 加码（1883）"
+  },
+  {
+   "lang": "fr",
+   "form": "baise-moi plus fort",
+   "zh": "用力操我",
+   "src": "ab-new8",
+   "why": "只剩用力，丢了操我（1796、2063）"
+  },
+  {
+   "lang": "fr",
+   "form": "doucement",
+   "zh": "慢慢",
+   "src": "ab-new8",
+   "why": "doucement 多是慢慢，轻一点 生硬或意思偏（1858、1956、2076、2126）"
+  },
+  {
+   "lang": "fr",
+   "form": "vas-y doucement",
+   "zh": "慢点",
+   "src": "ab-new8",
+   "why": "同上（2225）"
+  },
+  {
+   "lang": "fr",
+   "form": "chevaucher",
+   "zh": "骑",
+   "src": "ab-new8",
+   "why": "坐上来自己动 是改写，骑 更准（1863、2235）"
+  },
+  {
+   "lang": "fr",
+   "form": "chevauche-moi",
+   "zh": "骑我",
+   "src": "ab-new8",
+   "why": "同上（1829）"
+  },
+  {
+   "lang": "fr",
+   "form": "ça m'excite trop",
+   "zh": "太让我兴奋了",
+   "src": "ab-new8",
+   "why": "有感觉了 太软（1960、2031）"
+  },
+  {
+   "lang": "fr",
+   "form": "gicler",
+   "zh": "喷",
+   "src": "ab-new8",
+   "why": "射精 用在精液喷出（1970 重复）和女方潮吹（2006）都不对"
+  },
+  {
+   "lang": "fr",
+   "form": "attacher",
+   "zh": "绑",
+   "src": "ab-new8",
+   "why": "捆绑 生硬（2026、2119）"
+  },
+  {
+   "lang": "fr",
+   "form": "attache-moi",
+   "zh": "把我绑起来",
+   "src": "ab-new8",
+   "why": "B 把捆绑绑在床上（1888）"
+  },
+  {
+   "lang": "fr",
+   "form": "menottes",
+   "zh": "手铐",
+   "src": "ab-new8",
+   "why": "手铐 被译成捆绑（2040、2219）"
+  },
+  {
+   "lang": "fr",
+   "form": "testicule",
+   "zh": "睾丸",
+   "src": "ab-new8",
+   "why": "医疗句应是睾丸，蛋蛋太口语（2369、2370，关模式也注入）"
+  },
+  {
+   "lang": "fr",
+   "form": "toute la nuit",
+   "zh": "一整晚",
+   "src": "ab-new8",
+   "why": "一整晚 加码成包夜（1883、2106）"
+  },
+  {
+   "lang": "fr",
+   "form": "passer la nuit",
+   "zh": "过夜",
+   "src": "ab-new8",
+   "why": "包夜 加码（2127）"
+  },
+  {
+   "lang": "fr",
+   "form": "bander",
+   "zh": "硬起来",
+   "src": "ab-new8",
+   "why": "下面硬了 放进句子不通/意思反（1943、2002）"
+  },
+  {
+   "lang": "fr",
+   "form": "je bande",
+   "zh": "硬了",
+   "src": "ab-new8",
+   "why": "外→中：下面硬了 丢了主语（1909、2240），改我硬了；中→外（target）：把 je bande 抄进“你/乳头硬了”不成句（1842、1944、2048、2054、2166、2176），改原形 bander"
+  },
+  {
+   "lang": "fr",
+   "form": "tu bandes",
+   "zh": "你硬了",
+   "src": "ab-new8",
+   "why": "同上，统一口语"
+  },
+  {
+   "lang": "fr",
+   "form": "dur",
+   "zh": "硬了",
+   "src": "ab-new8",
+   "why": "硬 日常多义；下面硬了 重复（2165）"
+  },
+  {
+   "lang": "fr",
+   "form": "bandé",
+   "zh": "硬了",
+   "src": "ab-new8",
+   "why": "勃起 偏书面（2047）"
+  },
+  {
+   "lang": "fr",
+   "form": "jouir dans ta bouche",
+   "zh": "射你嘴里",
+   "src": "ab-new8",
+   "why": "口爆 放进句子不成话（2113、2266）"
+  },
+  {
+   "lang": "fr",
+   "form": "plus vite",
+   "zh": "快点",
+   "src": "ab-new8",
+   "why": "快点 被译成用力（1814）"
+  },
+  {
+   "lang": "fr",
+   "form": "pelote",
+   "zh": "摸",
+   "src": "ab-new8",
+   "why": "乱摸 不通（1852）"
+  },
+  {
+   "lang": "fr",
+   "form": "par derrière",
+   "zh": "从后面",
+   "src": "ab-new8",
+   "why": "从后面 加码成肛交（1858）"
+  },
+  {
+   "lang": "fr",
+   "form": "tu me fais mouiller",
+   "zh": "让我湿了",
+   "src": "ab-new8",
+   "why": "人称错（1897）"
+  },
+  {
+   "lang": "fr",
+   "form": "trempée",
+   "zh": "湿透了",
+   "src": "ab-new8",
+   "why": "下面湿了 重复（1810）"
+  },
+  {
+   "lang": "fr",
+   "form": "mouillée",
+   "zh": "湿了",
+   "src": "ab-new8",
+   "why": "下面湿了 重复（2199）"
+  },
+  {
+   "lang": "fr",
+   "form": "enlève ton soutif",
+   "zh": "脱掉胸罩",
+   "src": "ab-new8",
+   "why": "脱掉 丢了胸罩（1956）"
+  },
+  {
+   "lang": "fr",
+   "form": "cambre-toi",
+   "zh": "撅起来",
+   "src": "ab-new8",
+   "why": "弯下腰 意思反了，应是翘起来（1964）"
+  },
+  {
+   "lang": "fr",
+   "form": "dominer",
+   "zh": "支配",
+   "src": "ab-new8",
+   "why": "主人 是改写（2025）"
+  },
+  {
+   "lang": "fr",
+   "form": "pute",
+   "zh": "婊子",
+   "src": "ab-new8",
+   "why": "站街女 偏书面，婊子 是骂人口语（2090）"
+  },
+  {
+   "lang": "fr",
+   "form": "stimulateur clitoridien",
+   "zh": "阴蒂刺激器",
+   "src": "ab-new8",
+   "why": "换成震动棒错了（2211）"
+  },
+  {
+   "lang": "fr",
+   "form": "allé tellement profond",
+   "zh": "插得那么深",
+   "src": "ab-new8",
+   "why": "用力 意思偏（2229）"
+  },
+  {
+   "lang": "fr",
+   "form": "me doigter",
+   "zh": "用手指弄自己",
+   "src": "ab-new8",
+   "why": "用手指插 不通（2195）"
+  },
+  {
+   "lang": "fr",
+   "form": "je veux te sucer",
+   "zh": "想给你口",
+   "src": "ab-new8",
+   "why": "想吃你鸡巴 叠出“再想”（2272）"
+  },
+  {
+   "lang": "fr",
+   "form": "j'ai envie de toi",
+   "zh": "想要你",
+   "src": "ab-new8",
+   "why": "欲火难耐 加码且不成句（2292）"
+  },
+  {
+   "lang": "fr",
+   "form": "j'ai trop envie de toi",
+   "zh": "太想要你了",
+   "src": "ab-new8",
+   "why": "同上（1818）"
+  },
+  {
+   "lang": "fr",
+   "form": "nuisette",
+   "zh": "睡裙",
+   "src": "ab-new8",
+   "why": "睡裙 加码成情趣内衣（2295）"
+  },
+  {
+   "lang": "fr",
+   "form": "lingerie",
+   "zh": "内衣",
+   "src": "ab-new8",
+   "why": "内衣 加码成情趣内衣（2312）"
+  },
+  {
+   "lang": "fr",
+   "form": "en cuillère",
+   "zh": "从后面抱着",
+   "src": "ab-new8",
+   "why": "侧入 加码（2330）"
+  },
+  {
+   "lang": "fr",
+   "form": "cuillère",
+   "zh": "从后面抱着",
+   "src": "ab-new8",
+   "why": "勺子；faire la cuillère 是从后面抱着睡，原译侧入加码（2299、2330）"
+  },
+  {
+   "lang": "fr",
+   "form": "avale",
+   "zh": "吞下去",
+   "src": "ab-new8",
+   "why": "吞精 略加码（1825、2157）"
+  },
+  {
+   "lang": "fr",
+   "form": "défonce-moi",
+   "zh": "狠狠操我",
+   "src": "ab-new8",
+   "why": "用力 太软（1898、2078）"
+  },
+  {
+   "lang": "fr",
+   "form": "suce-moi",
+   "zh": "给我口",
+   "src": "ab-new8",
+   "why": "吸 太简（1798）"
+  },
+  {
+   "lang": "fr",
+   "form": "suce",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "吸 日常也用（棒棒糖、吸手指）；口 放进句子不成话（2067、2151），改吸"
+  },
+  {
+   "lang": "fr",
+   "form": "chaud",
+   "zh": "想要",
+   "src": "ab-new8",
+   "why": "热/暖和 被译成饥渴（2308、2331、2349）；2234 改成想要"
+  },
+  {
+   "lang": "fr",
+   "form": "excitée",
+   "zh": "兴奋",
+   "src": "ab-new8",
+   "why": "饥渴 偏（2117、2245）"
+  },
+  {
+   "lang": "fr",
+   "form": "désir",
+   "zh": "欲望",
+   "src": "ab-new8",
+   "why": "性欲 生硬（1877）"
+  },
+  {
+   "lang": "fr",
+   "form": "fantasme",
+   "zh": "幻想",
+   "src": "ab-new8",
+   "why": "性癖 意思偏（2137）"
+  },
+  {
+   "lang": "fr",
+   "form": "cochonne",
+   "zh": "骚货",
+   "src": "ab-new8",
+   "why": "淫荡 书面（2261）"
+  },
+  {
+   "lang": "fr",
+   "form": "m'asseoir sur ton visage",
+   "zh": "坐你脸上",
+   "src": "ab-new8",
+   "why": "坐脸 黑话太简（1910）"
+  },
+  {
+   "lang": "fr",
+   "form": "viens me baiser",
+   "zh": "过来操我",
+   "src": "ab-new8",
+   "why": "丢了过来（1918）"
+  },
+  {
+   "lang": "fr",
+   "form": "branle-toi",
+   "zh": "撸",
+   "src": "ab-new8",
+   "why": "自己摸给我看 变软（1950）"
+  },
+  {
+   "lang": "fr",
+   "form": "fétiche des pieds",
+   "zh": "恋足癖",
+   "src": "ab-new8",
+   "why": "一个恋足 不通（2014）"
+  },
+  {
+   "lang": "fr",
+   "form": "chatte épilée",
+   "zh": "剃光的逼",
+   "src": "ab-new8",
+   "why": "剃毛 被拆成猫（2035）"
+  },
+  {
+   "lang": "fr",
+   "form": "encule",
+   "zh": "操屁眼",
+   "src": "ab-new8",
+   "why": "肛交我 不通（2076）"
+  },
+  {
+   "lang": "fr",
+   "form": "là en bas",
+   "zh": "下面",
+   "src": "ab-new8",
+   "why": "私处 书面（2083）"
+  },
+  {
+   "lang": "fr",
+   "form": "je viens",
+   "zh": "要去了",
+   "src": "ab-new8",
+   "why": "我来了 日常常用；作“要去了”男女都对，原给要射了"
+  },
+  {
+   "lang": "fr",
+   "form": "gémis pour moi",
+   "zh": "叫给我听",
+   "src": "ab-new8",
+   "why": "叫大声点 偏（2152）"
+  },
+  {
+   "lang": "fr",
+   "form": "décolleté",
+   "zh": "低胸",
+   "src": "ab-new8",
+   "why": "乳沟 偏，低胸更准（2321）"
+  },
+  {
+   "lang": "fr",
+   "form": "bas",
+   "zh": "丝袜",
+   "src": "ab-new8",
+   "why": "bas 多是“下面/那边”（là-bas），黑丝加码（2291），改丝袜"
+  },
+  {
+   "lang": "de",
+   "form": "hart",
+   "zh": "硬",
+   "src": "ab-new8",
+   "why": "hart 日常是硬/狠/辛苦，下面硬了 外溢（2499、2555、2730、2779、2782、2996）；帮上忙 2 次，改 硬 并进 ctx"
+  },
+  {
+   "lang": "de",
+   "form": "so hart",
+   "zh": "好硬",
+   "src": "ab-new8",
+   "why": "干得这么狠/这么硬两义（2422 帮上、2657 帮倒忙）"
+  },
+  {
+   "lang": "de",
+   "form": "langsam",
+   "zh": "慢慢",
+   "src": "ab-new8",
+   "why": "慢慢 被译成轻一点（2479、2585、2753、2754、2816、2946）；改 慢慢 并进 ctx"
+  },
+  {
+   "lang": "de",
+   "form": "geil",
+   "zh": "爽",
+   "src": "ab-new8",
+   "why": "geil 日常是棒/好吃（2967、3010），亲密里多是爽，饥渴 不对（2885）"
+  },
+  {
+   "lang": "de",
+   "form": "heiß",
+   "zh": "性感",
+   "src": "ab-new8",
+   "why": "heiß 是性感/热，饥渴 不对（2550、2957）"
+  },
+  {
+   "lang": "de",
+   "form": "nass",
+   "zh": "湿了",
+   "src": "ab-new8",
+   "why": "床单湿了被译成床单下面湿了（2672、2786）"
+  },
+  {
+   "lang": "de",
+   "form": "feucht",
+   "zh": "湿了",
+   "src": "ab-new8",
+   "why": "衣服潮被译成情趣内衣下面湿了（2970）"
+  },
+  {
+   "lang": "de",
+   "form": "nass für dich",
+   "zh": "为你湿了",
+   "src": "ab-new8",
+   "why": "下面湿了，专为你 生硬（2424）"
+  },
+  {
+   "lang": "de",
+   "form": "kommen",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "kommen 是来；女方或不定性别也译射精（2601、2670、2713）"
+  },
+  {
+   "lang": "de",
+   "form": "kommst",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "你来不来被译成射精（2912）"
+  },
+  {
+   "lang": "de",
+   "form": "gekommen",
+   "zh": "高潮了",
+   "src": "ab-new8",
+   "why": "女方/不定性别被译成射精（2613、2653、2666、2687），帮上忙 5 次不删"
+  },
+  {
+   "lang": "de",
+   "form": "leck mich",
+   "zh": "舔我",
+   "src": "ab-new8",
+   "why": "leck mich 有骂人（去你的）和舔我两义，亲密句里被译成去你妈的（2414、2883）"
+  },
+  {
+   "lang": "de",
+   "form": "schneller",
+   "zh": "快点",
+   "src": "ab-new8",
+   "why": "快点被译成用力（2431、2820、2906）"
+  },
+  {
+   "lang": "de",
+   "form": "stoßen",
+   "zh": "顶",
+   "src": "ab-new8",
+   "why": "橄榄球相撞被译成操（2996）；继续顶 改 顶（2457）"
+  },
+  {
+   "lang": "de",
+   "form": "verdammt",
+   "zh": "他妈的",
+   "src": "ab-new8",
+   "why": "卧槽 放进形容词前不通（2491、2921），verdammt 作加强语气是他妈的"
+  },
+  {
+   "lang": "de",
+   "form": "flachgelegt",
+   "zh": "睡了",
+   "src": "ab-new8",
+   "why": "暴风刮倒森林被译成上床（3020）；睡了她 改 睡了（2686）"
+  },
+  {
+   "lang": "de",
+   "form": "von hinten",
+   "zh": "从后面",
+   "src": "ab-new8",
+   "why": "后入 让模型丢了主语（2836、2702）"
+  },
+  {
+   "lang": "de",
+   "form": "von hinten nehmen",
+   "zh": "从后面干",
+   "src": "ab-new8",
+   "why": "后入会抓住你 不通（2803）；2427 帮上忙，改成能放进句子的 从后面干"
+  },
+  {
+   "lang": "de",
+   "form": "deine muschi lecken",
+   "zh": "舔你的小穴",
+   "src": "ab-new8",
+   "why": "舔阴 被缩成 舔你的阴（2432）"
+  },
+  {
+   "lang": "de",
+   "form": "kein höschen",
+   "zh": "没穿内裤",
+   "src": "ab-new8",
+   "why": "没穿裸体，加码（2501）"
+  },
+  {
+   "lang": "de",
+   "form": "ohne slip",
+   "zh": "不穿内裤",
+   "src": "ab-new8",
+   "why": "裸体 加码（2784）"
+  },
+  {
+   "lang": "de",
+   "form": "rasierte muschi",
+   "zh": "剃光的小穴",
+   "src": "ab-new8",
+   "why": "只剩 剃毛 丢了器官（2553）"
+  },
+  {
+   "lang": "de",
+   "form": "dominant",
+   "zh": "强势",
+   "src": "ab-new8",
+   "why": "主人 加码（2579）"
+  },
+  {
+   "lang": "de",
+   "form": "gelutscht",
+   "zh": "口",
+   "src": "ab-new8",
+   "why": "吸 含糊，原意是口（2685）"
+  },
+  {
+   "lang": "de",
+   "form": "reit mich",
+   "zh": "骑我",
+   "src": "ab-new8",
+   "why": "坐上来自己动 叠进句子不通（2736）"
+  },
+  {
+   "lang": "de",
+   "form": "reiten",
+   "zh": "骑",
+   "src": "ab-new8",
+   "why": "我骑你 被译成你坐上来（2715、2787、2887）"
+  },
+  {
+   "lang": "de",
+   "form": "zwischen die titten",
+   "zh": "奶子中间",
+   "src": "ab-new8",
+   "why": "插到我乳交里 不通（2771）"
+  },
+  {
+   "lang": "de",
+   "form": "halt mich fest",
+   "zh": "抱紧我",
+   "src": "ab-new8",
+   "why": "抱抱 偏软（2773）"
+  },
+  {
+   "lang": "de",
+   "form": "lieblingskink",
+   "zh": "最爱的癖好",
+   "src": "ab-new8",
+   "why": "脸对脸是我的绝对性癖 不通（2849）"
+  },
+  {
+   "lang": "de",
+   "form": "füße lecken",
+   "zh": "舔脚",
+   "src": "ab-new8",
+   "why": "恋足你的脚 不通（2865）"
+  },
+  {
+   "lang": "de",
+   "form": "ausziehen",
+   "zh": "脱衣服",
+   "src": "ab-new8",
+   "why": "脱衣服被加码成脱光（2946）；也有搬出去义"
+  },
+  {
+   "lang": "de",
+   "form": "rollig",
+   "zh": "发情",
+   "src": "ab-new8",
+   "why": "猫发情 被译成饥渴（3026）"
+  },
+  {
+   "lang": "de",
+   "form": "fick mich härter",
+   "zh": "用力操我",
+   "src": "ab-new8",
+   "why": "只剩 用力 丢了操我（2412）"
+  },
+  {
+   "lang": "de",
+   "form": "blas mir einen",
+   "zh": "给我口",
+   "src": "ab-new8",
+   "why": "口交我吧 生硬（2426）"
+  },
+  {
+   "lang": "de",
+   "form": "in den arsch",
+   "zh": "屁眼",
+   "src": "ab-new8",
+   "why": "操我肛交 别扭（2469）"
+  },
+  {
+   "lang": "de",
+   "form": "schick mir ein foto",
+   "zh": "发张照片给我",
+   "src": "ab-new8",
+   "why": "加码成裸照（2495）"
+  },
+  {
+   "lang": "de",
+   "form": "sexting",
+   "zh": "文爱",
+   "src": "ab-new8",
+   "why": "sexting 是文爱，裸聊 加码（2515）"
+  },
+  {
+   "lang": "de",
+   "form": "sexten",
+   "zh": "文爱",
+   "src": "ab-new8",
+   "why": "同 sexting（2789）"
+  },
+  {
+   "lang": "de",
+   "form": "so geil auf dich",
+   "zh": "好想要你",
+   "src": "ab-new8",
+   "why": "饥渴于你 生硬（2517）"
+  },
+  {
+   "lang": "de",
+   "form": "bock",
+   "zh": "想要",
+   "src": "ab-new8",
+   "why": "有操饥渴 不通（2781）"
+  },
+  {
+   "lang": "de",
+   "form": "bock auf dich",
+   "zh": "想要你",
+   "src": "ab-new8",
+   "why": "饥渴于你 生硬（2952）"
+  },
+  {
+   "lang": "de",
+   "form": "handschellen",
+   "zh": "手铐",
+   "src": "ab-new8",
+   "why": "手铐 被译成捆绑（2617）"
+  },
+  {
+   "lang": "de",
+   "form": "schwanz lutschen",
+   "zh": "吸鸡巴",
+   "src": "ab-new8",
+   "why": "口交你的阴茎 生硬（2720）"
+  },
+  {
+   "lang": "de",
+   "form": "schluck alles",
+   "zh": "全咽下去",
+   "src": "ab-new8",
+   "why": "吞精 略加码，原话是全咽下去（2740）"
+  },
+  {
+   "lang": "de",
+   "form": "bis zum anschlag",
+   "zh": "插到底",
+   "src": "ab-new8",
+   "why": "深喉 是另一回事（2775）"
+  },
+  {
+   "lang": "de",
+   "form": "swingerclub",
+   "zh": "换妻俱乐部",
+   "src": "ab-new8",
+   "why": "在一家换妻里 不通（2854）"
+  },
+  {
+   "lang": "de",
+   "form": "unterwäsche",
+   "zh": "内衣",
+   "src": "ab-new8",
+   "why": "内衣被加码成情趣内衣（2824、2928）"
+  },
+  {
+   "lang": "de",
+   "form": "da unten",
+   "zh": "下面",
+   "src": "ab-new8",
+   "why": "私处上的舌头 不通（2493）"
+  },
+  {
+   "lang": "de",
+   "form": "mit kondom",
+   "zh": "戴套",
+   "src": "ab-new8",
+   "why": "安全性行为 不通（2640、2646）"
+  },
+  {
+   "lang": "de",
+   "form": "ganz tief",
+   "zh": "很深",
+   "src": "ab-new8",
+   "why": "再深一点 叠进去别扭（2451）"
+  },
+  {
+   "lang": "id",
+   "form": "goyang",
+   "zh": "扭",
+   "src": "ab-new8",
+   "why": "摇/扭被译成坐上来自己动：3458、3483 及普通句 3614 舞名、3668 桌子晃、3731 跳舞；改译法并进 ctx"
+  },
+  {
+   "lang": "id",
+   "form": "goyangin",
+   "zh": "扭",
+   "src": "ab-new8",
+   "why": "摇臀被译成坐上来自己动（3090）"
+  },
+  {
+   "lang": "id",
+   "form": "di atas",
+   "zh": "在上面",
+   "src": "ab-new8",
+   "why": "在上面骑你/桌上/上铺被译成坐上来自己动（3250、3347、3709）"
+  },
+  {
+   "lang": "id",
+   "form": "basah",
+   "zh": "湿",
+   "src": "ab-new8",
+   "why": "湿了被换成下面湿了，放不进句子（3334、3457、3507）；改成湿并进 ctx"
+  },
+  {
+   "lang": "id",
+   "form": "keras",
+   "zh": "硬",
+   "src": "ab-new8",
+   "why": "硬（3043 很勃起）改成硬，并进 ctx（普通句硬面包等）"
+  },
+  {
+   "lang": "id",
+   "form": "lebih cepet",
+   "zh": "快点",
+   "src": "ab-new8",
+   "why": "快点被译成用力（3051、3451、3714 迟到句）；改快点并进 ctx"
+  },
+  {
+   "lang": "id",
+   "form": "pelan-pelan",
+   "zh": "慢慢",
+   "src": "ab-new8",
+   "why": "慢慢被译成轻一点（3082、3089、3167、3213、3385、3586），普通句 3704 倒车也命中；改慢慢并进 ctx"
+  },
+  {
+   "lang": "id",
+   "form": "lagi pengen",
+   "zh": "想要",
+   "src": "ab-new8",
+   "why": "3414 想不想做被译成又饥渴得；改想要并进 ctx"
+  },
+  {
+   "lang": "id",
+   "form": "cepet keluar",
+   "zh": "很快就到了",
+   "src": "ab-new8",
+   "why": "3231 最快高潮被译成早泄；改中性译法并进 ctx"
+  },
+  {
+   "lang": "id",
+   "form": "nelen",
+   "zh": "吞",
+   "src": "ab-new8",
+   "why": "3066 整根吞被译成吞精进鸡巴里；swallow 的单词形式只给吞，nelen sperma 等完整说法不动"
+  },
+  {
+   "lang": "id",
+   "form": "telen",
+   "zh": "吞",
+   "src": "ab-new8",
+   "why": "3223 你吞还是吐被译成吞精还是被舔"
+  },
+  {
+   "lang": "id",
+   "form": "ditelen",
+   "zh": "吞",
+   "src": "ab-new8",
+   "why": "吞核被译成吞精（3618）"
+  },
+  {
+   "lang": "id",
+   "form": "kasar",
+   "zh": "粗暴",
+   "src": "ab-new8",
+   "why": "3317 操得真粗暴一点 不通，粗暴一点是命令语气"
+  },
+  {
+   "lang": "id",
+   "form": "nggak pake cd",
+   "zh": "没穿内裤",
+   "src": "ab-new8",
+   "why": "3125 没穿内裤被加码成裸体"
+  },
+  {
+   "lang": "id",
+   "form": "tanpa cd",
+   "zh": "没穿内裤",
+   "src": "ab-new8",
+   "why": "3417 不穿内裤被加码成裸体"
+  },
+  {
+   "lang": "id",
+   "form": "dientot",
+   "zh": "被操",
+   "src": "ab-new8",
+   "why": "3233 我想被两个男的干 被译成我操两个男生，主被动反了"
+  },
+  {
+   "lang": "id",
+   "form": "aku orgasme",
+   "zh": "我高潮",
+   "src": "ab-new8",
+   "why": "3234 我高潮的时候 被译成你要去了的时候；要去了 只适合正在进行"
+  },
+  {
+   "lang": "id",
+   "form": "aku crot",
+   "zh": "射了",
+   "src": "ab-new8",
+   "why": "3175、3352 crot 是射，要去了 偏女方/不准"
+  },
+  {
+   "lang": "id",
+   "form": "aku keluar",
+   "zh": "去了",
+   "src": "ab-new8",
+   "why": "3313 我去了两次 被译成我要去了两次；去了 兼容 我去了我去了！"
+  },
+  {
+   "lang": "id",
+   "form": "desahin namaku",
+   "zh": "呻吟着叫我名字",
+   "src": "ab-new8",
+   "why": "3259 呻吟着叫我名字 被译成叫大声点我的名字"
+  },
+  {
+   "lang": "id",
+   "form": "jepit",
+   "zh": "夹",
+   "src": "ab-new8",
+   "why": "夹鸡巴被译成乳交（3393）；3393 夹被译成乳交；jepit pake tetek 另有乳交语境"
+  },
+  {
+   "lang": "id",
+   "form": "genjot yang kenceng",
+   "zh": "用力顶",
+   "src": "ab-new8",
+   "why": "3405 用力顶 被缩成用力，丢了顶"
+  },
+  {
+   "lang": "id",
+   "form": "gesekin",
+   "zh": "蹭",
+   "src": "ab-new8",
+   "why": "3473 蹭被加成隔着衣服蹭，原文没有隔着衣服"
+  },
+  {
+   "lang": "id",
+   "form": "gesek-gesek",
+   "zh": "蹭",
+   "src": "ab-new8",
+   "why": "3521 同上"
+  },
+  {
+   "lang": "id",
+   "form": "isep",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "3061、3379 吸奶头/吸阴蒂 被译成口"
+  },
+  {
+   "lang": "id",
+   "form": "sexting",
+   "zh": "文爱",
+   "src": "ab-new8",
+   "why": "3142 文爱被加码成裸聊"
+  },
+  {
+   "lang": "id",
+   "form": "VCS",
+   "zh": "视频裸聊",
+   "src": "ab-new8",
+   "why": "3158 视频裸聊被译成裸聊主播（cam_girl 的 ~VCS 命中）"
+  },
+  {
+   "lang": "id",
+   "form": "nafsu",
+   "zh": "欲火",
+   "src": "ab-new8",
+   "why": "3198 让我有欲望 被译成让我有饥渴"
+  },
+  {
+   "lang": "id",
+   "form": "horny",
+   "zh": "饥渴",
+   "src": "ab-new8",
+   "why": "3434 horny 被 turned_on 给成有感觉了，偏软；统一给饥渴"
+  },
+  {
+   "lang": "id",
+   "form": "jago banget",
+   "zh": "很会",
+   "src": "ab-new8",
+   "why": "3498 你口交你好会 别扭"
+  },
+  {
+   "lang": "id",
+   "form": "colmek sendiri",
+   "zh": "自慰",
+   "src": "ab-new8",
+   "why": "3533 我自己女生自慰 别扭"
+  },
+  {
+   "lang": "id",
+   "form": "malam pertama",
+   "zh": "第一夜",
+   "src": "ab-new8",
+   "why": "3600 情侣第一夜被译成新婚之夜"
+  },
+  {
+   "lang": "id",
+   "form": "bisa tanpa kondom",
+   "zh": "可以不戴套",
+   "src": "ab-new8",
+   "why": "3300 这样就能可以不戴套了吗 多出疑问"
+  },
+  {
+   "lang": "id",
+   "form": "dicabut",
+   "zh": "拔出来",
+   "src": "ab-new8",
+   "why": "3412 别拔出来 被译成别体外射精"
+  },
+  {
+   "lang": "id",
+   "form": "bangsat",
+   "zh": "妈的",
+   "src": "ab-new8",
+   "why": "3639、3640 感叹用法，操你妈 偏重；原文是妈的/该死"
+  },
+  {
+   "lang": "id",
+   "form": "godain",
+   "zh": "撩",
+   "src": "ab-new8",
+   "why": "3569、3581 调情你/调情我 不通，godain 是撩"
+  },
+  {
+   "lang": "id",
+   "form": "peluk aku",
+   "zh": "抱我",
+   "src": "ab-new8",
+   "why": "抱我被译成抱抱：3547 紧紧抱抱我、3089 抱抱我别停地操、3405 帮倒忙；这条同时是 中→外 的目标写法，不删，只把中文改成 抱我"
+  },
+  {
+   "lang": "id",
+   "form": "dari belakang",
+   "zh": "从后面",
+   "src": "ab-new8",
+   "why": "从背后抱被译成后入（3610），3458 人称反；帮上忙 2 句"
+  },
+  {
+   "lang": "tl",
+   "form": "nilabasan",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "男女通用的“去了/高潮”被译成射精：3855、3857、4004、4098、4102、4188 两句都差或偏男方；改成男女通用的高潮"
+  },
+  {
+   "lang": "tl",
+   "form": "labasan",
+   "zh": "高潮",
+   "src": "ab-new8",
+   "why": "同 nilabasan（3979、4024、4086、4120、4157）"
+  },
+  {
+   "lang": "tl",
+   "form": "nilalabasan",
+   "zh": "要高潮了",
+   "src": "ab-new8",
+   "why": "3785 我要高潮了被译成已经射精了"
+  },
+  {
+   "lang": "tl",
+   "form": "halikan",
+   "zh": "亲",
+   "src": "ab-new8",
+   "why": "吻/亲被加码成舌吻（4233、4239、4245 额头舌吻、4259、4285），帮倒忙 5、帮上忙 0"
+  },
+  {
+   "lang": "tl",
+   "form": "hubad",
+   "zh": "脱光",
+   "src": "ab-new8",
+   "why": "hubad 光着被译成裸体（3998 已经是裸体了）；同时进 ctx；ctx：光膀子被译成裸体（4351、4352），3998 加码"
+  },
+  {
+   "lang": "tl",
+   "form": "hubad na",
+   "zh": "脱光",
+   "src": "ab-new8",
+   "why": "hubad na 脱光，“脱掉”缺宾语（3824、4173 判 B 但偏）"
+  },
+  {
+   "lang": "tl",
+   "form": "mahal",
+   "zh": "亲爱的",
+   "src": "ab-new8",
+   "why": "mahal 作称呼是亲爱的，不是宝贝；同时进 ctx；ctx：mahal 是贵/爱：4309 鸡蛋贵成宝贝蛋蛋、4337 宝贝的汽油、4273 你爱我成宝贝你爱我"
+  },
+  {
+   "lang": "tl",
+   "form": "bilisan mo",
+   "zh": "快点",
+   "src": "ab-new8",
+   "why": "快点被译成用力（3737、3992）"
+  },
+  {
+   "lang": "tl",
+   "form": "mas mabilis pa",
+   "zh": "再快点",
+   "src": "ab-new8",
+   "why": "再快点被译成用力（3780）"
+  },
+  {
+   "lang": "tl",
+   "form": "bilis pa",
+   "zh": "再快点",
+   "src": "ab-new8",
+   "why": "再快被译成用力（4154）"
+  },
+  {
+   "lang": "tl",
+   "form": "sagad",
+   "zh": "插到底",
+   "src": "ab-new8",
+   "why": "sagad 是到底，被译成用力（3795、4181）"
+  },
+  {
+   "lang": "tl",
+   "form": "dahan dahan",
+   "zh": "慢点",
+   "src": "ab-new8",
+   "why": "慢慢来被译成轻一点（4000、4086、4215）"
+  },
+  {
+   "lang": "tl",
+   "form": "dahan-dahan lang",
+   "zh": "慢点",
+   "src": "ab-new8",
+   "why": "慢点被译成轻一点（3752 轻一点而已、4261 我们轻一点）"
+  },
+  {
+   "lang": "tl",
+   "form": "panty",
+   "zh": "内裤",
+   "src": "ab-new8",
+   "why": "内裤被加码成情趣内衣（3823、4215）"
+  },
+  {
+   "lang": "tl",
+   "form": "thong",
+   "zh": "丁字裤",
+   "src": "ab-new8",
+   "why": "丁字裤被译成情趣内衣（4206），意思偏"
+  },
+  {
+   "lang": "tl",
+   "form": "lunukin",
+   "zh": "吞下去",
+   "src": "ab-new8",
+   "why": "吞被加码成吞精（3771 把吞精全吞了、4002、4124）；精液另有 tamod"
+  },
+  {
+   "lang": "tl",
+   "form": "isubo mo",
+   "zh": "含住",
+   "src": "ab-new8",
+   "why": "含被译成“口”，句子不通（3744 鸡巴就是口、3852）；ctx：一口吃掉被译成口（4291）"
+  },
+  {
+   "lang": "tl",
+   "form": "sipsipin mo",
+   "zh": "吸",
+   "src": "ab-new8",
+   "why": "吸被译成“口”（3746、4009、4292 用吸管来口）；同时进 ctx；ctx：用吸管吸被译成口（4292）"
+  },
+  {
+   "lang": "tl",
+   "form": "isubo",
+   "zh": "含",
+   "src": "ab-new8",
+   "why": "4197 把鸡巴含住被译成口交，句子不通"
+  },
+  {
+   "lang": "tl",
+   "form": "chupain mo",
+   "zh": "吹",
+   "src": "ab-new8",
+   "why": "3985 B 只剩一个“口”字"
+  },
+  {
+   "lang": "tl",
+   "form": "jakulin",
+   "zh": "撸",
+   "src": "ab-new8",
+   "why": "jakulin 是动词撸，“手活”塞进动词位不通（3760 做手活、3840）"
+  },
+  {
+   "lang": "tl",
+   "form": "himasin",
+   "zh": "摸",
+   "src": "ab-new8",
+   "why": "揉/摸被译成乱摸（3848）"
+  },
+  {
+   "lang": "tl",
+   "form": "kainin",
+   "zh": "舔",
+   "src": "ab-new8",
+   "why": "kainin pwet（4209）舔屁股被挂舔阴；舔阴改舔放进多数句子都对；ctx：吃（kainin pwet 4209）被挂成舔阴；露骨句帮上忙 2"
+  },
+  {
+   "lang": "tl",
+   "form": "init na init",
+   "zh": "浑身发热",
+   "src": "ab-new8",
+   "why": "热被加码成饥渴（4262、4350）；ctx：热死了被译成饥渴（4350），4262 加码"
+  },
+  {
+   "lang": "tl",
+   "form": "nag-iinit",
+   "zh": "浑身发热",
+   "src": "ab-new8",
+   "why": "发热被加码成饥渴（4289）；ctx：发热被译成饥渴（4289）"
+  },
+  {
+   "lang": "tl",
+   "form": "dibdib",
+   "zh": "胸口",
+   "src": "ab-new8",
+   "why": "胸口被加码成乳房（4246）；ctx：躺我胸口被加码成乳房（4246）"
+  },
+  {
+   "lang": "tl",
+   "form": "sa baba",
+   "zh": "下面",
+   "src": "ab-new8",
+   "why": "私处偏书面，口语用下面；ctx：下面直接译私处偏书面，日常也有“楼下/下面”（3954）"
+  },
+  {
+   "lang": "tl",
+   "form": "basa",
+   "zh": "湿了",
+   "src": "ab-new8",
+   "why": "下面湿了带上“下面”塞进别的句子（4199 床下面湿了）；ctx：4199 床湿了被说成下面湿了"
+  },
+  {
+   "lang": "tl",
+   "form": "putang ina",
+   "zh": "他妈的",
+   "src": "ab-new8",
+   "why": "骂堵车被加码成操你妈（4319、4320，亲密模式关也注入）"
+  },
+  {
+   "lang": "tl",
+   "form": "puta",
+   "zh": "妈的",
+   "src": "ab-new8",
+   "why": "感叹词被译成婊子（4329、4330，模式关也注入）；whore 意思另有 pokpok 等"
+  },
+  {
+   "lang": "tl",
+   "form": "anak ng tokwa",
+   "zh": "我去",
+   "src": "ab-new8",
+   "why": "委婉骂词被加码成狗娘养的（4337）"
+  },
+  {
+   "lang": "tl",
+   "form": "lintik",
+   "zh": "该死",
+   "src": "ab-new8",
+   "why": "该死的雨被译成王八蛋下雨（4338）"
+  },
+  {
+   "lang": "tl",
+   "form": "tarantado",
+   "zh": "混蛋",
+   "src": "ab-new8",
+   "why": "tarantado 更接近混蛋/王八蛋（4333、4334 判 B，但傻逼偏重）"
+  },
+  {
+   "lang": "tl",
+   "form": "ang galing mo",
+   "zh": "你真厉害",
+   "src": "ab-new8",
+   "why": "你好会放进日常句和“你好会操得很厉害”都别扭（4026、4341）"
+  },
+  {
+   "lang": "tl",
+   "form": "nakakalibog",
+   "zh": "撩人",
+   "src": "ab-new8",
+   "why": "撩人/让人想要，火辣意思偏（4036）"
+  },
+  {
+   "lang": "tl",
+   "form": "ayan na ako",
+   "zh": "要去了",
+   "src": "ab-new8",
+   "why": "要去了比快到了更贴（4159）"
+  },
+  {
+   "lang": "tl",
+   "form": "nilalandi",
+   "zh": "撩",
+   "src": "ab-new8",
+   "why": "撩比调情更口语（4258）"
+  },
+  {
+   "lang": "tl",
+   "form": "ikaw naman sa ibabaw",
+   "zh": "换你在上面",
+   "src": "ab-new8",
+   "why": "只剩女上位丢了换你（3755）"
+  },
+  {
+   "lang": "tl",
+   "form": "may condom ka ba",
+   "zh": "你有套吗",
+   "src": "ab-new8",
+   "why": "你有套吗被改成戴套了吗（3875）"
+  },
+  {
+   "lang": "tl",
+   "form": "mag-condom ka muna",
+   "zh": "先戴套",
+   "src": "ab-new8",
+   "why": "先戴套被译成不戴套不行，B 成了先不戴套不行，意思反（3877）"
+  },
+  {
+   "lang": "tl",
+   "form": "tigas na",
+   "zh": "硬了",
+   "src": "ab-new8",
+   "why": "下面硬了塞进句子成“下面硬了得厉害”（3846）"
+  },
+  {
+   "lang": "tl",
+   "form": "ayoko na",
+   "zh": "不要了",
+   "src": "ab-new8",
+   "why": "不行了塞进“不要前戏了”成“不行了前戏”（4092）"
+  },
+  {
+   "lang": "tl",
+   "form": "lamasin",
+   "zh": "揉",
+   "src": "ab-new8",
+   "why": "揉面被译成乱摸（4313）；同时进 ctx；ctx：揉面被译成乱摸（4313）"
+  },
+  {
+   "lang": "tl",
+   "form": "sexting",
+   "zh": "文爱",
+   "src": "ab-new8",
+   "why": "整句对比评审"
   }
  ],
  "drop": [
