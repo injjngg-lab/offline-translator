@@ -227,6 +227,11 @@ class SpeechRecognizer(
                         if (cutting) (sameCut(samples) ?: heard(pack, lang, samples)) else decodeWith(pack, draftRecognizer(pack, lang), gated(lang, samples))
                     } }.let { cleanup(it.text, lang) }
                 else ""
+                // Nano 还没加载好（几百 MB，要一两秒）：后台去加载，先只用小模型出字，别把第一句的草稿全挡住（D-019D）
+                if (models.isInstalled(pack) && !nanoDraftReady(nanoPack, lang)) {
+                    lastDraftModel = pack.id
+                    return NoisyDraftMix.settled(vnx)
+                }
                 val mix = noisyMix
                 synchronized(mix) { mix.begin(samples) }
                 val check = vnx.isBlank() || synchronized(mix) { mix.shouldCheck(samples, vnx) }
@@ -498,6 +503,22 @@ class SpeechRecognizer(
     private val NOISY_DRAFT_THREADS = 1
     /** 吵的时候出草稿的 Nano 单独一把锁：它一次 0.4～0.9 秒、半秒一拍，和切段共用一把锁时切段的识别排不上，只能拖到 16 秒硬切（D-001D） */
     private val noisyDraftLock = Any()
+    @Volatile private var nanoLoading = false
+
+    /** 吵时草稿那份 Nano 加载好没有；没有就开个后台线程去加载，返回 false。加载失败的下次再试 */
+    private fun nanoDraftReady(pack: ModelPack, lang: Lang): Boolean {
+        if (nanoLoading) return false
+        if (synchronized(noisyDraftLock) { recognizerKey(pack, lang) in noisyDraftCache }) return true
+        nanoLoading = true
+        Thread({
+            try {
+                synchronized(noisyDraftLock) { recognizerFor(pack, lang, noisyDraftCache, NOISY_DRAFT_THREADS) }
+            } catch (e: Throwable) {
+                android.util.Log.w("SpeechRecognizer", "吵时草稿模型加载失败", e)
+            } finally { nanoLoading = false }
+        }, "nano-draft-load").start()
+        return false
+    }
     private val noisyDraftCache = HashMap<String, AsrEngine>()
     private val draftCache = HashMap<String, AsrEngine>()
     private val draftPacks = ArrayList<String>()
