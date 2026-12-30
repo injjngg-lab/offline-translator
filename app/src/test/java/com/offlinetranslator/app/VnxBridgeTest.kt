@@ -37,6 +37,7 @@ class VnxBridgeTest {
         assertFalse("fr-zh" in ModelCatalog.VNX_DIRECTIONS || "de-zh" in ModelCatalog.VNX_DIRECTIONS)
         assertTrue("fr-zh" in ModelCatalog.VNX_DRAFT_DIRECTIONS && "de-zh" in ModelCatalog.VNX_DRAFT_DIRECTIONS)
         assertTrue(listOf("id-zh", "zh-id", "tl-zh", "zh-tl").all { it in ModelCatalog.VNX_DIRECTIONS })   // D-001IT 印尼语、菲律宾语普通句
+        assertTrue("ms-zh" in ModelCatalog.VNX_DIRECTIONS && "zh-ms" in ModelCatalog.VNX_DIRECTIONS)   // D-001HM 马来语意思对和 1.8B 分不开、快约 5 倍
         assertFalse(ModelCatalog.VNX_DIRECTIONS.any { "lo" in it })   // 不含老挝语
         val packs = ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).map { it.id }
         assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX.id in packs)

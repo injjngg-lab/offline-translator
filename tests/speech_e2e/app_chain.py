@@ -45,6 +45,7 @@ M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
 M_FASTCONF_ES = "sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8"   # D-001SP 西语草稿/切段（App: ModelCatalog.ASR_ES_FASTCONF）
 M_PARAKEET_V3 = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"   # 12-29 西葡法德共用（App: ModelCatalog.ASR_PARAKEET_V3，sherpa 官方 int8 包）
+M_MS = "ms-scicom"   # D-001HM 马来语两档（App: ModelCatalog.ASR_MS，release speech-e2e 的 asr-ms-scicom.tar.bz2，Zipformer 转写器）
 M_RU, M_RU_HQ = "ru-gigaam4", "ru-gigaml2"   # D-001R 俄语两档（App: ModelCatalog.ASR_RU / ASR_RU_HQ，release speech-e2e 的 asr-<名字>.tar.bz2）
 E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
 K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
@@ -61,7 +62,7 @@ def model_url(name):
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/{name}.tar.bz2"
     if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_RU_HQ) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_RU_HQ, M_MS) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
 
@@ -84,11 +85,11 @@ M_TINY_KO, M_TINY_LO = "asr-tiny-ko", "asr-tiny-thlo"
 TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
-                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU,
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU,
                  "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
                  "id": M_OMNI_300M, "tl": "fastconf-tl"},
-    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
-             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ,
+    "high": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU_HQ,
              "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
              "id": M_OMNI_1B, "tl": "fastconf-tl"},
 }   # D-001SP：西、葡两档 Cohere 2.0 Nano（App: lang/es/EsModule.asrPack、lang/pt/PtModule.asrPack）
@@ -137,27 +138,27 @@ HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tok
 
 def hf_inc(name):
     """HF 候选要下的文件（Cohere 是 encoder/decoder.onnx + 外置权重 .data，没有 joiner）"""
-    if name == M_XM_ZH:
-        return [r"^ctc\.onnx$", r"^data/tokens\.txt$"]
+    if name == M_XM_ZH:   # 12-29：HF 上游包现在解出来整句只剩“because”，改从 App 同一份 release 取（见 finish_pack），这里只拿说明文件
+        return [r"^README\.md$"]
     return HF_INC_COHERE if name in COHERE_HF_CANDS else HF_INC
 
 
 def finish_pack(name, d):
-    """下完以后还要加工的包（工作流和本地都调）：小米特大压缩 + 减少漏字，再把标点模型放进同一目录"""
+    """下完以后还要加工的包（工作流和本地都调）：小米特大直接取 App 用的同一份（release asr-zh-xiaomi-b1：按通道 int8 +
+    “不出字”减 1 + 标点模型）。12-29 起 HF 上游 pkufool/zipformer-xlarge 自己现压的包整句只出“because”（云端运行 52493383461），
+    不再从 HF 现压，测的也正好是手机上那一份。"""
     d = Path(d)
-    if name != M_XM_ZH or not (d / "ctc.onnx").exists():
+    if name != M_XM_ZH:
         return
-    import io
-    import tarfile
     import urllib.request
-    import ctc_pack
-    ctc_pack.pack(d / "ctc.onnx", d, 1.0)
-    (d / "ctc.onnx").unlink()
-    raw = urllib.request.urlopen(f"{K2_PUNCT}/{PUNCT_ZH}.tar.bz2", timeout=600).read()
-    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:bz2") as t:
-        (d / "punct.int8.onnx").write_bytes(t.extractfile(f"{PUNCT_ZH}/model.int8.onnx").read())
-    import zh_punct
-    zh_punct.write_vocab(d / "punct.int8.onnx", d / "punct-vocab.txt")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "ctc.onnx").unlink(missing_ok=True)
+    base = f"{E2E_RELEASE.rsplit('/', 1)[0]}/asr-zh-xiaomi-b1"
+    for f in ("ctc.int8.onnx", "tokens.txt", "punct.int8.onnx", "punct-vocab.txt"):
+        if not (d / f).exists():
+            with urllib.request.urlopen(f"{base}/{f}", timeout=900) as r, open(d / f, "wb") as o:
+                while chunk := r.read(1 << 20):
+                    o.write(chunk)
 
 
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
@@ -187,7 +188,7 @@ if os.environ.get("E2E_EN_FAST", "auto") == "auto":
 ZH_HIGH_QUIET_SNR_DB = 25.0
 # D-035L 收尾（d035l-zh-high-quiet，7797 句）：安静时用的模型 SenseVoice → 小米 Zipformer，门槛仍 25 dB。
 # 真人 干净/外放/嘈杂：全 Qwen3 8.78/27.72/39.99 → 25 dB 换小米 8.08/27.54/39.60；合成 6.05/16.14/30.89 → 4.75/17.04/30.40。App: SpeechRecognizer.routed
-QUIET_TIER[("zh", "high")] = (M_XM_ZH, ZH_HIGH_QUIET_SNR_DB)
+# 12-28：普通话高质量档也全程用小米（App: ModelCatalog.asrPackFor），不再按噪声切 Qwen3-ASR
 # D-014L：韩语标准档安静时用 SenseVoice（快）、吵时 Cohere Nano；越南语两档安静时用 Zipformer（安静时它更准也更快）、吵时 Cohere。
 # App: ModelCatalog.KO_FAST_MIN_SNR_DB / VI_FAST_MIN_SNR_DB（门槛按 quiet_sweep 定）
 # 用户 12-23“吵的判定条件高一点”：30 → 25（数字见 ModelCatalog.KO_FAST_MIN_SNR_DB 注释）
@@ -323,7 +324,18 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
         _load_vi_punct(d)
     if d.name == M_CHAOPHRAYA_TH and TH_SPACE_ON:
         _th_space.add(id(rec))
+    if EDGE_PAD > 0 and (EDGE_PAD_ALL or d.name in EDGE_PAD_PACKS):
+        _edge_pad.add(id(rec))
     return rec
+
+
+# D-002HM 识别前在一段录音前后各补 EDGE_PAD 秒静音（App: asr/EdgePad.kt）：印地语 IndicConformer 遇到开头没有静音的录音会整段吐空。
+# 只给量过受影响的模型补；E2E_EDGE_PAD=0 关掉做对照，E2E_EDGE_PAD_ALL=1 对所有 sherpa 模型补（查别的模型受不受影响），
+# E2E_EDGE_PAD_SIDE=head/tail 只补一头（实验）
+EDGE_PAD = float(os.environ.get("E2E_EDGE_PAD") or "0.3")
+EDGE_PAD_ALL = os.environ.get("E2E_EDGE_PAD_ALL") == "1" and bool(os.environ.get("E2E_EDGE_PAD"))
+EDGE_PAD_PACKS = {M_INDIC_HI}
+_edge_pad = set()
 
 
 # 越南语补标点（D-001VN，App: asr/ViPunct + ModelCatalog.PUNCT_VI）：CunCAPU，和识别模型放同一目录；没有就现下，下不到就不补（和 App 没下载时一样）
@@ -461,7 +473,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
         return so.OfflineRecognizer.from_cohere_transcribe(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
                                                            tokens=tok, language=name.rsplit("-", 1)[1], use_punct=True, use_itn=True,
                                                            num_threads=threads)
-    if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
+    if name in (M_ZIP_VI, M_ZIP_TH, M_MS) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="transducer")
@@ -540,6 +552,16 @@ def xm_letters(text):
     return sum(c.isalnum() for c in text)
 
 
+# 12-29 丢真话排查：每次“当没听清/当噪声”把识别出的字丢掉时记一笔 (规则, 被丢的字)，e2e_bench 每句清零、写进 row["drops"]
+DROPS = []
+
+
+def _drop(reason, text):
+    if text and any(c.isalnum() for c in text):
+        DROPS.append((reason, text[:40]))
+    return True
+
+
 def xm_doubtful(text):
     """ZhRescue.doubtful：只听出一两个字，让 SenseVoice 复核；它也没听到字就当没人说话"""
     return 1 <= xm_letters(text) <= XM_SHORT
@@ -571,7 +593,7 @@ def decode(rec, wav):
     xm = _xm_check.get(id(rec))
     if xm:
         text, code = xm_decode(rec, wav)
-        return ("" if xm_ghost(rec, text, wav) else text), code
+        return ("" if xm_ghost(rec, text, wav) and _drop("zh_ghost", text) else text), code
     if len(wav) < SR // 10:   # App: AsrSplit.MIN_LEN（越南语 Zipformer 收到不到 0.1 秒的录音会报错）
         return "", ""
     if id(rec) in _split and len(wav) > 16 * SR:
@@ -585,11 +607,16 @@ def decode(rec, wav):
         return (th_spaced(list(r.tokens), list(r.timestamps), wav) or r.text), ""
     text, code = _decode(rec, wav)
     if id(rec) in _vn_check and vn_ghost(text, len(wav) / SR):
+        _drop("vn_ghost", text)
         return "", code
     return text, code
 
 
 def _decode(rec, wav):
+    if id(rec) in _edge_pad:
+        z = np.zeros(int(EDGE_PAD * SR), np.float32)
+        side = os.environ.get("E2E_EDGE_PAD_SIDE", "both")
+        wav = np.concatenate([z if side != "tail" else z[:0], np.asarray(wav, np.float32), z if side != "head" else z[:0]])
     s = rec.create_stream()
     s.accept_waveform(SR, wav)
     rec.decode_stream(s)
@@ -861,8 +888,9 @@ class AutoGain:
     每 512 个采样一窗，音量只在人声频段（300–3400 Hz）量：最近 8 秒里“去掉最响的八分之一之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
     整句漏掉），最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍（正常音量一个采样都不改）；
     这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
-    某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
-    SPAN, MIN_WINDOWS = 250, 31
+    某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡；
+    收音满 1 秒那一刻直接到位，头 1 秒放大后给说话检测补听一遍（settle，D-017D）。"""
+    SPAN, MIN_WINDOWS, SETTLE_WINDOWS = 250, 31, 8
     TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 32.0, 0.011, 1.06, 1.6, 6
     SILENT_START, SILENT, HUSH = 5e-5, 3e-5, 10   # 人声频段连着 HUSH 窗都不到这么响 = 没有声音，交出全 0（D-001D 12-27：模拟器麦克风的零星杂音放大 32 倍后被当成有人说话）；没听到过声音前按 SILENT_START，之后按 SILENT，免得误伤特别小声的话
     SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
@@ -877,6 +905,7 @@ class AutoGain:
         self.snr_db = None
         self.want = 1.0   # 现在该有的倍数（AutoGain.head 用）
         self.need = 1.0   # AutoGain.need：说话那么响的窗要放大多少倍（不封顶）
+        self.settled = False
 
     def push(self, x):
         """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
@@ -893,15 +922,11 @@ class AutoGain:
         self.rms.append(r)
         if len(self.rms) > self.SPAN:
             self.rms.pop(0)
-        ordered = sorted(self.rms)
-        top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
-        want = 1.0
-        if len(self.rms) >= self.MIN_WINDOWS and top > 0:
-            self.need = self.TARGET / top
-            want = max(min(self.need, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+        self.want = 1.0
+        if len(self.rms) >= self.MIN_WINDOWS:
+            low = self.measure()
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
-            self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
-        self.want = want
+        want = self.want
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
         if self.hush > self.HUSH:
             self.gain = 1.0
@@ -917,6 +942,30 @@ class AutoGain:
         start = g if limited and g < prev else prev   # 被压下来的窗整窗用压低后的倍数（D-031L）
         ramp = start + (g - start) / len(x) * np.arange(len(x), dtype=np.float64)
         return np.clip(x * ramp, -1.0, 1.0).astype(np.float32)
+
+    def measure(self):
+        """按听到的这些窗量该放大多少，返回最轻的一窗"""
+        ordered = sorted(self.rms)
+        top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
+        if top <= 0:
+            return 0.0
+        self.need = self.TARGET / top
+        self.want = max(min(self.need, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+        self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
+        return low
+
+    def settle(self, last=False):
+        """AutoGain.settle：满 1 秒那一刻（last = 收音停了，不满也算）倍数直接到位；返回头几窗要不要按 want 放大后从头补听"""
+        if self.settled or len(self.rms) < (self.SETTLE_WINDOWS if last else self.MIN_WINDOWS):
+            return False
+        self.settled = True
+        if len(self.rms) < self.MIN_WINDOWS:
+            self.measure()
+        if self.want <= 1:
+            return False
+        self.base = self.want
+        self.gain = 1.0 if self.quiet > self.HANG else self.want
+        return True
 
 
 class ForceCut:
@@ -970,7 +1019,7 @@ def level_head(raw, x, wants, now):
     """AutoGain.head + SampleHistory.rewriteHead：切出一段时（[now] 采样），把开头 5 秒按那时该有的倍数一样大地放大，返回换好开头的 x"""
     k = min(now // 512, HEAD_WINDOWS, len(wants))
     want = wants[k - 1] if k else 1.0
-    if want <= 1:
+    if want <= 1 and not (SETTLE_ON and len(wants) >= AutoGain.MIN_WINDOWS and wants[0] > 1):   # 开头补听过、后来发现够响的换回原声（AutoGain.lifted）
         return x
     x = np.array(x, dtype=np.float32)
     for i in range(0, k * 512, 512):
@@ -982,10 +1031,26 @@ def level_head(raw, x, wants, now):
     return x
 
 
-def auto_gain(x, boosts=None, needs=None, wants=None):
+SETTLE_ON = os.environ.get("E2E_SETTLE", "1") != "0"   # =0 用原来头 3 秒慢慢爬的（对照用）
+
+
+def auto_gain(x, boosts=None, needs=None, wants=None, warm=None):
     """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身。
-    boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。"""
-    ag, out = AutoGain(), None
+    boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。
+    warm 给一个列表时，补听过开头就往里放补听了多少采样（TenVad.steps 的 warm）。"""
+    ag, out, raw, heads = AutoGain(), None, x, HEAD_WINDOWS
+
+    def settle(k, last=False):   # k = 已经收了几窗
+        nonlocal out
+        if not SETTLE_ON or k > heads or not ag.settle(last):
+            return
+        out = np.array(x, dtype=np.float32) if out is None else out
+        out[:] = level_head(raw, out, [ag.want] * k, k * 512)
+        for lst, v in ((boosts, ag.base), (needs, ag.need), (wants, ag.want)):
+            if lst is not None:
+                lst[:] = [v] * k
+        if warm is not None:
+            warm.append(k * 512)
     for i in range(0, len(x) - 511, 512):
         w = x[i:i + 512]
         y = ag.push(w)
@@ -999,6 +1064,8 @@ def auto_gain(x, boosts=None, needs=None, wants=None):
             if out is None:
                 out = np.array(x, dtype=np.float32)
             out[i:i + 512] = y
+        settle(i // 512 + 1)
+    settle(len(x) // 512, True)
     return x if out is None else out
 
 
@@ -1133,12 +1200,12 @@ class SpeechGate:
 TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY = 0.4, 0.42, 0.2, 0.45, 0.5   # audio/SpeechTracks.kt
 
 
-def ten_tracks(x, boosts, needs):
+def ten_tracks(x, boosts, needs, warm=0):
     """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路)，都已按各自门槛换算到 0.5"""
     import smart_cut as sc
     if "ten" not in _smart:
         _smart["ten"] = sc.TenVad()
-    p = _smart["ten"].steps(x)
+    p = _smart["ten"].steps(x, warm)
     p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
     quiet = np.asarray(boosts)[:len(p)] >= QUIET_GAIN
     th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
@@ -1195,18 +1262,19 @@ def smart_segments(x, lang, rec, ends=None):
     if LOW_CUT:
         x = low_cut(x)
     raw = np.asarray(x, dtype=np.float32)
-    x = np.asarray(auto_gain(x, boosts, needs, wants), dtype=np.float32)
+    warm = []
+    x = np.asarray(auto_gain(x, boosts, needs, wants, warm), dtype=np.float32)
     if not boosts:
         return []
     usual = 0.42 if lang == "zh" else 0.5
     probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
-                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE, np.array(needs) > AutoGain.MAX)
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE, np.array(needs) > AutoGain.MAX, sum(warm))
 
     def hear(b, e):
         if e - b < SR // 10:
             return None
         text, tokens, times, tag = _words(rec, x[b:e])
-        return ("", [], []) if "nospeech" in tag else (text, tokens, times)
+        return ("", [], []) if "nospeech" in tag and _drop("nospeech", text) else (text, tokens, times)
 
     out, last, saids = [], -1, []
     none = np.zeros(0, np.float32)
@@ -1244,6 +1312,7 @@ def decode_piece(rec, pack, lang, p, prev=""):
         return text
     text, tokens, times, tag = (xm_words if id(rec) in _xm_check else _words)(rec, full)
     if "nospeech" in tag:
+        _drop("nospeech", text)
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
     t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev,
@@ -1251,7 +1320,7 @@ def decode_piece(rec, pack, lang, p, prev=""):
     # 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过（两边都不算）：看着像漏了就单独再听一遍，补回来
     if lang == "zh" and (sc.Heard.suspect(tokens, times, lo, lo + len(core) / SR) if len(before) else not t):
         t = sc.Heard.refill(t, decode(rec, core)[0], prev if len(before) else "")
-    return "" if xm_ghost(rec, t, core) else t
+    return "" if xm_ghost(rec, t, core) and _drop("zh_ghost", t) else t
 
 
 TAIL_ON = os.environ.get("E2E_TAIL", "1") != "0"   # 对照用：先切后剩下的轻声尾巴照样交
@@ -1295,7 +1364,8 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     if LOW_CUT:
         x = low_cut(x)
     raw = np.asarray(x, dtype=np.float32)
-    x = auto_gain(x, boosts, needs, wants)   # D-026L：太小声的录音先放大（正常音量不变）
+    warm = []
+    x = auto_gain(x, boosts, needs, wants, warm)   # D-026L：太小声的录音先放大（正常音量不变）
     early = long_cut and silence > cut_pause
 
     def level(upto):
@@ -1308,7 +1378,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     done = [False]
     if TEN_ON:
         x = np.array(x, dtype=np.float32)
-        p_main, p_early = ten_tracks(x, boosts, needs)
+        p_main, p_early = ten_tracks(x, boosts, needs, sum(warm))
         normal = vad = SpeechGate(p_main, x, silence)
         quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
         if early:
@@ -1481,7 +1551,7 @@ def drop_foreign(text, lang):
     if not rx.search(text):
         return text
     t = rx.sub("", text).strip()
-    return t if any(c.isalnum() for c in t) else ""
+    return t if any(c.isalnum() for c in t) else ("" if _drop("foreign", text) else "")
 
 
 def ru_noise_only(text):
@@ -1511,6 +1581,7 @@ def cleanup(text, lang):
         t = "" if _PROMPT_ONLY.match(t) else t
     t = drop_foreign(t, lang)
     if lang == "ru" and ru_noise_only(t):
+        _drop("ru_noise", t)
         return ""
     if lang == "ja":
         t = _JA_INNER_SPACE.sub("", t)
@@ -1984,6 +2055,9 @@ def join_two(a, b, lang):
 
 def join_recognized(texts, lang):
     good = [t for t in texts if not is_unclear(t)]
+    for t in texts:
+        if t and is_unclear(t):
+            _drop("unclear", t)
     if not good:
         return texts[0] if texts else ""
     out = good[0]

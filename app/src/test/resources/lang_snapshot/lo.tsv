@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-lo-tiny
 asr.HIGH.usableNone	asr-lo-tiny
 asr.HIGH.noisy	null
 keep.HIGH	asr-lid-whisper-base,asr-lo-phon,asr-lo-tiny
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-lo-phon,asr-lo-tiny,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-lo,ocr-det-v6s,ocr-rec-lo,ocr-rec-v6,tts-lo-mms,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-lid-whisper-base,asr-lo-phon,asr-lo-tiny,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-lo,ocr-det-v6s,ocr-rec-lo,ocr-rec-v6,tts-lo-mms,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-lo-tiny
 tts	tts-lo-mms

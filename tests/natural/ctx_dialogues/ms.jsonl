@@ -1,0 +1,600 @@
+{"id": "gms-000-1", "dlg": "gms-000", "scene": "嘛嘛档点餐", "n": 1, "s": "ms", "t": "zh", "src": "Bos, nak makan apa? Roti canai ada, nasi lemak pun ada."}
+{"id": "gms-000-2", "dlg": "gms-000", "scene": "嘛嘛档点餐", "n": 2, "s": "zh", "t": "ms", "src": "来两个印度煎饼吧，咖喱多给点。"}
+{"id": "gms-000-3", "dlg": "gms-000", "scene": "嘛嘛档点餐", "n": 3, "s": "ms", "t": "zh", "src": "Minum? Teh tarik ke teh o ais?"}
+{"id": "gms-000-4", "dlg": "gms-000", "scene": "嘛嘛档点餐", "n": 4, "s": "zh", "t": "ms", "src": "拉茶，少糖的那种。"}
+{"id": "gms-000-5", "dlg": "gms-000", "scene": "嘛嘛档点餐", "n": 5, "s": "ms", "t": "zh", "src": "Kurang manis lah ya. Makan sini ke bungkus?"}
+{"id": "gms-000-6", "dlg": "gms-000", "scene": "嘛嘛档点餐", "n": 6, "s": "zh", "t": "ms", "src": "在这儿吃，一共多少钱？"}
+{"id": "gms-001-1", "dlg": "gms-001", "scene": "Grab打车", "n": 1, "s": "zh", "t": "ms", "src": "师傅，我是叫 Grab 去双子塔的那个。"}
+{"id": "gms-001-2", "dlg": "gms-001", "scene": "Grab打车", "n": 2, "s": "ms", "t": "zh", "src": "Ya, betul. Encik Wang kan? Masuk lah."}
+{"id": "gms-001-3", "dlg": "gms-001", "scene": "Grab打车", "n": 3, "s": "zh", "t": "ms", "src": "这会儿堵不堵啊？"}
+{"id": "gms-001-4", "dlg": "gms-001", "scene": "Grab打车", "n": 4, "s": "ms", "t": "zh", "src": "Jam sikit kat Jalan Ampang, dalam 25 minit sampai lah."}
+{"id": "gms-001-5", "dlg": "gms-001", "scene": "Grab打车", "n": 5, "s": "zh", "t": "ms", "src": "那走高速会不会快点？"}
+{"id": "gms-001-6", "dlg": "gms-001", "scene": "Grab打车", "n": 6, "s": "ms", "t": "zh", "src": "Boleh, tapi tol RM3 tu encik kena bayar ya."}
+{"id": "gms-002-1", "dlg": "gms-002", "scene": "酒店入住", "n": 1, "s": "ms", "t": "zh", "src": "Selamat petang, puan. Ada buat booking tak?"}
+{"id": "gms-002-2", "dlg": "gms-002", "scene": "酒店入住", "n": 2, "s": "zh", "t": "ms", "src": "订了，用的名字是李娜，住三晚。"}
+{"id": "gms-002-3", "dlg": "gms-002", "scene": "酒店入住", "n": 3, "s": "ms", "t": "zh", "src": "Okay, jumpa dah. Bilik twin, tingkat 9. Boleh saya tengok pasport?"}
+{"id": "gms-002-4", "dlg": "gms-002", "scene": "酒店入住", "n": 4, "s": "zh", "t": "ms", "src": "给。早餐是包含的吗？"}
+{"id": "gms-002-5", "dlg": "gms-002", "scene": "酒店入住", "n": 5, "s": "ms", "t": "zh", "src": "Termasuk, puan. Dari pukul 6:30 sampai 10 pagi, kat tingkat 2."}
+{"id": "gms-002-6", "dlg": "gms-002", "scene": "酒店入住", "n": 6, "s": "zh", "t": "ms", "src": "好，那 Wi-Fi 密码写在哪儿？"}
+{"id": "gms-003-1", "dlg": "gms-003", "scene": "问路", "n": 1, "s": "zh", "t": "ms", "src": "你好，请问茨厂街怎么走？"}
+{"id": "gms-003-2", "dlg": "gms-003", "scene": "问路", "n": 2, "s": "ms", "t": "zh", "src": "Petaling Street? Dekat je, jalan kaki lima minit."}
+{"id": "gms-003-3", "dlg": "gms-003", "scene": "问路", "n": 3, "s": "zh", "t": "ms", "src": "是往这边直走吗？"}
+{"id": "gms-003-4", "dlg": "gms-003", "scene": "问路", "n": 4, "s": "ms", "t": "zh", "src": "Ha'ah, terus je, lepas tu belok kiri kat lampu isyarat."}
+{"id": "gms-003-5", "dlg": "gms-003", "scene": "问路", "n": 5, "s": "zh", "t": "ms", "src": "左拐之后呢？"}
+{"id": "gms-003-6", "dlg": "gms-003", "scene": "问路", "n": 6, "s": "ms", "t": "zh", "src": "Nampak pintu gerbang merah besar tu, situ lah."}
+{"id": "gms-004-1", "dlg": "gms-004", "scene": "夜市买榴莲", "n": 1, "s": "ms", "t": "zh", "src": "Mari, mari! Durian Musang King, baru sampai pagi tadi."}
+{"id": "gms-004-2", "dlg": "gms-004", "scene": "夜市买榴莲", "n": 2, "s": "zh", "t": "ms", "src": "这个怎么卖？一公斤多少？"}
+{"id": "gms-004-3", "dlg": "gms-004", "scene": "夜市买榴莲", "n": 3, "s": "ms", "t": "zh", "src": "RM55 sekilo. Yang ni besar sikit, dalam dua kilo lebih."}
+{"id": "gms-004-4", "dlg": "gms-004", "scene": "夜市买榴莲", "n": 4, "s": "zh", "t": "ms", "src": "太贵了吧，便宜点行不行？"}
+{"id": "gms-004-5", "dlg": "gms-004", "scene": "夜市买榴莲", "n": 5, "s": "ms", "t": "zh", "src": "Kalau ambil dua biji, saya bagi RM50 sekilo."}
+{"id": "gms-004-6", "dlg": "gms-004", "scene": "夜市买榴莲", "n": 6, "s": "zh", "t": "ms", "src": "就要一个，你帮我挑个熟的。"}
+{"id": "gms-005-1", "dlg": "gms-005", "scene": "LRT买票", "n": 1, "s": "zh", "t": "ms", "src": "请问去 KL Sentral 要坐哪条线？"}
+{"id": "gms-005-2", "dlg": "gms-005", "scene": "LRT买票", "n": 2, "s": "ms", "t": "zh", "src": "Naik LRT laluan Kelana Jaya, arah Putra Heights."}
+{"id": "gms-005-3", "dlg": "gms-005", "scene": "LRT买票", "n": 3, "s": "zh", "t": "ms", "src": "票在哪儿买？能用手机付吗？"}
+{"id": "gms-005-4", "dlg": "gms-005", "scene": "LRT买票", "n": 4, "s": "ms", "t": "zh", "src": "Kat mesin tu boleh, atau guna kad Touch 'n Go je."}
+{"id": "gms-005-5", "dlg": "gms-005", "scene": "LRT买票", "n": 5, "s": "zh", "t": "ms", "src": "我没有那个卡。"}
+{"id": "gms-005-6", "dlg": "gms-005", "scene": "LRT买票", "n": 6, "s": "ms", "t": "zh", "src": "Tak apa, beli token kat mesin, RM2.40 je."}
+{"id": "gms-006-1", "dlg": "gms-006", "scene": "换钱", "n": 1, "s": "ms", "t": "zh", "src": "Ya encik, nak tukar duit apa?"}
+{"id": "gms-006-2", "dlg": "gms-006", "scene": "换钱", "n": 2, "s": "zh", "t": "ms", "src": "人民币换马币，今天汇率多少？"}
+{"id": "gms-006-3", "dlg": "gms-006", "scene": "换钱", "n": 3, "s": "ms", "t": "zh", "src": "Hari ni 100 yuan dapat RM61.50."}
+{"id": "gms-006-4", "dlg": "gms-006", "scene": "换钱", "n": 4, "s": "zh", "t": "ms", "src": "那我换两千。"}
+{"id": "gms-006-5", "dlg": "gms-006", "scene": "换钱", "n": 5, "s": "ms", "t": "zh", "src": "Dua ribu yuan ya, jadi RM1,230. Nak not besar ke kecil?"}
+{"id": "gms-006-6", "dlg": "gms-006", "scene": "换钱", "n": 6, "s": "zh", "t": "ms", "src": "给我一些小面额的吧，坐车方便。"}
+{"id": "gms-007-1", "dlg": "gms-007", "scene": "买手机卡", "n": 1, "s": "zh", "t": "ms", "src": "我想买张手机卡，上网用的。"}
+{"id": "gms-007-2", "dlg": "gms-007", "scene": "买手机卡", "n": 2, "s": "ms", "t": "zh", "src": "Tinggal sini berapa lama? Seminggu ke sebulan?"}
+{"id": "gms-007-3", "dlg": "gms-007", "scene": "买手机卡", "n": 3, "s": "zh", "t": "ms", "src": "就十天左右。"}
+{"id": "gms-007-4", "dlg": "gms-007", "scene": "买手机卡", "n": 4, "s": "ms", "t": "zh", "src": "Kalau macam tu ambil pakej RM35, data 30GB, tahan 15 hari."}
+{"id": "gms-007-5", "dlg": "gms-007", "scene": "买手机卡", "n": 5, "s": "zh", "t": "ms", "src": "能打电话回中国吗？"}
+{"id": "gms-007-6", "dlg": "gms-007", "scene": "买手机卡", "n": 6, "s": "ms", "t": "zh", "src": "Boleh, tapi kena top up asing. Pasport ada bawa?"}
+{"id": "gms-008-1", "dlg": "gms-008", "scene": "药店买药", "n": 1, "s": "ms", "t": "zh", "src": "Ya puan, cari ubat apa?"}
+{"id": "gms-008-2", "dlg": "gms-008", "scene": "药店买药", "n": 2, "s": "zh", "t": "ms", "src": "我肚子疼，从昨晚开始拉肚子。"}
+{"id": "gms-008-3", "dlg": "gms-008", "scene": "药店买药", "n": 3, "s": "ms", "t": "zh", "src": "Ada demam tak? Muntah?"}
+{"id": "gms-008-4", "dlg": "gms-008", "scene": "药店买药", "n": 4, "s": "zh", "t": "ms", "src": "没发烧，就是拉了四五次。"}
+{"id": "gms-008-5", "dlg": "gms-008", "scene": "药店买药", "n": 5, "s": "ms", "t": "zh", "src": "Ambil ubat ni, makan dua biji lepas makan. Minum air banyak sikit."}
+{"id": "gms-008-6", "dlg": "gms-008", "scene": "药店买药", "n": 6, "s": "zh", "t": "ms", "src": "一天吃几次？"}
+{"id": "gms-009-1", "dlg": "gms-009", "scene": "租房看房", "n": 1, "s": "zh", "t": "ms", "src": "这间房一个月租金多少？"}
+{"id": "gms-009-2", "dlg": "gms-009", "scene": "租房看房", "n": 2, "s": "ms", "t": "zh", "src": "RM1,200 sebulan, tak termasuk air dan api."}
+{"id": "gms-009-3", "dlg": "gms-009", "scene": "租房看房", "n": 3, "s": "zh", "t": "ms", "src": "押金呢？"}
+{"id": "gms-009-4", "dlg": "gms-009", "scene": "租房看房", "n": 4, "s": "ms", "t": "zh", "src": "Dua bulan deposit, tambah setengah bulan untuk utiliti."}
+{"id": "gms-009-5", "dlg": "gms-009", "scene": "租房看房", "n": 5, "s": "zh", "t": "ms", "src": "有点多啊。家具都是带的吗？"}
+{"id": "gms-009-6", "dlg": "gms-009", "scene": "租房看房", "n": 6, "s": "ms", "t": "zh", "src": "Katil, almari, aircond semua ada. Mesin basuh pun ada."}
+{"id": "gms-010-1", "dlg": "gms-010", "scene": "同事约午饭", "n": 1, "s": "ms", "t": "zh", "src": "Eh Xiao Chen, dah makan belum?"}
+{"id": "gms-010-2", "dlg": "gms-010", "scene": "同事约午饭", "n": 2, "s": "zh", "t": "ms", "src": "还没呢，刚开完会。"}
+{"id": "gms-010-3", "dlg": "gms-010", "scene": "同事约午饭", "n": 3, "s": "ms", "t": "zh", "src": "Jom lah, kita orang nak pergi kedai nasi campur kat bawah tu."}
+{"id": "gms-010-4", "dlg": "gms-010", "scene": "同事约午饭", "n": 4, "s": "zh", "t": "ms", "src": "行啊，等我两分钟，我保存一下文件。"}
+{"id": "gms-010-5", "dlg": "gms-010", "scene": "同事约午饭", "n": 5, "s": "ms", "t": "zh", "src": "Okay, tunggu kat lif ya. Cepat sikit, nanti ramai orang."}
+{"id": "gms-010-6", "dlg": "gms-010", "scene": "同事约午饭", "n": 6, "s": "zh", "t": "ms", "src": "马上来，帮我按一下电梯。"}
+{"id": "gms-011-1", "dlg": "gms-011", "scene": "工厂谈价", "n": 1, "s": "zh", "t": "ms", "src": "这批手套如果订五万双，单价能到多少？"}
+{"id": "gms-011-2", "dlg": "gms-011", "scene": "工厂谈价", "n": 2, "s": "ms", "t": "zh", "src": "Kalau 50 ribu pasang, saya boleh bagi RM0.85 sepasang."}
+{"id": "gms-011-3", "dlg": "gms-011", "scene": "工厂谈价", "n": 3, "s": "zh", "t": "ms", "src": "能不能再低一点？我们是长期合作的。"}
+{"id": "gms-011-4", "dlg": "gms-011", "scene": "工厂谈价", "n": 4, "s": "ms", "t": "zh", "src": "Paling rendah pun RM0.82, tu dah harga kilang."}
+{"id": "gms-011-5", "dlg": "gms-011", "scene": "工厂谈价", "n": 5, "s": "zh", "t": "ms", "src": "那交货期呢？"}
+{"id": "gms-011-6", "dlg": "gms-011", "scene": "工厂谈价", "n": 6, "s": "ms", "t": "zh", "src": "Dalam tiga minggu lepas terima deposit 30 peratus."}
+{"id": "gms-012-1", "dlg": "gms-012", "scene": "交朋友闲聊", "n": 1, "s": "ms", "t": "zh", "src": "Awak dari China ke? Dari bandar mana?"}
+{"id": "gms-012-2", "dlg": "gms-012", "scene": "交朋友闲聊", "n": 2, "s": "zh", "t": "ms", "src": "对，我从成都来的，你听说过吗？"}
+{"id": "gms-012-3", "dlg": "gms-012", "scene": "交朋友闲聊", "n": 3, "s": "ms", "t": "zh", "src": "Tahu, tahu! Tempat panda tu kan?"}
+{"id": "gms-012-4", "dlg": "gms-012", "scene": "交朋友闲聊", "n": 4, "s": "zh", "t": "ms", "src": "哈哈，对，就是那儿。你去过中国吗？"}
+{"id": "gms-012-5", "dlg": "gms-012", "scene": "交朋友闲聊", "n": 5, "s": "ms", "t": "zh", "src": "Belum lagi. Teringin nak pergi, tapi tiket mahal sangat."}
+{"id": "gms-012-6", "dlg": "gms-012", "scene": "交朋友闲聊", "n": 6, "s": "zh", "t": "ms", "src": "淡季去便宜，到时候我带你玩。"}
+{"id": "gms-013-1", "dlg": "gms-013", "scene": "下雨躲雨", "n": 1, "s": "zh", "t": "ms", "src": "这雨怎么说下就下啊？"}
+{"id": "gms-013-2", "dlg": "gms-013", "scene": "下雨躲雨", "n": 2, "s": "ms", "t": "zh", "src": "Biasalah, petang-petang memang selalu hujan kat sini."}
+{"id": "gms-013-3", "dlg": "gms-013", "scene": "下雨躲雨", "n": 3, "s": "zh", "t": "ms", "src": "要下多久？我没带伞。"}
+{"id": "gms-013-4", "dlg": "gms-013", "scene": "下雨躲雨", "n": 4, "s": "ms", "t": "zh", "src": "Kejap je ni, setengah jam lagi berhenti lah."}
+{"id": "gms-013-5", "dlg": "gms-013", "scene": "下雨躲雨", "n": 5, "s": "zh", "t": "ms", "src": "那我在这儿躲一会儿吧。"}
+{"id": "gms-013-6", "dlg": "gms-013", "scene": "下雨躲雨", "n": 6, "s": "ms", "t": "zh", "src": "Duduk lah dulu, minum kopi. Tak payah kelam-kabut."}
+{"id": "gms-014-1", "dlg": "gms-014", "scene": "开斋节做客", "n": 1, "s": "ms", "t": "zh", "src": "Minggu depan Hari Raya, datang lah rumah saya."}
+{"id": "gms-014-2", "dlg": "gms-014", "scene": "开斋节做客", "n": 2, "s": "zh", "t": "ms", "src": "真的可以吗？我需要带点什么？"}
+{"id": "gms-014-3", "dlg": "gms-014", "scene": "开斋节做客", "n": 3, "s": "ms", "t": "zh", "src": "Tak payah bawa apa-apa, datang makan je."}
+{"id": "gms-014-4", "dlg": "gms-014", "scene": "开斋节做客", "n": 4, "s": "zh", "t": "ms", "src": "那多不好意思。几点去合适？"}
+{"id": "gms-014-5", "dlg": "gms-014", "scene": "开斋节做客", "n": 5, "s": "ms", "t": "zh", "src": "Lepas pukul 11 pagi. Mak saya masak rendang dengan ketupat."}
+{"id": "gms-014-6", "dlg": "gms-014", "scene": "开斋节做客", "n": 6, "s": "zh", "t": "ms", "src": "太好了，我还没吃过正宗的呢。"}
+{"id": "gms-015-1", "dlg": "gms-015", "scene": "约打羽毛球", "n": 1, "s": "zh", "t": "ms", "src": "周六晚上打羽毛球，你来不来？"}
+{"id": "gms-015-2", "dlg": "gms-015", "scene": "约打羽毛球", "n": 2, "s": "ms", "t": "zh", "src": "Nak! Kat mana? Dewan yang dekat Cheras tu ke?"}
+{"id": "gms-015-3", "dlg": "gms-015", "scene": "约打羽毛球", "n": 3, "s": "zh", "t": "ms", "src": "对，还是老地方，八点到十点。"}
+{"id": "gms-015-4", "dlg": "gms-015", "scene": "约打羽毛球", "n": 4, "s": "ms", "t": "zh", "src": "Sewa court berapa sorang?"}
+{"id": "gms-015-5", "dlg": "gms-015", "scene": "约打羽毛球", "n": 5, "s": "zh", "t": "ms", "src": "一个人十块，球我带。"}
+{"id": "gms-015-6", "dlg": "gms-015", "scene": "约打羽毛球", "n": 6, "s": "ms", "t": "zh", "src": "Okay set. Saya ajak Hafiz sekali, boleh?"}
+{"id": "gms-016-1", "dlg": "gms-016", "scene": "机场值机", "n": 1, "s": "ms", "t": "zh", "src": "Selamat pagi. Pasport dan tiket, ya?"}
+{"id": "gms-016-2", "dlg": "gms-016", "scene": "机场值机", "n": 2, "s": "zh", "t": "ms", "src": "给你。我有一个箱子要托运。"}
+{"id": "gms-016-3", "dlg": "gms-016", "scene": "机场值机", "n": 3, "s": "ms", "t": "zh", "src": "Letak atas penimbang. Eh, 26 kilo, lebih 3 kilo ni encik."}
+{"id": "gms-016-4", "dlg": "gms-016", "scene": "机场值机", "n": 4, "s": "zh", "t": "ms", "src": "啊？超重要加多少钱？"}
+{"id": "gms-016-5", "dlg": "gms-016", "scene": "机场值机", "n": 5, "s": "ms", "t": "zh", "src": "RM40 sekilo. Atau encik boleh keluarkan sikit barang, masuk beg tangan."}
+{"id": "gms-016-6", "dlg": "gms-016", "scene": "机场值机", "n": 6, "s": "zh", "t": "ms", "src": "那我拿几件衣服出来吧。"}
+{"id": "gms-017-1", "dlg": "gms-017", "scene": "钱包被偷报警", "n": 1, "s": "zh", "t": "ms", "src": "警察先生，我的钱包被偷了。"}
+{"id": "gms-017-2", "dlg": "gms-017", "scene": "钱包被偷报警", "n": 2, "s": "ms", "t": "zh", "src": "Bila hilang? Kat mana encik perasan?"}
+{"id": "gms-017-3", "dlg": "gms-017", "scene": "钱包被偷报警", "n": 3, "s": "zh", "t": "ms", "src": "大概一小时前，在武吉免登那个商场里。"}
+{"id": "gms-017-4", "dlg": "gms-017", "scene": "钱包被偷报警", "n": 4, "s": "ms", "t": "zh", "src": "Dalam dompet ada apa? Duit, kad, pasport?"}
+{"id": "gms-017-5", "dlg": "gms-017", "scene": "钱包被偷报警", "n": 5, "s": "zh", "t": "ms", "src": "现金五百多马币，还有两张银行卡。"}
+{"id": "gms-017-6", "dlg": "gms-017", "scene": "钱包被偷报警", "n": 6, "s": "ms", "t": "zh", "src": "Baik, encik isi borang ni dulu. Kad bank tu cepat-cepat block ya."}
+{"id": "gms-018-1", "dlg": "gms-018", "scene": "理发", "n": 1, "s": "ms", "t": "zh", "src": "Nak potong macam mana, bang?"}
+{"id": "gms-018-2", "dlg": "gms-018", "scene": "理发", "n": 2, "s": "zh", "t": "ms", "src": "两边剪短一点，上面稍微修一下就行。"}
+{"id": "gms-018-3", "dlg": "gms-018", "scene": "理发", "n": 3, "s": "ms", "t": "zh", "src": "Tepi nombor dua boleh? Atau nak lagi pendek?"}
+{"id": "gms-018-4", "dlg": "gms-018", "scene": "理发", "n": 4, "s": "zh", "t": "ms", "src": "二号是多长？我不太懂。"}
+{"id": "gms-018-5", "dlg": "gms-018", "scene": "理发", "n": 5, "s": "ms", "t": "zh", "src": "Macam ni, tengok gambar ni. Tak pendek sangat."}
+{"id": "gms-018-6", "dlg": "gms-018", "scene": "理发", "n": 6, "s": "zh", "t": "ms", "src": "行，就这个。"}
+{"id": "gms-019-1", "dlg": "gms-019", "scene": "快递查件", "n": 1, "s": "zh", "t": "ms", "src": "我有个包裹显示已签收，但我没收到。"}
+{"id": "gms-019-2", "dlg": "gms-019", "scene": "快递查件", "n": 2, "s": "ms", "t": "zh", "src": "Boleh bagi nombor tracking?"}
+{"id": "gms-019-3", "dlg": "gms-019", "scene": "快递查件", "n": 3, "s": "zh", "t": "ms", "src": "我发你看，就这个号码。"}
+{"id": "gms-019-4", "dlg": "gms-019", "scene": "快递查件", "n": 4, "s": "ms", "t": "zh", "src": "Kejap ya... sistem kata dah hantar semalam pukul 3, letak kat pondok guard."}
+{"id": "gms-019-5", "dlg": "gms-019", "scene": "快递查件", "n": 5, "s": "zh", "t": "ms", "src": "保安亭？没人告诉我啊。"}
+{"id": "gms-019-6", "dlg": "gms-019", "scene": "快递查件", "n": 6, "s": "ms", "t": "zh", "src": "Cuba encik tanya guard dulu. Kalau tak ada, call saya balik."}
+{"id": "gms-020-1", "dlg": "gms-020", "scene": "海岛订船票", "n": 1, "s": "ms", "t": "zh", "src": "Nak pergi pulau mana? Perhentian ke Redang?"}
+{"id": "gms-020-2", "dlg": "gms-020", "scene": "海岛订船票", "n": 2, "s": "zh", "t": "ms", "src": "停泊岛，明天早上有船吗？"}
+{"id": "gms-020-3", "dlg": "gms-020", "scene": "海岛订船票", "n": 3, "s": "ms", "t": "zh", "src": "Ada, bot pukul 9 dan pukul 11. Pergi balik RM70 seorang."}
+{"id": "gms-020-4", "dlg": "gms-020", "scene": "海岛订船票", "n": 4, "s": "zh", "t": "ms", "src": "我们四个人，能便宜点不？"}
+{"id": "gms-020-5", "dlg": "gms-020", "scene": "海岛订船票", "n": 5, "s": "ms", "t": "zh", "src": "Empat orang saya kira RM260 lah."}
+{"id": "gms-020-6", "dlg": "gms-020", "scene": "海岛订船票", "n": 6, "s": "zh", "t": "ms", "src": "可以，九点那班。在哪儿上船？"}
+{"id": "gms-021-1", "dlg": "gms-021", "scene": "海鲜餐厅点菜", "n": 1, "s": "zh", "t": "ms", "src": "服务员，这个螃蟹是按只算还是按斤算？"}
+{"id": "gms-021-2", "dlg": "gms-021", "scene": "海鲜餐厅点菜", "n": 2, "s": "ms", "t": "zh", "src": "Ikut berat, encik. RM120 sekilo, ketam ni dalam 800 gram."}
+{"id": "gms-021-3", "dlg": "gms-021", "scene": "海鲜餐厅点菜", "n": 3, "s": "zh", "t": "ms", "src": "那来一只，做辣椒螃蟹。"}
+{"id": "gms-021-4", "dlg": "gms-021", "scene": "海鲜餐厅点菜", "n": 4, "s": "ms", "t": "zh", "src": "Pedas biasa ke kurang pedas?"}
+{"id": "gms-021-5", "dlg": "gms-021", "scene": "海鲜餐厅点菜", "n": 5, "s": "zh", "t": "ms", "src": "少辣，我朋友不太能吃辣。"}
+{"id": "gms-021-6", "dlg": "gms-021", "scene": "海鲜餐厅点菜", "n": 6, "s": "ms", "t": "zh", "src": "Baik. Nak tambah mantou goreng tak? Sedap cicah kuah."}
+{"id": "gms-022-1", "dlg": "gms-022", "scene": "长途巴士买票", "n": 1, "s": "ms", "t": "zh", "src": "Tiket ke mana, dik?"}
+{"id": "gms-022-2", "dlg": "gms-022", "scene": "长途巴士买票", "n": 2, "s": "zh", "t": "ms", "src": "去马六甲，最近的一班是几点？"}
+{"id": "gms-022-3", "dlg": "gms-022", "scene": "长途巴士买票", "n": 3, "s": "ms", "t": "zh", "src": "Pukul 2:30 ada, tinggal tiga tempat duduk je."}
+{"id": "gms-022-4", "dlg": "gms-022", "scene": "长途巴士买票", "n": 4, "s": "zh", "t": "ms", "src": "多少钱一张？要两张。"}
+{"id": "gms-022-5", "dlg": "gms-022", "scene": "长途巴士买票", "n": 5, "s": "ms", "t": "zh", "src": "RM15 sorang, jadi RM30. Platform 12 ya."}
+{"id": "gms-022-6", "dlg": "gms-022", "scene": "长途巴士买票", "n": 6, "s": "zh", "t": "ms", "src": "好。车程大概多久？"}
+{"id": "gms-023-1", "dlg": "gms-023", "scene": "买蜡染砍价", "n": 1, "s": "zh", "t": "ms", "src": "这条蜡染围巾多少钱？"}
+{"id": "gms-023-2", "dlg": "gms-023", "scene": "买蜡染砍价", "n": 2, "s": "ms", "t": "zh", "src": "Yang tu RM45, batik tulis tangan, bukan cetak."}
+{"id": "gms-023-3", "dlg": "gms-023", "scene": "买蜡染砍价", "n": 3, "s": "zh", "t": "ms", "src": "三十行吗？我买两条。"}
+{"id": "gms-023-4", "dlg": "gms-023", "scene": "买蜡染砍价", "n": 4, "s": "ms", "t": "zh", "src": "Aduh, tak boleh lah. Dua helai saya bagi RM80."}
+{"id": "gms-023-5", "dlg": "gms-023", "scene": "买蜡染砍价", "n": 5, "s": "zh", "t": "ms", "src": "七十吧，凑个整。"}
+{"id": "gms-023-6", "dlg": "gms-023", "scene": "买蜡染砍价", "n": 6, "s": "ms", "t": "zh", "src": "Okay lah, RM75, last. Saya bungkus cantik-cantik."}
+{"id": "gms-024-1", "dlg": "gms-024", "scene": "诊所看病", "n": 1, "s": "ms", "t": "zh", "src": "Encik sakit apa hari ni?"}
+{"id": "gms-024-2", "dlg": "gms-024", "scene": "诊所看病", "n": 2, "s": "zh", "t": "ms", "src": "我喉咙疼，还有点咳嗽，三天了。"}
+{"id": "gms-024-3", "dlg": "gms-024", "scene": "诊所看病", "n": 3, "s": "ms", "t": "zh", "src": "Buka mulut, saya tengok. Hmm, merah sikit. Ada alahan ubat tak?"}
+{"id": "gms-024-4", "dlg": "gms-024", "scene": "诊所看病", "n": 4, "s": "zh", "t": "ms", "src": "我对青霉素过敏。"}
+{"id": "gms-024-5", "dlg": "gms-024", "scene": "诊所看病", "n": 5, "s": "ms", "t": "zh", "src": "Okay, saya bagi antibiotik lain. Makan sampai habis ya, lima hari."}
+{"id": "gms-024-6", "dlg": "gms-024", "scene": "诊所看病", "n": 6, "s": "zh", "t": "ms", "src": "好的。这几天能吃辣吗？"}
+{"id": "gms-025-1", "dlg": "gms-025", "scene": "酒店退房", "n": 1, "s": "zh", "t": "ms", "src": "你好，我退房，806 房间。"}
+{"id": "gms-025-2", "dlg": "gms-025", "scene": "酒店退房", "n": 2, "s": "ms", "t": "zh", "src": "Baik, encik. Ada ambil apa-apa dari minibar?"}
+{"id": "gms-025-3", "dlg": "gms-025", "scene": "酒店退房", "n": 3, "s": "zh", "t": "ms", "src": "就喝了两瓶水，那个不是免费的吗？"}
+{"id": "gms-025-4", "dlg": "gms-025", "scene": "酒店退房", "n": 4, "s": "ms", "t": "zh", "src": "Air mineral percuma, encik. Jadi tak ada caj tambahan."}
+{"id": "gms-025-5", "dlg": "gms-025", "scene": "酒店退房", "n": 5, "s": "zh", "t": "ms", "src": "行李能寄存到下午吗？我五点的车。"}
+{"id": "gms-025-6", "dlg": "gms-025", "scene": "酒店退房", "n": 6, "s": "ms", "t": "zh", "src": "Boleh, simpan kat sini. Ni tag, jangan hilang ya."}
+{"id": "gms-026-1", "dlg": "gms-026", "scene": "火车票", "n": 1, "s": "ms", "t": "zh", "src": "Selamat pagi, nak ke mana?"}
+{"id": "gms-026-2", "dlg": "gms-026", "scene": "火车票", "n": 2, "s": "zh", "t": "ms", "src": "我要去怡保，坐 ETS，今天还有票吗？"}
+{"id": "gms-026-3", "dlg": "gms-026", "scene": "火车票", "n": 3, "s": "ms", "t": "zh", "src": "Hari ni penuh dah, puan. Esok pagi pukul 8:15 ada lagi."}
+{"id": "gms-026-4", "dlg": "gms-026", "scene": "火车票", "n": 4, "s": "zh", "t": "ms", "src": "明天也行。要多久到？"}
+{"id": "gms-026-5", "dlg": "gms-026", "scene": "火车票", "n": 5, "s": "ms", "t": "zh", "src": "Lebih kurang dua jam setengah. Kelas biasa RM36."}
+{"id": "gms-026-6", "dlg": "gms-026", "scene": "火车票", "n": 6, "s": "zh", "t": "ms", "src": "那买一张，靠窗的。"}
+{"id": "gms-027-1", "dlg": "gms-027", "scene": "春节放假", "n": 1, "s": "zh", "t": "ms", "src": "下周就过年了，你们公司放几天假？"}
+{"id": "gms-027-2", "dlg": "gms-027", "scene": "春节放假", "n": 2, "s": "ms", "t": "zh", "src": "Dua hari je, tapi saya ambil cuti tambah jadi seminggu."}
+{"id": "gms-027-3", "dlg": "gms-027", "scene": "春节放假", "n": 3, "s": "zh", "t": "ms", "src": "那你打算去哪儿玩？"}
+{"id": "gms-027-4", "dlg": "gms-027", "scene": "春节放假", "n": 4, "s": "ms", "t": "zh", "src": "Balik kampung kat Kedah, lepas tu singgah Penang."}
+{"id": "gms-027-5", "dlg": "gms-027", "scene": "春节放假", "n": 5, "s": "zh", "t": "ms", "src": "槟城过年可热闹了，到处都是红灯笼。"}
+{"id": "gms-027-6", "dlg": "gms-027", "scene": "春节放假", "n": 6, "s": "ms", "t": "zh", "src": "Tu lah, nak tengok tarian singa sekali."}
+{"id": "gms-028-1", "dlg": "gms-028", "scene": "聊足球", "n": 1, "s": "ms", "t": "zh", "src": "Semalam tengok bola tak? JDT lawan Selangor."}
+{"id": "gms-028-2", "dlg": "gms-028", "scene": "聊足球", "n": 2, "s": "zh", "t": "ms", "src": "没看，我睡着了。谁赢了？"}
+{"id": "gms-028-3", "dlg": "gms-028", "scene": "聊足球", "n": 3, "s": "ms", "t": "zh", "src": "JDT menang 3-1. Gol ketiga tu memang cantik."}
+{"id": "gms-028-4", "dlg": "gms-028", "scene": "聊足球", "n": 4, "s": "zh", "t": "ms", "src": "这么厉害？他们是不是年年拿冠军？"}
+{"id": "gms-028-5", "dlg": "gms-028", "scene": "聊足球", "n": 5, "s": "ms", "t": "zh", "src": "Lebih kurang lah. Dah sepuluh tahun lebih juara liga."}
+{"id": "gms-028-6", "dlg": "gms-028", "scene": "聊足球", "n": 6, "s": "zh", "t": "ms", "src": "下次有比赛叫我，我也想去现场看看。"}
+{"id": "gms-029-1", "dlg": "gms-029", "scene": "约见面时间", "n": 1, "s": "zh", "t": "ms", "src": "明天下午三点见面，你方便吗？"}
+{"id": "gms-029-2", "dlg": "gms-029", "scene": "约见面时间", "n": 2, "s": "ms", "t": "zh", "src": "Pukul 3 tak sempat lah, saya ada meeting sampai 3:30."}
+{"id": "gms-029-3", "dlg": "gms-029", "scene": "约见面时间", "n": 3, "s": "zh", "t": "ms", "src": "那四点呢？"}
+{"id": "gms-029-4", "dlg": "gms-029", "scene": "约见面时间", "n": 4, "s": "ms", "t": "zh", "src": "Empat okay. Nak jumpa kat mana?"}
+{"id": "gms-029-5", "dlg": "gms-029", "scene": "约见面时间", "n": 5, "s": "zh", "t": "ms", "src": "就 Mid Valley 那家星巴克吧。"}
+{"id": "gms-029-6", "dlg": "gms-029", "scene": "约见面时间", "n": 6, "s": "ms", "t": "zh", "src": "Boleh. Kalau saya lambat sikit, awak order dulu ya."}
+{"id": "gms-030-1", "dlg": "gms-030", "scene": "聊兄弟姐妹", "n": 1, "s": "ms", "t": "zh", "src": "Awak ada adik-beradik tak?"}
+{"id": "gms-030-2", "dlg": "gms-030", "scene": "聊兄弟姐妹", "n": 2, "s": "zh", "t": "ms", "src": "有个姐姐，比我大三岁，已经结婚了。"}
+{"id": "gms-030-3", "dlg": "gms-030", "scene": "聊兄弟姐妹", "n": 3, "s": "ms", "t": "zh", "src": "Oh, saya anak sulung. Adik ada empat orang."}
+{"id": "gms-030-4", "dlg": "gms-030", "scene": "聊兄弟姐妹", "n": 4, "s": "zh", "t": "ms", "src": "五个孩子？那你家肯定很热闹。"}
+{"id": "gms-030-5", "dlg": "gms-030", "scene": "聊兄弟姐妹", "n": 5, "s": "ms", "t": "zh", "src": "Bising gila! Tapi masa raya tu lah paling seronok."}
+{"id": "gms-030-6", "dlg": "gms-030", "scene": "聊兄弟姐妹", "n": 6, "s": "zh", "t": "ms", "src": "真羡慕，我们家过年就四个人。"}
+{"id": "gms-031-1", "dlg": "gms-031", "scene": "屠妖节", "n": 1, "s": "zh", "t": "ms", "src": "为什么这个商场门口用彩色米画了那么大一幅画？"}
+{"id": "gms-031-2", "dlg": "gms-031", "scene": "屠妖节", "n": 2, "s": "ms", "t": "zh", "src": "Tu kolam namanya. Sebab minggu ni Deepavali."}
+{"id": "gms-031-3", "dlg": "gms-031", "scene": "屠妖节", "n": 3, "s": "zh", "t": "ms", "src": "哦，是印度人的新年吗？"}
+{"id": "gms-031-4", "dlg": "gms-031", "scene": "屠妖节", "n": 4, "s": "ms", "t": "zh", "src": "Lebih kurang, pesta cahaya. Semua orang cuti hari tu."}
+{"id": "gms-031-5", "dlg": "gms-031", "scene": "屠妖节", "n": 5, "s": "zh", "t": "ms", "src": "那天店铺都关门吗？"}
+{"id": "gms-031-6", "dlg": "gms-031", "scene": "屠妖节", "n": 6, "s": "ms", "t": "zh", "src": "Tak lah, mall buka macam biasa. Kedai India je banyak tutup."}
+{"id": "gms-032-1", "dlg": "gms-032", "scene": "路边停车", "n": 1, "s": "ms", "t": "zh", "src": "Encik, sini tak boleh parking. Nanti kena saman."}
+{"id": "gms-032-2", "dlg": "gms-032", "scene": "路边停车", "n": 2, "s": "zh", "t": "ms", "src": "啊，不好意思。那附近哪儿可以停？"}
+{"id": "gms-032-3", "dlg": "gms-032", "scene": "路边停车", "n": 3, "s": "ms", "t": "zh", "src": "Belakang bangunan tu ada tempat parking, RM3 sejam."}
+{"id": "gms-032-4", "dlg": "gms-032", "scene": "路边停车", "n": 4, "s": "zh", "t": "ms", "src": "要怎么付钱？投币吗？"}
+{"id": "gms-032-5", "dlg": "gms-032", "scene": "路边停车", "n": 5, "s": "ms", "t": "zh", "src": "Tak, guna apps je. Atau beli kupon kat kedai runcit."}
+{"id": "gms-032-6", "dlg": "gms-032", "scene": "路边停车", "n": 6, "s": "zh", "t": "ms", "src": "明白了，我这就挪车。"}
+{"id": "gms-033-1", "dlg": "gms-033", "scene": "超市找东西", "n": 1, "s": "zh", "t": "ms", "src": "请问酱油放在哪一排？"}
+{"id": "gms-033-2", "dlg": "gms-033", "scene": "超市找东西", "n": 2, "s": "ms", "t": "zh", "src": "Kicap? Lorong nombor 7, sebelah minyak masak."}
+{"id": "gms-033-3", "dlg": "gms-033", "scene": "超市找东西", "n": 3, "s": "zh", "t": "ms", "src": "我要的是那种咸的，不是甜的。"}
+{"id": "gms-033-4", "dlg": "gms-033", "scene": "超市找东西", "n": 4, "s": "ms", "t": "zh", "src": "Oh, kicap masin. Ada, rak bawah sekali. Botol label kuning."}
+{"id": "gms-033-5", "dlg": "gms-033", "scene": "超市找东西", "n": 5, "s": "zh", "t": "ms", "src": "找到了。这个牌子现在有优惠吗？"}
+{"id": "gms-033-6", "dlg": "gms-033", "scene": "超市找东西", "n": 6, "s": "ms", "t": "zh", "src": "Beli dua percuma satu, sampai Ahad ni je."}
+{"id": "gms-034-1", "dlg": "gms-034", "scene": "银行开户", "n": 1, "s": "ms", "t": "zh", "src": "Selamat datang. Encik nak buka akaun simpanan ke?"}
+{"id": "gms-034-2", "dlg": "gms-034", "scene": "银行开户", "n": 2, "s": "zh", "t": "ms", "src": "对，我在这边工作，需要一个发工资的账户。"}
+{"id": "gms-034-3", "dlg": "gms-034", "scene": "银行开户", "n": 3, "s": "ms", "t": "zh", "src": "Ada bawa pasport dengan permit kerja?"}
+{"id": "gms-034-4", "dlg": "gms-034", "scene": "银行开户", "n": 4, "s": "zh", "t": "ms", "src": "都带了，还有公司的信。"}
+{"id": "gms-034-5", "dlg": "gms-034", "scene": "银行开户", "n": 5, "s": "ms", "t": "zh", "src": "Bagus. Deposit minimum RM250. Kad debit siap hari ni juga."}
+{"id": "gms-034-6", "dlg": "gms-034", "scene": "银行开户", "n": 6, "s": "zh", "t": "ms", "src": "手机银行也可以一起开通吗？"}
+{"id": "gms-035-1", "dlg": "gms-035", "scene": "修车换电池", "n": 1, "s": "zh", "t": "ms", "src": "我的车打不着火了，你能帮我看看吗？"}
+{"id": "gms-035-2", "dlg": "gms-035", "scene": "修车换电池", "n": 2, "s": "ms", "t": "zh", "src": "Bateri kot. Bila kali terakhir tukar?"}
+{"id": "gms-035-3", "dlg": "gms-035", "scene": "修车换电池", "n": 3, "s": "zh", "t": "ms", "src": "不记得了，可能三年前吧。"}
+{"id": "gms-035-4", "dlg": "gms-035", "scene": "修车换电池", "n": 4, "s": "ms", "t": "zh", "src": "Tiga tahun? Memang dah patut tukar. Bateri baru RM280."}
+{"id": "gms-035-5", "dlg": "gms-035", "scene": "修车换电池", "n": 5, "s": "zh", "t": "ms", "src": "现在能换吗？要等多久？"}
+{"id": "gms-035-6", "dlg": "gms-035", "scene": "修车换电池", "n": 6, "s": "ms", "t": "zh", "src": "Lima belas minit je. Encik duduk dulu."}
+{"id": "gms-036-1", "dlg": "gms-036", "scene": "学校和老师谈话", "n": 1, "s": "ms", "t": "zh", "src": "Puan mak Hao Hao ke? Saya cikgu kelas dia."}
+{"id": "gms-036-2", "dlg": "gms-036", "scene": "学校和老师谈话", "n": 2, "s": "zh", "t": "ms", "src": "对对，老师好。他最近在学校表现怎么样？"}
+{"id": "gms-036-3", "dlg": "gms-036", "scene": "学校和老师谈话", "n": 3, "s": "ms", "t": "zh", "src": "Dia rajin, cuma malu sikit nak cakap Bahasa Melayu."}
+{"id": "gms-036-4", "dlg": "gms-036", "scene": "学校和老师谈话", "n": 4, "s": "zh", "t": "ms", "src": "是，他在家也不太敢说。有什么办法吗？"}
+{"id": "gms-036-5", "dlg": "gms-036", "scene": "学校和老师谈话", "n": 5, "s": "ms", "t": "zh", "src": "Suruh dia tengok kartun Melayu, setengah jam sehari pun cukup."}
+{"id": "gms-036-6", "dlg": "gms-036", "scene": "学校和老师谈话", "n": 6, "s": "zh", "t": "ms", "src": "好主意，我今晚就让他试试。"}
+{"id": "gms-037-1", "dlg": "gms-037", "scene": "咖啡店早餐", "n": 1, "s": "zh", "t": "ms", "src": "老板，一杯白咖啡，冰的。"}
+{"id": "gms-037-2", "dlg": "gms-037", "scene": "咖啡店早餐", "n": 2, "s": "ms", "t": "zh", "src": "White coffee ais satu. Nak roti bakar sekali?"}
+{"id": "gms-037-3", "dlg": "gms-037", "scene": "咖啡店早餐", "n": 3, "s": "zh", "t": "ms", "src": "烤面包里面夹的是什么？"}
+{"id": "gms-037-4", "dlg": "gms-037", "scene": "咖啡店早餐", "n": 4, "s": "ms", "t": "zh", "src": "Kaya dengan mentega. Set dengan telur separuh masak RM8.90."}
+{"id": "gms-037-5", "dlg": "gms-037", "scene": "咖啡店早餐", "n": 5, "s": "zh", "t": "ms", "src": "那就来一套。"}
+{"id": "gms-037-6", "dlg": "gms-037", "scene": "咖啡店早餐", "n": 6, "s": "ms", "t": "zh", "src": "Siap. Duduk dulu, nanti saya hantar."}
+{"id": "gms-038-1", "dlg": "gms-038", "scene": "健身房办卡", "n": 1, "s": "ms", "t": "zh", "src": "Hai, nak daftar jadi ahli ke nak cuba dulu?"}
+{"id": "gms-038-2", "dlg": "gms-038", "scene": "健身房办卡", "n": 2, "s": "zh", "t": "ms", "src": "我想先试一次，可以吗？"}
+{"id": "gms-038-3", "dlg": "gms-038", "scene": "健身房办卡", "n": 3, "s": "ms", "t": "zh", "src": "Boleh, day pass RM20. Kalau terus daftar, bulan pertama separuh harga."}
+{"id": "gms-038-4", "dlg": "gms-038", "scene": "健身房办卡", "n": 4, "s": "zh", "t": "ms", "src": "月费原价是多少？"}
+{"id": "gms-038-5", "dlg": "gms-038", "scene": "健身房办卡", "n": 5, "s": "ms", "t": "zh", "src": "RM129 sebulan, termasuk kelas yoga dan zumba."}
+{"id": "gms-038-6", "dlg": "gms-038", "scene": "健身房办卡", "n": 6, "s": "zh", "t": "ms", "src": "我先试今天，觉得好再办卡。"}
+{"id": "gms-039-1", "dlg": "gms-039", "scene": "新邻居", "n": 1, "s": "zh", "t": "ms", "src": "你好，我是刚搬到 12 楼的，姓刘。"}
+{"id": "gms-039-2", "dlg": "gms-039", "scene": "新邻居", "n": 2, "s": "ms", "t": "zh", "src": "Oh, jiran baru! Saya Kak Ros, duduk sebelah je."}
+{"id": "gms-039-3", "dlg": "gms-039", "scene": "新邻居", "n": 3, "s": "zh", "t": "ms", "src": "以后请多关照。对了，垃圾要扔到哪儿？"}
+{"id": "gms-039-4", "dlg": "gms-039", "scene": "新邻居", "n": 4, "s": "ms", "t": "zh", "src": "Bilik sampah kat hujung koridor. Lori datang hari Selasa dengan Jumaat."}
+{"id": "gms-039-5", "dlg": "gms-039", "scene": "新邻居", "n": 5, "s": "zh", "t": "ms", "src": "每层都有吗？"}
+{"id": "gms-039-6", "dlg": "gms-039", "scene": "新邻居", "n": 6, "s": "ms", "t": "zh", "src": "Ada. Kalau barang besar, kena turun bawa ke tingkat bawah."}
+{"id": "gms-040-1", "dlg": "gms-040", "scene": "机场行李没到", "n": 1, "s": "ms", "t": "zh", "src": "Encik cari apa? Boleh saya tolong?"}
+{"id": "gms-040-2", "dlg": "gms-040", "scene": "机场行李没到", "n": 2, "s": "zh", "t": "ms", "src": "我的行李没出来，等了四十分钟了。"}
+{"id": "gms-040-3", "dlg": "gms-040", "scene": "机场行李没到", "n": 3, "s": "ms", "t": "zh", "src": "Penerbangan dari mana? Nombor flight?"}
+{"id": "gms-040-4", "dlg": "gms-040", "scene": "机场行李没到", "n": 4, "s": "zh", "t": "ms", "src": "从广州来的，CZ349。"}
+{"id": "gms-040-5", "dlg": "gms-040", "scene": "机场行李没到", "n": 5, "s": "ms", "t": "zh", "src": "Sekejap saya semak... Beg encik tertinggal kat Guangzhou, sampai malam ni."}
+{"id": "gms-040-6", "dlg": "gms-040", "scene": "机场行李没到", "n": 6, "s": "zh", "t": "ms", "src": "那怎么办？能送到我酒店吗？"}
+{"id": "gms-041-1", "dlg": "gms-041", "scene": "夜市买沙爹", "n": 1, "s": "zh", "t": "ms", "src": "这个烤的是什么肉？闻着好香。"}
+{"id": "gms-041-2", "dlg": "gms-041", "scene": "夜市买沙爹", "n": 2, "s": "ms", "t": "zh", "src": "Satay ayam dengan daging. Sepuluh cucuk RM12."}
+{"id": "gms-041-3", "dlg": "gms-041", "scene": "夜市买沙爹", "n": 3, "s": "zh", "t": "ms", "src": "鸡肉和牛肉各五串行吗？"}
+{"id": "gms-041-4", "dlg": "gms-041", "scene": "夜市买沙爹", "n": 4, "s": "ms", "t": "zh", "src": "Boleh je. Nak kuah kacang lebih?"}
+{"id": "gms-041-5", "dlg": "gms-041", "scene": "夜市买沙爹", "n": 5, "s": "zh", "t": "ms", "src": "要，多来点。还有那个米饭团也给我一份。"}
+{"id": "gms-041-6", "dlg": "gms-041", "scene": "夜市买沙爹", "n": 6, "s": "ms", "t": "zh", "src": "Nasi impit ya. Okay, tunggu lima minit, tengah bakar."}
+{"id": "gms-042-1", "dlg": "gms-042", "scene": "取外卖", "n": 1, "s": "ms", "t": "zh", "src": "Hello, saya rider Foodpanda. Dah sampai kat lobi ni."}
+{"id": "gms-042-2", "dlg": "gms-042", "scene": "取外卖", "n": 2, "s": "zh", "t": "ms", "src": "我在 B 座 15 楼，你能送上来吗？"}
+{"id": "gms-042-3", "dlg": "gms-042", "scene": "取外卖", "n": 3, "s": "ms", "t": "zh", "src": "Guard tak bagi naik lah. Awak turun ambil boleh?"}
+{"id": "gms-042-4", "dlg": "gms-042", "scene": "取外卖", "n": 4, "s": "zh", "t": "ms", "src": "好吧，等我三分钟。"}
+{"id": "gms-042-5", "dlg": "gms-042", "scene": "取外卖", "n": 5, "s": "ms", "t": "zh", "src": "Okay. Saya pakai baju pink, tunggu depan pintu kaca."}
+{"id": "gms-042-6", "dlg": "gms-042", "scene": "取外卖", "n": 6, "s": "zh", "t": "ms", "src": "看到你了，我马上到。"}
+{"id": "gms-043-1", "dlg": "gms-043", "scene": "洗衣店", "n": 1, "s": "zh", "t": "ms", "src": "这些衣服洗加烘干要多少钱？"}
+{"id": "gms-043-2", "dlg": "gms-043", "scene": "洗衣店", "n": 2, "s": "ms", "t": "zh", "src": "Timbang dulu ya... 4 kilo, RM5 sekilo, jadi RM20."}
+{"id": "gms-043-3", "dlg": "gms-043", "scene": "洗衣店", "n": 3, "s": "zh", "t": "ms", "src": "什么时候能拿？"}
+{"id": "gms-043-4", "dlg": "gms-043", "scene": "洗衣店", "n": 4, "s": "ms", "t": "zh", "src": "Esok petang lepas pukul 4."}
+{"id": "gms-043-5", "dlg": "gms-043", "scene": "洗衣店", "n": 5, "s": "zh", "t": "ms", "src": "能不能快一点？我明天中午就走了。"}
+{"id": "gms-043-6", "dlg": "gms-043", "scene": "洗衣店", "n": 6, "s": "ms", "t": "zh", "src": "Kalau express, tambah RM10, malam ni pukul 9 siap."}
+{"id": "gms-044-1", "dlg": "gms-044", "scene": "下属请假", "n": 1, "s": "ms", "t": "zh", "src": "Bos, esok saya nak minta cuti setengah hari, boleh?"}
+{"id": "gms-044-2", "dlg": "gms-044", "scene": "下属请假", "n": 2, "s": "zh", "t": "ms", "src": "可以，有什么事吗？"}
+{"id": "gms-044-3", "dlg": "gms-044", "scene": "下属请假", "n": 3, "s": "ms", "t": "zh", "src": "Nak bawa anak pergi klinik, dia demam dari semalam."}
+{"id": "gms-044-4", "dlg": "gms-044", "scene": "下属请假", "n": 4, "s": "zh", "t": "ms", "src": "那你去吧，孩子要紧。报告能今天交吗？"}
+{"id": "gms-044-5", "dlg": "gms-044", "scene": "下属请假", "n": 5, "s": "ms", "t": "zh", "src": "Boleh, sebelum pukul 6 saya emel."}
+{"id": "gms-044-6", "dlg": "gms-044", "scene": "下属请假", "n": 6, "s": "zh", "t": "ms", "src": "好，辛苦了。希望孩子早点好。"}
+{"id": "gms-045-1", "dlg": "gms-045", "scene": "景点买门票", "n": 1, "s": "zh", "t": "ms", "src": "双子塔观景台的票还有吗？"}
+{"id": "gms-045-2", "dlg": "gms-045", "scene": "景点买门票", "n": 2, "s": "ms", "t": "zh", "src": "Hari ni slot pukul 5:15 petang je tinggal."}
+{"id": "gms-045-3", "dlg": "gms-045", "scene": "景点买门票", "n": 3, "s": "zh", "t": "ms", "src": "成人票多少钱一张？"}
+{"id": "gms-045-4", "dlg": "gms-045", "scene": "景点买门票", "n": 4, "s": "ms", "t": "zh", "src": "Untuk pelancong RM98 dewasa, kanak-kanak RM50."}
+{"id": "gms-045-5", "dlg": "gms-045", "scene": "景点买门票", "n": 5, "s": "zh", "t": "ms", "src": "两个大人一个小孩。小孩七岁。"}
+{"id": "gms-045-6", "dlg": "gms-045", "scene": "景点买门票", "n": 6, "s": "ms", "t": "zh", "src": "Jadi RM246 semua. Sila datang 15 minit awal ya."}
+{"id": "gms-046-1", "dlg": "gms-046", "scene": "修手机", "n": 1, "s": "ms", "t": "zh", "src": "Ya, phone ada masalah apa?"}
+{"id": "gms-046-2", "dlg": "gms-046", "scene": "修手机", "n": 2, "s": "zh", "t": "ms", "src": "充不进电，换了线也不行。"}
+{"id": "gms-046-3", "dlg": "gms-046", "scene": "修手机", "n": 3, "s": "ms", "t": "zh", "src": "Mungkin port dia rosak. Kena buka tengok dulu."}
+{"id": "gms-046-4", "dlg": "gms-046", "scene": "修手机", "n": 4, "s": "zh", "t": "ms", "src": "修的话大概多少钱？"}
+{"id": "gms-046-5", "dlg": "gms-046", "scene": "修手机", "n": 5, "s": "ms", "t": "zh", "src": "Kalau tukar port je, RM80. Sejam siap."}
+{"id": "gms-046-6", "dlg": "gms-046", "scene": "修手机", "n": 6, "s": "zh", "t": "ms", "src": "行，那我一小时后回来拿。"}
+{"id": "gms-047-1", "dlg": "gms-047", "scene": "海鲜供货谈生意", "n": 1, "s": "zh", "t": "ms", "src": "你们每周能供多少公斤虾？"}
+{"id": "gms-047-2", "dlg": "gms-047", "scene": "海鲜供货谈生意", "n": 2, "s": "ms", "t": "zh", "src": "Sekarang musim elok, seminggu 200 kilo tak ada masalah."}
+{"id": "gms-047-3", "dlg": "gms-047", "scene": "海鲜供货谈生意", "n": 3, "s": "zh", "t": "ms", "src": "价格怎么算？"}
+{"id": "gms-047-4", "dlg": "gms-047", "scene": "海鲜供货谈生意", "n": 4, "s": "ms", "t": "zh", "src": "Saiz besar RM38 sekilo, saiz sederhana RM29."}
+{"id": "gms-047-5", "dlg": "gms-047", "scene": "海鲜供货谈生意", "n": 5, "s": "zh", "t": "ms", "src": "中号的先来五十公斤试试。"}
+{"id": "gms-047-6", "dlg": "gms-047", "scene": "海鲜供货谈生意", "n": 6, "s": "ms", "t": "zh", "src": "Boleh. Hantar hari Khamis pagi, bayar masa terima barang."}
+{"id": "gms-048-1", "dlg": "gms-048", "scene": "互相学语言", "n": 1, "s": "ms", "t": "zh", "src": "Wah, pandai awak cakap \"terima kasih\"! Belajar kat mana?"}
+{"id": "gms-048-2", "dlg": "gms-048", "scene": "互相学语言", "n": 2, "s": "zh", "t": "ms", "src": "就会这一句，手机上学的。"}
+{"id": "gms-048-3", "dlg": "gms-048", "scene": "互相学语言", "n": 3, "s": "ms", "t": "zh", "src": "Bagus dah tu. Nak saya ajar satu lagi?"}
+{"id": "gms-048-4", "dlg": "gms-048", "scene": "互相学语言", "n": 4, "s": "zh", "t": "ms", "src": "好啊，“好吃”怎么说？"}
+{"id": "gms-048-5", "dlg": "gms-048", "scene": "互相学语言", "n": 5, "s": "ms", "t": "zh", "src": "\"Sedap\". Kalau sedap sangat, cakap \"sedap gila\"."}
+{"id": "gms-048-6", "dlg": "gms-048", "scene": "互相学语言", "n": 6, "s": "zh", "t": "ms", "src": "哈哈，这个我今晚吃饭就用。"}
+{"id": "gms-049-1", "dlg": "gms-049", "scene": "聊天气炎热", "n": 1, "s": "zh", "t": "ms", "src": "今天怎么这么热，得有三十五度吧？"}
+{"id": "gms-049-2", "dlg": "gms-049", "scene": "聊天气炎热", "n": 2, "s": "ms", "t": "zh", "src": "Tu lah, panas terik. Dah dua minggu tak hujan."}
+{"id": "gms-049-3", "dlg": "gms-049", "scene": "聊天气炎热", "n": 3, "s": "zh", "t": "ms", "src": "你们一年到头都这样吗？"}
+{"id": "gms-049-4", "dlg": "gms-049", "scene": "聊天气炎热", "n": 4, "s": "ms", "t": "zh", "src": "Lebih kurang. Hujung tahun je sejuk sikit sebab musim tengkujuh."}
+{"id": "gms-049-5", "dlg": "gms-049", "scene": "聊天气炎热", "n": 5, "s": "zh", "t": "ms", "src": "那时候来旅游是不是不太好？"}
+{"id": "gms-049-6", "dlg": "gms-049", "scene": "聊天气炎热", "n": 6, "s": "ms", "t": "zh", "src": "Pantai timur tak sesuai, tapi KL okay je."}
+{"id": "gms-050-1", "dlg": "gms-050", "scene": "海岛租浮潜装备", "n": 1, "s": "ms", "t": "zh", "src": "Siapa nak sewa alat snorkeling? Set lengkap RM25."}
+{"id": "gms-050-2", "dlg": "gms-050", "scene": "海岛租浮潜装备", "n": 2, "s": "zh", "t": "ms", "src": "包括脚蹼和救生衣吗？"}
+{"id": "gms-050-3", "dlg": "gms-050", "scene": "海岛租浮潜装备", "n": 3, "s": "ms", "t": "zh", "src": "Ya, semua sekali. Pulangkan sebelum pukul 5 petang."}
+{"id": "gms-050-4", "dlg": "gms-050", "scene": "海岛租浮潜装备", "n": 4, "s": "zh", "t": "ms", "src": "我不太会游泳，水深吗？"}
+{"id": "gms-050-5", "dlg": "gms-050", "scene": "海岛租浮潜装备", "n": 5, "s": "ms", "t": "zh", "src": "Kat tepi tu cetek je, paras dada. Pakai jaket, selamat."}
+{"id": "gms-050-6", "dlg": "gms-050", "scene": "海岛租浮潜装备", "n": 6, "s": "zh", "t": "ms", "src": "那给我两套，一套小号的。"}
+{"id": "gms-051-1", "dlg": "gms-051", "scene": "便利店付款", "n": 1, "s": "zh", "t": "ms", "src": "这两瓶水和这包饼干，一起算。"}
+{"id": "gms-051-2", "dlg": "gms-051", "scene": "便利店付款", "n": 2, "s": "ms", "t": "zh", "src": "Semua RM9.70. Nak beg plastik? Tambah 20 sen."}
+{"id": "gms-051-3", "dlg": "gms-051", "scene": "便利店付款", "n": 3, "s": "zh", "t": "ms", "src": "不用袋子。能用支付宝吗？"}
+{"id": "gms-051-4", "dlg": "gms-051", "scene": "便利店付款", "n": 4, "s": "ms", "t": "zh", "src": "Boleh, scan QR kat sini."}
+{"id": "gms-051-5", "dlg": "gms-051", "scene": "便利店付款", "n": 5, "s": "zh", "t": "ms", "src": "好了，付过去了，你看一下。"}
+{"id": "gms-051-6", "dlg": "gms-051", "scene": "便利店付款", "n": 6, "s": "ms", "t": "zh", "src": "Dah masuk. Terima kasih, datang lagi!"}
+{"id": "gms-052-1", "dlg": "gms-052", "scene": "市内巴士", "n": 1, "s": "ms", "t": "zh", "src": "Naik, naik! Bas ni pergi Pasar Seni."}
+{"id": "gms-052-2", "dlg": "gms-052", "scene": "市内巴士", "n": 2, "s": "zh", "t": "ms", "src": "请问到国家博物馆在哪站下？"}
+{"id": "gms-052-3", "dlg": "gms-052", "scene": "市内巴士", "n": 3, "s": "ms", "t": "zh", "src": "Muzium Negara? Tu kena tukar kat KL Sentral."}
+{"id": "gms-052-4", "dlg": "gms-052", "scene": "市内巴士", "n": 4, "s": "zh", "t": "ms", "src": "那到了你能叫我一声吗？"}
+{"id": "gms-052-5", "dlg": "gms-052", "scene": "市内巴士", "n": 5, "s": "ms", "t": "zh", "src": "Boleh. Duduk depan sikit, senang saya panggil."}
+{"id": "gms-052-6", "dlg": "gms-052", "scene": "市内巴士", "n": 6, "s": "zh", "t": "ms", "src": "谢谢。车费是多少？"}
+{"id": "gms-053-1", "dlg": "gms-053", "scene": "商场买鞋", "n": 1, "s": "zh", "t": "ms", "src": "这双鞋有 42 码的吗？"}
+{"id": "gms-053-2", "dlg": "gms-053", "scene": "商场买鞋", "n": 2, "s": "ms", "t": "zh", "src": "Kejap saya check stok... Warna hitam ada, putih dah habis."}
+{"id": "gms-053-3", "dlg": "gms-053", "scene": "商场买鞋", "n": 3, "s": "zh", "t": "ms", "src": "黑的也行，拿来我试试。"}
+{"id": "gms-053-4", "dlg": "gms-053", "scene": "商场买鞋", "n": 4, "s": "ms", "t": "zh", "src": "Ni dia. Rasa macam mana, ketat tak?"}
+{"id": "gms-053-5", "dlg": "gms-053", "scene": "商场买鞋", "n": 5, "s": "zh", "t": "ms", "src": "有点紧，有大半码的吗？"}
+{"id": "gms-053-6", "dlg": "gms-053", "scene": "商场买鞋", "n": 6, "s": "ms", "t": "zh", "src": "Saiz 42.5 tak ada, tapi 43 ada. Nak cuba?"}
+{"id": "gms-054-1", "dlg": "gms-054", "scene": "看牙医", "n": 1, "s": "ms", "t": "zh", "src": "Gigi mana yang sakit, puan?"}
+{"id": "gms-054-2", "dlg": "gms-054", "scene": "看牙医", "n": 2, "s": "zh", "t": "ms", "src": "右边下面最里面那颗，疼了一个星期。"}
+{"id": "gms-054-3", "dlg": "gms-054", "scene": "看牙医", "n": 3, "s": "ms", "t": "zh", "src": "Oh, gigi bongsu ni. Dah bengkak. Kena cabut."}
+{"id": "gms-054-4", "dlg": "gms-054", "scene": "看牙医", "n": 4, "s": "zh", "t": "ms", "src": "今天就拔吗？我有点怕。"}
+{"id": "gms-054-5", "dlg": "gms-054", "scene": "看牙医", "n": 5, "s": "ms", "t": "zh", "src": "Tak sakit, saya bius dulu. Dua puluh minit je siap."}
+{"id": "gms-054-6", "dlg": "gms-054", "scene": "看牙医", "n": 6, "s": "zh", "t": "ms", "src": "那……拔完多久能吃东西？"}
+{"id": "gms-055-1", "dlg": "gms-055", "scene": "租房报修", "n": 1, "s": "zh", "t": "ms", "src": "房东，厨房水龙头一直在漏水。"}
+{"id": "gms-055-2", "dlg": "gms-055", "scene": "租房报修", "n": 2, "s": "ms", "t": "zh", "src": "Teruk tak? Menitik je ke memancut?"}
+{"id": "gms-055-3", "dlg": "gms-055", "scene": "租房报修", "n": 3, "s": "zh", "t": "ms", "src": "滴得挺厉害的，下面放了个桶。"}
+{"id": "gms-055-4", "dlg": "gms-055", "scene": "租房报修", "n": 4, "s": "ms", "t": "zh", "src": "Okay, esok pagi saya hantar tukang paip. Pukul 10 awak ada kat rumah?"}
+{"id": "gms-055-5", "dlg": "gms-055", "scene": "租房报修", "n": 5, "s": "zh", "t": "ms", "src": "十点我在上班，下午行吗？"}
+{"id": "gms-055-6", "dlg": "gms-055", "scene": "租房报修", "n": 6, "s": "ms", "t": "zh", "src": "Petang pukul 6 lah kalau macam tu. Saya suruh dia call dulu."}
+{"id": "gms-056-1", "dlg": "gms-056", "scene": "公司开会", "n": 1, "s": "ms", "t": "zh", "src": "Meeting pukul 2 ni kat bilik mana ya?"}
+{"id": "gms-056-2", "dlg": "gms-056", "scene": "公司开会", "n": 2, "s": "zh", "t": "ms", "src": "改到三楼大会议室了，你没看邮件吗？"}
+{"id": "gms-056-3", "dlg": "gms-056", "scene": "公司开会", "n": 3, "s": "ms", "t": "zh", "src": "Alamak, tak perasan. Siapa lagi yang join?"}
+{"id": "gms-056-4", "dlg": "gms-056", "scene": "公司开会", "n": 4, "s": "zh", "t": "ms", "src": "采购部的人，还有新加坡那边视频连线。"}
+{"id": "gms-056-5", "dlg": "gms-056", "scene": "公司开会", "n": 5, "s": "ms", "t": "zh", "src": "Slide saya belum siap lagi, tinggal dua muka surat."}
+{"id": "gms-056-6", "dlg": "gms-056", "scene": "公司开会", "n": 6, "s": "zh", "t": "ms", "src": "还有四十分钟，来得及，我帮你看数据。"}
+{"id": "gms-057-1", "dlg": "gms-057", "scene": "工厂质量问题", "n": 1, "s": "zh", "t": "ms", "src": "上一批货有三百多个不合格，这个怎么处理？"}
+{"id": "gms-057-2", "dlg": "gms-057", "scene": "工厂质量问题", "n": 2, "s": "ms", "t": "zh", "src": "Maaf encik, saya dah semak. Mesin nombor 4 ada masalah hari tu."}
+{"id": "gms-057-3", "dlg": "gms-057", "scene": "工厂质量问题", "n": 3, "s": "zh", "t": "ms", "src": "那这些你们是重做还是退款？"}
+{"id": "gms-057-4", "dlg": "gms-057", "scene": "工厂质量问题", "n": 4, "s": "ms", "t": "zh", "src": "Kami ganti baru semua, hantar minggu depan. Kos kami tanggung."}
+{"id": "gms-057-5", "dlg": "gms-057", "scene": "工厂质量问题", "n": 5, "s": "zh", "t": "ms", "src": "行。下次出货前能先发照片给我吗？"}
+{"id": "gms-057-6", "dlg": "gms-057", "scene": "工厂质量问题", "n": 6, "s": "ms", "t": "zh", "src": "Boleh, setiap kotak saya ambil gambar dulu."}
+{"id": "gms-058-1", "dlg": "gms-058", "scene": "约朋友看电影", "n": 1, "s": "ms", "t": "zh", "src": "Hujung minggu ni free tak? Jom tengok wayang."}
+{"id": "gms-058-2", "dlg": "gms-058", "scene": "约朋友看电影", "n": 2, "s": "zh", "t": "ms", "src": "有空啊，看什么片？"}
+{"id": "gms-058-3", "dlg": "gms-058", "scene": "约朋友看电影", "n": 3, "s": "ms", "t": "zh", "src": "Cerita hantu baru tu, kawan saya kata seram gila."}
+{"id": "gms-058-4", "dlg": "gms-058", "scene": "约朋友看电影", "n": 4, "s": "zh", "t": "ms", "src": "恐怖片啊……我胆子小，换一部行不行？"}
+{"id": "gms-058-5", "dlg": "gms-058", "scene": "约朋友看电影", "n": 5, "s": "ms", "t": "zh", "src": "Haha, okay lah. Cerita kelakar pun ada, pukul 7:40 malam."}
+{"id": "gms-058-6", "dlg": "gms-058", "scene": "约朋友看电影", "n": 6, "s": "zh", "t": "ms", "src": "这个好。票我来买，你请爆米花。"}
+{"id": "gms-059-1", "dlg": "gms-059", "scene": "春节捞生", "n": 1, "s": "zh", "t": "ms", "src": "来，大家一起捞，捞得越高越好！"}
+{"id": "gms-059-2", "dlg": "gms-059", "scene": "春节捞生", "n": 2, "s": "ms", "t": "zh", "src": "Wah, ni yee sang kan? Kena cakap apa masa kacau ni?"}
+{"id": "gms-059-3", "dlg": "gms-059", "scene": "春节捞生", "n": 3, "s": "zh", "t": "ms", "src": "说“发啊”，就是发财的意思。"}
+{"id": "gms-059-4", "dlg": "gms-059", "scene": "春节捞生", "n": 4, "s": "ms", "t": "zh", "src": "Huat ah! Macam ni betul tak?"}
+{"id": "gms-059-5", "dlg": "gms-059", "scene": "春节捞生", "n": 5, "s": "zh", "t": "ms", "src": "对，就这样！再高一点。"}
+{"id": "gms-059-6", "dlg": "gms-059", "scene": "春节捞生", "n": 6, "s": "ms", "t": "zh", "src": "Habis terbang atas meja, haha. Tapi seronok!"}
+{"id": "gms-060-1", "dlg": "gms-060", "scene": "加油站", "n": 1, "s": "ms", "t": "zh", "src": "Isi berapa, encik? Penuh ke?"}
+{"id": "gms-060-2", "dlg": "gms-060", "scene": "加油站", "n": 2, "s": "zh", "t": "ms", "src": "加五十块的，95 号。"}
+{"id": "gms-060-3", "dlg": "gms-060", "scene": "加油站", "n": 3, "s": "ms", "t": "zh", "src": "RON95, RM50. Bayar tunai ke kad?"}
+{"id": "gms-060-4", "dlg": "gms-060", "scene": "加油站", "n": 4, "s": "zh", "t": "ms", "src": "现金。顺便问一下，这儿能打气吗？"}
+{"id": "gms-060-5", "dlg": "gms-060", "scene": "加油站", "n": 5, "s": "ms", "t": "zh", "src": "Pam angin kat hujung sana, percuma je."}
+{"id": "gms-060-6", "dlg": "gms-060", "scene": "加油站", "n": 6, "s": "zh", "t": "ms", "src": "好，谢谢。厕所在哪儿？"}
+{"id": "gms-061-1", "dlg": "gms-061", "scene": "菜市场买鱼", "n": 1, "s": "zh", "t": "ms", "src": "这条鱼新鲜吗？什么时候到的？"}
+{"id": "gms-061-2", "dlg": "gms-061", "scene": "菜市场买鱼", "n": 2, "s": "ms", "t": "zh", "src": "Pagi ni punya, tengok mata dia masih jernih."}
+{"id": "gms-061-3", "dlg": "gms-061", "scene": "菜市场买鱼", "n": 3, "s": "zh", "t": "ms", "src": "多少钱一公斤？"}
+{"id": "gms-061-4", "dlg": "gms-061", "scene": "菜市场买鱼", "n": 4, "s": "ms", "t": "zh", "src": "Ikan siakap RM22 sekilo. Yang ni sekilo dua ratus gram."}
+{"id": "gms-061-5", "dlg": "gms-061", "scene": "菜市场买鱼", "n": 5, "s": "zh", "t": "ms", "src": "那就这条，帮我刮鳞切好。"}
+{"id": "gms-061-6", "dlg": "gms-061", "scene": "菜市场买鱼", "n": 6, "s": "ms", "t": "zh", "src": "Boleh. Nak potong berapa? Tiga ke empat?"}
+{"id": "gms-062-1", "dlg": "gms-062", "scene": "邮局寄包裹", "n": 1, "s": "ms", "t": "zh", "src": "Nak pos ke mana ni?"}
+{"id": "gms-062-2", "dlg": "gms-062", "scene": "邮局寄包裹", "n": 2, "s": "zh", "t": "ms", "src": "寄到中国上海，大概要几天？"}
+{"id": "gms-062-3", "dlg": "gms-062", "scene": "邮局寄包裹", "n": 3, "s": "ms", "t": "zh", "src": "Pos biasa dua minggu, EMS dalam lima hari."}
+{"id": "gms-062-4", "dlg": "gms-062", "scene": "邮局寄包裹", "n": 4, "s": "zh", "t": "ms", "src": "快的那个多少钱？"}
+{"id": "gms-062-5", "dlg": "gms-062", "scene": "邮局寄包裹", "n": 5, "s": "ms", "t": "zh", "src": "Timbang dulu... 2.3 kilo, RM118."}
+{"id": "gms-062-6", "dlg": "gms-062", "scene": "邮局寄包裹", "n": 6, "s": "zh", "t": "ms", "src": "有点贵，那还是寄普通的吧。"}
+{"id": "gms-063-1", "dlg": "gms-063", "scene": "找地铁站", "n": 1, "s": "zh", "t": "ms", "src": "不好意思，最近的地铁站怎么走？"}
+{"id": "gms-063-2", "dlg": "gms-063", "scene": "找地铁站", "n": 2, "s": "ms", "t": "zh", "src": "MRT Bukit Bintang? Awak kena lintas jalan ni dulu."}
+{"id": "gms-063-3", "dlg": "gms-063", "scene": "找地铁站", "n": 3, "s": "zh", "t": "ms", "src": "过了马路之后呢？"}
+{"id": "gms-063-4", "dlg": "gms-063", "scene": "找地铁站", "n": 4, "s": "ms", "t": "zh", "src": "Masuk dalam mall tu, turun eskalator sampai bawah sekali."}
+{"id": "gms-063-5", "dlg": "gms-063", "scene": "找地铁站", "n": 5, "s": "zh", "t": "ms", "src": "从商场里面就能进站？"}
+{"id": "gms-063-6", "dlg": "gms-063", "scene": "找地铁站", "n": 6, "s": "ms", "t": "zh", "src": "Ya, ada papan tanda. Ikut je anak panah biru."}
+{"id": "gms-064-1", "dlg": "gms-064", "scene": "酒店客房服务", "n": 1, "s": "ms", "t": "zh", "src": "Hello, housekeeping. Ada apa-apa saya boleh bantu?"}
+{"id": "gms-064-2", "dlg": "gms-064", "scene": "酒店客房服务", "n": 2, "s": "zh", "t": "ms", "src": "能多给我两条毛巾和一个枕头吗？"}
+{"id": "gms-064-3", "dlg": "gms-064", "scene": "酒店客房服务", "n": 3, "s": "ms", "t": "zh", "src": "Boleh, puan. Bilik nombor berapa ya?"}
+{"id": "gms-064-4", "dlg": "gms-064", "scene": "酒店客房服务", "n": 4, "s": "zh", "t": "ms", "src": "1408。还有，吹风机好像坏了。"}
+{"id": "gms-064-5", "dlg": "gms-064", "scene": "酒店客房服务", "n": 5, "s": "ms", "t": "zh", "src": "Maaf ya puan. Saya bawa yang baru sekali, dalam sepuluh minit."}
+{"id": "gms-064-6", "dlg": "gms-064", "scene": "酒店客房服务", "n": 6, "s": "zh", "t": "ms", "src": "好的，不着急。"}
+{"id": "gms-065-1", "dlg": "gms-065", "scene": "出租车讲价", "n": 1, "s": "zh", "t": "ms", "src": "师傅，去槟城山脚下多少钱？"}
+{"id": "gms-065-2", "dlg": "gms-065", "scene": "出租车讲价", "n": 2, "s": "ms", "t": "zh", "src": "Bukit Bendera? Dari sini RM30."}
+{"id": "gms-065-3", "dlg": "gms-065", "scene": "出租车讲价", "n": 3, "s": "zh", "t": "ms", "src": "不打表吗？Grab 上才十八块。"}
+{"id": "gms-065-4", "dlg": "gms-065", "scene": "出租车讲价", "n": 4, "s": "ms", "t": "zh", "src": "Sekarang jam lah, bang. RM25 lah, okay?"}
+{"id": "gms-065-5", "dlg": "gms-065", "scene": "出租车讲价", "n": 5, "s": "zh", "t": "ms", "src": "二十吧，不行我就叫车了。"}
+{"id": "gms-065-6", "dlg": "gms-065", "scene": "出租车讲价", "n": 6, "s": "ms", "t": "zh", "src": "Hmm, ya lah, ya lah. Naik."}
+{"id": "gms-066-1", "dlg": "gms-066", "scene": "聊养猫", "n": 1, "s": "ms", "t": "zh", "src": "Comelnya kucing awak! Nama apa?"}
+{"id": "gms-066-2", "dlg": "gms-066", "scene": "聊养猫", "n": 2, "s": "zh", "t": "ms", "src": "它叫年糕，两岁了。"}
+{"id": "gms-066-3", "dlg": "gms-066", "scene": "聊养猫", "n": 3, "s": "ms", "t": "zh", "src": "Nian gao? Macam kuih tahun baru Cina tu ke?"}
+{"id": "gms-066-4", "dlg": "gms-066", "scene": "聊养猫", "n": 4, "s": "zh", "t": "ms", "src": "对，因为它又白又软。你也养猫吗？"}
+{"id": "gms-066-5", "dlg": "gms-066", "scene": "聊养猫", "n": 5, "s": "ms", "t": "zh", "src": "Ada tiga ekor kat rumah. Semua kucing jalanan saya kutip."}
+{"id": "gms-066-6", "dlg": "gms-066", "scene": "聊养猫", "n": 6, "s": "zh", "t": "ms", "src": "三只啊，那猫粮一个月得不少钱吧。"}
+{"id": "gms-067-1", "dlg": "gms-067", "scene": "服装店换货", "n": 1, "s": "zh", "t": "ms", "src": "这件衬衫我昨天买的，想换个大一号的。"}
+{"id": "gms-067-2", "dlg": "gms-067", "scene": "服装店换货", "n": 2, "s": "ms", "t": "zh", "src": "Ada resit tak, encik?"}
+{"id": "gms-067-3", "dlg": "gms-067", "scene": "服装店换货", "n": 3, "s": "zh", "t": "ms", "src": "有，在这儿。吊牌也没拆。"}
+{"id": "gms-067-4", "dlg": "gms-067", "scene": "服装店换货", "n": 4, "s": "ms", "t": "zh", "src": "Okay. Saiz L ya? Warna sama ke nak tukar warna?"}
+{"id": "gms-067-5", "dlg": "gms-067", "scene": "服装店换货", "n": 5, "s": "zh", "t": "ms", "src": "一样的蓝色就行。"}
+{"id": "gms-067-6", "dlg": "gms-067", "scene": "服装店换货", "n": 6, "s": "ms", "t": "zh", "src": "Biru L dah habis lah. Kelabu ada, nak tak?"}
+{"id": "gms-068-1", "dlg": "gms-068", "scene": "配眼镜", "n": 1, "s": "ms", "t": "zh", "src": "Cermin mata lama awak power berapa?"}
+{"id": "gms-068-2", "dlg": "gms-068", "scene": "配眼镜", "n": 2, "s": "zh", "t": "ms", "src": "左眼三百五，右眼四百，好像又深了。"}
+{"id": "gms-068-3", "dlg": "gms-068", "scene": "配眼镜", "n": 3, "s": "ms", "t": "zh", "src": "Kita check semula. Tengok huruf ni, baris mana boleh baca?"}
+{"id": "gms-068-4", "dlg": "gms-068", "scene": "配眼镜", "n": 4, "s": "zh", "t": "ms", "src": "第四行还行，第五行就看不清了。"}
+{"id": "gms-068-5", "dlg": "gms-068", "scene": "配眼镜", "n": 5, "s": "ms", "t": "zh", "src": "Ha, kanan dah naik 450. Nak buat cermin mata baru?"}
+{"id": "gms-068-6", "dlg": "gms-068", "scene": "配眼镜", "n": 6, "s": "zh", "t": "ms", "src": "做吧。最便宜的镜框多少钱？"}
+{"id": "gms-069-1", "dlg": "gms-069", "scene": "大学校园问路", "n": 1, "s": "zh", "t": "ms", "src": "同学，请问国际学生办公室在哪栋楼？"}
+{"id": "gms-069-2", "dlg": "gms-069", "scene": "大学校园问路", "n": 2, "s": "ms", "t": "zh", "src": "Oh, kat bangunan canselori, tingkat satu."}
+{"id": "gms-069-3", "dlg": "gms-069", "scene": "大学校园问路", "n": 3, "s": "zh", "t": "ms", "src": "离这儿远吗？"}
+{"id": "gms-069-4", "dlg": "gms-069", "scene": "大学校园问路", "n": 4, "s": "ms", "t": "zh", "src": "Jauh sikit, sepuluh minit jalan kaki. Atau naik bas kampus."}
+{"id": "gms-069-5", "dlg": "gms-069", "scene": "大学校园问路", "n": 5, "s": "zh", "t": "ms", "src": "校车要钱吗？"}
+{"id": "gms-069-6", "dlg": "gms-069", "scene": "大学校园问路", "n": 6, "s": "ms", "t": "zh", "src": "Free je. Tunggu kat perhentian depan perpustakaan tu."}
+{"id": "gms-070-1", "dlg": "gms-070", "scene": "海岛订度假屋", "n": 1, "s": "ms", "t": "zh", "src": "Chalet tepi pantai tinggal satu je, RM180 semalam."}
+{"id": "gms-070-2", "dlg": "gms-070", "scene": "海岛订度假屋", "n": 2, "s": "zh", "t": "ms", "src": "有空调吗？能住几个人？"}
+{"id": "gms-070-3", "dlg": "gms-070", "scene": "海岛订度假屋", "n": 3, "s": "ms", "t": "zh", "src": "Ada aircond, dua katil queen. Empat orang muat."}
+{"id": "gms-070-4", "dlg": "gms-070", "scene": "海岛订度假屋", "n": 4, "s": "zh", "t": "ms", "src": "我们住两晚，能送早餐吗？"}
+{"id": "gms-070-5", "dlg": "gms-070", "scene": "海岛订度假屋", "n": 5, "s": "ms", "t": "zh", "src": "Sarapan RM10 sorang. Tapi kalau dua malam, saya bagi free."}
+{"id": "gms-070-6", "dlg": "gms-070", "scene": "海岛订度假屋", "n": 6, "s": "zh", "t": "ms", "src": "那太好了，就订这间。"}
+{"id": "gms-071-1", "dlg": "gms-071", "scene": "餐厅订位", "n": 1, "s": "zh", "t": "ms", "src": "你好，我想订今晚七点的位子，六个人。"}
+{"id": "gms-071-2", "dlg": "gms-071", "scene": "餐厅订位", "n": 2, "s": "ms", "t": "zh", "src": "Pukul 7 penuh dah, puan. 8:15 boleh?"}
+{"id": "gms-071-3", "dlg": "gms-071", "scene": "餐厅订位", "n": 3, "s": "zh", "t": "ms", "src": "有点晚……七点半也没有吗？"}
+{"id": "gms-071-4", "dlg": "gms-071", "scene": "餐厅订位", "n": 4, "s": "ms", "t": "zh", "src": "Kejap ya... Ada satu meja kat luar, tapi tak ada aircond."}
+{"id": "gms-071-5", "dlg": "gms-071", "scene": "餐厅订位", "n": 5, "s": "zh", "t": "ms", "src": "外面也行，就那个吧。"}
+{"id": "gms-071-6", "dlg": "gms-071", "scene": "餐厅订位", "n": 6, "s": "ms", "t": "zh", "src": "Okay, atas nama siapa? Nombor telefon sekali."}
+{"id": "gms-072-1", "dlg": "gms-072", "scene": "机场换登机口", "n": 1, "s": "ms", "t": "zh", "src": "Perhatian, penumpang ke Kota Kinabalu, pintu dah tukar."}
+{"id": "gms-072-2", "dlg": "gms-072", "scene": "机场换登机口", "n": 2, "s": "zh", "t": "ms", "src": "不好意思，我没听清，是说亚庇的航班吗？"}
+{"id": "gms-072-3", "dlg": "gms-072", "scene": "机场换登机口", "n": 3, "s": "ms", "t": "zh", "src": "Ya, encik. Sekarang kat pintu H8, bukan H2."}
+{"id": "gms-072-4", "dlg": "gms-072", "scene": "机场换登机口", "n": 4, "s": "zh", "t": "ms", "src": "H8 离这儿远吗？还有二十分钟就登机了。"}
+{"id": "gms-072-5", "dlg": "gms-072", "scene": "机场换登机口", "n": 5, "s": "ms", "t": "zh", "src": "Jalan laju sikit, lima minit sampai. Terus je, sebelah kanan."}
+{"id": "gms-072-6", "dlg": "gms-072", "scene": "机场换登机口", "n": 6, "s": "zh", "t": "ms", "src": "好，谢谢，我这就过去。"}
+{"id": "gms-073-1", "dlg": "gms-073", "scene": "取款机吞卡", "n": 1, "s": "zh", "t": "ms", "src": "这台机器把我的卡吞了，怎么办？"}
+{"id": "gms-073-2", "dlg": "gms-073", "scene": "取款机吞卡", "n": 2, "s": "ms", "t": "zh", "src": "Kad bank luar negara ke? Tekan nombor PIN salah?"}
+{"id": "gms-073-3", "dlg": "gms-073", "scene": "取款机吞卡", "n": 3, "s": "zh", "t": "ms", "src": "中国的银联卡，密码没输错，就是突然黑屏了。"}
+{"id": "gms-073-4", "dlg": "gms-073", "scene": "取款机吞卡", "n": 4, "s": "ms", "t": "zh", "src": "Oh, mesin hang kot. Encik tunggu, saya panggil pegawai."}
+{"id": "gms-073-5", "dlg": "gms-073", "scene": "取款机吞卡", "n": 5, "s": "zh", "t": "ms", "src": "要等多久？我赶时间。"}
+{"id": "gms-073-6", "dlg": "gms-073", "scene": "取款机吞卡", "n": 6, "s": "ms", "t": "zh", "src": "Sepuluh minit macam tu. Bawa pasport kan? Nak sahkan nama."}
+{"id": "gms-074-1", "dlg": "gms-074", "scene": "看家人照片", "n": 1, "s": "ms", "t": "zh", "src": "Tu siapa dalam gambar tu? Isteri awak ke?"}
+{"id": "gms-074-2", "dlg": "gms-074", "scene": "看家人照片", "n": 2, "s": "zh", "t": "ms", "src": "对，这是我老婆和女儿，女儿今年五岁。"}
+{"id": "gms-074-3", "dlg": "gms-074", "scene": "看家人照片", "n": 3, "s": "ms", "t": "zh", "src": "Comel! Muka sama macam awak. Dia orang tinggal kat China?"}
+{"id": "gms-074-4", "dlg": "gms-074", "scene": "看家人照片", "n": 4, "s": "zh", "t": "ms", "src": "嗯，在深圳。我每三个月回去一次。"}
+{"id": "gms-074-5", "dlg": "gms-074", "scene": "看家人照片", "n": 5, "s": "ms", "t": "zh", "src": "Lama tu. Mesti rindu kan?"}
+{"id": "gms-074-6", "dlg": "gms-074", "scene": "看家人照片", "n": 6, "s": "zh", "t": "ms", "src": "想啊，所以每天晚上都视频。"}
+{"id": "gms-075-1", "dlg": "gms-075", "scene": "新同事入职", "n": 1, "s": "zh", "t": "ms", "src": "欢迎加入，这是你的工位。"}
+{"id": "gms-075-2", "dlg": "gms-075", "scene": "新同事入职", "n": 2, "s": "ms", "t": "zh", "src": "Terima kasih. Waktu kerja pukul berapa sampai pukul berapa?"}
+{"id": "gms-075-3", "dlg": "gms-075", "scene": "新同事入职", "n": 3, "s": "zh", "t": "ms", "src": "九点到六点，中午休息一小时。"}
+{"id": "gms-075-4", "dlg": "gms-075", "scene": "新同事入职", "n": 4, "s": "ms", "t": "zh", "src": "Hari Sabtu kena kerja tak?"}
+{"id": "gms-075-5", "dlg": "gms-075", "scene": "新同事入职", "n": 5, "s": "zh", "t": "ms", "src": "一般不用，月底偶尔要加班。"}
+{"id": "gms-075-6", "dlg": "gms-075", "scene": "新同事入职", "n": 6, "s": "ms", "t": "zh", "src": "Faham. Kad akses dengan laptop bila boleh dapat?"}
+{"id": "gms-076-1", "dlg": "gms-076", "scene": "朋友迟到", "n": 1, "s": "ms", "t": "zh", "src": "Sorry, saya lambat sikit. Jalan jam teruk."}
+{"id": "gms-076-2", "dlg": "gms-076", "scene": "朋友迟到", "n": 2, "s": "zh", "t": "ms", "src": "没事，你现在到哪儿了？"}
+{"id": "gms-076-3", "dlg": "gms-076", "scene": "朋友迟到", "n": 3, "s": "ms", "t": "zh", "src": "Baru lepas tol Sungai Besi. Lagi 20 minit kot."}
+{"id": "gms-076-4", "dlg": "gms-076", "scene": "朋友迟到", "n": 4, "s": "zh", "t": "ms", "src": "那我先进去占位子。"}
+{"id": "gms-076-5", "dlg": "gms-076", "scene": "朋友迟到", "n": 5, "s": "ms", "t": "zh", "src": "Okay. Order kan saya nasi goreng kampung, telur mata."}
+{"id": "gms-076-6", "dlg": "gms-076", "scene": "朋友迟到", "n": 6, "s": "zh", "t": "ms", "src": "行，饮料呢？"}
+{"id": "gms-077-1", "dlg": "gms-077", "scene": "电器店买风扇", "n": 1, "s": "zh", "t": "ms", "src": "这台电风扇和那台有什么区别？"}
+{"id": "gms-077-2", "dlg": "gms-077", "scene": "电器店买风扇", "n": 2, "s": "ms", "t": "zh", "src": "Yang ni ada remote, lima kelajuan. Yang tu biasa je, tiga kelajuan."}
+{"id": "gms-077-3", "dlg": "gms-077", "scene": "电器店买风扇", "n": 3, "s": "zh", "t": "ms", "src": "差多少钱？"}
+{"id": "gms-077-4", "dlg": "gms-077", "scene": "电器店买风扇", "n": 4, "s": "ms", "t": "zh", "src": "Beza RM40. Yang ada remote RM159."}
+{"id": "gms-077-5", "dlg": "gms-077", "scene": "电器店买风扇", "n": 5, "s": "zh", "t": "ms", "src": "保修多久？"}
+{"id": "gms-077-6", "dlg": "gms-077", "scene": "电器店买风扇", "n": 6, "s": "ms", "t": "zh", "src": "Motor lima tahun, lain-lain setahun. Simpan resit ya."}
+{"id": "gms-078-1", "dlg": "gms-078", "scene": "约爬山看日出", "n": 1, "s": "ms", "t": "zh", "src": "Esok pagi nak ikut naik Bukit Broga tak?"}
+{"id": "gms-078-2", "dlg": "gms-078", "scene": "约爬山看日出", "n": 2, "s": "zh", "t": "ms", "src": "几点出发？爬上去累不累？"}
+{"id": "gms-078-3", "dlg": "gms-078", "scene": "约爬山看日出", "n": 3, "s": "ms", "t": "zh", "src": "Kena gerak pukul 5 pagi, nak tengok matahari terbit."}
+{"id": "gms-078-4", "dlg": "gms-078", "scene": "约爬山看日出", "n": 4, "s": "zh", "t": "ms", "src": "五点？！那也太早了。"}
+{"id": "gms-078-5", "dlg": "gms-078", "scene": "约爬山看日出", "n": 5, "s": "ms", "t": "zh", "src": "Naik 40 minit je, tak penat sangat. Pemandangan memang cantik."}
+{"id": "gms-078-6", "dlg": "gms-078", "scene": "约爬山看日出", "n": 6, "s": "zh", "t": "ms", "src": "好吧，那你到楼下给我打电话。"}
+{"id": "gms-079-1", "dlg": "gms-079", "scene": "停车场剐蹭", "n": 1, "s": "zh", "t": "ms", "src": "你倒车的时候刮到我的车了。"}
+{"id": "gms-079-2", "dlg": "gms-079", "scene": "停车场剐蹭", "n": 2, "s": "ms", "t": "zh", "src": "Alamak, maaf encik! Saya betul-betul tak nampak."}
+{"id": "gms-079-3", "dlg": "gms-079", "scene": "停车场剐蹭", "n": 3, "s": "zh", "t": "ms", "src": "你看，这儿掉了一块漆。"}
+{"id": "gms-079-4", "dlg": "gms-079", "scene": "停车场剐蹭", "n": 4, "s": "ms", "t": "zh", "src": "Sikit je ni... Macam mana, nak settle sendiri ke buat report?"}
+{"id": "gms-079-5", "dlg": "gms-079", "scene": "停车场剐蹭", "n": 5, "s": "zh", "t": "ms", "src": "这是租的车，我得问一下租车公司。"}
+{"id": "gms-079-6", "dlg": "gms-079", "scene": "停车场剐蹭", "n": 6, "s": "ms", "t": "zh", "src": "Okay, okay. Ni nombor telefon saya, nama saya Azman."}
+{"id": "gms-080-1", "dlg": "gms-080", "scene": "脚底按摩", "n": 1, "s": "ms", "t": "zh", "src": "Selamat datang. Nak urut kaki ke urut badan?"}
+{"id": "gms-080-2", "dlg": "gms-080", "scene": "脚底按摩", "n": 2, "s": "zh", "t": "ms", "src": "脚底按摩，一个小时多少钱？"}
+{"id": "gms-080-3", "dlg": "gms-080", "scene": "脚底按摩", "n": 3, "s": "ms", "t": "zh", "src": "Sejam RM60. Kalau tambah bahu, 90 minit RM85."}
+{"id": "gms-080-4", "dlg": "gms-080", "scene": "脚底按摩", "n": 4, "s": "zh", "t": "ms", "src": "就按脚吧，走了一天路。"}
+{"id": "gms-080-5", "dlg": "gms-080", "scene": "脚底按摩", "n": 5, "s": "ms", "t": "zh", "src": "Okay, duduk sini. Nak kuat ke perlahan?"}
+{"id": "gms-080-6", "dlg": "gms-080", "scene": "脚底按摩", "n": 6, "s": "zh", "t": "ms", "src": "轻一点，我怕疼。"}
+{"id": "gms-081-1", "dlg": "gms-081", "scene": "租车", "n": 1, "s": "zh", "t": "ms", "src": "我想租一辆车，三天，自动挡的。"}
+{"id": "gms-081-2", "dlg": "gms-081", "scene": "租车", "n": 2, "s": "ms", "t": "zh", "src": "Ada Myvi dengan Axia. Myvi RM120 sehari."}
+{"id": "gms-081-3", "dlg": "gms-081", "scene": "租车", "n": 3, "s": "zh", "t": "ms", "src": "另一个呢？"}
+{"id": "gms-081-4", "dlg": "gms-081", "scene": "租车", "n": 4, "s": "ms", "t": "zh", "src": "Axia murah sikit, RM100. Tapi kecil, bagasi besar susah muat."}
+{"id": "gms-081-5", "dlg": "gms-081", "scene": "租车", "n": 5, "s": "zh", "t": "ms", "src": "那要第一个。需要国际驾照吗？"}
+{"id": "gms-081-6", "dlg": "gms-081", "scene": "租车", "n": 6, "s": "ms", "t": "zh", "src": "Ya, lesen antarabangsa dengan pasport. Deposit RM200."}
+{"id": "gms-082-1", "dlg": "gms-082", "scene": "搬家公司", "n": 1, "s": "ms", "t": "zh", "src": "Barang banyak tak? Rumah tingkat berapa?"}
+{"id": "gms-082-2", "dlg": "gms-082", "scene": "搬家公司", "n": 2, "s": "zh", "t": "ms", "src": "一张床、一个冰箱，还有十几个箱子，住五楼。"}
+{"id": "gms-082-3", "dlg": "gms-082", "scene": "搬家公司", "n": 3, "s": "ms", "t": "zh", "src": "Ada lif? Kalau tak ada, kena tambah caj tangga."}
+{"id": "gms-082-4", "dlg": "gms-082", "scene": "搬家公司", "n": 4, "s": "zh", "t": "ms", "src": "有电梯。搬到蒲种大概多少钱？"}
+{"id": "gms-082-5", "dlg": "gms-082", "scene": "搬家公司", "n": 5, "s": "ms", "t": "zh", "src": "Lori satu tan cukup, RM350 termasuk dua orang pekerja."}
+{"id": "gms-082-6", "dlg": "gms-082", "scene": "搬家公司", "n": 6, "s": "zh", "t": "ms", "src": "行，这周日上午可以吗？"}
+{"id": "gms-083-1", "dlg": "gms-083", "scene": "订生日蛋糕", "n": 1, "s": "zh", "t": "ms", "src": "我想订一个生日蛋糕，后天要。"}
+{"id": "gms-083-2", "dlg": "gms-083", "scene": "订生日蛋糕", "n": 2, "s": "ms", "t": "zh", "src": "Boleh. Nak perisa apa? Coklat, pandan, atau red velvet?"}
+{"id": "gms-083-3", "dlg": "gms-083", "scene": "订生日蛋糕", "n": 3, "s": "zh", "t": "ms", "src": "班兰的吧，孩子没吃过。多大合适八个人吃？"}
+{"id": "gms-083-4", "dlg": "gms-083", "scene": "订生日蛋糕", "n": 4, "s": "ms", "t": "zh", "src": "Lapan orang, ambil satu kilo cukup. RM75."}
+{"id": "gms-083-5", "dlg": "gms-083", "scene": "订生日蛋糕", "n": 5, "s": "zh", "t": "ms", "src": "上面能写字吗？"}
+{"id": "gms-083-6", "dlg": "gms-083", "scene": "订生日蛋糕", "n": 6, "s": "ms", "t": "zh", "src": "Boleh, tulis je kat kertas ni. Lusa pukul 3 boleh ambil."}
+{"id": "gms-084-1", "dlg": "gms-084", "scene": "金马仑茶园", "n": 1, "s": "ms", "t": "zh", "src": "Ni ladang teh paling besar kat Cameron Highlands."}
+{"id": "gms-084-2", "dlg": "gms-084", "scene": "金马仑茶园", "n": 2, "s": "zh", "t": "ms", "src": "真漂亮，而且好凉快啊。这里多少度？"}
+{"id": "gms-084-3", "dlg": "gms-084", "scene": "金马仑茶园", "n": 3, "s": "ms", "t": "zh", "src": "Sekarang dalam 18 darjah. Malam lagi sejuk, bawa jaket."}
+{"id": "gms-084-4", "dlg": "gms-084", "scene": "金马仑茶园", "n": 4, "s": "zh", "t": "ms", "src": "那边可以摘草莓是吗？"}
+{"id": "gms-084-5", "dlg": "gms-084", "scene": "金马仑茶园", "n": 5, "s": "ms", "t": "zh", "src": "Ya, kebun strawberi kat bawah sana. RM30 petik sendiri, setengah kilo."}
+{"id": "gms-084-6", "dlg": "gms-084", "scene": "金马仑茶园", "n": 6, "s": "zh", "t": "ms", "src": "走，去看看。几点关门？"}
+{"id": "gms-085-1", "dlg": "gms-085", "scene": "宽带报修", "n": 1, "s": "zh", "t": "ms", "src": "我家网络从早上就断了。"}
+{"id": "gms-085-2", "dlg": "gms-085", "scene": "宽带报修", "n": 2, "s": "ms", "t": "zh", "src": "Maaf encik. Lampu kat modem warna apa sekarang?"}
+{"id": "gms-085-3", "dlg": "gms-085", "scene": "宽带报修", "n": 3, "s": "zh", "t": "ms", "src": "有一个灯是红色的，一直闪。"}
+{"id": "gms-085-4", "dlg": "gms-085", "scene": "宽带报修", "n": 4, "s": "ms", "t": "zh", "src": "Cuba tutup modem, tunggu 30 saat, buka semula."}
+{"id": "gms-085-5", "dlg": "gms-085", "scene": "宽带报修", "n": 5, "s": "zh", "t": "ms", "src": "试过了，还是一样。"}
+{"id": "gms-085-6", "dlg": "gms-085", "scene": "宽带报修", "n": 6, "s": "ms", "t": "zh", "src": "Kalau macam tu saya hantar juruteknik, esok antara pukul 2 hingga 5."}
+{"id": "gms-086-1", "dlg": "gms-086", "scene": "受邀参加婚礼", "n": 1, "s": "ms", "t": "zh", "src": "Sabtu depan kenduri kahwin adik saya. Datang ya!"}
+{"id": "gms-086-2", "dlg": "gms-086", "scene": "受邀参加婚礼", "n": 2, "s": "zh", "t": "ms", "src": "恭喜恭喜！我没参加过马来婚礼，要穿什么？"}
+{"id": "gms-086-3", "dlg": "gms-086", "scene": "受邀参加婚礼", "n": 3, "s": "ms", "t": "zh", "src": "Baju biasa yang sopan je. Kalau ada batik lagi cantik."}
+{"id": "gms-086-4", "dlg": "gms-086", "scene": "受邀参加婚礼", "n": 4, "s": "zh", "t": "ms", "src": "要给红包吗？一般给多少？"}
+{"id": "gms-086-5", "dlg": "gms-086", "scene": "受邀参加婚礼", "n": 5, "s": "ms", "t": "zh", "src": "Ikut ikhlas je. Biasa orang bagi RM20 ke RM50."}
+{"id": "gms-086-6", "dlg": "gms-086", "scene": "受邀参加婚礼", "n": 6, "s": "zh", "t": "ms", "src": "好，那我一定到。地址发我一下。"}
+{"id": "gms-087-1", "dlg": "gms-087", "scene": "学做咖喱鸡", "n": 1, "s": "zh", "t": "ms", "src": "你做的这个咖喱鸡太好吃了，怎么做的？"}
+{"id": "gms-087-2", "dlg": "gms-087", "scene": "学做咖喱鸡", "n": 2, "s": "ms", "t": "zh", "src": "Senang je. Tumis bawang, masuk rempah kari, lepas tu ayam."}
+{"id": "gms-087-3", "dlg": "gms-087", "scene": "学做咖喱鸡", "n": 3, "s": "zh", "t": "ms", "src": "椰浆什么时候放？"}
+{"id": "gms-087-4", "dlg": "gms-087", "scene": "学做咖喱鸡", "n": 4, "s": "ms", "t": "zh", "src": "Last sekali, bila ayam dah empuk. Jangan didih lama sangat."}
+{"id": "gms-087-5", "dlg": "gms-087", "scene": "学做咖喱鸡", "n": 5, "s": "zh", "t": "ms", "src": "那个咖喱粉在哪儿买的？"}
+{"id": "gms-087-6", "dlg": "gms-087", "scene": "学做咖喱鸡", "n": 6, "s": "ms", "t": "zh", "src": "Kat pasar pagi, makcik tu campur sendiri. RM5 sebungkus."}
+{"id": "gms-088-1", "dlg": "gms-088", "scene": "洗空调", "n": 1, "s": "ms", "t": "zh", "src": "Aircond ni dah berapa lama tak servis?"}
+{"id": "gms-088-2", "dlg": "gms-088", "scene": "洗空调", "n": 2, "s": "zh", "t": "ms", "src": "搬进来一年多了，从来没洗过。"}
+{"id": "gms-088-3", "dlg": "gms-088", "scene": "洗空调", "n": 3, "s": "ms", "t": "zh", "src": "Patutlah tak sejuk. Penapis dia penuh habuk."}
+{"id": "gms-088-4", "dlg": "gms-088", "scene": "洗空调", "n": 4, "s": "zh", "t": "ms", "src": "清洗一次多少钱？要加雪种吗？"}
+{"id": "gms-088-5", "dlg": "gms-088", "scene": "洗空调", "n": 5, "s": "ms", "t": "zh", "src": "Cuci RM80. Gas tu saya check dulu, kalau kurang baru tambah."}
+{"id": "gms-088-6", "dlg": "gms-088", "scene": "洗空调", "n": 6, "s": "zh", "t": "ms", "src": "行，那你先洗吧。"}
+{"id": "gms-089-1", "dlg": "gms-089", "scene": "办签证延期", "n": 1, "s": "zh", "t": "ms", "src": "我的签证下个月到期，在哪儿办延期？"}
+{"id": "gms-089-2", "dlg": "gms-089", "scene": "办签证延期", "n": 2, "s": "ms", "t": "zh", "src": "Encik kena ambil nombor dulu, kaunter 5."}
+{"id": "gms-089-3", "dlg": "gms-089", "scene": "办签证延期", "n": 3, "s": "zh", "t": "ms", "src": "需要准备哪些材料？"}
+{"id": "gms-089-4", "dlg": "gms-089", "scene": "办签证延期", "n": 4, "s": "ms", "t": "zh", "src": "Pasport, dua keping gambar, surat majikan dengan borang ni."}
+{"id": "gms-089-5", "dlg": "gms-089", "scene": "办签证延期", "n": 5, "s": "zh", "t": "ms", "src": "照片我只带了一张。"}
+{"id": "gms-089-6", "dlg": "gms-089", "scene": "办签证延期", "n": 6, "s": "ms", "t": "zh", "src": "Tak apa, kedai gambar ada kat tingkat bawah. Sepuluh minit siap."}
+{"id": "gms-090-1", "dlg": "gms-090", "scene": "借充电宝", "n": 1, "s": "ms", "t": "zh", "src": "Eh, bateri phone awak tinggal 3 peratus je tu."}
+{"id": "gms-090-2", "dlg": "gms-090", "scene": "借充电宝", "n": 2, "s": "zh", "t": "ms", "src": "是啊，忘带充电器了。你有充电宝吗？"}
+{"id": "gms-090-3", "dlg": "gms-090", "scene": "借充电宝", "n": 3, "s": "ms", "t": "zh", "src": "Ada, tapi kabel saya Type-C. Phone awak sama tak?"}
+{"id": "gms-090-4", "dlg": "gms-090", "scene": "借充电宝", "n": 4, "s": "zh", "t": "ms", "src": "一样的，太好了，借我用一下。"}
+{"id": "gms-090-5", "dlg": "gms-090", "scene": "借充电宝", "n": 5, "s": "ms", "t": "zh", "src": "Ambil lah. Pulangkan lepas makan pun tak apa."}
+{"id": "gms-090-6", "dlg": "gms-090", "scene": "借充电宝", "n": 6, "s": "zh", "t": "ms", "src": "谢谢，充到一半就还你。"}
+{"id": "gms-091-1", "dlg": "gms-091", "scene": "请路人拍照", "n": 1, "s": "zh", "t": "ms", "src": "你好，能帮我们拍张照吗？"}
+{"id": "gms-091-2", "dlg": "gms-091", "scene": "请路人拍照", "n": 2, "s": "ms", "t": "zh", "src": "Boleh, boleh. Nak ambil dengan menara tu sekali ke?"}
+{"id": "gms-091-3", "dlg": "gms-091", "scene": "请路人拍照", "n": 3, "s": "zh", "t": "ms", "src": "对，把整个塔都拍进去。"}
+{"id": "gms-091-4", "dlg": "gms-091", "scene": "请路人拍照", "n": 4, "s": "ms", "t": "zh", "src": "Undur sikit... okay. Satu, dua, tiga! Lagi sekali ya."}
+{"id": "gms-091-5", "dlg": "gms-091", "scene": "请路人拍照", "n": 5, "s": "zh", "t": "ms", "src": "谢谢！要不要我也帮你们拍一张？"}
+{"id": "gms-091-6", "dlg": "gms-091", "scene": "请路人拍照", "n": 6, "s": "ms", "t": "zh", "src": "Eh, boleh juga. Tekan butang tengah ni je."}
+{"id": "gms-092-1", "dlg": "gms-092", "scene": "早市买椰浆饭", "n": 1, "s": "ms", "t": "zh", "src": "Nasi lemak, dik? Biasa RM3, tambah ayam RM7."}
+{"id": "gms-092-2", "dlg": "gms-092", "scene": "早市买椰浆饭", "n": 2, "s": "zh", "t": "ms", "src": "加鸡肉的来一份。辣椒酱辣不辣？"}
+{"id": "gms-092-3", "dlg": "gms-092", "scene": "早市买椰浆饭", "n": 3, "s": "ms", "t": "zh", "src": "Sambal saya manis sikit, tak pedas sangat."}
+{"id": "gms-092-4", "dlg": "gms-092", "scene": "早市买椰浆饭", "n": 4, "s": "zh", "t": "ms", "src": "那多放一点。还有鸡蛋吗？"}
+{"id": "gms-092-5", "dlg": "gms-092", "scene": "早市买椰浆饭", "n": 5, "s": "ms", "t": "zh", "src": "Telur rebus dah ada dalam tu. Nak telur goreng, tambah seringgit."}
+{"id": "gms-092-6", "dlg": "gms-092", "scene": "早市买椰浆饭", "n": 6, "s": "zh", "t": "ms", "src": "不用了，这样就够。打包。"}
+{"id": "gms-093-1", "dlg": "gms-093", "scene": "公寓游泳池", "n": 1, "s": "zh", "t": "ms", "src": "请问游泳池开到几点？"}
+{"id": "gms-093-2", "dlg": "gms-093", "scene": "公寓游泳池", "n": 2, "s": "ms", "t": "zh", "src": "Sampai pukul 10 malam. Hari Isnin tutup sebab cuci."}
+{"id": "gms-093-3", "dlg": "gms-093", "scene": "公寓游泳池", "n": 3, "s": "zh", "t": "ms", "src": "我朋友来了可以一起游吗？"}
+{"id": "gms-093-4", "dlg": "gms-093", "scene": "公寓游泳池", "n": 4, "s": "ms", "t": "zh", "src": "Boleh, tapi dua orang tetamu je satu unit."}
+{"id": "gms-093-5", "dlg": "gms-093", "scene": "公寓游泳池", "n": 5, "s": "zh", "t": "ms", "src": "需要登记吗？"}
+{"id": "gms-093-6", "dlg": "gms-093", "scene": "公寓游泳池", "n": 6, "s": "ms", "t": "zh", "src": "Ya, tulis nama kat pondok guard, tunjuk kad akses."}
+{"id": "gms-094-1", "dlg": "gms-094", "scene": "饭后分摊账单", "n": 1, "s": "ms", "t": "zh", "src": "Semua sekali RM184. Kita empat orang, bahagi sama rata lah."}
+{"id": "gms-094-2", "dlg": "gms-094", "scene": "饭后分摊账单", "n": 2, "s": "zh", "t": "ms", "src": "那每人四十六，对吧？"}
+{"id": "gms-094-3", "dlg": "gms-094", "scene": "饭后分摊账单", "n": 3, "s": "ms", "t": "zh", "src": "Betul. Saya bayar dulu, awak transfer je nanti."}
+{"id": "gms-094-4", "dlg": "gms-094", "scene": "饭后分摊账单", "n": 4, "s": "zh", "t": "ms", "src": "用什么转？我没有本地银行账户。"}
+{"id": "gms-094-5", "dlg": "gms-094", "scene": "饭后分摊账单", "n": 5, "s": "ms", "t": "zh", "src": "Oh ya. Tak apa, bagi tunai je lah."}
+{"id": "gms-094-6", "dlg": "gms-094", "scene": "饭后分摊账单", "n": 6, "s": "zh", "t": "ms", "src": "我只有五十的，不用找了。"}
+{"id": "gms-095-1", "dlg": "gms-095", "scene": "大雨路面积水", "n": 1, "s": "zh", "t": "ms", "src": "前面怎么不走了？出事故了吗？"}
+{"id": "gms-095-2", "dlg": "gms-095", "scene": "大雨路面积水", "n": 2, "s": "ms", "t": "zh", "src": "Bukan, jalan depan tu banjir. Hujan lebat dari pagi."}
+{"id": "gms-095-3", "dlg": "gms-095", "scene": "大雨路面积水", "n": 3, "s": "zh", "t": "ms", "src": "水很深吗？能过去吗？"}
+{"id": "gms-095-4", "dlg": "gms-095", "scene": "大雨路面积水", "n": 4, "s": "ms", "t": "zh", "src": "Kereta kecil tak lepas. Kena pusing ikut Jalan Kuching."}
+{"id": "gms-095-5", "dlg": "gms-095", "scene": "大雨路面积水", "n": 5, "s": "zh", "t": "ms", "src": "绕路要多花多久？"}
+{"id": "gms-095-6", "dlg": "gms-095", "scene": "大雨路面积水", "n": 6, "s": "ms", "t": "zh", "src": "Dalam setengah jam lebih. Nak buat macam mana."}
+{"id": "gms-096-1", "dlg": "gms-096", "scene": "打印店", "n": 1, "s": "ms", "t": "zh", "src": "Nak print ke fotostat?"}
+{"id": "gms-096-2", "dlg": "gms-096", "scene": "打印店", "n": 2, "s": "zh", "t": "ms", "src": "打印，文件在手机里，怎么传给你？"}
+{"id": "gms-096-3", "dlg": "gms-096", "scene": "打印店", "n": 3, "s": "ms", "t": "zh", "src": "WhatsApp je ke nombor ni. Hitam putih ke warna?"}
+{"id": "gms-096-4", "dlg": "gms-096", "scene": "打印店", "n": 4, "s": "zh", "t": "ms", "src": "黑白的，印二十份，双面。"}
+{"id": "gms-096-5", "dlg": "gms-096", "scene": "打印店", "n": 5, "s": "ms", "t": "zh", "src": "Hitam putih 20 sen sekeping. Dua puluh set, lima muka... RM20."}
+{"id": "gms-096-6", "dlg": "gms-096", "scene": "打印店", "n": 6, "s": "zh", "t": "ms", "src": "可以。要等多久？"}
+{"id": "gms-097-1", "dlg": "gms-097", "scene": "夜市买手机壳", "n": 1, "s": "zh", "t": "ms", "src": "这个手机壳有没有别的颜色？"}
+{"id": "gms-097-2", "dlg": "gms-097", "scene": "夜市买手机壳", "n": 2, "s": "ms", "t": "zh", "src": "Ada hijau, ungu dengan hitam. Phone model apa?"}
+{"id": "gms-097-3", "dlg": "gms-097", "scene": "夜市买手机壳", "n": 3, "s": "zh", "t": "ms", "src": "小米的，去年那款。"}
+{"id": "gms-097-4", "dlg": "gms-097", "scene": "夜市买手机壳", "n": 4, "s": "ms", "t": "zh", "src": "Hmm, yang tu tinggal hitam je."}
+{"id": "gms-097-5", "dlg": "gms-097", "scene": "夜市买手机壳", "n": 5, "s": "zh", "t": "ms", "src": "黑的就黑的吧。十块两个行不行？"}
+{"id": "gms-097-6", "dlg": "gms-097", "scene": "夜市买手机壳", "n": 6, "s": "ms", "t": "zh", "src": "Satu RM8, dua RM15 lah. Tak boleh kurang dah."}
+{"id": "gms-098-1", "dlg": "gms-098", "scene": "恭喜当爸爸", "n": 1, "s": "ms", "t": "zh", "src": "Dengar cerita awak dah jadi ayah? Tahniah!"}
+{"id": "gms-098-2", "dlg": "gms-098", "scene": "恭喜当爸爸", "n": 2, "s": "zh", "t": "ms", "src": "谢谢！上周四生的，是个儿子。"}
+{"id": "gms-098-3", "dlg": "gms-098", "scene": "恭喜当爸爸", "n": 3, "s": "ms", "t": "zh", "src": "Wah! Berat berapa? Isteri okay?"}
+{"id": "gms-098-4", "dlg": "gms-098", "scene": "恭喜当爸爸", "n": 4, "s": "zh", "t": "ms", "src": "七斤二两，母子都挺好。"}
+{"id": "gms-098-5", "dlg": "gms-098", "scene": "恭喜当爸爸", "n": 5, "s": "ms", "t": "zh", "src": "Baguslah. Dah ada nama?"}
+{"id": "gms-098-6", "dlg": "gms-098", "scene": "恭喜当爸爸", "n": 6, "s": "zh", "t": "ms", "src": "还没定呢，我爸妈和我老婆还在争。"}
+{"id": "gms-099-1", "dlg": "gms-099", "scene": "回国前告别", "n": 1, "s": "zh", "t": "ms", "src": "我明天就回国了，这两个月谢谢你照顾。"}
+{"id": "gms-099-2", "dlg": "gms-099", "scene": "回国前告别", "n": 2, "s": "ms", "t": "zh", "src": "Cepatnya! Rasa macam baru semalam awak sampai."}
+{"id": "gms-099-3", "dlg": "gms-099", "scene": "回国前告别", "n": 3, "s": "zh", "t": "ms", "src": "是啊。这是给你的小礼物，中国的茶叶。"}
+{"id": "gms-099-4", "dlg": "gms-099", "scene": "回国前告别", "n": 4, "s": "ms", "t": "zh", "src": "Eh, susah-susah je. Terima kasih banyak! Flight pukul berapa?"}
+{"id": "gms-099-5", "dlg": "gms-099", "scene": "回国前告别", "n": 5, "s": "zh", "t": "ms", "src": "早上十点四十，从 KLIA 走。"}
+{"id": "gms-099-6", "dlg": "gms-099", "scene": "回国前告别", "n": 6, "s": "ms", "t": "zh", "src": "Saya hantar lah. Pukul 7 saya ambil kat hotel."}

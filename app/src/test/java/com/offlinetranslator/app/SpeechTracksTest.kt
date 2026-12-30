@@ -1,5 +1,7 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.audio.AudioCapture
+import com.offlinetranslator.app.audio.AutoGain
 import com.offlinetranslator.app.audio.SpeechTracks
 import com.offlinetranslator.app.cut.TenVad
 import java.io.File
@@ -102,5 +104,42 @@ class SpeechTracksTest {
         val at = (early[1].start - main[0].start).toInt()
         for (i in early[1].samples.indices step 97) assertEquals(early[1].samples[i], main[0].samples[at + i], 0f)
         assertEquals(speech[main[0].start.toInt() + 20000], main[0].samples[20000], 0f)
+    }
+
+    /** 刚开麦、录音极小（话筒底噪约 −66 dBFS）时像收音循环那样喂；[settle] = 满 1 秒放大一步到位、从头补听 */
+    private fun open(x: FloatArray, settle: Boolean): List<SpeechTracks.Cut> {
+        val g = AutoGain(keepHead = true).also { it.reset() }
+        val t = SpeechTracks(TenVad.read(weights), 0.6f, 0.4f, g::head)
+        fun quiet() = g.boost >= AudioCapture.QUIET_GAIN
+        val out = ArrayList<SpeechTracks.Cut>()
+        for (i in 0..x.size - 512 step 512) {
+            val w = x.copyOfRange(i, i + 512).also { g.push(it) }
+            val again = if (settle) g.settle() else null
+            if (again != null) t.restart(again, quiet(), g.capped) else t.push(w, 512, quiet(), g.capped)
+            while (true) out += t.main.next() ?: break
+        }
+        if (settle) g.settle(last = true)?.let { t.restart(it, quiet(), g.capped) }
+        t.finish()
+        while (true) out += t.main.next() ?: break
+        return out
+    }
+
+    private fun faint(vararg parts: Double, gain: Float = 0.03f): FloatArray {
+        val r = java.util.Random(3)
+        return voice(*parts).let { v -> FloatArray(v.size) { v[it] * gain + (r.nextGaussian() * 0.0005).toFloat() } }
+    }
+
+    @Test
+    fun aShortFaintSentenceRightAfterOpeningIsHeard() {
+        val got = open(faint(-0.3, 1.1, -0.9), settle = true)
+        assertEquals(1, got.size)
+        assertTrue(got[0].start < 9600 && got[0].start + got[0].samples.size > 16000)
+        // 按一下说半秒就松手
+        assertEquals(1, open(faint(-0.2, 0.6), settle = true).size)
+    }
+
+    @Test
+    fun amplifiedNoiseRightAfterOpeningIsNotSpeech() {
+        for (sec in listOf(0.5, 0.9, 3.0, 8.0)) for (k in listOf(0f, 0.0001f)) assertEquals(0, open(faint(-sec, gain = k), settle = true).size)
     }
 }

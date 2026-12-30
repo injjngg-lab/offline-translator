@@ -12,4 +12,7 @@ object MsModule : LangModule {
     override val ui = MS_UI
     /** Supertonic 3 没有马来语，用发音最接近的印尼语（实测回听错误率 7.5%） */
     override val ttsLangCode get() = "id"
+
+    /** D-001HM：口语 tak/takde、书面 tidak/bukan/jangan/belum/tiada */
+    override val negation = Regex("(?<![\\p{L}])(?:tidak|tak|takde|tiada|bukan|jangan|belum)(?![\\p{L}])", RegexOption.IGNORE_CASE)
 }

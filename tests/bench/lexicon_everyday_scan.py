@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adult_lexicon as L  # noqa: E402
 
-FILES = {"zh": "cmn", "en": "eng", "ja": "jpn", "ko": "kor", "vi": "vie", "th": "tha", "lo": "lao", "hi": "hin", "ms": "zsm", "ar": "ara"}
+FILES = {"zh": "cmn", "en": "eng", "ja": "jpn", "ko": "kor", "vi": "vie", "th": "tha", "lo": "lao", "hi": "hin", "ms": "zsm", "ar": "ara", "ru": "rus", "es": "spa", "pt": "por", "fr": "fra", "de": "deu", "id": "ind", "tl": "tgl"}
 # 阿拉伯语：词前可带的连写前缀、最后一个词后可带的代词后缀（和 adult_lexicon._AR_PRE / _AR_SUF 一样，下面开头会核对）
 AR_PREFIXES = [a + b for a in ("", "\u0648", "\u0641") for b in ("", "\u0628", "\u0644", "\u0627\u0644", "\u0628\u0627\u0644", "\u0644\u0644")]
 AR_SUFFIXES = ["", "\u0646\u064a", "\u0647\u0627", "\u0647\u0645", "\u0647\u0646", "\u0646\u0627", "\u0643\u0645", "\u0643\u0646", "\u0643", "\u0647", "\u0648"]

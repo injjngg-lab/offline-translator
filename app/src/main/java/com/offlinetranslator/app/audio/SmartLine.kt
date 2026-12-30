@@ -96,6 +96,7 @@ class SmartLine(
     }
     private var speaking = false
     private var sinceDraft = 0
+    private var restarting = false
     private var lastEnd = -1L
     /** 上一段是哪种语言（[two]） */
     private var lastLang: String? = null
@@ -133,6 +134,21 @@ class SmartLine(
         }
     }
 
+    /** 开始收音以来的录音换成放大到位的 [x]，从头再听一遍（[AutoGain.settle]）；已经切出过一段就不重来，返回 false */
+    fun restart(x: FloatArray, quiet: Boolean, faint: Boolean, capped: Boolean): Boolean {
+        if (lastEnd >= 0) return false
+        val open = speaking
+        reset()
+        // 已经告诉上层有人在说：听完再看是不是还在说，不要一关一开
+        speaking = open
+        restarting = true
+        vad.warm(x)
+        push(x, x.size, quiet, faint, capped)
+        restarting = false
+        closeIfDone()
+        return true
+    }
+
     private fun drain() {
         // 先处理完再拿掉：识别线程看到空了就知道这一刀已经定了
         while (true) {
@@ -150,7 +166,7 @@ class SmartLine(
     }
 
     private fun closeIfDone() {
-        if (speaking && cutter.open < 0) { speaking = false; onClosed() }
+        if (speaking && !restarting && cutter.open < 0) { speaking = false; onClosed() }
     }
 
     private fun draft() {

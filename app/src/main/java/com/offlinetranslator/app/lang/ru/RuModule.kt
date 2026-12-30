@@ -10,6 +10,9 @@ import com.offlinetranslator.app.lang.LangModule
 object RuModule : LangModule {
     override val lang = Lang.RU
     override val ui = RU_UI
+    /** H4：俄语否定词（не 可写作独立词；нет/ни/нельзя/никогда/никто/ничего 都是整词） */
+    override val negation: Regex? = Regex("(?<![\\p{L}])(?:не|нет|ни|нельзя|никогда|никто|ничего)(?![\\p{L}])", RegexOption.IGNORE_CASE)
+    override val greeting: String? get() = "Здравствуйте"
     /** D-001R：数字先写成俄语词（数字句回听错 26.8→4.9%） */
     override fun ttsText(text: String) = com.offlinetranslator.app.tts.RussianSpoken.verbalize(text)
 }

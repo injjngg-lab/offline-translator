@@ -43,6 +43,14 @@ docs/lang/<代码>.md                这种语言的选型、数字、坑（可�
 | `ttsText(text)` | 交给离线朗读前把数字/字母写成读法 | 英中日韩越泰老挝、阿拉伯、俄（原 Speaker.spoken） |
 | `ttsLangCode` | 多语朗读模型的语言代码 | 马来语借 "id" |
 | `assetDir` | 本语言资源目录 | 默认 `lang/<代码>` |
+| `openSeconds` | 整轮重识别窗口最多几秒 | 普英越日 10 秒，其他 20（原 TurnWindow.openSecondsFor，第二批） |
+| `noSpaces` | 词间不空格、按字对齐 | 中日泰老（原 TurnWindow.tight） |
+| `joinWithoutSpace` | 两段译文直接接 | 中日（泰语仍空格，R96） |
+| `charsPerUnit` | 只留结尾 N 个单位时一个单位几个字符 | 中日泰 1、老挝 3（原 TurnWindow.tail / 翻译上文 tail） |
+| `negation` / `atomicNegation` | 重识别把关的否定词 / 按字对齐不能拆的否定词 | 英中日韩越泰老俄（原 TurnWindow.NEGATION / TIGHT_NEGATION） |
+| `finishMt(out)` | 译文最后一道（整句、逐段都走） | 默认中文数字 + 中日全角标点；老挝换写泰文（原 ZhOut.finish） |
+| `formalityNote(formality)` | 中→本语言“口气”礼貌/随意加的提示 | 日、韩（原 formalityNote） |
+| `greeting` | 预热打分小模型的招呼 | 中日韩越泰老俄（原 WARM_SAMPLE） |
 
 **需要一个新的“按语言不同”的点时**：在 `LangModule` 里加一个带默认值的钩子，公共代码在那一处调用它，各语言模块按需覆盖。一个钩子一行，别把语言判断写回公共代码。
 

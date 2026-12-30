@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CHOICES = [0, 1, 2, 3, 5]
 MARK = "◆"
 MAX_UNITS = 40   # 同 VnxContext.MAX_UNITS：前文一句超过这么多字就不带
-LANG_NAME = {"en": "英", "zh": "中", "ja": "日", "ko": "韩", "vi": "越", "th": "泰"}
+LANG_NAME = {"en": "英", "zh": "中", "ja": "日", "ko": "韩", "vi": "越", "th": "泰", "hi": "印地", "ms": "马来"}
 
 
 def units(s, lang):
@@ -104,7 +104,7 @@ def hy_ctx(hist, frm, n):
     return [x if units(x, frm) <= MAX_UNITS else (x[-MAX_UNITS:] if cjk else " ".join(x.split()[-MAX_UNITS:])) for x in out]
 
 
-HY_NAMES = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语"}
+HY_NAMES = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ms": "马来语"}
 
 
 def hy_prompt(text, s, t, ctx):
