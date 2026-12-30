@@ -225,6 +225,9 @@ class EarFollow(
     /** 这一小段的译文从哪接着念 */
     private fun startIn(p: Pos, q: Para, a: Int, b: Int, donePos: Int, hasSrc: Boolean): Int {
         val tr = q.translation
+        // 同一处、译文还是念过的那句（准确版原文换上来了，译文还没重翻好）：念过的不再念。
+        // 原来原文换了说法（chief then → chieftain）就当成另一段，按比例退回句读，把“于是，”后面整句又念一遍（12-30 模拟器 154～178%）
+        if (p.at == a && p.tr.isNotEmpty() && tr.startsWith(p.tr)) return p.tr.length
         val same = p.at == a && p.tr.isNotEmpty() && (!hasSrc || proj(q.source).startsWith(p.paraSrc.take(maxOf(1, minOf(p.paraSrc.length, b - a) / 2))))
         if (same) {
             if (tr.startsWith(p.tr)) return p.tr.length

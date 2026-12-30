@@ -110,6 +110,24 @@ class EarInterpTest {
     }
 
     /**
+     * 草稿念过一句，准确版原文换上来（识别换了说法）但译文还是草稿那句：不再从句读退回去重念
+     * （12-30 模拟器日志：念完“于是，部落首领叫来了那个男孩。”0.3 秒又念“部落首领叫来了那个男孩。”）
+     */
+    @Test
+    fun staleTranslationUnderNewSourceIsNotReadAgain() {
+        val f = EarFollow(tight = true)
+        val a = Para("The tribal chieftain called for the boy and presented him with 50 pieces of cold.", "部落首领叫来了那个男孩，并给了他50块冰块。")
+        val d = Para("The tribal chief then called for the boy.", "于是，部落首领叫来了那个男孩。")
+        val v1 = Item(2, "", final = true, paras = listOf(a, d, Para("and presented him with 50 pieces of", "")), draftFrom = 1)
+        val first = (1..3).flatMap { f.update(listOf(v1)) }
+        assertEquals(a.translation + d.translation, first.joinToString(""))
+        val d2 = Para("The tribal chieftain called for the boy and presented him with fifty pieces of cold.", d.translation)
+        val v2 = Item(2, "", paras = listOf(a, d2, Para("The tribal", "")), draftFrom = 2, streaming = true)
+        val got = f.update(listOf(v2)) + f.update(listOf(v2))
+        assertTrue(got.toString(), got.none { it.contains("部落首领") })
+    }
+
+    /**
      * 草稿挂在旧气泡后面念过，切段后这截话进了新气泡：新气泡里对得上的不再念（12-30 模拟器：几乎每段先按草稿念一遍、
      * 零点几秒后新气泡出来又整句念一遍，念出字数 169%）。对不上的照念（宁可重复不漏）
      */
