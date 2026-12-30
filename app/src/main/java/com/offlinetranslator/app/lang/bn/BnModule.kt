@@ -30,4 +30,7 @@ object BnModule : LangModule {
     /** 朗读：MMS 孟加拉语（回听 31.5%，coqui 女声 34.5%）；数字先写成读法（MMS 遇到数字不念） */
     override fun ttsPack() = ModelCatalog.TTS_BN_MMS
     override fun ttsText(text: String) = BnSpoken.verbalize(text)
+
+    /** 混元分词：每个中文字对应的孟加拉文词元约 2.91 个，按 × 3 给会截掉长句结尾 */
+    override val hyFragmentedScript: Boolean get() = true
 }

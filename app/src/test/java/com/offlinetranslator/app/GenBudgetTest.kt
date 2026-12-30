@@ -55,4 +55,19 @@ class GenBudgetTest {
         assertEquals((en.length * 3).coerceIn(64, 400), GenBudget.maxTokens(en, Lang.EN, Lang.LO))
         assertEquals(400, GenBudget.maxTokens(en.repeat(3), Lang.LO, Lang.ZH))
     }
+
+    /** 12-30 全面核对：孟加拉、乌尔都在混元里每个中文字约 2.9/2.5 个词元，按 × 3 给长句会丢结尾；波斯 1.8 个，照旧 */
+    @Test
+    fun bengaliAndUrduGetRoomAndLongSentencesAreCut() {
+        val long = "我们明天早上八点在酒店大堂集合，然后一起坐车去机场，路上大概要一个小时，到了以后先去柜台办手续，你把护照准备好，行李不要超过二十公斤。"
+        for (to in listOf(Lang.BN, Lang.UR)) {
+            assertTrue(GenBudget.maxTokens(zh30, Lang.ZH, to) >= zh30.length * 7)
+            val cut = GenBudget.pieces(long, Lang.ZH, to, viaMilmmt = false)
+            assertTrue("$to ${cut.map { it.length }}", cut.size > 1 && cut.all { it.length * 8 <= 400 })
+            assertEquals(long, cut.joinToString(""))
+        }
+        assertEquals((zh30.length * 3).coerceIn(64, 400), GenBudget.maxTokens(zh30, Lang.ZH, Lang.FA))
+        assertEquals(listOf(long), GenBudget.pieces(long, Lang.ZH, Lang.FA, false))
+        assertEquals((zh30.length * 3).coerceIn(64, 400), GenBudget.maxTokens(zh30, Lang.ZH, Lang.TR))
+    }
 }

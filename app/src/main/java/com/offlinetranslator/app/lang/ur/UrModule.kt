@@ -37,4 +37,7 @@ object UrModule : LangModule {
     /** 朗读：MMS 乌尔都语（阿拉伯字母版，回听 23.6%）；数字先写成读法（MMS 遇到数字不念） */
     override fun ttsPack() = ModelCatalog.TTS_UR_MMS
     override fun ttsText(text: String) = UrSpoken.verbalize(text)
+
+    /** 混元分词：每个中文字对应的乌尔都文词元约 2.52 个，按 × 3 给会截掉长句结尾 */
+    override val hyFragmentedScript: Boolean get() = true
 }

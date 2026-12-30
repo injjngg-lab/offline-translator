@@ -65,6 +65,13 @@ interface LangModule {
      */
     val milmmtWithZh: Boolean get() = false
 
+    /**
+     * 混元词表里这种文字切得碎：同样意思的译文，词元数是中文字数的 2.5 倍以上（老挝、印地按字节切约 5～7 倍）。
+     * 是的话，中/日/韩译成这种语言时生成上限按字数 × 8、长句先切到 50 字以内再分块翻（GenBudget），免得后半句被截掉。
+     * 12-30 全面核对模型调用：孟加拉 2.91、乌尔都 2.52 倍（原来按 × 3 给，长句会丢结尾）；波斯 1.78 倍不用。
+     */
+    val hyFragmentedScript: Boolean get() = false
+
     /** Cohere Transcribe 系识别模型的 language 参数（本语言在它支持的语言里、又选了它时填）；null = 公共表 */
     val cohereLang: String? get() = null
 
