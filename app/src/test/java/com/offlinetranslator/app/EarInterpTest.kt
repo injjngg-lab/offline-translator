@@ -125,6 +125,23 @@ class EarInterpTest {
             "部落首领叫来了那个男孩，并送给他50块硬币。")), draftFrom = 1)
         val got = (1..3).flatMap { f.update(listOf(v2)) }
         assertTrue(got.toString(), got.none { it.contains("部落首领") })
+        // 准确版里找得到念过那句的主体：接着念准确版剩下的（12-30 起，不再另翻那截原文，另翻的说法啰嗦还不准）
+        assertEquals(listOf("并送给他50块硬币。"), got)
+        assertTrue(asked.toString(), asked.isEmpty())
+    }
+
+    /** 准确版和念过的草稿说法完全不同、找不到主体：照旧只翻没念过的那截原文 */
+    @Test
+    fun rewordedBeyondRecognitionStillTranslatesOnlyTheRest() {
+        val asked = ArrayList<String>()
+        val f = EarFollow(tight = true, rest = { s -> asked += s; "还送了他五十块硬币。" })
+        val p0 = Para("The tribal chief then called for the boy.", "于是，酋长把孩子叫了过来。")
+        val v1 = Item(7, "", paras = listOf(p0, Para("and presented him with 50 pieces of", "")), draftFrom = 2, streaming = true)
+        (1..3).forEach { f.update(listOf(v1)) }
+        val v2 = Item(7, "", paras = listOf(Para("The tribal chieftain called for the boy and presented him with 50 pieces of cool.",
+            "部落首领叫来了那个男孩，并送给他50块硬币。")), draftFrom = 1)
+        val got = (1..3).flatMap { f.update(listOf(v2)) }
+        assertTrue(got.toString(), got.none { it.contains("部落首领") })
         assertTrue(asked.toString(), asked.any { it.contains("presented") })
     }
 

@@ -131,8 +131,11 @@ class EarFollow(
             // 这一小段的原文已经全部念过（草稿念过、准确版换上来的那段也算）
             val hasSrc = b > a
             if (hasSrc && b <= donePos) continue
+            // 准确版译文里找得到念过的那句的主体（只是删了/换了开头的“于是，”之类）：从那之后接着念准确版，不另翻没念过的原文。
+            // 另翻那截原文的说法常比准确版啰嗦还不准（“然后给了他50块冷冰冰的食物” vs “并给了他50块冰块”），12-30 模拟器念出字数 133%
+            val anc = if (hasSrc && p.at == a && p.tr.isNotEmpty() && !tr.startsWith(p.tr)) contentAnchor(p.tr, tr) else -1
             // 前半截念过、译文换了说法：只翻、只念没念过的那截原文
-            if (rest != null && hasSrc && donePos > a && !(p.at == a && p.tr.isNotEmpty() && tr.startsWith(p.tr))) {
+            if (rest != null && anc < 0 && hasSrc && donePos > a && !(p.at == a && p.tr.isNotEmpty() && tr.startsWith(p.tr))) {
                 if (trOff + tr.length > stableJoined) return false   // 准确版的原文和译文先等两次一样
                 val raw = rawFrom(q.source, donePos - a)
                 val t = if (raw.isEmpty()) "" else (rest.invoke(raw) ?: return false).trim()
@@ -149,7 +152,7 @@ class EarFollow(
             // 译文还是上回念过的那句、原文却换了或变长了（准确版原文先换上来，译文还没重翻）：念完这句只算念过原来那截原文，
             // 不能把新原文整段记成念过（12-30 模拟器：两遍并成一个气泡时，后半句“并给了他50块冰块”因此一直没念）
             val staleTr = hasSrc && p.at == a && p.tr.isNotEmpty() && tr == p.tr && proj(q.source) != p.paraSrc
-            val start = startIn(p, q, a, b, donePos, hasSrc)
+            val start = if (anc >= 0) { rewrites++; anc } else startIn(p, q, a, b, donePos, hasSrc)
             val stableEnd = (stableJoined - trOff).coerceIn(0, tr.length)
             // 这一小段的译文已经出全了（正文还在流式翻译时不算，见 [Item.streaming]）
             val settled = it.final || !(it.streaming && i < it.draftFrom)
@@ -254,6 +257,44 @@ class EarFollow(
             return breakAtOrBefore(tr, minOf(tr.length, est + 2))
         }
         return 0
+    }
+
+    /**
+     * 念过的 [said] 的主体在新译文 [t] 里的位置：两者最长的一截相同文字（至少 4 个字、占念过的字母数字六成以上），
+     * 返回它在 [t] 里的结尾（紧跟着的句读一起算念过）；几处一样长取离 [said] 结尾最近的。找不到 -1
+     */
+    private fun contentAnchor(said: String, t: String): Int {
+        val core = said.count { c -> c.isLetterOrDigit() }
+        if (core < 4 || t.isEmpty()) return -1
+        val prev = IntArray(t.length + 1)
+        val cur = IntArray(t.length + 1)
+        var best = 0
+        val ends = ArrayList<IntArray>()   // [念过里的结尾, 新译文里的结尾]
+        for (i in 1..said.length) {
+            for (j in 1..t.length) {
+                cur[j] = if (said[i - 1] == t[j - 1]) prev[j - 1] + 1 else 0
+                if (cur[j] > best) { best = cur[j]; ends.clear(); ends += intArrayOf(i, j) } else if (cur[j] == best && best > 0) ends += intArrayOf(i, j)
+            }
+            System.arraycopy(cur, 0, prev, 0, cur.size)
+            java.util.Arrays.fill(cur, 0)
+        }
+        val pick = ends.minByOrNull { e -> kotlin.math.abs(e[1] - said.length) } ?: return -1
+        val e0 = pick[1]
+        val matched = t.substring(e0 - best, e0).count { c -> c.isLetterOrDigit() }
+        if (matched < 4 || matched * 10 < core * 6) return -1
+        // 新译文在相同那截前面多出好几个字（不只是换了开头的“于是，”）：那是没念过的话，不能跳过
+        val headT = t.substring(0, e0 - best).count { c -> c.isLetterOrDigit() }
+        val headS = said.substring(0, pick[0] - best).count { c -> c.isLetterOrDigit() }
+        if (headT > headS + 2) return -1
+        // 念过的那句在相同那截后面还有几个字（“见” vs “集合”）：跳到新译文下一个句读之后，离得太远就不认
+        val left = said.substring(pick[0]).count { c -> c.isLetterOrDigit() }
+        var e = e0
+        if (left > 0) {
+            val k = (e0 until minOf(t.length, e0 + left + 3)).firstOrNull { x -> t[x] in BREAKS } ?: return -1
+            e = k
+        }
+        while (e < t.length && (t[e] in BREAKS || t[e].isWhitespace())) e++
+        return e
     }
 
     /** 已念的 [s] 的结尾几个字在新译文 [t] 里离原位置最近的那处之后；找不到 -1 */
