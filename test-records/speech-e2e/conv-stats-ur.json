@@ -1,0 +1,28 @@
+{
+ "lang": "ur",
+ "total": 905,
+ "hours": 1.56,
+ "voices": 0,
+ "voice_genders": {},
+ "errors": {},
+ "corpora": {
+  "yodas_ur": {
+   "n": 905,
+   "minutes": 93.7,
+   "styles": {
+    "spontaneous": 905
+   },
+   "speakers": 36,
+   "genders": {
+    "?": 905
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "yodas_ur": "espnet/yodas3.1 — YODAS3.1 乌尔都语 YouTube 视频口语（弱参考，乌尔都语日常口语主要靠它）"
+ }
+}

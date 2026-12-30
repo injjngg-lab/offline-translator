@@ -203,8 +203,21 @@
 # nl2-small（12-30，第一拨扩充语言小规模测试）：土耳其、意大利、波斯、孟加拉、乌尔都按 App 快速档整链路（识别 → 翻译），
 # 识别用各语言模块的专用包（app_chain.ASR_PACKS），翻译按 App 路由（普通句 VoxNexus，波斯/乌尔都成人句 MiLMMT，其余混元）。
 # 每语料最多 300 句真人录音（FLEURS + Common Voice + 日常口语），只测快速档；翻译只翻干净条件，低优先、少占资源（手动触发不读 asr_tiers 会两档都跑，所以走推送触发）
-langs=tr it fa bn ur
-label=nl2-small
+# langs=tr it fa bn ur
+# label=nl2-small
+# shards=2
+# limit_real=300
+# comet=true
+# conds=clean,phone,noisy
+# asr_tiers=standard
+# mt_tiers=standard
+# mt_groups=clean
+
+# nl2-small-mt（12-30）：上一份 nl2-small 里波斯、乌尔都→中整句都交了 MiLMMT（整链路脚本漏了 App 先试小模型这一步），
+# 修了脚本后复用同一次识别结果，只重跑这两种语言的翻译和打分
+langs=fa ur
+label=nl2-small-mt
+asr_run=52789170636
 shards=2
 limit_real=300
 comet=true

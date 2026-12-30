@@ -1,0 +1,57 @@
+{
+ "gold": {
+  "comet": 87.64,
+  "n": 100
+ },
+ "app-vi": {
+  "clean": {
+   "comet": 81.85,
+   "chrf": 22.3,
+   "n": 100
+  },
+  "phone": {
+   "comet": 76.03,
+   "chrf": 19.0,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 64.64,
+   "chrf": 14.9,
+   "n": 100
+  }
+ },
+ "cohere2-nano": {
+  "clean": {
+   "comet": 83.01,
+   "chrf": 25.5,
+   "n": 100
+  },
+  "phone": {
+   "comet": 79.67,
+   "chrf": 22.3,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 67.48,
+   "chrf": 17.9,
+   "n": 100
+  }
+ },
+ "cohere2": {
+  "clean": {
+   "comet": 85.29,
+   "chrf": 26.7,
+   "n": 100
+  },
+  "phone": {
+   "comet": 84.26,
+   "chrf": 25.8,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 75.17,
+   "chrf": 21.3,
+   "n": 100
+  }
+ }
+}

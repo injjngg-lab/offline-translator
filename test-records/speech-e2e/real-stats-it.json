@@ -1,0 +1,64 @@
+{
+ "lang": "it",
+ "total": 1907,
+ "hours": 6.34,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 857,
+   "minutes": 206.4,
+   "styles": {
+    "read": 857
+   },
+   "speakers": 0,
+   "genders": {
+    "female": 819,
+    "male": 38
+   },
+   "accents": 0,
+   "with_zh": 856,
+   "with_en": 857
+  },
+  "commonvoice": {
+   "n": 450,
+   "minutes": 48.2,
+   "styles": {
+    "read": 450
+   },
+   "speakers": 400,
+   "genders": {
+    "?": 369,
+    "male": 72,
+    "female": 9
+   },
+   "accents": 50,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "voxpopuli_it": {
+   "n": 600,
+   "minutes": 126.0,
+   "styles": {
+    "spontaneous": 600
+   },
+   "speakers": 80,
+   "genders": {
+    "male": 439,
+    "female": 161
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "commonvoice": "fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）",
+  "voxpopuli_it": "facebook/voxpopuli — VoxPopuli 意大利语：欧洲议会发言（半即兴演讲，人工转写），CC0"
+ }
+}

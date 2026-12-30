@@ -1,0 +1,34 @@
+{
+ "gold": {
+  "comet": 86.33,
+  "n": 40
+ },
+ "fa-nava": {
+  "clean": {
+   "comet": 84.67,
+   "chrf": 27.1,
+   "n": 40
+  }
+ },
+ "fa-wturbo": {
+  "clean": {
+   "comet": 50.42,
+   "chrf": 11.9,
+   "n": 40
+  }
+ },
+ "fa-nvidia": {
+  "clean": {
+   "comet": 72.45,
+   "chrf": 18.2,
+   "n": 40
+  }
+ },
+ "fa-omni1b": {
+  "clean": {
+   "comet": 82.75,
+   "chrf": 26.1,
+   "n": 40
+  }
+ }
+}
