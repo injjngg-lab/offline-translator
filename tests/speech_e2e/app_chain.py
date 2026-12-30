@@ -44,6 +44,10 @@ M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
 M_FASTCONF_ES = "sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8"   # D-001SP 西语草稿/切段（App: ModelCatalog.ASR_ES_FASTCONF）
+# 12-30 第一拨扩充语言（App: ModelCatalog.ASR_TR_KULAK / ASR_FA_KOOCHIK / ASR_BN_IC / ASR_UR_IC，model-mirror 的 asr-<名字>.tar.bz2，
+# 工作流 mirror-wave1-models.yml 转存）：土耳其 NeMo 转写器，波斯/孟加拉/乌尔都 NeMo CTC
+M_TR_KULAK, M_FA_KOOCHIK, M_BN_IC, M_UR_IC = "tr-kulak", "fa-koochik", "bn-ic120", "ur-ic120"
+WAVE1_MIRROR = {M_TR_KULAK, M_FA_KOOCHIK, M_BN_IC, M_UR_IC}
 M_PARAKEET_V3 = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"   # 12-29 西葡法德共用（App: ModelCatalog.ASR_PARAKEET_V3，sherpa 官方 int8 包）
 M_RU, M_RU_HQ = "ru-gigaam4", "ru-gigaml2"   # D-001R 俄语两档（App: ModelCatalog.ASR_RU / ASR_RU_HQ，release speech-e2e 的 asr-<名字>.tar.bz2）
 E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
@@ -55,7 +59,7 @@ def model_url(name):
     HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
     if name in HF_CANDS:
         return "hf:" + HF_CANDS[name]
-    if name == M_TL_FC:
+    if name == M_TL_FC or name in WAVE1_MIRROR:
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/asr-{name}.tar.bz2"
     if name in (M_TINY_KO, M_TINY_LO):
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/{name}.tar.bz2"
@@ -86,11 +90,14 @@ ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU,
                  "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
-                 "id": M_OMNI_300M, "tl": "fastconf-tl"},
+                 "id": M_OMNI_300M, "tl": "fastconf-tl",
+                 # 12-30 第一拨扩充语言（App: lang/<代码>/XxModule.asrPack，两档相同）
+                 "tr": M_TR_KULAK, "it": M_PARAKEET_V3, "fa": M_FA_KOOCHIK, "bn": M_BN_IC, "ur": M_UR_IC},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ,
              "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
-             "id": M_OMNI_1B, "tl": "fastconf-tl"},
+             "id": M_OMNI_1B, "tl": "fastconf-tl",
+             "tr": M_TR_KULAK, "it": M_PARAKEET_V3, "fa": M_FA_KOOCHIK, "bn": M_BN_IC, "ur": M_UR_IC},
 }   # D-001SP：西、葡两档 Cohere 2.0 Nano（App: lang/es/EsModule.asrPack、lang/pt/PtModule.asrPack）
 if TINY_ON:   # 韩语高质量档主模型仍写大号 Cohere（吵时用），安静时 TinyASR 在下面 QUIET_TIER
     ASR_PACKS["standard"].update(ko=M_TINY_KO, lo=M_TINY_LO)
@@ -418,7 +425,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
                                                     model_type="nemo_transducer", decoding_method="modified_beam_search",
                                                     max_active_paths=4, hotwords_file=h.hotwords_file("adult-core", d, "en"),
                                                     hotwords_score=1.0, modeling_unit="bpe", bpe_vocab=h.fake_bpe_vocab(d))
-    if name in (M_PARAKEET_EN, M_PARAKEET_V3, M_FASTCONF_ES, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_PARAKEET_EN, M_PARAKEET_V3, M_FASTCONF_ES, M_HAAS_JA, M_TR_KULAK) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer",
@@ -434,7 +441,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU):   # NeMo CTC（AsrKind.NEMO_CTC）
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_FA_KOOCHIK, M_BN_IC, M_UR_IC):   # NeMo CTC（AsrKind.NEMO_CTC）
         return so.OfflineRecognizer.from_nemo_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
     if name == M_RU_HQ:   # D-001R 俄语高质量档：GigaAM 多语 v2（NeMo 转写器，64 维特征，App: ModelCatalog.NEMO_FEAT64）
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),

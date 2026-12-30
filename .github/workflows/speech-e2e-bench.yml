@@ -170,7 +170,8 @@ jobs:
       - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
         run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
       - name: 中文/老挝语：下载老挝语专用翻译模型（App 的 ModelCatalog.MT_LO，MiLMMT-46-4B；老挝→中、1.8B 档中→老挝用它；run-bench.txt 写 molo=0 关掉做对照）
-        if: matrix.lang == 'zh' || matrix.lang == 'lo'
+        # 12-30：波斯、乌尔都和中文互译也交它（App LangModule.milmmtWithZh / prompts.MILMMT_WITH_ZH）
+        if: matrix.lang == 'zh' || matrix.lang == 'lo' || matrix.lang == 'fa' || matrix.lang == 'ur'
         run: |
           [ "$(grep -oP '^molo=\K.*' tests/speech_e2e/run-bench.txt 2>/dev/null)" = 0 ] && { echo "关掉"; exit 0; }
           U=$(grep -oP 'https://huggingface\.co/[^"]*MiLMMT[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
