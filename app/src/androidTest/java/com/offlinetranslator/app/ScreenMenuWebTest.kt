@@ -127,7 +127,8 @@ class ScreenMenuWebTest {
 
     private fun openWeb(): WebMenuActivity {
         WebMenuActivity.current?.let { return it }
-        app.startActivity(Intent(app, WebMenuActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        // 用测试框架的 startActivitySync：App 自己在后台时用 context.startActivity 会被安卓“后台不许开页面”拦掉
+        inst.startActivitySync(Intent(app, WebMenuActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         assertTrue("网页测试页没打开", waitUntil(10000) { WebMenuActivity.current?.hasWindowFocus() == true })
         return WebMenuActivity.current!!
     }

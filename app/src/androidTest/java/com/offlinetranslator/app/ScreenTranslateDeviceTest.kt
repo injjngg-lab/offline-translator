@@ -90,7 +90,8 @@ class ScreenTranslateDeviceTest {
     }
 
     private fun openMenu(): ScreenTestActivity {
-        app.startActivity(Intent(app, ScreenTestActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        // 用测试框架的 startActivitySync：App 自己在后台时用 context.startActivity 会被安卓“后台不许开页面”拦掉
+        inst.startActivitySync(Intent(app, ScreenTestActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         assertTrue("测试菜单页没打开", waitUntil(10000) { ScreenTestActivity.current?.hasWindowFocus() == true })
         Thread.sleep(300)
         return ScreenTestActivity.current!!
