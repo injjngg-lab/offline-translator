@@ -268,7 +268,10 @@ def ensemble_for(lang, x, tier="standard"):
 
 
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
-WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"}
+# 12-30 第一拨扩充语言：各自语言模块的 whisperCodes（lang/<代码>/XxModule.kt），填了就算要靠 Whisper 判语种
+MODULE_WHISPER_CODES = {"tr": {"tr", "az", "tk"}, "it": {"it", "la"}, "fa": {"fa", "ps", "tg"}, "bn": {"bn", "as"},
+                        "ur": {"ur", "hi", "pa", "sd"}}
+WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"} | set(MODULE_WHISPER_CODES)
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
 
 
@@ -844,7 +847,18 @@ def gate_bounds(s, frame=400):
     return a * frame, (b * frame if b < n else len(s)), lv
 
 
-def loudness_gate(segs, frame=400):
+GATE_EDGE = 4800 if os.environ.get("E2E_GATE_EDGE", "1") != "0" else 0
+SOFT_EDGE_LANGS = {"lo", "th"}   # LangModule.softEdge：日韩英旁边有人说话时留了反而差，不留
+GATE_SOFT = 0.1
+
+
+def gate_soft(s, a, b):
+    """AudioGate.trim：保留 [a, b)，切掉的那头挨着的 0.3 秒压低到十分之一留着（D-018D：老挝语一上来就是人声会整句不出）"""
+    k = np.float32(GATE_SOFT)
+    return s[a:b] if a == 0 and b == len(s) else np.concatenate([s[max(0, a - GATE_EDGE):a] * k, s[a:b], s[b:b + GATE_EDGE] * k])
+
+
+def loudness_gate(segs, frame=400, lang=None):
     """D-008L 旁边有人说话：手机拿在说话人嘴边，旁人的声音通常比主说话人低 10–20 dB。噪声矩阵里 talker 20 dB 时
     插字率 12–19%（往前补的 1 秒、段尾里旁人的话被认出来）。做法（只按音量，不要声纹）：
     1. 每段算 25 ms 帧能量（dB），主体音量 = 第 90 百分位；
@@ -858,7 +872,7 @@ def loudness_gate(segs, frame=400):
             out.append(s)
             levels.append(None)
             continue
-        out.append(s[g[0]:g[1]])
+        out.append(gate_soft(s, g[0], g[1]) if lang in SOFT_EDGE_LANGS else s[g[0]:g[1]])
         levels.append(g[2])
     top = max([v for v in levels if v is not None], default=None)
     if top is None or GATE_DROP_DB is None:
@@ -1067,6 +1081,22 @@ def auto_gain(x, boosts=None, needs=None, wants=None, warm=None):
         settle(i // 512 + 1)
     settle(len(x) // 512, True)
     return x if out is None else out
+
+
+LOUD_ON = os.environ.get("E2E_LOUD", "1") != "0"   # =0 正常音量的段也送逐窗放大过的（对照用）
+LOUD = 2.0   # ClipGain.LOUD
+
+
+def loud(raw):
+    """ClipGain.loud：这段原声本来就够响时返回该乘的倍数，不够响返回 None、照旧用逐窗放大过的（D-018D）"""
+    n = len(raw) // 512
+    if n < 4:
+        return 1.0
+    y, _ = _biquad(AutoGain.HP, np.asarray(raw, np.float64), np.zeros(2))
+    y, _ = _biquad(AutoGain.LP, y, np.zeros(2))
+    r = np.sort(np.sqrt((y[:n * 512].reshape(n, 512) ** 2).mean(1)))
+    k = max(1.0, min(AutoGain.TARGET / max(float(r[n - 1 - n // AutoGain.SKIP]), 1e-6), AutoGain.MAX, 0.7 / max(float(np.abs(raw).max()), 1e-6)))
+    return k if k < LOUD else None
 
 
 def gain_at(x, ends):
@@ -1286,8 +1316,10 @@ def smart_segments(x, lang, rec, ends=None):
         lead = a if near or lang != "zh" else max(a - SR * 7 // 10, last, 0)   # 中文句子前面多带 0.7 秒（SmartLine.LEAD_TENTHS）
         if a < HEAD_WINDOWS * 512 + 3 * SR:
             x = level_head(raw, x, wants, int(now * SR))
-        out.append({"core": x[lead:b], "before": x[max(a - 3 * SR, 0):a] if near else none,
-                    "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why, "said": saids[n]})
+        k = loud(raw[a:b]) if LOUD_ON else None
+        y = x if k is None else np.clip(raw * np.float32(k), -1, 1)
+        out.append({"core": y[lead:b], "before": y[max(a - 3 * SR, 0):a] if near else none,
+                    "after": y[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why, "said": saids[n]})
         last = b
         if ends is not None:
             ends.append(int(now * SR))
@@ -1361,6 +1393,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
     boosts, needs, wants = [], [], []
+    spans = [] if spans is None else spans
     if LOW_CUT:
         x = low_cut(x)
     raw = np.asarray(x, dtype=np.float32)
@@ -1522,6 +1555,12 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     vad.flush()
     now[0] = len(x)
     take(SR // 2)
+    if LOUD_ON:   # AudioCapture.back
+        for i, (a, b) in enumerate(spans[-len(segs):] if segs else []):
+            a -= overlaps[len(overlaps) - len(segs) + i] if overlaps is not None else 0
+            k = loud(raw[a:b])
+            if k is not None:
+                segs[i] = np.clip(raw[a:b] * np.float32(k), -1, 1)
     return segs
 
 
@@ -1901,6 +1940,15 @@ def pick_lang(code, text, a, b, last=None):
 def pick_lang_whisper(code, a, b, last=None):
     pair = [a, b]
     c = (code or "").strip().lower()
+    # 12-30 语言模块给了 Whisper 代码表的先按它认（SpeechRecognizer.pickLangWhisper 同一段）：本语言自己的代码优先；
+    # 这一对里有乌尔都语时 hi/ur 都归乌尔都语，没有才按下面的老规则归印地语
+    for l in pair:
+        if l == c and l in MODULE_WHISPER_CODES:
+            return l
+    if c not in pair:
+        for l in pair:
+            if c in MODULE_WHISPER_CODES.get(l, ()):
+                return l
     mapped = {"hi": "hi", "ur": "hi", "ms": "ms", "id": "ms", "jw": "ms", "jv": "ms", "su": "ms", "lo": "lo",
               "yue": "zh", "zh": "zh"}.get(c)
     if c == "th":
@@ -1935,7 +1983,7 @@ def pick_lang_whisper(code, a, b, last=None):
 WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"},
                   "es": {"es", "gl", "ca", "pt", "it"}, "pt": {"pt", "gl", "es", "it"},
                   "fr": {"fr", "oc", "br", "ht", "ca"}, "de": {"de", "lb", "nl", "yi", "af"},
-                  "id": {"id", "ms", "jw", "jv", "su"}, "tl": {"tl", "fil", "id", "ms", "jw"}}
+                  "id": {"id", "ms", "jw", "jv", "su"}, "tl": {"tl", "fil", "id", "ms", "jw"}, **MODULE_WHISPER_CODES}
 
 
 _ASIAN_TAGS = ("zh", "ja", "ko")

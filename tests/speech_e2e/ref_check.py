@@ -46,10 +46,10 @@ WEAK_PREFIX = ("yodas", "callhome_")   # CallHome 转存的 transcription 一部
 
 # 核对模型：名字 → (适用语言, 构造方式, 目录)
 CHECKERS = {
-    "parakeet": (("es", "pt", "fr", "de", "en", "ru"), "tdt", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"),
+    "parakeet": (("es", "pt", "fr", "de", "en", "ru", "it"), "tdt", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"),
     # Omnilingual 300M 对葡语等大语种偏弱（葡语访谈 7 成句子它错 30% 以上，把可信参考也拉成“难句”），
     # 有 Parakeet 的语言改用 Parakeet + Whisper 两个强模型核对
-    "omni300": (("ar", "id", "tl", "lo", "hi", "ms", "th", "vi"), "omni",
+    "omni300": (("ar", "id", "tl", "lo", "hi", "ms", "th", "vi", "tr", "fa", "bn", "ur"), "omni",
                 "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"),
     "whisper": (None, "whisper", "sherpa-onnx-whisper-turbo"),
 }

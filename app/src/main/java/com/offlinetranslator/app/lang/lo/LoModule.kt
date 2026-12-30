@@ -12,6 +12,7 @@ object LoModule : LangModule {
     override val lang = Lang.LO
     override val ui = LO_UI
     override val pauseSeconds get() = 0.6f
+    override val softEdge get() = true
     override val noSpaces get() = true
     /** 词间不空格，按词数留等于不截 → 3 个字母算 1 */
     override val charsPerUnit: Int? get() = 3

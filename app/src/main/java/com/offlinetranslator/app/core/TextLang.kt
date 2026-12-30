@@ -2,9 +2,10 @@ package com.offlinetranslator.app.core
 
 /**
  * 打字/粘贴/选中文字时猜是哪种语言（F1、F2，12-20）。只看文字用的字母表，不跑模型，瞬间出结果：
- * - 泰文、老挝文、天城文（印地）、韩文、阿拉伯文各有自己的字母，一看就知道；
+ * - 泰文、老挝文、天城文（印地）、孟加拉文、韩文、阿拉伯文各有自己的字母，一看就知道；阿拉伯字母再按特有字母分阿拉伯、波斯、乌尔都语
+ *   （12-30，见 [arabicScript]）；
  * - 有假名的是日语；只有汉字的是中文（日语纯汉字短句会当成中文，界面上可以一点改方向）；
- * - 拉丁字母：带越南语特有声调字母的是越南语；其余（英、马来、西、葡、法、德、印尼、菲律宾）看各语言的特有字母和常用小词，
+ * - 拉丁字母：带越南语特有声调字母的是越南语；其余（英、马来、西、葡、法、德、印尼、菲律宾、土耳其、意大利）看各语言的特有字母和常用小词，
  *   分不出时按 [prefer] 里排在前面的那个（通常是当前对方语言）。
  * 猜不出（全是数字、符号）返回 null。
  */
@@ -59,20 +60,57 @@ object TextLang {
         "din", "rin", "may", "wala", "gusto", "puwede", "pwede", "kumusta", "magandang", "at", "kung", "si", "ni", "ay",
         "dito", "doon", "ikaw", "namin", "natin", "yung", "nang", "kayo", "ninyo", "paki", "sige",
     )
+    // 12-30 土耳其语、意大利语
+    private val TR_WORDS = setOf(
+        "bir", "ve", "bu", "şu", "ne", "evet", "hayır", "teşekkür", "teşekkürler", "ederim", "lütfen", "nerede", "kaç", "merhaba",
+        "nasıl", "iyi", "çok", "var", "yok", "mi", "mı", "mu", "mü", "ben", "sen", "biz", "siz", "için", "ile", "ama", "değil",
+        "burada", "şimdi", "tamam", "affedersiniz", "günaydın", "hoşça", "kal", "istiyorum", "lira", "tuvalet", "nedir", "olur",
+    )
+    private val IT_WORDS = setOf(
+        "il", "lo", "gli", "di", "che", "non", "sono", "sei", "è", "per", "grazie", "prego", "dove", "quanto", "costa",
+        "buongiorno", "buonasera", "ciao", "questo", "questa", "vorrei", "posso", "ho", "hai", "molto", "bene", "anche", "qui",
+        "scusi", "scusa", "favore", "sì", "come", "stai", "mi", "ti", "ci", "della", "del", "nel", "alla", "arrivederci", "bagno",
+        "conto", "un", "una", "e", "ma", "con", "dov'è", "c'è", "com'è", "cos'è", "quant'è", "l'ho",
+    )
     private val LATIN_WORDS: List<Pair<Lang, Set<String>>> = listOf(
         Lang.EN to EN_WORDS, Lang.MS to MS_WORDS, Lang.ES to ES_WORDS, Lang.PT to PT_WORDS, Lang.FR to FR_WORDS, Lang.DE to DE_WORDS,
-        Lang.ID to ID_WORDS, Lang.TL to TL_WORDS,
+        Lang.ID to ID_WORDS, Lang.TL to TL_WORDS, Lang.TR to TR_WORDS, Lang.IT to IT_WORDS,
     )
     private val LATIN_MARKS: List<Pair<Lang, Regex>> = listOf(
         Lang.ES to Regex("[ñÑ¿¡]"), Lang.PT to Regex("[ãõÃÕ]"), Lang.FR to Regex("[œŒùÙèÈëËîÎïÏ]"), Lang.DE to Regex("[äöüÄÖÜß]"),
+        Lang.TR to Regex("[ğĞışŞİ]"),
     )
     /** 法语的省音写法（l'hôtel、j'ai、c'est、qu'est-ce、d'accord） */
     private val FR_ELISION = Regex("^(?:[ljcdnmts]|qu)'\\p{L}")
     private val WORD_SPLIT = Regex("[^\\p{L}']+")
     private fun isLatinLang(l: Lang) = l == Lang.VI || LATIN_WORDS.any { it.first == l }
 
+    /** 乌尔都语才用的字母（ٹ ڈ ڑ ں ے ۓ ہ ھ） */
+    private val UR_MARKS = Regex("[\\u0679\\u0688\\u0691\\u06BA\\u06D2\\u06D3\\u06C1\\u06BE]")
+    /** 波斯语、乌尔都语用、阿拉伯语不用的字母（پ چ ژ گ，和波斯写法的 ی ک） */
+    private val FA_MARKS = Regex("[\\u067E\\u0686\\u0698\\u06AF\\u06CC\\u06A9]")
+    /** 阿拉伯语才用的写法（ة、阿拉伯写法的 ي ك、ى） */
+    private val AR_MARKS = Regex("[\\u0629\\u064A\\u0643\\u0649]")
+
+    /**
+     * 阿拉伯字母写的是哪种语言（12-30）：有乌尔都语特有字母就是乌尔都语；有波斯语字母（乌尔都语也用）、没有阿拉伯语写法的是波斯语；
+     * 其余阿拉伯语。短句看不出时，[prefer] 里有这三种之一的按它（通常是这次对话选的语言）。
+     */
+    private fun arabicScript(text: String, prefer: List<Lang>): Lang {
+        val ur = UR_MARKS.findAll(text).count()
+        val fa = FA_MARKS.findAll(text).count()
+        val ar = AR_MARKS.findAll(text).count()
+        val pref = prefer.firstOrNull { it.code == "ar" || it.code == "fa" || it.code == "ur" }
+        return when {
+            ur > 0 -> Lang.UR
+            fa > ar -> if (pref == Lang.UR) Lang.UR else Lang.FA
+            ar > 0 -> Lang.AR
+            else -> pref ?: Lang.AR
+        }
+    }
+
     fun guess(text: String, prefer: List<Lang> = emptyList()): Lang? {
-        var han = 0; var kana = 0; var hangul = 0; var thai = 0; var lao = 0; var deva = 0; var arab = 0; var cyr = 0; var latin = 0
+        var han = 0; var kana = 0; var hangul = 0; var thai = 0; var lao = 0; var deva = 0; var arab = 0; var cyr = 0; var latin = 0; var beng = 0
         for (ch in text) {
             val c = ch.code
             when {
@@ -82,25 +120,27 @@ object TextLang {
                 c in 0x0E00..0x0E7F -> thai++
                 c in 0x0E80..0x0EFF -> lao++
                 c in 0x0900..0x097F -> deva++
+                c in 0x0980..0x09FF -> beng++
                 c in 0x0600..0x06FF || c in 0x0750..0x077F || c in 0x08A0..0x08FF || c in 0xFB50..0xFDFF || c in 0xFE70..0xFEFF -> arab++
                 c in 0x0400..0x04FF -> cyr++   // 西里尔字母（俄语，D-001R）
                 ch.isLetter() && c < 0x2000 -> latin++
             }
         }
         val scripts = listOf(
-            Lang.TH to thai, Lang.LO to lao, Lang.HI to deva, Lang.KO to hangul, Lang.AR to arab, Lang.RU to cyr,
+            Lang.TH to thai, Lang.LO to lao, Lang.HI to deva, Lang.KO to hangul, Lang.AR to arab, Lang.RU to cyr, Lang.BN to beng,
         )
         val best = scripts.maxByOrNull { it.second }!!
-        val nonLatin = thai + lao + deva + hangul + arab + cyr + han + kana
+        val nonLatin = thai + lao + deva + hangul + arab + cyr + han + kana + beng
         if (nonLatin == 0 && latin == 0) return null
         // 一个汉字/假名/泰文字母大致抵一个拉丁单词：日语里夹 WeChat、中文里夹 Hilton 时按非拉丁那种算
-        val latinWords = if (latin == 0) 0 else Regex("[\\p{L}&&[^\\u0E00-\\u0EFF\\u0900-\\u097F\\u0400-\\u04FF\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u3040-\\u30FF\\u4E00-\\u9FFF\\uAC00-\\uD7AF]]+")
+        val latinWords = if (latin == 0) 0 else Regex("[\\p{L}&&[^\\u0E00-\\u0EFF\\u0900-\\u09FF\\u0400-\\u04FF\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u3040-\\u30FF\\u4E00-\\u9FFF\\uAC00-\\uD7AF]]+")
             .findAll(text).count()
         if (nonLatin > 0 && nonLatin >= latinWords) {
             if (kana > 0 && kana * 10 >= (han + kana)) return Lang.JA
-            if (best.second > han) return best.first
+            val top = if (best.first == Lang.AR) arabicScript(text, prefer) else best.first
+            if (best.second > han) return top
             if (han > 0) return Lang.ZH
-            return best.first
+            return top
         }
         if (VI_MARKS.containsMatchIn(text)) return Lang.VI
         val words = text.lowercase().replace('’', '\'').split(WORD_SPLIT).filter { it.isNotEmpty() }

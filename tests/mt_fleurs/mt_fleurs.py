@@ -30,13 +30,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 sys.path.insert(0, str(HERE.parent / "speech_e2e"))
+# 12-30 第一拨再扩充语言（土意波孟乌）的语言名已挪进 prompts.LANGS
 
 FLEURS = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "th": "th_th", "lo": "lo_la", "hi": "hi_in",
           "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg", "ru": "ru_ru",
-          "fr": "fr_fr", "de": "de_de", "es": "es_419", "pt": "pt_br", "id": "id_id", "tl": "fil_ph"}
+          "fr": "fr_fr", "de": "de_de", "es": "es_419", "pt": "pt_br", "id": "id_id", "tl": "fil_ph",
+          "tr": "tr_tr", "it": "it_it", "fa": "fa_ir", "bn": "bn_in", "ur": "ur_pk"}   # 12-30 第一拨再扩充（土意波孟乌）
 LANGS_DEFAULT = ["en", "ja", "th", "lo", "hi"]
 NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯", "ru": "俄",
-         "fr": "法", "de": "德", "es": "西", "pt": "葡", "id": "印尼", "tl": "菲律宾"}
+         "fr": "法", "de": "德", "es": "西", "pt": "葡", "id": "印尼", "tl": "菲律宾",
+         "tr": "土耳其", "it": "意大利", "fa": "波斯", "bn": "孟加拉", "ur": "乌尔都"}
 
 
 def read_jsonl(p):
@@ -98,7 +101,7 @@ def cmd_dlg(a):
                                          [(f, "en", True) for f in [ROOT / "tests/speech_e2e/scripts/zh.jsonl"]]:
                 rows += _dlg_rows(r, lang, x_field, zh_is_src, a.intimate)
         else:
-            for f in DLG_FILES[lang]:
+            for f in DLG_FILES.get(lang, []):
                 if f.exists():
                     rows += _dlg_rows(f, lang, "text", False, a.intimate)
             sub = HERE / f"subs_{lang}.jsonl"   # 12-26 俄语：OpenSubtitles 字幕对照句（人工字幕译文当参考，只看分数参考，不作唯一依据）
@@ -235,7 +238,8 @@ def cmd_gen(a):
 NLLB_CODE = {"zh": "zho_Hans", "en": "eng_Latn", "ja": "jpn_Jpan", "vi": "vie_Latn", "th": "tha_Thai", "lo": "lao_Laoo",
              "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn", "ar": "arb_Arab", "ru": "rus_Cyrl",
              "fr": "fra_Latn", "de": "deu_Latn", "es": "spa_Latn", "pt": "por_Latn",
-             "id": "ind_Latn", "tl": "tgl_Latn"}
+             "id": "ind_Latn", "tl": "tgl_Latn",
+             "tr": "tur_Latn", "it": "ita_Latn", "fa": "pes_Arab", "bn": "ben_Beng", "ur": "urd_Arab"}   # 12-30 第一拨再扩充
 
 
 def ct2_translate(a, meta):

@@ -79,7 +79,7 @@ def _find_nemo(repo):
     from huggingface_hub import HfApi, hf_hub_download
     files = HfApi().list_repo_files(repo)
     print(f"  {repo} 文件：{files[:60]}", flush=True)
-    nemo = sorted([f for f in files if f.endswith(".nemo")], key=lambda f: ("/" in f, len(f)))
+    nemo = sorted([f for f in files if f.endswith(".nemo")], key=lambda f: ("/" in f, bool(re.search(r"warmup|phase[A-Z0-9]|ckpt|epoch", f)), len(f)))   # 跳过训练中间产物（如 Koochik 仓库的 phaseA_rnnt_warmup.nemo）
     if not nemo:
         raise FileNotFoundError(f"{repo} 里没有 .nemo")
     for f in files:   # 许可/说明一并存下来备查

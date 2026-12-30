@@ -51,6 +51,21 @@
   ],
   "tl": [
    "latin"
+  ],
+  "tr": [
+   "latin"
+  ],
+  "it": [
+   "latin"
+  ],
+  "fa": [
+   "arabic"
+  ],
+  "ur": [
+   "arabic"
+  ],
+  "bn": [
+   "beng"
   ]
  },
  "LEN_LIMITS": {
@@ -475,6 +490,138 @@
    "units_out": 2.0,
    "length": null,
    "check": "all-latin"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Affedersiniz, tuvalet nerede?",
+   "from": "zh",
+   "to": "tr",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 3.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "Bugün hava çok güzel, değil mi? Şehir merkezine gidelim.",
+   "from": "zh",
+   "to": "tr",
+   "wrong_lang": null,
+   "units_src": 6.0,
+   "units_out": 9.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "今天天气很好",
+   "from": "zh",
+   "to": "it",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Scusi, dov'è il bagno?",
+   "from": "zh",
+   "to": "it",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "ببخشید، دستشویی کجاست؟",
+   "from": "zh",
+   "to": "fa",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 0.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们明天早上八点出发",
+   "out": "我们明天早上八点出发",
+   "from": "zh",
+   "to": "fa",
+   "wrong_lang": "other-script",
+   "units_src": 10.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "معاف کیجیے، بیت الخلا کہاں ہے؟",
+   "from": "zh",
+   "to": "ur",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 0.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "Today the weather is very nice, let us go out.",
+   "from": "zh",
+   "to": "ur",
+   "wrong_lang": "all-latin",
+   "units_src": 6.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": "all-latin"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "মাফ করবেন, বাথরুমটা কোথায়?",
+   "from": "zh",
+   "to": "bn",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 7.333333333333333,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "आज मौसम बहुत अच्छा है, चलो बाहर चलते हैं।",
+   "from": "zh",
+   "to": "bn",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 10.666666666666666,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "Bu ne kadar?",
+   "out": "这个多少钱？",
+   "from": "tr",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 3.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "এটার দাম কত?",
+   "out": "এটার দাম কত?",
+   "from": "bn",
+   "to": "zh",
+   "wrong_lang": "other-script",
+   "units_src": 3.0,
+   "units_out": 0.0,
+   "length": null,
+   "check": "other-script"
   },
   {
    "src": "泼水节期间预计有十多万游客来琅勃拉邦，酒店大部分都满了。",
