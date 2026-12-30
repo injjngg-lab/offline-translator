@@ -74,10 +74,11 @@ class NoisyModeTest {
         )
     }
 
-    /** 关着时英语吵的时候仍用大号（用户 12-24 卡片选“继续用大号”）：开关只是把它并进来，没有悄悄改成 Nano */
+    /** 关着时英语吵的时候定稿用 Nano（用户 12-30“吵的时候 nano…打开嘈杂开关用大号”），开着才用大号 */
     @Test
-    fun offKeepsUserChoiceForEnglish() {
-        assertFalse(ModelCatalog.NOISY_OFF_EN_NANO)
-        assertEquals(big, ModelCatalog.noisyEnPack(ModelCatalog.NOISY_OFF_EN_NANO, all).id)
+    fun offUsesNanoForNoisyEnglish() {
+        assertTrue(ModelCatalog.NOISY_OFF_EN_NANO)
+        assertEquals(ModelCatalog.ASR_EN_COHERE_NANO.id, ModelCatalog.noisyEnPack(ModelCatalog.NOISY_OFF_EN_NANO, all).id)
+        assertEquals(big, ModelCatalog.noisyModePackFor(Lang.EN, QualityTier.STANDARD) { true }?.id)
     }
 }

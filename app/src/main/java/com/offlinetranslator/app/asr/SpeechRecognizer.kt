@@ -238,7 +238,7 @@ class SpeechRecognizer(
             val nanoPack = noisyEnDraftPack(lang, samples)
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (nanoPack != null) {
-                // 发热方案 A（用户 12-28 同意，D-009S）：小模型那份（切段刚认过）每拍照出字，Nano 只在说完小半句或每 1.5 秒核一遍。
+                // 发热方案 A（用户 12-28 同意，D-009S）：小模型那份（切段刚认过）每拍照出字，Nano 只在说完小半句或每 1.2 秒核一遍（用户 12-30 由 1.5 改 1.2）。
                 // 小模型没下载、给不出字（太小声认不出）时照旧每拍用 Nano
                 val vnx = if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE)
                     screenFirst { draftLock.withLock {

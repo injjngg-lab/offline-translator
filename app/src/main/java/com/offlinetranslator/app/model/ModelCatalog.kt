@@ -696,10 +696,10 @@ object ModelCatalog {
     @Volatile var noisyMode = false
 
     /**
-     * 开关关着时，英语吵的时候用 Nano（快）而不是大号（准）。原来设置里“吵的时候英语识别”默认更准（用户 12-24 卡片选“继续用大号”），
-     * 并进嘈杂开关后：false = 关着也照旧大号（开关打开时每句都用大号，并把韩语、越南语也换成大号）。
+     * 开关关着时，英语吵的时候定稿用 Nano（快、凉）而不是大号（准）：用户 12-30“改成吵的时候 nano 1.2秒核对一次，然后打开嘈杂开关用大号”
+     * （取代 12-24 卡片“继续用大号”）。开关打开时每句都用大号，并把韩语、越南语也换成大号；安静时照旧小模型。
      */
-    const val NOISY_OFF_EN_NANO = false
+    const val NOISY_OFF_EN_NANO = true
 
     /**
      * 嘈杂开关打开时这种语言正式识别用的模型：语言模块自己声明（[com.offlinetranslator.app.lang.LangModule.noisyAsrPacks]），
