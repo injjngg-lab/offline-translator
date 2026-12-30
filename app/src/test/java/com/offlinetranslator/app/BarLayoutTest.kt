@@ -54,9 +54,9 @@ class BarLayoutTest {
         assertEquals(emptyList<BarItem>(), parseBar(""))
         assertEquals(listOf(BarItem.PHOTO, BarItem.MODE), parseBar("PHOTO,OLD_GONE,MODE,PHOTO"))
         assertEquals(mine, parseBar(barToString(mine)))
-        // 默认：说话方式、拍照、旁听、面对面，R125 起最后加嘈杂环境（窄屏放不下就进“更多”，前四个位置不变）
-        assertEquals(listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP, BarItem.NOISY), barItems(9, false, false).toList())
-        assertEquals(listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP), barItems(4, false, false).toList())
+        // 默认：说话方式、拍照、旁听、面对面（R125 嘈杂环境开关默认在对话页底下那排，不占顶栏；设置里可以加到顶栏）
+        assertEquals(listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP), barItems(9, false, false).toList())
+        assertEquals(listOf(BarItem.NOISY, BarItem.MODE), barItems(2, false, false, listOf(BarItem.NOISY, BarItem.MODE, BarItem.PHOTO)).toList())
     }
 
     /** 顶上语言列表（用户 12-28）：常用的在前，再补最常用的几种（中英越泰老挝日韩）里没勾的，不重复 */

@@ -1397,5 +1397,11 @@
  "嘈杂环境：开": "Chế độ ồn ào: bật",
  "嘈杂环境：关": "Chế độ ồn ào: tắt",
  "开：每句都用更抗噪的识别（英语、韩语、越南语换大号模型），更准，每句稍慢、更费电": "Bật: mọi câu đều dùng nhận dạng chống ồn (tiếng Anh, Hàn, Việt dùng mô hình lớn). Chính xác hơn, chậm hơn một chút, tốn pin hơn",
- "关：按每句吵不吵自动选，安静时更快。对话页顶栏也能一点切换": "Tắt: tự chọn theo độ ồn của từng câu, nhanh hơn khi yên tĩnh. Cũng có thể bật/tắt ở thanh trên cùng của trang hội thoại"
+ "关：按每句吵不吵自动选，安静时更快。对话页顶栏也能一点切换": "Tắt: tự chọn theo độ ồn của từng câu, nhanh hơn khi yên tĩnh. Cũng có thể bật/tắt ở thanh trên cùng của trang hội thoại",
+ "嘈杂：开": "Ồn ào: bật",
+ "嘈杂：关": "Ồn ào: tắt",
+ "关闭嘈杂环境": "Tắt chế độ ồn ào",
+ "打开嘈杂环境": "Bật chế độ ồn ào",
+ "嘈杂环境已打开": "Đã bật chế độ ồn ào",
+ "嘈杂环境已关闭": "Đã tắt chế độ ồn ào"
 }

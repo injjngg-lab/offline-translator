@@ -13,8 +13,8 @@ internal enum class BarItem { MODE, FLIP, LISTEN, PHOTO, SPEAK, INTIMATE, NOISY,
  * 顶栏默认放的按钮和顺序（用户 12-27“使用界面最上面一栏用户可以在设置里自定义经常使用的功能，且设置顺序”）：
  * 不设就和以前一样——说话方式、拍照翻译、旁听、自己用/面对面；其余可以在设置→显示→顶栏按钮里加上、排顺序。
  */
-// R125：嘈杂环境开关放在最后，窄屏放不下时自动收进“更多”（菜单里照样一点就开）
-internal val DEFAULT_BAR = listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP, BarItem.NOISY)
+// R125：嘈杂环境开关默认放在对话页底下“打字翻译、常用句、朗读”那一排（用户 12-30），顶栏不默认放；想放顶栏可在设置里加
+internal val DEFAULT_BAR = listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP)
 
 /** 存成 "MODE,PHOTO,..."；认不出的名字跳过，重复的只留第一个；没存过（null）用默认，存的是空串表示一个都不放 */
 internal fun parseBar(s: String?): List<BarItem> {

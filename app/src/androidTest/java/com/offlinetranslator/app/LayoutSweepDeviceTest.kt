@@ -295,6 +295,14 @@ class LayoutSweepDeviceTest {
 
         page(c, "10-self-empty") { open() }
         page(c, "11-self-chat") { open(chat = true) }
+        // R125 嘈杂环境开关在底下“打字翻译、常用句、朗读”那排：打开时的样子（高亮）；截完关掉
+        app.settings.noisyMode = true
+        page(c, "11a-self-noisy-on") { open(chat = true) }
+        app.settings.noisyMode = false
+        page(c, "11c-auto-noisy-on") { app.settings.noisyMode = true; open(auto = true, chat = true) }
+        app.settings.noisyMode = false
+        page(c, "18b-face-noisy-on") { app.settings.noisyMode = true; open(flip = true, chat = true) }
+        app.settings.noisyMode = false
         page(c, "12-self-scrolled-up") {
             rule.onNodeWithTag(TAG_LIST).performTouchInput { swipeDown(startY = height * 0.3f, endY = height * 0.7f, durationMillis = 600) }
             rule.mainClock.advanceTimeBy(800); rule.waitForIdle()

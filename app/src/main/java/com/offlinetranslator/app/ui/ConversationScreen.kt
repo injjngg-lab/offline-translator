@@ -290,6 +290,16 @@ fun ConversationScreen(
         controller.setSpeakEnabled(speakOn)
         toast = if (speakOn) tr("朗读已打开：译文会念出来") else tr("朗读已关闭：只显示文字")
     }
+    // R125 嘈杂环境开关：对话页底下和“打字翻译、常用句、朗读”排在一起（用户 12-30），设置里也有
+    val onNoisyToggle: () -> Unit = {
+        noisyOn = !noisyOn
+        val ready = controller.setNoisyMode(noisyOn)
+        toast = when {
+            !noisyOn -> tr("嘈杂环境已关闭：按每句吵不吵自动选，更快")
+            ready -> tr("嘈杂环境已打开：用更抗噪的识别，更准，每句稍慢")
+            else -> tr("嘈杂环境已打开：抗噪模型下载好后生效（连 Wi‑Fi 自动下载）")
+        }
+    }
     val pressStart: (Side) -> Boolean = { side -> controller.pressStart(side) }
     val pressEnd: (Side, Long) -> Unit = { side, ms -> controller.pressEnd(side, ms) }
 
@@ -440,15 +450,7 @@ fun ConversationScreen(
             onManageLangs = onOpenLanguages,
             speakOn = speakOn, onSpeakToggle = onSpeakToggle,
             noisyOn = noisyOn,
-            onNoisy = {
-                noisyOn = !noisyOn
-                val ready = controller.setNoisyMode(noisyOn)
-                toast = when {
-                    !noisyOn -> tr("嘈杂环境已关闭：按每句吵不吵自动选，更快")
-                    ready -> tr("嘈杂环境已打开：用更抗噪的识别，更准，每句稍慢")
-                    else -> tr("嘈杂环境已打开：抗噪模型下载好后生效（连 Wi‑Fi 自动下载）")
-                }
-            },
+            onNoisy = onNoisyToggle,
             intimateOn = intimateOn,
             onIntimate = {
                 intimateOn = !intimateOn; controller.settings.intimateMode = intimateOn
@@ -492,6 +494,7 @@ fun ConversationScreen(
                 mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() }, voiceMissing = voiceMissing,
                 coach = if (showCoach) tr("点一下开始，谁说话都行") else if (showHoldCoach) holdCoach else null,
                 speakOn = speakOn, onSpeakToggle = onSpeakToggle,
+                noisyOn = noisyOn, onNoisyToggle = onNoisyToggle,
                 onPressStart = pressStart, onPressEnd = pressEnd,
                 controlBar = controlBar,
                 onOpenModels = onOpenModels,
@@ -534,6 +537,7 @@ fun ConversationScreen(
                 onMic = { coachPending = false; controller.toggle(Side.ME) },
                 onPressStart = { pressStart(Side.ME) }, onPressEnd = { ms -> pressEnd(Side.ME, ms) },
                 speakOn = speakOn, onSpeakToggle = onSpeakToggle,
+                noisyOn = noisyOn, onNoisyToggle = onNoisyToggle,
                 onReplay = { controller.replay(it) },
                 onShowCard = { cardFor = it },
             )
@@ -1475,6 +1479,8 @@ private fun SoloLayout(
     coach: String?,
     speakOn: Boolean = true,
     onSpeakToggle: () -> Unit = {},
+    noisyOn: Boolean = false,
+    onNoisyToggle: () -> Unit = {},
     onPressStart: (Side) -> Boolean = { false },
     onPressEnd: (Side, Long) -> Unit = { _, _ -> },
     controlBar: @Composable () -> Unit,
@@ -1570,6 +1576,8 @@ private fun SoloLayout(
                 }
                 Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     SpeakChip(speakOn, onSpeakToggle)
+                    Spacer(Modifier.width(8.dp))
+                    NoisyChip(noisyOn, onNoisyToggle)
                     AnimatedVisibility(visible = micState == MicState.SPEAKING) {
                         Text(
                             tr("只停止朗读"), fontSize = AppType.caption, color = AppColors.TextDim,
@@ -1603,7 +1611,7 @@ private fun SoloLayout(
                         onPressStart = { onPressStart(Side.ME) }, onPressEnd = { ms -> onPressEnd(Side.ME, ms) },
                     )
                 }
-                ToolRow { SpeakChip(speakOn, onSpeakToggle) }
+                ToolRow { SpeakChip(speakOn, onSpeakToggle); NoisyChip(noisyOn, onNoisyToggle) }
             }
         }
     }
@@ -1739,6 +1747,8 @@ private fun Pane(
     onPressEnd: ((Long) -> Unit)? = null,
     speakOn: Boolean? = null,
     onSpeakToggle: () -> Unit = {},
+    noisyOn: Boolean = false,
+    onNoisyToggle: () -> Unit = {},
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
 ) {
@@ -1870,7 +1880,10 @@ private fun Pane(
                         small = !fit.bigMic,
                     )
                 }
-                if (speakOn != null && !rotated && fit.chip) SpeakChip(speakOn, onSpeakToggle, Modifier.padding(top = 4.dp))
+                if (speakOn != null && !rotated && fit.chip) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SpeakChip(speakOn, onSpeakToggle)
+                    NoisyChip(noisyOn, onNoisyToggle)
+                }
             }
         }
         }
@@ -1976,20 +1989,41 @@ private fun Modifier.talkButton(
 
 /** 朗读开关（R54：连续对话“朗读可关”；按住说话时也能用）。关掉只显示文字 */
 @Composable
-private fun SpeakChip(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+private fun SpeakChip(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) = SwitchChip(
+    on, onToggle, modifier,
+    icon = if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+    label = if (on) tr("朗读：开") else tr("朗读：关"),
+    action = if (on) tr("关闭朗读") else tr("打开朗读"),
+    stateText = if (on) tr("朗读已打开") else tr("朗读已关闭"),
+)
+
+/** 嘈杂环境开关（R125，用户 12-30：放在底下“打字翻译、常用句、朗读”这一排）；和朗读开关同一个样子，开着时高亮 */
+@Composable
+private fun NoisyChip(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) = SwitchChip(
+    on, onToggle, modifier,
+    icon = if (on) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff,
+    label = if (on) tr("嘈杂：开") else tr("嘈杂：关"),
+    action = if (on) tr("关闭嘈杂环境") else tr("打开嘈杂环境"),
+    stateText = if (on) tr("嘈杂环境已打开") else tr("嘈杂环境已关闭"),
+)
+
+@Composable
+private fun SwitchChip(
+    on: Boolean, onToggle: () -> Unit, modifier: Modifier,
+    icon: ImageVector, label: String, action: String, stateText: String,
+) {
     val fg = if (on) AppColors.Me else AppColors.TextDim
     Row(
         modifier.clip(RoundedCornerShape(50))
             .background(if (on) AppColors.Me.copy(alpha = 0.12f) else AppColors.SurfaceHigh)
-            .clickable(onClickLabel = if (on) tr("关闭朗读") else tr("打开朗读"), role = Role.Switch, onClick = onToggle)
-            .semantics { stateDescription = if (on) tr("朗读已打开") else tr("朗读已关闭") }
+            .clickable(onClickLabel = action, role = Role.Switch, onClick = onToggle)
+            .semantics { stateDescription = stateText }
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, null,
-            Modifier.size(16.dp), tint = fg)
+        Icon(icon, null, Modifier.size(16.dp), tint = fg)
         Spacer(Modifier.width(6.dp))
-        Text(if (on) tr("朗读：开") else tr("朗读：关"), fontSize = AppType.caption, color = fg)
+        Text(label, fontSize = AppType.caption, color = fg)
     }
 }
 
