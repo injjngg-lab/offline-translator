@@ -1383,6 +1383,12 @@ class SpeechRecognizer(
         fun pickLangWhisper(code: String, a: Lang, b: Lang, lastSpeakerLang: Lang? = null): Lang {
             val pair = listOf(a, b)
             val c = code.trim().lowercase()
+            // 12-30 起新接的语言：语言模块给了 Whisper 代码表的，先按它认（本语言自己的代码优先；乌尔都语和印地语 Whisper 分不清，
+            // 这一对里有乌尔都语就归乌尔都语，没有才按下面的老规则归印地语）
+            pair.firstOrNull { it.code == c && com.offlinetranslator.app.lang.Langs.of(it).whisperCodes != null }?.let { return it }
+            if (pair.none { it.code == c }) {
+                pair.firstOrNull { com.offlinetranslator.app.lang.Langs.of(it).whisperCodes?.contains(c) == true }?.let { return it }
+            }
             val mapped = when (c) {
                 "hi", "ur" -> Lang.HI
                 // 12-29 印尼语：这一对里是印尼语就归印尼语（爪哇语、巽他语也归它）；马来语和印尼语同时选时各认各的代码
@@ -1414,7 +1420,7 @@ class SpeechRecognizer(
         }
 
         /** Whisper 常把这几种语言标成的近亲语种（标成这些就认为是对方说的，不再问 SenseVoice） */
-        private fun whisperFamily(l: Lang): Set<String> = when (l) {
+        private fun whisperFamily(l: Lang): Set<String> = com.offlinetranslator.app.lang.Langs.of(l).whisperCodes ?: when (l) {
             Lang.HI -> setOf("hi", "ur")
             Lang.LO -> setOf("lo", "th", "km", "vi")
             Lang.MS -> setOf("ms", "id", "jw", "jv", "su")

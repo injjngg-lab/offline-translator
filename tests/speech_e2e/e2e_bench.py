@@ -478,7 +478,9 @@ def cmd_mt(a):
         # 中→老挝在主模型是 1.8B（不大于 3GB）时用它；用它时按 MiLMMT 模型卡格式、不带术语表和上文
         small = os.path.getsize(a.model) <= 3 * 1024 ** 3
         # D-011L：中→印地同样（App ModelCatalog.MILMMT_ZH_TARGETS）
-        lo = bool(a.model_lo) and ((lang == "lo" and tgt == "zh") or (lang == "zh" and tgt in ("lo", "hi") and small))
+        # 12-30：波斯、乌尔都和中文互译同样（App LangModule.milmmtWithZh / prompts.MILMMT_WITH_ZH）
+        lo = bool(a.model_lo) and ((tgt == "zh" and (lang == "lo" or lang in prompts.MILMMT_WITH_ZH))
+                                   or (lang == "zh" and (tgt in ("lo", "hi") or tgt in prompts.MILMMT_WITH_ZH) and small))
         for x in segs:
             pre = (prompts.style_prefix(lang, tgt) if adult else "") + prompts.terms_prefix(
                 adult_lexicon.glossary(x, lang, tgt, adult=adult))

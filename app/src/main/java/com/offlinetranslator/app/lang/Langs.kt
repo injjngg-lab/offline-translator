@@ -26,6 +26,11 @@ object Langs {
             com.offlinetranslator.app.lang.de.DeModule,
             com.offlinetranslator.app.lang.id.IdModule,
             com.offlinetranslator.app.lang.tl.TlModule,
+            com.offlinetranslator.app.lang.tr.TrModule,
+            com.offlinetranslator.app.lang.it.ItModule,
+            com.offlinetranslator.app.lang.fa.FaModule,
+            com.offlinetranslator.app.lang.bn.BnModule,
+            com.offlinetranslator.app.lang.ur.UrModule,
         ).associateBy { it.lang }
     }
 

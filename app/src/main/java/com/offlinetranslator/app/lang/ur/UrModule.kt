@@ -1,0 +1,40 @@
+package com.offlinetranslator.app.lang.ur
+
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.QualityTier
+import com.offlinetranslator.app.lang.LangModule
+import com.offlinetranslator.app.model.ModelCatalog
+
+/**
+ * 乌尔都语这一块（12-30 第一拨扩充语言）：只属于乌尔都语的参数和规则写这里（结构约定见 docs/lang/README.md）。
+ * 选型数字和测试集见 tests/lang/wave1/README.md。和印地语说起来几乎一样、文字不同：靠听分不出，按用户选的语言二选一。
+ */
+object UrModule : LangModule {
+    override val lang = Lang.UR
+    override val ui = UR_UI
+    override val rtl get() = true
+
+    /**
+     * 识别两档先都用 AI4Bharat IndicConformer 乌尔都语单语版（约 120M，快测 21.6%；Omnilingual 300M 38.2%）。
+     * 600M 多语版 18.1%，同孟加拉语，改成共用编码器后再考虑。
+     */
+    override fun asrPack(tier: QualityTier) = ModelCatalog.ASR_UR_IC
+
+    /**
+     * Whisper 判语种：乌尔都语和印地语 Whisper 分不清（常标成 hi），也会标成旁遮普语、信德语。
+     * 这一对里选的是乌尔都语时，这些代码都归乌尔都语（以前 Whisper 说 ur 一律当印地语，见 SpeechRecognizer.pickLangWhisper）。
+     */
+    override val whisperCodes = setOf("ur", "hi", "pa", "sd")
+
+    /** 翻译简单测试（12-30，口语对话 150 句/方向，COMET）：乌尔都→中 MiLMMT 74.6 / 混元 1.8B 69.7 / 7B 71.5，中→乌尔都 70.6 / 69.7 / 70.2；外→中差距大，交 MiLMMT */
+    override val milmmtWithZh: Boolean get() = true
+
+    /** 否定词：نہیں、نہ、مت、کبھی（都是单独的词） */
+    override val negation = Regex("(?<![\\p{L}\\p{M}])(?:نہیں|نہ|مت|کبھی)(?![\\p{L}\\p{M}])")
+
+    override val warmSample get() = "السلام علیکم"
+
+    /** 朗读：MMS 乌尔都语（阿拉伯字母版，回听 23.6%）；数字先写成读法（MMS 遇到数字不念） */
+    override fun ttsPack() = ModelCatalog.TTS_UR_MMS
+    override fun ttsText(text: String) = UrSpoken.verbalize(text)
+}

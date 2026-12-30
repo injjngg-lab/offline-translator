@@ -75,6 +75,19 @@ interface LangModule {
      */
     fun draftAsrPack(): ModelPack? = null
 
+    /**
+     * 自动模式用 Whisper 判断语种时，Whisper 会给这种语言标的代码（自己的代码 + 常被标成的近亲语种，如乌尔都语常被标成 hi）；
+     * null = 用公共表（SpeechRecognizer.whisperFamily / pickLangWhisper）。填了就表示 SenseVoice 不认这种语言、要靠 Whisper 判断，
+     * 选了它会一起下载 Whisper 语种判断模型（ModelCatalog.WHISPER_LID_LANGS）。
+     */
+    val whisperCodes: Set<String>? get() = null
+
+    /**
+     * 和中文互译交给 MiLMMT-46-4B（ModelCatalog.MT_LO，和老挝语、印地语共用一份）：外→中一律用它，中→外在本来由 1.8B 翻时用它
+     * （和中→印地同一规则）。选了这种语言会一起下载 MiLMMT。没下载或内存紧张时照旧用混元。
+     */
+    val milmmtWithZh: Boolean get() = false
+
     /** Cohere Transcribe 系识别模型的 language 参数（本语言在它支持的语言里、又选了它时填）；null = 公共表 */
     val cohereLang: String? get() = null
 
@@ -111,6 +124,12 @@ interface LangModule {
 
     /** 交给离线朗读模型前的文字：数字、编号里的字母写成读法（系统自带朗读不走这里） */
     fun ttsText(text: String): String = text
+
+    /**
+     * 本语言的离线朗读模型；null = 用 ModelCatalog.ttsPackFor 的公共表（表里也没有就用手机系统朗读）。
+     * 几种语言共用的包（Supertonic 3）只在 ModelCatalog 定义一次，这里只引用。
+     */
+    fun ttsPack(): ModelPack? = null
 
     /** Supertonic 等多语朗读模型用的语言代码（马来语借印尼语） */
     val ttsLangCode: String get() = lang.code

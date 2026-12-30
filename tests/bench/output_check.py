@@ -24,8 +24,9 @@ EXPECT = {
     "en": {"latin"}, "vi": {"latin"}, "ms": {"latin"}, "ar": {"arabic"}, "ru": {"cyr"},
     "es": {"latin"}, "pt": {"latin"}, "fr": {"latin"}, "de": {"latin"},
     "id": {"latin"}, "tl": {"latin"},
+    "tr": {"latin"}, "it": {"latin"}, "fa": {"arabic"}, "ur": {"arabic"}, "bn": {"beng"},
 }
-LATIN_TARGETS = {"en", "vi", "ms", "es", "pt", "fr", "de", "id", "tl"}
+LATIN_TARGETS = {"en", "vi", "ms", "es", "pt", "fr", "de", "id", "tl", "tr", "it"}
 VI_MARKS = set("ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ")
 
 # 按方向的长度门槛（log(译文单位/原文单位)）：(太短, 太长)
@@ -57,6 +58,8 @@ def script(ch):
         return "lao"
     if 0x0900 <= o <= 0x097F:
         return "deva"
+    if 0x0980 <= o <= 0x09FF:
+        return "beng"
     if 0x1780 <= o <= 0x17FF:
         return "khmer"
     if 0x0400 <= o <= 0x04FF:
@@ -113,13 +116,13 @@ def wrong_lang(out, to):
 
 
 def units(text, lang):
-    """长度单位：拼音文字按词，汉字/假名/谚文按字，泰/老挝/天城文按 3 个字母算 1；夹着的英文词各算 1"""
+    """长度单位：拼音文字按词，汉字/假名/谚文按字，泰/老挝/天城文/孟加拉文按 3 个字母算 1；夹着的英文词各算 1"""
     if lang in LATIN_TARGETS:
         return float(len(WORD.findall(text)))
     c = counts(text)
     extra = float(len(ASCII_WORD.findall(text)))
-    if lang in ("th", "lo", "hi"):
-        return (c.get("thai", 0) + c.get("lao", 0) + c.get("deva", 0)) / 3.0 + extra
+    if lang in ("th", "lo", "hi", "bn"):
+        return (c.get("thai", 0) + c.get("lao", 0) + c.get("deva", 0) + c.get("beng", 0)) / 3.0 + extra
     return float(c.get("han", 0) + c.get("kana", 0) + c.get("hangul", 0)) + extra
 
 
@@ -180,6 +183,19 @@ CASES = [
     ("我们明天早上八点出发", "我们明天早上八点出发", "zh", "tl"),
     ("Magkano ito?", "这个多少钱？", "tl", "zh"),
     ("Berapa harganya?", "Berapa harganya?", "id", "zh"),
+    # 12-30 土耳其、意大利、波斯、孟加拉、乌尔都：没翻（还是汉字）的要拦；正常译文（土耳其语 ı ş ğ、乌尔都语 ے ں ٹ、孟加拉文）不误报
+    ("请问洗手间在哪里？", "Affedersiniz, tuvalet nerede?", "zh", "tr"),
+    ("今天天气很好", "Bugün hava çok güzel, değil mi? Şehir merkezine gidelim.", "zh", "tr"),
+    ("今天天气很好", "今天天气很好", "zh", "it"),
+    ("请问洗手间在哪里？", "Scusi, dov'è il bagno?", "zh", "it"),
+    ("请问洗手间在哪里？", "ببخشید، دستشویی کجاست؟", "zh", "fa"),
+    ("我们明天早上八点出发", "我们明天早上八点出发", "zh", "fa"),
+    ("请问洗手间在哪里？", "معاف کیجیے، بیت الخلا کہاں ہے؟", "zh", "ur"),
+    ("今天天气很好", "Today the weather is very nice, let us go out.", "zh", "ur"),
+    ("请问洗手间在哪里？", "মাফ করবেন, বাথরুমটা কোথায়?", "zh", "bn"),
+    ("今天天气很好", "आज मौसम बहुत अच्छा है, चलो बाहर चलते हैं।", "zh", "bn"),
+    ("Bu ne kadar?", "这个多少钱？", "tr", "zh"),
+    ("এটার দাম কত?", "এটার দাম কত?", "bn", "zh"),
     # D-001LO：老挝语译文残留汉字 / 夹泰文（泰文不拦，收尾时换写成老挝文）/ 一个汉字的引用不拦
     ("泼水节期间预计有十多万游客来琅勃拉邦，酒店大部分都满了。", "ລະຫວ່າງງານບຸນພົ່ນນ້ຳ ຄາດວ່າຈະມີນັກທ່ອງທ່ຽວຫຼາຍກວ່າໜຶ່ງແສນຄົນມາທີ່ນະຄອນຫຼວງ琅勃拉邦, ແລະໂຮງແຮມສ່ວນໃຫຍ່ແມ່ນເຕັມໝົດ.", "zh", "lo"),
     ("我明天早上八点来取车。", "ຂ້ອຍຈະມາເອົາລົດໃນມື້ອື່ນເວລາ 8 โมงเช้า", "zh", "lo"),
