@@ -42,7 +42,7 @@ class LangModulesTest {
         listOf(Lang.JA, Lang.VI, Lang.TH, Lang.LO).forEach { assertEquals(0.6f, PauseDefaults.secondsFor(it)) }
         listOf(Lang.HI, Lang.MS, Lang.AR, Lang.RU).forEach { assertEquals(PauseDefaults.FALLBACK, PauseDefaults.secondsFor(it)) }
         assertTrue(Lang.AR.rtl)
-        assertEquals(listOf(Lang.AR), Lang.entries.filter { it.rtl })
+        assertEquals(listOf(Lang.AR, Lang.FA, Lang.UR), Lang.entries.filter { it.rtl })
         assertEquals("id", Langs.of(Lang.MS).ttsLangCode)
         Lang.entries.filter { it != Lang.MS }.forEach { assertEquals(it.code, Langs.of(it).ttsLangCode) }
     }
@@ -88,11 +88,18 @@ class LangModulesTest {
             Lang.HI to "(?<![\\p{L}\\p{M}])(?:नहीं|नही|मत)(?![\\p{L}\\p{M}])",   // D-001HM（PR 222）新加，不是搬过来的
             Lang.MS to "(?<![\\p{L}])(?:tidak|tak|takde|tiada|bukan|jangan|belum)(?![\\p{L}])",
             Lang.AR to "(?<![\\p{L}\\p{M}])[وف]?(?:لا|لم|لن|ليس|ليست|لست|غير|ما|مش|مو|مب|مفيش|مافي|ماكو|بلاش)(?![\\p{L}\\p{M}])",
+            // 第一拨扩充语言（PR 234）自带的否定词
+            Lang.TR to "(?<![\\p{L}\\p{M}])(?:değil\\p{L}*|yok\\p{L}*|hayır|hiç\\p{L}*|asla|\\p{L}{2,}(?:mıyor|miyor|muyor|müyor|madı|medi|mamış|memiş|mayacak|meyecek|mayın|meyin)\\p{L}*)(?![\\p{L}\\p{M}])",
+            Lang.IT to "(?<![\\p{L}\\p{M}])(?:non|né|mai|niente|nessun[oa]?|nulla|neanche|nemmeno|neppure)(?![\\p{L}\\p{M}])",
+            Lang.FA to "(?<![\\p{L}\\p{M}])(?:نه|نیست\\p{L}*|هیچ\\p{L}*|نمی[\\u200C ]?\\p{L}+|نباید|نکن\\p{L}*|ندار\\p{L}*|نخواه\\p{L}*|نشد\\p{L}*|نبود\\p{L}*)(?![\\p{L}\\p{M}])",
+            Lang.BN to "(?<![\\p{L}\\p{M}])(?:না|নয়|নয়|নেই|নাই|নি|কখনো|কখনও)(?![\\p{L}\\p{M}])",
+            Lang.UR to "(?<![\\p{L}\\p{M}])(?:نہیں|نہ|مت|کبھی)(?![\\p{L}\\p{M}])",
         )
         assertEquals(neg, Lang.entries.mapNotNull { l -> Langs.of(l).negation?.let { l to it.pattern } }.toMap())
         assertEquals(mapOf(Lang.JA to "ません|なかっ|ない", Lang.TH to "ไม่|อย่า|ห้าม|มิได้|เปล่า", Lang.LO to "ບໍ່|ຢ່າ"),
             Lang.entries.mapNotNull { l -> Langs.of(l).atomicNegation?.let { l to it } }.toMap())
-        val greet = mapOf(Lang.ZH to "你好", Lang.JA to "こんにちは", Lang.KO to "안녕하세요", Lang.VI to "Xin chào", Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ", Lang.RU to "Здравствуйте", Lang.AR to "مرحبا")   // 阿拉伯语那句是第十三批原有的预热句
+        val greet = mapOf(Lang.ZH to "你好", Lang.JA to "こんにちは", Lang.KO to "안녕하세요", Lang.VI to "Xin chào", Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ", Lang.RU to "Здравствуйте", Lang.AR to "مرحبا",
+            Lang.TR to "Merhaba", Lang.IT to "Ciao", Lang.FA to "سلام", Lang.BN to "নমস্কার", Lang.UR to "السلام علیکم")   // 第一拨扩充语言（PR 234）自带的预热句   // 阿拉伯语那句是第十三批原有的预热句
         assertEquals(greet, Lang.entries.mapNotNull { l -> Langs.of(l).greeting?.let { l to it } }.toMap())
         val T = com.offlinetranslator.app.mt.OfflineTranslator
         assertEquals("，使用敬语（-요/-습니다 结尾）", T.formalityNote(Lang.ZH, Lang.KO, "polite"))

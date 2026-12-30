@@ -76,6 +76,8 @@ object DiagPackage {
         files["settings.json"] = settingsJson(ctx).toByteArray()
         files["journal.jsonl"] = journal.joinToString("\n", postfix = "\n").toByteArray()
         files["logcat.txt"] = logcat(clearedAt).toByteArray()
+        // 最近一次一键自测的结果（识别线程数、收音方式对比等）：用户走普通上传时也带上，不用再单独点自测页的上传（12-29、12-30 两次漏了）
+        runCatching { SelfTest.lastFile(ctx).takeIf { it.isFile && it.length() > 0 }?.let { files["selftest.json"] = it.readBytes() } }
         for (c in clips) runCatching { files["audio/" + c.name] = c.readBytes() }
         for (v in screens) runCatching { files["screen/" + v.name] = v.readBytes() }
         for (r in raws) runCatching { files["raw/" + r.name] = r.readBytes() }

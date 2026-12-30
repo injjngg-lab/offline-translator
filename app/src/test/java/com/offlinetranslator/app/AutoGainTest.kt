@@ -1,6 +1,7 @@
 package com.offlinetranslator.app
 
 import com.offlinetranslator.app.audio.AutoGain
+import com.offlinetranslator.app.audio.ClipGain
 import com.offlinetranslator.app.audio.SampleHistory
 
 import org.junit.Assert.assertEquals
@@ -219,5 +220,17 @@ class AutoGainTest {
         repeat(31) { g.push(win(0.1f)) }
         assertEquals(null, g.settle())
         assertEquals(1f, g.boost, 0f)
+    }
+
+    @Test
+    fun aLoudPieceGoesBackToTheRawSound() {
+        // 静了几秒倍数爬高后正常音量开口：送识别的换回原声；本来就小声的照旧用放大过的（D-018D）
+        fun cat(n: Int, a: Float) = FloatArray(n * 512).also { x -> repeat(n) { k -> win(a).copyInto(x, k * 512) } }
+        val loud = cat(20, 0.0005f) + cat(40, 0.06f)
+        assertEquals(1f, ClipGain.loud(loud)!!, 0f)
+        assertEquals(50f / 35f, ClipGain.loud(cat(40, 0.035f))!!, 0.02f)
+        assertEquals(null, ClipGain.loud(cat(40, 0.01f)))
+        assertTrue(loud === ClipGain.scaled(loud, 1f))
+        assertEquals(0.05f, rms(ClipGain.scaled(cat(4, 0.035f), 50f / 35f)), 0.001f)
     }
 }

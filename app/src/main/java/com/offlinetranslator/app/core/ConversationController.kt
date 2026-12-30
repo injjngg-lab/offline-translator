@@ -621,6 +621,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile private var earStartId = 0L
     /** 最近交去念的几段（时间毫秒、文字、语速），测试和诊断用 */
     val earLog = java.util.concurrent.CopyOnWriteArrayList<Triple<Long, String, Float>>()
+    /** 自动朗读交去念的文字（只在模拟器喂录音时记，测试用）：毫秒时刻、文字 */
+    val sayLog = java.util.concurrent.CopyOnWriteArrayList<Pair<Long, String>>()
 
     init {
         scope.launch {
@@ -776,6 +778,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             while (spokenRecent.isNotEmpty() && now - spokenRecent.first().first > SPOKEN_KEEP_NS) spokenRecent.removeFirst()
         }
         if (force) { speaker.enqueue(text, lang, settings.ttsSpeed); return }
+        // 模拟器测试（喂录音时）记下每次自动朗读交去念的文字，查对话模式有没有重复念 / 漏念
+        if (com.offlinetranslator.app.audio.AudioCapture.testFeed != null) sayLog.add(System.nanoTime() / 1_000_000 to text)
         // 落后时自动加快（D-006J）：按交出去时前面还排着多少算加快多少；底数（朗读语速）轮到念时再取，中途改了马上生效
         val now = System.nanoTime() / 1_000_000
         val back = readClock.backlog(now)
@@ -1042,6 +1046,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         val tick = System.nanoTime() / 1_000_000
         val out = f.update(items, tick, earClock.backlog(tick), earClock.idle(tick))
         if (out.isEmpty() || earMuted) return@synchronized
+        // 模拟器测试（喂录音时）才打：每次交去念时各条消息的样子，查重复念 / 跳读用（不在真机日志里留对话内容）
+        if (com.offlinetranslator.app.audio.AudioCapture.testFeed != null) runCatching {
+            val d = items.joinToString(" ‖ ") { m ->
+                "#${m.id}${if (m.final) "F" else ""}${if (m.streaming) "S" else ""} d=${m.draftFrom} [${f.debugOf(m.id)}] " +
+                    m.parts().joinToString(" | ") { q -> "${q.source.takeLast(40)}=>${q.translation.takeLast(30)}" }
+            }
+            android.util.Log.i("EarDbg", "念 ${out.joinToString("／")} ← $d")
+        }
         val to = settings.myLang
         for (t in out) {
             val now = System.nanoTime() / 1_000_000

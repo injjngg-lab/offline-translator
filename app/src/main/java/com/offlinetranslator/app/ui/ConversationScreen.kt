@@ -2537,6 +2537,10 @@ internal fun ConversationList(
     faceToFace: Boolean = false,
 ) {
     val t = remember(lang, forUser) { paneText(lang, forUser) }
+    // 扫码双机里这台是“对方”（用 App 加入别人的双机对话）：大字一律用看的人自己的语言，和面对面一个规则
+    //（用户 12-30“双方的原文和译文不是同一个语言”）。按 joined 不按 joinedUp，断线重连时排版不来回变
+    val pairGuest by remember { PairHub.state.map { it.joined }.distinctUntilChanged() }.collectAsState(PairHub.state.value.joined)
+    val ownLangBig = faceToFace || pairGuest
     val listState = rememberLazyListState()
     val follow = rememberFollowLatest(listState, messages.lastOrNull()?.id, messages.size, listenKey)
     // 记住已经出现过的消息：只有新气泡才播放入场动效（滚回来不重播）
@@ -2561,7 +2565,7 @@ internal fun ConversationList(
                         placementSpec = null,
                         fadeOutSpec = tween(AppMotion.EXIT_MS),
                     ).testTag(bubbleTag(m.id)),
-                    faceToFace = faceToFace,
+                    faceToFace = ownLangBig,
                 )
             }
         }

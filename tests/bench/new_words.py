@@ -28,7 +28,7 @@ ASSET = ROOT / "app/src/main/assets/lexicon/new_words.json"
 LIMIT = 4   # 一句最多带几条新词译法（提示词别太长；术语表 6/8 条之外另算）
 ENABLED = True   # 评测对照用：False = 不加新词术语（App 没有这个开关）
 FORCE_INTIMATE = False   # 评测对照用：True = 当作亲密模式开着（App 里对应 AdultContext.forced）
-SPACED = {"en", "vi", "ms", "hi", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"}
+SPACED = {"en", "vi", "ms", "hi", "ar", "ru", "es", "pt", "fr", "de", "id", "tl", "tr", "it", "fa", "bn", "ur"}
 LEFT_ONLY = {"ko"}
 GAPPY = {"th", "lo"}
 _PH = re.compile(r"(?<![A-Za-z0-9])Z[0-9]")
