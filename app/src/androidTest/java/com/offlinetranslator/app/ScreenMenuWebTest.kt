@@ -109,6 +109,8 @@ class ScreenMenuWebTest {
         shell("settings put secure enabled_accessibility_services ${app.packageName}/${ScreenTranslateService::class.java.name}")
         shell("settings put secure accessibility_enabled 1")
         assertTrue("无障碍服务没连上", waitUntil(15000) { ScreenTranslate.state.value.connected })
+        // 测试页放在调试包里，包名和本 App 一样，要放开“本 App 不翻”这条
+        ScreenTranslate.allowSelf = true
         app.controller.settings.myLang = Lang.ZH
         ScreenTranslate.clearCache()
         ScreenTranslate.translatorOverride = { t, _, _ -> delay(30); prefix + t }
@@ -118,6 +120,7 @@ class ScreenMenuWebTest {
     fun tearDown() {
         ScreenTranslate.stop()
         ScreenTranslate.translatorOverride = null
+        ScreenTranslate.allowSelf = false
         WebMenuActivity.current?.finish()
         shell("settings put secure enabled_accessibility_services ${prevServices.ifEmpty { "\"\"" }}")
     }

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
-        <!-- 屏幕翻译整机测试（R121）用的“别的 App”页面：可滚动的英文菜单，每行一个按钮 -->
+        <!-- 只在调试包里（测试包的页面会跑在另一个进程，测试拿不到它，所以放这里）。
+             屏幕翻译整机测试（R121）用的“别的 App”页面：可滚动的英文菜单，每行一个按钮 -->
         <activity
             android:name="com.offlinetranslator.app.ScreenTestActivity"
             android:exported="false"
