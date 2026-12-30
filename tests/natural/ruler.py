@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import context_turns as ct  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-TURNS = {"vnx": 2, "hy": 5}   # 同 Settings.FAST_AUTO_TURNS / HQ_AUTO_TURNS（App 默认“自动”）
+TURNS = {"vnx": 2, "hy": 5, "mil": 0}   # mil：老挝/印地语专用模型（MiLMMT），App 里不带前文；   # 同 Settings.FAST_AUTO_TURNS / HQ_AUTO_TURNS（App 默认“自动”）
 VNX_TURNS_BY_DIR = {("vi", "zh"): 0, ("zh", "vi"): 0}   # 同 Settings.FAST_AUTO_TURNS_BY_DIR（D-001VN：越↔中快速档不带前文）
 # 候选模型筛查（D-001KO）：tr cand:<名字>，提示词照各自模型卡，先不带前文（最不利的条件；过了筛再按它支持的写法加）
 EN_NAMES = {"zh": "Chinese", "en": "English", "ja": "Japanese", "ko": "Korean", "vi": "Vietnamese", "th": "Thai"}
@@ -126,7 +126,17 @@ def tr(a):
     n = TURNS.get(a.engine, 0) if a.turns is None else a.turns   # --turns：量带几句前文合适（D-001KO）
     res = [[dict(r, hyp="") for r in d] for d in dls]
     ms, cnt = 0.0, 0
-    if a.engine.startswith("cand:"):
+    if a.engine == "mil":
+        sys.path.insert(0, str(ROOT / "tests/adult_dialogue"))
+        import prompts
+        hy = ct.Hy(a.cli, a.gguf, a.threads)
+        for di, d in enumerate(res):
+            for r in d:
+                r["hyp"], t = hy(prompts.milmmt_prompt(r["src"], r["s"], r["t"]))
+                ms += t; cnt += 1
+            if di % 20 == 19:
+                print("对话", di + 1, "/", len(res), flush=True)
+    elif a.engine.startswith("cand:"):
         import os
         name = a.engine[5:]
         raw = cand_prompt(name, "x", "ko", "zh")[1]
@@ -289,7 +299,7 @@ def main():
         a = ap.parse_args()
         return report(a.out, a.title, a.record)
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tr"]); ap.add_argument("engine", help="vnx | hy | cand:<候选名>")
+    ap.add_argument("cmd", choices=["tr"]); ap.add_argument("engine", help="vnx | hy | mil | cand:<候选名>")
     ap.add_argument("cli"); ap.add_argument("gguf"); ap.add_argument("out")
     ap.add_argument("--langs", default="en"); ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--turns", type=int, default=None)

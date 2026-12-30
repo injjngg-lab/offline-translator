@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-tl-fastconf
 asr.HIGH.usableNone	asr-tl-fastconf
 asr.HIGH.noisy	null
 keep.HIGH	asr-lid-whisper-base,asr-tl-fastconf
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-tl-fastconf,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-tl-mms,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-lid-whisper-base,asr-sensevoice,asr-tl-fastconf,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-tl-mms,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-tl-fastconf
 tts	tts-tl-mms

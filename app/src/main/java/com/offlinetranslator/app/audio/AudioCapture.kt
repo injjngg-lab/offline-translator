@@ -496,14 +496,20 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 if (LOW_CUT) lowCut.push(floats, n)
                 autoGain.push(floats, n)
                 diag.amp(floats, n)
+                // 满 1 秒：放大一步到位，头 1 秒补听一遍（D-017D）
+                val again = autoGain.settle()
                 if (line != null) {
-                    line.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED, autoGain.capped)
+                    if (again == null || !line.restart(again, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED, autoGain.capped)) {
+                        line.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED, autoGain.capped)
+                    }
                     diag.window(n, autoGain.gain, line.detected, null)
                     continue
                 }
-                tracks!!.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.capped)
+                if (again != null && lastEnd < 0L && cutUntil < 0L) tracks!!.restart(again, autoGain.boost >= QUIET_GAIN, autoGain.capped)
+                else tracks!!.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.capped)
                 preRoll.feed(floats, n)
                 history?.feed(floats, n)
+                if (again != null) { preRoll.rewriteHead(again); history?.rewriteHead(again) }
                 force?.feed(floats, n)
                 val detected = v!!.speaking
                 diag.window(n, autoGain.gain, detected, ev?.speaking)
@@ -619,7 +625,22 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
             if (interrupted) runCatching { onInterrupted(false) }
             // 停止收音时，把还没说完的半句也交出去，不丢话
             flushing = true
-            if (line != null) runCatching { line.finish() } else if (tracks != null) runCatching {
+            // 不到 1 秒就停下（按一下说“好的”）：这时才量得出该放大多少，从头补听一遍（D-017D）
+            val short = autoGain.settle(last = true)
+            if (line != null) runCatching {
+                if (short != null) line.restart(short, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED, autoGain.capped)
+                line.finish()
+            } else if (tracks != null) runCatching {
+                if (short != null && lastEnd < 0L && cutUntil < 0L) {
+                    tracks.restart(short, autoGain.boost >= QUIET_GAIN, autoGain.capped)
+                    preRoll.rewriteHead(short)
+                    history?.rewriteHead(short)
+                    if (tracks.main.speaking && !speaking) {
+                        speaking = true
+                        preRoll.onSpeechStart()
+                        onSpeechStart()
+                    }
+                }
                 tracks.finish()
                 while (true) {
                     val front = tracks.main.next() ?: break

@@ -11,12 +11,12 @@ asr.STANDARD.usableNone	asr-zh-xiaomi
 asr.STANDARD.noisy	null
 keep.STANDARD	asr-sensevoice,asr-zh-xiaomi
 download.STANDARD	asr-sensevoice,asr-zh-xiaomi,mt,ocr-det-v6s,ocr-rec-v6,tts-zh-xiaoya,turn-zh,vad
-asr.HIGH	asr-ko-qwen3
-asr.HIGH.usableAll	asr-ko-qwen3
-asr.HIGH.usableNone	asr-ko-qwen3
+asr.HIGH	asr-zh-xiaomi
+asr.HIGH.usableAll	asr-zh-xiaomi
+asr.HIGH.usableNone	asr-zh-xiaomi
 asr.HIGH.noisy	null
-keep.HIGH	asr-ko-qwen3,asr-sensevoice,asr-zh-xiaomi
-download.HIGH	asr-ko-qwen3,asr-sensevoice,asr-zh-xiaomi,mt-7b,ocr-det-v6s,ocr-rec-v6,tts-zh-xiaoya,turn-zh,vad
+keep.HIGH	asr-sensevoice,asr-zh-xiaomi
+download.HIGH	asr-sensevoice,asr-zh-xiaomi,mt-7b,ocr-det-v6s,ocr-rec-v6,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-zh-xiaomi
 tts	tts-zh-xiaoya

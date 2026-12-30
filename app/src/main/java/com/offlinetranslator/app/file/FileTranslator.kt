@@ -24,7 +24,7 @@ object FileSegmenter {
 
     /** [samples]：16 kHz 单声道 */
     fun segment(vad: TenVad, samples: FloatArray, rate: Int = AudioFileDecoder.TARGET_RATE, cancelled: () -> Boolean = { false }): List<Piece> {
-        val gain = AutoGain()
+        val gain = AutoGain(keepHead = true).also { it.reset() }
         val gate = SpeechGate(THRESHOLD, SILENCE, maxSpeech = MAX_SPEECH)
         val out = ArrayList<Piece>()
         fun add(r: LongRange?) {
@@ -38,10 +38,20 @@ object FileSegmenter {
             // 最后不满一窗的补 0
             val w = samples.copyOfRange(i, minOf(i + WINDOW, samples.size)).copyOf(WINDOW)
             gain.push(w)
-            add(gate.push(vad.window(w)))
+            // 满 1 秒：放大一步到位，头 1 秒补听一遍（D-017D）
+            val again = if (out.isEmpty()) gain.settle() else null
+            if (again != null) replay(vad, gate, again) { add(it) } else add(gate.push(vad.window(w)))
         }
+        if (out.isEmpty()) gain.settle(last = true)?.let { h -> replay(vad, gate, h) { add(it) } }
         add(gate.finish())
         return out
+    }
+
+    /** 开头的录音换成放大到位的 [x]，从头再听一遍（[AutoGain.settle]） */
+    private fun replay(vad: TenVad, gate: SpeechGate, x: FloatArray, add: (LongRange?) -> Unit) {
+        gate.reset()
+        vad.warm(x)
+        for (at in 0..x.size - WINDOW step WINDOW) add(gate.push(vad.window(x.copyOfRange(at, at + WINDOW))))
     }
 
     /**
@@ -50,7 +60,9 @@ object FileSegmenter {
      * 同一个对象只在一个协程里按顺序用。
      */
     class Streaming(private val vad: TenVad, private val rate: Int = AudioFileDecoder.TARGET_RATE) : AutoCloseable {
-        private val gain = AutoGain()
+        private val gain = AutoGain(keepHead = true).also { it.reset() }
+        /** 已经切出过一句：开头不再重听 */
+        private var began = false
         private val gate = SpeechGate(THRESHOLD, SILENCE, maxSpeech = MAX_SPEECH)
         /** 不够一个窗口（512 个样本）的尾巴，等下一块凑齐再喂 */
         private val rest = FloatArray(WINDOW)
@@ -74,6 +86,7 @@ object FileSegmenter {
 
         private fun cut(r: LongRange?, out: MutableList<Piece>) {
             if (r == null) return
+            began = true
             val from = maxOf(r.first, base)
             val to = minOf(r.last + 1, real, base + bufN)
             if (to > from) out += Piece(from.toDouble() / rate, to.toDouble() / rate, buf.copyOfRange((from - base).toInt(), (to - base).toInt()))
@@ -83,7 +96,8 @@ object FileSegmenter {
             keep(w)
             val x = w.copyOf()
             gain.push(x)   // 放大的是给说话检测听的那份，切出来的仍是原声
-            cut(gate.push(vad.window(x)), out)
+            val again = if (began) null else gain.settle()
+            if (again != null) replay(vad, gate, again) { cut(it, out) } else cut(gate.push(vad.window(x)), out)
         }
 
         fun accept(chunk: FloatArray): List<Piece> {
@@ -105,6 +119,7 @@ object FileSegmenter {
         fun finish(): List<Piece> {
             val out = ArrayList<Piece>()
             if (restN > 0) { window(rest.copyOf(restN).copyOf(WINDOW), out); restN = 0 }
+            if (!began) gain.settle(last = true)?.let { h -> replay(vad, gate, h) { cut(it, out) } }
             cut(gate.finish(), out)
             return out
         }

@@ -267,7 +267,7 @@ for w in sorted(next(p for p in ROOT.rglob(th_dir) if p.is_dir()).rglob("test_wa
         failures.append(f"泰语识别 {w.name}")
 
 # ---------- 2b. 老挝语 / 印地语 / 马来语（与 App 标准档一致）：朗读 → 识别往返 + Whisper 语种判断 ----------
-# 印地语、马来语：Supertonic 3 朗读（马来语按印尼语 id 念）→ Omnilingual 300M 识别；
+# 印地语、马来语：Supertonic 3 朗读（马来语按印尼语 id 念）→ 各自的专用模型识别（D-001HM 起，原来是 Omnilingual 300M）；
 # 老挝语：MMS 老挝语朗读 → 泰语 Zipformer 识别（App 同款，输出泰文）；比较时把泰文换写成老挝文（th2lo）只为算错误率。
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
 from th2lo import th2lo  # noqa: E402
@@ -305,6 +305,13 @@ try:
     omni = sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(
         model=find_onnx("sherpa-onnx-omnilingual-asr-1600-languages-300M*", "model"),
         tokens=str(find("sherpa-onnx-omnilingual-asr-1600-languages-300M*/tokens.txt")), num_threads=THREADS)
+    # D-001HM：印地语、马来语用 App 现在真用的专用识别模型（IndicConformer / Scicom Tiny），阿拉伯语照旧用清单里的 Omnilingual
+    rec_hi = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
+        model=find_onnx("asr-hi-indicconf", "model"), tokens=str(find("asr-hi-indicconf/**/tokens.txt")), num_threads=THREADS)
+    rec_ms = sherpa_onnx.OfflineRecognizer.from_transducer(
+        encoder=find_onnx("asr-ms-scicom", "encoder"), decoder=find_onnx("asr-ms-scicom", "decoder"), joiner=find_onnx("asr-ms-scicom", "joiner"),
+        tokens=str(find("asr-ms-scicom/**/tokens.txt")), num_threads=THREADS, model_type="transducer")
+    NEW_REC = {"hi": rec_hi, "ms": rec_ms}
     mms_lo = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
         vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=str(find("vits-mms-lao/model.onnx")), tokens=str(find("vits-mms-lao/tokens.txt"))),
         num_threads=THREADS)))
@@ -341,7 +348,7 @@ try:
                 audio = tts_st.generate(text, cfg)
             tts_dt = time.time() - t
             x16 = resample(np.array(audio.samples, dtype=np.float32), audio.sample_rate)
-            hyp, asr_dt = recognize(asr_th if lang == "lo" else asr_ru if lang == "ru" else omni, x16)
+            hyp, asr_dt = recognize(asr_th if lang == "lo" else asr_ru if lang == "ru" else NEW_REC.get(lang, omni), x16)
             hyp = hyp.replace("<unk>", "")
             if lang == "lo":
                 hyp = th2lo(hyp)

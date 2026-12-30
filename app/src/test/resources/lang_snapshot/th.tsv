@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-th-chaophraya
 asr.HIGH.usableNone	asr-th-chaophraya
 asr.HIGH.noisy	null
 keep.HIGH	asr-th-chaophraya
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-th-chaophraya,asr-zh-xiaomi,mt-7b,mt-vnx,mt-vnx-base,ocr-det-v6s,ocr-rec-th,ocr-rec-th2,ocr-rec-v6,tts-th-makham,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-lid-whisper-base,asr-sensevoice,asr-th-chaophraya,asr-zh-xiaomi,mt-7b,mt-vnx,mt-vnx-base,ocr-det-v6s,ocr-rec-th,ocr-rec-th2,ocr-rec-v6,tts-th-makham,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-th-chaophraya
 tts	tts-th-makham

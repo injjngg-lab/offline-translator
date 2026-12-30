@@ -1,0 +1,25 @@
+{
+ "term": [
+  "nique",
+  "niquer",
+  "nichons",
+  "gros nichons",
+  "nibards",
+  "lolos"
+ ],
+ "ctx": [],
+ "drop": {},
+ "blockers": [
+  "faire la nique",
+  "fais la nique",
+  "faites la nique",
+  "fait la nique"
+ ],
+ "notes": {
+  "nique": "faire la nique à=嗤之以鼻（已加 blocker）；Nique ta mère 是骂人；je nique ta caisse=砸你车",
+  "niquer": "口语 se faire niquer=被坑、on va vous niquer=把你们打趴，日常非性用法很多",
+  "nichons": "粗口说胸，与俄 сиськи、葡 tetas 统一为话题词",
+  "je jouis": "'Je jouis à Jardiland' 是谐音段子，jouir de 已有 blocker，维持 keep",
+  "(两处证据)": "无"
+ }
+}

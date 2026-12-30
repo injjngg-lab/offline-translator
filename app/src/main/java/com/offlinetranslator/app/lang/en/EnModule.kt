@@ -12,6 +12,8 @@ object EnModule : LangModule {
     override val lang = Lang.EN
     override val ui = EN_UI
     override val pauseSeconds get() = 0.8f
+    override val openSeconds get() = com.offlinetranslator.app.core.TurnWindow.SHORT_OPEN_SECONDS   // D-001JP 等：短窗量过更好
+    override val negation: Regex? = Regex("\\b(?:not|no|never|cannot)\\b|n't", RegexOption.IGNORE_CASE)
     override fun beforeMt(text: String) = com.offlinetranslator.app.asr.EnDisfluency.clean(text)
     override fun ttsText(text: String) = NumberSpoken.verbalize(text, "en")
 }

@@ -1439,7 +1439,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private suspend fun prescoreOpen(e: EarlyAsr, turn: TurnWindow, window: Deferred<String?>) {
         val raw = awaitWindow(window)?.takeIf { it.isNotBlank() } ?: return
-        if (turn.from == Lang.HI || early !== e || processingId != null) return
+        if (holdDraft(turn.from, raw) || early !== e || processingId != null) return
         val text = names.apply(raw, turn.from)
         if (SpeechRecognizer.isUnclear(text)) return
         val todo = synchronized(holdLock) {
@@ -1487,6 +1487,13 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private fun onlineActive(): Boolean = settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)
 
+    /**
+     * 印地语被写成乌尔都文的那种句子，正式那路要先改写成天城文（见下面 urduToHindi），提前翻译、草稿对不上就不做。
+     * D-001HM：原来印地语一律不提前翻、不出草稿（旧的通用识别模型常出乌尔都文）；现用的印地语专用模型只出天城文，
+     * 所以只挡真出了阿拉伯字母的句子，其余和别的语言一样边说边出。
+     */
+    private fun holdDraft(lang: Lang, text: String) = com.offlinetranslator.app.lang.Langs.of(lang).holdDraft(text)
+
     /** 提前识别出字以后，条件都满足就在后台先翻译（见 [EarlyMt]） */
     private fun startEarlyMt(e: EarlyAsr, side: Side?, lang: Lang, text: String) {
         synchronized(specLock) { startEarlyMtLocked(e, side, lang, text) }
@@ -1498,7 +1505,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
         if (from != lang) return
-        if (lang == Lang.HI || synchronized(holdLock) { hold } != null || onlineActive()) {
+        if (holdDraft(lang, text) || synchronized(holdLock) { hold } != null || onlineActive()) {
             // D-018：不提前翻译时也先把打分小模型的分算好（空闲时才算，不和别的句子的翻译抢核），正式那句直接用
             scope.launch(Dispatchers.Default) { runCatching { AdultContext.prescore(text, from) } }
             return
@@ -1779,7 +1786,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         draftStats[epoch]?.model = if (side != null || telling) recognizer.lastDraftModel else recognizer.lastModel
         // 发热方案 A（D-009S）：吵时英语草稿只有 Nano 核过的那截拿去翻，小模型补的尾巴只显示（按了哪边说话时才有；两边自动判断时照旧整段翻）
         val settled = if (side != null) recognizer.draftVerified else null
-        if (lang == Lang.HI || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
+        if (holdDraft(lang, raw) || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
         val to = langOf(other(who))
