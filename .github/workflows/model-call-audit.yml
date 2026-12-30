@@ -1,0 +1,74 @@
+name: 模型调用核对实测（D-001MC）
+# 12-30 全面核对模型调用方式（用户：“全面检查包括提示词，调用方式，参数有无问题”）。
+# 小米 MiLMMT-46-4B（老挝↔中专用）：模型卡 transformers 示例分词 add_special_tokens=False（不加开头记号 <bos>），
+# vLLM 示例按默认加；App 照 GGUF 的 add_bos_token 加。两种都在大规模翻译测试集固定子集上量（每方向成人/普通各 250 句），按 App 提示词。
+# 本线程分支改这个文件时触发（手动触发要工作流先在默认分支上）；和“大规模翻译评测”不在同一个排队组，不会顶掉别的线程的评测。
+on:
+  push:
+    branches: [ claude/project-thread-dzt563 ]
+    paths: [ '.github/workflows/model-call-audit.yml' ]
+  workflow_dispatch:
+    inputs:
+      dirs: { description: '方向', default: 'lo-zh,zh-lo' }
+      shards: { description: '每种做法分几片', default: '4' }
+permissions: { contents: read, actions: read }
+concurrency: { group: model-call-audit, cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          n = int("${{ inputs.shards || '4' }}")
+          print("matrix=" + json.dumps({"include": [{"v": v, "shard": f"{i}/{n}"} for v in ("bos", "nobos") for i in range(1, n + 1)]}))
+          PY
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型（App 同一个文件）
+        run: |
+          curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf
+          ls -lh model.gguf
+      - name: 翻译
+        run: |
+          s=$(echo "${{ matrix.shard }}" | tr / _)
+          [ "${{ matrix.v }}" = nobos ] && export MT_NO_BOS=1
+          python3 tests/mt_big/run_eval.py run milmmt build-host/mt_cli model.gguf "out-${{ matrix.v }}-$s.jsonl" \
+            --shard ${{ matrix.shard }} --subset fixed --threads $(nproc) --dirs ${{ inputs.dirs || 'lo-zh,zh-lo' }}
+      - name: COMET
+        run: |
+          pip install -q numpy "setuptools<70" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+          python3 tests/mt_big/run_eval.py comet out-*.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: "mca-${{ matrix.v }}-${{ strategy.job-index }}", path: "out-*.jsonl" }
+  report:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "mca-*", merge-multiple: true, path: res }
+      - name: 报告
+        run: |
+          python3 tests/mt_big/run_eval.py report report-mca-milmmt-bos.md bos=res/out-bos-*.jsonl nobos=res/out-nobos-*.jsonl
+          cat report-mca-milmmt-bos.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: "mca-report", path: "report-mca-*" }

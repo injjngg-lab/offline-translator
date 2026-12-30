@@ -337,13 +337,13 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     cancel_ = false;
 
     const std::string prompt = formatted_prompt(user_prompt);
-    const int n_prompt = -llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), nullptr, 0, true, true);
+    const int n_prompt = -llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), nullptr, 0, add_special_, true);
     if (n_prompt <= 0 || n_prompt + max_tokens > n_ctx_) {
         LOGE("prompt too long: %d tokens", n_prompt);
         return "";
     }
     std::vector<llama_token> tokens(n_prompt);
-    llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), tokens.data(), n_prompt, true, true);
+    llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), tokens.data(), n_prompt, add_special_, true);
 
     // 复用留在 KV 缓存里的公共前缀（聊天模板 + “将以下文本翻译为…”说明，同方向每句都一样；D-011 前成人语境还多一段语气引导），
     // 只计算后面不同的部分：短句的提示词有一大半是这段固定前缀，7B 读提示词的时间能省一半以上。
