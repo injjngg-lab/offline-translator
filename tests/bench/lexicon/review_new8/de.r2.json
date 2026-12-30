@@ -1,0 +1,25 @@
+{
+ "term": [
+  "fick",
+  "wichs",
+  "titten",
+  "titte",
+  "ihre titten",
+  "deine titten",
+  "große titten",
+  "tutteln",
+  "dicke möpse"
+ ],
+ "ctx": [],
+ "drop": {},
+ "blockers": [
+  "fickt euch"
+ ],
+ "notes": {
+  "fick": "字幕 44 次多数是 Fick dich (ins Knie)/Fick die Polizei 这种骂人话=fuck you；床上用法有 fick mich、ficken、ficke、fickt 等保留 keep，不用 blocker 'fick dich' 是因为会把 'ich fick dich' 也抹掉",
+  "wichs": "命中的是 Wichs-Fresse、mieser Wichs(er) 骂人残词，按骂人 term",
+  "titten": "粗口说胸，和俄语 сиськи、葡语 tetas 第一轮定 term 一致；'ohne Titten'、'die Titten fallen ab' 都不是床上话",
+  "fotze": "一半是骂人（du Fotze），一半床戏，暂维持 keep，如再出外溢可降 term",
+  "(两处证据)": "Schwanz=尾巴（großen Schwanz 动物尾巴）、schlief mit、Stoßdämpfer/Body Shop 被凑成两处证据，建议 'großen schwanz' 不要单独算证据（动物尾巴）"
+ }
+}

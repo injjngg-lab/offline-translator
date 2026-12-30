@@ -455,7 +455,10 @@ class TenVad:
             for j in range(e[i] + 1, e[i + 2]):
                 self.mel[i, j] = (j - e[i]) / (e[i + 1] - e[i]) if j <= e[i + 1] else (e[i + 2] - j) / (e[i + 2] - e[i + 1])
 
-    def steps(self, x):
+    def steps(self, x, warm=0):
+        """warm：先拿开头这么多采样垫听一遍、结果不要（TenVad.warm：刚开始那几窗会把放大过的底噪当成人声）"""
+        if warm:
+            return self.steps(np.concatenate([x[:warm], x]))[warm // 256:]
         n = len(x) // 256
         y = np.concatenate([np.zeros(513, np.float32), x[:n * 256].astype(np.float32) * 32768])
         # 预加重的“上一个采样”在每一步开头取的是上一步窗口的最后一个，照 App（官方也这样）
@@ -483,10 +486,10 @@ class TenVad:
             out[t] = _sig(np.maximum(np.concatenate([s[2], s[0]]) @ self.d1 + self.d1b, 0) @ self.d2 + self.d2b)
         return out
 
-    def windows(self, x, threshold=0.5, faint=None, faint_threshold=0.3, beside=False, capped=None):
+    def windows(self, x, threshold=0.5, faint=None, faint_threshold=0.3, beside=False, capped=None, warm=0):
         """faint：每一窗是不是很小声；是、而且最近确实听到过人说话（faint_gate）才用 faint_threshold；
         beside：比刚才说话的人小声很多的窗要求更严（beside_gate）"""
-        p = self.steps(x)
+        p = self.steps(x, warm)
         p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
         if faint is not None:
             threshold = np.where(faint_gate(p, faint), faint_threshold, threshold)

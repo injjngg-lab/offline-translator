@@ -58,11 +58,10 @@ const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表
  * 边出边显示的译文用 streamSafe：末尾没出完的数字先压着不送，已经显示的字不回头改；整句出完再统一一遍。
  */
 internal object ZhOut {
-    /** 译文收尾：中文数字统一写法（R87）；中文、日文译文里的半角标点换全角（D-001JP，[CjkPunct]）；
-     *  D-001LO：老挝语译文里夹的泰文词/泰文符号换写成老挝文（朗读模型不认泰文） */
+    /** 译文收尾，各语言模块的 finishMt：中文数字统一写法（R87）；中文、日文译文里的半角标点换全角（D-001JP，[CjkPunct]）；
+     *  D-001LO：老挝语译文里夹的泰文词/泰文符号换写成老挝文（朗读模型不认泰文，LoModule） */
     fun finish(to: Lang, text: String): String =
-        if (to == Lang.LO) com.offlinetranslator.app.core.LaoText.out(text)
-        else CjkPunct.fix(to, com.offlinetranslator.app.asr.ZhNumbers.out(to, text))
+        com.offlinetranslator.app.lang.Langs.of(to).finishMt(text)
 
     /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
     fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =
@@ -805,7 +804,7 @@ class OfflineTranslator(
         }
         // 看上下文的打分小模型（D-014 和翻译第一段并行，结果出来前译文扣住不显示）也先跑一次：
         // 第一次跑要把它的权重读进内存，不预热时第一句的译文要多扣一会儿（D-005H）
-        for (l in listOf(from, to).distinct()) runCatching { ContextScorer.current?.score(WARM_SAMPLE[l] ?: com.offlinetranslator.app.lang.Langs.of(l).warmSample, l.code, emptyList()) }
+        for (l in listOf(from, to).distinct()) runCatching { ContextScorer.current?.score(com.offlinetranslator.app.lang.Langs.of(l).greeting ?: "Hello", l.code, emptyList()) }
     }
 
     private fun loadOrThrow(file: File) {
@@ -1292,11 +1291,7 @@ class OfflineTranslator(
         private const val WARM_SENTENCE_ZH = "我想明天上午去博物馆看看，需要先买票吗？大概多少钱？"
         private const val WARM_SENTENCE_JA = "明日の午前中に博物館へ行きたいんですが、先にチケットを買う必要がありますか。いくらぐらいですか。"
         private const val WARM_SENTENCE_EN = "I'd like to visit the museum tomorrow morning. Do I need to buy tickets first, and how much are they?"
-        /** 预热打分小模型用的一句招呼（文字要对得上这种语言，不然打分直接跳过、等于没预热）；没列的用 Hello */
-        private val WARM_SAMPLE = mapOf(
-            Lang.ZH to "你好", Lang.JA to "こんにちは", Lang.KO to "안녕하세요", Lang.VI to "Xin chào",
-            Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ", Lang.RU to "Здравствуйте",
-        )
+        /* 预热打分小模型用的一句招呼在各语言模块的 greeting 里（文字要对得上这种语言，不然打分直接跳过、等于没预热）；没写的用 Hello */
         /** 查表投机每轮最多猜几个词元（本机 1.8B 中→老挝：2 个 −27%、3 个 −30%、4 个 −27%、6 个 −22%） */
         const val LOOKUP_DRAFT_TOKENS = 3
         const val LOOKUP_ASSET = "mt/lookup-lo.txt"
@@ -1376,13 +1371,9 @@ class OfflineTranslator(
         fun casualNeedsMain(from: Lang, to: Lang, formality: String, adult: Boolean): Boolean =
             !adult && formality == "casual" && formalityNote(from, to, formality).isNotEmpty()
 
-        fun formalityNote(from: Lang, to: Lang, formality: String): String = if (from != Lang.ZH) "" else when (to to formality) {
-            Lang.KO to "polite" -> "，使用敬语（-요/-습니다 结尾）"
-            Lang.KO to "casual" -> "，使用半语（平语，不用 -요/-습니다）"
-            Lang.JA to "polite" -> "，使用敬体（です/ます）"
-            Lang.JA to "casual" -> "，使用简体（普通体，不用です/ます）"
-            else -> ""
-        }
+        /** 具体每种语言加什么话写在各语言模块的 formalityNote（日韩） */
+        fun formalityNote(from: Lang, to: Lang, formality: String): String =
+            if (from != Lang.ZH) "" else com.offlinetranslator.app.lang.Langs.of(to).formalityNote(formality)
 
         /**
          * 混元官方的“上下文翻译”模板：前几句原文放在前面（不翻译），帮模型认出人名、补出省略的主语、统一人称和语气。
@@ -1427,9 +1418,8 @@ class OfflineTranslator(
 
         private fun tail(s: String, lang: Lang): String {
             if (SpeechSegmenter.units(s, lang.code) <= CONTEXT_MAX_UNITS) return s
-            val cjk = lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH
-            return if (cjk) s.takeLast(CONTEXT_MAX_UNITS)
-            else if (lang == Lang.LO) s.takeLast(CONTEXT_MAX_UNITS * 3)   // 老挝语词间不空格，按词数留等于不截
+            val per = com.offlinetranslator.app.lang.Langs.of(lang).charsPerUnit   // 中日泰 1、老挝 3（词间不空格，按词数留等于不截）
+            return if (per != null) s.takeLast(CONTEXT_MAX_UNITS * per)
             else s.split(Regex("\\s+")).takeLast(CONTEXT_MAX_UNITS).joinToString(" ")
         }
 

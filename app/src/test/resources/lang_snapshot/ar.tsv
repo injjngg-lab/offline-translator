@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-ar-cohere2
 asr.HIGH.usableNone	asr-ar-cohere2
 asr.HIGH.noisy	null
 keep.HIGH	asr-ar-cohere2,asr-cohere2-nano,asr-lid-whisper-base
-download.HIGH	asr-ar-cohere2,asr-cohere2-nano,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-ar-cohere2,asr-cohere2-nano,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-cohere2-nano
 tts	tts-supertonic

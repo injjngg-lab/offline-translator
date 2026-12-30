@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-hi-indicconf
 asr.HIGH.usableNone	asr-hi-indicconf
 asr.HIGH.noisy	null
 keep.HIGH	asr-hi-indicconf,asr-lid-whisper-base
-download.HIGH	asr-hi-indicconf,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-lo,ocr-det-v6s,ocr-rec-hi,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-hi-indicconf,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-lo,ocr-det-v6s,ocr-rec-hi,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-hi-indicconf
 tts	tts-supertonic

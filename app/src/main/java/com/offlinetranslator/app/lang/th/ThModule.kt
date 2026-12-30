@@ -12,5 +12,11 @@ object ThModule : LangModule {
     override val lang = Lang.TH
     override val ui = TH_UI
     override val pauseSeconds get() = 0.6f
+    override val noSpaces get() = true
+    override val charsPerUnit: Int? get() = 1
+    /** D-002T：ห้าม（不许）、มิได้（没有，较正式）、เปล่า（没有 / 句尾“是不是”）丢了意思也反；TurnWindowTest 里两条泰语用例管着 */
+    override val atomicNegation: String? get() = "ไม่|อย่า|ห้าม|มิได้|เปล่า"
+    override val negation: Regex? = Regex("ไม่|อย่า|ห้าม|มิได้|เปล่า")
+    override val greeting: String? get() = "สวัสดี"
     override fun ttsText(text: String) = NumberSpoken.verbalize(text, "th")
 }

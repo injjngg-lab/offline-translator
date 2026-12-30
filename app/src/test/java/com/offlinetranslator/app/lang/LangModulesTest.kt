@@ -64,4 +64,49 @@ class LangModulesTest {
         assertEquals(com.offlinetranslator.app.tts.RussianSpoken.verbalize("12"), Langs.of(Lang.RU).ttsText("12"))
         assertEquals("12", Langs.of(Lang.HI).ttsText("12"))
     }
+
+    /** 第二批搬进各语言模块的值，和搬之前公共代码里写死的逐项一样（TurnWindow / Translators，PR 218 之后） */
+    @Test
+    fun batch2ValuesUnchanged() {
+        val short = setOf(Lang.ZH, Lang.VI, Lang.EN, Lang.JA)
+        Lang.entries.forEach {
+            assertEquals(it.code, if (it in short) com.offlinetranslator.app.core.TurnWindow.SHORT_OPEN_SECONDS else com.offlinetranslator.app.core.TurnWindow.MAX_OPEN_SECONDS,
+                com.offlinetranslator.app.core.TurnWindow.openSecondsFor(it))
+        }
+        assertEquals(setOf(Lang.ZH, Lang.JA, Lang.TH, Lang.LO), Lang.entries.filter { com.offlinetranslator.app.core.TurnWindow.isTight(it) }.toSet())
+        assertEquals(setOf(Lang.ZH, Lang.JA), Lang.entries.filter { Langs.of(it).joinWithoutSpace }.toSet())
+        assertEquals(mapOf(Lang.ZH to 1, Lang.JA to 1, Lang.TH to 1, Lang.LO to 3), Lang.entries.mapNotNull { l -> Langs.of(l).charsPerUnit?.let { l to it } }.toMap())
+        val neg = mapOf(
+            Lang.EN to "\\b(?:not|no|never|cannot)\\b|n't",
+            Lang.ZH to "[不没別别未]",
+            Lang.JA to "ません|なかっ|ない",
+            Lang.KO to "(?<!\\p{L})(?:못|안(?!\\p{L})|안(?=[돼되된해했할])|마세요|마십시오|마라|마요|말아)|않|없|아니|지마",
+            Lang.VI to "(?<![\\p{L}])(?:không|chưa|chẳng|đừng)(?![\\p{L}])",
+            Lang.TH to "ไม่|อย่า|ห้าม|มิได้|เปล่า",
+            Lang.LO to "ບໍ່|ຢ່າ",
+            Lang.RU to "(?<![\\p{L}])(?:не|нет|ни|нельзя|никогда|никто|ничего)(?![\\p{L}])",
+            Lang.HI to "(?<![\\p{L}\\p{M}])(?:नहीं|नही|मत)(?![\\p{L}\\p{M}])",   // D-001HM（PR 222）新加，不是搬过来的
+            Lang.MS to "(?<![\\p{L}])(?:tidak|tak|takde|tiada|bukan|jangan|belum)(?![\\p{L}])",
+            Lang.AR to "(?<![\\p{L}\\p{M}])[وف]?(?:لا|لم|لن|ليس|ليست|لست|غير|ما|مش|مو|مب|مفيش|مافي|ماكو|بلاش)(?![\\p{L}\\p{M}])",
+        )
+        assertEquals(neg, Lang.entries.mapNotNull { l -> Langs.of(l).negation?.let { l to it.pattern } }.toMap())
+        assertEquals(mapOf(Lang.JA to "ません|なかっ|ない", Lang.TH to "ไม่|อย่า|ห้าม|มิได้|เปล่า", Lang.LO to "ບໍ່|ຢ່າ"),
+            Lang.entries.mapNotNull { l -> Langs.of(l).atomicNegation?.let { l to it } }.toMap())
+        val greet = mapOf(Lang.ZH to "你好", Lang.JA to "こんにちは", Lang.KO to "안녕하세요", Lang.VI to "Xin chào", Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ", Lang.RU to "Здравствуйте", Lang.AR to "مرحبا")   // 阿拉伯语那句是第十三批原有的预热句
+        assertEquals(greet, Lang.entries.mapNotNull { l -> Langs.of(l).greeting?.let { l to it } }.toMap())
+        val T = com.offlinetranslator.app.mt.OfflineTranslator
+        assertEquals("，使用敬语（-요/-습니다 结尾）", T.formalityNote(Lang.ZH, Lang.KO, "polite"))
+        assertEquals("，使用半语（平语，不用 -요/-습니다）", T.formalityNote(Lang.ZH, Lang.KO, "casual"))
+        assertEquals("，使用敬体（です/ます）", T.formalityNote(Lang.ZH, Lang.JA, "polite"))
+        assertEquals("，使用简体（普通体，不用です/ます）", T.formalityNote(Lang.ZH, Lang.JA, "casual"))
+        assertEquals("", T.formalityNote(Lang.EN, Lang.JA, "polite"))
+        assertEquals("", T.formalityNote(Lang.ZH, Lang.VI, "polite"))
+        // 译文收尾：老挝语换写泰文，别的语言中文数字 + 中日全角标点
+        Lang.entries.filter { it != Lang.LO }.forEach { l ->
+            listOf("三点十五分, ok?", "Tôi có 3 cái.").forEach { t ->
+                assertEquals(com.offlinetranslator.app.mt.CjkPunct.fix(l, com.offlinetranslator.app.asr.ZhNumbers.out(l, t)), Langs.of(l).finishMt(t))
+            }
+        }
+        assertEquals(com.offlinetranslator.app.core.LaoText.out("ສະບາຍດີ ไม่"), Langs.of(Lang.LO).finishMt("ສະບາຍດີ ไม่"))
+    }
 }

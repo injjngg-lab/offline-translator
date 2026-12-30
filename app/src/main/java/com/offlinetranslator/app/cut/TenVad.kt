@@ -39,6 +39,15 @@ class TenVad private constructor(private val w: List<FloatArray>) {
     /** 一窗 512 个采样（两步）的概率：取大的那个 */
     fun window(x: FloatArray): Float = com.offlinetranslator.app.core.PowerStats.track("说话检测（TEN）") { max(step(x, 0), step(x, HOP)) }
 
+    /**
+     * 先听一遍 [x]、结果不要：刚 reset 时头几窗把放大过的底噪也打到 0.6（稳下来是 0.1），会当成有人开口（D-017D）。
+     * 从头补听一截录音前用它垫一遍
+     */
+    fun warm(x: FloatArray) {
+        reset()
+        for (at in 0..x.size - HOP step HOP) step(x, at)
+    }
+
     /** 喂 [x] 从 [at] 起的 256 个采样 */
     fun step(x: FloatArray, at: Int): Float {
         System.arraycopy(history, HOP, history, 0, WIN - HOP)

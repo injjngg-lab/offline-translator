@@ -34,6 +34,7 @@ TRAIN_MIN = float(A.get("train_minutes", 200))
 SMOKE = bool(A.get("smoke", False))
 LR = float(A.get("lr", 5e-5))   # 小学习率 + 余弦退火，少忘原来的本事
 BATCH = int(A.get("batch", 16))
+QUIET_P = float(A.get("quiet_p", 0.0))   # D-040L：真机那种极小声（人声只比话筒本底高 -2～10 dB）占近讲多少
 OUT = Path("/kaggle/working")
 W = Path("/kaggle/tmp" if os.path.isdir("/kaggle") else "/tmp/ftw")
 W.mkdir(parents=True, exist_ok=True)
@@ -266,10 +267,20 @@ def phone_play(x):
     return reverb(y.astype(np.float32))
 
 
+def mic_floor(x, snr):
+    """D-040L：极小声——人声只比话筒本底（粉红 + 白噪声）高 snr dB，App 放大后模型看到的就是这样"""
+    z = 0.7 * colored(len(x), "pink")
+    z = z / (rms(z) + 1e-9) + 0.3 * np.random.randn(len(x)).astype(np.float32)
+    out = x + z * rms(x) / (rms(z) + 1e-9) / (10 ** (snr / 20))
+    return (out / (np.abs(out).max() + 1e-6) * random.uniform(0.2, 0.9)).astype(np.float32)
+
+
 def augment(x, pool):
     k = random.random()
     if k < 0.30:
         return x, "clean"
+    if k < 0.30 + QUIET_P:
+        return mic_floor(x, random.uniform(-2, 10)), "quiet"
     if k < 0.75:
         y = reverb(x) if random.random() < 0.5 else x
         snr = random.choice([0, 5, 10, 15, 20]) + random.uniform(-2, 2)
@@ -311,6 +322,13 @@ for r in dev_near:
     f = AUG / ("dev_" + Path(r["audio_filepath"]).name)
     sf.write(f, y, SR)
     DEVS["近讲加噪"].append(dict(audio_filepath=str(f), duration=r["duration"], text=r["text"]))
+if QUIET_P:   # D-040L：极小声单独一份验证集
+    DEVS["极小声"] = []
+    for r in dev_near:
+        x = sf.read(r["audio_filepath"], dtype="float32")[0]
+        f = AUG / ("devq_" + Path(r["audio_filepath"]).name)
+        sf.write(f, mic_floor(x, random.uniform(0, 6)), SR)
+        DEVS["极小声"].append(dict(audio_filepath=str(f), duration=r["duration"], text=r["text"]))
 dev = DEVS["远讲"] + DEVS["近讲加噪"]
 for nm, rows in (("train", tr), ("dev", dev)):
     with open(W / f"{nm}.json", "w") as f:

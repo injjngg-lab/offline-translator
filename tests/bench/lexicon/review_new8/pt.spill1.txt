@@ -1,0 +1,220 @@
+== pt Tatoeba: 300000 句, 判成人 395 = 0.132%
+   117 'mais forte' [harder] Sinto muito; é mais forte do que eu. | Você é mais forte do que Tom. | Segundo ela, um purificador de ar eficaz pode ser construído por apenas 34 dólares. Um purificador melhor, com
+    67 'não para' [dont_stop] Ela não para de falar dele. | A moral é da maior importância — mas para nós, não para Deus. | Eu vim aqui para estudar, não para brincar.
+    24 'merda' [pt:new_damn_it] Que merda! Perdi as minhas chaves! | Isso é só uma pilha de merda! | Merda fede.
+     7 'gemer' [moan] Pode gemer, gritar, berrar, que ninguém vai ouvir. | Tenho razões de sobejo para chorar e gemer. | Tom começou a gemer de dor.
+     7 'lamber' [lick] A comida era gostosa de lamber os beiços. | Lamber os beiços! | Os gatos costumam lamber uns aos outros.
+     7 'penetrou' [penetrate] O punhal penetrou-lhe o coração. | A tristeza que vertia de seus olhos penetrou meu coração. | O veneno penetrou em todos os membros.
+     6 'chupar' [suck] O Sami encontrou a Layla a chupar o Farid na lavandaria. | Que vício repugnante e estúpido é o fumar! Acender um cigarro e chupar-lhe a fumaça. Insuflar nos pulmões peri | Vai chupar um pau!
+     6 'trepar' [fuck] Como é que o gato conseguiu trepar no telhado? | O Tom está a trepar pelo telhado, a reparar a chaminé. | Era como trepar num poste untado de sebo.
+     5 'transar' [sex] As mulheres querem transar também. | Os adolescentes costumam transar na parte traseira do carro? | Vamos Transar.
+     5 'fodendo' [fuck] Estou pouco me fodendo para o que você pensa. | Estou pouco me fodendo. | Faça o que quiser, estou pouco me fodendo.
+     5 'fazer sexo' [sex] Quando você franze as sobrancelhas, isso pode significar "eu tenho vontade de fazer sexo com você", mas também | Layla fez com que Sami parasse de fazer sexo. | Quero fazer sexo com ela.
+     5 'trepa' [fuck] Macaco velho, não trepa galho seco. | O macaco trepa rapidamente na árvore. | Tal como a mariposa da lagarta-mede-palmos, ela trepa às árvores para pôr os ovos, mas pode ser impedida aplic
+     5 'orgasmo' [orgasm] Os franceses chamam o orgasmo pequena morte. | O gol é o orgasmo do futebol. | Alguns dos inquiridos relataram já terem atingido o orgasmo enquanto faziam exercício.
+     5 'foder' [fuck] Eu tenho a minha, então vai se foder. | Vão se foder, todos vocês! | Vai se foder!
+     5 'penetrar' [penetrate] Naquela acanhada morada, nem o sol nem a lua jamais deixavam penetrar a sua luz. | O espanglês está a penetrar na cultura popular, na música e em programas de televisão, mas alguns estudiosos d | Mas como é que o Estado eremita se tornou tão hábil em penetrar sistemas e que papel é que as criptomoedas des
+     4 'ereção' [erection] Problemas de ereção tem diversas causas. | Os problemas com a ereção podem ter várias causas. | Não empreste dinheiro a alguém que não consegue ter uma ereção matinal.
+     4 'cacete' [pt:new_damn_it] Mas que cacete! | Ô frio do cacete! | "Assommoir" é um instrumento, como um cacete, que serve para espancar.
+     4 'preliminares' [foreplay] Ele ejaculou enquanto ainda estávamos nas preliminares. | Entre as conclusões preliminares: as mulheres com seios densos têm uma proporção maior de epitélio, ou seja, d | O dr. Shawn Nasseri, um otolaringologista da Califórnia que está a tratar o músico com 57 anos de idade, disse
+     4 'fazer amor' [make_love] Fazer amor é a coisa mais deliciosa do mundo. | Ouvi dizer que o inglês é para ganhar dinheiro, o francês é para fazer amor, e o espanhol é para orar a Deus. | Como ousa fazer amor com o meu marido?
+     4 '(两处证据)' [] Aí está, disse ela, erguendo-se da posição ajoelhada e voltando para a mulher imóvel o rosto avermelhado pelo  | Mary é tão provocadora; Ela gosta de atiçar garotos por diversão. | Sua cadela está no cio?
+     4 'ficante' [pt:new_pt_ficante] Ela é a minha ficante. | Quem é o seu ficante? | Ele é o meu ficante.
+     4 'relações sexuais' [sex] Lisa Karanja, que compilou o estudo mais recente do grupo sobre a violência doméstica, explica que as mulheres | Tem certeza que tiveram relações sexuais? | Também na terça-feira, a Administração de Alimentos e Medicamentos dos Estados Unidos recomendou que as pessoa
+     3 'broche' [blowjob] Orna teu pescoço com reluzente colar, teu peito com esplêndido broche, e tua testa com um diadema de flores! | Não fique irrequieta, a brincar com os seus anéis, broche nem com nenhum artigo pequeno que possa haver à sua  | A Mary está usando um broche.
+     3 'submissa' [sub] A rotação da Terra ao redor do Sol está submissa a numerosas leis físicas complexas. | E o anjo do Senhor lhe disse: "Volta para tua senhora e sê-lhe submissa." | Seu esporte favorito é futsal, que ele pratica na escolinha. Que bonito vê-lo a jogar! Como fica com mais luz 
+     3 'cavalgar' [ride] Você gosta de cavalgar? | Eu sempre quis aprender a cavalgar. | Eu gosto de cavalgar no jardim.
+     3 'penetrando' [penetrate] Kullervo, filho de Kalervo, foi para o mato, penetrando nas agrestes e infindáveis paragens, por entre as alta | Penetrando através das vidraças coloridas da janela, a luz da manhã pinta o chão de mármore com diversos matiz | Por ali penetrando, chego ao cimo, / de onde os pobres troianos seus projéteis / toscos e sem efeito arremessa
+     3 'broches' [blowjob] Toucados e brincos, broches e cintos, colares e anéis, antigas e novas, tradicionais e provocativas, as joias  | Kullervo abriu a arca que continha seus tesouros, deixando ver galas soberbas, vestidos esplêndidos, meias bor | Havia também joias, broches de ouro, prata e bronze dourado, cravejados de pedras preciosas e brilhantes de es
+     3 'sêmen' [semen] A única prova eram os vestígios de sêmen grudados na calcinha. | Mas Onã, sabendo que a prole não seria considerada sua, cada vez que se unia à viúva do irmão, deixava que o s | A motilidade do esperma é um dos itens testados em uma análise de sêmen.
+     3 'excitado' [turned_on] Estou excitado. | Tom parece estar feliz e excitado. | "Eu estava muito excitado com tudo aquilo; sabia que estava prestes a cruzar o Rubicão, e que a partir do dia 
+     3 'excitada' [turned_on] Ela parece estar excitada. | O texugo desloca-se de forma estável, com o corpo muito baixo e próximo do solo; a marmota, especialmente quan | Ela pareceu excitada.
+     3 'pau grande' [big_dick] Mary disse que Tom tem pau grande. | Tom tem um pau grande. | O Tom tem um pau grande.
+     3 'submisso' [sub] Tom é obediente, quase submisso. | Ele é submisso. | O filme mostra como um homem submisso e marginalizado que sofre de perturbações mentais é impelido pela socied
+     3 'punheta' [jerk_off] Tom está batendo punheta. | Eu batia muita punheta quando era adolescente. | Você bate muita punheta?
+     2 'trepou' [fuck] Ele trepou na árvore. | Com grande esforço ele trepou na árvore.
+     2 'boceta' [pussy] Isso é a minha boceta. | Lucy esfregou a coxa na boceta de Alyssa.
+     2 'boquete' [blowjob] Eu queria que a minha namorada me pagasse um boquete, mas ela não concorda. | Mary disse a Tom para ele lavar o esmegma do pênis da próxima vez que quisesse um boquete.
+     2 'fazendo amor' [make_love] Isaac estava em Gerara já fazia muito tempo. Certo dia, Abimelec, rei dos filisteus, estava olhando do alto de | O pai dela quase a pegou fazendo amor com o namorado.
+     2 'orgasmos' [orgasm] Só tenho inveja da longevidade e dos orgasmos múltiplos. | Como você pode ter certeza de que a sua namorada não finge os orgasmos?
+     2 'trepadas' [pt:new_pt_a_fuck] Era uma beleza ver como dançavam aquelas moças. Ninguém as estava observando, além das mulheres que, trepadas  | Era encantador ver aquelas moças dançando. Ninguém as observava, salvo as colhedoras de maçã trepadas nas esca
+     2 'que se foda' [pt:new_dont_give_fuck] Que se foda a polícia. | Que se foda!
+     2 'cavalgando' [ride] Este menino está cavalgando pela primeira vez. | Escarcéus cavalgando, nos alçamos / até ao céu e, quando o esto se abate, / visitamos do Inferno as profundeza
+     2 'fez sexo' [sex] Você realmente fez sexo? | Quando foi a última vez que você fez sexo?
+     2 'cavalga' [ride] Ele cavalga todos os dias? | Uma competição recente em Angola, no Indiana, consistiu numa série de provas destinadas à demonstração de perí
+     2 'testículos' [balls] Ele tem câncer nos testículos. | A investigação dele produziu mapas proteómicos para cada espécie de peixe que ele estuda, mostrando todas as p
+     2 'orgias' [orgy] Ele admite que participou em orgias, mas disse que não sabia que as mulheres envolvidas eram prostitutas. | Aos funerais seguiam-se orgias.
+     2 'pau pequeno' [small_dick] O Tom tem um pau pequeno. | Tom tem um pau pequeno.
+     2 'preliminar' [foreplay] A nível mundial, há mais corrupção no ramo da construção do que nos setores do armamento ou energia e a Transp | A declaração preliminar incluía um compromisso dos países com tigres no sentido de colaborarem e coordenarem e
+     2 'fazendo sexo' [sex] Sami e Layla estavam fazendo sexo. | O homem estava fazendo sexo com uma boneca inflável.
+     2 'engate' [hookup] Isso daria uma ótima frase de engate. | Isto é um engate.
+     2 'fodido' [pt:new_fucked_up] Você está fodido, amigo. | Eu estou fodido.
+     1 'bacanais' [orgy] Kenneth Hoagland sentiu-se perturbado com aquilo a que ele chamou os aspetos bacanais das festividades da noit
+     1 'sexo anal' [anal_sex] Eu amo sexo anal.
+     1 'swingers' [swinging] O Sami e a Layla eram swingers.
+     1 'ejaculou' [ejaculate] Ele ejaculou enquanto ainda estávamos nas preliminares.
+     1 'trepei' [fuck] Trepei na árvore.
+     1 'fizemos sexo' [sex] Meu namorado e eu fizemos sexo no primeiro encontro.
+     1 'penetração' [penetrate] O encontro do homem com Deus significará sempre uma penetração, uma entrada, do divino no humano e uma autoime
+     1 'culhões' [balls] Eu não tenho culhões e eu o admito.
+     1 'foderam' [fuck] Eles foderam a noite toda.
+     1 'submissas' [sub] A ideia de que as mulheres japonesas são sempre submissas e obedientes ao marido é uma mentira.
+     1 'trepando' [fuck] Encostam no alto das paredes, / de ambos os lados da soleira, escadas, / que vão logo trepando. Enquanto o esc
+     1 'submissos' [sub] A posição de poder dos EUA na NATO é frequentemente abusada, reduzindo os restantes países membros a capachos 
+     1 'fez amor' [make_love] Quantas vezes você fez amor com o objetivo de engravidar?
+     1 'batendo punheta' [jerk_off] Tom está batendo punheta.
+     1 'punheteiro' [jerk_off] Punheteiro.
+     1 'dedada' [fingering] Dá-lhe uma dedada!
+     1 'peitões' [big_tits] A Ana ama seus peitões.
+     1 'seios grandes' [big_tits] Maria fazia o papel de uma amazona de seios grandes.
+     1 'pênis pequeno' [small_dick] O Tom tem um pênis pequeno.
+     1 'dominador' [dom] O Tom era muito dominador.
+     1 'sexo selvagem' [pt:new_rough_sex] Você tem que escolher. Sexo selvagem com um desconhecido, ou sexo selvagem com alguém que é louco por você?
+     1 'glande' [glans] A glande (cabeça do pénis) é coberta por uma pele solta chamada o prepúcio.
+     1 'relação sexual' [sex] Para evitar ferimento ou desconforto, certifique-se de que a vagina está lubrificada antes da relação sexual.
+     1 'ereção matinal' [morning_wood] Não empreste dinheiro a alguém que não consegue ter uma ereção matinal.
+     1 'cavalgou' [ride] No seu íntimo felicitando-se com a mudança que a sua atual missão lhe garantia, das agruras dos bivaques e mau
+     1 'depravada' [slutty] Mas que pergunta mais depravada!
+     1 'fazer um ménage' [threesome] Tom tentou convencer Mary a fazer um ménage à trois.
+     1 'ménage' [threesome] Tom tentou convencer Mary a fazer um ménage à trois.
+     1 'ménage à trois' [threesome] Tom tentou convencer Mary a fazer um ménage à trois.
+     1 'masturbação' [masturbate] Procrastinação é como masturbação, é legal até você perceber que está apenas fodendo a si mesmo.
+== pt pt.txt: 300000 句, 判成人 1467 = 0.489%
+   752 'merda' [pt:new_damn_it] Merda. | Merda! | Porra, aquela merda lixa-te a cabeça toda.
+    73 'não para' [dont_stop] Eu pensei que estava indo acalmar o povo, e não para joga-los contra nós. | E criou os peixes, não para encher os mares com eles mas para eu tirá-los do camião antes do amanhecer. | - Não para nós.
+    72 'foder' [fuck] Disseste que não me ias foder e que eu não te fodia até que até que tirássemos este fodido do esquema, foda-se | Vejo aqui um homem que quer foder com o sistema. | Vá se foder, mãe!
+    56 'mais forte' [harder] Algo mais forte? | Doutor Waldman, eu aprendi imenso consigo na universidade sobre os raios violeta, e ultravioleta, que o senhor | A aposto e é mais forte.
+    28 'transar' [sex] Brian é um adulto, livre para transar com quem queira e muito aficionado para fazê-lo. | É, só que eu gosto de transar em lugares estranhos. | Vá transar.
+    23 'fodido' [pt:new_fucked_up] Disseste que não me ias foder e que eu não te fodia até que até que tirássemos este fodido do esquema, foda-se | Pode ser o perito, Joe... mas conheço você e sei que está fodido. | Você está todo fodido.
+    19 'fazer amor' [make_love] Convencê-la a fazer amor é como pedir que corra a maratona, e das vezes que vamos em frente, nem sei se ela de | Foi como fazer amor com alguém... que fazia pela primeira vez. | "Neste clima de imoralidade, a nossa fé na decência humana é renovada pela história do candidato ao Congresso,
+    18 'chupar' [suck] E chupar o seu pau. | Acho que vou para casa me chupar. | Ele podia chupar um fio de esparguete pela boca e saía pelo nariz dele.
+    18 'cacete' [pt:new_damn_it] - Ô , cacete ! | - Cacete! | Cacete!
+    15 'fode' [fuck] - Fode-te. | Não fode, cara, a luz é minha | Está vendo o que acontece quando você fode um estranho?
+    13 'transando' [sex] E agora me diga, há quanto tempo está transando com o marido dela? | Se descobrir que o Stanley está transando por aí, eu o mato. | Você passará a semana pensando se ela está lá fora transando com alguém.
+    13 'que se foda' [pt:new_dont_give_fuck] Que se foda! | que se foda a perna. | Que se foda.
+    12 'preliminares' [foreplay] Estipulo uma fiança de US$ 10 mil... e o dia 21 de agosto para as preliminares. | Preliminares. | Achados preliminares chegaram... que o artefato alien não é uma nave... e sim um mecanismo.
+    12 'fazer sexo' [sex] Sim, mas eu não ando a fazer sexo. | Se vão fazer sexo, não achas melhor que ao menos o façam aqui? | Não consigo fazer sexo com a mesma mulher durante 20 anos.
+    11 'tetas' [tits] Tetas num uniforme. | Vamos, mostre-me as tetas. | E vais ver que te estão a aparecer umas 6 tetas enormes nas costas.
+    10 'testículos' [balls] Acho que tem testículos de aço. | Óculos, testículos, carteira e relógio! | São testículos.
+    10 'excitado' [turned_on] Só fico excitado com raparigas bonitas. | Estou tão excitado porque vou sair com a Jennifer. | Estou muito excitado por causa disso.
+     9 'trepar' [fuck] Ele nem quer mais trepar. | - Volte a trepar com ela! | Ele nem quer mais trepar.
+     9 'orgia' [orgy] Era uma orgia. | Uma orgia. | 'A orgia das Bacantes embriagadas:
+     9 'transou' [sex] Transou com outra e ela descobriu. | Ele transou comigo, fumou minha droga e me dedurou. | Transou assim com o estudante da universidade?
+     8 'excitada' [turned_on] Estou tão excitada... | - Agora estou mesmo excitada. | Ela está excitada!
+     8 'queca' [quickie] - E se déssemos uma queca? | - queca. | Temos que dar uma queca.
+     8 'orgasmo' [orgasm] Eu quero morrer tendo um orgasmo mútuo. | Não consigo fazer com que a minha esposa tenha um orgasmo. | ORGASMO
+     7 'lamber' [lick] Esfrega o leite dos cereais na cara que o gato vem lamber-to. | Vai secar se não lamber a mesa logo. | - Se não funcionar, é só lamber.
+     6 'fodeu' [pt:new_fucked_up] -Fodeu-a bem? | Ele fodeu tudo junto à máquina! | O cão fodeu o Papa.
+     6 'ter relações' [sex] Só desta vez, gostava de ter relações e ter uma boa noite de sono, está bem? | Gosto de ter relações estimulantes com eles. | Em 1935, Hitler já tinha criado as Leis do Sangue, que considerava crime o fato de um alemão puro casar ou ter
+     6 'relações sexuais' [sex] De acordo com o seu depoimento, entre as 18:10 e as 21:40... teve relações sexuais com o réu? | Em 1935, Hitler já tinha criado as Leis do Sangue, que considerava crime o fato de um alemão puro casar ou ter | Não tive relações sexuais com aquela mulher, a Menina Lewinsky.
+     6 'colhões' [balls] Tenho colhões de não ir atrás do sonho de vencer o Torneio Mundial. | Você não tem colhões. | Colhões?
+     6 'ter sexo' [sex] Não vai ter sexo com outra, ...nem contigo. | Está a dizer que aquela mulher gigante não lhe pagou para ter sexo com ela? | - Vamos ter sexo!
+     6 'fodemos' [fuck] Nós fodemos o pagamento, | Bom, fodemos tudo, não? | Depois fodemos até não poder mais.
+     5 'prostituto' [pt:new_male_prostitute] Agora és um prostituto. | Deuce, és o melhor prostituto do meu "estábulo". | Afasta-te dela, prostituto!
+     5 'cavalgar' [ride] O que um homem tem de fazer... é cavalgar até ao campo da União ali em baixo... levantar a mão direita e jurar | Vamos cavalgar a onda de choque para fora daqui... isso nos empurrará para o outro lado. | Vamos cavalgar juntos.
+     5 'fez amor' [make_love] Quando fez amor comigo. | - E com 19 ainda não fez amor? | Mas sempre que você fez amor comigo, deve ter sentido vontade de vomitar.
+     5 'sêmen' [semen] Prefiro ser uma prostituta... engolindo sêmen... do que me virar a mulher daquele peixeiro | E nas calças terão sêmen seco, resultado da masturbação. | E nas calças terão sêmen seco, resultado da masturbação.
+     5 'fodendo' [fuck] Fodendo milionário, seis pagamentos para trás. | Você está me fodendo? | Fodendo como esses coelhinhos fudidos
+     5 'engate' [hookup] Mesmo que não lhe dê umas gaitadas, tem de praticar a sua técnica de engate numa feminista. | Odeia homens, por isso, tornou-se uma rapariga de engate? | - Engate a quarta.
+     5 'cona' [pussy] - Cona de sabão! | Respeitar o caralho e amansar a cona! | Quê que fizeste, cona?
+     5 'bem dotado' [big_dick] Tu sabes que ele é bem dotado. | "Com inseminação artificial... um pai bem dotado pode produzir dez mil filhos", diz Serebrovski. | Queres um homem solteiro, inteligente, bem dotado?
+     5 'fez sexo' [sex] Quem fez sexo com uma galinha? | Quando foi a ultima vez que fez sexo? | Se me perguntarem, ela nunca fez sexo com alguém.
+     5 'preliminar' [foreplay] Acho que é costumeiro fazermos uma votação preliminar. | Alguma teoria preliminar? | Este é um exame preliminar.
+     5 'masturbação' [masturbate] E nas calças terão sêmen seco, resultado da masturbação. | Jim, eu quero falar sobre masturbação. | E nas calças terão sêmen seco, resultado da masturbação.
+     5 'quecas' [quickie] Está um tempo lindo para dar quecas. | Ando a dar umas quecas com uma consumidora de Brandy? | - Qual das tuas quecas é este?
+     5 'transa' [sex] Sabe, não tem muita "concordância" na primeira transa. | Diretora de relações públicas... transa regularmente com bonitões de 20 e poucos. | Como tu podes amar um homem, que não transa contigo?
+     5 'punhetas' [jerk_off] Que punhetas é este? | Pois olha, mudei, e o meu novo eu bate punhetas quando tem tesão, já que nesse departamento não contamos com a | E nas calças terão sémen seco, resultado das punhetas que batem quando não conseguem encontrar ninguém para vi
+     5 'masturbar' [masturbate] Estavas a masturbar-te. | Ele estava-se a masturbar! | - Estão a masturbar-se.
+     5 'trepa' [fuck] - Queres levar uma trepa? | Ela é negra mas trepa muito melhor que muitas gringas que conheço. | Trepa até aqui.
+     4 'transamos' [sex] Nós não namoramos, só transamos. | Não transamos mais. | Só transamos duas vezes!
+     4 'xoxota' [pussy] Seguro de xoxota. | Seguro de xoxota. | da xoxota no seguro.
+     4 'buceta' [pussy] Ela me mostra a buceta todos os dias. | -Buceta. | Da boca, axilas, cabelo, umbigo, pés, pau, bunda, buceta.
+     4 'punheta' [jerk_off] Por dois penny, só bate uma punheta. | O que há de errado com uma punheta? | Foi a punheta.
+     4 'mamada' [blowjob] Mamada? | Que o deixássemos chorar se não fosse hora da mamada. | Podes provar não ter dito que me salvavas o emprego se te deixasse fazer-me uma mamada?
+     4 'transei' [sex] Transei bastante. | Phoebe, eu não transei. | Ou seja, transei com meia Nova York?
+     4 'penetração' [penetrate] E obviamente, nada de penetração. | Bem, onde está a penetração no sexo entre lésbicas? | Penetração?
+     3 'fodia' [fuck] Disseste que não me ias foder e que eu não te fodia até que até que tirássemos este fodido do esquema, foda-se | Eu fodia até aos miolos! | Juro, mamava a pila grande e grossa do teu pai e depois fodia-o tanto que ele revirava os olhos.
+     3 'pau duro' [erection] Ficou de pau duro? | -ele não vai ficar de pau duro. | E eu deixarei seu pau duro todos os 4 dias.
+     3 'penetrando' [penetrate] Estamos penetrando. | A arma entrou por cima do rim direito, entre a nona e a décima costela, penetrando no tórax e perfurando o pul | Penetrando-as um pouco, eu mesmo.
+     3 'fodi' [fuck] Também o fodi. | Fodi a oportunidade. | Não fodi, só a usei para me limpar.
+     3 'trepada' [pt:new_pt_a_fuck] E preciso dizer, que trepada! | Trepada de vingança, que são sempre as melhores. | Quer dizer cada trepada envolve quatro ou cinco pessoas?
+     3 'fizemos amor' [make_love] Fizemos amor. | Nós só fizemos amor. | Fizemos amor uma dúzia de vezes.
+     3 'broche' [blowjob] Tudo o que eu sempre faço é um broche. | Quando lhe faço um broche, é como... nada. | Irmão, mãe, ou outro broche.
+     3 'chupada' [blowjob] Talvez depois você pode dar uma chupada no meu pau, puta-ho! | - A "pretalhada" da "chupada"... | Me propôs uma chupada e lhe disse que não me importava.
+     3 'dar uma queca' [quickie] Temos que dar uma queca. | Alguém quer ir comigo dar uma queca hoje à noite? | "Gostava de dar uma queca com a Jennifer Aniston".
+     3 'penetrar' [penetrate] Ele pode penetrar na base de dados deles. | A quem vão penetrar? | Os picos aqui sobem tão vertiginosos, os glaciares são tão íngremes e rachados que poucos excepto os mais tale
+     3 'peitões' [big_tits] Procuro gatas americanas com peitões americanos. | Mas ela tem peitões, né? | Mas ela tem peitões, né?
+     3 'testículo' [balls] Ele preferia perder um testículo do que pagar ao Estado. | - Se calhar coelho só com um testículo. | Você tem problemas no testículo.
+     3 'masturbar se' [masturbate] - Estão a masturbar-se. | Está um mulherão... a masturbar-se na minha cama! | Tenho uma coisa a anunciar, Está uma mulher linda a masturbar-se na minha cama!
+     3 'gemer' [moan] Porque estás sempre a gemer? | Não precisa gemer, não é assim tão ruim. | Apenas dois colibris a gemer e piando a deixar os seus corpos acariciarem-se e tocarem-se um ao outro em êxtas
+     2 'peitos enormes' [big_tits] -Sim, mas ela tem peitos enormes. | Porque tem peitos enormes.
+     2 'de pau duro' [erection] Ficou de pau duro? | -ele não vai ficar de pau duro.
+     2 'ereção' [erection] É possível para um macho da espécie controlar uma ereção? | Ela vê que estou com uma ereção maior que a Estátua da Liberdade.
+     2 'cavalga' [ride] E em Novembro, quando ela cavalga nas Quintas-feiras. | Ninguém cavalga assim com boas notícias.
+     2 'ménage' [threesome] Por que não fazemos um ménage a trois? | Quer fazer "ménage a trois"?
+     2 'fuder' [fuck] Vai fuder aquela repariga! | -Vá se fuder, negão!
+     2 'clitóris' [clit] - Não preciso que me ensines o que é um clitóris. | - Sabes o que é o clitóris?
+     2 'penetrou' [penetrate] Foi por isso que penetrou no colete ? | Foi por isso que penetrou no colete ?
+     2 'xota' [pussy] Xota? | Xota?
+     2 'sexo anal' [anal_sex] "Sexo anal." | - ...sexo Anal, Asma, AIDS...
+     2 'faz amor' [make_love] Faz amor comigo, homem macaco! | Acho que a virgindade se perde quando se faz amor pela 1ª vez.
+     2 'sadomasoquismo' [bdsm] Só fazia sadomasoquismo. | Talvez pelo sadomasoquismo.
+     2 'orgasmos' [orgasm] A mobília dele é tão falsa como os meus orgasmos. | E o Lança Orgasmos?
+     2 'engates' [hookup] Engates ligados. | Independence, retirem os engates e saiam daí!
+     2 'piroca' [penis_vulgar] Se nasce com uma piroca, só será útil se enfiar a piroca grandiosa em tudo o que é xana. | Quanto a mim, sou uma piroca.
+     2 'seios grandes' [big_tits] Para você, arranjarei uma com seios grandes como mangas de Bombaim! | mulher de seios grandes.
+     2 'trepando' [fuck] Não devia estar em Detroit trepando com a... | O Buchan disse que ele já estaria trepando com ela a essa altura.
+     2 '(两处证据)' [] Toda aquela sedutora sensual, me seduzindo... | Toda a vida de um ser humano gravada em uma rede de câmeras escondidas... e transmitida ao vivo e sem cortes, 
+     2 'fudido' [pt:new_fucked_up] - Ele agora tá fudido. | Você deve ter um razoável carma fudido... pois sentem a necessidade para esse tipo de artilharia.
+     2 'fizemos sexo' [sex] Ryan e eu fizemos sexo, quente, suado, molhado. | Bobby, sonhei que fizemos sexo sem proteção.
+     2 'boceta' [pussy] Então, se você ainda não tem o trabalho, apontar para a imagem em sua mesa e dizer, que é a boceta? | Com a Pandora foi a boceta.
+     2 'cavalgando' [ride] E se você planeja me acertar pelas costas... enquanto eu estou cavalgando... você vai naturalmente quebrar o p | Cavalgando o cavalo.
+     1 'minete' [cunnilingus] A imaginar o próximo minete maravilhoso.
+     1 'teve relações' [sex] De acordo com o seu depoimento, entre as 18:10 e as 21:40... teve relações sexuais com o réu?
+     1 'boquete' [blowjob] Pode me fazer um boquete?
+     1 'fazer um boquete' [blowjob] Pode me fazer um boquete?
+     1 'chupa aqui' [suck] Chupa aqui, linda!
+     1 'me chupa' [suck] Me chupa... para os lados.
+     1 'menage' [threesome] Talvez vocês as duas gostassem de ter uma pequena menage a trois esta noite?
+     1 'menage a trois' [threesome] Talvez vocês as duas gostassem de ter uma pequena menage a trois esta noite?
+     1 'piça' [penis_vulgar] Piça!
+     1 'cheia de tesão' [horny] Ela está cheia de tesão.
+     1 'sua putinha' [addr_little_slut] Vamos lá, sua putinha.
+     1 'foder o cu' [anal_sex] Ali a foder o cu delas sobre o leito familiar.
+     1 'fudendo' [fuck] É que, quando vejo uma penso logo que estão fudendo.
+     1 'fudeu' [pt:new_fucked_up] Agora fudeu!
+     1 'gigolô' [pt:new_male_prostitute] Amor, você dança como um gigolô.
+     1 'com tesão' [horny] Estou te deixando com tesão?
+     1 'submissa' [sub] Seja submissa, modesta, grata, e breve.
+     1 'bunda pra cima' [cmd_ass_up] Se te enterrarem de bunda pra cima, ventila.
+     1 'sexo selvagem' [pt:new_rough_sex] - Sexo selvagem.
+     1 'xana' [pussy] Se nasce com uma piroca, só será útil se enfiar a piroca grandiosa em tudo o que é xana.
+     1 'depilada' [shaved] Então... "depilada" é como se diz, não?
+     1 'peitudas' [big_tits] Achei que gostasse de loiras peitudas.
+     1 'submissos' [sub] Mas não somos muito submissos.
+     1 'estou gozando' [im_coming] Estou gozando os meus Cabeçalhos.
+     1 'foderam' [fuck] Que eles foderam.
+     1 'ir pra cama com' [sleep_with] Ela prefere ir pra cama com um homem de verdade... não com um pobre cantor órfão.
+     1 'masturbando' [masturbate] Então, um dia, Ballpeen, se atrasou para uma reunião e Jimmy comete o erro de pedir se ele estava se masturban
+     1 'ficar de joelhos' [on_knees] Importas-te de ficar de joelhos?
+     1 'safadinha' [slutty] Sua safadinha!
+     1 'peitão' [tits] Acho que é um "Show do Peitão", Sr.
+     1 'sado' [bdsm] Não faço números com animais não faço sado-masoquismo, nem nada deste tipo.
+     1 'mais bruto' [pt:new_rough_sex] Você gosta de sexo mais bruto!
+     1 'orgias' [orgy] Não há orgias.
+     1 'safada' [slutty] Meu Deus, que safada!
+     1 'mete dentro' [penetrate] não é o que o mete dentro, mas sim as armas.
+     1 'peitos grandes' [big_tits] Gosto de garotas com vaginas grandes, Gosto de garotas com peitos grandes e gordos
+     1 'boa de cama' [pt:new_good_in_bed] Eu sou boa de cama, Renee.
+     1 'conas' [pussy] Isto é uma piada de brancos conas que os pretos conas não percebem?
+     1 'fazendo amor' [make_love] O que está fazendo, amor?
+     1 'me fode' [ko_fuck_me] Você me fode sempre que quer.
+     1 'fizeram amor' [make_love] fizeram amor pela primeira vez.
+     1 'pinto pequeno' [small_dick] Pinto pequeno!
+     1 'sexo virtual' [sexting] De sexo virtual.
+     1 'trepou' [fuck] Não, se você nunca trepou antes não é!
+     1 'transaram' [sex] Hiyama e Otsuki transaram com ela.
+     1 'ejaculação' [ejaculate] Este é meu esperma, impressionantes 500 milhões deles de uma única ejaculação.
+     1 'venho me' [im_coming] E no manto venho me agasalhar
+     1 'fode me' [ko_fuck_me] Fode-me como um pônei!
+     1 'pinar' [fuck] Meu nome tribal Pinar é Paliku.

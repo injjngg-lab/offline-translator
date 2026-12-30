@@ -35,6 +35,7 @@ BATCH_S = float(A.get("batch_seconds", 80))                 # 一批里原始录
 ACCUM = int(A.get("accum", 2))
 CR = float(A.get("cr_scale", 0.2))
 CLEAN_P = float(A.get("clean_p", 0.3))
+QUIET_P = float(A.get("quiet_p", 0.0))                      # D-040L：真机那种极小声（话筒本底噪声里只高出 -2～10 dB）占多少
 MAX_T_CER = float(A.get("max_teacher_cer", 0.25))
 SCENE_ZIPS = int(A.get("scene_zips", 1 if SMOKE else 3))
 DEV_N = int(A.get("dev_n", 60 if SMOKE else 300))
@@ -323,10 +324,22 @@ def level(x, lo=-30, hi=0):
     return np.clip(x / max(np.abs(x).max(), 1e-6) * 0.5 * 10 ** (random.uniform(lo, hi) / 20), -1, 1).astype(np.float32)
 
 
+def mic_floor(x, snr):
+    """D-040L：极小声——人声只比话筒本底（粉红 + 白噪声）高 snr dB，App 放大后模型看到的就是这样"""
+    k = len(x)
+    w = np.random.randn(k).astype(np.float32)
+    F = np.fft.rfft(np.random.randn(k))
+    pk = np.fft.irfft(F / np.sqrt(np.arange(len(F)) + 1), k).astype(np.float32)
+    z = 0.7 * pk / rms(pk) + 0.3 * w / rms(w)
+    return x + z * (rms(x) / (rms(z) * 10 ** (snr / 20)))
+
+
 def augment(x):
     r = random.random()
     if r < CLEAN_P:
         return x
+    if r < CLEAN_P + QUIET_P:
+        return level(mic_floor(x, random.uniform(-2, 10)))
     if r < CLEAN_P + 0.4:
         x = far(x)
     if random.random() < 0.8:
@@ -339,11 +352,15 @@ st = random.getstate()
 random.seed(7)
 np.random.seed(7)
 devset = {"clean": [], "far": [], "noisy": []}
+if QUIET_P:
+    devset["quiet"] = []
 for r in dev:
     x = read(r["wav"])
     devset["clean"].append(x)
     devset["far"].append(level(mix(far(x), 18), -20, -10))
     devset["noisy"].append(level(mix(x, random.uniform(3, 10)), -15, -5))
+    if QUIET_P:
+        devset["quiet"].append(level(mic_floor(x, random.uniform(0, 6))))
 random.setstate(st)
 
 
@@ -489,6 +506,10 @@ import sherpa_onnx  # noqa: E402
 
 shutil.copy(TOKENS_F, OUT / f"{NAME}-tokens.txt")
 LOG["sherpa"] = {}
+_flags = open("/proc/cpuinfo").read() if os.path.exists("/proc/cpuinfo") else ""
+LOG["cpu_vnni"] = ("avx512_vnni" in _flags) or ("avx_vnni" in _flags)
+if not LOG["cpu_vnni"]:   # D-040L 坑：int8 识别模型在只有 AVX2、没有 VNNI 的机器上整句出错（手机和有 VNNI 的电脑正常），这里量出的 int8 不作数，回仓库本机再量
+    log("这台机器没有 VNNI，int8 结果不作数")
 for tag, f in (("fp32", F32), ("int8", I8)):   # 官方提醒 CTC 量化后可能掉准确率，两份都量
     rec = sherpa_onnx.OfflineRecognizer.from_zipformer_ctc(model=str(f), tokens=str(TOKENS_F), num_threads=os.cpu_count() or 2)
     res = {}

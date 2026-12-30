@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.core
 
 import com.offlinetranslator.app.mt.SpeechSegmenter
+import com.offlinetranslator.app.lang.Langs
 
 /**
  * 同一个人连着说的一轮话（屏幕上一个气泡）：前面“已定稿”的部分 + 后面“未定稿”的部分（纯逻辑，单元测试覆盖）。
@@ -38,7 +39,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
          *  屏幕上已出的原文被改掉的比例 34.8%→6.3%。其他语言没量 → 照旧 20 秒 */
         const val SHORT_OPEN_SECONDS = 10
 
-        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN || from == Lang.JA) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
+        fun openSecondsFor(from: Lang): Int = Langs.of(from).openSeconds
         /** 一起重新识别时，段与段之间垫多少静音（采样）：0.2 秒 */
         const val GAP_SAMPLES = SAMPLE_RATE / 5
 
@@ -60,7 +61,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         /** 每段翻译带前面几段原文当上文 */
         const val CONTEXT_PIECES = 2
 
-        private fun tight(lang: Lang) = lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH || lang == Lang.LO
+        private fun tight(lang: Lang) = Langs.of(lang).noSpaces
         /** 按字写、词之间没有空格的语言（切口文字去重不适用） */
         fun isTight(lang: Lang) = tight(lang)
 
@@ -145,28 +146,14 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         private fun words(s: String) = s.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
 
         private val DIGITS = Regex("\\d+")
-        /** 按字对齐的语言里不能拆开的否定词：拆成单字对齐时，“できません”→“できます”只剩“せん”被改，认不出否定词丢了（日泰老都会） */
-        private val TIGHT_NEGATION = mapOf(
-            Lang.JA to "ません|なかっ|ない",
-            Lang.TH to "ไม่|อย่า|ห้าม|มิได้|เปล่า",   // D-002T：ห้าม（不许）、มิได้（没有，较正式）、เปล่า（没有 / 句尾“是不是”）丢了意思也反
-            Lang.LO to "ບໍ່|ຢ່າ",
-        )
-        private val TIGHT_TOKEN = TIGHT_NEGATION.mapValues { Regex("(?:${it.value})|\\S") }
-        private val NEGATION = mapOf(
-            Lang.EN to Regex("\\b(?:not|no|never|cannot)\\b|n't", RegexOption.IGNORE_CASE),
-            Lang.ZH to Regex("[不没別别未]"),
-            Lang.JA to Regex(TIGHT_NEGATION.getValue(Lang.JA)),
-            // 安/못 可能单独成一个词（“안 가요”→“가요”），也可能和后面连写（못해요、안돼요）；안녕、안에 不是否定
-            Lang.KO to Regex("(?<!\\p{L})(?:못|안(?!\\p{L})|안(?=[돼되된해했할])|마세요|마십시오|마라|마요|말아)|않|없|아니|지마"),
-            Lang.VI to Regex("(?<![\\p{L}])(?:không|chưa|chẳng|đừng)(?![\\p{L}])", RegexOption.IGNORE_CASE),
-            Lang.TH to Regex(TIGHT_NEGATION.getValue(Lang.TH)),
-            Lang.LO to Regex(TIGHT_NEGATION.getValue(Lang.LO)),
-            // H4：俄语否定词（не 可写作独立词；нет/ни/нельзя/никогда/никто/ничего 都是整词）
-            Lang.RU to Regex("(?<![\\p{L}])(?:не|нет|ни|нельзя|никогда|никто|ничего)(?![\\p{L}])", RegexOption.IGNORE_CASE),
-        )
+        /** 按字对齐的语言里不能拆开的否定词（各语言模块的 atomicNegation）：拆成单字对齐时，“できません”→“できます”只剩“せん”被改，认不出否定词丢了（日泰老都会）。
+         *  否定词本身在各语言模块的 negation 里 */
+        private val tightTokenCache = java.util.concurrent.ConcurrentHashMap<Lang, Regex>()
+        private fun tightToken(lang: Lang): Regex? = Langs.of(lang).atomicNegation?.let { w -> tightTokenCache.getOrPut(lang) { Regex("(?:$w)|\\S") } }
+        private fun negation(lang: Lang): Regex? = Langs.of(lang).negation
 
         private fun tokens(s: String, lang: Lang): List<String> =
-            if (tight(lang)) TIGHT_TOKEN[lang]?.findAll(s)?.map { it.value }?.toList() ?: s.filterNot { it.isWhitespace() }.map { it.toString() }
+            if (tight(lang)) tightToken(lang)?.findAll(s)?.map { it.value }?.toList() ?: s.filterNot { it.isWhitespace() }.map { it.toString() }
             else s.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
 
         private fun tokenKey(t: String) = t.lowercase().filter { it.isLetterOrDigit() || it == '\'' }
@@ -191,7 +178,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             for (i in n - 1 downTo 0) for (j in m - 1 downTo 0) {
                 dp[i][j] = if (ka[i].isNotEmpty() && ka[i] == kb[j]) dp[i + 1][j + 1] + 1 else maxOf(dp[i + 1][j], dp[i][j + 1])
             }
-            val neg = NEGATION[lang] ?: com.offlinetranslator.app.lang.Langs.of(lang).negation   // 新接的语言写在各自的语言模块里
+            val neg = negation(lang)
             val drop = if (tight(lang)) 4 else 3
             val out = ArrayList<String>()
             var pi = 0
@@ -236,15 +223,15 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             val y = b.trim()
             if (x.isEmpty()) return y
             if (y.isEmpty()) return x
-            return if (to == Lang.ZH || to == Lang.JA) x + y else "$x $y"
+            return if (Langs.of(to).joinWithoutSpace) x + y else "$x $y"
         }
 
         /** 只留结尾 [units] 个字（中日泰按字，老挝语词间也不空格、3 个字母算 1，其他按词） */
         fun tail(s: String, lang: Lang, units: Int = CONTEXT_UNITS): String {
             val t = s.trim()
             if (SpeechSegmenter.units(t, lang.code) <= units) return t
-            return if (lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH) t.takeLast(units)
-            else if (lang == Lang.LO) t.takeLast(units * 3)
+            val per = Langs.of(lang).charsPerUnit
+            return if (per != null) t.takeLast(units * per)
             else t.split(Regex("\\s+")).takeLast(units).joinToString(" ")
         }
     }

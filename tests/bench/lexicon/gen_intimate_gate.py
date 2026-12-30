@@ -21,7 +21,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import adult_lexicon as L  # noqa: E402
 
-CODE = {"ja": "jpn", "en": "eng", "zh": "cmn", "ko": "kor", "vi": "vie", "th": "tha", "lo": "lao"}
+CODE = {"ja": "jpn", "en": "eng", "zh": "cmn", "ko": "kor", "vi": "vie", "th": "tha", "lo": "lao",
+        "ru": "rus", "es": "spa", "pt": "por", "fr": "fra", "de": "deu", "id": "ind", "tl": "tgl"}
 N, MIN_HITS, SEED = 150000, 3, 11
 SMALL, MIN_HITS_SMALL = 50000, 2
 # 不列进名单的（D-024）：越南语 sướng 日常也说“爽、舒服、开心”，成人译法“好爽”放在日常句里中文也自然；
@@ -61,7 +62,17 @@ def main():
         need = MIN_HITS_SMALL if len(lines) < SMALL else MIN_HITS
         weak = L._WEAK.get(s, set())
         c = Counter()
+        # 整词匹配的语言先按词组查一遍有没有 weak 说法，没有就跳过（逐句全表查太慢：西语每句要比 4000 个说法）
+        maxn = max((len(w.split()) for w in weak), default=1)
+
+        def has_weak(x):
+            if s not in L.WORD_LANGS:
+                return True
+            toks = L._prep(x, s).split()
+            return any(" ".join(toks[i:i + n]) in weak for i in range(len(toks)) for n in range(1, min(maxn, len(toks) - i) + 1))
         for x in lines:
+            if not has_weak(x):
+                continue
             off = set(map(tuple, L.glossary(x, s, t)))
             for p in L.glossary(x, s, t, adult=True):
                 k = L._norm_form(p[0], s)

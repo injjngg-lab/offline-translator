@@ -84,6 +84,13 @@ class SpeechTracks(
         }
     }
 
+    /** 开始收音以来的录音换成放大到位的 [x]，从头再听一遍（[AutoGain.settle]） */
+    fun restart(x: FloatArray, quiet: Boolean, capped: Boolean) {
+        reset()
+        vad.warm(x)
+        push(x, x.size, quiet, capped)
+    }
+
     /** 收音停了：正式那路还没说完的半句也切出来 */
     fun finish() { main.gate.finish()?.let { main.keep(it.first, it.last + 1) } }
 
