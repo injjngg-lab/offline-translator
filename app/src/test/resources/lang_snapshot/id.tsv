@@ -1,0 +1,22 @@
+ui	LangUi(tapToSpeak=Ketuk untuk bicara, listening=Mendengarkan…, tapToFinish=Merekam… ketuk lagi untuk selesai, tapToFinishShort=Ketuk untuk selesai, tapToStartAuto=Ketuk sekali untuk mulai terjemahan otomatis, speakingLabel=Sedang dibacakan…, speakingInterrupt=Dibacakan · ketuk untuk menyela dan bicara, speakingInterruptShort=Ketuk untuk menyela, emptyHintManual=Tahan tombol di bawah dan bicaralah dalam bahasa Indonesia; lepas untuk menerjemahkan.\nUcapan lawan bicara akan muncul di sini dalam bahasa Indonesia., holdToSpeak=Tahan untuk bicara, releaseToFinish=Mendengarkan · lepas untuk selesai, emptyHintAuto=Setelah dimulai, langsung saja bicara dalam bahasa Indonesia.\nUcapan lawan bicara akan muncul di sini dalam bahasa Indonesia., flipNote=Bagian atas dibalik untuk orang di depan Anda, unclearHint=Maaf, kurang jelas. Tolong ulangi sekali lagi., failedHint=Kalimat ini gagal diterjemahkan. Silakan coba lagi., replayLabel=Putar ulang, copyLabel=Salin, copiedLabel=Disalin, closeLabel=Tutup, tapToReplayHint=Ketuk teks untuk mendengar lagi)
+rtl	false
+pauseSeconds	0.8
+ttsLangCode	id
+senseVoiceLang	auto
+isSenseVoice	false
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,tl
+asr.STANDARD	asr-omni-300m
+asr.STANDARD.usableAll	asr-omni-300m
+asr.STANDARD.usableNone	asr-omni-300m
+asr.STANDARD.noisy	null
+keep.STANDARD	asr-lid-whisper-base,asr-omni-300m
+download.STANDARD	asr-lid-whisper-base,asr-omni-300m,asr-sensevoice,asr-zh-xiaomi,mt,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.HIGH	asr-omni-1b
+asr.HIGH.usableAll	asr-omni-1b
+asr.HIGH.usableNone	asr-omni-1b
+asr.HIGH.noisy	null
+keep.HIGH	asr-lid-whisper-base,asr-omni-1b,asr-omni-300m
+download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-omni-1b,asr-omni-300m,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.quiet	null
+asr.draft	asr-omni-300m
+tts	tts-supertonic

@@ -1363,6 +1363,8 @@
  "量识别用几个线程最省电…": "Measuring the most efficient number of recognition threads…",
  "语音识别：老挝语没听出字时再听一遍用": "Speech recognition: Lao, second listen when nothing was heard",
  "模型许可见作者页面（Phonepadith/stt_laos_fastconformer_transducer_large），仅记录": "Model license: see the author's page (Phonepadith/stt_laos_fastconformer_transducer_large); recorded only",
+ "语音识别：多语言（NVIDIA Parakeet TDT 0.6B v3）": "Speech recognition: Multilingual (NVIDIA Parakeet TDT 0.6B v3)",
+ "语音识别：西班牙语 · 快速草稿（NVIDIA FastConformer）": "Speech recognition: Spanish · Fast draft (NVIDIA FastConformer)",
  "这句有问题…": "Something's wrong with this one…",
  "记下了，上传诊断数据时会一起带上": "Noted. It will be included when you upload diagnostics.",
  "识别错了": "Heard it wrong",
@@ -1382,5 +1384,7 @@
  "不再提示": "Don't show again",
  "吵的时候提示拿近一点说": "Suggest moving closer when it's noisy",
  "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "When it's very noisy, suggests holding the phone closer, at most once per session. Only a tip; recognition is not affected.",
- "比较几种收音方式的音量（会放一小段录音）…": "Comparing loudness of microphone sources (plays a short clip)…"
+ "比较几种收音方式的音量（会放一小段录音）…": "Comparing loudness of microphone sources (plays a short clip)…",
+ "语音识别：菲律宾语（FastConformer 菲律宾语）": "Speech recognition: Filipino (FastConformer Filipino)",
+ "朗读：菲律宾语（Meta MMS）": "Read aloud: Filipino (Meta MMS)"
 }

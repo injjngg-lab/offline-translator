@@ -4,7 +4,7 @@ pauseSeconds	0.6
 ttsLangCode	th
 senseVoiceLang	auto
 isSenseVoice	false
-autoDetectWith	zh,en,ja,ko,hi,ms,ar,ru
+autoDetectWith	zh,en,ja,ko,hi,ms,ar,ru,es,pt,fr,de,id,tl
 asr.STANDARD	asr-th-chaophraya
 asr.STANDARD.usableAll	asr-th-chaophraya
 asr.STANDARD.usableNone	asr-th-chaophraya

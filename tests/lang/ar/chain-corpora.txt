@@ -1,0 +1,2 @@
+# 阿拉伯语整链路测试（LangChainDeviceTest）只用标准语朗读的语料；方言电视剧对白（casa_*）、古文多的朗读（commonvoice）、长段（sada）不拿来卡“词对上六成”
+fleurs

@@ -4,19 +4,72 @@ package com.offlinetranslator.app.core
  * 打字/粘贴/选中文字时猜是哪种语言（F1、F2，12-20）。只看文字用的字母表，不跑模型，瞬间出结果：
  * - 泰文、老挝文、天城文（印地）、韩文、阿拉伯文各有自己的字母，一看就知道；
  * - 有假名的是日语；只有汉字的是中文（日语纯汉字短句会当成中文，界面上可以一点改方向）；
- * - 拉丁字母：带越南语特有声调字母的是越南语；英语和马来语分不开，按 [prefer] 里排在前面的那个（通常是当前对方语言）。
+ * - 拉丁字母：带越南语特有声调字母的是越南语；其余（英、马来、西、葡、法、德、印尼、菲律宾）看各语言的特有字母和常用小词，
+ *   分不出时按 [prefer] 里排在前面的那个（通常是当前对方语言）。
  * 猜不出（全是数字、符号）返回 null。
  */
 object TextLang {
-    private val VI_MARKS = Regex("[ăâđêôơưĂÂĐÊÔƠƯạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]")
+    /** 只有越南语才有的字母（â ê ô 法语、葡萄牙语也用，单独算，见 [VI_SHARED]） */
+    private val VI_MARKS = Regex("[ăđơưĂĐƠƯạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]")
+    private val VI_SHARED = Regex("[âêôÂÊÔ]")
     private val MS_WORDS = setOf(
         "saya", "awak", "anda", "boleh", "tidak", "tak", "ini", "itu", "dan", "yang", "untuk", "dengan", "ada",
         "apa", "mana", "terima", "kasih", "sila", "berapa", "nak", "mahu", "pergi", "makan", "sudah", "belum",
+        // 印尼语也有的介词同样算马来语（不然“Di mana tandas”会因为 di 多一分被判成印尼语）；tandas/kereta/macam 是马来语才这么说
+        "di", "ke", "dari", "tandas", "kereta", "macam", "cik", "encik",
     )
     private val EN_WORDS = setOf(
         "the", "is", "are", "you", "i", "a", "to", "and", "of", "it", "what", "where", "how", "can", "please",
         "this", "that", "my", "your", "do", "have", "thanks", "thank", "want", "need", "go",
     )
+    // 12-29 西葡法德：每种语言的常用小词（几种语言共有的词两边都算、互相抵掉）和只有它才用的字母
+    private val ES_WORDS = setOf(
+        "el", "la", "los", "las", "una", "y", "es", "está", "estoy", "eres", "usted", "gracias", "por", "favor", "hola",
+        "dónde", "donde", "cómo", "qué", "cuánto", "quiero", "puedo", "tengo", "muy", "pero", "con", "para", "del", "mi",
+        "yo", "tú", "hay", "buenos", "días", "sí", "también", "aquí", "esto", "eso", "hasta", "luego", "señor", "no", "que", "en",
+    )
+    private val PT_WORDS = setOf(
+        "o", "os", "as", "uma", "um", "e", "é", "está", "estou", "você", "obrigado", "obrigada", "por", "favor", "olá",
+        "onde", "como", "quanto", "quero", "posso", "tenho", "muito", "mas", "com", "para", "do", "da", "meu", "minha",
+        "eu", "não", "sim", "também", "aqui", "isso", "isto", "bom", "dia", "até", "tudo", "bem", "em", "na", "que",
+    )
+    private val FR_WORDS = setOf(
+        "le", "la", "les", "un", "une", "et", "est", "je", "tu", "vous", "nous", "il", "elle", "merci", "bonjour",
+        "plaît", "où", "comment", "combien", "veux", "voudrais", "peux", "pouvez", "avez", "très", "mais", "avec", "pour",
+        "du", "des", "mon", "ma", "ne", "pas", "oui", "non", "aussi", "ici", "ce", "ça", "au", "revoir", "monsieur",
+        "madame", "que", "qui", "dans", "sur", "en",
+    )
+    private val DE_WORDS = setOf(
+        "der", "die", "das", "ein", "eine", "und", "ist", "ich", "du", "sie", "wir", "ihr", "danke", "bitte", "hallo",
+        "guten", "tag", "wo", "wie", "viel", "was", "möchte", "kann", "können", "haben", "habe", "sehr", "aber", "mit",
+        "für", "nicht", "ja", "nein", "auch", "hier", "es", "gibt", "zu", "auf", "den", "dem", "im", "bin", "sind",
+        "wiedersehen", "herr", "frau", "entschuldigung",
+    )
+    // 12-29 印尼语、菲律宾语。印尼语和马来语大部分小词一样（两边都算），靠各自特有的说法（kamu/bisa/nggak 对 awak/boleh/tak）
+    // 和这次对话选的语言来分
+    private val ID_WORDS = setOf(
+        "saya", "tidak", "ini", "itu", "dan", "yang", "untuk", "dengan", "ada", "apa", "mana", "terima", "kasih", "berapa",
+        "pergi", "makan", "sudah", "belum", "kamu", "aku", "bisa", "nggak", "gak", "enggak", "mau", "bagaimana", "gimana",
+        "kalau", "sekali", "banget", "tolong", "permisi", "kapan", "karena", "juga", "lagi", "saja", "aja", "udah", "dong",
+        "sih", "bapak", "ibu", "mas", "mbak", "kamar", "mobil", "bisakah", "harganya", "di", "ke", "dari",
+    )
+    private val TL_WORDS = setOf(
+        "ang", "ng", "mga", "sa", "ako", "ka", "ko", "mo", "siya", "kami", "tayo", "po", "opo", "hindi", "oo", "salamat",
+        "magkano", "saan", "nasaan", "ano", "paano", "kailan", "bakit", "ito", "iyan", "na", "pa", "ba", "lang", "naman",
+        "din", "rin", "may", "wala", "gusto", "puwede", "pwede", "kumusta", "magandang", "at", "kung", "si", "ni", "ay",
+        "dito", "doon", "ikaw", "namin", "natin", "yung", "nang", "kayo", "ninyo", "paki", "sige",
+    )
+    private val LATIN_WORDS: List<Pair<Lang, Set<String>>> = listOf(
+        Lang.EN to EN_WORDS, Lang.MS to MS_WORDS, Lang.ES to ES_WORDS, Lang.PT to PT_WORDS, Lang.FR to FR_WORDS, Lang.DE to DE_WORDS,
+        Lang.ID to ID_WORDS, Lang.TL to TL_WORDS,
+    )
+    private val LATIN_MARKS: List<Pair<Lang, Regex>> = listOf(
+        Lang.ES to Regex("[ñÑ¿¡]"), Lang.PT to Regex("[ãõÃÕ]"), Lang.FR to Regex("[œŒùÙèÈëËîÎïÏ]"), Lang.DE to Regex("[äöüÄÖÜß]"),
+    )
+    /** 法语的省音写法（l'hôtel、j'ai、c'est、qu'est-ce、d'accord） */
+    private val FR_ELISION = Regex("^(?:[ljcdnmts]|qu)'\\p{L}")
+    private val WORD_SPLIT = Regex("[^\\p{L}']+")
+    private fun isLatinLang(l: Lang) = l == Lang.VI || LATIN_WORDS.any { it.first == l }
 
     fun guess(text: String, prefer: List<Lang> = emptyList()): Lang? {
         var han = 0; var kana = 0; var hangul = 0; var thai = 0; var lao = 0; var deva = 0; var arab = 0; var cyr = 0; var latin = 0
@@ -50,12 +103,22 @@ object TextLang {
             return best.first
         }
         if (VI_MARKS.containsMatchIn(text)) return Lang.VI
-        val words = text.lowercase().split(Regex("[^a-z']+")).filter { it.isNotEmpty() }
-        val ms = words.count { it in MS_WORDS }
-        val en = words.count { it in EN_WORDS }
-        if (ms > en) return Lang.MS
-        if (en > ms) return Lang.EN
-        return prefer.firstOrNull { it == Lang.EN || it == Lang.MS || it == Lang.VI } ?: Lang.EN
+        val words = text.lowercase().replace('’', '\'').split(WORD_SPLIT).filter { it.isNotEmpty() }
+        val score = HashMap<Lang, Int>()
+        for ((l, set) in LATIN_WORDS) score[l] = words.count { it in set }
+        for ((l, re) in LATIN_MARKS) if (re.containsMatchIn(text)) score[l] = (score[l] ?: 0) + 2
+        score[Lang.FR] = (score[Lang.FR] ?: 0) + words.count { FR_ELISION.containsMatchIn(it) }
+        // â ê ô：越南语、法语、葡萄牙语都用；另两种没有别的迹象时算越南语（“Tôi tên Nam”）
+        if (VI_SHARED.containsMatchIn(text)) {
+            if ((score[Lang.FR] ?: 0) == 0 && (score[Lang.PT] ?: 0) == 0) return Lang.VI
+            score[Lang.FR] = (score[Lang.FR] ?: 0) + 1; score[Lang.PT] = (score[Lang.PT] ?: 0) + 1
+        }
+        val top = score.values.maxOrNull() ?: 0
+        // 这次对话的两种语言优先：别的语言要明显更像（多两处以上迹象）才改判，免得英语对话里打一句“no problem”被当成西班牙语
+        val pref = prefer.filter { isLatinLang(it) }.maxByOrNull { score[it] ?: 0 }
+        if (pref != null && top - (score[pref] ?: 0) < 2) return pref
+        if (top == 0) return Lang.EN
+        return LATIN_WORDS.first { score[it.first] == top }.first
     }
 
     /**

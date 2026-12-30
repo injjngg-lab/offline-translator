@@ -1,0 +1,22 @@
+ui	LangUi(tapToSpeak=Pindutin para magsalita, listening=Nakikinig…, tapToFinish=Nagre-record… pindutin ulit para tapusin, tapToFinishShort=Pindutin para tapusin, tapToStartAuto=Pindutin nang isang beses para simulan ang awtomatikong pagsasalin, speakingLabel=Binabasa…, speakingInterrupt=Binabasa · pindutin para sumingit at magsalita, speakingInterruptShort=Pindutin para sumingit, emptyHintManual=Pindutin nang matagal ang button sa ibaba at magsalita sa Filipino; bitawan para isalin.\nLalabas dito sa Filipino ang sinabi ng kausap mo., holdToSpeak=Pindutin nang matagal para magsalita, releaseToFinish=Nakikinig · bitawan para tapusin, emptyHintAuto=Kapag nagsimula na, magsalita lang sa Filipino.\nLalabas dito sa Filipino ang sinabi ng kausap mo., flipNote=Nakabaligtad ang itaas na bahagi para sa taong kaharap mo, unclearHint=Pasensya na, hindi ko narinig nang malinaw. Pakiulit po., failedHint=Hindi naisalin ang pangungusap na ito. Pakisubukan ulit., replayLabel=Ulitin, copyLabel=Kopyahin, copiedLabel=Nakopya na, closeLabel=Isara, tapToReplayHint=Pindutin ang teksto para marinig ulit)
+rtl	false
+pauseSeconds	0.8
+ttsLangCode	tl
+senseVoiceLang	auto
+isSenseVoice	false
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id
+asr.STANDARD	asr-tl-fastconf
+asr.STANDARD.usableAll	asr-tl-fastconf
+asr.STANDARD.usableNone	asr-tl-fastconf
+asr.STANDARD.noisy	null
+keep.STANDARD	asr-lid-whisper-base,asr-tl-fastconf
+download.STANDARD	asr-lid-whisper-base,asr-sensevoice,asr-tl-fastconf,asr-zh-xiaomi,mt,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-tl-mms,tts-zh-xiaoya,turn-zh,vad
+asr.HIGH	asr-tl-fastconf
+asr.HIGH.usableAll	asr-tl-fastconf
+asr.HIGH.usableNone	asr-tl-fastconf
+asr.HIGH.noisy	null
+keep.HIGH	asr-lid-whisper-base,asr-tl-fastconf
+download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-tl-fastconf,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-tl-mms,tts-zh-xiaoya,turn-zh,vad
+asr.quiet	null
+asr.draft	asr-tl-fastconf
+tts	tts-tl-mms

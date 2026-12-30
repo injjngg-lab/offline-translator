@@ -2,6 +2,7 @@ package com.offlinetranslator.app.asr
 
 import com.offlinetranslator.app.i18n.tr
 import com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig
+import com.offlinetranslator.app.lang.Langs
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
@@ -131,9 +132,10 @@ class SpeechRecognizer(
      */
     private fun effectivePackFor(lang: Lang): ModelPack {
         val pack = usablePack(lang, tier())
-        // D-016L：大号 Cohere 还没下完时先用已下好的 Nano（韩语 / 英语高质量档），比退回 SenseVoice 准
+        // D-016L：大号 Cohere 还没下完时先用已下好的 Nano（韩语 / 英语高质量档，以及快速档本来就用 Nano 的语言，如阿拉伯语），比退回 SenseVoice 准
         if (pack.id == ModelCatalog.ASR_EN_COHERE.id && !models.isInstalled(pack) &&
-            (lang == Lang.KO || lang == Lang.EN) && models.isInstalled(ModelCatalog.ASR_KO_COHERE_NANO)
+            (lang == Lang.KO || lang == Lang.EN || ModelCatalog.asrPackFor(lang, QualityTier.STANDARD).id == ModelCatalog.ASR_KO_COHERE_NANO.id) &&
+            models.isInstalled(ModelCatalog.ASR_KO_COHERE_NANO)
         ) return ModelCatalog.ASR_KO_COHERE_NANO
         if (pack.id != ModelCatalog.ASR_SENSEVOICE.id && !models.isInstalled(pack) &&
             lang in ModelCatalog.SENSEVOICE_LANGS && models.isInstalled(ModelCatalog.ASR_SENSEVOICE)
@@ -232,7 +234,7 @@ class SpeechRecognizer(
                 lastDraftModel = nanoPack.id
                 val r = synchronized(noisyDraftLock) { if (!alive()) return ""; decodeOnce(recognizerFor(nanoPack, lang, noisyDraftCache, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
                 val nano = cleanup(r.text, lang)
-                if (vnx.isBlank()) { draftVerified = null; return nano }
+                if (vnx.isBlank()) { draftVerified = null; return NoisyDraftMix.settled(nano) }
                 return synchronized(mix) { mix.checked(samples, nano, vnx); draftVerified = mix.verified; mix.compose(vnx) }
             }
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
@@ -719,7 +721,10 @@ class SpeechRecognizer(
         if ((a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS) &&
             (models.isInstalled(ModelCatalog.LID_WHISPER) || !(isSenseVoice(a) || isSenseVoice(b)))
         ) {
-            val code = runCatching { whisperLang(x) }
+            // 只听开头几秒的语言（LangModule.lidHeadSeconds，量过不掉判对率才给）截一下再判，省 Whisper 时间
+            val head = listOfNotNull(Langs.of(a).lidHeadSeconds, Langs.of(b).lidHeadSeconds).minOrNull()
+            val lidIn = if (head != null && x.size > (head * AudioCapture.SAMPLE_RATE).toInt()) x.copyOf((head * AudioCapture.SAMPLE_RATE).toInt()) else x
+            val code = runCatching { whisperLang(lidIn) }
                 .onFailure { android.util.Log.w("SpeechRecognizer", "Whisper 语种判断失败", it) }
                 .getOrDefault("")
             // 中文（12-25 起日语、韩语也是）+ 老挝/印地/马来：Whisper 把中文（尤其外放、嘈杂时）听成英语/日语等别的语言时，以前一律算对方语言，
@@ -1072,12 +1077,16 @@ class SpeechRecognizer(
     }
 
     /** Cohere 的语言代码（阿拉伯语、英语，D-014L 起韩语、越南语）；其他模型不按语言区分 */
-    private fun cohereLang(lang: Lang?): String = when (lang) {
+    private fun cohereLang(lang: Lang?): String = lang?.let { com.offlinetranslator.app.lang.Langs.of(it).cohereLang } ?: when (lang) {
         Lang.EN -> "en"
         Lang.KO -> "ko"
         Lang.VI -> "vi"
-        else -> "ar"
+        // 12-29 同类排查：Cohere 必须指定语言（不指定 sherpa 直接不出字），以后哪种语言接 Cohere 忘了在模块里写 cohereLang，
+        // 也按它自己的代码传（Cohere 2.0 支持的 14 种），不再一律当阿拉伯语；不知道语种时才按阿拉伯语
+        else -> lang?.code?.takeIf { it in COHERE_LANGS } ?: "ar"
     }
+
+    private val COHERE_LANGS = setOf("en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko")
 
     /**
      * 识别器缓存的键：同一个模型包、语种参数不同要各建一份（sherpa 只能在建识别器时定语种，每段传 language 对 SenseVoice 不生效）。
@@ -1300,10 +1309,12 @@ class SpeechRecognizer(
         /**
          * D-001R 俄语 GigaAM 听到纯噪声爱出东西：40 段纯噪声 36 段出字，多是单个字母（«Д»«П.»）或背景电视里的英语。
          * 整段只有不到两个字母、或一半以上字母是拉丁字母，就当没听清；这样 36 段降到 11 段（tests/speech_e2e/app_chain.py ru_noise_only）。
+         * D-004R：GigaAM 把数字直接写成阿拉伯数字，念电话号码、钟点、房间号（«314-й кабинет»«14:00»«0233921839»）字母不到两个，
+         * 以前整句被当成噪声丢掉（俄语整链路 2024 句里这类整句空了十几句）。带数字、又没有拉丁字母的不算噪声（纯噪声 141 段没有出过数字）。
          */
         fun ruNoiseOnly(text: String): Boolean {
             val letters = text.filter { it.isLetter() }
-            if (letters.length <= 1) return true
+            if (letters.length <= 1) return text.none { it in '0'..'9' } || letters.any { it in 'a'..'z' || it in 'A'..'Z' }
             return letters.count { it in 'a'..'z' || it in 'A'..'Z' } * 2 > letters.length
         }
 
@@ -1382,10 +1393,20 @@ class SpeechRecognizer(
             val c = code.trim().lowercase()
             val mapped = when (c) {
                 "hi", "ur" -> Lang.HI
-                "ms", "id", "jw", "jv", "su" -> Lang.MS
+                // 12-29 印尼语：这一对里是印尼语就归印尼语（爪哇语、巽他语也归它）；马来语和印尼语同时选时各认各的代码
+                "ms" -> if (Lang.MS in pair || Lang.ID !in pair) Lang.MS else Lang.ID
+                "id", "jw", "jv", "su" -> if (Lang.ID in pair) Lang.ID else Lang.MS
+                // 菲律宾语：Whisper 的代码是 tl；宿务语等它没有单独代码
+                "tl", "fil" -> Lang.TL
                 "lo" -> Lang.LO
                 "th" -> if (Lang.TH in pair) Lang.TH else Lang.LO
                 "yue", "zh" -> Lang.ZH
+                // 12-29 西葡法德：Whisper 偶尔标成的近亲语种归回去（加利西亚语/加泰罗尼亚语、奥克语/布列塔尼语/海地克里奥尔语、卢森堡语/荷兰语等）；
+                // 这一对里本来就有那种语言时不归并（西语 + 葡语时 gl 两边都像，交给后面的规则）
+                "gl" -> if (Lang.PT in pair && Lang.ES !in pair) Lang.PT else if (Lang.ES in pair && Lang.PT !in pair) Lang.ES else null
+                "ca" -> if (Lang.ES in pair) Lang.ES else if (Lang.FR in pair) Lang.FR else null
+                "oc", "br", "ht" -> Lang.FR
+                "lb", "nl", "yi", "af" -> Lang.DE
                 else -> Lang.fromCode(c)
             }
             if (mapped != null && mapped in pair) return mapped
@@ -1405,6 +1426,12 @@ class SpeechRecognizer(
             Lang.HI -> setOf("hi", "ur")
             Lang.LO -> setOf("lo", "th", "km", "vi")
             Lang.MS -> setOf("ms", "id", "jw", "jv", "su")
+            Lang.ES -> setOf("es", "gl", "ca", "pt", "it")
+            Lang.PT -> setOf("pt", "gl", "es", "it")
+            Lang.FR -> setOf("fr", "oc", "br", "ht", "ca")
+            Lang.DE -> setOf("de", "lb", "nl", "yi", "af")
+            Lang.ID -> setOf("id", "ms", "jw", "jv", "su")
+            Lang.TL -> setOf("tl", "fil", "id", "ms", "jw")
             else -> setOf(l.code)
         }
 

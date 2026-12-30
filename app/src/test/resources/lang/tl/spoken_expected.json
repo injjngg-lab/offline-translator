@@ -1,0 +1,2038 @@
+[
+ {
+  "text": "Ang presyo ay 1,250 pesos, may 10% discount.",
+  "spoken": "Ang presyo ay isang libo dalawang daan at limampu pesos, may sampu porsiyento discount."
+ },
+ {
+  "text": "Aalis ang bus ng 7:40 sa Gate 12.",
+  "spoken": "Aalis ang bus ng alas-siyete kuwarenta sa Gate labindalawa."
+ },
+ {
+  "text": "Ang lagnat niya ay 38.5.",
+  "spoken": "Ang lagnat niya ay tatlumpu't walo punto lima."
+ },
+ {
+  "text": "Flight PR358 ng 6:30.",
+  "spoken": "Flight PR tatlo lima walo ng alas-sais y medya."
+ },
+ {
+  "text": "Tawagan mo ako sa 09171234567.",
+  "spoken": "Tawagan mo ako sa sero siyam isa pito isa dalawa tatlo apat lima anim pito."
+ },
+ {
+  "text": "May 2350 katao noong 2026.",
+  "spoken": "May dalawang libo tatlong daan at limampu katao noong dalawang libo at dalawampu't anim."
+ },
+ {
+  "text": "Kita tayo ng 1:00, 400 lang.",
+  "spoken": "Kita tayo ng ala-una, apat na raan lang."
+ },
+ {
+  "text": "₱1,500.50 ang kabuuan.",
+  "spoken": "₱isang libo at limang daan punto lima sero ang kabuuan."
+ },
+ {
+  "text": "Walang numero dito.",
+  "spoken": "Walang numero dito."
+ },
+ {
+  "text": "Kuwarto 1203 sa ika-12 palapag.",
+  "spoken": "Kuwarto isang libo dalawang daan at tatlo sa ika-labindalawa palapag."
+ },
+ {
+  "text": "Mga 1,000,000 o 2,000,000,000.",
+  "spoken": "Mga isang milyon o dalawang bilyon."
+ },
+ {
+  "text": "Sakay ka ng bus 11, 12, o 19.",
+  "spoken": "Sakay ka ng bus labing-isa, labindalawa, o labinsiyam."
+ },
+ {
+  "text": "Edad niya ay 100, 101, 110, 111, 999.",
+  "spoken": "Edad niya ay isang daan, isang daan at isa, isang daan at sampu, isang daan at labing-isa, siyam na raan at siyamnapu't siyam."
+ },
+ {
+  "text": "Bayad 1000, 1001, 2000, 10000, 21500.",
+  "spoken": "Bayad isang libo, isang libo at isa, dalawang libo, sampung libo, dalawampu't isang libo at limang daan."
+ },
+ {
+  "text": "12:15, 13:45, 0:05, 23:59, 9:21, 10:30.",
+  "spoken": "alas-dose kinse, ala-una kuwarenta'y singko, alas-dose singko, alas-onse singkuwenta'y nuwebe, alas-nuwebe bente uno, alas-diyes y medya."
+ },
+ {
+  "text": "0 degrees.",
+  "spoken": "sero degrees."
+ },
+ {
+  "text": "99999999999999 88888888888888% 7777777777777.5",
+  "spoken": "siyam siyam siyam siyam siyam siyam siyam siyam siyam siyam siyam siyam siyam siyam walo walo walo walo walo walo walo walo walo walo walo walo walo walo porsiyento pito pito pito pito pito pito pito pito pito pito pito pito pito punto lima"
+ },
+ {
+  "text": "Alas 4:00 ng hapon, 15 minuto na lang.",
+  "spoken": "alas-kuwatro ng hapon, labinlima minuto na lang."
+ },
+ {
+  "text": "May 20, 21, 30, 44, 99 piraso.",
+  "spoken": "May dalawampu, dalawampu't isa, tatlumpu, apatnapu't apat, siyamnapu't siyam piraso."
+ },
+ {
+  "n": 0,
+  "spoken": "sero"
+ },
+ {
+  "n": 1,
+  "spoken": "isa"
+ },
+ {
+  "n": 2,
+  "spoken": "dalawa"
+ },
+ {
+  "n": 3,
+  "spoken": "tatlo"
+ },
+ {
+  "n": 4,
+  "spoken": "apat"
+ },
+ {
+  "n": 5,
+  "spoken": "lima"
+ },
+ {
+  "n": 6,
+  "spoken": "anim"
+ },
+ {
+  "n": 7,
+  "spoken": "pito"
+ },
+ {
+  "n": 8,
+  "spoken": "walo"
+ },
+ {
+  "n": 9,
+  "spoken": "siyam"
+ },
+ {
+  "n": 10,
+  "spoken": "sampu"
+ },
+ {
+  "n": 11,
+  "spoken": "labing-isa"
+ },
+ {
+  "n": 12,
+  "spoken": "labindalawa"
+ },
+ {
+  "n": 13,
+  "spoken": "labintatlo"
+ },
+ {
+  "n": 14,
+  "spoken": "labing-apat"
+ },
+ {
+  "n": 15,
+  "spoken": "labinlima"
+ },
+ {
+  "n": 16,
+  "spoken": "labing-anim"
+ },
+ {
+  "n": 17,
+  "spoken": "labimpito"
+ },
+ {
+  "n": 18,
+  "spoken": "labingwalo"
+ },
+ {
+  "n": 19,
+  "spoken": "labinsiyam"
+ },
+ {
+  "n": 20,
+  "spoken": "dalawampu"
+ },
+ {
+  "n": 21,
+  "spoken": "dalawampu't isa"
+ },
+ {
+  "n": 22,
+  "spoken": "dalawampu't dalawa"
+ },
+ {
+  "n": 23,
+  "spoken": "dalawampu't tatlo"
+ },
+ {
+  "n": 24,
+  "spoken": "dalawampu't apat"
+ },
+ {
+  "n": 25,
+  "spoken": "dalawampu't lima"
+ },
+ {
+  "n": 26,
+  "spoken": "dalawampu't anim"
+ },
+ {
+  "n": 27,
+  "spoken": "dalawampu't pito"
+ },
+ {
+  "n": 28,
+  "spoken": "dalawampu't walo"
+ },
+ {
+  "n": 29,
+  "spoken": "dalawampu't siyam"
+ },
+ {
+  "n": 30,
+  "spoken": "tatlumpu"
+ },
+ {
+  "n": 31,
+  "spoken": "tatlumpu't isa"
+ },
+ {
+  "n": 32,
+  "spoken": "tatlumpu't dalawa"
+ },
+ {
+  "n": 33,
+  "spoken": "tatlumpu't tatlo"
+ },
+ {
+  "n": 34,
+  "spoken": "tatlumpu't apat"
+ },
+ {
+  "n": 35,
+  "spoken": "tatlumpu't lima"
+ },
+ {
+  "n": 36,
+  "spoken": "tatlumpu't anim"
+ },
+ {
+  "n": 37,
+  "spoken": "tatlumpu't pito"
+ },
+ {
+  "n": 38,
+  "spoken": "tatlumpu't walo"
+ },
+ {
+  "n": 39,
+  "spoken": "tatlumpu't siyam"
+ },
+ {
+  "n": 40,
+  "spoken": "apatnapu"
+ },
+ {
+  "n": 41,
+  "spoken": "apatnapu't isa"
+ },
+ {
+  "n": 42,
+  "spoken": "apatnapu't dalawa"
+ },
+ {
+  "n": 43,
+  "spoken": "apatnapu't tatlo"
+ },
+ {
+  "n": 44,
+  "spoken": "apatnapu't apat"
+ },
+ {
+  "n": 45,
+  "spoken": "apatnapu't lima"
+ },
+ {
+  "n": 46,
+  "spoken": "apatnapu't anim"
+ },
+ {
+  "n": 47,
+  "spoken": "apatnapu't pito"
+ },
+ {
+  "n": 48,
+  "spoken": "apatnapu't walo"
+ },
+ {
+  "n": 49,
+  "spoken": "apatnapu't siyam"
+ },
+ {
+  "n": 50,
+  "spoken": "limampu"
+ },
+ {
+  "n": 51,
+  "spoken": "limampu't isa"
+ },
+ {
+  "n": 52,
+  "spoken": "limampu't dalawa"
+ },
+ {
+  "n": 53,
+  "spoken": "limampu't tatlo"
+ },
+ {
+  "n": 54,
+  "spoken": "limampu't apat"
+ },
+ {
+  "n": 55,
+  "spoken": "limampu't lima"
+ },
+ {
+  "n": 56,
+  "spoken": "limampu't anim"
+ },
+ {
+  "n": 57,
+  "spoken": "limampu't pito"
+ },
+ {
+  "n": 58,
+  "spoken": "limampu't walo"
+ },
+ {
+  "n": 59,
+  "spoken": "limampu't siyam"
+ },
+ {
+  "n": 60,
+  "spoken": "animnapu"
+ },
+ {
+  "n": 61,
+  "spoken": "animnapu't isa"
+ },
+ {
+  "n": 62,
+  "spoken": "animnapu't dalawa"
+ },
+ {
+  "n": 63,
+  "spoken": "animnapu't tatlo"
+ },
+ {
+  "n": 64,
+  "spoken": "animnapu't apat"
+ },
+ {
+  "n": 65,
+  "spoken": "animnapu't lima"
+ },
+ {
+  "n": 66,
+  "spoken": "animnapu't anim"
+ },
+ {
+  "n": 67,
+  "spoken": "animnapu't pito"
+ },
+ {
+  "n": 68,
+  "spoken": "animnapu't walo"
+ },
+ {
+  "n": 69,
+  "spoken": "animnapu't siyam"
+ },
+ {
+  "n": 70,
+  "spoken": "pitumpu"
+ },
+ {
+  "n": 71,
+  "spoken": "pitumpu't isa"
+ },
+ {
+  "n": 72,
+  "spoken": "pitumpu't dalawa"
+ },
+ {
+  "n": 73,
+  "spoken": "pitumpu't tatlo"
+ },
+ {
+  "n": 74,
+  "spoken": "pitumpu't apat"
+ },
+ {
+  "n": 75,
+  "spoken": "pitumpu't lima"
+ },
+ {
+  "n": 76,
+  "spoken": "pitumpu't anim"
+ },
+ {
+  "n": 77,
+  "spoken": "pitumpu't pito"
+ },
+ {
+  "n": 78,
+  "spoken": "pitumpu't walo"
+ },
+ {
+  "n": 79,
+  "spoken": "pitumpu't siyam"
+ },
+ {
+  "n": 80,
+  "spoken": "walumpu"
+ },
+ {
+  "n": 81,
+  "spoken": "walumpu't isa"
+ },
+ {
+  "n": 82,
+  "spoken": "walumpu't dalawa"
+ },
+ {
+  "n": 83,
+  "spoken": "walumpu't tatlo"
+ },
+ {
+  "n": 84,
+  "spoken": "walumpu't apat"
+ },
+ {
+  "n": 85,
+  "spoken": "walumpu't lima"
+ },
+ {
+  "n": 86,
+  "spoken": "walumpu't anim"
+ },
+ {
+  "n": 87,
+  "spoken": "walumpu't pito"
+ },
+ {
+  "n": 88,
+  "spoken": "walumpu't walo"
+ },
+ {
+  "n": 89,
+  "spoken": "walumpu't siyam"
+ },
+ {
+  "n": 90,
+  "spoken": "siyamnapu"
+ },
+ {
+  "n": 91,
+  "spoken": "siyamnapu't isa"
+ },
+ {
+  "n": 92,
+  "spoken": "siyamnapu't dalawa"
+ },
+ {
+  "n": 93,
+  "spoken": "siyamnapu't tatlo"
+ },
+ {
+  "n": 94,
+  "spoken": "siyamnapu't apat"
+ },
+ {
+  "n": 95,
+  "spoken": "siyamnapu't lima"
+ },
+ {
+  "n": 96,
+  "spoken": "siyamnapu't anim"
+ },
+ {
+  "n": 97,
+  "spoken": "siyamnapu't pito"
+ },
+ {
+  "n": 98,
+  "spoken": "siyamnapu't walo"
+ },
+ {
+  "n": 99,
+  "spoken": "siyamnapu't siyam"
+ },
+ {
+  "n": 100,
+  "spoken": "isang daan"
+ },
+ {
+  "n": 101,
+  "spoken": "isang daan at isa"
+ },
+ {
+  "n": 102,
+  "spoken": "isang daan at dalawa"
+ },
+ {
+  "n": 103,
+  "spoken": "isang daan at tatlo"
+ },
+ {
+  "n": 104,
+  "spoken": "isang daan at apat"
+ },
+ {
+  "n": 105,
+  "spoken": "isang daan at lima"
+ },
+ {
+  "n": 106,
+  "spoken": "isang daan at anim"
+ },
+ {
+  "n": 107,
+  "spoken": "isang daan at pito"
+ },
+ {
+  "n": 108,
+  "spoken": "isang daan at walo"
+ },
+ {
+  "n": 109,
+  "spoken": "isang daan at siyam"
+ },
+ {
+  "n": 110,
+  "spoken": "isang daan at sampu"
+ },
+ {
+  "n": 111,
+  "spoken": "isang daan at labing-isa"
+ },
+ {
+  "n": 112,
+  "spoken": "isang daan at labindalawa"
+ },
+ {
+  "n": 113,
+  "spoken": "isang daan at labintatlo"
+ },
+ {
+  "n": 114,
+  "spoken": "isang daan at labing-apat"
+ },
+ {
+  "n": 115,
+  "spoken": "isang daan at labinlima"
+ },
+ {
+  "n": 116,
+  "spoken": "isang daan at labing-anim"
+ },
+ {
+  "n": 117,
+  "spoken": "isang daan at labimpito"
+ },
+ {
+  "n": 118,
+  "spoken": "isang daan at labingwalo"
+ },
+ {
+  "n": 119,
+  "spoken": "isang daan at labinsiyam"
+ },
+ {
+  "n": 120,
+  "spoken": "isang daan at dalawampu"
+ },
+ {
+  "n": 121,
+  "spoken": "isang daan at dalawampu't isa"
+ },
+ {
+  "n": 122,
+  "spoken": "isang daan at dalawampu't dalawa"
+ },
+ {
+  "n": 123,
+  "spoken": "isang daan at dalawampu't tatlo"
+ },
+ {
+  "n": 124,
+  "spoken": "isang daan at dalawampu't apat"
+ },
+ {
+  "n": 125,
+  "spoken": "isang daan at dalawampu't lima"
+ },
+ {
+  "n": 126,
+  "spoken": "isang daan at dalawampu't anim"
+ },
+ {
+  "n": 127,
+  "spoken": "isang daan at dalawampu't pito"
+ },
+ {
+  "n": 128,
+  "spoken": "isang daan at dalawampu't walo"
+ },
+ {
+  "n": 129,
+  "spoken": "isang daan at dalawampu't siyam"
+ },
+ {
+  "n": 130,
+  "spoken": "isang daan at tatlumpu"
+ },
+ {
+  "n": 199,
+  "spoken": "isang daan at siyamnapu't siyam"
+ },
+ {
+  "n": 200,
+  "spoken": "dalawang daan"
+ },
+ {
+  "n": 201,
+  "spoken": "dalawang daan at isa"
+ },
+ {
+  "n": 400,
+  "spoken": "apat na raan"
+ },
+ {
+  "n": 600,
+  "spoken": "anim na raan"
+ },
+ {
+  "n": 900,
+  "spoken": "siyam na raan"
+ },
+ {
+  "n": 999,
+  "spoken": "siyam na raan at siyamnapu't siyam"
+ },
+ {
+  "n": 1000,
+  "spoken": "isang libo"
+ },
+ {
+  "n": 1001,
+  "spoken": "isang libo at isa"
+ },
+ {
+  "n": 1100,
+  "spoken": "isang libo at isang daan"
+ },
+ {
+  "n": 1999,
+  "spoken": "isang libo siyam na raan at siyamnapu't siyam"
+ },
+ {
+  "n": 2000,
+  "spoken": "dalawang libo"
+ },
+ {
+  "n": 2026,
+  "spoken": "dalawang libo at dalawampu't anim"
+ },
+ {
+  "n": 4000,
+  "spoken": "apat na libo"
+ },
+ {
+  "n": 6000,
+  "spoken": "anim na libo"
+ },
+ {
+  "n": 10000,
+  "spoken": "sampung libo"
+ },
+ {
+  "n": 11000,
+  "spoken": "labing-isang libo"
+ },
+ {
+  "n": 15500,
+  "spoken": "labinlimang libo at limang daan"
+ },
+ {
+  "n": 99999,
+  "spoken": "siyamnapu't siyam na libo siyam na raan at siyamnapu't siyam"
+ },
+ {
+  "n": 100000,
+  "spoken": "isang daang libo"
+ },
+ {
+  "n": 111111,
+  "spoken": "isang daan at labing-isang libo isang daan at labing-isa"
+ },
+ {
+  "n": 1000000,
+  "spoken": "isang milyon"
+ },
+ {
+  "n": 1000001,
+  "spoken": "isang milyon at isa"
+ },
+ {
+  "n": 2500000,
+  "spoken": "dalawang milyon at limang daang libo"
+ },
+ {
+  "n": 999999999,
+  "spoken": "siyam na raan at siyamnapu't siyam na milyon siyam na raan at siyamnapu't siyam na libo siyam na raan at siyamnapu't siyam"
+ },
+ {
+  "n": 1000000000,
+  "spoken": "isang bilyon"
+ },
+ {
+  "n": 123456789012,
+  "spoken": "isang daan at dalawampu't tatlong bilyon apat na raan at limampu't anim na milyon pitong daan at walumpu't siyam na libo at labindalawa"
+ },
+ {
+  "n": 999999999999,
+  "spoken": "siyam na raan at siyamnapu't siyam na bilyon siyam na raan at siyamnapu't siyam na milyon siyam na raan at siyamnapu't siyam na libo siyam na raan at siyamnapu't siyam"
+ },
+ {
+  "n": 1000000000000,
+  "spoken": "isa sero sero sero sero sero sero sero sero sero sero sero sero"
+ },
+ {
+  "h": 0,
+  "m": 0,
+  "spoken": "alas-dose"
+ },
+ {
+  "h": 0,
+  "m": 1,
+  "spoken": "alas-dose uno"
+ },
+ {
+  "h": 0,
+  "m": 5,
+  "spoken": "alas-dose singko"
+ },
+ {
+  "h": 0,
+  "m": 10,
+  "spoken": "alas-dose diyes"
+ },
+ {
+  "h": 0,
+  "m": 15,
+  "spoken": "alas-dose kinse"
+ },
+ {
+  "h": 0,
+  "m": 20,
+  "spoken": "alas-dose bente"
+ },
+ {
+  "h": 0,
+  "m": 21,
+  "spoken": "alas-dose bente uno"
+ },
+ {
+  "h": 0,
+  "m": 30,
+  "spoken": "alas-dose y medya"
+ },
+ {
+  "h": 0,
+  "m": 35,
+  "spoken": "alas-dose trenta'y singko"
+ },
+ {
+  "h": 0,
+  "m": 45,
+  "spoken": "alas-dose kuwarenta'y singko"
+ },
+ {
+  "h": 0,
+  "m": 59,
+  "spoken": "alas-dose singkuwenta'y nuwebe"
+ },
+ {
+  "h": 1,
+  "m": 0,
+  "spoken": "ala-una"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "spoken": "ala-una uno"
+ },
+ {
+  "h": 1,
+  "m": 5,
+  "spoken": "ala-una singko"
+ },
+ {
+  "h": 1,
+  "m": 10,
+  "spoken": "ala-una diyes"
+ },
+ {
+  "h": 1,
+  "m": 15,
+  "spoken": "ala-una kinse"
+ },
+ {
+  "h": 1,
+  "m": 20,
+  "spoken": "ala-una bente"
+ },
+ {
+  "h": 1,
+  "m": 21,
+  "spoken": "ala-una bente uno"
+ },
+ {
+  "h": 1,
+  "m": 30,
+  "spoken": "ala-una y medya"
+ },
+ {
+  "h": 1,
+  "m": 35,
+  "spoken": "ala-una trenta'y singko"
+ },
+ {
+  "h": 1,
+  "m": 45,
+  "spoken": "ala-una kuwarenta'y singko"
+ },
+ {
+  "h": 1,
+  "m": 59,
+  "spoken": "ala-una singkuwenta'y nuwebe"
+ },
+ {
+  "h": 2,
+  "m": 0,
+  "spoken": "alas-dos"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "spoken": "alas-dos uno"
+ },
+ {
+  "h": 2,
+  "m": 5,
+  "spoken": "alas-dos singko"
+ },
+ {
+  "h": 2,
+  "m": 10,
+  "spoken": "alas-dos diyes"
+ },
+ {
+  "h": 2,
+  "m": 15,
+  "spoken": "alas-dos kinse"
+ },
+ {
+  "h": 2,
+  "m": 20,
+  "spoken": "alas-dos bente"
+ },
+ {
+  "h": 2,
+  "m": 21,
+  "spoken": "alas-dos bente uno"
+ },
+ {
+  "h": 2,
+  "m": 30,
+  "spoken": "alas-dos y medya"
+ },
+ {
+  "h": 2,
+  "m": 35,
+  "spoken": "alas-dos trenta'y singko"
+ },
+ {
+  "h": 2,
+  "m": 45,
+  "spoken": "alas-dos kuwarenta'y singko"
+ },
+ {
+  "h": 2,
+  "m": 59,
+  "spoken": "alas-dos singkuwenta'y nuwebe"
+ },
+ {
+  "h": 3,
+  "m": 0,
+  "spoken": "alas-tres"
+ },
+ {
+  "h": 3,
+  "m": 1,
+  "spoken": "alas-tres uno"
+ },
+ {
+  "h": 3,
+  "m": 5,
+  "spoken": "alas-tres singko"
+ },
+ {
+  "h": 3,
+  "m": 10,
+  "spoken": "alas-tres diyes"
+ },
+ {
+  "h": 3,
+  "m": 15,
+  "spoken": "alas-tres kinse"
+ },
+ {
+  "h": 3,
+  "m": 20,
+  "spoken": "alas-tres bente"
+ },
+ {
+  "h": 3,
+  "m": 21,
+  "spoken": "alas-tres bente uno"
+ },
+ {
+  "h": 3,
+  "m": 30,
+  "spoken": "alas-tres y medya"
+ },
+ {
+  "h": 3,
+  "m": 35,
+  "spoken": "alas-tres trenta'y singko"
+ },
+ {
+  "h": 3,
+  "m": 45,
+  "spoken": "alas-tres kuwarenta'y singko"
+ },
+ {
+  "h": 3,
+  "m": 59,
+  "spoken": "alas-tres singkuwenta'y nuwebe"
+ },
+ {
+  "h": 4,
+  "m": 0,
+  "spoken": "alas-kuwatro"
+ },
+ {
+  "h": 4,
+  "m": 1,
+  "spoken": "alas-kuwatro uno"
+ },
+ {
+  "h": 4,
+  "m": 5,
+  "spoken": "alas-kuwatro singko"
+ },
+ {
+  "h": 4,
+  "m": 10,
+  "spoken": "alas-kuwatro diyes"
+ },
+ {
+  "h": 4,
+  "m": 15,
+  "spoken": "alas-kuwatro kinse"
+ },
+ {
+  "h": 4,
+  "m": 20,
+  "spoken": "alas-kuwatro bente"
+ },
+ {
+  "h": 4,
+  "m": 21,
+  "spoken": "alas-kuwatro bente uno"
+ },
+ {
+  "h": 4,
+  "m": 30,
+  "spoken": "alas-kuwatro y medya"
+ },
+ {
+  "h": 4,
+  "m": 35,
+  "spoken": "alas-kuwatro trenta'y singko"
+ },
+ {
+  "h": 4,
+  "m": 45,
+  "spoken": "alas-kuwatro kuwarenta'y singko"
+ },
+ {
+  "h": 4,
+  "m": 59,
+  "spoken": "alas-kuwatro singkuwenta'y nuwebe"
+ },
+ {
+  "h": 5,
+  "m": 0,
+  "spoken": "alas-singko"
+ },
+ {
+  "h": 5,
+  "m": 1,
+  "spoken": "alas-singko uno"
+ },
+ {
+  "h": 5,
+  "m": 5,
+  "spoken": "alas-singko singko"
+ },
+ {
+  "h": 5,
+  "m": 10,
+  "spoken": "alas-singko diyes"
+ },
+ {
+  "h": 5,
+  "m": 15,
+  "spoken": "alas-singko kinse"
+ },
+ {
+  "h": 5,
+  "m": 20,
+  "spoken": "alas-singko bente"
+ },
+ {
+  "h": 5,
+  "m": 21,
+  "spoken": "alas-singko bente uno"
+ },
+ {
+  "h": 5,
+  "m": 30,
+  "spoken": "alas-singko y medya"
+ },
+ {
+  "h": 5,
+  "m": 35,
+  "spoken": "alas-singko trenta'y singko"
+ },
+ {
+  "h": 5,
+  "m": 45,
+  "spoken": "alas-singko kuwarenta'y singko"
+ },
+ {
+  "h": 5,
+  "m": 59,
+  "spoken": "alas-singko singkuwenta'y nuwebe"
+ },
+ {
+  "h": 6,
+  "m": 0,
+  "spoken": "alas-sais"
+ },
+ {
+  "h": 6,
+  "m": 1,
+  "spoken": "alas-sais uno"
+ },
+ {
+  "h": 6,
+  "m": 5,
+  "spoken": "alas-sais singko"
+ },
+ {
+  "h": 6,
+  "m": 10,
+  "spoken": "alas-sais diyes"
+ },
+ {
+  "h": 6,
+  "m": 15,
+  "spoken": "alas-sais kinse"
+ },
+ {
+  "h": 6,
+  "m": 20,
+  "spoken": "alas-sais bente"
+ },
+ {
+  "h": 6,
+  "m": 21,
+  "spoken": "alas-sais bente uno"
+ },
+ {
+  "h": 6,
+  "m": 30,
+  "spoken": "alas-sais y medya"
+ },
+ {
+  "h": 6,
+  "m": 35,
+  "spoken": "alas-sais trenta'y singko"
+ },
+ {
+  "h": 6,
+  "m": 45,
+  "spoken": "alas-sais kuwarenta'y singko"
+ },
+ {
+  "h": 6,
+  "m": 59,
+  "spoken": "alas-sais singkuwenta'y nuwebe"
+ },
+ {
+  "h": 7,
+  "m": 0,
+  "spoken": "alas-siyete"
+ },
+ {
+  "h": 7,
+  "m": 1,
+  "spoken": "alas-siyete uno"
+ },
+ {
+  "h": 7,
+  "m": 5,
+  "spoken": "alas-siyete singko"
+ },
+ {
+  "h": 7,
+  "m": 10,
+  "spoken": "alas-siyete diyes"
+ },
+ {
+  "h": 7,
+  "m": 15,
+  "spoken": "alas-siyete kinse"
+ },
+ {
+  "h": 7,
+  "m": 20,
+  "spoken": "alas-siyete bente"
+ },
+ {
+  "h": 7,
+  "m": 21,
+  "spoken": "alas-siyete bente uno"
+ },
+ {
+  "h": 7,
+  "m": 30,
+  "spoken": "alas-siyete y medya"
+ },
+ {
+  "h": 7,
+  "m": 35,
+  "spoken": "alas-siyete trenta'y singko"
+ },
+ {
+  "h": 7,
+  "m": 45,
+  "spoken": "alas-siyete kuwarenta'y singko"
+ },
+ {
+  "h": 7,
+  "m": 59,
+  "spoken": "alas-siyete singkuwenta'y nuwebe"
+ },
+ {
+  "h": 8,
+  "m": 0,
+  "spoken": "alas-otso"
+ },
+ {
+  "h": 8,
+  "m": 1,
+  "spoken": "alas-otso uno"
+ },
+ {
+  "h": 8,
+  "m": 5,
+  "spoken": "alas-otso singko"
+ },
+ {
+  "h": 8,
+  "m": 10,
+  "spoken": "alas-otso diyes"
+ },
+ {
+  "h": 8,
+  "m": 15,
+  "spoken": "alas-otso kinse"
+ },
+ {
+  "h": 8,
+  "m": 20,
+  "spoken": "alas-otso bente"
+ },
+ {
+  "h": 8,
+  "m": 21,
+  "spoken": "alas-otso bente uno"
+ },
+ {
+  "h": 8,
+  "m": 30,
+  "spoken": "alas-otso y medya"
+ },
+ {
+  "h": 8,
+  "m": 35,
+  "spoken": "alas-otso trenta'y singko"
+ },
+ {
+  "h": 8,
+  "m": 45,
+  "spoken": "alas-otso kuwarenta'y singko"
+ },
+ {
+  "h": 8,
+  "m": 59,
+  "spoken": "alas-otso singkuwenta'y nuwebe"
+ },
+ {
+  "h": 9,
+  "m": 0,
+  "spoken": "alas-nuwebe"
+ },
+ {
+  "h": 9,
+  "m": 1,
+  "spoken": "alas-nuwebe uno"
+ },
+ {
+  "h": 9,
+  "m": 5,
+  "spoken": "alas-nuwebe singko"
+ },
+ {
+  "h": 9,
+  "m": 10,
+  "spoken": "alas-nuwebe diyes"
+ },
+ {
+  "h": 9,
+  "m": 15,
+  "spoken": "alas-nuwebe kinse"
+ },
+ {
+  "h": 9,
+  "m": 20,
+  "spoken": "alas-nuwebe bente"
+ },
+ {
+  "h": 9,
+  "m": 21,
+  "spoken": "alas-nuwebe bente uno"
+ },
+ {
+  "h": 9,
+  "m": 30,
+  "spoken": "alas-nuwebe y medya"
+ },
+ {
+  "h": 9,
+  "m": 35,
+  "spoken": "alas-nuwebe trenta'y singko"
+ },
+ {
+  "h": 9,
+  "m": 45,
+  "spoken": "alas-nuwebe kuwarenta'y singko"
+ },
+ {
+  "h": 9,
+  "m": 59,
+  "spoken": "alas-nuwebe singkuwenta'y nuwebe"
+ },
+ {
+  "h": 10,
+  "m": 0,
+  "spoken": "alas-diyes"
+ },
+ {
+  "h": 10,
+  "m": 1,
+  "spoken": "alas-diyes uno"
+ },
+ {
+  "h": 10,
+  "m": 5,
+  "spoken": "alas-diyes singko"
+ },
+ {
+  "h": 10,
+  "m": 10,
+  "spoken": "alas-diyes diyes"
+ },
+ {
+  "h": 10,
+  "m": 15,
+  "spoken": "alas-diyes kinse"
+ },
+ {
+  "h": 10,
+  "m": 20,
+  "spoken": "alas-diyes bente"
+ },
+ {
+  "h": 10,
+  "m": 21,
+  "spoken": "alas-diyes bente uno"
+ },
+ {
+  "h": 10,
+  "m": 30,
+  "spoken": "alas-diyes y medya"
+ },
+ {
+  "h": 10,
+  "m": 35,
+  "spoken": "alas-diyes trenta'y singko"
+ },
+ {
+  "h": 10,
+  "m": 45,
+  "spoken": "alas-diyes kuwarenta'y singko"
+ },
+ {
+  "h": 10,
+  "m": 59,
+  "spoken": "alas-diyes singkuwenta'y nuwebe"
+ },
+ {
+  "h": 11,
+  "m": 0,
+  "spoken": "alas-onse"
+ },
+ {
+  "h": 11,
+  "m": 1,
+  "spoken": "alas-onse uno"
+ },
+ {
+  "h": 11,
+  "m": 5,
+  "spoken": "alas-onse singko"
+ },
+ {
+  "h": 11,
+  "m": 10,
+  "spoken": "alas-onse diyes"
+ },
+ {
+  "h": 11,
+  "m": 15,
+  "spoken": "alas-onse kinse"
+ },
+ {
+  "h": 11,
+  "m": 20,
+  "spoken": "alas-onse bente"
+ },
+ {
+  "h": 11,
+  "m": 21,
+  "spoken": "alas-onse bente uno"
+ },
+ {
+  "h": 11,
+  "m": 30,
+  "spoken": "alas-onse y medya"
+ },
+ {
+  "h": 11,
+  "m": 35,
+  "spoken": "alas-onse trenta'y singko"
+ },
+ {
+  "h": 11,
+  "m": 45,
+  "spoken": "alas-onse kuwarenta'y singko"
+ },
+ {
+  "h": 11,
+  "m": 59,
+  "spoken": "alas-onse singkuwenta'y nuwebe"
+ },
+ {
+  "h": 12,
+  "m": 0,
+  "spoken": "alas-dose"
+ },
+ {
+  "h": 12,
+  "m": 1,
+  "spoken": "alas-dose uno"
+ },
+ {
+  "h": 12,
+  "m": 5,
+  "spoken": "alas-dose singko"
+ },
+ {
+  "h": 12,
+  "m": 10,
+  "spoken": "alas-dose diyes"
+ },
+ {
+  "h": 12,
+  "m": 15,
+  "spoken": "alas-dose kinse"
+ },
+ {
+  "h": 12,
+  "m": 20,
+  "spoken": "alas-dose bente"
+ },
+ {
+  "h": 12,
+  "m": 21,
+  "spoken": "alas-dose bente uno"
+ },
+ {
+  "h": 12,
+  "m": 30,
+  "spoken": "alas-dose y medya"
+ },
+ {
+  "h": 12,
+  "m": 35,
+  "spoken": "alas-dose trenta'y singko"
+ },
+ {
+  "h": 12,
+  "m": 45,
+  "spoken": "alas-dose kuwarenta'y singko"
+ },
+ {
+  "h": 12,
+  "m": 59,
+  "spoken": "alas-dose singkuwenta'y nuwebe"
+ },
+ {
+  "h": 13,
+  "m": 0,
+  "spoken": "ala-una"
+ },
+ {
+  "h": 13,
+  "m": 1,
+  "spoken": "ala-una uno"
+ },
+ {
+  "h": 13,
+  "m": 5,
+  "spoken": "ala-una singko"
+ },
+ {
+  "h": 13,
+  "m": 10,
+  "spoken": "ala-una diyes"
+ },
+ {
+  "h": 13,
+  "m": 15,
+  "spoken": "ala-una kinse"
+ },
+ {
+  "h": 13,
+  "m": 20,
+  "spoken": "ala-una bente"
+ },
+ {
+  "h": 13,
+  "m": 21,
+  "spoken": "ala-una bente uno"
+ },
+ {
+  "h": 13,
+  "m": 30,
+  "spoken": "ala-una y medya"
+ },
+ {
+  "h": 13,
+  "m": 35,
+  "spoken": "ala-una trenta'y singko"
+ },
+ {
+  "h": 13,
+  "m": 45,
+  "spoken": "ala-una kuwarenta'y singko"
+ },
+ {
+  "h": 13,
+  "m": 59,
+  "spoken": "ala-una singkuwenta'y nuwebe"
+ },
+ {
+  "h": 14,
+  "m": 0,
+  "spoken": "alas-dos"
+ },
+ {
+  "h": 14,
+  "m": 1,
+  "spoken": "alas-dos uno"
+ },
+ {
+  "h": 14,
+  "m": 5,
+  "spoken": "alas-dos singko"
+ },
+ {
+  "h": 14,
+  "m": 10,
+  "spoken": "alas-dos diyes"
+ },
+ {
+  "h": 14,
+  "m": 15,
+  "spoken": "alas-dos kinse"
+ },
+ {
+  "h": 14,
+  "m": 20,
+  "spoken": "alas-dos bente"
+ },
+ {
+  "h": 14,
+  "m": 21,
+  "spoken": "alas-dos bente uno"
+ },
+ {
+  "h": 14,
+  "m": 30,
+  "spoken": "alas-dos y medya"
+ },
+ {
+  "h": 14,
+  "m": 35,
+  "spoken": "alas-dos trenta'y singko"
+ },
+ {
+  "h": 14,
+  "m": 45,
+  "spoken": "alas-dos kuwarenta'y singko"
+ },
+ {
+  "h": 14,
+  "m": 59,
+  "spoken": "alas-dos singkuwenta'y nuwebe"
+ },
+ {
+  "h": 15,
+  "m": 0,
+  "spoken": "alas-tres"
+ },
+ {
+  "h": 15,
+  "m": 1,
+  "spoken": "alas-tres uno"
+ },
+ {
+  "h": 15,
+  "m": 5,
+  "spoken": "alas-tres singko"
+ },
+ {
+  "h": 15,
+  "m": 10,
+  "spoken": "alas-tres diyes"
+ },
+ {
+  "h": 15,
+  "m": 15,
+  "spoken": "alas-tres kinse"
+ },
+ {
+  "h": 15,
+  "m": 20,
+  "spoken": "alas-tres bente"
+ },
+ {
+  "h": 15,
+  "m": 21,
+  "spoken": "alas-tres bente uno"
+ },
+ {
+  "h": 15,
+  "m": 30,
+  "spoken": "alas-tres y medya"
+ },
+ {
+  "h": 15,
+  "m": 35,
+  "spoken": "alas-tres trenta'y singko"
+ },
+ {
+  "h": 15,
+  "m": 45,
+  "spoken": "alas-tres kuwarenta'y singko"
+ },
+ {
+  "h": 15,
+  "m": 59,
+  "spoken": "alas-tres singkuwenta'y nuwebe"
+ },
+ {
+  "h": 16,
+  "m": 0,
+  "spoken": "alas-kuwatro"
+ },
+ {
+  "h": 16,
+  "m": 1,
+  "spoken": "alas-kuwatro uno"
+ },
+ {
+  "h": 16,
+  "m": 5,
+  "spoken": "alas-kuwatro singko"
+ },
+ {
+  "h": 16,
+  "m": 10,
+  "spoken": "alas-kuwatro diyes"
+ },
+ {
+  "h": 16,
+  "m": 15,
+  "spoken": "alas-kuwatro kinse"
+ },
+ {
+  "h": 16,
+  "m": 20,
+  "spoken": "alas-kuwatro bente"
+ },
+ {
+  "h": 16,
+  "m": 21,
+  "spoken": "alas-kuwatro bente uno"
+ },
+ {
+  "h": 16,
+  "m": 30,
+  "spoken": "alas-kuwatro y medya"
+ },
+ {
+  "h": 16,
+  "m": 35,
+  "spoken": "alas-kuwatro trenta'y singko"
+ },
+ {
+  "h": 16,
+  "m": 45,
+  "spoken": "alas-kuwatro kuwarenta'y singko"
+ },
+ {
+  "h": 16,
+  "m": 59,
+  "spoken": "alas-kuwatro singkuwenta'y nuwebe"
+ },
+ {
+  "h": 17,
+  "m": 0,
+  "spoken": "alas-singko"
+ },
+ {
+  "h": 17,
+  "m": 1,
+  "spoken": "alas-singko uno"
+ },
+ {
+  "h": 17,
+  "m": 5,
+  "spoken": "alas-singko singko"
+ },
+ {
+  "h": 17,
+  "m": 10,
+  "spoken": "alas-singko diyes"
+ },
+ {
+  "h": 17,
+  "m": 15,
+  "spoken": "alas-singko kinse"
+ },
+ {
+  "h": 17,
+  "m": 20,
+  "spoken": "alas-singko bente"
+ },
+ {
+  "h": 17,
+  "m": 21,
+  "spoken": "alas-singko bente uno"
+ },
+ {
+  "h": 17,
+  "m": 30,
+  "spoken": "alas-singko y medya"
+ },
+ {
+  "h": 17,
+  "m": 35,
+  "spoken": "alas-singko trenta'y singko"
+ },
+ {
+  "h": 17,
+  "m": 45,
+  "spoken": "alas-singko kuwarenta'y singko"
+ },
+ {
+  "h": 17,
+  "m": 59,
+  "spoken": "alas-singko singkuwenta'y nuwebe"
+ },
+ {
+  "h": 18,
+  "m": 0,
+  "spoken": "alas-sais"
+ },
+ {
+  "h": 18,
+  "m": 1,
+  "spoken": "alas-sais uno"
+ },
+ {
+  "h": 18,
+  "m": 5,
+  "spoken": "alas-sais singko"
+ },
+ {
+  "h": 18,
+  "m": 10,
+  "spoken": "alas-sais diyes"
+ },
+ {
+  "h": 18,
+  "m": 15,
+  "spoken": "alas-sais kinse"
+ },
+ {
+  "h": 18,
+  "m": 20,
+  "spoken": "alas-sais bente"
+ },
+ {
+  "h": 18,
+  "m": 21,
+  "spoken": "alas-sais bente uno"
+ },
+ {
+  "h": 18,
+  "m": 30,
+  "spoken": "alas-sais y medya"
+ },
+ {
+  "h": 18,
+  "m": 35,
+  "spoken": "alas-sais trenta'y singko"
+ },
+ {
+  "h": 18,
+  "m": 45,
+  "spoken": "alas-sais kuwarenta'y singko"
+ },
+ {
+  "h": 18,
+  "m": 59,
+  "spoken": "alas-sais singkuwenta'y nuwebe"
+ },
+ {
+  "h": 19,
+  "m": 0,
+  "spoken": "alas-siyete"
+ },
+ {
+  "h": 19,
+  "m": 1,
+  "spoken": "alas-siyete uno"
+ },
+ {
+  "h": 19,
+  "m": 5,
+  "spoken": "alas-siyete singko"
+ },
+ {
+  "h": 19,
+  "m": 10,
+  "spoken": "alas-siyete diyes"
+ },
+ {
+  "h": 19,
+  "m": 15,
+  "spoken": "alas-siyete kinse"
+ },
+ {
+  "h": 19,
+  "m": 20,
+  "spoken": "alas-siyete bente"
+ },
+ {
+  "h": 19,
+  "m": 21,
+  "spoken": "alas-siyete bente uno"
+ },
+ {
+  "h": 19,
+  "m": 30,
+  "spoken": "alas-siyete y medya"
+ },
+ {
+  "h": 19,
+  "m": 35,
+  "spoken": "alas-siyete trenta'y singko"
+ },
+ {
+  "h": 19,
+  "m": 45,
+  "spoken": "alas-siyete kuwarenta'y singko"
+ },
+ {
+  "h": 19,
+  "m": 59,
+  "spoken": "alas-siyete singkuwenta'y nuwebe"
+ },
+ {
+  "h": 20,
+  "m": 0,
+  "spoken": "alas-otso"
+ },
+ {
+  "h": 20,
+  "m": 1,
+  "spoken": "alas-otso uno"
+ },
+ {
+  "h": 20,
+  "m": 5,
+  "spoken": "alas-otso singko"
+ },
+ {
+  "h": 20,
+  "m": 10,
+  "spoken": "alas-otso diyes"
+ },
+ {
+  "h": 20,
+  "m": 15,
+  "spoken": "alas-otso kinse"
+ },
+ {
+  "h": 20,
+  "m": 20,
+  "spoken": "alas-otso bente"
+ },
+ {
+  "h": 20,
+  "m": 21,
+  "spoken": "alas-otso bente uno"
+ },
+ {
+  "h": 20,
+  "m": 30,
+  "spoken": "alas-otso y medya"
+ },
+ {
+  "h": 20,
+  "m": 35,
+  "spoken": "alas-otso trenta'y singko"
+ },
+ {
+  "h": 20,
+  "m": 45,
+  "spoken": "alas-otso kuwarenta'y singko"
+ },
+ {
+  "h": 20,
+  "m": 59,
+  "spoken": "alas-otso singkuwenta'y nuwebe"
+ },
+ {
+  "h": 21,
+  "m": 0,
+  "spoken": "alas-nuwebe"
+ },
+ {
+  "h": 21,
+  "m": 1,
+  "spoken": "alas-nuwebe uno"
+ },
+ {
+  "h": 21,
+  "m": 5,
+  "spoken": "alas-nuwebe singko"
+ },
+ {
+  "h": 21,
+  "m": 10,
+  "spoken": "alas-nuwebe diyes"
+ },
+ {
+  "h": 21,
+  "m": 15,
+  "spoken": "alas-nuwebe kinse"
+ },
+ {
+  "h": 21,
+  "m": 20,
+  "spoken": "alas-nuwebe bente"
+ },
+ {
+  "h": 21,
+  "m": 21,
+  "spoken": "alas-nuwebe bente uno"
+ },
+ {
+  "h": 21,
+  "m": 30,
+  "spoken": "alas-nuwebe y medya"
+ },
+ {
+  "h": 21,
+  "m": 35,
+  "spoken": "alas-nuwebe trenta'y singko"
+ },
+ {
+  "h": 21,
+  "m": 45,
+  "spoken": "alas-nuwebe kuwarenta'y singko"
+ },
+ {
+  "h": 21,
+  "m": 59,
+  "spoken": "alas-nuwebe singkuwenta'y nuwebe"
+ },
+ {
+  "h": 22,
+  "m": 0,
+  "spoken": "alas-diyes"
+ },
+ {
+  "h": 22,
+  "m": 1,
+  "spoken": "alas-diyes uno"
+ },
+ {
+  "h": 22,
+  "m": 5,
+  "spoken": "alas-diyes singko"
+ },
+ {
+  "h": 22,
+  "m": 10,
+  "spoken": "alas-diyes diyes"
+ },
+ {
+  "h": 22,
+  "m": 15,
+  "spoken": "alas-diyes kinse"
+ },
+ {
+  "h": 22,
+  "m": 20,
+  "spoken": "alas-diyes bente"
+ },
+ {
+  "h": 22,
+  "m": 21,
+  "spoken": "alas-diyes bente uno"
+ },
+ {
+  "h": 22,
+  "m": 30,
+  "spoken": "alas-diyes y medya"
+ },
+ {
+  "h": 22,
+  "m": 35,
+  "spoken": "alas-diyes trenta'y singko"
+ },
+ {
+  "h": 22,
+  "m": 45,
+  "spoken": "alas-diyes kuwarenta'y singko"
+ },
+ {
+  "h": 22,
+  "m": 59,
+  "spoken": "alas-diyes singkuwenta'y nuwebe"
+ },
+ {
+  "h": 23,
+  "m": 0,
+  "spoken": "alas-onse"
+ },
+ {
+  "h": 23,
+  "m": 1,
+  "spoken": "alas-onse uno"
+ },
+ {
+  "h": 23,
+  "m": 5,
+  "spoken": "alas-onse singko"
+ },
+ {
+  "h": 23,
+  "m": 10,
+  "spoken": "alas-onse diyes"
+ },
+ {
+  "h": 23,
+  "m": 15,
+  "spoken": "alas-onse kinse"
+ },
+ {
+  "h": 23,
+  "m": 20,
+  "spoken": "alas-onse bente"
+ },
+ {
+  "h": 23,
+  "m": 21,
+  "spoken": "alas-onse bente uno"
+ },
+ {
+  "h": 23,
+  "m": 30,
+  "spoken": "alas-onse y medya"
+ },
+ {
+  "h": 23,
+  "m": 35,
+  "spoken": "alas-onse trenta'y singko"
+ },
+ {
+  "h": 23,
+  "m": 45,
+  "spoken": "alas-onse kuwarenta'y singko"
+ },
+ {
+  "h": 23,
+  "m": 59,
+  "spoken": "alas-onse singkuwenta'y nuwebe"
+ }
+]
