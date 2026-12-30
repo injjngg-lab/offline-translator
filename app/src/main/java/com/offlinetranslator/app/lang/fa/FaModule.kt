@@ -32,7 +32,7 @@ object FaModule : LangModule {
     /** 否定词：نه、نیست…、هیچ…、نمی…（现在时否定）、نباید、ن 开头的常用否定动词 */
     override val negation = Regex("(?<![\\p{L}\\p{M}])(?:نه|نیست\\p{L}*|هیچ\\p{L}*|نمی[\\u200C ]?\\p{L}+|نباید|نکن\\p{L}*|ندار\\p{L}*|نخواه\\p{L}*|نشد\\p{L}*|نبود\\p{L}*)(?![\\p{L}\\p{M}])")
 
-    override val warmSample get() = "سلام"
+    override val greeting: String? get() = "سلام"
 
     /** 朗读：MMS 波斯语（Supertonic 3 没有波斯语）；数字先写成读法（MMS 遇到数字不念） */
     override fun ttsPack() = ModelCatalog.TTS_FA_MMS

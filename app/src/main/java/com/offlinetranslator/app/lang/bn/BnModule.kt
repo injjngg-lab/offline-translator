@@ -25,7 +25,7 @@ object BnModule : LangModule {
     /** 否定词：না、নয়、নেই、নাই、নি、কখনো（都是单独的词） */
     override val negation = Regex("(?<![\\p{L}\\p{M}])(?:না|নয়|নয়|নেই|নাই|নি|কখনো|কখনও)(?![\\p{L}\\p{M}])")
 
-    override val warmSample get() = "নমস্কার"
+    override val greeting: String? get() = "নমস্কার"
 
     /** 朗读：MMS 孟加拉语（回听 31.5%，coqui 女声 34.5%）；数字先写成读法（MMS 遇到数字不念） */
     override fun ttsPack() = ModelCatalog.TTS_BN_MMS

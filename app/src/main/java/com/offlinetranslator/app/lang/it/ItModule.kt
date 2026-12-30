@@ -22,7 +22,7 @@ object ItModule : LangModule {
     /** 否定词（non、né、mai、niente、nessuno、nulla、neanche、nemmeno、neppure） */
     override val negation = Regex("(?<![\\p{L}\\p{M}])(?:non|né|mai|niente|nessun[oa]?|nulla|neanche|nemmeno|neppure)(?![\\p{L}\\p{M}])", RegexOption.IGNORE_CASE)
 
-    override val warmSample get() = "Ciao"
+    override val greeting: String? get() = "Ciao"
 
     /** 朗读用 App 已有的 Supertonic 3（意大利语回听 3.3%），数字先写成读法 */
     override fun ttsPack() = ModelCatalog.TTS_SUPERTONIC
