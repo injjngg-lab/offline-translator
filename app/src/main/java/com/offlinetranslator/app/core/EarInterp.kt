@@ -49,6 +49,12 @@ class EarFollow(
     private class Pos(var src: String = "", var at: Int = -1, var paraSrc: String = "", var tr: String = "", val seen: ArrayList<LongArray> = ArrayList())
 
     private val pos = HashMap<Long, Pos>()
+    /**
+     * 上一条消息定下来时，念过的草稿原文比它最后的正文还多出来的那截（投影）：草稿挂在旧气泡后面念过，切段后这截话进了新气泡。
+     * 新气泡开头对得上就记成念过（12-30 模拟器耳机同传：几乎每段先按草稿念一遍、零点几秒后新气泡出来又整句念一遍，念出字数 169%）
+     */
+    private var spill = ""
+    private val spilled = HashSet<Long>()
     private val lastSeen = HashMap<Long, String>()
     private val said = HashMap<Long, StringBuilder>()
 
@@ -84,6 +90,7 @@ class EarFollow(
     private fun follow(it: Item, out: MutableList<String>): Boolean {
         val parts = it.parts()
         if (parts.all { p -> p.translation.isBlank() }) return it.final
+        val fresh = !pos.containsKey(it.id)
         val p = pos.getOrPut(it.id) { Pos() }
         // 原文拼起来，每小段在里面的范围（按投影：只算字母数字，大小写不分）
         val srcAll = StringBuilder()
@@ -94,7 +101,9 @@ class EarFollow(
             ranges += a until srcAll.length
         }
         val S = srcAll.toString()
+        if (fresh && spill.isNotEmpty()) { p.src = S.substring(0, spillIn(spill, S)); spill = "" }
         val donePos = alignSrc(p.src, S)
+        if (it.final && p.src.length > S.length && spilled.add(it.id)) spill = leftover(p.src, S)
         // 哪些译文字是稳的：连着两次一样、又不在淡色尾巴里（定下来了就全稳）
         val joined = parts.joinToString(SEP) { q -> q.translation }
         val prev = lastSeen[it.id]
@@ -243,6 +252,23 @@ class EarFollow(
             idx = t.indexOf(tail, idx + 1)
         }
         return if (best >= 0) best + anchor else -1
+    }
+
+    /** 念过的原文 [old] 比这条消息最后的原文 [new] 多出来的那截（[new] 在 [old] 里找得到结尾才算）；没有就空 */
+    private fun leftover(old: String, new: String): String {
+        if (old.startsWith(new)) return old.substring(new.length)
+        if (new.length < COVERED_TAIL) return ""
+        val at = old.indexOf(new.substring(new.length - COVERED_TAIL), maxOf(0, new.length - COVERED_TAIL - COVERED_SLACK))
+        return if (at >= 0 && at + COVERED_TAIL <= new.length + COVERED_SLACK) old.substring(at + COVERED_TAIL) else ""
+    }
+
+    /** 上一条多念出来的原文 [spill] 在新消息原文 [s] 开头念到哪（结尾几个字在开头附近找得到才算，找不到 0，宁可重念不漏） */
+    private fun spillIn(spill: String, s: String): Int {
+        if (s.startsWith(spill)) return spill.length
+        val k = minOf(spill.length, if (srcTight(spill)) 4 else 10)
+        if (k < 3) return 0
+        val at = s.indexOf(spill.substring(spill.length - k))
+        return if (at >= 0 && at + k <= spill.length + COVERED_SLACK) at + k else 0
     }
 
     /** 念过的原文 [old] 在新原文 [new]（都是投影）里念到哪 */
