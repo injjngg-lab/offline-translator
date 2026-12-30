@@ -178,6 +178,14 @@ class EarFollow(
                 p.src = S.substring(0, maxOf(a + saidUpTo(q.source), donePos).coerceAtMost(S.length))
                 return false
             }
+            // 正文还在流式翻译、但这一截译文已经念到句末标点（一整句念完了）：原文记到最后一个句末标点，
+            // 准确版换上来、译文换了说法时只补没念过的那截原文。原来记在这段开头，整句又念一遍（12-30 模拟器 144%：
+            // 先念“于是，部落首领叫来了那个男孩。”，接着整段准确版“部落首领叫来了那个男孩，并送给他50块硬币。”从头再念）。
+            // 停在逗号上的半截照旧不算念过（见 [Item.streaming]）
+            if (reached >= tr.length && tr.trimEnd().lastOrNull()?.let { c -> c in SENTENCE_ENDS } == true) {
+                p.src = S.substring(0, maxOf(a + saidUpTo(q.source), donePos).coerceAtMost(S.length))
+                return false
+            }
             // 没念完：原文进度不往回退（后面可能有草稿时已经念过的小段，别再念一遍）
             p.src = S.substring(0, maxOf(a, donePos))
             return false
