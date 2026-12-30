@@ -182,19 +182,8 @@
 # 候选：现用混元 1.8B（带上文）/ 7B 去审查、VoxNexus 小模型、小米 MiLMMT-4B、TranslateGemma-4B、字节 Seed-X-PPO-7B、
 # Sber GigaChat3.1-10B-A1.8B（俄语本土，MoE 每词只算 1.8B）。只有混元 7B 有去审查版。贪心。
 # label=ru1（云端运行 51985743478）
-# label=ru1s
-# data=all
-# langs=ru
-# cfgs=hf-Seed-X-PPO-7Bg:120:seedx
-
-
-# nl1（12-30 第一拨再扩充语言 土耳其/意大利/波斯/孟加拉/乌尔都，翻译简单测试）：data=all = FLEURS 人工参考（新闻百科句）
-# + OpenSubtitles 字幕对照（subs_<语言>.jsonl，普通 300 句，参考是字幕译文、偏松，看意思）。两个方向各集最多 150 句。
-# 候选：App 标准档混元 1.8B、高质量档候选混元 7B 去审查版（R36）、小米 MiLMMT-46-4B（官方 46 语含这五种）、VoxNexus 快模型（看支不支持）。贪心、不带上文。
-# 低优先（用户 12-30：这些语言排在现有十六种之后）：par=2 少占云端任务位
-# label=nl1（云端运行 52619745232；VoxNexus 4 个作业因语言代码表缺这几种失败，下面 nl1v 补跑）
-label=nl1v
+label=ru1s
 data=all
-langs=tr,it,fa,bn,ur
-par=2
-cfgs=vnx-0.6bg:150:base
+langs=ru
+cfgs=hf-Seed-X-PPO-7Bg:120:seedx
+
