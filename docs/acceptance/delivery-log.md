@@ -113,7 +113,7 @@
 - 通过条件：模拟器英语“开口后出原文”回到 2 秒以内（普通机器）；G-unit、G-device 过。
 - 必须过的门禁：G-unit、G-device、G-model、G-asrfix、G-perf、G-speech-e2e、G-apk、G-realdevice
 - 本轮提速（R29）：英语按住说话第一个字，目标 2.8 → 1.7 秒（等模拟器量）。
-- 证据：核心代码能编过；记录 test-records/vad-bench/2026-12-30-en-first-word.json。云端（待补）。
+- 证据：核心代码能编过；记录 test-records/vad-bench/2026-12-30-en-first-word.json。云端运行 52758016105（第十五批，提交 286ccac9）：编译和单元测试、模拟器、真实模型、快速档翻译回归全过；已随合并提交 66eb58f3 进主开发分支。模拟器英语“开口后出原文”1.7 秒（单独跑和整批各一次）。
 - **待真机确认**：刚打开软件，英语按住说话，第一个字是不是一两秒内出来。
 ## D-018D 2026-12-30 · 先静了几秒再开口，头几个字不再被压坏（研究更好的说话切段办法 / claude/project-thread-qj7r0w）
 - 对应要求：R77～R79、R68；接 D-017D 留下的那一条。
@@ -128,7 +128,7 @@
 - 通过条件：静几秒再开口七种语言都不变差、外放变好；马上开口和小声不变差；G-unit、G-device 过。
 - 必须过的门禁：G-unit、G-device、G-mirror、G-perf、G-speech-e2e、G-apk、G-realdevice
 - 本轮提速（R29）：没有提速。
-- 证据：本机 AutoGainTest、AudioGate 单测过（各加一条），核心代码能编过；记录 test-records/vad-bench/2026-12-30-raw-loud.json。云端（待补）。
+- 证据：本机 AutoGainTest、AudioGate 单测过（各加一条），核心代码能编过；记录 test-records/vad-bench/2026-12-30-raw-loud.json。云端运行 52758016105（第十五批，提交 286ccac9）：编译和单元测试、模拟器、真实模型、快速档翻译回归全过；已随合并提交 66eb58f3 进主开发分支。
 - **待真机确认**：连续对话开着，静十来秒，再用正常音量近处说一句，看开头几个字对不对。
 ## D-017D 2026-12-30 · 刚开麦（每次按住说话）就小声说的短句不再整句丢（研究更好的说话切段办法 / claude/project-thread-qj7r0w）
 - 对应要求：R77～R79（漏听）、用户 12-29“直接丢掉肯定不行啊”、“以后记得其他语言也要查有没有类似问题”。
