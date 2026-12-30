@@ -7,13 +7,14 @@ import androidx.compose.ui.unit.dp
  * 对话页顶栏放得下几个按钮（12-25 真机截图：加了旁听按钮后，383dp 宽、系统字体放大的手机上顶栏挤坏）。
  * 以前按“屏幕够不够 400dp”猜，没算语言名和系统字体放大占掉多少；现在按语言胶囊排完后实际剩下的宽度算。
  */
-internal enum class BarItem { MODE, FLIP, LISTEN, PHOTO, SPEAK, INTIMATE, CAPTION, FILE, HISTORY, SUMMARY, PAIR, SETTINGS }
+internal enum class BarItem { MODE, FLIP, LISTEN, PHOTO, SPEAK, INTIMATE, NOISY, CAPTION, FILE, HISTORY, SUMMARY, PAIR, SETTINGS }
 
 /**
  * 顶栏默认放的按钮和顺序（用户 12-27“使用界面最上面一栏用户可以在设置里自定义经常使用的功能，且设置顺序”）：
  * 不设就和以前一样——说话方式、拍照翻译、旁听、自己用/面对面；其余可以在设置→显示→顶栏按钮里加上、排顺序。
  */
-internal val DEFAULT_BAR = listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP)
+// R125：嘈杂环境开关放在最后，窄屏放不下时自动收进“更多”（菜单里照样一点就开）
+internal val DEFAULT_BAR = listOf(BarItem.MODE, BarItem.PHOTO, BarItem.LISTEN, BarItem.FLIP, BarItem.NOISY)
 
 /** 存成 "MODE,PHOTO,..."；认不出的名字跳过，重复的只留第一个；没存过（null）用默认，存的是空串表示一个都不放 */
 internal fun parseBar(s: String?): List<BarItem> {

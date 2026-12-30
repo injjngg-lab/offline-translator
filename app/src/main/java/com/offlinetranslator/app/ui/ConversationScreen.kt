@@ -63,6 +63,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.NoiseAware
+import androidx.compose.material.icons.filled.NoiseControlOff
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -253,6 +255,7 @@ fun ConversationScreen(
         topBarState.value = parseBar(controller.settings.topBar)
     }
     var intimateOn by remember { mutableStateOf(controller.settings.intimateMode) }
+    var noisyOn by remember { mutableStateOf(controller.settings.noisyMode) }
     var autoOn by remember { mutableStateOf(controller.autoMode) }
     var listenOn by remember { mutableStateOf(controller.listenMode) }
     var toast by remember { mutableStateOf<String?>(null) }
@@ -268,7 +271,8 @@ fun ConversationScreen(
     val downloadsDone = (androidx.compose.ui.platform.LocalContext.current.applicationContext as? com.offlinetranslator.app.TranslatorApp)?.downloads?.finished?.intValue ?: 0
     val missing = remember(myLang, partnerLang, downloadsDone) { controller.missingPacks() }
     // 用户 12-22“默认安好”：拍照认字模型（含泰/韩/越增强包）跟着语言对自动装，不等第一次拍照再提示
-    LaunchedEffect(myLang, partnerLang, missing.isEmpty()) { if (missing.isEmpty()) onPairReady(myLang, partnerLang) }
+    // 嘈杂开关打开后也再走一次：开关要用的抗噪模型（大号 Cohere）按同样的 Wi‑Fi 规则自动补下（R125）
+    LaunchedEffect(myLang, partnerLang, missing.isEmpty(), noisyOn) { if (missing.isEmpty()) onPairReady(myLang, partnerLang) }
     // 选了高质量档却在用标准翻译模型：挂一条提示，点一下重试
     val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
     val mtFallback = mtStatus.fallback != null && missing.isEmpty()
@@ -435,6 +439,16 @@ fun ConversationScreen(
             commonLangs = controller.settings.commonLangs,
             onManageLangs = onOpenLanguages,
             speakOn = speakOn, onSpeakToggle = onSpeakToggle,
+            noisyOn = noisyOn,
+            onNoisy = {
+                noisyOn = !noisyOn
+                val ready = controller.setNoisyMode(noisyOn)
+                toast = when {
+                    !noisyOn -> tr("嘈杂环境已关闭：按每句吵不吵自动选，更快")
+                    ready -> tr("嘈杂环境已打开：用更抗噪的识别，更准，每句稍慢")
+                    else -> tr("嘈杂环境已打开：抗噪模型下载好后生效（连 Wi‑Fi 自动下载）")
+                }
+            },
             intimateOn = intimateOn,
             onIntimate = {
                 intimateOn = !intimateOn; controller.settings.intimateMode = intimateOn
@@ -811,6 +825,8 @@ private fun ControlBar(
     onSpeakToggle: () -> Unit = {},
     intimateOn: Boolean = false,
     onIntimate: () -> Unit = {},
+    noisyOn: Boolean = false,
+    onNoisy: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     val hairline = AppColors.TextDim.copy(alpha = 0.12f)
@@ -884,6 +900,13 @@ private fun ControlBar(
                             description = if (intimateOn) tr("亲密模式已打开，点按关闭") else tr("亲密模式已关闭，点按打开"),
                             onClick = onIntimate,
                         )
+                        // R125 嘈杂环境：开着时正式识别用更抗噪的模型
+                        BarItem.NOISY -> ModeToggle(
+                            text = tr("嘈杂环境"), icon = if (noisyOn) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff,
+                            highlighted = noisyOn, compact = !labels,
+                            description = if (noisyOn) tr("嘈杂环境已打开，点按关闭") else tr("嘈杂环境已关闭，点按打开"),
+                            onClick = onNoisy,
+                        )
                         BarItem.CAPTION -> ModeToggle(
                             text = tr("视频实时字幕"), icon = Icons.Filled.Subtitles,
                             highlighted = false, compact = true, description = tr("视频实时字幕"), onClick = onOpenCaption,
@@ -929,6 +952,10 @@ private fun ControlBar(
                             if (BarItem.LISTEN !in shown) DropdownMenuItem(
                                 text = { Text(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
                                 onClick = { menu = false; onListen(!listenOn) })
+                            if (BarItem.NOISY !in shown) DropdownMenuItem(
+                                text = { Text(if (noisyOn) tr("嘈杂环境：开") else tr("嘈杂环境：关")) },
+                                leadingIcon = { Icon(if (noisyOn) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff, null) },
+                                onClick = { menu = false; onNoisy() })
                             if (BarItem.HISTORY !in shown) DropdownMenuItem(text = { Text(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
                                 onClick = { menu = false; onOpenHistory() })
                             if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { Text(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },

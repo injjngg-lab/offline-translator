@@ -1387,5 +1387,15 @@
  "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "Khi rất ồn, nhắc đưa điện thoại lại gần, tối đa một lần mỗi lần dùng. Chỉ là gợi ý, không ảnh hưởng nhận dạng.",
  "比较几种收音方式的音量（会放一小段录音）…": "Đang so sánh âm lượng các nguồn thu âm (sẽ phát một đoạn ghi âm ngắn)…",
  "语音识别：菲律宾语（FastConformer 菲律宾语）": "Nhận dạng giọng nói: tiếng Philippines (FastConformer tiếng Philippines)",
- "朗读：菲律宾语（Meta MMS）": "Đọc to: tiếng Philippines (Meta MMS)"
+ "朗读：菲律宾语（Meta MMS）": "Đọc to: tiếng Philippines (Meta MMS)",
+ "嘈杂环境已关闭：按每句吵不吵自动选，更快": "Đã tắt chế độ ồn ào: tự chọn theo độ ồn của từng câu, nhanh hơn",
+ "嘈杂环境已打开：用更抗噪的识别，更准，每句稍慢": "Đã bật chế độ ồn ào: nhận dạng chống ồn, chính xác hơn, mỗi câu chậm hơn một chút",
+ "嘈杂环境已打开：抗噪模型下载好后生效（连 Wi‑Fi 自动下载）": "Đã bật chế độ ồn ào: có hiệu lực khi tải xong mô hình chống ồn (tự tải khi có Wi‑Fi)",
+ "嘈杂环境": "Chế độ ồn ào",
+ "嘈杂环境已打开，点按关闭": "Chế độ ồn ào đang bật, chạm để tắt",
+ "嘈杂环境已关闭，点按打开": "Chế độ ồn ào đang tắt, chạm để bật",
+ "嘈杂环境：开": "Chế độ ồn ào: bật",
+ "嘈杂环境：关": "Chế độ ồn ào: tắt",
+ "开：每句都用更抗噪的识别（英语、韩语、越南语换大号模型），更准，每句稍慢、更费电": "Bật: mọi câu đều dùng nhận dạng chống ồn (tiếng Anh, Hàn, Việt dùng mô hình lớn). Chính xác hơn, chậm hơn một chút, tốn pin hơn",
+ "关：按每句吵不吵自动选，安静时更快。对话页顶栏也能一点切换": "Tắt: tự chọn theo độ ồn của từng câu, nhanh hơn khi yên tĩnh. Cũng có thể bật/tắt ở thanh trên cùng của trang hội thoại"
 }

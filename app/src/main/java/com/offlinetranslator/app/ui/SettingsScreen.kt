@@ -65,6 +65,7 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.NoiseAware
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
@@ -185,8 +186,7 @@ fun SettingsScreen(
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
     var enAsr by remember { mutableStateOf(s.enAsrMode) }
     var enAsrMenu by remember { mutableStateOf(false) }
-    var enNoisyFast by remember { mutableStateOf(s.enNoisyFast) }
-    var enNoisyMenu by remember { mutableStateOf(false) }
+    var noisyMode by remember { mutableStateOf(s.noisyMode) }
     var uiLangMenu by remember { mutableStateOf(false) }
     var ctxTurns by remember { mutableIntStateOf(s.contextTurns) }
     var ctxMenu by remember { mutableStateOf(false) }
@@ -252,7 +252,7 @@ fun SettingsScreen(
     // 这次进设置改过东西没有（中途已经写过盘的也算）：离开时据此决定要不要重新加载
     val touched = remember { booleanArrayOf(false) }
     // 全方位再审查 12-27：以前改任何一项离开都停收音、清亲密语境、重新加载预热。现在分三类记：
-    // [0] 要换/重载模型或重开录音的（英语识别方式、吵时英语识别、高质量档短句用快模型、翻译优先速度、自定义翻译模型地址、耳机麦克风收音）；
+    // [0] 要换/重载模型或重开录音的（英语识别方式、高质量档短句用快模型、翻译优先速度、自定义翻译模型地址、耳机麦克风收音）；
     // [1] 耳机同传开关（只重来耳机同传，不停收音）；[2] 亲密模式（只清亲密语境）。其余（字号、显示、朗读速度等）随用随读，不打断。
     val heavyTouched = remember { booleanArrayOf(false, false, false) }
     fun persist(stopAndReload: Boolean = true) {
@@ -290,7 +290,9 @@ fun SettingsScreen(
         w.put(manualStop, s.manualStop) { s.manualStop = it }
         reload.put(fastShort, s.fastShortInHigh) { s.fastShortInHigh = it }
         reload.put(enAsr, s.enAsrMode) { s.enAsrMode = it }
-        reload.put(enNoisyFast, s.enNoisyFast) { s.enNoisyFast = it }
+        // R125 嘈杂环境（并掉了原来的“吵的时候英语识别”）：和对话页顶栏同一个开关，改了走同一个入口（存设置 + 更新下载清单 + 先加载模型）
+        // 不用停收音重载：setNoisyMode 自己更新下载清单并在后台先加载模型，下一句起生效
+        w.put(noisyMode, s.noisyMode) { controller.setNoisyMode(it) }
         w.put(ctxTurns, s.contextTurns) { s.contextTurns = it }
         w.put(myGender, s.myGender) { s.myGender = it }
         w.put(partnerGender, s.partnerGender) { s.partnerGender = it }
@@ -844,14 +846,14 @@ fun SettingsScreen(
                                 Text(enAsrLabel(enAsr), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
-                            SettingRow(
-                                title = tr("吵的时候英语识别"),
-                                subtitle = enNoisySubtitle(enNoisyFast),
-                                icon = Icons.Outlined.Speed,
-                                onClick = { enNoisyMenu = true },
-                            ) {
-                                Text(enNoisyLabel(enNoisyFast), color = AppColors.Primary, fontSize = AppType.body)
-                            }
+                            SwitchRow(
+                                title = tr("嘈杂环境"),
+                                subtitle = if (noisyMode) tr("开：每句都用更抗噪的识别（英语、韩语、越南语换大号模型），更准，每句稍慢、更费电")
+                                else tr("关：按每句吵不吵自动选，安静时更快。对话页顶栏也能一点切换"),
+                                icon = Icons.Outlined.NoiseAware,
+                                checked = noisyMode,
+                                onCheckedChange = { noisyMode = it },
+                            )
                             RowDivider()
                             SwitchRow(
                                 title = tr("高质量档短句用快速模型"),
@@ -1575,35 +1577,6 @@ fun SettingsScreen(
         )
     }
 
-    if (enNoisyMenu) {
-        AlertDialog(
-            onDismissRequest = { enNoisyMenu = false },
-            containerColor = AppColors.Surface,
-            titleContentColor = AppColors.Text,
-            textContentColor = AppColors.Text,
-            title = { Text(tr("吵的时候英语识别")) },
-            text = {
-                Column {
-                    listOf(false, true).forEach { v ->
-                        val sel = v == enNoisyFast
-                        Row(
-                            Modifier.fillMaxWidth().clickable { enNoisyFast = v; enNoisyMenu = false }
-                                .heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(enNoisyLabel(v), color = if (sel) AppColors.Primary else AppColors.Text)
-                                Text(enNoisySubtitle(v), fontSize = AppType.caption, color = AppColors.TextDim)
-                            }
-                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { enNoisyMenu = false }) { Text(tr("关闭")) } },
-        )
-    }
-
     if (showLicenses) LicensesDialog { showLicenses = false }
 }
 
@@ -1640,6 +1613,7 @@ private fun barItemName(i: BarItem) = when (i) {
     BarItem.PHOTO -> tr("拍照翻译")
     BarItem.SPEAK -> tr("朗读开关")
     BarItem.INTIMATE -> tr("亲密模式")
+    BarItem.NOISY -> tr("嘈杂环境")
     BarItem.CAPTION -> tr("视频实时字幕")
     BarItem.FILE -> tr("翻译录音/视频")
     BarItem.HISTORY -> tr("对话记录")
@@ -1655,6 +1629,7 @@ private fun barItemIcon(i: BarItem): androidx.compose.ui.graphics.vector.ImageVe
     BarItem.PHOTO -> Icons.Outlined.PhotoCamera
     BarItem.SPEAK -> Icons.Outlined.RecordVoiceOver
     BarItem.INTIMATE -> Icons.Outlined.FavoriteBorder
+    BarItem.NOISY -> Icons.Outlined.NoiseAware
     BarItem.CAPTION -> Icons.Outlined.Subtitles
     BarItem.FILE -> Icons.Outlined.AudioFile
     BarItem.HISTORY -> Icons.Outlined.History
@@ -1696,11 +1671,6 @@ private fun NavRow(title: String, subtitle: String, icon: androidx.compose.ui.gr
         }
     }
 }
-
-private fun enNoisyLabel(fast: Boolean) = if (fast) tr("更快") else tr("更准")
-
-private fun enNoisySubtitle(fast: Boolean) =
-    if (fast) tr("用小号模型，出字快一些，吵的时候错得多一点") else tr("用大号模型，吵的时候听得更准，稍慢一些")
 
 private fun enAsrLabel(m: ModelCatalog.EnAsrMode) = when (m) {
     ModelCatalog.EnAsrMode.AUTO -> tr("自动")
