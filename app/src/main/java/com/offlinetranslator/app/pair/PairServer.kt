@@ -133,11 +133,14 @@ class PairServer(
         running = false
         try { server?.close() } catch (_: IOException) {}
         for (p in peers) p.close("server_stop")
+        // 还在握手、没进 peers 的连接也关掉（shutdownNow 打断不了阻塞的网络读写，不关的话对方要等到 15 秒超时）
+        for (c in sockets) try { c.close() } catch (_: IOException) {}
         pinger.shutdownNow()
         pool.shutdownNow()
     }
 
     private val active = java.util.concurrent.atomic.AtomicInteger(0)
+    private val sockets = java.util.concurrent.ConcurrentHashMap.newKeySet<Socket>()
 
     private fun acceptLoop(s: ServerSocket) {
         while (running) {
@@ -145,8 +148,9 @@ class PairServer(
             // 只给同一局域网/热点里的手机用：外面来的地址直接断（手机开着移动数据时服务也挂在那张网卡上）
             if (!isLocal(c.inetAddress) || active.get() >= MAX_SOCKETS) { try { c.close() } catch (_: IOException) {}; continue }
             active.incrementAndGet()
-            try { pool.execute { try { serve(c) } finally { active.decrementAndGet() } } }
-            catch (e: java.util.concurrent.RejectedExecutionException) { active.decrementAndGet(); try { c.close() } catch (_: IOException) {} }
+            sockets.add(c)
+            try { pool.execute { try { serve(c) } finally { sockets.remove(c); active.decrementAndGet() } } }
+            catch (e: java.util.concurrent.RejectedExecutionException) { sockets.remove(c); active.decrementAndGet(); try { c.close() } catch (_: IOException) {} }
         }
     }
 

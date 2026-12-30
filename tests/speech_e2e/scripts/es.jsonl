@@ -1,0 +1,88 @@
+{"id": "es-t01-01", "dlg": "es-t01", "spk": "A", "cat": "travel", "text": "Disculpe, ¿dónde está el mostrador de facturación para el vuelo a Pekín? Sale a las siete y cuarenta.", "zh": "不好意思，去北京的航班在哪儿值机？七点四十起飞。"}
+{"id": "es-t01-02", "dlg": "es-t01", "spk": "B", "cat": "travel", "text": "Está en la terminal dos, tercer piso. ¿Va a facturar equipaje?", "zh": "在二号航站楼三楼。您有行李要托运吗？"}
+{"id": "es-t01-03", "dlg": "es-t01", "spk": "A", "cat": "travel", "text": "Sí, una maleta. Se pueden llevar veintitrés kilos, ¿verdad?", "zh": "有，一个箱子。可以带二十三公斤，对吧？"}
+{"id": "es-t01-04", "dlg": "es-t01", "spk": "B", "cat": "travel", "text": "Así es. Y recuerde que los líquidos de más de cien mililitros no pasan el control.", "zh": "对。另外提醒一下，超过一百毫升的液体过不了安检。"}
+{"id": "es-t02-01", "dlg": "es-t02", "spk": "A", "cat": "travel", "text": "Buenas tardes, tengo una reserva a nombre de Li Wei, dos noches.", "zh": "下午好，我订了房间，名字是李伟，住两晚。"}
+{"id": "es-t02-02", "dlg": "es-t02", "spk": "B", "cat": "travel", "text": "Un momento, por favor. Sí, aquí está: habitación doble con desayuno incluido.", "zh": "请稍等。找到了：双人间，含早餐。"}
+{"id": "es-t02-03", "dlg": "es-t02", "spk": "A", "cat": "travel", "text": "¿A qué hora es el desayuno? ¿Y hay wifi en la habitación?", "zh": "早餐几点？房间里有无线网吗？"}
+{"id": "es-t02-04", "dlg": "es-t02", "spk": "B", "cat": "travel", "text": "De siete a diez y media en la planta baja. La contraseña del wifi está en la tarjeta.", "zh": "七点到十点半，在一楼。无线网密码写在房卡上。"}
+{"id": "es-t02-05", "dlg": "es-t02", "spk": "A", "cat": "travel", "text": "Perfecto. ¿Podría dejar la maleta aquí mañana después de salir?", "zh": "太好了。明天退房以后可以把行李寄存在这儿吗？"}
+{"id": "es-t03-01", "dlg": "es-t03", "spk": "A", "cat": "travel", "text": "¿Me puede llevar a esta dirección? Tengo un poco de prisa.", "zh": "能送我去这个地址吗？我有点赶时间。"}
+{"id": "es-t03-02", "dlg": "es-t03", "spk": "B", "cat": "travel", "text": "Claro. A esta hora hay tráfico, serán unos veinticinco minutos.", "zh": "没问题。这个点有点堵，大概要二十五分钟。"}
+{"id": "es-t03-03", "dlg": "es-t03", "spk": "A", "cat": "travel", "text": "¿Cuánto costará más o menos? ¿Puedo pagar con tarjeta?", "zh": "大概多少钱？可以刷卡吗？"}
+{"id": "es-t03-04", "dlg": "es-t03", "spk": "B", "cat": "travel", "text": "Unos ciento ochenta pesos. Sí, acepto tarjeta, no se preocupe.", "zh": "一百八十比索左右。可以刷卡，放心。"}
+{"id": "es-t04-01", "dlg": "es-t04", "spk": "A", "cat": "travel", "text": "Una mesa para dos, por favor. ¿Tienen carta en inglés o en chino?", "zh": "两位，麻烦安排张桌子。有英文或者中文菜单吗？"}
+{"id": "es-t04-02", "dlg": "es-t04", "spk": "B", "cat": "travel", "text": "Solo en español e inglés. ¿Qué les traigo de beber?", "zh": "只有西班牙文和英文的。两位喝点什么？"}
+{"id": "es-t04-03", "dlg": "es-t04", "spk": "A", "cat": "travel", "text": "Dos aguas sin gas. ¿Qué nos recomienda? No comemos picante.", "zh": "两瓶不带气的水。有什么推荐的吗？我们不吃辣。"}
+{"id": "es-t04-04", "dlg": "es-t04", "spk": "B", "cat": "travel", "text": "El pescado a la plancha está muy bueno hoy, y la paella es para dos personas.", "zh": "今天的铁板煎鱼很不错，海鲜饭是两人份的。"}
+{"id": "es-t04-05", "dlg": "es-t04", "spk": "A", "cat": "travel", "text": "Entonces una paella. Y la cuenta cuando pueda, por favor.", "zh": "那来一份海鲜饭。方便的时候帮我们结一下账。"}
+{"id": "es-t05-01", "dlg": "es-t05", "spk": "A", "cat": "travel", "text": "Perdone, ¿este autobús va al centro histórico?", "zh": "请问，这趟公交去老城区吗？"}
+{"id": "es-t05-02", "dlg": "es-t05", "spk": "B", "cat": "travel", "text": "No, tiene que tomar el número doce en la parada de enfrente.", "zh": "不去，您得到对面车站坐十二路。"}
+{"id": "es-t05-03", "dlg": "es-t05", "spk": "A", "cat": "travel", "text": "¿Cada cuánto pasa? ¿Y dónde compro el billete?", "zh": "多久来一趟？票在哪儿买？"}
+{"id": "es-t05-04", "dlg": "es-t05", "spk": "B", "cat": "travel", "text": "Cada diez minutos. Se paga al subir, cuesta un euro con cincuenta.", "zh": "十分钟一趟。上车付钱，一欧元五十分。"}
+{"id": "es-t06-01", "dlg": "es-t06", "spk": "A", "cat": "travel", "text": "Me duele mucho el estómago desde anoche y tengo un poco de fiebre.", "zh": "我从昨晚开始胃很疼，还有点发烧。"}
+{"id": "es-t06-02", "dlg": "es-t06", "spk": "B", "cat": "travel", "text": "¿Ha vomitado? ¿Es alérgico a algún medicamento?", "zh": "吐过吗？对什么药过敏吗？"}
+{"id": "es-t06-03", "dlg": "es-t06", "spk": "A", "cat": "travel", "text": "Vomité dos veces. Soy alérgico a la penicilina.", "zh": "吐了两次。我对青霉素过敏。"}
+{"id": "es-t06-04", "dlg": "es-t06", "spk": "B", "cat": "travel", "text": "Tome esta pastilla cada ocho horas, después de comer, y beba mucha agua.", "zh": "这个药每八小时吃一片，饭后吃，多喝水。"}
+{"id": "es-t07-01", "dlg": "es-t07", "spk": "A", "cat": "travel", "text": "Quería cambiar quinientos dólares. ¿A cuánto está el cambio hoy?", "zh": "我想换五百美元。今天汇率是多少？"}
+{"id": "es-t07-02", "dlg": "es-t07", "spk": "B", "cat": "travel", "text": "Necesito su pasaporte. Firme aquí, por favor.", "zh": "需要您的护照。请在这里签字。"}
+{"id": "es-t08-01", "dlg": "es-t08", "spk": "A", "cat": "travel", "text": "Creo que perdí mi pasaporte en el metro. ¿Dónde puedo denunciarlo?", "zh": "我的护照好像丢在地铁上了。在哪儿可以报案？"}
+{"id": "es-t08-02", "dlg": "es-t08", "spk": "B", "cat": "travel", "text": "La comisaría está a dos calles. Después tiene que ir a su embajada.", "zh": "派出所离这儿两条街。之后您还得去趟大使馆。"}
+{"id": "es-d01-01", "dlg": "es-d01", "spk": "A", "cat": "daily", "text": "Oye, ¿ya comiste? Voy a pedir algo, ¿quieres?", "zh": "哎，你吃了吗？我要点外卖，你要不要？"}
+{"id": "es-d01-02", "dlg": "es-d01", "spk": "B", "cat": "daily", "text": "Todavía no. Pídeme lo mismo que tú, pero sin cebolla.", "zh": "还没呢。帮我点跟你一样的，不要洋葱。"}
+{"id": "es-d01-03", "dlg": "es-d01", "spk": "A", "cat": "daily", "text": "Vale. Llega en media hora, más o menos.", "zh": "行。大概半小时到。"}
+{"id": "es-d02-01", "dlg": "es-d02", "spk": "A", "cat": "daily", "text": "¿Qué tal el trabajo nuevo? ¿Ya te acostumbraste?", "zh": "新工作怎么样？适应了吗？"}
+{"id": "es-d02-02", "dlg": "es-d02", "spk": "B", "cat": "daily", "text": "Más o menos. El jefe es buena gente, pero salgo tardísimo todos los días.", "zh": "还行吧。老板人挺好的，就是每天下班特别晚。"}
+{"id": "es-d02-03", "dlg": "es-d02", "spk": "A", "cat": "daily", "text": "No te pases, que la salud es lo primero.", "zh": "别太拼了，身体最重要。"}
+{"id": "es-d03-01", "dlg": "es-d03", "spk": "A", "cat": "daily", "text": "Mamá, este fin de semana no puedo ir, tengo que hacer horas extra.", "zh": "妈，这周末我回不去了，得加班。"}
+{"id": "es-d03-02", "dlg": "es-d03", "spk": "B", "cat": "daily", "text": "Bueno, hijo. Abrígate, que dicen que va a hacer frío.", "zh": "好吧，儿子。多穿点，听说要降温。"}
+{"id": "es-d04-01", "dlg": "es-d04", "spk": "A", "cat": "daily", "text": "¿Me prestas el cargador? Me quedé sin batería.", "zh": "充电器借我用一下行吗？我手机没电了。"}
+{"id": "es-d04-02", "dlg": "es-d04", "spk": "B", "cat": "daily", "text": "Está en el cajón de la mesa. Devuélvemelo luego, ¿eh?", "zh": "在桌子抽屉里。待会儿记得还我啊。"}
+{"id": "es-d05-01", "dlg": "es-d05", "spk": "A", "cat": "daily", "text": "No me encuentro bien, creo que me resfrié. Hoy no voy a clase.", "zh": "我不太舒服，可能感冒了。今天不去上课了。"}
+{"id": "es-d05-02", "dlg": "es-d05", "spk": "B", "cat": "daily", "text": "Descansa. Si quieres, te paso los apuntes por la tarde.", "zh": "好好休息。你要的话，下午我把笔记发给你。"}
+{"id": "es-d06-01", "dlg": "es-d06", "spk": "A", "cat": "daily", "text": "¿Cuánto pagas de alquiler? Estoy buscando piso por tu zona.", "zh": "你房租多少钱？我在你那片儿找房子。"}
+{"id": "es-d06-02", "dlg": "es-d06", "spk": "B", "cat": "daily", "text": "Ochocientos al mes, sin gastos. Está caro, pero queda cerca del metro.", "zh": "一个月八百，不含水电。挺贵的，不过离地铁近。"}
+{"id": "es-d07-01", "dlg": "es-d07", "spk": "A", "cat": "daily", "text": "Se me olvidó por completo que hoy era tu cumpleaños. ¡Perdóname!", "zh": "我完全忘了今天是你生日。对不起！"}
+{"id": "es-d07-02", "dlg": "es-d07", "spk": "B", "cat": "daily", "text": "No pasa nada, tonto. Pero me debes una cena.", "zh": "没事儿，傻瓜。不过你欠我一顿饭。"}
+{"id": "es-d08-01", "dlg": "es-d08", "spk": "A", "cat": "daily", "text": "¿Viste el partido de anoche? No me lo podía creer.", "zh": "昨晚的比赛你看了吗？我简直不敢相信。"}
+{"id": "es-d08-02", "dlg": "es-d08", "spk": "B", "cat": "daily", "text": "Qué va, me quedé dormido en el sofá. ¿Quién ganó?", "zh": "没有，我在沙发上睡着了。谁赢了？"}
+{"id": "es-d09-01", "dlg": "es-d09", "spk": "A", "cat": "daily", "text": "Ya no aguanto más a mi vecino, pone la música a todo volumen hasta la madrugada.", "zh": "我真受不了我邻居了，音乐开得震天响，一直到凌晨。"}
+{"id": "es-d09-02", "dlg": "es-d09", "spk": "B", "cat": "daily", "text": "Habla con él primero. Si no te hace caso, llama al casero.", "zh": "你先跟他谈谈。他要是不听，就给房东打电话。"}
+{"id": "es-f01-01", "dlg": "es-f01", "spk": "A", "cat": "fast", "text": "Espérame abajo, bajo en dos minutos.", "zh": "在楼下等我，我两分钟就下来。"}
+{"id": "es-f01-02", "dlg": "es-f01", "spk": "B", "cat": "fast", "text": "Date prisa, que ya llegó el taxi.", "zh": "快点，出租车已经到了。"}
+{"id": "es-f02-01", "dlg": "es-f02", "spk": "A", "cat": "fast", "text": "¿Qué dijiste? No te oigo nada, hay mucho ruido.", "zh": "你说什么？我一点都听不见，太吵了。"}
+{"id": "es-f02-02", "dlg": "es-f02", "spk": "B", "cat": "fast", "text": "Que te llamo luego, ahora no puedo hablar.", "zh": "我说我待会儿打给你，现在不方便说话。"}
+{"id": "es-f03-01", "dlg": "es-f03", "spk": "A", "cat": "fast", "text": "No, no, así no es. Déjame, yo lo hago.", "zh": "不对不对，不是这样弄的。算了，我来吧。"}
+{"id": "es-f03-02", "dlg": "es-f03", "spk": "B", "cat": "fast", "text": "Ni se te ocurra tocar eso, que todavía está caliente.", "zh": "你可千万别碰那个，还烫着呢。"}
+{"id": "es-f04-01", "dlg": "es-f04", "spk": "A", "cat": "fast", "text": "A ver, o sea, no es que no quiera ir, es que no tengo dinero.", "zh": "怎么说呢，我不是不想去，是真没钱。"}
+{"id": "es-f04-02", "dlg": "es-f04", "spk": "B", "cat": "fast", "text": "Pues nada, ya lo dejamos para otro día.", "zh": "那算了，咱们改天吧。"}
+{"id": "es-f05-01", "dlg": "es-f05", "spk": "A", "cat": "fast", "text": "Nunca he dicho que no te ayudaría.", "zh": "我从来没说过不帮你。"}
+{"id": "es-f05-02", "dlg": "es-f05", "spk": "B", "cat": "fast", "text": "No hace falta que vengas mañana, nadie va a estar.", "zh": "你明天不用来了，没人在。"}
+{"id": "es-f06-01", "dlg": "es-f06", "spk": "A", "cat": "fast", "text": "¿Te dio el dinero Juan o se lo diste tú a él?", "zh": "是胡安把钱给了你，还是你把钱给了他？"}
+{"id": "es-f06-02", "dlg": "es-f06", "spk": "B", "cat": "fast", "text": "Yo se lo presté a él la semana pasada y todavía no me lo ha devuelto.", "zh": "是我上周借给他的，他到现在还没还我。"}
+{"id": "es-c01-01", "dlg": "es-c01", "spk": "A", "cat": "date", "text": "¿Qué haces este sábado? Podríamos ir al cine.", "zh": "这周六你有什么安排？我们可以去看电影。"}
+{"id": "es-c01-02", "dlg": "es-c01", "spk": "B", "cat": "date", "text": "Me encantaría. ¿Paso por ti a las siete?", "zh": "我很乐意。我七点去接你？"}
+{"id": "es-c01-03", "dlg": "es-c01", "spk": "A", "cat": "date", "text": "Mejor nos vemos allí directamente. Estás muy guapa en la foto, por cierto.", "zh": "还是直接在那儿见吧。对了，你照片上很漂亮。"}
+{"id": "es-c02-01", "dlg": "es-c02", "spk": "A", "cat": "date", "text": "Me lo pasé muy bien contigo esta noche.", "zh": "今晚跟你在一起我很开心。"}
+{"id": "es-c02-02", "dlg": "es-c02", "spk": "B", "cat": "date", "text": "Yo también. ¿Te apetece que repitamos la semana que viene?", "zh": "我也是。下周要不要再约一次？"}
+{"id": "es-c02-03", "dlg": "es-c02", "spk": "A", "cat": "date", "text": "Escríbeme cuando llegues a casa, ¿vale?", "zh": "到家了给我发个消息，好吗？"}
+{"id": "es-a01-01", "dlg": "es-a01", "spk": "A", "cat": "announce", "text": "Atención, por favor: el tren con destino a Sevilla efectuará su salida por la vía cuatro con quince minutos de retraso.", "zh": "各位旅客请注意：开往塞维利亚的列车将从四号站台发车，晚点十五分钟。"}
+{"id": "es-a02-01", "dlg": "es-a02", "spk": "A", "cat": "announce", "text": "Señores pasajeros, les informamos que el embarque del vuelo AM cinco ocho tres se realizará por la puerta veintiuno.", "zh": "各位乘客，AM583次航班将在21号登机口登机。"}
+{"id": "es-a03-01", "dlg": "es-a03", "spk": "A", "cat": "announce", "text": "Próxima estación: Plaza de España. Correspondencia con las líneas tres y diez.", "zh": "下一站：西班牙广场。可换乘三号线和十号线。"}
+{"id": "es-a04-01", "dlg": "es-a04", "spk": "A", "cat": "announce", "text": "Por su seguridad, no deje sus pertenencias desatendidas. El centro comercial cerrará en veinte minutos.", "zh": "为了您的安全，请不要让随身物品离开视线。商场将在二十分钟后关门。"}
+{"id": "es-i01-01", "dlg": "es-i01", "spk": "A", "cat": "intimate", "text": "Ven aquí, quiero besarte desde que entraste por la puerta.", "zh": "过来，从你一进门我就想亲你。"}
+{"id": "es-i01-02", "dlg": "es-i01", "spk": "B", "cat": "intimate", "text": "Despacio... me gusta cuando me besas el cuello.", "zh": "慢一点……我喜欢你亲我的脖子。"}
+{"id": "es-i01-03", "dlg": "es-i01", "spk": "A", "cat": "intimate", "text": "Quítate la camisa, quiero sentir tu piel.", "zh": "把衬衫脱了，我想贴着你的皮肤。"}
+{"id": "es-i02-01", "dlg": "es-i02", "spk": "A", "cat": "intimate", "text": "¿Tienes un condón? Sin condón no lo hacemos.", "zh": "你有套吗？不戴套咱们就不做。"}
+{"id": "es-i02-02", "dlg": "es-i02", "spk": "B", "cat": "intimate", "text": "Sí, tengo en la mesita. ¿Así te gusta o prefieres más suave?", "zh": "有，在床头柜里。这样你喜欢吗，还是要再轻一点？"}
+{"id": "es-i02-03", "dlg": "es-i02", "spk": "A", "cat": "intimate", "text": "Así, no pares... estoy a punto de venirme.", "zh": "就这样，别停……我快要高潮了。"}
+{"id": "es-i03-01", "dlg": "es-i03", "spk": "A", "cat": "intimate", "text": "Me encanta cómo me tocas. Hazlo otra vez.", "zh": "我好喜欢你这样摸我。再来一次。"}
+{"id": "es-i03-02", "dlg": "es-i03", "spk": "B", "cat": "intimate", "text": "Dime qué te gusta, quiero que disfrutes.", "zh": "告诉我你喜欢什么，我想让你舒服。"}
+{"id": "es-i04-01", "dlg": "es-i04", "spk": "A", "cat": "intimate", "text": "Estoy muy caliente, no he dejado de pensar en ti en todo el día.", "zh": "我好想要，一整天都在想你。"}
+{"id": "es-i04-02", "dlg": "es-i04", "spk": "B", "cat": "intimate", "text": "Me duele un poco, espera, cambiemos de postura.", "zh": "有点疼，等一下，我们换个姿势。"}
+{"id": "es-i05-01", "dlg": "es-i05", "spk": "A", "cat": "intimate", "text": "Quiero comerte entera. Abre las piernas.", "zh": "我想把你从头吃到脚。把腿张开。"}
+{"id": "es-i05-02", "dlg": "es-i05", "spk": "B", "cat": "intimate", "text": "Hoy no tengo ganas, cariño. ¿Nos abrazamos y ya?", "zh": "亲爱的，我今天没那个心情。我们就抱着睡好吗？"}
+{"id": "es-i06-01", "dlg": "es-i06", "spk": "A", "cat": "intimate", "text": "Fóllame más fuerte, me encanta.", "zh": "用力操我，我好喜欢。"}
+{"id": "es-i06-02", "dlg": "es-i06", "spk": "B", "cat": "intimate", "text": "Chúpamela un rato y luego te la meto.", "zh": "先帮我口一会儿，然后我再插进去。"}
+{"id": "es-i07-01", "dlg": "es-i07", "spk": "A", "cat": "intimate", "text": "Estás empapada. ¿Te gusta que te hable así?", "zh": "你都湿透了。喜欢我这样跟你说话吗？"}
+{"id": "es-i07-02", "dlg": "es-i07", "spk": "B", "cat": "intimate", "text": "Me corrí dos veces, no puedo más.", "zh": "我高潮了两次，不行了。"}

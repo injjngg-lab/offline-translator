@@ -227,6 +227,39 @@ object ModelCatalog {
     /** 用 64 维梅尔特征的 NeMo 转写器包（GigaAM；CTC 版原生库按 is_giga_am 元数据自己设） */
     val NEMO_FEAT64 = setOf("asr-ru-gigaml2")
 
+    /**
+     * 西班牙语、葡萄牙语、法语、德语共用（12-29 四种语言先走通）：NVIDIA Parakeet TDT 0.6B v3（欧洲 25 种语言，int8，
+     * transducer：encoder / decoder / joiner，自带标点和大小写，自己判断是哪种语言，不用传语种）。sherpa-onnx 官方现成包。
+     * 官方 FLEURS 词错：西 3.45、葡 4.76、法 5.15、德 5.04。哪种语言有明显更好的专用模型，就在 [asrPackFor] 里单独换。
+     */
+    val ASR_PARAKEET_V3 = ModelPack(
+        "asr-parakeet-v3", trKey("语音识别：多语言（NVIDIA Parakeet TDT 0.6B v3）"), 640,
+        listOf(gh("asr-models", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", true)),
+        noteZh = trKey("模型许可 CC-BY-4.0"),
+    )
+
+    /**
+     * 西班牙语边说边出草稿、按意思切段用的快模型（D-001SP）：NVIDIA FastConformer 西语 transducer（115M，int8，sherpa 官方包，
+     * 不带标点）。真人录音日常口语 14.6%（Parakeet v3 18.7%、Cohere 2.0 Nano 9.9%），本机实时率 0.035，比 Parakeet v3 快约 5 倍，
+     * 能给每个词的时刻。正式识别用 Nano（见 lang/es/EsModule）。
+     */
+    val ASR_ES_FASTCONF = ModelPack(
+        "asr-es-fastconf", trKey("语音识别：西班牙语 · 快速草稿（NVIDIA FastConformer）"), 136,
+        listOf(gh("asr-models", "sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8.tar.bz2", true)),
+        noteZh = trKey("模型许可 CC-BY-4.0"),
+    )
+
+    /**
+     * 菲律宾语（两档相同，D-001IT 12-29）：NCSpeech FastConformer 混合大号（115M，转写器支：encoder / decoder / joiner，
+     * 第三方转成 sherpa-onnx；本仓库 mirror-idtl-models.yml 只把编码器量化成 int8 后转存，三份都量化会坏）。
+     * 输出全小写、不带标点。选型数字见 tests/lang/tl/README.md。
+     */
+    val ASR_TL_FC = ModelPack(
+        "asr-tl-fastconf", trKey("语音识别：菲律宾语（FastConformer 菲律宾语）"), 185,
+        listOf(mirror("asr-fastconf-tl.tar.bz2")),
+        noteZh = trKey("模型许可 CC-BY-4.0"),
+    )
+
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
      * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
@@ -607,9 +640,10 @@ object ModelCatalog {
      * Segmentation fault（x86 正常）→ 手机上阿拉伯语同样会闪退，先退回 Omnilingual（标准档 300M、高质量档 1B；
      * arabic-bench 方言对白按字 30.8% / 28.3%，Cohere 约 31%，FLEURS 按词 24.5% / 14.8%）。
      * 第三轮排查 G8（12-27）：崩溃原因已解除——识别库换 onnxruntime 1.32.0 后，同一份 Cohere 2B 英语、韩语高质量档已重新打开。
-     * 阿拉伯语现在暂缓（用户 12-22），所以先不删也不打开：阿拉伯语恢复调优时复测再决定。
+     * D-001AR（12-29）复测后打开高质量档：同题 600 句真人录音（各语料 50 句）Cohere 2B 词错 34.2%、日常口语 12.0，
+     * Omnilingual 1B 51.6 / 25.3，2B 还更快（实时率 0.24 对 0.32）。2B 加载崩过/报错（[cohere2bBroken]）时退回 Nano（和标准档同一份）。
      */
-    const val AR_USE_COHERE = false
+    const val AR_USE_COHERE = true
 
     /** 主模型是 [primary] 时，这种语言安静时改用的识别模型；没有就 null（老挝语用 TinyASR 时不用切换） */
     fun quietAsrPackFor(lang: Lang, primary: ModelPack = asrPackFor(lang, QualityTier.STANDARD)): ModelPack? =
@@ -627,7 +661,7 @@ object ModelCatalog {
     )
 
     /** 老挝/印地/马来/阿拉伯语：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
-    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU)
+    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE, Lang.ID, Lang.TL)
 
     /**
      * 越南语、泰语：SenseVoice 也不认识，而且常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60% 被当成中文）。
@@ -644,7 +678,7 @@ object ModelCatalog {
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_ZH_XM.id -> AsrKind.ZIPFORMER_CTC
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id, ASR_PARAKEET_V3.id, ASR_ES_FASTCONF.id, ASR_TL_FC.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id, ASR_RU.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
@@ -752,6 +786,16 @@ object ModelCatalog {
     val TTS_LO_MMS = ModelPack(
         "tts-lo-mms", trKey("朗读：老挝语（Meta MMS）"), 100,
         listOf(RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/vits-mms-lao.tar.bz2", true, "vits-mms-lao.tar.bz2")),
+        noteZh = trKey("模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用"),
+    )
+
+    /**
+     * 菲律宾语朗读（两档相同，D-001IT）：Meta MMS 他加禄语 VITS（model.onnx + tokens.txt），mirror-idtl-models.yml 打包到 model-mirror。
+     * Supertonic 3 没有菲律宾语。遇到阿拉伯数字不念，所以先由语言模块写成读法（lang/tl/TlSpoken）。
+     */
+    val TTS_TL_MMS = ModelPack(
+        "tts-tl-mms", trKey("朗读：菲律宾语（Meta MMS）"), 105,
+        listOf(mirror("vits-mms-tgl.tar.bz2")),
         noteZh = trKey("模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用"),
     )
 
@@ -867,13 +911,25 @@ object ModelCatalog {
      * 阿→中 84.03 vs 83.77、0.14 vs 1.53 秒 → 两个方向都给它（成人语境照旧混元，它在亲密台词阿→中低 1.8 分）。
      * 俄语（D-001R，mt-fleurs ru1，每方向约 465 句，用户 12-26 卡片选“按推荐接入”）：口语对话 COMET 俄→中 83.5 vs 1.8B 84.5、
      * 中→俄 85.9 vs 86.4，字幕集反而高 1–2 分，每句约 0.15 秒对 0.8–1.2 秒 → 两个方向都给它；亲密台词俄→中低 1.6 分，成人语境照旧混元。
+     * 印尼语、菲律宾语（D-001IT，mt-fleurs idtl1，对话 77 句 + FLEURS 120 + 字幕 120 + 亲密 20 每方向）：小模型每句 0.07–0.5 秒对 1.8B 0.5–2.7 秒；
+     * COMET 口语 外→中 83.14 vs 83.41、中→外 81.49 vs 81.02，FLEURS 两向都高；对话句逐句看意思（菲→中前 40 句）小模型错约 7 句、1.8B 约 12 句 → 四个方向都给它；成人语境照旧混元。
+     * 西班牙语、葡萄牙语（D-001SP，mt-fleurs sp1f，口语台词 72 + 字幕普通/成人各 200 + FLEURS 200 句/方向，用户 12-29“先把快速档做好”）：
+     * 口语平均 COMET 外→中 83.7 vs 1.8B 带上文 82.6、中→外 80.9 vs 80.3，FLEURS 也都高 0.3–1.1，每句约 0.05–0.4 秒对 0.7–3 秒，拒译 0
+     * → 四个方向都给它；亲密台词中→葡低 1.1 分，成人语境照旧混元（不进 [VNX_ADULT_DIRECTIONS]）。
      */
     // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
     // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
     // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
     // D-006E（用户 12-23“英中互译快速档普通句子默认小模型”，同意“做个专有名词词表，结合小模型”）：普通句交原版快模型（不是成人微调版），
     // 专名先按词表换标准译法（[com.offlinetranslator.app.mt.ProperNames]）→ 中→英回到小模型（成人句照旧混元，见 [VNX_ADULT_DIRECTIONS]）。
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "ru-zh", "zh-ru")
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "ru-zh", "zh-ru",
+        // D-001FD 法/德（mt-fleurs fd1/fd1v，口语对话每方向 78 句 + FLEURS 200 句）：中→法 83.5 vs 1.8B 81.9、中→德 84.3 vs 83.9，FLEURS 也高 0.7–1.1，
+        // 每句约 0.1–0.2 秒对 1.2–1.8 秒 → 中→法/德交小模型；法/德→中口语低 1.6–2.0 分、整句意思错得多（青霉素过敏→反对青霉素、U2 线→U2 乐队），
+        // 正式译文仍交混元 1.8B，只给边说边出的草稿用（见 [VNX_DRAFT_DIRECTIONS]）
+        "zh-fr", "zh-de",
+        "id-zh", "zh-id", "tl-zh", "zh-tl",
+        // D-001SP 西/葡↔中四个方向都交小模型（见上面注释）
+        "es-zh", "zh-es", "pt-zh", "zh-pt")
 
     /**
      * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），
@@ -886,7 +942,7 @@ object ModelCatalog {
      * 所以以前中文说话时草稿只出原文、译文要等停顿（一分钟连续说话整链路测：开口后 6.4 秒才出第一句译文，最长 8.1 秒不动）。
      * 草稿是淡色的、停顿处一定会被混元带前文的准确版换掉，先用小模型给个大概不影响最终准确率。亲密模式开着时不用（照旧只出原文）。
      */
-    val VNX_DRAFT_DIRECTIONS = setOf("zh-en")
+    val VNX_DRAFT_DIRECTIONS = setOf("zh-en", "fr-zh", "de-zh")
 
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有日语和中文时加 PLaMo；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
@@ -1008,7 +1064,7 @@ object ModelCatalog {
      * R96：中英日韩的专用快模型没下载（比如只用高质量档）→ SenseVoice 顶上，不至于整段没有草稿。
      */
     fun draftAsrPackFor(lang: Lang, installed: (ModelPack) -> Boolean): ModelPack =
-        usableAsrPackFor(lang, QualityTier.STANDARD, installed)
+        (com.offlinetranslator.app.lang.Langs.of(lang).draftAsrPack() ?: usableAsrPackFor(lang, QualityTier.STANDARD, installed))
             .let { if (!installed(it) && lang in SENSEVOICE_LANGS && installed(ASR_SENSEVOICE)) ASR_SENSEVOICE else it }
 
     /**
@@ -1027,12 +1083,15 @@ object ModelCatalog {
      * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。
      * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - D-001Y：韩语、老挝语两档主模型都是 TinyASR（韩语高质量档吵时仍换大号 Cohere）。
-     * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
+     * - 阿拉伯语标准档 = Cohere 2.0 Nano（D-001AR，和韩语、英语共用同一份包）；同题 2226 句真人录音词错约为 Omnilingual 300M 的一半、还更快。
+     * - 西班牙语、葡萄牙语、法语、德语（12-29）两档先都用 [ASR_PARAKEET_V3]；语言模块的 asrPack 另选了的以模块为准
+     *   （D-001SP：西、葡两档换 Cohere 2.0 Nano，见 lang/es/EsModule、lang/pt/PtModule）。
+     * - 印尼语（12-29）和马来语共用 Omnilingual 两档；菲律宾语两档都用 [ASR_TL_FC]。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
      * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
      */
-    fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = when (tier) {
+    fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = com.offlinetranslator.app.lang.Langs.of(lang).asrPack(tier) ?: when (tier) {
         QualityTier.STANDARD -> when (lang) {
             Lang.ZH -> ASR_ZH_XM
             Lang.EN -> ASR_EN_VNX
@@ -1043,8 +1102,11 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_300M
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
-            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
+            Lang.AR -> ASR_KO_COHERE_NANO   // D-001AR：和韩语、英语同一份 Nano（共用，不重复下载），language="ar"
             Lang.RU -> ASR_RU
+            Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
+            Lang.ID -> ASR_OMNI_300M
+            Lang.TL -> ASR_TL_FC
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
@@ -1056,8 +1118,11 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_1B
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
-            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
+            Lang.AR -> if (AR_USE_COHERE && !cohere2bBroken) ASR_AR_COHERE else ASR_KO_COHERE_NANO
             Lang.RU -> ASR_RU_HQ
+            Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
+            Lang.ID -> ASR_OMNI_1B
+            Lang.TL -> ASR_TL_FC
         }
     }
 
@@ -1071,6 +1136,17 @@ object ModelCatalog {
         // D-035L 收尾：高质量档普通话录音安静时也用小米（SpeechRecognizer.routed），两档都默认一起下
         if (Lang.ZH in langs) add(ASR_ZH_XM)
         if (Lang.LO in langs && !tinyBroken) add(ASR_LO_RESCUE)   // D-001T：老挝语没出字时再听用，两档都下
+        langs.forEach { l -> com.offlinetranslator.app.lang.Langs.of(l).draftAsrPack()?.let { add(it) } }   // 语言模块自己定的草稿模型
+        // D-004R：边说边出草稿一律用快速档那个模型（[draftAsrPackFor]）。高质量档主模型不同的语言（俄语、马来语、阿拉伯语等），
+        // 以前高质量档不下快速档模型 → 草稿没模型、整段不出边说边出的字。按语言通用处理，不写语言名。
+        // SenseVoice、别的语言高质量档主模型本来就在必需清单里，不放进来（放进来会被 [asrPacksFor] 从必需清单里剔掉）。
+        if (tier == QualityTier.HIGH) {
+            val mains = langs.map { asrPackFor(it, QualityTier.HIGH).id }.toSet()
+            langs.forEach { l ->
+                val d = asrPackFor(l, QualityTier.STANDARD)
+                if (d.id !in mains && d.id != ASR_SENSEVOICE.id && none { it.id == d.id }) add(d)
+            }
+        }
         if (Lang.VI in langs) add(PUNCT_VI)   // D-001VN：越南语识别结果补标点，两档都下
     }
 
@@ -1112,10 +1188,11 @@ object ModelCatalog {
         // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
         Lang.EN -> TTS_EN
         Lang.VI -> TTS_VI
-        Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU -> TTS_SUPERTONIC
+        Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE, Lang.ID -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
         Lang.TH -> TTS_TH
         Lang.LO -> TTS_LO_MMS
+        Lang.TL -> TTS_TL_MMS
     }
 
     /**
@@ -1224,5 +1301,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS]、[TTS_TH_M] 是可选下载；[MT_LO] 约 2.5 GB、[MT_PLAMO] 约 0.6 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_PLAMO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER, TURN_ZH)
+        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_PLAMO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TL_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER, TURN_ZH)
 }

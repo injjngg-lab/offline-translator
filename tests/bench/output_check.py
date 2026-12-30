@@ -22,8 +22,10 @@ from pathlib import Path
 EXPECT = {
     "zh": {"han"}, "ja": {"han", "kana"}, "ko": {"hangul"}, "th": {"thai"}, "lo": {"lao"}, "hi": {"deva"},
     "en": {"latin"}, "vi": {"latin"}, "ms": {"latin"}, "ar": {"arabic"}, "ru": {"cyr"},
+    "es": {"latin"}, "pt": {"latin"}, "fr": {"latin"}, "de": {"latin"},
+    "id": {"latin"}, "tl": {"latin"},
 }
-LATIN_TARGETS = {"en", "vi", "ms"}
+LATIN_TARGETS = {"en", "vi", "ms", "es", "pt", "fr", "de", "id", "tl"}
 VI_MARKS = set("ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ")
 
 # 按方向的长度门槛（log(译文单位/原文单位)）：(太短, 太长)
@@ -164,6 +166,20 @@ CASES = [
     ("今天天气很好", "오늘 날씨가 정말 좋네요", "zh", "ko"),
     ("今天天气很好", "今日はいい天気ですね", "zh", "ko"),
     ("你好", "Hello", "zh", "ar"),
+    # 12-29 西葡法德：拉丁字母目标语言，译文还是汉字就算没翻；带重音字母的正常译文不误报
+    ("今天天气很好", "Il fait très beau aujourd'hui, ça te dit d'aller à la plage ?", "zh", "fr"),
+    ("今天天气很好", "今天天气很好", "zh", "de"),
+    ("请问洗手间在哪里？", "Entschuldigung, wo ist bitte die Toilette?", "zh", "de"),
+    ("请问洗手间在哪里？", "Perdone, ¿dónde está el baño?", "zh", "es"),
+    ("我们明天早上八点出发", "我们明天早上八点出发", "zh", "pt"),
+    ("Où sont les toilettes, s'il vous plaît ?", "请问洗手间在哪里？", "fr", "zh"),
+    # 12-29 印尼语、菲律宾语：同上
+    ("请问洗手间在哪里？", "Permisi, toilet di mana ya?", "zh", "id"),
+    ("今天天气很好", "今天天气很好", "zh", "id"),
+    ("请问洗手间在哪里？", "Excuse me po, nasaan ang CR?", "zh", "tl"),
+    ("我们明天早上八点出发", "我们明天早上八点出发", "zh", "tl"),
+    ("Magkano ito?", "这个多少钱？", "tl", "zh"),
+    ("Berapa harganya?", "Berapa harganya?", "id", "zh"),
     # D-001LO：老挝语译文残留汉字 / 夹泰文（泰文不拦，收尾时换写成老挝文）/ 一个汉字的引用不拦
     ("泼水节期间预计有十多万游客来琅勃拉邦，酒店大部分都满了。", "ລະຫວ່າງງານບຸນພົ່ນນ້ຳ ຄາດວ່າຈະມີນັກທ່ອງທ່ຽວຫຼາຍກວ່າໜຶ່ງແສນຄົນມາທີ່ນະຄອນຫຼວງ琅勃拉邦, ແລະໂຮງແຮມສ່ວນໃຫຍ່ແມ່ນເຕັມໝົດ.", "zh", "lo"),
     ("我明天早上八点来取车。", "ຂ້ອຍຈະມາເອົາລົດໃນມື້ອື່ນເວລາ 8 โมงเช้า", "zh", "lo"),

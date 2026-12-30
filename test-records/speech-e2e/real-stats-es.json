@@ -1,0 +1,64 @@
+{
+ "lang": "es",
+ "total": 1857,
+ "hours": 5.02,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 907,
+   "minutes": 184.9,
+   "styles": {
+    "read": 907
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 604,
+    "female": 303
+   },
+   "accents": 0,
+   "with_zh": 905,
+   "with_en": 907
+  },
+  "commonvoice": {
+   "n": 450,
+   "minutes": 44.4,
+   "styles": {
+    "read": 450
+   },
+   "speakers": 388,
+   "genders": {
+    "female": 73,
+    "male": 265,
+    "?": 112
+   },
+   "accents": 49,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "ciempiess": {
+   "n": 500,
+   "minutes": 72.1,
+   "styles": {
+    "spontaneous": 500
+   },
+   "speakers": 20,
+   "genders": {
+    "male": 255,
+    "female": 245
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "commonvoice": "fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）",
+  "ciempiess": "ciempiess/ciempiess_test — CIEMPIESS 测试集：墨西哥电台节目里的自发对话（人工转写，无标点小写），CC BY-SA 4.0"
+ }
+}

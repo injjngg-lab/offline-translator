@@ -32,8 +32,8 @@ NAMES = ("raw", "agree", "clause", "clause_raw", "clause_mix", "sent", "sent_raw
 # 译文晚一点上屏（用户 12-25，App Settings.draftTrHoldMs）：只出说完的小半句（App 默认 steady），翻好后再等这么多秒才显示；
 # 定稿时沿用原文没变的小半句译文（LiveDraft.finish），只补其余的。-1 = 只出准确版
 HOLDS = (0.0, 1.0, 2.0, -1.0)   # clause_mix = App：尾巴短直接显示，长了只显示两次一致的开头
-ALL_BREAKS = "，。？！；、,.?!;:"
-SENT_BREAKS = "。？！?!."   # clause：说完的小半句翻一次就固定，尾巴两次一致才显示；clause_raw：尾巴直接显示
+ALL_BREAKS = "，。？！；、,.?!;:؟،؛"
+SENT_BREAKS = "。？！?!.؟"   # clause：说完的小半句翻一次就固定，尾巴两次一致才显示；clause_raw：尾巴直接显示
 
 
 def content(t):

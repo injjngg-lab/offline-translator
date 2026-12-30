@@ -439,6 +439,6 @@ object SpokenNumbers {
         Lang.KO -> ko(text)
         Lang.JA -> ja(text)
         Lang.LO -> lo(text)
-        else -> text
+        else -> com.offlinetranslator.app.lang.Langs.of(lang).spokenNumbers(text)   // 新接的语言写在各自的语言模块里（docs/lang/README.md）
     }
 }

@@ -42,9 +42,11 @@ except Exception:  # noqa  取数作业不装翻译依赖时也能跑
 
 FLEURS = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "th": "th_th", "lo": "lo_la", "hi": "hi_in",
           "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg", "ru": "ru_ru",
+          "fr": "fr_fr", "de": "de_de", "es": "es_419", "pt": "pt_br", "id": "id_id", "tl": "fil_ph",
           "tr": "tr_tr", "it": "it_it", "fa": "fa_ir", "bn": "bn_in", "ur": "ur_pk"}   # 12-30 第一拨再扩充（土意波孟乌）
 LANGS_DEFAULT = ["en", "ja", "th", "lo", "hi"]
 NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯", "ru": "俄",
+         "fr": "法", "de": "德", "es": "西", "pt": "葡", "id": "印尼", "tl": "菲律宾",
          "tr": "土耳其", "it": "意大利", "fa": "波斯", "bn": "孟加拉", "ur": "乌尔都"}
 
 
@@ -95,7 +97,7 @@ def cmd_fetch(a):
 # ---------------------------------------------------------------- dlg（日常口语对话）
 ROOT = HERE.parents[1]
 DLG_FILES = {l: [ROOT / f"tests/speech_e2e/scripts/{l}.jsonl", ROOT / f"tests/asian4/scripts/{l}.jsonl"]
-             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar", "ru"]}
+             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar", "ru", "fr", "de", "es", "pt", "id", "tl"]}
 
 
 def cmd_dlg(a):
@@ -114,7 +116,7 @@ def cmd_dlg(a):
             if sub.exists():
                 for r in read_jsonl(sub):
                     if (r["kind"] == "adult") == bool(a.intimate):
-                        rows.append(dict(id=r["id"], lang=lang, zh=r["zh"], x=r[lang], set="subs-adult" if a.intimate else "subs",
+                        rows.append(dict(id=r["id"], lang=lang, zh=r["zh"], x=r.get("x") or r[lang], set="subs-adult" if a.intimate else "subs",
                                          cat=None, dlg=None, only=None, zh_prev=[], x_prev=[]))
         print(f"  {NAMES[lang]}：{len(rows) - n0} 句", flush=True)
     with open(a.out, "w", encoding="utf-8") as fo:
@@ -243,6 +245,8 @@ def cmd_gen(a):
 
 NLLB_CODE = {"zh": "zho_Hans", "en": "eng_Latn", "ja": "jpn_Jpan", "vi": "vie_Latn", "th": "tha_Thai", "lo": "lao_Laoo",
              "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn", "ar": "arb_Arab", "ru": "rus_Cyrl",
+             "fr": "fra_Latn", "de": "deu_Latn", "es": "spa_Latn", "pt": "por_Latn",
+             "id": "ind_Latn", "tl": "tgl_Latn",
              "tr": "tur_Latn", "it": "ita_Latn", "fa": "pes_Arab", "bn": "ben_Beng", "ur": "urd_Arab"}   # 12-30 第一拨再扩充
 
 

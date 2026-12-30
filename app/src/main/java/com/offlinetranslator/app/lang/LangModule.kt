@@ -2,6 +2,8 @@ package com.offlinetranslator.app.lang
 
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.PauseDefaults
+import com.offlinetranslator.app.core.QualityTier
+import com.offlinetranslator.app.model.ModelPack
 
 /**
  * 一种语言自己的那一块（用户 12-29：“注意各语言直接解耦，考虑之后的更改，维护，免得麻烦”）。
@@ -32,13 +34,46 @@ interface LangModule {
 
     // ── 识别 ──────────────────────────────────────────────────────
 
+    /**
+     * 自动模式用 Whisper 判断语种时只听开头几秒（提速）；null = 整段都听。一对语言里两边都给了取小的。
+     * 只有量过“截了不掉判对率”的语言才填（法德 D-001FD：6 秒判对率不变，Whisper 每段约 300→250 毫秒）
+     */
+    val lidHeadSeconds: Float? get() = null
+
+    /**
+     * 本语言自己选的识别主模型（按档位）；null = 用 ModelCatalog.asrPackFor 的公共表。
+     * 几种语言共用的模型包只在 ModelCatalog 定义一次，这里只引用（用户 12-29：“可以共用的资源，别重复复制”）。
+     */
+    fun asrPack(tier: QualityTier): ModelPack? = null
+
+    /**
+     * 边说边出草稿和按意思切段用的快识别模型；null = 和标准档主模型同一个。主模型给不出每个词的时刻（Cohere 系）时要填一个能给的，
+     * 不然草稿只能排在正式识别后面、按意思切段也用不了。会跟着这种语言一起下载。
+     */
+    fun draftAsrPack(): ModelPack? = null
+
+    /** Cohere Transcribe 系识别模型的 language 参数（本语言在它支持的语言里、又选了它时填）；null = 公共表 */
+    val cohereLang: String? get() = null
+
     /** 识别结果最后一道、只属于本语言的后处理（补标点、统一写法、数字写法等）。公共的新词纠回、中文数字统一已在前面做过 */
     fun afterAsr(text: String): String = text
+
+    /** 本语言的否定词（整轮重识别把关用：新结果里否定词变少了就换回旧的，免得意思翻反）；没有就不查这一项 */
+    val negation: Regex? get() = null
 
     // ── 翻译 ──────────────────────────────────────────────────────
 
     /** 本语言作原文、送翻译前的口语清理（去口吃、去语气词）；清完是空的公共代码会退回原文 */
     fun beforeMt(text: String): String = text
+
+    /**
+     * 本语言作原文、喂给翻译模型前把口语写法改成模型认得的写法（嘴上说的数字钟点改成阿拉伯数字、方言高频词换成标准写法）。
+     * 只改喂给模型的文字，屏幕上的识别结果不变；术语表仍按原文查。公共入口是 mt/SpokenNumbers.normalize
+     */
+    fun spokenNumbers(text: String): String = text
+
+    /** 预热上下文打分模型用的一句本语言的话 */
+    val warmSample: String get() = "Hello"
 
     /** 本语言作译文、翻完显示前的整理（标点、写法、残留外文换写）。src 是原文，from 是原文语言 */
     fun afterMt(out: String, src: String, from: Lang): String = out

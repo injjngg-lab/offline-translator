@@ -1,0 +1,28 @@
+{
+ "lo": {
+  "phon-fc-lao": {
+   "daily": null,
+   "daily_corpora": [],
+   "wer": 12.34,
+   "cer": 12.34,
+   "macro_wer": 12.34,
+   "rtf": 0.0221,
+   "size_mb": 136.5,
+   "load_s": 0.57,
+   "n": 30,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 12.34,
+     "cer": 12.34
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 4.88,
+   "ins_rate": 2.04,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  }
+ }
+}

@@ -48,6 +48,9 @@ class AutoModelTest {
             (Lang.JA to high) to listOf(ja, null, null, ja),
             (Lang.KO to std) to listOf(koT, null, null, koT),   // D-001Y
             (Lang.KO to high) to listOf(koT, null, big, koT),
+            // D-004R：俄语高质量档正式识别用多语 v2，草稿仍用快速档 GigaAM v4（要跟着下，见 draftModelDownloadedForEveryLanguage）
+            (Lang.RU to std) to listOf("asr-ru-gigaam4", null, null, "asr-ru-gigaam4"),
+            (Lang.RU to high) to listOf("asr-ru-gigaml2", null, null, "asr-ru-gigaam4"),
         )
         checkTable(table)
     }
@@ -90,6 +93,22 @@ class AutoModelTest {
                     ModelCatalog.draftAsrPackFor(x, has))
                 for (p in used) assertTrue("$x（中↔$l $t）用到 ${p.id} 但不会下载", has(p))
             }
+        }
+    }
+
+    /** D-004R：每种语言（不只六种重点语言）两档用到的识别模型都会下；俄语/马来语/阿拉伯语高质量档以前缺草稿模型 */
+    @Test
+    fun draftModelDownloadedForEveryLanguage() {
+        for (l in Lang.entries.filter { it != Lang.ZH }) for (t in QualityTier.entries) {
+            val has = phone(l, t)
+            for (x in listOf(Lang.ZH, l)) {
+                val main = ModelCatalog.asrPackFor(x, t)
+                val used = listOfNotNull(main, ModelCatalog.quietAsrPackFor(x), ModelCatalog.noisyAsrPackFor(x, t, main),
+                    ModelCatalog.draftAsrPackFor(x, has))
+                for (p in used) assertTrue("$x（中↔$l $t）用到 ${p.id} 但不会下载", has(p))
+            }
+            // 加了草稿模型不能把必需的挤出去
+            assertTrue("中↔$l $t 必需清单里要有 SenseVoice", ModelCatalog.packsFor(listOf(Lang.ZH, l), "u", t).any { it.id == "asr-sensevoice" })
         }
     }
 
