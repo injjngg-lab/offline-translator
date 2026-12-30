@@ -313,13 +313,14 @@ class LayoutSweepDeviceTest {
         app.settings.topBar = "SPEAK,INTIMATE,PHOTO,CAPTION,MODE"
         page(c, "13b-custom-bar") { open(chat = true) }
         app.settings.topBar = null
-        // R125 嘈杂环境开关在底下“打字翻译、常用句、朗读”那排：打开时的样子（高亮）；截完关掉。放在 12、13 之后：那两页接着上一页的界面操作，前面不能插别的布局
-        app.settings.noisyMode = true
-        page(c, "11a-self-noisy-on") { open(chat = true) }
-        app.settings.noisyMode = false
-        page(c, "11c-auto-noisy-on") { app.settings.noisyMode = true; open(auto = true, chat = true) }
-        app.settings.noisyMode = false
-        page(c, "18b-face-noisy-on") { app.settings.noisyMode = true; open(flip = true, chat = true) }
+        // R125 嘈杂环境开关放哪（用户 12-30 嫌排版丑，出几种放法给他挑）：每种放法截两按钮、连续对话两张，开关开着（高亮）
+        // 0 底下文字胶囊 / 1 顶栏图标 / 2 底下一行圆图标 / 3 底下一行图标在上字在下；只在手机尺寸、英文界面截，省时间
+        if (c.name.startsWith("01") || c.name.startsWith("06")) for (st in 0..3) {
+            com.offlinetranslator.app.ui.noisyUiStyle.value = st
+            page(c, "11n$st-self-noisy") { app.settings.noisyMode = true; open(chat = true) }
+            page(c, "11n$st-auto-noisy") { app.settings.noisyMode = true; open(auto = true, chat = true) }
+        }
+        com.offlinetranslator.app.ui.noisyUiStyle.value = 0
         app.settings.noisyMode = false
         page(c, "14-lang-menu") { open(chat = true); tapDesc("${tr("对方说")}：${c.partner.label}") }
         page(c, "15-self-speaking") {
