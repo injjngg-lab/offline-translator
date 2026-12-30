@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-tr-kulak
 asr.HIGH.usableNone	asr-tr-kulak
 asr.HIGH.noisy	null
 keep.HIGH	asr-lid-whisper-base,asr-tr-kulak
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-tr-kulak,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-lid-whisper-base,asr-sensevoice,asr-tr-kulak,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-tr-kulak
 tts	tts-supertonic

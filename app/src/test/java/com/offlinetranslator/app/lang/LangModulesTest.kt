@@ -67,6 +67,7 @@ class LangModulesTest {
 
     /** 第二批搬进各语言模块的值，和搬之前公共代码里写死的逐项一样（TurnWindow / Translators，PR 218 之后） */
     @Test
+    // 只核对第二批搬过来的那几种语言；之后新加的语言有自己的值，不进这张表（各语言解耦）
     fun batch2ValuesUnchanged() {
         val short = setOf(Lang.ZH, Lang.VI, Lang.EN, Lang.JA)
         Lang.entries.forEach {
@@ -75,7 +76,7 @@ class LangModulesTest {
         }
         assertEquals(setOf(Lang.ZH, Lang.JA, Lang.TH, Lang.LO), Lang.entries.filter { com.offlinetranslator.app.core.TurnWindow.isTight(it) }.toSet())
         assertEquals(setOf(Lang.ZH, Lang.JA), Lang.entries.filter { Langs.of(it).joinWithoutSpace }.toSet())
-        assertEquals(mapOf(Lang.ZH to 1, Lang.JA to 1, Lang.TH to 1, Lang.LO to 3), Lang.entries.mapNotNull { l -> Langs.of(l).charsPerUnit?.let { l to it } }.toMap())
+        mapOf(Lang.ZH to 1, Lang.JA to 1, Lang.TH to 1, Lang.LO to 3).let { want -> assertEquals(want, Lang.entries.mapNotNull { l -> Langs.of(l).charsPerUnit?.let { l to it } }.toMap().filterKeys { it in want.keys }) }
         val neg = mapOf(
             Lang.EN to "\\b(?:not|no|never|cannot)\\b|n't",
             Lang.ZH to "[不没別别未]",
@@ -89,11 +90,11 @@ class LangModulesTest {
             Lang.MS to "(?<![\\p{L}])(?:tidak|tak|takde|tiada|bukan|jangan|belum)(?![\\p{L}])",
             Lang.AR to "(?<![\\p{L}\\p{M}])[وف]?(?:لا|لم|لن|ليس|ليست|لست|غير|ما|مش|مو|مب|مفيش|مافي|ماكو|بلاش)(?![\\p{L}\\p{M}])",
         )
-        assertEquals(neg, Lang.entries.mapNotNull { l -> Langs.of(l).negation?.let { l to it.pattern } }.toMap())
-        assertEquals(mapOf(Lang.JA to "ません|なかっ|ない", Lang.TH to "ไม่|อย่า|ห้าม|มิได้|เปล่า", Lang.LO to "ບໍ່|ຢ່າ"),
-            Lang.entries.mapNotNull { l -> Langs.of(l).atomicNegation?.let { l to it } }.toMap())
+        assertEquals(neg, Lang.entries.mapNotNull { l -> Langs.of(l).negation?.let { l to it.pattern } }.toMap().filterKeys { it in neg.keys })
+        mapOf(Lang.JA to "ません|なかっ|ない", Lang.TH to "ไม่|อย่า|ห้าม|มิได้|เปล่า", Lang.LO to "ບໍ່|ຢ່າ").let { want ->
+            assertEquals(want, Lang.entries.mapNotNull { l -> Langs.of(l).atomicNegation?.let { l to it } }.toMap().filterKeys { it in want.keys }) }
         val greet = mapOf(Lang.ZH to "你好", Lang.JA to "こんにちは", Lang.KO to "안녕하세요", Lang.VI to "Xin chào", Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ", Lang.RU to "Здравствуйте", Lang.AR to "مرحبا")   // 阿拉伯语那句是第十三批原有的预热句
-        assertEquals(greet, Lang.entries.mapNotNull { l -> Langs.of(l).greeting?.let { l to it } }.toMap())
+        assertEquals(greet, Lang.entries.mapNotNull { l -> Langs.of(l).greeting?.let { l to it } }.toMap().filterKeys { it in greet.keys })
         val T = com.offlinetranslator.app.mt.OfflineTranslator
         assertEquals("，使用敬语（-요/-습니다 结尾）", T.formalityNote(Lang.ZH, Lang.KO, "polite"))
         assertEquals("，使用半语（平语，不用 -요/-습니다）", T.formalityNote(Lang.ZH, Lang.KO, "casual"))
