@@ -144,6 +144,13 @@ class EarInterpTest {
         val v2 = Item(2, "", paras = listOf(a, d2, Para("The tribal", "")), draftFrom = 2, streaming = true)
         val got = f.update(listOf(v2)) + f.update(listOf(v2))
         assertTrue(got.toString(), got.none { it.contains("部落首领") })
+        // 这条定下来了（两遍并进一个气泡时就是这样），译文还没重翻：后半句不能算念过
+        val v3 = v2.copy(paras = listOf(a, d2), draftFrom = 2, streaming = false, final = true)
+        f.update(listOf(v3))
+        // 重翻好了：只补后半句（没给单独翻的办法时按比例从句读接着念），前半句不再念、后半句不漏
+        val d3 = d2.copy(translation = "部落首领叫来了那个男孩，并给了他50块冰块。")
+        val tail = (1..3).flatMap { f.update(listOf(v3.copy(paras = listOf(a, d3)))) }
+        assertTrue(tail.toString(), tail.any { it.contains("冰块") } && tail.none { it.contains("部落首领") })
     }
 
     /**
