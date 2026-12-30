@@ -164,11 +164,14 @@ class SpeechRecognizer(
         return if (quietEnough(samples, ModelCatalog.QUIET_SNR_DB)) q else null
     }
 
+    /** 识别前切掉段首段尾旁人说话；老挝、泰语（LangModule.softEdge）挨着的一点压低留着 */
+    private fun gated(lang: Lang, samples: FloatArray) = AudioGate.trim(samples, Langs.of(lang).softEdge)
+
     /**
      * 识别一句话。SenseVoice 判断为“没有人声”时返回空字符串（调用方据此显示“没听清”）。
      */
     @Synchronized
-    fun recognize(lang: Lang, samples: FloatArray): String = recognizeGated(lang, samples, AudioGate.trim(samples))
+    fun recognize(lang: Lang, samples: FloatArray): String = recognizeGated(lang, samples, gated(lang, samples))
 
     /**
      * R60 录音/视频文件“准确优先”：用高质量档的识别模型（普通话 Qwen3-ASR 等），不按信噪比换回快模型
@@ -185,7 +188,7 @@ class SpeechRecognizer(
         val pack = if (lang == Lang.ZH || lang == Lang.EN) hi
         else quietPackFor(lang, samples) ?: routed(lang, samples, hi, QualityTier.HIGH)
         val r = try {
-            decode(pack, AudioGate.trim(samples), lang)
+            decode(pack, gated(lang, samples), lang)
         } catch (e: IOException) {
             if (!retry || !gaveUp(pack)) throw e
             return recognizeAccurate(lang, samples, retry = false)
@@ -221,7 +224,7 @@ class SpeechRecognizer(
                 val vnx = if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE)
                     screenFirst { draftLock.withLock {
                         if (!alive()) return ""
-                        if (cutting) (sameCut(samples) ?: heard(pack, lang, samples)) else decodeWith(pack, draftRecognizer(pack, lang), AudioGate.trim(samples))
+                        if (cutting) (sameCut(samples) ?: heard(pack, lang, samples)) else decodeWith(pack, draftRecognizer(pack, lang), gated(lang, samples))
                     } }.let { cleanup(it.text, lang) }
                 else ""
                 val mix = noisyMix
@@ -232,7 +235,7 @@ class SpeechRecognizer(
                     return synchronized(mix) { draftVerified = mix.verified; mix.compose(vnx) }
                 }
                 lastDraftModel = nanoPack.id
-                val r = synchronized(noisyDraftLock) { if (!alive()) return ""; decodeOnce(recognizerFor(nanoPack, lang, noisyDraftCache, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
+                val r = synchronized(noisyDraftLock) { if (!alive()) return ""; decodeOnce(recognizerFor(nanoPack, lang, noisyDraftCache, NOISY_DRAFT_THREADS), gated(lang, samples)) }
                 val nano = cleanup(r.text, lang)
                 if (vnx.isBlank()) { draftVerified = null; return NoisyDraftMix.settled(nano) }
                 return synchronized(mix) { mix.checked(samples, nano, vnx); draftVerified = mix.verified; mix.compose(vnx) }
@@ -252,9 +255,9 @@ class SpeechRecognizer(
                         // 说完那一刻草稿字错率 2.6→3.3%（只是草稿，正式识别不变）；单句（约 9 秒）省不到两成。泰语没量，照旧整段重认
                         is TinyEngine -> if (lang == Lang.KO || lang == Lang.LO) com.offlinetranslator.app.core.PowerStats.track("识别（每次解码）") {
                             com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[eng] ?: 1) { eng.draft(samples) }
-                        } else decodeWith(pack, eng, AudioGate.trim(samples))
+                        } else decodeWith(pack, eng, gated(lang, samples))
                         else -> {
-                            val x = AudioGate.trim(samples)
+                            val x = gated(lang, samples)
                             decodeWith(pack, eng, x).also { r ->
                                 // 尾巴裁过 = 话已经停了，最后一个字不算新；只裁了头也分不清，一样照旧全显示
                                 if (x.size == samples.size) fresh(FreshTail.count(r.tokens, r.timestamps, x.size / AudioCapture.SAMPLE_RATE.toFloat(), lang))
@@ -541,7 +544,7 @@ class SpeechRecognizer(
         val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
         if (!models.isInstalled(pack)) return if (tier() != QualityTier.HIGH) recognize(lang, samples) else ""
         lastDraftModel = pack.id + "（共用）"
-        val r = decode(pack, AudioGate.trim(samples), lang)
+        val r = decode(pack, gated(lang, samples), lang)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
     }
@@ -737,7 +740,7 @@ class SpeechRecognizer(
                 }
             }
             val picked = pickLangWhisper(code, a, b, lastSpeakerLang)
-            return picked to recognizeGated(picked, samples, x)
+            return picked to recognizeGated(picked, samples, if (Langs.of(picked).softEdge) gated(picked, samples) else x)
         }
         val r = decode(ModelCatalog.ASR_SENSEVOICE, x)
         var picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
@@ -752,7 +755,7 @@ class SpeechRecognizer(
         // 两种语言都是 SenseVoice 能判断的语言时，它说“没有人声”就不再做别的；
         // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
-        if (!isSenseVoice(picked)) return picked to recognizeGated(picked, samples, x)
+        if (!isSenseVoice(picked)) return picked to recognizeGated(picked, samples, if (Langs.of(picked).softEdge) gated(picked, samples) else x)
         // R96：大号没下完时先用已装好的 Nano（和按键说话同一套兜底），原来自动模式直接退到 SenseVoice
         val pack = effectivePackFor(picked).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
         if (draft && pack.id == ModelCatalog.ASR_ZH_XM.id)
@@ -878,7 +881,7 @@ class SpeechRecognizer(
         val packs = listOfNotNull(effectivePackFor(lang), if (lang == Lang.EN) ModelCatalog.ASR_EN_COHERE_NANO else null)
             .filter { models.isInstalled(it) }.distinctBy { it.id }
         val out = ArrayList<Map<String, Any>>()
-        val x = AudioGate.trim(samples)
+        val x = gated(lang, samples)
         for (pack in packs) for (n in counts) {
             val tmp = HashMap<String, AsrEngine>()
             runCatching {

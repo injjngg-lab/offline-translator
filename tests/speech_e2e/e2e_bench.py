@@ -315,7 +315,7 @@ def cmd_asr(a):
             else:
                 segs_raw = ac.vad_segments(x, vad, lang=lang, ends=seg_ends)
             # App 同款：识别前切段首段尾旁人说话（AudioGate.trim），老挝安静判断仍按原段（SpeechRecognizer.quietPackFor）
-            segs = ac.loudness_gate(segs_raw) if ac.GATE_ON else segs_raw
+            segs = ac.loudness_gate(segs_raw, lang=lang) if ac.GATE_ON else segs_raw
             lid_lang, lid_code = None, ""
             if segs and (lid or sv):
                 longest = max(segs, key=len)

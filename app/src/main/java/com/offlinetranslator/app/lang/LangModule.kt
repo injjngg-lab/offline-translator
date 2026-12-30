@@ -91,6 +91,12 @@ interface LangModule {
     /** Cohere Transcribe 系识别模型的 language 参数（本语言在它支持的语言里、又选了它时填）；null = 公共表 */
     val cohereLang: String? get() = null
 
+    /**
+     * 切掉段首段尾旁人说话时，挨着的 0.3 秒不真切、压低留着（AudioGate.trim）：识别模型一上来就是人声会漏开头、甚至整句不出的语言才填。
+     * D-018D 量过：静 5 秒后开口 老挝 6.39→5.46、泰 15.89→15.50；日韩英旁边有人说话时反而差 0.4～1.0 点，不填
+     */
+    val softEdge: Boolean get() = false
+
     /** 识别结果最后一道、只属于本语言的后处理（补标点、统一写法、数字写法等）。公共的新词纠回、中文数字统一已在前面做过 */
     fun afterAsr(text: String): String = text
 

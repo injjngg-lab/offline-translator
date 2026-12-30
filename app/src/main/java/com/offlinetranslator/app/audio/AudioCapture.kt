@@ -335,6 +335,12 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         val preRoll = PreRoll(PRE_ROLL_SAMPLES).also { it.fromStart = holdStart }
         // 草稿、提前识别从这里截录音（按意思切段时不用）
         val history = if (smart == null && (cutSilence > 0f || onDraft != null)) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
+        // 没放大过的录音：说话本来就够响的段换回原声送识别（D-018D）
+        val raw = SampleHistory(SAMPLE_RATE * HISTORY_SECONDS)
+        fun back(from: Long, y: FloatArray): FloatArray {
+            val r = raw.slice(from, from + y.size) ?: return y
+            return ClipGain.scaled(r, ClipGain.loud(r) ?: return y)
+        }
         // 每次开始收音从头量音量（D-029L：原来停了再开还沿用上一次的，换了环境头几秒倍数不对）
         autoGain.reset()
         // 交出一段前把开头那几秒补到和后面一样响，留着录音的几处一起换（D-005D 的按停顿切这条路）
@@ -396,7 +402,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 },
                 onClosed = { speaking = false; onSpeechEnd() },
                 onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
-                fromStart = holdStart, turn = turn, two = two, head = autoGain::head)
+                fromStart = holdStart, turn = turn, two = two, head = autoGain::head, raw = raw)
         }
         var rec: AudioRecord? = record
         // M2：麦克风暂时听不到（被静音或断开重连中）
@@ -466,6 +472,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                     line?.reset()
                     autoGain.dropHead()
                     history?.reset()
+                    raw.reset()
                     force?.reset()
                     early.reset()
                     diag.rebase()
@@ -494,6 +501,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 // 放大前（也在去低频之前）的音量和原始录音
                 diag.raw(floats, n)
                 if (LOW_CUT) lowCut.push(floats, n)
+                raw.feed(floats, n)
                 autoGain.push(floats, n)
                 diag.amp(floats, n)
                 // 满 1 秒：放大一步到位，头 1 秒补听一遍（D-017D）
@@ -539,13 +547,13 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                             val at = front.start + seg.size - rest.size
                             val head = seamFrom(at).takeIf { it < at }?.let { history?.slice(it, at) }
                             segmentOverlap = head?.size ?: 0
-                            diag.cut("rest", at, rest.size); onSegment(if (head != null) head + rest else rest)
+                            diag.cut("rest", at, rest.size); onSegment(back(at - (head?.size ?: 0), if (head != null) head + rest else rest))
                         }
                     } else {
                         // 往前补一小段：说话检测常常晚半拍，不补会丢开头的词
                         val full = preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
                         segmentOverlap = 0
-                        if (seg.size > SAMPLE_RATE / 4) { diag.cut(if (detected) "hard" else "pause", front.start + seg.size - full.size, full.size); onSegment(full) }
+                        if (seg.size > SAMPLE_RATE / 4) { diag.cut(if (detected) "hard" else "pause", front.start + seg.size - full.size, full.size); onSegment(back(front.start + seg.size - full.size, full)) }
                     }
                     if (!detected) cutUntil = -1L
                     draftFrom = front.start + seg.size
@@ -573,12 +581,12 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                         if (end - from <= SAMPLE_RATE / 4) continue
                         if (LONG_TURN_CUT && end - from >= (SAMPLE_RATE * longCutSeconds).toLong()) {
                             // 长段：这一停就正式交出一段（D-007H），正式那路之后切出的整段会去掉这部分
-                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; hardEnd = -1L; preRoll.deliveredTo(end); segmentPause = cutSilence; segmentOverlap = (from - seamFrom(from)).toInt(); diag.cut("long", from, it.size); runCatching { onSegment(it) } }
+                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; hardEnd = -1L; preRoll.deliveredTo(end); segmentPause = cutSilence; segmentOverlap = (from - seamFrom(from)).toInt(); diag.cut("long", from, it.size); runCatching { onSegment(back(end - it.size, it)) } }
                             draftFrom = end
                             sinceDraft = 0
                             early.reset()
                         } else if (earlyEnabled) {
-                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = false; segmentOverlap = (from - seamFrom(from)).toInt(); runCatching { onEarlySegment(it) } }
+                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = false; segmentOverlap = (from - seamFrom(from)).toInt(); runCatching { onEarlySegment(back(end - it.size, it)) } }
                         }
                     }
                 }
@@ -599,7 +607,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                             sinceDraft = if (history.fed - end >= draftStep()) draftStep() else 0
                             early.reset()
                             diag.cut("force", from, it.size)
-                            runCatching { onSegment(it) }
+                            runCatching { onSegment(back(from1, it)) }
                         }
                     }
                 }
@@ -653,7 +661,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                         val head = if (rest !== seg) seamFrom(at).takeIf { it < at }?.let { history?.slice(it, at) } else null
                         segmentOverlap = head?.size ?: 0
                         diag.cut("stop", at, full.size)
-                        onSegment(if (head != null) head + full else full)
+                        onSegment(back(at - (head?.size ?: 0), if (head != null) head + full else full))
                     }
                 }
                 tracks.reset()
