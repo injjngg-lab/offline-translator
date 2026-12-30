@@ -1,0 +1,22 @@
+ui	LangUi(tapToSpeak=Tocca per parlare, listening=In ascolto…, tapToFinish=Registrazione… tocca di nuovo per terminare, tapToFinishShort=Tocca per terminare, tapToStartAuto=Tocca una volta per avviare la traduzione automatica, speakingLabel=Lettura in corso…, speakingInterrupt=Lettura in corso · tocca per interrompere e parlare, speakingInterruptShort=Tocca per interrompere, emptyHintManual=Tieni premuto il pulsante in basso e parla in italiano, poi rilascia per tradurre.\nQui vedrai in italiano quello che dice l'altra persona., holdToSpeak=Tieni premuto per parlare, releaseToFinish=In ascolto · rilascia per terminare, emptyHintAuto=Dopo l'avvio, parla semplicemente in italiano.\nQui vedrai in italiano quello che dice l'altra persona., flipNote=La metà superiore è capovolta per la persona di fronte a te, unclearHint=Scusa, non ho sentito bene. Puoi ripetere, per favore?, failedHint=Non è stato possibile tradurre questa frase. Riprova, per favore., replayLabel=Riascolta, copyLabel=Copia, copiedLabel=Copiato, closeLabel=Chiudi, tapToReplayHint=Tocca il testo per riascoltarlo)
+rtl	false
+pauseSeconds	0.8
+ttsLangCode	it
+senseVoiceLang	auto
+isSenseVoice	false
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id,tl,tr,fa,bn,ur
+asr.STANDARD	asr-parakeet-v3
+asr.STANDARD.usableAll	asr-parakeet-v3
+asr.STANDARD.usableNone	asr-parakeet-v3
+asr.STANDARD.noisy	null
+keep.STANDARD	asr-lid-whisper-base,asr-parakeet-v3
+download.STANDARD	asr-lid-whisper-base,asr-parakeet-v3,asr-sensevoice,asr-zh-xiaomi,mt,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.HIGH	asr-parakeet-v3
+asr.HIGH.usableAll	asr-parakeet-v3
+asr.HIGH.usableNone	asr-parakeet-v3
+asr.HIGH.noisy	null
+keep.HIGH	asr-lid-whisper-base,asr-parakeet-v3
+download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-parakeet-v3,asr-sensevoice,asr-zh-xiaomi,mt-7b,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.quiet	null
+asr.draft	asr-parakeet-v3
+tts	tts-supertonic

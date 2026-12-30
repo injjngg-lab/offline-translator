@@ -314,8 +314,9 @@ class UnclearTest {
 
 class ArabicLangTest {
     @Test
-    fun onlyArabicIsRightToLeft() {
-        assertEquals(listOf(Lang.AR), Lang.entries.filter { it.rtl })
+    fun onlyArabicScriptIsRightToLeft() {
+        // 阿拉伯字母写的语言从右往左：阿拉伯语，以及第一拨扩充的波斯语、乌尔都语
+        assertEquals(listOf(Lang.AR, Lang.FA, Lang.UR), Lang.entries.filter { it.rtl })
         assertEquals("阿拉伯语", Lang.AR.chineseName)
         assertEquals("Arabic", Lang.AR.englishName)
     }

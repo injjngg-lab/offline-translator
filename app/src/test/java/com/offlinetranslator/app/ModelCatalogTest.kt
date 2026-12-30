@@ -240,7 +240,9 @@ class ModelCatalogTest {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
         // D-001Y：韩语、老挝语用 TinyASR；老挝语原来的三个包（asr-th、asr-lo-omni300、asr-lo-fastconf）只作兜底，不再默认下载；D-001T：asr-lo-phon = 老挝语没出字时再听用
-        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ru-gigaam4", "asr-parakeet-v3", "asr-es-fastconf", "asr-tl-fastconf").toSet(),
+        assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ru-gigaam4", "asr-parakeet-v3", "asr-es-fastconf", "asr-tl-fastconf",
+            // 第一拨扩充语言：土耳其、波斯、孟加拉、乌尔都各一个专用识别包（意大利和西葡法德共用 Parakeet v3）
+            "asr-tr-kulak", "asr-fa-koochik", "asr-bn-indicconf", "asr-ur-indicconf").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
@@ -248,7 +250,7 @@ class ModelCatalogTest {
         // asr-omni-300m、asr-ru-gigaam4：马来/阿拉伯语、俄语高质量档边说边出草稿用快速档模型（D-004R），列出来才能下、能删
         assertEquals(listOf("asr-zh-xiaomi", "asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
             "asr-hi-indicconf", "asr-omni-1b", "asr-ko-tiny", "asr-lo-tiny", "asr-lo-phon", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ru-gigaml2", "asr-parakeet-v3", "asr-es-fastconf", "asr-tl-fastconf",
-            "asr-omni-300m", "asr-ru-gigaam4").toSet(),
+            "asr-omni-300m", "asr-ru-gigaam4", "asr-tr-kulak", "asr-fa-koochik", "asr-bn-indicconf", "asr-ur-indicconf").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {

@@ -4,7 +4,7 @@ pauseSeconds	0.8
 ttsLangCode	hi
 senseVoiceLang	auto
 isSenseVoice	false
-autoDetectWith	zh,en,ja,vi,th,ko,lo,ms,ar,ru,es,pt,fr,de,id,tl
+autoDetectWith	zh,en,ja,vi,th,ko,lo,ms,ar,ru,es,pt,fr,de,id,tl,tr,it,fa,bn,ur
 asr.STANDARD	asr-hi-indicconf
 asr.STANDARD.usableAll	asr-hi-indicconf
 asr.STANDARD.usableNone	asr-hi-indicconf

@@ -1,0 +1,22 @@
+ui	LangUi(tapToSpeak=কথা বলতে ট্যাপ করুন, listening=শুনছি…, tapToFinish=রেকর্ড হচ্ছে… শেষ করতে আবার ট্যাপ করুন, tapToFinishShort=শেষ করতে ট্যাপ করুন, tapToStartAuto=স্বয়ংক্রিয় অনুবাদ শুরু করতে একবার ট্যাপ করুন, speakingLabel=পড়ে শোনানো হচ্ছে…, speakingInterrupt=পড়ে শোনানো হচ্ছে · থামিয়ে কথা বলতে ট্যাপ করুন, speakingInterruptShort=থামাতে ট্যাপ করুন, emptyHintManual=নিচের বোতাম চেপে ধরে বাংলায় কথা বলুন, অনুবাদ করতে ছেড়ে দিন।\nঅন্যজন যা বলবেন তা এখানে বাংলায় দেখা যাবে।, holdToSpeak=কথা বলতে চেপে ধরুন, releaseToFinish=শুনছি · শেষ করতে ছেড়ে দিন, emptyHintAuto=শুরু হওয়ার পর শুধু বাংলায় কথা বলুন।\nঅন্যজন যা বলবেন তা এখানে বাংলায় দেখা যাবে।, flipNote=আপনার সামনের মানুষটির জন্য ওপরের অংশ উল্টো করে দেখানো হয়েছে, unclearHint=দুঃখিত, ঠিক শুনতে পাইনি। আরেকবার বলবেন কি?, failedHint=এই বাক্যটি অনুবাদ করা যায়নি। আবার চেষ্টা করুন।, replayLabel=আবার শুনুন, copyLabel=কপি, copiedLabel=কপি হয়েছে, closeLabel=বন্ধ করুন, tapToReplayHint=আবার শুনতে লেখায় ট্যাপ করুন)
+rtl	false
+pauseSeconds	0.8
+ttsLangCode	bn
+senseVoiceLang	auto
+isSenseVoice	false
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id,tl,tr,it,fa,ur
+asr.STANDARD	asr-bn-indicconf
+asr.STANDARD.usableAll	asr-bn-indicconf
+asr.STANDARD.usableNone	asr-bn-indicconf
+asr.STANDARD.noisy	null
+keep.STANDARD	asr-bn-indicconf,asr-lid-whisper-base
+download.STANDARD	asr-bn-indicconf,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt,ocr-det-v6s,ocr-rec-v6,tts-bn-mms,tts-zh-xiaoya,turn-zh,vad
+asr.HIGH	asr-bn-indicconf
+asr.HIGH.usableAll	asr-bn-indicconf
+asr.HIGH.usableNone	asr-bn-indicconf
+asr.HIGH.noisy	null
+keep.HIGH	asr-bn-indicconf,asr-lid-whisper-base
+download.HIGH	asr-bn-indicconf,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,ocr-det-v6s,ocr-rec-v6,tts-bn-mms,tts-zh-xiaoya,turn-zh,vad
+asr.quiet	null
+asr.draft	asr-bn-indicconf
+tts	tts-bn-mms

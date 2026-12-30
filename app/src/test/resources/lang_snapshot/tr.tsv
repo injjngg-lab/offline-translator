@@ -1,0 +1,22 @@
+ui	LangUi(tapToSpeak=Konuşmak için dokunun, listening=Dinleniyor…, tapToFinish=Kaydediliyor… bitirmek için tekrar dokunun, tapToFinishShort=Bitirmek için dokunun, tapToStartAuto=Otomatik çeviriyi başlatmak için bir kez dokunun, speakingLabel=Okunuyor…, speakingInterrupt=Okunuyor · araya girip konuşmak için dokunun, speakingInterruptShort=Araya girmek için dokunun, emptyHintManual=Alttaki düğmeye basılı tutup Türkçe konuşun, çevirmek için bırakın.\nKarşınızdakinin söyledikleri burada Türkçe görünecek., holdToSpeak=Konuşmak için basılı tutun, releaseToFinish=Dinleniyor · bitirmek için bırakın, emptyHintAuto=Başladıktan sonra sadece Türkçe konuşun.\nKarşınızdakinin söyledikleri burada Türkçe görünecek., flipNote=Üst yarı, karşınızdaki kişi okuyabilsin diye ters çevrildi, unclearHint=Kusura bakmayın, tam duyamadım. Lütfen tekrar söyler misiniz?, failedHint=Bu cümle çevrilemedi. Lütfen tekrar deneyin., replayLabel=Tekrar dinle, copyLabel=Kopyala, copiedLabel=Kopyalandı, closeLabel=Kapat, tapToReplayHint=Tekrar dinlemek için metne dokunun)
+rtl	false
+pauseSeconds	0.8
+ttsLangCode	tr
+senseVoiceLang	auto
+isSenseVoice	false
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id,tl,it,fa,bn,ur
+asr.STANDARD	asr-tr-kulak
+asr.STANDARD.usableAll	asr-tr-kulak
+asr.STANDARD.usableNone	asr-tr-kulak
+asr.STANDARD.noisy	null
+keep.STANDARD	asr-lid-whisper-base,asr-tr-kulak
+download.STANDARD	asr-lid-whisper-base,asr-sensevoice,asr-tr-kulak,asr-zh-xiaomi,mt,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.HIGH	asr-tr-kulak
+asr.HIGH.usableAll	asr-tr-kulak
+asr.HIGH.usableNone	asr-tr-kulak
+asr.HIGH.noisy	null
+keep.HIGH	asr-lid-whisper-base,asr-tr-kulak
+download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-tr-kulak,asr-zh-xiaomi,mt-7b,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.quiet	null
+asr.draft	asr-tr-kulak
+tts	tts-supertonic

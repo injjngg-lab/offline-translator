@@ -1,0 +1,22 @@
+ui	LangUi(tapToSpeak=برای صحبت کردن ضربه بزنید, listening=در حال گوش دادن…, tapToFinish=در حال ضبط… برای پایان دوباره ضربه بزنید, tapToFinishShort=برای پایان ضربه بزنید, tapToStartAuto=برای شروع ترجمهٔ خودکار یک بار ضربه بزنید, speakingLabel=در حال خواندن…, speakingInterrupt=در حال خواندن · برای قطع کردن و صحبت ضربه بزنید, speakingInterruptShort=برای قطع کردن ضربه بزنید, emptyHintManual=دکمهٔ پایین را نگه دارید و فارسی صحبت کنید، برای ترجمه رها کنید.\nحرف‌های طرف مقابل اینجا به فارسی نشان داده می‌شود., holdToSpeak=برای صحبت نگه دارید, releaseToFinish=در حال گوش دادن · برای پایان رها کنید, emptyHintAuto=بعد از شروع، فقط فارسی صحبت کنید.\nحرف‌های طرف مقابل اینجا به فارسی نشان داده می‌شود., flipNote=نیمهٔ بالا برای فردی که روبه‌روی شماست وارونه شده است, unclearHint=ببخشید، خوب نشنیدم. لطفاً دوباره بگویید., failedHint=ترجمهٔ این جمله ممکن نشد. لطفاً دوباره امتحان کنید., replayLabel=پخش دوباره, copyLabel=کپی, copiedLabel=کپی شد, closeLabel=بستن, tapToReplayHint=برای شنیدن دوباره روی متن ضربه بزنید)
+rtl	true
+pauseSeconds	0.8
+ttsLangCode	fa
+senseVoiceLang	auto
+isSenseVoice	false
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id,tl,tr,it,bn,ur
+asr.STANDARD	asr-fa-koochik
+asr.STANDARD.usableAll	asr-fa-koochik
+asr.STANDARD.usableNone	asr-fa-koochik
+asr.STANDARD.noisy	null
+keep.STANDARD	asr-fa-koochik,asr-lid-whisper-base
+download.STANDARD	asr-fa-koochik,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-fa-mms,tts-zh-xiaoya,turn-zh,vad
+asr.HIGH	asr-fa-koochik
+asr.HIGH.usableAll	asr-fa-koochik
+asr.HIGH.usableNone	asr-fa-koochik
+asr.HIGH.noisy	null
+keep.HIGH	asr-fa-koochik,asr-lid-whisper-base
+download.HIGH	asr-fa-koochik,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-fa-mms,tts-zh-xiaoya,turn-zh,vad
+asr.quiet	null
+asr.draft	asr-fa-koochik
+tts	tts-fa-mms

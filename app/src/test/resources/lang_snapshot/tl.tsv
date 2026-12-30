@@ -4,7 +4,7 @@ pauseSeconds	0.8
 ttsLangCode	tl
 senseVoiceLang	auto
 isSenseVoice	false
-autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id,tr,it,fa,bn,ur
 asr.STANDARD	asr-tl-fastconf
 asr.STANDARD.usableAll	asr-tl-fastconf
 asr.STANDARD.usableNone	asr-tl-fastconf
