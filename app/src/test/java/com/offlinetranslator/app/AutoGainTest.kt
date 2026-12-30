@@ -187,4 +187,37 @@ class AutoGainTest {
         assertEquals(32f, g.push(speech), 0.05f)
         assertEquals(0.0384f, rms(speech), 3e-4f)
     }
+
+    @Test
+    fun firstSecondIsHeardAgainAtFullGain() {
+        // 满 1 秒那一刻倍数一步到位，头 1 秒一样大地放大后交回来（D-017D）；只有这一次
+        val g = AutoGain(keepHead = true).also { it.reset() }
+        repeat(8) { g.push(win(0.0005f)); assertEquals(null, g.settle()) }
+        repeat(22) { g.push(win(0.005f)); assertEquals(null, g.settle()) }
+        g.push(win(0.005f))
+        assertTrue(g.boost < 1.1f)
+        val head = g.settle()!!
+        assertEquals(31 * 512, head.size)
+        assertEquals(10f, g.boost, 0.3f)
+        assertEquals(0.05f, rms(head.copyOfRange(20 * 512, 21 * 512)), 0.002f)
+        assertEquals(0.005f, rms(head.copyOfRange(0, 512)), 0.0005f)
+        // 接着的一窗不用再爬
+        assertEquals(0.05f, rms(win(0.005f).also { g.push(it) }), 0.002f)
+        assertEquals(null, g.settle())
+        assertEquals(null, g.settle(last = true))
+        // 开麦先静了一会、接着正常音量说话：不用放大了，开头换回原声
+        repeat(40) { g.push(win(0.1f)) }
+        assertEquals(1f, g.boost, 0f)
+        assertEquals(0.005f, rms(g.head()!!.copyOfRange(20 * 512, 21 * 512)), 0.0001f)
+        // 不到 1 秒就停：停的时候补；太短量不出、正常音量不用
+        g.reset()
+        repeat(7) { g.push(win(0.005f)) }
+        assertEquals(null, g.settle(last = true))
+        g.push(win(0.005f))
+        assertEquals(8 * 512, g.settle(last = true)!!.size)
+        g.reset()
+        repeat(31) { g.push(win(0.1f)) }
+        assertEquals(null, g.settle())
+        assertEquals(1f, g.boost, 0f)
+    }
 }

@@ -888,8 +888,9 @@ class AutoGain:
     每 512 个采样一窗，音量只在人声频段（300–3400 Hz）量：最近 8 秒里“去掉最响的八分之一之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
     整句漏掉），最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍（正常音量一个采样都不改）；
     这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
-    某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
-    SPAN, MIN_WINDOWS = 250, 31
+    某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡；
+    收音满 1 秒那一刻直接到位，头 1 秒放大后给说话检测补听一遍（settle，D-017D）。"""
+    SPAN, MIN_WINDOWS, SETTLE_WINDOWS = 250, 31, 8
     TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 32.0, 0.011, 1.06, 1.6, 6
     SILENT_START, SILENT, HUSH = 5e-5, 3e-5, 10   # 人声频段连着 HUSH 窗都不到这么响 = 没有声音，交出全 0（D-001D 12-27：模拟器麦克风的零星杂音放大 32 倍后被当成有人说话）；没听到过声音前按 SILENT_START，之后按 SILENT，免得误伤特别小声的话
     SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
@@ -904,6 +905,7 @@ class AutoGain:
         self.snr_db = None
         self.want = 1.0   # 现在该有的倍数（AutoGain.head 用）
         self.need = 1.0   # AutoGain.need：说话那么响的窗要放大多少倍（不封顶）
+        self.settled = False
 
     def push(self, x):
         """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
@@ -920,15 +922,11 @@ class AutoGain:
         self.rms.append(r)
         if len(self.rms) > self.SPAN:
             self.rms.pop(0)
-        ordered = sorted(self.rms)
-        top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
-        want = 1.0
-        if len(self.rms) >= self.MIN_WINDOWS and top > 0:
-            self.need = self.TARGET / top
-            want = max(min(self.need, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+        self.want = 1.0
+        if len(self.rms) >= self.MIN_WINDOWS:
+            low = self.measure()
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
-            self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
-        self.want = want
+        want = self.want
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
         if self.hush > self.HUSH:
             self.gain = 1.0
@@ -944,6 +942,30 @@ class AutoGain:
         start = g if limited and g < prev else prev   # 被压下来的窗整窗用压低后的倍数（D-031L）
         ramp = start + (g - start) / len(x) * np.arange(len(x), dtype=np.float64)
         return np.clip(x * ramp, -1.0, 1.0).astype(np.float32)
+
+    def measure(self):
+        """按听到的这些窗量该放大多少，返回最轻的一窗"""
+        ordered = sorted(self.rms)
+        top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
+        if top <= 0:
+            return 0.0
+        self.need = self.TARGET / top
+        self.want = max(min(self.need, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+        self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
+        return low
+
+    def settle(self, last=False):
+        """AutoGain.settle：满 1 秒那一刻（last = 收音停了，不满也算）倍数直接到位；返回头几窗要不要按 want 放大后从头补听"""
+        if self.settled or len(self.rms) < (self.SETTLE_WINDOWS if last else self.MIN_WINDOWS):
+            return False
+        self.settled = True
+        if len(self.rms) < self.MIN_WINDOWS:
+            self.measure()
+        if self.want <= 1:
+            return False
+        self.base = self.want
+        self.gain = 1.0 if self.quiet > self.HANG else self.want
+        return True
 
 
 class ForceCut:
@@ -997,7 +1019,7 @@ def level_head(raw, x, wants, now):
     """AutoGain.head + SampleHistory.rewriteHead：切出一段时（[now] 采样），把开头 5 秒按那时该有的倍数一样大地放大，返回换好开头的 x"""
     k = min(now // 512, HEAD_WINDOWS, len(wants))
     want = wants[k - 1] if k else 1.0
-    if want <= 1:
+    if want <= 1 and not (SETTLE_ON and len(wants) >= AutoGain.MIN_WINDOWS and wants[0] > 1):   # 开头补听过、后来发现够响的换回原声（AutoGain.lifted）
         return x
     x = np.array(x, dtype=np.float32)
     for i in range(0, k * 512, 512):
@@ -1009,10 +1031,26 @@ def level_head(raw, x, wants, now):
     return x
 
 
-def auto_gain(x, boosts=None, needs=None, wants=None):
+SETTLE_ON = os.environ.get("E2E_SETTLE", "1") != "0"   # =0 用原来头 3 秒慢慢爬的（对照用）
+
+
+def auto_gain(x, boosts=None, needs=None, wants=None, warm=None):
     """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身。
-    boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。"""
-    ag, out = AutoGain(), None
+    boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。
+    warm 给一个列表时，补听过开头就往里放补听了多少采样（TenVad.steps 的 warm）。"""
+    ag, out, raw, heads = AutoGain(), None, x, HEAD_WINDOWS
+
+    def settle(k, last=False):   # k = 已经收了几窗
+        nonlocal out
+        if not SETTLE_ON or k > heads or not ag.settle(last):
+            return
+        out = np.array(x, dtype=np.float32) if out is None else out
+        out[:] = level_head(raw, out, [ag.want] * k, k * 512)
+        for lst, v in ((boosts, ag.base), (needs, ag.need), (wants, ag.want)):
+            if lst is not None:
+                lst[:] = [v] * k
+        if warm is not None:
+            warm.append(k * 512)
     for i in range(0, len(x) - 511, 512):
         w = x[i:i + 512]
         y = ag.push(w)
@@ -1026,6 +1064,8 @@ def auto_gain(x, boosts=None, needs=None, wants=None):
             if out is None:
                 out = np.array(x, dtype=np.float32)
             out[i:i + 512] = y
+        settle(i // 512 + 1)
+    settle(len(x) // 512, True)
     return x if out is None else out
 
 
@@ -1160,12 +1200,12 @@ class SpeechGate:
 TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY = 0.4, 0.42, 0.2, 0.45, 0.5   # audio/SpeechTracks.kt
 
 
-def ten_tracks(x, boosts, needs):
+def ten_tracks(x, boosts, needs, warm=0):
     """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路)，都已按各自门槛换算到 0.5"""
     import smart_cut as sc
     if "ten" not in _smart:
         _smart["ten"] = sc.TenVad()
-    p = _smart["ten"].steps(x)
+    p = _smart["ten"].steps(x, warm)
     p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
     quiet = np.asarray(boosts)[:len(p)] >= QUIET_GAIN
     th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
@@ -1222,12 +1262,13 @@ def smart_segments(x, lang, rec, ends=None):
     if LOW_CUT:
         x = low_cut(x)
     raw = np.asarray(x, dtype=np.float32)
-    x = np.asarray(auto_gain(x, boosts, needs, wants), dtype=np.float32)
+    warm = []
+    x = np.asarray(auto_gain(x, boosts, needs, wants, warm), dtype=np.float32)
     if not boosts:
         return []
     usual = 0.42 if lang == "zh" else 0.5
     probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
-                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE, np.array(needs) > AutoGain.MAX)
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE, np.array(needs) > AutoGain.MAX, sum(warm))
 
     def hear(b, e):
         if e - b < SR // 10:
@@ -1323,7 +1364,8 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     if LOW_CUT:
         x = low_cut(x)
     raw = np.asarray(x, dtype=np.float32)
-    x = auto_gain(x, boosts, needs, wants)   # D-026L：太小声的录音先放大（正常音量不变）
+    warm = []
+    x = auto_gain(x, boosts, needs, wants, warm)   # D-026L：太小声的录音先放大（正常音量不变）
     early = long_cut and silence > cut_pause
 
     def level(upto):
@@ -1336,7 +1378,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     done = [False]
     if TEN_ON:
         x = np.array(x, dtype=np.float32)
-        p_main, p_early = ten_tracks(x, boosts, needs)
+        p_main, p_early = ten_tracks(x, boosts, needs, sum(warm))
         normal = vad = SpeechGate(p_main, x, silence)
         quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
         if early:
