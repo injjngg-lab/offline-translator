@@ -2,3 +2,4 @@
 # 每轮按自己的改动改这里；留空就按原来的顺序全跑
 # D-002ST 屏幕翻译原型：只新加了屏幕翻译，先跑它自己的整机测试
 ScreenTranslateDeviceTest
+ScreenMenuWebTest

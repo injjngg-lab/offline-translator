@@ -86,7 +86,9 @@ class ScreenMenuWebTest {
     }
 
     private fun shell(cmd: String): String {
-        val pfd = inst.uiAutomation.executeShellCommand(cmd)
+        // 一定要带 FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES：默认的 UiAutomation 一连上就把系统里别的无障碍服务全部停掉，
+        // 本服务永远连不上（12-30 第一次云端跑就是这样红的）
+        val pfd = inst.getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).executeShellCommand(cmd)
         return ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }.trim()
     }
 
