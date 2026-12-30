@@ -159,6 +159,7 @@ run_class DiagCaptureDeviceTest
 run_class MicInterruptDeviceTest
 # 屏幕翻译（R121，D-002ST）：别的 App 的英文菜单上盖译文、滚动跟着走、点穿、静止不耗电、关掉撤干净
 run_class ScreenTranslateDeviceTest
+run_class ScreenMenuWebTest
 fi
 # 取回界面截图
 mkdir -p shots
@@ -173,6 +174,8 @@ adb exec-out run-as $PKG cat files/ci/perf-longrun.json > got.json 2>/dev/null |
 [ -s got.json ] && mv got.json perf-longrun.json; rm -f got.json
 adb exec-out run-as $PKG cat files/ci/screen-translate.json > got.json 2>/dev/null || true
 [ -s got.json ] && mv got.json screen-translate.json; rm -f got.json
+adb exec-out run-as $PKG cat files/ci/screen-menus.json > got.json 2>/dev/null || true
+[ -s got.json ] && mv got.json screen-menus.json; rm -f got.json
 adb exec-out run-as $PKG cat files/ci/selftest.json > got.json 2>/dev/null || true
 [ -s got.json ] && mv got.json selftest.json; rm -f got.json
 adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt

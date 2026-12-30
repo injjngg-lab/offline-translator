@@ -75,7 +75,13 @@ class ScreenTranslateDeviceTest {
         ScreenTestActivity.current?.finish()
         shell("settings put secure enabled_accessibility_services ${prevServices.ifEmpty { "\"\"" }}")
         File(app.filesDir, "ci").mkdirs()
-        runCatching { File(app.filesDir, "ci/screen-translate.json").writeText(metrics.toString(1)) }
+        // 两条用例各自一个实例：合并进已有文件，不互相覆盖
+        runCatching {
+            val f = File(app.filesDir, "ci/screen-translate.json")
+            val all = runCatching { JSONObject(f.readText()) }.getOrDefault(JSONObject())
+            metrics.keys().forEach { all.put(it, metrics.get(it)) }
+            f.writeText(all.toString(1))
+        }
     }
 
     private fun openMenu(): ScreenTestActivity {
