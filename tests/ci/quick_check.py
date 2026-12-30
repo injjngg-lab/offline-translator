@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 os.chdir(ROOT)
-LANGS = {"zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar"}
+LANGS = {"zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"}
 CONDS = {"clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far"}
 TIERS = {"standard", "high"}
 BENCH_KEYS = {"langs", "asr_tiers", "label", "shards", "limit_real", "comet", "asr_run", "asr_override", "ft_tag", "quiet", "ensemble", "zh_num",

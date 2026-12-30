@@ -4,7 +4,7 @@ pauseSeconds	0.8
 ttsLangCode	ru
 senseVoiceLang	auto
 isSenseVoice	false
-autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ms,ar,es,pt,fr,de,id,tl
 asr.STANDARD	asr-ru-gigaam4
 asr.STANDARD.usableAll	asr-ru-gigaam4
 asr.STANDARD.usableNone	asr-ru-gigaam4
@@ -16,7 +16,7 @@ asr.HIGH.usableAll	asr-ru-gigaml2
 asr.HIGH.usableNone	asr-ru-gigaml2
 asr.HIGH.noisy	null
 keep.HIGH	asr-lid-whisper-base,asr-ru-gigaam4,asr-ru-gigaml2
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-ru-gigaml2,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ru,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-ru-gigaam4,asr-ru-gigaml2,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-ru,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-ru-gigaam4
 tts	tts-supertonic
@@ -2739,7 +2739,7 @@ tts	tts-supertonic
 301.zhOut	=
 301.ttsText	=
 302.in	3
-302.cleanup	
+302.cleanup	=
 302.dropForeign	=
 302.spokenNumbers	=
 302.afterAsr	=
@@ -2748,7 +2748,7 @@ tts	tts-supertonic
 302.zhOut	=
 302.ttsText	три
 303.in	12:30
-303.cleanup	
+303.cleanup	=
 303.dropForeign	=
 303.spokenNumbers	=
 303.afterAsr	=
@@ -2757,7 +2757,7 @@ tts	tts-supertonic
 303.zhOut	=
 303.ttsText	двенадцать тридцать
 304.in	2026-12-29
-304.cleanup	
+304.cleanup	=
 304.dropForeign	=
 304.spokenNumbers	=
 304.afterAsr	=
@@ -2766,7 +2766,7 @@ tts	tts-supertonic
 304.zhOut	=
 304.ttsText	две тысячи двадцать шесть-двенадцать-двадцать девять
 305.in	100%
-305.cleanup	
+305.cleanup	=
 305.dropForeign	=
 305.spokenNumbers	=
 305.afterAsr	=
@@ -2775,7 +2775,7 @@ tts	tts-supertonic
 305.zhOut	=
 305.ttsText	сто%
 306.in	¥350
-306.cleanup	
+306.cleanup	=
 306.dropForeign	=
 306.spokenNumbers	=
 306.afterAsr	=
@@ -2784,7 +2784,7 @@ tts	tts-supertonic
 306.zhOut	=
 306.ttsText	¥триста пятьдесят
 307.in	$25.99
-307.cleanup	
+307.cleanup	=
 307.dropForeign	=
 307.spokenNumbers	=
 307.afterAsr	=
@@ -2856,7 +2856,7 @@ tts	tts-supertonic
 314.zhOut	=
 314.ttsText	=
 315.in	1.5
-315.cleanup	
+315.cleanup	=
 315.dropForeign	=
 315.spokenNumbers	=
 315.afterAsr	=
@@ -2865,7 +2865,7 @@ tts	tts-supertonic
 315.zhOut	=
 315.ttsText	один.пять
 316.in	10,000
-316.cleanup	
+316.cleanup	=
 316.dropForeign	=
 316.spokenNumbers	=
 316.afterAsr	=
@@ -2874,7 +2874,7 @@ tts	tts-supertonic
 316.zhOut	=
 316.ttsText	десять и ноль
 317.in	3/4
-317.cleanup	
+317.cleanup	=
 317.dropForeign	=
 317.spokenNumbers	=
 317.afterAsr	=

@@ -4,7 +4,7 @@ pauseSeconds	0.8
 ttsLangCode	zh
 senseVoiceLang	zh
 isSenseVoice	true
-autoDetectWith	en,ja,vi,th,ko,lo,hi,ms,ar,ru
+autoDetectWith	en,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id,tl
 asr.STANDARD	asr-zh-xiaomi
 asr.STANDARD.usableAll	asr-zh-xiaomi
 asr.STANDARD.usableNone	asr-zh-xiaomi

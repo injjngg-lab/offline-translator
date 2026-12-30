@@ -83,6 +83,59 @@ class EarInterpTest {
         assertTrue(got.length <= finalText.length + 6)
     }
 
+    /**
+     * 正文译文还在逐字流出、中途停了两拍（慢机器）：不能把流到一半的当整段念完、把原文记成念过，后面流出来的要接着念。
+     * 12-29 模拟器 EarInterpDeviceTest 22% 那次：每段只念了“部落”“部落首领叫”，其余全跳过
+     */
+    @Test
+    fun streamingBodyPausedMidwayIsNotTakenAsWhole() {
+        val f = EarFollow(tight = true)
+        val src = "So the chief called the boy and gave him fifty cold pieces of food."
+        val full = "于是，部落首领叫来了那个男孩，然后给了他50块冷冰冰的食物。"
+        val tail = Para("The chief", "")
+        val spoken = StringBuilder()
+        for (n in listOf(2, 2, 2, 5, 5, 5, 14, 14, 14, 22, 22, 22, full.length, full.length)) {
+            val v = Item(1, full.take(n), paras = listOf(Para(src, full.take(n)), tail), draftFrom = 1, streaming = true)
+            f.update(listOf(v)).forEach { spoken.append(it) }
+        }
+        // 翻完了，这条还开着（后面接着说）：剩下的全念
+        f.update(listOf(Item(1, full, paras = listOf(Para(src, full), tail), draftFrom = 1))).forEach { spoken.append(it) }
+        f.update(listOf(Item(1, full, final = true, paras = listOf(Para(src, full))))).forEach { spoken.append(it) }
+        assertEquals(full, spoken.toString())
+        // 不流式时照旧：停两拍的整段（后面跟着草稿尾巴）直接念
+        val g = EarFollow(tight = true)
+        val v = Item(2, full, paras = listOf(Para(src, full), tail), draftFrom = 1)
+        g.update(listOf(v))
+        assertEquals(listOf(full), g.update(listOf(v)))
+    }
+
+    /**
+     * 草稿挂在旧气泡后面念过，切段后这截话进了新气泡：新气泡里对得上的不再念（12-30 模拟器：几乎每段先按草稿念一遍、
+     * 零点几秒后新气泡出来又整句念一遍，念出字数 169%）。对不上的照念（宁可重复不漏）
+     */
+    @Test
+    fun draftSpokenOnOldBubbleIsNotRepeatedInNewBubble() {
+        val f = EarFollow(tight = true)
+        val a = Para("The chief called the boy and gave him fifty pieces of food.", "部落首领叫来男孩，给了他五十块食物。")
+        val d = Para("So the chief called the boy.", "于是，部落首领叫来了那个男孩。")
+        val v1 = Item(1, "", paras = listOf(a, d, Para("And gave", "")), draftFrom = 1)
+        f.update(listOf(v1))
+        assertEquals(listOf("部落首领叫来男孩，给了他五十块食物。", "于是，部落首领叫来了那个男孩。"), f.update(listOf(v1)))
+        // 切段：旧气泡只剩自己的正文、定下来了；新气泡是这段的准确版，后面接着新的草稿
+        val x = Item(1, a.translation, final = true, paras = listOf(a))
+        val y = Item(2, "", paras = listOf(Para("So the chief called the boy, and gave him fifty", "部落首领叫来了那个男孩，给了他五十"), Para("cold", "")),
+            draftFrom = 1, streaming = true)
+        f.update(listOf(x, y))
+        val got = f.update(listOf(x, y.copy(paras = listOf(Para("So the chief called the boy, and gave him fifty cold pieces.", "部落首领叫来了那个男孩，给了他五十块冷食。")), final = true)))
+        assertTrue(got.toString(), got.none { it.contains("部落首领") })
+        // 新气泡开头对不上（不是那截话）：照念
+        val g = EarFollow(tight = true)
+        g.update(listOf(v1)); g.update(listOf(v1))
+        val z = Item(3, "我们明天见。", final = true, paras = listOf(Para("See you tomorrow.", "我们明天见。")))
+        g.update(listOf(x, z))
+        assertEquals("我们明天见。", g.spokenOf(3))
+    }
+
     /** 第一声提前（用户 12-24 嫌 11 秒太长）：草稿里固定下来的小半句先念，不等停顿切段出准确版 */
     @Test
     fun fixedDraftClausesAreSpokenFirst() {

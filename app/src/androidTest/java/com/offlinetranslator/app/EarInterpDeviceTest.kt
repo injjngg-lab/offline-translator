@@ -129,6 +129,9 @@ class EarInterpDeviceTest {
                 val cover = if (finalTr.isEmpty()) 0.0 else lcs(spoken, finalTr).toDouble() / finalTr.length
                 val extra = if (spoken.isEmpty()) 0.0 else 1.0 - lcs(spoken, finalTr).toDouble() / spoken.length
                 for ((t, tr) in screens) log("屏幕 t=%.1f 译文=%d 字".format(t, core(tr).length))
+                // 每个气泡最后的样子（查“草稿在旧气泡念过、新气泡又念一遍”用）
+                for (m in c.state.value.messages.filter { it.side == Side.PARTNER })
+                    log("气泡 %d 原文=%d 字 译文：%s".format(m.id, core(m.source).length, m.translation))
                 // 每一小段：屏幕上的译文第一次长到“念到这段为止”那么多字的时刻，到交去念的秒数（测试录音是同一句反复说，不能按内容找）
                 var acc = 0
                 val lags = pieces.mapNotNull { (t, p, _) ->

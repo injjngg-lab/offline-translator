@@ -14,7 +14,9 @@ class NoisyDraftMixTest {
         val a = audio(0.5)
         m.begin(a)
         assertFalse(m.shouldCheck(a, "the chief"))
-        assertEquals("the chief", m.compose("the chief"))
+        // 刚说出口的最后一个词先不显示；只有一个词时照样显示，第一个字不晚出
+        assertEquals("the", m.compose("the chief"))
+        assertEquals("the", m.compose("the"))
         assertEquals("", m.verified)
     }
 
@@ -53,7 +55,7 @@ class NoisyDraftMixTest {
         val b = audio(0.5, seed = 0.5f)
         m.begin(b)
         assertEquals("", m.verified)
-        assertEquals("next one", m.compose("next one"))
+        assertEquals("next", m.compose("next one"))
     }
 
     @Test fun tailAlignsByWordsNotCharacters() {
@@ -61,5 +63,27 @@ class NoisyDraftMixTest {
         assertEquals(listOf("over", "there."), NoisyDraftMix.tail(w("uh the man went over there."), w("the man went")))
         assertEquals(listOf("c"), NoisyDraftMix.tail(w("a b c"), w("x y")).takeLast(1))
         assertEquals(w("a b"), NoisyDraftMix.tail(w("a b"), emptyList()))
+    }
+
+    /** D-016D：Nano 比小模型多听出词时，接尾巴不能把词重复一遍（真机“of of these”） */
+    @Test fun joinDoesNotRepeatWords() {
+        val m = NoisyDraftMix()
+        val a = audio(3.5)
+        m.begin(a)
+        m.checked(a, "Every single day in China, 8,000 of", "every single day in China 8,000")
+        assertEquals("Every single day in China, 8,000 of these", m.compose("every single day in China 8,000 of these group"))
+    }
+
+    /** D-016D：Nano 听到一半先猜的最后一个词先不显示；说完的句子、只有一个词的照样显示 */
+    @Test fun nanoLastWordWaitsUnlessSentenceEnded() {
+        val m = NoisyDraftMix()
+        val a = audio(1.6)
+        m.begin(a)
+        m.checked(a, "And the tipping lever", "and the tipping liver")
+        assertEquals("And the tipping", m.compose("and the tipping liver"))
+        assertEquals("And the tipping lever", m.verified)
+        assertEquals("It is a blur.", NoisyDraftMix.settled("It is a blur."))
+        assertEquals("Wow", NoisyDraftMix.settled("Wow"))
+        assertEquals("", NoisyDraftMix.settled(""))
     }
 }

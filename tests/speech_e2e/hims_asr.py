@@ -33,7 +33,8 @@ import app_chain as ac  # noqa: E402
 SR = 16000
 K2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
 LANG_ZH = {"hi": "印地语", "ms": "马来语", "lo": "老挝语", "zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语",
-           "vi": "越南语", "th": "泰语", "ru": "俄语"}
+           "vi": "越南语", "th": "泰语", "ru": "俄语", "es": "西班牙语", "pt": "葡萄牙语", "fr": "法语", "de": "德语",
+           "ar": "阿拉伯语", "id": "印尼语", "tl": "菲律宾语"}
 CHAR_LANGS = ("zh", "ja", "ko", "th", "lo")   # 按字算错误率（同 e2e_bench）
 DENOISE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models"
 # 降噪前端（sherpa-onnx OfflineSpeechDenoiser，16k）：名字 → 模型文件
@@ -54,9 +55,9 @@ def cand(key, langs, kind, src, group, note, ctrl=False, **opts):
 
 
 # 对照：App 现用
-cand("omni300", ["hi", "ms", "lo"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1", "ms": "ms", "lo": "lo"},
+cand("omni300", ["hi", "ms", "lo", "id", "tl"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1", "ms": "ms", "lo": "lo", "id": "id", "tl": "tl"},
      "App 现用标准档：Meta Omnilingual ASR 300M CTC v2 int8（1600 语）", ctrl=True)
-cand("omni1b", ["hi", "ms", "lo"], "omni", "k2:" + ac.M_OMNI_1B, {"hi": "hi1", "ms": "ms", "lo": "lo"},
+cand("omni1b", ["hi", "ms", "lo", "id", "tl"], "omni", "k2:" + ac.M_OMNI_1B, {"hi": "hi1", "ms": "ms", "lo": "lo", "id": "id", "tl": "tl"},
      "App 现用高质量档：Omnilingual 1B CTC v2 int8", ctrl=True)
 cand("omni300-deva", ["hi"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1"},
      "Omnilingual 300M + 输出层加偏置：只许天城文/拉丁字母/标点（压掉乌尔都文、古吉拉特文等）", bias="deva")
@@ -85,12 +86,12 @@ cand("whisper-hi-small-pad30", ["hi"], "whisper", "whisper-hf:vasista22/whisper-
      "同 whisper-hi-small，但每段补静音到 30 秒再识别（和 HF 训练时一致，编码器更慢）", base="small",
      dir="whisper-hi-small", tail=3000)
 # 马来语
-cand("scicom-tdt", ["ms"], "zip_tdt", "hf:Scicom-intl/Tiny-Malaysian-STT-Transducer", {"ms": "ms"},
+cand("scicom-tdt", ["ms", "id"], "zip_tdt", "hf:Scicom-intl/Tiny-Malaysian-STT-Transducer", {"ms": "ms", "id": "id"},
      "Scicom Tiny Malaysian STT：Zipformer 转写器 42M（马来/英/华/淡米尔，含马来西亚口语、电话音），Apache-2.0",
      inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
 cand("scicom-ctc", ["ms"], "zip_ctc", "hf:Scicom-intl/Tiny-Malaysian-STT-CTC", {"ms": "ms"},
      "Scicom Tiny Malaysian STT：Zipformer CTC 37M（同上），Apache-2.0", inc=[r"^model\.int8\.onnx$", r"^tokens\.txt$"])
-cand("whisper-turbo", ["ms", "hi", "lo"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ms": "ms", "hi": "hi1", "lo": "lo"},
+cand("whisper-turbo", ["ms", "hi", "lo", "id", "tl"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ms": "ms", "hi": "hi1", "lo": "lo", "id": "id", "tl": "tl"},
      "OpenAI Whisper large-v3-turbo（k2 官方 int8；以前 FLEURS 马来语最好；印地语以前被 sherpa 每秒 6 词元上限截断，这次放开）")
 for nm, repo, base in [("tiny", "mesolitica/malaysian-whisper-tiny", "tiny"),
                        ("base", "mesolitica/malaysian-whisper-base", "base"),
@@ -101,6 +102,17 @@ for nm, repo, base in [("tiny", "mesolitica/malaysian-whisper-tiny", "tiny"),
          f"mesolitica Malaysian Whisper {nm}（马来西亚口语/混语大规模微调），本工作流转换 int8", base=base)
 cand("mswhisper-small-v3-pad30", ["ms"], "whisper", "whisper-hf:mesolitica/malaysian-whisper-small-v3", {"ms": "ms"},
      "同 mswhisper-small-v3，但每段补静音到 30 秒再识别", base="small", dir="mswhisper-small-v3", tail=3000)
+
+# D-001IT（12-29）：印尼语、菲律宾语（他加禄语）。资料见 roadmap 第六节 D-001IT
+cand("fc-tl", ["tl"], "nemo_tdt", "hf:LukeJacob2023/sherpa-onnx-stt_tl_fastconformer_hybrid_large", {"tl": "tl"},
+     "NCSpeech FastConformer 混合大号 115M 菲律宾语（约 520 小时，自报 FLEURS 9.3%；第三方 sherpa 转换，fp32），CC BY 4.0",
+     inc=[r"^encoder\.onnx$", r"^decoder\.onnx$", r"^joiner\.onnx$", r"^tokens\.txt$"])
+cand("fc-tl-int8", ["tl"], "nemo_tdt", "local:fc-tl-int8", {"tl": "tl"},
+     "同 fc-tl，编码器动态量化 int8（本机转）")
+cand("dolphin-small", ["id", "tl"], "dolphin_ctc", "k2:sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02", {"id": "id", "tl": "tl"},
+     "Dolphin small CTC（东方 40 语，含印尼、他加禄；k2 官方 int8）")
+cand("qwen3-06", ["id", "tl"], "qwen3", "k2:" + ac.M_QWEN3_ASR, {"id": "id", "tl": "tl"},
+     "Qwen3-ASR 0.6B int8（App 普通话高质量档已在用；公开成绩印尼 FLEURS 7.9、口语 17.6，菲律宾 36.1）")
 
 # 老挝语（12-14 用户：老挝语用真人+合成测试优化）。App 现在用泰语 Zipformer 识别老挝语（输出泰文，打分时换写成老挝文）
 # D-007L（12-16 用户：体积不限、各语言可用专用模型）：韩语专用 Zipformer（KsponSpeech 韩语自发口语训练，k2 官方 sherpa 包）
@@ -473,6 +485,78 @@ cand("ru-wturbo", ["ru"], "whisper", "hf:btolfa/sherpa-onnx-whisper-large-v3-tur
 cand("ru-omni300", ["ru"], "omni", "k2:" + ac.M_OMNI_300M, {"ru": "ru-omni300"},
      "Meta Omnilingual 300M（App 现有通用模型，对照）", dir="omni300")
 
+# ---- 西班牙语、葡萄牙语（12-29 接入，D-001SP）：共用多语模型和各自专用模型放一起比，日常口语栏定选型 ----
+for _l, _n in (("es", "西班牙语"), ("pt", "葡萄牙语")):
+    cand(f"{_l}-parakeet3", [_l], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", {_l: f"{_l}-a"},
+         f"NVIDIA Parakeet TDT 0.6B v3（欧洲 25 语含{_n}，int8，带标点），CC-BY-4.0", dir="parakeet3", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+    cand(f"{_l}-cohere2nano-cap", [_l], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {_l: f"{_l}-b"},
+         "Cohere Transcribe 2.0 Nano int8 + App 的补长重解（App 英、韩已在用）", dir="cohere2-nano", cap="app",
+         inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"^tokens\.txt$"])
+    cand(f"{_l}-cohere2-cap", [_l], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {_l: f"{_l}-c"},
+         "Cohere Transcribe 2.0 大号 int8 + 补长重解（2B，吵时/高质量档候选）", dir="cohere2", cap="app",
+         inc=[r"^encoder.*\.onnx(\.data)?$", r"^decoder.*\.onnx(\.data)?$", r"^tokens\.txt$"])
+cand("es-canary180m", ["es"], "canary", "hf:csukuangfj/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8", {"es": "es-a"},
+     "NVIDIA Canary 180M Flash（英西德法，int8），CC-BY-4.0", dir="canary180m", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+cand("es-fastconf", ["es"], "nemo_tdt", "k2:sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8", {"es": "es-a"},
+     "NVIDIA FastConformer 西语 RNN-T（115M，带标点，sherpa 官方转换），CC-BY-4.0", dir="fastconf-es")
+cand("pt-fastconf", ["pt"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-transducer-stt_pt_fastconformer_hybrid_large_pc-int8", {"pt": "pt-a"},
+     "NVIDIA FastConformer 葡语 RNN-T（115M，带标点，sherpa 官方转换），CC-BY-4.0", dir="fastconf-pt", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+cand("pt-parakeet3-br", ["pt"], "nemo_tdt", "hf:joaorura/parakeet-tdt-0.6b-v3-ptBR-sherpa-onnx-int8", {"pt": "pt-a"},
+     "Parakeet TDT 0.6B v3 巴西葡语微调（TAGARELA 播客口语，第三方 sherpa int8），CC-BY-4.0", dir="parakeet3-ptbr", inc=[r"\.int8\.onnx$", r"tokens\.txt$"])
+# 12-29 用户问“没有更好的专有识别模型吗”后补搜到的专用模型（都是 onnx-asr 格式，先比准确率，明显更好再转成 App 能读的格式）
+cand("es-parakeet11b-cv", ["es"], "onnx_asr", "hf:OpenVoiceOS-Model-Exports/parakeet-rnnt-1.1b-cv17-es-ep18-1270h-onnx", {"es": "es-a"},
+     "projecte-aina Parakeet RNN-T 1.1B 西语（Common Voice 17 训 1270 小时，第三方 onnx int8，1.1 GB），CC-BY-4.0", dir="parakeet11b-es",
+     model="nemo-conformer-rnnt", inc=[r"\.int8\.onnx$", r"^vocab\.txt$", r"^config\.json$"])
+cand("pt-parakeet3-br30", ["pt"], "onnx_asr", "hf:alefiury/parakeet-tdt-v3-ptBR-30s-onnx", {"pt": "pt-a"},
+     "Parakeet TDT 0.6B v3 巴西葡语微调 30 秒版（自报 11 个巴西葡语集平均词错 10.8%、口语 12.9%，onnx int8），CC-BY-4.0", dir="parakeet3-br30",
+     model="nemo-conformer-tdt", inc=[r"\.int8\.onnx$", r"^vocab\.txt$", r"^config\.json$"])
+cand("pt-parakeet06-yv", ["pt"], "onnx_asr", "hf:OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx", {"pt": "pt-a"},
+     "Parakeet TDT 0.6B 葡语微调（yuriyvnv，第三方 onnx int8），CC-BY-4.0", dir="parakeet06-pt-yv",
+     model="nemo-conformer-tdt", inc=[r"\.int8\.onnx$", r"^vocab\.txt$", r"^config\.json$"])
+for _l in ("es", "pt"):   # 法德线找到的两个新候选，西葡也在它们支持的语言里，一起比
+    cand(f"{_l}-psy250", [_l], "nemo_tdt", "hf:rzrmayur/sherpa-onnx-transcribepsy-250m-eu-sub-int8", {_l: f"{_l}-a"},
+         "Tether TranscribePsy 250M EU-sub（Parakeet v3 剪枝蒸馏，8 种欧洲语言，第三方 sherpa int8），Apache-2.0", dir="psy250",
+         inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
+    cand(f"{_l}-psy2-06b", [_l], "nemo_tdt", "hf:mujoosmanovic/sherpa-onnx-transcribepsy2-0.6b-int8", {_l: f"{_l}-a"},
+         "Tether TranscribePsy2 0.6B（2026-12，25 语，第三方 sherpa int8），Apache-2.0", dir="psy2-06b",
+         inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
+# ---- 法语、德语（12-29 D-001FD，选型）。快速档为主：先看日常口语栏和实时率 ----
+_FD = ["fr", "de"]
+_FDG = {"fr": "fr", "de": "de"}
+cand("fd-parakeet3", _FD, "nemo_tdt", "k2:sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", _FDG,
+     "NVIDIA Parakeet TDT 0.6B v3（欧洲 25 语，int8；App 骨架先用的这个），CC-BY-4.0", dir="parakeet3")
+cand("fd-psy250", _FD, "nemo_tdt", "hf:rzrmayur/sherpa-onnx-transcribepsy-250m-eu-sub-int8", _FDG,
+     "Tether TranscribePsy 250M EU-sub（Parakeet v3 剪枝蒸馏，8 种欧洲语言，第三方 sherpa int8 转换），Apache-2.0", dir="psy250",
+     inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
+cand("fd-psy2-06b", _FD, "nemo_tdt", "hf:mujoosmanovic/sherpa-onnx-transcribepsy2-0.6b-int8", _FDG,
+     "Tether TranscribePsy2 0.6B（2026-12，25 语，第三方 sherpa int8 转换），Apache-2.0", dir="psy2-06b",
+     inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
+cand("fd-cohere2nano", _FD, "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", _FDG,
+     "Cohere Transcribe 2.0 Nano（14 语含法德；App 英语/韩语吵时已在用同一包），Apache-2.0", dir="cohere2-nano")
+cand("de-fastconf", ["de"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-transducer-stt_de_fastconformer_hybrid_large_pc-int8", {"de": "de"},
+     "NVIDIA FastConformer 德语 RNN-T 带标点（115M，sherpa 官方 int8 转换），CC-BY-4.0", dir="de-fc",
+     inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
+
+# 12-29 用户问“西，葡，法，德没有更好的专有识别模型吗”：法语、德语各自的专用模型同卷比
+cand("de-primeline", ["de"], "nemo_tdt", "hf:soulocarina/sherpa-onnx-parakeet-primeline-de-int8", {"de": "de"},
+     "primeline Parakeet 德语（Parakeet TDT 0.6B 德语微调，第三方 sherpa int8 转换），CC-BY-4.0", dir="de-primeline")
+cand("fr-linto", ["fr"], "nemo_tdt", "nemo-hf:linagora/linto_stt_fr_fastconformer", {"fr": "fr"},
+     "LinTO 法语 FastConformer 115M（9500 小时含对话、会议；NeMo 导出 int8），CC-BY-4.0", head="tdt")
+cand("fr-nvidia-fc", ["fr"], "nemo_tdt", "nemo-hf:nvidia/stt_fr_fastconformer_hybrid_large_pc", {"fr": "fr"},
+     "NVIDIA FastConformer 法语 115M 带标点（LinTO 的底子；NeMo 导出 int8），CC-BY-4.0", head="tdt")
+cand("fr-parakeet-tv", ["fr"], "nemo_tdt", "nemo-hf:Archime/parakeet-tdt-0.6b-v3-fr-tv-media", {"fr": "fr"},
+     "Parakeet TDT 0.6B v3 法语电视/电台/播客微调（NeMo 导出 int8），CC-BY-4.0", head="tdt")
+# D-001AR（12-29 阿拉伯语走通）：App 现用 Omnilingual 300M / 1B 和 Cohere 2.0 Nano / 2B 同一批题对一次
+# （arabic-lang 记 Cohere 最准，App 因 12-22 闪退关着 AR_USE_COHERE 用 Omni，两边没同题比过）。Cohere 两个都带 App 的补长重解。
+cand("ar-omni300", ["ar"], "omni", "k2:" + ac.M_OMNI_300M, {"ar": "ar1"},
+     "App 现用标准档：Meta Omnilingual 300M（不出标点）", ctrl=True, dir="omni300")
+cand("ar-omni1b", ["ar"], "omni", "k2:" + ac.M_OMNI_1B, {"ar": "ar2"},
+     "App 现用高质量档：Meta Omnilingual 1B（不出标点）", ctrl=True, dir="omni1b")
+cand("ar-cohere2nano", ["ar"], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {"ar": "ar1"},
+     "Cohere Transcribe 2.0 Nano int8 + 补长重解（韩语、英语已在用的同一份包，带标点）", dir="cohere2-nano", cap="app", inc=COH_INC)
+cand("ar-cohere2", ["ar"], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {"ar": "ar2"},
+     "Cohere Transcribe 2.0（2B int8）+ 补长重解（英语吵时 / 高质量档已在用的同一份包，带标点）", dir="cohere2", cap="app", inc=COH_INC)
+
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
 PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=60)
 
@@ -491,6 +575,49 @@ def cands_for(lang, keys=None, group=None):
 
 
 # ---------------------------------------------------------------- 文本规范化 / 打分
+# 12-27 七种新语言（西葡法德阿印尼菲）统一写法，标准见 NEWLANG-STANDARD.md：
+# - 阿拉伯语同 Open Universal Arabic ASR Leaderboard：去元音符号和拉长线、أ إ آ ٱ→ا、ى→ي、ة→ه、阿拉伯-印度数字→0-9
+# - 德语 ß→ss（CallHome 等老转写用旧拼写 muß）；各语言撇号统一成 '
+# - 数字：两边都把阿拉伯数字写成该语言的词再比（参考有的写数字有的写词；带标点模型常直接出数字）。菲律宾语
+#   口语数字西班牙语/他加禄语/英语混用，num2words 也没有，数字原样比，报告里单列“含数字句”
+NEW7 = ("es", "pt", "fr", "de", "ar", "id", "tl")
+N2W_LANG = {"es": "es", "pt": "pt_BR", "fr": "fr", "de": "de", "ar": "ar", "id": "id"}
+AR_DIAC = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
+# 口头语（宽松分一栏去掉；主分不去）：参考里有的写“äh/euh/eh”有的不写，识别模型多数不出
+NEW7_FILLERS = {"es": {"eh", "em", "ehm", "mm", "mhm", "ah", "uh", "um", "este"},
+                "pt": {"é", "hã", "ahn", "eh", "uh", "hum", "hmm", "ah", "né"},
+                "fr": {"euh", "heu", "hum", "hmm", "ben", "bah", "ah", "oh", "eh", "hein"},
+                "de": {"äh", "ähm", "öh", "hm", "hmm", "mhm", "ah", "eh", "uh", "na"},
+                "ar": {"اه", "ااه", "امم", "مم", "يعني"},
+                "id": {"eh", "em", "hmm", "ehm", "ah", "nah", "kan", "sih", "deh", "dong"},
+                "tl": {"eh", "ah", "uh", "um", "hmm", "ano", "po", "ay"}}
+
+
+def norm_new7(s, lang):
+    s = s.replace("’", "'").replace("‘", "'").replace("`", "'")
+    if lang == "ar":
+        s = s.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+    if lang == "de":
+        s = s.replace("ß", "ss").replace("ẞ", "SS")
+    nl = N2W_LANG.get(lang)
+    if nl and re.search(r"\d", s):
+        s = re.sub(r"(\d)[.,](?=\d{3}\b)", r"\1", s)   # 1.000 / 1,000 千位分隔
+        try:
+            from num2words import num2words
+            s = re.sub(r"\d+", lambda m: " " + num2words(int(m.group()), lang=nl) + " ", s)
+        except (ImportError, NotImplementedError, OverflowError):
+            pass
+    if lang == "ar":   # 数字转成词之后再统一字母写法（num2words 出的词也带 ة/أ）
+        s = AR_DIAC.sub("", s)
+        s = re.sub("[أإآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه")
+    return s
+
+
+def relax_new7(words, lang):
+    f = NEW7_FILLERS.get(lang, set())
+    return [w for w in words if w not in f]
+
+
 def norm_text(s, lang):
     s = unicodedata.normalize("NFKC", s or "")
     if lang == "lo" and re.search(r"[\u0e00-\u0e7f]", s):   # 泰文输出按字母对应换写成老挝文再比
@@ -507,6 +634,8 @@ def norm_text(s, lang):
             pass
     if lang == "hi":
         s = s.replace("़", "").replace("ँ", "ं").replace("‌", "").replace("‍", "")
+    if lang in NEW7:
+        s = norm_new7(s, lang)
     s = s.lower()
     s = "".join(c if not unicodedata.category(c).startswith(("P", "S")) else " " for c in s)
     return re.sub(r"\s+", " ", s).strip()
@@ -668,6 +797,7 @@ class Rec:
     """统一接口：decode(wav) -> 文本"""
 
     def __init__(self, c, d: Path, lang, threads=4):
+        self._dir = d
         import sherpa_onnx as so
         self.c, self.lang, self.online = c, lang, False
         self.redo, self.redo_s = 0, 0.0
@@ -796,7 +926,7 @@ class Rec:
             # D-010E：照 App 的 CohereCap（asr/CohereCap.kt）——出满“每秒 6 个词元”就补极轻底噪把上限翻倍重解，最多 4 倍长。
             # 记重解次数（redo）和重解多花的时间（redo_s），量“补长重解”在英语里有多常见、多费时
             f, n0 = 1, len(wav)
-            while len(s.result.tokens) >= int(n0 * f / 160 / 100 * 6) - 1 and f < 4:
+            while self._ntok(s) >= int(n0 * f / 160 / 100 * 6) - 1 and f < 4:
                 t0 = time.time()
                 f *= 2
                 x = np.concatenate([wav, (np.random.default_rng(0).standard_normal(n0 * (f - 1)) * 1e-4).astype(np.float32)])
@@ -807,6 +937,33 @@ class Rec:
         self.last_lp = (sum(lp), len(lp))   # D-009L：每个输出词元的对数概率（换模型挑一个时当置信度）
         return s.result.text
 
+
+    def _ntok(self, s):
+        """这次解码出了几个词元。阿拉伯字会被拆成半个字节的词元，Python 取 result.tokens 转字符串会报错（App 的 JNI 只数个数不受影响），
+        这时照 tests/bench/arabic_asr.py 的做法：按 tokens.txt 对识别文字做最长匹配来数"""
+        try:
+            return len(s.result.tokens)
+        except UnicodeDecodeError:
+            if getattr(self, "_vocab", None) is None:
+                self._vocab = set()
+                for tf in sorted(Path(self._dir).rglob("tokens.txt"))[:1]:
+                    for line in open(tf, encoding="utf-8"):
+                        parts = line.rstrip("\n").rsplit(" ", 1)
+                        if len(parts) == 2 and parts[0]:
+                            self._vocab.add(parts[0])
+                self._maxlen = max((len(v) for v in self._vocab), default=1)
+            t = "\u2581" + "\u2581".join(s.result.text.split())
+            i = n = 0
+            while i < len(t):
+                for ln in range(min(self._maxlen, len(t) - i), 0, -1):
+                    if t[i:i + ln] in self._vocab:
+                        i += ln
+                        n += 1
+                        break
+                else:
+                    n += len(t[i].encode("utf-8"))
+                    i += 1
+            return n
 
     def _once(self, wav):
         s = self.r.create_stream()
@@ -1385,8 +1542,9 @@ def score_rows(rows, lang):
         d, i, s = ops(rw, hw)
         cd, ci, cs = ops(rc, hc)
         ws = wrong_script(r["hyp"]) if lang == "hi" else ""
-        if lang in ("ms", "en"):
-            rr, hh = (relax_ms(rw), relax_ms(hw)) if lang == "ms" else relax_en_pair(r["text"], r["hyp"])
+        if lang in ("ms", "en") or lang in NEW7:
+            rr, hh = ((relax_ms(rw), relax_ms(hw)) if lang == "ms" else relax_en_pair(r["text"], r["hyp"]) if lang == "en"
+                      else (relax_new7(rw, lang), relax_new7(hw, lang)))
             xd, xi, xs = ops(rr, hh)
             rx_ref, rx_err = len(rr), xd + xi + xs
         else:

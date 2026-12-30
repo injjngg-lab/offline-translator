@@ -33,8 +33,8 @@ import fair_norm  # noqa: E402
 import refgrade  # noqa: E402
 
 SR = 16000
-WORD_LANGS = {"en", "vi", "hi", "ms", "ar"}  # 按空格分词算错误率的语言（阿拉伯语按词算 WER）
-LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ms": "马来语", "lo": "老挝语"}
+WORD_LANGS = {"en", "vi", "hi", "ms", "ar", "ru"}  # 按空格分词算错误率的语言（阿拉伯语、俄语按词算 WER）
+LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ms": "马来语", "lo": "老挝语", "ar": "阿拉伯语", "ru": "俄语"}
 SYNTH_MAX_CHECK_ERR = 0.5   # 合成回听整句没对上的（多半是合成念错了）不算
 
 
@@ -84,6 +84,16 @@ def norm_tokens(s, lang):
         # D-001LO：ນ້ໍາ / ນໍ້າ / ນ້ຳ 是同一个字的三种打法，声调符号前后顺序不同会被算成错字，先统一
         s = ac.lo_norm(s)
     s = unicodedata.normalize("NFKC", s or "").lower()
+    if lang == "ru":
+        # 俄语（D-004R，口径同选型时的 hims_asr.norm_text）：ё 当 е；数字写成俄语词再比——
+        # 快速档 GigaAM v4 直接出阿拉伯数字，参考多数写词，不换会把听对的数字算成错
+        s = s.replace("ё", "е")
+        s = re.sub(r"(\d+)[.,](\d+)", r"\1 \2", s)
+        try:
+            from num2words import num2words
+            s = re.sub(r"\d+", lambda m: " " + num2words(int(m.group()), lang="ru") + " ", s)
+        except ImportError:
+            pass
     s = "".join(c if not unicodedata.category(c).startswith(("P", "S")) else " " for c in s)
     s = re.sub(r"\s+", " ", s).strip()
     if lang in WORD_LANGS:
@@ -310,8 +320,8 @@ def cmd_asr(a):
             if segs and (lid or sv):
                 longest = max(segs, key=len)
                 if lid and not sv:
-                    lid_code = ac.whisper_lang(lid, longest)
                     a_, b_ = ("zh", lang) if lang != "zh" else ("en", "zh")
+                    lid_code = ac.whisper_lang(lid, longest, ac.lid_head(a_, b_))
                     lid_lang = ac.pick_lang_whisper(lid_code, a_, b_)
                     if sv_check is not None and ac.needs_sv_check(lid_code, a_, b_):
                         _, svc = ac.decode(sv_check, longest)

@@ -1,0 +1,53 @@
+name: 转存菲律宾语识别、朗读模型到 model-mirror
+# D-001IT（12-29 印尼语、菲律宾语接入）：
+# - 菲律宾语识别：NCSpeech FastConformer 混合大号（115M，CC BY 4.0），第三方已转成 sherpa-onnx 的三份 onnx（fp32，477 MB）。
+#   这里只把编码器动态量化成 int8（解码器、合并器保持原样：三份都量化时同 160 句词错误率 15% → 47%，只量化编码器 16%），
+#   打包成 fastconf-tl/（约 190 MB），App: ModelCatalog.ASR_TL_FC。
+# - 菲律宾语朗读：Meta MMS 他加禄语 VITS（willwade/mms-tts-multilingual-models-onnx 的 tgl/，CC-BY-NC 4.0），
+#   打包成 vits-mms-tgl/（model.onnx + tokens.txt），App: ModelCatalog.TTS_TL_MMS。
+on:
+  push:
+    branches: [ claude/project-thread-37o7rt ]
+    paths: [ '.github/workflows/mirror-idtl-models.yml' ]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q onnx onnxruntime numpy
+      - name: 菲律宾语识别：下载、量化编码器、打包
+        run: |
+          R=https://huggingface.co/LukeJacob2023/sherpa-onnx-stt_tl_fastconformer_hybrid_large/resolve/main
+          mkdir -p src fastconf-tl
+          for f in encoder.onnx decoder.onnx joiner.onnx tokens.txt; do
+            curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $HF_TOKEN" -o src/$f $R/$f
+          done
+          python3 - <<'PY'
+          from onnxruntime.quantization import quantize_dynamic, QuantType
+          quantize_dynamic("src/encoder.onnx", "fastconf-tl/encoder.int8.onnx", weight_type=QuantType.QUInt8, op_types_to_quantize=["MatMul"])
+          PY
+          cp src/decoder.onnx src/joiner.onnx src/tokens.txt fastconf-tl/
+          printf '菲律宾语识别：NCSpeech FastConformer Hybrid Large（CC BY 4.0）。编码器动态量化 int8，解码器、合并器未改。\n' > fastconf-tl/README.txt
+          ls -l fastconf-tl
+          tar cjf asr-fastconf-tl.tar.bz2 fastconf-tl
+          ls -l asr-fastconf-tl.tar.bz2; sha256sum asr-fastconf-tl.tar.bz2
+      - name: 菲律宾语朗读：下载、打包
+        run: |
+          R=https://huggingface.co/willwade/mms-tts-multilingual-models-onnx/resolve/main
+          mkdir -p vits-mms-tgl
+          curl -fsSL --retry 5 --retry-all-errors -o vits-mms-tgl/model.onnx $R/tgl/model.onnx
+          curl -fsSL --retry 5 --retry-all-errors -o vits-mms-tgl/tokens.txt $R/tgl/tokens.txt
+          head -50 vits-mms-tgl/tokens.txt
+          tar cjf vits-mms-tgl.tar.bz2 vits-mms-tgl
+          ls -l vits-mms-tgl.tar.bz2; sha256sum vits-mms-tgl.tar.bz2
+      - name: 上传
+        run: |
+          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
+          for f in asr-fastconf-tl.tar.bz2 vits-mms-tgl.tar.bz2; do
+            for i in 1 2 3 4; do gh release upload model-mirror $f --clobber && break; sleep $((i*20)); done
+          done

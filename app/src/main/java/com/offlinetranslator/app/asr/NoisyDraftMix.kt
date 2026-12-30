@@ -53,23 +53,48 @@ class NoisyDraftMix {
         breaksAtCheck = breaks(vnx)
     }
 
-    /** 屏幕上显示的草稿：Nano 核过的字 + 小模型在那之后新认出的尾巴；还没核过就是小模型的字 */
+    /**
+     * 屏幕上显示的草稿：Nano 核过的字 + 小模型在那之后新认出的尾巴；还没核过就是小模型的字。
+     * 刚说出口的最后一个词先不显示（下一拍或 Nano 核对时自然出来），它最常被改（D-016D，数字见交付记录）。
+     */
     fun compose(vnx: String): String {
-        if (checkedAt < 0) return vnx.trim()
-        // 小模型新尾巴的最后一个词先不显示（下一拍或 Nano 核对时自然出来）：小模型最后一个词最常被改。
-        // 方案线三组真机录音重放：被改掉的词 229/125/159 → 146/83/120（比原来每拍 Nano 还少），每拍显示的词数是原来的 96～98%
-        val rest = tail(words(vnx), words(vnxAtCheck)).dropLast(1)
-        return (listOf(nanoText) + rest).filter { it.isNotEmpty() }.joinToString(" ")
+        val now = words(vnx)
+        if (checkedAt < 0) return (if (now.size > 1) now.dropLast(1) else now).joinToString(" ")
+        val nano = words(nanoText)
+        val rest = rest(nano, now, words(vnxAtCheck)).dropLast(1).let { it.drop(repeated(nano, it)) }
+        return if (rest.isEmpty()) settled(nanoText) else (nano + rest).joinToString(" ")
     }
 
     companion object {
         /** 最多隔多久核一次（采样数，16 kHz） */
         const val CHECK_SAMPLES = 16000 * 3 / 2
         private const val HEAD = 1600
+        /** 小模型和 Nano 对上的地方离 Nano 末尾最多隔几个词还算可信 */
+        private const val NEAR = 2
         /** 小半句结束的标点（小模型英语出标点） */
         private const val BREAK_CHARS = ",.?!;:"
 
         fun words(t: String): List<String> = t.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+
+        /** Nano 最后一个词后面没有句末标点，多半只听到一半，先不显示；整段只有一个词时照样显示，第一个字不晚出 */
+        fun settled(nano: String): String {
+            val w = words(nano)
+            return (if (w.size > 1 && w.last().last() !in ".?!") w.dropLast(1) else w).joinToString(" ")
+        }
+
+        /**
+         * 小模型这拍的字 [now] 里，Nano 核过的 [nano] 之后的那截。先直接和 Nano 的字对：对上的地方离 Nano 末尾不超过 [NEAR] 个词就从那里接；
+         * 对不上再拿小模型核对时的字 [old] 对（Nano 比小模型多听出词时，那样接会把词重复一遍，如 of of these）
+         */
+        private fun rest(nano: List<String>, now: List<String>, old: List<String>): List<String> {
+            val at = lastMatch(nano, now)
+            val over = if (at == null) 0 else nano.lastIndex - at.first
+            return if (at != null && over <= NEAR) now.drop(at.second + 1 + over) else tail(now, old)
+        }
+
+        /** [rest] 开头有几个词和 [nano] 末尾重复（最多看 3 个） */
+        private fun repeated(nano: List<String>, rest: List<String>): Int =
+            (minOf(3, nano.size, rest.size) downTo 1).firstOrNull { k -> nano.takeLast(k).map(::key) == rest.take(k).map(::key) } ?: 0
 
         private fun key(w: String) = w.lowercase().filter { it.isLetterOrDigit() || it == '\'' }
 
@@ -81,6 +106,11 @@ class NoisyDraftMix {
          */
         fun tail(now: List<String>, old: List<String>): List<String> {
             if (old.isEmpty()) return now
+            return now.drop(lastMatch(old, now)?.let { it.second + 1 } ?: old.size)
+        }
+
+        /** 按最长公共子序列对齐，[old] 和 [now] 最后一个对上的词各在第几个；一个都对不上是空 */
+        private fun lastMatch(old: List<String>, now: List<String>): Pair<Int, Int>? {
             val a = old.map(::key)
             val b = now.map(::key)
             // dp[i][j] = a[i..] 和 b[j..] 的最长公共子序列长度
@@ -89,15 +119,15 @@ class NoisyDraftMix {
                 dp[i][j] = if (a[i].isNotEmpty() && a[i] == b[j]) dp[i + 1][j + 1] + 1 else maxOf(dp[i + 1][j], dp[i][j + 1])
             var i = 0
             var j = 0
-            var last = -1
+            var last: Pair<Int, Int>? = null
             while (i < a.size && j < b.size) {
                 when {
-                    a[i].isNotEmpty() && a[i] == b[j] && dp[i][j] == dp[i + 1][j + 1] + 1 -> { last = j; i++; j++ }
+                    a[i].isNotEmpty() && a[i] == b[j] && dp[i][j] == dp[i + 1][j + 1] + 1 -> { last = i to j; i++; j++ }
                     dp[i + 1][j] >= dp[i][j + 1] -> i++
                     else -> j++
                 }
             }
-            return if (last >= 0) now.subList(last + 1, now.size) else now.drop(old.size)
+            return last
         }
     }
 }
