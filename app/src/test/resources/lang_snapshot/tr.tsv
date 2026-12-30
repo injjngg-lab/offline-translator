@@ -10,13 +10,13 @@ asr.STANDARD.usableAll	asr-tr-kulak
 asr.STANDARD.usableNone	asr-tr-kulak
 asr.STANDARD.noisy	null
 keep.STANDARD	asr-lid-whisper-base,asr-tr-kulak
-download.STANDARD	asr-lid-whisper-base,asr-sensevoice,asr-tr-kulak,asr-zh-xiaomi,mt,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.STANDARD	asr-lid-whisper-base,asr-sensevoice,asr-tr-kulak,asr-zh-xiaomi,mt,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.HIGH	asr-tr-kulak
 asr.HIGH.usableAll	asr-tr-kulak
 asr.HIGH.usableNone	asr-tr-kulak
 asr.HIGH.noisy	null
 keep.HIGH	asr-lid-whisper-base,asr-tr-kulak
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-tr-kulak,asr-zh-xiaomi,mt-7b,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-tr-kulak,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-tr-kulak
 tts	tts-supertonic

@@ -10,13 +10,13 @@ asr.STANDARD.usableAll	asr-ur-indicconf
 asr.STANDARD.usableNone	asr-ur-indicconf
 asr.STANDARD.noisy	null
 keep.STANDARD	asr-lid-whisper-base,asr-ur-indicconf
-download.STANDARD	asr-lid-whisper-base,asr-sensevoice,asr-ur-indicconf,asr-zh-xiaomi,mt,mt-lo,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-ur-mms,tts-zh-xiaoya,turn-zh,vad
+download.STANDARD	asr-lid-whisper-base,asr-sensevoice,asr-ur-indicconf,asr-zh-xiaomi,mt,mt-lo,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-ur-mms,tts-zh-xiaoya,turn-zh,vad
 asr.HIGH	asr-ur-indicconf
 asr.HIGH.usableAll	asr-ur-indicconf
 asr.HIGH.usableNone	asr-ur-indicconf
 asr.HIGH.noisy	null
 keep.HIGH	asr-lid-whisper-base,asr-ur-indicconf
-download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-ur-indicconf,asr-zh-xiaomi,mt-7b,mt-lo,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-ur-mms,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-ur-indicconf,asr-zh-xiaomi,mt-7b,mt-lo,mt-vnx-base,ocr-det-v6s,ocr-rec-ar,ocr-rec-v6,tts-ur-mms,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-ur-indicconf
 tts	tts-ur-mms

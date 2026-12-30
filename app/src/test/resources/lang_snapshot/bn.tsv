@@ -10,13 +10,13 @@ asr.STANDARD.usableAll	asr-bn-indicconf
 asr.STANDARD.usableNone	asr-bn-indicconf
 asr.STANDARD.noisy	null
 keep.STANDARD	asr-bn-indicconf,asr-lid-whisper-base
-download.STANDARD	asr-bn-indicconf,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt,ocr-det-v6s,ocr-rec-v6,tts-bn-mms,tts-zh-xiaoya,turn-zh,vad
+download.STANDARD	asr-bn-indicconf,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-bn-mms,tts-zh-xiaoya,turn-zh,vad
 asr.HIGH	asr-bn-indicconf
 asr.HIGH.usableAll	asr-bn-indicconf
 asr.HIGH.usableNone	asr-bn-indicconf
 asr.HIGH.noisy	null
 keep.HIGH	asr-bn-indicconf,asr-lid-whisper-base
-download.HIGH	asr-bn-indicconf,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,ocr-det-v6s,ocr-rec-v6,tts-bn-mms,tts-zh-xiaoya,turn-zh,vad
+download.HIGH	asr-bn-indicconf,asr-ko-qwen3,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-vnx-base,ocr-det-v6s,ocr-rec-v6,tts-bn-mms,tts-zh-xiaoya,turn-zh,vad
 asr.quiet	null
 asr.draft	asr-bn-indicconf
 tts	tts-bn-mms
