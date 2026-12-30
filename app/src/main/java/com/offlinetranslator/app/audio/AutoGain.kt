@@ -284,6 +284,17 @@ object ClipGain {
         return minOf(AutoGain.TARGET / maxOf(rms[n - 1 - n / AutoGain.SKIP], 1e-6f), AutoGain.MAX, PEAK / maxOf(peak, 1e-6f)).coerceAtLeast(1f)
     }
 
+    /** 说话本来就够响（放大不到这么多倍）的段，送识别换回原声（[loud]） */
+    const val LOUD = 2f
+
+    /**
+     * 这段原声 [raw] 本来就够响时返回该乘的倍数，不够响返回 null、照旧用逐窗放大过的（D-018D）。
+     * 没人说话时倍数会慢慢爬高，正常音量一开口头约 1 秒被 [AutoGain.LIMIT] 压得一样响，前面背景里的人声也放大了，识别听错或多写字。
+     */
+    fun loud(raw: FloatArray): Float? = of(raw).takeIf { it < LOUD }
+
+    fun scaled(x: FloatArray, k: Float): FloatArray = if (k == 1f) x else FloatArray(x.size) { (x[it] * k).coerceIn(-1f, 1f) }
+
     /** 原地放大，返回放大了多少倍 */
     fun apply(x: FloatArray): Float {
         val k = of(x)
