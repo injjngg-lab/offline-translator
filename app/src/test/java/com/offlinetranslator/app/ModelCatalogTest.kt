@@ -87,9 +87,10 @@ class ModelCatalogTest {
         // 法德正式识别是 Nano（在必下清单里），草稿用的 Parakeet v3 是一起下、缺了不挡对话的
         assertTrue(ModelCatalog.ASR_KO_COHERE_NANO.id in ModelCatalog.packsFor(listOf(Lang.ZH, Lang.FR), "u").map { it.id })
         assertTrue(ModelCatalog.ASR_PARAKEET_V3 in ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.DE), QualityTier.STANDARD))
-        // 12-29 印尼语、菲律宾语（D-001IT）：印尼语和马来语共用 Omnilingual、Supertonic（不另起一份包）；菲律宾语专用识别 + MMS 朗读
-        assertEquals(ModelCatalog.asrPackFor(Lang.MS, QualityTier.STANDARD), ModelCatalog.asrPackFor(Lang.ID, QualityTier.STANDARD))
-        assertEquals(ModelCatalog.asrPackFor(Lang.MS, QualityTier.HIGH), ModelCatalog.asrPackFor(Lang.ID, QualityTier.HIGH))
+        // 12-29 印尼语、菲律宾语（D-001IT）：印尼语用 Omnilingual（和阿拉伯语草稿等共用那份包）、Supertonic；菲律宾语专用识别 + MMS 朗读
+        // （马来语 D-001HM 起换成自己的 Zipformer [ModelCatalog.ASR_MS]，不再和印尼语共用）
+        assertEquals(ModelCatalog.ASR_OMNI_300M, ModelCatalog.asrPackFor(Lang.ID, QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_OMNI_1B, ModelCatalog.asrPackFor(Lang.ID, QualityTier.HIGH))
         assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.ID))
         assertEquals(ModelCatalog.ASR_TL_FC, ModelCatalog.asrPackFor(Lang.TL, QualityTier.STANDARD))
         assertEquals(ModelCatalog.ASR_TL_FC, ModelCatalog.asrPackFor(Lang.TL, QualityTier.HIGH))
