@@ -72,6 +72,8 @@ class SmartLine(
     private val two: TwoWay? = null,
     /** 开始收音以来的录音，前后放大到一样响（[AutoGain.head]）；不用补时是 null */
     private val head: () -> FloatArray? = { null },
+    /** 没放大过的录音（和送进 [push] 的一一对应）：说话本来就够响的段换回原声送识别（[ClipGain.loud]）；null = 不换 */
+    private val raw: SampleHistory? = null,
     /** 切得快慢；实时字幕比对话快 */
     private val pace: CutPace = CutPace(),
 ) {
@@ -276,10 +278,13 @@ class SmartLine(
         val after = if (keepOpen) history.slice(b, minOf(b + RATE * AFTER_SECONDS_X2 / 2, history.fed)) ?: none else none
         lastEnd = b
         lastLang = lang
+        val k = raw?.slice(a, b)?.let(ClipGain::loud)
+        // 三截用同一个倍数，拼起来不会忽大忽小
+        fun back(from: Long, y: FloatArray) = if (k == null || y.isEmpty()) y else raw?.slice(from, from + y.size)?.let { ClipGain.scaled(it, k) } ?: y
         val now = System.nanoTime() / 1_000_000
         // 切点后面已经又说了半秒以上，马上出下一段的草稿
         sinceDraft = if (cutter.open >= 0) minOf(history.fed - b, RATE / 2L).toInt() else 0
-        onPiece(SmartPiece(x, before, after, keepOpen, when (why) {
+        onPiece(SmartPiece(back(lead, x), back(a - before.size, before), back(b, after), keepOpen, when (why) {
             "pause-fast" -> SmartCut.WAIT_FAST
             "pause-slow" -> pace.waitSlow
             "pause-mid", "pause-late", "pause-back" -> SmartCut.WAIT_MID

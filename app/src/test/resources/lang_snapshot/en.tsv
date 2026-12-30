@@ -4,7 +4,7 @@ pauseSeconds	0.8
 ttsLangCode	en
 senseVoiceLang	auto
 isSenseVoice	true
-autoDetectWith	zh,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id,tl
+autoDetectWith	zh,ja,vi,th,ko,lo,hi,ms,ar,ru,es,pt,fr,de,id,tl,tr,it,fa,bn,ur
 asr.STANDARD	asr-en-voxnexus
 asr.STANDARD.usableAll	asr-en-voxnexus
 asr.STANDARD.usableNone	asr-en-voxnexus

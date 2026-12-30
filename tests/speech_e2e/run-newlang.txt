@@ -1,0 +1,4 @@
+# 改这个文件触发 .github/workflows/newlang-fetch.yml（新语言测试集取数，带 HF 令牌）
+# r1（12-30）：第一拨再扩充 土耳其、意大利、波斯、孟加拉、乌尔都，句子集 + 连续对话
+langs=tr it fa bn ur
+sets=real conv

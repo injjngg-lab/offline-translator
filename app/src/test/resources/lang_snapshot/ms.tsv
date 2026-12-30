@@ -4,7 +4,7 @@ pauseSeconds	0.8
 ttsLangCode	id
 senseVoiceLang	auto
 isSenseVoice	false
-autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ar,ru,es,pt,fr,de,id,tl
+autoDetectWith	zh,en,ja,vi,th,ko,lo,hi,ar,ru,es,pt,fr,de,id,tl,tr,it,fa,bn,ur
 asr.STANDARD	asr-ms-scicom
 asr.STANDARD.usableAll	asr-ms-scicom
 asr.STANDARD.usableNone	asr-ms-scicom

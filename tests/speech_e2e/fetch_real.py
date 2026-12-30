@@ -42,7 +42,9 @@ STYLES = {"read", "conversational", "spontaneous", "accented", "noisy", "phone",
 FLEURS_CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn",
               "th": "th_th", "hi": "hi_in", "ko": "ko_kr", "ms": "ms_my", "lo": "lo_la", "ru": "ru_ru",
               # 12-27 七种新语言（只备测试集，没接进 App）：西班牙语用拉美西语、葡萄牙语用巴西、阿拉伯语用埃及
-              "es": "es_419", "pt": "pt_br", "fr": "fr_fr", "de": "de_de", "ar": "ar_eg", "id": "id_id", "tl": "fil_ph"}
+              "es": "es_419", "pt": "pt_br", "fr": "fr_fr", "de": "de_de", "ar": "ar_eg", "id": "id_id", "tl": "fil_ph",
+              # 12-30 第一拨再扩充（土耳其、意大利、波斯、孟加拉、乌尔都；只备测试集，接 App 另做）
+              "tr": "tr_tr", "it": "it_it", "fa": "fa_ir", "bn": "bn_in", "ur": "ur_pk"}
 # 中文源句要译成的外语（FLEURS 跨语言平行，各语人工译文都能当参考；12-14 用户：产品重心是各语言↔中文）
 ZH_TARGETS = ("en", "ja", "ko", "vi", "th", "lo")
 # FLEURS 用哪些切分：老挝语真人语料少，测试集外把验证集、训练集也用上（App 的老挝语识别不是用 FLEURS 训练的）
@@ -158,11 +160,24 @@ def norm_gender(g):
 
 
 # ---------------------------------------------------------------- 网络
+def _hf_headers(url):
+    """有 HF_TOKEN 环境变量（CI 仓库密钥）就带上：不带令牌按 IP 限流（429），门控数据集也取不到。"""
+    h = {"User-Agent": "speech-e2e"}
+    tok = os.environ.get("HF_TOKEN")
+    if tok and url.startswith(HF):
+        h["Authorization"] = f"Bearer {tok}"
+    return h
+
+
+def _curl_auth(url):
+    return ["-H", "Authorization: Bearer " + os.environ["HF_TOKEN"]] if os.environ.get("HF_TOKEN") and url.startswith(HF) else []
+
+
 def http_json(url, tries=5):
     last = None
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "speech-e2e"}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=_hf_headers(url)), timeout=60) as r:
                 return json.loads(r.read())
         except Exception as e:  # noqa
             last = e
@@ -175,7 +190,7 @@ def download(url, dst):
         return dst
     tmp = dst + ".part"
     for i in range(4):
-        r = subprocess.run(["curl", "-fsSL", "--retry", "5", "--retry-delay", "5", "-o", tmp, url])
+        r = subprocess.run(["curl", "-fsSL", "--retry", "5", "--retry-delay", "5"] + _curl_auth(url) + ["-o", tmp, url])
         if r.returncode == 0:
             os.replace(tmp, dst)
             return dst
@@ -492,6 +507,34 @@ SOURCES = {
           speaker="speaker_id", gender="gender", gender_map={"M": "male", "F": "female"}, accent="region_city",
           note="MagicHub 菲律宾语：照着聊天短信式的口语句子念（各地区说话人，人工转写）"),
     ],
+    # ---- 12-30 第一拨再扩充（土耳其、意大利、波斯、孟加拉、乌尔都）：同一套——FLEURS 朗读 + Common Voice 口音朗读
+    #      + 母语者日常/自发说话；连续对话放 SOURCES_CONV。调研见共享目录 newlang-wave1/research/。
+    #      没收（要登录/申请）：IndicVoices、Kathbath（HF 门控）、KIParla 音频（要发邮件）、CLIPS（付费）、OOD-Speech 原版。
+    "tr": [
+        cv("tr", "commonvoice", 450, balance="accent"),
+        S("mediaspeech_tr", "ymoslem/MediaSpeech", "tr", "train", 500, "spontaneous", "sentence",
+          env="broadcast", note="MediaSpeech 土耳其语：新闻/媒体节目口语（人工转写），CC BY 4.0"),
+    ],
+    "it": [
+        cv("it", "commonvoice", 450, balance="accent"),
+        S("voxpopuli_it", "facebook/voxpopuli", "it", "test", 600, "spontaneous", "raw_text", speaker="speaker_id",
+          gender="gender", balance="speaker_id", max_shards=2, where=lambda r: r.get("is_gold_transcript") is not False,
+          note="VoxPopuli 意大利语：欧洲议会发言（半即兴演讲，人工转写），CC0"),
+    ],
+    "fa": [
+        cv("fa", "commonvoice", 450, balance="accent"),
+        dict(corpus="psrb", kind="files_csv", repo="PartAI/PSRB", csv="Labels.csv", n=344, style="spontaneous",
+             note="PSRB 公开 1 小时样本：动画/播客/访谈/脱口秀/电话，口语非正式为主（人工转写）；仅研究用"),
+    ],
+    "bn": [
+        cv("bn", "commonvoice", 450, balance="accent"),
+        S("bengaliai", "arif11/Bengali_AI_Speech", "default", "train", 600, "spontaneous", "transcription",
+          max_shards=2, where=lambda r: str(r.get("split")) != "train",
+          note="Bengali.AI 竞赛集验证部分（众包录音，含口语对白式句子，人工审核）"),
+    ],
+    "ur": [
+        cv("ur", "commonvoice", 600, balance="accent"),
+    ],
     "ms": [
         S("malay_conv", "malaysia-ai/malay-conversational-speech-corpus", "default", "train", 800,
           "conversational", "Y", speaker="id", gender="gender", accent_fn="malay_conv",
@@ -608,6 +651,19 @@ SOURCES_CONV = {
                 max_meta=1, style="spontaneous", note="YODAS3.1 印尼语 YouTube 视频口语（弱参考，印尼语日常口语主要靠它）")],
     "tl": [dict(corpus="yodas_tl", kind="yodas3", repo="espnet/yodas3.1", cfg="fil_metadata", n=900, per_episode=30,
                 max_meta=1, style="spontaneous", note="YODAS3.1 菲律宾语 YouTube 视频口语（弱参考，常夹英语）")],
+    # 12-30 第一拨：土耳其语有真人视频通话自由对话（每人单独一路音频）；其余四种只有 YouTube 视频口语（弱参考，按逐词时刻重切）
+    "tr": [dict(corpus="turnturk", kind="turnturk", repo="tugrulbayrak/Real-TurnTurk", n=900, style="conversational",
+                env="video-call", note="Real-TurnTurk：两人视频通话自由聊天，每人单独一路音频，按停顿并句（转写时刻对齐），Apache-2.0"),
+           dict(corpus="yodas_tr", kind="yodas3", repo="espnet/yodas3.1", cfg="tr_metadata", n=600, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 土耳其语 YouTube 视频口语（弱参考）")],
+    "it": [dict(corpus="yodas_it", kind="yodas3", repo="espnet/yodas3.1", cfg="it_metadata", n=900, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 意大利语 YouTube 视频口语（弱参考，KIParla 音频没申请到前顶上）")],
+    "fa": [dict(corpus="yodas_fa", kind="yodas3", repo="espnet/yodas3.1", cfg="fa_metadata", n=900, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 波斯语 YouTube 视频口语（弱参考）")],
+    "bn": [dict(corpus="yodas_bn", kind="yodas3", repo="espnet/yodas3.1", cfg="bn_metadata", n=900, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 孟加拉语 YouTube 视频口语（弱参考）")],
+    "ur": [dict(corpus="yodas_ur", kind="yodas3", repo="espnet/yodas3.1", cfg="ur_metadata", n=900, per_episode=30,
+                max_meta=1, style="spontaneous", note="YODAS3.1 乌尔都语 YouTube 视频口语（弱参考，乌尔都语日常口语主要靠它）")],
     "hi": [S("conv_hindi", "equal-ai/conversational_hindi", "default", "validation", 600, "conversational", "sentence",
              speaker="speaker_id", gender="gender", dlg_col="episode_id", t0_col="start_time", episodes=True,
              per_episode=30, env="telephone", max_shards=3, note="印地语客服/调查电话两人对话（按通话顺序取连续句）")],
@@ -1092,8 +1148,9 @@ class Builder:
         import numpy as np
         import pyarrow.parquet as pq
         rng = rng_for(f"{self.lang}/{s['corpus']}")
-        script = {"lo": (0x0E80, 0x0EFF), "ar": (0x0600, 0x06FF)}.get(self.lang)
-        if self.lang in ("es", "pt", "fr", "de", "id", "tl"):   # 拉丁字母语言：拉丁字母（含带符号字母）占比
+        script = {"lo": (0x0E80, 0x0EFF), "ar": (0x0600, 0x06FF), "fa": (0x0600, 0x06FF), "ur": (0x0600, 0x06FF),
+                  "bn": (0x0980, 0x09FF)}.get(self.lang)
+        if self.lang in ("es", "pt", "fr", "de", "id", "tl", "tr", "it"):   # 拉丁字母语言：拉丁字母（含带符号字母）占比
             script = (0x41, 0x24F)
 
         def ratio(t):
@@ -1144,7 +1201,7 @@ class Builder:
                 break
             url = f"{HF}/datasets/{s['repo']}/resolve/main/data/{lang_dir}/audio/{sh}.tar"
             for attempt in range(4):   # 8 GB 的包边下边解，代理偶尔中途断流：从头再读，已切过的视频跳过
-                proc = subprocess.Popen(["curl", "-fsSL", "--retry", "5", url], stdout=subprocess.PIPE)
+                proc = subprocess.Popen(["curl", "-fsSL", "--retry", "5"] + _curl_auth(url) + [url], stdout=subprocess.PIPE)
                 try:
                     with tarfile.open(fileobj=proc.stdout, mode="r|") as tf:
                         for m in tf:
@@ -1220,6 +1277,98 @@ class Builder:
         print(f"  {s['corpus']}: {ok} 句（候选 {len(cands)}）", flush=True)
         if ok == 0:
             raise RuntimeError("tar 里没取到选中的音频")
+
+    # ---------------- 仓库里直接放 wav + 一个 csv 清单（PSRB 公开样本：Files/audio_N.wav + Labels.csv）
+    def files_csv(self, s):
+        """csv 第一列是音频路径；文字列按内容认（PSRB 的表头和数据列顺序对不上：表头写 duration 在前，数据是文字在前），
+        取含本语言字母最多的那一列。"""
+        import csv
+        import io
+        rng = rng_for(f"{self.lang}/{s['corpus']}")
+        pth = download(f"{HF}/datasets/{s['repo']}/resolve/main/{s['csv']}", os.path.join(self.cache, s["corpus"] + ".csv"))
+        with open(pth, encoding="utf-8-sig") as f:
+            rows = list(csv.reader(f))[1:]
+        cands = []
+        for r in rows:
+            if not r:
+                continue
+            txt = max(r[1:], key=lambda c: sum(ch.isalpha() and ord(ch) > 0x5FF for ch in c), default="")
+            text = clean_text(txt, self.lang)
+            if text_ok(text, self.lang):
+                cands.append((r[0], text))
+        rng.shuffle(cands)
+        ok = 0
+        for rel, text in cands:
+            if ok >= s["n"]:
+                break
+            try:
+                p = download(f"{HF}/datasets/{s['repo']}/resolve/main/{rel}", os.path.join(self.cache, "f_" + os.path.basename(rel)))
+            except RuntimeError:
+                continue
+            with open(p, "rb") as f:
+                ok += self.add(s["corpus"], s["style"], text, f.read(), env=s.get("env"))
+            os.remove(p)
+        print(f"  {s['corpus']}: {ok} 句（候选 {len(cands)}）", flush=True)
+        if ok == 0:
+            raise RuntimeError("csv 清单里一个音频都没取到")
+
+    # ---------------- Real-TurnTurk：每段录音两路单人音频（webm）+ 带说话人和起止时刻的转写
+    def turnturk(self, s):
+        """转写是按固定窗口切的碎行（常在半句处断），同一人相邻行间隔 < 0.6 秒且合起来 ≤ 15 秒就并成一句，
+        遇到句末标点断开；按时间顺序取，dlg=录音号、t0=开始秒。每人一路音频，不用分人。"""
+        import csv
+        import io
+        import numpy as np
+        tree = http_json(f"{HF}/api/datasets/{s['repo']}/tree/main?recursive=1")
+        files = [x["path"] for x in tree if x.get("type") == "file"]
+        recs = sorted({p.split("/")[0] for p in files if p.endswith("__text.csv")})
+
+        def sec(t):
+            h, m, x = t.split(":")
+            return int(h) * 3600 + int(m) * 60 + float(x)
+        ok = 0
+        per = max(1, s["n"] // max(1, len(recs)))
+        for rec in recs:
+            txt = download(f"{HF}/datasets/{s['repo']}/resolve/main/{rec}/{rec}__text.csv", os.path.join(self.cache, rec + ".csv"))
+            with open(txt, encoding="utf-8-sig") as f:
+                lines = [(sec(r["start_time"]), sec(r["end_time"]), r["speaker"], r["text"].strip()) for r in csv.DictReader(f)]
+            audio = {}
+            for p in files:
+                m = re.match(rf"{rec}/{rec}__[LR]_(p\d+)\.webm$", p)
+                if m:
+                    w = os.path.join(self.cache, f"{rec}_{m.group(1)}.wav")
+                    if to_wav16k(open(download(f"{HF}/datasets/{s['repo']}/resolve/main/{p}", w + ".webm"), "rb").read(), w) is None:
+                        continue
+                    with wave.open(w) as wf:
+                        audio[m.group(1)] = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+                    os.remove(w + ".webm")
+            sents = []
+            for b, e, spk, t in sorted(lines):
+                last = sents[-1] if sents else None
+                if (last and last[2] == spk and b - last[1] < 0.6 and e - last[0] <= 15.0
+                        and not re.search(r"[.!?…]$", last[3])):
+                    sents[-1] = (last[0], e, spk, last[3] + " " + t)
+                else:
+                    sents.append((b, e, spk, t))
+            got = 0
+            for b, e, spk, t in sents:
+                if got >= per or spk not in audio:
+                    continue
+                text = clean_text(t, self.lang)
+                if not text_ok(text, self.lang):
+                    continue
+                bio = io.BytesIO()
+                with wave.open(bio, "wb") as wo:
+                    wo.setnchannels(1)
+                    wo.setsampwidth(2)
+                    wo.setframerate(16000)
+                    wo.writeframes(audio[spk][int(max(0, b - 0.1) * 16000): int((e + 0.3) * 16000)].tobytes())
+                if self.add(s["corpus"], s["style"], text, bio.getvalue(), speaker=spk, env=s.get("env"), dlg=rec, t0=round(b, 2)):
+                    got += 1
+            ok += got
+        print(f"  {s['corpus']}: {ok} 句（录音 {len(recs)} 段）", flush=True)
+        if ok == 0:
+            raise RuntimeError("Real-TurnTurk 没切出句子")
 
     # ---------------- 整段对话录音 + 带时间戳转写（MagicHub/Nexdata 样例：仓库里直接放 wav + txt）
     def dialog_files(self, s):
@@ -1368,6 +1517,10 @@ class Builder:
                     self.zip_csv(s)
                 elif s.get("kind") == "tar_tsv":
                     self.tar_tsv(s)
+                elif s.get("kind") == "files_csv":
+                    self.files_csv(s)
+                elif s.get("kind") == "turnturk":
+                    self.turnturk(s)
                 else:
                     self.parquet_source(s)
             except Exception as e:  # noqa  一个来源失败不影响其他来源
@@ -1406,7 +1559,8 @@ class Builder:
 
 # ---------------------------------------------------------------- 汇总
 LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ko": "韩语", "ms": "马来语", "lo": "老挝语",
-           "ru": "俄语", "es": "西班牙语", "pt": "葡萄牙语", "fr": "法语", "de": "德语", "ar": "阿拉伯语", "id": "印尼语", "tl": "菲律宾语"}
+           "ru": "俄语", "es": "西班牙语", "pt": "葡萄牙语", "fr": "法语", "de": "德语", "ar": "阿拉伯语", "id": "印尼语", "tl": "菲律宾语",
+           "tr": "土耳其语", "it": "意大利语", "fa": "波斯语", "bn": "孟加拉语", "ur": "乌尔都语"}
 
 
 def summary(stats_dir, out_md):
