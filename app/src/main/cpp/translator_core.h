@@ -49,8 +49,12 @@ public:
     void set_legacy_template(bool on) { legacy_template_ = on; }
     // 只给 tests/host/mt_cli 筛候选模型用：提示词已经自己按模型卡拼好（含角色记号），不再套对话模板。App 不开。
     void set_raw_prompt(bool on) { raw_prompt_ = on; }
-    // 只给 tests/host/mt_cli 做对比（D-001MC：MiLMMT 模型卡 transformers 示例 add_special_tokens=False、vLLM 示例默认加 BOS，两种都量）；App 不调，照旧按 GGUF 的 add_bos_token
+    // 只给 tests/host/mt_cli 做对比（MT_NO_BOS=1 = 任何模型都不加开头记号）；App 不调
     void set_add_special(bool on) { add_special_ = on; }
+    // 分词时加不加模型自带的开头记号（BOS）：模板只是“原样输出内容”（MiLMMT）时按模型卡不加
+    // （D-001MC 云端运行 52787219510，老挝↔中 1000 句：不加 合格 +0.4～+2.8 点、COMET 持平或 +0.3，四块里三块好一点）；其余按 GGUF 的 add_bos_token
+    bool add_bos() const { return add_special_ && (legacy_template_ || !raw_content_template()); }
+    bool raw_content_template() const;
     // 采样方式（对照测试用；App 默认用混元官方推荐参数）：temperature<=0 = 贪心（每步取概率最大的词，结果固定）
     void set_sampling(float temperature, int top_k, float top_p) { temp_ = temperature; top_k_ = top_k; top_p_ = top_p; }
     // 只用前 n 份提示词缓存（对照测试用：1 = 只留一份的老做法）

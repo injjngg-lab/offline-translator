@@ -84,7 +84,7 @@
 | Hy-MT3-1.8B | GGUF add_bos_token=false，模板“提示词<｜hy_User｜>…” | 自己拼（llama.cpp 会认成 HunyuanVL），不加 BOS | ✓（12-23 已修） |
 | Hy-MT3-7B（去审查版） | add_bos=false，模板 <\|startoftext\|>…<\|extra_0\|> | llama.cpp 认成 hunyuan-dense，拼法一致 | ✓ |
 | PLaMo 3 Translate | add_bos=true，PFML3 格式直接跟在 BOS 后，可选 source_lang | 手写 PFML3、llama.cpp 原样交、分词加 BOS；没传 source_lang | ✓；source_lang 记录（低优先实测） |
-| MiLMMT-46-4B | “Translate this from X to Y:\nX: …\nY:”，中文写 Chinese (Simplified)，贪心；transformers 示例不加 BOS，vLLM 默认加 | 提示词一致；分词时加 BOS | 云端实测 bos/nobos（见下） |
+| MiLMMT-46-4B | “Translate this from X to Y:\nX: …\nY:”，中文写 Chinese (Simplified)，贪心；transformers 示例不加 BOS，vLLM 默认加 | 提示词一致；原来分词时加 BOS | **改**成不加（实测见下） |
 | VoxNexus-MT | 语言代码表（voxnexus-mt.cpp 8531fe2） | 代码 tl/ms/hi/id 等都在别名表 | ✓ |
 | 长度上限 GenBudget | — | 老挝、印地乘 8，其他乘 3 | 新语言孟加拉 2.91、乌尔都 2.52 词元/字（混元 1.8B 分词器），应加进字节切分，已转第一拨新语言线（PR 234） |
 
@@ -121,4 +121,13 @@ TEN（音高固定 0 有意）、Whisper 语种判断、CAM++ 分人、TurnSense
 
 ### MiLMMT 开头记号实测
 
-云端运行 52787219510，老挝↔中固定子集，bos（App 现在）对比 nobos：结果出来后补在这里；nobos 明显更好才改 App。
+云端运行 52787219510，MiLMMT-46-4B Q4_K_M，老挝↔中固定子集每块 250 句、共 1000 句，同一份 mt_cli：
+
+| 方向 | 类别 | 加开头记号（旧 App）合格 / chrF / COMET | 不加（模型卡写法）合格 / chrF / COMET |
+|---|---|---|---|
+| 老挝→中 | 成人 | 44.4% / 26.9 / 82.1 | **47.2% / 27.3 / 82.4** |
+| 老挝→中 | 普通 | 63.6% / 39.1 / 88.9 | **64.0% / 39.6 / 88.9** |
+| 中→老挝 | 成人 | 37.6% / 44.8 / 80.3 | **38.4% / 44.9 / 80.6** |
+| 中→老挝 | 普通 | 48.4% / 52.2 / 86.0 | 48.0% / 52.0 / 85.9 |
+
+不加不变差（三块略好、一块差 0.4 点在误差内），又和模型卡一致 → **改**：translator_core 认出“原样输出内容”模板（MiLMMT）时分词不加开头记号（add_bos()），投机解码的草稿提示同样。每句耗时表上不加快 9～18%，但两组在不同云端机器上跑，少一个记号不会差这么多，不算提速。
