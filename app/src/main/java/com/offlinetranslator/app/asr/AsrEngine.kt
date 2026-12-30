@@ -12,8 +12,8 @@ interface AsrEngine {
     fun release()
 }
 
-/** [split] = 太长的录音先在安静处切开分别认（见 [AsrSplit]） */
-class SherpaEngine(private val rec: OfflineRecognizer, private val split: Boolean = false) : AsrEngine {
+/** [split] = 太长的录音先在安静处切开分别认（见 [AsrSplit]）；[edgePad] = 每次识别前前后各补多少个静音采样（见 [EdgePad]） */
+class SherpaEngine(private val rec: OfflineRecognizer, private val split: Boolean = false, private val edgePad: Int = 0) : AsrEngine {
     override fun decode(samples: FloatArray, hotwords: String?): OfflineRecognizerResult {
         if (samples.size < AsrSplit.MIN_LEN) return OfflineRecognizerResult("", emptyArray(), FloatArray(0), "", "", "", FloatArray(0))
         val cuts = if (split) AsrSplit.pieces(samples) else emptyList()
@@ -30,9 +30,11 @@ class SherpaEngine(private val rec: OfflineRecognizer, private val split: Boolea
     private fun once(samples: FloatArray, hotwords: String?): OfflineRecognizerResult {
         val stream = if (hotwords != null) rec.createStream(hotwords) else rec.createStream()
         try {
-            stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
+            stream.acceptWaveform(EdgePad.padded(samples, edgePad), AudioCapture.SAMPLE_RATE)
             rec.decode(stream)
-            return rec.getResult(stream)
+            val r = rec.getResult(stream)
+            if (edgePad <= 0) return r
+            return OfflineRecognizerResult(r.text, r.tokens, EdgePad.unshift(r.timestamps, edgePad, samples.size), r.lang, r.emotion, r.event, r.durations)
         } finally {
             stream.release()
         }

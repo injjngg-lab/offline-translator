@@ -4,7 +4,7 @@ name: 一种语言 ↔ 中文在 App 里整条链路（模拟器）
 # 改 tests/ci/run-lang-chain.txt 触发（第一行非注释写语言代码，可空格分隔写几种）。别的语言线把自己的分支加进下面的列表就能用。
 on:
   push:
-    branches: [ claude/project-thread-vhbwuo, claude/project-thread-3f5lik, claude/project-thread-j6urjr, claude/project-thread-yjzwjy ]
+    branches: [ claude/project-thread-vhbwuo, claude/project-thread-3f5lik, claude/project-thread-j6urjr, claude/project-thread-yjzwjy, claude/project-thread-bah5zl ]
     paths: [ 'tests/ci/run-lang-chain.txt' ]
   workflow_dispatch:
     inputs:
@@ -55,6 +55,10 @@ jobs:
           done
           # App 只认自己下载时用的文件名
           mv ci/models/mt-vnx-base/VoxNexus-MT-0.6B-Q4_0.gguf ci/models/mt-vnx-base/mt-vnx-0.6b-q4_0.gguf
+          if echo " $LANGS " | grep -qE ' (hi|lo) '; then   # 印地语、老挝语中→外用 MiLMMT-4B（mt-lo，2.5 GB 共用包），和 App 同一个地址
+            mkdir -p ci/models/mt-lo && curl -fsSL --retry 4 --retry-all-errors -o ci/models/mt-lo/mt-lo-milmmt46-4b-q4km.gguf \
+              "$(grep -oP 'huggingface\.co/mradermacher/MiLMMT-46-4B-v1\.0-GGUF/resolve/main/[^"]+' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1 | sed 's#^#https://#')" && touch ci/models/mt-lo/.done
+          fi
           mkdir -p ci/models/mt && gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O ci/models/mt/hy-mt3-1.8b.gguf && touch ci/models/mt/.done
           # Whisper base 包里的未压缩版用不到，删掉省模拟器空间（App 解压后也会删）
           find ci/models/asr-lid-whisper-base -name 'base-*.onnx' ! -name '*int8*' -delete; rm -rf ci/models/asr-lid-whisper-base/*/test_wavs

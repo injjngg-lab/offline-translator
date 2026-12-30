@@ -102,6 +102,17 @@ object ModelCatalog {
         noteZh = trKey("模型许可 MIT"),
     )
 
+    /**
+     * 马来语（两档，D-001HM 12-29）：Scicom Tiny Malaysian STT（Zipformer 转写器 42M，int8，Apache-2.0；马来西亚口语、电话音、夹英语都训过，
+     * 自带大小写和标点）。固定在上游的一个提交、转存成一个包（.github/workflows/mirror-ms-asr.yml）。
+     * 实测数字见 test-records/hi-ms-d001hm/；原来两档用的 Omnilingual 300M / 1B 日常对话错得多（见同一份记录）。
+     */
+    val ASR_MS = ModelPack(
+        "asr-ms-scicom", trKey("语音识别：马来语（Scicom Tiny）"), 48,
+        listOf(e2e("asr-ms-scicom.tar.bz2")),
+        noteZh = trKey("模型许可 Apache-2.0"),
+    )
+
     /** 兼容旧引用：越南语 30M 现在就是 [ASR_VI] */
     val ASR_VI_30M = ASR_VI
 
@@ -290,7 +301,7 @@ object ModelCatalog {
     // ---------- 老挝语 / 印地语 / 马来语（2026-12-13 新增，FLEURS 真人录音各 30 句实测，见 tests/bench/newlang_asr.py） ----------
 
     /**
-     * 印地语、马来语标准档：Meta Omnilingual ASR 300M（CTC，int8）。印地语词错误率 29.8%（按字 12.7%）、
+     * 阿拉伯语标准档在用（印地语 D-006L、马来语 D-001HM 起换成各自的专用模型）：Meta Omnilingual ASR 300M（CTC，int8）。印地语词错误率 29.8%（按字 12.7%）、
      * 马来语 29.6%（按字 7.1%），实时率 0.12（CI 4 线程）。输出全小写、不带标点。
      */
     val ASR_OMNI_300M = ModelPack(
@@ -300,7 +311,7 @@ object ModelCatalog {
     )
 
     /**
-     * 印地语、马来语高质量档：Omnilingual ASR 1B（int8）。印地语 18.0%（按字 7.8%）、马来语 17.6%（按字 4.0%），
+     * 阿拉伯语高质量档在用（印地语、马来语已换专用模型）：Omnilingual ASR 1B（int8）。印地语 18.0%（按字 7.8%）、马来语 17.6%（按字 4.0%），
      * 实时率 0.32。比 Qwen3-ASR（印地 23.3%、马来 29.9%，慢一倍）和 Whisper turbo（印地 65%）都好。
      */
     val ASR_OMNI_1B = ModelPack(
@@ -679,7 +690,7 @@ object ModelCatalog {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_ZH_XM.id -> AsrKind.ZIPFORMER_CTC
         ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id, ASR_LO_RESCUE.id, ASR_RU_HQ.id, ASR_PARAKEET_V3.id, ASR_ES_FASTCONF.id, ASR_TL_FC.id -> AsrKind.NEMO_TRANSDUCER
-        ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
+        ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id, ASR_MS.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id, ASR_RU.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
@@ -916,13 +927,16 @@ object ModelCatalog {
      * 西班牙语、葡萄牙语（D-001SP，mt-fleurs sp1f，口语台词 72 + 字幕普通/成人各 200 + FLEURS 200 句/方向，用户 12-29“先把快速档做好”）：
      * 口语平均 COMET 外→中 83.7 vs 1.8B 带上文 82.6、中→外 80.9 vs 80.3，FLEURS 也都高 0.3–1.1，每句约 0.05–0.4 秒对 0.7–3 秒，拒译 0
      * → 四个方向都给它；亲密台词中→葡低 1.1 分，成人语境照旧混元（不进 [VNX_ADULT_DIRECTIONS]）。
+     * 马来语（D-001HM，地道尺子 tests/natural/ctx_dialogues/ms.jsonl 600 句日常对话同卷双评，报告 test-records/hi-ms-d001hm/）：
+     * 整句意思对 小模型 / 1.8B：马→中 77.5/75.8、中→马 79.2/81.2（配对差区间都含 0，分不开），又对又地道 1.8B 高约 20 点，
+     * 每句 0.56 秒对 2.9 秒（电脑）→ 快速档普通句给小模型（和韩语一样以快为先，高质量档照旧混元）；成人语境照旧混元。
      */
     // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
     // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
     // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
     // D-006E（用户 12-23“英中互译快速档普通句子默认小模型”，同意“做个专有名词词表，结合小模型”）：普通句交原版快模型（不是成人微调版），
     // 专名先按词表换标准译法（[com.offlinetranslator.app.mt.ProperNames]）→ 中→英回到小模型（成人句照旧混元，见 [VNX_ADULT_DIRECTIONS]）。
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "ru-zh", "zh-ru",
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "ru-zh", "zh-ru", "ms-zh", "zh-ms",
         // D-001FD 法/德（mt-fleurs fd1/fd1v，口语对话每方向 78 句 + FLEURS 200 句）：中→法 83.5 vs 1.8B 81.9、中→德 84.3 vs 83.9，FLEURS 也高 0.7–1.1，
         // 每句约 0.1–0.2 秒对 1.2–1.8 秒 → 中→法/德交小模型；法/德→中口语低 1.6–2.0 分、整句意思错得多（青霉素过敏→反对青霉素、U2 线→U2 乐队），
         // 正式译文仍交混元 1.8B，只给边说边出的草稿用（见 [VNX_DRAFT_DIRECTIONS]）
@@ -1100,7 +1114,7 @@ object ModelCatalog {
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
-            Lang.MS -> ASR_OMNI_300M
+            Lang.MS -> ASR_MS
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> ASR_KO_COHERE_NANO   // D-001AR：和韩语、英语同一份 Nano（共用，不重复下载），language="ar"
             Lang.RU -> ASR_RU
@@ -1116,7 +1130,7 @@ object ModelCatalog {
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
-            Lang.MS -> ASR_OMNI_1B
+            Lang.MS -> ASR_MS
             Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> if (AR_USE_COHERE && !cohere2bBroken) ASR_AR_COHERE else ASR_KO_COHERE_NANO
             Lang.RU -> ASR_RU_HQ

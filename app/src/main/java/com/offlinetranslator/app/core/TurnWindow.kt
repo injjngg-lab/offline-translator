@@ -191,7 +191,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             for (i in n - 1 downTo 0) for (j in m - 1 downTo 0) {
                 dp[i][j] = if (ka[i].isNotEmpty() && ka[i] == kb[j]) dp[i + 1][j + 1] + 1 else maxOf(dp[i + 1][j], dp[i][j + 1])
             }
-            val neg = NEGATION[lang] ?: com.offlinetranslator.app.lang.Langs.of(lang).negation   // 新接的语言写在各自的语言模块里
+            val neg = com.offlinetranslator.app.lang.Langs.of(lang).negation ?: NEGATION[lang]
             val drop = if (tight(lang)) 4 else 3
             val out = ArrayList<String>()
             var pi = 0

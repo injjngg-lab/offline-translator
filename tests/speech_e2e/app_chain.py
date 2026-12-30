@@ -45,6 +45,7 @@ M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
 M_FASTCONF_ES = "sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8"   # D-001SP 西语草稿/切段（App: ModelCatalog.ASR_ES_FASTCONF）
 M_PARAKEET_V3 = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"   # 12-29 西葡法德共用（App: ModelCatalog.ASR_PARAKEET_V3，sherpa 官方 int8 包）
+M_MS = "ms-scicom"   # D-001HM 马来语两档（App: ModelCatalog.ASR_MS，release speech-e2e 的 asr-ms-scicom.tar.bz2，Zipformer 转写器）
 M_RU, M_RU_HQ = "ru-gigaam4", "ru-gigaml2"   # D-001R 俄语两档（App: ModelCatalog.ASR_RU / ASR_RU_HQ，release speech-e2e 的 asr-<名字>.tar.bz2）
 E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
 K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
@@ -61,7 +62,7 @@ def model_url(name):
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/{name}.tar.bz2"
     if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_RU_HQ) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_RU_HQ, M_MS) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
 
@@ -84,11 +85,11 @@ M_TINY_KO, M_TINY_LO = "asr-tiny-ko", "asr-tiny-thlo"
 TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
-                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU,
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU,
                  "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
                  "id": M_OMNI_300M, "tl": "fastconf-tl"},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
-             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ,
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU_HQ,
              "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
              "id": M_OMNI_1B, "tl": "fastconf-tl"},
 }   # D-001SP：西、葡两档 Cohere 2.0 Nano（App: lang/es/EsModule.asrPack、lang/pt/PtModule.asrPack）
@@ -323,7 +324,18 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
         _load_vi_punct(d)
     if d.name == M_CHAOPHRAYA_TH and TH_SPACE_ON:
         _th_space.add(id(rec))
+    if EDGE_PAD > 0 and (EDGE_PAD_ALL or d.name in EDGE_PAD_PACKS):
+        _edge_pad.add(id(rec))
     return rec
+
+
+# D-002HM 识别前在一段录音前后各补 EDGE_PAD 秒静音（App: asr/EdgePad.kt）：印地语 IndicConformer 遇到开头没有静音的录音会整段吐空。
+# 只给量过受影响的模型补；E2E_EDGE_PAD=0 关掉做对照，E2E_EDGE_PAD_ALL=1 对所有 sherpa 模型补（查别的模型受不受影响），
+# E2E_EDGE_PAD_SIDE=head/tail 只补一头（实验）
+EDGE_PAD = float(os.environ.get("E2E_EDGE_PAD") or "0.3")
+EDGE_PAD_ALL = os.environ.get("E2E_EDGE_PAD_ALL") == "1" and bool(os.environ.get("E2E_EDGE_PAD"))
+EDGE_PAD_PACKS = {M_INDIC_HI}
+_edge_pad = set()
 
 
 # 越南语补标点（D-001VN，App: asr/ViPunct + ModelCatalog.PUNCT_VI）：CunCAPU，和识别模型放同一目录；没有就现下，下不到就不补（和 App 没下载时一样）
@@ -461,7 +473,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
         return so.OfflineRecognizer.from_cohere_transcribe(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
                                                            tokens=tok, language=name.rsplit("-", 1)[1], use_punct=True, use_itn=True,
                                                            num_threads=threads)
-    if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
+    if name in (M_ZIP_VI, M_ZIP_TH, M_MS) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="transducer")
@@ -590,6 +602,10 @@ def decode(rec, wav):
 
 
 def _decode(rec, wav):
+    if id(rec) in _edge_pad:
+        z = np.zeros(int(EDGE_PAD * SR), np.float32)
+        side = os.environ.get("E2E_EDGE_PAD_SIDE", "both")
+        wav = np.concatenate([z if side != "tail" else z[:0], np.asarray(wav, np.float32), z if side != "head" else z[:0]])
     s = rec.create_stream()
     s.accept_waveform(SR, wav)
     rec.decode_stream(s)

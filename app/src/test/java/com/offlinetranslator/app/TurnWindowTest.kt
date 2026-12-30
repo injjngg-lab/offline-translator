@@ -308,6 +308,13 @@ class TurnWindowTest {
         same(Lang.VI, "hôm nay tôi không đi làm", "hôm nay tôi đi làm")
         same(Lang.RU, "я сегодня не пойду на работу", "я сегодня пойду на работу")
         same(Lang.RU, "Туда нельзя ходить вечером", "Туда можно ходить вечером")
+        // D-001HM：印地语、马来语
+        same(Lang.HI, "मैं आज ऑफिस नहीं जाऊँगा भाई", "मैं आज ऑफिस जाऊँगा भाई")
+        same(Lang.HI, "वहाँ रात को मत जाना यार", "वहाँ रात को जाना यार")
+        same(Lang.MS, "hari ini saya tak pergi kerja", "hari ini saya pergi kerja")
+        same(Lang.MS, "awak jangan pergi sana malam ini", "awak pergi sana malam ini")
+        // मतलब 里的 मत、句尾反问的 ना 不当成否定
+        assertEquals("इसका मतलब क्या है भाई", TurnWindow.keepStable("इसका मतलब क्या है भाई", listOf("इसका मतलब क्या था भाई"), Lang.HI))
         // 没有丢否定词的改动照用新的；안녕、안에 不当成否定
         val fixed = "저는 안녕히 잘 지냈어요 정말"
         assertEquals("저는 아주 잘 지냈어요 정말", TurnWindow.keepStable("저는 아주 잘 지냈어요 정말", listOf(fixed), Lang.KO))

@@ -1214,7 +1214,7 @@ class SpeechRecognizer(
         if (is2b) guard2b.beforeLoad()
         val t0 = System.nanoTime()
         val rec = try {
-            SherpaEngine(OfflineRecognizer(assetManager = null, config = config), split = pack.id == ModelCatalog.ASR_VI.id)
+            SherpaEngine(OfflineRecognizer(assetManager = null, config = config), split = pack.id == ModelCatalog.ASR_VI.id, edgePad = EdgePad.samplesFor(pack.id))
         } catch (e: Throwable) {
             if (!is2b) throw e
             // 报错但没崩（内存不够、文件坏）：只在这次打开 App 期间不用，下次再试。以前这里不删标记，下次启动会被当成崩过、从此不用
