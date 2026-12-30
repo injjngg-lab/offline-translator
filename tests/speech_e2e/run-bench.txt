@@ -215,11 +215,24 @@
 
 # nl2-small-mt（12-30）：上一份 nl2-small 里波斯、乌尔都→中整句都交了 MiLMMT（整链路脚本漏了 App 先试小模型这一步），
 # 修了脚本后复用同一次识别结果，只重跑这两种语言的翻译和打分
-langs=fa ur
-label=nl2-small-mt
-asr_run=52789170636
-shards=2
-limit_real=300
+# langs=fa ur
+# label=nl2-small-mt
+# asr_run=52789170636
+# shards=2
+# limit_real=300
+# comet=true
+# conds=clean,phone,noisy
+# asr_tiers=standard
+# mt_tiers=standard
+# mt_groups=clean
+
+# nl3-big（12-30，第一拨扩充语言大规模测试）：五语全部真人录音 + 日常口语对话补充录音（conv=1），快速档识别 → 翻译；
+# 翻译只翻干净条件（只有 FLEURS 有人工译文，其余只算识别）
+langs=tr it fa bn ur
+label=nl3-big
+conv=1
+shards=3
+limit_real=0
 comet=true
 conds=clean,phone,noisy
 asr_tiers=standard
