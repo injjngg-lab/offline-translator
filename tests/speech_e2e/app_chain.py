@@ -267,7 +267,10 @@ def ensemble_for(lang, x, tier="standard"):
 
 
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
-WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"}
+# 12-30 第一拨扩充语言：各自语言模块的 whisperCodes（lang/<代码>/XxModule.kt），填了就算要靠 Whisper 判语种
+MODULE_WHISPER_CODES = {"tr": {"tr", "az", "tk"}, "it": {"it", "la"}, "fa": {"fa", "ps", "tg"}, "bn": {"bn", "as"},
+                        "ur": {"ur", "hi", "pa", "sd"}}
+WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"} | set(MODULE_WHISPER_CODES)
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
 
 
@@ -1830,6 +1833,15 @@ def pick_lang(code, text, a, b, last=None):
 def pick_lang_whisper(code, a, b, last=None):
     pair = [a, b]
     c = (code or "").strip().lower()
+    # 12-30 语言模块给了 Whisper 代码表的先按它认（SpeechRecognizer.pickLangWhisper 同一段）：本语言自己的代码优先；
+    # 这一对里有乌尔都语时 hi/ur 都归乌尔都语，没有才按下面的老规则归印地语
+    for l in pair:
+        if l == c and l in MODULE_WHISPER_CODES:
+            return l
+    if c not in pair:
+        for l in pair:
+            if c in MODULE_WHISPER_CODES.get(l, ()):
+                return l
     mapped = {"hi": "hi", "ur": "hi", "ms": "ms", "id": "ms", "jw": "ms", "jv": "ms", "su": "ms", "lo": "lo",
               "yue": "zh", "zh": "zh"}.get(c)
     if c == "th":
@@ -1864,7 +1876,7 @@ def pick_lang_whisper(code, a, b, last=None):
 WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"},
                   "es": {"es", "gl", "ca", "pt", "it"}, "pt": {"pt", "gl", "es", "it"},
                   "fr": {"fr", "oc", "br", "ht", "ca"}, "de": {"de", "lb", "nl", "yi", "af"},
-                  "id": {"id", "ms", "jw", "jv", "su"}, "tl": {"tl", "fil", "id", "ms", "jw"}}
+                  "id": {"id", "ms", "jw", "jv", "su"}, "tl": {"tl", "fil", "id", "ms", "jw"}, **MODULE_WHISPER_CODES}
 
 
 _ASIAN_TAGS = ("zh", "ja", "ko")

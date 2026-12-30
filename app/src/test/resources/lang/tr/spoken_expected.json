@@ -1,0 +1,5590 @@
+[
+ {
+  "text": "Otobüs 7:40'ta kalkıyor.",
+  "spoken": "Otobüs yedi kırk'ta kalkıyor."
+ },
+ {
+  "text": "Fiyatı 1.250 lira, %10 indirim var.",
+  "spoken": "Fiyatı bin iki yüz elli lira, yüzde on indirim var."
+ },
+ {
+  "text": "Ateşi 38,5 derece.",
+  "spoken": "Ateşi otuz sekiz virgül beş derece."
+ },
+ {
+  "text": "Uçuş TK358 saat 6:30'da.",
+  "spoken": "Uçuş TK üç beş sekiz saat altı buçuk'da."
+ },
+ {
+  "text": "Beni 05321234567 numaradan arayın.",
+  "spoken": "Beni sıfır beş üç iki bir iki üç dört beş altı yedi numaradan arayın."
+ },
+ {
+  "text": "Toplam 2.500.000 lira.",
+  "spoken": "Toplam iki milyon beş yüz bin lira."
+ },
+ {
+  "text": "Odamız 204 numara.",
+  "spoken": "Odamız iki yüz dört numara."
+ },
+ {
+  "text": "Saat 19:05'te buluşalım.",
+  "spoken": "Saat on dokuz sıfır beş'te buluşalım."
+ },
+ {
+  "text": "İndirim 15% oldu.",
+  "spoken": "İndirim yüzde on beş oldu."
+ },
+ {
+  "text": "Sayı yok.",
+  "spoken": "Sayı yok."
+ },
+ {
+  "text": "1 kişi, 2 çocuk.",
+  "spoken": "bir kişi, iki çocuk."
+ },
+ {
+  "text": "Yıl 2026.",
+  "spoken": "Yıl iki bin yirmi altı."
+ },
+ {
+  "text": "3.5 kilo elma.",
+  "spoken": "üç virgül beş kilo elma."
+ },
+ {
+  "text": "Kapı 12.",
+  "spoken": "Kapı on iki."
+ },
+ {
+  "text": "Saat 0:15.",
+  "spoken": "Saat sıfır on beş."
+ },
+ {
+  "text": "Bilet 99,90 lira.",
+  "spoken": "Bilet doksan dokuz virgül dokuz sıfır lira."
+ },
+ {
+  "text": "Toplantı 14:00'te.",
+  "spoken": "Toplantı on dört'te."
+ },
+ {
+  "text": "100 metre ileride.",
+  "spoken": "yüz metre ileride."
+ },
+ {
+  "text": "1000 teşekkürler!",
+  "spoken": "bin teşekkürler!"
+ },
+ {
+  "text": "%5,5 faiz.",
+  "spoken": "yüzde beş virgül beş faiz."
+ },
+ {
+  "text": "11 lira",
+  "spoken": "on bir lira"
+ },
+ {
+  "text": "21 lira",
+  "spoken": "yirmi bir lira"
+ },
+ {
+  "text": "47 lira",
+  "spoken": "kırk yedi lira"
+ },
+ {
+  "text": "101 lira",
+  "spoken": "yüz bir lira"
+ },
+ {
+  "text": "110 lira",
+  "spoken": "yüz on lira"
+ },
+ {
+  "text": "999 lira",
+  "spoken": "dokuz yüz doksan dokuz lira"
+ },
+ {
+  "text": "1001 lira",
+  "spoken": "bin bir lira"
+ },
+ {
+  "text": "1100 lira",
+  "spoken": "bin yüz lira"
+ },
+ {
+  "text": "2026 lira",
+  "spoken": "iki bin yirmi altı lira"
+ },
+ {
+  "text": "10000 lira",
+  "spoken": "on bin lira"
+ },
+ {
+  "text": "12345 lira",
+  "spoken": "on iki bin üç yüz kırk beş lira"
+ },
+ {
+  "text": "100000 lira",
+  "spoken": "yüz bin lira"
+ },
+ {
+  "text": "1000000 lira",
+  "spoken": "bir milyon lira"
+ },
+ {
+  "n": 0,
+  "spoken": "sıfır"
+ },
+ {
+  "n": 1,
+  "spoken": "bir"
+ },
+ {
+  "n": 2,
+  "spoken": "iki"
+ },
+ {
+  "n": 3,
+  "spoken": "üç"
+ },
+ {
+  "n": 4,
+  "spoken": "dört"
+ },
+ {
+  "n": 5,
+  "spoken": "beş"
+ },
+ {
+  "n": 6,
+  "spoken": "altı"
+ },
+ {
+  "n": 7,
+  "spoken": "yedi"
+ },
+ {
+  "n": 8,
+  "spoken": "sekiz"
+ },
+ {
+  "n": 9,
+  "spoken": "dokuz"
+ },
+ {
+  "n": 10,
+  "spoken": "on"
+ },
+ {
+  "n": 11,
+  "spoken": "on bir"
+ },
+ {
+  "n": 12,
+  "spoken": "on iki"
+ },
+ {
+  "n": 13,
+  "spoken": "on üç"
+ },
+ {
+  "n": 14,
+  "spoken": "on dört"
+ },
+ {
+  "n": 15,
+  "spoken": "on beş"
+ },
+ {
+  "n": 16,
+  "spoken": "on altı"
+ },
+ {
+  "n": 17,
+  "spoken": "on yedi"
+ },
+ {
+  "n": 18,
+  "spoken": "on sekiz"
+ },
+ {
+  "n": 19,
+  "spoken": "on dokuz"
+ },
+ {
+  "n": 20,
+  "spoken": "yirmi"
+ },
+ {
+  "n": 21,
+  "spoken": "yirmi bir"
+ },
+ {
+  "n": 22,
+  "spoken": "yirmi iki"
+ },
+ {
+  "n": 23,
+  "spoken": "yirmi üç"
+ },
+ {
+  "n": 24,
+  "spoken": "yirmi dört"
+ },
+ {
+  "n": 25,
+  "spoken": "yirmi beş"
+ },
+ {
+  "n": 26,
+  "spoken": "yirmi altı"
+ },
+ {
+  "n": 27,
+  "spoken": "yirmi yedi"
+ },
+ {
+  "n": 28,
+  "spoken": "yirmi sekiz"
+ },
+ {
+  "n": 29,
+  "spoken": "yirmi dokuz"
+ },
+ {
+  "n": 30,
+  "spoken": "otuz"
+ },
+ {
+  "n": 31,
+  "spoken": "otuz bir"
+ },
+ {
+  "n": 32,
+  "spoken": "otuz iki"
+ },
+ {
+  "n": 33,
+  "spoken": "otuz üç"
+ },
+ {
+  "n": 34,
+  "spoken": "otuz dört"
+ },
+ {
+  "n": 35,
+  "spoken": "otuz beş"
+ },
+ {
+  "n": 36,
+  "spoken": "otuz altı"
+ },
+ {
+  "n": 37,
+  "spoken": "otuz yedi"
+ },
+ {
+  "n": 38,
+  "spoken": "otuz sekiz"
+ },
+ {
+  "n": 39,
+  "spoken": "otuz dokuz"
+ },
+ {
+  "n": 40,
+  "spoken": "kırk"
+ },
+ {
+  "n": 41,
+  "spoken": "kırk bir"
+ },
+ {
+  "n": 42,
+  "spoken": "kırk iki"
+ },
+ {
+  "n": 43,
+  "spoken": "kırk üç"
+ },
+ {
+  "n": 44,
+  "spoken": "kırk dört"
+ },
+ {
+  "n": 45,
+  "spoken": "kırk beş"
+ },
+ {
+  "n": 46,
+  "spoken": "kırk altı"
+ },
+ {
+  "n": 47,
+  "spoken": "kırk yedi"
+ },
+ {
+  "n": 48,
+  "spoken": "kırk sekiz"
+ },
+ {
+  "n": 49,
+  "spoken": "kırk dokuz"
+ },
+ {
+  "n": 50,
+  "spoken": "elli"
+ },
+ {
+  "n": 51,
+  "spoken": "elli bir"
+ },
+ {
+  "n": 52,
+  "spoken": "elli iki"
+ },
+ {
+  "n": 53,
+  "spoken": "elli üç"
+ },
+ {
+  "n": 54,
+  "spoken": "elli dört"
+ },
+ {
+  "n": 55,
+  "spoken": "elli beş"
+ },
+ {
+  "n": 56,
+  "spoken": "elli altı"
+ },
+ {
+  "n": 57,
+  "spoken": "elli yedi"
+ },
+ {
+  "n": 58,
+  "spoken": "elli sekiz"
+ },
+ {
+  "n": 59,
+  "spoken": "elli dokuz"
+ },
+ {
+  "n": 60,
+  "spoken": "altmış"
+ },
+ {
+  "n": 61,
+  "spoken": "altmış bir"
+ },
+ {
+  "n": 62,
+  "spoken": "altmış iki"
+ },
+ {
+  "n": 63,
+  "spoken": "altmış üç"
+ },
+ {
+  "n": 64,
+  "spoken": "altmış dört"
+ },
+ {
+  "n": 65,
+  "spoken": "altmış beş"
+ },
+ {
+  "n": 66,
+  "spoken": "altmış altı"
+ },
+ {
+  "n": 67,
+  "spoken": "altmış yedi"
+ },
+ {
+  "n": 68,
+  "spoken": "altmış sekiz"
+ },
+ {
+  "n": 69,
+  "spoken": "altmış dokuz"
+ },
+ {
+  "n": 70,
+  "spoken": "yetmiş"
+ },
+ {
+  "n": 71,
+  "spoken": "yetmiş bir"
+ },
+ {
+  "n": 72,
+  "spoken": "yetmiş iki"
+ },
+ {
+  "n": 73,
+  "spoken": "yetmiş üç"
+ },
+ {
+  "n": 74,
+  "spoken": "yetmiş dört"
+ },
+ {
+  "n": 75,
+  "spoken": "yetmiş beş"
+ },
+ {
+  "n": 76,
+  "spoken": "yetmiş altı"
+ },
+ {
+  "n": 77,
+  "spoken": "yetmiş yedi"
+ },
+ {
+  "n": 78,
+  "spoken": "yetmiş sekiz"
+ },
+ {
+  "n": 79,
+  "spoken": "yetmiş dokuz"
+ },
+ {
+  "n": 80,
+  "spoken": "seksen"
+ },
+ {
+  "n": 81,
+  "spoken": "seksen bir"
+ },
+ {
+  "n": 82,
+  "spoken": "seksen iki"
+ },
+ {
+  "n": 83,
+  "spoken": "seksen üç"
+ },
+ {
+  "n": 84,
+  "spoken": "seksen dört"
+ },
+ {
+  "n": 85,
+  "spoken": "seksen beş"
+ },
+ {
+  "n": 86,
+  "spoken": "seksen altı"
+ },
+ {
+  "n": 87,
+  "spoken": "seksen yedi"
+ },
+ {
+  "n": 88,
+  "spoken": "seksen sekiz"
+ },
+ {
+  "n": 89,
+  "spoken": "seksen dokuz"
+ },
+ {
+  "n": 90,
+  "spoken": "doksan"
+ },
+ {
+  "n": 91,
+  "spoken": "doksan bir"
+ },
+ {
+  "n": 92,
+  "spoken": "doksan iki"
+ },
+ {
+  "n": 93,
+  "spoken": "doksan üç"
+ },
+ {
+  "n": 94,
+  "spoken": "doksan dört"
+ },
+ {
+  "n": 95,
+  "spoken": "doksan beş"
+ },
+ {
+  "n": 96,
+  "spoken": "doksan altı"
+ },
+ {
+  "n": 97,
+  "spoken": "doksan yedi"
+ },
+ {
+  "n": 98,
+  "spoken": "doksan sekiz"
+ },
+ {
+  "n": 99,
+  "spoken": "doksan dokuz"
+ },
+ {
+  "n": 100,
+  "spoken": "yüz"
+ },
+ {
+  "n": 101,
+  "spoken": "yüz bir"
+ },
+ {
+  "n": 102,
+  "spoken": "yüz iki"
+ },
+ {
+  "n": 103,
+  "spoken": "yüz üç"
+ },
+ {
+  "n": 104,
+  "spoken": "yüz dört"
+ },
+ {
+  "n": 105,
+  "spoken": "yüz beş"
+ },
+ {
+  "n": 106,
+  "spoken": "yüz altı"
+ },
+ {
+  "n": 107,
+  "spoken": "yüz yedi"
+ },
+ {
+  "n": 108,
+  "spoken": "yüz sekiz"
+ },
+ {
+  "n": 109,
+  "spoken": "yüz dokuz"
+ },
+ {
+  "n": 110,
+  "spoken": "yüz on"
+ },
+ {
+  "n": 111,
+  "spoken": "yüz on bir"
+ },
+ {
+  "n": 112,
+  "spoken": "yüz on iki"
+ },
+ {
+  "n": 113,
+  "spoken": "yüz on üç"
+ },
+ {
+  "n": 114,
+  "spoken": "yüz on dört"
+ },
+ {
+  "n": 115,
+  "spoken": "yüz on beş"
+ },
+ {
+  "n": 116,
+  "spoken": "yüz on altı"
+ },
+ {
+  "n": 117,
+  "spoken": "yüz on yedi"
+ },
+ {
+  "n": 118,
+  "spoken": "yüz on sekiz"
+ },
+ {
+  "n": 119,
+  "spoken": "yüz on dokuz"
+ },
+ {
+  "n": 120,
+  "spoken": "yüz yirmi"
+ },
+ {
+  "n": 121,
+  "spoken": "yüz yirmi bir"
+ },
+ {
+  "n": 122,
+  "spoken": "yüz yirmi iki"
+ },
+ {
+  "n": 123,
+  "spoken": "yüz yirmi üç"
+ },
+ {
+  "n": 124,
+  "spoken": "yüz yirmi dört"
+ },
+ {
+  "n": 125,
+  "spoken": "yüz yirmi beş"
+ },
+ {
+  "n": 126,
+  "spoken": "yüz yirmi altı"
+ },
+ {
+  "n": 127,
+  "spoken": "yüz yirmi yedi"
+ },
+ {
+  "n": 128,
+  "spoken": "yüz yirmi sekiz"
+ },
+ {
+  "n": 129,
+  "spoken": "yüz yirmi dokuz"
+ },
+ {
+  "n": 130,
+  "spoken": "yüz otuz"
+ },
+ {
+  "n": 131,
+  "spoken": "yüz otuz bir"
+ },
+ {
+  "n": 132,
+  "spoken": "yüz otuz iki"
+ },
+ {
+  "n": 133,
+  "spoken": "yüz otuz üç"
+ },
+ {
+  "n": 134,
+  "spoken": "yüz otuz dört"
+ },
+ {
+  "n": 135,
+  "spoken": "yüz otuz beş"
+ },
+ {
+  "n": 136,
+  "spoken": "yüz otuz altı"
+ },
+ {
+  "n": 137,
+  "spoken": "yüz otuz yedi"
+ },
+ {
+  "n": 138,
+  "spoken": "yüz otuz sekiz"
+ },
+ {
+  "n": 139,
+  "spoken": "yüz otuz dokuz"
+ },
+ {
+  "n": 140,
+  "spoken": "yüz kırk"
+ },
+ {
+  "n": 141,
+  "spoken": "yüz kırk bir"
+ },
+ {
+  "n": 142,
+  "spoken": "yüz kırk iki"
+ },
+ {
+  "n": 143,
+  "spoken": "yüz kırk üç"
+ },
+ {
+  "n": 144,
+  "spoken": "yüz kırk dört"
+ },
+ {
+  "n": 145,
+  "spoken": "yüz kırk beş"
+ },
+ {
+  "n": 146,
+  "spoken": "yüz kırk altı"
+ },
+ {
+  "n": 147,
+  "spoken": "yüz kırk yedi"
+ },
+ {
+  "n": 148,
+  "spoken": "yüz kırk sekiz"
+ },
+ {
+  "n": 149,
+  "spoken": "yüz kırk dokuz"
+ },
+ {
+  "n": 150,
+  "spoken": "yüz elli"
+ },
+ {
+  "n": 151,
+  "spoken": "yüz elli bir"
+ },
+ {
+  "n": 152,
+  "spoken": "yüz elli iki"
+ },
+ {
+  "n": 153,
+  "spoken": "yüz elli üç"
+ },
+ {
+  "n": 154,
+  "spoken": "yüz elli dört"
+ },
+ {
+  "n": 155,
+  "spoken": "yüz elli beş"
+ },
+ {
+  "n": 156,
+  "spoken": "yüz elli altı"
+ },
+ {
+  "n": 157,
+  "spoken": "yüz elli yedi"
+ },
+ {
+  "n": 158,
+  "spoken": "yüz elli sekiz"
+ },
+ {
+  "n": 159,
+  "spoken": "yüz elli dokuz"
+ },
+ {
+  "n": 160,
+  "spoken": "yüz altmış"
+ },
+ {
+  "n": 161,
+  "spoken": "yüz altmış bir"
+ },
+ {
+  "n": 162,
+  "spoken": "yüz altmış iki"
+ },
+ {
+  "n": 163,
+  "spoken": "yüz altmış üç"
+ },
+ {
+  "n": 164,
+  "spoken": "yüz altmış dört"
+ },
+ {
+  "n": 165,
+  "spoken": "yüz altmış beş"
+ },
+ {
+  "n": 166,
+  "spoken": "yüz altmış altı"
+ },
+ {
+  "n": 167,
+  "spoken": "yüz altmış yedi"
+ },
+ {
+  "n": 168,
+  "spoken": "yüz altmış sekiz"
+ },
+ {
+  "n": 169,
+  "spoken": "yüz altmış dokuz"
+ },
+ {
+  "n": 170,
+  "spoken": "yüz yetmiş"
+ },
+ {
+  "n": 171,
+  "spoken": "yüz yetmiş bir"
+ },
+ {
+  "n": 172,
+  "spoken": "yüz yetmiş iki"
+ },
+ {
+  "n": 173,
+  "spoken": "yüz yetmiş üç"
+ },
+ {
+  "n": 174,
+  "spoken": "yüz yetmiş dört"
+ },
+ {
+  "n": 175,
+  "spoken": "yüz yetmiş beş"
+ },
+ {
+  "n": 176,
+  "spoken": "yüz yetmiş altı"
+ },
+ {
+  "n": 177,
+  "spoken": "yüz yetmiş yedi"
+ },
+ {
+  "n": 178,
+  "spoken": "yüz yetmiş sekiz"
+ },
+ {
+  "n": 179,
+  "spoken": "yüz yetmiş dokuz"
+ },
+ {
+  "n": 180,
+  "spoken": "yüz seksen"
+ },
+ {
+  "n": 181,
+  "spoken": "yüz seksen bir"
+ },
+ {
+  "n": 182,
+  "spoken": "yüz seksen iki"
+ },
+ {
+  "n": 183,
+  "spoken": "yüz seksen üç"
+ },
+ {
+  "n": 184,
+  "spoken": "yüz seksen dört"
+ },
+ {
+  "n": 185,
+  "spoken": "yüz seksen beş"
+ },
+ {
+  "n": 186,
+  "spoken": "yüz seksen altı"
+ },
+ {
+  "n": 187,
+  "spoken": "yüz seksen yedi"
+ },
+ {
+  "n": 188,
+  "spoken": "yüz seksen sekiz"
+ },
+ {
+  "n": 189,
+  "spoken": "yüz seksen dokuz"
+ },
+ {
+  "n": 190,
+  "spoken": "yüz doksan"
+ },
+ {
+  "n": 191,
+  "spoken": "yüz doksan bir"
+ },
+ {
+  "n": 192,
+  "spoken": "yüz doksan iki"
+ },
+ {
+  "n": 193,
+  "spoken": "yüz doksan üç"
+ },
+ {
+  "n": 194,
+  "spoken": "yüz doksan dört"
+ },
+ {
+  "n": 195,
+  "spoken": "yüz doksan beş"
+ },
+ {
+  "n": 196,
+  "spoken": "yüz doksan altı"
+ },
+ {
+  "n": 197,
+  "spoken": "yüz doksan yedi"
+ },
+ {
+  "n": 198,
+  "spoken": "yüz doksan sekiz"
+ },
+ {
+  "n": 199,
+  "spoken": "yüz doksan dokuz"
+ },
+ {
+  "n": 200,
+  "spoken": "iki yüz"
+ },
+ {
+  "n": 201,
+  "spoken": "iki yüz bir"
+ },
+ {
+  "n": 202,
+  "spoken": "iki yüz iki"
+ },
+ {
+  "n": 203,
+  "spoken": "iki yüz üç"
+ },
+ {
+  "n": 204,
+  "spoken": "iki yüz dört"
+ },
+ {
+  "n": 205,
+  "spoken": "iki yüz beş"
+ },
+ {
+  "n": 206,
+  "spoken": "iki yüz altı"
+ },
+ {
+  "n": 207,
+  "spoken": "iki yüz yedi"
+ },
+ {
+  "n": 208,
+  "spoken": "iki yüz sekiz"
+ },
+ {
+  "n": 209,
+  "spoken": "iki yüz dokuz"
+ },
+ {
+  "n": 210,
+  "spoken": "iki yüz on"
+ },
+ {
+  "n": 211,
+  "spoken": "iki yüz on bir"
+ },
+ {
+  "n": 212,
+  "spoken": "iki yüz on iki"
+ },
+ {
+  "n": 213,
+  "spoken": "iki yüz on üç"
+ },
+ {
+  "n": 214,
+  "spoken": "iki yüz on dört"
+ },
+ {
+  "n": 215,
+  "spoken": "iki yüz on beş"
+ },
+ {
+  "n": 216,
+  "spoken": "iki yüz on altı"
+ },
+ {
+  "n": 217,
+  "spoken": "iki yüz on yedi"
+ },
+ {
+  "n": 218,
+  "spoken": "iki yüz on sekiz"
+ },
+ {
+  "n": 219,
+  "spoken": "iki yüz on dokuz"
+ },
+ {
+  "n": 220,
+  "spoken": "iki yüz yirmi"
+ },
+ {
+  "n": 221,
+  "spoken": "iki yüz yirmi bir"
+ },
+ {
+  "n": 222,
+  "spoken": "iki yüz yirmi iki"
+ },
+ {
+  "n": 223,
+  "spoken": "iki yüz yirmi üç"
+ },
+ {
+  "n": 224,
+  "spoken": "iki yüz yirmi dört"
+ },
+ {
+  "n": 225,
+  "spoken": "iki yüz yirmi beş"
+ },
+ {
+  "n": 226,
+  "spoken": "iki yüz yirmi altı"
+ },
+ {
+  "n": 227,
+  "spoken": "iki yüz yirmi yedi"
+ },
+ {
+  "n": 228,
+  "spoken": "iki yüz yirmi sekiz"
+ },
+ {
+  "n": 229,
+  "spoken": "iki yüz yirmi dokuz"
+ },
+ {
+  "n": 230,
+  "spoken": "iki yüz otuz"
+ },
+ {
+  "n": 231,
+  "spoken": "iki yüz otuz bir"
+ },
+ {
+  "n": 232,
+  "spoken": "iki yüz otuz iki"
+ },
+ {
+  "n": 233,
+  "spoken": "iki yüz otuz üç"
+ },
+ {
+  "n": 234,
+  "spoken": "iki yüz otuz dört"
+ },
+ {
+  "n": 235,
+  "spoken": "iki yüz otuz beş"
+ },
+ {
+  "n": 236,
+  "spoken": "iki yüz otuz altı"
+ },
+ {
+  "n": 237,
+  "spoken": "iki yüz otuz yedi"
+ },
+ {
+  "n": 238,
+  "spoken": "iki yüz otuz sekiz"
+ },
+ {
+  "n": 239,
+  "spoken": "iki yüz otuz dokuz"
+ },
+ {
+  "n": 240,
+  "spoken": "iki yüz kırk"
+ },
+ {
+  "n": 241,
+  "spoken": "iki yüz kırk bir"
+ },
+ {
+  "n": 242,
+  "spoken": "iki yüz kırk iki"
+ },
+ {
+  "n": 243,
+  "spoken": "iki yüz kırk üç"
+ },
+ {
+  "n": 244,
+  "spoken": "iki yüz kırk dört"
+ },
+ {
+  "n": 245,
+  "spoken": "iki yüz kırk beş"
+ },
+ {
+  "n": 246,
+  "spoken": "iki yüz kırk altı"
+ },
+ {
+  "n": 247,
+  "spoken": "iki yüz kırk yedi"
+ },
+ {
+  "n": 248,
+  "spoken": "iki yüz kırk sekiz"
+ },
+ {
+  "n": 249,
+  "spoken": "iki yüz kırk dokuz"
+ },
+ {
+  "n": 250,
+  "spoken": "iki yüz elli"
+ },
+ {
+  "n": 251,
+  "spoken": "iki yüz elli bir"
+ },
+ {
+  "n": 252,
+  "spoken": "iki yüz elli iki"
+ },
+ {
+  "n": 253,
+  "spoken": "iki yüz elli üç"
+ },
+ {
+  "n": 254,
+  "spoken": "iki yüz elli dört"
+ },
+ {
+  "n": 255,
+  "spoken": "iki yüz elli beş"
+ },
+ {
+  "n": 256,
+  "spoken": "iki yüz elli altı"
+ },
+ {
+  "n": 257,
+  "spoken": "iki yüz elli yedi"
+ },
+ {
+  "n": 258,
+  "spoken": "iki yüz elli sekiz"
+ },
+ {
+  "n": 259,
+  "spoken": "iki yüz elli dokuz"
+ },
+ {
+  "n": 260,
+  "spoken": "iki yüz altmış"
+ },
+ {
+  "n": 261,
+  "spoken": "iki yüz altmış bir"
+ },
+ {
+  "n": 262,
+  "spoken": "iki yüz altmış iki"
+ },
+ {
+  "n": 263,
+  "spoken": "iki yüz altmış üç"
+ },
+ {
+  "n": 264,
+  "spoken": "iki yüz altmış dört"
+ },
+ {
+  "n": 265,
+  "spoken": "iki yüz altmış beş"
+ },
+ {
+  "n": 266,
+  "spoken": "iki yüz altmış altı"
+ },
+ {
+  "n": 267,
+  "spoken": "iki yüz altmış yedi"
+ },
+ {
+  "n": 268,
+  "spoken": "iki yüz altmış sekiz"
+ },
+ {
+  "n": 269,
+  "spoken": "iki yüz altmış dokuz"
+ },
+ {
+  "n": 270,
+  "spoken": "iki yüz yetmiş"
+ },
+ {
+  "n": 271,
+  "spoken": "iki yüz yetmiş bir"
+ },
+ {
+  "n": 272,
+  "spoken": "iki yüz yetmiş iki"
+ },
+ {
+  "n": 273,
+  "spoken": "iki yüz yetmiş üç"
+ },
+ {
+  "n": 274,
+  "spoken": "iki yüz yetmiş dört"
+ },
+ {
+  "n": 275,
+  "spoken": "iki yüz yetmiş beş"
+ },
+ {
+  "n": 276,
+  "spoken": "iki yüz yetmiş altı"
+ },
+ {
+  "n": 277,
+  "spoken": "iki yüz yetmiş yedi"
+ },
+ {
+  "n": 278,
+  "spoken": "iki yüz yetmiş sekiz"
+ },
+ {
+  "n": 279,
+  "spoken": "iki yüz yetmiş dokuz"
+ },
+ {
+  "n": 280,
+  "spoken": "iki yüz seksen"
+ },
+ {
+  "n": 281,
+  "spoken": "iki yüz seksen bir"
+ },
+ {
+  "n": 282,
+  "spoken": "iki yüz seksen iki"
+ },
+ {
+  "n": 283,
+  "spoken": "iki yüz seksen üç"
+ },
+ {
+  "n": 284,
+  "spoken": "iki yüz seksen dört"
+ },
+ {
+  "n": 285,
+  "spoken": "iki yüz seksen beş"
+ },
+ {
+  "n": 286,
+  "spoken": "iki yüz seksen altı"
+ },
+ {
+  "n": 287,
+  "spoken": "iki yüz seksen yedi"
+ },
+ {
+  "n": 288,
+  "spoken": "iki yüz seksen sekiz"
+ },
+ {
+  "n": 289,
+  "spoken": "iki yüz seksen dokuz"
+ },
+ {
+  "n": 290,
+  "spoken": "iki yüz doksan"
+ },
+ {
+  "n": 291,
+  "spoken": "iki yüz doksan bir"
+ },
+ {
+  "n": 292,
+  "spoken": "iki yüz doksan iki"
+ },
+ {
+  "n": 293,
+  "spoken": "iki yüz doksan üç"
+ },
+ {
+  "n": 294,
+  "spoken": "iki yüz doksan dört"
+ },
+ {
+  "n": 295,
+  "spoken": "iki yüz doksan beş"
+ },
+ {
+  "n": 296,
+  "spoken": "iki yüz doksan altı"
+ },
+ {
+  "n": 297,
+  "spoken": "iki yüz doksan yedi"
+ },
+ {
+  "n": 298,
+  "spoken": "iki yüz doksan sekiz"
+ },
+ {
+  "n": 299,
+  "spoken": "iki yüz doksan dokuz"
+ },
+ {
+  "n": 300,
+  "spoken": "üç yüz"
+ },
+ {
+  "n": 301,
+  "spoken": "üç yüz bir"
+ },
+ {
+  "n": 302,
+  "spoken": "üç yüz iki"
+ },
+ {
+  "n": 303,
+  "spoken": "üç yüz üç"
+ },
+ {
+  "n": 304,
+  "spoken": "üç yüz dört"
+ },
+ {
+  "n": 305,
+  "spoken": "üç yüz beş"
+ },
+ {
+  "n": 306,
+  "spoken": "üç yüz altı"
+ },
+ {
+  "n": 307,
+  "spoken": "üç yüz yedi"
+ },
+ {
+  "n": 308,
+  "spoken": "üç yüz sekiz"
+ },
+ {
+  "n": 309,
+  "spoken": "üç yüz dokuz"
+ },
+ {
+  "n": 310,
+  "spoken": "üç yüz on"
+ },
+ {
+  "n": 311,
+  "spoken": "üç yüz on bir"
+ },
+ {
+  "n": 312,
+  "spoken": "üç yüz on iki"
+ },
+ {
+  "n": 313,
+  "spoken": "üç yüz on üç"
+ },
+ {
+  "n": 314,
+  "spoken": "üç yüz on dört"
+ },
+ {
+  "n": 315,
+  "spoken": "üç yüz on beş"
+ },
+ {
+  "n": 316,
+  "spoken": "üç yüz on altı"
+ },
+ {
+  "n": 317,
+  "spoken": "üç yüz on yedi"
+ },
+ {
+  "n": 318,
+  "spoken": "üç yüz on sekiz"
+ },
+ {
+  "n": 319,
+  "spoken": "üç yüz on dokuz"
+ },
+ {
+  "n": 320,
+  "spoken": "üç yüz yirmi"
+ },
+ {
+  "n": 321,
+  "spoken": "üç yüz yirmi bir"
+ },
+ {
+  "n": 322,
+  "spoken": "üç yüz yirmi iki"
+ },
+ {
+  "n": 323,
+  "spoken": "üç yüz yirmi üç"
+ },
+ {
+  "n": 324,
+  "spoken": "üç yüz yirmi dört"
+ },
+ {
+  "n": 325,
+  "spoken": "üç yüz yirmi beş"
+ },
+ {
+  "n": 326,
+  "spoken": "üç yüz yirmi altı"
+ },
+ {
+  "n": 327,
+  "spoken": "üç yüz yirmi yedi"
+ },
+ {
+  "n": 328,
+  "spoken": "üç yüz yirmi sekiz"
+ },
+ {
+  "n": 329,
+  "spoken": "üç yüz yirmi dokuz"
+ },
+ {
+  "n": 330,
+  "spoken": "üç yüz otuz"
+ },
+ {
+  "n": 331,
+  "spoken": "üç yüz otuz bir"
+ },
+ {
+  "n": 332,
+  "spoken": "üç yüz otuz iki"
+ },
+ {
+  "n": 333,
+  "spoken": "üç yüz otuz üç"
+ },
+ {
+  "n": 334,
+  "spoken": "üç yüz otuz dört"
+ },
+ {
+  "n": 335,
+  "spoken": "üç yüz otuz beş"
+ },
+ {
+  "n": 336,
+  "spoken": "üç yüz otuz altı"
+ },
+ {
+  "n": 337,
+  "spoken": "üç yüz otuz yedi"
+ },
+ {
+  "n": 338,
+  "spoken": "üç yüz otuz sekiz"
+ },
+ {
+  "n": 339,
+  "spoken": "üç yüz otuz dokuz"
+ },
+ {
+  "n": 340,
+  "spoken": "üç yüz kırk"
+ },
+ {
+  "n": 341,
+  "spoken": "üç yüz kırk bir"
+ },
+ {
+  "n": 342,
+  "spoken": "üç yüz kırk iki"
+ },
+ {
+  "n": 343,
+  "spoken": "üç yüz kırk üç"
+ },
+ {
+  "n": 344,
+  "spoken": "üç yüz kırk dört"
+ },
+ {
+  "n": 345,
+  "spoken": "üç yüz kırk beş"
+ },
+ {
+  "n": 346,
+  "spoken": "üç yüz kırk altı"
+ },
+ {
+  "n": 347,
+  "spoken": "üç yüz kırk yedi"
+ },
+ {
+  "n": 348,
+  "spoken": "üç yüz kırk sekiz"
+ },
+ {
+  "n": 349,
+  "spoken": "üç yüz kırk dokuz"
+ },
+ {
+  "n": 350,
+  "spoken": "üç yüz elli"
+ },
+ {
+  "n": 351,
+  "spoken": "üç yüz elli bir"
+ },
+ {
+  "n": 352,
+  "spoken": "üç yüz elli iki"
+ },
+ {
+  "n": 353,
+  "spoken": "üç yüz elli üç"
+ },
+ {
+  "n": 354,
+  "spoken": "üç yüz elli dört"
+ },
+ {
+  "n": 355,
+  "spoken": "üç yüz elli beş"
+ },
+ {
+  "n": 356,
+  "spoken": "üç yüz elli altı"
+ },
+ {
+  "n": 357,
+  "spoken": "üç yüz elli yedi"
+ },
+ {
+  "n": 358,
+  "spoken": "üç yüz elli sekiz"
+ },
+ {
+  "n": 359,
+  "spoken": "üç yüz elli dokuz"
+ },
+ {
+  "n": 360,
+  "spoken": "üç yüz altmış"
+ },
+ {
+  "n": 361,
+  "spoken": "üç yüz altmış bir"
+ },
+ {
+  "n": 362,
+  "spoken": "üç yüz altmış iki"
+ },
+ {
+  "n": 363,
+  "spoken": "üç yüz altmış üç"
+ },
+ {
+  "n": 364,
+  "spoken": "üç yüz altmış dört"
+ },
+ {
+  "n": 365,
+  "spoken": "üç yüz altmış beş"
+ },
+ {
+  "n": 366,
+  "spoken": "üç yüz altmış altı"
+ },
+ {
+  "n": 367,
+  "spoken": "üç yüz altmış yedi"
+ },
+ {
+  "n": 368,
+  "spoken": "üç yüz altmış sekiz"
+ },
+ {
+  "n": 369,
+  "spoken": "üç yüz altmış dokuz"
+ },
+ {
+  "n": 370,
+  "spoken": "üç yüz yetmiş"
+ },
+ {
+  "n": 371,
+  "spoken": "üç yüz yetmiş bir"
+ },
+ {
+  "n": 372,
+  "spoken": "üç yüz yetmiş iki"
+ },
+ {
+  "n": 373,
+  "spoken": "üç yüz yetmiş üç"
+ },
+ {
+  "n": 374,
+  "spoken": "üç yüz yetmiş dört"
+ },
+ {
+  "n": 375,
+  "spoken": "üç yüz yetmiş beş"
+ },
+ {
+  "n": 376,
+  "spoken": "üç yüz yetmiş altı"
+ },
+ {
+  "n": 377,
+  "spoken": "üç yüz yetmiş yedi"
+ },
+ {
+  "n": 378,
+  "spoken": "üç yüz yetmiş sekiz"
+ },
+ {
+  "n": 379,
+  "spoken": "üç yüz yetmiş dokuz"
+ },
+ {
+  "n": 380,
+  "spoken": "üç yüz seksen"
+ },
+ {
+  "n": 381,
+  "spoken": "üç yüz seksen bir"
+ },
+ {
+  "n": 382,
+  "spoken": "üç yüz seksen iki"
+ },
+ {
+  "n": 383,
+  "spoken": "üç yüz seksen üç"
+ },
+ {
+  "n": 384,
+  "spoken": "üç yüz seksen dört"
+ },
+ {
+  "n": 385,
+  "spoken": "üç yüz seksen beş"
+ },
+ {
+  "n": 386,
+  "spoken": "üç yüz seksen altı"
+ },
+ {
+  "n": 387,
+  "spoken": "üç yüz seksen yedi"
+ },
+ {
+  "n": 388,
+  "spoken": "üç yüz seksen sekiz"
+ },
+ {
+  "n": 389,
+  "spoken": "üç yüz seksen dokuz"
+ },
+ {
+  "n": 390,
+  "spoken": "üç yüz doksan"
+ },
+ {
+  "n": 391,
+  "spoken": "üç yüz doksan bir"
+ },
+ {
+  "n": 392,
+  "spoken": "üç yüz doksan iki"
+ },
+ {
+  "n": 393,
+  "spoken": "üç yüz doksan üç"
+ },
+ {
+  "n": 394,
+  "spoken": "üç yüz doksan dört"
+ },
+ {
+  "n": 395,
+  "spoken": "üç yüz doksan beş"
+ },
+ {
+  "n": 396,
+  "spoken": "üç yüz doksan altı"
+ },
+ {
+  "n": 397,
+  "spoken": "üç yüz doksan yedi"
+ },
+ {
+  "n": 398,
+  "spoken": "üç yüz doksan sekiz"
+ },
+ {
+  "n": 399,
+  "spoken": "üç yüz doksan dokuz"
+ },
+ {
+  "n": 400,
+  "spoken": "dört yüz"
+ },
+ {
+  "n": 401,
+  "spoken": "dört yüz bir"
+ },
+ {
+  "n": 402,
+  "spoken": "dört yüz iki"
+ },
+ {
+  "n": 403,
+  "spoken": "dört yüz üç"
+ },
+ {
+  "n": 404,
+  "spoken": "dört yüz dört"
+ },
+ {
+  "n": 405,
+  "spoken": "dört yüz beş"
+ },
+ {
+  "n": 406,
+  "spoken": "dört yüz altı"
+ },
+ {
+  "n": 407,
+  "spoken": "dört yüz yedi"
+ },
+ {
+  "n": 408,
+  "spoken": "dört yüz sekiz"
+ },
+ {
+  "n": 409,
+  "spoken": "dört yüz dokuz"
+ },
+ {
+  "n": 410,
+  "spoken": "dört yüz on"
+ },
+ {
+  "n": 411,
+  "spoken": "dört yüz on bir"
+ },
+ {
+  "n": 412,
+  "spoken": "dört yüz on iki"
+ },
+ {
+  "n": 413,
+  "spoken": "dört yüz on üç"
+ },
+ {
+  "n": 414,
+  "spoken": "dört yüz on dört"
+ },
+ {
+  "n": 415,
+  "spoken": "dört yüz on beş"
+ },
+ {
+  "n": 416,
+  "spoken": "dört yüz on altı"
+ },
+ {
+  "n": 417,
+  "spoken": "dört yüz on yedi"
+ },
+ {
+  "n": 418,
+  "spoken": "dört yüz on sekiz"
+ },
+ {
+  "n": 419,
+  "spoken": "dört yüz on dokuz"
+ },
+ {
+  "n": 420,
+  "spoken": "dört yüz yirmi"
+ },
+ {
+  "n": 421,
+  "spoken": "dört yüz yirmi bir"
+ },
+ {
+  "n": 422,
+  "spoken": "dört yüz yirmi iki"
+ },
+ {
+  "n": 423,
+  "spoken": "dört yüz yirmi üç"
+ },
+ {
+  "n": 424,
+  "spoken": "dört yüz yirmi dört"
+ },
+ {
+  "n": 425,
+  "spoken": "dört yüz yirmi beş"
+ },
+ {
+  "n": 426,
+  "spoken": "dört yüz yirmi altı"
+ },
+ {
+  "n": 427,
+  "spoken": "dört yüz yirmi yedi"
+ },
+ {
+  "n": 428,
+  "spoken": "dört yüz yirmi sekiz"
+ },
+ {
+  "n": 429,
+  "spoken": "dört yüz yirmi dokuz"
+ },
+ {
+  "n": 430,
+  "spoken": "dört yüz otuz"
+ },
+ {
+  "n": 431,
+  "spoken": "dört yüz otuz bir"
+ },
+ {
+  "n": 432,
+  "spoken": "dört yüz otuz iki"
+ },
+ {
+  "n": 433,
+  "spoken": "dört yüz otuz üç"
+ },
+ {
+  "n": 434,
+  "spoken": "dört yüz otuz dört"
+ },
+ {
+  "n": 435,
+  "spoken": "dört yüz otuz beş"
+ },
+ {
+  "n": 436,
+  "spoken": "dört yüz otuz altı"
+ },
+ {
+  "n": 437,
+  "spoken": "dört yüz otuz yedi"
+ },
+ {
+  "n": 438,
+  "spoken": "dört yüz otuz sekiz"
+ },
+ {
+  "n": 439,
+  "spoken": "dört yüz otuz dokuz"
+ },
+ {
+  "n": 440,
+  "spoken": "dört yüz kırk"
+ },
+ {
+  "n": 441,
+  "spoken": "dört yüz kırk bir"
+ },
+ {
+  "n": 442,
+  "spoken": "dört yüz kırk iki"
+ },
+ {
+  "n": 443,
+  "spoken": "dört yüz kırk üç"
+ },
+ {
+  "n": 444,
+  "spoken": "dört yüz kırk dört"
+ },
+ {
+  "n": 445,
+  "spoken": "dört yüz kırk beş"
+ },
+ {
+  "n": 446,
+  "spoken": "dört yüz kırk altı"
+ },
+ {
+  "n": 447,
+  "spoken": "dört yüz kırk yedi"
+ },
+ {
+  "n": 448,
+  "spoken": "dört yüz kırk sekiz"
+ },
+ {
+  "n": 449,
+  "spoken": "dört yüz kırk dokuz"
+ },
+ {
+  "n": 450,
+  "spoken": "dört yüz elli"
+ },
+ {
+  "n": 451,
+  "spoken": "dört yüz elli bir"
+ },
+ {
+  "n": 452,
+  "spoken": "dört yüz elli iki"
+ },
+ {
+  "n": 453,
+  "spoken": "dört yüz elli üç"
+ },
+ {
+  "n": 454,
+  "spoken": "dört yüz elli dört"
+ },
+ {
+  "n": 455,
+  "spoken": "dört yüz elli beş"
+ },
+ {
+  "n": 456,
+  "spoken": "dört yüz elli altı"
+ },
+ {
+  "n": 457,
+  "spoken": "dört yüz elli yedi"
+ },
+ {
+  "n": 458,
+  "spoken": "dört yüz elli sekiz"
+ },
+ {
+  "n": 459,
+  "spoken": "dört yüz elli dokuz"
+ },
+ {
+  "n": 460,
+  "spoken": "dört yüz altmış"
+ },
+ {
+  "n": 461,
+  "spoken": "dört yüz altmış bir"
+ },
+ {
+  "n": 462,
+  "spoken": "dört yüz altmış iki"
+ },
+ {
+  "n": 463,
+  "spoken": "dört yüz altmış üç"
+ },
+ {
+  "n": 464,
+  "spoken": "dört yüz altmış dört"
+ },
+ {
+  "n": 465,
+  "spoken": "dört yüz altmış beş"
+ },
+ {
+  "n": 466,
+  "spoken": "dört yüz altmış altı"
+ },
+ {
+  "n": 467,
+  "spoken": "dört yüz altmış yedi"
+ },
+ {
+  "n": 468,
+  "spoken": "dört yüz altmış sekiz"
+ },
+ {
+  "n": 469,
+  "spoken": "dört yüz altmış dokuz"
+ },
+ {
+  "n": 470,
+  "spoken": "dört yüz yetmiş"
+ },
+ {
+  "n": 471,
+  "spoken": "dört yüz yetmiş bir"
+ },
+ {
+  "n": 472,
+  "spoken": "dört yüz yetmiş iki"
+ },
+ {
+  "n": 473,
+  "spoken": "dört yüz yetmiş üç"
+ },
+ {
+  "n": 474,
+  "spoken": "dört yüz yetmiş dört"
+ },
+ {
+  "n": 475,
+  "spoken": "dört yüz yetmiş beş"
+ },
+ {
+  "n": 476,
+  "spoken": "dört yüz yetmiş altı"
+ },
+ {
+  "n": 477,
+  "spoken": "dört yüz yetmiş yedi"
+ },
+ {
+  "n": 478,
+  "spoken": "dört yüz yetmiş sekiz"
+ },
+ {
+  "n": 479,
+  "spoken": "dört yüz yetmiş dokuz"
+ },
+ {
+  "n": 480,
+  "spoken": "dört yüz seksen"
+ },
+ {
+  "n": 481,
+  "spoken": "dört yüz seksen bir"
+ },
+ {
+  "n": 482,
+  "spoken": "dört yüz seksen iki"
+ },
+ {
+  "n": 483,
+  "spoken": "dört yüz seksen üç"
+ },
+ {
+  "n": 484,
+  "spoken": "dört yüz seksen dört"
+ },
+ {
+  "n": 485,
+  "spoken": "dört yüz seksen beş"
+ },
+ {
+  "n": 486,
+  "spoken": "dört yüz seksen altı"
+ },
+ {
+  "n": 487,
+  "spoken": "dört yüz seksen yedi"
+ },
+ {
+  "n": 488,
+  "spoken": "dört yüz seksen sekiz"
+ },
+ {
+  "n": 489,
+  "spoken": "dört yüz seksen dokuz"
+ },
+ {
+  "n": 490,
+  "spoken": "dört yüz doksan"
+ },
+ {
+  "n": 491,
+  "spoken": "dört yüz doksan bir"
+ },
+ {
+  "n": 492,
+  "spoken": "dört yüz doksan iki"
+ },
+ {
+  "n": 493,
+  "spoken": "dört yüz doksan üç"
+ },
+ {
+  "n": 494,
+  "spoken": "dört yüz doksan dört"
+ },
+ {
+  "n": 495,
+  "spoken": "dört yüz doksan beş"
+ },
+ {
+  "n": 496,
+  "spoken": "dört yüz doksan altı"
+ },
+ {
+  "n": 497,
+  "spoken": "dört yüz doksan yedi"
+ },
+ {
+  "n": 498,
+  "spoken": "dört yüz doksan sekiz"
+ },
+ {
+  "n": 499,
+  "spoken": "dört yüz doksan dokuz"
+ },
+ {
+  "n": 500,
+  "spoken": "beş yüz"
+ },
+ {
+  "n": 501,
+  "spoken": "beş yüz bir"
+ },
+ {
+  "n": 502,
+  "spoken": "beş yüz iki"
+ },
+ {
+  "n": 503,
+  "spoken": "beş yüz üç"
+ },
+ {
+  "n": 504,
+  "spoken": "beş yüz dört"
+ },
+ {
+  "n": 505,
+  "spoken": "beş yüz beş"
+ },
+ {
+  "n": 506,
+  "spoken": "beş yüz altı"
+ },
+ {
+  "n": 507,
+  "spoken": "beş yüz yedi"
+ },
+ {
+  "n": 508,
+  "spoken": "beş yüz sekiz"
+ },
+ {
+  "n": 509,
+  "spoken": "beş yüz dokuz"
+ },
+ {
+  "n": 510,
+  "spoken": "beş yüz on"
+ },
+ {
+  "n": 511,
+  "spoken": "beş yüz on bir"
+ },
+ {
+  "n": 512,
+  "spoken": "beş yüz on iki"
+ },
+ {
+  "n": 513,
+  "spoken": "beş yüz on üç"
+ },
+ {
+  "n": 514,
+  "spoken": "beş yüz on dört"
+ },
+ {
+  "n": 515,
+  "spoken": "beş yüz on beş"
+ },
+ {
+  "n": 516,
+  "spoken": "beş yüz on altı"
+ },
+ {
+  "n": 517,
+  "spoken": "beş yüz on yedi"
+ },
+ {
+  "n": 518,
+  "spoken": "beş yüz on sekiz"
+ },
+ {
+  "n": 519,
+  "spoken": "beş yüz on dokuz"
+ },
+ {
+  "n": 520,
+  "spoken": "beş yüz yirmi"
+ },
+ {
+  "n": 521,
+  "spoken": "beş yüz yirmi bir"
+ },
+ {
+  "n": 522,
+  "spoken": "beş yüz yirmi iki"
+ },
+ {
+  "n": 523,
+  "spoken": "beş yüz yirmi üç"
+ },
+ {
+  "n": 524,
+  "spoken": "beş yüz yirmi dört"
+ },
+ {
+  "n": 525,
+  "spoken": "beş yüz yirmi beş"
+ },
+ {
+  "n": 526,
+  "spoken": "beş yüz yirmi altı"
+ },
+ {
+  "n": 527,
+  "spoken": "beş yüz yirmi yedi"
+ },
+ {
+  "n": 528,
+  "spoken": "beş yüz yirmi sekiz"
+ },
+ {
+  "n": 529,
+  "spoken": "beş yüz yirmi dokuz"
+ },
+ {
+  "n": 530,
+  "spoken": "beş yüz otuz"
+ },
+ {
+  "n": 531,
+  "spoken": "beş yüz otuz bir"
+ },
+ {
+  "n": 532,
+  "spoken": "beş yüz otuz iki"
+ },
+ {
+  "n": 533,
+  "spoken": "beş yüz otuz üç"
+ },
+ {
+  "n": 534,
+  "spoken": "beş yüz otuz dört"
+ },
+ {
+  "n": 535,
+  "spoken": "beş yüz otuz beş"
+ },
+ {
+  "n": 536,
+  "spoken": "beş yüz otuz altı"
+ },
+ {
+  "n": 537,
+  "spoken": "beş yüz otuz yedi"
+ },
+ {
+  "n": 538,
+  "spoken": "beş yüz otuz sekiz"
+ },
+ {
+  "n": 539,
+  "spoken": "beş yüz otuz dokuz"
+ },
+ {
+  "n": 540,
+  "spoken": "beş yüz kırk"
+ },
+ {
+  "n": 541,
+  "spoken": "beş yüz kırk bir"
+ },
+ {
+  "n": 542,
+  "spoken": "beş yüz kırk iki"
+ },
+ {
+  "n": 543,
+  "spoken": "beş yüz kırk üç"
+ },
+ {
+  "n": 544,
+  "spoken": "beş yüz kırk dört"
+ },
+ {
+  "n": 545,
+  "spoken": "beş yüz kırk beş"
+ },
+ {
+  "n": 546,
+  "spoken": "beş yüz kırk altı"
+ },
+ {
+  "n": 547,
+  "spoken": "beş yüz kırk yedi"
+ },
+ {
+  "n": 548,
+  "spoken": "beş yüz kırk sekiz"
+ },
+ {
+  "n": 549,
+  "spoken": "beş yüz kırk dokuz"
+ },
+ {
+  "n": 550,
+  "spoken": "beş yüz elli"
+ },
+ {
+  "n": 551,
+  "spoken": "beş yüz elli bir"
+ },
+ {
+  "n": 552,
+  "spoken": "beş yüz elli iki"
+ },
+ {
+  "n": 553,
+  "spoken": "beş yüz elli üç"
+ },
+ {
+  "n": 554,
+  "spoken": "beş yüz elli dört"
+ },
+ {
+  "n": 555,
+  "spoken": "beş yüz elli beş"
+ },
+ {
+  "n": 556,
+  "spoken": "beş yüz elli altı"
+ },
+ {
+  "n": 557,
+  "spoken": "beş yüz elli yedi"
+ },
+ {
+  "n": 558,
+  "spoken": "beş yüz elli sekiz"
+ },
+ {
+  "n": 559,
+  "spoken": "beş yüz elli dokuz"
+ },
+ {
+  "n": 560,
+  "spoken": "beş yüz altmış"
+ },
+ {
+  "n": 561,
+  "spoken": "beş yüz altmış bir"
+ },
+ {
+  "n": 562,
+  "spoken": "beş yüz altmış iki"
+ },
+ {
+  "n": 563,
+  "spoken": "beş yüz altmış üç"
+ },
+ {
+  "n": 564,
+  "spoken": "beş yüz altmış dört"
+ },
+ {
+  "n": 565,
+  "spoken": "beş yüz altmış beş"
+ },
+ {
+  "n": 566,
+  "spoken": "beş yüz altmış altı"
+ },
+ {
+  "n": 567,
+  "spoken": "beş yüz altmış yedi"
+ },
+ {
+  "n": 568,
+  "spoken": "beş yüz altmış sekiz"
+ },
+ {
+  "n": 569,
+  "spoken": "beş yüz altmış dokuz"
+ },
+ {
+  "n": 570,
+  "spoken": "beş yüz yetmiş"
+ },
+ {
+  "n": 571,
+  "spoken": "beş yüz yetmiş bir"
+ },
+ {
+  "n": 572,
+  "spoken": "beş yüz yetmiş iki"
+ },
+ {
+  "n": 573,
+  "spoken": "beş yüz yetmiş üç"
+ },
+ {
+  "n": 574,
+  "spoken": "beş yüz yetmiş dört"
+ },
+ {
+  "n": 575,
+  "spoken": "beş yüz yetmiş beş"
+ },
+ {
+  "n": 576,
+  "spoken": "beş yüz yetmiş altı"
+ },
+ {
+  "n": 577,
+  "spoken": "beş yüz yetmiş yedi"
+ },
+ {
+  "n": 578,
+  "spoken": "beş yüz yetmiş sekiz"
+ },
+ {
+  "n": 579,
+  "spoken": "beş yüz yetmiş dokuz"
+ },
+ {
+  "n": 580,
+  "spoken": "beş yüz seksen"
+ },
+ {
+  "n": 581,
+  "spoken": "beş yüz seksen bir"
+ },
+ {
+  "n": 582,
+  "spoken": "beş yüz seksen iki"
+ },
+ {
+  "n": 583,
+  "spoken": "beş yüz seksen üç"
+ },
+ {
+  "n": 584,
+  "spoken": "beş yüz seksen dört"
+ },
+ {
+  "n": 585,
+  "spoken": "beş yüz seksen beş"
+ },
+ {
+  "n": 586,
+  "spoken": "beş yüz seksen altı"
+ },
+ {
+  "n": 587,
+  "spoken": "beş yüz seksen yedi"
+ },
+ {
+  "n": 588,
+  "spoken": "beş yüz seksen sekiz"
+ },
+ {
+  "n": 589,
+  "spoken": "beş yüz seksen dokuz"
+ },
+ {
+  "n": 590,
+  "spoken": "beş yüz doksan"
+ },
+ {
+  "n": 591,
+  "spoken": "beş yüz doksan bir"
+ },
+ {
+  "n": 592,
+  "spoken": "beş yüz doksan iki"
+ },
+ {
+  "n": 593,
+  "spoken": "beş yüz doksan üç"
+ },
+ {
+  "n": 594,
+  "spoken": "beş yüz doksan dört"
+ },
+ {
+  "n": 595,
+  "spoken": "beş yüz doksan beş"
+ },
+ {
+  "n": 596,
+  "spoken": "beş yüz doksan altı"
+ },
+ {
+  "n": 597,
+  "spoken": "beş yüz doksan yedi"
+ },
+ {
+  "n": 598,
+  "spoken": "beş yüz doksan sekiz"
+ },
+ {
+  "n": 599,
+  "spoken": "beş yüz doksan dokuz"
+ },
+ {
+  "n": 600,
+  "spoken": "altı yüz"
+ },
+ {
+  "n": 601,
+  "spoken": "altı yüz bir"
+ },
+ {
+  "n": 602,
+  "spoken": "altı yüz iki"
+ },
+ {
+  "n": 603,
+  "spoken": "altı yüz üç"
+ },
+ {
+  "n": 604,
+  "spoken": "altı yüz dört"
+ },
+ {
+  "n": 605,
+  "spoken": "altı yüz beş"
+ },
+ {
+  "n": 606,
+  "spoken": "altı yüz altı"
+ },
+ {
+  "n": 607,
+  "spoken": "altı yüz yedi"
+ },
+ {
+  "n": 608,
+  "spoken": "altı yüz sekiz"
+ },
+ {
+  "n": 609,
+  "spoken": "altı yüz dokuz"
+ },
+ {
+  "n": 610,
+  "spoken": "altı yüz on"
+ },
+ {
+  "n": 611,
+  "spoken": "altı yüz on bir"
+ },
+ {
+  "n": 612,
+  "spoken": "altı yüz on iki"
+ },
+ {
+  "n": 613,
+  "spoken": "altı yüz on üç"
+ },
+ {
+  "n": 614,
+  "spoken": "altı yüz on dört"
+ },
+ {
+  "n": 615,
+  "spoken": "altı yüz on beş"
+ },
+ {
+  "n": 616,
+  "spoken": "altı yüz on altı"
+ },
+ {
+  "n": 617,
+  "spoken": "altı yüz on yedi"
+ },
+ {
+  "n": 618,
+  "spoken": "altı yüz on sekiz"
+ },
+ {
+  "n": 619,
+  "spoken": "altı yüz on dokuz"
+ },
+ {
+  "n": 620,
+  "spoken": "altı yüz yirmi"
+ },
+ {
+  "n": 621,
+  "spoken": "altı yüz yirmi bir"
+ },
+ {
+  "n": 622,
+  "spoken": "altı yüz yirmi iki"
+ },
+ {
+  "n": 623,
+  "spoken": "altı yüz yirmi üç"
+ },
+ {
+  "n": 624,
+  "spoken": "altı yüz yirmi dört"
+ },
+ {
+  "n": 625,
+  "spoken": "altı yüz yirmi beş"
+ },
+ {
+  "n": 626,
+  "spoken": "altı yüz yirmi altı"
+ },
+ {
+  "n": 627,
+  "spoken": "altı yüz yirmi yedi"
+ },
+ {
+  "n": 628,
+  "spoken": "altı yüz yirmi sekiz"
+ },
+ {
+  "n": 629,
+  "spoken": "altı yüz yirmi dokuz"
+ },
+ {
+  "n": 630,
+  "spoken": "altı yüz otuz"
+ },
+ {
+  "n": 631,
+  "spoken": "altı yüz otuz bir"
+ },
+ {
+  "n": 632,
+  "spoken": "altı yüz otuz iki"
+ },
+ {
+  "n": 633,
+  "spoken": "altı yüz otuz üç"
+ },
+ {
+  "n": 634,
+  "spoken": "altı yüz otuz dört"
+ },
+ {
+  "n": 635,
+  "spoken": "altı yüz otuz beş"
+ },
+ {
+  "n": 636,
+  "spoken": "altı yüz otuz altı"
+ },
+ {
+  "n": 637,
+  "spoken": "altı yüz otuz yedi"
+ },
+ {
+  "n": 638,
+  "spoken": "altı yüz otuz sekiz"
+ },
+ {
+  "n": 639,
+  "spoken": "altı yüz otuz dokuz"
+ },
+ {
+  "n": 640,
+  "spoken": "altı yüz kırk"
+ },
+ {
+  "n": 641,
+  "spoken": "altı yüz kırk bir"
+ },
+ {
+  "n": 642,
+  "spoken": "altı yüz kırk iki"
+ },
+ {
+  "n": 643,
+  "spoken": "altı yüz kırk üç"
+ },
+ {
+  "n": 644,
+  "spoken": "altı yüz kırk dört"
+ },
+ {
+  "n": 645,
+  "spoken": "altı yüz kırk beş"
+ },
+ {
+  "n": 646,
+  "spoken": "altı yüz kırk altı"
+ },
+ {
+  "n": 647,
+  "spoken": "altı yüz kırk yedi"
+ },
+ {
+  "n": 648,
+  "spoken": "altı yüz kırk sekiz"
+ },
+ {
+  "n": 649,
+  "spoken": "altı yüz kırk dokuz"
+ },
+ {
+  "n": 650,
+  "spoken": "altı yüz elli"
+ },
+ {
+  "n": 651,
+  "spoken": "altı yüz elli bir"
+ },
+ {
+  "n": 652,
+  "spoken": "altı yüz elli iki"
+ },
+ {
+  "n": 653,
+  "spoken": "altı yüz elli üç"
+ },
+ {
+  "n": 654,
+  "spoken": "altı yüz elli dört"
+ },
+ {
+  "n": 655,
+  "spoken": "altı yüz elli beş"
+ },
+ {
+  "n": 656,
+  "spoken": "altı yüz elli altı"
+ },
+ {
+  "n": 657,
+  "spoken": "altı yüz elli yedi"
+ },
+ {
+  "n": 658,
+  "spoken": "altı yüz elli sekiz"
+ },
+ {
+  "n": 659,
+  "spoken": "altı yüz elli dokuz"
+ },
+ {
+  "n": 660,
+  "spoken": "altı yüz altmış"
+ },
+ {
+  "n": 661,
+  "spoken": "altı yüz altmış bir"
+ },
+ {
+  "n": 662,
+  "spoken": "altı yüz altmış iki"
+ },
+ {
+  "n": 663,
+  "spoken": "altı yüz altmış üç"
+ },
+ {
+  "n": 664,
+  "spoken": "altı yüz altmış dört"
+ },
+ {
+  "n": 665,
+  "spoken": "altı yüz altmış beş"
+ },
+ {
+  "n": 666,
+  "spoken": "altı yüz altmış altı"
+ },
+ {
+  "n": 667,
+  "spoken": "altı yüz altmış yedi"
+ },
+ {
+  "n": 668,
+  "spoken": "altı yüz altmış sekiz"
+ },
+ {
+  "n": 669,
+  "spoken": "altı yüz altmış dokuz"
+ },
+ {
+  "n": 670,
+  "spoken": "altı yüz yetmiş"
+ },
+ {
+  "n": 671,
+  "spoken": "altı yüz yetmiş bir"
+ },
+ {
+  "n": 672,
+  "spoken": "altı yüz yetmiş iki"
+ },
+ {
+  "n": 673,
+  "spoken": "altı yüz yetmiş üç"
+ },
+ {
+  "n": 674,
+  "spoken": "altı yüz yetmiş dört"
+ },
+ {
+  "n": 675,
+  "spoken": "altı yüz yetmiş beş"
+ },
+ {
+  "n": 676,
+  "spoken": "altı yüz yetmiş altı"
+ },
+ {
+  "n": 677,
+  "spoken": "altı yüz yetmiş yedi"
+ },
+ {
+  "n": 678,
+  "spoken": "altı yüz yetmiş sekiz"
+ },
+ {
+  "n": 679,
+  "spoken": "altı yüz yetmiş dokuz"
+ },
+ {
+  "n": 680,
+  "spoken": "altı yüz seksen"
+ },
+ {
+  "n": 681,
+  "spoken": "altı yüz seksen bir"
+ },
+ {
+  "n": 682,
+  "spoken": "altı yüz seksen iki"
+ },
+ {
+  "n": 683,
+  "spoken": "altı yüz seksen üç"
+ },
+ {
+  "n": 684,
+  "spoken": "altı yüz seksen dört"
+ },
+ {
+  "n": 685,
+  "spoken": "altı yüz seksen beş"
+ },
+ {
+  "n": 686,
+  "spoken": "altı yüz seksen altı"
+ },
+ {
+  "n": 687,
+  "spoken": "altı yüz seksen yedi"
+ },
+ {
+  "n": 688,
+  "spoken": "altı yüz seksen sekiz"
+ },
+ {
+  "n": 689,
+  "spoken": "altı yüz seksen dokuz"
+ },
+ {
+  "n": 690,
+  "spoken": "altı yüz doksan"
+ },
+ {
+  "n": 691,
+  "spoken": "altı yüz doksan bir"
+ },
+ {
+  "n": 692,
+  "spoken": "altı yüz doksan iki"
+ },
+ {
+  "n": 693,
+  "spoken": "altı yüz doksan üç"
+ },
+ {
+  "n": 694,
+  "spoken": "altı yüz doksan dört"
+ },
+ {
+  "n": 695,
+  "spoken": "altı yüz doksan beş"
+ },
+ {
+  "n": 696,
+  "spoken": "altı yüz doksan altı"
+ },
+ {
+  "n": 697,
+  "spoken": "altı yüz doksan yedi"
+ },
+ {
+  "n": 698,
+  "spoken": "altı yüz doksan sekiz"
+ },
+ {
+  "n": 699,
+  "spoken": "altı yüz doksan dokuz"
+ },
+ {
+  "n": 700,
+  "spoken": "yedi yüz"
+ },
+ {
+  "n": 701,
+  "spoken": "yedi yüz bir"
+ },
+ {
+  "n": 702,
+  "spoken": "yedi yüz iki"
+ },
+ {
+  "n": 703,
+  "spoken": "yedi yüz üç"
+ },
+ {
+  "n": 704,
+  "spoken": "yedi yüz dört"
+ },
+ {
+  "n": 705,
+  "spoken": "yedi yüz beş"
+ },
+ {
+  "n": 706,
+  "spoken": "yedi yüz altı"
+ },
+ {
+  "n": 707,
+  "spoken": "yedi yüz yedi"
+ },
+ {
+  "n": 708,
+  "spoken": "yedi yüz sekiz"
+ },
+ {
+  "n": 709,
+  "spoken": "yedi yüz dokuz"
+ },
+ {
+  "n": 710,
+  "spoken": "yedi yüz on"
+ },
+ {
+  "n": 711,
+  "spoken": "yedi yüz on bir"
+ },
+ {
+  "n": 712,
+  "spoken": "yedi yüz on iki"
+ },
+ {
+  "n": 713,
+  "spoken": "yedi yüz on üç"
+ },
+ {
+  "n": 714,
+  "spoken": "yedi yüz on dört"
+ },
+ {
+  "n": 715,
+  "spoken": "yedi yüz on beş"
+ },
+ {
+  "n": 716,
+  "spoken": "yedi yüz on altı"
+ },
+ {
+  "n": 717,
+  "spoken": "yedi yüz on yedi"
+ },
+ {
+  "n": 718,
+  "spoken": "yedi yüz on sekiz"
+ },
+ {
+  "n": 719,
+  "spoken": "yedi yüz on dokuz"
+ },
+ {
+  "n": 720,
+  "spoken": "yedi yüz yirmi"
+ },
+ {
+  "n": 721,
+  "spoken": "yedi yüz yirmi bir"
+ },
+ {
+  "n": 722,
+  "spoken": "yedi yüz yirmi iki"
+ },
+ {
+  "n": 723,
+  "spoken": "yedi yüz yirmi üç"
+ },
+ {
+  "n": 724,
+  "spoken": "yedi yüz yirmi dört"
+ },
+ {
+  "n": 725,
+  "spoken": "yedi yüz yirmi beş"
+ },
+ {
+  "n": 726,
+  "spoken": "yedi yüz yirmi altı"
+ },
+ {
+  "n": 727,
+  "spoken": "yedi yüz yirmi yedi"
+ },
+ {
+  "n": 728,
+  "spoken": "yedi yüz yirmi sekiz"
+ },
+ {
+  "n": 729,
+  "spoken": "yedi yüz yirmi dokuz"
+ },
+ {
+  "n": 730,
+  "spoken": "yedi yüz otuz"
+ },
+ {
+  "n": 731,
+  "spoken": "yedi yüz otuz bir"
+ },
+ {
+  "n": 732,
+  "spoken": "yedi yüz otuz iki"
+ },
+ {
+  "n": 733,
+  "spoken": "yedi yüz otuz üç"
+ },
+ {
+  "n": 734,
+  "spoken": "yedi yüz otuz dört"
+ },
+ {
+  "n": 735,
+  "spoken": "yedi yüz otuz beş"
+ },
+ {
+  "n": 736,
+  "spoken": "yedi yüz otuz altı"
+ },
+ {
+  "n": 737,
+  "spoken": "yedi yüz otuz yedi"
+ },
+ {
+  "n": 738,
+  "spoken": "yedi yüz otuz sekiz"
+ },
+ {
+  "n": 739,
+  "spoken": "yedi yüz otuz dokuz"
+ },
+ {
+  "n": 740,
+  "spoken": "yedi yüz kırk"
+ },
+ {
+  "n": 741,
+  "spoken": "yedi yüz kırk bir"
+ },
+ {
+  "n": 742,
+  "spoken": "yedi yüz kırk iki"
+ },
+ {
+  "n": 743,
+  "spoken": "yedi yüz kırk üç"
+ },
+ {
+  "n": 744,
+  "spoken": "yedi yüz kırk dört"
+ },
+ {
+  "n": 745,
+  "spoken": "yedi yüz kırk beş"
+ },
+ {
+  "n": 746,
+  "spoken": "yedi yüz kırk altı"
+ },
+ {
+  "n": 747,
+  "spoken": "yedi yüz kırk yedi"
+ },
+ {
+  "n": 748,
+  "spoken": "yedi yüz kırk sekiz"
+ },
+ {
+  "n": 749,
+  "spoken": "yedi yüz kırk dokuz"
+ },
+ {
+  "n": 750,
+  "spoken": "yedi yüz elli"
+ },
+ {
+  "n": 751,
+  "spoken": "yedi yüz elli bir"
+ },
+ {
+  "n": 752,
+  "spoken": "yedi yüz elli iki"
+ },
+ {
+  "n": 753,
+  "spoken": "yedi yüz elli üç"
+ },
+ {
+  "n": 754,
+  "spoken": "yedi yüz elli dört"
+ },
+ {
+  "n": 755,
+  "spoken": "yedi yüz elli beş"
+ },
+ {
+  "n": 756,
+  "spoken": "yedi yüz elli altı"
+ },
+ {
+  "n": 757,
+  "spoken": "yedi yüz elli yedi"
+ },
+ {
+  "n": 758,
+  "spoken": "yedi yüz elli sekiz"
+ },
+ {
+  "n": 759,
+  "spoken": "yedi yüz elli dokuz"
+ },
+ {
+  "n": 760,
+  "spoken": "yedi yüz altmış"
+ },
+ {
+  "n": 761,
+  "spoken": "yedi yüz altmış bir"
+ },
+ {
+  "n": 762,
+  "spoken": "yedi yüz altmış iki"
+ },
+ {
+  "n": 763,
+  "spoken": "yedi yüz altmış üç"
+ },
+ {
+  "n": 764,
+  "spoken": "yedi yüz altmış dört"
+ },
+ {
+  "n": 765,
+  "spoken": "yedi yüz altmış beş"
+ },
+ {
+  "n": 766,
+  "spoken": "yedi yüz altmış altı"
+ },
+ {
+  "n": 767,
+  "spoken": "yedi yüz altmış yedi"
+ },
+ {
+  "n": 768,
+  "spoken": "yedi yüz altmış sekiz"
+ },
+ {
+  "n": 769,
+  "spoken": "yedi yüz altmış dokuz"
+ },
+ {
+  "n": 770,
+  "spoken": "yedi yüz yetmiş"
+ },
+ {
+  "n": 771,
+  "spoken": "yedi yüz yetmiş bir"
+ },
+ {
+  "n": 772,
+  "spoken": "yedi yüz yetmiş iki"
+ },
+ {
+  "n": 773,
+  "spoken": "yedi yüz yetmiş üç"
+ },
+ {
+  "n": 774,
+  "spoken": "yedi yüz yetmiş dört"
+ },
+ {
+  "n": 775,
+  "spoken": "yedi yüz yetmiş beş"
+ },
+ {
+  "n": 776,
+  "spoken": "yedi yüz yetmiş altı"
+ },
+ {
+  "n": 777,
+  "spoken": "yedi yüz yetmiş yedi"
+ },
+ {
+  "n": 778,
+  "spoken": "yedi yüz yetmiş sekiz"
+ },
+ {
+  "n": 779,
+  "spoken": "yedi yüz yetmiş dokuz"
+ },
+ {
+  "n": 780,
+  "spoken": "yedi yüz seksen"
+ },
+ {
+  "n": 781,
+  "spoken": "yedi yüz seksen bir"
+ },
+ {
+  "n": 782,
+  "spoken": "yedi yüz seksen iki"
+ },
+ {
+  "n": 783,
+  "spoken": "yedi yüz seksen üç"
+ },
+ {
+  "n": 784,
+  "spoken": "yedi yüz seksen dört"
+ },
+ {
+  "n": 785,
+  "spoken": "yedi yüz seksen beş"
+ },
+ {
+  "n": 786,
+  "spoken": "yedi yüz seksen altı"
+ },
+ {
+  "n": 787,
+  "spoken": "yedi yüz seksen yedi"
+ },
+ {
+  "n": 788,
+  "spoken": "yedi yüz seksen sekiz"
+ },
+ {
+  "n": 789,
+  "spoken": "yedi yüz seksen dokuz"
+ },
+ {
+  "n": 790,
+  "spoken": "yedi yüz doksan"
+ },
+ {
+  "n": 791,
+  "spoken": "yedi yüz doksan bir"
+ },
+ {
+  "n": 792,
+  "spoken": "yedi yüz doksan iki"
+ },
+ {
+  "n": 793,
+  "spoken": "yedi yüz doksan üç"
+ },
+ {
+  "n": 794,
+  "spoken": "yedi yüz doksan dört"
+ },
+ {
+  "n": 795,
+  "spoken": "yedi yüz doksan beş"
+ },
+ {
+  "n": 796,
+  "spoken": "yedi yüz doksan altı"
+ },
+ {
+  "n": 797,
+  "spoken": "yedi yüz doksan yedi"
+ },
+ {
+  "n": 798,
+  "spoken": "yedi yüz doksan sekiz"
+ },
+ {
+  "n": 799,
+  "spoken": "yedi yüz doksan dokuz"
+ },
+ {
+  "n": 800,
+  "spoken": "sekiz yüz"
+ },
+ {
+  "n": 801,
+  "spoken": "sekiz yüz bir"
+ },
+ {
+  "n": 802,
+  "spoken": "sekiz yüz iki"
+ },
+ {
+  "n": 803,
+  "spoken": "sekiz yüz üç"
+ },
+ {
+  "n": 804,
+  "spoken": "sekiz yüz dört"
+ },
+ {
+  "n": 805,
+  "spoken": "sekiz yüz beş"
+ },
+ {
+  "n": 806,
+  "spoken": "sekiz yüz altı"
+ },
+ {
+  "n": 807,
+  "spoken": "sekiz yüz yedi"
+ },
+ {
+  "n": 808,
+  "spoken": "sekiz yüz sekiz"
+ },
+ {
+  "n": 809,
+  "spoken": "sekiz yüz dokuz"
+ },
+ {
+  "n": 810,
+  "spoken": "sekiz yüz on"
+ },
+ {
+  "n": 811,
+  "spoken": "sekiz yüz on bir"
+ },
+ {
+  "n": 812,
+  "spoken": "sekiz yüz on iki"
+ },
+ {
+  "n": 813,
+  "spoken": "sekiz yüz on üç"
+ },
+ {
+  "n": 814,
+  "spoken": "sekiz yüz on dört"
+ },
+ {
+  "n": 815,
+  "spoken": "sekiz yüz on beş"
+ },
+ {
+  "n": 816,
+  "spoken": "sekiz yüz on altı"
+ },
+ {
+  "n": 817,
+  "spoken": "sekiz yüz on yedi"
+ },
+ {
+  "n": 818,
+  "spoken": "sekiz yüz on sekiz"
+ },
+ {
+  "n": 819,
+  "spoken": "sekiz yüz on dokuz"
+ },
+ {
+  "n": 820,
+  "spoken": "sekiz yüz yirmi"
+ },
+ {
+  "n": 821,
+  "spoken": "sekiz yüz yirmi bir"
+ },
+ {
+  "n": 822,
+  "spoken": "sekiz yüz yirmi iki"
+ },
+ {
+  "n": 823,
+  "spoken": "sekiz yüz yirmi üç"
+ },
+ {
+  "n": 824,
+  "spoken": "sekiz yüz yirmi dört"
+ },
+ {
+  "n": 825,
+  "spoken": "sekiz yüz yirmi beş"
+ },
+ {
+  "n": 826,
+  "spoken": "sekiz yüz yirmi altı"
+ },
+ {
+  "n": 827,
+  "spoken": "sekiz yüz yirmi yedi"
+ },
+ {
+  "n": 828,
+  "spoken": "sekiz yüz yirmi sekiz"
+ },
+ {
+  "n": 829,
+  "spoken": "sekiz yüz yirmi dokuz"
+ },
+ {
+  "n": 830,
+  "spoken": "sekiz yüz otuz"
+ },
+ {
+  "n": 831,
+  "spoken": "sekiz yüz otuz bir"
+ },
+ {
+  "n": 832,
+  "spoken": "sekiz yüz otuz iki"
+ },
+ {
+  "n": 833,
+  "spoken": "sekiz yüz otuz üç"
+ },
+ {
+  "n": 834,
+  "spoken": "sekiz yüz otuz dört"
+ },
+ {
+  "n": 835,
+  "spoken": "sekiz yüz otuz beş"
+ },
+ {
+  "n": 836,
+  "spoken": "sekiz yüz otuz altı"
+ },
+ {
+  "n": 837,
+  "spoken": "sekiz yüz otuz yedi"
+ },
+ {
+  "n": 838,
+  "spoken": "sekiz yüz otuz sekiz"
+ },
+ {
+  "n": 839,
+  "spoken": "sekiz yüz otuz dokuz"
+ },
+ {
+  "n": 840,
+  "spoken": "sekiz yüz kırk"
+ },
+ {
+  "n": 841,
+  "spoken": "sekiz yüz kırk bir"
+ },
+ {
+  "n": 842,
+  "spoken": "sekiz yüz kırk iki"
+ },
+ {
+  "n": 843,
+  "spoken": "sekiz yüz kırk üç"
+ },
+ {
+  "n": 844,
+  "spoken": "sekiz yüz kırk dört"
+ },
+ {
+  "n": 845,
+  "spoken": "sekiz yüz kırk beş"
+ },
+ {
+  "n": 846,
+  "spoken": "sekiz yüz kırk altı"
+ },
+ {
+  "n": 847,
+  "spoken": "sekiz yüz kırk yedi"
+ },
+ {
+  "n": 848,
+  "spoken": "sekiz yüz kırk sekiz"
+ },
+ {
+  "n": 849,
+  "spoken": "sekiz yüz kırk dokuz"
+ },
+ {
+  "n": 850,
+  "spoken": "sekiz yüz elli"
+ },
+ {
+  "n": 851,
+  "spoken": "sekiz yüz elli bir"
+ },
+ {
+  "n": 852,
+  "spoken": "sekiz yüz elli iki"
+ },
+ {
+  "n": 853,
+  "spoken": "sekiz yüz elli üç"
+ },
+ {
+  "n": 854,
+  "spoken": "sekiz yüz elli dört"
+ },
+ {
+  "n": 855,
+  "spoken": "sekiz yüz elli beş"
+ },
+ {
+  "n": 856,
+  "spoken": "sekiz yüz elli altı"
+ },
+ {
+  "n": 857,
+  "spoken": "sekiz yüz elli yedi"
+ },
+ {
+  "n": 858,
+  "spoken": "sekiz yüz elli sekiz"
+ },
+ {
+  "n": 859,
+  "spoken": "sekiz yüz elli dokuz"
+ },
+ {
+  "n": 860,
+  "spoken": "sekiz yüz altmış"
+ },
+ {
+  "n": 861,
+  "spoken": "sekiz yüz altmış bir"
+ },
+ {
+  "n": 862,
+  "spoken": "sekiz yüz altmış iki"
+ },
+ {
+  "n": 863,
+  "spoken": "sekiz yüz altmış üç"
+ },
+ {
+  "n": 864,
+  "spoken": "sekiz yüz altmış dört"
+ },
+ {
+  "n": 865,
+  "spoken": "sekiz yüz altmış beş"
+ },
+ {
+  "n": 866,
+  "spoken": "sekiz yüz altmış altı"
+ },
+ {
+  "n": 867,
+  "spoken": "sekiz yüz altmış yedi"
+ },
+ {
+  "n": 868,
+  "spoken": "sekiz yüz altmış sekiz"
+ },
+ {
+  "n": 869,
+  "spoken": "sekiz yüz altmış dokuz"
+ },
+ {
+  "n": 870,
+  "spoken": "sekiz yüz yetmiş"
+ },
+ {
+  "n": 871,
+  "spoken": "sekiz yüz yetmiş bir"
+ },
+ {
+  "n": 872,
+  "spoken": "sekiz yüz yetmiş iki"
+ },
+ {
+  "n": 873,
+  "spoken": "sekiz yüz yetmiş üç"
+ },
+ {
+  "n": 874,
+  "spoken": "sekiz yüz yetmiş dört"
+ },
+ {
+  "n": 875,
+  "spoken": "sekiz yüz yetmiş beş"
+ },
+ {
+  "n": 876,
+  "spoken": "sekiz yüz yetmiş altı"
+ },
+ {
+  "n": 877,
+  "spoken": "sekiz yüz yetmiş yedi"
+ },
+ {
+  "n": 878,
+  "spoken": "sekiz yüz yetmiş sekiz"
+ },
+ {
+  "n": 879,
+  "spoken": "sekiz yüz yetmiş dokuz"
+ },
+ {
+  "n": 880,
+  "spoken": "sekiz yüz seksen"
+ },
+ {
+  "n": 881,
+  "spoken": "sekiz yüz seksen bir"
+ },
+ {
+  "n": 882,
+  "spoken": "sekiz yüz seksen iki"
+ },
+ {
+  "n": 883,
+  "spoken": "sekiz yüz seksen üç"
+ },
+ {
+  "n": 884,
+  "spoken": "sekiz yüz seksen dört"
+ },
+ {
+  "n": 885,
+  "spoken": "sekiz yüz seksen beş"
+ },
+ {
+  "n": 886,
+  "spoken": "sekiz yüz seksen altı"
+ },
+ {
+  "n": 887,
+  "spoken": "sekiz yüz seksen yedi"
+ },
+ {
+  "n": 888,
+  "spoken": "sekiz yüz seksen sekiz"
+ },
+ {
+  "n": 889,
+  "spoken": "sekiz yüz seksen dokuz"
+ },
+ {
+  "n": 890,
+  "spoken": "sekiz yüz doksan"
+ },
+ {
+  "n": 891,
+  "spoken": "sekiz yüz doksan bir"
+ },
+ {
+  "n": 892,
+  "spoken": "sekiz yüz doksan iki"
+ },
+ {
+  "n": 893,
+  "spoken": "sekiz yüz doksan üç"
+ },
+ {
+  "n": 894,
+  "spoken": "sekiz yüz doksan dört"
+ },
+ {
+  "n": 895,
+  "spoken": "sekiz yüz doksan beş"
+ },
+ {
+  "n": 896,
+  "spoken": "sekiz yüz doksan altı"
+ },
+ {
+  "n": 897,
+  "spoken": "sekiz yüz doksan yedi"
+ },
+ {
+  "n": 898,
+  "spoken": "sekiz yüz doksan sekiz"
+ },
+ {
+  "n": 899,
+  "spoken": "sekiz yüz doksan dokuz"
+ },
+ {
+  "n": 900,
+  "spoken": "dokuz yüz"
+ },
+ {
+  "n": 901,
+  "spoken": "dokuz yüz bir"
+ },
+ {
+  "n": 902,
+  "spoken": "dokuz yüz iki"
+ },
+ {
+  "n": 903,
+  "spoken": "dokuz yüz üç"
+ },
+ {
+  "n": 904,
+  "spoken": "dokuz yüz dört"
+ },
+ {
+  "n": 905,
+  "spoken": "dokuz yüz beş"
+ },
+ {
+  "n": 906,
+  "spoken": "dokuz yüz altı"
+ },
+ {
+  "n": 907,
+  "spoken": "dokuz yüz yedi"
+ },
+ {
+  "n": 908,
+  "spoken": "dokuz yüz sekiz"
+ },
+ {
+  "n": 909,
+  "spoken": "dokuz yüz dokuz"
+ },
+ {
+  "n": 910,
+  "spoken": "dokuz yüz on"
+ },
+ {
+  "n": 911,
+  "spoken": "dokuz yüz on bir"
+ },
+ {
+  "n": 912,
+  "spoken": "dokuz yüz on iki"
+ },
+ {
+  "n": 913,
+  "spoken": "dokuz yüz on üç"
+ },
+ {
+  "n": 914,
+  "spoken": "dokuz yüz on dört"
+ },
+ {
+  "n": 915,
+  "spoken": "dokuz yüz on beş"
+ },
+ {
+  "n": 916,
+  "spoken": "dokuz yüz on altı"
+ },
+ {
+  "n": 917,
+  "spoken": "dokuz yüz on yedi"
+ },
+ {
+  "n": 918,
+  "spoken": "dokuz yüz on sekiz"
+ },
+ {
+  "n": 919,
+  "spoken": "dokuz yüz on dokuz"
+ },
+ {
+  "n": 920,
+  "spoken": "dokuz yüz yirmi"
+ },
+ {
+  "n": 921,
+  "spoken": "dokuz yüz yirmi bir"
+ },
+ {
+  "n": 922,
+  "spoken": "dokuz yüz yirmi iki"
+ },
+ {
+  "n": 923,
+  "spoken": "dokuz yüz yirmi üç"
+ },
+ {
+  "n": 924,
+  "spoken": "dokuz yüz yirmi dört"
+ },
+ {
+  "n": 925,
+  "spoken": "dokuz yüz yirmi beş"
+ },
+ {
+  "n": 926,
+  "spoken": "dokuz yüz yirmi altı"
+ },
+ {
+  "n": 927,
+  "spoken": "dokuz yüz yirmi yedi"
+ },
+ {
+  "n": 928,
+  "spoken": "dokuz yüz yirmi sekiz"
+ },
+ {
+  "n": 929,
+  "spoken": "dokuz yüz yirmi dokuz"
+ },
+ {
+  "n": 930,
+  "spoken": "dokuz yüz otuz"
+ },
+ {
+  "n": 931,
+  "spoken": "dokuz yüz otuz bir"
+ },
+ {
+  "n": 932,
+  "spoken": "dokuz yüz otuz iki"
+ },
+ {
+  "n": 933,
+  "spoken": "dokuz yüz otuz üç"
+ },
+ {
+  "n": 934,
+  "spoken": "dokuz yüz otuz dört"
+ },
+ {
+  "n": 935,
+  "spoken": "dokuz yüz otuz beş"
+ },
+ {
+  "n": 936,
+  "spoken": "dokuz yüz otuz altı"
+ },
+ {
+  "n": 937,
+  "spoken": "dokuz yüz otuz yedi"
+ },
+ {
+  "n": 938,
+  "spoken": "dokuz yüz otuz sekiz"
+ },
+ {
+  "n": 939,
+  "spoken": "dokuz yüz otuz dokuz"
+ },
+ {
+  "n": 940,
+  "spoken": "dokuz yüz kırk"
+ },
+ {
+  "n": 941,
+  "spoken": "dokuz yüz kırk bir"
+ },
+ {
+  "n": 942,
+  "spoken": "dokuz yüz kırk iki"
+ },
+ {
+  "n": 943,
+  "spoken": "dokuz yüz kırk üç"
+ },
+ {
+  "n": 944,
+  "spoken": "dokuz yüz kırk dört"
+ },
+ {
+  "n": 945,
+  "spoken": "dokuz yüz kırk beş"
+ },
+ {
+  "n": 946,
+  "spoken": "dokuz yüz kırk altı"
+ },
+ {
+  "n": 947,
+  "spoken": "dokuz yüz kırk yedi"
+ },
+ {
+  "n": 948,
+  "spoken": "dokuz yüz kırk sekiz"
+ },
+ {
+  "n": 949,
+  "spoken": "dokuz yüz kırk dokuz"
+ },
+ {
+  "n": 950,
+  "spoken": "dokuz yüz elli"
+ },
+ {
+  "n": 951,
+  "spoken": "dokuz yüz elli bir"
+ },
+ {
+  "n": 952,
+  "spoken": "dokuz yüz elli iki"
+ },
+ {
+  "n": 953,
+  "spoken": "dokuz yüz elli üç"
+ },
+ {
+  "n": 954,
+  "spoken": "dokuz yüz elli dört"
+ },
+ {
+  "n": 955,
+  "spoken": "dokuz yüz elli beş"
+ },
+ {
+  "n": 956,
+  "spoken": "dokuz yüz elli altı"
+ },
+ {
+  "n": 957,
+  "spoken": "dokuz yüz elli yedi"
+ },
+ {
+  "n": 958,
+  "spoken": "dokuz yüz elli sekiz"
+ },
+ {
+  "n": 959,
+  "spoken": "dokuz yüz elli dokuz"
+ },
+ {
+  "n": 960,
+  "spoken": "dokuz yüz altmış"
+ },
+ {
+  "n": 961,
+  "spoken": "dokuz yüz altmış bir"
+ },
+ {
+  "n": 962,
+  "spoken": "dokuz yüz altmış iki"
+ },
+ {
+  "n": 963,
+  "spoken": "dokuz yüz altmış üç"
+ },
+ {
+  "n": 964,
+  "spoken": "dokuz yüz altmış dört"
+ },
+ {
+  "n": 965,
+  "spoken": "dokuz yüz altmış beş"
+ },
+ {
+  "n": 966,
+  "spoken": "dokuz yüz altmış altı"
+ },
+ {
+  "n": 967,
+  "spoken": "dokuz yüz altmış yedi"
+ },
+ {
+  "n": 968,
+  "spoken": "dokuz yüz altmış sekiz"
+ },
+ {
+  "n": 969,
+  "spoken": "dokuz yüz altmış dokuz"
+ },
+ {
+  "n": 970,
+  "spoken": "dokuz yüz yetmiş"
+ },
+ {
+  "n": 971,
+  "spoken": "dokuz yüz yetmiş bir"
+ },
+ {
+  "n": 972,
+  "spoken": "dokuz yüz yetmiş iki"
+ },
+ {
+  "n": 973,
+  "spoken": "dokuz yüz yetmiş üç"
+ },
+ {
+  "n": 974,
+  "spoken": "dokuz yüz yetmiş dört"
+ },
+ {
+  "n": 975,
+  "spoken": "dokuz yüz yetmiş beş"
+ },
+ {
+  "n": 976,
+  "spoken": "dokuz yüz yetmiş altı"
+ },
+ {
+  "n": 977,
+  "spoken": "dokuz yüz yetmiş yedi"
+ },
+ {
+  "n": 978,
+  "spoken": "dokuz yüz yetmiş sekiz"
+ },
+ {
+  "n": 979,
+  "spoken": "dokuz yüz yetmiş dokuz"
+ },
+ {
+  "n": 980,
+  "spoken": "dokuz yüz seksen"
+ },
+ {
+  "n": 981,
+  "spoken": "dokuz yüz seksen bir"
+ },
+ {
+  "n": 982,
+  "spoken": "dokuz yüz seksen iki"
+ },
+ {
+  "n": 983,
+  "spoken": "dokuz yüz seksen üç"
+ },
+ {
+  "n": 984,
+  "spoken": "dokuz yüz seksen dört"
+ },
+ {
+  "n": 985,
+  "spoken": "dokuz yüz seksen beş"
+ },
+ {
+  "n": 986,
+  "spoken": "dokuz yüz seksen altı"
+ },
+ {
+  "n": 987,
+  "spoken": "dokuz yüz seksen yedi"
+ },
+ {
+  "n": 988,
+  "spoken": "dokuz yüz seksen sekiz"
+ },
+ {
+  "n": 989,
+  "spoken": "dokuz yüz seksen dokuz"
+ },
+ {
+  "n": 990,
+  "spoken": "dokuz yüz doksan"
+ },
+ {
+  "n": 991,
+  "spoken": "dokuz yüz doksan bir"
+ },
+ {
+  "n": 992,
+  "spoken": "dokuz yüz doksan iki"
+ },
+ {
+  "n": 993,
+  "spoken": "dokuz yüz doksan üç"
+ },
+ {
+  "n": 994,
+  "spoken": "dokuz yüz doksan dört"
+ },
+ {
+  "n": 995,
+  "spoken": "dokuz yüz doksan beş"
+ },
+ {
+  "n": 996,
+  "spoken": "dokuz yüz doksan altı"
+ },
+ {
+  "n": 997,
+  "spoken": "dokuz yüz doksan yedi"
+ },
+ {
+  "n": 998,
+  "spoken": "dokuz yüz doksan sekiz"
+ },
+ {
+  "n": 999,
+  "spoken": "dokuz yüz doksan dokuz"
+ },
+ {
+  "n": 1000,
+  "spoken": "bin"
+ },
+ {
+  "n": 1001,
+  "spoken": "bin bir"
+ },
+ {
+  "n": 1002,
+  "spoken": "bin iki"
+ },
+ {
+  "n": 1003,
+  "spoken": "bin üç"
+ },
+ {
+  "n": 1004,
+  "spoken": "bin dört"
+ },
+ {
+  "n": 1005,
+  "spoken": "bin beş"
+ },
+ {
+  "n": 1006,
+  "spoken": "bin altı"
+ },
+ {
+  "n": 1007,
+  "spoken": "bin yedi"
+ },
+ {
+  "n": 1008,
+  "spoken": "bin sekiz"
+ },
+ {
+  "n": 1009,
+  "spoken": "bin dokuz"
+ },
+ {
+  "n": 1010,
+  "spoken": "bin on"
+ },
+ {
+  "n": 1011,
+  "spoken": "bin on bir"
+ },
+ {
+  "n": 1012,
+  "spoken": "bin on iki"
+ },
+ {
+  "n": 1013,
+  "spoken": "bin on üç"
+ },
+ {
+  "n": 1014,
+  "spoken": "bin on dört"
+ },
+ {
+  "n": 1015,
+  "spoken": "bin on beş"
+ },
+ {
+  "n": 1016,
+  "spoken": "bin on altı"
+ },
+ {
+  "n": 1017,
+  "spoken": "bin on yedi"
+ },
+ {
+  "n": 1018,
+  "spoken": "bin on sekiz"
+ },
+ {
+  "n": 1019,
+  "spoken": "bin on dokuz"
+ },
+ {
+  "n": 1020,
+  "spoken": "bin yirmi"
+ },
+ {
+  "n": 1021,
+  "spoken": "bin yirmi bir"
+ },
+ {
+  "n": 1022,
+  "spoken": "bin yirmi iki"
+ },
+ {
+  "n": 1023,
+  "spoken": "bin yirmi üç"
+ },
+ {
+  "n": 1024,
+  "spoken": "bin yirmi dört"
+ },
+ {
+  "n": 1025,
+  "spoken": "bin yirmi beş"
+ },
+ {
+  "n": 1026,
+  "spoken": "bin yirmi altı"
+ },
+ {
+  "n": 1027,
+  "spoken": "bin yirmi yedi"
+ },
+ {
+  "n": 1028,
+  "spoken": "bin yirmi sekiz"
+ },
+ {
+  "n": 1029,
+  "spoken": "bin yirmi dokuz"
+ },
+ {
+  "n": 1030,
+  "spoken": "bin otuz"
+ },
+ {
+  "n": 1031,
+  "spoken": "bin otuz bir"
+ },
+ {
+  "n": 1032,
+  "spoken": "bin otuz iki"
+ },
+ {
+  "n": 1033,
+  "spoken": "bin otuz üç"
+ },
+ {
+  "n": 1034,
+  "spoken": "bin otuz dört"
+ },
+ {
+  "n": 1035,
+  "spoken": "bin otuz beş"
+ },
+ {
+  "n": 1036,
+  "spoken": "bin otuz altı"
+ },
+ {
+  "n": 1037,
+  "spoken": "bin otuz yedi"
+ },
+ {
+  "n": 1038,
+  "spoken": "bin otuz sekiz"
+ },
+ {
+  "n": 1039,
+  "spoken": "bin otuz dokuz"
+ },
+ {
+  "n": 1040,
+  "spoken": "bin kırk"
+ },
+ {
+  "n": 1041,
+  "spoken": "bin kırk bir"
+ },
+ {
+  "n": 1042,
+  "spoken": "bin kırk iki"
+ },
+ {
+  "n": 1043,
+  "spoken": "bin kırk üç"
+ },
+ {
+  "n": 1044,
+  "spoken": "bin kırk dört"
+ },
+ {
+  "n": 1045,
+  "spoken": "bin kırk beş"
+ },
+ {
+  "n": 1046,
+  "spoken": "bin kırk altı"
+ },
+ {
+  "n": 1047,
+  "spoken": "bin kırk yedi"
+ },
+ {
+  "n": 1048,
+  "spoken": "bin kırk sekiz"
+ },
+ {
+  "n": 1049,
+  "spoken": "bin kırk dokuz"
+ },
+ {
+  "n": 1050,
+  "spoken": "bin elli"
+ },
+ {
+  "n": 1051,
+  "spoken": "bin elli bir"
+ },
+ {
+  "n": 1052,
+  "spoken": "bin elli iki"
+ },
+ {
+  "n": 1053,
+  "spoken": "bin elli üç"
+ },
+ {
+  "n": 1054,
+  "spoken": "bin elli dört"
+ },
+ {
+  "n": 1055,
+  "spoken": "bin elli beş"
+ },
+ {
+  "n": 1056,
+  "spoken": "bin elli altı"
+ },
+ {
+  "n": 1057,
+  "spoken": "bin elli yedi"
+ },
+ {
+  "n": 1058,
+  "spoken": "bin elli sekiz"
+ },
+ {
+  "n": 1059,
+  "spoken": "bin elli dokuz"
+ },
+ {
+  "n": 1060,
+  "spoken": "bin altmış"
+ },
+ {
+  "n": 1061,
+  "spoken": "bin altmış bir"
+ },
+ {
+  "n": 1062,
+  "spoken": "bin altmış iki"
+ },
+ {
+  "n": 1063,
+  "spoken": "bin altmış üç"
+ },
+ {
+  "n": 1064,
+  "spoken": "bin altmış dört"
+ },
+ {
+  "n": 1065,
+  "spoken": "bin altmış beş"
+ },
+ {
+  "n": 1066,
+  "spoken": "bin altmış altı"
+ },
+ {
+  "n": 1067,
+  "spoken": "bin altmış yedi"
+ },
+ {
+  "n": 1068,
+  "spoken": "bin altmış sekiz"
+ },
+ {
+  "n": 1069,
+  "spoken": "bin altmış dokuz"
+ },
+ {
+  "n": 1070,
+  "spoken": "bin yetmiş"
+ },
+ {
+  "n": 1071,
+  "spoken": "bin yetmiş bir"
+ },
+ {
+  "n": 1072,
+  "spoken": "bin yetmiş iki"
+ },
+ {
+  "n": 1073,
+  "spoken": "bin yetmiş üç"
+ },
+ {
+  "n": 1074,
+  "spoken": "bin yetmiş dört"
+ },
+ {
+  "n": 1075,
+  "spoken": "bin yetmiş beş"
+ },
+ {
+  "n": 1076,
+  "spoken": "bin yetmiş altı"
+ },
+ {
+  "n": 1077,
+  "spoken": "bin yetmiş yedi"
+ },
+ {
+  "n": 1078,
+  "spoken": "bin yetmiş sekiz"
+ },
+ {
+  "n": 1079,
+  "spoken": "bin yetmiş dokuz"
+ },
+ {
+  "n": 1080,
+  "spoken": "bin seksen"
+ },
+ {
+  "n": 1081,
+  "spoken": "bin seksen bir"
+ },
+ {
+  "n": 1082,
+  "spoken": "bin seksen iki"
+ },
+ {
+  "n": 1083,
+  "spoken": "bin seksen üç"
+ },
+ {
+  "n": 1084,
+  "spoken": "bin seksen dört"
+ },
+ {
+  "n": 1085,
+  "spoken": "bin seksen beş"
+ },
+ {
+  "n": 1086,
+  "spoken": "bin seksen altı"
+ },
+ {
+  "n": 1087,
+  "spoken": "bin seksen yedi"
+ },
+ {
+  "n": 1088,
+  "spoken": "bin seksen sekiz"
+ },
+ {
+  "n": 1089,
+  "spoken": "bin seksen dokuz"
+ },
+ {
+  "n": 1090,
+  "spoken": "bin doksan"
+ },
+ {
+  "n": 1091,
+  "spoken": "bin doksan bir"
+ },
+ {
+  "n": 1092,
+  "spoken": "bin doksan iki"
+ },
+ {
+  "n": 1093,
+  "spoken": "bin doksan üç"
+ },
+ {
+  "n": 1094,
+  "spoken": "bin doksan dört"
+ },
+ {
+  "n": 1095,
+  "spoken": "bin doksan beş"
+ },
+ {
+  "n": 1096,
+  "spoken": "bin doksan altı"
+ },
+ {
+  "n": 1097,
+  "spoken": "bin doksan yedi"
+ },
+ {
+  "n": 1098,
+  "spoken": "bin doksan sekiz"
+ },
+ {
+  "n": 1099,
+  "spoken": "bin doksan dokuz"
+ },
+ {
+  "n": 1100,
+  "spoken": "bin yüz"
+ },
+ {
+  "n": 1250,
+  "spoken": "bin iki yüz elli"
+ },
+ {
+  "n": 1999,
+  "spoken": "bin dokuz yüz doksan dokuz"
+ },
+ {
+  "n": 2000,
+  "spoken": "iki bin"
+ },
+ {
+  "n": 2024,
+  "spoken": "iki bin yirmi dört"
+ },
+ {
+  "n": 2026,
+  "spoken": "iki bin yirmi altı"
+ },
+ {
+  "n": 10000,
+  "spoken": "on bin"
+ },
+ {
+  "n": 12345,
+  "spoken": "on iki bin üç yüz kırk beş"
+ },
+ {
+  "n": 15000,
+  "spoken": "on beş bin"
+ },
+ {
+  "n": 99999,
+  "spoken": "doksan dokuz bin dokuz yüz doksan dokuz"
+ },
+ {
+  "n": 100000,
+  "spoken": "yüz bin"
+ },
+ {
+  "n": 125000,
+  "spoken": "yüz yirmi beş bin"
+ },
+ {
+  "n": 250000,
+  "spoken": "iki yüz elli bin"
+ },
+ {
+  "n": 999999,
+  "spoken": "dokuz yüz doksan dokuz bin dokuz yüz doksan dokuz"
+ },
+ {
+  "n": 1000000,
+  "spoken": "bir milyon"
+ },
+ {
+  "n": 1200000,
+  "spoken": "bir milyon iki yüz bin"
+ },
+ {
+  "n": 2500000,
+  "spoken": "iki milyon beş yüz bin"
+ },
+ {
+  "n": 10000000,
+  "spoken": "on milyon"
+ },
+ {
+  "n": 12345678,
+  "spoken": "on iki milyon üç yüz kırk beş bin altı yüz yetmiş sekiz"
+ },
+ {
+  "n": 100000000,
+  "spoken": "yüz milyon"
+ },
+ {
+  "n": 999999999,
+  "spoken": "dokuz yüz doksan dokuz milyon dokuz yüz doksan dokuz bin dokuz yüz doksan dokuz"
+ },
+ {
+  "n": 1000000000,
+  "spoken": "bir milyar"
+ },
+ {
+  "n": 2000000001,
+  "spoken": "iki milyar bir"
+ },
+ {
+  "n": 999999999999,
+  "spoken": "dokuz yüz doksan dokuz milyar dokuz yüz doksan dokuz milyon dokuz yüz doksan dokuz bin dokuz yüz doksan dokuz"
+ },
+ {
+  "h": 0,
+  "m": 0,
+  "spoken": "sıfır"
+ },
+ {
+  "h": 0,
+  "m": 5,
+  "spoken": "sıfır sıfır beş"
+ },
+ {
+  "h": 0,
+  "m": 10,
+  "spoken": "sıfır on"
+ },
+ {
+  "h": 0,
+  "m": 15,
+  "spoken": "sıfır on beş"
+ },
+ {
+  "h": 0,
+  "m": 30,
+  "spoken": "sıfır buçuk"
+ },
+ {
+  "h": 0,
+  "m": 40,
+  "spoken": "sıfır kırk"
+ },
+ {
+  "h": 0,
+  "m": 45,
+  "spoken": "sıfır kırk beş"
+ },
+ {
+  "h": 0,
+  "m": 59,
+  "spoken": "sıfır elli dokuz"
+ },
+ {
+  "h": 1,
+  "m": 0,
+  "spoken": "bir"
+ },
+ {
+  "h": 1,
+  "m": 5,
+  "spoken": "bir sıfır beş"
+ },
+ {
+  "h": 1,
+  "m": 10,
+  "spoken": "bir on"
+ },
+ {
+  "h": 1,
+  "m": 15,
+  "spoken": "bir on beş"
+ },
+ {
+  "h": 1,
+  "m": 30,
+  "spoken": "bir buçuk"
+ },
+ {
+  "h": 1,
+  "m": 40,
+  "spoken": "bir kırk"
+ },
+ {
+  "h": 1,
+  "m": 45,
+  "spoken": "bir kırk beş"
+ },
+ {
+  "h": 1,
+  "m": 59,
+  "spoken": "bir elli dokuz"
+ },
+ {
+  "h": 2,
+  "m": 0,
+  "spoken": "iki"
+ },
+ {
+  "h": 2,
+  "m": 5,
+  "spoken": "iki sıfır beş"
+ },
+ {
+  "h": 2,
+  "m": 10,
+  "spoken": "iki on"
+ },
+ {
+  "h": 2,
+  "m": 15,
+  "spoken": "iki on beş"
+ },
+ {
+  "h": 2,
+  "m": 30,
+  "spoken": "iki buçuk"
+ },
+ {
+  "h": 2,
+  "m": 40,
+  "spoken": "iki kırk"
+ },
+ {
+  "h": 2,
+  "m": 45,
+  "spoken": "iki kırk beş"
+ },
+ {
+  "h": 2,
+  "m": 59,
+  "spoken": "iki elli dokuz"
+ },
+ {
+  "h": 3,
+  "m": 0,
+  "spoken": "üç"
+ },
+ {
+  "h": 3,
+  "m": 5,
+  "spoken": "üç sıfır beş"
+ },
+ {
+  "h": 3,
+  "m": 10,
+  "spoken": "üç on"
+ },
+ {
+  "h": 3,
+  "m": 15,
+  "spoken": "üç on beş"
+ },
+ {
+  "h": 3,
+  "m": 30,
+  "spoken": "üç buçuk"
+ },
+ {
+  "h": 3,
+  "m": 40,
+  "spoken": "üç kırk"
+ },
+ {
+  "h": 3,
+  "m": 45,
+  "spoken": "üç kırk beş"
+ },
+ {
+  "h": 3,
+  "m": 59,
+  "spoken": "üç elli dokuz"
+ },
+ {
+  "h": 4,
+  "m": 0,
+  "spoken": "dört"
+ },
+ {
+  "h": 4,
+  "m": 5,
+  "spoken": "dört sıfır beş"
+ },
+ {
+  "h": 4,
+  "m": 10,
+  "spoken": "dört on"
+ },
+ {
+  "h": 4,
+  "m": 15,
+  "spoken": "dört on beş"
+ },
+ {
+  "h": 4,
+  "m": 30,
+  "spoken": "dört buçuk"
+ },
+ {
+  "h": 4,
+  "m": 40,
+  "spoken": "dört kırk"
+ },
+ {
+  "h": 4,
+  "m": 45,
+  "spoken": "dört kırk beş"
+ },
+ {
+  "h": 4,
+  "m": 59,
+  "spoken": "dört elli dokuz"
+ },
+ {
+  "h": 5,
+  "m": 0,
+  "spoken": "beş"
+ },
+ {
+  "h": 5,
+  "m": 5,
+  "spoken": "beş sıfır beş"
+ },
+ {
+  "h": 5,
+  "m": 10,
+  "spoken": "beş on"
+ },
+ {
+  "h": 5,
+  "m": 15,
+  "spoken": "beş on beş"
+ },
+ {
+  "h": 5,
+  "m": 30,
+  "spoken": "beş buçuk"
+ },
+ {
+  "h": 5,
+  "m": 40,
+  "spoken": "beş kırk"
+ },
+ {
+  "h": 5,
+  "m": 45,
+  "spoken": "beş kırk beş"
+ },
+ {
+  "h": 5,
+  "m": 59,
+  "spoken": "beş elli dokuz"
+ },
+ {
+  "h": 6,
+  "m": 0,
+  "spoken": "altı"
+ },
+ {
+  "h": 6,
+  "m": 5,
+  "spoken": "altı sıfır beş"
+ },
+ {
+  "h": 6,
+  "m": 10,
+  "spoken": "altı on"
+ },
+ {
+  "h": 6,
+  "m": 15,
+  "spoken": "altı on beş"
+ },
+ {
+  "h": 6,
+  "m": 30,
+  "spoken": "altı buçuk"
+ },
+ {
+  "h": 6,
+  "m": 40,
+  "spoken": "altı kırk"
+ },
+ {
+  "h": 6,
+  "m": 45,
+  "spoken": "altı kırk beş"
+ },
+ {
+  "h": 6,
+  "m": 59,
+  "spoken": "altı elli dokuz"
+ },
+ {
+  "h": 7,
+  "m": 0,
+  "spoken": "yedi"
+ },
+ {
+  "h": 7,
+  "m": 5,
+  "spoken": "yedi sıfır beş"
+ },
+ {
+  "h": 7,
+  "m": 10,
+  "spoken": "yedi on"
+ },
+ {
+  "h": 7,
+  "m": 15,
+  "spoken": "yedi on beş"
+ },
+ {
+  "h": 7,
+  "m": 30,
+  "spoken": "yedi buçuk"
+ },
+ {
+  "h": 7,
+  "m": 40,
+  "spoken": "yedi kırk"
+ },
+ {
+  "h": 7,
+  "m": 45,
+  "spoken": "yedi kırk beş"
+ },
+ {
+  "h": 7,
+  "m": 59,
+  "spoken": "yedi elli dokuz"
+ },
+ {
+  "h": 8,
+  "m": 0,
+  "spoken": "sekiz"
+ },
+ {
+  "h": 8,
+  "m": 5,
+  "spoken": "sekiz sıfır beş"
+ },
+ {
+  "h": 8,
+  "m": 10,
+  "spoken": "sekiz on"
+ },
+ {
+  "h": 8,
+  "m": 15,
+  "spoken": "sekiz on beş"
+ },
+ {
+  "h": 8,
+  "m": 30,
+  "spoken": "sekiz buçuk"
+ },
+ {
+  "h": 8,
+  "m": 40,
+  "spoken": "sekiz kırk"
+ },
+ {
+  "h": 8,
+  "m": 45,
+  "spoken": "sekiz kırk beş"
+ },
+ {
+  "h": 8,
+  "m": 59,
+  "spoken": "sekiz elli dokuz"
+ },
+ {
+  "h": 9,
+  "m": 0,
+  "spoken": "dokuz"
+ },
+ {
+  "h": 9,
+  "m": 5,
+  "spoken": "dokuz sıfır beş"
+ },
+ {
+  "h": 9,
+  "m": 10,
+  "spoken": "dokuz on"
+ },
+ {
+  "h": 9,
+  "m": 15,
+  "spoken": "dokuz on beş"
+ },
+ {
+  "h": 9,
+  "m": 30,
+  "spoken": "dokuz buçuk"
+ },
+ {
+  "h": 9,
+  "m": 40,
+  "spoken": "dokuz kırk"
+ },
+ {
+  "h": 9,
+  "m": 45,
+  "spoken": "dokuz kırk beş"
+ },
+ {
+  "h": 9,
+  "m": 59,
+  "spoken": "dokuz elli dokuz"
+ },
+ {
+  "h": 10,
+  "m": 0,
+  "spoken": "on"
+ },
+ {
+  "h": 10,
+  "m": 5,
+  "spoken": "on sıfır beş"
+ },
+ {
+  "h": 10,
+  "m": 10,
+  "spoken": "on on"
+ },
+ {
+  "h": 10,
+  "m": 15,
+  "spoken": "on on beş"
+ },
+ {
+  "h": 10,
+  "m": 30,
+  "spoken": "on buçuk"
+ },
+ {
+  "h": 10,
+  "m": 40,
+  "spoken": "on kırk"
+ },
+ {
+  "h": 10,
+  "m": 45,
+  "spoken": "on kırk beş"
+ },
+ {
+  "h": 10,
+  "m": 59,
+  "spoken": "on elli dokuz"
+ },
+ {
+  "h": 11,
+  "m": 0,
+  "spoken": "on bir"
+ },
+ {
+  "h": 11,
+  "m": 5,
+  "spoken": "on bir sıfır beş"
+ },
+ {
+  "h": 11,
+  "m": 10,
+  "spoken": "on bir on"
+ },
+ {
+  "h": 11,
+  "m": 15,
+  "spoken": "on bir on beş"
+ },
+ {
+  "h": 11,
+  "m": 30,
+  "spoken": "on bir buçuk"
+ },
+ {
+  "h": 11,
+  "m": 40,
+  "spoken": "on bir kırk"
+ },
+ {
+  "h": 11,
+  "m": 45,
+  "spoken": "on bir kırk beş"
+ },
+ {
+  "h": 11,
+  "m": 59,
+  "spoken": "on bir elli dokuz"
+ },
+ {
+  "h": 12,
+  "m": 0,
+  "spoken": "on iki"
+ },
+ {
+  "h": 12,
+  "m": 5,
+  "spoken": "on iki sıfır beş"
+ },
+ {
+  "h": 12,
+  "m": 10,
+  "spoken": "on iki on"
+ },
+ {
+  "h": 12,
+  "m": 15,
+  "spoken": "on iki on beş"
+ },
+ {
+  "h": 12,
+  "m": 30,
+  "spoken": "on iki buçuk"
+ },
+ {
+  "h": 12,
+  "m": 40,
+  "spoken": "on iki kırk"
+ },
+ {
+  "h": 12,
+  "m": 45,
+  "spoken": "on iki kırk beş"
+ },
+ {
+  "h": 12,
+  "m": 59,
+  "spoken": "on iki elli dokuz"
+ },
+ {
+  "h": 13,
+  "m": 0,
+  "spoken": "on üç"
+ },
+ {
+  "h": 13,
+  "m": 5,
+  "spoken": "on üç sıfır beş"
+ },
+ {
+  "h": 13,
+  "m": 10,
+  "spoken": "on üç on"
+ },
+ {
+  "h": 13,
+  "m": 15,
+  "spoken": "on üç on beş"
+ },
+ {
+  "h": 13,
+  "m": 30,
+  "spoken": "on üç buçuk"
+ },
+ {
+  "h": 13,
+  "m": 40,
+  "spoken": "on üç kırk"
+ },
+ {
+  "h": 13,
+  "m": 45,
+  "spoken": "on üç kırk beş"
+ },
+ {
+  "h": 13,
+  "m": 59,
+  "spoken": "on üç elli dokuz"
+ },
+ {
+  "h": 14,
+  "m": 0,
+  "spoken": "on dört"
+ },
+ {
+  "h": 14,
+  "m": 5,
+  "spoken": "on dört sıfır beş"
+ },
+ {
+  "h": 14,
+  "m": 10,
+  "spoken": "on dört on"
+ },
+ {
+  "h": 14,
+  "m": 15,
+  "spoken": "on dört on beş"
+ },
+ {
+  "h": 14,
+  "m": 30,
+  "spoken": "on dört buçuk"
+ },
+ {
+  "h": 14,
+  "m": 40,
+  "spoken": "on dört kırk"
+ },
+ {
+  "h": 14,
+  "m": 45,
+  "spoken": "on dört kırk beş"
+ },
+ {
+  "h": 14,
+  "m": 59,
+  "spoken": "on dört elli dokuz"
+ },
+ {
+  "h": 15,
+  "m": 0,
+  "spoken": "on beş"
+ },
+ {
+  "h": 15,
+  "m": 5,
+  "spoken": "on beş sıfır beş"
+ },
+ {
+  "h": 15,
+  "m": 10,
+  "spoken": "on beş on"
+ },
+ {
+  "h": 15,
+  "m": 15,
+  "spoken": "on beş on beş"
+ },
+ {
+  "h": 15,
+  "m": 30,
+  "spoken": "on beş buçuk"
+ },
+ {
+  "h": 15,
+  "m": 40,
+  "spoken": "on beş kırk"
+ },
+ {
+  "h": 15,
+  "m": 45,
+  "spoken": "on beş kırk beş"
+ },
+ {
+  "h": 15,
+  "m": 59,
+  "spoken": "on beş elli dokuz"
+ },
+ {
+  "h": 16,
+  "m": 0,
+  "spoken": "on altı"
+ },
+ {
+  "h": 16,
+  "m": 5,
+  "spoken": "on altı sıfır beş"
+ },
+ {
+  "h": 16,
+  "m": 10,
+  "spoken": "on altı on"
+ },
+ {
+  "h": 16,
+  "m": 15,
+  "spoken": "on altı on beş"
+ },
+ {
+  "h": 16,
+  "m": 30,
+  "spoken": "on altı buçuk"
+ },
+ {
+  "h": 16,
+  "m": 40,
+  "spoken": "on altı kırk"
+ },
+ {
+  "h": 16,
+  "m": 45,
+  "spoken": "on altı kırk beş"
+ },
+ {
+  "h": 16,
+  "m": 59,
+  "spoken": "on altı elli dokuz"
+ },
+ {
+  "h": 17,
+  "m": 0,
+  "spoken": "on yedi"
+ },
+ {
+  "h": 17,
+  "m": 5,
+  "spoken": "on yedi sıfır beş"
+ },
+ {
+  "h": 17,
+  "m": 10,
+  "spoken": "on yedi on"
+ },
+ {
+  "h": 17,
+  "m": 15,
+  "spoken": "on yedi on beş"
+ },
+ {
+  "h": 17,
+  "m": 30,
+  "spoken": "on yedi buçuk"
+ },
+ {
+  "h": 17,
+  "m": 40,
+  "spoken": "on yedi kırk"
+ },
+ {
+  "h": 17,
+  "m": 45,
+  "spoken": "on yedi kırk beş"
+ },
+ {
+  "h": 17,
+  "m": 59,
+  "spoken": "on yedi elli dokuz"
+ },
+ {
+  "h": 18,
+  "m": 0,
+  "spoken": "on sekiz"
+ },
+ {
+  "h": 18,
+  "m": 5,
+  "spoken": "on sekiz sıfır beş"
+ },
+ {
+  "h": 18,
+  "m": 10,
+  "spoken": "on sekiz on"
+ },
+ {
+  "h": 18,
+  "m": 15,
+  "spoken": "on sekiz on beş"
+ },
+ {
+  "h": 18,
+  "m": 30,
+  "spoken": "on sekiz buçuk"
+ },
+ {
+  "h": 18,
+  "m": 40,
+  "spoken": "on sekiz kırk"
+ },
+ {
+  "h": 18,
+  "m": 45,
+  "spoken": "on sekiz kırk beş"
+ },
+ {
+  "h": 18,
+  "m": 59,
+  "spoken": "on sekiz elli dokuz"
+ },
+ {
+  "h": 19,
+  "m": 0,
+  "spoken": "on dokuz"
+ },
+ {
+  "h": 19,
+  "m": 5,
+  "spoken": "on dokuz sıfır beş"
+ },
+ {
+  "h": 19,
+  "m": 10,
+  "spoken": "on dokuz on"
+ },
+ {
+  "h": 19,
+  "m": 15,
+  "spoken": "on dokuz on beş"
+ },
+ {
+  "h": 19,
+  "m": 30,
+  "spoken": "on dokuz buçuk"
+ },
+ {
+  "h": 19,
+  "m": 40,
+  "spoken": "on dokuz kırk"
+ },
+ {
+  "h": 19,
+  "m": 45,
+  "spoken": "on dokuz kırk beş"
+ },
+ {
+  "h": 19,
+  "m": 59,
+  "spoken": "on dokuz elli dokuz"
+ },
+ {
+  "h": 20,
+  "m": 0,
+  "spoken": "yirmi"
+ },
+ {
+  "h": 20,
+  "m": 5,
+  "spoken": "yirmi sıfır beş"
+ },
+ {
+  "h": 20,
+  "m": 10,
+  "spoken": "yirmi on"
+ },
+ {
+  "h": 20,
+  "m": 15,
+  "spoken": "yirmi on beş"
+ },
+ {
+  "h": 20,
+  "m": 30,
+  "spoken": "yirmi buçuk"
+ },
+ {
+  "h": 20,
+  "m": 40,
+  "spoken": "yirmi kırk"
+ },
+ {
+  "h": 20,
+  "m": 45,
+  "spoken": "yirmi kırk beş"
+ },
+ {
+  "h": 20,
+  "m": 59,
+  "spoken": "yirmi elli dokuz"
+ },
+ {
+  "h": 21,
+  "m": 0,
+  "spoken": "yirmi bir"
+ },
+ {
+  "h": 21,
+  "m": 5,
+  "spoken": "yirmi bir sıfır beş"
+ },
+ {
+  "h": 21,
+  "m": 10,
+  "spoken": "yirmi bir on"
+ },
+ {
+  "h": 21,
+  "m": 15,
+  "spoken": "yirmi bir on beş"
+ },
+ {
+  "h": 21,
+  "m": 30,
+  "spoken": "yirmi bir buçuk"
+ },
+ {
+  "h": 21,
+  "m": 40,
+  "spoken": "yirmi bir kırk"
+ },
+ {
+  "h": 21,
+  "m": 45,
+  "spoken": "yirmi bir kırk beş"
+ },
+ {
+  "h": 21,
+  "m": 59,
+  "spoken": "yirmi bir elli dokuz"
+ },
+ {
+  "h": 22,
+  "m": 0,
+  "spoken": "yirmi iki"
+ },
+ {
+  "h": 22,
+  "m": 5,
+  "spoken": "yirmi iki sıfır beş"
+ },
+ {
+  "h": 22,
+  "m": 10,
+  "spoken": "yirmi iki on"
+ },
+ {
+  "h": 22,
+  "m": 15,
+  "spoken": "yirmi iki on beş"
+ },
+ {
+  "h": 22,
+  "m": 30,
+  "spoken": "yirmi iki buçuk"
+ },
+ {
+  "h": 22,
+  "m": 40,
+  "spoken": "yirmi iki kırk"
+ },
+ {
+  "h": 22,
+  "m": 45,
+  "spoken": "yirmi iki kırk beş"
+ },
+ {
+  "h": 22,
+  "m": 59,
+  "spoken": "yirmi iki elli dokuz"
+ },
+ {
+  "h": 23,
+  "m": 0,
+  "spoken": "yirmi üç"
+ },
+ {
+  "h": 23,
+  "m": 5,
+  "spoken": "yirmi üç sıfır beş"
+ },
+ {
+  "h": 23,
+  "m": 10,
+  "spoken": "yirmi üç on"
+ },
+ {
+  "h": 23,
+  "m": 15,
+  "spoken": "yirmi üç on beş"
+ },
+ {
+  "h": 23,
+  "m": 30,
+  "spoken": "yirmi üç buçuk"
+ },
+ {
+  "h": 23,
+  "m": 40,
+  "spoken": "yirmi üç kırk"
+ },
+ {
+  "h": 23,
+  "m": 45,
+  "spoken": "yirmi üç kırk beş"
+ },
+ {
+  "h": 23,
+  "m": 59,
+  "spoken": "yirmi üç elli dokuz"
+ }
+]

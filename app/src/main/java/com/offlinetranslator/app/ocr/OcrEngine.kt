@@ -271,7 +271,12 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
             // 阿拉伯文：PP-OCRv5 阿拉伯文（多语一体版没有阿拉伯字母；实拍街景 132 张字错 99.5%→7.8%，D-010P）
             Lang.AR -> "ocr-rec-ar"
             // 俄文按语言代码认（俄语线加的 Lang.RU）：PP-OCRv6 西里尔文小号（实拍小票 151 张 87.6%→12.0%，D-010P）
-            else -> if (lang.code == "ru") "ocr-rec-ru" else "ocr-rec-v6"   // 中、日、英、马来：PP-OCRv6 多语一体
+            // 波斯文、乌尔都文也是阿拉伯字母（第一拨扩充语言）；孟加拉文暂无专用模型，先走多语一体版
+            else -> when (lang.code) {
+                "ru" -> "ocr-rec-ru"
+                "fa", "ur" -> "ocr-rec-ar"
+                else -> "ocr-rec-v6"   // 中、日、英、马来、土耳其、意大利：PP-OCRv6 多语一体
+            }
         }
 
         /**

@@ -42,7 +42,7 @@ class LangModulesTest {
         listOf(Lang.JA, Lang.VI, Lang.TH, Lang.LO).forEach { assertEquals(0.6f, PauseDefaults.secondsFor(it)) }
         listOf(Lang.HI, Lang.MS, Lang.AR, Lang.RU).forEach { assertEquals(PauseDefaults.FALLBACK, PauseDefaults.secondsFor(it)) }
         assertTrue(Lang.AR.rtl)
-        assertEquals(listOf(Lang.AR), Lang.entries.filter { it.rtl })
+        assertEquals(listOf(Lang.AR, Lang.FA, Lang.UR), Lang.entries.filter { it.rtl })
         assertEquals("id", Langs.of(Lang.MS).ttsLangCode)
         Lang.entries.filter { it != Lang.MS }.forEach { assertEquals(it.code, Langs.of(it).ttsLangCode) }
     }

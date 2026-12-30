@@ -11,12 +11,13 @@ import org.junit.Test
 class LangTest {
     @Test
     fun fiveLanguagesWithUniqueCodes() {
-        assertEquals(listOf("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"), Lang.entries.map { it.code })
+        assertEquals(listOf("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl", "tr", "it", "fa", "bn", "ur"), Lang.entries.map { it.code })
         Lang.entries.forEach { assertEquals(it, Lang.fromCode(it.code)) }
         assertEquals(Lang.FR, Lang.fromCode("fr"))
         assertEquals(Lang.DE, Lang.fromCode("de"))
         assertEquals(Lang.ID, Lang.fromCode("id"))
         assertEquals(Lang.TL, Lang.fromCode("tl"))
+        assertEquals(Lang.UR, Lang.fromCode("ur"))
         assertNull(Lang.fromCode("xx"))
     }
 }
@@ -245,6 +246,19 @@ class AutoDetectTest {
         assertEquals(Lang.MS, r.pickLangWhisper("it", Lang.EN, Lang.MS))
         // 判断失败（空）：按对话轮流
         assertEquals(Lang.EN, r.pickLangWhisper("", Lang.EN, Lang.MS, lastSpeakerLang = Lang.MS))
+        // 12-30 乌尔都语：选的是乌尔都语时 ur/hi 都归乌尔都语；没选乌尔都语时照旧归印地语；两种都选时各认各的
+        assertEquals(Lang.UR, r.pickLangWhisper("ur", Lang.ZH, Lang.UR))
+        assertEquals(Lang.UR, r.pickLangWhisper("hi", Lang.ZH, Lang.UR))
+        assertEquals(Lang.ZH, r.pickLangWhisper("zh", Lang.ZH, Lang.UR))
+        assertEquals(Lang.UR, r.pickLangWhisper("ur", Lang.HI, Lang.UR))
+        assertEquals(Lang.HI, r.pickLangWhisper("hi", Lang.HI, Lang.UR))
+        // 土耳其、意大利、波斯、孟加拉语：自己的代码和常被标成的近亲语种
+        assertEquals(Lang.TR, r.pickLangWhisper("az", Lang.ZH, Lang.TR))
+        assertEquals(Lang.IT, r.pickLangWhisper("it", Lang.ES, Lang.IT))
+        assertEquals(Lang.ES, r.pickLangWhisper("es", Lang.ES, Lang.IT))
+        assertEquals(Lang.FA, r.pickLangWhisper("ps", Lang.EN, Lang.FA))
+        assertEquals(Lang.BN, r.pickLangWhisper("bn", Lang.ZH, Lang.BN))
+        assertEquals(Lang.EN, r.pickLangWhisper("en", Lang.EN, Lang.BN))
     }
 }
 

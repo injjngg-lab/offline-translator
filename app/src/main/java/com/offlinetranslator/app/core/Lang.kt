@@ -3,7 +3,7 @@ package com.offlinetranslator.app.core
 import com.offlinetranslator.app.lang.Langs
 import java.util.Locale
 
-/** 支持的十七种语言（2026-12-13 新增老挝语、印地语、马来语；12-20 新增阿拉伯语；12-26 新增俄语；12-29 新增西班牙语、葡萄牙语、法语、德语、印尼语、菲律宾语）。chineseName/englishName 用于拼翻译提示词，nativeName 显示给对方看。 */
+/** 支持的二十二种语言（2026-12-13 新增老挝语、印地语、马来语；12-20 新增阿拉伯语；12-26 新增俄语；12-29 新增西班牙语、葡萄牙语、法语、德语、印尼语、菲律宾语；12-30 新增土耳其语、意大利语、波斯语、孟加拉语、乌尔都语）。chineseName/englishName 用于拼翻译提示词，nativeName 显示给对方看。 */
 enum class Lang(
     val code: String,
     /** 中文名（旧字段，界面显示请用 [label]，会随界面语言变） */
@@ -29,7 +29,13 @@ enum class Lang(
     FR("fr", "法语", "法语", "French", "Français", Locale.FRANCE),
     DE("de", "德语", "德语", "German", "Deutsch", Locale.GERMANY),
     ID("id", "印尼语", "印尼语", "Indonesian", "Bahasa Indonesia", Locale("id", "ID")),
-    TL("tl", "菲律宾语", "菲律宾语", "Filipino", "Filipino", Locale("fil", "PH"));
+    TL("tl", "菲律宾语", "菲律宾语", "Filipino", "Filipino", Locale("fil", "PH")),
+    // 12-30 第一拨扩充语言（用户：“按照主流程度”继续扩充；排在前面十七种之后，低优先）
+    TR("tr", "土耳其语", "土耳其语", "Turkish", "Türkçe", Locale("tr", "TR")),
+    IT("it", "意大利语", "意大利语", "Italian", "Italiano", Locale.ITALY),
+    FA("fa", "波斯语", "波斯语", "Persian", "فارسی", Locale("fa", "IR")),
+    BN("bn", "孟加拉语", "孟加拉语", "Bengali", "বাংলা", Locale("bn", "BD")),
+    UR("ur", "乌尔都语", "乌尔都语", "Urdu", "اردو", Locale("ur", "PK"));
 
     /** 界面上显示的语言名，按界面语言写（R57） */
     val label: String get() = com.offlinetranslator.app.i18n.L10n.langName(this)

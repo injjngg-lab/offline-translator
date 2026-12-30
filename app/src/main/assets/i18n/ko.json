@@ -1386,5 +1386,12 @@
  "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "매우 시끄러울 때 휴대폰을 가까이 대라고 안내합니다(사용할 때마다 최대 1번). 안내일 뿐 인식에는 영향이 없습니다.",
  "比较几种收音方式的音量（会放一小段录音）…": "마이크 입력 방식별 음량 비교 중(짧은 녹음을 재생합니다)…",
  "语音识别：菲律宾语（FastConformer 菲律宾语）": "음성 인식: 필리핀어 (FastConformer 필리핀어)",
- "朗读：菲律宾语（Meta MMS）": "읽어 주기: 필리핀어(Meta MMS)"
+ "朗读：菲律宾语（Meta MMS）": "읽어 주기: 필리핀어(Meta MMS)",
+ "语音识别：土耳其语（ufakzeka-kulak）": "음성 인식: 튀르키예어 (ufakzeka-kulak)",
+ "语音识别：波斯语（Shenava-Koochik）": "음성 인식: 페르시아어 (Shenava-Koochik)",
+ "语音识别：孟加拉语（IndicConformer）": "음성 인식: 벵골어 (IndicConformer)",
+ "语音识别：乌尔都语（IndicConformer）": "음성 인식: 우르두어 (IndicConformer)",
+ "朗读：波斯语（Meta MMS）": "읽어 주기: 페르시아어(Meta MMS)",
+ "朗读：孟加拉语（Meta MMS）": "읽어 주기: 벵골어(Meta MMS)",
+ "朗读：乌尔都语（Meta MMS）": "읽어 주기: 우르두어(Meta MMS)"
 }

@@ -1386,5 +1386,12 @@
  "周围很吵时提示一次把手机拿近，每次使用最多一次；只是提示，不影响识别": "When it's very noisy, suggests holding the phone closer, at most once per session. Only a tip; recognition is not affected.",
  "比较几种收音方式的音量（会放一小段录音）…": "Comparing loudness of microphone sources (plays a short clip)…",
  "语音识别：菲律宾语（FastConformer 菲律宾语）": "Speech recognition: Filipino (FastConformer Filipino)",
- "朗读：菲律宾语（Meta MMS）": "Read aloud: Filipino (Meta MMS)"
+ "朗读：菲律宾语（Meta MMS）": "Read aloud: Filipino (Meta MMS)",
+ "语音识别：土耳其语（ufakzeka-kulak）": "Speech recognition: Turkish (ufakzeka-kulak)",
+ "语音识别：波斯语（Shenava-Koochik）": "Speech recognition: Persian (Shenava-Koochik)",
+ "语音识别：孟加拉语（IndicConformer）": "Speech recognition: Bengali (IndicConformer)",
+ "语音识别：乌尔都语（IndicConformer）": "Speech recognition: Urdu (IndicConformer)",
+ "朗读：波斯语（Meta MMS）": "Read aloud: Persian (Meta MMS)",
+ "朗读：孟加拉语（Meta MMS）": "Read aloud: Bengali (Meta MMS)",
+ "朗读：乌尔都语（Meta MMS）": "Read aloud: Urdu (Meta MMS)"
 }

@@ -33,7 +33,7 @@ if os.environ.get("LEX") == "v1":
 else:
     _D = json.loads(Path(os.environ.get("LEX_PATH") or Path(__file__).resolve().parent / "lexicon" / "adult_lexicon.json").read_text(encoding="utf-8"))
     LANGS = tuple(_D["langs"])
-    WORD_LANGS = {"en", "vi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"}
+    WORD_LANGS = {"en", "vi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl", "tr", "it", "fa", "ur"}
     # 阿拉伯语：整词匹配，但允许常见的连写前缀和代词后缀（见 _affix_rx）。屏蔽词也按整词抹（见 _prep）
     AFFIX_LANGS = {"ar"}
     # 阿拉伯语只为匹配统一写法（不改显示）：去掉元音符号、拉长线（ـ），أ/إ/آ/ٱ→ا，ى→ي，ة→ه，波斯写法 ی→ي、ک→ك

@@ -20,13 +20,19 @@ class ModelCatalogTest {
             .map { it.split("\t") }.groupBy({ it[0] }, { it[1] })
     }
 
+    /**
+     * 第一拨扩充语言（土耳其/意大利/波斯/孟加拉/乌尔都）的专用识别、朗读包先不进 CI 模型清单：
+     * 低优先，不占主力语言模拟器测试的下载和缓存（约 0.6 GB）；这几种语言另走自己的整链路测试。
+     */
+    private val WAVE1_PACKS = setOf("asr-tr-kulak", "asr-fa-koochik", "asr-bn-indicconf", "asr-ur-indicconf", "tts-fa-mms", "tts-bn-mms", "tts-ur-mms")
+
     @Test
     fun catalogUrlsMatchTestedList() {
         val tested = urlList()
         // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里；中译老挝专用翻译模型（1.1 GB）同翻译模型一样不进清单；
         // 阿拉伯语识别 Cohere 2.0（2.2 GB）也不进（模拟器存储放不下，已在 arabic-bench 实测）
         val packs = ModelCatalog.allPacks("https://example.com/m.gguf")
-            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id && it.id != ModelCatalog.MT_PLAMO.id && it.id != ModelCatalog.ASR_AR_COHERE.id } +   // D-004E：英语/韩语抗噪 Cohere Nano 进 CI（模拟器测英语吵时第一句；盘已加到 16G）
+            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id && it.id != ModelCatalog.MT_PLAMO.id && it.id != ModelCatalog.ASR_AR_COHERE.id && it.id !in WAVE1_PACKS } +   // D-004E：英语/韩语抗噪 Cohere Nano 进 CI（模拟器测英语吵时第一句；盘已加到 16G）
             // 拍照翻译的文字识别包（D-001P）不在对话用的 allPacks 里，但也进 CI 清单；
             // 英语 Parakeet Unified（D-002E 换 Cohere 后只作没下载 Cohere 时的兜底，模拟器测速仍用它）也留在清单
             // D-001Y：老挝语原来的三个模型现在只作 TinyASR 用不了时的兜底，也留在清单
@@ -100,6 +106,32 @@ class ModelCatalogTest {
         assertTrue("中文+菲律宾语：识别、Whisper 判语种、朗读都要下", zhTl.containsAll(listOf("asr-tl-fastconf", "asr-lid-whisper-base", "tts-tl-mms")))
         val zhId = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.ID), "u").map { it.id }
         assertTrue("中文+印尼语：识别、Whisper 判语种、朗读都要下", zhId.containsAll(listOf("asr-omni-300m", "asr-lid-whisper-base", "tts-supertonic")))
+        // 12-30 第一拨扩充语言：土耳其/波斯/孟加拉/乌尔都专用识别，意大利共用 Parakeet v3；土耳其/意大利共用 Supertonic，波斯/孟加拉/乌尔都 MMS
+        for (t in QualityTier.entries) {
+            assertEquals(ModelCatalog.ASR_TR_KULAK, ModelCatalog.asrPackFor(Lang.TR, t))
+            assertEquals(ModelCatalog.ASR_PARAKEET_V3, ModelCatalog.asrPackFor(Lang.IT, t))
+            assertEquals(ModelCatalog.ASR_FA_KOOCHIK, ModelCatalog.asrPackFor(Lang.FA, t))
+            assertEquals(ModelCatalog.ASR_BN_IC, ModelCatalog.asrPackFor(Lang.BN, t))
+            assertEquals(ModelCatalog.ASR_UR_IC, ModelCatalog.asrPackFor(Lang.UR, t))
+        }
+        assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_TR_KULAK))
+        listOf(ModelCatalog.ASR_FA_KOOCHIK, ModelCatalog.ASR_BN_IC, ModelCatalog.ASR_UR_IC).forEach {
+            assertEquals(ModelCatalog.AsrKind.NEMO_CTC, ModelCatalog.asrKind(it))
+        }
+        assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.TR))
+        assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.IT))
+        assertEquals(ModelCatalog.TTS_FA_MMS, ModelCatalog.ttsPackFor(Lang.FA))
+        assertEquals(ModelCatalog.TTS_BN_MMS, ModelCatalog.ttsPackFor(Lang.BN))
+        assertEquals(ModelCatalog.TTS_UR_MMS, ModelCatalog.ttsPackFor(Lang.UR))
+        listOf(Lang.TR, Lang.IT, Lang.FA, Lang.BN, Lang.UR).forEach { assertTrue("$it 要靠 Whisper 判语种", it in ModelCatalog.WHISPER_LID_LANGS) }
+        // 原有语言的 Whisper 判语种名单不变
+        assertEquals(setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE, Lang.ID, Lang.TL),
+            ModelCatalog.WHISPER_LID_LANGS.filter { it.ordinal <= Lang.TL.ordinal }.toSet())
+        val zhUr = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.UR), "u").map { it.id }
+        assertTrue("中文+乌尔都语：乌尔都语识别（不是印地语那份）、Whisper 判语种、朗读都要下",
+            zhUr.containsAll(listOf("asr-ur-indicconf", "asr-lid-whisper-base", "tts-ur-mms")) && "asr-hi-indicconf" !in zhUr)
+        val zhIt = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.IT), "u").map { it.id }
+        assertTrue("中文+意大利语：共用的 Parakeet v3、Supertonic", zhIt.containsAll(listOf("asr-parakeet-v3", "asr-lid-whisper-base", "tts-supertonic")))
         val zhRu = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.RU), "u").map { it.id }
         assertTrue("中文+俄语：俄语识别、Whisper 判语种、VoxNexus 翻译、Supertonic 朗读都要下",
             zhRu.containsAll(listOf("asr-ru-gigaam4", "asr-lid-whisper-base", "mt-vnx-base", "tts-supertonic")))
