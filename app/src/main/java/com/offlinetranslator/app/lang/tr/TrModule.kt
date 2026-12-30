@@ -26,7 +26,7 @@ object TrModule : LangModule {
     /** 否定词：değil、yok、hayır、hiç、asla，和动词否定后缀（-mıyor/-medi/-mamış/-mayacak/-mayın 等；-ma/-me 太多别的词也这样结尾，不算） */
     override val negation = Regex("(?<![\\p{L}\\p{M}])(?:değil\\p{L}*|yok\\p{L}*|hayır|hiç\\p{L}*|asla|\\p{L}{2,}(?:mıyor|miyor|muyor|müyor|madı|medi|mamış|memiş|mayacak|meyecek|mayın|meyin)\\p{L}*)(?![\\p{L}\\p{M}])")
 
-    override val warmSample get() = "Merhaba"
+    override val greeting: String? get() = "Merhaba"
 
     /** 朗读用 App 已有的 Supertonic 3（土耳其语回听 10.8%），数字先写成读法 */
     override fun ttsPack() = ModelCatalog.TTS_SUPERTONIC

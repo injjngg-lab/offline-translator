@@ -32,7 +32,7 @@ object UrModule : LangModule {
     /** 否定词：نہیں、نہ、مت、کبھی（都是单独的词） */
     override val negation = Regex("(?<![\\p{L}\\p{M}])(?:نہیں|نہ|مت|کبھی)(?![\\p{L}\\p{M}])")
 
-    override val warmSample get() = "السلام علیکم"
+    override val greeting: String? get() = "السلام علیکم"
 
     /** 朗读：MMS 乌尔都语（阿拉伯字母版，回听 23.6%）；数字先写成读法（MMS 遇到数字不念） */
     override fun ttsPack() = ModelCatalog.TTS_UR_MMS
