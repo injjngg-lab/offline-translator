@@ -65,6 +65,9 @@ class EarFollow(
     /** 这条消息已经交去念的译文（测试和诊断用） */
     fun spokenOf(id: Long): String = said[id]?.toString() ?: ""
 
+    /** 念到哪（只在测试里打日志用）：原文投影念到第几个字、最近那一小段起点和已念译文 */
+    fun debugOf(id: Long): String = pos[id]?.let { "src=${it.src.length} at=${it.at} tr=${it.tr}" } ?: "-"
+
     /**
      * 按屏幕上的消息（旧→新）算出这次要新念的几小段，按顺序返回。
      * 遇到第一条还没定下来的消息就停：后面的要等它念完（顺序不乱、不跳过）。

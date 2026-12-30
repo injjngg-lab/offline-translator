@@ -1021,6 +1021,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         val tick = System.nanoTime() / 1_000_000
         val out = f.update(items, tick, earClock.backlog(tick), earClock.idle(tick))
         if (out.isEmpty() || earMuted) return@synchronized
+        // 模拟器测试（喂录音时）才打：每次交去念时各条消息的样子，查重复念 / 跳读用（不在真机日志里留对话内容）
+        if (com.offlinetranslator.app.audio.AudioCapture.testFeed != null) runCatching {
+            val d = items.joinToString(" ‖ ") { m ->
+                "#${m.id}${if (m.final) "F" else ""}${if (m.streaming) "S" else ""} d=${m.draftFrom} [${f.debugOf(m.id)}] " +
+                    m.parts().joinToString(" | ") { q -> "${q.source.takeLast(40)}=>${q.translation.takeLast(30)}" }
+            }
+            android.util.Log.i("EarDbg", "念 ${out.joinToString("／")} ← $d")
+        }
         val to = settings.myLang
         for (t in out) {
             val now = System.nanoTime() / 1_000_000
