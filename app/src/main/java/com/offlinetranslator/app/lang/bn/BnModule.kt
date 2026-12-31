@@ -11,6 +11,9 @@ import com.offlinetranslator.app.model.ModelCatalog
  */
 object BnModule : LangModule {
     override val lang = Lang.BN
+
+    /** 译文补句末标点（EndPunct） */
+    override fun endMark(kind: Char): String? = if (kind == '.') "।" else kind.toString()
     override val ui = BN_UI
 
     /**

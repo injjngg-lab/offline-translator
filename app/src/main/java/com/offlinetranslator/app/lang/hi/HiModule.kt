@@ -10,6 +10,9 @@ import com.offlinetranslator.app.lang.LangModule
  */
 object HiModule : LangModule {
     override val lang = Lang.HI
+
+    /** 译文补句末标点（EndPunct） */
+    override fun endMark(kind: Char): String? = if (kind == '.') "।" else kind.toString()
     override val ui = HI_UI
 
     /** D-001HM：नहीं/नही/मत；句尾反问的 ना 不算否定 */

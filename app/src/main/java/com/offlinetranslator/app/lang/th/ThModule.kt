@@ -10,6 +10,9 @@ import com.offlinetranslator.app.tts.NumberSpoken
  */
 object ThModule : LangModule {
     override val lang = Lang.TH
+
+    /** 译文补句末标点（EndPunct） */
+    override fun endMark(kind: Char): String? = null
     override val ui = TH_UI
     override val pauseSeconds get() = 0.6f
     override val softEdge get() = true

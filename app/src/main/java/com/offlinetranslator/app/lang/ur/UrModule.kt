@@ -11,6 +11,9 @@ import com.offlinetranslator.app.model.ModelCatalog
  */
 object UrModule : LangModule {
     override val lang = Lang.UR
+
+    /** 乌尔都语句号是 ۔、问号是 ؟（12-31 同类排查补上，之前照搬半角 .） */
+    override fun endMark(kind: Char): String? = when (kind) { '.' -> "۔"; '?' -> "؟"; else -> kind.toString() }
     override val ui = UR_UI
     override val rtl get() = true
 

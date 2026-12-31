@@ -9,6 +9,9 @@ import com.offlinetranslator.app.lang.LangModule
  */
 object ArModule : LangModule {
     override val lang = Lang.AR
+
+    /** 译文补句末标点（EndPunct） */
+    override fun endMark(kind: Char): String? = if (kind == '?') "؟" else kind.toString()
     override val ui = AR_UI
     override val rtl get() = true
     /** 否定词（标准语 لا/لم/لن/ليس/غير，口语 ما/مش/مو/مب/مفيش/مافي），都是整词；前面粘的 و、ف 也认 */

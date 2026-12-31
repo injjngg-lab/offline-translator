@@ -10,6 +10,9 @@ import com.offlinetranslator.app.tts.NumberSpoken
  */
 object ZhModule : LangModule {
     override val lang = Lang.ZH
+
+    /** 译文补句末标点（EndPunct） */
+    override fun endMark(kind: Char): String? = when (kind) { '?' -> "？"; '!' -> "！"; else -> "。" }
     override val ui = ZH_UI
     override val pauseSeconds get() = 0.8f
     override val openSeconds get() = com.offlinetranslator.app.core.TurnWindow.SHORT_OPEN_SECONDS   // D-001JP 等：短窗量过更好

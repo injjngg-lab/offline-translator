@@ -191,6 +191,12 @@ interface LangModule {
     /** 本语言作译文、翻完显示前的整理（标点、写法、残留外文换写）。src 是原文，from 是原文语言 */
     fun afterMt(out: String, src: String, from: Lang): String = out
 
+    /**
+     * 原文句末有句号/问号/感叹号、译文却没有时，本语言作译文补的标点（[com.offlinetranslator.app.mt.EndPunct]）。
+     * kind 是 '.'、'?'、'!'；null = 本语言不写句末标点、不补（泰、老挝靠空格分句）。默认照搬半角。
+     */
+    fun endMark(kind: Char): String? = kind.toString()
+
     /** 本语言作译文的最后一道（整句和逐段都走）：默认中文数字统一（R87）+ 中日全角标点（[CjkPunct]），别的语言两者都不动 */
     fun finishMt(out: String): String = CjkPunct.fix(lang, ZhNumbers.out(lang, out))
 

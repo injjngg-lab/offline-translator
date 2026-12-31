@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.lang.Langs
 import org.json.JSONObject
 
 /**
@@ -33,7 +34,7 @@ object L10n {
     )
 
     /** 界面语言从右往左写（阿拉伯语、波斯语、乌尔都语）：整个 App 按右到左排版 */
-    val rtl: Boolean get() = lang == Lang.AR || lang == Lang.FA || lang == Lang.UR
+    val rtl: Boolean get() = Langs.of(lang).rtl   // 从右往左写的语言由各语言模块定（LangModule.rtl）
 
     /** 当前界面语言。Compose 里读到它的地方，换语言时会自动重画 */
     var lang: Lang by mutableStateOf(Lang.ZH)

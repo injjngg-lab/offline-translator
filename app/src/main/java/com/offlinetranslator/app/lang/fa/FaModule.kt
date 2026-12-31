@@ -11,6 +11,9 @@ import com.offlinetranslator.app.model.ModelCatalog
  */
 object FaModule : LangModule {
     override val lang = Lang.FA
+
+    /** 译文补句末标点（EndPunct） */
+    override fun endMark(kind: Char): String? = if (kind == '?') "؟" else kind.toString()
     override val ui = FA_UI
     override val rtl get() = true
 
