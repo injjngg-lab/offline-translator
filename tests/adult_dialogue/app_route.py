@@ -223,9 +223,13 @@ class VnxRunner:
         return res, [ms] * n
 
 
-def finish(out, tgt):
-    """App ZhOut.finish：中文译文里的数字统一成阿拉伯数字（R87）；中文、日文译文半角标点换全角（D-001JP，CjkPunct）"""
+def finish(out, tgt, src=None):
+    """App ZhOut.finish：中文译文里的数字统一成阿拉伯数字（R87）；中文、日文译文半角标点换全角（D-001JP，CjkPunct）；
+    给了原文 src 时，原文句末有句号问号、译文丢了的补上（EndPunct）"""
     import cjk_punct
+    if src is not None:
+        import end_punct
+        out = end_punct.fix(src, out, tgt)
     if tgt != "zh":
         return cjk_punct.fix(out, tgt)
     import zh_numbers

@@ -63,9 +63,10 @@ internal object ZhOut {
     fun finish(to: Lang, text: String): String =
         com.offlinetranslator.app.lang.Langs.of(to).finishMt(text)
 
-    /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
+    /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改）；
+     *  原文句末有句号问号、译文丢了的补上（[EndPunct]，几段译文接起来才看得出断句） */
     fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =
-        finish(to, gendered(from, to, src, com.offlinetranslator.app.lang.Langs.of(to).afterMt(text, src, from), s))
+        finish(to, EndPunct.fix(src, gendered(from, to, src, com.offlinetranslator.app.lang.Langs.of(to).afterMt(text, src, from), s), to))
 
     private fun gendered(from: Lang, to: Lang, src: String, text: String, s: Settings): String {
         val me = s.myGender; val other = s.partnerGender
