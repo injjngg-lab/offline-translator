@@ -118,4 +118,69 @@ class LangModulesTest {
         }
         assertEquals(com.offlinetranslator.app.core.LaoText.out("ສະບາຍດີ ไม่"), Langs.of(Lang.LO).finishMt("ສະບາຍດີ ไม่"))
     }
+
+    /**
+     * 第三批（12-31）：识别/朗读主模型、SenseVoice/Whisper 语种分工、识别后处理从 ModelCatalog、SpeechRecognizer 搬进各语言模块。
+     * 下面是搬之前公共代码里写死的表，原样抄来逐项比（只比这些语言，后加的语言不受影响）。
+     */
+    @Test
+    fun batch3ValuesUnchanged() {
+        val m = com.offlinetranslator.app.model.ModelCatalog
+        val std = com.offlinetranslator.app.core.QualityTier.STANDARD
+        val high = com.offlinetranslator.app.core.QualityTier.HIGH
+        val oldStd = mapOf(
+            Lang.ZH to m.ASR_ZH_XM, Lang.EN to m.ASR_EN_VNX, Lang.JA to m.ASR_JA_HAAS15, Lang.KO to m.ASR_KO_TINY, Lang.VI to m.ASR_VI,
+            Lang.TH to m.ASR_TH, Lang.HI to m.ASR_HI, Lang.MS to m.ASR_MS, Lang.LO to m.ASR_LO_TINY, Lang.AR to m.ASR_KO_COHERE_NANO,
+            Lang.RU to m.ASR_RU, Lang.ID to m.ASR_OMNI_300M, Lang.TL to m.ASR_TL_FC,
+        )
+        val oldHigh = mapOf(
+            Lang.ZH to m.ASR_ZH_XM, Lang.EN to (if (m.en2b()) m.ASR_EN_COHERE else m.ASR_EN_COHERE_NANO), Lang.JA to m.ASR_JA_HAAS15,
+            Lang.KO to m.ASR_KO_TINY, Lang.VI to m.ASR_VI, Lang.TH to m.ASR_TH, Lang.HI to m.ASR_HI, Lang.MS to m.ASR_MS, Lang.LO to m.ASR_LO_TINY,
+            Lang.AR to (if (m.AR_USE_COHERE) m.ASR_AR_COHERE else m.ASR_KO_COHERE_NANO), Lang.RU to m.ASR_RU_HQ, Lang.ID to m.ASR_OMNI_1B, Lang.TL to m.ASR_TL_FC,
+        )
+        oldStd.forEach { (l, p) -> assertEquals("$l 标准档识别", p.id, m.asrPackFor(l, std).id) }
+        oldHigh.forEach { (l, p) -> assertEquals("$l 高质量档识别", p.id, m.asrPackFor(l, high).id) }
+        try {
+            m.tinyBroken = true
+            assertEquals(m.ASR_SENSEVOICE.id, m.asrPackFor(Lang.KO, std).id)
+            assertEquals(m.ASR_KO_COHERE_NANO.id, m.asrPackFor(Lang.KO, high).id)
+            assertEquals(m.ASR_LO.id, m.asrPackFor(Lang.LO, std).id)
+            assertEquals(m.ASR_LO.id, m.asrPackFor(Lang.LO, high).id)
+        } finally { m.tinyBroken = false }
+        try {
+            m.cohere2bBroken = true
+            assertEquals(m.ASR_KO_COHERE_NANO.id, m.asrPackFor(Lang.AR, high).id)
+            assertEquals(m.ASR_EN_COHERE_NANO.id, m.asrPackFor(Lang.EN, high).id)
+        } finally { m.cohere2bBroken = false }
+        val oldTts = mapOf(
+            Lang.EN to m.TTS_EN, Lang.VI to m.TTS_VI, Lang.ZH to m.TTS_ZH, Lang.TH to m.TTS_TH, Lang.LO to m.TTS_LO_MMS, Lang.TL to m.TTS_TL_MMS,
+        ) + listOf(Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE, Lang.ID).associateWith { m.TTS_SUPERTONIC }
+        oldTts.forEach { (l, p) -> assertEquals("$l 朗读", p.id, m.ttsPackFor(l)?.id) }
+
+        assertEquals(setOf(Lang.ZH, Lang.EN, Lang.JA, Lang.KO), m.SENSEVOICE_LANGS)
+        assertEquals(setOf(Lang.VI, Lang.TH), m.WHISPER_ASSIST_LANGS)
+        val oldLid = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE, Lang.ID, Lang.TL) +
+            Lang.entries.filter { Langs.of(it).whisperCodes != null }
+        assertEquals(oldLid, m.WHISPER_LID_LANGS)
+        val sv = com.offlinetranslator.app.asr.SpeechRecognizer
+        Lang.entries.forEach { l ->
+            val want = if (l == Lang.ZH || l == Lang.JA || l == Lang.KO) l.code else sv.AUTO_LANG
+            assertEquals("$l SenseVoice 语种", want, sv.senseVoiceLang(l))
+        }
+        val near = mapOf(
+            Lang.HI to setOf("hi", "ur"), Lang.LO to setOf("lo", "th", "km", "vi"), Lang.MS to setOf("ms", "id", "jw", "jv", "su"),
+            Lang.ES to setOf("es", "gl", "ca", "pt", "it"), Lang.PT to setOf("pt", "gl", "es", "it"), Lang.FR to setOf("fr", "oc", "br", "ht", "ca"),
+            Lang.DE to setOf("de", "lb", "nl", "yi", "af"), Lang.ID to setOf("id", "ms", "jw", "jv", "su"), Lang.TL to setOf("tl", "fil", "id", "ms", "jw"),
+        )
+        near.forEach { (l, w) -> assertEquals("$l Whisper 近亲代码", w, Langs.of(l).whisperNear) }
+        listOf(Lang.EN, Lang.JA, Lang.VI, Lang.TH, Lang.AR, Lang.RU, Lang.ZH, Lang.KO).forEach { assertEquals(null, Langs.of(it).whisperNear) }
+        mapOf(Lang.EN to "en", Lang.KO to "ko", Lang.VI to "vi", Lang.ES to "es", Lang.PT to "pt", Lang.FR to "fr", Lang.DE to "de")
+            .forEach { (l, c) -> assertEquals(c, Langs.of(l).cohereLang) }
+        assertEquals(setOf(Lang.ZH, Lang.JA, Lang.TH, Lang.KO, Lang.LO, Lang.HI), Lang.entries.filter { Langs.of(it).asrKeepCase }.toSet())
+        assertEquals(setOf(Lang.ZH, Lang.KO), Lang.entries.filter { Langs.of(it).asrPromptEcho }.toSet())
+        // 去外文：中文去假名谚文泰老、日语去谚文泰老、韩语去假名汉字泰老、泰老去假名谚文汉字，其余都去
+        val mix = "中かな한ไทยລາວabc1"
+        val drop = mapOf(Lang.ZH to "中abc1", Lang.JA to "中かなabc1", Lang.KO to "한abc1", Lang.TH to "ไทยລາວabc1", Lang.LO to "ไทยລາວabc1")
+        Lang.entries.forEach { l -> assertEquals("$l 去外文", drop[l] ?: "abc1", sv.dropForeign(mix, l).replace(" ", "")) }
+    }
 }

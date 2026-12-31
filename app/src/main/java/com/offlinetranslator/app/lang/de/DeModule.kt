@@ -26,4 +26,22 @@ object DeModule : LangModule {
 
     /** 自动模式 Whisper 判语种只听开头 6 秒：中文/本语言各 600 段判对率不变（99.7%+ / 98.7%+），每段省约 50 毫秒 */
     override val lidHeadSeconds = 6f
+
+    /** 离线朗读：Supertonic 3 多语朗读（几种语言共用一份） */
+    override fun ttsPack() = com.offlinetranslator.app.model.ModelCatalog.TTS_SUPERTONIC
+
+    /** 打字猜语言（core/TextLang）：德语常用小词（几种语言共有的词两边都算、互相抵掉） */
+    override val guessWords: Set<String> = setOf(
+        "der", "die", "das", "ein", "eine", "und", "ist", "ich", "du", "sie", "wir", "ihr", "danke", "bitte", "hallo",
+        "guten", "tag", "wo", "wie", "viel", "was", "möchte", "kann", "können", "haben", "habe", "sehr", "aber", "mit",
+        "für", "nicht", "ja", "nein", "auch", "hier", "es", "gibt", "zu", "auf", "den", "dem", "im", "bin", "sind",
+        "wiedersehen", "herr", "frau", "entschuldigung",
+    )
+    /** 只有德语才用的字母（有就 +2） */
+    override val guessMarks: Regex? = Regex("[äöüÄÖÜß]")
+
+    // ── 识别（第三批解耦，从 SpeechRecognizer / ModelCatalog 搬来） ──
+    /** SenseVoice 不认，自动模式靠 Whisper；标成这些近亲语种也算是这种语言说的 */
+    override val whisperLid get() = true
+    override val whisperNear: Set<String>? get() = setOf("de", "lb", "nl", "yi", "af")
 }
