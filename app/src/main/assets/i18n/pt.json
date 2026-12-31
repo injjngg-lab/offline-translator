@@ -1390,5 +1390,7 @@
  "已导出": "Exportado",
  "导出会议记录（按说话人分段）": "Exportar ata (por falante)",
  "导出表格（Excel 可打开）": "Exportar tabela (abre no Excel)",
- "导出字幕（SRT）": "Exportar legendas (SRT)"
+ "导出字幕（SRT）": "Exportar legendas (SRT)",
+ "结束": "Fim",
+ "语言": "Idioma"
 }

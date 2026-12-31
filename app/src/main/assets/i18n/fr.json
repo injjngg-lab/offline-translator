@@ -1390,5 +1390,7 @@
  "已导出": "Exporté",
  "导出会议记录（按说话人分段）": "Exporter le compte rendu (par locuteur)",
  "导出表格（Excel 可打开）": "Exporter un tableau (ouvrable dans Excel)",
- "导出字幕（SRT）": "Exporter les sous-titres (SRT)"
+ "导出字幕（SRT）": "Exporter les sous-titres (SRT)",
+ "结束": "Fin",
+ "语言": "Langue"
 }

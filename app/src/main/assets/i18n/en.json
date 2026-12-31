@@ -1486,5 +1486,7 @@
  "已导出": "Exported",
  "导出会议记录（按说话人分段）": "Export minutes (by speaker)",
  "导出表格（Excel 可打开）": "Export table (opens in Excel)",
- "导出字幕（SRT）": "Export subtitles (SRT)"
+ "导出字幕（SRT）": "Export subtitles (SRT)",
+ "结束": "End",
+ "语言": "Language"
 }

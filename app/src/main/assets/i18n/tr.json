@@ -1390,5 +1390,7 @@
  "已导出": "Dışa aktarıldı",
  "导出会议记录（按说话人分段）": "Tutanağı dışa aktar (konuşmacıya göre)",
  "导出表格（Excel 可打开）": "Tablo dışa aktar (Excel'de açılır)",
- "导出字幕（SRT）": "Altyazı dışa aktar (SRT)"
+ "导出字幕（SRT）": "Altyazı dışa aktar (SRT)",
+ "结束": "Bitiş",
+ "语言": "Dil"
 }

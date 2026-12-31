@@ -1390,5 +1390,7 @@
  "已导出": "Berhasil diekspor",
  "导出会议记录（按说话人分段）": "Ekspor notulen (per pembicara)",
  "导出表格（Excel 可打开）": "Ekspor tabel (bisa dibuka di Excel)",
- "导出字幕（SRT）": "Ekspor subtitle (SRT)"
+ "导出字幕（SRT）": "Ekspor subtitle (SRT)",
+ "结束": "Selesai",
+ "语言": "Bahasa"
 }
