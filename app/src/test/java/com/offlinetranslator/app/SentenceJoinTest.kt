@@ -257,6 +257,17 @@ class SentenceJoinTest {
     }
 
     @Test
+    fun bubbleWaitsWhenEnglishTailHasNoStop() {
+        // 12-31 真机 66eb58f：气泡满 4 段时最后一截没句号、结尾是实词，原来照样换气泡，半句单独翻
+        val t = TurnWindow(Lang.EN, Lang.ZH, ends = en)
+        repeat(TurnWindow.BUBBLE_SEGMENTS - 1) { t.say("I met my sister at the station.", 300) { "好。" } }
+        t.say("Because you really cannot understand", 300) { "因为你真的无法理解。" }
+        assertFalse("没句号：话还没说完，不换气泡", t.full)
+        t.say("what's happening to a student in a classroom.", 0) { "好。" }
+        assertTrue(t.full)
+    }
+
+    @Test
     fun keepsOnlyWordsInsideThePiece() {
         val en = arrayOf("▁the", "▁sta", "tion", "▁is", "▁closed", ".", "▁We")
         val at = floatArrayOf(0.4f, 1.0f, 1.2f, 3.0f, 3.4f, 3.7f, 5.1f)
