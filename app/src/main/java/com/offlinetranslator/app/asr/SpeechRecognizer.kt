@@ -564,9 +564,11 @@ class SpeechRecognizer(
     }
 
     private fun draftRecognizer(pack: ModelPack, lang: Lang?): AsrEngine {
-        // 按识别器算（不是按模型包）：SenseVoice 固定中文、固定韩语是两份（R94）
+        // 按识别器算（不是按模型包）：SenseVoice 固定中文、固定韩语是两份（R94）。
+        // 最多留三份：两种语言各一份草稿，再加英语吵时复核判语种用的自动 SenseVoice（[ghostLid]）。
+        // 66eb58f 真机（12-31）中英对话只留两份时，复核一跑就挤掉小米草稿，下一句草稿又要重新加载小米约 1.2 秒，识别跟着等
         val key = recognizerKey(pack, lang)
-        if (!draftPacks.remove(key)) while (draftPacks.size >= 2) dropDraft(draftPacks.first())
+        if (!draftPacks.remove(key)) while (draftPacks.size >= DRAFT_KEEP) dropDraft(draftPacks.first())
         draftPacks.add(key)   // 最近用的放最后
         return recognizerFor(pack, lang, draftCache, 1)
     }
@@ -723,14 +725,15 @@ class SpeechRecognizer(
 
     /**
      * 小米普通话模型只听出一两个字时让 SenseVoice 复核（见 [ZhRescue]）：它也没听到字就当没人说话。
-     * 用草稿那份识别器（中文草稿本来就是它，已经加载好）；没下载或出错时不复核、保留原结果。
+     * 用正式识别那份固定中文的 SenseVoice（[preload] 时一起加载预热）；没下载或出错时不复核、保留原结果。
+     * 66eb58f 真机（12-31）：以前借草稿那份，可中文草稿早换成小米了，草稿最多留两份（中英对话＝小米＋VoxNexus），
+     * 一复核就挤掉小米草稿、现加载 SenseVoice（约 1 秒），下一句草稿又重新加载小米（约 1.2 秒），那一句识别等了 1.4 秒。
      */
     private fun ghostZh(pack: ModelPack, text: String, x: FloatArray): Boolean {
         val sv = ModelCatalog.ASR_SENSEVOICE
         if (pack.id != ModelCatalog.ASR_ZH_XM.id || !ZhRescue.doubtful(text) || !models.isInstalled(sv)) return false
         return runCatching {
-            val r = if (separateDraft) draftLock.withLock { decodeOnce(draftRecognizer(sv, Lang.ZH), x) }
-            else decodeOnce(recognizerFor(sv, Lang.ZH), x)
+            val r = decodeOnce(recognizerFor(sv, Lang.ZH), x)
             isNoSpeechTag(r.lang) || ZhRescue.letters(cleanup(r.text, Lang.ZH)) == 0
         }.getOrDefault(false)
     }
@@ -1001,6 +1004,11 @@ class SpeechRecognizer(
             if (!warmRecently("${p.id}|${lang.code}")) runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2), lang) }
                 .onSuccess { markWarm("${p.id}|${lang.code}") }
         }
+        // 小米只听出一两个字时复核用的固定中文 SenseVoice（[ghostZh]）也先加载，第一次复核那句不用现等约 1 秒
+        if (lang == Lang.ZH && effectivePackFor(lang).id == ModelCatalog.ASR_ZH_XM.id && models.isInstalled(ModelCatalog.ASR_SENSEVOICE) &&
+            !warmRecently("ghostZh")
+        ) runCatching { decodeOnce(recognizerFor(ModelCatalog.ASR_SENSEVOICE, Lang.ZH), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+            .onSuccess { markWarm("ghostZh") }
         // 草稿那份识别器也先加载预热，第一句边说边出不用等加载。
         // 自动判断谁在说时草稿直接用判断语种那次的文字、也不按意思切段，用不到这份，不加载（省一份 SenseVoice 的内存，审查遗留）
         if (separateDraft && draft) runCatching {
@@ -1012,6 +1020,7 @@ class SpeechRecognizer(
         }
     }
 
+    private val DRAFT_KEEP = 3
     private val warmedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private val WARM_KEEP_NS = 3 * 60 * 1_000_000_000L
     private fun warmRecently(key: String): Boolean = warmedAt[key]?.let { System.nanoTime() - it < WARM_KEEP_NS } == true
