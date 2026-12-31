@@ -23,10 +23,19 @@
 #   variants=base,dpdf.ndag,gtcrn.ndag,dpdf.vado,gtcrn.vado,dpdf.ndag.a30,dpdf.vadu,dpdf.vadu.r10,dpdf.vadu.r15
 #   （云端运行 52957575790）
 # 第 6 批 dn6-appgain：App 里送到识别时录音已经过 AutoGain，降噪只能接在放大后面 → 孟乌量“放大后再轻度降噪”是否和“调音量→降噪→放大”一样好
-label=dn6-appgain
+#   label=dn6-appgain
+#   langs=bn ur
+#   shards=2
+#   limit_real=100
+#   noise_only=25
+#   conds=clean,phone,noisy,scene_far,quiet12,whisper
+#   variants=base,dpdf.ndag.a30,dpdf.agdn.a30,dpdf.agdn.a20
+#   （云端运行 52968909659）乌 agdn.a20 嘈杂 −5.5 外放 −0.4 干净 −0.2；孟 agdn.a20 干净 +1.0 外放 +1.6 小声 +1.3（比 ndag 差约 1 点）
+# 第 7 批 dn7-app：按 App 现在的写法（AutoGain 后段再调音量→降噪→掩码→除回倍数，agnd）+ 段信噪比 ≥20 dB 不降噪
+label=dn7-app
 langs=bn ur
 shards=2
 limit_real=100
 noise_only=25
 conds=clean,phone,noisy,scene_far,quiet12,whisper
-variants=base,dpdf.ndag.a30,dpdf.agdn.a30,dpdf.agdn.a20
+variants=base,dpdf.agnd.a20,dpdf.agnd.a20.s20,dpdf.ndag.a20.s20

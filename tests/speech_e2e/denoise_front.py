@@ -22,6 +22,8 @@
           vadu = 原声和降噪声各做一遍说话检测，两边找到的说话区间取并集（重叠的合成一段），识别用原声
                  （第 2 批看到：vadn 耳语 −15～21，但外放 +3～7——降噪后外放的回声/混响被压掉、多切出停顿把句子切碎；
                  并集只补“原声没检测到”的话，不会比原声切得更碎）
+          agnd = App 现在的做法（NoisyDenoise.run）：先 App 放大（低切 + AutoGain），段再按 normalize 只放大不削顶，
+                 降噪、按放大后的两份算掩码（必须带 .a），乘回后除掉 normalize 的倍数（app_denoise）
           vado = 说话检测看原声、识别吃降噪声（同 ndag 的降噪）：把“降噪后切段变碎”和“识别模型不吃降噪声”两个原因分开量
                  （用户 12-31 问直接降噪变差是不是别的原因）
     m5   = 降噪声占 0.5、原声占 0.5（时域混合，原声是送进降噪的那份）
@@ -54,7 +56,7 @@ def parse(v):
     parts = v.split(".")
     cfg = dict(model=parts[0], order=parts[1], mix=None, alpha=None, snr=None, keep_db=None)
     assert cfg["model"] in DENOISERS, v
-    assert cfg["order"] in ("dnag", "agdn", "ndag", "vadn", "vadu", "vado"), v
+    assert cfg["order"] in ("dnag", "agdn", "ndag", "vadn", "vadu", "vado", "agnd"), v
     for p in parts[2:]:
         m = re.fullmatch(r"([masr])(\d+)", p)
         assert m, v
@@ -106,18 +108,31 @@ def run_dn(dn, x):
     return y[:n]
 
 
-def normalize(x, target_db=-20.0, peak_db=-1.0, frame=400):
-    """整段调到正常音量：说话帧（25 ms 均方根的 95 分位）到 target_db，峰值不超过 peak_db（不削顶）；只放大不缩小"""
+def normalize_gain(x, target_db=-20.0, peak_db=-1.0, frame=400):
+    """normalize 的放大倍数（≥1）。App NoisyDenoise.gain 同样算（MaskPowerTest 核对）"""
     x = np.asarray(x, dtype=np.float32)
     nf = len(x) // frame
     if nf < 4:
-        return x
+        return 1.0
     rms = np.sqrt(np.mean(x[:nf * frame].reshape(nf, frame).astype(np.float64) ** 2, axis=1) + 1e-12)
-    lvl = float(np.percentile(rms, 95))
+    lvl = float(np.percentile(rms, 95))   # numpy 默认线性插值；App 同样插值
     g = 10 ** (target_db / 20) / max(lvl, 1e-7)
     pk = float(np.max(np.abs(x))) + 1e-9
     g = min(g, 10 ** (peak_db / 20) / pk)
-    return (x * max(g, 1.0)).astype(np.float32)
+    return max(g, 1.0)
+
+
+def normalize(x, target_db=-20.0, peak_db=-1.0, frame=400):
+    """整段调到正常音量：说话帧（25 ms 均方根的 95 分位）到 target_db，峰值不超过 peak_db（不削顶）；只放大不缩小"""
+    x = np.asarray(x, dtype=np.float32)
+    return (x * normalize_gain(x, target_db, peak_db, frame)).astype(np.float32)
+
+
+def app_denoise(x, y_of, alpha):
+    """App 里的做法（NoisyDenoise.run）：段先按 normalize 放大，降噪（y_of），按放大后的两份算掩码，乘回后除掉放大倍数（原来的音量）"""
+    g = normalize_gain(x)
+    xn = (np.asarray(x, dtype=np.float32) * g).astype(np.float32)
+    return (mask_power(xn, y_of(xn), alpha) / g).astype(np.float32)
 
 
 def mask_power(x, y, alpha, n_fft=512, hop=128):
@@ -144,6 +159,13 @@ def apply(x, v, models: Path, ac, threads=2):
         info["on"] = False
         return x, info
     t0 = time.time()
+    if cfg["order"] == "agnd":
+        xin = ac.low_cut(x) if ac.LOW_CUT else np.asarray(x, np.float32)
+        xin = np.asarray(ac.auto_gain(xin), dtype=np.float32)
+        dn = denoiser(models, cfg["model"], threads)
+        y = app_denoise(xin, lambda v: run_dn(dn, v), cfg["alpha"])
+        info["dn_ms"] = round((time.time() - t0) * 1000)
+        return np.clip(y, -1.0, 1.0).astype(np.float32), info
     if cfg["order"] == "agdn":
         xin = ac.low_cut(x) if ac.LOW_CUT else np.asarray(x, np.float32)
         xin = np.asarray(ac.auto_gain(xin), dtype=np.float32)

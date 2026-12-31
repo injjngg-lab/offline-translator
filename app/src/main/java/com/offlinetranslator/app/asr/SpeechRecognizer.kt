@@ -164,6 +164,7 @@ class SpeechRecognizer(
     private fun noisyDenoised(lang: Lang, samples: FloatArray): FloatArray {
         if (currentSource.get() != null || !noisyMode()) return samples
         val alpha = Langs.of(lang).noisyDenoise(tier()) ?: return samples
+        if ((AudioSnr.estimate(samples) ?: 0.0) >= NoisyDenoise.SNR_GATE) return samples   // 够安静：不降噪
         val path = models.findFile(ModelCatalog.DENOISE_DPDF) { it.name.endsWith(".onnx") }?.path ?: return samples
         com.offlinetranslator.app.diag.LastUsed.step("识别前降噪@${lang.name}")
         return runCatching { NoisyDenoise.run(path, samples, alpha) }

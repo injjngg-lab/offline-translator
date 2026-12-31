@@ -43,6 +43,19 @@ class MaskPowerTest {
         }
     }
 
+    /** 降噪前调音量的倍数和 denoise_front.normalize_gain 一样 */
+    @Test
+    fun gainMatchesPython() {
+        val (x, _) = signal(root.getInt("n"))
+        val gs = root.getJSONArray("gains")
+        for (k in 0 until gs.length()) {
+            val c = gs.getJSONObject(k)
+            val s = c.getDouble("scale").toFloat()
+            val got = com.offlinetranslator.app.asr.NoisyDenoise.gain(FloatArray(x.size) { x[it] * s })
+            assertEquals("scale=$s", c.getDouble("gain"), got.toDouble(), c.getDouble("gain") * 1e-3)
+        }
+    }
+
     /** 降噪声和原声一样时（增益全是 1）原样还回来 */
     @Test
     fun identityWhenNothingRemoved() {

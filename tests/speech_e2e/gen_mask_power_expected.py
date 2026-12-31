@@ -31,8 +31,10 @@ def main():
     for a in (0.2, 0.3, 1.0):
         z = denoise_front.mask_power(x, y, a)
         cases.append({"alpha": a, "out": [round(float(v), 6) for v in z]})
+    # 调音量倍数：原样、缩小 20 倍（要放大）、放大 3 倍（峰值封顶）
+    gains = [{"scale": s, "gain": round(float(denoise_front.normalize_gain(x * s)), 5)} for s in (1.0, 0.05, 3.0)]
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"n": len(x), "cases": cases}, ensure_ascii=False))
+    OUT.write_text(json.dumps({"n": len(x), "cases": cases, "gains": gains}, ensure_ascii=False))
     print(OUT, len(x))
 
 
