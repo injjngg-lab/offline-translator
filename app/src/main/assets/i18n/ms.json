@@ -1411,5 +1411,6 @@
  "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Latar ikut gambar dengan kontras lebih kuat, teks tebal bergaris nipis, terjemahan terus kelihatan",
  "中译英更地道（标准档）": "Cina→Inggeris lebih semula jadi (Standard)",
  "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Terjemahan akhir Cina→Inggeris menggunakan model yang lebih tepat: lebih semula jadi, kira-kira 0.5–1 saat lebih lambat setiap ayat",
- "中译英的定稿用小模型，最快；偶尔翻得生硬": "Terjemahan akhir Cina→Inggeris menggunakan model kecil: paling pantas, kadangkala agak kaku"
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Terjemahan akhir Cina→Inggeris menggunakan model kecil: paling pantas, kadangkala agak kaku",
+ "降噪模型（DPDFNet）": "Model pengurangan bunyi bising (DPDFNet)"
 }

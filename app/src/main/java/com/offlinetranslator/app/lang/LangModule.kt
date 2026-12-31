@@ -110,6 +110,12 @@ interface LangModule {
     fun noisyAsrPacks(tier: QualityTier): List<ModelPack> = emptyList()
 
     /**
+     * 嘈杂开关打开时，正式识别前对这一段做轻度降噪的强度（掩码指数，越小越轻；见 asr/NoisyDenoise），null = 不降噪（默认）。
+     * 只给实测过“吵时明显更准、外放/干净不更差”的语言填（D-001DN 12-31：越泰老日韩的识别模型吃降噪声反而更差，不填）。
+     */
+    fun noisyDenoise(tier: QualityTier): Float? = null
+
+    /**
      * SenseVoice 认这种语言时给它的语种参数：中/日/韩固定成自己的代码；英语认得但给 "auto"（固定英语在纯噪声里多编词，
      * 197 段噪声 auto 1045 字、固定英语 1290 字）；null = SenseVoice 不认（ModelCatalog.SENSEVOICE_LANGS 按它算）
      */

@@ -22,6 +22,12 @@ object BnModule : LangModule {
      */
     override fun asrPack(tier: QualityTier) = ModelCatalog.ASR_BN_IC
 
+    /**
+     * 嘈杂开关打开时识别前轻度降噪（DPDFNet 掩码 0.2 次方，D-001DN）：孟加拉 每语料 150 句：嘈杂 51.6→45.2、远讲 44.9→37.4、耳语 70.1→60.7，外放 29.1→29.0，干净 +0.4、贴近小声 +0.9（云端运行 52941970932 / 52968909659）。
+     * 0.3 次方外放 +2.3、0.5 次方 +6.7，所以取 0.2。
+     */
+    override fun noisyDenoise(tier: QualityTier): Float? = 0.2f
+
     /** Whisper 判语种：孟加拉语偶尔被标成阿萨姆语 */
     override val whisperCodes = setOf("bn", "as")
 

@@ -1507,5 +1507,6 @@
  "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Background follows the picture with stronger contrast, bold text and a thin outline, so translations stand out at a glance",
  "中译英更地道（标准档）": "More natural Chinese→English (Standard)",
  "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Final Chinese→English uses the more accurate model: more natural, about 0.5–1 s slower per sentence",
- "中译英的定稿用小模型，最快；偶尔翻得生硬": "Final Chinese→English uses the small model: fastest, but sometimes stiff"
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Final Chinese→English uses the small model: fastest, but sometimes stiff",
+ "降噪模型（DPDFNet）": "Noise reduction model (DPDFNet)"
 }

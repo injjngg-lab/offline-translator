@@ -1411,5 +1411,6 @@
  "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Hintergrund folgt dem Bild mit mehr Kontrast, fette Schrift mit dünnem Rand – Übersetzungen fallen sofort auf",
  "中译英更地道（标准档）": "Natürlicheres Chinesisch→Englisch (Standard)",
  "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Die endgültige Übersetzung Chinesisch→Englisch nutzt das genauere Modell: natürlicher, pro Satz etwa 0,5–1 s langsamer",
- "中译英的定稿用小模型，最快；偶尔翻得生硬": "Die endgültige Übersetzung Chinesisch→Englisch nutzt das kleine Modell: am schnellsten, manchmal etwas steif"
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Die endgültige Übersetzung Chinesisch→Englisch nutzt das kleine Modell: am schnellsten, manchmal etwas steif",
+ "降噪模型（DPDFNet）": "Rauschunterdrückungsmodell (DPDFNet)"
 }
