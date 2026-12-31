@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -107,6 +108,7 @@ import com.offlinetranslator.app.ocr.InkFit
 import com.offlinetranslator.app.ocr.OcrLayout
 import com.offlinetranslator.app.ocr.PhotoSession
 import java.io.File
+import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.min
 
@@ -122,6 +124,25 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
     val live = remember { com.offlinetranslator.app.ocr.LiveSession(context.applicationContext, session,
         translateMany = { texts, menu, cb -> session.translateLiveBatch(texts, menu, cb) }) }
     var liveMode by remember { mutableStateOf(false) }
+    // 保存/分享翻译后的图片（12-31）：在后台按原图大小画好译文
+    val exportMeasurer = rememberTextMeasurer()
+    val exportDensity = LocalDensity.current
+    val uiScope = androidx.compose.runtime.rememberCoroutineScope()
+    fun exportImage(src: android.graphics.Bitmap, blocks: List<com.offlinetranslator.app.ocr.OcrBlock>, lines: List<com.offlinetranslator.app.ocr.OcrLine>,
+                    translations: Map<Int, String>, skip: Set<Int>, share: Boolean, text: String?) {
+        val ctx = context.applicationContext
+        uiScope.launch {
+            val bmp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                runCatching { TranslatedImage.render(src, blocks, lines, translations, skip, exportMeasurer, exportDensity) }.getOrNull()
+            }
+            if (bmp == null) { session.lastNotice = tr("图片生成失败，请重试"); return@launch }
+            if (share) TranslatedImage.share(context, bmp, text)
+            else {
+                val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { TranslatedImage.saveToGallery(ctx, bmp) }
+                session.lastNotice = if (ok) tr("已保存到相册（图片/OfflineTranslator）") else tr("保存失败，可以点“分享”发给自己保存")
+            }
+        }
+    }
     DisposableEffect(Unit) {
         onDispose {
             live.close()
@@ -254,6 +275,9 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
                 current = session.pages.size - 1
                 liveMode = false
                 live.unfreeze()
+            }, onSave = {
+                // 实时取景存当前这一帧（盖好译文的样子）
+                live.frame?.let { f -> exportImage(f, live.blocks, live.lines, live.translations.toMap(), emptySet(), share = false, text = null) }
             }, modifier = Modifier.weight(1f))
         } else if (pages.isEmpty()) {
             EmptyPhotoState(onShoot = ::shoot, onAlbum = ::fromAlbum, onLive = ::startLive, modifier = Modifier.weight(1f))
@@ -293,10 +317,11 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
                 }
             }
             // 底部操作栏
+            // 按钮多了（加了保存图片），窄屏放不下时可以左右滑
             Row(
-                Modifier.fillMaxWidth().background(AppColors.Bar).padding(horizontal = 8.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().background(AppColors.Bar).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 BarAction(Icons.Filled.PhotoCamera, tr("再拍一页")) { shoot() }
                 BarAction(Icons.Filled.PhotoLibrary, tr("从相册加")) { fromAlbum() }
@@ -307,9 +332,16 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
                     clipboard.setText(AnnotatedString(session.exportText()))
                     copied = true
                 }
+                BarAction(Icons.Filled.Download, tr("保存图片")) {
+                    exportImage(page.bitmap, page.blocks, page.lines, page.translations.toMap(), page.skip, share = false, text = null)
+                }
                 BarAction(Icons.Filled.Share, tr("分享")) {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, session.exportText())
-                    runCatching { context.startActivity(Intent.createChooser(send, tr("分享译文"))) }
+                    // 分享盖好译文的这一页图片，原文→译文的文字一起带上（只收文字的 App 照样能用）
+                    if (page.blocks.isNotEmpty()) exportImage(page.bitmap, page.blocks, page.lines, page.translations.toMap(), page.skip, share = true, text = session.exportText())
+                    else {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, session.exportText())
+                        runCatching { context.startActivity(Intent.createChooser(send, tr("分享译文"))) }
+                    }
                 }
             }
             LaunchedEffect(copied) { if (copied) { kotlinx.coroutines.delay(1500); copied = false } }
@@ -580,7 +612,7 @@ internal fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: Stri
 }
 
 /**
- * 每块译文底框和字的颜色：底色 = 各行原图背景色（[com.offlinetranslator.app.ocr.OcrLine.bg]）各通道中位、不透明度 95%（盖住原文又不像贴了白纸），
+ * 每块译文底框和字的颜色：底色 = 各行原图背景色（[com.offlinetranslator.app.ocr.OcrLine.bg]）各通道中位、不透明（95% 时深底上的白字原文会透出来，th_009 实拍可见），
  * 字色按 [InkFit.textColor]（原图字色对比够就用原字色，否则近黑/白）。12-31 用户“译文的白色底不合适”。
  */
 internal fun blockColors(blocks: List<com.offlinetranslator.app.ocr.OcrBlock>, lines: List<com.offlinetranslator.app.ocr.OcrLine>): List<Pair<Color, Color>> =
@@ -589,5 +621,5 @@ internal fun blockColors(blocks: List<com.offlinetranslator.app.ocr.OcrBlock>, l
         fun med(sel: (com.offlinetranslator.app.ocr.OcrLine) -> Int, sh: Int) = ls.map { (sel(it) shr sh) and 0xFF }.sorted().let { if (it.isEmpty()) 0xFF else it[it.size / 2] }
         val bg = if (ls.isEmpty()) InkFit.WHITE else (0xFF shl 24) or (med({ it.bg }, 16) shl 16) or (med({ it.bg }, 8) shl 8) or med({ it.bg }, 0)
         val fg = if (ls.isEmpty()) InkFit.BLACK else (0xFF shl 24) or (med({ it.fg }, 16) shl 16) or (med({ it.fg }, 8) shl 8) or med({ it.fg }, 0)
-        Color(bg).copy(alpha = 0.95f) to Color(InkFit.textColor(bg, fg))
+        Color(bg) to Color(InkFit.textColor(bg, fg))
     }

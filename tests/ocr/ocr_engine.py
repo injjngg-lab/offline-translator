@@ -430,7 +430,7 @@ class Pipeline:
 INK_MIN_CONTRAST = 40
 INK_PAD_PCT = 12
 INK_WHITE = (255, 255, 255)
-INK_BLACK = (17, 17, 17)
+INK_BLACK = (0, 0, 0)
 
 
 def _lum(rgb):
@@ -491,7 +491,24 @@ def ink_apply(q, f):
     return np.array([at(l, t), at(r, t), at(r, b), at(l, b)])
 
 
+INK_MIN_RATIO = 4.5
+
+
+def ink_rel_lum(c):
+    """WCAG 相对亮度（↔ InkFit.relLum），c = (r, g, b)"""
+    def ch(v):
+        x = v / 255.0
+        return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2])
+
+
+def ink_ratio(a, b):
+    la, lb = ink_rel_lum(a), ink_rel_lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
 def ink_text_color(bg, fg):
-    if abs(int(_lum(fg)) - int(_lum(bg))) >= 100:
-        return fg
-    return INK_BLACK if _lum(bg) >= 128 else INK_WHITE
+    """↔ InkFit.textColor：原字色对比度 ≥4.5:1 照用，否则近黑/白里挑对比度高的"""
+    if ink_ratio(fg, bg) >= INK_MIN_RATIO:
+        return tuple(fg)
+    return INK_BLACK if ink_ratio(INK_BLACK, bg) >= ink_ratio(INK_WHITE, bg) else INK_WHITE

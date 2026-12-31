@@ -206,4 +206,17 @@ class OcrCoreMirrorTest {
                 OcrLayout.inTarget(it.getString("text"), it.getString("from"), it.getString("to")))
         }
     }
+
+    /** 译文字色和 Python 一致，并且和底色对比度都不低于 4.5:1（WCAG 正文标准） */
+    @Test
+    fun inkTextColorMatchesPython() {
+        val cs = exp.getJSONArray("ink_color")
+        fun rgb(a: JSONArray) = (0xFF shl 24) or (a.getInt(0) shl 16) or (a.getInt(1) shl 8) or a.getInt(2)
+        for (k in 0 until cs.length()) {
+            val c = cs.getJSONObject(k)
+            val got = InkFit.textColor(rgb(c.getJSONArray("bg")), rgb(c.getJSONArray("fg")))
+            assertEquals("字色第 $k 组", rgb(c.getJSONArray("out")), got)
+            assertTrue("字色第 $k 组对比度 ${InkFit.ratio(got, rgb(c.getJSONArray("bg")))}", InkFit.ratio(got, rgb(c.getJSONArray("bg"))) >= InkFit.MIN_RATIO)
+        }
+    }
 }

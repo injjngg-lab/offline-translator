@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -68,7 +69,7 @@ import kotlin.math.max
  * [onCapture]：“拍下来细看”——把最近认字那一帧交给照片模式（已翻过的直接出）。
  */
 @Composable
-fun LiveCameraView(live: LiveSession, onClose: () -> Unit, onCapture: (Bitmap) -> Unit, modifier: Modifier = Modifier) {
+fun LiveCameraView(live: LiveSession, onClose: () -> Unit, onCapture: (Bitmap) -> Unit, onSave: () -> Unit = {}, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val previewView = remember {
@@ -156,6 +157,7 @@ fun LiveCameraView(live: LiveSession, onClose: () -> Unit, onCapture: (Bitmap) -
             if (live.frozen) BarAction(Icons.Filled.PlayArrow, tr("继续")) { live.unfreeze() }
             else BarAction(Icons.Filled.Pause, tr("定住")) { if (live.frame != null) live.frozen = true }
             BarAction(Icons.Filled.PhotoCamera, tr("拍下来细看")) { live.frame?.let(onCapture) }
+            BarAction(Icons.Filled.Download, tr("保存图片")) { if (live.frame != null) onSave() }
         }
     }
 }

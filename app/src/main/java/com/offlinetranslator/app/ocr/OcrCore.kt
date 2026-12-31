@@ -62,7 +62,7 @@ data class OcrLine(val quad: Quad, val text: String, val score: Float,
  */
 object InkFit {
     const val WHITE = 0xFFFFFFFF.toInt()
-    const val BLACK = 0xFF111111.toInt()
+    const val BLACK = 0xFF000000.toInt()
     /** 笔画和背景亮度至少差这么多才算找到字（0–255）；再淡的不收紧，免得把框缩没了 */
     const val MIN_CONTRAST = 40
     /** 上下左右各留的边距：笔画高度的这个比例（再加 1 像素） */
@@ -73,11 +73,16 @@ object InkFit {
 
     fun lum(c: Int): Int = (((c shr 16) and 0xFF) * 299 + ((c shr 8) and 0xFF) * 587 + (c and 0xFF) * 114) / 1000
 
-    private fun median(v: IntArray, n: Int): Int {
-        val a = v.copyOf(n)
-        a.sort()
-        return a[n / 2]
+    /** 0–255 的值排序后第 [k] 个（从 0 数）：数直方图，不排序（12-31：每行 160→约 40 微秒，结果和排序完全一样） */
+    private fun kth(v: IntArray, n: Int, k: Int): Int {
+        val hist = IntArray(256)
+        for (i in 0 until n) hist[v[i].coerceIn(0, 255)]++
+        var c = 0
+        for (x in 0..255) { c += hist[x]; if (c > k) return x }
+        return 255
     }
+
+    private fun median(v: IntArray, n: Int): Int = kth(v, n, n / 2)
 
     /** 各通道分别取中位数 */
     private fun medianColor(px: IntArray, idx: IntArray, n: Int): Int {
@@ -98,8 +103,7 @@ object InkFit {
         for (y in 1 until h - 1) { border[nb++] = y * w; border[nb++] = y * w + w - 1 }
         val bl = median(IntArray(nb) { l[border[it]] }, nb)
         val dev = IntArray(n) { abs(l[it] - bl) }
-        val sorted = dev.copyOf().also { it.sort() }
-        val p95 = sorted[min(n - 1, n * 95 / 100)]
+        val p95 = kth(dev, n, min(n - 1, n * 95 / 100))
         if (p95 < MIN_CONTRAST) return null
         val thr = max(MIN_CONTRAST, p95 / 2)
         val rows = IntArray(h)
@@ -137,12 +141,28 @@ object InkFit {
         return Quad(listOf(at(f.left, f.top), at(f.right, f.top), at(f.right, f.bottom), at(f.left, f.bottom)))
     }
 
+    /** 网页无障碍标准（WCAG 2.x）的对比度门槛：正文至少 4.5:1 */
+    const val MIN_RATIO = 4.5
+
+    /** WCAG 相对亮度（0–1）：各通道先换回线性光再加权 */
+    fun relLum(c: Int): Double {
+        fun ch(v: Int): Double { val x = v / 255.0; return if (x <= 0.04045) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }
+        return 0.2126 * ch((c shr 16) and 0xFF) + 0.7152 * ch((c shr 8) and 0xFF) + 0.0722 * ch(c and 0xFF)
+    }
+
+    /** 两种颜色的 WCAG 对比度（1–21） */
+    fun ratio(a: Int, b: Int): Double {
+        val la = relLum(a); val lb = relLum(b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    }
+
     /**
-     * 底框上写字用什么颜色：原图字色和背景色对比够大（亮度差 ≥ 100）就照原样，否则按背景深浅用近黑或白。
+     * 底框上写字用什么颜色（12-31 用户担心“底色取原图色彩会不会译文不明显”）：原图字色和底色对比度 ≥ 4.5:1（WCAG 正文标准）
+     * 就照原样（红字标题还是红字），否则在近黑、白里挑对比度高的那个——任何底色下纯黑、白至少有一个 ≥ 4.58:1。
      */
     fun textColor(bg: Int, fg: Int): Int = when {
-        abs(lum(fg) - lum(bg)) >= 100 -> fg
-        lum(bg) >= 128 -> BLACK
+        ratio(fg, bg) >= MIN_RATIO -> fg
+        ratio(BLACK, bg) >= ratio(WHITE, bg) -> BLACK
         else -> WHITE
     }
 }

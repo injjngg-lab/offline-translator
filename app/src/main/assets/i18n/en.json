@@ -1394,5 +1394,9 @@
  "语音识别：乌尔都语（IndicConformer）": "Speech recognition: Urdu (IndicConformer)",
  "朗读：波斯语（Meta MMS）": "Read aloud: Persian (Meta MMS)",
  "朗读：孟加拉语（Meta MMS）": "Read aloud: Bengali (Meta MMS)",
- "朗读：乌尔都语（Meta MMS）": "Read aloud: Urdu (Meta MMS)"
+ "朗读：乌尔都语（Meta MMS）": "Read aloud: Urdu (Meta MMS)",
+ "保存图片": "Save image",
+ "图片生成失败，请重试": "Couldn't create the image. Please try again.",
+ "已保存到相册（图片/OfflineTranslator）": "Saved to Gallery (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "Couldn't save. Tap \"Share\" to send it to yourself instead."
 }

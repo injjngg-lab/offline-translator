@@ -1394,5 +1394,9 @@
  "语音识别：乌尔都语（IndicConformer）": "음성 인식: 우르두어 (IndicConformer)",
  "朗读：波斯语（Meta MMS）": "읽어 주기: 페르시아어(Meta MMS)",
  "朗读：孟加拉语（Meta MMS）": "읽어 주기: 벵골어(Meta MMS)",
- "朗读：乌尔都语（Meta MMS）": "읽어 주기: 우르두어(Meta MMS)"
+ "朗读：乌尔都语（Meta MMS）": "읽어 주기: 우르두어(Meta MMS)",
+ "保存图片": "이미지 저장",
+ "图片生成失败，请重试": "이미지를 만들지 못했습니다. 다시 시도해 주세요.",
+ "已保存到相册（图片/OfflineTranslator）": "앨범에 저장했습니다(Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "저장하지 못했습니다. '공유'를 눌러 자신에게 보내 저장할 수 있습니다."
 }

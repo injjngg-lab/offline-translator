@@ -1394,5 +1394,9 @@
  "语音识别：乌尔都语（IndicConformer）": "Nhận dạng giọng nói: tiếng Urdu (IndicConformer)",
  "朗读：波斯语（Meta MMS）": "Đọc to: tiếng Ba Tư (Meta MMS)",
  "朗读：孟加拉语（Meta MMS）": "Đọc to: tiếng Bengal (Meta MMS)",
- "朗读：乌尔都语（Meta MMS）": "Đọc to: tiếng Urdu (Meta MMS)"
+ "朗读：乌尔都语（Meta MMS）": "Đọc to: tiếng Urdu (Meta MMS)",
+ "保存图片": "Lưu ảnh",
+ "图片生成失败，请重试": "Không tạo được ảnh, vui lòng thử lại",
+ "已保存到相册（图片/OfflineTranslator）": "Đã lưu vào thư viện ảnh (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "Lưu không thành công, hãy bấm \"Chia sẻ\" để gửi cho chính mình"
 }
