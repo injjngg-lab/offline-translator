@@ -77,7 +77,11 @@ case "${GITHUB_REF_NAME:-}" in claude/project-thread-v3ymza|main) [ "${LONG_MIN:
 run_one() {
   local target="$1" extra=()
   [[ "$target" == LongRunPowerDeviceTest* ]] && extra=(-e minutes "${LONG_MIN:-0}")
-  adb shell am instrument -w -r "${extra[@]}" -e class "$PKG.$target" $PKG.test/androidx.test.runner.AndroidJUnitRunner > one-run.txt
+  # 联网打开真实网页的测试给上限，卡住了不拖垮整轮（超时算没过，日志照样收）
+  local lim=()
+  [[ "$target" == ScreenMenuWebTest* ]] && lim=(timeout 1500)
+  "${lim[@]}" adb shell am instrument -w -r "${extra[@]}" -e class "$PKG.$target" $PKG.test/androidx.test.runner.AndroidJUnitRunner > one-run.txt
+  [ ${#lim[@]} -gt 0 ] && [ -z "$(grep -E '^OK \(|FAILURES' one-run.txt)" ] && { echo "FAILURES!!! $target 超时（25 分钟）" >> one-run.txt; adb shell am force-stop $PKG; }
   tee -a device-test.txt < one-run.txt
   # 整类跑的，没过就整类重跑（类里的测试可能按顺序互相依赖）；OnDeviceTest 本来就是一项一个进程，只重跑那一项
   if [ -n "$(python3 tests/ci/instr_failed.py one-run.txt "$target")" ]; then echo "$target" >> device-failed.txt; fi
@@ -157,6 +161,9 @@ run_class LexiconDeviceTest
 run_class DiagCaptureDeviceTest
 # 排查清单第十节 M2/M8：麦克风断了/被静音自动接着听、界面明说暂时听不到；连续对话很久没人说话自动暂停、点一下继续
 run_class MicInterruptDeviceTest
+# 屏幕翻译（R121，D-002ST）：别的 App 的英文菜单上盖译文、滚动跟着走、点穿、静止不耗电、关掉撤干净
+run_class ScreenTranslateDeviceTest
+# ScreenMenuWebTest（真实在线菜单网页）不在这里跑：开真实网页时模拟器会整台掉线，拖垮整轮。单独在 screen-menus.yml 跑
 fi
 # 取回界面截图
 mkdir -p shots
@@ -169,6 +176,10 @@ adb exec-out run-as $PKG cat files/ci/perf-power.json > got.json 2>/dev/null || 
 [ -s got.json ] && mv got.json perf-power.json; rm -f got.json
 adb exec-out run-as $PKG cat files/ci/perf-longrun.json > got.json 2>/dev/null || true
 [ -s got.json ] && mv got.json perf-longrun.json; rm -f got.json
+adb exec-out run-as $PKG cat files/ci/screen-translate.json > got.json 2>/dev/null || true
+[ -s got.json ] && mv got.json screen-translate.json; rm -f got.json
+adb exec-out run-as $PKG cat files/ci/screen-menus.json > got.json 2>/dev/null || true
+[ -s got.json ] && mv got.json screen-menus.json; rm -f got.json
 adb exec-out run-as $PKG cat files/ci/selftest.json > got.json 2>/dev/null || true
 [ -s got.json ] && mv got.json selftest.json; rm -f got.json
 adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I EarDbg:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt

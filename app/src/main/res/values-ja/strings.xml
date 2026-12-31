@@ -12,4 +12,6 @@
     <string name="widget_listen">会話を開始</string>
     <string name="widget_type">入力</string>
     <string name="share_av_label">録音・動画を翻訳</string>
+    <string name="screen_translate_label">画面翻訳</string>
+    <string name="screen_translate_desc">ほかのアプリの外国語の上に訳文をその場で重ねて表示し、スクロールにも追従します。タップの邪魔はしません。画面翻訳をオンにしている間だけ画面を読み取り、すべて端末内で処理してアップロードしません。パスワード欄は読み取りません。</string>
 </resources>

@@ -154,6 +154,40 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- 屏幕翻译（R121）：无障碍服务读别的 App 屏幕上的文字和位置，在原位盖译文；只在用户打开屏幕翻译时收事件 -->
+        <service
+            android:name=".screen.ScreenTranslateService"
+            android:exported="true"
+            android:label="@string/screen_translate_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/screen_translate_service" />
+        </service>
+        <!-- 屏幕翻译下拉快捷开关和通知栏按钮（R121，用户 12-31 同意） -->
+        <service
+            android:name=".screen.ScreenTile"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_translate"
+            android:label="@string/screen_translate_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+        <receiver
+            android:name=".screen.ScreenActionReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".screen.ScreenGuideActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OfflineTranslator" />
         <service
             android:name=".model.DownloadService"
             android:exported="false"

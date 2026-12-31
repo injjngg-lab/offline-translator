@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- 只在调试包里（测试包的页面会跑在另一个进程，测试拿不到它，所以放这里）。
+             屏幕翻译整机测试（R121）用的“别的 App”页面：可滚动的英文菜单，每行一个按钮 -->
+        <activity
+            android:name="com.offlinetranslator.app.ScreenTestActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <!-- 屏幕翻译真实在线菜单测试（R121）：WebView 打开公开菜单网页。exported 只为测试能用 am start 打开（只在调试包里）；
+             单独进程，像真实使用时“别的 App”一样不和屏幕翻译服务抢同一个主线程 -->
+        <activity
+            android:name="com.offlinetranslator.app.WebMenuActivity"
+            android:exported="true"
+            android:process=":web"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+    </application>
+</manifest>

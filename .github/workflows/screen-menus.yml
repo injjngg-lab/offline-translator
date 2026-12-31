@@ -1,0 +1,68 @@
+name: 屏幕翻译·真实在线菜单网页测试
+
+# D-002ST：真实菜单网页测试（ScreenMenuWebTest）单独跑，不放进“打包与测试”的模拟器主流程。
+# 原因：12-30 两轮在主流程里跑，开到真实网页时模拟器整台掉线（adb device offline），后面的整机测试和出包全被拖住两小时。
+# 这里单独开一台模拟器只跑它；翻译用假的，不需要模型。logcat 边跑边写文件，模拟器死了也知道卡在哪一页。
+on:
+  workflow_dispatch:
+  push:
+    branches: [ 'claude/project-thread-h4fv0d' ]
+    paths:
+      - 'app/src/main/java/com/offlinetranslator/app/screen/**'
+      - 'app/src/androidTest/java/com/offlinetranslator/app/ScreenMenuWebTest.kt'
+      - 'app/src/debug/**'
+      - '.github/workflows/screen-menus.yml'
+
+concurrency:
+  group: screen-menus-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  menus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: 清理磁盘空间
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 启用 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: 缓存第三方依赖
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/jniLibs
+            app/src/main/cpp/llama.cpp
+          key: deps-${{ hashFiles('scripts/fetch-deps.sh') }}
+      - run: ./scripts/fetch-deps.sh
+      - name: 编译模拟器版（x86_64）
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=x86_64
+      - name: 在模拟器上只跑真实菜单网页测试
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 6144M
+          disk-size: 8G
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: ./tests/ci/run_screen_menus.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-menus-log
+          path: |
+            menus-test.txt
+            menus-log.txt
+            screen-menus.json

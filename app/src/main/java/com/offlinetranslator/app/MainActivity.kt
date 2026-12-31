@@ -269,6 +269,7 @@ class MainActivity : ComponentActivity() {
                             onLaunchConsumed = { pendingLaunch = null },
                             onOpenFile = { app.controller.stopListening(); fileUri = null; screen = Screen.FILE },
                             onOpenCaption = { app.controller.stopListening(); openCaption() },
+                            onOpenScreen = { openScreenTranslate() },
                             onPairReady = { a, b ->
                                 // 自动下载不走移动数据（等连上 Wi‑Fi 再进对话页时下；拍照页、旁听页里也能手动点下载）
                                 app.downloads.autoStart(
@@ -358,6 +359,22 @@ class MainActivity : ComponentActivity() {
     }
 
     /** R55 V1：一键开视频实时字幕（悬浮窗） */
+    /** 屏幕翻译（R121）：开着就关；没开时无障碍开关已打开就直接开始，没打开就进引导页（打开后自动开始） */
+    private fun openScreenTranslate() {
+        val st = com.offlinetranslator.app.screen.ScreenTranslate
+        if (st.state.value.active) {
+            st.stop()
+            android.widget.Toast.makeText(this, tr("屏幕翻译已关闭"), android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        when (st.start(this)) {
+            com.offlinetranslator.app.screen.ScreenTranslate.StartResult.STARTED ->
+                android.widget.Toast.makeText(this, tr("屏幕翻译已打开，去别的 App 看看吧"), android.widget.Toast.LENGTH_LONG).show()
+            com.offlinetranslator.app.screen.ScreenTranslate.StartResult.NEED_SERVICE ->
+                com.offlinetranslator.app.screen.ScreenGuideActivity.start(this)
+        }
+    }
+
     private fun openCaption() {
         val app = application as TranslatorApp
         val toast = { t: String -> android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show() }

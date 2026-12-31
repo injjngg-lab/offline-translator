@@ -15,6 +15,8 @@ class TranslatorApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 调试包里屏幕翻译测试的网页页面跑在单独的 ":web" 进程（像“别的 App”），那里什么都不用初始化，免得两个进程抢着写设置和记录
+        if (android.os.Build.VERSION.SDK_INT >= 28 && Application.getProcessName().endsWith(":web")) return
         com.offlinetranslator.app.diag.CrashLog.install(this)
         com.offlinetranslator.app.diag.DiagJournal.init(this)
         com.offlinetranslator.app.diag.RawAudio.init(java.io.File(cacheDir, com.offlinetranslator.app.diag.RawAudio.DIR))
