@@ -14,13 +14,14 @@
 # ru-big1（12-27，俄语线 D-002R）：俄↔中 每方向成人约 5400、普通 5500（字幕对照 + 原创，含撞车句）全量，比 App 快速档普通句的 VoxNexus 原版和标准档成人句的混元 1.8B；7B 去审查版另排固定子集。
 # q40-1（12-31，中译英地道线）：用户问“混元不能再快点吗”→ 本机 Q4_K_M 转 Q4_0 每句 979→549 毫秒（x86 4 核，250 句），译文 202/250 有字面差别、粗看不分好坏。
 #   这里用官方高精度版转 Q4_0，和现用 Q4_K_M 在重点方向固定小子集上比 chrF/COMET（成人、普通各约 500 句/方向），不差才考虑换。
-# q40-2（12-31，用户选“把混元换成 Q4_0”后补测）：q40-1 没比的方向（老挝、印地、俄 ↔ 中），同一做法（官方 Q8_0 转 Q4_0），固定小子集。
-models=hy18 hy18q40
+# q40-3（12-31，用户要排查 Q4_0 亲密句变差）：同一批句子比 Q4_K_M（App 之前）/ Q4_0（直接转）/ x 输出层留 Q8_0 / i 校准语料 imatrix / ix 两样都加，
+# 十三个方向（q40-1 的十个 + 老挝、印地、俄 ↔ 中），固定小子集。
+models=hy18 hy18q40 hy18q40x hy18q40i hy18q40ix
 subset=fixed
-shards=12
+shards=10
 shards7=6
 shards_vnx=6
-dirs=lo-zh,zh-lo,hi-zh,zh-hi,ru-zh,zh-ru
+dirs=en-zh,zh-en,ja-zh,zh-ja,ko-zh,zh-ko,th-zh,zh-th,vi-zh,zh-vi,lo-zh,zh-lo,hi-zh,zh-hi,ru-zh,zh-ru
 pick=
 comet=1
-tag=q40-2
+tag=q40-3

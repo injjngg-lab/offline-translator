@@ -1135,7 +1135,7 @@ object ModelCatalog {
      */
     fun mtPackFor(tier: QualityTier, url: String): ModelPack = when (tier) {
         QualityTier.STANDARD -> ModelPack(
-            MT_ID, trKey("离线翻译（腾讯混元 Hy-MT3-1.8B）"), 1110,
+            MT_ID, trKey("离线翻译（腾讯混元 Hy-MT3-1.8B）"), 1080,
             listOf(RemoteFile(url, false, "hy-mt3-1.8b.gguf")),
             noteZh = trKey("也可以在电脑上下载 GGUF 文件后，用“从手机导入”放进来"),
         )
