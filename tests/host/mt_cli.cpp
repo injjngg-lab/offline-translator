@@ -46,6 +46,8 @@ int main(int argc, char **argv) {
     if (const char *v = std::getenv("MT_LEGACY_TEMPLATE"); v && *v == '1') e.set_legacy_template(true);
     // MT_RAW_PROMPT=1：提示词原样喂（候选模型的角色记号不是 llama.cpp 认得的那几家时，自己按模型卡拼）
     if (const char *v = std::getenv("MT_RAW_PROMPT"); v && *v == '1') e.set_raw_prompt(true);
+    // MT_NO_BOS=1：分词时不加模型自带的开头记号（D-001MC 核对 MiLMMT 用）
+    if (const char *v = std::getenv("MT_NO_BOS"); v && *v == '1') e.set_add_special(false);
     // MT_TEMP=0：贪心解码（对照混元推荐的采样参数 temperature 0.7 / top_k 20 / top_p 0.6）
     if (const char *v = std::getenv("MT_TEMP"); v && *v) e.set_sampling(std::stof(v), 20, 0.6f);
     // MT_SLOTS=1：只留一份提示词缓存（对照按方向留两份的效果）

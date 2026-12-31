@@ -1,0 +1,62 @@
+{
+ "lang": "bn",
+ "total": 1961,
+ "hours": 5.15,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 911,
+   "minutes": 201.1,
+   "styles": {
+    "read": 911
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 911
+   },
+   "accents": 0,
+   "with_zh": 908,
+   "with_en": 911
+  },
+  "commonvoice": {
+   "n": 450,
+   "minutes": 47.4,
+   "styles": {
+    "read": 450
+   },
+   "speakers": 409,
+   "genders": {
+    "male": 31,
+    "?": 417,
+    "female": 2
+   },
+   "accents": 28,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "bengaliai": {
+   "n": 600,
+   "minutes": 60.3,
+   "styles": {
+    "spontaneous": 600
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 600
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "commonvoice": "fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）",
+  "bengaliai": "arif11/Bengali_AI_Speech — Bengali.AI 竞赛集验证部分（众包录音，含口语对白式句子，人工审核）"
+ }
+}

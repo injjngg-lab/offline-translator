@@ -263,7 +263,28 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     // 识别可能和翻译同时跑：大编码器最多 4 线程，小转写器最多 2 线程（按模型分，见 SpeechRecognizer.threadsFor）
     private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { SpeechRecognizer.threadCap(settings.threads) }
-        .apply { enAsrMode = { settings.enAsrMode }; enNoisyFast = { settings.enNoisyFast }; enIndianAccent = { settings.enIndianAccent }; inputGain = { capture?.takeIf { it.isRunning }?.inputBoost ?: 1f }; inputSnrRaw = { capture?.takeIf { it.isRunning }?.segmentSnrRaw ?: Float.NaN } }
+        .apply { enAsrMode = { settings.enAsrMode }; enNoisyFast = { ModelCatalog.NOISY_OFF_EN_NANO && !settings.noisyMode }; noisyMode = { settings.noisyMode }; enIndianAccent = { settings.enIndianAccent }; inputGain = { capture?.takeIf { it.isRunning }?.inputBoost ?: 1f }; inputSnrRaw = { capture?.takeIf { it.isRunning }?.segmentSnrRaw ?: Float.NaN } }
+    init { ModelCatalog.noisyMode = settings.noisyMode }
+
+    /**
+     * 对话页“嘈杂环境”开关（R125）：存设置、更新下载清单/内存保留用的标记，再把开关要用的抗噪模型先加载好（第一句不用等）。
+     * 模型还没下载时这一句照常自动选，返回 false（界面提示“正在下载”）；下载在对话页 onPairReady 里按 Wi‑Fi 规则自动开始。
+     */
+    fun setNoisyMode(on: Boolean): Boolean {
+        settings.noisyMode = on
+        ModelCatalog.noisyMode = on
+        val ready = !on || langsInUse().all { l -> com.offlinetranslator.app.lang.Langs.of(l).noisyAsrPacks(settings.qualityTier).let { it.isEmpty() || ModelCatalog.noisyModePackFor(l, settings.qualityTier, models::isInstalled) != null } }
+        if (missingPacks().isEmpty()) scope.launch(Dispatchers.Default) {
+            if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang, canTell())
+            else langsInUse().forEach { recognizer.preload(it, draft = false) }
+            if (!on) recognizer.retainOnly(langsInUse())   // 关掉后放掉只为开关加载的大号模型
+        }
+        return ready
+    }
+
+    /** 测试用：这段录音这种语言现在正式识别会选哪个模型 */
+    internal fun finalAsrPackId(lang: Lang, samples: FloatArray): String = recognizer.finalPackIdFor(lang, samples)
+
     // 高质量档内存不足、模型缺失时会退回 1.8B，并通过 notice 告诉用户
     private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
     private val appContext: Context = context.applicationContext
@@ -1809,6 +1830,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         else if (telling) recognizer.recognizeDraftEither(settings.myLang, settings.partnerLang, samples, autoHint(), { n -> fresh = n }) { draftAlive(epoch, halt) } ?: return
         else if (settings.qualityTier == QualityTier.HIGH) return   // 自动判断语种要用正式模型，高质量档太慢，不出草稿
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint(), draft = true)
+        capture?.draftHeard(!SpeechRecognizer.isUnclear(raw))
         // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
         draftStats[epoch]?.model = if (side != null || telling) recognizer.lastDraftModel else recognizer.lastModel
         // 发热方案 A（D-009S）：吵时英语草稿只有 Nano 核过的那截拿去翻，小模型补的尾巴只显示（按了哪边说话时才有；两边自动判断时照旧整段翻）

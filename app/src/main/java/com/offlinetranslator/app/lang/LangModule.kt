@@ -76,6 +76,13 @@ interface LangModule {
     fun draftAsrPack(): ModelPack? = null
 
     /**
+     * 对话页“嘈杂环境”开关打开时（R125），本语言正式识别（定稿）改用的抗噪模型；null = 开关对本语言不换模型（照常按噪声自动选）。
+     * 只填实测过“吵时明显更准、安静时不更差”的模型（数字写在各模块里），按优先顺序排：公共代码取第一个已下载、这台手机用得了的
+     * （大号 Cohere 加载崩过就跳过）；一个都用不了时照常自动选，不会没模型可用。空 = 开关对本语言不换模型。草稿仍用快模型。
+     */
+    fun noisyAsrPacks(tier: QualityTier): List<ModelPack> = emptyList()
+
+    /**
      * 自动模式用 Whisper 判断语种时，Whisper 会给这种语言标的代码（自己的代码 + 常被标成的近亲语种，如乌尔都语常被标成 hi）；
      * null = 用公共表（SpeechRecognizer.whisperFamily / pickLangWhisper）。填了就表示 SenseVoice 不认这种语言、要靠 Whisper 判断，
      * 选了它会一起下载 Whisper 语种判断模型（ModelCatalog.WHISPER_LID_LANGS）。
@@ -87,6 +94,13 @@ interface LangModule {
      * （和中→印地同一规则）。选了这种语言会一起下载 MiLMMT。没下载或内存紧张时照旧用混元。
      */
     val milmmtWithZh: Boolean get() = false
+
+    /**
+     * 混元词表里这种文字切得碎：同样意思的译文，词元数是中文字数的 2.5 倍以上（老挝、印地按字节切约 5～7 倍）。
+     * 是的话，中/日/韩译成这种语言时生成上限按字数 × 8、长句先切到 50 字以内再分块翻（GenBudget），免得后半句被截掉。
+     * 12-30 全面核对模型调用：孟加拉 2.91、乌尔都 2.52 倍（原来按 × 3 给，长句会丢结尾）；波斯 1.78 倍不用。
+     */
+    val hyFragmentedScript: Boolean get() = false
 
     /** Cohere Transcribe 系识别模型的 language 参数（本语言在它支持的语言里、又选了它时填）；null = 公共表 */
     val cohereLang: String? get() = null

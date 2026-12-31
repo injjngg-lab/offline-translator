@@ -286,6 +286,11 @@ void TranslatorEngine::clear_all_slots() {
 // legacy_template_=true 时完全按旧做法（只给 tests/host/mt_cli 做新旧对比用，App 不开）。
 static bool contains(const std::string &s, const char *x) { return s.find(x) != std::string::npos; }
 
+bool TranslatorEngine::raw_content_template() const {
+    return !tmpl_.empty() && tmpl_.find('<') == std::string::npos
+        && (contains(tmpl_, "message.content") || contains(tmpl_, "message['content']")) && !contains(tmpl_, "role");
+}
+
 std::string TranslatorEngine::formatted_prompt(const std::string &user) const {
     if (raw_prompt_) return user;
     if (!legacy_template_ && !tmpl_.empty()) {
@@ -293,10 +298,7 @@ std::string TranslatorEngine::formatted_prompt(const std::string &user) const {
             && contains(tmpl_, "hy_place▁holder▁no▁2")) {
             return "<｜hy_begin▁of▁sentence｜><｜hy_User｜>" + user + "<｜hy_Assistant｜>";
         }
-        if (tmpl_.find('<') == std::string::npos && (contains(tmpl_, "message.content") || contains(tmpl_, "message['content']"))
-            && !contains(tmpl_, "role")) {
-            return user;   // 模板只是原样输出内容（MiLMMT）：提示词直接喂
-        }
+        if (raw_content_template()) return user;   // 模板只是原样输出内容（MiLMMT）：提示词直接喂
     }
     llama_chat_message msg{"user", user.c_str()};
     const char *names[] = {tmpl_.empty() ? nullptr : tmpl_.c_str(), legacy_template_ ? "hunyuan-dense" : nullptr};
@@ -338,13 +340,13 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     cancel_ = false;
 
     const std::string prompt = formatted_prompt(user_prompt);
-    const int n_prompt = -llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), nullptr, 0, true, true);
+    const int n_prompt = -llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), nullptr, 0, add_bos(), true);
     if (n_prompt <= 0 || n_prompt + max_tokens > n_ctx_) {
         LOGE("prompt too long: %d tokens", n_prompt);
         return "";
     }
     std::vector<llama_token> tokens(n_prompt);
-    llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), tokens.data(), n_prompt, true, true);
+    llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), tokens.data(), n_prompt, add_bos(), true);
 
     // 复用留在 KV 缓存里的公共前缀（聊天模板 + “将以下文本翻译为…”说明，同方向每句都一样；D-011 前成人语境还多一段语气引导），
     // 只计算后面不同的部分：短句的提示词有一大半是这段固定前缀，7B 读提示词的时间能省一半以上。
@@ -706,7 +708,7 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
     std::vector<llama_token> dprompt, dseq, dguess;
     if (draft_text_) {
         auto d0 = clk::now();
-        dprompt = tokenize_text(draft_vocab_, draft_owner_->formatted_prompt(user_prompt), true, true);
+        dprompt = tokenize_text(draft_vocab_, draft_owner_->formatted_prompt(user_prompt), draft_owner_->add_bos(), true);
         if (dprompt.empty()) draft_ok = false;
         stats_.draft_ms += ms(d0, clk::now());
     }

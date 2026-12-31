@@ -529,7 +529,9 @@ def cmd_mt(a):
         sys.path.insert(0, str(ROOT / "tests/adult_dialogue"))
         import app_route
         runner = app_route.VnxRunner(a.vnx_cli, a.vnx_base, a.vnx_adult or None, a.threads)
-        elig = [i for i, j in enumerate(jobs) if not j[1] and app_route.eligible(lang, j[4], j[5])]
+        # App 先试小模型（Translators.vnxTranslate），没给出译文才 pick 到 MiLMMT/混元：12-30 波斯、乌尔都↔中两边都在路由里，
+        # 所以交 MiLMMT 的片段（j[1]）也先试小模型（老挝、印地的方向不在 VNX_DIRECTIONS，结果不变）
+        elig = [i for i, j in enumerate(jobs) if app_route.eligible(lang, j[4], j[5])]
         for i, (y, ms) in zip(elig, runner.translate([(jobs[i][3], lang, jobs[i][4], jobs[i][5]) for i in elig])):
             tried[i] = ms
             if y is not None:

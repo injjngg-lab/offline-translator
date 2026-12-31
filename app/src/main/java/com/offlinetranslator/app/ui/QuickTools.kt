@@ -103,11 +103,12 @@ internal fun ToolRow(extra: (@Composable () -> Unit)? = null) {
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (tools != null) {
+        // 两两成组：放得下排成一行；窄屏（或外语长字）放不下时整组换行，排成整齐的两行两个，不会剩一个孤零零掉到下一行
+        if (tools != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ToolChip(Icons.Filled.Keyboard, tr("打字翻译"), tools.onType)
             ToolChip(Icons.Filled.Bookmarks, tr("常用句"), tools.onPhrases)
         }
-        extra?.invoke()
+        if (extra != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
     }
 }
 
