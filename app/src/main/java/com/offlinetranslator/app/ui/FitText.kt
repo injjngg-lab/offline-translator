@@ -116,11 +116,34 @@ private class FitPolicy(
     private fun fitLines(c: Constraints, lines: Int): TextLayoutResult {
         var scale = 1f
         var r = lay(c, scale, lines)
-        while (r.hasVisualOverflow && scale > minScale + 0.001f) {
+        while ((r.hasVisualOverflow || breaksWord(r)) && scale > minScale + 0.001f) {
             scale = (scale - 0.05f).coerceAtLeast(minScale)
             r = lay(c, scale, lines)
         }
         return r
+    }
+
+    /**
+     * 折行处把一个词从中间拆开了（“Удерживайт/е”“Einfü/gen”）：当成放不下，继续缩小。
+     * 只看用空格分词的文字（拉丁、西里尔、希腊、阿拉伯、天城文、孟加拉文）；中日泰老文本来就逐字折行。
+     */
+    private fun breaksWord(r: TextLayoutResult): Boolean {
+        if (r.lineCount < 2) return false
+        for (line in 0 until r.lineCount - 1) {
+            val end = r.getLineEnd(line, visibleEnd = false)
+            if (end <= 0 || end >= text.length) continue
+            if (spaced(text[end - 1]) && spaced(text[end])) return true
+        }
+        return false
+    }
+
+    private fun spaced(ch: Char): Boolean {
+        if (!Character.isLetter(ch)) return false
+        return when (Character.UnicodeScript.of(ch.code)) {
+            Character.UnicodeScript.LATIN, Character.UnicodeScript.CYRILLIC, Character.UnicodeScript.GREEK,
+            Character.UnicodeScript.ARABIC, Character.UnicodeScript.DEVANAGARI, Character.UnicodeScript.BENGALI -> true
+            else -> false
+        }
     }
 
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
@@ -141,4 +164,17 @@ private class FitPolicy(
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
         fit(Constraints(maxWidth = width)).size.height
+}
+
+/**
+ * 一组文字按原字号各自多宽（像素）。同一行几个按钮按这个比例分宽度，放不下时一起按同样比例缩小，
+ * 字号一致（12-31：以前“Type to translate”缩得比旁边“Phrases”小一号，参差不齐）。
+ */
+@Composable
+fun rememberTextWidths(texts: List<String>, fontSize: TextUnit, fontWeight: FontWeight? = null): List<Float> {
+    val m = rememberTextMeasurer()
+    val base = LocalTextStyle.current
+    return remember(texts, fontSize, fontWeight, base, m) {
+        texts.map { m.measure(AnnotatedString(it), base.copy(fontSize = fontSize, fontWeight = fontWeight), maxLines = 1).size.width.toFloat() }
+    }
 }

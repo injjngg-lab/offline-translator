@@ -107,8 +107,12 @@ internal fun ToolRow(extra: (@Composable () -> Unit)? = null) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (tools != null) {
-            ToolChip(Icons.Filled.Keyboard, tr("打字翻译"), tools.onType, Modifier.weight(1.35f, fill = false))
-            ToolChip(Icons.Filled.Bookmarks, tr("常用句"), tools.onPhrases, Modifier.weight(1f, fill = false))
+            // 两个按钮按各自字的长短分宽度，放不下时一起缩小，字一样大（图标+间隔+内边距约 46dp）
+            val labels = listOf(tr("打字翻译"), tr("常用句"))
+            val chrome = with(androidx.compose.ui.platform.LocalDensity.current) { 46.dp.toPx() }
+            val w = rememberTextWidths(labels, AppType.caption)
+            ToolChip(Icons.Filled.Keyboard, labels[0], tools.onType, Modifier.weight(w[0] + chrome, fill = false))
+            ToolChip(Icons.Filled.Bookmarks, labels[1], tools.onPhrases, Modifier.weight(w[1] + chrome, fill = false))
         }
         if (extra != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { extra() }
     }
@@ -176,8 +180,12 @@ internal fun TextInputDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SideChip(tr("我说 {0}", myLang.label), side == Side.ME, AppColors.Me, Modifier.weight(1f, fill = false)) { side = Side.ME; sideTouched = true }
-                    SideChip(tr("对方说 {0}", partnerLang.label), side == Side.PARTNER, AppColors.Partner, Modifier.weight(1f, fill = false)) { side = Side.PARTNER; sideTouched = true }
+                    // 按字长分宽，放不下两个一起缩小、字一样大
+                    val sl = listOf(tr("我说 {0}", myLang.label), tr("对方说 {0}", partnerLang.label))
+                    val sw = rememberTextWidths(sl, AppType.caption, FontWeight.SemiBold)
+                    val sp = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
+                    SideChip(sl[0], side == Side.ME, AppColors.Me, Modifier.weight(sw[0] + sp, fill = false)) { side = Side.ME; sideTouched = true }
+                    SideChip(sl[1], side == Side.PARTNER, AppColors.Partner, Modifier.weight(sw[1] + sp, fill = false)) { side = Side.PARTNER; sideTouched = true }
                 }
                 OutlinedTextField(
                     value = text, onValueChange = { changed(it) },
@@ -194,19 +202,23 @@ internal fun TextInputDialog(
         },
         // 三个按钮固定一行（12-31 用户：外语界面排版和中文不一致——以前英/日文“翻译”被挤到上面单独一行）；字长了先缩小，再不行按钮里折两行
         confirmButton = {
+            // 三个按钮按字的长短分宽度，放不下时一起缩小（字一样大），再不行折两行
+            val labels = listOf(tr("粘贴"), tr("取消"), tr("翻译"))
+            val px = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
+            val bw = rememberTextWidths(labels, androidx.compose.material3.MaterialTheme.typography.labelLarge.fontSize)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     val clip = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
                     if (!clip.isNullOrBlank()) changed(if (text.isBlank()) clip else text + clip)
-                }, Modifier.weight(1f, fill = false)) {
+                }, Modifier.weight(bw[0] + px + px * 0.85f, fill = false)) {
                     Icon(Icons.Filled.ContentPaste, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     FitText(tr("粘贴"), wrapLines = 2, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.weight(0.01f))
-                TextButton(onClick = onDismiss, Modifier.weight(1f, fill = false)) { FitText(tr("取消"), wrapLines = 2, textAlign = TextAlign.Center) }
-                TextButton(onClick = { onSend(side, text.trim()) }, Modifier.weight(1f, fill = false), enabled = text.isNotBlank()) {
+                TextButton(onClick = onDismiss, Modifier.weight(bw[1] + px, fill = false)) { FitText(tr("取消"), wrapLines = 2, textAlign = TextAlign.Center) }
+                TextButton(onClick = { onSend(side, text.trim()) }, Modifier.weight(bw[2] + px, fill = false), enabled = text.isNotBlank()) {
                     FitText(tr("翻译"), fontWeight = FontWeight.SemiBold, wrapLines = 2, textAlign = TextAlign.Center)
                 }
             }
