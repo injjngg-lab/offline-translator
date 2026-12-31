@@ -525,7 +525,7 @@
  "声纹模型下载失败（{0}），点这里重试": "Laden des Stimmprofil-Modells fehlgeschlagen ({0}), zum Wiederholen tippen",
  "区分说话人要先下载 {0} MB 声纹模型，点这里下载": "Sprechertrennung braucht ein {0}-MB-Modell, zum Laden tippen",
  "下载声纹模型": "Stimmprofil-Modell laden",
- "耳机同传": "Kopfhörer-Dolmetschen",
+ "耳机同传": "Dolmetschen",
  "耳机同传开：对方一边说，耳机里一边念译文，点按关闭": "Dolmetschen an: Übersetzung im Kopfhörer, während das Gegenüber spricht; zum Ausschalten tippen",
  "耳机同传开：戴上耳机后自动边听边念，点按关闭": "Dolmetschen an: startet mit Kopfhörern automatisch; zum Ausschalten tippen",
  "耳机同传关，点按打开": "Dolmetschen aus, zum Einschalten tippen",
