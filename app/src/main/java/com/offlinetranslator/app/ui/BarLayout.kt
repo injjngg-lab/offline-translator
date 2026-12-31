@@ -53,15 +53,19 @@ internal fun barSlots(width: Dp): Int =
     (((width + BAR_BUTTON_GAP).value / (BAR_BUTTON + BAR_BUTTON_GAP).value).toInt() - 1).coerceAtLeast(0)
 
 /**
- * 顶栏实际放哪些、按什么顺序（返回的集合按显示顺序排）：用户挑的按钮照用户排的顺序，放不下的从后面开始收进“更多”；
- * 正开着的模式一定放在最前面留着（不然找不到怎么退出），哪怕用户没挑它；旁听时“说话方式”“自己用/面对面”不起作用，不放。
+ * 顶栏实际放哪些、按什么顺序（返回的集合按显示顺序排）：用户挑的按钮照用户排的顺序，放不下的从后面开始收进“更多”。
+ * 各种模式下（自己用、面对面、旁听、耳机同传）按钮的个数和顺序都一样（用户 12-31：进同传后图标顺序变了还少一个）；
+ * 只有正开着的模式用户没挑、或排在放不下的位置时，才让它顶替最后一个能放的位置（不然找不到怎么退出），前面的按钮位置不动。
  */
 internal fun barItems(slots: Int, listenOn: Boolean, flip: Boolean, chosen: List<BarItem> = DEFAULT_BAR): Set<BarItem> {
-    val order = buildList {
-        if (listenOn) add(BarItem.LISTEN) else if (flip) add(BarItem.FLIP)
-        addAll(chosen.filter { !(listenOn && (it == BarItem.MODE || it == BarItem.FLIP)) })
-    }.distinct()
-    return order.take(slots).toCollection(LinkedHashSet())
+    val order = chosen.distinct()
+    val shown = order.take(slots).toMutableList()
+    val active = if (listenOn) BarItem.LISTEN else if (flip) BarItem.FLIP else null
+    if (active != null && active !in shown && slots > 0) {
+        if (shown.size >= slots) shown.removeAt(shown.size - 1)
+        shown.add(active)
+    }
+    return shown.toCollection(LinkedHashSet())
 }
 
 /**
