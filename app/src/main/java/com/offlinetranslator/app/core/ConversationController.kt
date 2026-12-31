@@ -115,6 +115,13 @@ data class Message(
     fun foldDraft(src: String, tr: String, ps: List<Para>): Message = if (src.isEmpty() && tr.isEmpty()) this
         else copy(source = SpeechHold.join(source, src, fromLang), translation = TurnWindow.joinTranslation(translation, tr, toLang),
             paras = copy(tailSource = "", tailTranslation = "").rawParas() + ps.ifEmpty { listOf(Para(src, tr)) })
+    /**
+     * 这一段另起一个气泡时：它的草稿原来挂在上一个气泡后面，整个搬过来当灰字，等准确版来换。
+     * 以前是先从上一个气泡收掉、过一会儿（标点、复用检查等做完）新气泡才有字，屏幕上这一段先整截没了再出来（D-009D，模拟器英文时间线 38.1 秒）。
+     */
+    fun takeDraft(src: String, tr: String, ps: List<Para>): Message =
+        if (src.isEmpty() || source.isNotEmpty() || translation.isNotEmpty()) this
+        else copy(source = src, translation = tr, paras = ps.takeIf { it.size > 1 }.orEmpty(), status = MsgStatus.TRANSLATING, draft = true, faint = 0)
     fun dropTail(): Message = if (tailSource.isEmpty() && tailTranslation.isEmpty()) this
         else copy(tailSource = "", tailTranslation = "", faint = 0, tailParas = emptyList())
 }
@@ -361,13 +368,19 @@ class ConversationController(context: Context, val settings: Settings, val model
         val voice: Deferred<FloatArray?>? = null,
         /** 按意思切出来的段（D-001D）：两侧多带的声音、起止时刻 */
         val smart: com.offlinetranslator.app.audio.SmartPiece? = null,
+        /** 排队时手指还按着（按住说话）：中间停多久都算同一轮 */
+        val held: Boolean = false,
+        /** 这段话说完的时刻（毫秒，nanoTime 口径）：切出来的时刻减去等的那段停顿 */
+        val endMs: Long = smart?.endMs ?: (queuedAt / 1_000_000 - (pause * 1000).toLong()),
+        /** 这段话开口的时刻，看和上一句隔了多久用（D-012D） */
+        val startMs: Long = smart?.startMs ?: (endMs - (samples.size - overlap) * 1000L / AudioCapture.SAMPLE_RATE),
     ) {
         /** 一口气说太久被硬切的（不是停顿切的，切口多在句中；D-008E 拼接再截）。收音记了切段原因（"force"）就按它认，没记时退回“停顿 0 秒” */
         val forcedCut: Boolean get() = !byStop && more.isEmpty() && smart == null &&
             (cuts.lastOrNull()?.get("cut")?.let { it == "force" } ?: (pause == 0f))
         /** 去掉开头重叠那截的同一段（按字写的语言不做文字去重，直接不要重叠） */
         fun stripped() = Segment(id, side, samples.copyOfRange(overlap.coerceIn(0, samples.size), samples.size), more, duringTts, byStop, stopTailMs,
-            queuedAt, parts, pause, epoch, cuts, 0, langGen, voice, smart)
+            queuedAt, parts, pause, epoch, cuts, 0, langGen, voice, smart, held, endMs, startMs)
     }
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
@@ -587,6 +600,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile private var earStartId = 0L
     /** 最近交去念的几段（时间毫秒、文字、语速），测试和诊断用 */
     val earLog = java.util.concurrent.CopyOnWriteArrayList<Triple<Long, String, Float>>()
+    /** 自动朗读交去念的文字（只在模拟器喂录音时记，测试用）：毫秒时刻、文字 */
+    val sayLog = java.util.concurrent.CopyOnWriteArrayList<Pair<Long, String>>()
 
     init {
         scope.launch {
@@ -742,6 +757,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             while (spokenRecent.isNotEmpty() && now - spokenRecent.first().first > SPOKEN_KEEP_NS) spokenRecent.removeFirst()
         }
         if (force) { speaker.enqueue(text, lang, settings.ttsSpeed); return }
+        // 模拟器测试（喂录音时）记下每次自动朗读交去念的文字，查对话模式有没有重复念 / 漏念
+        if (com.offlinetranslator.app.audio.AudioCapture.testFeed != null) sayLog.add(System.nanoTime() / 1_000_000 to text)
         // 落后时自动加快（D-006J）：按交出去时前面还排着多少算加快多少；底数（朗读语速）轮到念时再取，中途改了马上生效
         val now = System.nanoTime() / 1_000_000
         val back = readClock.backlog(now)
@@ -806,12 +823,15 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
-    /** 必须在 holdLock 里调用：按顺序念出压着的分句，并补存对话记录 */
-    private fun flushLocked(h: Hold) {
+    /**
+     * 必须在 holdLock 里调用：按顺序念出压着的分句，并补存对话记录。
+     * [takenBy] = 正要处理、会另起一个气泡的是第几段：它的草稿还挂在这个气泡后面，留给它识别完一次搬走（见 process，D-009D）
+     */
+    private fun flushLocked(h: Hold, takenBy: Int? = null) {
         if (h.committed.isNotEmpty() || h.chunks.isNotEmpty()) speechStartedId = h.msgId
         // 这一轮说完了（或下一段不并进来）：还接在后面的旧草稿收掉，免得留一截没人换的灰字
         val now = draftEpoch.get()
-        updateMessage(h.msgId) { if (DraftRules.staleOnRelease(it.tailEpoch, now)) it.dropTail() else it }
+        updateMessage(h.msgId) { if (DraftRules.staleOnRelease(it.tailEpoch, now, takenBy)) it.dropTail() else it }
         h.committed.forEach { speak(it, h.to, h.side, h.gen) }
         h.chunks.forEach { speak(it, h.to, h.side, h.gen) }
         h.committed.clear()
@@ -844,9 +864,9 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 新的一段话来了，取走压着的上一句（D-015 起在识别之前调用，好把前面几段的录音一起识别）：
      * 能合并（同一个人接着说的、期间没被打断、上一句已经译完、录音还留着）就返回 [Merge]，上一句压着的未定稿分句作废，
      * 由调用方把整轮重识别、重译；不能合并就把上一句的朗读放行，返回 null。没有压着的话也返回 null。
-     * [unclear] 为 true（这一段没听清）时一律不合并。
+     * [unclear] 为 true（这一段没听清）时一律不合并。[seg] = 新来的这段话。
      */
-    private fun takeMergeable(side: Side, from: Lang, unclear: Boolean = false, speaker: Int? = null): Merge? =
+    private fun takeMergeable(side: Side, from: Lang, seg: Segment, unclear: Boolean = false, speaker: Int? = null): Merge? =
         synchronized(holdLock) {
             val h = hold
             if (h == null) {
@@ -857,12 +877,14 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val turn = turns[h.msgId]
                 // 旁听区分说话人：换了一个人说就不并进上一个人的气泡（有一边没分出人时照旧）
                 val sameVoice = speaker == null || prev?.speaker == null || prev.speaker == speaker
-                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && !turn.full &&
+                // 杂音让说话检测一直以为“还在说”时，上一句会一直压着；真隔了很久才说的不并进去（D-012D）
+                val far = turn != null && !seg.held && !seg.byStop && SpeechHold.farApart(turn.heardToMs, seg.startMs)
+                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && !turn.full && !far &&
                     SpeechHold.canMerge(h.side == side && h.from == from && sameVoice, unclear, h.gen == speakGeneration)
                 ) {
                     Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending)
                 } else {
-                    flushLocked(h)
+                    flushLocked(h, takenBy = seg.epoch)
                     null
                 }
             }
@@ -997,11 +1019,20 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val body = m.paras.ifEmpty { if (m.source.isBlank() && m.translation.isBlank()) emptyList() else listOf(Para(m.source, m.translation)) }
                 val tail = if (m.tailSource.isEmpty() && m.tailTranslation.isEmpty()) emptyList() else m.tailParas.ifEmpty { listOf(Para(m.tailSource, m.tailTranslation)) }
                 // 灰字那条（还没切出第一段）整条都是草稿；其他的正文是准确版，草稿小段接在后面
-                EarFollow.Item(m.id, m.translation, m.faint, final, body + tail, draftFrom = if (m === pv || m.draft) 0 else body.size)
+                EarFollow.Item(m.id, m.translation, m.faint, final, body + tail, draftFrom = if (m === pv || m.draft) 0 else body.size,
+                    streaming = m !== pv && m.status == MsgStatus.TRANSLATING)
             }.toList()
         val tick = System.nanoTime() / 1_000_000
         val out = f.update(items, tick, earClock.backlog(tick), earClock.idle(tick))
         if (out.isEmpty() || earMuted) return@synchronized
+        // 模拟器测试（喂录音时）才打：每次交去念时各条消息的样子，查重复念 / 跳读用（不在真机日志里留对话内容）
+        if (com.offlinetranslator.app.audio.AudioCapture.testFeed != null) runCatching {
+            val d = items.joinToString(" ‖ ") { m ->
+                "#${m.id}${if (m.final) "F" else ""}${if (m.streaming) "S" else ""} d=${m.draftFrom} [${f.debugOf(m.id)}] " +
+                    m.parts().joinToString(" | ") { q -> "${q.source.takeLast(40)}=>${q.translation.takeLast(30)}" }
+            }
+            android.util.Log.i("EarDbg", "念 ${out.joinToString("／")} ← $d")
+        }
         val to = settings.myLang
         for (t in out) {
             val now = System.nanoTime() / 1_000_000
@@ -1420,7 +1451,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private suspend fun prescoreOpen(e: EarlyAsr, turn: TurnWindow, window: Deferred<String?>) {
         val raw = awaitWindow(window)?.takeIf { it.isNotBlank() } ?: return
-        if (turn.from == Lang.HI || early !== e || processingId != null) return
+        if (holdDraft(turn.from, raw) || early !== e || processingId != null) return
         val text = names.apply(raw, turn.from)
         if (SpeechRecognizer.isUnclear(text)) return
         val todo = synchronized(holdLock) {
@@ -1468,6 +1499,13 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private fun onlineActive(): Boolean = settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)
 
+    /**
+     * 印地语被写成乌尔都文的那种句子，正式那路要先改写成天城文（见下面 urduToHindi），提前翻译、草稿对不上就不做。
+     * D-001HM：原来印地语一律不提前翻、不出草稿（旧的通用识别模型常出乌尔都文）；现用的印地语专用模型只出天城文，
+     * 所以只挡真出了阿拉伯字母的句子，其余和别的语言一样边说边出。
+     */
+    private fun holdDraft(lang: Lang, text: String) = com.offlinetranslator.app.lang.Langs.of(lang).holdDraft(text)
+
     /** 提前识别出字以后，条件都满足就在后台先翻译（见 [EarlyMt]） */
     private fun startEarlyMt(e: EarlyAsr, side: Side?, lang: Lang, text: String) {
         synchronized(specLock) { startEarlyMtLocked(e, side, lang, text) }
@@ -1479,7 +1517,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
         if (from != lang) return
-        if (lang == Lang.HI || synchronized(holdLock) { hold } != null || onlineActive()) {
+        if (holdDraft(lang, text) || synchronized(holdLock) { hold } != null || onlineActive()) {
             // D-018：不提前翻译时也先把打分小模型的分算好（空闲时才算，不和别的句子的翻译抢核），正式那句直接用
             scope.launch(Dispatchers.Default) { runCatching { AdultContext.prescore(text, from) } }
             return
@@ -1608,6 +1646,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun endDraft(said: String = ""): Int = synchronized(specLock) {
         // 这段切出去了，但准确版可能还要排一会儿队：草稿先记下，后面几段的草稿接在它后面显示（RW14），准确版出来再销掉
         draft?.let { d ->
+            synchronized(d) { d.live.reveal() }
             val src = draftSource(d)
             if (src.isNotBlank()) {
                 val t = pend(d, src, said)
@@ -1750,13 +1789,16 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private suspend fun runDraft(side: Side?, samples: FloatArray, epoch: Int, halt: Int) {
         val tD = System.nanoTime()
-        val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples) { draftAlive(epoch, halt) } }
-        else if (telling) recognizer.recognizeDraftEither(settings.myLang, settings.partnerLang, samples, autoHint()) { draftAlive(epoch, halt) } ?: return
+        var fresh = 0
+        val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples, { n -> fresh = n }) { draftAlive(epoch, halt) } }
+        else if (telling) recognizer.recognizeDraftEither(settings.myLang, settings.partnerLang, samples, autoHint(), { n -> fresh = n }) { draftAlive(epoch, halt) } ?: return
         else if (settings.qualityTier == QualityTier.HIGH) return   // 自动判断语种要用正式模型，高质量档太慢，不出草稿
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint(), draft = true)
         // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
         draftStats[epoch]?.model = if (side != null || telling) recognizer.lastDraftModel else recognizer.lastModel
-        if (lang == Lang.HI || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
+        // 发热方案 A（D-009S）：吵时英语草稿只有 Nano 核过的那截拿去翻，小模型补的尾巴只显示（按了哪边说话时才有；两边自动判断时照旧整段翻）
+        val settled = if (side != null) recognizer.draftVerified else null
+        if (holdDraft(lang, raw) || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
         val to = langOf(other(who))
@@ -1770,7 +1812,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
         else dir in ModelCatalog.VNX_DIRECTIONS || dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         synchronized(d) {
-            val todo = d.live.feed(names.apply(raw, from))
+            val shownRaw = names.apply(raw, from)
+            val todo = d.live.feed(shownRaw, settled?.let { names.apply(it, from) } ?: shownRaw, fresh)
             if (quick) {
                 d.fixedTodo.addAll(todo.fixed)
                 if (todo.tail.isNotEmpty()) d.tailTodo = todo.tail
@@ -2038,7 +2081,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val tts = capture?.cancelEcho == true && speaker.echo.active()
         // 旁听区分说话人：声纹排队时就开始算（CAM++ 每句约 30 ms），处理到这句时多半已经好了，不拖慢出字
         val voice = if (diarizing(side) && more.isEmpty()) scope.async(Dispatchers.Default) { tagger.embed(samples) } else null
-        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts, overlap = overlap, langGen = gen, voice = voice, smart = smart)).isFailure) queued.decrementAndGet()
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts, overlap = overlap, langGen = gen, voice = voice, smart = smart, held = pushToTalk)).isFailure) queued.decrementAndGet()
     }
 
     /**
@@ -2062,6 +2105,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         removeMessage(b.id)
         return Segment(a.id, side, out, duringTts = a.duringTts || b.duringTts, byStop = b.byStop, stopTailMs = b.stopTailMs,
             queuedAt = a.queuedAt, parts = a.parts + b.parts, pause = b.pause, epoch = b.epoch, cuts = a.cuts + b.cuts, overlap = a.overlap, langGen = a.langGen,
+            held = a.held || b.held, startMs = a.startMs, endMs = b.endMs,
             smart = if (a.smart != null && b.smart != null) com.offlinetranslator.app.audio.SmartPiece(out, a.smart.before, b.smart.after, b.smart.keepOpen,
                 b.smart.waited, b.smart.why, a.smart.startMs, b.smart.endMs, b.smart.behind, near = a.smart.near) else null)
     }
@@ -2658,11 +2702,20 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
+    /** “周围有点吵”提示上点了“不再提示” */
+    fun muteNearTalk() { settings.nearTalkHint = false; dismissNotice() }
+
+    /** 现在显示的是不是“周围有点吵”提示（界面给它加“不再提示”、多留几秒） */
+    fun isNearTalkNotice(text: String?) = text != null && text == tr(NearTalkHint.TEXT)
+
     /** 对话的两种语言换了（实时字幕开着时由 CaptureService 接上） */
     @Volatile var onPairChanged: (() -> Unit)? = null
 
     /** 语言改变后释放用不到的模型，节省内存 */
     /** 现在内存里有哪些识别、翻译模型（R103 资源使用核对；诊断用） */
+    /** 一键自测：正式识别各线程数的用时（见 [SpeechRecognizer.threadSweep]） */
+    fun asrThreadSweep(lang: Lang, samples: FloatArray, counts: List<Int>) = recognizer.threadSweep(lang, samples, counts)
+
     fun loadedModels(): String = recognizer.loadedSummary() + " 翻译=" + offline.loadedSummary()
 
     /** 放掉所有识别模型，下次用时重新加载（耗电量尺换识别设置后做对比用；不在听时调用） */
@@ -2882,7 +2935,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     // 旁听区分说话人：先看这段是谁说的，换了人就不并进上一个气泡
                     voiceEmb = seg.voice?.let { runCatching { it.await() }.onFailure { e -> rethrowIfStopped(e) }.getOrNull() }
                     voiceDecision = voiceEmb?.let { speakers.classify(it, seg.samples.size / AudioCapture.SAMPLE_RATE.toDouble()) }
-                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang, speaker = voiceDecision?.label) else { releaseHold(); null }
+                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang, seg, speaker = voiceDecision?.label) else { releaseHold(); null }
                     val e = takeEarly(seg, null)
                     val m = merge
                     if (m != null) {
@@ -2927,7 +2980,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     val who = if (lang == settings.myLang) Side.ME else Side.PARTNER
                     val single = SpeechHold.joinRecognized(texts, lang) { SpeechRecognizer.isUnclear(it) }
                     // 判断出是谁、听清了，再看能不能并进压着的上一句；能并就整轮重识别
-                    val m = if (seg.more.isEmpty()) takeMergeable(who, lang, SpeechRecognizer.isUnclear(single)) else { releaseHold(); null }
+                    val m = if (seg.more.isEmpty()) takeMergeable(who, lang, seg, SpeechRecognizer.isUnclear(single)) else { releaseHold(); null }
                     merge = m
                     if (m != null) {
                         val window = synchronized(holdLock) { m.turn.peekWindow(samples, ov) }
@@ -2943,6 +2996,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                 // 上一句已经被取来准备并句（hold 取走了）：它译好、显示过的内容照常存进对话记录，不跟着这次识别出错一起丢（审查 A9）
                 saveMergedPending(merge)
                 releaseHold()
+                // 这段的草稿可能还挂在上一个气泡后面等着搬过来：没人来换了，收掉
+                clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
                 markFailed(seg.id, e, tr("识别失败，请再说一遍"))
                 return
             }
@@ -2966,9 +3021,17 @@ class ConversationController(context: Context, val settings: Settings, val model
                 Triple(a, b, pendingParas(e, side, from, emptyList()))
             }
             // 没并进上一句：自己画一个气泡，接在上一句后面的草稿收掉
-            if (merge == null) clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
+            // 收掉和搬进新气泡是同一次界面更新，中间没有空档（D-009D）
             val alone = merge == null
-            updateMessage(seg.id) { it.copy(side = side, fromLang = from, toLang = to, attachedTo = if (alone) null else it.attachedTo) }
+            _state.update { st ->
+                st.copy(messages = st.messages.map { m ->
+                    val x = if (alone && DraftRules.folds(m.tailEpoch, seg.epoch)) m.dropTail() else m
+                    if (x.id != seg.id) x
+                    else x.copy(side = side, fromLang = from, toLang = to, attachedTo = if (alone) null else x.attachedTo)
+                        .let { if (alone) it.takeDraft(heldS, heldT, heldP) else it }
+                })
+            }
+            if (alone) settlePending(upTo = seg.epoch)
             // 印地语被识别模型（整句或部分）写成乌尔都文：用翻译模型改写成天城文（出错就保留原样，翻译模型照样能翻乌尔都文）
             val heardHi = if (from == Lang.HI && SpeechRecognizer.hasArabicScript(heardRaw)) {
                 runCatching { offline.urduToHindi(heardRaw) }.onFailure { rethrowIfStopped(it) }.getOrDefault(heardRaw)
@@ -2986,7 +3049,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 return
             }
             // D-001Q（C10 近讲引导）：连着几段都吵，提示拿近一点说（朗读期间的段有回声，不算）
-            if (!seg.duringTts) nearTalk.onSegment(AudioSnr.estimate(seg.samples), System.currentTimeMillis())?.let { notice(tr(it)) }
+            if (!seg.duringTts && settings.nearTalkHint) nearTalk.onSegment(AudioSnr.estimate(seg.samples), System.currentTimeMillis())?.let { notice(tr(it)) }
             if (unclear) {
                 // 并进来的整轮反而没听清（几乎不会）：上一句照常放行
                 if (merged != null) restoreHold(merged, side, from, to)
@@ -3000,17 +3063,18 @@ class ConversationController(context: Context, val settings: Settings, val model
                 turn = merged.turn
                 val committedNow = synchronized(holdLock) {
                     turn.admit(samples, ov, cut = openEnded(seg, from, heard), next = heard, gapMs = seg.smart?.let { it.startMs - turn.endMs } ?: 0L)
-                        .also { seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen } }
+                        .also { seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen; turn.endSentence = p.why == "sentence" } }
                 }
                 keepChunks = if (committedNow) merged.committed + DraftRules.dropCarried(merged.openChunks, turn.carryOut) else merged.committed
             } else {
                 turn = TurnWindow(from, to, ends = if (seg.smart != null) joiner(from) else null)
-                seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen }
+                seg.smart?.let { p -> turn.endMs = p.endMs; turn.endPaused = !p.keepOpen; turn.endSentence = p.why == "sentence" }
                 // 紧接着上一个气泡的必切点：上一个气泡的原文留给切口去重用
                 if (ov > 0) lastSource?.takeIf { it.first == side }?.let { turn.seamTail = it.second; turn.tailCut = true }
                 if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(samples, ov, cut = openEnded(seg, from, heard)) }
                 keepChunks = emptyList()
             }
+            turn.heardToMs = seg.endMs
             // 切口重叠（D-033L）：这段开头带着切口前的录音，识别出来的重复词按前面已显示的原文去掉
             val deduped = synchronized(holdLock) { turn.trimSeam(heard) }
             // 上一段硬切留下的半句接在前面（D-033L 第 3 步），和这一段开头当同一片翻
@@ -3335,7 +3399,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun diagDraft(stage: String, epoch: Int, n: Int, d: Draft, t0: Long) = runCatching {
         val (tl, _) = synchronized(d) { d.live.translation() }
         com.offlinetranslator.app.diag.DiagJournal.record("draft", mapOf("stage" to stage, "epoch" to epoch, "n" to n,
-            "srcLen" to draftSource(d).length, "dstLen" to tl.length, "ms" to (System.nanoTime() - t0) / 1_000_000,
+            "srcLen" to draftSource(d).length, "dstLen" to tl.length,
+            // R115：每一拍草稿的文字本身（以前只有长度，看不出草稿和定稿差在哪）
+            "src" to draftSource(d).takeLast(400), "latest" to synchronized(d) { d.live.latest }.takeLast(400), "dst" to tl.takeLast(400), "ms" to (System.nanoTime() - t0) / 1_000_000,
             "sinceStartMs" to draftStats[epoch]?.let { System.nanoTime() / 1_000_000 - it.t0 }))
     }
 

@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.core
 
 import com.offlinetranslator.app.mt.SpeechSegmenter
+import com.offlinetranslator.app.lang.Langs
 
 /**
  * 同一个人连着说的一轮话（屏幕上一个气泡）：前面“已定稿”的部分 + 后面“未定稿”的部分（纯逻辑，单元测试覆盖）。
@@ -22,7 +23,7 @@ import com.offlinetranslator.app.mt.SpeechSegmenter
 class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int = openSecondsFor(from) * SAMPLE_RATE,
                  private val ends: SentenceJoin? = null) {
     companion object {
-        /** 未定稿部分最多多少秒录音（再长就把前面定稿）。实测 10/20/30 秒：英语真人对话 10 秒起就有同样的收益，日语 20 秒比 10 秒好 */
+        /** 未定稿部分最多多少秒录音（再长就把前面定稿）。实测 10/20/30 秒：英语真人对话 10 秒起就有同样的收益；各语言实际用几秒见 [openSecondsFor] */
         const val MAX_OPEN_SECONDS = 20
         const val SAMPLE_RATE = 16000
         /** 一个气泡最多并进几段话、多少秒录音（见 [full]） */
@@ -32,10 +33,13 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         /** D-016 提速：中文、越南语窗口 10 秒——D-015 实测 10 秒和 20 秒识别错字一样（中 6.51/6.47、越 8.87/8.51），
          *  最后一步识别耗时少约 20%（中文真人对话合计 5347→4231 ms）；D-016 大规模长段里整轮重识别对中文也只好 0.3 点。日语 20 秒更好（13.3 对 14.3）、
          *  D-017L 英语也 10 秒：长段 300 条（真人 240 + 合成 60）VoxNexus 错字 24.55/24.47、6.79/6.77，Parakeet 23.63/23.24、4.80/5.87，
-         *  都在 0.5 点内；最后一步识别 −17%（272→226 ms）、整轮识别合计 −22%。其他语言没量 → 照旧 20 秒 */
+         *  都在 0.5 点内；最后一步识别 −17%（272→226 ms）、整轮识别合计 −22%。
+         *  D-001JP 日语也 10 秒：“日语 20 秒更好”是旧识别模型时量的；换 HAAS v1.5 后重量（真人对话 36 条 + 长播报等共 41 条、28 分钟）：
+         *  字错 10.80 对 10.69（差 +0.11，95% 区间 −0.35～+0.57），最后一步识别 395→216 ms（−45%）、整轮识别合计 −36%，
+         *  屏幕上已出的原文被改掉的比例 34.8%→6.3%。其他语言没量 → 照旧 20 秒 */
         const val SHORT_OPEN_SECONDS = 10
 
-        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
+        fun openSecondsFor(from: Lang): Int = Langs.of(from).openSeconds
         /** 一起重新识别时，段与段之间垫多少静音（采样）：0.2 秒 */
         const val GAP_SAMPLES = SAMPLE_RATE / 5
 
@@ -57,7 +61,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         /** 每段翻译带前面几段原文当上文 */
         const val CONTEXT_PIECES = 2
 
-        private fun tight(lang: Lang) = lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH || lang == Lang.LO
+        private fun tight(lang: Lang) = Langs.of(lang).noSpaces
         /** 按字写、词之间没有空格的语言（切口文字去重不适用） */
         fun isTight(lang: Lang) = tight(lang)
 
@@ -125,48 +129,31 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         }
 
         /**
-         * 中文那半句最多多少个字。12-27 真机中→英 30 段接了 16 次、接上去的半句最长 50 字，每接一次屏幕上的英文整句换掉：
-         * 60 → 20，只留最后一个小句（D-037L）
+         * 中文那半句最多多少个字。D-037L 曾改成 20 字、没句号时只留最后一个小句；中文识别几乎只打逗号，只留小句会把
+         * 一句话拆到两段翻。12-28 长段测评（中文 120 段有参考，云端运行 52264220501 / 52264196786）：小句 + 停顿规则
+         * COMET 80.1，改回整片留（60 字）、保留“接过的不再接”和停顿规则 80.6。接得太频繁靠那两条管
          */
-        const val TAIL_MAX_CHARS = 20
+        const val TAIL_MAX_CHARS = 60
         private val TIGHT_END = Regex("[。！？?!](?=.)")
-        private val TIGHT_CLAUSE = Regex("[，,、；;：:](?=.)")
 
-        /**
-         * [splitTail] 的中文版：在最后一个后面还有话的句号处拆；段里没有句号时在最后一个逗号处拆，只把最后那个小句当半句
-         * （12-27 真机：按意思切的中文段常常整段没有句号，原来整段都当半句留给下一段）
-         */
+        /** [splitTail] 的中文版：在最后一个后面还有话的句号处拆；段里没有句号时整片都当半句（逗号处不拆，见 [TAIL_MAX_CHARS]） */
         fun splitTailTight(piece: String): Pair<String, String> {
             val t = piece.trim()
-            val m = TIGHT_END.findAll(t).lastOrNull() ?: TIGHT_CLAUSE.findAll(t).lastOrNull() ?: return "" to t
+            val m = TIGHT_END.findAll(t).lastOrNull() ?: return "" to t
             return t.substring(0, m.range.last + 1) to t.substring(m.range.last + 1).trim()
         }
 
         private fun words(s: String) = s.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
 
         private val DIGITS = Regex("\\d+")
-        /** 按字对齐的语言里不能拆开的否定词：拆成单字对齐时，“できません”→“できます”只剩“せん”被改，认不出否定词丢了（日泰老都会） */
-        private val TIGHT_NEGATION = mapOf(
-            Lang.JA to "ません|なかっ|ない",
-            Lang.TH to "ไม่|อย่า",
-            Lang.LO to "ບໍ່|ຢ່າ",
-        )
-        private val TIGHT_TOKEN = TIGHT_NEGATION.mapValues { Regex("(?:${it.value})|\\S") }
-        private val NEGATION = mapOf(
-            Lang.EN to Regex("\\b(?:not|no|never|cannot)\\b|n't", RegexOption.IGNORE_CASE),
-            Lang.ZH to Regex("[不没別别未]"),
-            Lang.JA to Regex(TIGHT_NEGATION.getValue(Lang.JA)),
-            // 安/못 可能单独成一个词（“안 가요”→“가요”），也可能和后面连写（못해요、안돼요）；안녕、안에 不是否定
-            Lang.KO to Regex("(?<!\\p{L})(?:못|안(?!\\p{L})|안(?=[돼되된해했할])|마세요|마십시오|마라|마요|말아)|않|없|아니|지마"),
-            Lang.VI to Regex("(?<![\\p{L}])(?:không|chưa|chẳng|đừng)(?![\\p{L}])", RegexOption.IGNORE_CASE),
-            Lang.TH to Regex(TIGHT_NEGATION.getValue(Lang.TH)),
-            Lang.LO to Regex(TIGHT_NEGATION.getValue(Lang.LO)),
-            // H4：俄语否定词（не 可写作独立词；нет/ни/нельзя/никогда/никто/ничего 都是整词）
-            Lang.RU to Regex("(?<![\\p{L}])(?:не|нет|ни|нельзя|никогда|никто|ничего)(?![\\p{L}])", RegexOption.IGNORE_CASE),
-        )
+        /** 按字对齐的语言里不能拆开的否定词（各语言模块的 atomicNegation）：拆成单字对齐时，“できません”→“できます”只剩“せん”被改，认不出否定词丢了（日泰老都会）。
+         *  否定词本身在各语言模块的 negation 里 */
+        private val tightTokenCache = java.util.concurrent.ConcurrentHashMap<Lang, Regex>()
+        private fun tightToken(lang: Lang): Regex? = Langs.of(lang).atomicNegation?.let { w -> tightTokenCache.getOrPut(lang) { Regex("(?:$w)|\\S") } }
+        private fun negation(lang: Lang): Regex? = Langs.of(lang).negation
 
         private fun tokens(s: String, lang: Lang): List<String> =
-            if (tight(lang)) TIGHT_TOKEN[lang]?.findAll(s)?.map { it.value }?.toList() ?: s.filterNot { it.isWhitespace() }.map { it.toString() }
+            if (tight(lang)) tightToken(lang)?.findAll(s)?.map { it.value }?.toList() ?: s.filterNot { it.isWhitespace() }.map { it.toString() }
             else s.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
 
         private fun tokenKey(t: String) = t.lowercase().filter { it.isLetterOrDigit() || it == '\'' }
@@ -191,7 +178,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             for (i in n - 1 downTo 0) for (j in m - 1 downTo 0) {
                 dp[i][j] = if (ka[i].isNotEmpty() && ka[i] == kb[j]) dp[i + 1][j + 1] + 1 else maxOf(dp[i + 1][j], dp[i][j + 1])
             }
-            val neg = NEGATION[lang]
+            val neg = negation(lang)
             val drop = if (tight(lang)) 4 else 3
             val out = ArrayList<String>()
             var pi = 0
@@ -236,15 +223,15 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             val y = b.trim()
             if (x.isEmpty()) return y
             if (y.isEmpty()) return x
-            return if (to == Lang.ZH || to == Lang.JA) x + y else "$x $y"
+            return if (Langs.of(to).joinWithoutSpace) x + y else "$x $y"
         }
 
         /** 只留结尾 [units] 个字（中日泰按字，老挝语词间也不空格、3 个字母算 1，其他按词） */
         fun tail(s: String, lang: Lang, units: Int = CONTEXT_UNITS): String {
             val t = s.trim()
             if (SpeechSegmenter.units(t, lang.code) <= units) return t
-            return if (lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH) t.takeLast(units)
-            else if (lang == Lang.LO) t.takeLast(units * 3)
+            val per = Langs.of(lang).charsPerUnit
+            return if (per != null) t.takeLast(units * per)
             else t.split(Regex("\\s+")).takeLast(units).joinToString(" ")
         }
     }
@@ -301,11 +288,15 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      */
     fun endsOpen(): Boolean = ends != null && openCut.lastOrNull() == true
 
+    private fun endsStop(t: String) = t.trimEnd().lastOrNull()?.let { it in "。！？?!" } == true
+    /** 留着的半句原来用句号收住、结尾又收得住（去掉了句号）：接上时中间留个逗号，别让两截话直接粘在一起 */
+    private var carryStop = false
+
     /** 未定稿部分的文字 [text] 前面接上留着的半句（没有就原样）。要在 [admit]、[trimSeam] 之后调 */
     fun withCarry(text: String): String {
         if (carrySource.isEmpty()) return text
         val t = text.trimStart()
-        if (tight(from)) return carrySource + t
+        if (tight(from)) return carrySource + (if (carryStop) "，" else "") + t
         val first = t.takeWhile { !it.isWhitespace() }
         // 句子中间接上来的第一个词：只有常见虚词才改小写（专名不能改）
         val head = if (first.isNotEmpty() && first[0].isUpperCase() && first.drop(1).none { it.isUpperCase() } && SeamMerge.isFunctionWord(first))
@@ -333,6 +324,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
 
     /** 最近一段话说到什么时候（毫秒）；按意思切的段用它算和下一段隔了多久 */
     var endMs = 0L
+    /** 最近并进来的那段话说完的时刻（毫秒，nanoTime 口径；0 = 还没有），看新一句隔了多久用（D-012D） */
+    @Volatile var heardToMs = 0L
     /**
      * 最近一段是在真停顿处切的（按意思切段的 pause-* 那几种：人至少停了 0.45 秒才下刀），不是话说到一半硬切的。
      * 中文这种段最后那片不留给下一段接（12-27 真机 cb24401：36 句接了 10 次，大多前一句已说完、中间停了 0.4～2.7 秒，
@@ -340,6 +333,13 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      * 回放两个真机包：cb24401 接 10 次→2 次（剩下两次都是真半句），3f091bd 中文 51 次→31 次。英语靠识别打的标点大小写判断，量过并上 84%，不动。
      */
     var endPaused = false
+    /**
+     * 最近一段是按意思切段判了句末才切的（SmartCut 的 sentence：句末小模型看草稿认定说完了）。中文这种段片尾用句号收住、
+     * 结尾又收得住的不留给下一段（和 [endPaused] 一样）。12-29 真机 92d7847：31 段接了 9 次，8 次前一段是这样的整句，
+     * “…这期我就来吐吐槽。”接上“那我们现在…”，句号被去掉、两句硬连着重翻，原来对的译文被换掉，等接续还卡了 12 秒。
+     * 起因是切段时句末模型看的是带后文的草稿，接不接时 [SentenceJoin.joins] 只看定稿文字，两边说法不一；切段那边证据更足。
+     */
+    var endSentence = false
 
     /** 这一轮（一个气泡）已经并进来几段录音、一共多少采样 */
     var segments = 0
@@ -370,7 +370,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      */
     fun admit(samples: FloatArray, overlap: Int = 0, cut: Boolean = false, next: String = "", gapMs: Long = 0): Boolean {
         if (ends != null && openCut.isNotEmpty())
-            openCut[openCut.size - 1] = (openPieces.lastOrNull().orEmpty().let { last -> !(tight(from) && endPaused && ends.finished(last)) }) &&
+            openCut[openCut.size - 1] = (openPieces.lastOrNull().orEmpty().let { last -> !(tight(from) && ends.finished(last) && (endPaused || endSentence && endsStop(last))) }) &&
                 gapMs in -200 until SentenceJoin.MAX_GAP_MS && ends.joins(openPieces.lastOrNull().orEmpty(), next)
         val ov = overlap.coerceIn(0, samples.size)
         val c = wouldCommit(samples.size - ov)
@@ -420,6 +420,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             if (src.isNotEmpty()) { committedSource = joinSource(committedSource, src); realStop = true }
             committedTranslation = keepOuts.fold(committedTranslation) { acc, t -> joinTranslation(acc, t, to) }
             carrySource = if (ends != null) tail.trimEnd('.', ' ', '?', '!', '…', ',', '。', '！', '？', '，', '、') else tail.trimEnd('.', ' ')
+            carryStop = tight(from) && ends != null && endsStop(tail) && ends.finished(tail)
             carryOut = openOuts.last()
         } else {
             committedParas.addAll(openParas(openPieces, openOuts))
@@ -428,6 +429,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
             carrySource = ""
             carryOut = ""
+            carryStop = false
         }
         openPieces = emptyList()
         openOuts = emptyList()
@@ -458,7 +460,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     fun steady(text: String): String {
         // 第一片前面接着上一段留下的半句时，那半句不在这次重识别的录音里：比对前先去掉
         val prev = if (carrySource.isNotEmpty() && openPieces.isNotEmpty())
-            listOf(openPieces[0].removePrefix(carrySource).trimStart()) + openPieces.drop(1) else openPieces
+            listOf(openPieces[0].removePrefix(carrySource).trimStart().removePrefix("，")) + openPieces.drop(1) else openPieces
         return keepStable(text, prev, from)
     }
 

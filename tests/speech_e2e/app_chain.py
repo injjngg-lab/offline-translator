@@ -43,6 +43,9 @@ M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog
 # 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
+M_FASTCONF_ES = "sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8"   # D-001SP 西语草稿/切段（App: ModelCatalog.ASR_ES_FASTCONF）
+M_PARAKEET_V3 = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"   # 12-29 西葡法德共用（App: ModelCatalog.ASR_PARAKEET_V3，sherpa 官方 int8 包）
+M_MS = "ms-scicom"   # D-001HM 马来语两档（App: ModelCatalog.ASR_MS，release speech-e2e 的 asr-ms-scicom.tar.bz2，Zipformer 转写器）
 M_RU, M_RU_HQ = "ru-gigaam4", "ru-gigaml2"   # D-001R 俄语两档（App: ModelCatalog.ASR_RU / ASR_RU_HQ，release speech-e2e 的 asr-<名字>.tar.bz2）
 E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
 K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
@@ -53,11 +56,13 @@ def model_url(name):
     HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
     if name in HF_CANDS:
         return "hf:" + HF_CANDS[name]
+    if name == M_TL_FC:
+        return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/asr-{name}.tar.bz2"
     if name in (M_TINY_KO, M_TINY_LO):
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/{name}.tar.bz2"
     if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_RU_HQ) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_RU_HQ, M_MS) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
 
@@ -80,10 +85,14 @@ M_TINY_KO, M_TINY_LO = "asr-tiny-ko", "asr-tiny-thlo"
 TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
-                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao", "ru": M_RU},
-    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
-             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao", "ru": M_RU_HQ},
-}
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU,
+                 "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
+                 "id": M_OMNI_300M, "tl": "fastconf-tl"},
+    "high": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU_HQ,
+             "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
+             "id": M_OMNI_1B, "tl": "fastconf-tl"},
+}   # D-001SP：西、葡两档 Cohere 2.0 Nano（App: lang/es/EsModule.asrPack、lang/pt/PtModule.asrPack）
 if TINY_ON:   # 韩语高质量档主模型仍写大号 Cohere（吵时用），安静时 TinyASR 在下面 QUIET_TIER
     ASR_PACKS["standard"].update(ko=M_TINY_KO, lo=M_TINY_LO)
     ASR_PACKS["high"].update(lo=M_TINY_LO)
@@ -94,7 +103,8 @@ OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 # 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测 → d016l-lo-fc 过关，已是老挝语不够安静那一路的默认
 # （App: ModelCatalog.ASR_LO_FC / noisyAsrPackFor；安静那路由 QUIET_PACKS 管）。回到旧的泰语 Zipformer：E2E_ASR_OVERRIDE="lo:sherpa-onnx-zipformer-thai-2024-06-20"。
 M_LO_RESCUE = "phon-fc-lao"   # App: ModelCatalog.ASR_LO_RESCUE（D-001T 老挝语没出字时再听用）
-REL_NEMO_CANDS = {"fastconf-lao", M_LO_RESCUE}
+M_TL_FC = "fastconf-tl"   # D-001IT 菲律宾语（App: ModelCatalog.ASR_TL_FC，model-mirror 的 asr-fastconf-tl.tar.bz2，只有编码器是 int8）
+REL_NEMO_CANDS = {"fastconf-lao", M_LO_RESCUE, M_TL_FC}
 # D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
 EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM 同值）
@@ -119,34 +129,36 @@ HF_CANDS["cohere2nano-en"] = "Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8
 # 越 Zipformer 10.3/21.4/34.8 → Cohere 10.8/13.1/26.0（安静时不如 Zipformer，所以只在吵时用）
 HF_CANDS["cohere2-ko"] = HF_CANDS["cohere2-vi"] = HF_CANDS["cohere2-en"]
 HF_CANDS["cohere2nano-ko"] = "Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8"
-COHERE_HF_CANDS = {"cohere2-en", "cohere2-ko", "cohere2-vi", "cohere2nano-ko", "cohere2nano-en"}
+HF_CANDS["cohere2nano-es"] = HF_CANDS["cohere2nano-pt"] = HF_CANDS["cohere2nano-ko"]   # D-001SP 西、葡
+HF_CANDS["cohere2nano-fr"] = HF_CANDS["cohere2nano-de"] = HF_CANDS["cohere2nano-ko"]   # D-001FD 法、德
+COHERE_HF_CANDS = {"cohere2-en", "cohere2-ko", "cohere2-vi", "cohere2nano-ko", "cohere2nano-en", "cohere2nano-es", "cohere2nano-pt", "cohere2nano-fr", "cohere2nano-de"}
 HF_INC_COHERE = [r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"]
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
 
 
 def hf_inc(name):
     """HF 候选要下的文件（Cohere 是 encoder/decoder.onnx + 外置权重 .data，没有 joiner）"""
-    if name == M_XM_ZH:
-        return [r"^ctc\.onnx$", r"^data/tokens\.txt$"]
+    if name == M_XM_ZH:   # 12-29：HF 上游包现在解出来整句只剩“because”，改从 App 同一份 release 取（见 finish_pack），这里只拿说明文件
+        return [r"^README\.md$"]
     return HF_INC_COHERE if name in COHERE_HF_CANDS else HF_INC
 
 
 def finish_pack(name, d):
-    """下完以后还要加工的包（工作流和本地都调）：小米特大压缩 + 减少漏字，再把标点模型放进同一目录"""
+    """下完以后还要加工的包（工作流和本地都调）：小米特大直接取 App 用的同一份（release asr-zh-xiaomi-b1：按通道 int8 +
+    “不出字”减 1 + 标点模型）。12-29 起 HF 上游 pkufool/zipformer-xlarge 自己现压的包整句只出“because”（云端运行 52493383461），
+    不再从 HF 现压，测的也正好是手机上那一份。"""
     d = Path(d)
-    if name != M_XM_ZH or not (d / "ctc.onnx").exists():
+    if name != M_XM_ZH:
         return
-    import io
-    import tarfile
     import urllib.request
-    import ctc_pack
-    ctc_pack.pack(d / "ctc.onnx", d, 1.0)
-    (d / "ctc.onnx").unlink()
-    raw = urllib.request.urlopen(f"{K2_PUNCT}/{PUNCT_ZH}.tar.bz2", timeout=600).read()
-    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:bz2") as t:
-        (d / "punct.int8.onnx").write_bytes(t.extractfile(f"{PUNCT_ZH}/model.int8.onnx").read())
-    import zh_punct
-    zh_punct.write_vocab(d / "punct.int8.onnx", d / "punct-vocab.txt")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "ctc.onnx").unlink(missing_ok=True)
+    base = f"{E2E_RELEASE.rsplit('/', 1)[0]}/asr-zh-xiaomi-b1"
+    for f in ("ctc.int8.onnx", "tokens.txt", "punct.int8.onnx", "punct-vocab.txt"):
+        if not (d / f).exists():
+            with urllib.request.urlopen(f"{base}/{f}", timeout=900) as r, open(d / f, "wb") as o:
+                while chunk := r.read(1 << 20):
+                    o.write(chunk)
 
 
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
@@ -176,7 +188,7 @@ if os.environ.get("E2E_EN_FAST", "auto") == "auto":
 ZH_HIGH_QUIET_SNR_DB = 25.0
 # D-035L 收尾（d035l-zh-high-quiet，7797 句）：安静时用的模型 SenseVoice → 小米 Zipformer，门槛仍 25 dB。
 # 真人 干净/外放/嘈杂：全 Qwen3 8.78/27.72/39.99 → 25 dB 换小米 8.08/27.54/39.60；合成 6.05/16.14/30.89 → 4.75/17.04/30.40。App: SpeechRecognizer.routed
-QUIET_TIER[("zh", "high")] = (M_XM_ZH, ZH_HIGH_QUIET_SNR_DB)
+# 12-28：普通话高质量档也全程用小米（App: ModelCatalog.asrPackFor），不再按噪声切 Qwen3-ASR
 # D-014L：韩语标准档安静时用 SenseVoice（快）、吵时 Cohere Nano；越南语两档安静时用 Zipformer（安静时它更准也更快）、吵时 Cohere。
 # App: ModelCatalog.KO_FAST_MIN_SNR_DB / VI_FAST_MIN_SNR_DB（门槛按 quiet_sweep 定）
 # 用户 12-23“吵的判定条件高一点”：30 → 25（数字见 ModelCatalog.KO_FAST_MIN_SNR_DB 注释）
@@ -256,7 +268,10 @@ def ensemble_for(lang, x, tier="standard"):
 
 
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
-WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru"}
+# 12-30 第一拨扩充语言：各自语言模块的 whisperCodes（lang/<代码>/XxModule.kt），填了就算要靠 Whisper 判语种
+MODULE_WHISPER_CODES = {"tr": {"tr", "az", "tk"}, "it": {"it", "la"}, "fa": {"fa", "ps", "tg"}, "bn": {"bn", "as"},
+                        "ur": {"ur", "hi", "pa", "sd"}}
+WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"} | set(MODULE_WHISPER_CODES)
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
 
 
@@ -309,9 +324,43 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     if d.name == M_ZIP_VI:
         _split.add(id(rec))
         _vn_check.add(id(rec))
+        _load_vi_punct(d)
     if d.name == M_CHAOPHRAYA_TH and TH_SPACE_ON:
         _th_space.add(id(rec))
+    if EDGE_PAD > 0 and (EDGE_PAD_ALL or d.name in EDGE_PAD_PACKS):
+        _edge_pad.add(id(rec))
     return rec
+
+
+# D-002HM 识别前在一段录音前后各补 EDGE_PAD 秒静音（App: asr/EdgePad.kt）：印地语 IndicConformer 遇到开头没有静音的录音会整段吐空。
+# 只给量过受影响的模型补；E2E_EDGE_PAD=0 关掉做对照，E2E_EDGE_PAD_ALL=1 对所有 sherpa 模型补（查别的模型受不受影响），
+# E2E_EDGE_PAD_SIDE=head/tail 只补一头（实验）
+EDGE_PAD = float(os.environ.get("E2E_EDGE_PAD") or "0.3")
+EDGE_PAD_ALL = os.environ.get("E2E_EDGE_PAD_ALL") == "1" and bool(os.environ.get("E2E_EDGE_PAD"))
+EDGE_PAD_PACKS = {M_INDIC_HI}
+_edge_pad = set()
+
+
+# 越南语补标点（D-001VN，App: asr/ViPunct + ModelCatalog.PUNCT_VI）：CunCAPU，和识别模型放同一目录；没有就现下，下不到就不补（和 App 没下载时一样）
+VI_PUNCT_URL = "https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b"
+VI_PUNCT_ON = os.environ.get("E2E_VI_PUNCT", "1") != "0"   # 设 0 可以量“不补标点”的对照
+_vi_punct = None
+
+
+def _load_vi_punct(d):
+    global _vi_punct
+    if _vi_punct is not None or not VI_PUNCT_ON:
+        return
+    try:
+        import urllib.request
+        for name in ("cun-capu.onnx", "vocab.json"):
+            if not (d / name).exists():
+                (d / name).write_bytes(urllib.request.urlopen(f"{VI_PUNCT_URL}/{name}", timeout=600).read())
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "punct"))
+        import cuncapu
+        _vi_punct = cuncapu.Capu(d)
+    except Exception as e:   # noqa: BLE001
+        print(f"越南语标点模型没取到，越南语结果不补标点：{type(e).__name__}", file=sys.stderr)
 
 
 _vn_check = set()   # 越南语快速档识别器（App: recognizeGated 里 pack == ASR_VI 才查 VnGhost）
@@ -381,7 +430,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
                                                     model_type="nemo_transducer", decoding_method="modified_beam_search",
                                                     max_active_paths=4, hotwords_file=h.hotwords_file("adult-core", d, "en"),
                                                     hotwords_score=1.0, modeling_unit="bpe", bpe_vocab=h.fake_bpe_vocab(d))
-    if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_PARAKEET_EN, M_PARAKEET_V3, M_FASTCONF_ES, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer",
@@ -427,7 +476,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
         return so.OfflineRecognizer.from_cohere_transcribe(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
                                                            tokens=tok, language=name.rsplit("-", 1)[1], use_punct=True, use_itn=True,
                                                            num_threads=threads)
-    if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
+    if name in (M_ZIP_VI, M_ZIP_TH, M_MS) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="transducer")
@@ -506,6 +555,16 @@ def xm_letters(text):
     return sum(c.isalnum() for c in text)
 
 
+# 12-29 丢真话排查：每次“当没听清/当噪声”把识别出的字丢掉时记一笔 (规则, 被丢的字)，e2e_bench 每句清零、写进 row["drops"]
+DROPS = []
+
+
+def _drop(reason, text):
+    if text and any(c.isalnum() for c in text):
+        DROPS.append((reason, text[:40]))
+    return True
+
+
 def xm_doubtful(text):
     """ZhRescue.doubtful：只听出一两个字，让 SenseVoice 复核；它也没听到字就当没人说话"""
     return 1 <= xm_letters(text) <= XM_SHORT
@@ -537,7 +596,7 @@ def decode(rec, wav):
     xm = _xm_check.get(id(rec))
     if xm:
         text, code = xm_decode(rec, wav)
-        return ("" if xm_ghost(rec, text, wav) else text), code
+        return ("" if xm_ghost(rec, text, wav) and _drop("zh_ghost", text) else text), code
     if len(wav) < SR // 10:   # App: AsrSplit.MIN_LEN（越南语 Zipformer 收到不到 0.1 秒的录音会报错）
         return "", ""
     if id(rec) in _split and len(wav) > 16 * SR:
@@ -551,11 +610,16 @@ def decode(rec, wav):
         return (th_spaced(list(r.tokens), list(r.timestamps), wav) or r.text), ""
     text, code = _decode(rec, wav)
     if id(rec) in _vn_check and vn_ghost(text, len(wav) / SR):
+        _drop("vn_ghost", text)
         return "", code
     return text, code
 
 
 def _decode(rec, wav):
+    if id(rec) in _edge_pad:
+        z = np.zeros(int(EDGE_PAD * SR), np.float32)
+        side = os.environ.get("E2E_EDGE_PAD_SIDE", "both")
+        wav = np.concatenate([z if side != "tail" else z[:0], np.asarray(wav, np.float32), z if side != "head" else z[:0]])
     s = rec.create_stream()
     s.accept_waveform(SR, wav)
     rec.decode_stream(s)
@@ -563,7 +627,18 @@ def _decode(rec, wav):
     return r.text, getattr(r, "lang", "")
 
 
-def whisper_lang(lid, wav):
+# LangModule.lidHeadSeconds：自动模式 Whisper 判语种只听开头几秒的语言（D-001FD 法德 6 秒）
+LID_HEAD_S = {"fr": 6.0, "de": 6.0}
+
+
+def lid_head(a, b):
+    xs = [LID_HEAD_S[l] for l in (a, b) if l in LID_HEAD_S]
+    return min(xs) if xs else None
+
+
+def whisper_lang(lid, wav, head_s=None):
+    if head_s and len(wav) > int(head_s * SR):
+        wav = wav[:int(head_s * SR)]
     s = lid.create_stream()
     s.accept_waveform(SR, wav)
     return lid.compute(s)
@@ -772,7 +847,18 @@ def gate_bounds(s, frame=400):
     return a * frame, (b * frame if b < n else len(s)), lv
 
 
-def loudness_gate(segs, frame=400):
+GATE_EDGE = 4800 if os.environ.get("E2E_GATE_EDGE", "1") != "0" else 0
+SOFT_EDGE_LANGS = {"lo", "th"}   # LangModule.softEdge：日韩英旁边有人说话时留了反而差，不留
+GATE_SOFT = 0.1
+
+
+def gate_soft(s, a, b):
+    """AudioGate.trim：保留 [a, b)，切掉的那头挨着的 0.3 秒压低到十分之一留着（D-018D：老挝语一上来就是人声会整句不出）"""
+    k = np.float32(GATE_SOFT)
+    return s[a:b] if a == 0 and b == len(s) else np.concatenate([s[max(0, a - GATE_EDGE):a] * k, s[a:b], s[b:b + GATE_EDGE] * k])
+
+
+def loudness_gate(segs, frame=400, lang=None):
     """D-008L 旁边有人说话：手机拿在说话人嘴边，旁人的声音通常比主说话人低 10–20 dB。噪声矩阵里 talker 20 dB 时
     插字率 12–19%（往前补的 1 秒、段尾里旁人的话被认出来）。做法（只按音量，不要声纹）：
     1. 每段算 25 ms 帧能量（dB），主体音量 = 第 90 百分位；
@@ -786,7 +872,7 @@ def loudness_gate(segs, frame=400):
             out.append(s)
             levels.append(None)
             continue
-        out.append(s[g[0]:g[1]])
+        out.append(gate_soft(s, g[0], g[1]) if lang in SOFT_EDGE_LANGS else s[g[0]:g[1]])
         levels.append(g[2])
     top = max([v for v in levels if v is not None], default=None)
     if top is None or GATE_DROP_DB is None:
@@ -816,8 +902,9 @@ class AutoGain:
     每 512 个采样一窗，音量只在人声频段（300–3400 Hz）量：最近 8 秒里“去掉最响的八分之一之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
     整句漏掉），最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍（正常音量一个采样都不改）；
     这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
-    某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
-    SPAN, MIN_WINDOWS = 250, 31
+    某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡；
+    收音满 1 秒那一刻直接到位，头 1 秒放大后给说话检测补听一遍（settle，D-017D）。"""
+    SPAN, MIN_WINDOWS, SETTLE_WINDOWS = 250, 31, 8
     TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 32.0, 0.011, 1.06, 1.6, 6
     SILENT_START, SILENT, HUSH = 5e-5, 3e-5, 10   # 人声频段连着 HUSH 窗都不到这么响 = 没有声音，交出全 0（D-001D 12-27：模拟器麦克风的零星杂音放大 32 倍后被当成有人说话）；没听到过声音前按 SILENT_START，之后按 SILENT，免得误伤特别小声的话
     SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
@@ -832,6 +919,7 @@ class AutoGain:
         self.snr_db = None
         self.want = 1.0   # 现在该有的倍数（AutoGain.head 用）
         self.need = 1.0   # AutoGain.need：说话那么响的窗要放大多少倍（不封顶）
+        self.settled = False
 
     def push(self, x):
         """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
@@ -848,15 +936,11 @@ class AutoGain:
         self.rms.append(r)
         if len(self.rms) > self.SPAN:
             self.rms.pop(0)
-        ordered = sorted(self.rms)
-        top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
-        want = 1.0
-        if len(self.rms) >= self.MIN_WINDOWS and top > 0:
-            self.need = self.TARGET / top
-            want = max(min(self.need, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+        self.want = 1.0
+        if len(self.rms) >= self.MIN_WINDOWS:
+            low = self.measure()
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
-            self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
-        self.want = want
+        want = self.want
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
         if self.hush > self.HUSH:
             self.gain = 1.0
@@ -872,6 +956,30 @@ class AutoGain:
         start = g if limited and g < prev else prev   # 被压下来的窗整窗用压低后的倍数（D-031L）
         ramp = start + (g - start) / len(x) * np.arange(len(x), dtype=np.float64)
         return np.clip(x * ramp, -1.0, 1.0).astype(np.float32)
+
+    def measure(self):
+        """按听到的这些窗量该放大多少，返回最轻的一窗"""
+        ordered = sorted(self.rms)
+        top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
+        if top <= 0:
+            return 0.0
+        self.need = self.TARGET / top
+        self.want = max(min(self.need, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+        self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
+        return low
+
+    def settle(self, last=False):
+        """AutoGain.settle：满 1 秒那一刻（last = 收音停了，不满也算）倍数直接到位；返回头几窗要不要按 want 放大后从头补听"""
+        if self.settled or len(self.rms) < (self.SETTLE_WINDOWS if last else self.MIN_WINDOWS):
+            return False
+        self.settled = True
+        if len(self.rms) < self.MIN_WINDOWS:
+            self.measure()
+        if self.want <= 1:
+            return False
+        self.base = self.want
+        self.gain = 1.0 if self.quiet > self.HANG else self.want
+        return True
 
 
 class ForceCut:
@@ -925,7 +1033,7 @@ def level_head(raw, x, wants, now):
     """AutoGain.head + SampleHistory.rewriteHead：切出一段时（[now] 采样），把开头 5 秒按那时该有的倍数一样大地放大，返回换好开头的 x"""
     k = min(now // 512, HEAD_WINDOWS, len(wants))
     want = wants[k - 1] if k else 1.0
-    if want <= 1:
+    if want <= 1 and not (SETTLE_ON and len(wants) >= AutoGain.MIN_WINDOWS and wants[0] > 1):   # 开头补听过、后来发现够响的换回原声（AutoGain.lifted）
         return x
     x = np.array(x, dtype=np.float32)
     for i in range(0, k * 512, 512):
@@ -937,10 +1045,26 @@ def level_head(raw, x, wants, now):
     return x
 
 
-def auto_gain(x, boosts=None, needs=None, wants=None):
+SETTLE_ON = os.environ.get("E2E_SETTLE", "1") != "0"   # =0 用原来头 3 秒慢慢爬的（对照用）
+
+
+def auto_gain(x, boosts=None, needs=None, wants=None, warm=None):
     """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身。
-    boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。"""
-    ag, out = AutoGain(), None
+    boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。
+    warm 给一个列表时，补听过开头就往里放补听了多少采样（TenVad.steps 的 warm）。"""
+    ag, out, raw, heads = AutoGain(), None, x, HEAD_WINDOWS
+
+    def settle(k, last=False):   # k = 已经收了几窗
+        nonlocal out
+        if not SETTLE_ON or k > heads or not ag.settle(last):
+            return
+        out = np.array(x, dtype=np.float32) if out is None else out
+        out[:] = level_head(raw, out, [ag.want] * k, k * 512)
+        for lst, v in ((boosts, ag.base), (needs, ag.need), (wants, ag.want)):
+            if lst is not None:
+                lst[:] = [v] * k
+        if warm is not None:
+            warm.append(k * 512)
     for i in range(0, len(x) - 511, 512):
         w = x[i:i + 512]
         y = ag.push(w)
@@ -954,7 +1078,25 @@ def auto_gain(x, boosts=None, needs=None, wants=None):
             if out is None:
                 out = np.array(x, dtype=np.float32)
             out[i:i + 512] = y
+        settle(i // 512 + 1)
+    settle(len(x) // 512, True)
     return x if out is None else out
+
+
+LOUD_ON = os.environ.get("E2E_LOUD", "1") != "0"   # =0 正常音量的段也送逐窗放大过的（对照用）
+LOUD = 2.0   # ClipGain.LOUD
+
+
+def loud(raw):
+    """ClipGain.loud：这段原声本来就够响时返回该乘的倍数，不够响返回 None、照旧用逐窗放大过的（D-018D）"""
+    n = len(raw) // 512
+    if n < 4:
+        return 1.0
+    y, _ = _biquad(AutoGain.HP, np.asarray(raw, np.float64), np.zeros(2))
+    y, _ = _biquad(AutoGain.LP, y, np.zeros(2))
+    r = np.sort(np.sqrt((y[:n * 512].reshape(n, 512) ** 2).mean(1)))
+    k = max(1.0, min(AutoGain.TARGET / max(float(r[n - 1 - n // AutoGain.SKIP]), 1e-6), AutoGain.MAX, 0.7 / max(float(np.abs(raw).max()), 1e-6)))
+    return k if k < LOUD else None
 
 
 def gain_at(x, ends):
@@ -1088,16 +1230,18 @@ class SpeechGate:
 TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY = 0.4, 0.42, 0.2, 0.45, 0.5   # audio/SpeechTracks.kt
 
 
-def ten_tracks(x, boosts):
+def ten_tracks(x, boosts, needs, warm=0):
     """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路)，都已按各自门槛换算到 0.5"""
     import smart_cut as sc
     if "ten" not in _smart:
         _smart["ten"] = sc.TenVad()
-    p = _smart["ten"].steps(x)
+    p = _smart["ten"].steps(x, warm)
     p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
     quiet = np.asarray(boosts)[:len(p)] >= QUIET_GAIN
     th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
-    return sc.scaled(p, th), sc.scaled(p, TEN_EARLY)
+    if sc.BESIDE:
+        th = sc.beside_gate(p, x, th, capped=np.asarray(needs) > AutoGain.MAX)
+    return sc.scaled(p, th), sc.scaled(p, np.maximum(th, TEN_EARLY))
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -1125,7 +1269,9 @@ _smart = {}
 def draft_pack(lang):
     """ModelCatalog.draftAsrPackFor（切段要的快识别用它）"""
     # 英语标准档这里登记的是吵时用的大号，草稿一直是小的；中文草稿固定用 SenseVoice，不跟着正式识别换（PR 166 要换小米模型）
-    return {"en": "voxnexus-en", "zh": M_SENSEVOICE}.get(lang) or pack_for(lang, "standard")
+    # 葡法德正式识别是 Cohere Nano（给不出词的时刻），草稿用 Parakeet v3（PtModule / FrModule / DeModule.draftAsrPack）
+    # 西语草稿 FastConformer 西语（EsModule.draftAsrPack）
+    return {"en": "voxnexus-en", "zh": M_SENSEVOICE, "es": M_FASTCONF_ES, "pt": M_PARAKEET_V3, "fr": M_PARAKEET_V3, "de": M_PARAKEET_V3}.get(lang) or pack_for(lang, "standard")
 
 
 def _words(rec, wav):
@@ -1146,18 +1292,19 @@ def smart_segments(x, lang, rec, ends=None):
     if LOW_CUT:
         x = low_cut(x)
     raw = np.asarray(x, dtype=np.float32)
-    x = np.asarray(auto_gain(x, boosts, needs, wants), dtype=np.float32)
+    warm = []
+    x = np.asarray(auto_gain(x, boosts, needs, wants, warm), dtype=np.float32)
     if not boosts:
         return []
     usual = 0.42 if lang == "zh" else 0.5
     probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]),
-                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD)
+                        np.array([QUIET_VAD and nd >= FAINT_NEED for nd in needs]), SMART_FAINT_THRESHOLD, sc.BESIDE, np.array(needs) > AutoGain.MAX, sum(warm))
 
     def hear(b, e):
         if e - b < SR // 10:
             return None
         text, tokens, times, tag = _words(rec, x[b:e])
-        return ("", [], []) if "nospeech" in tag else (text, tokens, times)
+        return ("", [], []) if "nospeech" in tag and _drop("nospeech", text) else (text, tokens, times)
 
     out, last, saids = [], -1, []
     none = np.zeros(0, np.float32)
@@ -1169,8 +1316,10 @@ def smart_segments(x, lang, rec, ends=None):
         lead = a if near or lang != "zh" else max(a - SR * 7 // 10, last, 0)   # 中文句子前面多带 0.7 秒（SmartLine.LEAD_TENTHS）
         if a < HEAD_WINDOWS * 512 + 3 * SR:
             x = level_head(raw, x, wants, int(now * SR))
-        out.append({"core": x[lead:b], "before": x[max(a - 3 * SR, 0):a] if near else none,
-                    "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why, "said": saids[n]})
+        k = loud(raw[a:b]) if LOUD_ON else None
+        y = x if k is None else np.clip(raw * np.float32(k), -1, 1)
+        out.append({"core": y[lead:b], "before": y[max(a - 3 * SR, 0):a] if near else none,
+                    "after": y[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why, "said": saids[n]})
         last = b
         if ends is not None:
             ends.append(int(now * SR))
@@ -1195,6 +1344,7 @@ def decode_piece(rec, pack, lang, p, prev=""):
         return text
     text, tokens, times, tag = (xm_words if id(rec) in _xm_check else _words)(rec, full)
     if "nospeech" in tag:
+        _drop("nospeech", text)
         return ""
     lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
     t = sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh", prev,
@@ -1202,7 +1352,27 @@ def decode_piece(rec, pack, lang, p, prev=""):
     # 录音差时带着前一段一起听，模型会把这一段开头几个字整个跳过（两边都不算）：看着像漏了就单独再听一遍，补回来
     if lang == "zh" and (sc.Heard.suspect(tokens, times, lo, lo + len(core) / SR) if len(before) else not t):
         t = sc.Heard.refill(t, decode(rec, core)[0], prev if len(before) else "")
-    return "" if xm_ghost(rec, t, core) else t
+    return "" if xm_ghost(rec, t, core) and _drop("zh_ghost", t) else t
+
+
+TAIL_ON = os.environ.get("E2E_TAIL", "1") != "0"   # 对照用：先切后剩下的轻声尾巴照样交
+TAIL_GAP, TAIL_RISE = 12.0, 18.0
+
+
+def beside_tail(seg, rest):
+    """BesideTail.only（D-011D）：前半已经先切出去的一段 seg，后 rest 个采样是不是只有旁边很轻的人声。
+    比前面小声 TAIL_GAP 以上、又不是从安静里冒出来 TAIL_RISE 以上的才算（冒出来的是坐得远的人紧接着回了一句，要留着）"""
+    n = len(seg) - rest
+    if n < 1600 or rest < 1600:
+        return False
+    db = lambda x: 10 * np.log10((np.asarray(x[:len(x) // 400 * 400], np.float64).reshape(-1, 400) ** 2).mean(1) + 1e-10)
+    a, b = db(seg[:n]), db(seg[n:])
+    top = float(np.percentile(b, 90))
+    if top >= float(np.percentile(a, 90)) - TAIL_GAP:
+        return False
+    on = int(np.nonzero(b >= top - 8)[0][0])
+    low = np.convolve(np.concatenate([a[-16:], b[:max(on, 1)]]), np.ones(4) / 4, "valid").min()
+    return bool(top - low < TAIL_RISE)
 
 
 def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None, overlaps=None):
@@ -1222,11 +1392,13 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         cut_pause = LONG_TURN_PAUSE_EN if lang == "en" else LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
-    boosts, wants = [], []
+    boosts, needs, wants = [], [], []
+    spans = [] if spans is None else spans
     if LOW_CUT:
         x = low_cut(x)
     raw = np.asarray(x, dtype=np.float32)
-    x = auto_gain(x, boosts, None, wants)   # D-026L：太小声的录音先放大（正常音量不变）
+    warm = []
+    x = auto_gain(x, boosts, needs, wants, warm)   # D-026L：太小声的录音先放大（正常音量不变）
     early = long_cut and silence > cut_pause
 
     def level(upto):
@@ -1239,7 +1411,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     done = [False]
     if TEN_ON:
         x = np.array(x, dtype=np.float32)
-        p_main, p_early = ten_tracks(x, boosts)
+        p_main, p_early = ten_tracks(x, boosts, needs, sum(warm))
         normal = vad = SpeechGate(p_main, x, silence)
         quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
         if early:
@@ -1284,7 +1456,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             rest = after_cut(st, sm, max(cut_until, last_end))   # 已经交出去的声音不再交第二遍（D-030L）
             if rest is not sm:
                 prev_end = max(prev_end, st + len(sm))   # PreRoll.deliveredTo：下一句往前补不越过已交出的地方（D-032L）
-                if rest is not None and len(rest) > min_len:
+                if rest is not None and len(rest) > min_len and not (TAIL_ON and needs[max(now[0] // 512 - 1, 0)] <= AutoGain.MAX and beside_tail(sm, len(rest))):
                     at = st + len(sm) - len(rest)
                     fr1 = seam_from(at)
                     segs.append(np.concatenate([x[fr1:at], rest]) if fr1 < at else rest)
@@ -1383,6 +1555,12 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     vad.flush()
     now[0] = len(x)
     take(SR // 2)
+    if LOUD_ON:   # AudioCapture.back
+        for i, (a, b) in enumerate(spans[-len(segs):] if segs else []):
+            a -= overlaps[len(overlaps) - len(segs) + i] if overlaps is not None else 0
+            k = loud(raw[a:b])
+            if k is not None:
+                segs[i] = np.clip(raw[a:b] * np.float32(k), -1, 1)
     return segs
 
 
@@ -1412,24 +1590,37 @@ def drop_foreign(text, lang):
     if not rx.search(text):
         return text
     t = rx.sub("", text).strip()
-    return t if any(c.isalnum() for c in t) else ""
+    return t if any(c.isalnum() for c in t) else ("" if _drop("foreign", text) else "")
 
 
 def ru_noise_only(text):
     """D-001R（App: SpeechRecognizer.ruNoiseOnly）：俄语只有不到两个字母、或一半以上是拉丁字母 → 当没听清（GigaAM 纯噪声爱出单个字母/背景英语）"""
     letters = [c for c in text if c.isalpha()]
-    if len(letters) <= 1:
-        return True
+    if len(letters) <= 1:   # D-004R：带阿拉伯数字的（电话号码、钟点、房间号）不算噪声
+        return not any("0" <= c <= "9" for c in text) or any(("a" <= c <= "z") or ("A" <= c <= "Z") for c in letters)
     return sum(("a" <= c <= "z") or ("A" <= c <= "Z") for c in letters) * 2 > len(letters)
+
+
+# 老挝文写法统一成标准的合写（App: core/LaoText.norm）。TinyASR 出的老挝文几乎全是拆开写的：ສໍາຄັນ（ໍ+າ）、ຫນຶ່ງ（ຫ+ນ）、ຫມູ່（ຫ+ມ），
+# 词表、数字规则、专名表里写的都是标准写法 ສຳຄັນ、ໜຶ່ງ、ໝູ່，对不上就漏（全量 10187 句识别结果里 6552 句带拆开写的字）。
+_LO_AM = re.compile("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")   # 声调符号可能在 ໍ 前也可能夹在中间：ນ້ໍາ、ນໍ້າ → ນ້ຳ
+
+
+def lo_norm(text):
+    t = _LO_AM.sub("\\1\u0eb3", text)
+    return t.replace("\u0eab\u0e99", "\u0edc").replace("\u0eab\u0ea1", "\u0edd").replace("\u0eab\u0ea5", "\u0eab\u0ebc")
 
 
 def cleanup(text, lang):
     t = _TAG.sub("", text).replace("<unk>", "").strip()
+    if lang == "lo":
+        t = lo_norm(t)
     if lang in ("zh", "ko"):   # Qwen3-ASR 没听出话时漏出的提示词残片
         t = _PROMPT_HEAD.sub("", t)
         t = "" if _PROMPT_ONLY.match(t) else t
     t = drop_foreign(t, lang)
     if lang == "ru" and ru_noise_only(t):
+        _drop("ru_noise", t)
         return ""
     if lang == "ja":
         t = _JA_INNER_SPACE.sub("", t)
@@ -1650,6 +1841,8 @@ def _post(text, lang, pack, ctx_hot=False):
         text = zh_punct.fix_case(text)
         text = _punct.segment(text) if _punct else text
     t = cleanup(text, lang)
+    if lang == "vi" and pack == M_ZIP_VI and t and _vi_punct is not None:   # App: SpeechRecognizer.fixBase → ViPunct.restore
+        return _vi_punct.restore(t.lower())
     if lang == "en":
         return english_fix(t)
     if lang == "zh" and pack == M_XASR_ZH:   # X-ASR 的中文标点后面带空格（“关系， 然后”），中文字和中文标点旁边的空格去掉
@@ -1747,11 +1940,36 @@ def pick_lang(code, text, a, b, last=None):
 def pick_lang_whisper(code, a, b, last=None):
     pair = [a, b]
     c = (code or "").strip().lower()
+    # 12-30 语言模块给了 Whisper 代码表的先按它认（SpeechRecognizer.pickLangWhisper 同一段）：本语言自己的代码优先；
+    # 这一对里有乌尔都语时 hi/ur 都归乌尔都语，没有才按下面的老规则归印地语
+    for l in pair:
+        if l == c and l in MODULE_WHISPER_CODES:
+            return l
+    if c not in pair:
+        for l in pair:
+            if c in MODULE_WHISPER_CODES.get(l, ()):
+                return l
     mapped = {"hi": "hi", "ur": "hi", "ms": "ms", "id": "ms", "jw": "ms", "jv": "ms", "su": "ms", "lo": "lo",
               "yue": "zh", "zh": "zh"}.get(c)
     if c == "th":
         mapped = "th" if "th" in pair else "lo"
-    if mapped is None and c in ("en", "ja", "vi", "ko", "ar", "ru"):
+    # 12-29 印尼语、菲律宾语（SpeechRecognizer.pickLangWhisper 同一段）
+    if c == "ms":
+        mapped = "ms" if ("ms" in pair or "id" not in pair) else "id"
+    elif c in ("id", "jw", "jv", "su"):
+        mapped = "id" if "id" in pair else "ms"
+    elif c in ("tl", "fil"):
+        mapped = "tl"
+    # 12-29 西葡法德：近亲语种归回去（SpeechRecognizer.pickLangWhisper 同一段）
+    if c == "gl":
+        mapped = "pt" if "pt" in pair and "es" not in pair else "es" if "es" in pair and "pt" not in pair else None
+    elif c == "ca":
+        mapped = "es" if "es" in pair else "fr" if "fr" in pair else None
+    elif c in ("oc", "br", "ht"):
+        mapped = "fr"
+    elif c in ("lb", "nl", "yi", "af"):
+        mapped = "de"
+    if mapped is None and c in ("en", "ja", "vi", "ko", "ar", "ru", "es", "pt", "fr", "de"):
         mapped = c
     if mapped in pair:
         return mapped
@@ -1762,7 +1980,10 @@ def pick_lang_whisper(code, a, b, last=None):
     return b if last == a else a if last == b else b
 
 
-WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"}}
+WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"},
+                  "es": {"es", "gl", "ca", "pt", "it"}, "pt": {"pt", "gl", "es", "it"},
+                  "fr": {"fr", "oc", "br", "ht", "ca"}, "de": {"de", "lb", "nl", "yi", "af"},
+                  "id": {"id", "ms", "jw", "jv", "su"}, "tl": {"tl", "fil", "id", "ms", "jw"}, **MODULE_WHISPER_CODES}
 
 
 _ASIAN_TAGS = ("zh", "ja", "ko")
@@ -1882,6 +2103,9 @@ def join_two(a, b, lang):
 
 def join_recognized(texts, lang):
     good = [t for t in texts if not is_unclear(t)]
+    for t in texts:
+        if t and is_unclear(t):
+            _drop("unclear", t)
     if not good:
         return texts[0] if texts else ""
     out = good[0]

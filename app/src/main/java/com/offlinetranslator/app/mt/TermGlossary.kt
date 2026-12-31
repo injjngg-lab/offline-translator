@@ -286,8 +286,8 @@ class TermGlossary private constructor(
 
     private fun prep(text: String, lang: String): String {
         var t = lower(text, lang)
-        if (lang in AFFIX_LANGS) {
-            // 阿拉伯语：先分好词，屏蔽词按整词抹
+        if (lang in AFFIX_LANGS || lang in BLOCK_WORD_LANGS) {
+            // 阿拉伯语和 12-29 新语言：先分好词，屏蔽词按整词抹（与 adult_lexicon.py 的 BLOCK_WORD_LANGS 一致）
             t = " " + t.replace(NON_WORD, " ") + " "
             for (b in blockers[lang].orEmpty()) t = t.replace(" $b ", " ".repeat(b.length + 2))
             return t
@@ -300,9 +300,11 @@ class TermGlossary private constructor(
     companion object {
         const val LIMIT = 6
         const val LIMIT_ADULT = 8
-        private val WORD_LANGS = setOf("en", "vi", "ms", "ar", "ru")
+        private val WORD_LANGS = setOf("en", "vi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl", "tr", "it", "fa", "ur")
         /** 整词匹配但允许连写前缀和代词后缀的语言（阿拉伯语），与 adult_lexicon.py 的 AFFIX_LANGS 一致 */
         private val AFFIX_LANGS = setOf("ar")
+        /** 屏蔽词去标点、按整词抹的语言（pique-nique、n'arrête pas de），与 adult_lexicon.py 的 BLOCK_WORD_LANGS 一致 */
+        private val BLOCK_WORD_LANGS = setOf("ru", "es", "pt", "fr", "de", "id", "tl")
         /**
          * 前缀：و/ف（和）可再接 ب/ل（介词；ب 也是口语现在时 بنيكك）或冠词 ال（بال、لل）；不收 ك（ك+سكس=كسكس 古斯米）、ه/ح。
          * 后缀：宾格/所有格代词；不收 ي（سكسي 性感、جنسي 性的 这种形容词以 ي 结尾，زبي、كسي 直接写进词表）。与 adult_lexicon.py 逐字一致。
@@ -389,7 +391,7 @@ class TermGlossary private constructor(
                 for (lang in b.keys()) {
                     val arr = b.getJSONArray(lang)
                     // 阿拉伯语的屏蔽词按整词，规范化成和说法一样的写法
-                    blockers[lang] = (0 until arr.length()).map { if (lang in AFFIX_LANGS) normForm(arr.getString(it), lang) else lower(arr.getString(it), lang) }
+                    blockers[lang] = (0 until arr.length()).map { if (lang in AFFIX_LANGS || lang in BLOCK_WORD_LANGS) normForm(arr.getString(it), lang) else lower(arr.getString(it), lang) }
                         .sortedByDescending { it.length }
                 }
             }

@@ -31,11 +31,11 @@ class AutoModelTest {
     fun recognizerPerLanguageAndTier() {
         // 语言 to（快速档, 高质量档），每档：主模型 / 安静换 / 吵时换 / 边说边出草稿
         val sv = "asr-sensevoice"; val vnx = "asr-en-voxnexus"; val nano = "asr-cohere2-nano"; val big = "asr-ar-cohere2"
-        val vi = "asr-vi-30m"; val th = "asr-th-chaophraya"; val ja = "asr-ja-haas15"; val q = "asr-ko-qwen3"
+        val vi = "asr-vi-30m"; val th = "asr-th-chaophraya"; val ja = "asr-ja-haas15"
         val koT = "asr-ko-tiny"; val loT = "asr-lo-tiny"
         val table = mapOf(
             (Lang.ZH to std) to listOf("asr-zh-xiaomi", null, null, "asr-zh-xiaomi"),
-            (Lang.ZH to high) to listOf(q, null, null, "asr-zh-xiaomi"),   // 高质量档也默认下小米（D-035L 收尾），草稿跟着用（A3）
+            (Lang.ZH to high) to listOf("asr-zh-xiaomi", null, null, "asr-zh-xiaomi"),   // 12-28 起高质量档也全程用小米
             (Lang.EN to std) to listOf(vnx, null, null, vnx),   // 吵时换大号走 noisyEnPack，见 ModelCatalogTest
             (Lang.EN to high) to listOf(big, null, null, vnx),
             (Lang.VI to std) to listOf(vi, null, null, vi),
@@ -48,6 +48,9 @@ class AutoModelTest {
             (Lang.JA to high) to listOf(ja, null, null, ja),
             (Lang.KO to std) to listOf(koT, null, null, koT),   // D-001Y
             (Lang.KO to high) to listOf(koT, null, big, koT),
+            // D-004R：俄语高质量档正式识别用多语 v2，草稿仍用快速档 GigaAM v4（要跟着下，见 draftModelDownloadedForEveryLanguage）
+            (Lang.RU to std) to listOf("asr-ru-gigaam4", null, null, "asr-ru-gigaam4"),
+            (Lang.RU to high) to listOf("asr-ru-gigaml2", null, null, "asr-ru-gigaam4"),
         )
         checkTable(table)
     }
@@ -93,6 +96,22 @@ class AutoModelTest {
         }
     }
 
+    /** D-004R：每种语言（不只六种重点语言）两档用到的识别模型都会下；俄语/马来语/阿拉伯语高质量档以前缺草稿模型 */
+    @Test
+    fun draftModelDownloadedForEveryLanguage() {
+        for (l in Lang.entries.filter { it != Lang.ZH }) for (t in QualityTier.entries) {
+            val has = phone(l, t)
+            for (x in listOf(Lang.ZH, l)) {
+                val main = ModelCatalog.asrPackFor(x, t)
+                val used = listOfNotNull(main, ModelCatalog.quietAsrPackFor(x), ModelCatalog.noisyAsrPackFor(x, t, main),
+                    ModelCatalog.draftAsrPackFor(x, has))
+                for (p in used) assertTrue("$x（中↔$l $t）用到 ${p.id} 但不会下载", has(p))
+            }
+            // 加了草稿模型不能把必需的挤出去
+            assertTrue("中↔$l $t 必需清单里要有 SenseVoice", ModelCatalog.packsFor(listOf(Lang.ZH, l), "u", t).any { it.id == "asr-sensevoice" })
+        }
+    }
+
     @Test
     fun extrasAreNotRequired() {
         // 放进必需清单的话，高质量档老用户更新后一打开就被带去模型页
@@ -125,7 +144,9 @@ class AutoModelTest {
         }
         val extra = { l: Lang -> ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, l)).map { it.id } }
         assertEquals(listOf("mt-lo"), extra(Lang.LO))
-        for (l in listOf(Lang.JA, Lang.KO)) assertEquals("$l 亲密句不用微调版，不下", listOf("mt-vnx-base"), extra(l))
+        assertEquals("韩语亲密句不用微调版，不下", listOf("mt-vnx-base"), extra(Lang.KO))
+        // D-002JP：日→中普通句改由日语专用小模型翻，选了日语多下它；中→日和它没下载时仍用原版小模型
+        assertEquals("日语", listOf("mt-plamo", "mt-vnx-base"), extra(Lang.JA))
         for (l in listOf(Lang.EN, Lang.VI, Lang.TH)) assertEquals("$l", listOf("mt-vnx-base", "mt-vnx"), extra(l))
     }
 

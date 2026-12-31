@@ -1,0 +1,73 @@
+{
+ "note": "刚说出口的最后一两个字晚半秒再上屏（D-013D）。每 0.5 秒重认一遍回放，rewritten_per_100=每百字屏幕上改掉几个（边说边改+定稿改），[改前,改后]；ci=1000 次重抽 95% 区间（少百分之几）",
+ "rows": [
+  {
+   "lang": "zh",
+   "n": 278,
+   "hide_s": 0.3,
+   "rewritten_per_100": [
+    11.1,
+    6.1
+   ],
+   "less_pct": "45%",
+   "ci": "(37～52)",
+   "later_s": 0.18,
+   "first_char_later_s": 0.0,
+   "draft_err": [
+    6.19,
+    5.99
+   ]
+  },
+  {
+   "lang": "en",
+   "n": 544,
+   "hide_s": 0.2,
+   "rewritten_per_100": [
+    22.9,
+    11.4
+   ],
+   "less_pct": "50%",
+   "ci": "(46～54)",
+   "later_s": 0.21,
+   "first_char_later_s": 0.08,
+   "draft_err": [
+    18.76,
+    18.52
+   ]
+  },
+  {
+   "lang": "ja",
+   "n": 600,
+   "hide_s": 0.2,
+   "rewritten_per_100": [
+    19.5,
+    10.0
+   ],
+   "less_pct": "49%",
+   "ci": "(42～55)",
+   "later_s": 0.22,
+   "first_char_later_s": 0.17,
+   "draft_err": [
+    5.09,
+    4.59
+   ]
+  },
+  {
+   "lang": "vi",
+   "n": 290,
+   "hide_s": 0.3,
+   "rewritten_per_100": [
+    17.6,
+    8.2
+   ],
+   "less_pct": "53%",
+   "ci": "(49～59)",
+   "later_s": 0.16,
+   "first_char_later_s": 0.0,
+   "draft_err": [
+    6.0,
+    6.02
+   ]
+  }
+ ]
+}

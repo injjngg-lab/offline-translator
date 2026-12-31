@@ -20,10 +20,13 @@ asr-vi-30m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sh
 asr-th	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2
 asr-th-chaophraya	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-chaophraya-th.tar.bz2
 asr-hi-indicconf	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-indicconf-hi.tar.bz2
+asr-ms-scicom	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-ms-scicom.tar.bz2
 tts-supertonic	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
 tts-zh-xiaoya	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-zh_CN-xiao_ya-medium-int8.tar.bz2
 asr-omni-300m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2
 asr-lid-whisper-base	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.tar.bz2
+punct-vi	https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b/cun-capu.onnx
+punct-vi	https://huggingface.co/cun-research/CunCAPU/resolve/d3fec560170e45cfe664f763dff2c54002f9f80b/vocab.json
 tts-th-makham	https://huggingface.co/pythainlp/MakHamTTS/resolve/cd812941e8848bffe0dcc9182720ba7cc8ddd13e/paradee_thai/paradee_thai_int8.onnx
 tts-th-vachana	https://huggingface.co/VIZINTZOR/VachanaTTS/resolve/6fa5f03a26f8ec0c0e0582e9e6812efa84d38688/voices/th_m_1.onnx
 tts-en-nano	https://huggingface.co/drmhse/nano-edge-tts-standalone/resolve/4a13cf6c24be11412108a1f31d63da86137ca815/onnx/text_encoder.onnx
@@ -41,12 +44,15 @@ tts-en-nano	https://huggingface.co/drmhse/nano-edge-tts-standalone/resolve/4a13c
 tts-en-nano	https://huggingface.co/drmhse/nano-edge-tts-standalone/resolve/4a13cf6c24be11412108a1f31d63da86137ca815/frontend/lexicon-us.tsv.gz
 tts-en-nano	https://huggingface.co/drmhse/nano-edge-tts-standalone/resolve/4a13cf6c24be11412108a1f31d63da86137ca815/frontend/espeak-us.tsv.gz
 tts-lo-mms	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/vits-mms-lao.tar.bz2
+tts-tl-mms	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/vits-mms-tgl.tar.bz2
+asr-tl-fastconf	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/asr-fastconf-tl.tar.bz2
 asr-lo-omni300	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-omni300-laoft.tar.bz2
 asr-lo-fastconf	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-fastconf-lao.tar.bz2
 asr-lo-phon	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-phon-fc-lao.tar.bz2
 asr-ko-tiny	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/asr-tiny-ko.tar.bz2
 asr-lo-tiny	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/asr-tiny-thlo.tar.bz2
 asr-ru-gigaam4	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-ru-gigaam4.tar.bz2
+asr-parakeet-v3	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2
 intimacy-ft	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-q8_0.gguf
 intimacy-ft-javi	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-javi-q8_0.gguf
 intimacy-ft-asr1	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-asr1-q8_0.gguf
@@ -73,3 +79,4 @@ tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e92
 tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/web/lexicon.txt.gz
 tts-vi-viettiny	https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/340e922c440261f7d7b1432ec64a4a1e8974b5f9/web/letters.onnx
 turn-zh	https://github.com/injjngg-lab/offline-translator/releases/download/turn-zh-1/turnsense-v1.int8.onnx
+asr-es-fastconf	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8.tar.bz2

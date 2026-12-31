@@ -223,6 +223,27 @@ object SelfTest {
             s.speakEnabled = speakWas
             withContext(Dispatchers.Main) { runCatching { c.stopListening() } }
         }
+        // 发热下一批第 1 条：正式识别开几个线程最划算，真机上量（每种语言的内置录音各认一遍，1～4 个线程各认两遍）
+        onProgress(tr("量识别用几个线程最省电…"), 0.99f)
+        val sweep = JSONArray()
+        val cores = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+        val counts = listOf(1, 2, 3, 4).filter { it <= cores }
+        for ((lang, pcm) in listOf(my to myClip, partner to partnerClip)) {
+            if (pcm == null || !coroutineContext.isActive) continue
+            val x = FloatArray(pcm.size) { pcm[it] / 32768f }
+            runCatching { withContext(Dispatchers.Default) { c.asrThreadSweep(lang, x, counts) } }.getOrNull()?.forEach { row ->
+                sweep.put(JSONObject(row).put("lang", lang.code))
+            }
+        }
+        out.put("asr_threads", sweep)
+        // 12-29 真机中文包收音极小（放大前 −64～−70 dBFS）：轮流比几种收音源，扬声器放同一段内置录音，看哪个收得响、底噪低
+        onProgress(tr("比较几种收音方式的音量（会放一小段录音）…"), 0.995f)
+        val probeClip = myClip ?: partnerClip
+        if (probeClip != null && coroutineContext.isActive) {
+            val rows = runCatching { withContext(Dispatchers.IO) { MicSourceProbe.run(ctx, probeClip) } }
+                .getOrElse { listOf(mapOf("error" to (it.message ?: it.javaClass.simpleName))) }
+            out.put("mic_sources", JSONArray().apply { rows.forEach { put(JSONObject(it)) } })
+        }
         // 各环节平均耗时
         val stages = JSONObject()
         for ((k, v) in PowerStats.snapshot()) stages.put(k, JSONObject().put("calls", v[0]).put("avg_ms", if (v[0] > 0) v[1] / v[0] else 0).put("cpu_ms", v[2]))

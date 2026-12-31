@@ -3396,6 +3396,205 @@
      "unit": "MB"
     }
    }
+  },
+  {
+   "round": "D-001LO",
+   "date": "2026-12-28",
+   "source": "tiny_stream_bench（本机单线程，老挝语真人录音 24 句，三句连成一段约 29 秒；before=每 0.5 秒整段重认，现在=流式只推新来的）",
+   "commit": null,
+   "ref": "delivery-log D-001LO",
+   "wavs": 24,
+   "metrics": {
+    "lo_draft_long_cpu_per_audio_s_before": {
+     "value": 2.7313,
+     "unit": "x"
+    },
+    "lo_draft_long_cpu_per_audio_s": {
+     "value": 0.8666,
+     "unit": "x"
+    },
+    "lo_draft_long_worst_tick_p90_s_before": {
+     "value": 4.41,
+     "unit": "s"
+    },
+    "lo_draft_long_worst_tick_p90_s": {
+     "value": 1.338,
+     "unit": "s"
+    },
+    "lo_draft_long_cer_before": {
+     "value": 0.0255,
+     "unit": "ratio"
+    },
+    "lo_draft_long_cer": {
+     "value": 0.0329,
+     "unit": "ratio"
+    }
+   }
+  },
+  {
+   "round": "D-002LO",
+   "date": "2026-12-29",
+   "source": "本机实验台 4 线程，MiLMMT 中→老挝亲密句 182 句（亲密模式下换进成人词表译法前/后，同一批句子）",
+   "commit": null,
+   "ref": "delivery-log D-002LO",
+   "metrics": {
+    "lo_mil_zh2lo_adult_p50_ms_before": {
+     "value": 4329,
+     "unit": "ms"
+    },
+    "lo_mil_zh2lo_adult_p50_ms": {
+     "value": 4240,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-011P",
+   "date": "2026-12-28",
+   "source": "host-live-gate",
+   "commit": null,
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "live_gate_us_per_call": {
+     "value": 56,
+     "unit": "us",
+     "before": 793,
+     "note": "取景判断（对齐 ±8 + ±3），电脑单线程 300 对小图，结果逐个一致"
+    },
+    "live_gate_emu_us_per_call": {
+     "value": 269,
+     "unit": "us",
+     "before": 5093,
+     "note": "模拟器 c5 对着同一张菜单那档"
+    },
+    "live_still_cpu_s_per_min": {
+     "value": 38.1,
+     "unit": "s/min",
+     "note": "模拟器，对着同一张菜单 20 秒，认 2 次"
+    },
+    "live_change_cpu_s_per_min": {
+     "value": 163.1,
+     "unit": "s/min",
+     "note": "模拟器，每 1.2 秒换一页，间隔 1 秒，认 17 次（2 秒间隔 90.8）"
+    }
+   }
+  },
+  {
+   "round": "D-001JP",
+   "date": "2026-12-28",
+   "source": "本机长段测评（longform_bench，日语真人对话 36 条 + 长播报等共 41 条，HAAS v1.5，4 核）：整轮重识别窗口 20 秒改 10 秒前后，只比相对快慢",
+   "commit": null,
+   "ref": "test-records/ja-chain-d001jp/d001jp-report.md",
+   "wavs": 41,
+   "metrics": {
+    "ja_turn_reasr_last_win20_ms": {
+     "value": 395,
+     "unit": "ms"
+    },
+    "ja_turn_reasr_last_win10_ms": {
+     "value": 216,
+     "unit": "ms"
+    },
+    "ja_turn_reasr_total_win20_ms": {
+     "value": 2408,
+     "unit": "ms"
+    },
+    "ja_turn_reasr_total_win10_ms": {
+     "value": 1538,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-002JP",
+   "date": "2026-12-28",
+   "source": "本机（4 核，mt_cli / voxnexus-mt-cli，贪心）100 段日中对话 600 句：日→中快速档普通句从 VoxNexus 0.6B 带前 2 句换成 PLaMo 3 Translate 0.8B 带前 2 句，只比相对快慢；这一项是为准确率换模型，每句变慢约 1.5 倍（在快速档 3 倍线内），本轮提速项是 D-001JP 的整轮重识别窗口",
+   "commit": null,
+   "ref": "test-records/ja-chain-d001jp/d001jp-report.md",
+   "metrics": {
+    "ja_zh_fast_mt_vnx_ctx2_ms": {
+     "value": 291,
+     "unit": "ms"
+    },
+    "ja_zh_fast_mt_plamo_ctx0_ms": {
+     "value": 372,
+     "unit": "ms"
+    },
+    "ja_zh_fast_mt_plamo_ctx2_ms": {
+     "value": 447,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-001VN",
+   "date": "2026-12-28",
+   "source": "cloud-record",
+   "commit": null,
+   "ref": "云端运行 51992905620（test-records/natural-context/context-turns-big/vnx/timing.json）",
+   "wavs": null,
+   "metrics": {
+    "mt_vnx_vi_ctx2_ms": {
+     "value": 324.3,
+     "unit": "ms"
+    },
+    "mt_vnx_vi_ctx0_ms": {
+     "value": 192.6,
+     "unit": "ms"
+    }
+   },
+   "note": "越↔中快速档自动不带前文：每句翻译 324→193 毫秒，整句意思对不降"
+  },
+  {
+   "round": "D-001FD",
+   "date": "2026-12-29",
+   "source": "本机 lid_bench / hims_asr（同机同程序；Whisper base 语种判断 2 线程，中文/法语/德语真人录音各 600 段；识别 4 线程，每语料 250 句）。before = 整段都听 / Parakeet v3；识别实时率是 CPU 空闲时同机先后各跑 80 句",
+   "commit": "2667ce66",
+   "ref": "delivery-log D-001FD",
+   "wavs": null,
+   "metrics": {
+    "lid_whisper_fr_zh_before_ms": {
+     "value": 299,
+     "unit": "ms"
+    },
+    "lid_whisper_fr_zh_after_ms": {
+     "value": 250,
+     "unit": "ms"
+    },
+    "lid_whisper_de_zh_before_ms": {
+     "value": 302,
+     "unit": "ms"
+    },
+    "lid_whisper_de_zh_after_ms": {
+     "value": 249,
+     "unit": "ms"
+    },
+    "lid_fr_acc_after_pct": {
+     "value": 99.7,
+     "unit": "%"
+    },
+    "lid_de_acc_after_pct": {
+     "value": 99.7,
+     "unit": "%"
+    },
+    "asr_de_rtf_parakeet_v3": {
+     "value": 0.061,
+     "unit": "x"
+    },
+    "asr_de_rtf_cohere_nano": {
+     "value": 0.063,
+     "unit": "x"
+    },
+    "asr_fr_rtf_parakeet_v3": {
+     "value": 0.067,
+     "unit": "x"
+    },
+    "asr_fr_rtf_cohere_nano": {
+     "value": 0.073,
+     "unit": "x"
+    }
+   }
   }
  ]
 }

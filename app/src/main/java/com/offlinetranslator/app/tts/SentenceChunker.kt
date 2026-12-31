@@ -143,8 +143,8 @@ class SentenceChunker(
             Lang.JA -> 7
             Lang.TH, Lang.LO -> 10
             Lang.KO -> 8
-            Lang.EN, Lang.VI, Lang.MS, Lang.HI, Lang.AR, Lang.RU -> 12
             null -> 6
+            else -> 12   // 拼音文字（英越马印地阿俄西葡法德印尼菲，12-30 起土耳其、意大利、波斯、孟加拉、乌尔都）按字母数
         }
     }
 }

@@ -137,7 +137,8 @@ def run(cli, model, threads, variant, cases):
         import app_route
         flat = [(x, c["src_lang"], c["tgt_lang"], adult) for c, (adult, sg) in zip(cases, plans) for x in sg]
         got = ROUTE["runner"].translate(flat)
-        used = ["hy" if y is None and not app_route.eligible(*f[1:]) else "vnx→hy" if y is None else "vnx-adult" if f[3] else "vnx"
+        used = ["hy" if y is None and not app_route.eligible(*f[1:]) else "vnx→hy" if y is None else "vnx-adult" if f[3]
+                else "plamo" if ROUTE["runner"].plamo and f"{f[1]}-{f[2]}" in app_route.PLAMO_DIRECTIONS else "vnx"
                 for f, (y, _) in zip(flat, got)]
         need = [k for k, (y, _) in enumerate(got) if y is None]
         hy = run_cli(cli, model, threads, [lines[k] for k in need])
@@ -192,6 +193,9 @@ def main():
     out_path = args[4] if len(args) > 4 else None
     cases = load_cases(only, which)
     outs = run(cli, model, threads, variant, cases)
+    if ROUTE:   # D-002JP：日→中普通句交没交给日语专用小模型，写进报告（没给模型 = 按 App 没下载它跑）
+        r = ROUTE["runner"]
+        print(f"日语专用小模型（PLaMo 3 Translate 0.8B）：{'翻了 ' + str(r.plamo_calls) + ' 段' if r.plamo else '没给模型，日→中照旧走快速小模型'}")
     by_dir = defaultdict(lambda: [0, 0, 0.0])
     by_scene = defaultdict(lambda: [0, 0])
     rows = []

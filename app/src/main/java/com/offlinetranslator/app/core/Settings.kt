@@ -399,8 +399,8 @@ class Settings(context: Context) {
         get() = prefs.getString("partnerGender", "")?.takeIf { it == "m" || it == "f" } ?: ""
         set(v) = prefs.edit().putString("partnerGender", if (v == "m" || v == "f") v else "").apply()
 
-    /** 快速小模型实际带几句：自动 = [FAST_AUTO_TURNS] */
-    val fastContextTurns: Int get() = turnsFor(contextTurns, fast = true)
+    /** 快速小模型翻 [from]→[to] 实际带几句：自动 = [fastAutoTurns]（按方向定），手动选了就按选的 */
+    fun fastContextTurns(from: String, to: String): Int = turnsFor(contextTurns, fast = true, from = from, to = to)
     /** 混元（高质量档等）实际带几句：自动 = [HQ_AUTO_TURNS] */
     val hqContextTurns: Int get() = turnsFor(contextTurns, fast = false)
 
@@ -418,6 +418,11 @@ class Settings(context: Context) {
      * 朗读时继续听（J1，D-015）：朗读期间不再暂停收音，用朗读声当参考消掉回声，对方在朗读时开口也不丢话。
      * 系统朗读引擎（拿不到声音数据）和“自动切换说话方”打开的按钮模式下仍然暂停。
      */
+    /** 吵的时候提示“拿近一点说”（[NearTalkHint]）；提示上点“不再提示”就关掉，设置里可再打开 */
+    var nearTalkHint: Boolean
+        get() = prefs.getBoolean("nearTalkHint", true)
+        set(v) = prefs.edit().putBoolean("nearTalkHint", v).apply()
+
     var listenWhileSpeaking: Boolean
         get() = prefs.getBoolean("listenWhileSpeaking", true)
         set(v) = prefs.edit().putBoolean("listenWhileSpeaking", v).apply()
@@ -693,9 +698,17 @@ class Settings(context: Context) {
         const val FAST_AUTO_TURNS = 2
         const val HQ_AUTO_TURNS = 5
 
+        /**
+         * 快速小模型“自动”时按方向带几句（语言代码）。没单独量过的方向用 [FAST_AUTO_TURNS]。
+         * D-001VN：越↔中不带——D-021E 大样本 API 盲评里这两个方向带不带前文整句意思对、地道都打平
+         * （中→越 63.5 对 62.1%，越→中 57.7 对 57.2%），不带每句快四成（193 对 324 毫秒）。
+         */
+        val FAST_AUTO_TURNS_BY_DIR = mapOf("vi>zh" to 0, "zh>vi" to 0)
+        fun fastAutoTurns(from: String, to: String): Int = FAST_AUTO_TURNS_BY_DIR["$from>$to"] ?: FAST_AUTO_TURNS
+
         /** 设置值 [setting]（自动或 0～5）→ 这个模型实际带几句 */
-        fun turnsFor(setting: Int, fast: Boolean): Int = when {
-            setting == CONTEXT_AUTO -> if (fast) FAST_AUTO_TURNS else HQ_AUTO_TURNS
+        fun turnsFor(setting: Int, fast: Boolean, from: String = "", to: String = ""): Int = when {
+            setting == CONTEXT_AUTO -> if (fast) fastAutoTurns(from, to) else HQ_AUTO_TURNS
             else -> setting.coerceIn(0, CONTEXT_CHOICES.last())
         }
 

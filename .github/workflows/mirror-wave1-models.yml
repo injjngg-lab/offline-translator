@@ -1,0 +1,112 @@
+name: 转存第一拨扩充语言（土耳其/波斯/孟加拉/乌尔都）识别、朗读模型到 model-mirror
+# 第一拨再扩充语言接进 App（线程“调研并接入第一拨新语言”）。意大利语识别用现有 Parakeet v3、土耳其/意大利语朗读用现有 Supertonic 3，不用转存。
+# - 土耳其语识别：ufakai/ufakzeka-kulak 的 sherpa-onnx-tdt（31.6M，int8，作者给的现成包）→ asr-tr-kulak.tar.bz2（目录 tr-kulak/）
+#   快测（每语料 40 句）总词错 10.2%、实时率 0.03。
+# - 波斯语识别：Reza2kn/Shenava-Koochik-v1.5（114M FastConformer，只有 .nemo）→ 用 NeMo 导出混合模型的 CTC 支并量化 int8
+#   （tests/speech_e2e/hims_asr_nemo_export.py，和快测同一条路）→ asr-fa-koochik.tar.bz2（目录 fa-koochik/）。快测 26.4%、实时率 0.025。
+# - 孟加拉/乌尔都语识别：AI4Bharat IndicConformer 单语 large CTC（约 120M，官方包是门控，用 OpenVoiceOS 公开转存的 int8，
+#   补 sherpa 元数据，同 hims_asr 的 onnxasr-nemo: 路）→ asr-{bn,ur}-ic120.tar.bz2（目录 {bn,ur}-ic120/）。快测 23.7% / 21.6%。
+# - 波斯/孟加拉/乌尔都语朗读：Meta MMS VITS（willwade/mms-tts-multilingual-models-onnx 的 fas、ben、urd-script_arabic，CC-BY-NC 4.0）
+#   → vits-mms-{fas,ben,urd}.tar.bz2。回听：孟加拉 31.5%、乌尔都 23.6%（MMS 是现成能直接用的里最好的，Piper 在 sherpa 2.x 念出空音频）。
+# 上传前每个识别模型用 sherpa-onnx 2.0.4（和 App 同版本）加载并识别一段测试音频，每个朗读模型合成一句、检查不是空音频。
+on:
+  push:
+    branches: [ claude/project-thread-8nao5w ]
+    paths: [ '.github/workflows/mirror-wave1-models.yml' ]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 安装依赖（NeMo 只为导出波斯语模型）
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "nemo_toolkit[asr]==2.7.3" sentencepiece
+          pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile huggingface_hub onnx onnxruntime onnx-asr num2words rapidfuzz
+      - name: 下载 / 导出识别模型
+        run: |
+          mkdir -p models
+          python3 tests/speech_e2e/hims_asr.py fetch --lang tr --cands tr-kulak-tdt --models models --log fetch-tr.jsonl
+          python3 tests/speech_e2e/hims_asr.py fetch --lang fa --cands fa-koochik15 --models models --log fetch-fa.jsonl
+          python3 tests/speech_e2e/hims_asr.py fetch --lang bn --cands bn-ic120 --models models --log fetch-bn.jsonl
+          python3 tests/speech_e2e/hims_asr.py fetch --lang ur --cands ur-ic120 --models models --log fetch-ur.jsonl
+          cat fetch-*.jsonl
+          ls -lR models | head -60
+      - name: 按 App 要的目录名整理（只留 int8 模型和 tokens.txt）
+        run: |
+          set -e
+          mk() { src=$1; dst=$2; shift 2; mkdir -p out/$dst; for f in "$@"; do cp "models/$src/$f" out/$dst/; done; }
+          mk tr-kulak-tdt tr-kulak encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt
+          mk fa-koochik15 fa-koochik model.int8.onnx tokens.txt
+          mk bn-ic120 bn-ic120 model.int8.onnx tokens.txt
+          mk ur-ic120 ur-ic120 model.int8.onnx tokens.txt
+          printf '土耳其语识别：ufakai/ufakzeka-kulak（TDT 支，作者给的 sherpa-onnx int8 包），许可见原模型卡。\n' > out/tr-kulak/README.txt
+          printf '波斯语识别：Reza2kn/Shenava-Koochik-v1.5（FastConformer 混合模型的 CTC 支，NeMo 导出后动态量化 int8），Apache-2.0。\n' > out/fa-koochik/README.txt
+          for l in bn ur; do printf 'AI4Bharat IndicConformer 单语 large CTC（OpenVoiceOS 公开转存 int8，补了 sherpa-onnx 元数据），MIT。\n' > out/$l-ic120/README.txt; done
+          du -sh out/*
+      - name: 下载朗读模型
+        run: |
+          R=https://huggingface.co/willwade/mms-tts-multilingual-models-onnx/resolve/main
+          for p in fas:fas ben:ben urd:urd-script_arabic; do
+            id=${p%%:*}; src=${p#*:}; mkdir -p out/vits-mms-$id
+            curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $HF_TOKEN" -o out/vits-mms-$id/model.onnx $R/$src/model.onnx
+            curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $HF_TOKEN" -o out/vits-mms-$id/tokens.txt $R/$src/tokens.txt
+            printf 'Meta MMS VITS（%s，willwade/mms-tts-multilingual-models-onnx 转换），CC-BY-NC 4.0，仅供个人非商业使用。\n' "$src" > out/vits-mms-$id/README.txt
+          done
+          du -sh out/vits-mms-*
+      - name: 用 sherpa-onnx 2.0.4 加载检查（识别一段 FLEURS 录音、朗读一句）
+        run: |
+          python3 - <<'PY'
+          import sherpa_onnx as so, numpy as np, io, soundfile as sf, urllib.request, json, os
+          from huggingface_hub import hf_hub_download
+          # 每种语言取 FLEURS 测试集第一条录音（公开数据集）
+          FLEURS = {"tr": "tr_tr", "fa": "fa_ir", "bn": "bn_in", "ur": "ur_pk"}
+          def clip(l):
+              import tarfile
+              p = hf_hub_download("google/fleurs", f"data/{FLEURS[l]}/audio/test.tar.gz", repo_type="dataset", token=os.environ.get("HF_TOKEN") or None)
+              with tarfile.open(p) as t:
+                  m = next(x for x in t if x.name.endswith(".wav"))
+                  a, sr = sf.read(io.BytesIO(t.extractfile(m).read()), dtype="float32")
+              return (a if a.ndim == 1 else a.mean(1)), sr
+          ok = True
+          for l, d, kind in (("tr", "tr-kulak", "tdt"), ("fa", "fa-koochik", "ctc"), ("bn", "bn-ic120", "ctc"), ("ur", "ur-ic120", "ctc")):
+              o = f"out/{d}"
+              if kind == "tdt":
+                  r = so.OfflineRecognizer.from_transducer(encoder=f"{o}/encoder.int8.onnx", decoder=f"{o}/decoder.int8.onnx", joiner=f"{o}/joiner.int8.onnx",
+                                                           tokens=f"{o}/tokens.txt", model_type="nemo_transducer", num_threads=2)
+              else:
+                  r = so.OfflineRecognizer.from_nemo_ctc(model=f"{o}/model.int8.onnx", tokens=f"{o}/tokens.txt", num_threads=2)
+              try:
+                  a, sr = clip(l)
+              except Exception as e:
+                  print(l, "取不到 FLEURS 录音，用 1 秒静音只查能不能加载：", e); a, sr = np.zeros(16000, np.float32), 16000
+              s = r.create_stream(); s.accept_waveform(sr, a); r.decode_stream(s)
+              print(f"{d}: {s.result.text!r}")
+              if len(a) > 16000 and len(s.result.text.strip()) < 5: ok = False; print("  ↑ 识别结果几乎是空的")
+          for id_, txt in (("fas", "سلام، حال شما چطور است؟"), ("ben", "নমস্কার, আপনি কেমন আছেন?"), ("urd", "السلام علیکم، آپ کیسے ہیں؟")):
+              o = f"out/vits-mms-{id_}"
+              t = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(vits=so.OfflineTtsVitsModelConfig(model=f"{o}/model.onnx", tokens=f"{o}/tokens.txt"), num_threads=2)))
+              g = t.generate(txt)
+              n = len(g.samples); peak = float(np.max(np.abs(g.samples))) if n else 0
+              print(f"vits-mms-{id_}: {n / max(g.sample_rate, 1):.2f} 秒，峰值 {peak:.2f}")
+              if n < g.sample_rate * 0.5 or peak < 0.05: ok = False; print("  ↑ 朗读是空的")
+          raise SystemExit(0 if ok else 1)
+          PY
+      - name: 打包上传
+        run: |
+          cd out
+          for d in tr-kulak fa-koochik bn-ic120 ur-ic120; do tar cjf ../asr-$d.tar.bz2 $d; done
+          for id in fas ben urd; do tar cjf ../vits-mms-$id.tar.bz2 vits-mms-$id; done
+          cd ..; ls -l *.tar.bz2; sha256sum *.tar.bz2
+          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
+          for f in asr-tr-kulak.tar.bz2 asr-fa-koochik.tar.bz2 asr-bn-ic120.tar.bz2 asr-ur-ic120.tar.bz2 vits-mms-fas.tar.bz2 vits-mms-ben.tar.bz2 vits-mms-urd.tar.bz2; do
+            for i in 1 2 3 4; do gh release upload model-mirror $f --clobber && break; sleep $((i*20)); done
+          done

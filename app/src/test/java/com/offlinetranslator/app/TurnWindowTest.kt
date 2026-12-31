@@ -142,21 +142,23 @@ class TurnWindowTest {
         assertEquals(0f, j[a.size], 0f)
         assertEquals(-0.5f, j[a.size + TurnWindow.GAP_SAMPLES], 0f)
         assertEquals(null, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.ZH))
-        // 日语窗口 20 秒，同样长度能并
-        assertEquals(true, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.JA) != null)
+        // 韩语窗口 20 秒，同样长度能并；日语 D-001JP 起也是 10 秒
+        assertEquals(true, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.KO) != null)
+        assertEquals(null, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.JA))
     }
 
-    /** D-016/D-017L 提速：中文/越南语/英语未定稿窗口 10 秒，其他语言 20 秒（和 longform_bench.open_seconds 同） */
+    /** D-016/D-017L/D-001JP 提速：中文/越南语/英语/日语未定稿窗口 10 秒，其他语言 20 秒（和 longform_bench.open_seconds 同） */
     @Test
     fun openWindowPerLanguage() {
         assertEquals(10, TurnWindow.openSecondsFor(Lang.ZH))
         assertEquals(10, TurnWindow.openSecondsFor(Lang.VI))
         assertEquals(10, TurnWindow.openSecondsFor(Lang.EN))
-        assertEquals(20, TurnWindow.openSecondsFor(Lang.JA))
+        assertEquals(10, TurnWindow.openSecondsFor(Lang.JA))
+        assertEquals(20, TurnWindow.openSecondsFor(Lang.KO))
         val z = TurnWindow(Lang.ZH, Lang.EN)
         assertFalse(z.admit(sec(6f)))
         assertTrue(z.admit(sec(5f)))      // 6+0.2+5 > 10 秒 → 前面定稿
-        val e = TurnWindow(Lang.JA, Lang.ZH)
+        val e = TurnWindow(Lang.KO, Lang.ZH)
         assertFalse(e.admit(sec(6f)))
         assertFalse(e.admit(sec(5f)))
     }
@@ -296,6 +298,8 @@ class TurnWindowTest {
         same(Lang.JA, "昨日は行かなかったと思います", "昨日は行ったと思います")
         same(Lang.TH, "วันนี้ไม่ไปทำงานครับ", "วันนี้ไปทำงานครับ")
         same(Lang.TH, "คุณอย่าไปที่นั่นนะ", "คุณไปที่นั่นนะ")
+        same(Lang.TH, "ตรงนี้ห้ามจอดรถนะครับ", "ตรงนี้จอดรถนะครับ")
+        same(Lang.TH, "พรุ่งนี้ไปด้วยกันหรือเปล่าครับ", "พรุ่งนี้ไปด้วยกันหรือครับ")
         same(Lang.LO, "ມື້ນີ້ບໍ່ໄປເຮັດວຽກ", "ມື້ນີ້ໄປເຮັດວຽກ")
         same(Lang.LO, "ເຈົ້າຢ່າໄປຫັ້ນເດີ້", "ເຈົ້າໄປຫັ້ນເດີ້")
         same(Lang.KO, "저는 오늘 안 가요 정말", "저는 오늘 가요 정말")
@@ -304,6 +308,13 @@ class TurnWindowTest {
         same(Lang.VI, "hôm nay tôi không đi làm", "hôm nay tôi đi làm")
         same(Lang.RU, "я сегодня не пойду на работу", "я сегодня пойду на работу")
         same(Lang.RU, "Туда нельзя ходить вечером", "Туда можно ходить вечером")
+        // D-001HM：印地语、马来语
+        same(Lang.HI, "मैं आज ऑफिस नहीं जाऊँगा भाई", "मैं आज ऑफिस जाऊँगा भाई")
+        same(Lang.HI, "वहाँ रात को मत जाना यार", "वहाँ रात को जाना यार")
+        same(Lang.MS, "hari ini saya tak pergi kerja", "hari ini saya pergi kerja")
+        same(Lang.MS, "awak jangan pergi sana malam ini", "awak pergi sana malam ini")
+        // मतलब 里的 मत、句尾反问的 ना 不当成否定
+        assertEquals("इसका मतलब क्या है भाई", TurnWindow.keepStable("इसका मतलब क्या है भाई", listOf("इसका मतलब क्या था भाई"), Lang.HI))
         // 没有丢否定词的改动照用新的；안녕、안에 不当成否定
         val fixed = "저는 안녕히 잘 지냈어요 정말"
         assertEquals("저는 아주 잘 지냈어요 정말", TurnWindow.keepStable("저는 아주 잘 지냈어요 정말", listOf(fixed), Lang.KO))

@@ -1,0 +1,107 @@
+{
+ "lang": "zh",
+ "total": 2544,
+ "hours": 5.36,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 944,
+   "minutes": 183.9,
+   "styles": {
+    "read": 944
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 661,
+    "female": 283
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 944
+  },
+  "wenetspeech_net": {
+   "n": 300,
+   "minutes": 17.8,
+   "styles": {
+    "spontaneous": 300
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 300
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "wenetspeech_meeting": {
+   "n": 250,
+   "minutes": 26.8,
+   "styles": {
+    "conversational": 250
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 250
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "kespeech": {
+   "n": 400,
+   "minutes": 37.9,
+   "styles": {
+    "accented": 400
+   },
+   "speakers": 263,
+   "genders": {
+    "?": 400
+   },
+   "accents": 9,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "magicdata_ramc": {
+   "n": 250,
+   "minutes": 14.9,
+   "styles": {
+    "conversational": 250
+   },
+   "speakers": 78,
+   "genders": {
+    "female": 111,
+    "male": 139
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "covost_zh_en": {
+   "n": 400,
+   "minutes": 40.3,
+   "styles": {
+    "read": 400
+   },
+   "speakers": 293,
+   "genders": {
+    "?": 400
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 400
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "wenetspeech_net": "TwinkStart/WenetSpeech — WenetSpeech test_net：网络视频/播客，多场景含噪",
+  "wenetspeech_meeting": "TwinkStart/WenetSpeech — WenetSpeech test_meeting：真实会议远场",
+  "kespeech": "TwinkStart/KeSpeech — KeSpeech：8 大方言区口音普通话（东北/西南/江淮/中原/冀鲁/兰银/胶辽/北京）",
+  "magicdata_ramc": "EaseZh/magicdata_ramc — MagicData-RAMC：手机录制的自由对话（EaseZh 转存）",
+  "covost_zh_en": "fixie-ai/covost2 — CoVoST 2 中→英：Common Voice 中文朗读 + 专业人工英文译文（中文作源语言的人工参考）"
+ }
+}

@@ -28,7 +28,7 @@ adb shell rm -rf $TMP
 adb shell mkdir -p $TMP/models $TMP/testdata
 adb shell df -h /data
 # 老挝/印地/马来语的模型（约 1 GB）模拟器存储放不下，整机测试也用不到；它们在“真实模型测试”里用电脑版验证
-SKIP=" asr-lid-whisper-base asr-omni-300m tts-lo-mms "
+SKIP=" asr-lid-whisper-base asr-omni-300m tts-lo-mms asr-tl-fastconf tts-tl-mms "
 for d in "$MODELS"/*/; do
   id=$(basename "$d")
   [[ "$SKIP" == *" $id "* ]] && { echo "跳过模型 $id"; continue; }
@@ -171,7 +171,7 @@ adb exec-out run-as $PKG cat files/ci/perf-longrun.json > got.json 2>/dev/null |
 [ -s got.json ] && mv got.json perf-longrun.json; rm -f got.json
 adb exec-out run-as $PKG cat files/ci/selftest.json > got.json 2>/dev/null || true
 [ -s got.json ] && mv got.json selftest.json; rm -f got.json
-adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
+adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I EarDbg:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 kill_records >> device-log.txt
 cat device-log.txt
 # 判定（门槛不变）：没有任何没过的；全跑时至少 11 段“OK (”，重跑时清单里每一项都有一段“OK (”

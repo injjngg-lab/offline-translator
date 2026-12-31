@@ -26,6 +26,9 @@ class EarInterpDeviceTest {
     private fun wav(name: String) = File(File(app.filesDir, "ci"), "testdata/$name.wav")
     private fun log(msg: String) = android.util.Log.i("OnDeviceTest", "EAR $msg")
 
+    /** 上一次 [longSpeech] 里那句话说了几遍 */
+    private var reps = 0
+
     private fun longSpeech(one: FloatArray, seconds: Int): ShortArray {
         val out = ArrayList<Short>(16000 * (seconds + 10))
         repeat(8000) { out.add(0) }
@@ -35,6 +38,7 @@ class EarInterpDeviceTest {
             k++
             repeat(if (k % 3 == 0) 11200 else 3200) { out.add(0) }
         }
+        reps = k
         return out.toShortArray()
     }
 
@@ -92,6 +96,8 @@ class EarInterpDeviceTest {
                 val warm = System.currentTimeMillis() + 120_000
                 while (System.currentTimeMillis() < warm && c.state.value.messages.none { it.status == MsgStatus.DONE }) Thread.sleep(100)
                 Thread.sleep(2000)
+                // 单说一遍的译文字数：测试录音同一句反复说，准确版会把重复的合掉，屏幕最终译文偏短；另按“遍数 × 单句译文”再算一个比
+                val oneTr = core(c.state.value.messages.filter { it.status == MsgStatus.DONE }.joinToString("") { it.translation }).length
                 sc.onActivity { c.clear() }
                 Thread.sleep(500)
                 c.earLog.clear()
@@ -129,6 +135,9 @@ class EarInterpDeviceTest {
                 val cover = if (finalTr.isEmpty()) 0.0 else lcs(spoken, finalTr).toDouble() / finalTr.length
                 val extra = if (spoken.isEmpty()) 0.0 else 1.0 - lcs(spoken, finalTr).toDouble() / spoken.length
                 for ((t, tr) in screens) log("屏幕 t=%.1f 译文=%d 字".format(t, core(tr).length))
+                // 每个气泡最后的样子（查“草稿在旧气泡念过、新气泡又念一遍”用）
+                for (m in c.state.value.messages.filter { it.side == Side.PARTNER })
+                    log("气泡 %d 原文=%d 字 译文：%s".format(m.id, core(m.source).length, m.translation))
                 // 每一小段：屏幕上的译文第一次长到“念到这段为止”那么多字的时刻，到交去念的秒数（测试录音是同一句反复说，不能按内容找）
                 var acc = 0
                 val lags = pieces.mapNotNull { (t, p, _) ->
@@ -141,6 +150,7 @@ class EarInterpDeviceTest {
                 // 草稿先念以后措辞和最后的准确版不一样，逐字覆盖率会低；不漏不重复看念出的字数和最终译文字数之比
                 val ratio = if (finalTr.isEmpty()) 0.0 else spoken.length.toDouble() / finalTr.length
                 log("汇总 屏幕第一次出草稿译文=%.1fs 念出字数/最终译文字数=%.2f".format(firstDraft - 0.5, ratio))
+                log("汇总 同一句说了 %d 遍、单句译文 %d 字，念出字数/(遍数×单句)=%.2f（只记录）".format(reps, oneTr, if (reps * oneTr > 0) spoken.length.toDouble() / (reps * oneTr) else 0.0))
                 log(("汇总 说了=%.1fs 念了%d段 屏幕第一次出译文=%.1fs 开口后第一声=%.1fs 说完后最后一段=%.1fs 覆盖最终译文=%.1f%% 多念/念错=%.1f%% " +
                     "屏幕出字到交去念 中位=%.1fs 最大=%.1fs 最高语速=%.2f").format(
                     spokeFor, pieces.size, firstScreen - 0.5, firstSpeak - 0.5, lastSpeak - spokeFor, cover * 100, extra * 100,
@@ -186,6 +196,85 @@ class EarInterpDeviceTest {
             // 这里同步写回默认值
             app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit()
                 .putBoolean("listenMode", false).putBoolean("listenDiarize", true).commit()
+        }
+    }
+
+    /**
+     * 对话模式自动朗读（朗读开关开、不是耳机同传）：对方英语连着说约 1 分钟（点一下说话），看念出去的有没有重复、漏掉。
+     * 用户 12-30 看了耳机同传“多念 44%”说“不够”，要求对话朗读也查同样的问题。先只记录（第一次量），数出来再定门槛。
+     */
+    @Test
+    fun englishLongSpeechConversationReadsEachOnce() {
+        val f = wav("en")
+        assumeTrue("没有测试录音", f.exists())
+        val s = app.settings
+        s.myLang = Lang.ZH
+        s.partnerLang = Lang.EN
+        s.manualStop = false
+        s.autoDetect = false
+        s.speakEnabled = true
+        s.earInterp = false
+        val c = app.controller
+        c.onLanguagesChanged()
+        c.clear()
+        val one = OnDeviceTest.readWav16k(f)
+        val pcm = longSpeech(one, 60)
+        var pos = 0
+        var t0 = 0L
+        val feed: (ShortArray, Int) -> Int = { buf, n ->
+            if (t0 == 0L) t0 = System.nanoTime()
+            for (i in 0 until n) buf[i] = if (pos + i < pcm.size) pcm[pos + i] else 0
+            pos += n
+            val wait = t0 + pos * 1_000_000_000L / 16000 - System.nanoTime()
+            if (wait > 0) Thread.sleep(wait / 1_000_000, (wait % 1_000_000).toInt())
+            n
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { sc ->
+                Thread.sleep(1500)
+                c.submitAudio(Side.PARTNER, one)
+                val warm = System.currentTimeMillis() + 120_000
+                while (System.currentTimeMillis() < warm && c.state.value.messages.none { it.status == MsgStatus.DONE }) Thread.sleep(100)
+                Thread.sleep(2000)
+                val oneTr = core(c.state.value.messages.filter { it.status == MsgStatus.DONE }.joinToString("") { it.translation }).length
+                c.speaker.stopNow()
+                sc.onActivity { c.clear() }
+                Thread.sleep(500)
+                c.sayLog.clear()
+                AudioCapture.testFeed = feed
+                sc.onActivity { c.pressStart(Side.PARTNER) }
+                Thread.sleep(150)
+                sc.onActivity { c.pressEnd(Side.PARTNER, 150) }
+                while (pos < pcm.size) Thread.sleep(100)
+                sc.onActivity { c.pressStart(Side.PARTNER) }   // 再点一下：结束
+                val end = System.currentTimeMillis() + 300_000
+                while (System.currentTimeMillis() < end) {
+                    val st = c.state.value
+                    if (!st.busy && st.preview == null && st.messages.isNotEmpty() &&
+                        st.messages.all { it.status == MsgStatus.DONE || it.status == MsgStatus.FAILED || it.status == MsgStatus.UNCLEAR }) break
+                    Thread.sleep(100)
+                }
+                Thread.sleep(4000)
+                val said = c.sayLog.map { (it.first * 1_000_000 - t0) / 1e9 to it.second }
+                for ((t, p) in said) log("对话朗读 t=%.1f 念：%s".format(t, p))
+                for (m in c.state.value.messages.filter { it.side == Side.PARTNER })
+                    log("对话朗读 气泡 %d 译文：%s".format(m.id, m.translation))
+                val finalTr = core(c.state.value.messages.filter { it.side == Side.PARTNER }.joinToString("") { it.translation })
+                val spoken = core(said.joinToString("") { it.second })
+                val cover = if (finalTr.isEmpty()) 0.0 else lcs(spoken, finalTr).toDouble() / finalTr.length
+                log(("汇总 对话朗读 念了%d段 念出=%d 字 最终译文=%d 字 比=%.2f 覆盖最终译文=%.1f%% " +
+                    "同一句说了 %d 遍、单句译文 %d 字，念出/(遍数×单句)=%.2f（只记录）").format(
+                    said.size, spoken.length, finalTr.length, if (finalTr.isEmpty()) 0.0 else spoken.length.toDouble() / finalTr.length,
+                    cover * 100, reps, oneTr, if (reps * oneTr > 0) spoken.length.toDouble() / (reps * oneTr) else 0.0))
+                assertTrue("屏幕上没有译文", finalTr.length > 20)
+            }
+        } finally {
+            AudioCapture.testFeed = null
+            c.stopListening()
+            c.stopSpeaking()
+            s.speakEnabled = false
+            c.clear()
+            app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit().putBoolean("speakEnabled", false).commit()
         }
     }
 }

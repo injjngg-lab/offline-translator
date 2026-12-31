@@ -1,0 +1,76 @@
+name: 日语专用翻译小模型在 arm64 上加载翻译（D-002JP）
+
+# 接新模型进 App 前先在 arm64 上真的加载、翻一遍（12-22 Cohere 真机原生闪退的教训：x86 测不出 arm64 才走的代码）。
+# GitHub 的 arm64 机器上用和 App 同一份推理代码（tests/host 的 mt_cli）编两种指令集（通用 armv8.2+dotprod、本机全开），
+# 把普通对话回归里的日→中句子按 App 的提示词（带前 2 句、带术语表）各翻一遍：不崩、每句都有中文译文、两种编法译文基本一致，并记每句耗时。
+# 改这个文件触发。
+on:
+  push:
+    branches: [ claude/project-thread-lkgcpa ]
+    paths: [ '.github/workflows/plamo-arm.yml' ]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: 机器
+        run: |
+          lscpu | grep -iE "model name|^cpu\(s\)" | sed 's/^/  /'
+          grep -m1 Features /proc/cpuinfo | cut -c1-300
+      - name: 编 mt_cli（和 App 同一份推理代码）两种指令集
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B b-generic -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 > /dev/null
+          cmake --build b-generic -j$(nproc) --target mt_cli > /dev/null
+          cmake -S tests/host -B b-native -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build b-native -j$(nproc) --target mt_cli > /dev/null
+          ls -l b-generic/mt_cli b-native/mt_cli
+      - name: 下模型（App 的下载地址）
+        run: |
+          U=$(grep -oP 'https://huggingface\.co/pfnet/plamo[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
+          curl -fsSL --retry 5 -o plamo.gguf "$U" && ls -l plamo.gguf && test "$(head -c 4 plamo.gguf)" = GGUF
+      - name: 加载并翻译
+        run: |
+          pip install -q jieba pypinyin > /dev/null 2>&1 || true
+          cat > run.py <<'PY'
+          import glob, json, os, statistics, subprocess, sys
+          sys.path.insert(0, "tests/adult_dialogue")
+          import prompts
+          rows = [json.loads(l) for f in sorted(glob.glob("tests/general/*.jsonl")) for l in open(f, encoding="utf-8") if l.strip()]
+          cases = [r for r in rows if r.get("src_lang") == "ja" and r.get("tgt_lang") == "zh"]
+          src = [r["src"] for r in cases]
+          hit = lambda y, r: all(any(w in y for w in g) for g in r.get("must", [])) and not any(w in y for w in r.get("must_not", []))
+          res = {}
+          for v in ("generic", "native"):
+              # 第一遍不带前文拿译文，第二遍每句带前 2 句的原文和第一遍译文（App 的翻译历史写法）
+              def call(ps):
+                  p = subprocess.run([f"b-{v}/mt_cli", "plamo.gguf", "4"], input="\n".join(x.replace("\n", "\\n") for x in ps) + "\n",
+                                     capture_output=True, text=True, errors="replace", env=dict(os.environ, MT_TEMP="0"))
+                  if p.returncode != 0:
+                      print(p.stderr[-3000:]); raise SystemExit(f"{v}: mt_cli 退出码 {p.returncode}（崩了？）")
+                  o = [json.loads(l) for l in p.stdout.splitlines() if l.startswith('{"out"')]
+                  assert len(o) == len(ps), f"{v}: 输出 {len(o)}/{len(ps)}"
+                  return o
+              a = call([prompts.plamo_prompt(x, "ja", "zh", False) for x in src])
+              outs = [prompts.plamo_clean(r["out"]) for r in a]
+              b = call([prompts.plamo_prompt(x, "ja", "zh", False, history=list(zip(src[max(0, k - 2):k], outs[max(0, k - 2):k]))) for k, x in enumerate(src)])
+              outs2 = [prompts.plamo_clean(r["out"]) for r in b]
+              bad = [(x, y) for x, y in zip(src + src, outs + outs2) if prompts.unusable(y, x) or not any("\u4e00" <= c <= "\u9fff" for c in y)]
+              res[v] = outs + outs2
+              print(f"## {v}：{len(src)} 句 ×（不带前文、带前 2 句）；不能用的 {len(bad)} 句；每句 不带 {statistics.mean(r['total_ms'] for r in a):.0f} ms、带前 2 句 {statistics.mean(r['total_ms'] for r in b):.0f} ms；首字 {statistics.mean(r['first_ms'] for r in a):.0f} / {statistics.mean(r['first_ms'] for r in b):.0f} ms")
+              for x, y in bad[:10]: print("   不能用：", x, "→", repr(y))
+              for x, y in list(zip(src, outs))[:8]: print("  ", x, "→", y)
+              ok = sum(hit(y, r) for y, r in zip(outs, cases)); ok2 = sum(hit(y, r) for y, r in zip(outs2, cases))
+              print(f"   必含词通过：不带前文 {ok}/{len(src)}，带前 2 句 {ok2}/{len(src)}（x86 上不带前文 169/231）")
+              if len(bad) > len(src) * 2 * 0.03: raise SystemExit(f"{v}: 不能用的译文太多")
+              if ok < len(src) * 0.68: raise SystemExit(f"{v}: 译文质量比 x86 上差一截，可能算错了")
+          # 只比不带前文那一半：带前文那一半用的是各自第一遍的译文当历史，差一个字后面就都不同，不能拿来比
+          n = len(src); same = sum(x == y for x, y in zip(res["generic"][:n], res["native"][:n]))
+          print(f"## 两种编法不带前文的译文逐字相同 {same}/{n}")
+          for x, y, z in [(a, b, c) for a, b, c in zip(src, res["generic"][:n], res["native"][:n]) if b != c][:8]: print("   不同：", x, "→", y, "｜", z)
+          PY
+          set -o pipefail
+          python3 run.py | tee -a $GITHUB_STEP_SUMMARY

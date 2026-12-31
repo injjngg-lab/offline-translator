@@ -1,0 +1,50 @@
+{
+ "note": "收音很小（放大到上限 32 倍仍不够响）时 BesideGate 挡掉真话（D-015D）。真机录音整段回放，matched=识别结果对上参考文稿的词数；不挡/D-010D/D-015D",
+ "en_a": {
+  "need_median": 184,
+  "matched": [
+   791,
+   688,
+   791
+  ],
+  "segments": [
+   67,
+   85,
+   67
+  ]
+ },
+ "en_b": {
+  "need_median": 107,
+  "matched": [
+   1420,
+   1395,
+   1420
+  ],
+  "segments": [
+   85,
+   107,
+   85
+  ]
+ },
+ "normal_volume": {
+  "langs": [
+   "th",
+   "ko",
+   "vi",
+   "en",
+   "zh"
+  ],
+  "clips_each": 40,
+  "conds": [
+   "安静",
+   "外放",
+   "小声12dB"
+  ],
+  "windows_changed_max": 1
+ },
+ "audio_gate": {
+  "segments": 178,
+  "trimmed": 2,
+  "seconds": 2.2
+ }
+}

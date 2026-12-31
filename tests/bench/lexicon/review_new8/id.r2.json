@@ -1,0 +1,19 @@
+{
+ "term": [
+  "cockblock",
+  "ngeseks",
+  "ngesex",
+  "biji peler",
+  "peler"
+ ],
+ "ctx": [],
+ "drop": {},
+ "blockers": [],
+ "notes": {
+  "cockblock": "'Operasi Cockblock' 是搅局/坏人好事的俚语，不是性内容本身",
+  "ngeseks": "口语'做爱/搞'，相当于俄语 заниматься сексом（第一轮 term），有家暴叙述等非床上用法",
+  "biji peler": "'tepat di biji peler' 是被踢中要害喊疼，不是性",
+  "peler": "同上，也常作骂人",
+  "(两处证据)": "nafsu（欲望/胃口，日常也说 nafsu makan）+ liar 等被凑成两处证据，建议 nafsu 设 ctx"
+ }
+}

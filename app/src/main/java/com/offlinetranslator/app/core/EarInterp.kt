@@ -35,6 +35,12 @@ class EarFollow(
         val id: Long, val text: String, val faint: Int = 0, val final: Boolean = false, val paras: List<Para>? = null,
         /** [paras] 里从第几段起是边说边出的草稿（前面是准确版正文）；草稿小半句按 [EarWait] 决定等不等 */
         val draftFrom: Int = Int.MAX_VALUE,
+        /**
+         * 正文（[draftFrom] 以前的小段）的译文还在逐字流出来（翻译没跑完）。这时正文小段停住两拍也不算整段定了：
+         * 只按句读念到稳的地方，原文不记成念完，后面流出来的接着念。12-29 模拟器慢机器：译文一字一字出、两字之间停了 0.3 秒，
+         * “部落”停两拍就被当整段念完、原文记成念过，后面流出来的“首领叫来了那个男孩…”全被跳过，念出字数只有 22%。
+         */
+        val streaming: Boolean = false,
     ) {
         internal fun parts(): List<Para> = paras ?: listOf(Para("", text))
     }
@@ -43,6 +49,12 @@ class EarFollow(
     private class Pos(var src: String = "", var at: Int = -1, var paraSrc: String = "", var tr: String = "", val seen: ArrayList<LongArray> = ArrayList())
 
     private val pos = HashMap<Long, Pos>()
+    /**
+     * 上一条消息定下来时，念过的草稿原文比它最后的正文还多出来的那截（投影）：草稿挂在旧气泡后面念过，切段后这截话进了新气泡。
+     * 新气泡开头对得上就记成念过（12-30 模拟器耳机同传：几乎每段先按草稿念一遍、零点几秒后新气泡出来又整句念一遍，念出字数 169%）
+     */
+    private var spill = ""
+    private val spilled = HashSet<Long>()
     private val lastSeen = HashMap<Long, String>()
     private val said = HashMap<Long, StringBuilder>()
 
@@ -52,6 +64,9 @@ class EarFollow(
 
     /** 这条消息已经交去念的译文（测试和诊断用） */
     fun spokenOf(id: Long): String = said[id]?.toString() ?: ""
+
+    /** 念到哪（只在测试里打日志用）：原文投影念到第几个字、最近那一小段起点和已念译文 */
+    fun debugOf(id: Long): String = pos[id]?.let { "src=${it.src.length} at=${it.at} tr=${it.tr}" } ?: "-"
 
     /**
      * 按屏幕上的消息（旧→新）算出这次要新念的几小段，按顺序返回。
@@ -78,6 +93,7 @@ class EarFollow(
     private fun follow(it: Item, out: MutableList<String>): Boolean {
         val parts = it.parts()
         if (parts.all { p -> p.translation.isBlank() }) return it.final
+        val fresh = !pos.containsKey(it.id)
         val p = pos.getOrPut(it.id) { Pos() }
         // 原文拼起来，每小段在里面的范围（按投影：只算字母数字，大小写不分）
         val srcAll = StringBuilder()
@@ -88,7 +104,9 @@ class EarFollow(
             ranges += a until srcAll.length
         }
         val S = srcAll.toString()
+        if (fresh && spill.isNotEmpty()) { p.src = S.substring(0, spillIn(spill, S)); spill = "" }
         val donePos = alignSrc(p.src, S)
+        if (it.final && p.src.length > S.length && spilled.add(it.id)) spill = leftover(p.src, S)
         // 哪些译文字是稳的：连着两次一样、又不在淡色尾巴里（定下来了就全稳）
         val joined = parts.joinToString(SEP) { q -> q.translation }
         val prev = lastSeen[it.id]
@@ -113,8 +131,11 @@ class EarFollow(
             // 这一小段的原文已经全部念过（草稿念过、准确版换上来的那段也算）
             val hasSrc = b > a
             if (hasSrc && b <= donePos) continue
+            // 准确版译文里找得到念过的那句的主体（只是删了/换了开头的“于是，”之类）：从那之后接着念准确版，不另翻没念过的原文。
+            // 另翻那截原文的说法常比准确版啰嗦还不准（“然后给了他50块冷冰冰的食物” vs “并给了他50块冰块”），12-30 模拟器念出字数 133%
+            val anc = if (hasSrc && p.at == a && p.tr.isNotEmpty() && !tr.startsWith(p.tr)) contentAnchor(p.tr, tr) else -1
             // 前半截念过、译文换了说法：只翻、只念没念过的那截原文
-            if (rest != null && hasSrc && donePos > a && !(p.at == a && p.tr.isNotEmpty() && tr.startsWith(p.tr))) {
+            if (rest != null && anc < 0 && hasSrc && donePos > a && !(p.at == a && p.tr.isNotEmpty() && tr.startsWith(p.tr))) {
                 if (trOff + tr.length > stableJoined) return false   // 准确版的原文和译文先等两次一样
                 val raw = rawFrom(q.source, donePos - a)
                 val t = if (raw.isEmpty()) "" else (rest.invoke(raw) ?: return false).trim()
@@ -128,10 +149,15 @@ class EarFollow(
                     continue
                 }
             }
-            val start = startIn(p, q, a, b, donePos, hasSrc)
+            // 译文还是上回念过的那句、原文却换了或变长了（准确版原文先换上来，译文还没重翻）：念完这句只算念过原来那截原文，
+            // 不能把新原文整段记成念过（12-30 模拟器：两遍并成一个气泡时，后半句“并给了他50块冰块”因此一直没念）
+            val staleTr = hasSrc && p.at == a && p.tr.isNotEmpty() && tr == p.tr && proj(q.source) != p.paraSrc
+            val start = if (anc >= 0) { rewrites++; anc } else startIn(p, q, a, b, donePos, hasSrc)
             val stableEnd = (stableJoined - trOff).coerceIn(0, tr.length)
+            // 这一小段的译文已经出全了（正文还在流式翻译时不算，见 [Item.streaming]）
+            val settled = it.final || !(it.streaming && i < it.draftFrom)
             // 整段稳了，又不是开着的消息里最后一段（最后一段还可能接着长；草稿固定的小半句后面总跟着没翻的尾巴）：整段念完，不等句读
-            val whole = stableEnd == tr.length && (it.final || i < parts.lastIndex)
+            val whole = settled && stableEnd == tr.length && (it.final || i < parts.lastIndex)
             // 草稿小半句：等一句说完整（或等到点）再念（D-005J）
             if (wait != null && !it.final && i >= it.draftFrom && start == 0) {
                 val until = gateUntil ?: (i - 1 + gate(parts, i, trOff, stableJoined, p, ranges)).also { u -> gateUntil = u }
@@ -144,18 +170,26 @@ class EarFollow(
             }
             val reached = maxOf(cut, start)
             p.at = a
-            p.paraSrc = proj(q.source)
+            if (!staleTr) p.paraSrc = proj(q.source)   // 译文没重翻时留着念那句时的原文，下一拍还认得出是旧译文
             p.tr = tr.substring(0, reached)
-            if (reached >= tr.length) {
+            if (reached >= tr.length && settled) {
                 if (it.final || i < parts.lastIndex) {
                     // 这一小段念完：原文记到它的结尾
-                    p.src = S.substring(0, maxOf(b, donePos))
+                    p.src = S.substring(0, if (staleTr) maxOf(a, donePos) else maxOf(b, donePos))
                     continue
                 }
                 // 开着的消息里最后一段、译文停在句号上念完了：原文可能已经比译文多说了几个词（还没翻进来），
                 // 原文只记到它最后一个句末标点（原来记到原文结尾，译文换了说法时会把那几个词当成念过，漏掉；
                 // 只记到这段开头又会在准确版换说法时把整句再念一遍，模拟器念出字数到 150%）
-                p.src = S.substring(0, maxOf(a + saidUpTo(q.source), donePos).coerceAtMost(S.length))
+                p.src = S.substring(0, (if (staleTr) maxOf(a, donePos) else maxOf(a + saidUpTo(q.source), donePos)).coerceAtMost(S.length))
+                return false
+            }
+            // 正文还在流式翻译、但这一截译文已经念到句末标点（一整句念完了）：原文记到最后一个句末标点，
+            // 准确版换上来、译文换了说法时只补没念过的那截原文。原来记在这段开头，整句又念一遍（12-30 模拟器 144%：
+            // 先念“于是，部落首领叫来了那个男孩。”，接着整段准确版“部落首领叫来了那个男孩，并送给他50块硬币。”从头再念）。
+            // 停在逗号上的半截照旧不算念过（见 [Item.streaming]）
+            if (reached >= tr.length && tr.trimEnd().lastOrNull()?.let { c -> c in SENTENCE_ENDS } == true) {
+                p.src = S.substring(0, (if (staleTr) maxOf(a, donePos) else maxOf(a + saidUpTo(q.source), donePos)).coerceAtMost(S.length))
                 return false
             }
             // 没念完：原文进度不往回退（后面可能有草稿时已经念过的小段，别再念一遍）
@@ -205,6 +239,9 @@ class EarFollow(
     /** 这一小段的译文从哪接着念 */
     private fun startIn(p: Pos, q: Para, a: Int, b: Int, donePos: Int, hasSrc: Boolean): Int {
         val tr = q.translation
+        // 同一处、译文还是念过的那句（准确版原文换上来了，译文还没重翻好）：念过的不再念。
+        // 原来原文换了说法（chief then → chieftain）就当成另一段，按比例退回句读，把“于是，”后面整句又念一遍（12-30 模拟器 154～178%）
+        if (p.at == a && p.tr.isNotEmpty() && tr.startsWith(p.tr)) return p.tr.length
         val same = p.at == a && p.tr.isNotEmpty() && (!hasSrc || proj(q.source).startsWith(p.paraSrc.take(maxOf(1, minOf(p.paraSrc.length, b - a) / 2))))
         if (same) {
             if (tr.startsWith(p.tr)) return p.tr.length
@@ -222,6 +259,44 @@ class EarFollow(
         return 0
     }
 
+    /**
+     * 念过的 [said] 的主体在新译文 [t] 里的位置：两者最长的一截相同文字（至少 4 个字、占念过的字母数字六成以上），
+     * 返回它在 [t] 里的结尾（紧跟着的句读一起算念过）；几处一样长取离 [said] 结尾最近的。找不到 -1
+     */
+    private fun contentAnchor(said: String, t: String): Int {
+        val core = said.count { c -> c.isLetterOrDigit() }
+        if (core < 4 || t.isEmpty()) return -1
+        val prev = IntArray(t.length + 1)
+        val cur = IntArray(t.length + 1)
+        var best = 0
+        val ends = ArrayList<IntArray>()   // [念过里的结尾, 新译文里的结尾]
+        for (i in 1..said.length) {
+            for (j in 1..t.length) {
+                cur[j] = if (said[i - 1] == t[j - 1]) prev[j - 1] + 1 else 0
+                if (cur[j] > best) { best = cur[j]; ends.clear(); ends += intArrayOf(i, j) } else if (cur[j] == best && best > 0) ends += intArrayOf(i, j)
+            }
+            System.arraycopy(cur, 0, prev, 0, cur.size)
+            java.util.Arrays.fill(cur, 0)
+        }
+        val pick = ends.minByOrNull { e -> kotlin.math.abs(e[1] - said.length) } ?: return -1
+        val e0 = pick[1]
+        val matched = t.substring(e0 - best, e0).count { c -> c.isLetterOrDigit() }
+        if (matched < 4 || matched * 10 < core * 6) return -1
+        // 新译文在相同那截前面多出好几个字（不只是换了开头的“于是，”）：那是没念过的话，不能跳过
+        val headT = t.substring(0, e0 - best).count { c -> c.isLetterOrDigit() }
+        val headS = said.substring(0, pick[0] - best).count { c -> c.isLetterOrDigit() }
+        if (headT > headS + 2) return -1
+        // 念过的那句在相同那截后面还有几个字（“见” vs “集合”）：跳到新译文下一个句读之后，离得太远就不认
+        val left = said.substring(pick[0]).count { c -> c.isLetterOrDigit() }
+        var e = e0
+        if (left > 0) {
+            val k = (e0 until minOf(t.length, e0 + left + 3)).firstOrNull { x -> t[x] in BREAKS } ?: return -1
+            e = k
+        }
+        while (e < t.length && (t[e] in BREAKS || t[e].isWhitespace())) e++
+        return e
+    }
+
     /** 已念的 [s] 的结尾几个字在新译文 [t] 里离原位置最近的那处之后；找不到 -1 */
     private fun anchorEnd(s: String, t: String): Int {
         val lcp = commonPrefix(s, t)
@@ -235,6 +310,23 @@ class EarFollow(
             idx = t.indexOf(tail, idx + 1)
         }
         return if (best >= 0) best + anchor else -1
+    }
+
+    /** 念过的原文 [old] 比这条消息最后的原文 [new] 多出来的那截（[new] 在 [old] 里找得到结尾才算）；没有就空 */
+    private fun leftover(old: String, new: String): String {
+        if (old.startsWith(new)) return old.substring(new.length)
+        if (new.length < COVERED_TAIL) return ""
+        val at = old.indexOf(new.substring(new.length - COVERED_TAIL), maxOf(0, new.length - COVERED_TAIL - COVERED_SLACK))
+        return if (at >= 0 && at + COVERED_TAIL <= new.length + COVERED_SLACK) old.substring(at + COVERED_TAIL) else ""
+    }
+
+    /** 上一条多念出来的原文 [spill] 在新消息原文 [s] 开头念到哪（结尾几个字在开头附近找得到才算，找不到 0，宁可重念不漏） */
+    private fun spillIn(spill: String, s: String): Int {
+        if (s.startsWith(spill)) return spill.length
+        val k = minOf(spill.length, if (srcTight(spill)) 4 else 10)
+        if (k < 3) return 0
+        val at = s.indexOf(spill.substring(spill.length - k))
+        return if (at >= 0 && at + k <= spill.length + COVERED_SLACK) at + k else 0
     }
 
     /** 念过的原文 [old] 在新原文 [new]（都是投影）里念到哪 */

@@ -98,8 +98,9 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         /** 最多试多久；超过就停下来提示用户再点一次（一直占着的情况，比如一直在打电话） */
         const val MIC_RETRY_MAX_MS = 30 * 60_000L
         private const val DRAFT_STEP_SAMPLES = SAMPLE_RATE / 2
-        /** 草稿间隔（采样数）：手机热到中等起放慢一倍（D2，见 [com.offlinetranslator.app.core.ThermalGuard]） */
-        private fun draftStep(): Int = DRAFT_STEP_SAMPLES * com.offlinetranslator.app.core.ThermalGuard.draftStepFactor()
+        /** 草稿间隔（采样数）：固定 0.5 秒 */
+        // 发热时不再放慢草稿（用户 12-28 同意：提前防热改成“草稿只用小模型、不放慢刷新”，见 ThermalGuard.warm）
+        private fun draftStep(): Int = DRAFT_STEP_SAMPLES
         private const val DRAFT_PRE_SAMPLES = SAMPLE_RATE * 3 / 4
 
         /** 把 AudioRecord.read 的错误码转成用户看得懂的话 */
@@ -334,6 +335,12 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         val preRoll = PreRoll(PRE_ROLL_SAMPLES).also { it.fromStart = holdStart }
         // 草稿、提前识别从这里截录音（按意思切段时不用）
         val history = if (smart == null && (cutSilence > 0f || onDraft != null)) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
+        // 没放大过的录音：说话本来就够响的段换回原声送识别（D-018D）
+        val raw = SampleHistory(SAMPLE_RATE * HISTORY_SECONDS)
+        fun back(from: Long, y: FloatArray): FloatArray {
+            val r = raw.slice(from, from + y.size) ?: return y
+            return ClipGain.scaled(r, ClipGain.loud(r) ?: return y)
+        }
         // 每次开始收音从头量音量（D-029L：原来停了再开还沿用上一次的，换了环境头几秒倍数不对）
         autoGain.reset()
         // 交出一段前把开头那几秒补到和后面一样响，留着录音的几处一起换（D-005D 的按停顿切这条路）
@@ -395,7 +402,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 },
                 onClosed = { speaking = false; onSpeechEnd() },
                 onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
-                fromStart = holdStart, turn = turn, two = two, head = autoGain::head)
+                fromStart = holdStart, turn = turn, two = two, head = autoGain::head, raw = raw)
         }
         var rec: AudioRecord? = record
         // M2：麦克风暂时听不到（被静音或断开重连中）
@@ -414,6 +421,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 return
             }
             diag.begin()
+            diag.env(record)
             // 耗电记账（D-005S）：两次读录音之间处理这一窗花的时间（说话检测、放大、切段、草稿调度都在里面）
             var loopW = 0L
             var loopC = 0L
@@ -464,6 +472,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                     line?.reset()
                     autoGain.dropHead()
                     history?.reset()
+                    raw.reset()
                     force?.reset()
                     early.reset()
                     diag.rebase()
@@ -492,15 +501,23 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 // 放大前（也在去低频之前）的音量和原始录音
                 diag.raw(floats, n)
                 if (LOW_CUT) lowCut.push(floats, n)
+                raw.feed(floats, n)
                 autoGain.push(floats, n)
+                diag.amp(floats, n)
+                // 满 1 秒：放大一步到位，头 1 秒补听一遍（D-017D）
+                val again = autoGain.settle()
                 if (line != null) {
-                    line.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED)
+                    if (again == null || !line.restart(again, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED, autoGain.capped)) {
+                        line.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED, autoGain.capped)
+                    }
                     diag.window(n, autoGain.gain, line.detected, null)
                     continue
                 }
-                tracks!!.push(floats, n, autoGain.boost >= QUIET_GAIN)
+                if (again != null && lastEnd < 0L && cutUntil < 0L) tracks!!.restart(again, autoGain.boost >= QUIET_GAIN, autoGain.capped)
+                else tracks!!.push(floats, n, autoGain.boost >= QUIET_GAIN, autoGain.capped)
                 preRoll.feed(floats, n)
                 history?.feed(floats, n)
+                if (again != null) { preRoll.rewriteHead(again); history?.rewriteHead(again) }
                 force?.feed(floats, n)
                 val detected = v!!.speaking
                 diag.window(n, autoGain.gain, detected, ev?.speaking)
@@ -525,17 +542,18 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                     val rest = afterCut(front.start, seg, maxOf(cutUntil, lastEnd))
                     if (rest !== seg) {
                         // 前半已经按长段先切出去了：只交剩下的（不再往前补，前面那段已经交过）
-                        if (rest != null && rest.size > SAMPLE_RATE / 4) {
+                        // 剩下的只有旁边很轻的人声就不交（D-011D）
+                        if (rest != null && rest.size > SAMPLE_RATE / 4 && (autoGain.capped || !BesideTail.only(seg, rest.size))) {
                             val at = front.start + seg.size - rest.size
                             val head = seamFrom(at).takeIf { it < at }?.let { history?.slice(it, at) }
                             segmentOverlap = head?.size ?: 0
-                            diag.cut("rest", at, rest.size); onSegment(if (head != null) head + rest else rest)
+                            diag.cut("rest", at, rest.size); onSegment(back(at - (head?.size ?: 0), if (head != null) head + rest else rest))
                         }
                     } else {
                         // 往前补一小段：说话检测常常晚半拍，不补会丢开头的词
                         val full = preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
                         segmentOverlap = 0
-                        if (seg.size > SAMPLE_RATE / 4) { diag.cut(if (detected) "hard" else "pause", front.start + seg.size - full.size, full.size); onSegment(full) }
+                        if (seg.size > SAMPLE_RATE / 4) { diag.cut(if (detected) "hard" else "pause", front.start + seg.size - full.size, full.size); onSegment(back(front.start + seg.size - full.size, full)) }
                     }
                     if (!detected) cutUntil = -1L
                     draftFrom = front.start + seg.size
@@ -563,12 +581,12 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                         if (end - from <= SAMPLE_RATE / 4) continue
                         if (LONG_TURN_CUT && end - from >= (SAMPLE_RATE * longCutSeconds).toLong()) {
                             // 长段：这一停就正式交出一段（D-007H），正式那路之后切出的整段会去掉这部分
-                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; hardEnd = -1L; preRoll.deliveredTo(end); segmentPause = cutSilence; segmentOverlap = (from - seamFrom(from)).toInt(); diag.cut("long", from, it.size); runCatching { onSegment(it) } }
+                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; hardEnd = -1L; preRoll.deliveredTo(end); segmentPause = cutSilence; segmentOverlap = (from - seamFrom(from)).toInt(); diag.cut("long", from, it.size); runCatching { onSegment(back(end - it.size, it)) } }
                             draftFrom = end
                             sinceDraft = 0
                             early.reset()
                         } else if (earlyEnabled) {
-                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = false; segmentOverlap = (from - seamFrom(from)).toInt(); runCatching { onEarlySegment(it) } }
+                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = false; segmentOverlap = (from - seamFrom(from)).toInt(); runCatching { onEarlySegment(back(end - it.size, it)) } }
                         }
                     }
                 }
@@ -589,7 +607,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                             sinceDraft = if (history.fed - end >= draftStep()) draftStep() else 0
                             early.reset()
                             diag.cut("force", from, it.size)
-                            runCatching { onSegment(it) }
+                            runCatching { onSegment(back(from1, it)) }
                         }
                     }
                 }
@@ -615,20 +633,35 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
             if (interrupted) runCatching { onInterrupted(false) }
             // 停止收音时，把还没说完的半句也交出去，不丢话
             flushing = true
-            if (line != null) runCatching { line.finish() } else if (tracks != null) runCatching {
+            // 不到 1 秒就停下（按一下说“好的”）：这时才量得出该放大多少，从头补听一遍（D-017D）
+            val short = autoGain.settle(last = true)
+            if (line != null) runCatching {
+                if (short != null) line.restart(short, autoGain.boost >= QUIET_GAIN, autoGain.need >= AutoGain.FAINT_NEED, autoGain.capped)
+                line.finish()
+            } else if (tracks != null) runCatching {
+                if (short != null && lastEnd < 0L && cutUntil < 0L) {
+                    tracks.restart(short, autoGain.boost >= QUIET_GAIN, autoGain.capped)
+                    preRoll.rewriteHead(short)
+                    history?.rewriteHead(short)
+                    if (tracks.main.speaking && !speaking) {
+                        speaking = true
+                        preRoll.onSpeechStart()
+                        onSpeechStart()
+                    }
+                }
                 tracks.finish()
                 while (true) {
                     val front = tracks.main.next() ?: break
                     val seg = front.samples
                     val rest = afterCut(front.start, seg, maxOf(cutUntil, lastEnd))
-                    val full = if (rest !== seg) rest else preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
+                    val full = if (rest !== seg) rest?.takeUnless { !autoGain.capped && BesideTail.only(seg, it.size) } else preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
                     // 和平时切段一样只丢 0.25 秒以下的：按住说话松手立即停（D-004H），最后一句短话（“好的”“Yes”）不能丢
                     if (full != null && (if (rest !== seg) full.size else seg.size) > SAMPLE_RATE / 4) {
                         val at = front.start + seg.size - full.size
                         val head = if (rest !== seg) seamFrom(at).takeIf { it < at }?.let { history?.slice(it, at) } else null
                         segmentOverlap = head?.size ?: 0
                         diag.cut("stop", at, full.size)
-                        onSegment(if (head != null) head + full else full)
+                        onSegment(back(at - (head?.size ?: 0), if (head != null) head + full else full))
                     }
                 }
                 tracks.reset()

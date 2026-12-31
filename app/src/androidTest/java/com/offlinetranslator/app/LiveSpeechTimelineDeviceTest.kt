@@ -53,6 +53,11 @@ class LiveSpeechTimelineDeviceTest {
         var srcTotal = 0; var trTotal = 0
         /** 不分气泡：把所有定稿气泡连成一串比（并段、拆段本身不算改字，只算真改掉的字） */
         var allSrc = 0; var allTr = 0
+        /**
+         * 真正换掉或消失的字：改前改后对齐以后，改前里对不上的字数。上面的“改掉”从第一个不一样的字起全算，
+         * 句子前面换一个词（chief then → chieftain）后面几十个没变的字也算进去，看着比眼睛看到的跳得多
+         */
+        var realSrc = 0; var realTr = 0
         /** 每一下改字（≥2 个字）：什么时候、哪一类、改前改后的尾巴，好看出是哪种机制在跳 */
         val log = ArrayList<String>()
         private var prevDone: List<Pair<String, String>> = emptyList()
@@ -61,6 +66,20 @@ class LiveSpeechTimelineDeviceTest {
             var i = 0
             while (i < a.length && i < b.length && a[i] == b[i]) i++
             return a.length - i
+        }
+        private fun gone(a: String, b: String): Int {
+            val i = a.length - cut(a, b)
+            var e = 0
+            while (e < minOf(a.length, b.length) - i && a[a.length - 1 - e] == b[b.length - 1 - e]) e++
+            val x = a.substring(i, a.length - e); val y = b.substring(i, b.length - e)
+            if (x.isEmpty() || y.isEmpty()) return x.length
+            var row = IntArray(y.length + 1)
+            for (c in x) {
+                val next = IntArray(y.length + 1)
+                for (j in y.indices) next[j + 1] = if (c == y[j]) row[j] + 1 else maxOf(next[j], row[j + 1])
+                row = next
+            }
+            return x.length - row[y.length]
         }
         private fun tail(a: String, b: String): String {
             var i = 0
@@ -75,6 +94,7 @@ class LiveSpeechTimelineDeviceTest {
             val ps = prevDone.joinToString("") { it.first }; val ns = done.joinToString("") { it.first }
             val pt = prevDone.joinToString("") { it.second }; val nt = done.joinToString("") { it.second }
             allSrc += cut(ps, ns); allTr += cut(pt, nt)
+            realSrc += gone(ps, ns); realTr += gone(pt, nt)
             note(t, "定稿原文(连起来)", ps, ns); note(t, "定稿译文(连起来)", pt, nt)
             var changed = false
             if (done.size < prevDone.size) { merges++; changed = true }
@@ -102,7 +122,7 @@ class LiveSpeechTimelineDeviceTest {
             srcTotal = done.sumOf { it.first.length } + draft.first.length
             trTotal = done.sumOf { it.second.length } + draft.second.length
         }
-        override fun toString() = "连起来比 原文改掉=$allSrc 译文改掉=$allTr | 改动次数=$events 草稿原文改掉=$draftSrc 草稿译文改掉=$draftTr 定稿原文改掉=$doneSrc 定稿译文改掉=$doneTr 并段=$merges 最终原文=$srcTotal 译文=$trTotal"
+        override fun toString() = "连起来比 原文改掉=$allSrc 译文改掉=$allTr | 真换掉的字 原文=$realSrc 译文=$realTr | 改动次数=$events 草稿原文改掉=$draftSrc 草稿译文改掉=$draftTr 定稿原文改掉=$doneSrc 定稿译文改掉=$doneTr 并段=$merges 最终原文=$srcTotal 译文=$trTotal"
     }
 
     private fun speak(name: String, side: Side, hold: Boolean, separateDraft: Boolean = true) {
@@ -239,14 +259,19 @@ class LiveSpeechTimelineDeviceTest {
                     log("$name $way 日语其余几项只记录不卡")
                     return@use
                 }
-                assertTrue("开口 $firstTr 秒才出译文", firstTr in 0.0..spokeFor && firstTr - 0.5 <= when (name) { "en" -> 7.0; "zh" -> 9.0; else -> 20.0 })   /* R72：默认只出说完的小半句的译文，第一句译文要等第一个小半句说完，比淡色字晚 */   // 日语：模拟器忙时实测到过 15.4 秒（别的线没动对话页的 PR 上），门槛放在波动之外
+                // 按这台云端机器的快慢放宽时间门槛（12-28 查 72 次运行）：中文“原文最长没动”超 6 秒的 9 次里 5 次是参照 ≥750 ms 的慢机器
+                // （参照 <450 ms 的 9 次最长 4.7 秒）；英语“出译文”参照 ≤403 ms 时最长 5.1 秒，PR 208 碰上 479 ms 的机器到了 7.0 秒。
+                // 门槛按普通机器定（英 300、中 450 ms），机器慢多少倍门槛放宽多少倍，快机器不收紧
+                val slow = (ref / when (name) { "en" -> 300.0; "zh" -> 450.0; else -> 1100.0 }).coerceAtLeast(1.0)
+                log("$name $way 机器快慢倍数 %.2f（参照 %d ms），时间门槛乘它".format(slow, ref))
+                assertTrue("开口 $firstTr 秒才出译文（机器慢 ${"%.2f".format(slow)} 倍）", firstTr in 0.0..spokeFor && firstTr - 0.5 <= slow * when (name) { "en" -> 7.0; "zh" -> 9.0; else -> 20.0 })   /* R72：默认只出说完的小半句的译文，第一句译文要等第一个小半句说完，比淡色字晚 */   // 日语：模拟器忙时实测到过 15.4 秒（别的线没动对话页的 PR 上），门槛放在波动之外
                 // 日语在云端模拟器上还达不到目标（6 次实测 5.1～10.6 秒，另试两份模型并行反而 18.7 秒）：模拟器 4 个核，日语准确版每次重识别
                 // 20 秒窗口（比 10 秒准 1 个点，不减），算力不够，草稿和准确版互相拖。这里先卡住不许比现在更差，
                 // 目标（全部语言原文 1～2 秒跟上）不变，见 delivery-log D-021L、roadmap “D-021L / D-022L 资料与取舍”
                 // 日语门槛 12 秒：同一份代码 8 次实测 5.1～10.6 秒（D-022L 那次 10.2 秒，日语代码没动），10 秒卡在波动范围里会偶发失败
-                val srcLimit = if (name == "ja") 15.0 else 6.0   // R72：默认原文只出两次识别一致的部分，比直接出最新一次稍晚（中文实测 5.2 秒）
+                val srcLimit = slow * if (name == "ja") 15.0 else 6.0   // R72：默认原文只出两次识别一致的部分，比直接出最新一次稍晚（中文实测 5.2 秒）
                 assertTrue("说话期间原文有 $gapSrc 秒没动（应当随着说话一直出，门槛 $srcLimit 秒）", gapSrc <= srcLimit)
-                assertTrue("说话期间译文有 $gapTr 秒没动（应当随着说话一直出）", gapTr <= when (name) { "en" -> 11.0; "zh" -> 20.0; else -> 30.0 })   // 云端机器快慢每次差 15～35%（同一轮里别的测试用时也一起变），中文、日语准确版本来就接近满负荷，慢一点积压就成倍涨（中文实测 7.9 和 13.1 秒），“最长不动”门槛只能放在波动之外；“开口后几秒出字”不受积压影响，卡得紧
+                assertTrue("说话期间译文有 $gapTr 秒没动（应当随着说话一直出）", gapTr <= slow * when (name) { "en" -> 11.0; "zh" -> 20.0; else -> 30.0 })   // 云端机器快慢每次差 15～35%（同一轮里别的测试用时也一起变），中文、日语准确版本来就接近满负荷，慢一点积压就成倍涨（中文实测 7.9 和 13.1 秒），“最长不动”门槛只能放在波动之外；“开口后几秒出字”不受积压影响，卡得紧
                 assertTrue("说到一半时屏幕上的原文还不到最后的四分之一（${at(0.5) { it.src }}/$finalSrc），是攒到后面才出的",
                     at(0.5) { it.src } * 4 >= finalSrc)
                 val trShare = if (name == "ja") 8 else 5   // 日语只在句末固定译文，又受上面算力所限，先按八分之一卡

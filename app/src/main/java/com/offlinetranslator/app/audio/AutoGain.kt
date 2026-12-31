@@ -18,7 +18,8 @@ import kotlin.math.sqrt
  *    句间停顿填满；倍数照样记着，再开口马上用回（D-028L：原来要重新爬 1 秒多，每句开头那一秒偏轻）；
  * 4. 某一窗放大后会超过 [LIMIT]（突然一声响）：只把这一窗压到 [LIMIT]，不影响后面；
  * 5. 全是 0 的窗（刚开麦）不算数；每次开始收音从头量（[reset]）；
- * 6. 记着的倍数往上每窗最多涨 [RISE] 倍（约 1 秒涨 16 dB），往下马上降；窗内从旧倍数线性过渡到新倍数，不产生咔哒声。
+ * 6. 记着的倍数往上每窗最多涨 [RISE] 倍（约 1 秒涨 16 dB），往下马上降；窗内从旧倍数线性过渡到新倍数，不产生咔哒声；
+ * 7. 开始收音满 1 秒那一刻例外：直接到位，头 1 秒放大后再给说话检测补听一遍（[settle]，D-017D）。
  *
  * 和 tests/speech_e2e/app_chain.py 的 AutoGain 同一套规则（AutoGainTest 用同样的例子核对）。
  */
@@ -55,6 +56,8 @@ class AutoGain(private val keepHead: Boolean = false) {
         const val LIMIT = 0.10f
         /** 开头这一截最多记这么久（[head]）：倍数从 1 涨到 [MAX] 约 3 秒 */
         private const val HEAD_WINDOWS = 160
+        /** 不到 1 秒就停下时（按一下说“好的”），至少有这么多窗才量得出该放大多少（[settle]） */
+        private const val SETTLE_WINDOWS = 8
     }
 
     private val band = VoiceBand()
@@ -64,6 +67,9 @@ class AutoGain(private val keepHead: Boolean = false) {
     private var rawN = 0
     private var late: FloatArray? = null
     private var want = 1f
+    private var settled = false
+    /** 开头已经按放大到位交过一遍（[settle]） */
+    private var lifted = false
 
     /**
      * 开始收音以来的录音按现在该有的倍数一样大地放大（D-002D，12-27 真机“八月初八”没出）：倍数要攒 1 秒、再爬 2 秒才到位，
@@ -74,7 +80,8 @@ class AutoGain(private val keepHead: Boolean = false) {
     fun head(): FloatArray? {
         val x = raw ?: return late.also { late = null }
         val k = want
-        if (k <= 1f) return null
+        // 没放大过就不用换；放大过、后来发现够响（开麦先静了一会再正常说话）的换回原声，头几个字不留放大过头的样子
+        if (k <= 1f && !lifted) return null
         val out = x.copyOf(rawN)
         for (a in 0 until rawN step 512) {
             val b = minOf(a + 512, rawN)
@@ -84,6 +91,23 @@ class AutoGain(private val keepHead: Boolean = false) {
             for (i in a until b) out[i] = (out[i] * g).coerceIn(-1f, 1f)
         }
         return out
+    }
+
+    /**
+     * 每处理完一窗叫一次：开始收音满 [MIN_WINDOWS] 窗那一刻（[last] = 收音停了，不满也算）倍数直接到位，不再从 1 慢慢爬 2 秒，
+     * 返回到这时为止、一样大地放大过的录音，说话检测从头补听；其余时候、不用放大时是 null（D-017D）。
+     * 原来每次开麦（每按一次按钮）头 3 秒都放大不够，录音极小时三秒内说完的短句说话检测认不出，整句不出：
+     * 泰、韩 400 句人声压低 40 dB，一段没切出 32 → 16 句，剩下的多半比底噪还小；只有噪声时切出的段不多。
+     */
+    fun settle(last: Boolean = false): FloatArray? {
+        if (settled || raw == null || count < (if (last) SETTLE_WINDOWS else MIN_WINDOWS)) return null
+        settled = true
+        if (count < MIN_WINDOWS) measure()
+        if (want <= 1f) return null
+        lifted = true
+        boost = want
+        gain = if (quiet > HANG) 1f else want
+        return head()
     }
 
     /** 收音暂停过：前面的录音不接着算，倍数也早到位了 */
@@ -111,6 +135,9 @@ class AutoGain(private val keepHead: Boolean = false) {
     @Volatile var need = 1f
         private set
 
+    /** 放大到 [MAX] 倍还不够响：说话人自己的轻重差别也留在录音里，不能再拿音量判断是不是旁人（BesideGate、BesideTail） */
+    val capped: Boolean get() = need > MAX
+
     /** 现在的放大倍数（1 = 没放大） */
     @Volatile var gain = 1f
         private set
@@ -133,16 +160,10 @@ class AutoGain(private val keepHead: Boolean = false) {
         rms[pos] = r
         pos = (pos + 1) % SPAN
         if (count < SPAN) count++
-        System.arraycopy(rms, 0, ordered, 0, count)
-        java.util.Arrays.sort(ordered, 0, count)
-        val top = ordered[count - 1 - count / SKIP]
-        val low = ordered[0]
         want = 1f
-        if (count >= MIN_WINDOWS && top > 0f) {
-            need = TARGET / top
-            want = minOf(need, MAX, NOISE_CEIL / maxOf(low, 1e-7f)).coerceAtLeast(1f)
+        if (count >= MIN_WINDOWS) {
+            val low = measure()
             quiet = if (r < low * GATE) quiet + 1 else 0
-            snrDb = if (low > 0f) (20.0 * kotlin.math.log10((top / low).toDouble())).toFloat() else Float.NaN
         }
         boost = if (want >= boost) minOf(want, boost * RISE) else want
         if (hush > HUSH) {
@@ -167,7 +188,22 @@ class AutoGain(private val keepHead: Boolean = false) {
         return g
     }
 
+    /** 按听到的这些窗量该放大多少，返回最轻的一窗 */
+    private fun measure(): Float {
+        System.arraycopy(rms, 0, ordered, 0, count)
+        java.util.Arrays.sort(ordered, 0, count)
+        val top = ordered[count - 1 - count / SKIP]
+        val low = ordered[0]
+        if (top <= 0f) return 0f
+        need = TARGET / top
+        want = minOf(need, MAX, NOISE_CEIL / maxOf(low, 1e-7f)).coerceAtLeast(1f)
+        snrDb = if (low > 0f) (20.0 * kotlin.math.log10((top / low).toDouble())).toFloat() else Float.NaN
+        return low
+    }
+
     fun reset() {
+        settled = false
+        lifted = false
         raw = if (keepHead) FloatArray(HEAD_WINDOWS * 512) else null
         rawN = 0
         late = null
@@ -247,6 +283,17 @@ object ClipGain {
         for (v in x) peak = maxOf(peak, kotlin.math.abs(v))
         return minOf(AutoGain.TARGET / maxOf(rms[n - 1 - n / AutoGain.SKIP], 1e-6f), AutoGain.MAX, PEAK / maxOf(peak, 1e-6f)).coerceAtLeast(1f)
     }
+
+    /** 说话本来就够响（放大不到这么多倍）的段，送识别换回原声（[loud]） */
+    const val LOUD = 2f
+
+    /**
+     * 这段原声 [raw] 本来就够响时返回该乘的倍数，不够响返回 null、照旧用逐窗放大过的（D-018D）。
+     * 没人说话时倍数会慢慢爬高，正常音量一开口头约 1 秒被 [AutoGain.LIMIT] 压得一样响，前面背景里的人声也放大了，识别听错或多写字。
+     */
+    fun loud(raw: FloatArray): Float? = of(raw).takeIf { it < LOUD }
+
+    fun scaled(x: FloatArray, k: Float): FloatArray = if (k == 1f) x else FloatArray(x.size) { (x[it] * k).coerceIn(-1f, 1f) }
 
     /** 原地放大，返回放大了多少倍 */
     fun apply(x: FloatArray): Float {

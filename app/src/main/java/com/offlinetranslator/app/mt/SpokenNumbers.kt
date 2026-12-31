@@ -67,31 +67,89 @@ object SpokenNumbers {
 
     private fun viOkNext(prev: String, w: String, nxt: String?): Boolean {
         if ((prev == "trăm" || prev in VI_SCALE) && w in VI_DIGIT && nxt !in setOf("mươi", "trăm") && nxt !in VI_SCALE) return false
-        if (prev == "mươi" && w in setOf("một", "năm", "bốn")) return false
-        if (prev == "mười" && w in setOf("năm", "mốt", "bốn")) return false
+        if (prev == "mươi" && w in setOf("một", "năm")) return false   // 4 两种说法都有（hai mươi bốn / hai mươi tư）
+        if (prev == "mười" && w in setOf("năm", "mốt")) return false   // 十四只有 mười bốn 一种说法
         if (prev in VI_DIGIT && w in VI_DIGIT) return false
         if (w in setOf("mốt", "lăm", "tư") && prev != "mươi" && prev != "mười") return false
         return true
     }
 
+    /** 一个一个报数字时用的词 */
+    private val VI_PLAIN = VI_DIGIT.filterKeys { it != "mốt" && it != "lăm" && it != "tư" }
+    /** 数字词后面跟着这些，说明它属于一个“几十几百”的数，不是报号码 */
+    private val VI_AFTER = setOf("mươi", "trăm", "mười") + VI_SCALE.keys
+    /** 号码、房号、代码、电话、账号：后面三个以上数字词就是一串号 */
+    private val VI_CODE_BEFORE = setOf("số", "phòng", "mã", "thoại", "khoản")
+
+    /** 一个一个报的数字串（电话、房号）：至少 8 个词，或以 không 开头至少 4 个，或紧跟 số/phòng/mã/thoại/khoản 至少 3 个；
+     *  号码里的 lẻ/linh 是 0（phòng ba lẻ năm = 305）。返回 (结束位置, 数字串)，不是就 (i, "")。和 Python _vi_digits 一致。 */
+    private fun viDigits(low: List<String>, i: Int): Pair<Int, String> {
+        val coded = i > 0 && low[i - 1] in VI_CODE_BEFORE
+        var j = i
+        val ds = StringBuilder()
+        while (j < low.size) {
+            val w = low[j]
+            if (w in VI_PLAIN) ds.append(VI_PLAIN.getValue(w))
+            else if (coded && ds.isNotEmpty() && (w == "lẻ" || w == "linh") && j + 1 < low.size && low[j + 1] in VI_PLAIN) ds.append('0')
+            else break
+            j++
+        }
+        if (j < low.size && low[j] in VI_AFTER && ds.isNotEmpty()) { j--; ds.setLength(ds.length - 1) }
+        val n = ds.length
+        return if (n >= 8 || (n >= 4 && ds[0] == '0') || (coded && n >= 3)) j to ds.toString() else i to ""
+    }
+
+    /** “năm” 后面按位报的年份：năm hai không hai lăm = năm 2025，năm hai nghìn hai ba = năm 2023，sinh năm chín tám = sinh năm 98。 */
+    private fun viYear(low: List<String>, i: Int): Pair<Int, String> {
+        if (low[i] != "năm") return i to ""
+        val nx = low.subList(i + 1, minOf(low.size, i + 6))
+        fun d(ws: List<String>) = ws.joinToString("") { VI_DIGIT.getValue(it).toString() }
+        val free4 = nx.size < 5 || nx[4] !in VI_WORDS
+        if (nx.size >= 4 && ((nx[0] == "một" && nx[1] == "chín") || (nx[0] == "hai" && nx[1] == "không")) &&
+            nx[2] in VI_PLAIN && nx[3] in VI_DIGIT && free4
+        ) return i + 5 to d(nx.subList(0, 4))
+        if (nx.size >= 4 && nx[0] == "hai" && nx[1] == "nghìn" && nx[2] in setOf("không", "một", "hai", "ba") && nx[3] in VI_DIGIT && free4)
+            return i + 5 to "20" + d(nx.subList(2, 4))
+        if (i > 0 && low[i - 1] == "sinh" && nx.size >= 2 && nx[0] in VI_PLAIN && nx[1] in VI_DIGIT && (nx.size < 3 || nx[2] !in VI_WORDS))
+            return i + 3 to d(nx.subList(0, 2))
+        return i to ""
+    }
+
     private fun vi(text: String): String {
         val toks = VI_TOKEN.findAll(text).map { Triple(it.range.first, it.range.last + 1, it.value) }.toList()
+        val low = toks.map { it.third.lowercase() }
         val out = StringBuilder()
         var last = 0
         var i = 0
         while (i < toks.size) {
-            val w = toks[i].third.lowercase()
+            val w = low[i]
             if (w !in VI_DIGIT && w != "mười") { i++; continue }
+            val (yj, year) = viYear(low, i)
+            if (year.isNotEmpty()) {   // “năm” 这个词留着，只换后面的数字
+                out.append(text, last, toks[i + 1].first).append(year)
+                last = toks[yj - 1].second
+                i = yj
+                continue
+            }
+            val (dj, digits) = viDigits(low, i)
+            if (digits.isNotEmpty()) {
+                out.append(text, last, toks[i].first).append(digits)
+                last = toks[dj - 1].second
+                i = dj
+                continue
+            }
             var j = i + 1
-            while (j < toks.size && toks[j].third.lowercase() in VI_WORDS &&
-                viOkNext(toks[j - 1].third.lowercase(), toks[j].third.lowercase(), toks.getOrNull(j + 1)?.third?.lowercase())
-            ) j++
-            val ws = toks.subList(i, j).map { it.third.lowercase() }.toMutableList()
+            while (j < toks.size && low[j] in VI_WORDS && viOkNext(low[j - 1], low[j], low.getOrNull(j + 1))) j++
+            val ws = low.subList(i, j).toMutableList()
             while (ws.isNotEmpty() && (ws.last() == "linh" || ws.last() == "lẻ")) { ws.removeAt(ws.size - 1); j-- }
             val hasScale = ws.any { it == "mươi" || it == "trăm" || it in VI_SCALE }
             if (ws.size >= 2 && (hasScale || ws[0] == "mười")) {
+                var v = viValue(ws)
+                val unit = if (ws.last() == "trăm") 100L else VI_SCALE[ws.last()] ?: 0L
+                if (unit > 0 && j < toks.size && low[j] == "rưỡi") { v += unit / 2; j++ }   // một triệu rưỡi = 1.500.000
+                val isYear = i > 0 && low[i - 1] == "năm" && v in 1900..2099   // 年份不加千位点
                 out.append(text, last, toks[i].first)
-                out.append("%,d".format(java.util.Locale.ROOT, viValue(ws)).replace(',', '.'))
+                out.append(if (isYear) v.toString() else "%,d".format(java.util.Locale.ROOT, v).replace(',', '.'))
                 last = toks[j - 1].second
                 i = j
             } else i++
@@ -252,9 +310,20 @@ object SpokenNumbers {
 
     private fun loToks(t: String) = LO_TOK.findAll(t).map { it.value }.toList()
 
-    private fun loValue(t: String): Long {
+    private val LO_BIGSCALE = setOf("ພັນ", "ໝື່ນ", "ແສນ", "ລ້ານ")
+    // D-001LO：讲价时常不带“基普”（ສາມແສນ ຕ່ຳສຸດແລ້ວ = 三十万最低了，模型翻成“三万”）：数字字开头、带 千/万/十万/百万 的一串也改
+    private val LO_PRICE = Regex("(?:$LO_TOK_P)+")
+    private val LO_DIGIT_NEXT = Regex("^ ?[0-9]")
+    private fun loApprox(toks: List<String>) = toks.zipWithNext().any { (a, b) -> a in LO_DIG && b in LO_DIG }
+
+    /** [short]：末尾省掉单位的口语说法 ສາມແສນຫ້າ = 35 万、ພັນຫ້າ = 1500（年份、房号不这么读，传 false） */
+    private fun loValue(t: String, short: Boolean = true): Long {
         val toks = loToks(t)
         if (toks.size >= 2 && toks.all { it in LO_DIG }) return toks.joinToString("") { LO_DIG.getValue(it).toString() }.toLong()
+        // ແສນໜຶ່ງ = 十万（“一”放在后面），不是 100001
+        if (toks.size == 2 && toks[0] in LO_BIGSCALE && (toks[1] == "ໜຶ່ງ" || toks[1] == "ນຶ່ງ")) return LO_SCALE.getValue(toks[0])
+        if (short && toks.size >= 2 && toks.last() in LO_DIG && toks.last() != "ສູນ" && toks[toks.size - 2] in LO_BIGSCALE)
+            return loValue(toks.dropLast(1).joinToString(""), false) + LO_DIG.getValue(toks.last()) * LO_SCALE.getValue(toks[toks.size - 2]) / 10
         var total = 0L; var section = 0L; var cur = 0L
         for (w in toks) {
             when (w) {
@@ -262,7 +331,13 @@ object SpokenNumbers {
                 "ຊາວ" -> section += 20
                 "ສິບ" -> { section += (if (cur == 0L) 1L else cur) * 10; cur = 0 }
                 "ຮ້ອຍ" -> { section += (if (cur == 0L) 1L else cur) * 100; cur = 0 }
-                else -> { total += (if (section + cur == 0L) 1L else section + cur) * LO_SCALE.getValue(w); section = 0; cur = 0 }
+                else -> {
+                    val k = LO_SCALE.getValue(w)
+                    // ພັນລ້ານ = 十亿、ສາມພັນລ້ານ = 三十亿（小单位在大单位前面是相乘）
+                    if (section + cur == 0L && total > 0 && total < k) total *= k
+                    else total += (if (section + cur == 0L) 1L else section + cur) * k
+                    section = 0; cur = 0
+                }
             }
         }
         return total + section + cur
@@ -299,12 +374,26 @@ object SpokenNumbers {
             when {
                 DIGIT_BEFORE.containsMatchIn(before) || before.endsWith("ຫຼາຍ") || before.endsWith("ຫລາຍ") -> m.value
                 toks.all { it in LO_DIG } -> m.value
+                loApprox(toks) -> m.value   // ສອງສາມພັນກີບ = 两三千基普，是约数
                 toks.size >= 2 || m.groupValues[1] in LO_SCALE || m.groupValues[1] == "ຊາວ" -> " ${loValue(m.groupValues[1])} "
                 else -> m.value
             }
         },
         LO_AFTER to { m, _ ->
-            if (loToks(m.groupValues[2]).size >= 2 || m.groupValues[1] in setOf("ຊັ້ນ", "ເບີ", "ສາຍ")) "${m.groupValues[1]} ${loValue(m.groupValues[2])} " else m.value
+            if (loToks(m.groupValues[2]).size >= 2 || m.groupValues[1] in setOf("ຊັ້ນ", "ເບີ", "ສາຍ")) "${m.groupValues[1]} ${loValue(m.groupValues[2], false)} " else m.value
+        },
+        LO_PRICE to { m, s ->
+            val toks = loToks(m.value)
+            val before = s.substring(maxOf(0, m.range.first - 4), m.range.first)
+            when {
+                // ສູນພັນ = 灭绝，不是数字
+                toks.size < 2 || toks[0] in LO_BIGSCALE || toks[0] == "ສູນ" || toks.none { it in LO_BIGSCALE } -> m.value
+                // 后面还接着阿拉伯数字（识别把一个数写成两半）：不动，免得更乱
+                LO_DIGIT_NEXT.containsMatchIn(s.substring(m.range.last + 1, minOf(s.length, m.range.last + 3))) -> m.value
+                loApprox(toks) -> m.value
+                DIGIT_BEFORE.containsMatchIn(before) || before.endsWith("ຫຼາຍ") || before.endsWith("ຫລາຍ") -> m.value
+                else -> " ${loValue(m.value)} "
+            }
         },
     )
 
@@ -350,6 +439,6 @@ object SpokenNumbers {
         Lang.KO -> ko(text)
         Lang.JA -> ja(text)
         Lang.LO -> lo(text)
-        else -> text
+        else -> com.offlinetranslator.app.lang.Langs.of(lang).spokenNumbers(text)   // 新接的语言写在各自的语言模块里（docs/lang/README.md）
     }
 }

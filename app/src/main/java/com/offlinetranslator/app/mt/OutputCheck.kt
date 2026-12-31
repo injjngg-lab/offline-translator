@@ -18,8 +18,11 @@ object OutputCheck {
         "zh" to setOf("han"), "ja" to setOf("han", "kana"), "ko" to setOf("hangul"), "th" to setOf("thai"), "lo" to setOf("lao"),
         "hi" to setOf("deva"), "en" to setOf("latin"), "vi" to setOf("latin"), "ms" to setOf("latin"), "ar" to setOf("arabic"),
         "ru" to setOf("cyr"),
+        "es" to setOf("latin"), "pt" to setOf("latin"), "fr" to setOf("latin"), "de" to setOf("latin"),
+        "id" to setOf("latin"), "tl" to setOf("latin"),
+        "tr" to setOf("latin"), "it" to setOf("latin"), "fa" to setOf("arabic"), "ur" to setOf("arabic"), "bn" to setOf("beng"),
     )
-    private val LATIN_TARGETS = setOf("en", "vi", "ms")
+    private val LATIN_TARGETS = setOf("en", "vi", "ms", "es", "pt", "fr", "de", "id", "tl", "tr", "it")
     private const val VI_MARKS = "ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ"
 
     /** 按方向的长度门槛（log(译文单位/原文单位)）：太短, 太长 */
@@ -46,6 +49,7 @@ object OutputCheck {
             o in 0x0E00..0x0E7F -> "thai"
             o in 0x0E80..0x0EFF -> "lao"
             o in 0x0900..0x097F -> "deva"
+            o in 0x0980..0x09FF -> "beng"
             o in 0x1780..0x17FF -> "khmer"
             o in 0x0400..0x04FF -> "cyr"
             o in 0x0600..0x06FF -> "arabic"
@@ -81,16 +85,18 @@ object OutputCheck {
         if (good < nonlat * 0.7) return "other-script"
         if (to == "ja" && (c["kana"] ?: 0) == 0 && (c["han"] ?: 0) >= 10) return "ja-no-kana"
         if (to == "zh" && (c["kana"] ?: 0) >= 2) return "zh-has-kana"
+        // D-001LO：中文译老挝语偶尔整词没翻、汉字原样留在译文里（大规模翻译集 5000 句里 30 句）
+        if (to == "lo" && (c["han"] ?: 0) >= 2) return "lo-has-han"
         return null
     }
 
-    /** 长度单位：拼音文字按词，汉字/假名/谚文按字，泰/老挝/天城文按 3 个字母算 1；夹着的英文词各算 1 */
+    /** 长度单位：拼音文字按词，汉字/假名/谚文按字，泰/老挝/天城文/孟加拉文按 3 个字母算 1；夹着的英文词各算 1 */
     fun units(text: String, lang: String): Double {
         if (lang in LATIN_TARGETS) return WORD.findAll(text).count().toDouble()
         val c = counts(text)
         val extra = ASCII_WORD.findAll(text).count().toDouble()
-        if (lang == "th" || lang == "lo" || lang == "hi")
-            return ((c["thai"] ?: 0) + (c["lao"] ?: 0) + (c["deva"] ?: 0)) / 3.0 + extra
+        if (lang == "th" || lang == "lo" || lang == "hi" || lang == "bn")
+            return ((c["thai"] ?: 0) + (c["lao"] ?: 0) + (c["deva"] ?: 0) + (c["beng"] ?: 0)) / 3.0 + extra
         return ((c["han"] ?: 0) + (c["kana"] ?: 0) + (c["hangul"] ?: 0)).toDouble() + extra
     }
 

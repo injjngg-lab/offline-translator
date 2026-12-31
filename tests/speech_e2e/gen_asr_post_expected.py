@@ -114,11 +114,11 @@ def main():
         "I bought an S nine T.", "Take the CA nine eight one flight", "my MU five-oh-seven is late", "It's an ET five T's battery",
     ]
     cleanup = []
-    for lang in ("zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar", "ru"):
+    for lang in ("zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl"):
         src = HERE / f"scripts/{lang}.jsonl"
         if not src.exists():
             src = ROOT / f"tests/asian4/scripts/{lang}.jsonl"
-        texts = [r["text"] for r in rows(src)][:60]
+        texts = [r["text"] for r in rows(src)][:60] if src.exists() else []   # 还没写台词的新语言只跑下面的通用句
         texts += [t.upper() for t in texts[:20]] + [t.lower() for t in texts[:10]]
         texts += ["<|en|><|NEUTRAL|>HELLO THERE<unk>", "嘘、 そんな した よ 、 OK sure", "  ", "ab",
                   "私のdからリアルミルクもどうぞ", "gは2つのみ!", "a型です、OKですか", "iPhoneとx線"]   # 12-22 真机日语单个小写字母
@@ -127,6 +127,10 @@ def main():
                   "สวัสดี", "ສະບາຍດີ", "user", "User。", "language Chinese你好", "language Chinese", "３０ｶﾞ", "ー", "."]
         # D-001R：俄语纯噪声常出的单个字母、背景英语（ru 才去掉）
         texts += ["Д.", "П", "Yа", "Да.", "So who has some other useless matter", "Wi-Fi есть?", "Окей, Wi-Fi", "Ok"]
+        # D-004R：俄语念数字（电话号码、钟点、房间号、价钱）GigaAM 出阿拉伯数字，不能当噪声丢
+        texts += ["314-й кабинет.", "14:00", "0233921839", "500.", "5", "8 916 123-45-67"]
+        # D-001LO：老挝文拆开写的 ໍາ、ຫນ、ຫມ、ຫລ 统一成合写（只有 lo 改）
+        texts += ["ສໍາຄັນ", "ນ້ໍາ", "ນໍ້າ", "ຊັ້ນຫນຶ່ງ", "ຫມູ່ ເພື່ອນ", "ຫລາຍ ຫຼາຍ", "ກິນເຂົ້າ ຫນ້ອຍຫນຶ່ງ ທໍາມະ", "ສຳຄັນ ໜຶ່ງ ໝູ່", "ทำ น้ำ"]
         cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
     pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
     codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]
@@ -139,14 +143,22 @@ def main():
                 for last in (None, a, b):
                     pick.append({"code": c, "text": t, "a": a, "b": b, "last": last, "out": ac.pick_lang(c, t, a, b, last)})
     whisper = []
-    for a, b in [("zh", "hi"), ("zh", "ms"), ("zh", "lo"), ("en", "hi"), ("th", "ms"), ("hi", "ms"), ("zh", "ar"), ("en", "ar"), ("ar", "hi"), ("zh", "ru"), ("en", "ru"), ("ru", "ja")]:
-        for c in ["hi", "ur", "ms", "id", "jw", "lo", "th", "zh", "yue", "en", "ja", "vi", "ko", "fr", "ar", "fa", "he", "ru", "uk", "pl", ""]:
+    for a, b in [("zh", "hi"), ("zh", "ms"), ("zh", "lo"), ("en", "hi"), ("th", "ms"), ("hi", "ms"), ("zh", "ar"), ("en", "ar"), ("ar", "hi"), ("zh", "ru"), ("en", "ru"), ("ru", "ja"),
+                 ("zh", "es"), ("zh", "pt"), ("zh", "fr"), ("zh", "de"), ("es", "pt"), ("fr", "de"), ("en", "fr"), ("es", "fr"),
+                 ("zh", "id"), ("zh", "tl"), ("id", "ms"), ("en", "tl"), ("id", "tl"), ("en", "id"),
+                 # 12-30 第一拨扩充语言（乌尔都/印地按所选语言分开）
+                 ("zh", "tr"), ("zh", "it"), ("zh", "fa"), ("zh", "bn"), ("zh", "ur"), ("hi", "ur"), ("es", "it"), ("ar", "fa"), ("ar", "ur"),
+                 ("en", "ur"), ("fa", "ur"), ("en", "bn")]:
+        for c in ["hi", "ur", "ms", "id", "jw", "lo", "th", "zh", "yue", "en", "ja", "vi", "ko", "fr", "ar", "fa", "he", "ru", "uk", "pl", "",
+                  "es", "pt", "de", "gl", "ca", "oc", "br", "ht", "lb", "nl", "yi", "af", "it", "tl", "fil", "jv", "su",
+                  "tr", "az", "tk", "la", "ps", "tg", "bn", "as", "pa", "sd"]:
             for last in (None, a, b):
                 whisper.append({"code": c, "a": a, "b": b, "last": last, "out": ac.pick_lang_whisper(c, a, b, last)})
     checked = []   # D-006L：中文 + 老挝/印地/马来，Whisper 说别的语言时再问 SenseVoice
-    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms"), ("zh", "ar"), ("ar", "zh"), ("zh", "ru"), ("ru", "zh"),
-                 ("ko", "lo"), ("lo", "ja"), ("en", "lo")]:
-        for c in ["hi", "ur", "lo", "th", "km", "vi", "ms", "id", "zh", "yue", "en", "ja", "ko", "fr", "ar", "fa", ""]:
+    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms"), ("zh", "ar"), ("ar", "zh"), ("zh", "ru"), ("ru", "zh"), ("zh", "fr"), ("de", "zh"), ("zh", "es"), ("pt", "ja"), ("zh", "id"), ("tl", "zh"), ("id", "ms"),
+                 ("ko", "lo"), ("lo", "ja"), ("en", "lo"), ("zh", "ur"), ("ur", "zh"), ("zh", "tr"), ("ja", "it"), ("zh", "bn"), ("zh", "fa")]:
+        for c in ["hi", "ur", "lo", "th", "km", "vi", "ms", "id", "zh", "yue", "en", "ja", "ko", "fr", "ar", "fa", "", "de", "nl", "es", "ca", "pt", "gl", "it", "tl", "jw", "su",
+                  "tr", "az", "bn", "ps", "pa"]:
             for sv in ["<|zh|>", "<|yue|>", "<|en|>", "<|ja|>", "<|ko|>", "<|nospeech|>", ""]:
                 for last in (None, a):
                     checked.append({"code": c, "sv": sv, "a": a, "b": b, "last": last, "need": ac.needs_sv_check(c, a, b),

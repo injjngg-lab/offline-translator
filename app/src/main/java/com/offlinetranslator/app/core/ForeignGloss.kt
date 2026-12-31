@@ -32,9 +32,14 @@ object ForeignGloss {
     private val DEVANAGARI = Regex("[\\u0900-\\u097f]+(?:\\s+[\\u0900-\\u097f]+)*")
     private val ARABIC = Regex("[\\u0600-\\u06ff]+(?:\\s+[\\u0600-\\u06ff]+)*")
     private val CYRILLIC = Regex("[\\u0400-\\u04ff]+(?:\\s+[\\u0400-\\u04ff]+)*")
+    private val BENGALI = Regex("[\\u0980-\\u09ff]+(?:\\s+[\\u0980-\\u09ff]+)*")
     private val LATIN = Regex("[A-Za-zÀ-ỹ]+(?:['’-][A-Za-zÀ-ỹ]+)*(?:\\s+[A-Za-zÀ-ỹ]+(?:['’-][A-Za-zÀ-ỹ]+)*)*")
 
-    private fun latin(l: Lang) = l == Lang.EN || l == Lang.VI || l == Lang.MS
+    /** 用拉丁字母写的语言（按代码，加语言不用改公共分支） */
+    private val LATIN_CODES = setOf("en", "vi", "ms", "es", "pt", "fr", "de", "id", "tl", "tr", "it")
+    /** 用阿拉伯字母写的语言（阿拉伯、波斯、乌尔都：互相之间同一套字母，看不出没翻的词） */
+    private val ARABIC_CODES = setOf("ar", "fa", "ur")
+    private fun latin(l: Lang) = l.code in LATIN_CODES
 
     /** 原文这种语言的文字，在译文里出现就是“没翻的词”；两种语言同一套文字时不查（看不出来） */
     private fun scriptOf(from: Lang, to: Lang): Regex? = when {
@@ -45,7 +50,8 @@ object ForeignGloss {
         from == Lang.TH -> THAI
         from == Lang.LO -> LAO
         from == Lang.HI -> DEVANAGARI
-        from == Lang.AR -> ARABIC
+        from.code in ARABIC_CODES -> if (to.code in ARABIC_CODES) null else ARABIC
+        from.code == "bn" -> BENGALI
         from == Lang.RU -> CYRILLIC
         latin(from) -> if (latin(to)) null else LATIN
         else -> null

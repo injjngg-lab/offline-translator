@@ -1,0 +1,123 @@
+== id Tatoeba: 28578 句, 判成人 41 = 0.143%
+    19 'babi' [id:new_pig] Babi itu bertambah gemuk. | Semua apel yang jatuh dimakan oleh babi. | Saya tidak boleh makan daging babi.
+     5 'omong kosong' [id:new_bullshit] Omong kosong! | Omong kosong. | Itu omong kosong.
+     3 'bercinta' [make_love] Dia terlihat bosan saat kami bercinta. | Mereka bercinta. | Dia terlihat bosan saat kita bercinta.
+     2 'sial' [id:new_damn] Sial! Aku harus kerja lembur lagi. | Sial sekali! Sudah jatuh tertimpa tangga pula.
+     2 'tai' [id:new_damn_it] Tai kerbau. | Tom melakukan Tai Chi di taman.
+     2 'berlutut' [on_knees] Berlutut! | Berlutut.
+     2 'masturbasi' [masturbate] Tom ketahuan sedang masturbasi oleh ibunya. | Seberapa sering kamu masturbasi?
+     1 'sex' [sex] Bukan itu maksud saya. Sex diskriminasi, diskriminasi perempuan, benar-benar selain itu, pria dan wanita berbe
+     1 'dikulum' [suck] Dikulum menjadi manikam, dimuntahkan menjadi sekam.
+     1 'jorok' [id:new_obscene] Jorok!
+     1 'seks' [sex] Cinta dan seks adalah dua hal yang berbeda.
+     1 'kontolnya' [penis_vulgar] Mobilnya besar, kontolnya kecil.
+     1 'kontolnya kecil' [small_dick] Mobilnya besar, kontolnya kecil.
+     1 'bacot' [id:new_id_bacot] Bacot!
+== id id.txt: 300000 句, 判成人 1841 = 0.614%
+   760 'sial' [id:new_damn] sial! | Sial kau, Ivory. | Sial.
+   277 'omong kosong' [id:new_bullshit] - Tak ada omong kosong? | Dan semua omong kosong itu menjadi bertahan. | Ayo Smith, berhentilah omong kosong.
+   108 'babi' [id:new_pig] Pork chop , daging babi , berminyak , berminyak kami mengalahkan tim sialan mereka mudah, mudah! | Bicara tentang berulang karena ada kontra yang babi sakit karena tidak di sepatu Anda. | Sirup jagung. sama seperti yang mereka Gunakan sebagai darah babi di film "Carrie."
+   104 'bercinta' [make_love] Aku suka bercinta denganmu. | Aku ingat ketika kita masih muda aku gila untuk bercinta dengan Anda | Anda kotor bercinta.
+   103 'seks' [sex] Tapi kau mengacaukannya dengan mahasiswi seksi untuk lari ke rumah dan berhubungan seks dengan pacar kecil kam | Kamu tampak begitu seks ... | Baik seks didasarkan pada komunikasi.
+    92 'fuck' [fuck] Fuck off! | Fuck! | - Anda fuck off!
+    66 'fucking' [fuck] Dan itu fucking awesome. | Mereka fucking berutang sesuatu pada kita. | - Jangan Anda fucking menyentuhku, Fool.
+    41 'berlutut' [on_knees] Berlutut! | Tempat orang terhormat berlutut menjilat kemakmuranku! | Aku akan berlutut.
+    30 'tai' [id:new_damn_it] Hore! "Tai Hung" hebat. | - Sekolahan di: "Tai Po". | Mak Tai Tai tidak berada disana.
+    27 'sex' [sex] Lalu Sex Pistols bubar. | Disini adalah istana obat dan sex di Eropa! | Kurasa kau perencana yang hebat./ Oh, ayolah, kalian berhubungan sex.
+    23 'jangan berhenti' [dont_stop] Jangan berhenti. | Katamu, "Jangan berhenti". | Jangan berhenti.
+    17 'berhubungan seks' [sex] Tapi kau mengacaukannya dengan mahasiswi seksi untuk lari ke rumah dan berhubungan seks dengan pacar kecil kam | Saya pikir dia berhubungan seks dengan enam pria. | kamu, jika kita berhubungan seks.
+    14 'jorok' [id:new_obscene] Kelihatannya, itu jorok. | Itu van tua jorok, kamu mengetahui Charon pengarah? | Kau ini masih muda, tapi mengapa begitu jorok?
+    13 'bercumbu' [id:new_romen] Aku bercumbu semalam. | Tentu saja kau pikir itu mengagumkan, karena yang kau pedulikan hanya bercumbu. | Tidak, pasti dia sedang kelelahan setelah bercumbu.
+    11 'masturbasi' [masturbate] Kau tidak masturbasi di sana, kan? | # Kami mengajak mereka berhubungan intim, dan yang kami dapat hanya masturbasi # | Kau masturbasi.
+    10 'dom' [dom] Kenapa awak ke sini, Dom? | Apa yang kau lakukan disini, Dom? | Karena kau tahu Dom, aku tidak bisa kalah lagi.
+     9 'fucked' [fuck] No, dia fucked misi kami! | FUBAR = Fucked Up Beyond All Recognition (Persetan Dengan Semuanya) | Kau fucked kemudian, karena aku menelepon Edo.
+     8 'mampus' [id:new_fucked_up] Mampus, musnah. dua lagi yang mati. | Tapi bila dia menyerang ke kiriku, aku mampus. | Yaah, kita bakal mampus jika dia sudah menelepon.
+     7 'dominan' [dom] Tema yang dominan adalah orang-orang ... sosial dan politik. | Jangkauan tangan dominan Anda di langit | - Jadi pembunuh ke 2 lebih dominan.
+     7 'terangsang' [turned_on] Hey, penari² telanjang cantik ini membuat semua cewek terangsang! | Itu membuatku terangsang? | Gadis-gadis begitu terangsang, itu bahkan tidak adil.
+     7 'fuck me' [ko_fuck_me] fuck me samping! | Fuck-me! | Fuck me (setubuhi aku)
+     7 'mendesah' [moan] (Mendesah) | Kenapa kau selalu mendesah saat kau menyebut namaku? | "Seperti angin mendesah ..."
+     6 'bercinta denganmu' [make_love] Aku suka bercinta denganmu. | Menurutku membiarkan Peter Hedlund bercinta denganmu dibelakang Bed Bath Beyond tidak menjadikanmu seperti wan | Kau tau, aku senang aku tidak pernah bercinta denganmu.
+     6 'klimaks' [orgasm] - Dia dibunuh saat klimaks. | Akhirnya cerita Pinokio mencapai klimaks | Pernahkah Anda mengalami klimaks karena Anda berada di Sekolah Dasar?
+     6 'hubungan seks' [sex] Dia sudah janji untuk melakukan hubungan seks denganku malam ini. | (Pelan) saya pikir dia ingin kita melakukan hubungan seks di depannya. | Terakhir kali kalian berdua melakukan hubungan seks.
+     5 'gigolo' [id:new_male_prostitute] Bahkan jika aku mau, bagaimana kita akan menemukan pelanggan gigolo yang sudah mati? | - Ya para gigolo itu hanya merobek perempuan! | "Gigolo Nenek-nenek"...
+     5 '(两处证据)' [] Keluarga penuh nafsu liar dengan luka selamanya. | - Sebuah kontol atau pus Sialan? | Binatang, mereka sudah bangun dan nafsu mereka atas
+     5 'bersetubuh' [sex] Aku bersetubuh dg kamu, Andrew dan Frank. | Siapa tahu, kau mungkin bisa bersetubuh. | Aku tak bisa seenak-nya bersetubuh dengan gadis di bak panas.
+     5 'orgasme' [orgasm] Saya tidak akan mengatakan semua rahasia-rahasia saya hanya karena saya mengalami orgasme. | Aku tidak berusaha menakutimu, teman sekamarku, tapi aku memang orgasme. | Bagaimana Anda memberikan sebuah lemon orgasme?
+     4 'pesta seks' [orgy] Dia di sini untuk miliki pesta seks dengan kami kasihnya telah beri dorongan. | -Sekarang kita bicara tentang pesta seks. | Sampel rambut dan cairan tubuh, menunjukkan berapa banyak gelandangan yang pesta seks di dalamnya.
+     4 'ereksi' [erection] Disfungsi ereksi. | Bahwa kau bisa selalu ereksi tanpa memegang atau melihat. | Anda dengan semua tumpukan buku dan semua itu, tetapi, lihat, aku sebenarnya berencana memiliki karier, dan is
+     4 'kampret' [id:new_damn] Kampret,loe! | Yeah. kamu pikir aku cukup bego buat balapan ama si kampret itu? | Kampret, potong rambut gue, cepetan.
+     4 'jilat' [lick] Jilat sampai bersih. | - Oh, akan ku jilat pelangi itu! | kau jilat garamnya, sebelah sini.
+     4 'meniduri' [sleep_with] Aku tidak meniduri gadis itu. | Dan kau malah meniduri Patchouli. | Hey, Dick, apa benar kau meniduri wanita Indian?
+     3 'bernafsu' [horny] Kau tahu apa yang membuatku sungguh bernafsu? | Para Kurcaci menggali terlalu bernafsu dan terlalu dalam. | Dan dia punya tatoo namaku, dan bernafsu.
+     3 'air mani' [semen] - Bagaimana rasa air mani itu, Ed? | Apa kau tahu rasa air mani? | Hei , bisa Anda ceritakan yang air mani adalah siapa?
+     3 'desahan' [moan] Tanpa desahan nafas kamu leher saya, terasa nyaman damai.../ hahahah.. | Dengan setiap desahan napas, kami akan memburu mereka. | dinding ini suatu hari saya akan menghadapinya dengan desahan lembut.
+     3 'anal' [anal_sex] -Ada Asosiasi Seks Anal? | Kukira kau penyuka anal seks. | Ini adalah probe anal alien.
+     3 'ngeseks' [sex] ngeseks! | Dia suka teler dan memukulku lalu ngeseks. | Kev, Elo ngga usah maksa kita ngeseks.
+     2 'swallow' [swallow] Swallow. | Swallow, "Hole".
+     2 'ejakulasi' [ejaculate] Ejakulasi wanita sulit dipahami. | Sederhana, manusia pertama untuk mengeluarkan cairan laki-laki mereka begitu ejakulasi,
+     2 'cockblock' [id:new_cockblock] "Turkish Cockblock" | Operasi "Cockblock" disetujui.
+     2 'binal' [slutty] Dengar aku mencoba menjadi binal. | Bukan, "Dia Si Binal".
+     2 'taik' [id:new_damn_it] Hey , beraninya kau taik Iike bahwa dengan Madam? | .. untuk Taik tentang keamanan .
+     2 'ditiduri' [sleep_with] Seprei yang belum ditiduri. | Sudah ditiduri oleh ratusan orang Romawi.
+     2 'blowjob' [blowjob] Setiap kali saya melihat seorang pria yang mungkin akan membuat blowjob! | Jika saya menang, istri Anda memberi saya blowjob.
+     2 'penetrasi' [penetrate] Double Penetration (Penetrasi Ganda). | Kita dapat menegaskan dengan pasti bahwa penetrasi di... pasar Mediterania oleh Republik Venesia ...
+     2 'persetubuhan' [sex] Apa kau menikmati persetubuhan? | Apa kau menikmati persetubuhan?
+     2 'hand job' [handjob] Apa kau dapat hand job akhir-akhir ini? | Itu karena hand job.
+     2 'penis kecil' [small_dick] Jangan terlalu serius Tuan penis kecil, | Penis Kecil ?
+     2 'oral seks' [id:new_oral_sex] Pria itu tadinya ingin memakanmu, dan yang aku maksud bukan oral seks. | Saya ingin membuat saya oral seks, Cooze.
+     2 'berzinah' [id:new_zina] Karena orang berzinah menggunakannya./ Ayah tak pernah bilang begitu. | tapi jika semua berzinah... mana yang bukan... the Commandments (taurat) bukan untuk orang seperti kita.
+     2 'payudara besar' [big_tits] Apakah kamu menyukai payudara besar? | Payudara besar di bar menarik pelanggan.
+     2 'ngesex' [sex] Aku akan bilang bahwa sudah 2 bulan 4 hari sjak ngesex. | Tapi malah ngesex dengan adikku.
+     1 'main kasar' [id:new_rough_sex] Hei, kau ingin main kasar denganku, nak?
+     1 'seks anal' [anal_sex] -Ada Asosiasi Seks Anal?
+     1 'mencumbu' [foreplay] Woodcock mencumbu ibunya!
+     1 'dasar babi' [id:new_pig] - Itu karena kau makan terlalu banyak permen, dasar babi!
+     1 'mandi besar' [id:new_mandi_wajib] Anda tidak berpikir itu sedikit aneh, sekelompok orang hanya menumpuk dalam bak mandi besar bersama-sama, tela
+     1 'sexting' [sexting] Sexting .
+     1 'thong' [id:new_thong] Kau mau kasitahu aku pelacur itu tidak pakai apa-apa tapi thong si bodoh ini tidak lihat bedanya.
+     1 'buah zakar' [balls] Memotong buah zakar?
+     1 'dry humping' [dry_hump] Aku dan Phil dulu juga "Dry humping".
+     1 'cowgirl' [cowgirl] - Cowgirl?
+     1 'bertukar pasangan' [swinging] Nyamuk betina berusaha bertukar pasangan, dengan ngengat, capung,
+     1 'kontolnya' [penis_vulgar] kan ku tendang kontolnya begitu ku keluar dari sini kuhancurkan semua bisnisnya lalu apa bedanya kamu dengan m
+     1 'hebat di ranjang' [id:new_good_in_bed] Kau hebat di ranjang.
+     1 'buah pelir' [balls] - Dua buah pelir
+     1 'pelir' [balls] - Dua buah pelir
+     1 'onani' [masturbate] Yah, oke, jadi kami berhubungan dan dia memberiku onani dengan tangan onani dengan tangan?
+     1 'dada besar' [big_tits] . . diantara pelukan dada besar itu seakan kamu tenggelam dalam pelukan Tuhan yang sangat besar.
+     1 'making love' [make_love] ('Escape (The Piña Colada Song)') (by Rupert Holmes) if you like pina coladas Getting caught in the rain if yo
+     1 'klitoris' [clit] - Saya benar-benar tidak perlu Anda untuk berbicara tentang klitoris.
+     1 'bullshit' [id:new_bullshit] -Bullshit!
+     1 'orgy' [orgy] Orgy, Honor Red Ieads Ieader a...
+     1 'dijilat' [lick] Yo, Sayang, apa pantatmu pernah dijilat oleh orang gendut pakai mantel?
+     1 'pukul pantatku' [spanking] - Oh, pukul pantatku!
+     1 'toketnya' [tits] Lihat tuh toketnya, kecil.
+     1 'jalang kecil' [addr_little_slut] Ben, aku mengambil jalang kecil yang jahat dari badai sekitar 30 mil.
+     1 'g string' [id:new_thong] Ini lembut, dia memakai g-string.
+     1 'bacot' [id:new_id_bacot] Kau pikir orang yang banyak bacot itu, keren ?
+     1 'banyak bacot' [id:new_id_bacot] Kau pikir orang yang banyak bacot itu, keren ?
+     1 'testis' [balls] Memeriksa testis Cukup.
+     1 'doggy' [doggy] - Hati-hati, doggy.
+     1 'biji peler' [balls] Aduh, tepat dibagian sensitif, tepat di biji peler!
+     1 'peler' [penis_vulgar] Aduh, tepat dibagian sensitif, tepat di biji peler!
+     1 'junub' [id:new_mandi_wajib] Gara-gara kita ML sama "ledes", trus... gue blom "Mandi Junub", Mending gue "Mandi Junub" sekarang!
+     1 'mandi junub' [id:new_mandi_wajib] Gara-gara kita ML sama "ledes", trus... gue blom "Mandi Junub", Mending gue "Mandi Junub" sekarang!
+     1 'obat kuat' [id:new_sexual_enhancement] Di tempat asalku hati mentah seekor Shadrin dianggap obat kuat yang sangat manjur.
+     1 'submissive' [sub] Kau akan membawa submissive-mu ke sana ?
+     1 'turn on' [turned_on] So that's not something that I would turn on.
+     1 'semok' [id:new_curvy] Dia semok.
+     1 'pepek' [pussy] pepek murah?
+     1 'belum puas' [id:new_id_nanggung] Tapi aku masih belum puas ...
+     1 'tanpa kondom' [bareback] Jadi, apa, lebih baik meninggalkan mereka sendiri, tanpa kondom, dan kemudian merekatidakdalambahaya?
+     1 'puki' [pussy] Puki...
+     1 'tetek' [tits] Aku kena tengok tetek tu.
+     1 'pakai kondom' [ctx_condom] Setidaknya kita tidak usah pakai kondom, kau tahu?
+     1 'kata aman' [safe_word] Apakah ada kata aman aku harus sadar?
+     1 'swalayan' [masturbate] Tidak ada sidik jari di pemecah es, dijual di semua swalayan.
+     1 'tai kucing' [id:new_bullshit] Petinju terbaik tai kucing!
+     1 'foreplay' [foreplay] Foreplay ...
+     1 'bersenggama' [sex] Seberapa sering kau bersenggama?
+     1 'modar' [id:new_fucked_up] Modar, modar dan siksa!
+     1 'toket' [tits] Pantat, toket, baller.
+     1 'anal seks' [anal_sex] Kukira kau penyuka anal seks.
+     1 'rimming' [rimming] tentang rimming guru geografi saya pada desktop Anda, itulah yang kita bicarakan?

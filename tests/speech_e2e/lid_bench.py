@@ -75,12 +75,13 @@ def rule_assisted(r, partner):
 
 
 def rule_app(r, partner):
-    """App 现在的选法：越南/泰 = pickLangAssisted；日/韩 = 只看 SenseVoice 标签+文字（pickLang，G6）；其余 = 只看 Whisper"""
+    """App 现在的选法：越南/泰 = pickLangAssisted；日/韩 = 只看 SenseVoice 标签+文字（pickLang，G6）；其余 = Whisper + SenseVoice 复核（pickLangWhisperChecked）"""
     if partner in ("ja", "ko", "en"):
         return ac.pick_lang(r["sv"], r.get("sv_text", ""), "zh", partner)
     if partner in ("vi", "th"):
         return rule_assisted(r, partner)
-    return rule_whisper(r, partner)
+    # 老挝/印地/马来/俄/阿/西葡法德等：Whisper 判，Whisper 说的既不是中文也不是对方一族时再看 SenseVoice（pickLangWhisperChecked，D-006L）
+    return ac.pick_lang_whisper_checked(r["wh"], r["sv"], "zh", partner)
 
 
 def rule_app_wh(r, partner):

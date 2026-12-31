@@ -47,20 +47,56 @@ class SentenceJoinTest {
             t.openTranslation = t.openOuts.joinToString(" ")
         }
         say("就这这么多。", paused = true)
-        say("这边还给你。", paused = true, gapMs = 1044)
+        say("好的，谢谢。", paused = true, gapMs = 1044)
         assertEquals("", t.carrySource)
         assertTrue(t.committedSource.startsWith("就这这么多"))
+        // 下一段进来时，停顿前说完的“好的，谢谢。”不留（真机原句“这边还给你。”停在“给你”上，CutRule 当没说完，照接）
         // 停在收不住的字上（“的时候”）：停了也照样接
         say("我觉得这台车的动力很够用，尤其是在高速上超车的时候", paused = true)
         say("特别轻松而且很稳", paused = false)
-        assertEquals("尤其是在高速上超车的时候", t.carrySource)
-        assertEquals("尤其是在高速上超车的时候特别轻松而且很稳", t.openSource)
+        assertEquals("我觉得这台车的动力很够用，尤其是在高速上超车的时候", t.carrySource)
+        assertEquals("我觉得这台车的动力很够用，尤其是在高速上超车的时候特别轻松而且很稳", t.openSource)
     }
 
-    /** D-037L（12-27 真机中→英 30 段接了 16 次、一连三段、最长 50 字）：中文没有句号时只把最后一个不超过 20 字的小句留给下一段；接上来的整片还没说完就不再往下接 */
+    /**
+     * 中文按句末切（SmartCut 的 sentence）、句号收住的整句不留给下一段（12-29 真机 92d7847：31 段接了 9 次，8 次是这种整句，
+     * 句号被去掉硬连着重翻）；不是按句末切的、句号收住还是接了的，接上时中间留逗号。真机原句
+     */
     @Test
-    fun chineseHoldsOnlyTheLastShortClauseAndNeverChains() {
-        assertEquals("这款车的空间很大，" to "后排坐三个人", TurnWindow.splitTailTight("这款车的空间很大，后排坐三个人"))
+    fun chineseDoesNotHoldASentenceCutAtFullStop() {
+        val t = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
+        fun say(text: String, sentence: Boolean, gapMs: Long = 100) {
+            t.admit(sec(2.0), cut = true, next = text, gapMs = gapMs)
+            t.endPaused = false
+            t.endSentence = sentence
+            t.openSource = t.withCarry(text)
+            t.openPieces = t.splitOpen(t.openSource)
+            t.openOuts = t.openPieces.map { "<$it>" }
+            t.openTranslation = t.openOuts.joinToString(" ")
+        }
+        say("在房车上连续住了九个月，这期我就来吐吐槽。", sentence = true)
+        say("那我们现在给每个观众七颗星。", sentence = true)
+        assertEquals("", t.carrySource)
+        assertEquals("那我们现在给每个观众七颗星。", t.openSource)
+        say("而且有的地方甚至不允接水。", sentence = true)
+        say("那我们现在很多时候也会问AI。", sentence = true)
+        assertEquals("", t.carrySource)
+        // 一口气说太久硬切的（不是按句末切的）照旧可能接；接了就留逗号
+        val u = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
+        u.admit(sec(2.0), cut = true, next = "x")
+        u.openSource = "现在车里感觉是挺安静的。"; u.openPieces = listOf(u.openSource); u.openOuts = listOf("<a>"); u.openTranslation = "<a>"
+        u.admit(sec(2.0), cut = true, next = "那如果我们把房车停到那么", gapMs = 100)
+        assertEquals("现在车里感觉是挺安静的", u.carrySource)
+        assertEquals("现在车里感觉是挺安静的，那如果我们把房车停到那么", u.withCarry("那如果我们把房车停到那么"))
+    }
+
+    /**
+     * 中文没有句号时整片当半句留给下一段（上限 60 字）；接上来的整片还没说完就不再往下接（D-037L）。
+     * D-037L 曾只留最后一个小句，12-28 长段测评中文 COMET 80.2→78.0（一句话被拆到两段翻），改回整片留
+     */
+    @Test
+    fun chineseHoldsTheWholePieceWithoutFullStopAndNeverChains() {
+        assertEquals("" to "这款车的空间很大，后排坐三个人", TurnWindow.splitTailTight("这款车的空间很大，后排坐三个人"))
         assertEquals("第一句。" to "第二句，还没", TurnWindow.splitTailTight("第一句。第二句，还没"))
         assertEquals("" to "一整段都没有标点", TurnWindow.splitTailTight("一整段都没有标点"))
         val t = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
@@ -72,22 +108,24 @@ class SentenceJoinTest {
             t.openTranslation = t.openOuts.joinToString(" ")
             return t.openPieces
         }
-        // 停在半句上：最后一个小句单独一片（先单独翻），前面的照常
-        assertEquals(listOf("我觉得这台车的动力很够用，", "尤其是在高速上超车的时候"), say("我觉得这台车的动力很够用，尤其是在高速上超车的时候", cut = true))
-        // 下一段接着说：只有那个小句留下来接上，前面的定稿
+        // 有句号：说完的句子和后面的半句拆成两片
+        assertEquals(listOf("动力很够用。", "尤其是在高速上超车的时候"), say("动力很够用。尤其是在高速上超车的时候", cut = true))
+        // 下一段接着说：半句留下来接上，前面的定稿
         val p2 = say("特别轻松而且很稳", cut = true)
-        assertEquals("我觉得这台车的动力很够用，", t.committedSource)
+        assertEquals("动力很够用。", t.committedSource)
         assertEquals("尤其是在高速上超车的时候", t.carrySource)
         assertEquals(listOf("尤其是在高速上超车的时候特别轻松而且很稳"), p2)
         // 接上来的整片还是没说完：不再往下接，整片定稿
         say("然后油耗也不高", cut = true)
         assertEquals("", t.carrySource)
         assertTrue(t.committedSource.endsWith("尤其是在高速上超车的时候特别轻松而且很稳"))
-        // 最后那个小句超过 20 字：不拆，也不留
-        val u = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
-        u.admit(sec(3.0), cut = true)
-        val long = "前面说的，" + "这一段话特别长一直没有停下来也没有任何逗号就这么说下去"
-        assertEquals(listOf(long), u.splitOpen(long))
+        // 没有句号、只有逗号：不在逗号处拆，整片是一片
+        val v = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
+        v.admit(sec(3.0), cut = true)
+        assertEquals(listOf("今天下午，海面风浪较大"), v.splitOpen("今天下午，海面风浪较大"))
+        // 句号后面的半句超过 60 字：不拆，也不留
+        val long = "前面说的。" + "这一段话特别长".repeat(9)
+        assertEquals(listOf(long), v.splitOpen(long))
     }
 
     @Test
@@ -124,11 +162,11 @@ class SentenceJoinTest {
     @Test
     fun chineseHalfSentenceWaitsToo() {
         val t = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
-        t.say("我昨天没去，因为", 0) { if (it == "因为") "half" else "I didn't go yesterday," }
-        // D-037L：只有最后那个小句“因为”留下来，和下一段接成一句重翻
-        t.say("我妈生病了。", 0) { "because my mom was sick." }
+        t.say("我昨天没去，因为", 0) { "half" }
+        // 没有句号：整片留下来，和下一段接成一句重翻
+        t.say("我妈生病了。", 0) { "I didn't go yesterday because my mom was sick." }
         assertEquals("我昨天没去，因为我妈生病了。", t.source())
-        assertEquals("I didn't go yesterday, because my mom was sick.", t.translation())
+        assertEquals("I didn't go yesterday because my mom was sick.", t.translation())
     }
 
     @Test

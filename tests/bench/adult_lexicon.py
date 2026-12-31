@@ -33,9 +33,11 @@ if os.environ.get("LEX") == "v1":
 else:
     _D = json.loads(Path(os.environ.get("LEX_PATH") or Path(__file__).resolve().parent / "lexicon" / "adult_lexicon.json").read_text(encoding="utf-8"))
     LANGS = tuple(_D["langs"])
-    WORD_LANGS = {"en", "vi", "ms", "ar", "ru"}
+    WORD_LANGS = {"en", "vi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl", "tr", "it", "fa", "ur"}
     # 阿拉伯语：整词匹配，但允许常见的连写前缀和代词后缀（见 _affix_rx）。屏蔽词也按整词抹（见 _prep）
     AFFIX_LANGS = {"ar"}
+    # 12-29 新语言：屏蔽词也去标点、按整词抹（pique-nique、n'arrête pas de 这类带连字符/撇号的普通词组；也不会抹坏别的词）
+    BLOCK_WORD_LANGS = {"ru", "es", "pt", "fr", "de", "id", "tl"}
     # 阿拉伯语只为匹配统一写法（不改显示）：去掉元音符号、拉长线（ـ），أ/إ/آ/ٱ→ا，ى→ي，ة→ه，波斯写法 ی→ي、ک→ك
     _AR_MARKS = re.compile("[\u064b-\u065f\u0670\u0640]")
     _AR_MAP = str.maketrans({"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627",
@@ -79,7 +81,7 @@ else:
         return " ".join(re.sub(r"[^\w]+", " ", f).split()) if lang in WORD_LANGS else f
 
     # 阿拉伯语的屏蔽词按整词（规范化成和说法一样的写法），其余语言按子串
-    _BLOCK = {l: sorted(((_norm_form(w, l) if l in AFFIX_LANGS else _lower(w, l)) for w in ws), key=len, reverse=True)
+    _BLOCK = {l: sorted(((_norm_form(w, l) if l in AFFIX_LANGS or l in BLOCK_WORD_LANGS else _lower(w, l)) for w in ws), key=len, reverse=True)
               for l, ws in _D.get("blockers", {}).items()}
 
     _CTX_EXCLUDE = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("ctx_exclude", {}).items()}
@@ -166,7 +168,7 @@ else:
 
     def _prep(text, lang):
         t = _lower(text, lang)
-        if lang in AFFIX_LANGS:  # 阿拉伯语：先分好词，屏蔽词按整词抹（عكس 这种词不会被子串抹坏别的词）
+        if lang in AFFIX_LANGS or lang in BLOCK_WORD_LANGS:  # 阿拉伯语和 12-29 新语言：先分好词，屏蔽词按整词抹（عكس 这种词不会被子串抹坏别的词）
             t = " " + re.sub(r"[^\w]+", " ", t) + " "
             for b in _BLOCK.get(lang, []):
                 t = t.replace(f" {b} ", " " * (len(b) + 2))
