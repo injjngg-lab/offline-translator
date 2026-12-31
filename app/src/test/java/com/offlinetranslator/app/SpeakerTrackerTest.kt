@@ -22,6 +22,31 @@ class SpeakerTrackerTest {
         assertEquals(root.getDouble("min_new_seconds"), SpeakerTracker.MIN_NEW_SECONDS, 1e-9)
         assertEquals(root.getDouble("weight_cap_seconds"), SpeakerTracker.WEIGHT_CAP_SECONDS, 1e-9)
         assertEquals(root.getInt("max_speakers"), SpeakerTracker.DEFAULT_MAX_SPEAKERS)
+        assertEquals(root.getDouble("keep_merge"), SpeakerTracker.KEEP_MERGE, 1e-9)
+    }
+
+    /** 并句判断（D-044L）：分成另一个人、但和上一段那个人相似度够高时照样并，和 Python keep_merge 逐段一致 */
+    @Test
+    fun mergeDecisionsMatchPython() {
+        val cases = root.getJSONArray("cases")
+        var differ = 0
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val embs = case.getJSONArray("embs")
+            val durs = case.getJSONArray("durs")
+            val want = case.getJSONArray("merge")
+            val t = SpeakerTracker()
+            var prev: Int? = null
+            for (i in 0 until embs.length()) {
+                val e = emb(embs.getJSONArray(i))
+                val d = t.classify(e, durs.getDouble(i))
+                val keep = prev == null || prev == d.label || (t.similarity(e, prev) ?: 0.0) >= SpeakerTracker.KEEP_MERGE
+                assertEquals("${case.getString("dlg")} 第 $i 段", want.getBoolean(i), keep)
+                if (prev != null && prev != d.label && keep) differ++
+                prev = t.commit(i.toLong(), d.label, e, durs.getDouble(i))
+            }
+        }
+        org.junit.Assert.assertTrue("例子里应当有“分成另一个人但照样并”的段", differ > 0)
     }
 
     @Test
