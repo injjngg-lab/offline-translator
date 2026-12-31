@@ -62,13 +62,14 @@ class ScreenMenuWebTest {
             Page(Lang.JA, "点餐平台菜单", "https://r.gnavi.co.jp/agt6s8fb0000/menu1/"),
             Page(Lang.JA, "店铺商品页", "https://page.line.me/471aaxvx/showcase/1446379307901873"),
             Page(Lang.JA, "店铺商品页", "https://page.line.me/183kudml/showcase/1382805497099266"),
-            // 韩语：当근 本地商家页（带菜单）、식신
-            Page(Lang.KO, "本地商家页", "https://daangn.com/kr/local-profile/%EC%B0%8C%EA%B0%9C%EC%9D%98%EC%A0%95%EC%84%9D-2bu1up7tqqkm/"),
-            Page(Lang.KO, "本地商家页", "https://daangn.com/kr/local-profile/%EB%A6%BC%EC%B6%98-%EB%B3%B8%EC%A0%90-6kztuj6bgcyw/"),
-            Page(Lang.KO, "本地商家页", "https://daangn.com/kr/local-profile/%EB%A9%B4%EC%8B%9D%EB%8B%B9%ED%8F%89%EC%B4%8C%EC%A0%90-xuf88ez3iepr/"),
-            Page(Lang.KO, "本地商家页", "https://daangn.com/kr/local-profile/%EB%B0%A5%EC%A7%91-op7754vjp2jt/"),
-            Page(Lang.KO, "本地商家页", "https://daangn.com/kr/local-profile/%EC%98%A8%EB%8B%B4-q14hmo1479dj/"),
+            // 韩语：식신 点评菜单 + 韩国餐饮品牌自己的菜单页（粥店、吐司店、咖啡店）。
+            // 当근 本地商家页去掉了：12-31 单独跑时开到它模拟器整台掉线（模拟器本身崩，不是 App），后面全测不了
             Page(Lang.KO, "点评菜单", "https://www.siksinhot.com/P/195174"),
+            Page(Lang.KO, "品牌菜单页", "https://www.bonif.co.kr/menu/list"),
+            Page(Lang.KO, "品牌菜单页", "https://www.isaac-toast.co.kr/menu/menu.php"),
+            Page(Lang.KO, "品牌菜单页", "https://www.paikdabang.com/menu/menu_coffee/"),
+            Page(Lang.KO, "品牌菜单页", "https://www.ediya.com/contents/drink.html"),
+            Page(Lang.KO, "品牌菜单页", "https://www.starbucks.co.kr/menu/drink_list.do"),
             // 老挝语：foodpanda 老挝店铺页（老挝文页面）
             Page(Lang.LO, "外卖店铺", "https://www.foodpanda.la/restaurant/nzq7/bwng"),
             Page(Lang.LO, "外卖店铺", "https://www.foodpanda.la/restaurant/s2at/lao-homely-restaurant"),
@@ -134,23 +135,39 @@ class ScreenMenuWebTest {
         ScreenTranslate.stop()
         ScreenTranslate.translatorOverride = null
         ScreenTranslate.allowSelf = false
-        WebMenuActivity.current?.finish()
+        runCatching { shell("am start -n $webCmp --ez finish true") }
         shell("settings put secure enabled_accessibility_services ${prevServices.ifEmpty { "\"\"" }}")
     }
 
-    private fun openWeb(): WebMenuActivity {
-        WebMenuActivity.current?.let { return it }
-        // 用 shell 的 am start 打开：App 在后台时 context.startActivity 会被拦；startActivitySync 要等主线程空闲，网页一直忙会卡死
-        log("打开网页测试页：" + shell("am start -n ${app.packageName}/${WebMenuActivity::class.java.name}"))
-        var focused = waitUntil(10000) { WebMenuActivity.current?.hasWindowFocus() == true }
+    private val stateFile get() = File(app.filesDir, "ci/web-state.txt")
+    private val webCmp get() = "${app.packageName}/${WebMenuActivity::class.java.name}"
+
+    /** 网页页面写的状态：loading / done / error，码，网址 */
+    private fun webState(url: String): Pair<String, Int>? {
+        val parts = runCatching { stateFile.readText() }.getOrNull()?.split(" ", limit = 3) ?: return null
+        if (parts.size < 3 || parts[2] != url) return null
+        return parts[0] to (parts[1].toIntOrNull() ?: 0)
+    }
+
+    /** 用 am start 让网页页面（单独进程）打开这个网址；第一次要等页面拿到焦点 */
+    private fun openUrl(url: String, first: Boolean) {
+        stateFile.delete()
+        // UiAutomation 的 shell 不经过 sh，按空格切参数：网址里没有空格，不用加引号
+        val out = shell("am start -n $webCmp --es url $url")
+        if (!first) return
+        log("打开网页测试页：$out")
+        var focused = waitUntil(10000) { "WebMenuActivity" in focusInfo() }
         if (!focused) {
-            // 拿不到焦点多半是系统弹窗（某某没有响应）或锁屏挡着：记下当前焦点窗口，关掉系统弹窗再等一会儿
-            log("测试页没拿到焦点：页面=${WebMenuActivity.current != null}，${focusInfo()}")
+            log("测试页没拿到焦点：${focusInfo()}")
             clearSystemDialogs()
-            focused = waitUntil(8000) { WebMenuActivity.current?.hasWindowFocus() == true }
+            focused = waitUntil(8000) { "WebMenuActivity" in focusInfo() }
         }
-        assertTrue("网页测试页没打开（页面=${WebMenuActivity.current != null}，${focusInfo()}）", focused)
-        return WebMenuActivity.current!!
+        assertTrue("网页测试页没打开（${focusInfo()}）", focused)
+    }
+
+    private fun writeSummary(sum: JSONObject) {
+        File(app.filesDir, "ci").mkdirs()
+        File(app.filesDir, "ci/screen-menus.json").writeText(sum.toString(1))
     }
 
     /** 当前画着的译文里，原文（去掉前缀）按语种判断属于这页语言的比例 */
@@ -162,7 +179,6 @@ class ScreenMenuWebTest {
 
     @Test
     fun realOnlineMenus() {
-        val act = openWeb()
         val h = app.resources.displayMetrics.heightPixels
         val w = app.resources.displayMetrics.widthPixels
         val results = JSONArray()
@@ -175,13 +191,14 @@ class ScreenMenuWebTest {
             val r = JSONObject().put("lang", p.lang.name).put("kind", p.kind).put("url", p.url)
             ScreenTranslate.stop()
             app.controller.settings.partnerLang = p.lang
-            act.runOnUiThread { act.load(p.url) } // 不用 runOnMainSync：网页把主线程占住时测试线程会跟着卡
-            val fin = waitUntil(20000) { act.finishedUrl != null || act.errorCode != 0 }
+            openUrl(p.url, first = results.length() == 0)
+            val fin = waitUntil(20000) { webState(p.url)?.first.let { it == "done" || it == "error" } }
             Thread.sleep(2500) // 等脚本把菜单画出来
-            r.put("http", act.errorCode).put("finished", fin)
-            if (act.errorCode != 0 || !fin) {
-                log("${p.lang} 打不开（${act.errorCode}，完成=$fin）：${p.url}")
-                results.put(r.put("loaded", false)); continue
+            val code = webState(p.url)?.let { if (it.first == "error") it.second.takeIf { c -> c != 0 } ?: -1 else 0 } ?: 0
+            r.put("http", code).put("finished", fin)
+            if (code != 0 || !fin) {
+                log("${p.lang} 打不开（$code，完成=$fin）：${p.url}")
+                results.put(r.put("loaded", false)); writeSummary(JSONObject().put("partial", true).put("results", results)); continue
             }
             val t0 = SystemClock.elapsedRealtime()
             ScreenTranslate.start(app)
@@ -190,7 +207,8 @@ class ScreenMenuWebTest {
             if (items0 < 3) {
                 // 读到的外文不到 3 块：被拦成验证页、或全是图片菜单。记下来，不算链路失败
                 log("${p.lang} 页面打开但外文太少（$items0 块，可能是拦截页或图片菜单）：${p.url}")
-                results.put(r.put("loaded", true).put("items", items0).put("tooFew", true)); loaded++; continue
+                results.put(r.put("loaded", true).put("items", items0).put("tooFew", true)); loaded++
+                writeSummary(JSONObject().put("partial", true).put("results", results)); continue
             }
             loaded++; tested++
             val gotFirst = waitUntil(6000) { drawn().isNotEmpty() }
@@ -214,11 +232,12 @@ class ScreenMenuWebTest {
             results.put(r.put("loaded", true).put("items", s1.items).put("shown", s1.shown).put("firstMs", firstMs).put("fullMs", fullMs)
                 .put("full", full).put("readMs", s1.readMs).put("langHit", hit1).put("langTotal", n1)
                 .put("scrollItems", s2.items).put("scrollShown", s2.shown).put("scrollMs", scrollMs).put("scrollFull", full2).put("ok", ok))
+            // 每页写一次：模拟器中途掉线也留得下前面几页的数字
+            writeSummary(JSONObject().put("partial", true).put("results", results))
         }
         ScreenTranslate.stop()
         val sum = JSONObject().put("pages", PAGES.size).put("loaded", loaded).put("tested", tested).put("ok", good).put("bad", JSONArray(bad)).put("results", results)
-        File(app.filesDir, "ci").mkdirs()
-        File(app.filesDir, "ci/screen-menus.json").writeText(sum.toString(1))
+        writeSummary(sum)
         log("汇总：共 ${PAGES.size} 页，打开 $loaded，可测 $tested，通过 $good；没过：$bad")
         // 网站拦不拦模拟器不由我们定，打开得少只记录；能测的页里九成以上要过
         if (tested > 0) assertTrue("真实菜单页里屏幕翻译没跟上：$good/$tested 通过，没过 $bad", good * 10 >= tested * 9)
