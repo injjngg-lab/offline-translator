@@ -987,7 +987,7 @@ class OnDeviceTest {
         val photo = com.offlinetranslator.app.ocr.PhotoSession(app, app.controller, app.models).apply { from = Lang.EN; to = Lang.ZH }
         val out = org.json.JSONObject()
         fun scenario(name: String, interval: Long, seconds: Int, sceneMs: Long) {
-            val live = com.offlinetranslator.app.ocr.LiveSession(app, photo) { t, _ -> t }
+            val live = com.offlinetranslator.app.ocr.LiveSession(app, photo, translate = { t, _ -> t })
             live.gate.intervalMs = interval
             // 先认一次，把识别模型加载好（加载不算进量尺）
             if (name == "warm") { runBlocking { photo.recognizeFrame(frames[0]) } }
