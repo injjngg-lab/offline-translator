@@ -5,7 +5,7 @@ package com.offlinetranslator.app.asr
  * 以前吵时每 0.5 秒用 Cohere Nano 从段首重认一遍（b70b46e 真机 507 秒开麦里草稿识别占 270 秒），
  * 同一截录音切段那边本来就每拍用小模型（VoxNexus）认一遍。现在：
  *  - 屏幕上的字每拍照出，用小模型那份（切段刚认过，等于不花钱）；
- *  - Nano 只在小模型认出一个说完的小半句（多了一个句中/句末标点）时、或离上次核对已多了 [CHECK_SAMPLES]（1.5 秒）录音时认一次，
+ *  - Nano 只在小模型认出一个说完的小半句（多了一个句中/句末标点）时、或离上次核对已多了 [CHECK_SAMPLES]（1.2 秒，用户 12-30 由 1.5 秒改）录音时认一次，
  *    核过的这截换成 Nano 的字；之后小模型新出的尾巴按词对齐接在后面（[compose]）；
  *    小模型新尾巴的最后一个词先不显示（最常被改，少跳）；
  *  - 草稿译文只翻 Nano 核过的那截（[verified]），不拿小模型的错词去翻。
@@ -37,7 +37,7 @@ class NoisyDraftMix {
         } else if (h.size < n) head = samples.copyOf(n)
     }
 
-    /** 这一拍要不要让 Nano 核一遍：小模型多认出一个说完的小半句，或者离上次核对多了 1.5 秒录音（第一次从段首算） */
+    /** 这一拍要不要让 Nano 核一遍：小模型多认出一个说完的小半句，或者离上次核对多了 1.2 秒录音（第一次从段首算） */
     fun shouldCheck(samples: FloatArray, vnx: String): Boolean {
         if (words(vnx).isEmpty()) return false
         val since = samples.size - maxOf(checkedAt, 0)
@@ -67,7 +67,7 @@ class NoisyDraftMix {
 
     companion object {
         /** 最多隔多久核一次（采样数，16 kHz） */
-        const val CHECK_SAMPLES = 16000 * 3 / 2
+        const val CHECK_SAMPLES = 16000 * 6 / 5  // 1.2 秒（用户 12-30“吵的时候 nano 1.2秒核对一次”）
         private const val HEAD = 1600
         /** 小模型和 Nano 对上的地方离 Nano 末尾最多隔几个词还算可信 */
         private const val NEAR = 2

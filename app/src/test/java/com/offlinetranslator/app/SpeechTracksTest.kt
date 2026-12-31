@@ -86,6 +86,20 @@ class SpeechTracksTest {
     }
 
     @Test
+    fun earlyTrackHearsQuietSpeechToo() {
+        // 底噪跟着人声一起放大、说话检测拿不太准：以前提前那路要过 0.5，三句一句都没切出来，提前识别白等（D-020D）
+        val v = voice(-0.6, 1.2, -1.0, 0.9, -1.0, 1.1, -1.0)
+        for (k in listOf(0.03, 0.04, 0.06)) {
+            val r = java.util.Random(5)
+            val x = FloatArray(v.size) { v[it] + (r.nextGaussian() * k).toFloat() }
+            val early = run(SpeechTracks(TenVad.read(weights), 0.6f, 0.4f), x, quiet = true, step = 512).second
+            assertEquals(3, early.size)
+            // 三句各在说完后不久收住（说完在 28800、59200、92800）
+            for ((end, c) in listOf(28800, 59200, 92800).zip(early)) assertTrue((c.start + c.samples.size - end) in 0..14400)
+        }
+    }
+
+    @Test
     fun quietRoomNoiseIsNotSpeech() {
         val r = java.util.Random(1)
         val x = FloatArray(16000 * 60) { (r.nextGaussian() * 0.02 * minOf(1.0, it / 80000.0)).toFloat() }   // 自动放大是慢慢升上去的
@@ -97,7 +111,7 @@ class SpeechTracksTest {
     fun openingIsLevelledOnceForBothTracks() {
         // 交出一段前先把开头换成补响的那份；提前那路刚交过同一段时正式那路不再换，两份录音才逐个采样一样
         var asked = 0
-        val t = SpeechTracks(TenVad.read(weights), 0.6f, 0.4f) { asked++; FloatArray(16000) { 0.01f * asked } }
+        val t = SpeechTracks(TenVad.read(weights), 0.6f, 0.4f, { asked++; FloatArray(16000) { 0.01f * asked } })
         val (main, early) = run(t, speech, quiet = false, step = 512)
         assertEquals(early.size + 1, asked)   // 提前那路两段各一次，正式那路第一段沿用，最后没停够的那段一次
         assertEquals(0.02f, main[0].samples[0], 0f)

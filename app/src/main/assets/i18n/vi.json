@@ -1394,5 +1394,20 @@
  "语音识别：乌尔都语（IndicConformer）": "Nhận dạng giọng nói: tiếng Urdu (IndicConformer)",
  "朗读：波斯语（Meta MMS）": "Đọc to: tiếng Ba Tư (Meta MMS)",
  "朗读：孟加拉语（Meta MMS）": "Đọc to: tiếng Bengal (Meta MMS)",
- "朗读：乌尔都语（Meta MMS）": "Đọc to: tiếng Urdu (Meta MMS)"
+ "朗读：乌尔都语（Meta MMS）": "Đọc to: tiếng Urdu (Meta MMS)",
+ "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）": "Dịch ngoại tuyến: chuyên cho tiếng Lào, tiếng Hindi (Xiaomi MiLMMT-46-4B)",
+ "嘈杂环境已关闭：按每句吵不吵自动选，更快": "Đã tắt chế độ ồn ào: tự chọn theo độ ồn của từng câu, nhanh hơn",
+ "嘈杂环境已打开：用更抗噪的识别，更准，每句稍慢": "Đã bật chế độ ồn ào: nhận dạng chống ồn, chính xác hơn, mỗi câu chậm hơn một chút",
+ "嘈杂环境已打开：抗噪模型下载好后生效（连 Wi‑Fi 自动下载）": "Đã bật chế độ ồn ào: có hiệu lực khi tải xong mô hình chống ồn (tự tải khi có Wi‑Fi)",
+ "嘈杂环境": "Chế độ ồn ào",
+ "嘈杂环境已打开，点按关闭": "Chế độ ồn ào đang bật, chạm để tắt",
+ "嘈杂环境已关闭，点按打开": "Chế độ ồn ào đang tắt, chạm để bật",
+ "嘈杂环境：开": "Chế độ ồn ào: bật",
+ "嘈杂环境：关": "Chế độ ồn ào: tắt",
+ "开：每句都用更抗噪的识别（英语、韩语、越南语换大号模型），更准，每句稍慢、更费电": "Bật: mọi câu đều dùng nhận dạng chống ồn (tiếng Anh, Hàn, Việt dùng mô hình lớn). Chính xác hơn, chậm hơn một chút, tốn pin hơn",
+ "关闭嘈杂环境": "Tắt chế độ ồn ào",
+ "打开嘈杂环境": "Bật chế độ ồn ào",
+ "嘈杂环境已打开": "Đã bật chế độ ồn ào",
+ "嘈杂环境已关闭": "Đã tắt chế độ ồn ào",
+ "关：按每句吵不吵自动选，安静时更快。对话页底下的小图标也能一点切换": "Tắt: tự chọn theo độ ồn của từng câu, nhanh hơn khi yên tĩnh. Cũng có thể bật/tắt bằng biểu tượng nhỏ ở cuối trang hội thoại"
 }

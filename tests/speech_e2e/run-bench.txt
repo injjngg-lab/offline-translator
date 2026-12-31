@@ -187,54 +187,14 @@
 
 
 # D-035L 续（12-26）：普通话高质量档安静时用的模型从 SenseVoice 换成小米要不要、门槛多少——每段 Qwen3 和小米都认，事后 quiet_sweep.py 扫
-# langs=zh
-# label=d035l-zh-high-quiet
-# shards=3
-# limit_real=200
-# comet=false
-# conds=clean,phone,noisy
-# asr_tiers=high
-# mt_tiers=high
-# mt_groups=clean
-# quiet_sweep=1
-# quiet=zh:high=xm-zip-xlarge-b1@25
-
-
-# nl2-small（12-30，第一拨扩充语言小规模测试）：土耳其、意大利、波斯、孟加拉、乌尔都按 App 快速档整链路（识别 → 翻译），
-# 识别用各语言模块的专用包（app_chain.ASR_PACKS），翻译按 App 路由（普通句 VoxNexus，波斯/乌尔都成人句 MiLMMT，其余混元）。
-# 每语料最多 300 句真人录音（FLEURS + Common Voice + 日常口语），只测快速档；翻译只翻干净条件，低优先、少占资源（手动触发不读 asr_tiers 会两档都跑，所以走推送触发）
-# langs=tr it fa bn ur
-# label=nl2-small
-# shards=2
-# limit_real=300
-# comet=true
-# conds=clean,phone,noisy
-# asr_tiers=standard
-# mt_tiers=standard
-# mt_groups=clean
-
-# nl2-small-mt（12-30）：上一份 nl2-small 里波斯、乌尔都→中整句都交了 MiLMMT（整链路脚本漏了 App 先试小模型这一步），
-# 修了脚本后复用同一次识别结果，只重跑这两种语言的翻译和打分
-# langs=fa ur
-# label=nl2-small-mt
-# asr_run=52789170636
-# shards=2
-# limit_real=300
-# comet=true
-# conds=clean,phone,noisy
-# asr_tiers=standard
-# mt_tiers=standard
-# mt_groups=clean
-
-# nl3-big（12-30，第一拨扩充语言大规模测试）：五语全部真人录音 + 日常口语对话补充录音（conv=1），快速档识别 → 翻译；
-# 翻译只翻干净条件（只有 FLEURS 有人工译文，其余只算识别）
-langs=tr it fa bn ur
-label=nl3-big
-conv=1
+langs=zh
+label=d035l-zh-high-quiet
 shards=3
-limit_real=0
-comet=true
+limit_real=200
+comet=false
 conds=clean,phone,noisy
-asr_tiers=standard
-mt_tiers=standard
+asr_tiers=high
+mt_tiers=high
 mt_groups=clean
+quiet_sweep=1
+quiet=zh:high=xm-zip-xlarge-b1@25
