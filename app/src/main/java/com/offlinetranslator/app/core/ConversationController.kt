@@ -553,7 +553,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 新的一段并进上一句时用：上一句的气泡、它的一轮话、要保留的已定稿分句、提前识别算好的整轮结果（可能没有） */
     private class Merge(val id: Long, val turn: TurnWindow, val committed: List<String>, val openChunks: List<String>,
                         /** 上一句已译完、还没存进对话记录的内容：并句没成（没听清、回声、翻译失败）时要照存，不能丢（4e3b1e7 真机少存 5 个气泡） */
-                        val pending: Pair<String, String>? = null)
+                        val pending: Pair<String, String>? = null,
+                        /** 上一句压着时的朗读批次：没并成、放行时照它念，中间被打断过就不念了 */
+                        val gen: Int = 0)
 
     /** 本次对话的专名表（J6）：用户改过原文里的人名地名，后面的识别结果自动换成改过的写法；清空对话时清掉 */
     val names = SessionNames { s -> ChineseHomophoneFixer.current?.syllables(s) }
@@ -906,10 +908,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                     (voice != null && (speakers.similarity(voice, prev.speaker) ?: 0.0) >= SpeakerTracker.KEEP_MERGE)
                 // 杂音让说话检测一直以为“还在说”时，上一句会一直压着；真隔了很久才说的不并进去（D-012D）
                 val far = turn != null && !seg.held && !seg.byStop && SpeechHold.farApart(turn.heardToMs, seg.startMs)
-                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && !turn.full && !far &&
+                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && (!turn.full || seg.smart != null && turn.mayStay) && !far &&
                     SpeechHold.canMerge(h.side == side && h.from == from && sameVoice, unclear, h.gen == speakGeneration)
                 ) {
-                    Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending)
+                    Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending, h.gen)
                 } else {
                     flushLocked(h, takenBy = seg.epoch)
                     null
@@ -3075,6 +3077,11 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
             val from = langOf(side)
             val to = langOf(other(side))
+            // 气泡满了、听到的又不是接着上一句说的：上一句照常放行，这段另起一个气泡（D-022D）
+            merge?.let { m ->
+                val smart = seg.smart ?: return@let
+                if (synchronized(holdLock) { m.turn.closes(names.apply(heardRaw, from), smart.startMs - m.turn.endMs) }) { letGo(m, side, from, to, seg.epoch); merge = null; windowText = null }
+            }
             val tAsr = System.nanoTime()
             val asrModel = recognizer.lastModel
             val windowSec = merge?.let { m -> synchronized(holdLock) { m.turn.peekWindow(samples, ov) }.size / 16000.0 }
@@ -3402,6 +3409,13 @@ class ConversationController(context: Context, val settings: Settings, val model
             } else {
                 flushLocked(h)
             }
+        }
+    }
+
+    /** 取来准备并句的上一句 [m] 最后没并：照“不能并”的样子放行（念出来、存记录）。[takenBy] 见 [flushLocked] */
+    private fun letGo(m: Merge, side: Side, from: Lang, to: Lang, takenBy: Int) {
+        synchronized(holdLock) {
+            flushLocked(Hold(m.id, side, from, to, m.gen).also { it.committed.addAll(m.committed); it.chunks.addAll(m.openChunks); it.pending = m.pending }, takenBy)
         }
     }
 

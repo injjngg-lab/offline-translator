@@ -568,7 +568,8 @@ class SmartCut(
         const val DRAFT_AFTER = 3.5
         const val DRAFT_EVERY = 0.5
         /** 句末把握的门槛：刚开始要很有把握，越长越放宽 */
-        const val TOP = 0.95
+        /** 英语也从 0.95 放到 0.8（D-023D，12-31）：43 段英语 90 分钟回放，句末刀等待中位 1.54→1.40、最慢一成 4.4→2.5 秒，词错 16.49→16.53%，切在句中 21.7→22.7%（多出来的都接得回去） */
+        const val TOP = 0.8
         const val TOP_ZH = 0.8
         const val LOW = 0.65
         const val DIP = 0.3
