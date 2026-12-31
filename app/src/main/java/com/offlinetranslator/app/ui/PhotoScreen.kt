@@ -648,5 +648,10 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBoxBg(r: Float
     val tl = Offset(r[0], r[1])
     val sz = Size(max(4f, r[2] - r[0]), max(4f, r[3] - r[1]))
     drawRoundRect(p.bg, tl, sz, CornerRadius(3f, 3f))
-    if (p.edge != null) drawRoundRect(p.edge, tl, sz, CornerRadius(3f, 3f), style = androidx.compose.ui.graphics.drawscope.Stroke(edgePx))
+    // 描边往里收半个线宽，整条边都画在自己框里：相邻框切开后正好挨着，描边也不会压到隔壁（12-31 用户“注意译文相互别覆盖”）
+    if (p.edge != null && sz.width > 2 * edgePx && sz.height > 2 * edgePx) {
+        val h = edgePx / 2
+        drawRoundRect(p.edge, Offset(tl.x + h, tl.y + h), Size(sz.width - edgePx, sz.height - edgePx), CornerRadius(3f, 3f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(edgePx))
+    }
 }
