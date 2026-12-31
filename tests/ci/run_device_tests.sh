@@ -163,7 +163,7 @@ run_class DiagCaptureDeviceTest
 run_class MicInterruptDeviceTest
 # 屏幕翻译（R121，D-002ST）：别的 App 的英文菜单上盖译文、滚动跟着走、点穿、静止不耗电、关掉撤干净
 run_class ScreenTranslateDeviceTest
-run_class ScreenMenuWebTest
+# ScreenMenuWebTest（真实在线菜单网页）不在这里跑：开真实网页时模拟器会整台掉线，拖垮整轮。单独在 screen-menus.yml 跑
 fi
 # 取回界面截图
 mkdir -p shots
