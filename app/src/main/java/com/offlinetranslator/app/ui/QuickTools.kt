@@ -59,8 +59,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -111,38 +109,6 @@ internal fun ToolRow(extra: (@Composable () -> Unit)? = null) {
             ToolChip(Icons.Filled.Bookmarks, tr("常用句"), tools.onPhrases)
         }
         if (extra != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
-    }
-}
-
-/** 试排版（R125 嘈杂开关放哪，用户 12-30 挑）：一行均分的小按钮，图标在上、字在下，和连续对话大按钮两边的“打字”“常用句”同样子 */
-@Composable
-internal fun ToolStrip(extra: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    val tools = LocalQuickTools.current
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-        if (tools != null) {
-            ToolButton(Icons.Filled.Keyboard, tr("打字翻译"), tr("打字或粘贴文字翻译"), tools.onType)
-            ToolButton(Icons.Filled.Bookmarks, tr("常用句"), tr("打开常用句"), tools.onPhrases)
-        }
-        extra()
-    }
-}
-
-/** 开关版的小按钮（图标在上、字在下）：开着时圆底和字高亮 */
-@Composable
-internal fun ToggleButton(icon: ImageVector, label: String, on: Boolean, action: String, stateText: String, onClick: () -> Unit) {
-    val fg = if (on) AppColors.Me else AppColors.TextDim
-    Column(
-        Modifier.clip(RoundedCornerShape(16.dp))
-            .clickable(onClickLabel = action, role = Role.Switch, onClick = onClick)
-            .semantics { stateDescription = stateText }
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            Modifier.size(44.dp).clip(CircleShape).background(if (on) AppColors.Me.copy(alpha = 0.16f) else AppColors.SurfaceHigh),
-            contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, Modifier.size(22.dp), tint = fg) }
-        Text(label, fontSize = AppType.caption, color = fg, modifier = Modifier.padding(top = 2.dp))
     }
 }
 

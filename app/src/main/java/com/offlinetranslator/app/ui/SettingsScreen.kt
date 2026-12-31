@@ -849,7 +849,7 @@ fun SettingsScreen(
                             SwitchRow(
                                 title = tr("嘈杂环境"),
                                 subtitle = if (noisyMode) tr("开：每句都用更抗噪的识别（英语、韩语、越南语换大号模型），更准，每句稍慢、更费电")
-                                else tr("关：按每句吵不吵自动选，安静时更快。对话页顶栏也能一点切换"),
+                                else tr("关：按每句吵不吵自动选，安静时更快。对话页底下的小图标也能一点切换"),
                                 icon = Icons.Outlined.NoiseAware,
                                 checked = noisyMode,
                                 onCheckedChange = { noisyMode = it },

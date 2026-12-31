@@ -857,8 +857,7 @@ private fun ControlBar(
             Spacer(Modifier.width(BAR_GAP))
             BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 // 按实际剩下的宽度算放得下几个按钮（每个都是完整大小），放不下的收进“更多”菜单
-                val shown = barItems(barSlots(maxWidth), listenOn, flip,
-                    if (noisyUiStyle.value == 1) listOf(BarItem.NOISY) + topBarState.value else topBarState.value)
+                val shown = barItems(barSlots(maxWidth), listenOn, flip, topBarState.value)
                 val labels = maxWidth >= BAR_LABEL_WIDTH * barDensity.fontScale
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(BAR_BUTTON_GAP),
@@ -1610,12 +1609,7 @@ private fun SoloLayout(
                         onPressStart = { onPressStart(Side.ME) }, onPressEnd = { ms -> onPressEnd(Side.ME, ms) },
                     )
                 }
-                when (noisyUiStyle.value) {
-                    2 -> ToolRow { SpeakIconToggle(speakOn, onSpeakToggle); NoisyIconToggle(noisyOn, onNoisyToggle) }
-                    3 -> ToolStrip { SpeakVToggle(speakOn, onSpeakToggle); NoisyVToggle(noisyOn, onNoisyToggle) }
-                    1 -> ToolRow { SpeakChip(speakOn, onSpeakToggle) }
-                    else -> ToolRow { SpeakChip(speakOn, onSpeakToggle); NoisyChip(noisyOn, onNoisyToggle) }
-                }
+                ToolRow { SpeakIconToggle(speakOn, onSpeakToggle); NoisyIconToggle(noisyOn, onNoisyToggle) }
             }
         }
     }
@@ -1990,43 +1984,25 @@ private fun Modifier.talkButton(
         }
 }
 
-/** 朗读开关（R54：连续对话“朗读可关”；按住说话时也能用）。关掉只显示文字 */
-@Composable
-private fun SpeakChip(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) = SwitchChip(
-    on, onToggle, modifier,
-    icon = if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-    label = if (on) tr("朗读：开") else tr("朗读：关"),
-    action = if (on) tr("关闭朗读") else tr("打开朗读"),
-    stateText = if (on) tr("朗读已打开") else tr("朗读已关闭"),
-)
-
 /**
- * 试排版（R125，用户 12-30“嘈杂开关排版太丑了，你想想放哪里合适”）：几种放法出截图给用户挑，挑定后只留一种。
- * 0 = 底下那排文字小胶囊（两行两个）；1 = 顶栏最前一个图标；2 = 底下一行，朗读/嘈杂只放圆图标；3 = 底下一行均分，图标在上字在下
+ * 大按钮下面那排的两个开关：朗读（R54，关掉只显示文字）和嘈杂环境（R125）。只放小圆图标、开着时高亮：
+ * 用户 12-30 嫌文字小胶囊排两行太丑，在四种放法的截图里挑了“底下一行，朗读和嘈杂只放图标”。
  */
-internal val noisyUiStyle = mutableStateOf(0)
-
-/** 连续对话、面对面大按钮下面那排：朗读和嘈杂开关，按 [noisyUiStyle] 的样子排 */
 @Composable
 private fun BottomToggles(speakOn: Boolean, onSpeak: () -> Unit, noisyOn: Boolean, onNoisy: () -> Unit) {
-    when (noisyUiStyle.value) {
-        1 -> SpeakChip(speakOn, onSpeak)
-        2 -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { SpeakIconToggle(speakOn, onSpeak); NoisyIconToggle(noisyOn, onNoisy) }
-        3 -> Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) { SpeakVToggle(speakOn, onSpeak); NoisyVToggle(noisyOn, onNoisy) }
-        else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SpeakChip(speakOn, onSpeak); NoisyChip(noisyOn, onNoisy) }
-    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { SpeakIconToggle(speakOn, onSpeak); NoisyIconToggle(noisyOn, onNoisy) }
 }
 
 @Composable
 private fun IconToggle(on: Boolean, onToggle: () -> Unit, icon: ImageVector, action: String, stateText: String) {
     val fg = if (on) AppColors.Me else AppColors.TextDim
     Box(
-        Modifier.size(36.dp).clip(CircleShape)
+        Modifier.size(40.dp).clip(CircleShape)
             .background(if (on) AppColors.Me.copy(alpha = 0.16f) else AppColors.SurfaceHigh)
             .clickable(onClickLabel = action, role = Role.Switch, onClick = onToggle)
             .semantics { stateDescription = stateText; contentDescription = action },
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, Modifier.size(18.dp), tint = fg) }
+    ) { Icon(icon, null, Modifier.size(20.dp), tint = fg) }
 }
 
 @Composable
@@ -2038,46 +2014,6 @@ private fun SpeakIconToggle(on: Boolean, onToggle: () -> Unit) = IconToggle(on, 
 private fun NoisyIconToggle(on: Boolean, onToggle: () -> Unit) = IconToggle(on, onToggle,
     if (on) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff,
     if (on) tr("关闭嘈杂环境") else tr("打开嘈杂环境"), if (on) tr("嘈杂环境已打开") else tr("嘈杂环境已关闭"))
-
-@Composable
-private fun SpeakVToggle(on: Boolean, onToggle: () -> Unit) = ToggleButton(
-    if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, tr("朗读"), on,
-    if (on) tr("关闭朗读") else tr("打开朗读"), if (on) tr("朗读已打开") else tr("朗读已关闭"), onToggle)
-
-@Composable
-private fun NoisyVToggle(on: Boolean, onToggle: () -> Unit) = ToggleButton(
-    if (on) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff, tr("嘈杂"), on,
-    if (on) tr("关闭嘈杂环境") else tr("打开嘈杂环境"), if (on) tr("嘈杂环境已打开") else tr("嘈杂环境已关闭"), onToggle)
-
-/** 嘈杂环境开关（R125，用户 12-30：放在底下“打字翻译、常用句、朗读”这一排）；和朗读开关同一个样子，开着时高亮 */
-@Composable
-private fun NoisyChip(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) = SwitchChip(
-    on, onToggle, modifier,
-    icon = if (on) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff,
-    label = if (on) tr("嘈杂：开") else tr("嘈杂：关"),
-    action = if (on) tr("关闭嘈杂环境") else tr("打开嘈杂环境"),
-    stateText = if (on) tr("嘈杂环境已打开") else tr("嘈杂环境已关闭"),
-)
-
-@Composable
-private fun SwitchChip(
-    on: Boolean, onToggle: () -> Unit, modifier: Modifier,
-    icon: ImageVector, label: String, action: String, stateText: String,
-) {
-    val fg = if (on) AppColors.Me else AppColors.TextDim
-    Row(
-        modifier.clip(RoundedCornerShape(50))
-            .background(if (on) AppColors.Me.copy(alpha = 0.12f) else AppColors.SurfaceHigh)
-            .clickable(onClickLabel = action, role = Role.Switch, onClick = onToggle)
-            .semantics { stateDescription = stateText }
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, Modifier.size(16.dp), tint = fg)
-        Spacer(Modifier.width(6.dp))
-        Text(label, fontSize = AppType.caption, color = fg)
-    }
-}
 
 // ============================== 主按钮 ==============================
 

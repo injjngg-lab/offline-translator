@@ -1405,12 +1405,9 @@
  "嘈杂环境：开": "Noisy mode: on",
  "嘈杂环境：关": "Noisy mode: off",
  "开：每句都用更抗噪的识别（英语、韩语、越南语换大号模型），更准，每句稍慢、更费电": "On: every sentence uses noise-resistant recognition (large model for English, Korean, Vietnamese). More accurate, a bit slower, uses more battery",
- "关：按每句吵不吵自动选，安静时更快。对话页顶栏也能一点切换": "Off: picks automatically by how noisy each sentence is, faster when quiet. You can also switch it from the top bar of the conversation page",
- "嘈杂：开": "Noisy: on",
- "嘈杂：关": "Noisy: off",
  "关闭嘈杂环境": "Turn off Noisy mode",
  "打开嘈杂环境": "Turn on Noisy mode",
  "嘈杂环境已打开": "Noisy mode on",
  "嘈杂环境已关闭": "Noisy mode off",
- "嘈杂": "Noisy"
+ "关：按每句吵不吵自动选，安静时更快。对话页底下的小图标也能一点切换": "Off: picks automatically by how noisy each sentence is, faster when quiet. You can also switch it with the small icon at the bottom of the conversation page"
 }
