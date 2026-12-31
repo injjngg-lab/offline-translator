@@ -847,7 +847,7 @@ tts	tts-supertonic
 91.beforeMt	=
 91.afterMt	=
 91.zhOut	=
-91.ttsText	=
+91.ttsText	Boleh kami bayar deposit tiga puluh peratus dulu?
 92.in	Awak pernah pergi China?
 92.cleanup	=
 92.dropForeign	=
@@ -2080,7 +2080,7 @@ tts	tts-supertonic
 228.beforeMt	=
 228.afterMt	=
 228.zhOut	=
-228.ttsText	=
+228.ttsText	Ada pakej sembilan puluh minit?
 229.in	Saya nak buat manikur.
 229.cleanup	=
 229.dropForeign	=
@@ -2746,7 +2746,7 @@ tts	tts-supertonic
 302.beforeMt	=
 302.afterMt	=
 302.zhOut	=
-302.ttsText	=
+302.ttsText	tiga
 303.in	12:30
 303.cleanup	=
 303.dropForeign	=
@@ -2755,7 +2755,7 @@ tts	tts-supertonic
 303.beforeMt	=
 303.afterMt	=
 303.zhOut	=
-303.ttsText	=
+303.ttsText	dua belas tiga puluh
 304.in	2026-12-29
 304.cleanup	=
 304.dropForeign	=
@@ -2764,7 +2764,7 @@ tts	tts-supertonic
 304.beforeMt	=
 304.afterMt	=
 304.zhOut	=
-304.ttsText	=
+304.ttsText	dua ribu dua puluh enam-dua belas-dua puluh sembilan
 305.in	100%
 305.cleanup	=
 305.dropForeign	=
@@ -2773,7 +2773,7 @@ tts	tts-supertonic
 305.beforeMt	=
 305.afterMt	=
 305.zhOut	=
-305.ttsText	=
+305.ttsText	seratus peratus
 306.in	¥350
 306.cleanup	=
 306.dropForeign	=
@@ -2782,7 +2782,7 @@ tts	tts-supertonic
 306.beforeMt	=
 306.afterMt	=
 306.zhOut	=
-306.ttsText	=
+306.ttsText	¥tiga ratus lima puluh
 307.in	$25.99
 307.cleanup	=
 307.dropForeign	=
@@ -2791,7 +2791,7 @@ tts	tts-supertonic
 307.beforeMt	=
 307.afterMt	=
 307.zhOut	=
-307.ttsText	=
+307.ttsText	$dua puluh lima perpuluhan sembilan sembilan
 308.in	CA123
 308.cleanup	=
 308.dropForeign	=
@@ -2800,7 +2800,7 @@ tts	tts-supertonic
 308.beforeMt	=
 308.afterMt	=
 308.zhOut	=
-308.ttsText	=
+308.ttsText	CA satu dua tiga
 309.in	iPhone 15 Pro
 309.cleanup	IPhone 15 Pro
 309.dropForeign	=
@@ -2809,7 +2809,7 @@ tts	tts-supertonic
 309.beforeMt	=
 309.afterMt	=
 309.zhOut	=
-309.ttsText	=
+309.ttsText	iPhone lima belas Pro
 310.in	Wi-Fi
 310.cleanup	=
 310.dropForeign	=
@@ -2863,7 +2863,7 @@ tts	tts-supertonic
 315.beforeMt	=
 315.afterMt	=
 315.zhOut	=
-315.ttsText	=
+315.ttsText	satu perpuluhan lima
 316.in	10,000
 316.cleanup	=
 316.dropForeign	=
@@ -2872,7 +2872,7 @@ tts	tts-supertonic
 316.beforeMt	=
 316.afterMt	=
 316.zhOut	=
-316.ttsText	=
+316.ttsText	sepuluh ribu
 317.in	3/4
 317.cleanup	=
 317.dropForeign	=
@@ -2881,7 +2881,7 @@ tts	tts-supertonic
 317.beforeMt	=
 317.afterMt	=
 317.zhOut	=
-317.ttsText	=
+317.ttsText	tiga/empat
 318.in	No. 7
 318.cleanup	=
 318.dropForeign	=
@@ -2890,7 +2890,7 @@ tts	tts-supertonic
 318.beforeMt	=
 318.afterMt	=
 318.zhOut	=
-318.ttsText	=
+318.ttsText	No. tujuh
 319.in	A4
 319.cleanup	=
 319.dropForeign	=
@@ -2899,4 +2899,4 @@ tts	tts-supertonic
 319.beforeMt	=
 319.afterMt	=
 319.zhOut	=
-319.ttsText	=
+319.ttsText	A empat

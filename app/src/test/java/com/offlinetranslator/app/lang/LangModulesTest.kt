@@ -62,7 +62,8 @@ class LangModulesTest {
         }
         assertEquals(com.offlinetranslator.app.tts.ArabicSpoken.verbalize("12"), Langs.of(Lang.AR).ttsText("12"))
         assertEquals(com.offlinetranslator.app.tts.RussianSpoken.verbalize("12"), Langs.of(Lang.RU).ttsText("12"))
-        assertEquals("12", Langs.of(Lang.HI).ttsText("12"))
+        assertEquals(com.offlinetranslator.app.lang.hi.HiSpoken.verbalize("12"), Langs.of(Lang.HI).ttsText("12"))   // D-001MC 起印地语数字写成数词
+        assertEquals(com.offlinetranslator.app.lang.ms.MsSpoken.verbalize("12"), Langs.of(Lang.MS).ttsText("12"))
     }
 
     /** 第二批搬进各语言模块的值，和搬之前公共代码里写死的逐项一样（TurnWindow / Translators，PR 218 之后） */
