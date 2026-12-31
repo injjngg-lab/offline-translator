@@ -76,6 +76,13 @@ interface LangModule {
     fun draftAsrPack(): ModelPack? = null
 
     /**
+     * 对话页“嘈杂环境”开关打开时（R125），本语言正式识别（定稿）改用的抗噪模型；null = 开关对本语言不换模型（照常按噪声自动选）。
+     * 只填实测过“吵时明显更准、安静时不更差”的模型（数字写在各模块里），按优先顺序排：公共代码取第一个已下载、这台手机用得了的
+     * （大号 Cohere 加载崩过就跳过）；一个都用不了时照常自动选，不会没模型可用。空 = 开关对本语言不换模型。草稿仍用快模型。
+     */
+    fun noisyAsrPacks(tier: QualityTier): List<ModelPack> = emptyList()
+
+    /**
      * 自动模式用 Whisper 判断语种时，Whisper 会给这种语言标的代码（自己的代码 + 常被标成的近亲语种，如乌尔都语常被标成 hi）；
      * null = 用公共表（SpeechRecognizer.whisperFamily / pickLangWhisper）。填了就表示 SenseVoice 不认这种语言、要靠 Whisper 判断，
      * 选了它会一起下载 Whisper 语种判断模型（ModelCatalog.WHISPER_LID_LANGS）。

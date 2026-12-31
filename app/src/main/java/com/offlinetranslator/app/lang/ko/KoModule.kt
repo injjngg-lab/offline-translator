@@ -21,4 +21,10 @@ object KoModule : LangModule {
     }
     override val greeting: String? get() = "안녕하세요"
     override fun ttsText(text: String) = NumberSpoken.verbalize(text, "ko")
+    /**
+     * 嘈杂环境开关（R125）：定稿用大号 Cohere 2.0（2B，language="ko"，和英语同一份文件）。整链路 d014l-kovi 真人
+     * 安静/外放/嘈杂 6.2/11.7/22.8%，现用 TinyASR（ko1-base）6.3/20.0/29.1%。大号用不了时不换（Nano 吵时不比 TinyASR 准）。
+     */
+    override fun noisyAsrPacks(tier: com.offlinetranslator.app.core.QualityTier) =
+        listOf(com.offlinetranslator.app.model.ModelCatalog.ASR_KO_COHERE)
 }

@@ -688,6 +688,31 @@ object ModelCatalog {
      */
     const val AR_USE_COHERE = true
 
+    /**
+     * 对话页“嘈杂环境”开关（R125，用户 12-30“加个吵杂选项如何”→确认复述“是的”；“做好，别逻辑，调用错了”）。
+     * 由 ConversationController 按 Settings.noisyMode 设；这里只管下载清单（[defaultExtrasFor]）和换语言时内存里留哪些（[keepPacksFor]），
+     * 识别时实际选哪个模型看 SpeechRecognizer.noisyMode（同一个设置）。只管对话收音，实时字幕、文件翻译不受影响。
+     */
+    @Volatile var noisyMode = false
+
+    /**
+     * 开关关着时，英语吵的时候定稿用 Nano（快、凉）而不是大号（准）：用户 12-30“改成吵的时候 nano 1.2秒核对一次，然后打开嘈杂开关用大号”
+     * （取代 12-24 卡片“继续用大号”）。开关打开时每句都用大号，并把韩语、越南语也换成大号；安静时照旧小模型。
+     */
+    const val NOISY_OFF_EN_NANO = true
+
+    /**
+     * 嘈杂开关打开时这种语言正式识别用的模型：语言模块自己声明（[com.offlinetranslator.app.lang.LangModule.noisyAsrPacks]），
+     * 取声明里第一个已下载、这台手机用得了的（大号崩过就跳过）；都不行时 null = 照常自动选。
+     */
+    fun noisyModePackFor(lang: Lang, tier: QualityTier, installed: (ModelPack) -> Boolean): ModelPack? =
+        com.offlinetranslator.app.lang.Langs.of(lang).noisyAsrPacks(tier).firstOrNull { (it.id != ASR_EN_COHERE.id || en2b()) && installed(it) }
+
+    /** 嘈杂开关打开时要下载的（不管装没装；大号用不了的手机不下大号），给下载清单和内存保留用 */
+    private fun noisyModeWanted(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> =
+        if (!noisyMode) emptyList()
+        else langs.flatMap { com.offlinetranslator.app.lang.Langs.of(it).noisyAsrPacks(tier) }.filter { it.id != ASR_EN_COHERE.id || en2b() }
+
     /** 主模型是 [primary] 时，这种语言安静时改用的识别模型；没有就 null（老挝语用 TinyASR 时不用切换） */
     fun quietAsrPackFor(lang: Lang, primary: ModelPack = asrPackFor(lang, QualityTier.STANDARD)): ModelPack? =
         if (lang == Lang.LO && primary.id != ASR_LO_TINY.id) ASR_LO_QUIET else null
@@ -1150,7 +1175,7 @@ object ModelCatalog {
         (asrPacksFor(langs, tier) + asrExtrasFor(langs, tier) + langs.flatMap { l ->
             val p = usableAsrPackFor(l, tier, installed)
             listOfNotNull(p, quietAsrPackFor(l, p), noisyAsrPackFor(l, tier, p), draftAsrPackFor(l, installed))
-        }).distinctBy { it.id }
+        } + noisyModeWanted(langs, tier)).distinctBy { it.id }
 
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
@@ -1318,7 +1343,7 @@ object ModelCatalog {
      * 有 SenseVoice 顶上的识别模型（[asrExtrasFor]）同样处理。
      */
     fun defaultExtrasFor(diarize: Boolean, langs: Collection<Lang>, tier: QualityTier, installed: (ModelPack) -> Boolean): List<ModelPack> =
-        ((if (diarize) listOf(SPEAKER) else emptyList()) + (if (Lang.ZH in langs) listOf(TURN_ZH) else emptyList()) + asrExtrasFor(langs, tier) + upgradesFor(langs, tier, installed) + laterPacksFor(langs, tier)).distinctBy { it.id }
+        ((if (diarize) listOf(SPEAKER) else emptyList()) + (if (Lang.ZH in langs) listOf(TURN_ZH) else emptyList()) + asrExtrasFor(langs, tier) + upgradesFor(langs, tier, installed) + laterPacksFor(langs, tier) + noisyModeWanted(langs, tier)).distinctBy { it.id }
 
     /**
      * 快速档里缺了照样能对话、先用起来再在后台补下的大件（清单第二轮 E9：先下最小的一套就能用）。
