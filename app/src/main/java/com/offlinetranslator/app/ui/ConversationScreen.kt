@@ -975,8 +975,8 @@ private fun ControlBar(
                             description = tr("更多"), onClick = { menu = true },
                         )
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            // 顺序（用户 12-31“把功能放到前面，先放面对面，然后是扫码双机对话”，对话记录、摘要挪到视频实时字幕后面）：
-                            // 顶栏放不下的场景功能 → 说话方式 → 对话记录、摘要 → 清空（不可撤销，前后用线隔开防误点）→ 模型管理、翻译方式 → 设置（最后）。
+                            // 顺序（用户 12-31“把功能放到前面，先放面对面，然后是扫码双机对话”，翻译录音/视频、视频实时字幕接着，对话记录、摘要挪到它们后面）：
+                            // 顶栏放不下的场景功能（面对面、扫码双机、录音翻译、实时字幕、旁听、拍照） → 说话方式 → 对话记录、摘要 → 清空（不可撤销，前后用线隔开防误点）→ 模型管理、翻译方式 → 设置（最后）。
                             // 已经在顶栏上的项菜单里不再重复；嘈杂环境不进菜单（底部已有开关）
                             if (!listenOn && BarItem.FLIP !in shown) DropdownMenuItem(
                                 text = { FitText(if (flip) tr("自己用") else tr("面对面")) },
@@ -984,15 +984,15 @@ private fun ControlBar(
                                 onClick = { menu = false; onFlip() })
                             if (BarItem.PAIR !in shown) DropdownMenuItem(text = { FitText(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
                                 onClick = { menu = false; onPair() })
+                            if (BarItem.FILE !in shown) DropdownMenuItem(text = { FitText(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
+                                onClick = { menu = false; onOpenFile() })
+                            if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { FitText(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                                onClick = { menu = false; onOpenCaption() })
                             if (BarItem.LISTEN !in shown) DropdownMenuItem(
                                 text = { FitText(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
                                 onClick = { menu = false; onListen(!listenOn) })
                             if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { FitText(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
                                 onClick = { menu = false; onOpenPhoto() })
-                            if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { FitText(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
-                                onClick = { menu = false; onOpenCaption() })
-                            if (BarItem.FILE !in shown) DropdownMenuItem(text = { FitText(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
-                                onClick = { menu = false; onOpenFile() })
                             if (!listenOn && BarItem.MODE !in shown) DropdownMenuItem(
                                 text = { FitText(if (autoOn) tr("按住说话") else tr("连续对话")) },
                                 leadingIcon = { Icon(if (autoOn) Icons.Filled.TouchApp else Icons.Filled.AutoAwesome, null) },
