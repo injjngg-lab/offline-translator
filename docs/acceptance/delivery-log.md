@@ -44,11 +44,16 @@
   - i18n_check 22 种齐全；逐页截图（含新“备份和恢复”页、展开的“高级”）严重问题 0。
   - 编译、单元测试、模拟器测试不变差。
 - 必须过的门禁：G-ui-zh、G-unit、G-layout、G-device、G-apk
-- 证据：（做完补）
+- 证据（提交 465c77ea，已并入第十七批合批和界面排版线最新）：
+  - G-unit：编译安装包 + 单元测试通过（云端运行 52980295443）；新增 PriceNoteTest、RomanizeTest、OfflineSummaryTest、HistoryExportTest 三项、RefinePlanTest 一项、TtsVoiceTest/SceneTermsTest 各一项都在内。
+  - G-device：安卓模拟器测试、真实模型测试、快速档翻译回归都通过（同一次运行 52980295443）。
+  - G-layout：逐页截图检查 22 种界面语言三组都通过（云端运行 52980295481）。
+  - G-ui-zh：i18n_check 22 种齐全；验收门禁清单通过（云端运行 52980295447）。
+  - G-apk：分支预览包 apk-claude-project-thread-8j2xhd，提交 465c77e；合进主开发分支后 apk-latest 才更新。
 - 待真机确认：深色/浅色切换后各页颜色和状态栏；备份文件存到“下载”再导回；记录清理在 7 天档下的效果（要等时间过去）。
 - 本机已过（推送前，本机 kotlinc + JUnit）：第二批 PriceNoteTest 7 项、RomanizeTest 8 项；第三批 OfflineSummaryTest 4 项、HistoryExportTest 10 项、RefinePlanTest 新增 1 项；i18n_check 22 种齐全；check_gates 自动检查通过。
 - 读音成本（电脑 JVM 实测，手机约慢 3～5 倍）：中文拼音首次 90 ms、+2 MB、每句 0.09 ms；泰文首次 114 ms、+11 MB（和泰语朗读共用一份读音表）、每句 0.5 ms；韩/老挝/俄/印地 1～2 ms、0 MB、每句 <0.1 ms；日文（Kuromoji 词典，安装包 +13 MB）首次 276 ms、+35 MB、每句 0.27 ms，放掉后回 0。
-- 卡点与续做位置：三批代码都已推送（PR 248）。编译+单元测试已过（云端运行 52933599107）；逐页截图在旧的自动缩字写法下卡在对话页 90 分钟超时（云端运行 52951149361），已并入第十七批合批分支（含界面排版线对 FitText 卡住的修复）重跑完整测试。
+- 卡点与续做位置：无；云端全部通过，等合批合并。中间两次逐页截图卡在对话页超时，是没带上界面排版线对自动缩字的修复，并入后通过。
 - 用户验收：待反馈
 
 ## D-001UI 2026-12-31 · 界面语言补全到 22 种、选择框重做、全 App 逐页逐语言排版检查并和中文一致（打磨所有页面的界面排版 / claude/project-thread-41zjpn / PR 246）
