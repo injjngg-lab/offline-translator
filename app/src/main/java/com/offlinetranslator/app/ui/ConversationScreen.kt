@@ -1207,10 +1207,13 @@ private fun ModeToggle(
         Icon(icon, null, Modifier.size(18.dp), tint = fg)
         if (!compact) {
             Spacer(Modifier.width(4.dp))
-            FitText(text, fontSize = AppType.caption, color = fg, fontWeight = FontWeight.SemiBold, minScale = 0.65f)
+            FitText(text, fontSize = LocalChipSize.current ?: AppType.caption, color = fg, fontWeight = FontWeight.SemiBold, minScale = 0.65f)
         }
     }
 }
+
+/** 一排开关胶囊共用的字号（旁听页那排），没给就用默认小字 */
+private val LocalChipSize = androidx.compose.runtime.compositionLocalOf<androidx.compose.ui.unit.TextUnit?> { null }
 
 @Composable
 private fun MissingBanner(count: Int, onClick: () -> Unit) =
@@ -1459,7 +1462,19 @@ private fun ListenLayout(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     maxItemsInEachRow = 3,
-                ) { toggles(Modifier.widthIn(max = third)) }
+                ) {
+                    // 这排胶囊用同一个字号（12-31：英/俄等语言各缩各的，大小不一）
+                    val labels = buildList {
+                        add(tr("耳机同传"))
+                        if (state.earInterp) { add(earSpeedName(earSpeed)); add(tr("自动加快")) } else add(if (speak) tr("朗读开") else tr("不朗读"))
+                        add(tr("区分说话人")); if (diarize) add(tr("最多{0}人", maxSpk)); add(tr("嘈杂环境"))
+                    }
+                    val avail = with(LocalDensity.current) { (third - 24.dp - 18.dp - 4.dp).toPx() }
+                    val scale = rememberSharedScale(labels, AppType.caption, FontWeight.SemiBold, avail, 0.65f)
+                    androidx.compose.runtime.CompositionLocalProvider(LocalChipSize provides AppType.caption * scale) {
+                        toggles(Modifier.widthIn(max = third))
+                    }
+                }
             }
             val micState = when {
                 state.speaking -> MicState.SPEAKING

@@ -188,3 +188,26 @@ fun rememberTextWidths(texts: List<String>, fontSize: TextUnit, fontWeight: Font
         texts.map { m.measure(AnnotatedString(it), base.copy(fontSize = fontSize, fontWeight = fontWeight), maxLines = 1).size.width.toFloat() }
     }
 }
+
+/**
+ * 一排胶囊共用一个字号（用户 12-31“同一行字号不一致”）：每段字放进 [availPx] 宽、最多折两行（按空格断，不拆词）
+ * 时要缩到多少，取最小的那个，所有胶囊都用它；FitText 量下来还放不下会再自己缩。返回倍数（minScale～1）。
+ */
+@Composable
+fun rememberSharedScale(texts: List<String>, fontSize: TextUnit, fontWeight: FontWeight?, availPx: Float, minScale: Float): Float {
+    val m = rememberTextMeasurer()
+    val base = LocalTextStyle.current
+    return remember(texts, fontSize, fontWeight, base, m, availPx, minScale) {
+        if (availPx <= 0f) return@remember 1f
+        val style = base.copy(fontSize = fontSize, fontWeight = fontWeight)
+        fun w(t: String) = m.measure(AnnotatedString(t), style, maxLines = 1).size.width.toFloat()
+        texts.minOfOrNull { t ->
+            val total = w(t)
+            if (total <= availPx) 1f else {
+                val longest = t.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { w(it) } ?: total
+                val need = maxOf(if (t.contains(' ')) longest else 0f, total / 2f) * 1.08f
+                minOf(1f, availPx / need)
+            }
+        }?.coerceIn(minScale, 1f) ?: 1f
+    }
+}
