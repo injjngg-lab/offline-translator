@@ -28,6 +28,15 @@ class TtsVoiceTest {
     }
 
     @Test
+    fun voiceChoiceOverridesDefaults() {
+        // 设置“朗读声音”：没选时和原来一样；选了女/男就用选的
+        assertEquals("m", TtsVoice.genderFor("en", "zh", "m", "", ""))
+        assertEquals("f", TtsVoice.genderFor("en", "zh", "m", "f", ""))
+        assertEquals("", TtsVoice.genderFor("zh", "zh", "m", "f", ""))
+        assertEquals("m", TtsVoice.genderFor("zh", "zh", "", "", "m"))
+    }
+
+    @Test
     fun newVoicesFollowGender() {
         assertEquals("af_heart", TtsVoice.nanoEdgeVoice(""))
         assertEquals("af_heart", TtsVoice.nanoEdgeVoice("f"))

@@ -173,7 +173,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
             page.blocks.forEachIndexed { i, b ->
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 if (b.price) {
-                    page.translations[i] = b.text
+                    page.translations[i] = shownPrice(b.text, page.blocks.map { it.text })
                     return@forEachIndexed
                 }
                 if (i in frags) {
@@ -193,7 +193,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
                 }.also { (_, viaOnline) -> if (viaOnline) page.online = true }.first
                     // 原文是韩元/日元/泰铢…译文却写成“15,000元”：改回当地货币（D-008P）
                     .let { MenuTerms.fixCurrency(b.text, it, f.code, t.code) }
-                page.translations[i] = out
+                page.translations[i] = shownText(b.text, out)
                 cache["${f.code}>${t.code}:${b.text}"] = out
                 done.add(b.text to out)
                 page.translated++
@@ -223,7 +223,14 @@ class PhotoSession(private val context: Context, private val controller: Convers
     }
 
     /** 取景画面上已经翻过的（同一原文直接出，不调模型） */
-    fun cachedLive(text: String): String? = cache["${from.code}>${to.code}:$text"]
+    fun cachedLive(text: String): String? = cache["${from.code}>${to.code}:$text"]?.let { shownText(text, it) }
+
+    /** 显示用（12-31 价格带货币）：只写价格的块带上货币名和约合人民币；这一页出现的货币符号帮着判断只写数字的价格 */
+    fun shownPrice(text: String, pageTexts: List<String>): String = com.offlinetranslator.app.core.PriceNote.priceBlock(
+        text, from.code, to.code, pageTexts.flatMap { com.offlinetranslator.app.core.PriceNote.currenciesIn(it) }.toSet())
+
+    /** 显示用：译文里的价格后附约合人民币（缓存、上文里存的仍是原样译文） */
+    fun shownText(src: String, out: String): String = com.offlinetranslator.app.core.PriceNote.apply(src, out, from.code, to.code)
 
     /**
      * 实时取景翻一块：和拍照同一个缓存（取景时翻过的，拍下来细看不用再翻）、同样的菜单词表/货币修正、同样和对话隔开亲密语境；
@@ -296,12 +303,12 @@ class PhotoSession(private val context: Context, private val controller: Convers
                     mine?.let { AdultContext.restore(it) } ?: AdultContext.reset()
                     try {
                         val ctx = (maxOf(0, i - CONTEXT_BLOCKS) until i).filter { !page.blocks[it].price && it !in frags }
-                            .mapNotNull { j -> page.translations[j]?.let { page.blocks[j].text to it } }
+                            .mapNotNull { j -> page.translations[j]?.let { page.blocks[j].text to com.offlinetranslator.app.core.PriceNote.strip(it) } }
                         val extra = com.offlinetranslator.app.mt.PhotoExtras(
                             terms?.lookup(b.text, f.code, t.code).orEmpty(), menu && f.code in MenuTerms.HINT_LANGS, menu = menu, quick = false)
                         val out = MenuTerms.fixCurrency(b.text, controller.translateBlock(b.text, f, t, ctx, extra) { }.first, f.code, t.code)
                         if (out.isNotBlank() && f == from && t == to) {
-                            page.translations[i] = out
+                            page.translations[i] = shownText(b.text, out)
                             cache["${f.code}>${t.code}:${b.text}"] = out
                         }
                     } finally {
@@ -366,7 +373,12 @@ class PhotoSession(private val context: Context, private val controller: Convers
                 append(b.text)
                 if (price.isNotEmpty()) append("  ").append(price)
                 append('\n')
-                append(p.translations[i].orEmpty()).append("\n\n")
+                append(p.translations[i].orEmpty())
+                // 价格带货币名和约合人民币（12-31）：和原样不同时译文行也写上
+                val shown = p.blocks.withIndex().filter { it.value.price && it.value.labelOf == i }
+                    .mapNotNull { (j, pb) -> p.translations[j]?.takeIf { it != pb.text } }.joinToString(" ")
+                if (shown.isNotEmpty()) append("  ").append(shown)
+                append("\n\n")
             }
         }
     }.trim()

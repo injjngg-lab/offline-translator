@@ -85,6 +85,9 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.NetworkCheck
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.PhoneInTalk
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Timer
@@ -220,6 +223,13 @@ fun SettingsScreen(
     var hapticsOn by remember { mutableStateOf(s.haptics) }
     var speakWho by remember { mutableIntStateOf(s.speakWho) }
     var historyKeep by remember { mutableIntStateOf(s.historyKeepDays) }
+    // 第二批：朗读音量、听筒、朗读声音
+    var ttsVolume by remember { mutableStateOf(s.ttsVolume) }
+    var ttsEarpiece by remember { mutableStateOf(s.ttsEarpiece) }
+    var voiceOut by remember { mutableStateOf(s.ttsVoiceOut) }
+    var voiceIn by remember { mutableStateOf(s.ttsVoiceIn) }
+    var priceCny by remember { mutableStateOf(s.showPriceCny) }
+    var romanize by remember { mutableStateOf(s.showRomanize) }
     var choiceMenu by remember { mutableStateOf<String?>(null) }   // "theme" / "speakWho" / "historyKeep"
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
     var backupHistory by rememberSaveable { mutableStateOf(true) }
@@ -336,6 +346,16 @@ fun SettingsScreen(
         themeModeState.intValue = themeMode
         w.put(hapticsOn, s.haptics) { s.haptics = it }
         w.put(speakWho, s.speakWho) { s.speakWho = it }
+        w.put(ttsVolume, s.ttsVolume) { s.ttsVolume = it }
+        w.put(ttsEarpiece, s.ttsEarpiece) { s.ttsEarpiece = it }
+        com.offlinetranslator.app.tts.PlaybackPrefs.load(ttsVolume, ttsEarpiece)
+        w.put(voiceOut, s.ttsVoiceOut) { s.ttsVoiceOut = it }
+        w.put(voiceIn, s.ttsVoiceIn) { s.ttsVoiceIn = it }
+        w.put(priceCny, s.showPriceCny) { s.showPriceCny = it }
+        w.put(romanize, s.showRomanize) { s.showRomanize = it }
+        romanizeState.value = romanize
+        com.offlinetranslator.app.core.Romanize.enabled = romanize
+        com.offlinetranslator.app.core.FxRates.enabled = priceCny
         w.put(historyKeep, s.historyKeepDays) { s.historyKeepDays = it; (context.applicationContext as? com.offlinetranslator.app.TranslatorApp)?.pruneHistory() }
         w.put(earlyAsr, s.earlyAsr) { s.earlyAsr = it }
         w.put(earlyPreview, s.earlyPreview) { s.earlyPreview = it }
@@ -383,6 +403,10 @@ fun SettingsScreen(
         bubbleViewState.intValue = s.bubbleView
         longParasState.value = s.longParas
         topBarState.value = parseBar(s.topBar)
+        com.offlinetranslator.app.tts.PlaybackPrefs.load(s.ttsVolume, s.ttsEarpiece)
+        com.offlinetranslator.app.core.FxRates.enabled = s.showPriceCny
+        romanizeState.value = s.showRomanize
+        com.offlinetranslator.app.core.Romanize.enabled = s.showRomanize
         com.offlinetranslator.app.audio.HeadsetButton.onSettingChanged()
         if (s.uiLang != uiBefore) UiLocale.change(context, s, s.uiLang)
         controller.setSpeakEnabled(s.speakEnabled)
@@ -744,6 +768,14 @@ fun SettingsScreen(
                                 onCheckedChange = { longParas = it },
                             )
                             RowDivider()
+                            SwitchRow(
+                                title = tr("译文下面附读音"),
+                                subtitle = tr("我说的话译成中文、韩文、泰文、老挝文、俄文、印地文时，下面用拉丁字母写出怎么念，自己也能照着说"),
+                                icon = Icons.Outlined.Translate,
+                                checked = romanize,
+                                onCheckedChange = { romanize = it; romanizeState.value = it; com.offlinetranslator.app.core.Romanize.enabled = it },
+                            )
+                            RowDivider()
                             // 总开关放在它管的两项前面（用户 12-27 顺序调整）
                             SwitchRow(
                                 title = tr("边说边出字"),
@@ -812,6 +844,44 @@ fun SettingsScreen(
                                 valueRange = 0.6f..1.6f,
                                 valueText = "%.1f×".format(speed),
                             )
+                            RowDivider()
+                            SliderRow(
+                                title = tr("朗读音量"),
+                                subtitle = tr("只调翻译念出来的声音，不改手机音量；100% 和以前一样"),
+                                icon = Icons.AutoMirrored.Outlined.VolumeUp,
+                                value = ttsVolume,
+                                onValueChange = { ttsVolume = it; com.offlinetranslator.app.tts.PlaybackPrefs.load(it, ttsEarpiece) },
+                                valueRange = 0.2f..1f,
+                                steps = 7,
+                                valueText = "${(ttsVolume * 100).roundToInt()}%",
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("用听筒念"),
+                                subtitle = if (ttsEarpiece) tr("像打电话一样贴着耳朵听，旁边的人听不见；戴着耳机时照样走耳机")
+                                    else tr("用扬声器外放，面对面时对方也能听到"),
+                                icon = Icons.Outlined.PhoneInTalk,
+                                checked = ttsEarpiece,
+                                onCheckedChange = { ttsEarpiece = it; com.offlinetranslator.app.tts.PlaybackPrefs.load(ttsVolume, it) },
+                            )
+                            RowDivider()
+                            SettingRow(
+                                title = tr("念给对方听的声音"),
+                                subtitle = tr("我说的话译好后念给对方听用的声音；只有一种声音的语言照旧"),
+                                icon = Icons.Outlined.RecordVoiceOver,
+                                onClick = { choiceMenu = "voiceOut" },
+                            ) {
+                                Text(voiceLabel(voiceOut, out = true), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            SettingRow(
+                                title = tr("念给我听的声音"),
+                                subtitle = tr("对方的话译好后念给我听用的声音"),
+                                icon = Icons.Outlined.RecordVoiceOver,
+                                onClick = { choiceMenu = "voiceIn" },
+                            ) {
+                                Text(voiceLabel(voiceIn, out = false), color = AppColors.Primary, fontSize = AppType.body)
+                            }
                             RowDivider()
                             SwitchRow(
                                 title = tr("朗读落后时自动加快"),
@@ -907,6 +977,14 @@ fun SettingsScreen(
                             ) {
                                 Text(genderName(partnerGender), color = AppColors.Primary, fontSize = AppType.body)
                             }
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("价格附约合人民币"),
+                                subtitle = tr("译文里的价格带上货币名，后面写约多少元人民币；只写数字的价目按当地货币算。汇率内置，联网时每天自动更新"),
+                                icon = Icons.Outlined.Payments,
+                                checked = priceCny,
+                                onCheckedChange = { priceCny = it; com.offlinetranslator.app.core.FxRates.enabled = it },
+                            )
                             RowDivider()
                             // E7（用户 12-27：说话口气 礼貌（默认）/ 随意）
                             SettingRow(
@@ -1815,9 +1893,15 @@ fun SettingsScreen(
                 com.offlinetranslator.app.core.Settings.SPEAK_BOTH, com.offlinetranslator.app.core.Settings.SPEAK_PARTNER,
                 com.offlinetranslator.app.core.Settings.SPEAK_MINE,
             ).map { it to speakWhoLabel(it, long = true) }
+            "voiceOut" -> tr("念给对方听的声音") to VOICE_CODES.indices.map { it to voiceLabel(VOICE_CODES[it], out = true) }
+            "voiceIn" -> tr("念给我听的声音") to VOICE_CODES.indices.map { it to voiceLabel(VOICE_CODES[it], out = false) }
             else -> tr("对话记录保留多久") to com.offlinetranslator.app.core.Settings.HISTORY_KEEP_CHOICES.map { it to historyKeepLabel(it) }
         }
-        val current = when (which) { "theme" -> themeMode; "speakWho" -> speakWho; else -> historyKeep }
+        val current = when (which) {
+            "theme" -> themeMode; "speakWho" -> speakWho
+            "voiceOut" -> VOICE_CODES.indexOf(voiceOut); "voiceIn" -> VOICE_CODES.indexOf(voiceIn)
+            else -> historyKeep
+        }
         AlertDialog(
             onDismissRequest = { choiceMenu = null },
             containerColor = AppColors.Surface,
@@ -1833,6 +1917,8 @@ fun SettingsScreen(
                                 when (which) {
                                     "theme" -> { themeMode = v; themeModeState.intValue = v }   // 马上看到效果
                                     "speakWho" -> speakWho = v
+                                    "voiceOut" -> voiceOut = VOICE_CODES[v]
+                                    "voiceIn" -> voiceIn = VOICE_CODES[v]
                                     else -> historyKeep = v
                                 }
                                 choiceMenu = null
@@ -1862,6 +1948,15 @@ private fun speakWhoLabel(m: Int, long: Boolean = false) = when (m) {
     com.offlinetranslator.app.core.Settings.SPEAK_PARTNER -> if (long) tr("只念对方说的（译成我的语言念给我听）") else tr("只念对方的")
     com.offlinetranslator.app.core.Settings.SPEAK_MINE -> if (long) tr("只念我说的（译成对方语言念给对方听）") else tr("只念我的")
     else -> if (long) tr("两边说的都念") else tr("都念")
+}
+
+/** 朗读声音选项：""（默认）/ 女 / 男 */
+private val VOICE_CODES = listOf("", "f", "m")
+
+private fun voiceLabel(v: String, out: Boolean) = when (v) {
+    "f" -> tr("女声")
+    "m" -> tr("男声")
+    else -> if (out) tr("跟我的性别") else tr("默认")
 }
 
 private fun historyKeepLabel(d: Int) = when (d) {

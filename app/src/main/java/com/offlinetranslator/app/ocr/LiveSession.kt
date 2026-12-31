@@ -113,7 +113,7 @@ class LiveSession(
         if (frozen) return
         // 一起换：新帧、新块、能从缓存直接出的译文
         translations.clear()
-        bs.forEachIndexed { i, b -> (if (b.price) b.text else photo.cachedLive(b.text))?.let { translations[i] = it } }
+        bs.forEachIndexed { i, b -> (if (b.price) photo.shownPrice(b.text, bs.map { it.text }) else photo.cachedLive(b.text))?.let { translations[i] = it } }
         frame = bmp
         lines = ls
         blocks = bs
@@ -133,7 +133,7 @@ class LiveSession(
         for (i in order) {
             if (stale || frozen && frame !== bmp) break
             val out = runCatching { translate(bs[i].text, menu) }.getOrNull() ?: continue
-            if (blocks === bs && out.isNotBlank()) translations[i] = out
+            if (blocks === bs && out.isNotBlank()) translations[i] = photo.shownText(bs[i].text, out)
         }
     }
 

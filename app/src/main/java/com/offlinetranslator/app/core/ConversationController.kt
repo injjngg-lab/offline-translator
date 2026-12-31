@@ -295,7 +295,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 两边谁先合并都能编译；没填（默认）是 ""，声音和原来一样
         voiceGender = { lang ->
             val g = appContext.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("myGender", "") ?: ""
-            com.offlinetranslator.app.tts.TtsVoice.genderFor(lang.code, settings.myLang.code, g)
+            com.offlinetranslator.app.tts.TtsVoice.genderFor(lang.code, settings.myLang.code, g, settings.ttsVoiceOut, settings.ttsVoiceIn)
         },
     )
     /** 对话记录（仅存本机） */

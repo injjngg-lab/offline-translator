@@ -30,6 +30,10 @@ class TranslatorApp : Application() {
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
         com.offlinetranslator.app.ui.themeModeState.intValue = settings.themeMode
+        com.offlinetranslator.app.tts.PlaybackPrefs.load(settings.ttsVolume, settings.ttsEarpiece)
+        com.offlinetranslator.app.core.FxRates.enabled = settings.showPriceCny
+        com.offlinetranslator.app.core.Romanize.init { assets.open(it) }
+        com.offlinetranslator.app.core.Romanize.enabled = settings.showRomanize
         // 界面语言（R57）：要在任何界面文字生成之前定下来
         com.offlinetranslator.app.i18n.UiLocale.applyAtStartup(this, settings)
         // R54：默认界面是两个按钮按住说话；连续对话是点开才用的模式，每次冷启动回到默认
@@ -82,6 +86,9 @@ class TranslatorApp : Application() {
             runCatching { com.offlinetranslator.app.mt.EnSound.load(this) }   // 英语专名读音纠错、生词保留用的词频表（D-004W，约 2MB）；出错不连累后面
             com.offlinetranslator.app.mt.UserWords.load(this)   // 我的词表（设置里自己加的词）
             com.offlinetranslator.app.mt.NewWordsUpdater.checkInBackground(this)
+            // 汇率（价格附约合人民币）：先读上次存的，有网且满一天再查一次
+            com.offlinetranslator.app.core.FxRates.load(this)
+            runCatching { com.offlinetranslator.app.core.FxRates.refreshInBackground(this) }
             // 专名词表（D-006E：英↔中快模型前先换地名人名品牌的标准译法）
             com.offlinetranslator.app.mt.ProperNames.load(this)
             // 越泰老日韩↔中专名词表（D-007N：快模型前先换地名人名的标准译法；约 2.4 万条，后台加载）

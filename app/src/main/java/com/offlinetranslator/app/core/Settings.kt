@@ -306,6 +306,38 @@ class Settings(context: Context) {
         get() = prefs.getInt("speakWho", SPEAK_BOTH).let { if (it in SPEAK_BOTH..SPEAK_MINE) it else SPEAK_BOTH }
         set(v) = prefs.edit().putInt("speakWho", v).apply()
 
+    /** 译文下面附读音（12-31 第 8 条）：我说的话译成中/韩/泰/老挝/俄/印地文时，下面用拉丁字母写出怎么念。默认关 */
+    var showRomanize: Boolean
+        get() = prefs.getBoolean("showRomanize", false)
+        set(v) = prefs.edit().putBoolean("showRomanize", v).apply()
+
+    /** 译文价格后附“约合人民币”（12-31，用户“价格应该加上货币”）：默认开 */
+    var showPriceCny: Boolean
+        get() = prefs.getBoolean("showPriceCny", true)
+        set(v) = prefs.edit().putBoolean("showPriceCny", v).apply()
+
+    /** 朗读音量（12-31 第 12 条）：占手机媒体音量的比例，0.2～1，默认 1（和以前一样） */
+    var ttsVolume: Float
+        get() = prefs.getFloat("ttsVolume", 1f).coerceIn(0.2f, 1f)
+        set(v) = prefs.edit().putFloat("ttsVolume", v.coerceIn(0.2f, 1f)).apply()
+
+    /** 用听筒念（12-31 第 12 条）：手机贴耳朵小声听；戴耳机时照旧走耳机。默认关 */
+    var ttsEarpiece: Boolean
+        get() = prefs.getBoolean("ttsEarpiece", false)
+        set(v) = prefs.edit().putBoolean("ttsEarpiece", v).apply()
+
+    /**
+     * 朗读声音（12-31 第 7 条）：[ttsVoiceOut] 念给对方听的（我说的话译成对方语言）："" 跟“我的性别”（默认，和以前一样）/ "f" 女声 / "m" 男声；
+     * [ttsVoiceIn] 念给我听的（对方的话译成我的语言）："" 原来的声音（默认）/ "f" / "m"。
+     * 只是换同一个朗读模型里的音色，不多加载模型、不变慢；只有一种声音的语言（中文小雅、老挝等）照旧。
+     */
+    var ttsVoiceOut: String
+        get() = prefs.getString("ttsVoiceOut", "")?.takeIf { it in VOICE_CHOICES } ?: ""
+        set(v) = prefs.edit().putString("ttsVoiceOut", v).apply()
+    var ttsVoiceIn: String
+        get() = prefs.getString("ttsVoiceIn", "")?.takeIf { it in VOICE_CHOICES } ?: ""
+        set(v) = prefs.edit().putString("ttsVoiceIn", v).apply()
+
     /** 外观（12-31 第 1 条）：[THEME_SYSTEM] 跟随系统（默认）/ [THEME_LIGHT] 浅色 / [THEME_DARK] 深色 */
     var themeMode: Int
         get() = prefs.getInt("themeMode", THEME_SYSTEM).let { if (it in THEME_SYSTEM..THEME_DARK) it else THEME_SYSTEM }
@@ -771,10 +803,11 @@ class Settings(context: Context) {
             "onlineTtsEnabled", "onlineTtsWaitMs", "partnerGender", "preferFastMt", "pttTailSeconds", "qualityTier",
             "readAuto", "saveConvAudio", "showDraftGray", "showDraftLiveSourceV2", "showTiming", "silenceSeconds",
             "speakEnabled", "speakWho", "themeMode", "threads", "topBar", "translateWithContext", "ttsSpeed",
-            "hqContextTurns", "mimoVoiceZh", "mimoVoiceEn", "ttsVoice", "ttsVolume", "ttsEarpiece", "showRomanize",
+            "hqContextTurns", "mimoVoiceZh", "mimoVoiceEn", "ttsVoiceOut", "ttsVoiceIn", "ttsVolume", "ttsEarpiece", "showRomanize",
             "sceneMode", "showPriceCny",
         )
-        val RESETTABLE_PREFIXES = listOf("mtModelUrl_", "ttsVoice_")
+        val RESETTABLE_PREFIXES = listOf("mtModelUrl_")
+        val VOICE_CHOICES = setOf("", "f", "m")
         /** 备份时另外带上的：语言选择 */
         val BACKUP_EXTRA_KEYS = setOf("myLang", "partnerLang", "commonLangs", "uiLang", "enIndianAccent", "commonEnIndian", "providerId")
 
