@@ -27,6 +27,9 @@ class ScreenTranslateService : AccessibilityService() {
         private const val SCROLL_READ_MS = 110L
         private const val CHANGE_READ_MS = 250L
         private const val CHANGE_READ_MAX_MS = 1500L
+        /** 这么久读不到外文就歇着：只有内容变化时读屏放慢到 [REST_READ_MS] 一次；滚动、换页照常马上读 */
+        private const val REST_AFTER_MS = 20_000L
+        private const val REST_READ_MS = 4000L
         private const val MAX_NODES = 4000
         /** 一次读屏最多用多久（毫秒） */
         private const val READ_BUDGET_MS = 900L
@@ -44,13 +47,14 @@ class ScreenTranslateService : AccessibilityService() {
     private var lastPkg: String? = null
     private var lastSig = 0
     private var changeDelay = CHANGE_READ_MS
+    @Volatile private var emptySince = 0L
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
         readThread = HandlerThread("screen-read").apply { start() }
         reader = Handler(readThread.looper)
-        overlay = ScreenOverlay(this) { ScreenTranslate.stop() }
+        overlay = ScreenOverlay(this, onClose = { ScreenTranslate.stop() }, onTogglePause = { ScreenTranslate.togglePause() })
         ScreenTranslate.onTranslated = { render() }
         applyEvents(false)
         ScreenTranslate.onConnected(this)
@@ -62,12 +66,24 @@ class ScreenTranslateService : AccessibilityService() {
         if (on) {
             ScreenTranslate.clearFailed()
             overlay.show()
+            overlay.setPaused(false)
             lastPkg = null
+            emptySince = 0L
             scheduleRead(0, newScreen = true)
+            ScreenNotice.show(this, paused = false)
         } else {
             overlay.hide()
             items = emptyList()
+            ScreenNotice.cancel(this)
         }
+    }
+
+    /** [ScreenTranslate.setPaused] 调过来：暂停时收起译文、不再读屏；继续时马上重读一屏 */
+    internal fun onPausedChanged(paused: Boolean) = main.post {
+        if (!::overlay.isInitialized) return@post
+        overlay.setPaused(paused)
+        if (paused) { items = emptyList(); overlay.clear() } else { lastPkg = null; emptySince = 0L; scheduleRead(0, newScreen = true) }
+        ScreenNotice.show(this, paused)
     }
 
     private fun applyEvents(on: Boolean) {
@@ -80,9 +96,11 @@ class ScreenTranslateService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {
-        if (e == null || !ScreenTranslate.state.value.active) return
+        val st = ScreenTranslate.state.value
+        if (e == null || !st.active || st.paused) return
         when (e.eventType) {
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
+                wake()
                 changeDelay = CHANGE_READ_MS
                 val dx = if (Build.VERSION.SDK_INT >= 28) e.scrollDeltaX else 0
                 val dy = if (Build.VERSION.SDK_INT >= 28) e.scrollDeltaY else 0
@@ -94,10 +112,15 @@ class ScreenTranslateService : AccessibilityService() {
                 }
                 scheduleRead(SCROLL_READ_MS)
             }
-            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> { changeDelay = CHANGE_READ_MS; scheduleRead(60, newScreen = true) }
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> { wake(); changeDelay = CHANGE_READ_MS; scheduleRead(60, newScreen = true) }
             AccessibilityEvent.TYPE_WINDOWS_CHANGED -> scheduleRead(150)
-            AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> scheduleRead(changeDelay)
+            AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> scheduleRead(if (st.resting) REST_READ_MS else changeDelay)
         }
+    }
+
+    /** 滚动、换页：从歇着里醒过来（下一次读到外文前先按正常节奏读） */
+    private fun wake() {
+        if (ScreenTranslate.state.value.resting) { emptySince = 0L; ScreenTranslate.setResting(false) }
     }
 
     private fun scheduleRead(delay: Long, newScreen: Boolean = false) {
@@ -120,7 +143,7 @@ class ScreenTranslateService : AccessibilityService() {
 
     /** 读屏线程上跑 */
     private fun read() {
-        if (!ScreenTranslate.state.value.active) return
+        if (!ScreenTranslate.state.value.active || ScreenTranslate.state.value.paused) return
         val t0 = SystemClock.elapsedRealtime()
         val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
         val root = if (locked) null else runCatching { rootInActiveWindow }.getOrNull()
@@ -170,7 +193,11 @@ class ScreenTranslateService : AccessibilityService() {
         lastSig = sig
         val ms = SystemClock.elapsedRealtime() - t0
         main.post { items = cleaned; render() }
-        ScreenTranslate.submit(this, cleaned, screen, ms, newScreen)
+        val foreign = ScreenTranslate.submit(this, cleaned, screen, ms, newScreen)
+        // 一阵子没外文就歇着省电，一读到外文马上恢复
+        val now = SystemClock.elapsedRealtime()
+        if (foreign > 0) { emptySince = 0L; ScreenTranslate.setResting(false) }
+        else { if (emptySince == 0L) emptySince = now; if (now - emptySince >= REST_AFTER_MS) ScreenTranslate.setResting(true) }
     }
 
     /** 主线程：把有译文的块画上去 */
@@ -188,6 +215,7 @@ class ScreenTranslateService : AccessibilityService() {
     override fun onDestroy() {
         instance = null
         if (::overlay.isInitialized) overlay.hide()
+        ScreenNotice.cancel(this)
         ScreenTranslate.onTranslated = null
         ScreenTranslate.onDisconnected()
         if (::readThread.isInitialized) readThread.quitSafely()

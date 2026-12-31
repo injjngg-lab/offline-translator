@@ -1409,5 +1409,12 @@
  "语音识别：乌尔都语（IndicConformer）": "Nhận dạng giọng nói: tiếng Urdu (IndicConformer)",
  "朗读：波斯语（Meta MMS）": "Đọc to: tiếng Ba Tư (Meta MMS)",
  "朗读：孟加拉语（Meta MMS）": "Đọc to: tiếng Bengal (Meta MMS)",
- "朗读：乌尔都语（Meta MMS）": "Đọc to: tiếng Urdu (Meta MMS)"
+ "朗读：乌尔都语（Meta MMS）": "Đọc to: tiếng Urdu (Meta MMS)",
+ "暂停或继续屏幕翻译": "Tạm dừng hoặc tiếp tục dịch màn hình",
+ "打开后会自动开始：屏幕右边出现蓝色小按钮，点“译”暂停或继续，按住可以拖到不碍事的地方，点 × 关掉。通知栏和下拉快捷开关里也能暂停、开关。屏幕上一阵子没有外文时会自动歇着省电。": "Bật lên là tự bắt đầu: một nút nhỏ màu xanh hiện ở mép phải. Chạm \"Dịch\" để tạm dừng hoặc tiếp tục, giữ để kéo sang chỗ không vướng, chạm × để tắt. Có thể tạm dừng hoặc bật/tắt từ thông báo và ô Cài đặt nhanh. Khi màn hình một lúc không có chữ nước ngoài, tính năng tự nghỉ để tiết kiệm pin.",
+ "屏幕翻译中": "Đang dịch màn hình",
+ "屏幕翻译已暂停": "Đã tạm dừng dịch màn hình",
+ "屏幕翻译开着时显示，可在这里暂停或关闭": "Hiện khi dịch màn hình đang bật. Có thể tạm dừng hoặc tắt tại đây",
+ "已暂停": "Đã tạm dừng",
+ "外文上直接盖译文，滑动跟着走": "Bản dịch phủ lên chữ nước ngoài và di chuyển theo khi cuộn"
 }

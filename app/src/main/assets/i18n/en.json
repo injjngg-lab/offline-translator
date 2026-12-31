@@ -1409,5 +1409,12 @@
  "语音识别：乌尔都语（IndicConformer）": "Speech recognition: Urdu (IndicConformer)",
  "朗读：波斯语（Meta MMS）": "Read aloud: Persian (Meta MMS)",
  "朗读：孟加拉语（Meta MMS）": "Read aloud: Bengali (Meta MMS)",
- "朗读：乌尔都语（Meta MMS）": "Read aloud: Urdu (Meta MMS)"
+ "朗读：乌尔都语（Meta MMS）": "Read aloud: Urdu (Meta MMS)",
+ "暂停或继续屏幕翻译": "Pause or resume screen translation",
+ "打开后会自动开始：屏幕右边出现蓝色小按钮，点“译”暂停或继续，按住可以拖到不碍事的地方，点 × 关掉。通知栏和下拉快捷开关里也能暂停、开关。屏幕上一阵子没有外文时会自动歇着省电。": "It starts automatically once turned on: a small blue button appears on the right edge. Tap \"Tr\" to pause or resume, hold and drag it out of the way, or tap × to turn it off. You can also pause or turn it off from the notification and the Quick Settings tile. When there is no foreign text on screen for a while, it rests to save battery.",
+ "屏幕翻译中": "Screen translation on",
+ "屏幕翻译已暂停": "Screen translation paused",
+ "屏幕翻译开着时显示，可在这里暂停或关闭": "Shown while screen translation is on. Pause or turn it off here.",
+ "已暂停": "Paused",
+ "外文上直接盖译文，滑动跟着走": "Translations cover foreign text and follow as you scroll"
 }

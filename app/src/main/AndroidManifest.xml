@@ -167,6 +167,21 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/screen_translate_service" />
         </service>
+        <!-- 屏幕翻译下拉快捷开关和通知栏按钮（R121，用户 12-31 同意） -->
+        <service
+            android:name=".screen.ScreenTile"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_translate"
+            android:label="@string/screen_translate_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+        <receiver
+            android:name=".screen.ScreenActionReceiver"
+            android:exported="false" />
         <activity
             android:name=".screen.ScreenGuideActivity"
             android:exported="false"

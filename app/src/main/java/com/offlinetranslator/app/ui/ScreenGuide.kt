@@ -45,7 +45,7 @@ fun ScreenGuide(onOpenSettings: () -> Unit, onOpenAppInfo: () -> Unit, onCancel:
         Step("2", tr("如果开关是灰的、点不动：点“应用信息”，再点右上角 ⋮ →“允许受限设置”，然后回来重新打开。"))
         Step("3", tr("小米等手机建议在应用信息里把省电策略设成“无限制”，免得被系统关掉。"))
         Text(
-            tr("打开后会自动开始：屏幕右边出现蓝色小按钮，点“译”可以临时看原文，点 × 关掉。"),
+            tr("打开后会自动开始：屏幕右边出现蓝色小按钮，点“译”暂停或继续，按住可以拖到不碍事的地方，点 × 关掉。通知栏和下拉快捷开关里也能暂停、开关。屏幕上一阵子没有外文时会自动歇着省电。"),
             color = AppColors.TextDim, fontSize = AppType.caption,
         )
         Spacer(Modifier.height(4.dp))

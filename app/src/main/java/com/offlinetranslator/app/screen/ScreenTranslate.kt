@@ -33,6 +33,10 @@ object ScreenTranslate {
         val connected: Boolean = false,
         /** 用户打开了屏幕翻译 */
         val active: Boolean = false,
+        /** 开着但暂停了（悬浮按钮或通知栏点的）：不读屏、不翻、不盖译文 */
+        val paused: Boolean = false,
+        /** 屏幕上一阵子没有外文，读屏放慢省电（一有滚动、换页或外文马上恢复） */
+        val resting: Boolean = false,
         /** 当前屏幕读到的块数、已经有译文盖上的块数 */
         val items: Int = 0,
         val shown: Int = 0,
@@ -94,10 +98,28 @@ object ScreenTranslate {
 
     internal fun setActive(on: Boolean) {
         if (_state.value.active == on) return
-        _state.value = _state.value.copy(active = on, items = 0, shown = 0, firstMs = -1, note = null)
+        _state.value = _state.value.copy(active = on, paused = false, resting = false, items = 0, shown = 0, firstMs = -1, note = null)
         if (!on) { wanted = emptyList(); worker?.cancel(); worker = null }
         ScreenTranslateService.instance?.onActiveChanged(on)
+        stateListeners.forEach { it() }
     }
+
+    /** 暂停 / 继续（悬浮按钮、通知栏）。没打开时不做事 */
+    fun setPaused(on: Boolean) {
+        val st = _state.value
+        if (!st.active || st.paused == on) return
+        _state.value = st.copy(paused = on, resting = false)
+        if (on) { wanted = emptyList(); worker?.cancel(); worker = null }
+        ScreenTranslateService.instance?.onPausedChanged(on)
+        stateListeners.forEach { it() }
+    }
+
+    fun togglePause() = setPaused(!_state.value.paused)
+
+    internal fun setResting(on: Boolean) { if (_state.value.resting != on) _state.value = _state.value.copy(resting = on) }
+
+    /** 开关、暂停变了要通知的（下拉快捷开关刷新状态） */
+    internal val stateListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
     internal fun onConnected(ctx: Context) {
         _state.value = _state.value.copy(connected = true)
@@ -143,7 +165,7 @@ object ScreenTranslate {
     }
 
     /** 新读到一屏：记下来，交给翻译排队（按离屏幕中间远近），已经翻过的不再翻 */
-    internal fun submit(ctx: Context, items: List<ScreenItem>, screen: Box, readMs: Long, newScreen: Boolean) {
+    internal fun submit(ctx: Context, items: List<ScreenItem>, screen: Box, readMs: Long, newScreen: Boolean): Int {
         screenBox = screen
         if (newScreen) { readAt = SystemClock.elapsedRealtime(); firstPending = true }
         val (partner, mine) = langs(ctx)
@@ -151,12 +173,13 @@ object ScreenTranslate {
         wanted = ScreenItems.order(todo, screen)
         val shown = todo.count { translationOf(ctx, it.text) != null }
         _state.value = _state.value.copy(items = todo.size, shown = shown, readMs = readMs)
-        if (worker?.isActive != true) worker = scope.launch { drain(ctx.applicationContext) }
+        if (todo.isNotEmpty() && !_state.value.paused && worker?.isActive != true) worker = scope.launch { drain(ctx.applicationContext) }
+        return todo.size
     }
 
     private suspend fun drain(ctx: Context) {
         val app = ctx as TranslatorApp
-        while (_state.value.active) {
+        while (_state.value.active && !_state.value.paused) {
             val (partner, mine) = langs(ctx)
             val next = wanted.firstOrNull { translationOf(ctx, it.text) == null && it.text !in failed } ?: return
             val from = TextLang.guess(next.text, listOf(partner)) ?: partner

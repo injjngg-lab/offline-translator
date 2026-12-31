@@ -190,6 +190,16 @@ class ScreenTranslateDeviceTest {
         metrics.put("tapThrough", tapped)
         assertTrue("点被译文盖住的按钮，按钮没收到点击（译文层挡了触摸）", tapped)
 
+        // 3b. 暂停 / 继续（悬浮按钮、通知栏用的同一个开关）：暂停后译文收起，继续后几秒内重新盖满
+        ScreenTranslate.setPaused(true)
+        val pausedClear = waitUntil(2000) { drawn().isEmpty() }
+        ScreenTranslate.setPaused(false)
+        val resumed = waitUntil(8000) { alignment(act, prefix).let { a -> a.isNotEmpty() && a.all { it <= 6 } } }
+        log("暂停后收起=$pausedClear，继续后重新盖满=$resumed")
+        metrics.put("pauseClears", pausedClear).put("resumeCovers", resumed)
+        assertTrue("暂停后译文没收起", pausedClear)
+        assertTrue("继续后 8 秒内没重新盖满：${alignment(act, prefix)}", resumed)
+
         // 4. 静止耗电
         Thread.sleep(1500)
         val cpu0 = android.os.Process.getElapsedCpuTime()
