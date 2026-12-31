@@ -1382,5 +1382,13 @@
  "看病买药": "Dokter & apotek",
  "工作商务": "Kerja & bisnis",
  "约会交友": "Kencan",
- "只调翻译念出来的声音，不改手机音量": "Hanya suara bacaan terjemahan, bukan volume ponsel"
+ "只调翻译念出来的声音，不改手机音量": "Hanya suara bacaan terjemahan, bukan volume ponsel",
+ "时间": "Waktu",
+ "说话人": "Pembicara",
+ "原文语言": "Bahasa asli",
+ "译文语言": "Bahasa terjemahan",
+ "已导出": "Berhasil diekspor",
+ "导出会议记录（按说话人分段）": "Ekspor notulen (per pembicara)",
+ "导出表格（Excel 可打开）": "Ekspor tabel (bisa dibuka di Excel)",
+ "导出字幕（SRT）": "Ekspor subtitle (SRT)"
 }

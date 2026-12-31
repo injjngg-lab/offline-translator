@@ -1382,5 +1382,13 @@
  "看病买药": "Doktor ve eczane",
  "工作商务": "İş ve ticaret",
  "约会交友": "Flört",
- "只调翻译念出来的声音，不改手机音量": "Yalnızca çevirinin okunma sesini ayarlar, telefonun sesini değil"
+ "只调翻译念出来的声音，不改手机音量": "Yalnızca çevirinin okunma sesini ayarlar, telefonun sesini değil",
+ "时间": "Saat",
+ "说话人": "Konuşmacı",
+ "原文语言": "Kaynak dil",
+ "译文语言": "Hedef dil",
+ "已导出": "Dışa aktarıldı",
+ "导出会议记录（按说话人分段）": "Tutanağı dışa aktar (konuşmacıya göre)",
+ "导出表格（Excel 可打开）": "Tablo dışa aktar (Excel'de açılır)",
+ "导出字幕（SRT）": "Altyazı dışa aktar (SRT)"
 }

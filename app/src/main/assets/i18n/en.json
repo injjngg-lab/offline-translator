@@ -1478,5 +1478,13 @@
  "没查到": "Nothing found",
  "点一个词看意思": "Tap a word to see its meaning",
  "正在查…": "Looking up…",
- "只调翻译念出来的声音，不改手机音量": "Only the translation's voice, not the phone volume"
+ "只调翻译念出来的声音，不改手机音量": "Only the translation's voice, not the phone volume",
+ "时间": "Time",
+ "说话人": "Speaker",
+ "原文语言": "Source language",
+ "译文语言": "Target language",
+ "已导出": "Exported",
+ "导出会议记录（按说话人分段）": "Export minutes (by speaker)",
+ "导出表格（Excel 可打开）": "Export table (opens in Excel)",
+ "导出字幕（SRT）": "Export subtitles (SRT)"
 }

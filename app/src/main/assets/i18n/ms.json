@@ -1382,5 +1382,13 @@
  "看病买药": "Doktor & farmasi",
  "工作商务": "Kerja & perniagaan",
  "约会交友": "Temu janji",
- "只调翻译念出来的声音，不改手机音量": "Hanya suara bacaan terjemahan, bukan kelantangan telefon"
+ "只调翻译念出来的声音，不改手机音量": "Hanya suara bacaan terjemahan, bukan kelantangan telefon",
+ "时间": "Masa",
+ "说话人": "Penutur",
+ "原文语言": "Bahasa asal",
+ "译文语言": "Bahasa terjemahan",
+ "已导出": "Telah dieksport",
+ "导出会议记录（按说话人分段）": "Eksport minit (ikut penutur)",
+ "导出表格（Excel 可打开）": "Eksport jadual (dibuka dalam Excel)",
+ "导出字幕（SRT）": "Eksport sari kata (SRT)"
 }

@@ -1382,5 +1382,13 @@
  "看病买药": "Médico y farmacia",
  "工作商务": "Trabajo y negocios",
  "约会交友": "Citas",
- "只调翻译念出来的声音，不改手机音量": "Solo cambia la voz de la traducción, no el volumen del teléfono"
+ "只调翻译念出来的声音，不改手机音量": "Solo cambia la voz de la traducción, no el volumen del teléfono",
+ "时间": "Hora",
+ "说话人": "Hablante",
+ "原文语言": "Idioma original",
+ "译文语言": "Idioma de destino",
+ "已导出": "Exportado",
+ "导出会议记录（按说话人分段）": "Exportar acta (por hablante)",
+ "导出表格（Excel 可打开）": "Exportar tabla (se abre en Excel)",
+ "导出字幕（SRT）": "Exportar subtítulos (SRT)"
 }
