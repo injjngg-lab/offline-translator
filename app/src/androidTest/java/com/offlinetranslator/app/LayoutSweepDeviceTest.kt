@@ -306,7 +306,12 @@ class LayoutSweepDeviceTest {
 
     private fun inVerticalScroll(n: SemanticsNode): Boolean {
         var p = n.parent
-        while (p != null) { if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null) return true; p = p.parent }
+        // 左右滑的一排（常用句分类）露出几个随字长变，也不比
+        while (p != null) {
+            if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null) return true
+            if (p.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null) return true
+            p = p.parent
+        }
         return false
     }
 
@@ -315,6 +320,8 @@ class LayoutSweepDeviceTest {
      * 固定区域（顶栏、底下按钮区、弹窗按钮）能点的东西按行分组，每行几个必须和中文一样；
      * 外语字长只能靠缩小字/换行适配，不许把按钮挤到下一行、改变布局。滚动列表里的行数会随字长变，不比。
      */
+    private var zhPartner: Lang? = null
+
     private fun structure(c: Config, page: String, perRoot: List<List<SemanticsNode>>, once: (String, String, Boolean) -> Unit) {
         // 每个窗口（主页面、弹窗、菜单）各自按行分组，坐标各算各的；不同窗口之间用 0 隔开
         val sig = perRoot.flatMapIndexed { idx, click ->
@@ -328,15 +335,19 @@ class LayoutSweepDeviceTest {
             (if (idx > 0) listOf(0) else emptyList()) + rows.map { it.size }
         }
         val sameScreen = c.w == 1080 && c.h == 2400 && c.dpi == 450 && c.font == 1.2f
-        if (c.name.startsWith("01-")) { zhLayout[page] = sig; return }
-        if (!sameScreen || c.lang == Lang.ZH) return
+        if (c.name.startsWith("01-")) { zhLayout[page] = sig; zhPartner = c.partner; return }
+        // 对方语言不同（16-ar 对方说阿拉伯语）时胶囊里的语言名本来就不同，不和中文基准比
+        if (!sameScreen || c.lang == Lang.ZH || c.partner != zhPartner) return
         val zh = zhLayout[page] ?: return
         if (zh != sig) once("和中文排版不一致", "中文每行按钮数 $zh，这里 $sig", true)
     }
 
     private fun page(c: Config, name: String, go: () -> Unit) {
+        val t0 = System.currentTimeMillis()
         try {
             go(); shot(c, name); check(c, name)
+            // 每页用时记进日志：某页一直排版停不下来（等空闲要一分钟才超时）时，能看出是哪页
+            android.util.Log.i("OnDeviceTest", "PAGE ${c.name} $name ${System.currentTimeMillis() - t0} ms")
         } catch (e: Throwable) {
             note(c, name, "没打开", (e.message ?: e.toString()).take(160), true)
             report.append(e.stackTraceToString().lines().take(25).joinToString("\n", postfix = "\n") { "    $it" })
@@ -392,6 +403,8 @@ class LayoutSweepDeviceTest {
         page(c, "16-self-auto") { open(auto = true, chat = true) }
         page(c, "17-face-empty") { open(flip = true) }
         page(c, "18-face-chat") { open(flip = true, chat = true) }
+        // 每种界面语言进来时这个开关状态要一样，否则“和中文排版比”比的不是同一个页面
+        app.settings.listenDiarize = false
         page(c, "19-listen-empty") { open(listen = true) }
         app.settings.listenDiarize = true
         page(c, "20-listen-chat") { open(listen = true, chat = true) }
@@ -418,6 +431,8 @@ class LayoutSweepDeviceTest {
         page(c, "33-photo") { open(page = "photo") }
         page(c, "34-file") { open(); menu(tr("翻译录音/视频")) }
         page(c, "40-settings") { open(); menu(tr("设置")) }
+        // 界面语言选择框（12-31 用户：“这个界面语言不全，而且很丑”）：22 种一行一种、选中整行高亮
+        page(c, "40c-ui-lang") { open(); menu(tr("设置")); tap(tr("界面语言")) }
         page(c, "40b-toolbar") { open(); menu(tr("设置")); tap(tr("显示"), scroll = true); tap(tr("顶栏按钮"), scroll = true) }
         val subs = listOf(
             "语言管理" to "40a-languages", "对话与录音" to "41-talk", "显示" to "42-display", "朗读" to "43-speak", "翻译与词表" to "44-translate",

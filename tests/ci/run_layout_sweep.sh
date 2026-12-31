@@ -25,7 +25,8 @@ done
 echo "开始截图前系统界面进程：$last（稳定 $same 次）"
 adb logcat -c
 mkdir -p layout
-adb shell am instrument -w -r ${LAYOUT_CONFIGS:+-e configs $LAYOUT_CONFIGS} -e class $PKG.LayoutSweepDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee layout/test.txt
+# 限时：万一某页一直停不下来，到时间也要把已拍的截图和日志取回来看
+timeout 2700 adb shell am instrument -w -r ${LAYOUT_CONFIGS:+-e configs $LAYOUT_CONFIGS} -e class $PKG.LayoutSweepDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee layout/test.txt
 adb exec-out run-as $PKG tar -C files/ci -cf - layout > layout.tar && tar -xf layout.tar
 adb logcat -d -s OnDeviceTest:I AndroidRuntime:E > layout/log.txt
 ls layout | wc -l

@@ -864,14 +864,31 @@ private fun ControlBar(
         contentAlignment = Alignment.CenterStart,
     ) {
         val capsuleMax = maxWidth - BAR_GAP - barButtonsWidth(2)
+        // R126：右边放几个按钮按“中文界面下胶囊多宽”算，换任何界面语言都和中文一样多（12-31 用户截图：英文界面胶囊变宽，顶栏少了一个按钮）。
+        // 胶囊可以用到按钮以外剩下的全部宽度，外语名字再长就在胶囊里自动缩小。
+        val zhHalves = capsuleHalves(myLang, partnerLang, zh = true)
+        val ownHalves = capsuleHalves(myLang, partnerLang, zh = false)
+        val zhRight = maxWidth - BAR_GAP - minOf(capsuleMax, zhHalves.first + zhHalves.second + CAPSULE_SWAP)
+        val slots = barSlots(zhRight)
+        val capsuleLimit = minOf(capsuleMax, maxWidth - BAR_GAP - barButtonsWidth(slots + 1))
+        // 界面语言里的语言名太长（俄语“Китайский / Английский”要缩到七成以下还放不下、会被截断）时，
+        // 胶囊里改用这门语言自己的写法（中文 / English），通常短得多，和界面语言选择框一样
+        val nativeHalves = capsuleHalves(myLang, partnerLang, zh = false, native = true)
+        val pad = CAPSULE_HALF_PAD * 2
+        val room = capsuleLimit - CAPSULE_SWAP - pad
+        val ownText = ownHalves.first + ownHalves.second - pad
+        val nativeText = nativeHalves.first + nativeHalves.second - pad
+        val useNative = room < ownText * 0.7f && nativeText < ownText
+        val halves = if (useNative) nativeHalves else ownHalves
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // 语言胶囊按字的多少占宽，但至少给右边留出两个按钮；还不够就把语言名省略，绝不挤扁按钮
-            LangCapsule(myLang, partnerLang, onMyLang, onPartnerLang, onSwap, Modifier.widthIn(max = capsuleMax), commonLangs, onManageLangs)
+            // 至少给右边留出两个按钮；还不够就把语言名缩小/省略，绝不挤扁按钮
+            LangCapsule(myLang, partnerLang, onMyLang, onPartnerLang, onSwap, Modifier.widthIn(max = capsuleLimit), commonLangs, onManageLangs,
+                weights = halves.first.value to halves.second.value, nativeNames = useNative)
             Spacer(Modifier.width(BAR_GAP))
             BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 // 按实际剩下的宽度算放得下几个按钮（每个都是完整大小），放不下的收进“更多”菜单
-                val shown = barItems(barSlots(maxWidth), listenOn, flip, topBarState.value)
-                val labels = maxWidth >= BAR_LABEL_WIDTH * barDensity.fontScale
+                val shown = barItems(slots, listenOn, flip, topBarState.value)
+                val labels = zhRight >= BAR_LABEL_WIDTH * barDensity.fontScale
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(BAR_BUTTON_GAP),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1012,6 +1029,37 @@ private fun ControlBar(
     }
 }
 
+private val CAPSULE_SWAP = 32.dp
+/** 胶囊半边除字以外占的宽：内边距 12+6、圆点 6、间隔 6，再多留 2 免得中文自己被缩小 */
+private val CAPSULE_HALF_PAD = 32.dp
+
+/**
+ * 胶囊左右两半各要多宽（按两行字里较宽的那行量）。zh=true 量中文界面下的宽度：顶栏放几个按钮按它算，各界面语言一样；
+ * zh=false 量当前界面语言的，用来按比例分左右两半，字太长时两边一起缩。
+ */
+@Composable
+private fun capsuleHalves(my: Lang, partner: Lang, zh: Boolean, native: Boolean = false): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> {
+    val m = androidx.compose.ui.text.rememberTextMeasurer()
+    val d = LocalDensity.current
+    val base = androidx.compose.material3.LocalTextStyle.current
+    val indian = EnVariant.indian.value
+    val ui = com.offlinetranslator.app.i18n.L10n.lang
+    return remember(my, partner, d, base, indian, zh, native, ui) {
+        fun w(t: String, size: androidx.compose.ui.unit.TextUnit, weight: FontWeight?) =
+            m.measure(t, base.copy(fontSize = size, fontWeight = weight), maxLines = 1).size.width
+        fun name(l: Lang) = when {
+            zh -> if (l == Lang.EN && indian) "英语（印度）" else l.zhLabel  // i18n:skip 故意量中文界面的宽度
+            native -> capsuleName(l, true)
+            else -> capsuleName(l, false)
+        }
+        fun half(cap: String, l: Lang) = with(d) { maxOf(w(cap, 10.sp, null), w(name(l), 15.sp, FontWeight.SemiBold)).toDp() } + CAPSULE_HALF_PAD
+        half(if (zh) "我说" else tr("我说"), my) to half(if (zh) "对方说" else tr("对方说"), partner)  // i18n:skip 故意量中文界面的宽度
+    }
+}
+
+/** 胶囊里显示的语言名：界面语言里的叫法，或这门语言自己的写法（native） */
+private fun capsuleName(l: Lang, native: Boolean): String = if (native) shortLangName(l.nativeName) else shortLangName(EnVariant.labelOf(l))
+
 /** 语言胶囊：[我说 中文] ⇄ [对方说 English]，一体的全圆角胶囊 */
 @Composable
 private fun LangCapsule(
@@ -1023,21 +1071,24 @@ private fun LangCapsule(
     modifier: Modifier = Modifier,
     commonLangs: Set<Lang> = Lang.entries.toSet(),
     onManageLangs: (() -> Unit)? = null,
+    weights: Pair<Float, Float> = 1f to 1f,
+    nativeNames: Boolean = false,
 ) {
     var swaps by remember { mutableIntStateOf(0) }
     val spin by animateFloatAsState(swaps * 180f, tween(AppMotion.ENTER_MS), label = "swap")
     Row(
         modifier.clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh).heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LangHalf(tr("我说"), myLang, AppColors.Me, onMyLang, Modifier.weight(1f, fill = false), PaddingValues(start = 12.dp, end = 6.dp), commonLangs, onManageLangs)
+        LangHalf(tr("我说"), myLang, AppColors.Me, onMyLang, Modifier.weight(weights.first, fill = false), PaddingValues(start = 12.dp, end = 6.dp), commonLangs, onManageLangs, nativeNames)
         IconButton(
             onClick = { swaps++; onSwap() },
             modifier = Modifier.size(32.dp),
         ) {
             Icon(Icons.Filled.SwapHoriz, tr("交换双方语言"), Modifier.size(18.dp).rotate(spin), tint = AppColors.TextDim)
         }
-        LangHalf(tr("对方说"), partnerLang, AppColors.Partner, onPartnerLang, Modifier.weight(1f, fill = false), PaddingValues(start = 6.dp, end = 12.dp), commonLangs, onManageLangs)
+        LangHalf(tr("对方说"), partnerLang, AppColors.Partner, onPartnerLang, Modifier.weight(weights.second, fill = false), PaddingValues(start = 6.dp, end = 12.dp), commonLangs, onManageLangs, nativeNames)
     }
 }
 
@@ -1046,6 +1097,7 @@ private fun LangHalf(
     caption: String, lang: Lang, dot: Color, onPick: (Lang) -> Unit, modifier: Modifier = Modifier, inner: PaddingValues = PaddingValues(horizontal = 12.dp),
     commonLangs: Set<Lang> = Lang.entries.toSet(),
     onManageLangs: (() -> Unit)? = null,
+    nativeName: Boolean = false,
 ) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
@@ -1062,10 +1114,10 @@ private fun LangHalf(
             Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
             Spacer(Modifier.width(6.dp))
             Column {
-                Text(caption, fontSize = 10.sp, color = AppColors.TextDim, lineHeight = 12.sp,
-                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                Text(shortLangName(EnVariant.labelOf(lang)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp, color = AppColors.Text,
-                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                // 胶囊高度固定两行字（小字说明 + 语言名），不折行，只缩小（12-31 截图：英文“They / speak”折成两行、俄文语言名被拆开）
+                FitText(caption, fontSize = 10.sp, color = AppColors.TextDim, lineHeight = 12.sp, minScale = 0.6f, wrapLines = 1)
+                FitText(capsuleName(lang, nativeName), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp,
+                    color = AppColors.Text, minScale = 0.55f, wrapLines = 1)
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -1390,12 +1442,16 @@ private fun ListenLayout(
             ) { toggles(Modifier) }
             // 每行固定最多三个（12-31 用户：外语界面排版和中文不一致——以前英文一行两个、中文一行三个）；
             // 字长了胶囊里的字自动缩小，不改变分行
-            else androidx.compose.foundation.layout.FlowRow(
-                Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                maxItemsInEachRow = 3,
-            ) { toggles(Modifier.weight(1f, fill = false)) }
+            // 每个最多占三分之一宽（减去间隔），三个一定排得下；放不下的字在胶囊里缩小
+            else BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                val third = (maxWidth - 20.dp) / 3  // 两个间隔 16，多留 4 防取整后差一点排不下
+                androidx.compose.foundation.layout.FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = 3,
+                ) { toggles(Modifier.widthIn(max = third)) }
+            }
             val micState = when {
                 state.speaking -> MicState.SPEAKING
                 listening -> MicState.LISTENING
@@ -1639,9 +1695,10 @@ private fun SpeakingBar(onStop: () -> Unit) {
     ) {
         Icon(Icons.AutoMirrored.Filled.VolumeUp, null, Modifier.size(16.dp), tint = AppColors.Me)
         Spacer(Modifier.width(6.dp))
-        Text(
-            tr("正在朗读，按任一按钮可打断并开始说"), fontSize = AppType.caption, color = AppColors.TextDim,
-            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+        // 两行放不下先缩小（印尼/菲律宾/葡萄牙语以前被截断），再不行折第三行
+        FitText(
+            tr("正在朗读，按任一按钮可打断并开始说"), Modifier.weight(1f), fontSize = AppType.caption, color = AppColors.TextDim,
+            maxLines = 2, minScale = 0.85f,
         )
         Text(
             tr("停止"), fontSize = AppType.caption, fontWeight = FontWeight.SemiBold, color = AppColors.Me,
@@ -1734,8 +1791,9 @@ private fun SideMicPill(
                 Text(if (short) shortLangName(lang.nativeName) else lang.nativeName, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     onTextLayout = { if (!short && it.isLineEllipsized(0)) short = true })
-                // 和中文一样一行（12-31 用户：外语界面排版和中文不一致——越/日/德等以前折成两行，按钮变高）；放不下自动缩小
-                FitText(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), lineHeight = 15.sp, minScale = 0.65f)
+                // 和中文一样一行（12-31 用户：外语界面排版和中文不一致——越/日/德等以前折成两行，按钮变高）；放不下先缩小，
+                // 俄语这种缩到 0.65 倍还放不下的才折成两行，不截成“Удерживайте и г…”
+                FitText(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), lineHeight = 15.sp, minScale = 0.65f, wrapLines = 2)
             }
         }
         }
