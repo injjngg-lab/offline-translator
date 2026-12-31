@@ -1396,5 +1396,17 @@
  "这次对话都是很短的应答，没有可以提炼的要点。": "La conversation ne contenait que des réponses courtes, aucun point clé à extraire.",
  "要点（离线，摘自原话）": "Points clés (hors ligne, cités de la conversation)",
  "对方问过、可能还没答复的：": "Question posée, peut-être sans réponse :",
- "联网总结没成功，先给你离线挑的要点：": "Le résumé en ligne a échoué. Voici les points clés choisis hors ligne :"
+ "联网总结没成功，先给你离线挑的要点：": "Le résumé en ligne a échoué. Voici les points clés choisis hors ligne :",
+ "保存图片": "Enregistrer l’image",
+ "图片生成失败，请重试": "Impossible de créer l’image. Réessayez",
+ "已保存到相册（图片/OfflineTranslator）": "Enregistrée dans la galerie (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "Échec de l’enregistrement. Touchez « Partager » pour vous l’envoyer",
+ "拍照译文样式": "Style de traduction photo",
+ "拍照翻译、实时取景时盖在原图上的译文长什么样": "L’aspect de la traduction sur l’image en photo et en caméra directe",
+ "白底黑字": "Noir sur blanc",
+ "贴近原图": "Comme l’image",
+ "醒目": "Visible",
+ "白色底框、黑色字，最清楚，但和原图不搭": "Cadres blancs, texte noir. Le plus lisible, mais jure avec l’image",
+ "底色、字色照原图，最自然，花哨的底上不太显眼": "Reprend les couleurs de l’image. Le plus naturel, mais moins visible sur un fond chargé",
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Fond assorti à l’image avec plus de contraste, texte gras et fin contour : la traduction se repère d’un coup d’œil"
 }

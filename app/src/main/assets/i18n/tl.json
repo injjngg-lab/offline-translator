@@ -1396,5 +1396,17 @@
  "这次对话都是很短的应答，没有可以提炼的要点。": "Puro maiikling sagot ang usapan, walang mahalagang punto na makukuha.",
  "要点（离线，摘自原话）": "Mahahalagang punto (offline, sinipi mula sa usapan)",
  "对方问过、可能还没答复的：": "Nagtanong sila, baka hindi pa nasasagot:",
- "联网总结没成功，先给你离线挑的要点：": "Hindi gumana ang online na buod. Ito ang mga puntong pinili offline:"
+ "联网总结没成功，先给你离线挑的要点：": "Hindi gumana ang online na buod. Ito ang mga puntong pinili offline:",
+ "保存图片": "I-save ang larawan",
+ "图片生成失败，请重试": "Hindi magawa ang larawan. Subukan ulit",
+ "已保存到相册（图片/OfflineTranslator）": "Na-save sa Gallery (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "Hindi ma-save. I-tap ang “Ibahagi” para ipadala sa sarili mo",
+ "拍照译文样式": "Istilo ng salin sa larawan",
+ "拍照翻译、实时取景时盖在原图上的译文长什么样": "Itsura ng salin sa ibabaw ng larawan sa photo at live camera",
+ "白底黑字": "Itim sa puti",
+ "贴近原图": "Tulad ng larawan",
+ "醒目": "Kapansin-pansin",
+ "白色底框、黑色字，最清楚，但和原图不搭": "Puting kahon, itim na teksto. Pinakamalinaw, pero hindi bagay sa larawan",
+ "底色、字色照原图，最自然，花哨的底上不太显眼": "Gamit ang kulay ng larawan. Pinakanatural, pero hindi gaanong kita sa magulong background",
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Sumusunod sa larawan ang background pero mas matingkad, makapal na teksto na may manipis na gilid, kita agad ang salin"
 }

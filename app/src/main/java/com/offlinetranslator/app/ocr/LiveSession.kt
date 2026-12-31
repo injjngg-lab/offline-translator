@@ -29,6 +29,8 @@ class LiveSession(
     val photo: PhotoSession,
     /** 翻一块（默认走拍照的 [PhotoSession.translateLive]；耗电量尺换成不翻，只量认字） */
     private val translate: suspend (String, Boolean) -> String = { text, menu -> photo.translateLive(text, menu) },
+    /** 一次翻几块（D-012P，App 里接 [PhotoSession.translateLiveBatch]）；null 时一块一块用 [translate] */
+    private val translateMany: (suspend (List<String>, Boolean, (Int, String) -> Unit) -> Unit)? = null,
 ) {
     val gate = LiveGate()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -51,6 +53,12 @@ class LiveSession(
         private set
     var shiftY by mutableStateOf(0f)
         private set
+    /**
+     * 重认那一刻画面已经相对上一帧挪了多少（原图像素）：新结果出来之前，旧译文要接着停在挪过的位置
+     * （以前重认一开始平移归零，旧译文先跳回原位、一两秒后新结果出来再跳过去——“晃动乱跳”的一个来源，12-31）
+     */
+    private var baseX = 0f
+    private var baseY = 0f
     var overlayVisible by mutableStateOf(false)
         private set
     var moving by mutableStateOf(false)
@@ -87,9 +95,12 @@ class LiveSession(
         gateCalls++
         moving = d.action == LiveGate.Action.MOVING
         val f = frame
-        if (f != null) {
-            shiftX = d.dx * f.width.toFloat() / LiveGate.W
-            shiftY = d.dy * f.height.toFloat() / LiveGate.H
+        if (d.action == LiveGate.Action.PROCESS) {
+            // 新的参照帧：旧译文停在当前挪到的位置，之后的平移在这个基础上累加
+            baseX = shiftX; baseY = shiftY
+        } else if (f != null) {
+            shiftX = baseX + d.fx * f.width.toFloat() / LiveGate.W
+            shiftY = baseY + d.fy * f.height.toFloat() / LiveGate.H
         }
         overlayVisible = d.overlay && blocks.isNotEmpty()
         if (!d.overlay) stale = true
@@ -97,12 +108,15 @@ class LiveSession(
         val bmp = frameOf() ?: return
         if (!busy.compareAndSet(false, true)) return
         stale = false
+        val carryX = baseX
+        val carryY = baseY
         scope.launch {
-            try { process(bmp) } finally { busy.set(false) }
+            try { process(bmp, carryX, carryY) } finally { busy.set(false) }
         }
     }
 
-    private suspend fun process(bmp: Bitmap) {
+    /** [carryX]/[carryY]：上次认字那帧到这一帧画面挪了多少（原图像素），用来把新块和旧块对上（[LiveTrack]） */
+    private suspend fun process(bmp: Bitmap, carryX: Float = 0f, carryY: Float = 0f) {
         val t0 = System.nanoTime()
         val r = runCatching { photo.recognizeFrame(bmp) }.getOrNull()
         recognizeMs += (System.nanoTime() - t0) / 1_000_000
@@ -111,12 +125,22 @@ class LiveSession(
         noModel = false
         val (ls, bs) = r
         if (frozen) return
-        // 一起换：新帧、新块、能从缓存直接出的译文
+        // 和上一帧画面上的块对上（LiveTrack）：同一块直接沿用旧译文，不闪、不重翻；认字差一两个字母也算同一块
+        val oldBs = blocks
+        val oldLs = lines
+        val keep = HashMap<Int, String>()
+        if (oldBs.isNotEmpty() && frame != null && frame!!.width == bmp.width && frame!!.height == bmp.height) {
+            val m = LiveTrack.match(oldBs.map { LiveTrack.spot(it, oldLs) }, oldBs.map { it.text },
+                bs.map { LiveTrack.spot(it, ls) }, bs.map { it.text }, carryX, carryY)
+            m.forEachIndexed { j, i -> if (i != null && !bs[j].price) translations[i]?.takeIf { it.isNotBlank() }?.let { keep[j] = it } }
+        }
+        // 一起换：新帧、新块、沿用的和能从缓存直接出的译文
         translations.clear()
-        bs.forEachIndexed { i, b -> (if (b.price) photo.shownPrice(b.text, bs.map { it.text }) else photo.cachedLive(b.text))?.let { translations[i] = it } }
+        bs.forEachIndexed { i, b -> (if (b.price) photo.shownPrice(b.text, bs.map { it.text }) else keep[i] ?: photo.cachedLive(b.text))?.let { translations[i] = it } }
         frame = bmp
         lines = ls
         blocks = bs
+        baseX = 0f; baseY = 0f
         shiftX = 0f; shiftY = 0f
         overlayVisible = bs.isNotEmpty()
         val menu = MenuTerms.isMenuPage(bs.map { it.price }, bs.map { it.text })
@@ -129,6 +153,15 @@ class LiveSession(
             val y = q.map { it.cy }.average().toFloat()
             val hgt = q.map { it.maxY - it.minY }.average().toFloat().coerceAtLeast(1f)
             hypot(x - cx, y - cy) / hgt
+        }
+        val many = translateMany
+        if (many != null) {
+            // 一次几块一起翻（D-012P），正对着看的几块在第一批
+            for (chunk in order.chunked(com.offlinetranslator.app.mt.OfflineTranslator.BATCH)) {
+                if (stale || frozen && frame !== bmp) break
+                runCatching { many(chunk.map { bs[it].text }, menu) { k, out -> if (blocks === bs && out.isNotBlank()) translations[chunk[k]] = out } }
+            }
+            return
         }
         for (i in order) {
             if (stale || frozen && frame !== bmp) break
@@ -161,6 +194,7 @@ class LiveSession(
         blocks = emptyList()
         lines = emptyList()
         frame = null
+        baseX = 0f; baseY = 0f
         overlayVisible = false
         frozen = false
         gate.reset()

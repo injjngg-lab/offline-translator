@@ -1396,5 +1396,17 @@
  "这次对话都是很短的应答，没有可以提炼的要点。": "La conversazione aveva solo risposte brevi, non ci sono punti chiave da estrarre.",
  "要点（离线，摘自原话）": "Punti chiave (offline, citati dalla conversazione)",
  "对方问过、可能还没答复的：": "Ha chiesto, forse senza risposta:",
- "联网总结没成功，先给你离线挑的要点：": "Il riepilogo online non è riuscito. Ecco i punti chiave scelti offline:"
+ "联网总结没成功，先给你离线挑的要点：": "Il riepilogo online non è riuscito. Ecco i punti chiave scelti offline:",
+ "保存图片": "Salva immagine",
+ "图片生成失败，请重试": "Impossibile creare l’immagine. Riprova",
+ "已保存到相册（图片/OfflineTranslator）": "Salvata nella galleria (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "Salvataggio non riuscito. Tocca «Condividi» per inviartela",
+ "拍照译文样式": "Stile traduzione foto",
+ "拍照翻译、实时取景时盖在原图上的译文长什么样": "Come appare la traduzione sull’immagine in foto e fotocamera dal vivo",
+ "白底黑字": "Nero su bianco",
+ "贴近原图": "Come l’immagine",
+ "醒目": "In evidenza",
+ "白色底框、黑色字，最清楚，但和原图不搭": "Riquadri bianchi, testo nero. Il più chiaro, ma stona con l’immagine",
+ "底色、字色照原图，最自然，花哨的底上不太显眼": "Usa i colori dell’immagine. Il più naturale, ma meno visibile su sfondi movimentati",
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Sfondo come l’immagine ma con più contrasto, testo in grassetto con bordo sottile: la traduzione si vede subito"
 }

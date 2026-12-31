@@ -2,6 +2,8 @@
 <!-- 拍照翻译（D-001P）：系统相机把照片存到本 App 缓存目录 photos/ -->
 <paths>
     <cache-path name="photos" path="photos/" />
+    <!-- 12-31：分享翻译后的图片（离开拍照页、下次启动时删，见 StorageJanitor） -->
+    <cache-path name="shared" path="shared/" />
     <!-- R63：App 内更新下好的新版安装包，交给系统安装页 -->
     <cache-path name="updates" path="updates/" />
     <!-- R71：分享诊断包（加密后的 .otdiag，只留最新一个） -->

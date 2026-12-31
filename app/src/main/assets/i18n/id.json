@@ -1396,5 +1396,17 @@
  "这次对话都是很短的应答，没有可以提炼的要点。": "Percakapan ini hanya berisi jawaban singkat, tidak ada poin penting untuk diringkas.",
  "要点（离线，摘自原话）": "Poin penting (offline, dikutip dari percakapan)",
  "对方问过、可能还没答复的：": "Mereka bertanya, mungkin belum dijawab:",
- "联网总结没成功，先给你离线挑的要点：": "Ringkasan online gagal. Ini poin penting yang dipilih secara offline:"
+ "联网总结没成功，先给你离线挑的要点：": "Ringkasan online gagal. Ini poin penting yang dipilih secara offline:",
+ "保存图片": "Simpan gambar",
+ "图片生成失败，请重试": "Gagal membuat gambar. Coba lagi",
+ "已保存到相册（图片/OfflineTranslator）": "Tersimpan di Galeri (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "Gagal menyimpan. Ketuk “Bagikan” untuk mengirim ke diri sendiri",
+ "拍照译文样式": "Gaya terjemahan foto",
+ "拍照翻译、实时取景时盖在原图上的译文长什么样": "Tampilan terjemahan di atas gambar pada terjemahan foto dan kamera langsung",
+ "白底黑字": "Hitam di atas putih",
+ "贴近原图": "Seperti gambar",
+ "醒目": "Mencolok",
+ "白色底框、黑色字，最清楚，但和原图不搭": "Kotak putih, teks hitam. Paling jelas, tapi tidak menyatu dengan gambar",
+ "底色、字色照原图，最自然，花哨的底上不太显眼": "Memakai warna gambar. Paling alami, tapi kurang terlihat di latar ramai",
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Latar mengikuti gambar dengan kontras lebih kuat, teks tebal bergaris tipis, terjemahan langsung terlihat"
 }

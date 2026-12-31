@@ -424,3 +424,113 @@ class Pipeline:
         t2 = time.perf_counter()
         lines = [{"quad": q.tolist(), "text": t, "score": s} for q, (t, s) in zip(quads, texts) if t.strip()]
         return lines, {"det_ms": (t1 - t0) * 1000, "rec_ms": (t2 - t1) * 1000, "n": len(quads)}
+
+
+# ---- 译文底框贴字（↔ OcrCore.kt InkFit，12-31 用户“白色底…有点偏大会覆盖”） ----
+INK_MIN_CONTRAST = 40
+INK_PAD_PCT = 12
+INK_WHITE = (255, 255, 255)
+INK_BLACK = (0, 0, 0)
+
+
+def _lum(rgb):
+    rgb = np.asarray(rgb, np.int64)
+    return (rgb[..., 0] * 299 + rgb[..., 1] * 587 + rgb[..., 2] * 114) // 1000
+
+
+def ink_fit(rgb):
+    """rgb：转正后的行小图 h×w×3（uint8）。返回 (top, bottom, left, right 比例, 背景 RGB, 字色 RGB) 或 None（找不到可靠笔画）。
+    和 Kotlin InkFit.fit 逐步一致：外圈中位亮度当背景 → 偏差 95 分位 ≥40 才算有字 → 阈值 max(40, p95/2) →
+    行/列笔画数过门槛的首尾 → 笔画高度 ×0.12+1 的边距；背景色 = 外圈里非笔画像素各通道中位，字色 = 笔画像素各通道中位。"""
+    h, w = rgb.shape[:2]
+    if w < 4 or h < 4:
+        return None
+    lum = _lum(rgb)
+    border = np.concatenate([lum[0], lum[h - 1], lum[1:h - 1, 0], lum[1:h - 1, w - 1]]) if h > 2 else np.concatenate([lum[0], lum[h - 1]])
+    bpx = np.concatenate([rgb[0], rgb[h - 1], rgb[1:h - 1, 0], rgb[1:h - 1, w - 1]]).astype(np.int64)
+    bl = int(np.sort(border)[len(border) // 2])
+    dev = np.abs(lum - bl)
+    flat = np.sort(dev.ravel())
+    n = h * w
+    p95 = int(flat[min(n - 1, n * 95 // 100)])
+    if p95 < INK_MIN_CONTRAST:
+        return None
+    thr = max(INK_MIN_CONTRAST, p95 // 2)
+    ink = dev >= thr
+    rows, cols = ink.sum(1), ink.sum(0)
+    rmin, cmin = max(1, w * 2 // 100), max(1, h // 16)
+    ry = np.nonzero(rows >= rmin)[0]
+    cx = np.nonzero(cols >= cmin)[0]
+    if len(ry) == 0 or len(cx) == 0:
+        return None
+    top, bottom, left, right = int(ry[0]), int(ry[-1]), int(cx[0]), int(cx[-1])
+    ih = bottom - top + 1
+    if ih * 4 < h or right - left + 1 < ih:
+        return None
+    pad = ih * INK_PAD_PCT // 100 + 1
+
+    def med(a):
+        a = np.sort(a, axis=0)
+        return tuple(int(v) for v in a[len(a) // 2])
+
+    bdev = np.abs(border - bl)
+    bg = med(bpx[bdev < thr]) if (bdev < thr).any() else med(bpx)
+    fg = med(rgb.reshape(-1, 3).astype(np.int64)[ink.ravel()])
+    return (max(0, top - pad) / h, min(h, bottom + 1 + pad) / h, max(0, left - pad) / w, min(w, right + 1 + pad) / w, bg, fg)
+
+
+def ink_apply(q, f):
+    """按比例在原四边形（左上、右上、右下、左下）里取收紧后的四边形（双线性插值）"""
+    q = np.asarray(q, np.float64)
+
+    def at(u, v):
+        t = q[0] + (q[1] - q[0]) * u
+        b = q[3] + (q[2] - q[3]) * u
+        return t + (b - t) * v
+    t, b, l, r = f[:4]
+    return np.array([at(l, t), at(r, t), at(r, b), at(l, b)])
+
+
+INK_MIN_RATIO = 4.5
+
+
+def ink_rel_lum(c):
+    """WCAG 相对亮度（↔ InkFit.relLum），c = (r, g, b)"""
+    def ch(v):
+        x = v / 255.0
+        return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2])
+
+
+def ink_ratio(a, b):
+    la, lb = ink_rel_lum(a), ink_rel_lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def ink_text_color(bg, fg):
+    """↔ InkFit.textColor：原字色对比度 ≥4.5:1 照用，否则近黑/白里挑对比度高的"""
+    if ink_ratio(fg, bg) >= INK_MIN_RATIO:
+        return tuple(fg)
+    return INK_BLACK if ink_ratio(INK_BLACK, bg) >= ink_ratio(INK_WHITE, bg) else INK_WHITE
+
+
+INK_BOLD_PUSH_MIN = 15
+INK_BOLD_PUSH_STEP = 5
+INK_BOLD_RATIO = 7.0
+
+
+def ink_bold_colors(bg, fg):
+    """↔ InkFit.boldColors：“醒目”样式。字纯白/纯黑，底色从原图底色往远离字色那边推，推到对比 ≥7:1 为止（至少 15%、每次加 5%），
+    描边=字色 40% 不透明。返回 (底, 字, 描边 rgba)"""
+    light = ink_rel_lum(ink_text_color(bg, fg)) > ink_rel_lum(bg)
+    nt = INK_WHITE if light else INK_BLACK
+    p = INK_BOLD_PUSH_MIN
+    while True:
+        if light:
+            nb = tuple(int(c) * (100 - p) // 100 for c in bg)
+        else:
+            nb = tuple(int(c) + (255 - int(c)) * p // 100 for c in bg)
+        if p >= 100 or ink_ratio(nt, nb) >= INK_BOLD_RATIO:
+            break
+        p += INK_BOLD_PUSH_STEP
+    return nb, tuple(nt), tuple(nt) + (102,)

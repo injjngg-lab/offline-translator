@@ -60,6 +60,8 @@ class PhotoSession(private val context: Context, private val controller: Convers
         var refined by mutableStateOf(0)
         var refineMs by mutableStateOf(0L)
         val toTranslate: Int get() = blocks.count { !it.price }
+        /** 不翻也不盖译文的块：认得没把握的乱码（[OcrLayout.junk]）、原文已经是译文那种语言（[OcrLayout.inTarget]）；12-31 */
+        var skip by mutableStateOf<Set<Int>>(emptySet())
     }
 
     val pages = mutableStateListOf<Page>()
@@ -73,7 +75,10 @@ class PhotoSession(private val context: Context, private val controller: Convers
     private val mtPageLock = Mutex()
     private var engine: OcrEngine? = null
     private var engineKey: String? = null
-    private val cache = HashMap<String, String>()
+    /** 本次打开拍照页翻过的（原文→译文）；最多留 [CACHE_MAX] 条，最久没用的先丢；离开拍照页整个放掉 */
+    private val cache: MutableMap<String, String> = java.util.Collections.synchronizedMap(object : LinkedHashMap<String, String>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > CACHE_MAX
+    })
     private var adultState: AdultContext.Snapshot? = null
     private val ids = java.util.concurrent.atomic.AtomicLong(1)
     private val jobs = HashMap<Long, Job>()
@@ -84,6 +89,8 @@ class PhotoSession(private val context: Context, private val controller: Convers
     fun addImage(uri: Uri) {
         scope.launch {
             val bmp = runCatching { decode(uri) }.getOrNull()
+            // 本 App 相机拍的那张（缓存目录 photos/）：已经读进内存，文件马上删，不等离开拍照页（12-31 用户问会不会越用越占空间）
+            if (bmp != null && uri.authority == context.packageName + ".photos") runCatching { context.contentResolver.delete(uri, null, null) }
             withContext(Dispatchers.Main) {
                 if (bmp == null) controllerNotice(tr("这张图片打不开，换一张试试")) else addBitmap(bmp)
             }
@@ -148,7 +155,9 @@ class PhotoSession(private val context: Context, private val controller: Convers
         page.detMs = timing?.detMs ?: 0
         page.recMs = timing?.recMs ?: 0
         page.lines = lines
-        page.blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text }, rtl = lang.rtl)
+        val blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text }, rtl = lang.rtl)
+        page.skip = skipOf(blocks, lines, lang, to)
+        page.blocks = blocks
         if (page.blocks.isEmpty()) throw IllegalStateException(tr("没有找到文字：请拍正、拍近一点，光线亮一些"))
     }
 
@@ -170,13 +179,16 @@ class PhotoSession(private val context: Context, private val controller: Convers
             val terms = if (menu) MenuTerms.current else null
             // 碎片小块（叠在大块里的几个字：泰文掉下来的声调、杂点认成的字母）不翻也不画，见 OcrLayout.fragments
             val frags = OcrLayout.fragments(page.blocks)
+            val todo = ArrayList<Pair<Int, com.offlinetranslator.app.mt.PhotoItem>>()
             page.blocks.forEachIndexed { i, b ->
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 if (b.price) {
                     page.translations[i] = shownPrice(b.text, page.blocks.map { it.text })
                     return@forEachIndexed
                 }
-                if (i in frags) {
+                if (i in frags || i in page.skip) {
+                    // 原文本来就是中文（韩国菜单上并排的中文名）：对照列表里照原文列出，画面上不盖
+                    if (i in page.skip && OcrLayout.inTarget(b.text, f.code, t.code)) page.translations[i] = b.text
                     page.translated++
                     return@forEachIndexed
                 }
@@ -187,6 +199,13 @@ class PhotoSession(private val context: Context, private val controller: Convers
                 // 文档/合同页也带一个（menu=false）：告诉翻译这是拍照的，高质量档也用快模型（见 OfflineTranslator.PHOTO_FAST）
                 val extra = if (!menu) com.offlinetranslator.app.mt.PhotoExtras(emptyList(), false, menu = false)
                 else com.offlinetranslator.app.mt.PhotoExtras(terms?.lookup(b.text, f.code, t.code).orEmpty(), f.code in MenuTerms.HINT_LANGS)
+                // 菜单页（D-012P）：先记下来，下面几块一起翻（上文只用前两块原文，和一块一块翻的提示词一样）
+                if (menu && cached == null) {
+                    todo.add(i to com.offlinetranslator.app.mt.PhotoItem(b.text,
+                        done.takeLast(CONTEXT_BLOCKS).map { com.offlinetranslator.app.mt.Turn(f, it.first, it.second) }, extra))
+                    done.add(b.text to "")
+                    return@forEachIndexed
+                }
                 val out = cached ?: controller.translateBlock(b.text, f, t, done.takeLast(CONTEXT_BLOCKS), extra) { p ->
                     if (page.firstMs == 0L && p.isNotBlank()) page.firstMs = (System.nanoTime() - t0) / 1_000_000
                     page.translations[i] = p
@@ -197,6 +216,25 @@ class PhotoSession(private val context: Context, private val controller: Convers
                 cache["${f.code}>${t.code}:${b.text}"] = out
                 done.add(b.text to out)
                 page.translated++
+            }
+            // 几块一起翻（一次 BATCH 块，每批之间放开翻译锁，对话/取景不用等整页）
+            for (chunk in todo.chunked(com.offlinetranslator.app.mt.OfflineTranslator.BATCH)) {
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                val put: (Int, String) -> Unit = { k, raw ->
+                    val (i, item) = chunk[k]
+                    val out = MenuTerms.fixCurrency(item.text, raw, f.code, t.code)
+                    if (page.firstMs == 0L && out.isNotBlank()) page.firstMs = (System.nanoTime() - t0) / 1_000_000
+                    page.translations[i] = out
+                    cache["${f.code}>${t.code}:${item.text}"] = out
+                    page.translated++
+                }
+                val res = controller.translateBlocks(chunk.map { it.second }, f, t, put)
+                if (res == null) chunk.forEachIndexed { k, (_, item) ->
+                    // 联网翻译开着：一块一块走联网（联网优先、离线兜底）
+                    val r = controller.translateBlock(item.text, f, t, item.history.map { it.source to it.translation }, item.extra) { }
+                    if (r.second) page.online = true
+                    put(k, r.first)
+                }
             }
         } finally {
             adultState = AdultContext.snapshot()
@@ -219,8 +257,14 @@ class PhotoSession(private val context: Context, private val controller: Convers
         }
         val blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text }, rtl = lang.rtl)
         val frags = OcrLayout.fragments(blocks)
-        return lines to blocks.filterIndexed { i, _ -> i !in frags }
+        // 认得没把握的乱码、本来就是译文那种语言的块（同拍照的 [skipOf]）：取景画面上也不翻不盖
+        val skip = skipOf(blocks, lines, lang, to)
+        return lines to blocks.filterIndexed { i, _ -> i !in frags && i !in skip }
     }
+
+    /** 不翻也不盖的块（见 [Page.skip]） */
+    fun skipOf(blocks: List<OcrBlock>, lines: List<OcrLine>, from: Lang, to: Lang): Set<Int> =
+        OcrLayout.junk(blocks, lines.map { it.score }) + blocks.indices.filter { !blocks[it].price && OcrLayout.inTarget(blocks[it].text, from.code, to.code) }
 
     /** 取景画面上已经翻过的（同一原文直接出，不调模型） */
     fun cachedLive(text: String): String? = cache["${from.code}>${to.code}:$text"]?.let { shownText(text, it) }
@@ -263,6 +307,43 @@ class PhotoSession(private val context: Context, private val controller: Convers
     }
 
     /**
+     * 实时取景一次翻几块（D-012P）：先查缓存/菜单词表，剩下的几块一起翻（[ConversationController.translateBlocks]，
+     * 联网开着时一块一块走 [translateLive]）。[onDone] 每块出来回调一次（第几块, 译文）。
+     */
+    suspend fun translateLiveBatch(texts: List<String>, menu: Boolean, onDone: (Int, String) -> Unit) {
+        val f = from
+        val t = to
+        val terms = if (menu) MenuTerms.current else null
+        val todo = ArrayList<Pair<Int, com.offlinetranslator.app.mt.PhotoItem>>()
+        texts.forEachIndexed { k, text ->
+            val key = "${f.code}>${t.code}:$text"
+            val hit = cache[key] ?: terms?.exact(text, f.code, t.code) ?: terms?.exactTail(text, f.code, t.code)
+            if (hit != null) { cache[key] = hit; onDone(k, hit); return@forEachIndexed }
+            val extra = if (!menu) com.offlinetranslator.app.mt.PhotoExtras(emptyList(), false, menu = false)
+            else com.offlinetranslator.app.mt.PhotoExtras(terms?.lookup(text, f.code, t.code).orEmpty(), f.code in MenuTerms.HINT_LANGS)
+            todo.add(k to com.offlinetranslator.app.mt.PhotoItem(text, emptyList(), extra))
+        }
+        if (todo.isEmpty()) return
+        val put: (Int, String) -> Unit = { j, raw ->
+            val (k, item) = todo[j]
+            val out = MenuTerms.fixCurrency(item.text, raw, f.code, t.code)
+            if (out.isNotBlank() && f == from && t == to) cache["${f.code}>${t.code}:${item.text}"] = out
+            onDone(k, out)
+        }
+        val res = mtPageLock.withLock {
+            AdultContext.document {
+                val conv = AdultContext.snapshot()
+                adultState?.let { AdultContext.restore(it) } ?: AdultContext.reset()
+                try { controller.translateBlocks(todo.map { it.second }, f, t, put) } finally {
+                    adultState = AdultContext.snapshot()
+                    AdultContext.restore(conv)
+                }
+            }
+        }
+        if (res == null) todo.forEach { (k, item) -> onDone(k, translateLive(item.text, menu)) }
+    }
+
+    /**
      * 一进拍照页（和换了源语言时）就在后台把文字识别模型加载好、翻译模型预热，
      * 第一张照片不用再等加载（12-21 真机“拍照翻译有点慢”）。没下载好就什么也不做。
      */
@@ -286,7 +367,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
         val frags = OcrLayout.fragments(page.blocks)
         val todo = page.blocks.indices.filter { i ->
             val b = page.blocks[i]
-            !b.price && i !in frags && !page.online && controller.photoRefines(b.text, f, t)
+            !b.price && i !in frags && i !in page.skip && !page.online && controller.photoRefines(b.text, f, t)
         }
         if (todo.isEmpty()) return
         page.stage = Stage.REFINING
@@ -387,6 +468,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
         // 先停任务，再等正在跑的那次识别放开 ocrLock 后才释放引擎（审查 A2）
         scope.launch {
             jobs.values.forEach { it.cancel() }
+            controller.releasePhotoBatch()
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                 ocrLock.withLock { engine?.close(); engine = null }
             }
@@ -397,6 +479,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
         const val MAX_SIDE = 2000
         /** 每块带前几块（原文, 译文）当上文 */
         const val CONTEXT_BLOCKS = 2
+        const val CACHE_MAX = 3000
     }
 }
 

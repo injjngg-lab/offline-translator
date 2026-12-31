@@ -1396,5 +1396,17 @@
  "这次对话都是很短的应答，没有可以提炼的要点。": "Perbualan ini hanya jawapan pendek, tiada perkara utama untuk diringkaskan.",
  "要点（离线，摘自原话）": "Perkara utama (luar talian, dipetik daripada perbualan)",
  "对方问过、可能还没答复的：": "Mereka bertanya, mungkin belum dijawab:",
- "联网总结没成功，先给你离线挑的要点：": "Ringkasan dalam talian gagal. Ini perkara utama yang dipilih luar talian:"
+ "联网总结没成功，先给你离线挑的要点：": "Ringkasan dalam talian gagal. Ini perkara utama yang dipilih luar talian:",
+ "保存图片": "Simpan gambar",
+ "图片生成失败，请重试": "Tidak dapat menghasilkan gambar. Cuba lagi",
+ "已保存到相册（图片/OfflineTranslator）": "Disimpan ke Galeri (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "Gagal menyimpan. Ketik “Kongsi” untuk menghantar kepada diri sendiri",
+ "拍照译文样式": "Gaya terjemahan foto",
+ "拍照翻译、实时取景时盖在原图上的译文长什么样": "Rupa terjemahan di atas gambar dalam terjemahan foto dan kamera langsung",
+ "白底黑字": "Hitam atas putih",
+ "贴近原图": "Seperti gambar",
+ "醒目": "Menonjol",
+ "白色底框、黑色字，最清楚，但和原图不搭": "Kotak putih, teks hitam. Paling jelas, tetapi tidak sepadan dengan gambar",
+ "底色、字色照原图，最自然，花哨的底上不太显眼": "Guna warna gambar sendiri. Paling semula jadi, tetapi kurang jelas pada latar sibuk",
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Latar ikut gambar dengan kontras lebih kuat, teks tebal bergaris nipis, terjemahan terus kelihatan"
 }

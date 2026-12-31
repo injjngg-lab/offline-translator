@@ -1396,5 +1396,17 @@
  "这次对话都是很短的应答，没有可以提炼的要点。": "Konuşma yalnızca kısa yanıtlardan oluşuyordu, çıkarılacak önemli nokta yok.",
  "要点（离线，摘自原话）": "Önemli noktalar (çevrimdışı, konuşmadan alıntı)",
  "对方问过、可能还没答复的：": "Karşı taraf sordu, belki henüz yanıtlanmadı:",
- "联网总结没成功，先给你离线挑的要点：": "Çevrimiçi özet başarısız. Çevrimdışı seçilen önemli noktalar:"
+ "联网总结没成功，先给你离线挑的要点：": "Çevrimiçi özet başarısız. Çevrimdışı seçilen önemli noktalar:",
+ "保存图片": "Görseli kaydet",
+ "图片生成失败，请重试": "Görsel oluşturulamadı. Tekrar deneyin",
+ "已保存到相册（图片/OfflineTranslator）": "Galeriye kaydedildi (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "Kaydedilemedi. Kendinize göndermek için “Paylaş”a dokunun",
+ "拍照译文样式": "Fotoğraf çeviri stili",
+ "拍照翻译、实时取景时盖在原图上的译文长什么样": "Fotoğraf ve canlı kamera çevirisinde çevirinin resim üstünde görünümü",
+ "白底黑字": "Beyaz üstüne siyah",
+ "贴近原图": "Resme uygun",
+ "醒目": "Belirgin",
+ "白色底框、黑色字，最清楚，但和原图不搭": "Beyaz kutu, siyah yazı. En net, ama resimle uyumsuz",
+ "底色、字色照原图，最自然，花哨的底上不太显眼": "Resmin kendi renkleri. En doğal, ama kalabalık arka planda az görünür",
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Arka plan resme uyar ama kontrast artar, kalın yazı ince kenarlı; çeviri bir bakışta görünür"
 }

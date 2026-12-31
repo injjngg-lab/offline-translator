@@ -1396,5 +1396,17 @@
  "这次对话都是很短的应答，没有可以提炼的要点。": "Das Gespräch bestand nur aus kurzen Antworten, es gibt keine Kernpunkte.",
  "要点（离线，摘自原话）": "Kernpunkte (offline, aus dem Gespräch zitiert)",
  "对方问过、可能还没答复的：": "Gefragt, vielleicht noch nicht beantwortet:",
- "联网总结没成功，先给你离线挑的要点：": "Online-Zusammenfassung fehlgeschlagen. Offline ausgewählte Kernpunkte:"
+ "联网总结没成功，先给你离线挑的要点：": "Online-Zusammenfassung fehlgeschlagen. Offline ausgewählte Kernpunkte:",
+ "保存图片": "Bild speichern",
+ "图片生成失败，请重试": "Bild konnte nicht erstellt werden. Bitte erneut versuchen",
+ "已保存到相册（图片/OfflineTranslator）": "In der Galerie gespeichert (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "Speichern fehlgeschlagen. Tippe auf „Teilen“, um es dir selbst zu senden",
+ "拍照译文样式": "Stil der Fotoübersetzung",
+ "拍照翻译、实时取景时盖在原图上的译文长什么样": "Wie die Übersetzung bei Foto- und Live-Kamera-Übersetzung über dem Bild aussieht",
+ "白底黑字": "Schwarz auf Weiß",
+ "贴近原图": "Wie im Bild",
+ "醒目": "Auffällig",
+ "白色底框、黑色字，最清楚，但和原图不搭": "Weiße Kästen mit schwarzer Schrift. Am klarsten, passt aber nicht zum Bild",
+ "底色、字色照原图，最自然，花哨的底上不太显眼": "Nimmt die Farben des Bildes. Am natürlichsten, auf unruhigem Hintergrund aber weniger sichtbar",
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Hintergrund folgt dem Bild mit mehr Kontrast, fette Schrift mit dünnem Rand – Übersetzungen fallen sofort auf"
 }

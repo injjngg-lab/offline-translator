@@ -216,6 +216,8 @@ fun SettingsScreen(
     var bubbleView by remember { mutableStateOf(s.bubbleView) }
     var topBar by remember { mutableStateOf(parseBar(s.topBar)) }
     var bubbleMenu by remember { mutableStateOf(false) }
+    var photoStyle by remember { mutableIntStateOf(s.photoStyle) }
+    var photoStyleMenu by remember { mutableStateOf(false) }
     var bubbleFont by remember { mutableStateOf(s.bubbleFont) }
     var longParas by remember { mutableStateOf(s.longParas) }
     var continueNotice by remember { mutableStateOf(s.continueNotice) }
@@ -333,6 +335,7 @@ fun SettingsScreen(
         w.put(formality, s.formality) { s.formality = it }
         reload.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
         w.put(showTiming, s.showTiming) { s.showTiming = it }
+        w.put(photoStyle, s.photoStyle) { s.photoStyle = it }
         w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
         w.put(showDraftLiveSource, s.showDraftLiveSource) { s.showDraftLiveSource = it }
         w.put(bubbleView, s.bubbleView) { s.bubbleView = it }
@@ -818,6 +821,16 @@ fun SettingsScreen(
                                 checked = showTiming,
                                 onCheckedChange = { showTiming = it },
                             )
+                        }
+                        SettingsGroup(null) {
+                            SettingRow(
+                                title = tr("拍照译文样式"),
+                                subtitle = tr("拍照翻译、实时取景时盖在原图上的译文长什么样"),
+                                icon = Icons.Outlined.Visibility,
+                                onClick = { photoStyleMenu = true },
+                            ) {
+                                Text(photoStyleLabel(photoStyle), color = AppColors.Primary, fontSize = AppType.body)
+                            }
                         }
                     }
                     "speak" -> {
@@ -1739,6 +1752,35 @@ fun SettingsScreen(
         )
     }
 
+    if (photoStyleMenu) {
+        AlertDialog(
+            onDismissRequest = { photoStyleMenu = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(tr("拍照译文样式")) },
+            text = {
+                Column {
+                    (0..2).forEach { v ->
+                        val sel = v == photoStyle
+                        Row(
+                            Modifier.fillMaxWidth().clickable { photoStyle = v; photoStyleMenu = false }
+                                .heightIn(min = 52.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(photoStyleLabel(v), color = if (sel) AppColors.Primary else AppColors.Text)
+                                Text(photoStyleHint(v), color = AppColors.TextDim, fontSize = AppType.caption)
+                            }
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { photoStyleMenu = false }) { Text(tr("关闭")) } },
+        )
+    }
+
     if (enAsrMenu) {
         AlertDialog(
             onDismissRequest = { enAsrMenu = false },
@@ -1985,6 +2027,18 @@ private fun voiceLabel(v: String, out: Boolean) = when (v) {
 private fun historyKeepLabel(d: Int) = when (d) {
     0 -> tr("一直保留")
     else -> tr("{0} 天", d)
+}
+
+private fun photoStyleLabel(v: Int) = when (v) {
+    1 -> tr("白底黑字")
+    2 -> tr("贴近原图")
+    else -> tr("醒目")
+}
+
+private fun photoStyleHint(v: Int) = when (v) {
+    1 -> tr("白色底框、黑色字，最清楚，但和原图不搭")
+    2 -> tr("底色、字色照原图，最自然，花哨的底上不太显眼")
+    else -> tr("底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文")
 }
 
 private fun bubbleViewLabel(v: Int) = when (v) {

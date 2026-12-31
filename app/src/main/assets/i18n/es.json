@@ -1396,5 +1396,17 @@
  "这次对话都是很短的应答，没有可以提炼的要点。": "La conversación solo tuvo respuestas cortas; no hay puntos clave que extraer.",
  "要点（离线，摘自原话）": "Puntos clave (sin conexión, citados de la conversación)",
  "对方问过、可能还没答复的：": "Preguntó y quizá aún no se respondió:",
- "联网总结没成功，先给你离线挑的要点：": "El resumen en línea falló. Estos son los puntos clave elegidos sin conexión:"
+ "联网总结没成功，先给你离线挑的要点：": "El resumen en línea falló. Estos son los puntos clave elegidos sin conexión:",
+ "保存图片": "Guardar imagen",
+ "图片生成失败，请重试": "No se pudo crear la imagen. Inténtalo de nuevo",
+ "已保存到相册（图片/OfflineTranslator）": "Guardada en la galería (Pictures/OfflineTranslator)",
+ "保存失败，可以点“分享”发给自己保存": "No se pudo guardar. Toca «Compartir» para enviártela",
+ "拍照译文样式": "Estilo de traducción de fotos",
+ "拍照翻译、实时取景时盖在原图上的译文长什么样": "Cómo se ve la traducción sobre la imagen en fotos y cámara en vivo",
+ "白底黑字": "Negro sobre blanco",
+ "贴近原图": "Como la imagen",
+ "醒目": "Destacado",
+ "白色底框、黑色字，最清楚，但和原图不搭": "Cuadros blancos con texto negro. Lo más claro, pero no combina con la imagen",
+ "底色、字色照原图，最自然，花哨的底上不太显眼": "Usa los colores de la imagen. Lo más natural, pero se ve menos sobre fondos recargados",
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "El fondo sigue la imagen con más contraste, texto en negrita y borde fino: la traducción se ve al instante"
 }
