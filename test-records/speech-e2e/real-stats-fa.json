@@ -1,0 +1,62 @@
+{
+ "lang": "fa",
+ "total": 1642,
+ "hours": 5.02,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 858,
+   "minutes": 214.8,
+   "styles": {
+    "read": 858
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 858
+   },
+   "accents": 0,
+   "with_zh": 856,
+   "with_en": 858
+  },
+  "commonvoice": {
+   "n": 450,
+   "minutes": 38.0,
+   "styles": {
+    "read": 450
+   },
+   "speakers": 375,
+   "genders": {
+    "?": 322,
+    "male": 103,
+    "female": 25
+   },
+   "accents": 21,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "psrb": {
+   "n": 334,
+   "minutes": 48.6,
+   "styles": {
+    "spontaneous": 334
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 334
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "commonvoice": "fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）",
+  "psrb": "PartAI/PSRB — PSRB 公开 1 小时样本：动画/播客/访谈/脱口秀/电话，口语非正式为主（人工转写）；仅研究用"
+ }
+}

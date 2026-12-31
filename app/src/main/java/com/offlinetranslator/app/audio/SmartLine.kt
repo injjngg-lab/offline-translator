@@ -3,6 +3,7 @@ package com.offlinetranslator.app.audio
 import com.offlinetranslator.app.cut.BesideGate
 import com.offlinetranslator.app.cut.CutKit
 import com.offlinetranslator.app.cut.CutPace
+import com.offlinetranslator.app.cut.DraftPace
 import com.offlinetranslator.app.cut.FaintGate
 import com.offlinetranslator.app.cut.Heard
 import com.offlinetranslator.app.cut.Quiet
@@ -76,6 +77,8 @@ class SmartLine(
     private val raw: SampleHistory? = null,
     /** 切得快慢；实时字幕比对话快 */
     private val pace: CutPace = CutPace(),
+    /** 草稿多久认一次（没人说话的背景声少认） */
+    private val drafts: DraftPace = DraftPace(),
 ) {
     private val history = SampleHistory(RATE * HISTORY_SECONDS)
     private val vad: TenVad = kit.newVad()
@@ -129,6 +132,7 @@ class SmartLine(
             detected = p >= 0.5f
             drain()
             cutter.window(p)
+            drafts.window(raw, cutter.open >= 0)
             // 刚开口：先告诉上层有人在说，再出草稿
             if (!speaking && cutter.open >= 0) { speaking = true; sinceDraft = 0; onOpen() }
             draft()
@@ -174,19 +178,23 @@ class SmartLine(
     private fun draft() {
         if (onDraft == null || !speaking || cutter.open < 0) return
         sinceDraft += SmartCut.WINDOW
-        if (!detected || sinceDraft < RATE / 2) return
+        if (!detected || !drafts.due(sinceDraft)) return
         // 正等着看文字定这一刀切不切：现在认的多半一出来就过时了，还占着识别器，下一句的草稿也跟着等
         if (cutter.texting) return
         // 说满 3.5 秒后切段自己每半秒要看一次草稿，和屏幕上的草稿用同一截录音（识别一次、两边用）；它没空时才单独出
         if (cutter.drafting && sinceDraft < RATE) return
         val x = slice(cutter.open, history.fed / RATE.toDouble())
-        if (x.size >= RATE / 2) { sinceDraft = 0; onDraft.invoke(x) }
+        if (x.size >= RATE / 2) { sinceDraft = 0; drafts.sent(); onDraft.invoke(x) }
     }
 
     private fun ask(a: SmartCut.Ask) {
         val x = slice(a.from, a.to)
         if (x.size < RATE / 10) { done.add(Answer(a, null)); return }
-        if (a.kind == SmartCut.Kind.DRAFT && onDraft != null) { sinceDraft = 0; onDraft.invoke(x) }
+        if (a.kind == SmartCut.Kind.DRAFT && onDraft != null) {
+            // 听着不像人声、上次也没认出字：这一次先不认（切段当成识别器没空，半秒后再要）
+            if (drafts.slow && !drafts.due(sinceDraft)) { done.add(Answer(a, null)); return }
+            sinceDraft = 0; drafts.sent(); onDraft.invoke(x)
+        }
         if (a.kind == SmartCut.Kind.PAUSE && listener != null) listener.execute {
             if (cutter.stale(a)) { done.add(Answer(a, null)); return@execute }
             val z = runCatching { turn?.invoke(x) }.getOrNull()
@@ -294,7 +302,7 @@ class SmartLine(
 
     /** 朗读暂停过收音：前面的不接着算 */
     fun reset() {
-        cutter.reset(); vad.reset(); faintGate.reset(); history.reset(); filled = 0; speaking = false; sinceDraft = 0; lastEnd = -1L; lastLang = null; detected = false
+        cutter.reset(); vad.reset(); drafts.reset(); faintGate.reset(); history.reset(); filled = 0; speaking = false; sinceDraft = 0; lastEnd = -1L; lastLang = null; detected = false
         done.clear()
         synchronized(todo) { todo.clear() }
     }

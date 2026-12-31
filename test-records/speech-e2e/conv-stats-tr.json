@@ -1,0 +1,43 @@
+{
+ "lang": "tr",
+ "total": 1506,
+ "hours": 1.44,
+ "voices": 0,
+ "voice_genders": {},
+ "errors": {},
+ "corpora": {
+  "turnturk": {
+   "n": 900,
+   "minutes": 63.9,
+   "styles": {
+    "conversational": 900
+   },
+   "speakers": 6,
+   "genders": {
+    "?": 900
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "yodas_tr": {
+   "n": 606,
+   "minutes": 22.5,
+   "styles": {
+    "spontaneous": 606
+   },
+   "speakers": 23,
+   "genders": {
+    "?": 606
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "turnturk": "tugrulbayrak/Real-TurnTurk — Real-TurnTurk：两人视频通话自由聊天，每人单独一路音频，按停顿并句（转写时刻对齐），Apache-2.0",
+  "yodas_tr": "espnet/yodas3.1 — YODAS3.1 土耳其语 YouTube 视频口语（弱参考）"
+ }
+}

@@ -8,7 +8,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.offlinetranslator.app.audio.HeadsetButton
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -92,7 +91,8 @@ class HeadsetKeyDeviceTest {
                 log("媒体会话：" + shell("dumpsys media_session").lines().filter { "offline-translator-headset" in it || "Media button session" in it }.joinToString(" | ") { it.trim() })
                 shell("cmd media_session dispatch headsethook")
                 waitUntil(5000, "系统媒体会话送来的耳机键开始听") { listening }
-                assertEquals("session", HeadsetButton.lastHandled?.second)
+                // 走的哪条路要等开麦那一步整个做完才记下，机器慢时比 listening 晚一点：立刻看会看到上一条测试留下的 page
+                waitUntil(3000, "记下走的是媒体会话这条路") { HeadsetButton.lastHandled == (true to "session") }
                 log("会话按键 → 开始听")
                 Thread.sleep(1200)
                 shell("cmd media_session dispatch play-pause")

@@ -323,7 +323,18 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("manualStop", false)
         set(v) = prefs.edit().putBoolean("manualStop", v).apply()
 
-    /** D-010E（用户 12-24）：标准档英语吵的时候用哪个抗噪模型。false＝更准（大号 Cohere，默认），true＝更快（Cohere Nano）。安静时不受影响 */
+    /**
+     * R125（用户 12-30）对话页“嘈杂环境”开关，默认关。开：对话的正式识别每句都用各语言声明的抗噪模型（英/韩/越 大号 Cohere），
+     * 草稿照旧快模型；更准、每句稍慢、更费电。关：照常按每段录音吵不吵自动选。实时字幕、文件翻译不受影响。
+     */
+    var noisyMode: Boolean
+        get() = prefs.getBoolean("noisyMode", false)
+        set(v) = prefs.edit().putBoolean("noisyMode", v).apply()
+
+    /**
+     * D-010E（用户 12-24）：标准档英语吵的时候用哪个抗噪模型。false＝更准（大号 Cohere，默认），true＝更快（Cohere Nano）。
+     * R125 起设置页不再单独放这一项，并进“嘈杂环境”开关（见 ModelCatalog.NOISY_OFF_EN_NANO）；这个存值不再读，留着只为老版本数据不出错。
+     */
     var enNoisyFast: Boolean
         get() = prefs.getBoolean("enNoisyFast", false)
         set(v) = prefs.edit().putBoolean("enNoisyFast", v).apply()
