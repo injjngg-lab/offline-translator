@@ -50,6 +50,9 @@ data class PhotoExtras(val terms: List<Pair<String, String>>, val menuHint: Bool
     val changesPrompt: Boolean get() = menu || menuHint || terms.isNotEmpty()
 }
 
+/** 拍照翻译几块一起翻的一块（[OfflineTranslator.translatePhotoBatch]）：原文、同页前几块（当上文）、菜单词表等 */
+data class PhotoItem(val text: String, val history: List<Turn>, val extra: PhotoExtras)
+
 /** 菜单场景说明（与 tests/ocr/menu_mt_eval.py 的 HINT_ZH 一致） */
 const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表上的一项。"
 
@@ -63,9 +66,10 @@ internal object ZhOut {
     fun finish(to: Lang, text: String): String =
         com.offlinetranslator.app.lang.Langs.of(to).finishMt(text)
 
-    /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改） */
+    /** 同上，再按设置里的“我的性别”“对方性别”改泰语句末礼貌词、越南语称呼（C1，[SpeakerGender]；都没填就不改）；
+     *  原文句末有句号问号、译文丢了的补上（[EndPunct]，几段译文接起来才看得出断句） */
     fun finish(from: Lang, to: Lang, src: String, text: String, s: Settings): String =
-        finish(to, gendered(from, to, src, com.offlinetranslator.app.lang.Langs.of(to).afterMt(text, src, from), s))
+        finish(to, EndPunct.fix(src, gendered(from, to, src, com.offlinetranslator.app.lang.Langs.of(to).afterMt(text, src, from), s), to))
 
     private fun gendered(from: Lang, to: Lang, src: String, text: String, s: Settings): String {
         val me = s.myGender; val other = s.partnerGender
@@ -920,6 +924,60 @@ class OfflineTranslator(
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to) {}
 
     /**
+     * 拍照翻译菜单页几块一起翻（D-012P，用户 12-31“拍照翻译有点慢”）：一页菜单几十块都给混元 1.8B，一块一块翻是最大头；
+     * 同一个模型一次解码 [LlamaBridge] 里几句（translator_core.generate_batch），电脑上每块从约 0.55 秒降到约 0.35 秒，
+     * 提示词和一块一块翻完全一样（菜名词表 + 同页前两块原文当上文——上文只用原文，所以不用等前一块翻完）。
+     * 这几种块不一起翻、照旧走 [translate]：成人语境或要切成几段的、该给别的模型的（老挝语专用模型等）、
+     * 一起翻出来没过自检的（译成别的语言/漏半句/冒出粗话）。[onDone] 每块翻完回调一次（第几块, 译文）。
+     */
+    suspend fun translatePhotoBatch(items: List<PhotoItem>, from: Lang, to: Lang, onDone: (Int, String) -> Unit): List<String> =
+        withContext(Dispatchers.Default) {
+            ensureLoaded()
+            val outs = arrayOfNulls<String>(items.size)
+            val groups = LinkedHashMap<Long, MutableList<Int>>()
+            items.forEachIndexed { i, it ->
+                if (!it.extra.changesPrompt) return@forEachIndexed
+                val (adult, pieces) = plan(it.text, from, to)
+                if (adult || pieces.size != 1) return@forEachIndexed
+                val h = pick(it.text, from, to, false, menu = it.extra.menu, photo = it.extra.quick)
+                if (h == 0L || h == loHandle || h == vnxHandle || h == vnxBaseHandle || h == plamoHandle) return@forEachIndexed
+                groups.getOrPut(h) { ArrayList() }.add(i)
+            }
+            for ((h, idx) in groups) for (chunk in idx.chunked(BATCH)) {
+                ensureActive()
+                val prompts = chunk.map { i -> promptFor(h, items[i].text, from, to, false, items[i].history, extra = items[i].extra) }
+                val maxTokens = chunk.maxOf { i -> GenBudget.maxTokens(items[i].text, from, to) }
+                LlamaBridge.generateBatch(h, prompts, maxTokens) { k, text ->
+                    val i = chunk.getOrNull(k) ?: return@generateBatch
+                    val src = items[i].text
+                    val raw = text.trim()
+                    val bad = raw.isEmpty() || unusable(raw, src) || OutputCheck.check(raw, src, from.code, to.code) != null ||
+                        OutputSpill.spilled(raw, src, from.code, to.code, TermGlossary.current?.isAdult(src, from) == true)
+                    if (!bad) {
+                        val out = ZhOut.finish(from, to, src, raw, settings)
+                        outs[i] = out
+                        onDone(i, out)
+                    }
+                }
+            }
+            // 没一起翻的、一起翻没过自检的：一块一块翻（和原来完全一样的路）
+            items.forEachIndexed { i, it ->
+                if (outs[i] != null) return@forEachIndexed
+                ensureActive()
+                val out = translate(it.text, from, to, it.history, it.extra) {}
+                outs[i] = out
+                onDone(i, out)
+            }
+            outs.map { it.orEmpty() }
+        }
+
+    /** 放掉几块一起翻用的那份上下文（离开拍照页时，省内存） */
+    fun releasePhotoBatch() {
+        for (h in listOf(handle, fastHandle)) if (h != 0L) LlamaBridge.nativeReleaseBatch(h)
+    }
+
+
+    /**
      * 翻回去看看（E1，用户 12-27 同意）：把译文 [text]（[from] 是译文的语言）再翻回说话人的语言 [to]，给看不懂译文的人确认整句意思。
      * 先用快速档小模型；小模型不管这个方向或没过自检时用平常选的模型。不带上文、不碰亲密语境的状态（不进热度、不清前文）。
      */
@@ -1296,6 +1354,8 @@ class OfflineTranslator(
          * 一页合同十几段、一段七十来字，7B 每段几秒、整页要等很久；数字见 delivery-log D-002P。
          */
         const val PHOTO_FAST = true
+        /** 拍照几块一起翻：一次几块（和 translator_core.h 的 kBatch 一致；电脑实测 4 块比 8 块差不多快，内存少一半） */
+        const val BATCH = 4
         /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
         const val SPEC_DRAFT_TOKENS = 0
         /**

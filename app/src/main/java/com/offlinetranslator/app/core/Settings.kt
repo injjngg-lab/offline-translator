@@ -298,6 +298,106 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("speakEnabled", v).apply()
 
     /**
+     * 自动朗读念谁的话（12-31 功能盘点第 5 条，用户“都做”）：[SPEAK_BOTH] 都念（默认，和以前一样）；
+     * [SPEAK_PARTNER] 只念对方说的（译成我的语言念给我听）；[SPEAK_MINE] 只念我说的（译成对方语言念给对方听）。
+     * 只管对话页的自动朗读；旁听只有对方在说，看旁听自己的开关；重播、常用句等手动点的照念。
+     */
+    var speakWho: Int
+        get() = prefs.getInt("speakWho", SPEAK_BOTH).let { if (it in SPEAK_BOTH..SPEAK_MINE) it else SPEAK_BOTH }
+        set(v) = prefs.edit().putInt("speakWho", v).apply()
+
+    /**
+     * 场景模式（12-31 第 9 条）：""＝日常（默认，和以前一样）；选了场景，常用句直接打开那个场景，
+     * 场景术语按这个场景给（比如“交通出行”时 gate 直接译“登机口”）。值和常用句的场景编号一致。
+     */
+    var sceneMode: String
+        get() = prefs.getString("sceneMode", "")?.takeIf { it in SCENES } ?: ""
+        set(v) = prefs.edit().putString("sceneMode", v).apply()
+
+    /** 译文下面附读音（12-31 第 8 条）：我说的话译成中/日/韩/泰/老挝/俄/印地文时，下面用拉丁字母写出怎么念。默认关 */
+    var showRomanize: Boolean
+        get() = prefs.getBoolean("showRomanize", false)
+        set(v) = prefs.edit().putBoolean("showRomanize", v).apply()
+
+    /** 译文价格后附“约合人民币”（12-31，用户“价格应该加上货币”）：默认开 */
+    var showPriceCny: Boolean
+        get() = prefs.getBoolean("showPriceCny", true)
+        set(v) = prefs.edit().putBoolean("showPriceCny", v).apply()
+
+    /** 朗读音量（12-31 第 12 条）：占手机媒体音量的比例，0.2～1，默认 1（和以前一样） */
+    var ttsVolume: Float
+        get() = prefs.getFloat("ttsVolume", 1f).coerceIn(0.2f, 1f)
+        set(v) = prefs.edit().putFloat("ttsVolume", v.coerceIn(0.2f, 1f)).apply()
+
+    /** 用听筒念（12-31 第 12 条）：手机贴耳朵小声听；戴耳机时照旧走耳机。默认关 */
+    var ttsEarpiece: Boolean
+        get() = prefs.getBoolean("ttsEarpiece", false)
+        set(v) = prefs.edit().putBoolean("ttsEarpiece", v).apply()
+
+    /**
+     * 朗读声音（12-31 第 7 条）：[ttsVoiceOut] 念给对方听的（我说的话译成对方语言）："" 跟“我的性别”（默认，和以前一样）/ "f" 女声 / "m" 男声；
+     * [ttsVoiceIn] 念给我听的（对方的话译成我的语言）："" 原来的声音（默认）/ "f" / "m"。
+     * 只是换同一个朗读模型里的音色，不多加载模型、不变慢；只有一种声音的语言（中文小雅、老挝等）照旧。
+     */
+    var ttsVoiceOut: String
+        get() = prefs.getString("ttsVoiceOut", "")?.takeIf { it in VOICE_CHOICES } ?: ""
+        set(v) = prefs.edit().putString("ttsVoiceOut", v).apply()
+    var ttsVoiceIn: String
+        get() = prefs.getString("ttsVoiceIn", "")?.takeIf { it in VOICE_CHOICES } ?: ""
+        set(v) = prefs.edit().putString("ttsVoiceIn", v).apply()
+
+    /** 外观（12-31 第 1 条）：[THEME_SYSTEM] 跟随系统（默认）/ [THEME_LIGHT] 浅色 / [THEME_DARK] 深色 */
+    var themeMode: Int
+        get() = prefs.getInt("themeMode", THEME_SYSTEM).let { if (it in THEME_SYSTEM..THEME_DARK) it else THEME_SYSTEM }
+        set(v) = prefs.edit().putInt("themeMode", v).apply()
+
+    /** 振动反馈（12-31 第 6 条）：开始听、翻完、出错时轻震一下；默认开，仍跟随系统“触摸振动” */
+    var haptics: Boolean
+        get() = prefs.getBoolean("haptics", true)
+        set(v) = prefs.edit().putBoolean("haptics", v).apply()
+
+    /** 对话记录保留多少天（12-31 第 3 条）：0 = 一直保留（默认）；7 / 30 / 90 天。收藏过句子的那次对话不自动删 */
+    var historyKeepDays: Int
+        get() = prefs.getInt("historyKeepDays", 0).let { if (it in HISTORY_KEEP_CHOICES) it else 0 }
+        set(v) = prefs.edit().putInt("historyKeepDays", v).apply()
+
+    /**
+     * 恢复默认设置（12-31 第 2 条）：把用户在设置页能改的项都清掉，回到出厂默认。
+     * 不动：语言（我的/对方/常用/界面）、联网密钥和服务商、引导做没做过、亲密模式的记录锁、已下载的模型、对话记录、词表、常用句。
+     */
+    fun resetToDefaults() {
+        val e = prefs.edit()
+        RESETTABLE_KEYS.forEach { e.remove(it) }
+        prefs.all.keys.filter { k -> RESETTABLE_PREFIXES.any { k.startsWith(it) } }.forEach { e.remove(it) }
+        e.apply()
+    }
+
+    /** 备份用：设置里能导出的项（和 [resetToDefaults] 同一张表，再加上语言），值原样导出 */
+    fun exportPrefs(): Map<String, Any?> {
+        val keep = RESETTABLE_KEYS + BACKUP_EXTRA_KEYS
+        return prefs.all.filterKeys { k -> k in keep || RESETTABLE_PREFIXES.any { k.startsWith(it) } }
+    }
+
+    /** 从备份写回（只认表里的键和类型，不认识的跳过） */
+    fun importPrefs(values: Map<String, Any?>) {
+        val keep = RESETTABLE_KEYS + BACKUP_EXTRA_KEYS
+        val e = prefs.edit()
+        for ((k, v) in values) {
+            if (k !in keep && RESETTABLE_PREFIXES.none { k.startsWith(it) }) continue
+            when (v) {
+                is Boolean -> e.putBoolean(k, v)
+                is Int -> e.putInt(k, v)
+                is Long -> e.putLong(k, v)
+                is Float -> e.putFloat(k, v)
+                is String -> e.putString(k, v)
+                is Set<*> -> e.putStringSet(k, v.filterIsInstance<String>().toSet())
+                null -> e.remove(k)
+            }
+        }
+        e.apply()
+    }
+
+    /**
      * 连续对话模式（原“自动模式”）：点一次后持续聆听，自动判断说的是两种语言里的哪一种并翻译成另一种。
      * R54（12-21 用户）：默认是两个按钮按住说话，所以默认关；App 每次冷启动都回到按住说话（见 TranslatorApp）。
      */
@@ -594,6 +694,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()
 
+    /**
+     * 拍照/实时取景盖在原图上的译文样式（12-31 用户看了贴原图色的截图“感觉译文不够明显”，同意：默认醒目，另可选白底黑字、贴近原图）：
+     * 0 醒目（原图底色拉开反差 + 粗体 + 细边）、1 白底黑字、2 贴近原图（原图底色、原字色）。
+     */
+    var photoStyle: Int
+        get() = prefs.getInt("photoStyle", 0).coerceIn(0, 2)
+        set(v) = prefs.edit().putInt("photoStyle", v).apply()
+
     /** R71：本机留最近 30 句录音，“上传诊断数据”时一起带上（查听错用）；关掉就不留、已留的删掉 */
     /** R71 第二批：对话页录屏（只录本 App 对话页最近约 3 分钟，开发测试用，上传诊断数据时一起带上）；关掉就不录、已录的删掉 */
     var diagScreenRecord: Boolean
@@ -700,6 +808,35 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     companion object {
+        const val SPEAK_BOTH = 0
+        const val SPEAK_PARTNER = 1
+        const val SPEAK_MINE = 2
+        const val THEME_SYSTEM = 0
+        const val THEME_LIGHT = 1
+        const val THEME_DARK = 2
+        val HISTORY_KEEP_CHOICES = listOf(0, 7, 30, 90)
+
+        /** 设置页能改的项（恢复默认时清掉、备份时导出）。语言、密钥、引导、记录锁、运行状态（旁听开着没有）不在里面 */
+        val RESETTABLE_KEYS = setOf(
+            "autoDetect", "autoSwitch", "backgroundListen", "bubbleFontPct", "bubbleFontV2", "bubbleViewV2",
+            "contextTurns", "continueNotice", "diagKeepAudio", "diagScreenRecord", "earAuto", "earInterp", "earMic",
+            "earSpeed", "earlyAsr", "earlyPreview", "enAsrMode", "enNoisyFast", "fastShortInHigh", "flipPartner",
+            "formality", "githubMirror", "haptics", "headsetKey", "historyKeepDays", "idlePause", "intimateMode",
+            "intimateKeepHistory", "listenDiarize", "listenSpeak", "listenSpeakers", "listenWhileSpeaking",
+            "longParas", "manualStop", "myGender", "nearTalkHint", "noisyMode", "onlineEnabled", "onlineTimeoutMs",
+            "onlineTtsEnabled", "onlineTtsWaitMs", "partnerGender", "preferFastMt", "pttTailSeconds", "qualityTier",
+            "readAuto", "saveConvAudio", "showDraftGray", "showDraftLiveSourceV2", "showTiming", "silenceSeconds",
+            "speakEnabled", "speakWho", "themeMode", "threads", "topBar", "translateWithContext", "ttsSpeed",
+            "hqContextTurns", "mimoVoiceZh", "mimoVoiceEn", "ttsVoiceOut", "ttsVoiceIn", "ttsVolume", "ttsEarpiece", "showRomanize",
+            "sceneMode", "showPriceCny",
+        )
+        val RESETTABLE_PREFIXES = listOf("mtModelUrl_")
+        val VOICE_CHOICES = setOf("", "f", "m")
+        /** 场景模式可选的场景（和常用句场景编号一致） */
+        val SCENES = listOf("", "food", "hotel", "transit", "shop", "medical", "work", "date")
+        /** 备份时另外带上的：语言选择 */
+        val BACKUP_EXTRA_KEYS = setOf("myLang", "partnerLang", "commonLangs", "uiLang", "enIndianAccent", "commonEnIndian", "providerId")
+
         /** 对话文字大小范围（百分比）：原来最小 72%（原文约 11.5sp），最大 140% */
         const val BUBBLE_FONT_MIN = 60
         const val BUBBLE_FONT_MAX = 180

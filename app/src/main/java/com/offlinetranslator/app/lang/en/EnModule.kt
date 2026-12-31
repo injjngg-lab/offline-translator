@@ -23,4 +23,21 @@ object EnModule : LangModule {
      */
     override fun noisyAsrPacks(tier: com.offlinetranslator.app.core.QualityTier) =
         listOf(com.offlinetranslator.app.model.ModelCatalog.ASR_EN_COHERE, com.offlinetranslator.app.model.ModelCatalog.ASR_EN_COHERE_NANO)
+
+    /** 识别主模型：标准档 VoxNexus 24M（D-010L）；高质量档 Cohere Transcribe 2.0 大号，用不了时 Nano（D-002E/D-004E）。模型包只在 ModelCatalog 定义一次，这里只引用 */
+    override fun asrPack(tier: com.offlinetranslator.app.core.QualityTier) = if (tier == com.offlinetranslator.app.core.QualityTier.HIGH) if (com.offlinetranslator.app.model.ModelCatalog.en2b()) com.offlinetranslator.app.model.ModelCatalog.ASR_EN_COHERE else com.offlinetranslator.app.model.ModelCatalog.ASR_EN_COHERE_NANO else com.offlinetranslator.app.model.ModelCatalog.ASR_EN_VNX
+
+    /** 离线朗读：nano-edge（D-002R）；没下载或加载失败时仍用 Supertonic（见 Speaker） */
+    override fun ttsPack() = com.offlinetranslator.app.model.ModelCatalog.TTS_EN
+
+    /** 打字猜语言（core/TextLang）：英语常用小词（几种语言共有的词两边都算、互相抵掉） */
+    override val guessWords: Set<String> = setOf(
+        "the", "is", "are", "you", "i", "a", "to", "and", "of", "it", "what", "where", "how", "can", "please",
+        "this", "that", "my", "your", "do", "have", "thanks", "thank", "want", "need", "go",
+    )
+
+    // ── 识别（第三批解耦，从 SpeechRecognizer / ModelCatalog 搬来） ──
+    /** SenseVoice 认英语，但给 auto：固定英语在纯噪声里多编词（197 段噪声 auto 1045 字、固定英语 1290 字） */
+    override val senseVoiceLang: String? get() = "auto"
+    override val cohereLang: String? get() = "en"
 }

@@ -91,6 +91,7 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
                     if (pcm.size % 2 == 1) { odd = pcm[pcm.size - 1]; pcm = pcm.copyOf(pcm.size - 1) }
                     if (pcm.isEmpty()) return
                     val t = track ?: newTrack().also {
+                        PlaybackPrefs.apply(it, context)   // 12-31 朗读音量、用听筒念
                         track = it
                         register(it)
                         it.play()
@@ -146,12 +147,7 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
     private fun newTrack(): AudioTrack {
         val minBuf = AudioTrack.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
         return AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
+            .setAudioAttributes(PlaybackPrefs.attributes())   // 12-31：用听筒念时按通话放
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_16BIT)

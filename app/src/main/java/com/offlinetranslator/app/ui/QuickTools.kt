@@ -92,23 +92,29 @@ internal fun MicWithTools(show: Boolean, mic: @Composable () -> Unit) {
     }
 }
 
-/** 轮流模式两个并排按钮下面的一行小入口；界面是英语、越南语等长文字时放不下就换行，不把最后一个挤窄 */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/**
+ * 轮流模式两个并排按钮下面的一行小入口（打字翻译、常用句 + 朗读、嘈杂两个小图标）。
+ * 12-31 用户：“排版都跟中文界面不一致”——以前外语字长放不下就整组换到第二行。现在不管什么界面语言都排成一行，
+ * 和中文一样；字长了胶囊里的字自动缩小（FitText），不换行、不改布局。
+ */
 @Composable
 internal fun ToolRow(extra: (@Composable () -> Unit)? = null) {
     val tools = LocalQuickTools.current
     if (tools == null && extra == null) return
-    androidx.compose.foundation.layout.FlowRow(
+    Row(
         Modifier.fillMaxWidth().padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 两两成组：放得下排成一行；窄屏（或外语长字）放不下时整组换行，排成整齐的两行两个，不会剩一个孤零零掉到下一行
-        if (tools != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ToolChip(Icons.Filled.Keyboard, tr("打字翻译"), tools.onType)
-            ToolChip(Icons.Filled.Bookmarks, tr("常用句"), tools.onPhrases)
+        if (tools != null) {
+            // 两个按钮按各自字的长短分宽度，放不下时一起缩小，字一样大（图标+间隔+内边距约 46dp）
+            val labels = listOf(tr("打字翻译"), tr("常用句"))
+            val chrome = with(androidx.compose.ui.platform.LocalDensity.current) { 46.dp.toPx() }
+            val w = rememberTextWidths(labels, AppType.caption)
+            ToolChip(Icons.Filled.Keyboard, labels[0], tools.onType, Modifier.weight(w[0] + chrome, fill = false))
+            ToolChip(Icons.Filled.Bookmarks, labels[1], tools.onPhrases, Modifier.weight(w[1] + chrome, fill = false))
         }
-        if (extra != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
+        if (extra != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { extra() }
     }
 }
 
@@ -129,16 +135,16 @@ private fun ToolButton(icon: ImageVector, label: String, description: String, on
 }
 
 @Composable
-private fun ToolChip(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun ToolChip(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh)
+        modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, Modifier.size(16.dp), tint = AppColors.TextDim)
         Spacer(Modifier.width(6.dp))
-        Text(label, fontSize = AppType.caption, color = AppColors.TextDim)
+        FitText(label, fontSize = AppType.caption, color = AppColors.TextDim)
     }
 }
 
@@ -174,8 +180,12 @@ internal fun TextInputDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SideChip(tr("我说 {0}", myLang.label), side == Side.ME, AppColors.Me) { side = Side.ME; sideTouched = true }
-                    SideChip(tr("对方说 {0}", partnerLang.label), side == Side.PARTNER, AppColors.Partner) { side = Side.PARTNER; sideTouched = true }
+                    // 按字长分宽，放不下两个一起缩小、字一样大
+                    val sl = listOf(tr("我说 {0}", myLang.label), tr("对方说 {0}", partnerLang.label))
+                    val sw = rememberTextWidths(sl, AppType.caption, FontWeight.SemiBold)
+                    val sp = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
+                    SideChip(sl[0], side == Side.ME, AppColors.Me, Modifier.weight(sw[0] + sp, fill = false)) { side = Side.ME; sideTouched = true }
+                    SideChip(sl[1], side == Side.PARTNER, AppColors.Partner, Modifier.weight(sw[1] + sp, fill = false)) { side = Side.PARTNER; sideTouched = true }
                 }
                 OutlinedTextField(
                     value = text, onValueChange = { changed(it) },
@@ -190,38 +200,44 @@ internal fun TextInputDialog(
                 )
             }
         },
+        // 三个按钮固定一行（12-31 用户：外语界面排版和中文不一致——以前英/日文“翻译”被挤到上面单独一行）；字长了先缩小，再不行按钮里折两行
         confirmButton = {
-            TextButton(onClick = { onSend(side, text.trim()) }, enabled = text.isNotBlank()) {
-                Text(tr("翻译"), fontWeight = FontWeight.SemiBold)
-            }
-        },
-        dismissButton = {
-            Row {
+            // 三个按钮按字的长短分宽度，放不下时一起缩小（字一样大），再不行折两行
+            val labels = listOf(tr("粘贴"), tr("取消"), tr("翻译"))
+            val px = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
+            val bw = rememberTextWidths(labels, androidx.compose.material3.MaterialTheme.typography.labelLarge.fontSize)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     val clip = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
                     if (!clip.isNullOrBlank()) changed(if (text.isBlank()) clip else text + clip)
-                }) {
+                }, Modifier.weight(bw[0] + px + px * 0.85f, fill = false)) {
                     Icon(Icons.Filled.ContentPaste, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(tr("粘贴"))
+                    FitText(tr("粘贴"), wrapLines = 2, textAlign = TextAlign.Center)
                 }
-                TextButton(onClick = onDismiss) { Text(tr("取消")) }
+                Spacer(Modifier.weight(0.01f))
+                TextButton(onClick = onDismiss, Modifier.weight(bw[1] + px, fill = false)) { FitText(tr("取消"), wrapLines = 2, textAlign = TextAlign.Center) }
+                TextButton(onClick = { onSend(side, text.trim()) }, Modifier.weight(bw[2] + px, fill = false), enabled = text.isNotBlank()) {
+                    FitText(tr("翻译"), fontWeight = FontWeight.SemiBold, wrapLines = 2, textAlign = TextAlign.Center)
+                }
             }
         },
     )
 }
 
 @Composable
-private fun SideChip(label: String, selected: Boolean, accent: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
-    Text(
-        label, fontSize = AppType.caption, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-        color = if (selected) accent else AppColors.TextDim,
-        modifier = Modifier.clip(RoundedCornerShape(50))
+private fun SideChip(label: String, selected: Boolean, accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    // 一行放不下先缩小字（最多到 0.8 倍），还放不下才折成两行，不截断（12-31 俄语“Я говорю: Китайский”缩得太小看不清）
+    Box(
+        modifier.clip(RoundedCornerShape(50))
             .background(if (selected) accent.copy(alpha = 0.14f) else AppColors.Surface)
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
-    )
+    ) {
+        FitText(label, fontSize = AppType.caption, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) accent else AppColors.TextDim, minScale = 0.8f, wrapLines = 2, textAlign = TextAlign.Center)
+    }
 }
 
 // ============================== F3 常用句 ==============================
@@ -244,6 +260,10 @@ internal fun PhrasebookDialog(
     onSpeak: (text: String, lang: Lang) -> Unit = onReplayHistory,
     /** 自己加的句子翻成对方语言（离线翻译模型；空串=没翻出来） */
     onTranslate: (suspend (text: String, from: Lang, to: Lang) -> String)? = null,
+    /** 亲密模式开着才显示亲密类场景（调情/亲密/事后） */
+    intimate: Boolean = false,
+    /** 设置里“我的性别”选了女：用女性说话人版本（泰语 ค่ะ、阴性词尾、约会类对方换男性） */
+    female: Boolean = false,
 ) {
     val context = LocalContext.current
     var mine by remember { mutableStateOf(Phrasebook.customs(context)) }
@@ -261,13 +281,26 @@ internal fun PhrasebookDialog(
             mine = Phrasebook.customs(context)
         }
     }
-    val cats = remember { runCatching { Phrasebook.categories(context) }.getOrDefault(emptyList()) }
+    // 句库 2700 多句（约 2MB），放到后台读，打开时不卡界面；读过一次就缓存
+    val allCats by produceState(initialValue = emptyList<PhraseCategory>()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { Phrasebook.categories(context) }.getOrDefault(emptyList())
+        }
+    }
+    val cats = remember(allCats, intimate) { Phrasebook.visible(allCats, intimate) }
     var favs by remember { mutableStateOf(Phrasebook.favorites(context)) }
     val historyFavs by produceState(initialValue = emptyList<com.offlinetranslator.app.history.SearchHit>()) {
         // M6：记录页上了锁、还没解锁时，记录里的收藏也不在常用句里露出来
         value = if (com.offlinetranslator.app.core.IntimatePrivacy.historyHidden) emptyList() else runCatching { history.favorites() }.getOrDefault(emptyList())
     }
-    var tab by remember { mutableStateOf(if (favs.isNotEmpty()) TAB_FAV else cats.firstOrNull()?.id.orEmpty()) }
+    // 场景模式（12-31）选了场景：常用句直接打开那个场景（没选场景时有收藏先停在收藏）
+    val scene = remember { com.offlinetranslator.app.core.Settings(context).sceneMode }
+    var tab by remember { mutableStateOf(if (favs.isNotEmpty() && scene.isEmpty()) TAB_FAV else "") }
+    // 句库读好后，没选过场景就停在场景模式那个场景或第一个场景；当前场景被隐藏了（关了亲密模式）也回到第一个
+    LaunchedEffect(cats) {
+        if (cats.isNotEmpty() && tab != TAB_FAV && tab != TAB_MINE && cats.none { it.id == tab })
+            tab = cats.firstOrNull { scene.isNotEmpty() && it.id == scene }?.id ?: cats.first().id
+    }
     var query by remember { mutableStateOf("") }
 
     if (adding) AddPhraseDialog(
@@ -306,7 +339,7 @@ internal fun PhrasebookDialog(
                 ) {
                     SideChip(tr("★ 收藏"), tab == TAB_FAV, AppColors.Me) { tab = TAB_FAV }
                     SideChip(tr("我的"), tab == TAB_MINE, AppColors.Me) { tab = TAB_MINE }
-                    cats.forEach { c -> SideChip(tr(c.name), tab == c.id, AppColors.Me) { tab = c.id } }
+                    cats.forEach { c -> SideChip(if (c.names.isEmpty()) tr(c.name) else c.label(com.offlinetranslator.app.i18n.L10n.lang), tab == c.id, AppColors.Me) { tab = c.id } }
                 }
             }
             val list: List<Phrase> = when {
@@ -326,13 +359,15 @@ internal fun PhrasebookDialog(
                 items(list, key = { it.id }) { p ->
                     val custom = p.id.startsWith(Phrasebook.CUSTOM_PREFIX)
                     val ready = p.has(partnerLang) || !custom
+                    val mineText = p.text(myLang, female)
+                    val theirText = p.text(partnerLang, female)
                     PhraseRow(
-                        mine = p.text(myLang),
-                        theirs = if (ready) p.text(partnerLang) else if (p.id in translating) tr("正在翻译…") else tr("还没翻译（翻译模型下载好后自动翻）"),
+                        mine = mineText,
+                        theirs = if (ready) theirText else if (p.id in translating) tr("正在翻译…") else tr("还没翻译（翻译模型下载好后自动翻）"),
                         favorite = p.id in favs,
-                        onClick = { if (ready) onPick(p.text(myLang), p.text(partnerLang)) },
+                        onClick = { if (ready) onPick(mineText, theirText) },
                         onStar = if (custom) null else ({ Phrasebook.toggleFavorite(context, p.id); favs = Phrasebook.favorites(context) }),
-                        onSpeak = { if (ready) onSpeak(p.text(partnerLang), partnerLang) },
+                        onSpeak = { if (ready) onSpeak(theirText, partnerLang) },
                         onDelete = if (custom) ({ Phrasebook.removeCustom(context, p.id); mine = Phrasebook.customs(context) }) else null,
                     )
                 }
@@ -430,14 +465,14 @@ private fun AddPhraseDialog(onSave: (String) -> Unit, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             )
         },
-        confirmButton = { TextButton(onClick = { onSave(text.trim()) }, enabled = text.isNotBlank()) { Text(tr("保存")) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消")) } },
+        confirmButton = { TextButton(onClick = { onSave(text.trim()) }, enabled = text.isNotBlank()) { FitText(tr("保存")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { FitText(tr("取消")) } },
     )
 }
 
 // ============================== F7 对话摘要 ==============================
 
-/** 对话摘要（联网）：几条中文要点，能复制。没开联网增强时说明怎么开。 */
+/** 对话摘要：有网且开了联网增强时用联网大模型写几条要点；否则（或联网失败）离线挑出要紧的原话，能复制。 */
 @Composable
 internal fun SummaryDialog(controller: com.offlinetranslator.app.core.ConversationController, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -446,9 +481,13 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
     var result by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
-        if (!can || empty) return@LaunchedEffect
+        if (empty) return@LaunchedEffect
+        fun offline(note: String?) = runCatching { controller.summarizeOffline() }
+            .onSuccess { result = if (note == null) it else note + "\n\n" + it }
+            .onFailure { error = tr("没总结成功：") + (it.message ?: tr("请再试一次")) }
+        if (!can) { offline(null); return@LaunchedEffect }
         try { result = controller.summarize() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
-            error = tr("没总结成功：") + (e.message ?: tr("请再试一次"))
+            offline(tr("联网总结没成功，先给你离线挑的要点："))
         }
     }
     AlertDialog(
@@ -459,7 +498,6 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
         text = {
             val msg = when {
                 empty -> tr("还没有对话内容。")
-                !can -> tr("对话摘要要用联网大模型：到“设置 → 联网增强”打开并填好密钥，有网时就能用。离线摘要需要另加通用模型，以后再做。")
                 error != null -> error!!
                 result == null -> tr("正在总结…")
                 else -> result!!
@@ -471,7 +509,7 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(tr("关闭")) }
+            TextButton(onClick = onDismiss) { FitText(tr("关闭")) }
         },
         dismissButton = {
             if (result != null) TextButton(onClick = {

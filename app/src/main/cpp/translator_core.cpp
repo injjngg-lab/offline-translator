@@ -138,6 +138,7 @@ TranslatorEngine::~TranslatorEngine() {
     }
     for (auto *b : bs) b->detach_draft();
     std::lock_guard<std::mutex> lock(mu_);
+    if (ctx_b_) llama_free(ctx_b_);
     if (ctx_) llama_free(ctx_);
     if (model_) llama_model_free(model_);
 }
@@ -467,6 +468,173 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     llama_batch_ext_free(batch);
     llama_sampler_free(smpl);
     return out.substr(0, complete_utf8_prefix(out));
+}
+
+void TranslatorEngine::release_batch() {
+    std::lock_guard<std::mutex> lock(mu_);
+    if (ctx_b_) { llama_free(ctx_b_); ctx_b_ = nullptr; }
+    ctx_b_failed_ = false;
+}
+
+std::vector<std::string> TranslatorEngine::generate_batch(const std::vector<std::string> &user_prompts, int max_tokens,
+                                                         const std::function<void(int, const std::string &)> &on_done) {
+    std::vector<std::string> outs(user_prompts.size());
+    if (!ctx_ || user_prompts.empty()) return outs;
+    std::unique_lock<std::mutex> lock(mu_);
+    cancel_ = false;
+    constexpr int kCtxB = 2048;
+    if (!ctx_b_ && !ctx_b_failed_) {
+        llama_context_params cp = llama_context_default_params();
+        cp.n_ctx = kCtxB;
+        cp.n_batch = kCtxB;
+        cp.n_threads = n_threads_;
+        cp.n_threads_batch = n_threads_batch_;
+        cp.n_seq_max = kBatch;
+        cp.kv_unified = true;
+        ctx_b_ = llama_init_from_model(model_, cp);
+        if (!ctx_b_) { LOGE("failed to create batch context"); ctx_b_failed_ = true; }
+    }
+    struct Seq {
+        int idx = -1;                  // 第几句
+        std::vector<llama_token> toks; // 提示词
+        llama_sampler *smpl = nullptr;
+        int n_pos = 0, n_gen = 0, out_i = -1;
+        llama_token last = 0;
+        bool done = false;
+        std::string out;
+    };
+    auto make_sampler = [&] {
+        llama_sampler *smpl = llama_sampler_chain_init(llama_sampler_chain_default_params());
+        llama_sampler_chain_add(smpl, llama_sampler_init_penalties(llama_vocab_n_tokens(vocab_), 64, 1.05f, 0.0f, 0.0f));
+        if (temp_ <= 0.0f) {
+            llama_sampler_chain_add(smpl, llama_sampler_init_greedy());
+        } else {
+            llama_sampler_chain_add(smpl, llama_sampler_init_top_k(top_k_));
+            llama_sampler_chain_add(smpl, llama_sampler_init_top_p(top_p_, 1));
+            llama_sampler_chain_add(smpl, llama_sampler_init_temp(temp_));
+            llama_sampler_chain_add(smpl, llama_sampler_init_dist(1234));
+        }
+        return smpl;
+    };
+    // 没有批量上下文（建不出来）：逐句翻，结果一样只是慢
+    auto one_by_one = [&](std::vector<size_t> idx) {
+        lock.unlock();
+        for (size_t i : idx) {
+            if (cancel_) break;
+            outs[i] = generate_tokens(user_prompts[i], max_tokens, nullptr);
+            if (on_done) on_done((int) i, outs[i]);
+        }
+    };
+    auto rest_from = [&](size_t from) { std::vector<size_t> v; for (size_t i = from; i < user_prompts.size(); ++i) v.push_back(i); return v; };
+    if (!ctx_b_) { one_by_one(rest_from(0)); return outs; }
+    llama_memory_t mem = llama_get_memory(ctx_b_);
+    llama_batch_ext *batch = llama_batch_ext_init(ctx_b_);
+    size_t next = 0;
+    while (next < user_prompts.size() && !cancel_) {
+        // 取下一组：最多 kBatch 句，提示词 + 最多生成的词元一起装得进 kCtxB
+        std::vector<Seq> seqs;
+        int need = 0;
+        while (next < user_prompts.size() && (int) seqs.size() < kBatch) {
+            const std::string prompt = formatted_prompt(user_prompts[next]);
+            const int n = -llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), nullptr, 0, true, true);
+            if (n <= 0 || n + max_tokens > n_ctx_) {  // 和 generate_tokens 同一上限：放不下的句子给空译文
+                LOGE("prompt too long: %d tokens", n);
+                if (on_done) on_done((int) next, "");
+                ++next;
+                continue;
+            }
+            if (!seqs.empty() && need + n + max_tokens > kCtxB) break;
+            Seq q;
+            q.idx = (int) next++;
+            q.toks.resize(n);
+            llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), q.toks.data(), n, true, true);
+            need += n + max_tokens;
+            seqs.push_back(std::move(q));
+        }
+        if (seqs.empty()) continue;
+        llama_memory_clear(mem, true);
+        // 一次读完各句提示词：每句最后一个词元要 logits
+        llama_batch_ext_clear(batch);
+        for (int s = 0; s < (int) seqs.size(); ++s) {
+            Seq &q = seqs[s];
+            q.smpl = make_sampler();
+            for (int i = 0; i < (int) q.toks.size(); ++i) {
+                const int32_t bi = llama_batch_ext_add_token(batch, s, q.toks[i]);
+                const llama_pos pos = i;
+                llama_batch_ext_set_pos(batch, bi, &pos);
+                if (i + 1 == (int) q.toks.size()) { llama_batch_ext_set_output_logits(batch, bi, true); q.out_i = bi; }
+            }
+            q.n_pos = (int) q.toks.size();
+        }
+        bool failed = false;
+        for (int step = 0; step <= max_tokens && !cancel_; ++step) {
+            if (process(ctx_b_, batch)) { LOGE("batch decode failed"); failed = true; break; }
+            int alive = 0;
+            for (auto &q : seqs) {
+                if (q.done) continue;
+                llama_token tok = llama_sampler_sample(q.smpl, ctx_b_, q.out_i);
+                if (q.n_gen == 0 && llama_vocab_is_eog(vocab_, tok)) {
+                    // 同 first_non_eog：第一个词元就是结束符时取概率最高的非结束符
+                    const float *lg = llama_get_logits_ith(ctx_b_, q.out_i);
+                    if (lg) {
+                        const int nv = llama_vocab_n_tokens(vocab_);
+                        float bv = 0; bool have = false;
+                        for (llama_token t = 0; t < nv; ++t) {
+                            if (llama_vocab_is_eog(vocab_, t) || llama_vocab_is_control(vocab_, t)) continue;
+                            if (!have || lg[t] > bv) { bv = lg[t]; tok = t; have = true; }
+                        }
+                    }
+                }
+                q.n_gen++;
+                if (llama_vocab_is_eog(vocab_, tok) || q.n_gen > max_tokens) { q.done = true; continue; }
+                char buf[256];
+                int n = llama_token_to_piece(vocab_, tok, buf, sizeof(buf), 0, false);
+                if (n > 0) q.out.append(buf, n);
+                q.last = tok;
+                alive++;
+            }
+            // 翻完的句子马上回调（界面先显示），并把它占的缓存腾出来
+            for (auto &q : seqs) {
+                if (q.done && q.smpl) {
+                    llama_sampler_free(q.smpl);
+                    q.smpl = nullptr;
+                    outs[q.idx] = q.out.substr(0, complete_utf8_prefix(q.out));
+                    if (on_done) on_done(q.idx, outs[q.idx]);
+                }
+            }
+            if (alive == 0) break;
+            llama_batch_ext_clear(batch);
+            for (int s = 0; s < (int) seqs.size(); ++s) {
+                Seq &q = seqs[s];
+                if (q.done) continue;
+                const int32_t bi = llama_batch_ext_add_token(batch, s, q.last);
+                const llama_pos pos = q.n_pos++;
+                llama_batch_ext_set_pos(batch, bi, &pos);
+                llama_batch_ext_set_output_logits(batch, bi, true);
+                q.out_i = bi;
+            }
+        }
+        std::vector<size_t> redo;
+        for (auto &q : seqs) {
+            if (!q.smpl) continue;
+            llama_sampler_free(q.smpl);
+            q.smpl = nullptr;
+            outs[q.idx] = q.out.substr(0, complete_utf8_prefix(q.out));
+            if (failed) redo.push_back((size_t) q.idx);
+            else if (on_done) on_done(q.idx, outs[q.idx]);
+        }
+        if (failed) {
+            // 批量算出错：这组没翻完的和剩下的逐句翻
+            llama_memory_clear(mem, true);
+            llama_batch_ext_free(batch);
+            for (size_t i : rest_from(next)) redo.push_back(i);
+            one_by_one(redo);
+            return outs;
+        }
+    }
+    llama_memory_clear(mem, true);
+    llama_batch_ext_free(batch);
+    return outs;
 }
 
 // 投机解码（贪心）：

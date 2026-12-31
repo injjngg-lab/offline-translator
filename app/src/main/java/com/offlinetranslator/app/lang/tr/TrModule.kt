@@ -31,4 +31,13 @@ object TrModule : LangModule {
     /** 朗读用 App 已有的 Supertonic 3（土耳其语回听 10.8%），数字先写成读法 */
     override fun ttsPack() = ModelCatalog.TTS_SUPERTONIC
     override fun ttsText(text: String) = TrSpoken.verbalize(text)
+
+    /** 打字猜语言（core/TextLang）：土耳其语常用小词（几种语言共有的词两边都算、互相抵掉） */
+    override val guessWords: Set<String> = setOf(
+        "bir", "ve", "bu", "şu", "ne", "evet", "hayır", "teşekkür", "teşekkürler", "ederim", "lütfen", "nerede", "kaç", "merhaba",
+        "nasıl", "iyi", "çok", "var", "yok", "mi", "mı", "mu", "mü", "ben", "sen", "biz", "siz", "için", "ile", "ama", "değil",
+        "burada", "şimdi", "tamam", "affedersiniz", "günaydın", "hoşça", "kal", "istiyorum", "lira", "tuvalet", "nedir", "olur",
+    )
+    /** 只有土耳其语才用的字母（有就 +2） */
+    override val guessMarks: Regex? = Regex("[ğĞışŞİ]")
 }

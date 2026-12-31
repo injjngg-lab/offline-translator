@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">آف لائن مترجم</string>
+    <string name="widget_description">دبا کر گفتگو شروع کریں، لکھ کر ترجمہ کریں یا عام جملے کھولیں</string>
+    <string name="tile_label">گفتگو کا ترجمہ</string>
+    <string name="process_text_label">آف لائن ترجمہ</string>
+    <string name="shortcut_listen">گفتگو شروع کریں</string>
+    <string name="shortcut_listen_long">کھلتے ہی سننا شروع</string>
+    <string name="shortcut_type">لکھ کر ترجمہ</string>
+    <string name="shortcut_type_long">متن لکھ کر یا پیسٹ کر کے ترجمہ</string>
+    <string name="shortcut_phrases">عام جملے</string>
+    <string name="shortcut_phrases_long">عام جملے کھولیں</string>
+    <string name="widget_listen">گفتگو شروع کریں</string>
+    <string name="widget_type">لکھیں</string>
+    <string name="share_av_label">آڈیو/ویڈیو ترجمہ</string>
+</resources>

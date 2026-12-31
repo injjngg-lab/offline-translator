@@ -11,13 +11,32 @@ import org.json.JSONObject
  * 不经过识别和翻译模型，一点就出、一定对、离线可用；收藏的句子记在本机。
  * 12-22 用户“常用句子太少”“一定要地道”：扩到 20 个场景 555 句（逐语言母语口吻审校），
  * 并可以自己添加常用句（“我的”页，存本机，翻好的说法也存下来，下次一点就念）。
+ * 12-31 用户“常用语场景和内容根本不够，要全”“按照使用频率排序，要地道，别忘了亲密场景”：扩到 31 个场景 2707 句，
+ * 寒暄、餐馆、打车、公交地铁、问路、机场、飞机上、入境放前面，每个场景内最常说的在前；亲密三个场景只在亲密模式显示。
+ * 每句带固定编号 _id（旧句沿用原来的“场景-序号”），以后增删排序不影响已收藏的句子。
  */
 data class Phrase(val id: String, val texts: Map<String, String>) {
-    fun text(lang: Lang): String = texts[lang.code] ?: texts["zh"] ?: texts.values.firstOrNull().orEmpty()
+    /**
+     * female = 用户在设置里“我的性别”选了女：有“<语言码>@f”（女性说话人版：泰语 ค่ะ、俄法西等词尾变阴性、
+     * 约会类场景对方换成男性）就用它，没有就是男女同一句。
+     */
+    fun text(lang: Lang, female: Boolean = false): String =
+        (if (female) texts["${lang.code}$FEMALE"]?.takeIf { it.isNotBlank() } else null)
+            ?: texts[lang.code] ?: texts["zh"] ?: texts.values.firstOrNull().orEmpty()
     fun has(lang: Lang): Boolean = !texts[lang.code].isNullOrBlank()
 }
 
-data class PhraseCategory(val id: String, val name: String, val items: List<Phrase>)
+/** adult = 亲密类场景（调情/亲密/事后），只在亲密模式打开时显示 */
+data class PhraseCategory(
+    val id: String, val name: String, val items: List<Phrase>, val adult: Boolean = false,
+    /** 场景名的各界面语言说法（语言码 → 名称）；没有时界面用 tr(name) */
+    val names: Map<String, String> = emptyMap(),
+) {
+    fun label(ui: Lang): String = names[ui.code]?.takeIf { it.isNotBlank() } ?: name
+}
+
+/** 女性说话人版本的键后缀（"th@f"） */
+const val FEMALE = "@f"
 
 object Phrasebook {
     @Volatile private var cached: List<PhraseCategory>? = null
@@ -36,14 +55,22 @@ object Phrasebook {
             val arr = c.getJSONArray("items")
             PhraseCategory(id, c.getString("name"), (0 until arr.length()).map { j ->
                 val o = arr.getJSONObject(j)
-                Phrase("$id-$j", o.keys().asSequence().associateWith { o.getString(it) })
-            })
+                // _id：固定编号（收藏按它记）；没有时退回旧的“场景-序号”
+                val pid = o.optString("_id").ifBlank { "$id-$j" }
+                Phrase(pid, o.keys().asSequence().filterNot { it.startsWith("_") }.associateWith { o.getString(it) })
+            }, adult = c.optBoolean("adult", false), names = c.optJSONObject("names")?.let { n ->
+                n.keys().asSequence().associateWith { n.getString(it) }
+            }.orEmpty())
         }
     }
 
+    /** 亲密模式关着时不出现亲密类场景（场景标签、搜索、收藏里都不出现） */
+    fun visible(cats: List<PhraseCategory>, intimate: Boolean): List<PhraseCategory> =
+        if (intimate) cats else cats.filterNot { it.adult }
+
     /**
      * 12-31（用户问“几点有空位”为什么翻得不地道）：说的话和常用句一字不差（不计标点、空格、大小写）就直接用常用句的人工译文，
-     * 不交翻译模型（小模型把“买单”翻成 Pay、“借过”翻成 I'm borrowing it）。亲密场景的句子只在成人语境用。
+     * 不交翻译模型（小模型把“买单”翻成 Pay、“借过”翻成 I'm borrowing it）。亲密类场景（PhraseCategory.adult）的句子只在成人语境用。
      * 与 tests/adult_dialogue/app_route.py 的 phrase_exact 一致。
      */
     fun norm(s: String): String = buildString {
@@ -53,8 +80,6 @@ object Phrasebook {
                 t == Character.COMBINING_SPACING_MARK.toInt() || t == Character.ENCLOSING_MARK.toInt()) append(ch)
         }
     }
-
-    const val ADULT_CATEGORY = "intimate"
 
     @Volatile private var exactIndex: Pair<List<PhraseCategory>, Map<String, Pair<Phrase, Boolean>>>? = null
 
@@ -66,7 +91,7 @@ object Phrasebook {
             val m = HashMap<String, Pair<Phrase, Boolean>>()
             for (c in cats) for (p in c.items) for ((lang, t) in p.texts) {
                 val k = "$lang:" + norm(t)
-                if (t.isNotBlank() && k !in m) m[k] = p to (c.id == ADULT_CATEGORY)
+                if (t.isNotBlank() && !lang.contains('@') && k !in m) m[k] = p to c.adult
             }
             exactIndex = cats to m
             m

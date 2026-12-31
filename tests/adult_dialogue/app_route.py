@@ -74,9 +74,11 @@ def phrase_exact(text, src, tgt, adult):
         for c in json.loads(PHRASES.read_text(encoding="utf-8"))["categories"]:
             for p in c["items"]:
                 for lang, t in p.items():
+                    if lang.startswith("_") or "@" in lang:   # _id 编号、th@f 女性说话人版不当原文查
+                        continue
                     k = f"{lang}:{phrase_norm(t)}"
                     if t.strip() and k not in _PHRASE_IDX:
-                        _PHRASE_IDX[k] = (p, c["id"] == "intimate")
+                        _PHRASE_IDX[k] = (p, bool(c.get("adult")))
     key = phrase_norm(text)
     hit = _PHRASE_IDX.get(f"{src}:{key}") if key else None
     if not hit or (hit[1] and not adult):
@@ -255,9 +257,13 @@ class VnxRunner:
         return res, [ms] * n
 
 
-def finish(out, tgt):
-    """App ZhOut.finish：中文译文里的数字统一成阿拉伯数字（R87）；中文、日文译文半角标点换全角（D-001JP，CjkPunct）"""
+def finish(out, tgt, src=None):
+    """App ZhOut.finish：中文译文里的数字统一成阿拉伯数字（R87）；中文、日文译文半角标点换全角（D-001JP，CjkPunct）；
+    给了原文 src 时，原文句末有句号问号、译文丢了的补上（EndPunct）"""
     import cjk_punct
+    if src is not None:
+        import end_punct
+        out = end_punct.fix(src, out, tgt)
     if tgt != "zh":
         return cjk_punct.fix(out, tgt)
     import zh_numbers

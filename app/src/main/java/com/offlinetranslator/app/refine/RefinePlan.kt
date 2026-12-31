@@ -2,6 +2,7 @@ package com.offlinetranslator.app.refine
 
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.Side
+import com.offlinetranslator.app.history.HistoryExport
 import com.offlinetranslator.app.history.Session
 import kotlin.math.sqrt
 
@@ -153,4 +154,29 @@ object RefinePlan {
             append('\n')
         }
     }.trimEnd() + "\n"
+
+    /** 表格（CSV，Excel 可打开）：开始、结束（从录音开头算）、说话人、语言、原文、译文；带 BOM 让 Excel 认出 UTF-8 */
+    fun toCsv(r: RefinedRecord, name: (RefinedSpeaker) -> String, header: List<String>, failed: String): String = buildString {
+        append('\uFEFF')
+        append(header.joinToString(",") { HistoryExport.csv(it) }).append("\r\n")
+        val t0 = r.lines.firstOrNull()?.start ?: 0L
+        for (l in r.lines) {
+            val who = r.speaker(l.speaker)?.let(name).orEmpty()
+            append(listOf(clock(l.start - t0), clock(l.end - t0), who, l.lang.label, l.source, if (l.failed) failed else l.translation)
+                .joinToString(",") { HistoryExport.csv(it) }).append("\r\n")
+        }
+    }
+
+    /** 字幕（SRT）：用每行真实的起止时间（从录音开头算），译文在上、原文在下，配对话录音用 */
+    fun toSrt(r: RefinedRecord): String = buildString {
+        val t0 = r.lines.firstOrNull()?.start ?: 0L
+        var n = 0
+        for (l in r.lines) {
+            val a = (l.start - t0).coerceAtLeast(0)
+            val b = (l.end - t0).coerceAtLeast(a + 800)
+            append(++n).append('\n').append(HistoryExport.srtTime(a)).append(" --> ").append(HistoryExport.srtTime(b)).append('\n')
+            if (!l.failed && l.translation.isNotBlank()) append(l.translation.trim()).append('\n')
+            append(l.source.trim()).append("\n\n")
+        }
+    }
 }

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">مترجم گفت‌وگوی آفلاین</string>
+    <string name="widget_description">شروع گفت‌وگو، ترجمه متنی یا باز کردن عبارت‌ها با یک لمس</string>
+    <string name="tile_label">شروع ترجمه</string>
+    <string name="process_text_label">ترجمه آفلاین</string>
+    <string name="shortcut_listen">شروع گفت‌وگو</string>
+    <string name="shortcut_listen_long">باز کردن و شروع شنیدن</string>
+    <string name="shortcut_type">ترجمه متنی</string>
+    <string name="shortcut_type_long">تایپ یا جای‌گذاری متن برای ترجمه</string>
+    <string name="shortcut_phrases">عبارت‌ها</string>
+    <string name="shortcut_phrases_long">باز کردن عبارت‌ها</string>
+    <string name="widget_listen">شروع گفت‌وگو</string>
+    <string name="widget_type">تایپ</string>
+    <string name="share_av_label">ترجمه صدا/ویدیو</string>
+</resources>

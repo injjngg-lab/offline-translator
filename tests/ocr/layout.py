@@ -188,6 +188,51 @@ def fragments(blocks):
     return out
 
 
+JUNK_SCORE = 0.6
+JUNK_SCORE_SHORT = 0.75
+
+
+def junk(blocks, scores):
+    """认得没把握的块（↔ OcrLayout.junk）：各行平均把握 <0.6，或 <0.75 且字母不超过 2 个；价格块不算。返回块下标集合。"""
+    out = set()
+    for i, b in enumerate(blocks):
+        if b["price"] or not b["lines"]:
+            continue
+        m = sum(scores[k] if k < len(scores) else 1.0 for k in b["lines"]) / len(b["lines"])
+        letters = sum(1 for c in b["text"] if c.isalpha())
+        if m < JUNK_SCORE or (m < JUNK_SCORE_SHORT and letters <= 2):
+            out.add(i)
+    return out
+
+
+def in_target(text, src, tgt):
+    """原文已经是中文、译成中文时不用翻（↔ OcrLayout.inTarget）：原文不是中日文、汉字占字母六成以上"""
+    if tgt != "zh" or src in ("zh", "ja"):
+        return False
+    letters = sum(1 for c in text if c.isalpha())
+    if letters == 0:
+        return False
+    han = sum(1 for c in text if 0x4E00 <= ord(c) <= 0x9FFF or 0x3400 <= ord(c) <= 0x4DBF)
+    return han * 10 >= letters * 6
+
+
+def ink_blocks(blocks, lines):
+    """画译文底框用的块（↔ OcrCore.kt OcrLayout.inkBlocks）：框换成各行贴字四边形（line["ink"]，没有就用 quad）
+    在转正坐标里的外框；分块本身不变。"""
+    a = page_angle(lines)
+    ca, sa = math.cos(-a), math.sin(-a)
+    out = []
+    for b in blocks:
+        if not b["lines"]:
+            out.append(b)
+            continue
+        pts = [(x * ca - y * sa, x * sa + y * ca) for i in b["lines"] for x, y in (lines[i].get("ink") or lines[i]["quad"])]
+        nb = dict(b)
+        nb["box"] = [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+        out.append(nb)
+    return out
+
+
 def draw_boxes(blocks, skip=()):
     """在原图上盖译文用的框（转正后的坐标，和 box 同一坐标系，画的时候整体按 page_angle 转回去）。
     拍斜、检测框外扩会让相邻块的框互相压住：两两重叠时从重叠窄的那个方向的中线切开（上下叠就切上下，左右叠就切左右），

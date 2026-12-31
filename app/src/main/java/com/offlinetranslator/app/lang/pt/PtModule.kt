@@ -24,4 +24,23 @@ object PtModule : LangModule {
 
     /** Nano 给不出每个词的时刻，边说边出草稿和按意思切段另用快模型：葡语没有更快又不差的：FastConformer 日常口语 24.4% 对 Parakeet v3 19.7%，所以用和法德共用的 Parakeet v3 */
     override fun draftAsrPack() = ModelCatalog.ASR_PARAKEET_V3
+
+    /** 离线朗读：Supertonic 3 多语朗读（几种语言共用一份） */
+    override fun ttsPack() = com.offlinetranslator.app.model.ModelCatalog.TTS_SUPERTONIC
+
+    /** 打字猜语言（core/TextLang）：葡萄牙语常用小词（几种语言共有的词两边都算、互相抵掉） */
+    override val guessWords: Set<String> = setOf(
+        "o", "os", "as", "uma", "um", "e", "é", "está", "estou", "você", "obrigado", "obrigada", "por", "favor", "olá",
+        "onde", "como", "quanto", "quero", "posso", "tenho", "muito", "mas", "com", "para", "do", "da", "meu", "minha",
+        "eu", "não", "sim", "também", "aqui", "isso", "isto", "bom", "dia", "até", "tudo", "bem", "em", "na", "que",
+    )
+    /** 只有葡萄牙语才用的字母（有就 +2） */
+    override val guessMarks: Regex? = Regex("[ãõÃÕ]")
+    /** â ê ô：越南语、法语、葡萄牙语都用（另两种没有别的迹象时算越南语，见 TextLang） */
+    override val guessSharedMarks: Regex? = Regex("[âêôÂÊÔ]")
+
+    // ── 识别（第三批解耦，从 SpeechRecognizer / ModelCatalog 搬来） ──
+    /** SenseVoice 不认，自动模式靠 Whisper；标成这些近亲语种也算是这种语言说的 */
+    override val whisperLid get() = true
+    override val whisperNear: Set<String>? get() = setOf("pt", "gl", "es", "it")
 }

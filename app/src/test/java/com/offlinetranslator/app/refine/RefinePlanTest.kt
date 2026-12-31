@@ -99,6 +99,18 @@ class RefinePlanTest {
     }
 
     @Test
+    fun csvAndSrtUseLineTimes() {
+        val r = RefinedRecord("s", 0, 60_000, 1000, Lang.ZH, Lang.EN, true,
+            listOf(RefinedSpeaker(0, RefinedSpeaker.Role.ME), RefinedSpeaker(1, RefinedSpeaker.Role.OTHER, name = "Tom")),
+            listOf(RefinedLine(5_000, 7_000, 0, Lang.ZH, "你好，朋友", "Hello, friend"), RefinedLine(8_000, 8_200, 1, Lang.EN, "Hi", "", failed = true)))
+        val name = { s: RefinedSpeaker -> s.name ?: "我" }
+        val csv = RefinePlan.toCsv(r, name, listOf("开始", "结束", "说话人", "语言", "原文", "译文"), "（失败）")
+        assertEquals("\uFEFF开始,结束,说话人,语言,原文,译文\r\n00:00,00:02,我,${Lang.ZH.label},你好，朋友,\"Hello, friend\"\r\n00:03,00:03,Tom,${Lang.EN.label},Hi,（失败）\r\n", csv)
+        val srt = RefinePlan.toSrt(r)
+        assertEquals("1\n00:00:00,000 --> 00:00:02,000\nHello, friend\n你好，朋友\n\n2\n00:00:03,000 --> 00:00:03,800\nHi\n\n", srt)
+    }
+
+    @Test
     fun recordJsonRoundTrip() {
         val r = RefinedRecord("s-1", 5, 60_000, 1000, Lang.ZH, Lang.EN, false,
             listOf(RefinedSpeaker(0, RefinedSpeaker.Role.ME), RefinedSpeaker(1, RefinedSpeaker.Role.NUMBERED, 2, "小王")),

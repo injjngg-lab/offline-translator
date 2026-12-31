@@ -98,7 +98,7 @@ fun CrashDialog(report: String, onDismiss: () -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(tr("关闭"), color = AppColors.TextDim) }
+            TextButton(onClick = onDismiss) { FitText(tr("关闭"), color = AppColors.TextDim) }
         },
     )
 }

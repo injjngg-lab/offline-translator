@@ -51,6 +51,10 @@ docs/lang/<代码>.md                这种语言的选型、数字、坑（可�
 | `finishMt(out)` | 译文最后一道（整句、逐段都走） | 默认中文数字 + 中日全角标点；老挝换写泰文（原 ZhOut.finish） |
 | `formalityNote(formality)` | 中→本语言“口气”礼貌/随意加的提示 | 日、韩（原 formalityNote） |
 | `greeting` | 预热打分小模型的招呼 | 中日韩越泰老俄（原 WARM_SAMPLE） |
+| `asrPack(tier)` / `ttsPack()` | 识别主模型 / 离线朗读模型 | 全部语言（原 ModelCatalog.asrPackFor / ttsPackFor 的表，第三批） |
+| `senseVoiceLang` / `whisperLid` / `whisperAssist` / `whisperNear` | 自动模式谁判语种 | 中英日韩 SenseVoice；老挝印地马来阿俄西葡法德印尼菲 Whisper；越泰复核（原 SENSEVOICE_LANGS 等，第三批） |
+| `asrForeignChars` / `asrRawFix` / `asrPromptEcho` / `asrTidy` / `asrKeepCase` | 识别结果去外文、统一写法、去提示词残片、整理、不改大小写 | 中日韩泰老俄马来印地（原 SpeechRecognizer.cleanup / FOREIGN，第三批） |
+| `scriptRanges` / `resolveScript` / `guessWords` / `guessMarks` / `guessWordPattern` / `guessSureMarks` / `guessSharedMarks` | 打字猜语言 | 有独立字母的语言 + 拉丁字母 11 种（原 core/TextLang 的表，第三批） |
 
 **需要一个新的“按语言不同”的点时**：在 `LangModule` 里加一个带默认值的钩子，公共代码在那一处调用它，各语言模块按需覆盖。一个钩子一行，别把语言判断写回公共代码。
 
@@ -89,6 +93,6 @@ docs/lang/<代码>.md                这种语言的选型、数字、坑（可�
 
 ## 6. 检查和搬迁节奏
 
-- `python3 tests/acceptance/lang_coupling.py`：公共代码里 `Lang.XX` 引用逐文件计数，和 `docs/lang/coupling-baseline.json` 比，只许变少。现在验收流水线里是**提醒模式**（只打印、不拦），因为各语言线还有在途 PR；第一批搬迁合入后改成硬拦。搬完一批跑 `--update` 把基线改小。
-- 已有语言的分支（现在 449 处，大头在 SpeechRecognizer 109、Translators、TurnWindow、ModelCatalog）分批搬，每批先和正在改这些文件的语言线对好再动，搬一批“先检查→快测→完整测”，行为不变才合。
+- `python3 tests/acceptance/lang_coupling.py`：公共代码里 `Lang.XX` 引用逐文件计数，和 `docs/lang/coupling-baseline.json` 比，只许变少。12-31 第三批起验收流水线**硬拦**：公共文件里 `Lang.XX` 多一处就不过，要么写进语言模块的钩子，要么在提交说明写理由再 `--update --force`。搬完一批跑 `--update` 把基线改小。
+- 已有语言的分支（开工 449 处，第三批后 368 处，剩下大头在 SpeechRecognizer 的中英专门处理、Translators 的翻译路由）分批搬，每批先和正在改这些文件的语言线对好再动，搬一批“先检查→快测→完整测”，行为不变才合。
 - 各语言线从现在起：**新写的本语言代码直接放 `lang/<代码>/`**，经上面的钩子接入；实在要在公共文件里加分支（钩子还没有），在 PR 说明里写一句，搬迁时一并收走。

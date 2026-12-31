@@ -250,7 +250,10 @@ class LiveSpeechTimelineDeviceTest {
                     .format(total, firstSrc - 0.5, firstTr - 0.5, changes { it.src }, changes { it.tr }, gapSrc, gapTr,
                         at(0.5) { it.src }, finalSrc, at(0.5) { it.tr }, finalTr, doneAt - spokeFor))
                 assertTrue("说话期间屏幕上一直没有原文", firstSrc in 0.0..spokeFor)
-                assertTrue("开口 $firstSrc 秒才出原文（应当几秒内）", firstSrc - 0.5 <= 3.0)
+                val slow = (ref / when (name) { "en" -> 300.0; "zh" -> 450.0; else -> 1100.0 }).coerceAtLeast(1.0)
+                log("$name $way 机器快慢倍数 %.2f（参照 %d ms），时间门槛乘它".format(slow, ref))
+                // 开口出原文也按机器快慢折算（快机器不放宽，倍数最小 1）：慢机器（参照 743～792 ms）上同一份代码 9 秒多，快机器 1.7～3.3 秒
+                assertTrue("开口 $firstSrc 秒才出原文（机器慢 ${"%.2f".format(slow)} 倍，应当几秒内）", firstSrc - 0.5 <= slow * 3.0)
                 if (name == "ja" || !separateDraft) {
                     // 日语只记录、不卡时间（D-022L）：4 核模拟器上日语准确版（每次重识别 20 秒窗口）满负荷，同一份代码十几次实测
                     // 出译文 1.8～18 秒、原文最长不动 5.1～18 秒，云端机器快慢每次还差 15～35%，门槛放哪都会偶发红，还连累别的线合并。
@@ -262,8 +265,6 @@ class LiveSpeechTimelineDeviceTest {
                 // 按这台云端机器的快慢放宽时间门槛（12-28 查 72 次运行）：中文“原文最长没动”超 6 秒的 9 次里 5 次是参照 ≥750 ms 的慢机器
                 // （参照 <450 ms 的 9 次最长 4.7 秒）；英语“出译文”参照 ≤403 ms 时最长 5.1 秒，PR 208 碰上 479 ms 的机器到了 7.0 秒。
                 // 门槛按普通机器定（英 300、中 450 ms），机器慢多少倍门槛放宽多少倍，快机器不收紧
-                val slow = (ref / when (name) { "en" -> 300.0; "zh" -> 450.0; else -> 1100.0 }).coerceAtLeast(1.0)
-                log("$name $way 机器快慢倍数 %.2f（参照 %d ms），时间门槛乘它".format(slow, ref))
                 assertTrue("开口 $firstTr 秒才出译文（机器慢 ${"%.2f".format(slow)} 倍）", firstTr in 0.0..spokeFor && firstTr - 0.5 <= slow * when (name) { "en" -> 7.0; "zh" -> 9.0; else -> 20.0 })   /* R72：默认只出说完的小半句的译文，第一句译文要等第一个小半句说完，比淡色字晚 */   // 日语：模拟器忙时实测到过 15.4 秒（别的线没动对话页的 PR 上），门槛放在波动之外
                 // 日语在云端模拟器上还达不到目标（6 次实测 5.1～10.6 秒，另试两份模型并行反而 18.7 秒）：模拟器 4 个核，日语准确版每次重识别
                 // 20 秒窗口（比 10 秒准 1 个点，不减），算力不够，草稿和准确版互相拖。这里先卡住不许比现在更差，

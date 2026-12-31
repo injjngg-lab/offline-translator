@@ -39,19 +39,71 @@ class PhrasebookTest {
     }
 
     @Test fun enoughScenesAndPhrases() {
-        // 12-22 用户“常用句子太少了”：扩到 20 个场景 500+ 句，交通/住宿/餐厅/购物/医疗/问路/社交/约会/亲密都要有
-        val ids = cats.map { it.id }.toSet()
-        for (need in listOf("greet", "smalltalk", "direction", "taxi", "transit", "airport", "sights", "food", "hotel", "shop",
-            "money", "phone", "medical", "help", "police", "beauty", "work", "date", "bar", "intimate")) {
+        // 12-22 用户“常用句子太少了”；12-31 用户“常用语场景和内容根本不够，要全，餐馆，交通，问路，机场登机，飞机上，寒暄之类的放前面”
+        // “几十句也不够，按照使用频率排序，要地道，别忘了亲密场景”：31 个场景 2700 句左右
+        val ids = cats.map { it.id }
+        assertEquals("常用场景放最前面", listOf("greet", "food", "taxi", "transit", "direction", "airport", "plane", "arrival"), ids.take(8))
+        for (need in listOf("hotel", "shop", "pay", "smalltalk", "sights", "cafe", "market", "delivery", "car", "medical", "pharmacy",
+            "help", "police", "phone", "money", "beauty", "work", "rent", "date", "bar", "flirt", "intimate", "aftercare")) {
             assertTrue("缺场景 $need", need in ids)
         }
         val all = cats.flatMap { it.items }
-        assertTrue("至少 500 句（现在 ${all.size}）", all.size >= 500)
-        for (c in cats) assertTrue("${c.name} 至少 15 句", c.items.size >= 15)
-        val zh = all.map { it.texts["zh"].orEmpty().replace(Regex("[\\p{P}\\s]"), "") }
-        // 餐厅和购物都要问“可以刷卡吗”，两边都留
-        val dup = zh.groupBy { it }.filterValues { it.size > 1 }.keys - setOf("可以刷卡吗")
-        assertTrue("跨场景中文原句重复：$dup", dup.isEmpty())
+        assertTrue("至少 2500 句（现在 ${all.size}）", all.size >= 2500)
+        for (c in cats) assertTrue("${c.name} 至少 40 句（现在 ${c.items.size}）", c.items.size >= 40)
+        for (c in cats.take(8)) assertTrue("${c.name} 是最常用场景，至少 80 句（现在 ${c.items.size}）", c.items.size >= 80)
+        // 同一句话可以出现在几个场景（餐馆、购物、咖啡店都会问“可以刷卡吗”），但同一场景内不重复（上面已查）
+    }
+
+    @Test fun phraseIdsStableForFavorites() {
+        // 收藏按编号记：旧版 555 句的编号（场景-序号）都还在，扩充、重排、挪场景都不丢收藏
+        val ids = cats.flatMap { it.items }.map { it.id }.toSet()
+        val old = mapOf("greet" to 30, "smalltalk" to 28, "direction" to 30, "taxi" to 25, "transit" to 25, "airport" to 30, "sights" to 25,
+            "food" to 36, "hotel" to 31, "shop" to 31, "money" to 21, "phone" to 21, "medical" to 37, "help" to 26, "police" to 22,
+            "beauty" to 22, "work" to 25, "date" to 30, "bar" to 25, "intimate" to 35)
+        val missing = old.flatMap { (c, n) -> (0 until n).map { "$c-$it" } }.filterNot { it in ids }
+        assertTrue("旧编号丢了：$missing", missing.isEmpty())
+        // 没有 _id 的旧格式仍按“场景-序号”
+        val legacy = Phrasebook.parse("""{"categories":[{"id":"x","name":"x","items":[{"zh":"你好","en":"Hi"}]}]}""")
+        assertEquals("x-0", legacy[0].items[0].id)
+        assertTrue("_id 不算一种语言", "_id" !in cats[0].items[0].texts)
+    }
+
+    @Test fun intimateScenesOnlyInIntimateMode() {
+        // 非亲密模式下不能出现成人内容（12-21 用户：“非亲密模式下…普通句子不要进入成人向”）
+        val adult = cats.filter { it.adult }.map { it.id }.toSet()
+        assertEquals(setOf("flirt", "intimate", "aftercare"), adult)
+        val off = Phrasebook.visible(cats, intimate = false)
+        assertTrue(off.none { it.adult })
+        assertEquals(cats.size - 3, off.size)
+        assertTrue("关着时搜不到亲密句", Phrasebook.search(off, "戴套").isEmpty())
+        assertTrue("开着能搜到", Phrasebook.search(Phrasebook.visible(cats, intimate = true), "戴套").isNotEmpty())
+    }
+
+    @Test fun femaleSpeakerVersions() {
+        // 设置里“我的性别”选女时用女性说话人版本；没有女性版的句子男女同一句
+        val all = cats.flatMap { it.items }
+        val hello = all.first { it.id == "greet-0" }
+        assertEquals("สวัสดีครับ", hello.text(Lang.TH))
+        assertTrue("泰语女性版用 ค่ะ：${hello.text(Lang.TH, female = true)}", hello.text(Lang.TH, female = true).endsWith("ค่ะ"))
+        val thFemale = all.count { it.texts["th@f"] != null }
+        assertTrue("泰语礼貌句大多要有女性版（现在 $thFemale）", thFemale >= 2000)
+        assertTrue("女性版里不该还有 ครับ", all.none { it.texts["th@f"].orEmpty().contains("ครับ") })
+        // 约会：女性用户夸对方用对男性的说法
+        val pretty = all.first { it.id == "date-0" }
+        assertTrue(pretty.text(Lang.ES).contains("guapa") && pretty.text(Lang.ES, female = true).contains("guapo"))
+        // 没有女性版时退回同一句
+        val noVar = all.first { it.texts["ko@f"] == null }
+        assertEquals(noVar.text(Lang.KO), noVar.text(Lang.KO, female = true))
+        // 女性版只能是已知语言 + @f
+        val codes = Lang.entries.map { it.code }.toSet()
+        for (p in all) for (k in p.texts.keys) if (k.endsWith("@f")) assertTrue("${p.id} 多余的键 $k", k.removeSuffix("@f") in codes)
+    }
+
+    @Test fun sceneNamesInEveryLanguage() {
+        for (c in cats) for (l in Lang.entries) {
+            assertTrue("${c.id} 缺 ${l.code} 场景名", c.label(l).isNotBlank() && (l == Lang.ZH || c.names[l.code] != null))
+        }
+        assertEquals("寒暄问候", cats[0].label(Lang.ZH))
     }
 
     @Test fun customPhrasesRoundTrip() {
