@@ -201,13 +201,20 @@ fun rememberSharedScale(texts: List<String>, fontSize: TextUnit, fontWeight: Fon
         if (availPx <= 0f) return@remember 1f
         val style = base.copy(fontSize = fontSize, fontWeight = fontWeight)
         fun w(t: String) = m.measure(AnnotatedString(t), style, maxLines = 1).size.width.toFloat()
+        fun freeBreak(word: String) = word.any { Character.UnicodeScript.of(it.code) in FREE_BREAK_SCRIPTS }
         texts.minOfOrNull { t ->
             val total = w(t)
             if (total <= availPx) 1f else {
-                val longest = t.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { w(it) } ?: total
-                val need = maxOf(if (t.contains(' ')) longest else 0f, total / 2f) * 1.08f
+                // 只能在空格处折行；中日泰老这类不用空格的字随处可断，不算“长词”（俄文“Синхроперевод”这种一个长词不能拆）
+                val longest = t.split(' ').filter { it.isNotEmpty() && !freeBreak(it) }.maxOfOrNull { w(it) } ?: 0f
+                val need = maxOf(longest, total / 2f) * 1.08f
                 minOf(1f, availPx / need)
             }
         }?.coerceIn(minScale, 1f) ?: 1f
     }
 }
+
+private val FREE_BREAK_SCRIPTS = setOf(
+    Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA,
+    Character.UnicodeScript.THAI, Character.UnicodeScript.LAO, Character.UnicodeScript.KHMER, Character.UnicodeScript.MYANMAR,
+)
