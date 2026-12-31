@@ -1409,5 +1409,6 @@
  "打开嘈杂环境": "Bật chế độ ồn ào",
  "嘈杂环境已打开": "Đã bật chế độ ồn ào",
  "嘈杂环境已关闭": "Đã tắt chế độ ồn ào",
- "关：按每句吵不吵自动选，安静时更快。对话页底下的小图标也能一点切换": "Tắt: tự chọn theo độ ồn của từng câu, nhanh hơn khi yên tĩnh. Cũng có thể bật/tắt bằng biểu tượng nhỏ ở cuối trang hội thoại"
+ "关：按每句吵不吵自动选，安静时更快。对话页底下的小图标也能一点切换": "Tắt: tự chọn theo độ ồn của từng câu, nhanh hơn khi yên tĩnh. Cũng có thể bật/tắt bằng biểu tượng nhỏ ở cuối trang hội thoại",
+ "降噪模型（DPDFNet）": "Mô hình khử tiếng ồn (DPDFNet)"
 }

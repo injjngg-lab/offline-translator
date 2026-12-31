@@ -83,6 +83,12 @@ interface LangModule {
     fun noisyAsrPacks(tier: QualityTier): List<ModelPack> = emptyList()
 
     /**
+     * 嘈杂开关打开时，正式识别前对这一段做轻度降噪的强度（掩码指数，越小越轻；见 asr/NoisyDenoise），null = 不降噪（默认）。
+     * 只给实测过“吵时明显更准、外放/干净不更差”的语言填（D-001DN 12-31：越泰老日韩的识别模型吃降噪声反而更差，不填）。
+     */
+    fun noisyDenoise(tier: QualityTier): Float? = null
+
+    /**
      * 自动模式用 Whisper 判断语种时，Whisper 会给这种语言标的代码（自己的代码 + 常被标成的近亲语种，如乌尔都语常被标成 hi）；
      * null = 用公共表（SpeechRecognizer.whisperFamily / pickLangWhisper）。填了就表示 SenseVoice 不认这种语言、要靠 Whisper 判断，
      * 选了它会一起下载 Whisper 语种判断模型（ModelCatalog.WHISPER_LID_LANGS）。

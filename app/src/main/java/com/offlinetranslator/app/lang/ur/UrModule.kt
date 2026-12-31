@@ -21,6 +21,12 @@ object UrModule : LangModule {
     override fun asrPack(tier: QualityTier) = ModelCatalog.ASR_UR_IC
 
     /**
+     * 嘈杂开关打开时识别前轻度降噪（DPDFNet 掩码 0.2 次方，D-001DN）：乌尔都 每语料 100 句（放大后再降噪，和 App 一样）：嘈杂 38.7→33.2、远讲 34.6→29.0、耳语 46.5→43.0，外放/干净/小声持平（云端运行 52941970932 / 52968909659）。
+     * 0.3 次方外放 +2.3、0.5 次方 +6.7，所以取 0.2。
+     */
+    override fun noisyDenoise(tier: QualityTier): Float? = 0.2f
+
+    /**
      * Whisper 判语种：乌尔都语和印地语 Whisper 分不清（常标成 hi），也会标成旁遮普语、信德语。
      * 这一对里选的是乌尔都语时，这些代码都归乌尔都语（以前 Whisper 说 ur 一律当印地语，见 SpeechRecognizer.pickLangWhisper）。
      */
