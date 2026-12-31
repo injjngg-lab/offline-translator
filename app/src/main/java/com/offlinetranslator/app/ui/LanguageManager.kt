@@ -192,7 +192,7 @@ fun LanguageManager(controller: ConversationController) {
             title = { Text(tr("正在用移动数据")) },
             text = { Text(tr("这次要下载约 {0}，会用掉手机流量。连上 Wi‑Fi 再下更省钱。", mbText(mb)), fontSize = AppType.body) },
             confirmButton = {
-                TextButton(onClick = { askMetered = null; download(row) }) { Text(tr("用流量下载"), fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = { askMetered = null; download(row) }) { FitText(tr("用流量下载"), fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = {
                 TextButton(onClick = {
@@ -222,9 +222,9 @@ fun LanguageManager(controller: ConversationController) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = null; remove(row) }) { Text(tr("删除"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = { confirmDelete = null; remove(row) }) { FitText(tr("删除"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(tr("取消")) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { FitText(tr("取消")) } },
         )
     }
 }

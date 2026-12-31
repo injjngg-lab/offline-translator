@@ -368,7 +368,7 @@ fun SettingsScreen(
     Column(Modifier.fillMaxSize().background(AppColors.Background)) {
         ScreenHeader(if (page.isEmpty()) tr("设置") else settingsPageTitle(page), onBack = { back() }) {
             TextButton(onClick = { saveAll() }) {
-                Text(tr("完成"), fontSize = AppType.source, fontWeight = FontWeight.SemiBold, color = AppColors.Primary)
+                FitText(tr("完成"), Modifier.widthIn(max = 110.dp), fontSize = AppType.source, fontWeight = FontWeight.SemiBold, color = AppColors.Primary)
             }
         }
         AnimatedContent(
@@ -1378,7 +1378,7 @@ fun SettingsScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { voiceMenu = null }) { Text(tr("关闭")) } },
+            confirmButton = { TextButton(onClick = { voiceMenu = null }) { FitText(tr("关闭")) } },
         )
     }
 
@@ -1434,7 +1434,7 @@ fun SettingsScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { uiLangMenu = false }) { Text(tr("关闭")) } },
+            confirmButton = { TextButton(onClick = { uiLangMenu = false }) { FitText(tr("关闭")) } },
         )
     }
 
@@ -1460,7 +1460,7 @@ fun SettingsScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { bubbleMenu = false }) { Text(tr("关闭")) } },
+            confirmButton = { TextButton(onClick = { bubbleMenu = false }) { FitText(tr("关闭")) } },
         )
     }
 
@@ -1489,7 +1489,7 @@ fun SettingsScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { enAsrMenu = false }) { Text(tr("关闭")) } },
+            confirmButton = { TextButton(onClick = { enAsrMenu = false }) { FitText(tr("关闭")) } },
         )
     }
 
@@ -1516,7 +1516,7 @@ fun SettingsScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { ctxMenu = false }) { Text(tr("关闭")) } },
+            confirmButton = { TextButton(onClick = { ctxMenu = false }) { FitText(tr("关闭")) } },
         )
     }
 
@@ -1543,7 +1543,7 @@ fun SettingsScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { genderMenu = 0 }) { Text(tr("关闭")) } },
+            confirmButton = { TextButton(onClick = { genderMenu = 0 }) { FitText(tr("关闭")) } },
         )
     }
 
@@ -1572,7 +1572,7 @@ fun SettingsScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { genderMenu = 0 }) { Text(tr("关闭")) } },
+            confirmButton = { TextButton(onClick = { genderMenu = 0 }) { FitText(tr("关闭")) } },
         )
     }
 
@@ -1598,7 +1598,7 @@ fun SettingsScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { earSpeedMenu = false }) { Text(tr("关闭")) } },
+            confirmButton = { TextButton(onClick = { earSpeedMenu = false }) { FitText(tr("关闭")) } },
         )
     }
 
@@ -1677,7 +1677,7 @@ private fun ToolbarRow(item: BarItem, onUp: (() -> Unit)?, onDown: (() -> Unit)?
                 }
                 IconButton(onClick = onToggle) { Icon(Icons.Filled.RemoveCircleOutline, tr("从顶栏移除"), tint = AppColors.TextDim) }
             } else {
-                TextButton(onClick = onToggle) { Text(tr("添加")) }
+                TextButton(onClick = onToggle) { FitText(tr("添加")) }
             }
         }
     }
@@ -1816,7 +1816,7 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("好的")) } },
+        confirmButton = { TextButton(onClick = onDismiss) { FitText(tr("好的")) } },
     )
 }
 
@@ -1871,7 +1871,7 @@ private fun CaptionSettings(context: android.content.Context) {
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = { langMenu = false }) { Text(tr("关闭")) } },
+                confirmButton = { TextButton(onClick = { langMenu = false }) { FitText(tr("关闭")) } },
             )
         }
         RowDivider()
@@ -1914,7 +1914,7 @@ private fun CaptionSettings(context: android.content.Context) {
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = { dstMenu = false }) { Text(tr("关闭")) } },
+                confirmButton = { TextButton(onClick = { dstMenu = false }) { FitText(tr("关闭")) } },
             )
         }
         RowDivider()
@@ -1992,7 +1992,7 @@ private fun CaptionSettings(context: android.content.Context) {
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = { modeMenu = false }) { Text(tr("关闭")) } },
+                confirmButton = { TextButton(onClick = { modeMenu = false }) { FitText(tr("关闭")) } },
             )
         }
         RowDivider()
@@ -2039,7 +2039,7 @@ private fun CaptionSettings(context: android.content.Context) {
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = { paceMenu = false }) { Text(tr("关闭")) } },
+                confirmButton = { TextButton(onClick = { paceMenu = false }) { FitText(tr("关闭")) } },
             )
         }
     }
@@ -2101,7 +2101,7 @@ private fun ConvAudioRows(s: com.offlinetranslator.app.core.Settings) {
                     }
                 }) { Text(tr("删除"), color = AppColors.Danger) }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr("取消")) } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { FitText(tr("取消")) } },
         )
     }
 }

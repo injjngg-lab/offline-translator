@@ -751,7 +751,7 @@ private fun EditSourceDialog(message: Message, onConfirm: (String) -> Unit, onDi
                 enabled = text.isNotBlank() && text.trim() != message.source.trim(),
             ) { Text(tr("重新翻译"), fontWeight = FontWeight.SemiBold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { FitText(tr("取消")) } },
     )
 }
 
@@ -1115,6 +1115,7 @@ private fun ModeToggle(
     highlighted: Boolean,
     compact: Boolean,
     description: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val bg by animateColorAsState(
@@ -1126,7 +1127,7 @@ private fun ModeToggle(
         tween(AppMotion.ENTER_MS), label = "toggleFg",
     )
     Row(
-        Modifier.heightIn(min = 40.dp)
+        modifier.heightIn(min = 40.dp)
             .then(if (compact) Modifier.widthIn(min = 40.dp) else Modifier)
             .clip(RoundedCornerShape(50)).background(bg)
             .clickable(onClick = onClick)
@@ -1141,8 +1142,7 @@ private fun ModeToggle(
         Icon(icon, null, Modifier.size(18.dp), tint = fg)
         if (!compact) {
             Spacer(Modifier.width(4.dp))
-            Text(text, fontSize = AppType.caption, color = fg, fontWeight = FontWeight.SemiBold,
-                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            FitText(text, fontSize = AppType.caption, color = fg, fontWeight = FontWeight.SemiBold, minScale = 0.65f)
         }
     }
 }
@@ -1308,10 +1308,10 @@ private fun ListenLayout(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val toggles: @Composable () -> Unit = {
+            val toggles: @Composable (Modifier) -> Unit = { m ->
                 ModeToggle(
                     text = tr("耳机同传"), icon = Icons.Filled.Headphones,
-                    highlighted = earSet, compact = false,
+                    highlighted = earSet, compact = false, modifier = m,
                     description = when {
                         earSet && state.earInterp -> tr("耳机同传开：对方一边说，耳机里一边念译文，点按关闭")
                         earSet -> tr("耳机同传开：戴上耳机后自动边听边念，点按关闭")
@@ -1329,7 +1329,7 @@ private fun ListenLayout(
                     val speedName = earSpeedName(earSpeed)
                     ModeToggle(
                         text = speedName, icon = Icons.Filled.Speed,
-                        highlighted = earSpeed != 1.0f, compact = false,
+                        highlighted = earSpeed != 1.0f, compact = false, modifier = m,
                         description = tr("耳机语速：{0}，点按换一档（慢、正常、稍快、快）", speedName),
                         onClick = {
                             val all = com.offlinetranslator.app.core.EarPace.SPEEDS
@@ -1340,7 +1340,7 @@ private fun ListenLayout(
                     )
                     ModeToggle(
                         text = tr("自动加快"), icon = Icons.Filled.FastForward,
-                        highlighted = earAuto, compact = false,
+                        highlighted = earAuto, compact = false, modifier = m,
                         description = if (earAuto) tr("落后时自动念快一点（最快 1.5 倍，不删内容），点按关闭") else tr("一直按选的语速念，点按打开落后时自动加快"),
                         onClick = { earAuto = !earAuto; controller.setEarAuto(earAuto) },
                     )
@@ -1348,7 +1348,7 @@ private fun ListenLayout(
                 // 耳机同传生效时一直念，用不着“朗读开/不朗读”
                 if (!state.earInterp) ModeToggle(
                     text = if (speak) tr("朗读开") else tr("不朗读"), icon = Icons.AutoMirrored.Filled.VolumeUp,
-                    highlighted = speak, compact = false,
+                    highlighted = speak, compact = false, modifier = m,
                     description = if (speak) tr("旁听时朗读译文，点按关闭") else tr("旁听时不朗读译文，点按打开（适合戴耳机）"),
                     onClick = {
                         speak = !speak; controller.setListenSpeak(speak)
@@ -1356,13 +1356,13 @@ private fun ListenLayout(
                 )
                 ModeToggle(
                     text = tr("区分说话人"), icon = Icons.Filled.RecordVoiceOver,
-                    highlighted = diarize, compact = false,
+                    highlighted = diarize, compact = false, modifier = m,
                     description = if (diarize) tr("按声音区分说话人，点按关闭") else tr("不区分说话人，点按打开"),
                     onClick = { diarize = !diarize; settings.listenDiarize = diarize },
                 )
                 if (diarize) ModeToggle(
                     text = tr("最多{0}人", maxSpk), icon = Icons.Filled.People,
-                    highlighted = false, compact = false,
+                    highlighted = false, compact = false, modifier = m,
                     description = tr("区分说话人时最多分几个人，现在 {0} 人，点按换", maxSpk),
                     onClick = {
                         maxSpk = if (maxSpk >= 5) 2 else maxSpk + 1
@@ -1374,13 +1374,15 @@ private fun ListenLayout(
             if (short) Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) { toggles() }
-            // 四个开关一行放不下（窄屏、大字体、外语界面）就换行，不挤扁最后一个
+            ) { toggles(Modifier) }
+            // 每行固定最多三个（12-31 用户：外语界面排版和中文不一致——以前英文一行两个、中文一行三个）；
+            // 字长了胶囊里的字自动缩小，不改变分行
             else androidx.compose.foundation.layout.FlowRow(
                 Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) { toggles() }
+                maxItemsInEachRow = 3,
+            ) { toggles(Modifier.weight(1f, fill = false)) }
             val micState = when {
                 state.speaking -> MicState.SPEAKING
                 listening -> MicState.LISTENING
@@ -1719,7 +1721,8 @@ private fun SideMicPill(
                 Text(if (short) shortLangName(lang.nativeName) else lang.nativeName, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     onTextLayout = { if (!short && it.isLineEllipsized(0)) short = true })
-                Text(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), lineHeight = 15.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                // 和中文一样一行（12-31 用户：外语界面排版和中文不一致——越/日/德等以前折成两行，按钮变高）；放不下自动缩小
+                FitText(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), lineHeight = 15.sp, minScale = 0.65f)
             }
         }
         }
@@ -1940,6 +1943,7 @@ private fun CoachBubble(text: String, accent: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 8.dp)) {
         Text(
             text, color = Color.White, fontSize = AppType.body, fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,   // 外语提示折成两行时也和中文一样居中，不变成一整块靠左的字
             modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(accent)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         )

@@ -166,8 +166,8 @@ fun DiagUploadRows(context: Context, s: Settings, controller: ConversationContro
                 }
             },
             dismissButton = {
-                if (failed) TextButton(onClick = { send(shareOnly = true) }, enabled = !busy) { Text(tr("改用分享")) }
-                else TextButton(onClick = { dialog = false }, enabled = !busy) { Text(tr("取消")) }
+                if (failed) TextButton(onClick = { send(shareOnly = true) }, enabled = !busy) { FitText(tr("改用分享")) }
+                else TextButton(onClick = { dialog = false }, enabled = !busy) { FitText(tr("取消")) }
             },
         )
     }
@@ -241,7 +241,7 @@ private fun ClearDataRow(context: Context, controller: ConversationController, e
                     else Text(tr("清除"), color = AppColors.Danger)
                 }
             },
-            dismissButton = { TextButton(onClick = { ask = false }, enabled = !clearing) { Text(tr("取消")) } },
+            dismissButton = { TextButton(onClick = { ask = false }, enabled = !clearing) { FitText(tr("取消")) } },
         )
     }
 }
@@ -297,9 +297,9 @@ fun SelfTestRows(context: Context, s: Settings, controller: ConversationControll
             title = { Text(tr("开始一键自测？")) },
             text = { Text(tr("约 2 分钟。会清空当前对话页（已有记录照常保存），用内置录音你一句我一句地说，测完自动删掉这段测试记录。耗电数字拔掉充电器测才准。"), fontSize = AppType.body) },
             confirmButton = {
-                TextButton(onClick = { ask = false; com.offlinetranslator.app.diag.SelfTest.start(context, controller, s) }) { Text(tr("开始")) }
+                TextButton(onClick = { ask = false; com.offlinetranslator.app.diag.SelfTest.start(context, controller, s) }) { FitText(tr("开始")) }
             },
-            dismissButton = { TextButton(onClick = { ask = false }) { Text(tr("取消")) } },
+            dismissButton = { TextButton(onClick = { ask = false }) { FitText(tr("取消")) } },
         )
     }
 }

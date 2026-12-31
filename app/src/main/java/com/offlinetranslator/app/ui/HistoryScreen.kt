@@ -1005,10 +1005,10 @@ private fun ConfirmDialog(
         title = { Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
         text = { Text(message, fontSize = 14.sp, lineHeight = 21.sp, color = AppColors.TextDim) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirmText, color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
+            TextButton(onClick = onConfirm) { FitText(confirmText, color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(tr("取消"), color = MaterialTheme.colorScheme.onSurface) }
+            TextButton(onClick = onDismiss) { FitText(tr("取消"), color = MaterialTheme.colorScheme.onSurface) }
         },
     )
 }

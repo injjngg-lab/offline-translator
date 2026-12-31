@@ -151,7 +151,8 @@ fun ScreenHeader(title: String, onBack: () -> Unit, actions: @Composable () -> U
     ) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("返回")) }
         Spacer(Modifier.width(4.dp))
-        Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        // 标题和中文一样一行（12-31 外语界面排版检查：英文“Conversation & recording”以前折成两行）；放不下先缩小再省略
+        FitText(title, Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, minScale = 0.7f)
         actions()
     }
 }

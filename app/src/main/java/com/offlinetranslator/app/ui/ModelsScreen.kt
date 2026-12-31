@@ -298,9 +298,9 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             title = { Text(tr("正在用移动数据")) },
             text = { Text(tr("这次要下载约 {0}，会用掉手机流量。连上 Wi‑Fi 再下更省钱。", formatMb(mb)), fontSize = AppType.body) },
             confirmButton = {
-                TextButton(onClick = { askMetered = null; packs.forEach { start(it) } }) { Text(tr("用流量下载"), fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = { askMetered = null; packs.forEach { start(it) } }) { FitText(tr("用流量下载"), fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton(onClick = { askMetered = null }) { Text(tr("等连上 Wi‑Fi")) } },
+            dismissButton = { TextButton(onClick = { askMetered = null }) { FitText(tr("等连上 Wi‑Fi")) } },
         )
     }
 
@@ -326,7 +326,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     localRefresh++
                 }) { Text(tr("全部清理"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton(onClick = { confirmCleanup = false }) { Text(tr("取消")) } },
+            dismissButton = { TextButton(onClick = { confirmCleanup = false }) { FitText(tr("取消")) } },
         )
     }
 
@@ -364,7 +364,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     localRefresh++
                 }) { Text(if (pack.id in installedIds) tr("删除") else tr("清除"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(tr("取消")) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { FitText(tr("取消")) } },
         )
     }
 }
@@ -472,7 +472,7 @@ private fun OverviewCard(
                 ) {
                     Icon(Icons.Outlined.Download, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(tr("一键下载所需模型"), fontSize = AppType.source, fontWeight = FontWeight.SemiBold)
+                    FitText(tr("一键下载所需模型"), fontSize = AppType.source, fontWeight = FontWeight.SemiBold, minScale = 0.7f)
                 }
             }
             if (!allReady) {
@@ -714,7 +714,7 @@ private fun CleanupCard(count: Int, mb: Long, onClean: () -> Unit) {
                 Text(tr("有 {0} 个模型当前语言用不到", count), fontSize = AppType.body, fontWeight = FontWeight.SemiBold)
                 Text(tr("清理后可腾出约 {0}", formatMb(mb)), fontSize = AppType.caption, color = AppColors.TextDim)
             }
-            TextButton(onClick = onClean) { Text(tr("一键清理"), fontWeight = FontWeight.SemiBold) }
+            TextButton(onClick = onClean) { FitText(tr("一键清理"), fontWeight = FontWeight.SemiBold) }
         }
     }
 }
@@ -781,7 +781,7 @@ private fun TierPicker(
                             color = AppColors.Warning,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = onRetry) { Text(tr("重试")) }
+                        TextButton(onClick = onRetry) { FitText(tr("重试")) }
                     }
                     name != null -> StatusLine(tr("翻译：{0}", name))
                     else -> StatusLine(

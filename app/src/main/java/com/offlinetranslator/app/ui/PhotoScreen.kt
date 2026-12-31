@@ -193,9 +193,9 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("返回"), tint = AppColors.Text) }
-            // 标题让位给语言选择：放不下就换行，不切字
-            Text(tr("拍照翻译"), Modifier.weight(1f).padding(end = 4.dp), fontSize = AppType.body, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
-                color = AppColors.Text, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            // 标题让位给语言选择：放不下先缩小字，和中文一样一行（12-31 外语界面排版检查：英文以前折成两行挤在一起）
+            FitText(tr("拍照翻译"), Modifier.weight(1f).padding(end = 4.dp), fontSize = AppType.body, fontWeight = FontWeight.SemiBold,
+                color = AppColors.Text, minScale = 0.7f, maxLines = 1)
             LangPicker(session.from, tr("原文")) { if (it != session.from) { session.from = it; if (it == session.to) session.to = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll(); live.clearResults() } }
             IconButton(onClick = {
                 val f = session.from
@@ -402,7 +402,7 @@ private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean, onRetry: ()
         }
         Spacer(Modifier.width(8.dp))
         Text(text, fontSize = AppType.caption, color = AppColors.TextDim, modifier = Modifier.weight(1f))
-        if (page.stage == PhotoSession.Stage.FAILED) TextButton(onClick = onRetry) { Text(tr("重试"), fontSize = AppType.caption) }
+        if (page.stage == PhotoSession.Stage.FAILED) TextButton(onClick = onRetry) { FitText(tr("重试"), fontSize = AppType.caption) }
         if (page.online) {
             Icon(Icons.Filled.Cloud, null, Modifier.size(12.dp), tint = AppColors.TextDim)
             Text(tr(" 联网翻译"), fontSize = AppType.caption, color = AppColors.TextDim)
