@@ -485,6 +485,7 @@ fun ConversationScreen(
                 mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() }, voiceMissing = voiceMissing,
                 controlBar = controlBar, onOpenModels = onOpenModels,
                 onShowCard = { cardFor = it },
+                noisyOn = noisyOn, onNoisyToggle = onNoisyToggle,
             )
         } else if (!flip) {
             // 自己用：对话记录占满整屏，底部一条操作栏（自动模式一个按钮，轮流模式两个并排按钮）
@@ -973,10 +974,7 @@ private fun ControlBar(
                             if (BarItem.LISTEN !in shown) DropdownMenuItem(
                                 text = { FitText(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
                                 onClick = { menu = false; onListen(!listenOn) })
-                            if (BarItem.NOISY !in shown) DropdownMenuItem(
-                                text = { FitText(if (noisyOn) tr("嘈杂环境：开") else tr("嘈杂环境：关")) },
-                                leadingIcon = { Icon(if (noisyOn) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff, null) },
-                                onClick = { menu = false; onNoisy() })
+                            // 嘈杂环境不进菜单（用户 12-31：底部已有这个开关，菜单里别再重复）；旁听页没有底部那排，开关放在旁听的开关里
                             if (BarItem.HISTORY !in shown) DropdownMenuItem(text = { FitText(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
                                 onClick = { menu = false; onOpenHistory() })
                             if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { FitText(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
@@ -1273,6 +1271,8 @@ private fun ListenLayout(
     controlBar: @Composable () -> Unit,
     onOpenModels: () -> Unit,
     onShowCard: (Message) -> Unit,
+    noisyOn: Boolean = false,
+    onNoisyToggle: () -> Unit = {},
 ) {
     val settings = controller.settings
     val context = LocalContext.current
@@ -1421,6 +1421,13 @@ private fun ListenLayout(
                         settings.listenSpeakers = maxSpk
                         controller.onListenSpeakersChanged()
                     },
+                )
+                // 旁听页没有底部那排小开关，嘈杂环境放这里（菜单里已去掉，12-31）
+                ModeToggle(
+                    text = tr("嘈杂环境"), icon = if (noisyOn) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff,
+                    highlighted = noisyOn, compact = false, modifier = m,
+                    description = if (noisyOn) tr("嘈杂环境已打开，点按关闭") else tr("嘈杂环境已关闭，点按打开"),
+                    onClick = onNoisyToggle,
                 )
             }
             if (short) Row(
