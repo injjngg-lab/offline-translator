@@ -887,7 +887,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 由调用方把整轮重识别、重译；不能合并就把上一句的朗读放行，返回 null。没有压着的话也返回 null。
      * [unclear] 为 true（这一段没听清）时一律不合并。[seg] = 新来的这段话。
      */
-    private fun takeMergeable(side: Side, from: Lang, seg: Segment, unclear: Boolean = false, speaker: Int? = null): Merge? =
+    private fun takeMergeable(side: Side, from: Lang, seg: Segment, unclear: Boolean = false, speaker: Int? = null, voice: FloatArray? = null): Merge? =
         synchronized(holdLock) {
             val h = hold
             if (h == null) {
@@ -896,8 +896,11 @@ class ConversationController(context: Context, val settings: Settings, val model
                 hold = null
                 val prev = _state.value.messages.firstOrNull { it.id == h.msgId }
                 val turn = turns[h.msgId]
-                // 旁听区分说话人：换了一个人说就不并进上一个人的气泡（有一边没分出人时照旧）
-                val sameVoice = speaker == null || prev?.speaker == null || prev.speaker == speaker
+                // 旁听区分说话人：换了一个人说就不并进上一个人的气泡（有一边没分出人时照旧）。
+                // 分成另一个人、但和上一个气泡的人还挺像（≥ KEEP_MERGE）时照样并：同屋单麦同一人接着说常被分错，
+                // 断开后前后半句各自识别翻译、耳机同传也念得零碎（D-044L）
+                val sameVoice = speaker == null || prev?.speaker == null || prev.speaker == speaker ||
+                    (voice != null && (speakers.similarity(voice, prev.speaker) ?: 0.0) >= SpeakerTracker.KEEP_MERGE)
                 // 杂音让说话检测一直以为“还在说”时，上一句会一直压着；真隔了很久才说的不并进去（D-012D）
                 val far = turn != null && !seg.held && !seg.byStop && SpeechHold.farApart(turn.heardToMs, seg.startMs)
                 if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && !turn.full && !far &&
@@ -2957,7 +2960,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     // 旁听区分说话人：先看这段是谁说的，换了人就不并进上一个气泡
                     voiceEmb = seg.voice?.let { runCatching { it.await() }.onFailure { e -> rethrowIfStopped(e) }.getOrNull() }
                     voiceDecision = voiceEmb?.let { speakers.classify(it, seg.samples.size / AudioCapture.SAMPLE_RATE.toDouble()) }
-                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang, seg, speaker = voiceDecision?.label) else { releaseHold(); null }
+                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang, seg, speaker = voiceDecision?.label, voice = voiceEmb) else { releaseHold(); null }
                     val e = takeEarly(seg, null)
                     val m = merge
                     if (m != null) {
