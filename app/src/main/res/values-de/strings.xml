@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Offline-Übersetzer</string>
+    <string name="widget_description">Tippen: Gespräch starten, Text tippen oder Phrasen öffnen</string>
+    <string name="tile_label">Übersetzen starten</string>
+    <string name="process_text_label">Offline übersetzen</string>
+    <string name="shortcut_listen">Gespräch</string>
+    <string name="shortcut_listen_long">Öffnen und zuhören</string>
+    <string name="shortcut_type">Text tippen</string>
+    <string name="shortcut_type_long">Text tippen oder einfügen</string>
+    <string name="shortcut_phrases">Phrasen</string>
+    <string name="shortcut_phrases_long">Phrasen öffnen</string>
+    <string name="widget_listen">Gespräch</string>
+    <string name="widget_type">Tippen</string>
+    <string name="share_av_label">Audio/Video übersetzen</string>
+</resources>

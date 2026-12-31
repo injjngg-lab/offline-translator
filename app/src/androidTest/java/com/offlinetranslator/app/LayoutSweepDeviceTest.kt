@@ -41,9 +41,10 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * 界面显示全面检查（用户 12-25“全面检查界面显示问题”）：在不同屏幕宽度、系统字体、深浅色、分屏高度、七种界面语言下，
+ * 界面显示全面检查（用户 12-25“全面检查界面显示问题”）：在不同屏幕宽度、系统字体、深浅色、分屏高度、全部 22 种界面语言下，
  * 把每个页面都打开、截图，并自动量四类毛病：
- *  挤扁（能点的东西小于 32dp）、重叠（两个能点的东西叠在一起、两段字叠在一起）、竖排（窄到一行只剩一两个字）、截断（字被切掉，省略号另列）。
+ *  挤扁（能点的东西小于 32dp）、重叠（两个能点的东西叠在一起、两段字叠在一起）、竖排（窄到一行只剩一两个字）、截断（字被切掉，省略号另列），
+ *  以及外语界面的排版结构和中文不一样（按钮被挤到下一行）。
  * 报告写到 files/ci/layout/report.txt，截图同目录；有“严重”问题就不过。不需要模型。
  */
 @RunWith(AndroidJUnit4::class)
@@ -64,7 +65,7 @@ class LayoutSweepDeviceTest {
     )
 
     // 1080 宽、450 dpi = 384dp，字体 1.2：用户 12-25 截图那台手机的样子
-    private val configs = listOf(
+    private val allConfigs = listOf(
         Config("01-user-phone", 1080, 2400, 450, 1.2f, true),
         Config("02-light-normal", 1080, 2400, 450, 1.0f, false, partner = Lang.VI),
         Config("03-narrow-big", 1080, 2160, 540, 1.5f, true, partner = Lang.LO),
@@ -76,7 +77,36 @@ class LayoutSweepDeviceTest {
         Config("09-lo", 1080, 2400, 450, 1.2f, false, Lang.LO),
         Config("10-ja", 1080, 2400, 450, 1.2f, true, Lang.JA),
         Config("11-ko", 1080, 2400, 450, 1.2f, false, Lang.KO),
+        // 12-31 用户：“这个界面语言不全”→ 支持的语言都能当界面语言，每种都逐页截图、和中文比排版
+        Config("12-ru", 1080, 2400, 450, 1.2f, true, Lang.RU),
+        Config("13-hi", 1080, 2400, 450, 1.2f, false, Lang.HI),
+        Config("14-ms", 1080, 2400, 450, 1.2f, true, Lang.MS),
+        Config("15-id", 1080, 2400, 450, 1.2f, false, Lang.ID),
+        Config("16-ar", 1080, 2400, 450, 1.2f, true, Lang.AR, partner = Lang.AR),
+        Config("17-tl", 1080, 2400, 450, 1.2f, false, Lang.TL),
+        Config("18-es", 1080, 2400, 450, 1.2f, true, Lang.ES),
+        Config("19-pt", 1080, 2400, 450, 1.2f, false, Lang.PT),
+        Config("20-fr", 1080, 2400, 450, 1.2f, true, Lang.FR),
+        Config("21-de", 1080, 2400, 450, 1.2f, false, Lang.DE),
+        Config("22-tr", 1080, 2400, 450, 1.2f, true, Lang.TR),
+        Config("23-it", 1080, 2400, 450, 1.2f, false, Lang.IT),
+        Config("24-fa", 1080, 2400, 450, 1.2f, true, Lang.FA),
+        Config("25-bn", 1080, 2400, 450, 1.2f, false, Lang.BN),
+        Config("26-ur", 1080, 2400, 450, 1.2f, true, Lang.UR),
     )
+
+    /**
+     * 分几台模拟器并行跑（26 种情况一台要一个多小时）：-e configs 01,06,07 只跑这几个编号。
+     * 中文基准 01 总是先跑：后面每种界面语言都要和它比排版结构。
+     */
+    private val configs: List<Config> by lazy {
+        val want = InstrumentationRegistry.getArguments().getString("configs")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+        if (want.isNullOrEmpty()) allConfigs
+        else allConfigs.filter { c -> c.name.substringBefore('-') in want || c.name.startsWith("01-") }
+    }
+
+    /** 中文基准（01）每页的排版结构：固定区域（不在滚动列表里）能点的东西，每一行几个 */
+    private val zhLayout = HashMap<String, List<Int>>()
 
     private fun shell(cmd: String): String {
         val pfd = inst.uiAutomation.executeShellCommand(cmd)
@@ -223,6 +253,7 @@ class LayoutSweepDeviceTest {
         val dp = c.dpi / 160f
         val seen = HashSet<String>()
         fun once(kind: String, what: String, bad: Boolean) { if (seen.add(kind + what)) note(c, page, kind, what, bad) }
+        val allClick = mutableListOf<List<SemanticsNode>>()
         roots.forEach { root ->
             val nodes = mutableListOf<SemanticsNode>().also { all(root, it) }
                 // 列表滚走后留着备用的旧节点、引导页没显示的那几页也在树里，没真正摆上屏幕的不算
@@ -261,6 +292,7 @@ class LayoutSweepDeviceTest {
                 val b = full(n)
                 if (!rotated(n) && !inSideScroll(n) && (b.left < -1 || b.right > root.size.width + 1)) once("出屏", t.take(50), true)
             }
+            allClick.add(click)
             for (i in texts.indices) for (j in i + 1 until texts.size) {
                 val o = texts[i].first.boundsInRoot.intersect(texts[j].first.boundsInRoot)
                 if (o.width > 3 * dp && o.height > 4 * dp) {
@@ -269,11 +301,53 @@ class LayoutSweepDeviceTest {
                 }
             }
         }
+        structure(c, page, allClick, ::once)
+    }
+
+    private fun inVerticalScroll(n: SemanticsNode): Boolean {
+        var p = n.parent
+        // 左右滑的一排（常用句分类）露出几个随字长变，也不比
+        while (p != null) {
+            if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null) return true
+            if (p.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null) return true
+            p = p.parent
+        }
+        return false
+    }
+
+    /**
+     * 排版结构和中文比（12-31 用户：“你看排版都跟中文界面不一致”）：同屏宽、同字号下，
+     * 固定区域（顶栏、底下按钮区、弹窗按钮）能点的东西按行分组，每行几个必须和中文一样；
+     * 外语字长只能靠缩小字/换行适配，不许把按钮挤到下一行、改变布局。滚动列表里的行数会随字长变，不比。
+     */
+    private var zhPartner: Lang? = null
+
+    private fun structure(c: Config, page: String, perRoot: List<List<SemanticsNode>>, once: (String, String, Boolean) -> Unit) {
+        // 每个窗口（主页面、弹窗、菜单）各自按行分组，坐标各算各的；不同窗口之间用 0 隔开
+        val sig = perRoot.flatMapIndexed { idx, click ->
+            val fixed = click.filter { !inVerticalScroll(it) && !rotated(it) }.map { it.boundsInRoot }.sortedBy { it.center.y }
+            val rows = mutableListOf<MutableList<Rect>>()
+            for (r in fixed) {
+                val row = rows.lastOrNull()
+                if (row != null && row.any { o -> minOf(o.bottom, r.bottom) - maxOf(o.top, r.top) > 0.5f * minOf(o.height, r.height) }) row += r
+                else rows += mutableListOf(r)
+            }
+            (if (idx > 0) listOf(0) else emptyList()) + rows.map { it.size }
+        }
+        val sameScreen = c.w == 1080 && c.h == 2400 && c.dpi == 450 && c.font == 1.2f
+        if (c.name.startsWith("01-")) { zhLayout[page] = sig; zhPartner = c.partner; return }
+        // 对方语言不同（16-ar 对方说阿拉伯语）时胶囊里的语言名本来就不同，不和中文基准比
+        if (!sameScreen || c.lang == Lang.ZH || c.partner != zhPartner) return
+        val zh = zhLayout[page] ?: return
+        if (zh != sig) once("和中文排版不一致", "中文每行按钮数 $zh，这里 $sig", true)
     }
 
     private fun page(c: Config, name: String, go: () -> Unit) {
+        val t0 = System.currentTimeMillis()
         try {
             go(); shot(c, name); check(c, name)
+            // 每页用时记进日志：某页一直排版停不下来（等空闲要一分钟才超时）时，能看出是哪页
+            android.util.Log.i("OnDeviceTest", "PAGE ${c.name} $name ${System.currentTimeMillis() - t0} ms")
         } catch (e: Throwable) {
             note(c, name, "没打开", (e.message ?: e.toString()).take(160), true)
             report.append(e.stackTraceToString().lines().take(25).joinToString("\n", postfix = "\n") { "    $it" })
@@ -329,6 +403,8 @@ class LayoutSweepDeviceTest {
         page(c, "16-self-auto") { open(auto = true, chat = true) }
         page(c, "17-face-empty") { open(flip = true) }
         page(c, "18-face-chat") { open(flip = true, chat = true) }
+        // 每种界面语言进来时这个开关状态要一样，否则“和中文排版比”比的不是同一个页面
+        app.settings.listenDiarize = false
         page(c, "19-listen-empty") { open(listen = true) }
         app.settings.listenDiarize = true
         page(c, "20-listen-chat") { open(listen = true, chat = true) }
@@ -355,6 +431,8 @@ class LayoutSweepDeviceTest {
         page(c, "33-photo") { open(page = "photo") }
         page(c, "34-file") { open(); menu(tr("翻译录音/视频")) }
         page(c, "40-settings") { open(); menu(tr("设置")) }
+        // 界面语言选择框（12-31 用户：“这个界面语言不全，而且很丑”）：22 种一行一种、选中整行高亮
+        page(c, "40c-ui-lang") { open(); menu(tr("设置")); tap(tr("界面语言")) }
         page(c, "40b-toolbar") { open(); menu(tr("设置")); tap(tr("显示"), scroll = true); tap(tr("顶栏按钮"), scroll = true) }
         val subs = listOf(
             "语言管理" to "40a-languages", "对话与录音" to "41-talk", "显示" to "42-display", "朗读" to "43-speak", "翻译与词表" to "44-translate",

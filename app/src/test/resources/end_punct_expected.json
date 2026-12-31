@@ -1,0 +1,164 @@
+[
+ {
+  "src": "我们到处找到他他应该不接。",
+  "out": "Without him, we can find him everywhere, but he probably won’t answer",
+  "to": "en",
+  "fixed": "Without him, we can find him everywhere, but he probably won’t answer."
+ },
+ {
+  "src": "喂个电，对吧？",
+  "out": "Give me some electricity, right",
+  "to": "en",
+  "fixed": "Give me some electricity, right?"
+ },
+ {
+  "src": "太好了！",
+  "out": "Great",
+  "to": "en",
+  "fixed": "Great!"
+ },
+ {
+  "src": "我们到处找到他",
+  "out": "we looked everywhere for him",
+  "to": "en",
+  "fixed": "we looked everywhere for him"
+ },
+ {
+  "src": "他说……",
+  "out": "He said",
+  "to": "en",
+  "fixed": "He said"
+ },
+ {
+  "src": "你好。",
+  "out": "Hello.",
+  "to": "en",
+  "fixed": "Hello."
+ },
+ {
+  "src": "你好吗？",
+  "out": "How are you?",
+  "to": "en",
+  "fixed": "How are you?"
+ },
+ {
+  "src": "他说：“走吧。”",
+  "out": "He said, \"Let's go",
+  "to": "en",
+  "fixed": "He said, \"Let's go."
+ },
+ {
+  "src": "Where are you going?",
+  "out": "你去哪儿",
+  "to": "zh",
+  "fixed": "你去哪儿？"
+ },
+ {
+  "src": "I'm tired.",
+  "out": "我累了",
+  "to": "zh",
+  "fixed": "我累了。"
+ },
+ {
+  "src": "I'm tired.",
+  "out": "疲れた",
+  "to": "ja",
+  "fixed": "疲れた。"
+ },
+ {
+  "src": "我很好。",
+  "out": "ฉันสบายดี",
+  "to": "th",
+  "fixed": "ฉันสบายดี"
+ },
+ {
+  "src": "我很好。",
+  "out": "ຂ້ອຍສະບາຍດີ",
+  "to": "lo",
+  "fixed": "ຂ້ອຍສະບາຍດີ"
+ },
+ {
+  "src": "你去哪儿？",
+  "out": "आप कहाँ जा रहे हैं",
+  "to": "hi",
+  "fixed": "आप कहाँ जा रहे हैं?"
+ },
+ {
+  "src": "我很好。",
+  "out": "मैं ठीक हूँ",
+  "to": "hi",
+  "fixed": "मैं ठीक हूँ।"
+ },
+ {
+  "src": "你去哪儿？",
+  "out": "إلى أين أنت ذاهب",
+  "to": "ar",
+  "fixed": "إلى أين أنت ذاهب؟"
+ },
+ {
+  "src": "我很好。",
+  "out": "Tôi khỏe",
+  "to": "vi",
+  "fixed": "Tôi khỏe."
+ },
+ {
+  "src": "我很好。",
+  "out": "Мне хорошо",
+  "to": "ru",
+  "fixed": "Мне хорошо."
+ },
+ {
+  "src": "Ok...",
+  "out": "好吧",
+  "to": "zh",
+  "fixed": "好吧"
+ },
+ {
+  "src": "我很好。",
+  "out": "",
+  "to": "en",
+  "fixed": ""
+ },
+ {
+  "src": "一共3块。",
+  "out": "It's 3",
+  "to": "en",
+  "fixed": "It's 3."
+ },
+ {
+  "src": "मैं कल आऊँगा।",
+  "out": "我明天来",
+  "to": "zh",
+  "fixed": "我明天来。"
+ },
+ {
+  "src": "আমি কাল আসব।",
+  "out": "I will come tomorrow",
+  "to": "en",
+  "fixed": "I will come tomorrow."
+ },
+ {
+  "src": "میں کل آؤں گا۔",
+  "out": "我明天来",
+  "to": "zh",
+  "fixed": "我明天来。"
+ },
+ {
+  "src": "我明天来。",
+  "out": "میں کل آؤں گا",
+  "to": "ur",
+  "fixed": "میں کل آؤں گا۔"
+ },
+ {
+  "src": "你去吗？",
+  "out": "کیا آپ جائیں گے",
+  "to": "ur",
+  "fixed": "کیا آپ جائیں گے؟"
+ },
+ {
+  "src": "你去吗？",
+  "out": "ไปไหม",
+  "to": "th",
+  "fixed": "ไปไหม"
+ }
+]

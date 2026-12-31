@@ -152,13 +152,13 @@ fun PairDialog(controller: ConversationController, onDismiss: () -> Unit) {
                     else tr("对方打不开页面：确认他连的是同一个 Wi-Fi；有些酒店、商场的 Wi-Fi 不让手机互相连，可以改用我的热点"),
                     fontSize = AppType.caption, color = AppColors.TextDim, textAlign = TextAlign.Center,
                 )
-                if (!wantHotspot) TextButton(onClick = { wantHotspot = true }) { Text(tr("改用我的热点")) }
+                if (!wantHotspot) TextButton(onClick = { wantHotspot = true }) { FitText(tr("改用我的热点")) }
             }
 
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { PairHub.stop(); onDismiss() }) { Text(tr("结束双机对话"), color = AppColors.Danger) }
-                TextButton(onClick = onDismiss) { Text(tr("收起")) }
+                TextButton(onClick = { PairHub.stop(); onDismiss() }) { FitText(tr("结束双机对话"), color = AppColors.Danger) }
+                TextButton(onClick = onDismiss) { FitText(tr("收起")) }
             }
         }
     }
@@ -187,7 +187,7 @@ fun PairJoinConfirm(controller: ConversationController, onJoined: () -> Unit) {
                 fontSize = AppType.caption, color = AppColors.TextDim, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { PairHub.dismissJoin() }) { Text(tr("取消")) }
+                TextButton(onClick = { PairHub.dismissJoin() }) { FitText(tr("取消")) }
                 TextButton(onClick = { PairHub.join(ctx, controller, p.first, p.second); onJoined() }) {
                     Text(tr("连接"), fontWeight = FontWeight.SemiBold)
                 }
@@ -215,8 +215,8 @@ private fun JoinedDialog(st: PairHub.State, onDismiss: () -> Unit) {
             Text(tr("按住你语言的按钮说，对方手机上会出他的语言"), fontSize = AppType.caption, color = AppColors.TextDim, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { PairHub.leave(); onDismiss() }) { Text(tr("结束双机对话"), color = AppColors.Danger) }
-                TextButton(onClick = onDismiss) { Text(tr("收起")) }
+                TextButton(onClick = { PairHub.leave(); onDismiss() }) { FitText(tr("结束双机对话"), color = AppColors.Danger) }
+                TextButton(onClick = onDismiss) { FitText(tr("收起")) }
             }
         }
     }

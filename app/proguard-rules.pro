@@ -7,6 +7,8 @@
 -keep interface com.offlinetranslator.app.mt.TokenBytesCallback { *; }
 -keepclassmembers class * implements com.offlinetranslator.app.mt.TokenCallback { public void onPartial(java.lang.String); }
 -keepclassmembers class * implements com.offlinetranslator.app.mt.TokenBytesCallback { public boolean onBytes(byte[]); }
+-keep interface com.offlinetranslator.app.mt.BatchCallback { *; }
+-keepclassmembers class * implements com.offlinetranslator.app.mt.BatchCallback { public void onDone(int, java.lang.String); }
 # sherpa-onnx TTS 回调：JNI 查找 invoke([F)Ljava/lang/Integer;
 -keep class com.offlinetranslator.app.tts.AudioChunkCallback { *; }
 
@@ -38,3 +40,7 @@
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn com.google.api.client.**
 -dontwarn org.joda.time.**
+
+# 日文读音词典（Kuromoji）：词典按资源文件读，类名别改
+-keep class com.atilika.kuromoji.** { *; }
+-dontwarn com.atilika.kuromoji.**

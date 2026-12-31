@@ -432,7 +432,7 @@ class Speaker(
             // + 直接用 onnxruntime 跑
             val model = models.findFile(pack) { it.name.endsWith(".onnx") }?.path ?: throw IOException(tr("朗读模型不完整"))
             com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
-            val g2p = thaiG2p ?: context.assets.open(THAI_G2P_ASSET).use { ThaiG2p(it) }.also { thaiG2p = it }
+            val g2p = thaiG2p ?: ThaiG2p.shared { context.assets.open(THAI_G2P_ASSET) }.also { thaiG2p = it }
             val voice = if (pack.id == ModelCatalog.TTS_TH.id) MakhamVoice(model, threads(), g2p) else VachanaVoice(model, threads(), g2p)
             return voice.also { engines[pack.id] = it }
         }
@@ -539,12 +539,7 @@ class Speaker(
         val rate = tts.sampleRate()
         val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
         val t = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
+            .setAudioAttributes(PlaybackPrefs.attributes())   // 12-31：用听筒念时按通话放
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
@@ -555,6 +550,7 @@ class Speaker(
             .setBufferSizeInBytes(minBuf * 2)
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
+        PlaybackPrefs.apply(t, context)   // 12-31 朗读音量、用听筒念
         track = t
         // 停顿时已经提前合成（或正在合成）这一段：等它合成完直接播（第一段很短，一般在停顿判定完之前就合成好了）；
         // 它没合成出来（被打断、模型忙、出错）就照常合成
@@ -666,6 +662,11 @@ class Speaker(
             _missingSystemVoices.update { it - lang }
         }
         tts.setSpeechRate(speed)
+        // 12-31 朗读音量、用听筒念（系统朗读按参数调音量；听筒按通话类型放）
+        runCatching { tts.setAudioAttributes(PlaybackPrefs.attributes()) }
+        val params = android.os.Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, PlaybackPrefs.volume)
+        }
         val id = UUID.randomUUID().toString()
         val done = CompletableDeferred<Unit>()
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -677,7 +678,7 @@ class Speaker(
             override fun onError(utteranceId: String?, errorCode: Int) { if (utteranceId == id) done.complete(Unit) }
         })
         if (stopRequested) return
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) {
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, id) != TextToSpeech.SUCCESS) {
             throw IOException(tr("系统朗读失败，请在手机设置里检查“文字转语音”引擎是否装好"))
         }
         // 与 stopNow 竞争：若刚好在调用 speak 前后被要求停止，这里补一次停止

@@ -35,4 +35,11 @@ object TtsVoice {
 
     /** 念 [lang] 这种语言时用谁的性别：不是我的语言（念给对方听）→ 我的性别；是我的语言 → 不跟（""） */
     fun genderFor(lang: String, myLang: String, myGender: String): String = if (lang != myLang) myGender else ""
+
+    /**
+     * 加上设置“朗读声音”（12-31）：念给对方听的 [outChoice]（"" = 跟我的性别）、念给我听的 [inChoice]（"" = 原来的声音），
+     * 选了女/男就用选的。
+     */
+    fun genderFor(lang: String, myLang: String, myGender: String, outChoice: String, inChoice: String): String =
+        if (lang != myLang) outChoice.ifEmpty { myGender } else inChoice
 }

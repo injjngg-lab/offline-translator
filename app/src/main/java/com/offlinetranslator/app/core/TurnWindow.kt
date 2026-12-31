@@ -143,6 +143,18 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             return t.substring(0, m.range.last + 1) to t.substring(m.range.last + 1).trim()
         }
 
+        private val OUT_END = Regex("[。！？?!]+[”’」』）\")]*(?=.)")
+
+        /** 译文 [out] 照原文 [src] 的样子拆成“前面几句 + 最后一句”：两边句数一样才拆，对不上返回 null（泰语、老挝语译文不写句号，都对不上） */
+        fun splitAlike(src: String, out: String, from: Lang, to: Lang): Pair<String, String>? {
+            val t = out.trim()
+            val ends = (if (tight(to)) OUT_END else SENT_END).findAll(t).toList()
+            val n = (if (tight(from)) TIGHT_END else SENT_END).findAll(src.trim()).count()
+            if (n == 0 || ends.size != n) return null
+            val at = ends.last().range.last + 1
+            return t.substring(0, at).trim() to t.substring(at).trim()
+        }
+
         private fun words(s: String) = s.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
 
         private val DIGITS = Regex("\\d+")
@@ -352,7 +364,46 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      * 原文译文越拉越长、最新的话要滚很远才看到。到 [BUBBLE_SEGMENTS] 段或 [BUBBLE_SECONDS] 秒就不再并。
      */
     val full: Boolean get() = (segments >= BUBBLE_SEGMENTS || heardSamples >= BUBBLE_SECONDS.toLong() * SAMPLE_RATE) &&
-        !(ends != null && segments < BUBBLE_SEGMENTS * 2 && ends.open(openPieces.lastOrNull().orEmpty()))   // 正停在半句上：说完这句再换气泡
+        !(ends != null && segments < BUBBLE_SEGMENTS * 2 && openTail(openPieces.lastOrNull().orEmpty())) &&   // 正停在半句上：说完这句再换气泡
+        // 按停顿切、用空格分词的语言（越、韩、俄、西葡法德等）一口气说太久被硬切开的：半句同样要留到下一段一起翻，换了气泡就留不成（D-022D）
+        !(ends == null && holds && segments < BUBBLE_SEGMENTS * 2 && openCut.lastOrNull() == true)
+
+    /**
+     * 气泡满了也先别急着换：按意思切的段先把新的一段认出来，再看是不是接着上一句说的（[closes]，D-022D）。
+     * 起因：12-31 真机 66eb58f 换了 11 次气泡，6 次换在一句话中间（“…too good?｜they just have way too many options…”），
+     * 识别给半句也打句号，光看上一段看不出来；换了气泡半句就没法接，后半句单独翻意思就反了。最多 [BUBBLE_SEGMENTS]×2 段，不会一直拖。
+     */
+    val mayStay: Boolean get() = ends != null && segments < BUBBLE_SEGMENTS * 2
+
+    /** 满了的气泡，听到下一段 [next]（隔了 [gapMs]）以后定：不是接着上一句说的就换气泡 */
+    fun closes(next: String, gapMs: Long): Boolean = full && !(mayStay && continues(next, gapMs) && !lone(lastTail()))
+
+    /** 最后一片里最后那一句（前面说完整的句子不算） */
+    private fun lastTail(): String = tailOf(openPieces.lastOrNull().orEmpty()).second
+
+    /** “Right.”“对。”这种一个词就收住的应声：后面接什么都不用留着重翻 */
+    private fun lone(tail: String) = tail.isNotEmpty() && tail.last() in ".。！？?!" && if (tight(from)) tail.count { it.isLetterOrDigit() } <= 2 else words(tail) <= 1
+
+    /** 按意思切的段：紧接着的一段 [next] 是不是接着最后那半句说的（留不留半句、换不换气泡都看它） */
+    private fun continues(next: String, gapMs: Long): Boolean {
+        val e = ends ?: return false
+        val last = openPieces.lastOrNull().orEmpty()
+        if (tight(from) && e.finished(last) && (endPaused || endSentence && endsStop(last))) return false
+        return gapMs in -200 until SentenceJoin.MAX_GAP_MS && e.joins(last, next)
+    }
+
+    /**
+     * 最后一截是不是停在半句上。用空格分词的语言（英语等）识别没打句末标点就算半句：12-31 真机 66eb58f
+     * “Because you really cannot understand”结尾是实词、模型不敢说没完，被当成说完了，气泡满 4 段就换，
+     * 这半截单独翻成“因为你真的无法理解。”，后面两截也翻乱。和 [SentenceJoin.joins] 英语“前面没句号就是同一句”一致。
+     */
+    private fun openTail(last: String): Boolean {
+        val e = ends ?: return false
+        val t = last.trimEnd()
+        if (t.isEmpty()) return false
+        if (!tight(from) && t.last() !in ".?!…\"'”’)") return true
+        return e.open(t)
+    }
 
     /** 未定稿的录音有几段（提前识别用它核对“前面几段”有没有变） */
     val openCount: Int get() = open.size
@@ -369,9 +420,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      * 按意思切的段传 [next]（这段识别出来的文字）和 [gapMs]（和上一段之间停了多久）：据此决定上一段最后那半句要不要留下来一起翻。
      */
     fun admit(samples: FloatArray, overlap: Int = 0, cut: Boolean = false, next: String = "", gapMs: Long = 0): Boolean {
-        if (ends != null && openCut.isNotEmpty())
-            openCut[openCut.size - 1] = (openPieces.lastOrNull().orEmpty().let { last -> !(tight(from) && ends.finished(last) && (endPaused || endSentence && endsStop(last))) }) &&
-                gapMs in -200 until SentenceJoin.MAX_GAP_MS && ends.joins(openPieces.lastOrNull().orEmpty(), next)
+        if (ends != null && openCut.isNotEmpty()) openCut[openCut.size - 1] = continues(next, gapMs)
         val ov = overlap.coerceIn(0, samples.size)
         val c = wouldCommit(samples.size - ov)
         if (c) commit()
@@ -401,14 +450,28 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         return rest
     }
 
+    /**
+     * 按意思切的段：切片时还不知道下一段接着说，最后一片可能是“说完的一句 + 半句”连在一起翻的（识别给半句也打了句号）。
+     * 现在知道要留半句了，把这片拆开，只留半句；译文按句子对着拆，句数对不上就不拆（整片够短时整片留着重翻，见 [commit]）。D-022D
+     */
+    private fun splitHeld() {
+        if (ends == null || openCut.lastOrNull() != true || openPieces.size != openOuts.size || openPieces.isEmpty()) return
+        val (head, tail) = tailOf(openPieces.last())
+        if (head.isEmpty() || tail.isEmpty() || !shortTail(tail) || lone(tail)) return
+        val (outHead, outTail) = splitAlike(openPieces.last(), openOuts.last(), from, to) ?: return
+        openPieces = openPieces.dropLast(1) + head + tail
+        openOuts = openOuts.dropLast(1) + outHead + outTail
+    }
+
     /** 把未定稿部分定稿：原文、译文接到定稿部分后面，录音丢掉 */
     fun commit() {
+        splitHeld()
         // 最后一段是硬切的、最后一片是没说完的半句（[splitOpen] 已经把它单独拆成一片）：这半句先不定稿，留给下一段
         val tail = openPieces.lastOrNull()?.trim().orEmpty()
         // 留着的半句接上来以后整片还是没说完，不再往下接（12-27 真机一连接了三段，越接越长、译文换了又换）
         val chained = carrySource.isNotEmpty() && tail.startsWith(carrySource)
         val hold = holds && openCut.lastOrNull() == true && tail.isNotEmpty() && openPieces.size == openOuts.size &&
-            tailOf(tail).first.isEmpty() && shortTail(tail) && !chained
+            (tailOf(tail).first.isEmpty() || ends != null && !lone(lastTail())) && shortTail(tail) && !chained
         val keepPieces = if (hold) openPieces.dropLast(1) else openPieces
         val keepOuts = if (hold) openOuts.dropLast(1) else openOuts
         committedPieces.addAll(keepPieces.filter { it.isNotBlank() }.ifEmpty { if (hold) emptyList() else listOfNotNull(openSource.takeIf { it.isNotBlank() }) })

@@ -22,6 +22,12 @@ class SpeakerTracker(var maxSpeakers: Int = DEFAULT_MAX_SPEAKERS) {
         const val MIN_NEW_SECONDS = 1.0
         const val WEIGHT_CAP_SECONDS = 4.0
         const val DEFAULT_MAX_SPEAKERS = 3
+        /**
+         * 并句时“像不像上一个气泡的人”的门槛（D-044L，12-31）：分出来是另一个人、但和上一个气泡那个人的相似度还有这么高，
+         * 照样并进去（只管并不并，编号照旧）。同屋单麦真人对话（SBCSAE 595 处同一人接着说）原来 16.8% 被当成换人断开、
+         * 前后半句各自识别翻译，用 0.4 降到 5.4%，真换人仍断开 66%（原 70.5%）；中文 RAMC 3.4%→1.3%、日语 7.5%→2.0%。
+         */
+        const val KEEP_MERGE = 0.4
         /** 记住最近多少条消息的贡献（改说话人用；更早的改不了，中心照样保留） */
         private const val KEEP_MESSAGES = 300
 
@@ -65,6 +71,17 @@ class SpeakerTracker(var maxSpeakers: Int = DEFAULT_MAX_SPEAKERS) {
         } else {
             Decision(sums.size, null)
         }
+    }
+
+    /** 这段声纹和 label 这个人的中心有多像（余弦）；还没有这个人时 null */
+    @Synchronized
+    fun similarity(emb: FloatArray, label: Int): Double? {
+        val c = sums.getOrNull(label) ?: return null
+        val e = norm(emb)
+        val n = norm(c)
+        var s = 0.0
+        for (k in e.indices) s += e[k] * n[k]
+        return s
     }
 
     /** 把这段声纹记到 label 这个人身上（msgId 是它最后所在的气泡）；返回 label */

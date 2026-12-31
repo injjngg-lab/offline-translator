@@ -7,6 +7,8 @@ import new_words  # noqa: E402  同目录
 
 _CFG = json.loads((Path(__file__).resolve().parents[2] / "app/src/main/assets/lexicon/scene_terms.json").read_text(encoding="utf-8"))
 _CTX = {k: re.compile(v, re.I) for k, v in _CFG["contexts"].items()}
+# 场景模式（12-31）选了的场景：这些命名语境当作一直成立。默认空，和以前完全一样。与 SceneTerms.forcedContexts 一致
+FORCED = set()
 _RULES = []
 for r in _CFG["rules"]:
     ctx = r["context"]
@@ -19,7 +21,7 @@ def lookup(text, src, tgt):
     for r, m_re, c_re in _RULES:
         if r["src"] != src or tgt not in r["target"]:
             continue
-        if c_re is not None and not c_re.search(text):
+        if c_re is not None and r["context"] not in FORCED and not c_re.search(text):
             continue
         for m in m_re.finditer(text):
             if any(m.start() < e and s < m.end() for s, e in taken):
@@ -56,7 +58,7 @@ def _hit_rules(text, src, tgt):
     for r, m_re, c_re in _RULES:
         if r["src"] != src or tgt not in r["target"]:
             continue
-        if c_re is not None and not c_re.search(text):
+        if c_re is not None and r["context"] not in FORCED and not c_re.search(text):
             continue
         ms = [m for m in m_re.finditer(text) if not any(m.start() < e and s < m.end() for s, e in taken)]
         if ms:

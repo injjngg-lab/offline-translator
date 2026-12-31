@@ -11,6 +11,7 @@ App 里一段被并进上一个气泡时，用气泡的 id 提交，声纹累加
 用法：
   python3 tests/speaker/speaker_tracker.py eval <声纹缓存.pkl>          # 用 spk_a2 缓存的声纹在 1945 句上复算分错率
   python3 tests/speaker/speaker_tracker.py gen-expected <声纹缓存.pkl>  # 生成 app/src/test/resources/speaker_tracker_expected.json
+  python3 tests/speaker/speaker_tracker.py add-merge <expected.json>     # 只给已有的 expected 补并句判断
 """
 import json
 import math
@@ -21,6 +22,8 @@ THRESHOLD = 0.525
 MIN_NEW_SECONDS = 1.0
 WEIGHT_CAP_SECONDS = 4.0
 DEFAULT_MAX_SPEAKERS = 3
+# 并句门槛（D-044L）：分成另一个人、但和上一个气泡那个人相似度 ≥ 0.4 时照样并（只管并不并，编号照旧）
+KEEP_MERGE = 0.4
 
 
 def _norm(v):
@@ -44,6 +47,19 @@ class SpeakerTracker:
         if scores[best] >= THRESHOLD or dur < MIN_NEW_SECONDS or len(self.sums) >= self.max_speakers:
             return best, scores[best]
         return len(self.sums), None
+
+    def similarity(self, emb, label):
+        """这段声纹和 label 这个人的中心有多像（余弦）；还没有这个人时 None"""
+        if label >= len(self.sums):
+            return None
+        return sum(a * b for a, b in zip(_norm(emb), _norm(self.sums[label])))
+
+    def keep_merge(self, emb, prev_label, label):
+        """App 并句判断（ConversationController.takeMergeable）：同一个人，或和上一个气泡的人相似度够高"""
+        if prev_label is None or label is None or prev_label == label:
+            return True
+        s = self.similarity(emb, prev_label)
+        return s is not None and s >= KEEP_MERGE
 
     def commit(self, msg_id, label, emb, dur):
         e = _norm(emb)
@@ -86,6 +102,30 @@ def run_session(embs, durs, max_speakers=DEFAULT_MAX_SPEAKERS):
     return out
 
 
+def merge_decisions(embs, durs, max_speakers=DEFAULT_MAX_SPEAKERS):
+    """逐段：分给谁、和上一段那个人的相似度（保留 4 位）、App 会不会并进上一段（keep_merge）"""
+    t = SpeakerTracker(max_speakers)
+    out = []
+    prev = None
+    for i, (e, d) in enumerate(zip(embs, durs)):
+        label, _ = t.classify(e, d)
+        keep = t.keep_merge(e, prev, label)
+        out.append(keep)
+        prev = t.commit(i, label, e, d)
+    return out
+
+
+def add_merge(path):
+    """给已有的 speaker_tracker_expected.json 补上并句判断（不用重算声纹）"""
+    p = Path(path)
+    out = json.loads(p.read_text())
+    out["keep_merge"] = KEEP_MERGE
+    for c in out["cases"]:
+        c["merge"] = merge_decisions(c["embs"], c["durs"])
+    p.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    print(p, sum(not x for c in out["cases"] for x in c["merge"]), "处不并")
+
+
 def _load(pkl):
     import pickle
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -95,6 +135,8 @@ def _load(pkl):
 
 def main():
     cmd, pkl = sys.argv[1], sys.argv[2]
+    if cmd == "add-merge":
+        return add_merge(pkl)
     S, E = _load(pkl)
     if cmd == "eval":
         from spk_a import err
@@ -120,7 +162,8 @@ def main():
             v = S[k][:30]
             embs = [[round(float(x), 5) for x in E[r["wav"]]] for r in v]
             durs = [round(float(r["dur"]), 2) for r in v]
-            cases.append({"dlg": "|".join(k), "durs": durs, "embs": embs, "labels": run_session(embs, durs)})
+            cases.append({"dlg": "|".join(k), "durs": durs, "embs": embs, "labels": run_session(embs, durs),
+                          "merge": merge_decisions(embs, durs)})
         # 改说话人：第一段对话跑完后把第 0 条改成 1 号，再分类最后一条
         c = cases[0]
         t = SpeakerTracker()
@@ -129,7 +172,7 @@ def main():
         t.relabel(0, 1)
         after = [t.classify(e, d)[0] for e, d in zip(c["embs"], c["durs"])]
         out = {"threshold": THRESHOLD, "min_new_seconds": MIN_NEW_SECONDS, "weight_cap_seconds": WEIGHT_CAP_SECONDS,
-               "max_speakers": DEFAULT_MAX_SPEAKERS, "cases": cases, "relabel_case": 0, "relabel_after": after}
+               "max_speakers": DEFAULT_MAX_SPEAKERS, "keep_merge": KEEP_MERGE, "cases": cases, "relabel_case": 0, "relabel_after": after}
         p = Path(__file__).resolve().parents[2] / "app/src/test/resources/speaker_tracker_expected.json"
         p.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
         print(p, sum(len(c["labels"]) for c in cases), "条")

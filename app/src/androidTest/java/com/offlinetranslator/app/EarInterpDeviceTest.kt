@@ -66,11 +66,13 @@ class EarInterpDeviceTest {
         s.manualStop = false
         s.autoDetect = false
         s.speakEnabled = false
-        s.listenDiarize = false
+        // 用户手机上“区分说话人”默认开着（D-044L 12-31：原来这里关着测，没走到真机那条并句路）
+        s.listenDiarize = true
         s.earInterp = true
         val c = app.controller
         c.earRoute.forceHeadphones = true
         c.clear()
+        log("区分说话人=${c.hasSpeakerModel()}")
         val one = OnDeviceTest.readWav16k(f)
         val pcm = longSpeech(one, 60)
         var pos = 0

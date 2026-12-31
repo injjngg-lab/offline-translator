@@ -24,8 +24,11 @@ class LiveGate(
 ) {
     enum class Action { PROCESS, SKIP, MOVING }
 
-    /** [dx]/[dy]：相对上次认字那帧的平移（小图像素，乘 帧宽/[W] 换成原图像素）；[overlay]：译文还能不能盖在画面上 */
-    data class Decision(val action: Action, val dx: Int, val dy: Int, val overlay: Boolean)
+    /**
+     * [dx]/[dy]：相对上次认字那帧的平移（小图像素，乘 帧宽/[W] 换成原图像素）；[fx]/[fy]：同一平移精确到小数（抛物线插值，
+     * 12-31：整数一格约 1/64 画面宽、20 像素，译文一格一格跳）；[overlay]：译文还能不能盖在画面上
+     */
+    data class Decision(val action: Action, val dx: Int, val dy: Int, val overlay: Boolean, val fx: Float = dx.toFloat(), val fy: Float = dy.toFloat())
 
     /** 发热档：1 正常，2 有点热，4 很热（见 LiveSession 读系统温度状态） */
     var thermalFactor: Int = 1
@@ -37,9 +40,11 @@ class LiveGate(
     private var stillSince = -1L
     /** 上次认字以后出现过和那帧完全对不上的画面（翻页、手挡住） */
     private var changedSinceRef = false
+    /** 连续几次和认字那帧对不上：偶尔一帧对不上（反光、手指晃过）不马上藏译文，免得一闪一闪（12-31） */
+    private var staleRun = 0
 
     fun reset() {
-        prev = null; ref = null; refAt = -1L; repeats = 0; stillSince = -1L; changedSinceRef = false
+        prev = null; ref = null; refAt = -1L; repeats = 0; stillSince = -1L; changedSinceRef = false; staleRun = 0
     }
 
     /** [thumb]：[W]×[H] 的灰度（0–255）；[busy]：上一次认字/翻译还没做完 */
@@ -52,19 +57,23 @@ class LiveGate(
         if (moving || stillSince < 0) stillSince = now
         val r = ref
         val (dx, dy, d) = if (r != null) align(r, thumb, MAX_SHIFT) else Triple(0, 0, Float.MAX_VALUE)
-        val overlay = r != null && d <= STALE_DIFF
+        val (fx, fy) = if (r != null && d <= STALE_DIFF) refine(r, thumb, dx, dy) else (dx.toFloat() to dy.toFloat())
+        staleRun = if (r != null && d > STALE_DIFF) staleRun + 1 else 0
+        // 明显换了东西（差得很远）马上藏；差一点点的要连着两次才藏
+        val overlay = r != null && (d <= STALE_DIFF || (staleRun < 2 && d <= 2 * STALE_DIFF))
         if (r != null && d > STALE_DIFF) changedSinceRef = true
-        if (moving) return Decision(Action.MOVING, dx, dy, overlay)
+        if (moving) return Decision(Action.MOVING, dx, dy, overlay, fx, fy)
         val settled = now - stillSince >= settleMs
         val gap = intervalMs * max(1, thermalFactor)
         val due = refAt < 0 || now - refAt >= gap
         val same = r != null && d <= SAME_DIFF && max(abs(dx), abs(dy)) <= MAX_SHIFT / 2 && !changedSinceRef
         val want = !same || repeats < maxRepeat
-        if (!settled || !due || busy || !want) return Decision(Action.SKIP, dx, dy, overlay)
+        if (!settled || !due || busy || !want) return Decision(Action.SKIP, dx, dy, overlay, fx, fy)
         repeats = if (same) repeats + 1 else 0
         changedSinceRef = false
         ref = thumb
         refAt = now
+        staleRun = 0
         return Decision(Action.PROCESS, 0, 0, true)
     }
 
@@ -105,6 +114,27 @@ class LiveGate(
             return best
         }
 
+        /**
+         * 整数平移 (dx, dy) 附近用抛物线插值找小数位：左右（上下）各算一次平均差，三点拟合抛物线取最低点，最多挪半格。
+         * 画面里只有横线（一行行字）时上下方向能对准、左右方向平的，平的那个方向不插值。
+         */
+        fun refine(a: IntArray, b: IntArray, dx: Int, dy: Int): Pair<Float, Float> {
+            fun m(x: Int, y: Int): Float {
+                if (abs(x) > MAX_SHIFT + 1 || abs(y) > MAX_SHIFT + 1) return Float.NaN
+                val n = (W - abs(x)) * (H - abs(y))
+                if (n <= 0) return Float.NaN
+                return sad(a, b, x, y, Long.MAX_VALUE).toFloat() / n
+            }
+            fun off(l: Float, c: Float, r: Float): Float {
+                if (l.isNaN() || r.isNaN()) return 0f
+                val den = l - 2 * c + r
+                if (den <= 1e-3f) return 0f
+                return ((l - r) / (2 * den)).coerceIn(-0.5f, 0.5f)
+            }
+            val c = m(dx, dy)
+            return (dx + off(m(dx - 1, dy), c, m(dx + 1, dy))) to (dy + off(m(dx, dy - 1), c, m(dx, dy + 1)))
+        }
+
         /** 平移 (dx, dy) 后重叠部分的灰度差总和；超过 [limit] 就返回 -1 */
         private fun sad(a: IntArray, b: IntArray, dx: Int, dy: Int, limit: Long): Long {
             val x0 = max(0, -dx); val x1 = minOf(W, W - dx)
@@ -124,7 +154,9 @@ class LiveGate(
          * 以前每格只取中心一个点，细笔画的字时有时无，小图会跟着闪；取 16 个点平均更稳，仍只要几十微秒。
          * 小图按“转正后”的方向取（[rotation] = 相机帧要顺时针转几度才正），这样算出的平移和画面上的译文方向一致。
          */
-        fun thumbFromY(get: (Int) -> Int, width: Int, height: Int, rowStride: Int, pixelStride: Int = 1, rotation: Int = 0): IntArray {
+        fun thumbFromY(get: (Int) -> Int, width: Int, height: Int, rowStride: Int, pixelStride: Int = 1, rotation: Int = 0,
+                       /** 只取帧里 ([x0],[y0]) 起 [width]×[height] 的一块（取景框显示的那部分，见 LiveCameraView 的 cropRect） */
+                       x0: Int = 0, y0: Int = 0): IntArray {
             val out = IntArray(W * H)
             val rot = ((rotation % 360) + 360) % 360
             for (j in 0 until H) {
@@ -140,8 +172,8 @@ class LiveGate(
                             270 -> 1f - v to u
                             else -> u to v
                         }
-                        val x = (sx * width).toInt().coerceIn(0, width - 1)
-                        val y = (sy * height).toInt().coerceIn(0, height - 1)
+                        val x = x0 + (sx * width).toInt().coerceIn(0, width - 1)
+                        val y = y0 + (sy * height).toInt().coerceIn(0, height - 1)
                         sum += get(y * rowStride + x * pixelStride) and 0xFF
                     }
                     out[j * W + i] = sum / (SUB * SUB)
