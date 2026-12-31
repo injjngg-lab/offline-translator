@@ -352,7 +352,20 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      * 原文译文越拉越长、最新的话要滚很远才看到。到 [BUBBLE_SEGMENTS] 段或 [BUBBLE_SECONDS] 秒就不再并。
      */
     val full: Boolean get() = (segments >= BUBBLE_SEGMENTS || heardSamples >= BUBBLE_SECONDS.toLong() * SAMPLE_RATE) &&
-        !(ends != null && segments < BUBBLE_SEGMENTS * 2 && ends.open(openPieces.lastOrNull().orEmpty()))   // 正停在半句上：说完这句再换气泡
+        !(ends != null && segments < BUBBLE_SEGMENTS * 2 && openTail(openPieces.lastOrNull().orEmpty()))   // 正停在半句上：说完这句再换气泡
+
+    /**
+     * 最后一截是不是停在半句上。用空格分词的语言（英语等）识别没打句末标点就算半句：12-31 真机 66eb58f
+     * “Because you really cannot understand”结尾是实词、模型不敢说没完，被当成说完了，气泡满 4 段就换，
+     * 这半截单独翻成“因为你真的无法理解。”，后面两截也翻乱。和 [SentenceJoin.joins] 英语“前面没句号就是同一句”一致。
+     */
+    private fun openTail(last: String): Boolean {
+        val e = ends ?: return false
+        val t = last.trimEnd()
+        if (t.isEmpty()) return false
+        if (!tight(from) && t.last() !in ".?!…\"'”’)") return true
+        return e.open(t)
+    }
 
     /** 未定稿的录音有几段（提前识别用它核对“前面几段”有没有变） */
     val openCount: Int get() = open.size

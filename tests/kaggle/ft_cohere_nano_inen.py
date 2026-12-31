@@ -16,6 +16,7 @@
 #   test_pack  accent-en.tar.gz 下载地址（release speech-e2e）
 #   smoke      True：每份包抽 600 句、训 40 步、测试包每个语料抽 60 句，验证整条流程
 #   lr / l2sp / batch / accum / train_minutes / dev_episodes / max_style_wer / noisy / native_guard / steps
+#   hf_extra  [{name, repo, split, dev_split, text, spk, hours, max_s}] 另加 HF 上的印度口音料（r3：TIE_shorts 讲课）
 #   native_hours  混几小时 LibriSpeech train.clean.100 一起训（防遗忘）；keep_best_any  护栏没过也存印度对话最好的一轮并跑测试包
 import json
 import math
@@ -187,6 +188,39 @@ if NH > 0 and not LOCAL:
         log(f"母语朗读一起训：{len(rows) - n0} 句 {tot / 3600:.1f} 小时")
     except Exception as e:
         log("母语朗读读取失败（只用印度料训）：", type(e).__name__, str(e)[:200])
+# r2（12-29）转 App 格式后 2200 段逐句比：电话 27.6→27.0，但 Svarah 9.3→11.4、CV 7.0→10.3——训练料全是窄带电话，编码器往电话音质偏，
+# 正常音质下生词、人名丢了 → r3 加正常音质的印度口音（raianand/TIE_shorts：NPTEL 印度老师讲课约 70 小时，16 kHz，每段 25–30 秒，
+# 有大小写标点的转写；测试集里没有），它的验证分割另留一栏“印度讲课”，挑模型时和电话对话一起看、自己也不能变差
+TIE_DEV = []
+for ex in A.get("hf_extra", []) if not LOCAL else []:
+    try:
+        from datasets import Audio, load_dataset
+        d0 = TMP / ex["name"]
+        d0.mkdir(exist_ok=True)
+        for split, cap in ((ex.get("split", "train"), ex["hours"]), (ex.get("dev_split", "validation"), 0)):
+            ds = load_dataset(ex["repo"], split=split, streaming=True).cast_column("audio", Audio(sampling_rate=SR))
+            tot, n0 = 0.0, len(rows)
+            for i, r in enumerate(ds):
+                a = np.asarray(r["audio"]["array"], dtype=np.float32)
+                t = " ".join((r.get(ex["text"]) or "").split())
+                if not t or not 2 <= len(a) / SR <= float(ex.get("max_s", 30)):
+                    continue
+                if cap == 0:   # 验证：抽 150 段
+                    TIE_DEV.append((a, t))
+                    if len(TIE_DEV) >= (150 if not SMOKE else 20):
+                        break
+                    continue
+                f = d0 / f"{split}_{i:06d}.flac"
+                sf.write(f, a, SR)
+                rows.append(dict(path=str(f), dur=len(a) / SR, ref=t, spk=f"{ex['name']}-{r.get(ex.get('spk', 'Speaker_ID'), i)}"))
+                tot += len(a) / SR
+                if tot >= (min(cap, 0.2) if SMOKE else cap) * 3600:
+                    break
+            if cap:
+                log(f"{ex['name']}：{len(rows) - n0} 句 {tot / 3600:.1f} 小时")
+        log(f"{ex['name']} 验证 {len(TIE_DEV)} 段")
+    except Exception as e:
+        log(f"{ex.get('name')} 读取失败：", type(e).__name__, str(e)[:200])
 
 test = {}
 if not LOCAL and A.get("test_pack"):
@@ -262,6 +296,8 @@ dev_pairs = [(wav(r["path"]), r["ref"]) for r in dev_rows]
 
 def dev_wer(tag):
     rep = {"印度对话": wer_of(dev_pairs, transcribe([x for x, _ in dev_pairs]))}
+    if TIE_DEV:
+        rep["印度讲课"] = wer_of(TIE_DEV, transcribe([x for x, _ in TIE_DEV], bs=4))
     if native:
         rep["母语朗读"] = wer_of(native, transcribe([x for x, _ in native]))
     log(f"验证（{tag}）", rep)
@@ -325,7 +361,12 @@ def prompts_for(texts):
 
 
 def ok(rep):
-    return "母语朗读" not in rep or rep["母语朗读"] <= report["base"]["母语朗读"] + GUARD
+    return ("母语朗读" not in rep or rep["母语朗读"] <= report["base"]["母语朗读"] + GUARD) and \
+        ("印度讲课" not in rep or rep["印度讲课"] <= report["base"]["印度讲课"])
+
+
+def score(rep):
+    return rep["印度对话"] + rep.get("印度讲课", 0.0)
 
 
 opt = torch.optim.AdamW(params, lr=LR, weight_decay=0.0)
@@ -370,9 +411,9 @@ while step < steps_total and time.time() < deadline:
     if step % eval_every == 0 or step == steps_total:
         rep = dev_wer(f"第 {step} 步")
         report.setdefault("evals", []).append([step, rep])
-        if rep["印度对话"] < loose[1]["印度对话"] and A.get("keep_best_any"):
+        if score(rep) < score(loose[1]) and A.get("keep_best_any"):
             loose = ({n: p.detach().to("cpu", copy=True) for n, p in model.named_parameters() if p.requires_grad}, rep, step)
-        if ok(rep) and rep["印度对话"] < best[1]["印度对话"]:
+        if ok(rep) and score(rep) < score(best[1]):
             best = ({n: p.detach().to("cpu", copy=True) for n, p in model.named_parameters() if p.requires_grad}, rep, step)
             log("目前最好", step, rep)
 
