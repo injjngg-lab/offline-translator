@@ -558,7 +558,7 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean, style: I
                         val key = "$i\u0000$tr\u0000${w.toInt()}x${h.toInt()}\u0000${minPx.toInt()}\u0000${paints[i].bold}"
                         val layout = layoutCache.getOrPut(key) { fitText(measurer, tr, w, h, page.blocks[i].lines.size, density.fontScale, density.density, minPx, paints[i].bold) }
                         clipRect(r[0], r[1], r[0] + w, r[1] + h) {
-                            drawText(layout, color = paints[i].fg, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (h - layout.size.height) / 2)))
+                            drawText(layout, color = paints[i].fg, topLeft = Offset(r[0] + textPadX(h, page.blocks[i].lines.size, paints[i].bold), r[1] + max(0f, (h - layout.size.height) / 2)))
                         }
                     }
                 }
@@ -595,8 +595,9 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean, style: I
  * 到最小还放不下就按框高截断、末尾加省略号（完整译文点框看，或切“对照列表”）。
  */
 internal fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: String, w: Float, h: Float, lines: Int, fontScale: Float, density: Float, minPx: Float, bold: Boolean = false): TextLayoutResult {
-    // 醒目样式从更大的字开始（框高已含上下各 12% 边距，0.86 × 行高 1.15 仍不超一行高）
-    var px = (h / max(1, lines)) * (if (bold) 0.86f else 0.72f)
+    // 醒目样式字稍大（0.78），左右也留边，不贴框（12-31 用户“字体可以稍稍小一点点，别太贴着边框”，原来 0.86）
+    var px = (h / max(1, lines)) * (if (bold) 0.78f else 0.72f)
+    val pad = textPadX(h, lines, bold)
     val floor = min(minPx, px)
     while (true) {
         val sp = px / density / fontScale
@@ -604,7 +605,7 @@ internal fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: Stri
         val layout = measurer.measure(
             AnnotatedString(text),
             style = TextStyle(fontWeight = if (bold) androidx.compose.ui.text.font.FontWeight.Bold else null, fontSize = androidx.compose.ui.unit.TextUnit(sp, androidx.compose.ui.unit.TextUnitType.Sp), lineHeight = androidx.compose.ui.unit.TextUnit(sp * 1.15f, androidx.compose.ui.unit.TextUnitType.Sp)),
-            constraints = Constraints(maxWidth = max(1, (w - 2).toInt())),
+            constraints = Constraints(maxWidth = max(1, (w - 2 * pad).toInt())),
             overflow = TextOverflow.Ellipsis,
             maxLines = maxLines,
         )
@@ -612,6 +613,9 @@ internal fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: Stri
         px = max(floor, px * 0.9f)
     }
 }
+
+/** 译文离框左右两边的距离（像素）：醒目样式留约 0.15 行高，其他 1 像素 */
+internal fun textPadX(h: Float, lines: Int, bold: Boolean): Float = if (bold) max(1f, h / max(1, lines) * 0.15f) else 1f
 
 /** 盖在原图上的译文样式（[com.offlinetranslator.app.core.Settings.photoStyle]） */
 internal object PhotoStyle {

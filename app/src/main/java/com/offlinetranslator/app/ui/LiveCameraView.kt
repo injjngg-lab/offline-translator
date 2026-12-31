@@ -233,7 +233,7 @@ private fun LiveOverlay(live: LiveSession, style: Int) {
                     val key = "$i\u0000$t\u0000${w.toInt()}x${h.toInt()}\u0000${paints[i].bold}"
                     val layout = cache.getOrPut(key) { fitText(measurer, t, w, h, blocks[i].lines.size, density.fontScale, density.density, minPx, paints[i].bold) }
                     clipRect(r[0], r[1], r[0] + w, r[1] + h) {
-                        drawText(layout, color = paints[i].fg, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (h - layout.size.height) / 2)))
+                        drawText(layout, color = paints[i].fg, topLeft = Offset(r[0] + textPadX(h, blocks[i].lines.size, paints[i].bold), r[1] + max(0f, (h - layout.size.height) / 2)))
                     }
                 }
             }

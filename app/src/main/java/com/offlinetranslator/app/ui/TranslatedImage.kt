@@ -66,7 +66,7 @@ internal object TranslatedImage {
                     val bh = max(4f, r[3] - r[1])
                     val layout = fitText(measurer, translations[i]!!, bw, bh, blocks[i].lines.size, dens.fontScale, dens.density, minPx, paints[i].bold)
                     clipRect(r[0], r[1], r[0] + bw, r[1] + bh) {
-                        drawText(layout, color = paints[i].fg, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (bh - layout.size.height) / 2)))
+                        drawText(layout, color = paints[i].fg, topLeft = Offset(r[0] + textPadX(bh, blocks[i].lines.size, paints[i].bold), r[1] + max(0f, (bh - layout.size.height) / 2)))
                     }
                 }
             }
