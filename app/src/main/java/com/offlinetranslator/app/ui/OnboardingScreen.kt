@@ -489,7 +489,7 @@ private fun LangGrid(
     val cells: List<Lang?> = Lang.entries.flatMap { if (it == Lang.EN && onEnIndian != null) listOf(it, null) else listOf(it) }
     // 整张表的字一样大（12-31：以前每格各缩各的，“Chinese”大“Vietnamese”小，参差不齐）：
     // 按最长的一个词放得下的倍数统一缩小（最少 0.6 倍）；几个词的名字在空格处折成两行，词不从中间拆
-    val textW = (maxWidth - 10.dp * (cols - 1)) / cols - 24.dp - 16.dp
+    val textW = (maxWidth - 10.dp * (cols - 1)) / cols - 24.dp - 22.dp
     val (nameSize, nativeSize) = langGridSizes(cells, textW)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         cells.chunked(cols).forEach { row ->
@@ -553,11 +553,12 @@ private fun LangCard(
             // 字号整张表统一（nameSize/nativeSize），这里不再各自缩小，放不下就折成两行
             FitText(
                 shortLangName(name), fontSize = nameSize, fontWeight = FontWeight.SemiBold,
-                color = if (selected) accent else AppColors.Text, minScale = 1f, wrapLines = 2,
+                // 统一字号估得不准时（字体、边框）这一格再自己缩一点，也不把词拆开
+                color = if (selected) accent else AppColors.Text, minScale = 0.8f, wrapLines = 2,
             )
             if (native != name) {
                 Spacer(Modifier.height(2.dp))
-                FitText(native, fontSize = nativeSize, color = AppColors.TextDim, minScale = 1f, wrapLines = 2)
+                FitText(native, fontSize = nativeSize, color = AppColors.TextDim, minScale = 0.8f, wrapLines = 2)
             }
         }
         if (selected) {

@@ -110,7 +110,17 @@ private class FitPolicy(
     /** 从原字号起每次缩 5%，放得下就停；缩到底还放不下就用那一档（省略号）。 */
     private fun fit(c: Constraints): TextLayoutResult {
         val r = fitLines(c, maxLines)
-        return if (r.hasVisualOverflow && wrapLines > maxLines) fitLines(c, wrapLines) else r
+        if (!r.hasVisualOverflow || wrapLines <= maxLines) return r
+        val w = fitLines(c, wrapLines)
+        if (!breaksWord(w)) return w
+        // 折行也只能把词拆开（一个长词“Einfügen”）：不折，单行再缩小一些
+        var scale = minScale
+        var one = lay(c, scale)
+        while (one.hasVisualOverflow && scale > minScale * 0.75f + 0.001f) {
+            scale = (scale - 0.05f).coerceAtLeast(minScale * 0.75f)
+            one = lay(c, scale)
+        }
+        return if (one.hasVisualOverflow) w else one
     }
 
     private fun fitLines(c: Constraints, lines: Int): TextLayoutResult {
