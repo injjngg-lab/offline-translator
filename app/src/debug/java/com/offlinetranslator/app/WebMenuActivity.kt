@@ -25,6 +25,8 @@ class WebMenuActivity : Activity() {
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            // 模拟器用软件模拟显卡（swiftshader）：网页走硬件加速时两次跑到中途模拟器整台崩（12-31，崩的页面每次不同），改软件绘制
+            setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, u: String) { write("done", 0) }
                 override fun onReceivedHttpError(view: WebView, req: android.webkit.WebResourceRequest, resp: android.webkit.WebResourceResponse) {
