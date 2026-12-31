@@ -1,0 +1,19 @@
+name: 查 NeuTTS Mini 1 能不能下载（只看返回码）
+# 12-31 线程“查找适合快速档的新模型”：NeuTTS Mini 1 是门控模型，要在 Hugging Face 上同意条款后才能下。
+# 这里只用仓库密钥 HF_TOKEN 请求 config.json，打印返回码（200=能下，401/403=还没同意条款），不下载模型。
+on:
+  push:
+    branches: [ claude/project-thread-48n25s ]
+    paths: [ '.github/workflows/neutts-access.yml', 'tests/ci/run-neutts-access.txt' ]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 请求 config.json
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          set -o pipefail
+          code=$(curl -s -o /dev/null -w '%{http_code}' -L -H "Authorization: Bearer $HF_TOKEN" https://huggingface.co/neuphonic/neutts-mini-1/resolve/main/config.json)
+          echo "neutts-mini-1 config.json: $code" | tee -a $GITHUB_STEP_SUMMARY
