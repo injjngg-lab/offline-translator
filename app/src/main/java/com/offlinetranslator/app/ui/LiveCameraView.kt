@@ -30,6 +30,11 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +80,7 @@ fun LiveCameraView(live: LiveSession, onClose: () -> Unit, onCapture: (Bitmap) -
     DisposableEffect(owner) {
         val future = ProcessCameraProvider.getInstance(context)
         val executor = Executors.newSingleThreadExecutor { r -> Thread(r, "live-ocr-frames") }
+        var disposed = false
         future.addListener({
             val provider = runCatching { future.get() }.getOrNull() ?: return@addListener
             val ratio = AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY
@@ -92,20 +98,31 @@ fun LiveCameraView(live: LiveSession, onClose: () -> Unit, onCapture: (Bitmap) -
                     val rot = img.imageInfo.rotationDegrees
                     val plane = img.planes[0]
                     val buf = plane.buffer
+                    // 只看取景框里显示的那部分（cropRect，绑定时设了和预览同一个 ViewPort）：画面外的字不认，叠字和预览一一对应（12-31“对不齐”）
+                    val crop = img.cropRect.takeIf { it.width() > 0 && it.height() > 0 } ?: android.graphics.Rect(0, 0, img.width, img.height)
                     live.onThumb(
-                        { LiveGate.thumbFromY({ buf.get(it).toInt() }, img.width, img.height, plane.rowStride, plane.pixelStride, rot) },
+                        { LiveGate.thumbFromY({ buf.get(it).toInt() }, crop.width(), crop.height(), plane.rowStride, plane.pixelStride, rot, crop.left, crop.top) },
                         SystemClock.uptimeMillis(),
-                    ) { runCatching { upright(img.toBitmap(), rot) }.getOrNull() }
+                    ) { runCatching { upright(cropTo(img.toBitmap(), crop, img.width, img.height), rot) }.getOrNull() }
                 } finally {
                     img.close()
                 }
             }
-            runCatching {
+            fun bind() = runCatching {
+                if (disposed) return@runCatching
                 provider.unbindAll()
-                provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+                // 预览和分析用同一个 ViewPort：分析帧的 cropRect 正好是屏幕上看到的那块（CameraX 官方对齐做法）
+                val vp = previewView.viewPort
+                if (vp != null) {
+                    val group = androidx.camera.core.UseCaseGroup.Builder().addUseCase(preview).addUseCase(analysis).setViewPort(vp).build()
+                    provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, group)
+                } else provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
             }.onFailure { live.photo.lastNotice = tr("打不开相机，请从相册选图") ; onClose() }
+            // 预览控件量好尺寸以后才有 ViewPort
+            if (previewView.width > 0) bind() else previewView.post { bind() }
         }, ContextCompat.getMainExecutor(context))
         onDispose {
+            disposed = true
             runCatching { future.get().unbindAll() }
             executor.shutdown()
         }
@@ -143,6 +160,15 @@ fun LiveCameraView(live: LiveSession, onClose: () -> Unit, onCapture: (Bitmap) -
     }
 }
 
+/** 相机帧裁到取景框显示的那块（toBitmap 给的是整帧时才裁） */
+private fun cropTo(b: Bitmap, crop: android.graphics.Rect, fullW: Int, fullH: Int): Bitmap {
+    if (b.width != fullW || b.height != fullH) return b
+    if (crop.left == 0 && crop.top == 0 && crop.width() == fullW && crop.height() == fullH) return b
+    val l = crop.left.coerceIn(0, fullW - 1)
+    val t = crop.top.coerceIn(0, fullH - 1)
+    return Bitmap.createBitmap(b, l, t, crop.width().coerceAtMost(fullW - l), crop.height().coerceAtMost(fullH - t)).also { if (it !== b) b.recycle() }
+}
+
 /** 相机帧顺时针转 [rot] 度成正的方向 */
 private fun upright(b: Bitmap, rot: Int): Bitmap {
     if (rot % 360 == 0) return b
@@ -161,9 +187,23 @@ private fun LiveOverlay(live: LiveSession) {
     val density = LocalDensity.current
     val blocks = live.blocks
     val angle = remember(blocks) { OcrLayout.pageAngle(live.lines.map { it.quad }) }
-    val boxes = remember(blocks) { OcrLayout.drawBoxes(blocks) }
+    val boxes = remember(blocks) { OcrLayout.drawBoxes(OcrLayout.inkBlocks(blocks, live.lines.map { it.quad }, live.lines.map { it.ink })) }
+    val colors = remember(blocks) { blockColors(blocks, live.lines) }
     val img = remember(f, live.frozen) { if (live.frozen) f.asImageBitmap() else null }
     val cache = remember(blocks) { HashMap<String, TextLayoutResult>() }
+    // 译文跟着画面挪：平移每秒算 10 次，中间用 90 毫秒补齐，不一格一格跳；换了新的一帧直接到位（12-31“晃动乱跳”）
+    val ax = remember { Animatable(0f) }
+    val ay = remember { Animatable(0f) }
+    val shown = remember { arrayOfNulls<Bitmap>(1) }
+    LaunchedEffect(f, live.shiftX, live.shiftY) {
+        if (shown[0] !== f) {
+            shown[0] = f
+            ax.snapTo(live.shiftX); ay.snapTo(live.shiftY)
+        } else {
+            launch { ax.animateTo(live.shiftX, tween(90, easing = LinearEasing)) }
+            ay.animateTo(live.shiftY, tween(90, easing = LinearEasing))
+        }
+    }
     Canvas(Modifier.fillMaxSize()) {
         val s = max(size.width / f.width, size.height / f.height)
         val ox = (size.width - f.width * s) / 2
@@ -175,13 +215,13 @@ private fun LiveOverlay(live: LiveSession) {
             if (img != null) drawImage(img, dstOffset = IntOffset.Zero, dstSize = IntSize(f.width, f.height))
             if (!live.overlayVisible && !live.frozen) return@withTransform
             withTransform({
-                if (!live.frozen) translate(live.shiftX, live.shiftY)
+                if (!live.frozen) translate(ax.value, ay.value)
                 rotate((angle * 180.0 / Math.PI).toFloat(), Offset.Zero)
             }) {
                 val todo = blocks.indices.filter { i -> !blocks[i].price && boxes.getOrNull(i) != null && !live.translations[i].isNullOrBlank() }
                 for (i in todo) {
                     val r = boxes[i]!!
-                    drawRoundRect(Color(0xF2FFFFFF), Offset(r[0], r[1]), Size(max(4f, r[2] - r[0]), max(4f, r[3] - r[1])), CornerRadius(4f, 4f))
+                    drawRoundRect(colors[i].first, Offset(r[0], r[1]), Size(max(4f, r[2] - r[0]), max(4f, r[3] - r[1])), CornerRadius(3f, 3f))
                 }
                 for (i in todo) {
                     val r = boxes[i]!!
@@ -192,7 +232,7 @@ private fun LiveOverlay(live: LiveSession) {
                     val key = "$i\u0000$t\u0000${w.toInt()}x${h.toInt()}"
                     val layout = cache.getOrPut(key) { fitText(measurer, t, w, h, blocks[i].lines.size, density.fontScale, density.density, minPx) }
                     clipRect(r[0], r[1], r[0] + w, r[1] + h) {
-                        drawText(layout, color = Color(0xFF111111), topLeft = Offset(r[0] + 1f, r[1]))
+                        drawText(layout, color = colors[i].second, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (h - layout.size.height) / 2)))
                     }
                 }
             }

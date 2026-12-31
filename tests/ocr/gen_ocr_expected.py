@@ -71,7 +71,8 @@ def main():
                           "texts": [l["text"] for l in g["lines"]]})
     else:
         cases = [{k: c[k] for k in ("name", "quads", "texts")} for c in old.get("layout", [])]
-    cases = [c for c in cases if not c.get("rtl")] + rtl_cases()
+    rtl_names = {c["name"] for c in rtl_cases()}
+    cases = [c for c in cases if not c.get("rtl") and c["name"] not in rtl_names] + rtl_cases()
     for c in cases:
         bl = layout.blocks([{"quad": q, "text": t} for q, t in zip(c["quads"], c["texts"])], rtl=bool(c.get("rtl")))
         c["blocks"] = [{"lines": b["lines"], "text": b["text"], "price": b["price"], "label_of": b["label_of"], "box": b["box"]} for b in bl]
@@ -132,7 +133,34 @@ def main():
              ("vi", "_Phở bò"), ("ms", "."), ("th", "ก."), ("en", " .. "), ("zh", "……"), ("en", "- -"), ("en", ""), ("lo", "ເຂົ້າ.")]
     rtl = ["ﺔﺒﺣﺮﻣ", "ابحرم 2025", "SAR 45 مالس", "١٢٠ ر.س", "abc", "", " ا ب ", "x-1،٢ ي"]
     prices += ["350 ₽", "1 200 руб.", "٢٥ ر.س", "45 SAR", "١٢٠", "هاتف 0123", "25 رس", "30 درهم", "شاورما 25 رس", "درس 5", "مدرسة 12"]
-    out = {"rtl": [{"in": t, "out": E.rtl_logical(t)} for t in rtl], "post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes + fixes_ja], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
+    # 译文底框贴字（D-012P，12-31）：行小图找笔画上下左右、背景色/字色；有字/没字/深底/彩色底/很扁
+    ink = []
+    for k, (h, w, bg, fg, y0, y1) in enumerate([(24, 120, (245, 240, 230), (20, 20, 20), 6, 18), (24, 90, (30, 40, 70), (250, 250, 240), 4, 21),
+                                                 (24, 150, (200, 40, 40), (255, 240, 0), 8, 16), (24, 60, (128, 128, 128), (120, 120, 120), 6, 18),
+                                                 (24, 80, (240, 240, 240), (40, 40, 40), 11, 13), (24, 200, (90, 160, 90), (10, 50, 10), 2, 23)]):
+        c = np.zeros((h, w, 3), np.float32) + np.array(bg, np.float32)
+        c[y0:y1, 5:w - 6:3] = fg
+        c += rng.normal(0, 5, c.shape)
+        c = c.clip(0, 255).round().astype(np.uint8)
+        px = [(int(r) << 16) | (int(g) << 8) | int(b) for r, g, b in c.reshape(-1, 3)]
+        f = E.ink_fit(c)
+        ink.append({"w": w, "h": h, "px": px, "out": None if f is None else [round(v, 5) for v in f[:4]] + [list(f[4]), list(f[5])]})
+    # 不翻的块（乱码、本来就是中文）和贴字后的画框：用第一个版面用例，每行随机把握、随机收紧
+    c0 = cases[0]
+    lines0 = [{"quad": q, "text": t} for q, t in zip(c0["quads"], c0["texts"])]
+    bl0 = layout.blocks(lines0)
+    scores = [round(float(v), 3) for v in rng.uniform(0.3, 1.0, len(lines0))]
+    for i, l in enumerate(lines0):
+        if i % 3 != 2:
+            f = (0.15, 0.85, 0.02, 0.97, (0, 0, 0), (0, 0, 0))
+            l["ink"] = [[round(float(x), 2), round(float(y), 2)] for x, y in E.ink_apply(l["quad"], f)]
+    skip_case = {"name": c0["name"], "scores": scores, "ink": [l.get("ink") for l in lines0],
+                 "junk": sorted(layout.junk(bl0, scores)),
+                 "ink_boxes": [[round(v, 2) for v in b["box"]] for b in layout.ink_blocks(bl0, lines0)]}
+    targets = [(t, s_, d) for t in ["돼지국밥 猪肉汤饭", "猪肉汤饭", "Phở 河粉", "牛肉麺", "ラーメン", "Coffee 咖啡", "123", "宫保鸡丁"]
+               for s_, d in [("ko", "zh"), ("ja", "zh"), ("en", "zh"), ("zh", "en")]]
+    out = {"ink_fit": ink, "skip": skip_case, "in_target": [{"text": t, "from": s_, "to": d, "out": layout.in_target(t, s_, d)} for t, s_, d in targets],
+           "rtl": [{"in": t, "out": E.rtl_logical(t)} for t in rtl], "post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes + fixes_ja], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
            "price": [{"in": s, "out": layout.is_price(s)} for s in prices], "dbpost": db, "ctc_chars": chars, "ctc": ctc, "flatten": flat}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)

@@ -4,6 +4,8 @@ import com.offlinetranslator.app.ocr.AsterPrep
 import com.offlinetranslator.app.ocr.Ctc
 import com.offlinetranslator.app.ocr.DbPost
 import com.offlinetranslator.app.ocr.Flatten
+import com.offlinetranslator.app.ocr.InkFit
+import com.offlinetranslator.app.ocr.OcrBlock
 import com.offlinetranslator.app.ocr.OcrFix
 import com.offlinetranslator.app.ocr.OcrLayout
 import com.offlinetranslator.app.ocr.Quad
@@ -156,6 +158,52 @@ class OcrCoreMirrorTest {
         for (k in 0 until cs.length()) {
             val c = cs.getJSONObject(k)
             assertEquals("${c.getString("lang")} ${c.getString("in")}", c.getString("out"), OcrFix.apply(c.getString("in"), c.getString("lang")))
+        }
+    }
+
+    /** 译文底框贴字（D-012P）：行小图找笔画范围、背景色/字色和 Python 一致 */
+    @Test
+    fun inkFitMatchesPython() {
+        val cs = exp.getJSONArray("ink_fit")
+        assertTrue(cs.length() > 0)
+        for (k in 0 until cs.length()) {
+            val c = cs.getJSONObject(k)
+            val pa = c.getJSONArray("px")
+            val px = IntArray(pa.length()) { (0xFF shl 24) or pa.getInt(it) }
+            val got = InkFit.fit(px, c.getInt("w"), c.getInt("h"))
+            if (c.isNull("out")) { assertEquals("贴字第 $k 组应找不到笔画", null, got); continue }
+            val w = c.getJSONArray("out")
+            assertTrue("贴字第 $k 组应找到笔画", got != null)
+            val f = got!!
+            val fr = listOf(f.top, f.bottom, f.left, f.right)
+            for (j in 0 until 4) assertEquals("贴字第 $k 组比例 $j", w.getDouble(j), fr[j].toDouble(), 1e-4)
+            fun rgb(a: JSONArray) = (0xFF shl 24) or (a.getInt(0) shl 16) or (a.getInt(1) shl 8) or a.getInt(2)
+            assertEquals("贴字第 $k 组背景色", rgb(w.getJSONArray(4)), f.bg)
+            assertEquals("贴字第 $k 组字色", rgb(w.getJSONArray(5)), f.fg)
+        }
+    }
+
+    /** 不翻的块（乱码、本来就是中文）、贴字后的画框和 Python 一致 */
+    @Test
+    fun skipAndInkBlocksMatchPython() {
+        val sk = exp.getJSONObject("skip")
+        val c = (0 until exp.getJSONArray("layout").length()).map { exp.getJSONArray("layout").getJSONObject(it) }.first { it.getString("name") == sk.getString("name") }
+        val qs = c.getJSONArray("quads").let { a -> (0 until a.length()).map { quad(a.getJSONArray(it)) } }
+        val ts = c.getJSONArray("texts").let { a -> (0 until a.length()).map { a.getString(it) } }
+        val blocks: List<OcrBlock> = OcrLayout.blocks(qs, ts, false)
+        val scores = sk.getJSONArray("scores").let { a -> (0 until a.length()).map { a.getDouble(it).toFloat() } }
+        val wantJunk = sk.getJSONArray("junk").let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() }
+        assertEquals(wantJunk, OcrLayout.junk(blocks, scores))
+        val ink = sk.getJSONArray("ink").let { a -> (0 until a.length()).map { if (a.isNull(it)) null else quad(a.getJSONArray(it)) } }
+        val got = OcrLayout.inkBlocks(blocks, qs, ink)
+        val want = sk.getJSONArray("ink_boxes")
+        assertEquals(want.length(), got.size)
+        for (i in got.indices) for (j in 0 until 4)
+            assertEquals("贴字画框 $i 第 $j 个", want.getJSONArray(i).getDouble(j), got[i].box[j].toDouble(), 0.05)
+        val it2 = exp.getJSONArray("in_target")
+        for (k in 0 until it2.length()) it2.getJSONObject(k).let {
+            assertEquals("${it.getString("text")} ${it.getString("from")}>${it.getString("to")}", it.getBoolean("out"),
+                OcrLayout.inTarget(it.getString("text"), it.getString("from"), it.getString("to")))
         }
     }
 }

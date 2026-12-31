@@ -8,6 +8,11 @@ fun interface TokenCallback {
  * 逐 token 回调：bytes 是这个 token 新增的原始 UTF-8 字节（可能为空，也可能是半个字符，用 [Utf8StreamDecoder] 拼接）。
  * 返回 false 表示取消生成，C++ 每生成一个 token 都会检查。
  */
+/** 几句一起翻时每句翻完回调一次（[LlamaBridge.nativeGenerateBatch]） */
+fun interface BatchCallback {
+    fun onDone(index: Int, text: String)
+}
+
 fun interface TokenBytesCallback {
     fun onBytes(bytes: ByteArray): Boolean
 }
@@ -46,6 +51,14 @@ object LlamaBridge {
 
     fun generateStream(handle: Long, prompt: String, maxTokens: Int, callback: TokenBytesCallback?): String =
         com.offlinetranslator.app.core.PowerStats.track("翻译（混元等大模型）") { com.offlinetranslator.app.diag.MtTrace.llama(handle, prompt, maxTokens) { nativeGenerateStream(handle, prompt, maxTokens, callback) } }
+    /** 几句一起翻（拍照一页多块，D-012P）：同一模型一次解码几句，比一句一句快约三成到一半；译文和逐句翻几乎一样 */
+    external fun nativeGenerateBatch(handle: Long, prompts: Array<String>, maxTokens: Int, callback: BatchCallback?): Array<String>
+
+    fun generateBatch(handle: Long, prompts: List<String>, maxTokens: Int, callback: BatchCallback?): List<String> =
+        com.offlinetranslator.app.core.PowerStats.track("翻译（混元等大模型）") { nativeGenerateBatch(handle, prompts.toTypedArray(), maxTokens, callback).toList() }
+
+    /** 放掉几句一起翻用的那份上下文（离开拍照页时） */
+    external fun nativeReleaseBatch(handle: Long)
     external fun nativeCancel(handle: Long)
     /** 识别正在用几个线程（0 = 没在识别）：全部翻译引擎从下一个词元起让出这些核，见 [com.offlinetranslator.app.core.CpuShare] */
     private external fun nativeSetBusyThreads(threads: Int)

@@ -1486,6 +1486,21 @@ class ConversationController(context: Context, val settings: Settings, val model
         return offlineRun(onPartial) to false
     }
 
+    /**
+     * 拍照翻译菜单页几块一起翻（D-012P，见 [com.offlinetranslator.app.mt.OfflineTranslator.translatePhotoBatch]）。
+     * 联网翻译开着时返回 null（联网每块单独请求，调用方照旧一块一块 [translateBlock]）。
+     */
+    suspend fun translateBlocks(items: List<com.offlinetranslator.app.mt.PhotoItem>, from: Lang, to: Lang,
+                                onDone: (Int, String) -> Unit): List<String>? {
+        if (onlineActive()) return null
+        return mtLock.withLock { offline.translatePhotoBatch(items, from, to, onDone) }
+    }
+
+    /** 离开拍照页：放掉几块一起翻用的那份上下文 */
+    fun releasePhotoBatch() {
+        scope.launch(Dispatchers.Default) { runCatching { mtLock.withLock { offline.releasePhotoBatch() } } }
+    }
+
     /** 拍照翻译页打开时：后台加载并预热离线翻译模型（和对话共用翻译锁，不和正在翻的抢） */
     suspend fun prepareTranslate(from: Lang, to: Lang) {
         runCatching { mtLock.withLock { offline.ensureLoaded(); offline.warm(from, to) } }

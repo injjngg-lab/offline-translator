@@ -424,3 +424,74 @@ class Pipeline:
         t2 = time.perf_counter()
         lines = [{"quad": q.tolist(), "text": t, "score": s} for q, (t, s) in zip(quads, texts) if t.strip()]
         return lines, {"det_ms": (t1 - t0) * 1000, "rec_ms": (t2 - t1) * 1000, "n": len(quads)}
+
+
+# ---- 译文底框贴字（↔ OcrCore.kt InkFit，12-31 用户“白色底…有点偏大会覆盖”） ----
+INK_MIN_CONTRAST = 40
+INK_PAD_PCT = 12
+INK_WHITE = (255, 255, 255)
+INK_BLACK = (17, 17, 17)
+
+
+def _lum(rgb):
+    rgb = np.asarray(rgb, np.int64)
+    return (rgb[..., 0] * 299 + rgb[..., 1] * 587 + rgb[..., 2] * 114) // 1000
+
+
+def ink_fit(rgb):
+    """rgb：转正后的行小图 h×w×3（uint8）。返回 (top, bottom, left, right 比例, 背景 RGB, 字色 RGB) 或 None（找不到可靠笔画）。
+    和 Kotlin InkFit.fit 逐步一致：外圈中位亮度当背景 → 偏差 95 分位 ≥40 才算有字 → 阈值 max(40, p95/2) →
+    行/列笔画数过门槛的首尾 → 笔画高度 ×0.12+1 的边距；背景色 = 外圈里非笔画像素各通道中位，字色 = 笔画像素各通道中位。"""
+    h, w = rgb.shape[:2]
+    if w < 4 or h < 4:
+        return None
+    lum = _lum(rgb)
+    border = np.concatenate([lum[0], lum[h - 1], lum[1:h - 1, 0], lum[1:h - 1, w - 1]]) if h > 2 else np.concatenate([lum[0], lum[h - 1]])
+    bpx = np.concatenate([rgb[0], rgb[h - 1], rgb[1:h - 1, 0], rgb[1:h - 1, w - 1]]).astype(np.int64)
+    bl = int(np.sort(border)[len(border) // 2])
+    dev = np.abs(lum - bl)
+    flat = np.sort(dev.ravel())
+    n = h * w
+    p95 = int(flat[min(n - 1, n * 95 // 100)])
+    if p95 < INK_MIN_CONTRAST:
+        return None
+    thr = max(INK_MIN_CONTRAST, p95 // 2)
+    ink = dev >= thr
+    rows, cols = ink.sum(1), ink.sum(0)
+    rmin, cmin = max(1, w * 2 // 100), max(1, h // 16)
+    ry = np.nonzero(rows >= rmin)[0]
+    cx = np.nonzero(cols >= cmin)[0]
+    if len(ry) == 0 or len(cx) == 0:
+        return None
+    top, bottom, left, right = int(ry[0]), int(ry[-1]), int(cx[0]), int(cx[-1])
+    ih = bottom - top + 1
+    if ih * 4 < h or right - left + 1 < ih:
+        return None
+    pad = ih * INK_PAD_PCT // 100 + 1
+
+    def med(a):
+        a = np.sort(a, axis=0)
+        return tuple(int(v) for v in a[len(a) // 2])
+
+    bdev = np.abs(border - bl)
+    bg = med(bpx[bdev < thr]) if (bdev < thr).any() else med(bpx)
+    fg = med(rgb.reshape(-1, 3).astype(np.int64)[ink.ravel()])
+    return (max(0, top - pad) / h, min(h, bottom + 1 + pad) / h, max(0, left - pad) / w, min(w, right + 1 + pad) / w, bg, fg)
+
+
+def ink_apply(q, f):
+    """按比例在原四边形（左上、右上、右下、左下）里取收紧后的四边形（双线性插值）"""
+    q = np.asarray(q, np.float64)
+
+    def at(u, v):
+        t = q[0] + (q[1] - q[0]) * u
+        b = q[3] + (q[2] - q[3]) * u
+        return t + (b - t) * v
+    t, b, l, r = f[:4]
+    return np.array([at(l, t), at(r, t), at(r, b), at(l, b)])
+
+
+def ink_text_color(bg, fg):
+    if abs(int(_lum(fg)) - int(_lum(bg))) >= 100:
+        return fg
+    return INK_BLACK if _lum(bg) >= 128 else INK_WHITE

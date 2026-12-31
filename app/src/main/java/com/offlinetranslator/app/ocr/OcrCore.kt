@@ -47,8 +47,105 @@ data class Quad(val pts: List<Pair<Float, Float>>) {
     }
 }
 
-/** 识别出的一行 */
-data class OcrLine(val quad: Quad, val text: String, val score: Float)
+/**
+ * 识别出的一行。[ink]：贴着笔画收紧后的四边形（画译文底框用，见 [InkFit]；找不到可靠笔画时 = null，用 [quad]）；
+ * [bg]/[fg]：这一行原图的背景色、字色（ARGB），底框照背景色画，不再一律白底。
+ */
+data class OcrLine(val quad: Quad, val text: String, val score: Float,
+                   val ink: Quad? = null, val bg: Int = InkFit.WHITE, val fg: Int = InkFit.BLACK)
+
+/**
+ * 译文底框贴字（12-31 用户“译文的白色底不合适，有点偏大会覆盖”）。
+ * 检测框按 DB 规则往外扩过（unclip 1.4），比字本身高出三四成、左右也多出一截，邻行的框互相压，盖住旁边的价格和图。
+ * 这里在转正后的这一行小图（行优先 ARGB，w×h）里找真正有笔画的上下左右边，留一点边距；同时取背景色和字色。
+ * 和 Python 对照 tests/ocr/ocr_engine.py ink_fit 逐步一致（G-mirror，期望值 ocr_expected.json 的 ink）。
+ */
+object InkFit {
+    const val WHITE = 0xFFFFFFFF.toInt()
+    const val BLACK = 0xFF111111.toInt()
+    /** 笔画和背景亮度至少差这么多才算找到字（0–255）；再淡的不收紧，免得把框缩没了 */
+    const val MIN_CONTRAST = 40
+    /** 上下左右各留的边距：笔画高度的这个比例（再加 1 像素） */
+    const val PAD_PCT = 12
+
+    /** 上下左右边（0–1，占行小图的比例）+ 背景色 + 字色 */
+    data class Fit(val top: Float, val bottom: Float, val left: Float, val right: Float, val bg: Int, val fg: Int)
+
+    fun lum(c: Int): Int = (((c shr 16) and 0xFF) * 299 + ((c shr 8) and 0xFF) * 587 + (c and 0xFF) * 114) / 1000
+
+    private fun median(v: IntArray, n: Int): Int {
+        val a = v.copyOf(n)
+        a.sort()
+        return a[n / 2]
+    }
+
+    /** 各通道分别取中位数 */
+    private fun medianColor(px: IntArray, idx: IntArray, n: Int): Int {
+        val r = IntArray(n) { (px[idx[it]] shr 16) and 0xFF }
+        val g = IntArray(n) { (px[idx[it]] shr 8) and 0xFF }
+        val b = IntArray(n) { px[idx[it]] and 0xFF }
+        return (0xFF shl 24) or (median(r, n) shl 16) or (median(g, n) shl 8) or median(b, n)
+    }
+
+    fun fit(px: IntArray, w: Int, h: Int): Fit? {
+        if (w < 4 || h < 4) return null
+        val n = w * h
+        val l = IntArray(n) { lum(px[it]) }
+        // 外圈一圈像素（上下两行、左右两列）当背景
+        val border = IntArray(2 * w + 2 * (h - 2))
+        var nb = 0
+        for (x in 0 until w) { border[nb++] = x; border[nb++] = (h - 1) * w + x }
+        for (y in 1 until h - 1) { border[nb++] = y * w; border[nb++] = y * w + w - 1 }
+        val bl = median(IntArray(nb) { l[border[it]] }, nb)
+        val dev = IntArray(n) { abs(l[it] - bl) }
+        val sorted = dev.copyOf().also { it.sort() }
+        val p95 = sorted[min(n - 1, n * 95 / 100)]
+        if (p95 < MIN_CONTRAST) return null
+        val thr = max(MIN_CONTRAST, p95 / 2)
+        val rows = IntArray(h)
+        val cols = IntArray(w)
+        for (y in 0 until h) for (x in 0 until w) if (dev[y * w + x] >= thr) { rows[y]++; cols[x]++ }
+        val rowMin = max(1, w * 2 / 100)
+        val colMin = max(1, h / 16)
+        val top = (0 until h).firstOrNull { rows[it] >= rowMin } ?: return null
+        val bottom = (h - 1 downTo 0).first { rows[it] >= rowMin }
+        val left = (0 until w).firstOrNull { cols[it] >= colMin } ?: return null
+        val right = (w - 1 downTo 0).first { cols[it] >= colMin }
+        val ih = bottom - top + 1
+        if (ih * 4 < h || right - left + 1 < ih) return null
+        val pad = ih * PAD_PCT / 100 + 1
+        val bgIdx = IntArray(nb)
+        var k = 0
+        for (i in 0 until nb) if (dev[border[i]] < thr) bgIdx[k++] = border[i]
+        val bg = if (k > 0) medianColor(px, bgIdx, k) else medianColor(px, border, nb)
+        val inkIdx = IntArray(n)
+        var m = 0
+        for (i in 0 until n) if (dev[i] >= thr) inkIdx[m++] = i
+        val fg = medianColor(px, inkIdx, m)
+        return Fit(max(0, top - pad).toFloat() / h, min(h, bottom + 1 + pad).toFloat() / h,
+            max(0, left - pad).toFloat() / w, min(w, right + 1 + pad).toFloat() / w, bg, fg)
+    }
+
+    /** 按比例在原四边形里取收紧后的四边形（双线性插值：左上、右上、右下、左下） */
+    fun apply(q: Quad, f: Fit): Quad {
+        fun at(u: Float, v: Float): Pair<Float, Float> {
+            val (x0, y0) = q.pts[0]; val (x1, y1) = q.pts[1]; val (x2, y2) = q.pts[2]; val (x3, y3) = q.pts[3]
+            val tx = x0 + (x1 - x0) * u; val ty = y0 + (y1 - y0) * u
+            val bx = x3 + (x2 - x3) * u; val by = y3 + (y2 - y3) * u
+            return (tx + (bx - tx) * v) to (ty + (by - ty) * v)
+        }
+        return Quad(listOf(at(f.left, f.top), at(f.right, f.top), at(f.right, f.bottom), at(f.left, f.bottom)))
+    }
+
+    /**
+     * 底框上写字用什么颜色：原图字色和背景色对比够大（亮度差 ≥ 100）就照原样，否则按背景深浅用近黑或白。
+     */
+    fun textColor(bg: Int, fg: Int): Int = when {
+        abs(lum(fg) - lum(bg)) >= 100 -> fg
+        lum(bg) >= 128 -> BLACK
+        else -> WHITE
+    }
+}
 
 object DbPost {
     /**
@@ -433,6 +530,54 @@ object OcrLayout {
     private class Row(var y0: Double, var y1: Double, val items: MutableList<Item>)
 
     /** rtl=从右往左的文字（阿拉伯文）：横坐标镜像后同一套规则（右边对齐才并段、同一行从右往左、价格挂右边的菜名），框再镜像回来 */
+    /**
+     * 认得没把握的块（12-31，取景“认错字”、拍照慢）：真实菜单照片上一张约 100 行，平均把握 <0.6 的几乎全是花纹、图片、
+     * 斜着的小字认出来的乱码（“19GOGGGnGo…”“sS2รTEE”），翻出来是一串胡话，还每块多花一次翻译。
+     * 规则：块里各行平均把握 < [JUNK_SCORE]，或 < [JUNK_SCORE_SHORT] 且字母不超过 2 个 → 不翻、不盖译文（点开仍能看到原文）。
+     * 价格块不算。↔ layout.junk
+     */
+    fun junk(blocks: List<OcrBlock>, scores: List<Float>): Set<Int> = blocks.indices.filter { i ->
+        val b = blocks[i]
+        if (b.price || b.lines.isEmpty()) return@filter false
+        val m = b.lines.sumOf { scores.getOrElse(it) { 1f }.toDouble() } / b.lines.size
+        val letters = b.text.count { it.isLetter() }
+        m < JUNK_SCORE || (m < JUNK_SCORE_SHORT && letters <= 2)
+    }.toSet()
+
+    const val JUNK_SCORE = 0.6
+    const val JUNK_SCORE_SHORT = 0.75
+
+    /**
+     * 原文已经是译文那种语言、不用翻（12-31）：译成中文时，韩国、英文菜单上常并排印着中文菜名（实拍里约一成的块），
+     * 原样留着就能看，不翻也不盖。只看“译成中文、原文不是中日文、汉字占字母六成以上”这一种，别的不猜。↔ layout.in_target
+     */
+    fun inTarget(text: String, from: String, to: String): Boolean {
+        if (to != "zh" || from == "zh" || from == "ja") return false
+        val letters = text.count { it.isLetter() }
+        if (letters == 0) return false
+        val han = text.count { it.code in 0x4E00..0x9FFF || it.code in 0x3400..0x4DBF }
+        return han * 10 >= letters * 6
+    }
+
+    /**
+     * 画译文底框用的块（12-31 用户“白色底…偏大会覆盖”）：每块的框换成它各行贴字四边形（[InkFit]）在转正坐标里的外框，
+     * 行没有贴字结果（[ink] 为 null）时用检测框。分块、排序、合并仍按检测框（[blocks]），只是画的框变小。↔ layout.ink_blocks
+     */
+    fun inkBlocks(blocks: List<OcrBlock>, quads: List<Quad>, ink: List<Quad?>): List<OcrBlock> {
+        val a = pageAngle(quads)
+        val ca = cos(-a)
+        val sa = sin(-a)
+        return blocks.map { b ->
+            var x0 = Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
+            for (i in b.lines) for ((x, y) in (ink.getOrNull(i) ?: quads[i]).pts) {
+                val rx = (x * ca - y * sa).toFloat()
+                val ry = (x * sa + y * ca).toFloat()
+                x0 = min(x0, rx); y0 = min(y0, ry); x1 = max(x1, rx); y1 = max(y1, ry)
+            }
+            if (b.lines.isEmpty()) b else b.copy(box = listOf(x0, y0, x1, y1))
+        }
+    }
+
     fun blocks(quads: List<Quad>, texts: List<String>, rtl: Boolean = false): List<OcrBlock> {
         val a = pageAngle(quads)
         val ca = cos(-a)

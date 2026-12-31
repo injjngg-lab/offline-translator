@@ -34,6 +34,16 @@ public:
     // on_token 返回 false 或调用了 cancel() 时立即停止；返回到停止为止的全部输出（保证是完整的 UTF-8）
     std::string generate_tokens(const std::string &user_prompt, int max_tokens,
                                 const std::function<bool(const char *data, size_t len)> &on_token);
+    // 几句一起翻（拍照一页几十块菜名/段落，12-31 用户“拍照翻译有点慢”）：同一模型另开一个上下文，最多 kBatch 句各占一条序列，
+    // 读提示词一次读完，之后每步一次算完各句的下一个词元。手机/电脑上生成一个词元的时间主要花在读一遍模型权重，
+    // 几句共用这一遍读，4 句一起每句约快 1.8 倍（电脑 4 线程，菜名提示词 60 词元）。贪心时每句结果和逐句翻基本一样
+    // （矩阵按批算，浮点加法顺序不同，极少数句子个别词可能不同）。不用投机/查表、不复用提示词缓存；
+    // on_done(第几句, 译文) 每句翻完回调一次。会拿本引擎的锁，和 generate 互斥。返回和 prompts 一一对应的译文
+    std::vector<std::string> generate_batch(const std::vector<std::string> &user_prompts, int max_tokens,
+                                            const std::function<void(int, const std::string &)> &on_done);
+    static constexpr int kBatch = 4;
+    // 放掉 generate_batch 的上下文（离开拍照页时调，省内存；下次用再建）
+    void release_batch();
     void cancel() { cancel_ = true; }
     std::string formatted_prompt(const std::string &user_prompt) const;
 
@@ -81,6 +91,8 @@ public:
 private:
     llama_model *model_ = nullptr;
     llama_context *ctx_ = nullptr;
+    llama_context *ctx_b_ = nullptr;  // generate_batch 用的上下文（第一次用时才建）
+    bool ctx_b_failed_ = false;
     const llama_vocab *vocab_ = nullptr;
     std::string tmpl_;
     bool legacy_template_ = false;

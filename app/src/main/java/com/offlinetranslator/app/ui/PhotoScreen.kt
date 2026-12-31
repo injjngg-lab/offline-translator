@@ -78,7 +78,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
@@ -104,6 +103,7 @@ import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.model.DownloadCenter
 import com.offlinetranslator.app.model.ModelManager
+import com.offlinetranslator.app.ocr.InkFit
 import com.offlinetranslator.app.ocr.OcrLayout
 import com.offlinetranslator.app.ocr.PhotoSession
 import java.io.File
@@ -119,7 +119,8 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
     val context = LocalContext.current
     val session = remember { PhotoSession(context.applicationContext, controller, models) }
     // 实时取景（E10）：另加的入口，借用本页的识别引擎和翻译缓存；照片模式不变
-    val live = remember { com.offlinetranslator.app.ocr.LiveSession(context.applicationContext, session) }
+    val live = remember { com.offlinetranslator.app.ocr.LiveSession(context.applicationContext, session,
+        translateMany = { texts, menu, cb -> session.translateLiveBatch(texts, menu, cb) }) }
     var liveMode by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         onDispose {
@@ -422,6 +423,8 @@ private fun BlockList(page: PhotoSession.Page) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(blocks) { i, b ->
             if (b.price && b.labelOf != null) return@itemsIndexed
+            // 认得没把握的乱码不列（原文本来就是中文的那种照原文列出，见 PhotoSession.Page.skip）
+            if (i in page.skip && page.translations[i] == null) return@itemsIndexed
             val price = blocks.withIndex().filter { it.value.price && it.value.labelOf == i }.joinToString("  ") { it.value.text }
             AppCard {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -455,7 +458,9 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
     // 页面倾斜角（弧度）和每块要画的框（转正坐标，原图像素）
     val angle = remember(page.blocks, page.lines) { OcrLayout.pageAngle(page.lines.map { it.quad }) }
     val frags = remember(page.blocks) { OcrLayout.fragments(page.blocks) }
-    val boxes = remember(page.blocks) { OcrLayout.drawBoxes(page.blocks, frags) }
+    // 底框贴着笔画画（不是检测外扩的大框），颜色取原图背景色（12-31 用户“白色底不合适，有点偏大会覆盖”）
+    val boxes = remember(page.blocks) { OcrLayout.drawBoxes(OcrLayout.inkBlocks(page.blocks, page.lines.map { it.quad }, page.lines.map { it.ink }), frags + page.skip) }
+    val colors = remember(page.blocks) { blockColors(page.blocks, page.lines) }
     val layoutCache = remember(page.id) { HashMap<String, TextLayoutResult>() }
     Box(Modifier.fillMaxSize()) {
         androidx.compose.foundation.Canvas(
@@ -501,15 +506,14 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
                 drawImage(img, dstOffset = IntOffset.Zero, dstSize = IntSize(img.width, img.height))
                 if (!showOriginal) withTransform({ rotate((angle * 180.0 / Math.PI).toFloat(), Offset.Zero) }) {
                     val todo = page.blocks.indices.filter { i ->
-                        !page.blocks[i].price && boxes.getOrNull(i) != null && !page.translations[i].isNullOrBlank()
+                        !page.blocks[i].price && i !in page.skip && boxes.getOrNull(i) != null && !page.translations[i].isNullOrBlank()
                     }
                     // 先画全部白底，再画字：字永远不会被别的白底盖住
                     for (i in todo) {
                         val r = boxes[i]!!
                         val w = max(4f, r[2] - r[0])
                         val h = max(4f, r[3] - r[1])
-                        drawRoundRect(Color(0xF2FFFFFF), Offset(r[0], r[1]), Size(w, h), CornerRadius(4f, 4f))
-                        drawRoundRect(Color(0x553366CC), Offset(r[0], r[1]), Size(w, h), CornerRadius(4f, 4f), style = Stroke(1.5f))
+                        drawRoundRect(colors[i].first, Offset(r[0], r[1]), Size(w, h), CornerRadius(3f, 3f))
                     }
                     for (i in todo) {
                         val r = boxes[i]!!
@@ -521,7 +525,7 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
                         val key = "$i\u0000$tr\u0000${w.toInt()}x${h.toInt()}\u0000${minPx.toInt()}"
                         val layout = layoutCache.getOrPut(key) { fitText(measurer, tr, w, h, page.blocks[i].lines.size, density.fontScale, density.density, minPx) }
                         clipRect(r[0], r[1], r[0] + w, r[1] + h) {
-                            drawText(layout, color = Color(0xFF111111), topLeft = Offset(r[0] + 1f, r[1]))
+                            drawText(layout, color = colors[i].second, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (h - layout.size.height) / 2)))
                         }
                     }
                 }
@@ -574,3 +578,16 @@ internal fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: Stri
         px = max(floor, px * 0.9f)
     }
 }
+
+/**
+ * 每块译文底框和字的颜色：底色 = 各行原图背景色（[com.offlinetranslator.app.ocr.OcrLine.bg]）各通道中位、不透明度 95%（盖住原文又不像贴了白纸），
+ * 字色按 [InkFit.textColor]（原图字色对比够就用原字色，否则近黑/白）。12-31 用户“译文的白色底不合适”。
+ */
+internal fun blockColors(blocks: List<com.offlinetranslator.app.ocr.OcrBlock>, lines: List<com.offlinetranslator.app.ocr.OcrLine>): List<Pair<Color, Color>> =
+    blocks.map { b ->
+        val ls = b.lines.mapNotNull { lines.getOrNull(it) }
+        fun med(sel: (com.offlinetranslator.app.ocr.OcrLine) -> Int, sh: Int) = ls.map { (sel(it) shr sh) and 0xFF }.sorted().let { if (it.isEmpty()) 0xFF else it[it.size / 2] }
+        val bg = if (ls.isEmpty()) InkFit.WHITE else (0xFF shl 24) or (med({ it.bg }, 16) shl 16) or (med({ it.bg }, 8) shl 8) or med({ it.bg }, 0)
+        val fg = if (ls.isEmpty()) InkFit.BLACK else (0xFF shl 24) or (med({ it.fg }, 16) shl 16) or (med({ it.fg }, 8) shl 8) or med({ it.fg }, 0)
+        Color(bg).copy(alpha = 0.95f) to Color(InkFit.textColor(bg, fg))
+    }
