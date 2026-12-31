@@ -77,6 +77,9 @@ object OutputCheck {
             val low = out.lowercase()
             if (to == "vi" && WORD.findAll(low).count() >= 6 && low.none { it in VI_MARKS }) return "vi-no-marks"
             if (to == "en" && low.count { it in VI_MARKS } >= 3) return "en-has-vi"
+            // 12-31：中→英小模型偶尔把一个汉字原样留在英文里（“What time is there空 space?”），上面要两个外文字才拦，一个漏过直接上屏。
+            // 拉丁字母目标语言里汉字、假名、谚文出现一个就拦（大规模翻译集 5.4 万条拉丁目标译文标出 36 条，看过都是没翻的）
+            if ((c["han"] ?: 0) + (c["kana"] ?: 0) + (c["hangul"] ?: 0) >= 1) return "cjk-leak"
             return null
         }
         val lat = c["latin"] ?: 0

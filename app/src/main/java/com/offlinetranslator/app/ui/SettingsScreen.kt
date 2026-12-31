@@ -210,6 +210,7 @@ fun SettingsScreen(
     var genderMenu by remember { mutableIntStateOf(0) }   // 1 = 我的性别，2 = 对方性别
     var formality by remember { mutableStateOf(s.formality) }
     var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
+    var zhEnFinalHy by remember { mutableStateOf(s.zhEnFinalHy) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var showDraftGray by remember { mutableStateOf(s.showDraftGray) }
     var showDraftLiveSource by remember { mutableStateOf(s.showDraftLiveSource) }
@@ -334,6 +335,7 @@ fun SettingsScreen(
         w.put(partnerGender, s.partnerGender) { s.partnerGender = it }
         w.put(formality, s.formality) { s.formality = it }
         reload.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
+        w.put(zhEnFinalHy, s.zhEnFinalHy) { s.zhEnFinalHy = it }
         w.put(showTiming, s.showTiming) { s.showTiming = it }
         w.put(photoStyle, s.photoStyle) { s.photoStyle = it }
         w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
@@ -1077,6 +1079,16 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.NoiseAware,
                                 checked = noisyMode,
                                 onCheckedChange = { noisyMode = it },
+                            )
+                            RowDivider()
+                            // 12-31 用户：“这个定稿改成可选设置”（快速档中译英定稿：小模型默认 / 混元更地道）
+                            SwitchRow(
+                                title = tr("中译英更地道（标准档）"),
+                                subtitle = if (zhEnFinalHy) tr("中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒")
+                                else tr("中译英的定稿用小模型，最快；偶尔翻得生硬"),
+                                icon = Icons.Outlined.Speed,
+                                checked = zhEnFinalHy,
+                                onCheckedChange = { zhEnFinalHy = it },
                             )
                             RowDivider()
                             SwitchRow(

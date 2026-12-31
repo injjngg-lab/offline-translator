@@ -1504,5 +1504,8 @@
  "贴近原图": "Match the picture",
  "白色底框、黑色字，最清楚，但和原图不搭": "White boxes with black text. Clearest, but doesn't blend with the picture",
  "底色、字色照原图，最自然，花哨的底上不太显眼": "Uses the picture's own colors. Most natural, but less visible on busy backgrounds",
- "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Background follows the picture with stronger contrast, bold text and a thin outline, so translations stand out at a glance"
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Background follows the picture with stronger contrast, bold text and a thin outline, so translations stand out at a glance",
+ "中译英更地道（标准档）": "More natural Chinese→English (Standard)",
+ "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Final Chinese→English uses the more accurate model: more natural, about 0.5–1 s slower per sentence",
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Final Chinese→English uses the small model: fastest, but sometimes stiff"
 }

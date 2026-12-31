@@ -22,7 +22,7 @@ jobs:
           kv = dict(l.split("=", 1) for l in open("tests/mt_big/run.txt", encoding="utf-8").read().splitlines() if "=" in l and not l.startswith("#"))
           inc = []
           for m in kv["models"].split():
-              n = {"hy18": int(kv.get("shards", "20")), "hy7bh": int(kv.get("shards7", "20")), "milmmt": int(kv.get("shards", "20"))}.get(m, int(kv.get("shards_vnx", "4")))
+              n = {"hy18": int(kv.get("shards", "20")), "hy18q40": int(kv.get("shards", "20")), "hy7bh": int(kv.get("shards7", "20")), "milmmt": int(kv.get("shards", "20"))}.get(m, int(kv.get("shards_vnx", "4")))
               inc += [{"model": m, "shard": f"{i}/{n}"} for i in range(1, n + 1)]
           print("matrix=" + json.dumps({"include": inc}))
           print("tag=" + kv.get("tag", "r"))
@@ -46,7 +46,13 @@ jobs:
           ABIS="" ./scripts/fetch-deps.sh
           case "${{ matrix.model }}" in
             hy*|milmmt) cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
-                 cmake --build build-host -j$(nproc) --target mt_cli > /dev/null ;;
+                 cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+                 # 12-31 混元提速：Q4_0 格式（手机 ARM 上 llama.cpp 会重排成专用格式，比 Q4_K_M 快）要自己从官方高精度版转
+                 if [ "${{ matrix.model }}" = hy18q40 ]; then
+                   cmake -S app/src/main/cpp/llama.cpp -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_COMMON=ON \
+                     -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF > /dev/null
+                   cmake --build build-q -j$(nproc) --target llama-quantize > /dev/null
+                 fi ;;
             vnx*) cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
                   cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null ;;
           esac
@@ -54,6 +60,16 @@ jobs:
         run: |
           case "${{ matrix.model }}" in
             hy18) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            hy18q40) H=https://huggingface.co; REPO=tencent/Hy-MT3-1.8B-GGUF
+                   # 官方有 Q4_0 就直接用；没有就取最高精度的（F16/BF16/Q8_0）转成 Q4_0
+                   curl -fsSL $H/api/models/$REPO | python3 -c "import sys,json;fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if s['rfilename'].endswith('.gguf')];print('\n'.join(fs))" | tee files.txt
+                   F=$(grep -i 'q4_0' files.txt | head -1)
+                   if [ -n "$F" ]; then curl -fsSL --retry 5 -o model.gguf "$H/$REPO/resolve/main/$F"
+                   else
+                     F=$(grep -iE 'f16|bf16' files.txt | head -1); [ -z "$F" ] && F=$(grep -i 'q8_0' files.txt | head -1)
+                     echo "从 $F 转 Q4_0"; curl -fsSL --retry 5 -o src.gguf "$H/$REPO/resolve/main/$F"
+                     LD_LIBRARY_PATH=build-q/bin build-q/bin/llama-quantize --allow-requantize src.gguf model.gguf Q4_0 $(nproc); rm -f src.gguf
+                   fi ;;
             hy7bh) H=https://huggingface.co; REPO=kalle07/Hy-MT3-7B-heresy-ara-GGUF   # R36 去审查版，App 高质量档同款
                    F=$(curl -fsSL $H/api/models/$REPO | python3 -c "import sys,json;fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if 'q4_k_m' in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')];print(sorted(fs,key=len)[0])")
                    echo "$REPO/$F"; curl -fsSL --retry 5 -o model.gguf "$H/$REPO/resolve/main/$F" ;;

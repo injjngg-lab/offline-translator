@@ -1408,5 +1408,8 @@
  "醒目": "Destacado",
  "白色底框、黑色字，最清楚，但和原图不搭": "Cuadros blancos con texto negro. Lo más claro, pero no combina con la imagen",
  "底色、字色照原图，最自然，花哨的底上不太显眼": "Usa los colores de la imagen. Lo más natural, pero se ve menos sobre fondos recargados",
- "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "El fondo sigue la imagen con más contraste, texto en negrita y borde fino: la traducción se ve al instante"
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "El fondo sigue la imagen con más contraste, texto en negrita y borde fino: la traducción se ve al instante",
+ "中译英更地道（标准档）": "Chino→inglés más natural (Estándar)",
+ "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "La traducción final de chino→inglés usa el modelo más preciso: más natural, unos 0,5–1 s más lenta por frase",
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "La traducción final de chino→inglés usa el modelo pequeño: la más rápida, a veces algo rígida"
 }

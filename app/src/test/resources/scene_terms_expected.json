@@ -26295,6 +26295,96 @@
   "missing": []
  },
  {
+  "text": "几点有空位",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": [],
+  "mix": "几点有空位",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "请问几点有空位？",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": [],
+  "mix": "请问几点有空位？",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "明天中午能订吗",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": [],
+  "mix": "明天中午能订吗",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "几点能排到我们",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": [],
+  "mix": "几点能排到我们",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "下一班几点",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": [],
+  "mix": "下一班几点",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "不好意思，借过",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": [],
+  "mix": "不好意思，借过",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "不要辣",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": [],
+  "mix": "不要辣",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "房间还有空的吗",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": [],
+  "mix": "房间还有空的吗",
+  "probe": "",
+  "missing": []
+ },
+ {
+  "text": "买单",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": [],
+  "mix": "买单",
+  "probe": "",
+  "missing": []
+ },
+ {
   "text": "오늘따라 왜 이렇게 예뻐? 자꾸 생각나잖아.",
   "src": "ko",
   "tgt": "zh",

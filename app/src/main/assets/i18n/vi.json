@@ -1504,5 +1504,8 @@
  "贴近原图": "Giống ảnh gốc",
  "白色底框、黑色字，最清楚，但和原图不搭": "Khung trắng chữ đen, rõ nhất nhưng không hợp với ảnh",
  "底色、字色照原图，最自然，花哨的底上不太显眼": "Màu nền và màu chữ theo ảnh gốc, tự nhiên nhất nhưng khó thấy trên nền rối",
- "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Nền theo ảnh nhưng tăng tương phản, chữ đậm có viền mảnh, nhìn là thấy ngay bản dịch"
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Nền theo ảnh nhưng tăng tương phản, chữ đậm có viền mảnh, nhìn là thấy ngay bản dịch",
+ "中译英更地道（标准档）": "Dịch Trung→Anh tự nhiên hơn (Tiêu chuẩn)",
+ "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Bản dịch chốt Trung→Anh dùng mô hình chính xác hơn, tự nhiên hơn, mỗi câu chậm hơn khoảng 0,5–1 giây",
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Bản dịch chốt Trung→Anh dùng mô hình nhỏ, nhanh nhất, đôi khi hơi cứng"
 }

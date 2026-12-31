@@ -12,12 +12,14 @@
 # d006e（12-23，英语线）：用户同意“英中互译快速档普通句子默认小模型”→ 全量比混元 1.8B 和原版快模型在英↔中普通句（原创 200 + 字幕 5000）上的合格率/chrF/COMET。
 # d006e 第二版：加 vnxlex（原版快模型 + 专名词表：英→中专名换占位符、中→英换英文标准译法）和名字测试集 gen/*/normal-names（中→英 757、英→中 745）。
 # ru-big1（12-27，俄语线 D-002R）：俄↔中 每方向成人约 5400、普通 5500（字幕对照 + 原创，含撞车句）全量，比 App 快速档普通句的 VoxNexus 原版和标准档成人句的混元 1.8B；7B 去审查版另排固定子集。
-models=hy18 vnxbase
-subset=full
-shards=16
+# q40-1（12-31，中译英地道线）：用户问“混元不能再快点吗”→ 本机 Q4_K_M 转 Q4_0 每句 979→549 毫秒（x86 4 核，250 句），译文 202/250 有字面差别、粗看不分好坏。
+#   这里用官方高精度版转 Q4_0，和现用 Q4_K_M 在重点方向固定小子集上比 chrF/COMET（成人、普通各约 500 句/方向），不差才考虑换。
+models=hy18 hy18q40
+subset=fixed
+shards=12
 shards7=6
 shards_vnx=6
-dirs=ru-zh,zh-ru
+dirs=zh-en,en-zh,zh-vi,vi-zh,zh-th,th-zh,zh-ja,ja-zh,zh-ko,ko-zh
 pick=
 comet=1
-tag=ru-big1
+tag=q40-1
