@@ -11,6 +11,9 @@ import com.offlinetranslator.app.model.ModelCatalog
  */
 object BnModule : LangModule {
     override val lang = Lang.BN
+
+    /** 译文补句末标点（EndPunct） */
+    override fun endMark(kind: Char): String? = if (kind == '.') "।" else kind.toString()
     override val ui = BN_UI
 
     /**
@@ -39,4 +42,7 @@ object BnModule : LangModule {
 
     /** 混元分词：每个中文字对应的孟加拉文词元约 2.91 个，按 × 3 给会截掉长句结尾 */
     override val hyFragmentedScript: Boolean get() = true
+
+    /** 打字猜语言：本语言自己的字母（Unicode 范围），一看就知道 */
+    override val scriptRanges: List<IntRange> = listOf(0x0980..0x09FF)
 }

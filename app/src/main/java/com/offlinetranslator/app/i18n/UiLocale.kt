@@ -55,5 +55,5 @@ object UiLocale {
         return Lang.fromCode(list[0].language)
     }
 
-    private fun Lang.tag(): String = if (this == Lang.ZH) "zh-CN" else code
+    private fun Lang.tag(): String = when (this) { Lang.ZH -> "zh-CN"; Lang.TL -> "fil"; else -> code }
 }

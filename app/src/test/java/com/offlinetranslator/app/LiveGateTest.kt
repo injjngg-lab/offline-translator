@@ -30,6 +30,32 @@ class LiveGateTest {
         assertEquals(-3, dx); assertEquals(2, dy); assertTrue(d < 0.5f)
     }
 
+    /** 小数位平移（12-31）：画面挪了 2.5 个小图像素（两张错半格的插值图），算出来应在 2.5 附近，不是 2 或 3 */
+    @Test fun refineFindsSubPixelShift() {
+        // 平滑的纹理（字的笔画被小图平均后也是平滑的），b 是 a 往左挪 2.5 格
+        fun smooth(x: Float, y: Float) = (128 + 60 * Math.sin(x / 5.0) + 50 * Math.cos(y / 4.0) + 20 * Math.sin((x + y) / 7.0)).toInt()
+        val a = IntArray(W * H) { smooth((it % W).toFloat(), (it / W).toFloat()) }
+        val b = IntArray(W * H) { smooth(it % W + 2.5f, (it / W).toFloat()) }
+        val (dx, dy, _) = LiveGate.align(a, b, 8)
+        val (fx, fy) = LiveGate.refine(a, b, dx, dy)
+        assertTrue("fx=$fx", kotlin.math.abs(fx - (-2.5f)) < 0.3f)
+        assertTrue("fy=$fy", kotlin.math.abs(fy) < 0.3f)
+    }
+
+    /** 偶尔一帧对不上（反光、手指晃过）不马上藏译文；连着两次才藏 */
+    @Test fun oneOddFrameDoesNotHideOverlay() {
+        val g = LiveGate(intervalMs = 100000, settleMs = 0, maxRepeat = 0)
+        val base = view(50, 50)
+        assertEquals(LiveGate.Action.PROCESS, g.decide(base, 0, false).action)
+        // 一帧有一半变亮（反光），差得不多不少
+        val glare = base.copyOf().also { for (k in it.indices) if (k % W < W / 2) it[k] = (it[k] + 60).coerceAtMost(255) }
+        val (_, _, d) = LiveGate.align(base, glare, LiveGate.MAX_SHIFT)
+        assertTrue("反光帧差 $d 应在 (STALE, 2×STALE] 之间", d > LiveGate.STALE_DIFF && d <= 2 * LiveGate.STALE_DIFF)
+        assertTrue(g.decide(glare, 100, false).overlay)
+        assertFalse(g.decide(glare, 200, false).overlay)
+        assertTrue(g.decide(base, 300, false).overlay)
+    }
+
     @Test fun waitsUntilSettledThenProcessesOnce() {
         val g = LiveGate(intervalMs = 1000, settleMs = 300, maxRepeat = 1)
         var t = 0L

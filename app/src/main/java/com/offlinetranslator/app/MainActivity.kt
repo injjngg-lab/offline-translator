@@ -147,12 +147,20 @@ class MainActivity : ComponentActivity() {
     /** F6：从别的 App 分享进来的录音/视频（null = 没有） */
     private var sharedMedia by mutableStateOf<android.net.Uri?>(null)
 
+    /** 状态栏、导航栏图标深浅：跟随系统时随系统；手动选了浅色/深色（12-31 外观设置）就跟 App 一致 */
+    private fun applySystemBars() {
+        val t = android.graphics.Color.TRANSPARENT
+        val style = when (com.offlinetranslator.app.ui.themeModeState.intValue) {
+            com.offlinetranslator.app.core.Settings.THEME_LIGHT -> SystemBarStyle.light(t, t)
+            com.offlinetranslator.app.core.Settings.THEME_DARK -> SystemBarStyle.dark(t)
+            else -> SystemBarStyle.auto(t, t)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // 内容铺满全屏（targetSdk 35+ 系统强制如此），各页面自己避开状态栏、导航栏
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-        )
+        applySystemBars()
         super.onCreate(savedInstanceState)
         // M6：亲密模式开着时不让截屏/录屏，最近任务缩略图也空白；开关一改马上跟着变
         lifecycleScope.launch { com.offlinetranslator.app.core.IntimatePrivacy.on.collect { com.offlinetranslator.app.core.IntimatePrivacy.secure(window, it) } }
@@ -188,6 +196,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             AppTheme {
+                val themeMode = com.offlinetranslator.app.ui.themeModeState.intValue
+                LaunchedEffect(themeMode) { applySystemBars() }
                 if (warmAfterFirstFrame) LaunchedEffect(Unit) {
                     withFrameNanos { }   // 第一帧
                     withFrameNanos { }   // 第二帧开始时第一帧已经画完上屏
@@ -384,10 +394,7 @@ class MainActivity : ComponentActivity() {
         super.onConfigurationChanged(newConfig)
         // 界面语言（R57）：系统设置里给本应用换语言时不重建页面，这里跟着换
         com.offlinetranslator.app.i18n.UiLocale.onConfigurationChanged(this, (application as TranslatorApp).settings)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-        )
+        applySystemBars()
     }
 
     override fun onStart() {

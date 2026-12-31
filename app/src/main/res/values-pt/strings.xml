@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Tradutor offline</string>
+    <string name="widget_description">Toque para conversar, digitar para traduzir ou abrir frases</string>
+    <string name="tile_label">Traduzir conversa</string>
+    <string name="process_text_label">Traduzir offline</string>
+    <string name="shortcut_listen">Iniciar conversa</string>
+    <string name="shortcut_listen_long">Abrir e começar a ouvir</string>
+    <string name="shortcut_type">Digitar</string>
+    <string name="shortcut_type_long">Digitar ou colar para traduzir</string>
+    <string name="shortcut_phrases">Frases</string>
+    <string name="shortcut_phrases_long">Abrir frases</string>
+    <string name="widget_listen">Conversar</string>
+    <string name="widget_type">Digitar</string>
+    <string name="share_av_label">Traduzir áudio/vídeo</string>
+</resources>

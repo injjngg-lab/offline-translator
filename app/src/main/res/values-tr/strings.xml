@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Çevrimdışı Çeviri</string>
+    <string name="widget_description">Dokunup konuşma başlatın, yazarak çevirin veya hazır ifadeleri açın</string>
+    <string name="tile_label">Çeviri başlat</string>
+    <string name="process_text_label">Çevrimdışı çevir</string>
+    <string name="shortcut_listen">Konuşma başlat</string>
+    <string name="shortcut_listen_long">Açıp hemen dinle</string>
+    <string name="shortcut_type">Yazarak çevir</string>
+    <string name="shortcut_type_long">Metin yazıp veya yapıştırıp çevirin</string>
+    <string name="shortcut_phrases">Hazır ifadeler</string>
+    <string name="shortcut_phrases_long">Hazır ifadeleri aç</string>
+    <string name="widget_listen">Konuşma başlat</string>
+    <string name="widget_type">Yaz</string>
+    <string name="share_av_label">Ses/video çevir</string>
+</resources>

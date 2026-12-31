@@ -3,6 +3,7 @@ package com.offlinetranslator.app.history
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.Side
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -93,5 +94,35 @@ class HistoryExportTest {
     @Test fun timeRange() {
         assertEquals("14:30", HistoryFormat.timeRange(at(2026, 12, 12, 14, 30), at(2026, 12, 12, 14, 30), zone))
         assertEquals("14:30–15:05", HistoryFormat.timeRange(at(2026, 12, 12, 14, 30), at(2026, 12, 12, 15, 5), zone))
+    }
+
+    private val meeting = Session(
+        id = "s2", startedAt = at(2026, 12, 12, 9, 0), langA = Lang.ZH, langB = Lang.EN,
+        utterances = listOf(
+            Utterance("a", at(2026, 12, 12, 9, 0), Side.PARTNER, Lang.EN, Lang.ZH, "Good morning.", "早上好。"),
+            Utterance("b", at(2026, 12, 12, 9, 1), Side.PARTNER, Lang.EN, Lang.ZH, "Price is 5, \"net\".", "价格是 5，“净价”。"),
+            Utterance("c", at(2026, 12, 12, 9, 2), Side.ME, Lang.ZH, Lang.EN, "好的", "OK"),
+        ),
+    )
+
+    @Test fun minutesGroupsBySpeaker() {
+        val m = HistoryExport.toMinutes(meeting, withSource = false, zone = zone)
+        assertTrue(m.contains("09:00–09:01 对方（英语）\n早上好。价格是 5，“净价”。\n"))
+        assertTrue(m.contains("09:02 我（中文）\nOK\n"))
+        assertEquals(2, HistoryExport.speakerRuns(meeting.utterances).size)
+    }
+
+    @Test fun csvQuotesAndBom() {
+        val c = HistoryExport.toCsv(meeting, zone)
+        assertTrue(c.startsWith("\uFEFF时间,说话人"))
+        assertTrue(c.contains("\"Price is 5, \"\"net\"\".\""))
+        assertEquals(4, c.trimEnd().split("\r\n").size)
+    }
+
+    @Test fun srtTimes() {
+        val srt = HistoryExport.toSrt(meeting)
+        assertTrue(srt.startsWith("1\n00:00:00,000 --> 00:00:07,000\n早上好。\nGood morning.\n"))
+        assertTrue(srt.contains("3\n00:02:00,000 --> 00:02:07,000\nOK\n好的\n"))
+        assertEquals("01:02:03,004", HistoryExport.srtTime(3_723_004))
     }
 }

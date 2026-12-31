@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.lang.Langs
 import org.json.JSONObject
 
 /**
@@ -21,8 +22,19 @@ import org.json.JSONObject
  * 不能在对象初始化时就把文字翻好存起来（换语言后不会变）：那种地方用 [trKey] 只登记原文，显示时再 tr(原文)。
  */
 object L10n {
-    /** 可选的界面语言（当前重点七语；印地/马来/阿拉伯暂缓，选了也按中文显示） */
-    val SUPPORTED = listOf(Lang.ZH, Lang.EN, Lang.VI, Lang.TH, Lang.LO, Lang.JA, Lang.KO)
+    /**
+     * 可选的界面语言：App 支持的语言全都能选（12-31 用户：“这个界面语言不全”）。
+     * 顺序按重点语言优先级（中英越泰老挝日韩，再俄印地马来印尼阿拉伯菲律宾，再西葡法德，再第一拨扩充语言）。
+     */
+    val SUPPORTED = listOf(
+        Lang.ZH, Lang.EN, Lang.VI, Lang.TH, Lang.LO, Lang.JA, Lang.KO,
+        Lang.RU, Lang.HI, Lang.MS, Lang.ID, Lang.AR, Lang.TL,
+        Lang.ES, Lang.PT, Lang.FR, Lang.DE,
+        Lang.TR, Lang.IT, Lang.FA, Lang.BN, Lang.UR,
+    )
+
+    /** 界面语言从右往左写（阿拉伯语、波斯语、乌尔都语）：整个 App 按右到左排版 */
+    val rtl: Boolean get() = Langs.of(lang).rtl   // 从右往左写的语言由各语言模块定（LangModule.rtl）
 
     /** 当前界面语言。Compose 里读到它的地方，换语言时会自动重画 */
     var lang: Lang by mutableStateOf(Lang.ZH)

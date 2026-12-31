@@ -11,6 +11,9 @@ import com.offlinetranslator.app.model.ModelCatalog
  */
 object UrModule : LangModule {
     override val lang = Lang.UR
+
+    /** 乌尔都语句号是 ۔、问号是 ؟（12-31 同类排查补上，之前照搬半角 .） */
+    override fun endMark(kind: Char): String? = when (kind) { '.' -> "۔"; '?' -> "؟"; else -> kind.toString() }
     override val ui = UR_UI
     override val rtl get() = true
 
@@ -46,4 +49,8 @@ object UrModule : LangModule {
 
     /** 混元分词：每个中文字对应的乌尔都文词元约 2.52 个，按 × 3 给会截掉长句结尾 */
     override val hyFragmentedScript: Boolean get() = true
+
+    /** 打字猜语言：阿拉伯字母（阿拉伯、波斯、乌尔都语共用，按特有字母再分，见 lang/shared/ArabicScript） */
+    override val scriptRanges: List<IntRange> get() = com.offlinetranslator.app.lang.shared.ArabicScript.RANGES
+    override fun resolveScript(text: String, prefer: List<Lang>): Lang = com.offlinetranslator.app.lang.shared.ArabicScript.resolve(text, prefer)
 }

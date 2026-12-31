@@ -1,6 +1,7 @@
 name: 界面显示全面检查
 
-# 每个页面 × 不同屏宽、系统字体、深浅色、分屏、七种界面语言：截图 + 自动量挤扁/重叠/截断（不需要模型，约 20 分钟）
+# 每个页面 × 不同屏宽、系统字体、深浅色、分屏、全部 22 种界面语言：截图 + 自动量挤扁/重叠/截断/和中文排版不一致
+# （不需要模型；分三台模拟器并行，每台约 25 分钟，每台都先跑中文基准 01）
 on:
   pull_request:
     paths:
@@ -18,8 +19,18 @@ concurrency:
 
 jobs:
   sweep:
-    name: 逐页截图检查
+    name: 逐页截图检查（${{ matrix.shard }}）
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: a
+            configs: "01,02,03,04,05,06,07,08,09"
+          - shard: b
+            configs: "10,11,12,13,14,15,16,17,18"
+          - shard: c
+            configs: "19,20,21,22,23,24,25,26"
     timeout-minutes: 90
     permissions:
       contents: read
@@ -47,9 +58,9 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: ./tests/ci/run_layout_sweep.sh
+          script: LAYOUT_CONFIGS=${{ matrix.configs }} ./tests/ci/run_layout_sweep.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: layout-sweep
+          name: layout-sweep-${{ matrix.shard }}
           path: layout/

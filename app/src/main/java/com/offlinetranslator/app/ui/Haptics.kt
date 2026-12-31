@@ -14,13 +14,19 @@ import androidx.compose.ui.platform.LocalView
  * 用系统标准触感类型，跟随系统“触摸振动”开关。
  */
 class Haptics(private val view: View) {
+    /** 设置“振动反馈”（12-31）关掉时一律不震；设置是读内存里的缓存，很快 */
+    private val settings by lazy { com.offlinetranslator.app.core.Settings(view.context) }
+    private fun on() = settings.haptics
+
     /** 开始聆听：一次轻震 */
     fun listenStart() {
+        if (!on()) return
         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
 
     /** 翻译完成：一次轻震 */
     fun done() {
+        if (!on()) return
         val type = if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM
         else HapticFeedbackConstants.CLOCK_TICK
         view.performHapticFeedback(type)
@@ -28,6 +34,7 @@ class Haptics(private val view: View) {
 
     /** 出错 / 没听清：短促双震 */
     fun error() {
+        if (!on()) return
         if (Build.VERSION.SDK_INT >= 30) {
             view.performHapticFeedback(HapticFeedbackConstants.REJECT)
         } else {

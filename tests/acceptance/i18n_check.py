@@ -18,7 +18,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "app/src/main/java/com/offlinetranslator/app"
 ASSETS = ROOT / "app/src/main/assets/i18n"
 RES = ROOT / "app/src/main/res"
-LANGS = ["en", "vi", "th", "lo", "ja", "ko"]
+LANGS = ["en", "vi", "th", "lo", "ja", "ko",
+         # 12-31 用户：“这个界面语言不全”→ App 支持的语言都能当界面语言
+         "hi", "ms", "ar", "ru", "es", "pt", "fr", "de", "id", "tl", "tr", "it", "fa", "bn", "ur"]
+# 安卓资源目录用旧代码：印尼语 values-in，菲律宾语 values-tl
+RES_DIR = {"id": "in"}
 # 必须全部包 tr() 的界面代码
 UI_GLOBS = ["ui/*.kt", "TextTranslateActivity.kt", "MainActivity.kt", "widget/*.kt", "launch/*.kt", "bg/*.kt",
             "history/HistoryFormat.kt", "history/HistoryExport.kt", "model/DownloadErrors.kt", "model/DownloadService.kt",
@@ -120,7 +124,7 @@ def main(argv):
     problems += [f"没包 tr() 的界面中文：{r}" for r in raw]
     base = res_strings(RES / "values/strings.xml")
     for code in LANGS:
-        other = res_strings(RES / f"values-{code}/strings.xml")
+        other = res_strings(RES / f"values-{RES_DIR.get(code, code)}/strings.xml")
         for k in base:
             if not other.get(k, "").strip():
                 problems.append(f"[{code}] 资源 strings.xml 缺 {k}")
@@ -132,7 +136,7 @@ def main(argv):
         for p in problems[:200]:
             print("  " + p)
         return 1
-    print("通过：七种界面语言都齐全，占位符一致，界面代码没有漏包的中文")
+    print(f"通过：{len(LANGS) + 1} 种界面语言都齐全，占位符一致，界面代码没有漏包的中文")
     return 0
 
 

@@ -11,6 +11,8 @@ import java.io.File
  */
 object StorageJanitor {
     const val PHOTO_DIR = "photos"
+    /** 分享出去的翻译后图片（12-31）：别的 App 读完就没用了，和拍的照片同样清 */
+    const val SHARED_DIR = "shared"
     const val UPDATE_DIR = "updates"
 
     /** 启动时只删 10 分钟前的照片：相机还开着时进程被系统杀掉重来，刚拍的那张不能删 */
@@ -42,12 +44,15 @@ object StorageJanitor {
         // D-001R：中文朗读换成小雅后，旧版解压出来的英文发音词典（约 2 MB）没用了
         runCatching { File(ctx.filesDir, "tts").deleteRecursively() }
         runCatching { cleanPhotos(File(ctx.cacheDir, PHOTO_DIR), System.currentTimeMillis(), PHOTO_KEEP_MS) }
+        runCatching { cleanPhotos(File(ctx.cacheDir, SHARED_DIR), System.currentTimeMillis(), PHOTO_KEEP_MS) }
         runCatching { cleanUpdates(File(ctx.cacheDir, UPDATE_DIR), installedCode) }
     }
 
     /** 离开拍照翻译页时调用：这一页拍的照片都不再用了 */
     fun clearPhotos(ctx: Context) {
         runCatching { cleanPhotos(File(ctx.cacheDir, PHOTO_DIR), System.currentTimeMillis(), 0L) }
+        // 分享的图片：别的 App 可能还在读（发微信要几秒），只删 10 分钟前的
+        runCatching { cleanPhotos(File(ctx.cacheDir, SHARED_DIR), System.currentTimeMillis(), PHOTO_KEEP_MS) }
     }
 
     /** 删掉 [dir] 里修改时间早于 now-keepMs 的文件，返回删了几个 */

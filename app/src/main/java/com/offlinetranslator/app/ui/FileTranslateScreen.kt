@@ -258,8 +258,8 @@ fun FileTranslateScreen(
                     Icon(Icons.Filled.AudioFile, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
                     Text(if (uri == null) tr("选择文件") else tr("换一个文件"))
                 }
-                if (running) OutlinedButton(onClick = { job?.cancel() }) { Text(tr("停止")) }
-                else if (uri != null) TextButton(onClick = { uri?.let { start(it) } }) { Text(tr("重新翻译")) }
+                if (running) OutlinedButton(onClick = { job?.cancel() }) { FitText(tr("停止")) }
+                else if (uri != null) TextButton(onClick = { uri?.let { start(it) } }) { FitText(tr("重新翻译")) }
             }
             if (lines.isEmpty() && uri == null) {
                 Text(

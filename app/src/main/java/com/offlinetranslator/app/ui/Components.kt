@@ -184,11 +184,14 @@ fun SwitchRow(
     subtitle: String? = null,
     icon: ImageVector? = null,
     iconTint: Color = AppColors.Primary,
+    /** 用不上时（被别的开关管着，12-31）变灰、点不动，说明写在 [subtitle] 里 */
+    enabled: Boolean = true,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .alpha(if (enabled) 1f else 0.45f)
             .heightIn(min = 56.dp)
             .padding(horizontal = ROW_H_PADDING, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

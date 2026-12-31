@@ -26,6 +26,8 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -108,6 +110,20 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
         tr("《{0}》精确记录", title), "${r.langA.label} ⇄ ${r.langB.label} · " + tr("录音 {0}", RefinePlan.clock(r.audioMs)),
         r, ::refinedName, tr("（这句没翻译成功）"),
     )
+    val exportBuf = remember { arrayOf("") }
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("*/*"),
+    ) { uri ->
+        if (uri != null) runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(exportBuf[0].toByteArray(Charsets.UTF_8)) }
+        }.onSuccess { android.widget.Toast.makeText(context, tr("已导出"), android.widget.Toast.LENGTH_SHORT).show() }
+            .onFailure { android.widget.Toast.makeText(context, tr("导出失败，换个保存位置再试"), android.widget.Toast.LENGTH_SHORT).show() }
+    }
+    fun exportAs(text: String, ext: String) {
+        exportBuf[0] = text
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date(session?.startedAt ?: now))
+        exportLauncher.launch("record-$stamp.$ext")
+    }
 
     Column(Modifier.fillMaxSize().background(AppColors.Background)) {
         ScreenHeader(tr("精确记录"), onBack) {
@@ -122,12 +138,25 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("更多")) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
-                            text = { Text(tr("复制全文")) },
+                            text = { FitText(tr("复制全文")) },
                             leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                             onClick = { menu = false; clipboard.setText(AnnotatedString(exportText(r))) },
                         )
+                        DropdownMenuItem(
+                            text = { FitText(tr("导出表格（Excel 可打开）")) },
+                            leadingIcon = { Icon(Icons.Filled.TableChart, null) },
+                            onClick = {
+                                menu = false
+                                exportAs(RefinePlan.toCsv(r, ::refinedName, listOf(tr("开始"), tr("结束"), tr("说话人"), tr("语言"), tr("原文"), tr("译文")), tr("（这句没翻译成功）")), "csv")
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { FitText(tr("导出字幕（SRT）")) },
+                            leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                            onClick = { menu = false; exportAs(RefinePlan.toSrt(r), "srt") },
+                        )
                         if (audioMs > 0) DropdownMenuItem(
-                            text = { Text(tr("重新生成")) },
+                            text = { FitText(tr("重新生成")) },
                             leadingIcon = { Icon(Icons.Filled.Refresh, null) },
                             onClick = { menu = false; start() },
                         )
@@ -146,15 +175,15 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
                 if (mine.error != null) {
                     Text(mine.error, fontSize = AppType.body, color = AppColors.Danger)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { start() }, enabled = audioMs > 0) { Text(tr("再试一次")) }
-                        TextButton(onClick = { RefineJobs.dismiss(sessionId) }) { Text(tr("关闭")) }
+                        Button(onClick = { start() }, enabled = audioMs > 0) { FitText(tr("再试一次")) }
+                        TextButton(onClick = { RefineJobs.dismiss(sessionId) }) { FitText(tr("关闭")) }
                     }
                 } else {
                     Text(tr("正在生成精确记录"), fontSize = AppType.source, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
                     Text(mine.phase, fontSize = AppType.caption, color = AppColors.TextDim)
                     LinearProgressIndicator(progress = { mine.fraction }, modifier = Modifier.fillMaxWidth())
                     Text(tr("可以离开这一页，整理在后台继续；别关掉 App"), fontSize = AppType.caption, color = AppColors.TextDim)
-                    OutlinedButton(onClick = { RefineJobs.cancel() }) { Text(tr("停止")) }
+                    OutlinedButton(onClick = { RefineJobs.cancel() }) { FitText(tr("停止")) }
                 }
             }
         }
@@ -190,12 +219,12 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
                                 SpeakerChip(sp?.let(::refinedName).orEmpty(), sp?.let { speakerColor(it) } ?: AppColors.TextDim) { reassign = i }
                                 DropdownMenu(expanded = reassign == i, onDismissRequest = { reassign = null }) {
                                     r.speakers.filter { it.id != l.speaker }.forEach { o ->
-                                        DropdownMenuItem(text = { Text(tr("改成 {0}", refinedName(o))) }, onClick = {
+                                        DropdownMenuItem(text = { FitText(tr("改成 {0}", refinedName(o))) }, onClick = {
                                             reassign = null
                                             refined.save(r.copy(lines = r.lines.mapIndexed { k, x -> if (k == i) x.copy(speaker = o.id) else x }))
                                         })
                                     }
-                                    DropdownMenuItem(text = { Text(tr("改成新的说话人")) }, onClick = {
+                                    DropdownMenuItem(text = { FitText(tr("改成新的说话人")) }, onClick = {
                                         reassign = null
                                         val id = (r.speakers.maxOfOrNull { it.id } ?: -1) + 1
                                         val n = (r.speakers.maxOfOrNull { it.number } ?: 0).coerceAtLeast(r.speakers.size - 1) + 1
@@ -234,7 +263,7 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
                     rename = null
                 }) { Text(tr("确定")) }
             },
-            dismissButton = { TextButton(onClick = { rename = null }) { Text(tr("取消")) } },
+            dismissButton = { TextButton(onClick = { rename = null }) { FitText(tr("取消")) } },
         )
     }
 }
@@ -261,7 +290,7 @@ private fun RefineIntro(audioMs: Long, busyOther: Boolean, voice: Boolean, onSta
                 if (!voice) Text(tr("提示：到“模型管理”下载“区分说话人”，才能按声音分人；现在只按语言分我和对方。"), fontSize = AppType.caption, color = AppColors.TextDim)
                 if (busyOther) Text(tr("正在整理另一段对话，等它完成再来"), fontSize = AppType.caption, color = AppColors.Warning)
                 Spacer(Modifier.height(4.dp))
-                Button(onClick = onStart, enabled = !busyOther) { Text(tr("开始生成")) }
+                Button(onClick = onStart, enabled = !busyOther) { FitText(tr("开始生成")) }
             }
         }
     }

@@ -49,6 +49,9 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.TableChart
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Translate
@@ -291,7 +294,7 @@ private fun HistoryListPage(
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, tr("更多")) }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text(tr("清空全部"), color = AppColors.Danger) },
+                            text = { FitText(tr("清空全部"), color = AppColors.Danger) },
                             leadingIcon = { Icon(Icons.Filled.DeleteSweep, null, tint = AppColors.Danger) },
                             onClick = { menuOpen = false; confirmClear = true },
                         )
@@ -493,12 +496,12 @@ private fun SessionCard(
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
-                text = { Text(tr("分享")) },
+                text = { FitText(tr("分享")) },
                 leadingIcon = { Icon(Icons.Filled.Share, null) },
                 onClick = { menu = false; onShare() },
             )
             DropdownMenuItem(
-                text = { Text(tr("删除"), color = AppColors.Danger) },
+                text = { FitText(tr("删除"), color = AppColors.Danger) },
                 leadingIcon = { Icon(Icons.Filled.Delete, null, tint = AppColors.Danger) },
                 onClick = { menu = false; onDelete() },
             )
@@ -592,6 +595,21 @@ private fun SessionDetailPage(
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    // 导出成文件（12-31 第 14 条）：会议记录 / 表格 / 字幕，存到用户选的位置
+    val exportText = remember { arrayOf("") }
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("*/*"),
+    ) { uri ->
+        if (uri != null) runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(exportText[0].toByteArray(Charsets.UTF_8)) }
+        }.onSuccess { android.widget.Toast.makeText(context, tr("已导出"), android.widget.Toast.LENGTH_SHORT).show() }
+            .onFailure { android.widget.Toast.makeText(context, tr("导出失败，换个保存位置再试"), android.widget.Toast.LENGTH_SHORT).show() }
+    }
+    fun exportAs(text: String, ext: String) {
+        exportText[0] = text
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date(session?.startedAt ?: now))
+        exportLauncher.launch("conversation-$stamp.$ext")
+    }
 
     // 会话被删除（例如删掉了最后一句）后自动返回列表
     LaunchedEffect(session) {
@@ -619,12 +637,27 @@ private fun SessionDetailPage(
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, tr("更多")) }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text(tr("以 Markdown 分享")) },
+                            text = { FitText(tr("以 Markdown 分享")) },
                             leadingIcon = { Icon(Icons.Filled.Share, null) },
                             onClick = { menuOpen = false; HistoryShare.share(context, s, markdown = true) },
                         )
                         DropdownMenuItem(
-                            text = { Text(tr("复制全文")) },
+                            text = { FitText(tr("导出会议记录（按说话人分段）")) },
+                            leadingIcon = { Icon(Icons.Filled.Description, null) },
+                            onClick = { menuOpen = false; exportAs(HistoryExport.toMinutes(s, withSource = true), "txt") },
+                        )
+                        DropdownMenuItem(
+                            text = { FitText(tr("导出表格（Excel 可打开）")) },
+                            leadingIcon = { Icon(Icons.Filled.TableChart, null) },
+                            onClick = { menuOpen = false; exportAs(HistoryExport.toCsv(s), "csv") },
+                        )
+                        DropdownMenuItem(
+                            text = { FitText(tr("导出字幕（SRT）")) },
+                            leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                            onClick = { menuOpen = false; exportAs(HistoryExport.toSrt(s), "srt") },
+                        )
+                        DropdownMenuItem(
+                            text = { FitText(tr("复制全文")) },
                             leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                             onClick = {
                                 menuOpen = false
@@ -634,7 +667,7 @@ private fun SessionDetailPage(
                         )
                         HorizontalDivider()
                         DropdownMenuItem(
-                            text = { Text(tr("删除对话"), color = AppColors.Danger) },
+                            text = { FitText(tr("删除对话"), color = AppColors.Danger) },
                             leadingIcon = { Icon(Icons.Filled.Delete, null, tint = AppColors.Danger) },
                             onClick = { menuOpen = false; confirmDelete = true },
                         )
@@ -842,17 +875,17 @@ private fun UtteranceCard(
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
-                    text = { Text(tr("复制译文")) },
+                    text = { FitText(tr("复制译文")) },
                     leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                     onClick = { menu = false; onCopy(u.dstText, tr("译文")) },
                 )
                 DropdownMenuItem(
-                    text = { Text(tr("复制原文")) },
+                    text = { FitText(tr("复制原文")) },
                     leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                     onClick = { menu = false; onCopy(u.srcText, tr("原文")) },
                 )
                 DropdownMenuItem(
-                    text = { Text(if (u.favorite) tr("取消收藏") else tr("收藏")) },
+                    text = { FitText(if (u.favorite) tr("取消收藏") else tr("收藏")) },
                     leadingIcon = {
                         Icon(
                             if (u.favorite) Icons.Filled.StarBorder else Icons.Filled.Star,
@@ -864,7 +897,7 @@ private fun UtteranceCard(
                 )
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text(tr("删除"), color = AppColors.Danger) },
+                    text = { FitText(tr("删除"), color = AppColors.Danger) },
                     leadingIcon = { Icon(Icons.Filled.Delete, null, tint = AppColors.Danger) },
                     onClick = { menu = false; onDelete() },
                 )
@@ -1005,10 +1038,10 @@ private fun ConfirmDialog(
         title = { Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
         text = { Text(message, fontSize = 14.sp, lineHeight = 21.sp, color = AppColors.TextDim) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirmText, color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
+            TextButton(onClick = onConfirm) { FitText(confirmText, color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(tr("取消"), color = MaterialTheme.colorScheme.onSurface) }
+            TextButton(onClick = onDismiss) { FitText(tr("取消"), color = MaterialTheme.colorScheme.onSurface) }
         },
     )
 }

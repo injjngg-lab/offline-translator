@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Офлайн-переводчик</string>
+    <string name="widget_description">Начните диалог одним касанием, переведите текст или откройте фразы</string>
+    <string name="tile_label">Начать перевод</string>
+    <string name="process_text_label">Перевести офлайн</string>
+    <string name="shortcut_listen">Начать диалог</string>
+    <string name="shortcut_listen_long">Открыть и сразу слушать</string>
+    <string name="shortcut_type">Перевод текста</string>
+    <string name="shortcut_type_long">Ввести или вставить текст для перевода</string>
+    <string name="shortcut_phrases">Фразы</string>
+    <string name="shortcut_phrases_long">Открыть фразы</string>
+    <string name="widget_listen">Диалог</string>
+    <string name="widget_type">Текст</string>
+    <string name="share_av_label">Перевод аудио/видео</string>
+</resources>

@@ -740,16 +740,15 @@ object ModelCatalog {
 
     /** 老挝/印地/马来/阿拉伯语：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
     val WHISPER_LID_LANGS: Set<Lang> by lazy {
-        // 12-30 起新接的语言：语言模块填了 whisperCodes 的都算（不在这里再加 Lang.XX）
-        setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE, Lang.ID, Lang.TL) +
-            Lang.entries.filter { com.offlinetranslator.app.lang.Langs.of(it).whisperCodes != null }
+        // 语言模块的 whisperLid（默认 = 填了 whisperCodes）说了算，不在这里写语言名（第三批解耦）
+        Lang.entries.filter { com.offlinetranslator.app.lang.Langs.of(it).whisperLid }.toSet()
     }
 
     /**
      * 越南语、泰语：SenseVoice 也不认识，而且常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60% 被当成中文）。
      * 和中/英/日/韩配对的自动模式里，SenseVoice 说是中/英/日/韩时用 [LID_WHISPER] 复核（SpeechRecognizer.pickLangAssisted）。
      */
-    val WHISPER_ASSIST_LANGS = setOf(Lang.VI, Lang.TH)
+    val WHISPER_ASSIST_LANGS: Set<Lang> by lazy { Lang.entries.filter { com.offlinetranslator.app.lang.Langs.of(it).whisperAssist }.toSet() }
 
     /** 这一组语言的自动模式要不要 Whisper 复核：有越南语/泰语，且有 SenseVoice 能判断的语言 */
     fun needsWhisperAssist(langs: Collection<Lang>): Boolean =
@@ -772,7 +771,7 @@ object ModelCatalog {
     }
 
     /** SenseVoice 能识别并能判断语种的语言（自动模式靠它判断是谁在说） */
-    val SENSEVOICE_LANGS = setOf(Lang.ZH, Lang.EN, Lang.JA, Lang.KO)
+    val SENSEVOICE_LANGS: Set<Lang> by lazy { Lang.entries.filter { com.offlinetranslator.app.lang.Langs.of(it).senseVoiceLang != null }.toSet() }
 
     val TTS_SUPERTONIC = ModelPack(
         "tts-supertonic", trKey("朗读：多语言（Supertonic 3）"), 100,
@@ -1188,59 +1187,14 @@ object ModelCatalog {
         } + noisyModeWanted(langs, tier)).distinctBy { it.id }
 
     /**
-     * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
-     * - STANDARD：中 = 小米 Zipformer（D-035L），韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。
-     * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
-     * - D-001Y：韩语、老挝语两档主模型都是 TinyASR（韩语高质量档吵时仍换大号 Cohere）。
-     * - 阿拉伯语标准档 = Cohere 2.0 Nano（D-001AR，和韩语、英语共用同一份包）；同题 2226 句真人录音词错约为 Omnilingual 300M 的一半、还更快。
-     * - 西班牙语、葡萄牙语、法语、德语（12-29）两档先都用 [ASR_PARAKEET_V3]；语言模块的 asrPack 另选了的以模块为准
-     *   （D-001SP：西、葡两档换 Cohere 2.0 Nano，见 lang/es/EsModule、lang/pt/PtModule）。
-     * - 印尼语（12-29）和马来语共用 Omnilingual 两档；菲律宾语两档都用 [ASR_TL_FC]。
-     * - 12-30 起新接的语言（土耳其、意大利、波斯、孟加拉、乌尔都）由各自语言模块的 asrPack 选，这张表不再加行。
-     * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
-     * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
-     * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
+     * 按档位选识别主模型：每种语言在 lang/<代码>/XxModule.asrPack 里选（选型理由和实测数字写在各模块）。
+     * 几种语言共用的包（SenseVoice、Cohere 2.0 Nano、Omnilingual、Parakeet v3）只在本文件定义一次，各模块引用，只下载一份。
+     * 历史：韩语 12-15 从 Moonshine tiny 改成 SenseVoice（手机外放 19.9% vs 60.5%），D-001Y 起两档主模型 TinyASR。
      */
-    fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = com.offlinetranslator.app.lang.Langs.of(lang).asrPack(tier) ?: when (tier) {
-        QualityTier.STANDARD -> when (lang) {
-            Lang.ZH -> ASR_ZH_XM
-            Lang.EN -> ASR_EN_VNX
-            Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> if (tinyBroken) ASR_SENSEVOICE else ASR_KO_TINY
-            Lang.VI -> ASR_VI
-            Lang.TH -> ASR_TH
-            Lang.HI -> ASR_HI
-            Lang.MS -> ASR_MS
-            Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
-            Lang.AR -> ASR_KO_COHERE_NANO   // D-001AR：和韩语、英语同一份 Nano（共用，不重复下载），language="ar"
-            Lang.RU -> ASR_RU
-            Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
-            Lang.ID -> ASR_OMNI_300M
-            Lang.TL -> ASR_TL_FC
-            // 语言模块没另选、这里也没写的语言（新接入的）：Omnilingual（1600 多种语言）兜底
-            else -> ASR_OMNI_300M
-        }
-        QualityTier.HIGH -> when (lang) {
-            // 用户 12-28 同意：高质量档普通话也全程用小米。吵时 Qwen3-ASR 慢 12～16 倍，同一批 7797 句却不更准
-            // （25 dB 切换 8.1/27.5/39.6 vs 全用小米 8.0/28.1/38.7，云端运行 51983133472）
-            Lang.ZH -> ASR_ZH_XM
-            Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
-            Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> if (tinyBroken) ASR_KO_COHERE_NANO else ASR_KO_TINY   // 吵时换大号，见 noisyAsrPackFor（用户 12-23：“吵的时候才用大号”）
-            Lang.VI -> ASR_VI
-            Lang.TH -> ASR_TH
-            Lang.HI -> ASR_HI
-            Lang.MS -> ASR_MS
-            Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
-            Lang.AR -> if (AR_USE_COHERE && !cohere2bBroken) ASR_AR_COHERE else ASR_KO_COHERE_NANO
-            Lang.RU -> ASR_RU_HQ
-            Lang.ES, Lang.PT, Lang.FR, Lang.DE -> ASR_PARAKEET_V3
-            Lang.ID -> ASR_OMNI_1B
-            Lang.TL -> ASR_TL_FC
-            else -> ASR_OMNI_1B
-        }
-    }
+    fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = com.offlinetranslator.app.lang.Langs.of(lang).asrPack(tier)
+        // 各语言的主模型都在自己的语言模块里选（第三批解耦，12-31 起这里不再按语言写）；
+        // 语言模块没选的（新接入一半的语言）：Omnilingual（1600 多种语言）兜底
+        ?: if (tier == QualityTier.HIGH) ASR_OMNI_1B else ASR_OMNI_300M
 
     /**
      * 默认一起下、缺了有 SenseVoice 顶上的识别模型：高质量档英语正式识别用大号，草稿要快的 [ASR_EN_VNX]（22 MB，R96）；
@@ -1300,17 +1254,7 @@ object ModelCatalog {
      * - 英语：nano-edge（D-002R）；没下载或加载失败时仍用 Supertonic（见 Speaker）；
      * - 泰语：MakHam（D-002R）；没下载或加载失败时退回系统朗读，手机没有泰语语音、又下载了可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
      */
-    fun ttsPackFor(lang: Lang): ModelPack? = com.offlinetranslator.app.lang.Langs.of(lang).ttsPack() ?: when (lang) {
-        // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
-        Lang.EN -> TTS_EN
-        Lang.VI -> TTS_VI
-        Lang.JA, Lang.KO, Lang.HI, Lang.MS, Lang.AR, Lang.RU, Lang.ES, Lang.PT, Lang.FR, Lang.DE, Lang.ID -> TTS_SUPERTONIC
-        Lang.ZH -> TTS_ZH
-        Lang.TH -> TTS_TH
-        Lang.LO -> TTS_LO_MMS
-        Lang.TL -> TTS_TL_MMS
-        else -> null   // 12-30 起新接的语言由语言模块的 ttsPack 选
-    }
+    fun ttsPackFor(lang: Lang): ModelPack? = com.offlinetranslator.app.lang.Langs.of(lang).ttsPack()   // 各语言模块自己选；null = 手机系统朗读
 
     /**
      * 已下线的模型包目录（旧版本下载过），启动时清理掉以释放空间：
