@@ -575,7 +575,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                         val from0 = preRoll.fromFor(head, (start + len - head).toInt(), PRE_ROLL_MIN_SEGMENT)
                         // 起点不许早于“已交出到哪”（D-030L，真机 4e3b1e7：正式那路交完把 cutUntil 清掉后，这一路把 12 秒必切
                         // 已经交过的 25 秒整段又交了一遍，10 次共 125 秒重复识别、重复上屏）
-                        // 起点也不晚于正式那路认定的这段话的开头（D-032L）：小声时正式那路用低门槛、这一路还是 0.5，它认定的开口更晚，
+                        // 起点也不晚于正式那路认定的这段话的开头（D-032L）：小声时正式那路用低门槛、这一路当时还是 0.5，它认定的开口更晚（D-020D 起小声时同一门槛），
                         // 直接从它的起点交会把两者之间的话跳过去（真机 4e3b1e7 后半场至少 22 处共 35 秒就是这么丢的）
                         val from = maxOf(cutUntil, if (EARLY_BACKFILL) minOf(from0, draftFrom) else from0, lastEnd)
                         if (end - from <= SAMPLE_RATE / 4) continue
@@ -611,7 +611,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                         }
                     }
                 }
-                // 小声时不看提前那路（它门槛 0.5，小声时常常认为没人说话，真机上约三成草稿节拍因此没打，D-032L）
+                // 小声时不看提前那路（它说完了判得早，句中轻的地方会以为停了，真机上约三成草稿节拍因此没打，D-032L）
                 if (onDraft != null && history != null && detected && (ev == null || autoGain.boost >= QUIET_GAIN || ev.speaking)) {
                     sinceDraft += n
                     if (sinceDraft >= draftStep()) {

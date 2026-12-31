@@ -1155,8 +1155,9 @@ class _Seg:
 class SpeechGate:
     """cut/SpeechGate.kt：逐窗概率 → 有人在说 / 说完了。长成 sherpa 说话检测的样子，vad_segments 两种都能用"""
 
-    def __init__(self, probs, x, silence, threshold=0.5, min_speech=0.25, max_speech=25):
+    def __init__(self, probs, x, silence, threshold=0.5, min_speech=0.25, max_speech=25, hold=None):
         self.p, self.x, self.th = probs, x, threshold
+        self.hold = probs if hold is None else hold   # 已经在说时看的那份（SpeechTracks：提前那路小声时开口、合上门槛不同）
         self.level = None
         self.silence, self.min, self.max = int(silence * SR), int(min_speech * SR), int(max_speech * SR)
         self.k = self.fed = self.rise = self.fall = 0
@@ -1165,7 +1166,7 @@ class SpeechGate:
         self.end, self.cut = -1, False
 
     def accept_waveform(self, w):
-        p = self.p[self.k]
+        p = (self.hold if self.speaking else self.p)[self.k]
         self.k += 1
         self.fed += 512
         long = self.start >= 0 and self.fed - self.start > self.max
@@ -1227,11 +1228,14 @@ class SpeechGate:
         self.done.pop(0)
 
 
-TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY = 0.4, 0.42, 0.2, 0.45, 0.5   # audio/SpeechTracks.kt
+TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY, TEN_EARLY_QUIET = 0.4, 0.42, 0.2, 0.45, 0.5, 0.3   # audio/SpeechTracks.kt
+
+
+EARLY_SHARE = True   # False = D-020D 之前的提前那路，做对照用
 
 
 def ten_tracks(x, boosts, needs, warm=0):
-    """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路)，都已按各自门槛换算到 0.5"""
+    """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路开口, 提前那路合上)，都已按各自门槛换算到 0.5"""
     import smart_cut as sc
     if "ten" not in _smart:
         _smart["ten"] = sc.TenVad()
@@ -1241,7 +1245,10 @@ def ten_tracks(x, boosts, needs, warm=0):
     th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
     if sc.BESIDE:
         th = sc.beside_gate(p, x, th, capped=np.asarray(needs) > AutoGain.MAX)
-    return sc.scaled(p, th), sc.scaled(p, np.maximum(th, TEN_EARLY))
+    loud = np.maximum(th, TEN_EARLY)
+    if EARLY_SHARE:   # D-020D：很小声时开口和正式那路同一门槛
+        return sc.scaled(p, th), sc.scaled(p, np.where(quiet, th, loud)), sc.scaled(p, np.where(quiet, np.maximum(th, TEN_EARLY_QUIET), loud))
+    return sc.scaled(p, th), sc.scaled(p, loud), sc.scaled(p, loud)
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -1411,9 +1418,9 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     done = [False]
     if TEN_ON:
         x = np.array(x, dtype=np.float32)
-        p_main, p_early = ten_tracks(x, boosts, needs, sum(warm))
+        p_main, p_early, p_hold = ten_tracks(x, boosts, needs, sum(warm))
         normal = vad = SpeechGate(p_main, x, silence)
-        quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
+        quiet, ev = None, SpeechGate(p_early, x, cut_pause, hold=p_hold) if early else None
         if early:
             normal.early, ev.main = ev, normal
         if HEAD_ON:

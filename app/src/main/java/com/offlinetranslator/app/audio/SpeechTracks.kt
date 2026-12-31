@@ -11,6 +11,7 @@ import kotlin.math.abs
  * 对话按停顿切段用的说话检测（D-003D）：[TenVad] 每窗只算一次，正式那路 [main] 和提前那路 [early] 各按自己的停顿时间切。
  * 原来是三份 Silero 同时算（正常音量、小声、提前），小声和有噪声时漏掉的话多一倍以上，而且小声时正式、提前两路门槛差得远，对不上。
  * 门槛：平常 [USUAL]；录音很小声时，最近 10 秒内听到过人声就用 [QUIET_SURE]，没听到过用 [QUIET]（底噪放大后不会被当成有人说话）。
+ * 提前那路平常要过 [EARLY]；录音很小声时开口和正式那路同一门槛，说完了按 [EARLY_QUIET] 判断。
  * 比刚才说话的人小声很多的声音要求更严（[BesideGate]），旁人、电视不会被当成对方在说。
  * Python 对照：tests/speech_e2e/app_chain.py 的 ten_tracks 和 SpeechGate。
  */
@@ -74,7 +75,9 @@ class SpeechTracks(
             }
             if (!main.speaking) earlyCut = false
             val e = early ?: continue
-            e.gate.push(TenVad.scaled(raw, maxOf(th, EARLY)))?.let {
+            // 录音很小声时提前那路的开口跟着正式那路走（只看 0.5 的话六成句子听不到开口，提前识别白等，D-020D），合上仍要比正式那路早
+            val eth = if (!quiet) maxOf(th, EARLY) else if (e.speaking) maxOf(th, EARLY_QUIET) else th
+            e.gate.push(TenVad.scaled(raw, eth))?.let {
                 // 终点多带 0.2 秒（这时已经停了更久，里面没有新的话），轻声的句尾不会丢
                 earlyEnd = minOf(it.last + 1 + PAD, history.fed)
                 e.keep(if (main.speaking && !earlyCut) minOf(main.gate.openAt, it.first) else it.first, earlyEnd)
@@ -105,6 +108,7 @@ class SpeechTracks(
         const val QUIET_SURE = 0.2f
         const val SURE = 0.45f
         const val EARLY = 0.5f
+        const val EARLY_QUIET = 0.3f
         private const val PAD = SmartCut.RATE / 5
         private const val SAME = SmartCut.RATE * 2 / 5
         private const val KEEP = SmartCut.RATE * 30
