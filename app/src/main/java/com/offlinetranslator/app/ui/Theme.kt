@@ -131,8 +131,22 @@ private fun schemeOf(p: Palette) = if (p.dark) darkColorScheme(
     error = p.danger, outline = p.textDim.copy(alpha = 0.4f), outlineVariant = p.surfaceHigh,
 )
 
+/** 外观设置（12-31）：0 跟随系统 / 1 浅色 / 2 深色；启动时从设置读，设置页改了马上跟着变 */
+val themeModeState = androidx.compose.runtime.mutableIntStateOf(0)
+
+/** 按外观设置和系统深浅算这次用不用深色 */
 @Composable
-fun AppTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun appDark(): Boolean {
+    val sys = isSystemInDarkTheme()
+    return when (themeModeState.intValue) {
+        com.offlinetranslator.app.core.Settings.THEME_LIGHT -> false
+        com.offlinetranslator.app.core.Settings.THEME_DARK -> true
+        else -> sys
+    }
+}
+
+@Composable
+fun AppTheme(dark: Boolean = appDark(), content: @Composable () -> Unit) {
     val p = if (dark) DarkPalette else LightPalette
     // 界面语言是阿拉伯/波斯/乌尔都语时整页右到左排版（文字、图标、返回箭头都镜像），和系统应用一样
     val dir = if (com.offlinetranslator.app.i18n.L10n.rtl) androidx.compose.ui.unit.LayoutDirection.Rtl

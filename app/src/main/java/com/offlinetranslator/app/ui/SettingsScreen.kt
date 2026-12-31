@@ -39,6 +39,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Vibration
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Hearing
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -207,6 +215,17 @@ fun SettingsScreen(
     var bubbleFont by remember { mutableStateOf(s.bubbleFont) }
     var longParas by remember { mutableStateOf(s.longParas) }
     var continueNotice by remember { mutableStateOf(s.continueNotice) }
+    // 12-31 功能盘点补的几项：外观、振动、自动朗读念谁的话、对话记录保留多久、“高级”折叠
+    var themeMode by remember { mutableIntStateOf(s.themeMode) }
+    var hapticsOn by remember { mutableStateOf(s.haptics) }
+    var speakWho by remember { mutableIntStateOf(s.speakWho) }
+    var historyKeep by remember { mutableIntStateOf(s.historyKeepDays) }
+    var choiceMenu by remember { mutableStateOf<String?>(null) }   // "theme" / "speakWho" / "historyKeep"
+    var showAdvanced by rememberSaveable { mutableStateOf(false) }
+    var backupHistory by rememberSaveable { mutableStateOf(true) }
+    var confirmReset by remember { mutableStateOf(false) }
+    var backupBusy by remember { mutableStateOf(false) }
+    var backupMsg by remember { mutableStateOf<String?>(null) }
     val notifyPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
     ) {}
@@ -313,6 +332,11 @@ fun SettingsScreen(
         w.put(longParas, s.longParas) { s.longParas = it }
         longParasState.value = longParas
         w.put(continueNotice, s.continueNotice) { s.continueNotice = it }
+        w.put(themeMode, s.themeMode) { s.themeMode = it }
+        themeModeState.intValue = themeMode
+        w.put(hapticsOn, s.haptics) { s.haptics = it }
+        w.put(speakWho, s.speakWho) { s.speakWho = it }
+        w.put(historyKeep, s.historyKeepDays) { s.historyKeepDays = it; (context.applicationContext as? com.offlinetranslator.app.TranslatorApp)?.pruneHistory() }
         w.put(earlyAsr, s.earlyAsr) { s.earlyAsr = it }
         w.put(earlyPreview, s.earlyPreview) { s.earlyPreview = it }
         w.put(mirror, s.githubMirror) { s.githubMirror = it }
@@ -349,6 +373,63 @@ fun SettingsScreen(
         persist()
         leftBySave[0] = true
         onBack()
+    }
+
+    // 恢复默认、从备份恢复之后：设置已经直接写进存储，页面上的旧值不能再存回去——
+    // 把各处共享的显示状态按新设置刷新、重新加载模型，然后不保存直接离开设置页
+    fun leaveAfterBulkChange(uiBefore: com.offlinetranslator.app.core.Lang) {
+        themeModeState.intValue = s.themeMode
+        bubbleFontState.intValue = s.bubbleFont
+        bubbleViewState.intValue = s.bubbleView
+        longParasState.value = s.longParas
+        topBarState.value = parseBar(s.topBar)
+        com.offlinetranslator.app.audio.HeadsetButton.onSettingChanged()
+        if (s.uiLang != uiBefore) UiLocale.change(context, s, s.uiLang)
+        controller.setSpeakEnabled(s.speakEnabled)
+        controller.onLanguagesChanged()
+        leftBySave[0] = true
+        onBack()
+    }
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        backupBusy = true
+        scope.launch {
+            val ok = runCatching {
+                val text = com.offlinetranslator.app.history.AppBackup.export(context, s, controller.historyStore, backupHistory)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                }
+            }.isSuccess
+            backupBusy = false
+            backupMsg = if (ok) tr("已导出备份") else tr("导出失败，换个保存位置再试")
+        }
+    }
+    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        backupBusy = true
+        scope.launch {
+            val uiBefore = s.uiLang
+            val r = runCatching {
+                val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
+                }
+                com.offlinetranslator.app.history.AppBackup.import(context, s, controller.historyStore, text)
+            }
+            backupBusy = false
+            val c = r.getOrNull()
+            if (c == null) {
+                backupMsg = tr("这个文件不是本 App 的备份，或者已经损坏")
+            } else {
+                android.widget.Toast.makeText(context,
+                    tr("已恢复：新增 {0} 个词、{1} 句常用句、{2} 次对话", c.words, c.phrases, c.sessions),
+                    android.widget.Toast.LENGTH_LONG).show()
+                leaveAfterBulkChange(uiBefore)
+            }
+        }
     }
     // 没点“完成”就离开了设置页（带动作进来被切走、进开源许可等）：照样保存
     // 必须用最新一次重组的 persist：换服务商后地址、密钥的状态是新建的，旧的 persist 会把上一家的密钥写到新一家名下
@@ -453,6 +534,8 @@ fun SettingsScreen(
                             RowDivider()
                             NavRow(tr("问题反馈"), tr("闪退或翻得不对时，把诊断信息发给开发者"), Icons.Outlined.BugReport) { go("feedback") }
                             RowDivider()
+                            NavRow(tr("备份和恢复"), tr("换手机、重装后把设置、词表、常用句、对话记录导回来；恢复默认设置"), Icons.Outlined.SettingsBackupRestore) { go("backup") }
+                            RowDivider()
                             NavRow(tr("关于"), tr("版本、检查更新、隐私、开源许可"), Icons.Outlined.Info, version.substringAfterLast('-').ifBlank { null }) { go("about") }
                         }
                     }
@@ -523,10 +606,11 @@ fun SettingsScreen(
                             RowDivider()
                             SwitchRow(
                                 title = tr("自动切换说话方"),
-                                subtitle = if (autoSwitch && !ControlRules.autoSwitchWorks(speak, manualStop)) tr("现在不起作用：要打开“朗读译文”、关掉“手动结束录音”才会切换")
+                                subtitle = if (!ControlRules.autoSwitchWorks(speak, manualStop, speakWho)) tr("要先打开“朗读译文”（两边的话都念）、关掉“手动结束录音”才能用")
                                 else tr("短按说话时，一方说完并朗读后，自动开始听另一方；按住说话不受影响"),
                                 icon = Icons.Outlined.SwapHoriz,
-                                checked = autoSwitch,
+                                checked = autoSwitch && ControlRules.autoSwitchWorks(speak, manualStop, speakWho),
+                                enabled = ControlRules.autoSwitchWorks(speak, manualStop, speakWho),
                                 onCheckedChange = { autoSwitch = it },
                             )
                             RowDivider()
@@ -591,12 +675,41 @@ fun SettingsScreen(
                                 },
                             )
                         }
+                        SettingsGroup(tr("对话记录")) {
+                            SettingRow(
+                                title = tr("对话记录保留多久"),
+                                subtitle = tr("超过这个时间没再打开的对话自动删掉，收藏过句子的那次对话一直留着"),
+                                icon = Icons.Outlined.Timer,
+                                onClick = { choiceMenu = "historyKeep" },
+                            ) {
+                                Text(historyKeepLabel(historyKeep), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                        }
                         // R110 保存对话录音（用户 12-27 同意默认存最近几次对话，设置里能关、能一键删）
                         SettingsGroup(tr("对话录音")) {
                             ConvAudioRows(s)
                         }
                     }
                     "display" -> {
+                        SettingsGroup(tr("外观")) {
+                            SettingRow(
+                                title = tr("深色模式"),
+                                subtitle = tr("跟随系统时，手机切到深色 App 也跟着变深"),
+                                icon = Icons.Outlined.DarkMode,
+                                onClick = { choiceMenu = "theme" },
+                            ) {
+                                Text(themeLabel(themeMode), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("振动反馈"),
+                                subtitle = if (hapticsOn) tr("开始听、翻译完成、没听清时轻轻震一下（手机关了触摸振动时不震）")
+                                else tr("不振动"),
+                                icon = Icons.Outlined.Vibration,
+                                checked = hapticsOn,
+                                onCheckedChange = { hapticsOn = it },
+                            )
+                        }
                         SettingsGroup(null) {
                             NavRow(tr("顶栏按钮"), tr("对话页最上面一栏放哪些常用功能、什么顺序"), Icons.Outlined.Tune,
                                 tr("{0} 个", topBar.size)) { go("toolbar") }
@@ -647,6 +760,7 @@ fun SettingsScreen(
                                 else tr("只显示已经定下来的原文，不跳不改，稍慢一点"),
                                 icon = Icons.Outlined.Speed,
                                 checked = showDraftLiveSource,
+                                enabled = earlyPreview,
                                 onCheckedChange = { showDraftLiveSource = it },
                             )
                             RowDivider()
@@ -656,6 +770,7 @@ fun SettingsScreen(
                                 else tr("只显示已经定下来的译文，不跳不改，稍慢一点"),
                                 icon = Icons.Outlined.Speed,
                                 checked = showDraftGray,
+                                enabled = earlyPreview,
                                 onCheckedChange = { showDraftGray = it },
                             )
                             RowDivider()
@@ -677,6 +792,16 @@ fun SettingsScreen(
                                 checked = speak,
                                 onCheckedChange = { speak = it },
                             )
+                            RowDivider()
+                            SettingRow(
+                                title = tr("自动朗读念谁的话"),
+                                subtitle = tr("对话时自动念哪一方说的话；自己点的重播、常用句照样念"),
+                                icon = Icons.Outlined.RecordVoiceOver,
+                                enabled = speak,
+                                onClick = { choiceMenu = "speakWho" },
+                            ) {
+                                Text(speakWhoLabel(speakWho), color = if (speak) AppColors.Primary else AppColors.TextDim, fontSize = AppType.body)
+                            }
                             RowDivider()
                             SliderRow(
                                 title = tr("朗读语速"),
@@ -840,15 +965,6 @@ fun SettingsScreen(
                     }
                     "speed" -> {
                         SettingsGroup(tr("速度")) {
-                            SettingRow(
-                                title = tr("英语识别（标准档）"),
-                                subtitle = enAsrSubtitle(enAsr),
-                                icon = Icons.Outlined.Speed,
-                                onClick = { enAsrMenu = true },
-                            ) {
-                                Text(enAsrLabel(enAsr), color = AppColors.Primary, fontSize = AppType.body)
-                            }
-                            RowDivider()
                             SwitchRow(
                                 title = tr("嘈杂环境"),
                                 subtitle = if (noisyMode) tr("开：每句都用更抗噪的识别（英语、韩语、越南语换大号模型），更准，每句稍慢、更费电")
@@ -859,24 +975,6 @@ fun SettingsScreen(
                             )
                             RowDivider()
                             SwitchRow(
-                                title = tr("高质量档短句用快速模型"),
-                                subtitle = if (fastShort) tr("日常短句用标准模型翻，快三四倍；长句和亲密对话仍用高质量模型")
-                                else tr("所有句子都用高质量模型，最准但一句要多等两三秒"),
-                                icon = Icons.Outlined.Speed,
-                                checked = fastShort,
-                                onCheckedChange = { fastShort = it },
-                            )
-                            RowDivider()
-                            SwitchRow(
-                                title = tr("翻译优先速度（快模型）"),
-                                subtitle = if (preferFastMt) tr("中译英的亲密对话也用小模型，每句快约 0.7 秒；但偶尔弄错谁对谁")
-                                else tr("每个方向自动用最准的模型（推荐）"),
-                                icon = Icons.Outlined.Speed,
-                                checked = preferFastMt,
-                                onCheckedChange = { preferFastMt = it },
-                            )
-                            RowDivider()
-                            SwitchRow(
                                 title = tr("停顿时提前识别和翻译"),
                                 subtitle = if (earlyAsr) tr("说话停顿到一半就先在后台识别、翻译，说完更快出译文，结果不变；稍微多耗一点电")
                                 else tr("等确认说完才开始识别和翻译"),
@@ -884,41 +982,82 @@ fun SettingsScreen(
                                 checked = earlyAsr,
                                 onCheckedChange = { earlyAsr = it },
                             )
-                            RowDivider()
-                            SliderRow(
-                                title = tr("计算线程数"),
-                                subtitle = tr("本机 {0} 核；手机发热明显时调低", cores),
-                                icon = Icons.Outlined.Memory,
-                                value = threads.coerceIn(1f, maxThreads.toFloat()),
-                                onValueChange = { threads = it },
-                                valueRange = 1f..maxThreads.toFloat(),
-                                steps = (maxThreads - 2).coerceAtLeast(0),
-                                valueText = "${threads.roundToInt().coerceIn(1, maxThreads)}",
-                            )
                         }
 
-                        SettingsGroup(
-                            tr("模型下载"),
-                            footer = tr("国内下载慢时可填加速前缀；离线翻译模型也可以在“模型管理”里从手机本地导入。"),
-                        ) {
-                            Column(
-                                Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                        // 12-31 “高级”折叠：普通用户用不着、看不懂的技术项默认收起来（项目指令 14 傻瓜式），点开才显示
+                        SettingsGroup(null) {
+                            SettingRow(
+                                title = tr("高级设置"),
+                                subtitle = tr("识别模型、线程数、下载地址等，一般不用改"),
+                                icon = Icons.Outlined.Tune,
+                                onClick = { showAdvanced = !showAdvanced },
                             ) {
-                                OutlinedTextField(
-                                    mirror, { mirror = it }, Modifier.fillMaxWidth(), singleLine = true,
-                                    label = { Text(tr("GitHub 下载加速前缀")) },
-                                    placeholder = { Text(tr("留空直连，例如 https://ghfast.top/"), color = AppColors.TextDim) },
-                                    shape = FieldShape, colors = appFieldColors(),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                                Icon(if (showAdvanced) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = AppColors.TextDim)
+                            }
+                        }
+                        if (showAdvanced) {
+                            SettingsGroup(tr("高级")) {
+                                SettingRow(
+                                    title = tr("英语识别（标准档）"),
+                                    subtitle = enAsrSubtitle(enAsr),
+                                    icon = Icons.Outlined.Speed,
+                                    onClick = { enAsrMenu = true },
+                                ) {
+                                    Text(enAsrLabel(enAsr), color = AppColors.Primary, fontSize = AppType.body)
+                                }
+                                RowDivider()
+                                SwitchRow(
+                                    title = tr("高质量档短句用快速模型"),
+                                    subtitle = if (fastShort) tr("日常短句用标准模型翻，快三四倍；长句和亲密对话仍用高质量模型")
+                                    else tr("所有句子都用高质量模型，最准但一句要多等两三秒"),
+                                    icon = Icons.Outlined.Speed,
+                                    checked = fastShort,
+                                    onCheckedChange = { fastShort = it },
                                 )
-                                OutlinedTextField(
-                                    mtUrl, { mtUrl = it }, Modifier.fillMaxWidth(),
-                                    label = { Text(tr("离线翻译模型下载地址")) },
-                                    maxLines = 3,
-                                    shape = FieldShape, colors = appFieldColors(),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                                RowDivider()
+                                SwitchRow(
+                                    title = tr("翻译优先速度（快模型）"),
+                                    subtitle = if (preferFastMt) tr("中译英的亲密对话也用小模型，每句快约 0.7 秒；但偶尔弄错谁对谁")
+                                    else tr("每个方向自动用最准的模型（推荐）"),
+                                    icon = Icons.Outlined.Speed,
+                                    checked = preferFastMt,
+                                    onCheckedChange = { preferFastMt = it },
                                 )
+                                RowDivider()
+                                SliderRow(
+                                    title = tr("计算线程数"),
+                                    subtitle = tr("本机 {0} 核；手机发热明显时调低", cores),
+                                    icon = Icons.Outlined.Memory,
+                                    value = threads.coerceIn(1f, maxThreads.toFloat()),
+                                    onValueChange = { threads = it },
+                                    valueRange = 1f..maxThreads.toFloat(),
+                                    steps = (maxThreads - 2).coerceAtLeast(0),
+                                    valueText = "${threads.roundToInt().coerceIn(1, maxThreads)}",
+                                )
+                            }
+                            SettingsGroup(
+                                tr("模型下载"),
+                                footer = tr("国内下载慢时可填加速前缀；离线翻译模型也可以在“模型管理”里从手机本地导入。"),
+                            ) {
+                                Column(
+                                    Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    OutlinedTextField(
+                                        mirror, { mirror = it }, Modifier.fillMaxWidth(), singleLine = true,
+                                        label = { Text(tr("GitHub 下载加速前缀")) },
+                                        placeholder = { Text(tr("留空直连，例如 https://ghfast.top/"), color = AppColors.TextDim) },
+                                        shape = FieldShape, colors = appFieldColors(),
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                                    )
+                                    OutlinedTextField(
+                                        mtUrl, { mtUrl = it }, Modifier.fillMaxWidth(),
+                                        label = { Text(tr("离线翻译模型下载地址")) },
+                                        maxLines = 3,
+                                        shape = FieldShape, colors = appFieldColors(),
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                                    )
+                                }
                             }
                         }
                     }
@@ -1247,6 +1386,50 @@ fun SettingsScreen(
                                 Text(tr("恢复默认"))
                             }
                         }
+                    }
+                    "backup" -> {
+                        SettingsGroup(
+                            tr("备份"),
+                            footer = tr("备份文件存到你选的位置（比如“下载”文件夹或网盘），换手机、卸载重装后从这里导回来；导回来时和手机上现有的合并，不会删掉现有内容。联网密钥和已下载的模型不在备份里。"),
+                        ) {
+                            SwitchRow(
+                                title = tr("备份里包括对话记录"),
+                                subtitle = if (backupHistory) tr("对话记录一起备份，文件会大一些") else tr("只备份设置、词表、常用句"),
+                                icon = Icons.Outlined.History,
+                                checked = backupHistory,
+                                onCheckedChange = { backupHistory = it },
+                            )
+                            RowDivider()
+                            SettingRow(
+                                title = tr("导出备份"),
+                                subtitle = tr("设置、我的词表、收藏的和自己加的常用句"),
+                                icon = Icons.Outlined.FileUpload,
+                                enabled = !backupBusy,
+                                onClick = {
+                                    persist(stopAndReload = false)   // 先把这次在设置页改的存下，备份里才是最新的
+                                    val day = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.ROOT).format(java.util.Date())
+                                    exportLauncher.launch("offline-translator-backup-$day.json")
+                                },
+                            )
+                            RowDivider()
+                            SettingRow(
+                                title = tr("从备份恢复"),
+                                subtitle = tr("选之前导出的备份文件"),
+                                icon = Icons.Outlined.FileDownload,
+                                enabled = !backupBusy,
+                                onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                            )
+                        }
+                        SettingsGroup(null) {
+                            SettingRow(
+                                title = tr("恢复默认设置"),
+                                subtitle = tr("所有设置回到刚装好时的样子；语言、对话记录、词表、常用句、已下载的模型和联网密钥都不动"),
+                                icon = Icons.Outlined.RestartAlt,
+                                iconTint = AppColors.Danger,
+                                onClick = { confirmReset = true },
+                            )
+                        }
+                        backupMsg?.let { Text(it, color = AppColors.TextDim, fontSize = AppType.caption, modifier = Modifier.padding(horizontal = 4.dp)) }
                     }
                     "about" -> {
                         SettingsGroup(tr("关于")) {
@@ -1602,7 +1785,88 @@ fun SettingsScreen(
         )
     }
 
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(tr("恢复默认设置？")) },
+            text = { Text(tr("所有设置回到刚装好时的样子；语言、对话记录、词表、常用句、已下载的模型和联网密钥都不动。")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmReset = false
+                    val ui = s.uiLang
+                    s.resetToDefaults()
+                    leaveAfterBulkChange(ui)
+                }) { Text(tr("恢复默认"), color = AppColors.Danger) }
+            },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(tr("取消")) } },
+        )
+    }
+
+    choiceMenu?.let { which ->
+        val (title, options) = when (which) {
+            "theme" -> tr("深色模式") to listOf(
+                com.offlinetranslator.app.core.Settings.THEME_SYSTEM, com.offlinetranslator.app.core.Settings.THEME_LIGHT,
+                com.offlinetranslator.app.core.Settings.THEME_DARK,
+            ).map { it to themeLabel(it) }
+            "speakWho" -> tr("自动朗读念谁的话") to listOf(
+                com.offlinetranslator.app.core.Settings.SPEAK_BOTH, com.offlinetranslator.app.core.Settings.SPEAK_PARTNER,
+                com.offlinetranslator.app.core.Settings.SPEAK_MINE,
+            ).map { it to speakWhoLabel(it, long = true) }
+            else -> tr("对话记录保留多久") to com.offlinetranslator.app.core.Settings.HISTORY_KEEP_CHOICES.map { it to historyKeepLabel(it) }
+        }
+        val current = when (which) { "theme" -> themeMode; "speakWho" -> speakWho; else -> historyKeep }
+        AlertDialog(
+            onDismissRequest = { choiceMenu = null },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(title) },
+            text = {
+                Column {
+                    options.forEach { (v, label) ->
+                        val sel = v == current
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                when (which) {
+                                    "theme" -> { themeMode = v; themeModeState.intValue = v }   // 马上看到效果
+                                    "speakWho" -> speakWho = v
+                                    else -> historyKeep = v
+                                }
+                                choiceMenu = null
+                            }.heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(label, Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text)
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choiceMenu = null }) { Text(tr("关闭")) } },
+        )
+    }
+
     if (showLicenses) LicensesDialog { showLicenses = false }
+}
+
+private fun themeLabel(m: Int) = when (m) {
+    com.offlinetranslator.app.core.Settings.THEME_LIGHT -> tr("浅色")
+    com.offlinetranslator.app.core.Settings.THEME_DARK -> tr("深色")
+    else -> tr("跟随系统")
+}
+
+private fun speakWhoLabel(m: Int, long: Boolean = false) = when (m) {
+    com.offlinetranslator.app.core.Settings.SPEAK_PARTNER -> if (long) tr("只念对方说的（译成我的语言念给我听）") else tr("只念对方的")
+    com.offlinetranslator.app.core.Settings.SPEAK_MINE -> if (long) tr("只念我说的（译成对方语言念给对方听）") else tr("只念我的")
+    else -> if (long) tr("两边说的都念") else tr("都念")
+}
+
+private fun historyKeepLabel(d: Int) = when (d) {
+    0 -> tr("一直保留")
+    else -> tr("{0} 天", d)
 }
 
 private fun bubbleViewLabel(v: Int) = when (v) {
@@ -1625,6 +1889,7 @@ private fun settingsPageTitle(p: String) = when (p) {
     "online" -> tr("联网增强")
     "feedback" -> tr("问题反馈")
     "about" -> tr("关于")
+    "backup" -> tr("备份和恢复")
     "guide" -> tr("使用说明")
     "toolbar" -> tr("顶栏按钮")
     else -> tr("设置")

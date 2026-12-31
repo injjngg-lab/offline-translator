@@ -6,6 +6,7 @@ import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.core.recommendedTier
 import com.offlinetranslator.app.model.DownloadCenter
 import com.offlinetranslator.app.model.ModelManager
+import kotlinx.coroutines.launch
 
 class TranslatorApp : Application() {
     lateinit var settings: Settings
@@ -28,6 +29,7 @@ class TranslatorApp : Application() {
             "lastStep" to com.offlinetranslator.app.diag.LastUsed.previousStep))
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
+        com.offlinetranslator.app.ui.themeModeState.intValue = settings.themeMode
         // 界面语言（R57）：要在任何界面文字生成之前定下来
         com.offlinetranslator.app.i18n.UiLocale.applyAtStartup(this, settings)
         // R54：默认界面是两个按钮按住说话；连续对话是点开才用的模式，每次冷启动回到默认
@@ -51,6 +53,7 @@ class TranslatorApp : Application() {
             else store.sessions.value.map { com.offlinetranslator.app.refine.RecordPlan.Span(it.id, it.startedAt, it.lastActiveAt) }
         }
         com.offlinetranslator.app.refine.ConvAudio.onPruned = { ids -> com.offlinetranslator.app.refine.RefineStore.get(this).prune(ids) }
+        pruneHistory()
         // 切到其他应用、锁屏时继续听和翻译（R48）：开始听时启动前台服务
         controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
         // 加密库界面线程也可能用到（懒加载带锁），保持普通优先级，免得界面线程反过来等低优先级线程
@@ -93,5 +96,13 @@ class TranslatorApp : Application() {
      */
     private fun lowPriority() {
         runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
+    }
+
+    /** 对话记录保留多久（12-31）：打开 App 和改了设置时，后台删掉太久的对话（一直保留时什么都不做） */
+    fun pruneHistory() {
+        val cut = com.offlinetranslator.app.history.HistoryPrune.cutoff(settings.historyKeepDays, System.currentTimeMillis()) ?: return
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching { controller.historyStore.pruneOlderThan(cut) }
+        }
     }
 }

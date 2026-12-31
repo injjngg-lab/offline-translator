@@ -44,6 +44,23 @@ class ControlRulesTest {
         assertTrue(ControlRules.autoSwitchWorks(speakEnabled = true, manualStop = false))
         assertFalse(ControlRules.autoSwitchWorks(speakEnabled = false, manualStop = false))
         assertFalse(ControlRules.autoSwitchWorks(speakEnabled = true, manualStop = true))
+        // 12-31：只念一方时另一方说完不念，等不到“念完”，自动切换用不上
+        assertFalse(ControlRules.autoSwitchWorks(true, false, com.offlinetranslator.app.core.Settings.SPEAK_PARTNER))
+        assertFalse(ControlRules.autoSwitchWorks(true, false, com.offlinetranslator.app.core.Settings.SPEAK_MINE))
+    }
+
+    @Test fun 自动朗读念谁的话() {
+        val me = com.offlinetranslator.app.core.Side.ME
+        val other = com.offlinetranslator.app.core.Side.PARTNER
+        val S = com.offlinetranslator.app.core.Settings
+        assertTrue(ControlRules.speakSide(S.SPEAK_BOTH, me, false))
+        assertTrue(ControlRules.speakSide(S.SPEAK_BOTH, other, false))
+        assertTrue(ControlRules.speakSide(S.SPEAK_PARTNER, other, false))
+        assertFalse(ControlRules.speakSide(S.SPEAK_PARTNER, me, false))
+        assertTrue(ControlRules.speakSide(S.SPEAK_MINE, me, false))
+        assertFalse(ControlRules.speakSide(S.SPEAK_MINE, other, false))
+        // 旁听只有对方在说，看旁听自己的开关，不受它管
+        assertTrue(ControlRules.speakSide(S.SPEAK_MINE, other, true))
     }
 
     @Test fun 一键开始停在旁听就接着旁听() {

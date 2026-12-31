@@ -771,6 +771,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun speak(text: String, lang: Lang, side: Side, gen: Int = speakGeneration, force: Boolean = false) {
         if ((!speakAllowed() && !force) || text.isBlank() || gen != speakGeneration) return
+        // 设置“自动朗读念谁的话”：只管自动念，用户手动点的（force）照念
+        if (!force && !ControlRules.speakSide(settings.speakWho, side, listenMode)) return
         lastSpokenSide = side
         synchronized(spokenRecent) {
             val now = System.nanoTime()
@@ -817,6 +819,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun speakOrHold(msgId: Long, text: String, from: Lang, to: Lang, side: Side, gen: Int) {
         if (!speakAllowed() || text.isBlank() || gen != speakGeneration) return
+        if (!ControlRules.speakSide(settings.speakWho, side, listenMode)) return
         synchronized(holdLock) {
             val h = hold
             if (h != null && h.msgId == msgId) {
