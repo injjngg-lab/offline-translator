@@ -24,4 +24,21 @@ object EsModule : LangModule {
 
     /** Nano 给不出每个词的时刻，边说边出草稿和按意思切段另用快模型：西语 FastConformer：日常口语比 Parakeet v3 还准（14.6% 对 18.7%）、快约 5 倍 */
     override fun draftAsrPack() = ModelCatalog.ASR_ES_FASTCONF
+
+    /** 离线朗读：Supertonic 3 多语朗读（几种语言共用一份） */
+    override fun ttsPack() = com.offlinetranslator.app.model.ModelCatalog.TTS_SUPERTONIC
+
+    /** 打字猜语言（core/TextLang）：西班牙语常用小词（几种语言共有的词两边都算、互相抵掉） */
+    override val guessWords: Set<String> = setOf(
+        "el", "la", "los", "las", "una", "y", "es", "está", "estoy", "eres", "usted", "gracias", "por", "favor", "hola",
+        "dónde", "donde", "cómo", "qué", "cuánto", "quiero", "puedo", "tengo", "muy", "pero", "con", "para", "del", "mi",
+        "yo", "tú", "hay", "buenos", "días", "sí", "también", "aquí", "esto", "eso", "hasta", "luego", "señor", "no", "que", "en",
+    )
+    /** 只有西班牙语才用的字母（有就 +2） */
+    override val guessMarks: Regex? = Regex("[ñÑ¿¡]")
+
+    // ── 识别（第三批解耦，从 SpeechRecognizer / ModelCatalog 搬来） ──
+    /** SenseVoice 不认，自动模式靠 Whisper；标成这些近亲语种也算是这种语言说的 */
+    override val whisperLid get() = true
+    override val whisperNear: Set<String>? get() = setOf("es", "gl", "ca", "pt", "it")
 }

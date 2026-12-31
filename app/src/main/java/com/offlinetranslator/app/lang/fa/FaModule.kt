@@ -37,4 +37,8 @@ object FaModule : LangModule {
     /** 朗读：MMS 波斯语（Supertonic 3 没有波斯语）；数字先写成读法（MMS 遇到数字不念） */
     override fun ttsPack() = ModelCatalog.TTS_FA_MMS
     override fun ttsText(text: String) = FaSpoken.verbalize(text)
+
+    /** 打字猜语言：阿拉伯字母（阿拉伯、波斯、乌尔都语共用，按特有字母再分，见 lang/shared/ArabicScript） */
+    override val scriptRanges: List<IntRange> get() = com.offlinetranslator.app.lang.shared.ArabicScript.RANGES
+    override fun resolveScript(text: String, prefer: List<Lang>): Lang = com.offlinetranslator.app.lang.shared.ArabicScript.resolve(text, prefer)
 }

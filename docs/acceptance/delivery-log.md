@@ -6048,6 +6048,7 @@
 - 交付物：LangModule 新增 8 个钩子（openSeconds、noSpaces、joinWithoutSpace、charsPerUnit、negation、atomicNegation、finishMt、formalityNote、greeting），把 core/TurnWindow.kt（整轮窗口、按字对齐、否定词把关、译文拼接、截结尾）和 mt/Translators.kt（译文收尾里的老挝换写、口气提示、预热招呼、翻译上文截断）里写死的越泰老日韩中英俄分支搬进各语言模块；公共代码按语言分支 490 → 446 处（基线随之改小，--force 是因为 PR 218 之后合进来的第九～十一批在别的文件加了分支，不是这批加的）。
 - 通过条件：① 行为不变：LangSnapshotTest 11 种语言快照逐项一致；新加 LangModulesTest.batch2ValuesUnchanged 把搬过去的值和原来写死的逐项比；TurnWindowTest 原有用例（含泰语两条否定词）照过。② 用户 12-29：“弄好以后之前的语言确保没问题，表现没变差”“日英中可以测试高质量档不能出问题”→ 完整测试：快速档翻译回归、真实模型、模拟器全过。
 - 门禁：G-unit、G-lang、G-realmodel、G-emulator、快速档回归、G-ui-zh。
+- 门禁证据（PR 231，12-30 合入）：云端运行 52576808118 编译 + 单元测试（含 LangSnapshotTest、batch2ValuesUnchanged）、真实模型测试、快速档翻译回归全过；模拟器只有已知偶发的 EarInterpDeviceTest 念字比没过（同一用例在另两个不相关分支上也没过，搬过去的值逐项核对一致）。
 
 ## D-001W1 2026-12-30 · 第一拨扩充语言（土耳其、意大利、波斯、孟加拉、乌尔都）接进 App（调研并接入第一拨新语言 / claude/project-thread-8nao5w）
 
@@ -6117,3 +6118,15 @@
   2. 小米只听出一两个字时的 SenseVoice 复核（ghostZh）改用正式识别那份固定中文 SenseVoice，并在 preload 时预热；草稿识别器最多留 3 份（原 2 份）。原来中英对话草稿两份（小米＋VoxNexus）一复核或英语吵时判语种就挤掉小米草稿，下一句重新加载约 1.2 秒，这包里“不龙”那句识别等了 1.4 秒（logcat：recognizePiece 等 preload 锁 1.2 秒）。
   3. （试过撤回）换语言时马上预加载两种语言的全部识别模型：模拟器“英语按住说话开口出原文”1.8→3.2 秒（门槛 3，云端运行 52916107282），后台加载占着识别锁和处理器，撤回。
 - 通过条件：编译 + 单元测试过（EndPunctTest 与 Python 对照逐句一致）；完整测试不退步；对调语言后第一句识别耗时、内存“待真机确认”。
+
+## D-003DC 2026-12-31 · 各语言代码互相独立：第三批搬迁 + 打开硬检查（让各语言代码互相独立 / claude/project-thread-cn9rfq）
+- 对应需求：R120（各语言解耦：改、加、删一种语言不牵动别的；搬完原有语言不变差；共用模型只存一份）。
+- 交付物：
+  - 识别主模型、离线朗读模型的选择表从 ModelCatalog.asrPackFor / ttsPackFor 搬进 17 种语言各自的模块（`asrPack(tier)`、`ttsPack()`），公共代码只剩“模块没选就用 Omnilingual / 系统朗读”的兜底；共用包（SenseVoice、Cohere 2.0 Nano、Supertonic、Omnilingual）仍只在 ModelCatalog 定义一次、各模块引用。
+  - 打字猜语言（core/TextLang）：各语言常用小词、特有字母、文字范围搬进模块（`guessWords`、`guessMarks`、`guessWordPattern`、`guessSureMarks`、`guessSharedMarks`、`scriptRanges`/`resolveScript`），阿拉伯/波斯/乌尔都共用的字母判断放 lang/shared/ArabicScript；TextLang 只剩通用算法，加语言不用改它。
+  - 语种判断分工和识别后处理从 SpeechRecognizer / ModelCatalog 搬进模块：`senseVoiceLang`（SENSEVOICE_LANGS 由它算）、`whisperLid`、`whisperAssist`、`whisperNear`、`cohereLang`（英韩越）、`asrForeignChars`（共用文字范围放 lang/shared/ScriptChars）、`asrRawFix`（老挝文统一写法）、`asrPromptEcho`、`asrTidy`（俄语噪声、日语字间空格和孤立小写字母、马来语句首大写）、`asrKeepCase`。
+  - 公共代码按语言分支 511 → 368 处；验收流水线 lang_coupling.py 从提醒改成硬拦（只许变少）。基线用 --force 改：第一拨新语言等 PR 在 SpeechRecognizer/TextLang/ModelCatalog 加的分支这批已收走，Translators、MyWordsDialog 各多出的 1 处是之前合入的，留到下一批。
+- 通过条件：① 行为一句不差：新加 TextLangEquivalenceTest 用搬迁前的 TextLang 原样（测试里留一份）和新版逐句比（常用句库全部语言 + 各语言快照样例 + 混写边界句，每句 4 种偏好），一处不同就失败；LangModulesTest.batch3ValuesUnchanged 把搬前写死的识别/朗读表（含 TinyASR 用不了、大号 Cohere 崩过的退路）、SenseVoice/Whisper 分工、近亲代码、去外文、大小写规则逐项比；AsrPostMirrorTest（识别后处理和 Python 对照）、LangSnapshotTest、TextLangTest、PhrasebookTest、ModelCatalogTest 照过。② 用户 12-29：“弄好以后之前的语言确保没问题，表现没变差”“日英中可以测试高质量档不能出问题，比之前差”→ 完整测试：快速档翻译回归、真实模型、模拟器全过。
+- 门禁：G-unit、G-lang、G-realmodel、G-emulator、快速档回归、G-mirror（asrpost：行为不变，Python 对照无需改）、G-ui-zh。
+- 本轮提速（R29）：纯结构搬迁，不改识别翻译路径；打字猜语言改成按模块分组查表，每字符比较次数和原来同级。
+- 门禁证据：待填（PR 开成草稿先跑编译 + 单元测试）。

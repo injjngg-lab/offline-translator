@@ -27,4 +27,12 @@ object ItModule : LangModule {
     /** 朗读用 App 已有的 Supertonic 3（意大利语回听 3.3%），数字先写成读法 */
     override fun ttsPack() = ModelCatalog.TTS_SUPERTONIC
     override fun ttsText(text: String) = ItSpoken.verbalize(text)
+
+    /** 打字猜语言（core/TextLang）：意大利语常用小词（几种语言共有的词两边都算、互相抵掉） */
+    override val guessWords: Set<String> = setOf(
+        "il", "lo", "gli", "di", "che", "non", "sono", "sei", "è", "per", "grazie", "prego", "dove", "quanto", "costa",
+        "buongiorno", "buonasera", "ciao", "questo", "questa", "vorrei", "posso", "ho", "hai", "molto", "bene", "anche", "qui",
+        "scusi", "scusa", "favore", "sì", "come", "stai", "mi", "ti", "ci", "della", "del", "nel", "alla", "arrivederci", "bagno",
+        "conto", "un", "una", "e", "ma", "con", "dov'è", "c'è", "com'è", "cos'è", "quant'è", "l'ho",
+    )
 }

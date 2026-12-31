@@ -17,4 +17,23 @@ object TlModule : LangModule {
 
     /** 数字先写成读法：朗读模型遇到阿拉伯数字整个跳过不念 */
     override fun ttsText(text: String) = TlSpoken.verbalize(text)
+
+    /** 识别主模型：两档都用菲律宾语 FastConformer。模型包只在 ModelCatalog 定义一次，这里只引用 */
+    override fun asrPack(tier: com.offlinetranslator.app.core.QualityTier) = com.offlinetranslator.app.model.ModelCatalog.ASR_TL_FC
+
+    /** 离线朗读：本语言离线朗读模型 */
+    override fun ttsPack() = com.offlinetranslator.app.model.ModelCatalog.TTS_TL_MMS
+
+    /** 打字猜语言（core/TextLang）：菲律宾语常用小词（几种语言共有的词两边都算、互相抵掉） */
+    override val guessWords: Set<String> = setOf(
+        "ang", "ng", "mga", "sa", "ako", "ka", "ko", "mo", "siya", "kami", "tayo", "po", "opo", "hindi", "oo", "salamat",
+        "magkano", "saan", "nasaan", "ano", "paano", "kailan", "bakit", "ito", "iyan", "na", "pa", "ba", "lang", "naman",
+        "din", "rin", "may", "wala", "gusto", "puwede", "pwede", "kumusta", "magandang", "at", "kung", "si", "ni", "ay",
+        "dito", "doon", "ikaw", "namin", "natin", "yung", "nang", "kayo", "ninyo", "paki", "sige",
+    )
+
+    // ── 识别（第三批解耦，从 SpeechRecognizer / ModelCatalog 搬来） ──
+    /** SenseVoice 不认，自动模式靠 Whisper；标成这些近亲语种也算是这种语言说的 */
+    override val whisperLid get() = true
+    override val whisperNear: Set<String>? get() = setOf("tl", "fil", "id", "ms", "jw")
 }

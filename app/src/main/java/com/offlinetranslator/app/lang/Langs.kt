@@ -37,6 +37,9 @@ object Langs {
     /** 这种语言的模块；还没登记的（新语言接入一半）先用 [Unregistered]，不至于闪退 */
     fun of(lang: Lang): LangModule = modules[lang] ?: Unregistered(lang)
 
+    /** 所有已登记的模块，按上面登记的先后（打字猜语言打平时排前的优先） */
+    fun all(): Collection<LangModule> = modules.values
+
     /** 已登记的语言（单元测试核对每个 Lang 都登记了） */
     fun registered(): Set<Lang> = modules.keys
 

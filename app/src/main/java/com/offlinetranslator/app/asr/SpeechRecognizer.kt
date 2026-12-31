@@ -1124,10 +1124,7 @@ class SpeechRecognizer(
 
     /** Cohere 的语言代码（阿拉伯语、英语，D-014L 起韩语、越南语）；其他模型不按语言区分 */
     private fun cohereLang(lang: Lang?): String = lang?.let { com.offlinetranslator.app.lang.Langs.of(it).cohereLang } ?: when (lang) {
-        Lang.EN -> "en"
-        Lang.KO -> "ko"
-        Lang.VI -> "vi"
-        // 12-29 同类排查：Cohere 必须指定语言（不指定 sherpa 直接不出字），以后哪种语言接 Cohere 忘了在模块里写 cohereLang，
+        // 英、韩、越、西、葡、法、德等都在各自语言模块写了 cohereLang（第三批解耦）。12-29 同类排查：Cohere 必须指定语言（不指定 sherpa 直接不出字），以后哪种语言接 Cohere 忘了在模块里写 cohereLang，
         // 也按它自己的代码传（Cohere 2.0 支持的 14 种），不再一律当阿拉伯语；不知道语种时才按阿拉伯语
         else -> lang?.code?.takeIf { it in COHERE_LANGS } ?: "ar"
     }
@@ -1321,24 +1318,11 @@ class SpeechRecognizer(
          * （197 段纯环境噪声/音乐：auto 1045 字、固定英语 1290 字；固定中文 664、日语 495、韩语 676 都比 auto 少），
          * 英语只在专用模型没下载时才走到这里，冒出来的外文字由 [dropForeign] 去掉。
          */
-        fun senseVoiceLang(lang: Lang?): String = when (lang) {
-            Lang.ZH, Lang.JA, Lang.KO -> lang.code
-            else -> AUTO_LANG
-        }
+        fun senseVoiceLang(lang: Lang?): String = lang?.let { com.offlinetranslator.app.lang.Langs.of(it).senseVoiceLang } ?: AUTO_LANG
 
-        private const val KANA = "\\u3041-\\u3096\\u309d\\u309e\\u30a1-\\u30fa\\u30fc-\\u30fe\\uff66-\\uff9f"
-        private const val HANGUL = "\\u1100-\\u11ff\\u3130-\\u318f\\uac00-\\ud7a3"
-        private const val HAN = "\\u3400-\\u4dbf\\u4e00-\\u9fff"
-        private const val THAI = "\\u0e00-\\u0e7f"
-        private const val LAO = "\\u0e80-\\u0eff"
+        /** 每种语言要去掉的文字由语言模块的 asrForeignChars 给（默认：假名、谚文、汉字、泰文、老挝文都去） */
         private val FOREIGN: Map<Lang, Regex> = Lang.entries.associateWith { l ->
-            Regex("[" + when (l) {
-                Lang.ZH -> KANA + HANGUL + THAI + LAO
-                Lang.JA -> HANGUL + THAI + LAO
-                Lang.KO -> KANA + HAN + THAI + LAO
-                Lang.TH, Lang.LO -> KANA + HANGUL + HAN   // 老挝语没下专用模型时用泰语模型，出的就是泰文，不能去
-                else -> KANA + HANGUL + HAN + THAI + LAO
-            } + "]+")
+            Regex("[" + com.offlinetranslator.app.lang.Langs.of(l).asrForeignChars + "]+")
         }
 
         /**
@@ -1474,18 +1458,7 @@ class SpeechRecognizer(
         }
 
         /** Whisper 常把这几种语言标成的近亲语种（标成这些就认为是对方说的，不再问 SenseVoice） */
-        private fun whisperFamily(l: Lang): Set<String> = com.offlinetranslator.app.lang.Langs.of(l).whisperCodes ?: when (l) {
-            Lang.HI -> setOf("hi", "ur")
-            Lang.LO -> setOf("lo", "th", "km", "vi")
-            Lang.MS -> setOf("ms", "id", "jw", "jv", "su")
-            Lang.ES -> setOf("es", "gl", "ca", "pt", "it")
-            Lang.PT -> setOf("pt", "gl", "es", "it")
-            Lang.FR -> setOf("fr", "oc", "br", "ht", "ca")
-            Lang.DE -> setOf("de", "lb", "nl", "yi", "af")
-            Lang.ID -> setOf("id", "ms", "jw", "jv", "su")
-            Lang.TL -> setOf("tl", "fil", "id", "ms", "jw")
-            else -> setOf(l.code)
-        }
+        private fun whisperFamily(l: Lang): Set<String> = com.offlinetranslator.app.lang.Langs.of(l).let { m -> m.whisperCodes ?: m.whisperNear ?: setOf(l.code) }
 
         /**
          * 中/日/韩 + 老挝/印地/马来 的自动模式：Whisper 说的既不是中日韩那一方、也不是对方那一族语言时（常见是 en/ja/ko 等），
@@ -1650,31 +1623,21 @@ class SpeechRecognizer(
             return ModelCatalog.SENSEVOICE_LANGS.any { it.code == c } && c != a.code && c != b.code
         }
 
-        private const val JA_CHARS = "\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uff66-\\uff9f々、。？！0-9"
-        private val JA_INNER_SPACE = Regex("(?<=[$JA_CHARS])\\s+(?=[$JA_CHARS])")
-        private val JA_LONE_LOWER = Regex("(?<![A-Za-z])[a-z](?![A-Za-z])")
-
         /**
          * 去掉模型输出的标签；越南语等模型输出全大写，翻译模型对全大写文字理解很差（自动化测试已证实），
          * 所以转成正常大小写：整体小写、句首大写。
          */
         fun cleanup(text: String, lang: Lang): String {
             var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
-            // D-001LO：TinyASR 出的老挝文是拆开写的（ໍາ、ຫນ、ຫມ），先统一成标准写法，词表、数字规则、专名表才对得上
-            if (lang == Lang.LO) t = com.offlinetranslator.app.core.LaoText.norm(t)
-            if (lang == Lang.ZH || lang == Lang.KO) t = PROMPT_HEAD.replace(t, "").let { if (PROMPT_ONLY.matches(it)) "" else it }
+            // 只属于某种语言的清理都在语言模块里（第三批解耦）：去外文前 asrRawFix（老挝文统一写法），去外文后 asrTidy
+            val mod = com.offlinetranslator.app.lang.Langs.of(lang)
+            t = mod.asrRawFix(t)
+            if (mod.asrPromptEcho) t = PROMPT_HEAD.replace(t, "").let { if (PROMPT_ONLY.matches(it)) "" else it }
             t = dropForeign(t, lang)
-            if (lang == Lang.RU && ruNoiseOnly(t)) return ""
-            // SenseVoice 的日语结果常在词与词之间夹空格（「嘘、そんな した よ」）：日文字符之间的空格去掉，英文单词之间的保留
-            if (lang == Lang.JA) t = JA_INNER_SPACE.replace(t, "")
-            // 12-22 真机：HAAS 把单个英文字母（罩杯、代号）出成小写「私のdから」「gは2つ」→ 孤立的单个小写字母改大写
-            if (lang == Lang.JA) t = JA_LONE_LOWER.replace(t) { it.value.uppercase() }
-            // Omnilingual 输出全小写：马来语句首大写
-            if (lang == Lang.MS && t.isNotEmpty() && t[0].isLowerCase()) t = t.replaceFirstChar { it.titlecase(lang.locale) }
+            t = mod.asrTidy(t)   // 俄语只剩外文杂音当没听清、日语去字间空格、马来语句首大写等，见各语言模块
             val letters = t.filter { it.isLetter() }
             val mostlyUpper = letters.length >= 3 && letters.count { it.isUpperCase() } > letters.length * 0.8
-            if (!mostlyUpper || lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH || lang == Lang.KO ||
-                lang == Lang.LO || lang == Lang.HI) return t
+            if (!mostlyUpper || mod.asrKeepCase) return t
             val lower = t.lowercase(lang.locale)
             return lower.replaceFirstChar { it.titlecase(lang.locale) }
         }
