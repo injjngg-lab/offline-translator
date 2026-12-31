@@ -1,31 +1,26 @@
 ## vi：识别结果翻成中文（Hy-MT3-1.8B，与 App 同提示词；COMET 参考 = FLEURS 人工译文）
 
-正确原文翻译（上限）：COMET **87.64**（100 句有人工参考）。带 |silver 的栏 = 口语对话录音，没有人工译文，参考用“正确原文的译文”（量识别错误把翻译带偏多少，满分附近≈没带偏）
+正确原文翻译（上限）：COMET **86.86**（200 句有人工参考）。带 |silver 的栏 = 口语对话录音，没有人工译文，参考用“正确原文的译文”（量识别错误把翻译带偏多少，满分附近≈没带偏）
 
 | 候选 | clean COMET（chrF） | phone COMET（chrF） | noisy COMET（chrF） | 句数 |
 |---|---|---|---|---|
-| cohere2 | 85.3（26.7） | 84.3（25.8） | 75.2（21.3） | 100 |
-| cohere2-nano | 83.0（25.5） | 79.7（22.3） | 67.5（17.9） | 100 |
-| app-vi | 81.9（22.3） | 76.0（19.0） | 64.6（14.9） | 100 |
+| cohere2 | 83.3（24.5） | 80.0（23.0） | 73.6（20.1） | 193 |
+| vi30 | 81.1（22.2） | 73.6（18.7） | 63.2（15.1） | 200 |
 
 <details><summary>示例（干净录音前 4 句）</summary>
 
-- 原文：Nó mỏng hơn dưới vùng maria (biển) và dày hơn ở vùng cao.；人工中文：阴暗面下面的地壳薄一些，高地下的地壳厚一些。；原文译：它在玛丽亚（海洋）区域更薄，而在高处区域更厚。
-  - cohere2：Nó mỏng hơn, dưới vùng Magia biển và dày hơn ở vùng cao → 它更薄，位于海洋魔法区域下方，而在高处区域则更厚。（73）
-  - cohere2-nano：Nó mỏng hơn, Dưới vùng Magia biển và dày hơn ở vùng cao → 它更薄，在海洋魔法区域下方，而在高处区域则更厚。（70）
-  - app-vi：Nó mỏng hơn, Dưới vùng maggia biển và dày hơn ở vùng cao → 它更薄，在海洋区域下方较薄，在高处则较厚。（74）
-- 原文：Đừng phá hoại cảnh quan bằng cách viết vẽ, khắc tranh phun sơn lên tường.；人工中文：切勿在建筑物上做标记或涂鸦，以免破坏遗址。；原文译：不要通过书写、绘画、刻画或喷漆在墙上破坏景观。
-  - cohere2：Đừng phá hoại cảnh quan bằng cách viết vẽ khắc tranh phun sơn lên tường → 不要通过在墙上书写、绘画、刻画或喷漆来破坏景观。（82）
-  - cohere2-nano：Đừng phá hoại cánh quang bằng cách viết vẽ khắc chanh phun sơn lên tường → 不要通过往墙上涂写、绘画或刻划颜料来破坏天穹。（69）
-  - app-vi：Đừng phá hoại cảnh quan bằng cách viết vẽ khắc tranh phun sơn lên tường → 不要通过在墙上书写、绘画或刻画画作、喷漆等方式破坏景观。（81）
-- 原文：Tiếng Ý được sử dụng như một ngôn ngữ hàng ngày bởi những người làm việc tại bang trong khi tiếng La tinh được sử dụng trong các nghi lễ tôn giáo.；人工中文：意大利语也是大部分在该国工作的人日常使用的语言，拉丁语则常使用于宗教仪式。；原文译：意大利语被该州的工作人员用作日常语言，而拉丁语则用于宗教仪式。
-  - cohere2：Tiếng Ý được sử dụng như một ngôn ngữ hàng ngày bởi những người làm việc tại bang, trong khi tiếng L → 意大利语被州内工作人员用作日常语言，而拉丁语则用于宗教仪式。（91）
-  - cohere2-nano：Tiếng Ý được sử dụng như một ngôn ngữ hàng ngày bởi những người làm việc tại bang, trong khi tiếng L → 意大利语被州内工作人员用作日常语言，而拉丁语则用于宗教仪式。（91）
-  - app-vi：Tiếng ý được sử dụng như một ngôn ngữ hàng ngày bởi những người làm việc tại bang trong khi tiếng la → 意语被州内工作人员用作日常语言，而拉丁语则用于宗教仪式。（90）
-- 原文：Cơ quan năng lượng hạt nhân Nhật Bản thông báo đã phát hiện chất xê-zi và i-ốt phóng xạ tại nhà máy này.；人工中文：日本原子能机构表示，核电站检测出了放射性物质铯和碘。；原文译：日本核能源机构通报称，已在该工厂发现了氚和放射性碘。
-  - cohere2：Cơ quan Năng lượng Hạt nhân Nhật Bản thông báo đã phát hiện chất CG và iod phóng xạ tại nhà máy này. → 日本核能机构通报称，已在该工厂发现了CG物质和放射性碘。（90）
-  - cohere2-nano：Cơ quan Năng lượng hạt nhân Nhật Bản thông báo đã phát hiện chất CG và iốt phóng xạ tại nhà máy này. → 日本核能机构宣布，在该工厂发现了CG物质和放射性碘。（90）
-  - app-vi：Cơ quan năng lượng hạt nhân nhật bản thông báo đã phát hiện chất c và io phóng xạ tại nhà máy này → 日本核能源机构通报称，已在该工厂发现了C和Io放射性物质。（89）
+- 原文：Tại nhiều thành phố khác ở Ý và khu vực khác trên thế giới, đặc biệt là tại Ba Lan, những hệ thống tương tự cũng được lắp đặt và được theo dõi qua màn；人工中文：在意大利很多其他城市以及世界上其他地方，尤其是波兰，都设置了类似的设施，以供大量群众观看。；原文译：在意大利的许多其他城市以及世界其他地区，尤其是波兰，类似的系统也已安装，并由众多观众通过屏幕进行监控。
+  - cohere2：Tại nhiều thành phố khác ở Ý và khu vực khác trên thế giới, đặc biệt là tại Ba Lan, Những hệ thống t → 在意大利的许多其他城市以及世界其他地区，尤其是波兰，类似的系统也已安装，并由众多观众通过屏幕进行监控。（86）
+  - vi30：Tại nhiều thành phố khác ở Ý và khu vực khác trên thế giới, đặc biệt là tại Ba Lan, Những hệ thống t → 在意大利的许多其他城市以及世界其他地区，尤其是波兰，类似的系统也已安装，并由众多观众通过屏幕进行监控。（86）
+- 原文：Một số chuyến du lịch sẽ đề cập đến thành phố Berlin, Đức trong tờ quảng cáo. Như bạn thấy trên bản đồ, Berlin không nằm gần biển và chuyến tham quan ；人工中文：有些邮轮在宣传手册上以德国柏林为亮点。正如从上面地图中看到的那样，柏林并没有靠近大海的地方，而且游船价格并不包括游览这座城市的费用。；原文译：部分旅行行程会在宣传册中提到德国柏林这座城市。如你在地图上所见，柏林并不靠近海边，游览这座城市的内容不会包含在旅行价格中。
+  - cohere2：Một số chuyến du lịch sẽ đề cập đến Thành phố Berlin, Đức trong tờ quảng cáo, Như bạn thấy trên bản  → 部分旅行行程会在宣传册中提及德国柏林市。如你在地图上所见，柏林并不靠近海边，游览这座城市的内容不会包含在行程价格内。（86）
+  - vi30：Một số chuyến du lịch sẽ đề cập đến thành phố Berlin đứng trong tầng quảng cáo, Như bạn thấy trên bả → 部分旅行行程会在广告牌上提及柏林这座城市；如你在地图上所见，柏林并不靠近海边，游览这座城市的行程不会包含在旅行价格中。（84）
+- 原文：Công viên quốc gia Plitvice Lakes có khu rừng rậm rạp, chủ yếu là cây sồi, cây vân sam và cây linh sam và cùng với sự pha trộn thảm thực vật của vùng ；人工中文：普利特维茨湖国家公园森林茂密，主要树种有山毛榉、云杉和冷杉，并以高山和地中海植被混合为特色。；原文译：普利特维采湖国家公园内有茂密的森林，主要由橡树、云杉和冷杉构成，并带有阿尔卑斯地区和地中海地区的植物群落混合。
+  - cohere2：Công viên quốc gia East Palace, Có khu rừng rậm rạp, Chủ yếu là cây sồi cây vân sam và cây linh sam  → 东宫国家公园，内有茂密的森林，主要由橡树、胡桃树和榛子树组成，并伴随有地中海与安纳托利亚地区的植物群落混合。（83）
+  - vi30：Công viên quốc gia EXP Vaillac, Có khu rừng rậm rạp, Chủ yếu là cây sồi, cây vân sam và cây linh sam → 瓦利亚克EXP国家公园，拥有茂密的森林，主要由橡树、冬青树和榛子树构成，并带有地中海地区的植物群落混合。（84）
+- 原文：Một trong những phương pháp phổ biến nhất được sử dụng để minh họa tầm quan trọng của xã hội hóa là dẫn chứng một vài trường hợp đáng tiếc về trẻ em l；人工中文：要说明社会化的重要性，最常用的方法之一是利用少数不幸儿童的案例。这些儿童由于被忽视、遭遇不幸或遭到故意虐待，在成长过程中没有在成年人的帮助下实现社会化。；原文译：用于说明社会化重要性的最常用方法之一，就是列举一些令人遗憾的儿童案例，涉及在儿童成年后因养育者疏于照料、遭遇不幸，或故意虐待、缺乏社会接触而出现的情形。
+  - cohere2：Một trong những phương pháp phổ biến nhất được sử dụng để minh họa tầm quan trọng của xã hội hóa là  → 用于说明社会化重要性的最常用方法之一，就是列举一些关于儿童的令人遗憾的案例，这些案例涉及不幸的忽视或故意的、来自抚养者的社会接触缺失，当儿童……（78）
+  - vi30：Một trong những phương pháp phổ biến nhất được sử dụng để minh họa tầm quan trọng của xã hội hóa là  → 用于说明社会化重要性的最常用方法之一，就是列举一些关于儿童的令人遗憾的案例，涉及不幸被忽视或蓄意虐待的情况；当儿童成年后，来自抚养者的社会接触便随之到来。（81）
 
 </details>
 

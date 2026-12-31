@@ -1,40 +1,40 @@
 {
  "gold": {
-  "comet": 87.08,
-  "n": 398
+  "comet": 87.15,
+  "n": 199
  },
  "chaophraya-th": {
-  "clean": {
-   "comet": 83.05,
-   "chrf": 22.8,
-   "n": 398
+  "noisy": {
+   "comet": 70.19,
+   "chrf": 16.0,
+   "n": 199
   },
   "phone": {
-   "comet": 78.57,
-   "chrf": 20.7,
-   "n": 398
+   "comet": 78.66,
+   "chrf": 20.4,
+   "n": 199
   },
-  "noisy": {
-   "comet": 70.59,
-   "chrf": 16.8,
-   "n": 398
+  "clean": {
+   "comet": 82.47,
+   "chrf": 23.0,
+   "n": 199
   }
  },
- "poopey-th": {
-  "clean": {
-   "comet": 81.84,
-   "chrf": 22.0,
-   "n": 398
+ "cp-large-th": {
+  "noisy": {
+   "comet": 73.73,
+   "chrf": 18.4,
+   "n": 199
   },
   "phone": {
-   "comet": 74.94,
-   "chrf": 19.1,
-   "n": 398
+   "comet": 81.9,
+   "chrf": 22.6,
+   "n": 199
   },
-  "noisy": {
-   "comet": 68.14,
-   "chrf": 14.7,
-   "n": 398
+  "clean": {
+   "comet": 83.71,
+   "chrf": 23.5,
+   "n": 199
   }
  }
 }

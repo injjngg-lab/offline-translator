@@ -19,7 +19,7 @@ on:
       smart_cut: { description: '中文、英语按意思切段（1 = 同 App；0 = 原来按停顿切，做对照）', default: '1' }
       edge_pad: { description: '实验：识别前每段前后各补几秒静音、对所有识别模型都补（空 = 同 App：只给印地语模型补 0.3 秒；0 = 都不补；D-002HM）', default: '' }
   push:
-    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0, claude/project-thread-1t385t, claude/project-thread-vhbwuo ]
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0, claude/project-thread-1t385t, claude/project-thread-vhbwuo, claude/project-thread-8nao5w ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
 permissions: { contents: write, actions: read }
 env:
@@ -108,6 +108,10 @@ jobs:
           mkdir -p data/real data/synth
           gh release download $REL -R ${{ github.repository }} -p "real-${{ matrix.lang }}.tar.gz" -D data
           tar xzf data/real-${{ matrix.lang }}.tar.gz -C data/real && rm data/real-${{ matrix.lang }}.tar.gz
+          # 12-30：run-bench.txt 写 conv=1 时把日常口语对话补充录音（conv-<语言>）并进来（和识别候选实测同一做法 merge_conv.py）；默认不并，免得改变各语言基线
+          if [ "$(grep -oP '^conv=\K.*' tests/speech_e2e/run-bench.txt 2>/dev/null)" = 1 ] && gh release download $REL -R ${{ github.repository }} -p "conv-${{ matrix.lang }}.tar.gz" -D data 2>/dev/null; then
+            mkdir -p data/conv && tar xzf data/conv-${{ matrix.lang }}.tar.gz -C data/conv && rm data/conv-${{ matrix.lang }}.tar.gz && python3 tests/speech_e2e/merge_conv.py data/real data/conv ${{ matrix.lang }}
+          fi
           SP=${{ needs.plan.outputs.synth_pkg || 'synth' }}
           if gh release download $REL -R ${{ github.repository }} -p "$SP-${{ matrix.lang }}.tar.gz" -D data; then
             tar xzf data/$SP-${{ matrix.lang }}.tar.gz -C data/synth && rm data/$SP-${{ matrix.lang }}.tar.gz
@@ -175,7 +179,8 @@ jobs:
       - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
         run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
       - name: 中文/老挝语：下载老挝语专用翻译模型（App 的 ModelCatalog.MT_LO，MiLMMT-46-4B；老挝→中、1.8B 档中→老挝用它；run-bench.txt 写 molo=0 关掉做对照）
-        if: matrix.lang == 'zh' || matrix.lang == 'lo'
+        # 12-30：波斯、乌尔都和中文互译也交它（App LangModule.milmmtWithZh / prompts.MILMMT_WITH_ZH）
+        if: matrix.lang == 'zh' || matrix.lang == 'lo' || matrix.lang == 'fa' || matrix.lang == 'ur'
         run: |
           [ "$(grep -oP '^molo=\K.*' tests/speech_e2e/run-bench.txt 2>/dev/null)" = 0 ] && { echo "关掉"; exit 0; }
           U=$(grep -oP 'https://huggingface\.co/[^"]*MiLMMT[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)

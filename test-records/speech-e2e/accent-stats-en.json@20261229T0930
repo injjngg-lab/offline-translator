@@ -1,0 +1,65 @@
+{
+ "lang": "en",
+ "total": 2200,
+ "hours": 3.33,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "inen_call": {
+   "n": 900,
+   "minutes": 61.4,
+   "styles": {
+    "conversational": 900
+   },
+   "speakers": 33,
+   "genders": {
+    "?": 515,
+    "male": 133,
+    "female": 252
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "inen_svarah": {
+   "n": 900,
+   "minutes": 97.6,
+   "styles": {
+    "accented": 900
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 900
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "inen_cv": {
+   "n": 400,
+   "minutes": 40.7,
+   "styles": {
+    "read": 400
+   },
+   "speakers": 276,
+   "genders": {
+    "male": 282,
+    "?": 75,
+    "female": 43
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "inen_call": "equal-ai/conversational_english — 印度人两人电话情景对话（验证集，人工转写；训练集留作微调）",
+  "inen_svarah": "Bhargav0044/svarah1 — Svarah 全量里抽（印度 19 邦 117 人，朗读+即兴+日常情景）",
+  "inen_cv": "WillHeld/india_accent_cv — Common Voice 印度口音众包朗读（对照）"
+ }
+}

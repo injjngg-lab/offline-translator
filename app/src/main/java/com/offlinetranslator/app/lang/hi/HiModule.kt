@@ -18,4 +18,7 @@ object HiModule : LangModule {
     /** D-001HM：IndicConformer 字表里没有阿拉伯字母，草稿一律放开；只有识别结果真出现阿拉伯字母（乌尔都文）时才等正式那路 */
     override fun holdDraft(text: String) = SpeechRecognizer.hasArabicScript(text)
 
+    /** 数字先写成印地语数词（D-001MC：原样给 Supertonic 时数字念成听不懂的音，40 句只对 6 句） */
+    override fun ttsText(text: String) = HiSpoken.verbalize(text)
+
 }

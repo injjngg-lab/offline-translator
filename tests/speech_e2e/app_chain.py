@@ -44,6 +44,10 @@ M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
 M_FASTCONF_ES = "sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8"   # D-001SP 西语草稿/切段（App: ModelCatalog.ASR_ES_FASTCONF）
+# 12-30 第一拨扩充语言（App: ModelCatalog.ASR_TR_KULAK / ASR_FA_KOOCHIK / ASR_BN_IC / ASR_UR_IC，model-mirror 的 asr-<名字>.tar.bz2，
+# 工作流 mirror-wave1-models.yml 转存）：土耳其 NeMo 转写器，波斯/孟加拉/乌尔都 NeMo CTC
+M_TR_KULAK, M_FA_KOOCHIK, M_BN_IC, M_UR_IC = "tr-kulak", "fa-koochik", "bn-ic120", "ur-ic120"
+WAVE1_MIRROR = {M_TR_KULAK, M_FA_KOOCHIK, M_BN_IC, M_UR_IC}
 M_PARAKEET_V3 = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"   # 12-29 西葡法德共用（App: ModelCatalog.ASR_PARAKEET_V3，sherpa 官方 int8 包）
 M_MS = "ms-scicom"   # D-001HM 马来语两档（App: ModelCatalog.ASR_MS，release speech-e2e 的 asr-ms-scicom.tar.bz2，Zipformer 转写器）
 M_RU, M_RU_HQ = "ru-gigaam4", "ru-gigaml2"   # D-001R 俄语两档（App: ModelCatalog.ASR_RU / ASR_RU_HQ，release speech-e2e 的 asr-<名字>.tar.bz2）
@@ -56,7 +60,7 @@ def model_url(name):
     HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
     if name in HF_CANDS:
         return "hf:" + HF_CANDS[name]
-    if name == M_TL_FC:
+    if name == M_TL_FC or name in WAVE1_MIRROR:
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/asr-{name}.tar.bz2"
     if name in (M_TINY_KO, M_TINY_LO):
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/{name}.tar.bz2"
@@ -87,11 +91,14 @@ ASR_PACKS = {
     "standard": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU,
                  "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
-                 "id": M_OMNI_300M, "tl": "fastconf-tl"},
+                 "id": M_OMNI_300M, "tl": "fastconf-tl",
+                 # 12-30 第一拨扩充语言（App: lang/<代码>/XxModule.asrPack，两档相同）
+                 "tr": M_TR_KULAK, "it": M_PARAKEET_V3, "fa": M_FA_KOOCHIK, "bn": M_BN_IC, "ur": M_UR_IC},
     "high": {"zh": M_XM_ZH, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_MS, "lo": "fastconf-lao", "ru": M_RU_HQ,
              "es": "cohere2nano-es", "pt": "cohere2nano-pt", "fr": "cohere2nano-fr", "de": "cohere2nano-de",
-             "id": M_OMNI_1B, "tl": "fastconf-tl"},
+             "id": M_OMNI_1B, "tl": "fastconf-tl",
+             "tr": M_TR_KULAK, "it": M_PARAKEET_V3, "fa": M_FA_KOOCHIK, "bn": M_BN_IC, "ur": M_UR_IC},
 }   # D-001SP：西、葡两档 Cohere 2.0 Nano（App: lang/es/EsModule.asrPack、lang/pt/PtModule.asrPack）
 if TINY_ON:   # 韩语高质量档主模型仍写大号 Cohere（吵时用），安静时 TinyASR 在下面 QUIET_TIER
     ASR_PACKS["standard"].update(ko=M_TINY_KO, lo=M_TINY_LO)
@@ -430,7 +437,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
                                                     model_type="nemo_transducer", decoding_method="modified_beam_search",
                                                     max_active_paths=4, hotwords_file=h.hotwords_file("adult-core", d, "en"),
                                                     hotwords_score=1.0, modeling_unit="bpe", bpe_vocab=h.fake_bpe_vocab(d))
-    if name in (M_PARAKEET_EN, M_PARAKEET_V3, M_FASTCONF_ES, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
+    if name in (M_PARAKEET_EN, M_PARAKEET_V3, M_FASTCONF_ES, M_HAAS_JA, M_TR_KULAK) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer",
@@ -446,7 +453,7 @@ def _build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU):   # NeMo CTC（AsrKind.NEMO_CTC）
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI, M_RU, M_FA_KOOCHIK, M_BN_IC, M_UR_IC):   # NeMo CTC（AsrKind.NEMO_CTC）
         return so.OfflineRecognizer.from_nemo_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
     if name == M_RU_HQ:   # D-001R 俄语高质量档：GigaAM 多语 v2（NeMo 转写器，64 维特征，App: ModelCatalog.NEMO_FEAT64）
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
@@ -1155,8 +1162,9 @@ class _Seg:
 class SpeechGate:
     """cut/SpeechGate.kt：逐窗概率 → 有人在说 / 说完了。长成 sherpa 说话检测的样子，vad_segments 两种都能用"""
 
-    def __init__(self, probs, x, silence, threshold=0.5, min_speech=0.25, max_speech=25):
+    def __init__(self, probs, x, silence, threshold=0.5, min_speech=0.25, max_speech=25, hold=None):
         self.p, self.x, self.th = probs, x, threshold
+        self.hold = probs if hold is None else hold   # 已经在说时看的那份（SpeechTracks：提前那路小声时开口、合上门槛不同）
         self.level = None
         self.silence, self.min, self.max = int(silence * SR), int(min_speech * SR), int(max_speech * SR)
         self.k = self.fed = self.rise = self.fall = 0
@@ -1165,7 +1173,7 @@ class SpeechGate:
         self.end, self.cut = -1, False
 
     def accept_waveform(self, w):
-        p = self.p[self.k]
+        p = (self.hold if self.speaking else self.p)[self.k]
         self.k += 1
         self.fed += 512
         long = self.start >= 0 and self.fed - self.start > self.max
@@ -1227,11 +1235,14 @@ class SpeechGate:
         self.done.pop(0)
 
 
-TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY = 0.4, 0.42, 0.2, 0.45, 0.5   # audio/SpeechTracks.kt
+TEN_USUAL, TEN_QUIET, TEN_QUIET_SURE, TEN_SURE, TEN_EARLY, TEN_EARLY_QUIET = 0.4, 0.42, 0.2, 0.45, 0.5, 0.3   # audio/SpeechTracks.kt
+
+
+EARLY_SHARE = True   # False = D-020D 之前的提前那路，做对照用
 
 
 def ten_tracks(x, boosts, needs, warm=0):
-    """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路)，都已按各自门槛换算到 0.5"""
+    """audio/SpeechTracks.kt：一份 TEN 的逐窗概率 → (正式那路, 提前那路开口, 提前那路合上)，都已按各自门槛换算到 0.5"""
     import smart_cut as sc
     if "ten" not in _smart:
         _smart["ten"] = sc.TenVad()
@@ -1241,7 +1252,10 @@ def ten_tracks(x, boosts, needs, warm=0):
     th = np.where(sc.faint_gate(p, quiet, TEN_SURE), TEN_QUIET_SURE, np.where(quiet, TEN_QUIET, TEN_USUAL))
     if sc.BESIDE:
         th = sc.beside_gate(p, x, th, capped=np.asarray(needs) > AutoGain.MAX)
-    return sc.scaled(p, th), sc.scaled(p, np.maximum(th, TEN_EARLY))
+    loud = np.maximum(th, TEN_EARLY)
+    if EARLY_SHARE:   # D-020D：很小声时开口和正式那路同一门槛
+        return sc.scaled(p, th), sc.scaled(p, np.where(quiet, th, loud)), sc.scaled(p, np.where(quiet, np.maximum(th, TEN_EARLY_QUIET), loud))
+    return sc.scaled(p, th), sc.scaled(p, loud), sc.scaled(p, loud)
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -1411,9 +1425,9 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     done = [False]
     if TEN_ON:
         x = np.array(x, dtype=np.float32)
-        p_main, p_early = ten_tracks(x, boosts, needs, sum(warm))
+        p_main, p_early, p_hold = ten_tracks(x, boosts, needs, sum(warm))
         normal = vad = SpeechGate(p_main, x, silence)
-        quiet, ev = None, SpeechGate(p_early, x, cut_pause) if early else None
+        quiet, ev = None, SpeechGate(p_early, x, cut_pause, hold=p_hold) if early else None
         if early:
             normal.early, ev.main = ev, normal
         if HEAD_ON:
