@@ -100,6 +100,10 @@ android {
             pickFirsts += "**/libc++_shared.so"
             useLegacyPackaging = true
         }
+        resources {
+            // 日文读音的 Kuromoji 两个包各带一份同名说明文件，留一份即可（许可原文保留）
+            pickFirsts += listOf("META-INF/CONTRIBUTORS.md", "META-INF/LICENSE.md", "META-INF/NOTICE.md")
+        }
     }
 }
 
