@@ -1,0 +1,8 @@
+# 推送这个文件触发“识别前降噪接法对比”（.github/workflows/denoise-bench.yml，D-001DN）
+# 第 1 批小样筛（12-31）：越泰老日韩 + 孟加拉/乌尔都，每语料 40 句真人，六种条件，九种接法
+label=dn1-small
+langs=vi th lo ja ko bn ur
+shards=3
+limit_real=40
+conds=clean,phone,noisy,scene_far,quiet12,whisper
+variants=base,gtcrn.dnag,gtcrn.agdn,gtcrn.ndag,gtcrn.ndag.m5,gtcrn.ndag.a30,gtcrn.ndag.a30.s15,dpdf.ndag,dpdf.ndag.a30

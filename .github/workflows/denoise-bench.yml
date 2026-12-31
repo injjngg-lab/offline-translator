@@ -1,0 +1,117 @@
+name: 识别前降噪接法对比（D-001DN）
+# 12-31 线程“提升吵闹环境下的识别”：同一批真人录音 × 声学条件，按 App 方式切段/放大/识别（e2e_bench.py asr），
+# 每句把各种降噪接法（tests/speech_e2e/denoise_front.py，E2E_DN）都跑一遍，和不降噪的 base 比；只测识别，不翻译。
+# 推送 tests/speech_e2e/run-denoise.txt 触发（langs= variants= conds= limit_real= shards= label=）。
+# 报告传 release speech-e2e：dn-<label>-report.md / dn-<label>-summary.json / dn-<label>-detail.tar.gz
+on:
+  workflow_dispatch:
+  push:
+    paths: [ 'tests/speech_e2e/run-denoise.txt' ]
+permissions: { contents: write, actions: read }
+concurrency:
+  group: denoise-bench-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      label: ${{ steps.p.outputs.label }}
+      limit: ${{ steps.p.outputs.limit }}
+      conds: ${{ steps.p.outputs.conds }}
+      variants: ${{ steps.p.outputs.variants }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-denoise.txt 2>/dev/null | tail -1 || true; }
+          LANGS="$(get langs)"; [ -z "$LANGS" ] && LANGS="vi th lo ja ko bn ur"
+          SH="$(get shards)"; [ -z "$SH" ] && SH=2
+          echo "label=$(get label)" >> $GITHUB_OUTPUT; echo "limit=$(get limit_real)" >> $GITHUB_OUTPUT
+          echo "conds=$(get conds)" >> $GITHUB_OUTPUT; echo "variants=$(get variants)" >> $GITHUB_OUTPUT
+          python3 - "$LANGS" "$SH" > m.json <<'EOF'
+          import json, sys
+          langs, n = sys.argv[1].split(), int(sys.argv[2])
+          print(json.dumps({"include": [{"lang": l, "shard": f"{k}/{n}", "k": k} for l in langs for k in range(1, n + 1)]}))
+          EOF
+          echo "matrix=$(cat m.json)" >> $GITHUB_OUTPUT; cat m.json; cat tests/speech_e2e/run-denoise.txt | grep -v '^#'
+
+  asr:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env: { E2E_DN: '${{ needs.plan.outputs.variants }}' }
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba num2words
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载真人录音和噪声库
+        run: |
+          mkdir -p data/real data/synth
+          gh release download $REL -R ${{ github.repository }} -p "real-${{ matrix.lang }}.tar.gz" -D data
+          tar xzf data/real-${{ matrix.lang }}.tar.gz -C data/real && rm data/real-${{ matrix.lang }}.tar.gz
+          echo '' > /dev/null; mkdir -p data/synth/${{ matrix.lang }}; touch data/synth/${{ matrix.lang }}/manifest.jsonl   # 只测真人录音
+          gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+          if gh release download $REL -R ${{ github.repository }} -p scene-bank.tar.gz -D .; then tar xzf scene-bank.tar.gz && rm scene-bank.tar.gz; fi
+      - name: 下载 App 用的识别模型
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          mkdir -p models && cd models
+          curl -fsSL -o silero_vad.onnx "$B/silero_vad.onnx"
+          for m in $(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(' '.join(a.models_needed('${{ matrix.lang }}', tiers=('standard',), auto=False)))"); do
+            u=$(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
+            echo "下载 $m ← $u"
+            case "$u" in
+              hf:*)
+                pip install -q huggingface_hub onnx onnxruntime
+                (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'));a.finish_pack('$m','models/$m')") ;;
+              *) curl -fsSL "$u" | tar xj ;;
+            esac
+            [ -d "asr-$m" ] && [ ! -d "$m" ] && mv "asr-$m" "$m"
+          done
+          if ls -d asr-tiny-* > /dev/null 2>&1; then
+            curl -fsSL "https://github.com/${{ github.repository }}/releases/download/model-mirror/tinyasr-39021c5-linux-x64.tar.bz2" | tar xj
+            echo "TINYASR_LIB=$PWD/tinyasr-linux-x64/libtinyasr.so" >> "$GITHUB_ENV"
+          fi
+          find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
+      - name: 识别（各降噪接法）
+        timeout-minutes: 320
+        env: { NOISE_BANK: noise, SCENE_BANK: scene }
+        run: |
+          C="${{ needs.plan.outputs.conds || 'clean,phone,noisy' }}"
+          python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models --no-auto --noise-only 0 \
+            --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit || 40 }} --conds "$C" --real-conds "$C" --tiers standard \
+            --out dn-${{ matrix.lang }}-${{ matrix.k }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'dn-${{ matrix.lang }}-${{ matrix.k }}', path: 'dn-${{ matrix.lang }}-${{ matrix.k }}.jsonl', retention-days: 14 }
+
+  report:
+    needs: [ plan, asr ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy scipy num2words pypinyin jieba
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'dn-*', merge-multiple: true, path: dn }
+      - name: 出报告并上传
+        run: |
+          L="${{ needs.plan.outputs.label || 'dn' }}"
+          python3 tests/speech_e2e/denoise_report.py dn/*.jsonl --out-md dn-$L-report.md --out-json dn-$L-summary.json
+          tar czf dn-$L-detail.tar.gz dn
+          gh release upload $REL dn-$L-report.md dn-$L-summary.json dn-$L-detail.tar.gz --clobber -R ${{ github.repository }}
+          cat dn-$L-report.md >> $GITHUB_STEP_SUMMARY
