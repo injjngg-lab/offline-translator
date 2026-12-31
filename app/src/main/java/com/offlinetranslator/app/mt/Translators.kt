@@ -618,6 +618,18 @@ class OfflineTranslator(
         if (out != null) seamPrepared = key to out
     }
 
+    private val phraseCats by lazy { context?.let { runCatching { com.offlinetranslator.app.phrases.Phrasebook.categories(it) }.getOrNull() } }
+
+    /** 常用句直接给人工译文的段数（诊断记录看） */
+    @Volatile var phraseHits = 0
+
+    /** 12-31：这一段和常用句一字不差就用常用句的人工译文（[com.offlinetranslator.app.phrases.Phrasebook.exact]），不交模型；没有返回 null */
+    private fun phraseHit(piece: String, from: Lang, to: Lang, adult: Boolean): String? {
+        if (!PHRASE_EXACT) return null
+        val cats = phraseCats ?: return null
+        return com.offlinetranslator.app.phrases.Phrasebook.exact(cats, piece, from, to, adult)?.also { phraseHits++; lastModel = "常用句" }
+    }
+
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
     private fun vnxTranslate(piece0: String, from: Lang, to: Lang, adult: Boolean, ctx: VnxContext? = null, onText0: (String) -> Boolean): String? {
         if (!vnxEligible(piece0, from, to, adult)) return null
@@ -856,7 +868,7 @@ class OfflineTranslator(
             for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = GenBudget.maxTokens(piece, from, to)
-                val fastOut = if (ex != null) null else vnxTranslate(piece, from, to, adult) {
+                val fastOut = if (ex != null) null else phraseHit(piece, from, to, adult) ?: vnxTranslate(piece, from, to, adult) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     true
@@ -1082,7 +1094,8 @@ class OfflineTranslator(
                     }.trim()
                 }
                 // D-007E：硬切后的第一句先试拼接再截；截不干净（null）照常单独翻
-                val seamOut = if (index == 0 && seamHead != null && seam != null && !cancelRequested) seamTranslate(seam, piece, from, to, adult) else null
+                val seamOut = phraseHit(piece, from, to, adult)
+                    ?: if (index == 0 && seamHead != null && seam != null && !cancelRequested) seamTranslate(seam, piece, from, to, adult) else null
                 if (seamOut != null) {
                     val cur = head + if (tidyOut) SpeechSegmenter.capitalize(seamOut, to.code) else seamOut
                     if (cur != lastSent) { lastSent = cur; onPartial(cur) }
@@ -1261,6 +1274,8 @@ class OfflineTranslator(
         const val LONG_TURN_REFINE = false
         /** D-007E 拼接再截开关；只对英语说话做（回放只量了英→中，其他语言切口的样子没量） */
         const val SEAM_SPLICE = true
+        /** 12-31：和常用句一字不差的话直接用常用句人工译文（见 phraseHit） */
+        const val PHRASE_EXACT = true
         val SEAM_FROM = setOf(Lang.EN)
         /** 只对这些说话语言做长段混元替换（D-016 COMET：中→英 +1.2；英→中分不开、不做） */
         val LONG_TURN_REFINE_FROM = setOf(Lang.ZH)

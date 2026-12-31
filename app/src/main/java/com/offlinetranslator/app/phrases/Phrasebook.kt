@@ -41,6 +41,41 @@ object Phrasebook {
         }
     }
 
+    /**
+     * 12-31（用户问“几点有空位”为什么翻得不地道）：说的话和常用句一字不差（不计标点、空格、大小写）就直接用常用句的人工译文，
+     * 不交翻译模型（小模型把“买单”翻成 Pay、“借过”翻成 I'm borrowing it）。亲密场景的句子只在成人语境用。
+     * 与 tests/adult_dialogue/app_route.py 的 phrase_exact 一致。
+     */
+    fun norm(s: String): String = buildString {
+        for (ch in s.lowercase()) {
+            val t = Character.getType(ch)
+            if (Character.isLetter(ch) || Character.isDigit(ch) || t == Character.NON_SPACING_MARK.toInt() ||
+                t == Character.COMBINING_SPACING_MARK.toInt() || t == Character.ENCLOSING_MARK.toInt()) append(ch)
+        }
+    }
+
+    const val ADULT_CATEGORY = "intimate"
+
+    @Volatile private var exactIndex: Pair<List<PhraseCategory>, Map<String, Pair<Phrase, Boolean>>>? = null
+
+    /** 常用句里和 [text] 一字不差的那句在 [to] 语言的说法；没有返回 null */
+    fun exact(cats: List<PhraseCategory>, text: String, from: Lang, to: Lang, adult: Boolean): String? {
+        val key = norm(text)
+        if (key.isEmpty()) return null
+        val idx = exactIndex?.takeIf { it.first === cats }?.second ?: run {
+            val m = HashMap<String, Pair<Phrase, Boolean>>()
+            for (c in cats) for (p in c.items) for ((lang, t) in p.texts) {
+                val k = "$lang:" + norm(t)
+                if (t.isNotBlank() && k !in m) m[k] = p to (c.id == ADULT_CATEGORY)
+            }
+            exactIndex = cats to m
+            m
+        }
+        val (p, isAdult) = idx["${from.code}:$key"] ?: return null
+        if (isAdult && !adult) return null
+        return p.texts[to.code]?.takeIf { it.isNotBlank() }
+    }
+
     /** 按任一语言的文字搜（大小写不敏感） */
     fun search(cats: List<PhraseCategory>, query: String): List<Phrase> {
         val q = query.trim().lowercase()

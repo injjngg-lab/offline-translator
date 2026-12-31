@@ -624,6 +624,50 @@
    "check": "other-script"
   },
   {
+   "src": "请问几点有空位？",
+   "out": "What time is there空 space?",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": "cjk-leak",
+   "units_src": 7.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": "cjk-leak"
+  },
+  {
+   "src": "几点有空位",
+   "out": "What time do you have a table available?",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": null,
+   "units_src": 5.0,
+   "units_out": 8.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "他能帮波斯卡加速把钱转移给我",
+   "out": "Anh ấy có thể giúp波斯卡 tăng tốc việc chuyển tiền cho tôi.",
+   "from": "zh",
+   "to": "vi",
+   "wrong_lang": "cjk-leak",
+   "units_src": 14.0,
+   "units_out": 12.0,
+   "length": null,
+   "check": "cjk-leak"
+  },
+  {
+   "src": "C罗真的很厉害。",
+   "out": "C罗 is really amazing.",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": "cjk-leak",
+   "units_src": 7.0,
+   "units_out": 4.0,
+   "length": null,
+   "check": "cjk-leak"
+  },
+  {
    "src": "泼水节期间预计有十多万游客来琅勃拉邦，酒店大部分都满了。",
    "out": "ລະຫວ່າງງານບຸນພົ່ນນ້ຳ ຄາດວ່າຈະມີນັກທ່ອງທ່ຽວຫຼາຍກວ່າໜຶ່ງແສນຄົນມາທີ່ນະຄອນຫຼວງ琅勃拉邦, ແລະໂຮງແຮມສ່ວນໃຫຍ່ແມ່ນເຕັມໝົດ.",
    "from": "zh",

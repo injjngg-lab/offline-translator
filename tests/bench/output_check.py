@@ -99,6 +99,10 @@ def wrong_lang(out, to):
             return "vi-no-marks"
         if to == "en" and sum(1 for ch in low if ch in VI_MARKS) >= 3:
             return "en-has-vi"
+        # 12-31：中→英小模型偶尔把一个汉字原样留在英文里（“What time is there空 space?”），上面要两个外文字才拦，一个漏过直接上屏。
+        # 拉丁字母目标语言里汉字、假名、谚文出现一个就拦（大规模翻译集 5.4 万条拉丁目标译文标出 36 条，看过都是没翻的）
+        if c.get("han", 0) + c.get("kana", 0) + c.get("hangul", 0) >= 1:
+            return "cjk-leak"
         return None
     lat = c.get("latin", 0)
     nonlat = n - lat
@@ -196,6 +200,11 @@ CASES = [
     ("今天天气很好", "आज मौसम बहुत अच्छा है, चलो बाहर चलते हैं।", "zh", "bn"),
     ("Bu ne kadar?", "这个多少钱？", "tr", "zh"),
     ("এটার দাম কত?", "এটার দাম কত?", "bn", "zh"),
+    # 12-31：英文/越南语译文里夹一个没翻的汉字要拦；没有汉字的正常译文不误报
+    ("请问几点有空位？", "What time is there空 space?", "zh", "en"),
+    ("几点有空位", "What time do you have a table available?", "zh", "en"),
+    ("他能帮波斯卡加速把钱转移给我", "Anh ấy có thể giúp波斯卡 tăng tốc việc chuyển tiền cho tôi.", "zh", "vi"),
+    ("C罗真的很厉害。", "C罗 is really amazing.", "zh", "en"),
     # D-001LO：老挝语译文残留汉字 / 夹泰文（泰文不拦，收尾时换写成老挝文）/ 一个汉字的引用不拦
     ("泼水节期间预计有十多万游客来琅勃拉邦，酒店大部分都满了。", "ລະຫວ່າງງານບຸນພົ່ນນ້ຳ ຄາດວ່າຈະມີນັກທ່ອງທ່ຽວຫຼາຍກວ່າໜຶ່ງແສນຄົນມາທີ່ນະຄອນຫຼວງ琅勃拉邦, ແລະໂຮງແຮມສ່ວນໃຫຍ່ແມ່ນເຕັມໝົດ.", "zh", "lo"),
     ("我明天早上八点来取车。", "ຂ້ອຍຈະມາເອົາລົດໃນມື້ອື່ນເວລາ 8 โมงเช้า", "zh", "lo"),

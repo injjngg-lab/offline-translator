@@ -56,6 +56,34 @@ VNX_ADULT_DIRECTIONS = _kt_set("VNX_ADULT_DIRECTIONS")
 PLAMO_DIRECTIONS = _kt_set("PLAMO_DIRECTIONS")   # D-002JP：这些方向的普通句改由日语专用小模型（PLaMo 3 Translate 0.8B）翻
 
 
+PHRASES = ROOT / "app/src/main/assets/phrases/phrases.json"
+_PHRASE_IDX = None
+
+
+def phrase_norm(s):
+    """App Phrasebook.norm：小写，只留字母、数字、附加符号（泰文元音、越南语声调要留着）"""
+    import unicodedata
+    return "".join(ch for ch in s.lower() if unicodedata.category(ch)[0] in "LM" or unicodedata.category(ch) == "Nd")
+
+
+def phrase_exact(text, src, tgt, adult):
+    """App Phrasebook.exact（12-31）：和常用句一字不差（不计标点、空格、大小写）就用常用句的人工译文；亲密场景的句子只在成人语境用"""
+    global _PHRASE_IDX
+    if _PHRASE_IDX is None:
+        _PHRASE_IDX = {}
+        for c in json.loads(PHRASES.read_text(encoding="utf-8"))["categories"]:
+            for p in c["items"]:
+                for lang, t in p.items():
+                    k = f"{lang}:{phrase_norm(t)}"
+                    if t.strip() and k not in _PHRASE_IDX:
+                        _PHRASE_IDX[k] = (p, c["id"] == "intimate")
+    key = phrase_norm(text)
+    hit = _PHRASE_IDX.get(f"{src}:{key}") if key else None
+    if not hit or (hit[1] and not adult):
+        return None
+    return (hit[0].get(tgt) or "").strip() or None
+
+
 def eligible(src, tgt, adult):
     """App vnxEligible（标准档默认设置）：这句先交小模型吗"""
     d = f"{src}-{tgt}"
@@ -98,6 +126,10 @@ class VnxRunner:
         out = [(None, 0.0)] * len(items)
         groups = {}
         for i, (x, s, t, adult) in enumerate(items):
+            ph = phrase_exact(x, s, t, adult)
+            if ph:   # App phraseHit：常用句一字不差，不交模型
+                out[i] = (ph, 0.0)
+                continue
             if eligible(s, t, adult):
                 groups.setdefault((s, t, bool(adult)), []).append(i)
         for (s, t, adult), idx in groups.items():
