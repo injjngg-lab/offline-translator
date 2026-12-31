@@ -178,7 +178,9 @@ private fun LiveOverlay(live: LiveSession) {
                 if (!live.frozen) translate(live.shiftX, live.shiftY)
                 rotate((angle * 180.0 / Math.PI).toFloat(), Offset.Zero)
             }) {
-                val todo = blocks.indices.filter { i -> !blocks[i].price && boxes.getOrNull(i) != null && !live.translations[i].isNullOrBlank() }
+                val todo = blocks.indices.filter { i ->
+                    (!blocks[i].price || live.translations[i] != blocks[i].text) && boxes.getOrNull(i) != null && !live.translations[i].isNullOrBlank()
+                }
                 for (i in todo) {
                     val r = boxes[i]!!
                     drawRoundRect(Color(0xF2FFFFFF), Offset(r[0], r[1]), Size(max(4f, r[2] - r[0]), max(4f, r[3] - r[1])), CornerRadius(4f, 4f))

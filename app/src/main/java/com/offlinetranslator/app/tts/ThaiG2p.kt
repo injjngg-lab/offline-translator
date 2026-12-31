@@ -204,6 +204,12 @@ class ThaiG2p(data: InputStream) {
     }
 
     companion object {
+        @Volatile private var sharedOne: ThaiG2p? = null
+
+        /** 朗读和“译文附读音”共用一份（读音表约 6 万词，读入后占约 10 MB，不存两份） */
+        fun shared(open: () -> InputStream): ThaiG2p =
+            sharedOne ?: synchronized(this) { sharedOne ?: open().use { ThaiG2p(it) }.also { sharedOne = it } }
+
         private const val MAX_GRAPH = 50
 
         private val VACHANA_TONE = mapOf('→' to "", '↓' to "\u0300", '↘' to "\u0302", '↑' to "\u0301", '↗' to "\u030C")

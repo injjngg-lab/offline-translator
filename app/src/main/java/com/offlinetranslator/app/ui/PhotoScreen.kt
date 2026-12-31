@@ -422,7 +422,7 @@ private fun BlockList(page: PhotoSession.Page) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(blocks) { i, b ->
             if (b.price && b.labelOf != null) return@itemsIndexed
-            val price = blocks.withIndex().filter { it.value.price && it.value.labelOf == i }.joinToString("  ") { it.value.text }
+            val price = blocks.withIndex().filter { it.value.price && it.value.labelOf == i }.joinToString("  ") { page.translations[it.index] ?: it.value.text }
             AppCard {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
@@ -501,7 +501,8 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
                 drawImage(img, dstOffset = IntOffset.Zero, dstSize = IntSize(img.width, img.height))
                 if (!showOriginal) withTransform({ rotate((angle * 180.0 / Math.PI).toFloat(), Offset.Zero) }) {
                     val todo = page.blocks.indices.filter { i ->
-                        !page.blocks[i].price && boxes.getOrNull(i) != null && !page.translations[i].isNullOrBlank()
+                        // 价格块原样时不盖（原图上就是），带上货币名/约合人民币后才盖（12-31）
+                        (!page.blocks[i].price || page.translations[i] != page.blocks[i].text) && boxes.getOrNull(i) != null && !page.translations[i].isNullOrBlank()
                     }
                     // 先画全部白底，再画字：字永远不会被别的白底盖住
                     for (i in todo) {

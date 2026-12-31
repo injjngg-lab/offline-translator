@@ -283,7 +283,12 @@ internal fun PhrasebookDialog(
         // M6：记录页上了锁、还没解锁时，记录里的收藏也不在常用句里露出来
         value = if (com.offlinetranslator.app.core.IntimatePrivacy.historyHidden) emptyList() else runCatching { history.favorites() }.getOrDefault(emptyList())
     }
-    var tab by remember { mutableStateOf(if (favs.isNotEmpty()) TAB_FAV else cats.firstOrNull()?.id.orEmpty()) }
+    // 场景模式（12-31）选了场景：常用句直接打开那个场景
+    val scene = remember { com.offlinetranslator.app.core.Settings(context).sceneMode }
+    var tab by remember {
+        mutableStateOf(cats.firstOrNull { scene.isNotEmpty() && it.id == scene }?.id
+            ?: if (favs.isNotEmpty()) TAB_FAV else cats.firstOrNull()?.id.orEmpty())
+    }
     var query by remember { mutableStateOf("") }
 
     if (adding) AddPhraseDialog(
@@ -453,7 +458,7 @@ private fun AddPhraseDialog(onSave: (String) -> Unit, onDismiss: () -> Unit) {
 
 // ============================== F7 对话摘要 ==============================
 
-/** 对话摘要（联网）：几条中文要点，能复制。没开联网增强时说明怎么开。 */
+/** 对话摘要：有网且开了联网增强时用联网大模型写几条要点；否则（或联网失败）离线挑出要紧的原话，能复制。 */
 @Composable
 internal fun SummaryDialog(controller: com.offlinetranslator.app.core.ConversationController, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -462,9 +467,13 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
     var result by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
-        if (!can || empty) return@LaunchedEffect
+        if (empty) return@LaunchedEffect
+        fun offline(note: String?) = runCatching { controller.summarizeOffline() }
+            .onSuccess { result = if (note == null) it else note + "\n\n" + it }
+            .onFailure { error = tr("没总结成功：") + (it.message ?: tr("请再试一次")) }
+        if (!can) { offline(null); return@LaunchedEffect }
         try { result = controller.summarize() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
-            error = tr("没总结成功：") + (e.message ?: tr("请再试一次"))
+            offline(tr("联网总结没成功，先给你离线挑的要点："))
         }
     }
     AlertDialog(
@@ -475,7 +484,6 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
         text = {
             val msg = when {
                 empty -> tr("还没有对话内容。")
-                !can -> tr("对话摘要要用联网大模型：到“设置 → 联网增强”打开并填好密钥，有网时就能用。离线摘要需要另加通用模型，以后再做。")
                 error != null -> error!!
                 result == null -> tr("正在总结…")
                 else -> result!!

@@ -295,7 +295,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 两边谁先合并都能编译；没填（默认）是 ""，声音和原来一样
         voiceGender = { lang ->
             val g = appContext.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("myGender", "") ?: ""
-            com.offlinetranslator.app.tts.TtsVoice.genderFor(lang.code, settings.myLang.code, g)
+            com.offlinetranslator.app.tts.TtsVoice.genderFor(lang.code, settings.myLang.code, g, settings.ttsVoiceOut, settings.ttsVoiceIn)
         },
     )
     /** 对话记录（仅存本机） */
@@ -771,6 +771,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun speak(text: String, lang: Lang, side: Side, gen: Int = speakGeneration, force: Boolean = false) {
         if ((!speakAllowed() && !force) || text.isBlank() || gen != speakGeneration) return
+        // 设置“自动朗读念谁的话”：只管自动念，用户手动点的（force）照念
+        if (!force && !ControlRules.speakSide(settings.speakWho, side, listenMode)) return
         lastSpokenSide = side
         synchronized(spokenRecent) {
             val now = System.nanoTime()
@@ -817,6 +819,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun speakOrHold(msgId: Long, text: String, from: Lang, to: Lang, side: Side, gen: Int) {
         if (!speakAllowed() || text.isBlank() || gen != speakGeneration) return
+        if (!ControlRules.speakSide(settings.speakWho, side, listenMode)) return
         synchronized(holdLock) {
             val h = hold
             if (h != null && h.msgId == msgId) {
@@ -2413,6 +2416,25 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /**
+     * 点词查义（12-31 第 11 条）：一个词单独翻成另一种语言看意思。和“翻回去看看”同一条路：不带上文、不碰亲密语境、不进对话。
+     * 同一个词查过就直接用记住的。
+     */
+    suspend fun lookupWord(word: String, from: Lang, to: Lang): String {
+        val w = word.trim()
+        if (w.isEmpty() || from == to) return ""
+        val key = "${from.code}>${to.code}:$w"
+        wordCache[key]?.let { return it }
+        return try {
+            mtLock.withLock { offline.backTranslate(w, from, to) }.trim().also { if (it.isNotEmpty()) wordCache[key] = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            ""
+        }
+    }
+    private val wordCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     /** 气泡 [m] 按原文 [text] 重翻；[another] = 换大一号的模型（换个译法），否则照平常的走 */
     private fun redoTranslation(m: Message, text: String, another: Boolean) {
         val id = m.id
@@ -2655,7 +2677,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * F7 对话摘要（联网）：把这次对话（屏幕上已完成的句子）交给联网大模型总结成几条要点，用“我”的语言写。
-     * 离线版要另加通用模型（翻译模型不会总结），后续再做。
+     * 没网时用 [summarizeOffline] 挑要点。
      */
     suspend fun summarize(): String {
         val done = _state.value.messages.filter { it.status == MsgStatus.DONE && it.source.isNotBlank() }
@@ -2665,6 +2687,23 @@ class ConversationController(context: Context, val settings: Settings, val model
             "$who: ${m.source} (${m.translation})"
         }
         return online.summarize(transcript, settings.myLang)
+    }
+
+    /**
+     * 离线对话要点（不联网也能用）：从屏幕上已完成的句子里挑最要紧的几句，用“我”的语言那一版（见 [OfflineSummary]）。
+     * 没有通用大模型，所以是挑原话、不是重写。
+     */
+    fun summarizeOffline(): String {
+        val my = settings.myLang
+        val done = _state.value.messages.filter { it.status == MsgStatus.DONE && it.source.isNotBlank() }
+        if (done.isEmpty()) throw IOException(tr("还没有对话内容"))
+        val lines = done.mapNotNull { m ->
+            val t = when { m.fromLang == my -> m.source; m.toLang == my -> m.translation; else -> m.translation.ifBlank { m.source } }
+            t.takeIf { it.isNotBlank() }?.let { OfflineSummary.Line(m.side, it) }
+        }
+        val r = OfflineSummary.summarize(lines, my.code)
+        if (r.points.isEmpty()) return tr("这次对话都是很短的应答，没有可以提炼的要点。")
+        return OfflineSummary.format(r, tr("我"), tr("对方"), tr("要点（离线，摘自原话）"), tr("对方问过、可能还没答复的："))
     }
 
     /** F6 文件翻译：说话检测模型文件（没下载返回 null） */
