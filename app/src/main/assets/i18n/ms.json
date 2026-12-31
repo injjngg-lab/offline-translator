@@ -1392,5 +1392,9 @@
  "导出表格（Excel 可打开）": "Eksport jadual (dibuka dalam Excel)",
  "导出字幕（SRT）": "Eksport sari kata (SRT)",
  "结束": "Tamat",
- "语言": "Bahasa"
+ "语言": "Bahasa",
+ "这次对话都是很短的应答，没有可以提炼的要点。": "Perbualan ini hanya jawapan pendek, tiada perkara utama untuk diringkaskan.",
+ "要点（离线，摘自原话）": "Perkara utama (luar talian, dipetik daripada perbualan)",
+ "对方问过、可能还没答复的：": "Mereka bertanya, mungkin belum dijawab:",
+ "联网总结没成功，先给你离线挑的要点：": "Ringkasan dalam talian gagal. Ini perkara utama yang dipilih luar talian:"
 }

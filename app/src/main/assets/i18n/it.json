@@ -1392,5 +1392,9 @@
  "导出表格（Excel 可打开）": "Esporta tabella (si apre in Excel)",
  "导出字幕（SRT）": "Esporta sottotitoli (SRT)",
  "结束": "Fine",
- "语言": "Lingua"
+ "语言": "Lingua",
+ "这次对话都是很短的应答，没有可以提炼的要点。": "La conversazione aveva solo risposte brevi, non ci sono punti chiave da estrarre.",
+ "要点（离线，摘自原话）": "Punti chiave (offline, citati dalla conversazione)",
+ "对方问过、可能还没答复的：": "Ha chiesto, forse senza risposta:",
+ "联网总结没成功，先给你离线挑的要点：": "Il riepilogo online non è riuscito. Ecco i punti chiave scelti offline:"
 }

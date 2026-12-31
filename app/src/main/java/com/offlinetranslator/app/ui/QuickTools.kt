@@ -446,7 +446,7 @@ private fun AddPhraseDialog(onSave: (String) -> Unit, onDismiss: () -> Unit) {
 
 // ============================== F7 对话摘要 ==============================
 
-/** 对话摘要（联网）：几条中文要点，能复制。没开联网增强时说明怎么开。 */
+/** 对话摘要：有网且开了联网增强时用联网大模型写几条要点；否则（或联网失败）离线挑出要紧的原话，能复制。 */
 @Composable
 internal fun SummaryDialog(controller: com.offlinetranslator.app.core.ConversationController, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -455,9 +455,13 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
     var result by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
-        if (!can || empty) return@LaunchedEffect
+        if (empty) return@LaunchedEffect
+        fun offline(note: String?) = runCatching { controller.summarizeOffline() }
+            .onSuccess { result = if (note == null) it else note + "\n\n" + it }
+            .onFailure { error = tr("没总结成功：") + (it.message ?: tr("请再试一次")) }
+        if (!can) { offline(null); return@LaunchedEffect }
         try { result = controller.summarize() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
-            error = tr("没总结成功：") + (e.message ?: tr("请再试一次"))
+            offline(tr("联网总结没成功，先给你离线挑的要点："))
         }
     }
     AlertDialog(
@@ -468,7 +472,6 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
         text = {
             val msg = when {
                 empty -> tr("还没有对话内容。")
-                !can -> tr("对话摘要要用联网大模型：到“设置 → 联网增强”打开并填好密钥，有网时就能用。离线摘要需要另加通用模型，以后再做。")
                 error != null -> error!!
                 result == null -> tr("正在总结…")
                 else -> result!!

@@ -1392,5 +1392,9 @@
  "导出表格（Excel 可打开）": "I-export ang table (bukas sa Excel)",
  "导出字幕（SRT）": "I-export ang subtitle (SRT)",
  "结束": "Tapos",
- "语言": "Wika"
+ "语言": "Wika",
+ "这次对话都是很短的应答，没有可以提炼的要点。": "Puro maiikling sagot ang usapan, walang mahalagang punto na makukuha.",
+ "要点（离线，摘自原话）": "Mahahalagang punto (offline, sinipi mula sa usapan)",
+ "对方问过、可能还没答复的：": "Nagtanong sila, baka hindi pa nasasagot:",
+ "联网总结没成功，先给你离线挑的要点：": "Hindi gumana ang online na buod. Ito ang mga puntong pinili offline:"
 }

@@ -1392,5 +1392,9 @@
  "导出表格（Excel 可打开）": "Tablo dışa aktar (Excel'de açılır)",
  "导出字幕（SRT）": "Altyazı dışa aktar (SRT)",
  "结束": "Bitiş",
- "语言": "Dil"
+ "语言": "Dil",
+ "这次对话都是很短的应答，没有可以提炼的要点。": "Konuşma yalnızca kısa yanıtlardan oluşuyordu, çıkarılacak önemli nokta yok.",
+ "要点（离线，摘自原话）": "Önemli noktalar (çevrimdışı, konuşmadan alıntı)",
+ "对方问过、可能还没答复的：": "Karşı taraf sordu, belki henüz yanıtlanmadı:",
+ "联网总结没成功，先给你离线挑的要点：": "Çevrimiçi özet başarısız. Çevrimdışı seçilen önemli noktalar:"
 }

@@ -1488,5 +1488,9 @@
  "导出表格（Excel 可打开）": "Xuất bảng (mở bằng Excel)",
  "导出字幕（SRT）": "Xuất phụ đề (SRT)",
  "结束": "Kết thúc",
- "语言": "Ngôn ngữ"
+ "语言": "Ngôn ngữ",
+ "这次对话都是很短的应答，没有可以提炼的要点。": "Cuộc trò chuyện chỉ toàn câu đáp ngắn, không có ý chính để tóm tắt.",
+ "要点（离线，摘自原话）": "Ý chính (ngoại tuyến, trích từ lời nói)",
+ "对方问过、可能还没答复的：": "Đối phương đã hỏi, có thể chưa được trả lời:",
+ "联网总结没成功，先给你离线挑的要点：": "Tóm tắt trực tuyến không thành công. Đây là ý chính chọn ngoại tuyến:"
 }

@@ -2674,7 +2674,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * F7 对话摘要（联网）：把这次对话（屏幕上已完成的句子）交给联网大模型总结成几条要点，用“我”的语言写。
-     * 离线版要另加通用模型（翻译模型不会总结），后续再做。
+     * 没网时用 [summarizeOffline] 挑要点。
      */
     suspend fun summarize(): String {
         val done = _state.value.messages.filter { it.status == MsgStatus.DONE && it.source.isNotBlank() }
@@ -2684,6 +2684,23 @@ class ConversationController(context: Context, val settings: Settings, val model
             "$who: ${m.source} (${m.translation})"
         }
         return online.summarize(transcript, settings.myLang)
+    }
+
+    /**
+     * 离线对话要点（不联网也能用）：从屏幕上已完成的句子里挑最要紧的几句，用“我”的语言那一版（见 [OfflineSummary]）。
+     * 没有通用大模型，所以是挑原话、不是重写。
+     */
+    fun summarizeOffline(): String {
+        val my = settings.myLang
+        val done = _state.value.messages.filter { it.status == MsgStatus.DONE && it.source.isNotBlank() }
+        if (done.isEmpty()) throw IOException(tr("还没有对话内容"))
+        val lines = done.mapNotNull { m ->
+            val t = when { m.fromLang == my -> m.source; m.toLang == my -> m.translation; else -> m.translation.ifBlank { m.source } }
+            t.takeIf { it.isNotBlank() }?.let { OfflineSummary.Line(m.side, it) }
+        }
+        val r = OfflineSummary.summarize(lines, my.code)
+        if (r.points.isEmpty()) return tr("这次对话都是很短的应答，没有可以提炼的要点。")
+        return OfflineSummary.format(r, tr("我"), tr("对方"), tr("要点（离线，摘自原话）"), tr("对方问过、可能还没答复的："))
     }
 
     /** F6 文件翻译：说话检测模型文件（没下载返回 null） */

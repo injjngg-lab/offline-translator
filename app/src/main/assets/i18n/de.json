@@ -1392,5 +1392,9 @@
  "导出表格（Excel 可打开）": "Tabelle exportieren (öffnet in Excel)",
  "导出字幕（SRT）": "Untertitel exportieren (SRT)",
  "结束": "Ende",
- "语言": "Sprache"
+ "语言": "Sprache",
+ "这次对话都是很短的应答，没有可以提炼的要点。": "Das Gespräch bestand nur aus kurzen Antworten, es gibt keine Kernpunkte.",
+ "要点（离线，摘自原话）": "Kernpunkte (offline, aus dem Gespräch zitiert)",
+ "对方问过、可能还没答复的：": "Gefragt, vielleicht noch nicht beantwortet:",
+ "联网总结没成功，先给你离线挑的要点：": "Online-Zusammenfassung fehlgeschlagen. Offline ausgewählte Kernpunkte:"
 }
