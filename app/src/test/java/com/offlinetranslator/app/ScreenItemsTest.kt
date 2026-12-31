@@ -86,4 +86,19 @@ class ScreenItemsTest {
         assertEquals(listOf("A2", "B", "C"), m.map { it.text })
         assertEquals(listOf("A2"), ScreenItems.mergeTruncated(fresh, old, newScreen = true).map { it.text })
     }
+
+    @Test
+    fun translationsDoNotCoverEachOther() {
+        val screen = Box(0, 0, 1000, 2000)
+        val a = Box(0, 100, 300, 140)      // 上一行
+        val b = Box(0, 160, 300, 200)      // 紧挨着的下一行
+        val c = Box(400, 100, 600, 140)    // 同一行右边
+        val room = ScreenItems.room(listOf(a, b, c), screen)
+        assertEquals(400 to 160, room[0])  // a 往右最多到 c，往下最多到 b
+        assertEquals(1000 to 2000, room[1]) // b 下面和右边都空
+        assertEquals(1000 to 2000, room[2])
+        // 重叠的两块：至少保住自己原文那么大
+        val d = Box(0, 100, 300, 160); val e = Box(0, 150, 300, 190)
+        assertEquals(160, ScreenItems.room(listOf(d, e), screen)[0].second)
+    }
 }

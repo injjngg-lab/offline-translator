@@ -89,6 +89,24 @@ object ScreenItems {
      * 译文字号：从原文那一行的高度开始（原文多高、译文就多大），放不下就缩，最小 [minPx]；
      * [measure] 返回某字号排进框宽要几行，[lineH] 每行高（字号的倍数）。
      */
+    /**
+     * 每块译文最多能占到哪（用户 12-31“注意译文相互别覆盖”）：译文比原文长时往下、往右撑，
+     * 但不能盖到下面 / 右边别的原文块上。返回每块的 (最右, 最下) 屏幕坐标，顺序和 [boxes] 一样。
+     * 下面的块：横向有重叠、顶边比本块顶边低的块里最高的那个顶边（至少到本块原文底边）；没有就到屏幕底。右边同理（纵向有重叠的）。
+     */
+    fun room(boxes: List<Box>, screen: Box): List<Pair<Int, Int>> = boxes.mapIndexed { i, b ->
+        var bottom = screen.b
+        var right = screen.r
+        boxes.forEachIndexed { j, o ->
+            if (j == i) return@forEachIndexed
+            val hOverlap = o.l < b.r && b.l < o.r
+            val vOverlap = o.t < b.b && b.t < o.b
+            if (hOverlap && o.t > b.t) bottom = minOf(bottom, maxOf(o.t, b.b))
+            if (vOverlap && o.l >= b.r - 1 && o.l < right) right = o.l
+        }
+        maxOf(right, b.r) to maxOf(bottom, b.b)
+    }
+
     fun fitSize(box: Box, maxPx: Float, minPx: Float, lineH: Float, measure: (Float) -> Int): Float {
         var size = min(maxPx, max(minPx, box.h * 0.72f))
         while (size > minPx) {

@@ -161,36 +161,49 @@ class ScreenOverlay(private val ctx: Context, private val onClose: () -> Unit, p
         private val loc = IntArray(2)
         private val minPx = dp(9f)
         private val maxPx = dp(22f)
+        private val tinyPx = dp(7f)
 
         override fun onDraw(canvas: Canvas) {
             if (paused) return
             // 原文位置是屏幕坐标；本层若没从屏幕左上角开始（个别机型状态栏），减掉自己的偏移
             getLocationOnScreen(loc)
             val r = dp(4f)
-            for ((box, s) in blocks) {
-                val w = box.w.coerceAtLeast(dp(24f).toInt())
-                val size = ScreenItems.fitSize(box, maxPx, minPx, 1.15f) { px -> text.textSize = px; layoutFor(s, w).lineCount }
+            // 译文互不覆盖：每块最多撑到下面 / 右边那块原文的边上，放不下就缩字、再放不下就少行加省略号
+            val room = ScreenItems.room(blocks.map { it.first }, Box(loc[0], loc[1], loc[0] + width, loc[1] + height))
+            for ((idx, pair) in blocks.withIndex()) {
+                val (box, s) = pair
+                val (maxR, maxB) = room[idx]
+                val w = box.w.coerceAtLeast(dp(24f).toInt()).coerceAtMost((maxR - box.l).coerceAtLeast(box.w))
+                val hMax = (maxB - box.t).coerceAtLeast(box.h).toFloat()
+                var size = ScreenItems.fitSize(box, maxPx, minPx, 1.15f) { px -> text.textSize = px; layoutFor(s, w).lineCount }
                 text.textSize = size
-                val lay = layoutFor(s, w)
-                val h = maxOf(box.h.toFloat(), lay.height.toFloat())
+                var lay = layoutFor(s, w)
+                // 撑高会碰到下面的块：再缩到 7dp 试试
+                while (lay.height > hMax && size > tinyPx) { size -= 1f; text.textSize = size; lay = layoutFor(s, w) }
+                if (lay.height > hMax) {
+                    val lineH = lay.height.toFloat() / lay.lineCount.coerceAtLeast(1)
+                    lay = layoutFor(s, w, (hMax / lineH).toInt().coerceAtLeast(1))
+                }
+                val h = minOf(maxOf(box.h.toFloat(), lay.height.toFloat()), hMax)
                 val left = (box.l - loc[0]).toFloat()
                 val top = (box.t - loc[1]).toFloat()
                 canvas.drawRoundRect(RectF(left, top, left + w, top + h), r, r, bg)
                 canvas.drawRect(left, top, left + dp(2f), top + h, edge)
                 canvas.save()
+                canvas.clipRect(left, top, left + w, top + h)
                 canvas.translate(left + dp(3f), top + (h - lay.height) / 2f)
                 lay.draw(canvas)
                 canvas.restore()
             }
         }
 
-        private fun layoutFor(s: String, w: Int): StaticLayout {
+        private fun layoutFor(s: String, w: Int, maxLines: Int = 6): StaticLayout {
             val width = (w - dp(4f).toInt()).coerceAtLeast(8)
             return StaticLayout.Builder.obtain(s, 0, s.length, text, width)
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                 .setLineSpacing(0f, 1.0f)
                 .setIncludePad(false)
-                .setMaxLines(6)
+                .setMaxLines(maxLines)
                 .setEllipsize(TextUtils.TruncateAt.END)
                 .build()
         }
