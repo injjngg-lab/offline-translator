@@ -260,6 +260,10 @@ internal fun PhrasebookDialog(
     onSpeak: (text: String, lang: Lang) -> Unit = onReplayHistory,
     /** 自己加的句子翻成对方语言（离线翻译模型；空串=没翻出来） */
     onTranslate: (suspend (text: String, from: Lang, to: Lang) -> String)? = null,
+    /** 亲密模式开着才显示亲密类场景（调情/亲密/事后） */
+    intimate: Boolean = false,
+    /** 设置里“我的性别”选了女：用女性说话人版本（泰语 ค่ะ、阴性词尾、约会类对方换男性） */
+    female: Boolean = false,
 ) {
     val context = LocalContext.current
     var mine by remember { mutableStateOf(Phrasebook.customs(context)) }
@@ -277,17 +281,25 @@ internal fun PhrasebookDialog(
             mine = Phrasebook.customs(context)
         }
     }
-    val cats = remember { runCatching { Phrasebook.categories(context) }.getOrDefault(emptyList()) }
+    // 句库 2700 多句（约 2MB），放到后台读，打开时不卡界面；读过一次就缓存
+    val allCats by produceState(initialValue = emptyList<PhraseCategory>()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { Phrasebook.categories(context) }.getOrDefault(emptyList())
+        }
+    }
+    val cats = remember(allCats, intimate) { Phrasebook.visible(allCats, intimate) }
     var favs by remember { mutableStateOf(Phrasebook.favorites(context)) }
     val historyFavs by produceState(initialValue = emptyList<com.offlinetranslator.app.history.SearchHit>()) {
         // M6：记录页上了锁、还没解锁时，记录里的收藏也不在常用句里露出来
         value = if (com.offlinetranslator.app.core.IntimatePrivacy.historyHidden) emptyList() else runCatching { history.favorites() }.getOrDefault(emptyList())
     }
-    // 场景模式（12-31）选了场景：常用句直接打开那个场景
+    // 场景模式（12-31）选了场景：常用句直接打开那个场景（没选场景时有收藏先停在收藏）
     val scene = remember { com.offlinetranslator.app.core.Settings(context).sceneMode }
-    var tab by remember {
-        mutableStateOf(cats.firstOrNull { scene.isNotEmpty() && it.id == scene }?.id
-            ?: if (favs.isNotEmpty()) TAB_FAV else cats.firstOrNull()?.id.orEmpty())
+    var tab by remember { mutableStateOf(if (favs.isNotEmpty() && scene.isEmpty()) TAB_FAV else "") }
+    // 句库读好后，没选过场景就停在场景模式那个场景或第一个场景；当前场景被隐藏了（关了亲密模式）也回到第一个
+    LaunchedEffect(cats) {
+        if (cats.isNotEmpty() && tab != TAB_FAV && tab != TAB_MINE && cats.none { it.id == tab })
+            tab = cats.firstOrNull { scene.isNotEmpty() && it.id == scene }?.id ?: cats.first().id
     }
     var query by remember { mutableStateOf("") }
 
@@ -327,7 +339,7 @@ internal fun PhrasebookDialog(
                 ) {
                     SideChip(tr("★ 收藏"), tab == TAB_FAV, AppColors.Me) { tab = TAB_FAV }
                     SideChip(tr("我的"), tab == TAB_MINE, AppColors.Me) { tab = TAB_MINE }
-                    cats.forEach { c -> SideChip(tr(c.name), tab == c.id, AppColors.Me) { tab = c.id } }
+                    cats.forEach { c -> SideChip(if (c.names.isEmpty()) tr(c.name) else c.label(com.offlinetranslator.app.i18n.L10n.lang), tab == c.id, AppColors.Me) { tab = c.id } }
                 }
             }
             val list: List<Phrase> = when {
@@ -347,13 +359,15 @@ internal fun PhrasebookDialog(
                 items(list, key = { it.id }) { p ->
                     val custom = p.id.startsWith(Phrasebook.CUSTOM_PREFIX)
                     val ready = p.has(partnerLang) || !custom
+                    val mineText = p.text(myLang, female)
+                    val theirText = p.text(partnerLang, female)
                     PhraseRow(
-                        mine = p.text(myLang),
-                        theirs = if (ready) p.text(partnerLang) else if (p.id in translating) tr("正在翻译…") else tr("还没翻译（翻译模型下载好后自动翻）"),
+                        mine = mineText,
+                        theirs = if (ready) theirText else if (p.id in translating) tr("正在翻译…") else tr("还没翻译（翻译模型下载好后自动翻）"),
                         favorite = p.id in favs,
-                        onClick = { if (ready) onPick(p.text(myLang), p.text(partnerLang)) },
+                        onClick = { if (ready) onPick(mineText, theirText) },
                         onStar = if (custom) null else ({ Phrasebook.toggleFavorite(context, p.id); favs = Phrasebook.favorites(context) }),
-                        onSpeak = { if (ready) onSpeak(p.text(partnerLang), partnerLang) },
+                        onSpeak = { if (ready) onSpeak(theirText, partnerLang) },
                         onDelete = if (custom) ({ Phrasebook.removeCustom(context, p.id); mine = Phrasebook.customs(context) }) else null,
                     )
                 }
