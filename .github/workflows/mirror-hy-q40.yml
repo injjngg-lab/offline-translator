@@ -1,0 +1,31 @@
+name: 转存混元 Hy-MT3-1.8B Q4_0（标准档翻译模型）到 model-mirror
+# 12-31 用户选“把混元换成 Q4_0 格式”：官方仓库 tencent/Hy-MT3-1.8B-GGUF 只有 Q4_K_M、Q8_0，Q4_0 要从 Q8_0 转（手机 ARM 上 llama.cpp 会把 Q4_0 重排成专用格式，算得更快）。
+# 用 App 同一份 llama.cpp 源码编的 llama-quantize 转，和大规模翻译评测 q40-1（云端运行 53010687664）用的同一个做法。许可同官方（腾讯混元许可）。
+on:
+  push:
+    branches: [ claude/project-thread-ykvj5q ]
+    paths: [ '.github/workflows/mirror-hy-q40.yml' ]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译 llama-quantize（App 同一份 llama.cpp）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S app/src/main/cpp/llama.cpp -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_COMMON=ON \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF > /dev/null
+          cmake --build build-q -j$(nproc) --target llama-quantize > /dev/null
+      - name: 下载 Q8_0 并转 Q4_0
+        run: |
+          curl -fsSL --retry 5 -o src.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf
+          LD_LIBRARY_PATH=build-q/bin build-q/bin/llama-quantize --allow-requantize src.gguf Hy-MT3-1.8B-Q4_0.gguf Q4_0 $(nproc) | tail -3
+          ls -l Hy-MT3-1.8B-Q4_0.gguf; sha256sum Hy-MT3-1.8B-Q4_0.gguf | tee Hy-MT3-1.8B-Q4_0.gguf.sha256
+          [ "$(head -c 4 Hy-MT3-1.8B-Q4_0.gguf)" = "GGUF" ]
+      - name: 上传
+        run: |
+          for i in 1 2 3 4; do gh release upload model-mirror Hy-MT3-1.8B-Q4_0.gguf Hy-MT3-1.8B-Q4_0.gguf.sha256 -R ${{ github.repository }} --clobber && exit 0; sleep $((i*20)); done; exit 1
