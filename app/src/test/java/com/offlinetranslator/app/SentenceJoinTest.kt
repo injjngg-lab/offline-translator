@@ -195,6 +195,67 @@ class SentenceJoinTest {
         assertTrue("一直是半句也有上限", t.full)
     }
 
+    /** 12-31 真机 66eb58f：气泡满 4 段正好停在半句上、识别又给半句打了句号或问号，要听到下一段才知道没说完 */
+    @Test
+    fun fullBubbleHearsTheNextPieceBeforeClosing() {
+        fun four(last: String) = TurnWindow(Lang.EN, Lang.ZH, ends = en).also { t ->
+            repeat(TurnWindow.BUBBLE_SEGMENTS - 1) { t.say("I met my sister at the station.", 300) { "好。" } }
+            t.say(last, 300) { "好。" }
+        }
+        val a = four("Or is there a worry that if their English is too good?")
+        assertTrue(a.full)
+        assertTrue(a.mayStay)
+        assertFalse(a.closes("they just have way too many options to leave.", 0))
+        a.say("they just have way too many options to leave.", 0) { "好。" }
+        assertEquals("Or is there a worry that if their English is too good they just have way too many options to leave.", a.openSource)
+        assertTrue("新的一句：换气泡", a.closes("Yeah, that tension is huge.", 0))
+        val b = four("It really was a long day.")
+        assertTrue(b.closes("We went home after that.", 0))
+        assertTrue("隔太久：换", four("Because we are examining a system.").closes("that is designed to do this.", 3000))
+        assertTrue("一个词的应声不用留", four("Right.").closes("the big one. Exactly.", 0))
+        repeat(5) { a.say("and then the", 0) { "然后" } }
+        assertFalse("有上限", a.mayStay)
+        assertTrue(a.closes("other thing happened.", 0))
+    }
+
+    /** 其他用空格分词的语言同类问题：硬切开的半句留到下一段一起翻，气泡正好满了也先不换；停顿处切的照旧换 */
+    @Test
+    fun fullBubbleWaitsForAHardCutHalfInOtherLanguages() {
+        for (l in listOf(Lang.VI, Lang.KO, Lang.RU)) {
+            val t = TurnWindow(l, Lang.ZH)
+            repeat(TurnWindow.BUBBLE_SEGMENTS) { t.admit(sec(3.0), cut = false) }
+            assertTrue(t.full)
+            val u = TurnWindow(l, Lang.ZH)
+            repeat(TurnWindow.BUBBLE_SEGMENTS) { u.admit(sec(3.0), cut = true) }
+            assertFalse(u.full)
+            repeat(TurnWindow.BUBBLE_SEGMENTS) { u.admit(sec(3.0), cut = true) }
+            assertTrue("有上限", u.full)
+        }
+    }
+
+    /** 12-31 真机 66eb58f：一段里前一句说完了、后一句只有半句（也带句号），连在一起翻过；下一段接着说时只把后半句留下重翻 */
+    @Test
+    fun holdsOnlyTheLastSentenceOfAPiece() {
+        val t = TurnWindow(Lang.EN, Lang.ZH, ends = en)
+        t.say("That is a real classroom. Because we are examining a system.", 0) { "那是真实的教室。因为我们正在研究一个系统。" }
+        t.say("that is explicitly designed to produce global communicators.", 0) { "因为我们研究的系统就是为培养全球沟通者设计的。" }
+        assertEquals("Because we are examining a system", t.carrySource)
+        assertEquals("因为我们正在研究一个系统。", t.carryOut)
+        assertEquals("That is a real classroom.", t.committedSource)
+        assertEquals("那是真实的教室。", t.committedTranslation)
+        assertEquals("Because we are examining a system that is explicitly designed to produce global communicators.", t.openSource)
+        // 句数对不上（译文把两句并成一句）：整片够短就整片留着重翻
+        val u = TurnWindow(Lang.EN, Lang.ZH, ends = en)
+        u.say("Because that's what this is. A number like 520 million.", 0) { "因为情况就是这样，有5.2亿。" }
+        u.say("tells you instantly that this is not just some niche debate.", 0) { "好。" }
+        assertEquals("Because that's what this is. A number like 520 million", u.carrySource)
+        // 应声不留
+        val v = TurnWindow(Lang.EN, Lang.ZH, ends = en)
+        v.say("We all expect that. Right.", 0) { "我们都这么想。对。" }
+        v.say("exactly.", 0) { "没错。" }
+        assertEquals("", v.carrySource)
+    }
+
     @Test
     fun keepsOnlyWordsInsideThePiece() {
         val en = arrayOf("▁the", "▁sta", "tion", "▁is", "▁closed", ".", "▁We")
