@@ -243,6 +243,8 @@ internal fun PhrasebookDialog(
     onSpeak: (text: String, lang: Lang) -> Unit = onReplayHistory,
     /** 自己加的句子翻成对方语言（离线翻译模型；空串=没翻出来） */
     onTranslate: (suspend (text: String, from: Lang, to: Lang) -> String)? = null,
+    /** 亲密模式开着才显示亲密类场景（调情/亲密/事后） */
+    intimate: Boolean = false,
 ) {
     val context = LocalContext.current
     var mine by remember { mutableStateOf(Phrasebook.customs(context)) }
@@ -260,13 +262,23 @@ internal fun PhrasebookDialog(
             mine = Phrasebook.customs(context)
         }
     }
-    val cats = remember { runCatching { Phrasebook.categories(context) }.getOrDefault(emptyList()) }
+    // 句库 2700 多句（约 2MB），放到后台读，打开时不卡界面；读过一次就缓存
+    val allCats by produceState(initialValue = emptyList<PhraseCategory>()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { Phrasebook.categories(context) }.getOrDefault(emptyList())
+        }
+    }
+    val cats = remember(allCats, intimate) { Phrasebook.visible(allCats, intimate) }
     var favs by remember { mutableStateOf(Phrasebook.favorites(context)) }
     val historyFavs by produceState(initialValue = emptyList<com.offlinetranslator.app.history.SearchHit>()) {
         // M6：记录页上了锁、还没解锁时，记录里的收藏也不在常用句里露出来
         value = if (com.offlinetranslator.app.core.IntimatePrivacy.historyHidden) emptyList() else runCatching { history.favorites() }.getOrDefault(emptyList())
     }
-    var tab by remember { mutableStateOf(if (favs.isNotEmpty()) TAB_FAV else cats.firstOrNull()?.id.orEmpty()) }
+    var tab by remember { mutableStateOf(if (favs.isNotEmpty()) TAB_FAV else "") }
+    // 句库读好后，没选过场景就停在第一个场景；当前场景被隐藏了（关了亲密模式）也回到第一个
+    LaunchedEffect(cats) {
+        if (cats.isNotEmpty() && tab != TAB_FAV && tab != TAB_MINE && cats.none { it.id == tab }) tab = cats.first().id
+    }
     var query by remember { mutableStateOf("") }
 
     if (adding) AddPhraseDialog(
@@ -305,7 +317,7 @@ internal fun PhrasebookDialog(
                 ) {
                     SideChip(tr("★ 收藏"), tab == TAB_FAV, AppColors.Me) { tab = TAB_FAV }
                     SideChip(tr("我的"), tab == TAB_MINE, AppColors.Me) { tab = TAB_MINE }
-                    cats.forEach { c -> SideChip(tr(c.name), tab == c.id, AppColors.Me) { tab = c.id } }
+                    cats.forEach { c -> SideChip(if (c.names.isEmpty()) tr(c.name) else c.label(com.offlinetranslator.app.i18n.L10n.lang), tab == c.id, AppColors.Me) { tab = c.id } }
                 }
             }
             val list: List<Phrase> = when {

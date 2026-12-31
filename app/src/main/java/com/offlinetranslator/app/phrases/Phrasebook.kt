@@ -11,13 +11,23 @@ import org.json.JSONObject
  * 不经过识别和翻译模型，一点就出、一定对、离线可用；收藏的句子记在本机。
  * 12-22 用户“常用句子太少”“一定要地道”：扩到 20 个场景 555 句（逐语言母语口吻审校），
  * 并可以自己添加常用句（“我的”页，存本机，翻好的说法也存下来，下次一点就念）。
+ * 12-31 用户“常用语场景和内容根本不够，要全”“按照使用频率排序，要地道，别忘了亲密场景”：扩到 31 个场景 2707 句，
+ * 寒暄、餐馆、打车、公交地铁、问路、机场、飞机上、入境放前面，每个场景内最常说的在前；亲密三个场景只在亲密模式显示。
+ * 每句带固定编号 _id（旧句沿用原来的“场景-序号”），以后增删排序不影响已收藏的句子。
  */
 data class Phrase(val id: String, val texts: Map<String, String>) {
     fun text(lang: Lang): String = texts[lang.code] ?: texts["zh"] ?: texts.values.firstOrNull().orEmpty()
     fun has(lang: Lang): Boolean = !texts[lang.code].isNullOrBlank()
 }
 
-data class PhraseCategory(val id: String, val name: String, val items: List<Phrase>)
+/** adult = 亲密类场景（调情/亲密/事后），只在亲密模式打开时显示 */
+data class PhraseCategory(
+    val id: String, val name: String, val items: List<Phrase>, val adult: Boolean = false,
+    /** 场景名的各界面语言说法（语言码 → 名称）；没有时界面用 tr(name) */
+    val names: Map<String, String> = emptyMap(),
+) {
+    fun label(ui: Lang): String = names[ui.code]?.takeIf { it.isNotBlank() } ?: name
+}
 
 object Phrasebook {
     @Volatile private var cached: List<PhraseCategory>? = null
@@ -36,10 +46,18 @@ object Phrasebook {
             val arr = c.getJSONArray("items")
             PhraseCategory(id, c.getString("name"), (0 until arr.length()).map { j ->
                 val o = arr.getJSONObject(j)
-                Phrase("$id-$j", o.keys().asSequence().associateWith { o.getString(it) })
-            })
+                // _id：固定编号（收藏按它记）；没有时退回旧的“场景-序号”
+                val pid = o.optString("_id").ifBlank { "$id-$j" }
+                Phrase(pid, o.keys().asSequence().filterNot { it.startsWith("_") }.associateWith { o.getString(it) })
+            }, adult = c.optBoolean("adult", false), names = c.optJSONObject("names")?.let { n ->
+                n.keys().asSequence().associateWith { n.getString(it) }
+            }.orEmpty())
         }
     }
+
+    /** 亲密模式关着时不出现亲密类场景（场景标签、搜索、收藏里都不出现） */
+    fun visible(cats: List<PhraseCategory>, intimate: Boolean): List<PhraseCategory> =
+        if (intimate) cats else cats.filterNot { it.adult }
 
     /** 按任一语言的文字搜（大小写不敏感） */
     fun search(cats: List<PhraseCategory>, query: String): List<Phrase> {

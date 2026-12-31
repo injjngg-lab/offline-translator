@@ -585,6 +585,7 @@ fun ConversationScreen(
             onReplayHistory = { text, lang -> controller.replayText(text, lang, Side.ME) },
             onDismiss = { phrasesOpen = false },
             onTranslate = { text, from, to -> controller.translateDetached(text, from, to) {} },
+            intimate = intimateOn,
         )
     }
     editFor?.let { m ->
