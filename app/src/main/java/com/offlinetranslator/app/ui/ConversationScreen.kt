@@ -1761,8 +1761,9 @@ private fun SideMicPill(
                 Text(if (short) shortLangName(lang.nativeName) else lang.nativeName, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     onTextLayout = { if (!short && it.isLineEllipsized(0)) short = true })
-                // 和中文一样一行（12-31 用户：外语界面排版和中文不一致——越/日/德等以前折成两行，按钮变高）；放不下自动缩小
-                FitText(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), lineHeight = 15.sp, minScale = 0.65f)
+                // 和中文一样一行（12-31 用户：外语界面排版和中文不一致——越/日/德等以前折成两行，按钮变高）；放不下先缩小，
+                // 俄语这种缩到 0.65 倍还放不下的才折成两行，不截成“Удерживайте и г…”
+                FitText(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), lineHeight = 15.sp, minScale = 0.65f, wrapLines = 2)
             }
         }
         }

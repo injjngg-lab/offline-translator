@@ -482,25 +482,54 @@ private fun LangGrid(
     selected: Set<Lang>, accent: Color, multi: Boolean = false, onPick: (Lang) -> Unit,
     enIndian: Boolean = false, onEnIndian: (() -> Unit)? = null,
 ) {
+    androidx.compose.foundation.layout.BoxWithConstraints {
+    // 系统字体很大时一行两个，不然“越南语”只剩“越南”；同一行的格子一样高
+    val cols = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f) 2 else 3
+    // R115：“英语（印度）”紧跟在英语后面单独一格（null = 那一格）
+    val cells: List<Lang?> = Lang.entries.flatMap { if (it == Lang.EN && onEnIndian != null) listOf(it, null) else listOf(it) }
+    // 整张表的字一样大（12-31：以前每格各缩各的，“Chinese”大“Vietnamese”小，参差不齐）：
+    // 按最长那个名字放得下的倍数统一缩小，最多缩到 0.75 倍；还放不下的那格折成两行
+    val textW = (maxWidth - 10.dp * (cols - 1)) / cols - 24.dp - 14.dp
+    val (nameSize, nativeSize) = langGridSizes(cells, textW)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // 系统字体很大时一行两个，不然“越南语”只剩“越南”；同一行的格子一样高
-        val cols = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f) 2 else 3
-        // R115：“英语（印度）”紧跟在英语后面单独一格（null = 那一格）
-        val cells: List<Lang?> = Lang.entries.flatMap { if (it == Lang.EN && onEnIndian != null) listOf(it, null) else listOf(it) }
         cells.chunked(cols).forEach { row ->
             Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { lang ->
-                    if (lang == null) LangCard(Lang.EN, enIndian && Lang.EN in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi, variant = true) { onEnIndian?.invoke() }
-                    else LangCard(lang, lang in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi) { onPick(lang) }
+                    if (lang == null) LangCard(Lang.EN, enIndian && Lang.EN in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi, variant = true, nameSize = nameSize, nativeSize = nativeSize) { onEnIndian?.invoke() }
+                    else LangCard(lang, lang in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi, nameSize = nameSize, nativeSize = nativeSize) { onPick(lang) }
                 }
                 repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
+    }
+}
+
+/** 语言表统一字号：名字 16sp、本地名 caption，按最长的放得下的倍数统一缩（最少 0.75 倍） */
+@Composable
+private fun langGridSizes(cells: List<Lang?>, textW: androidx.compose.ui.unit.Dp): Pair<androidx.compose.ui.unit.TextUnit, androidx.compose.ui.unit.TextUnit> {
+    val m = androidx.compose.ui.text.rememberTextMeasurer()
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val base = androidx.compose.material3.LocalTextStyle.current
+    val ui = com.offlinetranslator.app.i18n.L10n.lang
+    return remember(cells, textW, d, base, ui) {
+        val avail = with(d) { textW.toPx() }.coerceAtLeast(1f)
+        fun scaleFor(texts: List<String>, size: androidx.compose.ui.unit.TextUnit, w: FontWeight?): Float {
+            val widest = texts.maxOf { m.measure(it, base.copy(fontSize = size, fontWeight = w), maxLines = 1).size.width }
+            return (avail / widest.coerceAtLeast(1)).coerceIn(0.75f, 1f)
+        }
+        val names = cells.map { if (it == null) shortLangName(EnVariant.label()) else shortLangName(it.label) }
+        val natives = cells.map { if (it == null) EnVariant.NATIVE else it.nativeName }
+        (16.sp * scaleFor(names, 16.sp, FontWeight.SemiBold)) to (AppType.caption * scaleFor(natives, AppType.caption, null))
+    }
 }
 
 @Composable
-private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Modifier, multi: Boolean = false, variant: Boolean = false, onClick: () -> Unit) {
+private fun LangCard(
+    lang: Lang, selected: Boolean, accent: Color, modifier: Modifier, multi: Boolean = false, variant: Boolean = false,
+    nameSize: androidx.compose.ui.unit.TextUnit = 16.sp, nativeSize: androidx.compose.ui.unit.TextUnit = AppType.caption,
+    onClick: () -> Unit,
+) {
     val name = if (variant) EnVariant.label() else lang.label
     val native = if (variant) EnVariant.NATIVE else lang.nativeName
     val bg by animateColorAsState(
@@ -517,15 +546,16 @@ private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Mod
             .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
         // 12-31 用户：外语界面排版和中文不一致——以前长语言名被拆成“Japane/e”“Vietnam/ese”、卡片高矮不齐、
-        // 名字被右上角对勾盖住。现在名字、本地名各一行，放不下自动缩小；右边给对勾留位
+        // 名字被右上角对勾盖住。现在整张表统一缩小字号、个别还放不下的折两行；右边给对勾留位
         Column(Modifier.align(Alignment.CenterStart).padding(end = 14.dp)) {
+            // 字号整张表统一（nameSize/nativeSize），这里不再各自缩小，放不下就折成两行
             FitText(
-                shortLangName(name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                color = if (selected) accent else AppColors.Text, minScale = 0.6f,
+                shortLangName(name), fontSize = nameSize, fontWeight = FontWeight.SemiBold,
+                color = if (selected) accent else AppColors.Text, minScale = 1f, wrapLines = 2,
             )
             if (native != name) {
                 Spacer(Modifier.height(2.dp))
-                FitText(native, fontSize = AppType.caption, lineHeight = 16.sp, color = AppColors.TextDim, minScale = 0.7f)
+                FitText(native, fontSize = nativeSize, color = AppColors.TextDim, minScale = 1f, wrapLines = 2)
             }
         }
         if (selected) {

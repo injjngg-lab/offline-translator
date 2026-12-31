@@ -428,6 +428,8 @@ class LayoutSweepDeviceTest {
         page(c, "33-photo") { open(page = "photo") }
         page(c, "34-file") { open(); menu(tr("翻译录音/视频")) }
         page(c, "40-settings") { open(); menu(tr("设置")) }
+        // 界面语言选择框（12-31 用户：“这个界面语言不全，而且很丑”）：22 种一行一种、选中整行高亮
+        page(c, "40c-ui-lang") { open(); menu(tr("设置")); tap(tr("界面语言")) }
         page(c, "40b-toolbar") { open(); menu(tr("设置")); tap(tr("显示"), scroll = true); tap(tr("顶栏按钮"), scroll = true) }
         val subs = listOf(
             "语言管理" to "40a-languages", "对话与录音" to "41-talk", "显示" to "42-display", "朗读" to "43-speak", "翻译与词表" to "44-translate",

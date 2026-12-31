@@ -39,7 +39,7 @@ import kotlin.math.ceil
  *
  * 12-31 用户：换成英文等界面后“排版都跟中文界面不一致”——外语字长，放不下时整行换行、按钮掉到下一行、被切成“Two-phon…”。
  * 规则：每种界面语言的布局结构和中文一样，只换文字；字长了先按 5% 一档缩小（最小 [minScale]），
- * 缩到底还放不下才用省略号。
+ * 缩到底还放不下就多折一行，再放不下才用省略号。
  *
  * 写法：在排版那一步按“这次给的宽度”直接量出合适的字号再画，不存状态、不重组。
  * 以前用状态记字号/宽度，菜单（按最宽一项定宽）和自动换行的按钮行会用不同宽度量同一个字好几次，
@@ -56,6 +56,11 @@ fun FitText(
     maxLines: Int = 1,
     minScale: Float = 0.72f,
     lineHeight: TextUnit = TextUnit.Unspecified,
+    /**
+     * 缩到 [minScale] 还放不下时折成几行（再从原字号缩起），默认多给一行：用户 12-31 要求长文字“缩小或换行，不能截断”。
+     * 只有再折也放不下才用省略号。
+     */
+    wrapLines: Int = maxLines + 1,
 ) {
     val local = LocalTextStyle.current
     val base = if (fontSize.isSpecified) fontSize else local.fontSize
@@ -71,7 +76,7 @@ fun FitText(
     val measurer = rememberTextMeasurer()
     // 只在画的时候读，排版时写它只会重画，不会重组
     val holder = remember { mutableStateOf<TextLayoutResult?>(null) }
-    val policy = remember(text, style, maxLines, minScale, measurer) { FitPolicy(text, style, maxLines, minScale, measurer, holder) }
+    val policy = remember(text, style, maxLines, minScale, wrapLines, measurer) { FitPolicy(text, style, maxLines, minScale, wrapLines, measurer, holder) }
     Layout(
         modifier = modifier
             .semantics { this.text = AnnotatedString(text) }
@@ -85,6 +90,7 @@ private class FitPolicy(
     val style: TextStyle,
     val maxLines: Int,
     val minScale: Float,
+    val wrapLines: Int,
     val measurer: TextMeasurer,
     val holder: androidx.compose.runtime.MutableState<TextLayoutResult?>,
 ) : MeasurePolicy {
@@ -96,18 +102,23 @@ private class FitPolicy(
             lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * scale else style.lineHeight,
         )
 
-    private fun lay(c: Constraints, scale: Float) = measurer.measure(
+    private fun lay(c: Constraints, scale: Float, lines: Int = maxLines) = measurer.measure(
         AnnotatedString(text), styleAt(scale), overflow = TextOverflow.Ellipsis, softWrap = true,
-        maxLines = maxLines, constraints = c,
+        maxLines = lines, constraints = c,
     )
 
     /** 从原字号起每次缩 5%，放得下就停；缩到底还放不下就用那一档（省略号）。 */
     private fun fit(c: Constraints): TextLayoutResult {
+        val r = fitLines(c, maxLines)
+        return if (r.hasVisualOverflow && wrapLines > maxLines) fitLines(c, wrapLines) else r
+    }
+
+    private fun fitLines(c: Constraints, lines: Int): TextLayoutResult {
         var scale = 1f
-        var r = lay(c, scale)
+        var r = lay(c, scale, lines)
         while (r.hasVisualOverflow && scale > minScale + 0.001f) {
             scale = (scale - 0.05f).coerceAtLeast(minScale)
-            r = lay(c, scale)
+            r = lay(c, scale, lines)
         }
         return r
     }

@@ -192,7 +192,7 @@ internal fun TextInputDialog(
                 )
             }
         },
-        // 三个按钮固定一行（12-31 用户：外语界面排版和中文不一致——以前英/日文“翻译”被挤到上面单独一行）；字长了自动缩小
+        // 三个按钮固定一行（12-31 用户：外语界面排版和中文不一致——以前英/日文“翻译”被挤到上面单独一行）；字长了先缩小，再不行按钮里折两行
         confirmButton = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = {
@@ -202,12 +202,12 @@ internal fun TextInputDialog(
                 }, Modifier.weight(1f, fill = false)) {
                     Icon(Icons.Filled.ContentPaste, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    FitText(tr("粘贴"))
+                    FitText(tr("粘贴"), wrapLines = 2, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.weight(0.01f))
-                TextButton(onClick = onDismiss, Modifier.weight(1f, fill = false)) { FitText(tr("取消")) }
+                TextButton(onClick = onDismiss, Modifier.weight(1f, fill = false)) { FitText(tr("取消"), wrapLines = 2, textAlign = TextAlign.Center) }
                 TextButton(onClick = { onSend(side, text.trim()) }, Modifier.weight(1f, fill = false), enabled = text.isNotBlank()) {
-                    FitText(tr("翻译"), fontWeight = FontWeight.SemiBold)
+                    FitText(tr("翻译"), fontWeight = FontWeight.SemiBold, wrapLines = 2, textAlign = TextAlign.Center)
                 }
             }
         },
@@ -216,7 +216,7 @@ internal fun TextInputDialog(
 
 @Composable
 private fun SideChip(label: String, selected: Boolean, accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    // 一行放不下就缩小字，不折成两行（外语界面和中文一样高）
+    // 一行放不下先缩小字（最多到 0.8 倍），还放不下才折成两行，不截断（12-31 俄语“Я говорю: Китайский”缩得太小看不清）
     Box(
         modifier.clip(RoundedCornerShape(50))
             .background(if (selected) accent.copy(alpha = 0.14f) else AppColors.Surface)
@@ -224,7 +224,7 @@ private fun SideChip(label: String, selected: Boolean, accent: androidx.compose.
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         FitText(label, fontSize = AppType.caption, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) accent else AppColors.TextDim, minScale = 0.65f)
+            color = if (selected) accent else AppColors.TextDim, minScale = 0.8f, wrapLines = 2, textAlign = TextAlign.Center)
     }
 }
 
