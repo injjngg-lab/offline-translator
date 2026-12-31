@@ -77,4 +77,13 @@ class ScreenItemsTest {
         assertTrue(size in 29f..43.2f)
         assertEquals(20f, ScreenItems.fitSize(box, 80f, 20f, 1.2f) { 9 }, 0.01f)
     }
+
+    @Test
+    fun truncatedReadKeepsUnreadOldRows() {
+        val old = listOf(ScreenItem("A", Box(0, 0, 100, 40)), ScreenItem("B", Box(0, 50, 100, 90)), ScreenItem("C", Box(0, 100, 100, 140)))
+        val fresh = listOf(ScreenItem("A2", Box(0, 2, 100, 42)))
+        val m = ScreenItems.mergeTruncated(fresh, old, newScreen = false)
+        assertEquals(listOf("A2", "B", "C"), m.map { it.text })
+        assertEquals(listOf("A2"), ScreenItems.mergeTruncated(fresh, old, newScreen = true).map { it.text })
+    }
 }

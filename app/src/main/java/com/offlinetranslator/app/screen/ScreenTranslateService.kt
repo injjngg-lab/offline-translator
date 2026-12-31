@@ -38,7 +38,7 @@ class ScreenTranslateService : AccessibilityService() {
     private lateinit var readThread: HandlerThread
     private lateinit var reader: Handler
     /** 现在屏幕上的块（主线程用，滚动时直接挪） */
-    private var items: List<ScreenItem> = emptyList()
+    @Volatile private var items: List<ScreenItem> = emptyList()
     @Volatile private var readPosted = false
     @Volatile private var newScreenPending = false
     private var lastPkg: String? = null
@@ -141,9 +141,11 @@ class ScreenTranslateService : AccessibilityService() {
         val r = Rect()
         // 大网页（WebView）每个节点都要跨进程问一次，节点多时读一遍会很慢：限时，超时先用已读到的（屏幕上方优先，栈是从上往下）
         val deadline = t0 + READ_BUDGET_MS
+        var truncated = false
         while (stack.isNotEmpty() && seen < MAX_NODES) {
             if (SystemClock.elapsedRealtime() > deadline) {
                 android.util.Log.i("ScreenRead", "读屏超时 ${READ_BUDGET_MS}ms：已看 $seen 个节点，读到 ${raw.size} 块，$pkg")
+                truncated = true
                 break
             }
             val n = stack.removeLast()
@@ -158,7 +160,10 @@ class ScreenTranslateService : AccessibilityService() {
             for (i in n.childCount - 1 downTo 0) n.getChild(i)?.let { stack.add(it) }
         }
         val screen = screenBox()
-        val cleaned = ScreenItems.clean(raw, screen)
+        val fresh = ScreenItems.clean(raw, screen)
+        // 没读完：没读到的旧块先留着，稍后再读一遍补齐
+        val cleaned = if (truncated) ScreenItems.mergeTruncated(fresh, items, newScreen) else fresh
+        if (truncated) scheduleRead(CHANGE_READ_MS)
         val sig = cleaned.hashCode()
         // 内容没变就慢慢放宽读屏间隔（网页上有轮播、倒计时时一直报“内容变了”）
         changeDelay = if (sig == lastSig && !newScreen) (changeDelay * 2).coerceAtMost(CHANGE_READ_MAX_MS) else CHANGE_READ_MS

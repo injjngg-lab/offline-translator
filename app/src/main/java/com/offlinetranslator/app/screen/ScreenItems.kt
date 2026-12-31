@@ -71,6 +71,13 @@ object ScreenItems {
     }
 
     /** 滚动：[area]（滚动的那个控件的屏幕位置）里的块整体挪 (-dx, -dy)，挪出 [area] 的就不显示了 */
+    /**
+     * 一次读屏没读完（超时）时：新读到的为准，旧的块里和新块不重叠的先留着（多半是这次没来得及读到的），
+     * 免得没读到的行译文一闪就没、下次又重翻。换了页面（newScreen）不留旧的。
+     */
+    fun mergeTruncated(fresh: List<ScreenItem>, old: List<ScreenItem>, newScreen: Boolean): List<ScreenItem> =
+        if (newScreen) fresh else fresh + old.filter { o -> fresh.none { it.box.intersects(o.box) } }
+
     fun shift(items: List<ScreenItem>, area: Box, dx: Int, dy: Int): List<ScreenItem> =
         items.mapNotNull { i ->
             if (!area.contains(Box(i.box.cx, i.box.cy, i.box.cx, i.box.cy))) return@mapNotNull i
