@@ -52,9 +52,20 @@ class RomanizeTest {
     }
 
     @Test
+    fun japaneseWithDictionary() {
+        assertEquals("koohii", Romanize.kanaToRomaji("コーヒー"))
+        assertEquals("kitte", Romanize.kanaToRomaji("きって"))
+        assertEquals("kon'ya", Romanize.kanaToRomaji("コンヤ"))
+        Romanize.enabled = true
+        assertEquals("toire wa doko desu ka?", Romanize.of("トイレはどこですか？", "ja"))
+        assertEquals("koohii o ippai kudasai.", Romanize.of("コーヒーを一杯ください。", "ja"))
+        Romanize.prepareFor(listOf("zh", "en"))
+        assertEquals(false, Romanize.jaLoaded)
+    }
+
+    @Test
     fun latinLanguagesGetNothing() {
         assertNull(Romanize.of("Xin chào", "vi"))
         assertNull(Romanize.of("Hello", "en"))
-        assertNull(Romanize.of("こんにちは", "ja"))
     }
 }

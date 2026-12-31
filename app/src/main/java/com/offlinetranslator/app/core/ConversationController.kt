@@ -2413,6 +2413,25 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /**
+     * 点词查义（12-31 第 11 条）：一个词单独翻成另一种语言看意思。和“翻回去看看”同一条路：不带上文、不碰亲密语境、不进对话。
+     * 同一个词查过就直接用记住的。
+     */
+    suspend fun lookupWord(word: String, from: Lang, to: Lang): String {
+        val w = word.trim()
+        if (w.isEmpty() || from == to) return ""
+        val key = "${from.code}>${to.code}:$w"
+        wordCache[key]?.let { return it }
+        return try {
+            mtLock.withLock { offline.backTranslate(w, from, to) }.trim().also { if (it.isNotEmpty()) wordCache[key] = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            ""
+        }
+    }
+    private val wordCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     /** 气泡 [m] 按原文 [text] 重翻；[another] = 换大一号的模型（换个译法），否则照平常的走 */
     private fun redoTranslation(m: Message, text: String, another: Boolean) {
         val id = m.id

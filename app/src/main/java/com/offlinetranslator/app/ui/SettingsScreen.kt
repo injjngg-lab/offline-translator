@@ -87,6 +87,7 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.PhoneInTalk
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SwapHoriz
@@ -230,6 +231,7 @@ fun SettingsScreen(
     var voiceIn by remember { mutableStateOf(s.ttsVoiceIn) }
     var priceCny by remember { mutableStateOf(s.showPriceCny) }
     var romanize by remember { mutableStateOf(s.showRomanize) }
+    var sceneMode by remember { mutableStateOf(s.sceneMode) }
     var choiceMenu by remember { mutableStateOf<String?>(null) }   // "theme" / "speakWho" / "historyKeep"
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
     var backupHistory by rememberSaveable { mutableStateOf(true) }
@@ -353,6 +355,8 @@ fun SettingsScreen(
         w.put(voiceIn, s.ttsVoiceIn) { s.ttsVoiceIn = it }
         w.put(priceCny, s.showPriceCny) { s.showPriceCny = it }
         w.put(romanize, s.showRomanize) { s.showRomanize = it }
+        w.put(sceneMode, s.sceneMode) { s.sceneMode = it }
+        com.offlinetranslator.app.mt.SceneTerms.forcedContexts = com.offlinetranslator.app.mt.SceneTerms.contextsForScene(sceneMode)
         romanizeState.value = romanize
         com.offlinetranslator.app.core.Romanize.enabled = romanize
         com.offlinetranslator.app.core.FxRates.enabled = priceCny
@@ -406,6 +410,7 @@ fun SettingsScreen(
         com.offlinetranslator.app.tts.PlaybackPrefs.load(s.ttsVolume, s.ttsEarpiece)
         com.offlinetranslator.app.core.FxRates.enabled = s.showPriceCny
         romanizeState.value = s.showRomanize
+        com.offlinetranslator.app.mt.SceneTerms.forcedContexts = com.offlinetranslator.app.mt.SceneTerms.contextsForScene(s.sceneMode)
         com.offlinetranslator.app.core.Romanize.enabled = s.showRomanize
         com.offlinetranslator.app.audio.HeadsetButton.onSettingChanged()
         if (s.uiLang != uiBefore) UiLocale.change(context, s, s.uiLang)
@@ -770,7 +775,7 @@ fun SettingsScreen(
                             RowDivider()
                             SwitchRow(
                                 title = tr("译文下面附读音"),
-                                subtitle = tr("我说的话译成中文、韩文、泰文、老挝文、俄文、印地文时，下面用拉丁字母写出怎么念，自己也能照着说"),
+                                subtitle = tr("我说的话译成中文、日文、韩文、泰文、老挝文、俄文、印地文时，下面用拉丁字母写出怎么念，自己也能照着说"),
                                 icon = Icons.Outlined.Translate,
                                 checked = romanize,
                                 onCheckedChange = { romanize = it; romanizeState.value = it; com.offlinetranslator.app.core.Romanize.enabled = it },
@@ -847,7 +852,7 @@ fun SettingsScreen(
                             RowDivider()
                             SliderRow(
                                 title = tr("朗读音量"),
-                                subtitle = tr("只调翻译念出来的声音，不改手机音量；100% 和以前一样"),
+                                subtitle = tr("只调翻译念出来的声音，不改手机音量"),
                                 icon = Icons.AutoMirrored.Outlined.VolumeUp,
                                 value = ttsVolume,
                                 onValueChange = { ttsVolume = it; com.offlinetranslator.app.tts.PlaybackPrefs.load(it, ttsEarpiece) },
@@ -976,6 +981,15 @@ fun SettingsScreen(
                                 onClick = { genderMenu = 2 },
                             ) {
                                 Text(genderName(partnerGender), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            SettingRow(
+                                title = tr("场景"),
+                                subtitle = tr("选了场景，常用句直接打开这个场景，相关说法按这个场景翻（比如交通出行时 gate 译成登机口）；平时选“日常”就行"),
+                                icon = Icons.Outlined.Place,
+                                onClick = { choiceMenu = "scene" },
+                            ) {
+                                Text(sceneLabel(sceneMode), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
                             SwitchRow(
@@ -1895,11 +1909,13 @@ fun SettingsScreen(
             ).map { it to speakWhoLabel(it, long = true) }
             "voiceOut" -> tr("念给对方听的声音") to VOICE_CODES.indices.map { it to voiceLabel(VOICE_CODES[it], out = true) }
             "voiceIn" -> tr("念给我听的声音") to VOICE_CODES.indices.map { it to voiceLabel(VOICE_CODES[it], out = false) }
+            "scene" -> tr("场景") to com.offlinetranslator.app.core.Settings.SCENES.indices.map { it to sceneLabel(com.offlinetranslator.app.core.Settings.SCENES[it]) }
             else -> tr("对话记录保留多久") to com.offlinetranslator.app.core.Settings.HISTORY_KEEP_CHOICES.map { it to historyKeepLabel(it) }
         }
         val current = when (which) {
             "theme" -> themeMode; "speakWho" -> speakWho
             "voiceOut" -> VOICE_CODES.indexOf(voiceOut); "voiceIn" -> VOICE_CODES.indexOf(voiceIn)
+            "scene" -> com.offlinetranslator.app.core.Settings.SCENES.indexOf(sceneMode)
             else -> historyKeep
         }
         AlertDialog(
@@ -1919,6 +1935,7 @@ fun SettingsScreen(
                                     "speakWho" -> speakWho = v
                                     "voiceOut" -> voiceOut = VOICE_CODES[v]
                                     "voiceIn" -> voiceIn = VOICE_CODES[v]
+                                    "scene" -> sceneMode = com.offlinetranslator.app.core.Settings.SCENES[v]
                                     else -> historyKeep = v
                                 }
                                 choiceMenu = null
@@ -1948,6 +1965,12 @@ private fun speakWhoLabel(m: Int, long: Boolean = false) = when (m) {
     com.offlinetranslator.app.core.Settings.SPEAK_PARTNER -> if (long) tr("只念对方说的（译成我的语言念给我听）") else tr("只念对方的")
     com.offlinetranslator.app.core.Settings.SPEAK_MINE -> if (long) tr("只念我说的（译成对方语言念给对方听）") else tr("只念我的")
     else -> if (long) tr("两边说的都念") else tr("都念")
+}
+
+private fun sceneLabel(v: String) = when (v) {
+    "food" -> tr("餐厅点菜"); "hotel" -> tr("酒店住宿"); "transit" -> tr("交通出行"); "shop" -> tr("购物付款")
+    "medical" -> tr("看病买药"); "work" -> tr("工作商务"); "date" -> tr("约会交友")
+    else -> tr("日常")
 }
 
 /** 朗读声音选项：""（默认）/ 女 / 男 */

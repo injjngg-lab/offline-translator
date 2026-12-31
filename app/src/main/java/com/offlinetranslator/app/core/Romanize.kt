@@ -7,7 +7,8 @@ import java.text.Normalizer
  * 译文下面附读音（12-31 第 8 条，默认关）：用拉丁字母写出外文怎么念，自己照着也能说。
  * 中文给拼音（带声调）、韩文按“文化观光部式”罗马字、泰文由朗读用的读音表转成带声调符号的拼法、
  * 老挝文按拼写规则拼（大致读音，不标声调）、俄文按通用转写、印地文按常用拉丁拼法。
- * 本来就用拉丁字母的语言（英、越、西、法…）不加；日文汉字要词典才知道读法、阿拉伯字母不写元音，这几种暂不加。
+ * 日文用 Kuromoji 分词词典查汉字读法（词典约 13 MB，只在开着附读音、语言里有日语时才在后台加载，关掉或换走日语就放掉）。
+ * 本来就用拉丁字母的语言（英、越、西、法…）不加；阿拉伯字母不写元音，暂不加。
  *
  * 全是查表和规则，不用模型：中文表约 2 万字，泰文读音表 6 万词（和泰语朗读共用同一份文件，第一次用时读入）。
  */
@@ -15,7 +16,7 @@ object Romanize {
     @Volatile var enabled: Boolean = false
 
     /** 支持附读音的语言 */
-    val SUPPORTED = setOf("zh", "ko", "th", "lo", "ru", "hi")
+    val SUPPORTED = setOf("zh", "ko", "th", "lo", "ru", "hi", "ja")
 
     @Volatile private var pinyin: Map<Char, String>? = null
     @Volatile private var thai: com.offlinetranslator.app.tts.ThaiG2p? = null
@@ -38,6 +39,7 @@ object Romanize {
             "lo" -> lo(text)
             "ru" -> ru(text)
             "hi" -> hi(text)
+            "ja" -> ja(text)
             else -> null
         } ?: return null
         val t = out.replace(Regex("\\s+"), " ").trim()
@@ -101,6 +103,93 @@ object Romanize {
             } else if (ch.isWhitespace()) sb.append(' ')
         }
         return if (any) sb.toString() else null
+    }
+
+    // ---------------- 日文 → 罗马字 ----------------
+    @Volatile private var jaTok: com.atilika.kuromoji.ipadic.Tokenizer? = null
+
+    /** 日语词典在不在内存里（给测试和记录用） */
+    val jaLoaded: Boolean get() = jaTok != null
+
+    private fun jaTokenizer(): com.atilika.kuromoji.ipadic.Tokenizer? {
+        jaTok?.let { return it }
+        return synchronized(this) { jaTok ?: runCatching { com.atilika.kuromoji.ipadic.Tokenizer() }.getOrNull().also { jaTok = it } }
+    }
+
+    /** 开着附读音、两种语言里有日语时提前在后台加载（第一次约 1 秒）；否则放掉词典 */
+    fun prepareFor(langs: Collection<String>) {
+        if (enabled && "ja" in langs) { if (jaTok == null) Thread({ jaTokenizer() }, "romanize-ja").start() }
+        else releaseJa()
+    }
+
+    fun releaseJa() { synchronized(this) { jaTok = null } }
+
+    private fun ja(text: String): String? {
+        val tok = jaTokenizer() ?: return null
+        val words = ArrayList<String>()
+        for (t in tok.tokenize(text)) {
+            val surf = t.surface
+            val reading = t.reading?.takeIf { it != "*" } ?: surf
+            val pos = t.partOfSpeechLevel1
+            val r = when {
+                pos == "助詞" && surf == "は" -> "wa"
+                pos == "助詞" && surf == "へ" -> "e"
+                pos == "助詞" && surf == "を" -> "o"
+                pos == "記号" -> surf.map { when (it) { '。' -> '.'; '、' -> ','; '？' -> '?'; '！' -> '!'; else -> it } }.joinToString("")
+                else -> kanaToRomaji(reading)
+            }
+            if (r.isEmpty()) continue
+            if (pos == "記号" && words.isNotEmpty()) words[words.size - 1] = words.last() + r
+            // 助动词、接尾词、动词后的 て/た 接在前一个词上（ikimashita、tabete）
+            else if (((pos == "助動詞" && t.baseForm != "です") || t.partOfSpeechLevel2 == "接尾" || (pos == "助詞" && t.partOfSpeechLevel2 == "接続助詞")) &&
+                words.isNotEmpty() && words.last().last().isLetter()) words[words.size - 1] = words.last() + r
+            else words.add(r)
+        }
+        return words.joinToString(" ").takeIf { it.any { c -> c.isLetter() } }
+    }
+
+    private val KANA2 = mapOf(
+        "キャ" to "kya", "キュ" to "kyu", "キョ" to "kyo", "シャ" to "sha", "シュ" to "shu", "ショ" to "sho", "シェ" to "she",
+        "チャ" to "cha", "チュ" to "chu", "チョ" to "cho", "チェ" to "che", "ニャ" to "nya", "ニュ" to "nyu", "ニョ" to "nyo",
+        "ヒャ" to "hya", "ヒュ" to "hyu", "ヒョ" to "hyo", "ミャ" to "mya", "ミュ" to "myu", "ミョ" to "myo", "リャ" to "rya",
+        "リュ" to "ryu", "リョ" to "ryo", "ギャ" to "gya", "ギュ" to "gyu", "ギョ" to "gyo", "ジャ" to "ja", "ジュ" to "ju",
+        "ジョ" to "jo", "ジェ" to "je", "ビャ" to "bya", "ビュ" to "byu", "ビョ" to "byo", "ピャ" to "pya", "ピュ" to "pyu",
+        "ピョ" to "pyo", "ティ" to "ti", "ディ" to "di", "ファ" to "fa", "フィ" to "fi", "フェ" to "fe", "フォ" to "fo",
+        "ウィ" to "wi", "ウェ" to "we", "ヴァ" to "va", "トゥ" to "tu",
+    )
+    private val KANA1 = mapOf(
+        'ア' to "a", 'イ' to "i", 'ウ' to "u", 'エ' to "e", 'オ' to "o", 'カ' to "ka", 'キ' to "ki", 'ク' to "ku", 'ケ' to "ke", 'コ' to "ko",
+        'サ' to "sa", 'シ' to "shi", 'ス' to "su", 'セ' to "se", 'ソ' to "so", 'タ' to "ta", 'チ' to "chi", 'ツ' to "tsu", 'テ' to "te", 'ト' to "to",
+        'ナ' to "na", 'ニ' to "ni", 'ヌ' to "nu", 'ネ' to "ne", 'ノ' to "no", 'ハ' to "ha", 'ヒ' to "hi", 'フ' to "fu", 'ヘ' to "he", 'ホ' to "ho",
+        'マ' to "ma", 'ミ' to "mi", 'ム' to "mu", 'メ' to "me", 'モ' to "mo", 'ヤ' to "ya", 'ユ' to "yu", 'ヨ' to "yo",
+        'ラ' to "ra", 'リ' to "ri", 'ル' to "ru", 'レ' to "re", 'ロ' to "ro", 'ワ' to "wa", 'ヲ' to "o", 'ン' to "n",
+        'ガ' to "ga", 'ギ' to "gi", 'グ' to "gu", 'ゲ' to "ge", 'ゴ' to "go", 'ザ' to "za", 'ジ' to "ji", 'ズ' to "zu", 'ゼ' to "ze", 'ゾ' to "zo",
+        'ダ' to "da", 'ヂ' to "ji", 'ヅ' to "zu", 'デ' to "de", 'ド' to "do", 'バ' to "ba", 'ビ' to "bi", 'ブ' to "bu", 'ベ' to "be", 'ボ' to "bo",
+        'パ' to "pa", 'ピ' to "pi", 'プ' to "pu", 'ペ' to "pe", 'ポ' to "po", 'ヴ' to "vu",
+        'ァ' to "a", 'ィ' to "i", 'ゥ' to "u", 'ェ' to "e", 'ォ' to "o", 'ャ' to "ya", 'ュ' to "yu", 'ョ' to "yo",
+    )
+
+    /** 片假名/平假名 → 平文式罗马字（ありがとう → arigatou，コーヒー → koohii） */
+    fun kanaToRomaji(kana0: String): String {
+        val kana = kana0.map { if (it in 'ぁ'..'ゖ') it + 0x60 else it }.joinToString("")
+        val sb = StringBuilder()
+        var i = 0
+        var geminate = false
+        var afterN = false
+        while (i < kana.length) {
+            val c = kana[i]
+            if (c == 'ッ') { geminate = true; afterN = false; i++; continue }
+            if (c == 'ー') { afterN = false; sb.lastOrNull { it in "aeiou" }?.let { sb.append(it) }; i++; continue }
+            val two = if (i + 1 < kana.length) kana.substring(i, i + 2) else ""
+            val r = KANA2[two]?.also { i += 2 } ?: KANA1[c]?.also { i++ } ?: run { i++; c.toString() }
+            if (geminate && r.isNotEmpty() && r[0] !in "aeiouny") sb.append(if (r.startsWith("ch")) 't' else r[0])
+            geminate = false
+            // ん + 元音/y 写 n'，免得读错（kon'ya）
+            if (afterN && r.isNotEmpty() && r[0] in "aeiouy") sb.append('\'')
+            afterN = c == 'ン'
+            sb.append(r)
+        }
+        return sb.toString()
     }
 
     // ---------------- 韩文 → 罗马字 ----------------

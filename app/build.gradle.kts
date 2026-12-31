@@ -135,6 +135,8 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // 日文读音（译文下面附读音，12-31）：Kuromoji 分词词典约 13 MB，只在开着附读音、语言里有日语时才加载
+    implementation("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     implementation("org.apache.commons:commons-compress:1.27.1")
     // 双机对话（R105）的二维码：只用纯 Java 的编码部分，约 500KB，不带扫码相机
     implementation("com.google.zxing:core:3.5.3")

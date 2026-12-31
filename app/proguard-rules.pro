@@ -38,3 +38,7 @@
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn com.google.api.client.**
 -dontwarn org.joda.time.**
+
+# 日文读音词典（Kuromoji）：词典按资源文件读，类名别改
+-keep class com.atilika.kuromoji.** { *; }
+-dontwarn com.atilika.kuromoji.**

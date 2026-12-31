@@ -77,6 +77,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Cloud
@@ -256,6 +257,11 @@ fun ConversationScreen(
         romanizeState.value = controller.settings.showRomanize
         com.offlinetranslator.app.core.Romanize.enabled = romanizeState.value
         topBarState.value = parseBar(controller.settings.topBar)
+    }
+    // 日文读音词典：开着附读音、两种语言里有日语才在后台加载，关掉或换走日语就放掉（12-31）
+    LaunchedEffect(romanizeState.value, myLang, partnerLang) {
+        com.offlinetranslator.app.core.Romanize.enabled = romanizeState.value
+        com.offlinetranslator.app.core.Romanize.prepareFor(listOf(myLang.code, partnerLang.code))
     }
     var intimateOn by remember { mutableStateOf(controller.settings.intimateMode) }
     var noisyOn by remember { mutableStateOf(controller.settings.noisyMode) }
@@ -477,6 +483,7 @@ fun ConversationScreen(
     CompositionLocalProvider(
         LocalEditSource provides { m: Message -> editFor = m }, LocalRetranslate provides { m: Message -> controller.retranslate(m.id) },
         LocalBackTranslate provides { m: Message, part: String? -> controller.backTranslate(m.id, part) },
+        LocalWordLookup provides WordLookupFns({ w, f, t -> controller.lookupWord(w, f, t) }, { w, l -> controller.replayText(w, l, Side.PARTNER) }),
         LocalReportBad provides { m: Message -> controller.reportBadTranslation(m.id) }, LocalQuickTools provides quickTools,
         LocalMicLevel provides controller.level, LocalUiFlow provides controller.state,
     ) {
@@ -707,6 +714,9 @@ private val LocalEditSource = compositionLocalOf<((Message) -> Unit)?> { null }
 
 /** 气泡长按菜单里“换个译法”用（D-003N）：由对话页顶层提供 */
 private val LocalRetranslate = compositionLocalOf<((Message) -> Unit)?> { null }
+/** 点词查义（12-31）：查一个词、念一个词 */
+internal class WordLookupFns(val lookup: suspend (String, Lang, Lang) -> String, val speak: (String, Lang) -> Unit)
+private val LocalWordLookup = compositionLocalOf<WordLookupFns?> { null }
 /** 翻回去看看（E1）：把气泡的译文（第二个参数给了就只翻这一小段）翻回说话人的语言，返回空表示没翻出来 */
 private val LocalBackTranslate = compositionLocalOf<(suspend (Message, String?) -> String)?> { null }
 
@@ -2218,6 +2228,11 @@ private fun Bubble(
     val canShow = status == "DONE" && m.translation.isNotBlank()
     var menu by remember { mutableStateOf(false) }
     var flagMenu by remember { mutableStateOf(false) }
+    val wordFns = LocalWordLookup.current
+    var wordLookup by remember { mutableStateOf(false) }
+    if (wordLookup && wordFns != null) WordLookupDialog(
+        m.source, m.fromLang, m.translation, m.toLang, wordFns.lookup, wordFns.speak, onDismiss = { wordLookup = false },
+    )
     val clipboard = LocalClipboardManager.current
     val haptics = rememberHaptics()
     // 长文字稍微缩小字号、放宽行距，一屏能看完整句，不用来回滑
@@ -2377,6 +2392,10 @@ private fun Bubble(
             if (canShow) DropdownMenuItem(
                 text = { FitText(tr("全屏给对方看")) }, leadingIcon = { Icon(Icons.Filled.Fullscreen, null) },
                 onClick = { menu = false; onShowCard(m) },
+            )
+            if (wordFns != null && status == "DONE" && m.translation.isNotBlank() && !problem) DropdownMenuItem(
+                text = { FitText(tr("查词义")) }, leadingIcon = { Icon(Icons.Filled.Search, null) },
+                onClick = { menu = false; wordLookup = true },
             )
             val onRetranslate = LocalRetranslate.current
             if (onRetranslate != null && status == "DONE" && m.source.isNotBlank() && m.translation.isNotBlank()) DropdownMenuItem(

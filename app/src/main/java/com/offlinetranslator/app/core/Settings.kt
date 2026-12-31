@@ -306,7 +306,15 @@ class Settings(context: Context) {
         get() = prefs.getInt("speakWho", SPEAK_BOTH).let { if (it in SPEAK_BOTH..SPEAK_MINE) it else SPEAK_BOTH }
         set(v) = prefs.edit().putInt("speakWho", v).apply()
 
-    /** 译文下面附读音（12-31 第 8 条）：我说的话译成中/韩/泰/老挝/俄/印地文时，下面用拉丁字母写出怎么念。默认关 */
+    /**
+     * 场景模式（12-31 第 9 条）：""＝日常（默认，和以前一样）；选了场景，常用句直接打开那个场景，
+     * 场景术语按这个场景给（比如“交通出行”时 gate 直接译“登机口”）。值和常用句的场景编号一致。
+     */
+    var sceneMode: String
+        get() = prefs.getString("sceneMode", "")?.takeIf { it in SCENES } ?: ""
+        set(v) = prefs.edit().putString("sceneMode", v).apply()
+
+    /** 译文下面附读音（12-31 第 8 条）：我说的话译成中/日/韩/泰/老挝/俄/印地文时，下面用拉丁字母写出怎么念。默认关 */
     var showRomanize: Boolean
         get() = prefs.getBoolean("showRomanize", false)
         set(v) = prefs.edit().putBoolean("showRomanize", v).apply()
@@ -808,6 +816,8 @@ class Settings(context: Context) {
         )
         val RESETTABLE_PREFIXES = listOf("mtModelUrl_")
         val VOICE_CHOICES = setOf("", "f", "m")
+        /** 场景模式可选的场景（和常用句场景编号一致） */
+        val SCENES = listOf("", "food", "hotel", "transit", "shop", "medical", "work", "date")
         /** 备份时另外带上的：语言选择 */
         val BACKUP_EXTRA_KEYS = setOf("myLang", "partnerLang", "commonLangs", "uiLang", "enIndianAccent", "commonEnIndian", "providerId")
 

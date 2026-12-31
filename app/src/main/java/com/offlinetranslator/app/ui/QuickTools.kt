@@ -271,7 +271,12 @@ internal fun PhrasebookDialog(
         // M6：记录页上了锁、还没解锁时，记录里的收藏也不在常用句里露出来
         value = if (com.offlinetranslator.app.core.IntimatePrivacy.historyHidden) emptyList() else runCatching { history.favorites() }.getOrDefault(emptyList())
     }
-    var tab by remember { mutableStateOf(if (favs.isNotEmpty()) TAB_FAV else cats.firstOrNull()?.id.orEmpty()) }
+    // 场景模式（12-31）选了场景：常用句直接打开那个场景
+    val scene = remember { com.offlinetranslator.app.core.Settings(context).sceneMode }
+    var tab by remember {
+        mutableStateOf(cats.firstOrNull { scene.isNotEmpty() && it.id == scene }?.id
+            ?: if (favs.isNotEmpty()) TAB_FAV else cats.firstOrNull()?.id.orEmpty())
+    }
     var query by remember { mutableStateOf("") }
 
     if (adding) AddPhraseDialog(

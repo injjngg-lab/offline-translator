@@ -34,6 +34,7 @@ class TranslatorApp : Application() {
         com.offlinetranslator.app.core.FxRates.enabled = settings.showPriceCny
         com.offlinetranslator.app.core.Romanize.init { assets.open(it) }
         com.offlinetranslator.app.core.Romanize.enabled = settings.showRomanize
+        com.offlinetranslator.app.mt.SceneTerms.forcedContexts = com.offlinetranslator.app.mt.SceneTerms.contextsForScene(settings.sceneMode)
         // 界面语言（R57）：要在任何界面文字生成之前定下来
         com.offlinetranslator.app.i18n.UiLocale.applyAtStartup(this, settings)
         // R54：默认界面是两个按钮按住说话；连续对话是点开才用的模式，每次冷启动回到默认
