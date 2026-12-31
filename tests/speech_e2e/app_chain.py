@@ -501,12 +501,14 @@ def build_lid(d: Path, threads=4):
 _split = set()   # 太长要切开认的识别器（build_recognizer 里登记，App: SherpaEngine.split）
 
 
-def split_pieces(x, step=SR // 10, max_len=16 * SR, min_cut=10 * SR):
-    """AsrSplit.pieces：越南语一次听 18 秒以上偶尔漏掉前半段 → 切成每片不超过 16 秒，切口选 10～16 秒之间最安静的 0.1 秒正中"""
+def split_pieces(x, step=SR // 10, max_len=16 * SR, min_cut=10 * SR, min_tail=SR):
+    """AsrSplit.pieces：越南语一次听 18 秒以上偶尔漏掉前半段 → 切成每片不超过 16 秒，切口选 10～16 秒之间最安静的 0.1 秒正中；
+    切口后面至少还剩 1 秒（AsrSplit.MIN_TAIL，D-001DN：原来 17.0x 秒的段会切出零点几秒的尾巴，Zipformer 报错）"""
     import numpy as np
     out, a = [], 0
     while len(x) - a > max_len:
-        e = [float((np.asarray(x[f:f + step], dtype=np.float64) ** 2).sum()) for f in range(a + min_cut, a + max_len - step + 1, step)]
+        last = min(a + max_len - step, len(x) - min_tail - step)
+        e = [float((np.asarray(x[f:f + step], dtype=np.float64) ** 2).sum()) for f in range(a + min_cut, last + 1, step)]
         cut = a + min_cut + int(np.argmin(e)) * step + step // 2
         out.append((a, cut))
         a = cut

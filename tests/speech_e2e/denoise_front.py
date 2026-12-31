@@ -25,6 +25,9 @@
     m5   = 降噪声占 0.5、原声占 0.5（时域混合，原声是送进降噪的那份）
     a30  = 掩码指数 0.30：按短时傅里叶算降噪的等效增益 |Y|/|X|（限 0～1），开 0.30 次方后乘回原声（保留原声相位）
     s15  = 只在放大前整段估的信噪比 < 15 dB 时降噪，否则原样
+    r10  = 只给 vadu 用：降噪声里新找到、原声没检测到的说话段，降噪后还留着至少 −10 dB 能量（和送进降噪的那份比）才补上
+           （第 3 批看到：vadu 越南语“只有噪声时乱出字”44→57～69%——降噪后残留的噪声被当成话；真话降噪后能量大多还在，
+           纯噪声被压掉一大截）。另外补的段不足 0.3 秒一律不补（第 3 批越南语 Zipformer 遇到极短段报错）
 """
 import os
 import re
@@ -47,17 +50,19 @@ def parse(v):
     if v == "base":
         return None
     parts = v.split(".")
-    cfg = dict(model=parts[0], order=parts[1], mix=None, alpha=None, snr=None)
+    cfg = dict(model=parts[0], order=parts[1], mix=None, alpha=None, snr=None, keep_db=None)
     assert cfg["model"] in DENOISERS, v
     assert cfg["order"] in ("dnag", "agdn", "ndag", "vadn", "vadu"), v
     for p in parts[2:]:
-        m = re.fullmatch(r"([mas])(\d+)", p)
+        m = re.fullmatch(r"([masr])(\d+)", p)
         assert m, v
         k, n = m.group(1), int(m.group(2))
         if k == "m":
             cfg["mix"] = n / 10
         elif k == "a":
             cfg["alpha"] = n / 100
+        elif k == "r":
+            cfg["keep_db"] = -float(n)
         else:
             cfg["snr"] = float(n)
     return cfg
@@ -148,6 +153,8 @@ def apply(x, v, models: Path, ac, threads=2):
     if cfg["order"] in ("vadn", "vadu"):   # 说话检测看全量降噪声；识别看原声（或下面的轻度版本）
         info["vad_union"] = cfg["order"] == "vadu"
         info["vad_y"] = np.clip(y, -1.0, 1.0).astype(np.float32)
+        info["vad_xn"] = np.asarray(xin, dtype=np.float32)
+        info["vad_keep_db"] = cfg["keep_db"]
         if cfg["alpha"] is None and cfg["mix"] is None:
             info["dn_ms"] = round((time.time() - t0) * 1000)
             return np.asarray(x, dtype=np.float32), info
@@ -157,6 +164,30 @@ def apply(x, v, models: Path, ac, threads=2):
         y = (cfg["mix"] * y + (1 - cfg["mix"]) * xin).astype(np.float32)
     info["dn_ms"] = round((time.time() - t0) * 1000)
     return np.clip(y, -1.0, 1.0).astype(np.float32), info
+
+
+EXTRA_MIN = int(0.3 * SR)
+
+
+def extra_spans(sp0, spy, xn, y, keep_db=None):
+    """vadu：降噪声里找到的段，和原声的段有重叠的照收（并集时合进去）；不重叠的（原声完全没检测到）要不短于 0.3 秒，
+    且给了 keep_db 时降噪后能量 ≥ 送进降噪那份的 keep_db 分贝才收。返回 (留下的段, 丢掉的段数)"""
+    out, drop = [], 0
+    for a, b in spy:
+        if any(a < e and s < b for s, e in sp0):
+            out.append((a, b))
+            continue
+        if b - a < EXTRA_MIN:
+            drop += 1
+            continue
+        if keep_db is not None:
+            ex = float(np.sqrt(np.mean(np.square(xn[a:b], dtype=np.float64))) + 1e-9)
+            ey = float(np.sqrt(np.mean(np.square(y[a:b], dtype=np.float64))) + 1e-9)
+            if 20 * np.log10(ey / ex) < keep_db:
+                drop += 1
+                continue
+        out.append((a, b))
+    return out, drop
 
 
 def union_spans(a, b):
