@@ -291,7 +291,7 @@ private fun HistoryListPage(
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, tr("更多")) }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text(tr("清空全部"), color = AppColors.Danger) },
+                            text = { FitText(tr("清空全部"), color = AppColors.Danger) },
                             leadingIcon = { Icon(Icons.Filled.DeleteSweep, null, tint = AppColors.Danger) },
                             onClick = { menuOpen = false; confirmClear = true },
                         )
@@ -493,12 +493,12 @@ private fun SessionCard(
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
-                text = { Text(tr("分享")) },
+                text = { FitText(tr("分享")) },
                 leadingIcon = { Icon(Icons.Filled.Share, null) },
                 onClick = { menu = false; onShare() },
             )
             DropdownMenuItem(
-                text = { Text(tr("删除"), color = AppColors.Danger) },
+                text = { FitText(tr("删除"), color = AppColors.Danger) },
                 leadingIcon = { Icon(Icons.Filled.Delete, null, tint = AppColors.Danger) },
                 onClick = { menu = false; onDelete() },
             )
@@ -619,12 +619,12 @@ private fun SessionDetailPage(
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, tr("更多")) }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text(tr("以 Markdown 分享")) },
+                            text = { FitText(tr("以 Markdown 分享")) },
                             leadingIcon = { Icon(Icons.Filled.Share, null) },
                             onClick = { menuOpen = false; HistoryShare.share(context, s, markdown = true) },
                         )
                         DropdownMenuItem(
-                            text = { Text(tr("复制全文")) },
+                            text = { FitText(tr("复制全文")) },
                             leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                             onClick = {
                                 menuOpen = false
@@ -634,7 +634,7 @@ private fun SessionDetailPage(
                         )
                         HorizontalDivider()
                         DropdownMenuItem(
-                            text = { Text(tr("删除对话"), color = AppColors.Danger) },
+                            text = { FitText(tr("删除对话"), color = AppColors.Danger) },
                             leadingIcon = { Icon(Icons.Filled.Delete, null, tint = AppColors.Danger) },
                             onClick = { menuOpen = false; confirmDelete = true },
                         )
@@ -842,17 +842,17 @@ private fun UtteranceCard(
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
-                    text = { Text(tr("复制译文")) },
+                    text = { FitText(tr("复制译文")) },
                     leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                     onClick = { menu = false; onCopy(u.dstText, tr("译文")) },
                 )
                 DropdownMenuItem(
-                    text = { Text(tr("复制原文")) },
+                    text = { FitText(tr("复制原文")) },
                     leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                     onClick = { menu = false; onCopy(u.srcText, tr("原文")) },
                 )
                 DropdownMenuItem(
-                    text = { Text(if (u.favorite) tr("取消收藏") else tr("收藏")) },
+                    text = { FitText(if (u.favorite) tr("取消收藏") else tr("收藏")) },
                     leadingIcon = {
                         Icon(
                             if (u.favorite) Icons.Filled.StarBorder else Icons.Filled.Star,
@@ -864,7 +864,7 @@ private fun UtteranceCard(
                 )
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text(tr("删除"), color = AppColors.Danger) },
+                    text = { FitText(tr("删除"), color = AppColors.Danger) },
                     leadingIcon = { Icon(Icons.Filled.Delete, null, tint = AppColors.Danger) },
                     onClick = { menu = false; onDelete() },
                 )

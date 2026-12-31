@@ -21,6 +21,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -113,6 +114,8 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -1380,6 +1383,9 @@ fun SettingsScreen(
     }
 
     if (uiLangMenu) {
+        // 12-31 用户：“这个界面语言不全，而且很丑”→ App 支持的语言全列上；一行一种：
+        // 左边用该语言自己的写法（看不懂当前界面的人也找得到），右边小字是当前界面语言里的叫法，
+        // 选中的整行浅色高亮 + 对勾；对勾位固定留着，没选中的行文字也对得齐。列表太长就在框里滚动。
         AlertDialog(
             onDismissRequest = { uiLangMenu = false },
             containerColor = AppColors.Surface,
@@ -1387,24 +1393,43 @@ fun SettingsScreen(
             textContentColor = AppColors.Text,
             title = { Text(tr("界面语言")) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    L10n.SUPPORTED.forEach { l ->
+                val listState = androidx.compose.foundation.lazy.rememberLazyListState(
+                    initialFirstVisibleItemIndex = (L10n.SUPPORTED.indexOf(L10n.lang) - 3).coerceAtLeast(0),
+                )
+                androidx.compose.foundation.lazy.LazyColumn(
+                    Modifier.fillMaxWidth().heightIn(max = 440.dp),
+                    state = listState,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    items(L10n.SUPPORTED.size) { i ->
+                        val l = L10n.SUPPORTED[i]
                         val sel = l == L10n.lang
                         Row(
-                            Modifier.fillMaxWidth().clickable {
-                                uiLangMenu = false
-                                if (l != L10n.lang) UiLocale.change(context, s, l)
-                            }.heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                            Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (sel) AppColors.Primary.copy(alpha = 0.14f) else Color.Transparent)
+                                .clickable {
+                                    uiLangMenu = false
+                                    if (l != L10n.lang) UiLocale.change(context, s, l)
+                                }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(Modifier.weight(1f)) {
-                                // 用该语言自己的写法，看不懂当前界面的人也能找到自己的语言
-                                Text(l.nativeName, color = if (sel) AppColors.Primary else AppColors.Text, fontSize = AppType.source)
-                                if (l.nativeName != l.label) {
-                                    Text(l.label, color = AppColors.TextDim, fontSize = AppType.caption)
-                                }
+                            FitText(
+                                l.nativeName, Modifier.weight(1f),
+                                color = if (sel) AppColors.Primary else AppColors.Text,
+                                fontSize = AppType.body, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                            )
+                            if (l.label != l.nativeName) {
+                                Spacer(Modifier.width(8.dp))
+                                FitText(
+                                    l.label, Modifier.widthIn(max = 120.dp),
+                                    color = AppColors.TextDim, fontSize = AppType.caption, textAlign = TextAlign.End,
+                                )
                             }
-                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                            Box(Modifier.padding(start = 8.dp).size(22.dp), contentAlignment = Alignment.Center) {
+                                if (sel) Icon(Icons.Outlined.Check, tr("已选择"), Modifier.size(20.dp), tint = AppColors.Primary)
+                            }
                         }
                     }
                 }

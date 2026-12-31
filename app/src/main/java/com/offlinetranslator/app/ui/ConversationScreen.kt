@@ -946,49 +946,49 @@ private fun ControlBar(
                             // 拍照翻译已经在顶栏上时菜单里不再重复
                             // 顶栏放不下的按钮放在菜单最上面
                             if (!listenOn && BarItem.MODE !in shown) DropdownMenuItem(
-                                text = { Text(if (autoOn) tr("按住说话") else tr("连续对话")) },
+                                text = { FitText(if (autoOn) tr("按住说话") else tr("连续对话")) },
                                 leadingIcon = { Icon(if (autoOn) Icons.Filled.TouchApp else Icons.Filled.AutoAwesome, null) },
                                 onClick = { menu = false; onAuto(!autoOn) })
                             if (!listenOn && BarItem.FLIP !in shown) DropdownMenuItem(
-                                text = { Text(if (flip) tr("自己用") else tr("面对面")) },
+                                text = { FitText(if (flip) tr("自己用") else tr("面对面")) },
                                 leadingIcon = { Icon(if (flip) Icons.Filled.Person else Icons.Filled.People, null) },
                                 onClick = { menu = false; onFlip() })
                             if (BarItem.LISTEN !in shown) DropdownMenuItem(
-                                text = { Text(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
+                                text = { FitText(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
                                 onClick = { menu = false; onListen(!listenOn) })
                             if (BarItem.NOISY !in shown) DropdownMenuItem(
-                                text = { Text(if (noisyOn) tr("嘈杂环境：开") else tr("嘈杂环境：关")) },
+                                text = { FitText(if (noisyOn) tr("嘈杂环境：开") else tr("嘈杂环境：关")) },
                                 leadingIcon = { Icon(if (noisyOn) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff, null) },
                                 onClick = { menu = false; onNoisy() })
-                            if (BarItem.HISTORY !in shown) DropdownMenuItem(text = { Text(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
+                            if (BarItem.HISTORY !in shown) DropdownMenuItem(text = { FitText(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
                                 onClick = { menu = false; onOpenHistory() })
-                            if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { Text(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
+                            if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { FitText(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
                                 onClick = { menu = false; onOpenPhoto() })
-                            if (BarItem.FILE !in shown) DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
+                            if (BarItem.FILE !in shown) DropdownMenuItem(text = { FitText(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
                                 onClick = { menu = false; onOpenFile() })
-                            if (BarItem.SUMMARY !in shown) DropdownMenuItem(text = { Text(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
+                            if (BarItem.SUMMARY !in shown) DropdownMenuItem(text = { FitText(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
                                 onClick = { menu = false; onSummary() })
-                            if (BarItem.PAIR !in shown) DropdownMenuItem(text = { Text(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
+                            if (BarItem.PAIR !in shown) DropdownMenuItem(text = { FitText(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
                                 onClick = { menu = false; onPair() })
-                            if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { Text(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                            if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { FitText(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
                                 onClick = { menu = false; onOpenCaption() })
                             HorizontalDivider(color = AppColors.SurfaceHigh)
-                            DropdownMenuItem(text = { Text(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                            DropdownMenuItem(text = { FitText(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
                                 onClick = { menu = false; onClear() })
                             HorizontalDivider(color = AppColors.SurfaceHigh)
-                            DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
+                            DropdownMenuItem(text = { FitText(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
                                 onClick = { menu = false; onOpenModels() })
                             // 当前翻译方式（只是提示）；按现在实际走哪条路显示：开关开着但没填密钥、没网时其实是离线；点它直接到“联网增强”
                             val onlineNow = remember { online() }
                             DropdownMenuItem(
-                                text = { Text(if (onlineNow) tr("翻译方式：联网优先") else tr("翻译方式：离线"), color = AppColors.TextDim, fontSize = AppType.body) },
+                                text = { FitText(if (onlineNow) tr("翻译方式：联网优先") else tr("翻译方式：离线"), color = AppColors.TextDim, fontSize = AppType.body) },
                                 leadingIcon = {
                                     Icon(if (onlineNow) Icons.Filled.Cloud else Icons.Filled.CloudOff, null, tint = AppColors.TextDim)
                                 },
                                 onClick = { menu = false; onOpenOnline() },
                             )
                             // 用户 12-28：设置放最后一项；“自定义顶栏按钮”只留在设置→显示里，菜单里不再放
-                            if (BarItem.SETTINGS !in shown) DropdownMenuItem(text = { Text(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
+                            if (BarItem.SETTINGS !in shown) DropdownMenuItem(text = { FitText(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
                                 onClick = { menu = false; onOpenSettings() })
                         }
                     }
@@ -1091,7 +1091,7 @@ private fun LangHalf(
             if (onManageLangs != null) {
                 androidx.compose.material3.HorizontalDivider(color = AppColors.SurfaceHigh)
                 DropdownMenuItem(
-                    text = { Text(tr("管理语言…"), color = AppColors.Primary) },
+                    text = { FitText(tr("管理语言…"), color = AppColors.Primary) },
                     leadingIcon = { Icon(Icons.Filled.Add, null, tint = AppColors.Primary) },
                     onClick = { open = false; onManageLangs() },
                 )
@@ -2339,29 +2339,29 @@ private fun Bubble(
         // 长按菜单：复制译文 / 复制原文 / 重播 / 全屏给对方看
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             if (m.translation.isNotBlank() && !problem) DropdownMenuItem(
-                text = { Text(tr("复制译文")) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
+                text = { FitText(tr("复制译文")) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                 onClick = { menu = false; clipboard.setText(AnnotatedString(shownTranslation)) },
             )
             if (m.source.isNotBlank() && !problem) DropdownMenuItem(
-                text = { Text(tr("复制原文")) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
+                text = { FitText(tr("复制原文")) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                 onClick = { menu = false; clipboard.setText(AnnotatedString(m.source)) },
             )
             if (canReplay) DropdownMenuItem(
-                text = { Text(tr("重播译文")) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, null) },
+                text = { FitText(tr("重播译文")) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, null) },
                 onClick = { menu = false; onReplay(m) },
             )
             if (canShow) DropdownMenuItem(
-                text = { Text(tr("全屏给对方看")) }, leadingIcon = { Icon(Icons.Filled.Fullscreen, null) },
+                text = { FitText(tr("全屏给对方看")) }, leadingIcon = { Icon(Icons.Filled.Fullscreen, null) },
                 onClick = { menu = false; onShowCard(m) },
             )
             val onRetranslate = LocalRetranslate.current
             if (onRetranslate != null && status == "DONE" && m.source.isNotBlank() && m.translation.isNotBlank()) DropdownMenuItem(
-                text = { Text(tr("换个译法")) }, leadingIcon = { Icon(Icons.Filled.Refresh, null) },
+                text = { FitText(tr("换个译法")) }, leadingIcon = { Icon(Icons.Filled.Refresh, null) },
                 onClick = { menu = false; onRetranslate(m) },
             )
             val onEdit = LocalEditSource.current
             if (onEdit != null && status == "DONE" && m.source.isNotBlank()) DropdownMenuItem(
-                text = { Text(tr("改原文（人名等）")) }, leadingIcon = { Icon(Icons.Filled.Edit, null) },
+                text = { FitText(tr("改原文（人名等）")) }, leadingIcon = { Icon(Icons.Filled.Edit, null) },
                 onClick = { menu = false; onEdit(m) },
             )
             // 旁听区分说话人分错了：改成别的说话人（后面的话按改过的声音来分）
@@ -2369,14 +2369,14 @@ private fun Bubble(
             val cur = m.speaker
             if (spk != null && cur != null && !problem) {
                 for (n in 0 until spk.maxSpeakers) if (n != cur) DropdownMenuItem(
-                    text = { Text(tr("改成说话人 {0}", n + 1)) },
+                    text = { FitText(tr("改成说话人 {0}", n + 1)) },
                     leadingIcon = { Icon(Icons.Filled.RecordVoiceOver, null, tint = speakerColor(n)) },
                     onClick = { menu = false; spk.onSet(m, n) },
                 )
             }
             // 诊断（R115）：标一下这句哪里不对，上传诊断数据时带上，分析时能对上是哪一句
             if (status == "DONE" && !problem) DropdownMenuItem(
-                text = { Text(tr("这句有问题…")) }, leadingIcon = { Icon(Icons.Filled.Flag, null) },
+                text = { FitText(tr("这句有问题…")) }, leadingIcon = { Icon(Icons.Filled.Flag, null) },
                 onClick = { menu = false; flagMenu = true },
             )
         }
@@ -2385,7 +2385,7 @@ private fun Bubble(
             val noted = tr("记下了，上传诊断数据时会一起带上")
             val onReportBad = LocalReportBad.current
             for ((type, label) in listOf("asr" to tr("识别错了"), "mt" to tr("翻译错了"), "missed" to tr("漏了话"), "slow" to tr("太慢了"))) DropdownMenuItem(
-                text = { Text(label) },
+                text = { FitText(label) },
                 onClick = {
                     flagMenu = false
                     // “翻译错了”走原来“这句译错了”那条记录（第二轮排查 E4：带当时用的模型，可直接转回归用例，自己会提示）；其余三类记 flag 行

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Offline Talk Translator</string>
+    <string name="widget_description">I-tap para magsimula ng usapan, mag-type para isalin, o buksan ang mga parirala</string>
+    <string name="tile_label">Magsalin ng usapan</string>
+    <string name="process_text_label">Isalin offline</string>
+    <string name="shortcut_listen">Simulan ang usapan</string>
+    <string name="shortcut_listen_long">Buksan at makinig agad</string>
+    <string name="shortcut_type">Mag-type</string>
+    <string name="shortcut_type_long">Mag-type o mag-paste para isalin</string>
+    <string name="shortcut_phrases">Mga parirala</string>
+    <string name="shortcut_phrases_long">Buksan ang mga parirala</string>
+    <string name="widget_listen">Magsalita</string>
+    <string name="widget_type">Mag-type</string>
+    <string name="share_av_label">Isalin ang audio/video</string>
+</resources>

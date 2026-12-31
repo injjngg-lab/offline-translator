@@ -122,12 +122,12 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("更多")) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
-                            text = { Text(tr("复制全文")) },
+                            text = { FitText(tr("复制全文")) },
                             leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                             onClick = { menu = false; clipboard.setText(AnnotatedString(exportText(r))) },
                         )
                         if (audioMs > 0) DropdownMenuItem(
-                            text = { Text(tr("重新生成")) },
+                            text = { FitText(tr("重新生成")) },
                             leadingIcon = { Icon(Icons.Filled.Refresh, null) },
                             onClick = { menu = false; start() },
                         )
@@ -190,12 +190,12 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
                                 SpeakerChip(sp?.let(::refinedName).orEmpty(), sp?.let { speakerColor(it) } ?: AppColors.TextDim) { reassign = i }
                                 DropdownMenu(expanded = reassign == i, onDismissRequest = { reassign = null }) {
                                     r.speakers.filter { it.id != l.speaker }.forEach { o ->
-                                        DropdownMenuItem(text = { Text(tr("改成 {0}", refinedName(o))) }, onClick = {
+                                        DropdownMenuItem(text = { FitText(tr("改成 {0}", refinedName(o))) }, onClick = {
                                             reassign = null
                                             refined.save(r.copy(lines = r.lines.mapIndexed { k, x -> if (k == i) x.copy(speaker = o.id) else x }))
                                         })
                                     }
-                                    DropdownMenuItem(text = { Text(tr("改成新的说话人")) }, onClick = {
+                                    DropdownMenuItem(text = { FitText(tr("改成新的说话人")) }, onClick = {
                                         reassign = null
                                         val id = (r.speakers.maxOfOrNull { it.id } ?: -1) + 1
                                         val n = (r.speakers.maxOfOrNull { it.number } ?: 0).coerceAtLeast(r.speakers.size - 1) + 1

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">অফলাইন কথা অনুবাদক</string>
+    <string name="widget_description">চেপে কথোপকথন শুরু, টাইপ করে অনুবাদ বা বাক্যাংশ খুলুন</string>
+    <string name="tile_label">অনুবাদ শুরু</string>
+    <string name="process_text_label">অফলাইনে অনুবাদ</string>
+    <string name="shortcut_listen">কথোপকথন শুরু</string>
+    <string name="shortcut_listen_long">খুলেই শোনা শুরু</string>
+    <string name="shortcut_type">টাইপ করে অনুবাদ</string>
+    <string name="shortcut_type_long">লেখা টাইপ বা পেস্ট করে অনুবাদ</string>
+    <string name="shortcut_phrases">বাক্যাংশ</string>
+    <string name="shortcut_phrases_long">বাক্যাংশ খুলুন</string>
+    <string name="widget_listen">কথা শুরু</string>
+    <string name="widget_type">টাইপ</string>
+    <string name="share_av_label">অডিও/ভিডিও অনুবাদ</string>
+</resources>

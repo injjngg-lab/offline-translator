@@ -101,7 +101,12 @@ enum class Lang(
     val tapToReplayHint: String get() = Langs.of(this).ui.tapToReplayHint
 
     companion object {
-        fun fromCode(code: String?): Lang? = entries.firstOrNull { it.code == code }
+        fun fromCode(code: String?): Lang? = entries.firstOrNull { it.code == code } ?: when (code) {
+            // 安卓/Java 的 Locale 有时给旧代码：印尼语 in、菲律宾语 fil
+            "in" -> ID
+            "fil" -> TL
+            else -> null
+        }
     }
 }
 

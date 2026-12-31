@@ -92,23 +92,25 @@ internal fun MicWithTools(show: Boolean, mic: @Composable () -> Unit) {
     }
 }
 
-/** 轮流模式两个并排按钮下面的一行小入口；界面是英语、越南语等长文字时放不下就换行，不把最后一个挤窄 */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/**
+ * 轮流模式两个并排按钮下面的一行小入口（打字翻译、常用句 + 朗读、嘈杂两个小图标）。
+ * 12-31 用户：“排版都跟中文界面不一致”——以前外语字长放不下就整组换到第二行。现在不管什么界面语言都排成一行，
+ * 和中文一样；字长了胶囊里的字自动缩小（FitText），不换行、不改布局。
+ */
 @Composable
 internal fun ToolRow(extra: (@Composable () -> Unit)? = null) {
     val tools = LocalQuickTools.current
     if (tools == null && extra == null) return
-    androidx.compose.foundation.layout.FlowRow(
+    Row(
         Modifier.fillMaxWidth().padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 两两成组：放得下排成一行；窄屏（或外语长字）放不下时整组换行，排成整齐的两行两个，不会剩一个孤零零掉到下一行
-        if (tools != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ToolChip(Icons.Filled.Keyboard, tr("打字翻译"), tools.onType)
-            ToolChip(Icons.Filled.Bookmarks, tr("常用句"), tools.onPhrases)
+        if (tools != null) {
+            ToolChip(Icons.Filled.Keyboard, tr("打字翻译"), tools.onType, Modifier.weight(1.35f, fill = false))
+            ToolChip(Icons.Filled.Bookmarks, tr("常用句"), tools.onPhrases, Modifier.weight(1f, fill = false))
         }
-        if (extra != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
+        if (extra != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { extra() }
     }
 }
 
@@ -129,16 +131,16 @@ private fun ToolButton(icon: ImageVector, label: String, description: String, on
 }
 
 @Composable
-private fun ToolChip(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun ToolChip(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh)
+        modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, Modifier.size(16.dp), tint = AppColors.TextDim)
         Spacer(Modifier.width(6.dp))
-        Text(label, fontSize = AppType.caption, color = AppColors.TextDim)
+        FitText(label, fontSize = AppType.caption, color = AppColors.TextDim)
     }
 }
 

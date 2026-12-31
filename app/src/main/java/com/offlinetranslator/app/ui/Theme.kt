@@ -134,7 +134,10 @@ private fun schemeOf(p: Palette) = if (p.dark) darkColorScheme(
 @Composable
 fun AppTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val p = if (dark) DarkPalette else LightPalette
-    CompositionLocalProvider(LocalPalette provides p) {
+    // 界面语言是阿拉伯/波斯/乌尔都语时整页右到左排版（文字、图标、返回箭头都镜像），和系统应用一样
+    val dir = if (com.offlinetranslator.app.i18n.L10n.rtl) androidx.compose.ui.unit.LayoutDirection.Rtl
+              else androidx.compose.ui.unit.LayoutDirection.Ltr
+    CompositionLocalProvider(LocalPalette provides p, androidx.compose.ui.platform.LocalLayoutDirection provides dir) {
         MaterialTheme(colorScheme = schemeOf(p), content = content)
     }
 }

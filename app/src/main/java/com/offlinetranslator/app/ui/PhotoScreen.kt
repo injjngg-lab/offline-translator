@@ -334,7 +334,7 @@ private fun LangPicker(lang: Lang, label: String, onPick: (Lang) -> Unit) {
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Lang.entries.forEach { l ->
                 DropdownMenuItem(
-                    text = { Text(l.label) },
+                    text = { FitText(l.label) },
                     onClick = { open = false; onPick(l) },
                     trailingIcon = { if (l == lang) Icon(Icons.Filled.Check, tr("已选"), tint = AppColors.Primary) },
                 )
