@@ -335,8 +335,11 @@ class LayoutSweepDeviceTest {
     }
 
     private fun page(c: Config, name: String, go: () -> Unit) {
+        val t0 = System.currentTimeMillis()
         try {
             go(); shot(c, name); check(c, name)
+            // 每页用时记进日志：某页一直排版停不下来（等空闲要一分钟才超时）时，能看出是哪页
+            android.util.Log.i("OnDeviceTest", "PAGE ${c.name} $name ${System.currentTimeMillis() - t0} ms")
         } catch (e: Throwable) {
             note(c, name, "没打开", (e.message ?: e.toString()).take(160), true)
             report.append(e.stackTraceToString().lines().take(25).joinToString("\n", postfix = "\n") { "    $it" })

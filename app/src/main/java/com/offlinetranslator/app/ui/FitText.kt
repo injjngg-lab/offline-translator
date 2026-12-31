@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.isSpecified
  * 缩到底还放不下才用省略号。还没量好之前不画，避免第一帧先画大字再变小的闪动。
  * 能给的最大宽度变了（转屏、分屏）重新从原字号量起。注意按“外面给的最大宽度”判断，不能按自己量出来的宽度：
  * 字缩小后自己会变窄，按自己的宽度重来会在大小之间来回跳、页面永远不停（12-31 逐页截图测试因此卡住）。
+ * 无限宽的那次（量内容宽度时）不算，否则在“无限宽/实际宽”之间来回改，同样停不下来。
  */
 @Composable
 fun FitText(
@@ -47,7 +48,8 @@ fun FitText(
     Text(
         text,
         modifier.layout { m, c ->
-            if (c.maxWidth != width) width = c.maxWidth
+            // 量“最小/最大内容宽度”（菜单、对话框按钮那种按最宽一项定宽的）时给的是无限宽，不能算数，否则来回改。
+            if (c.hasBoundedWidth && c.maxWidth != width) width = c.maxWidth
             val p = m.measure(c)
             layout(p.width, p.height) { p.place(0, 0) }
         }.drawWithContent { if (ready) drawContent() },
