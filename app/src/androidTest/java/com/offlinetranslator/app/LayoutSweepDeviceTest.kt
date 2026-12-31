@@ -306,7 +306,12 @@ class LayoutSweepDeviceTest {
 
     private fun inVerticalScroll(n: SemanticsNode): Boolean {
         var p = n.parent
-        while (p != null) { if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null) return true; p = p.parent }
+        // 左右滑的一排（常用句分类）露出几个随字长变，也不比
+        while (p != null) {
+            if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null) return true
+            if (p.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null) return true
+            p = p.parent
+        }
         return false
     }
 
@@ -395,6 +400,8 @@ class LayoutSweepDeviceTest {
         page(c, "16-self-auto") { open(auto = true, chat = true) }
         page(c, "17-face-empty") { open(flip = true) }
         page(c, "18-face-chat") { open(flip = true, chat = true) }
+        // 每种界面语言进来时这个开关状态要一样，否则“和中文排版比”比的不是同一个页面
+        app.settings.listenDiarize = false
         page(c, "19-listen-empty") { open(listen = true) }
         app.settings.listenDiarize = true
         page(c, "20-listen-chat") { open(listen = true, chat = true) }
