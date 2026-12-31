@@ -22,6 +22,8 @@
           vadu = 原声和降噪声各做一遍说话检测，两边找到的说话区间取并集（重叠的合成一段），识别用原声
                  （第 2 批看到：vadn 耳语 −15～21，但外放 +3～7——降噪后外放的回声/混响被压掉、多切出停顿把句子切碎；
                  并集只补“原声没检测到”的话，不会比原声切得更碎）
+          vado = 说话检测看原声、识别吃降噪声（同 ndag 的降噪）：把“降噪后切段变碎”和“识别模型不吃降噪声”两个原因分开量
+                 （用户 12-31 问直接降噪变差是不是别的原因）
     m5   = 降噪声占 0.5、原声占 0.5（时域混合，原声是送进降噪的那份）
     a30  = 掩码指数 0.30：按短时傅里叶算降噪的等效增益 |Y|/|X|（限 0～1），开 0.30 次方后乘回原声（保留原声相位）
     s15  = 只在放大前整段估的信噪比 < 15 dB 时降噪，否则原样
@@ -52,7 +54,7 @@ def parse(v):
     parts = v.split(".")
     cfg = dict(model=parts[0], order=parts[1], mix=None, alpha=None, snr=None, keep_db=None)
     assert cfg["model"] in DENOISERS, v
-    assert cfg["order"] in ("dnag", "agdn", "ndag", "vadn", "vadu"), v
+    assert cfg["order"] in ("dnag", "agdn", "ndag", "vadn", "vadu", "vado"), v
     for p in parts[2:]:
         m = re.fullmatch(r"([masr])(\d+)", p)
         assert m, v
@@ -145,7 +147,7 @@ def apply(x, v, models: Path, ac, threads=2):
     if cfg["order"] == "agdn":
         xin = ac.low_cut(x) if ac.LOW_CUT else np.asarray(x, np.float32)
         xin = np.asarray(ac.auto_gain(xin), dtype=np.float32)
-    elif cfg["order"] in ("ndag", "vadn", "vadu"):
+    elif cfg["order"] in ("ndag", "vadn", "vadu", "vado"):
         xin = normalize(x)
     else:
         xin = np.asarray(x, dtype=np.float32)
@@ -163,6 +165,9 @@ def apply(x, v, models: Path, ac, threads=2):
     if cfg["mix"] is not None:
         y = (cfg["mix"] * y + (1 - cfg["mix"]) * xin).astype(np.float32)
     info["dn_ms"] = round((time.time() - t0) * 1000)
+    if cfg["order"] == "vado":
+        info["asr_y"] = np.clip(y, -1.0, 1.0).astype(np.float32)
+        return np.asarray(x, dtype=np.float32), info
     return np.clip(y, -1.0, 1.0).astype(np.float32), info
 
 
