@@ -1398,5 +1398,13 @@
  "保存图片": "Lưu ảnh",
  "图片生成失败，请重试": "Không tạo được ảnh, vui lòng thử lại",
  "已保存到相册（图片/OfflineTranslator）": "Đã lưu vào thư viện ảnh (Pictures/OfflineTranslator)",
- "保存失败，可以点“分享”发给自己保存": "Lưu không thành công, hãy bấm \"Chia sẻ\" để gửi cho chính mình"
+ "保存失败，可以点“分享”发给自己保存": "Lưu không thành công, hãy bấm \"Chia sẻ\" để gửi cho chính mình",
+ "拍照译文样式": "Kiểu hiển thị bản dịch trên ảnh",
+ "拍照翻译、实时取景时盖在原图上的译文长什么样": "Bản dịch phủ lên ảnh trông thế nào khi dịch ảnh và dịch qua camera trực tiếp",
+ "醒目": "Nổi bật",
+ "白底黑字": "Chữ đen nền trắng",
+ "贴近原图": "Giống ảnh gốc",
+ "白色底框、黑色字，最清楚，但和原图不搭": "Khung trắng chữ đen, rõ nhất nhưng không hợp với ảnh",
+ "底色、字色照原图，最自然，花哨的底上不太显眼": "Màu nền và màu chữ theo ảnh gốc, tự nhiên nhất nhưng khó thấy trên nền rối",
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Nền theo ảnh nhưng tăng tương phản, chữ đậm có viền mảnh, nhìn là thấy ngay bản dịch"
 }

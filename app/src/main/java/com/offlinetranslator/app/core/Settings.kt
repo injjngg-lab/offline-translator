@@ -575,6 +575,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()
 
+    /**
+     * 拍照/实时取景盖在原图上的译文样式（12-31 用户看了贴原图色的截图“感觉译文不够明显”，同意：默认醒目，另可选白底黑字、贴近原图）：
+     * 0 醒目（原图底色拉开反差 + 粗体 + 细边）、1 白底黑字、2 贴近原图（原图底色、原字色）。
+     */
+    var photoStyle: Int
+        get() = prefs.getInt("photoStyle", 0).coerceIn(0, 2)
+        set(v) = prefs.edit().putInt("photoStyle", v).apply()
+
     /** R71：本机留最近 30 句录音，“上传诊断数据”时一起带上（查听错用）；关掉就不留、已留的删掉 */
     /** R71 第二批：对话页录屏（只录本 App 对话页最近约 3 分钟，开发测试用，上传诊断数据时一起带上）；关掉就不录、已录的删掉 */
     var diagScreenRecord: Boolean

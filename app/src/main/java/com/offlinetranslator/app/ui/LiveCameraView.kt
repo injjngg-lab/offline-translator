@@ -69,7 +69,7 @@ import kotlin.math.max
  * [onCapture]：“拍下来细看”——把最近认字那一帧交给照片模式（已翻过的直接出）。
  */
 @Composable
-fun LiveCameraView(live: LiveSession, onClose: () -> Unit, onCapture: (Bitmap) -> Unit, onSave: () -> Unit = {}, modifier: Modifier = Modifier) {
+fun LiveCameraView(live: LiveSession, style: Int = PhotoStyle.BOLD, onClose: () -> Unit, onCapture: (Bitmap) -> Unit, onSave: () -> Unit = {}, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val previewView = remember {
@@ -132,7 +132,7 @@ fun LiveCameraView(live: LiveSession, onClose: () -> Unit, onCapture: (Bitmap) -
     Column(modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             AndroidView({ previewView }, Modifier.fillMaxSize())
-            LiveOverlay(live)
+            LiveOverlay(live, style)
             // 状态提示：在晃 / 正在找字 / 没模型 / 发热放慢
             val hint = when {
                 live.noModel -> tr("识别{0}文字需要先下载模型", live.photo.from.label)
@@ -183,14 +183,14 @@ private fun upright(b: Bitmap, rot: Int): Bitmap {
  * 定住时直接画那一帧（字和框完全对齐）。和照片模式一样：转正坐标里画白底、相邻框从中间切开、缩字放不下截断。
  */
 @Composable
-private fun LiveOverlay(live: LiveSession) {
+private fun LiveOverlay(live: LiveSession, style: Int) {
     val f = live.frame ?: return
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val blocks = live.blocks
     val angle = remember(blocks) { OcrLayout.pageAngle(live.lines.map { it.quad }) }
     val boxes = remember(blocks) { OcrLayout.drawBoxes(OcrLayout.inkBlocks(blocks, live.lines.map { it.quad }, live.lines.map { it.ink })) }
-    val colors = remember(blocks) { blockColors(blocks, live.lines) }
+    val paints = remember(blocks, style) { blockPaints(blocks, live.lines, style) }
     val img = remember(f, live.frozen) { if (live.frozen) f.asImageBitmap() else null }
     val cache = remember(blocks) { HashMap<String, TextLayoutResult>() }
     // 译文跟着画面挪：平移每秒算 10 次，中间用 90 毫秒补齐，不一格一格跳；换了新的一帧直接到位（12-31“晃动乱跳”）
@@ -222,8 +222,7 @@ private fun LiveOverlay(live: LiveSession) {
             }) {
                 val todo = blocks.indices.filter { i -> !blocks[i].price && boxes.getOrNull(i) != null && !live.translations[i].isNullOrBlank() }
                 for (i in todo) {
-                    val r = boxes[i]!!
-                    drawRoundRect(colors[i].first, Offset(r[0], r[1]), Size(max(4f, r[2] - r[0]), max(4f, r[3] - r[1])), CornerRadius(3f, 3f))
+                    drawBoxBg(boxes[i]!!, paints[i], density.density / s)
                 }
                 for (i in todo) {
                     val r = boxes[i]!!
@@ -231,10 +230,10 @@ private fun LiveOverlay(live: LiveSession) {
                     val w = max(4f, r[2] - r[0])
                     val h = max(4f, r[3] - r[1])
                     val minPx = 9f * density.density * density.fontScale / s
-                    val key = "$i\u0000$t\u0000${w.toInt()}x${h.toInt()}"
-                    val layout = cache.getOrPut(key) { fitText(measurer, t, w, h, blocks[i].lines.size, density.fontScale, density.density, minPx) }
+                    val key = "$i\u0000$t\u0000${w.toInt()}x${h.toInt()}\u0000${paints[i].bold}"
+                    val layout = cache.getOrPut(key) { fitText(measurer, t, w, h, blocks[i].lines.size, density.fontScale, density.density, minPx, paints[i].bold) }
                     clipRect(r[0], r[1], r[0] + w, r[1] + h) {
-                        drawText(layout, color = colors[i].second, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (h - layout.size.height) / 2)))
+                        drawText(layout, color = paints[i].fg, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (h - layout.size.height) / 2)))
                     }
                 }
             }

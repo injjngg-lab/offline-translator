@@ -163,7 +163,8 @@ def main():
     tc_pairs = [((128, 128, 128), (120, 120, 120)), ((119, 119, 119), (0, 0, 0)), ((200, 40, 40), (230, 60, 60)), ((245, 240, 230), (220, 30, 30)),
                 ((30, 40, 70), (250, 250, 240)), ((255, 255, 0), (255, 255, 255))]
     tc_pairs += [(tuple(int(v) for v in rng.integers(0, 256, 3)), tuple(int(v) for v in rng.integers(0, 256, 3))) for _ in range(40)]
-    out = {"ink_color": [{"bg": list(b), "fg": list(f), "out": list(E.ink_text_color(b, f))} for b, f in tc_pairs], "ink_fit": ink, "skip": skip_case, "in_target": [{"text": t, "from": s_, "to": d, "out": layout.in_target(t, s_, d)} for t, s_, d in targets],
+    out = {"ink_color": [{"bg": list(b), "fg": list(f), "out": list(E.ink_text_color(b, f))} for b, f in tc_pairs],
+           "ink_bold": [{"bg": list(b), "fg": list(f), "out": [list(x) for x in E.ink_bold_colors(b, f)]} for b, f in tc_pairs], "ink_fit": ink, "skip": skip_case, "in_target": [{"text": t, "from": s_, "to": d, "out": layout.in_target(t, s_, d)} for t, s_, d in targets],
            "rtl": [{"in": t, "out": E.rtl_logical(t)} for t in rtl], "post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes + fixes_ja], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
            "price": [{"in": s, "out": layout.is_price(s)} for s in prices], "dbpost": db, "ctc_chars": chars, "ctc": ctc, "flatten": flat}
     with open(OUT, "w", encoding="utf-8") as f:

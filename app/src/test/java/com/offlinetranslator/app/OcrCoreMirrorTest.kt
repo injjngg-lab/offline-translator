@@ -219,4 +219,17 @@ class OcrCoreMirrorTest {
             assertTrue("字色第 $k 组对比度 ${InkFit.ratio(got, rgb(c.getJSONArray("bg")))}", InkFit.ratio(got, rgb(c.getJSONArray("bg"))) >= InkFit.MIN_RATIO)
         }
     }
+
+    @Test
+    fun inkBoldColorsMatchPython() {
+        val cs = exp.getJSONArray("ink_bold")
+        fun rgb(a: JSONArray) = ((if (a.length() > 3) a.getInt(3) else 0xFF) shl 24) or (a.getInt(0) shl 16) or (a.getInt(1) shl 8) or a.getInt(2)
+        for (k in 0 until cs.length()) {
+            val c = cs.getJSONObject(k)
+            val got = InkFit.boldColors(rgb(c.getJSONArray("bg")), rgb(c.getJSONArray("fg")))
+            val o = c.getJSONArray("out")
+            for (j in 0 until 3) assertEquals("醒目第 $k 组第 $j 色", rgb(o.getJSONArray(j)), got[j])
+            assertTrue("醒目第 $k 组对比度 ${InkFit.ratio(got[1], got[0])}", InkFit.ratio(got[1], got[0]) >= InkFit.BOLD_RATIO)
+        }
+    }
 }

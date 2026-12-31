@@ -38,15 +38,16 @@ import kotlin.math.max
 internal object TranslatedImage {
     /** 画好译文的图片（原图大小）。[translations]：块下标 → 译文；[skip]：不盖的块 */
     fun render(src: Bitmap, blocks: List<OcrBlock>, lines: List<OcrLine>, translations: Map<Int, String>, skip: Set<Int>,
-               measurer: TextMeasurer, dens: Density): Bitmap {
+               measurer: TextMeasurer, dens: Density, style: Int, dropFrags: Boolean = true): Bitmap {
         val w = src.width
         val h = src.height
         val out = ImageBitmap(w, h, ImageBitmapConfig.Argb8888)
         val canvas = androidx.compose.ui.graphics.Canvas(out)
         val angle = OcrLayout.pageAngle(lines.map { it.quad })
-        val frags = OcrLayout.fragments(blocks)
+        // 照片页不画碎片块；实时取景认字时已经去掉碎片，屏幕上剩下的都画，这里也一样
+        val frags = if (dropFrags) OcrLayout.fragments(blocks) else emptySet()
         val boxes = OcrLayout.drawBoxes(OcrLayout.inkBlocks(blocks, lines.map { it.quad }, lines.map { it.ink }), frags + skip)
-        val colors = blockColors(blocks, lines)
+        val paints = blockPaints(blocks, lines, style)
         // 硬件位图不能画到软件画布上，先拷一份
         val img = (if (src.config == Bitmap.Config.HARDWARE) src.copy(Bitmap.Config.ARGB_8888, false) else src).asImageBitmap()
         // 存下来的图常被放大看：最小字号按图宽的 1/70（2000 像素宽的图约 28 像素）
@@ -56,16 +57,16 @@ internal object TranslatedImage {
             rotate((angle * 180.0 / Math.PI).toFloat(), Offset.Zero) {
                 val todo = blocks.indices.filter { i -> !blocks[i].price && i !in skip && boxes.getOrNull(i) != null && !translations[i].isNullOrBlank() }
                 for (i in todo) {
-                    val r = boxes[i]!!
-                    drawRoundRect(colors[i].first, Offset(r[0], r[1]), Size(max(4f, r[2] - r[0]), max(4f, r[3] - r[1])), CornerRadius(3f, 3f))
+                    // 描边：按图宽约 1/800（和屏幕上 1dp 看起来差不多）
+                    drawBoxBg(boxes[i]!!, paints[i], max(1.5f, w / 800f))
                 }
                 for (i in todo) {
                     val r = boxes[i]!!
                     val bw = max(4f, r[2] - r[0])
                     val bh = max(4f, r[3] - r[1])
-                    val layout = fitText(measurer, translations[i]!!, bw, bh, blocks[i].lines.size, dens.fontScale, dens.density, minPx)
+                    val layout = fitText(measurer, translations[i]!!, bw, bh, blocks[i].lines.size, dens.fontScale, dens.density, minPx, paints[i].bold)
                     clipRect(r[0], r[1], r[0] + bw, r[1] + bh) {
-                        drawText(layout, color = colors[i].second, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (bh - layout.size.height) / 2)))
+                        drawText(layout, color = paints[i].fg, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (bh - layout.size.height) / 2)))
                     }
                 }
             }

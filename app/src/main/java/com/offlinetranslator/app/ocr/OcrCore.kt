@@ -165,6 +165,26 @@ object InkFit {
         ratio(BLACK, bg) >= ratio(WHITE, bg) -> BLACK
         else -> WHITE
     }
+
+    /** 醒目样式底色往远离字色那边推的比例（%）、要求的对比度（网页无障碍 AAA 级 7:1） */
+    const val BOLD_PUSH = 55
+    const val BOLD_RATIO = 7.0
+
+    /**
+     * “醒目”译文样式（12-31 用户看了贴原图色的截图：“感觉译文不够明显”）：底色还是原图的，但往和字相反的方向推 [BOLD_PUSH]%
+     * （白字就把底压深、黑字就把底提亮），字一律纯白/纯黑，再加一圈半透明同字色的细边，一眼看出哪里是译文。
+     * 返回 [底色, 字色, 描边色（40% 不透明）]；底和字对比 ≥ [BOLD_RATIO]（OcrCoreMirrorTest 查）。
+     */
+    fun boldColors(bg: Int, fg: Int): IntArray {
+        val light = relLum(textColor(bg, fg)) > relLum(bg)
+        fun ch(sh: Int): Int {
+            val c = (bg shr sh) and 0xFF
+            return if (light) c * (100 - BOLD_PUSH) / 100 else c + (255 - c) * BOLD_PUSH / 100
+        }
+        val nb = (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+        val nt = if (light) WHITE else BLACK
+        return intArrayOf(nb, nt, (0x66 shl 24) or (nt and 0xFFFFFF))
+    }
 }
 
 object DbPost {

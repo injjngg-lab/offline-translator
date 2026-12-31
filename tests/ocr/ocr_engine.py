@@ -512,3 +512,18 @@ def ink_text_color(bg, fg):
     if ink_ratio(fg, bg) >= INK_MIN_RATIO:
         return tuple(fg)
     return INK_BLACK if ink_ratio(INK_BLACK, bg) >= ink_ratio(INK_WHITE, bg) else INK_WHITE
+
+
+INK_BOLD_PUSH = 55
+INK_BOLD_RATIO = 7.0
+
+
+def ink_bold_colors(bg, fg):
+    """↔ InkFit.boldColors：“醒目”样式，底色往远离字色那边推 55%，字纯白/纯黑，描边=字色 40% 不透明。返回 (底, 字, 描边 rgba)"""
+    light = ink_rel_lum(ink_text_color(bg, fg)) > ink_rel_lum(bg)
+    if light:
+        nb = tuple(int(c) * (100 - INK_BOLD_PUSH) // 100 for c in bg)
+    else:
+        nb = tuple(int(c) + (255 - int(c)) * INK_BOLD_PUSH // 100 for c in bg)
+    nt = INK_WHITE if light else INK_BLACK
+    return nb, tuple(nt), tuple(nt) + (102,)

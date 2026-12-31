@@ -124,16 +124,18 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
     val live = remember { com.offlinetranslator.app.ocr.LiveSession(context.applicationContext, session,
         translateMany = { texts, menu, cb -> session.translateLiveBatch(texts, menu, cb) }) }
     var liveMode by remember { mutableStateOf(false) }
+    // 译文样式（设置→显示→拍照译文样式；进页时读一次）
+    val photoStyle = remember { controller.settings.photoStyle }
     // 保存/分享翻译后的图片（12-31）：在后台按原图大小画好译文
     val exportMeasurer = rememberTextMeasurer()
     val exportDensity = LocalDensity.current
     val uiScope = androidx.compose.runtime.rememberCoroutineScope()
     fun exportImage(src: android.graphics.Bitmap, blocks: List<com.offlinetranslator.app.ocr.OcrBlock>, lines: List<com.offlinetranslator.app.ocr.OcrLine>,
-                    translations: Map<Int, String>, skip: Set<Int>, share: Boolean, text: String?) {
+                    translations: Map<Int, String>, skip: Set<Int>, share: Boolean, text: String?, live: Boolean = false) {
         val ctx = context.applicationContext
         uiScope.launch {
             val bmp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                runCatching { TranslatedImage.render(src, blocks, lines, translations, skip, exportMeasurer, exportDensity) }.getOrNull()
+                runCatching { TranslatedImage.render(src, blocks, lines, translations, skip, exportMeasurer, exportDensity, photoStyle, dropFrags = !live) }.getOrNull()
             }
             if (bmp == null) { session.lastNotice = tr("图片生成失败，请重试"); return@launch }
             if (share) TranslatedImage.share(context, bmp, text)
@@ -269,7 +271,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
 
         val pages = session.pages
         if (liveMode) {
-            com.offlinetranslator.app.ui.LiveCameraView(live, onClose = { liveMode = false; live.unfreeze() }, onCapture = { bmp ->
+            com.offlinetranslator.app.ui.LiveCameraView(live, style = photoStyle, onClose = { liveMode = false; live.unfreeze() }, onCapture = { bmp ->
                 // 拍下来细看：最近认字那一帧交给照片模式（取景时翻过的直接出），回到照片模式
                 session.addBitmap(bmp)
                 current = session.pages.size - 1
@@ -277,7 +279,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
                 live.unfreeze()
             }, onSave = {
                 // 实时取景存当前这一帧（盖好译文的样子）
-                live.frame?.let { f -> exportImage(f, live.blocks, live.lines, live.translations.toMap(), emptySet(), share = false, text = null) }
+                live.frame?.let { f -> exportImage(f, live.blocks, live.lines, live.translations.toMap(), emptySet(), share = false, text = null, live = true) }
             }, modifier = Modifier.weight(1f))
         } else if (pages.isEmpty()) {
             EmptyPhotoState(onShoot = ::shoot, onAlbum = ::fromAlbum, onLive = ::startLive, modifier = Modifier.weight(1f))
@@ -290,7 +292,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
                 if (listMode) {
                     BlockList(page)
                 } else {
-                    OverlayView(page, showOriginal)
+                    OverlayView(page, showOriginal, photoStyle)
                 }
             }
             // 多页缩略图
@@ -480,7 +482,7 @@ private fun BlockList(page: PhotoSession.Page) {
  * 放不下时缩到最小字号再截断加省略号；点任何一块弹出原文和完整译文（合同不丢内容），也可切“对照列表”。
  */
 @Composable
-private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
+private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean, style: Int) {
     val img = remember(page.id) { page.bitmap.asImageBitmap() }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -492,7 +494,7 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
     val frags = remember(page.blocks) { OcrLayout.fragments(page.blocks) }
     // 底框贴着笔画画（不是检测外扩的大框），颜色取原图背景色（12-31 用户“白色底不合适，有点偏大会覆盖”）
     val boxes = remember(page.blocks) { OcrLayout.drawBoxes(OcrLayout.inkBlocks(page.blocks, page.lines.map { it.quad }, page.lines.map { it.ink }), frags + page.skip) }
-    val colors = remember(page.blocks) { blockColors(page.blocks, page.lines) }
+    val paints = remember(page.blocks, style) { blockPaints(page.blocks, page.lines, style) }
     val layoutCache = remember(page.id) { HashMap<String, TextLayoutResult>() }
     Box(Modifier.fillMaxSize()) {
         androidx.compose.foundation.Canvas(
@@ -543,9 +545,8 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
                     // 先画全部白底，再画字：字永远不会被别的白底盖住
                     for (i in todo) {
                         val r = boxes[i]!!
-                        val w = max(4f, r[2] - r[0])
-                        val h = max(4f, r[3] - r[1])
-                        drawRoundRect(colors[i].first, Offset(r[0], r[1]), Size(w, h), CornerRadius(3f, 3f))
+                        // 描边屏幕上约 1dp
+                        drawBoxBg(r, paints[i], density.density / (fit * scale))
                     }
                     for (i in todo) {
                         val r = boxes[i]!!
@@ -554,10 +555,10 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
                         val h = max(4f, r[3] - r[1])
                         // 最小字号：屏幕上约 7sp（按当前缩放换算回原图像素），再小就看不清了
                         val minPx = 7f * density.density * density.fontScale / (fit * scale)
-                        val key = "$i\u0000$tr\u0000${w.toInt()}x${h.toInt()}\u0000${minPx.toInt()}"
-                        val layout = layoutCache.getOrPut(key) { fitText(measurer, tr, w, h, page.blocks[i].lines.size, density.fontScale, density.density, minPx) }
+                        val key = "$i\u0000$tr\u0000${w.toInt()}x${h.toInt()}\u0000${minPx.toInt()}\u0000${paints[i].bold}"
+                        val layout = layoutCache.getOrPut(key) { fitText(measurer, tr, w, h, page.blocks[i].lines.size, density.fontScale, density.density, minPx, paints[i].bold) }
                         clipRect(r[0], r[1], r[0] + w, r[1] + h) {
-                            drawText(layout, color = colors[i].second, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (h - layout.size.height) / 2)))
+                            drawText(layout, color = paints[i].fg, topLeft = Offset(r[0] + 1f, r[1] + max(0f, (h - layout.size.height) / 2)))
                         }
                     }
                 }
@@ -593,15 +594,16 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
  * 找一个字号让译文在 w×h 的框里放得下（像素单位；从“每行一样高”开始往小缩，最小到 minPx）。
  * 到最小还放不下就按框高截断、末尾加省略号（完整译文点框看，或切“对照列表”）。
  */
-internal fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: String, w: Float, h: Float, lines: Int, fontScale: Float, density: Float, minPx: Float): TextLayoutResult {
-    var px = (h / max(1, lines)) * 0.72f
+internal fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: String, w: Float, h: Float, lines: Int, fontScale: Float, density: Float, minPx: Float, bold: Boolean = false): TextLayoutResult {
+    // 醒目样式从更大的字开始（框高已含上下各 12% 边距，0.86 × 行高 1.15 仍不超一行高）
+    var px = (h / max(1, lines)) * (if (bold) 0.86f else 0.72f)
     val floor = min(minPx, px)
     while (true) {
         val sp = px / density / fontScale
         val maxLines = max(1, (h / (px * 1.15f)).toInt())
         val layout = measurer.measure(
             AnnotatedString(text),
-            style = TextStyle(fontSize = androidx.compose.ui.unit.TextUnit(sp, androidx.compose.ui.unit.TextUnitType.Sp), lineHeight = androidx.compose.ui.unit.TextUnit(sp * 1.15f, androidx.compose.ui.unit.TextUnitType.Sp)),
+            style = TextStyle(fontWeight = if (bold) androidx.compose.ui.text.font.FontWeight.Bold else null, fontSize = androidx.compose.ui.unit.TextUnit(sp, androidx.compose.ui.unit.TextUnitType.Sp), lineHeight = androidx.compose.ui.unit.TextUnit(sp * 1.15f, androidx.compose.ui.unit.TextUnitType.Sp)),
             constraints = Constraints(maxWidth = max(1, (w - 2).toInt())),
             overflow = TextOverflow.Ellipsis,
             maxLines = maxLines,
@@ -611,15 +613,40 @@ internal fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: Stri
     }
 }
 
+/** 盖在原图上的译文样式（[com.offlinetranslator.app.core.Settings.photoStyle]） */
+internal object PhotoStyle {
+    const val BOLD = 0
+    const val WHITE = 1
+    const val NATIVE = 2
+}
+
+/** 一块译文怎么画：底色、字色、描边（null 不描）、是否粗体 */
+internal class BoxPaint(val bg: Color, val fg: Color, val edge: Color?, val bold: Boolean)
+
 /**
- * 每块译文底框和字的颜色：底色 = 各行原图背景色（[com.offlinetranslator.app.ocr.OcrLine.bg]）各通道中位、不透明（95% 时深底上的白字原文会透出来，th_009 实拍可见），
- * 字色按 [InkFit.textColor]（原图字色对比够就用原字色，否则近黑/白）。12-31 用户“译文的白色底不合适”。
+ * 每块译文的底框、字色、描边：先取各行原图背景色、字色（[com.offlinetranslator.app.ocr.OcrLine.bg]/fg，各通道中位）。
+ * - 醒目（默认）：[InkFit.boldColors]——底色往和字相反的方向推开、纯白/纯黑粗体字、半透明细边（12-31 用户“感觉译文不够明显”）；
+ * - 白底黑字：原来的样子，但框贴着字；
+ * - 贴近原图：原图底色、字色按 [InkFit.textColor]（对比 ≥4.5:1）。
+ * 底框都不透明：95% 时深底上的白字原文会透出来。
  */
-internal fun blockColors(blocks: List<com.offlinetranslator.app.ocr.OcrBlock>, lines: List<com.offlinetranslator.app.ocr.OcrLine>): List<Pair<Color, Color>> =
+internal fun blockPaints(blocks: List<com.offlinetranslator.app.ocr.OcrBlock>, lines: List<com.offlinetranslator.app.ocr.OcrLine>, style: Int): List<BoxPaint> =
     blocks.map { b ->
         val ls = b.lines.mapNotNull { lines.getOrNull(it) }
         fun med(sel: (com.offlinetranslator.app.ocr.OcrLine) -> Int, sh: Int) = ls.map { (sel(it) shr sh) and 0xFF }.sorted().let { if (it.isEmpty()) 0xFF else it[it.size / 2] }
         val bg = if (ls.isEmpty()) InkFit.WHITE else (0xFF shl 24) or (med({ it.bg }, 16) shl 16) or (med({ it.bg }, 8) shl 8) or med({ it.bg }, 0)
         val fg = if (ls.isEmpty()) InkFit.BLACK else (0xFF shl 24) or (med({ it.fg }, 16) shl 16) or (med({ it.fg }, 8) shl 8) or med({ it.fg }, 0)
-        Color(bg) to Color(InkFit.textColor(bg, fg))
+        when (style) {
+            PhotoStyle.WHITE -> BoxPaint(Color.White, Color(InkFit.BLACK), Color(0x553366CC), false)
+            PhotoStyle.NATIVE -> BoxPaint(Color(bg), Color(InkFit.textColor(bg, fg)), null, false)
+            else -> InkFit.boldColors(bg, fg).let { BoxPaint(Color(it[0]), Color(it[1]), Color(it[2]), true) }
+        }
     }
+
+/** 画一块译文的底框（和描边）；[edgePx] 是描边粗细（画布坐标） */
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBoxBg(r: FloatArray, p: BoxPaint, edgePx: Float) {
+    val tl = Offset(r[0], r[1])
+    val sz = Size(max(4f, r[2] - r[0]), max(4f, r[3] - r[1]))
+    drawRoundRect(p.bg, tl, sz, CornerRadius(3f, 3f))
+    if (p.edge != null) drawRoundRect(p.edge, tl, sz, CornerRadius(3f, 3f), style = androidx.compose.ui.graphics.drawscope.Stroke(edgePx))
+}
