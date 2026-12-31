@@ -1086,9 +1086,10 @@ private fun LangHalf(
             Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
             Spacer(Modifier.width(6.dp))
             Column {
-                FitText(caption, fontSize = 10.sp, color = AppColors.TextDim, lineHeight = 12.sp, minScale = 0.7f)
+                // 胶囊高度固定两行字（小字说明 + 语言名），不折行，只缩小（12-31 截图：英文“They / speak”折成两行、俄文语言名被拆开）
+                FitText(caption, fontSize = 10.sp, color = AppColors.TextDim, lineHeight = 12.sp, minScale = 0.7f, wrapLines = 1)
                 FitText(shortLangName(EnVariant.labelOf(lang)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp,
-                    color = AppColors.Text, minScale = 0.62f)
+                    color = AppColors.Text, minScale = 0.55f, wrapLines = 1)
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
