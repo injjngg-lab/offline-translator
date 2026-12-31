@@ -82,7 +82,7 @@ jobs:
       - name: 下载翻译模型（混元 1.8B + VoxNexus-MT，和 App 标准档相同）
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
-          gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O hy18.gguf
+          gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_0.gguf -O hy18.gguf
           gh release download model-mirror -R ${{ github.repository }} -p VoxNexus-MT-0.6B-Q4_0.gguf -O vnx.gguf
           git clone -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git vnx
           cmake -S vnx -B vnx/build -DCMAKE_BUILD_TYPE=Release > /dev/null

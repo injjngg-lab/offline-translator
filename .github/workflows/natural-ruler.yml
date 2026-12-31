@@ -84,7 +84,7 @@ jobs:
           ABIS="" ./scripts/fetch-deps.sh
           if [ "${{ matrix.engine }}" = hy ]; then
             cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
-            gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf
+            gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_0.gguf -O model.gguf
           else
             cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null
             if [ -n "${{ matrix.asset }}" ]; then gh release download kaggle-ft -R ${{ github.repository }} -p "${{ matrix.asset }}" -O model.gguf

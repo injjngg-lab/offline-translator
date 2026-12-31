@@ -880,8 +880,15 @@ class Settings(context: Context) {
 
         // 2026-12 实测（FLoRes 20 个方向，COMET wmt22-da）：Hy-MT3-1.8B Q4_K_M 87.2，优于 Hy-MT2-1.8B Q4 86.7、
         // Q8_0 87.1 不值得；Hy-MT3-7B Q4_K_M 87.8，但速度慢 4–5 倍。
-        /** 标准档：Hy-MT3-1.8B，Q4_K_M 量化（约 1.35 GB） */
-        const val DEFAULT_MT_URL =
+        /**
+         * 标准档：Hy-MT3-1.8B，Q4_0 量化（约 1.1 GB，12-31 起；之前是官方 Q4_K_M 1.35 GB）。
+         * 用户 12-31 选“把混元换成 Q4_0 格式”：手机 ARM 上 llama.cpp 会把 Q4_0 重排成专用格式，算得更快；大规模翻译评测 q40-1
+         * （云端运行 53010687664，十个重点方向）普通句持平、亲密句中↔泰合格率低约 5 点（用户知道）。官方仓库没有 Q4_0，
+         * 由 mirror-hy-q40.yml 从官方 Q8_0 转好放在本仓库 model-mirror。
+         */
+        const val DEFAULT_MT_URL = ModelCatalog.RELEASE_MIRROR_BASE + "Hy-MT3-1.8B-Q4_0.gguf"
+        /** 12-31 之前的标准档默认地址（官方 Q4_K_M） */
+        const val OFFICIAL_MT_URL_Q4KM =
             "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf"
         /**
          * 高质量档：Hy-MT3-7B 去审查版（heresy，kalle07 量化 Q4_K_M，约 4.4 GB）。D-009L 第 3 批实测和官方版同分
@@ -897,6 +904,7 @@ class Settings(context: Context) {
             "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q6_K.gguf",
             "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q4_K_M.gguf",
             OFFICIAL_MT_URL_HIGH,
+            OFFICIAL_MT_URL_Q4KM,
         )
         /** 旧版本的默认地址（1.8B Q4_K_M）。旧版设置页会把它原样存下，读取时按“未自定义”处理 */
         const val LEGACY_DEFAULT_MT_URL =

@@ -427,7 +427,10 @@ class ModelCatalogTest {
         assertTrue("两档放在不同目录", std.id != high.id)
         assertTrue("两档用不同文件名", std.files.single().fileName != high.files.single().fileName)
         assertTrue(ModelCatalog.isMtPack(std) && ModelCatalog.isMtPack(high))
-        assertTrue(Settings.DEFAULT_MT_URL.endsWith("/Hy-MT3-1.8B-Q4_K_M.gguf"))
+        // 12-31 用户选换 Q4_0（本仓库镜像，官方没有）；旧的官方 Q4_K_M 地址按“未自定义”处理，旧文件按确切字节数认出来重下
+        assertTrue(Settings.DEFAULT_MT_URL.endsWith("/Hy-MT3-1.8B-Q4_0.gguf"))
+        assertTrue(Settings.DEFAULT_MT_URL.startsWith(ModelCatalog.RELEASE_MIRROR_BASE))
+        assertTrue(Settings.OFFICIAL_MT_URL_Q4KM in Settings.BUILTIN_MT_URLS)
         // 12-18 起高质量档用 7B 去审查版（同分，按“同等条件用无审查”）；官方版地址仍按“未自定义”处理
         assertTrue(Settings.DEFAULT_MT_URL_HIGH.endsWith("/Hy-MT3-7B-heresy-ara-Q4_K_M.gguf"))
         assertTrue(Settings.OFFICIAL_MT_URL_HIGH in Settings.BUILTIN_MT_URLS)

@@ -182,8 +182,8 @@ jobs:
       - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
         with: { pattern: 'hims-${{ matrix.lang }}-*', merge-multiple: true, path: in }
-      - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
-        run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf
+      - name: 下载翻译模型（Hy-MT3-1.8B Q4_0，与 App 标准档相同）
+        run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_0.gguf -O model.gguf
       - uses: actions/cache@v4
         with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
       - name: 编译 mt_cli

@@ -97,7 +97,7 @@ def main():
                    passed=sum(r["ok"] for r in rows), total=len(rows), failures=failures)
     print(json.dumps(dict(summary=summary, rows=rows), ensure_ascii=False, indent=1))
     if report:
-        md = ["## 离线翻译测试（Hy-MT3-1.8B Q4_K_M）", "",
+        md = ["## 离线翻译测试（Hy-MT3-1.8B Q4_0）", "",
               f"模型加载 {load_ms/1000:.1f} 秒；单句翻译耗时中位数 {summary['median_total_ms']/1000:.2f} 秒，"
               f"最慢 {summary['max_total_ms']/1000:.2f} 秒（CI 电脑 {threads} 线程，手机会不同）；"
               f"通过 {summary['passed']}/{summary['total']}", "",
