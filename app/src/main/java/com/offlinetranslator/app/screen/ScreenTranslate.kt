@@ -15,6 +15,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -65,6 +67,8 @@ object ScreenTranslate {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > CACHE_MAX
     }
     private var worker: Job? = null
+    /** 清缓存、关掉、暂停时加一：之前还卡在模型里没回来的那句，回来后不再写进缓存（不然旧结果会顶掉新的、那句永远不重翻） */
+    @Volatile private var gen = 0
     @Volatile private var wanted: List<ScreenItem> = emptyList()
     @Volatile private var screenBox = Box(0, 0, 1, 1)
     private var readAt = 0L
@@ -99,7 +103,7 @@ object ScreenTranslate {
     internal fun setActive(on: Boolean) {
         if (_state.value.active == on) return
         _state.value = _state.value.copy(active = on, paused = false, resting = false, items = 0, shown = 0, firstMs = -1, note = null)
-        if (!on) { wanted = emptyList(); worker?.cancel(); worker = null }
+        if (!on) { wanted = emptyList(); worker?.cancel(); worker = null; gen++ }
         ScreenTranslateService.instance?.onActiveChanged(on)
         stateListeners.forEach { it() }
     }
@@ -109,7 +113,7 @@ object ScreenTranslate {
         val st = _state.value
         if (!st.active || st.paused == on) return
         _state.value = st.copy(paused = on, resting = false)
-        if (on) { wanted = emptyList(); worker?.cancel(); worker = null }
+        if (on) { wanted = emptyList(); worker?.cancel(); worker = null; gen++ }
         ScreenTranslateService.instance?.onPausedChanged(on)
         stateListeners.forEach { it() }
     }
@@ -132,7 +136,7 @@ object ScreenTranslate {
 
     internal fun onDisconnected() {
         _state.value = State()
-        wanted = emptyList(); worker?.cancel(); worker = null
+        wanted = emptyList(); worker?.cancel(); worker = null; gen++
     }
 
     internal fun setPkg(pkg: String?) { if (_state.value.pkg != pkg) _state.value = _state.value.copy(pkg = pkg) }
@@ -182,11 +186,14 @@ object ScreenTranslate {
         while (_state.value.active && !_state.value.paused) {
             val (partner, mine) = langs(ctx)
             val next = wanted.firstOrNull { translationOf(ctx, it.text) == null && it.text !in failed } ?: return
+            val g = gen
             val from = TextLang.guess(next.text, listOf(partner)) ?: partner
             if (from == mine) { failed.add(next.text); continue }
             val out = runCatching {
                 translatorOverride?.invoke(next.text, from, mine) ?: app.controller.translateScreen(next.text, from, mine)
             }.getOrNull()?.trim().orEmpty()
+            // 模型调用不响应取消（runCatching 还会吞掉取消）：回来时已经被关掉/暂停/清缓存，就丢掉这句
+            if (g != gen || !currentCoroutineContext().isActive) return
             if (out.isEmpty() || out == next.text) { failed.add(next.text); continue }
             synchronized(cache) { cache[key(next.text, from, mine)] = out }
             if (firstPending) {
@@ -206,5 +213,5 @@ object ScreenTranslate {
     internal fun clearFailed() = failed.clear()
 
     /** 清掉翻过的缓存（测试用；换语言不用清，缓存按方向分开存） */
-    fun clearCache() { synchronized(cache) { cache.clear() }; failed.clear() }
+    fun clearCache() { gen++; synchronized(cache) { cache.clear() }; failed.clear() }
 }
