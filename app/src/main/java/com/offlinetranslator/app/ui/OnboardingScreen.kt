@@ -370,21 +370,21 @@ private fun WelcomePage() {
         )
         Spacer(Modifier.height(28.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FeatureChip(Icons.Rounded.CloudOff, tr("离线可用"))
-            FeatureChip(Icons.Rounded.Lock, tr("本机处理"))
+            FeatureChip(Icons.Rounded.CloudOff, tr("离线可用"), Modifier.weight(1f, fill = false))
+            FeatureChip(Icons.Rounded.Lock, tr("本机处理"), Modifier.weight(1f, fill = false))
         }
     }
 }
 
 @Composable
-private fun FeatureChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+private fun FeatureChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier = Modifier) {
     Row(
-        Modifier.clip(CircleShape).background(AppColors.SurfaceHigh).padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier.clip(CircleShape).background(AppColors.SurfaceHigh).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = AppColors.TextDim, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text, fontSize = AppType.caption, color = AppColors.TextDim)
+        FitText(text, fontSize = AppType.caption, color = AppColors.TextDim, minScale = 0.7f)   // 一行，和中文一样
     }
 }
 
@@ -460,8 +460,8 @@ private fun PairChips(caption: String, langs: List<Lang>, selected: Lang, accent
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(shortLangName(l.label), fontSize = AppType.body, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (on) accent else AppColors.Text, maxLines = 1)
+                    FitText(shortLangName(l.label), fontSize = AppType.body, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (on) accent else AppColors.Text, minScale = 0.65f)
                 }
             }
         }
@@ -516,14 +516,16 @@ private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Mod
             .clickable(role = if (multi) Role.Checkbox else Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
-        Column(Modifier.align(Alignment.CenterStart)) {
-            Text(
+        // 12-31 用户：外语界面排版和中文不一致——以前长语言名被拆成“Japane/e”“Vietnam/ese”、卡片高矮不齐、
+        // 名字被右上角对勾盖住。现在名字、本地名各一行，放不下自动缩小；右边给对勾留位
+        Column(Modifier.align(Alignment.CenterStart).padding(end = 14.dp)) {
+            FitText(
                 shortLangName(name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                color = if (selected) accent else AppColors.Text, maxLines = 2,
+                color = if (selected) accent else AppColors.Text, minScale = 0.6f,
             )
             if (native != name) {
                 Spacer(Modifier.height(2.dp))
-                Text(native, fontSize = AppType.caption, lineHeight = 16.sp, color = AppColors.TextDim, maxLines = 2)
+                FitText(native, fontSize = AppType.caption, lineHeight = 16.sp, color = AppColors.TextDim, minScale = 0.7f)
             }
         }
         if (selected) {

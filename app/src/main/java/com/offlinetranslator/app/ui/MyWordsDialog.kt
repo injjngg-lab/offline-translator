@@ -71,9 +71,9 @@ fun MyWordsDialog(context: android.content.Context, myLang: Lang, partnerLang: L
                 Spacer(Modifier.height(12.dp))
                 if (adding) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { langMenu = "src" }) { Text(src.label) }
+                        TextButton(onClick = { langMenu = "src" }) { FitText(src.label) }
                         Text("→", color = AppColors.TextDim)
-                        TextButton(onClick = { langMenu = "to" }) { Text(to.label) }
+                        TextButton(onClick = { langMenu = "to" }) { FitText(to.label) }
                     }
                     OutlinedTextField(
                         value = form, onValueChange = { form = it.take(UserWords.MAX_LEN) }, singleLine = true,
@@ -127,7 +127,7 @@ fun MyWordsDialog(context: android.content.Context, myLang: Lang, partnerLang: L
                     val f = UserWords.clean(form)
                     val t = UserWords.clean(trText)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        if (words.isNotEmpty()) TextButton(onClick = { adding = false; reset() }) { Text(tr("取消")) }
+                        if (words.isNotEmpty()) TextButton(onClick = { adding = false; reset() }) { FitText(tr("取消")) }
                         TextButton(
                             enabled = f != null && t != null && src != to,
                             onClick = {
@@ -138,7 +138,7 @@ fun MyWordsDialog(context: android.content.Context, myLang: Lang, partnerLang: L
                         ) { Text(tr("保存")) }
                     }
                 } else {
-                    TextButton(onClick = { adding = true }) { Text(tr("＋ 添加词语")) }
+                    TextButton(onClick = { adding = true }) { FitText(tr("＋ 添加词语")) }
                 }
                 if (words.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
@@ -167,12 +167,12 @@ fun MyWordsDialog(context: android.content.Context, myLang: Lang, partnerLang: L
                 blocked.asReversed().forEach { b ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("${b.form} · ${b.src.label}", Modifier.weight(1f), color = AppColors.TextDim, fontSize = AppType.body)
-                        TextButton(onClick = { UserWords.unblock(context, b); blocked = UserWords.blocked }) { Text(tr("恢复")) }
+                        TextButton(onClick = { UserWords.unblock(context, b); blocked = UserWords.blocked }) { FitText(tr("恢复")) }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("完成")) } },
+        confirmButton = { TextButton(onClick = onDismiss) { FitText(tr("完成")) } },
     )
 
     langMenu?.let { which ->
@@ -197,7 +197,7 @@ fun MyWordsDialog(context: android.content.Context, myLang: Lang, partnerLang: L
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { langMenu = null }) { Text(tr("关闭")) } },
+            confirmButton = { TextButton(onClick = { langMenu = null }) { FitText(tr("关闭")) } },
         )
     }
 }

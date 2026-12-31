@@ -107,7 +107,7 @@ fun UpdateDialog(models: ModelManager, busy: Boolean = false) {
                 progress?.let { p -> LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth()) }
             }
         },
-        confirmButton = { confirm?.let { (label, action) -> Button(onClick = action) { Text(label) } } },
-        dismissButton = { TextButton(onClick = dismiss) { Text(dismissText) } },
+        confirmButton = { confirm?.let { (label, action) -> Button(onClick = action) { FitText(label) } } },
+        dismissButton = { TextButton(onClick = dismiss) { FitText(dismissText) } },
     )
 }

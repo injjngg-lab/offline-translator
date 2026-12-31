@@ -57,7 +57,7 @@ fun HistoryLockGate(locked: Boolean, onBack: () -> Unit, legacyConfirm: () -> Un
         Spacer(Modifier.height(8.dp))
         Text(tr("可在设置的“翻译”里关掉“记录页上锁”"), color = AppColors.TextDim, fontSize = AppType.caption, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = { ask() }) { Text(tr("解锁")) }
-        TextButton(onClick = onBack) { Text(tr("返回"), color = AppColors.TextDim) }
+        Button(onClick = { ask() }) { FitText(tr("解锁")) }
+        TextButton(onClick = onBack) { FitText(tr("返回"), color = AppColors.TextDim) }
     }
 }

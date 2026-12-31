@@ -146,15 +146,15 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
                 if (mine.error != null) {
                     Text(mine.error, fontSize = AppType.body, color = AppColors.Danger)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { start() }, enabled = audioMs > 0) { Text(tr("再试一次")) }
-                        TextButton(onClick = { RefineJobs.dismiss(sessionId) }) { Text(tr("关闭")) }
+                        Button(onClick = { start() }, enabled = audioMs > 0) { FitText(tr("再试一次")) }
+                        TextButton(onClick = { RefineJobs.dismiss(sessionId) }) { FitText(tr("关闭")) }
                     }
                 } else {
                     Text(tr("正在生成精确记录"), fontSize = AppType.source, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
                     Text(mine.phase, fontSize = AppType.caption, color = AppColors.TextDim)
                     LinearProgressIndicator(progress = { mine.fraction }, modifier = Modifier.fillMaxWidth())
                     Text(tr("可以离开这一页，整理在后台继续；别关掉 App"), fontSize = AppType.caption, color = AppColors.TextDim)
-                    OutlinedButton(onClick = { RefineJobs.cancel() }) { Text(tr("停止")) }
+                    OutlinedButton(onClick = { RefineJobs.cancel() }) { FitText(tr("停止")) }
                 }
             }
         }
@@ -234,7 +234,7 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
                     rename = null
                 }) { Text(tr("确定")) }
             },
-            dismissButton = { TextButton(onClick = { rename = null }) { Text(tr("取消")) } },
+            dismissButton = { TextButton(onClick = { rename = null }) { FitText(tr("取消")) } },
         )
     }
 }
@@ -261,7 +261,7 @@ private fun RefineIntro(audioMs: Long, busyOther: Boolean, voice: Boolean, onSta
                 if (!voice) Text(tr("提示：到“模型管理”下载“区分说话人”，才能按声音分人；现在只按语言分我和对方。"), fontSize = AppType.caption, color = AppColors.TextDim)
                 if (busyOther) Text(tr("正在整理另一段对话，等它完成再来"), fontSize = AppType.caption, color = AppColors.Warning)
                 Spacer(Modifier.height(4.dp))
-                Button(onClick = onStart, enabled = !busyOther) { Text(tr("开始生成")) }
+                Button(onClick = onStart, enabled = !busyOther) { FitText(tr("开始生成")) }
             }
         }
     }

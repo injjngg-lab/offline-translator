@@ -94,7 +94,7 @@ fun FirstTour(onDone: () -> Unit) {
             Text(step.body, fontSize = AppType.body, color = AppColors.Text)
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                if (i < steps.size - 1) TextButton(onClick = onDone) { Text(tr("跳过"), color = AppColors.TextDim) }
+                if (i < steps.size - 1) TextButton(onClick = onDone) { FitText(tr("跳过"), color = AppColors.TextDim) }
                 TextButton(onClick = { if (i < steps.size - 1) i++ else onDone() }) {
                     Text(if (i < steps.size - 1) tr("下一步") else tr("知道了"), color = AppColors.Me, fontWeight = FontWeight.SemiBold)
                 }

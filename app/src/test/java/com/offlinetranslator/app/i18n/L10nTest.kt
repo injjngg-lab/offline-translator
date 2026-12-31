@@ -29,10 +29,20 @@ class L10nTest {
         assertEquals("English", Lang.EN.label)
     }
 
-    @Test fun unsupportedUiLangFallsBackToChinese() {
+    /** 12-31 起 App 支持的语言都能当界面语言；阿拉伯/波斯/乌尔都整页右到左 */
+    @Test fun everyLanguageIsAUiLanguage() {
+        assertEquals(Lang.entries.toSet(), L10n.SUPPORTED.toSet())
+        assertEquals(Lang.entries.size, L10n.SUPPORTED.size)
         L10n.set(Lang.AR)
-        assertEquals(Lang.ZH, L10n.lang)
+        assertEquals(Lang.AR, L10n.lang)
+        assertTrue(L10n.rtl)
+        assertEquals("العربية", Lang.AR.label)
+        L10n.set(Lang.FR)
+        assertTrue(!L10n.rtl)
+        L10n.set(Lang.ZH)
         assertEquals("阿拉伯语", Lang.AR.label)
+        assertEquals(Lang.ID, Lang.fromCode("in"))
+        assertEquals(Lang.TL, Lang.fromCode("fil"))
     }
 
     @Test fun languageNamesFollowUiLanguage() {
