@@ -2742,6 +2742,12 @@ class ConversationController(context: Context, val settings: Settings, val model
             // 等提前翻译停下再换模型。换档位时全放掉；和换语言一起只热一遍（以前分两个任务，翻译模型可能加载两遍）
             mtLock.withLock { if (tierChanged) offline.reset() else offline.retainOnly(langs) }
             // 换了语言对：新方向（小模型、提示词开头缓存）马上热一遍，第一句不用等（D-005H）
+            // 新语言的识别模型（含备用、草稿那份）也趁现在加载好：66eb58f 真机（12-31）对调语言后按下第一句，
+            // 识别排在按下时才开始的加载后面，多等了 1.2 秒
+            runCatching {
+                if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang, canTell())
+                else langsInUse().forEach { recognizer.preload(it) }
+            }
             warmedAt = 0L
             if (missingPacks().isEmpty()) warmTranslator()
         }
