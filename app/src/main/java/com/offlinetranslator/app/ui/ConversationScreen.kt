@@ -1415,7 +1415,7 @@ private fun ListenLayout(
             // 字长了胶囊里的字自动缩小，不改变分行
             // 每个最多占三分之一宽（减去间隔），三个一定排得下；放不下的字在胶囊里缩小
             else BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                val third = (maxWidth - 16.dp) / 3
+                val third = (maxWidth - 20.dp) / 3  // 两个间隔 16，多留 4 防取整后差一点排不下
                 androidx.compose.foundation.layout.FlowRow(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -1666,9 +1666,10 @@ private fun SpeakingBar(onStop: () -> Unit) {
     ) {
         Icon(Icons.AutoMirrored.Filled.VolumeUp, null, Modifier.size(16.dp), tint = AppColors.Me)
         Spacer(Modifier.width(6.dp))
-        Text(
-            tr("正在朗读，按任一按钮可打断并开始说"), fontSize = AppType.caption, color = AppColors.TextDim,
-            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+        // 两行放不下先缩小（印尼/菲律宾/葡萄牙语以前被截断），再不行折第三行
+        FitText(
+            tr("正在朗读，按任一按钮可打断并开始说"), Modifier.weight(1f), fontSize = AppType.caption, color = AppColors.TextDim,
+            maxLines = 2, minScale = 0.85f,
         )
         Text(
             tr("停止"), fontSize = AppType.caption, fontWeight = FontWeight.SemiBold, color = AppColors.Me,

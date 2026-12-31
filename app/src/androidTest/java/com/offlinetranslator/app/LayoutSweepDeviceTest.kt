@@ -320,6 +320,8 @@ class LayoutSweepDeviceTest {
      * 固定区域（顶栏、底下按钮区、弹窗按钮）能点的东西按行分组，每行几个必须和中文一样；
      * 外语字长只能靠缩小字/换行适配，不许把按钮挤到下一行、改变布局。滚动列表里的行数会随字长变，不比。
      */
+    private var zhPartner: Lang? = null
+
     private fun structure(c: Config, page: String, perRoot: List<List<SemanticsNode>>, once: (String, String, Boolean) -> Unit) {
         // 每个窗口（主页面、弹窗、菜单）各自按行分组，坐标各算各的；不同窗口之间用 0 隔开
         val sig = perRoot.flatMapIndexed { idx, click ->
@@ -333,8 +335,9 @@ class LayoutSweepDeviceTest {
             (if (idx > 0) listOf(0) else emptyList()) + rows.map { it.size }
         }
         val sameScreen = c.w == 1080 && c.h == 2400 && c.dpi == 450 && c.font == 1.2f
-        if (c.name.startsWith("01-")) { zhLayout[page] = sig; return }
-        if (!sameScreen || c.lang == Lang.ZH) return
+        if (c.name.startsWith("01-")) { zhLayout[page] = sig; zhPartner = c.partner; return }
+        // 对方语言不同（16-ar 对方说阿拉伯语）时胶囊里的语言名本来就不同，不和中文基准比
+        if (!sameScreen || c.lang == Lang.ZH || c.partner != zhPartner) return
         val zh = zhLayout[page] ?: return
         if (zh != sig) once("和中文排版不一致", "中文每行按钮数 $zh，这里 $sig", true)
     }
