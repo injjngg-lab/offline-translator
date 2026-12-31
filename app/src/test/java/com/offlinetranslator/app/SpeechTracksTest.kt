@@ -111,7 +111,7 @@ class SpeechTracksTest {
     fun openingIsLevelledOnceForBothTracks() {
         // 交出一段前先把开头换成补响的那份；提前那路刚交过同一段时正式那路不再换，两份录音才逐个采样一样
         var asked = 0
-        val t = SpeechTracks(TenVad.read(weights), 0.6f, 0.4f) { asked++; FloatArray(16000) { 0.01f * asked } }
+        val t = SpeechTracks(TenVad.read(weights), 0.6f, 0.4f, { asked++; FloatArray(16000) { 0.01f * asked } })
         val (main, early) = run(t, speech, quiet = false, step = 512)
         assertEquals(early.size + 1, asked)   // 提前那路两段各一次，正式那路第一段沿用，最后没停够的那段一次
         assertEquals(0.02f, main[0].samples[0], 0f)

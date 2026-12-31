@@ -124,6 +124,11 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
     private val canceller = EchoCanceller()
     /** 录音太小声时自动放大（见 [AutoGain]）；跟着本对象，换说话方、重新开始收音接着用 */
     private val autoGain = AutoGain(keepHead = true)
+    private val drafts = com.offlinetranslator.app.cut.DraftPace()
+
+    /** 刚交出去的草稿认出字没有：没人说话的背景声少认几次（[com.offlinetranslator.app.cut.DraftPace]） */
+    fun draftHeard(any: Boolean) = drafts.heard(any)
+
     private val lowCut = LowCut()
     /** 现在录音放大了几倍（1 = 没放大），诊断记录用 */
     val inputGain: Float get() = autoGain.gain
@@ -348,7 +353,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
         // 按停顿切用的两路（说完的停顿、提前那路的短停顿），一份说话检测
         val tracks = if (smart != null) null else try {
             val m = vad ?: newVad().also { vad = it }
-            SpeechTracks(m, silence, cutSilence, level).also { it.reset() }
+            SpeechTracks(m, silence, cutSilence, level, drafts).also { it.reset() }
         } catch (e: Throwable) {
             runCatching { record?.stop() }
             record?.release()
@@ -402,7 +407,7 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 },
                 onClosed = { speaking = false; onSpeechEnd() },
                 onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
-                fromStart = holdStart, turn = turn, two = two, head = autoGain::head, raw = raw)
+                fromStart = holdStart, turn = turn, two = two, head = autoGain::head, raw = raw, drafts = drafts)
         }
         var rec: AudioRecord? = record
         // M2：麦克风暂时听不到（被静音或断开重连中）
@@ -614,8 +619,9 @@ class AudioCapture(private val newVad: () -> com.offlinetranslator.app.cut.TenVa
                 // 小声时不看提前那路（它说完了判得早，句中轻的地方会以为停了，真机上约三成草稿节拍因此没打，D-032L）
                 if (onDraft != null && history != null && detected && (ev == null || autoGain.boost >= QUIET_GAIN || ev.speaking)) {
                     sinceDraft += n
-                    if (sinceDraft >= draftStep()) {
+                    if (drafts.due(sinceDraft)) {
                         sinceDraft = 0
+                        drafts.sent()
                         history.slice(draftFrom, history.fed)?.let { diag.draft(true); runCatching { onDraft(it) } }
                     }
                 } else if (onDraft != null && detected) diag.draft(false)

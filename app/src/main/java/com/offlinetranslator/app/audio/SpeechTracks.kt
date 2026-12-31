@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.audio
 
 import com.offlinetranslator.app.cut.BesideGate
+import com.offlinetranslator.app.cut.DraftPace
 import com.offlinetranslator.app.cut.FaintGate
 import com.offlinetranslator.app.cut.SmartCut
 import com.offlinetranslator.app.cut.SpeechGate
@@ -21,6 +22,7 @@ class SpeechTracks(
     earlySilence: Float = 0f,
     /** 开始收音以来的录音，前后放大到一样响（[AutoGain.head]）；不用补时是 null。切出一段前取，说话检测听的不变 */
     private val head: () -> FloatArray? = { null },
+    private val pace: DraftPace = DraftPace(),
 ) {
     /** 切出来的一段：[start] = 从上次 reset 起第几个采样 */
     class Cut(val start: Long, val samples: FloatArray)
@@ -73,6 +75,7 @@ class SpeechTracks(
                 val same = earlyEnd >= 0 && abs(earlyEnd - end) <= SAME
                 main.keep(it.first, if (same) earlyEnd else end, level = !same)
             }
+            pace.window(raw, main.speaking)
             if (!main.speaking) earlyCut = false
             val e = early ?: continue
             // 录音很小声时提前那路的开口跟着正式那路走（只看 0.5 的话六成句子听不到开口，提前识别白等，D-020D），合上仍要比正式那路早
@@ -98,7 +101,7 @@ class SpeechTracks(
     fun finish() { main.gate.finish()?.let { main.keep(it.first, it.last + 1) } }
 
     fun reset() {
-        vad.reset(); faint.reset(); beside.reset(); history.reset(); filled = 0; earlyEnd = -1; earlyCut = false
+        vad.reset(); faint.reset(); beside.reset(); pace.reset(); history.reset(); filled = 0; earlyEnd = -1; earlyCut = false
         main.reset(); early?.reset()
     }
 
