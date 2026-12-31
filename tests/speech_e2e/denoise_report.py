@@ -21,7 +21,15 @@ def main():
     p.add_argument("--out-md", default="denoise-report.md")
     p.add_argument("--out-json", default="denoise-summary.json")
     a = p.parse_args()
-    rows = [r for f in a.inputs for r in eb.read_jsonl(f) if r.get("source") != "noise"]
+    allrows = [r for f in a.inputs for r in eb.read_jsonl(f)]
+    rows = [r for r in allrows if r.get("source") != "noise"]
+    ghost = collections.defaultdict(lambda: [0, 0])   # 只有噪声、没人说话的录音：出了字算一次“乱出字”
+    for r in allrows:
+        if r.get("source") == "noise":
+            v = r["tier"].split("~", 1)[1] if "~" in r["tier"] else "base"
+            g = ghost[(r["lang"], v)]
+            g[0] += bool((r.get("hyp") or "").strip())
+            g[1] += 1
     by = collections.defaultdict(list)
     for r in rows:
         v = r["tier"].split("~", 1)[1] if "~" in r["tier"] else "base"
@@ -44,7 +52,7 @@ def main():
     for lang in sorted(summ):
         conds = summ[lang]
         vs = sorted({v for c in conds.values() for v in c}, key=lambda v: (v != "base", v))
-        main_conds = [c for c in conds if ":" not in c and "@" not in c]
+        main_conds = [c for c in conds if ":" not in c and "@" not in c and c != "ghost"]
         out += [f"## {eb.LANG_ZH.get(lang, lang) if hasattr(eb, 'LANG_ZH') else lang}（{lang}）", "",
                 "| 变体 | " + " | ".join(main_conds) + " |", "|---|" + "---|" * len(main_conds)]
         for v in vs:
@@ -57,6 +65,11 @@ def main():
                 d = f"（{s['err'] - b['err']:+.1f}）" if b and v != "base" else ""
                 cells.append(f"{s['err']}{d} 空{s['dropped']}")
             out.append(f"| {v} | " + " | ".join(cells) + " |")
+        gl = [(v, ghost[(lang, v)]) for v in vs if ghost[(lang, v)][1]]
+        if gl:
+            out += ["", "只有噪声时乱出字（没人说话的录音里出了字的比例）：" + "，".join(f"{v} {100 * g[0] / g[1]:.1f}%（{g[0]}/{g[1]}）" for v, g in gl)]
+            for v, g in gl:
+                summ[lang].setdefault("ghost", {})[v] = round(100 * g[0] / g[1], 1)
         sub = sorted(c for c in conds if ":" in c or "@" in c)
         if sub:
             out += ["", "细分（嘈杂/外放按噪声类别、信噪比）：", "", "| 条件 | " + " | ".join(vs) + " |", "|---|" + "---|" * len(vs)]

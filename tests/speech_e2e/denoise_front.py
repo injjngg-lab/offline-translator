@@ -19,6 +19,9 @@
           ndag = 先整段调到正常音量（说话帧 95 分位 −20 dBFS，峰值不超过 −1 dBFS，不削顶）、降噪、再交给 App 放大
           vadn = 只给说话检测用降噪声（同 ndag 的做法），识别仍用原声（第 1 批看到：耳语/小声时降噪后整句漏少很多，
                  但识别吃降噪声会变差 → 试“切段看降噪声、识别看原声”）；再写 .a30/.m5 时识别用那个轻度版本
+          vadu = 原声和降噪声各做一遍说话检测，两边找到的说话区间取并集（重叠的合成一段），识别用原声
+                 （第 2 批看到：vadn 耳语 −15～21，但外放 +3～7——降噪后外放的回声/混响被压掉、多切出停顿把句子切碎；
+                 并集只补“原声没检测到”的话，不会比原声切得更碎）
     m5   = 降噪声占 0.5、原声占 0.5（时域混合，原声是送进降噪的那份）
     a30  = 掩码指数 0.30：按短时傅里叶算降噪的等效增益 |Y|/|X|（限 0～1），开 0.30 次方后乘回原声（保留原声相位）
     s15  = 只在放大前整段估的信噪比 < 15 dB 时降噪，否则原样
@@ -46,7 +49,7 @@ def parse(v):
     parts = v.split(".")
     cfg = dict(model=parts[0], order=parts[1], mix=None, alpha=None, snr=None)
     assert cfg["model"] in DENOISERS, v
-    assert cfg["order"] in ("dnag", "agdn", "ndag", "vadn"), v
+    assert cfg["order"] in ("dnag", "agdn", "ndag", "vadn", "vadu"), v
     for p in parts[2:]:
         m = re.fullmatch(r"([mas])(\d+)", p)
         assert m, v
@@ -137,12 +140,13 @@ def apply(x, v, models: Path, ac, threads=2):
     if cfg["order"] == "agdn":
         xin = ac.low_cut(x) if ac.LOW_CUT else np.asarray(x, np.float32)
         xin = np.asarray(ac.auto_gain(xin), dtype=np.float32)
-    elif cfg["order"] in ("ndag", "vadn"):
+    elif cfg["order"] in ("ndag", "vadn", "vadu"):
         xin = normalize(x)
     else:
         xin = np.asarray(x, dtype=np.float32)
     y = run_dn(denoiser(models, cfg["model"], threads), xin)
-    if cfg["order"] == "vadn":   # 说话检测看全量降噪声；识别看原声（或下面的轻度版本）
+    if cfg["order"] in ("vadn", "vadu"):   # 说话检测看全量降噪声；识别看原声（或下面的轻度版本）
+        info["vad_union"] = cfg["order"] == "vadu"
         info["vad_y"] = np.clip(y, -1.0, 1.0).astype(np.float32)
         if cfg["alpha"] is None and cfg["mix"] is None:
             info["dn_ms"] = round((time.time() - t0) * 1000)
@@ -153,3 +157,14 @@ def apply(x, v, models: Path, ac, threads=2):
         y = (cfg["mix"] * y + (1 - cfg["mix"]) * xin).astype(np.float32)
     info["dn_ms"] = round((time.time() - t0) * 1000)
     return np.clip(y, -1.0, 1.0).astype(np.float32), info
+
+
+def union_spans(a, b):
+    """两组 (起, 止) 采样区间取并集，重叠或相接的合成一段，按起点排序"""
+    out = []
+    for s0, e0 in sorted(list(a) + list(b)):
+        if out and s0 <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], e0))
+        else:
+            out.append((s0, e0))
+    return out

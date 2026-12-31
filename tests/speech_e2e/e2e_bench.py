@@ -321,7 +321,7 @@ def cmd_asr(a):
             x0, nmeta0 = acoustics.apply_meta(wav, cond, it["id"], pool)
             for dnv in DNV:   # D-001DN：识别前降噪的各种接法（E2E_DN，默认只有 base = App 现在的样子）
                 x, dninfo = denoise_front.apply(x0, dnv, models, ac, 2)
-                nmeta = dict(nmeta0, **({"dn": dnv, **{k: w for k, w in dninfo.items() if k != "vad_y"}} if dnv != "base" else {}))
+                nmeta = dict(nmeta0, **({"dn": dnv, **{k: w for k, w in dninfo.items() if k not in ("vad_y", "vad_union")}} if dnv != "base" else {}))
                 seg_ends = []
                 smart = None
                 if smart_rec is not None:   # D-001D：中文、英语按意思切段（同 App 按钮方式）
@@ -330,8 +330,14 @@ def cmd_asr(a):
                 elif "vad_y" in dninfo:   # D-001DN vadn：切段看降噪声，识别从原声（同样的放大）里按同一起止取
                     sp = []
                     segs_y = ac.vad_segments(dninfo.pop("vad_y"), vad, lang=lang, ends=seg_ends, spans=sp)
+                    sp = sp[-len(segs_y):] if segs_y else []
+                    if dninfo.pop("vad_union", False):   # vadu：原声自己的切段也算上，取并集
+                        sp0, ends0 = [], []
+                        segs0 = ac.vad_segments(x, vad, lang=lang, ends=ends0, spans=sp0)
+                        sp = denoise_front.union_spans(sp0[-len(segs0):] if segs0 else [], sp)
+                        seg_ends = [b for _, b in sp]
                     xg = np.asarray(ac.auto_gain(ac.low_cut(x) if ac.LOW_CUT else x), dtype=np.float32)
-                    segs_raw = [xg[a:b] for a, b in sp[-len(segs_y):]] if segs_y else []
+                    segs_raw = [xg[a:b] for a, b in sp]
                 else:
                     segs_raw = ac.vad_segments(x, vad, lang=lang, ends=seg_ends)
                 # App 同款：识别前切段首段尾旁人说话（AudioGate.trim），老挝安静判断仍按原段（SpeechRecognizer.quietPackFor）

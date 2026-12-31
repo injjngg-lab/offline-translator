@@ -2,10 +2,14 @@
 # 第 1 批 dn1-small（云端运行 52906535954）：越泰老日韩 + 孟加拉/乌尔都，每语料 40 句真人，六种条件，九种接法
 #   variants=base,gtcrn.dnag,gtcrn.agdn,gtcrn.ndag,gtcrn.ndag.m5,gtcrn.ndag.a30,gtcrn.ndag.a30.s15,dpdf.ndag,dpdf.ndag.a30
 #   越/泰先出：识别吃全量降噪声吵时 +6～26 点；轻度（a30/m5）±1；先放大再降噪最差；耳语轻度降噪 −7～11，主要是整句漏少了
-# 第 2 批 dn2-vad：切段看降噪声、识别看原声（或轻度降噪声）
-label=dn2-vad
+# 第 2 批 dn2-vad（云端运行 52918458008）：切段看降噪声、识别看原声（或轻度降噪声）
+#   variants=base,gtcrn.vadn,gtcrn.vadn.a30,gtcrn.vadn.m5,dpdf.vadn.a30
+#   越/泰：gtcrn.vadn 耳语 −15～21（整句漏 23～39%→1～4%），嘈杂 ±1，外放 +3～7（降噪后多切出停顿、句子被切碎）
+# 第 3 批 dn3-union：原声和降噪声各做一遍说话检测取并集（只补原声漏掉的话），加量“只有噪声时乱出字”
+label=dn3-union
 langs=vi th lo ja ko bn ur
 shards=2
 limit_real=40
+noise_only=25
 conds=clean,phone,noisy,scene_far,quiet12,whisper
-variants=base,gtcrn.vadn,gtcrn.vadn.a30,gtcrn.vadn.m5,dpdf.vadn.a30
+variants=base,gtcrn.vadu,dpdf.vadu

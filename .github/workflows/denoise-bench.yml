@@ -21,6 +21,7 @@ jobs:
       limit: ${{ steps.p.outputs.limit }}
       conds: ${{ steps.p.outputs.conds }}
       variants: ${{ steps.p.outputs.variants }}
+      noise_only: ${{ steps.p.outputs.noise_only }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -29,7 +30,7 @@ jobs:
           LANGS="$(get langs)"; [ -z "$LANGS" ] && LANGS="vi th lo ja ko bn ur"
           SH="$(get shards)"; [ -z "$SH" ] && SH=2
           echo "label=$(get label)" >> $GITHUB_OUTPUT; echo "limit=$(get limit_real)" >> $GITHUB_OUTPUT
-          echo "conds=$(get conds)" >> $GITHUB_OUTPUT; echo "variants=$(get variants)" >> $GITHUB_OUTPUT
+          echo "conds=$(get conds)" >> $GITHUB_OUTPUT; echo "noise_only=$(get noise_only)" >> $GITHUB_OUTPUT; echo "variants=$(get variants)" >> $GITHUB_OUTPUT
           python3 - "$LANGS" "$SH" > m.json <<'EOF'
           import json, sys
           langs, n = sys.argv[1].split(), int(sys.argv[2])
@@ -87,7 +88,7 @@ jobs:
         env: { NOISE_BANK: noise, SCENE_BANK: scene }
         run: |
           C="${{ needs.plan.outputs.conds || 'clean,phone,noisy' }}"
-          python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models --no-auto --noise-only 0 \
+          python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models --no-auto --noise-only ${{ needs.plan.outputs.noise_only || 0 }} \
             --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit || 40 }} --conds "$C" --real-conds "$C" --tiers standard \
             --out dn-${{ matrix.lang }}-${{ matrix.k }}.jsonl
       - uses: actions/upload-artifact@v4
