@@ -50,13 +50,14 @@ class ScreenMenuWebTest {
             Page(Lang.VI, "外卖店铺", "https://food.grab.com/vn/vi/restaurant/hi%E1%BB%81n-l%C3%A0nh-delivery/5-C23JR6VGVRDBUA"),
             Page(Lang.VI, "外卖店铺", "https://food.grab.com/vn/vi/restaurant/b%C3%A1nh-m%C3%AC-vi%E1%BB%87t-nam-789-delivery/5-C7KVPB2ANECUGX"),
             Page(Lang.VI, "谷歌商家菜单", "https://business.google.com/v/hanoi-corner-restaurant/017088824524028992656/a2a3/_/fullmenu/"),
-            // 泰语：Wongnai 店铺菜单页、点外卖页
-            Page(Lang.TH, "点餐平台菜单", "https://www.wongnai.com/restaurants/194997be-vietnamese-and-more/menu?menuGroupId=items"),
-            Page(Lang.TH, "点餐平台菜单", "https://www.wongnai.com/restaurants/1674284lz--/menu?menuGroupId=items"),
-            Page(Lang.TH, "点餐平台菜单", "https://www.wongnai.com/restaurants/3026079rg-wandd/menu?menuGroupId=favourites"),
-            Page(Lang.TH, "外卖店铺", "https://www.wongnai.com/delivery/businesses/538575wT/order"),
+            // 泰语：Wongnai 外卖页 + 泰国餐饮品牌自己的菜单页（火锅、咖啡、牛排沙拉）。
+            // Wongnai 店铺菜单页在云端模拟器上每次都回 403（12-31 两轮），换成品牌页
             Page(Lang.TH, "外卖店铺", "https://www.wongnai.com/delivery/businesses/244013NA/order"),
             Page(Lang.TH, "外卖店铺", "https://www.wongnai.com/delivery/businesses/128495pZ/order"),
+            Page(Lang.TH, "品牌菜单页", "https://www.mkrestaurant.com/th/menu"),
+            Page(Lang.TH, "品牌菜单页", "https://www.mkrestaurant.com/th/mk-menu"),
+            Page(Lang.TH, "品牌菜单页", "https://www.cafe-amazon.com/th"),
+            Page(Lang.TH, "品牌菜单页", "https://www.sizzler.co.th/th"),
             // 日语：グルなび菜单页、LINE 店铺商品页
             Page(Lang.JA, "点餐平台菜单", "https://r.gnavi.co.jp/mrhpaed60000/menu1/"),
             Page(Lang.JA, "点餐平台菜单", "https://r.gnavi.co.jp/agt6s8fb0000/menu1/"),
