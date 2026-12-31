@@ -190,9 +190,8 @@ fun rememberTextWidths(texts: List<String>, fontSize: TextUnit, fontWeight: Font
 }
 
 /**
- * 一排胶囊共用一个字号（用户 12-31“同一行字号不一致”）：估出每段字放进 [availPx] 宽时 FitText 会缩到多少
- * （一行放得下就一行；放不下就最多折两行，只在空格、连字符处断，中日泰老这类不用空格的字随处可断），
- * 取最小的给整排用。配合 FitText minScale≈1：用这个字号放不下就折行，不再各自缩小。返回倍数（minScale～1）。
+ * 一排胶囊共用一个字号（用户 12-31“同一行字号不一致”）：每段字放进 [availPx] 宽、最多折两行（按空格断，不拆词）
+ * 时要缩到多少，取最小的那个，所有胶囊都用它；FitText 量下来还放不下会再自己缩。返回倍数（minScale～1）。
  */
 @Composable
 fun rememberSharedScale(texts: List<String>, fontSize: TextUnit, fontWeight: FontWeight?, availPx: Float, minScale: Float): Float {
@@ -202,22 +201,13 @@ fun rememberSharedScale(texts: List<String>, fontSize: TextUnit, fontWeight: Fon
         if (availPx <= 0f) return@remember 1f
         val style = base.copy(fontSize = fontSize, fontWeight = fontWeight)
         fun w(t: String) = m.measure(AnnotatedString(t), style, maxLines = 1).size.width.toFloat()
-        fun freeBreak(word: String) = word.any { ch ->
-            Character.UnicodeScript.of(ch.code) in FREE_BREAK_SCRIPTS
-        }
         texts.minOfOrNull { t ->
             val total = w(t)
             if (total <= availPx) 1f else {
-                val pieces = Regex("[^\\s-]+-?").findAll(t).map { it.value }.toList()
-                val longest = pieces.filter { !freeBreak(it) }.maxOfOrNull { w(it) } ?: 0f
-                val wrap = minOf(1f, if (longest > 0f) availPx / longest else 1f, 2f * availPx * 0.9f / total)
-                maxOf(availPx / total, wrap)
+                val longest = t.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { w(it) } ?: total
+                val need = maxOf(if (t.contains(' ')) longest else 0f, total / 2f) * 1.08f
+                minOf(1f, availPx / need)
             }
         }?.coerceIn(minScale, 1f) ?: 1f
     }
 }
-
-private val FREE_BREAK_SCRIPTS = setOf(
-    Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA,
-    Character.UnicodeScript.THAI, Character.UnicodeScript.LAO, Character.UnicodeScript.KHMER, Character.UnicodeScript.MYANMAR,
-)
