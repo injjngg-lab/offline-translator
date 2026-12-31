@@ -69,6 +69,7 @@
 
 | 指标 | 数值 | 轮次 | 日期 |
 |---|---|---|---|
+| photo_menu_ms_per_block | 528 ms | D-012P | 2026-12-31 |
 | lo_mil_zh2lo_adult_p50_ms | 4240 ms | D-002LO | 2026-12-29 |
 | lid_whisper_fr_zh_before_ms | 299 ms | D-001FD | 2026-12-29 |
 | lid_whisper_fr_zh_after_ms | 250 ms | D-001FD | 2026-12-29 |
@@ -177,35 +178,6 @@
 | caption_en_show_p90 | 1.45 s | D-013V | 2026-12-24 |
 | caption_en_show_p50 | 0.744 s | D-013V | 2026-12-24 |
 | caption_en_final_p50 | 2.353 s | D-013V | 2026-12-24 |
-| replay_mid_seg_median | 10.2 s | D-027L | 2026-12-23 |
-| replay_mid_seg_max | 11.8 s | D-027L | 2026-12-23 |
-| replay_mid_m60_recorded | 282 s | D-029L | 2026-12-23 |
-| replay_light_seg_max | 11.6 s | D-027L | 2026-12-23 |
-| replay_heavy_seg_max | 11.8 s | D-027L | 2026-12-23 |
-| replay_heavy_m60_rumble_recorded | 275.8 s | D-029L | 2026-12-23 |
-| replay_heavy_m60_recorded | 279.9 s | D-029L | 2026-12-23 |
-| lo_real_cer_phone | 22.5 % | D-016L-lo | 2026-12-23 |
-| lo_real_cer_noisy | 39.7 % | D-016L-lo | 2026-12-23 |
-| lo_asr_rtf | 0.098 rtf | D-016L-lo | 2026-12-23 |
-| live_zh_src_gap | 3.7 s | D-026L | 2026-12-23 |
-| live_zh_sep_src_gap | 3.4 s | D-024L | 2026-12-23 |
-| live_zh_sep_done_after | 3.3 s | D-024L | 2026-12-23 |
-| live_zh_mt_gap | 7.2 s | D-026L | 2026-12-23 |
-| live_zh_first_src | 1.6 s | D-026L | 2026-12-23 |
-| live_zh_first_mt | 7.2 s | D-026L | 2026-12-23 |
-| live_zh_done_after | 4.5 s | D-025L | 2026-12-23 |
-| live_ja_src_gap | 7.8 s | D-026L | 2026-12-23 |
-| live_ja_sep_src_gap | 11.3 s | D-024L | 2026-12-23 |
-| live_ja_sep_done_after | 12.3 s | D-024L | 2026-12-23 |
-| live_ja_first_src | 1.5 s | D-026L | 2026-12-23 |
-| live_ja_done_after | 11.2 s | D-025L | 2026-12-23 |
-| live_en_src_gap | 2.5 s | D-026L | 2026-12-23 |
-| live_en_mt_gap | 7.5 s | D-026L | 2026-12-23 |
-| live_en_first_src | 1.7 s | D-026L | 2026-12-23 |
-| live_en_first_mt | 4.7 s | D-026L | 2026-12-23 |
-| idle_asr_zh_6s | 462 ms | D-024L | 2026-12-23 |
-| idle_asr_ja_7s | 1060 ms | D-024L | 2026-12-23 |
-| idle_asr_en_7s | 190 ms | D-024L | 2026-12-23 |
 
 ## 五、每次必过的小测试集基线
 

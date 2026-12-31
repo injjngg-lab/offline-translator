@@ -12,7 +12,7 @@ import org.json.JSONObject
  */
 class SceneTerms private constructor(private val rules: List<Rule>) {
     private class Rule(val src: String, val match: Regex, val context: Regex?, val target: Map<String, String>,
-                       val accept: Map<String, Regex> = emptyMap())
+                       val accept: Map<String, Regex> = emptyMap(), val ctxName: String = "")
 
     /** 返回 (原文说法, 译法)：每条规则最多一次，按表里的顺序；同一处文字只给第一条命中的规则 */
     fun lookup(text: String, from: Lang, to: Lang): List<Pair<String, String>> {
@@ -21,7 +21,7 @@ class SceneTerms private constructor(private val rules: List<Rule>) {
         for (r in rules) {
             if (r.src != from.code) continue
             val t = r.target[to.code] ?: continue
-            if (r.context != null && !r.context.containsMatchIn(text)) continue
+            if (r.context != null && r.ctxName !in forcedContexts && !r.context.containsMatchIn(text)) continue
             for (m in r.match.findAll(text)) {
                 if (taken.any { m.range.first <= it.last && it.first <= m.range.last }) continue
                 taken += m.range
@@ -38,7 +38,7 @@ class SceneTerms private constructor(private val rules: List<Rule>) {
         val taken = ArrayList<IntRange>()
         for (r in rules) {
             if (r.src != from.code || r.target[to.code] == null) continue
-            if (r.context != null && !r.context.containsMatchIn(text)) continue
+            if (r.context != null && r.ctxName !in forcedContexts && !r.context.containsMatchIn(text)) continue
             val ms = r.match.findAll(text).filter { m -> taken.none { m.range.first <= it.last && it.first <= m.range.last } }.toList()
             if (ms.isEmpty()) continue
             ms.forEach { taken += it.range }
@@ -75,6 +75,14 @@ class SceneTerms private constructor(private val rules: List<Rule>) {
         @Volatile var vnxRetried = 0
         @Volatile var vnxToHy = 0
         @Volatile private var shared: SceneTerms? = null
+        /**
+         * 场景模式（12-31）选了的场景：表里这些命名语境当作一直成立（比如“交通出行”时 air：gate→登机口不用等句子里出现 flight）。
+         * 默认空，和以前完全一样。与 scene_terms.py FORCED 一致。
+         */
+        @Volatile var forcedContexts: Set<String> = emptySet()
+
+        /** 场景模式 → 当作成立的命名语境 */
+        fun contextsForScene(scene: String): Set<String> = when (scene) { "transit" -> setOf("air"); else -> emptySet() }
         val current: SceneTerms? get() = shared
 
         fun load(context: Context) {
@@ -96,7 +104,7 @@ class SceneTerms private constructor(private val rules: List<Rule>) {
                 val tgt = o.getJSONObject("target").let { t -> t.keys().asSequence().associateWith { t.getString(it) } }
                 val acc = o.optJSONObject("accept")?.let { a -> a.keys().asSequence().associateWith { Regex(a.getString(it), RegexOption.IGNORE_CASE) } }
                 Rule(o.getString("src"), Regex(o.getString("match"), RegexOption.IGNORE_CASE),
-                    ctx[c] ?: if (c.isEmpty()) null else Regex(c, RegexOption.IGNORE_CASE), tgt, acc ?: emptyMap())
+                    ctx[c] ?: if (c.isEmpty()) null else Regex(c, RegexOption.IGNORE_CASE), tgt, acc ?: emptyMap(), if (c in ctx) c else "")
             }
             return SceneTerms(rules)
         }

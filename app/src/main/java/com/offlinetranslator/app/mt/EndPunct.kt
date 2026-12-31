@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.mt
 
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.lang.Langs
 
 /**
  * 原文这一段以句号、问号、感叹号收尾，译文却没有句末标点时，给译文补上（66eb58f 真机中文包，12-31）。
@@ -10,15 +11,15 @@ import com.offlinetranslator.app.core.Lang
  * 看不出哪儿断句；92d7847、cb24401 包里同样有，是老问题。各语言作译文都一样，所以放在译文收尾这一处统一补。
  *
  * 只在原文末尾是 。！？.!?（含全角、阿拉伯问号）且译文最后一个字是文字或数字时补；原文以省略号、逗号收尾（半句）不补。
- * 泰语、老挝语不写句号（靠空格分句），不补。补的标点按译文语言：中日用全角，印地/孟加拉用 ।，阿拉伯/波斯问号用 ؟。
+ * 原文句号也认印地/孟加拉的 ।、乌尔都的 ۔。补什么标点由译文语言的模块定（LangModule.endMark）：中日全角，印地/孟加拉 ।，
+ * 阿拉伯/波斯问号 ؟，乌尔都 ۔/؟；泰语、老挝语不写句号（靠空格分句），不补。
  */
 object EndPunct {
     private const val QUESTION = "?？؟"
     private const val EXCLAIM = "!！"
-    private const val PERIOD = "。.．"
+    private const val PERIOD = "。.．।۔"
 
     fun fix(src: String, out: String, to: Lang): String {
-        if (to == Lang.TH || to == Lang.LO) return out
         val s = src.trimEnd { it.isWhitespace() || it in "\"'”’」』）)" }
         val t = out.trimEnd()
         if (s.isEmpty() || t.isEmpty()) return out
@@ -32,12 +33,7 @@ object EndPunct {
             else -> return out
         }
         if (!wordChar(t.last())) return out
-        val mark = when (to) {
-            Lang.ZH, Lang.JA -> when (kind) { '?' -> "？"; '!' -> "！"; else -> "。" }
-            Lang.HI, Lang.BN -> if (kind == '.') "।" else kind.toString()
-            Lang.AR, Lang.FA -> if (kind == '?') "؟" else kind.toString()
-            else -> kind.toString()
-        }
+        val mark = Langs.of(to).endMark(kind) ?: return out
         return t + mark
     }
 

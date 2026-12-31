@@ -142,7 +142,7 @@ class TextTranslateActivity : ComponentActivity() {
                             Spacer(Modifier.size(10.dp))
                             SelectionContainer {
                                 Text(
-                                    error ?: out.ifEmpty { tr("正在翻译…") },
+                                    error ?: out.ifEmpty { tr("正在翻译…") }.let { o -> if (done) com.offlinetranslator.app.core.PriceNote.apply(text, o, from.code, to.code) else o },
                                     fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium,
                                     color = if (error != null) AppColors.Danger else if (out.isEmpty()) AppColors.TextDim else AppColors.Text,
                                 )

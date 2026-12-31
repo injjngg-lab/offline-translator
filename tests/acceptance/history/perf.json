@@ -3595,6 +3595,22 @@
      "unit": "x"
     }
    }
+  },
+  {
+   "round": "D-012P",
+   "date": "2026-12-31",
+   "source": "host-photo-batch",
+   "commit": null,
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "photo_menu_ms_per_block": {
+     "value": 528,
+     "unit": "ms",
+     "before": 693,
+     "note": "拍照菜单页每块翻译（混元 1.8B，菜名词表+前两块上文），7 语约 1050 道，一块一块翻 → 一次 4 块一起翻；电脑 4 线程"
+    }
+   }
   }
  ]
 }

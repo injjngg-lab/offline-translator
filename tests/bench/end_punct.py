@@ -3,7 +3,7 @@ import unicodedata
 
 QUESTION = "?？؟"
 EXCLAIM = "!！"
-PERIOD = "。.．"
+PERIOD = "。.．।۔"
 CLOSE = "\"'”’」』）)"
 
 
@@ -35,6 +35,8 @@ def fix(src, out, tgt):
         mark = "।" if kind == "." else kind
     elif tgt in ("ar", "fa"):
         mark = "؟" if kind == "?" else kind
+    elif tgt == "ur":
+        mark = {".": "۔", "?": "؟"}.get(kind, kind)
     else:
         mark = kind
     return t + mark

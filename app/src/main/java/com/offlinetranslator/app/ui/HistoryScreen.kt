@@ -49,6 +49,9 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.TableChart
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Translate
@@ -592,6 +595,21 @@ private fun SessionDetailPage(
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    // 导出成文件（12-31 第 14 条）：会议记录 / 表格 / 字幕，存到用户选的位置
+    val exportText = remember { arrayOf("") }
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("*/*"),
+    ) { uri ->
+        if (uri != null) runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(exportText[0].toByteArray(Charsets.UTF_8)) }
+        }.onSuccess { android.widget.Toast.makeText(context, tr("已导出"), android.widget.Toast.LENGTH_SHORT).show() }
+            .onFailure { android.widget.Toast.makeText(context, tr("导出失败，换个保存位置再试"), android.widget.Toast.LENGTH_SHORT).show() }
+    }
+    fun exportAs(text: String, ext: String) {
+        exportText[0] = text
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date(session?.startedAt ?: now))
+        exportLauncher.launch("conversation-$stamp.$ext")
+    }
 
     // 会话被删除（例如删掉了最后一句）后自动返回列表
     LaunchedEffect(session) {
@@ -622,6 +640,21 @@ private fun SessionDetailPage(
                             text = { FitText(tr("以 Markdown 分享")) },
                             leadingIcon = { Icon(Icons.Filled.Share, null) },
                             onClick = { menuOpen = false; HistoryShare.share(context, s, markdown = true) },
+                        )
+                        DropdownMenuItem(
+                            text = { FitText(tr("导出会议记录（按说话人分段）")) },
+                            leadingIcon = { Icon(Icons.Filled.Description, null) },
+                            onClick = { menuOpen = false; exportAs(HistoryExport.toMinutes(s, withSource = true), "txt") },
+                        )
+                        DropdownMenuItem(
+                            text = { FitText(tr("导出表格（Excel 可打开）")) },
+                            leadingIcon = { Icon(Icons.Filled.TableChart, null) },
+                            onClick = { menuOpen = false; exportAs(HistoryExport.toCsv(s), "csv") },
+                        )
+                        DropdownMenuItem(
+                            text = { FitText(tr("导出字幕（SRT）")) },
+                            leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                            onClick = { menuOpen = false; exportAs(HistoryExport.toSrt(s), "srt") },
                         )
                         DropdownMenuItem(
                             text = { FitText(tr("复制全文")) },

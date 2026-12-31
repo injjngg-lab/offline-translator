@@ -95,6 +95,52 @@ Java_com_offlinetranslator_app_mt_LlamaBridge_nativeGenerate(JNIEnv *env, jobjec
     return to_jstring(env, result);
 }
 
+// 几句一起翻（拍照一页多块，D-012P）：prompts 是用户提示词数组，返回同样长度的译文数组；
+// callback.onDone(第几句, 译文) 每句翻完回调一次（在调用线程上），可以为 null
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeGenerateBatch(JNIEnv *env, jobject, jlong handle, jobjectArray jprompts,
+                                                                  jint maxTokens, jobject callback) {
+    auto *e = reinterpret_cast<TranslatorEngine *>(handle);
+    jclass strCls = env->FindClass("java/lang/String");
+    const jsize n = jprompts ? env->GetArrayLength(jprompts) : 0;
+    std::vector<std::string> prompts;
+    prompts.reserve(n);
+    for (jsize i = 0; i < n; ++i) {
+        auto js = (jstring) env->GetObjectArrayElement(jprompts, i);
+        prompts.push_back(js ? from_jstring(env, js) : std::string());
+        if (js) env->DeleteLocalRef(js);
+    }
+    std::vector<std::string> outs(n);
+    if (e && n > 0) {
+        jmethodID onDone = nullptr;
+        if (callback) {
+            jclass cbCls = env->GetObjectClass(callback);
+            onDone = env->GetMethodID(cbCls, "onDone", "(ILjava/lang/String;)V");
+            env->DeleteLocalRef(cbCls);
+            if (!onDone) env->ExceptionClear();
+        }
+        outs = e->generate_batch(prompts, maxTokens, [&](int i, const std::string &out) {
+            if (!onDone) return;
+            jstring js = to_jstring(env, out);
+            env->CallVoidMethod(callback, onDone, (jint) i, js);
+            env->DeleteLocalRef(js);
+            if (env->ExceptionCheck()) env->ExceptionClear();
+        });
+    }
+    jobjectArray arr = env->NewObjectArray(n, strCls, nullptr);
+    for (jsize i = 0; i < n; ++i) {
+        jstring js = to_jstring(env, i < (jsize) outs.size() ? outs[i] : std::string());
+        env->SetObjectArrayElement(arr, i, js);
+        env->DeleteLocalRef(js);
+    }
+    return arr;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeReleaseBatch(JNIEnv *, jobject, jlong handle) {
+    if (auto *e = reinterpret_cast<TranslatorEngine *>(handle)) e->release_batch();
+}
+
 // 逐 token 流式生成：每个 token 把新增的原始字节以 byte[] 交给 callback.onBytes（可能是半个 UTF-8 字符，
 // 由 Kotlin 侧的增量解码器拼接），onBytes 返回 false 表示取消。返回值是完整译文。
 extern "C" JNIEXPORT jstring JNICALL

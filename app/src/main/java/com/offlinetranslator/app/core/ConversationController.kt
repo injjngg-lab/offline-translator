@@ -295,7 +295,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 两边谁先合并都能编译；没填（默认）是 ""，声音和原来一样
         voiceGender = { lang ->
             val g = appContext.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("myGender", "") ?: ""
-            com.offlinetranslator.app.tts.TtsVoice.genderFor(lang.code, settings.myLang.code, g)
+            com.offlinetranslator.app.tts.TtsVoice.genderFor(lang.code, settings.myLang.code, g, settings.ttsVoiceOut, settings.ttsVoiceIn)
         },
     )
     /** 对话记录（仅存本机） */
@@ -553,7 +553,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 新的一段并进上一句时用：上一句的气泡、它的一轮话、要保留的已定稿分句、提前识别算好的整轮结果（可能没有） */
     private class Merge(val id: Long, val turn: TurnWindow, val committed: List<String>, val openChunks: List<String>,
                         /** 上一句已译完、还没存进对话记录的内容：并句没成（没听清、回声、翻译失败）时要照存，不能丢（4e3b1e7 真机少存 5 个气泡） */
-                        val pending: Pair<String, String>? = null)
+                        val pending: Pair<String, String>? = null,
+                        /** 上一句压着时的朗读批次：没并成、放行时照它念，中间被打断过就不念了 */
+                        val gen: Int = 0)
 
     /** 本次对话的专名表（J6）：用户改过原文里的人名地名，后面的识别结果自动换成改过的写法；清空对话时清掉 */
     val names = SessionNames { s -> ChineseHomophoneFixer.current?.syllables(s) }
@@ -771,6 +773,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun speak(text: String, lang: Lang, side: Side, gen: Int = speakGeneration, force: Boolean = false) {
         if ((!speakAllowed() && !force) || text.isBlank() || gen != speakGeneration) return
+        // 设置“自动朗读念谁的话”：只管自动念，用户手动点的（force）照念
+        if (!force && !ControlRules.speakSide(settings.speakWho, side, listenMode)) return
         lastSpokenSide = side
         synchronized(spokenRecent) {
             val now = System.nanoTime()
@@ -817,6 +821,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun speakOrHold(msgId: Long, text: String, from: Lang, to: Lang, side: Side, gen: Int) {
         if (!speakAllowed() || text.isBlank() || gen != speakGeneration) return
+        if (!ControlRules.speakSide(settings.speakWho, side, listenMode)) return
         synchronized(holdLock) {
             val h = hold
             if (h != null && h.msgId == msgId) {
@@ -903,10 +908,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                     (voice != null && (speakers.similarity(voice, prev.speaker) ?: 0.0) >= SpeakerTracker.KEEP_MERGE)
                 // 杂音让说话检测一直以为“还在说”时，上一句会一直压着；真隔了很久才说的不并进去（D-012D）
                 val far = turn != null && !seg.held && !seg.byStop && SpeechHold.farApart(turn.heardToMs, seg.startMs)
-                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && !turn.full && !far &&
+                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && (!turn.full || seg.smart != null && turn.mayStay) && !far &&
                     SpeechHold.canMerge(h.side == side && h.from == from && sameVoice, unclear, h.gen == speakGeneration)
                 ) {
-                    Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending)
+                    Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending, h.gen)
                 } else {
                     flushLocked(h, takenBy = seg.epoch)
                     null
@@ -1508,6 +1513,21 @@ class ConversationController(context: Context, val settings: Settings, val model
             return r.text to r.viaOnline
         }
         return offlineRun(onPartial) to false
+    }
+
+    /**
+     * 拍照翻译菜单页几块一起翻（D-012P，见 [com.offlinetranslator.app.mt.OfflineTranslator.translatePhotoBatch]）。
+     * 联网翻译开着时返回 null（联网每块单独请求，调用方照旧一块一块 [translateBlock]）。
+     */
+    suspend fun translateBlocks(items: List<com.offlinetranslator.app.mt.PhotoItem>, from: Lang, to: Lang,
+                                onDone: (Int, String) -> Unit): List<String>? {
+        if (onlineActive()) return null
+        return mtLock.withLock { offline.translatePhotoBatch(items, from, to, onDone) }
+    }
+
+    /** 离开拍照页：放掉几块一起翻用的那份上下文 */
+    fun releasePhotoBatch() {
+        scope.launch(Dispatchers.Default) { runCatching { mtLock.withLock { offline.releasePhotoBatch() } } }
     }
 
     /** 拍照翻译页打开时：后台加载并预热离线翻译模型（和对话共用翻译锁，不和正在翻的抢） */
@@ -2413,6 +2433,25 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /**
+     * 点词查义（12-31 第 11 条）：一个词单独翻成另一种语言看意思。和“翻回去看看”同一条路：不带上文、不碰亲密语境、不进对话。
+     * 同一个词查过就直接用记住的。
+     */
+    suspend fun lookupWord(word: String, from: Lang, to: Lang): String {
+        val w = word.trim()
+        if (w.isEmpty() || from == to) return ""
+        val key = "${from.code}>${to.code}:$w"
+        wordCache[key]?.let { return it }
+        return try {
+            mtLock.withLock { offline.backTranslate(w, from, to) }.trim().also { if (it.isNotEmpty()) wordCache[key] = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            ""
+        }
+    }
+    private val wordCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     /** 气泡 [m] 按原文 [text] 重翻；[another] = 换大一号的模型（换个译法），否则照平常的走 */
     private fun redoTranslation(m: Message, text: String, another: Boolean) {
         val id = m.id
@@ -2655,7 +2694,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * F7 对话摘要（联网）：把这次对话（屏幕上已完成的句子）交给联网大模型总结成几条要点，用“我”的语言写。
-     * 离线版要另加通用模型（翻译模型不会总结），后续再做。
+     * 没网时用 [summarizeOffline] 挑要点。
      */
     suspend fun summarize(): String {
         val done = _state.value.messages.filter { it.status == MsgStatus.DONE && it.source.isNotBlank() }
@@ -2665,6 +2704,23 @@ class ConversationController(context: Context, val settings: Settings, val model
             "$who: ${m.source} (${m.translation})"
         }
         return online.summarize(transcript, settings.myLang)
+    }
+
+    /**
+     * 离线对话要点（不联网也能用）：从屏幕上已完成的句子里挑最要紧的几句，用“我”的语言那一版（见 [OfflineSummary]）。
+     * 没有通用大模型，所以是挑原话、不是重写。
+     */
+    fun summarizeOffline(): String {
+        val my = settings.myLang
+        val done = _state.value.messages.filter { it.status == MsgStatus.DONE && it.source.isNotBlank() }
+        if (done.isEmpty()) throw IOException(tr("还没有对话内容"))
+        val lines = done.mapNotNull { m ->
+            val t = when { m.fromLang == my -> m.source; m.toLang == my -> m.translation; else -> m.translation.ifBlank { m.source } }
+            t.takeIf { it.isNotBlank() }?.let { OfflineSummary.Line(m.side, it) }
+        }
+        val r = OfflineSummary.summarize(lines, my.code)
+        if (r.points.isEmpty()) return tr("这次对话都是很短的应答，没有可以提炼的要点。")
+        return OfflineSummary.format(r, tr("我"), tr("对方"), tr("要点（离线，摘自原话）"), tr("对方问过、可能还没答复的："))
     }
 
     /** F6 文件翻译：说话检测模型文件（没下载返回 null） */
@@ -3036,6 +3092,11 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
             val from = langOf(side)
             val to = langOf(other(side))
+            // 气泡满了、听到的又不是接着上一句说的：上一句照常放行，这段另起一个气泡（D-022D）
+            merge?.let { m ->
+                val smart = seg.smart ?: return@let
+                if (synchronized(holdLock) { m.turn.closes(names.apply(heardRaw, from), smart.startMs - m.turn.endMs) }) { letGo(m, side, from, to, seg.epoch); merge = null; windowText = null }
+            }
             val tAsr = System.nanoTime()
             val asrModel = recognizer.lastModel
             val windowSec = merge?.let { m -> synchronized(holdLock) { m.turn.peekWindow(samples, ov) }.size / 16000.0 }
@@ -3363,6 +3424,13 @@ class ConversationController(context: Context, val settings: Settings, val model
             } else {
                 flushLocked(h)
             }
+        }
+    }
+
+    /** 取来准备并句的上一句 [m] 最后没并：照“不能并”的样子放行（念出来、存记录）。[takenBy] 见 [flushLocked] */
+    private fun letGo(m: Merge, side: Side, from: Lang, to: Lang, takenBy: Int) {
+        synchronized(holdLock) {
+            flushLocked(Hold(m.id, side, from, to, m.gen).also { it.committed.addAll(m.committed); it.chunks.addAll(m.openChunks); it.pending = m.pending }, takenBy)
         }
     }
 

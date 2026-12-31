@@ -20,7 +20,18 @@ object ControlRules {
         manualStop && !pushToTalk && !listenMode && !auto
 
     /** “自动切换说话方”现在用不用得上：要念完译文才切，朗读关着或手动结束时都不会触发 */
-    fun autoSwitchWorks(speakEnabled: Boolean, manualStop: Boolean): Boolean = speakEnabled && !manualStop
+    fun autoSwitchWorks(speakEnabled: Boolean, manualStop: Boolean, speakWho: Int = Settings.SPEAK_BOTH): Boolean =
+        speakEnabled && !manualStop && speakWho == Settings.SPEAK_BOTH
+
+    /**
+     * 设置“自动朗读念谁的话”（12-31）：这一方说的话要不要自动念。旁听只有对方在说，不受它管（看旁听自己的开关）。
+     * [side] = 谁说的；只念对方说的 → 我说的不念；只念我说的 → 对方说的不念。
+     */
+    fun speakSide(speakWho: Int, side: Side, listenMode: Boolean): Boolean = listenMode || when (speakWho) {
+        Settings.SPEAK_PARTNER -> side == Side.PARTNER
+        Settings.SPEAK_MINE -> side == Side.ME
+        else -> true
+    }
 
     enum class QuickStart { LISTEN_IN, CONTINUOUS, MY_SIDE }
 

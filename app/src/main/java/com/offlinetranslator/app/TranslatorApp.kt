@@ -6,6 +6,7 @@ import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.core.recommendedTier
 import com.offlinetranslator.app.model.DownloadCenter
 import com.offlinetranslator.app.model.ModelManager
+import kotlinx.coroutines.launch
 
 class TranslatorApp : Application() {
     lateinit var settings: Settings
@@ -28,6 +29,12 @@ class TranslatorApp : Application() {
             "lastStep" to com.offlinetranslator.app.diag.LastUsed.previousStep))
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
+        com.offlinetranslator.app.ui.themeModeState.intValue = settings.themeMode
+        com.offlinetranslator.app.tts.PlaybackPrefs.load(settings.ttsVolume, settings.ttsEarpiece)
+        com.offlinetranslator.app.core.FxRates.enabled = settings.showPriceCny
+        com.offlinetranslator.app.core.Romanize.init { assets.open(it) }
+        com.offlinetranslator.app.core.Romanize.enabled = settings.showRomanize
+        com.offlinetranslator.app.mt.SceneTerms.forcedContexts = com.offlinetranslator.app.mt.SceneTerms.contextsForScene(settings.sceneMode)
         // 界面语言（R57）：要在任何界面文字生成之前定下来
         com.offlinetranslator.app.i18n.UiLocale.applyAtStartup(this, settings)
         // R54：默认界面是两个按钮按住说话；连续对话是点开才用的模式，每次冷启动回到默认
@@ -51,6 +58,7 @@ class TranslatorApp : Application() {
             else store.sessions.value.map { com.offlinetranslator.app.refine.RecordPlan.Span(it.id, it.startedAt, it.lastActiveAt) }
         }
         com.offlinetranslator.app.refine.ConvAudio.onPruned = { ids -> com.offlinetranslator.app.refine.RefineStore.get(this).prune(ids) }
+        pruneHistory()
         // 切到其他应用、锁屏时继续听和翻译（R48）：开始听时启动前台服务
         controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
         // 加密库界面线程也可能用到（懒加载带锁），保持普通优先级，免得界面线程反过来等低优先级线程
@@ -79,6 +87,9 @@ class TranslatorApp : Application() {
             runCatching { com.offlinetranslator.app.mt.EnSound.load(this) }   // 英语专名读音纠错、生词保留用的词频表（D-004W，约 2MB）；出错不连累后面
             com.offlinetranslator.app.mt.UserWords.load(this)   // 我的词表（设置里自己加的词）
             com.offlinetranslator.app.mt.NewWordsUpdater.checkInBackground(this)
+            // 汇率（价格附约合人民币）：先读上次存的，有网且满一天再查一次
+            com.offlinetranslator.app.core.FxRates.load(this)
+            runCatching { com.offlinetranslator.app.core.FxRates.refreshInBackground(this) }
             // 专名词表（D-006E：英↔中快模型前先换地名人名品牌的标准译法）
             com.offlinetranslator.app.mt.ProperNames.load(this)
             // 越泰老日韩↔中专名词表（D-007N：快模型前先换地名人名的标准译法；约 2.4 万条，后台加载）
@@ -93,5 +104,13 @@ class TranslatorApp : Application() {
      */
     private fun lowPriority() {
         runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
+    }
+
+    /** 对话记录保留多久（12-31）：打开 App 和改了设置时，后台删掉太久的对话（一直保留时什么都不做） */
+    fun pruneHistory() {
+        val cut = com.offlinetranslator.app.history.HistoryPrune.cutoff(settings.historyKeepDays, System.currentTimeMillis()) ?: return
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching { controller.historyStore.pruneOlderThan(cut) }
+        }
     }
 }

@@ -26,6 +26,8 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -108,6 +110,20 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
         tr("《{0}》精确记录", title), "${r.langA.label} ⇄ ${r.langB.label} · " + tr("录音 {0}", RefinePlan.clock(r.audioMs)),
         r, ::refinedName, tr("（这句没翻译成功）"),
     )
+    val exportBuf = remember { arrayOf("") }
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("*/*"),
+    ) { uri ->
+        if (uri != null) runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(exportBuf[0].toByteArray(Charsets.UTF_8)) }
+        }.onSuccess { android.widget.Toast.makeText(context, tr("已导出"), android.widget.Toast.LENGTH_SHORT).show() }
+            .onFailure { android.widget.Toast.makeText(context, tr("导出失败，换个保存位置再试"), android.widget.Toast.LENGTH_SHORT).show() }
+    }
+    fun exportAs(text: String, ext: String) {
+        exportBuf[0] = text
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date(session?.startedAt ?: now))
+        exportLauncher.launch("record-$stamp.$ext")
+    }
 
     Column(Modifier.fillMaxSize().background(AppColors.Background)) {
         ScreenHeader(tr("精确记录"), onBack) {
@@ -125,6 +141,19 @@ fun RefineScreen(controller: ConversationController, store: HistoryStore, sessio
                             text = { FitText(tr("复制全文")) },
                             leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                             onClick = { menu = false; clipboard.setText(AnnotatedString(exportText(r))) },
+                        )
+                        DropdownMenuItem(
+                            text = { FitText(tr("导出表格（Excel 可打开）")) },
+                            leadingIcon = { Icon(Icons.Filled.TableChart, null) },
+                            onClick = {
+                                menu = false
+                                exportAs(RefinePlan.toCsv(r, ::refinedName, listOf(tr("开始"), tr("结束"), tr("说话人"), tr("语言"), tr("原文"), tr("译文")), tr("（这句没翻译成功）")), "csv")
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { FitText(tr("导出字幕（SRT）")) },
+                            leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                            onClick = { menu = false; exportAs(RefinePlan.toSrt(r), "srt") },
                         )
                         if (audioMs > 0) DropdownMenuItem(
                             text = { FitText(tr("重新生成")) },

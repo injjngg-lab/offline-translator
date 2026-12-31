@@ -60,7 +60,19 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
         val texts = recognizeLines(src, quads, onProgress)
         val t2 = System.nanoTime()
         lastTiming = Timing((t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, quads.size)
-        return quads.indices.mapNotNull { i -> texts[i].takeIf { it.first.isNotBlank() }?.let { OcrLine(quads[i], it.first, it.second) } }
+        return quads.indices.mapNotNull { i -> texts[i].takeIf { it.first.isNotBlank() }?.let { withInk(src, OcrLine(quads[i], it.first, it.second)) } }
+    }
+
+    /**
+     * 贴着笔画收紧这一行的底框、取背景色和字色（[InkFit]，12-31 用户“白色底…偏大会覆盖”）。
+     * 裁成高 [INK_H] 的小图算（每行约 0.1 毫秒）；竖排的行不收紧。
+     */
+    fun withInk(src: Bitmap, l: OcrLine): OcrLine {
+        val q = l.quad
+        if (max(q.height, Quad.dist(q.pts[1], q.pts[2])) >= 1.5f * max(q.width, Quad.dist(q.pts[3], q.pts[2]))) return l
+        val (px, w) = runCatching { crop(src, q, INK_H) }.getOrNull() ?: return l
+        val f = InkFit.fit(px, w, INK_H) ?: return l
+        return l.copy(ink = InkFit.apply(q, f), bg = f.bg, fg = f.fg)
     }
 
     fun detect(src: Bitmap): List<Quad> {
@@ -257,6 +269,8 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
         const val BATCH = 8
         /** 双模型配对：第一个模型平均把握到这个数就跳过第二个（ocr_engine.PairRecognizer skip，ocr_bench PAIR_SKIP） */
         const val PAIR_SKIP = 0.98f
+        /** 贴字时行小图的高（像素）：够看清笔画边，又只要零点几毫秒 */
+        const val INK_H = 24
 
         /**
          * 每种文字用哪个识别模型（D-001P 实测选定，见 docs/acceptance/roadmap.md 第六节“拍照翻译”）。

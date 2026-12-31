@@ -6,6 +6,7 @@ import com.offlinetranslator.app.mt.SceneTerms
 import com.offlinetranslator.app.mt.TermGlossary
 import org.json.JSONArray
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -24,6 +25,17 @@ class SceneTermsTest {
     fun tearDown() { SceneTerms.install(null); NewWords.install(null) }
 
     private fun pairs(a: JSONArray) = (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0) to p.getString(1) } }
+
+    @Test
+    fun sceneModeForcesNamedContext() {
+        // 场景模式“交通出行”：gate 不用等句子里出现 flight 也译登机口；默认（日常）和以前一样
+        assertTrue(scene.lookup("go to gate 12", Lang.EN, Lang.ZH).isEmpty())
+        SceneTerms.forcedContexts = SceneTerms.contextsForScene("transit")
+        try {
+            assertEquals(listOf("gate" to "登机口"), scene.lookup("go to gate 12", Lang.EN, Lang.ZH))
+        } finally { SceneTerms.forcedContexts = emptySet() }
+        assertTrue(SceneTerms.contextsForScene("").isEmpty())
+    }
 
     @Test
     fun matchesPythonReference() {

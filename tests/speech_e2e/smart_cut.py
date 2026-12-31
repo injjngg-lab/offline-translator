@@ -503,7 +503,7 @@ class SmartCut:
     TOP_ZH = 0.8
     TEXT_AFTER, SCORE_TEXT = 0.35, 0.4   # 只听声音说“没说完”时再看文字（SmartCut.TEXT_AFTER / SCORE_TEXT）
     PRE_ROLL_EN = 1.0   # SmartCut.PRE_ROLL（英语等；中文 PRE_ROLL_ZH = 0.3，另在 SmartLine 多带 0.7 秒）
-    MIN_SPEECH, DRAFT_AFTER, DRAFT_EVERY, TOP, LOW, DIP, HARD, LONG_PATIENCE = 0.25, 3.5, 0.5, 0.95, 0.65, 0.3, 16.0, 2.5
+    MIN_SPEECH, DRAFT_AFTER, DRAFT_EVERY, TOP, LOW, DIP, HARD, LONG_PATIENCE = 0.25, 3.5, 0.5, 0.8, 0.65, 0.3, 16.0, 2.5
 
     # 听出换了语言就在停顿处切：又说了 SWITCH_AFTER 秒先听一遍，像是换了，说到 SWITCH_SURE 秒（或又停下）再听一遍，两遍都是才切（SmartCut.SWITCH_*）
     SWITCH_AFTER, SWITCH_SURE, SWITCH_GAP, SWITCH_HEAD = 1.0, 1.7, 0.15, 1.0

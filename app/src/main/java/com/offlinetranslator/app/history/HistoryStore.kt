@@ -259,6 +259,19 @@ class HistoryStore(
     /** 清空全部记录，而且清除之前就开始处理的话以后也不许写回来（“清除历史和诊断数据”用） */
     suspend fun wipe() = clearAll(voidPending = true)
 
+    /**
+     * 按设置“对话记录保留多久”（12-31）删掉太久没再说话的对话：最后一句早于 [cutoffMs] 的整次对话删掉；
+     * 收藏过句子的、正在续写的那次不删。返回删了几次对话。
+     */
+    suspend fun pruneOlderThan(cutoffMs: Long): Int {
+        ensureLoaded()
+        return mutex.withLock {
+            val old = HistoryPrune.expired(all.value.values, cutoffMs, currentId)
+            for (s in old) deleteLocked(s.id)
+            old.size
+        }
+    }
+
     /** 清空全部记录 */
     suspend fun clearAll(voidPending: Boolean = false) {
         ensureLoaded()

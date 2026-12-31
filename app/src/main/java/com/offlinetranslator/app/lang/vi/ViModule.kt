@@ -22,4 +22,20 @@ object ViModule : LangModule {
      */
     override fun noisyAsrPacks(tier: com.offlinetranslator.app.core.QualityTier) =
         listOf(com.offlinetranslator.app.model.ModelCatalog.ASR_KO_COHERE)
+
+    /** 识别主模型：两档都用越南语 Zipformer 30M。模型包只在 ModelCatalog 定义一次，这里只引用 */
+    override fun asrPack(tier: com.offlinetranslator.app.core.QualityTier) = com.offlinetranslator.app.model.ModelCatalog.ASR_VI
+
+    /** 离线朗读：本语言离线朗读模型 */
+    override fun ttsPack() = com.offlinetranslator.app.model.ModelCatalog.TTS_VI
+
+    /** 打字猜语言：只有越南语才有的字母，有就直接判越南语 */
+    override val guessSureMarks: Regex? = Regex("[ăđơưĂĐƠƯạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]")
+    /** â ê ô：越南语、法语、葡萄牙语都用（另两种没有别的迹象时算越南语，见 TextLang） */
+    override val guessSharedMarks: Regex? = Regex("[âêôÂÊÔ]")
+
+    // ── 识别（第三批解耦，从 SpeechRecognizer / ModelCatalog 搬来） ──
+    override val cohereLang: String? get() = "vi"
+    /** SenseVoice 常把越南语标成粤语/中文：和中英日韩配对时要 Whisper 复核（真人录音 76% 被当成中文） */
+    override val whisperAssist get() = true
 }

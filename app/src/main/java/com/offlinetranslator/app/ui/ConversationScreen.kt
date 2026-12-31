@@ -77,6 +77,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Cloud
@@ -122,6 +123,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -252,7 +254,14 @@ fun ConversationScreen(
         bubbleViewState.intValue = controller.settings.bubbleView
         bubbleFontState.intValue = controller.settings.bubbleFont
         longParasState.value = controller.settings.longParas
+        romanizeState.value = controller.settings.showRomanize
+        com.offlinetranslator.app.core.Romanize.enabled = romanizeState.value
         topBarState.value = parseBar(controller.settings.topBar)
+    }
+    // 日文读音词典：开着附读音、两种语言里有日语才在后台加载，关掉或换走日语就放掉（12-31）
+    LaunchedEffect(romanizeState.value, myLang, partnerLang) {
+        com.offlinetranslator.app.core.Romanize.enabled = romanizeState.value
+        com.offlinetranslator.app.core.Romanize.prepareFor(listOf(myLang.code, partnerLang.code))
     }
     var intimateOn by remember { mutableStateOf(controller.settings.intimateMode) }
     var noisyOn by remember { mutableStateOf(controller.settings.noisyMode) }
@@ -474,6 +483,7 @@ fun ConversationScreen(
     CompositionLocalProvider(
         LocalEditSource provides { m: Message -> editFor = m }, LocalRetranslate provides { m: Message -> controller.retranslate(m.id) },
         LocalBackTranslate provides { m: Message, part: String? -> controller.backTranslate(m.id, part) },
+        LocalWordLookup provides WordLookupFns({ w, f, t -> controller.lookupWord(w, f, t) }, { w, l -> controller.replayText(w, l, Side.PARTNER) }),
         LocalReportBad provides { m: Message -> controller.reportBadTranslation(m.id) }, LocalQuickTools provides quickTools,
         LocalMicLevel provides controller.level, LocalUiFlow provides controller.state,
     ) {
@@ -604,6 +614,8 @@ fun ConversationScreen(
             onReplayHistory = { text, lang -> controller.replayText(text, lang, Side.ME) },
             onDismiss = { phrasesOpen = false },
             onTranslate = { text, from, to -> controller.translateDetached(text, from, to) {} },
+            intimate = intimateOn,
+            female = controller.settings.myGender == "f",
         )
     }
     editFor?.let { m ->
@@ -705,6 +717,9 @@ private val LocalEditSource = compositionLocalOf<((Message) -> Unit)?> { null }
 
 /** 气泡长按菜单里“换个译法”用（D-003N）：由对话页顶层提供 */
 private val LocalRetranslate = compositionLocalOf<((Message) -> Unit)?> { null }
+/** 点词查义（12-31）：查一个词、念一个词 */
+internal class WordLookupFns(val lookup: suspend (String, Lang, Lang) -> String, val speak: (String, Lang) -> Unit)
+private val LocalWordLookup = compositionLocalOf<WordLookupFns?> { null }
 /** 翻回去看看（E1）：把气泡的译文（第二个参数给了就只翻这一小段）翻回说话人的语言，返回空表示没翻出来 */
 private val LocalBackTranslate = compositionLocalOf<(suspend (Message, String?) -> String)?> { null }
 
@@ -2206,6 +2221,8 @@ internal val bubbleViewState = mutableIntStateOf(2)
 /** 对话文字大小（Settings.bubbleFont）和长段要不要整段显示（Settings.longParas） */
 internal val bubbleFontState = mutableIntStateOf(com.offlinetranslator.app.core.Settings.BUBBLE_FONT_MIN)
 internal val longParasState = mutableStateOf(false)
+/** 译文下面附读音（12-31，设置→显示，默认关） */
+internal val romanizeState = mutableStateOf(false)
 /** 顶栏放哪些按钮（Settings.topBar），设置里改完回来马上生效 */
 internal val topBarState = mutableStateOf(DEFAULT_BAR)
 /** [v] 是百分比（Settings.bubbleFont） */
@@ -2256,15 +2273,20 @@ private fun Bubble(
     // 正文 + 还在说的草稿（R68）
     val source = m.fullSource
     val translation = m.fullTranslation
-    val shownTranslation = remember(translation, m.fromLang, m.toLang, glossVersion) {
-        com.offlinetranslator.app.core.ForeignGloss.apply(translation, m.fromLang, m.toLang)
+    // 价格后附约合人民币（12-31，只改显示，见 PriceNote）
+    val shownTranslation = remember(translation, source, m.fromLang, m.toLang, glossVersion) {
+        com.offlinetranslator.app.core.PriceNote.apply(source,
+            com.offlinetranslator.app.core.ForeignGloss.apply(translation, m.fromLang, m.toLang), m.fromLang.code, m.toLang.code)
     }
     // 长段话分成几小段，每段原文挨着自己的译文（R69）；只有一段时照旧
     val paras = remember(m) { m.shownParas() }
     val longParas = longParasState.value
     val shownParas = remember(paras, m.fromLang, m.toLang, glossVersion, longParas) {
         if (paras.size < 2 || longParas) emptyList()
-        else paras.map { it.copy(translation = com.offlinetranslator.app.core.ForeignGloss.apply(it.translation, m.fromLang, m.toLang)) }
+        else paras.map {
+            it.copy(translation = com.offlinetranslator.app.core.PriceNote.apply(it.source,
+                com.offlinetranslator.app.core.ForeignGloss.apply(it.translation, m.fromLang, m.toLang), m.fromLang.code, m.toLang.code))
+        }
     }
     val canReplay = m.translation.isNotBlank() && !problem
     // 翻回去看看（E1）：只在自己这半屏（单屏就是整屏）出，说完、显示译文时才有
@@ -2273,6 +2295,11 @@ private fun Bubble(
     val canShow = status == "DONE" && m.translation.isNotBlank()
     var menu by remember { mutableStateOf(false) }
     var flagMenu by remember { mutableStateOf(false) }
+    val wordFns = LocalWordLookup.current
+    var wordLookup by remember { mutableStateOf(false) }
+    if (wordLookup && wordFns != null) WordLookupDialog(
+        m.source, m.fromLang, m.translation, m.toLang, wordFns.lookup, wordFns.speak, onDismiss = { wordLookup = false },
+    )
     val clipboard = LocalClipboardManager.current
     val haptics = rememberHaptics()
     // 长文字稍微缩小字号、放宽行距，一屏能看完整句，不用来回滑
@@ -2387,6 +2414,16 @@ private fun Bubble(
                     if (showSrc && source.isNotBlank()) FreshText(source, AppType.source, 22.sp, FontWeight.Normal, AppColors.TextDim, live && !reduceMotion)
                 }
             }
+            // 译文下面附读音（12-31）：我说的话译成对方语言后，在我这半屏用拉丁字母写出怎么念；后台算，不卡界面
+            if (romanizeState.value && viewer == Side.ME && m.side == Side.ME && showTr && status == "DONE" &&
+                m.toLang.code in com.offlinetranslator.app.core.Romanize.SUPPORTED && m.translation.isNotBlank()) {
+                val reading by produceState<String?>(null, m.translation, m.toLang) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        runCatching { com.offlinetranslator.app.core.Romanize.of(m.translation, m.toLang.code) }.getOrNull()
+                    }
+                }
+                reading?.let { Text(it, fontSize = AppType.caption, lineHeight = 16.sp, color = AppColors.TextDim, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic) }
+            }
             // 翻回去看看（E1）：默认只有一行小字，点了才翻；分了小段的在每段下面各有一个（上面），没分段的整句一个
             if (backOk && onBack != null && shownParas.isEmpty() && m.translation.isNotBlank()) {
                 BackTranslateLine(m, null, onBack, reduceMotion)
@@ -2422,6 +2459,10 @@ private fun Bubble(
             if (canShow) DropdownMenuItem(
                 text = { FitText(tr("全屏给对方看")) }, leadingIcon = { Icon(Icons.Filled.Fullscreen, null) },
                 onClick = { menu = false; onShowCard(m) },
+            )
+            if (wordFns != null && status == "DONE" && m.translation.isNotBlank() && !problem) DropdownMenuItem(
+                text = { FitText(tr("查词义")) }, leadingIcon = { Icon(Icons.Filled.Search, null) },
+                onClick = { menu = false; wordLookup = true },
             )
             val onRetranslate = LocalRetranslate.current
             if (onRetranslate != null && status == "DONE" && m.source.isNotBlank() && m.translation.isNotBlank()) DropdownMenuItem(

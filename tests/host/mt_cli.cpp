@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include "llama.h"
 #include "translator_core.h"
@@ -81,6 +82,17 @@ int main(int argc, char **argv) {
     const char *sa = std::getenv("MT_STOP_AFTER");
     const int stop_after = sa && *sa ? std::atoi(sa) : 0;
     std::string line;
+    // MT_BATCH=1：读完全部提示词，用 generate_batch 几句一起翻（拍照一页多块，12-31），每行输出同样的 JSON（total_ms = 整批平均）
+    if (const char *b = std::getenv("MT_BATCH"); b && *b == '1') {
+        std::vector<std::string> prompts;
+        while (std::getline(std::cin, line)) if (!line.empty()) prompts.push_back(unescape(line));
+        auto start = clk::now();
+        auto outs = e.generate_batch(prompts, max_tokens, nullptr);
+        double per = std::chrono::duration<double, std::milli>(clk::now() - start).count() / std::max<size_t>(1, prompts.size());
+        for (auto &o : outs) printf("{\"out\":\"%s\",\"first_ms\":%.0f,\"total_ms\":%.0f}\n", json_escape(o).c_str(), per, per);
+        fflush(stdout);
+        return 0;
+    }
     while (std::getline(std::cin, line)) {
         if (line.empty()) continue;
         const std::string prompt = unescape(line);
