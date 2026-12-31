@@ -470,7 +470,8 @@ class Speaker(
                     ruleFsts = fsts,
                 )
             }
-            ModelCatalog.TTS_TH_MMS.id, ModelCatalog.TTS_LO_MMS.id, ModelCatalog.TTS_TL_MMS.id -> {
+            ModelCatalog.TTS_TH_MMS.id, ModelCatalog.TTS_LO_MMS.id, ModelCatalog.TTS_TL_MMS.id,
+            ModelCatalog.TTS_FA_MMS.id, ModelCatalog.TTS_BN_MMS.id, ModelCatalog.TTS_UR_MMS.id -> {
                 // MMS 泰语/老挝语 VITS：按字符建模，只需 model.onnx 和 tokens.txt（无 lexicon、无 espeak-ng-data）
                 OfflineTtsConfig(
                     model = OfflineTtsModelConfig(

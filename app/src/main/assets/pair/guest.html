@@ -6,37 +6,67 @@
 <meta name="color-scheme" content="dark light">
 <title>💬</title>
 <style>
-  :root { --bg:#101317; --bar:#171b21; --me:#1f6feb; --them:#232a33; --text:#f2f4f7; --dim:#9aa4b2; --ok:#3fb950; --warn:#d29922; }
-  @media (prefers-color-scheme: light) { :root { --bg:#f5f6f8; --bar:#ffffff; --them:#ffffff; --text:#111418; --dim:#5f6b7a; } }
+  /* 排版（用户 12-30）：每个气泡上面一行是看页面的人自己的语言（适度突出，不要太大），
+     下面一行是另一种语言（灰色小字）；对方说的在左、自己说的在右，同一个人连着说的挨紧一点 */
+  :root { --bg:#0f1216; --bar:#161a20; --card:#1d232b; --line:rgba(255,255,255,.08);
+    --me:#2f6fe0; --link:#7aa7ff; --text:#eef1f5; --dim:#97a1ae; --ok:#3fb950; --warn:#d29922; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f3f4f7; --bar:#ffffff; --card:#ffffff; --line:rgba(17,20,24,.08); --text:#14171c; --dim:#6b7684; --link:#2f6fe0; }
+  }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
-    font-family:-apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+    font-family:-apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans CJK SC", sans-serif;
+    -webkit-text-size-adjust:100%; }
   body { display:flex; flex-direction:column; }
-  #status { padding:8px 14px; padding-top:max(8px, env(safe-area-inset-top)); font-size:14px; color:var(--dim);
-    background:var(--bar); display:flex; align-items:center; gap:8px; }
-  #dot { width:9px; height:9px; border-radius:50%; background:var(--warn); flex:none; }
+  #status { display:flex; align-items:center; gap:8px; padding:10px 14px;
+    padding-top:max(10px, env(safe-area-inset-top)); background:var(--bar); border-bottom:1px solid var(--line);
+    font-size:13px; color:var(--dim); }
+  #dot { width:8px; height:8px; border-radius:50%; background:var(--warn); flex:none; }
   #dot.ok { background:var(--ok); }
-  #app { margin-left:auto; color:var(--me); text-decoration:none; font-size:14px; display:none; }
-  #list { flex:1; overflow-y:auto; padding:12px 12px 4px; -webkit-overflow-scrolling:touch; }
-  #empty { color:var(--dim); text-align:center; margin-top:30vh; font-size:16px; line-height:1.6; padding:0 20px; }
-  .row { display:flex; margin:6px 0; }
+  #pair { margin-inline-start:auto; color:var(--text); font-size:13px; font-weight:600; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  #pair:empty { display:none; }
+  #app { display:none; margin:6px 12px 0; padding:6px 12px; border-radius:10px; text-align:center;
+    background:rgba(47,111,224,.14); color:var(--link); text-decoration:none; font-size:13px; font-weight:500; }
+  #list { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 12px 6px; }
+  #inner { max-width:720px; margin:0 auto; }
+  #empty { color:var(--dim); text-align:center; margin-top:26vh; font-size:15px; line-height:1.65; padding:0 24px; white-space:pre-line; }
+  #empty::before { content:""; display:block; width:44px; height:44px; margin:0 auto 14px; border-radius:50%;
+    background:var(--card); border:1px solid var(--line); }
+  .row { display:flex; margin-top:12px; }
+  .row.cont { margin-top:3px; }
   .row.guest { justify-content:flex-end; }
-  .b { max-width:86%; padding:10px 13px; border-radius:16px; background:var(--them); }
-  .row.guest .b { background:var(--me); color:#fff; }
-  .row.guest .b .o { color:rgba(255,255,255,.72); }
-  .m { font-size:20px; line-height:1.4; white-space:pre-wrap; word-break:break-word; }
-  .o { font-size:14px; line-height:1.35; color:var(--dim); margin-top:4px; white-space:pre-wrap; word-break:break-word; }
-  .live { border-left:3px solid var(--ok); }
-  #bar { display:flex; gap:8px; padding:8px 10px; padding-bottom:max(8px, env(safe-area-inset-bottom)); background:var(--bar); }
-  #inp { flex:1; font-size:17px; padding:10px 12px; border-radius:20px; border:1px solid rgba(127,127,127,.35);
-    background:transparent; color:var(--text); outline:none; min-width:0; }
-  #send { font-size:16px; padding:0 16px; border-radius:20px; border:0; background:var(--me); color:#fff; }
-  #send:disabled { opacity:.45; }
+  .b { max-width:min(82%, 520px); padding:9px 13px 10px; border-radius:18px; background:var(--card);
+    border:1px solid var(--line); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .row.host .b { border-end-start-radius:6px; }
+  .row.guest .b { border-end-end-radius:6px; background:var(--me); border-color:transparent; color:#fff; }
+  .row.cont.host .b { border-start-start-radius:6px; }
+  .row.cont.guest .b { border-start-end-radius:6px; }
+  .b:active { filter:brightness(.94); }
+  .m { font-size:17px; line-height:1.45; font-weight:500; white-space:pre-wrap; word-break:break-word; }
+  .o { font-size:13px; line-height:1.4; color:var(--dim); white-space:pre-wrap; word-break:break-word;
+    margin-top:6px; padding-top:6px; border-top:1px solid var(--line); }
+  .row.guest .o { color:rgba(255,255,255,.74); border-top-color:rgba(255,255,255,.2); }
+  /* 泰、老挝、印地、阿拉伯等文字上下有标音符号，行高放宽，不挤 */
+  .tall .m { line-height:1.6; } .tall .o { line-height:1.5; }
+  /* 还在说：句尾一个慢慢闪的小点，不加框、不改大小，说完点消失，排版不跳 */
+  .live .m::after { content:""; display:inline-block; width:6px; height:6px; margin-inline-start:6px;
+    vertical-align:middle; border-radius:50%; background:currentColor; opacity:.5; animation:blink 1.1s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity:.12; } }
+  @media (prefers-reduced-motion: reduce) { .live .m::after { animation:none; } }
+  #bar { display:flex; gap:8px; padding:8px 10px; padding-bottom:max(8px, env(safe-area-inset-bottom));
+    background:var(--bar); border-top:1px solid var(--line); }
+  #inp { flex:1; min-width:0; font-size:16px; padding:10px 14px; border-radius:22px; border:1px solid var(--line);
+    background:var(--bg); color:var(--text); outline:none; }
+  #inp:focus { border-color:var(--me); }
+  #send { font-size:15px; font-weight:600; padding:0 18px; border-radius:22px; border:0; background:var(--me); color:#fff; }
+  #send:disabled { opacity:.4; }
 </style>
 </head>
 <body>
-<div id="status"><span id="dot"></span><span id="st"></span><a id="app"></a></div>
-<div id="list"><div id="empty"></div></div>
+<div id="status"><span id="dot"></span><span id="st"></span><span id="pair"></span></div>
+<a id="app"></a>
+<div id="list"><div id="inner"><div id="empty"></div></div></div>
 <form id="bar" autocomplete="off">
   <input id="inp" enterkeyhint="send">
   <button id="send" type="submit"></button>
@@ -55,13 +85,34 @@ var T = {
   hi:{ok:"कनेक्ट हो गया",re:"कनेक्शन टूट गया, फिर से जोड़ रहे हैं…",wait:"कनेक्ट हो गया। सामने वाला जो कहेगा, वह हिन्दी में अनुवाद होकर यहाँ दिखेगा।\nआप नीचे टाइप भी कर सकते हैं।",ph:"संदेश लिखें",send:"भेजें",app:"ऐप है? अपने फ़ोन से बोलें"},
   ms:{ok:"Disambungkan",re:"Sambungan terputus, menyambung semula…",wait:"Sudah bersambung. Apa yang dia katakan akan diterjemah ke Bahasa Melayu dan dipaparkan di sini.\nAnda juga boleh menaip di bawah.",ph:"Taip mesej",send:"Hantar",app:"Ada app? Cakap guna telefon anda"},
   ar:{ok:"متصل",re:"انقطع الاتصال، جارٍ إعادة الاتصال…",wait:"تم الاتصال. سيظهر هنا كلام الطرف الآخر مترجمًا إلى العربية.\nيمكنك أيضًا الكتابة في الأسفل.",ph:"اكتب رسالة",send:"إرسال",app:"لديك التطبيق؟ تحدّث من هاتفك"},
-  ru:{ok:"Подключено",re:"Связь потеряна, переподключаемся…",wait:"Подключено. Слова собеседника будут появляться здесь на русском.\nМожно также писать ниже.",ph:"Введите сообщение",send:"Отправить",app:"Есть приложение? Говорите со своего телефона"}
+  ru:{ok:"Подключено",re:"Связь потеряна, переподключаемся…",wait:"Подключено. Слова собеседника будут появляться здесь на русском.\nМожно также писать ниже.",ph:"Введите сообщение",send:"Отправить",app:"Есть приложение? Говорите со своего телефона"},
+  es:{ok:"Conectado",re:"Conexión perdida, reconectando…",wait:"Conectado. Lo que diga la otra persona aparecerá aquí en español.\nTambién puedes escribir abajo.",ph:"Escribe un mensaje",send:"Enviar",app:"¿Tienes la app? Habla con tu teléfono"},
+  pt:{ok:"Conectado",re:"Conexão perdida, reconectando…",wait:"Conectado. O que a outra pessoa disser aparecerá aqui em português.\nVocê também pode digitar abaixo.",ph:"Digite uma mensagem",send:"Enviar",app:"Tem o app? Fale pelo seu celular"},
+  fr:{ok:"Connecté",re:"Connexion perdue, reconnexion…",wait:"Connecté. Ce que dit l’autre personne s’affichera ici en français.\nVous pouvez aussi écrire ci-dessous.",ph:"Écrire un message",send:"Envoyer",app:"Vous avez l’app ? Parlez avec votre téléphone"},
+  de:{ok:"Verbunden",re:"Verbindung getrennt, verbinde neu…",wait:"Verbunden. Was die andere Person sagt, erscheint hier auf Deutsch.\nDu kannst auch unten schreiben.",ph:"Nachricht eingeben",send:"Senden",app:"App installiert? Mit dem eigenen Handy sprechen"},
+  id:{ok:"Terhubung",re:"Koneksi terputus, menyambung ulang…",wait:"Terhubung. Ucapan lawan bicara akan diterjemahkan ke Bahasa Indonesia dan muncul di sini.\nAnda juga bisa mengetik di bawah.",ph:"Ketik pesan",send:"Kirim",app:"Punya aplikasinya? Bicara lewat ponsel Anda"},
+  tl:{ok:"Nakakonekta",re:"Naputol ang koneksyon, kumokonekta ulit…",wait:"Nakakonekta. Lalabas dito sa Filipino ang sasabihin ng kausap mo.\nPuwede ka ring mag-type sa ibaba.",ph:"Mag-type ng mensahe",send:"Ipadala",app:"May app ka? Magsalita gamit ang phone mo"},
+  tr:{ok:"Bağlandı",re:"Bağlantı koptu, yeniden bağlanıyor…",wait:"Bağlandı. Karşı tarafın söyledikleri burada Türkçe olarak görünecek.\nAşağıya yazı da yazabilirsiniz.",ph:"Mesaj yazın",send:"Gönder",app:"Uygulama var mı? Kendi telefonunuzla konuşun"},
+  it:{ok:"Connesso",re:"Connessione persa, riconnessione…",wait:"Connesso. Quello che dice l’altra persona apparirà qui in italiano.\nPuoi anche scrivere qui sotto.",ph:"Scrivi un messaggio",send:"Invia",app:"Hai l’app? Parla dal tuo telefono"},
+  fa:{ok:"وصل شد",re:"اتصال قطع شد، در حال اتصال دوباره…",wait:"وصل شد. حرف‌های طرف مقابل به فارسی ترجمه می‌شود و اینجا نمایش داده می‌شود.\nمی‌توانید پایین هم تایپ کنید.",ph:"پیام بنویسید",send:"ارسال",app:"برنامه را دارید؟ با گوشی خودتان صحبت کنید"},
+  bn:{ok:"সংযুক্ত",re:"সংযোগ বিচ্ছিন্ন, আবার যুক্ত হচ্ছে…",wait:"সংযুক্ত হয়েছে। অন্যজন যা বলবেন তা বাংলায় অনুবাদ হয়ে এখানে দেখাবে।\nআপনি নিচে লিখতেও পারেন।",ph:"বার্তা লিখুন",send:"পাঠান",app:"অ্যাপ আছে? নিজের ফোনে বলুন"},
+  ur:{ok:"منسلک ہو گیا",re:"رابطہ ٹوٹ گیا، دوبارہ جوڑ رہے ہیں…",wait:"منسلک ہو گیا۔ دوسرا شخص جو کہے گا وہ اردو میں ترجمہ ہو کر یہاں دکھے گا۔\nآپ نیچے لکھ بھی سکتے ہیں۔",ph:"پیغام لکھیں",send:"بھیجیں",app:"ایپ ہے؟ اپنے فون سے بولیں"}
 };
-var VOICE = {zh:"zh-CN",en:"en-US",ja:"ja-JP",ko:"ko-KR",vi:"vi-VN",th:"th-TH",lo:"lo-LA",hi:"hi-IN",ms:"ms-MY",ar:"ar",ru:"ru-RU"};
-var lang = (navigator.language || "en").slice(0,2).toLowerCase();
+// 顶栏显示“自己的语言 ⇄ 对方的语言”，用各语言自己的写法
+var NAME = {zh:"中文",en:"English",ja:"日本語",ko:"한국어",vi:"Tiếng Việt",th:"ภาษาไทย",lo:"ພາສາລາວ",hi:"हिन्दी",ms:"Bahasa Melayu",
+  ar:"العربية",ru:"Русский",es:"Español",pt:"Português",fr:"Français",de:"Deutsch",id:"Bahasa Indonesia",tl:"Filipino",
+  tr:"Türkçe",it:"Italiano",fa:"فارسی",bn:"বাংলা",ur:"اردو"};
+var RTL = {ar:1, fa:1, ur:1};
+// 上下有标音符号的文字，行高放宽
+var TALL = {th:1, lo:1, hi:1, bn:1, ar:1, fa:1, ur:1, my:1, km:1};
+var VOICE = {zh:"zh-CN",en:"en-US",ja:"ja-JP",ko:"ko-KR",vi:"vi-VN",th:"th-TH",lo:"lo-LA",hi:"hi-IN",ms:"ms-MY",ar:"ar",ru:"ru-RU",
+  es:"es-ES",pt:"pt-BR",fr:"fr-FR",de:"de-DE",id:"id-ID",tl:"fil-PH",tr:"tr-TR",it:"it-IT",fa:"fa-IR",bn:"bn-BD",ur:"ur-PK"};
+var nav = (navigator.language || "en").toLowerCase();
+var lang = nav.indexOf("fil") === 0 ? "tl" : nav.slice(0,2);
+var hostLang = "";
 if (!T[lang]) lang = "en";
 var key = new URLSearchParams(location.search).get("k") || "";
-var list = document.getElementById("list"), empty = document.getElementById("empty");
+var list = document.getElementById("list"), inner = document.getElementById("inner"), empty = document.getElementById("empty");
 var dot = document.getElementById("dot"), st = document.getElementById("st");
 var inp = document.getElementById("inp"), send = document.getElementById("send");
 var ws = null, up = false, wait = 400, rows = {};
@@ -69,13 +120,15 @@ var ws = null, up = false, wait = 400, rows = {};
 function t(k){ return (T[lang] || T.en)[k]; }
 function applyLang(){
   document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.documentElement.dir = RTL[lang] ? "rtl" : "ltr";
+  list.classList.toggle("tall", !!(TALL[lang] || TALL[hostLang]));
+  document.getElementById("pair").textContent = hostLang && NAME[lang] && NAME[hostLang] ? NAME[lang] + "  ⇄  " + NAME[hostLang] : "";
   inp.placeholder = t("ph"); send.textContent = t("send");
   empty.textContent = t("wait");
   var a = document.getElementById("app");
   // 安卓上对方也装了我们的 App：点这里用 App 打开，他就能用自己手机说他的语言（没装的话浏览器留在本页）
   if (/Android/i.test(navigator.userAgent)) {
-    a.textContent = t("app"); a.style.display = "inline";
+    a.textContent = t("app"); a.style.display = "block";
     a.href = "intent://pair?h=" + encodeURIComponent(location.host) + "&k=" + encodeURIComponent(key) +
       "#Intent;scheme=offlinetr;package=com.offlinetranslator.app;S.browser_fallback_url=" + encodeURIComponent(location.href) + ";end";
   }
@@ -93,10 +146,18 @@ function draw(o){
     var x = document.createElement("div"); x.className = "o";
     b.appendChild(m); b.appendChild(x); r.appendChild(b);
     b.addEventListener("click", function(){ speak(m.textContent); });
-    rows[o.id] = r; list.appendChild(r);
+    // 同一个人连着说：和上一个气泡挨紧，圆角收一点，看得出是一串
+    var prev = inner.lastElementChild;
+    r.dataset.cont = prev && prev.dataset && prev.dataset.who === (o.who === "guest" ? "guest" : "host") ? "1" : "";
+    rows[o.id] = r; inner.appendChild(r);
     if (empty.parentNode) empty.remove();
   }
-  r.className = "row " + (o.who === "guest" ? "guest" : "host");
+  var who = o.who === "guest" ? "guest" : "host";
+  r.dataset.who = who;
+  r.className = "row " + who + (r.dataset.cont ? " cont" : "");
+  // 上面一行永远是看页面的人自己的语言，下面一行是另一种语言：标上语言，中日文字形、从右往左都按各自的来
+  r.firstChild.childNodes[0].lang = lang;
+  if (hostLang) { r.firstChild.childNodes[1].lang = hostLang; r.firstChild.childNodes[1].dir = RTL[hostLang] ? "rtl" : "ltr"; }
   var bb = r.firstChild;
   bb.classList.toggle("live", !o.done);
   if (bb.childNodes[0].textContent !== o.mine) bb.childNodes[0].textContent = o.mine;
@@ -117,10 +178,10 @@ var acked = {};
 function tell(o){ try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) {} }
 function onMsg(ev){
   var o; try { o = JSON.parse(ev.data); } catch (e) { return; }
-  if (o.t === "hello") { if (T[o.guest]) { lang = o.guest; } applyLang(); }
+  if (o.t === "hello") { if (T[o.guest]) { lang = o.guest; } if (NAME[o.host]) hostLang = o.host; applyLang(); }
   else if (o.t === "msg") { draw(o); if (o.done && !acked[o.id]) { acked[o.id] = 1; tell({t:"ack", id:o.id}); } }
   else if (o.t === "del") { var r = rows[o.id]; if (r) { r.remove(); delete rows[o.id]; } }
-  else if (o.t === "clear") { for (var k in rows) rows[k].remove(); rows = {}; list.appendChild(empty); }
+  else if (o.t === "clear") { for (var k in rows) rows[k].remove(); rows = {}; inner.appendChild(empty); }
 }
 function connect(){
   try { ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?k=" + encodeURIComponent(key)); }

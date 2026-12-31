@@ -67,6 +67,27 @@ class TextLangTest {
         assertEquals(Lang.TL to Lang.ZH, TextLang.directionFor("Magkano ito?", Lang.ZH, Lang.TL))
     }
 
+    @Test fun wave1Languages() {
+        // 12-30 土耳其、意大利、波斯、孟加拉、乌尔都
+        assertEquals(Lang.TR, TextLang.guess("Bu ne kadar? Teşekkür ederim."))
+        assertEquals(Lang.TR, TextLang.guess("Tuvalet nerede, lütfen?"))
+        assertEquals(Lang.IT, TextLang.guess("Scusi, dov'è il bagno?"))
+        assertEquals(Lang.IT, TextLang.guess("Quanto costa questo? Grazie mille."))
+        assertEquals(Lang.BN, TextLang.guess("এটার দাম কত?"))
+        assertEquals(Lang.UR, TextLang.guess("معاف کیجیے، بیت الخلا کہاں ہے؟"))
+        assertEquals(Lang.FA, TextLang.guess("ببخشید، دستشویی کجاست؟"))
+        assertEquals(Lang.AR, TextLang.guess("من فضلك، أين الحمام؟"))
+        // 看不出来的短句：跟这次对话选的语言
+        assertEquals(Lang.FA, TextLang.guess("سلام", listOf(Lang.FA, Lang.ZH)))
+        assertEquals(Lang.UR, TextLang.guess("سلام", listOf(Lang.UR, Lang.ZH)))
+        assertEquals(Lang.AR, TextLang.guess("سلام"))
+        // 原有语言不受影响
+        assertEquals(Lang.ES, TextLang.guess("Perdone, ¿dónde está el baño?"))
+        assertEquals(Lang.FR, TextLang.guess("Bonjour, comment ça va ?"))
+        assertEquals(Lang.HI, TextLang.guess("आज मौसम बहुत अच्छा है"))
+        assertEquals(Lang.UR to Lang.ZH, TextLang.directionFor("آپ کیسے ہیں؟", Lang.ZH, Lang.UR))
+    }
+
     @Test fun mixedChineseWithEnglishWordIsChinese() {
         assertEquals(Lang.ZH, TextLang.guess("我在 Hilton 酒店等你"))
     }

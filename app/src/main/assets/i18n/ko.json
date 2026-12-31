@@ -194,7 +194,7 @@
  "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用": "모델 라이선스 CC-BY-NC 4.0(상업적 이용 금지), 개인적·비상업적 용도로만 사용",
  "成人语境判断：看上下文的小模型": "성인 맥락 판단: 앞뒤 문맥을 보는 소형 모델",
  "基础模型 multilingual-e5-small，许可 MIT": "기본 모델 multilingual-e5-small, 라이선스 MIT",
- "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）": "오프라인 번역: 라오어·힌디어 전용(Xiaomi MiLMMT-46-4B)",
+ "离线翻译：老挝、印地、波斯、乌尔都语专用（小米 MiLMMT-46-4B）": "오프라인 번역: 라오어·힌디어·페르시아어·우르두어 전용(Xiaomi MiLMMT-46-4B)",
  "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher": "Xiaomi MiLMMT-46-4B(Gemma 3 라이선스), 양자화 mradermacher",
  "离线翻译：日语专用小模型（PLaMo 3 Translate 0.8B）": "오프라인 번역: 일본어 전용 소형 모델(PLaMo 3 Translate 0.8B)",
  "Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）": "Preferred Networks PLaMo 3 Translate 0.8B(PLaMo Community License)",
@@ -1402,5 +1402,12 @@
  "小米等手机建议在应用信息里把省电策略设成“无限制”，免得被系统关掉。": "샤오미 등 일부 휴대폰은 앱 정보에서 이 앱의 배터리 절약을 \"제한 없음\"으로 설정해야 시스템이 끄지 않습니다.",
  "打开后会自动开始：屏幕右边出现蓝色小按钮，点“译”可以临时看原文，点 × 关掉。": "켜면 자동으로 시작됩니다. 화면 오른쪽 가장자리에 작은 파란 버튼이 나타납니다. \"번역\"을 누르면 잠시 원문을 보고, ×를 누르면 꺼집니다.",
  "去打开": "설정 열기",
- "应用信息": "앱 정보"
+ "应用信息": "앱 정보",
+ "语音识别：土耳其语（ufakzeka-kulak）": "음성 인식: 튀르키예어 (ufakzeka-kulak)",
+ "语音识别：波斯语（Shenava-Koochik）": "음성 인식: 페르시아어 (Shenava-Koochik)",
+ "语音识别：孟加拉语（IndicConformer）": "음성 인식: 벵골어 (IndicConformer)",
+ "语音识别：乌尔都语（IndicConformer）": "음성 인식: 우르두어 (IndicConformer)",
+ "朗读：波斯语（Meta MMS）": "읽어 주기: 페르시아어(Meta MMS)",
+ "朗读：孟加拉语（Meta MMS）": "읽어 주기: 벵골어(Meta MMS)",
+ "朗读：乌尔都语（Meta MMS）": "읽어 주기: 우르두어(Meta MMS)"
 }

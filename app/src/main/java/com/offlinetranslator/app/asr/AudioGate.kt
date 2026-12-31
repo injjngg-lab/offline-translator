@@ -17,6 +17,9 @@ object AudioGate {
     const val GATE_DB = 15.0
     const val BG_DB = 10.0
     const val HANG = 6
+    /** 只给 LangModule.softEdge 的语言：切掉的那头挨着的这么多采样（0.3 秒）压低到 [SOFT] 倍留着（D-018D） */
+    const val EDGE = 4800
+    const val SOFT = 0.1f
 
     /** 保留的 [起, 止)（采样点）；不到 4 帧返回 null（不切） */
     fun bounds(x: FloatArray, frame: Int = FRAME): IntArray? {
@@ -43,10 +46,14 @@ object AudioGate {
     }
 
     /** 切好的录音；没什么可切时原样返回同一个数组 */
-    fun trim(x: FloatArray): FloatArray {
+    fun trim(x: FloatArray, soft: Boolean = false): FloatArray {
         val g = bounds(x) ?: return x
         if (g[0] == 0 && g[1] == x.size) return x
-        return x.copyOfRange(g[0], g[1])
+        if (!soft) return x.copyOfRange(g[0], g[1])
+        val from = max(0, g[0] - EDGE)
+        val y = x.copyOfRange(from, min(x.size, g[1] + EDGE))
+        for (i in y.indices) if (from + i < g[0] || from + i >= g[1]) y[i] *= SOFT
+        return y
     }
 
     private fun busy(db: DoubleArray, from: Int, to: Int, floor: Double): Boolean =

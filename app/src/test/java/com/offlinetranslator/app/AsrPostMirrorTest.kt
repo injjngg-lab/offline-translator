@@ -173,4 +173,20 @@ class AsrPostMirrorTest {
     }
 
     @Test fun arabicScript() = check("arabic") { it.getBoolean("out") to SpeechRecognizer.hasArabicScript(it.getString("text")) }
+
+    @Test
+    fun trimmedSideTalkKeepsASoftEdge() {
+        // 前面 1 秒旁人小声说话、再安静一会、主说话人 1 秒：旁人的切掉，挨着的 0.3 秒压低留着（D-018D）
+        fun part(sec: Double, a: Float) = FloatArray((sec * 16000).toInt()) { if (it % 2 == 0) a else -a }
+        val x = part(0.4, 0.00005f) + part(1.0, 0.004f) + part(1.0, 0.1f)
+        val g = AudioGate.bounds(x)!!
+        assertTrue(g[0] > 16000)
+        assertEquals(g[1] - g[0], AudioGate.trim(x).size)
+        val y = AudioGate.trim(x, soft = true)
+        assertEquals(x.size - g[0] + AudioGate.EDGE, y.size)
+        assertEquals(0.0004f, Math.abs(y[0]), 1e-6f)
+        assertEquals(x[g[0]], y[AudioGate.EDGE], 0f)
+        val quiet = part(0.5, 0.00005f) + part(1.0, 0.1f)
+        assertTrue(AudioGate.trim(quiet, soft = true) === quiet)
+    }
 }

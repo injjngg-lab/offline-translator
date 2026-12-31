@@ -182,7 +182,7 @@ adb exec-out run-as $PKG cat files/ci/screen-menus.json > got.json 2>/dev/null |
 [ -s got.json ] && mv got.json screen-menus.json; rm -f got.json
 adb exec-out run-as $PKG cat files/ci/selftest.json > got.json 2>/dev/null || true
 [ -s got.json ] && mv got.json selftest.json; rm -f got.json
-adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
+adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I EarDbg:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 kill_records >> device-log.txt
 cat device-log.txt
 # 判定（门槛不变）：没有任何没过的；全跑时至少 11 段“OK (”，重跑时清单里每一项都有一段“OK (”

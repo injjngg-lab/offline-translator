@@ -1,0 +1,5606 @@
+[
+ {
+  "text": "Il treno parte alle 7:40.",
+  "spoken": "Il treno parte alle sette e quaranta."
+ },
+ {
+  "text": "Costa 1.250 euro, con lo sconto del 10%.",
+  "spoken": "Costa milleduecentocinquanta euro, con lo sconto del dieci per cento."
+ },
+ {
+  "text": "Ha la febbre a 38,5.",
+  "spoken": "Ha la febbre a trentotto virgola cinque."
+ },
+ {
+  "text": "Volo AZ358 alle 6:30.",
+  "spoken": "Volo AZ tre cinque otto alle sei e mezza."
+ },
+ {
+  "text": "Chiamami al 3471234567.",
+  "spoken": "Chiamami al tre quattro sette uno due tre quattro cinque sei sette."
+ },
+ {
+  "text": "In totale 2.500.000 euro.",
+  "spoken": "In totale due milioni cinquecentomila euro."
+ },
+ {
+  "text": "La camera è la 204.",
+  "spoken": "La camera è la duecentoquattro."
+ },
+ {
+  "text": "Ci vediamo alle 19:15.",
+  "spoken": "Ci vediamo alle diciannove e un quarto."
+ },
+ {
+  "text": "Niente numeri.",
+  "spoken": "Niente numeri."
+ },
+ {
+  "text": "1 persona e 2 bambini.",
+  "spoken": "uno persona e due bambini."
+ },
+ {
+  "text": "Nel 2026.",
+  "spoken": "Nel duemilaventisei."
+ },
+ {
+  "text": "3.5 chili di mele.",
+  "spoken": "tre virgola cinque chili di mele."
+ },
+ {
+  "text": "Uscita 12.",
+  "spoken": "Uscita dodici."
+ },
+ {
+  "text": "Alle 0:05.",
+  "spoken": "Alle zero e cinque."
+ },
+ {
+  "text": "Il biglietto costa 99,90 euro.",
+  "spoken": "Il biglietto costa novantanove virgola nove zero euro."
+ },
+ {
+  "text": "Riunione alle 14:00.",
+  "spoken": "Riunione alle quattordici."
+ },
+ {
+  "text": "Tra 100 metri.",
+  "spoken": "Tra cento metri."
+ },
+ {
+  "text": "Sconto del 5,5 %.",
+  "spoken": "Sconto del cinque virgola cinque per cento."
+ },
+ {
+  "text": "Siamo in 23.",
+  "spoken": "Siamo in ventitré."
+ },
+ {
+  "text": "Ho 81 anni.",
+  "spoken": "Ho ottantuno anni."
+ },
+ {
+  "text": "11 euro",
+  "spoken": "undici euro"
+ },
+ {
+  "text": "21 euro",
+  "spoken": "ventuno euro"
+ },
+ {
+  "text": "28 euro",
+  "spoken": "ventotto euro"
+ },
+ {
+  "text": "33 euro",
+  "spoken": "trentatré euro"
+ },
+ {
+  "text": "101 euro",
+  "spoken": "centouno euro"
+ },
+ {
+  "text": "108 euro",
+  "spoken": "centotto euro"
+ },
+ {
+  "text": "180 euro",
+  "spoken": "centottanta euro"
+ },
+ {
+  "text": "188 euro",
+  "spoken": "centottantotto euro"
+ },
+ {
+  "text": "999 euro",
+  "spoken": "novecentonovantanove euro"
+ },
+ {
+  "text": "1001 euro",
+  "spoken": "milleuno euro"
+ },
+ {
+  "text": "1100 euro",
+  "spoken": "millecento euro"
+ },
+ {
+  "text": "2026 euro",
+  "spoken": "duemilaventisei euro"
+ },
+ {
+  "text": "10000 euro",
+  "spoken": "diecimila euro"
+ },
+ {
+  "text": "12345 euro",
+  "spoken": "dodicimilatrecentoquarantacinque euro"
+ },
+ {
+  "text": "100000 euro",
+  "spoken": "centomila euro"
+ },
+ {
+  "text": "1000000 euro",
+  "spoken": "un milione euro"
+ },
+ {
+  "text": "1200000 euro",
+  "spoken": "un milione duecentomila euro"
+ },
+ {
+  "n": 0,
+  "spoken": "zero"
+ },
+ {
+  "n": 1,
+  "spoken": "uno"
+ },
+ {
+  "n": 2,
+  "spoken": "due"
+ },
+ {
+  "n": 3,
+  "spoken": "tre"
+ },
+ {
+  "n": 4,
+  "spoken": "quattro"
+ },
+ {
+  "n": 5,
+  "spoken": "cinque"
+ },
+ {
+  "n": 6,
+  "spoken": "sei"
+ },
+ {
+  "n": 7,
+  "spoken": "sette"
+ },
+ {
+  "n": 8,
+  "spoken": "otto"
+ },
+ {
+  "n": 9,
+  "spoken": "nove"
+ },
+ {
+  "n": 10,
+  "spoken": "dieci"
+ },
+ {
+  "n": 11,
+  "spoken": "undici"
+ },
+ {
+  "n": 12,
+  "spoken": "dodici"
+ },
+ {
+  "n": 13,
+  "spoken": "tredici"
+ },
+ {
+  "n": 14,
+  "spoken": "quattordici"
+ },
+ {
+  "n": 15,
+  "spoken": "quindici"
+ },
+ {
+  "n": 16,
+  "spoken": "sedici"
+ },
+ {
+  "n": 17,
+  "spoken": "diciassette"
+ },
+ {
+  "n": 18,
+  "spoken": "diciotto"
+ },
+ {
+  "n": 19,
+  "spoken": "diciannove"
+ },
+ {
+  "n": 20,
+  "spoken": "venti"
+ },
+ {
+  "n": 21,
+  "spoken": "ventuno"
+ },
+ {
+  "n": 22,
+  "spoken": "ventidue"
+ },
+ {
+  "n": 23,
+  "spoken": "ventitré"
+ },
+ {
+  "n": 24,
+  "spoken": "ventiquattro"
+ },
+ {
+  "n": 25,
+  "spoken": "venticinque"
+ },
+ {
+  "n": 26,
+  "spoken": "ventisei"
+ },
+ {
+  "n": 27,
+  "spoken": "ventisette"
+ },
+ {
+  "n": 28,
+  "spoken": "ventotto"
+ },
+ {
+  "n": 29,
+  "spoken": "ventinove"
+ },
+ {
+  "n": 30,
+  "spoken": "trenta"
+ },
+ {
+  "n": 31,
+  "spoken": "trentuno"
+ },
+ {
+  "n": 32,
+  "spoken": "trentadue"
+ },
+ {
+  "n": 33,
+  "spoken": "trentatré"
+ },
+ {
+  "n": 34,
+  "spoken": "trentaquattro"
+ },
+ {
+  "n": 35,
+  "spoken": "trentacinque"
+ },
+ {
+  "n": 36,
+  "spoken": "trentasei"
+ },
+ {
+  "n": 37,
+  "spoken": "trentasette"
+ },
+ {
+  "n": 38,
+  "spoken": "trentotto"
+ },
+ {
+  "n": 39,
+  "spoken": "trentanove"
+ },
+ {
+  "n": 40,
+  "spoken": "quaranta"
+ },
+ {
+  "n": 41,
+  "spoken": "quarantuno"
+ },
+ {
+  "n": 42,
+  "spoken": "quarantadue"
+ },
+ {
+  "n": 43,
+  "spoken": "quarantatré"
+ },
+ {
+  "n": 44,
+  "spoken": "quarantaquattro"
+ },
+ {
+  "n": 45,
+  "spoken": "quarantacinque"
+ },
+ {
+  "n": 46,
+  "spoken": "quarantasei"
+ },
+ {
+  "n": 47,
+  "spoken": "quarantasette"
+ },
+ {
+  "n": 48,
+  "spoken": "quarantotto"
+ },
+ {
+  "n": 49,
+  "spoken": "quarantanove"
+ },
+ {
+  "n": 50,
+  "spoken": "cinquanta"
+ },
+ {
+  "n": 51,
+  "spoken": "cinquantuno"
+ },
+ {
+  "n": 52,
+  "spoken": "cinquantadue"
+ },
+ {
+  "n": 53,
+  "spoken": "cinquantatré"
+ },
+ {
+  "n": 54,
+  "spoken": "cinquantaquattro"
+ },
+ {
+  "n": 55,
+  "spoken": "cinquantacinque"
+ },
+ {
+  "n": 56,
+  "spoken": "cinquantasei"
+ },
+ {
+  "n": 57,
+  "spoken": "cinquantasette"
+ },
+ {
+  "n": 58,
+  "spoken": "cinquantotto"
+ },
+ {
+  "n": 59,
+  "spoken": "cinquantanove"
+ },
+ {
+  "n": 60,
+  "spoken": "sessanta"
+ },
+ {
+  "n": 61,
+  "spoken": "sessantuno"
+ },
+ {
+  "n": 62,
+  "spoken": "sessantadue"
+ },
+ {
+  "n": 63,
+  "spoken": "sessantatré"
+ },
+ {
+  "n": 64,
+  "spoken": "sessantaquattro"
+ },
+ {
+  "n": 65,
+  "spoken": "sessantacinque"
+ },
+ {
+  "n": 66,
+  "spoken": "sessantasei"
+ },
+ {
+  "n": 67,
+  "spoken": "sessantasette"
+ },
+ {
+  "n": 68,
+  "spoken": "sessantotto"
+ },
+ {
+  "n": 69,
+  "spoken": "sessantanove"
+ },
+ {
+  "n": 70,
+  "spoken": "settanta"
+ },
+ {
+  "n": 71,
+  "spoken": "settantuno"
+ },
+ {
+  "n": 72,
+  "spoken": "settantadue"
+ },
+ {
+  "n": 73,
+  "spoken": "settantatré"
+ },
+ {
+  "n": 74,
+  "spoken": "settantaquattro"
+ },
+ {
+  "n": 75,
+  "spoken": "settantacinque"
+ },
+ {
+  "n": 76,
+  "spoken": "settantasei"
+ },
+ {
+  "n": 77,
+  "spoken": "settantasette"
+ },
+ {
+  "n": 78,
+  "spoken": "settantotto"
+ },
+ {
+  "n": 79,
+  "spoken": "settantanove"
+ },
+ {
+  "n": 80,
+  "spoken": "ottanta"
+ },
+ {
+  "n": 81,
+  "spoken": "ottantuno"
+ },
+ {
+  "n": 82,
+  "spoken": "ottantadue"
+ },
+ {
+  "n": 83,
+  "spoken": "ottantatré"
+ },
+ {
+  "n": 84,
+  "spoken": "ottantaquattro"
+ },
+ {
+  "n": 85,
+  "spoken": "ottantacinque"
+ },
+ {
+  "n": 86,
+  "spoken": "ottantasei"
+ },
+ {
+  "n": 87,
+  "spoken": "ottantasette"
+ },
+ {
+  "n": 88,
+  "spoken": "ottantotto"
+ },
+ {
+  "n": 89,
+  "spoken": "ottantanove"
+ },
+ {
+  "n": 90,
+  "spoken": "novanta"
+ },
+ {
+  "n": 91,
+  "spoken": "novantuno"
+ },
+ {
+  "n": 92,
+  "spoken": "novantadue"
+ },
+ {
+  "n": 93,
+  "spoken": "novantatré"
+ },
+ {
+  "n": 94,
+  "spoken": "novantaquattro"
+ },
+ {
+  "n": 95,
+  "spoken": "novantacinque"
+ },
+ {
+  "n": 96,
+  "spoken": "novantasei"
+ },
+ {
+  "n": 97,
+  "spoken": "novantasette"
+ },
+ {
+  "n": 98,
+  "spoken": "novantotto"
+ },
+ {
+  "n": 99,
+  "spoken": "novantanove"
+ },
+ {
+  "n": 100,
+  "spoken": "cento"
+ },
+ {
+  "n": 101,
+  "spoken": "centouno"
+ },
+ {
+  "n": 102,
+  "spoken": "centodue"
+ },
+ {
+  "n": 103,
+  "spoken": "centotré"
+ },
+ {
+  "n": 104,
+  "spoken": "centoquattro"
+ },
+ {
+  "n": 105,
+  "spoken": "centocinque"
+ },
+ {
+  "n": 106,
+  "spoken": "centosei"
+ },
+ {
+  "n": 107,
+  "spoken": "centosette"
+ },
+ {
+  "n": 108,
+  "spoken": "centotto"
+ },
+ {
+  "n": 109,
+  "spoken": "centonove"
+ },
+ {
+  "n": 110,
+  "spoken": "centodieci"
+ },
+ {
+  "n": 111,
+  "spoken": "centoundici"
+ },
+ {
+  "n": 112,
+  "spoken": "centododici"
+ },
+ {
+  "n": 113,
+  "spoken": "centotredici"
+ },
+ {
+  "n": 114,
+  "spoken": "centoquattordici"
+ },
+ {
+  "n": 115,
+  "spoken": "centoquindici"
+ },
+ {
+  "n": 116,
+  "spoken": "centosedici"
+ },
+ {
+  "n": 117,
+  "spoken": "centodiciassette"
+ },
+ {
+  "n": 118,
+  "spoken": "centodiciotto"
+ },
+ {
+  "n": 119,
+  "spoken": "centodiciannove"
+ },
+ {
+  "n": 120,
+  "spoken": "centoventi"
+ },
+ {
+  "n": 121,
+  "spoken": "centoventuno"
+ },
+ {
+  "n": 122,
+  "spoken": "centoventidue"
+ },
+ {
+  "n": 123,
+  "spoken": "centoventitré"
+ },
+ {
+  "n": 124,
+  "spoken": "centoventiquattro"
+ },
+ {
+  "n": 125,
+  "spoken": "centoventicinque"
+ },
+ {
+  "n": 126,
+  "spoken": "centoventisei"
+ },
+ {
+  "n": 127,
+  "spoken": "centoventisette"
+ },
+ {
+  "n": 128,
+  "spoken": "centoventotto"
+ },
+ {
+  "n": 129,
+  "spoken": "centoventinove"
+ },
+ {
+  "n": 130,
+  "spoken": "centotrenta"
+ },
+ {
+  "n": 131,
+  "spoken": "centotrentuno"
+ },
+ {
+  "n": 132,
+  "spoken": "centotrentadue"
+ },
+ {
+  "n": 133,
+  "spoken": "centotrentatré"
+ },
+ {
+  "n": 134,
+  "spoken": "centotrentaquattro"
+ },
+ {
+  "n": 135,
+  "spoken": "centotrentacinque"
+ },
+ {
+  "n": 136,
+  "spoken": "centotrentasei"
+ },
+ {
+  "n": 137,
+  "spoken": "centotrentasette"
+ },
+ {
+  "n": 138,
+  "spoken": "centotrentotto"
+ },
+ {
+  "n": 139,
+  "spoken": "centotrentanove"
+ },
+ {
+  "n": 140,
+  "spoken": "centoquaranta"
+ },
+ {
+  "n": 141,
+  "spoken": "centoquarantuno"
+ },
+ {
+  "n": 142,
+  "spoken": "centoquarantadue"
+ },
+ {
+  "n": 143,
+  "spoken": "centoquarantatré"
+ },
+ {
+  "n": 144,
+  "spoken": "centoquarantaquattro"
+ },
+ {
+  "n": 145,
+  "spoken": "centoquarantacinque"
+ },
+ {
+  "n": 146,
+  "spoken": "centoquarantasei"
+ },
+ {
+  "n": 147,
+  "spoken": "centoquarantasette"
+ },
+ {
+  "n": 148,
+  "spoken": "centoquarantotto"
+ },
+ {
+  "n": 149,
+  "spoken": "centoquarantanove"
+ },
+ {
+  "n": 150,
+  "spoken": "centocinquanta"
+ },
+ {
+  "n": 151,
+  "spoken": "centocinquantuno"
+ },
+ {
+  "n": 152,
+  "spoken": "centocinquantadue"
+ },
+ {
+  "n": 153,
+  "spoken": "centocinquantatré"
+ },
+ {
+  "n": 154,
+  "spoken": "centocinquantaquattro"
+ },
+ {
+  "n": 155,
+  "spoken": "centocinquantacinque"
+ },
+ {
+  "n": 156,
+  "spoken": "centocinquantasei"
+ },
+ {
+  "n": 157,
+  "spoken": "centocinquantasette"
+ },
+ {
+  "n": 158,
+  "spoken": "centocinquantotto"
+ },
+ {
+  "n": 159,
+  "spoken": "centocinquantanove"
+ },
+ {
+  "n": 160,
+  "spoken": "centosessanta"
+ },
+ {
+  "n": 161,
+  "spoken": "centosessantuno"
+ },
+ {
+  "n": 162,
+  "spoken": "centosessantadue"
+ },
+ {
+  "n": 163,
+  "spoken": "centosessantatré"
+ },
+ {
+  "n": 164,
+  "spoken": "centosessantaquattro"
+ },
+ {
+  "n": 165,
+  "spoken": "centosessantacinque"
+ },
+ {
+  "n": 166,
+  "spoken": "centosessantasei"
+ },
+ {
+  "n": 167,
+  "spoken": "centosessantasette"
+ },
+ {
+  "n": 168,
+  "spoken": "centosessantotto"
+ },
+ {
+  "n": 169,
+  "spoken": "centosessantanove"
+ },
+ {
+  "n": 170,
+  "spoken": "centosettanta"
+ },
+ {
+  "n": 171,
+  "spoken": "centosettantuno"
+ },
+ {
+  "n": 172,
+  "spoken": "centosettantadue"
+ },
+ {
+  "n": 173,
+  "spoken": "centosettantatré"
+ },
+ {
+  "n": 174,
+  "spoken": "centosettantaquattro"
+ },
+ {
+  "n": 175,
+  "spoken": "centosettantacinque"
+ },
+ {
+  "n": 176,
+  "spoken": "centosettantasei"
+ },
+ {
+  "n": 177,
+  "spoken": "centosettantasette"
+ },
+ {
+  "n": 178,
+  "spoken": "centosettantotto"
+ },
+ {
+  "n": 179,
+  "spoken": "centosettantanove"
+ },
+ {
+  "n": 180,
+  "spoken": "centottanta"
+ },
+ {
+  "n": 181,
+  "spoken": "centottantuno"
+ },
+ {
+  "n": 182,
+  "spoken": "centottantadue"
+ },
+ {
+  "n": 183,
+  "spoken": "centottantatré"
+ },
+ {
+  "n": 184,
+  "spoken": "centottantaquattro"
+ },
+ {
+  "n": 185,
+  "spoken": "centottantacinque"
+ },
+ {
+  "n": 186,
+  "spoken": "centottantasei"
+ },
+ {
+  "n": 187,
+  "spoken": "centottantasette"
+ },
+ {
+  "n": 188,
+  "spoken": "centottantotto"
+ },
+ {
+  "n": 189,
+  "spoken": "centottantanove"
+ },
+ {
+  "n": 190,
+  "spoken": "centonovanta"
+ },
+ {
+  "n": 191,
+  "spoken": "centonovantuno"
+ },
+ {
+  "n": 192,
+  "spoken": "centonovantadue"
+ },
+ {
+  "n": 193,
+  "spoken": "centonovantatré"
+ },
+ {
+  "n": 194,
+  "spoken": "centonovantaquattro"
+ },
+ {
+  "n": 195,
+  "spoken": "centonovantacinque"
+ },
+ {
+  "n": 196,
+  "spoken": "centonovantasei"
+ },
+ {
+  "n": 197,
+  "spoken": "centonovantasette"
+ },
+ {
+  "n": 198,
+  "spoken": "centonovantotto"
+ },
+ {
+  "n": 199,
+  "spoken": "centonovantanove"
+ },
+ {
+  "n": 200,
+  "spoken": "duecento"
+ },
+ {
+  "n": 201,
+  "spoken": "duecentouno"
+ },
+ {
+  "n": 202,
+  "spoken": "duecentodue"
+ },
+ {
+  "n": 203,
+  "spoken": "duecentotré"
+ },
+ {
+  "n": 204,
+  "spoken": "duecentoquattro"
+ },
+ {
+  "n": 205,
+  "spoken": "duecentocinque"
+ },
+ {
+  "n": 206,
+  "spoken": "duecentosei"
+ },
+ {
+  "n": 207,
+  "spoken": "duecentosette"
+ },
+ {
+  "n": 208,
+  "spoken": "duecentotto"
+ },
+ {
+  "n": 209,
+  "spoken": "duecentonove"
+ },
+ {
+  "n": 210,
+  "spoken": "duecentodieci"
+ },
+ {
+  "n": 211,
+  "spoken": "duecentoundici"
+ },
+ {
+  "n": 212,
+  "spoken": "duecentododici"
+ },
+ {
+  "n": 213,
+  "spoken": "duecentotredici"
+ },
+ {
+  "n": 214,
+  "spoken": "duecentoquattordici"
+ },
+ {
+  "n": 215,
+  "spoken": "duecentoquindici"
+ },
+ {
+  "n": 216,
+  "spoken": "duecentosedici"
+ },
+ {
+  "n": 217,
+  "spoken": "duecentodiciassette"
+ },
+ {
+  "n": 218,
+  "spoken": "duecentodiciotto"
+ },
+ {
+  "n": 219,
+  "spoken": "duecentodiciannove"
+ },
+ {
+  "n": 220,
+  "spoken": "duecentoventi"
+ },
+ {
+  "n": 221,
+  "spoken": "duecentoventuno"
+ },
+ {
+  "n": 222,
+  "spoken": "duecentoventidue"
+ },
+ {
+  "n": 223,
+  "spoken": "duecentoventitré"
+ },
+ {
+  "n": 224,
+  "spoken": "duecentoventiquattro"
+ },
+ {
+  "n": 225,
+  "spoken": "duecentoventicinque"
+ },
+ {
+  "n": 226,
+  "spoken": "duecentoventisei"
+ },
+ {
+  "n": 227,
+  "spoken": "duecentoventisette"
+ },
+ {
+  "n": 228,
+  "spoken": "duecentoventotto"
+ },
+ {
+  "n": 229,
+  "spoken": "duecentoventinove"
+ },
+ {
+  "n": 230,
+  "spoken": "duecentotrenta"
+ },
+ {
+  "n": 231,
+  "spoken": "duecentotrentuno"
+ },
+ {
+  "n": 232,
+  "spoken": "duecentotrentadue"
+ },
+ {
+  "n": 233,
+  "spoken": "duecentotrentatré"
+ },
+ {
+  "n": 234,
+  "spoken": "duecentotrentaquattro"
+ },
+ {
+  "n": 235,
+  "spoken": "duecentotrentacinque"
+ },
+ {
+  "n": 236,
+  "spoken": "duecentotrentasei"
+ },
+ {
+  "n": 237,
+  "spoken": "duecentotrentasette"
+ },
+ {
+  "n": 238,
+  "spoken": "duecentotrentotto"
+ },
+ {
+  "n": 239,
+  "spoken": "duecentotrentanove"
+ },
+ {
+  "n": 240,
+  "spoken": "duecentoquaranta"
+ },
+ {
+  "n": 241,
+  "spoken": "duecentoquarantuno"
+ },
+ {
+  "n": 242,
+  "spoken": "duecentoquarantadue"
+ },
+ {
+  "n": 243,
+  "spoken": "duecentoquarantatré"
+ },
+ {
+  "n": 244,
+  "spoken": "duecentoquarantaquattro"
+ },
+ {
+  "n": 245,
+  "spoken": "duecentoquarantacinque"
+ },
+ {
+  "n": 246,
+  "spoken": "duecentoquarantasei"
+ },
+ {
+  "n": 247,
+  "spoken": "duecentoquarantasette"
+ },
+ {
+  "n": 248,
+  "spoken": "duecentoquarantotto"
+ },
+ {
+  "n": 249,
+  "spoken": "duecentoquarantanove"
+ },
+ {
+  "n": 250,
+  "spoken": "duecentocinquanta"
+ },
+ {
+  "n": 251,
+  "spoken": "duecentocinquantuno"
+ },
+ {
+  "n": 252,
+  "spoken": "duecentocinquantadue"
+ },
+ {
+  "n": 253,
+  "spoken": "duecentocinquantatré"
+ },
+ {
+  "n": 254,
+  "spoken": "duecentocinquantaquattro"
+ },
+ {
+  "n": 255,
+  "spoken": "duecentocinquantacinque"
+ },
+ {
+  "n": 256,
+  "spoken": "duecentocinquantasei"
+ },
+ {
+  "n": 257,
+  "spoken": "duecentocinquantasette"
+ },
+ {
+  "n": 258,
+  "spoken": "duecentocinquantotto"
+ },
+ {
+  "n": 259,
+  "spoken": "duecentocinquantanove"
+ },
+ {
+  "n": 260,
+  "spoken": "duecentosessanta"
+ },
+ {
+  "n": 261,
+  "spoken": "duecentosessantuno"
+ },
+ {
+  "n": 262,
+  "spoken": "duecentosessantadue"
+ },
+ {
+  "n": 263,
+  "spoken": "duecentosessantatré"
+ },
+ {
+  "n": 264,
+  "spoken": "duecentosessantaquattro"
+ },
+ {
+  "n": 265,
+  "spoken": "duecentosessantacinque"
+ },
+ {
+  "n": 266,
+  "spoken": "duecentosessantasei"
+ },
+ {
+  "n": 267,
+  "spoken": "duecentosessantasette"
+ },
+ {
+  "n": 268,
+  "spoken": "duecentosessantotto"
+ },
+ {
+  "n": 269,
+  "spoken": "duecentosessantanove"
+ },
+ {
+  "n": 270,
+  "spoken": "duecentosettanta"
+ },
+ {
+  "n": 271,
+  "spoken": "duecentosettantuno"
+ },
+ {
+  "n": 272,
+  "spoken": "duecentosettantadue"
+ },
+ {
+  "n": 273,
+  "spoken": "duecentosettantatré"
+ },
+ {
+  "n": 274,
+  "spoken": "duecentosettantaquattro"
+ },
+ {
+  "n": 275,
+  "spoken": "duecentosettantacinque"
+ },
+ {
+  "n": 276,
+  "spoken": "duecentosettantasei"
+ },
+ {
+  "n": 277,
+  "spoken": "duecentosettantasette"
+ },
+ {
+  "n": 278,
+  "spoken": "duecentosettantotto"
+ },
+ {
+  "n": 279,
+  "spoken": "duecentosettantanove"
+ },
+ {
+  "n": 280,
+  "spoken": "duecentottanta"
+ },
+ {
+  "n": 281,
+  "spoken": "duecentottantuno"
+ },
+ {
+  "n": 282,
+  "spoken": "duecentottantadue"
+ },
+ {
+  "n": 283,
+  "spoken": "duecentottantatré"
+ },
+ {
+  "n": 284,
+  "spoken": "duecentottantaquattro"
+ },
+ {
+  "n": 285,
+  "spoken": "duecentottantacinque"
+ },
+ {
+  "n": 286,
+  "spoken": "duecentottantasei"
+ },
+ {
+  "n": 287,
+  "spoken": "duecentottantasette"
+ },
+ {
+  "n": 288,
+  "spoken": "duecentottantotto"
+ },
+ {
+  "n": 289,
+  "spoken": "duecentottantanove"
+ },
+ {
+  "n": 290,
+  "spoken": "duecentonovanta"
+ },
+ {
+  "n": 291,
+  "spoken": "duecentonovantuno"
+ },
+ {
+  "n": 292,
+  "spoken": "duecentonovantadue"
+ },
+ {
+  "n": 293,
+  "spoken": "duecentonovantatré"
+ },
+ {
+  "n": 294,
+  "spoken": "duecentonovantaquattro"
+ },
+ {
+  "n": 295,
+  "spoken": "duecentonovantacinque"
+ },
+ {
+  "n": 296,
+  "spoken": "duecentonovantasei"
+ },
+ {
+  "n": 297,
+  "spoken": "duecentonovantasette"
+ },
+ {
+  "n": 298,
+  "spoken": "duecentonovantotto"
+ },
+ {
+  "n": 299,
+  "spoken": "duecentonovantanove"
+ },
+ {
+  "n": 300,
+  "spoken": "trecento"
+ },
+ {
+  "n": 301,
+  "spoken": "trecentouno"
+ },
+ {
+  "n": 302,
+  "spoken": "trecentodue"
+ },
+ {
+  "n": 303,
+  "spoken": "trecentotré"
+ },
+ {
+  "n": 304,
+  "spoken": "trecentoquattro"
+ },
+ {
+  "n": 305,
+  "spoken": "trecentocinque"
+ },
+ {
+  "n": 306,
+  "spoken": "trecentosei"
+ },
+ {
+  "n": 307,
+  "spoken": "trecentosette"
+ },
+ {
+  "n": 308,
+  "spoken": "trecentotto"
+ },
+ {
+  "n": 309,
+  "spoken": "trecentonove"
+ },
+ {
+  "n": 310,
+  "spoken": "trecentodieci"
+ },
+ {
+  "n": 311,
+  "spoken": "trecentoundici"
+ },
+ {
+  "n": 312,
+  "spoken": "trecentododici"
+ },
+ {
+  "n": 313,
+  "spoken": "trecentotredici"
+ },
+ {
+  "n": 314,
+  "spoken": "trecentoquattordici"
+ },
+ {
+  "n": 315,
+  "spoken": "trecentoquindici"
+ },
+ {
+  "n": 316,
+  "spoken": "trecentosedici"
+ },
+ {
+  "n": 317,
+  "spoken": "trecentodiciassette"
+ },
+ {
+  "n": 318,
+  "spoken": "trecentodiciotto"
+ },
+ {
+  "n": 319,
+  "spoken": "trecentodiciannove"
+ },
+ {
+  "n": 320,
+  "spoken": "trecentoventi"
+ },
+ {
+  "n": 321,
+  "spoken": "trecentoventuno"
+ },
+ {
+  "n": 322,
+  "spoken": "trecentoventidue"
+ },
+ {
+  "n": 323,
+  "spoken": "trecentoventitré"
+ },
+ {
+  "n": 324,
+  "spoken": "trecentoventiquattro"
+ },
+ {
+  "n": 325,
+  "spoken": "trecentoventicinque"
+ },
+ {
+  "n": 326,
+  "spoken": "trecentoventisei"
+ },
+ {
+  "n": 327,
+  "spoken": "trecentoventisette"
+ },
+ {
+  "n": 328,
+  "spoken": "trecentoventotto"
+ },
+ {
+  "n": 329,
+  "spoken": "trecentoventinove"
+ },
+ {
+  "n": 330,
+  "spoken": "trecentotrenta"
+ },
+ {
+  "n": 331,
+  "spoken": "trecentotrentuno"
+ },
+ {
+  "n": 332,
+  "spoken": "trecentotrentadue"
+ },
+ {
+  "n": 333,
+  "spoken": "trecentotrentatré"
+ },
+ {
+  "n": 334,
+  "spoken": "trecentotrentaquattro"
+ },
+ {
+  "n": 335,
+  "spoken": "trecentotrentacinque"
+ },
+ {
+  "n": 336,
+  "spoken": "trecentotrentasei"
+ },
+ {
+  "n": 337,
+  "spoken": "trecentotrentasette"
+ },
+ {
+  "n": 338,
+  "spoken": "trecentotrentotto"
+ },
+ {
+  "n": 339,
+  "spoken": "trecentotrentanove"
+ },
+ {
+  "n": 340,
+  "spoken": "trecentoquaranta"
+ },
+ {
+  "n": 341,
+  "spoken": "trecentoquarantuno"
+ },
+ {
+  "n": 342,
+  "spoken": "trecentoquarantadue"
+ },
+ {
+  "n": 343,
+  "spoken": "trecentoquarantatré"
+ },
+ {
+  "n": 344,
+  "spoken": "trecentoquarantaquattro"
+ },
+ {
+  "n": 345,
+  "spoken": "trecentoquarantacinque"
+ },
+ {
+  "n": 346,
+  "spoken": "trecentoquarantasei"
+ },
+ {
+  "n": 347,
+  "spoken": "trecentoquarantasette"
+ },
+ {
+  "n": 348,
+  "spoken": "trecentoquarantotto"
+ },
+ {
+  "n": 349,
+  "spoken": "trecentoquarantanove"
+ },
+ {
+  "n": 350,
+  "spoken": "trecentocinquanta"
+ },
+ {
+  "n": 351,
+  "spoken": "trecentocinquantuno"
+ },
+ {
+  "n": 352,
+  "spoken": "trecentocinquantadue"
+ },
+ {
+  "n": 353,
+  "spoken": "trecentocinquantatré"
+ },
+ {
+  "n": 354,
+  "spoken": "trecentocinquantaquattro"
+ },
+ {
+  "n": 355,
+  "spoken": "trecentocinquantacinque"
+ },
+ {
+  "n": 356,
+  "spoken": "trecentocinquantasei"
+ },
+ {
+  "n": 357,
+  "spoken": "trecentocinquantasette"
+ },
+ {
+  "n": 358,
+  "spoken": "trecentocinquantotto"
+ },
+ {
+  "n": 359,
+  "spoken": "trecentocinquantanove"
+ },
+ {
+  "n": 360,
+  "spoken": "trecentosessanta"
+ },
+ {
+  "n": 361,
+  "spoken": "trecentosessantuno"
+ },
+ {
+  "n": 362,
+  "spoken": "trecentosessantadue"
+ },
+ {
+  "n": 363,
+  "spoken": "trecentosessantatré"
+ },
+ {
+  "n": 364,
+  "spoken": "trecentosessantaquattro"
+ },
+ {
+  "n": 365,
+  "spoken": "trecentosessantacinque"
+ },
+ {
+  "n": 366,
+  "spoken": "trecentosessantasei"
+ },
+ {
+  "n": 367,
+  "spoken": "trecentosessantasette"
+ },
+ {
+  "n": 368,
+  "spoken": "trecentosessantotto"
+ },
+ {
+  "n": 369,
+  "spoken": "trecentosessantanove"
+ },
+ {
+  "n": 370,
+  "spoken": "trecentosettanta"
+ },
+ {
+  "n": 371,
+  "spoken": "trecentosettantuno"
+ },
+ {
+  "n": 372,
+  "spoken": "trecentosettantadue"
+ },
+ {
+  "n": 373,
+  "spoken": "trecentosettantatré"
+ },
+ {
+  "n": 374,
+  "spoken": "trecentosettantaquattro"
+ },
+ {
+  "n": 375,
+  "spoken": "trecentosettantacinque"
+ },
+ {
+  "n": 376,
+  "spoken": "trecentosettantasei"
+ },
+ {
+  "n": 377,
+  "spoken": "trecentosettantasette"
+ },
+ {
+  "n": 378,
+  "spoken": "trecentosettantotto"
+ },
+ {
+  "n": 379,
+  "spoken": "trecentosettantanove"
+ },
+ {
+  "n": 380,
+  "spoken": "trecentottanta"
+ },
+ {
+  "n": 381,
+  "spoken": "trecentottantuno"
+ },
+ {
+  "n": 382,
+  "spoken": "trecentottantadue"
+ },
+ {
+  "n": 383,
+  "spoken": "trecentottantatré"
+ },
+ {
+  "n": 384,
+  "spoken": "trecentottantaquattro"
+ },
+ {
+  "n": 385,
+  "spoken": "trecentottantacinque"
+ },
+ {
+  "n": 386,
+  "spoken": "trecentottantasei"
+ },
+ {
+  "n": 387,
+  "spoken": "trecentottantasette"
+ },
+ {
+  "n": 388,
+  "spoken": "trecentottantotto"
+ },
+ {
+  "n": 389,
+  "spoken": "trecentottantanove"
+ },
+ {
+  "n": 390,
+  "spoken": "trecentonovanta"
+ },
+ {
+  "n": 391,
+  "spoken": "trecentonovantuno"
+ },
+ {
+  "n": 392,
+  "spoken": "trecentonovantadue"
+ },
+ {
+  "n": 393,
+  "spoken": "trecentonovantatré"
+ },
+ {
+  "n": 394,
+  "spoken": "trecentonovantaquattro"
+ },
+ {
+  "n": 395,
+  "spoken": "trecentonovantacinque"
+ },
+ {
+  "n": 396,
+  "spoken": "trecentonovantasei"
+ },
+ {
+  "n": 397,
+  "spoken": "trecentonovantasette"
+ },
+ {
+  "n": 398,
+  "spoken": "trecentonovantotto"
+ },
+ {
+  "n": 399,
+  "spoken": "trecentonovantanove"
+ },
+ {
+  "n": 400,
+  "spoken": "quattrocento"
+ },
+ {
+  "n": 401,
+  "spoken": "quattrocentouno"
+ },
+ {
+  "n": 402,
+  "spoken": "quattrocentodue"
+ },
+ {
+  "n": 403,
+  "spoken": "quattrocentotré"
+ },
+ {
+  "n": 404,
+  "spoken": "quattrocentoquattro"
+ },
+ {
+  "n": 405,
+  "spoken": "quattrocentocinque"
+ },
+ {
+  "n": 406,
+  "spoken": "quattrocentosei"
+ },
+ {
+  "n": 407,
+  "spoken": "quattrocentosette"
+ },
+ {
+  "n": 408,
+  "spoken": "quattrocentotto"
+ },
+ {
+  "n": 409,
+  "spoken": "quattrocentonove"
+ },
+ {
+  "n": 410,
+  "spoken": "quattrocentodieci"
+ },
+ {
+  "n": 411,
+  "spoken": "quattrocentoundici"
+ },
+ {
+  "n": 412,
+  "spoken": "quattrocentododici"
+ },
+ {
+  "n": 413,
+  "spoken": "quattrocentotredici"
+ },
+ {
+  "n": 414,
+  "spoken": "quattrocentoquattordici"
+ },
+ {
+  "n": 415,
+  "spoken": "quattrocentoquindici"
+ },
+ {
+  "n": 416,
+  "spoken": "quattrocentosedici"
+ },
+ {
+  "n": 417,
+  "spoken": "quattrocentodiciassette"
+ },
+ {
+  "n": 418,
+  "spoken": "quattrocentodiciotto"
+ },
+ {
+  "n": 419,
+  "spoken": "quattrocentodiciannove"
+ },
+ {
+  "n": 420,
+  "spoken": "quattrocentoventi"
+ },
+ {
+  "n": 421,
+  "spoken": "quattrocentoventuno"
+ },
+ {
+  "n": 422,
+  "spoken": "quattrocentoventidue"
+ },
+ {
+  "n": 423,
+  "spoken": "quattrocentoventitré"
+ },
+ {
+  "n": 424,
+  "spoken": "quattrocentoventiquattro"
+ },
+ {
+  "n": 425,
+  "spoken": "quattrocentoventicinque"
+ },
+ {
+  "n": 426,
+  "spoken": "quattrocentoventisei"
+ },
+ {
+  "n": 427,
+  "spoken": "quattrocentoventisette"
+ },
+ {
+  "n": 428,
+  "spoken": "quattrocentoventotto"
+ },
+ {
+  "n": 429,
+  "spoken": "quattrocentoventinove"
+ },
+ {
+  "n": 430,
+  "spoken": "quattrocentotrenta"
+ },
+ {
+  "n": 431,
+  "spoken": "quattrocentotrentuno"
+ },
+ {
+  "n": 432,
+  "spoken": "quattrocentotrentadue"
+ },
+ {
+  "n": 433,
+  "spoken": "quattrocentotrentatré"
+ },
+ {
+  "n": 434,
+  "spoken": "quattrocentotrentaquattro"
+ },
+ {
+  "n": 435,
+  "spoken": "quattrocentotrentacinque"
+ },
+ {
+  "n": 436,
+  "spoken": "quattrocentotrentasei"
+ },
+ {
+  "n": 437,
+  "spoken": "quattrocentotrentasette"
+ },
+ {
+  "n": 438,
+  "spoken": "quattrocentotrentotto"
+ },
+ {
+  "n": 439,
+  "spoken": "quattrocentotrentanove"
+ },
+ {
+  "n": 440,
+  "spoken": "quattrocentoquaranta"
+ },
+ {
+  "n": 441,
+  "spoken": "quattrocentoquarantuno"
+ },
+ {
+  "n": 442,
+  "spoken": "quattrocentoquarantadue"
+ },
+ {
+  "n": 443,
+  "spoken": "quattrocentoquarantatré"
+ },
+ {
+  "n": 444,
+  "spoken": "quattrocentoquarantaquattro"
+ },
+ {
+  "n": 445,
+  "spoken": "quattrocentoquarantacinque"
+ },
+ {
+  "n": 446,
+  "spoken": "quattrocentoquarantasei"
+ },
+ {
+  "n": 447,
+  "spoken": "quattrocentoquarantasette"
+ },
+ {
+  "n": 448,
+  "spoken": "quattrocentoquarantotto"
+ },
+ {
+  "n": 449,
+  "spoken": "quattrocentoquarantanove"
+ },
+ {
+  "n": 450,
+  "spoken": "quattrocentocinquanta"
+ },
+ {
+  "n": 451,
+  "spoken": "quattrocentocinquantuno"
+ },
+ {
+  "n": 452,
+  "spoken": "quattrocentocinquantadue"
+ },
+ {
+  "n": 453,
+  "spoken": "quattrocentocinquantatré"
+ },
+ {
+  "n": 454,
+  "spoken": "quattrocentocinquantaquattro"
+ },
+ {
+  "n": 455,
+  "spoken": "quattrocentocinquantacinque"
+ },
+ {
+  "n": 456,
+  "spoken": "quattrocentocinquantasei"
+ },
+ {
+  "n": 457,
+  "spoken": "quattrocentocinquantasette"
+ },
+ {
+  "n": 458,
+  "spoken": "quattrocentocinquantotto"
+ },
+ {
+  "n": 459,
+  "spoken": "quattrocentocinquantanove"
+ },
+ {
+  "n": 460,
+  "spoken": "quattrocentosessanta"
+ },
+ {
+  "n": 461,
+  "spoken": "quattrocentosessantuno"
+ },
+ {
+  "n": 462,
+  "spoken": "quattrocentosessantadue"
+ },
+ {
+  "n": 463,
+  "spoken": "quattrocentosessantatré"
+ },
+ {
+  "n": 464,
+  "spoken": "quattrocentosessantaquattro"
+ },
+ {
+  "n": 465,
+  "spoken": "quattrocentosessantacinque"
+ },
+ {
+  "n": 466,
+  "spoken": "quattrocentosessantasei"
+ },
+ {
+  "n": 467,
+  "spoken": "quattrocentosessantasette"
+ },
+ {
+  "n": 468,
+  "spoken": "quattrocentosessantotto"
+ },
+ {
+  "n": 469,
+  "spoken": "quattrocentosessantanove"
+ },
+ {
+  "n": 470,
+  "spoken": "quattrocentosettanta"
+ },
+ {
+  "n": 471,
+  "spoken": "quattrocentosettantuno"
+ },
+ {
+  "n": 472,
+  "spoken": "quattrocentosettantadue"
+ },
+ {
+  "n": 473,
+  "spoken": "quattrocentosettantatré"
+ },
+ {
+  "n": 474,
+  "spoken": "quattrocentosettantaquattro"
+ },
+ {
+  "n": 475,
+  "spoken": "quattrocentosettantacinque"
+ },
+ {
+  "n": 476,
+  "spoken": "quattrocentosettantasei"
+ },
+ {
+  "n": 477,
+  "spoken": "quattrocentosettantasette"
+ },
+ {
+  "n": 478,
+  "spoken": "quattrocentosettantotto"
+ },
+ {
+  "n": 479,
+  "spoken": "quattrocentosettantanove"
+ },
+ {
+  "n": 480,
+  "spoken": "quattrocentottanta"
+ },
+ {
+  "n": 481,
+  "spoken": "quattrocentottantuno"
+ },
+ {
+  "n": 482,
+  "spoken": "quattrocentottantadue"
+ },
+ {
+  "n": 483,
+  "spoken": "quattrocentottantatré"
+ },
+ {
+  "n": 484,
+  "spoken": "quattrocentottantaquattro"
+ },
+ {
+  "n": 485,
+  "spoken": "quattrocentottantacinque"
+ },
+ {
+  "n": 486,
+  "spoken": "quattrocentottantasei"
+ },
+ {
+  "n": 487,
+  "spoken": "quattrocentottantasette"
+ },
+ {
+  "n": 488,
+  "spoken": "quattrocentottantotto"
+ },
+ {
+  "n": 489,
+  "spoken": "quattrocentottantanove"
+ },
+ {
+  "n": 490,
+  "spoken": "quattrocentonovanta"
+ },
+ {
+  "n": 491,
+  "spoken": "quattrocentonovantuno"
+ },
+ {
+  "n": 492,
+  "spoken": "quattrocentonovantadue"
+ },
+ {
+  "n": 493,
+  "spoken": "quattrocentonovantatré"
+ },
+ {
+  "n": 494,
+  "spoken": "quattrocentonovantaquattro"
+ },
+ {
+  "n": 495,
+  "spoken": "quattrocentonovantacinque"
+ },
+ {
+  "n": 496,
+  "spoken": "quattrocentonovantasei"
+ },
+ {
+  "n": 497,
+  "spoken": "quattrocentonovantasette"
+ },
+ {
+  "n": 498,
+  "spoken": "quattrocentonovantotto"
+ },
+ {
+  "n": 499,
+  "spoken": "quattrocentonovantanove"
+ },
+ {
+  "n": 500,
+  "spoken": "cinquecento"
+ },
+ {
+  "n": 501,
+  "spoken": "cinquecentouno"
+ },
+ {
+  "n": 502,
+  "spoken": "cinquecentodue"
+ },
+ {
+  "n": 503,
+  "spoken": "cinquecentotré"
+ },
+ {
+  "n": 504,
+  "spoken": "cinquecentoquattro"
+ },
+ {
+  "n": 505,
+  "spoken": "cinquecentocinque"
+ },
+ {
+  "n": 506,
+  "spoken": "cinquecentosei"
+ },
+ {
+  "n": 507,
+  "spoken": "cinquecentosette"
+ },
+ {
+  "n": 508,
+  "spoken": "cinquecentotto"
+ },
+ {
+  "n": 509,
+  "spoken": "cinquecentonove"
+ },
+ {
+  "n": 510,
+  "spoken": "cinquecentodieci"
+ },
+ {
+  "n": 511,
+  "spoken": "cinquecentoundici"
+ },
+ {
+  "n": 512,
+  "spoken": "cinquecentododici"
+ },
+ {
+  "n": 513,
+  "spoken": "cinquecentotredici"
+ },
+ {
+  "n": 514,
+  "spoken": "cinquecentoquattordici"
+ },
+ {
+  "n": 515,
+  "spoken": "cinquecentoquindici"
+ },
+ {
+  "n": 516,
+  "spoken": "cinquecentosedici"
+ },
+ {
+  "n": 517,
+  "spoken": "cinquecentodiciassette"
+ },
+ {
+  "n": 518,
+  "spoken": "cinquecentodiciotto"
+ },
+ {
+  "n": 519,
+  "spoken": "cinquecentodiciannove"
+ },
+ {
+  "n": 520,
+  "spoken": "cinquecentoventi"
+ },
+ {
+  "n": 521,
+  "spoken": "cinquecentoventuno"
+ },
+ {
+  "n": 522,
+  "spoken": "cinquecentoventidue"
+ },
+ {
+  "n": 523,
+  "spoken": "cinquecentoventitré"
+ },
+ {
+  "n": 524,
+  "spoken": "cinquecentoventiquattro"
+ },
+ {
+  "n": 525,
+  "spoken": "cinquecentoventicinque"
+ },
+ {
+  "n": 526,
+  "spoken": "cinquecentoventisei"
+ },
+ {
+  "n": 527,
+  "spoken": "cinquecentoventisette"
+ },
+ {
+  "n": 528,
+  "spoken": "cinquecentoventotto"
+ },
+ {
+  "n": 529,
+  "spoken": "cinquecentoventinove"
+ },
+ {
+  "n": 530,
+  "spoken": "cinquecentotrenta"
+ },
+ {
+  "n": 531,
+  "spoken": "cinquecentotrentuno"
+ },
+ {
+  "n": 532,
+  "spoken": "cinquecentotrentadue"
+ },
+ {
+  "n": 533,
+  "spoken": "cinquecentotrentatré"
+ },
+ {
+  "n": 534,
+  "spoken": "cinquecentotrentaquattro"
+ },
+ {
+  "n": 535,
+  "spoken": "cinquecentotrentacinque"
+ },
+ {
+  "n": 536,
+  "spoken": "cinquecentotrentasei"
+ },
+ {
+  "n": 537,
+  "spoken": "cinquecentotrentasette"
+ },
+ {
+  "n": 538,
+  "spoken": "cinquecentotrentotto"
+ },
+ {
+  "n": 539,
+  "spoken": "cinquecentotrentanove"
+ },
+ {
+  "n": 540,
+  "spoken": "cinquecentoquaranta"
+ },
+ {
+  "n": 541,
+  "spoken": "cinquecentoquarantuno"
+ },
+ {
+  "n": 542,
+  "spoken": "cinquecentoquarantadue"
+ },
+ {
+  "n": 543,
+  "spoken": "cinquecentoquarantatré"
+ },
+ {
+  "n": 544,
+  "spoken": "cinquecentoquarantaquattro"
+ },
+ {
+  "n": 545,
+  "spoken": "cinquecentoquarantacinque"
+ },
+ {
+  "n": 546,
+  "spoken": "cinquecentoquarantasei"
+ },
+ {
+  "n": 547,
+  "spoken": "cinquecentoquarantasette"
+ },
+ {
+  "n": 548,
+  "spoken": "cinquecentoquarantotto"
+ },
+ {
+  "n": 549,
+  "spoken": "cinquecentoquarantanove"
+ },
+ {
+  "n": 550,
+  "spoken": "cinquecentocinquanta"
+ },
+ {
+  "n": 551,
+  "spoken": "cinquecentocinquantuno"
+ },
+ {
+  "n": 552,
+  "spoken": "cinquecentocinquantadue"
+ },
+ {
+  "n": 553,
+  "spoken": "cinquecentocinquantatré"
+ },
+ {
+  "n": 554,
+  "spoken": "cinquecentocinquantaquattro"
+ },
+ {
+  "n": 555,
+  "spoken": "cinquecentocinquantacinque"
+ },
+ {
+  "n": 556,
+  "spoken": "cinquecentocinquantasei"
+ },
+ {
+  "n": 557,
+  "spoken": "cinquecentocinquantasette"
+ },
+ {
+  "n": 558,
+  "spoken": "cinquecentocinquantotto"
+ },
+ {
+  "n": 559,
+  "spoken": "cinquecentocinquantanove"
+ },
+ {
+  "n": 560,
+  "spoken": "cinquecentosessanta"
+ },
+ {
+  "n": 561,
+  "spoken": "cinquecentosessantuno"
+ },
+ {
+  "n": 562,
+  "spoken": "cinquecentosessantadue"
+ },
+ {
+  "n": 563,
+  "spoken": "cinquecentosessantatré"
+ },
+ {
+  "n": 564,
+  "spoken": "cinquecentosessantaquattro"
+ },
+ {
+  "n": 565,
+  "spoken": "cinquecentosessantacinque"
+ },
+ {
+  "n": 566,
+  "spoken": "cinquecentosessantasei"
+ },
+ {
+  "n": 567,
+  "spoken": "cinquecentosessantasette"
+ },
+ {
+  "n": 568,
+  "spoken": "cinquecentosessantotto"
+ },
+ {
+  "n": 569,
+  "spoken": "cinquecentosessantanove"
+ },
+ {
+  "n": 570,
+  "spoken": "cinquecentosettanta"
+ },
+ {
+  "n": 571,
+  "spoken": "cinquecentosettantuno"
+ },
+ {
+  "n": 572,
+  "spoken": "cinquecentosettantadue"
+ },
+ {
+  "n": 573,
+  "spoken": "cinquecentosettantatré"
+ },
+ {
+  "n": 574,
+  "spoken": "cinquecentosettantaquattro"
+ },
+ {
+  "n": 575,
+  "spoken": "cinquecentosettantacinque"
+ },
+ {
+  "n": 576,
+  "spoken": "cinquecentosettantasei"
+ },
+ {
+  "n": 577,
+  "spoken": "cinquecentosettantasette"
+ },
+ {
+  "n": 578,
+  "spoken": "cinquecentosettantotto"
+ },
+ {
+  "n": 579,
+  "spoken": "cinquecentosettantanove"
+ },
+ {
+  "n": 580,
+  "spoken": "cinquecentottanta"
+ },
+ {
+  "n": 581,
+  "spoken": "cinquecentottantuno"
+ },
+ {
+  "n": 582,
+  "spoken": "cinquecentottantadue"
+ },
+ {
+  "n": 583,
+  "spoken": "cinquecentottantatré"
+ },
+ {
+  "n": 584,
+  "spoken": "cinquecentottantaquattro"
+ },
+ {
+  "n": 585,
+  "spoken": "cinquecentottantacinque"
+ },
+ {
+  "n": 586,
+  "spoken": "cinquecentottantasei"
+ },
+ {
+  "n": 587,
+  "spoken": "cinquecentottantasette"
+ },
+ {
+  "n": 588,
+  "spoken": "cinquecentottantotto"
+ },
+ {
+  "n": 589,
+  "spoken": "cinquecentottantanove"
+ },
+ {
+  "n": 590,
+  "spoken": "cinquecentonovanta"
+ },
+ {
+  "n": 591,
+  "spoken": "cinquecentonovantuno"
+ },
+ {
+  "n": 592,
+  "spoken": "cinquecentonovantadue"
+ },
+ {
+  "n": 593,
+  "spoken": "cinquecentonovantatré"
+ },
+ {
+  "n": 594,
+  "spoken": "cinquecentonovantaquattro"
+ },
+ {
+  "n": 595,
+  "spoken": "cinquecentonovantacinque"
+ },
+ {
+  "n": 596,
+  "spoken": "cinquecentonovantasei"
+ },
+ {
+  "n": 597,
+  "spoken": "cinquecentonovantasette"
+ },
+ {
+  "n": 598,
+  "spoken": "cinquecentonovantotto"
+ },
+ {
+  "n": 599,
+  "spoken": "cinquecentonovantanove"
+ },
+ {
+  "n": 600,
+  "spoken": "seicento"
+ },
+ {
+  "n": 601,
+  "spoken": "seicentouno"
+ },
+ {
+  "n": 602,
+  "spoken": "seicentodue"
+ },
+ {
+  "n": 603,
+  "spoken": "seicentotré"
+ },
+ {
+  "n": 604,
+  "spoken": "seicentoquattro"
+ },
+ {
+  "n": 605,
+  "spoken": "seicentocinque"
+ },
+ {
+  "n": 606,
+  "spoken": "seicentosei"
+ },
+ {
+  "n": 607,
+  "spoken": "seicentosette"
+ },
+ {
+  "n": 608,
+  "spoken": "seicentotto"
+ },
+ {
+  "n": 609,
+  "spoken": "seicentonove"
+ },
+ {
+  "n": 610,
+  "spoken": "seicentodieci"
+ },
+ {
+  "n": 611,
+  "spoken": "seicentoundici"
+ },
+ {
+  "n": 612,
+  "spoken": "seicentododici"
+ },
+ {
+  "n": 613,
+  "spoken": "seicentotredici"
+ },
+ {
+  "n": 614,
+  "spoken": "seicentoquattordici"
+ },
+ {
+  "n": 615,
+  "spoken": "seicentoquindici"
+ },
+ {
+  "n": 616,
+  "spoken": "seicentosedici"
+ },
+ {
+  "n": 617,
+  "spoken": "seicentodiciassette"
+ },
+ {
+  "n": 618,
+  "spoken": "seicentodiciotto"
+ },
+ {
+  "n": 619,
+  "spoken": "seicentodiciannove"
+ },
+ {
+  "n": 620,
+  "spoken": "seicentoventi"
+ },
+ {
+  "n": 621,
+  "spoken": "seicentoventuno"
+ },
+ {
+  "n": 622,
+  "spoken": "seicentoventidue"
+ },
+ {
+  "n": 623,
+  "spoken": "seicentoventitré"
+ },
+ {
+  "n": 624,
+  "spoken": "seicentoventiquattro"
+ },
+ {
+  "n": 625,
+  "spoken": "seicentoventicinque"
+ },
+ {
+  "n": 626,
+  "spoken": "seicentoventisei"
+ },
+ {
+  "n": 627,
+  "spoken": "seicentoventisette"
+ },
+ {
+  "n": 628,
+  "spoken": "seicentoventotto"
+ },
+ {
+  "n": 629,
+  "spoken": "seicentoventinove"
+ },
+ {
+  "n": 630,
+  "spoken": "seicentotrenta"
+ },
+ {
+  "n": 631,
+  "spoken": "seicentotrentuno"
+ },
+ {
+  "n": 632,
+  "spoken": "seicentotrentadue"
+ },
+ {
+  "n": 633,
+  "spoken": "seicentotrentatré"
+ },
+ {
+  "n": 634,
+  "spoken": "seicentotrentaquattro"
+ },
+ {
+  "n": 635,
+  "spoken": "seicentotrentacinque"
+ },
+ {
+  "n": 636,
+  "spoken": "seicentotrentasei"
+ },
+ {
+  "n": 637,
+  "spoken": "seicentotrentasette"
+ },
+ {
+  "n": 638,
+  "spoken": "seicentotrentotto"
+ },
+ {
+  "n": 639,
+  "spoken": "seicentotrentanove"
+ },
+ {
+  "n": 640,
+  "spoken": "seicentoquaranta"
+ },
+ {
+  "n": 641,
+  "spoken": "seicentoquarantuno"
+ },
+ {
+  "n": 642,
+  "spoken": "seicentoquarantadue"
+ },
+ {
+  "n": 643,
+  "spoken": "seicentoquarantatré"
+ },
+ {
+  "n": 644,
+  "spoken": "seicentoquarantaquattro"
+ },
+ {
+  "n": 645,
+  "spoken": "seicentoquarantacinque"
+ },
+ {
+  "n": 646,
+  "spoken": "seicentoquarantasei"
+ },
+ {
+  "n": 647,
+  "spoken": "seicentoquarantasette"
+ },
+ {
+  "n": 648,
+  "spoken": "seicentoquarantotto"
+ },
+ {
+  "n": 649,
+  "spoken": "seicentoquarantanove"
+ },
+ {
+  "n": 650,
+  "spoken": "seicentocinquanta"
+ },
+ {
+  "n": 651,
+  "spoken": "seicentocinquantuno"
+ },
+ {
+  "n": 652,
+  "spoken": "seicentocinquantadue"
+ },
+ {
+  "n": 653,
+  "spoken": "seicentocinquantatré"
+ },
+ {
+  "n": 654,
+  "spoken": "seicentocinquantaquattro"
+ },
+ {
+  "n": 655,
+  "spoken": "seicentocinquantacinque"
+ },
+ {
+  "n": 656,
+  "spoken": "seicentocinquantasei"
+ },
+ {
+  "n": 657,
+  "spoken": "seicentocinquantasette"
+ },
+ {
+  "n": 658,
+  "spoken": "seicentocinquantotto"
+ },
+ {
+  "n": 659,
+  "spoken": "seicentocinquantanove"
+ },
+ {
+  "n": 660,
+  "spoken": "seicentosessanta"
+ },
+ {
+  "n": 661,
+  "spoken": "seicentosessantuno"
+ },
+ {
+  "n": 662,
+  "spoken": "seicentosessantadue"
+ },
+ {
+  "n": 663,
+  "spoken": "seicentosessantatré"
+ },
+ {
+  "n": 664,
+  "spoken": "seicentosessantaquattro"
+ },
+ {
+  "n": 665,
+  "spoken": "seicentosessantacinque"
+ },
+ {
+  "n": 666,
+  "spoken": "seicentosessantasei"
+ },
+ {
+  "n": 667,
+  "spoken": "seicentosessantasette"
+ },
+ {
+  "n": 668,
+  "spoken": "seicentosessantotto"
+ },
+ {
+  "n": 669,
+  "spoken": "seicentosessantanove"
+ },
+ {
+  "n": 670,
+  "spoken": "seicentosettanta"
+ },
+ {
+  "n": 671,
+  "spoken": "seicentosettantuno"
+ },
+ {
+  "n": 672,
+  "spoken": "seicentosettantadue"
+ },
+ {
+  "n": 673,
+  "spoken": "seicentosettantatré"
+ },
+ {
+  "n": 674,
+  "spoken": "seicentosettantaquattro"
+ },
+ {
+  "n": 675,
+  "spoken": "seicentosettantacinque"
+ },
+ {
+  "n": 676,
+  "spoken": "seicentosettantasei"
+ },
+ {
+  "n": 677,
+  "spoken": "seicentosettantasette"
+ },
+ {
+  "n": 678,
+  "spoken": "seicentosettantotto"
+ },
+ {
+  "n": 679,
+  "spoken": "seicentosettantanove"
+ },
+ {
+  "n": 680,
+  "spoken": "seicentottanta"
+ },
+ {
+  "n": 681,
+  "spoken": "seicentottantuno"
+ },
+ {
+  "n": 682,
+  "spoken": "seicentottantadue"
+ },
+ {
+  "n": 683,
+  "spoken": "seicentottantatré"
+ },
+ {
+  "n": 684,
+  "spoken": "seicentottantaquattro"
+ },
+ {
+  "n": 685,
+  "spoken": "seicentottantacinque"
+ },
+ {
+  "n": 686,
+  "spoken": "seicentottantasei"
+ },
+ {
+  "n": 687,
+  "spoken": "seicentottantasette"
+ },
+ {
+  "n": 688,
+  "spoken": "seicentottantotto"
+ },
+ {
+  "n": 689,
+  "spoken": "seicentottantanove"
+ },
+ {
+  "n": 690,
+  "spoken": "seicentonovanta"
+ },
+ {
+  "n": 691,
+  "spoken": "seicentonovantuno"
+ },
+ {
+  "n": 692,
+  "spoken": "seicentonovantadue"
+ },
+ {
+  "n": 693,
+  "spoken": "seicentonovantatré"
+ },
+ {
+  "n": 694,
+  "spoken": "seicentonovantaquattro"
+ },
+ {
+  "n": 695,
+  "spoken": "seicentonovantacinque"
+ },
+ {
+  "n": 696,
+  "spoken": "seicentonovantasei"
+ },
+ {
+  "n": 697,
+  "spoken": "seicentonovantasette"
+ },
+ {
+  "n": 698,
+  "spoken": "seicentonovantotto"
+ },
+ {
+  "n": 699,
+  "spoken": "seicentonovantanove"
+ },
+ {
+  "n": 700,
+  "spoken": "settecento"
+ },
+ {
+  "n": 701,
+  "spoken": "settecentouno"
+ },
+ {
+  "n": 702,
+  "spoken": "settecentodue"
+ },
+ {
+  "n": 703,
+  "spoken": "settecentotré"
+ },
+ {
+  "n": 704,
+  "spoken": "settecentoquattro"
+ },
+ {
+  "n": 705,
+  "spoken": "settecentocinque"
+ },
+ {
+  "n": 706,
+  "spoken": "settecentosei"
+ },
+ {
+  "n": 707,
+  "spoken": "settecentosette"
+ },
+ {
+  "n": 708,
+  "spoken": "settecentotto"
+ },
+ {
+  "n": 709,
+  "spoken": "settecentonove"
+ },
+ {
+  "n": 710,
+  "spoken": "settecentodieci"
+ },
+ {
+  "n": 711,
+  "spoken": "settecentoundici"
+ },
+ {
+  "n": 712,
+  "spoken": "settecentododici"
+ },
+ {
+  "n": 713,
+  "spoken": "settecentotredici"
+ },
+ {
+  "n": 714,
+  "spoken": "settecentoquattordici"
+ },
+ {
+  "n": 715,
+  "spoken": "settecentoquindici"
+ },
+ {
+  "n": 716,
+  "spoken": "settecentosedici"
+ },
+ {
+  "n": 717,
+  "spoken": "settecentodiciassette"
+ },
+ {
+  "n": 718,
+  "spoken": "settecentodiciotto"
+ },
+ {
+  "n": 719,
+  "spoken": "settecentodiciannove"
+ },
+ {
+  "n": 720,
+  "spoken": "settecentoventi"
+ },
+ {
+  "n": 721,
+  "spoken": "settecentoventuno"
+ },
+ {
+  "n": 722,
+  "spoken": "settecentoventidue"
+ },
+ {
+  "n": 723,
+  "spoken": "settecentoventitré"
+ },
+ {
+  "n": 724,
+  "spoken": "settecentoventiquattro"
+ },
+ {
+  "n": 725,
+  "spoken": "settecentoventicinque"
+ },
+ {
+  "n": 726,
+  "spoken": "settecentoventisei"
+ },
+ {
+  "n": 727,
+  "spoken": "settecentoventisette"
+ },
+ {
+  "n": 728,
+  "spoken": "settecentoventotto"
+ },
+ {
+  "n": 729,
+  "spoken": "settecentoventinove"
+ },
+ {
+  "n": 730,
+  "spoken": "settecentotrenta"
+ },
+ {
+  "n": 731,
+  "spoken": "settecentotrentuno"
+ },
+ {
+  "n": 732,
+  "spoken": "settecentotrentadue"
+ },
+ {
+  "n": 733,
+  "spoken": "settecentotrentatré"
+ },
+ {
+  "n": 734,
+  "spoken": "settecentotrentaquattro"
+ },
+ {
+  "n": 735,
+  "spoken": "settecentotrentacinque"
+ },
+ {
+  "n": 736,
+  "spoken": "settecentotrentasei"
+ },
+ {
+  "n": 737,
+  "spoken": "settecentotrentasette"
+ },
+ {
+  "n": 738,
+  "spoken": "settecentotrentotto"
+ },
+ {
+  "n": 739,
+  "spoken": "settecentotrentanove"
+ },
+ {
+  "n": 740,
+  "spoken": "settecentoquaranta"
+ },
+ {
+  "n": 741,
+  "spoken": "settecentoquarantuno"
+ },
+ {
+  "n": 742,
+  "spoken": "settecentoquarantadue"
+ },
+ {
+  "n": 743,
+  "spoken": "settecentoquarantatré"
+ },
+ {
+  "n": 744,
+  "spoken": "settecentoquarantaquattro"
+ },
+ {
+  "n": 745,
+  "spoken": "settecentoquarantacinque"
+ },
+ {
+  "n": 746,
+  "spoken": "settecentoquarantasei"
+ },
+ {
+  "n": 747,
+  "spoken": "settecentoquarantasette"
+ },
+ {
+  "n": 748,
+  "spoken": "settecentoquarantotto"
+ },
+ {
+  "n": 749,
+  "spoken": "settecentoquarantanove"
+ },
+ {
+  "n": 750,
+  "spoken": "settecentocinquanta"
+ },
+ {
+  "n": 751,
+  "spoken": "settecentocinquantuno"
+ },
+ {
+  "n": 752,
+  "spoken": "settecentocinquantadue"
+ },
+ {
+  "n": 753,
+  "spoken": "settecentocinquantatré"
+ },
+ {
+  "n": 754,
+  "spoken": "settecentocinquantaquattro"
+ },
+ {
+  "n": 755,
+  "spoken": "settecentocinquantacinque"
+ },
+ {
+  "n": 756,
+  "spoken": "settecentocinquantasei"
+ },
+ {
+  "n": 757,
+  "spoken": "settecentocinquantasette"
+ },
+ {
+  "n": 758,
+  "spoken": "settecentocinquantotto"
+ },
+ {
+  "n": 759,
+  "spoken": "settecentocinquantanove"
+ },
+ {
+  "n": 760,
+  "spoken": "settecentosessanta"
+ },
+ {
+  "n": 761,
+  "spoken": "settecentosessantuno"
+ },
+ {
+  "n": 762,
+  "spoken": "settecentosessantadue"
+ },
+ {
+  "n": 763,
+  "spoken": "settecentosessantatré"
+ },
+ {
+  "n": 764,
+  "spoken": "settecentosessantaquattro"
+ },
+ {
+  "n": 765,
+  "spoken": "settecentosessantacinque"
+ },
+ {
+  "n": 766,
+  "spoken": "settecentosessantasei"
+ },
+ {
+  "n": 767,
+  "spoken": "settecentosessantasette"
+ },
+ {
+  "n": 768,
+  "spoken": "settecentosessantotto"
+ },
+ {
+  "n": 769,
+  "spoken": "settecentosessantanove"
+ },
+ {
+  "n": 770,
+  "spoken": "settecentosettanta"
+ },
+ {
+  "n": 771,
+  "spoken": "settecentosettantuno"
+ },
+ {
+  "n": 772,
+  "spoken": "settecentosettantadue"
+ },
+ {
+  "n": 773,
+  "spoken": "settecentosettantatré"
+ },
+ {
+  "n": 774,
+  "spoken": "settecentosettantaquattro"
+ },
+ {
+  "n": 775,
+  "spoken": "settecentosettantacinque"
+ },
+ {
+  "n": 776,
+  "spoken": "settecentosettantasei"
+ },
+ {
+  "n": 777,
+  "spoken": "settecentosettantasette"
+ },
+ {
+  "n": 778,
+  "spoken": "settecentosettantotto"
+ },
+ {
+  "n": 779,
+  "spoken": "settecentosettantanove"
+ },
+ {
+  "n": 780,
+  "spoken": "settecentottanta"
+ },
+ {
+  "n": 781,
+  "spoken": "settecentottantuno"
+ },
+ {
+  "n": 782,
+  "spoken": "settecentottantadue"
+ },
+ {
+  "n": 783,
+  "spoken": "settecentottantatré"
+ },
+ {
+  "n": 784,
+  "spoken": "settecentottantaquattro"
+ },
+ {
+  "n": 785,
+  "spoken": "settecentottantacinque"
+ },
+ {
+  "n": 786,
+  "spoken": "settecentottantasei"
+ },
+ {
+  "n": 787,
+  "spoken": "settecentottantasette"
+ },
+ {
+  "n": 788,
+  "spoken": "settecentottantotto"
+ },
+ {
+  "n": 789,
+  "spoken": "settecentottantanove"
+ },
+ {
+  "n": 790,
+  "spoken": "settecentonovanta"
+ },
+ {
+  "n": 791,
+  "spoken": "settecentonovantuno"
+ },
+ {
+  "n": 792,
+  "spoken": "settecentonovantadue"
+ },
+ {
+  "n": 793,
+  "spoken": "settecentonovantatré"
+ },
+ {
+  "n": 794,
+  "spoken": "settecentonovantaquattro"
+ },
+ {
+  "n": 795,
+  "spoken": "settecentonovantacinque"
+ },
+ {
+  "n": 796,
+  "spoken": "settecentonovantasei"
+ },
+ {
+  "n": 797,
+  "spoken": "settecentonovantasette"
+ },
+ {
+  "n": 798,
+  "spoken": "settecentonovantotto"
+ },
+ {
+  "n": 799,
+  "spoken": "settecentonovantanove"
+ },
+ {
+  "n": 800,
+  "spoken": "ottocento"
+ },
+ {
+  "n": 801,
+  "spoken": "ottocentouno"
+ },
+ {
+  "n": 802,
+  "spoken": "ottocentodue"
+ },
+ {
+  "n": 803,
+  "spoken": "ottocentotré"
+ },
+ {
+  "n": 804,
+  "spoken": "ottocentoquattro"
+ },
+ {
+  "n": 805,
+  "spoken": "ottocentocinque"
+ },
+ {
+  "n": 806,
+  "spoken": "ottocentosei"
+ },
+ {
+  "n": 807,
+  "spoken": "ottocentosette"
+ },
+ {
+  "n": 808,
+  "spoken": "ottocentotto"
+ },
+ {
+  "n": 809,
+  "spoken": "ottocentonove"
+ },
+ {
+  "n": 810,
+  "spoken": "ottocentodieci"
+ },
+ {
+  "n": 811,
+  "spoken": "ottocentoundici"
+ },
+ {
+  "n": 812,
+  "spoken": "ottocentododici"
+ },
+ {
+  "n": 813,
+  "spoken": "ottocentotredici"
+ },
+ {
+  "n": 814,
+  "spoken": "ottocentoquattordici"
+ },
+ {
+  "n": 815,
+  "spoken": "ottocentoquindici"
+ },
+ {
+  "n": 816,
+  "spoken": "ottocentosedici"
+ },
+ {
+  "n": 817,
+  "spoken": "ottocentodiciassette"
+ },
+ {
+  "n": 818,
+  "spoken": "ottocentodiciotto"
+ },
+ {
+  "n": 819,
+  "spoken": "ottocentodiciannove"
+ },
+ {
+  "n": 820,
+  "spoken": "ottocentoventi"
+ },
+ {
+  "n": 821,
+  "spoken": "ottocentoventuno"
+ },
+ {
+  "n": 822,
+  "spoken": "ottocentoventidue"
+ },
+ {
+  "n": 823,
+  "spoken": "ottocentoventitré"
+ },
+ {
+  "n": 824,
+  "spoken": "ottocentoventiquattro"
+ },
+ {
+  "n": 825,
+  "spoken": "ottocentoventicinque"
+ },
+ {
+  "n": 826,
+  "spoken": "ottocentoventisei"
+ },
+ {
+  "n": 827,
+  "spoken": "ottocentoventisette"
+ },
+ {
+  "n": 828,
+  "spoken": "ottocentoventotto"
+ },
+ {
+  "n": 829,
+  "spoken": "ottocentoventinove"
+ },
+ {
+  "n": 830,
+  "spoken": "ottocentotrenta"
+ },
+ {
+  "n": 831,
+  "spoken": "ottocentotrentuno"
+ },
+ {
+  "n": 832,
+  "spoken": "ottocentotrentadue"
+ },
+ {
+  "n": 833,
+  "spoken": "ottocentotrentatré"
+ },
+ {
+  "n": 834,
+  "spoken": "ottocentotrentaquattro"
+ },
+ {
+  "n": 835,
+  "spoken": "ottocentotrentacinque"
+ },
+ {
+  "n": 836,
+  "spoken": "ottocentotrentasei"
+ },
+ {
+  "n": 837,
+  "spoken": "ottocentotrentasette"
+ },
+ {
+  "n": 838,
+  "spoken": "ottocentotrentotto"
+ },
+ {
+  "n": 839,
+  "spoken": "ottocentotrentanove"
+ },
+ {
+  "n": 840,
+  "spoken": "ottocentoquaranta"
+ },
+ {
+  "n": 841,
+  "spoken": "ottocentoquarantuno"
+ },
+ {
+  "n": 842,
+  "spoken": "ottocentoquarantadue"
+ },
+ {
+  "n": 843,
+  "spoken": "ottocentoquarantatré"
+ },
+ {
+  "n": 844,
+  "spoken": "ottocentoquarantaquattro"
+ },
+ {
+  "n": 845,
+  "spoken": "ottocentoquarantacinque"
+ },
+ {
+  "n": 846,
+  "spoken": "ottocentoquarantasei"
+ },
+ {
+  "n": 847,
+  "spoken": "ottocentoquarantasette"
+ },
+ {
+  "n": 848,
+  "spoken": "ottocentoquarantotto"
+ },
+ {
+  "n": 849,
+  "spoken": "ottocentoquarantanove"
+ },
+ {
+  "n": 850,
+  "spoken": "ottocentocinquanta"
+ },
+ {
+  "n": 851,
+  "spoken": "ottocentocinquantuno"
+ },
+ {
+  "n": 852,
+  "spoken": "ottocentocinquantadue"
+ },
+ {
+  "n": 853,
+  "spoken": "ottocentocinquantatré"
+ },
+ {
+  "n": 854,
+  "spoken": "ottocentocinquantaquattro"
+ },
+ {
+  "n": 855,
+  "spoken": "ottocentocinquantacinque"
+ },
+ {
+  "n": 856,
+  "spoken": "ottocentocinquantasei"
+ },
+ {
+  "n": 857,
+  "spoken": "ottocentocinquantasette"
+ },
+ {
+  "n": 858,
+  "spoken": "ottocentocinquantotto"
+ },
+ {
+  "n": 859,
+  "spoken": "ottocentocinquantanove"
+ },
+ {
+  "n": 860,
+  "spoken": "ottocentosessanta"
+ },
+ {
+  "n": 861,
+  "spoken": "ottocentosessantuno"
+ },
+ {
+  "n": 862,
+  "spoken": "ottocentosessantadue"
+ },
+ {
+  "n": 863,
+  "spoken": "ottocentosessantatré"
+ },
+ {
+  "n": 864,
+  "spoken": "ottocentosessantaquattro"
+ },
+ {
+  "n": 865,
+  "spoken": "ottocentosessantacinque"
+ },
+ {
+  "n": 866,
+  "spoken": "ottocentosessantasei"
+ },
+ {
+  "n": 867,
+  "spoken": "ottocentosessantasette"
+ },
+ {
+  "n": 868,
+  "spoken": "ottocentosessantotto"
+ },
+ {
+  "n": 869,
+  "spoken": "ottocentosessantanove"
+ },
+ {
+  "n": 870,
+  "spoken": "ottocentosettanta"
+ },
+ {
+  "n": 871,
+  "spoken": "ottocentosettantuno"
+ },
+ {
+  "n": 872,
+  "spoken": "ottocentosettantadue"
+ },
+ {
+  "n": 873,
+  "spoken": "ottocentosettantatré"
+ },
+ {
+  "n": 874,
+  "spoken": "ottocentosettantaquattro"
+ },
+ {
+  "n": 875,
+  "spoken": "ottocentosettantacinque"
+ },
+ {
+  "n": 876,
+  "spoken": "ottocentosettantasei"
+ },
+ {
+  "n": 877,
+  "spoken": "ottocentosettantasette"
+ },
+ {
+  "n": 878,
+  "spoken": "ottocentosettantotto"
+ },
+ {
+  "n": 879,
+  "spoken": "ottocentosettantanove"
+ },
+ {
+  "n": 880,
+  "spoken": "ottocentottanta"
+ },
+ {
+  "n": 881,
+  "spoken": "ottocentottantuno"
+ },
+ {
+  "n": 882,
+  "spoken": "ottocentottantadue"
+ },
+ {
+  "n": 883,
+  "spoken": "ottocentottantatré"
+ },
+ {
+  "n": 884,
+  "spoken": "ottocentottantaquattro"
+ },
+ {
+  "n": 885,
+  "spoken": "ottocentottantacinque"
+ },
+ {
+  "n": 886,
+  "spoken": "ottocentottantasei"
+ },
+ {
+  "n": 887,
+  "spoken": "ottocentottantasette"
+ },
+ {
+  "n": 888,
+  "spoken": "ottocentottantotto"
+ },
+ {
+  "n": 889,
+  "spoken": "ottocentottantanove"
+ },
+ {
+  "n": 890,
+  "spoken": "ottocentonovanta"
+ },
+ {
+  "n": 891,
+  "spoken": "ottocentonovantuno"
+ },
+ {
+  "n": 892,
+  "spoken": "ottocentonovantadue"
+ },
+ {
+  "n": 893,
+  "spoken": "ottocentonovantatré"
+ },
+ {
+  "n": 894,
+  "spoken": "ottocentonovantaquattro"
+ },
+ {
+  "n": 895,
+  "spoken": "ottocentonovantacinque"
+ },
+ {
+  "n": 896,
+  "spoken": "ottocentonovantasei"
+ },
+ {
+  "n": 897,
+  "spoken": "ottocentonovantasette"
+ },
+ {
+  "n": 898,
+  "spoken": "ottocentonovantotto"
+ },
+ {
+  "n": 899,
+  "spoken": "ottocentonovantanove"
+ },
+ {
+  "n": 900,
+  "spoken": "novecento"
+ },
+ {
+  "n": 901,
+  "spoken": "novecentouno"
+ },
+ {
+  "n": 902,
+  "spoken": "novecentodue"
+ },
+ {
+  "n": 903,
+  "spoken": "novecentotré"
+ },
+ {
+  "n": 904,
+  "spoken": "novecentoquattro"
+ },
+ {
+  "n": 905,
+  "spoken": "novecentocinque"
+ },
+ {
+  "n": 906,
+  "spoken": "novecentosei"
+ },
+ {
+  "n": 907,
+  "spoken": "novecentosette"
+ },
+ {
+  "n": 908,
+  "spoken": "novecentotto"
+ },
+ {
+  "n": 909,
+  "spoken": "novecentonove"
+ },
+ {
+  "n": 910,
+  "spoken": "novecentodieci"
+ },
+ {
+  "n": 911,
+  "spoken": "novecentoundici"
+ },
+ {
+  "n": 912,
+  "spoken": "novecentododici"
+ },
+ {
+  "n": 913,
+  "spoken": "novecentotredici"
+ },
+ {
+  "n": 914,
+  "spoken": "novecentoquattordici"
+ },
+ {
+  "n": 915,
+  "spoken": "novecentoquindici"
+ },
+ {
+  "n": 916,
+  "spoken": "novecentosedici"
+ },
+ {
+  "n": 917,
+  "spoken": "novecentodiciassette"
+ },
+ {
+  "n": 918,
+  "spoken": "novecentodiciotto"
+ },
+ {
+  "n": 919,
+  "spoken": "novecentodiciannove"
+ },
+ {
+  "n": 920,
+  "spoken": "novecentoventi"
+ },
+ {
+  "n": 921,
+  "spoken": "novecentoventuno"
+ },
+ {
+  "n": 922,
+  "spoken": "novecentoventidue"
+ },
+ {
+  "n": 923,
+  "spoken": "novecentoventitré"
+ },
+ {
+  "n": 924,
+  "spoken": "novecentoventiquattro"
+ },
+ {
+  "n": 925,
+  "spoken": "novecentoventicinque"
+ },
+ {
+  "n": 926,
+  "spoken": "novecentoventisei"
+ },
+ {
+  "n": 927,
+  "spoken": "novecentoventisette"
+ },
+ {
+  "n": 928,
+  "spoken": "novecentoventotto"
+ },
+ {
+  "n": 929,
+  "spoken": "novecentoventinove"
+ },
+ {
+  "n": 930,
+  "spoken": "novecentotrenta"
+ },
+ {
+  "n": 931,
+  "spoken": "novecentotrentuno"
+ },
+ {
+  "n": 932,
+  "spoken": "novecentotrentadue"
+ },
+ {
+  "n": 933,
+  "spoken": "novecentotrentatré"
+ },
+ {
+  "n": 934,
+  "spoken": "novecentotrentaquattro"
+ },
+ {
+  "n": 935,
+  "spoken": "novecentotrentacinque"
+ },
+ {
+  "n": 936,
+  "spoken": "novecentotrentasei"
+ },
+ {
+  "n": 937,
+  "spoken": "novecentotrentasette"
+ },
+ {
+  "n": 938,
+  "spoken": "novecentotrentotto"
+ },
+ {
+  "n": 939,
+  "spoken": "novecentotrentanove"
+ },
+ {
+  "n": 940,
+  "spoken": "novecentoquaranta"
+ },
+ {
+  "n": 941,
+  "spoken": "novecentoquarantuno"
+ },
+ {
+  "n": 942,
+  "spoken": "novecentoquarantadue"
+ },
+ {
+  "n": 943,
+  "spoken": "novecentoquarantatré"
+ },
+ {
+  "n": 944,
+  "spoken": "novecentoquarantaquattro"
+ },
+ {
+  "n": 945,
+  "spoken": "novecentoquarantacinque"
+ },
+ {
+  "n": 946,
+  "spoken": "novecentoquarantasei"
+ },
+ {
+  "n": 947,
+  "spoken": "novecentoquarantasette"
+ },
+ {
+  "n": 948,
+  "spoken": "novecentoquarantotto"
+ },
+ {
+  "n": 949,
+  "spoken": "novecentoquarantanove"
+ },
+ {
+  "n": 950,
+  "spoken": "novecentocinquanta"
+ },
+ {
+  "n": 951,
+  "spoken": "novecentocinquantuno"
+ },
+ {
+  "n": 952,
+  "spoken": "novecentocinquantadue"
+ },
+ {
+  "n": 953,
+  "spoken": "novecentocinquantatré"
+ },
+ {
+  "n": 954,
+  "spoken": "novecentocinquantaquattro"
+ },
+ {
+  "n": 955,
+  "spoken": "novecentocinquantacinque"
+ },
+ {
+  "n": 956,
+  "spoken": "novecentocinquantasei"
+ },
+ {
+  "n": 957,
+  "spoken": "novecentocinquantasette"
+ },
+ {
+  "n": 958,
+  "spoken": "novecentocinquantotto"
+ },
+ {
+  "n": 959,
+  "spoken": "novecentocinquantanove"
+ },
+ {
+  "n": 960,
+  "spoken": "novecentosessanta"
+ },
+ {
+  "n": 961,
+  "spoken": "novecentosessantuno"
+ },
+ {
+  "n": 962,
+  "spoken": "novecentosessantadue"
+ },
+ {
+  "n": 963,
+  "spoken": "novecentosessantatré"
+ },
+ {
+  "n": 964,
+  "spoken": "novecentosessantaquattro"
+ },
+ {
+  "n": 965,
+  "spoken": "novecentosessantacinque"
+ },
+ {
+  "n": 966,
+  "spoken": "novecentosessantasei"
+ },
+ {
+  "n": 967,
+  "spoken": "novecentosessantasette"
+ },
+ {
+  "n": 968,
+  "spoken": "novecentosessantotto"
+ },
+ {
+  "n": 969,
+  "spoken": "novecentosessantanove"
+ },
+ {
+  "n": 970,
+  "spoken": "novecentosettanta"
+ },
+ {
+  "n": 971,
+  "spoken": "novecentosettantuno"
+ },
+ {
+  "n": 972,
+  "spoken": "novecentosettantadue"
+ },
+ {
+  "n": 973,
+  "spoken": "novecentosettantatré"
+ },
+ {
+  "n": 974,
+  "spoken": "novecentosettantaquattro"
+ },
+ {
+  "n": 975,
+  "spoken": "novecentosettantacinque"
+ },
+ {
+  "n": 976,
+  "spoken": "novecentosettantasei"
+ },
+ {
+  "n": 977,
+  "spoken": "novecentosettantasette"
+ },
+ {
+  "n": 978,
+  "spoken": "novecentosettantotto"
+ },
+ {
+  "n": 979,
+  "spoken": "novecentosettantanove"
+ },
+ {
+  "n": 980,
+  "spoken": "novecentottanta"
+ },
+ {
+  "n": 981,
+  "spoken": "novecentottantuno"
+ },
+ {
+  "n": 982,
+  "spoken": "novecentottantadue"
+ },
+ {
+  "n": 983,
+  "spoken": "novecentottantatré"
+ },
+ {
+  "n": 984,
+  "spoken": "novecentottantaquattro"
+ },
+ {
+  "n": 985,
+  "spoken": "novecentottantacinque"
+ },
+ {
+  "n": 986,
+  "spoken": "novecentottantasei"
+ },
+ {
+  "n": 987,
+  "spoken": "novecentottantasette"
+ },
+ {
+  "n": 988,
+  "spoken": "novecentottantotto"
+ },
+ {
+  "n": 989,
+  "spoken": "novecentottantanove"
+ },
+ {
+  "n": 990,
+  "spoken": "novecentonovanta"
+ },
+ {
+  "n": 991,
+  "spoken": "novecentonovantuno"
+ },
+ {
+  "n": 992,
+  "spoken": "novecentonovantadue"
+ },
+ {
+  "n": 993,
+  "spoken": "novecentonovantatré"
+ },
+ {
+  "n": 994,
+  "spoken": "novecentonovantaquattro"
+ },
+ {
+  "n": 995,
+  "spoken": "novecentonovantacinque"
+ },
+ {
+  "n": 996,
+  "spoken": "novecentonovantasei"
+ },
+ {
+  "n": 997,
+  "spoken": "novecentonovantasette"
+ },
+ {
+  "n": 998,
+  "spoken": "novecentonovantotto"
+ },
+ {
+  "n": 999,
+  "spoken": "novecentonovantanove"
+ },
+ {
+  "n": 1000,
+  "spoken": "mille"
+ },
+ {
+  "n": 1001,
+  "spoken": "milleuno"
+ },
+ {
+  "n": 1002,
+  "spoken": "milledue"
+ },
+ {
+  "n": 1003,
+  "spoken": "milletré"
+ },
+ {
+  "n": 1004,
+  "spoken": "millequattro"
+ },
+ {
+  "n": 1005,
+  "spoken": "millecinque"
+ },
+ {
+  "n": 1006,
+  "spoken": "millesei"
+ },
+ {
+  "n": 1007,
+  "spoken": "millesette"
+ },
+ {
+  "n": 1008,
+  "spoken": "milleotto"
+ },
+ {
+  "n": 1009,
+  "spoken": "millenove"
+ },
+ {
+  "n": 1010,
+  "spoken": "milledieci"
+ },
+ {
+  "n": 1011,
+  "spoken": "milleundici"
+ },
+ {
+  "n": 1012,
+  "spoken": "milledodici"
+ },
+ {
+  "n": 1013,
+  "spoken": "milletredici"
+ },
+ {
+  "n": 1014,
+  "spoken": "millequattordici"
+ },
+ {
+  "n": 1015,
+  "spoken": "millequindici"
+ },
+ {
+  "n": 1016,
+  "spoken": "millesedici"
+ },
+ {
+  "n": 1017,
+  "spoken": "millediciassette"
+ },
+ {
+  "n": 1018,
+  "spoken": "millediciotto"
+ },
+ {
+  "n": 1019,
+  "spoken": "millediciannove"
+ },
+ {
+  "n": 1020,
+  "spoken": "milleventi"
+ },
+ {
+  "n": 1021,
+  "spoken": "milleventuno"
+ },
+ {
+  "n": 1022,
+  "spoken": "milleventidue"
+ },
+ {
+  "n": 1023,
+  "spoken": "milleventitré"
+ },
+ {
+  "n": 1024,
+  "spoken": "milleventiquattro"
+ },
+ {
+  "n": 1025,
+  "spoken": "milleventicinque"
+ },
+ {
+  "n": 1026,
+  "spoken": "milleventisei"
+ },
+ {
+  "n": 1027,
+  "spoken": "milleventisette"
+ },
+ {
+  "n": 1028,
+  "spoken": "milleventotto"
+ },
+ {
+  "n": 1029,
+  "spoken": "milleventinove"
+ },
+ {
+  "n": 1030,
+  "spoken": "milletrenta"
+ },
+ {
+  "n": 1031,
+  "spoken": "milletrentuno"
+ },
+ {
+  "n": 1032,
+  "spoken": "milletrentadue"
+ },
+ {
+  "n": 1033,
+  "spoken": "milletrentatré"
+ },
+ {
+  "n": 1034,
+  "spoken": "milletrentaquattro"
+ },
+ {
+  "n": 1035,
+  "spoken": "milletrentacinque"
+ },
+ {
+  "n": 1036,
+  "spoken": "milletrentasei"
+ },
+ {
+  "n": 1037,
+  "spoken": "milletrentasette"
+ },
+ {
+  "n": 1038,
+  "spoken": "milletrentotto"
+ },
+ {
+  "n": 1039,
+  "spoken": "milletrentanove"
+ },
+ {
+  "n": 1040,
+  "spoken": "millequaranta"
+ },
+ {
+  "n": 1041,
+  "spoken": "millequarantuno"
+ },
+ {
+  "n": 1042,
+  "spoken": "millequarantadue"
+ },
+ {
+  "n": 1043,
+  "spoken": "millequarantatré"
+ },
+ {
+  "n": 1044,
+  "spoken": "millequarantaquattro"
+ },
+ {
+  "n": 1045,
+  "spoken": "millequarantacinque"
+ },
+ {
+  "n": 1046,
+  "spoken": "millequarantasei"
+ },
+ {
+  "n": 1047,
+  "spoken": "millequarantasette"
+ },
+ {
+  "n": 1048,
+  "spoken": "millequarantotto"
+ },
+ {
+  "n": 1049,
+  "spoken": "millequarantanove"
+ },
+ {
+  "n": 1050,
+  "spoken": "millecinquanta"
+ },
+ {
+  "n": 1051,
+  "spoken": "millecinquantuno"
+ },
+ {
+  "n": 1052,
+  "spoken": "millecinquantadue"
+ },
+ {
+  "n": 1053,
+  "spoken": "millecinquantatré"
+ },
+ {
+  "n": 1054,
+  "spoken": "millecinquantaquattro"
+ },
+ {
+  "n": 1055,
+  "spoken": "millecinquantacinque"
+ },
+ {
+  "n": 1056,
+  "spoken": "millecinquantasei"
+ },
+ {
+  "n": 1057,
+  "spoken": "millecinquantasette"
+ },
+ {
+  "n": 1058,
+  "spoken": "millecinquantotto"
+ },
+ {
+  "n": 1059,
+  "spoken": "millecinquantanove"
+ },
+ {
+  "n": 1060,
+  "spoken": "millesessanta"
+ },
+ {
+  "n": 1061,
+  "spoken": "millesessantuno"
+ },
+ {
+  "n": 1062,
+  "spoken": "millesessantadue"
+ },
+ {
+  "n": 1063,
+  "spoken": "millesessantatré"
+ },
+ {
+  "n": 1064,
+  "spoken": "millesessantaquattro"
+ },
+ {
+  "n": 1065,
+  "spoken": "millesessantacinque"
+ },
+ {
+  "n": 1066,
+  "spoken": "millesessantasei"
+ },
+ {
+  "n": 1067,
+  "spoken": "millesessantasette"
+ },
+ {
+  "n": 1068,
+  "spoken": "millesessantotto"
+ },
+ {
+  "n": 1069,
+  "spoken": "millesessantanove"
+ },
+ {
+  "n": 1070,
+  "spoken": "millesettanta"
+ },
+ {
+  "n": 1071,
+  "spoken": "millesettantuno"
+ },
+ {
+  "n": 1072,
+  "spoken": "millesettantadue"
+ },
+ {
+  "n": 1073,
+  "spoken": "millesettantatré"
+ },
+ {
+  "n": 1074,
+  "spoken": "millesettantaquattro"
+ },
+ {
+  "n": 1075,
+  "spoken": "millesettantacinque"
+ },
+ {
+  "n": 1076,
+  "spoken": "millesettantasei"
+ },
+ {
+  "n": 1077,
+  "spoken": "millesettantasette"
+ },
+ {
+  "n": 1078,
+  "spoken": "millesettantotto"
+ },
+ {
+  "n": 1079,
+  "spoken": "millesettantanove"
+ },
+ {
+  "n": 1080,
+  "spoken": "milleottanta"
+ },
+ {
+  "n": 1081,
+  "spoken": "milleottantuno"
+ },
+ {
+  "n": 1082,
+  "spoken": "milleottantadue"
+ },
+ {
+  "n": 1083,
+  "spoken": "milleottantatré"
+ },
+ {
+  "n": 1084,
+  "spoken": "milleottantaquattro"
+ },
+ {
+  "n": 1085,
+  "spoken": "milleottantacinque"
+ },
+ {
+  "n": 1086,
+  "spoken": "milleottantasei"
+ },
+ {
+  "n": 1087,
+  "spoken": "milleottantasette"
+ },
+ {
+  "n": 1088,
+  "spoken": "milleottantotto"
+ },
+ {
+  "n": 1089,
+  "spoken": "milleottantanove"
+ },
+ {
+  "n": 1090,
+  "spoken": "millenovanta"
+ },
+ {
+  "n": 1091,
+  "spoken": "millenovantuno"
+ },
+ {
+  "n": 1092,
+  "spoken": "millenovantadue"
+ },
+ {
+  "n": 1093,
+  "spoken": "millenovantatré"
+ },
+ {
+  "n": 1094,
+  "spoken": "millenovantaquattro"
+ },
+ {
+  "n": 1095,
+  "spoken": "millenovantacinque"
+ },
+ {
+  "n": 1096,
+  "spoken": "millenovantasei"
+ },
+ {
+  "n": 1097,
+  "spoken": "millenovantasette"
+ },
+ {
+  "n": 1098,
+  "spoken": "millenovantotto"
+ },
+ {
+  "n": 1099,
+  "spoken": "millenovantanove"
+ },
+ {
+  "n": 1100,
+  "spoken": "millecento"
+ },
+ {
+  "n": 1250,
+  "spoken": "milleduecentocinquanta"
+ },
+ {
+  "n": 1999,
+  "spoken": "millenovecentonovantanove"
+ },
+ {
+  "n": 2000,
+  "spoken": "duemila"
+ },
+ {
+  "n": 2024,
+  "spoken": "duemilaventiquattro"
+ },
+ {
+  "n": 2026,
+  "spoken": "duemilaventisei"
+ },
+ {
+  "n": 10000,
+  "spoken": "diecimila"
+ },
+ {
+  "n": 12345,
+  "spoken": "dodicimilatrecentoquarantacinque"
+ },
+ {
+  "n": 15000,
+  "spoken": "quindicimila"
+ },
+ {
+  "n": 99999,
+  "spoken": "novantanovemilanovecentonovantanove"
+ },
+ {
+  "n": 100000,
+  "spoken": "centomila"
+ },
+ {
+  "n": 125000,
+  "spoken": "centoventicinquemila"
+ },
+ {
+  "n": 250000,
+  "spoken": "duecentocinquantamila"
+ },
+ {
+  "n": 999999,
+  "spoken": "novecentonovantanovemilanovecentonovantanove"
+ },
+ {
+  "n": 1000000,
+  "spoken": "un milione"
+ },
+ {
+  "n": 1200000,
+  "spoken": "un milione duecentomila"
+ },
+ {
+  "n": 2500000,
+  "spoken": "due milioni cinquecentomila"
+ },
+ {
+  "n": 10000000,
+  "spoken": "dieci milioni"
+ },
+ {
+  "n": 12345678,
+  "spoken": "dodici milioni trecentoquarantacinquemilaseicentosettantotto"
+ },
+ {
+  "n": 100000000,
+  "spoken": "cento milioni"
+ },
+ {
+  "n": 999999999,
+  "spoken": "novecentonovantanove milioni novecentonovantanovemilanovecentonovantanove"
+ },
+ {
+  "n": 1000000000,
+  "spoken": "un miliardo"
+ },
+ {
+  "n": 2000000001,
+  "spoken": "due miliardi uno"
+ },
+ {
+  "n": 999999999999,
+  "spoken": "novecentonovantanove miliardi novecentonovantanove milioni novecentonovantanovemilanovecentonovantanove"
+ },
+ {
+  "h": 0,
+  "m": 0,
+  "spoken": "zero"
+ },
+ {
+  "h": 0,
+  "m": 5,
+  "spoken": "zero e cinque"
+ },
+ {
+  "h": 0,
+  "m": 10,
+  "spoken": "zero e dieci"
+ },
+ {
+  "h": 0,
+  "m": 15,
+  "spoken": "zero e un quarto"
+ },
+ {
+  "h": 0,
+  "m": 30,
+  "spoken": "zero e mezza"
+ },
+ {
+  "h": 0,
+  "m": 40,
+  "spoken": "zero e quaranta"
+ },
+ {
+  "h": 0,
+  "m": 45,
+  "spoken": "zero e quarantacinque"
+ },
+ {
+  "h": 0,
+  "m": 59,
+  "spoken": "zero e cinquantanove"
+ },
+ {
+  "h": 1,
+  "m": 0,
+  "spoken": "uno"
+ },
+ {
+  "h": 1,
+  "m": 5,
+  "spoken": "uno e cinque"
+ },
+ {
+  "h": 1,
+  "m": 10,
+  "spoken": "uno e dieci"
+ },
+ {
+  "h": 1,
+  "m": 15,
+  "spoken": "uno e un quarto"
+ },
+ {
+  "h": 1,
+  "m": 30,
+  "spoken": "uno e mezza"
+ },
+ {
+  "h": 1,
+  "m": 40,
+  "spoken": "uno e quaranta"
+ },
+ {
+  "h": 1,
+  "m": 45,
+  "spoken": "uno e quarantacinque"
+ },
+ {
+  "h": 1,
+  "m": 59,
+  "spoken": "uno e cinquantanove"
+ },
+ {
+  "h": 2,
+  "m": 0,
+  "spoken": "due"
+ },
+ {
+  "h": 2,
+  "m": 5,
+  "spoken": "due e cinque"
+ },
+ {
+  "h": 2,
+  "m": 10,
+  "spoken": "due e dieci"
+ },
+ {
+  "h": 2,
+  "m": 15,
+  "spoken": "due e un quarto"
+ },
+ {
+  "h": 2,
+  "m": 30,
+  "spoken": "due e mezza"
+ },
+ {
+  "h": 2,
+  "m": 40,
+  "spoken": "due e quaranta"
+ },
+ {
+  "h": 2,
+  "m": 45,
+  "spoken": "due e quarantacinque"
+ },
+ {
+  "h": 2,
+  "m": 59,
+  "spoken": "due e cinquantanove"
+ },
+ {
+  "h": 3,
+  "m": 0,
+  "spoken": "tre"
+ },
+ {
+  "h": 3,
+  "m": 5,
+  "spoken": "tre e cinque"
+ },
+ {
+  "h": 3,
+  "m": 10,
+  "spoken": "tre e dieci"
+ },
+ {
+  "h": 3,
+  "m": 15,
+  "spoken": "tre e un quarto"
+ },
+ {
+  "h": 3,
+  "m": 30,
+  "spoken": "tre e mezza"
+ },
+ {
+  "h": 3,
+  "m": 40,
+  "spoken": "tre e quaranta"
+ },
+ {
+  "h": 3,
+  "m": 45,
+  "spoken": "tre e quarantacinque"
+ },
+ {
+  "h": 3,
+  "m": 59,
+  "spoken": "tre e cinquantanove"
+ },
+ {
+  "h": 4,
+  "m": 0,
+  "spoken": "quattro"
+ },
+ {
+  "h": 4,
+  "m": 5,
+  "spoken": "quattro e cinque"
+ },
+ {
+  "h": 4,
+  "m": 10,
+  "spoken": "quattro e dieci"
+ },
+ {
+  "h": 4,
+  "m": 15,
+  "spoken": "quattro e un quarto"
+ },
+ {
+  "h": 4,
+  "m": 30,
+  "spoken": "quattro e mezza"
+ },
+ {
+  "h": 4,
+  "m": 40,
+  "spoken": "quattro e quaranta"
+ },
+ {
+  "h": 4,
+  "m": 45,
+  "spoken": "quattro e quarantacinque"
+ },
+ {
+  "h": 4,
+  "m": 59,
+  "spoken": "quattro e cinquantanove"
+ },
+ {
+  "h": 5,
+  "m": 0,
+  "spoken": "cinque"
+ },
+ {
+  "h": 5,
+  "m": 5,
+  "spoken": "cinque e cinque"
+ },
+ {
+  "h": 5,
+  "m": 10,
+  "spoken": "cinque e dieci"
+ },
+ {
+  "h": 5,
+  "m": 15,
+  "spoken": "cinque e un quarto"
+ },
+ {
+  "h": 5,
+  "m": 30,
+  "spoken": "cinque e mezza"
+ },
+ {
+  "h": 5,
+  "m": 40,
+  "spoken": "cinque e quaranta"
+ },
+ {
+  "h": 5,
+  "m": 45,
+  "spoken": "cinque e quarantacinque"
+ },
+ {
+  "h": 5,
+  "m": 59,
+  "spoken": "cinque e cinquantanove"
+ },
+ {
+  "h": 6,
+  "m": 0,
+  "spoken": "sei"
+ },
+ {
+  "h": 6,
+  "m": 5,
+  "spoken": "sei e cinque"
+ },
+ {
+  "h": 6,
+  "m": 10,
+  "spoken": "sei e dieci"
+ },
+ {
+  "h": 6,
+  "m": 15,
+  "spoken": "sei e un quarto"
+ },
+ {
+  "h": 6,
+  "m": 30,
+  "spoken": "sei e mezza"
+ },
+ {
+  "h": 6,
+  "m": 40,
+  "spoken": "sei e quaranta"
+ },
+ {
+  "h": 6,
+  "m": 45,
+  "spoken": "sei e quarantacinque"
+ },
+ {
+  "h": 6,
+  "m": 59,
+  "spoken": "sei e cinquantanove"
+ },
+ {
+  "h": 7,
+  "m": 0,
+  "spoken": "sette"
+ },
+ {
+  "h": 7,
+  "m": 5,
+  "spoken": "sette e cinque"
+ },
+ {
+  "h": 7,
+  "m": 10,
+  "spoken": "sette e dieci"
+ },
+ {
+  "h": 7,
+  "m": 15,
+  "spoken": "sette e un quarto"
+ },
+ {
+  "h": 7,
+  "m": 30,
+  "spoken": "sette e mezza"
+ },
+ {
+  "h": 7,
+  "m": 40,
+  "spoken": "sette e quaranta"
+ },
+ {
+  "h": 7,
+  "m": 45,
+  "spoken": "sette e quarantacinque"
+ },
+ {
+  "h": 7,
+  "m": 59,
+  "spoken": "sette e cinquantanove"
+ },
+ {
+  "h": 8,
+  "m": 0,
+  "spoken": "otto"
+ },
+ {
+  "h": 8,
+  "m": 5,
+  "spoken": "otto e cinque"
+ },
+ {
+  "h": 8,
+  "m": 10,
+  "spoken": "otto e dieci"
+ },
+ {
+  "h": 8,
+  "m": 15,
+  "spoken": "otto e un quarto"
+ },
+ {
+  "h": 8,
+  "m": 30,
+  "spoken": "otto e mezza"
+ },
+ {
+  "h": 8,
+  "m": 40,
+  "spoken": "otto e quaranta"
+ },
+ {
+  "h": 8,
+  "m": 45,
+  "spoken": "otto e quarantacinque"
+ },
+ {
+  "h": 8,
+  "m": 59,
+  "spoken": "otto e cinquantanove"
+ },
+ {
+  "h": 9,
+  "m": 0,
+  "spoken": "nove"
+ },
+ {
+  "h": 9,
+  "m": 5,
+  "spoken": "nove e cinque"
+ },
+ {
+  "h": 9,
+  "m": 10,
+  "spoken": "nove e dieci"
+ },
+ {
+  "h": 9,
+  "m": 15,
+  "spoken": "nove e un quarto"
+ },
+ {
+  "h": 9,
+  "m": 30,
+  "spoken": "nove e mezza"
+ },
+ {
+  "h": 9,
+  "m": 40,
+  "spoken": "nove e quaranta"
+ },
+ {
+  "h": 9,
+  "m": 45,
+  "spoken": "nove e quarantacinque"
+ },
+ {
+  "h": 9,
+  "m": 59,
+  "spoken": "nove e cinquantanove"
+ },
+ {
+  "h": 10,
+  "m": 0,
+  "spoken": "dieci"
+ },
+ {
+  "h": 10,
+  "m": 5,
+  "spoken": "dieci e cinque"
+ },
+ {
+  "h": 10,
+  "m": 10,
+  "spoken": "dieci e dieci"
+ },
+ {
+  "h": 10,
+  "m": 15,
+  "spoken": "dieci e un quarto"
+ },
+ {
+  "h": 10,
+  "m": 30,
+  "spoken": "dieci e mezza"
+ },
+ {
+  "h": 10,
+  "m": 40,
+  "spoken": "dieci e quaranta"
+ },
+ {
+  "h": 10,
+  "m": 45,
+  "spoken": "dieci e quarantacinque"
+ },
+ {
+  "h": 10,
+  "m": 59,
+  "spoken": "dieci e cinquantanove"
+ },
+ {
+  "h": 11,
+  "m": 0,
+  "spoken": "undici"
+ },
+ {
+  "h": 11,
+  "m": 5,
+  "spoken": "undici e cinque"
+ },
+ {
+  "h": 11,
+  "m": 10,
+  "spoken": "undici e dieci"
+ },
+ {
+  "h": 11,
+  "m": 15,
+  "spoken": "undici e un quarto"
+ },
+ {
+  "h": 11,
+  "m": 30,
+  "spoken": "undici e mezza"
+ },
+ {
+  "h": 11,
+  "m": 40,
+  "spoken": "undici e quaranta"
+ },
+ {
+  "h": 11,
+  "m": 45,
+  "spoken": "undici e quarantacinque"
+ },
+ {
+  "h": 11,
+  "m": 59,
+  "spoken": "undici e cinquantanove"
+ },
+ {
+  "h": 12,
+  "m": 0,
+  "spoken": "dodici"
+ },
+ {
+  "h": 12,
+  "m": 5,
+  "spoken": "dodici e cinque"
+ },
+ {
+  "h": 12,
+  "m": 10,
+  "spoken": "dodici e dieci"
+ },
+ {
+  "h": 12,
+  "m": 15,
+  "spoken": "dodici e un quarto"
+ },
+ {
+  "h": 12,
+  "m": 30,
+  "spoken": "dodici e mezza"
+ },
+ {
+  "h": 12,
+  "m": 40,
+  "spoken": "dodici e quaranta"
+ },
+ {
+  "h": 12,
+  "m": 45,
+  "spoken": "dodici e quarantacinque"
+ },
+ {
+  "h": 12,
+  "m": 59,
+  "spoken": "dodici e cinquantanove"
+ },
+ {
+  "h": 13,
+  "m": 0,
+  "spoken": "tredici"
+ },
+ {
+  "h": 13,
+  "m": 5,
+  "spoken": "tredici e cinque"
+ },
+ {
+  "h": 13,
+  "m": 10,
+  "spoken": "tredici e dieci"
+ },
+ {
+  "h": 13,
+  "m": 15,
+  "spoken": "tredici e un quarto"
+ },
+ {
+  "h": 13,
+  "m": 30,
+  "spoken": "tredici e mezza"
+ },
+ {
+  "h": 13,
+  "m": 40,
+  "spoken": "tredici e quaranta"
+ },
+ {
+  "h": 13,
+  "m": 45,
+  "spoken": "tredici e quarantacinque"
+ },
+ {
+  "h": 13,
+  "m": 59,
+  "spoken": "tredici e cinquantanove"
+ },
+ {
+  "h": 14,
+  "m": 0,
+  "spoken": "quattordici"
+ },
+ {
+  "h": 14,
+  "m": 5,
+  "spoken": "quattordici e cinque"
+ },
+ {
+  "h": 14,
+  "m": 10,
+  "spoken": "quattordici e dieci"
+ },
+ {
+  "h": 14,
+  "m": 15,
+  "spoken": "quattordici e un quarto"
+ },
+ {
+  "h": 14,
+  "m": 30,
+  "spoken": "quattordici e mezza"
+ },
+ {
+  "h": 14,
+  "m": 40,
+  "spoken": "quattordici e quaranta"
+ },
+ {
+  "h": 14,
+  "m": 45,
+  "spoken": "quattordici e quarantacinque"
+ },
+ {
+  "h": 14,
+  "m": 59,
+  "spoken": "quattordici e cinquantanove"
+ },
+ {
+  "h": 15,
+  "m": 0,
+  "spoken": "quindici"
+ },
+ {
+  "h": 15,
+  "m": 5,
+  "spoken": "quindici e cinque"
+ },
+ {
+  "h": 15,
+  "m": 10,
+  "spoken": "quindici e dieci"
+ },
+ {
+  "h": 15,
+  "m": 15,
+  "spoken": "quindici e un quarto"
+ },
+ {
+  "h": 15,
+  "m": 30,
+  "spoken": "quindici e mezza"
+ },
+ {
+  "h": 15,
+  "m": 40,
+  "spoken": "quindici e quaranta"
+ },
+ {
+  "h": 15,
+  "m": 45,
+  "spoken": "quindici e quarantacinque"
+ },
+ {
+  "h": 15,
+  "m": 59,
+  "spoken": "quindici e cinquantanove"
+ },
+ {
+  "h": 16,
+  "m": 0,
+  "spoken": "sedici"
+ },
+ {
+  "h": 16,
+  "m": 5,
+  "spoken": "sedici e cinque"
+ },
+ {
+  "h": 16,
+  "m": 10,
+  "spoken": "sedici e dieci"
+ },
+ {
+  "h": 16,
+  "m": 15,
+  "spoken": "sedici e un quarto"
+ },
+ {
+  "h": 16,
+  "m": 30,
+  "spoken": "sedici e mezza"
+ },
+ {
+  "h": 16,
+  "m": 40,
+  "spoken": "sedici e quaranta"
+ },
+ {
+  "h": 16,
+  "m": 45,
+  "spoken": "sedici e quarantacinque"
+ },
+ {
+  "h": 16,
+  "m": 59,
+  "spoken": "sedici e cinquantanove"
+ },
+ {
+  "h": 17,
+  "m": 0,
+  "spoken": "diciassette"
+ },
+ {
+  "h": 17,
+  "m": 5,
+  "spoken": "diciassette e cinque"
+ },
+ {
+  "h": 17,
+  "m": 10,
+  "spoken": "diciassette e dieci"
+ },
+ {
+  "h": 17,
+  "m": 15,
+  "spoken": "diciassette e un quarto"
+ },
+ {
+  "h": 17,
+  "m": 30,
+  "spoken": "diciassette e mezza"
+ },
+ {
+  "h": 17,
+  "m": 40,
+  "spoken": "diciassette e quaranta"
+ },
+ {
+  "h": 17,
+  "m": 45,
+  "spoken": "diciassette e quarantacinque"
+ },
+ {
+  "h": 17,
+  "m": 59,
+  "spoken": "diciassette e cinquantanove"
+ },
+ {
+  "h": 18,
+  "m": 0,
+  "spoken": "diciotto"
+ },
+ {
+  "h": 18,
+  "m": 5,
+  "spoken": "diciotto e cinque"
+ },
+ {
+  "h": 18,
+  "m": 10,
+  "spoken": "diciotto e dieci"
+ },
+ {
+  "h": 18,
+  "m": 15,
+  "spoken": "diciotto e un quarto"
+ },
+ {
+  "h": 18,
+  "m": 30,
+  "spoken": "diciotto e mezza"
+ },
+ {
+  "h": 18,
+  "m": 40,
+  "spoken": "diciotto e quaranta"
+ },
+ {
+  "h": 18,
+  "m": 45,
+  "spoken": "diciotto e quarantacinque"
+ },
+ {
+  "h": 18,
+  "m": 59,
+  "spoken": "diciotto e cinquantanove"
+ },
+ {
+  "h": 19,
+  "m": 0,
+  "spoken": "diciannove"
+ },
+ {
+  "h": 19,
+  "m": 5,
+  "spoken": "diciannove e cinque"
+ },
+ {
+  "h": 19,
+  "m": 10,
+  "spoken": "diciannove e dieci"
+ },
+ {
+  "h": 19,
+  "m": 15,
+  "spoken": "diciannove e un quarto"
+ },
+ {
+  "h": 19,
+  "m": 30,
+  "spoken": "diciannove e mezza"
+ },
+ {
+  "h": 19,
+  "m": 40,
+  "spoken": "diciannove e quaranta"
+ },
+ {
+  "h": 19,
+  "m": 45,
+  "spoken": "diciannove e quarantacinque"
+ },
+ {
+  "h": 19,
+  "m": 59,
+  "spoken": "diciannove e cinquantanove"
+ },
+ {
+  "h": 20,
+  "m": 0,
+  "spoken": "venti"
+ },
+ {
+  "h": 20,
+  "m": 5,
+  "spoken": "venti e cinque"
+ },
+ {
+  "h": 20,
+  "m": 10,
+  "spoken": "venti e dieci"
+ },
+ {
+  "h": 20,
+  "m": 15,
+  "spoken": "venti e un quarto"
+ },
+ {
+  "h": 20,
+  "m": 30,
+  "spoken": "venti e mezza"
+ },
+ {
+  "h": 20,
+  "m": 40,
+  "spoken": "venti e quaranta"
+ },
+ {
+  "h": 20,
+  "m": 45,
+  "spoken": "venti e quarantacinque"
+ },
+ {
+  "h": 20,
+  "m": 59,
+  "spoken": "venti e cinquantanove"
+ },
+ {
+  "h": 21,
+  "m": 0,
+  "spoken": "ventuno"
+ },
+ {
+  "h": 21,
+  "m": 5,
+  "spoken": "ventuno e cinque"
+ },
+ {
+  "h": 21,
+  "m": 10,
+  "spoken": "ventuno e dieci"
+ },
+ {
+  "h": 21,
+  "m": 15,
+  "spoken": "ventuno e un quarto"
+ },
+ {
+  "h": 21,
+  "m": 30,
+  "spoken": "ventuno e mezza"
+ },
+ {
+  "h": 21,
+  "m": 40,
+  "spoken": "ventuno e quaranta"
+ },
+ {
+  "h": 21,
+  "m": 45,
+  "spoken": "ventuno e quarantacinque"
+ },
+ {
+  "h": 21,
+  "m": 59,
+  "spoken": "ventuno e cinquantanove"
+ },
+ {
+  "h": 22,
+  "m": 0,
+  "spoken": "ventidue"
+ },
+ {
+  "h": 22,
+  "m": 5,
+  "spoken": "ventidue e cinque"
+ },
+ {
+  "h": 22,
+  "m": 10,
+  "spoken": "ventidue e dieci"
+ },
+ {
+  "h": 22,
+  "m": 15,
+  "spoken": "ventidue e un quarto"
+ },
+ {
+  "h": 22,
+  "m": 30,
+  "spoken": "ventidue e mezza"
+ },
+ {
+  "h": 22,
+  "m": 40,
+  "spoken": "ventidue e quaranta"
+ },
+ {
+  "h": 22,
+  "m": 45,
+  "spoken": "ventidue e quarantacinque"
+ },
+ {
+  "h": 22,
+  "m": 59,
+  "spoken": "ventidue e cinquantanove"
+ },
+ {
+  "h": 23,
+  "m": 0,
+  "spoken": "ventitré"
+ },
+ {
+  "h": 23,
+  "m": 5,
+  "spoken": "ventitré e cinque"
+ },
+ {
+  "h": 23,
+  "m": 10,
+  "spoken": "ventitré e dieci"
+ },
+ {
+  "h": 23,
+  "m": 15,
+  "spoken": "ventitré e un quarto"
+ },
+ {
+  "h": 23,
+  "m": 30,
+  "spoken": "ventitré e mezza"
+ },
+ {
+  "h": 23,
+  "m": 40,
+  "spoken": "ventitré e quaranta"
+ },
+ {
+  "h": 23,
+  "m": 45,
+  "spoken": "ventitré e quarantacinque"
+ },
+ {
+  "h": 23,
+  "m": 59,
+  "spoken": "ventitré e cinquantanove"
+ }
+]

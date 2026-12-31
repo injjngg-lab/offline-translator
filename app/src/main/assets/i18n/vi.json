@@ -194,7 +194,7 @@
  "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用": "Giấy phép mô hình CC-BY-NC 4.0 (cấm dùng thương mại), chỉ dùng cá nhân phi thương mại",
  "成人语境判断：看上下文的小模型": "Nhận biết ngữ cảnh người lớn: mô hình nhỏ đọc theo ngữ cảnh",
  "基础模型 multilingual-e5-small，许可 MIT": "Mô hình gốc multilingual-e5-small, giấy phép MIT",
- "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）": "Dịch ngoại tuyến: chuyên cho tiếng Lào, tiếng Hindi (Xiaomi MiLMMT-46-4B)",
+ "离线翻译：老挝、印地、波斯、乌尔都语专用（小米 MiLMMT-46-4B）": "Dịch ngoại tuyến: chuyên cho tiếng Lào, Hindi, Ba Tư, Urdu (Xiaomi MiLMMT-46-4B)",
  "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher": "Xiaomi MiLMMT-46-4B (giấy phép Gemma 3), lượng tử hóa bởi mradermacher",
  "离线翻译：日语专用小模型（PLaMo 3 Translate 0.8B）": "Dịch ngoại tuyến: mô hình nhỏ chuyên cho tiếng Nhật (PLaMo 3 Translate 0.8B)",
  "Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）": "Preferred Networks PLaMo 3 Translate 0.8B (PLaMo Community License)",
@@ -1402,5 +1402,12 @@
  "小米等手机建议在应用信息里把省电策略设成“无限制”，免得被系统关掉。": "Trên điện thoại Xiaomi và tương tự, nên đặt chế độ tiết kiệm pin của ứng dụng là \"Không hạn chế\" trong Thông tin ứng dụng để hệ thống không tắt nó.",
  "打开后会自动开始：屏幕右边出现蓝色小按钮，点“译”可以临时看原文，点 × 关掉。": "Bật xong sẽ tự chạy: một nút nhỏ màu xanh hiện ở mép phải màn hình. Nhấn \"Dịch\" để tạm xem bản gốc, nhấn × để tắt.",
  "去打开": "Mở cài đặt",
- "应用信息": "Thông tin ứng dụng"
+ "应用信息": "Thông tin ứng dụng",
+ "语音识别：土耳其语（ufakzeka-kulak）": "Nhận dạng giọng nói: tiếng Thổ Nhĩ Kỳ (ufakzeka-kulak)",
+ "语音识别：波斯语（Shenava-Koochik）": "Nhận dạng giọng nói: tiếng Ba Tư (Shenava-Koochik)",
+ "语音识别：孟加拉语（IndicConformer）": "Nhận dạng giọng nói: tiếng Bengal (IndicConformer)",
+ "语音识别：乌尔都语（IndicConformer）": "Nhận dạng giọng nói: tiếng Urdu (IndicConformer)",
+ "朗读：波斯语（Meta MMS）": "Đọc to: tiếng Ba Tư (Meta MMS)",
+ "朗读：孟加拉语（Meta MMS）": "Đọc to: tiếng Bengal (Meta MMS)",
+ "朗读：乌尔都语（Meta MMS）": "Đọc to: tiếng Urdu (Meta MMS)"
 }

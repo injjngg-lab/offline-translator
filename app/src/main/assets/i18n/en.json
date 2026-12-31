@@ -194,7 +194,7 @@
  "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用": "Model license CC-BY-NC 4.0 (no commercial use), for personal non-commercial use only",
  "成人语境判断：看上下文的小模型": "Adult context detection: small context-aware model",
  "基础模型 multilingual-e5-small，许可 MIT": "Base model multilingual-e5-small, license MIT",
- "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）": "Offline translation: for Lao and Hindi (Xiaomi MiLMMT-46-4B)",
+ "离线翻译：老挝、印地、波斯、乌尔都语专用（小米 MiLMMT-46-4B）": "Offline translation: for Lao, Hindi, Persian and Urdu (Xiaomi MiLMMT-46-4B)",
  "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher": "Xiaomi MiLMMT-46-4B (Gemma 3 license), quantized by mradermacher",
  "离线翻译：日语专用小模型（PLaMo 3 Translate 0.8B）": "Offline translation: small model for Japanese (PLaMo 3 Translate 0.8B)",
  "Preferred Networks PLaMo 3 Translate 0.8B（PLaMo Community License）": "Preferred Networks PLaMo 3 Translate 0.8B (PLaMo Community License)",
@@ -1402,5 +1402,12 @@
  "小米等手机建议在应用信息里把省电策略设成“无限制”，免得被系统关掉。": "On Xiaomi and similar phones, set the battery saver for this app to \"No restrictions\" in App info so the system does not turn it off.",
  "打开后会自动开始：屏幕右边出现蓝色小按钮，点“译”可以临时看原文，点 × 关掉。": "It starts automatically once turned on: a small blue button appears on the right edge. Tap \"Tr\" to see the original for a moment, or × to turn it off.",
  "去打开": "Open settings",
- "应用信息": "App info"
+ "应用信息": "App info",
+ "语音识别：土耳其语（ufakzeka-kulak）": "Speech recognition: Turkish (ufakzeka-kulak)",
+ "语音识别：波斯语（Shenava-Koochik）": "Speech recognition: Persian (Shenava-Koochik)",
+ "语音识别：孟加拉语（IndicConformer）": "Speech recognition: Bengali (IndicConformer)",
+ "语音识别：乌尔都语（IndicConformer）": "Speech recognition: Urdu (IndicConformer)",
+ "朗读：波斯语（Meta MMS）": "Read aloud: Persian (Meta MMS)",
+ "朗读：孟加拉语（Meta MMS）": "Read aloud: Bengali (Meta MMS)",
+ "朗读：乌尔都语（Meta MMS）": "Read aloud: Urdu (Meta MMS)"
 }

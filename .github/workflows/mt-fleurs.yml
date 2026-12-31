@@ -19,12 +19,14 @@ jobs:
       matrix: ${{ steps.p.outputs.matrix }}
       label: ${{ steps.p.outputs.label }}
       langs: ${{ steps.p.outputs.langs }}
+      par: ${{ steps.p.outputs.par }}
     steps:
       - uses: actions/checkout@v4
       - id: p
         run: |
           get() { grep -oP "^$1=\K.*" tests/mt_fleurs/run.txt; }
           echo "label=$(get label)" >> $GITHUB_OUTPUT; echo "langs=$(get langs)" >> $GITHUB_OUTPUT
+          P=$(get par); echo "par=${P:-5}" >> $GITHUB_OUTPUT   # run.txt 可写 par=2：低优先的测试少占云端任务位
           python3 - "$(get cfgs)" "$(get langs)" >> $GITHUB_OUTPUT <<'PY'
           import json, sys
           cfgs = [(c.split(":") + ["base"])[:3] for c in sys.argv[1].split(",")]   # 模型配置:句数[:提示词方案 base/ctx/talk]
@@ -63,7 +65,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: ${{ fromJson(needs.plan.outputs.par) }}
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
