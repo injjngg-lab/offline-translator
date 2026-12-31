@@ -1207,7 +1207,9 @@ private fun ModeToggle(
         Icon(icon, null, Modifier.size(18.dp), tint = fg)
         if (!compact) {
             Spacer(Modifier.width(4.dp))
-            FitText(text, fontSize = LocalChipSize.current ?: AppType.caption, color = fg, fontWeight = FontWeight.SemiBold, minScale = 0.65f)
+            // 整排共用字号时不再各自缩小，放不下就折行（12-31）
+            val shared = LocalChipSize.current
+            FitText(text, fontSize = shared ?: AppType.caption, color = fg, fontWeight = FontWeight.SemiBold, minScale = if (shared != null) 0.99f else 0.65f)
         }
     }
 }
