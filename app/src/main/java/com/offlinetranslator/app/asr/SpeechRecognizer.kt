@@ -51,6 +51,8 @@ class SpeechRecognizer(
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
     /** 设置“吵的时候英语识别”选了“更快”：吵时用 Nano 不用大号（D-010E） */
     var enNoisyFast: () -> Boolean = { false }
+    /** 对话页“嘈杂环境”开关（R125，[com.offlinetranslator.app.core.Settings.noisyMode]）：开着时对话的正式识别改用语言模块声明的抗噪模型 */
+    var noisyMode: () -> Boolean = { false }
     /** R115 印度口音档（[com.offlinetranslator.app.core.Settings.enIndianAccent]）：标准档安静时也用 Cohere Nano */
     var enIndianAccent: () -> Boolean = { false }
 
@@ -146,6 +148,23 @@ class SpeechRecognizer(
     /** D-001Y：TinyASR 没下载或用不了时接着用原来的模型，见 [ModelCatalog.usableAsrPackFor] */
     private fun usablePack(lang: Lang, tier: QualityTier): ModelPack = ModelCatalog.usableAsrPackFor(lang, tier, models::isInstalled)
 
+    /**
+     * 嘈杂开关打开时这段对话录音（不是字幕、文件这些 [asSource] 来源）该用的正式识别模型，没有就 null（照常自动选）。
+     * 见 [ModelCatalog.noisyModePackFor]；加载崩过等记下不用的（[gaveUp]）也不用。
+     */
+    private fun noisyModePack(lang: Lang): ModelPack? {
+        if (currentSource.get() != null || !noisyMode()) return null
+        return ModelCatalog.noisyModePackFor(lang, tier(), models::isInstalled)?.takeIf { !gaveUp(it) }
+    }
+
+    /** 正式识别（定稿）用哪个模型：嘈杂开关 → 老挝安静时的模型 → 按噪声自动选。三处正式识别都走这里，别各写一份 */
+    private fun finalPack(lang: Lang, orig: FloatArray): ModelPack =
+        noisyModePack(lang) ?: quietPackFor(lang, orig) ?: routed(lang, orig, effectivePackFor(lang))
+
+    /** 测试用：这段录音现在正式识别会选哪个模型（不识别） */
+    @Synchronized
+    fun finalPackIdFor(lang: Lang, samples: FloatArray): String = finalPack(lang, samples).id
+
     /** 韩/越/老挝：这段录音算不算安静，放大前和整段两个信噪比都要够（D-017L，见 [ModelCatalog.quietEnough]） */
     private fun quietEnough(samples: FloatArray, minSnr: Double): Boolean =
         ModelCatalog.quietEnough(rawSnr(), gainNow(), AudioSnr.estimate(samples), minSnr)
@@ -219,7 +238,7 @@ class SpeechRecognizer(
             val nanoPack = noisyEnDraftPack(lang, samples)
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (nanoPack != null) {
-                // 发热方案 A（用户 12-28 同意，D-009S）：小模型那份（切段刚认过）每拍照出字，Nano 只在说完小半句或每 1.5 秒核一遍。
+                // 发热方案 A（用户 12-28 同意，D-009S）：小模型那份（切段刚认过）每拍照出字，Nano 只在说完小半句或每 1.2 秒核一遍（用户 12-30 由 1.5 改 1.2）。
                 // 小模型没下载、给不出字（太小声认不出）时照旧每拍用 Nano
                 val vnx = if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE)
                     screenFirst { draftLock.withLock {
@@ -415,7 +434,7 @@ class SpeechRecognizer(
     @Synchronized
     fun recognizePiece(lang: Lang, before: FloatArray, core: FloatArray, after: FloatArray, prev: String, said: String = "", sure: Boolean = false): String {
         if (before.isEmpty() && after.isEmpty()) return recognize(lang, core)
-        val pack = quietPackFor(lang, core) ?: routed(lang, core, effectivePackFor(lang))
+        val pack = finalPack(lang, core)
         if (ModelCatalog.asrKind(pack) !in WORD_TIME_KINDS) {
             val lead = minOf(before.size, AudioCapture.SAMPLE_RATE * 2)
             if (lang != Lang.EN || lead == 0 || prev.isBlank()) return recognize(lang, core)
@@ -533,12 +552,13 @@ class SpeechRecognizer(
         if (lang != Lang.EN) return null
         // 高质量档正式识别固定用大号，没有“上一段走哪个”可跟，只看现在吵不吵（R96：原来高质量档吵时草稿也只用小模型）
         val std = tier() == QualityTier.STANDARD
-        if (std && enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
+        val forced = noisyModePack(lang) != null   // 嘈杂开关开着：正式识别每句都用抗噪模型，草稿也按“吵”走（小模型出字 + Nano 核对）
+        if (std && !forced && enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
         val nano = ModelCatalog.ASR_EN_COHERE_NANO
         if (!models.isInstalled(nano)) return null
         // 提前防热（发热下一批第 3 条）：手机快热了，草稿只用小模型（正式识别照旧按吵不吵选）
         if (com.offlinetranslator.app.core.ThermalGuard.warm()) return null
-        val noisy = (std && !enRoute.lastFast) ||
+        val noisy = forced || (std && !enRoute.lastFast) ||
             !ModelCatalog.EnFastRoute.decide(rawSnr(), gainNow(), AudioSnr.estimate(samples))
         return if (noisy) nano else null
     }
@@ -615,7 +635,7 @@ class SpeechRecognizer(
     }
 
     private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray, retry: Boolean = true): String {
-        val pack = quietPackFor(lang, orig) ?: routed(lang, orig, effectivePackFor(lang))
+        val pack = finalPack(lang, orig)
         // 英语吵时的小模型复核和主模型同时跑（12-28 真机 b70b46e：先后跑让识别中位 0.35→0.58 秒）
         val check = ghostCheckStart(lang, pack, x)
         val r = try {
@@ -781,7 +801,7 @@ class SpeechRecognizer(
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
         if (!isSenseVoice(picked)) return picked to recognizeGated(picked, samples, if (Langs.of(picked).softEdge) gated(picked, samples) else x)
         // R96：大号没下完时先用已装好的 Nano（和按键说话同一套兜底），原来自动模式直接退到 SenseVoice
-        val pack = effectivePackFor(picked).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
+        val pack = noisyModePack(picked) ?: effectivePackFor(picked).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
         if (draft && pack.id == ModelCatalog.ASR_ZH_XM.id)
             return picked to fixZh(cleanup(senseVoiceText(r, picked, x), picked), picked, ModelCatalog.ASR_SENSEVOICE)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
@@ -1021,6 +1041,7 @@ class SpeechRecognizer(
         // D-001T：老挝语没出字时再听用的（[TinyText.loNeedsRescue]）
         if (p.id == ModelCatalog.ASR_LO_TINY.id) out += ModelCatalog.ASR_LO_RESCUE
         ModelCatalog.noisyAsrPackFor(lang, tier(), p)?.let { out += it }   // D-014L 韩/越吵时用的 Cohere
+        noisyModePack(lang)?.let { out += it }   // R125 嘈杂开关开着时每句都用它，先加载好
         return out.filter { models.isInstalled(it) }
     }
 

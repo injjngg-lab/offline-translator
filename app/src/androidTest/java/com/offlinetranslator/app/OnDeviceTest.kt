@@ -214,6 +214,48 @@ class OnDeviceTest {
     }
 
     /**
+     * R125 嘈杂环境开关（用户 12-30“做好，别逻辑，调用错了”）：开着时正式识别真的换成抗噪模型，关掉就回原样；
+     * 走 App 的 ConversationController（设置 → 识别器）和单独的识别器两条路都核对。模拟器不装大号 Cohere，英语应退到 Nano；
+     * 中文、日语没声明抗噪模型，开关不改它们；韩/越声明的是大号，没装时照常自动选。
+     */
+    @Test
+    fun c6_noisyModeSwitchesModel() {
+        val en = File(src, "en.wav").takeIf { it.exists() }?.let { readWav16k(it) } ?: return
+        val nano = ModelCatalog.ASR_EN_COHERE_NANO.id
+        assertTrue("CI 没有放好 Nano", app.models.isInstalled(ModelCatalog.ASR_EN_COHERE_NANO))
+        val c = app.controller
+        val was = app.settings.noisyMode
+        try {
+            c.setNoisyMode(false)
+            val offEn = c.finalAsrPackId(Lang.EN, en)
+            val offZh = c.finalAsrPackId(Lang.ZH, en)
+            val offJa = c.finalAsrPackId(Lang.JA, en)
+            val offVi = c.finalAsrPackId(Lang.VI, en)
+            c.setNoisyMode(true)
+            assertTrue("开关开着，设置没存上", app.settings.noisyMode && ModelCatalog.noisyMode)
+            assertEquals("开关开着英语该用 Nano（模拟器没装大号）", nano, c.finalAsrPackId(Lang.EN, en))
+            assertEquals("中文没声明抗噪模型，开关不该改它", offZh, c.finalAsrPackId(Lang.ZH, en))
+            assertEquals("日语没声明抗噪模型，开关不该改它", offJa, c.finalAsrPackId(Lang.JA, en))
+            assertEquals("越南语的大号没装，开关不该改它", offVi, c.finalAsrPackId(Lang.VI, en))
+            c.setNoisyMode(false)
+            assertEquals("关掉后英语回到原来的选法", offEn, c.finalAsrPackId(Lang.EN, en))
+            log("嘈杂开关：英语 关=$offEn 开=$nano；中文 $offZh 日语 $offJa 越南语 $offVi")
+            // 单独的识别器真识别一遍：开着时实际调到的就是 Nano，认得出英文
+            val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 4 }
+            rec.noisyMode = { true }
+            val text = rec.recognize(Lang.EN, en)
+            assertEquals("实际识别用的模型不对", nano, rec.lastModel)
+            assertTrue("开关开着英语识别结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
+            rec.noisyMode = { false }
+            rec.recognize(Lang.EN, en)
+            assertEquals("关掉后实际识别用的模型不对", offEn, rec.lastModel)
+            rec.release()
+        } finally {
+            c.setNoisyMode(was)
+        }
+    }
+
+    /**
      * R94（用户 12-25 真机）：点了哪个语言的按钮就只能出哪个语言的字。最难的情形：把别的语言的录音、
      * 只有零点几秒的短声音（像“啊”“哦”“嗯”那么长）喂给每个按钮，正式识别和边说边出的草稿都不许冒出外文字。
      */

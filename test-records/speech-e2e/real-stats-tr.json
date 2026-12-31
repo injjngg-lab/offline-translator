@@ -1,0 +1,62 @@
+{
+ "lang": "tr",
+ "total": 1692,
+ "hours": 5.17,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 742,
+   "minutes": 155.7,
+   "styles": {
+    "read": 742
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 742
+   },
+   "accents": 0,
+   "with_zh": 740,
+   "with_en": 742
+  },
+  "commonvoice": {
+   "n": 450,
+   "minutes": 35.2,
+   "styles": {
+    "read": 450
+   },
+   "speakers": 254,
+   "genders": {
+    "?": 314,
+    "male": 122,
+    "female": 14
+   },
+   "accents": 27,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "mediaspeech_tr": {
+   "n": 500,
+   "minutes": 119.4,
+   "styles": {
+    "spontaneous": 500
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 500
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "commonvoice": "fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）",
+  "mediaspeech_tr": "ymoslem/MediaSpeech — MediaSpeech 土耳其语：新闻/媒体节目口语（人工转写），CC BY 4.0"
+ }
+}

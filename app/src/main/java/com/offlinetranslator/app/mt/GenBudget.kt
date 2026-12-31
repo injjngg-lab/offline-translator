@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.mt
 
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.lang.Langs
 
 /**
  * 每一小段译文最多生成多少个词元。
@@ -13,6 +14,8 @@ import com.offlinetranslator.app.core.Lang
 object GenBudget {
     private val DENSE_SOURCES = setOf(Lang.ZH, Lang.JA, Lang.KO)
     private val BYTE_SPLIT_TARGETS = setOf(Lang.LO, Lang.HI)
+    /** 老挝、印地，加上语言模块自己声明切得碎的（孟加拉、乌尔都，LangModule.hyFragmentedScript） */
+    private fun fragmented(to: Lang) = to in BYTE_SPLIT_TARGETS || Langs.of(to).hyFragmentedScript
 
     /** 中/日/韩译成老挝文、印地文时每块最多这么多字：× 8 正好不超过 400 */
     private const val BYTE_SPLIT_CHUNK = 50
@@ -25,11 +28,11 @@ object GenBudget {
      * 老挝语专用模型（[viaMilmmt]）按词切老挝文，词元少得多，不用切短。
      */
     fun pieces(text: String, from: Lang, to: Lang, viaMilmmt: Boolean): List<String> =
-        if (!viaMilmmt && from in DENSE_SOURCES && to in BYTE_SPLIT_TARGETS)
+        if (!viaMilmmt && from in DENSE_SOURCES && fragmented(to))
             (if (from == Lang.KO) BYTE_SPLIT_CHUNK_KO else BYTE_SPLIT_CHUNK).let { SpeechSegmenter.chunks(text, from.code, longMax = it, chunkMax = it) }
         else SpeechSegmenter.chunks(text, from.code)
 
     fun maxTokens(piece: String, from: Lang, to: Lang): Int =
-        if (from in DENSE_SOURCES && to in BYTE_SPLIT_TARGETS) (piece.length * 8).coerceIn(96, 400)
+        if (from in DENSE_SOURCES && fragmented(to)) (piece.length * 8).coerceIn(96, 400)
         else (piece.length * 3).coerceIn(64, 400)
 }

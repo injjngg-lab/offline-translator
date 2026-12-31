@@ -1,0 +1,47 @@
+{
+ "lang": "ur",
+ "total": 899,
+ "hours": 1.58,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 299,
+   "minutes": 48.9,
+   "styles": {
+    "read": 299
+   },
+   "speakers": 0,
+   "genders": {
+    "female": 299
+   },
+   "accents": 0,
+   "with_zh": 299,
+   "with_en": 299
+  },
+  "commonvoice": {
+   "n": 600,
+   "minutes": 46.0,
+   "styles": {
+    "read": 600
+   },
+   "speakers": 62,
+   "genders": {
+    "male": 236,
+    "?": 109,
+    "female": 255
+   },
+   "accents": 12,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "commonvoice": "fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）"
+ }
+}

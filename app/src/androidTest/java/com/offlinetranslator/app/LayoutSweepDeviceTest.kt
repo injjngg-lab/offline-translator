@@ -313,6 +313,12 @@ class LayoutSweepDeviceTest {
         app.settings.topBar = "SPEAK,INTIMATE,PHOTO,CAPTION,MODE"
         page(c, "13b-custom-bar") { open(chat = true) }
         app.settings.topBar = null
+        // R125 嘈杂环境开关（底下一行朗读、嘈杂两个小圆图标，用户 12-30 挑的）：开着时的样子；放在 12、13 之后（那两页接着上一页界面操作）
+        app.settings.noisyMode = true
+        page(c, "11a-self-noisy-on") { open(chat = true) }
+        page(c, "11c-auto-noisy-on") { open(auto = true, chat = true) }
+        page(c, "18b-face-noisy-on") { open(flip = true, chat = true) }
+        app.settings.noisyMode = false
         page(c, "14-lang-menu") { open(chat = true); tapDesc("${tr("对方说")}：${c.partner.label}") }
         page(c, "15-self-speaking") {
             open(chat = true)

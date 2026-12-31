@@ -1,0 +1,28 @@
+{
+ "lang": "fa",
+ "total": 908,
+ "hours": 0.73,
+ "voices": 0,
+ "voice_genders": {},
+ "errors": {},
+ "corpora": {
+  "yodas_fa": {
+   "n": 908,
+   "minutes": 43.6,
+   "styles": {
+    "spontaneous": 908
+   },
+   "speakers": 37,
+   "genders": {
+    "?": 908
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "yodas_fa": "espnet/yodas3.1 — YODAS3.1 波斯语 YouTube 视频口语（弱参考）"
+ }
+}
