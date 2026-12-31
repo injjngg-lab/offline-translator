@@ -1026,11 +1026,11 @@ private fun capsuleHalves(my: Lang, partner: Lang, zh: Boolean): Pair<androidx.c
         fun w(t: String, size: androidx.compose.ui.unit.TextUnit, weight: FontWeight?) =
             m.measure(t, base.copy(fontSize = size, fontWeight = weight), maxLines = 1).size.width
         fun name(l: Lang) = when {
-            zh -> if (l == Lang.EN && indian) "英语（印度）" else l.zhLabel
+            zh -> if (l == Lang.EN && indian) "英语（印度）" else l.zhLabel  // i18n:skip 故意量中文界面的宽度
             else -> shortLangName(EnVariant.labelOf(l))
         }
         fun half(cap: String, l: Lang) = with(d) { maxOf(w(cap, 10.sp, null), w(name(l), 15.sp, FontWeight.SemiBold)).toDp() } + CAPSULE_HALF_PAD
-        half(if (zh) "我说" else tr("我说"), my) to half(if (zh) "对方说" else tr("对方说"), partner)
+        half(if (zh) "我说" else tr("我说"), my) to half(if (zh) "对方说" else tr("对方说"), partner)  // i18n:skip 故意量中文界面的宽度
     }
 }
 
