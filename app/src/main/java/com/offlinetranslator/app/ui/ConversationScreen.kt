@@ -902,16 +902,17 @@ private fun ControlBar(
                         BarItem.MODE -> ModeToggle(
                             text = if (autoOn) tr("连续对话") else tr("按住说"),
                             icon = if (autoOn) Icons.Filled.AutoAwesome else Icons.Filled.TouchApp,
-                            highlighted = autoOn, compact = !labels,
-                            description = if (autoOn) tr("当前连续对话模式，点按回到按住说话") else tr("当前按住说话模式，点按打开连续对话"),
-                            onClick = { onAuto(!autoOn) },
+                            highlighted = autoOn && !listenOn, compact = !labels,
+                            description = if (listenOn) tr("当前旁听模式，点按退出旁听") else if (autoOn) tr("当前连续对话模式，点按回到按住说话") else tr("当前按住说话模式，点按打开连续对话"),
+                            // 旁听时这个按钮照样在原位（各模式顶栏一致），点它退出旁听回到对话
+                            onClick = { if (listenOn) onListen(false) else onAuto(!autoOn) },
                         )
                         BarItem.FLIP -> ModeToggle(
                             text = if (flip) tr("面对面") else tr("自己用"),
                             icon = if (flip) Icons.Filled.People else Icons.Filled.Person,
-                            highlighted = flip, compact = !labels,
-                            description = if (flip) tr("当前面对面模式，点按切换到自己用") else tr("当前自己用模式，点按切换到面对面"),
-                            onClick = onFlip,
+                            highlighted = flip && !listenOn, compact = !labels,
+                            description = if (listenOn) tr("当前旁听模式，点按退出旁听") else if (flip) tr("当前面对面模式，点按切换到自己用") else tr("当前自己用模式，点按切换到面对面"),
+                            onClick = { if (listenOn) onListen(false) else onFlip() },
                         )
                         // 旁听（D-016S）：只听对方说、出中文字幕
                         BarItem.LISTEN -> ModeToggle(
@@ -978,10 +979,10 @@ private fun ControlBar(
                             // 顺序（用户 12-31“把功能放到前面，先放面对面，然后是扫码双机对话”，翻译录音/视频、视频实时字幕接着，对话记录、摘要挪到它们后面）：
                             // 顶栏放不下的场景功能（面对面、扫码双机、录音翻译、实时字幕、旁听、拍照） → 说话方式 → 对话记录、摘要 → 清空（不可撤销，前后用线隔开防误点）→ 模型管理、翻译方式 → 设置（最后）。
                             // 已经在顶栏上的项菜单里不再重复；嘈杂环境不进菜单（底部已有开关）
-                            if (!listenOn && BarItem.FLIP !in shown) DropdownMenuItem(
+                            if (BarItem.FLIP !in shown) DropdownMenuItem(
                                 text = { FitText(if (flip) tr("自己用") else tr("面对面")) },
                                 leadingIcon = { Icon(if (flip) Icons.Filled.Person else Icons.Filled.People, null) },
-                                onClick = { menu = false; onFlip() })
+                                onClick = { menu = false; if (listenOn) onListen(false); onFlip() })
                             if (BarItem.PAIR !in shown) DropdownMenuItem(text = { FitText(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
                                 onClick = { menu = false; onPair() })
                             if (BarItem.FILE !in shown) DropdownMenuItem(text = { FitText(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
@@ -993,10 +994,10 @@ private fun ControlBar(
                                 onClick = { menu = false; onListen(!listenOn) })
                             if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { FitText(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
                                 onClick = { menu = false; onOpenPhoto() })
-                            if (!listenOn && BarItem.MODE !in shown) DropdownMenuItem(
+                            if (BarItem.MODE !in shown) DropdownMenuItem(
                                 text = { FitText(if (autoOn) tr("按住说话") else tr("连续对话")) },
                                 leadingIcon = { Icon(if (autoOn) Icons.Filled.TouchApp else Icons.Filled.AutoAwesome, null) },
-                                onClick = { menu = false; onAuto(!autoOn) })
+                                onClick = { menu = false; if (listenOn) onListen(false); onAuto(!autoOn) })
                             if (BarItem.HISTORY !in shown) DropdownMenuItem(text = { FitText(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
                                 onClick = { menu = false; onOpenHistory() })
                             if (BarItem.SUMMARY !in shown) DropdownMenuItem(text = { FitText(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },

@@ -46,10 +46,16 @@ class BarLayoutTest {
     fun customBarOrder() {
         val mine = listOf(BarItem.SPEAK, BarItem.PHOTO, BarItem.CAPTION, BarItem.MODE)
         assertEquals(listOf(BarItem.SPEAK, BarItem.PHOTO, BarItem.CAPTION), barItems(3, false, false, mine).toList())
-        // 面对面开着但用户没挑它：仍排最前，方便退出
-        assertEquals(listOf(BarItem.FLIP, BarItem.SPEAK), barItems(2, false, true, mine).toList())
-        // 旁听时说话方式、面对面不起作用，不占位置
-        assertEquals(listOf(BarItem.LISTEN, BarItem.SPEAK, BarItem.PHOTO, BarItem.CAPTION), barItems(9, true, false, mine).toList())
+        // 面对面开着但用户没挑它：顶替最后一个位置，方便退出，个数不变、前面不动
+        assertEquals(listOf(BarItem.SPEAK, BarItem.FLIP), barItems(2, false, true, mine).toList())
+        assertEquals(listOf(BarItem.SPEAK, BarItem.PHOTO, BarItem.CAPTION, BarItem.MODE, BarItem.LISTEN), barItems(9, true, false, mine).toList())
+        // 用户 12-31：进旁听/耳机同传后顶栏按钮个数、顺序和平时一样（以前少了说话方式、旁听挪到最前）
+        for (slots in 3..6) assertEquals(barItems(slots, false, false).toList(), barItems(slots, true, false).toList())
+        for (slots in 4..6) assertEquals(barItems(slots, false, false).toList(), barItems(slots, false, true).toList())
+        // 用户那台手机放 3 个：面对面时 说话方式、拍照 不动，最后一个换成面对面
+        assertEquals(listOf(BarItem.MODE, BarItem.PHOTO, BarItem.FLIP), barItems(3, false, true).toList())
+        // 开着的模式排在放不下的位置：顶替最后一个能放的位置，个数不变
+        assertEquals(listOf(BarItem.MODE, BarItem.LISTEN), barItems(2, true, false).toList())
         assertEquals(DEFAULT_BAR, parseBar(null))
         assertEquals(emptyList<BarItem>(), parseBar(""))
         assertEquals(listOf(BarItem.PHOTO, BarItem.MODE), parseBar("PHOTO,OLD_GONE,MODE,PHOTO"))
