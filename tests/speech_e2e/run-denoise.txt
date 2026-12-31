@@ -13,11 +13,11 @@
 #   label=dn4-bnur langs=bn ur shards=3 limit_real=150 noise_only=25（云端运行 52941970932）
 #   variants=base,dpdf.ndag.a30,dpdf.ndag.a20,dpdf.ndag.a50,dpdf.ndag.a30.s20,dpdf.vadu.a30,gtcrn.ndag.m5
 # 第 3 批孟乌：vadu 耳语 孟 −9.2、乌 −6.8～8.6，其他 ±1；越南语第 2 片因 16 秒多一点的段切出极短尾巴报错（已修 AsrSplit.MIN_TAIL）
-# 第 5 批 dn5-keep：并集切段只补“降噪后能量还留着”的新段（r6/r10/r15 = 至少 −6/−10/−15 dB），压越南语只有噪声时乱出字；样本加大
+# 第 5 批 dn5-keep：并集切段只补“降噪后能量还留着”的新段（r6/r10/r15 = 至少 −6/−10/−15 dB），压越南语只有噪声时乱出字；样本加大；用户问“更差的差多少、是不是测试数据”→同批加大样本复测直接降噪（dpdf/gtcrn 全量、dpdf a30）
 label=dn5-keep
 langs=vi th lo ja ko
 shards=3
 limit_real=150
 noise_only=50
 conds=clean,phone,noisy,scene_far,quiet12,whisper
-variants=base,dpdf.vadu,dpdf.vadu.r6,dpdf.vadu.r10,dpdf.vadu.r15,gtcrn.vadu.r10
+variants=base,dpdf.ndag,gtcrn.ndag,dpdf.ndag.a30,dpdf.vadu,dpdf.vadu.r6,dpdf.vadu.r10,dpdf.vadu.r15,gtcrn.vadu.r10
