@@ -1409,5 +1409,8 @@
  "打开嘈杂环境": "Turn on Noisy mode",
  "嘈杂环境已打开": "Noisy mode on",
  "嘈杂环境已关闭": "Noisy mode off",
- "关：按每句吵不吵自动选，安静时更快。对话页底下的小图标也能一点切换": "Off: picks automatically by how noisy each sentence is, faster when quiet. You can also switch it with the small icon at the bottom of the conversation page"
+ "关：按每句吵不吵自动选，安静时更快。对话页底下的小图标也能一点切换": "Off: picks automatically by how noisy each sentence is, faster when quiet. You can also switch it with the small icon at the bottom of the conversation page",
+ "中译英更地道（标准档）": "More natural Chinese→English (Standard)",
+ "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Final Chinese→English uses the more accurate model: more natural, about 0.5–1 s slower per sentence",
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Final Chinese→English uses the small model: fastest, but sometimes stiff"
 }

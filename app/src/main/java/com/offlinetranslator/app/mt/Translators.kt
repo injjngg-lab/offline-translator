@@ -562,6 +562,8 @@ class OfflineTranslator(
         val userFast = settings.preferFastMt   // 用户在设置里自己选了“翻译优先速度（快模型）”
         val rough = asDraft && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         if (rough) return true   // 草稿：只要小模型在就用它（没下载时 vnxModel 给 0，照旧混元）
+        // 12-31 用户：“这个定稿改成可选设置”→ 设置里选了中译英更地道，定稿交混元（草稿上面已经返回，照旧小模型）
+        if (dir == "zh-en" && settings.zhEnFinalHy) return false
         // D-001KO：说话口气选了“随意”，中→韩、中→日的定稿交混元——口气只写得进混元提示词，小模型一律出敬语，等于设置没生效；草稿照旧小模型
         if (casualNeedsMain(from, to, settings.formality, adult)) return false
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false

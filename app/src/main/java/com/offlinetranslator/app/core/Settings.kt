@@ -380,6 +380,14 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("preferFastMt", v).apply()
 
     /**
+     * 快速档中译英定稿用混元（用户 12-31：“这个定稿改成可选设置”）：默认关 = 中译英定稿用小模型（快）；
+     * 开 = 普通句定稿也交混元 1.8B（整句意思对约高 10 点、每句晚约 0.5～0.8 秒），边说边出的草稿仍用小模型。只管中译英。
+     */
+    var zhEnFinalHy: Boolean
+        get() = prefs.getBoolean("zhEnFinalHy", false)
+        set(v) = prefs.edit().putBoolean("zhEnFinalHy", v).apply()
+
+    /**
      * 翻译时带前面几句一起理解（用户 12-26：“设置里可选前文几句结合”，选项 [CONTEXT_CHOICES]）。
      * 0 = 每句单独翻（最快）。快速小模型和混元都按这个数带；老挝语专用模型 MiLMMT 只按模型卡格式测过，仍不带。
      * 旧版本只有开关（translateWithContext）：关过的升级后是 0，其余用默认。

@@ -1409,5 +1409,8 @@
  "打开嘈杂环境": "Bật chế độ ồn ào",
  "嘈杂环境已打开": "Đã bật chế độ ồn ào",
  "嘈杂环境已关闭": "Đã tắt chế độ ồn ào",
- "关：按每句吵不吵自动选，安静时更快。对话页底下的小图标也能一点切换": "Tắt: tự chọn theo độ ồn của từng câu, nhanh hơn khi yên tĩnh. Cũng có thể bật/tắt bằng biểu tượng nhỏ ở cuối trang hội thoại"
+ "关：按每句吵不吵自动选，安静时更快。对话页底下的小图标也能一点切换": "Tắt: tự chọn theo độ ồn của từng câu, nhanh hơn khi yên tĩnh. Cũng có thể bật/tắt bằng biểu tượng nhỏ ở cuối trang hội thoại",
+ "中译英更地道（标准档）": "Dịch Trung→Anh tự nhiên hơn (Tiêu chuẩn)",
+ "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Bản dịch chốt Trung→Anh dùng mô hình chính xác hơn, tự nhiên hơn, mỗi câu chậm hơn khoảng 0,5–1 giây",
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Bản dịch chốt Trung→Anh dùng mô hình nhỏ, nhanh nhất, đôi khi hơi cứng"
 }
