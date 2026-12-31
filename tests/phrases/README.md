@@ -11,4 +11,7 @@ App 读的是 `app/src/main/assets/phrases/phrases.json`（它就是源文件，
 3. `brief_review.md`：英日韩越泰老挝由第二人独立逐句复核，只改真有问题的句子（这次共改 112 句）。
 4. `python3 tests/phrases/script_check.py app/src/main/assets/phrases/phrases.json`：按 App 的 TextLang 规则查中日韩泰老印阿俄每句文字是不是那种语言（和 PhrasebookTest.scriptMatchesLanguage 同一规则），没输出就是全过。
 
-已知限制：说话人性别固定按男性（泰语 ครับ 等），女性用户用时个别句子词尾不对；其余 14 种语言只有一位译者、没有第二人复核。
+- 女性说话人版本：键 `<语言码>@f`（如 `th@f`），只在和男性版不同时才写；设置“我的性别”选女时 App 用它（Phrase.text(lang, female)）。约会类场景（date/flirt/intimate/aftercare）的女性版里对方是男性。写法见 `brief_female.md`。
+- 所有 20 种外语都经过第二人逐句复核（英日韩越泰老挝 112 句、其余 15 种 422 句）。
+
+已知限制：没按“对方的性别”再分版本（同性情侣用约会类句子时称呼可能不对）；“我软了”“叫我爸爸”这类女性不适合说的句子女性版照用原句。

@@ -245,6 +245,8 @@ internal fun PhrasebookDialog(
     onTranslate: (suspend (text: String, from: Lang, to: Lang) -> String)? = null,
     /** 亲密模式开着才显示亲密类场景（调情/亲密/事后） */
     intimate: Boolean = false,
+    /** 设置里“我的性别”选了女：用女性说话人版本（泰语 ค่ะ、阴性词尾、约会类对方换男性） */
+    female: Boolean = false,
 ) {
     val context = LocalContext.current
     var mine by remember { mutableStateOf(Phrasebook.customs(context)) }
@@ -337,13 +339,15 @@ internal fun PhrasebookDialog(
                 items(list, key = { it.id }) { p ->
                     val custom = p.id.startsWith(Phrasebook.CUSTOM_PREFIX)
                     val ready = p.has(partnerLang) || !custom
+                    val mineText = p.text(myLang, female)
+                    val theirText = p.text(partnerLang, female)
                     PhraseRow(
-                        mine = p.text(myLang),
-                        theirs = if (ready) p.text(partnerLang) else if (p.id in translating) tr("正在翻译…") else tr("还没翻译（翻译模型下载好后自动翻）"),
+                        mine = mineText,
+                        theirs = if (ready) theirText else if (p.id in translating) tr("正在翻译…") else tr("还没翻译（翻译模型下载好后自动翻）"),
                         favorite = p.id in favs,
-                        onClick = { if (ready) onPick(p.text(myLang), p.text(partnerLang)) },
+                        onClick = { if (ready) onPick(mineText, theirText) },
                         onStar = if (custom) null else ({ Phrasebook.toggleFavorite(context, p.id); favs = Phrasebook.favorites(context) }),
-                        onSpeak = { if (ready) onSpeak(p.text(partnerLang), partnerLang) },
+                        onSpeak = { if (ready) onSpeak(theirText, partnerLang) },
                         onDelete = if (custom) ({ Phrasebook.removeCustom(context, p.id); mine = Phrasebook.customs(context) }) else null,
                     )
                 }

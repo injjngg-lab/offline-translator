@@ -586,6 +586,7 @@ fun ConversationScreen(
             onDismiss = { phrasesOpen = false },
             onTranslate = { text, from, to -> controller.translateDetached(text, from, to) {} },
             intimate = intimateOn,
+            female = controller.settings.myGender == "f",
         )
     }
     editFor?.let { m ->

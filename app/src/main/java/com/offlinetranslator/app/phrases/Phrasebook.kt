@@ -16,7 +16,13 @@ import org.json.JSONObject
  * 每句带固定编号 _id（旧句沿用原来的“场景-序号”），以后增删排序不影响已收藏的句子。
  */
 data class Phrase(val id: String, val texts: Map<String, String>) {
-    fun text(lang: Lang): String = texts[lang.code] ?: texts["zh"] ?: texts.values.firstOrNull().orEmpty()
+    /**
+     * female = 用户在设置里“我的性别”选了女：有“<语言码>@f”（女性说话人版：泰语 ค่ะ、俄法西等词尾变阴性、
+     * 约会类场景对方换成男性）就用它，没有就是男女同一句。
+     */
+    fun text(lang: Lang, female: Boolean = false): String =
+        (if (female) texts["${lang.code}$FEMALE"]?.takeIf { it.isNotBlank() } else null)
+            ?: texts[lang.code] ?: texts["zh"] ?: texts.values.firstOrNull().orEmpty()
     fun has(lang: Lang): Boolean = !texts[lang.code].isNullOrBlank()
 }
 
@@ -28,6 +34,9 @@ data class PhraseCategory(
 ) {
     fun label(ui: Lang): String = names[ui.code]?.takeIf { it.isNotBlank() } ?: name
 }
+
+/** 女性说话人版本的键后缀（"th@f"） */
+const val FEMALE = "@f"
 
 object Phrasebook {
     @Volatile private var cached: List<PhraseCategory>? = null

@@ -79,6 +79,26 @@ class PhrasebookTest {
         assertTrue("开着能搜到", Phrasebook.search(Phrasebook.visible(cats, intimate = true), "戴套").isNotEmpty())
     }
 
+    @Test fun femaleSpeakerVersions() {
+        // 设置里“我的性别”选女时用女性说话人版本；没有女性版的句子男女同一句
+        val all = cats.flatMap { it.items }
+        val hello = all.first { it.id == "greet-0" }
+        assertEquals("สวัสดีครับ", hello.text(Lang.TH))
+        assertTrue("泰语女性版用 ค่ะ：${hello.text(Lang.TH, female = true)}", hello.text(Lang.TH, female = true).endsWith("ค่ะ"))
+        val thFemale = all.count { it.texts["th@f"] != null }
+        assertTrue("泰语礼貌句大多要有女性版（现在 $thFemale）", thFemale >= 2000)
+        assertTrue("女性版里不该还有 ครับ", all.none { it.texts["th@f"].orEmpty().contains("ครับ") })
+        // 约会：女性用户夸对方用对男性的说法
+        val pretty = all.first { it.id == "date-0" }
+        assertTrue(pretty.text(Lang.ES).contains("guapa") && pretty.text(Lang.ES, female = true).contains("guapo"))
+        // 没有女性版时退回同一句
+        val noVar = all.first { it.texts["ko@f"] == null }
+        assertEquals(noVar.text(Lang.KO), noVar.text(Lang.KO, female = true))
+        // 女性版只能是已知语言 + @f
+        val codes = Lang.entries.map { it.code }.toSet()
+        for (p in all) for (k in p.texts.keys) if (k.endsWith("@f")) assertTrue("${p.id} 多余的键 $k", k.removeSuffix("@f") in codes)
+    }
+
     @Test fun sceneNamesInEveryLanguage() {
         for (c in cats) for (l in Lang.entries) {
             assertTrue("${c.id} 缺 ${l.code} 场景名", c.label(l).isNotBlank() && (l == Lang.ZH || c.names[l.code] != null))
