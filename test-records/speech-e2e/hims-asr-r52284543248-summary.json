@@ -1,0 +1,261 @@
+{
+ "en": {
+  "cohere2-en-cap": {
+   "daily": 26.23,
+   "daily_corpora": [
+    "inen_call"
+   ],
+   "wer": 15.6,
+   "cer": 11.75,
+   "macro_wer": 13.83,
+   "rtf": 0.2433,
+   "size_mb": 2148.2,
+   "load_s": 8.89,
+   "n": 1868,
+   "per_corpus": {
+    "inen_call": {
+     "wer": 27.57,
+     "cer": 24.26
+    },
+    "inen_cv": {
+     "wer": 5.61,
+     "cer": 2.27
+    },
+    "inen_svarah": {
+     "wer": 8.31,
+     "cer": 4.83
+    }
+   },
+   "relaxed_wer": 13.57,
+   "relaxed_per_corpus": {
+    "inen_call": 26.23,
+    "inen_cv": 5.06,
+    "inen_svarah": 5.34
+   },
+   "empty": 132,
+   "del_rate": 9.25,
+   "ins_rate": 1.87,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "cohere2nano-en-cap": {
+   "daily": 26.62,
+   "daily_corpora": [
+    "inen_call"
+   ],
+   "wer": 16.37,
+   "cer": 12.26,
+   "macro_wer": 14.78,
+   "rtf": 0.1312,
+   "size_mb": 518.0,
+   "load_s": 1.78,
+   "n": 2200,
+   "per_corpus": {
+    "inen_call": {
+     "wer": 27.95,
+     "cer": 24.37
+    },
+    "inen_cv": {
+     "wer": 7.16,
+     "cer": 3.0
+    },
+    "inen_svarah": {
+     "wer": 9.24,
+     "cer": 5.64
+    }
+   },
+   "relaxed_wer": 14.23,
+   "relaxed_per_corpus": {
+    "inen_call": 26.62,
+    "inen_cv": 6.42,
+    "inen_svarah": 6.06
+   },
+   "empty": 149,
+   "del_rate": 9.0,
+   "ins_rate": 2.27,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "voxnexus-en": {
+   "daily": 30.7,
+   "daily_corpora": [
+    "inen_call"
+   ],
+   "wer": 21.41,
+   "cer": 15.23,
+   "macro_wer": 20.36,
+   "rtf": 0.0352,
+   "size_mb": 31.1,
+   "load_s": 0.89,
+   "n": 2200,
+   "per_corpus": {
+    "inen_call": {
+     "wer": 31.3,
+     "cer": 26.42
+    },
+    "inen_cv": {
+     "wer": 14.96,
+     "cer": 6.86
+    },
+    "inen_svarah": {
+     "wer": 14.81,
+     "cer": 9.03
+    }
+   },
+   "relaxed_wer": 18.87,
+   "relaxed_per_corpus": {
+    "inen_call": 30.7,
+    "inen_cv": 13.86,
+    "inen_svarah": 10.23
+   },
+   "empty": 162,
+   "del_rate": 10.38,
+   "ins_rate": 2.89,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "whisper-turbo-en": {
+   "daily": 34.75,
+   "daily_corpora": [
+    "inen_call"
+   ],
+   "wer": 27.48,
+   "cer": 25.69,
+   "macro_wer": 26.48,
+   "rtf": 0.9512,
+   "size_mb": 1036.6,
+   "load_s": 4.92,
+   "n": 546,
+   "per_corpus": {
+    "inen_call": {
+     "wer": 36.28,
+     "cer": 31.22
+    },
+    "inen_cv": {
+     "wer": 20.64,
+     "cer": 14.02
+    },
+    "inen_svarah": {
+     "wer": 22.53,
+     "cer": 25.81
+    }
+   },
+   "relaxed_wer": 26.14,
+   "relaxed_per_corpus": {
+    "inen_call": 34.75,
+    "inen_cv": 19.91,
+    "inen_svarah": 21.23
+   },
+   "empty": 20,
+   "del_rate": 9.41,
+   "ins_rate": 10.98,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "zip-indian-en": {
+   "daily": 48.03,
+   "daily_corpora": [
+    "inen_call"
+   ],
+   "wer": 37.44,
+   "cer": 27.52,
+   "macro_wer": 37.32,
+   "rtf": 0.0625,
+   "size_mb": 70.9,
+   "load_s": 1.7,
+   "n": 2200,
+   "per_corpus": {
+    "inen_call": {
+     "wer": 50.3,
+     "cer": 42.46
+    },
+    "inen_cv": {
+     "wer": 34.77,
+     "cer": 22.0
+    },
+    "inen_svarah": {
+     "wer": 26.89,
+     "cer": 17.16
+    }
+   },
+   "relaxed_wer": 35.67,
+   "relaxed_per_corpus": {
+    "inen_call": 48.03,
+    "inen_cv": 33.75,
+    "inen_svarah": 25.5
+   },
+   "empty": 227,
+   "del_rate": 20.31,
+   "ins_rate": 2.06,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "pk-unified-en": {
+   "error": "sherpa-onnx 2.0.4 加载失败：RuntimeError: External data path validation failed for initializer: pre_encode.out.bias. Error: tensorprotoutils.cc:453 ValidateExternalDataPathFromDir External data path does not exist: \"<本机目录>""
+  },
+  "whisper-turbo-inen": {
+   "error": "模型没有下载/转换成功（看 fetch 日志）"
+  },
+  "cohere2": {
+   "error": "没有结果"
+  },
+  "cohere2-nano": {
+   "error": "没有结果"
+  },
+  "whisper-turbo": {
+   "error": "没有结果"
+  }
+ },
+ "en_conds": {
+  "cohere2-en-cap": {
+   "clean": 15.6,
+   "phone": 24.46,
+   "noisy": 37.52,
+   "noisy_20": 20.58,
+   "noisy_10": 25.7,
+   "noisy_5": 38.25,
+   "noisy_0": 63.08,
+   "rtf": 0.251
+  },
+  "cohere2nano-en-cap": {
+   "clean": 16.37,
+   "phone": 30.32,
+   "noisy": 44.46,
+   "noisy_20": 23.48,
+   "noisy_10": 31.92,
+   "noisy_5": 47.89,
+   "noisy_0": 71.56,
+   "rtf": 0.1357
+  },
+  "voxnexus-en": {
+   "clean": 21.41,
+   "phone": 40.28,
+   "noisy": 53.81,
+   "noisy_20": 33.84,
+   "noisy_10": 42.34,
+   "noisy_5": 60.61,
+   "noisy_0": 75.84,
+   "rtf": 0.0352
+  },
+  "whisper-turbo-en": {
+   "clean": 27.48,
+   "phone": 67.17,
+   "noisy": 83.17,
+   "noisy_20": 44.19,
+   "noisy_10": 79.32,
+   "noisy_5": 68.19,
+   "noisy_0": 136.32,
+   "rtf": 0.9685
+  },
+  "zip-indian-en": {
+   "clean": 37.44,
+   "phone": 75.52,
+   "noisy": 81.65,
+   "noisy_20": 67.14,
+   "noisy_10": 77.24,
+   "noisy_5": 88.02,
+   "noisy_0": 92.84,
+   "rtf": 0.0621
+  }
+ }
+}

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Traducteur hors ligne</string>
+    <string name="widget_description">Touchez pour dialoguer, saisir un texte à traduire ou ouvrir vos phrases</string>
+    <string name="tile_label">Traduire un dialogue</string>
+    <string name="process_text_label">Traduire hors ligne</string>
+    <string name="shortcut_listen">Démarrer le dialogue</string>
+    <string name="shortcut_listen_long">Ouvrir et écouter aussitôt</string>
+    <string name="shortcut_type">Saisir à traduire</string>
+    <string name="shortcut_type_long">Saisir ou coller un texte à traduire</string>
+    <string name="shortcut_phrases">Phrases</string>
+    <string name="shortcut_phrases_long">Ouvrir les phrases</string>
+    <string name="widget_listen">Dialoguer</string>
+    <string name="widget_type">Saisir</string>
+    <string name="share_av_label">Traduire audio/vidéo</string>
+</resources>

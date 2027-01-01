@@ -1,0 +1,94 @@
+name: Cohere 2.0 在 arm64 上加载识别
+
+# 12-22 真机（arm64）进对话页闪退排查：x86 模拟器里 App 加载 Cohere 不崩（run 50979685229），看 arm64 是否不同。
+# 改 tests/ci/run-cohere-arm.txt 触发。job py：sherpa-onnx 2.0.4 aarch64 版直接加载识别；job emu：arm64 安卓模拟器跑 CohereDeviceTest（runner 没有 KVM 就跳过/很慢）。
+on:
+  push:
+    branches: [ claude/project-thread-cqnfm0 ]
+    paths: [ 'tests/ci/run-cohere-arm.txt' ]
+  workflow_dispatch:
+
+jobs:
+  py:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载 Cohere + 英语录音
+        run: |
+          d=m; mkdir -p $d
+          for f in encoder.onnx encoder.onnx.data decoder.onnx decoder.onnx.data tokens.txt; do
+            curl -sSfL --retry 4 -o $d/$f "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/$f"
+          done
+          sudo apt-get install -y -qq flite sox > /dev/null
+          flite -t "Excuse me, could you tell me where the nearest subway station is? I think I missed my stop and my phone battery is almost dead." -o /tmp/en.wav
+          sox /tmp/en.wav -r 16000 -c 1 -b 16 en.wav
+          lscpu | grep -iE "model name|flags" | head -3
+      - name: 装工具
+        run: |
+          sudo apt-get install -y -qq gdb > /dev/null
+          pip install -q sherpa-onnx==2.0.4 numpy soundfile onnxruntime
+          pip index versions sherpa-onnx 2>/dev/null | head -2; pip show onnxruntime | head -2
+          cat > t.py <<'PY'
+          import sys, time, numpy as np, soundfile as sf, sherpa_onnx as so
+          lang, nt = sys.argv[1], int(sys.argv[2]); md = sys.argv[3] if len(sys.argv) > 3 else "m"
+          a, sr = sf.read("en.wav", dtype="float32")
+          t = time.time()
+          r = so.OfflineRecognizer.from_cohere_transcribe(encoder=md + "/encoder.onnx", decoder=md + "/decoder.onnx", tokens=md + "/tokens.txt",
+                                                          num_threads=nt, language=lang, use_punct=True, use_itn=True)
+          print(lang, nt, "加载", round(time.time() - t, 1), "s", flush=True)
+          for name, x in (("静音半秒", np.zeros(8000, np.float32)), ("英语", a), ("25 秒", np.tile(a, 4)[:16000 * 25])):
+              s = r.create_stream(); s.accept_waveform(16000, x); t = time.time(); r.decode_stream(s)
+              print(lang, name, round(time.time() - t, 2), "s", repr(s.result.text[:120]), flush=True)
+          PY
+          cat > ort.py <<'PY'
+          import sys, onnxruntime as ort
+          o = ort.SessionOptions(); o.intra_op_num_threads = int(sys.argv[2])
+          if len(sys.argv) > 3: o.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+          s = ort.InferenceSession(sys.argv[1], o, providers=["CPUExecutionProvider"])
+          print("ok", sys.argv[1:], [i.name for i in s.get_inputs()], flush=True)
+          PY
+      - name: 安卓库能不能直接换 ORT 1.32（看 sherpa 安卓 JNI 是否绑定了 ORT 符号版本）
+        if: always()
+        run: |
+          sudo apt-get install -y -qq binutils unzip > /dev/null
+          curl -sSfL -o sa.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-android.tar.bz2 && tar xjf sa.tar.bz2
+          ls jniLibs/arm64-v8a
+          echo "== JNI 需要的 onnxruntime 符号版本"; readelf -V jniLibs/arm64-v8a/libsherpa-onnx-jni.so | grep -iE "onnx|VERS" | head
+          echo "== 自带 libonnxruntime 定义的版本"; readelf -V jniLibs/arm64-v8a/libonnxruntime.so | grep -E "VERS" | head -5
+          readelf -d jniLibs/arm64-v8a/libsherpa-onnx-jni.so | grep NEEDED
+          curl -sSfL -o ort.aar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.32.0/onnxruntime-android-1.32.0.aar && unzip -q -o ort.aar -d aar
+          ls aar/jni/arm64-v8a; echo "== ORT 1.32 安卓版定义的版本"; readelf -V aar/jni/arm64-v8a/libonnxruntime.so | grep -E "VERS" | head -5
+          readelf --dyn-syms aar/jni/arm64-v8a/libonnxruntime.so | grep -c OrtGetApiBase || true
+      - name: 关掉预打包能不能绕过（ORT 1.28.x Python + session.disable_prepacking）
+        if: always()
+        run: |
+          pip index versions onnxruntime 2>/dev/null | head -2
+          python3 -m venv v128
+          for v in 1.28.2 1.28.1 1.28.0; do v128/bin/pip install -q onnxruntime==$v numpy && break; done
+          v128/bin/pip show onnxruntime | head -2
+          cat > ort2.py <<'PY'
+          import sys, onnxruntime as ort
+          o = ort.SessionOptions(); o.intra_op_num_threads = 4
+          if sys.argv[2] == "noprepack": o.add_session_config_entry("session.disable_prepacking", "1")
+          ort.InferenceSession(sys.argv[1], o, providers=["CPUExecutionProvider"]); print("ok", ort.__version__, sys.argv[1:], flush=True)
+          PY
+          for m in default noprepack; do v128/bin/python ort2.py m/encoder.onnx $m || echo "崩：encoder $m $?"; v128/bin/python ort2.py m/decoder.onnx $m || echo "崩：decoder $m $?"; done
+      - name: 从源码编 sherpa-onnx 2.0.4，配 onnxruntime 1.32（App 若这样能跑，就照样编安卓库）
+        if: always()
+        run: |
+          ORT=1.32.0
+          curl -sSfL -o ort.tgz "https://github.com/microsoft/onnxruntime/releases/download/v$ORT/onnxruntime-linux-aarch64-$ORT.tgz" && tar xzf ort.tgz
+          OD=$PWD/onnxruntime-linux-aarch64-$ORT; ls $OD/lib
+          git clone -q --depth 1 -b v2.0.4 https://github.com/k2-fsa/sherpa-onnx.git so
+          export SHERPA_ONNXRUNTIME_LIB_DIR=$OD/lib SHERPA_ONNXRUNTIME_INCLUDE_DIR=$OD/include
+          cmake -S so -B sob -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DSHERPA_ONNX_ENABLE_PYTHON=OFF -DSHERPA_ONNX_ENABLE_TESTS=OFF \
+            -DSHERPA_ONNX_ENABLE_PORTAUDIO=OFF -DSHERPA_ONNX_ENABLE_WEBSOCKET=OFF -DSHERPA_ONNX_ENABLE_GPU=OFF -DSHERPA_ONNX_USE_PRE_INSTALLED_ONNXRUNTIME_IF_AVAILABLE=ON > cm.log 2>&1 || tail -30 cm.log
+          grep -i onnxruntime cm.log | head -5
+          cmake --build sob -j4 --target sherpa-onnx-offline > b.log 2>&1 || tail -40 b.log
+          B=sob/bin/sherpa-onnx-offline; ls -la $B; ldd $B | grep -i onnx
+          $B --help 2>&1 | grep -i cohere | head
+          for lang in en ar; do
+            /usr/bin/time -v $B --cohere-transcribe-encoder=m/encoder.onnx --cohere-transcribe-decoder=m/decoder.onnx --cohere-transcribe-language=$lang \
+              --tokens=m/tokens.txt --num-threads=4 en.wav 2>&1 | grep -iE "text|elapsed|RTF|Maximum resident|error|Segmentation" | head -8 || echo "崩/出错 $lang $?"
+          done

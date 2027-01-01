@@ -1,0 +1,193 @@
+{
+ "lang": "ar",
+ "total": 2028,
+ "hours": 3.42,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 428,
+   "minutes": 78.1,
+   "styles": {
+    "read": 428
+   },
+   "speakers": 0,
+   "genders": {
+    "female": 428
+   },
+   "accents": 0,
+   "with_zh": 426,
+   "with_en": 428
+  },
+  "commonvoice": {
+   "n": 400,
+   "minutes": 30.4,
+   "styles": {
+    "read": 400
+   },
+   "speakers": 231,
+   "genders": {
+    "?": 156,
+    "female": 65,
+    "male": 179
+   },
+   "accents": 15,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "casa_egypt": {
+   "n": 100,
+   "minutes": 7.5,
+   "styles": {
+    "accented": 100
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 2,
+    "male": 86,
+    "female": 12
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "casa_jordan": {
+   "n": 100,
+   "minutes": 7.1,
+   "styles": {
+    "accented": 100
+   },
+   "speakers": 0,
+   "genders": {
+    "female": 39,
+    "male": 61
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "casa_palestine": {
+   "n": 100,
+   "minutes": 9.1,
+   "styles": {
+    "accented": 100
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 92,
+    "female": 8
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "casa_uae": {
+   "n": 100,
+   "minutes": 8.0,
+   "styles": {
+    "accented": 100
+   },
+   "speakers": 0,
+   "genders": {
+    "female": 30,
+    "male": 70
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "casa_morocco": {
+   "n": 100,
+   "minutes": 5.9,
+   "styles": {
+    "accented": 100
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 64,
+    "female": 36
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "casa_algeria": {
+   "n": 100,
+   "minutes": 7.7,
+   "styles": {
+    "accented": 100
+   },
+   "speakers": 0,
+   "genders": {
+    "female": 12,
+    "male": 88
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "casa_yemen": {
+   "n": 100,
+   "minutes": 8.7,
+   "styles": {
+    "accented": 100
+   },
+   "speakers": 0,
+   "genders": {
+    "female": 31,
+    "male": 69
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "casa_mauritania": {
+   "n": 100,
+   "minutes": 5.7,
+   "styles": {
+    "accented": 100
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 64,
+    "female": 35,
+    "?": 1
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "sada": {
+   "n": 400,
+   "minutes": 37.2,
+   "styles": {
+    "accented": 400
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 347,
+    "female": 53
+   },
+   "accents": 8,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "commonvoice": "fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）",
+  "casa_egypt": "UBC-NLP/Casablanca — Casablanca：Egypt 电视剧/节目里的方言对白（人工转写，方言单列，不算口音）",
+  "casa_jordan": "UBC-NLP/Casablanca — Casablanca：Jordan 电视剧/节目里的方言对白（人工转写，方言单列，不算口音）",
+  "casa_palestine": "UBC-NLP/Casablanca — Casablanca：Palestine 电视剧/节目里的方言对白（人工转写，方言单列，不算口音）",
+  "casa_uae": "UBC-NLP/Casablanca — Casablanca：UAE 电视剧/节目里的方言对白（人工转写，方言单列，不算口音）",
+  "casa_morocco": "UBC-NLP/Casablanca — Casablanca：Morocco 电视剧/节目里的方言对白（人工转写，方言单列，不算口音）",
+  "casa_algeria": "UBC-NLP/Casablanca — Casablanca：Algeria 电视剧/节目里的方言对白（人工转写，方言单列，不算口音）",
+  "casa_yemen": "UBC-NLP/Casablanca — Casablanca：Yemen 电视剧/节目里的方言对白（人工转写，方言单列，不算口音）",
+  "casa_mauritania": "UBC-NLP/Casablanca — Casablanca：Mauritania 电视剧/节目里的方言对白（人工转写，方言单列，不算口音）",
+  "sada": "MohamedRashad/SADA22 — SADA：沙特电视节目对白（海湾/汉志/纳季德等方言，按方言轮转；只要成年人；去掉“咚咚哒”节奏念白）"
+ }
+}

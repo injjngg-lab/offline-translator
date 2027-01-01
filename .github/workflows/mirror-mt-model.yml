@@ -18,3 +18,13 @@ jobs:
           curl -fsSL -o Hy-MT2-1.8B-Q4_K_M.gguf https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q4_K_M.gguf
           gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "离线翻译模型镜像，仅供调试" --prerelease
           gh release upload model-mirror Hy-MT2-1.8B-Q4_K_M.gguf --clobber
+          rm -f Hy-MT2-1.8B-Q4_K_M.gguf
+          # 标准档（App 默认）：1.8B Q6_K，约 1.47 GB
+          curl -fsSL -o Hy-MT2-1.8B-Q6_K.gguf https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q6_K.gguf
+          gh release upload model-mirror Hy-MT2-1.8B-Q6_K.gguf --clobber
+          rm -f Hy-MT2-1.8B-Q6_K.gguf
+          # 标准档（App 默认，2026-12 起）：Hy-MT3-1.8B Q4_K_M，约 1.35 GB。App 在主下载源失败时会自动改用这里
+          curl -fsSL --retry 5 -o Hy-MT3-1.8B-Q4_K_M.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf
+          gh release upload model-mirror Hy-MT3-1.8B-Q4_K_M.gguf --clobber
+          rm -f Hy-MT3-1.8B-Q4_K_M.gguf
+          # 高质量档 7B Q4_K_M 约 4.62 GB，超过 GitHub Release 单个文件 2 GB 的上限，无法镜像到这里

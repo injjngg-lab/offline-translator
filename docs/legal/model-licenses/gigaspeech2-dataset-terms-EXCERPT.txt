@@ -1,0 +1,30 @@
+GigaSpeech 2 数据集卡片 —— 许可相关条款摘录（非全文）
+==========================================================
+来源页面：https://huggingface.co/datasets/speechcolab/gigaspeech2
+          https://huggingface.co/datasets/speechcolab/gigaspeech2/blob/main/README.md?code=true
+获取方式：2026-12-12 通过网页抓取工具读取（工具返回的缓存时间为 2026-11-02 与 2026-12-05）；
+          huggingface.co 在本审计环境中无法直接下载原文件，因此此处只保存逐句摘录。
+注意：数据集文件为登录并同意条款后才能访问（gated），以下为卡片公开部分。
+
+【YAML 元数据】
+license:
+- apache-2.0
+
+【Licensing Information（摘录）】
+"SpeechColab does not own the copyright of the audio files."
+"For researchers and educators who wish to use the audio files for non-commercial research and/or educational purposes ..."
+（卡片声明模型许可与数据集许可相互独立，"independent" 一词加粗）
+"SpeechColab is not responsible for the license of any machine learning model trained on the GigaSpeech dataset."
+
+【Terms of Access（每条首句摘录）】
+1. "Researcher shall use the Database only for non-commercial research and educational purposes."
+2. "The SpeechColab team and Tsinghua University make no representations or warranties regarding the Database ..."
+3. "Researcher accepts full responsibility for his or her use of the Database ..."（含赔偿条款）
+4. "Researcher may provide research associates and colleagues with access to the Database provided that they first agree ..."
+5. "The SpeechColab team and Tsinghua University reserve the right to terminate Researcher's access to the Database at any time."
+6. "If Researcher is employed by a for-profit, commercial entity, Researcher's employer shall also be bound ..."
+
+【相关】
+GigaSpeech 2 GitHub README（https://github.com/SpeechColab/GigaSpeech2）在 Download 小节把
+"Thai 10000h"（yfyeung/icefall-asr-gigaspeech2-th-zipformer-2024-06-20）与
+"Vietnamese 70000h"（zzasdf/viet_iter3_pseudo_label）列为其预训练模型。

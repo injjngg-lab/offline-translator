@@ -1,0 +1,1476 @@
+[
+ {
+  "id": "vst-en-00001-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "have sex"
+  ],
+  "tr": {
+   "zh": "做爱"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00003-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "fuck"
+  ],
+  "tr": {
+   "zh": "操"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|nipples|blowjob|nipple|orgasm|pussy|horny|nudes|boobs|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00009-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "I'm coming"
+  ],
+  "tr": {
+   "zh": "我要去了"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00029-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "make out"
+  ],
+  "tr": {
+   "zh": "亲热"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00035-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "dick"
+  ],
+  "tr": {
+   "zh": "鸡巴"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00035-c1",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "cock"
+  ],
+  "tr": {
+   "zh": "鸡巴"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00036-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "penis"
+  ],
+  "tr": {
+   "zh": "阴茎"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00037-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "balls"
+  ],
+  "tr": {
+   "zh": "蛋蛋"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00041-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "vag"
+  ],
+  "tr": {
+   "zh": "阴道"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00042-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "boobs"
+  ],
+  "tr": {
+   "zh": "奶子"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00044-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "ass"
+  ],
+  "tr": {
+   "zh": "屁股"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00045-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "butt"
+  ],
+  "tr": {
+   "zh": "屁股"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00046-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "asshole"
+  ],
+  "tr": {
+   "zh": "屁眼"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00048-c0",
+  "src": "en",
+  "cat": "性行为与身体",
+  "forms": [
+   "cum"
+  ],
+  "tr": {
+   "zh": "精液"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00053-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "hit on"
+  ],
+  "tr": {
+   "zh": "撩"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00055-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "turned on"
+  ],
+  "tr": {
+   "zh": "兴奋了"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00057-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "sexy"
+  ],
+  "tr": {
+   "zh": "性感"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00058-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "ONS"
+  ],
+  "tr": {
+   "zh": "一夜情"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00059-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "FWB"
+  ],
+  "tr": {
+   "zh": "炮友"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00064-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "prostitute"
+  ],
+  "tr": {
+   "zh": "妓女"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00072-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "happy ending"
+  ],
+  "tr": {
+   "zh": "\"特殊服务\""
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00076-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "porn"
+  ],
+  "tr": {
+   "zh": "色情片"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00082-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "condom"
+  ],
+  "tr": {
+   "zh": "避孕套"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00089-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "pregnant"
+  ],
+  "tr": {
+   "zh": "怀孕了"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00092-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "STD"
+  ],
+  "tr": {
+   "zh": "性病"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00093-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "STI"
+  ],
+  "tr": {
+   "zh": "性传播感染"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00098-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "HIV"
+  ],
+  "tr": {
+   "zh": "艾滋病毒"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00100-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "gay"
+  ],
+  "tr": {
+   "zh": "男同"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00105-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "come out"
+  ],
+  "tr": {
+   "zh": "出柜"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00107-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "cheating"
+  ],
+  "tr": {
+   "zh": "出轨"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00108-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "cheat on"
+  ],
+  "tr": {
+   "zh": "背着……出轨"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00109-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "affair"
+  ],
+  "tr": {
+   "zh": "婚外情"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00112-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "my husband"
+  ],
+  "tr": {
+   "zh": "我老公"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00113-c0",
+  "src": "en",
+  "cat": "约会夜生活健康与群体",
+  "forms": [
+   "my wife"
+  ],
+  "tr": {
+   "zh": "我老婆"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00116-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "slave"
+  ],
+  "tr": {
+   "zh": "奴隶"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00117-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "daddy"
+  ],
+  "tr": {
+   "zh": "爸爸"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00119-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "good boy"
+  ],
+  "tr": {
+   "zh": "乖孩子"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00129-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "slut"
+  ],
+  "tr": {
+   "zh": "骚货"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00130-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "bitch"
+  ],
+  "tr": {
+   "zh": "婊子"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00136-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "please stop"
+  ],
+  "tr": {
+   "zh": "请停下"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00138-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "I don't want to"
+  ],
+  "tr": {
+   "zh": "我不想"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00140-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "it hurts"
+  ],
+  "tr": {
+   "zh": "好疼"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00142-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "leave me alone"
+  ],
+  "tr": {
+   "zh": "别管我"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00144-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "keep going"
+  ],
+  "tr": {
+   "zh": "继续"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00147-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "are you sure"
+  ],
+  "tr": {
+   "zh": "你确定吗"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00148-c0",
+  "src": "en",
+  "cat": "SM骂人话与同意拒绝",
+  "forms": [
+   "I want you"
+  ],
+  "tr": {
+   "zh": "我想要你"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00150-c0",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "raw"
+  ],
+  "tr": {
+   "zh": "不戴套"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00151-c0",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "hit it"
+  ],
+  "tr": {
+   "zh": "上了"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "干了"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00156-c0",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "load"
+  ],
+  "tr": {
+   "zh": "精液"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00157-c0",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "rack"
+  ],
+  "tr": {
+   "zh": "胸"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00158-c0",
+  "src": "en",
+  "cat": "成人片常用说法",
+  "forms": [
+   "didn't finish"
+  ],
+  "tr": {
+   "zh": "没高潮"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "没射"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00162-c0",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "bull"
+  ],
+  "tr": {
+   "zh": "来干人妻的猛男"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00163-c0",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "CEI"
+  ],
+  "tr": {
+   "zh": "吃精指令"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00164-c0",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "SPH"
+  ],
+  "tr": {
+   "zh": "羞辱小鸡巴"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00165-c0",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "sissy"
+  ],
+  "tr": {
+   "zh": "被女性化的男奴"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "娘炮奴"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00173-c0",
+  "src": "en",
+  "cat": "成人圈新词行话",
+  "forms": [
+   "DTF"
+  ],
+  "tr": {
+   "zh": "想约炮"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00174-c0",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "bang"
+  ],
+  "tr": {
+   "zh": "干"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "上"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00176-c0",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "banged"
+  ],
+  "tr": {
+   "zh": "干了"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "上了"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00197-c0",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "deeper"
+  ],
+  "tr": {
+   "zh": "再深一点"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00203-c0",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "from behind"
+  ],
+  "tr": {
+   "zh": "从后面"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00212-c0",
+  "src": "en",
+  "cat": "性行为与身体补充",
+  "forms": [
+   "nut"
+  ],
+  "tr": {
+   "zh": "射"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00267-c0",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "pvt"
+  ],
+  "tr": {
+   "zh": "私密秀"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00293-c0",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "goon"
+  ],
+  "tr": {
+   "zh": "长时间边看片边撸"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00304-c0",
+  "src": "en",
+  "cat": "直播约炮与网络成人用语",
+  "forms": [
+   "GFE"
+  ],
+  "tr": {
+   "zh": "女友体验"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00309-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "JOI"
+  ],
+  "tr": {
+   "zh": "自慰指导"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00312-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "stepmother"
+  ],
+  "tr": {
+   "zh": "继母"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00321-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "JAV"
+  ],
+  "tr": {
+   "zh": "日本AV"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00326-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "breeding"
+  ],
+  "tr": {
+   "zh": "内射播种"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00332-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "dom"
+  ],
+  "tr": {
+   "zh": "主"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "支配方"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00334-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "sub"
+  ],
+  "tr": {
+   "zh": "奴"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "受方"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00336-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "mistress"
+  ],
+  "tr": {
+   "zh": "女主人"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "情妇"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00337-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "brat"
+  ],
+  "tr": {
+   "zh": "故意顶嘴讨罚的M"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00352-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "swinging"
+  ],
+  "tr": {
+   "zh": "换妻"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00360-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "vanilla"
+  ],
+  "tr": {
+   "zh": "普通"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "不玩花样"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00364-c0",
+  "src": "en",
+  "cat": "成人片片种与SM补充",
+  "forms": [
+   "hoe"
+  ],
+  "tr": {
+   "zh": "骚货"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00394-c0",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "gonna come"
+  ],
+  "tr": {
+   "zh": "要射了"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "要高潮了"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00423-c0",
+  "src": "en",
+  "cat": "床上对白与动作补充",
+  "forms": [
+   "breed"
+  ],
+  "tr": {
+   "zh": "射进去让怀孕"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00432-c0",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "go all the way"
+  ],
+  "tr": {
+   "zh": "做到最后"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00438-c0",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "slept with"
+  ],
+  "tr": {
+   "zh": "跟……睡了"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "上了床"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00459-c0",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "thirsty"
+  ],
+  "tr": {
+   "zh": "饥渴"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00494-c0",
+  "src": "en",
+  "cat": "俚语身体与性行为补充",
+  "forms": [
+   "got some"
+  ],
+  "tr": {
+   "zh": "打了一炮"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00503-c0",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "XXX"
+  ],
+  "tr": {
+   "zh": "XXX"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00525-c0",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "stepdad"
+  ],
+  "tr": {
+   "zh": "继父"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00530-c0",
+  "src": "en",
+  "cat": "色情片业界片种与平台",
+  "forms": [
+   "BBW"
+  ],
+  "tr": {
+   "zh": "丰满女人"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00590-c0",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "spicy"
+  ],
+  "tr": {
+   "zh": "色色的"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "擦边"
+   ]
+  }
+ },
+ {
+  "id": "vst-en-00598-c0",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "fap"
+  ],
+  "tr": {
+   "zh": "撸"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00615-c0",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "NSA"
+  ],
+  "tr": {
+   "zh": "不谈感情"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00626-c0",
+  "src": "en",
+  "cat": "直播交友性工作与网络用语补充",
+  "forms": [
+   "CIM"
+  ],
+  "tr": {
+   "zh": "口爆"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00645-c0",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "in the closet"
+  ],
+  "tr": {
+   "zh": "没出柜"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00650-c0",
+  "src": "en",
+  "cat": "影视对白常见性俚语",
+  "forms": [
+   "crabs"
+  ],
+  "tr": {
+   "zh": "阴虱"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00695-c0",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "IUD"
+  ],
+  "tr": {
+   "zh": "宫内节育器"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00698-c0",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "pulling out"
+  ],
+  "tr": {
+   "zh": "拔出来"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00712-c0",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "HPV"
+  ],
+  "tr": {
+   "zh": "HPV"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00715-c0",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "UTI"
+  ],
+  "tr": {
+   "zh": "尿路感染"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00717-c0",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "PEP"
+  ],
+  "tr": {
+   "zh": "暴露后阻断药"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00737-c0",
+  "src": "en",
+  "cat": "健康避孕与同意补充",
+  "forms": [
+   "I changed my mind"
+  ],
+  "tr": {
+   "zh": "我改主意了"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00772-c0",
+  "src": "en",
+  "cat": "体位玩法与下流话补充",
+  "forms": [
+   "ATM"
+  ],
+  "tr": {
+   "zh": "从屁股拔出来插嘴里"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00808-c0",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "BBC"
+  ],
+  "tr": {
+   "zh": "黑人大屌"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00824-c0",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "DVP"
+  ],
+  "tr": {
+   "zh": "双根插阴道"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00825-c0",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "DAP"
+  ],
+  "tr": {
+   "zh": "双根插肛门"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ },
+ {
+  "id": "vst-en-00830-c0",
+  "src": "en",
+  "cat": "欧美片种标签与台词补充",
+  "forms": [
+   "CBT"
+  ],
+  "tr": {
+   "zh": "虐屌"
+  },
+  "context": "(?<![\\w])(?:threesome|foreplay|fucking|nipples|blowjob|fucked|nipple|orgasm|pussy|horny|nudes|boobs|fuck|dick|cock|tits|porn|slut|bdsm|sex|cum)(?![\\w])",
+  "adult": true,
+  "ex": []
+ }
+]

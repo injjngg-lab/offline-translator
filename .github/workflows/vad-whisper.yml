@@ -1,0 +1,56 @@
+name: 小声/耳语时说话检测漏句（Silero vs TEN VAD）
+# D-011L J4：贴着手机小声、气声耳语时说话检测会不会漏掉整句；比 App 现用 Silero（门槛 0.5）、Silero 降门槛、TEN VAD。
+# 推送 tests/speech_e2e/run-vad.txt 触发；报告和逐句结果在工作流产物 vad-whisper。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/speech_e2e/run-vad.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ en, zh ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba
+      - name: 数据、噪声库、模型
+        run: |
+          L=${{ matrix.lang }}
+          mkdir -p data/real data/synth models
+          gh release download $REL -R ${{ github.repository }} -p "real-$L.tar.gz" -D data && tar xzf data/real-$L.tar.gz -C data/real && rm data/real-$L.tar.gz
+          if gh release download $REL -R ${{ github.repository }} -p "synth-$L.tar.gz" -D data; then tar xzf data/synth-$L.tar.gz -C data/synth && rm data/synth-$L.tar.gz; fi
+          gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+          curl -fsSL --retry 3 -o models/silero_vad.onnx "$B/silero_vad.onnx"
+          curl -fsSL --retry 3 -o models/ten-vad.onnx "$B/ten-vad.onnx"
+          curl -fsSL --retry 3 "$B/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2" | tar xj -C models
+      - name: 跑
+        env: { NOISE_BANK: noise }
+        run: python3 tests/speech_e2e/vad_whisper.py run --lang ${{ matrix.lang }} --data data --models models --n $(grep -oP '^n=\K\d+' tests/speech_e2e/run-vad.txt || echo 300) --out vad-${{ matrix.lang }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'vad-${{ matrix.lang }}', path: 'vad-${{ matrix.lang }}.jsonl', retention-days: 30 }
+  report:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'vad-*', merge-multiple: true, path: in }
+      - run: |
+          pip install -q numpy
+          python3 tests/speech_e2e/vad_whisper.py report --json vad-whisper.json in/*.jsonl > vad-whisper.md
+          cat vad-whisper.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: vad-whisper, path: 'vad-whisper.*', retention-days: 30 }

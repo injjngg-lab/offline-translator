@@ -1,0 +1,36 @@
+name: 转存 VoxNexus 两个模型到 model-mirror
+# D-010L，用户 12-18 卡片同意“把两个 VoxNexus 模型转存到公开下载页”。原模型在 HF 要登录同意条款（仓库 secret HF_TOKEN），
+# 手机 App 下不了，所以转存：
+#   VoxNexus-MT-0.6B-Q4_0.gguf（翻译小模型，ModelCatalog.MT_VNX）
+#   voxnexus-asr-en-24m.tar.bz2（英语识别 Zipformer 转写器 offline-int8，目录 voxnexus-asr-en-24m/）
+# 许可：VoxNexus MT 社区许可 1.0 + Gemma 条款（翻译）、模型卡所写许可（识别），原样附上 README/LICENSE。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ '.github/workflows/mirror-voxnexus.yml' ]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q huggingface_hub numpy
+      - name: 翻译小模型
+        run: |
+          curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o VoxNexus-MT-0.6B-Q4_0.gguf \
+            https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf
+          ls -l VoxNexus-MT-0.6B-Q4_0.gguf; sha256sum VoxNexus-MT-0.6B-Q4_0.gguf
+      - name: 英语识别模型打包
+        run: |
+          python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf(a.HF_CANDS['voxnexus-en'],a.HF_INC,Path('voxnexus-asr-en-24m'))"
+          ls -l voxnexus-asr-en-24m
+          tar cjf voxnexus-asr-en-24m.tar.bz2 voxnexus-asr-en-24m
+          ls -l voxnexus-asr-en-24m.tar.bz2; sha256sum voxnexus-asr-en-24m.tar.bz2
+      - name: 上传
+        run: |
+          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
+          for i in 1 2 3 4; do gh release upload model-mirror VoxNexus-MT-0.6B-Q4_0.gguf voxnexus-asr-en-24m.tar.bz2 --clobber && break; sleep $((i*20)); done

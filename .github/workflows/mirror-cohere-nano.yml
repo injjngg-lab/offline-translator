@@ -1,0 +1,30 @@
+name: 转存 Cohere Transcribe 2.0 Nano（英/韩抗噪识别）到 model-mirror
+# D-007E（真机诊断 340c67d 识别侧对比）：本机测试拉不到 huggingface，App 抗噪档英语/韩语用的 Nano 包没有镜像。
+# 原始 HF 仓库 Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8（公开），原样转存，供本机测试和以后 App 走镜像下载。
+# 许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0-nano）。
+on:
+  push:
+    branches: [ claude/project-thread-cqnfm0 ]
+    paths: [ '.github/workflows/mirror-cohere-nano.yml' ]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q huggingface_hub numpy
+      - name: 下载并打包
+        run: |
+          D=sherpa-onnx-cohere-transcribe-2.0-nano-int8
+          python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf(a.HF_CANDS['cohere2nano-en'],a.hf_inc('cohere2nano-en'),Path('$D'))"
+          ls -l $D
+          tar cjf $D.tar.bz2 $D
+          ls -l $D.tar.bz2; sha256sum $D.tar.bz2
+      - name: 上传
+        run: |
+          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
+          for i in 1 2 3 4; do gh release upload model-mirror sherpa-onnx-cohere-transcribe-2.0-nano-int8.tar.bz2 --clobber && break; sleep $((i*20)); done

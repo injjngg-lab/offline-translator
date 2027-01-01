@@ -1,0 +1,16 @@
+{
+ "en": {
+  "cohere2-en-cap": {
+   "error": "没有结果"
+  },
+  "cohere2nano-en-cap": {
+   "error": "没有结果"
+  },
+  "cohere2": {
+   "error": "没有结果"
+  },
+  "cohere2-nano": {
+   "error": "没有结果"
+  }
+ }
+}

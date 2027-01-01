@@ -1,0 +1,734 @@
+[
+ {
+  "text": "Harganya RM25.50, diskaun 10%.",
+  "spoken": "Harganya dua puluh lima ringgit lima puluh sen, diskaun sepuluh peratus."
+ },
+ {
+  "text": "Kereta api bertolak jam 18.30 dari platform 3.",
+  "spoken": "Kereta api bertolak jam lapan belas tiga puluh dari platform tiga."
+ },
+ {
+  "text": "Suhu badan 38.5 darjah.",
+  "spoken": "Suhu badan tiga puluh lapan perpuluhan lima darjah."
+ },
+ {
+  "text": "Penerbangan MH370 pukul 7:05.",
+  "spoken": "Penerbangan MH tiga tujuh kosong pukul tujuh kosong lima."
+ },
+ {
+  "text": "Nombor saya 0123456789.",
+  "spoken": "Nombor saya kosong satu dua tiga empat lima enam tujuh lapan sembilan."
+ },
+ {
+  "text": "Tahun 2026 ada 1,250,000 orang.",
+  "spoken": "Tahun dua ribu dua puluh enam ada satu juta dua ratus lima puluh ribu orang."
+ },
+ {
+  "text": "RM1,500 untuk 3.5 kg.",
+  "spoken": "seribu lima ratus ringgit untuk tiga perpuluhan lima kg."
+ },
+ {
+  "text": "Tiada nombor di sini.",
+  "spoken": "Tiada nombor di sini."
+ },
+ {
+  "text": "Bilik 1203 di tingkat 12.",
+  "spoken": "Bilik seribu dua ratus tiga di tingkat dua belas."
+ },
+ {
+  "text": "Jumlahnya RM1,500,000,000.",
+  "spoken": "Jumlahnya satu bilion lima ratus juta ringgit."
+ },
+ {
+  "text": "Jam 10.00 kita jumpa di Gate A18.",
+  "spoken": "Jam sepuluh kita jumpa di Gate A satu lapan."
+ },
+ {
+  "text": "Naik bas nombor 11, 12, atau 19.",
+  "spoken": "Naik bas nombor sebelas, dua belas, atau sembilan belas."
+ },
+ {
+  "text": "Umurnya 100 tahun, 101, 110, 111, 999.",
+  "spoken": "Umurnya seratus tahun, seratus satu, seratus sepuluh, seratus sebelas, sembilan ratus sembilan puluh sembilan."
+ },
+ {
+  "text": "Bayar 1000, 1001, 2000, 10000, 21500.",
+  "spoken": "Bayar seribu, seribu satu, dua ribu, sepuluh ribu, dua puluh satu ribu lima ratus."
+ },
+ {
+  "text": "Diskaun 12.5% sampai 30 haribulan.",
+  "spoken": "Diskaun dua belas perpuluhan lima peratus sampai tiga puluh haribulan."
+ },
+ {
+  "text": "0 darjah.",
+  "spoken": "sifar darjah."
+ },
+ {
+  "text": "Pukul 23:59 dan 0:00.",
+  "spoken": "Pukul dua puluh tiga lima puluh sembilan dan sifar."
+ },
+ {
+  "text": "99999999999999 88888888888888% 7777777777777.5",
+  "spoken": "sembilan sembilan sembilan sembilan sembilan sembilan sembilan sembilan sembilan sembilan sembilan sembilan sembilan sembilan lapan lapan lapan lapan lapan lapan lapan lapan lapan lapan lapan lapan lapan lapan peratus tujuh tujuh tujuh tujuh tujuh tujuh tujuh tujuh tujuh tujuh tujuh tujuh tujuh perpuluhan lima"
+ },
+ {
+  "text": "Lebih kurang 1,000,000 atau 2,000,000,000.",
+  "spoken": "Lebih kurang satu juta atau dua bilion."
+ },
+ {
+  "text": "Pukul 7.30 pagi, 15 minit lagi.",
+  "spoken": "Pukul tujuh tiga puluh pagi, lima belas minit lagi."
+ },
+ {
+  "text": "Kita jumpa 8.15 malam nanti.",
+  "spoken": "Kita jumpa lapan lima belas malam nanti."
+ },
+ {
+  "text": "Nasi lemak RM 8, teh tarik RM2.05, roti canai RM1.5.",
+  "spoken": "Nasi lemak lapan ringgit, teh tarik dua ringgit lima sen, roti canai satu ringgit lima puluh sen."
+ },
+ {
+  "text": "Harga RM0.90 sahaja.",
+  "spoken": "Harga sembilan puluh sen sahaja."
+ },
+ {
+  "text": "Saya dah tunggu 45 minit, bas 2 lambat.",
+  "spoken": "Saya dah tunggu empat puluh lima minit, bas dua lambat."
+ },
+ {
+  "text": "Hotel 3.5 bintang dekat Jalan 7.",
+  "spoken": "Hotel tiga perpuluhan lima bintang dekat Jalan tujuh."
+ },
+ {
+  "text": "Telefon 03-2141 8888 sekarang.",
+  "spoken": "Telefon kosong tiga dua satu empat satu lapan lapan lapan lapan sekarang."
+ },
+ {
+  "text": "Call 012-345 6789 atau 019-8765432.",
+  "spoken": "Call kosong satu dua tiga empat lima enam tujuh lapan sembilan atau kosong satu sembilan lapan tujuh enam lima empat tiga dua."
+ },
+ {
+  "text": "Jam 3-4 petang, 0 5 6.",
+  "spoken": "Jam tiga-empat petang, sifar lima enam."
+ },
+ {
+  "n": 0,
+  "spoken": "sifar"
+ },
+ {
+  "n": 1,
+  "spoken": "satu"
+ },
+ {
+  "n": 2,
+  "spoken": "dua"
+ },
+ {
+  "n": 3,
+  "spoken": "tiga"
+ },
+ {
+  "n": 4,
+  "spoken": "empat"
+ },
+ {
+  "n": 5,
+  "spoken": "lima"
+ },
+ {
+  "n": 6,
+  "spoken": "enam"
+ },
+ {
+  "n": 7,
+  "spoken": "tujuh"
+ },
+ {
+  "n": 8,
+  "spoken": "lapan"
+ },
+ {
+  "n": 9,
+  "spoken": "sembilan"
+ },
+ {
+  "n": 10,
+  "spoken": "sepuluh"
+ },
+ {
+  "n": 11,
+  "spoken": "sebelas"
+ },
+ {
+  "n": 12,
+  "spoken": "dua belas"
+ },
+ {
+  "n": 13,
+  "spoken": "tiga belas"
+ },
+ {
+  "n": 14,
+  "spoken": "empat belas"
+ },
+ {
+  "n": 15,
+  "spoken": "lima belas"
+ },
+ {
+  "n": 16,
+  "spoken": "enam belas"
+ },
+ {
+  "n": 17,
+  "spoken": "tujuh belas"
+ },
+ {
+  "n": 18,
+  "spoken": "lapan belas"
+ },
+ {
+  "n": 19,
+  "spoken": "sembilan belas"
+ },
+ {
+  "n": 20,
+  "spoken": "dua puluh"
+ },
+ {
+  "n": 21,
+  "spoken": "dua puluh satu"
+ },
+ {
+  "n": 22,
+  "spoken": "dua puluh dua"
+ },
+ {
+  "n": 23,
+  "spoken": "dua puluh tiga"
+ },
+ {
+  "n": 24,
+  "spoken": "dua puluh empat"
+ },
+ {
+  "n": 25,
+  "spoken": "dua puluh lima"
+ },
+ {
+  "n": 26,
+  "spoken": "dua puluh enam"
+ },
+ {
+  "n": 27,
+  "spoken": "dua puluh tujuh"
+ },
+ {
+  "n": 28,
+  "spoken": "dua puluh lapan"
+ },
+ {
+  "n": 29,
+  "spoken": "dua puluh sembilan"
+ },
+ {
+  "n": 30,
+  "spoken": "tiga puluh"
+ },
+ {
+  "n": 31,
+  "spoken": "tiga puluh satu"
+ },
+ {
+  "n": 32,
+  "spoken": "tiga puluh dua"
+ },
+ {
+  "n": 33,
+  "spoken": "tiga puluh tiga"
+ },
+ {
+  "n": 34,
+  "spoken": "tiga puluh empat"
+ },
+ {
+  "n": 35,
+  "spoken": "tiga puluh lima"
+ },
+ {
+  "n": 36,
+  "spoken": "tiga puluh enam"
+ },
+ {
+  "n": 37,
+  "spoken": "tiga puluh tujuh"
+ },
+ {
+  "n": 38,
+  "spoken": "tiga puluh lapan"
+ },
+ {
+  "n": 39,
+  "spoken": "tiga puluh sembilan"
+ },
+ {
+  "n": 40,
+  "spoken": "empat puluh"
+ },
+ {
+  "n": 41,
+  "spoken": "empat puluh satu"
+ },
+ {
+  "n": 42,
+  "spoken": "empat puluh dua"
+ },
+ {
+  "n": 43,
+  "spoken": "empat puluh tiga"
+ },
+ {
+  "n": 44,
+  "spoken": "empat puluh empat"
+ },
+ {
+  "n": 45,
+  "spoken": "empat puluh lima"
+ },
+ {
+  "n": 46,
+  "spoken": "empat puluh enam"
+ },
+ {
+  "n": 47,
+  "spoken": "empat puluh tujuh"
+ },
+ {
+  "n": 48,
+  "spoken": "empat puluh lapan"
+ },
+ {
+  "n": 49,
+  "spoken": "empat puluh sembilan"
+ },
+ {
+  "n": 50,
+  "spoken": "lima puluh"
+ },
+ {
+  "n": 51,
+  "spoken": "lima puluh satu"
+ },
+ {
+  "n": 52,
+  "spoken": "lima puluh dua"
+ },
+ {
+  "n": 53,
+  "spoken": "lima puluh tiga"
+ },
+ {
+  "n": 54,
+  "spoken": "lima puluh empat"
+ },
+ {
+  "n": 55,
+  "spoken": "lima puluh lima"
+ },
+ {
+  "n": 56,
+  "spoken": "lima puluh enam"
+ },
+ {
+  "n": 57,
+  "spoken": "lima puluh tujuh"
+ },
+ {
+  "n": 58,
+  "spoken": "lima puluh lapan"
+ },
+ {
+  "n": 59,
+  "spoken": "lima puluh sembilan"
+ },
+ {
+  "n": 60,
+  "spoken": "enam puluh"
+ },
+ {
+  "n": 61,
+  "spoken": "enam puluh satu"
+ },
+ {
+  "n": 62,
+  "spoken": "enam puluh dua"
+ },
+ {
+  "n": 63,
+  "spoken": "enam puluh tiga"
+ },
+ {
+  "n": 64,
+  "spoken": "enam puluh empat"
+ },
+ {
+  "n": 65,
+  "spoken": "enam puluh lima"
+ },
+ {
+  "n": 66,
+  "spoken": "enam puluh enam"
+ },
+ {
+  "n": 67,
+  "spoken": "enam puluh tujuh"
+ },
+ {
+  "n": 68,
+  "spoken": "enam puluh lapan"
+ },
+ {
+  "n": 69,
+  "spoken": "enam puluh sembilan"
+ },
+ {
+  "n": 70,
+  "spoken": "tujuh puluh"
+ },
+ {
+  "n": 71,
+  "spoken": "tujuh puluh satu"
+ },
+ {
+  "n": 72,
+  "spoken": "tujuh puluh dua"
+ },
+ {
+  "n": 73,
+  "spoken": "tujuh puluh tiga"
+ },
+ {
+  "n": 74,
+  "spoken": "tujuh puluh empat"
+ },
+ {
+  "n": 75,
+  "spoken": "tujuh puluh lima"
+ },
+ {
+  "n": 76,
+  "spoken": "tujuh puluh enam"
+ },
+ {
+  "n": 77,
+  "spoken": "tujuh puluh tujuh"
+ },
+ {
+  "n": 78,
+  "spoken": "tujuh puluh lapan"
+ },
+ {
+  "n": 79,
+  "spoken": "tujuh puluh sembilan"
+ },
+ {
+  "n": 80,
+  "spoken": "lapan puluh"
+ },
+ {
+  "n": 81,
+  "spoken": "lapan puluh satu"
+ },
+ {
+  "n": 82,
+  "spoken": "lapan puluh dua"
+ },
+ {
+  "n": 83,
+  "spoken": "lapan puluh tiga"
+ },
+ {
+  "n": 84,
+  "spoken": "lapan puluh empat"
+ },
+ {
+  "n": 85,
+  "spoken": "lapan puluh lima"
+ },
+ {
+  "n": 86,
+  "spoken": "lapan puluh enam"
+ },
+ {
+  "n": 87,
+  "spoken": "lapan puluh tujuh"
+ },
+ {
+  "n": 88,
+  "spoken": "lapan puluh lapan"
+ },
+ {
+  "n": 89,
+  "spoken": "lapan puluh sembilan"
+ },
+ {
+  "n": 90,
+  "spoken": "sembilan puluh"
+ },
+ {
+  "n": 91,
+  "spoken": "sembilan puluh satu"
+ },
+ {
+  "n": 92,
+  "spoken": "sembilan puluh dua"
+ },
+ {
+  "n": 93,
+  "spoken": "sembilan puluh tiga"
+ },
+ {
+  "n": 94,
+  "spoken": "sembilan puluh empat"
+ },
+ {
+  "n": 95,
+  "spoken": "sembilan puluh lima"
+ },
+ {
+  "n": 96,
+  "spoken": "sembilan puluh enam"
+ },
+ {
+  "n": 97,
+  "spoken": "sembilan puluh tujuh"
+ },
+ {
+  "n": 98,
+  "spoken": "sembilan puluh lapan"
+ },
+ {
+  "n": 99,
+  "spoken": "sembilan puluh sembilan"
+ },
+ {
+  "n": 100,
+  "spoken": "seratus"
+ },
+ {
+  "n": 101,
+  "spoken": "seratus satu"
+ },
+ {
+  "n": 102,
+  "spoken": "seratus dua"
+ },
+ {
+  "n": 103,
+  "spoken": "seratus tiga"
+ },
+ {
+  "n": 104,
+  "spoken": "seratus empat"
+ },
+ {
+  "n": 105,
+  "spoken": "seratus lima"
+ },
+ {
+  "n": 106,
+  "spoken": "seratus enam"
+ },
+ {
+  "n": 107,
+  "spoken": "seratus tujuh"
+ },
+ {
+  "n": 108,
+  "spoken": "seratus lapan"
+ },
+ {
+  "n": 109,
+  "spoken": "seratus sembilan"
+ },
+ {
+  "n": 110,
+  "spoken": "seratus sepuluh"
+ },
+ {
+  "n": 111,
+  "spoken": "seratus sebelas"
+ },
+ {
+  "n": 112,
+  "spoken": "seratus dua belas"
+ },
+ {
+  "n": 113,
+  "spoken": "seratus tiga belas"
+ },
+ {
+  "n": 114,
+  "spoken": "seratus empat belas"
+ },
+ {
+  "n": 115,
+  "spoken": "seratus lima belas"
+ },
+ {
+  "n": 116,
+  "spoken": "seratus enam belas"
+ },
+ {
+  "n": 117,
+  "spoken": "seratus tujuh belas"
+ },
+ {
+  "n": 118,
+  "spoken": "seratus lapan belas"
+ },
+ {
+  "n": 119,
+  "spoken": "seratus sembilan belas"
+ },
+ {
+  "n": 120,
+  "spoken": "seratus dua puluh"
+ },
+ {
+  "n": 121,
+  "spoken": "seratus dua puluh satu"
+ },
+ {
+  "n": 122,
+  "spoken": "seratus dua puluh dua"
+ },
+ {
+  "n": 123,
+  "spoken": "seratus dua puluh tiga"
+ },
+ {
+  "n": 124,
+  "spoken": "seratus dua puluh empat"
+ },
+ {
+  "n": 125,
+  "spoken": "seratus dua puluh lima"
+ },
+ {
+  "n": 126,
+  "spoken": "seratus dua puluh enam"
+ },
+ {
+  "n": 127,
+  "spoken": "seratus dua puluh tujuh"
+ },
+ {
+  "n": 128,
+  "spoken": "seratus dua puluh lapan"
+ },
+ {
+  "n": 129,
+  "spoken": "seratus dua puluh sembilan"
+ },
+ {
+  "n": 130,
+  "spoken": "seratus tiga puluh"
+ },
+ {
+  "n": 199,
+  "spoken": "seratus sembilan puluh sembilan"
+ },
+ {
+  "n": 200,
+  "spoken": "dua ratus"
+ },
+ {
+  "n": 201,
+  "spoken": "dua ratus satu"
+ },
+ {
+  "n": 999,
+  "spoken": "sembilan ratus sembilan puluh sembilan"
+ },
+ {
+  "n": 1000,
+  "spoken": "seribu"
+ },
+ {
+  "n": 1001,
+  "spoken": "seribu satu"
+ },
+ {
+  "n": 1100,
+  "spoken": "seribu seratus"
+ },
+ {
+  "n": 1999,
+  "spoken": "seribu sembilan ratus sembilan puluh sembilan"
+ },
+ {
+  "n": 2000,
+  "spoken": "dua ribu"
+ },
+ {
+  "n": 2026,
+  "spoken": "dua ribu dua puluh enam"
+ },
+ {
+  "n": 10000,
+  "spoken": "sepuluh ribu"
+ },
+ {
+  "n": 11000,
+  "spoken": "sebelas ribu"
+ },
+ {
+  "n": 15500,
+  "spoken": "lima belas ribu lima ratus"
+ },
+ {
+  "n": 99999,
+  "spoken": "sembilan puluh sembilan ribu sembilan ratus sembilan puluh sembilan"
+ },
+ {
+  "n": 100000,
+  "spoken": "seratus ribu"
+ },
+ {
+  "n": 111111,
+  "spoken": "seratus sebelas ribu seratus sebelas"
+ },
+ {
+  "n": 1000000,
+  "spoken": "satu juta"
+ },
+ {
+  "n": 1000001,
+  "spoken": "satu juta satu"
+ },
+ {
+  "n": 2500000,
+  "spoken": "dua juta lima ratus ribu"
+ },
+ {
+  "n": 999999999,
+  "spoken": "sembilan ratus sembilan puluh sembilan juta sembilan ratus sembilan puluh sembilan ribu sembilan ratus sembilan puluh sembilan"
+ },
+ {
+  "n": 1000000000,
+  "spoken": "satu bilion"
+ },
+ {
+  "n": 123456789012,
+  "spoken": "seratus dua puluh tiga bilion empat ratus lima puluh enam juta tujuh ratus lapan puluh sembilan ribu dua belas"
+ },
+ {
+  "n": 999999999999,
+  "spoken": "sembilan ratus sembilan puluh sembilan bilion sembilan ratus sembilan puluh sembilan juta sembilan ratus sembilan puluh sembilan ribu sembilan ratus sembilan puluh sembilan"
+ },
+ {
+  "n": 1000000000000,
+  "spoken": "satu kosong kosong kosong kosong kosong kosong kosong kosong kosong kosong kosong kosong"
+ }
+]

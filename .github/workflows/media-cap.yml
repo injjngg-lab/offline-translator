@@ -1,0 +1,117 @@
+name: 实时字幕量尺（media-cap / caption_bench）
+# R55 V0（D-002V）：真人对话拼成“媒体流”（对白 / 混背景音乐 / 语音消息压缩）+ 公开歌曲集，按真实速度模拟“边放边出字”，
+# 算出字延迟、定稿延迟、错误率、改写率。结果传到 release media-cap：cap-<label>-report.md / -summary.json / -rows.jsonl
+on:
+  workflow_dispatch:
+    inputs:
+      langs: { description: '语言（空格分隔）', default: '' }
+      label: { description: '结果标签', default: '' }
+  push:
+    branches: [ claude/project-thread-tu2bc3 ]
+    paths: [ 'tests/media_cap/run.txt' ]
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      langs: ${{ steps.p.outputs.langs }}
+      label: ${{ steps.p.outputs.label }}
+      streams: ${{ steps.p.outputs.streams }}
+      variants: ${{ steps.p.outputs.variants }}
+      tiers: ${{ steps.p.outputs.tiers }}
+      scenes: ${{ steps.p.outputs.scenes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          get() { grep -oP "^$1=\K.*" tests/media_cap/run.txt 2>/dev/null || true; }
+          L="${{ inputs.langs }}"; [ -z "$L" ] && L="$(get langs)"; [ -z "$L" ] && L="en zh"
+          LB="${{ inputs.label }}"; [ -z "$LB" ] && LB="$(get label)"; [ -z "$LB" ] && LB=base
+          echo "langs=$(python3 -c "import json,sys;print(json.dumps(sys.argv[1].split()))" "$L")" >> $GITHUB_OUTPUT
+          echo "label=$LB" >> $GITHUB_OUTPUT
+          S="$(get streams)"; echo "streams=${S:-10}" >> $GITHUB_OUTPUT
+          V="$(get variants)"; echo "variants=${V:-now,roll,rollW10,rollW20,rollW30}" >> $GITHUB_OUTPUT
+          # 要下载哪几档识别模型（变体带 H = 定稿用高质量档，要两档都下）；场景空 = 全部（含歌曲）
+          T="$(get tiers)"; echo "tiers=${T:-standard}" >> $GITHUB_OUTPUT
+          echo "scenes=$(get scenes)" >> $GITHUB_OUTPUT
+
+  bench:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba huggingface_hub
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null  # 新版 runner 镜像不再自带 ffmpeg（解码背景音乐、语音消息 opus 往返要用）
+      - name: 下载对话语音和背景音乐库
+        run: |
+          mkdir -p data/conv-${{ matrix.lang }}
+          if gh release download speech-e2e -R ${{ github.repository }} -p "conv-${{ matrix.lang }}.tar.gz" -D data; then
+            tar xzf data/conv-${{ matrix.lang }}.tar.gz -C data/conv-${{ matrix.lang }} && rm data/conv-${{ matrix.lang }}.tar.gz
+          else echo "::warning::没有 conv-${{ matrix.lang }}"; fi
+          gh release download speech-e2e -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+      - name: 歌曲（英语 Jam-ALT、中文 Opencpop+伴奏）
+        if: (matrix.lang == 'en' || matrix.lang == 'zh') && (needs.plan.outputs.scenes == '' || contains(needs.plan.outputs.scenes, 'song'))
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: python3 tests/media_cap/fetch_songs.py --out songs --noise noise --max-en 20 --max-zh 5 || echo "::warning::歌曲没准备好"
+      - name: 下载 App 标准档识别模型
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          mkdir -p models && cd models
+          curl -fsSL -o silero_vad.onnx "$B/silero_vad.onnx"
+          for m in $(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(' '.join(a.models_needed('${{ matrix.lang }}',tiers=tuple('${{ needs.plan.outputs.tiers }}'.split()),auto=False)))"); do
+            u=$(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
+            echo "下载 $m ← $u"
+            case "$u" in
+              hf:*) (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.HF_INC,Path('models/$m'))") ;;
+              *) curl -fsSL "$u" | tar xj ;;
+            esac
+          done
+          find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
+      - name: 拼媒体流
+        run: python3 tests/media_cap/caption_bench.py build --data data --noise noise --songs songs --langs ${{ matrix.lang }} --streams ${{ needs.plan.outputs.streams }} --out mc
+      - name: 模拟边放边出字
+        timeout-minutes: 320
+        run: python3 tests/media_cap/caption_bench.py run --mc mc --models models --lang ${{ matrix.lang }} --variants ${{ needs.plan.outputs.variants }} ${{ needs.plan.outputs.scenes != '' && format('--scenes {0}', needs.plan.outputs.scenes) || '' }} --out cap-${{ matrix.lang }}.jsonl
+      - name: 没有内容的声音会不会出字幕（OpenSLR 99 成年人喘气/呻吟/尖叫等，只测不存；nonverbal_bench.py）
+        if: always()
+        continue-on-error: true
+        run: |
+          curl -fsSL -o nv.tgz https://www.openslr.org/resources/99/NonverbalVocalization.tgz && mkdir -p nv && tar xzf nv.tgz -C nv && rm nv.tgz
+          python3 tests/media_cap/nonverbal_bench.py --data nv/NonverbalVocalization --models models --langs ${{ matrix.lang }} \
+            --out nonverbal-${{ matrix.lang }}.jsonl --md nonverbal-${{ matrix.lang }}.md
+          cat nonverbal-${{ matrix.lang }}.md >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'cap-${{ matrix.lang }}', path: 'cap-${{ matrix.lang }}.jsonl', retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'nonverbal-${{ matrix.lang }}', path: 'nonverbal-${{ matrix.lang }}.*', retention-days: 30, if-no-files-found: ignore }
+
+  report:
+    needs: [ plan, bench ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: art, pattern: 'cap-*', merge-multiple: true }
+      - run: pip install -q numpy
+      - name: 汇总并上传
+        run: |
+          L=${{ needs.plan.outputs.label }}
+          cat art/cap-*.jsonl > cap-$L-rows.jsonl
+          python3 tests/media_cap/caption_bench.py report cap-$L-rows.jsonl --md cap-$L-report.md --json cap-$L-summary.json
+          cat cap-$L-report.md >> $GITHUB_STEP_SUMMARY
+          gh release view media-cap > /dev/null 2>&1 || gh release create media-cap --prerelease --title "实时字幕量尺结果" --notes "caption_bench 结果（R55）"
+          gh release upload media-cap cap-$L-report.md cap-$L-summary.json cap-$L-rows.jsonl --clobber

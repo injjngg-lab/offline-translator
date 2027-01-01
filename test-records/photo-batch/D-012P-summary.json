@@ -1,0 +1,64 @@
+{
+ "en": {
+  "n": 148,
+  "chrf_seq": 35.91,
+  "chrf_batch": 35.18,
+  "same": 0.959,
+  "ms_seq": 567,
+  "ms_batch": 431
+ },
+ "ja": {
+  "n": 152,
+  "chrf_seq": 36.28,
+  "chrf_batch": 36.07,
+  "same": 0.967,
+  "ms_seq": 654,
+  "ms_batch": 484
+ },
+ "vi": {
+  "n": 151,
+  "chrf_seq": 36.97,
+  "chrf_batch": 38.23,
+  "same": 0.907,
+  "ms_seq": 775,
+  "ms_batch": 476
+ },
+ "th": {
+  "n": 150,
+  "chrf_seq": 29.82,
+  "chrf_batch": 29.88,
+  "same": 0.98,
+  "ms_seq": 665,
+  "ms_batch": 522
+ },
+ "ko": {
+  "n": 151,
+  "chrf_seq": 43.61,
+  "chrf_batch": 43.47,
+  "same": 0.98,
+  "ms_seq": 568,
+  "ms_batch": 515
+ },
+ "lo": {
+  "n": 147,
+  "chrf_seq": 30.88,
+  "chrf_batch": 30.67,
+  "same": 0.973,
+  "ms_seq": 964,
+  "ms_batch": 859
+ },
+ "zh": {
+  "n": 152,
+  "chrf_seq": 41.82,
+  "chrf_batch": 42.22,
+  "same": 0.921,
+  "ms_seq": 665,
+  "ms_batch": 417
+ },
+ "_all": {
+  "n": 1051,
+  "ms_seq": 693,
+  "ms_batch": 528,
+  "note": "电脑 4 线程，混元 1.8B Q4_K_M，一次 4 块；泰/韩速度是单独重跑的（第一次和别的任务抢处理器）"
+ }
+}

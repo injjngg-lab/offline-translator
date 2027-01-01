@@ -1,0 +1,40 @@
+{
+ "gold": {
+  "comet": 87.15,
+  "n": 199
+ },
+ "chaophraya-th": {
+  "noisy": {
+   "comet": 70.19,
+   "chrf": 16.0,
+   "n": 199
+  },
+  "phone": {
+   "comet": 78.66,
+   "chrf": 20.4,
+   "n": 199
+  },
+  "clean": {
+   "comet": 82.47,
+   "chrf": 23.0,
+   "n": 199
+  }
+ },
+ "cp-large-th": {
+  "noisy": {
+   "comet": 73.73,
+   "chrf": 18.4,
+   "n": 199
+  },
+  "phone": {
+   "comet": 81.9,
+   "chrf": 22.6,
+   "n": 199
+  },
+  "clean": {
+   "comet": 83.71,
+   "chrf": 23.5,
+   "n": 199
+  }
+ }
+}

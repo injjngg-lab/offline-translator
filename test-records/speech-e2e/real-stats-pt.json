@@ -1,0 +1,63 @@
+{
+ "lang": "pt",
+ "total": 1914,
+ "hours": 4.46,
+ "voices": 16,
+ "voice_genders": {
+  "female": 8,
+  "male": 8
+ },
+ "errors": {},
+ "corpora": {
+  "fleurs": {
+   "n": 914,
+   "minutes": 191.7,
+   "styles": {
+    "read": 914
+   },
+   "speakers": 0,
+   "genders": {
+    "male": 914
+   },
+   "accents": 0,
+   "with_zh": 911,
+   "with_en": 914
+  },
+  "commonvoice": {
+   "n": 400,
+   "minutes": 34.2,
+   "styles": {
+    "read": 400
+   },
+   "speakers": 317,
+   "genders": {
+    "male": 127,
+    "female": 10,
+    "?": 263
+   },
+   "accents": 54,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "coraa_mupe": {
+   "n": 600,
+   "minutes": 41.9,
+   "styles": {
+    "spontaneous": 600
+   },
+   "speakers": 18,
+   "genders": {
+    "female": 230,
+    "male": 370
+   },
+   "accents": 13,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "commonvoice": "fixie-ai/common_voice_17_0 — Common Voice 17 众包朗读（fixie-ai 转存，非 gated）",
+  "coraa_mupe": "nilc-nlp/CORAA-MUPE-ASR — CORAA-MUPE：巴西各州出生的普通人口述访谈（只取受访者，按出生州轮转），人工转写"
+ }
+}

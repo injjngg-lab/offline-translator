@@ -1,0 +1,129 @@
+{
+ "MIN_AGREE": 0.3,
+ "cases": [
+  {
+   "main": "Wikipedia promising new world in vain.",
+   "check": "Social media process people.",
+   "agree": 0.0,
+   "ghost": true
+  },
+  {
+   "main": "I'm a professional broadcast gamer.",
+   "check": "I pay professional broadcast again.",
+   "agree": 0.4,
+   "ghost": false
+  },
+  {
+   "main": "Figure that out.",
+   "check": "So figure that out.",
+   "agree": 1.0,
+   "ghost": false
+  },
+  {
+   "main": "It's just a massive, relentless digital ecosystem.",
+   "check": "It's just a massive, relentless digital ecosystem.",
+   "agree": 1.0,
+   "ghost": false
+  },
+  {
+   "main": "Exactly.",
+   "check": "",
+   "agree": 0.0,
+   "ghost": true
+  },
+  {
+   "main": "",
+   "check": "hello there",
+   "agree": 1.0,
+   "ghost": false
+  },
+  {
+   "main": "So the poor guy starts going like 5 a.m. every day.",
+   "check": "So poor guy.",
+   "agree": 0.25,
+   "ghost": true
+  },
+  {
+   "main": "Yeah, it's a huge leap.",
+   "check": "Yeah, it's a huge thing.",
+   "agree": 0.8,
+   "ghost": false
+  },
+  {
+   "main": "Thank you very much!",
+   "check": "Thank you very much.",
+   "agree": 1.0,
+   "ghost": false
+  },
+  {
+   "main": "No, no, no, no.",
+   "check": "No.",
+   "agree": 1.0,
+   "ghost": false
+  },
+  {
+   "main": "The only people watching were like friends and family.",
+   "check": "Young, highly streamers.",
+   "agree": 0.0,
+   "ghost": true
+  }
+ ],
+ "lid_cases": [
+  {
+   "main": "She quit because her managers were actively pressuring her.",
+   "check": "",
+   "lid": "<|en|>",
+   "english": true,
+   "ghost": false
+  },
+  {
+   "main": "Suggested private photos of herself.",
+   "check": "suggested a result.",
+   "lid": "<|en|>",
+   "english": true,
+   "ghost": false
+  },
+  {
+   "main": "Okay, let me get the time. Let me get the time.",
+   "check": "",
+   "lid": "<|zh|>",
+   "english": false,
+   "ghost": true
+  },
+  {
+   "main": "The big screen is on.",
+   "check": "",
+   "lid": "<|zh|>",
+   "english": false,
+   "ghost": true
+  },
+  {
+   "main": "Wikipedia promising new world in vain.",
+   "check": "Social media process people.",
+   "lid": null,
+   "english": false,
+   "ghost": false
+  },
+  {
+   "main": "Figure that out.",
+   "check": "So figure that out.",
+   "lid": "<|zh|>",
+   "english": false,
+   "ghost": false
+  },
+  {
+   "main": "I was about to say something.",
+   "check": "",
+   "lid": "<|EN|>",
+   "english": true,
+   "ghost": false
+  },
+  {
+   "main": "Thank you for watching.",
+   "check": "",
+   "lid": "<|nospeech|>",
+   "english": false,
+   "ghost": true
+  }
+ ]
+}

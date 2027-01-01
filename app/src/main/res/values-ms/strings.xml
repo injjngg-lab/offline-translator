@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Penterjemah Luar Talian</string>
+    <string name="widget_description">Ketik untuk mula berbual, taip untuk terjemah, atau buka frasa</string>
+    <string name="tile_label">Mula terjemah</string>
+    <string name="process_text_label">Terjemah luar talian</string>
+    <string name="shortcut_listen">Mula perbualan</string>
+    <string name="shortcut_listen_long">Buka dan terus mendengar</string>
+    <string name="shortcut_type">Taip untuk terjemah</string>
+    <string name="shortcut_type_long">Taip atau tampal teks untuk terjemah</string>
+    <string name="shortcut_phrases">Frasa</string>
+    <string name="shortcut_phrases_long">Buka frasa tersimpan</string>
+    <string name="widget_listen">Mula berbual</string>
+    <string name="widget_type">Taip</string>
+    <string name="share_av_label">Terjemah audio/video</string>
+</resources>

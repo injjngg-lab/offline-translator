@@ -1,0 +1,61 @@
+{
+ "lang": "ja",
+ "total": 1132,
+ "hours": 2.16,
+ "voices": 16,
+ "voice_genders": {
+  "female": 16
+ },
+ "errors": {},
+ "corpora": {
+  "callhome_ja": {
+   "n": 232,
+   "minutes": 54.1,
+   "styles": {
+    "conversational": 232
+   },
+   "speakers": 77,
+   "genders": {
+    "?": 232
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "magichub_ja": {
+   "n": 500,
+   "minutes": 34.3,
+   "styles": {
+    "conversational": 500
+   },
+   "speakers": 13,
+   "genders": {
+    "female": 320,
+    "male": 180
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "anime_sfw": {
+   "n": 400,
+   "minutes": 41.1,
+   "styles": {
+    "spontaneous": 400
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 400
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "callhome_ja": "BrunoHays/callhome-telephony — CallHome：亲友之间的国际长途电话自由聊天（LDC，CC BY-NC-SA 转存）",
+  "magichub_ja": "MagicDataTech/Japanese_Spontaneous_Conversation_Training_Dataset — MagicData 日语自由对话（两人手机对聊，整段对话 + 时间戳转写，Apache-2.0）",
+  "anime_sfw": "joujiboi/japanese-anime-speech-v2 — 动画/游戏配音（仅 SFW 分割），情绪夸张的口语"
+ }
+}

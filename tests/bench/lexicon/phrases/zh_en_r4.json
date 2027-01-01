@@ -1,0 +1,39 @@
+{
+  "_说明": "第四轮：按第一套盲测集（现作调试集）的失败补。",
+  "concepts": [
+    {"id": "p_pin_down", "cat": "指令", "zh_gloss": "把你按在床上", "en_gloss": "pin (you) down",
+     "forms": {"zh": ["按在床上", "把你按在床上", "把我按在床上", "按住你", "按住我", "压在身下", "把你压在床上"], "en": ["pin you down", "pin me down", "pinned you down", "pinned me down", "hold me down", "hold you down"]},
+     "target": {"zh": "按在床上", "en": "pin you down"}},
+    {"id": "p_fuck_hard", "cat": "dirty talk", "zh_gloss": "狠狠地干", "en_gloss": "fuck (someone) hard",
+     "forms": {"zh": ["狠狠地干", "狠狠干", "狠狠地操", "狠狠操", "使劲干", "使劲操", "往死里干", "往死里操"], "en": ["fuck you hard", "fuck her hard", "fuck me hard", "pound you", "pound me", "rail you", "rail me"]},
+     "target": {"zh": "狠狠地操", "en": "fuck hard"}},
+    {"id": "p_whose", "cat": "称呼", "zh_gloss": "你是谁的（小骚货）", "en_gloss": "whose (little slut) are you",
+     "forms": {"zh": ["@是谁的小", "@你是谁的"], "en": ["@whose little", "@whose slut", "@whose bitch"]},
+     "target": {"zh": "你是谁的", "en": "whose"}},
+    {"id": "p_send_pic", "cat": "约会", "zh_gloss": "拍给我看", "en_gloss": "send me a pic",
+     "forms": {"zh": ["@拍给我", "@拍给我看", "@拍照给我", "@发张照片", "@拍张照片给我", "@发给我看"], "en": ["@send me a pic", "@send me a photo", "@send me a picture", "@send pics"]},
+     "target": {"zh": "拍给我看", "en": "send me a pic"}},
+    {"id": "p_fill_up", "cat": "dirty talk", "zh_gloss": "灌满、射满", "en_gloss": "fill (me) up",
+     "forms": {"zh": ["灌满", "射满", "灌满我", "射满我", "把你射满", "把你灌满"], "en": ["fill me up", "fill you up", "fill your pussy", "fill my pussy", "fill her up"]},
+     "target": {"zh": "射满", "en": "fill me up"}},
+    {"id": "p_thick", "cat": "反应", "zh_gloss": "好粗", "en_gloss": "so thick",
+     "forms": {"zh": ["@好粗", "@又粗又硬", "@太粗了", "@好粗啊"], "en": ["@so thick", "@thick cock", "@thick dick", "@so fucking thick"]},
+     "target": {"zh": "好粗", "en": "so thick"}},
+    {"id": "p_finger_in", "cat": "前戏", "zh_gloss": "手指伸进去", "en_gloss": "put a finger in",
+     "forms": {"zh": ["@手指伸进去", "@手指插进去", "@用手指弄", "@伸一根手指"], "en": ["@put a finger in", "@finger in", "@fingers in", "@two fingers"]},
+     "target": {"zh": "手指伸进去", "en": "finger in"}},
+    {"id": "p_slow_down", "cat": "指令", "zh_gloss": "慢点、轻点", "en_gloss": "slow down / be gentle",
+     "forms": {"zh": ["@慢点", "@慢一点", "@慢点慢点"], "en": ["@slow down", "@slower"]},
+     "target": {"zh": "慢点", "en": "slow down"}},
+    {"id": "p_so_close", "cat": "反应", "zh_gloss": "快到了（快高潮了）", "en_gloss": "I'm so close",
+     "forms": {"zh": ["@我快到了别停", "@快到了别停", "@要到了别停"], "en": ["@i'm so close", "@so close", "@so fucking close"]},
+     "target": {"zh": "快到了", "en": "so close"}}
+  ],
+  "add": {
+    "handjob": {"zh": ["帮我撸", "给我撸", "@撸一下", "@帮我撸一下", "用手帮我弄"]},
+    "cmd_touch_yourself": {"zh": ["摸自己", "想着我摸自己", "自慰给我看"]},
+    "dt_so_wet": {"zh": ["@水都流", "@流水了", "@出水了", "@流了一床"]},
+    "addr_good_girl": {"zh": ["@乖，", "@乖,", "@乖乖的", "@乖一点"]},
+    "addr_little_bitch": {"zh": ["@母狗就要", "@当我的母狗"]}
+  }
+}

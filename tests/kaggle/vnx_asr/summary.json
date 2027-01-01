@@ -1,0 +1,166 @@
+{
+ "base": {
+  "en_noise_model": {
+   "rows": 6878,
+   "rows_with_err": 2690,
+   "mean_wer": 0.1313,
+   "p_del": 0.0093,
+   "p_sub": 0.0501,
+   "p_split": 0.472,
+   "sub_types": 1106
+  },
+  "train": {
+   "rows": 12527,
+   "en-zh asr-syn-en": 554,
+   "en-zh ctx": 143,
+   "en-zh 普通": 2455,
+   "en-zh 普通 不相干前文": 451,
+   "ja-zh ctx": 145,
+   "ja-zh 普通": 37,
+   "ko-zh ctx": 145,
+   "ko-zh 普通": 37,
+   "vi-zh self": 600,
+   "vi-zh self 不相干前文": 116,
+   "vi-zh 普通": 154,
+   "vi-zh 普通 不相干前文": 24,
+   "zh-ar self": 596,
+   "zh-ar self 不相干前文": 107,
+   "zh-en asr-syn-zh": 269,
+   "zh-en ctx": 143,
+   "zh-en 普通": 2275,
+   "zh-en 普通 不相干前文": 456,
+   "zh-ja ctx": 145,
+   "zh-ja self": 596,
+   "zh-ja self 不相干前文": 105,
+   "zh-ja 普通": 37,
+   "zh-ko ctx": 145,
+   "zh-ko self": 596,
+   "zh-ko self 不相干前文": 118,
+   "zh-ko 普通": 37,
+   "zh-th self": 595,
+   "zh-th self 不相干前文": 113,
+   "zh-th 普通": 126,
+   "zh-th 普通 不相干前文": 26,
+   "zh-vi self": 995,
+   "zh-vi self 不相干前文": 186
+  },
+  "val": {
+   "rows": 615,
+   "en-zh asr-syn-en": 56,
+   "en-zh ctx-val": 19,
+   "en-zh natural": 48,
+   "en-zh xctx-val": 52,
+   "en-zh 普通": 102,
+   "ja-zh ctx-val": 19,
+   "ja-zh 普通": 5,
+   "ko-zh ctx-val": 19,
+   "ko-zh 普通": 5,
+   "vi-zh 普通": 42,
+   "zh-en asr-syn-zh": 11,
+   "zh-en ctx-val": 19,
+   "zh-en natural": 48,
+   "zh-en xctx-val": 28,
+   "zh-en 普通": 46,
+   "zh-ja ctx-val": 19,
+   "zh-ja 普通": 5,
+   "zh-ko ctx-val": 19,
+   "zh-ko 普通": 5,
+   "zh-th 普通": 48
+  },
+  "examples": [
+   [
+    "Hi, I'm checking in for United 857 to San Francisco, one bag to check.",
+    "Hi, And checking in for United 857 poster San Francisco, one bag to check."
+   ],
+   [
+    "Take your shirt off and hop up on the table, please.",
+    "Take your shirt if and hop up on the table. Please."
+   ],
+   [
+    "Work's crazy, and he's a handful. Hang on. Sit! Sit. Good boy! Stay.",
+    "Work' crazy, and he's to handful. Hang on. Sits! Sit. Good boy! Stay."
+   ],
+   [
+    "We need to go deeper on the pricing section. It's too thin.",
+    "We need to go deeper mon pricing section. It's too thin."
+   ],
+   [
+    "The tablet's easier. The cream helps the itching sooner. Some people use both.",
+    "The tablet's he's. The cream helps the itching sooner. Some people both."
+   ],
+   [
+    "Yes. There's a cream and a one-dose tablet. Have you had one before?",
+    "Yes. This a cream and the one- dose tablet. That you've had one before?"
+   ]
+  ]
+ },
+ "adult": {
+  "en_noise_model": {
+   "rows": 6878,
+   "rows_with_err": 2690,
+   "mean_wer": 0.1313,
+   "p_del": 0.0093,
+   "p_sub": 0.0501,
+   "p_split": 0.472,
+   "sub_types": 1106
+  },
+  "train": {
+   "rows": 13740,
+   "en-zh asr-real": 899,
+   "en-zh asr-syn-en": 818,
+   "en-zh 成人": 1168,
+   "en-zh 普通": 2419,
+   "vi-zh self": 2500,
+   "vi-zh 成人": 264,
+   "vi-zh 普通": 154,
+   "zh-en asr-syn-zh": 411,
+   "zh-en 成人": 851,
+   "zh-en 普通": 2239,
+   "zh-th self": 1610,
+   "zh-th 成人": 281,
+   "zh-th 普通": 126
+  },
+  "val": {
+   "rows": 745,
+   "en-zh asr-real": 101,
+   "en-zh asr-syn-en": 96,
+   "en-zh natural": 48,
+   "en-zh 成人": 112,
+   "en-zh 普通": 97,
+   "vi-zh 成人": 43,
+   "vi-zh 普通": 21,
+   "zh-en asr-syn-zh": 24,
+   "zh-en natural": 48,
+   "zh-en 成人": 38,
+   "zh-en 普通": 41,
+   "zh-th 成人": 28,
+   "zh-th 普通": 48
+  },
+  "examples": [
+   [
+    "Oh god, yes. Use your tongue, right on my clit.",
+    "O god. Yes. Use your tongue, right on a clit."
+   ],
+   [
+    "Ms. Carter, could you step into my office and close the door?",
+    "Ms. Carter, can you step in my office and of door?"
+   ],
+   [
+    "Then let's go. I'm gonna go down on you before your coat's even off.",
+    "Then let's go. I'm gonna go down on you before you coat's off."
+   ],
+   [
+    "Anything? Then come around this desk and get on your knees.",
+    "Anything? Then come around this desk and meet on your knees."
+   ],
+   [
+    "Okay, on your back. Feet flat on the floor, knees bent.",
+    "Okay. On you back. Beat fat on the floor. Knees bent."
+   ],
+   [
+    "Get down there and lick my pussy till I come.",
+    "Own there and lick my pussy till I come."
+   ]
+  ]
+ }
+}

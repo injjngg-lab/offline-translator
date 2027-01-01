@@ -1,0 +1,27 @@
+name: 整链路测试：真实噪声/背景声库
+# DEMAND、CHiME-3、ESC-50、MUSAN、公开音乐 → 6 类场景噪声（16 kHz flac）→ release speech-e2e 的 noise-bank.tar.gz
+on:
+  push:
+    branches: [ claude/project-thread-1ma9h8 ]
+    paths: [ '.github/workflows/speech-e2e-noise.yml', 'tests/speech_e2e/noise_bank.py' ]
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          pip install -q pyarrow numpy soundfile
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: python3 tests/speech_e2e/noise_bank.py --out noise --cache nb-cache
+      - run: |
+          cat noise/stats.md >> "$GITHUB_STEP_SUMMARY"
+          tar czf noise-bank.tar.gz noise; ls -lh noise-bank.tar.gz
+          for i in 1 2 3 4; do gh release upload $REL noise-bank.tar.gz noise/stats.md -R ${{ github.repository }} --clobber && break; sleep 20; done

@@ -1,0 +1,28 @@
+{
+ "lang": "it",
+ "total": 905,
+ "hours": 0.57,
+ "voices": 0,
+ "voice_genders": {},
+ "errors": {},
+ "corpora": {
+  "yodas_it": {
+   "n": 905,
+   "minutes": 34.5,
+   "styles": {
+    "spontaneous": 905
+   },
+   "speakers": 33,
+   "genders": {
+    "?": 905
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "yodas_it": "espnet/yodas3.1 — YODAS3.1 意大利语 YouTube 视频口语（弱参考，KIParla 音频没申请到前顶上）"
+ }
+}

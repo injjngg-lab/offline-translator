@@ -1,0 +1,29 @@
+{
+  "_comment": "现状总表（status_table.py）用哪份整链路测试当“现用”。不点名时自动取句数够的最新一份；最新那份不是 App 现用配置（比如是试验、或还在用旧模型）时，在 pin 里点名标签，在 why 里写一句原因。",
+  "pin": {
+    "zh": {
+      "standard": "d035l-xm-big"
+    }
+  },
+  "paused": [
+    "ar"
+  ],
+  "mt_note": "注意：这套测试翻译一步用的是混元 1.8B，不是快速档平时用的小模型（第七轮排查 N1）；测试改成和 App 一致后删掉这句。",
+  "why": {
+    "zh/standard": "快速档普通话现用小米模型（D-035L）；之后两份切段对比测试识别用的还是旧的 SenseVoice。"
+  },
+  "clear_corpora": [
+    "fleurs",
+    "covost_en_zh",
+    "covost_zh_en",
+    "commonvoice",
+    "jsut_jvs_cv",
+    "vivos",
+    "gowajee",
+    "zeroth",
+    "shunya_lo",
+    "csfleurs_hineng",
+    "shrutilipi"
+  ],
+  "_clear_comment": "clear_corpora：照着稿子清楚朗读的真人语料（fetch_real.py 里语体标 read 的）。总表把安静条件拆成“清楚朗读”和“自由聊天和口音”（其余：开会、电话、聚餐、访谈、口音、专业问诊等）两栏，免得一个平均数看不出差别。新加朗读语料要补进来。"
+}

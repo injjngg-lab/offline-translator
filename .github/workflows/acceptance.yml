@@ -1,0 +1,45 @@
+name: 验收门禁清单
+
+# 秒级、不需要模型：按改动算出这次交付必须过的门禁（写进运行摘要，贴进 PR 用），
+# 检查 Python 对照实现与 Kotlin 是否只改了一边、词表副本是否一致，并回放历史返工案例。
+on:
+  pull_request:
+  push:
+    branches: [ claude/project-thread-v3ymza ]
+  workflow_dispatch:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: 这次交付必须过的门禁
+        run: |
+          base="origin/${{ github.base_ref || 'claude/project-thread-v3ymza' }}"
+          [ "${{ github.event_name }}" = push ] && base="${{ github.event.before }}"
+          git cat-file -e "$base" 2>/dev/null || base=HEAD~1
+          python3 tests/acceptance/check_gates.py --base="$base" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 回放历史返工案例（同类改动必须触发对应门禁）
+        run: python3 tests/acceptance/test_rework_replay.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 界面语言检查（七语译文齐全、占位符一致、界面代码没有漏包的中文，R57）
+        run: python3 tests/acceptance/i18n_check.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: 各语言解耦检查（公共代码里按语言写死的分支只许变少；同一模型不许存两份，docs/lang/README.md）
+        run: python3 tests/acceptance/lang_coupling.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: 现状总表是最新的（各语言现在的识别、翻译、速度，从测试记录自动汇总）
+        run: python3 tests/acceptance/status_table.py --check || { echo "::error::docs/acceptance/status.md 不是最新的：跑 python3 tests/acceptance/status_table.py 后一起提交"; exit 1; }
+      - name: 诊断包打分表的小测试
+        run: python3 tests/tools/test_diag_score.py
+      - name: 日常句探针（成人词表不能把日常句当成成人话）
+        run: python3 tests/bench/test_everyday_probe.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 对话入口模拟（亲密对话进入成人语境的比例不许降；纯普通对话误判必须 0）
+        run: python3 tests/bench/dialogue_entry.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: App 单测期望值是最新的（入口判断）
+        run: |
+          python3 tests/bench/gen_dialogue_entry_expected.py
+          git diff --exit-code --stat -- app/src/test/resources/dialogue_entry_expected.json || { echo "::error::dialogue_entry_expected.json 不是最新的：改了打分模型、词表、入口规则或测试台词后要重新跑 tests/bench/gen_dialogue_entry_expected.py 并提交"; exit 1; }
+      - name: 识别后处理不误改（N1：本来就对的中英文句子两千多句，纠错不许改；G-asrfix）
+        run: |
+          pip install -q numpy jieba pypinyin 2>/dev/null || true
+          python3 tests/asr_correct/nochange.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}

@@ -1,0 +1,13 @@
+# D-021 成人 VoxNexus 微调：正式（8 轮，每轮末评验证集留最好的一轮，上限 1.5 小时）
+mode=run
+script=tests/kaggle/ft_vnx_mt.py
+slug=ot-vnx-adult
+tag=vnxadult-r1
+wait=150
+datasets=
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/5a61bf18df806dd581fd79e8688254aab6983cc5/tests/kaggle/vnx", "epochs": 8, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 1.5}
+# D-023 第二版 vnxadult-r2：语料加字幕普通句回放各方向 2500（防中→英普通句退步、我爸→daddy 外溢）+ 地名句 890（防故宫→Forb City）。
+# 数据 1.47 万行（第一版约 4 倍），轮数降到 4、上限 2.5 小时；每轮末评验证集留最好的一轮。
+tag=vnxadult-r2
+wait=200
+args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/fdfe5403e0471baac235d110431b0bac6c0f3b8e/tests/kaggle/vnx", "epochs": 4, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 2.5}

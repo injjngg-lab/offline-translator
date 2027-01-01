@@ -1,0 +1,376 @@
+== fr Tatoeba: 300000 句, 判成人 995 = 0.332%
+   114 'plus fort' [harder] Tom est le plus fort. | À force de subir des coups de pressions, tu finis par t'endurcir le mental et tu deviens encore plus fort. | Aujourd'hui, il est tombé sur plus fort que lui.
+    70 'n arrête pas' [dont_stop] Elle n'arrête pas de ronger ses ongles. | Il n'arrête pas d'être arrogant, surtout si tu le flattes. | Tom n’arrête pas de péter !
+    61 'chatte' [pussy] Elle m'a montré sa chatte pendant qu'il regardait ailleurs. | Versez-y du lait pour la chatte. | Votre chatte est grosse.
+    46 'conneries' [fr:new_bullshit] Ils n'apprennent jamais, ils refont toujours les mêmes conneries. | Dan disait des conneries. | J'ai fait beaucoup de conneries étant jeune.
+    44 'nique' [fuck] On pourrait faire un pique-nique au parc cet après-midi. | Fixons la date pour le pique-nique ! | Il n'y avait pas beaucoup de garçons au pique-nique.
+    35 'foutu' [fr:new_fucked_up] Tu m'as foutu la trouille. | Il m'a foutu sur la gueule. | Je ne pense pas que ces foutues piles soient dans ce foutu tiroir.
+    27 'couilles' [balls] Je m’en bats les couilles. | Tu me casses les couilles. | Il s'est gratté les couilles.
+    23 'à genoux' [on_knees] Un lépreux vint à lui; et, se jetant à genoux, il lui dit d’un ton suppliant: Si tu le veux, tu peux me rendre | Alors, il est tombé à genoux et a embrassé son pied. | Marie est à genoux.
+    22 'bite' [penis_vulgar] « Hier on a dessiné une grosse bite sur la voiture de Clara, tu aurais vu la gueule qu'elle a faite ! » « Amis | Montre-moi ta bite. | Suce ma bite.
+    21 'mets la' [p_put_it_in] Mets la bouilloire en marche, s'il te plait ! | Mets-la dedans. | Dès que je mets la main dessus, je te l'apporte à ton domicile.
+    18 'la cuillère' [spooning] La cuillère est tordue. | Tom mange le riz à la cuillère ; Marion, en revanche, préfère les baguettes. | Je place toujours la cuillère à droite de l'assiette.
+    18 'encule' [anal_sex] J’encule les Allemands. | J'encule la police ! | Je t'encule.
+    17 'mouiller' [wet] Les trois chats de la maison, l’un derrière l’autre, filaient dans la cour, le long du mur, en prenant des pré | Personne ne peut traverser une rivière sans se mouiller. | J'ai traversé la rivière sans me mouiller.
+    17 'faire l amour' [make_love] Je veux faire l'amour avec elle. | Parler d'amour, c'est faire l'amour. | Je veux faire l'amour avec toi.
+    17 'couché avec' [sleep_with] Je me suis couché avec lui. | Tu n'as jamais couché avec une femme ? | J’ai couché avec un noir.
+    16 'gland' [glans] Elle n'a pas senti le gland de chêne. | Va-t-elle cracher le gland de chêne ? | Porc affamé rêve de gland.
+    16 'connerie' [fr:new_bullshit] Si la connerie se mesurait, il servirait de mètre-étalon. | Un principe fondamental de la connerie, c'est qu'elle n'est pas universelle. Elle ne peut être décelée que par | T'as pas fait une connerie en achetant une voiture britannique ?
+    16 'coucher avec' [sleep_with] Je voudrais coucher avec toi. | Je veux coucher avec toi. | Je ne suis pas du genre à coucher avec le premier venu.
+    13 'sperme' [semen] Je vous remplirai avec mon sperme. | Je te remplirai avec mon sperme. | Je bois du sperme.
+    13 'baise' [fuck] On baise ? | La procrastination est comme la masturbation : c'est marrant jusqu'à ce qu'on prenne conscience qu'on se baise | Pour l'amour du chevalier, baise la dame l'écuyer.
+    13 'fait l amour' [make_love] Vous avez fait l'amour, tous les deux ? | J’ai fait l'amour il y a 2 jours. | Ils ont fait l'amour la nuit dernière.
+    12 'lécher' [lick] La vie, c'est comme de lécher du miel sur un cactus. | Retire les fouets du mixeur avant de les lécher. | Le chat est en train de se lécher.
+    10 'gémir' [moan] Gémir, pleurer, prier est également lâche. Fais énergiquement ta longue et lourde tâche Dans la voie où le Sor | Il est allongé là à gémir alors que tout va bien. | J'en ai ras le bol de t'entendre gémir.
+    10 'niquer' [fuck] Va niquer ta mère. | Si demain le temps est beau, nous irons pique-niquer. | Ne pas niquer !
+    10 'enculer' [anal_sex] Va te faire enculer, sale fils de pute ! | Va te faire enculer ! | Va te faire enculer.
+    10 'rien à foutre' [fr:new_dont_give_fuck] Rien à foutre ! | Je n'en ai rien à foutre. | Elle n'en a rien à foutre de toi.
+    10 'sucer' [suck] J'ai envie de te sucer. | Elle ne sait pas sucer. | Si t'arrêtais de sucer, tu sossoterais moins.
+     8 'testicules' [balls] Si tu veux arrêter un homme sur place, colle-lui un coup de pied dans les testicules. | L’avenir de la France repose dans mes testicules. | Il a un cancer des testicules.
+     8 'ma chienne' [addr_little_bitch] Ma chienne a été opérée. | J'ai dépensé cinquante dollars pour faire stériliser ma chienne. | Ma chienne rêve d'une chatte.
+     6 'soumise' [sub] La côte espagnole est soumise à une urbanisation extrêmement intensive. | Elle s'est soumise à un test de grossesse. | « Teucer, je m'en souviens, banni de son pays, dans Chypre, alors soumise à notre obéissance, vint de Bélus mo
+     6 'mouille' [pussy_juice] L'eau, ça mouille. | Elle mouille. | Souffle le vent où il voudra, quand il pleut cela mouille toujours.
+     6 'érection' [erection] Maman, j’ai une érection. | Il est en érection. | Voilà une bien belle érection.
+     6 'ligoté' [bondage] Lorsqu'il a repris ses esprits, il était ligoté à une chaise dans la cave. | J'ai ligoté Tom. | Il est ligoté.
+     6 'orgasme' [orgasm] J'aimais rester longtemps en elle bien après l'orgasme. | Elle simulait son orgasme. | Oh oui, vas-y enfonce-moi la bien, et remets-là, c'est trop bon, tu vas me faire atteindre l'orgasme.
+     6 'gémissait' [moan] Le pauvre lapin, terrifié, gémissait entre les mains de son maître. | Tom gémissait. | Le blessé gémissait de douleur.
+     5 'obscènes' [fr:new_obscene] Tom aime raconter des blagues obscènes. | Ses remarques obscènes seront expurgées de l'enregistrement. | En entendant les insultes obscènes que Tom lui adressait, Marie n’en croyait pas ses oreilles.
+     5 'fessée' [spanking] Donne-moi une bonne fessée ! | Le père a administré une fessée à son fils. | Donnez-moi la fessée !
+     5 'je jouis' [ko_gonna_shoot] Je jouis sur tes jouets. | Je jouis en toi. | Je jouis d'une bonne réputation.
+     5 'obscène' [fr:new_obscene] Le fond de chaque cerveau contient quelque chose d'obscène. | Tu es obscène. | Tom a publié une photo obscène de lui-même sur les réseaux sociaux.
+     5 'masturber' [masturbate] Il y a quelques jours, je me refais une bonne branlette ; survient ma sœur qui m'appelle pervers. Deux jours p | Tom a été surpris par sa mère en train de se masturber. | Aidez-moi à me masturber.
+     5 'se faire prendre' [fr:new_fr_get_fucked] On a failli se faire prendre plusieurs fois. | Le voleur est certain de se faire prendre, au bout du compte. | Tom a failli se faire prendre.
+     4 'orgie' [orgy] Aussi cette bande effrénée s'abandonnait-elle, sans contrainte, aux plaisirs d'une folle orgie. Pierre, qui se | Si vous êtes invité à votre première orgie, n'apparaissez simplement pas nue. | Si vous êtes invité à votre première orgie, n'apparaissez simplement pas nu.
+     4 'gémissements' [moan] Je n'en ai que faire de tes jérémiades, tu peux toujours continuer à te plaindre, je ne donnerai plus suite et | Anza, ce sont les gémissements que certains entendent la nuit, dans des maisons où des personnes auraient été  | On pouvait entendre quelques gémissements indistincts depuis le siège arrière.
+     4 'gémit' [moan] Le chat gémit quand il a faim. | Ne dis pas tes peines à autrui ; l'épervier et le vautour s'abattent sur le blessé qui gémit. | Chacun gémit.
+     4 'gros seins' [big_tits] Elle a des gros seins. | Des gros seins pour des japonais sont des petits seins pour des russes. | Cette blonde aux gros seins est bête comme ses pieds.
+     4 'relations sexuelles' [sex] Certaines personnes considèrent que les relations sexuelles avant le mariage sont inconvenantes. | Pendant le ramadan, les musulmans doivent s'abstenir de manger, de boire et d'avoir des relations sexuelles pe | Selon une étude réalisée par l'institut GFK, le pourcentage de jeunes ayant des relations sexuelles non-protég
+     4 'grosse queue' [big_dick] Tom a une grosse queue. | Les hommes Scorpions savent habilement utiliser leur grosse queue venimeuse. | C'est la première fois que je voyais une aussi grosse queue.
+     4 'masturbation' [masturbate] La procrastination est comme la masturbation : c'est marrant jusqu'à ce qu'on prenne conscience qu'on se baise | Si la masturbation était un crime, l'humanité toute entière serait dans le couloir de la mort. | Dans de nombreuses religions, la masturbation est considérée comme un péché et un acte impur.
+     4 'dominant' [dom] Les Strophades ( la Grèce ainsi nomma ces îles ) / aux nochers rassurés présentent leurs asiles ; / et, de loi | Les rocs phéaciens ont fui dans les nuages. / De l'Épire déjà nous côtoyons les bords ; / la ville de Chaon no | Le groupe ethnique dominant en Afghanistan est celui des Pachtouns, devant les Tadjiks, les Ouzbeks, les Hazar
+     4 'gémissement' [moan] Le vent avait fait tourner une vieille girouette rouillée, dont les cris ressemblèrent à un gémissement poussé | Je sais que tu entendras mon chant amer, ce gémissement d'un cœur plaintif. | C'est la manière dont le monde prend fin : pas dans un éclat mais dans un gémissement.
+     4 'bites' [penis_vulgar] Je n'aime pas utiliser des godes, je préfère les vraies bites. | Il n'y a que de petites gens en notre siècle ; personne de couillu, rien que des petites bites. | Elle suce des bites.
+     4 'couche avec' [sleep_with] Couche avec moi. | Quand je couche avec elle, j'ai l'impression de me taper une étoile de mer. | Je me couche avec le soleil.
+     4 'roubignoles' [balls] Elle m'a collé un coup de pied dans les roubignoles. | Il m'a collé un coup de pied dans les roubignoles. | Elle lui a donné un coup de pied dans les roubignoles.
+     4 'je bande' [dt_im_hard] Je bande tellement fort que j'en ai mal. | Je bande pour elle. | Je bande à en crever.
+     3 'nichons' [tits] Elle a d'énormes nichons. | Elle a de gros nichons. | Ça ne dérangeait pas Tom que Marie ait de petits nichons.
+     3 'versatile' [fr:new_vers] Elle est versatile comme un caméléon. | Le Daghestan a une histoire versatile. | Le gilet est une pièce versatile qui peut ajouter une touche de sophistication à une tenue simple.
+     3 'branlette' [handjob] Une Espagnole me fait une branlette espagnole. | Il y a quelques jours, je me refais une bonne branlette ; survient ma sœur qui m'appelle pervers. Deux jours p | Marie fait une branlette espagnole à Tom.
+     3 'petite queue' [small_dick] L'ours a une petite queue. | Les lapins ont de longues oreilles et une petite queue. | L'éléphant a une petite queue.
+     3 'sodomiser' [anal_sex] Tom demanda à Marie de le sodomiser avec un godemichet. | J'ai envie de te sodomiser. | Tom a demandé à Marie de le sodomiser avec un gode-ceinture.
+     3 'chaudasse' [slutty] Cette fille est une vraie chaudasse. | Elle drague tout le monde, c'est une chaudasse. | Ouah, Marie c'est une chaudasse.
+     3 'testicule' [balls] Je me suis tordu un testicule. | Mon hamster a un testicule enflé. | Il n'a qu'un testicule.
+     3 'se masturber' [masturbate] Il y a quelques jours, je me refais une bonne branlette ; survient ma sœur qui m'appelle pervers. Deux jours p | Tom a été surpris par sa mère en train de se masturber. | Faire des maths, c'est la seule façon socialement acceptable de se masturber en public.
+     3 'bander' [get_hard] Je me suis mis à bander. | En l'espace de huit jours, viennent de s'éteindre, coup sur coup, le dernier rhinocéros du Vietnam et le derni | Je n'arrive plus à bander.
+     3 'foutaises' [fr:new_bullshit] Foutaises ! | Foutaises, ce que tu dis là ne rime à rien. | Foutaises !
+     3 'j ai la gaule' [get_hard] Ce matin, j'ai la gaule chevelue. | J’ai la gaule. | J’ai la gaule en Armorique.
+     3 'rien à branler' [fr:new_dont_give_fuck] Je n’en ai rien à branler. | J'en ai rien à branler de ce que tu dis ! | Il n'en a rien à branler.
+     3 'passer la nuit avec' [sleep_with] Tu peux passer la nuit avec nous. | Je n'en peux plus d'attendre de passer la nuit avec elle. | Qui va passer la nuit avec moi aujourd'hui ?
+     3 'couches avec' [sleep_with] Tu couches avec elle, hein ? | Est-ce que tu couches avec elle ? | Tu couches avec lui, n'est-ce pas ?
+     3 'burnes' [balls] Ne me casse pas les burnes ! | Ça me casse les burnes. | Ça me casse vraiment les burnes.
+     3 'avoir des rapports' [sex] L'officier prussien désire coucher avec Boule de Suif, mais elle refuse d'avoir des rapports avec lui, et les  | Tom ne voulait pas avoir des rapports intimes avec Marie avant leur mariage. | Avoir des rapports sexuels stimule l'afflux de sang vers le vagin et le maintient en bonne santé.
+     3 'couchent avec' [sleep_with] Les hommes parlent aux femmes pour pouvoir coucher avec elles ; les femmes couchent avec les hommes pour pouvo | Les hommes parlent aux femmes pour pouvoir coucher avec elles, les femmes couchent avec les hommes pour pouvoi | Heureux sont ceux qui se couchent avec musique solennelle.
+     3 'cunnilingus' [cunnilingus] J'ai envie de te faire un cunnilingus. | Je ne te ferai pas de cunnilingus avant que tu ne prennes une douche. | Tom m'a fait un cunnilingus.
+     3 'niques' [fuck] J'apprécie les pique-niques. | J'aime bien les pique-niques. | Nous adorons les pique-niques.
+     2 'voluptueuse' [fr:new_curvy] La femme mariée la plus chaste peut être aussi la plus voluptueuse. | Les voyages spirituels sont les plus beaux car ils permettent de dépasser les limites spatio-temporelles dans 
+     2 'je m en bats les couilles' [fr:new_dont_give_fuck] Je m’en bats les couilles. | Je m'en bats les couilles !
+     2 'm en bats les couilles' [fr:new_dont_give_fuck] Je m’en bats les couilles. | Je m'en bats les couilles !
+     2 'clitoris' [clit] Je n'arrive pas à trouver le clitoris de ma copine. | Toi et Freud, vous souffrez vraiment d'un manque de clitoris !
+     2 'branlette espagnole' [titjob] Une Espagnole me fait une branlette espagnole. | Marie fait une branlette espagnole à Tom.
+     2 'couchait avec' [sleep_with] Il couchait avec sa prof. | Sans que Tom le sache, Marie couchait avec le laitier.
+     2 'grosse bite' [big_dick] « Hier on a dessiné une grosse bite sur la voiture de Clara, tu aurais vu la gueule qu'elle a faite ! » « Amis | J’ai une grosse bite.
+     2 's envoyer en l air' [sex] On a passé la journée à s'envoyer en l'air. | Peut-on dire qu'il est facile de s'envoyer en l'air au Japon ?
+     2 'relation sexuelle' [sex] Dans une relation sexuelle, tromper quelqu'un consiste à avoir une relation sexuelle avec quelqu'un d'autre. | Ils viennent d'avoir une relation sexuelle.
+     2 'sodomie' [anal_sex] La sodomie est-elle illégale dans ton pays ? | Le seul truc vraiment excitant, dans la sodomie, c'est l'interdit.
+     2 'bien roulée' [fr:new_curvy] Tu ne trouves pas que Marie est bien roulée ? | Elle est bien roulée, cette gonzesse !
+     2 'couchée avec' [sleep_with] Je me suis couchée avec une serviette posée sur mon visage. | Je me suis couchée avec mes vêtements.
+     2 'c est un bon coup' [fr:new_good_in_bed] En plus de faire de bonnes phrases, c'est un bon coup. | C'est un bon coup et, en plus, elle fait des phrases.
+     2 'fellation' [blowjob] J'ai envie de te faire une fellation. | Je ne te ferai pas de fellation avant que tu ne prennes une douche.
+     2 'éducation sexuelle' [fr:new_sex_ed] Bruno faisait des recherches sur l'éducation sexuelle. | Je pense que l'inclusion de l'éducation sexuelle dans les écoles est un grand pas en avant.
+     2 'je m en branle' [fr:new_dont_give_fuck] Je m’en branle. | Je m'en branle.
+     2 'point g' [g_spot] Comment puis-je trouver mon point G ? | T'arrives déjà pas à trouver ton point G, tu vas pas m'emmerder avec un pauvre point d'exclamation !
+     2 'masturbe' [masturbate] Je me masturbe. | Tom se masturbe.
+     2 'tu te branles' [jerk_off] Tu te branles. | Tu te branles souvent ?
+     2 'grosse poitrine' [big_tits] Marie a une grosse poitrine. | Elle a une grosse poitrine.
+     2 'dominante' [dom] La race humaine est dominante sur la Terre. | Langue dominante - Langue dominée. Langues d’égale dignité. Selon que l’on adhère à l’une ou l’autre perspecti
+     2 'bitte' [penis_vulgar] - À quoi penses-tu en entendant le mot « bit(t)e » ? - Eh bien, à une bitte d'amarrage, bien sûr, mais je pens | J'ai une grosse bitte !
+     2 'éjaculé' [ejaculate] Dan n'a même pas éjaculé. | Il a éjaculé.
+     2 'soumises' [sub] Femmes, soyez soumises à vos maris, comme au Seigneur; car le mari est le chef de la femme, comme Christ est l | Mes contributions sont soumises au droit d’auteur.
+     2 'agression sexuelle' [fr:new_sexual_assault] « Ce n'était pas du stupre, mais une agression sexuelle. » « C'est quoi, la différence ? » « Je ne sais pas. » | Le furtivage désigne le retrait non consenti du préservatif lors d'une activité sexuelle. C'est une forme d'ag
+     2 'je veux te sucer' [ko_suck_cock] Je veux te sucer la bite. | Je veux te sucer.
+     2 'sodomisé' [anal_sex] Les journaux à scandale prétendent que le concombre tueur aurait sodomisé la vache folle. | J’ai sodomisé un chat.
+     2 'suce moi' [p_suck_my_dick] Suce-moi la bite ! | Suce-moi !
+     2 'atteindre l orgasme' [orgasm] Oh oui, vas-y enfonce-moi la bien, et remets-là, c'est trop bon, tu vas me faire atteindre l'orgasme. | Il nous a avoué récemment sur « France Culture » que nombre de ses jeunes patientes utilisent plus volontiers 
+     2 'me masturber' [masturbate] Aidez-moi à me masturber. | Aide-moi à me masturber.
+     2 'j en ai rien à foutre' [fr:new_dont_give_fuck] J'en ai rien à foutre ! | J'en ai rien à foutre.
+     2 'petite salope' [addr_little_slut] Je vais te faire hurler de plaisir toute la nuit, petite salope que tu es. | Tu n'étais qu'une petite allumeuse au final, petite salope.
+     2 'plan cul' [hookup] Je suis avec mon plan cul. | Passons au plan cul.
+     2 'chatte mouillée' [wet] Son pénis a pénétré ma chatte mouillée. | Sa bite pénétra ma chatte mouillée.
+     2 'couché ensemble' [sex] Tom et Mary ont couché ensemble depuis la nuit où ils se sont rencontrés. | Vous avez couché ensemble, tous les deux ?
+     2 'gode ceinture' [fr:new_strapon] Tom a demandé à Marie de le sodomiser avec un gode-ceinture. | Helen a supplié Ann de la baiser avec le gode ceinture.
+     2 'éjacule' [ejaculate] N’éjacule pas dans mes chaussettes. | J’éjacule dans des chaussettes.
+     2 'baises' [fuck] Je veux que tu me baises même si ça fait mal. | Pendant qu'on fait des pieds et des mains pour impressionner les gonzesses, elles ne pensent qu'à s'impression
+     2 'dominateur' [dom] Tom peut être un homme dominateur, mais il est toujours prêt à aider autrui. | Tom est mon dominateur.
+     2 'rapports sexuels' [sex] Avoir des rapports sexuels stimule l'afflux de sang vers le vagin et le maintient en bonne santé. | La pratique de rapports sexuels non protégés est dangereuse.
+     2 'petite bite' [small_dick] J’ai une petite bite. | J’ai une toute petite bite.
+     2 'éjaculation' [ejaculate] Cependant, il semble que juste parce que c'est 'un jour à faible risque' ne signifie pas que vous ne tomberez  | Il n'y a rien qui ne gâche plus la vie que l'éjaculation précoce.
+     1 'j ai la trique' [get_hard] J’ai la trique.
+     1 'pénétration' [penetrate] Les radars à pénétration de glace révèlent la structure des calottes polaires martiennes.
+     1 'étranglement' [choking] Le soldat israélien a traîné le garçon palestinien avec une prise d'étranglement.
+     1 'chevaucher' [ride] Est-ce que je peux chevaucher ce cheval un moment ?
+     1 'je vais jouir' [ko_gonna_shoot] Je vais jouir.
+     1 'cunni' [cunnilingus] Je veux te faire un cunni.
+     1 'faire un cunni' [cunnilingus] Je veux te faire un cunni.
+     1 'mets la dedans' [p_put_it_in] Mets-la dedans.
+     1 'gros zob' [big_dick] J’ai un gros zob.
+     1 'zob' [penis_vulgar] J’ai un gros zob.
+     1 'en chaleur' [horny] Ta chienne est-elle en chaleur ?
+     1 'lèche moi' [lick] Lèche-moi le cul !
+     1 'micropénis' [small_dick] Il semble que l'influenceur misogyne ait un micropénis.
+     1 's est fait sauter' [fr:new_fr_get_fucked] Tom s'est fait sauter la cervelle.
+     1 'sans soutien gorge' [fr:new_no_bra] Elle portait un chemisier léger sans soutien-gorge.
+     1 'enfonce la' [p_put_it_in] Enfonce la porte !
+     1 'tu me fais mouiller' [wet] Tu me fais mouiller.
+     1 'jambes écartées' [spread_legs] Il était debout avec les jambes écartées.
+     1 'se bécoter' [fr:new_romen] On a commencé à se bécoter.
+     1 'faire une fellation' [blowjob] J'ai envie de te faire une fellation.
+     1 'j ai envie de te sucer' [ko_suck_cock] J'ai envie de te sucer.
+     1 'suce ma bite' [p_suck_my_dick] Suce ma bite.
+     1 'suce ma queue' [p_suck_my_dick] Suce ma queue.
+     1 'je me masturbe' [masturbate] Je me masturbe.
+     1 'seins énormes' [big_tits] Elle a des seins énormes.
+     1 'kamasutra' [fr:new_kamasutra] Quoi qu'il en soit, les expressions du genre "Les musulmans aiment Jésus et Moïse,... et vice versa" sont des 
+     1 'je vais éjaculer' [ko_gonna_shoot] Je vais éjaculer dans tes entrailles.
+     1 'éjaculer' [ejaculate] Je vais éjaculer dans tes entrailles.
+     1 'attache moi' [bondage] Attache-moi.
+     1 'fait des avances' [fr:new_proposition] Elle lui a fait des avances, un sourire aux lèvres.
+     1 'coup rapide' [quickie] Sami et Layla ont eu un petit coup rapide.
+     1 'petit coup rapide' [quickie] Sami et Layla ont eu un petit coup rapide.
+     1 'j ai envie de toi' [fr:new_horny_for_you] J’ai envie de toi.
+     1 'bondage' [bondage] Enrico portait un tenue de bondage.
+     1 'tiré un coup' [quickie] Sami et Layla ont tiré un coup.
+     1 'sucer la bite' [suck] Je veux te sucer la bite.
+     1 'andromaque' [cowgirl] Cependant, à son tour, Andromaque pensive / prépare ses adieux ; sa tendresse attentive / aux présents d'Hélén
+     1 'j en ai rien à branler' [fr:new_dont_give_fuck] J'en ai rien à branler de ce que tu dis !
+     1 'branlé' [jerk_off] J'ai rien branlé de la journée.
+     1 'je me branle' [jerk_off] Je me branle devant mon ordinateur.
+     1 'baisent' [fuck] Nombreux sont ceux qui baisent la main qu'ils souhaitent trancher.
+     1 'jouir en moi' [creampie] Tu viens de jouir en moi ?
+     1 'bien monté' [big_dick] A mon arrivée, l'eau était déjà bien monté, et l'eau avait déjà bien grimpée, et le niveau d'eau était déjà bi
+     1 'écarte les' [cmd_spread_legs] Écarte les cuisses.
+     1 'écarte les cuisses' [spread_legs] Écarte les cuisses.
+     1 'bdsm' [bdsm] Elle aime le BDSM.
+     1 'foufoune' [pussy] Ta coupe de foufoune, c'est plutôt paillasson que ticket de métro. T'as pris un ticket de métro allemand comme
+     1 'accro au sexe' [fr:new_sex_addiction] Yanni était accro au sexe.
+     1 'orgasmes' [orgasm] Je n'envie que la longévité et les orgasmes multiples.
+     1 'petite cochonne' [addr_little_slut] Tu es vraiment une bonne petite cochonne.
+     1 'taille une pipe' [blowjob] Elle me taille une pipe.
+     1 'baisais' [fuck] Je baisais quelquefois mes espèces ; je les contemplais avec un ravissement qui ne peut être compris que par l
+     1 'bien membré' [big_dick] Il est bien membré.
+     1 'rapport oral' [fr:new_oral_sex] Elle rendit un rapport oral à son patron.
+     1 'touche pipi' [fr:new_fr_touche_pipi] Ils jouent à touche-pipi.
+     1 'gigolo' [fr:new_gigolo] C'est un gigolo.
+     1 'baisez' [fuck] Baisez bien.
+     1 'addiction sexuelle' [fr:new_sex_addiction] Quand Sami a épousé Layla, il pensait qu'il pouvait laisser derrière lui son addiction sexuelle.
+     1 'chevauche' [ride] Je chevauche encore en arrière sur l'âne de mon grand-père.
+     1 'envoyés en l air' [sex] On s'est envoyés en l'air toute la nuit.
+     1 'petites bites' [small_dick] Il n'y a que de petites gens en notre siècle ; personne de couillu, rien que des petites bites.
+     1 'doggy' [doggy] Je peux avoir un doggy bag ?
+     1 'soirées libertines' [orgy] Il a admis avoir participé à des soirées libertines.
+     1 'fellations' [blowjob] Les mecs sont obsédés par les fellations.
+     1 'niquée' [fuck] Je l'ai niquée.
+     1 'sans préservatif' [bareback] On a fait l'amour sans préservatif.
+     1 'prostitués' [fr:new_male_prostitute] Il n'y a pas, à ce stade de l'histoire mondiale aux États-Unis d'Amérique, de chose telle qu'une presse indépe
+     1 'coup vite fait' [quickie] Sami et Layla ont eu un petit coup vite fait.
+     1 'petit coup vite fait' [quickie] Sami et Layla ont eu un petit coup vite fait.
+     1 'se l est faite' [sleep_with] Maria a une coupure dans la paume de la main. Ils disent qu'elle se l'est faite en épluchant les patates, mais
+     1 'échangistes' [swinging] Nous avons fréquenté les clubs échangistes pendant plusieurs années.
+     1 'gros nichons' [big_tits] Elle a de gros nichons.
+     1 'tringle' [fuck] Tom a réparé la tringle de l'armoire-penderie.
+     1 'rapport sexuel' [sex] Ils viennent d'avoir un rapport sexuel.
+     1 'gros pénis' [big_dick] Tu as un gros pénis.
+     1 'bijoux de famille' [balls] Les policiers ont saisi ses bijoux de famille.
+     1 'font l amour' [make_love] Ils font l'amour régulièrement.
+     1 'érection matinale' [morning_wood] Une érection matinale : est-ce qu'elle durera jusqu'à ce que j'aille pisser ?
+     1 'les préliminaires' [foreplay] Les préliminaires sont importants.
+     1 'préliminaires' [foreplay] Les préliminaires sont importants.
+     1 's est fait tringler' [fr:new_fr_get_fucked] Elle s'est fait tringler par tous les mecs du village.
+     1 'tringler' [fuck] Elle s'est fait tringler par tous les mecs du village.
+== fr fr.txt: 300000 句, 判成人 1147 = 0.382%
+   111 'conneries' [fr:new_bullshit] Tu vas les laisser faire leurs... conneries? | En dehors de son travail Rémi commence les premières conneries... | C'est quoi ces conneries?
+   102 'foutu' [fr:new_fucked_up] Quand je t'ai embrassée et que j'ai tout foutu en l'air? | T'as foutu ma vie en l'air ! | - C'est foutu.
+    84 'plus fort' [harder] En premier, on le rend plus fort. | Plus fort. | C'est le plus fort.
+    59 'baise' [fuck] Faut que je baise ! | Que voulez-vous ? Dis-lui, Baise-cul. | Je bouffe, je baise fatigué.
+    52 'couilles' [balls] Ne me cassez pas les couilles et faites ce que vous avez à faire! | Alors il dit : "Ma femme me casse les couilles. | Ecoute, ton scénario a des couilles.
+    35 'bite' [penis_vulgar] Il sent comme une bite humide ! | "Cherche sourd-muet... avec... grosse bite et grosse galette." | gros flingue, petite bite.
+    31 'mets la' [p_put_it_in] Mets la bandelette avec la goutte de sang dans la machine et attends. | Non Enlève ta robe et mets la au pied de ton lit | Zukie, mets-la aussi sur la note.
+    26 'rien à foutre' [fr:new_dont_give_fuck] Et j'en ai rien à foutre de ta putain de justice. | J'en ai rien à foutre de votre guerre, ou de votre président. | j'en ai rien à foutre !
+    25 'couché avec' [sleep_with] As-tu couché avec ma fille ? | A te voir, tu n'as pas couché avec elle | La vraie vie, c'est vivre avec un modèle qui a couché avec les peintres de Paris ?
+    25 'nique' [fuck] Je le nique! | On se remue, le pique-nique est fini! | Je nique ta caisse !
+    24 'faire l amour' [make_love] Greg, s'ils vont faire l'amour... tu ne crois pas qu'il vaut mieux qu'ils le fassent ici? | Il n'a plus envie de faire l' amour. | Faire l'amour?
+    23 'coucher avec' [sleep_with] S'il me demande de coucher avec lui, je dirai oui. | En bas, il y a une super meuf qui meurt d'envie de coucher avec moi. | Et toi, tu rêves qu'en parlant de révolution à un homme avant de coucher avec lui, il ne s'agira plus de sexe,
+    22 'nichons' [tits] J'étais à un mètre d'un terroriste connu, et mes yeux étaient braqués sur ses nichons. | Vise ses nichons. | Des demis-jambes et deux nichons élastiques.
+    21 'connerie' [fr:new_bullshit] Ils ont besoin de types comme toi pour que leur connerie ait l'air vrai. | C'est pas une connerie. | Connerie !
+    21 'n arrête pas' [dont_stop] N'arrête pas. | N'arrête pas. | Ce type n'arrête pas de te fixer.
+    20 'chatte' [pussy] Une chatte. | Tout d'abord, ne plonge pas aussi vite à ma chatte | La servante hurlait, la chatte se tordait les pattes.
+    19 'foutaises' [fr:new_bullshit] Foutaises ! | Foutaises ! | - Foutaises.
+    16 'à genoux' [on_knees] Si on ne s'organise pas, si on ne s'unit pas dans la lutte... les agriculteurs nous garderont pour toujours à  | Si tu peux pas, fais-les à genoux! | Alors elle éclate en sanglots, se jette à genoux...
+    15 'baises' [fuck] Tu baises Mara ! | Je peux pas croire que tu la baises! | Tu baises ce truc-là?
+    13 'mouiller' [wet] Je vous fait mouiller, poupée ? | Je veux bien me mouiller pour toi, mais c'est donnant donnant. | Merde, ça me fait mouiller.
+    13 'couche avec' [sleep_with] Ton oncle couche avec nous ? | Et qui maintenant couche avec ta soeur d'à peine 20 ans. | Donc, elle est mariée mais couche avec un mec en cavale car il lui dit que sa fille lui manque.
+    12 'fait l amour' [make_love] Nous nous voyons depuis dix ans mais n'avons jamais fait l'amour... parce que nous voulons nous voir encore di | J'ai pas fait l'amour. | Combien de fois as-tu fait l'amour à Ubaldina, l'autre nuit?
+    12 'sperme' [semen] Les oeufs qu"on a prélevés, Marie, ont été fécondés avec le sperme d"Antonio. | - Un truc nocif pour le sperme. | Un problème de motilité du sperme.
+    11 'bander' [get_hard] Et ça me fait bander ! | Je risque de plus jamais bander. | Elle te fera tellement bander, elle te fera exploser.
+    10 'encule' [anal_sex] J'encule ta tête d'adolescent ! | Que le verre t'encule ! | Je t'encule.
+    10 'niquer' [fuck] Avec Liam, on va vous niquer. | Vous voulez niquer ou délibérer? | On va vous niquer.
+     8 'j en ai rien à foutre' [fr:new_dont_give_fuck] Et j'en ai rien à foutre de ta putain de justice. | J'en ai rien à foutre de votre guerre, ou de votre président. | j'en ai rien à foutre !
+     8 'orgasme' [orgasm] Quand on s'est vues vous feigniez l'orgasme | Un triomphe de la volonté sur l'orgasme. | Et je lui ai donné l'orgasme de sa vie.
+     8 'fessée' [spanking] Docteur, donnez-moi une fessée. | Ensuite il voulait une fessée. | Une bonne fessée et elles ont l'éclat d'une rose.
+     7 'en chaleur' [horny] Tu es en chaleur ! | Putes, chattes en chaleur, enculés, folles, pédés, dealers, camés... | Plages de sable, cocktails avec petits parasols... et des chiennes en chaleur.
+     7 'préliminaires' [foreplay] Dans tes remarques préliminaires, expose les faits. | C'est de la torture, pas des préliminaires ! | Tout en mots, en préliminaires.
+     7 'enculer' [anal_sex] Va te faire enculer! | Tous prêts à enculer avec le poing l'ex-planète de Dieu, et à se lécher les doigts pour tendre le bras vers le | Je choisis de me faire enculer.
+     7 'pénétration' [penetrate] L'angle d'entrée et la force de pénétration. | Pénétration, c'est quand le pénis entre dans un orifice, Joe. | La virginité se perd avec la pénétration.
+     7 'lécher' [lick] Tu vas t'en lécher les babines ! | "lécher toutes les spatules et les remettre en place." | 100 $ que je t'oblige à me lécher le cul. T'as entendu ?
+     7 'j ai envie de toi' [fr:new_horny_for_you] Par exemple... partout où je vais, j'ai envie de toi. | Je voulais te dire que j'ai envie de toi... | J'ai envie de toi...
+     6 'baisent' [fuck] Je préfère deux hommes qui baisent. | Ils baisent. | - Et qui baisent dans la soie.
+     6 'ligoté' [bondage] Je peux pas, je suis ligoté. | Ligoté et drogué, vous serez encore capable d'attaquer. | Vous serez ligoté et drogué, mais vous pourrez encore attaquer.
+     6 'tirer un coup' [quickie] Comme... un adolescent venu tirer un coup vite fait. | Sors et va tirer un coup. | Venez les mecs, on n'aura pas de sitôt I'occasion de tirer un coup.
+     6 'sucer' [suck] Sa tendance à sucer la vie des gens aurait entaché notre relation. | Tu crois que me faire sucer par une nymphette aux gros seins ça m'est agréable? | Alors, viens me sucer.
+     6 'gros seins' [big_tits] Ken caressa les gros seins de Leslie et l'enfourcha. | Qui a les plus gros seins ? | Michelle, avant que j'oublie, nous avons à faire une copie de la madone déchue aux gros seins.
+     6 'branlette' [handjob] Daddy Kool aurait l'air de quoi par rapport à ses fans s'ils apprenaient que pendant le braquage, il a proposé | Je suis désolé d'avoir dit que ta mère m'avait fait une branlette. | Je suis désolé d'avoir dit que ta mère m'avait fait une branlette.
+     6 'baisait' [fuck] Je l'ai sucé pendant que Cohee me baisait! | C'est avec moi qu'elle baisait. | Elle a découvert que M. Lombardo baisait sa mère et elle le voulait.
+     6 'gigolo' [fr:new_gigolo] Je suis le gigolo de votre femme. | Elle m'a laissé un futon et mon affiche du "Gigolo américain". | Je ne suis pas vraiment gigolo.
+     5 'partouze' [orgy] Pas de partouze ? | - Ben, une partouze. | Partouze!
+     5 'gémir' [moan] On mentionne le sexe et vous commencez à gémir et à pleurer. | Pas de quoi gémir ! | Vous voulez entendre Clarence Carter gémir ?
+     5 'ménage à trois' [threesome] Le ménage à trois, c'est un pseudo-harem. | Vous joindriez-vous à nous pour un ménage à trois ? | Ménage à trois dans le Bureau Ovale. "
+     5 'mouille' [pussy_juice] Mouille tes mains. | "Geller mouille son froc". | Mouille-la.
+     5 'érection' [erection] - En érection. | Et tu n'as pas pu maintenir ton érection. | Elles regardaient et elles voyaient l'érection de Billy.
+     5 'obscène' [fr:new_obscene] Lançons ce mot obscène Socialisme | Pourquoi Dieu choisirait-il un enfant obscène comme instrument ? | Femme est un mot obscène.
+     5 'obscènes' [fr:new_obscene] La reine d'Angleterre n'assiste pas à des spectacles obscènes. | Obscènes Jay Bulworth est venu le crier | - vos propos obscènes...
+     4 'fait bander' [get_hard] Et ça me fait bander ! | C'est ça qui t'a fait bander. | J'ai un petit numéro qui fait bander à tous les coups.
+     4 'nuit de noces' [fr:new_wedding_night] Je ne parlais pas du mariage, mais de la nuit de noces. | Si un vassal se mariait... c'était le droit du seigneur... de coucher avec l'épouse la nuit de noces. | Je ne parlais pas du mariage, mais de la nuit de noces.
+     4 'enfonce la' [p_put_it_in] Occupez-vous de lui, ou je lui enfonce la perf dans le cul. | Frappe-moi, enfonce-la, fais-moi mal. | Enfonce-la !
+     4 'gland' [glans] J'ai arraché le gland d'un type. | un gland? | Ce pauvre gland!
+     4 'couches avec' [sleep_with] C'est clair, tu couches avec lui. | Il a voulu t'épater pour que tu couches avec lui ? | C'est clair, tu couches avec lui.
+     4 'rien à branler' [fr:new_dont_give_fuck] Rien à branler ! | Rien à branler. | Rien à branler.
+     4 'bites' [penis_vulgar] - J'ai sucé des bites pour de la coke. | De bites dures et fières. | 6 bites noires et un chaton blanc... 0n va faire une belle décoration.
+     4 'je vais te baiser' [dt_fuck_you_hard] Je vais te baiser. | Je vais te baiser... | Baisse ta culotte et je vais te baiser encore !
+     4 'je bande' [dt_im_hard] Il faut que je bande. | Je sais pas quand je bande, quand je jouis. | Mais je bande.
+     4 'fais l amour' [make_love] Par exemple, quand tu fais l'amour. | Pourquoi, t'aimes pas rigoler pendant que tu fais l'amour ? | Tu fais l'amour pour la première fois... et tu te retrouves avec gonorrhée et herpès.
+     4 'relations sexuelles' [sex] Donc elle a des relations sexuelles hors-norme. | A mon réveil, je n'étais pas sûre d'avoir eu des relations sexuelles. | Donc pour toi on est vierge tant qu'on n'a pas de relations sexuelles avec un membre du sexe opposé.
+     3 'ligotée' [bondage] Ça a beau arriver souvent, voir une fille ligotée sur son siège, je trouve que c' est ... | Dans la vraie vie, je ne suis pas ligotée. | - Ils l'ont ligotée ?
+     3 'on est niqués' [fr:new_fucked_up] Et si c'était pas Drake ? Alors on est niqués. | - Sinon on est niqués. | - Sinon on est niqués.
+     3 'baise moi' [ko_fuck_me] Allez, baise-moi, Billy. | Baise-moi. | Baise-moi.
+     3 'crac crac' [make_love] Crac crac. | J'ai fait crac-crac | Pas de crac-crac avant le combat !
+     3 'dominateur' [dom] A présent, tu es un macho têtu et dominateur. | Dominateur veut vous voir, toi et le chef de la section Vent divin. | Je ne saurais défier Dominateur.
+     3 'masturbe' [masturbate] "Je me sens coupable quand je me masturbe." | Il ne se masturbe pas. | "Je me sens coupable quand je me masturbe."
+     3 'baiserai' [fuck] Je te baiserai... d'avant en arrière. | Mais je te baiserai mercredi. | Je ferai autre chose Je baiserai à mes heures.
+     3 'coucher ensemble' [sex] On ne va pas coucher ensemble. | Tu penses que ça veut dire quelque chose si Gros bonnet et moi... on couche ensemble sans coucher ensemble? | A seule fin que toi et moi puissions coucher ensemble ?
+     3 'chevauche' [ride] Prends l'hameçon à faiseur de notre sietch... et chevauche le ver comme un meneur d'hommes. | Prends I'hameçon à faiseur de notre sietch... et chevauche le ver comme un meneur d'hommes. | Je chevauche le jet-stream!
+     3 'gorge profonde' [deepthroat] Vous connaissez quelqu'un sauvé par "Gorge Profonde" ? | Ces derniers traitent de l'enlèvement de Samantha, du complot du gouvernement, de l'homme à la cigarette, de G | D'où Gorge Profonde.
+     3 'petite salope' [addr_little_slut] C'est bon, petite salope. | C'est une petite pute and une petite salope. | Tu veux des nouvelles de ta petite salope ?
+     3 'baiserais' [fuck] Pour quoi je baiserais des enfants ? | T'as dit à cette file que tu la baiserais. | T'as dit à cette file que tu la baiserais.
+     3 'en rut' [horny] Un joyeux cochon en rut dansant et chantant. | Le mâle en rut est stupide. | un lycéen en rut.
+     3 'rapports sexuels' [sex] L'originalité DE NOS RAPPORTS SEXUELS, | Le fait est que je n'ai jamais eu de rapports sexuels. | D'après la position de leurs corps, il y a tout lieu de croire que cet homme et cette femme ont eu des rapport
+     3 'baisaient' [fuck] Des gens qui baisaient ? | - Ils baisaient? | Non, non, ils baisaient.
+     3 'chevaucher' [ride] "Car ils doivent à jamais chevaucher dans cette prairie céleste | Est-ce que vous envisagez de chevaucher ce panneau ou alors vous avez peur qu'il se sauve? | L'homme commence donc par chevaucher sa dame dans la position classique.
+     2 'sexe anal' [anal_sex] Pas de sexe anal. | Sexe anal et...
+     2 'te branler' [jerk_off] Arrête de te branler chez maman ! | Arrête de te branler chez maman !
+     2 'fait mouiller' [wet] Je vous fait mouiller, poupée ? | Merde, ça me fait mouiller.
+     2 'string' [fr:new_thong] Tu ne pourrais même pas porter un string ! | Je viens d'aider une octogénaire à enfiler un string qu'elle n'a même pas acheté.
+     2 'la cuillère' [spooning] - Tenez, prenez la cuillère. | Ils mangeaient les fromages et léchaient la soupe dans la cuillère.
+     2 'nibards' [tits] mais quels nibards. | Tes nibards ont grossi ?
+     2 'orgie' [orgy] Une orgie zombienne ! | On va la faire, cette orgie.
+     2 'foufoune' [pussy] - Foufoune! | Foufoune...
+     2 'rapport sexuel' [sex] Il y a eu rapport sexuel ? | - Un rapport sexuel ?
+     2 'gémit' [moan] La chienne gémit. | - On gémit ?
+     2 'je vais jouir' [ko_gonna_shoot] Je vais jouir. | Je vais jouir.
+     2 'tu m excites' [turned_on] Tu m'excites avec ton secret silence. | Oh, tu m'excites drôlement!
+     2 'je me masturbe' [masturbate] "Je me sens coupable quand je me masturbe." | "Je me sens coupable quand je me masturbe."
+     2 'dominant' [dom] Tiger six, nouvelle position sur le terrain dominant. | Se soumettre entièrement au plaisir d'un partenaire dominant, est pour moi, cathartique.
+     2 'passer la nuit avec' [sleep_with] Vous ne voulez pas passer la nuit avec une fille du défilé? | Tu veux passer la nuit avec moi ?
+     2 'orgies' [orgy] Traduction : orgies, alcool et un peu de révisions. | Vous devriez être plus prudente quand vous allez aux orgies...
+     2 'dévergondée' [slutty] Encore une traîinée, une dévergondée! | Encore une traînée, une dévergondée !
+     2 'bitte' [penis_vulgar] Englisch, bitte. | Sucer sa bitte.
+     2 'gémissements' [moan] Gémissements | Nous savons que c'est très pénible, mais il nous faut savoir pourquoi vous n'avez pas allumé, en entendant ses
+     2 'cul en l air' [cmd_ass_up] A la fin, le navire a le cul en l'air. | A la fin, le navire a le cul en l'air.
+     2 'acte sexuel' [sex] ajoutent un parfum d'exotisme et d'interdit à l'acte sexuel. | En fait, il existe un branche sacrée d'enseignement, le sexe tantrique... qui transforme l'acte sexuel en une 
+     2 'gros nichons' [big_tits] Pour être un homme, faut-il avoir une femme avec des gros nichons ? | Normal, vu vos gros nichons.
+     2 'dominante' [dom] Ben, ça, c'est toute une chaîne de montagnes, qui tire avec une dominante de vert. | La menace des réformes qui effrayait la classe dominante brésilienne prit des formes au mois de mars.
+     2 'testicule' [balls] Brett, vous avez une masse dans votre testicule gauche. | Si c'est un cancer, le traitement est l'ablation du testicule, plus chimiothérapie, sans doute des rayons auss
+     2 'les préliminaires' [foreplay] Juste les préliminaires. | Ah, a-t-on vu les préliminaires ?
+     2 'ma chienne' [addr_little_bitch] - Non, je cherche juste ma chienne. | Il a dit que ma chienne avait eu des petits. ll leur a trouvé un foyer.
+     2 'non circoncis' [fr:new_uncircumcised] puis a sauvagement pénétré chaque orifice de son petit corps avec son membre palpitant, par ailleurs non circo | puis a sauvagement pénétré chaque orifice de son petit corps avec son membre palpitant, par ailleurs non circo
+     2 'bijoux de famille' [balls] Ces fonctionnaires en sont jaloux comme de leurs bijoux de famille. | Alors, elle lui fait une prise droit dans les bijoux de famille.
+     2 'testicules' [balls] Il a quelques problèmes de testicules. | Eh bien, je crains que vos testicules aient la taille d'oranges de Floride.
+     2 'suce moi' [p_suck_my_dick] Suce-moi, suce-moi... | Pour t'entendre dire "Suce-moi la langue", "j'adore ton cul" et "salut" !
+     2 'burnes' [balls] Tiens-toi les burnes, tu vas halluciner. | Je m'approprie ses burnes.
+     2 'jambes écartées' [spread_legs] Et mes amis lui maintenaient les jambes écartées. | Jambes écartées !
+     2 'se cambrer' [bend_over] Se cambrer et frissonner des pieds a la tete. | Se cambrer et frissonner des pieds à la tête.
+     2 'masturber' [masturbate] Et son pantalon sera taché de sperme... du fait de se masturber quand il ne trouve pas à violer. | - Il veut dire masturber.
+     1 's est fait sauter' [fr:new_fr_get_fucked] Et elle s'est fait sauter par tout le monde.
+     1 'tu bandes' [get_hard] Oh, tu bandes mou.
+     1 'taillé une pipe' [blowjob] Tu n' as pas vécu tant qu' un vampire ne t' a pas taillé une pipe.
+     1 'échangisme' [swinging] On a fait de l'échangisme...
+     1 'chagatte' [pussy] Son partenaire dans le film de chagatte.
+     1 'je m en branle' [fr:new_dont_give_fuck] Je m'en branle, de ce qu'on t'appelle.
+     1 'ça me fait bander' [get_hard] Et ça me fait bander !
+     1 'point g' [g_spot] Si je trouvais le point G de la vérité j'y chuchoterais les souvenirs de l'avenir de mes enfants,
+     1 'couché ensemble' [sex] Les rares fois où nous avons couché ensemble on se sentait comme au Palais de Justice.
+     1 'grosse bite' [big_dick] "Cherche sourd-muet... avec... grosse bite et grosse galette."
+     1 'bien roulée' [fr:new_curvy] Bien roulée !
+     1 'petite bite' [small_dick] gros flingue, petite bite.
+     1 'coup vite fait' [quickie] Comme... un adolescent venu tirer un coup vite fait.
+     1 'me fait mouiller' [wet] Merde, ça me fait mouiller.
+     1 'soumises' [sub] Responsable pour tous les mondes qu'ils ont pillés, pour les populations qu'ils ont soumises.
+     1 'violences sexuelles' [fr:new_sexual_violence] - Au point de vue des violences sexuelles ?
+     1 'troncher' [fuck] Penser que chacune de ces merdes pourraient troncher ma femme pendant que je travaille
+     1 'tiré un coup' [quickie] On a tiré un coup.
+     1 'le feu au cul' [horny] J'en propose jamais à tes collègues, ils ont toujours le feu au cul !
+     1 'baisez' [fuck] Vous baisez tous comme des cochons en chaleur.
+     1 'faire des avances' [fr:new_proposition] Je commencerai en vous rappelant que l'accusé a proposé la sortie en préméditant ses intentions de faire des a
+     1 'pines' [penis_vulgar] Au bar Knotty Pines.
+     1 'grimper aux rideaux' [orgasm] Je vais grimper aux rideaux.
+     1 'forte poitrine' [big_tits] Parce que mon sang s'accélère et ma forte poitrine va exploser.
+     1 'faire un plan à trois' [threesome] Il ne faut faire un plan à trois qu'en tant que "guest star", la fille que le couple fait venir, baiser et par
+     1 'plan à trois' [threesome] Il ne faut faire un plan à trois qu'en tant que "guest star", la fille que le couple fait venir, baiser et par
+     1 'se l est faite' [sleep_with] Elle se l'est faite.
+     1 'grivois' [fr:new_obscene] Car Vous avez choisi comme instrument, un galopin... vantard, lubrique et grivois... et m 'avez récompensé par
+     1 'se faire sauter' [fr:new_fr_get_fucked] Il peut finir grillé sur la chaise ou se faire sauter et emmener la Bibliothèque avec lui.
+     1 'versatile' [fr:new_vers] Il n'est pas encore marié... et il est très versatile, ce Bobo.
+     1 'prostitués' [fr:new_male_prostitute] Il se justifiera, fera témoigner les prostitués.
+     1 'je me branle' [jerk_off] Je me branle encore à la main.
+     1 'sodomie' [anal_sex] Sodomie.
+     1 's envoyer en l air' [sex] Si on allait s'envoyer en l'air ?
+     1 'couchent ensemble' [sex] On peut être des amis qui couchent ensemble.
+     1 'plus de vie sexuelle' [fr:new_sexless] Nous n'avons plus de vie sexuelle.
+     1 'gémissait' [moan] Un jour, l'un d'eux peignait la forêt... et il trouva un petit chien perdu qui gémissait.
+     1 'je jouis' [ko_gonna_shoot] Je sais pas quand je bande, quand je jouis.
+     1 'se branler' [jerk_off] S'il y en a un qui a bien besoin de recommencer à se branler, c'est Mel.
+     1 'fesser' [spanking] Tu t'es déjà fait fesser habillé en écolière ?
+     1 'suce ma bite' [p_suck_my_dick] Suce ma bite, salope.
+     1 'soumise' [sub] Mais quelqu'un découvrira Ie chantage auquel je suis soumise.
+     1 'nombre de partenaires' [fr:new_body_count] De même qu'ils évitent la question du nombre de partenaires précédents...
+     1 'gigolos' [fr:new_gigolo] Les cheveux brillantinés comme des gigolos!
+     1 'teub' [penis_vulgar] II a le bout de la teub comme une pomme.
+     1 'fessées' [spanking] Miss Penny a-t-elle donné des fessées à d'autres enfants?
+     1 'se faire prendre' [fr:new_fr_get_fucked] On va se faire prendre.
+     1 'gros pénis' [big_dick] Les femmes aiment les gros pénis.
+     1 'baisera' [fuck] Ici, personne te baisera.
+     1 'niques' [fuck] - Tu n'aimes pas les pique-niques?
+     1 'baisant' [fuck] Pour Patchett, j'ai pris un flic baisant une pute superbe, Lynn.
+     1 'strings' [fr:new_thong] On peut garder nos strings, Gaz ?
+     1 'c est un bon coup' [fr:new_good_in_bed] Je peux quand même dire aux gens que ce qu'il te fallait c'est un bon coup de bite?
+     1 'se masturber' [masturbate] Et son pantalon sera taché de sperme... du fait de se masturber quand il ne trouve pas à violer.
+     1 'couchait avec' [sleep_with] - Non, elle couchait avec le beau-père.
+     1 'petite queue' [small_dick] Petite queue comme la tienne, ils l' auront vite bouffée.
+     1 'monté comme un âne' [big_dick] - Mais il est monté comme un âne.
+     1 'branlé' [jerk_off] Et donc, tu t'es branlé pour la première fois la semaine dernière ?
+     1 'lolos' [tits] Hé, regarde les lolos de cette nympho.
+     1 'éducation sexuelle' [fr:new_sex_ed] Mon éducation sexuelle, je l'ai eu par les tatouages de Freddy!
+     1 'éjac' [ejaculate] Le plan d'éjac?
+     1 'astiquer le manche' [jerk_off] TU NE PEUX MEME PAS T'ASTIQUER LE MANCHE!
+     1 'couchent avec' [sleep_with] Ils sont un cran au-dessus des coureurs de jupons qui couchent avec tout ce qui porte une jupe.
+     1 'tanga' [fr:new_thong] Tanga, l'animal !
+     1 'bien monté' [big_dick] Tu veux un homme qui soit célibataire, intelligent, bien monté.
+     1 'se peloter' [fr:new_romen] Les jeunes viennent pas se peloter par ici?

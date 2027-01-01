@@ -1,0 +1,1621 @@
+{
+ "lang": "zh",
+ "menus": [
+  {
+   "id": "zh-menu-1",
+   "scene": "street",
+   "title": "老街早点铺",
+   "refs": {
+    "en": "Old Street Breakfast Stall",
+    "vi": "Quán điểm tâm Phố Cũ",
+    "th": "ร้านอาหารเช้าถนนเก่า",
+    "lo": "ຮ້ານອາຫານເຊົ້າຖະໜົນເກົ່າ",
+    "ja": "老街の朝ごはん屋台"
+   },
+   "sections": [
+    {
+     "name": "早点",
+     "refs": {
+      "en": "Breakfast",
+      "vi": "Điểm tâm",
+      "th": "อาหารเช้า",
+      "lo": "ອາຫານເຊົ້າ",
+      "ja": "朝食"
+     },
+     "items": [
+      {
+       "name": "煎饼果子",
+       "price": "7元",
+       "refs": {
+        "en": "Jianbing (savory crepe with egg and crispy cracker)",
+        "vi": "Bánh crếp trứng Thiên Tân (jianbing)",
+        "th": "เจียนปิ่ง (เครปไข่แบบจีนสอดแผ่นกรอบ)",
+        "lo": "ເຈນປິງ (ແຜ່ນແປ້ງຈີນໃສ່ໄຂ່ ແລະ ແຜ່ນກອບ)",
+        "ja": "煎餅果子（ジェンビン・中華クレープ）"
+       }
+      },
+      {
+       "name": "加蛋",
+       "price": "+1元",
+       "refs": {
+        "en": "Extra egg",
+        "vi": "Thêm trứng",
+        "th": "เพิ่มไข่",
+        "lo": "ເພີ່ມໄຂ່",
+        "ja": "卵追加"
+       }
+      },
+      {
+       "name": "加火腿肠",
+       "price": "+2元",
+       "refs": {
+        "en": "Add sausage",
+        "vi": "Thêm xúc xích",
+        "th": "เพิ่มไส้กรอก",
+        "lo": "ເພີ່ມໄສ້ກອກ",
+        "ja": "ソーセージ追加"
+       }
+      },
+      {
+       "name": "鸡蛋灌饼",
+       "price": "8元",
+       "refs": {
+        "en": "Egg-filled pancake (jidan guanbing)",
+        "vi": "Bánh rán nhồi trứng",
+        "th": "แป้งทอดสอดไส้ไข่",
+        "lo": "ແປ້ງຈືນສອດໄສ້ໄຂ່",
+        "ja": "鶏蛋灌餅（卵入り焼き餅）"
+       }
+      },
+      {
+       "name": "手抓饼",
+       "price": "6元",
+       "refs": {
+        "en": "Flaky layered pancake (shouzhuabing)",
+        "vi": "Bánh xé tay (bánh nướng nhiều lớp)",
+        "th": "แพนเค้กแป้งหลายชั้น (โส่วจัวปิ่ง)",
+        "lo": "ແພນເຄັກແປ້ງຫຼາຍຊັ້ນ",
+        "ja": "手抓餅（パイ風焼き餅）"
+       }
+      },
+      {
+       "name": "肉夹馍",
+       "price": "12元",
+       "refs": {
+        "en": "Roujiamo (Chinese pork burger)",
+        "vi": "Bánh kẹp thịt Tây An (roujiamo)",
+        "th": "โร่วเจียโม่ (เบอร์เกอร์หมูจีน)",
+        "lo": "ໂຣ່ວເຈຍໂມ່ (ເບີເກີໝູແບບຈີນ)",
+        "ja": "肉夾饃（ロウジアモー・中華風バーガー）"
+       }
+      },
+      {
+       "name": "鲜肉小笼包（一笼8个）",
+       "price": "15元",
+       "refs": {
+        "en": "Pork xiaolongbao (8 per steamer)",
+        "vi": "Tiểu long bao nhân thịt (8 cái/xửng)",
+        "th": "เสี่ยวหลงเปาไส้หมู (8 ลูก/เข่ง)",
+        "lo": "ເສົ່ຽວຫຼົງເປົາໄສ້ໝູ (8 ໜ່ວຍ/ຊັ້ນ)",
+        "ja": "豚肉小籠包（1せいろ8個）"
+       }
+      },
+      {
+       "name": "茶叶蛋",
+       "price": "2元/个",
+       "refs": {
+        "en": "Tea egg, each",
+        "vi": "Trứng luộc trà (1 quả)",
+        "th": "ไข่ต้มใบชา (ฟองละ)",
+        "lo": "ໄຂ່ຕົ້ມໃບຊາ (ໜ່ວຍລະ)",
+        "ja": "茶葉蛋（1個）"
+       }
+      },
+      {
+       "name": "油条",
+       "price": "2元/根",
+       "refs": {
+        "en": "Youtiao (fried dough stick), each",
+        "vi": "Quẩy (1 cái)",
+        "th": "ปาท่องโก๋ (ตัวละ)",
+        "lo": "ປາທ່ອງໂກ໋ (ອັນລະ)",
+        "ja": "油条（揚げパン・1本）"
+       }
+      },
+      {
+       "name": "豆浆（甜/咸）",
+       "price": "3元",
+       "refs": {
+        "en": "Soy milk (sweet/savory)",
+        "vi": "Sữa đậu nành (ngọt/mặn)",
+        "th": "น้ำเต้าหู้ (หวาน/เค็ม)",
+        "lo": "ນ້ຳເຕົ້າຮູ້ (ຫວານ/ເຄັມ)",
+        "ja": "豆乳（甘口/塩味）"
+       }
+      },
+      {
+       "name": "豆腐脑",
+       "price": "4元",
+       "refs": {
+        "en": "Tofu pudding (douhua)",
+        "vi": "Tào phớ (đậu hũ non)",
+        "th": "เต้าฮวย",
+        "lo": "ເຕົ້າຮວຍ",
+        "ja": "豆腐脳（おぼろ豆腐）"
+       }
+      },
+      {
+       "name": "酸辣粉",
+       "price": "10元",
+       "refs": {
+        "en": "Hot and sour glass noodles",
+        "vi": "Miến chua cay",
+        "th": "วุ้นเส้นเปรี้ยวเผ็ด",
+        "lo": "ວຸ້ນເສັ້ນສົ້ມເຜັດ",
+        "ja": "酸辣粉（酸っぱ辛い春雨）"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "text": "支持微信、支付宝付款",
+     "refs": {
+      "en": "WeChat Pay and Alipay accepted",
+      "vi": "Chấp nhận thanh toán WeChat, Alipay",
+      "th": "รับชำระผ่าน WeChat และ Alipay",
+      "lo": "ຮັບຊຳລະຜ່ານ WeChat ແລະ Alipay",
+      "ja": "WeChat Pay・Alipay利用可"
+     }
+    },
+    {
+     "text": "售完即止",
+     "refs": {
+      "en": "While supplies last",
+      "vi": "Bán hết thì thôi",
+      "th": "หมดแล้วหมดเลย",
+      "lo": "ໝົດແລ້ວໝົດເລີຍ",
+      "ja": "売り切れ次第終了"
+     }
+    }
+   ]
+  },
+  {
+   "id": "zh-menu-2",
+   "scene": "restaurant",
+   "title": "蜀香园川菜馆",
+   "refs": {
+    "en": "Shu Xiang Yuan Sichuan Restaurant",
+    "vi": "Nhà hàng Tứ Xuyên Thục Hương Viên",
+    "th": "ร้านอาหารเสฉวนสู่เซียงหยวน",
+    "lo": "ຮ້ານອາຫານເສສວນ ຊູ່ຊຽງຢວນ",
+    "ja": "蜀香園 四川料理店"
+   },
+   "sections": [
+    {
+     "name": "凉菜",
+     "refs": {
+      "en": "Cold Dishes",
+      "vi": "Món nguội",
+      "th": "อาหารเย็น (กับแกล้ม)",
+      "lo": "ອາຫານເຢັນ",
+      "ja": "前菜（冷菜）"
+     },
+     "items": [
+      {
+       "name": "夫妻肺片",
+       "price": "38元",
+       "refs": {
+        "en": "Sliced beef and offal in chili oil (fuqi feipian)",
+        "vi": "Phu thê phế phiến (bò và lòng trộn dầu ớt)",
+        "th": "เนื้อและเครื่องในวัวราดน้ำมันพริก",
+        "lo": "ຊີ້ນງົວ ແລະ ເຄື່ອງໃນລາດນ້ຳມັນໝາກເຜັດ",
+        "ja": "夫妻肺片（牛肉とモツの辣油和え）"
+       }
+      },
+      {
+       "name": "口水鸡",
+       "desc": "麻辣红油，凉拌鸡腿肉",
+       "price": "36元",
+       "refs": {
+        "en": "Mouthwatering chicken (poached chicken in chili oil)",
+        "vi": "Gà nước miếng (gà luộc sốt dầu ớt)",
+        "th": "ไก่น้ำลายไหล (ไก่ต้มราดน้ำมันพริก)",
+        "lo": "ໄກ່ນ້ຳລາຍໄຫຼ (ໄກ່ຕົ້ມລາດນ້ຳມັນໝາກເຜັດ)",
+        "ja": "よだれ鶏"
+       },
+       "desc_refs": {
+        "en": "Numbing-spicy red chili oil, chilled chicken thigh",
+        "vi": "Dầu ớt cay tê, đùi gà trộn nguội",
+        "th": "น้ำมันพริกหม่าล่า น่องไก่คลุกเย็น",
+        "lo": "ນ້ຳມັນໝາກເຜັດແບບມາລ່າ ຂາໄກ່ຍຳເຢັນ",
+        "ja": "痺れ辛い辣油、鶏もも肉の冷菜"
+       }
+      },
+      {
+       "name": "拍黄瓜",
+       "price": "16元",
+       "refs": {
+        "en": "Smashed cucumber salad",
+        "vi": "Dưa leo đập trộn tỏi",
+        "th": "แตงกวาทุบยำกระเทียม",
+        "lo": "ໝາກແຕງຕຳຍຳກະທຽມ",
+        "ja": "たたききゅうり"
+       }
+      },
+      {
+       "name": "皮蛋豆腐",
+       "price": "18元",
+       "refs": {
+        "en": "Silken tofu with century egg",
+        "vi": "Đậu hũ non trộn trứng bắc thảo",
+        "th": "เต้าหู้อ่อนไข่เยี่ยวม้า",
+        "lo": "ເຕົ້າຮູ້ອ່ອນກັບໄຂ່ເຢັ່ຍວມ້າ",
+        "ja": "ピータン豆腐"
+       }
+      }
+     ]
+    },
+    {
+     "name": "热菜",
+     "refs": {
+      "en": "Hot Dishes",
+      "vi": "Món nóng",
+      "th": "อาหารจานร้อน",
+      "lo": "ອາຫານຮ້ອນ",
+      "ja": "温菜"
+     },
+     "items": [
+      {
+       "name": "宫保鸡丁",
+       "desc": "鸡丁、花生、干辣椒同炒",
+       "price": "42元",
+       "refs": {
+        "en": "Kung Pao chicken",
+        "vi": "Gà xào Cung Bảo",
+        "th": "ไก่ผัดกงเป่า (ไก่ผัดถั่วลิสงพริกแห้ง)",
+        "lo": "ໄກ່ຂົ້ວກົງເປົາ (ໄກ່ຂົ້ວຖົ່ວດິນໝາກເຜັດແຫ້ງ)",
+        "ja": "宮保鶏丁（鶏肉とピーナッツの唐辛子炒め）"
+       },
+       "desc_refs": {
+        "en": "Diced chicken stir-fried with peanuts and dried chilies",
+        "vi": "Gà thái hạt lựu xào đậu phộng và ớt khô",
+        "th": "ไก่หั่นเต๋าผัดกับถั่วลิสงและพริกแห้ง",
+        "lo": "ໄກ່ຫັ່ນຕ່ອນນ້ອຍຂົ້ວກັບຖົ່ວດິນ ແລະ ໝາກເຜັດແຫ້ງ",
+        "ja": "角切り鶏肉、ピーナッツ、乾燥唐辛子の炒め物"
+       }
+      },
+      {
+       "name": "麻婆豆腐",
+       "price": "28元",
+       "refs": {
+        "en": "Mapo tofu",
+        "vi": "Đậu hũ Ma Bà (mapo tofu)",
+        "th": "เต้าหู้หม่าโผว (เต้าหู้ผัดหมูสับหม่าล่า)",
+        "lo": "ເຕົ້າຮູ້ມາໂປ (ເຕົ້າຮູ້ຂົ້ວໝູສັບມາລ່າ)",
+        "ja": "麻婆豆腐"
+       }
+      },
+      {
+       "name": "水煮鱼",
+       "desc": "草鱼片，麻辣，约2斤",
+       "price": "88元",
+       "refs": {
+        "en": "Sichuan boiled fish in chili oil",
+        "vi": "Cá nhúng dầu ớt Tứ Xuyên (thủy chử ngư)",
+        "th": "ปลาต้มน้ำมันพริกเสฉวน",
+        "lo": "ປາຕົ້ມນ້ຳມັນໝາກເຜັດແບບເສສວນ",
+        "ja": "水煮魚（白身魚の激辛煮込み）"
+       },
+       "desc_refs": {
+        "en": "Grass carp slices, numbing and spicy, about 1 kg (2 jin)",
+        "vi": "Cá trắm cỏ phi lê, cay tê, khoảng 1 kg (2 cân)",
+        "th": "ปลาเฉาฮื้อแล่ รสหม่าล่า ประมาณ 1 กก. (2 ชั่ง)",
+        "lo": "ປາເຊົາຮື້ແລ່ ລົດມາລ່າ ປະມານ 1 ກິໂລ (2 ຊັ່ງ)",
+        "ja": "ソウギョの切り身、痺れ辛、約1kg（2斤）"
+       }
+      },
+      {
+       "name": "回锅肉",
+       "price": "38元",
+       "refs": {
+        "en": "Twice-cooked pork",
+        "vi": "Thịt ba chỉ xào lại (hồi oa nhục)",
+        "th": "หมูสามชั้นผัดซอสเผ็ด (หุยกัวโร่ว)",
+        "lo": "ໝູສາມຊັ້ນຂົ້ວຊອສເຜັດ",
+        "ja": "回鍋肉（ホイコーロー）"
+       }
+      },
+      {
+       "name": "鱼香肉丝",
+       "price": "32元",
+       "refs": {
+        "en": "Yuxiang shredded pork (sweet, sour and spicy garlic sauce)",
+        "vi": "Thịt heo xào sợi vị ngư hương (chua ngọt cay)",
+        "th": "หมูเส้นผัดซอสอวี๋เซียง (เปรี้ยวหวานเผ็ด)",
+        "lo": "ໝູເສັ້ນຂົ້ວຊອສສົ້ມຫວານເຜັດ",
+        "ja": "魚香肉絲（豚細切りの甘酢辛味炒め）"
+       }
+      },
+      {
+       "name": "干煸四季豆",
+       "price": "26元",
+       "refs": {
+        "en": "Dry-fried green beans",
+        "vi": "Đậu que xào khô",
+        "th": "ถั่วแขกผัดแห้ง",
+        "lo": "ຖົ່ວແຂກຂົ້ວແຫ້ງ",
+        "ja": "インゲンの四川風から炒り"
+       }
+      },
+      {
+       "name": "辣子鸡",
+       "desc": "重庆风味，香辣酥脆",
+       "price": "58元",
+       "refs": {
+        "en": "Chongqing chili chicken (laziji)",
+        "vi": "Gà chiên ớt khô Trùng Khánh",
+        "th": "ไก่ทอดผัดพริกแห้งฉงชิ่ง",
+        "lo": "ໄກ່ຈືນຂົ້ວໝາກເຜັດແຫ້ງ",
+        "ja": "辣子鶏（鶏の唐辛子炒め）"
+       },
+       "desc_refs": {
+        "en": "Chongqing style, spicy and crispy",
+        "vi": "Hương vị Trùng Khánh, cay thơm giòn",
+        "th": "สไตล์ฉงชิ่ง เผ็ดหอมกรอบ",
+        "lo": "ແບບສົງຊິ່ງ ເຜັດຫອມກອບ",
+        "ja": "重慶風、香ばしく辛くてカリカリ"
+       }
+      },
+      {
+       "name": "蒜蓉西兰花",
+       "price": "22元",
+       "refs": {
+        "en": "Stir-fried broccoli with garlic",
+        "vi": "Bông cải xanh xào tỏi",
+        "th": "บรอกโคลีผัดกระเทียม",
+        "lo": "ບຣອກໂຄລີຂົ້ວກະທຽມ",
+        "ja": "ブロッコリーのにんにく炒め"
+       }
+      }
+     ]
+    },
+    {
+     "name": "汤羹",
+     "refs": {
+      "en": "Soups",
+      "vi": "Canh – súp",
+      "th": "ซุป",
+      "lo": "ແກງ",
+      "ja": "スープ"
+     },
+     "items": [
+      {
+       "name": "番茄蛋花汤",
+       "price": "18元",
+       "refs": {
+        "en": "Tomato and egg drop soup",
+        "vi": "Canh cà chua trứng",
+        "th": "ซุปมะเขือเทศไข่",
+        "lo": "ແກງໝາກເລັ່ນໃສ່ໄຂ່",
+        "ja": "トマトとかき玉のスープ"
+       }
+      },
+      {
+       "name": "酸辣汤",
+       "price": "16元",
+       "refs": {
+        "en": "Hot and sour soup",
+        "vi": "Súp chua cay",
+        "th": "ซุปเปรี้ยวเผ็ดแบบจีน (ซวนล่าทัง)",
+        "lo": "ແກງສົ້ມເຜັດແບບຈີນ",
+        "ja": "酸辣湯（サンラータン）"
+       }
+      },
+      {
+       "name": "冬瓜排骨汤",
+       "price": "32元",
+       "refs": {
+        "en": "Winter melon and pork rib soup",
+        "vi": "Canh bí đao sườn heo",
+        "th": "ต้มฟักซี่โครงหมู",
+        "lo": "ແກງຟັກໃສ່ກະດູກຂ້າງໝູ",
+        "ja": "冬瓜とスペアリブのスープ"
+       }
+      }
+     ]
+    },
+    {
+     "name": "主食",
+     "refs": {
+      "en": "Rice & Noodles",
+      "vi": "Cơm – mì",
+      "th": "ข้าวและเส้น",
+      "lo": "ເຂົ້າ ແລະ ເສັ້ນ",
+      "ja": "主食"
+     },
+     "items": [
+      {
+       "name": "米饭",
+       "price": "2元/碗",
+       "refs": {
+        "en": "Steamed rice, per bowl",
+        "vi": "Cơm trắng (1 bát)",
+        "th": "ข้าวสวย (ถ้วยละ)",
+        "lo": "ເຂົ້າຈ້າວ (ຖ້ວຍລະ)",
+        "ja": "ライス（1杯）"
+       }
+      },
+      {
+       "name": "担担面",
+       "price": "16元",
+       "refs": {
+        "en": "Dan dan noodles",
+        "vi": "Mì Đam Đam (mì cay Tứ Xuyên)",
+        "th": "บะหมี่ตันตัน (บะหมี่เผ็ดเสฉวน)",
+        "lo": "ໝີ່ຕັນຕັນ (ໝີ່ເຜັດເສສວນ)",
+        "ja": "担々麺"
+       }
+      },
+      {
+       "name": "蛋炒饭",
+       "price": "15元",
+       "refs": {
+        "en": "Egg fried rice",
+        "vi": "Cơm chiên trứng",
+        "th": "ข้าวผัดไข่",
+        "lo": "ເຂົ້າຂົ້ວໄຂ່",
+        "ja": "卵チャーハン"
+       }
+      },
+      {
+       "name": "红油抄手（10个）",
+       "price": "18元",
+       "refs": {
+        "en": "Wontons in chili oil (10 pcs)",
+        "vi": "Hoành thánh sốt dầu ớt (10 cái)",
+        "th": "เกี๊ยวราดน้ำมันพริก (10 ชิ้น)",
+        "lo": "ກ໋ຽວລາດນ້ຳມັນໝາກເຜັດ (10 ໜ່ວຍ)",
+        "ja": "紅油抄手（ワンタンの辣油がけ・10個）"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "text": "辣度可选：微辣、中辣、特辣",
+     "refs": {
+      "en": "Spice level: mild, medium or extra hot",
+      "vi": "Độ cay: cay nhẹ, cay vừa, rất cay",
+      "th": "ระดับความเผ็ด: เผ็ดน้อย เผ็ดกลาง เผ็ดมาก",
+      "lo": "ລະດັບຄວາມເຜັດ: ເຜັດໜ້ອຍ ເຜັດກາງ ເຜັດຫຼາຍ",
+      "ja": "辛さ：小辛・中辛・激辛からお選びください"
+     }
+    },
+    {
+     "text": "本店不收取服务费",
+     "refs": {
+      "en": "No service charge",
+      "vi": "Nhà hàng không thu phí phục vụ",
+      "th": "ทางร้านไม่เก็บค่าบริการ",
+      "lo": "ທາງຮ້ານບໍ່ເກັບຄ່າບໍລິການ",
+      "ja": "サービス料はいただきません"
+     }
+    },
+    {
+     "text": "菜品图片仅供参考，以实物为准",
+     "refs": {
+      "en": "Photos are for reference only; actual dishes may vary",
+      "vi": "Hình ảnh chỉ mang tính tham khảo, món thực tế có thể khác",
+      "th": "ภาพอาหารใช้เพื่อประกอบเท่านั้น โปรดยึดตามของจริง",
+      "lo": "ຮູບພາບອາຫານໃຊ້ເພື່ອປະກອບເທົ່ານັ້ນ ໃຫ້ຖືຕາມຂອງແທ້",
+      "ja": "写真はイメージです。実際の料理とは異なる場合があります"
+     }
+    }
+   ]
+  },
+  {
+   "id": "zh-menu-3",
+   "scene": "cafe",
+   "title": "沪上茶事 奶茶·果茶",
+   "refs": {
+    "en": "Hushang Tea House — Milk Tea & Fruit Tea",
+    "vi": "Hỗ Thượng Trà Sự – Trà sữa & trà trái cây",
+    "th": "หูซ่างฉาซื่อ ชานมและชาผลไม้",
+    "lo": "ຮູຊ່າງຊາຊື່ ຊານົມ ແລະ ຊາໝາກໄມ້",
+    "ja": "滬上茶事 ミルクティー・フルーツティー"
+   },
+   "sections": [
+    {
+     "name": "奶茶（中杯/大杯）",
+     "refs": {
+      "en": "Milk Tea (Medium/Large)",
+      "vi": "Trà sữa (Ly vừa/Ly lớn)",
+      "th": "ชานม (แก้วกลาง/แก้วใหญ่)",
+      "lo": "ຊານົມ (ຈອກກາງ/ຈອກໃຫຍ່)",
+      "ja": "ミルクティー（M/L）"
+     },
+     "items": [
+      {
+       "name": "珍珠奶茶",
+       "price": "12元/15元",
+       "refs": {
+        "en": "Bubble milk tea",
+        "vi": "Trà sữa trân châu",
+        "th": "ชานมไข่มุก",
+        "lo": "ຊານົມໄຂ່ມຸກ",
+        "ja": "タピオカミルクティー"
+       }
+      },
+      {
+       "name": "黑糖波波鲜奶",
+       "price": "16元/19元",
+       "refs": {
+        "en": "Brown sugar boba fresh milk",
+        "vi": "Sữa tươi trân châu đường đen",
+        "th": "นมสดไข่มุกน้ำตาลทรายแดง",
+        "lo": "ນົມສົດໄຂ່ມຸກນ້ຳຕານແດງ",
+        "ja": "黒糖タピオカミルク"
+       }
+      },
+      {
+       "name": "芋泥啵啵奶茶",
+       "price": "15元/18元",
+       "refs": {
+        "en": "Taro paste boba milk tea",
+        "vi": "Trà sữa khoai môn nghiền trân châu",
+        "th": "ชานมเผือกบดไข่มุก",
+        "lo": "ຊານົມເຜືອກບົດໄຂ່ມຸກ",
+        "ja": "タロイモペースト入りタピオカミルクティー"
+       }
+      }
+     ]
+    },
+    {
+     "name": "果茶（中杯/大杯）",
+     "refs": {
+      "en": "Fruit Tea (Medium/Large)",
+      "vi": "Trà trái cây (Ly vừa/Ly lớn)",
+      "th": "ชาผลไม้ (แก้วกลาง/แก้วใหญ่)",
+      "lo": "ຊາໝາກໄມ້ (ຈອກກາງ/ຈອກໃຫຍ່)",
+      "ja": "フルーツティー（M/L）"
+     },
+     "items": [
+      {
+       "name": "杨枝甘露",
+       "price": "18元/22元",
+       "refs": {
+        "en": "Mango pomelo sago",
+        "vi": "Chè xoài bưởi bột báng (dương chi cam lộ)",
+        "th": "มะม่วงส้มโอสาคู (หยางจือกานลู่)",
+        "lo": "ໝາກມ່ວງ ໝາກພຸກ ສາຄູ",
+        "ja": "楊枝甘露（マンゴー・ザボン・タピオカのドリンク）"
+       }
+      },
+      {
+       "name": "满杯百香果",
+       "price": "13元/16元",
+       "refs": {
+        "en": "Passion fruit tea, full cup",
+        "vi": "Trà chanh dây đầy ly",
+        "th": "ชาเสาวรสเต็มแก้ว",
+        "lo": "ຊາໝາກເສົາວະລົດເຕັມຈອກ",
+        "ja": "パッションフルーツティー（果肉たっぷり）"
+       }
+      },
+      {
+       "name": "多肉葡萄",
+       "price": "19元/23元",
+       "refs": {
+        "en": "Fresh grape tea with cheese foam",
+        "vi": "Trà nho tươi kem cheese",
+        "th": "ชาองุ่นสดท็อปชีสโฟม",
+        "lo": "ຊາໝາກອະງຸ່ນສົດທັອບຊີສໂຟມ",
+        "ja": "果肉たっぷりぶどうティー（チーズフォーム）"
+       }
+      }
+     ]
+    },
+    {
+     "name": "咖啡（中杯/大杯）",
+     "refs": {
+      "en": "Coffee (Medium/Large)",
+      "vi": "Cà phê (Ly vừa/Ly lớn)",
+      "th": "กาแฟ (แก้วกลาง/แก้วใหญ่)",
+      "lo": "ກາເຟ (ຈອກກາງ/ຈອກໃຫຍ່)",
+      "ja": "コーヒー（M/L）"
+     },
+     "items": [
+      {
+       "name": "美式咖啡",
+       "price": "15元/18元",
+       "refs": {
+        "en": "Americano",
+        "vi": "Cà phê Americano",
+        "th": "อเมริกาโน่",
+        "lo": "ອາເມຣິກາໂນ່",
+        "ja": "アメリカーノ"
+       }
+      },
+      {
+       "name": "生椰拿铁",
+       "price": "18元/21元",
+       "refs": {
+        "en": "Fresh coconut latte",
+        "vi": "Latte dừa tươi",
+        "th": "ลาเต้มะพร้าวสด",
+        "lo": "ລາເຕ້ໝາກພ້າວສົດ",
+        "ja": "生ココナッツラテ"
+       }
+      }
+     ]
+    },
+    {
+     "name": "加料",
+     "refs": {
+      "en": "Add-ons",
+      "vi": "Thêm topping",
+      "th": "ท็อปปิ้งเพิ่ม",
+      "lo": "ທັອບປິ້ງເພີ່ມ",
+      "ja": "トッピング"
+     },
+     "items": [
+      {
+       "name": "珍珠",
+       "price": "+2元",
+       "refs": {
+        "en": "Tapioca pearls",
+        "vi": "Trân châu",
+        "th": "ไข่มุก",
+        "lo": "ໄຂ່ມຸກ",
+        "ja": "タピオカ"
+       }
+      },
+      {
+       "name": "椰果",
+       "price": "+2元",
+       "refs": {
+        "en": "Coconut jelly",
+        "vi": "Thạch dừa",
+        "th": "วุ้นมะพร้าว",
+        "lo": "ວຸ້ນໝາກພ້າວ",
+        "ja": "ナタデココ"
+       }
+      },
+      {
+       "name": "布丁",
+       "price": "+3元",
+       "refs": {
+        "en": "Pudding",
+        "vi": "Pudding",
+        "th": "พุดดิ้ง",
+        "lo": "ພຸດດິ້ງ",
+        "ja": "プリン"
+       }
+      },
+      {
+       "name": "芝士奶盖",
+       "price": "+4元",
+       "refs": {
+        "en": "Cheese foam",
+        "vi": "Kem cheese phủ mặt",
+        "th": "ชีสโฟม",
+        "lo": "ຊີສໂຟມ",
+        "ja": "チーズフォーム"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "text": "甜度：全糖/七分糖/半糖/三分糖/无糖",
+     "refs": {
+      "en": "Sweetness: full / 70% / 50% / 30% / no sugar",
+      "vi": "Độ ngọt: 100% / 70% / 50% / 30% / không đường",
+      "th": "ความหวาน: 100% / 70% / 50% / 30% / ไม่ใส่น้ำตาล",
+      "lo": "ຄວາມຫວານ: 100% / 70% / 50% / 30% / ບໍ່ໃສ່ນ້ຳຕານ",
+      "ja": "甘さ：普通／7分／半分／3分／無糖"
+     }
+    },
+    {
+     "text": "温度：正常冰/少冰/去冰/温/热",
+     "refs": {
+      "en": "Temperature: regular ice / less ice / no ice / warm / hot",
+      "vi": "Nhiệt độ: đá bình thường / ít đá / không đá / ấm / nóng",
+      "th": "อุณหภูมิ: น้ำแข็งปกติ / น้ำแข็งน้อย / ไม่ใส่น้ำแข็ง / อุ่น / ร้อน",
+      "lo": "ອຸນຫະພູມ: ນ້ຳກ້ອນປົກກະຕິ / ນ້ຳກ້ອນໜ້ອຍ / ບໍ່ໃສ່ນ້ຳກ້ອນ / ອຸ່ນ / ຮ້ອນ",
+      "ja": "温度：氷普通／氷少なめ／氷なし／温かい／ホット"
+     }
+    },
+    {
+     "text": "第二杯半价（限同款中杯）",
+     "refs": {
+      "en": "Second cup half price (same drink, medium size only)",
+      "vi": "Ly thứ hai giảm nửa giá (chỉ áp dụng ly vừa cùng loại)",
+      "th": "แก้วที่สองลดครึ่งราคา (เฉพาะแก้วกลางเมนูเดียวกัน)",
+      "lo": "ຈອກທີສອງຫຼຸດເຄິ່ງລາຄາ (ສະເພາະຈອກກາງເມນູດຽວກັນ)",
+      "ja": "2杯目半額（同じ商品のMサイズに限る）"
+     }
+    }
+   ]
+  },
+  {
+   "id": "zh-menu-4",
+   "scene": "nightlife",
+   "title": "御足堂 足疗养生会所 价目表",
+   "refs": {
+    "en": "Yuzutang Foot Spa & Wellness Club — Price List",
+    "vi": "Ngự Túc Đường – Câu lạc bộ dưỡng sinh ngâm chân – Bảng giá",
+    "th": "อวี้จู๋ถัง คลับนวดเท้าเพื่อสุขภาพ – ราคา",
+    "lo": "ອວີ້ຈູ໋ຖັງ ຄລັບນວດຕີນເພື່ອສຸຂະພາບ – ລາຄາ",
+    "ja": "御足堂 足つぼ・リラクゼーション 料金表"
+   },
+   "sections": [
+    {
+     "name": "足疗",
+     "refs": {
+      "en": "Foot Treatments",
+      "vi": "Chăm sóc chân",
+      "th": "นวดเท้า",
+      "lo": "ນວດຕີນ",
+      "ja": "フットケア"
+     },
+     "items": [
+      {
+       "name": "中药泡脚＋足底按摩（60分钟）",
+       "price": "98元",
+       "refs": {
+        "en": "Herbal foot soak + reflexology (60 min)",
+        "vi": "Ngâm chân thuốc bắc + bấm huyệt bàn chân (60 phút)",
+        "th": "แช่เท้าสมุนไพรจีน + นวดฝ่าเท้า (60 นาที)",
+        "lo": "ແຊ່ຕີນຢາສະໝຸນໄພຈີນ + ນວດຝ່າຕີນ (60 ນາທີ)",
+        "ja": "漢方足湯＋足つぼマッサージ（60分）"
+       }
+      },
+      {
+       "name": "精油足疗（70分钟）",
+       "price": "128元",
+       "refs": {
+        "en": "Aromatherapy oil foot treatment (70 min)",
+        "vi": "Massage chân bằng tinh dầu (70 phút)",
+        "th": "นวดเท้าด้วยน้ำมันหอมระเหย (70 นาที)",
+        "lo": "ນວດຕີນດ້ວຍນ້ຳມັນຫອມລະເຫີຍ (70 ນາທີ)",
+        "ja": "アロマオイルフットトリートメント（70分）"
+       }
+      },
+      {
+       "name": "修脚（30分钟）",
+       "price": "50元",
+       "refs": {
+        "en": "Pedicure / foot care (30 min)",
+        "vi": "Cắt sửa móng, chăm sóc gót chân (30 phút)",
+        "th": "ตัดแต่งเล็บและขัดส้นเท้า (30 นาที)",
+        "lo": "ຕັດແຕ່ງເລັບ ແລະ ຂັດສົ້ນຕີນ (30 ນາທີ)",
+        "ja": "フットケア（角質・爪の手入れ）（30分）"
+       }
+      },
+      {
+       "name": "采耳（20分钟）",
+       "price": "48元",
+       "refs": {
+        "en": "Ear cleaning (20 min)",
+        "vi": "Lấy ráy tai (20 phút)",
+        "th": "แคะหู (20 นาที)",
+        "lo": "ແຄະຫູ (20 ນາທີ)",
+        "ja": "耳かき（20分）"
+       }
+      }
+     ]
+    },
+    {
+     "name": "按摩",
+     "refs": {
+      "en": "Massage",
+      "vi": "Massage",
+      "th": "นวดตัว",
+      "lo": "ນວດຕົວ",
+      "ja": "マッサージ"
+     },
+     "items": [
+      {
+       "name": "中式推拿·全身（60分钟）",
+       "price": "138元",
+       "refs": {
+        "en": "Chinese tuina full-body massage (60 min)",
+        "vi": "Xoa bóp tuina toàn thân (60 phút)",
+        "th": "นวดทุยหนาแบบจีนทั้งตัว (60 นาที)",
+        "lo": "ນວດທຸຍໜາແບບຈີນທົ່ວຮ່າງກາຍ (60 ນາທີ)",
+        "ja": "中国式推拿・全身（60分）"
+       }
+      },
+      {
+       "name": "全身精油SPA（90分钟）",
+       "price": "268元",
+       "refs": {
+        "en": "Full-body aromatherapy oil spa (90 min)",
+        "vi": "Spa tinh dầu toàn thân (90 phút)",
+        "th": "สปาน้ำมันหอมระเหยทั้งตัว (90 นาที)",
+        "lo": "ສະປານ້ຳມັນຫອມລະເຫີຍທົ່ວຮ່າງກາຍ (90 ນາທີ)",
+        "ja": "全身アロマオイルスパ（90分）"
+       }
+      },
+      {
+       "name": "肩颈理疗（40分钟）",
+       "price": "88元",
+       "refs": {
+        "en": "Neck and shoulder therapy (40 min)",
+        "vi": "Trị liệu cổ vai gáy (40 phút)",
+        "th": "นวดบำบัดคอบ่าไหล่ (40 นาที)",
+        "lo": "ນວດບຳບັດຄໍ ບ່າ ໄຫຼ່ (40 ນາທີ)",
+        "ja": "首・肩の施術（40分）"
+       }
+      },
+      {
+       "name": "拔罐/刮痧（30分钟）",
+       "price": "68元",
+       "refs": {
+        "en": "Cupping / gua sha (30 min)",
+        "vi": "Giác hơi / cạo gió (30 phút)",
+        "th": "ครอบแก้ว / กวาซา (30 นาที)",
+        "lo": "ຄອບແກ້ວ / ກວາຊາ (30 ນາທີ)",
+        "ja": "カッピング／かっさ（30分）"
+       }
+      }
+     ]
+    },
+    {
+     "name": "套餐及其他",
+     "refs": {
+      "en": "Packages & Others",
+      "vi": "Gói dịch vụ & khác",
+      "th": "แพ็กเกจและอื่น ๆ",
+      "lo": "ແພັກເກດ ແລະ ອື່ນໆ",
+      "ja": "コース・その他"
+     },
+     "items": [
+      {
+       "name": "情侣足浴套餐·双人（90分钟）",
+       "price": "298元",
+       "refs": {
+        "en": "Couples foot spa package for two (90 min)",
+        "vi": "Gói ngâm chân cặp đôi, 2 người (90 phút)",
+        "th": "แพ็กเกจแช่เท้าคู่รัก 2 ท่าน (90 นาที)",
+        "lo": "ແພັກເກດແຊ່ຕີນຄູ່ຮັກ 2 ທ່ານ (90 ນາທີ)",
+        "ja": "カップル足湯コース・2名（90分）"
+       }
+      },
+      {
+       "name": "包间费",
+       "price": "50元/间",
+       "refs": {
+        "en": "Private room fee, per room",
+        "vi": "Phí phòng riêng (mỗi phòng)",
+        "th": "ค่าห้องส่วนตัว (ต่อห้อง)",
+        "lo": "ຄ່າຫ້ອງສ່ວນຕົວ (ຕໍ່ຫ້ອງ)",
+        "ja": "個室料金（1室）"
+       }
+      },
+      {
+       "name": "加钟（30分钟）",
+       "price": "60元",
+       "refs": {
+        "en": "Extension (30 min)",
+        "vi": "Thêm giờ (30 phút)",
+        "th": "ต่อเวลา (30 นาที)",
+        "lo": "ຕໍ່ເວລາ (30 ນາທີ)",
+        "ja": "延長（30分）"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "text": "点钟另加20元",
+     "refs": {
+      "en": "Requesting a specific therapist: add 20 yuan",
+      "vi": "Chọn kỹ thuật viên theo yêu cầu: cộng thêm 20 tệ",
+      "th": "เลือกหมอนวดเอง เพิ่ม 20 หยวน",
+      "lo": "ເລືອກໝໍນວດເອງ ເພີ່ມ 20 ຢວນ",
+      "ja": "指名料 20元"
+     }
+    },
+    {
+     "text": "营业时间：12:00—次日02:00",
+     "refs": {
+      "en": "Opening hours: 12:00 – 02:00 the next day",
+      "vi": "Giờ mở cửa: 12:00 – 02:00 hôm sau",
+      "th": "เวลาทำการ: 12:00 – 02:00 ของวันถัดไป",
+      "lo": "ເວລາເປີດ: 12:00 – 02:00 ຂອງມື້ຖັດໄປ",
+      "ja": "営業時間：12:00〜翌2:00"
+     }
+    },
+    {
+     "text": "本店为正规养生场所，谢绝一切不正当要求",
+     "refs": {
+      "en": "This is a licensed wellness establishment; all improper requests will be refused.",
+      "vi": "Đây là cơ sở dưỡng sinh hợp pháp, từ chối mọi yêu cầu không chính đáng.",
+      "th": "ร้านนี้เป็นสถานบริการเพื่อสุขภาพที่ถูกกฎหมาย ขอปฏิเสธคำขอที่ไม่เหมาะสมทุกกรณี",
+      "lo": "ຮ້ານນີ້ເປັນສະຖານບໍລິການເພື່ອສຸຂະພາບທີ່ຖືກກົດໝາຍ ຂໍປະຕິເສດທຸກຄຳຮ້ອງທີ່ບໍ່ເໝາະສົມ",
+      "ja": "当店は正規のリラクゼーション施設です。不適切なご要望は一切お断りいたします"
+     }
+    }
+   ]
+  }
+ ],
+ "docs": [
+  {
+   "id": "zh-doc-1",
+   "kind": "notice",
+   "pages": [
+    [
+     {
+      "type": "heading",
+      "text": "停水通知",
+      "refs": {
+       "en": "Notice of Water Supply Interruption",
+       "vi": "Thông báo tạm ngừng cấp nước",
+       "th": "ประกาศงดจ่ายน้ำ"
+      }
+     },
+     {
+      "type": "para",
+      "text": "尊敬的各位业主、住户：因市政供水管网改造，本小区将于2026年12月28日（星期一）8:00至18:00暂停供水，共计10小时。",
+      "refs": {
+       "en": "Dear owners and residents: Due to upgrading of the municipal water mains, water supply to this community will be suspended on Monday, 28 December 2026, from 8:00 to 18:00, a total of 10 hours.",
+       "vi": "Kính gửi quý chủ hộ và cư dân: Do cải tạo mạng lưới cấp nước của thành phố, khu dân cư sẽ tạm ngừng cấp nước vào thứ Hai, ngày 28/12/2026, từ 8:00 đến 18:00, tổng cộng 10 giờ.",
+       "th": "เรียน เจ้าของร่วมและผู้พักอาศัยทุกท่าน: เนื่องจากการปรับปรุงท่อประปาของเทศบาล หมู่บ้านจะงดจ่ายน้ำในวันจันทร์ที่ 28 ธันวาคม 2026 เวลา 8:00 ถึง 18:00 รวม 10 ชั่วโมง"
+      }
+     },
+     {
+      "type": "list",
+      "text": "1. 请各位住户提前做好储水准备。",
+      "refs": {
+       "en": "1. Please store water in advance.",
+       "vi": "1. Đề nghị các hộ dân chủ động trữ nước trước.",
+       "th": "1. กรุณาสำรองน้ำไว้ล่วงหน้า"
+      }
+     },
+     {
+      "type": "list",
+      "text": "2. 停水期间请关闭家中水龙头，以免恢复供水时发生跑水。",
+      "refs": {
+       "en": "2. Please turn off all taps during the interruption to prevent flooding when supply resumes.",
+       "vi": "2. Trong thời gian ngừng cấp nước, vui lòng khóa vòi nước để tránh tràn nước khi có nước trở lại.",
+       "th": "2. ระหว่างงดจ่ายน้ำ กรุณาปิดก๊อกน้ำในบ้าน เพื่อป้องกันน้ำล้นเมื่อน้ำกลับมาไหล"
+      }
+     },
+     {
+      "type": "list",
+      "text": "3. 恢复供水初期水质可能浑浊，请放水2至3分钟后再使用。",
+      "refs": {
+       "en": "3. Water may be cloudy when supply first resumes; please run the tap for 2 to 3 minutes before use.",
+       "vi": "3. Khi mới có nước trở lại, nước có thể đục, vui lòng xả nước 2 đến 3 phút rồi mới sử dụng.",
+       "th": "3. ช่วงแรกที่น้ำกลับมาอาจขุ่น กรุณาเปิดน้ำทิ้ง 2 ถึง 3 นาทีก่อนใช้"
+      }
+     },
+     {
+      "type": "para",
+      "text": "如有疑问，请致电物业服务中心：0571-8823 6610。给您带来的不便，敬请谅解！",
+      "refs": {
+       "en": "For enquiries, please call the Property Service Centre at 0571-8823 6610. We apologise for any inconvenience caused.",
+       "vi": "Mọi thắc mắc xin gọi Trung tâm dịch vụ quản lý tòa nhà: 0571-8823 6610. Rất mong quý cư dân thông cảm vì sự bất tiện này!",
+       "th": "หากมีข้อสงสัย กรุณาโทรติดต่อศูนย์บริการนิติบุคคล: 0571-8823 6610 ขออภัยในความไม่สะดวก"
+      }
+     },
+     {
+      "type": "para",
+      "text": "阳光花园物业服务中心　2026年12月21日",
+      "refs": {
+       "en": "Sunshine Garden Property Service Centre, 21 December 2026",
+       "vi": "Trung tâm dịch vụ quản lý Sunshine Garden, ngày 21/12/2026",
+       "th": "ศูนย์บริการนิติบุคคลซันไชน์การ์เดน 21 ธันวาคม 2026"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "zh-doc-2",
+   "kind": "manual",
+   "pages": [
+    [
+     {
+      "type": "heading",
+      "text": "宾客入住须知",
+      "refs": {
+       "en": "Guest Information",
+       "vi": "Nội quy dành cho khách lưu trú",
+       "th": "ข้อปฏิบัติสำหรับผู้เข้าพัก"
+      }
+     },
+     {
+      "type": "para",
+      "text": "欢迎您入住锦江湾酒店。为保障您的安全与舒适，请仔细阅读以下须知。",
+      "refs": {
+       "en": "Welcome to Jinjiang Bay Hotel. For your safety and comfort, please read the following carefully.",
+       "vi": "Chào mừng quý khách đến với Khách sạn Cẩm Giang Loan. Để đảm bảo an toàn và thoải mái, xin vui lòng đọc kỹ các quy định sau.",
+       "th": "ยินดีต้อนรับสู่โรงแรมจิ่นเจียงวาน เพื่อความปลอดภัยและความสะดวกสบายของท่าน กรุณาอ่านข้อปฏิบัติต่อไปนี้อย่างละเอียด"
+      }
+     },
+     {
+      "type": "list",
+      "text": "1. 入住时请出示本人有效身份证件，按公安机关规定进行实名登记，一人一证。",
+      "refs": {
+       "en": "1. Please present your valid ID at check-in. Real-name registration is required by the public security authorities, one ID per guest.",
+       "vi": "1. Khi nhận phòng, vui lòng xuất trình giấy tờ tùy thân hợp lệ để đăng ký tên thật theo quy định của cơ quan công an, mỗi người một giấy tờ.",
+       "th": "1. เมื่อเช็กอินกรุณาแสดงบัตรประจำตัวที่ถูกต้องของท่านเพื่อลงทะเบียนชื่อจริงตามระเบียบของตำรวจ หนึ่งคนต่อหนึ่งบัตร"
+      }
+     },
+     {
+      "type": "list",
+      "text": "2. 入住时间为14:00以后，退房时间为次日12:00前。延迟至18:00前退房加收半天房费，18:00后按全天房费收取。",
+      "refs": {
+       "en": "2. Check-in is from 14:00 and check-out is by 12:00 the next day. Late check-out before 18:00 incurs half a day's room rate; after 18:00 a full day's rate is charged.",
+       "vi": "2. Giờ nhận phòng từ 14:00, trả phòng trước 12:00 ngày hôm sau. Trả phòng muộn trước 18:00 tính thêm nửa ngày tiền phòng, sau 18:00 tính trọn một ngày.",
+       "th": "2. เช็กอินได้ตั้งแต่ 14:00 น. และเช็กเอาต์ภายใน 12:00 น. ของวันถัดไป เช็กเอาต์ล่าช้าก่อน 18:00 น. คิดค่าห้องเพิ่มครึ่งวัน หลัง 18:00 น. คิดเต็มวัน"
+      }
+     },
+     {
+      "type": "list",
+      "text": "3. 入住时需支付押金500元，退房查房无误后原路退还。",
+      "refs": {
+       "en": "3. A deposit of 500 yuan is required at check-in and will be refunded to the original payment method after the room is inspected at check-out.",
+       "vi": "3. Khi nhận phòng cần đặt cọc 500 tệ, sẽ được hoàn lại theo phương thức thanh toán ban đầu sau khi kiểm tra phòng lúc trả phòng.",
+       "th": "3. ต้องชำระเงินมัดจำ 500 หยวนเมื่อเช็กอิน และจะคืนผ่านช่องทางเดิมหลังตรวจห้องเรียบร้อยเมื่อเช็กเอาต์"
+      }
+     },
+     {
+      "type": "list",
+      "text": "4. 房间内严禁吸烟，违者收取清洁费300元。",
+      "refs": {
+       "en": "4. Smoking is strictly prohibited in rooms. Violators will be charged a cleaning fee of 300 yuan.",
+       "vi": "4. Nghiêm cấm hút thuốc trong phòng, vi phạm sẽ bị thu phí vệ sinh 300 tệ.",
+       "th": "4. ห้ามสูบบุหรี่ในห้องพักโดยเด็ดขาด ผู้ฝ่าฝืนจะถูกเรียกเก็บค่าทำความสะอาด 300 หยวน"
+      }
+     },
+     {
+      "type": "list",
+      "text": "5. 请勿在房间内使用电炉、电饭锅等大功率电器，严禁携带易燃易爆物品。",
+      "refs": {
+       "en": "5. Do not use high-power appliances such as electric stoves or rice cookers in the room. Flammable and explosive items are strictly prohibited.",
+       "vi": "5. Không sử dụng thiết bị điện công suất lớn như bếp điện, nồi cơm điện trong phòng; nghiêm cấm mang theo vật dễ cháy nổ.",
+       "th": "5. ห้ามใช้เครื่องใช้ไฟฟ้ากำลังสูง เช่น เตาไฟฟ้า หม้อหุงข้าว ในห้องพัก และห้ามนำวัตถุไวไฟหรือวัตถุระเบิดเข้ามาโดยเด็ดขาด"
+      }
+     },
+     {
+      "type": "list",
+      "text": "6. 贵重物品请存放于前台保险箱，未寄存造成的遗失本酒店恕不负责。",
+      "refs": {
+       "en": "6. Please keep valuables in the front desk safe. The hotel is not responsible for the loss of items not deposited.",
+       "vi": "6. Vui lòng gửi đồ có giá trị vào két an toàn tại quầy lễ tân; khách sạn không chịu trách nhiệm đối với tài sản bị mất do không gửi.",
+       "th": "6. กรุณาฝากของมีค่าไว้ในตู้นิรภัยที่แผนกต้อนรับ โรงแรมจะไม่รับผิดชอบต่อการสูญหายของทรัพย์สินที่ไม่ได้ฝากไว้"
+      }
+     }
+    ],
+    [
+     {
+      "type": "heading",
+      "text": "服务信息",
+      "refs": {
+       "en": "Hotel Services",
+       "vi": "Thông tin dịch vụ",
+       "th": "ข้อมูลบริการ"
+      }
+     },
+     {
+      "type": "list",
+      "text": "早餐：二楼自助餐厅，6:30—10:00，凭房卡就餐。",
+      "refs": {
+       "en": "Breakfast: buffet restaurant on the 2nd floor, 6:30–10:00. Please show your room card.",
+       "vi": "Bữa sáng: nhà hàng buffet tầng 2, 6:30–10:00, vui lòng xuất trình thẻ phòng.",
+       "th": "อาหารเช้า: ห้องอาหารบุฟเฟต์ชั้น 2 เวลา 6:30–10:00 น. แสดงคีย์การ์ดห้องพัก"
+      }
+     },
+     {
+      "type": "list",
+      "text": "无线网络：名称 JJW-Guest，密码见房卡套背面。",
+      "refs": {
+       "en": "Wi-Fi: network name JJW-Guest; the password is on the back of the key card holder.",
+       "vi": "Wi-Fi: tên mạng JJW-Guest, mật khẩu in ở mặt sau bao đựng thẻ phòng.",
+       "th": "Wi-Fi: ชื่อเครือข่าย JJW-Guest รหัสผ่านอยู่ด้านหลังซองคีย์การ์ด"
+      }
+     },
+     {
+      "type": "list",
+      "text": "健身房与泳池：五楼，7:00—22:00，泳池须佩戴泳帽。",
+      "refs": {
+       "en": "Gym and swimming pool: 5th floor, 7:00–22:00. Swimming caps are required in the pool.",
+       "vi": "Phòng gym và hồ bơi: tầng 5, 7:00–22:00; bắt buộc đội mũ bơi khi xuống hồ.",
+       "th": "ฟิตเนสและสระว่ายน้ำ: ชั้น 5 เวลา 7:00–22:00 น. ต้องสวมหมวกว่ายน้ำในสระ"
+      }
+     },
+     {
+      "type": "list",
+      "text": "洗衣服务：上午10:00前送洗，当日18:00前送回。",
+      "refs": {
+       "en": "Laundry: items sent before 10:00 will be returned by 18:00 the same day.",
+       "vi": "Dịch vụ giặt ủi: gửi trước 10:00 sáng, trả lại trước 18:00 cùng ngày.",
+       "th": "บริการซักรีด: ส่งก่อน 10:00 น. จะได้รับคืนภายใน 18:00 น. ของวันเดียวกัน"
+      }
+     },
+     {
+      "type": "list",
+      "text": "前台电话：拨0；客房服务：拨8；紧急情况请拨119或110。",
+      "refs": {
+       "en": "Front desk: dial 0. Room service: dial 8. In an emergency, dial 119 or 110.",
+       "vi": "Lễ tân: bấm số 0; dịch vụ phòng: bấm số 8; trường hợp khẩn cấp gọi 119 hoặc 110.",
+       "th": "แผนกต้อนรับ: กด 0 รูมเซอร์วิส: กด 8 กรณีฉุกเฉินโทร 119 หรือ 110"
+      }
+     },
+     {
+      "type": "para",
+      "text": "访客请于23:00前离开客房。如需留宿，须到前台登记。",
+      "refs": {
+       "en": "Visitors must leave guest rooms by 23:00. Overnight visitors must register at the front desk.",
+       "vi": "Khách đến thăm vui lòng rời phòng trước 23:00. Nếu ở lại qua đêm phải đăng ký tại quầy lễ tân.",
+       "th": "ผู้มาเยือนกรุณาออกจากห้องพักก่อน 23:00 น. หากจะค้างคืนต้องลงทะเบียนที่แผนกต้อนรับ"
+      }
+     },
+     {
+      "type": "para",
+      "text": "祝您入住愉快！",
+      "refs": {
+       "en": "We wish you a pleasant stay!",
+       "vi": "Chúc quý khách có kỳ nghỉ vui vẻ!",
+       "th": "ขอให้ท่านเข้าพักอย่างมีความสุข"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "zh-doc-3",
+   "kind": "notice",
+   "pages": [
+    [
+     {
+      "type": "heading",
+      "text": "门诊就诊须知",
+      "refs": {
+       "en": "Outpatient Visit Guidelines",
+       "vi": "Hướng dẫn khám bệnh ngoại trú",
+       "th": "ข้อปฏิบัติสำหรับผู้ป่วยนอก"
+      }
+     },
+     {
+      "type": "list",
+      "text": "1. 就诊请携带本人身份证或医保卡，在自助机或挂号窗口挂号。",
+      "refs": {
+       "en": "1. Bring your ID card or medical insurance card and register at a self-service kiosk or the registration counter.",
+       "vi": "1. Khi đi khám vui lòng mang theo CCCD hoặc thẻ bảo hiểm y tế, đăng ký khám tại máy tự phục vụ hoặc quầy đăng ký.",
+       "th": "1. กรุณานำบัตรประชาชนหรือบัตรประกันสุขภาพมาด้วย และลงทะเบียนที่ตู้บริการอัตโนมัติหรือช่องลงทะเบียน"
+      }
+     },
+     {
+      "type": "list",
+      "text": "2. 可通过医院微信公众号提前7天预约，请按预约时段提前15分钟到诊区签到。",
+      "refs": {
+       "en": "2. Appointments can be booked up to 7 days in advance via the hospital's WeChat official account. Please check in at the clinic area 15 minutes before your time slot.",
+       "vi": "2. Có thể đặt lịch trước 7 ngày qua tài khoản WeChat chính thức của bệnh viện; vui lòng đến khu khám điểm danh trước giờ hẹn 15 phút.",
+       "th": "2. สามารถนัดหมายล่วงหน้า 7 วันผ่านบัญชี WeChat ทางการของโรงพยาบาล กรุณามาลงชื่อที่จุดตรวจก่อนเวลานัด 15 นาที"
+      }
+     },
+     {
+      "type": "list",
+      "text": "3. 过号患者需重新签到，排在当前候诊队伍之后。",
+      "refs": {
+       "en": "3. Patients who miss their number must check in again and will be placed at the end of the current queue.",
+       "vi": "3. Bệnh nhân bị qua số phải điểm danh lại và xếp sau hàng chờ hiện tại.",
+       "th": "3. ผู้ป่วยที่เลยคิวต้องลงชื่อใหม่ และจะต่อท้ายคิวที่รออยู่"
+      }
+     },
+     {
+      "type": "list",
+      "text": "4. 抽血化验需空腹，请于检查前一晚22:00后禁食。",
+      "refs": {
+       "en": "4. Blood tests require fasting. Please do not eat after 22:00 the night before.",
+       "vi": "4. Xét nghiệm máu cần nhịn ăn, vui lòng không ăn sau 22:00 tối hôm trước.",
+       "th": "4. การเจาะเลือดต้องงดอาหาร กรุณางดอาหารหลัง 22:00 น. ของคืนก่อนตรวจ"
+      }
+     },
+     {
+      "type": "list",
+      "text": "5. 门诊时间：周一至周五8:00—12:00，13:30—17:00；急诊24小时开放。",
+      "refs": {
+       "en": "5. Outpatient hours: Monday to Friday, 8:00–12:00 and 13:30–17:00. The emergency department is open 24 hours.",
+       "vi": "5. Giờ khám ngoại trú: thứ Hai đến thứ Sáu, 8:00–12:00 và 13:30–17:00; khoa cấp cứu mở cửa 24 giờ.",
+       "th": "5. เวลาทำการผู้ป่วยนอก: วันจันทร์ถึงวันศุกร์ 8:00–12:00 น. และ 13:30–17:00 น. แผนกฉุกเฉินเปิด 24 ชั่วโมง"
+      }
+     },
+     {
+      "type": "para",
+      "text": "请保持安静，就诊区禁止吸烟。感谢您的配合！",
+      "refs": {
+       "en": "Please keep quiet. Smoking is prohibited in clinical areas. Thank you for your cooperation!",
+       "vi": "Vui lòng giữ trật tự, cấm hút thuốc trong khu khám bệnh. Cảm ơn sự hợp tác của quý vị!",
+       "th": "กรุณางดใช้เสียง ห้ามสูบบุหรี่ในพื้นที่ตรวจรักษา ขอบคุณสำหรับความร่วมมือ"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "contracts": [
+  {
+   "id": "zh-contract-1",
+   "kind": "lease",
+   "pages": [
+    [
+     {
+      "type": "title",
+      "text": "房屋租赁合同",
+      "refs": {
+       "en": "Residential Lease Agreement",
+       "vi": "Hợp đồng thuê nhà",
+       "th": "สัญญาเช่าบ้าน"
+      }
+     },
+     {
+      "type": "para",
+      "text": "出租方（甲方）：王建国　身份证号：3301061975********",
+      "refs": {
+       "en": "Lessor (Party A): Wang Jianguo  ID No.: 3301061975********",
+       "vi": "Bên cho thuê (Bên A): Vương Kiến Quốc  Số CMND: 3301061975********",
+       "th": "ผู้ให้เช่า (ฝ่าย ก): หวัง เจี้ยนกั๋ว  เลขบัตรประชาชน: 3301061975********"
+      }
+     },
+     {
+      "type": "para",
+      "text": "承租方（乙方）：李晓梅　身份证号：4401041990********",
+      "refs": {
+       "en": "Lessee (Party B): Li Xiaomei  ID No.: 4401041990********",
+       "vi": "Bên thuê (Bên B): Lý Hiểu Mai  Số CMND: 4401041990********",
+       "th": "ผู้เช่า (ฝ่าย ข): หลี่ เสี่ยวเหมย  เลขบัตรประชาชน: 4401041990********"
+      }
+     },
+     {
+      "type": "para",
+      "text": "根据《中华人民共和国民法典》及有关法律法规，甲乙双方在平等、自愿的基础上，就房屋租赁事宜达成如下协议：",
+      "refs": {
+       "en": "In accordance with the Civil Code of the People's Republic of China and relevant laws and regulations, Party A and Party B, on the basis of equality and free will, agree as follows regarding the lease of the premises:",
+       "vi": "Căn cứ Bộ luật Dân sự nước Cộng hòa Nhân dân Trung Hoa và các văn bản pháp luật liên quan, trên cơ sở bình đẳng, tự nguyện, Bên A và Bên B thỏa thuận về việc thuê nhà như sau:",
+       "th": "ตามประมวลกฎหมายแพ่งแห่งสาธารณรัฐประชาชนจีนและกฎหมายที่เกี่ยวข้อง ฝ่าย ก และฝ่าย ข ได้ตกลงกันบนพื้นฐานความเท่าเทียมและความสมัครใจเกี่ยวกับการเช่าบ้าน ดังต่อไปนี้"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第一条",
+      "text": "甲方将位于杭州市西湖区文三路128号3幢2单元501室的房屋出租给乙方居住使用，建筑面积89平方米。",
+      "refs": {
+       "en": "Party A leases to Party B, for residential use, the premises at Room 501, Unit 2, Building 3, No. 128 Wensan Road, Xihu District, Hangzhou, with a floor area of 89 square metres.",
+       "vi": "Bên A cho Bên B thuê để ở căn hộ tại phòng 501, đơn nguyên 2, tòa 3, số 128 đường Văn Tam, quận Tây Hồ, thành phố Hàng Châu, diện tích xây dựng 89 mét vuông.",
+       "th": "ฝ่าย ก ให้ฝ่าย ข เช่าบ้านเพื่ออยู่อาศัย ตั้งอยู่ที่ห้อง 501 ยูนิต 2 อาคาร 3 เลขที่ 128 ถนนเหวินซาน เขตซีหู เมืองหางโจว พื้นที่ใช้สอย 89 ตารางเมตร"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第二条",
+      "text": "租赁期限自2027年1月1日起至2027年12月31日止，共计12个月。",
+      "refs": {
+       "en": "The lease term is from 1 January 2027 to 31 December 2027, a total of 12 months.",
+       "vi": "Thời hạn thuê từ ngày 01/01/2027 đến ngày 31/12/2027, tổng cộng 12 tháng.",
+       "th": "ระยะเวลาเช่าตั้งแต่วันที่ 1 มกราคม 2027 ถึงวันที่ 31 ธันวาคม 2027 รวม 12 เดือน"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第三条",
+      "text": "月租金为人民币4500元（大写：肆仟伍佰元整），按季度支付，乙方应于每季度首月5日前支付当季租金。",
+      "refs": {
+       "en": "The monthly rent is RMB 4,500 (in words: four thousand five hundred yuan only), payable quarterly. Party B shall pay each quarter's rent before the 5th day of the first month of that quarter.",
+       "vi": "Tiền thuê hàng tháng là 4.500 nhân dân tệ (bằng chữ: bốn nghìn năm trăm tệ chẵn), thanh toán theo quý; Bên B phải trả tiền thuê của quý trước ngày 5 của tháng đầu mỗi quý.",
+       "th": "ค่าเช่ารายเดือน 4,500 หยวน (สี่พันห้าร้อยหยวนถ้วน) ชำระรายไตรมาส ฝ่าย ข ต้องชำระค่าเช่าของไตรมาสนั้นก่อนวันที่ 5 ของเดือนแรกของแต่ละไตรมาส"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第四条",
+      "text": "乙方应于签订本合同时向甲方支付押金人民币9000元。租赁期满乙方结清各项费用并交还房屋后，甲方应在7日内无息退还押金。",
+      "refs": {
+       "en": "Party B shall pay Party A a deposit of RMB 9,000 upon signing this Agreement. Upon expiry of the lease, after Party B has settled all charges and returned the premises, Party A shall refund the deposit without interest within 7 days.",
+       "vi": "Khi ký hợp đồng này, Bên B phải đặt cọc cho Bên A số tiền 9.000 nhân dân tệ. Khi hết hạn thuê, sau khi Bên B thanh toán xong các khoản phí và bàn giao lại nhà, Bên A phải hoàn trả tiền cọc không tính lãi trong vòng 7 ngày.",
+       "th": "ฝ่าย ข ต้องชำระเงินประกัน 9,000 หยวนให้ฝ่าย ก ในวันลงนามสัญญานี้ เมื่อครบกำหนดเช่าและฝ่าย ข ชำระค่าใช้จ่ายทั้งหมดและส่งมอบบ้านคืนแล้ว ฝ่าย ก ต้องคืนเงินประกันโดยไม่มีดอกเบี้ยภายใน 7 วัน"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第五条",
+      "text": "租赁期间的水费、电费、燃气费、网络费及物业管理费由乙方承担；房屋主体结构及设施的自然损坏由甲方负责维修。",
+      "refs": {
+       "en": "During the lease, water, electricity, gas, internet and property management fees shall be borne by Party B. Party A shall be responsible for repairing natural wear and damage to the main structure and fixtures of the premises.",
+       "vi": "Trong thời gian thuê, tiền nước, điện, gas, internet và phí quản lý do Bên B chịu; hư hỏng tự nhiên của kết cấu chính và trang thiết bị của căn nhà do Bên A chịu trách nhiệm sửa chữa.",
+       "th": "ระหว่างระยะเวลาเช่า ค่าน้ำ ค่าไฟฟ้า ค่าแก๊ส ค่าอินเทอร์เน็ต และค่าส่วนกลาง ฝ่าย ข เป็นผู้รับผิดชอบ ส่วนความเสียหายตามธรรมชาติของโครงสร้างหลักและอุปกรณ์ของบ้าน ฝ่าย ก เป็นผู้รับผิดชอบซ่อมแซม"
+      }
+     }
+    ],
+    [
+     {
+      "type": "clause",
+      "num": "第六条",
+      "text": "未经甲方书面同意，乙方不得将房屋转租、转借他人，不得擅自改变房屋结构和用途。",
+      "refs": {
+       "en": "Without Party A's written consent, Party B shall not sublet or lend the premises to others, nor alter the structure or use of the premises.",
+       "vi": "Nếu không có sự đồng ý bằng văn bản của Bên A, Bên B không được cho thuê lại, cho mượn căn nhà, không được tự ý thay đổi kết cấu và mục đích sử dụng của căn nhà.",
+       "th": "หากไม่ได้รับความยินยอมเป็นลายลักษณ์อักษรจากฝ่าย ก ฝ่าย ข จะนำบ้านไปให้เช่าช่วงหรือให้ผู้อื่นยืมไม่ได้ และจะเปลี่ยนแปลงโครงสร้างหรือวัตถุประสงค์การใช้บ้านโดยพลการไม่ได้"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第七条",
+      "text": "乙方逾期支付租金超过15日的，每逾期一日按月租金的1%支付违约金；逾期超过30日的，甲方有权解除合同并收回房屋。",
+      "refs": {
+       "en": "If Party B is more than 15 days late in paying rent, Party B shall pay liquidated damages of 1% of the monthly rent for each day overdue. If payment is more than 30 days overdue, Party A may terminate this Agreement and repossess the premises.",
+       "vi": "Nếu Bên B chậm trả tiền thuê quá 15 ngày, mỗi ngày chậm trả phải nộp tiền phạt vi phạm bằng 1% tiền thuê tháng; nếu chậm quá 30 ngày, Bên A có quyền chấm dứt hợp đồng và thu hồi nhà.",
+       "th": "หากฝ่าย ข ชำระค่าเช่าล่าช้าเกิน 15 วัน ต้องชำระค่าปรับวันละ 1% ของค่าเช่ารายเดือน หากล่าช้าเกิน 30 วัน ฝ่าย ก มีสิทธิบอกเลิกสัญญาและเรียกคืนบ้าน"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第八条",
+      "text": "租赁期内任何一方提前解除合同的，应提前30日书面通知对方，并向对方支付一个月租金作为违约金。",
+      "refs": {
+       "en": "If either party terminates this Agreement early during the lease term, it shall give the other party 30 days' written notice and pay one month's rent as liquidated damages.",
+       "vi": "Trong thời hạn thuê, bên nào đơn phương chấm dứt hợp đồng trước hạn phải thông báo bằng văn bản cho bên kia trước 30 ngày và trả cho bên kia một tháng tiền thuê làm tiền phạt vi phạm.",
+       "th": "ระหว่างระยะเวลาเช่า หากฝ่ายใดบอกเลิกสัญญาก่อนกำหนด ต้องแจ้งอีกฝ่ายเป็นลายลักษณ์อักษรล่วงหน้า 30 วัน และชำระค่าเช่าหนึ่งเดือนเป็นค่าปรับให้อีกฝ่าย"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第九条",
+      "text": "本合同未尽事宜，双方可另行协商签订补充协议。因本合同发生争议的，由房屋所在地人民法院管辖。",
+      "refs": {
+       "en": "Matters not covered herein may be settled by a supplementary agreement negotiated by both parties. Any dispute arising from this Agreement shall be subject to the jurisdiction of the people's court where the premises are located.",
+       "vi": "Những vấn đề chưa được quy định trong hợp đồng này, hai bên có thể thương lượng ký phụ lục bổ sung. Tranh chấp phát sinh từ hợp đồng này do Tòa án nhân dân nơi có căn nhà giải quyết.",
+       "th": "เรื่องที่สัญญานี้มิได้กำหนดไว้ ทั้งสองฝ่ายอาจเจรจาทำบันทึกข้อตกลงเพิ่มเติม ข้อพิพาทที่เกิดจากสัญญานี้ให้อยู่ในเขตอำนาจของศาลประชาชนท้องที่ที่บ้านตั้งอยู่"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第十条",
+      "text": "本合同一式两份，甲乙双方各执一份，自双方签字之日起生效。",
+      "refs": {
+       "en": "This Agreement is made in two copies, one for each party, and takes effect on the date of signature by both parties.",
+       "vi": "Hợp đồng này được lập thành hai bản, mỗi bên giữ một bản, có hiệu lực kể từ ngày hai bên ký.",
+       "th": "สัญญานี้ทำขึ้นสองฉบับ แต่ละฝ่ายถือไว้ฝ่ายละหนึ่งฉบับ มีผลบังคับตั้งแต่วันที่ทั้งสองฝ่ายลงนาม"
+      }
+     },
+     {
+      "type": "para",
+      "text": "附：房屋交接清单（家具、家电及水、电、燃气表读数）",
+      "refs": {
+       "en": "Annex: Handover checklist (furniture, appliances, and water, electricity and gas meter readings)",
+       "vi": "Phụ lục: Biên bản bàn giao nhà (đồ nội thất, đồ điện gia dụng và chỉ số đồng hồ nước, điện, gas)",
+       "th": "ภาคผนวก: รายการส่งมอบบ้าน (เฟอร์นิเจอร์ เครื่องใช้ไฟฟ้า และเลขมิเตอร์น้ำ ไฟฟ้า แก๊ส)"
+      }
+     },
+     {
+      "type": "sign",
+      "text": "甲方（签字）：＿＿＿＿＿＿　日期：　　年　　月　　日",
+      "refs": {
+       "en": "Party A (signature): ________  Date: ____/____/____",
+       "vi": "Bên A (ký tên): ________  Ngày ___ tháng ___ năm ___",
+       "th": "ฝ่าย ก (ลงชื่อ): ________  วันที่ ___ เดือน ___ ปี ___"
+      }
+     },
+     {
+      "type": "sign",
+      "text": "乙方（签字）：＿＿＿＿＿＿　日期：　　年　　月　　日",
+      "refs": {
+       "en": "Party B (signature): ________  Date: ____/____/____",
+       "vi": "Bên B (ký tên): ________  Ngày ___ tháng ___ năm ___",
+       "th": "ฝ่าย ข (ลงชื่อ): ________  วันที่ ___ เดือน ___ ปี ___"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "zh-contract-2",
+   "kind": "employment",
+   "pages": [
+    [
+     {
+      "type": "title",
+      "text": "劳动合同",
+      "refs": {
+       "en": "Employment Contract",
+       "vi": "Hợp đồng lao động",
+       "th": "สัญญาจ้างแรงงาน"
+      }
+     },
+     {
+      "type": "para",
+      "text": "用人单位（甲方）：深圳市恒达电子科技有限公司　统一社会信用代码：91440300MA5F********",
+      "refs": {
+       "en": "Employer (Party A): Shenzhen Hengda Electronic Technology Co., Ltd.  Unified Social Credit Code: 91440300MA5F********",
+       "vi": "Người sử dụng lao động (Bên A): Công ty TNHH Khoa học Công nghệ Điện tử Hằng Đạt Thâm Quyến  Mã tín dụng xã hội thống nhất: 91440300MA5F********",
+       "th": "นายจ้าง (ฝ่าย ก): บริษัท เซินเจิ้นเหิงต๋าอิเล็กทรอนิกส์เทคโนโลยี จำกัด  รหัสเครดิตสังคมแบบรวม: 91440300MA5F********"
+      }
+     },
+     {
+      "type": "para",
+      "text": "劳动者（乙方）：陈志强　身份证号：4413021995********",
+      "refs": {
+       "en": "Employee (Party B): Chen Zhiqiang  ID No.: 4413021995********",
+       "vi": "Người lao động (Bên B): Trần Chí Cường  Số CMND: 4413021995********",
+       "th": "ลูกจ้าง (ฝ่าย ข): เฉิน จื้อเฉียง  เลขบัตรประชาชน: 4413021995********"
+      }
+     },
+     {
+      "type": "heading",
+      "text": "一、合同期限",
+      "refs": {
+       "en": "I. Term of Contract",
+       "vi": "I. Thời hạn hợp đồng",
+       "th": "หนึ่ง ระยะเวลาของสัญญา"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第一条",
+      "text": "本合同为固定期限劳动合同，期限自2027年2月1日起至2030年1月31日止，其中试用期3个月，至2027年4月30日止。",
+      "refs": {
+       "en": "This is a fixed-term employment contract from 1 February 2027 to 31 January 2030, including a probation period of 3 months ending on 30 April 2027.",
+       "vi": "Đây là hợp đồng lao động xác định thời hạn, từ ngày 01/02/2027 đến ngày 31/01/2030, trong đó thời gian thử việc là 3 tháng, đến ngày 30/04/2027.",
+       "th": "สัญญานี้เป็นสัญญาจ้างแรงงานแบบมีกำหนดระยะเวลา ตั้งแต่วันที่ 1 กุมภาพันธ์ 2027 ถึงวันที่ 31 มกราคม 2030 โดยมีระยะทดลองงาน 3 เดือน สิ้นสุดวันที่ 30 เมษายน 2027"
+      }
+     },
+     {
+      "type": "heading",
+      "text": "二、工作内容和工作地点",
+      "refs": {
+       "en": "II. Job Duties and Place of Work",
+       "vi": "II. Nội dung và địa điểm làm việc",
+       "th": "สอง ลักษณะงานและสถานที่ทำงาน"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第二条",
+      "text": "乙方同意在甲方研发部担任嵌入式软件工程师，工作地点为深圳市南山区。",
+      "refs": {
+       "en": "Party B agrees to work as an embedded software engineer in Party A's R&D department. The place of work is Nanshan District, Shenzhen.",
+       "vi": "Bên B đồng ý đảm nhận vị trí kỹ sư phần mềm nhúng tại phòng Nghiên cứu và Phát triển của Bên A, địa điểm làm việc tại quận Nam Sơn, thành phố Thâm Quyến.",
+       "th": "ฝ่าย ข ตกลงปฏิบัติงานในตำแหน่งวิศวกรซอฟต์แวร์ฝังตัวที่แผนกวิจัยและพัฒนาของฝ่าย ก สถานที่ทำงานอยู่ที่เขตหนานซาน เมืองเซินเจิ้น"
+      }
+     },
+     {
+      "type": "heading",
+      "text": "三、工作时间和劳动报酬",
+      "refs": {
+       "en": "III. Working Hours and Remuneration",
+       "vi": "III. Thời giờ làm việc và tiền lương",
+       "th": "สาม เวลาทำงานและค่าตอบแทน"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第三条",
+      "text": "甲方实行标准工时制，乙方每日工作8小时，每周工作40小时。甲方安排加班的，应依法支付加班费。",
+      "refs": {
+       "en": "Party A adopts the standard working hours system: Party B works 8 hours a day and 40 hours a week. Where Party A arranges overtime, it shall pay overtime wages in accordance with the law.",
+       "vi": "Bên A áp dụng chế độ giờ làm việc tiêu chuẩn, Bên B làm việc 8 giờ mỗi ngày, 40 giờ mỗi tuần. Trường hợp Bên A bố trí làm thêm giờ thì phải trả tiền làm thêm giờ theo quy định pháp luật.",
+       "th": "ฝ่าย ก ใช้ระบบเวลาทำงานมาตรฐาน ฝ่าย ข ทำงานวันละ 8 ชั่วโมง สัปดาห์ละ 40 ชั่วโมง หากฝ่าย ก ให้ทำงานล่วงเวลา ต้องจ่ายค่าล่วงเวลาตามกฎหมาย"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第四条",
+      "text": "乙方月工资为人民币18000元，试用期工资为人民币15000元。甲方于每月15日前以银行转账方式支付上月工资。",
+      "refs": {
+       "en": "Party B's monthly salary is RMB 18,000, and RMB 15,000 during probation. Party A shall pay the previous month's salary by bank transfer before the 15th of each month.",
+       "vi": "Lương tháng của Bên B là 18.000 nhân dân tệ, lương thử việc là 15.000 nhân dân tệ. Bên A trả lương tháng trước bằng hình thức chuyển khoản ngân hàng trước ngày 15 hàng tháng.",
+       "th": "ค่าจ้างรายเดือนของฝ่าย ข คือ 18,000 หยวน ระหว่างทดลองงาน 15,000 หยวน ฝ่าย ก จ่ายค่าจ้างของเดือนก่อนหน้าโดยการโอนผ่านธนาคารก่อนวันที่ 15 ของทุกเดือน"
+      }
+     }
+    ],
+    [
+     {
+      "type": "heading",
+      "text": "四、社会保险和福利",
+      "refs": {
+       "en": "IV. Social Insurance and Benefits",
+       "vi": "IV. Bảo hiểm xã hội và phúc lợi",
+       "th": "สี่ ประกันสังคมและสวัสดิการ"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第五条",
+      "text": "甲方依法为乙方缴纳养老、医疗、失业、工伤、生育保险及住房公积金。乙方享受国家规定的法定节假日和带薪年休假。",
+      "refs": {
+       "en": "Party A shall pay pension, medical, unemployment, work-injury and maternity insurance and housing provident fund contributions for Party B in accordance with the law. Party B is entitled to statutory public holidays and paid annual leave as prescribed by the state.",
+       "vi": "Bên A đóng bảo hiểm hưu trí, y tế, thất nghiệp, tai nạn lao động, thai sản và quỹ công tích nhà ở cho Bên B theo quy định pháp luật. Bên B được hưởng các ngày nghỉ lễ và nghỉ phép năm có lương theo quy định của nhà nước.",
+       "th": "ฝ่าย ก จ่ายเงินสมทบประกันบำนาญ ประกันสุขภาพ ประกันการว่างงาน ประกันอุบัติเหตุจากการทำงาน ประกันการคลอดบุตร และกองทุนสำรองเพื่อที่อยู่อาศัยให้ฝ่าย ข ตามกฎหมาย ฝ่าย ข มีสิทธิได้รับวันหยุดนักขัตฤกษ์และวันลาพักร้อนประจำปีโดยได้รับค่าจ้างตามที่รัฐกำหนด"
+      }
+     },
+     {
+      "type": "heading",
+      "text": "五、合同的解除和违约责任",
+      "refs": {
+       "en": "V. Termination and Liability for Breach",
+       "vi": "V. Chấm dứt hợp đồng và trách nhiệm do vi phạm",
+       "th": "ห้า การเลิกสัญญาและความรับผิดกรณีผิดสัญญา"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第六条",
+      "text": "乙方解除本合同，应提前30日以书面形式通知甲方；试用期内应提前3日通知。",
+      "refs": {
+       "en": "If Party B terminates this contract, Party B shall notify Party A in writing 30 days in advance, or 3 days in advance during probation.",
+       "vi": "Bên B muốn chấm dứt hợp đồng này phải thông báo bằng văn bản cho Bên A trước 30 ngày; trong thời gian thử việc phải báo trước 3 ngày.",
+       "th": "หากฝ่าย ข ประสงค์จะเลิกสัญญานี้ ต้องแจ้งฝ่าย ก เป็นลายลักษณ์อักษรล่วงหน้า 30 วัน ระหว่างทดลองงานต้องแจ้งล่วงหน้า 3 วัน"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第七条",
+      "text": "乙方违反保密义务给甲方造成损失的，应承担赔偿责任。甲方违法解除本合同的，应按经济补偿标准的二倍向乙方支付赔偿金。",
+      "refs": {
+       "en": "If Party B breaches confidentiality obligations and causes loss to Party A, Party B shall be liable for compensation. If Party A unlawfully terminates this contract, Party A shall pay Party B compensation at twice the statutory severance rate.",
+       "vi": "Nếu Bên B vi phạm nghĩa vụ bảo mật gây thiệt hại cho Bên A thì phải bồi thường. Nếu Bên A chấm dứt hợp đồng trái pháp luật thì phải trả cho Bên B khoản bồi thường bằng hai lần mức trợ cấp kinh tế.",
+       "th": "หากฝ่าย ข ละเมิดหน้าที่การรักษาความลับจนทำให้ฝ่าย ก เสียหาย ต้องรับผิดชดใช้ค่าเสียหาย หากฝ่าย ก เลิกสัญญานี้โดยมิชอบด้วยกฎหมาย ต้องจ่ายค่าชดเชยแก่ฝ่าย ข เป็นสองเท่าของอัตราเงินชดเชยทางเศรษฐกิจ"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第八条",
+      "text": "因履行本合同发生争议的，双方可协商解决；协商不成的，可向深圳市劳动人事争议仲裁委员会申请仲裁。",
+      "refs": {
+       "en": "Disputes arising from the performance of this contract may be resolved through negotiation; failing that, either party may apply for arbitration to the Shenzhen Labour and Personnel Dispute Arbitration Commission.",
+       "vi": "Tranh chấp phát sinh trong quá trình thực hiện hợp đồng này, hai bên có thể thương lượng giải quyết; nếu không thành, có thể yêu cầu Ủy ban Trọng tài Tranh chấp Lao động – Nhân sự thành phố Thâm Quyến giải quyết.",
+       "th": "ข้อพิพาทที่เกิดจากการปฏิบัติตามสัญญานี้ ทั้งสองฝ่ายอาจเจรจาตกลงกัน หากตกลงกันไม่ได้ อาจยื่นขอให้คณะกรรมการอนุญาโตตุลาการข้อพิพาทแรงงานและบุคลากรเมืองเซินเจิ้นชี้ขาด"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "第九条",
+      "text": "本合同一式两份，双方各执一份，经双方签字盖章后生效。",
+      "refs": {
+       "en": "This contract is made in two copies, one for each party, and takes effect upon signature and seal by both parties.",
+       "vi": "Hợp đồng này được lập thành hai bản, mỗi bên giữ một bản, có hiệu lực sau khi hai bên ký tên, đóng dấu.",
+       "th": "สัญญานี้ทำขึ้นสองฉบับ แต่ละฝ่ายถือไว้ฝ่ายละหนึ่งฉบับ มีผลบังคับเมื่อทั้งสองฝ่ายลงนามและประทับตราแล้ว"
+      }
+     },
+     {
+      "type": "sign",
+      "text": "甲方（盖章）：＿＿＿＿＿＿　法定代表人或委托代理人（签字）：＿＿＿＿＿＿",
+      "refs": {
+       "en": "Party A (company seal): ________  Legal representative or authorized agent (signature): ________",
+       "vi": "Bên A (đóng dấu): ________  Người đại diện theo pháp luật hoặc người được ủy quyền (ký tên): ________",
+       "th": "ฝ่าย ก (ประทับตรา): ________  ผู้แทนตามกฎหมายหรือผู้รับมอบอำนาจ (ลงชื่อ): ________"
+      }
+     },
+     {
+      "type": "sign",
+      "text": "乙方（签字）：＿＿＿＿＿＿",
+      "refs": {
+       "en": "Party B (signature): ________",
+       "vi": "Bên B (ký tên): ________",
+       "th": "ฝ่าย ข (ลงชื่อ): ________"
+      }
+     },
+     {
+      "type": "sign",
+      "text": "签订日期：2027年1月20日",
+      "refs": {
+       "en": "Date of signing: 20 January 2027",
+       "vi": "Ngày ký: 20/01/2027",
+       "th": "วันที่ลงนาม: 20 มกราคม 2027"
+      }
+     }
+    ]
+   ]
+  }
+ ]
+}

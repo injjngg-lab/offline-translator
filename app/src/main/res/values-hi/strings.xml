@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">ऑफ़लाइन बातचीत अनुवादक</string>
+    <string name="widget_description">बातचीत शुरू करें, लिखकर अनुवाद करें या आम वाक्य खोलें</string>
+    <string name="tile_label">अनुवाद शुरू करें</string>
+    <string name="process_text_label">ऑफ़लाइन अनुवाद</string>
+    <string name="shortcut_listen">बातचीत शुरू करें</string>
+    <string name="shortcut_listen_long">खोलते ही सुनना शुरू</string>
+    <string name="shortcut_type">लिखकर अनुवाद</string>
+    <string name="shortcut_type_long">टेक्स्ट टाइप या पेस्ट करके अनुवाद</string>
+    <string name="shortcut_phrases">आम वाक्य</string>
+    <string name="shortcut_phrases_long">आम वाक्य खोलें</string>
+    <string name="widget_listen">बातचीत</string>
+    <string name="widget_type">टाइप करें</string>
+    <string name="share_av_label">ऑडियो/वीडियो अनुवाद</string>
+</resources>

@@ -1,0 +1,44 @@
+{
+ "hf-GalTransl-v4-4Bg-galtransl": {
+  "ja2zh@dlg": {
+   "comet": 87.62,
+   "chrf": 37.23,
+   "ms": 2606.81,
+   "n_gen": 13.21,
+   "decode_ms": 1434.39,
+   "prefill_ms": 1162.36,
+   "n": 120,
+   "ms_per_tok": 108.6
+  },
+  "ja2zh@adult": {
+   "comet": 84.34,
+   "chrf": 31.38,
+   "ms": 2690.72,
+   "n_gen": 14.0,
+   "decode_ms": 1520.93,
+   "prefill_ms": 1159.17,
+   "n": 120,
+   "ms_per_tok": 108.6
+  },
+  "zh2ja@dlg": {
+   "comet": 77.08,
+   "chrf": 3.11,
+   "ms": 2321.76,
+   "n_gen": 12.33,
+   "decode_ms": 1314.33,
+   "prefill_ms": 998.19,
+   "n": 120,
+   "ms_per_tok": 106.6
+  },
+  "zh2ja@adult": {
+   "comet": 70.98,
+   "chrf": 2.76,
+   "ms": 2484.86,
+   "n_gen": 13.17,
+   "decode_ms": 1419.24,
+   "prefill_ms": 1055.67,
+   "n": 120,
+   "ms_per_tok": 107.8
+  }
+ }
+}

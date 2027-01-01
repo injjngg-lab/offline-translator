@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">مترجم المحادثات</string>
+    <string name="widget_description">اضغط لبدء محادثة أو للكتابة والترجمة أو فتح العبارات</string>
+    <string name="tile_label">ترجمة محادثة</string>
+    <string name="process_text_label">ترجمة دون إنترنت</string>
+    <string name="shortcut_listen">بدء المحادثة</string>
+    <string name="shortcut_listen_long">افتح وابدأ الاستماع</string>
+    <string name="shortcut_type">اكتب للترجمة</string>
+    <string name="shortcut_type_long">اكتب أو الصق نصًا للترجمة</string>
+    <string name="shortcut_phrases">العبارات</string>
+    <string name="shortcut_phrases_long">فتح العبارات</string>
+    <string name="widget_listen">ابدأ التحدث</string>
+    <string name="widget_type">كتابة</string>
+    <string name="share_av_label">ترجمة تسجيل/فيديو</string>
+</resources>

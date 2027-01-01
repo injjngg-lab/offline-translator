@@ -1,0 +1,49 @@
+name: 转存普通话识别（小米 Zipformer）
+# D-035L：小米 Zipformer 特大（pkufool/zipformer-xlarge，Apache-2.0）的未压缩 CTC 模型 → 按通道 int8 +“不出字”减 1（tests/speech_e2e/ctc_pack.py），
+# 连同中文标点模型和字表放到 release asr-zh-xiaomi-b1，手机 App 逐个文件下载（App: ModelCatalog.ASR_ZH_XM）。
+# 换了压缩办法要用新的发布页名字（b2…），别覆盖：已装的手机不会重下。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ '.github/workflows/mirror-xiaomi-zh.yml' ]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      TAG: asr-zh-xiaomi-b1
+      D: xm-zip-xlarge-b1
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q huggingface_hub numpy onnx onnxruntime sherpa-onnx==2.0.4 soundfile
+      - name: 下载、压缩
+        run: |
+          python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf(a.HF_CANDS['$D'],a.hf_inc('$D'),Path('$D'));a.finish_pack('$D','$D')"
+          ls -l $D
+      - name: 上传前先认一段录音
+        run: |
+          curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2 | tar xj --wildcards '*/test_wavs/zh.wav'
+          python3 - <<'P'
+          import glob, os, sys
+          from pathlib import Path
+          sys.path.insert(0, "tests/speech_e2e")
+          import soundfile as sf
+          import app_chain as ac
+          d = Path(os.environ["D"])
+          rec = ac.build_recognizer(d, "zh", 4)
+          x, sr = sf.read(glob.glob("*/test_wavs/zh.wav")[0], dtype="float32")
+          s = rec.create_stream(); s.accept_waveform(sr, x); rec.decode_stream(s)
+          t = ac._post(s.result.text, "zh", d.name)
+          print("识别：", s.result.text, "→", t)
+          assert len(t) > 5 and t[-1] in "。？", t
+          P
+      - name: 上传
+        run: |
+          gh release view $TAG >/dev/null 2>&1 || gh release create $TAG --title "普通话识别模型（小米 Zipformer）" --notes "pkufool/zipformer-xlarge（Apache-2.0）压缩版 + 中文标点模型（ct-transformer），App 下载用" --prerelease --target "$GITHUB_SHA"
+          for f in ctc.int8.onnx tokens.txt punct.int8.onnx punct-vocab.txt; do
+            for i in 1 2 3 4; do gh release upload $TAG $D/$f --clobber && break; sleep $((i*20)); done
+          done
+          gh release view $TAG --json assets --jq '.assets[] | "\(.name) \(.size)"'

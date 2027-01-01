@@ -1,0 +1,12 @@
+CunCAPU by Nguyễn Trung Nhẫn (Cún Research),
+https://github.com/cun-research/CunCAPU, CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Model weights v1.3.0 (cun-capu.onnx, vocab.json), downloaded unchanged from
+https://huggingface.co/cun-research/CunCAPU and used to restore punctuation and
+capitalization in Vietnamese speech recognition results.
+
+Attribution to others (CC BY-SA 4.0, section 3), as stated by the author:
+- Teacher encoders started from dragonSwing/vibert-capu and dragonSwing/xlm-roberta-capu (both CC BY-SA 4.0;
+  the second is based on XLM-RoBERTa base by Meta AI, MIT) and jhu-clsp/mmBERT-base (MIT).
+- Training text: Vietnamese Wikipedia contributors (CC BY-SA 4.0) and FineWeb-2 by Hugging Face (ODC-By 1.0).

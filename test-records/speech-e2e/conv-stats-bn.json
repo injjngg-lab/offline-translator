@@ -1,0 +1,28 @@
+{
+ "lang": "bn",
+ "total": 921,
+ "hours": 0.71,
+ "voices": 0,
+ "voice_genders": {},
+ "errors": {},
+ "corpora": {
+  "yodas_bn": {
+   "n": 921,
+   "minutes": 42.8,
+   "styles": {
+    "spontaneous": 921
+   },
+   "speakers": 41,
+   "genders": {
+    "?": 921
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "yodas_bn": "espnet/yodas3.1 — YODAS3.1 孟加拉语 YouTube 视频口语（弱参考）"
+ }
+}

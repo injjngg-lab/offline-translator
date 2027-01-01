@@ -1,0 +1,2 @@
+# D-010 第 1 项：镜像 Smart Turn v3.2/v3.1（cpu int8 + gpu fp32）到 model-mirror
+v3.2

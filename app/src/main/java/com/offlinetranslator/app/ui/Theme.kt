@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -130,10 +131,27 @@ private fun schemeOf(p: Palette) = if (p.dark) darkColorScheme(
     error = p.danger, outline = p.textDim.copy(alpha = 0.4f), outlineVariant = p.surfaceHigh,
 )
 
+/** 外观设置（12-31）：0 跟随系统 / 1 浅色 / 2 深色；启动时从设置读，设置页改了马上跟着变 */
+val themeModeState = androidx.compose.runtime.mutableIntStateOf(0)
+
+/** 按外观设置和系统深浅算这次用不用深色 */
 @Composable
-fun AppTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun appDark(): Boolean {
+    val sys = isSystemInDarkTheme()
+    return when (themeModeState.intValue) {
+        com.offlinetranslator.app.core.Settings.THEME_LIGHT -> false
+        com.offlinetranslator.app.core.Settings.THEME_DARK -> true
+        else -> sys
+    }
+}
+
+@Composable
+fun AppTheme(dark: Boolean = appDark(), content: @Composable () -> Unit) {
     val p = if (dark) DarkPalette else LightPalette
-    CompositionLocalProvider(LocalPalette provides p) {
+    // 界面语言是阿拉伯/波斯/乌尔都语时整页右到左排版（文字、图标、返回箭头都镜像），和系统应用一样
+    val dir = if (com.offlinetranslator.app.i18n.L10n.rtl) androidx.compose.ui.unit.LayoutDirection.Rtl
+              else androidx.compose.ui.unit.LayoutDirection.Ltr
+    CompositionLocalProvider(LocalPalette provides p, androidx.compose.ui.platform.LocalLayoutDirection provides dir) {
         MaterialTheme(colorScheme = schemeOf(p), content = content)
     }
 }
@@ -145,9 +163,10 @@ fun ScreenHeader(title: String, onBack: () -> Unit, actions: @Composable () -> U
         Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("返回")) }
         Spacer(Modifier.width(4.dp))
-        Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        // 标题和中文一样一行（12-31 外语界面排版检查：英文“Conversation & recording”以前折成两行）；放不下先缩小再省略
+        FitText(title, Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, minScale = 0.7f)
         actions()
     }
 }

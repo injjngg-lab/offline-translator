@@ -1,0 +1,351 @@
+== es Tatoeba: 300000 句, 判成人 575 = 0.192%
+   120 'más fuerte' [harder] Un caballo es más fuerte que un ciervo. | Lo que no te mata te hace más fuerte. | Las artes marciales tienen sus límites; sólo tienes que pensar en Bruce Lee: él era el más fuerte pero no pudo
+    97 'mierda' [es:new_damn_it] Me importa una mierda si escapan al extranjero. | Creo que mi alemán está como mierda. | Lo que pienses tú me importa una mierda.
+    50 'cojones' [balls] Me aso de calor, ¡cojones! | ¡Cojones! ¿Qué haces tú por aquí? | ¡Cerrad la puerta de los cojones!
+    14 'tetas' [tits] Le vi las tetas. | María tiene tetas enormes. | ¿Puedo tocar tus tetas?
+    10 'tener sexo' [sex] Mennad y Baya iban a tener sexo. | Después de tener sexo anal con mi novia, usualmente necesitamos lavarnos bien. | Si levantas una ceja, puede significar "quiero tener sexo contigo", pero también "considero que lo que acabas 
+     9 'coño' [pussy] ¿Se puede saber qué coño es esto? | Métemela por el coño. | Éste es mi coño.
+     8 'maldita sea' [es:new_damn_it] Maldita sea, esa plaga de Nagisa, ella realmente fue y me delató a los profesores. | Maldita sea, ¡justo a mí me tenía que pasar! | ¡Maldita sea! Se me ha vuelto a escapar.
+     8 'jodido' [es:new_fucked_up] Estoy conciente que estoy jodido. | ¡Jodido gilipollas! | Estoy jodido por mi propia culpa.
+     7 'gilipolleces' [es:new_bullshit] Hoy en día uno no logra llegar a acostarse por las noches sin haber oído al menos tres o cuatro falacias o gil | Os pasáis el día haciendo y diciendo gilipolleces. | Deja de decir gilipolleces.
+     7 'erección' [erection] Los problemas de erección pueden suceder por varios motivos. | Me dio una erección. | Tengo una erección.
+     7 'versátil' [es:new_versatile] La historieta es un medio de lo más versátil e interesante. | La acuarela es un medio pictórico más dinámico y versátil que el óleo. | Es un cantante muy versátil.
+     7 'relaciones sexuales' [sex] Aunque la medicina haya avanzado mucho estos últimos años, tener relaciones sexuales sin protección es un ries | La virginidad se pierde con las relaciones sexuales. | ¿Tuviste relaciones sexuales con ella?
+     6 'me importa un carajo' [es:new_dont_give_fuck] ¡No me importa un carajo! | A mí no me importa un carajo lo que hiciste. | Me importa un carajo lo que signifique "indiferencia".
+     6 'no pares' [dont_stop] No pares. | No pares el coche al azar en el arcén de la carretera. | Por favor, no pares.
+     6 'jodidos' [es:new_fucked_up] Estamos jodidos. | Estáis jodidos. | ¿Estamos jodidos?
+     6 'coños' [pussy] ¿Dónde coños las puse? | ¿Dónde coños los dejé? | ¿Dónde coños la dejé?
+     6 'masturbación' [masturbate] Me pregunto por qué estará tan estigmatizada la masturbación. | En el mundo inglés del siglo XIX, a menudo se decía que la masturbación conducía a pérdida de memoria y de ate | ¿Desestigmatizamos la masturbación femenina ya o qué?
+     5 'me importa una mierda' [es:new_dont_give_fuck] Me importa una mierda si escapan al extranjero. | Lo que pienses tú me importa una mierda. | Me importa una mierda lo que signifique "indiferencia".
+     5 'verga' [penis_vulgar] Tienes una verga grande. | La verga de Tom es diminuta. | Ella nunca había visto una buena verga en persona antes.
+     5 'estoy jodido' [es:new_fucked_up] Estoy conciente que estoy jodido. | Estoy jodido por mi propia culpa. | ¡Estoy jodido, estoy jodido! Todavía tengo más de la mitad de este proyecto que terminar y yo no puedo termina
+     5 'dominante' [dom] El pensamiento introvertido es mi función cognitiva dominante. | Soy activo dominante. | A pesar de que tenía menos apoyo de la clase dominante, pudo ganar el voto popular.
+     5 'una erección' [erection] Me dio una erección. | Tengo una erección. | Nada es más repulsivo en una boda que un sacerdote con una erección.
+     5 'obsceno' [es:new_obscene] Eso es obsceno. | No es un gesto obsceno, es solo sugerente. | Eso lo considero arte obsceno.
+     5 'boludeces' [es:new_bullshit] Su delirio místico me aburre y no voy a seguir escuchando tantas boludeces, tengo cosas más importantes que ha | Los jóvenes de hoy solo escriben boludeces. | ¡Bueno, no digas boludeces! Todos sabemos que Rita es inocente.
+     4 'jodida' [es:new_fucked_up] ¡Cierra la jodida puerta! | ¡Jodida ola de calor! | Mi hermano es exasperante. Tiene la jodida manía de entrar en conversaciones en bucle por las mayores tontería
+     4 'estamos jodidos' [es:new_fucked_up] Estamos jodidos. | ¿Estamos jodidos? | Si cualquier parte de esta información llega al público, estamos jodidos.
+     4 'masoquista' [sub] Para estudiar ingeniería hay que ser loco o masoquista. | A un sádico le gusta infligir dolor; a un masoquista, recibirlo. | Soy masoquista.
+     4 'tanga' [es:new_thong] Mary jugó a la tanga. | Ella solo viste pezoneras y un tanga de hilo. | Decile a tu hermana que se le ve la tanga.
+     3 '(两处证据)' [] Cuando alcancé el clímax, la corrida fue antológica. | Viajaba colgado de un vilano de diente de león mediante un simple arnés confeccionado a base de vello trenzado | El Inter de Milán está interesado en comprar al técnico Pep Guardiola para la próxima temporada.
+     3 'lamer' [lick] Los amantes usan la lengua principalmente para besar y lamer. | «¿Qué harías si un desconocido te empezara a lamer la cara?» «Le daría una ostia que se le iba a quitar la ton | Ve a lamer un árbol.
+     3 'cachondo' [horny] Estoy muy cachondo. | ¡Viejo cachondo! | ¡Me pones cachondo como una moto!
+     3 'obscena' [es:new_obscene] El Mediterráneo se está convirtiendo en una abominable e inmensa fosa común de inmigrantes gracias a la gestió | El matrimonio es una institución obscena para la explotación de los hombres. | Cuando las extensiones neuronales de inteligencia artificial llegaron al mercado, todo cambió radicalmente en 
+     3 'masturbarme' [masturbate] No soy gay, pero me gusta masturbarme con hombres. | Me gusta masturbarme oliendo las bragas de mi novia. | "¿Por qué fumas demasiado?" "No prefiero masturbarme."
+     3 'por el culo' [anal_sex] Kim es muy estrecha. ¡Si le metes un trozo de carbón por el culo, a las dos semanas sacas un diamante! | ¡Deja de dar por el culo! | ¡Que te den por el culo!
+     3 'masturbarse' [masturbate] Hacer matemáticas es la única forma socialmente aceptable de masturbarse en público. | Vi un niño masturbarse en público. | ¿Es normal masturbarse?
+     3 'pechos grandes' [big_tits] Ella tiene pechos grandes. | Me gustan los pechos grandes. | A todos los muchachos les gustan los pechos grandes, ¿verdad?
+     3 'follando' [fuck] Aun si no tenemos suerte en el primer intento, podemos seguir follando hasta que yo quede embarazada. | Tom estaba follando con Mary mientras traducía esta frase en su Android. | Aunque no tengamos suerte a la primera, podemos seguir follando hasta que quede preñada.
+     3 'clítoris' [clit] Mi compañero de cuarto tiene veinte años, y hasta unas semanas atrás, no sabía lo que era un clítoris. Él pien | No puedo encontrar el clítoris de mi amiga. | No puedo encontrar el clítoris de mi novia.
+     3 'sumisas' [sub] El comportamiento de la gente es propio de personas sumisas que no piensan. | Nos quieren tontas y sumisas. | La idea de que las mujeres japonesas son sumisas y siempre obedientes a su marido es una mentira.
+     3 'masturbando' [masturbate] Sami se estaba masturbando. | Tom se está masturbando. | Tomás se está masturbando.
+     3 'mamadas' [blowjob] Por favor no salgan con sus "batallas de aura" o lo que sean esas mamadas. | ¡No digas mamadas, Tom! | Está diciendo mamadas.
+     3 'orgasmos' [orgasm] ¿Cómo puedes estar seguro de que tu novia no finge los orgasmos? | Solo envidio la longevidad y los orgasmos múltiples. | Ayer mi novia tuvo dos orgasmos.
+     3 'hacer el amor' [make_love] Además de hacer el amor y leer a Flaubert, no hay nada más agradable que hacer traducciones en Tatoeba. | Quiero hacer el amor y no quiero recordar sus nombres y sus caras. | Vamos a hacer el amor.
+     3 'cachonda' [horny] Mary está cachonda. | ¡Me pones cachonda como una moto! | Ve a la cárcel cachonda.
+     2 'excitado' [turned_on] Estaba excitado. | Estaba muy excitado.
+     2 'sin condón' [bareback] Perdona, pero sin condón no lo haré. | Lo siento, no lo haré sin condón.
+     2 'garchamos' [fuck] Estamos exhaustos porque garchamos todo el día. | Te apesta la concha cuando garchamos porque sos una puta sucia.
+     2 'penetrar' [penetrate] Los hackers encuentran nuevos métodos y vías para penetrar en redes privadas y públicas. | En aquella estrecha mansión, ni el sol ni la luna jamás dejaban penetrar su luz.
+     2 'pete' [blowjob] No solamente lo aconsejé, sino también le hice un pete. | Él me llama Pete.
+     2 'pendejadas' [es:new_bullshit] Yo realmente no quise involucrarte, pero con las pendejadas que hacen todos los días, no tuve ninguna otra opc | ¡Déjate de pendejadas!
+     2 'tetas enormes' [big_tits] María tiene tetas enormes. | Baya tiene tetas enormes.
+     2 'sexo anal' [anal_sex] Después de tener sexo anal con mi novia, usualmente necesitamos lavarnos bien. | Después de tener sexo anal con mi novio, usualmente necesitamos lavarnos bien.
+     2 'acostarse con' [sleep_with] Tomás está buscando la manera de acostarse con María. | Todo el camelo fue un ardid para acostarse con ella.
+     2 'comérselo' [cunnilingus] El mítico Kraken, grueso como un barco pero el triple de grande, una vez atacó a la flota de Cristóbal Colón.. | Tras la pelea, fue el hermano mayor quien, sin comérselo ni bebérselo, tuvo que arreglar los destrozos.
+     2 'cógeme' [ko_fuck_me] Cógeme una botella de cerveza. | ¡Oh, sí, cógeme!
+     2 'me importa un pito' [es:new_dont_give_fuck] Me importa un pito. | Me importa un pito la moda.
+     2 'me cago en la leche' [es:new_damn_it] Me cago en la leche de tu puta madre. | ¡Me cago en la leche!
+     2 'cornudo' [es:new_es_cornudo] Nadie es tan infortunado como el cordero: o es cornudo, o es castrado, o es sacrificado. | ¿Qué prefieres, un lagarto cornudo o un monstruo de Gila?
+     2 'masturbándose' [masturbate] A Tom le pilló su madre masturbándose. | La madre pescó a Tom masturbándose.
+     2 'el clítoris' [clit] No puedo encontrar el clítoris de mi amiga. | No puedo encontrar el clítoris de mi novia.
+     2 'rasurado' [shaved] Me la habéis rasurado. | Tradicionalmente las mujeres masái llevan el pelo rasurado.
+     2 'felación' [blowjob] No sólo le di un consejo, sino también le hice una felación. | Él pidió una felación.
+     2 'follamos' [fuck] Estamos agotados porque follamos todo el día. | Cuando follamos te apesta el coño porque eres una puta sucia.
+     2 'sumisos' [sub] No me caen bien los sumisos. | El régimen laboral actual está diseñado para mantener cansados, sumisos y disciplinados a los trabajadores y p
+     2 'mi perra' [addr_little_bitch] El pasado miércoles falleció mi perra, que tenía 16 años. | Mi perra está en celo.
+     2 'culeamos' [fuck] Cuando culeamos te apesta la cuca porque eres una putita sucia. | Estamos exhaustos porque culeamos todo el día.
+     2 'testículos' [balls] Un ciclán es un borrego que tiene los testículos dentro del vientre. | Si mi tía tuviera testículos, sería mi tío.
+     2 'orgasmo' [orgasm] El gol es el orgasmo en el fútbol. | O'Rourke es como el tipo que es dulce y ñoño, pero te sujeta baja y te hace llegar al orgasmo hasta que tus pa
+     1 'se le puso dura' [get_hard] La primera vez no se le puso dura.
+     1 'acostarme contigo' [sleep_with] Se dirigió a ella , en la orilla del camino , y , sin darse cuenta de que se trataba de su nuera , le dijo: "V
+     1 'esclava sexual' [sex_slave] Sami raptó a Layla y la mantuvo como una esclava sexual.
+     1 'haciendo el amor' [make_love] Una pareja fue sorprendida haciendo el amor en la iglesia.
+     1 'verga grande' [big_dick] Tienes una verga grande.
+     1 'sin condón no' [ja_condom_required] Perdona, pero sin condón no lo haré.
+     1 'métemela' [p_put_it_in] Métemela por el coño.
+     1 'eyacular' [ejaculate] Después de eyacular, el pene empieza a contraerse hasta llegar a su estado de reposo.
+     1 'me vale madres' [es:new_dont_give_fuck] Me vale madres si sueno natural o no. Solo quiero que me entiendan.
+     1 'masturba' [masturbate] Si la mujer se masturba, secretará hormonas femeninas y se volverá más femenina.
+     1 'se masturba' [masturbate] Si la mujer se masturba, secretará hormonas femeninas y se volverá más femenina.
+     1 'vergón' [big_dick] ¡Tengo un vergón!
+     1 'obscenos' [es:new_obscene] Nos recibieron con palabras gruesas y gestos obscenos.
+     1 'me cago en dios' [es:new_damn_it] ¡Me cago en Dios!
+     1 'voluptuosas' [es:new_curvy] Tengo unas piernas hermosas y voluptuosas.
+     1 'un pete' [blowjob] No solamente lo aconsejé, sino también le hice un pete.
+     1 'tenerla parada' [erection] Tenerla parada todo un día es raro después de todo, ¿o no?
+     1 'pinga' [penis_vulgar] Es internet y pueden mandar para la pinga a cualquiera.
+     1 'te acostaste con ella' [sleep_with] ¿Qué quieres decir con que te acostaste con ella?
+     1 'estoy a punto de correrme' [im_coming] Estoy a punto de correrme.
+     1 'follármela' [fuck] Prefiero follármela a ella que a su hermana.
+     1 'me estoy corriendo' [im_coming] Sí, me estoy corriendo.
+     1 'palabra segura' [safe_word] Dije la palabra segura, pero no se detuvo.
+     1 'gemir' [moan] En el viejo desván encontramos una sustancia verdosa de aspecto fangoso que palpitaba cadenciosamente y parecí
+     1 'tenemos sexo' [sex] Con la versión para Android de Tatoeba, podremos traducir mientras tenemos sexo, y así abrir la puerta para ex
+     1 'arrodillarse' [on_knees] Ella era tan hermosa que el hijo del mercader no pudo evitar arrodillarse para besarle la mano.
+     1 'excitada' [turned_on] La mujer excitada trató de explicar el accidente en un respiro.
+     1 'mearse encima' [golden_shower] La felicidad es como mearse encima. Todo el mundo lo puede ver, pero solo tú sientes el calor.
+     1 'tener relaciones sexuales' [sex] Aunque la medicina haya avanzado mucho estos últimos años, tener relaciones sexuales sin protección es un ries
+     1 'falta de sexo' [es:new_sex_starved] El exceso de selfies es señal de falta de sexo.
+     1 'levanta el culo' [cmd_ass_up] ¡Levanta el culo y haz algo!
+     1 'vergas' [penis_vulgar] A María le encantan las vergas.
+     1 'mi perrita' [addr_little_bitch] ¿Te puedo confiar a mi perrita Luna mientras estoy de vacaciones? Estoy segura de que la cuidarás muy bien.
+     1 'noche de bodas' [es:new_wedding_night] Así, esta niña de catorce años aprendió, como si fuera en una tarea, sobre aquello que le ocultamos a las dama
+     1 'chupame la pija' [p_suck_my_dick] Chupame la pija.
+     1 'coñito' [pussy] Me encanta su coñito depilado.
+     1 'depilado' [shaved] Me encanta su coñito depilado.
+     1 'tangas' [es:new_thong] No usa tangas.
+     1 'abre las piernas' [cmd_spread_legs] Abre las piernas.
+     1 'coito' [sex] Disfrutaban más de los jugueteos preliminares que del coito en sí.
+     1 'pura mierda' [es:new_bullshit] Jordan Peterson es jungiano, y significa que habla pura mierda.
+     1 'finge los orgasmos' [es:new_fake_orgasm] ¿Cómo puedes estar seguro de que tu novia no finge los orgasmos?
+     1 'follar' [fuck] No es una esposa lo que busco, sino una amiga para follar.
+     1 'hicimos el amor' [make_love] Hicimos el amor.
+     1 'bueno en la cama' [es:new_good_in_bed] Soy muy bueno en la cama. Podría quedarme ahí todo el día.
+     1 'un ligue' [hookup] ¡Jamás voy a ser un ligue ni la segunda opción de nadie!
+     1 'tetas grandes' [big_tits] Tiene tetas grandes.
+     1 'no digas mamadas' [es:new_bullshit] ¡No digas mamadas, Tom!
+     1 'tuve sexo' [sex] ¿Así que quieres hablar del sexo biológico? ¡Pues anoche tuve sexo biológico con tu madre!
+     1 'erección matutina' [morning_wood] Una erección matutina: ¿durará sólo hasta que haga pis?
+     1 'valió madre' [es:new_fucked_up] ¡Ya valió madre!
+     1 'prostituto' [es:new_gigolo] Si no encuentro trabajo la próxima semana, me voy a volver prostituto.
+     1 'calentona' [slutty] Esa mujer es una calentona.
+     1 'sumisa' [sub] ¿Qué voy a hacer? Ahora escarnecida, ¿ofrecerme a los antiguos pretendientes, en Numidia, buscando humildement
+     1 'de perrito' [doggy] Siempre pone esa carita de perrito abandonado.
+     1 'bellaco' [horny] ¡Desenfunda, bellaco! ¿Cómo te atreves a cortejar a mi amada?
+     1 'sin preservativo' [bareback] Perdona, pero sin preservativo nada de nada.
+     1 'follas' [fuck] Tú follas bien, pero papá todavía mejor.
+     1 'orgía' [orgy] Si te invitan a tu primera orgía, no te aparezcas desnudo.
+     1 'tienen sexo' [sex] Tomás y María tienen sexo aproximadamente una vez por semana.
+     1 'golfa' [slutty] Ella es una golfa.
+     1 'átame' [bondage] Átame.
+     1 'hacer un trío' [threesome] Tom intentó convencer a Mary para hacer un trío.
+     1 'un trío' [threesome] Tom intentó convencer a Mary para hacer un trío.
+     1 'me la suda' [es:new_dont_give_fuck] Me la suda.
+     1 'cuerpazo' [es:new_es_hot_body] ¡Ahí va, menudo cuerpazo!
+     1 'folló' [fuck] Layla folló con Sami en el congelador.
+     1 'putita' [addr_little_slut] Cuando culeamos te apesta la cuca porque eres una putita sucia.
+     1 'juguetes sexuales' [es:new_sex_toy] Compré todo tipo de juguetes sexuales para mi luna de miel.
+     1 'folle' [fuck] Que te folle un burro.
+     1 'lefa' [semen] Tenía la cara cubierta de lefa.
+     1 'excitados' [turned_on] Los niños estaban tan excitados tras la fiesta, que no podían dormir.
+     1 'rasurada' [shaved] El usa una hoja de afeitar clásica con crema de afeitar para una rasurada más al ras.
+     1 'me lamió' [lick] Tom me lamió la mantequilla de la cara.
+     1 'educación sexual' [es:new_sex_education] Tom estaba sorprendido por lo que aprendió en la clase de educación sexual.
+     1 'relación sexual' [sex] ¿Acaso él es alguien que está interesado solamente en una relación sexual?
+     1 'me cago en todo' [es:new_damn_it] Me cago en todo.
+     1 'me chupa un huevo' [es:new_dont_give_fuck] Me chupa un huevo.
+     1 'me pones cachonda' [turned_on] ¡Me pones cachonda como una moto!
+     1 'nalguear' [spanking] ¡Te voy a nalguear!
+     1 'se me pone dura' [get_hard] Cuando te miro el culo se me pone dura.
+     1 'hacemos el amor' [make_love] Con la versión de Android de Tatoeba, podremos traducir Flaubert mientras hacemos el amor, abriendo el camino 
+     1 'eyaculación' [ejaculate] No hay nada que arruine la vida tanto como la eyaculación precoz.
+     1 'que placer' [es:new_feels_good] Me da más tristeza que placer.
+     1 'follaron' [fuck] Follaron toda la noche.
+     1 'morbosa' [es:new_es_morbo] La curiosidad que produce este tema es más bien morbosa y malsana.
+     1 'hicieron el amor' [make_love] Anoche hicieron el amor.
+     1 'mamada' [blowjob] No solamente lo aconsejé, sino también le di una mamada.
+     1 'una mamada' [blowjob] No solamente lo aconsejé, sino también le di una mamada.
+     1 'polla grande' [big_dick] Tienes una polla grande.
+     1 'valió verga' [es:new_fucked_up] ¡Ya valió verga!
+     1 'líquido preseminal' [precum] Sólo tuve que quitarme la falda y sus pantalones se empaparon de líquido preseminal.
+     1 'preseminal' [precum] Sólo tuve que quitarme la falda y sus pantalones se empaparon de líquido preseminal.
+     1 'tuvimos sexo' [sex] Tom y yo tuvimos sexo.
+     1 'masoquistas' [sub] Imagino que también habría gladiadores masoquistas.
+     1 'te voy a partir en dos' [dt_fuck_you_hard] Si te atrapo de nuevo con el dinero de otros, te voy a partir en dos.
+     1 'me pones cachondo' [turned_on] ¡Me pones cachondo como una moto!
+     1 'chúpame la polla' [p_suck_my_dick] Chúpame la polla.
+     1 'llegar al orgasmo' [orgasm] O'Rourke es como el tipo que es dulce y ñoño, pero te sujeta baja y te hace llegar al orgasmo hasta que tus pa
+     1 'me acosté con ella' [sleep_with] Me acosté con ella dos veces pero no le bastó.
+== es es.txt: 300000 句, 判成人 2036 = 0.679%
+   994 'mierda' [es:new_damn_it] Mierda. | Alemanes de mierda. | - ¿Qué mierda hacen aquí?
+   177 'maldita sea' [es:new_damn_it] Maldita...sea. | Maldita sea. | Maldita sea.
+   117 'coño' [pussy] ¡Coño! | "¿Qué coño hace ésta? | ¿Qué coño crees, que este es el único día que podemos venir aquí?
+    84 'jodido' [es:new_fucked_up] Lo romperás y estará jodido, ¿no? | Nada está jodido aqui, "Dude". | Ya bastantes veces me han jodido y hostigado toda una colección de policías pendejos y furiosos.
+    63 'más fuerte' [harder] Es más fuerte que su amor. | E 'más fuerte que yo. | Yo era más fuerte.
+    51 'pete' [blowjob] Pete Montana está acabado. | ¿Pete era un monstruo? | - ¿Pete Montana?
+    47 'tetas' [tits] ¡Que lindas tetas! | ¡Tetas! | Este lugar tendría que tener tetas de punta a punta ya.
+    33 'jodida' [es:new_fucked_up] - ¡Jodida pierna! | Según yo lo veo, tú y yo tenemos una sola jodida cosa de que hablar. | abre esa jodida boca.
+    25 'jodidos' [es:new_fucked_up] Hombre, vamos, tuve una noche dura, y odio a los jodidos Eagles, hombre. | Estamos jodidos. | - Jodidos alemanes.
+    23 'cojones' [balls] Deberían de estarme besando los cojones. | ¡Suelta ese equipo si no quieres que te vuele los cojones, mariquita! | Es decir, yo quería decírselo, pero él me dio los cojones, ¿comprende?
+    20 'hacer el amor' [make_love] Ahora no es momento| para hacer el amor. | Si le rogara de hacer el amor conmigo, yo lo entendería, pero lo único que le pido es... | Por eso debemos comer, beber, y hacer el amor a la vida.
+    16 'por el culo' [anal_sex] ¡Tenemos presión hasta por el culo! | Te arrancan el corazón por el culo. | No tengo intenciones de pasar los próximos seis meses con electrodos metidos por el culo.
+    14 'follar' [fuck] Son estupendas para follar, pero después te sientes fatal. | Creía que se suponía que al follar las personas se acercaban, no se alejaban. | No me voy a ir a follar al hotel.
+    13 'pendejadas' [es:new_bullshit] No quiero oír estas pendejadas de ti todo el tiempo. | Ya basta de pendejadas. | Ya basta de pendejadas.
+    11 'me importa una mierda' [es:new_dont_give_fuck] Y no me importa una mierda. | - Ella me importa una mierda. | Me importa una mierda.
+    10 'orgía' [orgy] Orgía. | Ya te voy a dar a ti orgía. | - ¡Hacemos una orgía circulante!
+     9 'verga' [penis_vulgar] Te vamos a cortar la verga, Larry. | ¿Dónde mierda está el dinero, cabeza de verga? | Verga.
+     9 'me importa un carajo' [es:new_dont_give_fuck] ¡No me importa un carajo Europa! | ¡Me importa un carajo lo que ud. quiera! | Me importa un carajo.
+     9 'orgasmo' [orgasm] El último orgasmo. | Tuve un orgasmo. | Y una ves el orgasmo duró cinco minutos.
+     8 'penetrar' [penetrate] Hazles penetrar por el centro. | Unidad 1, prepárense para penetrar. | Para penetrar con su punta, hace falta menos espacio que la uña de mi pulgar.
+     8 'tener sexo' [sex] "¿Para qué tener sexo con niños?", dijo. "Son muy chiquitos." | Así que crees posible que esto de tener sexo como los hombres pueda funcionar. | Quiero tener sexo.
+     8 'estoy jodido' [es:new_fucked_up] Estoy jodido. | - Estoy jodido. | Estoy Jodido.
+     7 'un trío' [threesome] ¿Qué le gana a un trío? | Sí, hicimos un trío pero fue porque los dos queríamos algo o a alguien diferente. | Tengo un trío que uso en mis actos y uno de ellos lleva meses pidiéndomelo.
+     7 'testículos' [balls] Te voy a cortar los testículos. | -Yo soy la dueña del bar... si los descubro quién fue, lo colgare de los testículos... les dispararé, se los a | Les faltaban los testículos.
+     7 'masturbando' [masturbate] ¡Se estaba masturbando en nuestra habitación! | - Se estaba masturbando. | Se estaba masturbando!
+     7 'mamada' [blowjob] (Y entonces ella me hará una mamada.) | Qué significa hacer una mamada? | Y yo necesito una mamada de Christy Turlington.
+     7 'estamos jodidos' [es:new_fucked_up] Estamos jodidos. | Si lo rompes, estamos jodidos! | Estamos jodidos.
+     7 'excitado' [turned_on] y pronto noté que yo lo había excitado. | y pronto noté que yo lo había excitado. | Siempre te veo muy ansioso, tenso, excitado.
+     7 'dominante' [dom] La clase media quiere derrocar a La dominante. | Y tiene la presencia dominante de su padre. | Y tiene la presencia dominante de su padre.
+     6 'una mamada' [blowjob] (Y entonces ella me hará una mamada.) | Qué significa hacer una mamada? | Y yo necesito una mamada de Christy Turlington.
+     6 'relaciones sexuales' [sex] La otra era una compañera de clase con quien quizá tuvo relaciones sexuales. | Relaciones sexuales para salvar la amistad. | Tenemos que tener relaciones sexuales para salvar la amistad.
+     5 'folla' [fuck] Folla con dos a la vez, come coños... | El torso puede parecerles un poco escuálido, pero un hombre no folla con el torso. | - Nadie me folla.
+     5 'semen' [semen] Su semen. | ¿El semen? | - Su semen sí.
+     5 'follando' [fuck] Decidió bajar y ver si estaban... follando o no, | Debería estar follando en Detroit. | No dejes que se vaya enfadada porque entonces te pasarás la semana pensando si está fuera follando con alguien
+     5 'mi perra' [addr_little_bitch] Vas a matar a mi perra. | maldito palido, come-pasta, drogo HP 100 dolares a que te hago mi perra | Ahora eres mi perra, oficinista.
+     4 'cornudo' [es:new_es_cornudo] ¡Chouilloux cornudo! | ¿También eres un cornudo? | Que me imagino es el término Jaffa para "cornudo".
+     4 'obsceno' [es:new_obscene] Nunca he oído que la diabetes cause lenguaje obsceno. | ¿Por qué elegiría Dios un joven obsceno como su instrumento? | ¿Por qué debía Dios escoger a un niño obsceno como su instrumento?
+     4 'abrir las piernas' [spread_legs] ¡No voy a abrir las piernas! | iNo voy a abrir las piernas! | ¡No voy a abrir las piernas!
+     4 'no pares' [dont_stop] No, Hal, no pares. | ¡No pares! | No pares.
+     4 'acostarme contigo' [sleep_with] No significa que no pueda acostarme contigo, mujer y tocar tu piel sedosa | Y si me encuentras aquí en una hora te demostraré por qué me contrataste aunque no quise acostarme contigo. | Bromeaba cuando he dicho que quería acostarme contigo.
+     4 'clítoris' [clit] Ahora pon tu dedo índice en mi clítoris. | Me pase 5 horas con un tipo metiendo su pene en mi culo y dos lesbianas lamiéndome el clítoris. | Me pase 5 horas con un tipo metiendo su pene en mi culo y dos lesbianas lamiéndome el clítoris.
+     4 'mas fuerte' [harder] La Nada se vuelve mas fuerte dia a dias. | Mi madre golpea mas fuerte. | Pero nos han dicho que varios ciudadanos aquí esperan a un líder mas fuerte que se subleve y los guíe.
+     4 'me acosté con ella' [sleep_with] No me acosté con ella. | Me acosté con ella. | Recuerdo Ia primera vez que me acosté con ella.
+     4 'string' [es:new_thong] Mire, Archangel sabe que String está aquí. | La escuché, String. ¿Tienes una posición? | Pero escucha, String, no puedes venir hacia aquí.
+     4 'morbosa' [es:new_es_morbo] Tienes una manera muy morbosa de celebrarlo, amigo. | Una nota de suicidio muy morbosa. | No lo digo de manera morbosa.
+     4 'chupapollas' [es:new_es_chupapollas] Ahora, mierda, joder, chupapollas | - Chupapollas. | Los chupapollas no comen almejas.
+     4 'mi puta' [addr_little_slut] Mearon en mi puta alfombra. | ¿Qué pasa con mi puta fianza, negro? | ¡Sopla en mi puta oreja!
+     4 'golfa' [slutty] Sí, golfa? | ¿En esta familia es un crimen ser una golfa? | Es algo mas que eso,... era una golfa callejera cuando su abuela la cogió,... la educo y la refino.
+     3 'coños' [pussy] Folla con dos a la vez, come coños... | ¿Coños? | ¿Qué coños estás haciendo?
+     3 'me excita' [turned_on] Y me excita. | - Me excita tanto. | Y me excita.
+     3 'haciendo el amor' [make_love] Haciendo el amor en secreto. | Parecían primos haciendo el amor. | "Haciendo el Amor"
+     3 'masoquista' [sub] Pero nací masoquista. | Visto el éxito de las anteriores... debo de ser masoquista, ¿no? | Debo de ser masoquista, ¿no?
+     3 'me excitas' [turned_on] Sigue así... ¡Me excitas! | - Me excitas. | Tú sabes que me excitas, ven... vamos a la cama.
+     3 'una orgía' [orgy] - ¡Hacemos una orgía circulante! | "Con Imre Nagy en el poder, había una orgía sangrienta en las calles de Budapest y otras ciudades. | ¿Entonces estamos todos juntos, como en una orgía?
+     3 'boludeces' [es:new_bullshit] No estoy para estas boludeces tengo que madrugar. | Sin boludeces. | No digas boludeces.
+     3 'la cagué' [es:new_fucked_up] La cagué. | - La cagué. | Si sabe que la cagué, ¿por qué me encarga encontrar a su mujer?
+     3 'cógeme' [ko_fuck_me] - Cógeme el traje y llévalo allí. | Cógeme la mano. | Cógeme en tus brazos...
+     3 'pura mierda' [es:new_bullshit] Todo eso es pura mierda. | Pero todos saben que las películas son pura mierda. | Era pura mierda ¿no?
+     3 'gilipolleces' [es:new_bullshit] Odio esas gilipolleces. | ¡Dejaos de gilipolleces! | Deja de decir gilipolleces y sal.
+     3 'coito' [sex] Se refiere al coito? | -¿Se refiere al coito? | Dios, Coito, Dinero, Sodomía.
+     3 'el clítoris' [clit] Me pase 5 horas con un tipo metiendo su pene en mi culo y dos lesbianas lamiéndome el clítoris. | Me pase 5 horas con un tipo metiendo su pene en mi culo y dos lesbianas lamiéndome el clítoris. | Me pase 5 horas con un tipo metiendo su pene en mi culo y dos lesbianas lamiéndome el clítoris.
+     3 'lamiéndome' [lick] Me pase 5 horas con un tipo metiendo su pene en mi culo y dos lesbianas lamiéndome el clítoris. | Me pase 5 horas con un tipo metiendo su pene en mi culo y dos lesbianas lamiéndome el clítoris. | Me pase 5 horas con un tipo metiendo su pene en mi culo y dos lesbianas lamiéndome el clítoris.
+     3 'hacer el amor contigo' [make_love] -Extrañaba hacer el amor contigo | Me encantó hacer el amor contigo. | Me encantó hacer el amor contigo.
+     3 'sexo salvaje' [es:new_rough_sex] - Y tenían sexo salvaje. | Sexo salvaje. | Sexo salvaje.
+     3 'sadomasoquismo' [bdsm] Sí, pero eso incluye ser un homosexual y practicar el sadomasoquismo? | No hago sadomasoquismo ni ninguna variante de esa tendencia particular. | Sólo hacía sadomasoquismo.
+     3 'sexo anal' [anal_sex] Nada de sexo anal. | SEXO ANAL E lNTERRRRRPRETGAR | Nada de sexo anal.
+     3 'follado' [fuck] Había vuelto de inglaterra, donde se había follado a todos los grupos. | No lo es si ya has follado. | ¿Has follado con este?
+     3 'cachondo' [horny] Los uniformes me ponen cachondo. | Tú también estás cachondo. | ya sabe,le ponía cachondo...
+     3 'sin circuncidar' [es:new_uncircumcised] En unas horas, ella quizás haya recobrado el juicio... y le vendrá una especie de furia religiosa ante la vaga | En unas horas, ella quizás haya recobrado el juicio... y le vendrá una especie de furia religiosa ante la vaga | Dentro de un par de horas habrá recobrado el juicio y le entrará una furia religiosa ante la vaga sospecha de 
+     3 'bien dotado' [big_dick] Quizá sea dos veces mayor que tú, niña, pero estoy bien dotado... | Quizá sea dos veces mayor que tú, niña, pero estoy bien dotado... | Quizá sea dos veces mayor que tú, niña, pero estoy bien dotado...
+     3 'sin sexo' [es:new_sexless] Sin sexo. | Tal vez tú sepas quién sugirió la reproducción sin sexo por primera vez. | Siempre sin sexo.
+     3 'hicimos el amor' [make_love] Hicimos el amor. | Hicimos el amor. | Prue hicimos el amor.
+     3 'teniendo sexo' [sex] No puedo creer que pensaras que nos íbamos a grabar teniendo sexo en la primera cita. | Hay dos clases de personas en el mundo:... los que quieren relaciones amorosas monógamas, y... los que van de  | Teniendo sexo con una adolescente en pleno día.
+     3 'tetas grandes' [big_tits] Creía que las putas tenían las tetas grandes, un buen cuerpo. | ¡La Petronille de tetas grandes! | ¿Tetas grandes?
+     2 'coge bien' [es:new_good_in_bed] Coge bien el bate. | Coge bien el bate.
+     2 'putita' [addr_little_slut] Te digo, si algún día metes en problemas a una putita, no me pidas ayuda. | ¡Putita!
+     2 'pinga' [penis_vulgar] Cuando fui a la academia... todos los cadetes tenían el peso, color y altura adecuadas, y todos tenían pinga. | ¿"Pinga"?
+     2 'nos jodimos' [es:new_fucked_up] Si Karen está detrás de Glenn, nos jodimos. | ¡Nos jodimos a la cabrona!
+     2 'tanga' [es:new_thong] ¿Quieres metérselos en la tanga? | Ayudé a una anciana con una tanga y no la compró.
+     2 'trata de blancas' [es:new_sex_racket] ¿Y ese asunto de trata de blancas? | En algo sobre la gastronomia y la trata de blancas y en cursos de reposteria y panaderia.
+     2 'lamerte' [lick] ¿Cómo sería... lamerte el sudor del cuerpo? | Quiero apretujarte, lamerte, estrujarte y besarte.
+     2 'la cagaste' [es:new_fucked_up] ¿Que la cagaste? | La cagaste!
+     2 'masoquistas' [sub] Pasas todo el tiempo libre soñando hacer tus fantasías sexuales masoquistas de mutilación en algo real. | Masoquistas...
+     2 'ella arriba' [cowgirl] ¡Arriba con ella, arriba! | ¡Arriba con ella, arriba!
+     2 'hagamos el amor' [make_love] Hagamos el amor. | -Hagamos el amor.
+     2 'te la chupo' [suck] Te la chupo por mil dólares. | Te la chupo por 1000 dólares.
+     2 'acostarse con' [sleep_with] No creo que ninguno de nosotros quiere acostarse con su hombre. | "Cuando una mujer decide acostarse con un hombre... "
+     2 'vergas' [penis_vulgar] ¡Subíos a las vergas! | Necesitaremos más hombres para manejar las vergas Sr.
+     2 'noche de bodas' [es:new_wedding_night] Sueña sobre nuestra noche de bodas. | Bueno, verán, es nuestra noche de bodas también... lo que hace que esto sea perfecto.
+     2 'agresor sexual' [es:new_sexual_assault] Para mí, eso es ser un perverso y un agresor sexual. | Sí, el agresor sexual más ocupado de Hollywood.
+     2 'folle' [fuck] ¿Crees que voy dejar que un judío se folle a mi madre? | ¿Crees que voy dejar que un judío se folle a mi madre?
+     2 'me corro' [im_coming] ¿Me culparás si me corro muy pronto? | Solo me corro a gusto cuando me masturbo.
+     2 'lamer' [lick] Y voy a lamer tu pecho, cada vez más abajo, y te voy a sacar los pantalones con los dientes. | Dejarás de lamer culos.
+     2 'follarte' [fuck] Te encanta follarte el barro, ¿verdad? | Voy a follarte despacio.
+     2 'me cago en dios' [es:new_damn_it] Me cago en Dios. | ¡Me cago en Dios!
+     2 'masturba' [masturbate] - Ey, ¿sabías que Dong Woo se masturba? | ¿Quién se masturba?
+     2 'se masturba' [masturbate] - Ey, ¿sabías que Dong Woo se masturba? | ¿Quién se masturba?
+     2 'sumiso' [sub] si actúa sumiso, es que tiene una mano. | Mientras hacen como si defendieran al sumiso
+     2 'me masturbo' [masturbate] Yo todavía me masturbo a mano. | Solo me corro a gusto cuando me masturbo.
+     2 'bellaco' [horny] ¡No se mueve, bellaco! | ¡No se mueve, bellaco!
+     2 'tienen sexo' [sex] "Dos amigos que se quieren mucho y tienen sexo increíble... y quieren compartir más tiempo juntos." | Dos amigos que se quieren mucho y tienen sexo increíble y quieren compartir más tiempo juntos.
+     2 'tangas' [es:new_thong] Dame las tangas. | Ladrones de tangas.
+     2 'excitada' [turned_on] ¡Estoy excitada! | - Es porque estoy excitada.
+     2 'orgías' [orgy] Debían recelar de las orgías. | El Sr. Tate los deja a todos a la vez, como en las orgías romanas.
+     2 'lamerme' [lick] Se ha puesto a lamerme el pie. | No empieces a lamerme el culo ahora.
+     2 'tetas enormes' [big_tits] OPRAH WINFREY TIENE TETAS ENORMES. | Y te aparecerían 6 tetas enormes y peludas en la espalda.
+     2 'pechos grandes' [big_tits] Mujeres con pechos grandes. | Mujeres con pechos grandes.
+     2 'echar un polvo' [fuck] ¿Podría echar un polvo? | Lo que dijo fue "¿No podrías echar un polvo?"
+     2 'hacemos el amor' [make_love] Y entonces empezamos a hablar sobre "¿ Y si hacemos el amor?" | Hacemos el amor, una reconciliación ilusoria.
+     2 'qué placer' [es:new_feels_good] Qué placer extraordinario. | Senador, qué placer.
+     1 'prostituto' [es:new_gigolo] ¿Cuándo llega el bote aquí, prostituto?
+     1 'métemelos' [fingering] Métemelos en la cama, así no pago la mensualidad.
+     1 'golfilla' [slutty] Aquí vieron entrar a una desamparada, a una golfilla, a una humilde oruga.
+     1 'follan' [fuck] Y también follan allí.
+     1 'tengo ganas de ti' [es:new_es_want_you] -¡Tengo ganas de ti!
+     1 'ereccion' [erection] Nunca te lo dije, pero tuve una gran ereccion.
+     1 'bondage' [bondage] "Sucia", "Caza de castor", "Gran Mango", "Animadoras Bondage"?
+     1 'sin forro' [bareback] Sombrero de paja sin forro.
+     1 'se la chupé' [suck] Dije que se la chupé ante anoche.
+     1 'hacerte el amor' [make_love] quiero perderme entre tus brazos, hacerte el amor hasta el anochecer, quiero perderme entre tus brazos, hacert
+     1 'gigoló' [es:new_gigolo] Siempre el gigoló.
+     1 'rómpeme' [dt_fuck_me_hard] "Rómpeme el corazón...
+     1 'tener relaciones sexuales' [sex] Tenemos que tener relaciones sexuales para salvar la amistad.
+     1 'tuve un orgasmo' [orgasm] Tuve un orgasmo.
+     1 'agresión sexual' [es:new_sexual_assault] En el cargo de agresión sexual le declaramos inocente.
+     1 'culeó' [fuck] El perro se culeó al Papa.
+     1 'sadomaso' [bdsm] - Sadomaso.
+     1 'follaste' [fuck] ¡Te la follaste delante de mí!
+     1 'comérselo' [cunnilingus] Sí, también es lo que le dijo el caníbal al misionero... justo antes de comérselo.
+     1 'chuparle el culo' [rimming] En lugar de ayudar a un tipo a salir de una mala racha, ...prefieren chuparle el culo a un ricachón esperando 
+     1 'no circuncidado' [es:new_uncircumcised] con su palpitante miembro no circuncidado.
+     1 'hicieron el amor' [make_love] Mamá me contó una vez que ese fue el primer sitio... donde ella y papá hicieron el amor.
+     1 'follo' [fuck] Puedo castigarte mientras te follo.
+     1 'que placer' [es:new_feels_good] Negocio antes que placer.
+     1 'tetona' [big_tits] Vamos, ven, tetona
+     1 'follaron' [fuck] Los otros se lo follaron para darle una lección, pero nosotros...
+     1 'chupavergas' [es:new_es_chupapollas] {y:bi}Seguro ¡Y yo te llamaré chupavergas!
+     1 'eyacula' [ejaculate] Si eyacula afuera, sin haber entrado,
+     1 'chupármela' [suck] Por lo menos podrías chupármela.
+     1 'follaba' [fuck] Cohee no es problema, nunca follaba en el instituto.
+     1 'te la meto' [penetrate] Bájate los pantalones y te la meto otra vez.
+     1 'la cagamos' [es:new_fucked_up] ¡La cagamos!
+     1 'zorrita' [addr_little_slut] - ¿Es tu zorrita?
+     1 'masturbarme' [masturbate] Mi estomago me daba vueltas la ultima vez que nos besamos y mis vísceras se agitaban contra mi esos almacenes 
+     1 'punto g' [g_spot] - Existe un punto G.
+     1 'chiches' [tits] 10 000 dólares de chiches y efectos espaciales.
+     1 'hacer una mamada' [blowjob] Qué significa hacer una mamada?
+     1 'gemir' [moan] ¡Jacek, para de gemir y vamos!
+     1 'eyaculación' [ejaculate] Lo que queda de la eyaculación de un gran linaje invita las copas.
+     1 'átame' [bondage] Átame.
+     1 'culona' [es:new_curvy] Culona.
+     1 'sumisa' [sub] Sea sumisa modesta agradecida y breve.
+     1 'buena en la cama' [es:new_good_in_bed] Era muy buena en la cama.
+     1 'se me pone dura' [get_hard] Se me pone dura si pienso en tí.
+     1 'me empalmo' [get_hard] Si me empalmo, es que me funciona".
+     1 'te acostaste con ella' [sleep_with] - Te acostaste con ella?
+     1 'relación sexual' [sex] ¿Le comentó alguna vez haber tenido algún tipo de relación sexual con la oficial Wittlesley?
+     1 'te acostaste con él' [sleep_with] Ya sabes, te acostaste con él.
+     1 'cogeme' [ko_fuck_me] Sí, cogeme.
+     1 'excitados' [turned_on] Mientras estén excitados, no debes preocuparte.
+     1 'juego previo' [foreplay] Pasan dos o tres días en juego previo.
+     1 'obscenidad' [es:new_obscene] Se queda pensando Dónde acabará... ¿Obscenidad?
+     1 'pene pequeño' [small_dick] El, quien tiene una gran boca pero un pene pequeño, ¿Verdad, capataz?
+     1 'me importa un huevo' [es:new_dont_give_fuck] ¡Me importa un huevo!
+     1 'mamadas' [blowjob] Hace unas mamadas de primera.
+     1 'se acostó con él' [sleep_with] ¿Se acostó con él, y te está demandando?
+     1 'sexo oral' [es:new_oral_sex] ¿Qué tal por el sexo oral?
+     1 'calentón' [slutty] La ausencia es la mejor forma de distinguir verdadero amor de un calentón.
+     1 'montarme' [ride] Cojo el metro hasta Coney Island para montarme en el Cyclone.
+     1 '(两处证据)' [] Debes casarte antes de que se ensanchen tus caderas... y te salga vello facial, el cual proviene de tu abuela 
+     1 'azotes en el culo' [spanking] Deberías darme unos azotes en el culo.
+     1 'sin condón' [bareback] Sin condón.
+     1 'se jodió' [es:new_fucked_up] - Nada se jodió.
+     1 'me cago en diez' [es:new_damn_it] ¡Me cago en diez!
+     1 'levanta el culo' [cmd_ass_up] levanta el culo Terminamos.
+     1 'me la suda' [es:new_dont_give_fuck] Y a mí me la suda, pero me dará a mí también.
+     1 'ligue de una noche' [hookup] - ¿Fui un ligue de una noche?
+     1 'un ligue' [hookup] - ¿Fui un ligue de una noche?
+     1 'erecciones' [erection] Así que Jane lo que hace usted aquí es contar las erecciones.
+     1 'garganta profunda' [deepthroat] Estaba teniendo presiones desde arriba, presiones desde abajo. ¿Dónde está Garganta Profunda cuando lo necesit
+     1 'versátil' [es:new_versatile] Eres versátil.

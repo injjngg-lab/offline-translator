@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -30,14 +31,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -119,6 +123,10 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
 
     var myLang by remember { mutableStateOf(settings.myLang) }
     var partnerLang by remember { mutableStateOf(settings.partnerLang) }
+    // R114 常用语言（可多选）：第一次打开默认只勾中文，让用户自己勾对方常说的；老用户重走引导时沿用存过的
+    var common by remember {
+        mutableStateOf(if (settings.commonLangsChosen) Lang.entries.filter { it in settings.commonLangs } else listOf(Lang.ZH))
+    }
     var micGranted by remember { mutableStateOf(context.hasMic()) }
     var micDenied by remember { mutableStateOf(false) }
     // 被拒且系统不再弹窗（“不再询问”），只能去系统设置里开
@@ -136,14 +144,17 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
     fun finish() {
         settings.myLang = myLang
         settings.partnerLang = partnerLang
+        settings.commonLangs = common.toSet()   // 存时总会带上这对
         settings.onboarded = true
         onFinish()
     }
 
+    val micAskedAt = remember { longArrayOf(0L) }
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         micGranted = ok
         micDenied = !ok
-        micBlocked = !ok && context.findActivity()
+        // 系统框根本没弹（马上就返回了）才算“不再询问”；弹了框点空白处关掉不算，再点一次还能弹
+        micBlocked = !ok && android.os.SystemClock.elapsedRealtime() - micAskedAt[0] < 600 && context.findActivity()
             ?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
     }
 
@@ -172,7 +183,27 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
 
     BackHandler(enabled = pager.currentPage > 0) { goTo(pager.currentPage - 1) }
 
-    val missing = remember(myLang, partnerLang) { controller.missingPacks() }
+    // 要下模型时把默认一起下的（旁听/耳机同传的声纹模型）也算进清单和大小；必需的都有了就不为它拦着
+    // E9：快速档先下最小的一套就能用，抗噪识别、成人微调翻译、朗读这些大件进对话页后在后台（Wi‑Fi 下）接着下
+    val later = remember(myLang, partnerLang) { controller.missingLater() }
+    val missing = remember(myLang, partnerLang) {
+        controller.missingPacks().let { m -> if (m.isEmpty()) m else m + controller.missingExtras().filterNot { e -> later.any { it.id == e.id } } }
+    }
+    // 别的常用语言要补下的（这对之外的），只显示合计，选完后台排队下
+    val others = remember(myLang, partnerLang, common) {
+        val pairIds = (controller.pairAllPacks() + missing).map { it.id }.toSet()
+        com.offlinetranslator.app.model.LanguagePacks.forLangs(
+            (common + myLang + partnerLang).distinct(), settings.qualityTier, settings.mtModelUrl, settings.listenDiarize, controller.models::isInstalled,
+        ).filter { it.id !in pairIds && !controller.models.isInstalled(it) }
+    }
+    fun toggle(l: Lang) {
+        if (l == Lang.EN && l in common) EnVariant.list(false)   // 英语拿掉时“英语（印度）”一起拿掉
+        val next = if (l in common) common - l else Lang.entries.filter { it in common || it == l }
+        common = next
+        val (m, p) = com.offlinetranslator.app.model.LanguagePacks.fixPair(next, myLang, partnerLang)
+        myLang = m; partnerLang = p
+        settings.myLang = myLang; settings.partnerLang = partnerLang
+    }
 
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -188,7 +219,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                         exit = fadeOut(tween(AppMotion.EXIT_MS)),
                     ) {
                         IconButton(onClick = { goTo(pager.currentPage - 1) }) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, "上一步", tint = AppColors.Text)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("上一步"), tint = AppColors.Text)
                         }
                     }
                 }
@@ -199,7 +230,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                     exit = fadeOut(tween(AppMotion.EXIT_MS)),
                 ) {
                     TextButton(onClick = { goTo(PAGE_MODELS) }) {
-                        Text("跳过", color = AppColors.TextDim, fontSize = AppType.body)
+                        Text(tr("跳过"), color = AppColors.TextDim, fontSize = AppType.body)
                     }
                 }
             }
@@ -221,6 +252,8 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                     when (page) {
                         PAGE_WELCOME -> WelcomePage()
                         PAGE_LANGS -> LanguagePage(
+                            common = common,
+                            onToggle = ::toggle,
                             myLang = myLang,
                             partnerLang = partnerLang,
                             onMyLang = { l ->
@@ -246,6 +279,9 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                             myLang = myLang,
                             partnerLang = partnerLang,
                             missing = missing.map { it.title to it.approxMb },
+                            laterMb = later.sumOf { it.approxMb },
+                            otherLangs = (common - myLang - partnerLang).size,
+                            otherMb = others.sumOf { it.approxMb },
                             freeBytes = remember { runCatching { context.filesDir.usableSpace }.getOrDefault(0L) },
                         )
                     }
@@ -262,10 +298,10 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
 
                 val page = pager.currentPage
                 val primaryLabel = when (page) {
-                    PAGE_WELCOME -> "开始设置"
-                    PAGE_LANGS -> "下一步"
-                    PAGE_MIC -> if (micGranted) "下一步" else if (micBlocked) "去系统设置开启" else "允许使用麦克风"
-                    else -> if (missing.isEmpty()) "已就绪，开始使用" else "去下载 · ${formatSize(missing.sumOf { it.approxMb })}"
+                    PAGE_WELCOME -> tr("开始设置")
+                    PAGE_LANGS -> if (common.size < 2) tr("至少选两种语言") else tr("下一步")
+                    PAGE_MIC -> if (micGranted) tr("下一步") else if (micBlocked) tr("去系统设置开启") else tr("允许使用麦克风")
+                    else -> if (missing.isEmpty()) tr("已就绪，开始使用") else tr("开始下载 · {0}", formatSize(missing.sumOf { it.approxMb }))
                 }
                 Button(
                     onClick = {
@@ -273,12 +309,13 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                             PAGE_MIC -> when {
                                 micGranted -> goTo(PAGE_MODELS)
                                 micBlocked -> context.openAppSettings()
-                                else -> micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                else -> { micAskedAt[0] = android.os.SystemClock.elapsedRealtime(); micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
                             }
                             PAGE_MODELS -> finish()
                             else -> goTo(page + 1)
                         }
                     },
+                    enabled = page != PAGE_LANGS || common.size >= 2,
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AppColors.Me, contentColor = Color.White),
@@ -295,14 +332,14 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                 }
 
                 // 次要操作占固定高度，避免翻页时主按钮上下跳动
-                Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
                     when {
                         page == PAGE_MIC && !micGranted -> TextButton(onClick = { goTo(PAGE_MODELS) }) {
-                            Text("暂不允许", color = AppColors.TextDim, fontSize = AppType.body)
+                            Text(tr("暂不允许"), color = AppColors.TextDim, fontSize = AppType.body)
                         }
-                        page == PAGE_MODELS && missing.isNotEmpty() -> Text(
-                            "下载完成后即可完全离线使用",
-                            color = AppColors.TextDim, fontSize = AppType.caption,
+                        page == PAGE_MODELS && (missing.isNotEmpty() || others.isNotEmpty()) -> Text(
+                            if (missing.isNotEmpty()) tr("连着 Wi-Fi 会自动在后台下载，下完即可完全离线使用") else tr("其他常用语言的模型会在连着 Wi-Fi 时自动在后台下载"),
+                            color = AppColors.TextDim, fontSize = AppType.caption, textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -323,37 +360,39 @@ private fun WelcomePage() {
         BridgeIllustration(Modifier.size(width = 260.dp, height = 200.dp))
         Spacer(Modifier.height(40.dp))
         Text(
-            "不联网\n也能对话翻译",
+            tr("不联网\n也能对话翻译"),
             fontSize = 28.sp, fontWeight = FontWeight.Bold, color = AppColors.Text,
             textAlign = TextAlign.Center, lineHeight = 36.sp,
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "语音不离开手机",
+            tr("语音不离开手机"),
             fontSize = 18.sp, color = AppColors.TextDim, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(28.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FeatureChip(Icons.Rounded.CloudOff, "离线可用")
-            FeatureChip(Icons.Rounded.Lock, "本机处理")
+            FeatureChip(Icons.Rounded.CloudOff, tr("离线可用"), Modifier.weight(1f, fill = false))
+            FeatureChip(Icons.Rounded.Lock, tr("本机处理"), Modifier.weight(1f, fill = false))
         }
     }
 }
 
 @Composable
-private fun FeatureChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+private fun FeatureChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier = Modifier) {
     Row(
-        Modifier.clip(CircleShape).background(AppColors.SurfaceHigh).padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier.clip(CircleShape).background(AppColors.SurfaceHigh).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = AppColors.TextDim, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text, fontSize = AppType.caption, color = AppColors.TextDim)
+        FitText(text, fontSize = AppType.caption, color = AppColors.TextDim, minScale = 0.7f)   // 一行，和中文一样
     }
 }
 
 @Composable
 private fun LanguagePage(
+    common: List<Lang>,
+    onToggle: (Lang) -> Unit,
     myLang: Lang,
     partnerLang: Lang,
     onMyLang: (Lang) -> Unit,
@@ -364,28 +403,69 @@ private fun LanguagePage(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
     ) {
         Spacer(Modifier.height(8.dp))
-        PageTitle("你们说什么语言？", "之后可在对话页随时切换")
-        Spacer(Modifier.height(28.dp))
+        PageTitle(tr("你常用哪些语言？"), tr("可多选，选好的语言会自动下载离线模型；之后可在“设置 → 语言管理”里增删"))
+        Spacer(Modifier.height(24.dp))
+        LangGrid(selected = common.toSet(), accent = AppColors.Me, multi = true, onPick = onToggle,
+            enIndian = EnVariant.listed.value,
+            onEnIndian = {
+                // R115 “英语（印度）”：和英语共用模型，勾它时英语也算常用
+                val on = !EnVariant.listed.value
+                EnVariant.list(on)
+                if (on && Lang.EN !in common) onToggle(Lang.EN)
+            })
 
-        SectionLabel("我说", AppColors.Me)
-        Spacer(Modifier.height(10.dp))
-        LangGrid(selected = myLang, accent = AppColors.Me, onPick = onMyLang)
+        Spacer(Modifier.height(24.dp))
+        if (common.size < 2) {
+            Text(tr("至少再选一种语言：一种你说的，一种对方说的"), fontSize = AppType.body, color = AppColors.Warning)
+        } else {
+            SectionLabel(tr("先用哪两种对话"), AppColors.Text)
+            Spacer(Modifier.height(4.dp))
+            Text(tr("之后可在对话页随时切换"), fontSize = AppType.caption, color = AppColors.TextDim)
+            Spacer(Modifier.height(12.dp))
+            PairChips(tr("我说"), common, myLang, AppColors.Me, onMyLang)
+            Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape).background(AppColors.SurfaceHigh)
+                        .clickable(role = Role.Button, onClick = onSwap)
+                        .semantics { contentDescription = tr("互换语言") },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.SwapVert, null, tint = AppColors.Text)
+                }
+            }
+            PairChips(tr("对方说"), common, partnerLang, AppColors.Partner, onPartnerLang)
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
 
-        Box(Modifier.fillMaxWidth().padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).background(AppColors.SurfaceHigh)
-                    .clickable(role = Role.Button, onClick = onSwap)
-                    .semantics { contentDescription = "互换语言" },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Rounded.SwapVert, null, tint = AppColors.Text)
+/** “这次对话”选一种：只在勾选的常用语言里选，横排小圆角块，放不下可左右滑 */
+@Composable
+private fun PairChips(caption: String, langs: List<Lang>, selected: Lang, accent: Color, onPick: (Lang) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
+        Spacer(Modifier.width(8.dp))
+        Text(caption, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text, modifier = Modifier.width(64.dp))
+        Row(
+            Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            langs.forEach { l ->
+                val on = l == selected
+                val shape = RoundedCornerShape(50)
+                Box(
+                    Modifier.heightIn(min = 40.dp).clip(shape)
+                        .background(if (on) accent.copy(alpha = 0.14f) else AppColors.Surface)
+                        .border(BorderStroke(if (on) 2.dp else 1.dp, if (on) accent else AppColors.SurfaceHigh), shape)
+                        .clickable(role = Role.RadioButton) { onPick(l) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    FitText(shortLangName(l.label), fontSize = AppType.body, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (on) accent else AppColors.Text, minScale = 0.65f)
+                }
             }
         }
-
-        SectionLabel("对方说", AppColors.Partner)
-        Spacer(Modifier.height(10.dp))
-        LangGrid(selected = partnerLang, accent = AppColors.Partner, onPick = onPartnerLang)
-        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -399,21 +479,62 @@ private fun SectionLabel(text: String, color: Color) {
 }
 
 @Composable
-private fun LangGrid(selected: Lang, accent: Color, onPick: (Lang) -> Unit) {
+private fun LangGrid(
+    selected: Set<Lang>, accent: Color, multi: Boolean = false, onPick: (Lang) -> Unit,
+    enIndian: Boolean = false, onEnIndian: (() -> Unit)? = null,
+) {
+    androidx.compose.foundation.layout.BoxWithConstraints {
+    // 系统字体很大时一行两个，不然“越南语”只剩“越南”；同一行的格子一样高
+    val cols = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f) 2 else 3
+    // R115：“英语（印度）”紧跟在英语后面单独一格（null = 那一格）
+    val cells: List<Lang?> = Lang.entries.flatMap { if (it == Lang.EN && onEnIndian != null) listOf(it, null) else listOf(it) }
+    // 整张表的字一样大（12-31：以前每格各缩各的，“Chinese”大“Vietnamese”小，参差不齐）：
+    // 按最长的一个词放得下的倍数统一缩小（最少 0.75 倍）；几个词的名字在空格处折成两行，词不从中间拆
+    val textW = (maxWidth - 10.dp * (cols - 1)) / cols - 20.dp - 12.dp
+    val (nameSize, nativeSize) = langGridSizes(cells, textW)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Lang.entries.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        cells.chunked(cols).forEach { row ->
+            Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { lang ->
-                    LangCard(lang, lang == selected, accent, Modifier.weight(1f)) { onPick(lang) }
+                    if (lang == null) LangCard(Lang.EN, enIndian && Lang.EN in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi, variant = true, nameSize = nameSize, nativeSize = nativeSize) { onEnIndian?.invoke() }
+                    else LangCard(lang, lang in selected, accent, Modifier.weight(1f).fillMaxHeight(), multi, nameSize = nameSize, nativeSize = nativeSize) { onPick(lang) }
                 }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+    }
+    }
+}
+
+/** 语言表统一字号：名字 16sp、本地名 caption，按最长的词放得下的倍数统一缩（最少 0.75 倍，个别更长的那格自己再缩） */
+@Composable
+private fun langGridSizes(cells: List<Lang?>, textW: androidx.compose.ui.unit.Dp): Pair<androidx.compose.ui.unit.TextUnit, androidx.compose.ui.unit.TextUnit> {
+    val m = androidx.compose.ui.text.rememberTextMeasurer()
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val base = androidx.compose.material3.LocalTextStyle.current
+    val ui = com.offlinetranslator.app.i18n.L10n.lang
+    return remember(cells, textW, d, base, ui) {
+        val avail = with(d) { textW.toPx() }.coerceAtLeast(1f)
+        // 按最长的“单词”算：多个词的名字（English (India)）可以在空格处折行，但一个词绝不能从中间拆开（“Vietname/se”）
+        fun scaleFor(texts: List<String>, size: androidx.compose.ui.unit.TextUnit, w: FontWeight?): Float {
+            val widest = texts.flatMap { it.split(' ') }.filter { it.isNotBlank() }
+                .maxOf { m.measure(it, base.copy(fontSize = size, fontWeight = w), maxLines = 1).size.width }
+            return (avail / widest.coerceAtLeast(1)).coerceIn(0.75f, 1f)
+        }
+        val names = cells.map { if (it == null) shortLangName(EnVariant.label()) else shortLangName(it.label) }
+        val natives = cells.map { if (it == null) EnVariant.NATIVE else it.nativeName }
+        (16.sp * scaleFor(names, 16.sp, FontWeight.SemiBold)) to (AppType.caption * scaleFor(natives, AppType.caption, null))
     }
 }
 
 @Composable
-private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Modifier, onClick: () -> Unit) {
+private fun LangCard(
+    lang: Lang, selected: Boolean, accent: Color, modifier: Modifier, multi: Boolean = false, variant: Boolean = false,
+    nameSize: androidx.compose.ui.unit.TextUnit = 16.sp, nativeSize: androidx.compose.ui.unit.TextUnit = AppType.caption,
+    onClick: () -> Unit,
+) {
+    val name = if (variant) EnVariant.label() else lang.label
+    val native = if (variant) EnVariant.NATIVE else lang.nativeName
     val bg by animateColorAsState(
         if (selected) accent.copy(alpha = 0.12f) else AppColors.Surface, tween(AppMotion.ENTER_MS), label = "bg",
     )
@@ -424,25 +545,30 @@ private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Mod
     Box(
         modifier.heightIn(min = 72.dp).clip(shape).background(bg)
             .border(BorderStroke(if (selected) 2.dp else 1.dp, border), shape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .clickable(role = if (multi) Role.Checkbox else Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 12.dp),
     ) {
-        Column(Modifier.align(Alignment.CenterStart)) {
-            Text(
-                lang.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                color = if (selected) accent else AppColors.Text, maxLines = 1,
+        // 12-31 用户：外语界面排版和中文不一致——以前长语言名被拆成“Japane/e”“Vietnam/ese”、卡片高矮不齐、
+        // 名字被右上角对勾盖住。现在整张表统一缩小字号、个别还放不下的折两行；右边给对勾留位
+        // 对勾挪到右上角的边距里（不再给它整列留 14dp），字能用的宽度多了，不用缩那么小
+        Column(Modifier.align(Alignment.CenterStart).padding(end = 6.dp)) {
+            // 字号整张表统一（nameSize/nativeSize），这里不再各自缩小，放不下就折成两行
+            FitText(
+                shortLangName(name), fontSize = nameSize, fontWeight = FontWeight.SemiBold,
+                // 统一字号估得不准时（字体、边框）这一格再自己缩一点，也不把词拆开
+                color = if (selected) accent else AppColors.Text, minScale = 0.8f, wrapLines = 2,
             )
-            if (lang.nativeName != lang.label) {
+            if (native != name) {
                 Spacer(Modifier.height(2.dp))
-                Text(lang.nativeName, fontSize = AppType.caption, color = AppColors.TextDim, maxLines = 1)
+                FitText(native, fontSize = nativeSize, color = AppColors.TextDim, minScale = 0.8f, wrapLines = 2)
             }
         }
         if (selected) {
             Box(
-                Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(accent),
+                Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-6).dp).size(16.dp).clip(CircleShape).background(accent),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(12.dp))
+                Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(11.dp))
             }
         }
     }
@@ -478,12 +604,12 @@ private fun MicPage(granted: Boolean, denied: Boolean) {
         }
         Spacer(Modifier.height(36.dp))
         Text(
-            if (granted) "麦克风已允许" else "需要使用麦克风",
+            if (granted) tr("麦克风已允许") else tr("需要使用麦克风"),
             fontSize = 24.sp, fontWeight = FontWeight.Bold, color = AppColors.Text, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "只用于实时识别你们说的话",
+            tr("只用于实时识别你们说的话"),
             fontSize = AppType.source, color = AppColors.TextDim, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(28.dp))
@@ -492,14 +618,14 @@ private fun MicPage(granted: Boolean, denied: Boolean) {
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PromiseRow("录音不保存")
-            PromiseRow("不上传到任何服务器")
-            PromiseRow("识别全程在手机上完成")
+            PromiseRow(tr("录音只留在本机"))
+            PromiseRow(tr("不会自动上传"))
+            PromiseRow(tr("识别全程在手机上完成"))
         }
         if (denied && !granted) {
             Spacer(Modifier.height(16.dp))
             Text(
-                "没有麦克风权限将无法语音翻译，可稍后在系统设置中开启",
+                tr("没有麦克风权限将无法语音翻译，可稍后在系统设置中开启"),
                 fontSize = AppType.caption, color = AppColors.Warning, textAlign = TextAlign.Center,
             )
         }
@@ -516,14 +642,18 @@ private fun PromiseRow(text: String) {
 }
 
 @Composable
-private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<String, Int>>, freeBytes: Long) {
+private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<String, Int>>, laterMb: Int, otherLangs: Int, otherMb: Int, freeBytes: Long) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
     ) {
         Spacer(Modifier.height(8.dp))
         val total = missing.sumOf { it.second }
         if (missing.isEmpty()) {
-            PageTitle("一切就绪", "${myLang.label} ⇄ ${partnerLang.label} 已可离线使用")
+            PageTitle(tr("一切就绪"), tr("{0} ⇄ {1} 已可离线使用", myLang.label, partnerLang.label))
+            if (otherMb > 0) {
+                Spacer(Modifier.height(12.dp))
+                HintRow(Icons.Rounded.Download, tr("另外 {0} 种常用语言约 {1}，连着 Wi-Fi 时在后台下载", otherLangs, formatSize(otherMb)), AppColors.TextDim)
+            }
             Spacer(Modifier.height(48.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
@@ -537,8 +667,8 @@ private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<Strin
         }
 
         PageTitle(
-            "下载离线模型",
-            "${myLang.label} ⇄ ${partnerLang.label} 对话约 ${formatSize(total)}，只需下载一次",
+            tr("下载离线模型"),
+            tr("{0} ⇄ {1} 对话约 {2}，只需下载一次", myLang.label, partnerLang.label, formatSize(total)),
         )
         Spacer(Modifier.height(24.dp))
 
@@ -568,19 +698,27 @@ private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<Strin
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("合计", fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text, modifier = Modifier.weight(1f))
+                Text(tr("这两种合计"), fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text, modifier = Modifier.weight(1f))
                 Text(formatSize(total), fontSize = AppType.source, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
             }
         }
 
         Spacer(Modifier.height(16.dp))
-        val lowSpace = freeBytes > 0 && freeBytes < total * 1024L * 1024L * 3 / 2
-        HintRow(Icons.Rounded.Wifi, "建议连接 Wi-Fi 后下载", AppColors.TextDim)
+        if (otherMb > 0) {
+            HintRow(Icons.Rounded.Download, tr("另外 {0} 种常用语言约 {1}，这两种下完后接着在后台下", otherLangs, formatSize(otherMb)), AppColors.TextDim)
+            Spacer(Modifier.height(8.dp))
+        }
+        val lowSpace = freeBytes > 0 && freeBytes < (total + otherMb) * 1024L * 1024L * 3 / 2
+        HintRow(Icons.Rounded.Wifi, tr("建议连接 Wi-Fi 后下载"), AppColors.TextDim)
+        if (laterMb > 0) {
+            Spacer(Modifier.height(8.dp))
+            HintRow(Icons.Rounded.Download, tr("下完就能开始对话；吵闹环境用的识别、朗读等另外 {0} 会在连上 Wi-Fi 后自动在后台下载", formatSize(laterMb)), AppColors.TextDim)
+        }
         if (freeBytes > 0) {
             Spacer(Modifier.height(8.dp))
             HintRow(
                 Icons.Rounded.Download,
-                "手机剩余空间 ${formatSize((freeBytes / (1024L * 1024L)).toInt())}" + if (lowSpace) "，可能不够" else "",
+                tr("手机剩余空间 {0}", formatSize((freeBytes / (1024L * 1024L)).toInt())) + if (lowSpace) tr("，可能不够") else "",
                 if (lowSpace) AppColors.Warning else AppColors.TextDim,
             )
         }
@@ -611,7 +749,7 @@ private fun PageDots(current: Int, count: Int) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.semantics { contentDescription = "第 ${current + 1} 页，共 $count 页" },
+        modifier = Modifier.semantics { contentDescription = tr("第 {0} 页，共 {1} 页", current + 1, count) },
     ) {
         repeat(count) { i ->
             val active = i == current

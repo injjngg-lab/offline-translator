@@ -1,0 +1,29 @@
+name: 转存马来语识别模型到 release speech-e2e
+
+# D-001HM：马来语识别换成 Scicom Tiny Malaysian STT（Zipformer 转写器，Apache-2.0）。固定到上游的一个提交，
+# 打成 App 下载用的 asr-ms-scicom.tar.bz2（sherpa-onnx 格式：encoder/decoder/joiner.int8.onnx + tokens.txt）。
+on:
+  push:
+    branches: [ claude/project-thread-bah5zl ]
+    paths: [ '.github/workflows/mirror-ms-asr.yml' ]
+  workflow_dispatch:
+
+permissions: { contents: write }
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 下载、核对、打包、上传
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          REV=a6d179f82f3f0e923c2d412ec59f91d0e365f5c1
+          R=https://huggingface.co/Scicom-intl/Tiny-Malaysian-STT-Transducer/resolve/$REV
+          mkdir -p asr-ms-scicom
+          for f in encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt; do curl -fsSL --retry 5 -o asr-ms-scicom/$f $R/$f; done
+          ls -l asr-ms-scicom
+          test "$(sha256sum asr-ms-scicom/encoder.int8.onnx | cut -c1-16)" = 495f97463267a816
+          tar cjf asr-ms-scicom.tar.bz2 asr-ms-scicom
+          ls -l asr-ms-scicom.tar.bz2; sha256sum asr-ms-scicom.tar.bz2
+          gh release upload speech-e2e asr-ms-scicom.tar.bz2 --clobber -R ${{ github.repository }}

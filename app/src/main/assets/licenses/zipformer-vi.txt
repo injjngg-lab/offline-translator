@@ -1,0 +1,18 @@
+越南语识别模型（Zipformer 30M RNNT）
+========================================
+模型：Zipformer-30M-RNNT-6000h（作者 hynt）
+出处：https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h
+本 App 使用的版本：sherpa-onnx-zipformer-vi-30M-int8-2026-02-09（sherpa-onnx 项目转换为 ONNX 格式）
+许可：知识共享 署名-非商业性使用-禁止演绎（CC BY-NC-ND）
+========================================
+
+重要提示：本模型的许可禁止商业使用。本 App 仅在用户自行下载后、供个人非商业用途使用该模型；
+若将本 App 用于商业用途，请勿下载或使用越南语识别模型。
+
+许可要点（以官方许可原文为准）：
+- 署名（BY）：使用时须保留原作者署名及许可信息；
+- 非商业性使用（NC）：不得将本模型用于商业目的；
+- 禁止演绎（ND）：不得分发对本模型修改或再训练后的版本。
+
+许可原文：https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode
+（许可版本以上游模型页标注为准。）

@@ -1,0 +1,745 @@
+{"id": "names-en-zh-0001", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Universal Studios tomorrow.", "ref": ["我们明天去环球影城吧。"], "must": [["环球影城"]], "must_not": []}
+{"id": "names-en-zh-0002", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Chunxi Road?", "ref": ["春熙路的门票多少钱？"], "must": [["春熙路"]], "must_not": []}
+{"id": "names-en-zh-0003", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the City God Temple.", "ref": ["我朋友刚从城隍庙回来。"], "must": [["城隍庙"]], "must_not": []}
+{"id": "names-en-zh-0004", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Gold Coast by taxi?", "ref": ["打车去黄金海岸要多久？"], "must": [["黄金海岸"]], "must_not": []}
+{"id": "names-en-zh-0005", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Hokkaido is really crowded these days.", "ref": ["听说北海道最近人特别多。"], "must": [["北海道"]], "must_not": []}
+{"id": "names-en-zh-0006", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Mount Qingcheng?", "ref": ["你去过青城山吗？"], "must": [["青城山"]], "must_not": []}
+{"id": "names-en-zh-0007", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Lincoln yesterday.", "ref": ["我昨天看了一个关于林肯的视频。"], "must": [["林肯"]], "must_not": []}
+{"id": "names-en-zh-0008", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Snoop Dogg?", "ref": ["你听说过史努比狗狗吗？"], "must": [["史努比狗狗"]], "must_not": []}
+{"id": "names-en-zh-0009", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Benedict Cumberbatch yesterday.", "ref": ["我昨天看了一个关于本尼迪克特·康伯巴奇的视频。"], "must": [["本尼迪克特·康伯巴奇", "本尼迪克特康伯巴奇", "康伯巴奇"]], "must_not": []}
+{"id": "names-en-zh-0010", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Nissan near here?", "ref": ["这附近有日产吗？"], "must": [["日产"]], "must_not": []}
+{"id": "names-en-zh-0011", "scene": "names-city", "src_lang": "en", "tgt_lang": "zh", "src": "What's the weather like in Vientiane?", "ref": ["万象天气怎么样？"], "must": [["万象"]], "must_not": []}
+{"id": "names-en-zh-0012", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Universal Studios Hollywood?", "ref": ["环球影城好莱坞的门票多少钱？"], "must": [["环球影城好莱坞"]], "must_not": []}
+{"id": "names-en-zh-0013", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Tom Holland?", "ref": ["你听说过汤姆·赫兰德吗？"], "must": [["汤姆·赫兰德", "汤姆赫兰德", "赫兰德"]], "must_not": []}
+{"id": "names-en-zh-0014", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Mount Rushmore?", "ref": ["拉什莫尔的门票多少钱？"], "must": [["拉什莫尔"]], "must_not": []}
+{"id": "names-en-zh-0015", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Mount Rushmore is really crowded these days.", "ref": ["听说拉什莫尔最近人特别多。"], "must": [["拉什莫尔"]], "must_not": []}
+{"id": "names-en-zh-0016", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to the Canton Tower next time.", "ref": ["下次我们应该去广州塔。"], "must": [["广州塔"]], "must_not": []}
+{"id": "names-en-zh-0017", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Mickey Mouse?", "ref": ["你听说过米老鼠吗？"], "must": [["米老鼠"]], "must_not": []}
+{"id": "names-en-zh-0018", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard the Sydney Harbour Bridge is really crowded these days.", "ref": ["听说悉尼海港大桥最近人特别多。"], "must": [["悉尼海港大桥"]], "must_not": []}
+{"id": "names-en-zh-0019", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Shanghai Hongqiao Railway Station tomorrow.", "ref": ["我们明天去虹桥火车站吧。"], "must": [["虹桥火车站"]], "must_not": []}
+{"id": "names-en-zh-0020", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Incheon Airport next time.", "ref": ["下次我们应该去仁川机场。"], "must": [["仁川机场"]], "must_not": []}
+{"id": "names-en-zh-0021", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Ginza is really crowded these days.", "ref": ["听说银座最近人特别多。"], "must": [["银座"]], "must_not": []}
+{"id": "names-en-zh-0022", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for the Atlantic Ocean?", "ref": ["大西洋的门票多少钱？"], "must": [["大西洋"]], "must_not": []}
+{"id": "names-en-zh-0023", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like the Beatles?", "ref": ["你喜欢披头士吗？"], "must": [["披头士"]], "must_not": []}
+{"id": "names-en-zh-0024", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to California next time.", "ref": ["下次我们应该去加州。"], "must": [["加州"]], "must_not": []}
+{"id": "names-en-zh-0025", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Jeremy Lin?", "ref": ["你喜欢林书豪吗？"], "must": [["林书豪"]], "must_not": []}
+{"id": "names-en-zh-0026", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Haneda Airport.", "ref": ["我朋友刚从羽田机场回来。"], "must": [["羽田机场"]], "must_not": []}
+{"id": "names-en-zh-0027", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Sagrada Família?", "ref": ["你去过圣家堂吗？"], "must": [["圣家堂"]], "must_not": []}
+{"id": "names-en-zh-0028", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Badaling.", "ref": ["我朋友刚从八达岭回来。"], "must": [["八达岭"]], "must_not": []}
+{"id": "names-en-zh-0029", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Li Auto expensive?", "ref": ["理想汽车贵吗？"], "must": [["理想汽车"]], "must_not": []}
+{"id": "names-en-zh-0030", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Lin Dan is really amazing.", "ref": ["我觉得林丹真的很厉害。"], "must": [["林丹"]], "must_not": []}
+{"id": "names-en-zh-0031", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Hong Kong International Airport?", "ref": ["你去过赤鱲角机场吗？"], "must": [["赤鱲角机场"]], "must_not": []}
+{"id": "names-en-zh-0032", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Reagan?", "ref": ["你喜欢里根吗？"], "must": [["里根"]], "must_not": []}
+{"id": "names-en-zh-0033", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Jing'an Temple by taxi?", "ref": ["打车去静安寺要多久？"], "must": [["静安寺"]], "must_not": []}
+{"id": "names-en-zh-0034", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Mbappé?", "ref": ["你喜欢姆巴佩吗？"], "must": [["姆巴佩"]], "must_not": []}
+{"id": "names-en-zh-0035", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Ayers Rock?", "ref": ["你去过艾尔斯岩吗？"], "must": [["艾尔斯岩"]], "must_not": []}
+{"id": "names-en-zh-0036", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Oprah when I was a kid.", "ref": ["我小时候很崇拜奥普拉。"], "must": [["奥普拉"]], "must_not": []}
+{"id": "names-en-zh-0037", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Okinawa by taxi?", "ref": ["打车去冲绳要多久？"], "must": [["冲绳"]], "must_not": []}
+{"id": "names-en-zh-0038", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Aristotle yesterday.", "ref": ["我昨天看了一个关于亚里士多德的视频。"], "must": [["亚里士多德"]], "must_not": []}
+{"id": "names-en-zh-0039", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Xidi next time.", "ref": ["下次我们应该去西递。"], "must": [["西递"]], "must_not": []}
+{"id": "names-en-zh-0040", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Jokhang Temple tomorrow.", "ref": ["我们明天去大昭寺吧。"], "must": [["大昭寺"]], "must_not": []}
+{"id": "names-en-zh-0041", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Amazon.", "ref": ["我更喜欢亚马逊。"], "must": [["亚马逊"]], "must_not": []}
+{"id": "names-en-zh-0042", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Fuzhou next time.", "ref": ["下次我们应该去福州。"], "must": [["福州"]], "must_not": []}
+{"id": "names-en-zh-0043", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Stalin yesterday.", "ref": ["我昨天看了一个关于斯大林的视频。"], "must": [["斯大林"]], "must_not": []}
+{"id": "names-en-zh-0044", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard the Xi'an City Wall is really crowded these days.", "ref": ["听说西安城墙最近人特别多。"], "must": [["西安城墙"]], "must_not": []}
+{"id": "names-en-zh-0045", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Xiaohongshu.", "ref": ["我更喜欢小红书。"], "must": [["小红书"]], "must_not": []}
+{"id": "names-en-zh-0046", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Tu Youyou yesterday.", "ref": ["我昨天看了一个关于屠呦呦的视频。"], "must": [["屠呦呦"]], "must_not": []}
+{"id": "names-en-zh-0047", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Tokyo Disneyland?", "ref": ["你去过东京迪士尼吗？"], "must": [["东京迪士尼"]], "must_not": []}
+{"id": "names-en-zh-0048", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Great Wall Motors expensive?", "ref": ["长城汽车贵吗？"], "must": [["长城汽车"]], "must_not": []}
+{"id": "names-en-zh-0049", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Federer yesterday.", "ref": ["我昨天看了一个关于费德勒的视频。"], "must": [["费德勒"]], "must_not": []}
+{"id": "names-en-zh-0050", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for the Seine?", "ref": ["塞纳河的门票多少钱？"], "must": [["塞纳河"]], "must_not": []}
+{"id": "names-en-zh-0051", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Mastercard.", "ref": ["我更喜欢万事达。"], "must": [["万事达"]], "must_not": []}
+{"id": "names-en-zh-0052", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Shilin Night Market next time.", "ref": ["下次我们应该去士林夜市。"], "must": [["士林夜市"]], "must_not": []}
+{"id": "names-en-zh-0053", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Bezos?", "ref": ["你喜欢贝佐斯吗？"], "must": [["贝佐斯"]], "must_not": []}
+{"id": "names-en-zh-0054", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer the World Health Organization.", "ref": ["我更喜欢世界卫生组织。"], "must": [["世界卫生组织"]], "must_not": []}
+{"id": "names-en-zh-0055", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to St. Peter's Basilica?", "ref": ["你去过圣彼得大教堂吗？"], "must": [["圣彼得大教堂"]], "must_not": []}
+{"id": "names-en-zh-0056", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Kennedy?", "ref": ["你喜欢肯尼迪吗？"], "must": [["肯尼迪"]], "must_not": []}
+{"id": "names-en-zh-0057", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Johnny Depp?", "ref": ["你听说过约翰尼·德普吗？"], "must": [["约翰尼·德普", "约翰尼德普", "德普"]], "must_not": []}
+{"id": "names-en-zh-0058", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Tiffany.", "ref": ["他在蒂芙尼工作。"], "must": [["蒂芙尼"]], "must_not": []}
+{"id": "names-en-zh-0059", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Post Malone?", "ref": ["你喜欢波兹·马龙吗？"], "must": [["波兹·马龙", "马龙"]], "must_not": []}
+{"id": "names-en-zh-0060", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Post Malone?", "ref": ["你听说过波兹·马龙吗？"], "must": [["波兹·马龙", "马龙"]], "must_not": []}
+{"id": "names-en-zh-0061", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer L'Oréal.", "ref": ["我更喜欢欧莱雅。"], "must": [["欧莱雅"]], "must_not": []}
+{"id": "names-en-zh-0062", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Beidaihe is really crowded these days.", "ref": ["听说北戴河最近人特别多。"], "must": [["北戴河"]], "must_not": []}
+{"id": "names-en-zh-0063", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Fei-Fei Li?", "ref": ["你听说过李飞飞吗？"], "must": [["李飞飞"]], "must_not": []}
+{"id": "names-en-zh-0064", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Li Qingzhao when I was a kid.", "ref": ["我小时候很崇拜李清照。"], "must": [["李清照"]], "must_not": []}
+{"id": "names-en-zh-0065", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Larry Page when I was a kid.", "ref": ["我小时候很崇拜拉里·佩奇。"], "must": [["拉里·佩奇", "拉里佩奇", "佩奇"]], "must_not": []}
+{"id": "names-en-zh-0066", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Delta Air Lines expensive?", "ref": ["达美航空贵吗？"], "must": [["达美航空"]], "must_not": []}
+{"id": "names-en-zh-0067", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is ANA expensive?", "ref": ["全日空贵吗？"], "must": [["全日空"]], "must_not": []}
+{"id": "names-en-zh-0068", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Midea expensive?", "ref": ["美的集团贵吗？"], "must": [["美的集团"]], "must_not": []}
+{"id": "names-en-zh-0069", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Lugu Lake tomorrow.", "ref": ["我们明天去泸沽湖吧。"], "must": [["泸沽湖"]], "must_not": []}
+{"id": "names-en-zh-0070", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Nezha when I was a kid.", "ref": ["我小时候很崇拜哪吒。"], "must": [["哪吒"]], "must_not": []}
+{"id": "names-en-zh-0071", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Warner Bros. near here?", "ref": ["这附近有华纳兄弟吗？"], "must": [["华纳兄弟"]], "must_not": []}
+{"id": "names-en-zh-0072", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Napoleon yesterday.", "ref": ["我昨天看了一个关于拿破仑的视频。"], "must": [["拿破仑"]], "must_not": []}
+{"id": "names-en-zh-0073", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Lady Gaga is really amazing.", "ref": ["我觉得嘎嘎小姐真的很厉害。"], "must": [["嘎嘎小姐"]], "must_not": []}
+{"id": "names-en-zh-0074", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Xu Zheng when I was a kid.", "ref": ["我小时候很崇拜徐峥。"], "must": [["徐峥"]], "must_not": []}
+{"id": "names-en-zh-0075", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Nikola Jokić?", "ref": ["你喜欢约基奇吗？"], "must": [["约基奇"]], "must_not": []}
+{"id": "names-en-zh-0076", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to LeBron James when I was a kid.", "ref": ["我小时候很崇拜勒布朗·詹姆斯。"], "must": [["勒布朗·詹姆斯", "勒布朗詹姆斯", "詹姆斯"]], "must_not": []}
+{"id": "names-en-zh-0077", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Venice tomorrow.", "ref": ["我们明天去威尼斯吧。"], "must": [["威尼斯"]], "must_not": []}
+{"id": "names-en-zh-0078", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Lujiazui next time.", "ref": ["下次我们应该去陆家嘴。"], "must": [["陆家嘴"]], "must_not": []}
+{"id": "names-en-zh-0079", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Phnom Penh?", "ref": ["你去过金边吗？"], "must": [["金边"]], "must_not": []}
+{"id": "names-en-zh-0080", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Sensoji Temple next time.", "ref": ["下次我们应该去浅草寺。"], "must": [["浅草寺"]], "must_not": []}
+{"id": "names-en-zh-0081", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Gordon Ramsay yesterday.", "ref": ["我昨天看了一个关于戈登·拉姆齐的视频。"], "must": [["戈登·拉姆齐", "拉姆齐"]], "must_not": []}
+{"id": "names-en-zh-0082", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I think Gordon Ramsay is really amazing.", "ref": ["我觉得戈登·拉姆齐真的很厉害。"], "must": [["戈登·拉姆齐", "拉姆齐"]], "must_not": []}
+{"id": "names-en-zh-0083", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Victoria Falls next time.", "ref": ["下次我们应该去维多利亚瀑布。"], "must": [["维多利亚瀑布"]], "must_not": []}
+{"id": "names-en-zh-0084", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Porsche expensive?", "ref": ["保时捷贵吗？"], "must": [["保时捷"]], "must_not": []}
+{"id": "names-en-zh-0085", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Audi.", "ref": ["我更喜欢奥迪。"], "must": [["奥迪"]], "must_not": []}
+{"id": "names-en-zh-0086", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Brad Pitt?", "ref": ["你喜欢布拉德·皮特吗？"], "must": [["布拉德·皮特", "布拉德皮特", "皮特"]], "must_not": []}
+{"id": "names-en-zh-0087", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for the CN Tower?", "ref": ["加拿大国家电视塔的门票多少钱？"], "must": [["加拿大国家电视塔", "CN塔", "西恩塔"]], "must_not": []}
+{"id": "names-en-zh-0088", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the CN Tower.", "ref": ["我朋友刚从加拿大国家电视塔回来。"], "must": [["加拿大国家电视塔", "CN塔", "西恩塔"]], "must_not": []}
+{"id": "names-en-zh-0089", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is DJI expensive?", "ref": ["大疆贵吗？"], "must": [["大疆"]], "must_not": []}
+{"id": "names-en-zh-0090", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Einstein?", "ref": ["你听说过爱因斯坦吗？"], "must": [["爱因斯坦"]], "must_not": []}
+{"id": "names-en-zh-0091", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Hun Sen when I was a kid.", "ref": ["我小时候很崇拜洪森。"], "must": [["洪森"]], "must_not": []}
+{"id": "names-en-zh-0092", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Dua Lipa?", "ref": ["你喜欢杜阿·利帕吗？"], "must": [["杜阿·利帕", "杜娃·黎波", "利帕"]], "must_not": []}
+{"id": "names-en-zh-0093", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Dua Lipa when I was a kid.", "ref": ["我小时候很崇拜杜阿·利帕。"], "must": [["杜阿·利帕", "杜娃·黎波", "利帕"]], "must_not": []}
+{"id": "names-en-zh-0094", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Robert Downey Jr. when I was a kid.", "ref": ["我小时候很崇拜小罗伯特·唐尼。"], "must": [["小罗伯特·唐尼", "小罗伯特唐尼", "唐尼"]], "must_not": []}
+{"id": "names-en-zh-0095", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for the Venetian Macao?", "ref": ["澳门威尼斯人的门票多少钱？"], "must": [["澳门威尼斯人"]], "must_not": []}
+{"id": "names-en-zh-0096", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Jinli?", "ref": ["你去过锦里吗？"], "must": [["锦里"]], "must_not": []}
+{"id": "names-en-zh-0097", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Kangxi when I was a kid.", "ref": ["我小时候很崇拜康熙。"], "must": [["康熙"]], "must_not": []}
+{"id": "names-en-zh-0098", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer AirAsia.", "ref": ["我更喜欢亚航。"], "must": [["亚航"]], "must_not": []}
+{"id": "names-en-zh-0099", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Tianchi Lake by taxi?", "ref": ["打车去天山天池要多久？"], "must": [["天山天池"]], "must_not": []}
+{"id": "names-en-zh-0100", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for San Francisco?", "ref": ["旧金山的门票多少钱？"], "must": [["旧金山"]], "must_not": []}
+{"id": "names-en-zh-0101", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard the Pavilion of Prince Teng is really crowded these days.", "ref": ["听说滕王阁最近人特别多。"], "must": [["滕王阁"]], "must_not": []}
+{"id": "names-en-zh-0102", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Louis Vuitton expensive?", "ref": ["路易威登贵吗？"], "must": [["路易威登"]], "must_not": []}
+{"id": "names-en-zh-0103", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for the Maldives?", "ref": ["马尔代夫的门票多少钱？"], "must": [["马尔代夫"]], "must_not": []}
+{"id": "names-en-zh-0104", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Shanghai World Financial Center?", "ref": ["你去过环球金融中心吗？"], "must": [["环球金融中心"]], "must_not": []}
+{"id": "names-en-zh-0105", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Prince William when I was a kid.", "ref": ["我小时候很崇拜威廉王子。"], "must": [["威廉王子"]], "must_not": []}
+{"id": "names-en-zh-0106", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Qiandao Lake by taxi?", "ref": ["打车去千岛湖要多久？"], "must": [["千岛湖"]], "must_not": []}
+{"id": "names-en-zh-0107", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is HeyTea expensive?", "ref": ["喜茶贵吗？"], "must": [["喜茶"]], "must_not": []}
+{"id": "names-en-zh-0108", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Met.", "ref": ["我朋友刚从大都会博物馆回来。"], "must": [["大都会博物馆"]], "must_not": []}
+{"id": "names-en-zh-0109", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Nvidia.", "ref": ["他在英伟达工作。"], "must": [["英伟达"]], "must_not": []}
+{"id": "names-en-zh-0110", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer McDonald's.", "ref": ["我更喜欢麦当劳。"], "must": [["麦当劳"]], "must_not": []}
+{"id": "names-en-zh-0111", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Haruki Murakami?", "ref": ["你喜欢村上春树吗？"], "must": [["村上春树"]], "must_not": []}
+{"id": "names-en-zh-0112", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Harvard.", "ref": ["他在哈佛工作。"], "must": [["哈佛"]], "must_not": []}
+{"id": "names-en-zh-0113", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Cadillac near here?", "ref": ["这附近有凯迪拉克吗？"], "must": [["凯迪拉克"]], "must_not": []}
+{"id": "names-en-zh-0114", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Haidilao near here?", "ref": ["这附近有海底捞吗？"], "must": [["海底捞"]], "must_not": []}
+{"id": "names-en-zh-0115", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Yungang Grottoes by taxi?", "ref": ["打车去云冈石窟要多久？"], "must": [["云冈石窟"]], "must_not": []}
+{"id": "names-en-zh-0116", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is General Motors expensive?", "ref": ["通用汽车贵吗？"], "must": [["通用汽车"]], "must_not": []}
+{"id": "names-en-zh-0117", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer CATL.", "ref": ["我更喜欢宁德时代。"], "must": [["宁德时代"]], "must_not": []}
+{"id": "names-en-zh-0118", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Quan Hongchan?", "ref": ["你喜欢全红婵吗？"], "must": [["全红婵"]], "must_not": []}
+{"id": "names-en-zh-0119", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Banff tomorrow.", "ref": ["我们明天去班夫吧。"], "must": [["班夫"]], "must_not": []}
+{"id": "names-en-zh-0120", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Aaron Kwok?", "ref": ["你喜欢郭富城吗？"], "must": [["郭富城"]], "must_not": []}
+{"id": "names-en-zh-0121", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Beethoven when I was a kid.", "ref": ["我小时候很崇拜贝多芬。"], "must": [["贝多芬"]], "must_not": []}
+{"id": "names-en-zh-0122", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Xu Beihong?", "ref": ["你喜欢徐悲鸿吗？"], "must": [["徐悲鸿"]], "must_not": []}
+{"id": "names-en-zh-0123", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Luang Prabang?", "ref": ["琅勃拉邦的门票多少钱？"], "must": [["琅勃拉邦"]], "must_not": []}
+{"id": "names-en-zh-0124", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Eminem is really amazing.", "ref": ["我觉得埃米纳姆真的很厉害。"], "must": [["埃米纳姆"]], "must_not": []}
+{"id": "names-en-zh-0125", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at ZTE.", "ref": ["他在中兴工作。"], "must": [["中兴"]], "must_not": []}
+{"id": "names-en-zh-0126", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Wangjing next time.", "ref": ["下次我们应该去望京。"], "must": [["望京"]], "must_not": []}
+{"id": "names-en-zh-0127", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Kansai Airport tomorrow.", "ref": ["我们明天去关西机场吧。"], "must": [["关西机场"]], "must_not": []}
+{"id": "names-en-zh-0128", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Chiang Kai-shek yesterday.", "ref": ["我昨天看了一个关于蒋介石的视频。"], "must": [["蒋介石"]], "must_not": []}
+{"id": "names-en-zh-0129", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Li Na?", "ref": ["你听说过李娜吗？"], "must": [["李娜"]], "must_not": []}
+{"id": "names-en-zh-0130", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Beyoncé?", "ref": ["你喜欢碧昂丝吗？"], "must": [["碧昂丝"]], "must_not": []}
+{"id": "names-en-zh-0131", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a the Warriors near here?", "ref": ["这附近有勇士队吗？"], "must": [["勇士队"]], "must_not": []}
+{"id": "names-en-zh-0132", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Tower Bridge.", "ref": ["我朋友刚从伦敦塔桥回来。"], "must": [["伦敦塔桥"]], "must_not": []}
+{"id": "names-en-zh-0133", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Mount Lu is really crowded these days.", "ref": ["听说庐山最近人特别多。"], "must": [["庐山"]], "must_not": []}
+{"id": "names-en-zh-0134", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Wuyuan?", "ref": ["婺源的门票多少钱？"], "must": [["婺源"]], "must_not": []}
+{"id": "names-en-zh-0135", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Barcelona.", "ref": ["他在巴萨工作。"], "must": [["巴萨"]], "must_not": []}
+{"id": "names-en-zh-0136", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Fuji-Q Highland next time.", "ref": ["下次我们应该去富士急乐园。"], "must": [["富士急乐园"]], "must_not": []}
+{"id": "names-en-zh-0137", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Stonehenge.", "ref": ["我朋友刚从巨石阵回来。"], "must": [["巨石阵"]], "must_not": []}
+{"id": "names-en-zh-0138", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Rolls-Royce.", "ref": ["我更喜欢劳斯莱斯。"], "must": [["劳斯莱斯"]], "must_not": []}
+{"id": "names-en-zh-0139", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Trump is really amazing.", "ref": ["我觉得特朗普真的很厉害。"], "must": [["特朗普"]], "must_not": []}
+{"id": "names-en-zh-0140", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Chaka Salt Lake.", "ref": ["我朋友刚从茶卡盐湖回来。"], "must": [["茶卡盐湖"]], "must_not": []}
+{"id": "names-en-zh-0141", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Winnie the Pooh yesterday.", "ref": ["我昨天看了一个关于小熊维尼的视频。"], "must": [["小熊维尼"]], "must_not": []}
+{"id": "names-en-zh-0142", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Santorini.", "ref": ["我朋友刚从圣托里尼回来。"], "must": [["圣托里尼"]], "must_not": []}
+{"id": "names-en-zh-0143", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is NATO expensive?", "ref": ["北约贵吗？"], "must": [["北约"]], "must_not": []}
+{"id": "names-en-zh-0144", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Volvo near here?", "ref": ["这附近有沃尔沃吗？"], "must": [["沃尔沃"]], "must_not": []}
+{"id": "names-en-zh-0145", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Adele yesterday.", "ref": ["我昨天看了一个关于阿黛尔的视频。"], "must": [["阿黛尔"]], "must_not": []}
+{"id": "names-en-zh-0146", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Kenting?", "ref": ["你去过垦丁吗？"], "must": [["垦丁"]], "must_not": []}
+{"id": "names-en-zh-0147", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Wat Pho.", "ref": ["我朋友刚从卧佛寺回来。"], "must": [["卧佛寺"]], "must_not": []}
+{"id": "names-en-zh-0148", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Palace of Versailles tomorrow.", "ref": ["我们明天去凡尔赛宫吧。"], "must": [["凡尔赛宫"]], "must_not": []}
+{"id": "names-en-zh-0149", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Fisherman's Wharf next time.", "ref": ["下次我们应该去渔人码头。"], "must": [["渔人码头"]], "must_not": []}
+{"id": "names-en-zh-0150", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Fisherman's Wharf tomorrow.", "ref": ["我们明天去渔人码头吧。"], "must": [["渔人码头"]], "must_not": []}
+{"id": "names-en-zh-0151", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about John Woo yesterday.", "ref": ["我昨天看了一个关于吴宇森的视频。"], "must": [["吴宇森"]], "must_not": []}
+{"id": "names-en-zh-0152", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Orange Isle is really crowded these days.", "ref": ["听说橘子洲最近人特别多。"], "must": [["橘子洲"]], "must_not": []}
+{"id": "names-en-zh-0153", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Fan Zhendong when I was a kid.", "ref": ["我小时候很崇拜樊振东。"], "must": [["樊振东"]], "must_not": []}
+{"id": "names-en-zh-0154", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Lamborghini.", "ref": ["他在兰博基尼工作。"], "must": [["兰博基尼"]], "must_not": []}
+{"id": "names-en-zh-0155", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Vatican tomorrow.", "ref": ["我们明天去梵蒂冈吧。"], "must": [["梵蒂冈"]], "must_not": []}
+{"id": "names-en-zh-0156", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Hoan Kiem Lake by taxi?", "ref": ["打车去还剑湖要多久？"], "must": [["还剑湖"]], "must_not": []}
+{"id": "names-en-zh-0157", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Sundar Pichai?", "ref": ["你喜欢皮查伊吗？"], "must": [["皮查伊"]], "must_not": []}
+{"id": "names-en-zh-0158", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Sun Yang?", "ref": ["你喜欢孙杨吗？"], "must": [["孙杨"]], "must_not": []}
+{"id": "names-en-zh-0159", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer BBC.", "ref": ["我更喜欢英国广播公司。"], "must": [["英国广播公司"]], "must_not": []}
+{"id": "names-en-zh-0160", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Zhu Ting?", "ref": ["你听说过朱婷吗？"], "must": [["朱婷"]], "must_not": []}
+{"id": "names-en-zh-0161", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Zhang Yiming yesterday.", "ref": ["我昨天看了一个关于张一鸣的视频。"], "must": [["张一鸣"]], "must_not": []}
+{"id": "names-en-zh-0162", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is FamilyMart expensive?", "ref": ["全家便利店贵吗？"], "must": [["全家便利店"]], "must_not": []}
+{"id": "names-en-zh-0163", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at PayPal.", "ref": ["他在贝宝工作。"], "must": [["贝宝"]], "must_not": []}
+{"id": "names-en-zh-0164", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Datang Everbright City is really crowded these days.", "ref": ["听说大唐不夜城最近人特别多。"], "must": [["大唐不夜城"]], "must_not": []}
+{"id": "names-en-zh-0165", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Steven Spielberg when I was a kid.", "ref": ["我小时候很崇拜史蒂文·斯皮尔伯格。"], "must": [["史蒂文·斯皮尔伯格", "史蒂文斯皮尔伯格", "斯皮尔伯格"]], "must_not": []}
+{"id": "names-en-zh-0166", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to the Hulk when I was a kid.", "ref": ["我小时候很崇拜绿巨人。"], "must": [["绿巨人"]], "must_not": []}
+{"id": "names-en-zh-0167", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Patek Philippe.", "ref": ["他在百达翡丽工作。"], "must": [["百达翡丽"]], "must_not": []}
+{"id": "names-en-zh-0168", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Arctic.", "ref": ["我朋友刚从北极回来。"], "must": [["北极"]], "must_not": []}
+{"id": "names-en-zh-0169", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Snow Town?", "ref": ["雪乡的门票多少钱？"], "must": [["雪乡"]], "must_not": []}
+{"id": "names-en-zh-0170", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about King Charles yesterday.", "ref": ["我昨天看了一个关于查尔斯国王的视频。"], "must": [["查尔斯国王"]], "must_not": []}
+{"id": "names-en-zh-0171", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Carlos Alcaraz is really amazing.", "ref": ["我觉得阿尔卡拉斯真的很厉害。"], "must": [["阿尔卡拉斯"]], "must_not": []}
+{"id": "names-en-zh-0172", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Beckham when I was a kid.", "ref": ["我小时候很崇拜贝克汉姆。"], "must": [["贝克汉姆"]], "must_not": []}
+{"id": "names-en-zh-0173", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Paramount near here?", "ref": ["这附近有派拉蒙吗？"], "must": [["派拉蒙"]], "must_not": []}
+{"id": "names-en-zh-0174", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Tsim Sha Tsui by taxi?", "ref": ["打车去尖沙咀要多久？"], "must": [["尖沙咀"]], "must_not": []}
+{"id": "names-en-zh-0175", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Vientiane tomorrow.", "ref": ["我们明天去万象吧。"], "must": [["万象"]], "must_not": []}
+{"id": "names-en-zh-0176", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Martin Luther King Jr.?", "ref": ["你听说过马丁·路德·金吗？"], "must": [["马丁·路德·金", "马丁路德金", "金"]], "must_not": []}
+{"id": "names-en-zh-0177", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Austin Li is really amazing.", "ref": ["我觉得李佳琦真的很厉害。"], "must": [["李佳琦"]], "must_not": []}
+{"id": "names-en-zh-0178", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Macron?", "ref": ["你听说过马克龙吗？"], "must": [["马克龙"]], "must_not": []}
+{"id": "names-en-zh-0179", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Chery expensive?", "ref": ["奇瑞贵吗？"], "must": [["奇瑞"]], "must_not": []}
+{"id": "names-en-zh-0180", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Ha'penny Bridge?", "ref": ["半便士桥的门票多少钱？"], "must": [["半便士桥"]], "must_not": []}
+{"id": "names-en-zh-0181", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Ha'penny Bridge is really crowded these days.", "ref": ["听说半便士桥最近人特别多。"], "must": [["半便士桥"]], "must_not": []}
+{"id": "names-en-zh-0182", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Dilraba Dilmurat yesterday.", "ref": ["我昨天看了一个关于迪丽热巴的视频。"], "must": [["迪丽热巴"]], "must_not": []}
+{"id": "names-en-zh-0183", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Cai Xukun when I was a kid.", "ref": ["我小时候很崇拜蔡徐坤。"], "must": [["蔡徐坤"]], "must_not": []}
+{"id": "names-en-zh-0184", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Kardashian yesterday.", "ref": ["我昨天看了一个关于卡戴珊的视频。"], "must": [["卡戴珊"]], "must_not": []}
+{"id": "names-en-zh-0185", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Trader Joe's.", "ref": ["我更喜欢乔氏超市。"], "must": [["乔氏超市", "缺德舅"]], "must_not": []}
+{"id": "names-en-zh-0186", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Trader Joe's near here?", "ref": ["这附近有乔氏超市吗？"], "must": [["乔氏超市", "缺德舅"]], "must_not": []}
+{"id": "names-en-zh-0187", "scene": "names-city", "src_lang": "en", "tgt_lang": "zh", "src": "I grew up in Xi'an.", "ref": ["我在西安长大。"], "must": [["西安"]], "must_not": []}
+{"id": "names-en-zh-0188", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Djokovic?", "ref": ["你听说过德约科维奇吗？"], "must": [["德约科维奇"]], "must_not": []}
+{"id": "names-en-zh-0189", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Taikoo Li.", "ref": ["我朋友刚从太古里回来。"], "must": [["太古里"]], "must_not": []}
+{"id": "names-en-zh-0190", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Haaland when I was a kid.", "ref": ["我小时候很崇拜哈兰德。"], "must": [["哈兰德"]], "must_not": []}
+{"id": "names-en-zh-0191", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Bagan?", "ref": ["蒲甘的门票多少钱？"], "must": [["蒲甘"]], "must_not": []}
+{"id": "names-en-zh-0192", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Zidane yesterday.", "ref": ["我昨天看了一个关于齐达内的视频。"], "must": [["齐达内"]], "must_not": []}
+{"id": "names-en-zh-0193", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Takuya Kimura?", "ref": ["你喜欢木村拓哉吗？"], "must": [["木村拓哉"]], "must_not": []}
+{"id": "names-en-zh-0194", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Tom Hanks?", "ref": ["你听说过汤姆·汉克斯吗？"], "must": [["汤姆·汉克斯", "汤姆汉克斯", "汉克斯"]], "must_not": []}
+{"id": "names-en-zh-0195", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Ikebukuro next time.", "ref": ["下次我们应该去池袋。"], "must": [["池袋"]], "must_not": []}
+{"id": "names-en-zh-0196", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Thai Airways near here?", "ref": ["这附近有泰国航空吗？"], "must": [["泰国航空"]], "must_not": []}
+{"id": "names-en-zh-0197", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Snoopy?", "ref": ["你听说过史努比吗？"], "must": [["史努比"]], "must_not": []}
+{"id": "names-en-zh-0198", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Phoenix Airport by taxi?", "ref": ["打车去凤凰机场要多久？"], "must": [["凤凰机场"]], "must_not": []}
+{"id": "names-en-zh-0199", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Christopher Nolan is really amazing.", "ref": ["我觉得克里斯托弗·诺兰真的很厉害。"], "must": [["克里斯托弗·诺兰", "克里斯托弗诺兰", "诺兰"]], "must_not": []}
+{"id": "names-en-zh-0200", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Hayao Miyazaki when I was a kid.", "ref": ["我小时候很崇拜宫崎骏。"], "must": [["宫崎骏"]], "must_not": []}
+{"id": "names-en-zh-0201", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Star Ferry tomorrow.", "ref": ["我们明天去天星小轮吧。"], "must": [["天星小轮"]], "must_not": []}
+{"id": "names-en-zh-0202", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Badaguan is really crowded these days.", "ref": ["听说八大关最近人特别多。"], "must": [["八大关"]], "must_not": []}
+{"id": "names-en-zh-0203", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Ciqikou tomorrow.", "ref": ["我们明天去磁器口吧。"], "must": [["磁器口"]], "must_not": []}
+{"id": "names-en-zh-0204", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Kafka when I was a kid.", "ref": ["我小时候很崇拜卡夫卡。"], "must": [["卡夫卡"]], "must_not": []}
+{"id": "names-en-zh-0205", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Song Hye-kyo?", "ref": ["你听说过宋慧乔吗？"], "must": [["宋慧乔"]], "must_not": []}
+{"id": "names-en-zh-0206", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Ha Long Bay by taxi?", "ref": ["打车去下龙湾要多久？"], "must": [["下龙湾"]], "must_not": []}
+{"id": "names-en-zh-0207", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Kia.", "ref": ["我更喜欢起亚。"], "must": [["起亚"]], "must_not": []}
+{"id": "names-en-zh-0208", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Chengdu Research Base of Giant Panda Breeding by taxi?", "ref": ["打车去成都大熊猫繁育研究基地要多久？"], "must": [["成都大熊猫繁育研究基地"]], "must_not": []}
+{"id": "names-en-zh-0209", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Lingyin Temple.", "ref": ["我朋友刚从灵隐寺回来。"], "must": [["灵隐寺"]], "must_not": []}
+{"id": "names-en-zh-0210", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Tsingtao.", "ref": ["他在青岛啤酒工作。"], "must": [["青岛啤酒"]], "must_not": []}
+{"id": "names-en-zh-0211", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Hongqiao Airport next time.", "ref": ["下次我们应该去虹桥机场。"], "must": [["虹桥机场"]], "must_not": []}
+{"id": "names-en-zh-0212", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Shamian Island?", "ref": ["你去过沙面吗？"], "must": [["沙面"]], "must_not": []}
+{"id": "names-en-zh-0213", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Wu Jing when I was a kid.", "ref": ["我小时候很崇拜吴京。"], "must": [["吴京"]], "must_not": []}
+{"id": "names-en-zh-0214", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Microsoft.", "ref": ["他在微软工作。"], "must": [["微软"]], "must_not": []}
+{"id": "names-en-zh-0215", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Adidas.", "ref": ["他在阿迪达斯工作。"], "must": [["阿迪达斯"]], "must_not": []}
+{"id": "names-en-zh-0216", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Zhang Jike yesterday.", "ref": ["我昨天看了一个关于张继科的视频。"], "must": [["张继科"]], "must_not": []}
+{"id": "names-en-zh-0217", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Temple of the Emerald Buddha by taxi?", "ref": ["打车去玉佛寺要多久？"], "must": [["玉佛寺"]], "must_not": []}
+{"id": "names-en-zh-0218", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Lenin?", "ref": ["你喜欢列宁吗？"], "must": [["列宁"]], "must_not": []}
+{"id": "names-en-zh-0219", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Hoi An?", "ref": ["你去过会安吗？"], "must": [["会安"]], "must_not": []}
+{"id": "names-en-zh-0220", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Kazuo Inamori is really amazing.", "ref": ["我觉得稻盛和夫真的很厉害。"], "must": [["稻盛和夫"]], "must_not": []}
+{"id": "names-en-zh-0221", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Marilyn Monroe?", "ref": ["你喜欢玛丽莲·梦露吗？"], "must": [["玛丽莲·梦露", "玛丽莲梦露", "梦露"]], "must_not": []}
+{"id": "names-en-zh-0222", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Mazda.", "ref": ["我更喜欢马自达。"], "must": [["马自达"]], "must_not": []}
+{"id": "names-en-zh-0223", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Wu Zetian is really amazing.", "ref": ["我觉得武则天真的很厉害。"], "must": [["武则天"]], "must_not": []}
+{"id": "names-en-zh-0224", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Henry Fok is really amazing.", "ref": ["我觉得霍英东真的很厉害。"], "must": [["霍英东"]], "must_not": []}
+{"id": "names-en-zh-0225", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Schwarzenegger is really amazing.", "ref": ["我觉得施瓦辛格真的很厉害。"], "must": [["施瓦辛格"]], "must_not": []}
+{"id": "names-en-zh-0226", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Moon Jae-in?", "ref": ["你听说过文在寅吗？"], "must": [["文在寅"]], "must_not": []}
+{"id": "names-en-zh-0227", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Uluru?", "ref": ["你去过乌鲁鲁吗？"], "must": [["乌鲁鲁"]], "must_not": []}
+{"id": "names-en-zh-0228", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Lan Kwai Fong?", "ref": ["你去过兰桂坊吗？"], "must": [["兰桂坊"]], "must_not": []}
+{"id": "names-en-zh-0229", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Jimmy Fallon?", "ref": ["你听说过吉米·法伦吗？"], "must": [["吉米·法伦", "法伦"]], "must_not": []}
+{"id": "names-en-zh-0230", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Jimmy Fallon?", "ref": ["你喜欢吉米·法伦吗？"], "must": [["吉米·法伦", "法伦"]], "must_not": []}
+{"id": "names-en-zh-0231", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Messi?", "ref": ["你听说过梅西吗？"], "must": [["梅西"]], "must_not": []}
+{"id": "names-en-zh-0232", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of BTS?", "ref": ["你听说过防弹少年团吗？"], "must": [["防弹少年团"]], "must_not": []}
+{"id": "names-en-zh-0233", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Nelson Mandela yesterday.", "ref": ["我昨天看了一个关于曼德拉的视频。"], "must": [["曼德拉"]], "must_not": []}
+{"id": "names-en-zh-0234", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Broadway.", "ref": ["我朋友刚从百老汇回来。"], "must": [["百老汇"]], "must_not": []}
+{"id": "names-en-zh-0235", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Space Needle?", "ref": ["你去过太空针吗？"], "must": [["太空针"]], "must_not": []}
+{"id": "names-en-zh-0236", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to the Space Needle next time.", "ref": ["下次我们应该去太空针。"], "must": [["太空针"]], "must_not": []}
+{"id": "names-en-zh-0237", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Mount Putuo?", "ref": ["你去过普陀山吗？"], "must": [["普陀山"]], "must_not": []}
+{"id": "names-en-zh-0238", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Mount Wutai by taxi?", "ref": ["打车去五台山要多久？"], "must": [["五台山"]], "must_not": []}
+{"id": "names-en-zh-0239", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Associated Press near here?", "ref": ["这附近有美联社吗？"], "must": [["美联社"]], "must_not": []}
+{"id": "names-en-zh-0240", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer OPPO.", "ref": ["我更喜欢OPPO。"], "must": [["OPPO"]], "must_not": []}
+{"id": "names-en-zh-0241", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Harry Potter is really amazing.", "ref": ["我觉得哈利·波特真的很厉害。"], "must": [["哈利·波特", "哈利波特", "波特"]], "must_not": []}
+{"id": "names-en-zh-0242", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Washington tomorrow.", "ref": ["我们明天去华盛顿吧。"], "must": [["华盛顿"]], "must_not": []}
+{"id": "names-en-zh-0243", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Fan Bingbing when I was a kid.", "ref": ["我小时候很崇拜范冰冰。"], "must": [["范冰冰"]], "must_not": []}
+{"id": "names-en-zh-0244", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Pelé when I was a kid.", "ref": ["我小时候很崇拜贝利。"], "must": [["贝利"]], "must_not": []}
+{"id": "names-en-zh-0245", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Fushimi Inari Shrine tomorrow.", "ref": ["我们明天去伏见稻荷大社吧。"], "must": [["伏见稻荷大社"]], "must_not": []}
+{"id": "names-en-zh-0246", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Great Hall of the People.", "ref": ["我朋友刚从人民大会堂回来。"], "must": [["人民大会堂"]], "must_not": []}
+{"id": "names-en-zh-0247", "scene": "names-city", "src_lang": "en", "tgt_lang": "zh", "src": "Are you guys from Shanxi?", "ref": ["你们是从山西来的吗？"], "must": [["山西"]], "must_not": []}
+{"id": "names-en-zh-0248", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Jay Chou?", "ref": ["你听说过周杰伦吗？"], "must": [["周杰伦"]], "must_not": []}
+{"id": "names-en-zh-0249", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Buffett when I was a kid.", "ref": ["我小时候很崇拜巴菲特。"], "must": [["巴菲特"]], "must_not": []}
+{"id": "names-en-zh-0250", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Shuangliu Airport?", "ref": ["双流机场的门票多少钱？"], "must": [["双流机场"]], "must_not": []}
+{"id": "names-en-zh-0251", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Luckin Coffee.", "ref": ["我更喜欢瑞幸。"], "must": [["瑞幸"]], "must_not": []}
+{"id": "names-en-zh-0252", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Thor yesterday.", "ref": ["我昨天看了一个关于雷神的视频。"], "must": [["雷神"]], "must_not": []}
+{"id": "names-en-zh-0253", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Chimelong by taxi?", "ref": ["打车去长隆要多久？"], "must": [["长隆"]], "must_not": []}
+{"id": "names-en-zh-0254", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Michael Phelps is really amazing.", "ref": ["我觉得菲尔普斯真的很厉害。"], "must": [["菲尔普斯"]], "must_not": []}
+{"id": "names-en-zh-0255", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Ma Long when I was a kid.", "ref": ["我小时候很崇拜马龙。"], "must": [["马龙"]], "must_not": []}
+{"id": "names-en-zh-0256", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Ayumi Hamasaki?", "ref": ["你听说过滨崎步吗？"], "must": [["滨崎步"]], "must_not": []}
+{"id": "names-en-zh-0257", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Alibaba.", "ref": ["他在阿里巴巴工作。"], "must": [["阿里巴巴"]], "must_not": []}
+{"id": "names-en-zh-0258", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Michael Jordan when I was a kid.", "ref": ["我小时候很崇拜乔丹。"], "must": [["乔丹"]], "must_not": []}
+{"id": "names-en-zh-0259", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Jia Ling yesterday.", "ref": ["我昨天看了一个关于贾玲的视频。"], "must": [["贾玲"]], "must_not": []}
+{"id": "names-en-zh-0260", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Daxing Airport is really crowded these days.", "ref": ["听说大兴机场最近人特别多。"], "must": [["大兴机场"]], "must_not": []}
+{"id": "names-en-zh-0261", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Beijing South Railway Station next time.", "ref": ["下次我们应该去北京南站。"], "must": [["北京南站"]], "must_not": []}
+{"id": "names-en-zh-0262", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Pedro Pascal?", "ref": ["你喜欢佩德罗·帕斯卡吗？"], "must": [["佩德罗·帕斯卡", "帕斯卡"]], "must_not": []}
+{"id": "names-en-zh-0263", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Pedro Pascal when I was a kid.", "ref": ["我小时候很崇拜佩德罗·帕斯卡。"], "must": [["佩德罗·帕斯卡", "帕斯卡"]], "must_not": []}
+{"id": "names-en-zh-0264", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Harbin Ice and Snow World next time.", "ref": ["下次我们应该去冰雪大世界。"], "must": [["冰雪大世界"]], "must_not": []}
+{"id": "names-en-zh-0265", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Jeju Island?", "ref": ["你去过济州岛吗？"], "must": [["济州岛"]], "must_not": []}
+{"id": "names-en-zh-0266", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Koh Samui is really crowded these days.", "ref": ["听说苏梅岛最近人特别多。"], "must": [["苏梅岛"]], "must_not": []}
+{"id": "names-en-zh-0267", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Qian Xuesen when I was a kid.", "ref": ["我小时候很崇拜钱学森。"], "must": [["钱学森"]], "must_not": []}
+{"id": "names-en-zh-0268", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Fujian Tulou by taxi?", "ref": ["打车去福建土楼要多久？"], "must": [["福建土楼"]], "must_not": []}
+{"id": "names-en-zh-0269", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Da Nang by taxi?", "ref": ["打车去岘港要多久？"], "must": [["岘港"]], "must_not": []}
+{"id": "names-en-zh-0270", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at BMW.", "ref": ["他在宝马工作。"], "must": [["宝马"]], "must_not": []}
+{"id": "names-en-zh-0271", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer WeChat.", "ref": ["我更喜欢微信。"], "must": [["微信"]], "must_not": []}
+{"id": "names-en-zh-0272", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Cathay Pacific.", "ref": ["我更喜欢国泰航空。"], "must": [["国泰航空"]], "must_not": []}
+{"id": "names-en-zh-0273", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer ICBC.", "ref": ["我更喜欢工商银行。"], "must": [["工商银行"]], "must_not": []}
+{"id": "names-en-zh-0274", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at JPMorgan.", "ref": ["他在摩根大通工作。"], "must": [["摩根大通"]], "must_not": []}
+{"id": "names-en-zh-0275", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Meituan expensive?", "ref": ["美团贵吗？"], "must": [["美团"]], "must_not": []}
+{"id": "names-en-zh-0276", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Thanos is really amazing.", "ref": ["我觉得灭霸真的很厉害。"], "must": [["灭霸"]], "must_not": []}
+{"id": "names-en-zh-0277", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Tiger Hill tomorrow.", "ref": ["我们明天去虎丘吧。"], "must": [["虎丘"]], "must_not": []}
+{"id": "names-en-zh-0278", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Gree.", "ref": ["我更喜欢格力。"], "must": [["格力"]], "must_not": []}
+{"id": "names-en-zh-0279", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Alhambra.", "ref": ["我朋友刚从阿尔罕布拉宫回来。"], "must": [["阿尔罕布拉宫"]], "must_not": []}
+{"id": "names-en-zh-0280", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Petra tomorrow.", "ref": ["我们明天去佩特拉吧。"], "must": [["佩特拉"]], "must_not": []}
+{"id": "names-en-zh-0281", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Guomao next time.", "ref": ["下次我们应该去国贸。"], "must": [["国贸"]], "must_not": []}
+{"id": "names-en-zh-0282", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Max Verstappen is really amazing.", "ref": ["我觉得维斯塔潘真的很厉害。"], "must": [["维斯塔潘"]], "must_not": []}
+{"id": "names-en-zh-0283", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Dong Mingzhu is really amazing.", "ref": ["我觉得董明珠真的很厉害。"], "must": [["董明珠"]], "must_not": []}
+{"id": "names-en-zh-0284", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Lexus.", "ref": ["我更喜欢雷克萨斯。"], "must": [["雷克萨斯"]], "must_not": []}
+{"id": "names-en-zh-0285", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Senado Square tomorrow.", "ref": ["我们明天去议事亭前地吧。"], "must": [["议事亭前地"]], "must_not": []}
+{"id": "names-en-zh-0286", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Fenghuang Ancient Town is really crowded these days.", "ref": ["听说凤凰古城最近人特别多。"], "must": [["凤凰古城"]], "must_not": []}
+{"id": "names-en-zh-0287", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Window of the World next time.", "ref": ["下次我们应该去世界之窗。"], "must": [["世界之窗"]], "must_not": []}
+{"id": "names-en-zh-0288", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Hyun Bin is really amazing.", "ref": ["我觉得玄彬真的很厉害。"], "must": [["玄彬"]], "must_not": []}
+{"id": "names-en-zh-0289", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Peking University.", "ref": ["他在北京大学工作。"], "must": [["北京大学"]], "must_not": []}
+{"id": "names-en-zh-0290", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer the National University of Singapore.", "ref": ["我更喜欢新加坡国立大学。"], "must": [["新加坡国立大学"]], "must_not": []}
+{"id": "names-en-zh-0291", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Kiyomizu-dera by taxi?", "ref": ["打车去清水寺要多久？"], "must": [["清水寺"]], "must_not": []}
+{"id": "names-en-zh-0292", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Neymar is really amazing.", "ref": ["我觉得内马尔真的很厉害。"], "must": [["内马尔"]], "must_not": []}
+{"id": "names-en-zh-0293", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Temple of Confucius tomorrow.", "ref": ["我们明天去孔庙吧。"], "must": [["孔庙"]], "must_not": []}
+{"id": "names-en-zh-0294", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Bach yesterday.", "ref": ["我昨天看了一个关于巴赫的视频。"], "must": [["巴赫"]], "must_not": []}
+{"id": "names-en-zh-0295", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Tolstoy yesterday.", "ref": ["我昨天看了一个关于托尔斯泰的视频。"], "must": [["托尔斯泰"]], "must_not": []}
+{"id": "names-en-zh-0296", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Taoyuan Airport.", "ref": ["我朋友刚从桃园机场回来。"], "must": [["桃园机场"]], "must_not": []}
+{"id": "names-en-zh-0297", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Tianmen Mountain by taxi?", "ref": ["打车去天门山要多久？"], "must": [["天门山"]], "must_not": []}
+{"id": "names-en-zh-0298", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Pinduoduo expensive?", "ref": ["拼多多贵吗？"], "must": [["拼多多"]], "must_not": []}
+{"id": "names-en-zh-0299", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Chanel.", "ref": ["他在香奈儿工作。"], "must": [["香奈儿"]], "must_not": []}
+{"id": "names-en-zh-0300", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for the Mutianyu Great Wall?", "ref": ["慕田峪长城的门票多少钱？"], "must": [["慕田峪长城"]], "must_not": []}
+{"id": "names-en-zh-0301", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Nolan?", "ref": ["你听说过诺兰吗？"], "must": [["诺兰"]], "must_not": []}
+{"id": "names-en-zh-0302", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Armani near here?", "ref": ["这附近有阿玛尼吗？"], "must": [["阿玛尼"]], "must_not": []}
+{"id": "names-en-zh-0303", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Iron Man yesterday.", "ref": ["我昨天看了一个关于钢铁侠的视频。"], "must": [["钢铁侠"]], "must_not": []}
+{"id": "names-en-zh-0304", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Alipay.", "ref": ["他在支付宝工作。"], "must": [["支付宝"]], "must_not": []}
+{"id": "names-en-zh-0305", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Mount Yuelu by taxi?", "ref": ["打车去岳麓山要多久？"], "must": [["岳麓山"]], "must_not": []}
+{"id": "names-en-zh-0306", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Captain America is really amazing.", "ref": ["我觉得美国队长真的很厉害。"], "must": [["美国队长"]], "must_not": []}
+{"id": "names-en-zh-0307", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "Is Patagonia expensive?", "ref": ["巴塔哥尼亚贵吗？"], "must": [["巴塔哥尼亚"]], "must_not": []}
+{"id": "names-en-zh-0308", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Patagonia near here?", "ref": ["这附近有巴塔哥尼亚吗？"], "must": [["巴塔哥尼亚"]], "must_not": []}
+{"id": "names-en-zh-0309", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Shinsaibashi by taxi?", "ref": ["打车去心斋桥要多久？"], "must": [["心斋桥"]], "must_not": []}
+{"id": "names-en-zh-0310", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Osaka Castle?", "ref": ["你去过大阪城吗？"], "must": [["大阪城"]], "must_not": []}
+{"id": "names-en-zh-0311", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Hollywood Bowl?", "ref": ["你去过好莱坞露天剧场吗？"], "must": [["好莱坞露天剧场", "好莱坞碗"]], "must_not": []}
+{"id": "names-en-zh-0312", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Hollywood Bowl.", "ref": ["我朋友刚从好莱坞露天剧场回来。"], "must": [["好莱坞露天剧场", "好莱坞碗"]], "must_not": []}
+{"id": "names-en-zh-0313", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Whole Foods.", "ref": ["我更喜欢全食超市。"], "must": [["全食超市", "全食"]], "must_not": []}
+{"id": "names-en-zh-0314", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "Is Whole Foods expensive?", "ref": ["全食超市贵吗？"], "must": [["全食超市", "全食"]], "must_not": []}
+{"id": "names-en-zh-0315", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at BYD.", "ref": ["他在比亚迪工作。"], "must": [["比亚迪"]], "must_not": []}
+{"id": "names-en-zh-0316", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at American Express.", "ref": ["他在美国运通工作。"], "must": [["美国运通"]], "must_not": []}
+{"id": "names-en-zh-0317", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Stephen Curry?", "ref": ["你听说过库里吗？"], "must": [["库里"]], "must_not": []}
+{"id": "names-en-zh-0318", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Paris Hilton when I was a kid.", "ref": ["我小时候很崇拜帕丽斯·希尔顿。"], "must": [["帕丽斯·希尔顿", "帕丽斯希尔顿", "希尔顿"]], "must_not": []}
+{"id": "names-en-zh-0319", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Mausoleum of Mao Zedong by taxi?", "ref": ["打车去毛主席纪念堂要多久？"], "must": [["毛主席纪念堂"]], "must_not": []}
+{"id": "names-en-zh-0320", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Wat Arun by taxi?", "ref": ["打车去郑王庙要多久？"], "must": [["郑王庙"]], "must_not": []}
+{"id": "names-en-zh-0321", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Mitsubishi near here?", "ref": ["这附近有三菱吗？"], "must": [["三菱"]], "must_not": []}
+{"id": "names-en-zh-0322", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Shinzo Abe is really amazing.", "ref": ["我觉得安倍晋三真的很厉害。"], "must": [["安倍晋三"]], "must_not": []}
+{"id": "names-en-zh-0323", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Ford expensive?", "ref": ["福特贵吗？"], "must": [["福特"]], "must_not": []}
+{"id": "names-en-zh-0324", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Changi Airport.", "ref": ["我朋友刚从樟宜机场回来。"], "must": [["樟宜机场"]], "must_not": []}
+{"id": "names-en-zh-0325", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Nike.", "ref": ["他在耐克工作。"], "must": [["耐克"]], "must_not": []}
+{"id": "names-en-zh-0326", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Freud is really amazing.", "ref": ["我觉得弗洛伊德真的很厉害。"], "must": [["弗洛伊德"]], "must_not": []}
+{"id": "names-en-zh-0327", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard the National Palace Museum Southern Branch is really crowded these days.", "ref": ["听说故宫南院最近人特别多。"], "must": [["故宫南院"]], "must_not": []}
+{"id": "names-en-zh-0328", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Hongcun?", "ref": ["宏村的门票多少钱？"], "must": [["宏村"]], "must_not": []}
+{"id": "names-en-zh-0329", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a the World Cup near here?", "ref": ["这附近有世界杯吗？"], "must": [["世界杯"]], "must_not": []}
+{"id": "names-en-zh-0330", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Rihanna when I was a kid.", "ref": ["我小时候很崇拜蕾哈娜。"], "must": [["蕾哈娜"]], "must_not": []}
+{"id": "names-en-zh-0331", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Li Ka-shing is really amazing.", "ref": ["我觉得李嘉诚真的很厉害。"], "must": [["李嘉诚"]], "must_not": []}
+{"id": "names-en-zh-0332", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Churchill?", "ref": ["你听说过丘吉尔吗？"], "must": [["丘吉尔"]], "must_not": []}
+{"id": "names-en-zh-0333", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Michelangelo when I was a kid.", "ref": ["我小时候很崇拜米开朗基罗。"], "must": [["米开朗基罗"]], "must_not": []}
+{"id": "names-en-zh-0334", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Instagram.", "ref": ["我更喜欢照片墙。"], "must": [["照片墙"]], "must_not": []}
+{"id": "names-en-zh-0335", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Kuang Si Falls next time.", "ref": ["下次我们应该去光西瀑布。"], "must": [["光西瀑布"]], "must_not": []}
+{"id": "names-en-zh-0336", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Narita Airport next time.", "ref": ["下次我们应该去成田机场。"], "must": [["成田机场"]], "must_not": []}
+{"id": "names-en-zh-0337", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Jackson Yee yesterday.", "ref": ["我昨天看了一个关于易烊千玺的视频。"], "must": [["易烊千玺"]], "must_not": []}
+{"id": "names-en-zh-0338", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at vivo.", "ref": ["他在vivo工作。"], "must": [["vivo"]], "must_not": []}
+{"id": "names-en-zh-0339", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at KFC.", "ref": ["他在肯德基工作。"], "must": [["肯德基"]], "must_not": []}
+{"id": "names-en-zh-0340", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Nietzsche when I was a kid.", "ref": ["我小时候很崇拜尼采。"], "must": [["尼采"]], "must_not": []}
+{"id": "names-en-zh-0341", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Hoi An Ancient Town.", "ref": ["我朋友刚从会安古镇回来。"], "must": [["会安古镇"]], "must_not": []}
+{"id": "names-en-zh-0342", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Huangguoshu Waterfall?", "ref": ["黄果树瀑布的门票多少钱？"], "must": [["黄果树瀑布"]], "must_not": []}
+{"id": "names-en-zh-0343", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Douyin expensive?", "ref": ["抖音贵吗？"], "must": [["抖音"]], "must_not": []}
+{"id": "names-en-zh-0344", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Yoon Suk Yeol is really amazing.", "ref": ["我觉得尹锡悦真的很厉害。"], "must": [["尹锡悦"]], "must_not": []}
+{"id": "names-en-zh-0345", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Todai-ji by taxi?", "ref": ["打车去东大寺要多久？"], "must": [["东大寺"]], "must_not": []}
+{"id": "names-en-zh-0346", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a HSBC near here?", "ref": ["这附近有汇丰吗？"], "must": [["汇丰"]], "must_not": []}
+{"id": "names-en-zh-0347", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Tianfu Airport is really crowded these days.", "ref": ["听说天府机场最近人特别多。"], "must": [["天府机场"]], "must_not": []}
+{"id": "names-en-zh-0348", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Mercedes-Benz.", "ref": ["他在奔驰工作。"], "must": [["奔驰"]], "must_not": []}
+{"id": "names-en-zh-0349", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Stephen Chow when I was a kid.", "ref": ["我小时候很崇拜周星驰。"], "must": [["周星驰"]], "must_not": []}
+{"id": "names-en-zh-0350", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Crescent Lake?", "ref": ["月牙泉的门票多少钱？"], "must": [["月牙泉"]], "must_not": []}
+{"id": "names-en-zh-0351", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Du Fu yesterday.", "ref": ["我昨天看了一个关于杜甫的视频。"], "must": [["杜甫"]], "must_not": []}
+{"id": "names-en-zh-0352", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Real Madrid near here?", "ref": ["这附近有皇马吗？"], "must": [["皇马"]], "must_not": []}
+{"id": "names-en-zh-0353", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Baidu near here?", "ref": ["这附近有百度吗？"], "must": [["百度"]], "must_not": []}
+{"id": "names-en-zh-0354", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Jackie Chan when I was a kid.", "ref": ["我小时候很崇拜成龙。"], "must": [["成龙"]], "must_not": []}
+{"id": "names-en-zh-0355", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a MIT near here?", "ref": ["这附近有麻省理工吗？"], "must": [["麻省理工"]], "must_not": []}
+{"id": "names-en-zh-0356", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Nikon.", "ref": ["他在尼康工作。"], "must": [["尼康"]], "must_not": []}
+{"id": "names-en-zh-0357", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Kinkaku-ji.", "ref": ["我朋友刚从金阁寺回来。"], "must": [["金阁寺"]], "must_not": []}
+{"id": "names-en-zh-0358", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Volkswagen expensive?", "ref": ["大众汽车贵吗？"], "must": [["大众汽车"]], "must_not": []}
+{"id": "names-en-zh-0359", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Dashilan by taxi?", "ref": ["打车去大栅栏要多久？"], "must": [["大栅栏"]], "must_not": []}
+{"id": "names-en-zh-0360", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Charlie Chaplin is really amazing.", "ref": ["我觉得卓别林真的很厉害。"], "must": [["卓别林"]], "must_not": []}
+{"id": "names-en-zh-0361", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Bong Joon-ho?", "ref": ["你听说过奉俊昊吗？"], "must": [["奉俊昊"]], "must_not": []}
+{"id": "names-en-zh-0362", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer the United Nations.", "ref": ["我更喜欢联合国。"], "must": [["联合国"]], "must_not": []}
+{"id": "names-en-zh-0363", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Pop Mart.", "ref": ["我更喜欢泡泡玛特。"], "must": [["泡泡玛特"]], "must_not": []}
+{"id": "names-en-zh-0364", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Disney near here?", "ref": ["这附近有迪士尼吗？"], "must": [["迪士尼"]], "must_not": []}
+{"id": "names-en-zh-0365", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Hakone is really crowded these days.", "ref": ["听说箱根最近人特别多。"], "must": [["箱根"]], "must_not": []}
+{"id": "names-en-zh-0366", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Changbai Mountain.", "ref": ["我朋友刚从长白山回来。"], "must": [["长白山"]], "must_not": []}
+{"id": "names-en-zh-0367", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at JD.com.", "ref": ["他在京东工作。"], "must": [["京东"]], "must_not": []}
+{"id": "names-en-zh-0368", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Huang Bo is really amazing.", "ref": ["我觉得黄渤真的很厉害。"], "must": [["黄渤"]], "must_not": []}
+{"id": "names-en-zh-0369", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Fumio Kishida?", "ref": ["你喜欢岸田文雄吗？"], "must": [["岸田文雄"]], "must_not": []}
+{"id": "names-en-zh-0370", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Rolex.", "ref": ["他在劳力士工作。"], "must": [["劳力士"]], "must_not": []}
+{"id": "names-en-zh-0371", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Starbucks expensive?", "ref": ["星巴克贵吗？"], "must": [["星巴克"]], "must_not": []}
+{"id": "names-en-zh-0372", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Kevin Durant when I was a kid.", "ref": ["我小时候很崇拜杜兰特。"], "must": [["杜兰特"]], "must_not": []}
+{"id": "names-en-zh-0373", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Yue Fei is really amazing.", "ref": ["我觉得岳飞真的很厉害。"], "must": [["岳飞"]], "must_not": []}
+{"id": "names-en-zh-0374", "scene": "names-city", "src_lang": "en", "tgt_lang": "zh", "src": "What's the weather like in Urumqi?", "ref": ["乌鲁木齐天气怎么样？"], "must": [["乌鲁木齐"]], "must_not": []}
+{"id": "names-en-zh-0375", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer TCL.", "ref": ["我更喜欢TCL。"], "must": [["TCL"]], "must_not": []}
+{"id": "names-en-zh-0376", "scene": "names-city", "src_lang": "en", "tgt_lang": "zh", "src": "I grew up in Xiamen.", "ref": ["我在厦门长大。"], "must": [["厦门"]], "must_not": []}
+{"id": "names-en-zh-0377", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Leehom Wang is really amazing.", "ref": ["我觉得王力宏真的很厉害。"], "must": [["王力宏"]], "must_not": []}
+{"id": "names-en-zh-0378", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Under Armour.", "ref": ["他在安德玛工作。"], "must": [["安德玛"]], "must_not": []}
+{"id": "names-en-zh-0379", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Madonna?", "ref": ["你喜欢麦当娜吗？"], "must": [["麦当娜"]], "must_not": []}
+{"id": "names-en-zh-0380", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Goldman Sachs near here?", "ref": ["这附近有高盛吗？"], "must": [["高盛"]], "must_not": []}
+{"id": "names-en-zh-0381", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Florida by taxi?", "ref": ["打车去佛州要多久？"], "must": [["佛州"]], "must_not": []}
+{"id": "names-en-zh-0382", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Stone Forest?", "ref": ["你去过石林吗？"], "must": [["石林"]], "must_not": []}
+{"id": "names-en-zh-0383", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Gateway Arch.", "ref": ["我朋友刚从拱门回来。"], "must": [["拱门", "大拱门"]], "must_not": []}
+{"id": "names-en-zh-0384", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Gateway Arch by taxi?", "ref": ["打车去拱门要多久？"], "must": [["拱门", "大拱门"]], "must_not": []}
+{"id": "names-en-zh-0385", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Shanghai Tower.", "ref": ["我朋友刚从上海中心大厦回来。"], "must": [["上海中心大厦"]], "must_not": []}
+{"id": "names-en-zh-0386", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Netflix expensive?", "ref": ["网飞贵吗？"], "must": [["网飞"]], "must_not": []}
+{"id": "names-en-zh-0387", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Bruno Mars?", "ref": ["你喜欢布鲁诺·马尔斯吗？"], "must": [["布鲁诺·马尔斯", "布鲁诺马尔斯", "马尔斯"]], "must_not": []}
+{"id": "names-en-zh-0388", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Pennsylvania tomorrow.", "ref": ["我们明天去宾州吧。"], "must": [["宾州"]], "must_not": []}
+{"id": "names-en-zh-0389", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Chevrolet near here?", "ref": ["这附近有雪佛兰吗？"], "must": [["雪佛兰"]], "must_not": []}
+{"id": "names-en-zh-0390", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Bruce Lee is really amazing.", "ref": ["我觉得李小龙真的很厉害。"], "must": [["李小龙"]], "must_not": []}
+{"id": "names-en-zh-0391", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Hisense near here?", "ref": ["这附近有海信吗？"], "must": [["海信"]], "must_not": []}
+{"id": "names-en-zh-0392", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Sephora near here?", "ref": ["这附近有丝芙兰吗？"], "must": [["丝芙兰"]], "must_not": []}
+{"id": "names-en-zh-0393", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Avenue of Stars tomorrow.", "ref": ["我们明天去星光大道吧。"], "must": [["星光大道"]], "must_not": []}
+{"id": "names-en-zh-0394", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Fudan University.", "ref": ["我更喜欢复旦大学。"], "must": [["复旦大学"]], "must_not": []}
+{"id": "names-en-zh-0395", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Jet Li when I was a kid.", "ref": ["我小时候很崇拜李连杰。"], "must": [["李连杰"]], "must_not": []}
+{"id": "names-en-zh-0396", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Qufu is really crowded these days.", "ref": ["听说曲阜最近人特别多。"], "must": [["曲阜"]], "must_not": []}
+{"id": "names-en-zh-0397", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Keigo Higashino?", "ref": ["你听说过东野圭吾吗？"], "must": [["东野圭吾"]], "must_not": []}
+{"id": "names-en-zh-0398", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Sun Yat-sen yesterday.", "ref": ["我昨天看了一个关于孙中山的视频。"], "must": [["孙中山"]], "must_not": []}
+{"id": "names-en-zh-0399", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to the French Quarter next time.", "ref": ["下次我们应该去法国区。"], "must": [["法国区"]], "must_not": []}
+{"id": "names-en-zh-0400", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the French Quarter?", "ref": ["你去过法国区吗？"], "must": [["法国区"]], "must_not": []}
+{"id": "names-en-zh-0401", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Tmall.", "ref": ["我更喜欢天猫。"], "must": [["天猫"]], "must_not": []}
+{"id": "names-en-zh-0402", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Lancôme.", "ref": ["我更喜欢兰蔻。"], "must": [["兰蔻"]], "must_not": []}
+{"id": "names-en-zh-0403", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Kublai Khan is really amazing.", "ref": ["我觉得忽必烈真的很厉害。"], "must": [["忽必烈"]], "must_not": []}
+{"id": "names-en-zh-0404", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Haeundae.", "ref": ["我朋友刚从海云台回来。"], "must": [["海云台"]], "must_not": []}
+{"id": "names-en-zh-0405", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Xiaoshan Airport?", "ref": ["萧山机场的门票多少钱？"], "must": [["萧山机场"]], "must_not": []}
+{"id": "names-en-zh-0406", "scene": "names-city", "src_lang": "en", "tgt_lang": "zh", "src": "I lived in Inner Mongolia for three years.", "ref": ["我在内蒙古住了三年。"], "must": [["内蒙古"]], "must_not": []}
+{"id": "names-en-zh-0407", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Cinderella?", "ref": ["你听说过灰姑娘吗？"], "must": [["灰姑娘"]], "must_not": []}
+{"id": "names-en-zh-0408", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Renault expensive?", "ref": ["雷诺贵吗？"], "must": [["雷诺"]], "must_not": []}
+{"id": "names-en-zh-0409", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Simatai Great Wall tomorrow.", "ref": ["我们明天去司马台长城吧。"], "must": [["司马台长城"]], "must_not": []}
+{"id": "names-en-zh-0410", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Wang Shi yesterday.", "ref": ["我昨天看了一个关于王石的视频。"], "must": [["王石"]], "must_not": []}
+{"id": "names-en-zh-0411", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Gong Li?", "ref": ["你听说过巩俐吗？"], "must": [["巩俐"]], "must_not": []}
+{"id": "names-en-zh-0412", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Queenstown is really crowded these days.", "ref": ["听说皇后镇最近人特别多。"], "must": [["皇后镇"]], "must_not": []}
+{"id": "names-en-zh-0413", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Taobao expensive?", "ref": ["淘宝贵吗？"], "must": [["淘宝"]], "must_not": []}
+{"id": "names-en-zh-0414", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Kanas?", "ref": ["你去过喀纳斯吗？"], "must": [["喀纳斯"]], "must_not": []}
+{"id": "names-en-zh-0415", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of George Washington?", "ref": ["你听说过乔治·华盛顿吗？"], "must": [["乔治·华盛顿", "乔治华盛顿", "华盛顿"]], "must_not": []}
+{"id": "names-en-zh-0416", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Shu Qi?", "ref": ["你喜欢舒淇吗？"], "must": [["舒淇"]], "must_not": []}
+{"id": "names-en-zh-0417", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for the Getty Center?", "ref": ["盖蒂的门票多少钱？"], "must": [["盖蒂"]], "must_not": []}
+{"id": "names-en-zh-0418", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Getty Center tomorrow.", "ref": ["我们明天去盖蒂吧。"], "must": [["盖蒂"]], "must_not": []}
+{"id": "names-en-zh-0419", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Arashiyama?", "ref": ["你去过岚山吗？"], "must": [["岚山"]], "must_not": []}
+{"id": "names-en-zh-0420", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard the British Museum is really crowded these days.", "ref": ["听说大英博物馆最近人特别多。"], "must": [["大英博物馆"]], "must_not": []}
+{"id": "names-en-zh-0421", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer IKEA.", "ref": ["我更喜欢宜家。"], "must": [["宜家"]], "must_not": []}
+{"id": "names-en-zh-0422", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Satya Nadella is really amazing.", "ref": ["我觉得纳德拉真的很厉害。"], "must": [["纳德拉"]], "must_not": []}
+{"id": "names-en-zh-0423", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer NBA.", "ref": ["我更喜欢NBA。"], "must": [["NBA"]], "must_not": []}
+{"id": "names-en-zh-0424", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Subaru.", "ref": ["我更喜欢斯巴鲁。"], "must": [["斯巴鲁"]], "must_not": []}
+{"id": "names-en-zh-0425", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Harajuku.", "ref": ["我朋友刚从原宿回来。"], "must": [["原宿"]], "must_not": []}
+{"id": "names-en-zh-0426", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to the Pacific Ocean next time.", "ref": ["下次我们应该去太平洋。"], "must": [["太平洋"]], "must_not": []}
+{"id": "names-en-zh-0427", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Phuket?", "ref": ["普吉岛的门票多少钱？"], "must": [["普吉岛"]], "must_not": []}
+{"id": "names-en-zh-0428", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Japan Airlines expensive?", "ref": ["日航贵吗？"], "must": [["日航"]], "must_not": []}
+{"id": "names-en-zh-0429", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Audrey Hepburn when I was a kid.", "ref": ["我小时候很崇拜奥黛丽·赫本。"], "must": [["奥黛丽·赫本", "奥黛丽赫本", "赫本"]], "must_not": []}
+{"id": "names-en-zh-0430", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Gyeongbokgung Palace next time.", "ref": ["下次我们应该去景福宫。"], "must": [["景福宫"]], "must_not": []}
+{"id": "names-en-zh-0431", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Lawson.", "ref": ["我更喜欢罗森。"], "must": [["罗森"]], "must_not": []}
+{"id": "names-en-zh-0432", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Cao Cao?", "ref": ["你喜欢曹操吗？"], "must": [["曹操"]], "must_not": []}
+{"id": "names-en-zh-0433", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Lang Ping?", "ref": ["你听说过郎平吗？"], "must": [["郎平"]], "must_not": []}
+{"id": "names-en-zh-0434", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for the Rocky Mountains?", "ref": ["落基山脉的门票多少钱？"], "must": [["落基山脉"]], "must_not": []}
+{"id": "names-en-zh-0435", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at the Lakers.", "ref": ["他在湖人工作。"], "must": [["湖人"]], "must_not": []}
+{"id": "names-en-zh-0436", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Buick.", "ref": ["我更喜欢别克。"], "must": [["别克"]], "must_not": []}
+{"id": "names-en-zh-0437", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Qu Yuan when I was a kid.", "ref": ["我小时候很崇拜屈原。"], "must": [["屈原"]], "must_not": []}
+{"id": "names-en-zh-0438", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Himalayas tomorrow.", "ref": ["我们明天去喜马拉雅山吧。"], "must": [["喜马拉雅山"]], "must_not": []}
+{"id": "names-en-zh-0439", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Chipotle.", "ref": ["我更喜欢墨式烧烤。"], "must": [["墨式烧烤", "Chipotle"]], "must_not": []}
+{"id": "names-en-zh-0440", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "Is Chipotle expensive?", "ref": ["墨式烧烤贵吗？"], "must": [["墨式烧烤", "Chipotle"]], "must_not": []}
+{"id": "names-en-zh-0441", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Wong Kar-wai when I was a kid.", "ref": ["我小时候很崇拜王家卫。"], "must": [["王家卫"]], "must_not": []}
+{"id": "names-en-zh-0442", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Bay Area tomorrow.", "ref": ["我们明天去湾区吧。"], "must": [["湾区"]], "must_not": []}
+{"id": "names-en-zh-0443", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Son Heung-min is really amazing.", "ref": ["我觉得孙兴慜真的很厉害。"], "must": [["孙兴慜"]], "must_not": []}
+{"id": "names-en-zh-0444", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Mount Jiuhua tomorrow.", "ref": ["我们明天去九华山吧。"], "must": [["九华山"]], "must_not": []}
+{"id": "names-en-zh-0445", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer the Premier League.", "ref": ["我更喜欢英超。"], "must": [["英超"]], "must_not": []}
+{"id": "names-en-zh-0446", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Leifeng Pagoda?", "ref": ["雷峰塔的门票多少钱？"], "must": [["雷峰塔"]], "must_not": []}
+{"id": "names-en-zh-0447", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Anta.", "ref": ["他在安踏工作。"], "must": [["安踏"]], "must_not": []}
+{"id": "names-en-zh-0448", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Hongqiao Station by taxi?", "ref": ["打车去虹桥站要多久？"], "must": [["虹桥站"]], "must_not": []}
+{"id": "names-en-zh-0449", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Hitler is really amazing.", "ref": ["我觉得希特勒真的很厉害。"], "must": [["希特勒"]], "must_not": []}
+{"id": "names-en-zh-0450", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Yangtze River?", "ref": ["你去过长江吗？"], "must": [["长江"]], "must_not": []}
+{"id": "names-en-zh-0451", "scene": "names-city", "src_lang": "en", "tgt_lang": "zh", "src": "Are you guys from San Francisco?", "ref": ["你们是从旧金山来的吗？"], "must": [["旧金山"]], "must_not": []}
+{"id": "names-en-zh-0452", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Gandhi?", "ref": ["你听说过甘地吗？"], "must": [["甘地"]], "must_not": []}
+{"id": "names-en-zh-0453", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Shigeru Ishiba?", "ref": ["你听说过石破茂吗？"], "must": [["石破茂"]], "must_not": []}
+{"id": "names-en-zh-0454", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Arnold Schwarzenegger when I was a kid.", "ref": ["我小时候很崇拜阿诺德·施瓦辛格。"], "must": [["阿诺德·施瓦辛格", "阿诺德施瓦辛格", "施瓦辛格"]], "must_not": []}
+{"id": "names-en-zh-0455", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer the European Union.", "ref": ["我更喜欢欧盟。"], "must": [["欧盟"]], "must_not": []}
+{"id": "names-en-zh-0456", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Elizabeth II?", "ref": ["你听说过伊丽莎白二世吗？"], "must": [["伊丽莎白二世"]], "must_not": []}
+{"id": "names-en-zh-0457", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Jennifer Lawrence when I was a kid.", "ref": ["我小时候很崇拜詹妮弗·劳伦斯。"], "must": [["詹妮弗·劳伦斯", "詹妮弗劳伦斯", "劳伦斯"]], "must_not": []}
+{"id": "names-en-zh-0458", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Arthur's Seat?", "ref": ["亚瑟王座的门票多少钱？"], "must": [["亚瑟王座"]], "must_not": []}
+{"id": "names-en-zh-0459", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Arthur's Seat next time.", "ref": ["下次我们应该去亚瑟王座。"], "must": [["亚瑟王座"]], "must_not": []}
+{"id": "names-en-zh-0460", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Miniso expensive?", "ref": ["名创优品贵吗？"], "must": [["名创优品"]], "must_not": []}
+{"id": "names-en-zh-0461", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Emperor Wu of Han when I was a kid.", "ref": ["我小时候很崇拜汉武帝。"], "must": [["汉武帝"]], "must_not": []}
+{"id": "names-en-zh-0462", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Pike Place Market is really crowded these days.", "ref": ["听说派克市场最近人特别多。"], "must": [["派克市场", "派克街市场", "派克"]], "must_not": []}
+{"id": "names-en-zh-0463", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Pike Place Market?", "ref": ["你去过派克市场吗？"], "must": [["派克市场", "派克街市场", "派克"]], "must_not": []}
+{"id": "names-en-zh-0464", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Antarctica?", "ref": ["你去过南极吗？"], "must": [["南极"]], "must_not": []}
+{"id": "names-en-zh-0465", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Shanghai Disneyland is really crowded these days.", "ref": ["听说上海迪士尼最近人特别多。"], "must": [["上海迪士尼"]], "must_not": []}
+{"id": "names-en-zh-0466", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Red Square tomorrow.", "ref": ["我们明天去红场吧。"], "must": [["红场"]], "must_not": []}
+{"id": "names-en-zh-0467", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Mount Everest next time.", "ref": ["下次我们应该去珠穆朗玛峰。"], "must": [["珠穆朗玛峰"]], "must_not": []}
+{"id": "names-en-zh-0468", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Machu Picchu?", "ref": ["马丘比丘的门票多少钱？"], "must": [["马丘比丘"]], "must_not": []}
+{"id": "names-en-zh-0469", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Elsa when I was a kid.", "ref": ["我小时候很崇拜艾莎。"], "must": [["艾莎"]], "must_not": []}
+{"id": "names-en-zh-0470", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Vang Vieng by taxi?", "ref": ["打车去万荣要多久？"], "must": [["万荣"]], "must_not": []}
+{"id": "names-en-zh-0471", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Roppongi is really crowded these days.", "ref": ["听说六本木最近人特别多。"], "must": [["六本木"]], "must_not": []}
+{"id": "names-en-zh-0472", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Galileo is really amazing.", "ref": ["我觉得伽利略真的很厉害。"], "must": [["伽利略"]], "must_not": []}
+{"id": "names-en-zh-0473", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Twitter.", "ref": ["我更喜欢推特。"], "must": [["推特"]], "must_not": []}
+{"id": "names-en-zh-0474", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the National Palace Museum?", "ref": ["你去过台北故宫吗？"], "must": [["台北故宫"]], "must_not": []}
+{"id": "names-en-zh-0475", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at the Chinese University of Hong Kong.", "ref": ["他在香港中文大学工作。"], "must": [["香港中文大学"]], "must_not": []}
+{"id": "names-en-zh-0476", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Yueyang Tower is really crowded these days.", "ref": ["听说岳阳楼最近人特别多。"], "must": [["岳阳楼"]], "must_not": []}
+{"id": "names-en-zh-0477", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Ryan Gosling yesterday.", "ref": ["我昨天看了一个关于瑞恩·高斯林的视频。"], "must": [["瑞恩·高斯林", "高斯林"]], "must_not": []}
+{"id": "names-en-zh-0478", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Ryan Gosling?", "ref": ["你喜欢瑞恩·高斯林吗？"], "must": [["瑞恩·高斯林", "高斯林"]], "must_not": []}
+{"id": "names-en-zh-0479", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Yo-Yo Ma is really amazing.", "ref": ["我觉得马友友真的很厉害。"], "must": [["马友友"]], "must_not": []}
+{"id": "names-en-zh-0480", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Shohei Ohtani?", "ref": ["你喜欢大谷翔平吗？"], "must": [["大谷翔平"]], "must_not": []}
+{"id": "names-en-zh-0481", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Lukou Airport next time.", "ref": ["下次我们应该去禄口机场。"], "must": [["禄口机场"]], "must_not": []}
+{"id": "names-en-zh-0482", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Tan Dun?", "ref": ["你喜欢谭盾吗？"], "must": [["谭盾"]], "must_not": []}
+{"id": "names-en-zh-0483", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Robin Li when I was a kid.", "ref": ["我小时候很崇拜李彦宏。"], "must": [["李彦宏"]], "must_not": []}
+{"id": "names-en-zh-0484", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Saigon?", "ref": ["西贡的门票多少钱？"], "must": [["西贡"]], "must_not": []}
+{"id": "names-en-zh-0485", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Zhu Bajie?", "ref": ["你听说过猪八戒吗？"], "must": [["猪八戒"]], "must_not": []}
+{"id": "names-en-zh-0486", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Cartier expensive?", "ref": ["卡地亚贵吗？"], "must": [["卡地亚"]], "must_not": []}
+{"id": "names-en-zh-0487", "scene": "names-city", "src_lang": "en", "tgt_lang": "zh", "src": "He's flying to Guilin next week.", "ref": ["他下周要飞去桂林。"], "must": [["桂林"]], "must_not": []}
+{"id": "names-en-zh-0488", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Luka Dončić?", "ref": ["你喜欢东契奇吗？"], "must": [["东契奇"]], "must_not": []}
+{"id": "names-en-zh-0489", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Yellow River.", "ref": ["我朋友刚从黄河回来。"], "must": [["黄河"]], "must_not": []}
+{"id": "names-en-zh-0490", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Bali tomorrow.", "ref": ["我们明天去巴厘岛吧。"], "must": [["巴厘岛"]], "must_not": []}
+{"id": "names-en-zh-0491", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Ritz-Carlton near here?", "ref": ["这附近有丽思卡尔顿吗？"], "must": [["丽思卡尔顿"]], "must_not": []}
+{"id": "names-en-zh-0492", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Leslie Cheung is really amazing.", "ref": ["我觉得张国荣真的很厉害。"], "must": [["张国荣"]], "must_not": []}
+{"id": "names-en-zh-0493", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Tchaikovsky?", "ref": ["你喜欢柴可夫斯基吗？"], "must": [["柴可夫斯基"]], "must_not": []}
+{"id": "names-en-zh-0494", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Shanhaiguan Pass?", "ref": ["你去过山海关吗？"], "must": [["山海关"]], "must_not": []}
+{"id": "names-en-zh-0495", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Bank of China near here?", "ref": ["这附近有中国银行吗？"], "must": [["中国银行"]], "must_not": []}
+{"id": "names-en-zh-0496", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Ding Junhui when I was a kid.", "ref": ["我小时候很崇拜丁俊晖。"], "must": [["丁俊晖"]], "must_not": []}
+{"id": "names-en-zh-0497", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Trudeau?", "ref": ["你听说过特鲁多吗？"], "must": [["特鲁多"]], "must_not": []}
+{"id": "names-en-zh-0498", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Mark Twain?", "ref": ["你听说过马克·吐温吗？"], "must": [["马克·吐温", "马克吐温", "吐温"]], "must_not": []}
+{"id": "names-en-zh-0499", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Li Ning?", "ref": ["你听说过李宁吗？"], "must": [["李宁"]], "must_not": []}
+{"id": "names-en-zh-0500", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Quentin Tarantino is really amazing.", "ref": ["我觉得昆汀真的很厉害。"], "must": [["昆汀"]], "must_not": []}
+{"id": "names-en-zh-0501", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Mo Yan?", "ref": ["你喜欢莫言吗？"], "must": [["莫言"]], "must_not": []}
+{"id": "names-en-zh-0502", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Han Han?", "ref": ["你听说过韩寒吗？"], "must": [["韩寒"]], "must_not": []}
+{"id": "names-en-zh-0503", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Keanu Reeves?", "ref": ["你听说过基努·里维斯吗？"], "must": [["基努·里维斯", "基努里维斯", "里维斯"]], "must_not": []}
+{"id": "names-en-zh-0504", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Bill Gates when I was a kid.", "ref": ["我小时候很崇拜比尔·盖茨。"], "must": [["比尔·盖茨", "比尔盖茨", "盖茨"]], "must_not": []}
+{"id": "names-en-zh-0505", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Tsinghua near here?", "ref": ["这附近有清华吗？"], "must": [["清华"]], "must_not": []}
+{"id": "names-en-zh-0506", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Shibuya tomorrow.", "ref": ["我们明天去涩谷吧。"], "must": [["涩谷"]], "must_not": []}
+{"id": "names-en-zh-0507", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Namtso tomorrow.", "ref": ["我们明天去纳木错吧。"], "must": [["纳木错"]], "must_not": []}
+{"id": "names-en-zh-0508", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Jiefangbei tomorrow.", "ref": ["我们明天去解放碑吧。"], "must": [["解放碑"]], "must_not": []}
+{"id": "names-en-zh-0509", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Seoul National University.", "ref": ["我更喜欢首尔大学。"], "must": [["首尔大学"]], "must_not": []}
+{"id": "names-en-zh-0510", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Three Gorges?", "ref": ["你去过三峡吗？"], "must": [["三峡"]], "must_not": []}
+{"id": "names-en-zh-0511", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Toshiba near here?", "ref": ["这附近有东芝吗？"], "must": [["东芝"]], "must_not": []}
+{"id": "names-en-zh-0512", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Qin Shi Huang?", "ref": ["你喜欢秦始皇吗？"], "must": [["秦始皇"]], "must_not": []}
+{"id": "names-en-zh-0513", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Spielberg yesterday.", "ref": ["我昨天看了一个关于斯皮尔伯格的视频。"], "must": [["斯皮尔伯格"]], "must_not": []}
+{"id": "names-en-zh-0514", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Zhujiajiao is really crowded these days.", "ref": ["听说朱家角最近人特别多。"], "must": [["朱家角"]], "must_not": []}
+{"id": "names-en-zh-0515", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Qi Baishi is really amazing.", "ref": ["我觉得齐白石真的很厉害。"], "must": [["齐白石"]], "must_not": []}
+{"id": "names-en-zh-0516", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Serena Williams?", "ref": ["你听说过小威廉姆斯吗？"], "must": [["小威廉姆斯"]], "must_not": []}
+{"id": "names-en-zh-0517", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Nestlé.", "ref": ["他在雀巢工作。"], "must": [["雀巢"]], "must_not": []}
+{"id": "names-en-zh-0518", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Sun Yingsha?", "ref": ["你听说过孙颖莎吗？"], "must": [["孙颖莎"]], "must_not": []}
+{"id": "names-en-zh-0519", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Google near here?", "ref": ["这附近有谷歌吗？"], "must": [["谷歌"]], "must_not": []}
+{"id": "names-en-zh-0520", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Lantau Island tomorrow.", "ref": ["我们明天去大屿山吧。"], "must": [["大屿山"]], "must_not": []}
+{"id": "names-en-zh-0521", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Four Seasons near here?", "ref": ["这附近有四季酒店吗？"], "must": [["四季酒店"]], "must_not": []}
+{"id": "names-en-zh-0522", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Oxford expensive?", "ref": ["牛津贵吗？"], "must": [["牛津"]], "must_not": []}
+{"id": "names-en-zh-0523", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Bolt?", "ref": ["你听说过博尔特吗？"], "must": [["博尔特"]], "must_not": []}
+{"id": "names-en-zh-0524", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Dunkin' near here?", "ref": ["这附近有唐恩都乐吗？"], "must": [["唐恩都乐", "Dunkin"]], "must_not": []}
+{"id": "names-en-zh-0525", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Dunkin'.", "ref": ["我更喜欢唐恩都乐。"], "must": [["唐恩都乐", "Dunkin"]], "must_not": []}
+{"id": "names-en-zh-0526", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit N Seoul Tower tomorrow.", "ref": ["我们明天去南山塔吧。"], "must": [["南山塔"]], "must_not": []}
+{"id": "names-en-zh-0527", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Zhang Jian yesterday.", "ref": ["我昨天看了一个关于张謇的视频。"], "must": [["张謇"]], "must_not": []}
+{"id": "names-en-zh-0528", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer YouTube.", "ref": ["我更喜欢油管。"], "must": [["油管"]], "must_not": []}
+{"id": "names-en-zh-0529", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Ren Zhengfei yesterday.", "ref": ["我昨天看了一个关于任正非的视频。"], "must": [["任正非"]], "must_not": []}
+{"id": "names-en-zh-0530", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Nadal?", "ref": ["你听说过纳达尔吗？"], "must": [["纳达尔"]], "must_not": []}
+{"id": "names-en-zh-0531", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Korean Air.", "ref": ["他在大韩航空工作。"], "must": [["大韩航空"]], "must_not": []}
+{"id": "names-en-zh-0532", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Konosuke Matsushita yesterday.", "ref": ["我昨天看了一个关于松下幸之助的视频。"], "must": [["松下幸之助"]], "must_not": []}
+{"id": "names-en-zh-0533", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Three Gorges Dam by taxi?", "ref": ["打车去三峡大坝要多久？"], "must": [["三峡大坝"]], "must_not": []}
+{"id": "names-en-zh-0534", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Anthony Albanese yesterday.", "ref": ["我昨天看了一个关于阿尔巴尼斯的视频。"], "must": [["阿尔巴尼斯"]], "must_not": []}
+{"id": "names-en-zh-0535", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Causeway Bay next time.", "ref": ["下次我们应该去铜锣湾。"], "must": [["铜锣湾"]], "must_not": []}
+{"id": "names-en-zh-0536", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Suzhou is really crowded these days.", "ref": ["听说苏州最近人特别多。"], "must": [["苏州"]], "must_not": []}
+{"id": "names-en-zh-0537", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Tesla.", "ref": ["我更喜欢特斯拉。"], "must": [["特斯拉"]], "must_not": []}
+{"id": "names-en-zh-0538", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Karl Marx?", "ref": ["你听说过马克思吗？"], "must": [["马克思"]], "must_not": []}
+{"id": "names-en-zh-0539", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Honda.", "ref": ["他在本田工作。"], "must": [["本田"]], "must_not": []}
+{"id": "names-en-zh-0540", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Dior.", "ref": ["我更喜欢迪奥。"], "must": [["迪奥"]], "must_not": []}
+{"id": "names-en-zh-0541", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Leonardo da Vinci?", "ref": ["你喜欢达·芬奇吗？"], "must": [["达·芬奇", "达芬奇", "芬奇"]], "must_not": []}
+{"id": "names-en-zh-0542", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Xintiandi?", "ref": ["你去过新天地吗？"], "must": [["新天地"]], "must_not": []}
+{"id": "names-en-zh-0543", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Peppa Pig?", "ref": ["你喜欢小猪佩奇吗？"], "must": [["小猪佩奇"]], "must_not": []}
+{"id": "names-en-zh-0544", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Zuckerberg when I was a kid.", "ref": ["我小时候很崇拜扎克伯格。"], "must": [["扎克伯格"]], "must_not": []}
+{"id": "names-en-zh-0545", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Moutai expensive?", "ref": ["茅台贵吗？"], "must": [["茅台"]], "must_not": []}
+{"id": "names-en-zh-0546", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Akira Kurosawa when I was a kid.", "ref": ["我小时候很崇拜黑泽明。"], "must": [["黑泽明"]], "must_not": []}
+{"id": "names-en-zh-0547", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Camden Market is really crowded these days.", "ref": ["听说卡姆登最近人特别多。"], "must": [["卡姆登"]], "must_not": []}
+{"id": "names-en-zh-0548", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Camden Market?", "ref": ["你去过卡姆登吗？"], "must": [["卡姆登"]], "must_not": []}
+{"id": "names-en-zh-0549", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer HP.", "ref": ["我更喜欢惠普。"], "must": [["惠普"]], "must_not": []}
+{"id": "names-en-zh-0550", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Zhongguancun?", "ref": ["你去过中关村吗？"], "must": [["中关村"]], "must_not": []}
+{"id": "names-en-zh-0551", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Margot Robbie when I was a kid.", "ref": ["我小时候很崇拜玛格特·罗比。"], "must": [["玛格特·罗比", "罗比"]], "must_not": []}
+{"id": "names-en-zh-0552", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Margot Robbie?", "ref": ["你听说过玛格特·罗比吗？"], "must": [["玛格特·罗比", "罗比"]], "must_not": []}
+{"id": "names-en-zh-0553", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Shen Teng yesterday.", "ref": ["我昨天看了一个关于沈腾的视频。"], "must": [["沈腾"]], "must_not": []}
+{"id": "names-en-zh-0554", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Jacky Cheung?", "ref": ["你听说过张学友吗？"], "must": [["张学友"]], "must_not": []}
+{"id": "names-en-zh-0555", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Sun Wukong is really amazing.", "ref": ["我觉得孙悟空真的很厉害。"], "must": [["孙悟空"]], "must_not": []}
+{"id": "names-en-zh-0556", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Eileen Gu when I was a kid.", "ref": ["我小时候很崇拜谷爱凌。"], "must": [["谷爱凌"]], "must_not": []}
+{"id": "names-en-zh-0557", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer the Champions League.", "ref": ["我更喜欢欧冠。"], "must": [["欧冠"]], "must_not": []}
+{"id": "names-en-zh-0558", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Wuhan University.", "ref": ["我更喜欢武汉大学。"], "must": [["武汉大学"]], "must_not": []}
+{"id": "names-en-zh-0559", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Zhuangzi yesterday.", "ref": ["我昨天看了一个关于庄子的视频。"], "must": [["庄子"]], "must_not": []}
+{"id": "names-en-zh-0560", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Sydney Opera House.", "ref": ["我朋友刚从悉尼歌剧院回来。"], "must": [["悉尼歌剧院"]], "must_not": []}
+{"id": "names-en-zh-0561", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Yang Mi yesterday.", "ref": ["我昨天看了一个关于杨幂的视频。"], "must": [["杨幂"]], "must_not": []}
+{"id": "names-en-zh-0562", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Ariana Grande when I was a kid.", "ref": ["我小时候很崇拜爱莉安娜·格兰德。"], "must": [["爱莉安娜·格兰德", "爱莉安娜格兰德", "格兰德"]], "must_not": []}
+{"id": "names-en-zh-0563", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Mei Lanfang?", "ref": ["你听说过梅兰芳吗？"], "must": [["梅兰芳"]], "must_not": []}
+{"id": "names-en-zh-0564", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Juyongguan Pass is really crowded these days.", "ref": ["听说居庸关最近人特别多。"], "must": [["居庸关"]], "must_not": []}
+{"id": "names-en-zh-0565", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Lee Min-ho yesterday.", "ref": ["我昨天看了一个关于李敏镐的视频。"], "must": [["李敏镐"]], "must_not": []}
+{"id": "names-en-zh-0566", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Li Ziqi when I was a kid.", "ref": ["我小时候很崇拜李子柒。"], "must": [["李子柒"]], "must_not": []}
+{"id": "names-en-zh-0567", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Fiat near here?", "ref": ["这附近有菲亚特吗？"], "must": [["菲亚特"]], "must_not": []}
+{"id": "names-en-zh-0568", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Hikaru Utada?", "ref": ["你喜欢宇多田光吗？"], "must": [["宇多田光"]], "must_not": []}
+{"id": "names-en-zh-0569", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Häagen-Dazs.", "ref": ["我更喜欢哈根达斯。"], "must": [["哈根达斯"]], "must_not": []}
+{"id": "names-en-zh-0570", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Huang Xiaoming?", "ref": ["你喜欢黄晓明吗？"], "must": [["黄晓明"]], "must_not": []}
+{"id": "names-en-zh-0571", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Pudong Airport is really crowded these days.", "ref": ["听说浦东机场最近人特别多。"], "must": [["浦东机场"]], "must_not": []}
+{"id": "names-en-zh-0572", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Sanae Takaichi when I was a kid.", "ref": ["我小时候很崇拜高市早苗。"], "must": [["高市早苗"]], "must_not": []}
+{"id": "names-en-zh-0573", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Picasso?", "ref": ["你听说过毕加索吗？"], "must": [["毕加索"]], "must_not": []}
+{"id": "names-en-zh-0574", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Van Gogh yesterday.", "ref": ["我昨天看了一个关于梵高的视频。"], "must": [["梵高"]], "must_not": []}
+{"id": "names-en-zh-0575", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Burberry.", "ref": ["他在博柏利工作。"], "must": [["博柏利"]], "must_not": []}
+{"id": "names-en-zh-0576", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Pepsi near here?", "ref": ["这附近有百事可乐吗？"], "must": [["百事可乐"]], "must_not": []}
+{"id": "names-en-zh-0577", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Marvel expensive?", "ref": ["漫威贵吗？"], "must": [["漫威"]], "must_not": []}
+{"id": "names-en-zh-0578", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I think Timothée Chalamet is really amazing.", "ref": ["我觉得提莫西·查拉梅真的很厉害。"], "must": [["提莫西·查拉梅", "甜茶", "查拉梅"]], "must_not": []}
+{"id": "names-en-zh-0579", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Timothée Chalamet yesterday.", "ref": ["我昨天看了一个关于提莫西·查拉梅的视频。"], "must": [["提莫西·查拉梅", "甜茶", "查拉梅"]], "must_not": []}
+{"id": "names-en-zh-0580", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Tulou?", "ref": ["你去过土楼吗？"], "must": [["土楼"]], "must_not": []}
+{"id": "names-en-zh-0581", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at FC Barcelona.", "ref": ["他在巴塞罗那足球俱乐部工作。"], "must": [["巴塞罗那足球俱乐部"]], "must_not": []}
+{"id": "names-en-zh-0582", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Mingsha Mountain next time.", "ref": ["下次我们应该去鸣沙山。"], "must": [["鸣沙山"]], "must_not": []}
+{"id": "names-en-zh-0583", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Hawaii by taxi?", "ref": ["打车去夏威夷要多久？"], "must": [["夏威夷"]], "must_not": []}
+{"id": "names-en-zh-0584", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Reebok near here?", "ref": ["这附近有锐步吗？"], "must": [["锐步"]], "must_not": []}
+{"id": "names-en-zh-0585", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Estée Lauder near here?", "ref": ["这附近有雅诗兰黛吗？"], "must": [["雅诗兰黛"]], "must_not": []}
+{"id": "names-en-zh-0586", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Genghis Khan?", "ref": ["你喜欢成吉思汗吗？"], "must": [["成吉思汗"]], "must_not": []}
+{"id": "names-en-zh-0587", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is New Balance expensive?", "ref": ["新百伦贵吗？"], "must": [["新百伦"]], "must_not": []}
+{"id": "names-en-zh-0588", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Zhuge Liang?", "ref": ["你听说过诸葛亮吗？"], "must": [["诸葛亮"]], "must_not": []}
+{"id": "names-en-zh-0589", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Kremlin by taxi?", "ref": ["打车去克里姆林宫要多久？"], "must": [["克里姆林宫"]], "must_not": []}
+{"id": "names-en-zh-0590", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Andy Lau when I was a kid.", "ref": ["我小时候很崇拜刘德华。"], "must": [["刘德华"]], "must_not": []}
+{"id": "names-en-zh-0591", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Chiung Yao?", "ref": ["你听说过琼瑶吗？"], "must": [["琼瑶"]], "must_not": []}
+{"id": "names-en-zh-0592", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Shinjuku is really crowded these days.", "ref": ["听说新宿最近人特别多。"], "must": [["新宿"]], "must_not": []}
+{"id": "names-en-zh-0593", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Victor Wembanyama?", "ref": ["你喜欢文班亚马吗？"], "must": [["文班亚马"]], "must_not": []}
+{"id": "names-en-zh-0594", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Chow Yun-fat yesterday.", "ref": ["我昨天看了一个关于周润发的视频。"], "must": [["周润发"]], "must_not": []}
+{"id": "names-en-zh-0595", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Spotify expensive?", "ref": ["声破天贵吗？"], "must": [["声破天"]], "must_not": []}
+{"id": "names-en-zh-0596", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Royal Mile by taxi?", "ref": ["打车去皇家一英里要多久？"], "must": [["皇家一英里", "皇家英里"]], "must_not": []}
+{"id": "names-en-zh-0597", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to the Royal Mile next time.", "ref": ["下次我们应该去皇家一英里。"], "must": [["皇家一英里", "皇家英里"]], "must_not": []}
+{"id": "names-en-zh-0598", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Girls' Generation is really amazing.", "ref": ["我觉得少女时代真的很厉害。"], "must": [["少女时代"]], "must_not": []}
+{"id": "names-en-zh-0599", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Airbnb.", "ref": ["我更喜欢爱彼迎。"], "must": [["爱彼迎"]], "must_not": []}
+{"id": "names-en-zh-0600", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Angelababy?", "ref": ["你听说过杨颖吗？"], "must": [["杨颖"]], "must_not": []}
+{"id": "names-en-zh-0601", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Mountain Resort tomorrow.", "ref": ["我们明天去避暑山庄吧。"], "must": [["避暑山庄"]], "must_not": []}
+{"id": "names-en-zh-0602", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Swarovski expensive?", "ref": ["施华洛世奇贵吗？"], "must": [["施华洛世奇"]], "must_not": []}
+{"id": "names-en-zh-0603", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Tang Sanzang is really amazing.", "ref": ["我觉得唐僧真的很厉害。"], "must": [["唐僧"]], "must_not": []}
+{"id": "names-en-zh-0604", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Meiji Shrine?", "ref": ["明治神宫的门票多少钱？"], "must": [["明治神宫"]], "must_not": []}
+{"id": "names-en-zh-0605", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Schumacher when I was a kid.", "ref": ["我小时候很崇拜舒马赫。"], "must": [["舒马赫"]], "must_not": []}
+{"id": "names-en-zh-0606", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Universal Studios Japan?", "ref": ["环球影城日本的门票多少钱？"], "must": [["环球影城日本"]], "must_not": []}
+{"id": "names-en-zh-0607", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Leaning Tower of Pisa tomorrow.", "ref": ["我们明天去比萨斜塔吧。"], "must": [["比萨斜塔"]], "must_not": []}
+{"id": "names-en-zh-0608", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Taylor Swift yesterday.", "ref": ["我昨天看了一个关于泰勒·斯威夫特的视频。"], "must": [["泰勒·斯威夫特", "泰勒斯威夫特", "斯威夫特"]], "must_not": []}
+{"id": "names-en-zh-0609", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Pope Francis when I was a kid.", "ref": ["我小时候很崇拜方济各。"], "must": [["方济各"]], "must_not": []}
+{"id": "names-en-zh-0610", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at AMD.", "ref": ["他在超威半导体工作。"], "must": [["超威半导体"]], "must_not": []}
+{"id": "names-en-zh-0611", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of G-Dragon?", "ref": ["你听说过权志龙吗？"], "must": [["权志龙"]], "must_not": []}
+{"id": "names-en-zh-0612", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Manchester City.", "ref": ["我更喜欢曼城。"], "must": [["曼城"]], "must_not": []}
+{"id": "names-en-zh-0613", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Park Seo-joon is really amazing.", "ref": ["我觉得朴叙俊真的很厉害。"], "must": [["朴叙俊"]], "must_not": []}
+{"id": "names-en-zh-0614", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Emma Watson when I was a kid.", "ref": ["我小时候很崇拜艾玛·沃森。"], "must": [["艾玛·沃森", "艾玛沃森", "沃森"]], "must_not": []}
+{"id": "names-en-zh-0615", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Detective Conan is really amazing.", "ref": ["我觉得名侦探柯南真的很厉害。"], "must": [["名侦探柯南"]], "must_not": []}
+{"id": "names-en-zh-0616", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Hong Kong Disneyland.", "ref": ["我朋友刚从香港迪士尼回来。"], "must": [["香港迪士尼"]], "must_not": []}
+{"id": "names-en-zh-0617", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Michelle Yeoh?", "ref": ["你喜欢杨紫琼吗？"], "must": [["杨紫琼"]], "must_not": []}
+{"id": "names-en-zh-0618", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Jensen Huang is really amazing.", "ref": ["我觉得黄仁勋真的很厉害。"], "must": [["黄仁勋"]], "must_not": []}
+{"id": "names-en-zh-0619", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Tom Cruise?", "ref": ["你听说过汤姆·克鲁斯吗？"], "must": [["汤姆·克鲁斯", "汤姆克鲁斯", "克鲁斯"]], "must_not": []}
+{"id": "names-en-zh-0620", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Sima Qian?", "ref": ["你喜欢司马迁吗？"], "must": [["司马迁"]], "must_not": []}
+{"id": "names-en-zh-0621", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Emperor Taizong of Tang yesterday.", "ref": ["我昨天看了一个关于唐太宗的视频。"], "must": [["唐太宗"]], "must_not": []}
+{"id": "names-en-zh-0622", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Manchester United expensive?", "ref": ["曼联贵吗？"], "must": [["曼联"]], "must_not": []}
+{"id": "names-en-zh-0623", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Hongdae.", "ref": ["我朋友刚从弘大回来。"], "must": [["弘大"]], "must_not": []}
+{"id": "names-en-zh-0624", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Qibao Ancient Town next time.", "ref": ["下次我们应该去七宝古镇。"], "must": [["七宝古镇"]], "must_not": []}
+{"id": "names-en-zh-0625", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Yuzuru Hanyu when I was a kid.", "ref": ["我小时候很崇拜羽生结弦。"], "must": [["羽生结弦"]], "must_not": []}
+{"id": "names-en-zh-0626", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Chen Kaige yesterday.", "ref": ["我昨天看了一个关于陈凯歌的视频。"], "must": [["陈凯歌"]], "must_not": []}
+{"id": "names-en-zh-0627", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Coca-Cola expensive?", "ref": ["可口可乐贵吗？"], "must": [["可口可乐"]], "must_not": []}
+{"id": "names-en-zh-0628", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Ronaldinho yesterday.", "ref": ["我昨天看了一个关于罗纳尔迪尼奥的视频。"], "must": [["罗纳尔迪尼奥"]], "must_not": []}
+{"id": "names-en-zh-0629", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Pattaya next time.", "ref": ["下次我们应该去芭提雅。"], "must": [["芭提雅"]], "must_not": []}
+{"id": "names-en-zh-0630", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Mount Kilimanjaro?", "ref": ["乞力马扎罗山的门票多少钱？"], "must": [["乞力马扎罗山"]], "must_not": []}
+{"id": "names-en-zh-0631", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Bai Juyi?", "ref": ["你喜欢白居易吗？"], "must": [["白居易"]], "must_not": []}
+{"id": "names-en-zh-0632", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Nanjing University.", "ref": ["他在南京大学工作。"], "must": [["南京大学"]], "must_not": []}
+{"id": "names-en-zh-0633", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a United Airlines near here?", "ref": ["这附近有美联航吗？"], "must": [["美联航"]], "must_not": []}
+{"id": "names-en-zh-0634", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Siem Reap?", "ref": ["暹粒的门票多少钱？"], "must": [["暹粒"]], "must_not": []}
+{"id": "names-en-zh-0635", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Pizza Hut.", "ref": ["他在必胜客工作。"], "must": [["必胜客"]], "must_not": []}
+{"id": "names-en-zh-0636", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to the Gobi Desert by taxi?", "ref": ["打车去戈壁滩要多久？"], "must": [["戈壁滩"]], "must_not": []}
+{"id": "names-en-zh-0637", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Phu Quoc next time.", "ref": ["下次我们应该去富国岛。"], "must": [["富国岛"]], "must_not": []}
+{"id": "names-en-zh-0638", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to the Pearl River next time.", "ref": ["下次我们应该去珠江。"], "must": [["珠江"]], "must_not": []}
+{"id": "names-en-zh-0639", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Arc de Triomphe.", "ref": ["我朋友刚从凯旋门回来。"], "must": [["凯旋门"]], "must_not": []}
+{"id": "names-en-zh-0640", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Shein.", "ref": ["他在希音工作。"], "must": [["希音"]], "must_not": []}
+{"id": "names-en-zh-0641", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Marriott expensive?", "ref": ["万豪贵吗？"], "must": [["万豪"]], "must_not": []}
+{"id": "names-en-zh-0642", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Hu Shih is really amazing.", "ref": ["我觉得胡适真的很厉害。"], "must": [["胡适"]], "must_not": []}
+{"id": "names-en-zh-0643", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Angelina Jolie when I was a kid.", "ref": ["我小时候很崇拜安吉丽娜·朱莉。"], "must": [["安吉丽娜·朱莉", "安吉丽娜朱莉", "朱莉"]], "must_not": []}
+{"id": "names-en-zh-0644", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Eileen Chang is really amazing.", "ref": ["我觉得张爱玲真的很厉害。"], "must": [["张爱玲"]], "must_not": []}
+{"id": "names-en-zh-0645", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Gucci expensive?", "ref": ["古驰贵吗？"], "must": [["古驰"]], "must_not": []}
+{"id": "names-en-zh-0646", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Milford Sound tomorrow.", "ref": ["我们明天去米尔福德峡湾吧。"], "must": [["米尔福德峡湾"]], "must_not": []}
+{"id": "names-en-zh-0647", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Xixi Wetland?", "ref": ["西溪湿地的门票多少钱？"], "must": [["西溪湿地"]], "must_not": []}
+{"id": "names-en-zh-0648", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Tyson?", "ref": ["你听说过泰森吗？"], "must": [["泰森"]], "must_not": []}
+{"id": "names-en-zh-0649", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Angkor Wat by taxi?", "ref": ["打车去吴哥窟要多久？"], "must": [["吴哥窟"]], "must_not": []}
+{"id": "names-en-zh-0650", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Ang Lee?", "ref": ["你听说过李安吗？"], "must": [["李安"]], "must_not": []}
+{"id": "names-en-zh-0651", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Montmartre?", "ref": ["蒙马特的门票多少钱？"], "must": [["蒙马特"]], "must_not": []}
+{"id": "names-en-zh-0652", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Doraemon is really amazing.", "ref": ["我觉得哆啦A梦真的很厉害。"], "must": [["哆啦A梦"]], "must_not": []}
+{"id": "names-en-zh-0653", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Walmart.", "ref": ["我更喜欢沃尔玛。"], "must": [["沃尔玛"]], "must_not": []}
+{"id": "names-en-zh-0654", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Su Bingtian when I was a kid.", "ref": ["我小时候很崇拜苏炳添。"], "must": [["苏炳添"]], "must_not": []}
+{"id": "names-en-zh-0655", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Shaquille O'Neal?", "ref": ["你喜欢奥尼尔吗？"], "must": [["奥尼尔"]], "must_not": []}
+{"id": "names-en-zh-0656", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Mount Wuyi by taxi?", "ref": ["打车去武夷山要多久？"], "must": [["武夷山"]], "must_not": []}
+{"id": "names-en-zh-0657", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Notting Hill is really crowded these days.", "ref": ["听说诺丁山最近人特别多。"], "must": [["诺丁山"]], "must_not": []}
+{"id": "names-en-zh-0658", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Notting Hill next time.", "ref": ["下次我们应该去诺丁山。"], "must": [["诺丁山"]], "must_not": []}
+{"id": "names-en-zh-0659", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Princess Diana yesterday.", "ref": ["我昨天看了一个关于戴安娜王妃的视频。"], "must": [["戴安娜王妃"]], "must_not": []}
+{"id": "names-en-zh-0660", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Gong Yoo is really amazing.", "ref": ["我觉得孔刘真的很厉害。"], "must": [["孔刘"]], "must_not": []}
+{"id": "names-en-zh-0661", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Lawrence Wong?", "ref": ["你听说过黄循财吗？"], "must": [["黄循财"]], "must_not": []}
+{"id": "names-en-zh-0662", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Lin Huiyin?", "ref": ["你喜欢林徽因吗？"], "must": [["林徽因"]], "must_not": []}
+{"id": "names-en-zh-0663", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Ximending next time.", "ref": ["下次我们应该去西门町。"], "must": [["西门町"]], "must_not": []}
+{"id": "names-en-zh-0664", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Weibo near here?", "ref": ["这附近有微博吗？"], "must": [["微博"]], "must_not": []}
+{"id": "names-en-zh-0665", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Tahiti by taxi?", "ref": ["打车去大溪地要多久？"], "must": [["大溪地"]], "must_not": []}
+{"id": "names-en-zh-0666", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Arsenal.", "ref": ["他在阿森纳工作。"], "must": [["阿森纳"]], "must_not": []}
+{"id": "names-en-zh-0667", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Plato?", "ref": ["你听说过柏拉图吗？"], "must": [["柏拉图"]], "must_not": []}
+{"id": "names-en-zh-0668", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How much is a ticket for Xujiahui?", "ref": ["徐家汇的门票多少钱？"], "must": [["徐家汇"]], "must_not": []}
+{"id": "names-en-zh-0669", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Deng Yaping?", "ref": ["你听说过邓亚萍吗？"], "must": [["邓亚萍"]], "must_not": []}
+{"id": "names-en-zh-0670", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to the Lingering Garden next time.", "ref": ["下次我们应该去留园。"], "must": [["留园"]], "must_not": []}
+{"id": "names-en-zh-0671", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer the Olympics.", "ref": ["我更喜欢奥运会。"], "must": [["奥运会"]], "must_not": []}
+{"id": "names-en-zh-0672", "scene": "names-city", "src_lang": "en", "tgt_lang": "zh", "src": "What's the weather like in Hohhot?", "ref": ["呼和浩特天气怎么样？"], "must": [["呼和浩特"]], "must_not": []}
+{"id": "names-en-zh-0673", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like A-Mei?", "ref": ["你喜欢张惠妹吗？"], "must": [["张惠妹"]], "must_not": []}
+{"id": "names-en-zh-0674", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Pixar expensive?", "ref": ["皮克斯贵吗？"], "must": [["皮克斯"]], "must_not": []}
+{"id": "names-en-zh-0675", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is the University of Hong Kong expensive?", "ref": ["香港大学贵吗？"], "must": [["香港大学"]], "must_not": []}
+{"id": "names-en-zh-0676", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Spider-Man?", "ref": ["你喜欢蜘蛛侠吗？"], "must": [["蜘蛛侠"]], "must_not": []}
+{"id": "names-en-zh-0677", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Stefanie Sun?", "ref": ["你听说过孙燕姿吗？"], "must": [["孙燕姿"]], "must_not": []}
+{"id": "names-en-zh-0678", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Land Rover near here?", "ref": ["这附近有路虎吗？"], "must": [["路虎"]], "must_not": []}
+{"id": "names-en-zh-0679", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Zendaya is really amazing.", "ref": ["我觉得赞达亚真的很厉害。"], "must": [["赞达亚"]], "must_not": []}
+{"id": "names-en-zh-0680", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Intel.", "ref": ["我更喜欢英特尔。"], "must": [["英特尔"]], "must_not": []}
+{"id": "names-en-zh-0681", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is Citroën expensive?", "ref": ["雪铁龙贵吗？"], "must": [["雪铁龙"]], "must_not": []}
+{"id": "names-en-zh-0682", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a The New York Times near here?", "ref": ["这附近有纽约时报吗？"], "must": [["纽约时报"]], "must_not": []}
+{"id": "names-en-zh-0683", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to the Great Sphinx next time.", "ref": ["下次我们应该去狮身人面像。"], "must": [["狮身人面像"]], "must_not": []}
+{"id": "names-en-zh-0684", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to G.E.M. when I was a kid.", "ref": ["我小时候很崇拜邓紫棋。"], "must": [["邓紫棋"]], "must_not": []}
+{"id": "names-en-zh-0685", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Tian Tan Buddha?", "ref": ["你去过天坛大佛吗？"], "must": [["天坛大佛"]], "must_not": []}
+{"id": "names-en-zh-0686", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Shwedagon Pagoda tomorrow.", "ref": ["我们明天去仰光大金塔吧。"], "must": [["仰光大金塔"]], "must_not": []}
+{"id": "names-en-zh-0687", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Conan yesterday.", "ref": ["我昨天看了一个关于柯南的视频。"], "must": [["柯南"]], "must_not": []}
+{"id": "names-en-zh-0688", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Sergey Brin yesterday.", "ref": ["我昨天看了一个关于谢尔盖·布林的视频。"], "must": [["谢尔盖·布林", "谢尔盖布林", "布林"]], "must_not": []}
+{"id": "names-en-zh-0689", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit the Hanging Temple tomorrow.", "ref": ["我们明天去悬空寺吧。"], "must": [["悬空寺"]], "must_not": []}
+{"id": "names-en-zh-0690", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to Westminster Abbey next time.", "ref": ["下次我们应该去威斯敏斯特教堂。"], "must": [["威斯敏斯特教堂"]], "must_not": []}
+{"id": "names-en-zh-0691", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Toyota.", "ref": ["他在丰田工作。"], "must": [["丰田"]], "must_not": []}
+{"id": "names-en-zh-0692", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Socrates is really amazing.", "ref": ["我觉得苏格拉底真的很厉害。"], "must": [["苏格拉底"]], "must_not": []}
+{"id": "names-en-zh-0693", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Naomi Osaka?", "ref": ["你喜欢大坂直美吗？"], "must": [["大坂直美"]], "must_not": []}
+{"id": "names-en-zh-0694", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Garfield yesterday.", "ref": ["我昨天看了一个关于加菲猫的视频。"], "must": [["加菲猫"]], "must_not": []}
+{"id": "names-en-zh-0695", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Chiang Rai?", "ref": ["你去过清莱吗？"], "must": [["清莱"]], "must_not": []}
+{"id": "names-en-zh-0696", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Jungfrau?", "ref": ["你去过少女峰吗？"], "must": [["少女峰"]], "must_not": []}
+{"id": "names-en-zh-0697", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Myeongdong tomorrow.", "ref": ["我们明天去明洞吧。"], "must": [["明洞"]], "must_not": []}
+{"id": "names-en-zh-0698", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from the Trevi Fountain.", "ref": ["我朋友刚从许愿池回来。"], "must": [["许愿池"]], "must_not": []}
+{"id": "names-en-zh-0699", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "I heard the Burj Khalifa is really crowded these days.", "ref": ["听说迪拜塔最近人特别多。"], "must": [["迪拜塔"]], "must_not": []}
+{"id": "names-en-zh-0700", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "Do you like Andrew Ng?", "ref": ["你喜欢吴恩达吗？"], "must": [["吴恩达"]], "must_not": []}
+{"id": "names-en-zh-0701", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is LinkedIn expensive?", "ref": ["领英贵吗？"], "must": [["领英"]], "must_not": []}
+{"id": "names-en-zh-0702", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Taizhou.", "ref": ["我朋友刚从泰州回来。"], "must": [["泰州"]], "must_not": []}
+{"id": "names-en-zh-0703", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Faye Wong when I was a kid.", "ref": ["我小时候很崇拜王菲。"], "must": [["王菲"]], "must_not": []}
+{"id": "names-en-zh-0704", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Qianmen Street by taxi?", "ref": ["打车去前门大街要多久？"], "must": [["前门大街"]], "must_not": []}
+{"id": "names-en-zh-0705", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Mixue.", "ref": ["我更喜欢蜜雪冰城。"], "must": [["蜜雪冰城"]], "must_not": []}
+{"id": "names-en-zh-0706", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Apple.", "ref": ["他在苹果公司工作。"], "must": [["苹果公司"]], "must_not": []}
+{"id": "names-en-zh-0707", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Mount Lao.", "ref": ["我朋友刚从崂山回来。"], "must": [["崂山"]], "must_not": []}
+{"id": "names-en-zh-0708", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Xiao Zhan yesterday.", "ref": ["我昨天看了一个关于肖战的视频。"], "must": [["肖战"]], "must_not": []}
+{"id": "names-en-zh-0709", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Beijing Capital Airport.", "ref": ["我朋友刚从首都机场回来。"], "must": [["首都机场"]], "must_not": []}
+{"id": "names-en-zh-0710", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I think Mao Zedong is really amazing.", "ref": ["我觉得毛泽东真的很厉害。"], "must": [["毛泽东"]], "must_not": []}
+{"id": "names-en-zh-0711", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Ueno Park.", "ref": ["我朋友刚从上野公园回来。"], "must": [["上野公园"]], "must_not": []}
+{"id": "names-en-zh-0712", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Masayoshi Son when I was a kid.", "ref": ["我小时候很崇拜孙正义。"], "must": [["孙正义"]], "must_not": []}
+{"id": "names-en-zh-0713", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Domino's near here?", "ref": ["这附近有达美乐吗？"], "must": [["达美乐"]], "must_not": []}
+{"id": "names-en-zh-0714", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Dell near here?", "ref": ["这附近有戴尔吗？"], "must": [["戴尔"]], "must_not": []}
+{"id": "names-en-zh-0715", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Ele.me.", "ref": ["我更喜欢饿了么。"], "must": [["饿了么"]], "must_not": []}
+{"id": "names-en-zh-0716", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Oreo.", "ref": ["他在奥利奥工作。"], "must": [["奥利奥"]], "must_not": []}
+{"id": "names-en-zh-0717", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Akihabara.", "ref": ["我朋友刚从秋叶原回来。"], "must": [["秋叶原"]], "must_not": []}
+{"id": "names-en-zh-0718", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Zara.", "ref": ["他在飒拉工作。"], "must": [["飒拉"]], "must_not": []}
+{"id": "names-en-zh-0719", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Kai-Fu Lee when I was a kid.", "ref": ["我小时候很崇拜李开复。"], "must": [["李开复"]], "must_not": []}
+{"id": "names-en-zh-0720", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Nintendo.", "ref": ["他在任天堂工作。"], "must": [["任天堂"]], "must_not": []}
+{"id": "names-en-zh-0721", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "I prefer Saint Laurent.", "ref": ["我更喜欢圣罗兰。"], "must": [["圣罗兰"]], "must_not": []}
+{"id": "names-en-zh-0722", "scene": "names-person", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Qianlong yesterday.", "ref": ["我昨天看了一个关于乾隆的视频。"], "must": [["乾隆"]], "must_not": []}
+{"id": "names-en-zh-0723", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Christ the Redeemer by taxi?", "ref": ["打车去基督像要多久？"], "must": [["基督像"]], "must_not": []}
+{"id": "names-en-zh-0724", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Chelsea near here?", "ref": ["这附近有切尔西吗？"], "must": [["切尔西"]], "must_not": []}
+{"id": "names-en-zh-0725", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a China Construction Bank near here?", "ref": ["这附近有建设银行吗？"], "must": [["建设银行"]], "must_not": []}
+{"id": "names-en-zh-0726", "scene": "names-place", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Nha Trang tomorrow.", "ref": ["我们明天去芽庄吧。"], "must": [["芽庄"]], "must_not": []}
+{"id": "names-en-zh-0727", "scene": "names-brand", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Shiseido.", "ref": ["他在资生堂工作。"], "must": [["资生堂"]], "must_not": []}
+{"id": "names-en-zh-0728", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Lake Louise by taxi?", "ref": ["打车去露易丝湖要多久？"], "must": [["露易丝湖", "路易斯湖"]], "must_not": []}
+{"id": "names-en-zh-0729", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "My friend just got back from Lake Louise.", "ref": ["我朋友刚从露易丝湖回来。"], "must": [["露易丝湖", "路易斯湖"]], "must_not": []}
+{"id": "names-en-zh-0730", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to the Alamo?", "ref": ["你去过阿拉莫吗？"], "must": [["阿拉莫"]], "must_not": []}
+{"id": "names-en-zh-0731", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "We should go to the Alamo next time.", "ref": ["下次我们应该去阿拉莫。"], "must": [["阿拉莫"]], "must_not": []}
+{"id": "names-en-zh-0732", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "He works at Lululemon.", "ref": ["他在露露乐蒙工作。"], "must": [["露露乐蒙", "Lululemon", "lululemon"]], "must_not": []}
+{"id": "names-en-zh-0733", "scene": "names-brand-held", "src_lang": "en", "tgt_lang": "zh", "src": "Is there a Lululemon near here?", "ref": ["这附近有露露乐蒙吗？"], "must": [["露露乐蒙", "Lululemon", "lululemon"]], "must_not": []}
+{"id": "names-en-zh-0734", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Olivia Rodrigo yesterday.", "ref": ["我昨天看了一个关于奥利维亚·罗德里戈的视频。"], "must": [["奥利维亚·罗德里戈", "罗德里戈"]], "must_not": []}
+{"id": "names-en-zh-0735", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Olivia Rodrigo when I was a kid.", "ref": ["我小时候很崇拜奥利维亚·罗德里戈。"], "must": [["奥利维亚·罗德里戈", "罗德里戈"]], "must_not": []}
+{"id": "names-en-zh-0736", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Jamie Oliver when I was a kid.", "ref": ["我小时候很崇拜杰米·奥利弗。"], "must": [["杰米·奥利弗", "奥利弗"]], "must_not": []}
+{"id": "names-en-zh-0737", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Jamie Oliver yesterday.", "ref": ["我昨天看了一个关于杰米·奥利弗的视频。"], "must": [["杰米·奥利弗", "奥利弗"]], "must_not": []}
+{"id": "names-en-zh-0738", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Emma Thompson when I was a kid.", "ref": ["我小时候很崇拜艾玛·汤普森。"], "must": [["艾玛·汤普森", "汤普森"]], "must_not": []}
+{"id": "names-en-zh-0739", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I watched a video about Emma Thompson yesterday.", "ref": ["我昨天看了一个关于艾玛·汤普森的视频。"], "must": [["艾玛·汤普森", "汤普森"]], "must_not": []}
+{"id": "names-en-zh-0740", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "I used to look up to Hugh Jackman when I was a kid.", "ref": ["我小时候很崇拜休·杰克曼。"], "must": [["休·杰克曼", "杰克曼"]], "must_not": []}
+{"id": "names-en-zh-0741", "scene": "names-person-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you heard of Hugh Jackman?", "ref": ["你听说过休·杰克曼吗？"], "must": [["休·杰克曼", "杰克曼"]], "must_not": []}
+{"id": "names-en-zh-0742", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Let's visit Borough Market tomorrow.", "ref": ["我们明天去博罗市场吧。"], "must": [["博罗市场", "伯勒市场"]], "must_not": []}
+{"id": "names-en-zh-0743", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "Have you ever been to Borough Market?", "ref": ["你去过博罗市场吗？"], "must": [["博罗市场", "伯勒市场"]], "must_not": []}
+{"id": "names-en-zh-0744", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "How long does it take to get to Hyde Park by taxi?", "ref": ["打车去海德公园要多久？"], "must": [["海德公园"]], "must_not": []}
+{"id": "names-en-zh-0745", "scene": "names-place-held", "src_lang": "en", "tgt_lang": "zh", "src": "I heard Hyde Park is really crowded these days.", "ref": ["听说海德公园最近人特别多。"], "must": [["海德公园"]], "must_not": []}

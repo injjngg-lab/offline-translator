@@ -1,0 +1,113 @@
+{
+  "lang": "zh",
+  "menus": [
+    {
+      "id": "zh-bmenu-1", "scene": "restaurant",
+      "title": "老城牌坊潮汕菜馆", "refs": {"en": "Old Town Arch Chaoshan Restaurant"},
+      "sections": [
+        {"name": "卤味冷盘", "refs": {"en": "Braised & Cold Dishes"},
+         "items": [
+           {"name": "潮汕卤鹅拼盘", "desc": "鹅肉、鹅肝、鹅掌、卤豆腐", "price": "¥128",
+            "refs": {"en": "Chaoshan Braised Goose Platter"}, "desc_refs": {"en": "Goose meat, goose liver, goose feet, braised tofu"}},
+           {"name": "卤水鹅头（狮头鹅）", "price": "¥88/只", "refs": {"en": "Braised Lion-Head Goose Head (each)"}},
+           {"name": "生腌血蚶", "price": "¥58", "refs": {"en": "Soy-Marinated Raw Blood Cockles"}},
+           {"name": "生腌膏蟹", "price": "时价", "refs": {"en": "Soy-Marinated Raw Roe Crab (market price)"}},
+           {"name": "冻红蟹", "price": "时价", "refs": {"en": "Chilled Red Crab (market price)"}},
+           {"name": "鱼饭（巴浪鱼）", "desc": "配普宁豆酱", "price": "¥48",
+            "refs": {"en": "Chilled Salt-Poached Scad"}, "desc_refs": {"en": "Served with Puning fermented bean sauce"}}
+         ]},
+        {"name": "热菜", "refs": {"en": "Hot Dishes"},
+         "items": [
+           {"name": "蚝烙", "price": "¥58", "refs": {"en": "Crispy Oyster Omelette"}},
+           {"name": "护国菜", "desc": "番薯叶羹", "price": "¥38",
+            "refs": {"en": "Sweet Potato Leaf Soup (Huguo Soup)"}, "desc_refs": {"en": "Thick sweet potato leaf broth"}},
+           {"name": "普宁豆酱焗鸡", "price": "¥78", "refs": {"en": "Baked Chicken with Puning Bean Sauce"}},
+           {"name": "橄榄菜炒四季豆", "price": "¥32", "refs": {"en": "Green Beans Stir-Fried with Olive Vegetable"}},
+           {"name": "反沙芋头", "price": "¥36", "refs": {"en": "Sugar-Frosted Taro"}},
+           {"name": "砂锅鳝鱼粥（例）", "price": "¥68", "refs": {"en": "Eel Congee in Clay Pot (regular)"}},
+           {"name": "咸菜猪肚汤", "price": "¥48", "refs": {"en": "Pork Tripe Soup with Pickled Mustard Greens"}}
+         ]},
+        {"name": "粿品小吃", "refs": {"en": "Kway & Snacks"},
+         "items": [
+           {"name": "红桃粿（3个）", "price": "¥18", "refs": {"en": "Red Peach Rice Dumplings (3 pcs)"}},
+           {"name": "韭菜粿（煎）", "price": "¥18", "refs": {"en": "Pan-Fried Chive Dumplings"}},
+           {"name": "粿条汤（牛丸/猪杂）", "price": "¥22", "refs": {"en": "Kway Teow Soup (beef balls / pork offal)"}},
+           {"name": "蚝仔粥", "price": "¥25", "refs": {"en": "Baby Oyster Congee"}},
+           {"name": "鼠曲粿", "price": "¥15", "refs": {"en": "Cudweed Rice Cakes"}}
+         ]},
+        {"name": "甜汤茶水", "refs": {"en": "Sweet Soups & Tea"},
+         "items": [
+           {"name": "鸭母捻（4粒）", "price": "¥16", "refs": {"en": "Glutinous Rice Balls in Sweet Soup (4 pcs)"}},
+           {"name": "绿豆爽", "price": "¥12", "refs": {"en": "Mung Bean Starch Sweet Soup"}},
+           {"name": "工夫茶（凤凰单丛）", "price": "¥10/位", "refs": {"en": "Gongfu Tea (Phoenix Dancong), per person"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "茶位费每位5元", "refs": {"en": "Tea charge: ¥5 per person"}},
+        {"text": "时价菜品请咨询服务员", "refs": {"en": "Please ask staff for market prices"}}
+      ]
+    },
+    {
+      "id": "zh-bmenu-2", "scene": "cafe",
+      "title": "阿婆糖水·早茶铺", "refs": {"en": "Granny's Dessert Soups & Breakfast"},
+      "sections": [
+        {"name": "糖水甜品", "refs": {"en": "Dessert Soups & Sweets"},
+         "items": [
+           {"name": "双皮奶（冷/热）", "price": "¥15", "refs": {"en": "Double-Skin Milk Pudding (cold/hot)"}},
+           {"name": "姜撞奶", "price": "¥15", "refs": {"en": "Ginger Milk Curd"}},
+           {"name": "杨枝甘露", "price": "中杯 ¥18 / 大杯 ¥22", "refs": {"en": "Mango Pomelo Sago (medium ¥18 / large ¥22)"}},
+           {"name": "芝麻糊", "price": "¥12", "refs": {"en": "Black Sesame Soup"}},
+           {"name": "红豆沙加陈皮", "price": "¥12", "refs": {"en": "Red Bean Soup with Aged Tangerine Peel"}},
+           {"name": "龟苓膏", "price": "¥14", "refs": {"en": "Herbal Jelly (Guilinggao)"}}
+         ]},
+        {"name": "早点", "refs": {"en": "Breakfast"},
+         "items": [
+           {"name": "肠粉（鸡蛋/牛肉/鲜虾）", "price": "¥8 / ¥12 / ¥15", "refs": {"en": "Rice Noodle Rolls (egg / beef / shrimp)"}},
+           {"name": "艇仔粥", "price": "¥14", "refs": {"en": "Sampan Congee"}},
+           {"name": "咸煎饼", "price": "¥5", "refs": {"en": "Fried Savory Dough Cake"}},
+           {"name": "炸两", "price": "¥10", "refs": {"en": "Rice Roll Wrapped Fried Dough Stick"}}
+         ]},
+        {"name": "饮品", "refs": {"en": "Drinks"},
+         "items": [
+           {"name": "鸳鸯（冻/热）", "price": "¥14", "refs": {"en": "Yuenyeung Coffee-Tea (iced/hot)"}},
+           {"name": "柠檬茶（少冰）", "price": "¥12", "refs": {"en": "Lemon Tea (less ice)"}},
+           {"name": "竹蔗茅根水", "price": "¥8", "refs": {"en": "Sugarcane & Cogon Root Drink"}}
+         ]},
+        {"name": "加料", "refs": {"en": "Add-ons"},
+         "items": [
+           {"name": "加西米/椰果/芋圆", "price": "+¥3", "refs": {"en": "Add sago / coconut jelly / taro balls"}},
+           {"name": "加雪糕球", "price": "+¥5", "refs": {"en": "Add a scoop of ice cream"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "冻饮加¥2，可选少糖/走糖", "refs": {"en": "Iced drinks +¥2; less sugar or no sugar available"}}
+      ]
+    },
+    {
+      "id": "zh-bmenu-3", "scene": "nightlife",
+      "title": "御泉足道养生会所 服务价目表", "refs": {"en": "Yuquan Foot Spa & Wellness Club Price List"},
+      "sections": [
+        {"name": "足疗按摩", "refs": {"en": "Foot & Body Massage"},
+         "items": [
+           {"name": "中药泡脚+足底按摩 60分钟", "price": "¥128", "refs": {"en": "Herbal Foot Soak + Reflexology, 60 min"}},
+           {"name": "全身推拿 60分钟", "price": "¥168", "refs": {"en": "Full-Body Tuina Massage, 60 min"}},
+           {"name": "精油开背 45分钟", "price": "¥158", "refs": {"en": "Aromatherapy Back Massage, 45 min"}},
+           {"name": "肩颈调理 30分钟", "price": "¥88", "refs": {"en": "Neck & Shoulder Treatment, 30 min"}},
+           {"name": "泰式按摩 90分钟", "price": "¥268", "refs": {"en": "Thai Massage, 90 min"}}
+         ]},
+        {"name": "特色项目", "refs": {"en": "Specialty Treatments"},
+         "items": [
+           {"name": "拔罐 / 刮痧", "price": "¥68", "refs": {"en": "Cupping / Gua Sha"}},
+           {"name": "艾灸（腰腹）", "price": "¥98", "refs": {"en": "Moxibustion (lower back & abdomen)"}},
+           {"name": "采耳", "price": "¥58", "refs": {"en": "Ear Cleaning"}},
+           {"name": "修脚", "price": "¥48", "refs": {"en": "Pedicure (foot callus care)"}},
+           {"name": "包间费（双人）", "price": "¥50/小时", "refs": {"en": "Private Room (2 guests), ¥50/hour"}}
+         ]}
+      ],
+      "notes": [
+        {"text": "可点钟，加钟按原价计算", "refs": {"en": "Therapists may be requested; extensions charged at the regular rate"}},
+        {"text": "营业时间：12:00—次日2:00", "refs": {"en": "Hours: 12:00 to 2:00 the next day"}}
+      ]
+    }
+  ]
+}

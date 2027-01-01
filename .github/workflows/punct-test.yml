@@ -1,0 +1,31 @@
+name: 补标点模型测试（越南/老挝/泰语识别结果）
+# D-011L J2：识别结果没标点翻译掉分 → 测现成补标点模型（punctuators 包的 47 语模型）把标点补回来的准确度和耗时，
+# 产出补好标点的口语对话数据（mtf 格式），再拿去翻译比分。推送 tests/punct/run.txt 触发。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/punct/run.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  punct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [ pcs47, pcs47nfd ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q punctuators pyarrow numpy
+      - name: 取口语对话数据（越/老/泰）
+        run: python3 tests/mt_fleurs/mt_fleurs.py dlg --langs vi,lo,th --out dlg.jsonl
+      - name: 补标点并打分
+        run: |
+          grep -qw "${{ matrix.model }}" tests/punct/run.txt || { echo "run.txt 没点名，跳过"; exit 0; }
+          python3 tests/punct/punct_test.py dlg.jsonl ${{ matrix.model }} out | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'punct-${{ matrix.model }}', path: 'out/', retention-days: 30 }

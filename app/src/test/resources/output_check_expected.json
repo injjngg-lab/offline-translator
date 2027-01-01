@@ -1,0 +1,715 @@
+{
+ "EXPECT": {
+  "zh": [
+   "han"
+  ],
+  "ja": [
+   "han",
+   "kana"
+  ],
+  "ko": [
+   "hangul"
+  ],
+  "th": [
+   "thai"
+  ],
+  "lo": [
+   "lao"
+  ],
+  "hi": [
+   "deva"
+  ],
+  "en": [
+   "latin"
+  ],
+  "vi": [
+   "latin"
+  ],
+  "ms": [
+   "latin"
+  ],
+  "ar": [
+   "arabic"
+  ],
+  "ru": [
+   "cyr"
+  ],
+  "es": [
+   "latin"
+  ],
+  "pt": [
+   "latin"
+  ],
+  "fr": [
+   "latin"
+  ],
+  "de": [
+   "latin"
+  ],
+  "id": [
+   "latin"
+  ],
+  "tl": [
+   "latin"
+  ],
+  "tr": [
+   "latin"
+  ],
+  "it": [
+   "latin"
+  ],
+  "fa": [
+   "arabic"
+  ],
+  "ur": [
+   "arabic"
+  ],
+  "bn": [
+   "beng"
+  ]
+ },
+ "LEN_LIMITS": {
+  "en-zh": [
+   -0.71,
+   1.99
+  ],
+  "zh-en": [
+   -1.4,
+   1.41
+  ],
+  "ja-zh": [
+   -1.3,
+   1.41
+  ],
+  "zh-ja": [
+   -0.77,
+   1.97
+  ],
+  "ko-zh": [
+   -1.17,
+   1.47
+  ],
+  "zh-ko": [
+   -0.81,
+   1.83
+  ],
+  "th-zh": [
+   -0.94,
+   1.63
+  ],
+  "zh-th": [
+   -0.99,
+   1.6
+  ],
+  "vi-zh": [
+   -0.81,
+   1.74
+  ],
+  "zh-vi": [
+   -1.1,
+   1.46
+  ],
+  "lo-zh": [
+   -0.8,
+   1.54
+  ],
+  "zh-lo": [
+   -1.16,
+   1.41
+  ],
+  "hi-zh": [
+   -0.95,
+   1.69
+  ],
+  "zh-hi": [
+   -1.04,
+   1.61
+  ]
+ },
+ "MIN_UNITS": 6,
+ "cases": [
+  {
+   "src": "这条裙子有点紧，有没有宽松一点的？",
+   "out": "សំពត់នេះតឹងបន្តិច មានទេដែលធំទូលាយជាងបន្តិច?",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": "other-script",
+   "units_src": 15.0,
+   "units_out": 0.0,
+   "length": "short",
+   "check": "other-script"
+  },
+  {
+   "src": "呃附近有便利店吗",
+   "out": "ເອ ຢູ່ໃກ້ນີ້ມີร้านขายของจำกัดບໍ?",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": "other-script",
+   "units_src": 8.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "这条裙子有点紧，有没有宽松一点的？",
+   "out": "ສິ້ນນີ້ຄັບໜ້ອຍໜຶ່ງ, ມີທີ່ຫຼວມກວ່ານີ້ບໍ?",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": null,
+   "units_src": 15.0,
+   "units_out": 12.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "淫荡小护士 淫荡图书馆员 淫荡食堂大妈",
+   "out": "淫荡小护士 淫荡图书馆员 淫荡食堂大妈",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": "other-script",
+   "units_src": 17.0,
+   "units_out": 3.0,
+   "length": "short",
+   "check": "other-script"
+  },
+  {
+   "src": "第二个\"我的鸡鸡\"用疑问句语气",
+   "out": "第二個「我的雞雞」是用疑問句的語氣。",
+   "from": "zh",
+   "to": "ja",
+   "wrong_lang": "ja-no-kana",
+   "units_src": 13.0,
+   "units_out": 15.0,
+   "length": null,
+   "check": "ja-no-kana"
+  },
+  {
+   "src": "数学专业学生",
+   "out": "数学専攻学生",
+   "from": "zh",
+   "to": "ja",
+   "wrong_lang": null,
+   "units_src": 6.0,
+   "units_out": 6.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "デリヘルなんて呼ばないでよ。私がいるでしょ。",
+   "out": "请不要叫它“德里ヘル”。我就在这里。",
+   "from": "ja",
+   "to": "zh",
+   "wrong_lang": "zh-has-kana",
+   "units_src": 20.0,
+   "units_out": 14.0,
+   "length": null,
+   "check": "zh-has-kana"
+  },
+  {
+   "src": "Mr. Mikkel, who are you running this land for, Bj Stork?",
+   "out": "米克尔先生 你替谁管这块地 Bj・斯托克？",
+   "from": "en",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 11.0,
+   "units_out": 16.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Là vị hoàng đế tàn ác nhất trong lịch sử nước Anh,",
+   "out": "我心中最想的，",
+   "from": "vi",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 12.0,
+   "units_out": 6.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Là vị hoàng đế tàn ác nhất trong lịch sử nước Anh,",
+   "out": "英格兰有史以来最残暴的皇帝，",
+   "from": "vi",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 12.0,
+   "units_out": 13.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们今天下午三点在公司门口见面吧",
+   "out": "Hẹn gặp nhau ở cổng công ty lúc ba giờ chiều nay nhé",
+   "from": "zh",
+   "to": "vi",
+   "wrong_lang": null,
+   "units_src": 16.0,
+   "units_out": 13.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们今天下午三点在公司门口见面吧",
+   "out": "Let's meet at the company gate at three this afternoon",
+   "from": "zh",
+   "to": "vi",
+   "wrong_lang": "vi-no-marks",
+   "units_src": 16.0,
+   "units_out": 11.0,
+   "length": null,
+   "check": "vi-no-marks"
+  },
+  {
+   "src": "我们今天下午三点在公司门口见面吧",
+   "out": "Let's meet at the company gate at three this afternoon.",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": null,
+   "units_src": 16.0,
+   "units_out": 11.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们今天下午三点在公司门口见面吧",
+   "out": "Hẹn gặp nhau ở cổng công ty lúc ba giờ chiều nay nhé",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": "en-has-vi",
+   "units_src": 16.0,
+   "units_out": 13.0,
+   "length": null,
+   "check": "en-has-vi"
+  },
+  {
+   "src": "所以SO -2号是在 一架不可思议的过山车上．",
+   "out": "So, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so, so",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": null,
+   "units_src": 17.0,
+   "units_out": 22.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Every single day in China, 8,000 of these group live stream rooms go live.",
+   "out": "在中国，每天都有8,000个这样的团播直播间开播。",
+   "from": "en",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 13.0,
+   "units_out": 18.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Every single day in China, 8,000 of these group live stream rooms go live.",
+   "out": "每天。",
+   "from": "en",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 13.0,
+   "units_out": 2.0,
+   "length": "short",
+   "check": "short"
+  },
+  {
+   "src": "I bought a new iPhone at the Apple Store yesterday.",
+   "out": "我昨天在 Apple Store 买了一部新 iPhone。",
+   "from": "en",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 10.0,
+   "units_out": 12.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "오늘 날씨가 정말 좋네요",
+   "from": "zh",
+   "to": "ko",
+   "wrong_lang": null,
+   "units_src": 6.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "今日はいい天気ですね",
+   "from": "zh",
+   "to": "ko",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "你好",
+   "out": "Hello",
+   "from": "zh",
+   "to": "ar",
+   "wrong_lang": null,
+   "units_src": 2.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "Il fait très beau aujourd'hui, ça te dit d'aller à la plage ?",
+   "from": "zh",
+   "to": "fr",
+   "wrong_lang": null,
+   "units_src": 6.0,
+   "units_out": 14.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "今天天气很好",
+   "from": "zh",
+   "to": "de",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Entschuldigung, wo ist bitte die Toilette?",
+   "from": "zh",
+   "to": "de",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 6.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Perdone, ¿dónde está el baño?",
+   "from": "zh",
+   "to": "es",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们明天早上八点出发",
+   "out": "我们明天早上八点出发",
+   "from": "zh",
+   "to": "pt",
+   "wrong_lang": "other-script",
+   "units_src": 10.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "Où sont les toilettes, s'il vous plaît ?",
+   "out": "请问洗手间在哪里？",
+   "from": "fr",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 8.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Permisi, toilet di mana ya?",
+   "from": "zh",
+   "to": "id",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "今天天气很好",
+   "from": "zh",
+   "to": "id",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Excuse me po, nasaan ang CR?",
+   "from": "zh",
+   "to": "tl",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 6.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们明天早上八点出发",
+   "out": "我们明天早上八点出发",
+   "from": "zh",
+   "to": "tl",
+   "wrong_lang": "other-script",
+   "units_src": 10.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "Magkano ito?",
+   "out": "这个多少钱？",
+   "from": "tl",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 2.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "Berapa harganya?",
+   "out": "Berapa harganya?",
+   "from": "id",
+   "to": "zh",
+   "wrong_lang": "all-latin",
+   "units_src": 2.0,
+   "units_out": 2.0,
+   "length": null,
+   "check": "all-latin"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Affedersiniz, tuvalet nerede?",
+   "from": "zh",
+   "to": "tr",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 3.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "Bugün hava çok güzel, değil mi? Şehir merkezine gidelim.",
+   "from": "zh",
+   "to": "tr",
+   "wrong_lang": null,
+   "units_src": 6.0,
+   "units_out": 9.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "今天天气很好",
+   "from": "zh",
+   "to": "it",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 1.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "Scusi, dov'è il bagno?",
+   "from": "zh",
+   "to": "it",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "ببخشید، دستشویی کجاست؟",
+   "from": "zh",
+   "to": "fa",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 0.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "我们明天早上八点出发",
+   "out": "我们明天早上八点出发",
+   "from": "zh",
+   "to": "fa",
+   "wrong_lang": "other-script",
+   "units_src": 10.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "معاف کیجیے، بیت الخلا کہاں ہے؟",
+   "from": "zh",
+   "to": "ur",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 0.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "Today the weather is very nice, let us go out.",
+   "from": "zh",
+   "to": "ur",
+   "wrong_lang": "all-latin",
+   "units_src": 6.0,
+   "units_out": 10.0,
+   "length": null,
+   "check": "all-latin"
+  },
+  {
+   "src": "请问洗手间在哪里？",
+   "out": "মাফ করবেন, বাথরুমটা কোথায়?",
+   "from": "zh",
+   "to": "bn",
+   "wrong_lang": null,
+   "units_src": 8.0,
+   "units_out": 7.333333333333333,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "今天天气很好",
+   "out": "आज मौसम बहुत अच्छा है, चलो बाहर चलते हैं।",
+   "from": "zh",
+   "to": "bn",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 10.666666666666666,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "Bu ne kadar?",
+   "out": "这个多少钱？",
+   "from": "tr",
+   "to": "zh",
+   "wrong_lang": null,
+   "units_src": 3.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "এটার দাম কত?",
+   "out": "এটার দাম কত?",
+   "from": "bn",
+   "to": "zh",
+   "wrong_lang": "other-script",
+   "units_src": 3.0,
+   "units_out": 0.0,
+   "length": null,
+   "check": "other-script"
+  },
+  {
+   "src": "请问几点有空位？",
+   "out": "What time is there空 space?",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": "cjk-leak",
+   "units_src": 7.0,
+   "units_out": 5.0,
+   "length": null,
+   "check": "cjk-leak"
+  },
+  {
+   "src": "几点有空位",
+   "out": "What time do you have a table available?",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": null,
+   "units_src": 5.0,
+   "units_out": 8.0,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "他能帮波斯卡加速把钱转移给我",
+   "out": "Anh ấy có thể giúp波斯卡 tăng tốc việc chuyển tiền cho tôi.",
+   "from": "zh",
+   "to": "vi",
+   "wrong_lang": "cjk-leak",
+   "units_src": 14.0,
+   "units_out": 12.0,
+   "length": null,
+   "check": "cjk-leak"
+  },
+  {
+   "src": "C罗真的很厉害。",
+   "out": "C罗 is really amazing.",
+   "from": "zh",
+   "to": "en",
+   "wrong_lang": "cjk-leak",
+   "units_src": 7.0,
+   "units_out": 4.0,
+   "length": null,
+   "check": "cjk-leak"
+  },
+  {
+   "src": "泼水节期间预计有十多万游客来琅勃拉邦，酒店大部分都满了。",
+   "out": "ລະຫວ່າງງານບຸນພົ່ນນ້ຳ ຄາດວ່າຈະມີນັກທ່ອງທ່ຽວຫຼາຍກວ່າໜຶ່ງແສນຄົນມາທີ່ນະຄອນຫຼວງ琅勃拉邦, ແລະໂຮງແຮມສ່ວນໃຫຍ່ແມ່ນເຕັມໝົດ.",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": "lo-has-han",
+   "units_src": 26.0,
+   "units_out": 33.666666666666664,
+   "length": null,
+   "check": "lo-has-han"
+  },
+  {
+   "src": "我明天早上八点来取车。",
+   "out": "ຂ້ອຍຈະມາເອົາລົດໃນມື້ອື່ນເວລາ 8 โมงเช้า",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": null,
+   "units_src": 10.0,
+   "units_out": 11.666666666666666,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "这个“福”字是什么意思？",
+   "out": "ຕົວໜັງສື “福” ນີ້ໝາຍຄວາມວ່າແນວໃດ?",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": null,
+   "units_src": 9.0,
+   "units_out": 8.666666666666666,
+   "length": null,
+   "check": null
+  },
+  {
+   "src": "修好了多少钱？",
+   "out": "修好了多少錢？",
+   "from": "zh",
+   "to": "lo",
+   "wrong_lang": "other-script",
+   "units_src": 6.0,
+   "units_out": 0.0,
+   "length": "short",
+   "check": "other-script"
+  }
+ ]
+}

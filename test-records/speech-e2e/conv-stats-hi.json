@@ -1,0 +1,29 @@
+{
+ "lang": "hi",
+ "total": 600,
+ "hours": 0.85,
+ "voices": 0,
+ "voice_genders": {},
+ "errors": {},
+ "corpora": {
+  "conv_hindi": {
+   "n": 600,
+   "minutes": 50.8,
+   "styles": {
+    "conversational": 600
+   },
+   "speakers": 2,
+   "genders": {
+    "female": 426,
+    "male": 174
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "conv_hindi": "equal-ai/conversational_hindi — 印地语客服/调查电话两人对话（按通话顺序取连续句）"
+ }
+}

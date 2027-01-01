@@ -1,0 +1,92 @@
+{
+ "cases": [
+  {
+   "prev": "We got there late. It was easy to look at the menu.",
+   "cur": "And pick the cheapest dish. Then we left.",
+   "last": "It was easy to look at the menu.",
+   "head": "And pick the cheapest dish.",
+   "rest": "Then we left.",
+   "joined": "It was easy to look at the menu and pick the cheapest dish.",
+   "prev_out": "看菜单很容易。",
+   "spliced": "看菜单、挑最便宜的菜很容易。然后我们就走了。",
+   "trimmed": null
+  },
+  {
+   "prev": "The town is quiet, and the size of it is just...",
+   "cur": "Amazing. Every day thousands of people visit.",
+   "last": "The town is quiet, and the size of it is just...",
+   "head": "Amazing. Every day thousands of people visit.",
+   "rest": "",
+   "joined": "The town is quiet, and the size of it is just amazing. Every day thousands of people visit.",
+   "prev_out": "这个小镇很安静,它的规模简直......",
+   "spliced": "这个小镇很安静,它的规模之大简直令人惊叹。每天都有成千上万的人来参观。",
+   "trimmed": "它的规模之大简直令人惊叹。每天都有成千上万的人来参观。"
+  },
+  {
+   "prev": "She left the job, but not because of the long hours.",
+   "cur": "She left because her boss kept pushing her.",
+   "last": "She left the job, but not because of the long hours.",
+   "head": "She left because her boss kept pushing her.",
+   "rest": "",
+   "joined": "She left the job, but not because of the long hours she left because her boss kept pushing her.",
+   "prev_out": "她辞职了,但并不是因为工作时间长。",
+   "spliced": "她辞职了,但并不是因为工作时间长,而是因为老板一直逼她。",
+   "trimmed": "而是因为老板一直逼她。"
+  },
+  {
+   "prev": "It's a big one.",
+   "cur": "So that is our plan for today.",
+   "last": "It's a big one.",
+   "head": "So that is our plan for today.",
+   "rest": "",
+   "joined": "It's a big one so that is our plan for today.",
+   "prev_out": "这是个大的。",
+   "spliced": "没错,这确实是个大计划,也就是我们今天的计划。",
+   "trimmed": null
+  },
+  {
+   "prev": "Yeah.",
+   "cur": "At five in the morning.",
+   "last": "Yeah.",
+   "head": "At five in the morning.",
+   "rest": "",
+   "joined": "Yeah at five in the morning.",
+   "prev_out": "是的。",
+   "spliced": "是的,在早上五点。",
+   "trimmed": "在早上五点。"
+  },
+  {
+   "prev": "He told a story about a man named Leo.",
+   "cur": "Because he isn't a young dancer. He is a teacher.",
+   "last": "He told a story about a man named Leo.",
+   "head": "Because he isn't a young dancer.",
+   "rest": "He is a teacher.",
+   "joined": "He told a story about a man named Leo because he isn't a young dancer.",
+   "prev_out": "他讲了一个名叫Leo的男人的故事。",
+   "spliced": "他讲了一个名叫Leo的男人的故事,因为他并不是年轻的舞者。他是一名老师。",
+   "trimmed": "因为他并不是年轻的舞者。他是一名老师。"
+  },
+  {
+   "prev": "I think so.",
+   "cur": "I'm going home now.",
+   "last": "I think so.",
+   "head": "I'm going home now.",
+   "rest": "",
+   "joined": "I think so I'm going home now.",
+   "prev_out": "我想是的。",
+   "spliced": "我想是的,我现在要回家了。",
+   "trimmed": "我现在要回家了。"
+  },
+  {
+   "prev": "The NBA season",
+   "cur": "NBA fans love it.",
+   "last": "The NBA season",
+   "head": "NBA fans love it.",
+   "rest": "",
+   "joined": "The NBA season NBA fans love it.",
+   "prev_out": "NBA赛季",
+   "spliced": "NBA赛季的球迷们都很喜欢。",
+   "trimmed": null
+  }
+ ]
+}

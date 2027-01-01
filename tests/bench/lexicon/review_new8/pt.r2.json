@@ -1,0 +1,15 @@
+{
+ "term": [
+  "fodendo",
+  "cona"
+ ],
+ "ctx": [],
+ "drop": {},
+ "blockers": [],
+ "notes": {
+  "fodendo": "Nem fodendo!=门都没有、Você está me fodendo?=你耍我？、fodendo 作强调词，多数是骂街不是性",
+  "cona": "葡萄牙口语 cona 常作骂人/感叹（Quê que fizeste, cona?），按骂人 term",
+  "boceta": "'Com a Pandora foi a boceta' 是潘多拉盒子，第一轮 blocker 只挡了 'boceta de pandora' 连写，倒装句漏了，次数少暂不改",
+  "(两处证据)": "posição ajoelhada、provocadora、atiçar、no cio、sedutora sensual 被凑成两处证据，建议 no cio/cio 设 ctx"
+ }
+}

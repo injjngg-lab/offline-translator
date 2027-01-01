@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Traductor sin conexión</string>
+    <string name="widget_description">Toca para conversar, escribir y traducir o abrir frases</string>
+    <string name="tile_label">Traducir conversación</string>
+    <string name="process_text_label">Traducir sin conexión</string>
+    <string name="shortcut_listen">Conversar</string>
+    <string name="shortcut_listen_long">Abrir y empezar a escuchar</string>
+    <string name="shortcut_type">Escribir</string>
+    <string name="shortcut_type_long">Escribe o pega texto a traducir</string>
+    <string name="shortcut_phrases">Frases</string>
+    <string name="shortcut_phrases_long">Abrir frases guardadas</string>
+    <string name="widget_listen">Conversar</string>
+    <string name="widget_type">Escribir</string>
+    <string name="share_av_label">Traducir audio/video</string>
+</resources>

@@ -1,0 +1,156 @@
+name: 大规模翻译评测（R53 G-mtscale）
+# D-022：tests/mt_big 全部测试句（14 个方向 × 成人/普通），按 App 规则翻，逐条留档、按方向出报告（tests/mt_big/run_eval.py）。
+on:
+  push:
+    branches: [ claude/project-thread-1ma9h8 ]
+    paths: [ 'tests/mt_big/run.txt', '.github/workflows/mt-big-eval.yml' ]
+  workflow_dispatch:
+permissions: { contents: write, actions: read }
+concurrency: { group: mt-big-eval, cancel-in-progress: true }   # 同时只跑一个；改工作流/run.txt 时顶掉排队的旧任务（云端任务位紧）
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      tag: ${{ steps.m.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          kv = dict(l.split("=", 1) for l in open("tests/mt_big/run.txt", encoding="utf-8").read().splitlines() if "=" in l and not l.startswith("#"))
+          inc = []
+          for m in kv["models"].split():
+              n = {"hy18": int(kv.get("shards", "20")), **{q: int(kv.get("shards", "20")) for q in ("hy18q40", "hy18q40x", "hy18q40i", "hy18q40ix")}, "hy7bh": int(kv.get("shards7", "20")), "milmmt": int(kv.get("shards", "20"))}.get(m, int(kv.get("shards_vnx", "4")))
+              inc += [{"model": m, "shard": f"{i}/{n}"} for i in range(1, n + 1)]
+          print("matrix=" + json.dumps({"include": inc}))
+          print("tag=" + kv.get("tag", "r"))
+          PY
+  quant:
+    # 12-31 排查 Q4_0 亲密句变差：从官方 Q8_0 一次转好几种 Q4_0 变体，各分片下载用（不用每片自己转）
+    #   hy18q40 = 直接转（App 现用）；x = 输出层/词表嵌入留 Q8_0；i = 用校准语料（imatrix，评测固定子集排除）挑要紧权重；ix = 两样都加
+    needs: plan
+    if: contains(needs.plan.outputs.matrix, 'hy18q40')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: 前几次已转好的变体（3 天内）直接拿来用
+        id: reuse
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          A=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=hyq-models&per_page=5" --jq '[.artifacts[]|select(.expired==false)][0].id // empty')
+          if [ -n "$A" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$A/zip" > q.zip && mkdir -p qm && unzip -q q.zip -d qm && rm q.zip && ls -l qm && echo hit=1 >> "$GITHUB_OUTPUT"; fi
+      - name: 编译 llama-quantize / llama-imatrix（App 同一份 llama.cpp）
+        if: steps.reuse.outputs.hit != '1'
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S app/src/main/cpp/llama.cpp -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_COMMON=ON \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF > /dev/null
+          cmake --build build-q -j$(nproc) --target llama-quantize llama-imatrix > /dev/null
+      - name: 转各变体
+        if: steps.reuse.outputs.hit != '1'
+        run: |
+          Q=build-q/bin; export LD_LIBRARY_PATH=$Q; mkdir -p qm
+          gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_0.gguf -O qm/hy18q40.gguf
+          curl -fsSL --retry 5 -o src.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf
+          if echo "$M" | grep -qE 'hy18q40i'; then
+            python3 tests/mt_big/imatrix_calib.py calib.txt 120
+            $Q/llama-imatrix -m src.gguf -f calib.txt -o imatrix.dat -c 512 --chunks 160 -t $(nproc) 2>&1 | tail -4
+          fi
+          X="--output-tensor-type q8_0 --token-embedding-type q8_0"
+          echo "$M" | grep -q '"hy18q40x"' && $Q/llama-quantize --allow-requantize $X src.gguf qm/hy18q40x.gguf Q4_0 $(nproc) | tail -1
+          echo "$M" | grep -q '"hy18q40i"' && $Q/llama-quantize --allow-requantize --imatrix imatrix.dat src.gguf qm/hy18q40i.gguf Q4_0 $(nproc) | tail -1
+          echo "$M" | grep -q '"hy18q40ix"' && $Q/llama-quantize --allow-requantize --imatrix imatrix.dat $X src.gguf qm/hy18q40ix.gguf Q4_0 $(nproc) | tail -1
+          ls -l qm
+        env: { GH_TOKEN: '${{ github.token }}', M: '${{ needs.plan.outputs.matrix }}' }
+      - uses: actions/upload-artifact@v4
+        with: { name: hyq-models, path: qm/, retention-days: 3, compression-level: 0 }
+  run:
+    needs: [ plan, quant ]
+    if: always() && needs.plan.result == 'success' && needs.quant.result != 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          case "${{ matrix.model }}" in
+            hy*|milmmt) cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+                 cmake --build build-host -j$(nproc) --target mt_cli > /dev/null ;;
+            vnx*) cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
+                  cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null ;;
+          esac
+      - uses: actions/download-artifact@v4
+        if: startsWith(matrix.model, 'hy18q40')
+        with: { name: hyq-models, path: qm }
+      - name: 下载模型
+        run: |
+          if [ -f "qm/${{ matrix.model }}.gguf" ]; then mv "qm/${{ matrix.model }}.gguf" model.gguf; rm -rf qm; fi
+          [ -f model.gguf ] || case "${{ matrix.model }}" in
+            hy18) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            hy7bh) H=https://huggingface.co; REPO=kalle07/Hy-MT3-7B-heresy-ara-GGUF   # R36 去审查版，App 高质量档同款
+                   F=$(curl -fsSL $H/api/models/$REPO | python3 -c "import sys,json;fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if 'q4_k_m' in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')];print(sorted(fs,key=len)[0])")
+                   echo "$REPO/$F"; curl -fsSL --retry 5 -o model.gguf "$H/$REPO/resolve/main/$F" ;;
+            milmmt) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf ;;
+            vnxft) gh release download model-mirror -R ${{ github.repository }} -p VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf -O model.gguf ;;
+            vnxbase|vnxlex) curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
+                       https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf ;;
+          esac
+          ls -lh model.gguf
+      - name: 翻译
+        run: |
+          kv() { grep "^$1=" tests/mt_big/run.txt | cut -d= -f2-; }
+          args="--shard ${{ matrix.shard }} --subset $(kv subset) --threads $(nproc)"
+          [ -n "$(kv dirs)" ] && args="$args --dirs $(kv dirs)"
+          pk=$(kv pick_${{ matrix.model }}); [ -z "$pk" ] && pk=$(kv pick)   # 每个模型可单独指定 pick_<模型>
+          [ -n "$pk" ] && args="$args --pick $pk"
+          s=$(echo "${{ matrix.shard }}" | tr / _)
+          case "${{ matrix.model }}" in
+            milmmt) python3 tests/mt_big/run_eval.py run milmmt build-host/mt_cli model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
+            hy*) python3 tests/mt_big/run_eval.py run hy build-host/mt_cli model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
+            vnx*) CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1)
+                  [ "${{ matrix.model }}" = vnxlex ] && args="$args --names"   # D-006E：原版快模型 + 专名词表（App 英↔中快模型路子）
+                  python3 tests/mt_big/run_eval.py run vnx "$CLI" model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
+          esac
+      - name: COMET（run.txt comet=1 时；字幕普通句 chrF 偏差大，看意思）
+        run: |
+          if grep -q '^comet=1' tests/mt_big/run.txt; then
+            pip install -q numpy "setuptools<70" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+            python3 tests/mt_big/run_eval.py comet out-*.jsonl
+          fi
+      - uses: actions/upload-artifact@v4
+        with: { name: "mtbig-${{ matrix.model }}-${{ strategy.job-index }}", path: "out-*.jsonl" }
+  report:
+    needs: [ plan, run ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "mtbig-*", merge-multiple: true, path: res }
+      - name: 报告
+        run: |
+          ls res | head -50
+          args=""
+          for m in $(grep '^models=' tests/mt_big/run.txt | cut -d= -f2-); do args="$args $m=res/out-$m-*.jsonl"; done
+          python3 tests/mt_big/run_eval.py report "report-mtbig-${{ needs.plan.outputs.tag }}.md" $args
+          cat "report-mtbig-${{ needs.plan.outputs.tag }}.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: "mtbig-report-${{ needs.plan.outputs.tag }}", path: "report-mtbig-*" }
+      - name: 报告存进 release mt-big（sync_records.py 会收进 test-records/，用户 12-17：所有测试记录都进 GitHub）
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          REL=mt-big
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || gh release create $REL -R ${{ github.repository }} --prerelease --title "大规模翻译评测报告" --notes "tests/mt_big 逐方向报告与逐条结果（R53 G-mtscale）" || true
+          for i in 1 2 3; do gh release upload $REL report-mtbig-*.md report-mtbig-*.jsonl -R ${{ github.repository }} --clobber && break; sleep 10; done

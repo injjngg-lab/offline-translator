@@ -1,0 +1,2902 @@
+ui	LangUi(tapToSpeak=बोलने के लिए टैप करें, listening=सुन रहा है…, tapToFinish=रिकॉर्डिंग हो रही है… खत्म करने के लिए फिर से टैप करें, tapToFinishShort=खत्म करने के लिए टैप करें, tapToStartAuto=ऑटो अनुवाद शुरू करने के लिए एक बार टैप करें, speakingLabel=बोल रहा है…, speakingInterrupt=बोल रहा है · रोककर बोलने के लिए टैप करें, speakingInterruptShort=रोकने के लिए टैप करें, emptyHintManual=नीचे दिया बटन दबाए रखकर हिंदी में बोलें, छोड़ते ही अनुवाद होगा\nसामने वाले की बात यहाँ हिंदी में दिखेगी, holdToSpeak=दबाकर बोलें, releaseToFinish=सुन रहा है · खत्म करने के लिए छोड़ें, emptyHintAuto=शुरू करने के बाद बस हिंदी में बोलें\nसामने वाले की बात यहाँ हिंदी में दिखेगी, flipNote=ऊपर का आधा हिस्सा उल्टा दिखाया गया है ताकि सामने बैठा व्यक्ति पढ़ सके, unclearHint=माफ़ कीजिए, ठीक से सुनाई नहीं दिया। कृपया फिर से बोलें।, failedHint=इसका अनुवाद नहीं हो सका। कृपया फिर से कोशिश करें।, replayLabel=फिर से सुनें, copyLabel=कॉपी करें, copiedLabel=कॉपी हो गया, closeLabel=बंद करें, tapToReplayHint=दोबारा सुनने के लिए टेक्स्ट पर टैप करें)
+rtl	false
+pauseSeconds	0.8
+ttsLangCode	hi
+senseVoiceLang	auto
+isSenseVoice	false
+autoDetectWith	zh,en,ja,vi,th,ko,lo,ms,ar,ru,es,pt,fr,de,id,tl,tr,it,fa,bn,ur
+asr.STANDARD	asr-hi-indicconf
+asr.STANDARD.usableAll	asr-hi-indicconf
+asr.STANDARD.usableNone	asr-hi-indicconf
+asr.STANDARD.noisy	null
+keep.STANDARD	asr-hi-indicconf,asr-lid-whisper-base
+download.STANDARD	asr-hi-indicconf,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt,mt-lo,ocr-det-v6s,ocr-rec-hi,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.HIGH	asr-hi-indicconf
+asr.HIGH.usableAll	asr-hi-indicconf
+asr.HIGH.usableNone	asr-hi-indicconf
+asr.HIGH.noisy	null
+keep.HIGH	asr-hi-indicconf,asr-lid-whisper-base
+download.HIGH	asr-hi-indicconf,asr-lid-whisper-base,asr-sensevoice,asr-zh-xiaomi,mt-7b,mt-lo,ocr-det-v6s,ocr-rec-hi,ocr-rec-v6,tts-supertonic,tts-zh-xiaoya,turn-zh,vad
+asr.quiet	null
+asr.draft	asr-hi-indicconf
+tts	tts-supertonic
+0.in	आप आप एक वफादार कर्मचारी किया गया है घंटे और का एक बहुत में डाल दिया, तो बजाय एक जांच का मैं उन्हें यह नकद में जारी था.
+0.cleanup	=
+0.dropForeign	=
+0.spokenNumbers	=
+0.afterAsr	=
+0.beforeMt	=
+0.afterMt	=
+0.zhOut	=
+0.ttsText	=
+1.in	उसके नीचे बहुत बाल हैं चाटते वक़्त मुँह में आ जाते हैं
+1.cleanup	=
+1.dropForeign	=
+1.spokenNumbers	=
+1.afterAsr	=
+1.beforeMt	=
+1.afterMt	=
+1.zhOut	=
+1.ttsText	=
+2.in	वह है जहां , मुझे पता नहीं है.
+2.cleanup	=
+2.dropForeign	=
+2.spokenNumbers	=
+2.afterAsr	=
+2.beforeMt	=
+2.afterMt	=
+2.zhOut	=
+2.ttsText	=
+3.in	शुरू करते हैं।
+3.cleanup	=
+3.dropForeign	=
+3.spokenNumbers	=
+3.afterAsr	=
+3.beforeMt	=
+3.afterMt	=
+3.zhOut	=
+3.ttsText	=
+4.in	मैं हर रात आप देखा करती थी.
+4.cleanup	=
+4.dropForeign	=
+4.spokenNumbers	=
+4.afterAsr	=
+4.beforeMt	=
+4.afterMt	=
+4.zhOut	=
+4.ttsText	=
+5.in	ऑर्गैज़्म के वक़्त मेरा थोड़ा पेशाब निकल जाता है, बुरा मत मानना।
+5.cleanup	=
+5.dropForeign	=
+5.spokenNumbers	=
+5.afterAsr	=
+5.beforeMt	=
+5.afterMt	=
+5.zhOut	=
+5.ttsText	=
+6.in	A: वीडियो ऑन करो। B: बाल बिखरे हैं। A: वही तो देखना है।
+6.cleanup	=
+6.dropForeign	=
+6.spokenNumbers	=
+6.afterAsr	=
+6.beforeMt	=
+6.afterMt	=
+6.zhOut	=
+6.ttsText	=
+7.in	तुम्हारी दाढ़ी मेरी जाँघ के अंदर चुभती है, गुदगुदी में भागने का भी मन होता है और चाहिए भी।
+7.cleanup	=
+7.dropForeign	=
+7.spokenNumbers	=
+7.afterAsr	=
+7.beforeMt	=
+7.afterMt	=
+7.zhOut	=
+7.ttsText	=
+8.in	मेरी आँखों में देखो, आँखें बंद मत करो, देखते हुए झड़ो।
+8.cleanup	=
+8.dropForeign	=
+8.spokenNumbers	=
+8.afterAsr	=
+8.beforeMt	=
+8.afterMt	=
+8.zhOut	=
+8.ttsText	=
+9.in	भागो और छुप जाओ!
+9.cleanup	=
+9.dropForeign	=
+9.spokenNumbers	=
+9.afterAsr	=
+9.beforeMt	=
+9.afterMt	=
+9.zhOut	=
+9.ttsText	=
+10.in	वहाँ! नहीं, वहाँ घुसाओ. इस तरह खुले हाथ रखो.
+10.cleanup	=
+10.dropForeign	=
+10.spokenNumbers	=
+10.afterAsr	=
+10.beforeMt	=
+10.afterMt	=
+10.zhOut	=
+10.ttsText	=
+11.in	अरे वो तो चिल्लाती बहुत है, पड़ोसी दीवार ठोकने लगते हैं।
+11.cleanup	=
+11.dropForeign	=
+11.spokenNumbers	=
+11.afterAsr	=
+11.beforeMt	=
+11.afterMt	=
+11.zhOut	=
+11.ttsText	=
+12.in	मैंइसवकीलपाया
+12.cleanup	=
+12.dropForeign	=
+12.spokenNumbers	=
+12.afterAsr	=
+12.beforeMt	=
+12.afterMt	=
+12.zhOut	=
+12.ttsText	=
+13.in	बबल बाथ में तुम्हारा हाथ पानी के अंदर कहाँ है, किसी को नहीं दिखेगा।
+13.cleanup	=
+13.dropForeign	=
+13.spokenNumbers	=
+13.afterAsr	=
+13.beforeMt	=
+13.afterMt	=
+13.zhOut	=
+13.ttsText	=
+14.in	आज रात तुम खेत जोतो, बीज मैं डालूँगी
+14.cleanup	=
+14.dropForeign	=
+14.spokenNumbers	=
+14.afterAsr	=
+14.beforeMt	=
+14.afterMt	=
+14.zhOut	=
+14.ttsText	=
+15.in	ऊपर आकर बैठो
+15.cleanup	=
+15.dropForeign	=
+15.spokenNumbers	=
+15.afterAsr	=
+15.beforeMt	=
+15.afterMt	=
+15.zhOut	=
+15.ttsText	=
+16.in	जो किसी बच्चे ने 40 साल पहले छुपाया था
+16.cleanup	=
+16.dropForeign	=
+16.spokenNumbers	=
+16.afterAsr	=
+16.beforeMt	=
+16.afterMt	=
+16.zhOut	=
+16.ttsText	जो किसी बच्चे ने चालीस साल पहले छुपाया था
+17.in	ठीक है, मैं इज़्ज़त करता हूँ, फिर कभी नहीं कहूँगा।
+17.cleanup	=
+17.dropForeign	=
+17.spokenNumbers	=
+17.afterAsr	=
+17.beforeMt	=
+17.afterMt	=
+17.zhOut	=
+17.ttsText	=
+18.in	ढूंढ़ो उसे। जाओ !
+18.cleanup	=
+18.dropForeign	=
+18.spokenNumbers	=
+18.afterAsr	=
+18.beforeMt	=
+18.afterMt	=
+18.zhOut	=
+18.ttsText	=
+19.in	अरे बीच में अगर चुप हो जाऊँ तो रुक के पूछ लेना ठीक हूँ या नहीं
+19.cleanup	=
+19.dropForeign	=
+19.spokenNumbers	=
+19.afterAsr	=
+19.beforeMt	=
+19.afterMt	=
+19.zhOut	=
+19.ttsText	=
+20.in	वो तुम्हें बताना था मेरे पीरियड्स तीन दिन लेट हैं मैं थोड़ा घबरा रही हूँ शाम को ऑफ़िस से लौटते हुए प्रेग्नेंसी टेस्ट किट ले आना
+20.cleanup	=
+20.dropForeign	=
+20.spokenNumbers	=
+20.afterAsr	=
+20.beforeMt	=
+20.afterMt	=
+20.zhOut	=
+20.ttsText	=
+21.in	अरे, यह कैसे हो रहा है? बस एक सीट है. मैं आप के साथ ठीक हो जाएगा.
+21.cleanup	=
+21.dropForeign	=
+21.spokenNumbers	=
+21.afterAsr	=
+21.beforeMt	=
+21.afterMt	=
+21.zhOut	=
+21.ttsText	=
+22.in	वो तो बस एक रात वाला टाइप है।
+22.cleanup	=
+22.dropForeign	=
+22.spokenNumbers	=
+22.afterAsr	=
+22.beforeMt	=
+22.afterMt	=
+22.zhOut	=
+22.ttsText	=
+23.in	वो, वो असल में, पहली बार है, हम्म, किसी औरत के साथ।
+23.cleanup	=
+23.dropForeign	=
+23.spokenNumbers	=
+23.afterAsr	=
+23.beforeMt	=
+23.afterMt	=
+23.zhOut	=
+23.ttsText	=
+24.in	तुम सैम से ऐसे बात करते हो?
+24.cleanup	=
+24.dropForeign	=
+24.spokenNumbers	=
+24.afterAsr	=
+24.beforeMt	=
+24.afterMt	=
+24.zhOut	=
+24.ttsText	=
+25.in	उफ़्फ़ तेरा "😮" वाला चेहरा याद आ रहा है जब तू झड़ती है
+25.cleanup	=
+25.dropForeign	=
+25.spokenNumbers	=
+25.afterAsr	=
+25.beforeMt	=
+25.afterMt	=
+25.zhOut	=
+25.ttsText	=
+26.in	ड्यूक: आ लक्ष्य. दस झोपड़ी!
+26.cleanup	=
+26.dropForeign	=
+26.spokenNumbers	=
+26.afterAsr	=
+26.beforeMt	=
+26.afterMt	=
+26.zhOut	=
+26.ttsText	=
+27.in	मैं काम पे निकल रहा हूँ। चाबी दरवाज़े के पास है, निकलते हुए दरवाज़ा खींच देना।
+27.cleanup	=
+27.dropForeign	=
+27.spokenNumbers	=
+27.afterAsr	=
+27.beforeMt	=
+27.afterMt	=
+27.zhOut	=
+27.ttsText	=
+28.in	एक और दीजिए।
+28.cleanup	=
+28.dropForeign	=
+28.spokenNumbers	=
+28.afterAsr	=
+28.beforeMt	=
+28.afterMt	=
+28.zhOut	=
+28.ttsText	=
+29.in	सुबह उठकर अगर अजीब लगे तो बता देना मैं बुरा नहीं मानूँगा पर अभी तुम्हें किस करूँ
+29.cleanup	=
+29.dropForeign	=
+29.spokenNumbers	=
+29.afterAsr	=
+29.beforeMt	=
+29.afterMt	=
+29.zhOut	=
+29.ttsText	=
+30.in	सच में जानबूझकर नहीं किया बहुत एक्साइटेड थी काटकर ख़ून निकाल दिया सॉरी
+30.cleanup	=
+30.dropForeign	=
+30.spokenNumbers	=
+30.afterAsr	=
+30.beforeMt	=
+30.afterMt	=
+30.zhOut	=
+30.ttsText	=
+31.in	जब तक तुमने मेरे लिए खिड़कियां बेचनी शुरू नहीं कीं...
+31.cleanup	=
+31.dropForeign	=
+31.spokenNumbers	=
+31.afterAsr	=
+31.beforeMt	=
+31.afterMt	=
+31.zhOut	=
+31.ttsText	=
+32.in	बस, मैं फिर से झड़ने वाली हूँ
+32.cleanup	=
+32.dropForeign	=
+32.spokenNumbers	=
+32.afterAsr	=
+32.beforeMt	=
+32.afterMt	=
+32.zhOut	=
+32.ttsText	=
+33.in	वह विचार, होने के लिए एक बहुत अच्छा बच्चा निकला.
+33.cleanup	=
+33.dropForeign	=
+33.spokenNumbers	=
+33.afterAsr	=
+33.beforeMt	=
+33.afterMt	=
+33.zhOut	=
+33.ttsText	=
+34.in	आप क्या हुआ पता है की जरूरत है.
+34.cleanup	=
+34.dropForeign	=
+34.spokenNumbers	=
+34.afterAsr	=
+34.beforeMt	=
+34.afterMt	=
+34.zhOut	=
+34.ttsText	=
+35.in	मेरा आधा वर्कआउट तुम्हारी वजह से है। तुम बोले थे मेरी कमर पे हाथ रखना अच्छा लगता है। हर स्क्वैट में तुम्हारे हाथ याद आते हैं। लास्ट मंथ कमर तीन सेंटीमीटर घटी। आज रात खुद चेक कर लो।
+35.cleanup	=
+35.dropForeign	=
+35.spokenNumbers	=
+35.afterAsr	=
+35.beforeMt	=
+35.afterMt	=
+35.zhOut	=
+35.ttsText	=
+36.in	हमें सुदृढीकरण की आवश्यकता होगी.
+36.cleanup	=
+36.dropForeign	=
+36.spokenNumbers	=
+36.afterAsr	=
+36.beforeMt	=
+36.afterMt	=
+36.zhOut	=
+36.ttsText	=
+37.in	डॉक्टर बोलीं प्रसव के तीन महीने बाद यौन जीवन फिर शुरू कर सकते हैं।
+37.cleanup	=
+37.dropForeign	=
+37.spokenNumbers	=
+37.afterAsr	=
+37.beforeMt	=
+37.afterMt	=
+37.zhOut	=
+37.ttsText	=
+38.in	ये पोज़िशन तुम्हें अनकम्फ़र्टेबल तो नहीं लग रही?
+38.cleanup	=
+38.dropForeign	=
+38.spokenNumbers	=
+38.afterAsr	=
+38.beforeMt	=
+38.afterMt	=
+38.zhOut	=
+38.ttsText	=
+39.in	मेरी जाँघों के बीच हाथ रखो।
+39.cleanup	=
+39.dropForeign	=
+39.spokenNumbers	=
+39.afterAsr	=
+39.beforeMt	=
+39.afterMt	=
+39.zhOut	=
+39.ttsText	=
+40.in	आज नहीं, पीछे अजीब सा लग रहा है, फिर कभी।
+40.cleanup	=
+40.dropForeign	=
+40.spokenNumbers	=
+40.afterAsr	=
+40.beforeMt	=
+40.afterMt	=
+40.zhOut	=
+40.ttsText	=
+41.in	याद है वो बीच वाली बार? सूरज अभी-अभी डूबा था। आसपास कोई नहीं था। तुमने रेत पर तौलिया बिछाया। हम वैसे ही लेट गए, फिर जो हुआ वो तुम जानते हो।
+41.cleanup	=
+41.dropForeign	=
+41.spokenNumbers	=
+41.afterAsr	=
+41.beforeMt	=
+41.afterMt	=
+41.zhOut	=
+41.ttsText	=
+42.in	मैं पीछे से करना चाहता हूँ। तुम झुक जाओ, पीछे से थोड़ा ऊपर उठो।
+42.cleanup	=
+42.dropForeign	=
+42.spokenNumbers	=
+42.afterAsr	=
+42.beforeMt	=
+42.afterMt	=
+42.zhOut	=
+42.ttsText	=
+43.in	मैं तुम्हें सच कह रहा हूँ।
+43.cleanup	=
+43.dropForeign	=
+43.spokenNumbers	=
+43.afterAsr	=
+43.beforeMt	=
+43.afterMt	=
+43.zhOut	=
+43.ttsText	=
+44.in	लेकिन यह करूँगा. पर सी ome, चलो चलते हैं.
+44.cleanup	=
+44.dropForeign	=
+44.spokenNumbers	=
+44.afterAsr	=
+44.beforeMt	=
+44.afterMt	=
+44.zhOut	=
+44.ttsText	=
+45.in	उस बारे में चिंता न करो। दोस्त, मैं थोड़ा बिज़ी हूं।
+45.cleanup	=
+45.dropForeign	=
+45.spokenNumbers	=
+45.afterAsr	=
+45.beforeMt	=
+45.afterMt	=
+45.zhOut	=
+45.ttsText	=
+46.in	हम situationship में हैं या कुछ सीरियस? क्लियर करो।
+46.cleanup	=
+46.dropForeign	=
+46.spokenNumbers	=
+46.afterAsr	=
+46.beforeMt	=
+46.afterMt	=
+46.zhOut	=
+46.ttsText	=
+47.in	कल रात कंडोम फट गया था, अब ले लूँ तो काम करेगी ना?
+47.cleanup	=
+47.dropForeign	=
+47.spokenNumbers	=
+47.afterAsr	=
+47.beforeMt	=
+47.afterMt	=
+47.zhOut	=
+47.ttsText	=
+48.in	तेरा पूरा मुँह में नहीं आता, बहुत मोटा है।
+48.cleanup	=
+48.dropForeign	=
+48.spokenNumbers	=
+48.afterAsr	=
+48.beforeMt	=
+48.afterMt	=
+48.zhOut	=
+48.ttsText	=
+49.in	दूसरी कार में .
+49.cleanup	=
+49.dropForeign	=
+49.spokenNumbers	=
+49.afterAsr	=
+49.beforeMt	=
+49.afterMt	=
+49.zhOut	=
+49.ttsText	=
+50.in	लेकिन कोई भी हमें राजद्रोह के रूप में रखती हूँ.
+50.cleanup	=
+50.dropForeign	=
+50.spokenNumbers	=
+50.afterAsr	=
+50.beforeMt	=
+50.afterMt	=
+50.zhOut	=
+50.ttsText	=
+51.in	वहाँ हाथ मत लगाओ, और जगह चलेगा
+51.cleanup	=
+51.dropForeign	=
+51.spokenNumbers	=
+51.afterAsr	=
+51.beforeMt	=
+51.afterMt	=
+51.zhOut	=
+51.ttsText	=
+52.in	नहाने के बाद तुम्हें बॉडी लोशन लगाऊँगा, एड़ी से ऊपर की तरफ़।
+52.cleanup	=
+52.dropForeign	=
+52.spokenNumbers	=
+52.afterAsr	=
+52.beforeMt	=
+52.afterMt	=
+52.zhOut	=
+52.ttsText	=
+53.in	फ़ेदर लाया हूँ, पैर के तलवे से शुरू करके ऊपर तक फेरूँगा।
+53.cleanup	=
+53.dropForeign	=
+53.spokenNumbers	=
+53.afterAsr	=
+53.beforeMt	=
+53.afterMt	=
+53.zhOut	=
+53.ttsText	=
+54.in	वो लड़का पार्टी में तुम्हें बार-बार छू क्यों रहा था? और तुम हँस रही थी।
+54.cleanup	=
+54.dropForeign	=
+54.spokenNumbers	=
+54.afterAsr	=
+54.beforeMt	=
+54.afterMt	=
+54.zhOut	=
+54.ttsText	=
+55.in	तबरीज़ का लक्ष्य।
+55.cleanup	=
+55.dropForeign	=
+55.spokenNumbers	=
+55.afterAsr	=
+55.beforeMt	=
+55.afterMt	=
+55.zhOut	=
+55.ttsText	=
+56.in	जिम के बाद सब दर्द कर रहा है, तुमसे मसाज चाहिए। करते-करते हाथ शरारत करें तो मैं मना नहीं करूँगी। सीरियसली, कब आओगे?
+56.cleanup	=
+56.dropForeign	=
+56.spokenNumbers	=
+56.afterAsr	=
+56.beforeMt	=
+56.afterMt	=
+56.zhOut	=
+56.ttsText	=
+57.in	बेहतर होगा जाकर उसे बताओ कि और भी परेशानियां उभरने वाली हैं.
+57.cleanup	=
+57.dropForeign	=
+57.spokenNumbers	=
+57.afterAsr	=
+57.beforeMt	=
+57.afterMt	=
+57.zhOut	=
+57.ttsText	=
+58.in	ऐसे बुद्धू जैसे हँस रही हूँ क्योंकि तुम बहुत हॉट हो, नशे की वजह से नहीं।
+58.cleanup	=
+58.dropForeign	=
+58.spokenNumbers	=
+58.afterAsr	=
+58.beforeMt	=
+58.afterMt	=
+58.zhOut	=
+58.ttsText	=
+59.in	वो एक नंबर का ठरकी है, दिमाग़ में बस सेक्स।
+59.cleanup	=
+59.dropForeign	=
+59.spokenNumbers	=
+59.afterAsr	=
+59.beforeMt	=
+59.afterMt	=
+59.zhOut	=
+59.ttsText	=
+60.in	ग्रेगर: आप यकीन यह ए.आर. 43 है क्या?
+60.cleanup	=
+60.dropForeign	=
+60.spokenNumbers	=
+60.afterAsr	=
+60.beforeMt	=
+60.afterMt	=
+60.zhOut	=
+60.ttsText	ग्रेगर: आप यकीन यह ए.आर. तैंतालीस है क्या?
+61.in	शादी से पहले मैंने सोचा था रोज़ करेंगे, अब तो नेटफ़्लिक्स ही चलता है।
+61.cleanup	=
+61.dropForeign	=
+61.spokenNumbers	=
+61.afterAsr	=
+61.beforeMt	=
+61.afterMt	=
+61.zhOut	=
+61.ttsText	=
+62.in	सेना कुछ क्यों नहीं कर रही है ?
+62.cleanup	=
+62.dropForeign	=
+62.spokenNumbers	=
+62.afterAsr	=
+62.beforeMt	=
+62.afterMt	=
+62.zhOut	=
+62.ttsText	=
+63.in	मुझे तेरी चूत चाटनी है। सीधी लेट जा, मत हिल, मैं धीरे-धीरे करूँगा।
+63.cleanup	=
+63.dropForeign	=
+63.spokenNumbers	=
+63.afterAsr	=
+63.beforeMt	=
+63.afterMt	=
+63.zhOut	=
+63.ttsText	=
+64.in	मुझे बंधन नहीं चाहिए, खोलो, अभी।
+64.cleanup	=
+64.dropForeign	=
+64.spokenNumbers	=
+64.afterAsr	=
+64.beforeMt	=
+64.afterMt	=
+64.zhOut	=
+64.ttsText	=
+65.in	तुमने बहुत ज़ोर से काटा, मेरा निप्पल छिल गया।
+65.cleanup	=
+65.dropForeign	=
+65.spokenNumbers	=
+65.afterAsr	=
+65.beforeMt	=
+65.afterMt	=
+65.zhOut	=
+65.ttsText	=
+66.in	किसी को मार डाला?
+66.cleanup	=
+66.dropForeign	=
+66.spokenNumbers	=
+66.afterAsr	=
+66.beforeMt	=
+66.afterMt	=
+66.zhOut	=
+66.ttsText	=
+67.in	मैं केवल उसे है कि एक बार आयोजित के रूप में वह मर रहा था।
+67.cleanup	=
+67.dropForeign	=
+67.spokenNumbers	=
+67.afterAsr	=
+67.beforeMt	=
+67.afterMt	=
+67.zhOut	=
+67.ttsText	=
+68.in	तुम इतना सेक्सी नाच रही हो, पूरा क्लब देख रहा है, पर तुम सिर्फ़ मेरी हो।
+68.cleanup	=
+68.dropForeign	=
+68.spokenNumbers	=
+68.afterAsr	=
+68.beforeMt	=
+68.afterMt	=
+68.zhOut	=
+68.ttsText	=
+69.in	किसी को चोट लगी है।
+69.cleanup	=
+69.dropForeign	=
+69.spokenNumbers	=
+69.afterAsr	=
+69.beforeMt	=
+69.afterMt	=
+69.zhOut	=
+69.ttsText	=
+70.in	भैया, आपके यहाँ लार्ज साइज़ के कंडोम हैं? नॉर्मल वाले बहुत टाइट होते हैं।
+70.cleanup	=
+70.dropForeign	=
+70.spokenNumbers	=
+70.afterAsr	=
+70.beforeMt	=
+70.afterMt	=
+70.zhOut	=
+70.ttsText	=
+71.in	तुम्हारा सारा मुझ पर ही निकल गया।
+71.cleanup	=
+71.dropForeign	=
+71.spokenNumbers	=
+71.afterAsr	=
+71.beforeMt	=
+71.afterMt	=
+71.zhOut	=
+71.ttsText	=
+72.in	वह एक जोड़ी बनाने है और वह अपने काम में बहुत अच्छा है.
+72.cleanup	=
+72.dropForeign	=
+72.spokenNumbers	=
+72.afterAsr	=
+72.beforeMt	=
+72.afterMt	=
+72.zhOut	=
+72.ttsText	=
+73.in	कैसे जेरी आज सुबह है?
+73.cleanup	=
+73.dropForeign	=
+73.spokenNumbers	=
+73.afterAsr	=
+73.beforeMt	=
+73.afterMt	=
+73.zhOut	=
+73.ttsText	=
+74.in	क्या तुम मुझे करने के लिए कह रहे हैं?
+74.cleanup	=
+74.dropForeign	=
+74.spokenNumbers	=
+74.afterAsr	=
+74.beforeMt	=
+74.afterMt	=
+74.zhOut	=
+74.ttsText	=
+75.in	बाथटब का टेम्प्रेचर परफ़ेक्ट है, तुम अंदर जाओ, मैं कैंडल लेकर आती हूँ।
+75.cleanup	=
+75.dropForeign	=
+75.spokenNumbers	=
+75.afterAsr	=
+75.beforeMt	=
+75.afterMt	=
+75.zhOut	=
+75.ttsText	=
+76.in	अगर टॉय यूज़ कर रहे हो तो सिलिकॉन लुब्रिकेंट नहीं, टॉय बिगड़ जाएगा।
+76.cleanup	=
+76.dropForeign	=
+76.spokenNumbers	=
+76.afterAsr	=
+76.beforeMt	=
+76.afterMt	=
+76.zhOut	=
+76.ttsText	=
+77.in	आँखें खुली रखो, आईने में अपने आप को देख।
+77.cleanup	=
+77.dropForeign	=
+77.spokenNumbers	=
+77.afterAsr	=
+77.beforeMt	=
+77.afterMt	=
+77.zhOut	=
+77.ttsText	=
+78.in	शुरू करने से पहले फिर से कन्फ़र्म कर लें, सेफ़ वर्ड है "रेड टी"।
+78.cleanup	=
+78.dropForeign	=
+78.spokenNumbers	=
+78.afterAsr	=
+78.beforeMt	=
+78.afterMt	=
+78.zhOut	=
+78.ttsText	=
+79.in	चाट मेरी चूत।
+79.cleanup	=
+79.dropForeign	=
+79.spokenNumbers	=
+79.afterAsr	=
+79.beforeMt	=
+79.afterMt	=
+79.zhOut	=
+79.ttsText	=
+80.in	कि नीचे बना है.
+80.cleanup	=
+80.dropForeign	=
+80.spokenNumbers	=
+80.afterAsr	=
+80.beforeMt	=
+80.afterMt	=
+80.zhOut	=
+80.ttsText	=
+81.in	कोई जगह हो जहाँ हाथ नहीं लगवाना, पहले बता दो।
+81.cleanup	=
+81.dropForeign	=
+81.spokenNumbers	=
+81.afterAsr	=
+81.beforeMt	=
+81.afterMt	=
+81.zhOut	=
+81.ttsText	=
+82.in	नहीं, मैं सिर्फ उसे गाड़ी मिल गया.
+82.cleanup	=
+82.dropForeign	=
+82.spokenNumbers	=
+82.afterAsr	=
+82.beforeMt	=
+82.afterMt	=
+82.zhOut	=
+82.ttsText	=
+83.in	मैं वो ट्राई करना चाहती हूँ वो बाँधने वाला तुम्हें आता है क्या
+83.cleanup	=
+83.dropForeign	=
+83.spokenNumbers	=
+83.afterAsr	=
+83.beforeMt	=
+83.afterMt	=
+83.zhOut	=
+83.ttsText	=
+84.in	इन भावनाओं की नकल नहीं कर सकते।
+84.cleanup	=
+84.dropForeign	=
+84.spokenNumbers	=
+84.afterAsr	=
+84.beforeMt	=
+84.afterMt	=
+84.zhOut	=
+84.ttsText	=
+85.in	बहुत सख़्त बहुत सख़्त 🍆🍆🍆 सब तुम्हारी भेजी फ़ोटो की गलती है
+85.cleanup	=
+85.dropForeign	=
+85.spokenNumbers	=
+85.afterAsr	=
+85.beforeMt	=
+85.afterMt	=
+85.zhOut	=
+85.ttsText	=
+86.in	नो मेकअप में ज़्यादा सुंदर हो, सच में। आओ एक पप्पी दो।
+86.cleanup	=
+86.dropForeign	=
+86.spokenNumbers	=
+86.afterAsr	=
+86.beforeMt	=
+86.afterMt	=
+86.zhOut	=
+86.ttsText	=
+87.in	मैं अभी वहाँ हो जाएगा.
+87.cleanup	=
+87.dropForeign	=
+87.spokenNumbers	=
+87.afterAsr	=
+87.beforeMt	=
+87.afterMt	=
+87.zhOut	=
+87.ttsText	=
+88.in	पर जिन्होंने उन्हें रोका...
+88.cleanup	=
+88.dropForeign	=
+88.spokenNumbers	=
+88.afterAsr	=
+88.beforeMt	=
+88.afterMt	=
+88.zhOut	=
+88.ttsText	=
+89.in	सोचो हम डांस कर रहे हैं, धीमा गाना। मेरा हाथ तुम्हारी कमर पर और धीरे-धीरे नीचे खिसकता जाए। गाना ख़त्म होते-होते हम बेडरूम में हों।
+89.cleanup	=
+89.dropForeign	=
+89.spokenNumbers	=
+89.afterAsr	=
+89.beforeMt	=
+89.afterMt	=
+89.zhOut	=
+89.ttsText	=
+90.in	कल रात पूरे 40 मिनट चले, नया रिकॉर्ड।
+90.cleanup	=
+90.dropForeign	=
+90.spokenNumbers	=
+90.afterAsr	=
+90.beforeMt	=
+90.afterMt	=
+90.zhOut	=
+90.ttsText	कल रात पूरे चालीस मिनट चले, नया रिकॉर्ड।
+91.in	और आप इसे क्या कहोगे?
+91.cleanup	=
+91.dropForeign	=
+91.spokenNumbers	=
+91.afterAsr	=
+91.beforeMt	=
+91.afterMt	=
+91.zhOut	=
+91.ttsText	=
+92.in	मुझे क़िस्मत में ज़्यादा यक़ीन नहीं, पर आप अँधे होंगे...
+92.cleanup	=
+92.dropForeign	=
+92.spokenNumbers	=
+92.afterAsr	=
+92.beforeMt	=
+92.afterMt	=
+92.zhOut	=
+92.ttsText	=
+93.in	मैं पिछले 20 साल से हर साल बना रहा हूँ।
+93.cleanup	=
+93.dropForeign	=
+93.spokenNumbers	=
+93.afterAsr	=
+93.beforeMt	=
+93.afterMt	=
+93.zhOut	=
+93.ttsText	मैं पिछले बीस साल से हर साल बना रहा हूँ।
+94.in	सॉरी, मैंने डिलीट कर दी, देखो।
+94.cleanup	=
+94.dropForeign	=
+94.spokenNumbers	=
+94.afterAsr	=
+94.beforeMt	=
+94.afterMt	=
+94.zhOut	=
+94.ttsText	=
+95.in	आज कुछ मत सोच, बस जो कहूँ वो कर।
+95.cleanup	=
+95.dropForeign	=
+95.spokenNumbers	=
+95.afterAsr	=
+95.beforeMt	=
+95.afterMt	=
+95.zhOut	=
+95.ttsText	=
+96.in	तुम्हें अंधा हो जाना होगा!
+96.cleanup	=
+96.dropForeign	=
+96.spokenNumbers	=
+96.afterAsr	=
+96.beforeMt	=
+96.afterMt	=
+96.zhOut	=
+96.ttsText	=
+97.in	क्या मैं आपके स्तनों को छू सकता हूँ?
+97.cleanup	=
+97.dropForeign	=
+97.spokenNumbers	=
+97.afterAsr	=
+97.beforeMt	=
+97.afterMt	=
+97.zhOut	=
+97.ttsText	=
+98.in	"वन नाइट स्टैंड" और "एक रात की धूप" में फ़र्क़ पता है? एक में आदमी चला जाता है, दूसरे में बादल।
+98.cleanup	=
+98.dropForeign	=
+98.spokenNumbers	=
+98.afterAsr	=
+98.beforeMt	=
+98.afterMt	=
+98.zhOut	=
+98.ttsText	=
+99.in	क्लैंप दस मिनट रहने दो, हटाने वाला पल ही मज़ा है।
+99.cleanup	=
+99.dropForeign	=
+99.spokenNumbers	=
+99.afterAsr	=
+99.beforeMt	=
+99.afterMt	=
+99.zhOut	=
+99.ttsText	=
+100.in	तेहरान की पुष्टि करें।
+100.cleanup	=
+100.dropForeign	=
+100.spokenNumbers	=
+100.afterAsr	=
+100.beforeMt	=
+100.afterMt	=
+100.zhOut	=
+100.ttsText	=
+101.in	संइसकेबारेमें चिंतामतकरो/मैं
+101.cleanup	=
+101.dropForeign	=
+101.spokenNumbers	=
+101.afterAsr	=
+101.beforeMt	=
+101.afterMt	=
+101.zhOut	=
+101.ttsText	=
+102.in	हफ्ते में कितनी बार हो तो तुम्हारा मन भरेगा?
+102.cleanup	=
+102.dropForeign	=
+102.spokenNumbers	=
+102.afterAsr	=
+102.beforeMt	=
+102.afterMt	=
+102.zhOut	=
+102.ttsText	=
+103.in	जल्दी हो गया तो क्या, इसका मतलब तुम मुझे बहुत चाहते थे, अगली बार और अच्छा होगा।
+103.cleanup	=
+103.dropForeign	=
+103.spokenNumbers	=
+103.afterAsr	=
+103.beforeMt	=
+103.afterMt	=
+103.zhOut	=
+103.ttsText	=
+104.in	मैं लेस्बियन हूँ पर अभी क्लोज़ेट में हूँ बाहर हाथ मत थामना
+104.cleanup	=
+104.dropForeign	=
+104.spokenNumbers	=
+104.afterAsr	=
+104.beforeMt	=
+104.afterMt	=
+104.zhOut	=
+104.ttsText	=
+105.in	आप, जैरी नहीं देखना चाहिए.
+105.cleanup	=
+105.dropForeign	=
+105.spokenNumbers	=
+105.afterAsr	=
+105.beforeMt	=
+105.afterMt	=
+105.zhOut	=
+105.ttsText	=
+106.in	मुझे बाल खिंचवाना पसंद है, पर जड़ से पकड़ना, सिरे से मत खींचना, दर्द होता है।
+106.cleanup	=
+106.dropForeign	=
+106.spokenNumbers	=
+106.afterAsr	=
+106.beforeMt	=
+106.afterMt	=
+106.zhOut	=
+106.ttsText	=
+107.in	मैं जब तक अभिशाप मुझे नष्ट कर देता है भुगतना होगा.
+107.cleanup	=
+107.dropForeign	=
+107.spokenNumbers	=
+107.afterAsr	=
+107.beforeMt	=
+107.afterMt	=
+107.zhOut	=
+107.ttsText	=
+108.in	मैं रहते हैं, और मेरे मौत मनन.
+108.cleanup	=
+108.dropForeign	=
+108.spokenNumbers	=
+108.afterAsr	=
+108.beforeMt	=
+108.afterMt	=
+108.zhOut	=
+108.ttsText	=
+109.in	मेट, चलो, वह यहीं पर ठहरा है।
+109.cleanup	=
+109.dropForeign	=
+109.spokenNumbers	=
+109.afterAsr	=
+109.beforeMt	=
+109.afterMt	=
+109.zhOut	=
+109.ttsText	=
+110.in	वहीं रुक जाओ!
+110.cleanup	=
+110.dropForeign	=
+110.spokenNumbers	=
+110.afterAsr	=
+110.beforeMt	=
+110.afterMt	=
+110.zhOut	=
+110.ttsText	=
+111.in	क्या तुमने सुना किंग्स Winterfell में?
+111.cleanup	=
+111.dropForeign	=
+111.spokenNumbers	=
+111.afterAsr	=
+111.beforeMt	=
+111.afterMt	=
+111.zhOut	=
+111.ttsText	=
+112.in	अभी जगह है? कितना इंतज़ार करना पड़ेगा?
+112.cleanup	=
+112.dropForeign	=
+112.spokenNumbers	=
+112.afterAsr	=
+112.beforeMt	=
+112.afterMt	=
+112.zhOut	=
+112.ttsText	=
+113.in	मुझे एक मौक़ा तो दो।
+113.cleanup	=
+113.dropForeign	=
+113.spokenNumbers	=
+113.afterAsr	=
+113.beforeMt	=
+113.afterMt	=
+113.zhOut	=
+113.ttsText	=
+114.in	तेरी चूत आज फाड़ दूँगा।
+114.cleanup	=
+114.dropForeign	=
+114.spokenNumbers	=
+114.afterAsr	=
+114.beforeMt	=
+114.afterMt	=
+114.zhOut	=
+114.ttsText	=
+115.in	किचन में करें इस बार? बेडरूम से बोर हो गई हूँ।
+115.cleanup	=
+115.dropForeign	=
+115.spokenNumbers	=
+115.afterAsr	=
+115.beforeMt	=
+115.afterMt	=
+115.zhOut	=
+115.ttsText	=
+116.in	क्या तुम नहीं जानते महत्वपूर्ण यह कैसे मेरे लिए है?
+116.cleanup	=
+116.dropForeign	=
+116.spokenNumbers	=
+116.afterAsr	=
+116.beforeMt	=
+116.afterMt	=
+116.zhOut	=
+116.ttsText	=
+117.in	अंत में, उन चमकदार नयी खिड़कियों की कीमत...
+117.cleanup	=
+117.dropForeign	=
+117.spokenNumbers	=
+117.afterAsr	=
+117.beforeMt	=
+117.afterMt	=
+117.zhOut	=
+117.ttsText	=
+118.in	बहुत हो चुका! तुम्हारे आदेश इस आदमी को दंडित करने के थे ...
+118.cleanup	=
+118.dropForeign	=
+118.spokenNumbers	=
+118.afterAsr	=
+118.beforeMt	=
+118.afterMt	=
+118.zhOut	=
+118.ttsText	=
+119.in	कब से चैट कर रहे हैं, एक भी डर्टी लाइन नहीं बोलोगे?
+119.cleanup	=
+119.dropForeign	=
+119.spokenNumbers	=
+119.afterAsr	=
+119.beforeMt	=
+119.afterMt	=
+119.zhOut	=
+119.ttsText	=
+120.in	अगर आज सख़्त नहीं हो रहा तो कोई बात नहीं, हमारे पास हाथ और होंठ भी हैं।
+120.cleanup	=
+120.dropForeign	=
+120.spokenNumbers	=
+120.afterAsr	=
+120.beforeMt	=
+120.afterMt	=
+120.zhOut	=
+120.ttsText	=
+121.in	अरे तुम्हारा क्लाइमेक्स हुआ या नहीं बताओ ना
+121.cleanup	=
+121.dropForeign	=
+121.spokenNumbers	=
+121.afterAsr	=
+121.beforeMt	=
+121.afterMt	=
+121.zhOut	=
+121.ttsText	=
+122.in	मैंने छत पर एक हुक लगाया है, चिंता मत करो, वज़न सह लेगा।
+122.cleanup	=
+122.dropForeign	=
+122.spokenNumbers	=
+122.afterAsr	=
+122.beforeMt	=
+122.afterMt	=
+122.zhOut	=
+122.ttsText	=
+123.in	उसने अपने ऐब्स की फ़ोटो भेजी, एकदम थर्स्ट ट्रैप।
+123.cleanup	=
+123.dropForeign	=
+123.spokenNumbers	=
+123.afterAsr	=
+123.beforeMt	=
+123.afterMt	=
+123.zhOut	=
+123.ttsText	=
+124.in	आपको यह पसंद आएगा. कार्य शीर्षक,
+124.cleanup	=
+124.dropForeign	=
+124.spokenNumbers	=
+124.afterAsr	=
+124.beforeMt	=
+124.afterMt	=
+124.zhOut	=
+124.ttsText	=
+125.in	दरवाज़ा पटका, फिर लौट के किस कर लिया। इरिटेटिंग है पर पसंद भी है।
+125.cleanup	=
+125.dropForeign	=
+125.spokenNumbers	=
+125.afterAsr	=
+125.beforeMt	=
+125.afterMt	=
+125.zhOut	=
+125.ttsText	=
+126.in	मुझे बेसब्री से इंतज़ार है।
+126.cleanup	=
+126.dropForeign	=
+126.spokenNumbers	=
+126.afterAsr	=
+126.beforeMt	=
+126.afterMt	=
+126.zhOut	=
+126.ttsText	=
+127.in	लगे रहो। अच्छी तरह सोच लो।
+127.cleanup	=
+127.dropForeign	=
+127.spokenNumbers	=
+127.afterAsr	=
+127.beforeMt	=
+127.afterMt	=
+127.zhOut	=
+127.ttsText	=
+128.in	... सात राज्यों के भगवान और दायरे के रक्षक,
+128.cleanup	=
+128.dropForeign	=
+128.spokenNumbers	=
+128.afterAsr	=
+128.beforeMt	=
+128.afterMt	=
+128.zhOut	=
+128.ttsText	=
+129.in	आज सोफ़ा नहीं, बिस्तर पे आ जा।
+129.cleanup	=
+129.dropForeign	=
+129.spokenNumbers	=
+129.afterAsr	=
+129.beforeMt	=
+129.afterMt	=
+129.zhOut	=
+129.ttsText	=
+130.in	हेलो, आई-पिल जैसी इमरजेंसी पिल मिलेगी? 72 घंटे वाली।
+130.cleanup	=
+130.dropForeign	=
+130.spokenNumbers	=
+130.afterAsr	=
+130.beforeMt	=
+130.afterMt	=
+130.zhOut	=
+130.ttsText	हेलो, आई-पिल जैसी इमरजेंसी पिल मिलेगी? बहत्तर घंटे वाली।
+131.in	कोबा कहता है...
+131.cleanup	=
+131.dropForeign	=
+131.spokenNumbers	=
+131.afterAsr	=
+131.beforeMt	=
+131.afterMt	=
+131.zhOut	=
+131.ttsText	=
+132.in	वाह, 5%.
+132.cleanup	=
+132.dropForeign	=
+132.spokenNumbers	=
+132.afterAsr	=
+132.beforeMt	=
+132.afterMt	=
+132.zhOut	=
+132.ttsText	वाह, पाँच प्रतिशत.
+133.in	सर, आप मुझे एक दया करते हैं और केवल इस डेक से एक कार्ड का चयन होगा.
+133.cleanup	=
+133.dropForeign	=
+133.spokenNumbers	=
+133.afterAsr	=
+133.beforeMt	=
+133.afterMt	=
+133.zhOut	=
+133.ttsText	=
+134.in	महीना अभी निपटा है, आज रात हो सकता है।
+134.cleanup	=
+134.dropForeign	=
+134.spokenNumbers	=
+134.afterAsr	=
+134.beforeMt	=
+134.afterMt	=
+134.zhOut	=
+134.ttsText	=
+135.in	निगल लूँ या थूक दूँ? तुम बताओ।
+135.cleanup	=
+135.dropForeign	=
+135.spokenNumbers	=
+135.afterAsr	=
+135.beforeMt	=
+135.afterMt	=
+135.zhOut	=
+135.ttsText	=
+136.in	Turn around, पीछे से चाहिए मुझे।
+136.cleanup	=
+136.dropForeign	=
+136.spokenNumbers	=
+136.afterAsr	=
+136.beforeMt	=
+136.afterMt	=
+136.zhOut	=
+136.ttsText	=
+137.in	अगर सच में प्रेग्नेंट हुई तो तुम क्या करोगे? मुझे सच सुनना है।
+137.cleanup	=
+137.dropForeign	=
+137.spokenNumbers	=
+137.afterAsr	=
+137.beforeMt	=
+137.afterMt	=
+137.zhOut	=
+137.ttsText	=
+138.in	आपउसपर निर्भरकरतीहैकि विश्वास करना शुरू .
+138.cleanup	=
+138.dropForeign	=
+138.spokenNumbers	=
+138.afterAsr	=
+138.beforeMt	=
+138.afterMt	=
+138.zhOut	=
+138.ttsText	=
+139.in	आप अपने आप पर बहुत कठिन है, मेरी औरत हो।
+139.cleanup	=
+139.dropForeign	=
+139.spokenNumbers	=
+139.afterAsr	=
+139.beforeMt	=
+139.afterMt	=
+139.zhOut	=
+139.ttsText	=
+140.in	बदमाश, फिर से मुझे उकसा रहे हो।
+140.cleanup	=
+140.dropForeign	=
+140.spokenNumbers	=
+140.afterAsr	=
+140.beforeMt	=
+140.afterMt	=
+140.zhOut	=
+140.ttsText	=
+141.in	सुदूर पूर्व के लिए एक बहादुर लोग,...
+141.cleanup	=
+141.dropForeign	=
+141.spokenNumbers	=
+141.afterAsr	=
+141.beforeMt	=
+141.afterMt	=
+141.zhOut	=
+141.ttsText	=
+142.in	इस कार्यालय के चारों ओर देखो.
+142.cleanup	=
+142.dropForeign	=
+142.spokenNumbers	=
+142.afterAsr	=
+142.beforeMt	=
+142.afterMt	=
+142.zhOut	=
+142.ttsText	=
+143.in	निकलने से पहले एक राउंड हो जाए।
+143.cleanup	=
+143.dropForeign	=
+143.spokenNumbers	=
+143.afterAsr	=
+143.beforeMt	=
+143.afterMt	=
+143.zhOut	=
+143.ttsText	=
+144.in	कल कहा थका हूँ, फिर मैं लेटी नहीं कि तुम मेरी तरफ़ सरक आए।
+144.cleanup	=
+144.dropForeign	=
+144.spokenNumbers	=
+144.afterAsr	=
+144.beforeMt	=
+144.afterMt	=
+144.zhOut	=
+144.ttsText	=
+145.in	मैंने तुम्हारे लिए नया बॉडी वॉश लिया है, स्ट्रॉबेरी वाला। चखकर देखूँ?
+145.cleanup	=
+145.dropForeign	=
+145.spokenNumbers	=
+145.afterAsr	=
+145.beforeMt	=
+145.afterMt	=
+145.zhOut	=
+145.ttsText	=
+146.in	सच में? रेस्टोरेंट में? तुम पागल हो। ठीक है। 😈
+146.cleanup	=
+146.dropForeign	=
+146.spokenNumbers	=
+146.afterAsr	=
+146.beforeMt	=
+146.afterMt	=
+146.zhOut	=
+146.ttsText	=
+147.in	उन दोनों का चक्कर चल रहा है, पूरे ऑफ़िस में फैल गया है।
+147.cleanup	=
+147.dropForeign	=
+147.spokenNumbers	=
+147.afterAsr	=
+147.beforeMt	=
+147.afterMt	=
+147.zhOut	=
+147.ttsText	=
+148.in	मेरी बेवकूफ़ी भरी हँसी पे मत जाओ, तुम्हारी हैंडसमनेस से हूँ, ज़्यादा पीने से नहीं।
+148.cleanup	=
+148.dropForeign	=
+148.spokenNumbers	=
+148.afterAsr	=
+148.beforeMt	=
+148.afterMt	=
+148.zhOut	=
+148.ttsText	=
+149.in	तुम एक अच्छे आदमी हो, जेम्स।
+149.cleanup	=
+149.dropForeign	=
+149.spokenNumbers	=
+149.afterAsr	=
+149.beforeMt	=
+149.afterMt	=
+149.zhOut	=
+149.ttsText	=
+150.in	मैं घुटनों पर बैठ जाऊँ?
+150.cleanup	=
+150.dropForeign	=
+150.spokenNumbers	=
+150.afterAsr	=
+150.beforeMt	=
+150.afterMt	=
+150.zhOut	=
+150.ttsText	=
+151.in	मुझे गलत, बहन नहीं मिलता है, मैं अपने दिल की सही जगह में यकीन है...
+151.cleanup	=
+151.dropForeign	=
+151.spokenNumbers	=
+151.afterAsr	=
+151.beforeMt	=
+151.afterMt	=
+151.zhOut	=
+151.ttsText	=
+152.in	रंडी जैसा बर्ताव मत कर, सबके साथ फ़्लर्ट करती है।
+152.cleanup	=
+152.dropForeign	=
+152.spokenNumbers	=
+152.afterAsr	=
+152.beforeMt	=
+152.afterMt	=
+152.zhOut	=
+152.ttsText	=
+153.in	कार लेने तक, Friday को मीलकर घूमने चलते हैं
+153.cleanup	=
+153.dropForeign	=
+153.spokenNumbers	=
+153.afterAsr	=
+153.beforeMt	=
+153.afterMt	=
+153.zhOut	=
+153.ttsText	=
+154.in	तेरा खड़ा हुआ औज़ार पैंट में साफ़ दिख रहा है।
+154.cleanup	=
+154.dropForeign	=
+154.spokenNumbers	=
+154.afterAsr	=
+154.beforeMt	=
+154.afterMt	=
+154.zhOut	=
+154.ttsText	=
+155.in	आप हाथ चिप मुझे वाला,
+155.cleanup	=
+155.dropForeign	=
+155.spokenNumbers	=
+155.afterAsr	=
+155.beforeMt	=
+155.afterMt	=
+155.zhOut	=
+155.ttsText	=
+156.in	अस्पताल में?
+156.cleanup	=
+156.dropForeign	=
+156.spokenNumbers	=
+156.afterAsr	=
+156.beforeMt	=
+156.afterMt	=
+156.zhOut	=
+156.ttsText	=
+157.in	मेरे साथ आओ… एक साथ… अब!
+157.cleanup	=
+157.dropForeign	=
+157.spokenNumbers	=
+157.afterAsr	=
+157.beforeMt	=
+157.afterMt	=
+157.zhOut	=
+157.ttsText	=
+158.in	सोती हुई तुम इतनी खूबसूरत थी कि जगाने का दिल नहीं किया।
+158.cleanup	=
+158.dropForeign	=
+158.spokenNumbers	=
+158.afterAsr	=
+158.beforeMt	=
+158.afterMt	=
+158.zhOut	=
+158.ttsText	=
+159.in	टूथलेस, तुम ठीक हो, दोस्त? क्या चल रहा है?
+159.cleanup	=
+159.dropForeign	=
+159.spokenNumbers	=
+159.afterAsr	=
+159.beforeMt	=
+159.afterMt	=
+159.zhOut	=
+159.ttsText	=
+160.in	सुसान, मैं कोई संदेश है?
+160.cleanup	=
+160.dropForeign	=
+160.spokenNumbers	=
+160.afterAsr	=
+160.beforeMt	=
+160.afterMt	=
+160.zhOut	=
+160.ttsText	=
+161.in	उस रात तुमने मेरे गले पर सात लव बाइट्स दिए थे, मैंने गिने।
+161.cleanup	=
+161.dropForeign	=
+161.spokenNumbers	=
+161.afterAsr	=
+161.beforeMt	=
+161.afterMt	=
+161.zhOut	=
+161.ttsText	=
+162.in	सारे सूअरों से उत्पादन शुरू करो।
+162.cleanup	=
+162.dropForeign	=
+162.spokenNumbers	=
+162.afterAsr	=
+162.beforeMt	=
+162.afterMt	=
+162.zhOut	=
+162.ttsText	=
+163.in	आप पर बढ़ रहे इस साहसिक, सभी महान रोमांच पश्चिम जाना.
+163.cleanup	=
+163.dropForeign	=
+163.spokenNumbers	=
+163.afterAsr	=
+163.beforeMt	=
+163.afterMt	=
+163.zhOut	=
+163.ttsText	=
+164.in	कितना प्रेशर अच्छा लगता है बोलो, उसी हिसाब से करूँगा।
+164.cleanup	=
+164.dropForeign	=
+164.spokenNumbers	=
+164.afterAsr	=
+164.beforeMt	=
+164.afterMt	=
+164.zhOut	=
+164.ttsText	=
+165.in	मैंने नहीं पहना है
+165.cleanup	=
+165.dropForeign	=
+165.spokenNumbers	=
+165.afterAsr	=
+165.beforeMt	=
+165.afterMt	=
+165.zhOut	=
+165.ttsText	=
+166.in	लेकिन क्या तुम मुझे कुछ महीनों की मोहलत दे सकते हो?
+166.cleanup	=
+166.dropForeign	=
+166.spokenNumbers	=
+166.afterAsr	=
+166.beforeMt	=
+166.afterMt	=
+166.zhOut	=
+166.ttsText	=
+167.in	वहाँ पर। मैं यहाँ रहता हूँ।
+167.cleanup	=
+167.dropForeign	=
+167.spokenNumbers	=
+167.afterAsr	=
+167.beforeMt	=
+167.afterMt	=
+167.zhOut	=
+167.ttsText	=
+168.in	मैं तुम्हें अपनी बाहों में भरना चाहता हूँ। पूरी रात के लिए।
+168.cleanup	=
+168.dropForeign	=
+168.spokenNumbers	=
+168.afterAsr	=
+168.beforeMt	=
+168.afterMt	=
+168.zhOut	=
+168.ttsText	=
+169.in	एक विद्रोह पहले से ही चल रहा है.
+169.cleanup	=
+169.dropForeign	=
+169.spokenNumbers	=
+169.afterAsr	=
+169.beforeMt	=
+169.afterMt	=
+169.zhOut	=
+169.ttsText	=
+170.in	ये मिशन बिल्कुल गड़बड़ जा रहा है।
+170.cleanup	=
+170.dropForeign	=
+170.spokenNumbers	=
+170.afterAsr	=
+170.beforeMt	=
+170.afterMt	=
+170.zhOut	=
+170.ttsText	=
+171.in	राक्षसों और पियर्स सामुराई कवच मार डालेगा. खबरदार ! लेडी Eboshi दुनिया पर राज करना चाहता है!
+171.cleanup	=
+171.dropForeign	=
+171.spokenNumbers	=
+171.afterAsr	=
+171.beforeMt	=
+171.afterMt	=
+171.zhOut	=
+171.ttsText	=
+172.in	तुम्हारी सिसकारियाँ इतनी सेक्सी हैं कि मेरा फिर से खड़ा हो गया।
+172.cleanup	=
+172.dropForeign	=
+172.spokenNumbers	=
+172.afterAsr	=
+172.beforeMt	=
+172.afterMt	=
+172.zhOut	=
+172.ttsText	=
+173.in	मेरा वो मतलब नहीं था, मैं ये नहीं कह रही कि तुम्हारा छोटा है, मुझे ये साइज़ पसंद है।
+173.cleanup	=
+173.dropForeign	=
+173.spokenNumbers	=
+173.afterAsr	=
+173.beforeMt	=
+173.afterMt	=
+173.zhOut	=
+173.ttsText	=
+174.in	जानते हो। सेल्समैन की होशियारी, उसका आकर्षण।
+174.cleanup	=
+174.dropForeign	=
+174.spokenNumbers	=
+174.afterAsr	=
+174.beforeMt	=
+174.afterMt	=
+174.zhOut	=
+174.ttsText	=
+175.in	गुब्बारे फुलाने में इतनी माहिर हो, साँस तो लंबी होगी
+175.cleanup	=
+175.dropForeign	=
+175.spokenNumbers	=
+175.afterAsr	=
+175.beforeMt	=
+175.afterMt	=
+175.zhOut	=
+175.ttsText	=
+176.in	कान पे किस करते हो तो पूरे शरीर में रोंगटे खड़े हो जाते हैं
+176.cleanup	=
+176.dropForeign	=
+176.spokenNumbers	=
+176.afterAsr	=
+176.beforeMt	=
+176.afterMt	=
+176.zhOut	=
+176.ttsText	=
+177.in	पुरुष #3:
+177.cleanup	=
+177.dropForeign	=
+177.spokenNumbers	=
+177.afterAsr	=
+177.beforeMt	=
+177.afterMt	=
+177.zhOut	=
+177.ttsText	पुरुष #तीन:
+178.in	मुझे उससे कोई इमोशन नहीं, बस उसका जिस्म चाहिए
+178.cleanup	=
+178.dropForeign	=
+178.spokenNumbers	=
+178.afterAsr	=
+178.beforeMt	=
+178.afterMt	=
+178.zhOut	=
+178.ttsText	=
+179.in	ज़्यादा टाइम वेस्ट मत करो, सीधा शुरू करो
+179.cleanup	=
+179.dropForeign	=
+179.spokenNumbers	=
+179.afterAsr	=
+179.beforeMt	=
+179.afterMt	=
+179.zhOut	=
+179.ttsText	=
+180.in	डैडी का आज मन है तुम्हारा, चुपचाप पास आओ।
+180.cleanup	=
+180.dropForeign	=
+180.spokenNumbers	=
+180.afterAsr	=
+180.beforeMt	=
+180.afterMt	=
+180.zhOut	=
+180.ttsText	=
+181.in	तुम्हें भूख लगी होगी।
+181.cleanup	=
+181.dropForeign	=
+181.spokenNumbers	=
+181.afterAsr	=
+181.beforeMt	=
+181.afterMt	=
+181.zhOut	=
+181.ttsText	=
+182.in	आज रात नींद भूल जाओ।
+182.cleanup	=
+182.dropForeign	=
+182.spokenNumbers	=
+182.afterAsr	=
+182.beforeMt	=
+182.afterMt	=
+182.zhOut	=
+182.ttsText	=
+183.in	औरआपके लिए.
+183.cleanup	=
+183.dropForeign	=
+183.spokenNumbers	=
+183.afterAsr	=
+183.beforeMt	=
+183.afterMt	=
+183.zhOut	=
+183.ttsText	=
+184.in	चार्ज है ना? पिछली बार बीच में बंद हो गया था।
+184.cleanup	=
+184.dropForeign	=
+184.spokenNumbers	=
+184.afterAsr	=
+184.beforeMt	=
+184.afterMt	=
+184.zhOut	=
+184.ttsText	=
+185.in	कंडोम न हो तो मुझे डर लगेगा, सुकून होगा तभी एन्जॉय कर पाऊँगी
+185.cleanup	=
+185.dropForeign	=
+185.spokenNumbers	=
+185.afterAsr	=
+185.beforeMt	=
+185.afterMt	=
+185.zhOut	=
+185.ttsText	=
+186.in	सिरहाने कैंची है, ज़रूरत पड़ी तो फ़ौरन काट देंगे।
+186.cleanup	=
+186.dropForeign	=
+186.spokenNumbers	=
+186.afterAsr	=
+186.beforeMt	=
+186.afterMt	=
+186.zhOut	=
+186.ttsText	=
+187.in	उम्म तुम्हारे होट बहुत सॉफ्ट है मतलब होंठ
+187.cleanup	=
+187.dropForeign	=
+187.spokenNumbers	=
+187.afterAsr	=
+187.beforeMt	=
+187.afterMt	=
+187.zhOut	=
+187.ttsText	=
+188.in	बताओ, मैं कैसे करूँ?
+188.cleanup	=
+188.dropForeign	=
+188.spokenNumbers	=
+188.afterAsr	=
+188.beforeMt	=
+188.afterMt	=
+188.zhOut	=
+188.ttsText	=
+189.in	तुम्हें पता है जब ...
+189.cleanup	=
+189.dropForeign	=
+189.spokenNumbers	=
+189.afterAsr	=
+189.beforeMt	=
+189.afterMt	=
+189.zhOut	=
+189.ttsText	=
+190.in	मैं तुम इस आदमी के साथ पांच मिनट मिला.
+190.cleanup	=
+190.dropForeign	=
+190.spokenNumbers	=
+190.afterAsr	=
+190.beforeMt	=
+190.afterMt	=
+190.zhOut	=
+190.ttsText	=
+191.in	नींद नहीं आ रही? अभी कौन कह रहा था थक के चूर हूँ?
+191.cleanup	=
+191.dropForeign	=
+191.spokenNumbers	=
+191.afterAsr	=
+191.beforeMt	=
+191.afterMt	=
+191.zhOut	=
+191.ttsText	=
+192.in	बहुत टाइट तो नहीं रस्सी के नीचे दो उँगलियाँ जा रही हैं ना
+192.cleanup	=
+192.dropForeign	=
+192.spokenNumbers	=
+192.afterAsr	=
+192.beforeMt	=
+192.afterMt	=
+192.zhOut	=
+192.ttsText	=
+193.in	अरे कुतिया की तरह झुक जाओ
+193.cleanup	=
+193.dropForeign	=
+193.spokenNumbers	=
+193.afterAsr	=
+193.beforeMt	=
+193.afterMt	=
+193.zhOut	=
+193.ttsText	=
+194.in	तुम्हारी मुस्कान तो जान ले लेती है
+194.cleanup	=
+194.dropForeign	=
+194.spokenNumbers	=
+194.afterAsr	=
+194.beforeMt	=
+194.afterMt	=
+194.zhOut	=
+194.ttsText	=
+195.in	जासूस वाला गेम: तुम पकड़ी गई हो, और मुझे राज़ उगलवाना है… अपने तरीक़े से।
+195.cleanup	=
+195.dropForeign	=
+195.spokenNumbers	=
+195.afterAsr	=
+195.beforeMt	=
+195.afterMt	=
+195.zhOut	=
+195.ttsText	=
+196.in	बस तुम्हारा लंड चाहिए अभी, और कुछ नहीं।
+196.cleanup	=
+196.dropForeign	=
+196.spokenNumbers	=
+196.afterAsr	=
+196.beforeMt	=
+196.afterMt	=
+196.zhOut	=
+196.ttsText	=
+197.in	वो हर बार ख़त्म होते ही सो जाता है, और मेरा तो अभी हुआ ही नहीं होता।
+197.cleanup	=
+197.dropForeign	=
+197.spokenNumbers	=
+197.afterAsr	=
+197.beforeMt	=
+197.afterMt	=
+197.zhOut	=
+197.ttsText	=
+198.in	मैंने पहले कभी... मुँह से... नहीं किया, बता देना ग़लत करूँ तो।
+198.cleanup	=
+198.dropForeign	=
+198.spokenNumbers	=
+198.afterAsr	=
+198.beforeMt	=
+198.afterMt	=
+198.zhOut	=
+198.ttsText	=
+199.in	वानरों को मनुष्यों के शहर पर धावा बोलना होगा!
+199.cleanup	=
+199.dropForeign	=
+199.spokenNumbers	=
+199.afterAsr	=
+199.beforeMt	=
+199.afterMt	=
+199.zhOut	=
+199.ttsText	=
+200.in	मैं 15 मिनट में पहुँच रहा हूँ, कपड़े उतार के रखो।
+200.cleanup	=
+200.dropForeign	=
+200.spokenNumbers	=
+200.afterAsr	=
+200.beforeMt	=
+200.afterMt	=
+200.zhOut	=
+200.ttsText	मैं पंद्रह मिनट में पहुँच रहा हूँ, कपड़े उतार के रखो।
+201.in	वह इन बातों से भी बदतर है !
+201.cleanup	=
+201.dropForeign	=
+201.spokenNumbers	=
+201.afterAsr	=
+201.beforeMt	=
+201.afterMt	=
+201.zhOut	=
+201.ttsText	=
+202.in	एलिजाबेथ: अच्छाहै. नीलेपरदेजैसाकिआपदेखसकतेहैं
+202.cleanup	=
+202.dropForeign	=
+202.spokenNumbers	=
+202.afterAsr	=
+202.beforeMt	=
+202.afterMt	=
+202.zhOut	=
+202.ttsText	=
+203.in	यदि आप अपने परिवार को छूने तो...
+203.cleanup	=
+203.dropForeign	=
+203.spokenNumbers	=
+203.afterAsr	=
+203.beforeMt	=
+203.afterMt	=
+203.zhOut	=
+203.ttsText	=
+204.in	पर तुम तो कितने अच्छे थे!
+204.cleanup	=
+204.dropForeign	=
+204.spokenNumbers	=
+204.afterAsr	=
+204.beforeMt	=
+204.afterMt	=
+204.zhOut	=
+204.ttsText	=
+205.in	लेकिन मैं सब कुछ के लिए 70% अधिक चार्ज होने जा रहा हूँ.
+205.cleanup	=
+205.dropForeign	=
+205.spokenNumbers	=
+205.afterAsr	=
+205.beforeMt	=
+205.afterMt	=
+205.zhOut	=
+205.ttsText	लेकिन मैं सब कुछ के लिए सत्तर प्रतिशत अधिक चार्ज होने जा रहा हूँ.
+206.in	आज भी जवान है तू।
+206.cleanup	=
+206.dropForeign	=
+206.spokenNumbers	=
+206.afterAsr	=
+206.beforeMt	=
+206.afterMt	=
+206.zhOut	=
+206.ttsText	=
+207.in	. कार दुर्घटना में मृत्यु हो गई
+207.cleanup	=
+207.dropForeign	=
+207.spokenNumbers	=
+207.afterAsr	=
+207.beforeMt	=
+207.afterMt	=
+207.zhOut	=
+207.ttsText	=
+208.in	ऑपरेशन के बाद डाइलेशन करना होता है। तो सेक्स में ल्यूब ज़्यादा चाहिए।
+208.cleanup	=
+208.dropForeign	=
+208.spokenNumbers	=
+208.afterAsr	=
+208.beforeMt	=
+208.afterMt	=
+208.zhOut	=
+208.ttsText	=
+209.in	जिस आदमी से मैं मिला था उसे हफ़्तों पहले मर जाना चाहिए था।
+209.cleanup	=
+209.dropForeign	=
+209.spokenNumbers	=
+209.afterAsr	=
+209.beforeMt	=
+209.afterMt	=
+209.zhOut	=
+209.ttsText	=
+210.in	ऊपर आओ, अब तुम चलाओ। मैं बस लेटा रहूँगा और देखूँगा।
+210.cleanup	=
+210.dropForeign	=
+210.spokenNumbers	=
+210.afterAsr	=
+210.beforeMt	=
+210.afterMt	=
+210.zhOut	=
+210.ttsText	=
+211.in	मुझे डर है कि आपको पहले किसी और से मिलना होगा।
+211.cleanup	=
+211.dropForeign	=
+211.spokenNumbers	=
+211.afterAsr	=
+211.beforeMt	=
+211.afterMt	=
+211.zhOut	=
+211.ttsText	=
+212.in	क्या हम खिड़की के पास बैठ सकते हैं?
+212.cleanup	=
+212.dropForeign	=
+212.spokenNumbers	=
+212.afterAsr	=
+212.beforeMt	=
+212.afterMt	=
+212.zhOut	=
+212.ttsText	=
+213.in	रिमोट कहाँ है?
+213.cleanup	=
+213.dropForeign	=
+213.spokenNumbers	=
+213.afterAsr	=
+213.beforeMt	=
+213.afterMt	=
+213.zhOut	=
+213.ttsText	=
+214.in	लेकिन मैं बनना चाहती हूं.
+214.cleanup	=
+214.dropForeign	=
+214.spokenNumbers	=
+214.afterAsr	=
+214.beforeMt	=
+214.afterMt	=
+214.zhOut	=
+214.ttsText	=
+215.in	ऑफ़िस वालों के सामने 'बेबी' मत बोल। रात को कुछ भी बोलना।
+215.cleanup	=
+215.dropForeign	=
+215.spokenNumbers	=
+215.afterAsr	=
+215.beforeMt	=
+215.afterMt	=
+215.zhOut	=
+215.ttsText	=
+216.in	एक अच्छा दृश्य है.
+216.cleanup	=
+216.dropForeign	=
+216.spokenNumbers	=
+216.afterAsr	=
+216.beforeMt	=
+216.afterMt	=
+216.zhOut	=
+216.ttsText	=
+217.in	हम हमेशा हमारी दोस्ती के बारे में थोड़ा कुछ अलग वहाँ पता था.
+217.cleanup	=
+217.dropForeign	=
+217.spokenNumbers	=
+217.afterAsr	=
+217.beforeMt	=
+217.afterMt	=
+217.zhOut	=
+217.ttsText	=
+218.in	मुझे अपने बालों वाली छाती पर शर्म आती थी।
+218.cleanup	=
+218.dropForeign	=
+218.spokenNumbers	=
+218.afterAsr	=
+218.beforeMt	=
+218.afterMt	=
+218.zhOut	=
+218.ttsText	=
+219.in	मैं अंत में उसे क्यों कहा. उन्होंने कहा
+219.cleanup	=
+219.dropForeign	=
+219.spokenNumbers	=
+219.afterAsr	=
+219.beforeMt	=
+219.afterMt	=
+219.zhOut	=
+219.ttsText	=
+220.in	तुम्हें पता है, तुम में से चार, मुझे लगा जैसे मैं क्लब का हिस्सा नहीं था.
+220.cleanup	=
+220.dropForeign	=
+220.spokenNumbers	=
+220.afterAsr	=
+220.beforeMt	=
+220.afterMt	=
+220.zhOut	=
+220.ttsText	=
+221.in	तुम्हें क्या अच्छा लगेगा, मैं धीरे धीरे कपड़े उतारूँ या तुम उतारो?
+221.cleanup	=
+221.dropForeign	=
+221.spokenNumbers	=
+221.afterAsr	=
+221.beforeMt	=
+221.afterMt	=
+221.zhOut	=
+221.ttsText	=
+222.in	तुम्हें मैं कपड़ों में ज़्यादा पसंद हूँ या बिना कपड़ों के?
+222.cleanup	=
+222.dropForeign	=
+222.spokenNumbers	=
+222.afterAsr	=
+222.beforeMt	=
+222.afterMt	=
+222.zhOut	=
+222.ttsText	=
+223.in	चार दिन की छुट्टी, चार अलग शहर, चार अलग होटल। सोचो।
+223.cleanup	=
+223.dropForeign	=
+223.spokenNumbers	=
+223.afterAsr	=
+223.beforeMt	=
+223.afterMt	=
+223.zhOut	=
+223.ttsText	=
+224.in	आराम से साँस लो, ढीली छोड़ो, मैं नहीं हिलूँगा, तुम तैयार हो जाओ तब तक।
+224.cleanup	=
+224.dropForeign	=
+224.spokenNumbers	=
+224.afterAsr	=
+224.beforeMt	=
+224.afterMt	=
+224.zhOut	=
+224.ttsText	=
+225.in	मेरा दिल तैयार है, पिता ...
+225.cleanup	=
+225.dropForeign	=
+225.spokenNumbers	=
+225.afterAsr	=
+225.beforeMt	=
+225.afterMt	=
+225.zhOut	=
+225.ttsText	=
+226.in	उसे चोट मत करो.
+226.cleanup	=
+226.dropForeign	=
+226.spokenNumbers	=
+226.afterAsr	=
+226.beforeMt	=
+226.afterMt	=
+226.zhOut	=
+226.ttsText	=
+227.in	तुम किस करते टाइम इतना थूक क्यों लगाते हो? थोड़ा कम।
+227.cleanup	=
+227.dropForeign	=
+227.spokenNumbers	=
+227.afterAsr	=
+227.beforeMt	=
+227.afterMt	=
+227.zhOut	=
+227.ttsText	=
+228.in	पहली बार कपल होटल गए तो वहाँ की कुर्सी कैसे इस्तेमाल करनी है, यही समझने में आधा घंटा लग गया।
+228.cleanup	=
+228.dropForeign	=
+228.spokenNumbers	=
+228.afterAsr	=
+228.beforeMt	=
+228.afterMt	=
+228.zhOut	=
+228.ttsText	=
+229.in	वो गे कम्युनिटी का हॉट बंदा है, सारे बॉटम लाइन में खड़े हैं।
+229.cleanup	=
+229.dropForeign	=
+229.spokenNumbers	=
+229.afterAsr	=
+229.beforeMt	=
+229.afterMt	=
+229.zhOut	=
+229.ttsText	=
+230.in	आँखें बंद।
+230.cleanup	=
+230.dropForeign	=
+230.spokenNumbers	=
+230.afterAsr	=
+230.beforeMt	=
+230.afterMt	=
+230.zhOut	=
+230.ttsText	=
+231.in	नीचे जलन तो महसूस नहीं हो रही? मुझे इन्फ़ेक्शन का डर है।
+231.cleanup	=
+231.dropForeign	=
+231.spokenNumbers	=
+231.afterAsr	=
+231.beforeMt	=
+231.afterMt	=
+231.zhOut	=
+231.ttsText	=
+232.in	मैं चाहती हूं कि आप--
+232.cleanup	=
+232.dropForeign	=
+232.spokenNumbers	=
+232.afterAsr	=
+232.beforeMt	=
+232.afterMt	=
+232.zhOut	=
+232.ttsText	=
+233.in	मैं कोशिश करते हैं और मुझे लगता है कि और उन पर लटका कर सकते हैं जहां उन्हें पता लगाना चाहिए.
+233.cleanup	=
+233.dropForeign	=
+233.spokenNumbers	=
+233.afterAsr	=
+233.beforeMt	=
+233.afterMt	=
+233.zhOut	=
+233.ttsText	=
+234.in	आप हिल्टन परिवार बर्ट Wonderstone बुलाया बताना चाहेंगे?
+234.cleanup	=
+234.dropForeign	=
+234.spokenNumbers	=
+234.afterAsr	=
+234.beforeMt	=
+234.afterMt	=
+234.zhOut	=
+234.ttsText	=
+235.in	तुम्हारे साथ इतना सेफ़ लगता है, पहले कभी इतना आराम नहीं मिला।
+235.cleanup	=
+235.dropForeign	=
+235.spokenNumbers	=
+235.afterAsr	=
+235.beforeMt	=
+235.afterMt	=
+235.zhOut	=
+235.ttsText	=
+236.in	माफ़ कीजिए, क्या आप मुख मैथुन का अनुभव लेना पसंद करेंगे?
+236.cleanup	=
+236.dropForeign	=
+236.spokenNumbers	=
+236.afterAsr	=
+236.beforeMt	=
+236.afterMt	=
+236.zhOut	=
+236.ttsText	=
+237.in	पहले वाले के साथ मुझे दिखावा करना पड़ता था, तुम्हारे साथ असली में होता है।
+237.cleanup	=
+237.dropForeign	=
+237.spokenNumbers	=
+237.afterAsr	=
+237.beforeMt	=
+237.afterMt	=
+237.zhOut	=
+237.ttsText	=
+238.in	वो लड़की 'हाई मेंटेनेंस' है पर बेड पे सब वसूल।
+238.cleanup	=
+238.dropForeign	=
+238.spokenNumbers	=
+238.afterAsr	=
+238.beforeMt	=
+238.afterMt	=
+238.zhOut	=
+238.ttsText	=
+239.in	पिछले महीने टेस्ट करवाया था, सब नेगेटिव। रिपोर्ट दिखा सकता हूँ।
+239.cleanup	=
+239.dropForeign	=
+239.spokenNumbers	=
+239.afterAsr	=
+239.beforeMt	=
+239.afterMt	=
+239.zhOut	=
+239.ttsText	=
+240.in	दुख रहा है? दुखे तो बता देना।
+240.cleanup	=
+240.dropForeign	=
+240.spokenNumbers	=
+240.afterAsr	=
+240.beforeMt	=
+240.afterMt	=
+240.zhOut	=
+240.ttsText	=
+241.in	मि. प्रेज़ीडेंट।
+241.cleanup	=
+241.dropForeign	=
+241.spokenNumbers	=
+241.afterAsr	=
+241.beforeMt	=
+241.afterMt	=
+241.zhOut	=
+241.ttsText	=
+242.in	तुम्हें पता है मैं जानता हूँ.
+242.cleanup	=
+242.dropForeign	=
+242.spokenNumbers	=
+242.afterAsr	=
+242.beforeMt	=
+242.afterMt	=
+242.zhOut	=
+242.ttsText	=
+243.in	लेकिन हमें बात करनी है.
+243.cleanup	=
+243.dropForeign	=
+243.spokenNumbers	=
+243.afterAsr	=
+243.beforeMt	=
+243.afterMt	=
+243.zhOut	=
+243.ttsText	=
+244.in	अगर मैं मैं कौन नहीं कह मैं कर रहा हूँ हूँ, मैं लंबे समय तक नहीं होगा।
+244.cleanup	=
+244.dropForeign	=
+244.spokenNumbers	=
+244.afterAsr	=
+244.beforeMt	=
+244.afterMt	=
+244.zhOut	=
+244.ttsText	=
+245.in	मुझे तुम्हारे निप्पल सबसे ज़्यादा पसंद हैं, छूते ही सख़्त हो जाते हैं।
+245.cleanup	=
+245.dropForeign	=
+245.spokenNumbers	=
+245.afterAsr	=
+245.beforeMt	=
+245.afterMt	=
+245.zhOut	=
+245.ttsText	=
+246.in	जहाँ दल साप्ताहिक बिक्री सौंपते हैं।
+246.cleanup	=
+246.dropForeign	=
+246.spokenNumbers	=
+246.afterAsr	=
+246.beforeMt	=
+246.afterMt	=
+246.zhOut	=
+246.ttsText	=
+247.in	यह कार में है.
+247.cleanup	=
+247.dropForeign	=
+247.spokenNumbers	=
+247.afterAsr	=
+247.beforeMt	=
+247.afterMt	=
+247.zhOut	=
+247.ttsText	=
+248.in	ओह, ये तुम्हारी जेब में फ़ोन है या तुम बस मुझे देखकर ख़ुश हो?
+248.cleanup	=
+248.dropForeign	=
+248.spokenNumbers	=
+248.afterAsr	=
+248.beforeMt	=
+248.afterMt	=
+248.zhOut	=
+248.ttsText	=
+249.in	बेड पे तुम्हारी नज़र बदल जाती है, एकदम ख़ूँख़ार। कमाल लगती है।
+249.cleanup	=
+249.dropForeign	=
+249.spokenNumbers	=
+249.afterAsr	=
+249.beforeMt	=
+249.afterMt	=
+249.zhOut	=
+249.ttsText	=
+250.in	अपने भाई के रूप में, मुझे लगता है यह मेरा कर्तव्य है तुम्हें चेतावनी दी है:
+250.cleanup	=
+250.dropForeign	=
+250.spokenNumbers	=
+250.afterAsr	=
+250.beforeMt	=
+250.afterMt	=
+250.zhOut	=
+250.ttsText	=
+251.in	कुछ और आप की जरूरत है कभी वहाँ हैं, तो आप सिर्फ इतना पूछना है. कुछ?
+251.cleanup	=
+251.dropForeign	=
+251.spokenNumbers	=
+251.afterAsr	=
+251.beforeMt	=
+251.afterMt	=
+251.zhOut	=
+251.ttsText	=
+252.in	रबर बाकी है? नहीं है तो आज बस हाथ से करेंगे।
+252.cleanup	=
+252.dropForeign	=
+252.spokenNumbers	=
+252.afterAsr	=
+252.beforeMt	=
+252.afterMt	=
+252.zhOut	=
+252.ttsText	=
+253.in	पतिदेव, ज़रा पीछे वाली ज़िप खोल दो।
+253.cleanup	=
+253.dropForeign	=
+253.spokenNumbers	=
+253.afterAsr	=
+253.beforeMt	=
+253.afterMt	=
+253.zhOut	=
+253.ttsText	=
+254.in	तुम अपनी टाँगें मेरी कमर के चारों ओर लपेटो।
+254.cleanup	=
+254.dropForeign	=
+254.spokenNumbers	=
+254.afterAsr	=
+254.beforeMt	=
+254.afterMt	=
+254.zhOut	=
+254.ttsText	=
+255.in	गंदा होने से मत डरो, तौलिया बिछा दिया है, बेफ़िक्र होकर करो।
+255.cleanup	=
+255.dropForeign	=
+255.spokenNumbers	=
+255.afterAsr	=
+255.beforeMt	=
+255.afterMt	=
+255.zhOut	=
+255.ttsText	=
+256.in	मैं तुम्हें मैं क्या चाहता लाया मान?
+256.cleanup	=
+256.dropForeign	=
+256.spokenNumbers	=
+256.afterAsr	=
+256.beforeMt	=
+256.afterMt	=
+256.zhOut	=
+256.ttsText	=
+257.in	डॉक्टर ने कहा एक हफ़्ते बाद ब्लड टेस्ट से ही पक्का पता चलेगा, ये हफ़्ता कैसे काटूँ।
+257.cleanup	=
+257.dropForeign	=
+257.spokenNumbers	=
+257.afterAsr	=
+257.beforeMt	=
+257.afterMt	=
+257.zhOut	=
+257.ttsText	=
+258.in	पर किसी तरह से, सोमवार की सुबह आई हमारे पास अभी भी नौकरी थी।
+258.cleanup	=
+258.dropForeign	=
+258.spokenNumbers	=
+258.afterAsr	=
+258.beforeMt	=
+258.afterMt	=
+258.zhOut	=
+258.ttsText	=
+259.in	हाँ. लिसा मुझे बहुत यात्रा करने के लिए अस्पताल लिए नीचे आया.
+259.cleanup	=
+259.dropForeign	=
+259.spokenNumbers	=
+259.afterAsr	=
+259.beforeMt	=
+259.afterMt	=
+259.zhOut	=
+259.ttsText	=
+260.in	कोड़ा पहले धीरे, सह लूँ तो ज़ोर बढ़ाना।
+260.cleanup	=
+260.dropForeign	=
+260.spokenNumbers	=
+260.afterAsr	=
+260.beforeMt	=
+260.afterMt	=
+260.zhOut	=
+260.ttsText	=
+261.in	स्तनों की जाँच करवाई, कुछ नहीं है, आराम से मसलो।
+261.cleanup	=
+261.dropForeign	=
+261.spokenNumbers	=
+261.afterAsr	=
+261.beforeMt	=
+261.afterMt	=
+261.zhOut	=
+261.ttsText	=
+262.in	मैं चाहती हूँ एक बार लंबी फ़्लाइट पर, एक ही कंबल के नीचे। सब सो रहे हों और तुम्हारा हाथ मेरी जांघ पर धीरे-धीरे ऊपर जाए। मैं आवाज़ भी न निकाल पाऊँ।
+262.cleanup	=
+262.dropForeign	=
+262.spokenNumbers	=
+262.afterAsr	=
+262.beforeMt	=
+262.afterMt	=
+262.zhOut	=
+262.ttsText	=
+263.in	मुझे फ़र्क़ नहीं पड़ता तुम कितने बड़े हो, फ़र्क़ पड़ता है तुम कैसे करते हो।
+263.cleanup	=
+263.dropForeign	=
+263.spokenNumbers	=
+263.afterAsr	=
+263.beforeMt	=
+263.afterMt	=
+263.zhOut	=
+263.ttsText	=
+264.in	मत काटो, निशान पड़ जाएगा
+264.cleanup	=
+264.dropForeign	=
+264.spokenNumbers	=
+264.afterAsr	=
+264.beforeMt	=
+264.afterMt	=
+264.zhOut	=
+264.ttsText	=
+265.in	सब कुछ पुनर्निर्वाचन के लिए होता है
+265.cleanup	=
+265.dropForeign	=
+265.spokenNumbers	=
+265.afterAsr	=
+265.beforeMt	=
+265.afterMt	=
+265.zhOut	=
+265.ttsText	=
+266.in	तुम्हारी एब्स वाली फोटो देखकर मैं स्क्रीन चाट गई
+266.cleanup	=
+266.dropForeign	=
+266.spokenNumbers	=
+266.afterAsr	=
+266.beforeMt	=
+266.afterMt	=
+266.zhOut	=
+266.ttsText	=
+267.in	मैं उन लोगों में से कुछ पता था। मैं उनके साथ शिकार।
+267.cleanup	=
+267.dropForeign	=
+267.spokenNumbers	=
+267.afterAsr	=
+267.beforeMt	=
+267.afterMt	=
+267.zhOut	=
+267.ttsText	=
+268.in	आज रात का मास्टर-सबमिसिव गेम सिर्फ़ ग्यारह बजे तक, उसके बाद हम नॉर्मल कपल हैं।
+268.cleanup	=
+268.dropForeign	=
+268.spokenNumbers	=
+268.afterAsr	=
+268.beforeMt	=
+268.afterMt	=
+268.zhOut	=
+268.ttsText	=
+269.in	वो तुम्हारे वाइब्रेटर का रिमोट कहाँ है ढूँढो ज़रा
+269.cleanup	=
+269.dropForeign	=
+269.spokenNumbers	=
+269.afterAsr	=
+269.beforeMt	=
+269.afterMt	=
+269.zhOut	=
+269.ttsText	=
+270.in	मुठ मार रहा था तेरी फोटो देख के सच बोल रहा
+270.cleanup	=
+270.dropForeign	=
+270.spokenNumbers	=
+270.afterAsr	=
+270.beforeMt	=
+270.afterMt	=
+270.zhOut	=
+270.ttsText	=
+271.in	मैं होश में हूँ, देखो सीधी लाइन में चल रही हूँ… ओके थोड़ी टेढ़ी, पर मेरा "हाँ" सीधा है।
+271.cleanup	=
+271.dropForeign	=
+271.spokenNumbers	=
+271.afterAsr	=
+271.beforeMt	=
+271.afterMt	=
+271.zhOut	=
+271.ttsText	=
+272.in	शायद सुंदर चेहरे ने?
+272.cleanup	=
+272.dropForeign	=
+272.spokenNumbers	=
+272.afterAsr	=
+272.beforeMt	=
+272.afterMt	=
+272.zhOut	=
+272.ttsText	=
+273.in	तुम दोनों कितनी बार करते हो?
+273.cleanup	=
+273.dropForeign	=
+273.spokenNumbers	=
+273.afterAsr	=
+273.beforeMt	=
+273.afterMt	=
+273.zhOut	=
+273.ttsText	=
+274.in	आज तुम्हारी पैंट बहुत टाइट है, कूल्हे कितने गोल लग रहे हैं।
+274.cleanup	=
+274.dropForeign	=
+274.spokenNumbers	=
+274.afterAsr	=
+274.beforeMt	=
+274.afterMt	=
+274.zhOut	=
+274.ttsText	=
+275.in	मज़ा आ गया, फिर से!
+275.cleanup	=
+275.dropForeign	=
+275.spokenNumbers	=
+275.afterAsr	=
+275.beforeMt	=
+275.afterMt	=
+275.zhOut	=
+275.ttsText	=
+276.in	तुम उससे बड़े हो, ये तो मानना पड़ेगा... और बेहतर भी।
+276.cleanup	=
+276.dropForeign	=
+276.spokenNumbers	=
+276.afterAsr	=
+276.beforeMt	=
+276.afterMt	=
+276.zhOut	=
+276.ttsText	=
+277.in	तुम्हें किस रंग की लॉन्जरी में मैं सबसे अच्छी लगती हूँ?
+277.cleanup	=
+277.dropForeign	=
+277.spokenNumbers	=
+277.afterAsr	=
+277.beforeMt	=
+277.afterMt	=
+277.zhOut	=
+277.ttsText	=
+278.in	पेशाब वाला कुछ नहीं, बिल्कुल नहीं, बाक़ी सब पर बात कर सकते हैं।
+278.cleanup	=
+278.dropForeign	=
+278.spokenNumbers	=
+278.afterAsr	=
+278.beforeMt	=
+278.afterMt	=
+278.zhOut	=
+278.ttsText	=
+279.in	सं सच में नहीं है.
+279.cleanup	=
+279.dropForeign	=
+279.spokenNumbers	=
+279.afterAsr	=
+279.beforeMt	=
+279.afterMt	=
+279.zhOut	=
+279.ttsText	=
+280.in	मेरे बदन से गंध आती है, करते वक़्त मेरी बगल के पास ज़्यादा मत आओ।
+280.cleanup	=
+280.dropForeign	=
+280.spokenNumbers	=
+280.afterAsr	=
+280.beforeMt	=
+280.afterMt	=
+280.zhOut	=
+280.ttsText	=
+281.in	बेड पे डैडी बोल दूँगी, पर बाहर ऐसा नहीं बुलाऊँगी।
+281.cleanup	=
+281.dropForeign	=
+281.spokenNumbers	=
+281.afterAsr	=
+281.beforeMt	=
+281.afterMt	=
+281.zhOut	=
+281.ttsText	=
+282.in	बहुत अच्छा !
+282.cleanup	=
+282.dropForeign	=
+282.spokenNumbers	=
+282.afterAsr	=
+282.beforeMt	=
+282.afterMt	=
+282.zhOut	=
+282.ttsText	=
+283.in	ठीक है, मैं ज़िद नहीं करूँगा। कंडोम लगा लेता हूँ।
+283.cleanup	=
+283.dropForeign	=
+283.spokenNumbers	=
+283.afterAsr	=
+283.beforeMt	=
+283.afterMt	=
+283.zhOut	=
+283.ttsText	=
+284.in	आप खाना पकाने के बारे में क्या जानते हो?
+284.cleanup	=
+284.dropForeign	=
+284.spokenNumbers	=
+284.afterAsr	=
+284.beforeMt	=
+284.afterMt	=
+284.zhOut	=
+284.ttsText	=
+285.in	A: रोक दूँ? B: ना... मेरा मतलब, मत रोको।
+285.cleanup	=
+285.dropForeign	=
+285.spokenNumbers	=
+285.afterAsr	=
+285.beforeMt	=
+285.afterMt	=
+285.zhOut	=
+285.ttsText	=
+286.in	तू तो एकदम चुदासी है
+286.cleanup	=
+286.dropForeign	=
+286.spokenNumbers	=
+286.afterAsr	=
+286.beforeMt	=
+286.afterMt	=
+286.zhOut	=
+286.ttsText	=
+287.in	मैं एक विकल्प नहीं था।
+287.cleanup	=
+287.dropForeign	=
+287.spokenNumbers	=
+287.afterAsr	=
+287.beforeMt	=
+287.afterMt	=
+287.zhOut	=
+287.ttsText	=
+288.in	तुमने बिस्तर में किसी और का नाम लिया। मैंने साफ़-साफ़ सुना।
+288.cleanup	=
+288.dropForeign	=
+288.spokenNumbers	=
+288.afterAsr	=
+288.beforeMt	=
+288.afterMt	=
+288.zhOut	=
+288.ttsText	=
+289.in	आराम से घुटनों के बल इधर आओ। आँखें मेरी तरफ़।
+289.cleanup	=
+289.dropForeign	=
+289.spokenNumbers	=
+289.afterAsr	=
+289.beforeMt	=
+289.afterMt	=
+289.zhOut	=
+289.ttsText	=
+290.in	शॉ: वह उसे याद नहीं है.
+290.cleanup	=
+290.dropForeign	=
+290.spokenNumbers	=
+290.afterAsr	=
+290.beforeMt	=
+290.afterMt	=
+290.zhOut	=
+290.ttsText	=
+291.in	यह नहीं था?
+291.cleanup	=
+291.dropForeign	=
+291.spokenNumbers	=
+291.afterAsr	=
+291.beforeMt	=
+291.afterMt	=
+291.zhOut	=
+291.ttsText	=
+292.in	लेकिन सेक्स के बारे में वहाँ कोई सवाल कर रहे हैं.
+292.cleanup	=
+292.dropForeign	=
+292.spokenNumbers	=
+292.afterAsr	=
+292.beforeMt	=
+292.afterMt	=
+292.zhOut	=
+292.ttsText	=
+293.in	Cassander कि उसकी नकली डायरी के साथ... को देखा ... .
+293.cleanup	=
+293.dropForeign	=
+293.spokenNumbers	=
+293.afterAsr	=
+293.beforeMt	=
+293.afterMt	=
+293.zhOut	=
+293.ttsText	=
+294.in	चखने दो।
+294.cleanup	=
+294.dropForeign	=
+294.spokenNumbers	=
+294.afterAsr	=
+294.beforeMt	=
+294.afterMt	=
+294.zhOut	=
+294.ttsText	=
+295.in	स्थानीयपीडीआप नीचे करने के लिए लेने के लिए सहमत हो गया है.. मुर्दाघर
+295.cleanup	=
+295.dropForeign	=
+295.spokenNumbers	=
+295.afterAsr	=
+295.beforeMt	=
+295.afterMt	=
+295.zhOut	=
+295.ttsText	=
+296.in	सौ गिनो, तब अंदर, भूले तो दोबारा।
+296.cleanup	=
+296.dropForeign	=
+296.spokenNumbers	=
+296.afterAsr	=
+296.beforeMt	=
+296.afterMt	=
+296.zhOut	=
+296.ttsText	=
+297.in	बार-बार रॉब स्टार्क द्वारा अपमानित किया जा रहा है समय लेने वाली है।
+297.cleanup	=
+297.dropForeign	=
+297.spokenNumbers	=
+297.afterAsr	=
+297.beforeMt	=
+297.afterMt	=
+297.zhOut	=
+297.ttsText	=
+298.in	जान कल वाली बात के लिए सॉरी मुझे ज़बरदस्ती नहीं करनी चाहिए थी जब तुमने मना किया तो मुझे वहीं रुक जाना चाहिए था ऐसा फिर नहीं होगा
+298.cleanup	=
+298.dropForeign	=
+298.spokenNumbers	=
+298.afterAsr	=
+298.beforeMt	=
+298.afterMt	=
+298.zhOut	=
+298.ttsText	=
+299.in	दोनों मिलके अस्सी साल के, पर बेड अब भी बजता है।
+299.cleanup	=
+299.dropForeign	=
+299.spokenNumbers	=
+299.afterAsr	=
+299.beforeMt	=
+299.afterMt	=
+299.zhOut	=
+299.ttsText	=
+300.in	
+300.cleanup	=
+300.dropForeign	=
+300.spokenNumbers	=
+300.afterAsr	=
+300.beforeMt	=
+300.afterMt	=
+300.zhOut	=
+300.ttsText	=
+301.in	  
+301.cleanup	
+301.dropForeign	=
+301.spokenNumbers	=
+301.afterAsr	=
+301.beforeMt	=
+301.afterMt	=
+301.zhOut	=
+301.ttsText	=
+302.in	3
+302.cleanup	=
+302.dropForeign	=
+302.spokenNumbers	=
+302.afterAsr	=
+302.beforeMt	=
+302.afterMt	=
+302.zhOut	=
+302.ttsText	तीन
+303.in	12:30
+303.cleanup	=
+303.dropForeign	=
+303.spokenNumbers	=
+303.afterAsr	=
+303.beforeMt	=
+303.afterMt	=
+303.zhOut	=
+303.ttsText	बारह बजकर तीस मिनट
+304.in	2026-12-29
+304.cleanup	=
+304.dropForeign	=
+304.spokenNumbers	=
+304.afterAsr	=
+304.beforeMt	=
+304.afterMt	=
+304.zhOut	=
+304.ttsText	दो हज़ार छब्बीस-बारह-उनतीस
+305.in	100%
+305.cleanup	=
+305.dropForeign	=
+305.spokenNumbers	=
+305.afterAsr	=
+305.beforeMt	=
+305.afterMt	=
+305.zhOut	=
+305.ttsText	एक सौ प्रतिशत
+306.in	¥350
+306.cleanup	=
+306.dropForeign	=
+306.spokenNumbers	=
+306.afterAsr	=
+306.beforeMt	=
+306.afterMt	=
+306.zhOut	=
+306.ttsText	¥तीन सौ पचास
+307.in	$25.99
+307.cleanup	=
+307.dropForeign	=
+307.spokenNumbers	=
+307.afterAsr	=
+307.beforeMt	=
+307.afterMt	=
+307.zhOut	=
+307.ttsText	$पच्चीस दशमलव नौ नौ
+308.in	CA123
+308.cleanup	=
+308.dropForeign	=
+308.spokenNumbers	=
+308.afterAsr	=
+308.beforeMt	=
+308.afterMt	=
+308.zhOut	=
+308.ttsText	CA एक दो तीन
+309.in	iPhone 15 Pro
+309.cleanup	=
+309.dropForeign	=
+309.spokenNumbers	=
+309.afterAsr	=
+309.beforeMt	=
+309.afterMt	=
+309.zhOut	=
+309.ttsText	iPhone पंद्रह Pro
+310.in	Wi-Fi
+310.cleanup	=
+310.dropForeign	=
+310.spokenNumbers	=
+310.afterAsr	=
+310.beforeMt	=
+310.afterMt	=
+310.zhOut	=
+310.ttsText	=
+311.in	OK
+311.cleanup	=
+311.dropForeign	=
+311.spokenNumbers	=
+311.afterAsr	=
+311.beforeMt	=
+311.afterMt	=
+311.zhOut	=
+311.ttsText	=
+312.in	...
+312.cleanup	=
+312.dropForeign	=
+312.spokenNumbers	=
+312.afterAsr	=
+312.beforeMt	=
+312.afterMt	=
+312.zhOut	=
+312.ttsText	=
+313.in	？
+313.cleanup	=
+313.dropForeign	=
+313.spokenNumbers	=
+313.afterAsr	=
+313.beforeMt	=
+313.afterMt	=
+313.zhOut	=
+313.ttsText	=
+314.in	!
+314.cleanup	=
+314.dropForeign	=
+314.spokenNumbers	=
+314.afterAsr	=
+314.beforeMt	=
+314.afterMt	=
+314.zhOut	=
+314.ttsText	=
+315.in	1.5
+315.cleanup	=
+315.dropForeign	=
+315.spokenNumbers	=
+315.afterAsr	=
+315.beforeMt	=
+315.afterMt	=
+315.zhOut	=
+315.ttsText	एक दशमलव पाँच
+316.in	10,000
+316.cleanup	=
+316.dropForeign	=
+316.spokenNumbers	=
+316.afterAsr	=
+316.beforeMt	=
+316.afterMt	=
+316.zhOut	=
+316.ttsText	दस हज़ार
+317.in	3/4
+317.cleanup	=
+317.dropForeign	=
+317.spokenNumbers	=
+317.afterAsr	=
+317.beforeMt	=
+317.afterMt	=
+317.zhOut	=
+317.ttsText	तीन/चार
+318.in	No. 7
+318.cleanup	=
+318.dropForeign	=
+318.spokenNumbers	=
+318.afterAsr	=
+318.beforeMt	=
+318.afterMt	=
+318.zhOut	=
+318.ttsText	No. सात
+319.in	A4
+319.cleanup	=
+319.dropForeign	=
+319.spokenNumbers	=
+319.afterAsr	=
+319.beforeMt	=
+319.afterMt	=
+319.zhOut	=
+319.ttsText	A चार

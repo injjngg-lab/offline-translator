@@ -1,0 +1,40 @@
+{
+ "gold": {
+  "comet": 83.63,
+  "n": 399
+ },
+ "phon-fc-lao": {
+  "clean": {
+   "comet": 74.58,
+   "chrf": 18.0,
+   "n": 399
+  },
+  "phone": {
+   "comet": 62.76,
+   "chrf": 13.0,
+   "n": 399
+  },
+  "noisy": {
+   "comet": 56.03,
+   "chrf": 9.7,
+   "n": 399
+  }
+ },
+ "phon-fc-lao@泰写": {
+  "clean": {
+   "comet": 55.14,
+   "chrf": 9.3,
+   "n": 399
+  },
+  "phone": {
+   "comet": 49.75,
+   "chrf": 7.4,
+   "n": 399
+  },
+  "noisy": {
+   "comet": 46.22,
+   "chrf": 6.0,
+   "n": 390
+  }
+ }
+}
