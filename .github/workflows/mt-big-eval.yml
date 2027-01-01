@@ -36,13 +36,21 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: 前几次已转好的变体（3 天内）直接拿来用
+        id: reuse
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          A=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=hyq-models&per_page=5" --jq '[.artifacts[]|select(.expired==false)][0].id // empty')
+          if [ -n "$A" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$A/zip" > q.zip && mkdir -p qm && unzip -q q.zip -d qm && rm q.zip && ls -l qm && echo hit=1 >> "$GITHUB_OUTPUT"; fi
       - name: 编译 llama-quantize / llama-imatrix（App 同一份 llama.cpp）
+        if: steps.reuse.outputs.hit != '1'
         run: |
           ABIS="" ./scripts/fetch-deps.sh
           cmake -S app/src/main/cpp/llama.cpp -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_COMMON=ON \
             -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF > /dev/null
           cmake --build build-q -j$(nproc) --target llama-quantize llama-imatrix > /dev/null
       - name: 转各变体
+        if: steps.reuse.outputs.hit != '1'
         run: |
           Q=build-q/bin; export LD_LIBRARY_PATH=$Q; mkdir -p qm
           gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_0.gguf -O qm/hy18q40.gguf
@@ -79,7 +87,7 @@ jobs:
           ABIS="" ./scripts/fetch-deps.sh
           case "${{ matrix.model }}" in
             hy*|milmmt) cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
-                 cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+                 cmake --build build-host -j$(nproc) --target mt_cli > /dev/null ;;
             vnx*) cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
                   cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null ;;
           esac
