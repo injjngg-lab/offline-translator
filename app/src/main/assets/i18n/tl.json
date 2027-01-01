@@ -1408,5 +1408,9 @@
  "醒目": "Kapansin-pansin",
  "白色底框、黑色字，最清楚，但和原图不搭": "Puting kahon, itim na teksto. Pinakamalinaw, pero hindi bagay sa larawan",
  "底色、字色照原图，最自然，花哨的底上不太显眼": "Gamit ang kulay ng larawan. Pinakanatural, pero hindi gaanong kita sa magulong background",
- "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Sumusunod sa larawan ang background pero mas matingkad, makapal na teksto na may manipis na gilid, kita agad ang salin"
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Sumusunod sa larawan ang background pero mas matingkad, makapal na teksto na may manipis na gilid, kita agad ang salin",
+ "中译英更地道（标准档）": "Mas natural na Chinese→English (Standard)",
+ "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Ang huling salin ng Chinese→English ay gumagamit ng mas tumpak na model: mas natural, mga 0.5–1 segundong mas mabagal bawat pangungusap",
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Ang huling salin ng Chinese→English ay gumagamit ng maliit na model: pinakamabilis, pero minsan matigas",
+ "降噪模型（DPDFNet）": "Modelo para bawasan ang ingay (DPDFNet)"
 }

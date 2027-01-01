@@ -1408,5 +1408,9 @@
  "醒目": "Visible",
  "白色底框、黑色字，最清楚，但和原图不搭": "Cadres blancs, texte noir. Le plus lisible, mais jure avec l’image",
  "底色、字色照原图，最自然，花哨的底上不太显眼": "Reprend les couleurs de l’image. Le plus naturel, mais moins visible sur un fond chargé",
- "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Fond assorti à l’image avec plus de contraste, texte gras et fin contour : la traduction se repère d’un coup d’œil"
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Fond assorti à l’image avec plus de contraste, texte gras et fin contour : la traduction se repère d’un coup d’œil",
+ "中译英更地道（标准档）": "Chinois→anglais plus naturel (Standard)",
+ "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "La traduction finale chinois→anglais utilise le modèle plus précis : plus naturelle, environ 0,5 à 1 s de plus par phrase",
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "La traduction finale chinois→anglais utilise le petit modèle : la plus rapide, parfois un peu raide",
+ "降噪模型（DPDFNet）": "Modèle de réduction du bruit (DPDFNet)"
 }

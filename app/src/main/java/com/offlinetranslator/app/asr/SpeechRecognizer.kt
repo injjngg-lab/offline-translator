@@ -157,6 +157,21 @@ class SpeechRecognizer(
         return ModelCatalog.noisyModePackFor(lang, tier(), models::isInstalled)?.takeIf { !gaveUp(it) }
     }
 
+    /**
+     * D-001DN：嘈杂开关打开、这种语言声明了识别前降噪（[com.offlinetranslator.app.lang.LangModule.noisyDenoise]，现在孟加拉/乌尔都）、
+     * 降噪模型已下载时，正式识别前对这一段轻度降噪（见 [NoisyDenoise]）；字幕、文件不做。出错就用原声，不让这句话失败。
+     */
+    private fun noisyDenoised(lang: Lang, samples: FloatArray): FloatArray {
+        if (currentSource.get() != null || !noisyMode()) return samples
+        val alpha = Langs.of(lang).noisyDenoise(tier()) ?: return samples
+        if ((AudioSnr.estimate(samples) ?: 0.0) >= NoisyDenoise.SNR_GATE) return samples   // 够安静：不降噪
+        val path = models.findFile(ModelCatalog.DENOISE_DPDF) { it.name.endsWith(".onnx") }?.path ?: return samples
+        com.offlinetranslator.app.diag.LastUsed.step("识别前降噪@${lang.name}")
+        return runCatching { NoisyDenoise.run(path, samples, alpha) }
+            .onFailure { Log.w("SpeechRecognizer", "识别前降噪出错，用原声", it) }
+            .getOrDefault(samples)
+    }
+
     /** 正式识别（定稿）用哪个模型：嘈杂开关 → 老挝安静时的模型 → 按噪声自动选。三处正式识别都走这里，别各写一份 */
     private fun finalPack(lang: Lang, orig: FloatArray): ModelPack =
         noisyModePack(lang) ?: quietPackFor(lang, orig) ?: routed(lang, orig, effectivePackFor(lang))
@@ -845,7 +860,7 @@ class SpeechRecognizer(
         lastModel = pack.id
         com.offlinetranslator.app.diag.LastUsed.step("识别 ${pack.id}${lang?.let { "@" + it.name } ?: ""}")
         val t0 = System.nanoTime()
-        val r = decodeWith(pack, rec, samples)
+        val r = decodeWith(pack, rec, lang?.let { noisyDenoised(it, samples) } ?: samples)
         com.offlinetranslator.app.diag.AsrTrace.onDecoded(pack.id, lang?.code, samples.size, r.text, r.tokens, r.timestamps, t0)   // 诊断记录（R115），只读
         // D-001Y：韩语耳语 TinyASR 常整段不出字，换 SenseVoice 补听一遍；只在正式识别这条路补，草稿不拿识别锁、不能动共用的识别器（见 [TinyText.koNeedsRescue]）
         if (pack.id == ModelCatalog.ASR_KO_TINY.id && models.isInstalled(ModelCatalog.ASR_SENSEVOICE) &&

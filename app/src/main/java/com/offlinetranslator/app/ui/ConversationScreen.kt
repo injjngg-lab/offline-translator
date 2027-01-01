@@ -495,6 +495,7 @@ fun ConversationScreen(
                 mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() }, voiceMissing = voiceMissing,
                 controlBar = controlBar, onOpenModels = onOpenModels,
                 onShowCard = { cardFor = it },
+                noisyOn = noisyOn, onNoisyToggle = onNoisyToggle,
             )
         } else if (!flip) {
             // 自己用：对话记录占满整屏，底部一条操作栏（自动模式一个按钮，轮流模式两个并排按钮）
@@ -901,16 +902,17 @@ private fun ControlBar(
                         BarItem.MODE -> ModeToggle(
                             text = if (autoOn) tr("连续对话") else tr("按住说"),
                             icon = if (autoOn) Icons.Filled.AutoAwesome else Icons.Filled.TouchApp,
-                            highlighted = autoOn, compact = !labels,
-                            description = if (autoOn) tr("当前连续对话模式，点按回到按住说话") else tr("当前按住说话模式，点按打开连续对话"),
-                            onClick = { onAuto(!autoOn) },
+                            highlighted = autoOn && !listenOn, compact = !labels,
+                            description = if (listenOn) tr("当前旁听模式，点按退出旁听") else if (autoOn) tr("当前连续对话模式，点按回到按住说话") else tr("当前按住说话模式，点按打开连续对话"),
+                            // 旁听时这个按钮照样在原位（各模式顶栏一致），点它退出旁听回到对话
+                            onClick = { if (listenOn) onListen(false) else onAuto(!autoOn) },
                         )
                         BarItem.FLIP -> ModeToggle(
                             text = if (flip) tr("面对面") else tr("自己用"),
                             icon = if (flip) Icons.Filled.People else Icons.Filled.Person,
-                            highlighted = flip, compact = !labels,
-                            description = if (flip) tr("当前面对面模式，点按切换到自己用") else tr("当前自己用模式，点按切换到面对面"),
-                            onClick = onFlip,
+                            highlighted = flip && !listenOn, compact = !labels,
+                            description = if (listenOn) tr("当前旁听模式，点按退出旁听") else if (flip) tr("当前面对面模式，点按切换到自己用") else tr("当前自己用模式，点按切换到面对面"),
+                            onClick = { if (listenOn) onListen(false) else onFlip() },
                         )
                         // 旁听（D-016S）：只听对方说、出中文字幕
                         BarItem.LISTEN -> ModeToggle(
@@ -974,36 +976,32 @@ private fun ControlBar(
                             description = tr("更多"), onClick = { menu = true },
                         )
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            // 顺序按用的多少排（用户 12-27“顺序调整符合用户使用”，12-28 改：实时字幕往后、设置放最后）：顶栏放不下的模式按钮 → 常用功能 → 实时字幕 → 清空（不可撤销，前后用线隔开防误点）→ 模型管理、翻译方式 → 设置；
-                            // 拍照翻译已经在顶栏上时菜单里不再重复
-                            // 顶栏放不下的按钮放在菜单最上面
-                            if (!listenOn && BarItem.MODE !in shown) DropdownMenuItem(
-                                text = { FitText(if (autoOn) tr("按住说话") else tr("连续对话")) },
-                                leadingIcon = { Icon(if (autoOn) Icons.Filled.TouchApp else Icons.Filled.AutoAwesome, null) },
-                                onClick = { menu = false; onAuto(!autoOn) })
-                            if (!listenOn && BarItem.FLIP !in shown) DropdownMenuItem(
+                            // 顺序（用户 12-31“把功能放到前面，先放面对面，然后是扫码双机对话”，翻译录音/视频、视频实时字幕接着，对话记录、摘要挪到它们后面）：
+                            // 顶栏放不下的场景功能（面对面、扫码双机、录音翻译、实时字幕、旁听、拍照） → 说话方式 → 对话记录、摘要 → 清空（不可撤销，前后用线隔开防误点）→ 模型管理、翻译方式 → 设置（最后）。
+                            // 已经在顶栏上的项菜单里不再重复；嘈杂环境不进菜单（底部已有开关）
+                            if (BarItem.FLIP !in shown) DropdownMenuItem(
                                 text = { FitText(if (flip) tr("自己用") else tr("面对面")) },
                                 leadingIcon = { Icon(if (flip) Icons.Filled.Person else Icons.Filled.People, null) },
-                                onClick = { menu = false; onFlip() })
+                                onClick = { menu = false; if (listenOn) onListen(false); onFlip() })
+                            if (BarItem.PAIR !in shown) DropdownMenuItem(text = { FitText(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
+                                onClick = { menu = false; onPair() })
+                            if (BarItem.FILE !in shown) DropdownMenuItem(text = { FitText(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
+                                onClick = { menu = false; onOpenFile() })
+                            if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { FitText(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                                onClick = { menu = false; onOpenCaption() })
                             if (BarItem.LISTEN !in shown) DropdownMenuItem(
                                 text = { FitText(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
                                 onClick = { menu = false; onListen(!listenOn) })
-                            if (BarItem.NOISY !in shown) DropdownMenuItem(
-                                text = { FitText(if (noisyOn) tr("嘈杂环境：开") else tr("嘈杂环境：关")) },
-                                leadingIcon = { Icon(if (noisyOn) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff, null) },
-                                onClick = { menu = false; onNoisy() })
-                            if (BarItem.HISTORY !in shown) DropdownMenuItem(text = { FitText(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
-                                onClick = { menu = false; onOpenHistory() })
                             if (BarItem.PHOTO !in shown) DropdownMenuItem(text = { FitText(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
                                 onClick = { menu = false; onOpenPhoto() })
-                            if (BarItem.FILE !in shown) DropdownMenuItem(text = { FitText(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
-                                onClick = { menu = false; onOpenFile() })
+                            if (BarItem.MODE !in shown) DropdownMenuItem(
+                                text = { FitText(if (autoOn) tr("按住说话") else tr("连续对话")) },
+                                leadingIcon = { Icon(if (autoOn) Icons.Filled.TouchApp else Icons.Filled.AutoAwesome, null) },
+                                onClick = { menu = false; if (listenOn) onListen(false); onAuto(!autoOn) })
+                            if (BarItem.HISTORY !in shown) DropdownMenuItem(text = { FitText(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
+                                onClick = { menu = false; onOpenHistory() })
                             if (BarItem.SUMMARY !in shown) DropdownMenuItem(text = { FitText(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
                                 onClick = { menu = false; onSummary() })
-                            if (BarItem.PAIR !in shown) DropdownMenuItem(text = { FitText(tr("扫码双机对话")) }, leadingIcon = { Icon(Icons.Filled.QrCode2, null) },
-                                onClick = { menu = false; onPair() })
-                            if (BarItem.CAPTION !in shown) DropdownMenuItem(text = { FitText(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
-                                onClick = { menu = false; onOpenCaption() })
                             HorizontalDivider(color = AppColors.SurfaceHigh)
                             DropdownMenuItem(text = { FitText(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
                                 onClick = { menu = false; onClear() })
@@ -1209,10 +1207,13 @@ private fun ModeToggle(
         Icon(icon, null, Modifier.size(18.dp), tint = fg)
         if (!compact) {
             Spacer(Modifier.width(4.dp))
-            FitText(text, fontSize = AppType.caption, color = fg, fontWeight = FontWeight.SemiBold, minScale = 0.65f)
+            FitText(text, fontSize = LocalChipSize.current ?: AppType.caption, color = fg, fontWeight = FontWeight.SemiBold, minScale = 0.65f)
         }
     }
 }
+
+/** 一排开关胶囊共用的字号（旁听页那排），没给就用默认小字 */
+private val LocalChipSize = androidx.compose.runtime.compositionLocalOf<androidx.compose.ui.unit.TextUnit?> { null }
 
 @Composable
 private fun MissingBanner(count: Int, onClick: () -> Unit) =
@@ -1288,6 +1289,8 @@ private fun ListenLayout(
     controlBar: @Composable () -> Unit,
     onOpenModels: () -> Unit,
     onShowCard: (Message) -> Unit,
+    noisyOn: Boolean = false,
+    onNoisyToggle: () -> Unit = {},
 ) {
     val settings = controller.settings
     val context = LocalContext.current
@@ -1437,6 +1440,13 @@ private fun ListenLayout(
                         controller.onListenSpeakersChanged()
                     },
                 )
+                // 旁听页没有底部那排小开关，嘈杂环境放这里（菜单里已去掉，12-31）
+                ModeToggle(
+                    text = tr("嘈杂环境"), icon = if (noisyOn) Icons.Filled.NoiseAware else Icons.Filled.NoiseControlOff,
+                    highlighted = noisyOn, compact = false, modifier = m,
+                    description = if (noisyOn) tr("嘈杂环境已打开，点按关闭") else tr("嘈杂环境已关闭，点按打开"),
+                    onClick = onNoisyToggle,
+                )
             }
             if (short) Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
@@ -1452,7 +1462,19 @@ private fun ListenLayout(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     maxItemsInEachRow = 3,
-                ) { toggles(Modifier.widthIn(max = third)) }
+                ) {
+                    // 这排胶囊用同一个字号（12-31：英/俄等语言各缩各的，大小不一）
+                    val labels = buildList {
+                        add(tr("耳机同传"))
+                        if (state.earInterp) { add(earSpeedName(earSpeed)); add(tr("自动加快")) } else add(if (speak) tr("朗读开") else tr("不朗读"))
+                        add(tr("区分说话人")); if (diarize) add(tr("最多{0}人", maxSpk)); add(tr("嘈杂环境"))
+                    }
+                    val avail = with(LocalDensity.current) { (third - 24.dp - 18.dp - 4.dp).toPx() }
+                    val scale = rememberSharedScale(labels, AppType.caption, FontWeight.SemiBold, avail, 0.65f)
+                    androidx.compose.runtime.CompositionLocalProvider(LocalChipSize provides AppType.caption * scale) {
+                        toggles(Modifier.widthIn(max = third))
+                    }
+                }
             }
             val micState = when {
                 state.speaking -> MicState.SPEAKING

@@ -566,6 +566,8 @@ class OfflineTranslator(
         val userFast = settings.preferFastMt   // 用户在设置里自己选了“翻译优先速度（快模型）”
         val rough = asDraft && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         if (rough) return true   // 草稿：只要小模型在就用它（没下载时 vnxModel 给 0，照旧混元）
+        // 12-31 用户：“这个定稿改成可选设置”→ 设置里选了中译英更地道，定稿交混元（草稿上面已经返回，照旧小模型）
+        if (dir == "zh-en" && settings.zhEnFinalHy) return false
         // D-001KO：说话口气选了“随意”，中→韩、中→日的定稿交混元——口气只写得进混元提示词，小模型一律出敬语，等于设置没生效；草稿照旧小模型
         if (casualNeedsMain(from, to, settings.formality, adult)) return false
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
@@ -620,6 +622,18 @@ class OfflineTranslator(
         val out = vnxTranslate(ls, from, to, false) { !cancelRequested }
         lastModel = model
         if (out != null) seamPrepared = key to out
+    }
+
+    private val phraseCats by lazy { context?.let { runCatching { com.offlinetranslator.app.phrases.Phrasebook.categories(it) }.getOrNull() } }
+
+    /** 常用句直接给人工译文的段数（诊断记录看） */
+    @Volatile var phraseHits = 0
+
+    /** 12-31：这一段和常用句一字不差就用常用句的人工译文（[com.offlinetranslator.app.phrases.Phrasebook.exact]），不交模型；没有返回 null */
+    private fun phraseHit(piece: String, from: Lang, to: Lang, adult: Boolean): String? {
+        if (!PHRASE_EXACT) return null
+        val cats = phraseCats ?: return null
+        return com.offlinetranslator.app.phrases.Phrasebook.exact(cats, piece, from, to, adult)?.also { phraseHits++; lastModel = "常用句" }
     }
 
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
@@ -860,7 +874,7 @@ class OfflineTranslator(
             for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = GenBudget.maxTokens(piece, from, to)
-                val fastOut = if (ex != null) null else vnxTranslate(piece, from, to, adult) {
+                val fastOut = if (ex != null) null else phraseHit(piece, from, to, adult) ?: vnxTranslate(piece, from, to, adult) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     true
@@ -1140,7 +1154,8 @@ class OfflineTranslator(
                     }.trim()
                 }
                 // D-007E：硬切后的第一句先试拼接再截；截不干净（null）照常单独翻
-                val seamOut = if (index == 0 && seamHead != null && seam != null && !cancelRequested) seamTranslate(seam, piece, from, to, adult) else null
+                val seamOut = phraseHit(piece, from, to, adult)
+                    ?: if (index == 0 && seamHead != null && seam != null && !cancelRequested) seamTranslate(seam, piece, from, to, adult) else null
                 if (seamOut != null) {
                     val cur = head + if (tidyOut) SpeechSegmenter.capitalize(seamOut, to.code) else seamOut
                     if (cur != lastSent) { lastSent = cur; onPartial(cur) }
@@ -1319,6 +1334,8 @@ class OfflineTranslator(
         const val LONG_TURN_REFINE = false
         /** D-007E 拼接再截开关；只对英语说话做（回放只量了英→中，其他语言切口的样子没量） */
         const val SEAM_SPLICE = true
+        /** 12-31：和常用句一字不差的话直接用常用句人工译文（见 phraseHit） */
+        const val PHRASE_EXACT = true
         val SEAM_FROM = setOf(Lang.EN)
         /** 只对这些说话语言做长段混元替换（D-016 COMET：中→英 +1.2；英→中分不开、不做） */
         val LONG_TURN_REFINE_FROM = setOf(Lang.ZH)

@@ -1408,5 +1408,9 @@
  "醒目": "Belirgin",
  "白色底框、黑色字，最清楚，但和原图不搭": "Beyaz kutu, siyah yazı. En net, ama resimle uyumsuz",
  "底色、字色照原图，最自然，花哨的底上不太显眼": "Resmin kendi renkleri. En doğal, ama kalabalık arka planda az görünür",
- "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Arka plan resme uyar ama kontrast artar, kalın yazı ince kenarlı; çeviri bir bakışta görünür"
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Arka plan resme uyar ama kontrast artar, kalın yazı ince kenarlı; çeviri bir bakışta görünür",
+ "中译英更地道（标准档）": "Daha doğal Çince→İngilizce (Standart)",
+ "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Çince→İngilizce son çeviri daha doğru modeli kullanır: daha doğal, cümle başına yaklaşık 0,5–1 sn daha yavaş",
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Çince→İngilizce son çeviri küçük modeli kullanır: en hızlısı, ama bazen kaskatı olur",
+ "降噪模型（DPDFNet）": "Gürültü azaltma modeli (DPDFNet)"
 }

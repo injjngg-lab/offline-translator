@@ -525,7 +525,7 @@
  "声纹模型下载失败（{0}），点这里重试": "Laden des Stimmprofil-Modells fehlgeschlagen ({0}), zum Wiederholen tippen",
  "区分说话人要先下载 {0} MB 声纹模型，点这里下载": "Sprechertrennung braucht ein {0}-MB-Modell, zum Laden tippen",
  "下载声纹模型": "Stimmprofil-Modell laden",
- "耳机同传": "Kopfhörer-Dolmetschen",
+ "耳机同传": "Dolmetschen",
  "耳机同传开：对方一边说，耳机里一边念译文，点按关闭": "Dolmetschen an: Übersetzung im Kopfhörer, während das Gegenüber spricht; zum Ausschalten tippen",
  "耳机同传开：戴上耳机后自动边听边念，点按关闭": "Dolmetschen an: startet mit Kopfhörern automatisch; zum Ausschalten tippen",
  "耳机同传关，点按打开": "Dolmetschen aus, zum Einschalten tippen",
@@ -1408,5 +1408,9 @@
  "醒目": "Auffällig",
  "白色底框、黑色字，最清楚，但和原图不搭": "Weiße Kästen mit schwarzer Schrift. Am klarsten, passt aber nicht zum Bild",
  "底色、字色照原图，最自然，花哨的底上不太显眼": "Nimmt die Farben des Bildes. Am natürlichsten, auf unruhigem Hintergrund aber weniger sichtbar",
- "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Hintergrund folgt dem Bild mit mehr Kontrast, fette Schrift mit dünnem Rand – Übersetzungen fallen sofort auf"
+ "底色跟原图走但拉开反差，粗体字加细边，一眼看出哪里是译文": "Hintergrund folgt dem Bild mit mehr Kontrast, fette Schrift mit dünnem Rand – Übersetzungen fallen sofort auf",
+ "中译英更地道（标准档）": "Natürlicheres Chinesisch→Englisch (Standard)",
+ "中译英的定稿用更准的翻译模型，更地道，每句晚约半秒到一秒": "Die endgültige Übersetzung Chinesisch→Englisch nutzt das genauere Modell: natürlicher, pro Satz etwa 0,5–1 s langsamer",
+ "中译英的定稿用小模型，最快；偶尔翻得生硬": "Die endgültige Übersetzung Chinesisch→Englisch nutzt das kleine Modell: am schnellsten, manchmal etwas steif",
+ "降噪模型（DPDFNet）": "Rauschunterdrückungsmodell (DPDFNet)"
 }

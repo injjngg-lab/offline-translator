@@ -303,6 +303,15 @@ object ModelCatalog {
         noteZh = trKey("模型许可 MIT"),
     )
 
+    /**
+     * 嘈杂开关打开时孟加拉语、乌尔都语识别前的轻度降噪（D-001DN，12-31）：sherpa-onnx 自带的 DPDFNet-2 16 kHz（约 10 MB），
+     * 只在语言模块声明了 noisyDenoise 的语言、开关打开时下载和使用（见 asr/NoisyDenoise）。模型出自 Ceva DPDFNet（许可只记录）。
+     */
+    val DENOISE_DPDF = ModelPack(
+        "denoise-dpdfnet2", trKey("降噪模型（DPDFNet）"), 10,
+        listOf(gh("speech-enhancement-models", "dpdfnet2.onnx", false)),
+    )
+
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
      * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
@@ -711,7 +720,8 @@ object ModelCatalog {
     /** 嘈杂开关打开时要下载的（不管装没装；大号用不了的手机不下大号），给下载清单和内存保留用 */
     private fun noisyModeWanted(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> =
         if (!noisyMode) emptyList()
-        else langs.flatMap { com.offlinetranslator.app.lang.Langs.of(it).noisyAsrPacks(tier) }.filter { it.id != ASR_EN_COHERE.id || en2b() }
+        else langs.flatMap { com.offlinetranslator.app.lang.Langs.of(it).noisyAsrPacks(tier) }.filter { it.id != ASR_EN_COHERE.id || en2b() } +
+            (if (langs.any { com.offlinetranslator.app.lang.Langs.of(it).noisyDenoise(tier) != null }) listOf(DENOISE_DPDF) else emptyList())
 
     /** 主模型是 [primary] 时，这种语言安静时改用的识别模型；没有就 null（老挝语用 TinyASR 时不用切换） */
     fun quietAsrPackFor(lang: Lang, primary: ModelPack = asrPackFor(lang, QualityTier.STANDARD)): ModelPack? =
@@ -1353,5 +1363,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS]、[TTS_TH_M] 是可选下载；[MT_LO] 约 2.5 GB、[MT_PLAMO] 约 0.6 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_PLAMO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TL_MMS, TTS_FA_MMS, TTS_BN_MMS, TTS_UR_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER, TURN_ZH)
+        listOf(VAD) + (allAsrPacks(tier) + asrExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_PLAMO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_EN, TTS_VI, TTS_ZH, TTS_TH, TTS_LO_MMS, TTS_TL_MMS, TTS_FA_MMS, TTS_BN_MMS, TTS_UR_MMS, TTS_TH_MMS, TTS_TH_M, SPEAKER, TURN_ZH, DENOISE_DPDF)
 }
