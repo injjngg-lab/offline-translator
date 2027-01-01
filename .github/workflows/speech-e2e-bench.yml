@@ -176,8 +176,8 @@ jobs:
       - run: pip install -q numpy pypinyin jieba num2words
       - uses: actions/download-artifact@v4
         with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: asr, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
-      - name: 下载翻译模型（Hy-MT3-1.8B Q4_0，与 App 标准档相同）
-        run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_0.gguf -O model.gguf && ls -lh model.gguf
+      - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
+        run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
       - name: 中文/老挝语：下载老挝语专用翻译模型（App 的 ModelCatalog.MT_LO，MiLMMT-46-4B；老挝→中、1.8B 档中→老挝用它；run-bench.txt 写 molo=0 关掉做对照）
         # 12-30：波斯、乌尔都和中文互译也交它（App LangModule.milmmtWithZh / prompts.MILMMT_WITH_ZH）
         if: matrix.lang == 'zh' || matrix.lang == 'lo' || matrix.lang == 'fa' || matrix.lang == 'ur'

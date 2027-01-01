@@ -58,7 +58,7 @@ jobs:
       - name: 下载模型
         run: |
           case "$CFG" in
-            hy*) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_0.gguf -O model.gguf ;;
+            hy*) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
             mil*) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf ;;
             vnx*) curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
                     https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf ;;

@@ -83,7 +83,7 @@ jobs:
               cmake --build vnx/build --target voxnexus-mt-cli -j$(nproc) > /dev/null
               echo "MT=--vnx $PWD/$(find vnx/build -name voxnexus-mt-cli -type f | head -1):$PWD/vnx.gguf" >> "$GITHUB_ENV" ;;
             *)
-              gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_0.gguf -O hy18.gguf
+              gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O hy18.gguf
               ABIS="" ./scripts/fetch-deps.sh > /dev/null
               cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
               cmake --build build-host -j$(nproc) --target mt_cli > /dev/null

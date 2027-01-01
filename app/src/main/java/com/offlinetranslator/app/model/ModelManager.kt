@@ -89,12 +89,6 @@ class ModelManager(private val context: Context, private val settings: Settings)
                 if (dir.listFiles()?.any { it.name.endsWith(".gguf") && it.length() == ModelCatalog.OFFICIAL_7B_BYTES } == true) dir.deleteRecursively()
             }
         }
-        // 标准档 12-31 换成 Q4_0（用户选，手机上更快）：没自定义地址、目录里是官方 Q4_K_M 原文件（按确切字节数认）的，删掉让模型页提示重新下载
-        if (settings.customMtModelUrl(QualityTier.STANDARD) == null) {
-            File(root, ModelCatalog.MT_ID).let { dir ->
-                if (dir.listFiles()?.any { it.name.endsWith(".gguf") && it.length() == ModelCatalog.OFFICIAL_18B_Q4KM_BYTES } == true) dir.deleteRecursively()
-            }
-        }
         // 老挝语专用翻译模型：12-17 的中译老挝微调 1.8B 已换成 MiLMMT-4B，旧目录整个删掉；以后换版本（文件名带版本号）同样删旧的
         File(root, ModelCatalog.OBSOLETE_MT_ZH2LO_ID).let { if (it.exists()) it.deleteRecursively() }
         File(root, ModelCatalog.MT_LO.id).let { dir ->

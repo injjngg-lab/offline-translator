@@ -1129,13 +1129,13 @@ object ModelCatalog {
 
     /**
      * 指定档位的离线翻译模型包，url 来自设置（Settings.mtModelUrlFor(tier)：用户自定义优先，否则该档位默认地址）。
-     * - STANDARD：Hy-MT3-1.8B Q4_0（约 1.1 GB，12-31 起；之前官方 Q4_K_M 1.35 GB，见 Settings.DEFAULT_MT_URL）；
+     * - STANDARD：Hy-MT3-1.8B Q4_K_M（约 1.35 GB）；
      * - HIGH：Hy-MT3-7B 去审查版 heresy Q4_K_M（约 4.4 GB，12-18 起；之前是官方版 4.8 GB），加载前会检查可用内存，不足时退回标准档。
      * 目录里任意 .gguf 都可用（兼容旧版下载的 translator.gguf 和“从手机导入”的文件）。
      */
     fun mtPackFor(tier: QualityTier, url: String): ModelPack = when (tier) {
         QualityTier.STANDARD -> ModelPack(
-            MT_ID, trKey("离线翻译（腾讯混元 Hy-MT3-1.8B）"), 1080,
+            MT_ID, trKey("离线翻译（腾讯混元 Hy-MT3-1.8B）"), 1350,
             listOf(RemoteFile(url, false, "hy-mt3-1.8b.gguf")),
             noteZh = trKey("也可以在电脑上下载 GGUF 文件后，用“从手机导入”放进来"),
         )
@@ -1145,9 +1145,6 @@ object ModelCatalog {
             noteZh = trKey("需要较大内存（建议 12GB 及以上的手机），内存不足时自动改用标准档翻译模型。也可以在电脑上下载 GGUF 文件后，用“从手机导入”放进来"),
         )
     }
-
-    /** 官方 Hy-MT3-1.8B Q4_K_M 的确切字节数：标准档 12-31 换成 Q4_0 后，按它认出旧下载并删掉重下（用户自己导入的其他文件不动） */
-    const val OFFICIAL_18B_Q4KM_BYTES = 1_348_432_160L
 
     /** 官方版 Hy-MT3-7B Q4_K_M 的确切字节数：高质量档换成去审查版后，按它认出旧下载并删掉重下（用户自己导入的其他文件不动） */
     const val OFFICIAL_7B_BYTES = 5_145_531_232L
@@ -1260,7 +1257,7 @@ object ModelCatalog {
     /** 仓库 Release 里的模型镜像（.github/workflows/mirror-mt-model.yml 上传）。主下载源连续失败时自动改用 */
     const val RELEASE_MIRROR_BASE = "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/"
     /** 已镜像的文件名（GitHub Release 单文件上限 2GB，7B 模型放不下） */
-    val RELEASE_MIRRORED_FILES = setOf("Hy-MT3-1.8B-Q4_0.gguf", "Hy-MT3-1.8B-Q4_K_M.gguf", "Hy-MT2-1.8B-Q4_K_M.gguf", "Hy-MT2-1.8B-Q6_K.gguf")
+    val RELEASE_MIRRORED_FILES = setOf("Hy-MT3-1.8B-Q4_K_M.gguf", "Hy-MT2-1.8B-Q4_K_M.gguf", "Hy-MT2-1.8B-Q6_K.gguf")
 
     /** 上一版 App 下载的翻译模型文件名（Hy-MT2）。目录里有它们说明是旧模型，启动时删掉整个目录让用户下载 Hy-MT3 */
     val OBSOLETE_MT_FILES = setOf("hy-mt2-1.8b.gguf", "hy-mt2-7b.gguf")
