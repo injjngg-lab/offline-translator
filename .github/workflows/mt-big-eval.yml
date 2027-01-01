@@ -22,13 +22,54 @@ jobs:
           kv = dict(l.split("=", 1) for l in open("tests/mt_big/run.txt", encoding="utf-8").read().splitlines() if "=" in l and not l.startswith("#"))
           inc = []
           for m in kv["models"].split():
-              n = {"hy18": int(kv.get("shards", "20")), "hy7bh": int(kv.get("shards7", "20")), "milmmt": int(kv.get("shards", "20"))}.get(m, int(kv.get("shards_vnx", "4")))
+              n = {"hy18": int(kv.get("shards", "20")), **{q: int(kv.get("shards", "20")) for q in ("hy18q40", "hy18q40x", "hy18q40i", "hy18q40ix")}, "hy7bh": int(kv.get("shards7", "20")), "milmmt": int(kv.get("shards", "20"))}.get(m, int(kv.get("shards_vnx", "4")))
               inc += [{"model": m, "shard": f"{i}/{n}"} for i in range(1, n + 1)]
           print("matrix=" + json.dumps({"include": inc}))
           print("tag=" + kv.get("tag", "r"))
           PY
-  run:
+  quant:
+    # 12-31 排查 Q4_0 亲密句变差：从官方 Q8_0 一次转好几种 Q4_0 变体，各分片下载用（不用每片自己转）
+    #   hy18q40 = 直接转（App 现用）；x = 输出层/词表嵌入留 Q8_0；i = 用校准语料（imatrix，评测固定子集排除）挑要紧权重；ix = 两样都加
     needs: plan
+    if: contains(needs.plan.outputs.matrix, 'hy18q40')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: 前几次已转好的变体（3 天内）直接拿来用
+        id: reuse
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          A=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=hyq-models&per_page=5" --jq '[.artifacts[]|select(.expired==false)][0].id // empty')
+          if [ -n "$A" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$A/zip" > q.zip && mkdir -p qm && unzip -q q.zip -d qm && rm q.zip && ls -l qm && echo hit=1 >> "$GITHUB_OUTPUT"; fi
+      - name: 编译 llama-quantize / llama-imatrix（App 同一份 llama.cpp）
+        if: steps.reuse.outputs.hit != '1'
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S app/src/main/cpp/llama.cpp -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_COMMON=ON \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF > /dev/null
+          cmake --build build-q -j$(nproc) --target llama-quantize llama-imatrix > /dev/null
+      - name: 转各变体
+        if: steps.reuse.outputs.hit != '1'
+        run: |
+          Q=build-q/bin; export LD_LIBRARY_PATH=$Q; mkdir -p qm
+          gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_0.gguf -O qm/hy18q40.gguf
+          curl -fsSL --retry 5 -o src.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf
+          if echo "$M" | grep -qE 'hy18q40i'; then
+            python3 tests/mt_big/imatrix_calib.py calib.txt 120
+            $Q/llama-imatrix -m src.gguf -f calib.txt -o imatrix.dat -c 512 --chunks 160 -t $(nproc) 2>&1 | tail -4
+          fi
+          X="--output-tensor-type q8_0 --token-embedding-type q8_0"
+          echo "$M" | grep -q '"hy18q40x"' && $Q/llama-quantize --allow-requantize $X src.gguf qm/hy18q40x.gguf Q4_0 $(nproc) | tail -1
+          echo "$M" | grep -q '"hy18q40i"' && $Q/llama-quantize --allow-requantize --imatrix imatrix.dat src.gguf qm/hy18q40i.gguf Q4_0 $(nproc) | tail -1
+          echo "$M" | grep -q '"hy18q40ix"' && $Q/llama-quantize --allow-requantize --imatrix imatrix.dat $X src.gguf qm/hy18q40ix.gguf Q4_0 $(nproc) | tail -1
+          ls -l qm
+        env: { GH_TOKEN: '${{ github.token }}', M: '${{ needs.plan.outputs.matrix }}' }
+      - uses: actions/upload-artifact@v4
+        with: { name: hyq-models, path: qm/, retention-days: 3, compression-level: 0 }
+  run:
+    needs: [ plan, quant ]
+    if: always() && needs.plan.result == 'success' && needs.quant.result != 'failure'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -50,9 +91,13 @@ jobs:
             vnx*) cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
                   cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null ;;
           esac
+      - uses: actions/download-artifact@v4
+        if: startsWith(matrix.model, 'hy18q40')
+        with: { name: hyq-models, path: qm }
       - name: 下载模型
         run: |
-          case "${{ matrix.model }}" in
+          if [ -f "qm/${{ matrix.model }}.gguf" ]; then mv "qm/${{ matrix.model }}.gguf" model.gguf; rm -rf qm; fi
+          [ -f model.gguf ] || case "${{ matrix.model }}" in
             hy18) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
             hy7bh) H=https://huggingface.co; REPO=kalle07/Hy-MT3-7B-heresy-ara-GGUF   # R36 去审查版，App 高质量档同款
                    F=$(curl -fsSL $H/api/models/$REPO | python3 -c "import sys,json;fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if 'q4_k_m' in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')];print(sorted(fs,key=len)[0])")
