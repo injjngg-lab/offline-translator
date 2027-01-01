@@ -148,6 +148,9 @@ object AsrSplit {
     private const val MIN_CUT = 10 * AudioCapture.SAMPLE_RATE
     /** 不到 0.1 秒的录音不可能有字，越南语 Zipformer 收到它还会报错（原生库报错会让 App 退出）：不送进模型 */
     const val MIN_LEN = STEP
+    /** 切完剩下的最后一片至少这么长（D-001DN 12-31：17.0x 秒的段原来会切出零点几秒的尾巴，越南语 Zipformer 照样报错）；
+     *  切口只在“后面还剩 ≥1 秒”的范围里挑 */
+    const val MIN_TAIL = AudioCapture.SAMPLE_RATE
 
     /** 切成的 [起, 止) */
     fun pieces(x: FloatArray): List<Pair<Int, Int>> {
@@ -156,7 +159,8 @@ object AsrSplit {
         while (x.size - a > MAX_LEN) {
             var best = Double.MAX_VALUE
             var cut = a + MAX_LEN
-            for (f in a + MIN_CUT..a + MAX_LEN - STEP step STEP) {
+            val last = minOf(a + MAX_LEN - STEP, x.size - MIN_TAIL - STEP)
+            for (f in a + MIN_CUT..last step STEP) {
                 var e = 0.0
                 for (i in f until f + STEP) e += x[i].toDouble() * x[i]
                 if (e < best) { best = e; cut = f + STEP / 2 }

@@ -24,7 +24,9 @@ class ModelCatalogTest {
      * 第一拨扩充语言（土耳其/意大利/波斯/孟加拉/乌尔都）的专用识别、朗读包先不进 CI 模型清单：
      * 低优先，不占主力语言模拟器测试的下载和缓存（约 0.6 GB）；这几种语言另走自己的整链路测试。
      */
-    private val WAVE1_PACKS = setOf("asr-tr-kulak", "asr-fa-koochik", "asr-bn-indicconf", "asr-ur-indicconf", "tts-fa-mms", "tts-bn-mms", "tts-ur-mms")
+    private val WAVE1_PACKS = setOf("asr-tr-kulak", "asr-fa-koochik", "asr-bn-indicconf", "asr-ur-indicconf", "tts-fa-mms", "tts-bn-mms", "tts-ur-mms",
+        // D-001DN：孟乌嘈杂开关用的降噪模型（10 MB）跟着孟乌识别包一样不进 CI 清单（清单一变所有分支的模型缓存都要重下）
+        "denoise-dpdfnet2")
 
     @Test
     fun catalogUrlsMatchTestedList() {

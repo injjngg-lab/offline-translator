@@ -81,4 +81,21 @@ class NoisyModeTest {
         assertEquals(ModelCatalog.ASR_EN_COHERE_NANO.id, ModelCatalog.noisyEnPack(ModelCatalog.NOISY_OFF_EN_NANO, all).id)
         assertEquals(big, ModelCatalog.noisyModePackFor(Lang.EN, QualityTier.STANDARD) { true }?.id)
     }
+
+    /** D-001DN：识别前降噪只给孟加拉、乌尔都（越泰老日韩等吃降噪声更差）；降噪模型跟着开关进下载清单，中文↔英语这对不下 */
+    @Test
+    fun denoiseOnlyBengaliUrdu() {
+        for (t in QualityTier.entries) for (l in Lang.entries) {
+            assertEquals("$l $t", if (l == Lang.BN || l == Lang.UR) 0.2f else null, com.offlinetranslator.app.lang.Langs.of(l).noisyDenoise(t))
+        }
+        val dn = ModelCatalog.DENOISE_DPDF.id
+        val t = QualityTier.STANDARD
+        ModelCatalog.noisyMode = false
+        assertFalse(ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.BN), t, all).any { it.id == dn })
+        ModelCatalog.noisyMode = true
+        assertTrue(ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.BN), t, all).any { it.id == dn })
+        assertTrue(ModelCatalog.defaultExtrasFor(false, listOf(Lang.UR, Lang.ZH), t, all).any { it.id == dn })
+        assertFalse(ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.EN), t, all).any { it.id == dn })
+        ModelCatalog.noisyMode = false
+    }
 }

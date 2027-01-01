@@ -31,6 +31,14 @@ sys.path.insert(0, str(HERE))
 import app_chain as ac  # noqa: E402
 import fair_norm  # noqa: E402
 import refgrade  # noqa: E402
+import denoise_front  # noqa: E402
+
+DNV = denoise_front.variants()   # D-001DN：识别前降噪的接法（E2E_DN），默认 ["base"]
+
+
+def tn(t, v):
+    """结果里的档位名：base 照旧；降噪变体写成 standard~gtcrn.ndag 这样"""
+    return t if v == "base" else f"{t}~{v}"
 
 SR = 16000
 WORD_LANGS = {"en", "vi", "hi", "ms", "ar", "ru"}  # 按空格分词算错误率的语言（阿拉伯语、俄语按词算 WER）
@@ -241,6 +249,10 @@ def cmd_asr(a):
     tiers = [t for t in a.tiers.split(",") if t == "standard" or ac.pack_for(lang, t) != ac.pack_for(lang, "standard")]
     models = Path(a.models)
     vad = str(next(models.rglob("silero_vad.onnx")))
+    dn_models = sorted({denoise_front.parse(v)["model"] for v in DNV if v != "base"})
+    if dn_models:
+        denoise_front.fetch(models, dn_models)
+        print(f"  降噪变体 {DNV}", flush=True)
     assets = ROOT / "app/src/main/assets"
     recs = {}
     for t in tiers:
@@ -304,116 +316,143 @@ def cmd_asr(a):
                 continue
             if cond != "clean" and it["source"] == "noise":
                 continue
-            if all((it["id"], cond, t) in done for t in tiers):
+            if all((it["id"], cond, tn(t, v)) in done for t in tiers for v in DNV):
                 continue
-            x, nmeta = acoustics.apply_meta(wav, cond, it["id"], pool)
-            seg_ends = []
-            smart = None
-            if smart_rec is not None:   # D-001D：中文、英语按意思切段（同 App 按钮方式）
-                smart = ac.smart_segments(x, lang, smart_rec, ends=seg_ends)
-                segs_raw = [p["core"] for p in smart]
-            else:
-                segs_raw = ac.vad_segments(x, vad, lang=lang, ends=seg_ends)
-            # App 同款：识别前切段首段尾旁人说话（AudioGate.trim），老挝安静判断仍按原段（SpeechRecognizer.quietPackFor）
-            segs = ac.loudness_gate(segs_raw, lang=lang) if ac.GATE_ON else segs_raw
-            lid_lang, lid_code = None, ""
-            if segs and (lid or sv):
-                longest = max(segs, key=len)
-                if lid and not sv:
-                    a_, b_ = ("zh", lang) if lang != "zh" else ("en", "zh")
-                    lid_code = ac.whisper_lang(lid, longest, ac.lid_head(a_, b_))
-                    lid_lang = ac.pick_lang_whisper(lid_code, a_, b_)
-                    if sv_check is not None and ac.needs_sv_check(lid_code, a_, b_):
-                        _, svc = ac.decode(sv_check, longest)
-                        lid_lang = ac.pick_lang_whisper_checked(lid_code, svc, a_, b_)
-                        lid_code = f"{lid_code}+sv{svc}"
+            x0, nmeta0 = acoustics.apply_meta(wav, cond, it["id"], pool)
+            for dnv in DNV:   # D-001DN：识别前降噪的各种接法（E2E_DN，默认只有 base = App 现在的样子）
+                x, dninfo = denoise_front.apply(x0, dnv, models, ac, 2)
+                nmeta = dict(nmeta0, **({"dn": dnv, **{k: w for k, w in dninfo.items() if k not in ("vad_y", "vad_union", "vad_xn", "vad_keep_db", "asr_y")}} if dnv != "base" else {}))
+                seg_ends = []
+                smart = None
+                if smart_rec is not None:   # D-001D：中文、英语按意思切段（同 App 按钮方式）
+                    smart = ac.smart_segments(x, lang, smart_rec, ends=seg_ends)
+                    segs_raw = [p["core"] for p in smart]
+                elif "vad_y" in dninfo:   # D-001DN vadn：切段看降噪声，识别从原声（同样的放大）里按同一起止取
+                    sp = []
+                    vy, vxn, keep_db = dninfo.pop("vad_y"), dninfo.pop("vad_xn", None), dninfo.pop("vad_keep_db", None)
+                    segs_y = ac.vad_segments(vy, vad, lang=lang, ends=seg_ends, spans=sp)
+                    sp = sp[-len(segs_y):] if segs_y else []
+                    if dninfo.pop("vad_union", False):   # vadu：原声自己的切段也算上，取并集
+                        sp0, ends0 = [], []
+                        segs0 = ac.vad_segments(x, vad, lang=lang, ends=ends0, spans=sp0)
+                        sp0 = sp0[-len(segs0):] if segs0 else []
+                        sp, ndrop = denoise_front.extra_spans(sp0, sp, vxn, vy, keep_db)
+                        nmeta["dn_drop"] = ndrop
+                        sp = denoise_front.union_spans(sp0, sp)
+                        seg_ends = [b for _, b in sp]
+                    else:
+                        sp = [(a, b) for a, b in sp if b - a >= denoise_front.EXTRA_MIN]
+                    xg = np.asarray(ac.auto_gain(ac.low_cut(x) if ac.LOW_CUT else x), dtype=np.float32)
+                    segs_raw = [xg[a:b] for a, b in sp]
+                elif "asr_y" in dninfo:   # vado：切段看原声，识别从降噪声（同样的放大）里按同一起止取
+                    sp = []
+                    segs0 = ac.vad_segments(x, vad, lang=lang, ends=seg_ends, spans=sp)
+                    sp = sp[-len(segs0):] if segs0 else []
+                    ay = dninfo.pop("asr_y")
+                    yg = np.asarray(ac.auto_gain(ac.low_cut(ay) if ac.LOW_CUT else ay), dtype=np.float32)
+                    segs_raw = [yg[a:b] for a, b in sp]
                 else:
-                    txt, lid_code = ac.decode(sv, longest)
-                    a_, b_ = ("zh", lang) if lang != "zh" else ("zh", "en")
-                    lid_lang = ac.pick_lang(lid_code, txt, a_, b_)
-                    if lid and (lid_lang in ac.SENSEVOICE_LANGS or ac.tagged_third_lang(lid_code, a_, b_)):
-                        wcode = ac.whisper_lang(lid, longest)
-                        lid_lang = ac.pick_lang_assisted(lid_code, txt, wcode, a_, b_)
-                        lid_code = f"{lid_code}+{wcode}"
-            for t in tiers:
-                if (it["id"], cond, t) in done:
-                    continue
-                pack = ac.pack_for(lang, t)
-                ac.DROPS.clear()
-                # D-017L：韩/越/老挝选模型还要看放大前的信噪比和放大倍数（App 里收音时就有，不计入识别耗时）
-                rg = ac.gain_at(x, seg_ends) if lang in ("ko", "vi", "lo") and (lang, t) in ac.QUIET_TIER \
-                    and len(seg_ends) == len(segs_raw) else [(None, 1.0)] * len(segs_raw)
-                t0 = time.time()
-                used = []
-                for s, (rs, gn) in zip(segs_raw, rg):
-                    q = ac.quiet_pack(lang, s, t, rs, gn)
-                    used.append(q if q in recs else pack)
-                if smart is not None:
-                    raws = []
-                    for u, p in zip(used, smart):
-                        raws.append(ac.decode_piece(recs[u], u, lang, p, " ".join(raws)))
-                else:
-                    raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
-                if lang == "ko":   # D-001Y：耳语时 TinyASR 常不出字，换 SenseVoice 补听（App: SpeechRecognizer.decode）
-                    raws = [ac.ko_rescue(r, s, ko_sv) if u == ac.M_TINY_KO else r for r, u, s in zip(raws, used, segs)]
-                if lang == "lo":   # D-001T：TinyASR 整段没出字时换老挝语 FastConformer 再听（App: SpeechRecognizer.decode）
-                    raws = [ac.lo_rescue(r, s, lo_fc) if u == ac.M_TINY_LO else r for r, u, s in zip(raws, used, segs)]
-                ens = None
-                if (lang, t) in ac.ENSEMBLE:
-                    ens = {"snr": [], "main": [], "alt": [], "judge": [], "pick": []}
-                    for k, (u, s_raw, s) in enumerate(zip(used, segs_raw, segs)):
-                        cfg = ac.ensemble_for(lang, s_raw, t) if u == pack else None
-                        ens["snr"].append(ac.estimate_snr(s_raw))
-                        if cfg is None:
-                            for f in ("main", "alt", "judge", "pick"):
-                                ens[f].append(None)
-                            continue
-                        alt_raw, judge_raw = ac.decode(recs[cfg[0]], s)[0], ac.decode(recs[cfg[1]], s)[0]
-                        pk = ac.ensemble_pick(raws[k], alt_raw, judge_raw)
-                        ens["main"].append(raws[k]); ens["alt"].append(alt_raw); ens["judge"].append(judge_raw); ens["pick"].append(pk)
-                        if pk:
-                            raws[k] = alt_raw   # 后处理仍按主模型的规则走（同音纠错等）
-                drops = list(ac.DROPS)   # 12-29：这句里被“当没听清/当噪声”丢掉的字（后面多认一遍的 quiet_sweep 不算）
-                qcfg = ac.QUIET_TIER.get((lang, t))
-                sweep, ts = None, time.time()
-                if qcfg and qcfg[0] in recs and os.environ.get("E2E_QUIET_SWEEP") == "1":
-                    gat = ac.gain_at(x, seg_ends) if len(seg_ends) == len(segs_raw) else None
-                    # 找门槛用：每段两个模型都识别一遍，记下信噪比，事后离线扫门槛（不计入识别耗时）
-                    sweep = {"snr": [ac.estimate_snr(s) for s in segs_raw],
-                             "lv": [ac.estimate_levels(s) for s in segs_raw],   # D-012L：（说话电平, 底噪）dBFS
-                             # D-009E：每段交出时 AudioCapture.segmentSnrRaw（放大前人声频段）和 inputBoost（记着的倍数）
-                             "raw": [g[0] for g in gat] if gat else None,
-                             "boost": [g[1] for g in gat] if gat else None,
-                             "base": [ac.post(ac.decode(recs[pack], s)[0], lang, pack, ctx_hot.get(it["id"], False)) for s in segs],
-                             "quiet": [ac.post(ac.decode(recs[qcfg[0]], s)[0], lang, qcfg[0], ctx_hot.get(it["id"], False)) for s in segs]}
-                ac.DROPS[:] = drops   # quiet_sweep 多认的那遍不算
-                texts = [ac.post(x_, lang, u, ctx_hot.get(it["id"], False)) for x_, u in zip(raws, used)]
-                dt = time.time() - t0 - (time.time() - ts if sweep else 0)
-                hyp = ac.join_recognized(texts, lang) if texts else ""
-                drops = list(ac.DROPS)
-                asr_s += dt
-                audio_s += sum(len(s) for s in segs) / SR
-                row = {k: it.get(k) for k in ("id", "lang", "source", "group", "corpus", "style", "cat", "topic", "rate", "dlg",
-                                              "spk", "voice", "text", "zh", "en", "refs", "keys", "dur", "check_err",
-                                              "ref_grade", "ref_src", "tgt", "ref_tgt", "speaker", "accent", "gender")}
-                row.update(nmeta)
-                if lang == "zh":   # 同音纠错前的原始识别结果（分析纠错得失用）
-                    row["hyp_raw"] = ac.join_recognized([ac.cleanup(x_, lang) for x_ in raws], lang) if raws else ""
-                if smart is not None:
-                    row["cut"] = [p["why"] for p in smart]
-                if any(u != pack for u in used):
-                    row["quiet_segs"] = sum(u != pack for u in used)
-                if drops:
-                    row["drops"] = drops
-                if sweep:
-                    row["quiet_sweep"] = sweep
-                if ens:
-                    row["ens"] = ens
-                row.update(cond=cond, tier=t, pack=pack, hyp=hyp, nseg=len(segs), seg_s=[round(len(s) / SR, 2) for s in segs],
-                           asr_ms=round(dt * 1000), lid=lid_lang, lid_code=lid_code, partner=partner,
-                           urdu=lang == "hi" and ac.has_arabic_script(hyp))
-                fo.write(json.dumps(row, ensure_ascii=False) + "\n")
-                n += 1
+                    segs_raw = ac.vad_segments(x, vad, lang=lang, ends=seg_ends)
+                # App 同款：识别前切段首段尾旁人说话（AudioGate.trim），老挝安静判断仍按原段（SpeechRecognizer.quietPackFor）
+                segs = ac.loudness_gate(segs_raw, lang=lang) if ac.GATE_ON else segs_raw
+                lid_lang, lid_code = None, ""
+                if segs and (lid or sv):
+                    longest = max(segs, key=len)
+                    if lid and not sv:
+                        a_, b_ = ("zh", lang) if lang != "zh" else ("en", "zh")
+                        lid_code = ac.whisper_lang(lid, longest, ac.lid_head(a_, b_))
+                        lid_lang = ac.pick_lang_whisper(lid_code, a_, b_)
+                        if sv_check is not None and ac.needs_sv_check(lid_code, a_, b_):
+                            _, svc = ac.decode(sv_check, longest)
+                            lid_lang = ac.pick_lang_whisper_checked(lid_code, svc, a_, b_)
+                            lid_code = f"{lid_code}+sv{svc}"
+                    else:
+                        txt, lid_code = ac.decode(sv, longest)
+                        a_, b_ = ("zh", lang) if lang != "zh" else ("zh", "en")
+                        lid_lang = ac.pick_lang(lid_code, txt, a_, b_)
+                        if lid and (lid_lang in ac.SENSEVOICE_LANGS or ac.tagged_third_lang(lid_code, a_, b_)):
+                            wcode = ac.whisper_lang(lid, longest)
+                            lid_lang = ac.pick_lang_assisted(lid_code, txt, wcode, a_, b_)
+                            lid_code = f"{lid_code}+{wcode}"
+                for t in tiers:
+                    if (it["id"], cond, tn(t, dnv)) in done:
+                        continue
+                    pack = ac.pack_for(lang, t)
+                    ac.DROPS.clear()
+                    # D-017L：韩/越/老挝选模型还要看放大前的信噪比和放大倍数（App 里收音时就有，不计入识别耗时）
+                    rg = ac.gain_at(x, seg_ends) if lang in ("ko", "vi", "lo") and (lang, t) in ac.QUIET_TIER \
+                        and len(seg_ends) == len(segs_raw) else [(None, 1.0)] * len(segs_raw)
+                    t0 = time.time()
+                    used = []
+                    for s, (rs, gn) in zip(segs_raw, rg):
+                        q = ac.quiet_pack(lang, s, t, rs, gn)
+                        used.append(q if q in recs else pack)
+                    if smart is not None:
+                        raws = []
+                        for u, p in zip(used, smart):
+                            raws.append(ac.decode_piece(recs[u], u, lang, p, " ".join(raws)))
+                    else:
+                        raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
+                    if lang == "ko":   # D-001Y：耳语时 TinyASR 常不出字，换 SenseVoice 补听（App: SpeechRecognizer.decode）
+                        raws = [ac.ko_rescue(r, s, ko_sv) if u == ac.M_TINY_KO else r for r, u, s in zip(raws, used, segs)]
+                    if lang == "lo":   # D-001T：TinyASR 整段没出字时换老挝语 FastConformer 再听（App: SpeechRecognizer.decode）
+                        raws = [ac.lo_rescue(r, s, lo_fc) if u == ac.M_TINY_LO else r for r, u, s in zip(raws, used, segs)]
+                    ens = None
+                    if (lang, t) in ac.ENSEMBLE:
+                        ens = {"snr": [], "main": [], "alt": [], "judge": [], "pick": []}
+                        for k, (u, s_raw, s) in enumerate(zip(used, segs_raw, segs)):
+                            cfg = ac.ensemble_for(lang, s_raw, t) if u == pack else None
+                            ens["snr"].append(ac.estimate_snr(s_raw))
+                            if cfg is None:
+                                for f in ("main", "alt", "judge", "pick"):
+                                    ens[f].append(None)
+                                continue
+                            alt_raw, judge_raw = ac.decode(recs[cfg[0]], s)[0], ac.decode(recs[cfg[1]], s)[0]
+                            pk = ac.ensemble_pick(raws[k], alt_raw, judge_raw)
+                            ens["main"].append(raws[k]); ens["alt"].append(alt_raw); ens["judge"].append(judge_raw); ens["pick"].append(pk)
+                            if pk:
+                                raws[k] = alt_raw   # 后处理仍按主模型的规则走（同音纠错等）
+                    drops = list(ac.DROPS)   # 12-29：这句里被“当没听清/当噪声”丢掉的字（后面多认一遍的 quiet_sweep 不算）
+                    qcfg = ac.QUIET_TIER.get((lang, t))
+                    sweep, ts = None, time.time()
+                    if qcfg and qcfg[0] in recs and os.environ.get("E2E_QUIET_SWEEP") == "1":
+                        gat = ac.gain_at(x, seg_ends) if len(seg_ends) == len(segs_raw) else None
+                        # 找门槛用：每段两个模型都识别一遍，记下信噪比，事后离线扫门槛（不计入识别耗时）
+                        sweep = {"snr": [ac.estimate_snr(s) for s in segs_raw],
+                                 "lv": [ac.estimate_levels(s) for s in segs_raw],   # D-012L：（说话电平, 底噪）dBFS
+                                 # D-009E：每段交出时 AudioCapture.segmentSnrRaw（放大前人声频段）和 inputBoost（记着的倍数）
+                                 "raw": [g[0] for g in gat] if gat else None,
+                                 "boost": [g[1] for g in gat] if gat else None,
+                                 "base": [ac.post(ac.decode(recs[pack], s)[0], lang, pack, ctx_hot.get(it["id"], False)) for s in segs],
+                                 "quiet": [ac.post(ac.decode(recs[qcfg[0]], s)[0], lang, qcfg[0], ctx_hot.get(it["id"], False)) for s in segs]}
+                    ac.DROPS[:] = drops   # quiet_sweep 多认的那遍不算
+                    texts = [ac.post(x_, lang, u, ctx_hot.get(it["id"], False)) for x_, u in zip(raws, used)]
+                    dt = time.time() - t0 - (time.time() - ts if sweep else 0)
+                    hyp = ac.join_recognized(texts, lang) if texts else ""
+                    drops = list(ac.DROPS)
+                    asr_s += dt
+                    audio_s += sum(len(s) for s in segs) / SR
+                    row = {k: it.get(k) for k in ("id", "lang", "source", "group", "corpus", "style", "cat", "topic", "rate", "dlg",
+                                                  "spk", "voice", "text", "zh", "en", "refs", "keys", "dur", "check_err",
+                                                  "ref_grade", "ref_src", "tgt", "ref_tgt", "speaker", "accent", "gender")}
+                    row.update(nmeta)
+                    if lang == "zh":   # 同音纠错前的原始识别结果（分析纠错得失用）
+                        row["hyp_raw"] = ac.join_recognized([ac.cleanup(x_, lang) for x_ in raws], lang) if raws else ""
+                    if smart is not None:
+                        row["cut"] = [p["why"] for p in smart]
+                    if any(u != pack for u in used):
+                        row["quiet_segs"] = sum(u != pack for u in used)
+                    if drops:
+                        row["drops"] = drops
+                    if sweep:
+                        row["quiet_sweep"] = sweep
+                    if ens:
+                        row["ens"] = ens
+                    row.update(cond=cond, tier=tn(t, dnv), pack=pack, hyp=hyp, nseg=len(segs), seg_s=[round(len(s) / SR, 2) for s in segs],
+                               asr_ms=round(dt * 1000), lid=lid_lang, lid_code=lid_code, partner=partner,
+                               urdu=lang == "hi" and ac.has_arabic_script(hyp))
+                    fo.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    n += 1
         if (i + 1) % 50 == 0:
             fo.flush()
             print(f"  [{i + 1}/{len(items)}] {n} 条结果，用时 {time.time() - t_start:.0f}s，识别实时率 {asr_s / max(audio_s, 1e-9):.3f}", flush=True)

@@ -40,6 +40,12 @@ class TinyTextTest {
         assertTrue(long.all { (a, b) -> b - a in 1..16 * s })
         assertEquals("首尾相接，不丢录音", 0 to 40 * s, long.first().first to long.last().second)
         assertTrue(long.zipWithNext().all { (p, q) -> p.second == q.first })
+        // D-001DN：16 秒多一点、停顿在最后的段，不能切出不到 1 秒的尾巴（越南语模型收到太短的片会报错）
+        val n = 16 * s + 300
+        val tail = FloatArray(n) { if (it >= n - 2000) 0.0001f else 0.3f }
+        val p = AsrSplit.pieces(tail)
+        assertTrue(p.toString(), p.all { (a, b) -> b - a >= AsrSplit.MIN_TAIL && b - a <= 16 * s })
+        assertEquals(n, p.last().second)
     }
 
     @Test
